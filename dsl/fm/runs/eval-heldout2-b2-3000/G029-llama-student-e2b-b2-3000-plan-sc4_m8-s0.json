@@ -1,0 +1,357 @@
+{
+ "case": "G029",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.09,
+   "wall": 3.09,
+   "tok": {
+    "prompt": 206,
+    "output": 123
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.12,
+   "wall": 3.12,
+   "tok": {
+    "prompt": 252,
+    "output": 123
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.64,
+   "wall": 5.64,
+   "tok": {
+    "prompt": 1274,
+    "output": 192
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Mooer GE250",
+    "controls_mentioned": [
+     "switches 1-3",
+     "1",
+     "2",
+     "3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 40 on channel 14 to select the opener; lit red when active."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 41 on channel 14 to select the ballad; lit green when active."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 42 on channel 14 to select the closer; lit blue when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Mooer GE250",
+    "controls_mentioned": [
+     "switches 1-3",
+     "1",
+     "2",
+     "3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 40 on channel 14 to select the opener; lit red when active."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 41 on channel 14 to select the ballad; lit green when active."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 42 on channel 14 to select the closer; lit blue when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select opener patch PC 40, lit red",
+     "pattern": {
+      "pattern": "choose",
+      "group": "set_patch",
+      "value": "opener",
+      "member": "none",
+      "channel": 14,
+      "program": 40,
+      "colour": "red",
+      "label": "OP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select ballad patch PC 41, lit green",
+     "pattern": {
+      "pattern": "choose",
+      "group": "set_patch",
+      "value": "ballad",
+      "member": "none",
+      "channel": 14,
+      "program": 41,
+      "colour": "green",
+      "label": "BALLAD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select closer patch PC 42, lit blue",
+     "pattern": {
+      "pattern": "choose",
+      "group": "set_patch",
+      "value": "closer",
+      "member": "none",
+      "channel": 14,
+      "program": 42,
+      "colour": "blue",
+      "label": "CLOSER"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [],
+  "programs": [
+   40,
+   41,
+   42
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_redone": "The request mentions 4 controls (switches 1-3; 1; 2; 3) but only 3 were listed. List every one.",
+ "layout_raw": {
+  "device": "Mooer GE250",
+  "controls_mentioned": [
+   "switches 1-3",
+   "1",
+   "2",
+   "3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 40 on channel 14 to select the opener; lit red when active."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 41 on channel 14 to select the ballad; lit green when active."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 42 on channel 14 to select the closer; lit blue when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Mooer GE250",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "set_patch",
+    "type": "enum",
+    "values": [
+     "opener",
+     "ballad",
+     "closer"
+    ],
+    "default": "opener"
+   }
+  ],
+  "groups": [
+   {
+    "id": "set_patch",
+    "kind": "radio",
+    "state": "set_patch",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "set_patch",
+          "prop": "active"
+         },
+         "opener"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "OP",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "set_patch",
+       "value": "opener"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "set_patch",
+          "prop": "active"
+         },
+         "ballad"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "BALLAD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "set_patch",
+       "value": "ballad"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 41
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "set_patch",
+          "prop": "active"
+         },
+         "closer"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CLOSER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "set_patch",
+       "value": "closer"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 14,
+        "program": 42
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.8,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

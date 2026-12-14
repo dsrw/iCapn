@@ -1,0 +1,533 @@
+{
+ "case": "G073",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.34,
+   "wall": 5.34,
+   "tok": {
+    "prompt": 222,
+    "output": 216
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.42,
+   "wall": 9.42,
+   "tok": {
+    "prompt": 1375,
+    "output": 339
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Stage",
+    "controls_mentioned": [
+     "Expression 1",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 10 on ch 8 to recall rig 1; lit while active, exclusive with switches 2-3."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 11 on ch 8 to recall rig 2; lit while active, exclusive with switches 1 and 3."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 12 on ch 8 to recall rig 3; lit while active, exclusive with switches 1-2."
+     },
+     {
+      "number": 4,
+      "does": "Toggles stomp A on/off via bypass ch 8 CC 17."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay on/off via bypass ch 8 CC 27."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Morph via ch 8 CC 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Stage",
+    "controls_mentioned": [
+     "Expression 1",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 10 on ch 8 to recall rig 1; lit while active, exclusive with switches 2-3."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 11 on ch 8 to recall rig 2; lit while active, exclusive with switches 1 and 3."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 12 on ch 8 to recall rig 3; lit while active, exclusive with switches 1-2."
+     },
+     {
+      "number": 4,
+      "does": "Toggles stomp A on/off via bypass ch 8 CC 17."
+     },
+     {
+      "number": 5,
+      "does": "Toggles delay on/off via bypass ch 8 CC 27."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Morph via ch 8 CC 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall rig 1 via PC 10 on ch 8, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig_1",
+      "member": "none",
+      "channel": 8,
+      "program": 10,
+      "colour": "red",
+      "label": "RIG 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall rig 2 via PC 11 on ch 8, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig_2",
+      "member": "none",
+      "channel": 8,
+      "program": 11,
+      "colour": "green",
+      "label": "RIG 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall rig 3 via PC 12 on ch 8, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "rig",
+      "value": "rig_3",
+      "member": "none",
+      "channel": 8,
+      "program": 12,
+      "colour": "blue",
+      "label": "RIG 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle stomp A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "orange",
+      "label": "STOMP A"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "purple",
+      "label": "DELAY"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Morph via ch 8 CC 11",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 8,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   11,
+   17,
+   27
+  ],
+  "programs": [
+   10,
+   11,
+   12
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Kemper Stage",
+  "controls_mentioned": [
+   "Expression 1",
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 10 on ch 8 to recall rig 1; lit while active, exclusive with switches 2-3."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 11 on ch 8 to recall rig 2; lit while active, exclusive with switches 1 and 3."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 12 on ch 8 to recall rig 3; lit while active, exclusive with switches 1-2."
+   },
+   {
+    "number": 4,
+    "does": "Toggles stomp A on/off via bypass ch 8 CC 17."
+   },
+   {
+    "number": 5,
+    "does": "Toggles delay on/off via bypass ch 8 CC 27."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Morph via ch 8 CC 11."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 14.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Stage",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 27
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rig",
+    "type": "enum",
+    "values": [
+     "rig_1",
+     "rig_2",
+     "rig_3"
+    ],
+    "default": "rig_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "rig",
+    "kind": "radio",
+    "state": "rig",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "RIG 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RIG 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "rig",
+          "prop": "active"
+         },
+         "rig_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "RIG 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "rig",
+       "value": "rig_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 12
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 14.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": []
+}

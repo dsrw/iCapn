@@ -1,0 +1,314 @@
+{
+ "case": "G025",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.75,
+   "wall": 2.75,
+   "tok": {
+    "prompt": 181,
+    "output": 110
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.92,
+   "wall": 3.92,
+   "tok": {
+    "prompt": 237,
+    "output": 156
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.96,
+   "wall": 4.96,
+   "tok": {
+    "prompt": 1253,
+    "output": 165
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "tap tempo",
+     "button next to it",
+     "cc 28 on ch 5 val 127",
+     "button #2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles TimeFactor bypass on MIDI ch 5 CC102 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends MIDI ch 5 CC28 value 127 (tap tempo); no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles TimeFactor bypass on MIDI ch 5 CC102 (127 = on, 0 = off); no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "tap tempo",
+     "button next to it",
+     "cc 28 on ch 5 val 127",
+     "button #2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles TimeFactor bypass on MIDI ch 5 CC102 (127 = on, 0 = off); no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends MIDI ch 5 CC28 value 127 (tap tempo); no colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles TimeFactor bypass on MIDI ch 5 CC102 (127 = on, 0 = off); no colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle TimeFactor bypass on ch 5 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timefactor",
+      "colour": "blue",
+      "label": "BYPASS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC28 value 127 on ch 5",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle TimeFactor bypass on ch 5 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timefactor",
+      "colour": "blue",
+      "label": "BYPASS"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 6,
+    "checks": 12
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   28,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_redone": "The request mentions 4 controls (tap tempo; button next to it; cc 28 on ch 5 val 127; button #2) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "tap tempo",
+   "button next to it",
+   "cc 28 on ch 5 val 127",
+   "button #2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles TimeFactor bypass on MIDI ch 5 CC102 (127 = on, 0 = off); no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Press sends MIDI ch 5 CC28 value 127 (tap tempo); no colour specified."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles TimeFactor bypass on MIDI ch 5 CC102 (127 = on, 0 = off); no colour specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "timefactor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "timefactor_on"
+   }
+  },
+  "state": [
+   {
+    "id": "timefactor_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timefactor_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timefactor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timefactor",
+       "on": {
+        "get": "timefactor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timefactor_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BYPASS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timefactor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timefactor",
+       "on": {
+        "get": "timefactor_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.6,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 6,
+  "fails": [
+   "press 1: midi want @[\"cc ch5 cc28 127\"] got @[\"cc ch5 cc102 127\"]",
+   "press 2: midi want @[\"cc ch5 cc102 127\"] got @[\"cc ch5 cc28 127\"]",
+   "press 1: midi want @[\"cc ch5 cc28 127\"] got @[\"cc ch5 cc102 0\"]",
+   "press 2: midi want @[\"cc ch5 cc102 0\"] got @[\"cc ch5 cc28 127\"]",
+   "press 2: led 2 want dark got neutral (FFFFFF)",
+   "press 1: midi want @[\"cc ch5 cc28 127\"] got @[\"cc ch5 cc102 127\"]"
+  ]
+ },
+ "invented": []
+}

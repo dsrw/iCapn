@@ -1,0 +1,619 @@
+{
+ "case": "G017",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.77,
+   "wall": 6.77,
+   "tok": {
+    "prompt": 240,
+    "output": 273
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.14,
+   "wall": 10.14,
+   "tok": {
+    "prompt": 1466,
+    "output": 363
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "JP-2C",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on ch 2 to select channel 1; lit only while channel 1 is active (others 2 and 3 off)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on ch 2 to select channel 2; lit only while channel 2 is active (others 1 and 3 off)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on ch 2 to select channel 3; lit only while channel 3 is active (others 1 and 2 off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles TS on/off by sending CC40 on ch 15 (bypass); also acts as a dirt box in the loop switcher with switch 5 (either/or: turning switch 4 on disables switch 5)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles Rat on/off by sending CC41 on ch 15 (bypass); also acts as a dirt box in the loop switcher with switch 4 (either/or: turning switch 5 on disables switch 4)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "JP-2C",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on ch 2 to select channel 1; lit only while channel 1 is active (others 2 and 3 off)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on ch 2 to select channel 2; lit only while channel 2 is active (others 1 and 3 off)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on ch 2 to select channel 3; lit only while channel 3 is active (others 1 and 2 off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles TS on/off by sending CC40 on ch 15 (bypass); also acts as a dirt box in the loop switcher with switch 5 (either/or: turning switch 4 on disables switch 5)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles Rat on/off by sending CC41 on ch 15 (bypass); also acts as a dirt box in the loop switcher with switch 4 (either/or: turning switch 5 on disables switch 4)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel 1 via PC 0, lit only while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "1",
+      "member": "none",
+      "channel": 2,
+      "program": 0,
+      "colour": "red",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel 2 via PC 1, lit only while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "2",
+      "member": "none",
+      "channel": 2,
+      "program": 1,
+      "colour": "green",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel 3 via PC 2, lit only while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "3",
+      "member": "none",
+      "channel": 2,
+      "program": 2,
+      "colour": "blue",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle TS on/off (CC40 ch15); dirt box with Rat",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "ts",
+      "colour": "yellow",
+      "label": "TS",
+      "while_held": "sw5",
+      "override_channel": 15,
+      "override_cc": 40,
+      "override_colour": "orange",
+      "override_label": "Rat"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Rat on/off (CC41 ch15); dirt box with TS",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "rat",
+      "colour": "purple",
+      "label": "Rat",
+      "while_held": "sw4",
+      "override_channel": 15,
+      "override_cc": 41,
+      "override_colour": "cyan",
+      "override_label": "TS"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 23
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3,
+   15
+  ],
+  "ccs": [
+   40,
+   41
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "JP-2C",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on ch 2 to select channel 1; lit only while channel 1 is active (others 2 and 3 off)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on ch 2 to select channel 2; lit only while channel 2 is active (others 1 and 3 off)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 2 on ch 2 to select channel 3; lit only while channel 3 is active (others 1 and 2 off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles TS on/off by sending CC40 on ch 15 (bypass); also acts as a dirt box in the loop switcher with switch 5 (either/or: turning switch 4 on disables switch 5)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles Rat on/off by sending CC41 on ch 15 (bypass); also acts as a dirt box in the loop switcher with switch 4 (either/or: turning switch 5 on disables switch 4)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 16.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "JP-2C",
+   "default_channel": 1
+  },
+  "bindings": {
+   "ts": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 40
+    },
+    "state": "ts_on"
+   },
+   "rat": {
+    "bypass": {
+     "type": "cc",
+     "channel": 15,
+     "cc": 41
+    },
+    "state": "rat_on"
+   }
+  },
+  "state": [
+   {
+    "id": "ts_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rat_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      },
+      {
+       "when": {
+        "get": "ts_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "Rat"
+      }
+     ],
+     "else": "TS"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 40,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "ts_on"
+        },
+        {
+         "op": "effect",
+         "ref": "ts",
+         "on": {
+          "get": "ts_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 40,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      },
+      {
+       "when": {
+        "get": "rat_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "TS"
+      }
+     ],
+     "else": "Rat"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 41,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "rat_on"
+        },
+        {
+         "op": "effect",
+         "ref": "rat",
+         "on": {
+          "get": "rat_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 15,
+          "cc": 41,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 16.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 19,
+  "fails": [
+   "press 5: midi want @[\"cc ch15 cc40 0\", \"cc ch15 cc41 127\"] got @[\"cc ch15 cc41 127\"]",
+   "press 5: led 4 want dark got orange (FF8000)",
+   "press 4: midi want @[\"cc ch15 cc40 127\", \"cc ch15 cc41 0\"] got @[\"cc ch15 cc40 127\"]",
+   "press 4: led 5 want dark got cyan (00FFFF)"
+  ]
+ },
+ "invented": []
+}

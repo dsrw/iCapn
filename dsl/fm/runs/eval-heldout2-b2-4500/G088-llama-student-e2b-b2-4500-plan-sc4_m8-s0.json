@@ -1,0 +1,912 @@
+{
+ "case": "G088",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.95,
+   "wall": 7.95,
+   "tok": {
+    "prompt": 261,
+    "output": 243
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.03,
+   "wall": 11.03,
+   "tok": {
+    "prompt": 1434,
+    "output": 308
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.39,
+   "wall": 12.39,
+   "tok": {
+    "prompt": 1434,
+    "output": 310
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 8.42,
+   "wall": 8.42,
+   "tok": {
+    "prompt": 261,
+    "output": 203
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.88,
+   "wall": 12.88,
+   "tok": {
+    "prompt": 1392,
+    "output": 319
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.56,
+   "wall": 9.56,
+   "tok": {
+    "prompt": 1392,
+    "output": 245
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Chase Bliss Dark World + Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC 102 value 127 on press and 0 on next press (channel 3)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII on/off: sends CC 102 value 127 on press and 0 on next press (channel 4)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap tempo: CC 102 value 127 on press (channel 3)."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap tempo: CC 102 value 127 on press (channel 4)."
+     },
+     {
+      "number": 5,
+      "does": "Exp 1 drives Generation Loss expression: CC 100 on channel 4."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 drives Generation Loss expression: CC 100 on channel 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Chase Bliss Dark World + Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC 102 value 127 on press and 0 on next press (channel 3)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII on/off: sends CC 102 value 127 on press and 0 on next press (channel 4)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap tempo: CC 102 value 127 on press (channel 3)."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap tempo: CC 102 value 127 on press (channel 4)."
+     },
+     {
+      "number": 5,
+      "does": "Exp 1 drives Generation Loss expression: CC 100 on channel 4."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 drives Generation Loss expression: CC 100 on channel 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Dark World on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "blue",
+      "label": "Dark World"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Generation Loss MKII on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "green",
+      "label": "Gen Loss"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send Dark World tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Dark Tap"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send Generation Loss MKII tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "Gen Tap"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Drive Generation Loss expression",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 100,
+      "value": 0,
+      "release_value": -1,
+      "colour": "red",
+      "label": "Exp 1"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Drive Generation Loss expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 93 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Chase Bliss Dark World + Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC 102 value 127 on press and 0 on next press (channel 3)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII on/off: sends CC 102 value 127 on press and 0 on next press (channel 4)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap tempo: CC 102 value 127 on press (channel 3)."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap tempo: CC 102 value 127 on press (channel 4)."
+     },
+     {
+      "number": 5,
+      "does": "Exp 1 drives Generation Loss expression: CC 100 on channel 4."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 drives Generation Loss expression: CC 100 on channel 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Chase Bliss Dark World + Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC 102 value 127 on press and 0 on next press (channel 3)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII on/off: sends CC 102 value 127 on press and 0 on next press (channel 4)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap tempo: CC 102 value 127 on press (channel 3)."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap tempo: CC 102 value 127 on press (channel 4)."
+     },
+     {
+      "number": 5,
+      "does": "Exp 1 drives Generation Loss expression: CC 100 on channel 4."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 drives Generation Loss expression: CC 100 on channel 4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Dark World on/off, LED follows",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "red",
+      "label": "DARK WORLD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Generation Loss MKII on/off, LED follows",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "green",
+      "label": "GEN LOSS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send Dark World tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send Generation Loss tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Drive Generation Loss expression",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 100,
+      "value": 0,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "EXP 1"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Drive Generation Loss expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 93 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Chase Bliss Dark World + Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC102 value 127 on ch3 (on) / 0 off (off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Gen Loss MKII on/off: sends CC102 value 127 on ch4 (on) / 0 off (off)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap: CC102 value 127 on ch3."
+     },
+     {
+      "number": 4,
+      "does": "Sends Gen Loss MKII tap: CC102 value 127 on ch4."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal driving Gen Loss expression: CC100 on ch4."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Chase Bliss Dark World + Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC102 value 127 on ch3 (on) / 0 off (off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Gen Loss MKII on/off: sends CC102 value 127 on ch4 (on) / 0 off (off)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap: CC102 value 127 on ch3."
+     },
+     {
+      "number": 4,
+      "does": "Sends Gen Loss MKII tap: CC102 value 127 on ch4."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal driving Gen Loss expression: CC100 on ch4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Dark World on/off, sending CC102 127 on ch3 on press",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "green",
+      "label": "Dark World"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Gen Loss MKII on/off, sending CC102 127 on ch4 on press",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "blue",
+      "label": "Gen Loss"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send Dark World tap tempo, CC102 value 127 on ch3 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Dark World Tap"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send Gen Loss tap tempo, CC102 value 127 on ch4 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "Gen Loss Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal driving Gen Loss expression via CC100 on ch4",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 93 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Chase Bliss Dark World + Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC102 value 127 on ch3 (on) / 0 off (off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Gen Loss MKII on/off: sends CC102 value 127 on ch4 (on) / 0 off (off)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap: CC102 value 127 on ch3."
+     },
+     {
+      "number": 4,
+      "does": "Sends Gen Loss MKII tap: CC102 value 127 on ch4."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal driving Gen Loss expression: CC100 on ch4."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Chase Bliss Dark World + Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC102 value 127 on ch3 (on) / 0 off (off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Gen Loss MKII on/off: sends CC102 value 127 on ch4 (on) / 0 off (off)."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap: CC102 value 127 on ch3."
+     },
+     {
+      "number": 4,
+      "does": "Sends Gen Loss MKII tap: CC102 value 127 on ch4."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal driving Gen Loss expression: CC100 on ch4."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Dark World on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "green",
+      "label": "Dark World"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Gen Loss MKII on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "blue",
+      "label": "Gen Loss"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send Dark World tap",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "Tap"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send Gen Loss tap",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal driving Gen Loss expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 93 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   4
+  ],
+  "ccs": [
+   93,
+   100,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "Chase Bliss Dark World + Generation Loss MKII",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Dark World on/off: sends CC102 value 127 on ch3 (on) / 0 off (off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Gen Loss MKII on/off: sends CC102 value 127 on ch4 (on) / 0 off (off)."
+   },
+   {
+    "number": 3,
+    "does": "Sends Dark World tap: CC102 value 127 on ch3."
+   },
+   {
+    "number": 4,
+    "does": "Sends Gen Loss MKII tap: CC102 value 127 on ch4."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal driving Gen Loss expression: CC100 on ch4."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 62.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Chase Bliss Dark World + Generation Loss MKII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dark_world": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "dark_world_on"
+   },
+   "gen_loss": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "gen_loss_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dark_world_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gen_loss_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dark_world_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Dark World",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dark_world_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dark_world",
+       "on": {
+        "get": "dark_world_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gen_loss_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Gen Loss",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gen_loss_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gen_loss",
+       "on": {
+        "get": "gen_loss_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "Dark Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 102,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF8000",
+    "label": "Gen Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 102,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "Exp 1",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 100,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 62.2,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 14,
+  "fails": [
+   "press 3: midi want @[\"cc ch3 cc93 127\"] got @[\"cc ch3 cc102 127\"]",
+   "press 4: midi want @[\"cc ch4 cc93 127\"] got @[\"cc ch4 cc102 127\"]"
+  ]
+ },
+ "invented": []
+}

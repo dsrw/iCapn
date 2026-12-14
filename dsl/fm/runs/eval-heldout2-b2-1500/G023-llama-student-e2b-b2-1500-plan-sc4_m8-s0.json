@@ -1,0 +1,594 @@
+{
+ "case": "G023",
+ "target": "llama-student-e2b-b2-1500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 12.79,
+   "wall": 12.79,
+   "tok": {
+    "prompt": 187,
+    "output": 173
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 21.43,
+   "wall": 21.43,
+   "tok": {
+    "prompt": 1308,
+    "output": 272
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 20.33,
+   "wall": 20.33,
+   "tok": {
+    "prompt": 1308,
+    "output": 290
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 19.11,
+   "wall": 19.11,
+   "tok": {
+    "prompt": 187,
+    "output": 260
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 16.82,
+   "wall": 16.82,
+   "tok": {
+    "prompt": 1395,
+    "output": 292
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo CC 64 value 127 on MIDI ch 6."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo CC 64 value 127 on MIDI ch 6."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select snapshot 0, lit when active, unlit when value 127",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "0",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "red",
+      "label": "SNAP 0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select snapshot 1, lit when active, unlit when value 127",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "green",
+      "label": "SNAP 1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select snapshot 2, lit when active, unlit when value 127",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "blue",
+      "label": "SNAP 2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo: CC 64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing",
+    "switch 2: its description says it sends MIDI but pressing it sends nothing",
+    "switch 3: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 69 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 10
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo CC 64 value 127 on MIDI ch 6."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6; lit when active, unlit when value 127 is reached."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo CC 64 value 127 on MIDI ch 6."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select snapshot A: CC 69 = 0, lit when active, unlit when value 127",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "A",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "green",
+      "label": "SNAP A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select snapshot B: CC 69 = 1, lit when active, unlit when value 127",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "B",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "green",
+      "label": "SNAP B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select snapshot C: CC 69 = 2, lit when active, unlit when value 127",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "C",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "green",
+      "label": "SNAP C"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo: CC 64 = 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing",
+    "switch 2: its description says it sends MIDI but pressing it sends nothing",
+    "switch 3: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 69 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 10
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo CC 64 value 127 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo CC 64 value 127 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127, lit green/red/yellow",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127, lit green/red/yellow",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 69,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127, lit green/red/yellow",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 69,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127, lit green/red/yellow",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "green",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 6,
+    "checks": 10
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   64,
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  4,
+  4,
+  0
+ ],
+ "layout_raw": {
+  "device": "Helix Rack",
+  "controls_mentioned": [
+   "btn1",
+   "btn2",
+   "btn3",
+   "btn4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 69 value 0 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 69 value 1 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 69 value 2 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+   },
+   {
+    "number": 4,
+    "does": "Press sends tap tempo CC 64 value 127 on MIDI ch 6; lit green when CC 69 value 0, lit red when CC 69 value 1, lit yellow when CC 69 value 2."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 90.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Rack",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 69,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 69,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "00FF00",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 90.5,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 6,
+  "fails": [
+   "press 2: midi want @[\"cc ch6 cc69 1\"] got @[\"cc ch6 cc69 127\"]",
+   "press 1: midi want @[\"cc ch6 cc69 0\"] got @[\"cc ch6 cc64 127\"]",
+   "press 3: midi want @[\"cc ch6 cc69 2\"] got @[\"cc ch6 cc69 127\"]",
+   "press 3: midi want @[\"cc ch6 cc69 2\"] got @[\"cc ch6 cc69 127\"]"
+  ]
+ },
+ "invented": []
+}

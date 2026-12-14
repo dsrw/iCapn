@@ -1,0 +1,1134 @@
+{
+ "case": "G059",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.57,
+   "wall": 5.57,
+   "tok": {
+    "prompt": 241,
+    "output": 222
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.72,
+   "wall": 8.72,
+   "tok": {
+    "prompt": 1414,
+    "output": 308
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.94,
+   "wall": 10.94,
+   "tok": {
+    "prompt": 1414,
+    "output": 304
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 10.03,
+   "wall": 10.03,
+   "tok": {
+    "prompt": 241,
+    "output": 274
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.55,
+   "wall": 10.55,
+   "tok": {
+    "prompt": 1466,
+    "output": 292
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 19.97,
+   "wall": 19.97,
+   "tok": {
+    "prompt": 1466,
+    "output": 584
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "TC Ditto X4",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 10 value 127 on MIDI ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 127 on MIDI ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty."
+     },
+     {
+      "number": 3,
+      "does": "Press stops loop 1: sends CC 12 value 127 on MIDI ch 11."
+     },
+     {
+      "number": 4,
+      "does": "Press stops loop 2: sends CC 13 value 127 on MIDI ch 11."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "TC Ditto X4",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 10 value 127 on MIDI ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 127 on MIDI ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty."
+     },
+     {
+      "number": 3,
+      "does": "Press stops loop 1: sends CC 12 value 127 on MIDI ch 11."
+     },
+     {
+      "number": 4,
+      "does": "Press stops loop 2: sends CC 13 value 127 on MIDI ch 11."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle loop 1 rec > play > dub > play; LED red/green/yellow, off when stopped",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 10,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "LOOP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle loop 2 rec > play > dub > play; LED red/green/yellow, off when stopped",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 11,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "LOOP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop loop 1; sends CC 12 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 12,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP 1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Stop loop 2; sends CC 13 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop2",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 13,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP 2"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop1'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop2'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'loop1'.; action 'set' targets undeclared state 'loop2'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "TC Ditto X4",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 10 value 127 on MIDI ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 127 on MIDI ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty."
+     },
+     {
+      "number": 3,
+      "does": "Press stops loop 1: sends CC 12 value 127 on MIDI ch 11."
+     },
+     {
+      "number": 4,
+      "does": "Press stops loop 2: sends CC 13 value 127 on MIDI ch 11."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "TC Ditto X4",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 10 value 127 on MIDI ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 127 on MIDI ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty."
+     },
+     {
+      "number": 3,
+      "does": "Press stops loop 1: sends CC 12 value 127 on MIDI ch 11."
+     },
+     {
+      "number": 4,
+      "does": "Press stops loop 2: sends CC 13 value 127 on MIDI ch 11."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle loop 1 rec > play > dub > play; LED red/green/yellow/off",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 10,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "LOOP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle loop 2 rec > play > dub > play; LED red/green/yellow/off",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 11,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "LOOP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop loop 1; sends CC 12 val 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 12,
+      "cc_value": 127,
+      "colour": "orange",
+      "label": "STOP 1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Stop loop 2; sends CC 13 val 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop2",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 13,
+      "cc_value": 127,
+      "colour": "purple",
+      "label": "STOP 2"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop1'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop2'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'loop1'.; action 'set' targets undeclared state 'loop2'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "TC Ditto X4",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 10 value 127 on ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 1 reflects loop 1's state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 127 on ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 2 reflects loop 2's state."
+     },
+     {
+      "number": 3,
+      "does": "Press stops loop 1: sends CC 12 value 127 on ch 11 to stop; LED off when stopped; switch 3 reflects loop 1 stopped state."
+     },
+     {
+      "number": 4,
+      "does": "Press stops loop 2: sends CC 13 value 127 on ch 11 to stop; LED off when stopped; switch 4 reflects loop 2 stopped state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "TC Ditto X4",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 10 value 127 on ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 1 reflects loop 1's state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 127 on ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 2 reflects loop 2's state."
+     },
+     {
+      "number": 3,
+      "does": "Press stops loop 1: sends CC 12 value 127 on ch 11 to stop; LED off when stopped; switch 3 reflects loop 1 stopped state."
+     },
+     {
+      "number": 4,
+      "does": "Press stops loop 2: sends CC 13 value 127 on ch 11 to stop; LED off when stopped; switch 4 reflects loop 2 stopped state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle loop 1 rec > play > dub > play itself, LED red/green/yellow, reflects state",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 10,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "REC"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle loop 2 rec > play > dub > play itself, LED red/green/yellow, reflects state",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 11,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "green",
+      "label": "PLAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop loop 1, LED off while stopped",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 12,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "STOP 1"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Stop loop 2, LED off while stopped",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop2",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 13,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "STOP 2"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/2/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop1'.",
+     "hint": "declare it in `state` or target one of []."
+    },
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop2'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'loop1'.; action 'set' targets undeclared state 'loop2'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "TC Ditto X4",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 10 value 127 on ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 1 reflects loop 1's state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 127 on ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 2 reflects loop 2's state."
+     },
+     {
+      "number": 3,
+      "does": "Press stops loop 1: sends CC 12 value 127 on ch 11 to stop; LED off when stopped; switch 3 reflects loop 1 stopped state."
+     },
+     {
+      "number": 4,
+      "does": "Press stops loop 2: sends CC 13 value 127 on ch 11 to stop; LED off when stopped; switch 4 reflects loop 2 stopped state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "TC Ditto X4",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 10 value 127 on ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 1 reflects loop 1's state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 11 value 127 on ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 2 reflects loop 2's state."
+     },
+     {
+      "number": 3,
+      "does": "Press stops loop 1: sends CC 12 value 127 on ch 11 to stop; LED off when stopped; switch 3 reflects loop 1 stopped state."
+     },
+     {
+      "number": 4,
+      "does": "Press stops loop 2: sends CC 13 value 127 on ch 11 to stop; LED off when stopped; switch 4 reflects loop 2 stopped state."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle loop 1 rec > play > dub > play; LED red/green/yellow, off when stopped",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "loop1",
+      "transitions": [
+       {
+        "from": "stopped",
+        "to": "recording",
+        "channel": 11,
+        "cc": 10,
+        "cc_value": 127
+       },
+       {
+        "from": "recording",
+        "to": "playing",
+        "channel": 11,
+        "cc": 10,
+        "cc_value": 127
+       },
+       {
+        "from": "playing",
+        "to": "overdubbing",
+        "channel": 11,
+        "cc": 10,
+        "cc_value": 127
+       },
+       {
+        "from": "overdubbing",
+        "to": "playing",
+        "channel": 11,
+        "cc": 10,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "stopped",
+        "colour": "off",
+        "label": "STOP"
+       },
+       {
+        "value": "recording",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "playing",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "overdubbing",
+        "colour": "yellow",
+        "label": "DUB"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle loop 2 rec > play > dub > play; LED red/green/yellow, off when stopped",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "loop2",
+      "transitions": [
+       {
+        "from": "stopped",
+        "to": "recording",
+        "channel": 11,
+        "cc": 11,
+        "cc_value": 127
+       },
+       {
+        "from": "recording",
+        "to": "playing",
+        "channel": 11,
+        "cc": 11,
+        "cc_value": 127
+       },
+       {
+        "from": "playing",
+        "to": "overdubbing",
+        "channel": 11,
+        "cc": 11,
+        "cc_value": 127
+       },
+       {
+        "from": "overdubbing",
+        "to": "playing",
+        "channel": 11,
+        "cc": 11,
+        "cc_value": 127
+       }
+      ],
+      "looks": [
+       {
+        "value": "stopped",
+        "colour": "off",
+        "label": "STOP"
+       },
+       {
+        "value": "recording",
+        "colour": "red",
+        "label": "REC"
+       },
+       {
+        "value": "playing",
+        "colour": "green",
+        "label": "PLAY"
+       },
+       {
+        "value": "overdubbing",
+        "colour": "yellow",
+        "label": "DUB"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop loop 1; LED off when stopped",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop1",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 12,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "STOP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Stop loop 2; LED off when stopped",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop2",
+      "value": "stopped",
+      "channel": 11,
+      "cc": 13,
+      "cc_value": 127,
+      "colour": "off",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 25,
+    "checks": 26
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "TC Ditto X4",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 10 value 127 on ch 11 to toggle loop 1: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 1 reflects loop 1's state."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 11 value 127 on ch 11 to toggle loop 2: record > play > dub > play itself; LED red while recording, green while playing, yellow while overdubbing, off when stopped or empty; switch 2 reflects loop 2's state."
+   },
+   {
+    "number": 3,
+    "does": "Press stops loop 1: sends CC 12 value 127 on ch 11 to stop; LED off when stopped; switch 3 reflects loop 1 stopped state."
+   },
+   {
+    "number": 4,
+    "does": "Press stops loop 2: sends CC 13 value 127 on ch 11 to stop; LED off when stopped; switch 4 reflects loop 2 stopped state."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 3,
+ "wall": 65.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "TC Ditto X4",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "loop1",
+    "type": "enum",
+    "values": [
+     "stopped",
+     "recording",
+     "playing",
+     "overdubbing"
+    ],
+    "default": "stopped"
+   },
+   {
+    "id": "loop2",
+    "type": "enum",
+    "values": [
+     "stopped",
+     "recording",
+     "playing",
+     "overdubbing"
+    ],
+    "default": "stopped"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "loop1"
+     },
+     "cases": {
+      "stopped": "000000",
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop1"
+     },
+     "cases": {
+      "stopped": "STOP",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop1"
+         },
+         "stopped"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "loop1",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 11,
+          "cc": 10,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "loop1"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "loop1",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 11,
+            "cc": 10,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "loop1"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "loop1",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 11,
+              "cc": 10,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "loop1"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "loop1",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 11,
+                "cc": 10,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "loop2"
+     },
+     "cases": {
+      "stopped": "000000",
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "loop2"
+     },
+     "cases": {
+      "stopped": "STOP",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "loop2"
+         },
+         "stopped"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "loop2",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 11,
+          "cc": 11,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "loop2"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "loop2",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 11,
+            "cc": 11,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "loop2"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "loop2",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 11,
+              "cc": 11,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "loop2"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "loop2",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 11,
+                "cc": 11,
+                "value": 127
+               }
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop1",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 12,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "000000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop2",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 13,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 65.8,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 25,
+  "fails": [
+   "press 1: led 1 want green got red (FF0000)"
+  ]
+ },
+ "invented": []
+}

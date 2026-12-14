@@ -1,0 +1,394 @@
+{
+ "case": "G005",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.17,
+   "wall": 4.17,
+   "tok": {
+    "prompt": 242,
+    "output": 167
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.29,
+   "wall": 6.29,
+   "tok": {
+    "prompt": 1343,
+    "output": 216
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HeadRush MX5",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass on channel 5 CC60 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on channel 5 CC61 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends CC71 value 127 on channel 5."
+     },
+     {
+      "number": 4,
+      "does": "Tuner: sends CC68 value 127 to open and 0 to close; latches like a pedal and is lit while the tuner is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "HeadRush MX5",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles drive bypass on channel 5 CC60 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay bypass on channel 5 CC61 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends CC71 value 127 on channel 5."
+     },
+     {
+      "number": 4,
+      "does": "Tuner: sends CC68 value 127 to open and 0 to close; latches like a pedal and is lit while the tuner is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle drive bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "Drive"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends CC71 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 71,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tuner: 127 open, 0 off, latching",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 5,
+      "cc": 68,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "red",
+      "label": "Tuner"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 12,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   60,
+   61,
+   68,
+   71
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "HeadRush MX5",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles drive bypass on channel 5 CC60 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay bypass on channel 5 CC61 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: sends CC71 value 127 on channel 5."
+   },
+   {
+    "number": 4,
+    "does": "Tuner: sends CC68 value 127 to open and 0 to close; latches like a pedal and is lit while the tuner is active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 10.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HeadRush MX5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 60
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 61
+    },
+    "state": "delay_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 68
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 71,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 68,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 68,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 10.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 12,
+  "fails": [
+   "release 4: midi want @[] got @[\"cc ch5 cc68 0\"]",
+   "press 4: midi want @[\"cc ch5 cc68 0\"] got @[\"cc ch5 cc68 127\"]",
+   "press 4: led 4 want dark got red (FF0000)",
+   "release 4: midi want @[] got @[\"cc ch5 cc68 0\"]"
+  ]
+ },
+ "invented": []
+}

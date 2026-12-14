@@ -1,0 +1,1525 @@
+{
+ "case": "G098",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 12.92,
+   "wall": 12.92,
+   "tok": {
+    "prompt": 344,
+    "output": 406
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 18.9,
+   "wall": 18.9,
+   "tok": {
+    "prompt": 1585,
+    "output": 556
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 21.19,
+   "wall": 21.19,
+   "tok": {
+    "prompt": 1585,
+    "output": 561
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 13.37,
+   "wall": 13.37,
+   "tok": {
+    "prompt": 344,
+    "output": 330
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 22.91,
+   "wall": 22.91,
+   "tok": {
+    "prompt": 1647,
+    "output": 606
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "FM9",
+    "controls_mentioned": [
+     "1. flips between the Rhythm scene (CC 34 value 0, green) and the Lead scene (CC 34 value 1, red), starting on Rhythm",
+     "2. drive on/off (orange)",
+     "3. chorus on/off",
+     "4. delay on/off",
+     "5. reverb on/off",
+     "6. looper: record CC 28, play CC 29, overdub CC 30 (127 each), record then play then overdub/play",
+     "7. looper stop: CC 31 127",
+     "8. looper clear: CC 32 127",
+     "9. everything off: drive, chorus, delay, reverb",
+     "Exp 1 = volume, CC 11"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles scene: Rhythm (CC 34 value 0, green) and Lead (CC 34 value 1, red), starting on Rhythm."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive on/off (orange)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus on/off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off."
+     },
+     {
+      "number": 6,
+      "does": "Looper: record CC 28, play CC 29, overdub CC 30 (127 each), record then play then overdub/play."
+     },
+     {
+      "number": 7,
+      "does": "Looper stop: CC 31 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper clear: CC 32 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Turns everything off: drive, chorus, delay, reverb."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume: sends CC 11 on MIDI channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "FM9",
+    "controls_mentioned": [
+     "1. flips between the Rhythm scene (CC 34 value 0, green) and the Lead scene (CC 34 value 1, red), starting on Rhythm",
+     "2. drive on/off (orange)",
+     "3. chorus on/off",
+     "4. delay on/off",
+     "5. reverb on/off",
+     "6. looper: record CC 28, play CC 29, overdub CC 30 (127 each), record then play then overdub/play",
+     "7. looper stop: CC 31 127",
+     "8. looper clear: CC 32 127",
+     "9. everything off: drive, chorus, delay, reverb",
+     "Exp 1 = volume, CC 11"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles scene: Rhythm (CC 34 value 0, green) and Lead (CC 34 value 1, red), starting on Rhythm."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive on/off (orange)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus on/off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off."
+     },
+     {
+      "number": 6,
+      "does": "Looper: record CC 28, play CC 29, overdub CC 30 (127 each), record then play then overdub/play."
+     },
+     {
+      "number": 7,
+      "does": "Looper stop: CC 31 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper clear: CC 32 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Turns everything off: drive, chorus, delay, reverb."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume: sends CC 11 on MIDI channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Rhythm or Lead scene, starting on Rhythm",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scene",
+      "value": "rhythm",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "green",
+      "label": "Rhythm"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Looper record/play/overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 2,
+      "record_cc": 28,
+      "record_value": 127,
+      "play_cc": 29,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Stop"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Clear the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 2,
+      "cc": 32,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Clear"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Turn everything off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "All Off"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume expression via CC 11",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 34 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 37,
+    "checks": 40
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "FM9",
+    "controls_mentioned": [
+     "1. flips between the Rhythm scene (CC 34 value 0, green) and the Lead scene (CC 34 value 1, red), starting on Rhythm",
+     "2. drive on/off (orange)",
+     "3. chorus on/off",
+     "4. delay on/off",
+     "5. reverb on/off",
+     "6. looper: record CC 28, play CC 29, overdub CC 30 (127 each), record then play then overdub/play",
+     "7. looper stop: CC 31 127",
+     "8. looper clear: CC 32 127",
+     "9. everything off: drive, chorus, delay, reverb",
+     "Exp 1 = volume, CC 11"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles scene: Rhythm (CC 34 value 0, green) and Lead (CC 34 value 1, red), starting on Rhythm."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive on/off (orange)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus on/off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off."
+     },
+     {
+      "number": 6,
+      "does": "Looper: record CC 28, play CC 29, overdub CC 30 (127 each), record then play then overdub/play."
+     },
+     {
+      "number": 7,
+      "does": "Looper stop: CC 31 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper clear: CC 32 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Turns everything off: drive, chorus, delay, reverb."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume: sends CC 11 on MIDI channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "FM9",
+    "controls_mentioned": [
+     "1. flips between the Rhythm scene (CC 34 value 0, green) and the Lead scene (CC 34 value 1, red), starting on Rhythm",
+     "2. drive on/off (orange)",
+     "3. chorus on/off",
+     "4. delay on/off",
+     "5. reverb on/off",
+     "6. looper: record CC 28, play CC 29, overdub CC 30 (127 each), record then play then overdub/play",
+     "7. looper stop: CC 31 127",
+     "8. looper clear: CC 32 127",
+     "9. everything off: drive, chorus, delay, reverb",
+     "Exp 1 = volume, CC 11"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles scene: Rhythm (CC 34 value 0, green) and Lead (CC 34 value 1, red), starting on Rhythm."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive on/off (orange)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus on/off."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off."
+     },
+     {
+      "number": 6,
+      "does": "Looper: record CC 28, play CC 29, overdub CC 30 (127 each), record then play then overdub/play."
+     },
+     {
+      "number": 7,
+      "does": "Looper stop: CC 31 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper clear: CC 32 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Turns everything off: drive, chorus, delay, reverb."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Volume: sends CC 11 on MIDI channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Rhythm or Lead scene, starting on Rhythm",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scene",
+      "value": "rhythm",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "green",
+      "label": "Rhythm"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "amber",
+      "label": "Delay"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Looper: record, then play, then overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 2,
+      "record_cc": 28,
+      "record_value": 127,
+      "play_cc": 29,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Stop"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Clear the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 2,
+      "cc": 32,
+      "cc_value": 127,
+      "colour": "yellow",
+      "label": "Clear"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Turn drive, chorus, delay and reverb all off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "All Off"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Volume expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 34 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 37,
+    "checks": 40
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "FM9",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles between Rhythm scene (CC 34 value 0, green) and Lead scene (CC 34 value 1, red), starting on Rhythm."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive on/off (orange); bypass ch2 CC40."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus on/off; bypass ch2 CC41."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off; bypass ch2 CC42."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off; bypass ch2 CC43."
+     },
+     {
+      "number": 6,
+      "does": "Looper: press cycles record CC 28 (127), play CC 29 (127), overdub CC 30 (127); record, then play, then overdub/play."
+     },
+     {
+      "number": 7,
+      "does": "Looper stop: sends CC 31 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper clear: sends CC 32 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Turns everything off: bypasses drive (ch2 CC40), chorus (CC41), delay (CC42), reverb (CC43)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls volume via ch2 CC 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "FM9",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles between Rhythm scene (CC 34 value 0, green) and Lead scene (CC 34 value 1, red), starting on Rhythm."
+     },
+     {
+      "number": 2,
+      "does": "Toggles drive on/off (orange); bypass ch2 CC40."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus on/off; bypass ch2 CC41."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay on/off; bypass ch2 CC42."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb on/off; bypass ch2 CC43."
+     },
+     {
+      "number": 6,
+      "does": "Looper: press cycles record CC 28 (127), play CC 29 (127), overdub CC 30 (127); record, then play, then overdub/play."
+     },
+     {
+      "number": 7,
+      "does": "Looper stop: sends CC 31 value 127."
+     },
+     {
+      "number": 8,
+      "does": "Looper clear: sends CC 32 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Turns everything off: bypasses drive (ch2 CC40), chorus (CC41), delay (CC42), reverb (CC43)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls volume via ch2 CC 11."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Flip scene Rhythm (CC34=0) / Lead (CC34=1), starting on Rhythm",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 2,
+      "cc": 34,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "green",
+        "label": "Rhythm",
+        "cc_value": 0,
+        "cc": 34
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead",
+        "cc_value": 1,
+        "cc": 34
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "Chorus"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "Reverb"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Looper record, then play, then overdub/play",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 2,
+      "record_cc": 28,
+      "record_value": 127,
+      "play_cc": 29,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Stop"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Clear the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 2,
+      "cc": 32,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Clear"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Turn everything off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "All Off"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal controls volume",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 11
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 40,
+    "checks": 40
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   9
+  ],
+  "ccs": [
+   11,
+   28,
+   29,
+   30,
+   31,
+   32,
+   34,
+   40,
+   41,
+   42,
+   43
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "FM9",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles between Rhythm scene (CC 34 value 0, green) and Lead scene (CC 34 value 1, red), starting on Rhythm."
+   },
+   {
+    "number": 2,
+    "does": "Toggles drive on/off (orange); bypass ch2 CC40."
+   },
+   {
+    "number": 3,
+    "does": "Toggles chorus on/off; bypass ch2 CC41."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay on/off; bypass ch2 CC42."
+   },
+   {
+    "number": 5,
+    "does": "Toggles reverb on/off; bypass ch2 CC43."
+   },
+   {
+    "number": 6,
+    "does": "Looper: press cycles record CC 28 (127), play CC 29 (127), overdub CC 30 (127); record, then play, then overdub/play."
+   },
+   {
+    "number": 7,
+    "does": "Looper stop: sends CC 31 value 127."
+   },
+   {
+    "number": 8,
+    "does": "Looper clear: sends CC 32 value 127."
+   },
+   {
+    "number": 9,
+    "does": "Turns everything off: bypasses drive (ch2 CC40), chorus (CC41), delay (CC42), reverb (CC43)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 controls volume via ch2 CC 11."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 89.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "FM9",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 43
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead"
+    ],
+    "default": "rhythm"
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "rhythm": "00FF00",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "rhythm": "Rhythm",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "rhythm"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 34,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 34,
+          "value": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 28,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 29,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 30,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 29,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 29,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FF0000",
+    "label": "Stop",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "Clear",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 32,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "All Off",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 11,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 89.3,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 37,
+  "checks": 40
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 40,
+  "passed": 40,
+  "fails": []
+ },
+ "invented": []
+}

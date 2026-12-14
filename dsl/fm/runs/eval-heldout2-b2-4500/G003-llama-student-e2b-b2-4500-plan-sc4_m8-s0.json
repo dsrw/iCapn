@@ -1,0 +1,304 @@
+{
+ "case": "G003",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.58,
+   "wall": 2.58,
+   "tok": {
+    "prompt": 249,
+    "output": 79
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.64,
+   "wall": 2.64,
+   "tok": {
+    "prompt": 297,
+    "output": 79
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.51,
+   "wall": 2.51,
+   "tok": {
+    "prompt": 1261,
+    "output": 53
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "g11 ch2",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "fs5",
+     "fs6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching toggle: sends CC40 value 127 on press (on) and 0 on next press (off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "g11 ch2",
+    "controls_mentioned": [
+     "fs1",
+     "fs2",
+     "fs3",
+     "fs4",
+     "fs5",
+     "fs6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Latching toggle: sends CC40 value 127 on press (on) and 0 on next press (off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Latching toggle of fs1 comp, 127 on press / 0 on next",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 3,
+    "checks": 21
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   40,
+   41,
+   42,
+   43,
+   44,
+   45
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_redone": "The request mentions 6 controls (fs1; fs2; fs3; fs4; fs5; fs6) but only 1 were listed. List every one.",
+ "layout_raw": {
+  "device": "g11 ch2",
+  "controls_mentioned": [
+   "fs1",
+   "fs2",
+   "fs3",
+   "fs4",
+   "fs5",
+   "fs6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Latching toggle: sends CC40 value 127 on press (on) and 0 on next press (off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 7.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "g11 ch2",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 40
+    },
+    "state": "comp_on"
+   },
+   "od": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 41
+    },
+    "state": "od_on"
+   },
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 42
+    },
+    "state": "dist_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 43
+    },
+    "state": "chorus_on"
+   },
+   "dly": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 44
+    },
+    "state": "dly_on"
+   },
+   "verb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 45
+    },
+    "state": "verb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "od_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dly_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "verb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 7.7,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 3,
+  "checks": 21
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 21,
+  "passed": 3,
+  "fails": [
+   "press 3: midi want @[\"cc ch2 cc42 127\"] got @[] (switch 3)",
+   "press 3: no control 3",
+   "release 3: midi want @[] got @[] (switch 3)",
+   "press 6: midi want @[\"cc ch2 cc45 127\"] got @[] (switch 6)",
+   "press 6: no control 6",
+   "release 6: midi want @[] got @[] (switch 6)",
+   "press 3: midi want @[\"cc ch2 cc42 0\"] got @[] (switch 3)",
+   "press 3: no control 3",
+   "release 3: midi want @[] got @[] (switch 3)",
+   "press 5: midi want @[\"cc ch2 cc44 127\"] got @[] (switch 5)",
+   "press 5: no control 5",
+   "release 5: midi want @[] got @[] (switch 5)",
+   "press 6: midi want @[\"cc ch2 cc45 0\"] got @[] (switch 6)",
+   "press 6: no control 6",
+   "release 6: midi want @[] got @[] (switch 6)",
+   "press 4: midi want @[\"cc ch2 cc43 127\"] got @[] (switch 4)",
+   "press 4: no control 4",
+   "release 4: midi want @[] got @[] (switch 4)"
+  ]
+ },
+ "invented": []
+}

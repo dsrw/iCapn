@@ -1,0 +1,623 @@
+{
+ "case": "G060",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.79,
+   "wall": 6.79,
+   "tok": {
+    "prompt": 211,
+    "output": 264
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.06,
+   "wall": 11.06,
+   "tok": {
+    "prompt": 1422,
+    "output": 387
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Grand Canyon delay/looper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 1 on ch 8 to load preset 1; lit only while active (one switch lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 2 on ch 8 to load preset 2; lit only while active (one switch lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 3 on ch 8 to load preset 3; lit only while active (one switch lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 108 value 127 on ch 8 (looper toggle): first press records (CC 109 value 127), then play (CC 108 value 127), then overdub (CC 108 value 127), then play by itself; lit when the looper is active."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 109 value 127 on ch 8 to stop the looper."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Grand Canyon delay/looper",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 1 on ch 8 to load preset 1; lit only while active (one switch lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 2 on ch 8 to load preset 2; lit only while active (one switch lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 3 on ch 8 to load preset 3; lit only while active (one switch lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 108 value 127 on ch 8 (looper toggle): first press records (CC 109 value 127), then play (CC 108 value 127), then overdub (CC 108 value 127), then play by itself; lit when the looper is active."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 109 value 127 on ch 8 to stop the looper."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load preset 1 via PC 1, lit only while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 8,
+      "program": 1,
+      "colour": "red",
+      "label": "PC1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load preset 2 via PC 2, lit only while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 8,
+      "program": 2,
+      "colour": "green",
+      "label": "PC2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Load preset 3 via PC 3, lit only while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 8,
+      "program": 3,
+      "colour": "blue",
+      "label": "PC3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Looper: record, play, overdub, play by itself",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 8,
+      "record_cc": 109,
+      "record_value": 127,
+      "play_cc": 108,
+      "play_value": 127,
+      "overdub_cc": 108,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 8,
+      "cc": 109,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 30,
+    "checks": 31
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   108,
+   109
+  ],
+  "programs": [
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Grand Canyon delay/looper",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 1 on ch 8 to load preset 1; lit only while active (one switch lit at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 2 on ch 8 to load preset 2; lit only while active (one switch lit at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 3 on ch 8 to load preset 3; lit only while active (one switch lit at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 108 value 127 on ch 8 (looper toggle): first press records (CC 109 value 127), then play (CC 108 value 127), then overdub (CC 108 value 127), then play by itself; lit when the looper is active."
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC 109 value 127 on ch 8 to stop the looper."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 17.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Grand Canyon delay/looper",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 8,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 8,
+          "cc": 109,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 8,
+            "cc": 108,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 8,
+              "cc": 108,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 8,
+                "cc": 108,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 8,
+                  "cc": 108,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 8,
+        "cc": 109,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 17.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 30,
+  "checks": 31
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 31,
+  "passed": 30,
+  "fails": [
+   "press 4: midi want @[\"cc ch8 cc108 127\"] got @[\"cc ch8 cc109 127\"]"
+  ]
+ },
+ "invented": []
+}

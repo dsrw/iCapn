@@ -1,0 +1,583 @@
+{
+ "case": "G031",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.68,
+   "wall": 2.68,
+   "tok": {
+    "prompt": 201,
+    "output": 106
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.28,
+   "wall": 4.28,
+   "tok": {
+    "prompt": 1263,
+    "output": 138
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.9,
+   "wall": 4.9,
+   "tok": {
+    "prompt": 1263,
+    "output": 130
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.44,
+   "wall": 6.44,
+   "tok": {
+    "prompt": 201,
+    "output": 172
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.41,
+   "wall": 5.41,
+   "tok": {
+    "prompt": 1329,
+    "output": 142
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.46,
+   "wall": 5.46,
+   "tok": {
+    "prompt": 1329,
+    "output": 143
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Sheeran Looper X",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127) then play (CC 21, value 127); stops on switch 2 = CC 23, value 127; switch 1 lights white while stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Sheeran Looper X",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127) then play (CC 21, value 127); stops on switch 2 = CC 23, value 127; switch 1 lights white while stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, then overdub, then play, then overdub...; stop on switch 2",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 20,
+      "record_value": 127,
+      "play_cc": 21,
+      "play_value": 127,
+      "overdub_cc": 22,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "white"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says white but its LED never shows that",
+    "the request mentions CC 23 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 16,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Sheeran Looper X",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127) then play (CC 21, value 127); stops on switch 2 = CC 23, value 127; switch 1 lights white while stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Sheeran Looper X",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127) then play (CC 21, value 127); stops on switch 2 = CC 23, value 127; switch 1 lights white while stopped."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper record/play/overdub with stop on switch 2",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 20,
+      "record_value": 127,
+      "play_cc": 21,
+      "play_value": 127,
+      "overdub_cc": 22,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "blue",
+      "stopped_colour": "white"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says white but its LED never shows that",
+    "the request mentions CC 23 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 16,
+    "checks": 19
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Sheeran Looper X",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127), then play (CC 21, value 127); from stopped, press again sends overdub (CC 22, value 127), play (CC 21, value 127), overdub (CC 22, value 127), play (CC 21, value 127) on channel 7; from stopped, press sends CC 23 value 127 on channel 7; light switch 1 white while stopped"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Sheeran Looper X",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127), then play (CC 21, value 127); from stopped, press again sends overdub (CC 22, value 127), play (CC 21, value 127), overdub (CC 22, value 127), play (CC 21, value 127) on channel 7; from stopped, press sends CC 23 value 127 on channel 7; light switch 1 white while stopped"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, then overdub, then play; from stopped, press sends CC 23 value 127",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 20,
+      "record_value": 127,
+      "play_cc": 21,
+      "play_value": 127,
+      "overdub_cc": 22,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says white but its LED never shows that",
+    "the request mentions CC 23 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 16,
+    "checks": 19
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Sheeran Looper X",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127), then play (CC 21, value 127); from stopped, press again sends overdub (CC 22, value 127), play (CC 21, value 127), overdub (CC 22, value 127), play (CC 21, value 127) on channel 7; from stopped, press sends CC 23 value 127 on channel 7; light switch 1 white while stopped"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Sheeran Looper X",
+    "controls_mentioned": [
+     "one switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127), then play (CC 21, value 127); from stopped, press again sends overdub (CC 22, value 127), play (CC 21, value 127), overdub (CC 22, value 127), play (CC 21, value 127) on channel 7; from stopped, press sends CC 23 value 127 on channel 7; light switch 1 white while stopped"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, then overdub, then play, then overdub... with CC 20/22/21",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 7,
+      "record_cc": 20,
+      "record_value": 127,
+      "play_cc": 21,
+      "play_value": 127,
+      "overdub_cc": 22,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says white but its LED never shows that",
+    "the request mentions CC 23 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 16,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "layout_raw": {
+  "device": "Sheeran Looper X",
+  "controls_mentioned": [
+   "one switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles record (CC 20, value 127) then overdub (CC 22, value 127), then play (CC 21, value 127); from stopped, press again sends overdub (CC 22, value 127), play (CC 21, value 127), overdub (CC 22, value 127), play (CC 21, value 127) on channel 7; from stopped, press sends CC 23 value 127 on channel 7; light switch 1 white while stopped"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 29.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Sheeran Looper X",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "FFFFFF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 7,
+          "cc": 20,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 7,
+            "cc": 22,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 7,
+              "cc": 22,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 7,
+                "cc": 21,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 7,
+                  "cc": 21,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 29.2,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 16,
+  "fails": [
+   "press 2: midi want @[\"cc ch7 cc23 127\"] got @[] (switch 2)",
+   "press 2: led 1 want neutral got orange (FFA000)",
+   "release 2: midi want @[] got @[] (switch 2)"
+  ]
+ },
+ "invented": []
+}

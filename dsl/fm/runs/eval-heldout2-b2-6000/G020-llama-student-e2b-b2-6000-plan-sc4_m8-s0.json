@@ -1,0 +1,411 @@
+{
+ "case": "G020",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.86,
+   "wall": 4.86,
+   "tok": {
+    "prompt": 282,
+    "output": 194
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.0,
+   "wall": 7.0,
+   "tok": {
+    "prompt": 1407,
+    "output": 242
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "SDE-3000D",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles delay A on/off via ch12 CC80 bypass; no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay B on/off via ch12 CC81 bypass; while switch 4 is held, becomes a momentary oscillation kick (ch12 CC97, 127 on press, 0 on release) and glows red; on release it returns to normal delay B toggle."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends ch12 CC82 value 127 on press."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, switch 2 becomes the momentary oscillation kick."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "SDE-3000D",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles delay A on/off via ch12 CC80 bypass; no colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Toggles delay B on/off via ch12 CC81 bypass; while switch 4 is held, becomes a momentary oscillation kick (ch12 CC97, 127 on press, 0 on release) and glows red; on release it returns to normal delay B toggle."
+     },
+     {
+      "number": 3,
+      "does": "Tap tempo: sends ch12 CC82 value 127 on press."
+     },
+     {
+      "number": 4,
+      "does": "Shift button: does nothing by itself; while held, switch 2 becomes the momentary oscillation kick."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle delay A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay_a",
+      "colour": "white",
+      "label": "DELAY A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle delay B; while switch 4 held, momentary oscillation kick CC97 127/0",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "delay_b",
+      "colour": "blue",
+      "label": "DELAY B",
+      "while_held": "sw4",
+      "override_channel": 12,
+      "override_cc": 97,
+      "override_colour": "red",
+      "override_label": "OSC"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Tap tempo, sends CC82 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 82,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Shift button, does nothing by itself",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "grey",
+      "label": "SHIFT"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   80,
+   81,
+   82,
+   97
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "SDE-3000D",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles delay A on/off via ch12 CC80 bypass; no colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Toggles delay B on/off via ch12 CC81 bypass; while switch 4 is held, becomes a momentary oscillation kick (ch12 CC97, 127 on press, 0 on release) and glows red; on release it returns to normal delay B toggle."
+   },
+   {
+    "number": 3,
+    "does": "Tap tempo: sends ch12 CC82 value 127 on press."
+   },
+   {
+    "number": 4,
+    "does": "Shift button: does nothing by itself; while held, switch 2 becomes the momentary oscillation kick."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "SDE-3000D",
+   "default_channel": 1
+  },
+  "bindings": {
+   "delay_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 80
+    },
+    "state": "delay_a_on"
+   },
+   "delay_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 81
+    },
+    "state": "delay_b_on"
+   }
+  },
+  "state": [
+   {
+    "id": "delay_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_b_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_a_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "DELAY A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay_a",
+       "on": {
+        "get": "delay_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "FF0000"
+      },
+      {
+       "when": {
+        "get": "delay_b_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "OSC"
+      }
+     ],
+     "else": "DELAY B"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 97,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "delay_b_on"
+        },
+        {
+         "op": "effect",
+         "ref": "delay_b",
+         "on": {
+          "get": "delay_b_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 97,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 82,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "808080"
+      }
+     ],
+     "else": "101010"
+    },
+    "label": "SHIFT"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,946 @@
+{
+ "case": "G064",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.57,
+   "wall": 4.57,
+   "tok": {
+    "prompt": 213,
+    "output": 176
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.36,
+   "wall": 8.36,
+   "tok": {
+    "prompt": 1335,
+    "output": 287
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.17,
+   "wall": 12.17,
+   "tok": {
+    "prompt": 1335,
+    "output": 330
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.34,
+   "wall": 7.34,
+   "tok": {
+    "prompt": 213,
+    "output": 182
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.59,
+   "wall": 12.59,
+   "tok": {
+    "prompt": 1342,
+    "output": 325
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.18,
+   "wall": 12.18,
+   "tok": {
+    "prompt": 1342,
+    "output": 315
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "volante ch5",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red), press sends CC23 value 127 to play (green), press sends CC24 value 127 to dub (amber); sequence rec->play->dub->play."
+     },
+     {
+      "number": 2,
+      "does": "Toggles volante on/off: sends bypass CC102 on ch5."
+     },
+     {
+      "number": 3,
+      "does": "Stops: sends CC25 value 127 on ch5."
+     },
+     {
+      "number": 4,
+      "does": "Clears: sends CC26 value 0 on ch5 while holding."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "volante ch5",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red), press sends CC23 value 127 to play (green), press sends CC24 value 127 to dub (amber); sequence rec->play->dub->play."
+     },
+     {
+      "number": 2,
+      "does": "Toggles volante on/off: sends bypass CC102 on ch5."
+     },
+     {
+      "number": 3,
+      "does": "Stops: sends CC25 value 127 on ch5."
+     },
+     {
+      "number": 4,
+      "does": "Clears: sends CC26 value 0 on ch5 while holding."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/play/dub on one switch",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 5,
+      "record_cc": 22,
+      "record_value": 127,
+      "play_cc": 23,
+      "play_value": 127,
+      "overdub_cc": 24,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles volante on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "VOLANTE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stops the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 5,
+      "cc": 25,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clears the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 5,
+      "cc": 26,
+      "cc_value": 0,
+      "colour": "grey",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 26 but it is only ever sent with value 0"
+   ],
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "volante ch5",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red), press sends CC23 value 127 to play (green), press sends CC24 value 127 to dub (amber); sequence rec->play->dub->play."
+     },
+     {
+      "number": 2,
+      "does": "Toggles volante on/off: sends bypass CC102 on ch5."
+     },
+     {
+      "number": 3,
+      "does": "Stops: sends CC25 value 127 on ch5."
+     },
+     {
+      "number": 4,
+      "does": "Clears: sends CC26 value 0 on ch5 while holding."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "volante ch5",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red), press sends CC23 value 127 to play (green), press sends CC24 value 127 to dub (amber); sequence rec->play->dub->play."
+     },
+     {
+      "number": 2,
+      "does": "Toggles volante on/off: sends bypass CC102 on ch5."
+     },
+     {
+      "number": 3,
+      "does": "Stops: sends CC25 value 127 on ch5."
+     },
+     {
+      "number": 4,
+      "does": "Clears: sends CC26 value 0 on ch5 while holding."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: rec -> play -> dub -> play, sending CC22/23/24 value 127 on ch5",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 5,
+      "record_cc": 22,
+      "record_value": 127,
+      "play_cc": 23,
+      "play_value": 127,
+      "overdub_cc": 24,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle volante on/off via bypass CC102 on ch5",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "Volante"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop: send CC25 value 127 on ch5",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 5,
+      "cc": 25,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "Stop"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clear: send CC26 value 0 on ch5 while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 5,
+      "cc": 26,
+      "on_value": 0,
+      "off_value": 0,
+      "colour": "red",
+      "label": "Clear"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 26 but it is only ever sent with value 0"
+   ],
+   "behaviour": {
+    "passed": 24,
+    "checks": 26
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "volante ch5",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red); press again sends CC23 value 127 to play (green); press again sends CC24 value 127 to dub (amber); sequence record -> play -> dub -> play; all value 127."
+     },
+     {
+      "number": 2,
+      "does": "Volante on/off: toggles bypass ch5 CC102."
+     },
+     {
+      "number": 3,
+      "does": "Stop: sends CC25 value 127 on ch5."
+     },
+     {
+      "number": 4,
+      "does": "Clear: sends CC26 value 0 on ch5 while holding."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "volante ch5",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red); press again sends CC23 value 127 to play (green); press again sends CC24 value 127 to dub (amber); sequence record -> play -> dub -> play; all value 127."
+     },
+     {
+      "number": 2,
+      "does": "Volante on/off: toggles bypass ch5 CC102."
+     },
+     {
+      "number": 3,
+      "does": "Stop: sends CC25 value 127 on ch5."
+     },
+     {
+      "number": 4,
+      "does": "Clear: sends CC26 value 0 on ch5 while holding."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/play/dub: CC22=127/23/24=127, rec->play->dub->play",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 5,
+      "record_cc": 22,
+      "record_value": 127,
+      "play_cc": 23,
+      "play_value": 127,
+      "overdub_cc": 24,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Volante on/off (bypass CC102)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "VOLANTE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop: CC25 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 5,
+      "cc": 25,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clear: CC26 value 0 while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 5,
+      "cc": 26,
+      "on_value": 0,
+      "off_value": 0,
+      "colour": "grey",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 26 but it is only ever sent with value 0"
+   ],
+   "behaviour": {
+    "passed": 24,
+    "checks": 26
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "volante ch5",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red); press again sends CC23 value 127 to play (green); press again sends CC24 value 127 to dub (amber); sequence record -> play -> dub -> play; all value 127."
+     },
+     {
+      "number": 2,
+      "does": "Volante on/off: toggles bypass ch5 CC102."
+     },
+     {
+      "number": 3,
+      "does": "Stop: sends CC25 value 127 on ch5."
+     },
+     {
+      "number": 4,
+      "does": "Clear: sends CC26 value 0 on ch5 while holding."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "volante ch5",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red); press again sends CC23 value 127 to play (green); press again sends CC24 value 127 to dub (amber); sequence record -> play -> dub -> play; all value 127."
+     },
+     {
+      "number": 2,
+      "does": "Volante on/off: toggles bypass ch5 CC102."
+     },
+     {
+      "number": 3,
+      "does": "Stop: sends CC25 value 127 on ch5."
+     },
+     {
+      "number": 4,
+      "does": "Clear: sends CC26 value 0 on ch5 while holding."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/play/dub/play, all value 127",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 5,
+      "record_cc": 22,
+      "record_value": 127,
+      "play_cc": 23,
+      "play_value": 127,
+      "overdub_cc": 24,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Volante on/off (bypass ch5 CC102)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "volante",
+      "colour": "blue",
+      "label": "Volante"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Stop: sends CC25 value 127 on ch5",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 5,
+      "cc": 25,
+      "cc_value": 127,
+      "colour": "orange",
+      "label": "Stop"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clear: sends CC26 value 0 while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 5,
+      "cc": 26,
+      "on_value": 0,
+      "off_value": 0,
+      "colour": "white",
+      "label": "Clear"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 26 but it is only ever sent with value 0"
+   ],
+   "behaviour": {
+    "passed": 24,
+    "checks": 26
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   22,
+   23,
+   24,
+   25,
+   26,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "volante ch5",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Looper cycle on ch5: press sends CC22 value 127 to record (red); press again sends CC23 value 127 to play (green); press again sends CC24 value 127 to dub (amber); sequence record -> play -> dub -> play; all value 127."
+   },
+   {
+    "number": 2,
+    "does": "Volante on/off: toggles bypass ch5 CC102."
+   },
+   {
+    "number": 3,
+    "does": "Stop: sends CC25 value 127 on ch5."
+   },
+   {
+    "number": 4,
+    "does": "Clear: sends CC26 value 0 on ch5 while holding."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 57.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "volante ch5",
+   "default_channel": 1
+  },
+  "bindings": {
+   "volante": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "volante_on"
+   }
+  },
+  "state": [
+   {
+    "id": "volante_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 22,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 5,
+            "cc": 23,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 5,
+              "cc": 24,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 5,
+                "cc": 23,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 5,
+                  "cc": 23,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "volante_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "VOLANTE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "volante_on"
+      },
+      {
+       "op": "effect",
+       "ref": "volante",
+       "on": {
+        "get": "volante_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 25,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "808080",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 26,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 57.2,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

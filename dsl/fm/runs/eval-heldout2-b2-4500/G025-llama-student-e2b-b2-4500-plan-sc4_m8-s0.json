@@ -1,0 +1,485 @@
+{
+ "case": "G025",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 1.88,
+   "wall": 1.88,
+   "tok": {
+    "prompt": 181,
+    "output": 69
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.15,
+   "wall": 2.15,
+   "tok": {
+    "prompt": 222,
+    "output": 78
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.01,
+   "tok": {
+    "prompt": 1185,
+    "output": 47
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.74,
+   "wall": 2.74,
+   "tok": {
+    "prompt": 1185,
+    "output": 55
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.83,
+   "wall": 2.83,
+   "tok": {
+    "prompt": 181,
+    "output": 73
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.95,
+   "wall": 4.95,
+   "tok": {
+    "prompt": 226,
+    "output": 115
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.78,
+   "wall": 5.78,
+   "tok": {
+    "prompt": 1220,
+    "output": 128
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.98,
+   "wall": 5.98,
+   "tok": {
+    "prompt": 1220,
+    "output": 135
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "the button next to #2",
+     "it",
+     "the button"
+    ],
+    "switches": [
+     {
+      "number": 2,
+      "does": "Press toggles TimeFactor on/off: sends CC28 value 127 on channel 5; LED lit when on, off/dim when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "the button next to #2",
+     "it",
+     "the button"
+    ],
+    "switches": [
+     {
+      "number": 2,
+      "does": "Press toggles TimeFactor on/off: sends CC28 value 127 on channel 5; LED lit when on, off/dim when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw2": {
+     "what_it_must_do": "Toggle TimeFactor on/off, LED lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timefactor",
+      "colour": "blue",
+      "label": "TimeFactor"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 28 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 12
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "the button next to #2",
+     "it",
+     "the button"
+    ],
+    "switches": [
+     {
+      "number": 2,
+      "does": "Press toggles TimeFactor on/off: sends CC28 value 127 on channel 5; LED lit when on, off/dim when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "the button next to #2",
+     "it",
+     "the button"
+    ],
+    "switches": [
+     {
+      "number": 2,
+      "does": "Press toggles TimeFactor on/off: sends CC28 value 127 on channel 5; LED lit when on, off/dim when bypassed."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw2": {
+     "what_it_must_do": "Toggle TimeFactor on/off via CC28 value 127, LED lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timefactor",
+      "colour": "blue",
+      "label": "TF"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 28 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 12
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "the button next to #2",
+     "it",
+     "switch 2",
+     "the button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles TimeFactor bypass: sends CC102 value 127 on ch 5; LED shows red."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles TimeFactor on/off: sends CC102 value 0 on ch 5 (off: dim/off); LED shows off when on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "the button next to #2",
+     "it",
+     "switch 2",
+     "the button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles TimeFactor bypass: sends CC102 value 127 on ch 5; LED shows red."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles TimeFactor on/off: sends CC102 value 0 on ch 5 (off: dim/off); LED shows off when on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: sends CC102 value 127 on ch 5 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles TimeFactor on/off via CC102 value 0/127",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timefactor",
+      "colour": "blue",
+      "label": "TF"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 28 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 9,
+    "checks": 12
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "the button next to #2",
+     "it",
+     "switch 2",
+     "the button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles TimeFactor bypass: sends CC102 value 127 on ch 5; LED shows red."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles TimeFactor on/off: sends CC102 value 0 on ch 5 (off: dim/off); LED shows off when on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "the button next to #2",
+     "it",
+     "switch 2",
+     "the button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles TimeFactor bypass: sends CC102 value 127 on ch 5; LED shows red."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles TimeFactor on/off: sends CC102 value 0 on ch 5 (off: dim/off); LED shows off when on."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Tap tempo: sends CC102 value 127 on ch 5, LED red",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "red",
+      "label": "TAP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "TimeFactor on/off: sends CC102 value 0 on ch 5; LED off when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "timefactor",
+      "colour": "white",
+      "label": "ON/OFF"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 28 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 9,
+    "checks": 12
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   28,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "layout_redone": "The request mentions 4 controls (button next to #2; it; switch 2; the button) but only 1 were listed. List every one.",
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "the button next to #2",
+   "it",
+   "switch 2",
+   "the button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles TimeFactor bypass: sends CC102 value 127 on ch 5; LED shows red."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles TimeFactor on/off: sends CC102 value 0 on ch 5 (off: dim/off); LED shows off when on."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 28.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "timefactor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 102
+    },
+    "state": "timefactor_on"
+   }
+  },
+  "state": [
+   {
+    "id": "timefactor_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "timefactor_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "TimeFactor",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "timefactor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "timefactor",
+       "on": {
+        "get": "timefactor_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 28.3,
+ "n_calls": 8,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 6,
+  "fails": [
+   "press 1: midi want @[\"cc ch5 cc28 127\"] got @[] (switch 1)",
+   "release 1: midi want @[] got @[] (switch 1)",
+   "press 1: midi want @[\"cc ch5 cc28 127\"] got @[] (switch 1)",
+   "release 1: midi want @[] got @[] (switch 1)",
+   "press 1: midi want @[\"cc ch5 cc28 127\"] got @[] (switch 1)",
+   "release 1: midi want @[] got @[] (switch 1)"
+  ]
+ },
+ "invented": []
+}

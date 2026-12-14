@@ -1,0 +1,569 @@
+{
+ "case": "G018",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.48,
+   "wall": 6.48,
+   "tok": {
+    "prompt": 230,
+    "output": 262
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.27,
+   "wall": 8.27,
+   "tok": {
+    "prompt": 1428,
+    "output": 291
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Valeton GP-200",
+    "controls_mentioned": [
+     "1 comp",
+     "2 dist",
+     "3 chorus",
+     "4 delay",
+     "5 reverb",
+     "6 panic button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on MIDI ch8 CC48 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles dist bypass on MIDI ch8 CC49 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on MIDI ch8 CC50 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on MIDI ch8 CC51 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb bypass on MIDI ch8 CC52 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Panic: sends MIDI ch8 CC48, CC49, CC50, CC51, CC52 value 0 (all five effects off) and sends MIDI ch8 CC48-CC52 value 127 (all five effects on)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Valeton GP-200",
+    "controls_mentioned": [
+     "1 comp",
+     "2 dist",
+     "3 chorus",
+     "4 delay",
+     "5 reverb",
+     "6 panic button"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles comp bypass on MIDI ch8 CC48 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles dist bypass on MIDI ch8 CC49 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles chorus bypass on MIDI ch8 CC50 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggles delay bypass on MIDI ch8 CC51 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggles reverb bypass on MIDI ch8 CC52 (127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Panic: sends MIDI ch8 CC48, CC49, CC50, CC51, CC52 value 0 (all five effects off) and sends MIDI ch8 CC48-CC52 value 127 (all five effects on)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle comp bypass on ch8 CC48",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle dist bypass on ch8 CC49",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dist",
+      "colour": "green",
+      "label": "DIST"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle chorus bypass on ch8 CC50",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "green",
+      "label": "CHORUS"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle delay bypass on ch8 CC51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle reverb bypass on ch8 CC52",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "green",
+      "label": "REVERB"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Panic: all five effects off, then all five on",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "reverb"
+      ],
+      "effects_on": [
+       "comp",
+       "dist",
+       "chorus",
+       "delay"
+      ],
+      "colour": "red",
+      "label": "PANIC"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 9,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   8
+  ],
+  "ccs": [
+   48,
+   49,
+   50,
+   51,
+   52
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Valeton GP-200",
+  "controls_mentioned": [
+   "1 comp",
+   "2 dist",
+   "3 chorus",
+   "4 delay",
+   "5 reverb",
+   "6 panic button"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles comp bypass on MIDI ch8 CC48 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles dist bypass on MIDI ch8 CC49 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles chorus bypass on MIDI ch8 CC50 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Toggles delay bypass on MIDI ch8 CC51 (127 = on, 0 = off)."
+   },
+   {
+    "number": 5,
+    "does": "Toggles reverb bypass on MIDI ch8 CC52 (127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Panic: sends MIDI ch8 CC48, CC49, CC50, CC51, CC52 value 0 (all five effects off) and sends MIDI ch8 CC48-CC52 value 127 (all five effects on)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 14.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Valeton GP-200",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 48
+    },
+    "state": "comp_on"
+   },
+   "dist": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 49
+    },
+    "state": "dist_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 50
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 51
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 8,
+     "cc": 52
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dist_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dist_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DIST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dist_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": {
+        "get": "dist_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF0000",
+    "label": "PANIC",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": true
+      },
+      {
+       "op": "set",
+       "target": "dist_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "dist",
+       "on": true
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": true
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 14.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 9,
+  "fails": [
+   "press 6: midi want @[\"cc ch8 cc48 0\", \"cc ch8 cc49 0\", \"cc ch8 cc50 0\", \"cc ch8 cc51 0\", \"cc ch8 cc52 0\"] got @[\"cc ch8 cc48 127\", \"cc ch8 cc49 127\", \"cc ch8 cc50 127\", \"cc ch8 cc51 127\", \"cc ch8 cc52 0\"]",
+   "press 6: led 2 want dark got green (00FF00)",
+   "press 6: led 4 want dark got green (00FF00)",
+   "press 2: midi want @[\"cc ch8 cc49 127\"] got @[\"cc ch8 cc49 0\"]",
+   "press 2: led 2 want lit got dark (001F00)",
+   "press 6: midi want @[\"cc ch8 cc48 0\", \"cc ch8 cc49 0\", \"cc ch8 cc50 0\", \"cc ch8 cc51 0\", \"cc ch8 cc52 0\"] got @[\"cc ch8 cc48 127\", \"cc ch8 cc49 127\", \"cc ch8 cc50 127\", \"cc ch8 cc51 127\", \"cc ch8 cc52 0\"]",
+   "press 6: led 2 want dark got green (00FF00)"
+  ]
+ },
+ "invented": []
+}

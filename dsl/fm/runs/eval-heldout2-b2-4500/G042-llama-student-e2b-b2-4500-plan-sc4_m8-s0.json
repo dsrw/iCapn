@@ -1,0 +1,533 @@
+{
+ "case": "G042",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.3,
+   "wall": 4.3,
+   "tok": {
+    "prompt": 204,
+    "output": 135
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.38,
+   "wall": 3.38,
+   "tok": {
+    "prompt": 1237,
+    "output": 81
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.03,
+   "wall": 4.03,
+   "tok": {
+    "prompt": 1237,
+    "output": 87
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.83,
+   "wall": 4.83,
+   "tok": {
+    "prompt": 204,
+    "output": 120
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.08,
+   "wall": 4.08,
+   "tok": {
+    "prompt": 1224,
+    "output": 88
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.41,
+   "wall": 4.41,
+   "tok": {
+    "prompt": 1224,
+    "output": 96
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon NightSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles NightSky on/off: sends CC102 value 127 on press (on) and 0 on release (off); LED green when on."
+     },
+     {
+      "number": 2,
+      "does": "Shift switch: does nothing alone; while held, changes sw1 into a momentary freeze."
+     },
+     {
+      "number": 1,
+      "does": "While sw2 held: sends CC98 value 127 on press and value 0 on release, shown in cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Strymon NightSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles NightSky on/off: sends CC102 value 127 on press (on) and 0 on release (off); LED green when on."
+     },
+     {
+      "number": 2,
+      "does": "Shift switch: does nothing alone; while held, changes sw1 into a momentary freeze."
+     },
+     {
+      "number": 1,
+      "does": "While sw2 held: sends CC98 value 127 on press and value 0 on release, shown in cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle NightSky on/off, LED green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "nightsky",
+      "colour": "green",
+      "label": "NightSky"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Shift switch, does nothing alone",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "Shift"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says cyan but its LED never shows that",
+    "the request mentions CC 98 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 8,
+    "checks": 17
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Strymon NightSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles NightSky on/off: sends CC102 value 127 on press (on) and 0 on release (off); LED green when on."
+     },
+     {
+      "number": 2,
+      "does": "Shift switch: does nothing alone; while held, changes sw1 into a momentary freeze."
+     },
+     {
+      "number": 1,
+      "does": "While sw2 held: sends CC98 value 127 on press and value 0 on release, shown in cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Strymon NightSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles NightSky on/off: sends CC102 value 127 on press (on) and 0 on release (off); LED green when on."
+     },
+     {
+      "number": 2,
+      "does": "Shift switch: does nothing alone; while held, changes sw1 into a momentary freeze."
+     },
+     {
+      "number": 1,
+      "does": "While sw2 held: sends CC98 value 127 on press and value 0 on release, shown in cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle NightSky on/off, LED green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "nightsky",
+      "colour": "green",
+      "label": "NightSky"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Shift switch, does nothing alone; modifies sw1 while held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "Shift"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says cyan but its LED never shows that",
+    "the request mentions CC 98 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 8,
+    "checks": 17
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Strymon NightSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles NightSky bypass on ch 9 CC102 (on = green, off/dim = dim)."
+     },
+     {
+      "number": 2,
+      "does": "Shift switch: does nothing alone; while held, changes sw1 into momentary freeze."
+     },
+     {
+      "number": 1,
+      "does": "While sw2 held: CC98 value 127 on press, 0 on release, shown in cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Strymon NightSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles NightSky bypass on ch 9 CC102 (on = green, off/dim = dim)."
+     },
+     {
+      "number": 2,
+      "does": "Shift switch: does nothing alone; while held, changes sw1 into momentary freeze."
+     },
+     {
+      "number": 1,
+      "does": "While sw2 held: CC98 value 127 on press, 0 on release, shown in cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle NightSky bypass on/off (green when on)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "nightsky",
+      "colour": "green",
+      "label": "NightSky"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Shift switch: does nothing alone, changes sw1 while held",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "Shift"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says cyan but its LED never shows that",
+    "the request mentions CC 98 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 8,
+    "checks": 17
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Strymon NightSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles NightSky bypass on ch 9 CC102 (on = green, off/dim = dim)."
+     },
+     {
+      "number": 2,
+      "does": "Shift switch: does nothing alone; while held, changes sw1 into momentary freeze."
+     },
+     {
+      "number": 1,
+      "does": "While sw2 held: CC98 value 127 on press, 0 on release, shown in cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Strymon NightSky",
+    "controls_mentioned": [
+     "sw1",
+     "sw2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles NightSky bypass on ch 9 CC102 (on = green, off/dim = dim)."
+     },
+     {
+      "number": 2,
+      "does": "Shift switch: does nothing alone; while held, changes sw1 into momentary freeze."
+     },
+     {
+      "number": 1,
+      "does": "While sw2 held: CC98 value 127 on press, 0 on release, shown in cyan."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle NightSky bypass on/off via CC102, LED green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "nightsky",
+      "colour": "green",
+      "label": "NightSky"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Shift switch: does nothing alone; while held changes sw1 to momentary freeze",
+     "pattern": {
+      "pattern": "modifier",
+      "colour": "white",
+      "label": "Shift"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says cyan but its LED never shows that",
+    "the request mentions CC 98 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 8,
+    "checks": 17
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   98,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "layout_raw": {
+  "device": "Strymon NightSky",
+  "controls_mentioned": [
+   "sw1",
+   "sw2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles NightSky bypass on ch 9 CC102 (on = green, off/dim = dim)."
+   },
+   {
+    "number": 2,
+    "does": "Shift switch: does nothing alone; while held, changes sw1 into momentary freeze."
+   },
+   {
+    "number": 1,
+    "does": "While sw2 held: CC98 value 127 on press, 0 on release, shown in cyan."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 25.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon NightSky",
+   "default_channel": 1
+  },
+  "bindings": {
+   "nightsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 102
+    },
+    "state": "nightsky_on"
+   }
+  },
+  "state": [
+   {
+    "id": "nightsky_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "nightsky_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "NightSky",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "nightsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "nightsky",
+       "on": {
+        "get": "nightsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Shift"
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 25.0,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 8,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 8,
+  "fails": [
+   "hold 2: led 1 want cyan got green (00FF00)",
+   "press 1: midi want @[\"cc ch9 cc98 127\"] got @[\"cc ch9 cc102 0\"]",
+   "press 1: led 1 want cyan got dark (001F00)",
+   "release 1: midi want @[\"cc ch9 cc98 0\"] got @[]",
+   "release 2: led 1 want green got dark (001F00)",
+   "press 1: midi want @[\"cc ch9 cc102 0\"] got @[\"cc ch9 cc102 127\"]",
+   "press 1: led 1 want dark got green (00FF00)",
+   "press 1: midi want @[\"cc ch9 cc102 127\"] got @[\"cc ch9 cc102 0\"]",
+   "press 1: led 1 want green got dark (001F00)"
+  ]
+ },
+ "invented": []
+}

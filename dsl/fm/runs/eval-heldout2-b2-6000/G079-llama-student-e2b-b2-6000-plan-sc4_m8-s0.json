@@ -1,0 +1,694 @@
+{
+ "case": "G079",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 14.99,
+   "wall": 14.99,
+   "tok": {
+    "prompt": 345,
+    "output": 511
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.59,
+   "wall": 13.59,
+   "tok": {
+    "prompt": 1792,
+    "output": 445
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Two-channel MIDI amp plus a multi-fx, everything on channel 3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects Clean amp channel: sends CC 50 value 127 on ch3 (on) and CC 51 value 0 on ch3 (off); lit when chosen, unlit when Dirty is chosen."
+     },
+     {
+      "number": 2,
+      "does": "Press selects Dirty amp channel: sends CC 51 value 127 on ch3 (on) and CC 50 value 0 on ch3 (off); lit when chosen, unlit when Clean is chosen."
+     },
+     {
+      "number": 3,
+      "does": "Press cycles the song section: Intro (Clean amp with reverb), Verse (Clean amp with chorus and reverb), Chorus (Dirty amp with delay and reverb); lit when the current section is active, unlit when another section is selected."
+     },
+     {
+      "number": 4,
+      "does": "Press recalls the current section: Intro = Clean amp with reverb (CC 50 127, CC 62 127), Verse = Clean amp with chorus and reverb (CC 50 127, CC 60 127, CC 62 127), Chorus = Dirty amp with delay and reverb (CC 51 127, CC 61 127, CC 62 127); recalling a section also turns off any of those effects it doesn't use; switch 4 again turns off the section's effects off (amp stays where it is)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles chorus on/off: sends CC 60 on ch3 (127 = on, 0 = off); lit when chorus is on, unlit when off."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles delay on/off: sends CC 61 on ch3 (127 = on, 0 = off); lit when delay is on, unlit when off."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles reverb on/off: sends CC 62 on ch3 (127 = on, 0 = off); lit when reverb is on, unlit when off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Two-channel MIDI amp plus a multi-fx, everything on channel 3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects Clean amp channel: sends CC 50 value 127 on ch3 (on) and CC 51 value 0 on ch3 (off); lit when chosen, unlit when Dirty is chosen."
+     },
+     {
+      "number": 2,
+      "does": "Press selects Dirty amp channel: sends CC 51 value 127 on ch3 (on) and CC 50 value 0 on ch3 (off); lit when chosen, unlit when Clean is chosen."
+     },
+     {
+      "number": 3,
+      "does": "Press cycles the song section: Intro (Clean amp with reverb), Verse (Clean amp with chorus and reverb), Chorus (Dirty amp with delay and reverb); lit when the current section is active, unlit when another section is selected."
+     },
+     {
+      "number": 4,
+      "does": "Press recalls the current section: Intro = Clean amp with reverb (CC 50 127, CC 62 127), Verse = Clean amp with chorus and reverb (CC 50 127, CC 60 127, CC 62 127), Chorus = Dirty amp with delay and reverb (CC 51 127, CC 61 127, CC 62 127); recalling a section also turns off any of those effects it doesn't use; switch 4 again turns off the section's effects off (amp stays where it is)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles chorus on/off: sends CC 60 on ch3 (127 = on, 0 = off); lit when chorus is on, unlit when off."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles delay on/off: sends CC 61 on ch3 (127 = on, 0 = off); lit when delay is on, unlit when off."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles reverb on/off: sends CC 62 on ch3 (127 = on, 0 = off); lit when reverb is on, unlit when off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Clean amp channel, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "clean",
+      "member": "amp_clean",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Dirty amp channel, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "dirty",
+      "member": "amp_dirty",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "Dirty"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Cycle song section Intro/Verse/Chorus, lit when active",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "song_section",
+      "channel": 3,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "intro",
+        "colour": "blue",
+        "label": "Intro",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "verse",
+        "colour": "cyan",
+        "label": "Verse",
+        "cc_value": 0,
+        "cc": -1
+       },
+       {
+        "value": "chorus",
+        "colour": "purple",
+        "label": "Chorus",
+        "cc_value": 0,
+        "cc": -1
+       }
+      ]
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall current section's effects (Clean/Dirty + chorus/delay/reverb), then reset that section's effects",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "amp_clean"
+      ],
+      "effects_on": [
+       "amp_dirty",
+       "chorus",
+       "delay",
+       "reverb"
+      ],
+      "colour": "white",
+      "label": "Recall"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "yellow",
+      "label": "Chorus"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "orange",
+      "label": "Delay"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "pink",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 24,
+    "checks": 35
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   50,
+   51,
+   60,
+   61,
+   62
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Two-channel MIDI amp plus a multi-fx, everything on channel 3",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects Clean amp channel: sends CC 50 value 127 on ch3 (on) and CC 51 value 0 on ch3 (off); lit when chosen, unlit when Dirty is chosen."
+   },
+   {
+    "number": 2,
+    "does": "Press selects Dirty amp channel: sends CC 51 value 127 on ch3 (on) and CC 50 value 0 on ch3 (off); lit when chosen, unlit when Clean is chosen."
+   },
+   {
+    "number": 3,
+    "does": "Press cycles the song section: Intro (Clean amp with reverb), Verse (Clean amp with chorus and reverb), Chorus (Dirty amp with delay and reverb); lit when the current section is active, unlit when another section is selected."
+   },
+   {
+    "number": 4,
+    "does": "Press recalls the current section: Intro = Clean amp with reverb (CC 50 127, CC 62 127), Verse = Clean amp with chorus and reverb (CC 50 127, CC 60 127, CC 62 127), Chorus = Dirty amp with delay and reverb (CC 51 127, CC 61 127, CC 62 127); recalling a section also turns off any of those effects it doesn't use; switch 4 again turns off the section's effects off (amp stays where it is)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles chorus on/off: sends CC 60 on ch3 (127 = on, 0 = off); lit when chorus is on, unlit when off."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles delay on/off: sends CC 61 on ch3 (127 = on, 0 = off); lit when delay is on, unlit when off."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles reverb on/off: sends CC 62 on ch3 (127 = on, 0 = off); lit when reverb is on, unlit when off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 28.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Two-channel MIDI amp plus a multi-fx, everything on channel 3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_clean": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 50
+    },
+    "state": "amp_clean_on"
+   },
+   "amp_dirty": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 51
+    },
+    "state": "amp_dirty_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 60
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 61
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 62
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song_section",
+    "type": "enum",
+    "values": [
+     "intro",
+     "verse",
+     "chorus"
+    ],
+    "default": "intro"
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "clean",
+     "dirty"
+    ],
+    "default": "clean"
+   },
+   {
+    "id": "amp_clean_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_dirty_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "clean": "amp_clean",
+     "dirty": "amp_dirty"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "clean"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "dirty"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Dirty",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "dirty"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "song_section"
+     },
+     "cases": {
+      "intro": "0000FF",
+      "verse": "00FFFF",
+      "chorus": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "song_section"
+     },
+     "cases": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "chorus": "Chorus"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "song_section"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "Recall",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "amp_clean_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_clean",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_dirty_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_dirty",
+       "on": true
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": true
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": true
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FF66CC"
+      }
+     ],
+     "else": "1F0C19"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 28.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 24,
+  "fails": [
+   "press 4: midi want @[\"cc ch3 cc50 127\", \"cc ch3 cc51 0\", \"cc ch3 cc60 0\", \"cc ch3 cc61 0\", \"cc ch3 cc62 127\"] got @[\"cc ch3 cc50 0\", \"cc ch3 cc51 127\", \"cc ch3 cc60 127\", \"cc ch3 cc61 127\", \"cc ch3 cc62 127\"]",
+   "press 4: led 1 want lit got dark (001F00)",
+   "press 4: led 2 want dark got red (FF0000)",
+   "press 4: midi want @[\"cc ch3 cc62 0\"] got @[\"cc ch3 cc50 0\", \"cc ch3 cc51 127\", \"cc ch3 cc60 127\", \"cc ch3 cc61 127\", \"cc ch3 cc62 127\"]",
+   "press 4: led 7 want dark got purple (FF66CC)",
+   "press 4: midi want @[\"cc ch3 cc50 0\", \"cc ch3 cc51 127\", \"cc ch3 cc60 0\", \"cc ch3 cc61 127\", \"cc ch3 cc62 127\"] got @[\"cc ch3 cc50 0\", \"cc ch3 cc51 127\", \"cc ch3 cc60 127\", \"cc ch3 cc61 127\", \"cc ch3 cc62 127\"]",
+   "press 5: midi want @[\"cc ch3 cc60 127\"] got @[\"cc ch3 cc60 0\"]",
+   "press 5: led 5 want lit got dark (1F1D06)",
+   "press 4: midi want @[\"cc ch3 cc61 0\", \"cc ch3 cc62 0\"] got @[\"cc ch3 cc50 0\", \"cc ch3 cc51 127\", \"cc ch3 cc60 127\", \"cc ch3 cc61 127\", \"cc ch3 cc62 127\"]",
+   "press 4: led 6 want dark got orange (FF8000)",
+   "press 4: led 7 want dark got purple (FF66CC)"
+  ]
+ },
+ "invented": []
+}

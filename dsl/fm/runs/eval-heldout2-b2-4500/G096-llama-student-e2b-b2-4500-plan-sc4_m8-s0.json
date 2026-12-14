@@ -1,0 +1,1732 @@
+{
+ "case": "G096",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 12.57,
+   "wall": 12.57,
+   "tok": {
+    "prompt": 356,
+    "output": 461
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 22.5,
+   "wall": 22.5,
+   "tok": {
+    "prompt": 1772,
+    "output": 756
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 29.14,
+   "wall": 29.14,
+   "tok": {
+    "prompt": 1772,
+    "output": 778
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 17.04,
+   "wall": 17.04,
+   "tok": {
+    "prompt": 356,
+    "output": 449
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 26.12,
+   "wall": 26.12,
+   "tok": {
+    "prompt": 1781,
+    "output": 732
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9",
+     "switch 10",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 8 on ch1 to load preset 1; lit when active (one lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 9 on ch1 to load preset 2; lit when active (one lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 10 on ch1 to load preset 3; lit when active (one lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 11 on ch1 to load preset 4; lit when active (one lit at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles drive bypass on ch1 CC52 (value 127); lit when on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles chorus bypass on ch1 CC53 (value 127); lit when on."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles delay bypass on ch1 CC54 (value 127); lit when on."
+     },
+     {
+      "number": 8,
+      "does": "Press sends CC64 value 127 on ch1 for tap tempo."
+     },
+     {
+      "number": 9,
+      "does": "Looper cycle on ch1: first press sends CC60 value 127 (record), then CC61 value 127 (play), then CC60 value 0 (overdub); sequence record -> play -> overdub -> play..."
+     },
+     {
+      "number": 10,
+      "does": "Press sends CC60 value 0 on ch1 to clean slate: turns drive (CC52), chorus (CC53) and delay (CC54) all off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah: toe switch toggles wah bypass on ch1 CC55; sweep on CC1."
+     },
+     {
+      "number": 2,
+      "does": "Volume: toe switch sends CC2 on ch1."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9",
+     "switch 10",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 8 on ch1 to load preset 1; lit when active (one lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 9 on ch1 to load preset 2; lit when active (one lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 10 on ch1 to load preset 3; lit when active (one lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 11 on ch1 to load preset 4; lit when active (one lit at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles drive bypass on ch1 CC52 (value 127); lit when on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles chorus bypass on ch1 CC53 (value 127); lit when on."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles delay bypass on ch1 CC54 (value 127); lit when on."
+     },
+     {
+      "number": 8,
+      "does": "Press sends CC64 value 127 on ch1 for tap tempo."
+     },
+     {
+      "number": 9,
+      "does": "Looper cycle on ch1: first press sends CC60 value 127 (record), then CC61 value 127 (play), then CC60 value 0 (overdub); sequence record -> play -> overdub -> play..."
+     },
+     {
+      "number": 10,
+      "does": "Press sends CC60 value 0 on ch1 to clean slate: turns drive (CC52), chorus (CC53) and delay (CC54) all off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah: toe switch toggles wah bypass on ch1 CC55; sweep on CC1."
+     },
+     {
+      "number": 2,
+      "does": "Volume: toe switch sends CC2 on ch1."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load preset 1 via PC 8, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 1,
+      "program": 8,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load preset 2 via PC 9, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 1,
+      "program": 9,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Load preset 3 via PC 10, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 1,
+      "program": 10,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Load preset 4 via PC 11, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 1,
+      "program": 11,
+      "colour": "yellow",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive bypass on CC52 value 127, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "DRIVE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle chorus bypass on CC53 value 127, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle delay bypass on CC54 value 127, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send CC64 value 127 for tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Looper record -> play -> overdub -> play...",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 1,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Clean slate: all effects off (drive, chorus, delay off)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "chorus",
+       "delay",
+       "wah"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "CLEAN"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah toe switch toggles wah, sweep on CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 1,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume pedal sends CC2 on ch1",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "pedal 2: its description has a toe switch but pressing it sends nothing"
+   ],
+   "behaviour": {
+    "passed": 41,
+    "checks": 42
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9",
+     "switch 10",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 8 on ch1 to load preset 1; lit when active (one lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 9 on ch1 to load preset 2; lit when active (one lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 10 on ch1 to load preset 3; lit when active (one lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 11 on ch1 to load preset 4; lit when active (one lit at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles drive bypass on ch1 CC52 (value 127); lit when on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles chorus bypass on ch1 CC53 (value 127); lit when on."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles delay bypass on ch1 CC54 (value 127); lit when on."
+     },
+     {
+      "number": 8,
+      "does": "Press sends CC64 value 127 on ch1 for tap tempo."
+     },
+     {
+      "number": 9,
+      "does": "Looper cycle on ch1: first press sends CC60 value 127 (record), then CC61 value 127 (play), then CC60 value 0 (overdub); sequence record -> play -> overdub -> play..."
+     },
+     {
+      "number": 10,
+      "does": "Press sends CC60 value 0 on ch1 to clean slate: turns drive (CC52), chorus (CC53) and delay (CC54) all off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah: toe switch toggles wah bypass on ch1 CC55; sweep on CC1."
+     },
+     {
+      "number": 2,
+      "does": "Volume: toe switch sends CC2 on ch1."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8",
+     "switch 9",
+     "switch 10",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 8 on ch1 to load preset 1; lit when active (one lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 9 on ch1 to load preset 2; lit when active (one lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 10 on ch1 to load preset 3; lit when active (one lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 11 on ch1 to load preset 4; lit when active (one lit at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles drive bypass on ch1 CC52 (value 127); lit when on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles chorus bypass on ch1 CC53 (value 127); lit when on."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles delay bypass on ch1 CC54 (value 127); lit when on."
+     },
+     {
+      "number": 8,
+      "does": "Press sends CC64 value 127 on ch1 for tap tempo."
+     },
+     {
+      "number": 9,
+      "does": "Looper cycle on ch1: first press sends CC60 value 127 (record), then CC61 value 127 (play), then CC60 value 0 (overdub); sequence record -> play -> overdub -> play..."
+     },
+     {
+      "number": 10,
+      "does": "Press sends CC60 value 0 on ch1 to clean slate: turns drive (CC52), chorus (CC53) and delay (CC54) all off."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Wah: toe switch toggles wah bypass on ch1 CC55; sweep on CC1."
+     },
+     {
+      "number": 2,
+      "does": "Volume: toe switch sends CC2 on ch1."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load preset 1 via PC 8, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 8,
+      "colour": "red",
+      "label": "1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load preset 2 via PC 9, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "2",
+      "member": "none",
+      "channel": 1,
+      "program": 9,
+      "colour": "red",
+      "label": "2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Load preset 3 via PC 10, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "3",
+      "member": "none",
+      "channel": 1,
+      "program": 10,
+      "colour": "red",
+      "label": "3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Load preset 4 via PC 11, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "4",
+      "member": "none",
+      "channel": 1,
+      "program": 11,
+      "colour": "red",
+      "label": "4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive bypass on CC52 value 127, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "Drive"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle chorus bypass on CC53 value 127, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle delay bypass on CC54 value 127, lit when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send CC64 value 127 for tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Looper record (CC60=127) -> play (CC61=127) -> overdub (CC60=0) -> play (CC61=127)",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 1,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Clean slate: all effects off (drive, chorus, delay off)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "chorus",
+       "delay",
+       "chorus"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "Clean"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Wah: toe switch toggles wah, sweep on CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 1,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume: toe switch sends CC2 on ch1",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "pedal 2: its description has a toe switch but pressing it sends nothing"
+   ],
+   "behaviour": {
+    "passed": 40,
+    "checks": 42
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "switches 1-4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press loads preset PC 8 on MIDI channel 1; lit while active."
+     },
+     {
+      "number": 2,
+      "does": "Press loads preset PC 9 on MIDI channel 1; lit while active."
+     },
+     {
+      "number": 3,
+      "does": "Press loads preset PC 10 on MIDI channel 1; lit while active."
+     },
+     {
+      "number": 4,
+      "does": "Press loads preset PC 11 on MIDI channel 1; lit while active."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles drive bypass on MIDI channel 1 CC52 (127 = on, 0 = off); lit red when on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles chorus bypass on MIDI channel 1 CC53 (127 = on, 0 = off); lit cyan when on."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles delay bypass on MIDI channel 1 CC54 (127 = on, 0 = off); lit blue when on."
+     },
+     {
+      "number": 8,
+      "does": "Press sends tap tempo on MIDI channel 1 CC64 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Looper cycle: first press sends CC60 value 127 (record), next press sends CC61 value 127 (play), next press sends CC60 value 0 (overdub); record -> play -> overdub -> play..."
+     },
+     {
+      "number": 10,
+      "does": "Press sends clean slate: turns drive (CC52), chorus (CC53) and delay (CC54) all off (value 0); lit to indicate clean."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe switch toggles wah bypass on MIDI channel 1 CC55 (127 = on, 0 = off); toe switch toggles wah sweep on CC1."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends volume on MIDI channel 1 CC2."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix",
+    "controls_mentioned": [
+     "switches 1-4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "Exp 1",
+     "Exp 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press loads preset PC 8 on MIDI channel 1; lit while active."
+     },
+     {
+      "number": 2,
+      "does": "Press loads preset PC 9 on MIDI channel 1; lit while active."
+     },
+     {
+      "number": 3,
+      "does": "Press loads preset PC 10 on MIDI channel 1; lit while active."
+     },
+     {
+      "number": 4,
+      "does": "Press loads preset PC 11 on MIDI channel 1; lit while active."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles drive bypass on MIDI channel 1 CC52 (127 = on, 0 = off); lit red when on."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles chorus bypass on MIDI channel 1 CC53 (127 = on, 0 = off); lit cyan when on."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles delay bypass on MIDI channel 1 CC54 (127 = on, 0 = off); lit blue when on."
+     },
+     {
+      "number": 8,
+      "does": "Press sends tap tempo on MIDI channel 1 CC64 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Looper cycle: first press sends CC60 value 127 (record), next press sends CC61 value 127 (play), next press sends CC60 value 0 (overdub); record -> play -> overdub -> play..."
+     },
+     {
+      "number": 10,
+      "does": "Press sends clean slate: turns drive (CC52), chorus (CC53) and delay (CC54) all off (value 0); lit to indicate clean."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Toe switch toggles wah bypass on MIDI channel 1 CC55 (127 = on, 0 = off); toe switch toggles wah sweep on CC1."
+     },
+     {
+      "number": 2,
+      "does": "Expression pedal sends volume on MIDI channel 1 CC2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load preset PC 8, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "8",
+      "member": "none",
+      "channel": 1,
+      "program": 8,
+      "colour": "red",
+      "label": "PC8"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load preset PC 9, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "9",
+      "member": "none",
+      "channel": 1,
+      "program": 9,
+      "colour": "green",
+      "label": "PC9"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Load preset PC 10, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "10",
+      "member": "none",
+      "channel": 1,
+      "program": 10,
+      "colour": "amber",
+      "label": "PC10"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Load preset PC 11, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "11",
+      "member": "none",
+      "channel": 1,
+      "program": 11,
+      "colour": "orange",
+      "label": "PC11"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive bypass on CC52, lit red when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "red",
+      "label": "Drive"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle chorus bypass on CC53, lit cyan when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "cyan",
+      "label": "Chorus"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle delay bypass on CC54, lit blue when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "Delay"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo CC64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "Tap"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Looper record -> play -> overdub -> play...",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 1,
+      "record_cc": 60,
+      "record_value": 127,
+      "play_cc": 61,
+      "play_value": 127,
+      "overdub_cc": 60,
+      "overdub_value": 0,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Clean slate: all effects off (drive, chorus, delay off)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "chorus",
+       "delay",
+       "wah",
+       "chorus"
+      ],
+      "effects_on": [],
+      "colour": "white",
+      "label": "Clean"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe switch toggles wah bypass CC55, pedal sends wah sweep CC1",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "wah",
+      "channel": 1,
+      "cc": 1
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Expression pedal sends volume CC2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 2
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 41,
+    "checks": 42
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   10
+  ],
+  "ccs": [
+   1,
+   2,
+   52,
+   53,
+   54,
+   55,
+   60,
+   61,
+   64
+  ],
+  "programs": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "Helix",
+  "controls_mentioned": [
+   "switches 1-4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "Exp 1",
+   "Exp 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press loads preset PC 8 on MIDI channel 1; lit while active."
+   },
+   {
+    "number": 2,
+    "does": "Press loads preset PC 9 on MIDI channel 1; lit while active."
+   },
+   {
+    "number": 3,
+    "does": "Press loads preset PC 10 on MIDI channel 1; lit while active."
+   },
+   {
+    "number": 4,
+    "does": "Press loads preset PC 11 on MIDI channel 1; lit while active."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles drive bypass on MIDI channel 1 CC52 (127 = on, 0 = off); lit red when on."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles chorus bypass on MIDI channel 1 CC53 (127 = on, 0 = off); lit cyan when on."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles delay bypass on MIDI channel 1 CC54 (127 = on, 0 = off); lit blue when on."
+   },
+   {
+    "number": 8,
+    "does": "Press sends tap tempo on MIDI channel 1 CC64 value 127."
+   },
+   {
+    "number": 9,
+    "does": "Looper cycle: first press sends CC60 value 127 (record), next press sends CC61 value 127 (play), next press sends CC60 value 0 (overdub); record -> play -> overdub -> play..."
+   },
+   {
+    "number": 10,
+    "does": "Press sends clean slate: turns drive (CC52), chorus (CC53) and delay (CC54) all off (value 0); lit to indicate clean."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Toe switch toggles wah bypass on MIDI channel 1 CC55 (127 = on, 0 = off); toe switch toggles wah sweep on CC1."
+   },
+   {
+    "number": 2,
+    "does": "Expression pedal sends volume on MIDI channel 1 CC2."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 107.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 53
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 54
+    },
+    "state": "delay_on"
+   },
+   "wah": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 55
+    },
+    "state": "wah_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "wah_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "8",
+     "9",
+     "10",
+     "11"
+    ],
+    "default": "8"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "8"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC8",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "8"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 8
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "9"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC9",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "9"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "10"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "PC10",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "10"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 10
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "11"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "PC11",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "11"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 11
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "Chorus",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Delay",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 1,
+          "cc": 60,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 1,
+            "cc": 61,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 60,
+              "value": 0
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 1,
+                "cc": 61,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 1,
+                  "cc": 61,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FFFFFF",
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "wah_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "chorus_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "wah_on"
+      },
+      {
+       "op": "effect",
+       "ref": "wah",
+       "on": {
+        "get": "wah_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 1,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 2,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 107.4,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 41,
+  "checks": 42
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 42,
+  "passed": 41,
+  "fails": [
+   "press 10: midi want @[\"cc ch1 cc52 0\", \"cc ch1 cc53 0\", \"cc ch1 cc54 0\"] got @[\"cc ch1 cc52 0\", \"cc ch1 cc53 0\", \"cc ch1 cc53 0\", \"cc ch1 cc54 0\", \"cc ch1 cc55 0\"]"
+  ]
+ },
+ "invented": []
+}

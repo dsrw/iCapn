@@ -1,0 +1,1191 @@
+{
+ "case": "G083",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.63,
+   "wall": 7.63,
+   "tok": {
+    "prompt": 201,
+    "output": 296
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 14.4,
+   "wall": 14.4,
+   "tok": {
+    "prompt": 1455,
+    "output": 507
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 17.25,
+   "wall": 17.25,
+   "tok": {
+    "prompt": 1455,
+    "output": 470
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 13.26,
+   "wall": 13.26,
+   "tok": {
+    "prompt": 201,
+    "output": 347
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 16.98,
+   "wall": 16.98,
+   "tok": {
+    "prompt": 1506,
+    "output": 463
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 18.34,
+   "wall": 18.34,
+   "tok": {
+    "prompt": 1506,
+    "output": 501
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switches 4-6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio-style (mutually exclusive with switches 2-3)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio-style (mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio-style (mutually exclusive with switches 1-2)."
+     },
+     {
+      "number": 4,
+      "does": "Sends CC 43 value 0 on MIDI ch 2 to select scene A; on the QC, this sends CC 43 value 0."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 43 value 1 on MIDI ch 2 to select scene B; on the QC, this sends CC 43 value 1."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 43 value 2 on MIDI ch 2 to select scene C; on the QC, this sends CC 43 value 2."
+     },
+     {
+      "number": 7,
+      "does": "Sends tap tempo CC 44 value 127 on MIDI ch 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switches 4-6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio-style (mutually exclusive with switches 2-3)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio-style (mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio-style (mutually exclusive with switches 1-2)."
+     },
+     {
+      "number": 4,
+      "does": "Sends CC 43 value 0 on MIDI ch 2 to select scene A; on the QC, this sends CC 43 value 0."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 43 value 1 on MIDI ch 2 to select scene B; on the QC, this sends CC 43 value 1."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 43 value 2 on MIDI ch 2 to select scene C; on the QC, this sends CC 43 value 2."
+     },
+     {
+      "number": 7,
+      "does": "Sends tap tempo CC 44 value 127 on MIDI ch 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 30, radio-style with sw2-sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 2,
+      "program": 30,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 31, radio-style with sw1-sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 2,
+      "program": 31,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 32, radio-style with sw1-sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 2,
+      "program": 32,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select scene A via CC 43 value 0, on QC it sends CC 43 value 0",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scene",
+      "value": "scene_a",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "amber",
+      "label": "A"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select scene B via CC 43 value 1, on QC it sends CC 43 value 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scene",
+      "value": "scene_b",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "cyan",
+      "label": "B"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select scene C via CC 43 value 2, on QC it sends CC 43 value 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scene",
+      "value": "scene_c",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "purple",
+      "label": "C"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo, sends CC 44 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says it sends MIDI but pressing it sends nothing",
+    "switch 5: its description says it sends MIDI but pressing it sends nothing",
+    "switch 6: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 43 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 18
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switches 4-6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio-style (mutually exclusive with switches 2-3)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio-style (mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio-style (mutually exclusive with switches 1-2)."
+     },
+     {
+      "number": 4,
+      "does": "Sends CC 43 value 0 on MIDI ch 2 to select scene A; on the QC, this sends CC 43 value 0."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 43 value 1 on MIDI ch 2 to select scene B; on the QC, this sends CC 43 value 1."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 43 value 2 on MIDI ch 2 to select scene C; on the QC, this sends CC 43 value 2."
+     },
+     {
+      "number": 7,
+      "does": "Sends tap tempo CC 44 value 127 on MIDI ch 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "switches 1-3",
+     "switches 4-6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio-style (mutually exclusive with switches 2-3)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio-style (mutually exclusive with switches 1 and 3)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio-style (mutually exclusive with switches 1-2)."
+     },
+     {
+      "number": 4,
+      "does": "Sends CC 43 value 0 on MIDI ch 2 to select scene A; on the QC, this sends CC 43 value 0."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 43 value 1 on MIDI ch 2 to select scene B; on the QC, this sends CC 43 value 1."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 43 value 2 on MIDI ch 2 to select scene C; on the QC, this sends CC 43 value 2."
+     },
+     {
+      "number": 7,
+      "does": "Sends tap tempo CC 44 value 127 on MIDI ch 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 30, radio-style with sw2-sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 2,
+      "program": 30,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 31, radio-style with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 2,
+      "program": 31,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 32, radio-style with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 2,
+      "program": 32,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select scene A via CC 43 value 0",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scenes",
+      "value": "scene_a",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "cyan",
+      "label": "A"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select scene B via CC 43 value 1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scenes",
+      "value": "scene_b",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "amber",
+      "label": "B"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Select scene C via CC 43 value 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scenes",
+      "value": "scene_c",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "purple",
+      "label": "C"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo, CC 44 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says it sends MIDI but pressing it sends nothing",
+    "switch 5: its description says it sends MIDI but pressing it sends nothing",
+    "switch 6: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 43 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 18
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "Switches 1-3",
+     "Switches 4-6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Sends CC 43 value 0 on MIDI ch 2 to recall scene A; on QC, sends CC 43 with value 0; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 43 value 1 on MIDI ch 2 to recall scene B; on QC, sends CC 43 with value 1; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 43 value 2 on MIDI ch 2 to recall scene C; on QC, sends CC 43 with value 2; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 7,
+      "does": "Sends CC 44 value 127 on MIDI ch 2 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "Switches 1-3",
+     "Switches 4-6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Sends CC 43 value 0 on MIDI ch 2 to recall scene A; on QC, sends CC 43 with value 0; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 43 value 1 on MIDI ch 2 to recall scene B; on QC, sends CC 43 with value 1; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 43 value 2 on MIDI ch 2 to recall scene C; on QC, sends CC 43 with value 2; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 7,
+      "does": "Sends CC 44 value 127 on MIDI ch 2 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 30 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 2,
+      "program": 30,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 31 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 2,
+      "program": 31,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 32 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 2,
+      "program": 32,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall scene A via CC 43=0 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scenes",
+      "value": "scene_a",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "amber",
+      "label": "A"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Recall scene B via CC 43=1 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scenes",
+      "value": "scene_b",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "amber",
+      "label": "B"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Recall scene C via CC 43=2 on ch 2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scenes",
+      "value": "scene_c",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "amber",
+      "label": "C"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo: CC 44 value 127 on ch 2",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says it sends MIDI but pressing it sends nothing",
+    "switch 5: its description says it sends MIDI but pressing it sends nothing",
+    "switch 6: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 43 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 18
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "Switches 1-3",
+     "Switches 4-6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Sends CC 43 value 0 on MIDI ch 2 to recall scene A; on QC, sends CC 43 with value 0; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 43 value 1 on MIDI ch 2 to recall scene B; on QC, sends CC 43 with value 1; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 43 value 2 on MIDI ch 2 to recall scene C; on QC, sends CC 43 with value 2; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 7,
+      "does": "Sends CC 44 value 127 on MIDI ch 2 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "Switches 1-3",
+     "Switches 4-6",
+     "Switch 7"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio button style (one of switches 1-3 active at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Sends CC 43 value 0 on MIDI ch 2 to recall scene A; on QC, sends CC 43 with value 0; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 43 value 1 on MIDI ch 2 to recall scene B; on QC, sends CC 43 with value 1; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 43 value 2 on MIDI ch 2 to recall scene C; on QC, sends CC 43 with value 2; radio button style (one of switches 4-6 active at a time)."
+     },
+     {
+      "number": 7,
+      "does": "Sends CC 44 value 127 on MIDI ch 2 (tap tempo)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 30, radio-style with sw2-sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 2,
+      "program": 30,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 31, radio-style with sw1-sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 2,
+      "program": 31,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 32, radio-style with sw1-sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 2,
+      "program": 32,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall scene A via CC 43 value 0, radio-style with sw5-sw6",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scene",
+      "value": "scene_a",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "cyan",
+      "label": "A"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Recall scene B via CC 43 value 1, radio-style with sw4-sw6",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scene",
+      "value": "scene_b",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "green",
+      "label": "B"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Recall scene C via CC 43 value 2, radio-style with sw4-sw5",
+     "pattern": {
+      "pattern": "choose",
+      "group": "scene",
+      "value": "scene_c",
+      "member": "none",
+      "channel": 2,
+      "program": -1,
+      "colour": "purple",
+      "label": "C"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Tap tempo, sends CC 44 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 44,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says it sends MIDI but pressing it sends nothing",
+    "switch 5: its description says it sends MIDI but pressing it sends nothing",
+    "switch 6: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 43 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 18
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   43,
+   44
+  ],
+  "programs": [
+   30,
+   31,
+   32
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  4,
+  4,
+  4,
+  4
+ ],
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "Switches 1-3",
+   "Switches 4-6",
+   "Switch 7"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 30 on MIDI ch 2 to recall preset 1; radio button style (one of switches 1-3 active at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 31 on MIDI ch 2 to recall preset 2; radio button style (one of switches 1-3 active at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 32 on MIDI ch 2 to recall preset 3; radio button style (one of switches 1-3 active at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Sends CC 43 value 0 on MIDI ch 2 to recall scene A; on QC, sends CC 43 with value 0; radio button style (one of switches 4-6 active at a time)."
+   },
+   {
+    "number": 5,
+    "does": "Sends CC 43 value 1 on MIDI ch 2 to recall scene B; on QC, sends CC 43 with value 1; radio button style (one of switches 4-6 active at a time)."
+   },
+   {
+    "number": 6,
+    "does": "Sends CC 43 value 2 on MIDI ch 2 to recall scene C; on QC, sends CC 43 with value 2; radio button style (one of switches 4-6 active at a time)."
+   },
+   {
+    "number": 7,
+    "does": "Sends CC 44 value 127 on MIDI ch 2 (tap tempo)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 87.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   },
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "scene_a",
+     "scene_b",
+     "scene_c"
+    ],
+    "default": "scene_a"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   },
+   {
+    "id": "scene",
+    "kind": "radio",
+    "state": "scene",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 30
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 31
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 32
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "scene",
+          "prop": "active"
+         },
+         "scene_a"
+        ]
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "scene",
+       "value": "scene_a"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "scene",
+          "prop": "active"
+         },
+         "scene_b"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "scene",
+       "value": "scene_b"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "scene",
+          "prop": "active"
+         },
+         "scene_c"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "C",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "scene",
+       "value": "scene_c"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 44,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 87.9,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 15,
+  "fails": [
+   "press 4: midi want @[\"cc ch2 cc43 0\"] got @[]",
+   "press 6: midi want @[\"cc ch2 cc43 2\"] got @[]",
+   "press 5: midi want @[\"cc ch2 cc43 1\"] got @[]"
+  ]
+ },
+ "invented": []
+}

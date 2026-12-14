@@ -1,0 +1,332 @@
+{
+ "case": "G016",
+ "target": "llama-student-e2b-b2-1500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.18,
+   "wall": 7.18,
+   "tok": {
+    "prompt": 227,
+    "output": 125
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 828.42,
+   "wall": 828.42,
+   "tok": {
+    "prompt": 1294,
+    "output": 215
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Splawn Quickrod",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles Clean -> Crunch -> Lead -> Crunch -> Lead -> Crunch...: sends CC 15 on MIDI channel 5 with values 0 (Clean), 1 (Crunch), 2 (Lead); LED green on Clean, orange on Crunch, red on Lead."
+     },
+     {
+      "number": 2,
+      "does": "Press jumps straight back to Clean: sends CC 15 on MIDI channel 5 with value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Splawn Quickrod",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles Clean -> Crunch -> Lead -> Crunch -> Lead -> Crunch...: sends CC 15 on MIDI channel 5 with values 0 (Clean), 1 (Crunch), 2 (Lead); LED green on Clean, orange on Crunch, red on Lead."
+     },
+     {
+      "number": 2,
+      "does": "Press jumps straight back to Clean: sends CC 15 on MIDI channel 5 with value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles Clean -> Crunch -> Lead -> Crunch -> Lead...: sends CC 15 values 0/1/2; LED green/orange/red",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "splawn_mode",
+      "channel": 5,
+      "cc": 15,
+      "steps": [
+       {
+        "value": "clean",
+        "colour": "green",
+        "label": "Clean",
+        "cc_value": 0,
+        "cc": 15
+       },
+       {
+        "value": "crunch",
+        "colour": "orange",
+        "label": "Crunch",
+        "cc_value": 1,
+        "cc": 15
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead",
+        "cc_value": 2,
+        "cc": 15
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Jumps straight back to Clean: sends CC 15 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "splawn_mode",
+      "value": "clean",
+      "channel": 5,
+      "cc": 15,
+      "cc_value": 0,
+      "colour": "green",
+      "label": "Clean"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   15
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Splawn Quickrod",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles Clean -> Crunch -> Lead -> Crunch -> Lead -> Crunch...: sends CC 15 on MIDI channel 5 with values 0 (Clean), 1 (Crunch), 2 (Lead); LED green on Clean, orange on Crunch, red on Lead."
+   },
+   {
+    "number": 2,
+    "does": "Press jumps straight back to Clean: sends CC 15 on MIDI channel 5 with value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 835.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Splawn Quickrod",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "splawn_mode",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "splawn_mode"
+     },
+     "cases": {
+      "clean": "00FF00",
+      "crunch": "FF8000",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "splawn_mode"
+     },
+     "cases": {
+      "clean": "Clean",
+      "crunch": "Crunch",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "splawn_mode"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "splawn_mode"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 15,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "splawn_mode"
+         },
+         "crunch"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 15,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "splawn_mode"
+         },
+         "lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 15,
+          "value": 2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "splawn_mode",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 15,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 835.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 15,
+  "fails": [
+   "press 1: midi want @[\"cc ch5 cc15 1\"] got @[\"cc ch5 cc15 0\"]",
+   "press 1: led 1 want orange got green (00FF00)",
+   "press 1: midi want @[\"cc ch5 cc15 2\"] got @[\"cc ch5 cc15 1\"]",
+   "press 1: led 1 want red got orange (FF8000)"
+  ]
+ },
+ "invented": []
+}

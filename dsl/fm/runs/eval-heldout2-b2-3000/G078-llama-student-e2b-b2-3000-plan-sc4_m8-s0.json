@@ -1,0 +1,1108 @@
+{
+ "case": "G078",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 8.86,
+   "wall": 8.86,
+   "tok": {
+    "prompt": 352,
+    "output": 358
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.85,
+   "wall": 8.85,
+   "tok": {
+    "prompt": 1651,
+    "output": 305
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.63,
+   "wall": 10.63,
+   "tok": {
+    "prompt": 1651,
+    "output": 293
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 14.63,
+   "wall": 14.63,
+   "tok": {
+    "prompt": 352,
+    "output": 388
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.23,
+   "wall": 10.23,
+   "tok": {
+    "prompt": 1681,
+    "output": 282
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.8,
+   "wall": 10.8,
+   "tok": {
+    "prompt": 1681,
+    "output": 294
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switches 3-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects song part: Verse, Chorus, Solo, wrapping round; sends ch1 CC17 (compressor) 127 on / 0 off, ch1 CC18 (drive) 127 on / 0 off, ch1 CC19 (chorus) 127 on / 0 off, ch1 CC27 (delay) 127 on / 0 off, ch1 CC28 (reverb) 127 on / 0 off."
+     },
+     {
+      "number": 2,
+      "does": "Press engages the chosen part's effects: Verse = compressor (CC 17) + chorus (CC 19) + reverb (CC 28), Chorus = drive (CC 18) + reverb (CC 28), Solo = drive (CC 18) + delay (CC 27) + reverb (CC 28); engaging turns off other part's effects; pressing again turns that part's effects off; while engaged, lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 3,
+      "does": "Toggle compressor bypass on ch1 CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggle drive bypass on ch1 CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggle delay bypass on ch1 CC27 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switches 3-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects song part: Verse, Chorus, Solo, wrapping round; sends ch1 CC17 (compressor) 127 on / 0 off, ch1 CC18 (drive) 127 on / 0 off, ch1 CC19 (chorus) 127 on / 0 off, ch1 CC27 (delay) 127 on / 0 off, ch1 CC28 (reverb) 127 on / 0 off."
+     },
+     {
+      "number": 2,
+      "does": "Press engages the chosen part's effects: Verse = compressor (CC 17) + chorus (CC 19) + reverb (CC 28), Chorus = drive (CC 18) + reverb (CC 28), Solo = drive (CC 18) + delay (CC 27) + reverb (CC 28); engaging turns off other part's effects; pressing again turns that part's effects off; while engaged, lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 3,
+      "does": "Toggle compressor bypass on ch1 CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggle drive bypass on ch1 CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggle delay bypass on ch1 CC27 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select song part Verse, Chorus, Solo, wrapping round",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_part",
+      "value": "none",
+      "member": "none",
+      "channel": 1,
+      "program": -1,
+      "colour": "white",
+      "label": "VERSE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Engage/disengage the chosen part's effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song_part",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "compressor",
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "chorus",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "red"
+       },
+       {
+        "value": "solo",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay",
+         "reverb"
+        ],
+        "colour": "purple"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle compressor bypass on ch1 CC17",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass on ch1 CC18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay bypass on ch1 CC27",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing",
+    "switch 2 sends nothing and never lights"
+   ],
+   "behaviour": {
+    "passed": 20,
+    "checks": 33
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switches 3-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects song part: Verse, Chorus, Solo, wrapping round; sends ch1 CC17 (compressor) 127 on / 0 off, ch1 CC18 (drive) 127 on / 0 off, ch1 CC19 (chorus) 127 on / 0 off, ch1 CC27 (delay) 127 on / 0 off, ch1 CC28 (reverb) 127 on / 0 off."
+     },
+     {
+      "number": 2,
+      "does": "Press engages the chosen part's effects: Verse = compressor (CC 17) + chorus (CC 19) + reverb (CC 28), Chorus = drive (CC 18) + reverb (CC 28), Solo = drive (CC 18) + delay (CC 27) + reverb (CC 28); engaging turns off other part's effects; pressing again turns that part's effects off; while engaged, lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 3,
+      "does": "Toggle compressor bypass on ch1 CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggle drive bypass on ch1 CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggle delay bypass on ch1 CC27 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switches 3-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects song part: Verse, Chorus, Solo, wrapping round; sends ch1 CC17 (compressor) 127 on / 0 off, ch1 CC18 (drive) 127 on / 0 off, ch1 CC19 (chorus) 127 on / 0 off, ch1 CC27 (delay) 127 on / 0 off, ch1 CC28 (reverb) 127 on / 0 off."
+     },
+     {
+      "number": 2,
+      "does": "Press engages the chosen part's effects: Verse = compressor (CC 17) + chorus (CC 19) + reverb (CC 28), Chorus = drive (CC 18) + reverb (CC 28), Solo = drive (CC 18) + delay (CC 27) + reverb (CC 28); engaging turns off other part's effects; pressing again turns that part's effects off; while engaged, lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 3,
+      "does": "Toggle compressor bypass on ch1 CC17 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Toggle drive bypass on ch1 CC18 (127 = on, 0 = off)."
+     },
+     {
+      "number": 5,
+      "does": "Toggle delay bypass on ch1 CC27 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select song part Verse, Chorus, Solo, wrapping round",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_part",
+      "value": "verse",
+      "member": "none",
+      "channel": 1,
+      "program": -1,
+      "colour": "white",
+      "label": "Verse"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Engage/disengage the chosen part's effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song_part",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "compressor",
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "chorus",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "red"
+       },
+       {
+        "value": "solo",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay",
+         "reverb"
+        ],
+        "colour": "purple"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle compressor on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "green",
+      "label": "COMP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing"
+   ],
+   "behaviour": {
+    "passed": 23,
+    "checks": 33
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switches 3-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects song part: Verse (compressor + chorus + reverb, turn off drive, delay), Chorus (drive + reverb, turn off compressor, delay), Solo (drive + delay + reverb, turn off compressor, chorus); wraps back to Verse after Solo. Sends MIDI ch1 CC17, CC18, CC19, CC27, CC28 on/off (127 on, 0 off) for the selected part; pressing switch 2 again turns off only the selected part's effects, leaving others untouched; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 2,
+      "does": "Press engages the chosen part: Verse = compressor (CC17) + chorus (CC19) + reverb (CC28); Chorus = drive (CC18) + reverb (CC28); Solo = drive (CC18) + delay (CC27) + reverb (CC28); engages on the part's effects and turns off the others used by any part; pressing switch 2 again turns that part's effects off; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles compressor bypass on MIDI ch1 CC17 (127 on / 0 off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles drive bypass on MIDI ch1 CC18 (127 on / 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay bypass on MIDI ch1 CC27 (127 on / 0 off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switches 3-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects song part: Verse (compressor + chorus + reverb, turn off drive, delay), Chorus (drive + reverb, turn off compressor, delay), Solo (drive + delay + reverb, turn off compressor, chorus); wraps back to Verse after Solo. Sends MIDI ch1 CC17, CC18, CC19, CC27, CC28 on/off (127 on, 0 off) for the selected part; pressing switch 2 again turns off only the selected part's effects, leaving others untouched; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 2,
+      "does": "Press engages the chosen part: Verse = compressor (CC17) + chorus (CC19) + reverb (CC28); Chorus = drive (CC18) + reverb (CC28); Solo = drive (CC18) + delay (CC27) + reverb (CC28); engages on the part's effects and turns off the others used by any part; pressing switch 2 again turns that part's effects off; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles compressor bypass on MIDI ch1 CC17 (127 on / 0 off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles drive bypass on MIDI ch1 CC18 (127 on / 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay bypass on MIDI ch1 CC27 (127 on / 0 off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Verse, Chorus or Solo part",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_part",
+      "value": "verse",
+      "member": "none",
+      "channel": 1,
+      "program": -1,
+      "colour": "blue",
+      "label": "Verse"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle the selected part's effects on/off",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song_part",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "compressor",
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "chorus",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "red"
+       },
+       {
+        "value": "solo",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay",
+         "reverb"
+        ],
+        "colour": "purple"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle compressor bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "white",
+      "label": "COMP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "DELAY"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing"
+   ],
+   "behaviour": {
+    "passed": 23,
+    "checks": 33
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switches 3-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects song part: Verse (compressor + chorus + reverb, turn off drive, delay), Chorus (drive + reverb, turn off compressor, delay), Solo (drive + delay + reverb, turn off compressor, chorus); wraps back to Verse after Solo. Sends MIDI ch1 CC17, CC18, CC19, CC27, CC28 on/off (127 on, 0 off) for the selected part; pressing switch 2 again turns off only the selected part's effects, leaving others untouched; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 2,
+      "does": "Press engages the chosen part: Verse = compressor (CC17) + chorus (CC19) + reverb (CC28); Chorus = drive (CC18) + reverb (CC28); Solo = drive (CC18) + delay (CC27) + reverb (CC28); engages on the part's effects and turns off the others used by any part; pressing switch 2 again turns that part's effects off; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles compressor bypass on MIDI ch1 CC17 (127 on / 0 off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles drive bypass on MIDI ch1 CC18 (127 on / 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay bypass on MIDI ch1 CC27 (127 on / 0 off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Profiler",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switches 3-5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press selects song part: Verse (compressor + chorus + reverb, turn off drive, delay), Chorus (drive + reverb, turn off compressor, delay), Solo (drive + delay + reverb, turn off compressor, chorus); wraps back to Verse after Solo. Sends MIDI ch1 CC17, CC18, CC19, CC27, CC28 on/off (127 on, 0 off) for the selected part; pressing switch 2 again turns off only the selected part's effects, leaving others untouched; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 2,
+      "does": "Press engages the chosen part: Verse = compressor (CC17) + chorus (CC19) + reverb (CC28); Chorus = drive (CC18) + reverb (CC28); Solo = drive (CC18) + delay (CC27) + reverb (CC28); engages on the part's effects and turns off the others used by any part; pressing switch 2 again turns that part's effects off; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles compressor bypass on MIDI ch1 CC17 (127 on / 0 off)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles drive bypass on MIDI ch1 CC18 (127 on / 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles delay bypass on MIDI ch1 CC27 (127 on / 0 off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select song part Verse, Chorus, Solo, wrapping",
+     "pattern": {
+      "pattern": "choose",
+      "group": "song_part",
+      "value": "verse",
+      "member": "none",
+      "channel": 1,
+      "program": -1,
+      "colour": "green",
+      "label": "Verse"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Engage/disengage the selected part's effects",
+     "pattern": {
+      "pattern": "scene_switch",
+      "selector": "song_part",
+      "scenes": [
+       {
+        "value": "verse",
+        "amp": "none",
+        "effects_on": [
+         "compressor",
+         "chorus",
+         "reverb"
+        ],
+        "colour": "blue"
+       },
+       {
+        "value": "chorus",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "reverb"
+        ],
+        "colour": "red"
+       },
+       {
+        "value": "solo",
+        "amp": "none",
+        "effects_on": [
+         "drive",
+         "delay",
+         "reverb"
+        ],
+        "colour": "purple"
+       }
+      ]
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle compressor bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "compressor",
+      "colour": "white",
+      "label": "Comp"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle drive bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "Drive"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle delay bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "cyan",
+      "label": "Delay"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing"
+   ],
+   "behaviour": {
+    "passed": 23,
+    "checks": 33
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   17,
+   18,
+   19,
+   27,
+   28
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  2,
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "Kemper Profiler",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switches 3-5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press selects song part: Verse (compressor + chorus + reverb, turn off drive, delay), Chorus (drive + reverb, turn off compressor, delay), Solo (drive + delay + reverb, turn off compressor, chorus); wraps back to Verse after Solo. Sends MIDI ch1 CC17, CC18, CC19, CC27, CC28 on/off (127 on, 0 off) for the selected part; pressing switch 2 again turns off only the selected part's effects, leaving others untouched; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+   },
+   {
+    "number": 2,
+    "does": "Press engages the chosen part: Verse = compressor (CC17) + chorus (CC19) + reverb (CC28); Chorus = drive (CC18) + reverb (CC28); Solo = drive (CC18) + delay (CC27) + reverb (CC28); engages on the part's effects and turns off the others used by any part; pressing switch 2 again turns that part's effects off; while engaged, switch 2 lights blue for Verse, red for Chorus, purple for Solo."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles compressor bypass on MIDI ch1 CC17 (127 on / 0 off)."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles drive bypass on MIDI ch1 CC18 (127 on / 0 off)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles delay bypass on MIDI ch1 CC27 (127 on / 0 off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 1,
+ "wall": 64.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Profiler",
+   "default_channel": 1
+  },
+  "bindings": {
+   "compressor": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 17
+    },
+    "state": "compressor_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 18
+    },
+    "state": "drive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 19
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 27
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 28
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "compressor_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "song_part",
+    "type": "enum",
+    "values": [
+     "verse"
+    ],
+    "default": "verse"
+   },
+   {
+    "id": "sw2_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "song_part",
+    "kind": "radio",
+    "state": "song_part",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "scenes": {
+   "verse": {
+    "effects_on": [
+     "compressor",
+     "chorus",
+     "reverb"
+    ]
+   },
+   "chorus": {
+    "effects_on": [
+     "drive",
+     "reverb"
+    ]
+   },
+   "solo": {
+    "effects_on": [
+     "drive",
+     "delay",
+     "reverb"
+    ]
+   }
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "song_part",
+          "prop": "active"
+         },
+         "verse"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Verse",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "song_part",
+       "value": "verse"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "sw2_on"
+       },
+       "then": {
+        "match": {
+         "get": "song_part"
+        },
+        "cases": {
+         "verse": "0000FF",
+         "chorus": "FF0000",
+         "solo": "800080"
+        },
+        "else": "303030"
+       }
+      }
+     ],
+     "else": {
+      "match": {
+       "get": "song_part"
+      },
+      "cases": {
+       "verse": "00001F",
+       "chorus": "1F0000",
+       "solo": "100010"
+      },
+      "else": "080808"
+     }
+    },
+    "label": {
+     "concat": [
+      "Scene: ",
+      {
+       "get": "song_part"
+      }
+     ]
+    },
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "sw2_on"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "get": "sw2_on"
+       },
+       "then": [
+        {
+         "op": "apply_scene",
+         "scene": {
+          "get": "song_part"
+         },
+         "touch_amp": true
+        }
+       ],
+       "else": [
+        {
+         "op": "clear_scene",
+         "scene": {
+          "get": "song_part"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "compressor_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "compressor_on"
+      },
+      {
+       "op": "effect",
+       "ref": "compressor",
+       "on": {
+        "get": "compressor_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 64.0,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 33
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 33,
+  "passed": 23,
+  "fails": [
+   "press 2: midi want @[\"cc ch1 cc17 0\", \"cc ch1 cc18 127\", \"cc ch1 cc19 0\", \"cc ch1 cc27 0\", \"cc ch1 cc28 127\"] got @[\"cc ch1 cc17 127\", \"cc ch1 cc18 0\", \"cc ch1 cc19 127\", \"cc ch1 cc27 0\", \"cc ch1 cc28 127\"]",
+   "press 2: led 2 want red got blue (0000FF)",
+   "press 2: led 4 want lit got dark (1F1000)",
+   "press 4: midi want @[\"cc ch1 cc18 0\"] got @[\"cc ch1 cc18 127\"]",
+   "press 4: led 4 want dark got orange (FF8000)",
+   "press 2: midi want @[\"cc ch1 cc18 0\", \"cc ch1 cc28 0\"] got @[\"cc ch1 cc17 0\", \"cc ch1 cc19 0\", \"cc ch1 cc28 0\"]",
+   "press 2: midi want @[\"cc ch1 cc17 0\", \"cc ch1 cc18 127\", \"cc ch1 cc19 0\", \"cc ch1 cc27 127\", \"cc ch1 cc28 127\"] got @[\"cc ch1 cc17 127\", \"cc ch1 cc18 0\", \"cc ch1 cc19 127\", \"cc ch1 cc27 0\", \"cc ch1 cc28 127\"]",
+   "press 2: led 2 want purple got blue (0000FF)",
+   "press 2: led 4 want lit got dark (1F1000)",
+   "press 2: led 5 want lit got dark (001F1F)"
+  ]
+ },
+ "invented": []
+}

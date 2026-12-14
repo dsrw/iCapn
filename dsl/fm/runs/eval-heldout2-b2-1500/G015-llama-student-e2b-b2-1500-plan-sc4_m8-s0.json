@@ -1,0 +1,348 @@
+{
+ "case": "G015",
+ "target": "llama-student-e2b-b2-1500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 970.0,
+   "wall": 970.0,
+   "tok": {
+    "prompt": 234,
+    "output": 137
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 15.23,
+   "wall": 15.23,
+   "tok": {
+    "prompt": 1305,
+    "output": 208
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Soldano SLO-100",
+    "controls_mentioned": [
+     "one button for the channels",
+     "button 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles Normal -> Crunch -> Overdrive -> Normal...: sends CC 30 (Normal), CC 31 (Crunch), CC 32 (Overdrive) on channel 12 with value 127; lit when Crunch is active."
+     },
+     {
+      "number": 2,
+      "does": "Latching depth switch: toggles depth bypass on channel 12 via CC 33 (127 = engaged, 0 = bypassed)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Soldano SLO-100",
+    "controls_mentioned": [
+     "one button for the channels",
+     "button 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles Normal -> Crunch -> Overdrive -> Normal...: sends CC 30 (Normal), CC 31 (Crunch), CC 32 (Overdrive) on channel 12 with value 127; lit when Crunch is active."
+     },
+     {
+      "number": 2,
+      "does": "Latching depth switch: toggles depth bypass on channel 12 via CC 33 (127 = engaged, 0 = bypassed)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles Normal -> Crunch -> Overdrive -> Normal, sending CC 30/31/32 on channel 12, lit when Crunch is active",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "channel",
+      "channel": 12,
+      "cc": 30,
+      "steps": [
+       {
+        "value": "normal",
+        "colour": "green",
+        "label": "Normal",
+        "cc_value": 127,
+        "cc": 30
+       },
+       {
+        "value": "crunch",
+        "colour": "yellow",
+        "label": "Crunch",
+        "cc_value": 127,
+        "cc": 31
+       },
+       {
+        "value": "overdrive",
+        "colour": "red",
+        "label": "Overdrive",
+        "cc_value": 127,
+        "cc": 32
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching depth switch: toggles depth bypass via CC 33 (127 engaged, 0 bypassed)",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "depth",
+      "colour": "blue",
+      "label": "Depth"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   30,
+   31,
+   32,
+   33
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Soldano SLO-100",
+  "controls_mentioned": [
+   "one button for the channels",
+   "button 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles Normal -> Crunch -> Overdrive -> Normal...: sends CC 30 (Normal), CC 31 (Crunch), CC 32 (Overdrive) on channel 12 with value 127; lit when Crunch is active."
+   },
+   {
+    "number": 2,
+    "does": "Latching depth switch: toggles depth bypass on channel 12 via CC 33 (127 = engaged, 0 = bypassed)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 985.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Soldano SLO-100",
+   "default_channel": 1
+  },
+  "bindings": {
+   "depth": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 33
+    },
+    "state": "depth_on"
+   }
+  },
+  "state": [
+   {
+    "id": "depth_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "normal",
+     "crunch",
+     "overdrive"
+    ],
+    "default": "normal"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "normal": "00FF00",
+      "crunch": "FFEE33",
+      "overdrive": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "normal": "Normal",
+      "crunch": "Crunch",
+      "overdrive": "Overdrive"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "channel"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "normal"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "crunch"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 31,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "overdrive"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 12,
+          "cc": 32,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "depth_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Depth",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "depth_on"
+      },
+      {
+       "op": "effect",
+       "ref": "depth",
+       "on": {
+        "get": "depth_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 985.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,429 @@
+{
+ "case": "G019",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.59,
+   "wall": 6.59,
+   "tok": {
+    "prompt": 223,
+    "output": 268
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.44,
+   "wall": 6.44,
+   "tok": {
+    "prompt": 1433,
+    "output": 218
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "6505+",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select rhythm channel (radio/one-of) with sw 2; also sends CC20 on ch3 (value 127, rhythm on) and CC21 on ch3 (value 0, lead off); LED shows rhythm active, off when lead is active."
+     },
+     {
+      "number": 2,
+      "does": "Press: select lead channel (radio/one-of) with sw 1; also sends CC21 on ch3 (value 127, lead on) and CC20 on ch3 (value 0, rhythm off); LED shows lead active, off when rhythm is active."
+     },
+     {
+      "number": 3,
+      "does": "Press: toggle the boost pedal on/off by sending CC22 on ch3 (value 127 on, 0 off); LED shows boost on when on, off when off."
+     },
+     {
+      "number": 4,
+      "does": "Press: reset: turns boost off (CC22 value 0) and returns to rhythm (CC20 value 127, CC21 value 0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "6505+",
+    "controls_mentioned": [
+     "sw 1",
+     "sw 2",
+     "sw 3",
+     "sw 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select rhythm channel (radio/one-of) with sw 2; also sends CC20 on ch3 (value 127, rhythm on) and CC21 on ch3 (value 0, lead off); LED shows rhythm active, off when lead is active."
+     },
+     {
+      "number": 2,
+      "does": "Press: select lead channel (radio/one-of) with sw 1; also sends CC21 on ch3 (value 127, lead on) and CC20 on ch3 (value 0, rhythm off); LED shows lead active, off when rhythm is active."
+     },
+     {
+      "number": 3,
+      "does": "Press: toggle the boost pedal on/off by sending CC22 on ch3 (value 127 on, 0 off); LED shows boost on when on, off when off."
+     },
+     {
+      "number": 4,
+      "does": "Press: reset: turns boost off (CC22 value 0) and returns to rhythm (CC20 value 127, CC21 value 0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select rhythm channel with lead, CC20/21",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "rhythm",
+      "member": "rhythm",
+      "channel": 3,
+      "program": -1,
+      "colour": "green",
+      "label": "Rhythm"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select lead channel with rhythm, CC21/20",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "lead",
+      "member": "lead",
+      "channel": 3,
+      "program": -1,
+      "colour": "red",
+      "label": "Lead"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle boost pedal on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Reset: boost off and back to rhythm",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "lead"
+      ],
+      "effects_on": [
+       "rhythm"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "6505+",
+  "controls_mentioned": [
+   "sw 1",
+   "sw 2",
+   "sw 3",
+   "sw 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: select rhythm channel (radio/one-of) with sw 2; also sends CC20 on ch3 (value 127, rhythm on) and CC21 on ch3 (value 0, lead off); LED shows rhythm active, off when lead is active."
+   },
+   {
+    "number": 2,
+    "does": "Press: select lead channel (radio/one-of) with sw 1; also sends CC21 on ch3 (value 127, lead on) and CC20 on ch3 (value 0, rhythm off); LED shows lead active, off when rhythm is active."
+   },
+   {
+    "number": 3,
+    "does": "Press: toggle the boost pedal on/off by sending CC22 on ch3 (value 127 on, 0 off); LED shows boost on when on, off when off."
+   },
+   {
+    "number": 4,
+    "does": "Press: reset: turns boost off (CC22 value 0) and returns to rhythm (CC20 value 127, CC21 value 0)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "6505+",
+   "default_channel": 1
+  },
+  "bindings": {
+   "rhythm": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 20
+    },
+    "state": "rhythm_on"
+   },
+   "lead": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 21
+    },
+    "state": "lead_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 22
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead"
+    ],
+    "default": "rhythm"
+   },
+   {
+    "id": "lead_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rhythm_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "rhythm": "rhythm",
+     "lead": "lead"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "rhythm"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Rhythm",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "rhythm"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "lead"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Lead",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "lead"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "lead_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "lead",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "rhythm_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "rhythm",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 16,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,441 @@
+{
+ "case": "G023",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.93,
+   "wall": 3.93,
+   "tok": {
+    "prompt": 187,
+    "output": 159
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.97,
+   "wall": 7.97,
+   "tok": {
+    "prompt": 1293,
+    "output": 284
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.42,
+   "wall": 10.42,
+   "tok": {
+    "prompt": 1293,
+    "output": 293
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 64 value 127 on MIDI ch 6 (tap tempo); no LED colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 64 value 127 on MIDI ch 6 (tap tempo); no LED colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select snapshot 1: sends CC 69 value 0 on ch 6, no LED",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "1",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "white",
+      "label": "SNAP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select snapshot 2: sends CC 69 value 1 on ch 6, no LED",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "2",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "white",
+      "label": "SNAP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select snapshot 3: sends CC 69 value 2 on ch 6, no LED",
+     "pattern": {
+      "pattern": "choose",
+      "group": "snapshot",
+      "value": "3",
+      "member": "none",
+      "channel": 6,
+      "program": -1,
+      "colour": "white",
+      "label": "SNAP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo: sends CC 64 value 127 on ch 6",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing",
+    "switch 2: its description says it sends MIDI but pressing it sends nothing",
+    "switch 3: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 69 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 6,
+    "checks": 10
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 64 value 127 on MIDI ch 6 (tap tempo); no LED colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix Rack",
+    "controls_mentioned": [
+     "btn1",
+     "btn2",
+     "btn3",
+     "btn 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 69 value 0 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 69 value 1 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 3,
+      "does": "Press sends CC 69 value 2 on MIDI ch 6 (snapshot change); no LED colour specified."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 64 value 127 on MIDI ch 6 (tap tempo); no LED colour specified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select snapshot 1: sends CC 69 value 0 on ch 6, no LED",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 69,
+      "value": 0,
+      "release_value": -1,
+      "colour": "off",
+      "label": "SNAP 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select snapshot 2: sends CC 69 value 1 on ch 6, no LED",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 69,
+      "value": 1,
+      "release_value": -1,
+      "colour": "off",
+      "label": "SNAP 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select snapshot 3: sends CC 69 value 2 on ch 6, no LED",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 69,
+      "value": 2,
+      "release_value": -1,
+      "colour": "off",
+      "label": "SNAP 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo: sends CC 64 value 127 on ch 6",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "off",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   64,
+   69
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  4,
+  0
+ ],
+ "layout_raw": {
+  "device": "Helix Rack",
+  "controls_mentioned": [
+   "btn1",
+   "btn2",
+   "btn3",
+   "btn 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 69 value 0 on MIDI ch 6 (snapshot change); no LED colour specified."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 69 value 1 on MIDI ch 6 (snapshot change); no LED colour specified."
+   },
+   {
+    "number": 3,
+    "does": "Press sends CC 69 value 2 on MIDI ch 6 (snapshot change); no LED colour specified."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 64 value 127 on MIDI ch 6 (tap tempo); no LED colour specified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 1,
+ "wall": 22.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Rack",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "000000",
+    "label": "SNAP 1",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 69,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "000000",
+    "label": "SNAP 2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 69,
+        "value": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "000000",
+    "label": "SNAP 3",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 69,
+        "value": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "000000",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 2,
+ "model_secs": 22.3,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 6,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

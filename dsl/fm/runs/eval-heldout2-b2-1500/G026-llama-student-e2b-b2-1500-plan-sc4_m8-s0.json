@@ -1,0 +1,518 @@
+{
+ "case": "G026",
+ "target": "llama-student-e2b-b2-1500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 201.66,
+   "wall": 201.66,
+   "tok": {
+    "prompt": 233,
+    "output": 155
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 145.4,
+   "wall": 145.4,
+   "tok": {
+    "prompt": 1317,
+    "output": 305
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "AX8",
+    "controls_mentioned": [
+     "Footswitch 1",
+     "Footswitch 2",
+     "Footswitch 3",
+     "Footswitch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps amp block channel A -> B -> C -> D -> A on CC 105 with values 0,1,2,3; the letter on the display shows the current channel."
+     },
+     {
+      "number": 2,
+      "does": "Normal stomp toggle of drive bypass on ch3 CC49."
+     },
+     {
+      "number": 3,
+      "does": "Normal stomp toggle of delay bypass on ch3 CC47."
+     },
+     {
+      "number": 4,
+      "does": "Normal stomp toggle of reverb bypass on ch3 CC83."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "AX8",
+    "controls_mentioned": [
+     "Footswitch 1",
+     "Footswitch 2",
+     "Footswitch 3",
+     "Footswitch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Steps amp block channel A -> B -> C -> D -> A on CC 105 with values 0,1,2,3; the letter on the display shows the current channel."
+     },
+     {
+      "number": 2,
+      "does": "Normal stomp toggle of drive bypass on ch3 CC49."
+     },
+     {
+      "number": 3,
+      "does": "Normal stomp toggle of delay bypass on ch3 CC47."
+     },
+     {
+      "number": 4,
+      "does": "Normal stomp toggle of reverb bypass on ch3 CC83."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Steps amp block channel A -> B -> C -> D -> A on CC 105, letter on display",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "amp_channel",
+      "channel": 3,
+      "cc": 105,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "green",
+        "label": "A",
+        "cc_value": 0,
+        "cc": 105
+       },
+       {
+        "value": "B",
+        "colour": "green",
+        "label": "B",
+        "cc_value": 1,
+        "cc": 105
+       },
+       {
+        "value": "C",
+        "colour": "green",
+        "label": "C",
+        "cc_value": 2,
+        "cc": 105
+       },
+       {
+        "value": "D",
+        "colour": "green",
+        "label": "D",
+        "cc_value": 3,
+        "cc": 105
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Normal stomp toggle of drive bypass on ch3 CC49",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Normal stomp toggle of delay bypass on ch3 CC47",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Normal stomp toggle of reverb bypass on ch3 CC83",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "purple",
+      "label": "REVERB"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   47,
+   49,
+   83,
+   105
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "AX8",
+  "controls_mentioned": [
+   "Footswitch 1",
+   "Footswitch 2",
+   "Footswitch 3",
+   "Footswitch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Steps amp block channel A -> B -> C -> D -> A on CC 105 with values 0,1,2,3; the letter on the display shows the current channel."
+   },
+   {
+    "number": 2,
+    "does": "Normal stomp toggle of drive bypass on ch3 CC49."
+   },
+   {
+    "number": 3,
+    "does": "Normal stomp toggle of delay bypass on ch3 CC47."
+   },
+   {
+    "number": 4,
+    "does": "Normal stomp toggle of reverb bypass on ch3 CC83."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 347.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "AX8",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 47
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 83
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "A": "00FF00",
+      "B": "00FF00",
+      "C": "00FF00",
+      "D": "00FF00"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "amp_channel"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C",
+      "D": "D"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "amp_channel"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "A"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 105,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "B"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 105,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "C"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 105,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "amp_channel"
+         },
+         "D"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 105,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 347.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

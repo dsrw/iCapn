@@ -1,0 +1,556 @@
+{
+ "case": "G052",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 50.97,
+   "wall": 50.97,
+   "tok": {
+    "prompt": 236,
+    "output": 2048
+   },
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 109 (char 108)')"
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.1,
+   "wall": 6.1,
+   "tok": {
+    "prompt": 236,
+    "output": 168
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.52,
+   "wall": 7.52,
+   "tok": {
+    "prompt": 1349,
+    "output": 201
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.66,
+   "wall": 6.66,
+   "tok": {
+    "prompt": 236,
+    "output": 183
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.44,
+   "wall": 8.44,
+   "tok": {
+    "prompt": 1364,
+    "output": 225
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.6,
+   "wall": 8.6,
+   "tok": {
+    "prompt": 1364,
+    "output": 229
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 109 (char 108)')"
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Boss RC-300",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 80 value 127 on ch 3 every press to toggle the RC-300's own rec/play/overdub sequence (record, play, overdub, play, overdub...); the controller follows along with the loop state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 81 value 127 on ch 3 to clear the loop, so the next press of switch 1 starts a fresh recording."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 sends CC 7 on ch 3 for loop level."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Boss RC-300",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 80 value 127 on ch 3 every press to toggle the RC-300's own rec/play/overdub sequence (record, play, overdub, play, overdub...); the controller follows along with the loop state."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 81 value 127 on ch 3 to clear the loop, so the next press of switch 1 starts a fresh recording."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 sends CC 7 on ch 3 for loop level."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "RC-300 rec/play/overdub stepper, CC 80 value 127 each press",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 80,
+      "on_value": 127,
+      "off_value": 127,
+      "colour": "green",
+      "label": "REC/PLAY/OVERDUB"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Clear the RC-300 loop (CC 81 value 127)",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop",
+      "value": "empty",
+      "channel": 3,
+      "cc": 81,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "CLEAR"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends loop level as CC 7",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'loop'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Boss RC-300",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 80 value 127 on channel 3 to advance the RC-300's own rec/play/overdub loop; the controller follows the RC-300's loop (record, play, overdub, play, overdub...); also sends CC 80 value 127 on every press."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 81 value 127 on channel 3 to clear the loop so the next press of switch 1 starts a fresh recording."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending CC 7 on channel 3 for loop level control."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Boss RC-300",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 80 value 127 on channel 3 to advance the RC-300's own rec/play/overdub loop; the controller follows the RC-300's loop (record, play, overdub, play, overdub...); also sends CC 80 value 127 on every press."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 81 value 127 on channel 3 to clear the loop so the next press of switch 1 starts a fresh recording."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending CC 7 on channel 3 for loop level control."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "RC-300 rec/play/dub loop button: press sends CC 80 value 127, LED follows record/play/overdub",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 80,
+      "on_value": 127,
+      "off_value": 127,
+      "colour": "green",
+      "label": "REC/PLAY/DUB"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Clear the RC-300 loop: press sends CC 81 value 127, LED green when clear",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "rc300_loop",
+      "value": "empty",
+      "channel": 3,
+      "cc": 81,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "CLEAR"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends CC 7 on channel 3 for loop level control",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'rc300_loop'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'rc300_loop'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Boss RC-300",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 80 value 127 on channel 3 to advance the RC-300's own rec/play/overdub loop; the controller follows the RC-300's loop (record, play, overdub, play, overdub...); also sends CC 80 value 127 on every press."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 81 value 127 on channel 3 to clear the loop so the next press of switch 1 starts a fresh recording."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending CC 7 on channel 3 for loop level control."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Boss RC-300",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends CC 80 value 127 on channel 3 to advance the RC-300's own rec/play/overdub loop; the controller follows the RC-300's loop (record, play, overdub, play, overdub...); also sends CC 80 value 127 on every press."
+     },
+     {
+      "number": 2,
+      "does": "Press sends CC 81 value 127 on channel 3 to clear the loop so the next press of switch 1 starts a fresh recording."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal sending CC 7 on channel 3 for loop level control."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "RC-300 rec/play/overdub loop: press sends CC 80 value 127, LED follows record/play/overdub; also sends CC 80 value 127 every press",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 80,
+      "on_value": 127,
+      "off_value": 127,
+      "colour": "red",
+      "label": "REC/PLAY/OVERDUB"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Clear the loop: press sends CC 81 value 127, LED shows loop clear",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop",
+      "value": "empty",
+      "channel": 3,
+      "cc": 81,
+      "cc_value": 127,
+      "colour": "yellow",
+      "label": "CLEAR"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends CC 7 on channel 3 for loop level control",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 3,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'loop'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": "picked",
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/1/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop'.",
+     "hint": "declare it in `state` or target one of []."
+    }
+   ]
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   7,
+   80,
+   81
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "Boss RC-300",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends CC 80 value 127 on channel 3 to advance the RC-300's own rec/play/overdub loop; the controller follows the RC-300's loop (record, play, overdub, play, overdub...); also sends CC 80 value 127 on every press."
+   },
+   {
+    "number": 2,
+    "does": "Press sends CC 81 value 127 on channel 3 to clear the loop so the next press of switch 1 starts a fresh recording."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal sending CC 7 on channel 3 for loop level control."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 1,
+ "wall": 88.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Boss RC-300",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "REC/PLAY/OVERDUB",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FF0000",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "loop",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 81,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": false,
+ "repairs": 4,
+ "model_secs": 88.3,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 14,
+  "fails": [
+   "release 1: midi want @[] got @[\"cc ch3 cc80 127\"]",
+   "release 1: midi want @[] got @[\"cc ch3 cc80 127\"]",
+   "release 1: midi want @[] got @[\"cc ch3 cc80 127\"]",
+   "release 1: midi want @[] got @[\"cc ch3 cc80 127\"]"
+  ]
+ },
+ "invented": []
+}

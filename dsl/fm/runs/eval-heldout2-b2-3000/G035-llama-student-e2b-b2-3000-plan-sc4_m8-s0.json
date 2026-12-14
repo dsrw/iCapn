@@ -1,0 +1,414 @@
+{
+ "case": "G035",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.22,
+   "wall": 4.22,
+   "tok": {
+    "prompt": 204,
+    "output": 170
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.16,
+   "wall": 7.16,
+   "tok": {
+    "prompt": 1319,
+    "output": 251
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blackstar HT Club 40 MkII",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean channel: sends PC 1 on MIDI ch 1; lit when active, exclusive with sw2."
+     },
+     {
+      "number": 2,
+      "does": "Selects clean channel: sends PC 2 on MIDI ch 1; lit when active, exclusive with sw1."
+     },
+     {
+      "number": 3,
+      "does": "Selects OD crunch channel: sends PC 3 on MIDI ch 1; lit when active, exclusive with sw4."
+     },
+     {
+      "number": 4,
+      "does": "Selects OD super crunch channel: sends PC 4 on MIDI ch 1; lit when active, exclusive with sw3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Blackstar HT Club 40 MkII",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects clean channel: sends PC 1 on MIDI ch 1; lit when active, exclusive with sw2."
+     },
+     {
+      "number": 2,
+      "does": "Selects clean channel: sends PC 2 on MIDI ch 1; lit when active, exclusive with sw1."
+     },
+     {
+      "number": 3,
+      "does": "Selects OD crunch channel: sends PC 3 on MIDI ch 1; lit when active, exclusive with sw4."
+     },
+     {
+      "number": 4,
+      "does": "Selects OD super crunch channel: sends PC 4 on MIDI ch 1; lit when active, exclusive with sw3."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel PC 1, exclusive with sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select clean channel PC 2, exclusive with sw1",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "clean",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "green",
+      "label": "CLEAN"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select OD crunch channel PC 3, exclusive with sw4",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "od_crunch",
+      "member": "none",
+      "channel": 1,
+      "program": 3,
+      "colour": "orange",
+      "label": "OD"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select OD super crunch channel PC 4, exclusive with sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "od_super_crunch",
+      "member": "none",
+      "channel": 1,
+      "program": 4,
+      "colour": "red",
+      "label": "SUPER"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 22,
+    "checks": 24
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [],
+  "programs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Blackstar HT Club 40 MkII",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects clean channel: sends PC 1 on MIDI ch 1; lit when active, exclusive with sw2."
+   },
+   {
+    "number": 2,
+    "does": "Selects clean channel: sends PC 2 on MIDI ch 1; lit when active, exclusive with sw1."
+   },
+   {
+    "number": 3,
+    "does": "Selects OD crunch channel: sends PC 3 on MIDI ch 1; lit when active, exclusive with sw4."
+   },
+   {
+    "number": 4,
+    "does": "Selects OD super crunch channel: sends PC 4 on MIDI ch 1; lit when active, exclusive with sw3."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blackstar HT Club 40 MkII",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "clean",
+     "od_crunch",
+     "od_super_crunch"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CLEAN",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "od_crunch"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "od_crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "od_super_crunch"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SUPER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "od_super_crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 22,
+  "fails": [
+   "press 2: led 1 want dark got green (00FF00)",
+   "press 1: led 2 want dark got green (00FF00)"
+  ]
+ },
+ "invented": []
+}

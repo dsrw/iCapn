@@ -1,0 +1,346 @@
+{
+ "case": "G007",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.91,
+   "wall": 5.91,
+   "tok": {
+    "prompt": 238,
+    "output": 239
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.26,
+   "wall": 6.26,
+   "tok": {
+    "prompt": 1426,
+    "output": 212
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GigRig G3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select Klon drive (bypass ch4 CC21, value 127) and turn off Rat (ch4 CC22, value 0) and Fuzz Face (ch4 CC23, value 0); lit when Klon is active, others off."
+     },
+     {
+      "number": 2,
+      "does": "Press: select Rat drive (bypass ch4 CC22, value 127) and turn off Klon (ch4 CC21, value 0) and Fuzz Face (ch4 CC23, value 0); lit when Rat is active, others off."
+     },
+     {
+      "number": 3,
+      "does": "Press: select Fuzz Face drive (bypass ch4 CC23, value 127) and turn off Klon (ch4 CC21, value 0) and Rat (ch4 CC22, value 0); lit when Fuzz Face is active, others off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "GigRig G3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select Klon drive (bypass ch4 CC21, value 127) and turn off Rat (ch4 CC22, value 0) and Fuzz Face (ch4 CC23, value 0); lit when Klon is active, others off."
+     },
+     {
+      "number": 2,
+      "does": "Press: select Rat drive (bypass ch4 CC22, value 127) and turn off Klon (ch4 CC21, value 0) and Fuzz Face (ch4 CC23, value 0); lit when Rat is active, others off."
+     },
+     {
+      "number": 3,
+      "does": "Press: select Fuzz Face drive (bypass ch4 CC23, value 127) and turn off Klon (ch4 CC21, value 0) and Rat (ch4 CC22, value 0); lit when Fuzz Face is active, others off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Klon drive, turning Rat and Fuzz Face off; lit when Klon active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "klon",
+      "member": "klon",
+      "channel": 4,
+      "program": -1,
+      "colour": "green",
+      "label": "Klon"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Rat drive, turning Klon and Fuzz Face off; lit when Rat active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "rat",
+      "member": "rat",
+      "channel": 4,
+      "program": -1,
+      "colour": "orange",
+      "label": "Rat"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Fuzz Face drive, turning Klon and Rat off; lit when Fuzz Face active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "fuzz_face",
+      "member": "fuzz_face",
+      "channel": 4,
+      "program": -1,
+      "colour": "purple",
+      "label": "Fuzz Face"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   21,
+   22,
+   23
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "GigRig G3",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: select Klon drive (bypass ch4 CC21, value 127) and turn off Rat (ch4 CC22, value 0) and Fuzz Face (ch4 CC23, value 0); lit when Klon is active, others off."
+   },
+   {
+    "number": 2,
+    "does": "Press: select Rat drive (bypass ch4 CC22, value 127) and turn off Klon (ch4 CC21, value 0) and Fuzz Face (ch4 CC23, value 0); lit when Rat is active, others off."
+   },
+   {
+    "number": 3,
+    "does": "Press: select Fuzz Face drive (bypass ch4 CC23, value 127) and turn off Klon (ch4 CC21, value 0) and Rat (ch4 CC22, value 0); lit when Fuzz Face is active, others off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 12.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GigRig G3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "klon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 21
+    }
+   },
+   "rat": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 22
+    }
+   },
+   "fuzz_face": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 23
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "dirt",
+    "type": "enum",
+    "values": [
+     "klon",
+     "rat",
+     "fuzz_face"
+    ],
+    "default": "klon"
+   }
+  ],
+  "groups": [
+   {
+    "id": "dirt",
+    "kind": "radio",
+    "state": "dirt",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "klon": "klon",
+     "rat": "rat",
+     "fuzz_face": "fuzz_face"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "klon"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Klon",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "klon"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "rat"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "Rat",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "rat"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "fuzz_face"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Fuzz Face",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "fuzz_face"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 12.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

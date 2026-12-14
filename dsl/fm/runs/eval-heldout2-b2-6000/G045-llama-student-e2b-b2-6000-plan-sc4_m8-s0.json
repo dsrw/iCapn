@@ -1,0 +1,509 @@
+{
+ "case": "G045",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.76,
+   "wall": 7.76,
+   "tok": {
+    "prompt": 208,
+    "output": 315
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.06,
+   "wall": 12.06,
+   "tok": {
+    "prompt": 1481,
+    "output": 438
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 100 on channel 16 to select program 100; lit only while program 100 is active (one of switches 1-4 lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 101 on channel 16 to select program 101; lit only while program 101 is active (one of switches 1-4 lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 102 on channel 16 to select program 102; lit only while program 102 is active (one of switches 1-4 lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 103 on channel 16 to select program 103; lit only while program 103 is active (one of switches 1-4 lit at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 15 value 127 (program down) as a one-shot on channel 16."
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC 16 value 127 (program up) as a one-shot on channel 16."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "H90",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 100 on channel 16 to select program 100; lit only while program 100 is active (one of switches 1-4 lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 101 on channel 16 to select program 101; lit only while program 101 is active (one of switches 1-4 lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 102 on channel 16 to select program 102; lit only while program 102 is active (one of switches 1-4 lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 103 on channel 16 to select program 103; lit only while program 103 is active (one of switches 1-4 lit at a time)."
+     },
+     {
+      "number": 5,
+      "does": "Press sends CC 15 value 127 (program down) as a one-shot on channel 16."
+     },
+     {
+      "number": 6,
+      "does": "Press sends CC 16 value 127 (program up) as a one-shot on channel 16."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select program 100 via PC 100, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "100",
+      "member": "none",
+      "channel": 16,
+      "program": 100,
+      "colour": "red",
+      "label": "100"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select program 101 via PC 101, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "101",
+      "member": "none",
+      "channel": 16,
+      "program": 101,
+      "colour": "green",
+      "label": "101"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select program 102 via PC 102, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "102",
+      "member": "none",
+      "channel": 16,
+      "program": 102,
+      "colour": "blue",
+      "label": "102"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select program 103 via PC 103, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "103",
+      "member": "none",
+      "channel": 16,
+      "program": 103,
+      "colour": "purple",
+      "label": "103"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Send CC 15 value 127 (program down) as one-shot",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 15,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "DOWN"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send CC 16 value 127 (program up) as one-shot",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 16,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "UP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   15,
+   16
+  ],
+  "programs": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "H90",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 100 on channel 16 to select program 100; lit only while program 100 is active (one of switches 1-4 lit at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 101 on channel 16 to select program 101; lit only while program 101 is active (one of switches 1-4 lit at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 102 on channel 16 to select program 102; lit only while program 102 is active (one of switches 1-4 lit at a time)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 103 on channel 16 to select program 103; lit only while program 103 is active (one of switches 1-4 lit at a time)."
+   },
+   {
+    "number": 5,
+    "does": "Press sends CC 15 value 127 (program down) as a one-shot on channel 16."
+   },
+   {
+    "number": 6,
+    "does": "Press sends CC 16 value 127 (program up) as a one-shot on channel 16."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 19.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "program",
+    "type": "enum",
+    "values": [
+     "100",
+     "101",
+     "102",
+     "103"
+    ],
+    "default": "100"
+   }
+  ],
+  "groups": [
+   {
+    "id": "program",
+    "kind": "radio",
+    "state": "program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "100"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "100",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "100"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 100
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "101"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "101",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "101"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 101
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "102"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "102",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "102"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 102
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "103"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "103",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "103"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 103
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFEE33",
+    "label": "DOWN",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 15,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FF8000",
+    "label": "UP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 16,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 19.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

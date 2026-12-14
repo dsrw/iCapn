@@ -1,0 +1,435 @@
+{
+ "case": "G027",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.43,
+   "wall": 4.43,
+   "tok": {
+    "prompt": 215,
+    "output": 178
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.99,
+   "wall": 6.99,
+   "tok": {
+    "prompt": 1337,
+    "output": 244
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "QC",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 7 on ch 4 to select preset 1; lit only while active (one of switches 1/2 lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 9 on ch 4 to select preset 2; lit only while active (one of switches 1/2 lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles drive block bypass via CC 35 on ch 4 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 45 value 127 (on) and 0 (off) on ch 4 (latching)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "QC",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 7 on ch 4 to select preset 1; lit only while active (one of switches 1/2 lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 9 on ch 4 to select preset 2; lit only while active (one of switches 1/2 lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles drive block bypass via CC 35 on ch 4 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends CC 45 value 127 (on) and 0 (off) on ch 4 (latching)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1 via PC 7, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "1",
+      "member": "none",
+      "channel": 4,
+      "program": 7,
+      "colour": "red",
+      "label": "PC7"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2 via PC 9, lit only while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "2",
+      "member": "none",
+      "channel": 4,
+      "program": 9,
+      "colour": "green",
+      "label": "PC9"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle drive block bypass via CC 35",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "Drive"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Latch tuner on/off via CC 45 (127 on, 0 off)",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 4,
+      "cc": 45,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "blue",
+      "label": "Tuner"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 17,
+    "checks": 22
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   4
+  ],
+  "ccs": [
+   35,
+   45
+  ],
+  "programs": [
+   7,
+   9
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "QC",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 7 on ch 4 to select preset 1; lit only while active (one of switches 1/2 lit at a time)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 9 on ch 4 to select preset 2; lit only while active (one of switches 1/2 lit at a time)."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles drive block bypass via CC 35 on ch 4 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends CC 45 value 127 (on) and 0 (off) on ch 4 (latching)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "QC",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 35
+    },
+    "state": "drive_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 45
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "1",
+     "2"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC7",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 7
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC9",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 9
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Drive",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Tuner",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 45,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 45,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 17,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 17,
+  "fails": [
+   "release 4: midi want @[] got @[\"cc ch4 cc45 0\"]",
+   "press 1: led 4 want lit got dark (00001F)",
+   "press 4: midi want @[\"cc ch4 cc45 0\"] got @[\"cc ch4 cc45 127\"]",
+   "press 4: led 4 want dark got blue (0000FF)",
+   "release 4: midi want @[] got @[\"cc ch4 cc45 0\"]"
+  ]
+ },
+ "invented": []
+}

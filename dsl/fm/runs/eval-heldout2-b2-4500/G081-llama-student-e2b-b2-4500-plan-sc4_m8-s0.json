@@ -1,0 +1,1352 @@
+{
+ "case": "G081",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.78,
+   "wall": 9.78,
+   "tok": {
+    "prompt": 257,
+    "output": 311
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 17.06,
+   "wall": 17.06,
+   "tok": {
+    "prompt": 1511,
+    "output": 498
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 19.47,
+   "wall": 19.47,
+   "tok": {
+    "prompt": 1511,
+    "output": 498
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 11.77,
+   "wall": 11.77,
+   "tok": {
+    "prompt": 257,
+    "output": 298
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 21.23,
+   "wall": 21.23,
+   "tok": {
+    "prompt": 1498,
+    "output": 540
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 20.56,
+   "wall": 20.56,
+   "tok": {
+    "prompt": 1498,
+    "output": 524
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED shows slot 1 active."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED shows slot 2 active."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED shows slot 3 active."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED shows slot 4 active."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED shows slot 5 active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 (bypass on/off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 (bypass on/off)."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 (bypass on/off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED shows slot 1 active."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED shows slot 2 active."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED shows slot 3 active."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED shows slot 4 active."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED shows slot 5 active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 (bypass on/off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 (bypass on/off)."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 (bypass on/off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select slot 1, sending CC 50 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot1",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select slot 2, sending CC 51 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot2",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select slot 3, sending CC 52 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot3",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "blue",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select slot 4, sending CC 53 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot4",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "yellow",
+      "label": "SLOT 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select slot 5, sending CC 54 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot5",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "purple",
+      "label": "SLOT 5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle stomp A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "orange",
+      "label": "STOMP A"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle stomp B on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "amber",
+      "label": "STOMP B"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle stomp C on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "red",
+      "label": "STOMP C"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing",
+    "switch 2: its description says it sends MIDI but pressing it sends nothing",
+    "switch 3: its description says it sends MIDI but pressing it sends nothing",
+    "switch 4: its description says it sends MIDI but pressing it sends nothing",
+    "switch 5: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 50 but nothing uses it",
+    "the request mentions CC 51 but nothing uses it",
+    "the request mentions CC 52 but nothing uses it",
+    "the request mentions CC 53 but nothing uses it",
+    "the request mentions CC 54 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 18
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED shows slot 1 active."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED shows slot 2 active."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED shows slot 3 active."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED shows slot 4 active."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED shows slot 5 active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 (bypass on/off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 (bypass on/off)."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 (bypass on/off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED shows slot 1 active."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED shows slot 2 active."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED shows slot 3 active."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED shows slot 4 active."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED shows slot 5 active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 (bypass on/off)."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 (bypass on/off)."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 (bypass on/off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select slot 1, sending CC 50 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot1",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select slot 2, sending CC 51 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot2",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select slot 3, sending CC 52 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot3",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select slot 4, sending CC 53 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot4",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "SLOT 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select slot 5, sending CC 54 value 1, LED shows active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot5",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "red",
+      "label": "SLOT 5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle stomp A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "yellow",
+      "label": "STOMP A"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle stomp B on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "yellow",
+      "label": "STOMP B"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle stomp C on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "yellow",
+      "label": "STOMP C"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing",
+    "switch 2: its description says it sends MIDI but pressing it sends nothing",
+    "switch 3: its description says it sends MIDI but pressing it sends nothing",
+    "switch 4: its description says it sends MIDI but pressing it sends nothing",
+    "switch 5: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 50 but nothing uses it",
+    "the request mentions CC 51 but nothing uses it",
+    "the request mentions CC 52 but nothing uses it",
+    "the request mentions CC 53 but nothing uses it",
+    "the request mentions CC 54 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 18
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 to bypass/enable."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 to bypass/enable."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 to bypass/enable."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 to bypass/enable."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 to bypass/enable."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 to bypass/enable."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select slot 1, sending CC 50 value 1 on ch7, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot1",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select slot 2, sending CC 51 value 1 on ch7, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot2",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select slot 3, sending CC 52 value 1 on ch7, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot3",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select slot 4, sending CC 53 value 1 on ch7, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot4",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select slot 5, sending CC 54 value 1 on ch7, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot5",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle stomp A on/off, sending CC 17 on ch7",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "red",
+      "label": "STOMP A"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle stomp B on/off, sending CC 18 on ch7",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "amber",
+      "label": "STOMP B"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle stomp C on/off, sending CC 19 on ch7",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "blue",
+      "label": "STOMP C"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing",
+    "switch 2: its description says it sends MIDI but pressing it sends nothing",
+    "switch 3: its description says it sends MIDI but pressing it sends nothing",
+    "switch 4: its description says it sends MIDI but pressing it sends nothing",
+    "switch 5: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 50 but nothing uses it",
+    "the request mentions CC 51 but nothing uses it",
+    "the request mentions CC 52 but nothing uses it",
+    "the request mentions CC 53 but nothing uses it",
+    "the request mentions CC 54 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 18
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 to bypass/enable."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 to bypass/enable."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 to bypass/enable."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Kemper Player",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 4,
+      "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 5,
+      "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED green when active."
+     },
+     {
+      "number": 6,
+      "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 to bypass/enable."
+     },
+     {
+      "number": 7,
+      "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 to bypass/enable."
+     },
+     {
+      "number": 8,
+      "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 to bypass/enable."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select slot 1, sending CC 50 value 1, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_1",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select slot 2, sending CC 51 value 1, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_2",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select slot 3, sending CC 52 value 1, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_3",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select slot 4, sending CC 53 value 1, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_4",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Select slot 5, sending CC 54 value 1, green when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "performance_slot",
+      "value": "slot_5",
+      "member": "none",
+      "channel": 7,
+      "program": -1,
+      "colour": "green",
+      "label": "SLOT 5"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle stomp A, sending CC 17 on channel 7",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_a",
+      "colour": "yellow",
+      "label": "STOMP A"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle stomp B, sending CC 18 on channel 7",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_b",
+      "colour": "orange",
+      "label": "STOMP B"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle stomp C, sending CC 19 on channel 7",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "stomp_c",
+      "colour": "red",
+      "label": "STOMP C"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 1: its description says it sends MIDI but pressing it sends nothing",
+    "switch 2: its description says it sends MIDI but pressing it sends nothing",
+    "switch 3: its description says it sends MIDI but pressing it sends nothing",
+    "switch 4: its description says it sends MIDI but pressing it sends nothing",
+    "switch 5: its description says it sends MIDI but pressing it sends nothing",
+    "the request mentions CC 50 but nothing uses it",
+    "the request mentions CC 51 but nothing uses it",
+    "the request mentions CC 52 but nothing uses it",
+    "the request mentions CC 53 but nothing uses it",
+    "the request mentions CC 54 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 18
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   7
+  ],
+  "ccs": [
+   17,
+   18,
+   19,
+   50,
+   51,
+   52,
+   53,
+   54
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  10,
+  10,
+  10,
+  10
+ ],
+ "layout_raw": {
+  "device": "Kemper Player",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5",
+   "Switch 6",
+   "Switch 7",
+   "Switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects slot 1: sends CC 50 value 1 on MIDI channel 7; LED green when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects slot 2: sends CC 51 value 1 on MIDI channel 7; LED green when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects slot 3: sends CC 52 value 1 on MIDI channel 7; LED green when active."
+   },
+   {
+    "number": 4,
+    "does": "Selects slot 4: sends CC 53 value 1 on MIDI channel 7; LED green when active."
+   },
+   {
+    "number": 5,
+    "does": "Selects slot 5: sends CC 54 value 1 on MIDI channel 7; LED green when active."
+   },
+   {
+    "number": 6,
+    "does": "Toggles stomp A: sends CC 17 on MIDI channel 7 to bypass/enable."
+   },
+   {
+    "number": 7,
+    "does": "Toggles stomp B: sends CC 18 on MIDI channel 7 to bypass/enable."
+   },
+   {
+    "number": 8,
+    "does": "Toggles stomp C: sends CC 19 on MIDI channel 7 to bypass/enable."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 99.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Kemper Player",
+   "default_channel": 1
+  },
+  "bindings": {
+   "stomp_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 17
+    },
+    "state": "stomp_a_on"
+   },
+   "stomp_b": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 18
+    },
+    "state": "stomp_b_on"
+   },
+   "stomp_c": {
+    "bypass": {
+     "type": "cc",
+     "channel": 7,
+     "cc": 19
+    },
+    "state": "stomp_c_on"
+   }
+  },
+  "state": [
+   {
+    "id": "stomp_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_b_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "stomp_c_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "performance_slot",
+    "type": "enum",
+    "values": [
+     "slot1",
+     "slot2",
+     "slot3",
+     "slot4",
+     "slot5"
+    ],
+    "default": "slot1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "performance_slot",
+    "kind": "radio",
+    "state": "performance_slot",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "SLOT 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "SLOT 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "SLOT 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot3"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot4"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "SLOT 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot4"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "performance_slot",
+          "prop": "active"
+         },
+         "slot5"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "SLOT 5",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "performance_slot",
+       "value": "slot5"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_a_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "STOMP A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_a",
+       "on": {
+        "get": "stomp_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_b_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "STOMP B",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_b_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_b",
+       "on": {
+        "get": "stomp_b_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "stomp_c_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "STOMP C",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "stomp_c_on"
+      },
+      {
+       "op": "effect",
+       "ref": "stomp_c",
+       "on": {
+        "get": "stomp_c_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 99.9,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 15,
+  "fails": [
+   "press 1: midi want @[\"cc ch7 cc50 1\"] got @[]",
+   "press 3: midi want @[\"cc ch7 cc52 1\"] got @[]",
+   "press 5: midi want @[\"cc ch7 cc54 1\"] got @[]"
+  ]
+ },
+ "invented": []
+}

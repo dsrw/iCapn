@@ -1,0 +1,314 @@
+{
+ "case": "G041",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.14,
+   "wall": 4.14,
+   "tok": {
+    "prompt": 207,
+    "output": 129
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.91,
+   "wall": 5.91,
+   "tok": {
+    "prompt": 1257,
+    "output": 161
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch flips rhythm/lead",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles rhythm/lead: sends CC 3 value 0 (rhythm) or value 127 (lead) on MIDI channel 10; LED green when rhythm, red when lead; LED lights to show rhythm while active."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles boost on/off: sends CC 4 on MIDI channel 10 (bypass toggle)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Peavey 6505 MH",
+    "controls_mentioned": [
+     "one switch flips rhythm/lead",
+     "Switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles rhythm/lead: sends CC 3 value 0 (rhythm) or value 127 (lead) on MIDI channel 10; LED green when rhythm, red when lead; LED lights to show rhythm while active."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles boost on/off: sends CC 4 on MIDI channel 10 (bypass toggle)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle rhythm/lead: CC3 0=rhythm, 127=lead, LED green/red",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "rhythm_lead",
+      "channel": 10,
+      "cc": 3,
+      "steps": [
+       {
+        "value": "rhythm",
+        "colour": "green",
+        "label": "RHYTHM",
+        "cc_value": 0,
+        "cc": 3
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "LEAD",
+        "cc_value": 127,
+        "cc": 3
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle boost on/off via CC4 bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "BOOST"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   10
+  ],
+  "ccs": [
+   3,
+   4
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Peavey 6505 MH",
+  "controls_mentioned": [
+   "one switch flips rhythm/lead",
+   "Switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles rhythm/lead: sends CC 3 value 0 (rhythm) or value 127 (lead) on MIDI channel 10; LED green when rhythm, red when lead; LED lights to show rhythm while active."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles boost on/off: sends CC 4 on MIDI channel 10 (bypass toggle)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 10.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Peavey 6505 MH",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 10,
+     "cc": 4
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "rhythm_lead",
+    "type": "enum",
+    "values": [
+     "rhythm",
+     "lead"
+    ],
+    "default": "rhythm"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "rhythm_lead"
+     },
+     "cases": {
+      "rhythm": "00FF00",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "rhythm_lead"
+     },
+     "cases": {
+      "rhythm": "RHYTHM",
+      "lead": "LEAD"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "rhythm_lead"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rhythm_lead"
+         },
+         "rhythm"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 3,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "rhythm_lead"
+         },
+         "lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 10,
+          "cc": 3,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "BOOST",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 10.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

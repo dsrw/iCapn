@@ -1,0 +1,340 @@
+{
+ "case": "G068",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.15,
+   "wall": 4.15,
+   "tok": {
+    "prompt": 230,
+    "output": 166
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.71,
+   "wall": 5.71,
+   "tok": {
+    "prompt": 1322,
+    "output": 193
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Korg minilogue xd",
+    "controls_mentioned": [
+     "expression pedal 1",
+     "expression 2",
+     "footswitch 1",
+     "footswitch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sustain pedal: sends CC 64 value 127 while held, 0 on release (MIDI ch 5, CC 64)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles arpeggiator on/off: bypass ch 5 CC 61 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sends filter cutoff on MIDI ch 5, CC 43."
+     },
+     {
+      "number": 2,
+      "does": "Sends resonance on MIDI ch 5, CC 44."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Korg minilogue xd",
+    "controls_mentioned": [
+     "expression pedal 1",
+     "expression 2",
+     "footswitch 1",
+     "footswitch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sustain pedal: sends CC 64 value 127 while held, 0 on release (MIDI ch 5, CC 64)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles arpeggiator on/off: bypass ch 5 CC 61 (127 = on, 0 = off)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Sends filter cutoff on MIDI ch 5, CC 43."
+     },
+     {
+      "number": 2,
+      "does": "Sends resonance on MIDI ch 5, CC 44."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Sustain pedal: 127 while held, 0 on release",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 64,
+      "value": 127,
+      "release_value": 0,
+      "colour": "blue",
+      "label": "Sustain"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle arpeggiator on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "arpeggiator",
+      "colour": "green",
+      "label": "Arp"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Filter cutoff on CC 43",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 43
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Resonance on CC 44",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 5,
+      "cc": 44
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 11,
+    "checks": 11
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   43,
+   44,
+   61,
+   64
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Korg minilogue xd",
+  "controls_mentioned": [
+   "expression pedal 1",
+   "expression 2",
+   "footswitch 1",
+   "footswitch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sustain pedal: sends CC 64 value 127 while held, 0 on release (MIDI ch 5, CC 64)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles arpeggiator on/off: bypass ch 5 CC 61 (127 = on, 0 = off)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Sends filter cutoff on MIDI ch 5, CC 43."
+   },
+   {
+    "number": 2,
+    "does": "Sends resonance on MIDI ch 5, CC 44."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Korg minilogue xd",
+   "default_channel": 1
+  },
+  "bindings": {
+   "arpeggiator": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 61
+    },
+    "state": "arpeggiator_on"
+   }
+  },
+  "state": [
+   {
+    "id": "arpeggiator_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "0000FF",
+    "label": "Sustain",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 64,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "arpeggiator_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Arp",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "arpeggiator_on"
+      },
+      {
+       "op": "effect",
+       "ref": "arpeggiator",
+       "on": {
+        "get": "arpeggiator_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 43,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 44,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.9,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 11,
+  "checks": 11
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 11,
+  "passed": 11,
+  "fails": []
+ },
+ "invented": []
+}

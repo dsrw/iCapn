@@ -1,0 +1,341 @@
+{
+ "case": "G021",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.59,
+   "wall": 2.59,
+   "tok": {
+    "prompt": 220,
+    "output": 102
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.85,
+   "wall": 3.85,
+   "tok": {
+    "prompt": 1611,
+    "output": 109
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "guitar footswitch box",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Hold to open filter all the way (CC 43 to 127); release returns filter to 40."
+     },
+     {
+      "number": 2,
+      "does": "Toggle arp on/off, latching; sends CC 90 value 127 on press and 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "guitar footswitch box",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Hold to open filter all the way (CC 43 to 127); release returns filter to 40."
+     },
+     {
+      "number": 2,
+      "does": "Toggle arp on/off, latching; sends CC 90 value 127 on press and 0 on release."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Hold to open filter to 127, release to 40",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 3,
+      "cc": 43,
+      "on_value": 127,
+      "off_value": 40,
+      "colour": "green",
+      "label": "FILTER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle arp on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "arp",
+      "colour": "blue",
+      "label": "ARP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 10,
+    "checks": 10
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "guitar footswitch box",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Hold to open filter all the way (CC 43 to 127); release returns filter to 40."
+   },
+   {
+    "number": 2,
+    "does": "Toggle arp on/off, latching; sends CC 90 value 127 on press and 0 on release."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 6.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "guitar footswitch box",
+   "default_channel": 1
+  },
+  "bindings": {
+   "arp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 90
+    },
+    "state": "arp_on"
+   }
+  },
+  "state": [
+   {
+    "id": "arp_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "FILTER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 43,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 43,
+        "value": 40
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "arp_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "ARP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "arp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "arp",
+       "on": {
+        "get": "arp_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 6.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 10,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 10,
+  "fails": []
+ },
+ "invented": []
+}

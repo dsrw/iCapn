@@ -1,0 +1,813 @@
+{
+ "case": "G039",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 11.89,
+   "wall": 11.89,
+   "tok": {
+    "prompt": 267,
+    "output": 369
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 18.7,
+   "wall": 18.7,
+   "tok": {
+    "prompt": 1594,
+    "output": 546
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "POD HD500X",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on channel 1 to recall preset 1; radio mode (one of 4 mutually exclusive switches)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on channel 1 to recall preset 2; radio mode (one of 4 mutually exclusive switches)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on channel 1 to recall preset 3; radio mode (one of 4 mutually exclusive switches)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 3 on channel 1 to recall preset 4; radio mode (one of 4 mutually exclusive switches)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FS1 bypass on channel 1 CC51 (on = 127, off = 0)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles FS2 bypass on channel 1 CC52 (on = 127, off = 0)."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles FS3 bypass on channel 1 CC53 (on = 127, off = 0)."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles FS4 bypass on channel 1 CC54 (on = 127, off = 0)."
+     },
+     {
+      "number": 9,
+      "does": "Press sends tap tempo CC64 value 127 on channel 1."
+     },
+     {
+      "number": 10,
+      "does": "Press toggles tuner on channel 1 CC69 (on = 127, off = 0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "POD HD500X",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on channel 1 to recall preset 1; radio mode (one of 4 mutually exclusive switches)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on channel 1 to recall preset 2; radio mode (one of 4 mutually exclusive switches)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on channel 1 to recall preset 3; radio mode (one of 4 mutually exclusive switches)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 3 on channel 1 to recall preset 4; radio mode (one of 4 mutually exclusive switches)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FS1 bypass on channel 1 CC51 (on = 127, off = 0)."
+     },
+     {
+      "number": 6,
+      "does": "Press toggles FS2 bypass on channel 1 CC52 (on = 127, off = 0)."
+     },
+     {
+      "number": 7,
+      "does": "Press toggles FS3 bypass on channel 1 CC53 (on = 127, off = 0)."
+     },
+     {
+      "number": 8,
+      "does": "Press toggles FS4 bypass on channel 1 CC54 (on = 127, off = 0)."
+     },
+     {
+      "number": 9,
+      "does": "Press sends tap tempo CC64 value 127 on channel 1."
+     },
+     {
+      "number": 10,
+      "does": "Press toggles tuner on channel 1 CC69 (on = 127, off = 0)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 0, radio with 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 1, radio with 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 2, radio with 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall preset 4 via PC 3, radio with 3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 1,
+      "program": 3,
+      "colour": "yellow",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle FS1 bypass on CC51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fs1",
+      "colour": "orange",
+      "label": "FS1"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle FS2 bypass on CC52",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fs2",
+      "colour": "amber",
+      "label": "FS2"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle FS3 bypass on CC53",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fs3",
+      "colour": "purple",
+      "label": "FS3"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Toggle FS4 bypass on CC54",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fs4",
+      "colour": "cyan",
+      "label": "FS4"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Send tap tempo CC64 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 1,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Toggle tuner on CC69",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "red",
+      "label": "TUNER"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [
+   51,
+   52,
+   53,
+   54,
+   64,
+   69
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "POD HD500X",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on channel 1 to recall preset 1; radio mode (one of 4 mutually exclusive switches)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on channel 1 to recall preset 2; radio mode (one of 4 mutually exclusive switches)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 2 on channel 1 to recall preset 3; radio mode (one of 4 mutually exclusive switches)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 3 on channel 1 to recall preset 4; radio mode (one of 4 mutually exclusive switches)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles FS1 bypass on channel 1 CC51 (on = 127, off = 0)."
+   },
+   {
+    "number": 6,
+    "does": "Press toggles FS2 bypass on channel 1 CC52 (on = 127, off = 0)."
+   },
+   {
+    "number": 7,
+    "does": "Press toggles FS3 bypass on channel 1 CC53 (on = 127, off = 0)."
+   },
+   {
+    "number": 8,
+    "does": "Press toggles FS4 bypass on channel 1 CC54 (on = 127, off = 0)."
+   },
+   {
+    "number": 9,
+    "does": "Press sends tap tempo CC64 value 127 on channel 1."
+   },
+   {
+    "number": 10,
+    "does": "Press toggles tuner on channel 1 CC69 (on = 127, off = 0)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 30.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "POD HD500X",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fs1": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "fs1_on"
+   },
+   "fs2": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 52
+    },
+    "state": "fs2_on"
+   },
+   "fs3": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 53
+    },
+    "state": "fs3_on"
+   },
+   "fs4": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 54
+    },
+    "state": "fs4_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 69
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fs1_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fs2_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fs3_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fs4_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3",
+     "preset_4"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_4"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fs1_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FS1",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fs1_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fs1",
+       "on": {
+        "get": "fs1_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fs2_on"
+       },
+       "then": "FFA000"
+      }
+     ],
+     "else": "1F1400"
+    },
+    "label": "FS2",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fs2_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fs2",
+       "on": {
+        "get": "fs2_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fs3_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FS3",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fs3_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fs3",
+       "on": {
+        "get": "fs3_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fs4_on"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FS4",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fs4_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fs4",
+       "on": {
+        "get": "fs4_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 30.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

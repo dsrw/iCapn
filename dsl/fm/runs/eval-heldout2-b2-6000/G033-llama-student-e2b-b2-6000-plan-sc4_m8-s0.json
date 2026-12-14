@@ -1,0 +1,249 @@
+{
+ "case": "G033",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.29,
+   "wall": 3.29,
+   "tok": {
+    "prompt": 203,
+    "output": 131
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.97,
+   "wall": 2.97,
+   "tok": {
+    "prompt": 1270,
+    "output": 85
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2",
+     "switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the El Capistan on/off: sends CC102 on ch2 (bypass), value 127 on press and 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Toe switch only: press toggles Pitch Fork+ on/off: sends CC20 on ch16 (bypass), value 127 on press and 0 on release; heel-toe switch on Exp 2 is unused."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Expression 2",
+     "switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles the El Capistan on/off: sends CC102 on ch2 (bypass), value 127 on press and 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 2,
+      "does": "Toe switch only: press toggles Pitch Fork+ on/off: sends CC20 on ch16 (bypass), value 127 on press and 0 on release; heel-toe switch on Exp 2 is unused."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle El Capistan on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_capistan",
+      "colour": "blue",
+      "label": "El Capistan"
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe switch toggles Pitch Fork+ on/off",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "pitch_fork"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 9,
+    "checks": 9
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   16
+  ],
+  "ccs": [
+   20,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Expression 2",
+   "switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles the El Capistan on/off: sends CC102 on ch2 (bypass), value 127 on press and 0 on release."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 2,
+    "does": "Toe switch only: press toggles Pitch Fork+ on/off: sends CC20 on ch16 (bypass), value 127 on press and 0 on release; heel-toe switch on Exp 2 is unused."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 6.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "pitch_fork": {
+    "bypass": {
+     "type": "cc",
+     "channel": 16,
+     "cc": 20
+    },
+    "state": "pitch_fork_on"
+   },
+   "el_capistan": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "el_capistan_on"
+   }
+  },
+  "state": [
+   {
+    "id": "pitch_fork_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "el_capistan_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "el_capistan_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "El Capistan",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "el_capistan_on"
+      },
+      {
+       "op": "effect",
+       "ref": "el_capistan",
+       "on": {
+        "get": "el_capistan_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "toggle",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "pitch_fork_on"
+      },
+      {
+       "op": "effect",
+       "ref": "pitch_fork",
+       "on": {
+        "get": "pitch_fork_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 6.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 9,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 9,
+  "fails": []
+ },
+ "invented": []
+}

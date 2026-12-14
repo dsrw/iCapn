@@ -1,0 +1,520 @@
+{
+ "case": "G082",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.01,
+   "wall": 2.01,
+   "tok": {
+    "prompt": 225,
+    "output": 74
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.05,
+   "wall": 2.05,
+   "tok": {
+    "prompt": 269,
+    "output": 74
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.64,
+   "wall": 2.64,
+   "tok": {
+    "prompt": 1231,
+    "output": 67
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 2.96,
+   "wall": 2.96,
+   "tok": {
+    "prompt": 1231,
+    "output": 62
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.82,
+   "wall": 2.82,
+   "tok": {
+    "prompt": 225,
+    "output": 73
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.86,
+   "wall": 2.86,
+   "tok": {
+    "prompt": 269,
+    "output": 73
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.12,
+   "wall": 3.12,
+   "tok": {
+    "prompt": 1230,
+    "output": 66
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.05,
+   "wall": 3.05,
+   "tok": {
+    "prompt": 1230,
+    "output": 64
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "Buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current; label shows 'Ambient'"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "Buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current; label shows 'Ambient'"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 0 on ch4, lit only while current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 4,
+      "program": 0,
+      "colour": "white",
+      "label": "Ambient"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions PC 1 but nothing sends it",
+    "the request mentions PC 2 but nothing sends it",
+    "the request mentions PC 3 but nothing sends it",
+    "the request mentions CC 28 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 4,
+    "checks": 36
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "Buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current; label shows 'Ambient'"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "Buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current; label shows 'Ambient'"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 0, lit only while current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "1",
+      "member": "none",
+      "channel": 4,
+      "program": 0,
+      "colour": "white",
+      "label": "Ambient"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions PC 1 but nothing sends it",
+    "the request mentions PC 2 but nothing sends it",
+    "the request mentions PC 3 but nothing sends it",
+    "the request mentions CC 28 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 4,
+    "checks": 36
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current, labeled 'Ambient'"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current, labeled 'Ambient'"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 0 on channel 4, lit only while current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "1",
+      "member": "none",
+      "channel": 4,
+      "program": 0,
+      "colour": "white",
+      "label": "Ambient"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions PC 1 but nothing sends it",
+    "the request mentions PC 2 but nothing sends it",
+    "the request mentions PC 3 but nothing sends it",
+    "the request mentions CC 28 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 4,
+    "checks": 36
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current, labeled 'Ambient'"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current, labeled 'Ambient'"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 0 on ch4, lit while current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "1",
+      "member": "none",
+      "channel": 4,
+      "program": 0,
+      "colour": "white",
+      "label": "Ambient"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions PC 1 but nothing sends it",
+    "the request mentions PC 2 but nothing sends it",
+    "the request mentions PC 3 but nothing sends it",
+    "the request mentions CC 28 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 4,
+    "checks": 36
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   14,
+   28
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  4,
+  4,
+  4,
+  4
+ ],
+ "layout_redone": "The request mentions 3 controls (buttons 1-4; Button 5; Button 6) but only 1 were listed. List every one.",
+ "layout_raw": {
+  "device": "Meris LVX",
+  "controls_mentioned": [
+   "buttons 1-4",
+   "Button 5",
+   "Button 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 0 on channel 4 to recall preset 1; lit only while that preset is current, labeled 'Ambient'"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 21.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris LVX",
+   "default_channel": 1
+  },
+  "bindings": {
+   "lvx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 14
+    },
+    "state": "lvx_on"
+   }
+  },
+  "state": [
+   {
+    "id": "lvx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Ambient",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 21.5,
+ "n_calls": 8,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 4,
+  "checks": 36
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 36,
+  "passed": 4,
+  "fails": [
+   "press 2: midi want @[\"pc ch4 prog1\"] got @[] (switch 2)",
+   "press 2: led 1 want dark got neutral (FFFFFF)",
+   "press 2: no control 2",
+   "press 2: no control 3",
+   "press 2: no control 4",
+   "press 2: label 2 want one of [\"Slap\"] got ''",
+   "release 2: midi want @[] got @[] (switch 2)",
+   "press 5: midi want @[\"cc ch4 cc14 127\"] got @[] (switch 5)",
+   "press 5: no control 5",
+   "release 5: midi want @[] got @[] (switch 5)",
+   "press 4: midi want @[\"pc ch4 prog3\"] got @[] (switch 4)",
+   "press 4: led 1 want dark got neutral (FFFFFF)",
+   "press 4: no control 2",
+   "press 4: no control 3",
+   "press 4: no control 4",
+   "press 4: no control 5",
+   "press 4: label 4 want one of [\"Swell\"] got ''",
+   "release 4: midi want @[] got @[] (switch 4)",
+   "press 6: midi want @[\"cc ch4 cc28 127\"] got @[] (switch 6)",
+   "release 6: midi want @[] got @[] (switch 6)",
+   "press 1: no control 2",
+   "press 1: no control 3",
+   "press 1: no control 4",
+   "press 1: no control 5",
+   "press 3: midi want @[\"pc ch4 prog2\"] got @[] (switch 3)",
+   "press 3: led 1 want dark got neutral (FFFFFF)",
+   "press 3: no control 2",
+   "press 3: no control 3",
+   "press 3: no control 4",
+   "press 3: no control 5",
+   "press 3: label 3 want one of [\"Dotted\"] got ''",
+   "release 3: midi want @[] got @[] (switch 3)"
+  ]
+ },
+ "invented": []
+}

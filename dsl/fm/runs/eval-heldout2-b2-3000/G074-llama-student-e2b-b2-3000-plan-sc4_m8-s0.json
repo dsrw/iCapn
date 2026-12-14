@@ -1,0 +1,518 @@
+{
+ "case": "G074",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.65,
+   "wall": 2.65,
+   "tok": {
+    "prompt": 196,
+    "output": 105
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.77,
+   "wall": 3.77,
+   "tok": {
+    "prompt": 1240,
+    "output": 118
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.59,
+   "wall": 4.59,
+   "tok": {
+    "prompt": 1240,
+    "output": 118
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.07,
+   "wall": 4.07,
+   "tok": {
+    "prompt": 196,
+    "output": 113
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.42,
+   "wall": 5.42,
+   "tok": {
+    "prompt": 1249,
+    "output": 142
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp1",
+     "exp2",
+     "sw1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles fuzz on/off: bypass ch12 CC22; red."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Treadle controls vibe speed: sends ch12 CC21."
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles univibe on/off: bypass ch12 CC20."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp1",
+     "exp2",
+     "sw1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles fuzz on/off: bypass ch12 CC22; red."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Treadle controls vibe speed: sends ch12 CC21."
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles univibe on/off: bypass ch12 CC20."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles fuzz on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "red",
+      "label": "FUZZ"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Treadle controls vibe speed",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 12,
+      "cc": 21
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe switch toggles univibe on/off",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "univibe"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 7 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 5,
+    "checks": 9
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp1",
+     "exp2",
+     "sw1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles fuzz on/off: bypass ch12 CC22; red."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Treadle controls vibe speed: sends ch12 CC21."
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles univibe on/off: bypass ch12 CC20."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp1",
+     "exp2",
+     "sw1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles fuzz on/off: bypass ch12 CC22; red."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Treadle controls vibe speed: sends ch12 CC21."
+     },
+     {
+      "number": 2,
+      "does": "Toe switch toggles univibe on/off: bypass ch12 CC20."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles fuzz on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "red",
+      "label": "FUZZ"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Treadle controls vibe speed",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 12,
+      "cc": 21
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Toe switch toggles univibe on/off",
+     "pattern": {
+      "pattern": "pedal_toggle",
+      "effect": "univibe"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 7 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 5,
+    "checks": 9
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp1",
+     "exp2",
+     "sw1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles fuzz on/off: bypass ch12 CC22; red."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp1: toe = univibe on/off (bypass ch12 CC20); treadle = vibe speed CC 21."
+     },
+     {
+      "number": 2,
+      "does": "Exp2: volume CC 7 on ch12."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "exp1",
+     "exp2",
+     "sw1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles fuzz on/off: bypass ch12 CC22; red."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp1: toe = univibe on/off (bypass ch12 CC20); treadle = vibe speed CC 21."
+     },
+     {
+      "number": 2,
+      "does": "Exp2: volume CC 7 on ch12."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles fuzz on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fuzz",
+      "colour": "red",
+      "label": "FUZZ"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Toe toggles univibe; treadle sends vibe speed CC 21",
+     "pattern": {
+      "pattern": "pedal_toggle_and_position",
+      "effect": "univibe",
+      "channel": 12,
+      "cc": 21
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Volume pedal sends volume CC 7 on ch12",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 12,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 9,
+    "checks": 9
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   7,
+   20,
+   21,
+   22
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "exp1",
+   "exp2",
+   "sw1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles fuzz on/off: bypass ch12 CC22; red."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp1: toe = univibe on/off (bypass ch12 CC20); treadle = vibe speed CC 21."
+   },
+   {
+    "number": 2,
+    "does": "Exp2: volume CC 7 on ch12."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 20.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "univibe": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 20
+    },
+    "state": "univibe_on"
+   },
+   "fuzz": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 22
+    },
+    "state": "fuzz_on"
+   }
+  },
+  "state": [
+   {
+    "id": "univibe_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fuzz_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fuzz_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fuzz_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fuzz",
+       "on": {
+        "get": "fuzz_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "univibe_on"
+      },
+      {
+       "op": "effect",
+       "ref": "univibe",
+       "on": {
+        "get": "univibe_on"
+       }
+      }
+     ],
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 21,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 20.5,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 5,
+  "checks": 9
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 9,
+  "passed": 9,
+  "fails": []
+ },
+ "invented": []
+}

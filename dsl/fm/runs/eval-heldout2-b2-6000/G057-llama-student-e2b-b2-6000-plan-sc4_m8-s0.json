@@ -1,0 +1,936 @@
+{
+ "case": "G057",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.39,
+   "wall": 5.39,
+   "tok": {
+    "prompt": 252,
+    "output": 217
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.22,
+   "wall": 6.22,
+   "tok": {
+    "prompt": 1400,
+    "output": 211
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.3,
+   "wall": 9.3,
+   "tok": {
+    "prompt": 1400,
+    "output": 248
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.54,
+   "wall": 7.54,
+   "tok": {
+    "prompt": 252,
+    "output": 201
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.48,
+   "wall": 8.48,
+   "tok": {
+    "prompt": 1384,
+    "output": 226
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.74,
+   "wall": 9.74,
+   "tok": {
+    "prompt": 1384,
+    "output": 271
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "VE-500 vocal processor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off: press sends CC20 value 127 on ch2 (bypass), press sends CC20 value 0 on ch2 (engage); LED reflects state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off: press sends CC21 value 127 on ch2 (bypass), press sends CC21 value 0 on ch2 (engage); LED reflects state."
+     },
+     {
+      "number": 3,
+      "does": "Looper control: each press steps the loop (REC, PLAY, OVERDUB, PLAY...) by sending CC30 value 127 on ch2 every press and keeps the LED in sync."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: press sends CC31 value 127 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "VE-500 vocal processor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off: press sends CC20 value 127 on ch2 (bypass), press sends CC20 value 0 on ch2 (engage); LED reflects state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off: press sends CC21 value 127 on ch2 (bypass), press sends CC21 value 0 on ch2 (engage); LED reflects state."
+     },
+     {
+      "number": 3,
+      "does": "Looper control: each press steps the loop (REC, PLAY, OVERDUB, PLAY...) by sending CC30 value 127 on ch2 every press and keeps the LED in sync."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: press sends CC31 value 127 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle harmony on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "green",
+      "label": "HARMONY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle vocal reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "vocal_reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper rec/play/overdub cycling",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 30,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "LOOPER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clear the loop",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'looper'.",
+     "hint": "declare it in `state` or target one of ['harmony_on', 'vocal_reverb_on']."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'looper'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "VE-500 vocal processor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off: press sends CC20 value 127 on ch2 (bypass), press sends CC20 value 0 on ch2 (engage); LED reflects state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off: press sends CC21 value 127 on ch2 (bypass), press sends CC21 value 0 on ch2 (engage); LED reflects state."
+     },
+     {
+      "number": 3,
+      "does": "Looper control: each press steps the loop (REC, PLAY, OVERDUB, PLAY...) by sending CC30 value 127 on ch2 every press and keeps the LED in sync."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: press sends CC31 value 127 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "VE-500 vocal processor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off: press sends CC20 value 127 on ch2 (bypass), press sends CC20 value 0 on ch2 (engage); LED reflects state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off: press sends CC21 value 127 on ch2 (bypass), press sends CC21 value 0 on ch2 (engage); LED reflects state."
+     },
+     {
+      "number": 3,
+      "does": "Looper control: each press steps the loop (REC, PLAY, OVERDUB, PLAY...) by sending CC30 value 127 on ch2 every press and keeps the LED in sync."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: press sends CC31 value 127 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle harmony on/off, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "green",
+      "label": "Harmony"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle vocal reverb on/off, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "vocal_reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper: steps REC/PLAY/OVERDUB/PLAY... on CC30 value 127 each press, LED in sync",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Looper"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clear the loop: CC31 value 127 on ch2",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "Clear"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'looper'.",
+     "hint": "declare it in `state` or target one of ['harmony_on', 'vocal_reverb_on']."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'looper'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "VE-500 vocal processor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off: sends CC20 value 127 (on) / 0 (off) on ch2; LED shows harmony state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off: sends CC21 value 127 (on) / 0 (off) on ch2; LED shows reverb state."
+     },
+     {
+      "number": 3,
+      "does": "Looper control: steps itself (REC, PLAY, OVERDUB, PLAY...) on CC30 value 127 on ch2 every press; LED stays in sync with the loop state."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: sends CC31 value 127 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "VE-500 vocal processor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off: sends CC20 value 127 (on) / 0 (off) on ch2; LED shows harmony state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off: sends CC21 value 127 (on) / 0 (off) on ch2; LED shows reverb state."
+     },
+     {
+      "number": 3,
+      "does": "Looper control: steps itself (REC, PLAY, OVERDUB, PLAY...) on CC30 value 127 on ch2 every press; LED stays in sync with the loop state."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: sends CC31 value 127 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles harmony on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "green",
+      "label": "HARMONY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles vocal reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "vocal_reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper control: steps record/play/overdub on CC30 value 127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 30,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "LOOPER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clears the loop",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "loop",
+      "value": "empty",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [
+    {
+     "severity": "error",
+     "code": "state_ref_missing",
+     "path": "/controls/3/on/press/0/target",
+     "message": "action 'set' targets undeclared state 'loop'.",
+     "hint": "declare it in `state` or target one of ['harmony_on', 'vocal_reverb_on']."
+    }
+   ],
+   "selfcheck": [
+    "invalid: action 'set' targets undeclared state 'loop'."
+   ],
+   "behaviour": null
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "VE-500 vocal processor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off: sends CC20 value 127 (on) / 0 (off) on ch2; LED shows harmony state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off: sends CC21 value 127 (on) / 0 (off) on ch2; LED shows reverb state."
+     },
+     {
+      "number": 3,
+      "does": "Looper control: steps itself (REC, PLAY, OVERDUB, PLAY...) on CC30 value 127 on ch2 every press; LED stays in sync with the loop state."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: sends CC31 value 127 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "VE-500 vocal processor",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles harmony on/off: sends CC20 value 127 (on) / 0 (off) on ch2; LED shows harmony state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles vocal reverb on/off: sends CC21 value 127 (on) / 0 (off) on ch2; LED shows reverb state."
+     },
+     {
+      "number": 3,
+      "does": "Looper control: steps itself (REC, PLAY, OVERDUB, PLAY...) on CC30 value 127 on ch2 every press; LED stays in sync with the loop state."
+     },
+     {
+      "number": 4,
+      "does": "Clears the loop: sends CC31 value 127 on ch2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle harmony on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "harmony",
+      "colour": "green",
+      "label": "HARMONY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle vocal reverb on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "vocal_reverb",
+      "colour": "blue",
+      "label": "REVERB"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper rec/play/overdub cycling",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 2,
+      "record_cc": 30,
+      "record_value": 127,
+      "play_cc": 30,
+      "play_value": 127,
+      "overdub_cc": 30,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Clear the loop",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "empty",
+      "channel": 2,
+      "cc": 31,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 27,
+    "checks": 27
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   20,
+   21,
+   30,
+   31
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "VE-500 vocal processor",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles harmony on/off: sends CC20 value 127 (on) / 0 (off) on ch2; LED shows harmony state."
+   },
+   {
+    "number": 2,
+    "does": "Toggles vocal reverb on/off: sends CC21 value 127 (on) / 0 (off) on ch2; LED shows reverb state."
+   },
+   {
+    "number": 3,
+    "does": "Looper control: steps itself (REC, PLAY, OVERDUB, PLAY...) on CC30 value 127 on ch2 every press; LED stays in sync with the loop state."
+   },
+   {
+    "number": 4,
+    "does": "Clears the loop: sends CC31 value 127 on ch2."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 3,
+ "wall": 46.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "VE-500 vocal processor",
+   "default_channel": 1
+  },
+  "bindings": {
+   "harmony": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "harmony_on"
+   },
+   "vocal_reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 21
+    },
+    "state": "vocal_reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "harmony_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "vocal_reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "harmony_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "HARMONY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "harmony_on"
+      },
+      {
+       "op": "effect",
+       "ref": "harmony",
+       "on": {
+        "get": "harmony_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "vocal_reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "vocal_reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "vocal_reverb",
+       "on": {
+        "get": "vocal_reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 30,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 2,
+            "cc": 30,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 2,
+              "cc": 30,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 2,
+                "cc": 30,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 2,
+                  "cc": 30,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFFFFF",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "empty"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 31,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 46.7,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 27,
+  "passed": 27,
+  "fails": []
+ },
+ "invented": []
+}

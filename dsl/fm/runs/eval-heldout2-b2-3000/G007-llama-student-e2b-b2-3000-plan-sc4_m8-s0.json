@@ -1,0 +1,346 @@
+{
+ "case": "G007",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.82,
+   "wall": 3.82,
+   "tok": {
+    "prompt": 238,
+    "output": 152
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.41,
+   "wall": 5.41,
+   "tok": {
+    "prompt": 1339,
+    "output": 181
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "GigRig G3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the Klon drive: sends ch4 CC21 bypass off (127 = on, 0 = off); lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects the Rat drive: sends ch4 CC22 bypass off (127 = on, 0 = off); lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects the Fuzz Face drive: sends ch4 CC23 bypass off (127 = on, 0 = off); lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "GigRig G3",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects the Klon drive: sends ch4 CC21 bypass off (127 = on, 0 = off); lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects the Rat drive: sends ch4 CC22 bypass off (127 = on, 0 = off); lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects the Fuzz Face drive: sends ch4 CC23 bypass off (127 = on, 0 = off); lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Klon drive, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "klon",
+      "member": "klon",
+      "channel": 4,
+      "program": -1,
+      "colour": "red",
+      "label": "KLON"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Rat drive, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "rat",
+      "member": "rat",
+      "channel": 4,
+      "program": -1,
+      "colour": "green",
+      "label": "RAT"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Fuzz Face drive, one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "dirt",
+      "value": "fuzz_face",
+      "member": "fuzz_face",
+      "channel": 4,
+      "program": -1,
+      "colour": "blue",
+      "label": "FUZZ"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 25,
+    "checks": 25
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   21,
+   22,
+   23
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "GigRig G3",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects the Klon drive: sends ch4 CC21 bypass off (127 = on, 0 = off); lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects the Rat drive: sends ch4 CC22 bypass off (127 = on, 0 = off); lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects the Fuzz Face drive: sends ch4 CC23 bypass off (127 = on, 0 = off); lit when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "GigRig G3",
+   "default_channel": 1
+  },
+  "bindings": {
+   "klon": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 21
+    }
+   },
+   "rat": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 22
+    }
+   },
+   "fuzz_face": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 23
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "dirt",
+    "type": "enum",
+    "values": [
+     "klon",
+     "rat",
+     "fuzz_face"
+    ],
+    "default": "klon"
+   }
+  ],
+  "groups": [
+   {
+    "id": "dirt",
+    "kind": "radio",
+    "state": "dirt",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "klon": "klon",
+     "rat": "rat",
+     "fuzz_face": "fuzz_face"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "klon"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "KLON",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "klon"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "rat"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "RAT",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "rat"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "dirt",
+          "prop": "active"
+         },
+         "fuzz_face"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "FUZZ",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "dirt",
+       "value": "fuzz_face"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 25,
+  "checks": 25
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 25,
+  "passed": 25,
+  "fails": []
+ },
+ "invented": []
+}

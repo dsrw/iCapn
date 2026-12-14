@@ -1,0 +1,415 @@
+{
+ "case": "G011",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.98,
+   "wall": 3.98,
+   "tok": {
+    "prompt": 227,
+    "output": 159
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.82,
+   "wall": 6.82,
+   "tok": {
+    "prompt": 1312,
+    "output": 238
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "EVH 5150 III",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects amp channel 1: sends PC 0 on MIDI ch 11; LED green when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects amp channel 2: sends PC 1 on MIDI ch 11; LED blue when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects amp channel 3: sends PC 2 on MIDI ch 11; LED red when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles FX loop in/out: bypass ch11 CC10."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "EVH 5150 III",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Selects amp channel 1: sends PC 0 on MIDI ch 11; LED green when active."
+     },
+     {
+      "number": 2,
+      "does": "Selects amp channel 2: sends PC 1 on MIDI ch 11; LED blue when active."
+     },
+     {
+      "number": 3,
+      "does": "Selects amp channel 3: sends PC 2 on MIDI ch 11; LED red when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles FX loop in/out: bypass ch11 CC10."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select amp channel 1 (PC 0), LED green",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 11,
+      "program": 0,
+      "colour": "green",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select amp channel 2 (PC 1), LED blue",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 11,
+      "program": 1,
+      "colour": "blue",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select amp channel 3 (PC 2), LED red",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 11,
+      "program": 2,
+      "colour": "red",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle FX loop in/out",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "purple",
+      "label": "FX LOOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   10
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "EVH 5150 III",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Selects amp channel 1: sends PC 0 on MIDI ch 11; LED green when active."
+   },
+   {
+    "number": 2,
+    "does": "Selects amp channel 2: sends PC 1 on MIDI ch 11; LED blue when active."
+   },
+   {
+    "number": 3,
+    "does": "Selects amp channel 3: sends PC 2 on MIDI ch 11; LED red when active."
+   },
+   {
+    "number": 4,
+    "does": "Toggles FX loop in/out: bypass ch11 CC10."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 10.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "EVH 5150 III",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 10
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 10.8,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

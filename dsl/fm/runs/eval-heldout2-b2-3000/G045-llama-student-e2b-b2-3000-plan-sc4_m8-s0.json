@@ -1,0 +1,500 @@
+{
+ "case": "G045",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.05,
+   "wall": 6.05,
+   "tok": {
+    "prompt": 208,
+    "output": 246
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.63,
+   "wall": 12.63,
+   "tok": {
+    "prompt": 1419,
+    "output": 464
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "H90",
+    "controls_mentioned": [
+     "switches 1-4",
+     "switches 5",
+     "switches 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 100 on channel 16 to recall program 100; lit only while that program is active."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 101 on channel 16 to recall program 101; lit only while that program is active."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 102 on channel 16 to recall program 102; lit only while that program is active."
+     },
+     {
+      "number": 4,
+      "does": "Sends PC 103 on channel 16 to recall program 103; lit only while that program is active."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 15 value 127 on channel 16 (program down); lit only while that program is active."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 16 value 127 on channel 16 (program up); lit only while that program is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "H90",
+    "controls_mentioned": [
+     "switches 1-4",
+     "switches 5",
+     "switches 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 100 on channel 16 to recall program 100; lit only while that program is active."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 101 on channel 16 to recall program 101; lit only while that program is active."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 102 on channel 16 to recall program 102; lit only while that program is active."
+     },
+     {
+      "number": 4,
+      "does": "Sends PC 103 on channel 16 to recall program 103; lit only while that program is active."
+     },
+     {
+      "number": 5,
+      "does": "Sends CC 15 value 127 on channel 16 (program down); lit only while that program is active."
+     },
+     {
+      "number": 6,
+      "does": "Sends CC 16 value 127 on channel 16 (program up); lit only while that program is active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall program 100 via PC 100 on ch 16, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "100",
+      "member": "none",
+      "channel": 16,
+      "program": 100,
+      "colour": "red",
+      "label": "PC100"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall program 101 via PC 101 on ch 16, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "101",
+      "member": "none",
+      "channel": 16,
+      "program": 101,
+      "colour": "green",
+      "label": "PC101"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall program 102 via PC 102 on ch 16, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "102",
+      "member": "none",
+      "channel": 16,
+      "program": 102,
+      "colour": "blue",
+      "label": "PC102"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall program 103 via PC 103 on ch 16, lit while active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "program",
+      "value": "103",
+      "member": "none",
+      "channel": 16,
+      "program": 103,
+      "colour": "purple",
+      "label": "PC103"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Program down: CC 15 value 127 on ch 16, lit while active",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 15,
+      "value": 127,
+      "release_value": -1,
+      "colour": "amber",
+      "label": "DOWN"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Program up: CC 16 value 127 on ch 16, lit while active",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 16,
+      "cc": 16,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "UP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 22,
+    "checks": 22
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   16
+  ],
+  "ccs": [
+   15,
+   16
+  ],
+  "programs": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "H90",
+  "controls_mentioned": [
+   "switches 1-4",
+   "switches 5",
+   "switches 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 100 on channel 16 to recall program 100; lit only while that program is active."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 101 on channel 16 to recall program 101; lit only while that program is active."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 102 on channel 16 to recall program 102; lit only while that program is active."
+   },
+   {
+    "number": 4,
+    "does": "Sends PC 103 on channel 16 to recall program 103; lit only while that program is active."
+   },
+   {
+    "number": 5,
+    "does": "Sends CC 15 value 127 on channel 16 (program down); lit only while that program is active."
+   },
+   {
+    "number": 6,
+    "does": "Sends CC 16 value 127 on channel 16 (program up); lit only while that program is active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 18.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "H90",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "program",
+    "type": "enum",
+    "values": [
+     "100",
+     "101",
+     "102",
+     "103"
+    ],
+    "default": "100"
+   }
+  ],
+  "groups": [
+   {
+    "id": "program",
+    "kind": "radio",
+    "state": "program",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "100"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC100",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "100"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 100
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "101"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC101",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "101"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 101
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "102"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC102",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "102"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 102
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "program",
+          "prop": "active"
+         },
+         "103"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PC103",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "program",
+       "value": "103"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 16,
+        "program": 103
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFA000",
+    "label": "DOWN",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 15,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "00FFFF",
+    "label": "UP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 16,
+        "cc": 16,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 18.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 22,
+  "checks": 22
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 22,
+  "passed": 22,
+  "fails": []
+ },
+ "invented": []
+}

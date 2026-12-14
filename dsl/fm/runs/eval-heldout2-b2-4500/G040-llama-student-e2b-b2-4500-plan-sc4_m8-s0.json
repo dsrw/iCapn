@@ -1,0 +1,398 @@
+{
+ "case": "G040",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.09,
+   "wall": 6.09,
+   "tok": {
+    "prompt": 204,
+    "output": 191
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.54,
+   "wall": 6.54,
+   "tok": {
+    "prompt": 1328,
+    "output": 178
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Strymon Dig, Deco and Flint",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dig on/off: sends bypass ch2 CC102, value 127 = on, 0 = off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Deco on/off: sends bypass ch3 CC102, value 127 = on, 0 = off."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Flint on/off: sends bypass ch4 CC102, value 127 = on, 0 = off."
+     },
+     {
+      "number": 4,
+      "does": "All-off: sends bypass ch2 CC102 value 0, bypass ch3 CC102 value 0 and bypass ch4 CC102 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Strymon Dig, Deco and Flint",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dig on/off: sends bypass ch2 CC102, value 127 = on, 0 = off."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Deco on/off: sends bypass ch3 CC102, value 127 = on, 0 = off."
+     },
+     {
+      "number": 3,
+      "does": "Toggles Flint on/off: sends bypass ch4 CC102, value 127 = on, 0 = off."
+     },
+     {
+      "number": 4,
+      "does": "All-off: sends bypass ch2 CC102 value 0, bypass ch3 CC102 value 0 and bypass ch4 CC102 value 0."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Dig on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dig",
+      "colour": "green",
+      "label": "DIG"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Deco on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "deco",
+      "colour": "blue",
+      "label": "DECO"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle Flint on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "flint",
+      "colour": "orange",
+      "label": "FLINT"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "All-off: turn Dig, Deco and Flint off",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "dig",
+       "deco",
+       "flint"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 20,
+    "checks": 20
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2,
+   3,
+   4
+  ],
+  "ccs": [
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Strymon Dig, Deco and Flint",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Dig on/off: sends bypass ch2 CC102, value 127 = on, 0 = off."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Deco on/off: sends bypass ch3 CC102, value 127 = on, 0 = off."
+   },
+   {
+    "number": 3,
+    "does": "Toggles Flint on/off: sends bypass ch4 CC102, value 127 = on, 0 = off."
+   },
+   {
+    "number": 4,
+    "does": "All-off: sends bypass ch2 CC102 value 0, bypass ch3 CC102 value 0 and bypass ch4 CC102 value 0."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 12.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Strymon Dig, Deco and Flint",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dig": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 102
+    },
+    "state": "dig_on"
+   },
+   "deco": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "deco_on"
+   },
+   "flint": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "flint_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dig_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "deco_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "flint_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dig_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DIG",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dig_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dig",
+       "on": {
+        "get": "dig_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "deco_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DECO",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "deco_on"
+      },
+      {
+       "op": "effect",
+       "ref": "deco",
+       "on": {
+        "get": "deco_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "flint_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "FLINT",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "flint_on"
+      },
+      {
+       "op": "effect",
+       "ref": "flint",
+       "on": {
+        "get": "flint_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "dig_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "dig",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "deco_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "deco",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "flint_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "flint",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 12.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 20,
+  "checks": 20
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 20,
+  "passed": 20,
+  "fails": []
+ },
+ "invented": []
+}

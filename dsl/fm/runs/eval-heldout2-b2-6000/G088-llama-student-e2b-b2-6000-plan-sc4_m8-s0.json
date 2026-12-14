@@ -1,0 +1,702 @@
+{
+ "case": "G088",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.13,
+   "wall": 6.13,
+   "tok": {
+    "prompt": 261,
+    "output": 244
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.29,
+   "wall": 7.29,
+   "tok": {
+    "prompt": 1439,
+    "output": 251
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.72,
+   "wall": 9.72,
+   "tok": {
+    "prompt": 1439,
+    "output": 270
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.39,
+   "wall": 7.39,
+   "tok": {
+    "prompt": 261,
+    "output": 204
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.82,
+   "wall": 8.82,
+   "tok": {
+    "prompt": 1389,
+    "output": 249
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC 102 value 127 on press and 0 on release on MIDI ch 3 (bypass); LED shows Dark World state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII on/off: sends CC 102 value 127 on press and 0 on release on MIDI ch 4 (bypass); LED shows Generation Loss state."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap: CC 102 value 127 on MIDI ch 3 on press and 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap: CC 102 value 127 on MIDI ch 4 on press and 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal driving Generation Loss expression: sends CC 100 on MIDI ch 4 with the pedal position value."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC 102 value 127 on press and 0 on release on MIDI ch 3 (bypass); LED shows Dark World state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII on/off: sends CC 102 value 127 on press and 0 on release on MIDI ch 4 (bypass); LED shows Generation Loss state."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap: CC 102 value 127 on MIDI ch 3 on press and 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap: CC 102 value 127 on MIDI ch 4 on press and 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal driving Generation Loss expression: sends CC 100 on MIDI ch 4 with the pedal position value."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Dark World on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "blue",
+      "label": "Dark World"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Generation Loss MKII on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "purple",
+      "label": "Gen Loss"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends Dark World tap",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Dark Tap"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends Generation Loss MKII tap",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "Gen Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal driving Generation Loss expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 93 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC 102 value 127 on press and 0 on release on MIDI ch 3 (bypass); LED shows Dark World state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII on/off: sends CC 102 value 127 on press and 0 on release on MIDI ch 4 (bypass); LED shows Generation Loss state."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap: CC 102 value 127 on MIDI ch 3 on press and 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap: CC 102 value 127 on MIDI ch 4 on press and 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal driving Generation Loss expression: sends CC 100 on MIDI ch 4 with the pedal position value."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Dark World on/off: sends CC 102 value 127 on press and 0 on release on MIDI ch 3 (bypass); LED shows Dark World state."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Generation Loss MKII on/off: sends CC 102 value 127 on press and 0 on release on MIDI ch 4 (bypass); LED shows Generation Loss state."
+     },
+     {
+      "number": 3,
+      "does": "Sends Dark World tap: CC 102 value 127 on MIDI ch 3 on press and 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Sends Generation Loss MKII tap: CC 102 value 127 on MIDI ch 4 on press and 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal driving Generation Loss expression: sends CC 100 on MIDI ch 4 with the pedal position value."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Dark World on/off, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "red",
+      "label": "Dark World"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Generation Loss MKII on/off, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "green",
+      "label": "Gen Loss"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends Dark World tap on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap Dark World"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends Generation Loss tap on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 102,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "Tap Gen Loss"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends CC 100 to drive Gen Loss expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 93 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 16
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller for Chase Bliss Dark World and Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Dark World bypass on/off via ch3 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Generation Loss MKII bypass on/off via ch4 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Dark World tap tempo via ch3 CC93 (value 127)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Generation Loss MKII tap tempo via ch4 CC93 (value 127)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 drives Generation Loss expression via ch4 CC100."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller for Chase Bliss Dark World and Generation Loss MKII",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Dark World bypass on/off via ch3 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Press toggles Generation Loss MKII bypass on/off via ch4 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Dark World tap tempo via ch3 CC93 (value 127)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends Generation Loss MKII tap tempo via ch4 CC93 (value 127)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Expression pedal 1 drives Generation Loss expression via ch4 CC100."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles Dark World bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dark_world",
+      "colour": "blue",
+      "label": "Dark World"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Generation Loss bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "gen_loss",
+      "colour": "purple",
+      "label": "Gen Loss"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Sends Dark World tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 3,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "cyan",
+      "label": "Dark Tap"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Sends Generation Loss tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "orange",
+      "label": "Gen Tap"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends Gen Loss expression",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 4,
+      "cc": 100
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 16,
+    "checks": 16
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3,
+   4
+  ],
+  "ccs": [
+   93,
+   100,
+   102
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "MIDI foot controller for Chase Bliss Dark World and Generation Loss MKII",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Dark World bypass on/off via ch3 CC102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Press toggles Generation Loss MKII bypass on/off via ch4 CC102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Dark World tap tempo via ch3 CC93 (value 127)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends Generation Loss MKII tap tempo via ch4 CC93 (value 127)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Expression pedal 1 drives Generation Loss expression via ch4 CC100."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 39.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller for Chase Bliss Dark World and Generation Loss MKII",
+   "default_channel": 1
+  },
+  "bindings": {
+   "dark_world": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 102
+    },
+    "state": "dark_world_on"
+   },
+   "gen_loss": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 102
+    },
+    "state": "gen_loss_on"
+   }
+  },
+  "state": [
+   {
+    "id": "dark_world_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "gen_loss_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dark_world_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Dark World",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dark_world_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dark_world",
+       "on": {
+        "get": "dark_world_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "gen_loss_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "Gen Loss",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "gen_loss_on"
+      },
+      {
+       "op": "effect",
+       "ref": "gen_loss",
+       "on": {
+        "get": "gen_loss_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": "00FFFF",
+    "label": "Dark Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FF8000",
+    "label": "Gen Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 100,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 39.4,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 16
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 16,
+  "passed": 16,
+  "fails": []
+ },
+ "invented": []
+}

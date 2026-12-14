@@ -1,0 +1,526 @@
+{
+ "case": "G010",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.28,
+   "wall": 5.28,
+   "tok": {
+    "prompt": 201,
+    "output": 205
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.07,
+   "wall": 10.07,
+   "tok": {
+    "prompt": 1348,
+    "output": 348
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris Hedra",
+    "controls_mentioned": [
+     "Buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 1 on channel 2 (preset 1); lit when it is the current preset."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 2 on channel 2 (preset 2); lit when it is the current preset."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 3 on channel 2 (preset 3); lit when it is the current preset."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 4 on channel 2 (preset 4); lit when it is the current preset."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Hedra bypass on/off via channel 2 CC14."
+     },
+     {
+      "number": 6,
+      "does": "Press sends tap tempo: CC28 value 127 on channel 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Meris Hedra",
+    "controls_mentioned": [
+     "Buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 1 on channel 2 (preset 1); lit when it is the current preset."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 2 on channel 2 (preset 2); lit when it is the current preset."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 3 on channel 2 (preset 3); lit when it is the current preset."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 4 on channel 2 (preset 4); lit when it is the current preset."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles Hedra bypass on/off via channel 2 CC14."
+     },
+     {
+      "number": 6,
+      "does": "Press sends tap tempo: CC28 value 127 on channel 2."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select preset 1, lit when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 2,
+      "program": 1,
+      "colour": "red",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select preset 2, lit when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 2,
+      "program": 2,
+      "colour": "green",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select preset 3, lit when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 2,
+      "program": 3,
+      "colour": "blue",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select preset 4, lit when current",
+     "pattern": {
+      "pattern": "choose",
+      "group": "presets",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 2,
+      "program": 4,
+      "colour": "yellow",
+      "label": "P4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle Hedra bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hedra",
+      "colour": "purple",
+      "label": "HEDRA"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send tap tempo CC28 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 28,
+    "checks": 28
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   14,
+   28
+  ],
+  "programs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Meris Hedra",
+  "controls_mentioned": [
+   "Buttons 1-4",
+   "Button 5",
+   "Button 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 1 on channel 2 (preset 1); lit when it is the current preset."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 2 on channel 2 (preset 2); lit when it is the current preset."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 3 on channel 2 (preset 3); lit when it is the current preset."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 4 on channel 2 (preset 4); lit when it is the current preset."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles Hedra bypass on/off via channel 2 CC14."
+   },
+   {
+    "number": 6,
+    "does": "Press sends tap tempo: CC28 value 127 on channel 2."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 15.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris Hedra",
+   "default_channel": 1
+  },
+  "bindings": {
+   "hedra": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 14
+    },
+    "state": "hedra_on"
+   }
+  },
+  "state": [
+   {
+    "id": "hedra_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "presets",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3",
+     "preset_4"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "presets",
+    "kind": "radio",
+    "state": "presets",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "presets",
+          "prop": "active"
+         },
+         "preset_4"
+        ]
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "P4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "presets",
+       "value": "preset_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 2,
+        "program": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "hedra_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "HEDRA",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "hedra_on"
+      },
+      {
+       "op": "effect",
+       "ref": "hedra",
+       "on": {
+        "get": "hedra_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 15.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 28,
+  "checks": 28
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 28,
+  "passed": 28,
+  "fails": []
+ },
+ "invented": [
+  3
+ ]
+}

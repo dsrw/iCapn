@@ -1,0 +1,394 @@
+{
+ "case": "G021",
+ "target": "llama-student-e2b-b2-1500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 8.8,
+   "wall": 8.8,
+   "tok": {
+    "prompt": 220,
+    "output": 113
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.55,
+   "wall": 13.55,
+   "tok": {
+    "prompt": 1624,
+    "output": 127
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Minilogue XD",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Hold to open filter: CC 43 = 127 (open), release: CC 43 = 40; while held, filter opens all the way."
+     },
+     {
+      "number": 2,
+      "does": "Latching toggle of arp bypass: CC 90 = 127 (on), CC 90 = 0 (off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Minilogue XD",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Hold to open filter: CC 43 = 127 (open), release: CC 43 = 40; while held, filter opens all the way."
+     },
+     {
+      "number": 2,
+      "does": "Latching toggle of arp bypass: CC 90 = 127 (on), CC 90 = 0 (off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Hold to open filter, release to 40, while held opens to 127",
+     "pattern": {
+      "pattern": "toggle_with_override",
+      "effect": "arp",
+      "colour": "green",
+      "label": "FILTER",
+      "while_held": "sw1",
+      "override_channel": 3,
+      "override_cc": 43,
+      "override_colour": "blue",
+      "override_label": "FILTER"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching toggle of arp bypass",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "arp",
+      "colour": "red",
+      "label": "ARP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 8,
+    "checks": 10
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   3
+  ],
+  "ccs": [
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Minilogue XD",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Hold to open filter: CC 43 = 127 (open), release: CC 43 = 40; while held, filter opens all the way."
+   },
+   {
+    "number": 2,
+    "does": "Latching toggle of arp bypass: CC 90 = 127 (on), CC 90 = 0 (off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 22.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Minilogue XD",
+   "default_channel": 1
+  },
+  "bindings": {
+   "arp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 3,
+     "cc": 90
+    },
+    "state": "arp_on"
+   }
+  },
+  "state": [
+   {
+    "id": "arp_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "0000FF"
+      },
+      {
+       "when": {
+        "get": "arp_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "FILTER"
+      }
+     ],
+     "else": "FILTER"
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 43,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "toggle",
+         "target": "arp_on"
+        },
+        {
+         "op": "effect",
+         "ref": "arp",
+         "on": {
+          "get": "arp_on"
+         }
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 43,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "arp_on"
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "ARP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "arp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "arp",
+       "on": {
+        "get": "arp_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 22.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 8,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 8,
+  "fails": [
+   "release 1: midi want @[\"cc ch3 cc43 40\"] got @[]",
+   "release 1: midi want @[\"cc ch3 cc43 40\"] got @[]"
+  ]
+ },
+ "invented": []
+}

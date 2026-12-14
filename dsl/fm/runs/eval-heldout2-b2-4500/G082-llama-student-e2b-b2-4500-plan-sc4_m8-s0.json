@@ -1,0 +1,524 @@
+{
+ "case": "G082",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 8.93,
+   "wall": 8.93,
+   "tok": {
+    "prompt": 225,
+    "output": 281
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.23,
+   "wall": 13.23,
+   "tok": {
+    "prompt": 1448,
+    "output": 384
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "Buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on channel 4 to recall preset 1; lit only while it is the current preset, labeled 'Ambient' (one of 1-4 lit)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on channel 4 to recall preset 2; lit only while it is the current preset, labeled 'Slap' (one of 1-4 lit)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on channel 4 to recall preset 3; lit only while it is the current preset, labeled 'Dotted' (one of 1-4 lit)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 3 on channel 4 to recall preset 4; lit only while it is the current preset, labeled 'Swell' (one of 1-4 lit)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles LVX bypass on/off via CC14 on channel 4 (value 127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends tap tempo CC28 value 127 on channel 4."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Meris LVX",
+    "controls_mentioned": [
+     "Buttons 1-4",
+     "Button 5",
+     "Button 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on channel 4 to recall preset 1; lit only while it is the current preset, labeled 'Ambient' (one of 1-4 lit)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on channel 4 to recall preset 2; lit only while it is the current preset, labeled 'Slap' (one of 1-4 lit)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on channel 4 to recall preset 3; lit only while it is the current preset, labeled 'Dotted' (one of 1-4 lit)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends PC 3 on channel 4 to recall preset 4; lit only while it is the current preset, labeled 'Swell' (one of 1-4 lit)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles LVX bypass on/off via CC14 on channel 4 (value 127 = on, 0 = off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends tap tempo CC28 value 127 on channel 4."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 0, lit 'Ambient'",
+     "pattern": {
+      "pattern": "choose",
+      "group": "lvx_preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 4,
+      "program": 0,
+      "colour": "white",
+      "label": "Ambient"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 1, lit 'Slap'",
+     "pattern": {
+      "pattern": "choose",
+      "group": "lvx_preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 4,
+      "program": 1,
+      "colour": "white",
+      "label": "Slap"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 2, lit 'Dotted'",
+     "pattern": {
+      "pattern": "choose",
+      "group": "lvx_preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 4,
+      "program": 2,
+      "colour": "white",
+      "label": "Dotted"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Recall preset 4 via PC 3, lit 'Swell'",
+     "pattern": {
+      "pattern": "choose",
+      "group": "lvx_preset",
+      "value": "preset_4",
+      "member": "none",
+      "channel": 4,
+      "program": 3,
+      "colour": "white",
+      "label": "Swell"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle LVX bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "lvx",
+      "colour": "blue",
+      "label": "LVX"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send tap tempo CC28 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 4,
+      "cc": 28,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "Tap"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 36,
+    "checks": 36
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   14,
+   28
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Meris LVX",
+  "controls_mentioned": [
+   "Buttons 1-4",
+   "Button 5",
+   "Button 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on channel 4 to recall preset 1; lit only while it is the current preset, labeled 'Ambient' (one of 1-4 lit)."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on channel 4 to recall preset 2; lit only while it is the current preset, labeled 'Slap' (one of 1-4 lit)."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 2 on channel 4 to recall preset 3; lit only while it is the current preset, labeled 'Dotted' (one of 1-4 lit)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends PC 3 on channel 4 to recall preset 4; lit only while it is the current preset, labeled 'Swell' (one of 1-4 lit)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles LVX bypass on/off via CC14 on channel 4 (value 127 = on, 0 = off)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends tap tempo CC28 value 127 on channel 4."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 22.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Meris LVX",
+   "default_channel": 1
+  },
+  "bindings": {
+   "lvx": {
+    "bypass": {
+     "type": "cc",
+     "channel": 4,
+     "cc": 14
+    },
+    "state": "lvx_on"
+   }
+  },
+  "state": [
+   {
+    "id": "lvx_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "lvx_preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3",
+     "preset_4"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "lvx_preset",
+    "kind": "radio",
+    "state": "lvx_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "lvx_preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Ambient",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "lvx_preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "lvx_preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Slap",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "lvx_preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "lvx_preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Dotted",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "lvx_preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "lvx_preset",
+          "prop": "active"
+         },
+         "preset_4"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "Swell",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "lvx_preset",
+       "value": "preset_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 4,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "lvx_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "LVX",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "lvx_on"
+      },
+      {
+       "op": "effect",
+       "ref": "lvx",
+       "on": {
+        "get": "lvx_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFEE33",
+    "label": "Tap",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 28,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 22.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 36,
+  "checks": 36
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 36,
+  "passed": 36,
+  "fails": []
+ },
+ "invented": []
+}

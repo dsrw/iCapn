@@ -1,0 +1,595 @@
+{
+ "case": "G063",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.33,
+   "wall": 7.33,
+   "tok": {
+    "prompt": 310,
+    "output": 295
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.66,
+   "wall": 10.66,
+   "tok": {
+    "prompt": 1550,
+    "output": 375
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "HeadRush Pedalboard",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles overdrive on/off: MIDI ch 2 CC20, 127 = on (lit), 0 = off (unlit)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles chorus on/off: MIDI ch 2 CC21, 127 = on (lit), 0 = off (unlit)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay on/off: MIDI ch 2 CC22, 127 = on (lit), 0 = off (unlit)."
+     },
+     {
+      "number": 4,
+      "does": "Looper control: press cycles record, play, overdub, play, overdub; MIDI ch 2 CC43 (record, 127), CC44 (play, 127), CC45 (overdub, 127); order record, play, overdub, play, overdub."
+     },
+     {
+      "number": 5,
+      "does": "Stops the looper: MIDI ch 2 CC46, 127."
+     },
+     {
+      "number": 6,
+      "does": "Undo: sends MIDI ch 2 CC47 value 127 on every press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "HeadRush Pedalboard",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles overdrive on/off: MIDI ch 2 CC20, 127 = on (lit), 0 = off (unlit)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles chorus on/off: MIDI ch 2 CC21, 127 = on (lit), 0 = off (unlit)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles delay on/off: MIDI ch 2 CC22, 127 = on (lit), 0 = off (unlit)."
+     },
+     {
+      "number": 4,
+      "does": "Looper control: press cycles record, play, overdub, play, overdub; MIDI ch 2 CC43 (record, 127), CC44 (play, 127), CC45 (overdub, 127); order record, play, overdub, play, overdub."
+     },
+     {
+      "number": 5,
+      "does": "Stops the looper: MIDI ch 2 CC46, 127."
+     },
+     {
+      "number": 6,
+      "does": "Undo: sends MIDI ch 2 CC47 value 127 on every press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle overdrive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "overdrive",
+      "colour": "yellow",
+      "label": "OD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle chorus on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "chorus",
+      "colour": "blue",
+      "label": "CHORUS"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle delay on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "green",
+      "label": "DELAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Looper record/play/overdub cycling",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "looper",
+      "channel": 2,
+      "cc": -1,
+      "steps": [
+       {
+        "value": "record",
+        "colour": "red",
+        "label": "REC",
+        "cc_value": 127,
+        "cc": 43
+       },
+       {
+        "value": "play",
+        "colour": "green",
+        "label": "PLAY",
+        "cc_value": 127,
+        "cc": 44
+       },
+       {
+        "value": "overdub",
+        "colour": "purple",
+        "label": "OVERDUB",
+        "cc_value": 127,
+        "cc": 45
+       }
+      ]
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Stop the looper",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 2,
+      "cc": 46,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Undo: send CC47 value 127 each press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 2,
+      "cc": 47,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "UNDO"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 26,
+    "checks": 30
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   20,
+   21,
+   22,
+   43,
+   44,
+   45,
+   46,
+   47
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "HeadRush Pedalboard",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles overdrive on/off: MIDI ch 2 CC20, 127 = on (lit), 0 = off (unlit)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles chorus on/off: MIDI ch 2 CC21, 127 = on (lit), 0 = off (unlit)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles delay on/off: MIDI ch 2 CC22, 127 = on (lit), 0 = off (unlit)."
+   },
+   {
+    "number": 4,
+    "does": "Looper control: press cycles record, play, overdub, play, overdub; MIDI ch 2 CC43 (record, 127), CC44 (play, 127), CC45 (overdub, 127); order record, play, overdub, play, overdub."
+   },
+   {
+    "number": 5,
+    "does": "Stops the looper: MIDI ch 2 CC46, 127."
+   },
+   {
+    "number": 6,
+    "does": "Undo: sends MIDI ch 2 CC47 value 127 on every press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 18.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "HeadRush Pedalboard",
+   "default_channel": 1
+  },
+  "bindings": {
+   "overdrive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 20
+    },
+    "state": "overdrive_on"
+   },
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 21
+    },
+    "state": "chorus_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 22
+    },
+    "state": "delay_on"
+   }
+  },
+  "state": [
+   {
+    "id": "overdrive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "chorus_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "record",
+     "play",
+     "overdub"
+    ],
+    "default": "record"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "overdrive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "OD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "overdrive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "overdrive",
+       "on": {
+        "get": "overdrive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "chorus_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "chorus_on"
+      },
+      {
+       "op": "effect",
+       "ref": "chorus",
+       "on": {
+        "get": "chorus_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "record": "FF0000",
+      "play": "00FF00",
+      "overdub": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "record": "REC",
+      "play": "PLAY",
+      "overdub": "OVERDUB"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "looper"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "record"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 43,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "play"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 44,
+          "value": 127
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "overdub"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 45,
+          "value": 127
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 46,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "UNDO",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 47,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 18.0,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 30
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 30,
+  "passed": 26,
+  "fails": [
+   "initial: led 4 want dark got red (FF0000)",
+   "press 4: midi want @[\"cc ch2 cc43 127\"] got @[\"cc ch2 cc44 127\"]",
+   "press 4: midi want @[\"cc ch2 cc44 127\"] got @[\"cc ch2 cc45 127\"]",
+   "press 4: midi want @[\"cc ch2 cc45 127\"] got @[\"cc ch2 cc43 127\"]"
+  ]
+ },
+ "invented": []
+}

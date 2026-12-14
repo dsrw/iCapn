@@ -1,0 +1,254 @@
+{
+ "case": "G049",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.72,
+   "wall": 2.72,
+   "tok": {
+    "prompt": 194,
+    "output": 108
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 2.49,
+   "wall": 2.49,
+   "tok": {
+    "prompt": 235,
+    "output": 97
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 3.74,
+   "wall": 3.74,
+   "tok": {
+    "prompt": 1219,
+    "output": 117
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "sw2",
+     "momentary chorus",
+     "latching phaser"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Momentary chorus: sends CC 17 value 127 on channel 12 while pressed (momentary)."
+     },
+     {
+      "number": 2,
+      "does": "Latching phaser: toggles bypass on channel 12 CC 18 (latching)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "sw2",
+     "momentary chorus",
+     "latching phaser"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Momentary chorus: sends CC 17 value 127 on channel 12 while pressed (momentary)."
+     },
+     {
+      "number": 2,
+      "does": "Latching phaser: toggles bypass on channel 12 CC 18 (latching)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Momentary chorus: CC 17 = 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 12,
+      "cc": 17,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "MOM"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching phaser bypass on CC 18",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "phaser",
+      "colour": "green",
+      "label": "PHASER"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 8,
+    "checks": 10
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   12
+  ],
+  "ccs": [
+   17,
+   18
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_redone": "The request mentions 3 controls (sw2; momentary chorus; latching phaser) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "sw2",
+   "momentary chorus",
+   "latching phaser"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Momentary chorus: sends CC 17 value 127 on channel 12 while pressed (momentary)."
+   },
+   {
+    "number": 2,
+    "does": "Latching phaser: toggles bypass on channel 12 CC 18 (latching)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.0,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 12,
+     "cc": 18
+    },
+    "state": "phaser_on"
+   }
+  },
+  "state": [
+   {
+    "id": "phaser_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": "0000FF",
+    "label": "MOM",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 12,
+        "cc": 17,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "phaser_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "phaser_on"
+      },
+      {
+       "op": "effect",
+       "ref": "phaser",
+       "on": {
+        "get": "phaser_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.0,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 8,
+  "checks": 10
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 10,
+  "passed": 8,
+  "fails": [
+   "release 1: midi want @[\"cc ch12 cc17 0\"] got @[]",
+   "release 1: midi want @[\"cc ch12 cc17 0\"] got @[]"
+  ]
+ },
+ "invented": []
+}

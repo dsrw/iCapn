@@ -1,0 +1,415 @@
+{
+ "case": "G011",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.53,
+   "wall": 4.53,
+   "tok": {
+    "prompt": 227,
+    "output": 182
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.02,
+   "wall": 7.02,
+   "tok": {
+    "prompt": 1331,
+    "output": 245
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "EVH 5150 III 50W",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on MIDI ch 11 to select channel 1; LED green only when channel 1 is selected."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on MIDI ch 11 to select channel 2; LED blue only when channel 2 is selected."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on MIDI ch 11 to select channel 3; LED red only when channel 3 is selected."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles the FX loop on/off by sending CC10 on MIDI ch 11 (bypass)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "EVH 5150 III 50W",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on MIDI ch 11 to select channel 1; LED green only when channel 1 is selected."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on MIDI ch 11 to select channel 2; LED blue only when channel 2 is selected."
+     },
+     {
+      "number": 3,
+      "does": "Press sends PC 2 on MIDI ch 11 to select channel 3; LED red only when channel 3 is selected."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles the FX loop on/off by sending CC10 on MIDI ch 11 (bypass)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel 1 via PC 0, LED green only when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "1",
+      "member": "none",
+      "channel": 11,
+      "program": 0,
+      "colour": "green",
+      "label": "CH1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel 2 via PC 1, LED blue only when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "2",
+      "member": "none",
+      "channel": 11,
+      "program": 1,
+      "colour": "blue",
+      "label": "CH2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select channel 3 via PC 2, LED red only when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp_channel",
+      "value": "3",
+      "member": "none",
+      "channel": 11,
+      "program": 2,
+      "colour": "red",
+      "label": "CH3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle the FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "yellow",
+      "label": "FX LOOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 23,
+    "checks": 23
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   10
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "EVH 5150 III 50W",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on MIDI ch 11 to select channel 1; LED green only when channel 1 is selected."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on MIDI ch 11 to select channel 2; LED blue only when channel 2 is selected."
+   },
+   {
+    "number": 3,
+    "does": "Press sends PC 2 on MIDI ch 11 to select channel 3; LED red only when channel 3 is selected."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles the FX loop on/off by sending CC10 on MIDI ch 11 (bypass)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "EVH 5150 III 50W",
+   "default_channel": 1
+  },
+  "bindings": {
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 10
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_channel",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3"
+    ],
+    "default": "1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp_channel",
+    "kind": "radio",
+    "state": "amp_channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "CH1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "CH2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp_channel",
+          "prop": "active"
+         },
+         "3"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "CH3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp_channel",
+       "value": "3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 11,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "FX LOOP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 23,
+  "checks": 23
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 23,
+  "passed": 23,
+  "fails": []
+ },
+ "invented": []
+}

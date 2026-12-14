@@ -1,0 +1,376 @@
+{
+ "case": "G034",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.23,
+   "wall": 6.23,
+   "tok": {
+    "prompt": 213,
+    "output": 175
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.17,
+   "wall": 9.17,
+   "tok": {
+    "prompt": 1331,
+    "output": 223
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Onward bypass on/off: sends CC102 on channel 11 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Freeze only while held: sends CC104 value 127 on channel 11 on press down, 0 on release."
+     },
+     {
+      "number": 3,
+      "does": "Glitch only while held: sends CC105 value 127 on channel 11 on press down, 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo: sends CC93 value 127 on channel 11 on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Onward bypass on/off: sends CC102 on channel 11 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Freeze only while held: sends CC104 value 127 on channel 11 on press down, 0 on release."
+     },
+     {
+      "number": 3,
+      "does": "Glitch only while held: sends CC105 value 127 on channel 11 on press down, 0 on release."
+     },
+     {
+      "number": 4,
+      "does": "Tap tempo: sends CC93 value 127 on channel 11 on press."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Onward bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "onward",
+      "colour": "blue",
+      "label": "ONWARD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Freeze only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 104,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "FREEZE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Glitch only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 105,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "GLITCH"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   93,
+   102,
+   104,
+   105
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Onward bypass on/off: sends CC102 on channel 11 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Freeze only while held: sends CC104 value 127 on channel 11 on press down, 0 on release."
+   },
+   {
+    "number": 3,
+    "does": "Glitch only while held: sends CC105 value 127 on channel 11 on press down, 0 on release."
+   },
+   {
+    "number": 4,
+    "does": "Tap tempo: sends CC93 value 127 on channel 11 on press."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 15.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "onward": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 102
+    },
+    "state": "onward_on"
+   }
+  },
+  "state": [
+   {
+    "id": "onward_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "onward_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "ONWARD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "onward_on"
+      },
+      {
+       "op": "effect",
+       "ref": "onward",
+       "on": {
+        "get": "onward_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 104,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 104,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "GLITCH",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 105,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 105,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 15.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

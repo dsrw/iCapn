@@ -1,0 +1,376 @@
+{
+ "case": "G034",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.83,
+   "wall": 3.83,
+   "tok": {
+    "prompt": 213,
+    "output": 153
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.5,
+   "wall": 6.5,
+   "tok": {
+    "prompt": 1310,
+    "output": 225
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Onward",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Onward bypass on/off (ch11 CC102 bypass)."
+     },
+     {
+      "number": 2,
+      "does": "Hold to freeze: sends CC104 value 127 on press and 0 on release (ch11)."
+     },
+     {
+      "number": 3,
+      "does": "Hold to glitch: sends CC105 value 127 on press and 0 on release (ch11)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo: CC93 value 127 on ch11."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Onward",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press toggles Onward bypass on/off (ch11 CC102 bypass)."
+     },
+     {
+      "number": 2,
+      "does": "Hold to freeze: sends CC104 value 127 on press and 0 on release (ch11)."
+     },
+     {
+      "number": 3,
+      "does": "Hold to glitch: sends CC105 value 127 on press and 0 on release (ch11)."
+     },
+     {
+      "number": 4,
+      "does": "Press sends tap tempo: CC93 value 127 on ch11."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Onward bypass on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "onward",
+      "colour": "blue",
+      "label": "ONWARD"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Freeze only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 104,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "cyan",
+      "label": "FREEZE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Glitch only while held",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 11,
+      "cc": 105,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "GLITCH"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Tap tempo on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 11,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 12,
+    "checks": 12
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   93,
+   102,
+   104,
+   105
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Onward",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press toggles Onward bypass on/off (ch11 CC102 bypass)."
+   },
+   {
+    "number": 2,
+    "does": "Hold to freeze: sends CC104 value 127 on press and 0 on release (ch11)."
+   },
+   {
+    "number": 3,
+    "does": "Hold to glitch: sends CC105 value 127 on press and 0 on release (ch11)."
+   },
+   {
+    "number": 4,
+    "does": "Press sends tap tempo: CC93 value 127 on ch11."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 10.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Onward",
+   "default_channel": 1
+  },
+  "bindings": {
+   "onward": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 102
+    },
+    "state": "onward_on"
+   }
+  },
+  "state": [
+   {
+    "id": "onward_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "onward_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "ONWARD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "onward_on"
+      },
+      {
+       "op": "effect",
+       "ref": "onward",
+       "on": {
+        "get": "onward_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "FREEZE",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 104,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 104,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "GLITCH",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 105,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 105,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 11,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 10.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 12
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 12,
+  "passed": 12,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,21 @@
+# LoRA on Gemma 4 E2B, data-b2, ~1.2 passes with warmup and cosine decay (constant LR left the
+# checkpoints wandering: held-out-2 82/72/77 at steps 3000/4500/6000).
+model: mlx-community/gemma-4-e2b-it-4bit
+train: true
+data: train/data-b2
+iters: 3500
+batch_size: 1
+mask_prompt: true
+grad_checkpoint: true
+max_seq_length: 3072
+num_layers: 16
+learning_rate: 1.0e-4
+lr_schedule:
+  name: cosine_decay
+  arguments: [1.0e-4, 3400, 1.0e-6]
+  warmup: 100
+steps_per_report: 50
+steps_per_eval: 500
+val_batches: 25
+save_every: 500
+adapter_path: train/adapters/e2b-b2c

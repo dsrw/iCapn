@@ -1,0 +1,431 @@
+{
+ "case": "G008",
+ "target": "llama-student-e2b-b2-1500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 10.17,
+   "wall": 10.17,
+   "tok": {
+    "prompt": 248,
+    "output": 154
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 949.26,
+   "wall": 949.26,
+   "tok": {
+    "prompt": 297,
+    "output": 258
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 18.65,
+   "wall": 18.65,
+   "tok": {
+    "prompt": 1458,
+    "output": 244
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "AM4",
+    "controls_mentioned": [
+     "modulation picker",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: engages chorus (CC41 on ch6), bypasses flanger (CC42), phaser (CC43) and tremolo (CC44); lit cyan when chorus is active, others dark."
+     },
+     {
+      "number": 2,
+      "does": "Press: engages flanger (CC42 on ch6), bypasses chorus (CC41), phaser (CC43) and tremolo (CC44); lit purple when flanger is active, others dark."
+     },
+     {
+      "number": 3,
+      "does": "Press: engages phaser (CC43 on ch6), bypasses chorus (CC41), flanger (CC42) and tremolo (CC44); lit orange when phaser is active, others dark."
+     },
+     {
+      "number": 4,
+      "does": "Press: engages tremolo (CC44 on ch6), bypasses chorus (CC41), flanger (CC42) and phaser (CC43); lit green when tremolo is active, others dark."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "AM4",
+    "controls_mentioned": [
+     "modulation picker",
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: engages chorus (CC41 on ch6), bypasses flanger (CC42), phaser (CC43) and tremolo (CC44); lit cyan when chorus is active, others dark."
+     },
+     {
+      "number": 2,
+      "does": "Press: engages flanger (CC42 on ch6), bypasses chorus (CC41), phaser (CC43) and tremolo (CC44); lit purple when flanger is active, others dark."
+     },
+     {
+      "number": 3,
+      "does": "Press: engages phaser (CC43 on ch6), bypasses chorus (CC41), flanger (CC42) and tremolo (CC44); lit orange when phaser is active, others dark."
+     },
+     {
+      "number": 4,
+      "does": "Press: engages tremolo (CC44 on ch6), bypasses chorus (CC41), flanger (CC42) and phaser (CC43); lit green when tremolo is active, others dark."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select chorus, one of four exclusive effects",
+     "pattern": {
+      "pattern": "choose",
+      "group": "modulation",
+      "value": "chorus",
+      "member": "chorus",
+      "channel": 6,
+      "program": -1,
+      "colour": "cyan",
+      "label": "CHORUS"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select flanger, one of four exclusive effects",
+     "pattern": {
+      "pattern": "choose",
+      "group": "modulation",
+      "value": "flanger",
+      "member": "flanger",
+      "channel": 6,
+      "program": -1,
+      "colour": "purple",
+      "label": "FLANGER"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select phaser, one of four exclusive effects",
+     "pattern": {
+      "pattern": "choose",
+      "group": "modulation",
+      "value": "phaser",
+      "member": "phaser",
+      "channel": 6,
+      "program": -1,
+      "colour": "orange",
+      "label": "PHASER"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select tremolo, one of four exclusive effects",
+     "pattern": {
+      "pattern": "choose",
+      "group": "modulation",
+      "value": "tremolo",
+      "member": "tremolo",
+      "channel": 6,
+      "program": -1,
+      "colour": "green",
+      "label": "TREMOLO"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   6
+  ],
+  "ccs": [
+   41,
+   42,
+   43,
+   44
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_redone": "The request mentions 5 controls (modulation picker; switch 1; switch 2; switch 3; switch 4) but only 4 were listed. List every one.",
+ "layout_raw": {
+  "device": "AM4",
+  "controls_mentioned": [
+   "modulation picker",
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: engages chorus (CC41 on ch6), bypasses flanger (CC42), phaser (CC43) and tremolo (CC44); lit cyan when chorus is active, others dark."
+   },
+   {
+    "number": 2,
+    "does": "Press: engages flanger (CC42 on ch6), bypasses chorus (CC41), phaser (CC43) and tremolo (CC44); lit purple when flanger is active, others dark."
+   },
+   {
+    "number": 3,
+    "does": "Press: engages phaser (CC43 on ch6), bypasses chorus (CC41), flanger (CC42) and tremolo (CC44); lit orange when phaser is active, others dark."
+   },
+   {
+    "number": 4,
+    "does": "Press: engages tremolo (CC44 on ch6), bypasses chorus (CC41), flanger (CC42) and phaser (CC43); lit green when tremolo is active, others dark."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 978.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "AM4",
+   "default_channel": 1
+  },
+  "bindings": {
+   "chorus": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 41
+    }
+   },
+   "flanger": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 42
+    }
+   },
+   "phaser": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 43
+    }
+   },
+   "tremolo": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 44
+    }
+   }
+  },
+  "state": [
+   {
+    "id": "modulation",
+    "type": "enum",
+    "values": [
+     "chorus",
+     "flanger",
+     "phaser",
+     "tremolo"
+    ],
+    "default": "chorus"
+   }
+  ],
+  "groups": [
+   {
+    "id": "modulation",
+    "kind": "radio",
+    "state": "modulation",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "chorus": "chorus",
+     "flanger": "flanger",
+     "phaser": "phaser",
+     "tremolo": "tremolo"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "modulation",
+          "prop": "active"
+         },
+         "chorus"
+        ]
+       },
+       "then": "00FFFF"
+      }
+     ],
+     "else": "001F1F"
+    },
+    "label": "CHORUS",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "modulation",
+       "value": "chorus"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "modulation",
+          "prop": "active"
+         },
+         "flanger"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FLANGER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "modulation",
+       "value": "flanger"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "modulation",
+          "prop": "active"
+         },
+         "phaser"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "PHASER",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "modulation",
+       "value": "phaser"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "modulation",
+          "prop": "active"
+         },
+         "tremolo"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "TREMOLO",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "modulation",
+       "value": "tremolo"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 978.1,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

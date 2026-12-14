@@ -1,0 +1,2076 @@
+{
+ "case": "G065",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.85,
+   "wall": 6.85,
+   "tok": {
+    "prompt": 226,
+    "output": 215
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 19.48,
+   "wall": 19.48,
+   "tok": {
+    "prompt": 1382,
+    "output": 579
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 23.27,
+   "wall": 23.27,
+   "tok": {
+    "prompt": 1382,
+    "output": 625
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 16.9,
+   "wall": 16.9,
+   "tok": {
+    "prompt": 226,
+    "output": 424
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 56.44,
+   "wall": 56.44,
+   "tok": {
+    "prompt": 1583,
+    "output": 1549
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 56.23,
+   "wall": 56.23,
+   "tok": {
+    "prompt": 1583,
+    "output": 1546
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RC505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "4th press"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: records (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 2,
+      "does": "Press: overdubs (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 3,
+      "does": "Press: plays (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 4,
+      "does": "Press: dub/play/dub (CC 1 value 127, looper steps it); LED reflects the looper's state; LED purple while dubbing."
+     },
+     {
+      "number": 5,
+      "does": "Press: clear (CC 2 value 127 on btn 2)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "RC505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "4th press"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: records (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 2,
+      "does": "Press: overdubs (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 3,
+      "does": "Press: plays (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 4,
+      "does": "Press: dub/play/dub (CC 1 value 127, looper steps it); LED reflects the looper's state; LED purple while dubbing."
+     },
+     {
+      "number": 5,
+      "does": "Press: clear (CC 2 value 127 on btn 2)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, then overdub, then play/overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper: overdub, then play, then overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper: play, then overdub, then play/overdub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Clear: send CC 2 value 127 on btn 2",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 14,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says purple but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "RC505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "4th press"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: records (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 2,
+      "does": "Press: overdubs (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 3,
+      "does": "Press: plays (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 4,
+      "does": "Press: dub/play/dub (CC 1 value 127, looper steps it); LED reflects the looper's state; LED purple while dubbing."
+     },
+     {
+      "number": 5,
+      "does": "Press: clear (CC 2 value 127 on btn 2)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "RC505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "4th press"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: records (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 2,
+      "does": "Press: overdubs (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 3,
+      "does": "Press: plays (CC 1 value 127, looper steps it); LED reflects the looper's state."
+     },
+     {
+      "number": 4,
+      "does": "Press: dub/play/dub (CC 1 value 127, looper steps it); LED reflects the looper's state; LED purple while dubbing."
+     },
+     {
+      "number": 5,
+      "does": "Press: clear (CC 2 value 127 on btn 2)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper record/overdub/play step on CC 1 value 127, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper overdub/play/dub step on CC 1 value 127, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper play/overdub/dub step on CC 1 value 127, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Looper dub/play/dub step on CC 1 value 127, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Looper clear: sends CC 2 value 127 on btn 2",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 14,
+      "cc": 2,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "CLEAR"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says purple but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "RC505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "4th press",
+     "5th press",
+     "6th press",
+     "7th press",
+     "8th press",
+     "9th press",
+     "10th press"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1: record (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 2,
+      "does": "Press 2: overdub (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 3,
+      "does": "Press 3: play (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 4,
+      "does": "Press 4: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 5,
+      "does": "Press 5: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 6,
+      "does": "Press 6: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 7,
+      "does": "Press 7: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 8,
+      "does": "Press 8: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 9,
+      "does": "Press 9: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 10,
+      "does": "Press 10: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 11,
+      "does": "Press 11: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 12,
+      "does": "Press 12: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "RC505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "4th press",
+     "5th press",
+     "6th press",
+     "7th press",
+     "8th press",
+     "9th press",
+     "10th press"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1: record (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 2,
+      "does": "Press 2: overdub (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 3,
+      "does": "Press 3: play (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 4,
+      "does": "Press 4: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 5,
+      "does": "Press 5: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 6,
+      "does": "Press 6: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 7,
+      "does": "Press 7: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 8,
+      "does": "Press 8: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 9,
+      "does": "Press 9: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 10,
+      "does": "Press 10: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 11,
+      "does": "Press 11: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 12,
+      "does": "Press 12: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, then overdub, then play; LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper: overdub, then play, then overdub; LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper: play, then overdub, then play; LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw11": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw12": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says purple but its LED never shows that",
+    "switch 5: its description says purple but its LED never shows that",
+    "switch 6: its description says purple but its LED never shows that",
+    "switch 7: its description says purple but its LED never shows that",
+    "switch 8: its description says purple but its LED never shows that",
+    "switch 9: its description says purple but its LED never shows that",
+    "switch 10: its description says purple but its LED never shows that",
+    "switch 11: its description says purple but its LED never shows that",
+    "switch 12: its description says purple but its LED never shows that",
+    "the request mentions CC 2 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "RC505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "4th press",
+     "5th press",
+     "6th press",
+     "7th press",
+     "8th press",
+     "9th press",
+     "10th press"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1: record (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 2,
+      "does": "Press 2: overdub (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 3,
+      "does": "Press 3: play (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 4,
+      "does": "Press 4: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 5,
+      "does": "Press 5: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 6,
+      "does": "Press 6: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 7,
+      "does": "Press 7: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 8,
+      "does": "Press 8: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 9,
+      "does": "Press 9: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 10,
+      "does": "Press 10: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 11,
+      "does": "Press 11: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 12,
+      "does": "Press 12: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "RC505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "4th press",
+     "5th press",
+     "6th press",
+     "7th press",
+     "8th press",
+     "9th press",
+     "10th press"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1: record (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 2,
+      "does": "Press 2: overdub (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 3,
+      "does": "Press 3: play (CC 1 value 127, looper advances); LED matches the looper's step."
+     },
+     {
+      "number": 4,
+      "does": "Press 4: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 5,
+      "does": "Press 5: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 6,
+      "does": "Press 6: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 7,
+      "does": "Press 7: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 8,
+      "does": "Press 8: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 9,
+      "does": "Press 9: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 10,
+      "does": "Press 10: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 11,
+      "does": "Press 11: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     },
+     {
+      "number": 12,
+      "does": "Press 12: dub/play/dub: LED purple while dubbing, other colours unspecified."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: record, then overdub, then play/overdub; LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Looper: overdub, then play/overdub; LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Looper: play, then overdub/play/dub",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw11": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw12": {
+     "what_it_must_do": "Looper: dub/play/dub, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 4: its description says purple but its LED never shows that",
+    "switch 5: its description says purple but its LED never shows that",
+    "switch 6: its description says purple but its LED never shows that",
+    "switch 7: its description says purple but its LED never shows that",
+    "switch 8: its description says purple but its LED never shows that",
+    "switch 9: its description says purple but its LED never shows that",
+    "switch 10: its description says purple but its LED never shows that",
+    "switch 11: its description says purple but its LED never shows that",
+    "switch 12: its description says purple but its LED never shows that",
+    "the request mentions CC 2 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 15,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   1,
+   2
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  10,
+  10
+ ],
+ "layout_raw": {
+  "device": "RC505 mk2",
+  "controls_mentioned": [
+   "1st press",
+   "2nd press",
+   "3rd press",
+   "4th press",
+   "5th press",
+   "6th press",
+   "7th press",
+   "8th press",
+   "9th press",
+   "10th press"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press 1: record (CC 1 value 127, looper advances); LED matches the looper's step."
+   },
+   {
+    "number": 2,
+    "does": "Press 2: overdub (CC 1 value 127, looper advances); LED matches the looper's step."
+   },
+   {
+    "number": 3,
+    "does": "Press 3: play (CC 1 value 127, looper advances); LED matches the looper's step."
+   },
+   {
+    "number": 4,
+    "does": "Press 4: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   },
+   {
+    "number": 5,
+    "does": "Press 5: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   },
+   {
+    "number": 6,
+    "does": "Press 6: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   },
+   {
+    "number": 7,
+    "does": "Press 7: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   },
+   {
+    "number": 8,
+    "does": "Press 8: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   },
+   {
+    "number": 9,
+    "does": "Press 9: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   },
+   {
+    "number": 10,
+    "does": "Press 10: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   },
+   {
+    "number": 11,
+    "does": "Press 11: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   },
+   {
+    "number": 12,
+    "does": "Press 12: dub/play/dub: LED purple while dubbing, other colours unspecified."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 179.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RC505 mk2",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 14,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 14,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 14,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 14,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 14,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 14,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 14,
+          "cc": 1,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 14,
+            "cc": 1,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 14,
+              "cc": 1,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 14,
+                "cc": 1,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 14,
+                  "cc": 1,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": "FFFFFF",
+    "label": "CLEAR",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 2,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 179.2,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 15,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 15,
+  "fails": [
+   "press 1: led 1 want purple got orange (FFA000)",
+   "press 1: led 1 want purple got orange (FFA000)",
+   "press 2: midi want @[\"cc ch14 cc2 127\"] got @[\"cc ch14 cc1 127\"]",
+   "press 2: led 1 want dark got green (00FF00)"
+  ]
+ },
+ "invented": []
+}

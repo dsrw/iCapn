@@ -1,0 +1,498 @@
+{
+ "case": "G090",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.84,
+   "wall": 7.84,
+   "tok": {
+    "prompt": 302,
+    "output": 240
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 11.65,
+   "wall": 11.65,
+   "tok": {
+    "prompt": 1487,
+    "output": 326
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 Hx Stomp + Strymon El Cap + cheap MIDI volume pedal",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "exp1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Hx drive bypass on MIDI ch 1 CC50 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Hx mod bypass on MIDI ch 1 CC51 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles El Cap bypass on MIDI ch 6 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Sends El Cap tap tempo on MIDI ch 6 CC93 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Sends El Cap sound on sound hold on MIDI ch 6 CC97 value 127 on press, 0 on release (momentary)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls volume via MIDI ch 9 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Line 6 Hx Stomp + Strymon El Cap + cheap MIDI volume pedal",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4",
+     "sw5",
+     "exp1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles Hx drive bypass on MIDI ch 1 CC50 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Hx mod bypass on MIDI ch 1 CC51 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Toggles El Cap bypass on MIDI ch 6 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 4,
+      "does": "Sends El Cap tap tempo on MIDI ch 6 CC93 value 127."
+     },
+     {
+      "number": 5,
+      "does": "Sends El Cap sound on sound hold on MIDI ch 6 CC97 value 127 on press, 0 on release (momentary)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Exp 1 controls volume via MIDI ch 9 CC7."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggle Hx drive bypass on ch 1 CC50",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hx_drive",
+      "colour": "green",
+      "label": "HX DRIVE"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggle Hx mod bypass on ch 1 CC51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "hx_mod",
+      "colour": "green",
+      "label": "HX MOD"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle El Cap bypass on ch 6 CC102",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "el_cap",
+      "colour": "green",
+      "label": "EL CAP"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Send El Cap tap tempo CC93 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 6,
+      "cc": 93,
+      "value": 127,
+      "release_value": -1,
+      "colour": "blue",
+      "label": "TAP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Momentary El Cap sound on sound hold CC97 127/0",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 97,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "HOLD"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Expression pedal sends volume CC7 on ch 9",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 9,
+      "cc": 7
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   6,
+   9
+  ],
+  "ccs": [
+   0,
+   7,
+   50,
+   51,
+   93,
+   97,
+   102,
+   127
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Line 6 Hx Stomp + Strymon El Cap + cheap MIDI volume pedal",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4",
+   "sw5",
+   "exp1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles Hx drive bypass on MIDI ch 1 CC50 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Hx mod bypass on MIDI ch 1 CC51 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Toggles El Cap bypass on MIDI ch 6 CC102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 4,
+    "does": "Sends El Cap tap tempo on MIDI ch 6 CC93 value 127."
+   },
+   {
+    "number": 5,
+    "does": "Sends El Cap sound on sound hold on MIDI ch 6 CC97 value 127 on press, 0 on release (momentary)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Exp 1 controls volume via MIDI ch 9 CC7."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 19.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 Hx Stomp + Strymon El Cap + cheap MIDI volume pedal",
+   "default_channel": 1
+  },
+  "bindings": {
+   "hx_drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 50
+    },
+    "state": "hx_drive_on"
+   },
+   "hx_mod": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "hx_mod_on"
+   },
+   "el_cap": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "el_cap_on"
+   }
+  },
+  "state": [
+   {
+    "id": "hx_drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "hx_mod_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "el_cap_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "hx_drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "HX DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "hx_drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "hx_drive",
+       "on": {
+        "get": "hx_drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "hx_mod_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "HX MOD",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "hx_mod_on"
+      },
+      {
+       "op": "effect",
+       "ref": "hx_mod",
+       "on": {
+        "get": "hx_mod_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "el_cap_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "EL CAP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "el_cap_on"
+      },
+      {
+       "op": "effect",
+       "ref": "el_cap",
+       "on": {
+        "get": "el_cap_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": "0000FF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 93,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 97,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 97,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 7,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 19.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

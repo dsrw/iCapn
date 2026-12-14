@@ -1,0 +1,422 @@
+{
+ "case": "G071",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.52,
+   "wall": 4.52,
+   "tok": {
+    "prompt": 239,
+    "output": 181
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.62,
+   "wall": 6.62,
+   "tok": {
+    "prompt": 1360,
+    "output": 228
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1",
+     "Exp 2",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles BigSky on/off: bypass ch6 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Helix drive on/off: bypass ch1 CC51 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Momentary BigSky Infinite hold: sends ch6 CC21 value 127 while pressed, 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Controls Helix volume on ch1 via CC3."
+     },
+     {
+      "number": 2,
+      "does": "Controls BigSky mix on ch6 via CC19."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Exp 1",
+     "Exp 2",
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Toggles BigSky on/off: bypass ch6 CC102 (127 = on, 0 = off)."
+     },
+     {
+      "number": 2,
+      "does": "Toggles Helix drive on/off: bypass ch1 CC51 (127 = on, 0 = off)."
+     },
+     {
+      "number": 3,
+      "does": "Momentary BigSky Infinite hold: sends ch6 CC21 value 127 while pressed, 0 on release."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "Controls Helix volume on ch1 via CC3."
+     },
+     {
+      "number": 2,
+      "does": "Controls BigSky mix on ch6 via CC19."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Toggles BigSky on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "bigsky",
+      "colour": "blue",
+      "label": "BIGSKY"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Toggles Helix drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Momentary BigSky Infinite hold",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 6,
+      "cc": 21,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "HOLD"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "Controls Helix volume on ch1 via CC3",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 1,
+      "cc": 3
+     }
+    },
+    "exp2": {
+     "what_it_must_do": "Controls BigSky mix on ch6 via CC19",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 6,
+      "cc": 19
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 14
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   6
+  ],
+  "ccs": [
+   3,
+   19,
+   21,
+   51,
+   102
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "Exp 1",
+   "Exp 2",
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Toggles BigSky on/off: bypass ch6 CC102 (127 = on, 0 = off)."
+   },
+   {
+    "number": 2,
+    "does": "Toggles Helix drive on/off: bypass ch1 CC51 (127 = on, 0 = off)."
+   },
+   {
+    "number": 3,
+    "does": "Momentary BigSky Infinite hold: sends ch6 CC21 value 127 while pressed, 0 on release."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "Controls Helix volume on ch1 via CC3."
+   },
+   {
+    "number": 2,
+    "does": "Controls BigSky mix on ch6 via CC19."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.1,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "bigsky": {
+    "bypass": {
+     "type": "cc",
+     "channel": 6,
+     "cc": 102
+    },
+    "state": "bigsky_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "drive_on"
+   }
+  },
+  "state": [
+   {
+    "id": "bigsky_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "bigsky_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BIGSKY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "bigsky_on"
+      },
+      {
+       "op": "effect",
+       "ref": "bigsky",
+       "on": {
+        "get": "bigsky_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "HOLD",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 21,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 21,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 1,
+        "cc": 3,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp2",
+    "kind": "expression",
+    "index": 2,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 6,
+        "cc": 19,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.1,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 14
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 14,
+  "passed": 14,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,824 @@
+{
+ "case": "G050",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.15,
+   "wall": 9.15,
+   "tok": {
+    "prompt": 284,
+    "output": 371
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 15.26,
+   "wall": 15.26,
+   "tok": {
+    "prompt": 1616,
+    "output": 557
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Helix Stadium XL",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 20 on ch 5 to recall preset 1; radio button."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 21 on ch 5 to recall preset 2; radio button."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 22 on ch 5 to recall preset 3; radio button."
+     },
+     {
+      "number": 4,
+      "does": "Toggles comp bypass on ch 5 CC 30 (127 = on, 0 = off); orange when on, off/dim when bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Toggles drive bypass on ch 5 CC 31 (127 = on, 0 = off); orange when on, off/dim when bypassed."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on ch 5 CC 32 (127 = on, 0 = off); blue when on, off/dim when bypassed."
+     },
+     {
+      "number": 7,
+      "does": "Toggles reverb bypass on ch 5 CC 33 (127 = on, 0 = off); colour not specified."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo CC 64 value 127 on ch 5."
+     },
+     {
+      "number": 9,
+      "does": "Toggles tuner bypass on ch 5 CC 68 (127 = on, 0 = off); colour not specified."
+     },
+     {
+      "number": 10,
+      "does": "Turns all four stomps (4-7) off at once via ch 5 CC 30-33."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Helix Stadium XL",
+    "controls_mentioned": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends PC 20 on ch 5 to recall preset 1; radio button."
+     },
+     {
+      "number": 2,
+      "does": "Sends PC 21 on ch 5 to recall preset 2; radio button."
+     },
+     {
+      "number": 3,
+      "does": "Sends PC 22 on ch 5 to recall preset 3; radio button."
+     },
+     {
+      "number": 4,
+      "does": "Toggles comp bypass on ch 5 CC 30 (127 = on, 0 = off); orange when on, off/dim when bypassed."
+     },
+     {
+      "number": 5,
+      "does": "Toggles drive bypass on ch 5 CC 31 (127 = on, 0 = off); orange when on, off/dim when bypassed."
+     },
+     {
+      "number": 6,
+      "does": "Toggles delay bypass on ch 5 CC 32 (127 = on, 0 = off); blue when on, off/dim when bypassed."
+     },
+     {
+      "number": 7,
+      "does": "Toggles reverb bypass on ch 5 CC 33 (127 = on, 0 = off); colour not specified."
+     },
+     {
+      "number": 8,
+      "does": "Sends tap tempo CC 64 value 127 on ch 5."
+     },
+     {
+      "number": 9,
+      "does": "Toggles tuner bypass on ch 5 CC 68 (127 = on, 0 = off); colour not specified."
+     },
+     {
+      "number": 10,
+      "does": "Turns all four stomps (4-7) off at once via ch 5 CC 30-33."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Recall preset 1 via PC 20 on ch 5",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_1",
+      "member": "none",
+      "channel": 5,
+      "program": 20,
+      "colour": "white",
+      "label": "P1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Recall preset 2 via PC 21 on ch 5",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_2",
+      "member": "none",
+      "channel": 5,
+      "program": 21,
+      "colour": "white",
+      "label": "P2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Recall preset 3 via PC 22 on ch 5",
+     "pattern": {
+      "pattern": "choose",
+      "group": "preset",
+      "value": "preset_3",
+      "member": "none",
+      "channel": 5,
+      "program": 22,
+      "colour": "white",
+      "label": "P3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle comp bypass on ch 5 CC 30",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "comp",
+      "colour": "orange",
+      "label": "COMP"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle drive bypass on ch 5 CC 31",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Toggle delay bypass on ch 5 CC 32",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "delay",
+      "colour": "blue",
+      "label": "DELAY"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Toggle reverb bypass on ch 5 CC 33",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "white",
+      "label": "REVERB"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Send tap tempo CC 64 value 127 on ch 5",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 64,
+      "value": 127,
+      "release_value": -1,
+      "colour": "yellow",
+      "label": "TAP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Toggle tuner bypass on ch 5 CC 68",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "tuner",
+      "colour": "white",
+      "label": "TUNER"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Turn all four stomps off at once",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "comp",
+       "drive",
+       "delay",
+       "reverb"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "ALL OFF"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 35,
+    "checks": 35
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   30,
+   31,
+   32,
+   33,
+   64,
+   68
+  ],
+  "programs": [
+   20,
+   21,
+   22
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Helix Stadium XL",
+  "controls_mentioned": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends PC 20 on ch 5 to recall preset 1; radio button."
+   },
+   {
+    "number": 2,
+    "does": "Sends PC 21 on ch 5 to recall preset 2; radio button."
+   },
+   {
+    "number": 3,
+    "does": "Sends PC 22 on ch 5 to recall preset 3; radio button."
+   },
+   {
+    "number": 4,
+    "does": "Toggles comp bypass on ch 5 CC 30 (127 = on, 0 = off); orange when on, off/dim when bypassed."
+   },
+   {
+    "number": 5,
+    "does": "Toggles drive bypass on ch 5 CC 31 (127 = on, 0 = off); orange when on, off/dim when bypassed."
+   },
+   {
+    "number": 6,
+    "does": "Toggles delay bypass on ch 5 CC 32 (127 = on, 0 = off); blue when on, off/dim when bypassed."
+   },
+   {
+    "number": 7,
+    "does": "Toggles reverb bypass on ch 5 CC 33 (127 = on, 0 = off); colour not specified."
+   },
+   {
+    "number": 8,
+    "does": "Sends tap tempo CC 64 value 127 on ch 5."
+   },
+   {
+    "number": 9,
+    "does": "Toggles tuner bypass on ch 5 CC 68 (127 = on, 0 = off); colour not specified."
+   },
+   {
+    "number": 10,
+    "does": "Turns all four stomps (4-7) off at once via ch 5 CC 30-33."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 24.4,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Helix Stadium XL",
+   "default_channel": 1
+  },
+  "bindings": {
+   "comp": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 30
+    },
+    "state": "comp_on"
+   },
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 31
+    },
+    "state": "drive_on"
+   },
+   "delay": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 32
+    },
+    "state": "delay_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 33
+    },
+    "state": "reverb_on"
+   },
+   "tuner": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 68
+    },
+    "state": "tuner_on"
+   }
+  },
+  "state": [
+   {
+    "id": "comp_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "delay_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "tuner_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "preset",
+    "type": "enum",
+    "values": [
+     "preset_1",
+     "preset_2",
+     "preset_3"
+    ],
+    "default": "preset_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "preset",
+    "kind": "radio",
+    "state": "preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_1"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 20
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_2"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 21
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "preset",
+          "prop": "active"
+         },
+         "preset_3"
+        ]
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "P3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "preset",
+       "value": "preset_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 5,
+        "program": 22
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "comp_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "COMP",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "comp_on"
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": {
+        "get": "comp_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "delay_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "DELAY",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "delay_on"
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": {
+        "get": "delay_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "REVERB",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFEE33",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 64,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "tuner_on"
+       },
+       "then": "FFFFFF"
+      }
+     ],
+     "else": "1F1F1F"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "tuner_on"
+      },
+      {
+       "op": "effect",
+       "ref": "tuner",
+       "on": {
+        "get": "tuner_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": "FF0000",
+    "label": "ALL OFF",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "comp_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "comp",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "delay_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "delay",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "reverb_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 24.4,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 35
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 35,
+  "passed": 35,
+  "fails": []
+ },
+ "invented": []
+}

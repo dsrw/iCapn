@@ -1,0 +1,944 @@
+{
+ "case": "G100",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 9.8,
+   "wall": 9.8,
+   "tok": {
+    "prompt": 385,
+    "output": 378
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 19.35,
+   "wall": 19.35,
+   "tok": {
+    "prompt": 1716,
+    "output": 687
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Gig board",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8",
+     "Switch 9",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 0 on channel 1; radio mode."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 1 on channel 1; radio mode."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 2 on channel 1; radio mode."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Helix drive on/off via bypass ch1 CC49; LED green when on."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles H90 preset A on/off via bypass ch2 CC22."
+     },
+     {
+      "number": 6,
+      "does": "Hold sends H90 HotSwitch while held: CC24 value 127 on press, 0 on release."
+     },
+     {
+      "number": 7,
+      "does": "Press cycles M9 looper: record sends CC50 value 127, then overdub sends CC52 value 127; play sends CC51 value 127; sequence record -> overdub -> play -> overdub -> play...; LED indicates record/overdub/play state."
+     },
+     {
+      "number": 8,
+      "does": "Press sends M9 looper stop: CC53 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Press resets: turns Helix drive off (bypass ch1 CC49 value 0) and H90 preset A off (bypass ch2 CC22 value 0)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "H90 expression pedal: CC15 on channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Gig board",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8",
+     "Switch 9",
+     "Exp 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 0 on channel 1; radio mode."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 1 on channel 1; radio mode."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 2 on channel 1; radio mode."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Helix drive on/off via bypass ch1 CC49; LED green when on."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles H90 preset A on/off via bypass ch2 CC22."
+     },
+     {
+      "number": 6,
+      "does": "Hold sends H90 HotSwitch while held: CC24 value 127 on press, 0 on release."
+     },
+     {
+      "number": 7,
+      "does": "Press cycles M9 looper: record sends CC50 value 127, then overdub sends CC52 value 127; play sends CC51 value 127; sequence record -> overdub -> play -> overdub -> play...; LED indicates record/overdub/play state."
+     },
+     {
+      "number": 8,
+      "does": "Press sends M9 looper stop: CC53 value 127."
+     },
+     {
+      "number": 9,
+      "does": "Press resets: turns Helix drive off (bypass ch1 CC49 value 0) and H90 preset A off (bypass ch2 CC22 value 0)."
+     }
+    ],
+    "pedals": [
+     {
+      "number": 1,
+      "does": "H90 expression pedal: CC15 on channel 2."
+     }
+    ],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Helix preset PC 0, radio with sw2/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "0",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Helix preset PC 1, radio with sw1/sw3",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Helix preset PC 2, radio with sw1/sw2",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Helix drive on/off, LED green when on",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "green",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle H90 preset A on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "h90_a",
+      "colour": "yellow",
+      "label": "H90 A"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "H90 HotSwitch while held, CC24 127 down / 0 up",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 2,
+      "cc": 24,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "orange",
+      "label": "HOT"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "M9 looper record -> overdub -> play -> overdub -> play",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 3,
+      "record_cc": 50,
+      "record_value": 127,
+      "play_cc": 51,
+      "play_value": 127,
+      "overdub_cc": 52,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Stop M9 looper, CC53 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 3,
+      "cc": 53,
+      "cc_value": 127,
+      "colour": "white",
+      "label": "STOP"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Reset: Helix drive off (CC49=0), H90 preset A off (CC22=0)",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "drive",
+       "h90_a"
+      ],
+      "effects_on": [],
+      "colour": "red",
+      "label": "RESET"
+     }
+    },
+    "exp1": {
+     "what_it_must_do": "H90 expression pedal position as CC15 on channel 2",
+     "pattern": {
+      "pattern": "pedal_position",
+      "channel": 2,
+      "cc": 15
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 41,
+    "checks": 41
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   2,
+   3
+  ],
+  "ccs": [
+   15,
+   22,
+   24,
+   49,
+   50,
+   51,
+   52,
+   53
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Gig board",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3",
+   "Switch 4",
+   "Switch 5",
+   "Switch 6",
+   "Switch 7",
+   "Switch 8",
+   "Switch 9",
+   "Exp 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends Helix preset PC 0 on channel 1; radio mode."
+   },
+   {
+    "number": 2,
+    "does": "Press sends Helix preset PC 1 on channel 1; radio mode."
+   },
+   {
+    "number": 3,
+    "does": "Press sends Helix preset PC 2 on channel 1; radio mode."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles Helix drive on/off via bypass ch1 CC49; LED green when on."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles H90 preset A on/off via bypass ch2 CC22."
+   },
+   {
+    "number": 6,
+    "does": "Hold sends H90 HotSwitch while held: CC24 value 127 on press, 0 on release."
+   },
+   {
+    "number": 7,
+    "does": "Press cycles M9 looper: record sends CC50 value 127, then overdub sends CC52 value 127; play sends CC51 value 127; sequence record -> overdub -> play -> overdub -> play...; LED indicates record/overdub/play state."
+   },
+   {
+    "number": 8,
+    "does": "Press sends M9 looper stop: CC53 value 127."
+   },
+   {
+    "number": 9,
+    "does": "Press resets: turns Helix drive off (bypass ch1 CC49 value 0) and H90 preset A off (bypass ch2 CC22 value 0)."
+   }
+  ],
+  "pedals": [
+   {
+    "number": 1,
+    "does": "H90 expression pedal: CC15 on channel 2."
+   }
+  ],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 29.2,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Gig board",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 49
+    },
+    "state": "drive_on"
+   },
+   "h90_a": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 22
+    },
+    "state": "h90_a_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "h90_a_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "helix_preset",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "helix_preset",
+    "kind": "radio",
+    "state": "helix_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "h90_a_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "H90 A",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "h90_a_on"
+      },
+      {
+       "op": "effect",
+       "ref": "h90_a",
+       "on": {
+        "get": "h90_a_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "HOT",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 24,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 24,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 3,
+          "cc": 50,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 3,
+            "cc": 52,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 52,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 3,
+                "cc": 51,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 3,
+                  "cc": 51,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FFFFFF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 3,
+        "cc": 53,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": "FF0000",
+    "label": "RESET",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "drive_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "h90_a_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "h90_a",
+       "on": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "exp1",
+    "kind": "expression",
+    "index": 1,
+    "exp_mode": "continuous",
+    "on": {
+     "change": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 15,
+        "value": {
+         "input": "position"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 29.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 41,
+  "checks": 41
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 41,
+  "passed": 41,
+  "fails": []
+ },
+ "invented": []
+}

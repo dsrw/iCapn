@@ -1,0 +1,1131 @@
+{
+ "case": "G093",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 7.62,
+   "wall": 7.62,
+   "tok": {
+    "prompt": 287,
+    "output": 234
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 12.45,
+   "wall": 12.45,
+   "tok": {
+    "prompt": 1473,
+    "output": 349
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 13.71,
+   "wall": 13.71,
+   "tok": {
+    "prompt": 1473,
+    "output": 342
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 11.49,
+   "wall": 11.49,
+   "tok": {
+    "prompt": 287,
+    "output": 275
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 14.23,
+   "wall": 14.23,
+   "tok": {
+    "prompt": 1508,
+    "output": 355
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 14.23,
+   "wall": 14.23,
+   "tok": {
+    "prompt": 1508,
+    "output": 354
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Bogner amp",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch11 CC1 (Blue), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch11 CC2 (Red), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch11 CC3 (Plexi), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles boost on/off via ch11 CC4."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FX loop on/off via ch11 CC5."
+     },
+     {
+      "number": 6,
+      "does": "Press resets: turns boost off (ch11 CC4), turns FX loop off (ch11 CC5), and returns to the Blue channel (ch11 CC1)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Bogner amp",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch11 CC1 (Blue), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch11 CC2 (Red), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch11 CC3 (Plexi), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles boost on/off via ch11 CC4."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FX loop on/off via ch11 CC5."
+     },
+     {
+      "number": 6,
+      "does": "Press resets: turns boost off (ch11 CC4), turns FX loop off (ch11 CC5), and returns to the Blue channel (ch11 CC1)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Blue channel, one of three lit options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_blue",
+      "member": "amp_blue",
+      "channel": 11,
+      "program": -1,
+      "colour": "blue",
+      "label": "Blue"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Red channel, one of three lit options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_red",
+      "member": "amp_red",
+      "channel": 11,
+      "program": -1,
+      "colour": "red",
+      "label": "Red"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Plexi channel, one of three lit options",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_plexi",
+      "member": "amp_plexi",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "Plexi"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "purple",
+      "label": "FX Loop"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset: boost and FX loop off, back to Blue channel",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "fx_loop",
+       "amp_red",
+       "amp_plexi"
+      ],
+      "effects_on": [
+       "amp_blue"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 6: its description says blue but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "Bogner amp",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch11 CC1 (Blue), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch11 CC2 (Red), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch11 CC3 (Plexi), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles boost on/off via ch11 CC4."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FX loop on/off via ch11 CC5."
+     },
+     {
+      "number": 6,
+      "does": "Press resets: turns boost off (ch11 CC4), turns FX loop off (ch11 CC5), and returns to the Blue channel (ch11 CC1)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Bogner amp",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch11 CC1 (Blue), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch11 CC2 (Red), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch11 CC3 (Plexi), value 127 on, 0 off; lit when on."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles boost on/off via ch11 CC4."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FX loop on/off via ch11 CC5."
+     },
+     {
+      "number": 6,
+      "does": "Press resets: turns boost off (ch11 CC4), turns FX loop off (ch11 CC5), and returns to the Blue channel (ch11 CC1)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Blue channel, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_blue",
+      "member": "amp_blue",
+      "channel": 11,
+      "program": -1,
+      "colour": "blue",
+      "label": "Blue"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Red channel, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_red",
+      "member": "amp_red",
+      "channel": 11,
+      "program": -1,
+      "colour": "red",
+      "label": "Red"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Plexi channel, one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_plexi",
+      "member": "amp_plexi",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "Plexi"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "purple",
+      "label": "FX Loop"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset: boost and FX loop off, back to Blue channel",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "fx_loop",
+       "amp_red",
+       "amp_plexi"
+      ],
+      "effects_on": [
+       "amp_blue"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 6: its description says blue but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "Bogner amp with MIDI (channel 11)",
+    "controls_mentioned": [
+     "switches 1-3 pick the channel",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch11 CC1 to select the Blue channel; lit when on, and exactly one switch is on at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch11 CC2 to select the Red channel; lit when on, and exactly one switch is on at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch11 CC3 to select the Plexi channel; lit when on, and exactly exactly one switch is on at a time."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles boost on/off via ch11 CC4 (value 127 on, 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FX loop on/off via ch11 CC5 (value 127 on, 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends ch11 CC4 value 0 (boost off), ch11 CC5 value 0 (FX loop off), and ch11 CC1 value 127 (selects Blue channel)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Bogner amp with MIDI (channel 11)",
+    "controls_mentioned": [
+     "switches 1-3 pick the channel",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch11 CC1 to select the Blue channel; lit when on, and exactly one switch is on at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch11 CC2 to select the Red channel; lit when on, and exactly one switch is on at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch11 CC3 to select the Plexi channel; lit when on, and exactly exactly one switch is on at a time."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles boost on/off via ch11 CC4 (value 127 on, 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FX loop on/off via ch11 CC5 (value 127 on, 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends ch11 CC4 value 0 (boost off), ch11 CC5 value 0 (FX loop off), and ch11 CC1 value 127 (selects Blue channel)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Blue channel (CC1), exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_blue",
+      "member": "amp_blue",
+      "channel": 11,
+      "program": -1,
+      "colour": "blue",
+      "label": "Blue"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Red channel (CC2), exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_red",
+      "member": "amp_red",
+      "channel": 11,
+      "program": -1,
+      "colour": "red",
+      "label": "Red"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Plexi channel (CC3), exactly one of three",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_plexi",
+      "member": "amp_plexi",
+      "channel": 11,
+      "program": -1,
+      "colour": "purple",
+      "label": "Plexi"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "green",
+      "label": "Boost"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "cyan",
+      "label": "FX Loop"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset: boost and FX loop off, back to Blue channel",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "fx_loop",
+       "amp_red",
+       "amp_plexi"
+      ],
+      "effects_on": [
+       "amp_blue"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 6: its description says blue but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Bogner amp with MIDI (channel 11)",
+    "controls_mentioned": [
+     "switches 1-3 pick the channel",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch11 CC1 to select the Blue channel; lit when on, and exactly one switch is on at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch11 CC2 to select the Red channel; lit when on, and exactly one switch is on at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch11 CC3 to select the Plexi channel; lit when on, and exactly exactly one switch is on at a time."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles boost on/off via ch11 CC4 (value 127 on, 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FX loop on/off via ch11 CC5 (value 127 on, 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends ch11 CC4 value 0 (boost off), ch11 CC5 value 0 (FX loop off), and ch11 CC1 value 127 (selects Blue channel)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Bogner amp with MIDI (channel 11)",
+    "controls_mentioned": [
+     "switches 1-3 pick the channel",
+     "switch 4",
+     "switch 5",
+     "switch 6"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends ch11 CC1 to select the Blue channel; lit when on, and exactly one switch is on at a time."
+     },
+     {
+      "number": 2,
+      "does": "Press sends ch11 CC2 to select the Red channel; lit when on, and exactly one switch is on at a time."
+     },
+     {
+      "number": 3,
+      "does": "Press sends ch11 CC3 to select the Plexi channel; lit when on, and exactly exactly one switch is on at a time."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles boost on/off via ch11 CC4 (value 127 on, 0 off)."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles FX loop on/off via ch11 CC5 (value 127 on, 0 off)."
+     },
+     {
+      "number": 6,
+      "does": "Press sends ch11 CC4 value 0 (boost off), ch11 CC5 value 0 (FX loop off), and ch11 CC1 value 127 (selects Blue channel)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Blue channel (CC1), exactly one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_blue",
+      "member": "amp_blue",
+      "channel": 11,
+      "program": -1,
+      "colour": "blue",
+      "label": "Blue"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Red channel (CC2), exactly one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_red",
+      "member": "amp_red",
+      "channel": 11,
+      "program": -1,
+      "colour": "red",
+      "label": "Red"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Plexi channel (CC3), exactly one of three lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "amp",
+      "value": "amp_plexi",
+      "member": "amp_plexi",
+      "channel": 11,
+      "program": -1,
+      "colour": "green",
+      "label": "Plexi"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle boost on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "yellow",
+      "label": "Boost"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle FX loop on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "fx_loop",
+      "colour": "purple",
+      "label": "FX Loop"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Reset: boost off, FX loop off, Blue channel on",
+     "pattern": {
+      "pattern": "all_off",
+      "effects_off": [
+       "boost",
+       "fx_loop",
+       "amp_red",
+       "amp_plexi"
+      ],
+      "effects_on": [
+       "amp_blue"
+      ],
+      "colour": "white",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "switch 6: its description says blue but its LED never shows that"
+   ],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   11
+  ],
+  "ccs": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "Bogner amp with MIDI (channel 11)",
+  "controls_mentioned": [
+   "switches 1-3 pick the channel",
+   "switch 4",
+   "switch 5",
+   "switch 6"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends ch11 CC1 to select the Blue channel; lit when on, and exactly one switch is on at a time."
+   },
+   {
+    "number": 2,
+    "does": "Press sends ch11 CC2 to select the Red channel; lit when on, and exactly one switch is on at a time."
+   },
+   {
+    "number": 3,
+    "does": "Press sends ch11 CC3 to select the Plexi channel; lit when on, and exactly exactly one switch is on at a time."
+   },
+   {
+    "number": 4,
+    "does": "Press toggles boost on/off via ch11 CC4 (value 127 on, 0 off)."
+   },
+   {
+    "number": 5,
+    "does": "Press toggles FX loop on/off via ch11 CC5 (value 127 on, 0 off)."
+   },
+   {
+    "number": 6,
+    "does": "Press sends ch11 CC4 value 0 (boost off), ch11 CC5 value 0 (FX loop off), and ch11 CC1 value 127 (selects Blue channel)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 73.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Bogner amp",
+   "default_channel": 1
+  },
+  "bindings": {
+   "amp_blue": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 1
+    },
+    "state": "amp_blue_on"
+   },
+   "amp_red": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 2
+    },
+    "state": "amp_red_on"
+   },
+   "amp_plexi": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 3
+    },
+    "state": "amp_plexi_on"
+   },
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 4
+    },
+    "state": "boost_on"
+   },
+   "fx_loop": {
+    "bypass": {
+     "type": "cc",
+     "channel": 11,
+     "cc": 5
+    },
+    "state": "fx_loop_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "fx_loop_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp",
+    "type": "enum",
+    "values": [
+     "amp_blue",
+     "amp_red",
+     "amp_plexi"
+    ],
+    "default": "amp_blue"
+   },
+   {
+    "id": "amp_blue_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_plexi_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "amp_red_on",
+    "type": "bool",
+    "default": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "amp",
+    "kind": "radio",
+    "state": "amp",
+    "min_active": 1,
+    "max_active": 1,
+    "members": {
+     "amp_blue": "amp_blue",
+     "amp_red": "amp_red",
+     "amp_plexi": "amp_plexi"
+    }
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_blue"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Blue",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_blue"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_red"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Red",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_red"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "amp",
+          "prop": "active"
+         },
+         "amp_plexi"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Plexi",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "amp",
+       "value": "amp_plexi"
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "fx_loop_on"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "FX Loop",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "fx_loop_on"
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": {
+        "get": "fx_loop_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "boost_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "fx_loop_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "fx_loop",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_red_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_red",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_plexi_on",
+       "value": false
+      },
+      {
+       "op": "effect",
+       "ref": "amp_plexi",
+       "on": false
+      },
+      {
+       "op": "set",
+       "target": "amp_blue_on",
+       "value": true
+      },
+      {
+       "op": "effect",
+       "ref": "amp_blue",
+       "on": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 73.7,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

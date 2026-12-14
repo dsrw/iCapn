@@ -1,0 +1,359 @@
+{
+ "case": "G076",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.8,
+   "wall": 4.8,
+   "tok": {
+    "prompt": 200,
+    "output": 152
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 8.79,
+   "wall": 8.79,
+   "tok": {
+    "prompt": 1278,
+    "output": 250
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "One switch",
+     "Second switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through scenes A\u0019B\u0019C\u0019D\u0019A, sending CC 43 on MIDI channel 4 with values 0 (A, white), 1 (B, green), 2 (C, yellow), 3 (D, red); label shows the scene letter. Press wraps back to A."
+     },
+     {
+      "number": 2,
+      "does": "Press jumps straight back to scene A, sending CC 43 value 0 on MIDI channel 4."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Quad Cortex",
+    "controls_mentioned": [
+     "One switch",
+     "Second switch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through scenes A\u0019B\u0019C\u0019D\u0019A, sending CC 43 on MIDI channel 4 with values 0 (A, white), 1 (B, green), 2 (C, yellow), 3 (D, red); label shows the scene letter. Press wraps back to A."
+     },
+     {
+      "number": 2,
+      "does": "Press jumps straight back to scene A, sending CC 43 value 0 on MIDI channel 4."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycle through scenes A\u0019B\u0019C\u0019D\u0019A, sending CC 43 values 0-3, wrapping back to A",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "scene",
+      "channel": 4,
+      "cc": 43,
+      "steps": [
+       {
+        "value": "A",
+        "colour": "white",
+        "label": "A",
+        "cc_value": 0,
+        "cc": 43
+       },
+       {
+        "value": "B",
+        "colour": "green",
+        "label": "B",
+        "cc_value": 1,
+        "cc": 43
+       },
+       {
+        "value": "C",
+        "colour": "yellow",
+        "label": "C",
+        "cc_value": 2,
+        "cc": 43
+       },
+       {
+        "value": "D",
+        "colour": "red",
+        "label": "D",
+        "cc_value": 3,
+        "cc": 43
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Jump straight back to scene A, sending CC 43 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "scene",
+      "value": "A",
+      "channel": 4,
+      "cc": 43,
+      "cc_value": 0,
+      "colour": "white",
+      "label": "A"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 32,
+    "checks": 32
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   4
+  ],
+  "ccs": [
+   43
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Quad Cortex",
+  "controls_mentioned": [
+   "One switch",
+   "Second switch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps through scenes A\u0019B\u0019C\u0019D\u0019A, sending CC 43 on MIDI channel 4 with values 0 (A, white), 1 (B, green), 2 (C, yellow), 3 (D, red); label shows the scene letter. Press wraps back to A."
+   },
+   {
+    "number": 2,
+    "does": "Press jumps straight back to scene A, sending CC 43 value 0 on MIDI channel 4."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.6,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Quad Cortex",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "scene",
+    "type": "enum",
+    "values": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "default": "A"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "FFFFFF",
+      "B": "00FF00",
+      "C": "FFEE33",
+      "D": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "scene"
+     },
+     "cases": {
+      "A": "A",
+      "B": "B",
+      "C": "C",
+      "D": "D"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "scene"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "A"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 43,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "B"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 43,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "C"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 43,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "scene"
+         },
+         "D"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 4,
+          "cc": 43,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "FFFFFF",
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "scene",
+       "value": "A"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 4,
+        "cc": 43,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.6,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 32,
+  "checks": 32
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 32,
+  "passed": 32,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,521 @@
+{
+ "case": "G061",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 53.92,
+   "wall": 53.92,
+   "tok": {
+    "prompt": 230,
+    "output": 2048
+   },
+   "error": "JSONDecodeError('Invalid \\\\uXXXX escape: line 1 column 2524 (char 2523)')"
+  },
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 68.58,
+   "wall": 68.58,
+   "tok": {
+    "prompt": 230,
+    "output": 2048
+   },
+   "error": "JSONDecodeError('Invalid \\\\uXXXX escape: line 1 column 2194 (char 2193)')"
+  },
+  {
+   "id": "layout",
+   "ok": false,
+   "secs": 69.95,
+   "wall": 69.95,
+   "tok": {
+    "prompt": 230,
+    "output": 2048
+   },
+   "error": "JSONDecodeError('Invalid \\\\uXXXX escape: line 1 column 2532 (char 2531)')"
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.08,
+   "wall": 6.08,
+   "tok": {
+    "prompt": 230,
+    "output": 161
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.14,
+   "wall": 6.14,
+   "tok": {
+    "prompt": 273,
+    "output": 155
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 9.07,
+   "wall": 9.07,
+   "tok": {
+    "prompt": 1326,
+    "output": 234
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Invalid \\\\uXXXX escape: line 1 column 2524 (char 2523)')"
+  },
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Invalid \\\\uXXXX escape: line 1 column 2194 (char 2193)')"
+  },
+  {
+   "round": 0,
+   "stage": "layout",
+   "error": "JSONDecodeError('Invalid \\\\uXXXX escape: line 1 column 2532 (char 2531)')"
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "Zoom G11",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 1 LED"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on MIDI ch 13: on press sends CC 90 value 127, on release sends CC 90 value 0 every press; the G11 then follows record (LED red), then overdub (LED yellow), then play (LED green), then overdub (LED yellow), then play (LED green...); LED blue when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Stops the looper on MIDI ch 13: sends CC 91 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Zoom G11",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 1 LED"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Looper cycle on MIDI ch 13: on press sends CC 90 value 127, on release sends CC 90 value 0 every press; the G11 then follows record (LED red), then overdub (LED yellow), then play (LED green), then overdub (LED yellow), then play (LED green...); LED blue when stopped."
+     },
+     {
+      "number": 2,
+      "does": "Stops the looper on MIDI ch 13: sends CC 91 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper: press sends CC90=127 (record) then release sends CC90=0 (overdub), LED red/yellow/green for record/overdub/play/overdub, blue when stopped",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 13,
+      "record_cc": 90,
+      "record_value": 127,
+      "play_cc": 90,
+      "play_value": 127,
+      "overdub_cc": 90,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": 0,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "yellow",
+      "stopped_colour": "blue"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Stop the looper: sends CC91 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "looper",
+      "value": "stopped",
+      "channel": 13,
+      "cc": 91,
+      "cc_value": 127,
+      "colour": "blue",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   13
+  ],
+  "ccs": [
+   90,
+   91
+  ],
+  "programs": [],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_redone": "The request mentions 3 controls (Switch 1; Switch 2; Switch 1 LED) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "Zoom G11",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 1 LED"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Looper cycle on MIDI ch 13: on press sends CC 90 value 127, on release sends CC 90 value 0 every press; the G11 then follows record (LED red), then overdub (LED yellow), then play (LED green), then overdub (LED yellow), then play (LED green...); LED blue when stopped."
+   },
+   {
+    "number": 2,
+    "does": "Stops the looper on MIDI ch 13: sends CC 91 value 127."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 3,
+ "wall": 213.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Zoom G11",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "looper",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFEE33",
+      "stopped": "0000FF"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "looper"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "looper",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 90,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "looper"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "looper",
+           "value": "overdubbing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 13,
+            "cc": 90,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "looper"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "looper",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 13,
+              "cc": 90,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "looper"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "looper",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 13,
+                "cc": 90,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "looper"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "looper",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 13,
+                  "cc": 90,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "release": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "recording"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 90,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "playing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 90,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "looper"
+         },
+         "overdubbing"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 13,
+          "cc": 90,
+          "value": 0
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "0000FF",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "looper",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 13,
+        "cc": 91,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": false,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 213.7,
+ "n_calls": 6,
+ "network": false,
+ "net_wait": 0,
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

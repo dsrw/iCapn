@@ -1,0 +1,378 @@
+{
+ "case": "G013",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.66,
+   "wall": 3.66,
+   "tok": {
+    "prompt": 226,
+    "output": 146
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 5.88,
+   "wall": 5.88,
+   "tok": {
+    "prompt": 1292,
+    "output": 201
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Hughes & Kettner GrandMeister Deluxe 40",
+    "controls_mentioned": [
+     "one footswitch",
+     "second footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through the four channels Clean, Crunch, Lead, Ultra and then back to Clean; sends CC 50 on ch2 with values 0 (Clean), 1 (Crunch), 2 (Lead), 3 (Ultra); displays the current channel name on the screen"
+     },
+     {
+      "number": 2,
+      "does": "Press toggles boost bypass; sends CC 51 on ch2 (127 = on, 0 = off); switch LED shows boost state"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Hughes & Kettner GrandMeister Deluxe 40",
+    "controls_mentioned": [
+     "one footswitch",
+     "second footswitch"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press steps through the four channels Clean, Crunch, Lead, Ultra and then back to Clean; sends CC 50 on ch2 with values 0 (Clean), 1 (Crunch), 2 (Lead), 3 (Ultra); displays the current channel name on the screen"
+     },
+     {
+      "number": 2,
+      "does": "Press toggles boost bypass; sends CC 51 on ch2 (127 = on, 0 = off); switch LED shows boost state"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles through Clean, Crunch, Lead, Ultra and back to Clean, sending CC 50 values 0-3",
+     "pattern": {
+      "pattern": "cycle",
+      "selector": "channel",
+      "channel": 2,
+      "cc": 50,
+      "steps": [
+       {
+        "value": "Clean",
+        "colour": "green",
+        "label": "Clean",
+        "cc_value": 0,
+        "cc": 50
+       },
+       {
+        "value": "Crunch",
+        "colour": "amber",
+        "label": "Crunch",
+        "cc_value": 1,
+        "cc": 50
+       },
+       {
+        "value": "Lead",
+        "colour": "red",
+        "label": "Lead",
+        "cc_value": 2,
+        "cc": 50
+       },
+       {
+        "value": "Ultra",
+        "colour": "purple",
+        "label": "Ultra",
+        "cc_value": 3,
+        "cc": 50
+       }
+      ]
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Latching boost on/off, LED shows state",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "boost",
+      "colour": "blue",
+      "label": "Boost"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 18,
+    "checks": 18
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   2
+  ],
+  "ccs": [
+   50,
+   51
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Hughes & Kettner GrandMeister Deluxe 40",
+  "controls_mentioned": [
+   "one footswitch",
+   "second footswitch"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press steps through the four channels Clean, Crunch, Lead, Ultra and then back to Clean; sends CC 50 on ch2 with values 0 (Clean), 1 (Crunch), 2 (Lead), 3 (Ultra); displays the current channel name on the screen"
+   },
+   {
+    "number": 2,
+    "does": "Press toggles boost bypass; sends CC 51 on ch2 (127 = on, 0 = off); switch LED shows boost state"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 9.5,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Hughes & Kettner GrandMeister Deluxe 40",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 2,
+     "cc": 51
+    },
+    "state": "boost_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "Clean",
+     "Crunch",
+     "Lead",
+     "Ultra"
+    ],
+    "default": "Clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "Clean": "00FF00",
+      "Crunch": "FFA000",
+      "Lead": "FF0000",
+      "Ultra": "800080"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "channel"
+     },
+     "cases": {
+      "Clean": "Clean",
+      "Crunch": "Crunch",
+      "Lead": "Lead",
+      "Ultra": "Ultra"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "cycle",
+       "target": "channel"
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "Clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 50,
+          "value": 0
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "Crunch"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 50,
+          "value": 1
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "Lead"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 50,
+          "value": 2
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "channel"
+         },
+         "Ultra"
+        ]
+       },
+       "then": [
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 2,
+          "cc": 50,
+          "value": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "boost_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Boost",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "boost_on"
+      },
+      {
+       "op": "effect",
+       "ref": "boost",
+       "on": {
+        "get": "boost_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 9.5,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 18,
+  "checks": 18
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 18,
+  "passed": 18,
+  "fails": []
+ },
+ "invented": []
+}

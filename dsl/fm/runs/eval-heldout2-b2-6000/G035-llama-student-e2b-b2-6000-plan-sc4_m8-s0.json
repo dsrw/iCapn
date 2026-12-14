@@ -1,0 +1,412 @@
+{
+ "case": "G035",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.9,
+   "wall": 3.9,
+   "tok": {
+    "prompt": 204,
+    "output": 156
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 7.75,
+   "wall": 7.75,
+   "tok": {
+    "prompt": 1305,
+    "output": 275
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blackstar HT Club 40 Mk2",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select clean channel 1 (PC 1, warm); lit when active, others off."
+     },
+     {
+      "number": 2,
+      "does": "Press: select clean channel 2 (PC 2, bright); lit when active, others off."
+     },
+     {
+      "number": 3,
+      "does": "Press: select overdrive channel 3 (PC 3, crunch); lit when active, others off."
+     },
+     {
+      "number": 4,
+      "does": "Press: select overdrive channel 4 (PC 4, super crunch); lit when active, others off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Blackstar HT Club 40 Mk2",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press: select clean channel 1 (PC 1, warm); lit when active, others off."
+     },
+     {
+      "number": 2,
+      "does": "Press: select clean channel 2 (PC 2, bright); lit when active, others off."
+     },
+     {
+      "number": 3,
+      "does": "Press: select overdrive channel 3 (PC 3, crunch); lit when active, others off."
+     },
+     {
+      "number": 4,
+      "does": "Press: select overdrive channel 4 (PC 4, super crunch); lit when active, others off."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean channel 1 (PC 1, warm), lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "clean_1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "Clean 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select clean channel 2 (PC 2, bright), lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "clean_2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "Clean 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select overdrive channel 3 (PC 3, crunch), lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "overdrive_3",
+      "member": "none",
+      "channel": 1,
+      "program": 3,
+      "colour": "orange",
+      "label": "OD 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select overdrive channel 4 (PC 4, super crunch), lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "overdrive_4",
+      "member": "none",
+      "channel": 1,
+      "program": 4,
+      "colour": "purple",
+      "label": "OD 4"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [],
+  "programs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Blackstar HT Club 40 Mk2",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press: select clean channel 1 (PC 1, warm); lit when active, others off."
+   },
+   {
+    "number": 2,
+    "does": "Press: select clean channel 2 (PC 2, bright); lit when active, others off."
+   },
+   {
+    "number": 3,
+    "does": "Press: select overdrive channel 3 (PC 3, crunch); lit when active, others off."
+   },
+   {
+    "number": 4,
+    "does": "Press: select overdrive channel 4 (PC 4, super crunch); lit when active, others off."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.7,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blackstar HT Club 40 Mk2",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "clean_1",
+     "clean_2",
+     "overdrive_3",
+     "overdrive_4"
+    ],
+    "default": "clean_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "clean_1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "clean_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "clean_2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Clean 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "clean_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "overdrive_3"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "overdrive_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "overdrive_4"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "OD 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "overdrive_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.7,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

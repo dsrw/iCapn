@@ -1,0 +1,412 @@
+{
+ "case": "G035",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 5.29,
+   "wall": 5.29,
+   "tok": {
+    "prompt": 204,
+    "output": 143
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 10.0,
+   "wall": 10.0,
+   "tok": {
+    "prompt": 1292,
+    "output": 259
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Blackstar HT Club 40 Mk2",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends MIDI Ch 1, PC 1 (clean); lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends MIDI Ch 1, PC 2 (clean bright); lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Press sends MIDI Ch 1, PC 3 (OD crunch); lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Press sends MIDI Ch 1, PC 4 (OD super crunch); lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Blackstar HT Club 40 Mk2",
+    "controls_mentioned": [
+     "sw1",
+     "sw2",
+     "sw3",
+     "sw4"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends MIDI Ch 1, PC 1 (clean); lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends MIDI Ch 1, PC 2 (clean bright); lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Press sends MIDI Ch 1, PC 3 (OD crunch); lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Press sends MIDI Ch 1, PC 4 (OD super crunch); lit when active."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select clean voice (PC 1), one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "voice",
+      "value": "clean",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "Clean"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select clean bright voice (PC 2), one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "voice",
+      "value": "clean_bright",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "green",
+      "label": "Clean Bright"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select OD crunch voice (PC 3), one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "voice",
+      "value": "od_crunch",
+      "member": "none",
+      "channel": 1,
+      "program": 3,
+      "colour": "orange",
+      "label": "OD Crunch"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Select OD super crunch voice (PC 4), one of four lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "voice",
+      "value": "od_super_crunch",
+      "member": "none",
+      "channel": 1,
+      "program": 4,
+      "colour": "red",
+      "label": "Super Crunch"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 24,
+    "checks": 24
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1
+  ],
+  "ccs": [],
+  "programs": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Blackstar HT Club 40 Mk2",
+  "controls_mentioned": [
+   "sw1",
+   "sw2",
+   "sw3",
+   "sw4"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends MIDI Ch 1, PC 1 (clean); lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends MIDI Ch 1, PC 2 (clean bright); lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Press sends MIDI Ch 1, PC 3 (OD crunch); lit when active."
+   },
+   {
+    "number": 4,
+    "does": "Press sends MIDI Ch 1, PC 4 (OD super crunch); lit when active."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 15.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Blackstar HT Club 40 Mk2",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "voice",
+    "type": "enum",
+    "values": [
+     "clean",
+     "clean_bright",
+     "od_crunch",
+     "od_super_crunch"
+    ],
+    "default": "clean"
+   }
+  ],
+  "groups": [
+   {
+    "id": "voice",
+    "kind": "radio",
+    "state": "voice",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "voice",
+          "prop": "active"
+         },
+         "clean"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "voice",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "voice",
+          "prop": "active"
+         },
+         "clean_bright"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "Clean Bright",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "voice",
+       "value": "clean_bright"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "voice",
+          "prop": "active"
+         },
+         "od_crunch"
+        ]
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "OD Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "voice",
+       "value": "od_crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "voice",
+          "prop": "active"
+         },
+         "od_super_crunch"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "Super Crunch",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "voice",
+       "value": "od_super_crunch"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 4
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 15.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 24,
+  "checks": 24
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 24,
+  "passed": 24,
+  "fails": []
+ },
+ "invented": []
+}

@@ -1,0 +1,1358 @@
+{
+ "case": "G065",
+ "target": "llama-student-e2b-b2-6000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 13.71,
+   "wall": 13.71,
+   "tok": {
+    "prompt": 226,
+    "output": 563
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 29.17,
+   "wall": 29.17,
+   "tok": {
+    "prompt": 1745,
+    "output": 1081
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 38.98,
+   "wall": 38.98,
+   "tok": {
+    "prompt": 1745,
+    "output": 1102
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.18,
+   "wall": 6.18,
+   "tok": {
+    "prompt": 226,
+    "output": 168
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 6.05,
+   "wall": 6.05,
+   "tok": {
+    "prompt": 276,
+    "output": 165
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.87,
+   "wall": 4.87,
+   "tok": {
+    "prompt": 1306,
+    "output": 128
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 4.91,
+   "wall": 4.91,
+   "tok": {
+    "prompt": 1306,
+    "output": 129
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "RC505 Mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "dub/play/dub"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1 records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 2,
+      "does": "Press 2 overdubs (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 3,
+      "does": "Press 3 plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 4,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 5,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 6,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 7,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 8,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 9,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 10,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 11,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 12,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "RC505 Mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "dub/play/dub"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1 records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 2,
+      "does": "Press 2 overdubs (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 3,
+      "does": "Press 3 plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 4,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 5,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 6,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 7,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 8,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 9,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 10,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 11,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 12,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Press 1 records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Press 2 overdubs (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "DUB/PLAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Press 3 plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY2"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC2"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY2"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC2"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY2"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC2"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY2"
+     }
+    },
+    "sw11": {
+     "what_it_must_do": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC2"
+     }
+    },
+    "sw12": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY2"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 2 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 12,
+    "checks": 19
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "RC505 Mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "dub/play/dub"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1 records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 2,
+      "does": "Press 2 overdubs (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 3,
+      "does": "Press 3 plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 4,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 5,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 6,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 7,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 8,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 9,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 10,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 11,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 12,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "RC505 Mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "dub/play/dub"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press 1 records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 2,
+      "does": "Press 2 overdubs (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 3,
+      "does": "Press 3 plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 4,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 5,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 6,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 7,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 8,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 9,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 10,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 11,
+      "does": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     },
+     {
+      "number": 12,
+      "does": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Press 1 records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Press 2 overdubs (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "DUB/PLAY"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Press 3 plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY 2"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC 2"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY 2"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC 2"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY 2"
+     }
+    },
+    "sw9": {
+     "what_it_must_do": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC 2"
+     }
+    },
+    "sw10": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY 2"
+     }
+    },
+    "sw11": {
+     "what_it_must_do": "Press 2 again records (REC\u2192DUB): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "REC 2"
+     }
+    },
+    "sw12": {
+     "what_it_must_do": "Press 2 again plays (DUB/PLAY): sends CC 1 value 127 on ch 14; LED purple while dubbing, other colours unused.",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 14,
+      "cc": 1,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "purple",
+      "label": "PLAY 2"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 2 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 12,
+    "checks": 19
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "rc505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "dub/play/dub"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 1, val 127, LED red while recording) \u0019 2nd press overdubs (CC 1, val 127, LED red while overdubs) \u0019 3rd press plays (CC 1, val 127, LED red while playing) \u0019 dub/play/dub cycles (CC 1, val 127 on press, LED purple while dubbing) \u0019"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "rc505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "dub/play/dub"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 1, val 127, LED red while recording) \u0019 2nd press overdubs (CC 1, val 127, LED red while overdubs) \u0019 3rd press plays (CC 1, val 127, LED red while playing) \u0019 dub/play/dub cycles (CC 1, val 127 on press, LED purple while dubbing) \u0019"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/overdub/play cycling with per-state LEDs",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "red",
+      "overdub_colour": "red",
+      "stopped_colour": "dark"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 2 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 14,
+    "checks": 19
+   }
+  },
+  {
+   "round": 3,
+   "layout": {
+    "device": "rc505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "dub/play/dub"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 1, val 127, LED red while recording) \u0019 2nd press overdubs (CC 1, val 127, LED red while overdubs) \u0019 3rd press plays (CC 1, val 127, LED red while playing) \u0019 dub/play/dub cycles (CC 1, val 127 on press, LED purple while dubbing) \u0019"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "rc505 mk2",
+    "controls_mentioned": [
+     "1st press",
+     "2nd press",
+     "3rd press",
+     "dub/play/dub"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press cycles record (CC 1, val 127, LED red while recording) \u0019 2nd press overdubs (CC 1, val 127, LED red while overdubs) \u0019 3rd press plays (CC 1, val 127, LED red while playing) \u0019 dub/play/dub cycles (CC 1, val 127 on press, LED purple while dubbing) \u0019"
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Looper rec/overdub/play cycling, LED purple while dubbing",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "looper",
+      "channel": 14,
+      "record_cc": 1,
+      "record_value": 127,
+      "play_cc": 1,
+      "play_value": 127,
+      "overdub_cc": 1,
+      "overdub_value": 127,
+      "after_record": "overdub",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "red",
+      "overdub_colour": "purple",
+      "stopped_colour": "dark"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 2 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 16,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   14
+  ],
+  "ccs": [
+   1,
+   2
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "layout_raw": {
+  "device": "rc505 mk2",
+  "controls_mentioned": [
+   "1st press",
+   "2nd press",
+   "3rd press",
+   "dub/play/dub"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press cycles record (CC 1, val 127, LED red while recording) \u0019 2nd press overdubs (CC 1, val 127, LED red while overdubs) \u0019 3rd press plays (CC 1, val 127, LED red while playing) \u0019 dub/play/dub cycles (CC 1, val 127 on press, LED purple while dubbing) \u0019"
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "layout_redone": "The request mentions 4 controls (1st press; 2nd press; 3rd press; dub/play/dub) but only 2 were listed. List every one.",
+ "picked": 0,
+ "wall": 103.9,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "RC505 Mk2",
+   "default_channel": 1
+  },
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw1",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REC",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw2",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "DUB/PLAY",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw3",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PLAY",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw4",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PLAY2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REC2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw6",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PLAY2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw7",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REC2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw8",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PLAY2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw9",
+    "kind": "switch",
+    "index": 9,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw9",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REC2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw10",
+    "kind": "switch",
+    "index": 10,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw10",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PLAY2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw11",
+    "kind": "switch",
+    "index": 11,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw11",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "REC2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw12",
+    "kind": "switch",
+    "index": 12,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw12",
+        "prop": "down"
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "PLAY2",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 14,
+        "cc": 1,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 4,
+ "model_secs": 103.9,
+ "n_calls": 7,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 12,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 12,
+  "fails": [
+   "release 1: midi want @[] got @[\"cc ch14 cc1 0\"]",
+   "release 1: midi want @[] got @[\"cc ch14 cc1 0\"]",
+   "release 1: midi want @[] got @[\"cc ch14 cc1 0\"]",
+   "release 1: midi want @[] got @[\"cc ch14 cc1 0\"]",
+   "press 2: midi want @[\"cc ch14 cc2 127\"] got @[\"cc ch14 cc1 127\"]",
+   "release 2: midi want @[] got @[\"cc ch14 cc1 0\"]",
+   "release 1: midi want @[] got @[\"cc ch14 cc1 0\"]"
+  ]
+ },
+ "invented": []
+}

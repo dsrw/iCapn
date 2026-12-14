@@ -1,0 +1,483 @@
+{
+ "case": "G006",
+ "target": "llama-student-e2b-b2-1500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 13.51,
+   "wall": 13.51,
+   "tok": {
+    "prompt": 213,
+    "output": 212
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 103.77,
+   "wall": 103.78,
+   "tok": {
+    "prompt": 1371,
+    "output": 363
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Plethora X5",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Loads board 1 via PC 0 on MIDI ch 9; lit only while board 1 is active."
+     },
+     {
+      "number": 2,
+      "does": "Loads board 2 via PC 1 on MIDI ch 9; lit only while board 2 is active."
+     },
+     {
+      "number": 3,
+      "does": "Loads board 3 via PC 2 on MIDI ch 9; lit only while board 3 is active."
+     },
+     {
+      "number": 4,
+      "does": "Loads board 4 via PC 3 on MIDI ch 9; lit only while board 4 is active."
+     },
+     {
+      "number": 5,
+      "does": "Mute-to-tune: while held sends CC 60 value 127 (tuner on), on release sends CC 60 value 0 (tuner off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Plethora X5",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Loads board 1 via PC 0 on MIDI ch 9; lit only while board 1 is active."
+     },
+     {
+      "number": 2,
+      "does": "Loads board 2 via PC 1 on MIDI ch 9; lit only while board 2 is active."
+     },
+     {
+      "number": 3,
+      "does": "Loads board 3 via PC 2 on MIDI ch 9; lit only while board 3 is active."
+     },
+     {
+      "number": 4,
+      "does": "Loads board 4 via PC 3 on MIDI ch 9; lit only while board 4 is active."
+     },
+     {
+      "number": 5,
+      "does": "Mute-to-tune: while held sends CC 60 value 127 (tuner on), on release sends CC 60 value 0 (tuner off)."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Load board 1 via PC 0, lit only while board 1 is active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "board",
+      "value": "board_1",
+      "member": "none",
+      "channel": 9,
+      "program": 0,
+      "colour": "red",
+      "label": "BOARD 1"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Load board 2 via PC 1, lit only while board 2 is active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "board",
+      "value": "board_2",
+      "member": "none",
+      "channel": 9,
+      "program": 1,
+      "colour": "green",
+      "label": "BOARD 2"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Load board 3 via PC 2, lit only while board 3 is active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "board",
+      "value": "board_3",
+      "member": "none",
+      "channel": 9,
+      "program": 2,
+      "colour": "blue",
+      "label": "BOARD 3"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Load board 4 via PC 3, lit only while board 4 is active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "board",
+      "value": "board_4",
+      "member": "none",
+      "channel": 9,
+      "program": 3,
+      "colour": "purple",
+      "label": "BOARD 4"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Mute-to-tune: while held CC 60 value 127, on release CC 60 value 0",
+     "pattern": {
+      "pattern": "momentary_cc",
+      "channel": 9,
+      "cc": 60,
+      "on_value": 127,
+      "off_value": 0,
+      "colour": "yellow",
+      "label": "TUNER"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 26,
+    "checks": 26
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   60
+  ],
+  "programs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "release_ok": true
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Plethora X5",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Loads board 1 via PC 0 on MIDI ch 9; lit only while board 1 is active."
+   },
+   {
+    "number": 2,
+    "does": "Loads board 2 via PC 1 on MIDI ch 9; lit only while board 2 is active."
+   },
+   {
+    "number": 3,
+    "does": "Loads board 3 via PC 2 on MIDI ch 9; lit only while board 3 is active."
+   },
+   {
+    "number": 4,
+    "does": "Loads board 4 via PC 3 on MIDI ch 9; lit only while board 4 is active."
+   },
+   {
+    "number": 5,
+    "does": "Mute-to-tune: while held sends CC 60 value 127 (tuner on), on release sends CC 60 value 0 (tuner off)."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 117.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Plethora X5",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "board",
+    "type": "enum",
+    "values": [
+     "board_1",
+     "board_2",
+     "board_3",
+     "board_4"
+    ],
+    "default": "board_1"
+   }
+  ],
+  "groups": [
+   {
+    "id": "board",
+    "kind": "radio",
+    "state": "board",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "board",
+          "prop": "active"
+         },
+         "board_1"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "BOARD 1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "board",
+       "value": "board_1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "board",
+          "prop": "active"
+         },
+         "board_2"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "BOARD 2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "board",
+       "value": "board_2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "board",
+          "prop": "active"
+         },
+         "board_3"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "BOARD 3",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "board",
+       "value": "board_3"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "board",
+          "prop": "active"
+         },
+         "board_4"
+        ]
+       },
+       "then": "800080"
+      }
+     ],
+     "else": "100010"
+    },
+    "label": "BOARD 4",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "board",
+       "value": "board_4"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "ctl": "sw5",
+        "prop": "down"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "TUNER",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 60,
+        "value": 127
+       }
+      }
+     ],
+     "release": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 9,
+        "cc": 60,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 117.3,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 26,
+  "checks": 26
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 26,
+  "passed": 26,
+  "fails": []
+ },
+ "invented": []
+}

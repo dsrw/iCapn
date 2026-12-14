@@ -1,0 +1,373 @@
+{
+ "case": "G016",
+ "target": "llama-student-e2b-b2-3000",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.45,
+   "wall": 3.45,
+   "tok": {
+    "prompt": 227,
+    "output": 137
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 3.55,
+   "wall": 3.55,
+   "tok": {
+    "prompt": 271,
+    "output": 140
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.79,
+   "wall": 6.79,
+   "tok": {
+    "prompt": 1303,
+    "output": 237
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Splawn Quickrod",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "LED on switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles Clean -> Crunch -> Lead -> Crunch -> Lead -> Crunch... on MIDI channel 5 via CC 15: Clean = 0, Crunch = 1, Lead = 2; starts on Clean; LED green on Clean, orange on Crunch, red on Lead."
+     },
+     {
+      "number": 2,
+      "does": "Jumps straight back to Clean on MIDI channel 5 via CC 15 value 0; LED on switch 1 is green on Clean."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Splawn Quickrod",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "LED on switch 1"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Cycles Clean -> Crunch -> Lead -> Crunch -> Lead -> Crunch... on MIDI channel 5 via CC 15: Clean = 0, Crunch = 1, Lead = 2; starts on Clean; LED green on Clean, orange on Crunch, red on Lead."
+     },
+     {
+      "number": 2,
+      "does": "Jumps straight back to Clean on MIDI channel 5 via CC 15 value 0; LED on switch 1 is green on Clean."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Cycles Clean -> Crunch -> Lead -> Crunch -> Lead... on CC 15",
+     "pattern": {
+      "pattern": "state_machine",
+      "selector": "splawn_select",
+      "transitions": [
+       {
+        "from": "clean",
+        "to": "crunch",
+        "channel": 5,
+        "cc": 15,
+        "cc_value": 1
+       },
+       {
+        "from": "crunch",
+        "to": "lead",
+        "channel": 5,
+        "cc": 15,
+        "cc_value": 2
+       },
+       {
+        "from": "lead",
+        "to": "crunch",
+        "channel": 5,
+        "cc": 15,
+        "cc_value": 1
+       }
+      ],
+      "looks": [
+       {
+        "value": "clean",
+        "colour": "green",
+        "label": "Clean"
+       },
+       {
+        "value": "crunch",
+        "colour": "orange",
+        "label": "Crunch"
+       },
+       {
+        "value": "lead",
+        "colour": "red",
+        "label": "Lead"
+       }
+      ],
+      "release_value": -1
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Jumps straight back to Clean on CC 15 value 0",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "splawn_select",
+      "value": "clean",
+      "channel": 5,
+      "cc": 15,
+      "cc_value": 0,
+      "colour": "green",
+      "label": "Reset"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 19,
+    "checks": 19
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   5
+  ],
+  "ccs": [
+   15
+  ],
+  "programs": [],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_redone": "The request mentions 3 controls (Switch 1; Switch 2; LED on switch 1) but only 2 were listed. List every one.",
+ "layout_raw": {
+  "device": "Splawn Quickrod",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "LED on switch 1"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Cycles Clean -> Crunch -> Lead -> Crunch -> Lead -> Crunch... on MIDI channel 5 via CC 15: Clean = 0, Crunch = 1, Lead = 2; starts on Clean; LED green on Clean, orange on Crunch, red on Lead."
+   },
+   {
+    "number": 2,
+    "does": "Jumps straight back to Clean on MIDI channel 5 via CC 15 value 0; LED on switch 1 is green on Clean."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 13.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Splawn Quickrod",
+   "default_channel": 1
+  },
+  "state": [
+   {
+    "id": "splawn_select",
+    "type": "enum",
+    "values": [
+     "clean",
+     "crunch",
+     "lead"
+    ],
+    "default": "clean"
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "match": {
+      "get": "splawn_select"
+     },
+     "cases": {
+      "clean": "00FF00",
+      "crunch": "FF8000",
+      "lead": "FF0000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "splawn_select"
+     },
+     "cases": {
+      "clean": "Clean",
+      "crunch": "Crunch",
+      "lead": "Lead"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "splawn_select"
+         },
+         "clean"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "splawn_select",
+         "value": "crunch"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 15,
+          "value": 1
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "splawn_select"
+           },
+           "crunch"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "splawn_select",
+           "value": "lead"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 5,
+            "cc": 15,
+            "value": 2
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "splawn_select"
+             },
+             "lead"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "splawn_select",
+             "value": "crunch"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 5,
+              "cc": 15,
+              "value": 1
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": "00FF00",
+    "label": "Reset",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "splawn_select",
+       "value": "clean"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 15,
+        "value": 0
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 13.8,
+ "n_calls": 3,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 19,
+  "checks": 19
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 19,
+  "passed": 19,
+  "fails": []
+ },
+ "invented": []
+}

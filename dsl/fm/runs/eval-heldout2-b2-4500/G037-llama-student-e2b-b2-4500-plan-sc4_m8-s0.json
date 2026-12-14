@@ -1,0 +1,363 @@
+{
+ "case": "G037",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 4.72,
+   "wall": 4.72,
+   "tok": {
+    "prompt": 214,
+    "output": 149
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 6.51,
+   "wall": 6.51,
+   "tok": {
+    "prompt": 1291,
+    "output": 178
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "Line 6 Catalyst 100",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on MIDI ch 9 (channel A) and sends CC25 value 0 on ch 9 to engage boost; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on MIDI ch 9 (channel B) and sends CC25 value 127 on ch 9 to bypass boost; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles reverb on/off via bypass ch 9 CC26."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "Line 6 Catalyst 100",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends PC 0 on MIDI ch 9 (channel A) and sends CC25 value 0 on ch 9 to engage boost; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Press sends PC 1 on MIDI ch 9 (channel B) and sends CC25 value 127 on ch 9 to bypass boost; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Press toggles reverb on/off via bypass ch 9 CC26."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select channel A (PC 0), boost on, reverb off, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "a",
+      "member": "none",
+      "channel": 9,
+      "program": 0,
+      "colour": "red",
+      "label": "A"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select channel B (PC 1), boost off, reverb off, lit when active",
+     "pattern": {
+      "pattern": "choose",
+      "group": "channel",
+      "value": "b",
+      "member": "none",
+      "channel": 9,
+      "program": 1,
+      "colour": "green",
+      "label": "B"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Toggle reverb on/off via bypass CC26",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "reverb",
+      "colour": "blue",
+      "label": "Reverb"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 14,
+    "checks": 17
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   9
+  ],
+  "ccs": [
+   25,
+   26
+  ],
+  "programs": [
+   0,
+   1
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  0
+ ],
+ "layout_raw": {
+  "device": "Line 6 Catalyst 100",
+  "controls_mentioned": [
+   "Switch 1",
+   "Switch 2",
+   "Switch 3"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Press sends PC 0 on MIDI ch 9 (channel A) and sends CC25 value 0 on ch 9 to engage boost; lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Press sends PC 1 on MIDI ch 9 (channel B) and sends CC25 value 127 on ch 9 to bypass boost; lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Press toggles reverb on/off via bypass ch 9 CC26."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 0,
+ "wall": 11.3,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "Line 6 Catalyst 100",
+   "default_channel": 1
+  },
+  "bindings": {
+   "boost": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 25
+    },
+    "state": "boost_on"
+   },
+   "reverb": {
+    "bypass": {
+     "type": "cc",
+     "channel": 9,
+     "cc": 26
+    },
+    "state": "reverb_on"
+   }
+  },
+  "state": [
+   {
+    "id": "boost_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "reverb_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "channel",
+    "type": "enum",
+    "values": [
+     "a",
+     "b"
+    ],
+    "default": "a"
+   }
+  ],
+  "groups": [
+   {
+    "id": "channel",
+    "kind": "radio",
+    "state": "channel",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "a"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "A",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "a"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "channel",
+          "prop": "active"
+         },
+         "b"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "B",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "channel",
+       "value": "b"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 9,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "reverb_on"
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "Reverb",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "reverb_on"
+      },
+      {
+       "op": "effect",
+       "ref": "reverb",
+       "on": {
+        "get": "reverb_on"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 1,
+ "model_secs": 11.2,
+ "n_calls": 2,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 14,
+  "checks": 17
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 17,
+  "passed": 14,
+  "fails": [
+   "press 2: midi want @[\"cc ch9 cc25 0\", \"pc ch9 prog1\"] got @[\"pc ch9 prog1\"]",
+   "press 1: midi want @[\"cc ch9 cc25 127\", \"pc ch9 prog0\"] got @[\"pc ch9 prog0\"]",
+   "press 2: midi want @[\"cc ch9 cc25 0\", \"pc ch9 prog1\"] got @[\"pc ch9 prog1\"]"
+  ]
+ },
+ "invented": []
+}

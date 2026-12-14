@@ -1,0 +1,1273 @@
+{
+ "case": "G084",
+ "target": "llama-student-e2b-b2-4500",
+ "mode": "plan+sc4/m8",
+ "seed": 0,
+ "calls": [
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 10.34,
+   "wall": 10.34,
+   "tok": {
+    "prompt": 306,
+    "output": 325
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 19.26,
+   "wall": 19.26,
+   "tok": {
+    "prompt": 1572,
+    "output": 565
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 22.44,
+   "wall": 22.44,
+   "tok": {
+    "prompt": 1572,
+    "output": 581
+   },
+   "error": null
+  },
+  {
+   "id": "layout",
+   "ok": true,
+   "secs": 11.12,
+   "wall": 11.12,
+   "tok": {
+    "prompt": 306,
+    "output": 277
+   },
+   "error": null
+  },
+  {
+   "id": "plan",
+   "ok": true,
+   "secs": 21.52,
+   "wall": 21.52,
+   "tok": {
+    "prompt": 1523,
+    "output": 561
+   },
+   "error": null
+  }
+ ],
+ "rounds": [
+  {
+   "round": 0,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 0 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 1 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 2 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Helix drive on/off via bypass ch1 CC51."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles DD-500 on/off via bypass ch5 CC79."
+     },
+     {
+      "number": 6,
+      "does": "Press sends DD-500 tap tempo on channel 5 CC80 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Press sends DD-500 phrase looper on channel 5 CC81 value 127 each press; the DD-500 steps it itself (record, play, overdub, play...) and the LED should follow."
+     },
+     {
+      "number": 8,
+      "does": "Press stops the DD-500 via bypass ch5 CC80 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 0 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 1 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 2 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Helix drive on/off via bypass ch1 CC51."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles DD-500 on/off via bypass ch5 CC79."
+     },
+     {
+      "number": 6,
+      "does": "Press sends DD-500 tap tempo on channel 5 CC80 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Press sends DD-500 phrase looper on channel 5 CC81 value 127 each press; the DD-500 steps it itself (record, play, overdub, play...) and the LED should follow."
+     },
+     {
+      "number": 8,
+      "does": "Press stops the DD-500 via bypass ch5 CC80 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Helix preset PC 0, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "0",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Helix preset PC 1, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Helix preset PC 2, lit when chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Helix drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle DD-500 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dd500",
+      "colour": "orange",
+      "label": "DD-500"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send DD-500 tap tempo CC80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "DD-500 phrase looper: record/play/overdub on one switch, LED follows",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "dd500_looper",
+      "channel": 5,
+      "record_cc": 81,
+      "record_value": 127,
+      "play_cc": 81,
+      "play_value": 127,
+      "overdub_cc": 81,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Stop the DD-500 via CC80 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "dd500_looper",
+      "value": "stopped",
+      "channel": 5,
+      "cc": 80,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 82 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 35,
+    "checks": 36
+   }
+  },
+  {
+   "round": 1,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 0 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 1 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 2 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Helix drive on/off via bypass ch1 CC51."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles DD-500 on/off via bypass ch5 CC79."
+     },
+     {
+      "number": 6,
+      "does": "Press sends DD-500 tap tempo on channel 5 CC80 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Press sends DD-500 phrase looper on channel 5 CC81 value 127 each press; the DD-500 steps it itself (record, play, overdub, play...) and the LED should follow."
+     },
+     {
+      "number": 8,
+      "does": "Press stops the DD-500 via bypass ch5 CC80 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "Switch 1",
+     "Switch 2",
+     "Switch 3",
+     "Switch 4",
+     "Switch 5",
+     "Switch 6",
+     "Switch 7",
+     "Switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Press sends Helix preset PC 0 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 2,
+      "does": "Press sends Helix preset PC 1 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 3,
+      "does": "Press sends Helix preset PC 2 on channel 1; lit when active (one of switches 1-3 lit at a time)."
+     },
+     {
+      "number": 4,
+      "does": "Press toggles Helix drive on/off via bypass ch1 CC51."
+     },
+     {
+      "number": 5,
+      "does": "Press toggles DD-500 on/off via bypass ch5 CC79."
+     },
+     {
+      "number": 6,
+      "does": "Press sends DD-500 tap tempo on channel 5 CC80 value 127."
+     },
+     {
+      "number": 7,
+      "does": "Press sends DD-500 phrase looper on channel 5 CC81 value 127 each press; the DD-500 steps it itself (record, play, overdub, play...) and the LED should follow."
+     },
+     {
+      "number": 8,
+      "does": "Press stops the DD-500 via bypass ch5 CC80 value 127."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Helix preset PC 0, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "pc0",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Helix preset PC 1, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "pc1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Helix preset PC 2, lit while chosen",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "pc2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Helix drive on/off via bypass CC51",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "orange",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle DD-500 on/off via bypass CC79",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dd500",
+      "colour": "yellow",
+      "label": "DD-500"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send DD-500 tap tempo CC80 value 127",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "Send DD-500 phrase looper CC81 value 127 each press, LED follows",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "dd500_looper",
+      "channel": 5,
+      "record_cc": 81,
+      "record_value": 127,
+      "play_cc": 81,
+      "play_value": 127,
+      "overdub_cc": 81,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Stop the DD-500 via bypass CC80 value 127",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "dd500_looper",
+      "value": "stopped",
+      "channel": 5,
+      "cc": 80,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [
+    "the request mentions CC 82 but nothing uses it"
+   ],
+   "behaviour": {
+    "passed": 35,
+    "checks": 36
+   }
+  },
+  {
+   "round": 2,
+   "layout": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Helix preset PC 0 on channel 1; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Sends Helix preset PC 1 on channel 1; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Sends Helix preset PC 2 on channel 1; lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Helix drive on/off via bypass ch1 CC51."
+     },
+     {
+      "number": 5,
+      "does": "Toggles DD-500 on/off via bypass ch5 CC79."
+     },
+     {
+      "number": 6,
+      "does": "Sends DD-500 tap tempo: CC80 value 127 on channel 5."
+     },
+     {
+      "number": 7,
+      "does": "Sends DD-500 phrase looper on CC81 value 127 each press; the DD-500 itself steps record/play/overdub... and the LED follows."
+     },
+     {
+      "number": 8,
+      "does": "Stops DD-500: CC82 value 127 on channel 5 while held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "layout_raw": {
+    "device": "MIDI foot controller",
+    "controls_mentioned": [
+     "switch 1",
+     "switch 2",
+     "switch 3",
+     "switch 4",
+     "switch 5",
+     "switch 6",
+     "switch 7",
+     "switch 8"
+    ],
+    "switches": [
+     {
+      "number": 1,
+      "does": "Sends Helix preset PC 0 on channel 1; lit when active."
+     },
+     {
+      "number": 2,
+      "does": "Sends Helix preset PC 1 on channel 1; lit when active."
+     },
+     {
+      "number": 3,
+      "does": "Sends Helix preset PC 2 on channel 1; lit when active."
+     },
+     {
+      "number": 4,
+      "does": "Toggles Helix drive on/off via bypass ch1 CC51."
+     },
+     {
+      "number": 5,
+      "does": "Toggles DD-500 on/off via bypass ch5 CC79."
+     },
+     {
+      "number": 6,
+      "does": "Sends DD-500 tap tempo: CC80 value 127 on channel 5."
+     },
+     {
+      "number": 7,
+      "does": "Sends DD-500 phrase looper on CC81 value 127 each press; the DD-500 itself steps record/play/overdub... and the LED follows."
+     },
+     {
+      "number": 8,
+      "does": "Stops DD-500: CC82 value 127 on channel 5 while held."
+     }
+    ],
+    "pedals": [],
+    "param_edit": false
+   },
+   "plan": {
+    "sw1": {
+     "what_it_must_do": "Select Helix preset PC 0, one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "0",
+      "member": "none",
+      "channel": 1,
+      "program": 0,
+      "colour": "red",
+      "label": "PC0"
+     }
+    },
+    "sw2": {
+     "what_it_must_do": "Select Helix preset PC 1, one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "1",
+      "member": "none",
+      "channel": 1,
+      "program": 1,
+      "colour": "green",
+      "label": "PC1"
+     }
+    },
+    "sw3": {
+     "what_it_must_do": "Select Helix preset PC 2, one lit",
+     "pattern": {
+      "pattern": "choose",
+      "group": "helix_preset",
+      "value": "2",
+      "member": "none",
+      "channel": 1,
+      "program": 2,
+      "colour": "blue",
+      "label": "PC2"
+     }
+    },
+    "sw4": {
+     "what_it_must_do": "Toggle Helix drive on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "drive",
+      "colour": "yellow",
+      "label": "DRIVE"
+     }
+    },
+    "sw5": {
+     "what_it_must_do": "Toggle DD-500 on/off",
+     "pattern": {
+      "pattern": "toggle_effect",
+      "effect": "dd500",
+      "colour": "orange",
+      "label": "DD-500"
+     }
+    },
+    "sw6": {
+     "what_it_must_do": "Send DD-500 tap tempo CC80 value 127 on press",
+     "pattern": {
+      "pattern": "send_on_press",
+      "channel": 5,
+      "cc": 80,
+      "value": 127,
+      "release_value": -1,
+      "colour": "white",
+      "label": "TAP"
+     }
+    },
+    "sw7": {
+     "what_it_must_do": "DD-500 phrase looper: CC81 value 127 each press",
+     "pattern": {
+      "pattern": "looper",
+      "selector": "dd500_phrase",
+      "channel": 5,
+      "record_cc": 81,
+      "record_value": 127,
+      "play_cc": 81,
+      "play_value": 127,
+      "overdub_cc": 81,
+      "overdub_value": 127,
+      "after_record": "play",
+      "release_value": -1,
+      "record_colour": "red",
+      "play_colour": "green",
+      "overdub_colour": "amber",
+      "stopped_colour": "dark"
+     }
+    },
+    "sw8": {
+     "what_it_must_do": "Stop DD-500: CC82 value 127 while held",
+     "pattern": {
+      "pattern": "set_value",
+      "selector": "dd500_phrase",
+      "value": "stopped",
+      "channel": 5,
+      "cc": 82,
+      "cc_value": 127,
+      "colour": "red",
+      "label": "STOP"
+     }
+    }
+   },
+   "errors": [],
+   "selfcheck": [],
+   "behaviour": {
+    "passed": 36,
+    "checks": 36
+   }
+  },
+  {
+   "round": "picked"
+  }
+ ],
+ "facts": {
+  "channels": [
+   1,
+   5
+  ],
+  "ccs": [
+   51,
+   79,
+   80,
+   81,
+   82
+  ],
+  "programs": [
+   0,
+   1,
+   2
+  ],
+  "release_ok": false
+ },
+ "selfcheck": [
+  1,
+  1,
+  0
+ ],
+ "layout_raw": {
+  "device": "MIDI foot controller",
+  "controls_mentioned": [
+   "switch 1",
+   "switch 2",
+   "switch 3",
+   "switch 4",
+   "switch 5",
+   "switch 6",
+   "switch 7",
+   "switch 8"
+  ],
+  "switches": [
+   {
+    "number": 1,
+    "does": "Sends Helix preset PC 0 on channel 1; lit when active."
+   },
+   {
+    "number": 2,
+    "does": "Sends Helix preset PC 1 on channel 1; lit when active."
+   },
+   {
+    "number": 3,
+    "does": "Sends Helix preset PC 2 on channel 1; lit when active."
+   },
+   {
+    "number": 4,
+    "does": "Toggles Helix drive on/off via bypass ch1 CC51."
+   },
+   {
+    "number": 5,
+    "does": "Toggles DD-500 on/off via bypass ch5 CC79."
+   },
+   {
+    "number": 6,
+    "does": "Sends DD-500 tap tempo: CC80 value 127 on channel 5."
+   },
+   {
+    "number": 7,
+    "does": "Sends DD-500 phrase looper on CC81 value 127 each press; the DD-500 itself steps record/play/overdub... and the LED follows."
+   },
+   {
+    "number": 8,
+    "does": "Stops DD-500: CC82 value 127 on channel 5 while held."
+   }
+  ],
+  "pedals": [],
+  "param_edit": false
+ },
+ "picked": 2,
+ "wall": 84.8,
+ "tree": {
+  "icapn_dsl": "0.1",
+  "device": {
+   "name": "MIDI foot controller",
+   "default_channel": 1
+  },
+  "bindings": {
+   "drive": {
+    "bypass": {
+     "type": "cc",
+     "channel": 1,
+     "cc": 51
+    },
+    "state": "drive_on"
+   },
+   "dd500": {
+    "bypass": {
+     "type": "cc",
+     "channel": 5,
+     "cc": 79
+    },
+    "state": "dd500_on"
+   }
+  },
+  "state": [
+   {
+    "id": "drive_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dd500_on",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "id": "dd500_phrase",
+    "type": "enum",
+    "values": [
+     "empty",
+     "recording",
+     "playing",
+     "overdubbing",
+     "stopped"
+    ],
+    "default": "empty"
+   },
+   {
+    "id": "helix_preset",
+    "type": "enum",
+    "values": [
+     "0",
+     "1",
+     "2"
+    ],
+    "default": "0"
+   }
+  ],
+  "groups": [
+   {
+    "id": "helix_preset",
+    "kind": "radio",
+    "state": "helix_preset",
+    "min_active": 1,
+    "max_active": 1
+   }
+  ],
+  "controls": [
+   {
+    "id": "sw1",
+    "kind": "switch",
+    "index": 1,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "0"
+        ]
+       },
+       "then": "FF0000"
+      }
+     ],
+     "else": "1F0000"
+    },
+    "label": "PC0",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "0"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw2",
+    "kind": "switch",
+    "index": 2,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "1"
+        ]
+       },
+       "then": "00FF00"
+      }
+     ],
+     "else": "001F00"
+    },
+    "label": "PC1",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "1"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw3",
+    "kind": "switch",
+    "index": 3,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "eq": [
+         {
+          "group": "helix_preset",
+          "prop": "active"
+         },
+         "2"
+        ]
+       },
+       "then": "0000FF"
+      }
+     ],
+     "else": "00001F"
+    },
+    "label": "PC2",
+    "on": {
+     "press": [
+      {
+       "op": "select",
+       "group": "helix_preset",
+       "value": "2"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "pc",
+        "channel": 1,
+        "program": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw4",
+    "kind": "switch",
+    "index": 4,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "drive_on"
+       },
+       "then": "FFEE33"
+      }
+     ],
+     "else": "1F1D06"
+    },
+    "label": "DRIVE",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "drive_on"
+      },
+      {
+       "op": "effect",
+       "ref": "drive",
+       "on": {
+        "get": "drive_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw5",
+    "kind": "switch",
+    "index": 5,
+    "color": {
+     "cond": [
+      {
+       "when": {
+        "get": "dd500_on"
+       },
+       "then": "FF8000"
+      }
+     ],
+     "else": "1F1000"
+    },
+    "label": "DD-500",
+    "on": {
+     "press": [
+      {
+       "op": "toggle",
+       "target": "dd500_on"
+      },
+      {
+       "op": "effect",
+       "ref": "dd500",
+       "on": {
+        "get": "dd500_on"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw6",
+    "kind": "switch",
+    "index": 6,
+    "color": "FFFFFF",
+    "label": "TAP",
+    "on": {
+     "press": [
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 80,
+        "value": 127
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw7",
+    "kind": "switch",
+    "index": 7,
+    "color": {
+     "match": {
+      "get": "dd500_phrase"
+     },
+     "cases": {
+      "recording": "FF0000",
+      "playing": "00FF00",
+      "overdubbing": "FFA000",
+      "stopped": "000000"
+     },
+     "else": "000000"
+    },
+    "label": {
+     "match": {
+      "get": "dd500_phrase"
+     },
+     "cases": {
+      "empty": "EMPTY",
+      "recording": "REC",
+      "playing": "PLAY",
+      "overdubbing": "DUB",
+      "stopped": "STOP"
+     }
+    },
+    "on": {
+     "press": [
+      {
+       "op": "if",
+       "cond": {
+        "eq": [
+         {
+          "get": "dd500_phrase"
+         },
+         "empty"
+        ]
+       },
+       "then": [
+        {
+         "op": "set",
+         "target": "dd500_phrase",
+         "value": "recording"
+        },
+        {
+         "op": "send",
+         "midi": {
+          "type": "cc",
+          "channel": 5,
+          "cc": 81,
+          "value": 127
+         }
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "get": "dd500_phrase"
+           },
+           "recording"
+          ]
+         },
+         "then": [
+          {
+           "op": "set",
+           "target": "dd500_phrase",
+           "value": "playing"
+          },
+          {
+           "op": "send",
+           "midi": {
+            "type": "cc",
+            "channel": 5,
+            "cc": 81,
+            "value": 127
+           }
+          }
+         ],
+         "else": [
+          {
+           "op": "if",
+           "cond": {
+            "eq": [
+             {
+              "get": "dd500_phrase"
+             },
+             "playing"
+            ]
+           },
+           "then": [
+            {
+             "op": "set",
+             "target": "dd500_phrase",
+             "value": "overdubbing"
+            },
+            {
+             "op": "send",
+             "midi": {
+              "type": "cc",
+              "channel": 5,
+              "cc": 81,
+              "value": 127
+             }
+            }
+           ],
+           "else": [
+            {
+             "op": "if",
+             "cond": {
+              "eq": [
+               {
+                "get": "dd500_phrase"
+               },
+               "overdubbing"
+              ]
+             },
+             "then": [
+              {
+               "op": "set",
+               "target": "dd500_phrase",
+               "value": "playing"
+              },
+              {
+               "op": "send",
+               "midi": {
+                "type": "cc",
+                "channel": 5,
+                "cc": 81,
+                "value": 127
+               }
+              }
+             ],
+             "else": [
+              {
+               "op": "if",
+               "cond": {
+                "eq": [
+                 {
+                  "get": "dd500_phrase"
+                 },
+                 "stopped"
+                ]
+               },
+               "then": [
+                {
+                 "op": "set",
+                 "target": "dd500_phrase",
+                 "value": "playing"
+                },
+                {
+                 "op": "send",
+                 "midi": {
+                  "type": "cc",
+                  "channel": 5,
+                  "cc": 81,
+                  "value": 127
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "sw8",
+    "kind": "switch",
+    "index": 8,
+    "color": "FF0000",
+    "label": "STOP",
+    "on": {
+     "press": [
+      {
+       "op": "set",
+       "target": "dd500_phrase",
+       "value": "stopped"
+      },
+      {
+       "op": "send",
+       "midi": {
+        "type": "cc",
+        "channel": 5,
+        "cc": 82,
+        "value": 127
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "valid_first": true,
+ "valid_final": true,
+ "repairs": 3,
+ "model_secs": 84.7,
+ "n_calls": 5,
+ "network": false,
+ "net_wait": 0,
+ "first_try": {
+  "passed": 35,
+  "checks": 36
+ },
+ "overflow": false,
+ "behaviour": {
+  "checks": 36,
+  "passed": 36,
+  "fails": []
+ },
+ "invented": []
+}
