@@ -6,7 +6,8 @@
 #
 # This builds the Nim emulator (nemu/build.sh -> ../build/nemu.wasm; it needs the
 # wasm toolchain, see sim/README.md), embeds it and the uf2 as base64
-# (web/nemu-data.mjs, web/uf2-data.mjs) and bundles the driver into a single
+# (web/nemu-data.mjs, web/uf2-data.mjs), builds the host engine (host/build.sh
+# -> ../build/host.wasm, embedded as web/host-data.mjs: ?engine=host) and bundles the driver into a single
 # self-contained IIFE, then builds the page itself
 # (web/sim_page.nim -> web/sim.js, with the shared pedal from ../web/pedal).
 # The generated files are gitignored; re-run this after rebuilding the firmware
@@ -28,6 +29,9 @@ echo ">> the Nim emulator -> ../build/nemu.wasm"
 nemu/build.sh
 echo ">> embedding it -> web/nemu-data.mjs"
 node --input-type=module -e "import{readFileSync,writeFileSync}from'fs';writeFileSync('web/nemu-data.mjs','export const NEMU_WASM_B64 = \"'+readFileSync('../build/nemu.wasm').toString('base64')+'\";\n')"
+
+echo ">> the host engine (the firmware built to wasm) -> ../build/host.wasm, web/host-data.mjs"
+host/build.sh
 
 echo ">> bundling -> web/sim.bundle.js"
 node_modules/.bin/esbuild web/sim-entry.mjs --bundle --format=iife --platform=browser --outfile=web/sim.bundle.js

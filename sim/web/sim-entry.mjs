@@ -10,24 +10,32 @@
 // MAX_DEBT_MS is dropped rather than replayed, so the sim never "catches up" in a
 // burst after a stall (or a backgrounded tab).
 //
-// Engine: the Nim emulator (../nemu, built to wasm and embedded by build.sh).
-// Dual-core (the firmware's core1 emulated too, as on silicon): the `dual`
-// option, else the page's URL (?dual=1 or ?dual=0: the sim page, the editor's
-// Play), else DUAL_DEFAULT.
+// Engine: the Nim emulator (../nemu, built to wasm and embedded by build.sh)
+// running the firmware's uf2, or the host engine (../host: the firmware's own
+// code built to wasm, no CPU emulated; any board, not only an RP2040's). The
+// `engine` option ('nemu' or 'host'), else the page's URL (?engine=host: the
+// sim page, the editor's Play), else ENGINE_DEFAULT.
+// Dual-core (the emulator only: the firmware's core1 emulated too, as on
+// silicon): the `dual` option, else the URL (?dual=1 or ?dual=0), else
+// DUAL_DEFAULT.
 
 import { NemuCore } from '../nemu/nemu-core.mjs';
+import { HostCore } from '../host/host-core.mjs';
 import { UF2_B64 } from './uf2-data.mjs';
 import { NEMU_WASM_B64 } from './nemu-data.mjs';
+import { HOST_WASM_B64 } from './host-data.mjs';
 
+export const ENGINE_DEFAULT = 'nemu';
 export const DUAL_DEFAULT = true;    // not slower than one core (bench_dual.sh), and as on silicon
 const FRAME_BUDGET_MS = 12;   // max emulation CPU per animation frame
 const MAX_DEBT_MS = 100;      // max emulated-time lag carried between frames
 
+const urlParam = (name) => {
+  try { return new URLSearchParams(globalThis.location?.search ?? '').get(name) ?? undefined; } catch { return undefined; }
+};
 function dualFromUrl() {
-  try {
-    const v = new URLSearchParams(globalThis.location?.search ?? '').get('dual');
-    return v === null ? undefined : v !== '0' && v !== 'false';
-  } catch { return undefined; }
+  const v = urlParam('dual');
+  return v === undefined ? undefined : v !== '0' && v !== 'false';
 }
 
 function b64ToBytes(b64) {
@@ -49,13 +57,13 @@ class FrameView {
   set dirty(v) { this._dirty = v; }
 }
 
-const simClass = (Engine) => class extends Engine {
-  constructor({ imageData, onLeds, uf2, store, nemu, dual, quantum } = {}) {
-    // The emulator decodes the display itself; `lcd` copies its frame into the
+// `engineOptions`: the engine's constructor options from the page's.
+const simClass = (Engine, engineOptions) => class extends Engine {
+  constructor(options = {}) {
+    // The engine decodes the display itself; `lcd` copies its frame into the
     // page's ImageData when the page asks whether it changed (`lcd.dirty`).
-    super({ uf2: uf2 ?? b64ToBytes(UF2_B64), lcd: null, onLeds, store, nemu, lcdDirect: true,
-            dual: dual ?? dualFromUrl() ?? DUAL_DEFAULT, quantum });
-    this.lcd = new FrameView(this, imageData);
+    super(engineOptions(options));
+    this.lcd = new FrameView(this, options.imageData);
     this._raf = null;
     this._lastWall = 0;
     this._debtMs = 0;
@@ -118,18 +126,30 @@ const simClass = (Engine) => class extends Engine {
     return r;
   }
   stats() {
-    const s = { instrs: this.instrs, emuMs: Math.round(this.emuMs()), dual: this.dual };
+    const s = { engine: this.engine ?? 'nemu', instrs: this.instrs, emuMs: Math.round(this.emuMs()), dual: this.dual };
     if (this.dual) s.coreInstrs = this.coreInstrs();
     return s;
   }
 };
 
-const IcapSimNemu = simClass(NemuCore);
-let nemuModule = null;
+const IcapSimNemu = simClass(NemuCore, ({ onLeds, uf2, store, nemu, dual, quantum }) => ({
+  uf2: uf2 ?? b64ToBytes(UF2_B64), lcd: null, onLeds, store, nemu, lcdDirect: true,
+  dual: dual ?? dualFromUrl() ?? DUAL_DEFAULT, quantum }));
+const IcapSimHost = simClass(HostCore, ({ onLeds, store, host, board }) => ({
+  host, lcdDirect: true, onLeds, store, board: board ?? urlParam('board') ?? '' }));
+let nemuModule = null, hostModule = null;
 
-// `new IcapSim(options)`: a sim on the Nim emulator. `options.nemu` may be a
-// WebAssembly.Module compiled elsewhere; else the embedded one is compiled here.
+// `new IcapSim(options)`: a sim on the Nim emulator, or with `engine: 'host'`
+// (or ?engine=host) on the host engine. `options.nemu` / `options.host` may be
+// a WebAssembly.Module compiled elsewhere; else the embedded one is compiled
+// here. The host engine also takes `board` (or ?board=): 'std10', 'diy', ...
 export function IcapSim(options = {}) {
+  const engine = options.engine ?? urlParam('engine') ?? ENGINE_DEFAULT;
+  if (engine === 'host') {
+    if (options.host) return new IcapSimHost(options);
+    hostModule ??= new WebAssembly.Module(b64ToBytes(HOST_WASM_B64));
+    return new IcapSimHost({ ...options, host: hostModule });
+  }
   if (options.nemu) return new IcapSimNemu(options);
   nemuModule ??= new WebAssembly.Module(b64ToBytes(NEMU_WASM_B64));
   return new IcapSimNemu({ ...options, nemu: nemuModule });
