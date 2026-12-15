@@ -121,8 +121,8 @@ proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
 proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
   importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch((e) => s.onError && s.onError(e)))(#, #, #, #)".}
 proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch((e) => s.onError && s.onError(e)))(#)".}
-proc link_send_midi(s: JsSim, msgs: seq[seq[int]], output: cstring) {.
-  importjs: "((s, m, o) => s.link && s.link.sendMidi(m, o).catch((e) => s.onError && s.onError(e)))(#, #, #)".}
+proc link_send_midi(s: JsSim, msgs: seq[seq[int]]) {.
+  importjs: "((s, m) => s.link && s.link.sendMidi(m, 'both').catch((e) => s.onError && s.onError(e)))(#, #)".}
 proc link_full_brightness(s: JsSim) {.
   importjs: "((s) => s.link && s.link.writeSettings({brightness: 100}).catch(() => {}))(#)".}
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch((e) => s.onError && s.onError(e)))(#, #)".}
@@ -1312,9 +1312,9 @@ proc problems_menu(): VNode =
       p(class = "warn-box"): text "The pedal can't run this yet: " & up.error
     for pr in probs: problem_item(pr)
 
-proc add_gear_clicked(memory: bool) =
-  ## New gear (or a Memory): picked for the step asking, if one is, with a
-  ## part of the kind it wants; else shown.
+proc add_gear_clicked() =
+  ## New gear: picked for the step asking, if one is, with a part of the kind
+  ## it wants; else shown. (A Memory is gear whose channel is None.)
   open_menu = ""
   if group_edit != "":
     say("Finish choosing the group's gear first (Done).")
@@ -1323,13 +1323,9 @@ proc add_gear_clicked(memory: bool) =
     say("This step needs a group, not gear.")
     return
   let w = if picking != nil: picking.want else: w_none
-  if memory and (w == w_action or (picking != nil and picking.no_memory)):
-    say("This needs gear that sends MIDI, not a Memory.")
-    return
   var id = ""
   edit(proc (d: JsonNode) =
-    id = d.add_gear(if memory: "Memory" else: "")
-    if memory: d.gear(id).make_memory
+    id = d.add_gear("")
     if w != w_none: discard d.add_capability(id, w))
   if picking != nil:
     let p = picking
@@ -1379,20 +1375,9 @@ proc left(): VNode =
             playing = false
             select("group", id)
             group_edit = id)
-      span(class = "menuwrap"):
-        button(class = "btn"):
-          text "+ Gear"
-          proc onclick(ev: Event, n: VNode) = open_menu = (if open_menu == "addgear": "" else: "addgear")
-        if open_menu == "addgear":
-          tdiv(class = "menu addgear"):
-            button(class = "item"):
-              bold: text "Gear"
-              small: text "Something you send MIDI to"
-              proc onclick(ev: Event, n: VNode) = add_gear_clicked(false)
-            button(class = "item"):
-              bold: text "A Memory"
-              small: text "Something for the steps to keep: yes or no, one of a list, a number. It sends nothing."
-              proc onclick(ev: Event, n: VNode) = add_gear_clicked(true)
+      button(class = "btn", title = "Something you send MIDI to, or a Memory (its channel None)"):
+        text "+ Gear"
+        proc onclick(ev: Event, n: VNode) = add_gear_clicked()
     tdiv(class = "sec"):
       h6: text "Groups"
       tdiv(class = "pills"):
@@ -1827,7 +1812,7 @@ proc learn_send(k: int) =
   ## Send row `k`'s messages from the pedal (or the simulated one).
   let rows = learn_list_of(learn_gear)
   if k notin 0 ..< rows.len or sim == nil: return
-  sim.link_send_midi(rows[k].msgs, rows[k].output)
+  sim.link_send_midi(rows[k].msgs)
   learn_sent = k
   if learn_step >= 0:
     learn_step = k
@@ -1879,8 +1864,7 @@ proc learn_view(): VNode =
             button_to("Step through on the pedal", proc () = learn_go(0), "btn primary")
         p(class = "small"): text(
           (if pedal != nil and sim == pedal: "The pedal sends them" else: "No pedal is connected: the simulated pedal sends them") &
-          ", on " & name & "'s channel, to " &
-          (if rows[0].output == "usb": "USB." elif rows[0].output == "din": "MIDI out." else: "USB and MIDI out."))
+          ", on " & name & "'s channel.")
       button(class = "btn link"):
         text "Close"
         proc onclick(ev: Event, v: VNode) = learn_close()
@@ -3152,19 +3136,28 @@ proc int_box(v: JsonNode, aria, blank: string, lo, hi: int, commit_to: proc (v: 
       except ValueError: discard, "in num", blank)
 
 proc knob_row(id, kid: string): VNode =
-  let k = doc.gear(id).knob(kid)
+  ## A knob: its CC (blank: none, so it's a number the pedal only remembers,
+  ## over any range, starting at its least unless it says), range and start.
+  let g = doc.gear(id)
+  let k = g.knob(kid)
+  let (lo, hi) = g.knob_range(k)
+  let number = g.is_number(k)
   buildHtml(tr):
     td: text_in(k.name_of(""), "Knob name", proc (v: string) =
       upd_part(id, kid, proc (k: JsonNode) = k["name"] = %v))
-    td(class = "n"): num_in(k{"cc"}.get_int, "CC", proc (v: int) =
-      upd_part(id, kid, proc (k: JsonNode) = k["cc"] = %v))
-    td(class = "s"): int_box(%k.knob_lo, "From", "0", KnobLo, KnobHi, proc (v: JsonNode) =
+    td(class = "n"): int_box(k{"cc"}, "CC (blank: none, a number it only remembers)", "none", 0, 127, proc (v: JsonNode) =
+      upd_part(id, kid, proc (k: JsonNode) =
+        if v == nil: k.drop "cc"
+        else:
+          k["cc"] = v
+          doc.gear(id).set_knob_range(k, k.knob_lo, k.knob_hi)))   # back inside 0..127
+    td(class = "s"): int_box(%k.knob_lo, "From", "0", lo, hi, proc (v: JsonNode) =
       upd_part(id, kid, proc (k: JsonNode) =
         doc.gear(id).set_knob_range(k, (if v == nil: KnobLo else: v.get_int), k.knob_hi)))
-    td(class = "s"): int_box(%k.knob_hi, "To", "127", KnobLo, KnobHi, proc (v: JsonNode) =
+    td(class = "s"): int_box(%k.knob_hi, "To", "127", lo, hi, proc (v: JsonNode) =
       upd_part(id, kid, proc (k: JsonNode) =
         doc.gear(id).set_knob_range(k, k.knob_lo, (if v == nil: KnobHi else: v.get_int))))
-    td(class = "s"): int_box(k{"start"}, "Starts at", "—", k.knob_lo, k.knob_hi, proc (v: JsonNode) =
+    td(class = "s"): int_box(k{"start"}, "Starts at", (if number: $k.knob_lo else: "—"), k.knob_lo, k.knob_hi, proc (v: JsonNode) =
       upd_part(id, kid, proc (k: JsonNode) =
         if v == nil: k.drop "start" else: k["start"] = v))
     td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, kid)))
@@ -3300,7 +3293,7 @@ proc gear_panel(id: string): VNode =
         button(class = "x", title = "It can't do this"):
           text "✕"
           proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = d.delete_part(id, pid))
-  var channels: seq[(string, string)]
+  var channels = @[("none", "None (memory)")]
   for n in 1 .. 16: channels.add ($n, $n)
   let ts = g.toggles
   let ls = g.lists
@@ -3313,23 +3306,20 @@ proc gear_panel(id: string): VNode =
       hint("Picks a starting point. You can change everything afterwards.")
       tdiv(class = "tpls"):
         for k in 0 ..< Templates.len: template_button(id, k)
+    label(class = "field"):
+      text "MIDI channel"
+      choice(if mem: "none" else: $g{"channel"}.get_int(1), channels, "MIDI channel", proc (v: string) =
+        edit(proc (d: JsonNode) =
+          let g = d.gear(id)
+          if v == "none": g.make_memory          # a Memory: its MIDI goes (undo brings it back)
+          else:
+            if g.is_memory: d.make_gear(g)
+            g["channel"] = %parse_int(v)
+          d.prune))
     if mem:
+      hint("A Memory sends nothing: steps keep yes or no, one of a list, or a number here.")
       memory_sections(id)
     else:
-      label(class = "field"):
-        text "MIDI channel"
-        choice($g{"channel"}.get_int(1), channels, "MIDI channel", proc (v: string) =
-          upd(proc (g: JsonNode) = g["channel"] = %parse_int(v)))
-      label(class = "field"):
-        text "Sends to"
-        choice(g{"output"}.get_str("both"), @[("both", "USB and MIDI out"), ("usb", "USB only"), ("din", "MIDI out only")],
-               "Sends to", proc (v: string) =
-          upd(proc (g: JsonNode) =
-            if v == "both":
-              if g{"output"} != nil: g.drop "output"
-            else: g["output"] = %v))
-      if g{"output"}.get_str("") == "din":
-        hint("MIDI out: the 5-pin jack and the wireless link to a Mate.")
       if not g.does_nothing:
         label(class = "field"):
           input(`type` = "checkbox", checked = g{"follows"}.get_bool(false)):
@@ -3354,7 +3344,7 @@ proc gear_panel(id: string): VNode =
             th: text "CC"
             th(title = "The least it sends"): text "From"
             th(title = "The most it sends"): text "To"
-            th(title = "Its value when the pedal starts; blank: not known"): text "Starts"
+            th(title = "Its value when the pedal starts; blank: not known (a number with no CC: its least)"): text "Starts"
             th()
           for k in g.knobs: knob_row(id, k.part_id)
       if g.actions.len > 0:
@@ -3384,14 +3374,6 @@ proc gear_panel(id: string): VNode =
           learn_step = -1
           learn_sent = -1
           redraw())
-    if not g.does_nothing:
-      label(class = "field"):
-        text "It is"
-        choice(if mem: "memory" else: "gear", @[("gear", "Gear: it sends MIDI"), ("memory", "A Memory: it sends nothing")],
-               "It is", proc (v: string) =
-          edit(proc (d: JsonNode) =
-            if v == "memory": d.gear(id).make_memory else: d.make_gear(d.gear(id))
-            d.prune))
     h4: text "Used by"
     used_list("gear", id)
     if mem: rig_uses_hint(id)

@@ -763,7 +763,7 @@ proc build_probe() =
 #
 # One message at a time: its gear and part, "Start MIDI learn on your gear,
 # then send:", the message large and exact (so it can be checked against what
-# the gear has first), its channel and output, and what the encoder does. The
+# the gear has first), its channel, and what the encoder does. The
 # footswitches' cells say what each does, where the board has room.
 
 type

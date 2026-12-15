@@ -392,9 +392,9 @@ proc thu_gear(g: JsonNode) =
   g.drop "follows"
 
 proc make_memory*(g: JsonNode) =
-  ## Gear that sends nothing: only remembered (its MIDI and actions go).
-  g["memory"] = %true
-  for k in ["channel", "output", "follows", "actions"]: g.drop k
+  ## A Memory: gear with no MIDI channel, so it sends nothing, only
+  ## remembers (its MIDI and actions go).
+  for k in ["channel", "follows", "actions", "memory", "output"]: g.drop k
   for t in g.toggles:
     for k in ["cc", "on", "off", "send_on", "send_off"]: t.drop k
   for l in g.lists:
@@ -406,8 +406,7 @@ proc make_memory*(g: JsonNode) =
 
 proc make_gear*(d: JsonNode, g: JsonNode) =
   ## A Memory back to gear that sends MIDI (on the channel of the last gear);
-  ## its parts send nothing until they're given messages.
-  g.drop "memory"
+  ## its knobs get CCs, its other parts send nothing until they're given messages.
   var ch = 1
   for _, o in d{"gear"}.get_fields:
     if not o.is_memory: ch = o{"channel"}.get_int(1)
@@ -565,15 +564,16 @@ proc set_action_message*(a: JsonNode, kind: string, number, value: int, held: bo
     if held: a["release"] = %*[{"cc": number, "value": 0}] else: a.drop "release"
 
 proc knob_range*(g, k: JsonNode): (int, int) =
-  ## The widest a knob's range can be: 0..127 on gear, more on a Memory.
-  if g.is_memory: (MemoryLo, MemoryHi) else: (KnobLo, KnobHi)
+  ## The widest a knob's range can be: 0..127 with a CC, more for a number
+  ## (no CC, or on a Memory).
+  if g.is_number(k): (MemoryLo, MemoryHi) else: (KnobLo, KnobHi)
 
 proc set_knob_range*(g, k: JsonNode, lo, hi: int) =
   ## A knob's range (0..127 needs no writing down on gear); its start stays in it.
   let (a, b) = knob_range(g, k)
   let l = lo.clamp(a, b)
   let h = hi.clamp(l, b)
-  if not g.is_memory and l == KnobLo and h == KnobHi:
+  if not g.is_number(k) and l == KnobLo and h == KnobHi:
     k.drop "min"
     k.drop "max"
   else:
@@ -1670,20 +1670,20 @@ proc add_group*(d: JsonNode): string =
 
 proc part_start*(g, p: JsonNode): JsonNode =
   ## How a part starts: a toggle off unless it says, a list on its first
-  ## option, a knob at its start (a Memory's number: its least; gear's: not known, nil).
+  ## option, a knob at its start (a number: its least; a knob with a CC: not known, nil).
   case g.part_kind(p.part_id)
   of Toggles: %p{"start"}.get_bool(false)
   of Lists: (if p{"start"} != nil: p["start"] elif p.options.len > 0: p.options[0]["id"] else: nil)
-  of Knobs: (if p{"start"} != nil: p["start"] elif g.is_memory: %p.knob_lo else: nil)
+  of Knobs: (if p{"start"} != nil: p["start"] elif g.is_number(p): %p.knob_lo else: nil)
   else: nil
 
 proc member_default*(g: JsonNode): JsonNode =
   ## What a group sets on gear just added to it: its toggles and lists as
-  ## they start (a Memory's numbers too); its knobs and actions are left.
+  ## they start (its numbers too); knobs with a CC and actions are left.
   result = new_j_object()
-  let kinds = if g.is_memory: @[Toggles, Lists, Knobs] else: @[Toggles, Lists]
-  for kind in kinds:
+  for kind in [Toggles, Lists, Knobs]:
     for p in g.parts(kind):
+      if kind == Knobs and not g.is_number(p): continue
       let v = part_start(g, p)
       if v != nil: result[p.part_id] = v
 
@@ -1862,7 +1862,8 @@ proc prune*(d: JsonNode) =
       var keep = new_j_array()
       for e in c["edit_knobs"]:
         let g = d.gear(e{"gear"}.get_str)
-        if g.knob(e{"part"}.get_str) != nil and not g.is_memory: keep.add e
+        let k = g.knob(e{"part"}.get_str)
+        if k != nil and not g.is_number(k): keep.add e
       c["edit_knobs"] = keep
     let l = c{"light"}
     if l{"by"} != nil:                       # colours and labels of options that are gone
@@ -2080,8 +2081,11 @@ proc default_edit_knobs*(d: JsonNode, c: JsonNode): JsonNode =
   for (what, id) in c.control_targets:
     if what != "gear": continue
     let g = d.gear(id)
-    if g.knobs.len == 0 or g.is_memory: continue
+    var sent: seq[JsonNode]
     for k in g.knobs:
+      if not g.is_number(k): sent.add k
+    if sent.len == 0: continue
+    for k in sent:
       if result.len < 3: result.add %*{"gear": id, "part": k.part_id}
     return
 
@@ -2251,7 +2255,7 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
       let g = d.gear(kn{"gear"}.get_str)
       let k = g.knob(kn{"part"}.get_str)
       if k == nil: result.add Problem(what: what, text: "Turning it has no knob to turn.")
-      elif g.is_memory and c{"relative"}.get_bool(false):
+      elif g.is_number(k) and c{"relative"}.get_bool(false):
         result.add Problem(what: what, text: "Turning it steps a number the pedal only remembers, which can't be relative.")
       elif c{"range"} != nil and (c["range"]{0}.get_int < k.knob_lo or c["range"]{1}.get_int > k.knob_hi):
         result.add Problem(what: what, text: "Its range goes past the knob's (" & $k.knob_lo & "–" & $k.knob_hi & ").")
@@ -2295,7 +2299,7 @@ proc kept_gear(d: JsonNode): string =
   for id, g in d{"gear"}.get_fields:
     if g.is_memory and g{"name"}.get_str == KeptName: return id
   result = d.fresh_id(KeptName)
-  d.obj("gear")[result] = %*{"name": KeptName, "memory": true}
+  d.obj("gear")[result] = %*{"name": KeptName}    # no channel: a Memory
 
 proc pattern_memory(d: JsonNode, name, kind: string, values: seq[(string, string)] = @[],
                     lo = 0, hi = 127): (string, string) =
@@ -2344,13 +2348,13 @@ proc undo_parts(d: JsonNode, a: JsonNode, what: string): (seq[JsonNode], seq[Jso
     let g = d.gear(gid)
     let k = g.knob(pid)
     # (gear's knob the pedal hasn't sent yet is -1: nothing to put back)
-    let lo = if g.is_memory: k.knob_lo else: -1
+    let lo = if g.is_number(k): k.knob_lo else: -1
     let (kg, kp) = d.pattern_memory(d.ref_text(gid, pid) & " before " & what, "int", lo = lo, hi = k.knob_hi)
     var keep = on_part("knob", kg, kp)
     keep["value"] = %*{"knob": gid, "part": pid}
     var back = on_part("knob", gid, pid)
     back["value"] = %*{"knob": kg, "part": kp}
-    if g.is_memory: (@[keep], @[back])
+    if g.is_number(k): (@[keep], @[back])
     else: (@[keep], @[%*{"op": "if", "cond": {"ge": [{"knob": kg, "part": kp}, 0]}, "then": [back]}])
   of "brightness":
     let (kg, kp) = d.pattern_memory("Brightness before " & what, "int", lo = 0, hi = 100)

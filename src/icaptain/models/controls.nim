@@ -43,8 +43,9 @@ type
     FB_DISABLED  ## nothing
 
   MidiOutput* = enum
-    ## Where a control's messages go (its gear's `output` in the document).
-    ## Ordinals match the program's OutBoth / OutUsb / OutDin.
+    ## Where a message goes. Controls and gear send everywhere (FIRMWARE-CHANGES
+    ## 42); the program and SEND_MIDI still carry it. Ordinals match the
+    ## program's OutBoth / OutUsb / OutDin.
     OUT_BOTH     ## everywhere: USB and DIN
     OUT_USB      ## the pedal's USB only (a computer, an iPad)
     OUT_DIN      ## 5-pin MIDI only: the board's DIN jack, and the Mate over the radio
@@ -73,7 +74,6 @@ type
     unlit_color*: int             ## palette index unlit (0 = `color`)
     unlit_level*: int             ## brightness unlit, 0..100 (-1 = the rig's; 0 = dark; CC value 0 shows this)
     pad*: PadAddr                 ## valid when send_mode == SEND_PAD
-    output*: MidiOutput           ## where its CC and messages go
 
   Encoder* = object
     ## Rotary encoder (SPEC §4b).
@@ -85,7 +85,6 @@ type
     max*: int
     init*: int
     feedback_mode*: FeedbackMode  ## midi|disabled, absolute only
-    output*: MidiOutput
 
   Push* = object
     ## Encoder push-switch (SPEC §4c).
@@ -93,7 +92,6 @@ type
     channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
-    output*: MidiOutput
 
   Expression* = object
     ## Expression-jack input (SPEC §4d).
@@ -106,7 +104,6 @@ type
     min*, max*: int               ## continuous: what heel and toe send (0, 127 by default;
                                   ## either way round), the knob's range
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
-    output*: MidiOutput
 
 # --- pad helpers -----------------------------------------------------------
 

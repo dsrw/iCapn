@@ -276,9 +276,8 @@ out. The editor sends an entry's messages, then SHOW 8 kind 1 at its index,
 and a moment later SHOW 8 kind 0 at the next.
 
 **The pedal's list** is the rig's (controls.json `learn`, which the editor's
-upload carries: one string, a line per entry, `gear TAB part TAB output TAB
-messages`, output empty (USB and DIN), `u` or `d`, each message its bytes in
-hex (`b0177f`), several space-separated; at most 120 entries), then each standard
+upload carries: one string, a line per entry, `gear TAB part TAB messages`,
+each message its bytes in hex (`b0177f`), several space-separated; at most 120 entries), then each standard
 control's own message that the rig's list doesn't send already: the
 switches', the encoder's (when it sends MIDI), the push's and the pedals'.
 The editor works the list out as the pedal does (`ui/learn.nim`), so an index

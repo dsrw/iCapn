@@ -1547,7 +1547,6 @@ window.ICAPN_EXAMPLES = {
   "gear": {
    "mode": {
     "name": "Loop mode",
-    "memory": true,
     "lists": [
      {
       "id": "option",

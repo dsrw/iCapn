@@ -4,7 +4,6 @@
   "gear": {
     "mode": {
       "name": "Loop mode",
-      "memory": true,
       "lists": [
         {
           "id": "option",

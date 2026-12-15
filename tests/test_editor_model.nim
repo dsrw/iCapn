@@ -721,7 +721,10 @@ suite "Memories, the rig's events, and patterns":
     k["start"] = %5
     g.set_knob_range(k, 10, 20)
     check k["start"].get_int == 10
-    check d.gear("delay").knob_range(nil) == (0, 127)
+    let dk = %*{"id": "x", "cc": 1}
+    check d.gear("delay").knob_range(dk) == (0, 127)          # gear's knob with a CC
+    dk.drop "cc"
+    check d.gear("delay").knob_range(dk) == (-32767, 32767)   # no CC: a number, on any gear
 
   test "a Memory in conditions, Depending on, lights and groups":
     var d = example("snapshot-groups")
@@ -1038,7 +1041,7 @@ suite "MIDI learn: the list a rig carries (rules/learn_table)":
     result["gear"] = gear
 
   test "each part that sends: a toggle's on, CC options, a knob's middle, an action":
-    let d = gear_doc(%*{"amp": {"name": "Amp", "channel": 2, "output": "usb",
+    let d = gear_doc(%*{"amp": {"name": "Amp", "channel": 2, "output": "usb",   # (an old output: ignored)
       "toggles": [{"id": "on", "cc": 20, "on": 100}],
       "lists": [{"id": "ch", "name": "Channel", "send": {"cc": 50},
                  "options": [{"id": "clean", "name": "Clean", "value": 0}, {"id": "lead", "name": "Lead", "value": 1}]},
@@ -1052,15 +1055,15 @@ suite "MIDI learn: the list a rig carries (rules/learn_table)":
     var parts: seq[string]
     for e in t: parts.add e["p"].get_str
     check parts == @["On/off", "Channel: Clean", "Channel: Lead", "Gain", "Volume", "Tap"]
-    check t[0] == %*{"g": "Amp", "p": "On/off", "m": [[0xB1, 20, 100]], "output": "usb"}
+    check t[0] == %*{"g": "Amp", "p": "On/off", "m": [[0xB1, 20, 100]]}
     check t[2]["m"] == %*[[0xB1, 50, 1]]
     check t[3]["m"] == %*[[0xB1, 30, 60]]                # the middle of 20..100
     check t[4]["m"] == %*[[0xB4, 31, 63]]                # its own channel
     check t[5]["m"] == %*[[0xB1, 64, 127], [0x91, 60, 90]]
 
   test "no Memory, and a part that belongs to a toggle is named with it":
-    let d = gear_doc(%*{"m": {"name": "Scenes", "memory": true, "lists": [{"id": "s", "options": [{"id": "a"}]}]},
-      "fx": {"name": "FX", "toggles": [{"id": "rev", "name": "Reverb", "cc": 1}, {"id": "dly", "name": "Delay", "cc": 2}],
+    let d = gear_doc(%*{"m": {"name": "Scenes", "lists": [{"id": "s", "options": [{"id": "a"}]}]},
+      "fx": {"name": "FX", "channel": 1, "toggles": [{"id": "rev", "name": "Reverb", "cc": 1}, {"id": "dly", "name": "Delay", "cc": 2}],
              "knobs": [{"id": "rev_mix", "name": "Mix", "cc": 3}, {"id": "dly_mix", "name": "Mix", "cc": 4},
                        {"id": "tone", "name": "Tone", "cc": 5}, {"id": "tone2", "name": "Tone", "cc": 6}]}})
     var parts: seq[string]

@@ -5,17 +5,17 @@
 
 import ../src/icaptain/ui/learn as walk
 
-proc entry(gear, part: string, m: MidiMsg, o: MidiOutput = MidiOutput.OUT_BOTH): LearnEntry =
-  LearnEntry(gear: gear, part: part, msgs: @[m], output: o)
+proc entry(gear, part: string, m: MidiMsg): LearnEntry =
+  LearnEntry(gear: gear, part: part, msgs: @[m])
 
 suite "MIDI learn: the list":
   test "the rig's list goes in controls.json and comes back; it's in the fingerprint":
     var c = default_config()
-    let list = @[entry("Tremolo", "On/off", cc(2, 25, 127), OUT_USB),
+    let list = @[entry("Tremolo", "On/off", cc(2, 25, 127)),
                  LearnEntry(gear: "Amp", part: "Clean", msgs: @[cc(1, 50, 0), note_on(1, 60, 100)]),
-                 entry("Wah", "Position", program_change(16, 5), OUT_DIN)]
+                 entry("Wah", "Position", program_change(16, 5))]
     c.learn = pack_learn(list)
-    check c.learn == "Tremolo\tOn/off\tu\tb1197f\nAmp\tClean\t\tb03200 903c64\nWah\tPosition\td\tcf05\n"
+    check c.learn == "Tremolo\tOn/off\tb1197f\nAmp\tClean\tb03200 903c64\nWah\tPosition\tcf05\n"
     check unpack_learn(c.learn) == list
     var back = default_config()
     load_controls(controls_to_json(c), back)
@@ -27,12 +27,12 @@ suite "MIDI learn: the list":
     check back.learn == ""
 
   test "a line it can't read is left out; a name can't split a line":
-    let l = unpack_learn("A\tB\t\tb00102\nx\n\tC\tq\t1001 zz\nD\tE\t\tf8 c105 b0\nF\tG\td\tb00102")
-    check l.len == 3
-    check l[0].msgs == @[cc(1, 1, 2)] and l[0].output == OUT_BOTH
+    let l = unpack_learn("A\tB\tb00102\nx\n\tC\t1001 zz\nD\tE\tf8 c105 b0\nF\tG\tb00102\nH\tI\tu\tb00102")
+    check l.len == 3                                                  # (an old line with an output: left out)
+    check l[0].msgs == @[cc(1, 1, 2)]
     check l[1].gear == "D" and l[1].msgs == @[program_change(2, 5)]
-    check l[2].gear == "F" and l[2].output == OUT_DIN                  # (no last newline)
-    check pack_learn(@[entry("A\tB", "C\nD", cc(1, 1, 1))]) == "A B\tC D\t\tb00101\n"
+    check l[2].gear == "F"
+    check pack_learn(@[entry("A\tB", "C\nD", cc(1, 1, 1))]) == "A B\tC D\tb00101\n"
     var c = default_config()
     load_controls("""{"learn": [1, 2]}""", c)
     check c.learn == ""
@@ -65,8 +65,8 @@ suite "MIDI learn: the list":
     check message_text(program_change(1, 5)) == "PC 5"
     check message_text(note_on(1, 60, 100)) == "Note 60 = 100"
     check message_text(note_off(1, 60, 0)) == "Note 60 off"
-    check detail_text(entry("A", "B", cc(3, 1, 1), OUT_USB)) == "Channel 3 to USB"
-    check detail_text(LearnEntry(msgs: @[cc(1, 1, 1), cc(1, 2, 1)])) == "Channel 1 to USB and DIN, +1 more"
+    check detail_text(entry("A", "B", cc(3, 1, 1))) == "Channel 3"
+    check detail_text(LearnEntry(msgs: @[cc(1, 1, 1), cc(1, 2, 1)])) == "Channel 1, +1 more"
 
 suite "MIDI learn: the walkthrough":
   let list = @[entry("Amp", "Clean", cc(1, 50, 0)), entry("Delay", "On/off", cc(1, 23, 127)),
@@ -134,8 +134,8 @@ suite "MIDI learn on the pedal (core0 and core1)":
     var h = Hal.init(STD10)
     h.flash_clear()
     var cfg = default_config()
-    cfg.learn = pack_learn(@[entry("Tremolo", "On/off", cc(2, 25, 127), OUT_USB),
-                             entry("Tremolo", "Rate", cc(2, 26, 63), OUT_USB)])
+    cfg.learn = pack_learn(@[entry("Tremolo", "On/off", cc(2, 25, 127)),
+                             entry("Tremolo", "Rate", cc(2, 26, 63))])
     var app = IoApp.init(STD10, cfg)
     var ui = UiApp.init(STD10, app.engine.config)
     block:

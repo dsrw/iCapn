@@ -632,7 +632,7 @@ suite "a rig's steps: the pedal's power, battery and brightness (FIRMWARE-CHANGE
   var app = IoApp.init(STD10, default_config())
   let doc = sj("""{"icapn": 1, "name": "Sleep",
     "gear": {"drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 21}]},
-             "mem": {"name": "Memory", "memory": true,
+             "mem": {"name": "Memory",
                      "knobs": [{"id": "asleep", "name": "Asleep", "min": -1, "max": 100, "start": -1}]}},
     "timers": [{"id": "idle", "name": "Idle", "ms": 1000, "do": [
       {"op": "if", "cond": {"pedal": "power"}, "then": [],

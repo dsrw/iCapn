@@ -3,8 +3,10 @@
 ## of several options), `knobs` (a number) and `actions` (messages with
 ## nothing remembered). Part ids are unique within a gear across all four
 ## kinds, so a group's settings and the pedal's memory names (`<gear>.<part>`)
-## need nothing more. A Memory (`"memory": true`) is gear that sends nothing:
-## its toggles, lists and knobs are only remembered.
+## need nothing more. A Memory is gear with no MIDI channel: it sends
+## nothing, and its toggles, lists and knobs are only remembered. On any
+## gear, a part with no message is only remembered, and a knob with no CC is
+## a plain number (`is_number`).
 ##
 ## Shared by the lowering (v1.nim), split / merge (document.nim) and the
 ## editor (std/json only, so it builds for the browser too).
@@ -29,8 +31,14 @@ const
   MemoryHi* = 32767
 
 proc is_memory*(g: JsonNode): bool =
-  ## Gear that sends nothing: only remembered.
-  g != nil and g.kind == JObject and g{"memory"}.get_bool(false)
+  ## Gear with no MIDI channel: it sends nothing, only remembers.
+  g != nil and g.kind == JObject and g{"channel"} == nil
+
+proc is_number*(g, k: JsonNode): bool =
+  ## A knob that's only a number: on a Memory, or with no CC. Its range can be
+  ## any int16 and it always has a value (its start, else its min); a knob
+  ## with a CC stays within 0..127 and is unknown until it's sent or heard.
+  g.is_memory or k{"cc"} == nil
 
 proc parts*(g: JsonNode, kind: string): seq[JsonNode] =
   if g == nil or g.kind != JObject: return

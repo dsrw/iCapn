@@ -89,10 +89,9 @@ proc has_radio(list: JsonNode): bool =
 proc message_node(g: JsonNode, m: JsonNode): JsonNode
 
 proc routed(g: JsonNode, n: JsonNode): JsonNode =
-  ## A v0.2 MIDI node going where its gear goes (`output`: "usb" or "din";
-  ## none, or "both": everywhere).
-  result = n
-  if g{"output"}.get_str("both") != "both": result["output"] = g["output"]
+  ## A v0.2 MIDI node: gear sends everywhere (a gear's `output`, from before
+  ## FIRMWARE-CHANGES 42, is ignored).
+  n
 
 proc message(g: JsonNode, m: JsonNode): JsonNode =
   ## A gear message ({"cc": n, "value": v} …) as a v0.2 MIDI node.
@@ -333,12 +332,13 @@ proc do_action(l: var Lowering, gid, aid: string, where: string, track_release: 
       result.add sends(g, a["release"])
 
 proc set_knob(l: Lowering, gid: string, k: JsonNode, value: JsonNode): seq[JsonNode] =
-  ## A knob takes a value, within its range, and gear sends it (a Memory's
-  ## number is only remembered; its memory's range keeps it inside).
+  ## A knob takes a value, within its range, and gear sends it (a number, a
+  ## knob with no CC or a Memory's, is only remembered; its memory's range
+  ## keeps it inside).
   let g = l.gear[gid]
   let m = memory_name(gid, k.part_id)
   result.add %*{"op": "set", "target": m, "value": value}
-  if g.is_memory: return
+  if g.is_number(k): return
   if k.ranged:
     result.add %*{"op": "if", "cond": {"lt": [{"get": m}, k.knob_lo]}, "then": [{"op": "set", "target": m, "value": k.knob_lo}]}
     result.add %*{"op": "if", "cond": {"gt": [{"get": m}, k.knob_hi]}, "then": [{"op": "set", "target": m, "value": k.knob_hi}]}
@@ -612,9 +612,8 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       if c{"knob"} != nil:
         let (gid, g, kn) = l.part_of(c["knob"], "gear", Knobs, id & "/knob")
         let ks = memory_name(gid, kn.part_id)
-        let memory = g.is_memory
-        if memory and c{"relative"}.get_bool(false): fail(id & ": a Memory's number can't be turned relatively")
-        if not memory and kn{"cc"} == nil: fail(id & ": knob '" & gid & "." & kn.part_id & "' has no CC")
+        let memory = g.is_number(kn)     # only remembered: nothing to send
+        if memory and c{"relative"}.get_bool(false): fail(id & ": a number with no CC can't be turned relatively")
         var m = if memory: nil else: knob_message(g, kn, %0)
         if c{"relative"}.get_bool(false):
           # each turn as a relative CC (two's complement: 1 up, 127 down),
@@ -629,7 +628,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
           if lo < kn.knob_lo or hi > kn.knob_hi or lo > hi:
             fail(id & ": its range is inside the knob's, " & $kn.knob_lo & ".." & $kn.knob_hi)
           # from where the knob is (the middle of the range, rounding up,
-          # until it's known; a Memory's number is always known), by the turn
+          # until it's known; a number is always known), by the turn
           let from_here = if memory: %*{"add": [{"get": ks}, {"input": "rotate"}]}
                           else: %*{"cond": [{"when": {"lt": [{"get": ks}, 0]},
                                              "then": {"add": [middle(lo, hi), {"input": "rotate"}]}}],
@@ -672,8 +671,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     var ps = new_jarray()
     for e in c["edit_knobs"]:
       let (gid, g, kn) = l.part_of(e, "gear", Knobs, id & "/edit_knobs")
-      if g.is_memory: fail(id & "/edit_knobs: '" & gid & "' is a Memory; editing knobs sends them")
-      if kn{"cc"} == nil: fail(id & "/edit_knobs: knob '" & gid & "." & kn.part_id & "' has no CC")
+      if g.is_number(kn): fail(id & "/edit_knobs: '" & gid & "." & kn.part_id & "' has no CC; editing knobs sends them")
       let (lo, hi) = (kn.knob_lo, kn.knob_hi)
       ps.add %*{"id": kn["id"], "label": kn{"name"}.get_str(kn["id"].get_str),
                 "midi": routed(g, %*{"type": "cc", "channel": kn{"channel"}.get_int(g{"channel"}.get_int(1)),
@@ -744,20 +742,20 @@ proc lower_slot(l: var Lowering, cs: seq[JsonNode]): JsonNode =
 # --- the document ---------------------------------------------------------------
 
 proc check_memory(gid: string, g: JsonNode) =
-  ## A Memory sends nothing: no channel, no messages, no actions.
-  for k in ["channel", "output", "follows"]:
-    if g{k} != nil: fail("'" & gid & "' is a Memory: it has no " & k)
-  if g.has_part(Actions): fail("'" & gid & "' is a Memory: it has no actions")
+  ## A Memory (gear with no MIDI channel) sends nothing: no messages, no
+  ## actions, nothing to follow.
+  if g{"follows"} != nil: fail("'" & gid & "' has no MIDI channel, so it's a Memory: it has no follows")
+  if g.has_part(Actions): fail("'" & gid & "' has no MIDI channel, so it's a Memory: it has no actions")
   for t in g.parts(Toggles):
     for k in ["cc", "on", "off", "send_on", "send_off"]:
-      if t{k} != nil: fail("'" & gid & "' is a Memory: its yes/no sends nothing (" & k & ")")
+      if t{k} != nil: fail("'" & gid & "' has no MIDI channel, so it's a Memory: its yes/no sends nothing (" & k & ")")
   for li in g.parts(Lists):
-    if li{"send"} != nil: fail("'" & gid & "' is a Memory: its lists send nothing")
+    if li{"send"} != nil: fail("'" & gid & "' has no MIDI channel, so it's a Memory: its lists send nothing")
     for o in li.options:
       for k in ["value", "send", "turns_on"]:
-        if o{k} != nil: fail("'" & gid & "' is a Memory: its options send nothing (" & k & ")")
+        if o{k} != nil: fail("'" & gid & "' has no MIDI channel, so it's a Memory: its options send nothing (" & k & ")")
   for k in g.parts(Knobs):
-    if k{"cc"} != nil or k{"channel"} != nil: fail("'" & gid & "' is a Memory: its numbers send nothing")
+    if k{"cc"} != nil or k{"channel"} != nil: fail("'" & gid & "' has no MIDI channel, so it's a Memory: its numbers send nothing")
 
 proc lower_gear(l: var Lowering) =
   for gid, g in l.gear.pairs:
@@ -765,9 +763,6 @@ proc lower_gear(l: var Lowering) =
     if gid in ReservedGearIds: fail("gear id '" & gid & "' is the pedal's own: call it something else")
     let memory = g.is_memory
     if memory: check_memory(gid, g)
-    elif g{"channel"} == nil: fail("gear '" & gid & "' needs a channel")
-    if g{"output"} != nil and g["output"].get_str notin ["usb", "din", "both"]:
-      fail("gear '" & gid & "': output is \"usb\", \"din\" or \"both\"")
     var seen: HashSet[string]
     for kind in PartKinds:
       for p in g.parts(kind):
@@ -821,12 +816,13 @@ proc lower_gear(l: var Lowering) =
     for k in g.parts(Knobs):
       let kid = k.part_id
       let (lo, hi) = (k.knob_lo, k.knob_hi)
-      let (wlo, whi) = if memory: (MemoryLo, MemoryHi) else: (KnobLo, KnobHi)
+      let number = g.is_number(k)
+      let (wlo, whi) = if number: (MemoryLo, MemoryHi) else: (KnobLo, KnobHi)
       if lo > hi or lo < wlo or hi > whi: fail("gear '" & gid & "': knob '" & kid & "' is within " & $wlo & ".." & $whi)
       let start = k{"start"}
       if start != nil and (start.kind != JInt or start.get_int notin lo .. hi):
         fail("gear '" & gid & "': knob '" & kid & "' starts within " & $lo & ".." & $hi)
-      if memory:
+      if number:
         l.states.add %*{"id": memory_name(gid, kid), "type": "int", "min": lo, "max": hi,
                         "default": start.get_int(lo)}
       else:

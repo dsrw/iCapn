@@ -60,8 +60,8 @@ reactive `color` / `label` / `blink` expressions.
   "color": { … }, "label": { … } }
 ```
 
-Every record also has an `output` (`"usb"` or `"din"`; none: both): where
-its messages go, its gear's `output`.
+Records have no `output`: everything goes everywhere (FIRMWARE-CHANGES 42;
+an old record's `output` is ignored).
 
 The rest of the DSL (`bindings`, `state`, `groups`, `scenes`, `snapshots`,
 `on_midi`, `param_edit`) is stored with the advanced source. Standard switches

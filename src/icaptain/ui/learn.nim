@@ -35,28 +35,28 @@ proc standard_entries(cfg: Config, have: seq[LearnEntry]): seq[LearnEntry] =
   ## switch's message, the encoder's and its push's CCs, each pedal's, unless
   ## the rig's list already sends to the same thing.
   var seen = have
-  proc offer(into, seen: var seq[LearnEntry], what: string, m: MidiMsg, o: MidiOutput) =
+  proc offer(into, seen: var seq[LearnEntry], what: string, m: MidiMsg) =
     if not seen.covers(m):
-      let e = LearnEntry(gear: PedalGroup, part: what, msgs: @[m], output: o)
+      let e = LearnEntry(gear: PedalGroup, part: what, msgs: @[m])
       into.add e
       seen.add e
-  template offer(what: string, m: MidiMsg, o: MidiOutput) = offer(result, seen, what, m, o)
+  template offer(what: string, m: MidiMsg) = offer(result, seen, what, m)
   for i, s in cfg.switches:
     if s.advanced or s.send_mode in {SEND_DISABLED, SEND_PAD}: continue
     let name = "Switch " & $(i + 1) & (if s.label.len > 0: " " & s.label else: "")
-    if s.cc_enabled: offer(name, cc(s.channel, s.cc, s.on_value), s.output)
-    elif s.on_messages.len > 0: offer(name, s.on_messages[0], s.output)
+    if s.cc_enabled: offer(name, cc(s.channel, s.cc, s.on_value))
+    elif s.on_messages.len > 0: offer(name, s.on_messages[0])
   let e = cfg.encoder
   if not e.advanced and cfg.system.encoder_use == EU_MIDI:
     let mid = uint8(clamp((e.min + e.max) div 2, 0, 127))
-    offer("Encoder", cc(e.channel, e.cc, if e.mode == ENC_ABSOLUTE: mid else: 65'u8), e.output)
+    offer("Encoder", cc(e.channel, e.cc, if e.mode == ENC_ABSOLUTE: mid else: 65'u8))
   let p = cfg.push
   if not e.advanced and p.send_mode != PUSH_DISABLED:
-    offer("Encoder push", cc(p.channel, p.cc, 127), p.output)
+    offer("Encoder push", cc(p.channel, p.cc, 127))
   for j, x in cfg.expression:
     if x.advanced: continue
     let v = if x.mode == EXP_CONTINUOUS: uint8(clamp((x.min + x.max) div 2, 0, 127)) else: 127'u8
-    offer("Expression " & $(j + 1), cc(x.channel, x.cc, v), x.output)
+    offer("Expression " & $(j + 1), cc(x.channel, x.cc, v))
 
 proc learn_list*(cfg: Config): seq[LearnEntry] =
   ## Everything MIDI learn offers: the rig's list (its gear, from the
@@ -116,7 +116,7 @@ proc send*(s: var LearnState, now: uint32): seq[(MidiMsg, MidiOutput)] =
     s.pos = 0
     return
   let e = s.current
-  for m in e.msgs: result.add (m, e.output)
+  for m in e.msgs: result.add (m, OUT_BOTH)
   s.sent_until = max(now + SentMs, 1'u32)
 
 proc tick*(s: var LearnState, now: uint32): bool =
@@ -152,14 +152,8 @@ proc message_text*(m: MidiMsg): string =
     if m.data2 == 0: "Note " & $m.data1 & " off" else: "Note " & $m.data1 & " = " & $m.data2
   of MIDI_NOTE_OFF: "Note " & $m.data1 & " off"
 
-proc output_words*(o: MidiOutput): string =
-  case o
-  of OUT_USB: "USB"
-  of OUT_DIN: "DIN"
-  of OUT_BOTH: "USB and DIN"
-
 proc detail_text*(e: LearnEntry): string =
-  ## Under the message: its channel and where it goes, and any more it sends.
+  ## Under the message: its channel, and any more it sends.
   if e.msgs.len == 0: return ""
-  result = "Channel " & $e.msgs[0].channel & " to " & output_words(e.output)
+  result = "Channel " & $e.msgs[0].channel
   if e.msgs.len > 1: result.add ", +" & $(e.msgs.len - 1) & " more"

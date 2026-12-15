@@ -39,14 +39,13 @@ proc raw(m: JsonNode, ch: int): JsonNode =
 proc is_pc(r: JsonNode): bool = r[0].get_int shr 4 == 0xC
 
 proc learn_table*(doc: JsonNode): JsonNode =
-  ## The list: `[{"g": gear, "p": part, "m": [[status, d1, d2]...], "output"?}]`.
+  ## The list: `[{"g": gear, "p": part, "m": [[status, d1, d2]...]}]`.
   result = new_j_array()
   if doc == nil or doc{"gear"} == nil or doc["gear"].kind != JObject: return
   for gid, g in doc["gear"].pairs:
     if g.kind != JObject or g.is_memory: continue
     let gname = cut(g{"name"}.get_str(gid))
     let ch = g{"channel"}.get_int(1)
-    let output = g{"output"}.get_str("both")
     var found: seq[tuple[id, name: string, msgs: seq[JsonNode]]]
     proc add(into: var seq[tuple[id, name: string, msgs: seq[JsonNode]]], part: string,
              msgs: seq[JsonNode], id = "") =
@@ -105,23 +104,16 @@ proc learn_table*(doc: JsonNode): JsonNode =
       var m = new_j_array()
       for x in f.msgs:
         if m.len < LearnMsgsMax: m.add x
-      var e = %*{"g": gname, "p": cut(name), "m": m}
-      if output in ["usb", "din"]: e["output"] = %output
-      result.add e
+      result.add %*{"g": gname, "p": cut(name), "m": m}
 
 proc learn_text*(table: JsonNode): string =
   ## The table packed, as the pedal keeps it (`models/learn`'s `pack_learn`):
-  ## a line per entry, `gear TAB part TAB output TAB messages` in hex.
+  ## a line per entry, `gear TAB part TAB messages` in hex.
   const Hex = "0123456789abcdef"
   proc name(s: string): string =
     for c in s: result.add(if c in {'\t', '\n', '\r'}: ' ' else: c)
   for e in table:
     result.add name(e["g"].get_str) & "\t" & name(e["p"].get_str) & "\t"
-    case e{"output"}.get_str("")
-    of "usb": result.add 'u'
-    of "din": result.add 'd'
-    else: discard
-    result.add '\t'
     for k, m in e["m"].get_elems:
       if k > 0: result.add ' '
       for b in m.get_elems:

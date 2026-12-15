@@ -163,9 +163,9 @@ proc send_switch(self: var Engine, i: int, on: bool) =
   let s = self.config.switches[i]
   let ch = self.channel_of(s.channel)
   if s.cc_enabled:
-    self.emit(cc(ch, s.cc, if on: s.on_value else: s.off_value), ports_of(s.output))
+    self.emit(cc(ch, s.cc, if on: s.on_value else: s.off_value))
   for m in (if on: s.on_messages else: s.off_messages):  # optional extra message(s)
-    self.emit(m, ports_of(s.output))
+    self.emit(m)
 
 proc apply_feedback_local(self: var Engine, i: int) =
   ## LED from feedback mode after a local state change (SPEC §4a).
@@ -193,8 +193,8 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
       self.sw[i].is_on = not self.sw[i].is_on
       let ch = self.channel_of(s.channel)
       let note = uint8(36 + s.pad.linear) # placeholder GM pad note range
-      if self.sw[i].is_on: self.emit(note_on(ch, note, 127), ports_of(s.output))
-      else: self.emit(note_off(ch, note), ports_of(s.output))
+      if self.sw[i].is_on: self.emit(note_on(ch, note, 127))
+      else: self.emit(note_off(ch, note))
   of SEND_TOGGLE:
     if pressed:
       self.sw[i].is_on = not self.sw[i].is_on
@@ -245,9 +245,9 @@ proc encoder_rotate*(self: var Engine, delta: int) =
   case e.mode
   of ENC_ABSOLUTE:
     self.enc_value = clamp(self.enc_value + delta, e.min, e.max)
-    self.emit(cc(ch, e.cc, uint8(self.enc_value)), ports_of(e.output))
+    self.emit(cc(ch, e.cc, uint8(self.enc_value)))
   of ENC_RELATIVE:
-    self.emit(cc(ch, e.cc, rel_byte(delta)), ports_of(e.output))
+    self.emit(cc(ch, e.cc, rel_byte(delta)))
 
 proc encoder_push*(self: var Engine, pressed: bool) =
   ## Encoder push fires on release (click-up) for momentary so a hold-to-setup
@@ -261,11 +261,11 @@ proc encoder_push*(self: var Engine, pressed: bool) =
   of PUSH_TOGGLE:
     if pressed:
       self.push_on = not self.push_on
-      self.emit(cc(ch, p.cc, if self.push_on: 127'u8 else: 0'u8), ports_of(p.output))
+      self.emit(cc(ch, p.cc, if self.push_on: 127'u8 else: 0'u8))
   of PUSH_MOMENTARY:
     # Click-up: ON then OFF (SPEC §9c).
-    self.emit(cc(ch, p.cc, 127'u8), ports_of(p.output))
-    self.emit(cc(ch, p.cc, 0'u8), ports_of(p.output))
+    self.emit(cc(ch, p.cc, 127'u8))
+    self.emit(cc(ch, p.cc, 0'u8))
 
 # --- outgoing: expression + de-chunk (SPEC §4d) ----------------------------
 
@@ -296,22 +296,22 @@ proc expression_input*(self: var Engine, jack, raw: int) =
       let o = scaled(v, e.min, e.max)
       if o != self.exp[jack].last_sent:
         self.exp[jack].last_sent = o
-        self.emit(cc(ch, e.cc, uint8(o)), ports_of(e.output))
+        self.emit(cc(ch, e.cc, uint8(o)))
   of EXP_MOMENTARY:
     if not self.exp[jack].latched_on and raw >= on_t:
       self.exp[jack].latched_on = true
       self.exp[jack].last_sent = 127
-      self.emit(cc(ch, e.cc, 127'u8), ports_of(e.output))
+      self.emit(cc(ch, e.cc, 127'u8))
     elif self.exp[jack].latched_on and raw <= off_t:
       self.exp[jack].latched_on = false
       self.exp[jack].last_sent = 0
-      self.emit(cc(ch, e.cc, 0'u8), ports_of(e.output))
+      self.emit(cc(ch, e.cc, 0'u8))
   of EXP_TOGGLE:
     if not self.exp[jack].latched_on and raw >= on_t:
       self.exp[jack].latched_on = true
       self.exp[jack].toggle_on = not self.exp[jack].toggle_on
       self.exp[jack].last_sent = (if self.exp[jack].toggle_on: 127 else: 0)
-      self.emit(cc(ch, e.cc, if self.exp[jack].toggle_on: 127'u8 else: 0'u8), ports_of(e.output))
+      self.emit(cc(ch, e.cc, if self.exp[jack].toggle_on: 127'u8 else: 0'u8))
     elif self.exp[jack].latched_on and raw <= off_t:
       self.exp[jack].latched_on = false
 

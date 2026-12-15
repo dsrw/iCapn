@@ -8,13 +8,13 @@
 ## the list already has them.
 ##
 ## **Packed.** The list travels and is kept as one string, a line per entry:
-## `gear TAB part TAB output TAB messages`, output "" (USB and DIN), "u" or
-## "d", each message its bytes in hex ("b0177f"), several space-separated.
+## `gear TAB part TAB messages`, each message its bytes in hex ("b0177f"),
+## several space-separated. Everything goes everywhere (FIRMWARE-CHANGES 42).
 ## A config is copied whole between the cores and kept twice on each, and the
 ## pedal's heap is small: one string is one allocation, where a list of
 ## entries is three each. It's unpacked only while MIDI learn is up.
 
-import ./[midi, controls]
+import ./midi
 
 const
   LearnMax* = 120            ## entries a rig carries (SHOW's index is 7 bits)
@@ -27,7 +27,6 @@ type
     gear*: string            ## what it belongs to: a gear's name ("Tremolo"), or the pedal's ("Switches")
     part*: string            ## what it is ("On/off", "Mix", "Scene: A", "Switch 4 DLY")
     msgs*: seq[MidiMsg]      ## what it sends, in order (one, usually)
-    output*: MidiOutput      ## where: the gear's
 
 proc same_message(a, b: MidiMsg): bool =
   ## The same control on the gear: kind, channel and number (not the value).
@@ -55,11 +54,6 @@ proc pack_learn*(list: seq[LearnEntry]): string =
     result.add cut_name(e.gear)
     result.add '\t'
     result.add cut_name(e.part)
-    result.add '\t'
-    case e.output
-    of OUT_USB: result.add 'u'
-    of OUT_DIN: result.add 'd'
-    of OUT_BOTH: discard
     result.add '\t'
     for k, m in e.msgs:
       if k >= LearnMsgsMax: break
@@ -104,14 +98,10 @@ proc unpack_learn*(text: string): seq[LearnEntry] =
   template line_done() =
     fields.add cur
     cur = ""
-    if fields.len == 4 and result.len < LearnMax:
-      var e = LearnEntry(gear: cut_name(fields[0]), part: cut_name(fields[1]),
-                         output: case fields[2]
-                           of "u": OUT_USB
-                           of "d": OUT_DIN
-                           else: OUT_BOTH)
+    if fields.len == 3 and result.len < LearnMax:
+      var e = LearnEntry(gear: cut_name(fields[0]), part: cut_name(fields[1]))
       var hex = ""
-      for c in fields[3] & " ":
+      for c in fields[2] & " ":
         if c == ' ':
           var m: MidiMsg
           if hex.len > 0 and e.msgs.len < LearnMsgsMax and message_of(hex, m): e.msgs.add m

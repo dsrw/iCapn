@@ -51,7 +51,8 @@ does. "Verify" means check what the firmware already does before building.
    value" under the CC, and they are its gear's `on_off` `on` and `off`.
    Incoming MIDI feedback compares against them too. An expression pedal's
    switch and the push still send 127 / 0 (other values make them advanced).
-5. **Per-gear output: USB, DIN or both.** Done. The engine already sent each
+5. **Per-gear output: USB, DIN or both.** Reverted by 42 (gear and controls
+   send everywhere). Was done: the engine already sent each
    message to a set of ports, but records and the program always used both.
    Now gear has `"output": "usb" | "din"` (left out, or `"both"`: both). "DIN"
    is 5-pin MIDI: the board's DIN jack and the Mate over the radio. Every
@@ -478,3 +479,21 @@ toe (11) and the boot message (31).
      restart), off by default. `sim/dfu_selftest.mjs`; `tests/test_dfu.nim`
      reworked (the scoping's watchdog-scratch trial counter and >2 MB map are
      gone).
+
+42. **Gear and controls send everywhere: no "Sends to" (5 reverted).** Done.
+   A per-gear `output` asked something nothing in a rig can know (how the
+   pedal is wired: a radio or not, a DIN jack that's driven or not), and a
+   wrong answer silenced gear without a word. Now:
+   - the document's gear has no `output` (an `output` key is ignored, so a
+     document written for the old format still lowers);
+   - the pedal's control records have none, and no control's menu has a
+     "Sends to" row; a record's old `output` is ignored, and `merge` drops it;
+   - every control and every gear message goes everywhere the pedal sends:
+     USB, and the radio to a Mate when it's on (the pedal-wide "Radio on");
+   - MIDI learn's list (`controls.json` `learn`) loses its output column:
+     `gear TAB part TAB messages`; its screen says "Channel 1".
+   The program still carries a message's ports (the compiler always writes
+   everywhere) and SEND_MIDI keeps its output byte, so neither format
+   changed. Also in the document: a Memory is gear with no `channel` (no
+   `"memory": true`), and a knob with no CC is a plain number on any gear
+   (`dsl/SCHEMA-V1.md` §2, §4).

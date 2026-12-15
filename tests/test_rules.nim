@@ -322,7 +322,7 @@ suite "gear on and off":
     var bytes = compile(tree).bytes
     check Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len).verify == ""
 
-  test "gear's output goes with every message it sends, its knobs' too":
+  test "gear sends everywhere; an old `output` on gear is ignored":
     var doc = %*{"icapn": 1,
       "gear": {"daw": {"channel": 1, "output": "usb", "toggles": [{"id": "on", "cc": 20}]},
                "amp": {"channel": 2, "output": "din", "toggles": [{"id": "on", "cc": 21, "send_on": [{"pc": 5}]}],
@@ -343,12 +343,12 @@ suite "gear on and off":
     pl.tick(2000)
     var got: seq[(int, int)]
     for (m, o) in pl.take_routed(): got.add (int(m.channel), o)
-    check got == @[(1, OutUsb), (2, OutDin), (2, OutDin), (3, OutBoth)]
+    check got == @[(1, OutBoth), (2, OutBoth), (2, OutBoth), (3, OutBoth)]
     pl.expression_input(0, 100)
     let r = pl.take_routed()
-    check r.len == 1 and r[0].output == OutDin
+    check r.len == 1 and r[0].output == OutBoth
     doc["gear"]["fx"]["output"] = %"midi"
-    expect LowerError: discard lower(doc)
+    discard lower(doc)
 
   test "gear that follows answers only on its own channel and numbers":
     let tree = lower(parse_file(V1EvalDir / "gear-follows.doc.json"))
@@ -940,40 +940,27 @@ suite "documents":
         check back["gear"][g]["toggles"] == doc["gear"][g]["toggles"]       # found, not made
     check parse_json(split(back, parse_json(sp.controls)).controls) == ctl
 
-  test "gear's output goes to the pedal's records, and back onto gear sending there":
+  test "records say nothing of where they send; an old record's `output` is ignored":
     var doc = rig()
-    doc["gear"]["drive"]["output"] = %"usb"
-    doc["gear"]["wah"]["output"] = %"din"
+    doc["gear"]["drive"]["output"] = %"usb"                  # an old document's: ignored
     doc["controls"][1]["on"]["press"].elems.set_len(1)     # switch 3 toggles the boost alone
     let sp = split(doc, base_controls())
     check sp.advanced.len == 0
     let ctl = parse_json(sp.controls)
-    check ctl["switches"][0]["output"].get_str == "usb"
-    check ctl["switches"][2]{"output"} == nil                 # the boost: everywhere
-    check ctl["expression"][0]["output"].get_str == "din"
-    let back = merge(sp.controls, source_json(sp.source)).doc
-    for c in back["controls"]: check c{"pedal"} == nil
-    check back["gear"]["drive"]["output"].get_str == "usb"   # found, not made
-    check back["gear"]["boost"]{"output"} == nil
-    let ctl2 = parse_json(split(back, parse_json(sp.controls)).controls)
-    check ctl2["switches"][0] == ctl["switches"][0] and ctl2["switches"][2] == ctl["switches"][2]
-    check ctl2["expression"] == ctl["expression"]
-    var moved = ctl.copy                                      # the boost sent to USB on the pedal
-    moved["switches"][2]["output"] = %"usb"
-    let b2 = merge($moved, nil).doc
-    var outs: seq[string]
-    for id, g in b2["gear"]: outs.add g{"output"}.get_str("both")
-    check outs.count("usb") == 2 and outs.count("din") == 1
-    let again = parse_json(split(b2, moved).controls)
-    check again["switches"][0]["output"].get_str == "usb" and again["switches"][2]["output"].get_str == "usb"
-    check again["expression"][0]["output"].get_str == "din" and again["push"]{"output"} == nil
+    for s in ctl["switches"]: check s{"output"} == nil
+    check ctl["expression"][0]{"output"} == nil
+    var old = ctl.copy
+    old["switches"][2]["output"] = %"usb"
+    let back = merge($old, nil).doc
+    for _, g in back["gear"]: check g{"output"} == nil
+    check parse_json(split(back, ctl).controls)["switches"][2] == ctl["switches"][2]
 
-  test "start steps on gear sending one way stay the program's":
+  test "start steps on gear are the boot message when they're plain":
     let doc = %*{"icapn": 1,
       "gear": {"daw": {"channel": 1, "output": "usb", "actions": [{"id": "go", "send": [{"cc": 9, "value": 1}]}]}},
       "start": [{"op": "trigger", "gear": "daw", "part": "go"}]}
     let sp = split(doc, base_controls())
-    check sp.boot_message == "" and sp.program.len > 0
+    check sp.boot_message != ""
 
   test "gear that follows with no light is the program's; a pedal switching followed gear is MIDI feedback":
     var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
@@ -1011,7 +998,7 @@ suite "documents":
 
   test "a switch on a Memory is advanced: the pedal's own records send":
     let doc = %*{"icapn": 1, "name": "Rig",
-      "gear": {"mem": {"name": "Memory", "memory": true, "toggles": [{"id": "armed"}]}},
+      "gear": {"mem": {"name": "Memory", "toggles": [{"id": "armed"}]}},
       "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "mem", "part": "armed"}]},
                     "light": {"when": {"on": "mem", "part": "armed"}, "colour": 3}}]}
     check split(doc, base_controls()).advanced == @["switch 1"]
@@ -1351,7 +1338,7 @@ suite "events, lights and timers":
 
   test "touched runs on a press, a turn, a click and a pedal moving, before the control's own":
     var d = base()
-    d["gear"]["mem"] = %*{"memory": true, "knobs": [{"id": "n", "min": 0, "max": 100}]}
+    d["gear"]["mem"] = %*{"knobs": [{"id": "n", "min": 0, "max": 100}]}
     d["touched"] = %*[{"op": "knob", "gear": "mem", "part": "n", "value": {"add": [{"knob": "mem", "part": "n"}, 1]}}]
     d["controls"][1]["on"] = %*{"rotate": [], "press": []}
     d["controls"][2]["on"] = %*{"change": [{"op": "knob", "gear": "drive", "part": "x", "value": 1}]}
@@ -1395,7 +1382,7 @@ suite "events, lights and timers":
 
   test "a Memory's list takes another's value by its name":
     var d = base()
-    d["gear"]["mem"] = %*{"memory": true, "lists": [{"id": "was", "options": [{"id": "lead"}, {"id": "clean"}, {"id": "crunch"}],
+    d["gear"]["mem"] = %*{"lists": [{"id": "was", "options": [{"id": "lead"}, {"id": "clean"}, {"id": "crunch"}],
                                                      "start": "clean"}]}
     d["controls"][0]["on"] = %*{"press": [{"op": "pick", "gear": "mem", "part": "was", "option": {"option": "amp", "part": "option"}},
                                           {"op": "pick", "gear": "amp", "part": "option", "option": "lead"}],
@@ -1412,7 +1399,7 @@ suite "events, lights and timers":
 
   test "a group can set a Memory's parts; it matches while they're so":
     var d = base()
-    d["gear"]["mem"] = %*{"memory": true, "lists": [{"id": "song", "options": [{"id": "a"}, {"id": "b"}]}],
+    d["gear"]["mem"] = %*{"lists": [{"id": "song", "options": [{"id": "a"}, {"id": "b"}]}],
                           "toggles": [{"id": "flag"}]}
     d["groups"] = %*{"b": {"sets": {"mem": {"song": "b", "flag": true}, "drive": {"on": true}}}}
     d["controls"][0]["on"] = %*{"press": [{"op": "apply", "group": "b"}], "release": [{"op": "clear", "group": "b"}]}
@@ -1446,7 +1433,7 @@ suite "events, lights and timers":
 
   test "a standard pedal's move is a touch past the deadband, and its first reading isn't":
     var d = base()
-    d["gear"]["mem"] = %*{"memory": true, "knobs": [{"id": "n", "min": 0, "max": 100}]}
+    d["gear"]["mem"] = %*{"knobs": [{"id": "n", "min": 0, "max": 100}]}
     d["touched"] = %*[{"op": "knob", "gear": "mem", "part": "n", "value": {"add": [{"knob": "mem", "part": "n"}, 1]}}]
     let (bytes, syms) = compile(lower(d))
     var pl = Player.init(load(bytes), 10, 2)

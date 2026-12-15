@@ -106,8 +106,7 @@ name and needs none.
 ```jsonc
 "helix": {
   "name": "Helix",
-  "channel": 1,                      // 1..16; messages below use it unless they say otherwise
-  "output": "usb",                   // usb | din | both (the default): where its messages go
+  "channel": 1,                      // 1..16; messages below use it unless they say otherwise (none: a Memory, §4)
   "follows": false,                  // true: what the gear sends back updates the pedal's memory of it
   "toggles": [ { "id": "on", "cc": 23, "on": 127, "off": 0 },
                { "id": "delay", "name": "Delay", "cc": 24, "start": true } ],
@@ -129,11 +128,8 @@ name and needs none.
   note on and off), or nothing at all. However it's turned (a step, a group,
   an option that `turns_on` it, a snapshot recalled) it sends the same. A
   gear's first toggle is `on` by convention (`<gear>.on`, as before parts).
-- **`output`**: where everything the gear sends goes: `"usb"` the pedal's
-  USB only (a computer, an iPad), `"din"` 5-pin MIDI only (the board's DIN
-  jack, and the Mate over the radio). Left out, or `"both"`: both. Start
-  steps on gear with an `output` stay the program's (the pedal's boot
-  message goes everywhere).
+- Gear has no `output`: everything goes everywhere the pedal sends (USB,
+  and the radio to a Mate when it's on). An `output` key is ignored.
 - **`follows`**: the gear tells the pedal when it changes, and the pedal
   believes it. A toggle's CC with its `on` or `off` value (any other value is
   ignored), a list's PC or CC value, and a knob's CC, on the gear's channel
@@ -151,10 +147,15 @@ name and needs none.
     turns that toggle on and every other option's `turns_on` toggle off. This
     is how amp blocks that are each switched on by their own CC become "one
     at a time" (the cases' device `groups`).
-- **`knobs`**: a CC with a value in `min`..`max` (0..127 when left out; real
-  gear's knobs stay inside 0..127). The pedal remembers the last value it
+- **`knobs`**: a CC with a value in `min`..`max` (0..127 when left out; a
+  knob with a CC stays inside 0..127). The pedal remembers the last value it
   sent or heard; until then it's unknown. A value written past the range is
   clamped to it.
+- **A part with no message is only remembered**, on any gear: a toggle with
+  no `cc` and no `send_on` / `send_off`, a list whose options send nothing,
+  and a knob with no `cc`. A knob with no CC is a plain **number**: its range
+  may be anything in -32767..32767, and it always has a value (its `start`,
+  else its `min`), never "unknown".
 - **`actions`**: named messages with nothing remembered. `release` is sent when
   the control that did the action is let go (looper "record while held",
   note on/off).
@@ -209,13 +210,15 @@ scene or snapshot.
 ## 4. Memory: gear that sends nothing
 
 Kept for logic the rig can't hold: a mode selector, which song you're on, a
-modifier flag, a counter. A **Memory** is gear with `"memory": true`: it has
+modifier flag, a counter. A **Memory** is gear with no `channel`: it has
 toggles (yes or no), lists (one of a list) and knobs (a number), and no
-`channel`, `output`, `follows` or actions. It sends nothing, and is never
-standard (`split` leaves a control using it to the program).
+messages, `follows` or actions. It sends nothing, and is never standard
+(`split` leaves a control using it to the program: the pedal's own records
+need a channel). Memories about one gear can instead be parts with no
+message on that gear (§2); a Memory holds what belongs to the whole rig.
 
 ```jsonc
-"song": { "name": "Song", "memory": true,
+"song": { "name": "Song",
           "lists": [ { "id": "option", "start": "verse",
                        "options": [ { "id": "intro", "name": "Intro" }, { "id": "verse", "name": "Verse" } ] } ],
           "toggles": [ { "id": "solo", "name": "Solo" } ],
@@ -223,9 +226,10 @@ standard (`split` leaves a control using it to the program).
 ```
 
 Its parts work wherever gear's do: steps (`toggle`, `turn`, `pick`, `next` /
-`prev`, `knob`), conditions, Depending on, lights and groups. A Memory's
-number may range over -32767..32767 and starts at its `start`, else its
-`min`; it can't be on a relative encoder or among a switch's `edit_knobs`.
+`prev`, `knob`), conditions, Depending on, lights and groups. A number (a
+Memory's knob, or any knob with no CC) may range over -32767..32767 and
+starts at its `start`, else its `min`; it can't be on a relative encoder or
+among a switch's `edit_knobs`.
 Setting a list from another list's value (a gear's option, the page) goes by
 the option's id; one the list doesn't have is ignored.
 
@@ -343,7 +347,6 @@ What the pedal's menus set, in the document's terms:
 | the push momentary / toggle | `press` turning gear on and `release` off / `press` toggling it |
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range` (left out when it's the knob's), and its knob's `start` (left out at the range's middle) |
-| any control's "Sends to" (USB + DIN, USB, DIN) | its gear's `output` (none, `usb`, `din`); setting it on the pedal finds or makes gear sending there |
 | an expression pedal's heel and toe | its `range` (left out when it's the knob's) |
 | the System menu's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 
@@ -500,8 +503,8 @@ program format and the runtime don't change:
 
 - each part is a memory named `<gear>.<part>`: a toggle a bool (mirrored by
   a binding on gear that sends), a list an enum of its option ids, a knob
-  an int (gear's -1 until sent; a Memory's over its range, from its
-  `start`). Ids can't contain `.`, and part ids are unique in their gear, so
+  an int (a knob with a CC: -1 until sent; a number over its range, from
+  its `start`). Ids can't contain `.`, and part ids are unique in their gear, so
   these never clash; the pedal's own memories start with the reserved ids
   (§2);
 - `toggle` of a toggle is v0.2's `toggle` + `effect`; `pick` is a `set` of
@@ -602,12 +605,19 @@ a part by `{gear, part}`, and the pedal's memory of it is `<gear>.<part>`.
 There's no gear-level "on" any more (a group's `clear` turns off the toggles
 it turns on; `follows` stays the gear's). `start` and a knob's range are
 per part; real gear's knobs stay inside 0..127, a Memory's numbers inside
--32767..32767, and writes are clamped. Memories are gear with `"memory":
-true` (§4), never standard; `state`, `target` and `get` are gone. Standard
+-32767..32767, and writes are clamped. Memories are gear (§4; then marked
+`"memory": true`, now gear with no channel), never standard; `state`, `target` and `get` are gone. Standard
 is decided per part. A gear that follows has at most one list chosen by
 program change. The program format didn't change. Documents from before
 parts aren't converted: the lowering, `merge` and the editor refuse them,
 saying they're in an older format (nothing has been released).
+
+Decided 2026-12-15, later: a Memory is gear with no `channel` (no
+`"memory": true` flag); a part with no message is only remembered on any
+gear, and a knob with no CC is a number (any int16 range, always known).
+Gear has no `output` (FIRMWARE-CHANGES 42): everything goes everywhere, and
+an `output` key is ignored, since nothing in a prompt says how a pedal is
+wired and a wrong one would silence gear without a word.
 
 ## 11. The coverage gate
 

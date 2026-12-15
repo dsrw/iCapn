@@ -500,7 +500,7 @@ def parts(doc):
             n["lists"] = [li]
         gear[gid] = n
     if decls:
-        mem = {"name": "Memories", "memory": True}
+        mem = {"name": "Memories"}   # no channel: a Memory
         for d in decls:
             if d["type"] == "enum":
                 li = {"id": d["id"], "options": [{"id": v} for v in d["values"]]}

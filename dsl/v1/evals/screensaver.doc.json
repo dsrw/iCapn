@@ -6,7 +6,6 @@
     "delay": {"name": "Delay", "channel": 1, "toggles": [{"id": "on", "cc": 31}]},
     "memories": {
       "name": "Memories",
-      "memory": true,
       "knobs": [
         {"id": "step", "name": "Chase step", "min": 0, "max": 9, "start": 0},
         {"id": "asleep", "name": "Brightness before sleeping", "min": -1, "max": 100, "start": -1}
