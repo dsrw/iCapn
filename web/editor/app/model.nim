@@ -7,7 +7,7 @@
 ## editor kind each (`step_kind`). A step still missing what it acts on (gear
 ## not picked yet) stays in the document and is a problem (`problems`);
 ## `playable` leaves it out of what the pedal gets. A switch's light follows
-## its first step (`auto_light`), in the two colours the switch keeps.
+## its first step (`auto_light`), in the colour (`Look`) the switch keeps.
 
 import std/[json, strutils, sets, tables, sequtils]
 import ../../../src/icaptain/models/palette
@@ -15,8 +15,7 @@ from ../../../src/icaptain/models/config import default_palette
 from ../../../src/icaptain/rules/knob_edit import fit_name
 
 const
-  DefaultLit* = 12
-  DefaultUnlit* = 5
+  DefaultLit* = 4      ## green
   Switches* = 10
   Pedals* = 2
   StepKinds* = [("toggle", "Turn on and off"), ("on", "Turn on"), ("off", "Turn off"),
@@ -44,37 +43,52 @@ type
     text*: string
 
 # --- the palette: the rig's (`palette`, as palette.json's "colors"), or the default --------
+# Colours only (hues at full brightness); a light says how bright.
 
 proc palette_of*(d: JsonNode): Palette =
   let xs = d{"palette"}
   if xs == nil or xs.kind != JArray: return default_palette()
-  for x in xs:
-    result.entries.add entry(parse_hex(x{"hex"}.get_str("000000")), x{"level"}.get_int(MAX_LEVEL))
+  for x in xs: result.colors.add parse_hex(x.get_str("000000"))
 
 proc palette_json(p: Palette): JsonNode =
   result = new_j_array()
-  for e in p.entries: result.add %*{"hex": e.base.to_hex, "level": int(e.level)}
+  for c in p.colors: result.add %c.to_hex
 
 proc hex_of*(d: JsonNode, index: int): string =
   ## A palette colour as the pedal's screen shows it, "#rrggbb".
   "#" & d.palette_of.swatch_color(index).to_hex
 
-proc base_hex*(d: JsonNode, index: int): string = "#" & d.palette_of.base_of(index).to_hex
-proc level_of*(d: JsonNode, index: int): int = d.palette_of.level_of(index)
+proc shade_hex*(d: JsonNode, index, level: int): string =
+  ## A colour at a brightness as the pedal's screen shows it (an unlit
+  ## switch stays visibly coloured), "#rrggbb".
+  "#" & d.palette_of.screen_of(shade(index, level)).to_hex
+
+proc base_hex*(d: JsonNode, index: int): string = "#" & d.palette_of.hue(index).to_hex
 proc colours*(d: JsonNode): int = d.palette_of.count
 
-proc set_colour*(d: JsonNode, index: int, hex: string, level: int) =
+proc rig_unlit*(d: JsonNode): int =
+  ## How bright a switch's colour is unlit, unless it says (Pedal settings).
+  d{"display"}{"unlit"}.get_int(DefaultUnlitLevel)
+
+proc set_rig_unlit*(d: JsonNode, level: int) =
+  let display = if d{"display"} != nil and d["display"].kind == JObject: d["display"]
+                else: (d["display"] = new_j_object(); d["display"])
+  let v = clamp(level, 0, 100)
+  if v != DefaultUnlitLevel: display["unlit"] = %v
+  elif display{"unlit"} != nil: display.delete "unlit"
+  if display.len == 0: d.delete "display"
+
+proc set_colour*(d: JsonNode, index: int, hex: string) =
   ## Change a palette colour (the rig gets a palette of its own).
   var p = d.palette_of
   if not p.valid_index(index): return
-  p.set_base(index, parse_hex(hex))
-  p.set_level(index, level)
+  p.set_hue(index, parse_hex(hex))
   d["palette"] = palette_json(p)
 
 proc add_colour*(d: JsonNode): int =
   ## Another colour at the end (a copy of the last); its number.
   var p = d.palette_of
-  let last = if p.count > 0: p.entries[^1] else: entry(parse_hex("FFFFFF"))
+  let last = if p.count > 0: p.colors[^1] else: parse_hex("FFFFFF")
   if not p.append(last): return 0
   d["palette"] = palette_json(p)
   p.count
@@ -86,7 +100,8 @@ proc light_numbers(n: JsonNode, acc: var seq[int]) =
   of JInt: acc.add n.get_int
   of JObject:
     for k, v in n.pairs:
-      if k in ["lit", "unlit", "else"] and v.kind == JInt: acc.add v.get_int
+      if k in ["colour", "else"] and v.kind == JInt: acc.add v.get_int
+      elif k in ["unlit", "else"] and v.kind == JObject: light_numbers(v, acc)
       elif k == "colours":
         for _, e in v.pairs: light_numbers(e, acc)
   of JArray:
@@ -103,7 +118,7 @@ proc remove_last_colour*(d: JsonNode): bool =
   ## The last colour goes, unless a light uses it.
   var p = d.palette_of
   if p.count <= 1 or d.colour_used(p.count): return false
-  p.entries.set_len(p.count - 1)
+  p.colors.set_len(p.count - 1)
   d["palette"] = palette_json(p)
   true
 
@@ -758,11 +773,81 @@ proc sync_release*(c: JsonNode) =
 
 # --- lights --------------------------------------------------------------------------------
 
-proc light_colours*(c: JsonNode): (int, int) =
-  ## The switch's lit and unlit palette indices.
+type
+  Unlit* = enum
+    UL_RIG     ## the same colour at the rig's unlit brightness
+    UL_OFF     ## dark
+    UL_LEVEL   ## the same colour at its own brightness
+    UL_OTHER   ## another colour (at a brightness)
+
+  Look* = object
+    ## How a light looks lit, and unlit.
+    colour*: int          ## palette number lit (0: dark)
+    level*: int           ## brightness lit, %
+    unlit*: Unlit
+    unlit_colour*: int    ## UL_OTHER
+    unlit_level*: int     ## UL_LEVEL, UL_OTHER: % (-1 with UL_OTHER: the rig's)
+
+proc look_of*(x: JsonNode): Look =
+  ## A light (or one option's entry) as a Look: a palette number, "off", or
+  ## an object with colour, level and unlit. Anything else: the default.
+  result = Look(colour: DefaultLit, level: FullLevel, unlit_level: -1)
+  if x == nil: return
+  case x.kind
+  of JInt: result.colour = x.get_int
+  of JString: (if x.get_str == "off": result.colour = 0)
+  of JObject:
+    if x{"by"} != nil: return
+    result.colour = x{"colour"}.get_int(DefaultLit)
+    result.level = x{"level"}.get_int(FullLevel)
+    let u = x{"unlit"}
+    if u == nil: discard
+    elif u.kind == JString and u.get_str == "off": result.unlit = UL_OFF
+    elif u.kind == JObject:
+      let uc = u{"colour"}.get_int(0)
+      result.unlit_level = u{"level"}.get_int(-1)
+      if uc > 0 and uc != result.colour:
+        result.unlit = UL_OTHER
+        result.unlit_colour = uc
+      elif result.unlit_level >= 0: result.unlit = UL_LEVEL
+  else: discard
+
+proc put_look*(o: JsonNode, k: Look) =
+  ## A Look's colour, level and unlit onto a light object.
+  for key in ["colour", "level", "unlit"]: o.drop key
+  o["colour"] = %k.colour
+  if k.level != FullLevel: o["level"] = %k.level
+  case k.unlit
+  of UL_RIG: discard
+  of UL_OFF: o["unlit"] = %"off"
+  of UL_LEVEL: o["unlit"] = %*{"level": max(k.unlit_level, 0)}
+  of UL_OTHER:
+    o["unlit"] = %*{"colour": k.unlit_colour}
+    if k.unlit_level >= 0: o["unlit"]["level"] = %k.unlit_level
+
+proc shade_json*(k: Look): JsonNode =
+  ## A colour that's only ever lit (a fixed light, an option's): a palette
+  ## number, or {"colour", "level"}; "off" with no colour.
+  if k.colour <= 0 or k.level <= 0: %"off"
+  elif k.level == FullLevel: %k.colour
+  else: %*{"colour": k.colour, "level": k.level}
+
+proc unlit_shade*(d: JsonNode, k: Look): (int, int) =
+  ## The colour and brightness a Look shows unlit.
+  case k.unlit
+  of UL_RIG: (k.colour, d.rig_unlit)
+  of UL_OFF: (0, 0)
+  of UL_LEVEL: (k.colour, k.unlit_level)
+  of UL_OTHER: (k.unlit_colour, if k.unlit_level < 0: d.rig_unlit else: k.unlit_level)
+
+proc light_colours*(c: JsonNode): Look =
+  ## How the switch's light looks (for `by` an option: its first colour).
   let l = c{"light"}
-  if l != nil and l.kind == JInt: return (l.get_int, l.get_int)
-  (l{"lit"}.get_int(DefaultLit), l{"unlit"}.get_int(DefaultUnlit))
+  if l != nil and l.kind == JObject and l{"by"} != nil:
+    for _, e in l{"colours"}.get_fields:
+      if e.kind != JString: return look_of(e)
+    return look_of(nil)
+  look_of(l)
 
 proc light_when*(d: JsonNode, a: JsonNode): JsonNode =
   ## When a switch whose first step is `a` is lit: an expression, or
@@ -784,21 +869,24 @@ proc light_when*(d: JsonNode, a: JsonNode): JsonNode =
     if to in ["next", "prev"]: %"down" else: %*{"on_page": to}
   else: %"down"
 
-proc derived_light*(d: JsonNode, c: JsonNode, lit, unlit: int): JsonNode =
+proc lit_while(w: JsonNode, k: Look): JsonNode =
+  ## Lit while `w` (%"down": while pressed), in `k`.
+  result = if w.kind == JString: %*{"while": "down"} else: %*{"when": w}
+  result.put_look(k)
+
+proc derived_light*(d: JsonNode, c: JsonNode, k: Look): JsonNode =
   ## The light the editor gives a switch: following its first step.
   let first = c{"on"}{"press"}{0}
   if first == nil: return nil
   let w = d.light_when(first)
   if w == nil: return nil
-  if w.kind == JString: %*{"while": "down", "lit": lit, "unlit": unlit}
-  else: %*{"when": w, "lit": lit, "unlit": unlit}
+  lit_while(w, k)
 
 proc follows*(d: JsonNode, c: JsonNode): bool =
   ## The switch's light is the one the editor would give it (or there's none).
   let l = c{"light"}
   if l == nil: return true
-  let (lit, unlit) = light_colours(c)
-  l == d.derived_light(c, lit, unlit)
+  l == d.derived_light(c, light_colours(c))
 
 proc light_sound(d: JsonNode, n: JsonNode): bool =
   ## Everything a light reads is there: gear that turns on and off, has
@@ -834,38 +922,36 @@ proc light_sound(d: JsonNode, n: JsonNode): bool =
 proc by_entry_sound(d: JsonNode, e: JsonNode): bool =
   ## An option's entry in a light `by` an option: a colour, or a condition
   ## with nothing missing.
-  e.kind == JInt or (e.kind == JObject and d.cond_missing(e{"when"}) == "")
+  e.kind in {JInt, JString} or (e.kind == JObject and (e{"when"} == nil or d.cond_missing(e["when"]) == ""))
 
-proc auto_light*(d: JsonNode, c: JsonNode, lit = 0, unlit = 0) =
-  ## The switch's light follows its first step from now on, in its colours
-  ## (or new ones). For an edit to its steps or colours: a light of its own
-  ## (`by` an option, a condition from a file) gives way.
+proc auto_light*(d: JsonNode, c: JsonNode) =
+  ## The switch's light follows its first step from now on, in its colours.
+  ## For an edit to its steps: a light of its own (`by` an option, a
+  ## condition from a file) gives way.
   if c == nil or c{"kind"}.get_str != "switch": return
-  var (l, u) = light_colours(c)
-  if lit > 0: l = lit
-  if unlit > 0: u = unlit
-  let x = d.derived_light(c, l, u)
-  if x == nil:
-    if lit > 0 or unlit > 0: c["light"] = %*{"while": "down", "lit": l, "unlit": u}
-    else: c.drop "light"
+  let x = d.derived_light(c, light_colours(c))
+  if x == nil: c.drop "light"
   else: c["light"] = x
 
-proc recolour*(d: JsonNode, c: JsonNode, lit = 0, unlit = 0) =
-  ## New colours: a light lit while pressed or while a condition holds keeps
-  ## that; any other follows the switch's first step.
+proc recolour*(d: JsonNode, c: JsonNode, k: Look) =
+  ## New colours: a light that's always on, lit while pressed or while a
+  ## condition holds keeps that; any other follows the switch's first step
+  ## (or, with none to follow, is lit while pressed).
   let l = c{"light"}
-  if l != nil and l.kind == JObject and (l{"when"} != nil or l{"while"} != nil) and not d.follows(c):
-    if lit > 0: l["lit"] = %lit
-    if unlit > 0: l["unlit"] = %unlit
-    if l{"lit"} == nil: l["lit"] = %DefaultLit
-    if l{"unlit"} == nil: l["unlit"] = %DefaultUnlit
-  else: d.auto_light(c, lit, unlit)
+  if l != nil and l.kind in {JInt, JString} or (l != nil and l.kind == JObject and
+     l{"colour"} != nil and l{"when"} == nil and l{"while"} == nil):
+    c["light"] = shade_json(k)
+  elif l != nil and l.kind == JObject and (l{"when"} != nil or l{"while"} != nil) and not d.follows(c):
+    l.put_look(k)
+  else:
+    let x = d.derived_light(c, k)
+    c["light"] = if x != nil: x else: lit_while(%"down", k)
 
 proc light_mode*(d: JsonNode, c: JsonNode): string =
   ## "none", "first" (following its first step), "down", "cond", "by", "always".
   let l = c{"light"}
   if l == nil: "none"
-  elif l.kind == JInt: "always"
+  elif l.kind in {JInt, JString} or (l{"colour"} != nil and l{"when"} == nil and l{"while"} == nil): "always"
   elif l{"by"} != nil: "by"
   elif d.follows(c): "first"
   elif l{"while"} != nil: "down"
@@ -885,7 +971,7 @@ proc by_gear_for(d: JsonNode, c: JsonNode): string =
 
 proc set_light_by*(d: JsonNode, c: JsonNode, gid: string) =
   ## The light depends on gear `gid`'s option; each option starts dark.
-  c["light"] = %*{"by": {"option": gid}, "colours": {}, "else": 1}
+  c["light"] = %*{"by": {"option": gid}, "colours": {}}
 
 proc set_by_entry*(d: JsonNode, c: JsonNode, option, kind: string) =
   ## One option's light: "dark", "colour" (lit in one colour) or "cond" (lit
@@ -893,27 +979,38 @@ proc set_by_entry*(d: JsonNode, c: JsonNode, option, kind: string) =
   let l = c{"light"}
   if l{"by"} == nil: return
   let cs = l.obj("colours")
-  let (lit, unlit) = light_colours(c)
+  let was = cs{option}
+  let k = if was != nil and was.kind != JString: look_of(was) else: light_colours(c)
   case kind
   of "colour":
-    let was = cs{option}
-    cs[option] = %(if was != nil and was.kind == JObject: was{"lit"}.get_int(lit) else: lit)
+    var lit = k
+    lit.unlit = UL_RIG
+    cs[option] = shade_json(lit)
   of "cond":
-    let was = cs{option}
-    cs[option] = %*{"when": {"on": ""}, "lit": (if was != nil and was.kind == JInt: was.get_int else: lit),
-                    "unlit": unlit}
+    cs[option] = lit_while(%*{"on": ""}, k)
+    if was != nil and was.kind == JObject and was{"when"} != nil: cs[option]["when"] = was["when"]
   else:
     if cs{option} != nil: cs.delete option
 
+proc set_by_look*(d: JsonNode, c: JsonNode, option: string, k: Look) =
+  ## One option's colours.
+  let cs = c{"light"}{"colours"}
+  if cs == nil or cs{option} == nil: return
+  if cs[option].kind == JObject and cs[option]{"when"} != nil: cs[option].put_look(k)
+  else: cs[option] = shade_json(k)
+
 proc set_light_mode*(d: JsonNode, c: JsonNode, mode: string) =
-  let (lit, unlit) = light_colours(c)
+  let k = light_colours(c)
   case mode
-  of "first": d.auto_light(c, lit, unlit)
-  of "down": c["light"] = %*{"while": "down", "lit": lit, "unlit": unlit}
+  of "first":
+    let x = d.derived_light(c, k)
+    if x != nil: c["light"] = x
+  of "down": c["light"] = lit_while(%"down", k)
+  of "always": c["light"] = shade_json(k)
   of "cond":
     var w = d.light_when(c{"on"}{"press"}{0})
     if w == nil or w.kind != JObject or w.cond_kind == "": w = %*{"on": ""}
-    c["light"] = %*{"when": w, "lit": lit, "unlit": unlit}
+    c["light"] = lit_while(w, k)
   of "none": c.drop "light"
   of "by":
     if c{"light"}{"by"} == nil: d.set_light_by(c, d.by_gear_for(c))
@@ -923,7 +1020,7 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
   ## "while Drive is on", for the switch panel.
   let l = c{"light"}
   if l == nil: return "never"
-  if l.kind == JInt: return "always"
+  if d.light_mode(c) == "always": return "always"
   if l{"by"} != nil: return "depending on " & d.gear(l["by"]{"option"}.get_str).name_of("?") & "'s option"
   if l{"while"} != nil: return "while pressed"
   let w = l{"when"}
@@ -1331,8 +1428,7 @@ proc playable*(doc: JsonNode): JsonNode =
       else: c.drop "edit_knobs"
       if following: d.auto_light(c)   # a light following a step left out: lit while pressed
       elif c{"light"} != nil and not d.light_sound(c["light"]):  # one reading what isn't there yet
-        let (lit, unlit) = light_colours(c)
-        c["light"] = %*{"while": "down", "lit": lit, "unlit": unlit}
+        c["light"] = lit_while(%"down", light_colours(c))
       elif c{"light"}{"colours"} != nil:       # an option whose condition isn't finished: dark
         var gone: seq[string]
         for o, e in c["light"]["colours"].pairs:
@@ -1411,7 +1507,7 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
       let g = d.gear(l["by"]{"option"}.get_str)
       if g.options.len == 0: result.add Problem(what: d.describe(c), text: "Its light depends on no gear with options.")
       for o, e in l{"colours"}.get_fields:
-        if e.kind == JObject:
+        if e.kind == JObject and e{"when"} != nil:
           let m = d.cond_missing(e{"when"})
           if m != "": result.add Problem(what: d.describe(c),
                                          text: "Its light, on " & g.option(o).name_of(o) & ", " & m & ".")

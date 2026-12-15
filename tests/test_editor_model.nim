@@ -5,8 +5,8 @@
 
 import std/[json, os, unittest, tables, strutils, sequtils]
 import ../web/editor/app/[model, check]
-from ../src/icaptain/rules/document import palette_for
-from ../src/icaptain/config_io import load_config_blob
+from ../src/icaptain/rules/document import palette_for, merge, source_json
+from ../src/icaptain/config_io import load_config_blob, controls_to_json, system_to_json
 from ../src/icaptain/models/config import default_config
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS
@@ -69,7 +69,7 @@ suite "gear":
     d.delete_gear("delay")
     let one = d.control(sw(1), "fx")
     check one["on"]["press"][0] == %*{"op": "toggle"}            # waiting for new gear
-    check one["light"] == %*{"while": "down", "lit": 14, "unlit": 7}
+    check one["light"] == %*{"while": "down", "colour": 6}
     check d.group("bridge")["sets"]{"delay"} == nil
     check d.control(Slot(kind: "encoder"))["on"]["press"][0]{"gear"} == nil
     check d.control(Slot(kind: "encoder")){"knob"} == nil
@@ -98,9 +98,18 @@ suite "switches":
     check problems(d).len == 1
     d.set_step_target(c.steps[0], g)
     d.auto_light(c)
-    check c["light"] == %*{"when": {"on": g}, "lit": DefaultLit, "unlit": DefaultUnlit}
-    d.auto_light(c, lit = 9)
-    check c["light"]["lit"].get_int == 9 and d.lit_text(c) == "while Drive is on"
+    check c["light"] == %*{"when": {"on": g}, "colour": DefaultLit}
+    d.recolour(c, Look(colour: 1, level: 100, unlit: UL_RIG))
+    check c["light"] == %*{"when": {"on": g}, "colour": 1} and d.lit_text(c) == "while Drive is on"
+    d.recolour(c, Look(colour: 1, level: 70, unlit: UL_OFF))
+    check c["light"] == %*{"when": {"on": g}, "colour": 1, "level": 70, "unlit": "off"}
+    d.recolour(c, Look(colour: 1, level: 100, unlit: UL_OTHER, unlit_colour: 6, unlit_level: -1))
+    check c["light"] == %*{"when": {"on": g}, "colour": 1, "unlit": {"colour": 6}}
+    check d.unlit_shade(light_colours(c)) == (6, 10)
+    d.recolour(c, Look(colour: 1, level: 100, unlit: UL_LEVEL, unlit_level: 30))
+    check c["light"] == %*{"when": {"on": g}, "colour": 1, "unlit": {"level": 30}}
+    check light_colours(c) == look_of(c["light"]) and light_colours(c).unlit == UL_LEVEL
+    check d.follows(c)
     check problems(d).len == 0
     uploads(d)
     c.steps.elems[0] = new_step("set", c.steps[0])              # same gear, now a knob
@@ -134,8 +143,8 @@ suite "switches":
     check not d.follows(c)
     d.prune
     check c["light"] == before
-    d.auto_light(c, lit = 9)
-    check c["light"] == %*{"while": "down", "lit": 9, "unlit": DefaultUnlit}   # next: lit while pressed
+    d.recolour(c, Look(colour: 1, level: 100))
+    check c["light"] == %*{"while": "down", "colour": 1}   # next: lit while pressed
     let six = d.control(sw(6), "fx")                            # Mix half: follows its knob
     check d.follows(six)
     d.gear("delay")["knobs"][0]["id"] = %"wet"                  # the knob it read is gone
@@ -325,11 +334,11 @@ suite "conditions":
   test "a light can be lit while a condition holds, and keeps it through new colours":
     var d = example("loop-modes")
     let c = d.sw(10)
-    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "lit": 12, "unlit": 1}
+    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "colour": 4, "unlit": "off"}
     check d.light_mode(c) == "cond"
-    check d.derived_light(c, 1, 1) == nil       # a conditional switch has no step to follow
-    d.recolour(c, lit = 3)
-    check c["light"]["lit"].get_int == 3 and c["light"]{"when"}{"or"} != nil
+    check d.derived_light(c, light_colours(c)) == nil   # a conditional switch has no step to follow
+    d.recolour(c, Look(colour: 3, level: 100, unlit: UL_OFF))
+    check c["light"]["colour"].get_int == 3 and c["light"]{"when"}{"or"} != nil
     d.set_light_mode(c, "cond")
     check c["light"]["when"] == %*{"on": ""}
     check d.lit_text(c) == "while ? is on"
@@ -342,12 +351,14 @@ suite "conditions":
     let c = d.sw(10)
     check d.light_mode(c) == "by" and d.lit_text(c) == "depending on Loop mode's option"
     check d.problems.len == 0 and pedal_upload(d).error == ""
-    check d.colour_used(14) and d.colour_used(7)       # colours inside an option's condition count
+    check d.colour_used(6) and d.colour_used(2) and not d.colour_used(3)   # inside an option's condition too
     d.set_light_mode(c, "none")
     d.set_light_mode(c, "by")                          # starts on what its step depends on, all dark
-    check c["light"] == %*{"by": {"option": "mode"}, "colours": {}, "else": 1}
+    check c["light"] == %*{"by": {"option": "mode"}, "colours": {}}
     d.set_by_entry(c, "orange", "colour")
     check c["light"]["colours"]["orange"].kind == JInt
+    d.set_by_look(c, "orange", Look(colour: 2, level: 40))
+    check c["light"]["colours"]["orange"] == %*{"colour": 2, "level": 40}
     d.set_by_entry(c, "blue", "cond")
     check c["light"]["colours"]["blue"]["when"] == %*{"on": ""}
     check d.problems.any_it(it.text == "Its light, on Blue, has no gear picked.")
@@ -428,14 +439,16 @@ suite "rigs":
 suite "the palette goes with the rig":
   test "a rig's palette is what the pedal gets; a light needs its colour":
     var d = example("snapshot-groups")
-    check d.colours == 16 and d{"palette"} == nil
-    d.set_colour(12, "#00FF00", 10)
-    check d["palette"].len == 16 and d["palette"][11] == %*{"hex": "00FF00", "level": 10}
+    check d.colours == 8 and d{"palette"} == nil
+    d.set_colour(4, "#00FF00")
+    check d["palette"].len == 8 and d["palette"][3] == %"00FF00"     # colours only
     check "\"00FF00\"" in palette_for(d) and "\"00FF00\"" notin palette_for(example("snapshot-groups"))
     uploads(d)
-    check d.add_colour() == 17 and d.remove_last_colour() and d.colours == 16
-    d.ensure_control(Slot(kind: "switch", index: 9))["light"] = %*{"while": "down", "lit": 40, "unlit": 1}
+    check d.add_colour() == 9 and d.remove_last_colour() and d.colours == 8
+    d.ensure_control(Slot(kind: "switch", index: 9))["light"] = %*{"while": "down", "colour": 40}
     check problems(d).any_it("colour 40" in it.text)
+    d.control(sw(9))["light"] = %*{"while": "down", "colour": 1, "unlit": {"colour": 30}}
+    check problems(d).any_it("colour 30" in it.text)
     d.reset_palette
     check d{"palette"} == nil
 
@@ -449,6 +462,23 @@ suite "the pedal's own settings":
           "\"log_midi\":\"none\"" in up.config
     d["display"]["log_midi"] = %"in"
     check "\"log_midi\":\"in\"" in pedal_upload(d).config
+    check "\"unlit_level\":10" in pedal_upload(d).config                  # the default
+
+  test "the rig's unlit brightness: to the pedal, in its fingerprint, and back":
+    var d = example("snapshot-groups")
+    check d.rig_unlit == 10
+    let before = pedal_upload(d)
+    d.set_rig_unlit(25)
+    check d["display"]["unlit"].get_int == 25
+    let up = pedal_upload(d)
+    check "\"unlit_level\":25" in up.config and up.fingerprint != before.fingerprint
+    var c = default_config()
+    load_config_blob(up.config, c)
+    check c.system.unlit_level == 25 and rig_fingerprint(c) == up.fingerprint
+    let back = merge(controls_to_json(c), source_json(c.advanced_src), parse_json(system_to_json(c.system))).doc
+    check back["display"]["unlit"].get_int == 25
+    d.set_rig_unlit(10)
+    check d{"display"}{"unlit"} == nil
 
 suite "which rig the pedal holds":
   test "the rig's id goes to the config, not the program; its fingerprint is the pedal's":

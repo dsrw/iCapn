@@ -324,8 +324,10 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "drive"
      },
-     "lit": 11,
-     "unlit": 3
+     "colour": 3,
+     "unlit": {
+      "colour": 2
+     }
     }
    },
    {
@@ -345,8 +347,10 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "boost"
      },
-     "lit": 10,
-     "unlit": 2
+     "colour": 2,
+     "unlit": {
+      "colour": 1
+     }
     }
    },
    {
@@ -366,8 +370,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "chorus"
      },
-     "lit": 15,
-     "unlit": 8
+     "colour": 7
     }
    },
    {
@@ -387,8 +390,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "delay"
      },
-     "lit": 14,
-     "unlit": 7
+     "colour": 6
     }
    },
    {
@@ -408,8 +410,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "reverb"
      },
-     "lit": 16,
-     "unlit": 1
+     "colour": 8,
+     "unlit": "off"
     }
    },
    {
@@ -429,8 +431,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "verse"
      },
-     "lit": 12,
-     "unlit": 1
+     "colour": 4,
+     "unlit": "off"
     }
    },
    {
@@ -450,8 +452,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "bridge"
      },
-     "lit": 12,
-     "unlit": 1
+     "colour": 4,
+     "unlit": "off"
     }
    },
    {
@@ -471,8 +473,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "solo"
      },
-     "lit": 9,
-     "unlit": 1
+     "colour": 1,
+     "unlit": "off"
     }
    },
    {
@@ -506,8 +508,8 @@ window.ICAPN_EXAMPLES = {
        }
       ]
      },
-     "lit": 11,
-     "unlit": 1
+     "colour": 3,
+     "unlit": "off"
     }
    },
    {
@@ -527,8 +529,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "delay"
      },
-     "lit": 14,
-     "unlit": 7
+     "colour": 6
     }
    },
    {
@@ -549,11 +550,10 @@ window.ICAPN_EXAMPLES = {
       "option": "delay"
      },
      "colours": {
-      "digital": 14,
-      "tape": 10,
-      "analog": 12
-     },
-     "else": 1
+      "digital": 6,
+      "tape": 2,
+      "analog": 4
+     }
     }
    },
    {
@@ -572,8 +572,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "lit": 11,
-     "unlit": 4
+     "colour": 3
     }
    },
    {
@@ -593,8 +592,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "chorus"
      },
-     "lit": 15,
-     "unlit": 8
+     "colour": 7
     }
    },
    {
@@ -614,8 +612,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "reverb"
      },
-     "lit": 16,
-     "unlit": 1
+     "colour": 8,
+     "unlit": "off"
     }
    },
    {
@@ -643,8 +641,7 @@ window.ICAPN_EXAMPLES = {
        64
       ]
      },
-     "lit": 11,
-     "unlit": 4
+     "colour": 3
     }
    },
    {
@@ -670,8 +667,7 @@ window.ICAPN_EXAMPLES = {
        "piano"
       ]
      },
-     "lit": 15,
-     "unlit": 8
+     "colour": 7
     }
    },
    {
@@ -697,8 +693,7 @@ window.ICAPN_EXAMPLES = {
        "pad"
       ]
      },
-     "lit": 15,
-     "unlit": 8
+     "colour": 7
     }
    },
    {
@@ -724,8 +719,7 @@ window.ICAPN_EXAMPLES = {
        "strings"
       ]
      },
-     "lit": 15,
-     "unlit": 8
+     "colour": 7
     }
    },
    {
@@ -744,8 +738,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "lit": 12,
-     "unlit": 5
+     "colour": 4
     }
    },
    {
@@ -764,8 +757,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "lit": 9,
-     "unlit": 2
+     "colour": 1
     }
    },
    {
@@ -784,8 +776,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "lit": 9,
-     "unlit": 2
+     "colour": 1
     }
    },
    {
@@ -804,8 +795,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "lit": 11,
-     "unlit": 4
+     "colour": 3
     }
    },
    {
@@ -820,7 +810,7 @@ window.ICAPN_EXAMPLES = {
       }
      ]
     },
-    "light": 16
+    "light": 8
    },
    {
     "kind": "encoder",
@@ -1211,8 +1201,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "reverb"
      },
-     "lit": 16,
-     "unlit": 1
+     "colour": 8,
+     "unlit": "off"
     },
     "edit_knobs": [
      {
@@ -1245,8 +1235,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "tremolo"
      },
-     "lit": 11,
-     "unlit": 4
+     "colour": 3
     },
     "edit_knobs": [
      {
@@ -1281,8 +1270,7 @@ window.ICAPN_EXAMPLES = {
        "champ"
       ]
      },
-     "lit": 10,
-     "unlit": 3
+     "colour": 2
     },
     "edit_knobs": [
      {
@@ -1317,8 +1305,7 @@ window.ICAPN_EXAMPLES = {
        "jcm800"
       ]
      },
-     "lit": 11,
-     "unlit": 4
+     "colour": 3
     },
     "edit_knobs": [
      {
@@ -1366,8 +1353,7 @@ window.ICAPN_EXAMPLES = {
        }
       ]
      },
-     "lit": 14,
-     "unlit": 7
+     "colour": 6
     }
    },
    {
@@ -1386,8 +1372,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "tube_screamer"
      },
-     "lit": 12,
-     "unlit": 5
+     "colour": 4
     },
     "edit_knobs": [
      {
@@ -1420,8 +1405,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "big_muff"
      },
-     "lit": 16,
-     "unlit": 1
+     "colour": 8,
+     "unlit": "off"
     },
     "edit_knobs": [
      {
@@ -1454,8 +1439,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "flanger"
      },
-     "lit": 10,
-     "unlit": 3
+     "colour": 2
     },
     "edit_knobs": [
      {
@@ -1488,8 +1472,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "delay"
      },
-     "lit": 14,
-     "unlit": 7
+     "colour": 6
     },
     "edit_knobs": [
      {
@@ -1522,8 +1505,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "clear"
      },
-     "lit": 16,
-     "unlit": 1
+     "colour": 8,
+     "unlit": "off"
     }
    },
    {
@@ -1702,9 +1685,9 @@ window.ICAPN_EXAMPLES = {
       "option": "mode"
      },
      "colours": {
-      "off": 1,
-      "orange": 10,
-      "blue": 14
+      "off": "off",
+      "orange": 2,
+      "blue": 6
      }
     }
    },
@@ -1773,18 +1756,15 @@ window.ICAPN_EXAMPLES = {
        "when": {
         "group": "orange_on"
        },
-       "lit": 10,
-       "unlit": 3
+       "colour": 2
       },
       "blue": {
        "when": {
         "group": "blue_on"
        },
-       "lit": 14,
-       "unlit": 7
+       "colour": 6
       }
-     },
-     "else": 1
+     }
     }
    }
   ]
@@ -1896,8 +1876,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "verse"
      },
-     "lit": 12,
-     "unlit": 5
+     "colour": 4
     }
    },
    {
@@ -1916,8 +1895,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "chorus"
      },
-     "lit": 12,
-     "unlit": 5
+     "colour": 4
     }
    },
    {
@@ -1935,7 +1913,7 @@ window.ICAPN_EXAMPLES = {
       }
      ]
     },
-    "light": 11
+    "light": 3
    },
    {
     "kind": "switch",
@@ -1953,8 +1931,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "on": "reverb"
      },
-     "lit": 14,
-     "unlit": 7
+     "colour": 6
     }
    }
   ]

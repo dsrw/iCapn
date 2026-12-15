@@ -262,6 +262,8 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 .prow{display:flex;align-items:center;gap:8px}
 .prow .pnum{width:2.2em;text-align:right;font:12px "JetBrains Mono",monospace;color:var(--dim)}
 .prow .pswatch{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+.light .pswatch{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+.pct{display:inline-flex;align-items:center;gap:4px}
 .prow input[type=color]{width:44px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
 fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;opacity:.6}
 .btn.connect{margin-left:8px}
