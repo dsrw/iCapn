@@ -242,8 +242,9 @@ proc changed() =
   update_sim()
 
 proc commit(d: JsonNode) =
-  ## A new version of the document: one undo step.
-  if d == doc: return
+  ## A new version of the document: one undo step. (JSON's == ignores the
+  ## order of keys, which a reorder changes, so a match is checked as text.)
+  if d == doc and $d == $doc: return
   past.add doc
   if past.len > 200: past.delete 0
   future = @[]
@@ -368,7 +369,7 @@ proc storage_changed(key: string) =
   elif key == RigKey & doc.rig_id:
     let d = stored_rig(doc.rig_id)
     if d == nil: return
-    if d != doc:
+    if d != doc or $d != $doc:                 # (a reorder is a change too)
       show(d)
       say("This rig was changed in another tab; it's shown as it is now.")
   redraw()
@@ -776,7 +777,7 @@ var
   step_hold: tuple[on: bool, s: Stepper, box: Element, dir, cur, timer, n: int]
 
 proc step_button_of(ev: Event): Element {.importjs: "((e) => e.target.closest ? e.target.closest('.stepper .step') : null)(#)".}
-proc data_of(e: Element, key: cstring): cstring {.importjs: "#.dataset[#]".}
+proc data_of(e: Element, key: cstring): cstring {.importjs: "(#.dataset[#] || '')".}
 proc box_of(e: Element): Element {.importjs: "#.parentNode.querySelector('input')".}
 proc box_text(e: Element): cstring {.importjs: "#.value".}
 proc set_box_text(e: Element, v: cstring) {.importjs: "#.value = #".}
@@ -877,11 +878,11 @@ proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
   let g = doc.gear(id)
   let cls = "chip " & item_class("gear", id, rel)
   if g.does_nothing:
-    return buildHtml(button(class = cls & " unset", `data-t` = "gear", `data-id` = id)):
+    return buildHtml(button(class = cls & " unset", `data-t` = "gear", `data-id` = id, `data-drag` = "gear")):
       span(class = "ct"): bold: text g.name_of(id)
       small: text "Not set up yet"
       proc onclick(ev: Event, n: VNode) = click_item("gear", id)
-  result = buildHtml(button(class = cls, `data-t` = "gear", `data-id` = id)):
+  result = buildHtml(button(class = cls, `data-t` = "gear", `data-id` = id, `data-drag` = "gear")):
     span(class = "ct"):
       if g.has_onoff:
         let on = g_on.get_or_default(id)
@@ -901,7 +902,7 @@ proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
 
 proc group_pill(id: string, rel: seq[(string, string)]): VNode =
   let on = doc.matches(id, g_on, g_opt, g_knob)
-  buildHtml(button(class = "pill " & item_class("group", id, rel), `data-t` = "group", `data-id` = id)):
+  buildHtml(button(class = "pill " & item_class("group", id, rel), `data-t` = "group", `data-id` = id, `data-drag` = "group")):
     italic(class = if on: "dot lit" else: "dot")
     text doc.group(id).name_of(id)
     proc onclick(ev: Event, n: VNode) = click_item("group", id)
@@ -1002,7 +1003,7 @@ proc page_tab(k: int): VNode =
     doc{"controls"}.get_elems.any_it(it{"page"}.get_str == id and (sel.t, sel.id) in it.control_targets)
   let cls = "ptab" & (if id == cur_page() or not doc.paged: " on" else: "") & (if sel.t == "page" and sel.id == id: " sel" else: "") &
             (if uses: " rel" else: "")
-  buildHtml(button(class = cls)):
+  result = buildHtml(button(class = cls, `data-id` = id)):
     text pg.name_of("Page " & $(k + 1))
     if not doc.goes_elsewhere(id):
       span(class = "warn", title = "No switch on this page goes to another page"): text "!"
@@ -1012,6 +1013,7 @@ proc page_tab(k: int): VNode =
       elif picking == nil and group_edit == "":
         page = id
         select("page", id)
+  if doc.paged: result.set_attr("data-drag", "page")
 
 proc page_tabs(rel: seq[(string, string)]): VNode =
   result = buildHtml(tdiv(class = "pages")):
@@ -1347,6 +1349,125 @@ proc edit_steps(at: StepList, f: proc (d, xs: JsonNode)) =
       tidy_steps(c.steps(at.evn))
       d.steps_changed(c, fresh = had == 0, was = was))
 
+# --- drag to reorder: gear, groups, pages, and steps (by their grip) ------------------------------
+# Window-level pointer events (karax has none); drag.js draws it. A drag starts
+# after a few px of movement (on touch, after holding still a moment), so a
+# click still selects.
+
+proc drag_item_of(ev: Event): Element {.importjs: """((e) => {
+  const t = e.target; if (!t || !t.closest) return null;
+  const g = t.closest('.grip'); if (g) return g.closest('[data-drag="step"]');
+  return t.closest('[data-drag]:not([data-drag="step"])'); })(#)""".}
+proc client_x(ev: Event): float {.importjs: "#.clientX".}
+proc client_y(ev: Event): float {.importjs: "#.clientY".}
+proc button_of(ev: Event): int {.importjs: "#.button".}
+proc pointer_type(ev: Event): cstring {.importjs: "#.pointerType".}
+proc swallow(ev: Event) {.importjs: "((e) => { e.stopPropagation(); e.preventDefault(); })(#)".}
+proc listen_capture(kind: cstring, cb: proc (ev: Event)) {.importjs: "window.addEventListener(#, #, {capture: true, passive: false})".}
+proc drag_begin(el: Element, x, y: float): int {.importjs: "window.icapDrag.begin(#, #, #)".}
+proc drag_move(x, y: float): int {.importjs: "window.icapDrag.move(#, #)".}
+proc drag_finish(): int {.importjs: "window.icapDrag.end()".}
+
+const DragPx = 5.0          ## movement before a press becomes a drag
+const DragTouchMs = 350     ## on touch, held still this long first (else it scrolls)
+
+var
+  drag_lists: seq[StepList]   ## this render's step lists, by their rows' data-list
+  drag: tuple[armed, on, touch, ready: bool, el: Element, kind, id: string, at: StepList,
+              k: int, x0, y0: float, timer: int]
+  drag_swallow = false        ## the click that ends a drag isn't a click
+
+proc drag_reset() =
+  if drag.timer >= 0: clear_timeout(drag.timer)
+  drag.armed = false
+  drag.on = false
+  drag.timer = -1
+
+proc drag_down(ev: Event) =
+  if playing or picking != nil or group_edit != "" or ev.button_of != 0: return
+  let el = ev.drag_item_of
+  if el == nil: return
+  drag_reset()
+  let kind = $el.data_of("drag")
+  drag.armed = true
+  drag.el = el
+  drag.kind = kind
+  drag.id = $el.data_of("id")
+  drag.k = if kind == "step": parse_int($el.data_of("k")) else: -1
+  if kind == "step":
+    let n = parse_int($el.data_of("list"))
+    if n notin 0 ..< drag_lists.len:
+      drag.armed = false
+      return
+    drag.at = drag_lists[n]
+  drag.x0 = ev.client_x
+  drag.y0 = ev.client_y
+  drag.touch = $ev.pointer_type == "touch" and kind != "step"   # a step's grip doesn't scroll
+  drag.ready = not drag.touch
+  if drag.touch:
+    drag.timer = set_timeout(proc () =
+      drag.timer = -1
+      if drag.armed: drag.ready = true, DragTouchMs)
+
+proc drag_moved(ev: Event) =
+  if not drag.armed: return
+  let x = ev.client_x
+  let y = ev.client_y
+  if not drag.on:
+    if abs(x - drag.x0) + abs(y - drag.y0) < DragPx: return
+    if not drag.ready:                 # touch that moved before it was held: a scroll
+      drag_reset()
+      return
+    drag.on = true
+    open_menu = ""
+    discard drag_begin(drag.el, x, y)
+  ev.prevent_default()
+  discard drag_move(x, y)
+
+proc drag_drop() =
+  ## Where it landed, as one undo step (none if it's where it was).
+  let to = drag_finish()
+  if to < 0: return
+  let id = drag.id
+  case drag.kind
+  of "gear":
+    if to != doc.gear_ids.find(id): edit(proc (d: JsonNode) = d.move_gear(id, to))
+  of "group":
+    if to != doc.group_ids.find(id): edit(proc (d: JsonNode) = d.move_group(id, to))
+  of "page":
+    if to != doc.page_index(id): edit(proc (d: JsonNode) = d.move_page_to(id, to))
+  of "step":
+    let k = drag.k
+    if to != k: edit_steps(drag.at, proc (d, xs: JsonNode) = xs.move_item(k, to))
+  else: discard
+
+proc drag_up(ev: Event) =
+  if not drag.armed: return
+  let was_on = drag.on
+  drag_reset()
+  if was_on:
+    drag_swallow = true
+    discard set_timeout(proc () = drag_swallow = false, 0)
+    drag_drop()
+    redraw()
+
+proc drag_cancel() =
+  if drag.on: discard drag_finish()
+  drag_reset()
+
+proc move_step(at: StepList, k, to: int) =
+  edit_steps(at, proc (d, xs: JsonNode) = xs.move_item(k, to))
+
+proc order_buttons(i, n: int, move: proc (to: int)): VNode =
+  ## "Earlier" and "Later", for keyboard and touch: what dragging does.
+  buildHtml(tdiv(class = "order")):
+    button(class = "btn small", disabled = i <= 0):
+      text "‹ Earlier"
+      proc onclick(ev: Event, v: VNode) = move(i - 1)
+    button(class = "btn small", disabled = i >= n - 1):
+      text "Later ›"
+      proc onclick(ev: Event, v: VNode) = move(i + 1)
+
 proc cycle_chip(at: StepList, k, n: int, gid: string): VNode =
   buildHtml(span(class = "tchip")):
     go_link("group", gid)
@@ -1426,13 +1547,45 @@ proc branch_block(at: StepList, k: int, a: JsonNode, key, owner: string): VNode 
     tdiv(class = "bname"): text doc.branch_name(a, key)
     steps_editor(at.child(k, key), owner)
 
-proc step_row(at: StepList, k: int, a: JsonNode, owner: string, held: bool): VNode =
+proc step_grip(at: StepList, k, n: int, key: string): VNode =
+  ## Drag it to move the step; click for Move up / Move down; ↑ ↓ when focused.
+  let menu = "step:" & key
+  buildHtml(span(class = "menuwrap")):
+    button(class = "grip", title = "Drag to move (or click; ↑ ↓)", `aria-label` = "Move step " & $(k + 1),
+           disabled = n < 2):
+      text "⠿"
+      proc onclick(ev: Event, v: VNode) =
+        if drag_swallow: return
+        open_menu = (if open_menu == menu: "" else: menu)
+      proc onkeydown(ev: Event, v: VNode) =
+        let kk = $ev.key_of
+        if kk == "ArrowUp" and k > 0:
+          ev.prevent_default()
+          move_step(at, k, k - 1)
+        elif kk == "ArrowDown" and k < n - 1:
+          ev.prevent_default()
+          move_step(at, k, k + 1)
+    if open_menu == menu:
+      tdiv(class = "menu narrow"):
+        button(class = "item", disabled = k == 0):
+          text "Move up"
+          proc onclick(ev: Event, v: VNode) =
+            open_menu = ""
+            move_step(at, k, k - 1)
+        button(class = "item", disabled = k >= n - 1):
+          text "Move down"
+          proc onclick(ev: Event, v: VNode) =
+            open_menu = ""
+            move_step(at, k, k + 1)
+
+proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: bool): VNode =
   let kind = a.step_kind
   let key = owner & ":" & at.evn & at.path_key & ":" & $k
   let prompt = (if at.path.len > 0: "That step" else: "Step " & $(k + 1))
   proc upd(f: proc (d, x: JsonNode)) =
     edit_steps(at, proc (d, xs: JsonNode) = f(d, xs[k]))
-  result = buildHtml(tdiv(class = "step")):
+  result = buildHtml(tdiv(class = "step", `data-drag` = "step", `data-list` = $list, `data-k` = $k)):
+    step_grip(at, k, n, key)
     if kind == "":
       span(class = "hint"): text "A step the editor doesn't show yet (" & a{"op"}.get_str("?") & ")"
     else:
@@ -1523,10 +1676,12 @@ proc steps_editor(at: StepList, owner: string): VNode =
   let root = if at.start: doc{"start"} else: c{"on"}{at.evn}
   let xs = read_nested(root, at.path).get_elems
   let held = c != nil and c.momentary and at.path.len == 0
+  drag_lists.add at
+  let list = drag_lists.len - 1
   buildHtml(tdiv):
     tdiv(class = "steps"):
       if xs.len == 0: hint(if at.path.len > 0: "Nothing." else: "Does nothing yet.")
-      for k, a in xs: step_row(at, k, a, owner, held)
+      for k, a in xs: step_row(at, k, xs.len, list, a, owner, held)
     tdiv:
       button_to("+ Add a step", proc () =
         edit_steps(at, proc (d, xs: JsonNode) =
@@ -2124,6 +2279,11 @@ proc gear_panel(id: string): VNode =
       button_to("+ Action", proc () = edit(proc (d: JsonNode) = d.add_capability(id, w_action)))
     h4: text "Used by"
     used_list("gear", id)
+    if doc.gear_ids.len > 1:
+      h4: text "Order"
+      order_buttons(doc.gear_ids.find(id), doc.gear_ids.len, proc (to: int) =
+        edit(proc (d: JsonNode) = d.move_gear(id, to)))
+      hint("Where it sits on the left, nothing more (or drag it there).")
     tdiv(class = "danger-zone"):
       button_to("Delete " & g.name_of(id), proc () =
         let name = g.name_of(id)
@@ -2157,6 +2317,11 @@ proc group_panel(id: string): VNode =
     hint("For groups that are places, like a song’s verse and chorus: the pedal’s status names the one you’re in. Groups you cycle through start with it on.")
     h4: text "Used by"
     used_list("group", id)
+    if doc.group_ids.len > 1:
+      h4: text "Order"
+      order_buttons(doc.group_ids.find(id), doc.group_ids.len, proc (to: int) =
+        edit(proc (d: JsonNode) = d.move_group(id, to)))
+      hint("Where it sits on the left, nothing more (or drag it there).")
     tdiv(class = "danger-zone"):
       button_to("Delete " & gr.name_of(id), proc () =
         let name = gr.name_of(id)
@@ -2363,15 +2528,8 @@ proc page_panel(id: string): VNode =
     else:
       hint("The expression pedals and the encoder are the same on every page.")
       h4: text "Order"
-      tdiv:
-        button(class = "btn", disabled = k == 0):
-          text "‹ Earlier"
-          proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = d.move_page(id, -1))
-        text " "
-        button(class = "btn", disabled = k == doc.pages.len - 1):
-          text "Later ›"
-          proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = d.move_page(id, 1))
-      hint("“Next page” and “Previous page” go in this order, and wrap around.")
+      order_buttons(k, doc.pages.len, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to)))
+      hint("“Next page” and “Previous page” go in this order, and wrap around. Drag the tabs to move them too.")
       tdiv(class = "danger-zone"):
         button_to("Delete this page", proc () =
           let name = pg.name_of(id)
@@ -2512,6 +2670,7 @@ proc right(): VNode =
 
 proc render(): VNode =
   steppers.set_len 0
+  drag_lists.set_len 0
   valid_sel()
   buildHtml(tdiv(class = if playing: "app play" else: "app edit")):
     left()
@@ -2604,7 +2763,8 @@ proc start() =
   listen("keydown", proc (ev: Event) =
     let k = $ev.key_of
     if k == "Escape":
-      if picking != nil: picking = nil
+      if drag.on: drag_cancel()
+      elif picking != nil: picking = nil
       elif group_edit != "": group_edit = ""
       elif open_menu != "": open_menu = ""
       else: return
@@ -2622,6 +2782,20 @@ proc start() =
   listen("keyup", proc (ev: Event) =
     let k = $ev.key_of
     if playing and k.len == 1 and k[0] in Digits: press((parse_int(k) + 9) mod 10 + 1, false))
+  listen("pointerdown", drag_down)
+  listen("pointermove", drag_moved)
+  listen("pointerup", drag_up)
+  listen("pointercancel", proc (ev: Event) =
+    drag_cancel()
+    redraw())
+  listen("touchmove", proc (ev: Event) =
+    if drag.on: ev.prevent_default())         # the page doesn't scroll under a drag
+  listen("contextmenu", proc (ev: Event) =
+    if drag.armed and drag.touch: ev.prevent_default())
+  listen_capture("click", proc (ev: Event) =
+    if drag_swallow:
+      drag_swallow = false
+      ev.swallow)
   listen("pointerdown", step_start)
   listen("pointerup", proc (ev: Event) = step_end())
   listen("pointercancel", proc (ev: Event) = step_end())

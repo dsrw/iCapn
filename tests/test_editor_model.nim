@@ -9,6 +9,8 @@ from ../src/icaptain/rules/document import palette_for
 from ../src/icaptain/config_io import load_config_blob
 from ../src/icaptain/models/config import default_config
 from ../src/icaptain/rig import rig_fingerprint
+from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS
+from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at
 
 const Root = current_source_path.parent_dir.parent_dir
 
@@ -468,3 +470,79 @@ suite "which rig the pedal holds":
     check rig_fingerprint(c) == up.fingerprint
     d["name"] = %"Renamed"
     check pedal_upload(d).fingerprint != up.fingerprint
+
+suite "order":
+  proc load(bytes: seq[uint8]): Program =
+    Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+
+  proc memories(rt: Runtime): Table[string, int] =
+    for s in 0 ..< rt.prog.count(H_STATES): result[rt.prog.str(rt.prog.state_id(s))] = rt.value(s)
+
+  test "gear, groups, pages and steps move to a place; past the end stays at the end":
+    var d = example("band-rig")
+    let gear = d.gear_ids
+    d.move_gear(gear[^1], 0)
+    check d.gear_ids == @[gear[^1]] & gear[0 ..< ^1]
+    d.move_gear(gear[^1], 99)
+    check d.gear_ids == gear
+    d.move_gear("no_such_gear", 0)
+    check d.gear_ids == gear
+    let groups = d.group_ids
+    d.move_group(groups[0], 1)
+    check d.group_ids == @[groups[1], groups[0]] & groups[2 .. ^1]
+    let pages = d.page_ids
+    check pages.len >= 2
+    d.move_page_to(pages[0], pages.len - 1)
+    check d.page_ids == pages[1 .. ^1] & @[pages[0]]
+    d.move_page(pages[0], -1)                    # the old "Earlier"
+    check d.page_ids[^2] == pages[0]
+    var xs = %*[{"op": "toggle", "gear": "a"}, {"op": "toggle", "gear": "b"}, {"op": "toggle", "gear": "c"}]
+    xs.move_item(0, 2)
+    check xs.get_elems.map_it(it["gear"].get_str) == @["b", "c", "a"]
+    xs.move_item(2, -5)
+    check xs.get_elems.map_it(it["gear"].get_str) == @["a", "b", "c"]
+    var one = example("snapshot-groups")
+    let only = one.page_ids
+    one.move_page_to(only[0], 3)                 # one page: nothing to move
+    check one.page_ids == only
+
+  test "moving a step changes what the switch does in that order":
+    var d = example("loop-modes")
+    let up = pedal_upload(d)
+    var c: JsonNode
+    for x in d["controls"]:
+      if x{"on"}{"press"}.get_elems.len >= 1 and x{"index"}.get_int == 10: c = x
+    check c != nil
+    # an If's two lists, Then and Otherwise, inside a Depending step: reorder one
+    let br = c["on"]["press"][0]["cases"]
+    var key = ""
+    for k, v in br.pairs:
+      if v.len > 0 and v[0]{"then"} != nil: key = k
+    check key != ""
+    let th = br[key][0]["then"]
+    let gid = d.gear_ids.filter_it(d.gear(it).has_onoff)[0]
+    th.add %*{"op": "turn", "gear": gid, "on": true}
+    let before = pedal_upload(d)
+    th.move_item(th.len - 1, 0)
+    let after = pedal_upload(d)
+    check before.error == "" and after.error == "" and up.error == ""
+    check before.program != after.program       # the order steps run in is the program's
+
+  test "reordered gear and groups: the same rig, and a live upload keeps its state by id":
+    let d = example("band-rig")
+    let up = pedal_upload(d)
+    check up.error == ""
+    var rt = Runtime.init(load(up.program))
+    for i in [1, 2, 6]: rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    let was = rt.memories
+    var e = d.copy
+    e.move_gear(e.gear_ids[^1], 0)
+    e.move_gear(e.gear_ids[2], 5)
+    e.move_group(e.group_ids[^1], 0)
+    let up2 = pedal_upload(e)
+    check up2.error == ""
+    check up2.program.len == up.program.len    # the same program, its tables in another order
+    var rt2 = Runtime.init(load(up2.program))
+    rt2.restore(rt.keep)
+    check rt2.memories == was
+    check was.values.to_seq.any_it(it != 0)    # something was on to keep

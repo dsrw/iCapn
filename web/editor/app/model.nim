@@ -1146,13 +1146,44 @@ proc add_page*(d: JsonNode): string =
     inc n
   d["pages"].add %*{"id": result, "name": name}
 
+proc move_item*(xs: JsonNode, k, to: int) =
+  ## Item k of a list moves to `to` (its place once it's out of the list).
+  if xs == nil or xs.kind != JArray or k notin 0 ..< xs.len: return
+  let t = to.clamp(0, xs.len - 1)
+  if t == k: return
+  let x = xs[k]
+  xs.elems.delete k
+  xs.elems.insert(x, t)
+
+proc move_field(n: JsonNode, id: string, to: int) =
+  ## An object's key moves to `to` among its keys (the order the editor shows).
+  if n == nil or n.kind != JObject or not n.has_key(id): return
+  var keys: seq[string]
+  for k, _ in n.fields: keys.add k
+  let at = keys.find(id)
+  let t = to.clamp(0, keys.len - 1)
+  if t == at: return
+  keys.delete at
+  keys.insert(id, t)
+  var pairs: seq[(string, JsonNode)]            # (not a copy of the table: in JS
+  for k in keys: pairs.add (k, n.fields[k])     # `let` would share it)
+  n.fields.clear
+  for (k, v) in pairs: n.fields[k] = v
+
+proc move_gear*(d: JsonNode, id: string, to: int) =
+  ## Only where the editor shows it: the pedal finds gear by its id.
+  d{"gear"}.move_field(id, to)
+
+proc move_group*(d: JsonNode, id: string, to: int) =
+  d{"groups"}.move_field(id, to)
+
+proc move_page_to*(d: JsonNode, id: string, to: int) =
+  ## Unlike gear and groups, a page's place matters: Next and Previous page
+  ## go in this order.
+  if d.paged: d["pages"].move_item(d.page_index(id), to)
+
 proc move_page*(d: JsonNode, id: string, by: int) =
-  let p = d.page_index(id)
-  let q = p + by
-  if p < 0 or q notin 0 ..< d.pages.len: return
-  let x = d["pages"][p]
-  d["pages"].elems[p] = d["pages"][q]
-  d["pages"].elems[q] = x
+  d.move_page_to(id, d.page_index(id) + by)
 
 proc delete_page*(d: JsonNode, id: string) =
   ## A page and its own switches go. Down to one page, the pedal has no
