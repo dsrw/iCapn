@@ -1690,10 +1690,12 @@ proc steps_editor(at: StepList, owner: string): VNode =
           xs.add new_step("toggle")), if at.path.len > 0: "btn small" else: "btn")
 
 proc swatch(n, cur, level: int, title: string, pick: proc (n: int)): VNode =
-  ## Palette colour n, shown at `level`.
+  ## Palette colour n, shown at `level`; dimmed, ringed in the colour at full
+  ## brightness, so you can tell which it is.
   result = buildHtml(button(class = if n == cur: "swatch on" else: "swatch", title = title & $n)):
     proc onclick(ev: Event, v: VNode) = pick(n)
-  discard result.styled("background:" & doc.shade_hex(n, level))
+  discard result.styled("background:" & doc.shade_hex(n, level) &
+                        (if level < FullLevel: ";--full:" & doc.shade_hex(n, FullLevel) else: ""))
 
 proc swatches(cur, level: int, title: string, pick: proc (n: int)): VNode =
   buildHtml(tdiv(class = "swatches")):
@@ -1727,7 +1729,8 @@ proc look_editor(k: Look, what: string, commit: proc (k: Look), unlit = true): V
       span: text "Unlit"
       tdiv(class = "lit-when"):
         let sw = buildHtml(italic(class = "pswatch", title = "Unlit"))
-        discard sw.styled("background:" & doc.shade_hex(uc, ul))
+        discard sw.styled("background:" & doc.shade_hex(uc, ul) &
+                          (if ul < FullLevel and ul > 0: ";--full:" & doc.shade_hex(uc, FullLevel) else: ""))
         sw
         choice(UnlitChoices[ord(k.unlit)],
                @[("rig", "Dim (" & $rig & "%, the rig's)"), ("off", "Off"), ("level", "Dim to…"),
