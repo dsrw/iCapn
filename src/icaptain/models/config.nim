@@ -185,6 +185,14 @@ proc withhold*(c: var Config) =
   ## (`--threads:off`).
   if c.adv != nil: c.adv = SharedText(withheld: true)
 
+proc source_withheld*(c: Config): bool = c.adv.is_withheld
+  ## Its source is a stand-in (`withhold`): a copy core1 holds.
+
+proc withhold_source*(c: var Config) =
+  ## Give it a stand-in for a source, as `withhold` would have (a mirror
+  ## rebuilding core1's copy, which has no source to withhold: MIRROR.md).
+  c.adv = SharedText(withheld: true)
+
 proc restore_withheld*(c: var Config, src: Config) =
   ## A config back from core1: where it kept the stand-in, the source is
   ## `src`'s again (core0's); where it has none, its rig was replaced (a gear

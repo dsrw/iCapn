@@ -119,7 +119,7 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
   lv_obj_align(arc, LV_ALIGN_CENTER, 0, 0)
   if ui.screen != SC_MAIN: lv_arc_set_mode(arc, LV_ARC_MODE_REVERSE)  # back: counter-clockwise
   arc.style_hold_ring()
-  lv_arc_set_value(arc, int16(ui.hold_progress(eng.ticks_ms) * 100))
+  lv_arc_set_value(arc, int16(ui.hold_percent(eng.ticks_ms)))
   let ic = lv_label_create(arc)
   ic.set_symbol(if ui.screen == SC_MAIN: 0 else: 1)
   ic.set_font(28)                             # large gear / ← arrow (punch-list #2)
@@ -400,7 +400,7 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
   let ring_visible = ui.hold_ring_visible(eng.ticks_ms)
   v.ring.hidden(not ring_visible)
   if ring_visible:
-    v.ring.arc_value(int(ui.hold_progress(eng.ticks_ms) * 100))
+    v.ring.arc_value(ui.hold_percent(eng.ticks_ms))
   let popup_visible = eng.ticks_ms < ui.brightness_popup_until
   v.popup.hidden(not popup_visible)
   if popup_visible:

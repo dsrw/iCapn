@@ -16,11 +16,18 @@
 ##
 ## Using it: write the stored config and rules program with `icap_buf` +
 ## `icap_store_set`, then `icap_boot(board)`, then `icap_run` and the inputs.
+##
+## Mirror mode (MIRROR.md): `icap_mirror_record` after `icap_boot` records
+## every core1 pass (`icap_mirror_out_*`); an instance booted with
+## `icap_mirror_boot` instead runs core1 alone, on a recorded stream fed to it
+## (`icap_mirror_feed`), pass by pass, with no core0 at all.
 
 import ../../src/icaptain/[boards, presets, io_core, ui_core, xcore]
-import ../../src/icaptain/models/board
+import ../../src/icaptain/models/[board, config]
 import ../../src/icaptain/ui/[render, lvgl]
 import ../../src/icaptain/hal/host/state
+import ../../src/icaptain/mirror
+import ./model_hash
 
 when defined(wasm):
   {.pragma: api, exportc, codegenDecl: "__attribute__((used, export_name(\"$2\"))) $1 $2$3".}
@@ -40,6 +47,9 @@ var
   passes = 0'u64
   fault = ""
   buf: seq[uint8]
+  g_mirror = false   ## booted as a mirror: core1 alone, fed a recorded stream
+  g_mirror_up = false  ## ...and the stream's BOOT has come
+  g_player: Player
 
 proc NimMain() {.importc.}
 var initialized = false
@@ -51,10 +61,9 @@ proc icap_init*() {.api.} =
 
 proc now_ms(): uint32 = uint32(host_io.now_us div 1000)
 
-proc ui_pass() =
+proc ui_pass(t: uint32) =
   ## One UI pass (src/icaptain.nim's `ui_pass`): feed LVGL its clock, update the
   ## UI, redraw if needed.
-  let t = now_ms()
   if last_tick != 0 and t > last_tick: lv_tick_inc(t - last_tick)
   last_tick = t
   if g_ui.tick(t):
@@ -65,7 +74,7 @@ proc pass() =
   ## One pass of each core's loop, core0 first (the single-core main loop).
   try:
     discard g_io.tick()
-    ui_pass()
+    ui_pass(now_ms())
     discard lv_timer_handler()
     g_io.apply_backlight()
     inc passes
@@ -136,13 +145,26 @@ proc icap_boot*(n: int32): int32 {.api.} =
 
 proc icap_run*(ms: float64) {.api.} =
   ## Advance the clock by `ms`, running every pass due on the way.
-  if not booted: return
+  if not booted or g_mirror: return
   let target = host_io.now_us + uint64(max(0.0, ms) * 1000.0 + 0.5)
   while fault.len == 0 and next_pass_us <= target:
     host_io.now_us = max(host_io.now_us, next_pass_us)
     pass()
     next_pass_us = host_io.now_us + PACE_US
   host_io.now_us = target
+
+proc icap_step*(limit_us: float64): int32 {.api.} =
+  ## One pass at a time: run the next pass if it's due by `limit_us` (1), else
+  ## advance the clock to `limit_us` (0). (`icap_run`, pass by pass.)
+  if not booted or g_mirror or fault.len > 0: return 0
+  let limit = uint64(max(0.0, limit_us))
+  if next_pass_us <= limit:
+    host_io.now_us = max(host_io.now_us, next_pass_us)
+    pass()
+    next_pass_us = host_io.now_us + PACE_US
+    return 1
+  host_io.now_us = max(host_io.now_us, limit)
+  0
 
 proc icap_now_us*(): float64 {.api.} = float64(host_io.now_us)
 proc icap_passes*(): float64 {.api.} = float64(passes)
@@ -220,3 +242,74 @@ proc icap_serial_len*(): int32 {.api.} = int32(host_io.serial.len)
 proc icap_serial_ptr*(): pointer {.api.} =
   (if host_io.serial.len > 0: addr host_io.serial[0] else: nil)
 proc icap_serial_clear*() {.api.} = host_io.serial.set_len(0)
+
+# --- mirror mode (MIRROR.md) ---------------------------------------------------------
+
+proc icap_mirror_record*() {.api.} =
+  ## Record every core1 pass from now on (call after `icap_boot`, before running).
+  var cfg = g_io.engine.config
+  cfg.withhold()          # (as `UiApp.init` holds it)
+  start_recording(cfg, now_ms())
+
+proc icap_mirror_out_len*(): int32 {.api.} = int32(recorder.out_bytes.len)
+proc icap_mirror_out_ptr*(): pointer {.api.} =
+  (if recorder.out_bytes.len > 0: addr recorder.out_bytes[0] else: nil)
+proc icap_mirror_out_clear*() {.api.} = recorder.out_bytes.set_len(0)
+proc icap_mirror_bytes_by*(kind: int32): float64 {.api.} =
+  ## Bytes recorded so far on records of `kind` (mirror.RecordKind's order).
+  if kind in 0'i32 .. int32(ord(high(RecordKind))): float64(recorder.bytes_by[RecordKind(kind)])
+  else: 0
+
+proc icap_mirror_boot*(n: int32): int32 {.api.} =
+  ## Boot as a mirror on the board named by the scratch buffer's first `n`
+  ## bytes (as `icap_boot`): core1 alone, waiting for a stream's BOOT.
+  icap_init()
+  var name = new_string(int(n))
+  for i in 0 ..< int(n): name[i] = char(buf[i])
+  g_board = board_named(name)
+  let d = g_board.display
+  host_io_reset(g_board.switch_count, g_board.expression.len,
+                g_board.switch_count * max(1, g_board.leds.per_switch),
+                (if d.width > 0: d.width else: 240), (if d.height > 0: d.height else: 240))
+  link_mode = LM_REPLAY
+  g_mirror = true
+  booted = true
+  int32(g_board.switch_count)
+
+proc mirror_pass(t: uint32) =
+  ## One recorded core1 pass, as `pass` runs core1's half of it.
+  host_io.now_us = uint64(t) * 1000
+  ui_pass(t)
+  discard lv_timer_handler()
+  inc passes
+
+proc icap_mirror_feed*(n: int32): int32 {.api.} =
+  ## Feed the scratch buffer's first `n` bytes of a recorded stream and run
+  ## every pass now whole in it. Returns the passes run (-1: the stream broke).
+  if not g_mirror or fault.len > 0: return -1
+  g_player.feed(buf.to_open_array(0, int(n) - 1))
+  try:
+    while true:
+      var cfg: Config
+      case g_player.next(cfg)
+      of PI_NONE: break
+      of PI_ERROR:
+        fault = "mirror: the stream broke"
+        return -1
+      of PI_BOOT:
+        g_ui = UiApp.init(g_board, cfg)
+        init_display()
+        g_mirror_up = true
+      of PI_PASS:
+        if not g_mirror_up:
+          fault = "mirror: a pass before the stream's start"
+          return -1
+        mirror_pass(pass_take.t)
+        inc result
+  except Exception as e:
+    fault = $e.name & ": " & e.msg
+    return -1
+
+proc icap_mirror_errors*(): int32 {.api.} = int32(g_player.errors)
+proc icap_frame_sig*(): float64 {.api.} = float64(g_ui.frame_sig)
+proc icap_model_hash*(): float64 {.api.} = float64(model_hash(g_ui))

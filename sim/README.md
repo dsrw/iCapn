@@ -208,6 +208,11 @@ everything runs on either:
 - `node host/compare.mjs [outDir]` boots a document on both engines, drives them
   the same way and writes side-by-side PNGs (emulator left), with the pixels
   and LEDs that differ, and times a boot and a minute of idle on each.
+- `node host/mirror_selftest.mjs [outDir]`: mirror mode's lockstep proof
+  (MIRROR.md): a whole pedal recording, and core1 alone on its stream, compared
+  pass by pass (state and framebuffer); reports the stream's bytes/s.
+  `node mirror_bench.mjs` runs MIRROR_TEST, the USB throughput test, on the
+  simulators (either engine).
 
 Uploads over SysEx work as on the pedal (applied live); the store
 (`{program, config}`) seeds its flash, and saves and uploads stay in memory.

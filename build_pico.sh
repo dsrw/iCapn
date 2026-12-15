@@ -69,6 +69,21 @@ nim c -c \
   --hints:off \
   ./src/icap_boot.nim
 
+# CMake GLOBs every .c in the nimcaches, so drop any this build didn't generate
+# (a module no longer imported leaves its .c behind, and linking it can clash).
+prune_nimcache() {
+  python3 - "$1" "$2" <<'PY'
+import json, os, sys
+cache, main = sys.argv[1], sys.argv[2]
+keep = {os.path.basename(c[0]) for c in json.load(open(os.path.join(cache, main + ".json")))["compile"]}
+for f in os.listdir(cache):
+    if f.endswith(".c") and f not in keep and f != main + ".c":
+        os.remove(os.path.join(cache, f)); print(">> pruned stale", f)
+PY
+}
+prune_nimcache "$NIMCACHE" "$MAIN"
+prune_nimcache "$BUILD/nimcache_boot" icap_boot
+
 # piconim renames @m<main>.c -> <main>.c; the CMake GLOB picks up every .c, so
 # the rename is cosmetic. Do it anyway for parity / readability.
 if [[ -f "$NIMCACHE/@m$MAIN.c" ]]; then

@@ -589,3 +589,20 @@ toe (11) and the boot message (31).
      the pedal's: PEDAL-CONNECT.md, "Kept in step"). A run of the pedal's
      changes (a value turned several detents) is one undo step. pedal.js
      doesn't send a program the pedal holds already.
+
+47. **Mirror mode's groundwork; a USB throughput test.** Done (the spike: MIRROR.md).
+   - `xcore` has link modes: live (as before), record (everything a core1
+     pass takes is kept and handed to the mirror's recorder as the pass
+     ends) and replay (core1 alone, on recorded passes; its sends go
+     nowhere). The pedal runs live; nothing records on it yet.
+   - The record stream's codec (`mirror.nim`), and the host engine's mirror
+     (`icap_mirror_record`, `icap_mirror_boot`, `icap_mirror_feed`):
+     `sim/host/mirror_selftest.mjs` runs a whole pedal and a core1-only copy
+     on its stream in lockstep, comparing state and framebuffer every pass.
+   - The hold ring's progress is integer (`Ui.hold_percent`).
+   - MIRROR_TEST (SYSEX.md, 0x27): the pedal streams a test pattern back as
+     MIRROR frames (0x46) at the lowest priority, a whole frame only when
+     USB takes it at once (`usb.midi_try_write`: never waits; the rest of a
+     started frame goes before anything else). Measured from Chrome by
+     `web/tools/mirror-throughput.html`; `sim/mirror_bench.mjs` on the
+     simulators.

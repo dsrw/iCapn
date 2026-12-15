@@ -96,6 +96,12 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   ## USB MIDI goes to the host; the radio and DIN go nowhere.
   if port == PORT_USB: host_io.midi_out.add bytes
 
+proc midi_try_send*(self: var Hal, bytes: seq[uint8], port: MidiPort): bool =
+  ## (The host's MIDI out never fills.)
+  if port != PORT_USB: return false
+  host_io.midi_out.add bytes
+  true
+
 proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
   if b >= 0xF8'u8: return
   if (b and 0x80'u8) != 0:

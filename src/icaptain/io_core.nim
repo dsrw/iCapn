@@ -11,7 +11,7 @@ import ./hal/hal
 import ./ui/model
 import ./rules/player
 from ./rules/program import FormatVersion, fnv_add, FnvBasis
-import ./sysex/[receiver, stream]
+import ./sysex/[receiver, stream, mirror_test]
 import ./dfu/crc32
 
 const HasDfu = not defined(sim_host)
@@ -113,6 +113,7 @@ type IoApp* = object
   # The editor's connection (SYSEX.md: the stream, driving, the mode, SHOW).
   stream*: EventStream     ## what a subscribed editor is sent
   sub_port: MidiPort       ## ...where it's sent
+  mirror_test: MirrorTest  ## MIRROR_TEST: a throughput test running (MIRROR.md)
   sub_lease_ms: uint32     ## the subscription lapses this long after the editor's last frame (0: never)
   sub_heard: uint32        ## the editor's last frame
   remote*: Remote          ## its mode and locked screen (core1 has a copy)
@@ -484,6 +485,11 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
       i += 4
     for m in msgs: self.engine.send(m, output)
     ack(sq, msgs.len)
+  of CMD_MIRROR_TEST:
+    # Stream N bytes back, at the lowest priority (sysex/mirror_test). N = 0 stops one.
+    if b.len < 8: return nak(sq, SE_FRAME)
+    self.mirror_test.start(int(get_num(b, 0, 5)), int(get_num(b, 5, 2)), int(b[7]), port, now)
+    ack(sq, 0)
   else: @[]
 
 proc confirm_firmware(self: var IoApp) =
@@ -1062,6 +1068,7 @@ proc tick*(self: var IoApp): bool =
     else: self.stream.set_knob_edit(-1, -1)
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
+  if self.mirror_test.on: self.mirror_test.pump(self.hal, now)   # (last: only what fits)
   let before = self.sent_writes
   self.forward_log()
   if self.sent_writes != before: sent = true

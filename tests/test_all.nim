@@ -18,6 +18,7 @@ include ./test_dfu   # DFU (M1 self-flash) suites; included so its suites run
 include ./test_sysex # SysEx upload protocol
 include ./test_connect # connecting the editor
 include ./test_learn   # MIDI learn
+include ./test_mirror  # mirror mode
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":
@@ -777,10 +778,10 @@ suite "hold ring":
     ui.begin_hold(1000)
     check not ui.hold_ring_visible(1000 + HOLD_SHOW_DELAY.uint32 - 1)
     check ui.hold_ring_visible(1000 + HOLD_SHOW_DELAY.uint32)
-    check ui.hold_progress(1000 + HOLD_SHOW_DELAY.uint32) == 0.0
-    check ui.hold_progress(1000 + HOLD_MS.uint32) == 1.0
+    check ui.hold_percent(1000 + HOLD_SHOW_DELAY.uint32) == 0
+    check ui.hold_percent(1000 + HOLD_MS.uint32) == 100
     let mid = 1000'u32 + uint32((HOLD_SHOW_DELAY + HOLD_MS) div 2)
-    check abs(ui.hold_progress(mid) - 0.5) < 0.01
+    check ui.hold_percent(mid) == 50
 
 suite "event log scroll":
   proc filled(n: int): EventLog =

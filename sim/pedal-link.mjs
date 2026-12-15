@@ -23,8 +23,8 @@ export const SYSEX_ID = [0x7d, 0x49, 0x43];
 export const CMD = {
   HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
   READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
-  SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26,
-  ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45,
+  SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27,
+  ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
 };
 export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_FIRMWARE = 4;
 const CHUNK = 256;
@@ -206,10 +206,11 @@ export class PedalLink {
     this._eventSeq = -1;
     this._keepAlive = null;
     this.onEvent = null;
+    this.onMirror = null;         // MIRROR frames (MIRROR.md): (body, frame) => {}
   }
 
   // Waiting for answers, or subscribed: the transport should be read.
-  get busy() { return this._waiting.size > 0 || !!this.onEvent; }
+  get busy() { return this._waiting.size > 0 || !!this.onEvent || !!this.onMirror; }
 
   // A whole message from the pedal. True if it was ours (taken), else false.
   receive(msg) {
@@ -223,6 +224,10 @@ export class PedalLink {
       return true;
     }
     const { cmd, seq, body } = f;
+    if (cmd === CMD.MIRROR) {
+      this.onMirror?.(body, msg);
+      return true;
+    }
     if (cmd === CMD.EVENT) {
       if (this.onEvent) {
         if (this._eventSeq >= 0 && seq !== ((this._eventSeq + 1) & 0x7f))
@@ -364,6 +369,13 @@ export class PedalLink {
       body.push(kind, (m[0] & 0x0F) + 1, m[1] & 0x7F, (m[2] ?? 0) & 0x7F);
     }
     return this.command(CMD.SEND_MIDI, body);
+  }
+
+  // MIRROR_TEST (MIRROR.md): the pedal streams `bytes` of a test pattern back
+  // in MIRROR frames `frameBytes` long (on the wire), at most `perPass` a pass
+  // of its loop, only as fast as USB takes them without waiting. 0: stop one.
+  mirrorTest(bytes, frameBytes = 96, perPass = 4) {
+    return this.command(CMD.MIRROR_TEST, [...num(bytes, 5), ...num(frameBytes, 2), perPass & 0x7f]);
   }
 
   // ---- the pedal's own settings (system.json's keys) ----------------------------

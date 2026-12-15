@@ -68,7 +68,9 @@ Two layers (see memory `icaptain-binding-layers`):
   `sim/web/build.sh` runs), emulates no CPU: the firmware's own code built to wasm over
   `hal/hal_host.nim` (`-d:sim_host`), both cores' passes taken in turn in one thread, for
   boards on other chips. `?engine=host` on the sim page and the editor, `ICAP_SIM_ENGINE=host`
-  for node tools; `node sim/host/compare.mjs` checks it against the emulator. It doesn't model
+  for node tools; `node sim/host/compare.mjs` checks it against the emulator.
+  Mirror mode (`MIRROR.md`: core1 alone, replaying a recorded pedal) is checked by
+  `node sim/host/mirror_selftest.mjs`. It doesn't model
   real timing, the second core's concurrency, flash/XIP, or the exact ARM binary.
 - Flash: `csource/build/icaptain.uf2` is the whole flash image (`tools/mkimage.py`):
   boot2 and the bootloader (`src/icap_boot.nim`), the app linked for slot A and for slot B

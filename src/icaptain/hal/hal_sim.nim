@@ -66,6 +66,10 @@ proc usb_powered*(self: Hal): bool = self.on_usb
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   self.midi_out.add bytes
 
+proc midi_try_send*(self: var Hal, bytes: seq[uint8], port: MidiPort): bool =
+  self.midi_out.add bytes
+  true
+
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   result = self.midi_in_queue
   self.midi_in_queue = @[]

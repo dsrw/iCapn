@@ -304,7 +304,7 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
     result.reply = ack(sq, 0)
     result.action = RA_REBOOT
   of CMD_SUBSCRIBE, CMD_INPUT, CMD_MODE, CMD_SHOW, CMD_SETTINGS_READ, CMD_SETTINGS_WRITE,
-     CMD_SEND_MIDI:
+     CMD_SEND_MIDI, CMD_MIRROR_TEST:
     result.action = RA_CONNECT
     result.cmd = f.cmd
     result.seq = sq

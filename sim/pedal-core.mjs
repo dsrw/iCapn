@@ -270,6 +270,10 @@ export class PedalCore {
     const head = (ram[h] | ram[h + 1] << 8 | ram[h + 2] << 16 | ram[h + 3] << 24) >>> 0;
     if (head - this._midiRead > RING) this._midiRead = head - RING;   // overrun: keep the newest
     for (; this._midiRead < head; this._midiRead++) this._midiByte(ram[this._midiAt + 12 + (this._midiRead % RING)]);
+    // What's been read (the firmware's streams that never wait fill only that
+    // much: usb.nim's midi_try_write).
+    const t = this._midiAt + 12 + RING, r = this._midiRead >>> 0;
+    ram[t] = r & 0xff; ram[t + 1] = (r >>> 8) & 0xff; ram[t + 2] = (r >>> 16) & 0xff; ram[t + 3] = r >>> 24;
   }
 
   _midiByte(b) {

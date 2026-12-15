@@ -186,6 +186,38 @@ var
   remote: Seqlocked[Remote]         ## core0 -> core1
   status_seen, ui_state_seen, remote_seen: uint32
 
+# --- the link's mode: core1 live, recorded, or replayed (MIRROR.md) -------------
+#
+# LIVE: core1 takes from core0, as above. RECORD: the same, and everything a pass
+# took is kept in `pass_take` and handed to `pass_sink` as the pass ends (the
+# mirror's recorder encodes it). REPLAY: there is no core0; each pass takes what
+# its driver put in `pass_take` (a recorded pass), and what core1 sends goes
+# nowhere. One firmware: the mode is set at run time.
+
+type
+  LinkMode* = enum
+    LM_LIVE     ## core1 runs on what core0 sends (the default)
+    LM_RECORD   ## ...and what each pass took is recorded
+    LM_REPLAY   ## a mirror: core1 runs on recorded passes, its sends discarded
+
+  PassTake* = object
+    ## What one core1 pass took, in the order core1 takes it.
+    t*: uint32               ## the pass's clock (`UiApp.tick`'s `now`)
+    has_config*: bool        ## an uploaded config replaced core1's
+    config*: Config
+    has_remote*: bool
+    remote*: Remote
+    logs*: seq[LogEntry]
+    has_status*: bool
+    status*: Status
+    inputs*: seq[InputEvent]
+
+var
+  link_mode*: LinkMode
+  pass_take*: PassTake       ## RECORD: this pass's takes; REPLAY: what this pass gets
+  pass_sink*: proc (p: var PassTake) {.nimcall.}  ## RECORD: given each pass as it ends
+  replay_log_at, replay_input_at: int
+
 # --- the config mailbox (core1 -> core0) ----------------------------------------
 
 when defined(pico):
@@ -238,7 +270,7 @@ proc collect(slot: var ptr Config, cfg: var Config): bool =
 
 proc send_config*(cfg: Config) =
   ## core1: hand core0 a copy of `cfg`.
-  post(mailbox, cfg)
+  if link_mode != LM_REPLAY: post(mailbox, cfg)
 
 proc take_config*(cfg: var Config): bool =
   ## core0: if core1 sent a newer config, move it into `cfg`.
@@ -248,16 +280,13 @@ proc send_uploaded_config*(cfg: Config) =
   ## core0: hand core1 a config that arrived over SysEx (it replaces core1's).
   post(ui_mailbox, cfg)
 
-proc take_uploaded_config*(cfg: var Config): bool =
-  ## core1: if an uploaded config arrived, move it into `cfg`.
-  collect(ui_mailbox, cfg)
-
 # --- the API ---------------------------------------------------------------------
 #
 # core0: send_input, send_log, send_status, send_remote, take_ui_state,
 #        take_config, take_command, take_out_request, io_link_tick
-# core1: take_input, take_log, take_status, take_remote, send_ui_state,
-#        send_config, send_command, send_out_request, ui_link_tick
+# core1: take_input, take_log, take_status, take_remote, take_uploaded_config,
+#        send_ui_state, send_config, send_command, send_out_request,
+#        ui_link_begin, ui_link_tick
 # Each `take_*` returns false when there's nothing new. The `*_link_tick`
 # procs are where a transport that needs pumping would do it; this one doesn't.
 
@@ -280,22 +309,97 @@ proc io_link_tick*() = discard
 
 # --- core1 ---------------------------------------------------------------------
 
-proc take_input*(ev: var InputEvent): bool = inputs.pop(ev)
-proc take_log*(e: var LogEntry): bool = log_entries.pop(e)
+proc take_input*(ev: var InputEvent): bool =
+  case link_mode
+  of LM_LIVE: result = inputs.pop(ev)
+  of LM_RECORD:
+    result = inputs.pop(ev)
+    if result: pass_take.inputs.add ev
+  of LM_REPLAY:
+    if replay_input_at >= pass_take.inputs.len: return false
+    ev = pass_take.inputs[replay_input_at]
+    inc replay_input_at
+    result = true
+
+proc take_log*(e: var LogEntry): bool =
+  case link_mode
+  of LM_LIVE: result = log_entries.pop(e)
+  of LM_RECORD:
+    result = log_entries.pop(e)
+    if result: pass_take.logs.add e
+  of LM_REPLAY:
+    if replay_log_at >= pass_take.logs.len: return false
+    e = pass_take.logs[replay_log_at]
+    inc replay_log_at
+    result = true
 
 proc take_status*(s: var Status): bool =
+  if link_mode == LM_REPLAY:
+    if not pass_take.has_status: return false
+    pass_take.has_status = false
+    s = pass_take.status
+    return true
   if status.version == status_seen: return false
   status_seen = status.version
   s = status.read
+  if link_mode == LM_RECORD:
+    pass_take.has_status = true
+    pass_take.status = s
   true
 
 proc take_remote*(r: var Remote): bool =
+  if link_mode == LM_REPLAY:
+    if not pass_take.has_remote: return false
+    pass_take.has_remote = false
+    r = pass_take.remote
+    return true
   if remote.version == remote_seen: return false
   remote_seen = remote.version
   r = remote.read
+  if link_mode == LM_RECORD:
+    pass_take.has_remote = true
+    pass_take.remote = r
   true
 
-proc send_ui_state*(u: UiState) = ui_state.write u
-proc send_command*(c: Command) = commands.push c
-proc send_out_request*(r: OutRequest) = out_requests.push r
-proc ui_link_tick*(now: uint32) = discard
+proc take_uploaded_config*(cfg: var Config): bool =
+  ## core1: if an uploaded config arrived, move it into `cfg`.
+  case link_mode
+  of LM_LIVE: result = collect(ui_mailbox, cfg)
+  of LM_RECORD:
+    result = collect(ui_mailbox, cfg)
+    if result:
+      pass_take.has_config = true
+      pass_take.config = cfg
+  of LM_REPLAY:
+    if not pass_take.has_config: return false
+    pass_take.has_config = false
+    cfg = move pass_take.config
+    result = true
+
+proc send_ui_state*(u: UiState) =
+  if link_mode != LM_REPLAY: ui_state.write u
+proc send_command*(c: Command) =
+  if link_mode != LM_REPLAY: commands.push c
+proc send_out_request*(r: OutRequest) =
+  if link_mode != LM_REPLAY: out_requests.push r
+
+proc ui_link_begin*(now: uint32) =
+  ## core1, as a pass starts (before it takes anything).
+  case link_mode
+  of LM_LIVE: discard
+  of LM_RECORD:
+    pass_take.t = now
+    pass_take.has_config = false
+    pass_take.has_remote = false
+    pass_take.has_status = false
+    pass_take.logs.set_len(0)
+    pass_take.inputs.set_len(0)
+  of LM_REPLAY:
+    replay_log_at = 0
+    replay_input_at = 0
+
+proc ui_link_tick*(now: uint32) =
+  ## core1, as a pass ends: send what it changed. (RECORD: the pass is recorded.)
+  if link_mode == LM_RECORD and pass_sink != nil:
+    pass_take.t = now
+    pass_sink(pass_take)
