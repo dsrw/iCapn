@@ -64,10 +64,10 @@ check('the snapshot cycle stayed on verse', m[70] === 127 && m[51] === 127, JSON
 // Connecting the editor (core.link: pedal-link.mjs, the SysEx protocol an
 // editor speaks to a real pedal, here over the sim's MIDI). Its requests
 // resolve as the pedal runs: `settle` runs it until they do.
-async function settle(p, ms = 3000) {
+async function settle(p, ms = 3000, step = run) {
   let done = false, val, err;
   p.then((v) => { done = true; val = v; }, (e) => { done = true; err = e; });
-  for (let t = 0; !done && t < ms; t += 10) { run(10); await new Promise((r) => setTimeout(r, 0)); }
+  for (let t = 0; !done && t < ms; t += 10) { step(10); await new Promise((r) => setTimeout(r, 0)); }
   if (err) throw err;
   if (!done) throw new Error('the pedal did not answer');
   return val;
@@ -151,5 +151,38 @@ core2.sendMidi([0xB0, 20, 0]);
 run2(50);
 check('a CC in lights the switch that follows it, and puts it out', lit !== off && core2.getLeds()[0] === off,
       `${off} -> ${lit} -> ${core2.getLeds()[0]}`);
+
+// Editing a switch's knobs from the footswitches (FIRMWARE-CHANGES 32): hold
+// switch 3, and switches 9 and 10 step the selected knob down and up; 10 s
+// without a press and it's over.
+const doc3 = join(dirname(out), 'knobs.json');
+writeFileSync(doc3, JSON.stringify({ icapn: 1, name: 'Knobs',
+  gear: { delay: { name: 'Delay', channel: 2, on_off: { cc: 20 },
+                   knobs: [{ id: 'mix', name: 'Mix', cc: 30 }, { id: 'time', name: 'Time', cc: 31 }] } },
+  controls: [{ kind: 'switch', index: 3, label: 'DLY', on: { press: [{ op: 'toggle', gear: 'delay' }] },
+    light: { when: { on: 'delay' }, lit: 9, unlit: 2 },
+    edit_knobs: [{ gear: 'delay', knob: 'mix' }, { gear: 'delay', knob: 'time' }] }] }));
+execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc3, out + '3']);
+const core3 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },
+                        store: { program: readFileSync(out + '3.rules'), config: readFileSync(out + '3.cfg') } });
+const run3 = (ms) => core3.runFor({ untilNs: core3.clock.nanos + ms * 1e6, maxWallMs: 60_000 });
+run3(2000);
+const knobEvents = [];
+await settle(core3.link.subscribe((e) => { if (e.type === 'knobEdit') knobEvents.push(e); }), 3000, run3);
+core3.takeMidi();
+core3.switchDown(2); run3(2300); core3.switchUp(2); run3(100);
+check('holding a switch with knobs edits them', knobEvents.at(-1)?.switch === 2 && knobEvents.at(-1)?.knob === 0,
+      JSON.stringify(knobEvents));
+core3.takeMidi();
+const leds3 = core3.getLeds();
+check('...the arrows light, the rest are dark', leds3[8] === leds3[9] && leds3[9] !== leds3[0], JSON.stringify(leds3));
+core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
+const up = core3.takeMidi();
+check('switch 10 steps the knob up', up.length === 3 && up[0] === 0xb1 && up[1] === 30 && up[2] === 65, JSON.stringify(up));
+run3(10_500);
+check('10 s without a press: editing ends', knobEvents.at(-1)?.switch === null, JSON.stringify(knobEvents));
+core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
+check('...and switch 10 is the rig\'s again', !core3.takeMidi().some((b, k) => k % 3 === 1 && b === 30));
+
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);

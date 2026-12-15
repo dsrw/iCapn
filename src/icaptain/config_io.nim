@@ -441,6 +441,15 @@ proc load_board_override*(text: string, base: Board): Board =
     result.switches = @[]
     for p in sw.items:
       if p.kind == JInt: result.switches.add p.ival
+  let rows = o.get("rows")
+  if rows != nil and rows.kind == JArray:
+    result.rows = @[]
+    for r in rows.items:
+      if r.kind != JArray: continue
+      var row: seq[int]
+      for x in r.items:
+        if x.kind == JInt and x.ival >= 0 and x.ival < result.switches.len: row.add x.ival
+      if row.len > 0: result.rows.add row
   let leds = o.get("leds")
   if leds != nil:
     result.leds.pin = pin_from_j(leds.get("pin"), result.leds.pin)
@@ -468,6 +477,12 @@ proc board_to_json*(b: Board): string =
   let sw = jarr()
   for p in b.switches: sw.add jint(p)
   o["switches"] = sw
+  let rows = jarr()
+  for r in b.switch_rows:
+    let row = jarr()
+    for x in r: row.add jint(x)
+    rows.add row
+  o["rows"] = rows
   let leds = jobj()
   leds["pin"] = jint(b.leds.pin)
   leds["per_switch"] = jint(b.leds.per_switch)

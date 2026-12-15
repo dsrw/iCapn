@@ -10,6 +10,7 @@ import ./[core, engine, xcore, rig]
 import ./models/[board, config, palette]
 import ./ui/[model, nav, render]
 import ./sysex/codec
+from ./rules/knob_edit import EditBlinkMs
 
 const
   BRIGHTNESS_POPUP_MS = 1200'u32
@@ -55,6 +56,24 @@ proc apply_status(self: var UiApp, s: Status) =
     st.add ch
   if st != self.ui.status_text: self.ui.status_text = st
   self.ui.status_transient = s.status_transient
+  template ke: untyped = self.ui.knob_edit
+  proc str_of(a: openArray[char]): string =
+    for ch in a:
+      if ch == '\0': break
+      result.add ch
+  ke.on = s.edit_on
+  if s.edit_on:
+    ke.roles.set_len(v.sw.len)
+    for i in 0 ..< min(v.sw.len, MaxSwitches): ke.roles[i] = int(s.edit_role[i])
+    ke.sel = int(s.edit_sel)
+    ke.value = int(s.edit_value); ke.lo = int(s.edit_lo); ke.hi = int(s.edit_hi)
+    ke.gear = str_of(s.edit_gear)
+    ke.names.set_len(0)
+    for k in 0 ..< EditKnobsMax:
+      let n = str_of(s.edit_names[k])
+      if n.len == 0: break
+      ke.names.add n
+    ke.name = if ke.sel >= 0 and ke.sel < ke.names.len: ke.names[ke.sel] else: ""
   for i in 0 ..< min(v.sw.len, MaxSwitches):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
@@ -284,6 +303,14 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
         (uint32(e.last_sent) shl 2))
   if ui.hold_ring_visible(now):
     mix(0x4000_0000'u32 or uint32(int(ui.hold_progress(now) * 100)))
+  if ui.knob_edit.on:
+    # Editing knobs: what the switches do, the value, and the blink's phase.
+    mix(0x2000_0000'u32 or uint32(ui.knob_edit.sel) or (uint32((now div EditBlinkMs) mod 2) shl 4))
+    mix(uint32(ui.knob_edit.value))
+    for r in ui.knob_edit.roles: mix(uint32(r))
+    for ch in ui.knob_edit.gear: mix(uint32(ord(ch)))
+    for n in ui.knob_edit.names:
+      for ch in n: mix(uint32(ord(ch)))
   if now < ui.brightness_popup_until:
     mix(0x8000_0000'u32)
   h

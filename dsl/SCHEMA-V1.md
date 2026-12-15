@@ -47,7 +47,7 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "start":    [ /* actions run once when the pedal starts (§6) */ ],
   "on_midi":  [ /* inbound handlers; not in the editor's first build */ ],
   "snapshots":[ /* user scenes: store / recall (§7) */ ],
-  "edit_knobs": { "hold_ms": 2000 },  /* hold-to-edit knobs with the encoder (§5) */
+  "edit_knobs": { "hold_ms": 2000 },  /* how long a hold starts editing knobs (§5) */
   "display":  { "switches": true, "status": "always", "log_midi": "both" }, /* the home screen */
   "palette":  [ { "hex": "FF2B2B", "level": 10 }, ... ],  /* colour n is entry n; none: the default */
   "editor":   { /* the editor's own notes; never lowered (§5a): `id`, the rig's own */ }
@@ -238,7 +238,13 @@ has the names (the pedal says "Reverb on").
   `release`, momentary) instead; that sets the pedal's exp mode to toggle or
   momentary.
 - **`edit_knobs`** on a switch: `[{"gear": "delay", "knob": "mix"}, ...]`, up
-  to 3: holding the switch edits those knobs with the encoder (v0.2 `params`).
+  to 3: holding the switch edits those knobs (v0.2 `params`). Two switches
+  then step the selected knob down and up, and with two or three knobs one
+  switch each picks one; tapping the held switch, or 10 s without input,
+  finishes. Which switches is the board's (FIRMWARE-CHANGES 32,
+  `rules/knob_edit.nim`); the encoder edits too (a turn steps, a click picks
+  the next knob), and alone on a board without two free switches at a row's
+  end.
 
 **Standard or advanced** isn't written down. `split` (UNIFIED-CONFIG.md) makes
 a control standard when it fits the pedal's own settings, and advanced

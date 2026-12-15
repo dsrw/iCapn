@@ -991,3 +991,171 @@ suite "a program replaced live":
     rt.switch_event(0, EV_PRESS)                         # a off
     rt.switch_event(3, EV_PRESS)                         # a snapshot of other memories: not kept
     check rt.state_named("a") == 0
+
+suite "editing knobs from the footswitches":
+  const Std10 = @[@[0, 1, 2, 3, 4], @[5, 6, 7, 8, 9]]
+  const Diy8 = @[@[0, 1, 2, 3], @[4, 5, 6, 7]]
+
+  proc sane(rows: seq[seq[int]], held, n: int) =
+    let l = knob_layout(rows, held, n)
+    var used = @[held]
+    check l.down >= 0 and l.up >= 0
+    for s in @[l.down, l.up] & l.knobs:
+      check s notin used
+      used.add s
+    check l.knobs.len == (if n >= 2: n else: 0)
+
+  test "the arrows are the nearest row's right end, or its left end when the held switch is there":
+    for held in 0 .. 9:
+      for n in 1 .. 3: sane(Std10, held, n)
+    check knob_layout(Std10, 2, 1) == KnobLayout(down: 8, up: 9)
+    check knob_layout(Std10, 2, 3) == KnobLayout(down: 8, up: 9, knobs: @[5, 6, 7])
+    check knob_layout(Std10, 7, 3) == KnobLayout(down: 8, up: 9, knobs: @[4, 5, 6])  # beside the arrows, skipping the held one
+    check knob_layout(Std10, 8, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 9])
+    check knob_layout(Std10, 9, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 7, 8])  # the third above the arrows
+    for held in 0 .. 7:
+      for n in 1 .. 3: sane(Diy8, held, n)
+    check knob_layout(Diy8, 0, 2) == KnobLayout(down: 6, up: 7, knobs: @[4, 5])
+    check knob_layout(Diy8, 7, 3) == KnobLayout(down: 4, up: 5, knobs: @[0, 1, 6])
+
+  test "too few switches: the encoder edits":
+    check knob_layout(@[@[0, 1]], 0, 1) == KnobLayout(down: -1, up: -1)
+    check knob_layout(@[@[0, 1, 2]], 0, 1) == KnobLayout(down: 1, up: 2)
+    check knob_layout(@[@[0, 1, 2]], 1, 1).down == -1      # no two free side by side at an end
+    check knob_layout(@[@[0, 1, 2, 3]], 0, 2) == KnobLayout(down: 2, up: 3)  # no room for both knobs: none
+    check knob_layout(@[@[0, 1, 2, 3, 4]], 0, 2) == KnobLayout(down: 3, up: 4, knobs: @[1, 2])
+
+  test "a knob's name on its switch is as much as fits":
+    let chars = proc (s: string): int = 7 * s.len
+    check fit_name("Feedback", 30, chars) == "FEED"
+    check fit_name("Mix", 30, chars) == "MIX"
+    check fit_name("Low cut", 40, chars) == "LOW"
+    check fit_name("", 30, chars) == ""
+
+  proc knobs_doc(): JsonNode =
+    %*{"icapn": 1,
+       "gear": {"dly": {"name": "Delay", "channel": 2, "on_off": {"cc": 20},
+                        "knobs": [{"id": "mix", "name": "Mix", "cc": 30},
+                                  {"id": "time", "name": "Time", "cc": 31},
+                                  {"id": "fb", "name": "Feedback", "cc": 32}]},
+                "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+       "controls": [
+         {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]}},
+         {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "dly"}]},
+          "light": {"when": {"on": "dly"}, "lit": 9, "unlit": 2},
+          "edit_knobs": [{"gear": "dly", "knob": "mix"}, {"gear": "dly", "knob": "time"},
+                         {"gear": "dly", "knob": "fb"}]},
+         {"kind": "switch", "index": 7, "on": {"press": [{"op": "toggle", "gear": "drv"}]}}]}
+
+  proc editing_player(): (Player, int64) =
+    ## Switch 3 held until it edits the delay's knobs; returns when it is.
+    let sp = split(knobs_doc(), nil)
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = Std10)
+    pl.switch_edge(2, true, 0)
+    let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10
+    pl.tick(t)
+    pl.switch_edge(2, false, t + 10)
+    discard pl.take_midi()
+    (pl, t + 10)
+
+  proc ccs(pl: var Player): seq[(int, int)] =
+    for m in pl.take_midi():
+      if m.kind == MIDI_CC: result.add (int(m.data1), int(m.data2))
+
+  test "holding the switch edits its knobs: arrows step the selected one, a knob's switch picks it":
+    var (pl, t) = editing_player()
+    check pl.knob_editing and pl.edit_sw == 2
+    check pl.layout == KnobLayout(down: 8, up: 9, knobs: @[5, 6, 7])
+    check pl.edit_role(9) == (KR_UP, -1) and pl.edit_role(6) == (KR_KNOB, 1) and pl.edit_role(0) == (KR_NONE, -1)
+    let mix0 = pl.rt.edit_info(0).value
+    pl.switch_edge(9, true, t + 100)                       # up
+    check pl.ccs == @[(30, mix0 + 1)]
+    pl.switch_edge(9, false, t + 150)
+    pl.switch_edge(6, true, t + 200)                       # the time knob
+    pl.switch_edge(6, false, t + 250)
+    check pl.rt.edit_knob == 1 and pl.ccs.len == 0
+    pl.switch_edge(8, true, t + 300)                       # down
+    pl.switch_edge(8, false, t + 350)
+    check pl.ccs == @[(31, pl.rt.edit_info(1).value)]
+    check pl.rt.edit_info(0).gear == "Delay" and pl.rt.edit_info(2).name == "Feedback"
+
+  test "a held arrow repeats, faster the longer it's held, and stops at the end":
+    var (pl, t) = editing_player()
+    let start = pl.rt.edit_info(0).value
+    pl.switch_edge(9, true, t)
+    pl.tick(t + RepeatDelayMs - 1)
+    check pl.ccs.len == 1                                   # the press's step only
+    pl.tick(t + 1000)
+    let slow = pl.ccs.len
+    check slow == (1000 - RepeatDelayMs) div RepeatSlowMs + 1
+    pl.tick(t + 2000)
+    let fast = pl.ccs.len
+    check fast > (2000 - 1000) div RepeatSlowMs * 2         # faster now
+    pl.tick(t + 8000)
+    discard pl.ccs
+    check pl.rt.edit_info(0).value == 127                   # clamped
+    pl.switch_edge(9, false, t + 8000)
+    pl.tick(t + 8500)
+    check pl.ccs.len == 0
+    # from the bottom to the top held: about 5 s
+    var (p2, t2) = editing_player()
+    for _ in 0 .. 140:
+      p2.switch_edge(8, true, t2); p2.switch_edge(8, false, t2)
+    discard p2.ccs
+    p2.switch_edge(9, true, t2)
+    var at = t2
+    while p2.rt.edit_info(0).value < 127: at += 10; p2.tick(at)
+    check at - t2 in 4000'i64 .. 5500'i64
+    check start >= 0
+
+  test "other switches do nothing while editing; a release whose press came first still goes out":
+    let sp = split(knobs_doc(), nil)
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = Std10)
+    pl.switch_edge(0, true, 0)                             # drive on, held down
+    pl.switch_edge(2, true, 10)
+    let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 20
+    pl.tick(t)
+    pl.switch_edge(2, false, t)
+    check pl.knob_editing
+    discard pl.take_midi()
+    pl.switch_edge(0, false, t + 10)                       # its release: the program's, as ever
+    check not pl.edit_owns(0, false)
+    pl.switch_edge(4, true, t + 20); pl.switch_edge(4, false, t + 30)   # nothing there
+    pl.switch_edge(0, true, t + 40); pl.switch_edge(0, false, t + 50)   # drive: inert while editing
+    check pl.take_midi().len == 0
+
+  test "tapping the blinking switch finishes; so do 10 s without input":
+    var (pl, t) = editing_player()
+    pl.switch_edge(2, true, t + 100)
+    check not pl.knob_editing
+    pl.switch_edge(2, false, t + 150)
+    check pl.take_midi().len == 0                          # the tap only finished
+    var (p2, t2) = editing_player()
+    p2.switch_edge(9, true, t2 + 1000); p2.switch_edge(9, false, t2 + 1050)
+    p2.tick(t2 + 1000 + EditTimeoutMs - 10)
+    check p2.knob_editing
+    p2.encoder_rotate(1)                                   # the encoder counts too
+    p2.tick(t2 + 1000 + EditTimeoutMs + 5000)
+    check p2.knob_editing
+    p2.tick(t2 + 1000 + 2 * EditTimeoutMs)
+    check not p2.knob_editing
+    check p2.next_due < 0 or p2.next_due > t2 + 1000 + 2 * EditTimeoutMs
+
+  test "the encoder still edits: turning steps, a click picks the next knob":
+    var (pl, t) = editing_player()
+    let v = pl.rt.edit_info(0).value
+    pl.encoder_rotate(-2)
+    check pl.ccs == @[(30, v - 2)]
+    pl.encoder_click()
+    check pl.rt.edit_knob == 1
+    discard t
+
+  test "the LEDs: arrows white, the knobs in the held switch's colour, it blinking, the rest dark":
+    var (pl, t) = editing_player()
+    let on = t - (t mod (2 * EditBlinkMs))
+    check pl.edit_rgb(9, on) == ArrowRgb and pl.edit_rgb(8, on) == ArrowRgb
+    let own = pl.edit_rgb(2, on)
+    check own != 0 and pl.edit_rgb(2, on + EditBlinkMs) == 0
+    check pl.edit_rgb(5, on) == own                        # the selected knob
+    check pl.edit_rgb(6, on) != own and pl.edit_rgb(6, on) != 0
+    check pl.edit_rgb(0, on) == 0 and pl.edit_rgb(4, on) == 0

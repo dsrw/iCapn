@@ -51,6 +51,9 @@ type
   Board* = object
     name*: string
     switches*: seq[Pin]       ## count defines switch count
+    rows*: seq[seq[int]]      ## where the switches are: 0-based switch numbers by row,
+                              ## the row furthest from the player first, each left to
+                              ## right (empty: rows of five, `switch_rows`)
     leds*: LedLayout
     encoder*: EncoderPins
     expression*: seq[Pin]     ## ADC-capable GPIOs
@@ -65,6 +68,18 @@ const
   NO_PIN* = -2  ## feature intentionally absent on this board
 
 proc switch_count*(self: Board): int = self.switches.len
+
+proc switch_rows*(self: Board): seq[seq[int]] =
+  ## The switches by row (`rows`), or without that, rows of five in order (as
+  ## the home screen draws them), the last row nearest the player.
+  if self.rows.len > 0: return self.rows
+  var row: seq[int]
+  for i in 0 ..< self.switches.len:
+    row.add i
+    if row.len == 5:
+      result.add row
+      row = @[]
+  if row.len > 0: result.add row
 
 proc is_headless*(self: Board): bool = not self.display.present
 

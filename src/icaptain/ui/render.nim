@@ -17,6 +17,7 @@ import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
+from ../rules/knob_edit import EditBlinkMs, fit_name
 when defined(use_lvgl):
   when defined(sim_host): import ../hal/host/display   # the simulator's host build
   else: import ../hal/pico/display
@@ -418,6 +419,9 @@ type
     has_band: bool
     big: Widget                        # the large status (no log)
     log, chans, ages, hint: Widget
+    # Editing a switch's knobs (FIRMWARE-CHANGES 32): the switches' cells
+    # show what each does, and this panel the selected knob.
+    edit_box, edit_gear, edit_name, edit_value, edit_track, edit_fill, edit_hint: Widget
 
 const
   BandH = 28'i16      ## the status band: one switch row tall
@@ -470,6 +474,54 @@ proc build_band(v: var MainView, root: Widget, y, h: int16) =
   v.band_label.text_color(InkC)
   v.has_band = true
 
+const
+  EditTop = HeaderH + 32        ## the knob-editing panel: between the switch rows
+  EditH = H - 30 - EditTop
+
+proc cell_width(n_sw, i: int): int16 =
+  let n_top = min(5, n_sw)
+  int16(W div int16(max(1, if i < 5: n_top else: n_sw - n_top)))
+
+proc build_cells(v: var MainView, root: Widget) =
+  ## The switches' cells: the top row the first five, the bottom row the rest.
+  for i in 0 ..< v.n_sw:
+    var c: SwCell
+    c.box = mk_obj(root)
+    let cw = cell_width(v.n_sw, i)
+    let (cx, cy) = if i < 5: (int16(i) * cw + 1, HeaderH + 2)
+                   else: (int16(i - 5) * cw + 1, int16(H - 30))
+    c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
+    c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
+    v.cells.add c
+
+proc build_edit(v: var MainView, root: Widget) =
+  ## The knob-editing panel, hidden until a switch edits its knobs.
+  v.edit_box = mk_obj(root)
+  v.edit_box.pos(0, EditTop); v.edit_box.size(W, EditH); v.edit_box.no_scroll()
+  v.edit_box.bg(Color(r: 0, g: 0, b: 0)); v.edit_box.radius(0)
+  v.edit_gear = mk_label(v.edit_box)
+  v.edit_gear.text_color(MutedC)
+  v.edit_gear.align(LV_ALIGN_TOP_MID, 0, 4)
+  v.edit_name = mk_label(v.edit_box)
+  v.edit_name.font(18, bold = true); v.edit_name.text_color(InkC)
+  v.edit_name.ellipsize(W - 16)
+  v.edit_name.center_text(W - 16)
+  v.edit_name.align(LV_ALIGN_TOP_MID, 0, 24)
+  v.edit_value = mk_label(v.edit_box)
+  v.edit_value.font(BigPx); v.edit_value.text_color(InkC)
+  v.edit_value.align(LV_ALIGN_TOP_MID, 0, 50)
+  v.edit_track = mk_obj(v.edit_box)
+  v.edit_track.pos(20, 92); v.edit_track.size(W - 40, 10); v.edit_track.radius(5)
+  v.edit_track.bg(HeaderGrey); v.edit_track.no_scroll()
+  v.edit_fill = mk_obj(v.edit_track)
+  v.edit_fill.pos(0, 0); v.edit_fill.size(0, 10); v.edit_fill.radius(5)
+  v.edit_fill.bg(AccentC); v.edit_fill.no_scroll()
+  v.edit_hint = mk_label(v.edit_box)
+  v.edit_hint.text("Blinking switch: done")
+  v.edit_hint.text_color(DimC)
+  v.edit_hint.align(LV_ALIGN_BOTTOM_MID, 0, -6)
+  v.edit_box.hidden(true)
+
 proc build_main(v: var MainView, eng: Engine) =
   var root = screen_root()
   let s = eng.config.system
@@ -483,21 +535,7 @@ proc build_main(v: var MainView, eng: Engine) =
   build_header(g_header, root)
 
   if s.switches:
-    let n_top = min(5, v.n_sw)
-    let n_bot = v.n_sw - n_top
-    for i in 0 ..< v.n_sw:
-      var c: SwCell
-      c.box = mk_obj(root)
-      var cw, cx, cy: int16
-      if i < 5:
-        cw = int16(W div int16(max(1, n_top)))
-        cx = int16(i) * cw + 1; cy = HeaderH + 2
-      else:
-        cw = int16(W div int16(max(1, n_bot)))
-        cx = int16(i - 5) * cw + 1; cy = int16(H - 30)
-      c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
-      c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
-      v.cells.add c
+    v.build_cells(root)
     top = HeaderH + 32; bottom = 44'i16
 
   if v.has_log:
@@ -525,9 +563,66 @@ proc build_main(v: var MainView, eng: Engine) =
   v.hint.text("Hold for setup")
   v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.switches: -32'i16 else: -2'i16))
   v.hint.text_color(DimC)
+  v.build_edit(root)
+  if not s.switches:
+    # Hidden but for editing knobs, which always shows what the switches do.
+    v.build_cells(root)
+    for c in v.cells.mitems: c.box.hidden(true)
+
+proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
+  ## While a switch edits its knobs, each cell says what its switch does:
+  ## the held one blinks its label, the arrows blink, a knob's switch shows
+  ## as much of its name as fits (the selected one lit), the rest are blank.
+  template ke: untyped = ui.knob_edit
+  let lit = (eng.ticks_ms div EditBlinkMs) mod 2 == 0
+  for i in 0 ..< v.cells.len:
+    template c: untyped = v.cells[i]
+    c.box.hidden(false)
+    let r = if i < ke.roles.len: ke.roles[i] else: 0
+    case r
+    of 1:
+      let lab = if eng.sw[i].rgb >= 0: eng.sw[i].label else: eng.config.switches[i].label
+      c.box.bg(if lit: InkC else: HeaderGrey)
+      c.label.text(if lit: cell_label(lab, i, eng) else: "")
+      c.label.text_color(Color(r: 0, g: 0, b: 0))
+    of 2, 3:
+      c.box.bg(AccentC)
+      c.label.text(if lit: (if r == 2: LV_SYMBOL_DOWN else: LV_SYMBOL_UP) else: "")
+      c.label.text_color(WhiteC)
+    of 4 .. 6:
+      let k = r - 4
+      let name = if k < ke.names.len: ke.names[k] else: ""
+      let w = int(cell_width(v.n_sw, i)) - 6
+      c.label.text(fit_name(name, w, proc (s: string): int = text_width(s, 14)))
+      if k == ke.sel:
+        c.box.bg(InkC); c.label.text_color(Color(r: 0, g: 0, b: 0))
+      else:
+        c.box.bg(HeaderGrey); c.label.text_color(InkC)
+    else:
+      c.box.bg(HeaderGrey)
+      c.label.text("")
+
+proc update_edit_panel(v: var MainView, ui: Ui) =
+  template ke: untyped = ui.knob_edit
+  v.edit_box.hidden(false)
+  v.edit_gear.text(ke.gear)
+  v.edit_name.text(ke.name)
+  v.edit_value.text($ke.value)
+  let span = max(1, ke.hi - ke.lo)
+  let w = ((W - 40) * (clamp(ke.value, ke.lo, ke.hi) - ke.lo)) div span
+  v.edit_fill.size(int16(w), 10)
 
 proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system
+  if ui.knob_edit.on:
+    v.update_edit_cells(ui, eng)
+    v.update_edit_panel(ui)
+    v.hint.hidden(true)
+    return
+  v.edit_box.hidden(true)
+  v.hint.hidden(false)
+  if not v.switches:
+    for c in v.cells.mitems: c.box.hidden(true)
   if v.switches:
     for i in 0 ..< v.cells.len:
       # The cell mirrors the switch's LED, not its on/off flag: MIDI feedback

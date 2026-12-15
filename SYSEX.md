@@ -98,7 +98,7 @@ Device → host:
 |---|---|---|---|
 | 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once |
 | 2 | config: the `config_blob` (system, controls and palette JSON, then the advanced source if any) | the config region at 0x1FC000 | at once |
-| 3 | the board descriptor (`board.json`, read only): pins, display size and label length, plus `din` and `radio` | firmware | — |
+| 3 | the board descriptor (`board.json`, read only): pins, display size and label length, the switches by row (`rows`, furthest from the player first), plus `din` and `radio` | firmware | — |
 
 - **Applied live, keeping state.** No restart: a program keeps the memories,
   knob values and snapshots it still has (matched by memory id and type), a
@@ -183,6 +183,7 @@ Each event is a type byte and a fixed length:
 | 7 | the page | `num2` (0x3FFF none) |
 | 8 | the config changed on the pedal | flags (bit 0 the rig, bit 1 its own settings), the rig's fingerprint `num5` |
 | 9 | events dropped | count `num2` |
+| 10 | knob editing (FIRMWARE-CHANGES 32) | the switch editing its knobs (0x7F: it ended), the selected knob; sent when either changes |
 
 ### Driving
 

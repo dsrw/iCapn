@@ -31,6 +31,8 @@ const
   RulesLabelLen* = 16    ## switch label characters core1 gets from a rules program
                          ## (the board's `label_chars` cuts them on screen)
   StatusLen* = 40        ## the home screen's status line, in characters
+  EditNameLen* = 24      ## a knob's or gear's name while editing knobs
+  EditKnobsMax* = 3      ## knobs a switch edits
 
 # --- what crosses ---------------------------------------------------------------
 
@@ -74,6 +76,12 @@ type
     sw_label*: array[MaxSwitches, array[RulesLabelLen, char]]  ## NUL-padded (rules)
     status_text*: array[StatusLen, char]  ## what the status says now (NUL-padded)
     status_transient*: bool  ## ...something changing (a knob, a page), not the rig at rest
+    edit_on*: bool           ## a switch's knobs are being edited (`knob_edit`)
+    edit_role*: array[MaxSwitches, int8]  ## `KnobEditView.roles`
+    edit_sel*: int8
+    edit_value*, edit_lo*, edit_hi*: int16
+    edit_gear*: array[EditNameLen, char]
+    edit_names*: array[EditKnobsMax, array[EditNameLen, char]]
 
   LedBase* = enum
     LB_ENGINE   ## each switch shows the engine's colour

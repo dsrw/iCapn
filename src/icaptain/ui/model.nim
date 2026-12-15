@@ -106,6 +106,16 @@ type
     MT_SWITCH   ## the message editor is editing a switch's extra/custom message
     MT_BOOT     ## ... the system boot message
 
+  KnobEditView* = object
+    ## Core0's knob editing (FIRMWARE-CHANGES 32), as the home screen shows it.
+    on*: bool
+    roles*: seq[int]     ## per switch: 0 nothing, 1 the held switch, 2 down, 3 up, 4 + k knob k
+    sel*: int            ## the selected knob
+    value*, lo*, hi*: int
+    gear*: string        ## the selected knob's gear ("" if unknown) and name
+    name*: string
+    names*: seq[string]  ## every knob's name, for the knob switches' labels
+
   Ui* = object
     stack*: seq[NavEntry]
     editing*: bool             ## value-edit active
@@ -146,6 +156,7 @@ type
     status_text*: string       ## the home screen's status (core0's, FIRMWARE-CHANGES 18)
     status_transient*: bool    ## ...a knob or page changing, not the rig at rest
     mode_before*: SendMode     ## a switch's mode when its Mode edit began
+    knob_edit*: KnobEditView   ## a switch's knobs being edited from the footswitches
 
 proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).

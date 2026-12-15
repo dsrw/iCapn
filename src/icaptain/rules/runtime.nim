@@ -484,6 +484,59 @@ proc switch_event*(self: var Runtime, c, ev: int) =
     self.handler(p.ctl_handler(c, EV_DOUBLETAP))
   else: discard
 
+# --- editing a switch's knobs (FIRMWARE-CHANGES 32) ----------------------------
+
+proc edit_count*(self: Runtime): int =
+  ## How many knobs the switch being edited has (0: not editing).
+  if self.editing < 0: 0 else: self.prog.ctl_params(self.editing)
+
+proc edit_knob*(self: Runtime): int =
+  ## The selected knob (0-based), or -1.
+  let n = self.edit_count
+  if n == 0: -1 else: self.edit_param mod n
+
+proc edit_select*(self: var Runtime, k: int) =
+  if k >= 0 and k < self.edit_count and k != self.edit_param:
+    self.edit_param = k
+    self.dirty = true
+
+proc edit_step*(self: var Runtime, delta: int) =
+  ## The selected knob `delta` steps on (its step each), clamped; sends it.
+  let k = self.edit_knob
+  if k < 0 or delta == 0: return
+  let p = self.prog
+  let i = p.ctl_first_param(self.editing) + k
+  let v = (int(self.params[i]) + delta * max(1, p.param_step(i))).clamp(
+    p.param_min(i), p.param_max(i))
+  if v == int(self.params[i]): return
+  self.params[i] = int16(v)
+  self.emit(MK_CC, p.param_word(i), p.param_cc(i), v)
+  self.dirty = true
+
+proc edit_end*(self: var Runtime) =
+  if self.editing >= 0:
+    self.editing = -1; self.edit_param = 0; self.dirty = true
+
+proc knob_text*(self: Runtime, channel, cc: int): string
+
+type EditKnob* = object
+  gear*, name*: string   ## "Delay", "Mix" (gear "" when the program has no knob name)
+  value*, lo*, hi*: int
+
+proc edit_info*(self: Runtime, k: int): EditKnob =
+  ## Knob k of the switch being edited, as the screen shows it.
+  if k < 0 or k >= self.edit_count: return
+  let p = self.prog
+  let i = p.ctl_first_param(self.editing) + k
+  result.name = p.str(p.param_label(i))
+  result.value = int(self.params[i])
+  result.lo = p.param_min(i)
+  result.hi = p.param_max(i)
+  let full = self.knob_text(p.param_channel(i), p.param_cc(i))
+  let tail = " " & result.name
+  if full.len > tail.len and full[full.len - tail.len .. ^1] == tail:
+    result.gear = full[0 ..< full.len - tail.len]
+
 proc encoder_event*(self: var Runtime, c, ev: int, delta = 0) =
   ## EV_ROTATE (with delta) / EV_CLICK / EV_ENC_HOLD. While a switch is in
   ## param edit the encoder edits its params instead.
@@ -492,14 +545,9 @@ proc encoder_event*(self: var Runtime, c, ev: int, delta = 0) =
   if self.editing >= 0:
     let n = p.ctl_params(self.editing)
     if n == 0: return
-    let i = p.ctl_first_param(self.editing) + self.edit_param mod n
     case ev
     of EV_ROTATE:
-      let v = (int(self.params[i]) + delta * p.param_step(i)).clamp(
-        p.param_min(i), p.param_max(i))
-      self.params[i] = int16(v)
-      self.emit(MK_CC, p.param_word(i), p.param_cc(i), v)
-      self.dirty = true
+      self.edit_step(delta)
     of EV_CLICK:
       self.edit_param = (self.edit_param + 1) mod n
       self.dirty = true

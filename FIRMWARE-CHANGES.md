@@ -245,6 +245,41 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    the program has no start hook then. The System menu's "Boot message" stays
    and edits them. The Clovis preset keeps its Loopy resync this way.
 
+32. **Editing knobs from the footswitches.** Done. Holding a switch with
+   knobs to edit (`edit_knobs`, up to 3) still starts it; then two switches
+   step the selected knob down and up (one step a press; held, it repeats
+   after 400 ms, then faster: 0 to 127 in about 5 s), and with two or three
+   knobs one switch each picks a knob. Tapping the blinking held switch
+   finishes, and so do 10 s without a press, turn or click. Every other
+   switch does nothing meanwhile (a release whose press came first still
+   goes out). The encoder still works: a turn steps, a click picks the next
+   knob.
+   - Where (`rules/knob_edit.nim`, from the board's `rows`): the arrows are
+     the right end of the row nearest the player (STD10: 9 down, 10 up), or
+     its left end when the held switch is there (6, 7); the knob switches
+     sit beside them, skipping the held one, and the rest go on the next row
+     out from the arrows' end. Holding 3 on the STD10: 6, 7, 8 are Mix,
+     Time, Feedback. Without two free switches at a row's end the encoder
+     edits alone; without room for every knob there are no knob switches
+     (the encoder's click picks).
+   - The screen: the switch strips stay, the arrows show ▼ ▲ and blink with
+     the held switch, each knob switch shows as much of the knob's name as
+     fits (the selected one lit), the rest are blank; between them the
+     gear, the knob, its value and a bar. With the strips turned off they
+     show while editing anyway. Headless, the LEDs carry it: the arrows
+     white, the knob switches in the held switch's colour (the selected one
+     full, the others half), the held switch blinking, the rest dark.
+   - The stream has a KNOB_EDIT event (which switch, which knob), for the
+     editor to follow.
+33. **Later (waiting on an expression pedal to test with): a pedal moves the
+   knob being edited.** While editing knobs, moving an expression pedal on a
+   jack set to continuous sets the selected knob, scaled over its range, and
+   the jack's own job waits until editing ends. Decided: no soft takeover.
+   The knob takes the pedal's position, but only once the pedal actually
+   moves during this editing (past the jack's usual deadband); starting to
+   edit never applies where the pedal rests, so an untouched pedal doesn't
+   matter. Moving it counts as input for the 10 s timeout.
+
 Round-trips: labels (14, 15), switches (mode, CC channel and CC, on and off
 values, the extra message, feedback, colours), the encoder (range, use,
 feedback), the push, expression pedals, the palette (inserting or deleting a

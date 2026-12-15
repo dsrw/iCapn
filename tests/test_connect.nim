@@ -14,6 +14,8 @@ proc path_int(j: JsonNode, a, b: string): int =
 import ../src/icaptain/sysex/stream as event_stream
 import ../src/icaptain/[rig, ui_core]
 import ../src/icaptain/rules/upload
+from ../src/icaptain/rules/player import knob_editing, EditTimeoutMs
+from ../src/icaptain/rules/program import H_HOLD_MS, hdr
 
 proc out_frames(app: var IoApp): seq[Frame] =
   ## Our frames the pedal sent (taken; other MIDI stays for `midi_of`).
@@ -142,6 +144,7 @@ suite "connecting the editor (core0)":
     let j = sj(cast[string](board))
     check j.key_len("switches") == 10 and j.path_int("display", "label_chars") == STD10.display.label_chars
     check j.key_len("expression") == 2 and std_json.has_key(j, "radio")
+    check j.key_len("rows") == 2 and load_board_override(cast[string](board), STD10).switch_rows == STD10.rows
     check app.send(connect_frame(CMD_CLEAR, @[TARGET_BOARD])).reply_of.cmd == CMD_NAK
 
   test "subscribed, the pedal streams its inputs, LEDs, MIDI both ways and the page":
@@ -444,3 +447,71 @@ suite "an editor's screen on the pedal (core1)":
     app.hal.sw_down[1] = true                                             # still plays
     app.both(ui)
     check app.midi_of() == @[@[0xB0'u8, 2, 127]]
+
+suite "editing knobs on the pedal (core0)":
+  setup:
+    discard app_rules_reset()
+    var h = Hal.init(STD10)
+    h.flash_clear()
+    var app = IoApp.init(STD10, default_config())
+    let doc = sj("""{"icapn": 1,
+      "gear": {"dly": {"name": "Delay", "channel": 2, "on_off": {"cc": 20},
+                       "knobs": [{"id": "mix", "name": "Mix", "cc": 30}, {"id": "time", "name": "Time", "cc": 31}]},
+               "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+      "controls": [
+        {"kind": "switch", "index": 1, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv"}]},
+         "light": {"when": {"on": "drv"}, "lit": 9, "unlit": 2}},
+        {"kind": "switch", "index": 3, "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "dly"}]},
+         "light": {"when": {"on": "dly"}, "lit": 9, "unlit": 2},
+         "edit_knobs": [{"gear": "dly", "knob": "mix"}, {"gear": "dly", "knob": "time"}]}]}""")
+    let up = default_upload(doc)
+    for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
+      discard app.send(fr)
+    discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
+    discard app.pass()
+    discard app.midi_of()
+
+  proc hold_switch_3(app: var IoApp): seq[StreamEvent] =
+    app.hal.sw_down[2] = true
+    result.add app.pass()
+    result.add app.pass(int(app.rules.rt.prog.hdr(H_HOLD_MS)) + 50)
+    app.hal.sw_down[2] = false
+    result.add app.pass()
+
+  test "holding it: any switch is the editing's, the LEDs and the screen show what each does":
+    check app.rules_on and not app.engine.config.switches[0].advanced   # switch 1 is the pedal's own
+    let ev = app.hold_switch_3()
+    check app.rules.knob_editing
+    check StreamEvent(kind: EV_KNOB_EDIT, index: 2, value: 0) in ev
+    discard app.midi_of()
+    app.hal.sw_down[0] = true; discard app.pass()      # a standard switch: nothing
+    app.hal.sw_down[0] = false; discard app.pass()
+    check app.midi_of().len == 0 and not app.engine.sw[0].is_on
+    app.hal.sw_down[9] = true; discard app.pass()      # up: the mix one on
+    app.hal.sw_down[9] = false; discard app.pass()
+    let m = app.midi_of()
+    check m.len == 1 and m[0][0] == 0xB1 and m[0][1] == 30
+    app.hal.sw_down[7] = true                           # knob 2 (switch 8): the time
+    check StreamEvent(kind: EV_KNOB_EDIT, index: 2, value: 1) in app.pass()
+    app.hal.sw_down[7] = false; discard app.pass()
+    let s = app.last_status
+    check s.edit_on and s.edit_role[2] == 1 and s.edit_role[8] == 2 and s.edit_role[9] == 3
+    check s.edit_role[6] == 4 and s.edit_role[7] == 5 and s.edit_role[0] == 0
+    check s.edit_sel == 1 and cast[string](s.edit_names[1][0 .. 3]) == "Time"
+    check cast[string](s.edit_gear[0 .. 4]) == "Delay" and s.edit_hi == 127
+    let px = proc (i: int): Color = app.hal.pixels[i * STD10.leds.per_switch]
+    check px(8) == px(9) and px(9) != Color() and px(0) == Color()
+    check px(7) != px(6) and px(6) != Color()          # the selected knob brighter than the other
+
+  test "10 s without a press finishes, and the switches are the rig's again":
+    discard app.hold_switch_3()
+    check app.rules.knob_editing
+    var ev = app.pass(EditTimeoutMs - 500)
+    check app.rules.knob_editing
+    ev = app.pass(1000)
+    check not app.rules.knob_editing
+    check StreamEvent(kind: EV_KNOB_EDIT, index: -1, value: 0) in ev
+    check not app.last_status.edit_on
+    discard app.midi_of()
+    app.hal.sw_down[0] = true; discard app.pass()
+    check app.midi_of() == @[@[0xB0'u8, 21, 127]]       # the drive, as ever

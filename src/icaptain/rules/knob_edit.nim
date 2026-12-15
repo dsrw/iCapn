@@ -1,0 +1,109 @@
+## Editing a switch's knobs from the footswitches (FIRMWARE-CHANGES 32): while
+## a held switch edits its knobs, two switches step the selected knob down and
+## up, and with two or three knobs, one switch each picks a knob. Pure, so the
+## pedal, the host tests and the editor (which shows the layout) agree.
+##
+## Where they go (`knob_layout`): the arrows are the two switches at the right
+## end of the row nearest the player (down, then up), or at its left end when
+## the held switch is one of those. The knob switches sit beside the arrows on
+## that row, going away from them and skipping the held switch; if they don't
+## all fit, the rest go on the next row out, from the arrows' end. Knob 1
+## is the first in reading order (the furthest row first, left to right).
+## Without two free switches for the arrows there are none (the encoder edits);
+## without room for every knob there are no knob switches (the encoder's click
+## picks the knob).
+
+const
+  EditTimeoutMs* = 10_000   ## editing ends this long after the last input
+  RepeatDelayMs* = 400      ## a held arrow starts repeating after this...
+  RepeatSlowMs* = 100       ## ...a step this often...
+  RepeatFastAfterMs* = 1200 ## ...and from this long after the press...
+  RepeatFastMs* = 31        ## ...this often (0 to 127 held: about 5 s)
+  EditBlinkMs* = 250        ## the held switch and the arrows' labels blink at this half-period
+
+type
+  KnobLayout* = object
+    down*, up*: int         ## the arrows' switches (0-based), -1: none
+    knobs*: seq[int]        ## the switch that picks each knob, in knob order (empty: none)
+
+  KnobRole* = enum
+    KR_NONE, KR_HELD, KR_DOWN, KR_UP, KR_KNOB
+
+proc free_pairs(row: seq[int], held: int, from_right: bool): seq[int] =
+  ## The two switches at one end of a row, if neither is the held one.
+  if row.len < 2: return
+  let pair = if from_right: @[row[^2], row[^1]] else: @[row[0], row[1]]
+  if held notin pair: pair else: @[]
+
+proc knob_layout*(rows: seq[seq[int]], held, knobs: int): KnobLayout =
+  ## Where the arrows and the knob switches are, for the switch `held`
+  ## (0-based) editing `knobs` knobs. `rows` as `Board.switch_rows`.
+  result = KnobLayout(down: -1, up: -1)
+  if rows.len == 0 or knobs <= 0: return
+  # The arrows: the nearest row's right end, else its left end, else the
+  # same on the rows further out.
+  var arrow_row = -1
+  var from_right = true
+  block find:
+    for r in countdown(rows.high, 0):
+      for right in [true, false]:
+        let p = free_pairs(rows[r], held, right)
+        if p.len == 2:
+          result.down = p[0]; result.up = p[1]
+          arrow_row = r; from_right = right
+          break find
+  if arrow_row < 0: return
+  if knobs < 2: return
+  # The knob switches: beside the arrows, going away from them, skipping the
+  # held switch; then the rows further out, from the arrows' end.
+  var picked: seq[tuple[row, col: int]]
+  for r in countdown(arrow_row, 0):
+    let row = rows[r]
+    for k in 0 ..< row.len:
+      let col = if from_right: row.high - k else: k
+      let sw = row[col]
+      if sw == held or sw == result.down or sw == result.up: continue
+      if picked.len < knobs: picked.add (r, col)
+  if picked.len < knobs: return
+  # Knob 1 first in reading order.
+  for a in 0 ..< picked.len:
+    for b in a + 1 ..< picked.len:
+      if picked[b].row < picked[a].row or
+         (picked[b].row == picked[a].row and picked[b].col < picked[a].col):
+        swap(picked[a], picked[b])
+  for p in picked: result.knobs.add rows[p.row][p.col]
+
+proc role*(l: KnobLayout, held, sw: int): tuple[role: KnobRole, knob: int] =
+  ## What switch `sw` does while `held` edits (KR_KNOB: which knob).
+  if sw == held: return (KR_HELD, -1)
+  if sw == l.down: return (KR_DOWN, -1)
+  if sw == l.up: return (KR_UP, -1)
+  for k, s in l.knobs:
+    if s == sw: return (KR_KNOB, k)
+  (KR_NONE, -1)
+
+proc repeat_gap*(held_for: int64): int64 =
+  ## How long until a held arrow's next step, `held_for` after its press.
+  if held_for < RepeatFastAfterMs: RepeatSlowMs else: RepeatFastMs
+
+proc strip_spaces(s: string): string =
+  var a = 0
+  var b = s.high
+  while a <= b and s[a] == ' ': inc a
+  while b >= a and s[b] == ' ': dec b
+  s[a .. b]
+
+proc fit_name*(name: string, width: int, measure: proc (s: string): int): string =
+  ## A knob's name for a switch's label: upper case, as much as fits `width`.
+  var s = ""
+  for ch in name:
+    if ch in {'a'..'z'}: s.add chr(ord(ch) - 32) else: s.add ch
+  s = s.strip_spaces
+  let whole = s
+  while s.len > 1 and measure(s) > width: s.set_len(s.len - 1)
+  # Cut inside a word after another one: keep the whole words ("LOW", not "LOW C").
+  if s.len < whole.len and whole[s.len] != ' ':
+    var sp = s.high
+    while sp > 0 and s[sp] != ' ': dec sp
+    if sp > 0: s.set_len(sp)
+  s.strip_spaces

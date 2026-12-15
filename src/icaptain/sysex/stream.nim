@@ -26,6 +26,7 @@ const
   EV_PAGE* = 7'u8              ## page (num2; 0x3FFF: none)
   EV_CONFIG* = 8'u8            ## flags (bit 0 the rig, bit 1 the pedal's settings), rig fingerprint (num5)
   EV_DROPPED* = 9'u8           ## events dropped since the last frame (num2)
+  EV_KNOB_EDIT* = 10'u8        ## the switch whose knobs are being edited (0x7F: none), the selected knob
 
   RouteOut* = 0x08'u8          ## EV_MIDI's route: set = sent, clear = heard;
   RouteUsb* = 0x01'u8          ## ...and where (one for heard, any for sent)
@@ -36,7 +37,7 @@ const
 proc event_len*(kind: uint8): int =
   ## An event's length in bytes, its type included (0: unknown).
   case kind
-  of EV_SWITCH, EV_TURN, EV_JACK, EV_PAGE, EV_DROPPED: 3
+  of EV_SWITCH, EV_TURN, EV_JACK, EV_PAGE, EV_DROPPED, EV_KNOB_EDIT: 3
   of EV_PUSH: 2
   of EV_LED: 6
   of EV_MIDI: 5
@@ -56,6 +57,7 @@ type
     leds_now, leds_sent: seq[int32]
     jacks_now, jacks_sent: seq[int]
     page_now, page_sent: int
+    edit_now, edit_sent: int   ## switch shl 8 or knob (-1: not editing)
 
 proc start*(s: var EventStream, leds, jacks: int) =
   ## Subscribe: the first frame carries every LED, jack and the page as they are.
@@ -68,6 +70,8 @@ proc start*(s: var EventStream, leds, jacks: int) =
   for v in s.jacks_sent.mitems: v = -1
   s.page_now = NoPage
   s.page_sent = -1
+  s.edit_now = -1
+  s.edit_sent = -1             # not editing isn't news
 
 proc stop*(s: var EventStream) =
   s = EventStream(seq_no: s.seq_no)
@@ -107,6 +111,10 @@ proc set_led*(s: var EventStream, i: int, rgb: int32) =
 proc set_page*(s: var EventStream, page: int) =
   if s.on: s.page_now = (if page < 0: NoPage else: min(page, NoPage - 1))
 
+proc set_knob_edit*(s: var EventStream, switch, knob: int) =
+  ## Switch `switch` (0-based) is editing its knobs, `knob` selected; -1: none.
+  if s.on: s.edit_now = (if switch < 0: -1 else: (switch shl 8) or max(knob, 0))
+
 proc add_midi*(s: var EventStream, outgoing: bool, ports: uint8, bytes: openArray[uint8]) =
   ## A channel message (2 or 3 bytes, status first) sent to `ports` or
   ## heard on one (Route* bits).
@@ -140,6 +148,10 @@ proc take*(s: var EventStream, now: uint32): seq[uint8] =
     s.buf.add EV_PAGE
     s.buf.put_num(uint32(s.page_now), 2)
     s.page_sent = s.page_now
+  if s.edit_now != s.edit_sent:
+    if s.edit_now < 0: s.buf.add [EV_KNOB_EDIT, 0x7F'u8, 0'u8]
+    else: s.buf.add [EV_KNOB_EDIT, uint8((s.edit_now shr 8) and 0x7F), uint8(s.edit_now and 0x7F)]
+    s.edit_sent = s.edit_now
   if s.dropped > 0:
     s.buf.add EV_DROPPED
     s.buf.put_num(uint32(min(s.dropped, 0x3FFF)), 2)
@@ -159,6 +171,7 @@ type
     index*: int
     down*, driven*: bool
     value*: int                ## EV_TURN: detents; EV_JACK: position; EV_PAGE: page (-1 none);
+                               ## EV_KNOB_EDIT: the selected knob (index: the switch, -1 none);
                                ## EV_LED: 0xRRGGBB; EV_DROPPED: count; EV_CONFIG: fingerprint
     route*: uint8              ## EV_MIDI
     bytes*: seq[uint8]         ## EV_MIDI: the message
@@ -195,6 +208,9 @@ proc decode_events*(body: openArray[uint8]): seq[StreamEvent] =
       e.value = int(get_num(body, i + 2, 5))
     of EV_DROPPED:
       e.value = int(get_num(body, i + 1, 2))
+    of EV_KNOB_EDIT:
+      e.index = (if body[i + 1] == 0x7F: -1 else: int(body[i + 1]))
+      e.value = int(body[i + 2])
     else: discard
     result.add e
     i += n

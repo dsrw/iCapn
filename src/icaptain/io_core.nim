@@ -55,7 +55,7 @@ type IoApp* = object
   prev_switches: seq[bool]
   enc_prev_pushed: bool
   ui: UiState              ## core1's last published UiState
-  last_status: Status
+  last_status*: Status
   sent_writes: uint32      ## log entries forwarded to core1 so far
   bl_last: int             ## last backlight % applied (-1 = none yet)
   charge_last: int         ## last charge-enable applied (-1 none, 0 off, 1 on)
@@ -213,7 +213,8 @@ proc load_rules*(self: var IoApp, quiet = false) =
       self.sysex.stored_len = n
       self.sysex.stored_crc = crc32(data.to_open_array(0, n - 1))
       self.rules = Player.init(prog, self.hal.board.switch_count,
-                               self.engine.config.expression.len)
+                               self.engine.config.expression.len,
+                               self.hal.board.switch_rows)
       self.rules_loaded = true
   self.last_page = -2          # a new program's page isn't a change to show
   self.check_rules(quiet)
@@ -495,7 +496,10 @@ proc push_pixels(self: var IoApp) =
     var col =
       case self.ui.led_base
       of LB_ENGINE:
-        if self.sw_advanced(i):
+        if self.rules_on and self.rules.knob_editing:
+          self.rules.edit_led(i, int64(self.engine.ticks_ms)).led_correct
+            .scale_brightness(self.engine.config.system.brightness)
+        elif self.sw_advanced(i):
           if self.rules_on:
             self.rules.switch_led(i, int64(self.engine.ticks_ms)).led_correct
               .scale_brightness(self.engine.config.system.brightness)
@@ -622,6 +626,20 @@ proc publish_status(self: var IoApp): bool =
       self.rules.copy_label(i, s.sw_label[i])
     else:
       s.sw_rgb[i] = -1
+  if self.rules_on and self.rules.knob_editing:
+    template pl: untyped = self.rules
+    s.edit_on = true
+    for i in 0 ..< min(eng.sw.len, MaxSwitches):
+      let (r, k) = pl.edit_role(i)
+      s.edit_role[i] = int8(if r == KR_KNOB: 4 + k else: ord(r))
+    let sel = pl.rt.edit_knob
+    s.edit_sel = int8(sel)
+    for k in 0 ..< min(pl.rt.edit_count, EditKnobsMax):
+      let info = pl.rt.edit_info(k)
+      for c in 0 ..< min(info.name.len, EditNameLen - 1): s.edit_names[k][c] = info.name[c]
+      if k == sel:
+        s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
+        for c in 0 ..< min(info.gear.len, EditNameLen - 1): s.edit_gear[c] = info.gear[c]
   let (text, transient) = self.status_line(self.engine.ticks_ms)
   for k in 0 ..< min(text.len, StatusLen - 1): s.status_text[k] = text[k]
   s.status_transient = transient
@@ -718,7 +736,9 @@ proc tick*(self: var IoApp): bool =
       let act = if down: self.plays_home else: self.acted_sw[i]
       self.acted_sw[i] = down and act
       if act:
-        if self.sw_advanced(i):
+        if self.rules_on and self.rules.edit_owns(i, down):
+          self.rules.switch_edge(i, down, int64(now))   # editing knobs: any switch is the editing's
+        elif self.sw_advanced(i):
           if self.rules_on: self.rules.switch_edge(i, down, int64(now))
         else: self.engine.switch_edge(i, down)
       elif probing:
@@ -839,6 +859,9 @@ proc tick*(self: var IoApp): bool =
   self.track_page(now)
   if self.stream.on:
     self.stream.set_page(if self.rules_on: self.rules.rt.page else: -1)
+    if self.rules_on and self.rules.knob_editing:
+      self.stream.set_knob_edit(self.rules.edit_sw, self.rules.rt.edit_knob)
+    else: self.stream.set_knob_edit(-1, -1)
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   let before = self.sent_writes

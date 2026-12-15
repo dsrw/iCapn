@@ -4,10 +4,10 @@
 ## the clock; it hands back MIDI to send and each switch's LED colour. No HAL
 ## here, so the host tests drive it exactly as core0 does.
 
-import ./[runtime, gestures]
+import ./[runtime, gestures, knob_edit]
 import ../models/[midi, palette]
 
-export runtime
+export runtime, knob_edit
 
 const
   BlinkMs* = 250           ## blink half-period
@@ -24,10 +24,34 @@ type
     colors: seq[int]       ## per switch, refreshed when the runtime is dirty
     blinks: seq[bool]
     labels: seq[string]
+    # Editing a switch's knobs from the footswitches (`knob_edit`).
+    rows: seq[seq[int]]    ## the board's switches by row
+    edit_ctl: int          ## the control whose knobs are being edited (-1: none)
+    edit_sw*: int          ## ...its switch (0-based)
+    layout*: KnobLayout    ## ...and where the arrows and knob switches are
+    arrow: int             ## the arrow held down: -1 down, 1 up, 0 none
+    arrow_at, next_step: int64
+    last_input: int64      ## for the timeout
+    clock: int64           ## the last time the player was given
+    edit_down: seq[bool]   ## per switch: pressed while editing (its release is the editing's too)
 
-proc init*(_: type Player, prog: Program, switches, pedals: int): Player =
-  ## `prog` must have passed `verify`.
+proc init*(_: type Player, prog: Program, switches, pedals: int,
+            rows: seq[seq[int]] = @[]): Player =
+  ## `prog` must have passed `verify`. `rows`: the board's switches by row
+  ## (`Board.switch_rows`; empty: rows of five).
   result.rt = Runtime.init(prog)
+  result.rows = rows
+  if rows.len == 0:
+    var row: seq[int]
+    for i in 0 ..< switches:
+      row.add i
+      if row.len == 5:
+        result.rows.add row
+        row = @[]
+    if row.len > 0: result.rows.add row
+  result.edit_ctl = -1
+  result.edit_sw = -1
+  result.edit_down = new_seq[bool](switches)
   result.gest = Gestures.init(switches, hold_ms = prog.hdr(H_HOLD_MS).clamp(300, 10000))
   result.switch_ctl = new_seq[int](switches)
   for i in 0 ..< switches:
@@ -105,27 +129,108 @@ proc deliver(self: var Player, evs: seq[GestureEvent]) =
       of G_DOUBLETAP: EV_DOUBLETAP
     self.rt.switch_event(self.switch_ctl[e.switch], ev)
 
+# --- editing a switch's knobs from the footswitches -----------------------------
+
+proc knob_editing*(self: Player): bool = self.rt.editing >= 0
+
+proc sync_edit(self: var Player, now: int64) =
+  ## Follow the runtime into and out of editing: where the arrows and knob
+  ## switches are, and the timeout from now.
+  if self.rt.editing == self.edit_ctl: return
+  self.edit_ctl = self.rt.editing
+  self.arrow = 0
+  self.edit_sw = -1
+  self.layout = KnobLayout(down: -1, up: -1)
+  if self.edit_ctl < 0: return
+  for i, c in self.switch_ctl:
+    if c == self.edit_ctl: self.edit_sw = i
+  self.layout = knob_layout(self.rows, self.edit_sw, self.rt.edit_count)
+  self.last_input = now
+
+proc end_edit*(self: var Player) =
+  self.rt.edit_end()
+  self.sync_edit(self.clock)
+
+proc edit_edge*(self: var Player, i: int, down: bool, now: int64) =
+  ## Switch i while editing (any switch, standard or not): the held switch
+  ## finishes, the arrows step, a knob switch picks its knob, the rest do
+  ## nothing.
+  self.clock = now
+  if not self.knob_editing: return
+  if not down:
+    if (self.arrow < 0 and i == self.layout.down) or (self.arrow > 0 and i == self.layout.up):
+      self.arrow = 0
+    return
+  self.last_input = now
+  let (r, k) = self.layout.role(self.edit_sw, i)
+  case r
+  of KR_HELD: self.end_edit()
+  of KR_DOWN, KR_UP:
+    self.arrow = if r == KR_DOWN: -1 else: 1
+    self.arrow_at = now
+    self.next_step = now + RepeatDelayMs
+    self.rt.edit_step(self.arrow)
+  of KR_KNOB: self.rt.edit_select(k)
+  of KR_NONE: discard
+
+proc edit_tick(self: var Player, now: int64) =
+  ## A held arrow repeating, faster the longer it's held; the timeout.
+  if not self.knob_editing: return
+  while self.arrow != 0 and now >= self.next_step:
+    self.rt.edit_step(self.arrow)
+    self.last_input = self.next_step
+    self.next_step += repeat_gap(self.next_step - self.arrow_at)
+  if now - self.last_input >= EditTimeoutMs: self.end_edit()
+
+proc edit_role*(self: Player, i: int): tuple[role: KnobRole, knob: int] =
+  ## What switch i does while editing ((KR_NONE, -1) when not editing).
+  if not self.knob_editing: return (KR_NONE, -1)
+  self.layout.role(self.edit_sw, i)
+
 proc tick*(self: var Player, now: int64) =
-  ## Fire what's due: held-back presses, holds, timers.
+  ## Fire what's due: held-back presses, holds, timers, a held arrow, the
+  ## editing timeout.
+  self.clock = now
   var evs: seq[GestureEvent]
   self.gest.tick(now, evs)
   self.deliver(evs)
+  self.sync_edit(now)
+  self.edit_tick(now)
   self.rt.advance_to(now)
 
+proc edit_owns*(self: Player, i: int, down: bool): bool =
+  ## This edge on switch i (any switch, standard too) is the editing's: a
+  ## press while editing, or the release of one. A release whose press came
+  ## before editing still goes where its press went.
+  if i < 0 or i >= self.edit_down.len: false
+  elif down: self.knob_editing
+  else: self.edit_down[i]
+
 proc switch_edge*(self: var Player, i: int, down: bool, now: int64) =
-  if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
+  ## A switch edge: the program's switches, and while editing, any switch
+  ## whose edge is the editing's (`edit_owns`).
+  if i < 0 or i >= self.switch_ctl.len: return
+  if self.edit_owns(i, down):
+    self.edit_down[i] = down
+    self.tick(now)
+    self.edit_edge(i, down, now)
+    return
+  if self.switch_ctl[i] < 0: return
   self.tick(now)
   var evs: seq[GestureEvent]
   self.gest.edge(i, down, now, evs)
   self.deliver(evs)
+  self.sync_edit(now)
 
 proc encoder_rotate*(self: var Player, delta: int) =
+  if self.knob_editing: self.last_input = self.clock
   self.rt.encoder_event(self.encoder_ctl, EV_ROTATE, delta)
 
 proc encoder_click*(self: var Player) =
   ## A click is recognised when the push is let go (a hold opens setup), so
   ## its release follows at once: what a press asked to undo on release (an
   ## action's release, a momentary push turning gear off) is sent then.
+  if self.knob_editing: self.last_input = self.clock
   self.rt.encoder_event(self.encoder_ctl, EV_CLICK)
   self.rt.encoder_event(self.encoder_ctl, EV_ENC_RELEASE)
 
@@ -171,7 +276,10 @@ proc take_midi*(self: var Player): seq[MidiMsg] =
 proc next_due*(self: Player): int64 =
   ## When `tick` next has work, or -1 (lets the caller sleep).
   let a = self.gest.next_due
-  let b = self.rt.next_due
+  var b = self.rt.next_due
+  if self.knob_editing:
+    let e = if self.arrow != 0: self.next_step else: self.last_input + EditTimeoutMs
+    b = if b < 0: e else: min(b, e)
   if a < 0: b elif b < 0: a else: min(a, b)
 
 proc refresh(self: var Player) =
@@ -191,6 +299,34 @@ proc switch_led*(self: var Player, i: int, now: int64): Color =
   if self.blinks[i] and (now div BlinkMs) mod 2 == 1: return
   let c = self.colors[i]
   Color(r: uint8((c shr 16) and 0xFF), g: uint8((c shr 8) and 0xFF), b: uint8(c and 0xFF))
+
+proc rgb_color(c: int): Color =
+  Color(r: uint8((c shr 16) and 0xFF), g: uint8((c shr 8) and 0xFF), b: uint8(c and 0xFF))
+
+const
+  ArrowRgb* = 0xFFFFFF     ## the arrows' LEDs while editing
+  KnobDimShift = 1         ## an unselected knob switch: half its colour (dimmer still once gamma-corrected)
+
+proc edit_rgb*(self: var Player, i: int, now: int64): int =
+  ## Switch i's LED while editing, as 0xRRGGBB: the arrows white, the knob
+  ## switches in the held switch's colour (the selected one full, the others
+  ## dim), the held switch blinking, the rest dark.
+  self.refresh()
+  var own = if self.edit_sw >= 0: self.colors[self.edit_sw] else: 0
+  if max((own shr 16) and 0xFF, max((own shr 8) and 0xFF, own and 0xFF)) < 64: own = ArrowRgb
+  let (r, k) = self.edit_role(i)
+  case r
+  of KR_HELD: (if (now div EditBlinkMs) mod 2 == 1: 0 else: own)
+  of KR_DOWN, KR_UP: ArrowRgb
+  of KR_KNOB:
+    if k == self.rt.edit_knob: own
+    else: (((own shr 16) and 0xFF) shr KnobDimShift) shl 16 or
+          (((own shr 8) and 0xFF) shr KnobDimShift) shl 8 or ((own and 0xFF) shr KnobDimShift)
+  of KR_NONE: 0
+
+proc edit_led*(self: var Player, i: int, now: int64): Color =
+  ## The same as a colour.
+  self.edit_rgb(i, now).rgb_color
 
 proc switch_rgb*(self: var Player, i: int): int =
   ## Switch i's colour as 0xRRGGBB, without blink (for the screen).
