@@ -362,3 +362,10 @@ sent back unchanged" holds each menu action to it. What `merge` still puts
 in `pedal`: a switch in pad mode (30), nothing else. Round-trips also cover
 the encoder's start and relative mode (28), an expression pedal's heel and
 toe (11) and the boot message (31).
+
+37. **The streamed lights are the rig's, not the room's.** Done. An EVENT
+   frame's LED colour (`EV_LED`, SYSEX.md) is the switch's colour at its own
+   lit or unlit level, before the pedal's overall brightness: what the LEDs
+   would show at full brightness. An editor draws the rig's colours, the
+   same in a dark room as a bright one, at brightness 0 too. The LEDs
+   themselves are as before (`io_core.push_pixels`).

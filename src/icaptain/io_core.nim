@@ -497,24 +497,27 @@ proc push_pixels(self: var IoApp) =
   let off = Color(r: 0, g: 0, b: 0)
   let per = max(1, self.hal.board.leds.per_switch)
   for i in 0 ..< self.engine.config.switches.len:
-    var col =
+    # The switch's colour at its own level (`own`), then the pedal's overall
+    # brightness on top for the LEDs. An editor is streamed `own`, so its
+    # drawing reads the same in any room, at brightness 0 too (SYSEX.md).
+    var own =
       case self.ui.led_base
       of LB_ENGINE:
         if self.rules_on and self.rules.knob_editing:
           self.rules.edit_led(i, int64(self.engine.ticks_ms))
-            .scale_brightness(self.engine.brightness)
         elif self.sw_advanced(i):
-          if self.rules_on:
-            self.rules.switch_led(i, int64(self.engine.ticks_ms))
-              .scale_brightness(self.engine.brightness)
+          if self.rules_on: self.rules.switch_led(i, int64(self.engine.ticks_ms))
           else: off               # out of date: inert
         elif self.rules_on and self.rules.light(i) >= 0:   # a step lit it
-          led_of_look(self.rules.light(i)).scale_brightness(self.engine.brightness)
-        else: self.engine.led_color(i)
+          led_of_look(self.rules.light(i))
+        else: self.engine.config.palette.led_of(self.engine.shade_of(i))
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
-    if i == self.ui.led_one: col = self.ui.led_one_color
-    self.stream.set_led(i, (int32(col.r) shl 16) or (int32(col.g) shl 8) or int32(col.b))
+    var col = if self.ui.led_base == LB_ENGINE: own.scale_brightness(self.engine.brightness) else: own
+    if i == self.ui.led_one:
+      col = self.ui.led_one_color
+      own = col
+    self.stream.set_led(i, (int32(own.r) shl 16) or (int32(own.g) shl 8) or int32(own.b))
     for p in 0 ..< per:
       self.hal.set_pixel(i * per + p, col)
   self.hal.show_pixels()

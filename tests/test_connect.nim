@@ -206,6 +206,27 @@ suite "connecting the editor (core0)":
     app.hal.sw_down[1] = true
     check app.pass().len == 0                      # unsubscribed: quiet
 
+  test "the streamed lights are the switches' colours before the pedal's brightness":
+    app.engine.config.switches[0].feedback_mode = FB_AUTO
+    discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
+    discard app.pass()
+    let was = app.engine.config.system.brightness
+    app.engine.config.system.brightness = 0                  # a dark room: the LEDs off
+    app.hal.sw_down[0] = true
+    var ev = app.pass()
+    var seen = -1
+    for e in ev:
+      if e.kind == EV_LED and e.index == 0: seen = int(e.value)
+    let px = app.hal.pixels[0]
+    check px.r == 0 and px.g == 0 and px.b == 0              # dark on the pedal
+    let own = app.engine.config.palette.led_of(app.engine.shade_of(0))
+    app.hal.sw_down[0] = false
+    discard app.pass()
+    check seen == ((int(own.r) shl 16) or (int(own.g) shl 8) or int(own.b))
+    check seen > 0                                           # the editor still sees its colour
+    app.engine.config.system.brightness = was
+    check app.send(connect_frame(CMD_SUBSCRIBE, @[0'u8, 0, 0])).reply_of.cmd == CMD_ACK
+
   test "driven: the editor presses, turns and moves, as if on the pedal":
     discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     discard app.pass()
