@@ -1220,3 +1220,160 @@ suite "editing knobs from the footswitches":
     check max([(own shr 16) and 0xFF, (own shr 8) and 0xFF, own and 0xFF]) == 255   # its hue, full
     check pl.edit_rgb(6, on) != own and pl.edit_rgb(6, on) != 0
     check pl.edit_rgb(0, on) == 0 and pl.edit_rgb(4, on) == 0
+
+suite "events, lights and timers":
+  proc runtime_of(doc: JsonNode): (Runtime, Symbols, seq[uint8]) =
+    let (bytes, syms) = compile(lower(doc))
+    var rt = Runtime.init(load(bytes))
+    check rt.prog.verify == ""
+    (rt, syms, bytes)
+
+  proc base(): JsonNode =
+    %*{"icapn": 1, "gear": {"drive": {"channel": 1, "on_off": {"cc": 30}},
+                            "amp": {"channel": 2, "options": {"send": "pc", "list": [
+                              {"id": "clean", "value": 0}, {"id": "crunch", "value": 1}, {"id": "lead", "value": 2}]}}},
+       "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive"}]}},
+                    {"kind": "encoder"}, {"kind": "expression", "index": 1}]}
+
+  test "what names what isn't there is a lowering error":
+    var d = base()
+    d["start"] = %*[{"op": "start", "timer": "nope"}]
+    expect LowerError: discard lower(d)
+    d = base()
+    d["start"] = %*[{"op": "if", "cond": {"held": true}, "then": []}]
+    expect LowerError: discard lower(d)
+    d = base()
+    d["controls"][2]["on"] = %*{"held": [{"do": []}]}
+    expect LowerError: discard lower(d)
+    d = base()
+    d["start"] = %*[{"op": "next", "target": "drive"}]
+    expect LowerError: discard lower(d)
+
+  test "an undeclared timer started without steps is a compile error":
+    let t = %*{"controls": [{"id": "a", "kind": "switch", "index": 1,
+                             "on": {"press": [{"op": "after", "timer": "x", "ms": 10}]}}]}
+    expect CompileError: discard compile(t)
+
+  test "touched runs on a press, a turn, a click and a pedal moving, before the control's own":
+    var d = base()
+    d["state"] = %*[{"id": "n", "type": "int", "min": 0, "max": 100, "default": 0}]
+    d["touched"] = %*[{"op": "set", "target": "n", "value": {"add": [{"get": "n"}, 1]}}]
+    d["controls"][1]["on"] = %*{"rotate": [], "press": []}
+    d["controls"][2]["on"] = %*{"change": [{"op": "knob", "gear": "drive", "knob": "x", "value": 1}]}
+    d["gear"]["drive"]["knobs"] = %*[{"id": "x", "cc": 40}]
+    var (rt, syms, bytes) = runtime_of(d)
+    let n = syms.states.find("n")
+    let sw = rt.control_at(CK_SWITCH, 1)
+    rt.switch_event(sw, EV_PRESS)
+    check rt.value(n) == 1
+    rt.switch_event(sw, EV_RELEASE)
+    check rt.value(n) == 1                     # letting go isn't a touch
+    rt.encoder_event(rt.control_at(CK_ENCODER, 1), EV_ROTATE, 1)
+    rt.encoder_event(rt.control_at(CK_ENCODER, 1), EV_CLICK)
+    rt.expression_event(rt.control_at(CK_EXPRESSION, 1), EV_CHANGE, 30)
+    check rt.value(n) == 4
+    rt.touched()                               # a standard switch (the caller's)
+    check rt.value(n) == 5
+    discard bytes
+
+  test "a handler for any number reads the number, the value and the channel":
+    let t = %*{"state": [{"id": "n", "type": "int", "min": 0, "max": 1000},
+                         {"id": "v", "type": "int", "min": 0, "max": 127},
+                         {"id": "ch", "type": "int", "min": 0, "max": 16}],
+               "on_midi": [{"event": "cc", "channel": 2, "cases": [{"do": [
+                 {"op": "set", "target": "n", "value": {"input": "number"}},
+                 {"op": "set", "target": "v", "value": {"input": "value"}},
+                 {"op": "set", "target": "ch", "value": {"input": "channel"}}]}]}],
+               "controls": [{"id": "a", "kind": "switch", "index": 1,
+                             "on": {"note": [{"do": [{"op": "set", "target": "n", "value": {"add": [{"input": "number"}, 500]}}]}]}}]}
+    let (bytes, syms) = compile(t)
+    var buf = bytes
+    var rt = Runtime.init(load(buf))
+    check rt.prog.verify == ""
+    rt.inbound(IE_CC, 1, 7, 99)                # another channel: nothing
+    check rt.value(syms.states.find("n")) == 0
+    rt.inbound(IE_CC, 2, 7, 99)
+    check rt.value(syms.states.find("n")) == 7 and rt.value(syms.states.find("v")) == 99 and
+          rt.value(syms.states.find("ch")) == 2
+    rt.inbound(IE_NOTE, 9, 60, 1)              # a control's handler for any note
+    check rt.value(syms.states.find("n")) == 560
+
+  test "a memory's list takes another's value by its name":
+    var d = base()
+    d["state"] = %*[{"id": "was", "type": "enum", "values": ["lead", "clean", "crunch"], "default": "clean"}]
+    d["controls"][0]["on"] = %*{"press": [{"op": "set", "target": "was", "value": {"option": "amp"}},
+                                          {"op": "pick", "gear": "amp", "option": "lead"}],
+                                "release": [{"op": "pick", "gear": "amp", "option": {"get": "was"}}]}
+    var (rt, syms, bytes) = runtime_of(d)
+    let sw = rt.control_at(CK_SWITCH, 1)
+    rt.switch_event(sw, EV_PRESS)
+    check syms.enum_values[syms.states.find("was")][rt.value(syms.states.find("was"))] == "clean"
+    check syms.enum_values[syms.states.find("amp.option")][rt.value(syms.states.find("amp.option"))] == "lead"
+    rt.switch_event(sw, EV_RELEASE)
+    check syms.enum_values[syms.states.find("amp.option")][rt.value(syms.states.find("amp.option"))] == "clean"
+    check rt.sent[^1].kind == MK_PC and rt.sent[^1].number == 0
+    discard bytes
+
+  test "a group can set memories; it matches while they're so":
+    var d = base()
+    d["state"] = %*[{"id": "song", "type": "enum", "values": ["a", "b"]}, {"id": "flag", "type": "bool"}]
+    d["groups"] = %*{"b": {"sets": {"song": {"value": "b"}, "flag": {"value": true}, "drive": {"on": true}}}}
+    d["controls"][0]["on"] = %*{"press": [{"op": "apply", "group": "b"}], "release": [{"op": "clear", "group": "b"}]}
+    d["controls"][0]["light"] = %*{"when": {"group": "b"}, "colour": 1}
+    var (rt, syms, bytes) = runtime_of(d)
+    let sw = rt.control_at(CK_SWITCH, 1)
+    rt.switch_event(sw, EV_PRESS)
+    check rt.value(syms.states.find("song")) == 1 and rt.value(syms.states.find("flag")) == 1
+    check look_level(rt.led(sw).color) == FullLevel
+    rt.switch_event(sw, EV_RELEASE)
+    check rt.value(syms.states.find("flag")) == 0 and rt.value(syms.states.find("drive.on")) == 0
+    check look_level(rt.led(sw).color) < FullLevel
+    discard bytes
+
+  test "lights a step set: one switch or all cleared; a standard switch's through the player":
+    var d = base()
+    d["start"] = %*[{"op": "light", "switch": 1, "colour": 6, "level": 40},
+                    {"op": "light", "switch": 7, "colour": "off"},
+                    {"op": "light", "switch": 40, "colour": 1}]
+    d["controls"][0]["on"] = %*{"press": [{"op": "clear_lights", "switch": 1}], "release": [{"op": "clear_lights"}]}
+    var (bytes, _) = compile(lower(d))
+    var pl = Player.init(load(bytes), 10, 2)
+    pl.power_on()
+    check look_text(pl.switch_rgb(0)) == "2F81FF/40"
+    check pl.light(6) == 0 and pl.light(5) == -1   # dark; untouched
+    check pl.light(39) == -1                        # beyond the switches: ignored
+    pl.switch_edge(0, true, 10)
+    check pl.light(0) == -1 and pl.light(6) == 0
+    pl.switch_edge(0, false, 20)
+    check pl.light(6) == -1
+
+  test "a standard pedal's move is a touch past the deadband, and its first reading isn't":
+    var d = base()
+    d["state"] = %*[{"id": "n", "type": "int", "min": 0, "max": 100}]
+    d["touched"] = %*[{"op": "set", "target": "n", "value": {"add": [{"get": "n"}, 1]}}]
+    let (bytes, syms) = compile(lower(d))
+    var pl = Player.init(load(bytes), 10, 2)
+    let n = syms.states.find("n")
+    pl.pedal_touched(1, 50)
+    check pl.rt.value(n) == 0
+    pl.pedal_touched(1, 51)
+    check pl.rt.value(n) == 0
+    pl.pedal_touched(1, 60)
+    check pl.rt.value(n) == 1
+
+  test "a held list runs once the switch is held that long, and stops when let go":
+    var d = base()
+    d["hold_ms"] = %300
+    d["controls"][0]["on"] = %*{"press": [], "held": [{"do": [{"op": "turn", "gear": "drive", "on": true}]},
+                                                      {"ms": 1000, "do": [{"op": "pick", "gear": "amp", "option": "lead"}]}]}
+    var (rt, syms, bytes) = runtime_of(d)
+    let sw = rt.control_at(CK_SWITCH, 1)
+    rt.switch_event(sw, EV_PRESS)
+    rt.advance_to(299)
+    check rt.sent.len == 0
+    rt.advance_to(300)
+    check rt.sent.len == 1 and rt.sent[0].number == 30
+    rt.switch_event(sw, EV_RELEASE)
+    rt.advance_to(5000)
+    check rt.sent.len == 1                     # the second never came
+    discard (syms, bytes)

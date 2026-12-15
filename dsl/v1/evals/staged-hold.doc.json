@@ -1,0 +1,17 @@
+{
+  "icapn": 1,
+  "name": "Staged hold: tap toggles, held it's momentary, held 2 s brings in a second effect until let go",
+  "hold_ms": 500,
+  "gear": {
+    "drive": {"name": "Drive", "channel": 1, "on_off": {"cc": 30}},
+    "boost": {"name": "Boost", "channel": 1, "on_off": {"cc": 31}}
+  },
+  "controls": [
+    {"kind": "switch", "index": 1, "label": "DRV",
+     "on": {"press": [{"op": "toggle", "gear": "drive"}],
+            "held": [{"ms": 2000, "do": [{"op": "turn", "gear": "boost", "on": true}]}],
+            "release": [{"op": "if", "cond": {"held": true}, "then": [{"op": "toggle", "gear": "drive"}]},
+                        {"op": "if", "cond": {"held": 2000}, "then": [{"op": "turn", "gear": "boost", "on": false}]}]},
+     "light": {"when": {"on": "drive"}, "colour": 2}}
+  ]
+}

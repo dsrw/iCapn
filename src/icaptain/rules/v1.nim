@@ -26,6 +26,10 @@ type
     hidden: int                    ## counter for states made per control
     palette: Palette               ## the rig's (or the default)
     unlit: int                     ## the rig's unlit brightness
+    hold_ms: int                   ## the rig's hold time (`hold_ms`): "held" without a time
+    held: seq[tuple[ms: int, timer: string, body: JsonNode]]  ## the control's held timers
+    memories: Table[string, JsonNode]  ## the document's `state`, by id
+    timers: OrderedTable[string, JsonNode]  ## the document's `timers`, by id
 
 proc fail(msg: string) {.noreturn.} =
   raise new_exception(LowerError, msg)
@@ -55,6 +59,7 @@ proc option_state(g: string): string = g & ".option"
 proc knob_state(g, k: string): string = g & ".knob." & k
 proc radio_id(g: string): string = g & ".options"
 const PageState = "pedal.page"
+const DefaultHoldMs* = 500   ## the rig's hold time when it doesn't say
 
 proc gear_of(l: Lowering, id, where: string): JsonNode =
   if id notin l.gear: fail(where & ": no gear '" & id & "'")
@@ -126,11 +131,23 @@ proc find_knob(g: JsonNode, id: string): JsonNode =
 
 proc lower_expr(l: var Lowering, n: JsonNode): JsonNode
 
+proc held_timer(l: var Lowering, ms: int): string =
+  ## The timer the control's press starts for `ms`: a held list's, or one
+  ## of its own that does nothing (for "held at least" alone).
+  if ms < 0: fail(l.ctl & ": a hold can't be negative")
+  for h in l.held:
+    if h.ms == ms: return h.timer
+  result = l.ctl & ".held." & $l.held.len
+  l.held.add (ms, result, new_jarray())
+
 proc group_cond(l: var Lowering, id: string): JsonNode =
   ## True while the rig is as the group says.
   if id notin l.groups: fail("no group '" & id & "'")
   var parts = new_jarray()
   for gid, s in l.groups[id]{"sets"}.get_fields:
+    if gid in l.memories:
+      if s{"value"} != nil: parts.add %*{"eq": [{"get": gid}, s["value"]]}
+      continue
     discard l.gear_of(gid, "groups/" & id)
     if s{"on"} != nil:
       parts.add %*{"eq": [{"get": on_state(gid)}, s["on"].get_bool]}
@@ -163,6 +180,15 @@ proc lower_expr(l: var Lowering, n: JsonNode): JsonNode =
       let p = n["on_page"].get_str
       if p notin l.pages: fail("no page '" & p & "'")
       return %*{"eq": [{"get": PageState}, p]}
+    if n.len == 1 and n{"page"} != nil:
+      # the page showing (Depending on the page)
+      if l.pages.len < 2: fail("reading the page needs two pages or more")
+      return %*{"get": PageState}
+    if n.len == 1 and n{"held"} != nil:
+      # the switch has been held at least this long (true: the rig's hold time)
+      if l.ctl == "": fail("{\"held\"} is only for a switch's own steps")
+      let ms = if n["held"].kind == JInt: n["held"].get_int else: l.hold_ms
+      return %*{"not": {"timer": l.held_timer(ms), "prop": "running"}}
     result = new_jobject()
     for k, v in n.pairs: result[k] = l.lower_expr(v)
   of JArray:
@@ -183,10 +209,19 @@ proc shade_text(l: Lowering, n: JsonNode, colour, level: int): string =
   of JObject: l.palette.look(n{"colour"}.get_int(colour), n{"level"}.get_int(level))
   else: fail("a colour is a palette number, \"off\" or {colour, level}")
 
+proc palette_pick(l: var Lowering, n: JsonNode): JsonNode =
+  ## {"palette": x}: palette colour x (1 is the first), wrapping round the
+  ## palette, at full brightness: a colour from a number (a note, a memory).
+  var xs = new_jarray()
+  for k in 1 .. l.palette.count: xs.add %l.palette.look(k, FullLevel)
+  if xs.len == 0: xs.add %"000000"
+  %*{"pick": {"sub": [l.lower_expr(n), 1]}, "from": xs}
+
 proc colour_expr(l: var Lowering, n: JsonNode): JsonNode =
   ## A v0.2 colour expression whose colours are palette numbers (full
-  ## brightness), "off" or {"colour", "level"}.
+  ## brightness), "off", {"colour", "level"} or {"palette": number}.
   if n == nil: return nil
+  if n.kind == JObject and n.len == 1 and n{"palette"} != nil: return l.palette_pick(n["palette"])
   case n.kind
   of JInt: result = %l.shade_text(n, 0, FullLevel)
   of JString: result = (if n.get_str == "off": %"000000" else: n)   # (a hex colour, as v0.2)
@@ -278,9 +313,13 @@ proc do_action(l: var Lowering, gid, aid: string, where: string, track_release: 
 
 proc apply_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
   ## Everything the group lists is sent, even what's already so (gear can
-  ## drift from what the pedal remembers).
+  ## drift from what the pedal remembers). A memory it lists is set.
   if id notin l.groups: fail(where & ": no group '" & id & "'")
   for gid, s in l.groups[id]{"sets"}.get_fields:
+    if gid in l.memories:
+      if s{"value"} == nil: fail("group '" & id & "': memory '" & gid & "' needs a value")
+      result.add %*{"op": "set", "target": gid, "value": s["value"]}
+      continue
     let g = l.gear_of(gid, where & " (group " & id & ")")
     if s{"option"} != nil: result.add l.pick_literal(gid, s["option"].get_str, where)
     if s{"on"} != nil:
@@ -296,7 +335,10 @@ proc apply_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
 proc clear_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
   if id notin l.groups: fail(where & ": no group '" & id & "'")
   for gid, s in l.groups[id]{"sets"}.get_fields:
-    if s{"on"}.get_bool(false): result.add l.turn(gid, %false)
+    if gid in l.memories:
+      if s{"value"}.kind == JBool and s["value"].get_bool:
+        result.add %*{"op": "set", "target": gid, "value": false}
+    elif s{"on"}.get_bool(false): result.add l.turn(gid, %false)
 
 proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
   let op = a{"op"}.get_str
@@ -318,8 +360,19 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     let send = a{"send"}.get_bool(true)
     if v.kind == JString: result.add l.pick_literal(a["gear"].get_str, v.get_str, where, send)
     else: result.add l.pick_expr(a["gear"].get_str, l.lower_expr(v), where, send)
-  of "next": result.add l.step_option(a["gear"].get_str, 1, where)
-  of "prev": result.add l.step_option(a["gear"].get_str, -1, where)
+  of "next", "prev":
+    if a{"target"} != nil:
+      # a memory's list: the next / previous value, wrapping
+      let m = a["target"].get_str
+      let d = l.memories.get_or_default(m, nil)
+      if d == nil or d{"type"}.get_str != "enum": fail(where & ": '" & m & "' isn't a memory with a list")
+      if op == "next": result.add %*{"op": "cycle", "target": m}
+      else:
+        let vs = d["values"].get_elems
+        var cases = new_jobject()
+        for i, v in vs: cases[v.get_str] = %*[{"op": "set", "target": m, "value": vs[(i + vs.len - 1) mod vs.len]}]
+        result.add %*{"op": "match", "value": {"get": m}, "cases": cases}
+    else: result.add l.step_option(a["gear"].get_str, (if op == "next": 1 else: -1), where)
   of "knob":
     let gid = a["gear"].get_str
     let g = l.gear_of(gid, where)
@@ -332,6 +385,10 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     result.add %*{"op": "send", "midi": m}
   of "trigger": result.add l.do_action(a["gear"].get_str, a["action"].get_str, where, true)
   of "page":
+    if a["to"].kind != JString:
+      # a page from a value (a memory holding page ids)
+      if l.pages.len >= 2: result.add %*{"op": "set", "target": PageState, "value": l.lower_expr(a["to"])}
+      return
     let to = a["to"].get_str
     if l.pages.len < 2:
       if to notin ["next", "prev"] and to notin l.pages: fail(where & ": no page '" & to & "'")
@@ -376,6 +433,35 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     var x = a.copy
     x["do"] = l.lower_actions(a["do"])
     result.add x
+  of "light":
+    # {"switch": n, "colour": c, "level"?: l}: light a switch so, above its
+    # own light, until a clear_lights or a restart
+    if a{"switch"} == nil: fail(where & ": which switch?")
+    let c = a{"colour"}
+    var col: JsonNode
+    if c == nil: fail(where & ": which colour?")
+    elif c.kind == JInt: col = %l.palette.look(c.get_int, FullLevel)
+    elif c.kind == JString and c.get_str == "off": col = %"000000"
+    elif c.kind == JObject and c{"palette"} != nil: col = l.palette_pick(c["palette"])
+    else: fail(where & ": a colour is a palette number, \"off\" or {\"palette\": number}")
+    var x = %*{"op": "set_light", "switch": l.lower_expr(a["switch"]), "color": col,
+               "level": (if a{"level"} != nil: l.lower_expr(a["level"]) else: %FullLevel)}
+    result.add x
+  of "clear_lights":
+    var x = %*{"op": "clear_lights"}
+    if a{"switch"} != nil: x["switch"] = l.lower_expr(a["switch"])
+    result.add x
+  of "start":
+    # start (or restart) one of the document's timers
+    let id = a{"timer"}.get_str
+    if id notin l.timers: fail(where & ": no timer '" & id & "'")
+    let ms = if a{"ms"} != nil: a["ms"] else: l.timers[id]{"ms"}
+    if ms == nil or ms.kind != JInt: fail(where & ": timer '" & id & "' needs ms")
+    result.add %*{"op": "after", "timer": id, "ms": ms}
+  of "stop":
+    let id = a{"timer"}.get_str
+    if id notin l.timers: fail(where & ": no timer '" & id & "'")
+    result.add %*{"op": "cancel", "timer": id}
   of "set", "send", "cancel", "store", "recall":
     var x = a.copy
     for k in ["value", "slot"]:
@@ -467,7 +553,18 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       result = new_jarray()
       for v in n: result.add scaled(v)
     else: result = n
+  # Held for a time (`held`, switches): timers the press starts and letting
+  # go stops, each running its steps if it gets there. Made first, so "held
+  # at least" conditions (`{"held": ms}`) in any list find them.
+  l.held = @[]
+  let held = c{"on"}{"held"}.get_elems
+  if held.len > 0 and kind != "switch": fail(id & ": only a switch has held lists")
+  for h in held:
+    let ms = h{"ms"}.get_int(l.hold_ms)
+    if ms < 0: fail(id & ": a hold can't be negative")
+    l.held.add (ms, id & ".held." & $l.held.len, new_jarray())
   for ev, acts in c{"on"}.get_fields:
+    if ev == "held": continue
     # the encoder's push is v0.2's click
     let steps = if ev == "change" and lo >= 0: scaled(acts) else: acts
     on[if kind == "encoder" and ev == "press": "click" else: ev] = l.lower_actions(steps)
@@ -515,9 +612,18 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
             {"op": "if", "cond": {"gt": [{"get": ks}, hi]}, "then": [{"op": "set", "target": ks, "value": hi}]},
             {"op": "send", "midi": m}]
     else: discard
+  for k, h in held: l.held[k].body = l.lower_actions(h{"do"})
   if l.release_extra.len > 0:
     var rel = if on{"release"} != nil: on["release"] else: new_jarray()
     for x in l.release_extra: rel.add x
+    on["release"] = rel
+  if l.held.len > 0:
+    var press = if on{"press"} != nil: on["press"] else: new_jarray()
+    var rel = if on{"release"} != nil: on["release"] else: new_jarray()
+    for h in l.held:
+      press.add %*{"op": "after", "timer": h.timer, "ms": h.ms, "do": h.body}
+      rel.add %*{"op": "cancel", "timer": h.timer}
+    on["press"] = press
     on["release"] = rel
   if on.len > 0: result["on"] = on
   var label: JsonNode = nil
@@ -725,7 +831,8 @@ proc lower*(doc: JsonNode): JsonNode =
   ## A v1 document as a v0.2 tree. Raises LowerError on anything that names
   ## what isn't there.
   if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
-  var l = Lowering(doc: doc, bindings: new_jobject(), palette: doc_palette(doc), unlit: rig_unlit(doc))
+  var l = Lowering(doc: doc, bindings: new_jobject(), palette: doc_palette(doc), unlit: rig_unlit(doc),
+                   hold_ms: doc{"hold_ms"}.get_int(DefaultHoldMs))
   for id, g in doc{"gear"}.get_fields: l.gear[id] = g
   for id, g in doc{"groups"}.get_fields:
     if id in l.gear: fail("'" & id & "' is both gear and a group")
@@ -734,7 +841,17 @@ proc lower*(doc: JsonNode): JsonNode =
   for d in doc{"state"}.get_elems:
     if d{"id"}.get_str in l.gear or d{"id"}.get_str in l.groups:
       fail("state '" & d["id"].get_str & "' has a gear or group's id")
-    l.states.add d
+    if d{"id"}.get_str in l.memories: fail("state '" & d["id"].get_str & "' twice")
+    l.memories[d["id"].get_str] = d
+    var x = d.copy
+    for k in ["name", "names"]:            # the editor's: the pedal has ids
+      if x{k} != nil: x.delete k
+    l.states.add x
+  for t in doc{"timers"}.get_elems:
+    let id = t{"id"}.get_str
+    if id == "" or '.' in id: fail("timer '" & id & "': an id without '.'")
+    if id in l.timers: fail("timer '" & id & "' twice")
+    l.timers[id] = t
   for p in doc{"pages"}.get_elems:
     let pid = p["id"].get_str
     if pid in l.pages: fail("page '" & pid & "' twice")
@@ -779,6 +896,9 @@ proc lower*(doc: JsonNode): JsonNode =
   l.ctl = ""
   l.release_extra = @[]
   let start = l.lower_actions(doc{"start"})
+  let touched = l.lower_actions(doc{"touched"})
+  var timers = new_jarray()
+  for id, t in l.timers: timers.add %*{"id": id, "do": l.lower_actions(t{"do"})}
   result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n")}}
   if l.bindings.len > 0: result["bindings"] = l.bindings
   if l.states.len > 0: result["state"] = %l.states
@@ -789,6 +909,8 @@ proc lower*(doc: JsonNode): JsonNode =
   result["controls"] = controls
   if on_midi.len > 0: result["on_midi"] = on_midi
   if start.len > 0: result["start"] = start
+  if touched.len > 0: result["touched"] = touched
+  if timers.len > 0: result["timers"] = timers
   let status = l.status_of(doc)
   if status != nil: result["status"] = status
   if doc{"snapshots"} != nil:

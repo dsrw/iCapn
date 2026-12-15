@@ -32,7 +32,7 @@
 ##                                  the controls that depend on it (2 words,
 ##                                  bit per control), the standard switches
 ##                                  it reaches (bit per switch)
-##   inbound     InboundWords each: event, channel (0 = any), number, code offset,
+##   inbound     InboundWords each: event, channel (0 = any), number (-1 = any), code offset,
 ##                                  owning control (-1: global)
 ##   params      ParamWords each:   channel (a `channel_word`), cc, min, max, default, step, label
 ##   lists       the arrays the offsets above point at
@@ -50,8 +50,8 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 8            ## 8: colours carry a brightness (palette.pack_look)
-  HeaderWords* = 32
+  FormatVersion* = 9            ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
+  HeaderWords* = 33
   StateWords* = 8
   BindingWords* = 10
   GroupWords* = 3
@@ -63,6 +63,7 @@ const
   MaxControls* = 32
   MaxStack* = 32
   MaxBridged* = 16           ## standard switches a program can reach (bridge)
+  MaxLights* = 32            ## switches (1..MaxLights) a step can light (`OP_SET_LIGHT`)
 
   # header slots
   H_MAGIC* = 0
@@ -98,6 +99,8 @@ const
   H_SRC_HASH_LO* = 29      ## FNV-1a of the stored advanced source: low 16 bits,
   H_SRC_HASH_HI* = 30      ## high 16 bits (UNIFIED-CONFIG.md)
   H_BRIDGE* = 31           ## bit per standard switch (0-based) the program reads or sets
+  H_TOUCHED* = 32          ## code run when anything is touched (a switch pressed, the
+                           ## encoder turned or pushed, a pedal moved); -1: none
 
 type
   StateType* = enum ST_BOOL, ST_INT, ST_ENUM
@@ -106,7 +109,10 @@ type
   InboundEvent* = enum
     IE_CC, IE_PC, IE_NOTE
     IE_SWITCH       ## a standard switch changed; number = its index + 1 (0: any)
-  RuleInput* = enum IK_POSITION, IK_VALUE, IK_ROTATE, IK_SWITCH
+  RuleInput* = enum
+    IK_POSITION, IK_VALUE, IK_ROTATE, IK_SWITCH
+    IK_NUMBER        ## incoming MIDI: the CC, program or note number
+    IK_CHANNEL       ## incoming MIDI: its channel (1..16)
 
   Op* = enum
     ## Bytecode. Operands follow the opcode word. Expressions leave one value
@@ -151,6 +157,11 @@ type
     OP_SET_SW_ON     ## i: pop on/off; put standard switch i in that state
     OP_SET_SW_VALUE  ## i: pop a value for standard switch i
     OP_SCALE         ## pop hi, lo, x: push x (0..127) over [lo, hi], rounded
+    OP_MOD           ## pop b, a: push a mod b (0..b-1; a itself when b <= 0)
+    OP_SET_LIGHT     ## pop level (-1: the colour's own), colour, switch (1-based):
+                     ## light it so, above its own light, until cleared
+    OP_CLEAR_LIGHT   ## pop a switch (1-based; 0: every switch): back to its own light
+    OP_MAP_WIDE      ## n, (hi, lo) x n: pop i, push 32-bit v[i] (or -1 out of range)
 
 const OpOperands*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -162,8 +173,8 @@ const OpOperands*: array[Op, int] = [
   OP_SELECT: 1, OP_SEND_CC: 2, OP_SEND_PC: 4, OP_SEND_NOTE: 2, OP_EFFECT: 1,
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_STORE: 1, OP_RECALL: 1, OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
-  OP_SET_SW_VALUE: 1, OP_SCALE: 0]
-  ## -1: variable (OP_MAP: 1 + n)
+  OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1]
+  ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n)
 
 # handler slots, per control kind
 const
@@ -358,7 +369,9 @@ proc op_len(p: Program, pc: int): int =
   let o = p.code(pc)
   if o < 0 or o > ord(high(Op)): return 0
   let op = Op(o)
-  if op == OP_MAP: 2 + p.code(pc + 1) else: 1 + OpOperands[op]
+  if op == OP_MAP: 2 + p.code(pc + 1)
+  elif op == OP_MAP_WIDE: 2 + 2 * p.code(pc + 1)
+  else: 1 + OpOperands[op]
 
 proc verify*(p: Program): string =
   ## "" if the program is safe to run, else the first problem found. Checks
@@ -415,6 +428,8 @@ proc verify*(p: Program): string =
       if a < 0 or a >= ng: return "group index at " & $pc
     of OP_STORE, OP_RECALL:
       if a < 0 or a >= nsn: return "snapshot index at " & $pc
+    of OP_INPUT:
+      if a < 0 or a > ord(high(RuleInput)): return "input kind at " & $pc
     of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE:
       if a < 0 or a >= MaxBridged: return "switch index at " & $pc
     of OP_JZ, OP_JMP:
@@ -425,6 +440,8 @@ proc verify*(p: Program): string =
       if not entry_ok(p.code(pc + 4)) or p.code(pc + 4) == -1: return "timer code at " & $pc
     of OP_AND, OP_OR, OP_CONCAT:
       if a < 0 or a > MaxStack: return "arity at " & $pc
+    of OP_MAP, OP_MAP_WIDE:
+      if a < 0: return "map size at " & $pc
     else: discard
     pc += p.op_len(pc)
   for c in 0 ..< nc:
@@ -447,6 +464,7 @@ proc verify*(p: Program): string =
     if s < -1 or s >= ns: return "binding state"
     if not entry_ok(p.bind_on_code(b)) or not entry_ok(p.bind_off_code(b)): return "binding code"
   if not entry_ok(p.hdr(H_START)): return "start offset"
+  if not entry_ok(p.hdr(H_TOUCHED)): return "touched offset"
   for g in 0 ..< ng:
     let s = p.group_state(g)
     if s < 0 or s >= ns: return "group state"

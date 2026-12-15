@@ -1,0 +1,22 @@
+{
+ "tree": "staged-hold.doc.json",
+ "steps": [
+  {"comment": "a tap toggles the drive on", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc30 127"]},
+  {"advance_ms": 200, "expect_midi": []},
+  {"switch": "sw1", "action": "release", "expect_midi": [], "check_state": {"drive.on": true}},
+  {"comment": "and off", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc30 0"]},
+  {"switch": "sw1", "action": "release", "expect_midi": [], "check_state": {"drive.on": false}},
+  {"comment": "held past the rig's hold time: momentary", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc30 127"]},
+  {"advance_ms": 600, "expect_midi": []},
+  {"switch": "sw1", "action": "release", "expect_midi": ["cc ch1 cc30 0"], "check_state": {"drive.on": false, "boost.on": false}},
+  {"comment": "held 2 s: the boost comes in", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc30 127"]},
+  {"advance_ms": 1999, "expect_midi": []},
+  {"advance_ms": 1, "expect_midi": ["cc ch1 cc31 127"], "check_state": {"boost.on": true}},
+  {"comment": "let go: both go", "switch": "sw1", "action": "release", "expect_midi": ["cc ch1 cc30 0", "cc ch1 cc31 0"],
+   "check_state": {"drive.on": false, "boost.on": false}},
+  {"comment": "a tap: let go before the timers, which stop", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc30 127"]},
+  {"advance_ms": 100, "expect_midi": []},
+  {"switch": "sw1", "action": "release", "expect_midi": [], "check_state": {"drive.on": true}},
+  {"advance_ms": 2500, "expect_midi": [], "check_state": {"boost.on": false}}
+ ]
+}

@@ -505,6 +505,8 @@ proc push_pixels(self: var IoApp) =
             self.rules.switch_led(i, int64(self.engine.ticks_ms))
               .scale_brightness(self.engine.config.system.brightness)
           else: off               # out of date: inert
+        elif self.rules_on and self.rules.light(i) >= 0:   # a step lit it
+          led_of_look(self.rules.light(i)).scale_brightness(self.engine.config.system.brightness)
         else: self.engine.led_color(i)
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
@@ -624,6 +626,8 @@ proc publish_status(self: var IoApp): bool =
     if self.rules_on and self.sw_advanced(i):
       s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
       self.rules.copy_label(i, s.sw_label[i])
+    elif self.rules_on and self.rules.light(i) >= 0:   # a standard switch a step lit
+      s.sw_rgb[i] = int32(self.rules.light(i))
     else:
       s.sw_rgb[i] = -1
   if self.rules_on and self.rules.knob_editing:
@@ -715,7 +719,9 @@ proc tick*(self: var IoApp): bool =
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
       elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()
-      else: self.engine.encoder_push(true)
+      else:
+        if self.rules_on and self.plays_home: self.rules.touched()
+        self.engine.encoder_push(true)
   if self.rules_on: self.rules.tick(int64(now))   # held-back presses, holds, timers
 
   # Hardware-probe screen: dump the board report once on entry; inputs are
@@ -744,7 +750,9 @@ proc tick*(self: var IoApp): bool =
           self.rules.switch_edge(i, down, int64(now))   # editing knobs: any switch is the editing's
         elif self.sw_advanced(i):
           if self.rules_on: self.rules.switch_edge(i, down, int64(now))
-        else: self.engine.switch_edge(i, down)
+        else:
+          if self.rules_on and down: self.rules.touched()
+          self.engine.switch_edge(i, down)
       elif probing:
         self.hal.serial_write("probe SW" & $(i + 1) &
           (if down: " DOWN\n" else: " up\n"))
@@ -768,9 +776,12 @@ proc tick*(self: var IoApp): bool =
     let home = self.plays_home
     if home and (editing or use == EU_MIDI):
       if self.rules_owns_encoder: self.rules.encoder_rotate(turned)
-      elif not self.engine.config.encoder.advanced: self.engine.encoder_rotate(turned)
+      elif not self.engine.config.encoder.advanced:
+        if self.rules_on: self.rules.touched()
+        self.engine.encoder_rotate(turned)
     elif home and use == EU_PAGE and self.rules_on and
          not self.engine.config.encoder.advanced:
+      self.rules.touched()
       for _ in 1 .. abs(turned): discard self.rules.rt.step_page(turned)
     elif probing:
       self.hal.serial_write("probe ENC " &
@@ -793,7 +804,9 @@ proc tick*(self: var IoApp): bool =
     if self.remote.editing: continue
     if self.engine.config.expression[j].advanced:
       if self.rules_on: self.rules.expression_input(j, pos)
-    else: self.engine.expression_input(j, pos)
+    else:
+      if self.rules_on and self.plays_home: self.rules.pedal_touched(j, pos)
+      self.engine.expression_input(j, pos)
   self.knobs_moved(eng_sent, rules_sent, now)
 
   # Incoming MIDI -> feedback.

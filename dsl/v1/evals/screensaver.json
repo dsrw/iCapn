@@ -1,0 +1,15 @@
+{
+ "tree": "screensaver.doc.json",
+ "steps": [
+  {"comment": "almost 5 minutes: nothing", "advance_ms": 299999, "expect_midi": [],
+   "check_led": {"sw1": {"color": "1FE04A/10"}}},
+  {"comment": "5 minutes: the chase starts on its next beat", "advance_ms": 1, "expect_midi": []},
+  {"advance_ms": 200, "check_state": {"step": 1}, "check_led": {"sw1": {"color": "FF2B2B"}}},
+  {"advance_ms": 200, "check_state": {"step": 2}, "check_led": {"sw1": {"color": "1FE04A/10"}, "sw2": {"color": "FF7A00"}}},
+  {"comment": "a touch: the lights are back, the drive toggles", "switch": "sw1", "action": "press",
+   "expect_midi": ["cc ch1 cc30 127"], "check_led": {"sw1": {"color": "1FE04A"}, "sw2": {"color": "2F81FF/10"}}},
+  {"switch": "sw1", "action": "release"},
+  {"comment": "the chase stopped", "advance_ms": 1000, "check_state": {"step": 2}, "check_led": {"sw2": {"color": "2F81FF/10"}}},
+  {"comment": "5 more minutes untouched", "advance_ms": 299200, "check_state": {"step": 3}, "check_led": {"sw1": {"color": "1FE04A"}}}
+ ]
+}

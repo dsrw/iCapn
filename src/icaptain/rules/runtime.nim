@@ -15,6 +15,7 @@
 
 import ./program
 from ../models/midi import scaled
+from ../models/palette import pack_look
 
 export program
 
@@ -60,6 +61,8 @@ type
     snap_values: seq[int32]     ## all snapshots' slots, flattened
     snap_stored: seq[uint8]     ## bit per slot, per snapshot
     position, value, rotate, switch_no: int  ## the current event's inputs
+    number_in, channel_in: int  ## ...incoming MIDI's number and channel
+    lights: array[MaxLights, int32]  ## per switch: a colour set by a step (-1: none)
     enabled*: uint32            ## bit per control: off = ignored (made standard on the pedal)
     bridge_on: uint32           ## standard switches' state, as last reported
     bridge_value: array[MaxBridged, int32]
@@ -85,6 +88,7 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.snap_values = new_seq[int32](prog.hdr(H_SNAP_VALUES))
   result.snap_stored = new_seq[uint8](prog.count(H_SNAPSHOTS))
   result.editing = -1
+  for x in result.lights.mitems: x = -1
   result.enabled = not 0'u32
   result.dirty = true
 
@@ -331,7 +335,7 @@ proc run(self: var Runtime, entry: int): int =
   while pc >= 0 and pc < code_len:
     let op = Op(p.code(pc))
     let a = p.code(pc + 1)
-    var next = pc + 1 + (if op == OP_MAP: 1 + a else: OpOperands[op])
+    var next = pc + 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a else: OpOperands[op])
     case op
     of OP_RET:
       break
@@ -346,7 +350,9 @@ proc run(self: var Runtime, entry: int): int =
                 of IK_POSITION: self.position
                 of IK_VALUE: self.value
                 of IK_ROTATE: self.rotate
-                of IK_SWITCH: self.switch_no)
+                of IK_SWITCH: self.switch_no
+                of IK_NUMBER: self.number_in
+                of IK_CHANNEL: self.channel_in)
     of OP_EQ, OP_NE, OP_LT, OP_LE, OP_GT, OP_GE, OP_ADD, OP_SUB:
       let y = self.pop()
       let x = self.pop()
@@ -371,6 +377,27 @@ proc run(self: var Runtime, entry: int): int =
       let hi = self.pop()
       let lo = self.pop()
       self.push(scaled(self.pop(), lo, hi))
+    of OP_MOD:
+      let b = self.pop()
+      let x = self.pop()
+      self.push(if b <= 0: x else: ((x mod b) + b) mod b)
+    of OP_SET_LIGHT:
+      let level = self.pop()
+      let colour = self.pop()
+      let sw = self.pop()
+      if sw >= 1 and sw <= MaxLights:
+        let v = if level < 0: colour
+                elif level == 0 or (colour and 0xFFFFFF) == 0: 0
+                else: pack_look(colour, level)
+        if self.lights[sw - 1] != int32(v):
+          self.lights[sw - 1] = int32(v)
+          self.dirty = true
+    of OP_CLEAR_LIGHT:
+      let sw = self.pop()
+      for k in 0 ..< MaxLights:
+        if (sw == 0 or sw == k + 1) and self.lights[k] >= 0:
+          self.lights[k] = -1
+          self.dirty = true
     of OP_JZ:
       if self.pop() == 0: next = a
     of OP_JMP: next = a
@@ -381,6 +408,10 @@ proc run(self: var Runtime, entry: int): int =
     of OP_MAP:
       let i = self.pop()
       self.push(if i >= 0 and i < a: p.code(pc + 2 + i) else: -1)
+    of OP_MAP_WIDE:
+      let i = self.pop()
+      self.push(if i >= 0 and i < a: (p.code(pc + 2 + 2 * i) shl 16) or (p.code(pc + 3 + 2 * i) and 0xFFFF)
+                else: -1)
     of OP_STR_INT: self.push_text($self.pop())
     of OP_STR_ENUM:
       let v = self.pop()
@@ -455,6 +486,17 @@ proc set_bit(x: var uint32, c: int, on: bool) =
 
 proc clear_inputs(self: var Runtime) =
   self.position = 0; self.value = 0; self.rotate = 0; self.switch_no = 0
+  self.number_in = 0; self.channel_in = 0
+
+proc touched*(self: var Runtime) =
+  ## Something on the pedal was touched (a switch pressed, the encoder turned
+  ## or pushed, a pedal moved): the document's `touched` steps, before what
+  ## the touch itself does. The runtime's own events call it; the caller
+  ## calls it for what the program doesn't run (standard switches).
+  let code = self.prog.hdr(H_TOUCHED)
+  if code < 0: return
+  self.clear_inputs()
+  self.handler(code)
 
 proc enabled_ctl(self: Runtime, c: int): bool =
   c < 0 or ((self.enabled shr c) and 1) != 0
@@ -464,6 +506,9 @@ proc switch_event*(self: var Runtime, c, ev: int) =
   if c < 0: return
   let p = self.prog
   self.clear_inputs()
+  if ev in [EV_PRESS, EV_DOUBLETAP]:
+    self.touched()
+    self.clear_inputs()
   case ev
   of EV_PRESS:
     self.down.set_bit(c, true); self.dirty = true
@@ -542,6 +587,7 @@ proc encoder_event*(self: var Runtime, c, ev: int, delta = 0) =
   ## EV_ROTATE (with delta) / EV_CLICK / EV_ENC_HOLD. While a switch is in
   ## param edit the encoder edits its params instead.
   let p = self.prog
+  if ev in [EV_ROTATE, EV_CLICK]: self.touched()
   self.clear_inputs()
   if self.editing >= 0:
     let n = p.ctl_params(self.editing)
@@ -561,21 +607,25 @@ proc encoder_event*(self: var Runtime, c, ev: int, delta = 0) =
 proc expression_event*(self: var Runtime, c, ev: int, position = 0) =
   ## EV_CHANGE (with position 0..127) / EV_EXP_PRESS / EV_EXP_RELEASE.
   if c < 0: return
+  if ev in [EV_CHANGE, EV_EXP_PRESS]: self.touched()
   self.clear_inputs()
   self.position = position
   self.handler(self.prog.ctl_handler(c, ev))
 
 proc inbound*(self: var Runtime, event: InboundEvent, channel, number, value: int) =
-  ## Incoming MIDI: runs every handler for this event, channel and number, in
-  ## program order (global ones first).
+  ## Incoming MIDI: runs every handler for this event, channel and number (or
+  ## any number), in program order (global ones first). The handler reads the
+  ## number, the value (velocity) and the channel as inputs.
   let p = self.prog
   if event == IE_SWITCH: return    # (bridge_update's)
   for i in 0 ..< p.count(H_INBOUND):
     if p.in_event(i) != event or not self.enabled_ctl(p.in_control(i)): continue
     if p.in_channel(i) != 0 and p.in_channel(i) != channel: continue
-    if p.in_number(i) != number: continue
+    if p.in_number(i) >= 0 and p.in_number(i) != number: continue
     self.clear_inputs()
     self.value = value
+    self.number_in = number
+    self.channel_in = channel
     self.handler(p.in_code(i))
 
 proc bridge_seed*(self: var Runtime, i: int, on: bool, value: int) =
@@ -637,17 +687,25 @@ proc eval_expr(self: var Runtime, code: int): int =
   self.scratch.set_len(0)
   result = self.run(code)
 
+proc light*(self: Runtime, i: int): int =
+  ## Switch i's (0-based) colour set by a step, or -1: its own light.
+  if i < 0 or i >= MaxLights: -1 else: int(self.lights[i])
+
 proc led*(self: var Runtime, c: int, with_label = true): Led =
-  ## Control c's colour, label and blink, from the current state.
+  ## Control c's colour, label and blink, from the current state. A colour
+  ## a step set on its switch shows above its own (and doesn't blink).
   let p = self.prog
   if c < 0: return
-  if p.ctl_color(c) >= 0: result.color = self.eval_expr(p.ctl_color(c))
+  let lit = if p.ctl_kind(c) == CK_SWITCH: self.light(p.ctl_index(c) - 1) else: -1
+  if lit >= 0: result.color = lit
+  elif p.ctl_color(c) >= 0: result.color = self.eval_expr(p.ctl_color(c))
   if with_label and p.ctl_label(c) >= 0:
     let v = self.eval_expr(p.ctl_label(c))
     result.label = self.text_of(v)
   self.scratch.set_len(0)
   result.blink =
     if self.editing == c: true
+    elif lit >= 0: false
     elif p.ctl_blink(c) >= 0: self.eval_expr(p.ctl_blink(c)) != 0
     else: false
   self.scratch.set_len(0)

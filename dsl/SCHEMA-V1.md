@@ -45,7 +45,10 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "pages":    [ /* {"id", "name"}: sets of switches the pedal steps through (§5a) */ ],
   "controls": [ /* switches, the encoder and its push, expression pedals (§5) */ ],
   "start":    [ /* actions run once when the pedal starts (§6) */ ],
-  "on_midi":  [ /* inbound handlers; not in the editor's first build */ ],
+  "touched":  [ /* actions run when anything on the pedal is touched (§6a) */ ],
+  "on_midi":  [ /* what the pedal does when it hears MIDI (§6a) */ ],
+  "timers":   [ /* named timers with their own steps (§6a) */ ],
+  "hold_ms":  500,  /* the rig's hold time: a switch's "held" without a time of its own (§5) */
   "snapshots":[ /* user scenes: store / recall (§7) */ ],
   "edit_knobs": { "hold_ms": 2000 },  /* how long a hold starts editing knobs (§5) */
   "display":  { "switches": true, "status": "always", "log_midi": "both", "unlit": 10 }, /* screen, lights */
@@ -188,9 +191,31 @@ scene or snapshot.
 ## 4. State: memories that aren't about gear
 
 Kept for logic the rig can't hold: a mode selector, which song you're on, a
-modifier flag. Same as v0.2 §2.2 (`bool`, `enum`, `int`, `persist`). Gear never
-needs one. The editor's first build doesn't show these; the pipeline's
-`expand()` only uses them where nothing else fits (§9).
+modifier flag, a counter. Same as v0.2 §2.2 (`bool`, `enum`, `int`,
+`persist`), plus the editor's `name` (and an enum's `names`, one per value;
+the values are ids). Gear never needs one; the pipeline's `expand()` only
+uses them where nothing else fits (§9). The editor calls them **memories**:
+
+```jsonc
+"state": [
+  { "id": "solo_flag", "name": "Solo", "type": "bool", "default": false },
+  { "id": "song", "name": "Song", "type": "enum", "values": ["intro", "verse"], "names": ["Intro", "Verse"] },
+  { "id": "step", "name": "Step", "type": "int", "min": 0, "max": 9, "default": 0 }
+]
+```
+
+They work where gear values do: steps (`set`, `toggle`, `next` / `prev`
+with `target`), conditions (`{"get": m}`, `{"eq": [{"get": m}, v]}`,
+`{"ge": [{"get": m}, n]}`), Depending on (`match` on `{"get": m}`), lights
+(a `when`), and groups (`"sets": {"song": {"value": "verse"}}`; the group
+matches while the memory holds it, `clear` sets a yes/no it set back to no).
+Setting a list from another list's value (a gear's option, the page) goes by
+the value's id; one the list doesn't have is ignored.
+
+Memories are `state`, not gear that sends nothing: gear without messages
+would show among the gear, in groups' gear lists and in what `split` treats
+as standard, while `state` is already the document's memory and round-trips
+with it as it is.
 
 ## 5. Controls
 
@@ -209,11 +234,19 @@ has the names (the pedal says "Reverb on").
   string or a reactive expression (`{"cond": ...}`). How much fits is the
   pedal's (`display.label_chars` in its board descriptor: 4 on the STD10), not
   the document's. Without one the pedal shows the switch's number.
-- **`on`**: event handlers, as v0.2: switch `press`, `release`, `hold`,
-  `doubletap`; encoder `rotate` (turning), `press` (its push) and `release`
+- **`on`**: event handlers, as v0.2: switch `press`, `release` (let go),
+  `hold` (v0.2's, at `edit_knobs.hold_ms`: the pipeline's), `doubletap` (its
+  `press` waits 0.3 s for a second tap), and `held`; encoder `rotate` (turning), `press` (its push) and `release`
   (`hold` on the push always opens the pedal's setup, so a press is known
   when the push is let go, and its `release` follows at once); expression
   `change`, and `press` / `release` when a switch is plugged into the jack.
+- **`held`** (switches): `[{"ms": 2000, "do": [...]}, {"do": [...]}]`, each
+  run once the switch has been held that long (without `ms`: the rig's
+  `hold_ms`, 0.5 s when left out). Letting go first, it doesn't run. A
+  switch's steps can ask `{"held": ms}` (`true`: the rig's hold time): true
+  once it has been held at least that long, so `release` can tell a hold
+  from a tap. Both are timers the press starts and letting go stops
+  (`<id>.held.<n>`), separate from editing knobs.
 - **`light`** (switches): the editor's form of a reactive colour.
   - `{"when": expr, "colour": n, "level": l, "unlit": u}`: lit while `expr` is
     true, in palette colour `n` at `l`% (100 when left out). Unlit, `u` is
@@ -355,7 +388,12 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `apply` / `clear` | `{"op":"apply","group":id}` | §3 |
 | `cycle` | `{"op":"cycle","groups":[id,...]}` | apply the next group in the list each time (its place is kept per control) |
 | `page` | `{"op":"page","to":"next"\|"prev"\|id}` | §5a |
-| `set` / `cycle` | `{"op":"set","target":stateId,"value":expr}` | memories, as v0.2 |
+| `set` / `cycle` | `{"op":"set","target":stateId,"value":expr}` | memories, as v0.2 (a value from anything: a number, `{"knob": ...}`, `{"get": m}`, `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"get": m}, 1]}` to step) |
+| `next` / `prev` | `{"op":"next","target":stateId}` | a memory's list: the next / previous value, wrapping |
+| `page` | `{"op":"page","to":expr}` | also a page from a value (a memory holding page ids) |
+| `light` | `{"op":"light","switch":n,"colour":c,"level":l}` | show colour `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
+| `clear_lights` | `{"op":"clear_lights","switch":n}` | switch `n` back to its own light; without `switch`, every switch |
+| `start` / `stop` | `{"op":"start","timer":id}` | start (or restart) one of the document's `timers`, at its `ms` (`"ms"` overrides); `stop` stops it |
 | `if`, `match`, `after`, `cancel`, `store`, `recall` | as v0.2 | |
 
 The document's `start` steps run once when the pedal powers on (not when a
@@ -367,6 +405,30 @@ anything else runs in the program.
 
 Gone: `effect`, `select`, `apply_scene`, `clear_scene`, `set_switch` (the
 compiler bridges to standard switches itself), `script`.
+
+## 6a. Rig events, timers and lights
+
+```jsonc
+"touched": [ { "op": "clear_lights" }, { "op": "start", "timer": "idle" } ],
+"on_midi": [ { "event": "note", "channel": 1,
+               "cases": [ { "match": 60, "do": [...] }, { "do": [...] } ] } ],
+"timers":  [ { "id": "chase", "name": "Chase", "ms": 200, "do": [ ..., { "op": "start", "timer": "chase" } ] } ]
+```
+
+- `touched`: anything on the pedal touched (a switch pressed, standard or
+  not; the encoder turned or pushed; a pedal moved), before what it does.
+- `on_midi`: when the pedal hears a note, CC or PC (`event`), on a channel
+  or any (no `channel`), a number (`match`) or any (no `match`). Its steps
+  read `{"input": "number"}`, `{"input": "value"}` (the velocity or value;
+  a note off is velocity 0) and `{"input": "channel"}`.
+- `timers`: each runs its steps once, `ms` after a `start`; a `start` while
+  it runs restarts it, and steps that start their own timer repeat it.
+- Lights a step sets (`light`): `switch` and `level` are numbers or from a
+  value (`{"scale": [{"input": "number"}, 1, 10]}`), the colour a palette
+  number, `"off"`, or `{"palette": x}`: palette colour x from a value,
+  wrapping round the palette (note 61 on an 8-colour palette is colour 5).
+  They show above every other light, standard switches too, don't blink,
+  and are gone after `clear_lights` or a restart (or an upload).
 
 ## 7. Expressions
 
@@ -381,6 +443,9 @@ v0.2's (literals, `get`, `ctl`, `input`, comparisons, logic, `add`/`sub`,
 | `{"knob": g, "id": k}` | its last value, or -1 if unknown |
 | `{"group": id}` | bool: the rig matches the group |
 | `{"on_page": id}` | bool: that page is showing (§5a) |
+| `{"page": true}` | the page showing (for `match`; two pages or more) |
+| `{"held": ms}` | bool, in a switch's own steps: held at least `ms` (`true`: the rig's `hold_ms`) |
+| `{"palette": x}` | a colour, where colours go: palette colour `x`, wrapping round |
 
 Gone: `{"group": id, "prop": "active"}` (use `{"option": g}`), `{"switch": n}`
 (the bridge; gear state replaces it).
@@ -412,6 +477,14 @@ program format and the runtime don't change:
 - an expression pedal's `range` wraps each `{"input": "position"}` in its
   `change` in a `scale`; a knob's `start.knobs` value is its memory's default;
 - the document's `start` is the tree's `start`, the program's start hook;
+  `touched` and `timers` are the tree's (`start` / `stop` are `after` without
+  `do` / `cancel`);
+- a switch's `held` lists are `after` timers its `press` starts and its
+  `release` cancels (after its own release steps); `{"held": ms}` is
+  `{"not": {"timer": ...}}` of the timer for that time (one that does
+  nothing if no list has it);
+- `light` is `set_light`, `{"palette": x}` a `pick` from the palette's
+  colours;
 - all gear with an `on_off` is a binding (its CC as `bypass` if it has one,
   its `send_on` / `send_off` as the binding's code), and `turn` / `toggle`
   is an `effect` of it, so a radio group or a snapshot recalled sends the

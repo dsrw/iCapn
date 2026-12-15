@@ -1,0 +1,15 @@
+{
+ "tree": "lightshow.doc.json",
+ "steps": [
+  {"comment": "a low note lights switch 1", "inbound": {"event": "note", "channel": 1, "number": 0, "value": 127},
+   "expect_midi": [], "check_led": {"sw1": {"color": "F2F4FF"}}},
+  {"comment": "middle C, softer: switch 5", "inbound": {"event": "note", "channel": 3, "number": 60, "value": 100},
+   "check_led": {"sw5": {"color": "1FE04A/79"}}},
+  {"comment": "the top note: switch 10", "inbound": {"event": "note", "channel": 1, "number": 127, "value": 64},
+   "check_led": {"sw10": {"color": "9B3CFF/50"}}},
+  {"comment": "150 ms after the last note they clear", "advance_ms": 149, "check_led": {"sw10": {"color": "9B3CFF/50"}}},
+  {"advance_ms": 1, "check_led": {"sw1": {"color": "1FE04A/10"}, "sw5": {"color": "000000"}, "sw10": {"color": "000000"}}},
+  {"comment": "a note off (velocity 0) is a dark light", "inbound": {"event": "note", "channel": 1, "number": 127, "value": 0},
+   "check_led": {"sw10": {"color": "000000"}}}
+ ]
+}

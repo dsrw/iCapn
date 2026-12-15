@@ -39,7 +39,9 @@ Expressions are pure (side-effect free). Genuine computation is quarantined in t
   "controls": [ /* switches, encoder, expression inputs */ ],
   "on_midi":  [ /* optional: global inbound feedback handlers */ ],
   "snapshots": [ /* optional: user scenes, see §2.8 */ ],
-  "start":    [ /* optional: actions run once at power-on (not on an upload) */ ]
+  "start":    [ /* optional: actions run once at power-on (not on an upload) */ ],
+  "touched":  [ /* optional: actions run when anything is touched, before what it does */ ],
+  "timers":   [ /* optional: {"id", "do": [action...]}: steps an `after` without `do` runs */ ]
 }
 ```
 
@@ -238,7 +240,10 @@ stored recalls nothing. Up to 8 slots and 32 states per snapshot.
 | `if` | `{"op":"if","cond":expr,"then":[action...],"else":[action...]}` | branch; `else` optional |
 | `match` | `{"op":"match","value":expr,"cases":{"k":[action...],...},"else":[...]}` | run exactly one case (key = enum name, int, or `true`/`false`); the way to write state machines |
 | `after` | `{"op":"after","timer":id,"ms":10..600000,"do":[action...]}` | start or restart the one-shot timer `id`; `do` runs once when it falls due |
+| `after` (declared) | `{"op":"after","timer":id,"ms":n}` | the same for a timer declared in `timers`: its steps are its own (so they can start it again) |
 | `cancel` | `{"op":"cancel","timer":id}` | stop a running timer (no-op if not running) |
+| `set_light` | `{"op":"set_light","switch":expr,"color":expr,"level":expr}` | show the colour (at `level`%, or its own without) on switch n (1-based) above its own light, until cleared |
+| `clear_lights` | `{"op":"clear_lights","switch":expr}` | that switch back to its own light; without `switch`, every switch |
 | `store` | `{"op":"store","snapshot":id,"slot":expr}` | copy the snapshot's states into `slot` (default 0) |
 | `recall` | `{"op":"recall","snapshot":id,"slot":expr}` | restore them (see §2.8) |
 | `set_switch` | `{"op":"set_switch","switch":n,"on":expr}` / `…"value":expr` | put standard switch n in that state as if pressed: it sends its own messages (toggles: value ≥ 64 is on) |
@@ -260,13 +265,15 @@ tagged object below.
 | state read | `{"get":stateId}` | the state's value |
 | control prop | `{"ctl":controlId,"prop":"held"}` | `held`\|`pressed`\|`down` (bool) — **cross-reference** |
 | group active | `{"group":groupId,"prop":"active"}` | the active enum member |
-| event input | `{"input":"position"}` | triggering event's bound value: `position` (exp), `value` (inbound cc, or a bridged switch's value), `rotate` (encoder delta), `switch` (which standard switch changed) |
+| event input | `{"input":"position"}` | triggering event's bound value: `position` (exp), `value` (inbound cc value or velocity, or a bridged switch's value), `rotate` (encoder delta), `switch` (which standard switch changed), `number` / `channel` (inbound: the cc, program or note number; its channel) |
 | standard switch | `{"switch":n,"prop":"on"}` | `on` (bool, the default) or `value` (int: what it last sent, 127/0 for toggles) — the bridge |
 | equality | `{"eq":[a,b]}` / `{"ne":[a,b]}` | bool |
 | ordering | `{"lt":[a,b]}` `{"le":...}` `{"gt":...}` `{"ge":...}` | bool |
 | logic | `{"and":[...]}` `{"or":[...]}` `{"not":a}` | bool |
 | arithmetic | `{"add":[a,b]}` `{"sub":[a,b]}` | int (`set` clamps to the state's `min`/`max`) |
 | scale | `{"scale":[x,lo,hi]}` | int: `x` (0..127) over `lo`..`hi` (either way round), rounded half away from zero |
+| mod | `{"mod":[a,b]}` | int: `a` mod `b` (0..b-1; `a` when b <= 0) |
+| pick | `{"pick":i,"from":["RRGGBB",...]}` | colour `i` of the list, from 0, wrapping round |
 | timer | `{"timer":id,"prop":"running"}` | bool: the timer is running |
 | cond (ladder) | `{"cond":[{"when":a,"then":b},...],"else":z}` | first matching `then`, else `z` |
 | match (enum) | `{"match":expr,"cases":{"v1":b1,...},"else":z}` | branch for the value |
@@ -287,6 +294,10 @@ stores hex.
   all reactive blocks after any handler that mutated state.
 - **Inbound MIDI** (`on_midi`, or a control's `on.cc/pc/note`) updates state → drives reactivity =
   host feedback.
+- **Any number:** an inbound case without `match` runs for every number of its event (and
+  channel, if it has one).
+- **Touched:** `touched` runs on a switch press or double-tap, an encoder turn or click, and an
+  expression change or press, before that control's own handler.
 - **Ordering** when several handlers react to one inbound event: document order — global `on_midi`
   handlers first, then controls in `controls` order.
 - **State reads are live and sequential.** An action sees the effects of the actions before it in

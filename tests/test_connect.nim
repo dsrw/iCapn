@@ -15,7 +15,7 @@ import ../src/icaptain/sysex/stream as event_stream
 import ../src/icaptain/[rig, ui_core]
 import ../src/icaptain/rules/upload
 from ../src/icaptain/rules/player import knob_editing, EditTimeoutMs
-from ../src/icaptain/rules/program import H_HOLD_MS, hdr
+from ../src/icaptain/rules/program import H_HOLD_MS, hdr, FormatVersion
 
 proc out_frames(app: var IoApp): seq[Frame] =
   ## Our frames the pedal sent (taken; other MIDI stays for `midi_of`).
@@ -160,7 +160,7 @@ suite "connecting the editor (core0)":
     check i.protocol == ProtocolVersion
     check cast[string](i.unique_id) == "ICAPTEST"
     check i.version == [int(FirmwareVersion[0]), int(FirmwareVersion[1]), int(FirmwareVersion[2])]
-    check i.program_format == 8 and i.mode == MODE_PLAYING and not i.subscribed
+    check i.program_format == FormatVersion and i.mode == MODE_PLAYING and not i.subscribed
     check i.rig_fingerprint == rig_fingerprint(app.engine.config) and i.rig_id == ""
     check i.firmware == FirmwareName
     var board: seq[uint8]

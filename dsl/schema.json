@@ -38,7 +38,14 @@
     "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } },
     "on_midi": { "type": "array", "items": { "$ref": "#/$defs/inboundHandler" } },
     "snapshots": { "type": "array", "items": { "$ref": "#/$defs/snapshot" }, "description": "Named sets of states that `store` copies into a slot and `recall` restores (user scenes)." },
-    "start": { "$ref": "#/$defs/actionList", "description": "run once at power-on (not on an upload)" }
+    "start": { "$ref": "#/$defs/actionList", "description": "run once at power-on (not on an upload)" },
+    "touched": { "$ref": "#/$defs/actionList", "description": "run when anything on the pedal is touched (a switch pressed, the encoder turned or pushed, a pedal moved), before what it does" },
+    "timers": {
+      "type": "array",
+      "description": "Timers with their own steps: an `after` without `do` (re)starts one.",
+      "items": { "type": "object", "required": ["id"], "additionalProperties": false,
+                 "properties": { "id": { "type": "string" }, "do": { "$ref": "#/$defs/actionList" } } }
+    }
   },
 
   "$defs": {
@@ -267,8 +274,9 @@
       }
     },
     "inboundCase": {
+      "description": "Runs for number `match`, or any number without one; {\"input\":\"number\"}, {\"input\":\"value\"} and {\"input\":\"channel\"} read what came in.",
       "type": "object",
-      "required": ["match", "do"],
+      "required": ["do"],
       "additionalProperties": false,
       "properties": {
         "match": { "type": "integer", "minimum": 0, "maximum": 127 },
@@ -349,8 +357,10 @@
         { "properties": { "op": { "const": "clear_scene" }, "scene": { "$ref": "#/$defs/expr" } }, "required": ["op", "scene"], "additionalProperties": false },
         { "properties": { "op": { "const": "if" }, "cond": { "$ref": "#/$defs/expr" }, "then": { "$ref": "#/$defs/actionList" }, "else": { "$ref": "#/$defs/actionList" } }, "required": ["op", "cond", "then"], "additionalProperties": false },
         { "properties": { "op": { "const": "match" }, "value": { "$ref": "#/$defs/expr" }, "cases": { "type": "object", "additionalProperties": { "$ref": "#/$defs/actionList" } }, "else": { "$ref": "#/$defs/actionList" } }, "required": ["op", "value", "cases"], "additionalProperties": false, "description": "Run exactly one case: the one whose key equals the value (enum name, int, or true/false), else `else`." },
-        { "properties": { "op": { "const": "after" }, "timer": { "type": "string" }, "ms": { "type": "integer", "minimum": 10, "maximum": 600000 }, "do": { "$ref": "#/$defs/actionList" } }, "required": ["op", "timer", "ms", "do"], "additionalProperties": false, "description": "Start (or restart) the one-shot timer `timer`; after `ms` it runs `do` once." },
+        { "properties": { "op": { "const": "after" }, "timer": { "type": "string" }, "ms": { "type": "integer", "minimum": 10, "maximum": 600000 }, "do": { "$ref": "#/$defs/actionList" } }, "required": ["op", "timer", "ms"], "additionalProperties": false, "description": "Start (or restart) the one-shot timer `timer`; after `ms` it runs `do` once. Without `do`: the steps `timers` declares for it." },
         { "properties": { "op": { "const": "cancel" }, "timer": { "type": "string" } }, "required": ["op", "timer"], "additionalProperties": false },
+        { "properties": { "op": { "const": "set_light" }, "switch": { "$ref": "#/$defs/expr" }, "color": { "$ref": "#/$defs/expr" }, "level": { "$ref": "#/$defs/expr" } }, "required": ["op", "switch", "color"], "additionalProperties": false, "description": "Show the colour (at `level`%, or its own) on switch n (1-based) above its own light, until cleared or a restart." },
+        { "properties": { "op": { "const": "clear_lights" }, "switch": { "$ref": "#/$defs/expr" } }, "required": ["op"], "additionalProperties": false, "description": "That switch (every switch without one) back to its own light." },
         { "properties": { "op": { "const": "store" }, "snapshot": { "type": "string" }, "slot": { "$ref": "#/$defs/expr" } }, "required": ["op", "snapshot"], "additionalProperties": false, "description": "Copy the snapshot's states into `slot` (default 0)." },
         { "properties": { "op": { "const": "recall" }, "snapshot": { "type": "string" }, "slot": { "$ref": "#/$defs/expr" } }, "required": ["op", "snapshot"], "additionalProperties": false, "description": "Restore the snapshot's states from `slot`; a state a binding mirrors also sends that binding's bypass. A never-stored slot does nothing." },
         { "properties": { "op": { "const": "set_switch" }, "switch": { "type": "integer", "minimum": 1, "maximum": 16 }, "on": { "$ref": "#/$defs/expr" }, "value": { "$ref": "#/$defs/expr" } }, "required": ["op", "switch"], "additionalProperties": false, "description": "Put a standard switch in a state as if it were pressed into it: it sends its own messages. `value` is for switches that have one (toggles: on from 64)." },
@@ -366,7 +376,7 @@
         { "type": "object", "properties": { "ctl": { "type": "string" }, "prop": { "enum": ["held", "pressed", "down"] } }, "required": ["ctl", "prop"], "additionalProperties": false },
         { "type": "object", "properties": { "group": { "type": "string" }, "prop": { "const": "active" } }, "required": ["group", "prop"], "additionalProperties": false },
         { "type": "object", "properties": { "timer": { "type": "string" }, "prop": { "const": "running" } }, "required": ["timer", "prop"], "additionalProperties": false },
-        { "type": "object", "properties": { "input": { "enum": ["position", "value", "rotate", "switch"] } }, "required": ["input"], "additionalProperties": false },
+        { "type": "object", "properties": { "input": { "enum": ["position", "value", "rotate", "switch", "number", "channel"] } }, "required": ["input"], "additionalProperties": false },
         { "type": "object", "properties": { "switch": { "type": "integer", "minimum": 1, "maximum": 16 }, "prop": { "enum": ["on", "value"] } }, "required": ["switch"], "additionalProperties": false, "description": "A standard switch through the bridge: on (default) or the value it last sent." },
         { "type": "object", "properties": { "eq": { "$ref": "#/$defs/exprPair" } }, "required": ["eq"], "additionalProperties": false },
         { "type": "object", "properties": { "ne": { "$ref": "#/$defs/exprPair" } }, "required": ["ne"], "additionalProperties": false },
@@ -380,6 +390,8 @@
         { "type": "object", "properties": { "add": { "$ref": "#/$defs/exprPair" } }, "required": ["add"], "additionalProperties": false },
         { "type": "object", "properties": { "sub": { "$ref": "#/$defs/exprPair" } }, "required": ["sub"], "additionalProperties": false },
         { "type": "object", "properties": { "scale": { "type": "array", "items": { "$ref": "#/$defs/expr" }, "minItems": 3, "maxItems": 3 } }, "required": ["scale"], "additionalProperties": false },
+        { "type": "object", "properties": { "mod": { "$ref": "#/$defs/exprPair" } }, "required": ["mod"], "additionalProperties": false },
+        { "type": "object", "description": "Colour `pick` of `from`, counting from 0, wrapping round.", "properties": { "pick": { "$ref": "#/$defs/expr" }, "from": { "type": "array", "items": { "type": "string" }, "minItems": 1 } }, "required": ["pick", "from"], "additionalProperties": false },
         { "type": "object", "properties": { "concat": { "type": "array", "items": { "$ref": "#/$defs/expr" } } }, "required": ["concat"], "additionalProperties": false },
         {
           "type": "object",

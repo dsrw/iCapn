@@ -297,6 +297,36 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    tree); lights take `colour` / `level` / `unlit` (SCHEMA-V1.md). Incoming
    CC values other than a switch's on and off values no longer set its
    colour: colour from MIDI will be a rig pattern, not a built-in.
+35. **Events and lights for rig patterns.** Done (program format 9). What
+   a hold pedal, a screensaver and a MIDI lightshow need, as primitives the
+   editor writes plain steps with, not features:
+   - **Any number.** An inbound handler without a number (`on_midi` case or
+     a control's `cc` / `pc` / `note` with no `match`) runs for every one;
+     it reads the number, the value (velocity) and the channel
+     (`{"input": "number" | "value" | "channel"}`). A note off is a note
+     with velocity 0.
+   - **Touched.** The document's `touched` steps run when anything on the
+     pedal is touched: a switch pressed (standard or not), the encoder
+     turned or pushed, a pedal moved past its deadband. They run before
+     what the touch does. Letting go isn't a touch.
+   - **Lights a step sets.** `light` puts a colour (a palette number, or
+     one from a value, wrapping round the palette) at a brightness (a
+     number or from a value) on a switch (a number or from a value), above
+     whatever the switch shows, standard switches too; `clear_lights`
+     clears one switch or all. In RAM only: a restart or an upload clears
+     them. A lit switch doesn't blink.
+   - **Timers with their own steps.** The document's `timers` (id, ms,
+     steps); `start` (re)starts one, `stop` stops it. A timer whose steps
+     start it again repeats.
+   - **Held for a time.** A switch's `held` lists (each with its own time,
+     the rig's `hold_ms`, 0.5 s, when it doesn't say) and the condition
+     `{"held": ms}` ("held at least") are timers the press starts and
+     letting go stops: no firmware of their own, and separate from editing
+     knobs (2 s, `edit_knobs.hold_ms`).
+   - The program has `OP_MOD`, `OP_MAP_WIDE` (a colour table),
+     `OP_SET_LIGHT`, `OP_CLEAR_LIGHT`, inputs `number` and `channel`, and a
+     `touched` entry in its header (`H_TOUCHED`). Setting one memory's list
+     from another's value carries it by name.
 
 Round-trips: labels (14, 15), switches (mode, CC channel and CC, on and off
 values, the extra message, feedback, colour, lit and unlit), the encoder (range, use,

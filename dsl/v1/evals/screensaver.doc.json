@@ -1,0 +1,27 @@
+{
+  "icapn": 1,
+  "name": "Screensaver: 5 minutes untouched, the lights chase; any touch stops it",
+  "gear": {
+    "drive": {"name": "Drive", "channel": 1, "on_off": {"cc": 30}},
+    "delay": {"name": "Delay", "channel": 1, "on_off": {"cc": 31}}
+  },
+  "state": [{"id": "step", "name": "Chase step", "type": "int", "min": 0, "max": 9, "default": 0}],
+  "timers": [
+    {"id": "idle", "name": "Idle", "ms": 300000, "do": [{"op": "start", "timer": "chase"}]},
+    {"id": "chase", "name": "Chase", "ms": 200, "do": [
+      {"op": "clear_lights"},
+      {"op": "light", "switch": {"add": [{"get": "step"}, 1]}, "colour": {"palette": {"add": [{"get": "step"}, 1]}}},
+      {"op": "if", "cond": {"ge": [{"get": "step"}, 9]},
+       "then": [{"op": "set", "target": "step", "value": 0}],
+       "else": [{"op": "set", "target": "step", "value": {"add": [{"get": "step"}, 1]}}]},
+      {"op": "start", "timer": "chase"}]}
+  ],
+  "start": [{"op": "start", "timer": "idle"}],
+  "touched": [{"op": "clear_lights"}, {"op": "stop", "timer": "chase"}, {"op": "start", "timer": "idle"}],
+  "controls": [
+    {"kind": "switch", "index": 1, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drive"}]},
+     "light": {"when": {"on": "drive"}, "colour": 4}},
+    {"kind": "switch", "index": 2, "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "delay"}]},
+     "light": {"when": {"on": "delay"}, "colour": 6}}
+  ]
+}

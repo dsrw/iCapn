@@ -59,6 +59,8 @@ type
     enum_names: seq[int]          ## per state: first name's string index
     code: seq[int]
     pending: seq[tuple[patch: int, body: JsonNode, owner: int]]   ## timer bodies to emit
+    timer_body: Table[string, int]  ## a declared timer's (`timers`) code offset
+    restarts: seq[tuple[patch: int, timer: string]]  ## `after`s without `do`: the declared body
     advanced_switches: set[0 .. 255]   ## switch indices (1-based) this tree runs
     bridge: int                   ## bit per standard switch reached (0-based)
     syms: Symbols
@@ -167,7 +169,9 @@ proc infer(c: Compiler, n: JsonNode): Ty =
       let s = c.group_decl[c.group_ix[g]]["state"].get_str
       if s in c.state_ix: return ty(T_ENUM, c.state_ix[s])
     return ty(T_ANY)
-  if n.has_key("input") or n.has_key("add") or n.has_key("sub") or n.has_key("scale"): return ty(T_INT)
+  if n.has_key("input") or n.has_key("add") or n.has_key("sub") or n.has_key("scale") or
+     n.has_key("mod"): return ty(T_INT)
+  if n.has_key("pick") and n.has_key("from"): return ty(T_COLOR)
   for k in ["eq", "ne", "lt", "le", "gt", "ge", "and", "or", "not"]:
     if n.has_key(k): return ty(T_BOOL)
   if n.has_key("concat"): return ty(T_STR)
@@ -300,6 +304,8 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       of "value": IK_VALUE
       of "rotate": IK_ROTATE
       of "switch": IK_SWITCH
+      of "number": IK_NUMBER
+      of "channel": IK_CHANNEL
       else: fail(where & ": unknown input")
     c.emit_op(OP_INPUT, ord(k))
     return ty(T_INT)
@@ -327,6 +333,24 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
     for x in n["scale"]: discard c.cexpr(x, ty(T_INT), where)
     c.emit_op(OP_SCALE)
     return ty(T_INT)
+  if n.has_key("mod"):
+    if n["mod"].kind != JArray or n["mod"].len != 2: fail(where & ": mod takes [a, b]")
+    for x in n["mod"]: discard c.cexpr(x, ty(T_INT), where)
+    c.emit_op(OP_MOD)
+    return ty(T_INT)
+  if n.has_key("pick") and n.has_key("from"):
+    # {"pick": i, "from": [colour, ...]}: colour i, counting from 0, wrapping round
+    let xs = n["from"]
+    if xs.kind != JArray or xs.len == 0: fail(where & ": pick takes a list of colours to pick from")
+    discard c.cexpr(n["pick"], ty(T_INT), where)
+    c.push_int(xs.len)
+    c.emit_op(OP_MOD)
+    c.emit_op(OP_MAP_WIDE, xs.len)
+    for x in xs:
+      if x.kind != JString: fail(where & ": pick's list is colours")
+      let v = parse_color(x.get_str, where)
+      c.emit((v shr 16) and 0xFFFF, v and 0xFFFF)
+    return ty(T_COLOR)
   for (key, op) in [("and", OP_AND), ("or", OP_OR)]:
     if n.has_key(key):
       for x in n[key]: discard c.cexpr(x, ty(T_BOOL), where)
@@ -384,6 +408,15 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
   if n.has_key("script"): fail(where & ": the script escape hatch isn't supported")
   fail(where & ": unknown expression " & $n)
 
+proc into_enum(c: var Compiler, n: JsonNode, s: int, where: string) =
+  ## A value for enum state s. Another enum's value is carried over by its
+  ## name (a name s doesn't have: -1, which setting ignores).
+  let t = c.cexpr(n, ty(T_ENUM, s), where)
+  if t.kind == T_ENUM and t.state != s:
+    let vals = c.state_decl[t.state]["values"]
+    c.emit_op(OP_MAP, vals.len)
+    for v in vals: c.emit(c.enum_index(s, v.get_str))
+
 proc value_expr(c: var Compiler, n: JsonNode, where: string) =
   ## A MIDI value/velocity: an int, "on"/"off", or an expression; absent = 0.
   if n == nil: c.push_int(0)
@@ -424,7 +457,8 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
   of "set":
     let s = c.state_of(a["target"].get_str, at)
     c.wrote(s)
-    discard c.cexpr(a["value"], c.state_ty(s), at)
+    if c.state_ty(s).kind == T_ENUM: c.into_enum(a["value"], s, at)
+    else: discard c.cexpr(a["value"], c.state_ty(s), at)
     c.emit_op(OP_SET, s)
   of "toggle":
     let s = c.state_of(a["target"].get_str, at)
@@ -452,7 +486,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if c.group_decl[g]{"members"} != nil:
       for _, eff in c.group_decl[g]["members"].pairs:
         if eff.get_str in c.binding_ix: c.wrote(c.binding_state(c.binding_ix[eff.get_str]))
-    discard c.cexpr(a["value"], ty(T_ENUM, s), at)
+    c.into_enum(a["value"], s, at)
     c.emit_op(OP_SELECT, g)
   of "send":
     if a{"ref"} != nil:
@@ -529,10 +563,29 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if a.has_key("else"): c.cactions(a["else"], at & "/else")
     for e in ends: c.patch(e, c.code.len)
   of "after":
-    let t = c.timer_ix[a["timer"].get_str]
+    let id = a["timer"].get_str
+    let t = c.timer_ix[id]
     let ms = a["ms"].get_int
+    if ms < 0: fail(at & ": a timer's ms can't be negative")
     let pos = c.emit_op(OP_AFTER, t, (ms shr 16) and 0xFFFF, ms and 0xFFFF, -1)
-    c.pending.add (patch: pos + 4, body: a["do"], owner: c.track.owner)
+    if a.has_key("do"): c.pending.add (patch: pos + 4, body: a["do"], owner: c.track.owner)
+    else:
+      # (re)start a declared timer (`timers`): its steps are its own
+      if id notin c.timer_body: fail(at & ": timer '" & id & "' has no steps (declare it in \"timers\")")
+      c.restarts.add (patch: pos + 4, timer: id)
+  of "set_light":
+    # {"switch": n, "color": c, "level"?: l}: light switch n so until cleared
+    if not a.has_key("switch") or not a.has_key("color"): fail(at & ": set_light needs a switch and a colour")
+    discard c.cexpr(a["switch"], ty(T_INT), at)
+    discard c.cexpr(a["color"], ty(T_COLOR), at)
+    if a.has_key("level"): discard c.cexpr(a["level"], ty(T_INT), at)
+    else: c.push_int(-1)
+    c.emit_op(OP_SET_LIGHT)
+  of "clear_lights":
+    # {"switch"?: n}: one switch, or (without) every switch, back to its own light
+    if a.has_key("switch"): discard c.cexpr(a["switch"], ty(T_INT), at)
+    else: c.push_int(0)
+    c.emit_op(OP_CLEAR_LIGHT)
   of "cancel":
     let id = a["timer"].get_str
     if id notin c.timer_ix: fail(at & ": timer '" & id & "' is never started")
@@ -577,7 +630,8 @@ proc cexpr_block(c: var Compiler, n: JsonNode, want: Ty, where: string): int =
   c.emit_op(OP_RET)
 
 proc flush_pending(c: var Compiler) =
-  ## Emit timer bodies (which may start timers of their own).
+  ## Emit timer bodies (which may start timers of their own), then point
+  ## each restart of a declared timer at its steps.
   var i = 0
   while i < c.pending.len:
     let (at, body, owner) = c.pending[i]
@@ -587,17 +641,19 @@ proc flush_pending(c: var Compiler) =
     c.emit_op(OP_RET)
     inc i
   c.track.owner = -1
+  for (at, id) in c.restarts: c.code[at] = c.timer_body[id]
 
 # --- the whole tree --------------------------------------------------------------
+
+proc add_timer(c: var Compiler, id: string) =
+  if id notin c.timer_ix:
+    c.timer_ix[id] = c.syms.timers.len
+    c.syms.timers.add id
 
 proc collect_timers(c: var Compiler, n: JsonNode) =
   case n.kind
   of JObject:
-    if n{"op"}.get_str == "after":
-      let id = n["timer"].get_str
-      if id notin c.timer_ix:
-        c.timer_ix[id] = c.syms.timers.len
-        c.syms.timers.add id
+    if n{"op"}.get_str == "after": c.add_timer(n["timer"].get_str)
     for _, v in n.pairs: c.collect_timers(v)
   of JArray:
     for v in n.elems: c.collect_timers(v)
@@ -660,6 +716,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   c.track.writes = new_seq[seq[int]](nctl)
   c.track.ctls = new_seq[int](nctl)
   c.track.uses = new_seq[int](nctl)
+  for t in tree{"timers"}.get_elems: c.add_timer(t["id"].get_str)
   c.collect_timers(tree)
 
   # Enum value names first, each enum's names consecutive (OP_STR_ENUM).
@@ -857,13 +914,26 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     of "note": ord(IE_NOTE)
     of "switch": ord(IE_SWITCH)
     else: fail("unknown inbound event '" & s & "'")
+  # Declared timers' steps: what starting one (an `after` without `do`) runs.
+  for t in tree{"timers"}.get_elems:
+    let id = t["id"].get_str
+    if id in c.timer_body: fail("timers: '" & id & "' twice")
+    c.timer_body[id] = -1                 # declared (a body may start one declared later)
+  for t in tree{"timers"}.get_elems:
+    let id = t["id"].get_str
+    c.timer_body[id] = c.code.len
+    c.cactions(t{"do"}, "timers/" & id)
+    c.emit_op(OP_RET)
   if tree{"on_midi"} != nil:
     for i, h in tree["on_midi"].elems:
       for k, cs in h{"cases"}.get_elems:
         let code = c.chandler(cs["do"], "on_midi/" & $i & "/" & $k)
         if code >= 0:
-          inbound.add (ev_of(h["event"].get_str), h{"channel"}.get_int(0), cs["match"].get_int, code, -1)
+          # no "match": any number
+          let number = if cs{"match"} == nil: -1 else: cs["match"].get_int
+          inbound.add (ev_of(h["event"].get_str), h{"channel"}.get_int(0), number, code, -1)
   let start_code = c.chandler(tree{"start"}, "start")
+  let touched_code = c.chandler(tree{"touched"}, "touched")
   var params: seq[array[ParamWords, int]]
   for ci, ct in tree["controls"].elems:
     c.track.owner = ci
@@ -889,7 +959,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
             var number = cs{"match"}.get_int(0)
             if evname == "switch":
               if cs{"match"} != nil: number = c.bridged(cs["match"], at) + 1
-            elif cs{"match"} == nil: fail(at & ": needs \"match\"")
+            elif cs{"match"} == nil: number = -1          # any number
             let code = c.chandler(cs["do"], at)
             if code >= 0: inbound.add (ev_of(evname), 0, number, code, ci)
     let color = c.cexpr_block(ct{"color"}, ty(T_COLOR), "controls/" & id & "/color")
@@ -1015,6 +1085,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_BRIDGE] = c.bridge
   words[H_STATUS_OFF] = status_off
   words[H_START] = start_code
+  words[H_TOUCHED] = touched_code
   var bytes = new_seq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)

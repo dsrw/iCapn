@@ -34,6 +34,7 @@ type
     last_input: int64      ## for the timeout
     clock: int64           ## the last time the player was given
     edit_down: seq[bool]   ## per switch: pressed while editing (its release is the editing's too)
+    touch_last: seq[int]   ## per jack: where a standard pedal was when it last counted as a touch
 
 proc init*(_: type Player, prog: Program, switches, pedals: int,
             rows: seq[seq[int]] = @[]): Player =
@@ -64,6 +65,8 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
     result.exp_ctl[j] = result.rt.control_at(CK_EXPRESSION, j + 1)
     result.exp_last[j] = -100
   result.encoder_ctl = result.rt.control_at(CK_ENCODER, 1)
+  result.touch_last = new_seq[int](pedals)
+  for x in result.touch_last.mitems: x = -100
   result.colors = new_seq[int](switches)
   result.blinks = new_seq[bool](switches)
   result.labels = new_seq[string](switches)
@@ -114,6 +117,25 @@ proc bridge_update*(self: var Player, i: int, on: bool, value: int) =
   ## Standard switch i (0-based) is in this state now (pressed, set by MIDI, or
   ## by the program): the program's `switch` handlers run if it changed.
   self.rt.bridge_update(i, on, value)
+
+proc touched*(self: var Player) =
+  ## Something the program doesn't run was touched (a standard switch, the
+  ## encoder doing the pedal's own thing): the document's `touched` steps.
+  ## What the program runs calls them itself.
+  self.rt.touched()
+
+proc pedal_touched*(self: var Player, j, position: int) =
+  ## A standard pedal's position, every pass: a real move is a touch (the
+  ## first reading isn't).
+  if j < 0 or j >= self.touch_last.len: return
+  let last = self.touch_last[j]
+  if last == -100 or abs(position - last) >= ExpDeadband:
+    self.touch_last[j] = position
+    if last != -100: self.rt.touched()
+
+proc light*(self: Player, i: int): int = self.rt.light(i)
+  ## Switch i's (0-based) colour a step set (`pack_look`), or -1: whatever
+  ## it shows otherwise. Standard switches too.
 
 proc take_switch_sets*(self: var Player): seq[SwitchSet] =
   ## The program's requests to change standard switches, for the engine.

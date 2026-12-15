@@ -1,0 +1,14 @@
+{
+  "icapn": 1,
+  "name": "Hold pedal: holding a switch swaps one effect for another until let go",
+  "gear": {
+    "clean": {"name": "Clean boost", "channel": 1, "on_off": {"cc": 20}, "start": {"on": true}},
+    "fuzz": {"name": "Fuzz", "channel": 1, "on_off": {"cc": 21}}
+  },
+  "controls": [
+    {"kind": "switch", "index": 1, "label": "FUZZ",
+     "on": {"press": [{"op": "turn", "gear": "clean", "on": false}, {"op": "turn", "gear": "fuzz", "on": true}],
+            "release": [{"op": "turn", "gear": "fuzz", "on": false}, {"op": "turn", "gear": "clean", "on": true}]},
+     "light": {"when": {"on": "fuzz"}, "colour": 1}}
+  ]
+}

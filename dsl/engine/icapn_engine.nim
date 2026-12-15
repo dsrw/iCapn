@@ -28,6 +28,8 @@ type
     position: Option[int]   ## expression pedal position / input:"position"
     value: Option[int]      ## inbound cc value / input:"value"
     rotate: Option[int]     ## encoder delta / input:"rotate"
+    number: Option[int]     ## inbound cc / program / note number / input:"number"
+    channel: Option[int]    ## inbound channel / input:"channel"
     vars: Table[string, int] ## `as`-bound inbound values
 
   Engine* = ref object
@@ -53,6 +55,8 @@ type
     midi_log*: seq[string]      ## emitted MIDI, as compact strings
     now_ms*: int                ## the engine clock (advanced by `advance`)
     timers: OrderedTable[string, tuple[due: int, actions: JsonNode]]
+    timer_decl: Table[string, JsonNode]  ## declared timers' steps (`timers`)
+    lights: Table[int, string]   ## switch number -> colour a step set ("RRGGBB[/NN]")
     snap_decl: Table[string, JsonNode]
     snap_slots: Table[string, Table[int, seq[Value]]]  ## snapshot id -> slot -> values
     warnings*: seq[string]
@@ -174,6 +178,7 @@ proc new_engine*(tree: JsonNode): Engine =
   result.midi_log = @[]
   result.warnings = @[]
   result.timers = init_ordered_table[string, tuple[due: int, actions: JsonNode]]()
+  for t in tree{"timers"}.get_elems: result.timer_decl[t["id"].get_str] = t{"do"}
   result.snap_decl = init_table[string, JsonNode]()
   result.snap_slots = init_table[string, Table[int, seq[Value]]]()
   if tree.has_key("snapshots"):
@@ -270,6 +275,8 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
     of "position": return vi(e.ctx.position.get(0))
     of "value":    return vi(e.ctx.value.get(0))
     of "rotate":   return vi(e.ctx.rotate.get(0))
+    of "number":   return vi(e.ctx.number.get(0))
+    of "channel":  return vi(e.ctx.channel.get(0))
     else: return vi(0)
   if n.has_key("eq"): return vb(val_eq(e.eval_expr(n["eq"][0]), e.eval_expr(n["eq"][1])))
   if n.has_key("ne"): return vb(not val_eq(e.eval_expr(n["ne"][0]), e.eval_expr(n["ne"][1])))
@@ -295,6 +302,15 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
     let hi = val_int(e.eval_expr(n["scale"][2]))
     let r = (hi - lo) * x
     return vi(lo + (if r >= 0: (r + 63) div 127 else: -((-r + 63) div 127)))
+  if n.has_key("mod"):
+    let a = val_int(e.eval_expr(n["mod"][0]))
+    let b = val_int(e.eval_expr(n["mod"][1]))
+    return vi(if b <= 0: a else: ((a mod b) + b) mod b)
+  if n.has_key("pick") and n.has_key("from"):
+    # colour i of the list, counting from 0, wrapping round
+    let xs = n["from"]
+    let i = val_int(e.eval_expr(n["pick"]))
+    return vs(xs[((i mod xs.len) + xs.len) mod xs.len].get_str)
   if n.has_key("concat"):
     var s = ""
     for x in n["concat"]: s.add val_str(e.eval_expr(x))
@@ -458,6 +474,15 @@ proc recall_snapshot(e: Engine, id: string, slot: int) =
 
 proc match_key(v: Value): string = val_str(v)
 
+proc at_level(colour: string, level: int): string =
+  ## A colour ("RRGGBB" or "RRGGBB/NN") at a brightness, as the program writes it.
+  var rgb = colour.to_upper_ascii
+  if rgb.starts_with("#"): rgb = rgb[1 .. ^1]
+  let slash = rgb.find('/')
+  if slash >= 0: rgb = rgb[0 ..< slash]
+  if level <= 0 or rgb == "000000": return "000000"
+  if level >= 100: rgb else: rgb & "/" & $level
+
 proc run_action(e: Engine, a: JsonNode) =
   case a["op"].get_str
   of "set":
@@ -496,7 +521,19 @@ proc run_action(e: Engine, a: JsonNode) =
   of "after":
     let id = a["timer"].get_str
     e.timers.del(id)                       # restart: re-queue at the end
-    e.timers[id] = (due: e.now_ms + a["ms"].get_int, actions: a["do"])
+    # without "do": a declared timer, its own steps
+    let acts = if a.has_key("do"): a["do"] else: e.timer_decl.get_or_default(id, new_j_array())
+    e.timers[id] = (due: e.now_ms + a["ms"].get_int, actions: acts)
+  of "set_light":
+    let sw = val_int(e.eval_expr(a["switch"]))
+    let col = val_str(e.eval_expr(a["color"]))
+    let shown = if a.has_key("level"): at_level(col, val_int(e.eval_expr(a["level"])))
+                else: col.to_upper_ascii
+    if sw >= 1 and sw <= 32: e.lights[sw] = shown
+  of "clear_lights":
+    let sw = if a.has_key("switch"): val_int(e.eval_expr(a["switch"])) else: 0
+    if sw == 0: e.lights.clear()
+    else: e.lights.del(sw)
   of "cancel":
     e.timers.del(a["timer"].get_str)
   of "store":
@@ -542,6 +579,13 @@ proc exit_param_edit(e: Engine) =
 proc clear_ctx(e: Engine) =
   e.ctx = EvalCtx(vars: init_table[string, int]())
 
+proc touched*(e: Engine) =
+  ## Something was touched: the tree's `touched` steps, before what the
+  ## touch itself does.
+  if e.tree{"touched"} == nil: return
+  e.clear_ctx()
+  e.run_actions(e.tree["touched"])
+
 proc power_on*(e: Engine) =
   ## The tree's `start` steps, once when the pedal starts.
   e.clear_ctx()
@@ -549,6 +593,7 @@ proc power_on*(e: Engine) =
 
 proc switch_event*(e: Engine, id: string, kind: string) =
   ## kind in {press, release, hold, doubletap}
+  if kind in ["press", "doubletap"] and id in e.controls: e.touched()
   e.clear_ctx()
   let ctl = e.controls.get_or_default(id, nil)
   if ctl == nil: return
@@ -578,6 +623,7 @@ proc switch_event*(e: Engine, id: string, kind: string) =
 
 proc encoder_event*(e: Engine, id: string, kind: string, delta: int = 0) =
   ## kind in {rotate, click, hold, release}. In param-edit the encoder is runtime-owned.
+  if kind in ["rotate", "click"]: e.touched()
   e.clear_ctx()
   if e.editing != "":
     let ctl = e.controls[e.editing]
@@ -620,6 +666,7 @@ proc encoder_event*(e: Engine, id: string, kind: string, delta: int = 0) =
 
 proc expression_event*(e: Engine, id: string, kind: string, position: int = -1) =
   ## kind in {change, press, release}
+  if kind in ["change", "press"] and id in e.controls: e.touched()
   e.clear_ctx()
   if position >= 0: e.ctx.position = some(position)
   let ctl = e.controls.get_or_default(id, nil)
@@ -632,6 +679,8 @@ proc inbound_event*(e: Engine, event: string, channel: int, number: int, value: 
   ## event in {cc, pc, note}. `number` = cc#/program/note. `value` = cc value / velocity.
   e.clear_ctx()
   e.ctx.value = some(value)
+  e.ctx.number = some(number)
+  e.ctx.channel = some(channel)
   # global on_midi handlers
   if e.on_midi != nil:
     for h in e.on_midi:
@@ -639,7 +688,7 @@ proc inbound_event*(e: Engine, event: string, channel: int, number: int, value: 
       if h.has_key("channel") and h["channel"].get_int != channel: continue
       if h.has_key("cases"):
         for c in h["cases"]:
-          if c["match"].get_int == number:
+          if not c.has_key("match") or c["match"].get_int == number:   # no match: any number
             if c.has_key("as"): e.ctx.vars[c["as"].get_str] = value
             e.run_actions(c["do"])
   # control-level inbound handlers
@@ -647,7 +696,7 @@ proc inbound_event*(e: Engine, event: string, channel: int, number: int, value: 
     let on = ctl{"on"}
     if on == nil or not on.has_key(event): continue
     for c in on[event]:
-      if c["match"].get_int == number:
+      if not c.has_key("match") or c["match"].get_int == number:
         if c.has_key("as"): e.ctx.vars[c["as"].get_str] = value
         e.run_actions(c["do"])
 
@@ -663,7 +712,10 @@ type Led* = object
 proc led*(e: Engine, ctl_id: string): Led =
   let ctl = e.controls.get_or_default(ctl_id, nil)
   if ctl == nil: return Led(color: "000000", label: "", blink: false)
-  if ctl.has_key("color"):
+  # a colour a step set on its switch shows above its own, not blinking
+  let lit = if ctl{"kind"}.get_str == "switch": e.lights.get_or_default(ctl{"index"}.get_int(0), "") else: ""
+  if lit != "": result.color = lit
+  elif ctl.has_key("color"):
     try: result.color = val_str(e.eval_expr(ctl["color"]))
     except ScriptUnimplemented: result.color = "000000"
   else:
@@ -676,6 +728,8 @@ proc led*(e: Engine, ctl_id: string): Led =
   # param-edit forces blink on the editing control
   if e.editing == ctl_id:
     result.blink = true
+  elif lit != "":
+    result.blink = false
   elif ctl.has_key("blink"):
     try: result.blink = val_bool(e.eval_expr(ctl["blink"]))
     except ScriptUnimplemented: result.blink = false
