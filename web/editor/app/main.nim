@@ -1120,7 +1120,7 @@ proc problem_sel(p: Problem): (Sel, string) =
   of "exp": (Sel(t: "exp", id: parts[1]), pg)
   of "encoder": (Sel(t: "enc", id: "0"), pg)
   of "page": (Sel(t: "page", id: parts[1]), parts[1])
-  of "start", "touched", "timer", "hears": (Sel(t: "rig", id: "0"), pg)
+  of "start", "touched", "power_changed", "timer", "hears": (Sel(t: "rig", id: "0"), pg)
   else: (Sel(), pg)
 
 proc problem_item(pr: Problem): VNode =
@@ -1400,7 +1400,7 @@ proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard:
   var kinds: seq[(string, string)]
   if k == "": kinds.add ("", "Something else")
   for (x, t) in SourceKinds:
-    if x == k or x in ["number", "knob", "memory"] or (x == "step" and self_read != nil) or
+    if x == k or x in ["number", "knob", "memory", "brightness", "battery"] or (x == "step" and self_read != nil) or
        (x in ["note", "velocity", "channel"] and heard): kinds.add (x, t)
   proc rebase(f: proc (b: JsonNode): JsonNode) =
     upd(proc (d, v: JsonNode): JsonNode =
@@ -1521,7 +1521,7 @@ proc edit_steps(at: StepList, f: proc (d, xs: JsonNode)) =
       let xs = d.doc_steps(at.root)
       f(d, nested(xs, at.path))
       tidy_steps(xs)
-      if xs.len == 0 and at.root in ["start", "touched"]: d.drop at.root)
+      if xs.len == 0 and at.root in ["start", "touched", "power_changed"]: d.drop at.root)
   else:
     edit_ctl(at.s, proc (d, c: JsonNode) =
       let had = c.steps(at.evn).len
@@ -1691,6 +1691,18 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
     case k
     of "":
       span(class = "hint"): text "A condition the editor doesn't show yet"
+    of "power", "battery": discard
+    of "pedal_at_least":
+      choice(x["ge"][0]["pedal"].get_str, @PedalReads, prompt & ": which", proc (v: string) =
+        upd(proc (d, x: JsonNode): JsonNode =
+          x["ge"].elems[0] = %*{"pedal": v}
+          x))
+      text "is at least"
+      num_in(x["ge"][1].get_int, prompt & ": at least", proc (n: int) =
+        upd(proc (d, x: JsonNode): JsonNode =
+          x["ge"].elems[1] = %n
+          x), 0, 100)
+      text "%"
     of "page":
       choice(x.cond_target, @[("", "Pick a page…")] & page_pairs(), prompt & ": which page", proc (v: string) =
         upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, v)))
@@ -1904,6 +1916,12 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: b
       of "start", "stop":
         timer_choice(a{"timer"}.get_str, prompt, proc (id: string) =
           upd(proc (d, x: JsonNode) = x["timer"] = %id))
+      of "brightness":
+        # the pedal's, for now: its own setting changing ends it
+        text "to"
+        source_editor(key & ":v", prompt & ": brightness", a{"value"}, %*{"pedal": "brightness"}, heard, 0, 100,
+          proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["value"] = f(d, x{"value"})))
+        if a{"value"}.kind == JInt: text "%"
       else:
         let w = want(kind)
         let mems = w in {w_onoff, w_options, w_knob}
@@ -2623,8 +2641,9 @@ proc memory_panel(id: string): VNode =
     if rig_uses.len > 0:
       hint("And the rig's own steps (" & rig_uses.map_it(
         if it == "start": "when the pedal starts" elif it == "touched": "when anything is touched"
+        elif it == "power_changed": "when the power changes"
         elif it.starts_with("timer:"): "timer " & doc.timer(it[6 .. ^1]).name_of("?")
-        else: "when it hears").join(", ") & "): see Pedal settings.")
+        else: "when it hears").join(", ") & "): see Rig steps.")
     tdiv(class = "danger-zone"):
       button_to("Delete " & m.name_of(id), proc () =
         let name = m.name_of(id)
@@ -3109,7 +3128,7 @@ proc timer_block(id: string): VNode =
 proc rig_steps_count(): string =
   ## How much the rig does on its own, in a few words.
   var n = 0
-  for k in ["start", "touched"]: n += doc{k}.get_elems.len
+  for k in ["start", "touched", "power_changed"]: n += doc{k}.get_elems.len
   let hears = doc{"on_midi"}.get_elems.len
   let timers = doc.timers.len
   if n + hears + timers == 0: return "None yet"
@@ -3131,6 +3150,9 @@ proc rig_panel(): VNode =
     h4: text "When anything is touched"
     hint("Any switch pressed, the encoder turned or pushed, a pedal moved: after that switch's own steps. For a screensaver: stop it, start its timer again.")
     steps_editor(doc_steps_of("touched"), "touched")
+    h4: text "When the power changes"
+    hint("Plugged in or unplugged: the pedal on power (USB) or on its battery. Its steps can check which with If… (\"The pedal is on power\"). For a screensaver that sleeps on the battery: wake it, start its timer again.")
+    steps_editor(doc_steps_of("power_changed"), "power_changed")
     h4: text "When it hears…"
     hint("MIDI coming in, from gear or a computer: a note, a CC or a program change. Its steps can use the number, value and channel heard.")
     for k, h in doc{"on_midi"}.get_elems: hears_block(k, h)

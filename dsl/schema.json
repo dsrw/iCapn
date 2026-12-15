@@ -40,6 +40,7 @@
     "snapshots": { "type": "array", "items": { "$ref": "#/$defs/snapshot" }, "description": "Named sets of states that `store` copies into a slot and `recall` restores (user scenes)." },
     "start": { "$ref": "#/$defs/actionList", "description": "run once at power-on (not on an upload)" },
     "touched": { "$ref": "#/$defs/actionList", "description": "run when anything on the pedal is touched (a switch pressed, the encoder turned or pushed, a pedal moved), before what it does" },
+    "power_changed": { "$ref": "#/$defs/actionList", "description": "run when the pedal goes onto or off power (USB); {\"pedal\": \"power\"} reads which" },
     "timers": {
       "type": "array",
       "description": "Timers with their own steps: an `after` without `do` (re)starts one.",
@@ -361,6 +362,7 @@
         { "properties": { "op": { "const": "cancel" }, "timer": { "type": "string" } }, "required": ["op", "timer"], "additionalProperties": false },
         { "properties": { "op": { "const": "set_light" }, "switch": { "$ref": "#/$defs/expr" }, "color": { "$ref": "#/$defs/expr" }, "level": { "$ref": "#/$defs/expr" } }, "required": ["op", "switch", "color"], "additionalProperties": false, "description": "Show the colour (at `level`%, or its own) on switch n (1-based) above its own light, until cleared or a restart." },
         { "properties": { "op": { "const": "clear_lights" }, "switch": { "$ref": "#/$defs/expr" } }, "required": ["op"], "additionalProperties": false, "description": "That switch (every switch without one) back to its own light." },
+        { "properties": { "op": { "const": "set_brightness" }, "value": { "$ref": "#/$defs/expr" } }, "required": ["op", "value"], "additionalProperties": false, "description": "The brightness the pedal shows (0..100), for now: never saved; its own brightness changing, another set_brightness or the rig replaced ends it." },
         { "properties": { "op": { "const": "store" }, "snapshot": { "type": "string" }, "slot": { "$ref": "#/$defs/expr" } }, "required": ["op", "snapshot"], "additionalProperties": false, "description": "Copy the snapshot's states into `slot` (default 0)." },
         { "properties": { "op": { "const": "recall" }, "snapshot": { "type": "string" }, "slot": { "$ref": "#/$defs/expr" } }, "required": ["op", "snapshot"], "additionalProperties": false, "description": "Restore the snapshot's states from `slot`; a state a binding mirrors also sends that binding's bypass. A never-stored slot does nothing." },
         { "properties": { "op": { "const": "set_switch" }, "switch": { "type": "integer", "minimum": 1, "maximum": 16 }, "on": { "$ref": "#/$defs/expr" }, "value": { "$ref": "#/$defs/expr" } }, "required": ["op", "switch"], "additionalProperties": false, "description": "Put a standard switch in a state as if it were pressed into it: it sends its own messages. `value` is for switches that have one (toggles: on from 64)." },
@@ -377,6 +379,7 @@
         { "type": "object", "properties": { "group": { "type": "string" }, "prop": { "const": "active" } }, "required": ["group", "prop"], "additionalProperties": false },
         { "type": "object", "properties": { "timer": { "type": "string" }, "prop": { "const": "running" } }, "required": ["timer", "prop"], "additionalProperties": false },
         { "type": "object", "properties": { "input": { "enum": ["position", "value", "rotate", "switch", "number", "channel"] } }, "required": ["input"], "additionalProperties": false },
+        { "type": "object", "properties": { "pedal": { "enum": ["power", "battery", "has_battery", "brightness"] } }, "required": ["pedal"], "additionalProperties": false, "description": "The pedal itself: on power (bool), its battery's charge (0..100), whether it has one (bool), the brightness it shows (0..100)." },
         { "type": "object", "properties": { "switch": { "type": "integer", "minimum": 1, "maximum": 16 }, "prop": { "enum": ["on", "value"] } }, "required": ["switch"], "additionalProperties": false, "description": "A standard switch through the bridge: on (default) or the value it last sent." },
         { "type": "object", "properties": { "eq": { "$ref": "#/$defs/exprPair" } }, "required": ["eq"], "additionalProperties": false },
         { "type": "object", "properties": { "ne": { "$ref": "#/$defs/exprPair" } }, "required": ["ne"], "additionalProperties": false },

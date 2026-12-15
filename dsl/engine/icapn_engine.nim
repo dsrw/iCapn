@@ -57,6 +57,11 @@ type
     timers: OrderedTable[string, tuple[due: int, actions: JsonNode]]
     timer_decl: Table[string, JsonNode]  ## declared timers' steps (`timers`)
     lights: Table[int, string]   ## switch number -> colour a step set ("RRGGBB[/NN]")
+    # The pedal itself ({"pedal": ...}): on power, its battery, its brightness.
+    power*: bool
+    battery*: int                ## 0..100 (100 without a battery)
+    has_battery*: bool
+    brightness*: int             ## what it shows now, 0..100
     snap_decl: Table[string, JsonNode]
     snap_slots: Table[string, Table[int, seq[Value]]]  ## snapshot id -> slot -> values
     warnings*: seq[string]
@@ -128,6 +133,9 @@ proc json_to_value(decl: JsonNode, j: JsonNode): Value =
 proc new_engine*(tree: JsonNode): Engine =
   result = Engine()
   result.tree = tree
+  result.power = true
+  result.battery = 100
+  result.brightness = 100
   result.bindings = tree{"bindings"}
   if result.bindings == nil: result.bindings = new_j_object()
   result.scenes_node = tree{"scenes"}
@@ -277,6 +285,13 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
     of "rotate":   return vi(e.ctx.rotate.get(0))
     of "number":   return vi(e.ctx.number.get(0))
     of "channel":  return vi(e.ctx.channel.get(0))
+    else: return vi(0)
+  if n.has_key("pedal"):
+    case n["pedal"].get_str
+    of "power": return vb(e.power)
+    of "battery": return vi(e.battery)
+    of "has_battery": return vb(e.has_battery)
+    of "brightness": return vi(e.brightness)
     else: return vi(0)
   if n.has_key("eq"): return vb(val_eq(e.eval_expr(n["eq"][0]), e.eval_expr(n["eq"][1])))
   if n.has_key("ne"): return vb(not val_eq(e.eval_expr(n["ne"][0]), e.eval_expr(n["ne"][1])))
@@ -530,6 +545,8 @@ proc run_action(e: Engine, a: JsonNode) =
     let shown = if a.has_key("level"): at_level(col, val_int(e.eval_expr(a["level"])))
                 else: col.to_upper_ascii
     if sw >= 1 and sw <= 32: e.lights[sw] = shown
+  of "set_brightness":
+    e.brightness = max(0, min(100, val_int(e.eval_expr(a["value"]))))
   of "clear_lights":
     let sw = if a.has_key("switch"): val_int(e.eval_expr(a["switch"])) else: 0
     if sw == 0: e.lights.clear()
@@ -585,6 +602,14 @@ proc touched*(e: Engine) =
   if e.tree{"touched"} == nil: return
   e.clear_ctx()
   e.run_actions(e.tree["touched"])
+
+proc power_changed*(e: Engine, power: bool) =
+  ## Onto power (USB) or off it: the tree's `power_changed` steps, if it changed.
+  if power == e.power: return
+  e.power = power
+  if e.tree{"power_changed"} == nil: return
+  e.clear_ctx()
+  e.run_actions(e.tree["power_changed"])
 
 proc power_on*(e: Engine) =
   ## The tree's `start` steps, once when the pedal starts.

@@ -10,7 +10,7 @@ from ../src/icaptain/config_io import load_config_blob, controls_to_json, system
 from ../src/icaptain/models/config import default_config
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent
-from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on
+from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
 
 const Root = current_source_path.parent_dir.parent_dir
 
@@ -873,3 +873,54 @@ suite "memories, the rig's events, and patterns":
     let n = m.add_memory("bool")
     m.memory(n).set_memory_kind("int")
     check m.memory(n)["max"].get_int == 127 and m.memory(n){"values"} == nil
+
+  test "the pedal itself: on power or its battery, its charge, its brightness (FIRMWARE-CHANGES 36)":
+    var d = example("snapshot-groups")
+    # steps that set the brightness, from anything a value comes from
+    var b = new_step("brightness")
+    check b.step_kind == "brightness" and b == %*{"op": "set", "pedal": "brightness", "value": 0}
+    check d.step_missing(b) == ""
+    b["value"] = %*{"add": [{"pedal": "brightness"}, -10]}
+    check b["value"].source_kind == "step"
+    b["value"] = with_scale(%*{"pedal": "battery"}, true, 0, 100)
+    check b["value"].source_kind == "battery" and d.source_text(b["value"]) == "the battery's charge scaled to 0–100"
+    check new_source("brightness", nil, d) == %*{"pedal": "brightness"}
+    # conditions
+    check new_cond("power").cond_kind == "power" and new_cond("battery").cond_kind == "battery"
+    let low = %*{"ge": [{"pedal": "battery"}, 20]}
+    check low.cond_kind == "pedal_at_least" and d.cond_missing(low) == "" and
+          d.cond_text(low) == "the battery is at least 20%"
+    check d.cond_text(new_cond("battery")) == "the pedal is on its battery"
+    # a screensaver that sleeps on the battery: When the power changes, and an If
+    let idle = d.add_timer("Idle")
+    d.timer(idle)["ms"] = %1000
+    let asleep = d.add_memory("int", "Asleep")
+    d.memory(asleep)["min"] = %(-1); d.memory(asleep)["max"] = %100; d.memory(asleep)["default"] = %(-1)
+    d.doc_steps("timer:" & idle).add %*{"op": "if", "cond": {"not": {"pedal": "power"}},
+      "then": [{"op": "set", "target": asleep, "value": {"pedal": "brightness"}},
+               {"op": "set", "pedal": "brightness", "value": 0}]}
+    d.doc_steps("power_changed").add %*{"op": "start", "timer": idle}
+    d.doc_steps("touched").add %*{"op": "if", "cond": {"ge": [{"get": asleep}, 0]},
+      "then": [{"op": "set", "pedal": "brightness", "value": {"get": asleep}},
+               {"op": "set", "target": asleep, "value": -1}]}
+    check d.problems.len == 0
+    check d.doc_uses("timer", idle) == @["power_changed"]
+    check playable(d)["power_changed"].len == 1
+    var rt = run(d)
+    rt.battery = 60; rt.has_battery = true
+    rt.power_changed(false)
+    rt.advance_to(1100)
+    check rt.brightness == 0 and rt.brightness_set == 0 and rt.mems[asleep] == 100
+    rt.press(1)
+    check rt.brightness == 100 and rt.mems[asleep] == -1
+    # an unfinished step there is a problem, named for its list
+    d.doc_steps("power_changed").add %*{"op": "start", "timer": ""}
+    check d.problems.any_it(it.text == "When the power changes, step 2 has no timer picked." and it.what == "power_changed")
+    check playable(d)["power_changed"].len == 1
+    # Undo these when let go: the brightness kept in a memory, put back
+    let c = d.ensure_control(sw(6))
+    c["on"] = %*{"press": [{"op": "set", "pedal": "brightness", "value": 30}]}
+    check d.undo_on_let_go(c, "press", "pressed") == 0
+    check c["on"]["release"][0]["op"].get_str == "set" and c["on"]["release"][0]["pedal"].get_str == "brightness"
+    check c["on"]["press"][0]["value"] == %*{"pedal": "brightness"}     # kept just before
+    uploads(d)

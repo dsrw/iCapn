@@ -80,6 +80,12 @@ proc fire(rt: var Runtime, syms: Symbols, step: JsonNode) =
       of "pc": IE_PC
       else: IE_NOTE
     rt.inbound(ev, ib{"channel"}.get_int(1), ib{"number"}.get_int(0), ib{"value"}.get_int(0))
+  elif step.has_key("pedal"):
+    # the pedal's own state: {"battery": %, "has_battery": bool, "power": bool}
+    let pd = step["pedal"]
+    if pd{"battery"} != nil: rt.battery = pd["battery"].get_int
+    if pd{"has_battery"} != nil: rt.has_battery = pd["has_battery"].get_bool
+    if pd{"power"} != nil: rt.power_changed(pd["power"].get_bool)
 
 proc fire_ref(e: Engine, step: JsonNode) =
   if step.has_key("switch"):
@@ -95,6 +101,11 @@ proc fire_ref(e: Engine, step: JsonNode) =
     let ib = step["inbound"]
     e.inbound_event(ib["event"].get_str, ib{"channel"}.get_int(1), ib{"number"}.get_int(0),
                    ib{"value"}.get_int(0))
+  elif step.has_key("pedal"):
+    let pd = step["pedal"]
+    if pd{"battery"} != nil: e.battery = pd["battery"].get_int
+    if pd{"has_battery"} != nil: e.has_battery = pd["has_battery"].get_bool
+    if pd{"power"} != nil: e.power_changed(pd["power"].get_bool)
 
 proc run_spec(path: string): seq[string] =
   ## Problems found (empty = pass).
@@ -152,6 +163,10 @@ proc run_spec(path: string): seq[string] =
           result.add &"{label}: {id} label '{l.label}', want '{want[\"label\"].getStr}'"
         if want.has_key("blink") and l.blink != want["blink"].get_bool:
           result.add &"{label}: {id} blink {l.blink}, want {want[\"blink\"].getBool}"
+    if rt.brightness != reference.brightness:
+      result.add &"{label}: brightness {rt.brightness}, reference {reference.brightness}"
+    if step{"check_pedal"}{"brightness"} != nil and rt.brightness != step["check_pedal"]["brightness"].get_int:
+      result.add &"{label}: brightness {rt.brightness}, want {step[\"check_pedal\"][\"brightness\"].getInt}"
     if step.has_key("check_state"):
       for id, want in step["check_state"].pairs:
         let s = syms.states.ix(id)

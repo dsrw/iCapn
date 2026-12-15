@@ -579,3 +579,74 @@ suite "editing knobs on the pedal (core0)":
     discard app.midi_of()
     app.hal.sw_down[0] = true; discard app.pass()
     check app.midi_of() == @[@[0xB0'u8, 21, 127]]       # the drive, as ever
+
+suite "a rig's steps: the pedal's power, battery and brightness (FIRMWARE-CHANGES 36)":
+  discard app_rules_reset()
+  var h = Hal.init(STD10)
+  h.flash_clear()
+  var app = IoApp.init(STD10, default_config())
+  let doc = sj("""{"icapn": 1, "name": "Sleep",
+    "gear": {"drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+    "state": [{"id": "asleep", "name": "Asleep", "type": "int", "min": -1, "max": 100, "default": -1}],
+    "timers": [{"id": "idle", "name": "Idle", "ms": 1000, "do": [
+      {"op": "if", "cond": {"pedal": "power"}, "then": [],
+       "else": [{"op": "set", "target": "asleep", "value": {"pedal": "brightness"}},
+                {"op": "set", "pedal": "brightness", "value": 0}]}]}],
+    "touched": [{"op": "if", "cond": {"ge": [{"get": "asleep"}, 0]},
+                 "then": [{"op": "if", "cond": {"eq": [{"pedal": "brightness"}, 0]},
+                           "then": [{"op": "set", "pedal": "brightness", "value": {"get": "asleep"}}]},
+                          {"op": "set", "target": "asleep", "value": -1}]},
+                {"op": "start", "timer": "idle"}],
+    "power_changed": [{"op": "start", "timer": "idle"}],
+    "controls": [{"kind": "switch", "index": 2, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv"}]},
+                  "light": {"colour": 1}}]}""")
+  let up = default_upload(doc)
+  for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
+    discard app.send(fr)
+  discard app.pass()
+  let own = app.engine.config.system.brightness
+  proc lit(app: IoApp): bool =
+    let c = app.hal.pixels[1 * max(1, STD10.leds.per_switch)]
+    c.r > 0 or c.g > 0 or c.b > 0
+
+  test "on power by default; onto the battery runs the rig's power steps, and they read it":
+    check app.rules_on and app.engine.on_power and app.rules.rt.power
+    app.engine.battery_present = true            # (the probe, on a pedal)
+    discard app.pass()                           # unplugged: its timer starts
+    check not app.rules.rt.power and app.rules.rt.has_battery and app.rules.rt.battery == 82
+    discard app.pass(1100)                       # a second on the battery: it sleeps
+    discard app.pass()
+    check app.engine.brightness == 0 and not app.lit
+    check app.engine.config.system.brightness == own    # the pedal's own isn't touched
+
+  test "a touch puts the brightness back":
+    app.hal.sw_down[1] = true; discard app.pass()
+    app.hal.sw_down[1] = false; discard app.pass()
+    check app.engine.brightness == own and app.lit
+
+  test "the pedal's own brightness changing ends a step's":
+    discard app.pass(1100); discard app.pass()
+    check app.engine.brightness == 0
+    app.engine.config.system.brightness = 50     # the encoder, setup or an editor
+    discard app.pass()
+    check app.engine.brightness == 50 and app.lit
+
+  test "a touch after that doesn't undo it":
+    app.hal.sw_down[1] = true; discard app.pass()
+    app.hal.sw_down[1] = false; discard app.pass()
+    check app.engine.brightness == 50
+
+  test "plugged in: the power steps run again, and the timer finds it on power":
+    discard app.pass(1100); discard app.pass()
+    check app.engine.brightness == 0
+    app.hal.on_usb = true
+    discard app.pass(300); discard app.pass()    # the next power reading, then its steps
+    check app.rules.rt.power
+    discard app.pass(1100); discard app.pass()
+    check app.engine.brightness == 0             # still dark: plugging in isn't a touch here
+    app.hal.sw_down[1] = true; discard app.pass()
+    app.hal.sw_down[1] = false; discard app.pass()
+    check app.engine.brightness == 50
+    discard app.pass(1100); discard app.pass()
+    check app.engine.brightness == 50            # on power: no sleep
+

@@ -41,6 +41,7 @@ Expressions are pure (side-effect free). Genuine computation is quarantined in t
   "snapshots": [ /* optional: user scenes, see §2.8 */ ],
   "start":    [ /* optional: actions run once at power-on (not on an upload) */ ],
   "touched":  [ /* optional: actions run when anything is touched, before what it does */ ],
+  "power_changed": [ /* optional: actions run when the pedal goes onto or off power (USB) */ ],
   "timers":   [ /* optional: {"id", "do": [action...]}: steps an `after` without `do` runs */ ]
 }
 ```
@@ -244,6 +245,7 @@ stored recalls nothing. Up to 8 slots and 32 states per snapshot.
 | `cancel` | `{"op":"cancel","timer":id}` | stop a running timer (no-op if not running) |
 | `set_light` | `{"op":"set_light","switch":expr,"color":expr,"level":expr}` | show the colour (at `level`%, or its own without) on switch n (1-based) above its own light, until cleared |
 | `clear_lights` | `{"op":"clear_lights","switch":expr}` | that switch back to its own light; without `switch`, every switch |
+| `set_brightness` | `{"op":"set_brightness","value":expr}` | the brightness the pedal shows (0..100: LEDs and screen), for now: never saved; its own brightness changing (the encoder, setup, an editor), another `set_brightness`, or the rig replaced ends it |
 | `store` | `{"op":"store","snapshot":id,"slot":expr}` | copy the snapshot's states into `slot` (default 0) |
 | `recall` | `{"op":"recall","snapshot":id,"slot":expr}` | restore them (see §2.8) |
 | `set_switch` | `{"op":"set_switch","switch":n,"on":expr}` / `…"value":expr` | put standard switch n in that state as if pressed: it sends its own messages (toggles: value ≥ 64 is on) |
@@ -266,6 +268,7 @@ tagged object below.
 | control prop | `{"ctl":controlId,"prop":"held"}` | `held`\|`pressed`\|`down` (bool) — **cross-reference** |
 | group active | `{"group":groupId,"prop":"active"}` | the active enum member |
 | event input | `{"input":"position"}` | triggering event's bound value: `position` (exp), `value` (inbound cc value or velocity, or a bridged switch's value), `rotate` (encoder delta), `switch` (which standard switch changed), `number` / `channel` (inbound: the cc, program or note number; its channel) |
+| the pedal | `{"pedal":"power"}` | `power` (bool: on USB power, or a pedal with no battery), `battery` (its charge 0..100; 100 without one), `has_battery` (bool), `brightness` (what it shows now, 0..100) |
 | standard switch | `{"switch":n,"prop":"on"}` | `on` (bool, the default) or `value` (int: what it last sent, 127/0 for toggles) — the bridge |
 | equality | `{"eq":[a,b]}` / `{"ne":[a,b]}` | bool |
 | ordering | `{"lt":[a,b]}` `{"le":...}` `{"gt":...}` `{"ge":...}` | bool |
@@ -298,6 +301,10 @@ stores hex.
   channel, if it has one).
 - **Touched:** `touched` runs on a switch press or double-tap, an encoder turn or click, and an
   expression change or press, before that control's own handler.
+- **Power:** `power_changed` runs when the pedal goes onto power or off it (reading
+  `{"pedal":"power"}` gives the new state). Not at power-on, and not for a rig that arrives: it
+  starts knowing the state. On a pedal, a battery is found by a probe a few seconds after boot,
+  so one started unplugged sees the change then.
 - **Ordering** when several handlers react to one inbound event: document order — global `on_midi`
   handlers first, then controls in `controls` order.
 - **State reads are live and sequential.** An action sees the effects of the actions before it in

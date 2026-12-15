@@ -64,6 +64,12 @@ type
     number_in, channel_in: int  ## ...incoming MIDI's number and channel
     lights: array[MaxLights, int32]  ## per switch: a colour set by a step (-1: none)
     enabled*: uint32            ## bit per control: off = ignored (made standard on the pedal)
+    # The pedal itself (`OP_PEDAL`), kept up to date by the caller.
+    power*: bool                ## on power (USB), or no battery to be on
+    battery*: int               ## the battery's charge, 0..100 (100 without one)
+    has_battery*: bool
+    brightness*: int            ## the brightness it shows now, 0..100
+    brightness_set*: int        ## a step set the brightness to this, for the caller (-1: no)
     bridge_on: uint32           ## standard switches' state, as last reported
     bridge_value: array[MaxBridged, int32]
     switch_sets*: seq[SwitchSet]  ## bridge requests for the caller
@@ -88,6 +94,10 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.snap_values = new_seq[int32](prog.hdr(H_SNAP_VALUES))
   result.snap_stored = new_seq[uint8](prog.count(H_SNAPSHOTS))
   result.editing = -1
+  result.power = true
+  result.battery = 100
+  result.brightness = 100
+  result.brightness_set = -1
   for x in result.lights.mitems: x = -1
   result.enabled = not 0'u32
   result.dirty = true
@@ -392,6 +402,16 @@ proc run(self: var Runtime, entry: int): int =
         if self.lights[sw - 1] != int32(v):
           self.lights[sw - 1] = int32(v)
           self.dirty = true
+    of OP_PEDAL:
+      self.push(case PedalValue(a)
+                of PV_POWER: ord(self.power)
+                of PV_BATTERY: self.battery
+                of PV_HAS_BATTERY: ord(self.has_battery)
+                of PV_BRIGHTNESS: self.brightness)
+    of OP_SET_BRIGHTNESS:
+      let v = clamp(self.pop(), 0, 100)
+      self.brightness = v
+      self.brightness_set = v
     of OP_CLEAR_LIGHT:
       let sw = self.pop()
       for k in 0 ..< MaxLights:
@@ -494,6 +514,16 @@ proc touched*(self: var Runtime) =
   ## the touch itself does. The runtime's own events call it; the caller
   ## calls it for what the program doesn't run (standard switches).
   let code = self.prog.hdr(H_TOUCHED)
+  if code < 0: return
+  self.clear_inputs()
+  self.handler(code)
+
+proc power_changed*(self: var Runtime, power: bool) =
+  ## The pedal went onto power (USB) or off it, onto its battery: the
+  ## document's `power_changed` steps, which read the new state.
+  if power == self.power: return
+  self.power = power
+  let code = self.prog.hdr(H_POWER)
   if code < 0: return
   self.clear_inputs()
   self.handler(code)

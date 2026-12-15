@@ -15,6 +15,7 @@ type
     adc*: seq[int]                ## last raw ADC per expression channel (0..127)
     enc_delta*: int               ## encoder detents turned since the last read (tests)
     battery_pct*: int
+    on_usb*: bool                 ## USB power present (tests set it)
     backlight_pct*: int           ## TBD-HW: recorded only
     charge_on*: bool              ## TBD-HW: recorded only
     radio_on*: bool               ## recorded only
@@ -58,7 +59,7 @@ proc read_adc*(self: Hal, channel: int): int =
   if channel >= 0 and channel < self.adc.len: self.adc[channel] else: 0
 
 proc read_battery_pct*(self: Hal): int = self.battery_pct
-proc usb_powered*(self: Hal): bool = false
+proc usb_powered*(self: Hal): bool = self.on_usb
 
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   self.midi_out.add bytes

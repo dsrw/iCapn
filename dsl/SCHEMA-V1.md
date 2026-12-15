@@ -46,6 +46,7 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "controls": [ /* switches, the encoder and its push, expression pedals (§5) */ ],
   "start":    [ /* actions run once when the pedal starts (§6) */ ],
   "touched":  [ /* actions run when anything on the pedal is touched (§6a) */ ],
+  "power_changed": [ /* actions run when it goes onto or off power (§6a) */ ],
   "on_midi":  [ /* what the pedal does when it hears MIDI (§6a) */ ],
   "timers":   [ /* named timers with their own steps (§6a) */ ],
   "hold_ms":  500,  /* the rig's hold time: a switch's "held" without a time of its own (§5) */
@@ -388,7 +389,8 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `apply` / `clear` | `{"op":"apply","group":id}` | §3 |
 | `cycle` | `{"op":"cycle","groups":[id,...]}` | apply the next group in the list each time (its place is kept per control) |
 | `page` | `{"op":"page","to":"next"\|"prev"\|id}` | §5a |
-| `set` / `cycle` | `{"op":"set","target":stateId,"value":expr}` | memories, as v0.2 (a value from anything: a number, `{"knob": ...}`, `{"get": m}`, `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"get": m}, 1]}` to step) |
+| `set` / `cycle` | `{"op":"set","target":stateId,"value":expr}` | memories, as v0.2 (a value from anything: a number, `{"knob": ...}`, `{"get": m}`, `{"input": "number"}`, `{"pedal": "battery"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"get": m}, 1]}` to step) |
+| `set` the brightness | `{"op":"set","pedal":"brightness","value":expr}` | the brightness the pedal shows (0..100, its LEDs and screen; 0 is dark), for now (§6a) |
 | `next` / `prev` | `{"op":"next","target":stateId}` | a memory's list: the next / previous value, wrapping |
 | `page` | `{"op":"page","to":expr}` | also a page from a value (a memory holding page ids) |
 | `light` | `{"op":"light","switch":n,"colour":c,"level":l}` | show colour `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
@@ -423,6 +425,18 @@ compiler bridges to standard switches itself), `script`.
   a note off is velocity 0) and `{"input": "channel"}`.
 - `timers`: each runs its steps once, `ms` after a `start`; a `start` while
   it runs restarts it, and steps that start their own timer repeat it.
+- `power_changed`: the pedal went onto power (USB) or off it, onto its
+  battery; its steps read which with `{"pedal": "power"}`. Not at power-on
+  and not for a rig that arrives (each starts knowing the state). A pedal
+  finds its battery a few seconds after it starts, so one started
+  unplugged sees the change then.
+- The pedal's brightness a step sets (`{"op": "set", "pedal": "brightness"}`)
+  is for now: it isn't saved, isn't a change to the rig, and an editor
+  isn't told of it as a setting. The pedal's own brightness changing (the
+  encoder, its setup menu, an editor), another such step, or the rig
+  replaced ends it; a restart forgets it. `{"pedal": "brightness"}` reads
+  what it shows now. At 0 the switches are dark and so is the screen (its
+  backlight goes out below 40).
 - Lights a step sets (`light`): `switch` and `level` are numbers or from a
   value (`{"scale": [{"input": "number"}, 1, 10]}`), the colour a palette
   number, `"off"`, or `{"palette": x}`: palette colour x from a value,
@@ -446,6 +460,10 @@ v0.2's (literals, `get`, `ctl`, `input`, comparisons, logic, `add`/`sub`,
 | `{"page": true}` | the page showing (for `match`; two pages or more) |
 | `{"held": ms}` | bool, in a switch's own steps: held at least `ms` (`true`: the rig's `hold_ms`) |
 | `{"palette": x}` | a colour, where colours go: palette colour `x`, wrapping round |
+| `{"pedal": "power"}` | bool: on power (USB), or a pedal with no battery |
+| `{"pedal": "battery"}` | its battery's charge, 0..100 (100 with no battery) |
+| `{"pedal": "has_battery"}` | bool: it has a battery |
+| `{"pedal": "brightness"}` | the brightness it shows now, 0..100 |
 
 Gone: `{"group": id, "prop": "active"}` (use `{"option": g}`), `{"switch": n}`
 (the bridge; gear state replaces it).
@@ -477,8 +495,9 @@ program format and the runtime don't change:
 - an expression pedal's `range` wraps each `{"input": "position"}` in its
   `change` in a `scale`; a knob's `start.knobs` value is its memory's default;
 - the document's `start` is the tree's `start`, the program's start hook;
-  `touched` and `timers` are the tree's (`start` / `stop` are `after` without
-  `do` / `cancel`);
+  `touched`, `power_changed` and `timers` are the tree's (`start` / `stop`
+  are `after` without `do` / `cancel`); setting the pedal's brightness is
+  `set_brightness`;
 - a switch's `held` lists are `after` timers its `press` starts and its
   `release` cancels (after its own release steps); `{"held": ms}` is
   `{"not": {"timer": ...}}` of the timer for that time (one that does

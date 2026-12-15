@@ -50,8 +50,9 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 9            ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
-  HeaderWords* = 33
+  FormatVersion* = 10           ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
+                                ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
+  HeaderWords* = 34
   StateWords* = 8
   BindingWords* = 10
   GroupWords* = 3
@@ -101,6 +102,7 @@ const
   H_BRIDGE* = 31           ## bit per standard switch (0-based) the program reads or sets
   H_TOUCHED* = 32          ## code run when anything is touched (a switch pressed, the
                            ## encoder turned or pushed, a pedal moved); -1: none
+  H_POWER* = 33            ## code run when the pedal goes onto or off power (USB); -1: none
 
 type
   StateType* = enum ST_BOOL, ST_INT, ST_ENUM
@@ -113,6 +115,12 @@ type
     IK_POSITION, IK_VALUE, IK_ROTATE, IK_SWITCH
     IK_NUMBER        ## incoming MIDI: the CC, program or note number
     IK_CHANNEL       ## incoming MIDI: its channel (1..16)
+  PedalValue* = enum
+    ## The pedal itself, as a program reads it (`OP_PEDAL`).
+    PV_POWER         ## 1: on power (USB), or a pedal with no battery; 0: on its battery
+    PV_BATTERY       ## the battery's charge, 0..100 (100 without a battery)
+    PV_HAS_BATTERY   ## 1: a battery is in
+    PV_BRIGHTNESS    ## the brightness it shows now, 0..100 (a step's, or its own setting)
 
   Op* = enum
     ## Bytecode. Operands follow the opcode word. Expressions leave one value
@@ -162,6 +170,9 @@ type
                      ## light it so, above its own light, until cleared
     OP_CLEAR_LIGHT   ## pop a switch (1-based; 0: every switch): back to its own light
     OP_MAP_WIDE      ## n, (hi, lo) x n: pop i, push 32-bit v[i] (or -1 out of range)
+    OP_PEDAL         ## k: push the pedal's value k (PedalValue)
+    OP_SET_BRIGHTNESS  ## pop 0..100: the brightness the pedal shows, until its own setting
+                       ## changes, a step sets it again, or the rig is replaced
 
 const OpOperands*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -173,7 +184,8 @@ const OpOperands*: array[Op, int] = [
   OP_SELECT: 1, OP_SEND_CC: 2, OP_SEND_PC: 4, OP_SEND_NOTE: 2, OP_EFFECT: 1,
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_STORE: 1, OP_RECALL: 1, OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
-  OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1]
+  OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1,
+  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0]
   ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n)
 
 # handler slots, per control kind
@@ -430,6 +442,8 @@ proc verify*(p: Program): string =
       if a < 0 or a >= nsn: return "snapshot index at " & $pc
     of OP_INPUT:
       if a < 0 or a > ord(high(RuleInput)): return "input kind at " & $pc
+    of OP_PEDAL:
+      if a < 0 or a > ord(high(PedalValue)): return "pedal value at " & $pc
     of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE:
       if a < 0 or a >= MaxBridged: return "switch index at " & $pc
     of OP_JZ, OP_JMP:
@@ -465,6 +479,7 @@ proc verify*(p: Program): string =
     if not entry_ok(p.bind_on_code(b)) or not entry_ok(p.bind_off_code(b)): return "binding code"
   if not entry_ok(p.hdr(H_START)): return "start offset"
   if not entry_ok(p.hdr(H_TOUCHED)): return "touched offset"
+  if not entry_ok(p.hdr(H_POWER)): return "power offset"
   for g in 0 ..< ng:
     let s = p.group_state(g)
     if s < 0 or s >= ns: return "group state"

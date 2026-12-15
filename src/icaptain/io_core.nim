@@ -100,6 +100,7 @@ type IoApp* = object
   prev_hw_push: bool
   acted_sw: seq[bool]      ## the engine took this switch's press, so it gets the release
   rig_fp*: uint32          ## the rig's fingerprint (`rig.nim`) as it is now
+  bright_own: int          ## the pedal's own brightness when last seen (its change ends a rig's)
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -185,6 +186,7 @@ proc check_rules(self: var IoApp, quiet = false) =
   for i in 0 ..< cfg.switches.len:
     let st = self.engine.bridge_state(i)
     self.rules.bridge_seed(i, st.on, st.value)
+  self.rules.set_power(self.engine.on_power)   # as it is: not a change
   self.rules_on = true
 
 proc sw_advanced(self: IoApp, i: int): bool =
@@ -216,6 +218,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
                                self.engine.config.expression.len,
                                self.hal.board.switch_rows)
       self.rules_loaded = true
+      self.engine.brightness_override = -1   # a step's brightness was the old rig's
       self.stream.resend_states()   # its memories are numbered its own way
   self.last_page = -2          # a new program's page isn't a change to show
   self.check_rules(quiet)
@@ -499,14 +502,14 @@ proc push_pixels(self: var IoApp) =
       of LB_ENGINE:
         if self.rules_on and self.rules.knob_editing:
           self.rules.edit_led(i, int64(self.engine.ticks_ms))
-            .scale_brightness(self.engine.config.system.brightness)
+            .scale_brightness(self.engine.brightness)
         elif self.sw_advanced(i):
           if self.rules_on:
             self.rules.switch_led(i, int64(self.engine.ticks_ms))
-              .scale_brightness(self.engine.config.system.brightness)
+              .scale_brightness(self.engine.brightness)
           else: off               # out of date: inert
         elif self.rules_on and self.rules.light(i) >= 0:   # a step lit it
-          led_of_look(self.rules.light(i)).scale_brightness(self.engine.config.system.brightness)
+          led_of_look(self.rules.light(i)).scale_brightness(self.engine.brightness)
         else: self.engine.led_color(i)
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
@@ -722,6 +725,16 @@ proc tick*(self: var IoApp): bool =
       else:
         if self.rules_on and self.plays_home: self.rules.touched()
         self.engine.encoder_push(true)
+  # The pedal itself, for the rig's steps: its power, battery and brightness.
+  # A change to its own brightness (the encoder, setup, an editor) ends a
+  # brightness a step set; without a program running, nothing holds one.
+  if self.engine.config.system.brightness != self.bright_own or not self.rules_on:
+    self.bright_own = self.engine.config.system.brightness
+    self.engine.brightness_override = -1
+  if self.rules_on:
+    self.rules.set_pedal((if self.engine.battery_present: self.engine.battery_pct else: 100),
+                         self.engine.battery_present, self.engine.brightness)
+    self.rules.power_changed(self.engine.on_power)   # its steps, if it changed
   if self.rules_on: self.rules.tick(int64(now))   # held-back presses, holds, timers
 
   # Hardware-probe screen: dump the board report once on entry; inputs are
@@ -827,6 +840,8 @@ proc tick*(self: var IoApp): bool =
         let st = self.engine.bridge_state(i)
         self.rules.bridge_update(i, st.on, st.value)
     for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
+    let b = self.rules.take_brightness()
+    if b >= 0: self.engine.brightness_override = b
   self.flush_midi()
   for ev in self.inputs: send_input ev
   self.inputs.set_len(0)
@@ -904,7 +919,7 @@ proc tick*(self: var IoApp): bool =
 proc apply_backlight*(self: var IoApp) =
   ## Call once core1 has drawn a frame: the backlight follows brightness (the
   ## screen dimming, and going dark below the cut, is the feedback).
-  let bl = display_backlight(self.engine.config.system.brightness)
+  let bl = display_backlight(self.engine.brightness)
   if bl != self.bl_last:
     self.hal.backlight_set(bl)
     self.bl_last = bl

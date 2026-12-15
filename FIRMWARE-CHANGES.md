@@ -327,6 +327,31 @@ something the editor models (or leave the pedal), until `pedal` is gone:
      `OP_SET_LIGHT`, `OP_CLEAR_LIGHT`, inputs `number` and `channel`, and a
      `touched` entry in its header (`H_TOUCHED`). Setting one memory's list
      from another's value carries it by name.
+36. **The pedal's power, battery and brightness, for a rig's steps.** Done
+   (program format 10). A screensaver that sleeps on the battery: dark, not
+   a light show, back when touched:
+   - **Reading the pedal.** `{"pedal": "power"}` (on USB power, or a pedal
+     with no battery), `"battery"` (its charge, 0..100; 100 without one),
+     `"has_battery"`, `"brightness"` (what it shows now). In conditions and
+     anywhere a value comes from (`OP_PEDAL`).
+   - **When the power changes.** The document's `power_changed` steps run
+     when it goes onto or off power (`H_POWER`), not at power-on or when a
+     rig arrives. The battery is found by its probe a few seconds after
+     boot, so a pedal started unplugged sees the change then.
+   - **Setting the brightness.** `{"op": "set", "pedal": "brightness",
+     "value": v}` (`OP_SET_BRIGHTNESS`): the whole pedal's, LEDs and screen,
+     instead of every switch's light. It's for now, on core0 only
+     (`Engine.brightness_override`): never saved, not a rig edit, not a
+     settings change an editor hears of. The pedal's own brightness
+     changing (the encoder, setup, an editor's SETTINGS), another such
+     step, the rig replaced, or a restart ends it. At 0 the LEDs are off and
+     the screen's backlight too (below 40).
+   - The example (`dsl/v1/evals/screensaver`) remembers the brightness in a
+     memory before it goes dark, and a touch (or plugging in or out) puts it
+     back, only if it's still dark (the pedal's own changed meanwhile: that
+     stays).
+   - Not yet: Play in the editor has no power control (both simulators have
+     `setPower`; the sim's MCP has `sim_power`).
 
 Round-trips: labels (14, 15), switches (mode, CC channel and CC, on and off
 values, the extra message, feedback, colour, lit and unlit), the encoder (range, use,

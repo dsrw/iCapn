@@ -463,6 +463,13 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     if id notin l.timers: fail(where & ": no timer '" & id & "'")
     result.add %*{"op": "cancel", "timer": id}
   of "set", "send", "cancel", "store", "recall":
+    if a{"op"}.get_str == "set" and a{"pedal"} != nil:
+      # {"op": "set", "pedal": "brightness", "value": v}: the brightness the
+      # pedal shows, until its own setting changes (the only one a step sets)
+      if a["pedal"].get_str != "brightness": fail(where & ": a step can set the pedal's brightness, nothing else of it")
+      if a{"value"} == nil: fail(where & ": set the brightness to what?")
+      result.add %*{"op": "set_brightness", "value": l.lower_expr(a["value"])}
+      return
     var x = a.copy
     for k in ["value", "slot"]:
       if x{k} != nil: x[k] = l.lower_expr(x[k])
@@ -897,6 +904,7 @@ proc lower*(doc: JsonNode): JsonNode =
   l.release_extra = @[]
   let start = l.lower_actions(doc{"start"})
   let touched = l.lower_actions(doc{"touched"})
+  let power_changed = l.lower_actions(doc{"power_changed"})
   var timers = new_jarray()
   for id, t in l.timers: timers.add %*{"id": id, "do": l.lower_actions(t{"do"})}
   result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n")}}
@@ -910,6 +918,7 @@ proc lower*(doc: JsonNode): JsonNode =
   if on_midi.len > 0: result["on_midi"] = on_midi
   if start.len > 0: result["start"] = start
   if touched.len > 0: result["touched"] = touched
+  if power_changed.len > 0: result["power_changed"] = power_changed
   if timers.len > 0: result["timers"] = timers
   let status = l.status_of(doc)
   if status != nil: result["status"] = status

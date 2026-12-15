@@ -169,6 +169,8 @@ proc infer(c: Compiler, n: JsonNode): Ty =
       let s = c.group_decl[c.group_ix[g]]["state"].get_str
       if s in c.state_ix: return ty(T_ENUM, c.state_ix[s])
     return ty(T_ANY)
+  if n.has_key("pedal"):
+    return (if n["pedal"].get_str in ["power", "has_battery"]: ty(T_BOOL) else: ty(T_INT))
   if n.has_key("input") or n.has_key("add") or n.has_key("sub") or n.has_key("scale") or
      n.has_key("mod"): return ty(T_INT)
   if n.has_key("pick") and n.has_key("from"): return ty(T_COLOR)
@@ -309,6 +311,16 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       else: fail(where & ": unknown input")
     c.emit_op(OP_INPUT, ord(k))
     return ty(T_INT)
+  if n.has_key("pedal"):
+    # the pedal itself: on power, its battery, whether it has one, its brightness
+    let k = case n["pedal"].get_str
+      of "power": PV_POWER
+      of "battery": PV_BATTERY
+      of "has_battery": PV_HAS_BATTERY
+      of "brightness": PV_BRIGHTNESS
+      else: fail(where & ": the pedal's values are power, battery, has_battery and brightness")
+    c.emit_op(OP_PEDAL, ord(k))
+    return (if k in {PV_POWER, PV_HAS_BATTERY}: ty(T_BOOL) else: ty(T_INT))
   for (key, op) in [("eq", OP_EQ), ("ne", OP_NE)]:
     if n.has_key(key):
       let a = n[key][0]
@@ -581,6 +593,11 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if a.has_key("level"): discard c.cexpr(a["level"], ty(T_INT), at)
     else: c.push_int(-1)
     c.emit_op(OP_SET_LIGHT)
+  of "set_brightness":
+    # {"value": v}: the brightness the pedal shows (0..100), until its own changes
+    if not a.has_key("value"): fail(at & ": set_brightness needs a value")
+    discard c.cexpr(a["value"], ty(T_INT), at)
+    c.emit_op(OP_SET_BRIGHTNESS)
   of "clear_lights":
     # {"switch"?: n}: one switch, or (without) every switch, back to its own light
     if a.has_key("switch"): discard c.cexpr(a["switch"], ty(T_INT), at)
@@ -934,6 +951,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
           inbound.add (ev_of(h["event"].get_str), h{"channel"}.get_int(0), number, code, -1)
   let start_code = c.chandler(tree{"start"}, "start")
   let touched_code = c.chandler(tree{"touched"}, "touched")
+  let power_code = c.chandler(tree{"power_changed"}, "power_changed")
   var params: seq[array[ParamWords, int]]
   for ci, ct in tree["controls"].elems:
     c.track.owner = ci
@@ -1086,6 +1104,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_STATUS_OFF] = status_off
   words[H_START] = start_code
   words[H_TOUCHED] = touched_code
+  words[H_POWER] = power_code
   var bytes = new_seq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)

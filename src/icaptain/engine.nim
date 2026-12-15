@@ -44,6 +44,9 @@ type
     battery_pct*: int       ## last battery reading, set by the app from the HAL
     battery_present*: bool   ## a pack is installed (vs USB-only), set by the app
     on_usb*: bool            ## connected to USB power (charging possible), from HAL
+    brightness_override*: int  ## a rig's step set the brightness to this, for now
+                               ## (-1: none): never saved, gone when the pedal's own
+                               ## brightness changes or the rig is replaced
 
 const ALL_OUT = {PORT_USB, PORT_AIR} ## SPEC §5: USB + air merged both ways
 const EXP_DEADBAND = 2 ## continuous expression: ignore sub-this jitter (0..127)
@@ -54,6 +57,7 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   result.board = board
   result.log.init(log_capacity)
   result.battery_pct = 100
+  result.brightness_override = -1
   # Start "absent" (grey) until the first presence probe decides — a cold boot
   # with no pack should not flash the charging bolt for the first ~8 s.
   result.battery_present = false
@@ -357,12 +361,20 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
 
 # --- misc ------------------------------------------------------------------
 
+proc brightness*(self: Engine): int =
+  ## The brightness the pedal shows: a rig step's for now, else its own setting.
+  if self.brightness_override >= 0: self.brightness_override else: self.config.system.brightness
+
+proc on_power*(self: Engine): bool =
+  ## On USB power, or with no battery to be on.
+  self.on_usb or not self.battery_present
+
 proc led_color*(self: Engine, i: int): Color =
   ## The actual RGB for switch `i`'s current LED: its shade (`led_of`
   ## gamma-corrects the hue, then dims it by the shade's brightness, floored so
   ## it stays coloured), with the global brightness on top (SPEC §7).
   self.config.palette.led_of(self.shade_of(i))
-      .scale_brightness(self.config.system.brightness)
+      .scale_brightness(self.brightness)
 
 proc send_ready_ping*(self: var Engine) =
   ## Emit the configured boot message(s) once at startup (SPEC §10). The base

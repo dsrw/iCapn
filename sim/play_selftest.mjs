@@ -231,6 +231,34 @@ function boot(name, change = (d) => d) {
         after.split(',').slice(2).join() === still.split(',').slice(2).join(), `${still} / ${after} ${JSON.stringify(m)}`);
 }
 
+// The same on its battery (FIRMWARE-CHANGES 36): no chase, the pedal goes
+// dark; a touch puts its brightness back; plugged in, it chases again.
+{
+  const [c, r] = boot('screensaver', (d) => { d.timers[0].ms = 5000; return d; });
+  const dark = (leds) => leds.every((x) => x === '#000000');
+  c.setPower({ usb: false });
+  // The battery's found by its probe a few seconds after boot; its power steps
+  // start the 5 s again, then it sleeps.
+  let at = 0;
+  while (at < 15000 && !dark(c.getLeds())) { r(250); at += 250; }
+  check('on the battery, 5 s untouched: dark', dark(c.getLeds()), `${at} ms: ${c.getLeds().join()}`);
+  const asleep = new Set();
+  for (let k = 0; k < 10; k++) { r(200); asleep.add(c.getLeds().join()); }
+  check('...and stays dark: no chase', asleep.size === 1 && dark([...asleep][0].split(',')), [...asleep].join(' / '));
+  c.switchDown(1); r(60); c.switchUp(1); r(100);
+  const m = cc(c.takeMidi());
+  check('a touch: the lights are back (and the switch does its own)', !dark(c.getLeds()) && m[31] === 127,
+        `${c.getLeds().join()} ${JSON.stringify(m)}`);
+  r(4000);
+  c.setPower({ usb: true });
+  r(1500);
+  check('plugged in before it slept: still lit', !dark(c.getLeds()), c.getLeds().join());
+  const seen = new Set();
+  for (let k = 0; k < 25; k++) { r(200); seen.add(c.getLeds().join()); }
+  check('...and on power, 5 s untouched: the chase', seen.size >= 5 && ![...seen].some((x) => dark(x.split(','))),
+        `${seen.size} looks`);
+}
+
 // A staged hold: a tap toggles; held it's momentary; held 2 s a second effect
 // comes in until it's let go.
 {
