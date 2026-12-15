@@ -10,6 +10,7 @@
 import std/[json, strutils, tables, sequtils, math]
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check]
+from ../../../src/icaptain/rules/knob_edit import KnobRole, role
 
 const
   OldDraft = "icapn-draft"          ## the one document, before there were rigs
@@ -1514,6 +1515,40 @@ proc edit_knob_box(s: Slot, gid, kid, words: string, on, full: bool): VNode =
           c["edit_knobs"] = xs)
     text words
 
+proc knob_layout_view(s: Slot, c: JsonNode): VNode =
+  ## The pedal's switches while this one edits its knobs: the arrows, a
+  ## switch per knob (with the name it shows), and itself.
+  let names = doc.edit_knob_names(c)
+  let lay = knob_layout_for(s.index, names.len)
+  let held = s.index - 1
+  buildHtml(tdiv):
+    tdiv(class = "kl"):
+      for row in board_rows():
+        tdiv(class = "klrow"):
+          for sw in row:
+            let (r, k) = lay.role(held, sw)
+            case r
+            of KR_HELD:
+              span(class = "klsw held", title = "Footswitch " & $(sw + 1) & ": tap to finish"):
+                text(if label_text(c) != "": label_text(c) else: $(sw + 1))
+            of KR_DOWN:
+              span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": down"):
+                text "▼"
+            of KR_UP:
+              span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": up"):
+                text "▲"
+            of KR_KNOB:
+              span(class = "klsw knob", title = "Footswitch " & $(sw + 1) & ": " & names[k]):
+                text knob_label(names[k], label_chars())
+            else:
+              span(class = "klsw")
+    if lay.down < 0:
+      hint("Hold it for two seconds, then turn the encoder; push it for the next knob. This board has no two switches free at the end of a row for arrows.")
+    else:
+      hint("Hold it for two seconds: ▼ ▲ change the value (hold one to go faster)" &
+           (if lay.knobs.len > 0: ", the switches with knob names pick the knob" elif names.len > 1: "; push the encoder for the next knob (no room for a switch each)" else: "") &
+           ". Tap it again to finish; 10 s without a press finishes too. The encoder works as well.")
+
 proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
   ## Which knobs holding the switch edits with the encoder: up to three, of
   ## the gear it acts on.
@@ -1532,7 +1567,7 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
     else:
       tdiv(class = "adds"):
         for (g, k, words) in options: edit_knob_box(s, g, k, words, chosen(g, k), now.len >= 3)
-      hint("Hold the switch for two seconds, then turn the encoder; push it for the next knob.")
+      if now.len > 0: knob_layout_view(s, c)
 
 proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
   buildHtml(button(class = if mode == now: "on" else: "")):

@@ -7,6 +7,8 @@ import ../../../src/icaptain/rules/[document, program]
 import ../../../src/icaptain/[config_io, boards, rig]
 import ../../../src/icaptain/models/config
 import ./model
+from ../../../src/icaptain/models/board import switch_rows
+from ../../../src/icaptain/rules/knob_edit import KnobLayout, knob_layout
 
 type Upload* = object
   error*: string           ## "" when it went through
@@ -40,6 +42,15 @@ proc label_chars*(): int =
   ## How much of a switch's label the pedal shows: its board's (the STD10's
   ## until the editor reads a connected pedal's).
   DEFAULT_BOARD.display.label_chars
+
+proc board_rows*(): seq[seq[int]] =
+  ## The board's switches by row (0-based), the furthest row first.
+  DEFAULT_BOARD.switch_rows
+
+proc knob_layout_for*(sw, knobs: int): KnobLayout =
+  ## Which switches step and pick knobs while switch `sw` (1-based) edits
+  ## `knobs` knobs (`rules/knob_edit`).
+  knob_layout(board_rows(), sw - 1, knobs)
 
 proc has_screen*(): bool =
   ## The board has a screen (a home-built pedal may have only LEDs).

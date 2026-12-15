@@ -261,3 +261,9 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 .msgs{display:flex;flex-direction:column;gap:4px;margin:6px 0}
 .msgs .btn.small{align-self:flex-start}
+.kl{display:flex;flex-direction:column;gap:4px;margin:10px 0 6px;max-width:300px}
+.klrow{display:flex;gap:4px}
+.klsw{flex:1;min-width:0;height:28px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--dim);overflow:hidden;white-space:nowrap}
+.klsw.arrow{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.klsw.knob{border-color:var(--accent);color:var(--accent)}
+.klsw.held{border:1px dashed var(--accent);color:var(--ink)}

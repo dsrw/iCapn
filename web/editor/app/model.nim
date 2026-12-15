@@ -12,6 +12,7 @@
 import std/[json, strutils, sets, tables, sequtils]
 import ../../../src/icaptain/models/palette
 from ../../../src/icaptain/models/config import default_palette
+from ../../../src/icaptain/rules/knob_edit import fit_name
 
 const
   DefaultLit* = 12
@@ -1327,6 +1328,18 @@ proc step_problems(d: JsonNode, xs: JsonNode, what, prefix: string, acc: var seq
     for (key, b) in a.branches:
       d.step_problems(b, what, here & ", " & d.branch_name(a, key), acc)
 
+proc knob_label*(name: string, label_chars: int): string =
+  ## A knob's name as its switch shows it while editing: capitals, as much as
+  ## fits (counted in characters; the pedal measures the text, so a wide
+  ## name may come out a little shorter there).
+  fit_name(name, label_chars, proc (s: string): int = s.len)
+
+proc edit_knob_names*(d: JsonNode, c: JsonNode): seq[string] =
+  ## The names of the knobs holding the switch edits, in order.
+  for e in d.edit_knobs(c):
+    let g = d.gear(e{"gear"}.get_str)
+    result.add g.knob(e{"knob"}.get_str).name_of(e{"knob"}.get_str("?"))
+
 proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
   ## What keeps parts of the document from reaching the pedal (and, given
   ## how much of a label the pedal shows, labels it would cut short).
@@ -1337,6 +1350,17 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
     let what = d.describe(c)
     if label_chars > 0 and c{"label"}.get_str.len > label_chars:
       result.add Problem(what: what, text: "Its label is longer than the pedal shows (" & $label_chars & " characters).")
+    if label_chars > 0 and c{"kind"}.get_str == "switch" and not c.momentary:
+      let names = d.edit_knob_names(c)
+      if names.len >= 2:                       # a switch per knob, labelled with its name
+        block same:
+          for a in 0 ..< names.len:
+            for b in a + 1 ..< names.len:
+              let la = knob_label(names[a], label_chars)
+              if la == knob_label(names[b], label_chars):
+                result.add Problem(what: what, text: "Holding it, " & names[a] & " and " & names[b] &
+                  " both show as " & la & " on the pedal: rename one of the knobs.")
+                break same
     d.step_problems(c{"on"}{"press"}, what, "", result)
     for k, a in c{"on"}{"press"}.get_elems:
       if c.momentary and d.step_missing(a) == "" and a.step_kind notin MomentaryKinds:

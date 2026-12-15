@@ -366,6 +366,25 @@ suite "conditions":
     for c in playable(d)["controls"]:
       if c{"index"}.get_int == 5: check c{"light"} == nil
 
+suite "editing knobs from the footswitches":
+  test "a knob's switch shows as much of its name as fits, in whole words":
+    check knob_label("Low cut", 4) == "LOW" and knob_label("Feedback", 4) == "FEED" and knob_label("Mix", 4) == "MIX"
+
+  test "two knobs that would show the same are a problem":
+    var d = example("band-rig")
+    let delay = d["gear"]["delay"]
+    check d.problems(4).len == d.problems(0).len             # Mix and Time: told apart
+    delay["knobs"][0]["name"] = %"Mid low"
+    delay["knobs"][1]["name"] = %"Mid high"
+    check d.problems(4).any_it(it.text == "Holding it, Mid low and Mid high both show as MID on the pedal: rename one of the knobs.")
+    check not d.problems(0).any_it("both show as" in it.text)  # (no board: nothing to check)
+
+  test "where the arrows and knob switches are on the board":
+    let l = knob_layout_for(10, 3)
+    check l.down == 5 and l.up == 6 and l.knobs == @[0, 1, 2]
+    check knob_layout_for(3, 2).knobs == @[6, 7]
+    check board_rows().len == 2
+
 suite "start steps":
   test "an unfinished start step is left out, as a control's is":
     var d = example("band-rig")
