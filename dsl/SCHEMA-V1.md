@@ -48,8 +48,8 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
   "on_midi":  [ /* inbound handlers; not in the editor's first build */ ],
   "snapshots":[ /* user scenes: store / recall (§7) */ ],
   "edit_knobs": { "hold_ms": 2000 },  /* how long a hold starts editing knobs (§5) */
-  "display":  { "switches": true, "status": "always", "log_midi": "both" }, /* the home screen */
-  "palette":  [ { "hex": "FF2B2B", "level": 10 }, ... ],  /* colour n is entry n; none: the default */
+  "display":  { "switches": true, "status": "always", "log_midi": "both", "unlit": 10 }, /* screen, lights */
+  "palette":  [ "FF2B2B", ... ],  /* colour n is entry n; none: the default */
   "editor":   { /* the editor's own notes; never lowered (§5a): `id`, the rig's own */ }
 }
 ```
@@ -62,14 +62,18 @@ rig brings its screen with it:
   changes. Editing a knob and changing page always show; a knob moving shows
   for about 1.5 s, a page change for about 2 s;
 - `log_midi`: which MIDI the log shows (`"both"`, the default, `"out"`,
-  `"in"` or `"none"`, the pedal's own four).
+  `"in"` or `"none"`, the pedal's own four);
+- `unlit`: how bright a switch's colour is unlit, 0..100 percent (10 when
+  left out), unless its light says otherwise (the pedal's Display
+  "Unlit switches").
 
 An upload writes them to `system.json` and `merge` reads them back.
 
 `palette` is the rig's: the lights are palette numbers, and pedals don't share
-a palette, so a rig brings its own (palette.json's `colors`: a full-brightness
-`hex` and a `level`, 0 off to 10 full). Without one, the rig uses the default
-palette, never whatever the pedal had. `merge` writes the pedal's palette into
+a palette, so a rig brings its own (palette.json's `colors`: each an "RRGGBB"
+hue at full brightness; how bright is the light's). Without one, the rig uses
+the default palette (1 red, 2 orange, 3 yellow, 4 green, 5 teal, 6 blue,
+7 purple, 8 white), never whatever the pedal had. `merge` writes the pedal's palette into
 the document unless it's the default. The pedal's own settings (brightness,
 wireless, MIDI thru) aren't in the document, and neither is a jack's
 calibration: it fits the expression pedal plugged in, so an upload keeps the
@@ -198,7 +202,7 @@ has the names (the pedal says "Reverb on").
 ```jsonc
 { "kind": "switch", "index": 1, "label": "DRV",
   "on": { "press": [ { "op": "toggle", "gear": "drive" } ] },
-  "light": { "when": { "on": "drive" }, "lit": 10, "unlit": 2 } }
+  "light": { "when": { "on": "drive" }, "colour": 2 } }
 ```
 
 - **`label`** (switches): what the home screen shows under the switch, a
@@ -211,18 +215,23 @@ has the names (the pedal says "Reverb on").
   when the push is let go, and its `release` follows at once); expression
   `change`, and `press` / `release` when a switch is plugged into the jack.
 - **`light`** (switches): the editor's form of a reactive colour.
-  - `{"when": expr, "lit": c, "unlit": c}`: lit while `expr` is true.
-  - `{"by": {"option": "looper"}, "colours": {"recording": c, ...}, "labels": {...}, "else": c}`:
+  - `{"when": expr, "colour": n, "level": l, "unlit": u}`: lit while `expr` is
+    true, in palette colour `n` at `l`% (100 when left out). Unlit, `u` is
+    `"off"` (dark), or `{"colour": m, "level": k}` (either left out: the
+    lit colour, the rig's `display.unlit`); without `unlit`, the same colour
+    at the rig's unlit brightness.
+  - `{"while": "down", "colour": n, ...}`: the same, lit while pressed.
+  - `{"by": {"option": "looper"}, "colours": {"recording": s, ...}, "labels": {...}, "else": s}`:
     one colour (and label) per option of a gear. An option's colour can
-    instead be `{"when": expr, "lit": c, "unlit": c}`: lit while `expr` holds
+    instead be `{"when": expr, "colour": n, ...}`: lit while `expr` holds
     (switch 10 of `examples/loop-modes.json`: lit while the current mode's
-    set is on). Options it doesn't list are `else`.
-  - `{"while": "down", "lit": c, "unlit": c}`: lit while pressed.
-  - `c`: always that colour.
+    set is on). Options it doesn't list are `else` (dark when left out).
+  - `s`: always that colour.
 
-  Colours are palette indices (1..126, what the pedal stores and shows).
-  The reactive `color` / `label` / `blink` expressions of v0.2 stay as the
-  general form; `light` compiles to them. With neither, the switch is dark.
+  A colour `s` on its own is a palette number (1..126, at full brightness),
+  `"off"`, or `{"colour": n, "level": l}`. The reactive `color` / `label` /
+  `blink` expressions of v0.2 stay as the general form (their colours the
+  same `s`); `light` compiles to them. With neither, the switch is dark.
 - **Encoder**: `"turn"` is one of
   - `"midi"` with `"knob": {"gear": g, "knob": k}` and an optional
     `"range": [min, max]`: each detent moves the knob one step, clamped, from
@@ -272,6 +281,8 @@ What the pedal's menus set, in the document's terms:
 | feedback auto | the switch's `light` following its gear |
 | feedback MIDI | that, and the gear `follows` |
 | feedback off | no `light` |
+| a switch's colour, lit and unlit | its `light`'s `colour`, `level` and `unlit` (rig / off / a % / another colour) |
+| Display's "Unlit switches" | `display.unlit` |
 | the push's or an expression switch's feedback | its gear `follows` (MIDI) or not (off) |
 | the encoder's feedback | its knob's gear `follows` |
 | the push momentary / toggle | `press` turning gear on and `release` off / `press` toggling it |
@@ -290,7 +301,7 @@ pedal moving different knobs of one gear are both standard.) What the pedal
 has and the document can't say yet rides along in `"pedal": {...}` on the
 control: a switch in pad mode (FIRMWARE-CHANGES.md 30). What the document
 leaves out because it does nothing (a
-disabled switch's or push's CC, a switch's colours with no light, a switch's
+disabled switch's or push's CC, a switch's colour with no light, a switch's
 CC when it's turned off) stays as the pedal has it. The pedal's records have
 no names: a switch's `label` is its record's `label`.
 
@@ -307,7 +318,7 @@ on/off (CC, values, messages) find the gear with that `on_off` and `follows`
 "controls": [
   { "kind": "switch", "index": 1, "page": "main", "on": { "press": [ { "op": "toggle", "gear": "drive" } ] } },
   { "kind": "switch", "index": 1, "page": "fx",   "on": { "press": [ { "op": "toggle", "gear": "delay" } ] } },
-  { "kind": "switch", "index": 10, "on": { "press": [ { "op": "page", "to": "next" } ] }, "light": 16 }
+  { "kind": "switch", "index": 10, "on": { "press": [ { "op": "page", "to": "next" } ] }, "light": 8 }
 ]
 ```
 
@@ -407,8 +418,10 @@ program format and the runtime don't change:
   same;
 - gear that `follows` adds `on_midi` handlers (before the document's own)
   that `set` its memories from the incoming value, sending nothing;
-- palette indices become the default palette's colours (models/config.nim
-  `default_palette`) until the program carries indices itself.
+- palette numbers become the rig's palette colours (the default's without
+  one), at their brightness: `"RRGGBB"` at full, `"RRGGBB/NN"` at NN% (the
+  program's colour is `0xRRGGBB | (100 - NN) << 24`, `palette.pack_look`);
+  an unlit with no level takes the rig's `display.unlit`.
 
 `split` (rules/document) stores the document minus its standard controls as
 the source and compiles the lowered result, stamped with the source's hash.
@@ -451,7 +464,8 @@ two deep; a light can be lit while one condition holds.
 
 Approved 2026-12-14: colours are palette indices (the document stores what the
 pedal stores; `fm_eval` still reads colour families, from the lowered
-colours); `turns_on` for one-at-a-time effects; one gear per device and
+colours at their brightness). Approved 2026-12-15: the palette is hues only,
+and a light says how bright (lit 100%, unlit the rig's 10% unless it says); `turns_on` for one-at-a-time effects; one gear per device and
 channel for raw CCs (`midi<n>`, "MIDI ch n", in `expand()`); a group
 `cycle`'s place is kept per control; nothing is sent at power-on unless
 `start` says so.

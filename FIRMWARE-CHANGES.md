@@ -215,8 +215,9 @@ something the editor models (or leave the pedal), until `pedal` is gone:
 26. **A switch's feedback** (auto, MIDI, off). Done. Auto is the light
    following its gear; MIDI is that and the gear `follows` (7); off is no
    light. The push's, an expression switch's and the encoder's feedback are
-   their gear's `follows`. A switch with MIDI feedback still shows another
-   value (1..126) as that palette colour; the program doesn't.
+   their gear's `follows`. (A switch with MIDI feedback used to show another
+   value, 1..126, as that palette colour; that's gone (34): colour from MIDI
+   will be a rig pattern, not built in.)
 27. **A CC turned off, and custom on/off messages.** Done. Gear's `on_off`
    has `send_on` and `send_off` lists, sent after the CC, and its `cc` is
    optional. The switch's CC channel "disabled" is an `on_off` with no `cc`;
@@ -282,12 +283,26 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    moves during this editing (past the jack's usual deadband); starting to
    edit never applies where the pedal rests, so an untouched pedal doesn't
    matter. Moving it counts as input for the 10 s timeout.
+34. **Colours: the palette is hues; brightness is where a colour is used.**
+   Done. A palette entry is a colour at full brightness (no level), numbered
+   1..126 as before; there's no black entry (0 is "none", dark is brightness
+   0). A switch has one colour: lit at 100% (or its own lit %), unlit the
+   same colour at the rig's unlit brightness (Display → "Unlit switches",
+   default 10%, part of the rig and its fingerprint), unless the switch says
+   off, its own %, or another colour (at a %). Very low levels keep the
+   floor that stops a faint colour going dark. The switch record is `color`,
+   `lit_level`, `unlit_color`, `unlit_level` (-1 = the rig's); its menu is
+   Color, Lit, Unlit (rig / off / a %), Unlit color. Program colours carry a
+   brightness (format 8: `0xRRGGBB | (100 - level) << 24`, `"RRGGBB/NN"` in a
+   tree); lights take `colour` / `level` / `unlit` (SCHEMA-V1.md). Incoming
+   CC values other than a switch's on and off values no longer set its
+   colour: colour from MIDI will be a rig pattern, not a built-in.
 
 Round-trips: labels (14, 15), switches (mode, CC channel and CC, on and off
-values, the extra message, feedback, colours), the encoder (range, use,
+values, the extra message, feedback, colour, lit and unlit), the encoder (range, use,
 feedback), the push, expression pedals, the palette (inserting or deleting a
 colour renumbers the lights, which `merge` reads as they are), Make standard,
-the screen settings. test_all's "set on the pedal, read into the editor,
+the screen settings (unlit brightness among them). test_all's "set on the pedal, read into the editor,
 sent back unchanged" holds each menu action to it. What `merge` still puts
 in `pedal`: a switch in pad mode (30), nothing else. Round-trips also cover
 the encoder's start and relative mode (28), an expression pedal's heel and

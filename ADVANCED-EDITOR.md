@@ -216,9 +216,7 @@ incoming CC on its number setting that memory when its light follows MIDI, and
 a light that follows the memory in its palette colours. After every step edit
 the switch is checked the other way (`settle`): if its steps rewrite back into
 exactly the same steps, and nothing else uses its memory, it's standard again,
-so taking the extra steps out undoes it. In practice the rewrite differs in
-one place: a standard switch whose light follows MIDI takes a middle value
-(1–126) as a palette colour, where the steps only tell on from off.
+so taking the extra steps out undoes it.
 
 ## Play
 

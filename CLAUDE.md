@@ -70,11 +70,13 @@ Two layers (see memory `icaptain-binding-layers`):
   interactive UI spec. Both predate much of the implementation: useful for
   intent, but check the code before trusting a detail. Don't cite `SPEC §n` in
   human-facing docs.
-- **Palette indexing:** an index is the displayed number *and* the CC value
-  (1..126); entry #1 defaults to off/black. (The UI prototype used a 0-based
-  array displaying `i+1`; its values were translated +1.) See `models/palette.nim`.
-- **Off colours:** dim/off colours are floored so they stay visibly coloured,
-  except true black (all zero), which is a deliberate "LED off".
+- **Palette:** colours only (hues at full brightness), numbered 1..126 as shown;
+  0 is "none" and there's no black entry. Brightness is where a colour is used:
+  a switch lit at 100%, unlit at the rig's unlit brightness (10% default)
+  unless it says (`Shade`, `models/palette.nim`). (The UI prototype used a
+  0-based array displaying `i+1`.)
+- **Dim colours:** low brightnesses are floored so they stay visibly coloured
+  (LED and screen), except brightness 0, a deliberate "LED off".
 - **Board pins:** in a board descriptor, `-1` = `TBD_PIN` (not yet probed, treated
   as unwired) and `-2` = `NO_PIN` (feature absent); the HAL no-ops both.
   `config_io.load_board_override` parses a `board.json`, but nothing loads one on

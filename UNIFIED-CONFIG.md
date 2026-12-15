@@ -41,9 +41,15 @@ the gear again, or makes it.
               "send_on": [{ "pc": 4 }] },          "on_value": 100,
   "follows": true } },                             "on_messages": [{ "type": "pc", "channel": 2, "data1": 4 }],
 { "kind": "switch", "index": 1, "label": "DRV",    "feedback_mode": "midi",
-  "on": { "press": [{ "op": "toggle", "gear": "drive" }] },   "on_color": 12, "off_color": 1 }
-  "light": { "when": { "on": "drive" }, "lit": 12, "unlit": 1 } }
+  "on": { "press": [{ "op": "toggle", "gear": "drive" }] },   "color": 4, "unlit_level": 0 }
+  "light": { "when": { "on": "drive" }, "colour": 4, "unlit": "off" } }
 ```
+
+A switch's record has one `color` (a palette number), lit at `lit_level`%
+(100 when left out) and unlit as `unlit_color` (0 or left out: `color`) at
+`unlit_level`% (-1 or left out: the rig's, `system.json`'s `unlit_level`,
+the document's `display.unlit`; 0: dark). The light's `level` and `unlit`
+say the same (SCHEMA-V1.md).
 
 **Advanced control:** today's DSL control, with `id`, `on` handlers, and the
 reactive `color` / `label` / `blink` expressions.

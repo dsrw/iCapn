@@ -169,12 +169,12 @@ Tagged by `kind`:
 
 **Standard controls.** A control with a standard `mode` and no handlers, reactive outputs or params
 is *standard*: it's written as its `controls.json` record (`kind`, `index`, `name`, `short`, `mode`,
-`channel`, `cc`, `on_color`, …) and runs on the pedal's config engine, where the pedal's own settings
+`channel`, `cc`, `color`, …) and runs on the pedal's config engine, where the pedal's own settings
 can edit it. Everything else is *advanced* and runs as the compiled program. A whole-pedal document
 mixes both; `rules/document` splits it for the pedal and merges it back (see `UNIFIED-CONFIG.md`).
 ```jsonc
 { "kind":"switch", "index":1, "name":"Drive", "short":"DRV", "mode":"toggle", "cc":20,
-  "feedback_mode":"auto", "on_color":10, "off_color":2 }
+  "feedback_mode":"auto", "color":2, "unlit_level":0 }
 ```
 Standard modes: switch `momentary|toggle|pad|disabled`, encoder `absolute|relative`, expression
 `continuous|momentary|toggle`. Any control may also carry `name` and `short` (≤ 4 characters, for the
@@ -273,9 +273,10 @@ tagged object below.
 | concat | `{"concat":[a,b,...]}` | string (labels) |
 | script-expr | `{"script":{"lang":"...","src":"..."}}` | **STUB, off required path** |
 
-Colors are `"RRGGBB"` strings (SPEC §7 palette convention); the runtime maps/approximates to the
-nearest palette entry. Common color words may be accepted as aliases by the authoring layer but the
-canonical tree stores hex.
+Colors are `"RRGGBB"` strings at full brightness, or `"RRGGBB/NN"` at NN% (the program's colour is
+`0xRRGGBB | (100 - NN) << 24`; the LED gamma-corrects the hue, then dims it, keeping a faint colour
+lit). Common color words may be accepted as aliases by the authoring layer but the canonical tree
+stores hex.
 
 ---
 
