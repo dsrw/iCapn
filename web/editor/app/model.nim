@@ -55,13 +55,20 @@ proc palette_json(p: Palette): JsonNode =
   for c in p.colors: result.add %c.to_hex
 
 proc hex_of*(d: JsonNode, index: int): string =
-  ## A palette colour as the pedal's screen shows it, "#rrggbb".
-  "#" & d.palette_of.swatch_color(index).to_hex
+  ## A palette colour, "#rrggbb" (the pedal's own maths, without the screen's
+  ## blue lift: a browser shows blue as it is).
+  "#" & d.palette_of.hue(index).to_hex
 
 proc shade_hex*(d: JsonNode, index, level: int): string =
-  ## A colour at a brightness as the pedal's screen shows it (an unlit
-  ## switch stays visibly coloured), "#rrggbb".
-  "#" & d.palette_of.screen_of(shade(index, level)).to_hex
+  ## A colour at a brightness as the pedal draws it (palette.shown_of: an
+  ## unlit switch stays visibly coloured), "#rrggbb".
+  "#" & d.palette_of.shown_of(shade(index, level)).to_hex
+
+proc led_hex*(led: string): string =
+  ## An LED's output ("#rrggbb", from the simulator) as the LED looks
+  ## (palette.led_seen).
+  if led.len != 7: return ""
+  "#" & rgb_color(parse_hex_int(led[1 .. ^1])).led_seen.to_hex
 
 proc base_hex*(d: JsonNode, index: int): string = "#" & d.palette_of.hue(index).to_hex
 proc colours*(d: JsonNode): int = d.palette_of.count

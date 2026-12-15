@@ -174,6 +174,22 @@ const LedGamma = block:
     t[v] = uint8((7 * g2 + 3 * g3) div 10)  # ~gamma 2.3
   t
 
+const LedSeen = block:
+  ## The inverse of LedGamma: an LED's output back to the colour it shows, so a
+  ## picture of the LEDs (the editor's pedal) reads as they look, not as dark as
+  ## their duty cycle.
+  var t: array[256, uint8]
+  var x = 0
+  for o in 0 .. 255:
+    while x < 255 and int(LedGamma[x + 1]) <= o: inc x
+    t[o] = uint8(x)
+  t
+
+proc led_seen*(c: Color): Color =
+  ## How an LED output (`led_of`, scaled by the pedal's brightness) looks, as
+  ## a colour to draw: the LED gamma undone. The blue trim is left in.
+  Color(r: LedSeen[int(c.r)], g: LedSeen[int(c.g)], b: LedSeen[int(c.b)])
+
 const LED_BLUE_TRIM = 3   # 0..10: saturation-aware blue trim strength (3 = 30%)
 
 proc led_correct*(self: Color): Color =
@@ -239,11 +255,22 @@ const BlueLift = block:
 proc lift_blue(c: Color): Color =
   Color(r: c.r, g: c.g, b: BlueLift[int(c.b)])
 
-proc screen_of*(base: Color, level: int): Color =
-  ## How the screen draws a colour at a brightness.
+proc shown_of*(base: Color, level: int): Color =
+  ## A colour at a brightness as it's drawn: dimmed modestly and floored well
+  ## above black. The screen adds its blue lift (`screen_of`); the editor
+  ## draws this as it is.
   if base.is_black or level <= 0: return OFF
-  if level >= FullLevel: return lift_blue(base)
-  lift_blue(scale_linear(base, SCREEN_FLOOR_PCT + (SCREEN_TOP_PCT - SCREEN_FLOOR_PCT) * level div 100))
+  if level >= FullLevel: return base
+  scale_linear(base, SCREEN_FLOOR_PCT + (SCREEN_TOP_PCT - SCREEN_FLOOR_PCT) * level div 100)
+
+proc shown_of*(self: Palette, s: Shade): Color =
+  if s.dark: OFF else: shown_of(self.hue(s.color), s.level)
+
+proc screen_of*(base: Color, level: int): Color =
+  ## How the screen draws a colour at a brightness: `shown_of` with the LCD's
+  ## blue lift.
+  let c = shown_of(base, level)
+  if c.is_black: OFF else: lift_blue(c)
 
 proc screen_of*(self: Palette, s: Shade): Color =
   if s.dark: OFF else: screen_of(self.hue(s.color), s.level)

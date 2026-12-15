@@ -120,6 +120,8 @@ proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
 proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
   importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch(() => {}))(#, #, #, #)".}
 proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch(() => {}))(#)".}
+proc link_full_brightness(s: JsSim) {.
+  importjs: "((s) => s.link && s.link.writeSettings({brightness: 100}).catch(() => {}))(#)".}
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch(() => {}))(#, #)".}
 proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
   importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.value ?? 0)).catch(() => {}))(#, #)".}
@@ -471,6 +473,7 @@ proc restart_sim() =
     if any: redraw(), bytes, cstring(up.config))
   sim.boot_fast()
   sim.start()
+  sim.link_full_brightness()      # the pedal's own dimming isn't the rig's: show colours as they are
   sim_states = program_states(up.program)
   sim.link_subscribe(pedal_event)
 
@@ -908,23 +911,17 @@ proc group_pill(id: string, rel: seq[(string, string)]): VNode =
     text doc.group(id).name_of(id)
     proc onclick(ev: Event, n: VNode) = click_item("group", id)
 
-proc led_glow(hex: string): string =
-  ## A ring's colour from the LED's "#rrggbb", the way web/pedal shows it:
-  ## the hue at full saturation, at a level that undoes the LED's gamma, so a
-  ## dim colour reads as a faint glow of that colour rather than black.
-  if hex.len != 7: return "--c:#111;--g:0"
-  let v = parse_hex_int(hex[1 .. ^1])
-  let (r, g, b) = (v shr 16, (v shr 8) and 255, v and 255)
-  let m = max(r, max(g, b))
-  if m == 0: return "--c:#111;--g:0"
-  let lvl = min(1.0, 0.12 + 0.88 * pow(m / 255, 1 / 2.3))
-  proc ch(x: int): string = to_hex(int(float(x * 255 div m) * lvl), 2)
-  "--c:#" & ch(r) & ch(g) & ch(b) & ";--g:" & (if lvl > 0.8: "1" else: "0")
+proc led_glow(seen: string): string =
+  ## A ring's colour, "#rrggbb" as it looks, glowing when it's bright.
+  if seen.len != 7 or seen == "#000000": return "--c:#111;--g:0"
+  let v = parse_hex_int(seen[1 .. ^1])
+  let m = max(v shr 16, max((v shr 8) and 255, v and 255))
+  "--c:" & seen & ";--g:" & (if m > 200: "1" else: "0")
 
 proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(sw_slot(i), cur_page())
   let shared = doc.shared(sw_slot(i))
-  var colour = leds[i - 1]
+  var colour = led_hex(leds[i - 1])                       # the simulator's LED, as it looks
   if colour == "" and c != nil and c{"light"} != nil:     # unlit (an always-lit one: lit)
     let k = light_colours(c)
     if doc.light_mode(c) == "always": colour = doc.shade_hex(k.colour, k.level)

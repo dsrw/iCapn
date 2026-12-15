@@ -19494,32 +19494,32 @@ function scale_floored_u0__OOZOOZsrcZicaptainZmodelsZpalette(c_p0, pct_p1) {
 }
 
 function led_correct_u0__OOZOOZsrcZicaptainZmodelsZpalette(self_p0) {
-  var result_1476395366 = ({r: 0, g: 0, b: 0});
+  var result_1476395388 = ({r: 0, g: 0, b: 0});
 
-    var r_1476395367 = ((LedGamma_1476395362[chckIndx(((self_p0.r) | 0), 0, (LedGamma_1476395362).length - 1)]) | 0);
-    var g_1476395368 = ((LedGamma_1476395362[chckIndx(((self_p0.g) | 0), 0, (LedGamma_1476395362).length - 1)]) | 0);
-    var b_1476395369 = ((LedGamma_1476395362[chckIndx(((self_p0.b) | 0), 0, (LedGamma_1476395362).length - 1)]) | 0);
-    var m_1476395370 = nimMin(r_1476395367, nimMin(g_1476395368, b_1476395369));
-    b_1476395369 = addInt(m_1476395370, divInt(mulInt(subInt(b_1476395369, m_1476395370), 7), 10));
-    result_1476395366 = nimCopy(result_1476395366, {r: Number(BigInt.asUintN(8, BigInt(r_1476395367))), g: Number(BigInt.asUintN(8, BigInt(g_1476395368))), b: Number(BigInt.asUintN(8, BigInt(b_1476395369)))}, NTI1476395011);
+    var r_1476395389 = ((LedGamma_1476395362[chckIndx(((self_p0.r) | 0), 0, (LedGamma_1476395362).length - 1)]) | 0);
+    var g_1476395390 = ((LedGamma_1476395362[chckIndx(((self_p0.g) | 0), 0, (LedGamma_1476395362).length - 1)]) | 0);
+    var b_1476395391 = ((LedGamma_1476395362[chckIndx(((self_p0.b) | 0), 0, (LedGamma_1476395362).length - 1)]) | 0);
+    var m_1476395392 = nimMin(r_1476395389, nimMin(g_1476395390, b_1476395391));
+    b_1476395391 = addInt(m_1476395392, divInt(mulInt(subInt(b_1476395391, m_1476395392), 7), 10));
+    result_1476395388 = nimCopy(result_1476395388, {r: Number(BigInt.asUintN(8, BigInt(r_1476395389))), g: Number(BigInt.asUintN(8, BigInt(g_1476395390))), b: Number(BigInt.asUintN(8, BigInt(b_1476395391)))}, NTI1476395011);
 
-  return result_1476395366;
+  return result_1476395388;
 
 }
 
 function led_of_u0__OOZOOZsrcZicaptainZmodelsZpalette(base_p0, level_p1) {
-  var result_1476395374 = ({r: 0, g: 0, b: 0});
+  var result_1476395396 = ({r: 0, g: 0, b: 0});
 
   BeforeRet: {
     if ((is_black_u0__OOZOOZsrcZicaptainZmodelsZpalette(base_p0) || (level_p1 <= 0))) {
-    result_1476395374 = nimCopy(result_1476395374, OFF_1476395020, NTI1476395011);
+    result_1476395396 = nimCopy(result_1476395396, OFF_1476395020, NTI1476395011);
     break BeforeRet;
     }
     
-    result_1476395374 = nimCopy(result_1476395374, scale_floored_u0__OOZOOZsrcZicaptainZmodelsZpalette(led_correct_u0__OOZOOZsrcZicaptainZmodelsZpalette(base_p0), level_p1), NTI1476395011);
+    result_1476395396 = nimCopy(result_1476395396, scale_floored_u0__OOZOOZsrcZicaptainZmodelsZpalette(led_correct_u0__OOZOOZsrcZicaptainZmodelsZpalette(base_p0), level_p1), NTI1476395011);
   };
 
-  return result_1476395374;
+  return result_1476395396;
 
 }
 
@@ -19533,11 +19533,11 @@ function rgb_color_u0__OOZOOZsrcZicaptainZmodelsZpalette(v_p0) {
 }
 
 function led_of_look_u0__OOZOOZsrcZicaptainZmodelsZpalette(v_p0) {
-  var result_1476395381 = ({r: 0, g: 0, b: 0});
+  var result_1476395403 = ({r: 0, g: 0, b: 0});
 
-    result_1476395381 = nimCopy(result_1476395381, led_of_u0__OOZOOZsrcZicaptainZmodelsZpalette(rgb_color_u0__OOZOOZsrcZicaptainZmodelsZpalette(v_p0), look_level_u0__OOZOOZsrcZicaptainZmodelsZpalette(v_p0)), NTI1476395011);
+    result_1476395403 = nimCopy(result_1476395403, led_of_u0__OOZOOZsrcZicaptainZmodelsZpalette(rgb_color_u0__OOZOOZsrcZicaptainZmodelsZpalette(v_p0), look_level_u0__OOZOOZsrcZicaptainZmodelsZpalette(v_p0)), NTI1476395011);
 
-  return result_1476395381;
+  return result_1476395403;
 
 }
 
