@@ -238,9 +238,11 @@ ordinary steps, which can then be seen and edited like any others.
     time of its own: the `{"held"}` condition, timer-based).
 
   Depending on takes a list (gear's or a Memory's), or the page.
-- **Memories** are gear that sends nothing (`"memory": true`, SCHEMA-V1 §4),
-  among the gear with a dashed outline. "+ Gear" offers Gear or A Memory;
-  a gear's panel can turn it into the other ("It is"). A Memory keeps any
+- **Memories** are gear that sends nothing (no MIDI channel, SCHEMA-V1 §4),
+  among the gear with a dashed outline. "+ Gear" just adds gear; its MIDI
+  channel menu has "None (memory)" at the top, which makes it a Memory (its
+  MIDI, Follows and actions go; undo brings them back), and a channel makes
+  it gear again; "Memory" in "What is it?" does the same. A Memory keeps any
   number of "Yes or no", "One of a list" (named options) and "A number"
   (from–to), each with a start. Groups set them as they set gear.
 
@@ -256,6 +258,18 @@ sets each part, or leaves it ("Leave"). Templates include Overloud TH-U, with
 its default MIDI: presets by PC (the first bank's, 1–8), scenes A–D on CCs
 20–23, eight effects on CCs 33–40, the volume pedal and output level, and
 preset, bank and looper actions.
+
+**Built (2026-12-15, later): rows and opened chips.** With two or more
+toggles or lists, each is one row (a toggle: name, CC, On, Off, ⋯, ✕; a
+list: name, how it picks, its options' count, which opens them); ⋯ opens the
+rest (its own messages, "On when the pedal starts"), and stays open on a
+toggle that uses any of it. "Open all" opens a kind's rows. Knobs were
+already a row each. A chip that can't show every part (+3, +19) has ▸: opened,
+it takes the gear's row, every part in columns (each toggle's light and name,
+each list's choice, each knob's name and value), live in Play; ▾ closes it.
+Which are open is kept per rig in the browser. A knob with no CC is a number
+on any gear (any range, always known); a blank CC makes one. Gear has no
+"Sends to": everything goes everywhere (FIRMWARE-CHANGES 42).
 - **Pedal settings** has:
   - the rig's hold time;
   - "The rig's own steps": When the pedal starts, When anything is touched,

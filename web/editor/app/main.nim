@@ -18,6 +18,7 @@ const
   SimHiddenKey = "icapn-sim-hidden"  ## "0" once the pedal's screen is shown; hidden otherwise
   RigsKey = "icapn-rigs"            ## {"current": id, "order": [ids, last opened first]}
   RigKey = "icapn-rig:"             ## & id: a rig
+  ChipsKey = "icapn-chips:"         ## & rig id: its gear whose chips are opened, "id,id"
   ExampleDocs = [
     ("band-rig", "Band rig: three pages", static_read("../../../dsl/examples/band-rig.json")),
     ("demo-pedal", "Helix demo", static_read("../../../dsl/examples/demo-pedal.json")),
@@ -202,6 +203,8 @@ var
   up: Upload                ## what the simulator boots with, or why it can't
   probs: seq[Problem]
   open_menu = ""            ## "name" | "problems" | ""
+  open_rows: seq[string]    ## gear's compact rows opened with ⋯: "gear/part"
+  open_all: seq[string]     ## a gear's kinds opened with Open all: "gear/toggles"
   sim_closed = true         ## the pedal's screen hidden (kept across reloads; hidden at first)
   sim_repaint = false       ## paint the screen next frame, though the pedal hasn't drawn
   dev = false
@@ -1054,9 +1057,60 @@ const ChipLists = 3
 proc led_icon(on: bool, name: string): VNode =
   buildHtml(italic(class = if on: "led on" else: "led", title = name & (if on: ": on" else: ": off")))
 
+proc stop_click(ev: Event) {.importjs: "((e) => { e.stopPropagation(); e.preventDefault(); })(#)".}
+
+proc opened_chips(): seq[string] =
+  for s in ($storage_get(cstring(ChipsKey & doc.rig_id))).split(','):
+    if s != "": result.add s
+
+proc flip_chip(id: string) =
+  var ids = opened_chips()
+  let k = ids.find(id)
+  if k >= 0: ids.delete k else: ids.add id
+  if ids.len == 0: storage_drop(cstring(ChipsKey & doc.rig_id))
+  else: storage_set(cstring(ChipsKey & doc.rig_id), cstring(ids.join(",")))
+
+proc knob_shown(g: JsonNode, id: string, kn: JsonNode, named: bool): VNode =
+  ## A knob as a chip shows it: one with a CC as a dial, a number as a display.
+  if g.is_number(kn):
+    buildHtml(span(class = "lcd")):
+      if named: em: text kn.name_of("?")
+      text $g_knob.get_or_default(memory_name(id, kn.part_id), part_start(g, kn).get_int)
+  else: knob_icon(g_knob.get_or_default(memory_name(id, kn.part_id), -1), kn.name_of("?"))
+
+proc gear_chip_open(id: string, cls: string): VNode =
+  ## A chip opened: every part, in columns across the gear's row.
+  let g = doc.gear(id)
+  buildHtml(button(class = cls & " open", `data-t` = "gear", `data-id` = id, `data-drag` = "gear")):
+    span(class = "ct"):
+      bold: text g.name_of(id)
+      span(class = "fold", title = "Show less"):
+        text "▾"
+        proc onclick(ev: Event, n: VNode) =
+          stop_click(ev)
+          flip_chip(id)
+    span(class = "all"):
+      for t in g.toggles:
+        span(class = "tg"):
+          led_icon(g_on.get_or_default(memory_name(id, t.part_id)), t.name_of(g.name_of(id)))
+          text t.name_of(g.name_of(id))
+      for l in g.lists:
+        span(class = "lcd"):
+          em: text l.name_of(g.name_of(id))
+          text l.option(g_opt.get_or_default(memory_name(id, l.part_id))).name_of("—")
+      for kn in g.knobs:
+        span(class = "knp"):
+          if g.is_number(kn): knob_shown(g, id, kn, true)
+          else:
+            let v = g_knob.get_or_default(memory_name(id, kn.part_id), -1)
+            knob_icon(v, kn.name_of("?"))
+            text kn.name_of("?") & (if v < 0: "" else: " " & $v)
+    proc onclick(ev: Event, n: VNode) = click_item("gear", id)
+
 proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
   ## Its toggles' LEDs, its lists' displays, its knobs; a part's name only
-  ## when it has two or more of that kind. A Memory's edge is dashed.
+  ## when it has two or more of that kind. A Memory's edge is dashed. One
+  ## that can't show everything has ▸, opening it across the row.
   let g = doc.gear(id)
   let cls = "chip " & item_class("gear", id, rel) & (if g.is_memory: " memory" else: "")
   if g.does_nothing:
@@ -1067,12 +1121,23 @@ proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
   let ts = g.toggles
   let ls = g.lists
   let ks = g.knobs
+  var dials = 0
+  for kn in ks:
+    if not g.is_number(kn): inc dials
+  let hides = ts.len > ChipToggles or ls.len > ChipLists or dials > 4
+  if hides and id in opened_chips(): return gear_chip_open(id, cls)
   let named_lists = ls.len >= 2
   result = buildHtml(button(class = cls, `data-t` = "gear", `data-id` = id, `data-drag` = "gear")):
     span(class = "ct"):
       if ts.len == 1:
         led_icon(g_on.get_or_default(memory_name(id, ts[0].part_id)), ts[0].name_of(g.name_of(id)))
       bold: text g.name_of(id)
+      if hides:
+        span(class = "fold", title = "Show everything"):
+          text "▸"
+          proc onclick(ev: Event, n: VNode) =
+            stop_click(ev)
+            flip_chip(id)
     if ts.len >= 2:
       span(class = "tgs"):
         for k, t in ts:
@@ -1090,17 +1155,17 @@ proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
           text o
     if ls.len > ChipLists:
       small: text "+" & $(ls.len - ChipLists) & " lists"
-    if g.is_memory:
-      for kn in ks:
-        span(class = "lcd"):
-          if ks.len >= 2: em: text kn.name_of("?")
-          text $g_knob.get_or_default(memory_name(id, kn.part_id), part_start(g, kn).get_int)
-    elif ks.len > 0:
+    for kn in ks:
+      if g.is_number(kn): knob_shown(g, id, kn, ks.len >= 2)
+    if dials > 0:
       span(class = "kns"):
-        for k, kn in ks:
-          if k < 4: knob_icon(g_knob.get_or_default(memory_name(id, kn.part_id), -1), kn.name_of("?"))
-        if ks.len > 4:
-          em: text "+" & $(ks.len - 4)
+        var k = 0
+        for kn in ks:
+          if not g.is_number(kn):
+            if k < 4: knob_icon(g_knob.get_or_default(memory_name(id, kn.part_id), -1), kn.name_of("?"))
+            inc k
+        if dials > 4:
+          em: text "+" & $(dials - 4)
     if ts.len == 0 and ls.len == 0 and ks.len == 0:
       small: text $g.actions.len & (if g.actions.len == 1: " action" else: " actions")
     proc onclick(ev: Event, n: VNode) = click_item("gear", id)
@@ -3162,6 +3227,127 @@ proc knob_row(id, kid: string): VNode =
         if v == nil: k.drop "start" else: k["start"] = v))
     td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, kid)))
 
+# --- two or more of a kind: a row each, the rest behind ⋯ ---------------------------------------
+
+proc row_open(id, pid, kind: string): bool =
+  (id & "/" & pid) in open_rows or (id & "/" & kind) in open_all
+
+proc flip(s: var seq[string], key: string) =
+  let k = s.find(key)
+  if k >= 0: s.delete k else: s.add key
+
+proc toggle_extras(t: JsonNode): bool =
+  ## A toggle uses what's behind its ⋯: its row stays open.
+  t{"send_on"} != nil or t{"send_off"} != nil or t{"start"}.get_bool(false)
+
+proc more_button(id, pid: string, held_open: bool): VNode =
+  let shown = held_open or (id & "/" & pid) in open_rows
+  buildHtml(button(class = "btn small more" & (if shown: " on" else: ""),
+                   title = (if held_open: "It uses these, so they stay open" else: "More"),
+                   disabled = held_open)):
+    text "⋯"
+    proc onclick(ev: Event, v: VNode) = open_rows.flip(id & "/" & pid)
+
+proc toggle_row(id, pid: string): VNode =
+  ## One toggle of several: name, CC (blank: none), on and off values; the rest
+  ## (its own messages, how it starts) behind ⋯.
+  let g = doc.gear(id)
+  let t = g.toggle_part(pid)
+  let has_cc = t{"cc"} != nil
+  let used = t.toggle_extras
+  buildHtml(tbody(class = "kindrow")):
+    tr:
+      td: text_in(t.name_of(""), "Toggle name", proc (v: string) =
+        upd_part(id, pid, proc (t: JsonNode) = (if v == "": t.drop "name" else: t["name"] = %v)), "in", g.name_of(id))
+      td(class = "n"): int_box(t{"cc"}, "CC (blank: none)", "none", 0, 127, proc (v: JsonNode) =
+        upd_part(id, pid, proc (t: JsonNode) =
+          if v != nil: t["cc"] = v
+          else:
+            for k in ["cc", "on", "off"]: t.drop k))
+      td(class = "n"):
+        if has_cc: int_box(t{"on"}, "On value (blank: 127)", "127", 0, 127, proc (v: JsonNode) =
+          upd_part(id, pid, proc (t: JsonNode) = (if v == nil: t.drop "on" else: t["on"] = v)))
+      td(class = "n"):
+        if has_cc: int_box(t{"off"}, "Off value (blank: 0)", "0", 0, 127, proc (v: JsonNode) =
+          upd_part(id, pid, proc (t: JsonNode) = (if v == nil: t.drop "off" else: t["off"] = v)))
+      td(class = "c"): more_button(id, pid, used)
+      td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+    if used or row_open(id, pid, Toggles):
+      tr(class = "more"):
+        td(colspan = "6"):
+          tdiv(class = "extras"):
+            msg_list(id, pid, "send_on", "Also sends, when it turns on")
+            msg_list(id, pid, "send_off", "Also sends, when it turns off")
+            if not has_cc and t{"send_on"} == nil and t{"send_off"} == nil:
+              hint("It sends nothing: the pedal just remembers whether it's on, for lights and groups.")
+            label(class = "field"):
+              input(`type` = "checkbox", checked = t{"start"}.get_bool(false)):
+                proc onchange(ev: Event, v: VNode) =
+                  let on = ev.checked_of
+                  upd_part(id, pid, proc (t: JsonNode) =
+                    if on: t["start"] = %true else: t.drop "start")
+              text "On when the pedal starts"
+
+proc toggle_rows(id: string): VNode =
+  buildHtml(table(class = "t kinds")):
+    thead:
+      tr:
+        th: text "Name"
+        th: text "CC"
+        th(title = "The value it sends to turn on"): text "On"
+        th(title = "The value it sends to turn off"): text "Off"
+        th()
+        th()
+    for t in doc.gear(id).toggles: toggle_row(id, t.part_id)
+
+proc list_row(id, lid: string): VNode =
+  ## One list of several: name, how it picks; its options behind their count.
+  let g = doc.gear(id)
+  let l = g.list_part(lid)
+  let send = l.option_send
+  let open = row_open(id, lid, Lists)
+  buildHtml(tbody(class = "kindrow")):
+    tr:
+      td: text_in(l.name_of(""), "List name", proc (v: string) =
+        upd_part(id, lid, proc (l: JsonNode) = (if v == "": l.drop "name" else: l["name"] = %v)), "in", g.name_of(id))
+      td:
+        tdiv(class = "how"):
+          choice(if send == "": "own" else: send, @[("pc", "Program change"), ("cc", "CC"), ("own", "A CC each")],
+                 "Picks with", proc (v: string) = edit(proc (d: JsonNode) = d.set_option_send(id, lid, v)))
+          if send == "cc":
+            num_in(l["send"]{"cc"}.get_int, "Option CC", proc (v: int) =
+              upd_part(id, lid, proc (l: JsonNode) = l["send"]["cc"] = %v))
+      td(class = "c"):
+        button(class = "btn small more" & (if open: " on" else: ""), title = "Its options"):
+          text $l.options.len & (if l.options.len == 1: " option " else: " options ") & (if open: "▾" else: "▸")
+          proc onclick(ev: Event, v: VNode) = open_rows.flip(id & "/" & lid)
+      td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, lid)))
+    if open:
+      tr(class = "more"):
+        td(colspan = "4"):
+          tdiv(class = "extras"):
+            table(class = "t"):
+              tr:
+                th: text "Option"
+                th: text(case send
+                         of "pc": "Program"
+                         of "cc": "Value"
+                         else: "CC")
+                th: text "Turns on"
+                th()
+              for n in 0 ..< l.options.len: option_row(id, lid, n)
+            tdiv: button_to("+ Option", proc () = upd_part(id, lid, proc (l: JsonNode) = l.add_option), "btn small")
+
+proc list_rows(id: string): VNode =
+  buildHtml(table(class = "t kinds")):
+    thead:
+      tr:
+        th: text "Name"
+        th: text "Picks with"
+        th()
+        th()
+    for l in doc.gear(id).lists: list_row(id, l.part_id)
+
 proc action_row(id: string, n: int): VNode =
   let x = doc.gear(id).actions[n]
   let (kind, num, value, held) = (x.action_kind, x.action_number, x.action_value, x.action_held)
@@ -3285,10 +3471,16 @@ proc gear_panel(id: string): VNode =
   let g = doc.gear(id)
   let mem = g.is_memory
   proc upd(f: proc (g: JsonNode)) = upd_gear(id, f)
-  proc sec_head(title, pid: string): VNode =
-    ## A kind's heading; with one part of it, the ✕ that takes it out.
+  proc sec_head(title, pid: string, all_kind = ""): VNode =
+    ## A kind's heading; with one part of it, the ✕ that takes it out; with
+    ## several in rows, Open all.
     buildHtml(h4(class = "sech")):
       text title
+      if all_kind != "":
+        let key = id & "/" & all_kind
+        button(class = "btn small link"):
+          text(if key in open_all: "Close all" else: "Open all")
+          proc onclick(ev: Event, v: VNode) = open_all.flip(key)
       if pid != "":
         button(class = "x", title = "It can't do this"):
           text "✕"
@@ -3317,7 +3509,6 @@ proc gear_panel(id: string): VNode =
             g["channel"] = %parse_int(v)
           d.prune))
     if mem:
-      hint("A Memory sends nothing: steps keep yes or no, one of a list, or a number here.")
       memory_sections(id)
     else:
       if not g.does_nothing:
@@ -3330,12 +3521,18 @@ proc gear_panel(id: string): VNode =
                 elif g{"follows"} != nil: g.drop "follows")
           text "Follows what it sends back"
         hint("When the gear changes itself (its own switch, a preset), the pedal's lights and groups follow. Without it, the pedal remembers only what it sent.")
-      if ts.len > 0:
-        sec_head("On and off", if ts.len == 1: ts[0].part_id else: "")
-        for t in ts: toggle_block(id, t.part_id, ts.len > 1)
-      if ls.len > 0:
-        sec_head("Options", if ls.len == 1: ls[0].part_id else: "")
-        for l in ls: list_block(id, l.part_id, ls.len > 1)
+      if ts.len == 1:
+        sec_head("On and off", ts[0].part_id)
+        toggle_block(id, ts[0].part_id, false)
+      elif ts.len > 1:
+        sec_head("On and off", "", Toggles)
+        toggle_rows(id)
+      if ls.len == 1:
+        sec_head("Options", ls[0].part_id)
+        list_block(id, ls[0].part_id, false)
+      elif ls.len > 1:
+        sec_head("Options", "", Lists)
+        list_rows(id)
       if g.knobs.len > 0:
         sec_head("Knobs", "")
         table(class = "t"):

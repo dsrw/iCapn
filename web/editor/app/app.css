@@ -352,3 +352,22 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .mpart{font-size:12px;color:var(--dim)}
 .mctl{flex-wrap:wrap;justify-content:flex-end}
 table.t td.s{width:3.4em}
+/* two or more of a kind: a row each, the rest behind ⋯ (or the options' count) */
+table.t.kinds>tbody.kindrow>tr>td{vertical-align:middle}
+table.t.kinds>tbody.kindrow+tbody.kindrow>tr:first-child>td{border-top:1px solid var(--line);padding-top:4px}
+table.t.kinds .btn.more{min-width:30px;white-space:nowrap}
+table.t.kinds .btn.more.on{border-color:var(--accent);color:var(--accent)}
+table.t.kinds .btn.more:disabled{opacity:1;cursor:default}
+table.t.kinds tr.more>td{padding:2px 0 8px 10px}
+table.t.kinds .extras{border-left:2px solid var(--line);padding-left:10px;display:flex;flex-direction:column;gap:6px}
+table.t.kinds .how{display:flex;gap:6px;align-items:center}
+table.t.kinds .how select.in{max-width:11em}
+h4.sech .btn.link{margin-left:auto;margin-right:4px;font-weight:500}
+/* a chip that hides parts opens (▸) across the gear's row, every part in columns */
+.chip .fold{margin-left:auto;min-width:20px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1;color:var(--dim);border:1px solid var(--line);border-radius:5px;cursor:pointer}
+.chip .fold:hover{color:var(--ink);background:var(--raise)}
+.chip.open{flex-basis:100%;max-width:none}
+.chip.open .ct{width:100%}
+.chip.open .all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px 14px;width:100%;align-items:center}
+.chip.open .tg,.chip.open .knp{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.open .lcd{justify-self:start}
