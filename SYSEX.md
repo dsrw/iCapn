@@ -66,6 +66,7 @@ Host → device:
 | 24 | SETTINGS_READ | — | SETTINGS |
 | 25 | SETTINGS_WRITE | (setting, value `num2`)… | ACK count / NAK |
 | 26 | SEND_MIDI | output, (kind, channel, data1, data2)… | ACK count / NAK |
+| 27 | MIRROR_TEST | bytes `num5`, frame bytes `num2`, frames a pass | ACK 0 / NAK; MIRROR frames follow |
 
 Device → host:
 
@@ -77,6 +78,7 @@ Device → host:
 | 43 | DATA_OUT | offset `num3`, total length `num3`, packed bytes (≤ 256 before packing; none at the end) |
 | 44 | EVENT | events (below); seq counts frames, so a gap shows |
 | 45 | SETTINGS | (setting, value `num2`)… |
+| 46 | MIRROR | offset `num5`, data (MIRROR_TEST: below) |
 
 ### INFO: who's there
 
@@ -325,6 +327,19 @@ second later (after the reply).
 | 7 | wireless ID | 0..255 |
 | 8 | MIDI thru USB | 0/1 |
 | 9 | MIDI thru DIN | 0/1 |
+
+### A throughput test
+
+**MIRROR_TEST** (MIRROR.md) has the pedal stream `bytes` of a test pattern
+back in MIRROR frames, each `frame bytes` long on the wire (17 of them the
+frame: header, offset, check, F7; the data at most 240), at most `frames a
+pass` of core0's loop. It runs at the lowest priority: last in core0's pass,
+a frame only when USB takes it at once (it never waits, so nothing else the
+pedal does is slowed down). Data byte `i` of the frame at `offset` is
+`(offset + i) & 0x7f`. After the data, a frame at offset = `bytes` carries the
+pedal's counts: its milliseconds from start to end `num5`, data frames sent
+`num5`, tries USB had no room for `num5`, passes it ran in `num5`. A new
+MIRROR_TEST replaces one running; `bytes` 0 stops it. Up to 16 MB.
 
 ## An upload
 

@@ -467,13 +467,14 @@ proc begin_hold*(self: var Ui, now_ms: uint32) =
 
 proc cancel_hold*(self: var Ui) = self.hold_active = false
 
-proc hold_progress*(self: Ui, now_ms: uint32): float =
-  ## 0..1 for the countdown ring. The ring stays hidden for HOLD_SHOW_DELAY (so a
-  ## click never flashes it), so progress runs over the *visible* part only: it
+proc hold_percent*(self: Ui, now_ms: uint32): int =
+  ## 0..100 for the countdown ring. The ring stays hidden for HOLD_SHOW_DELAY (so
+  ## a click never flashes it), so progress runs over the *visible* part only: it
   ## appears empty and fills just as the hold fires (total hold time unchanged).
+  ## (Integer: a mirror replaying the UI must get the same ring, MIRROR.md.)
   if not self.hold_active: return 0
-  let shown = float(int(now_ms - self.hold_start_ms) - HOLD_SHOW_DELAY)
-  clamp(shown / float(max(1, int(self.hold_dur_ms) - HOLD_SHOW_DELAY)), 0, 1)
+  let shown = int(now_ms - self.hold_start_ms) - HOLD_SHOW_DELAY
+  clamp(shown * 100 div max(1, int(self.hold_dur_ms) - HOLD_SHOW_DELAY), 0, 100)
 
 proc hold_ring_visible*(self: Ui, now_ms: uint32): bool =
   self.hold_active and (now_ms - self.hold_start_ms) >= uint32(HOLD_SHOW_DELAY)

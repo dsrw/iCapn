@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- How fast a real pedal can stream to the editor over USB MIDI (MIRROR.md):
+     MIRROR_TEST, measured from Chrome over Web MIDI, as the editor would see it.
+     Serve the repo (python3 tools/serve.py) and open /web/tools/mirror-throughput.html.
+     Close the editor first (one page talking to the pedal at a time). Internal: not for users. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirror throughput</title>
+<style>
+  :root { --bg: #fff; --fg: #1a1a1a; --muted: #666; --line: #ddd; --ok: #1a7f37; --bad: #c62828; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161616; --fg: #eee; --muted: #999; --line: #333; --ok: #5bd67a; --bad: #ff7b7b; } }
+  body { background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; margin: 0; padding: 16px; max-width: 980px; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  p { color: var(--muted); margin: 4px 0 12px; }
+  label { margin-right: 12px; }
+  input { width: 90px; }
+  button { margin-right: 8px; padding: 4px 12px; }
+  table { border-collapse: collapse; margin-top: 12px; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  pre { white-space: pre-wrap; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Mirror throughput</h1>
+<p>Asks the pedal (firmware with MIRROR_TEST) to stream a test pattern back at its lowest priority, and times it.
+  "HELLO" is how long the pedal takes to answer while it streams: what the stream costs everything else.</p>
+<div>
+  <label>bytes <input id="bytes" type="number" value="262144"></label>
+  <label>frame bytes <input id="frame" type="number" value="96"></label>
+  <label>frames a pass <input id="per" type="number" value="4"></label>
+  <button id="one">Run</button><button id="sweep">Sweep</button>
+</div>
+<table><thead><tr><th>frames</th><th>data KB/s</th><th>wire KB/s</th><th>s</th><th>no room / passes</th>
+  <th>HELLO idle</th><th>HELLO streaming (max)</th><th>whole</th></tr></thead><tbody id="rows"></tbody></table>
+<pre id="log"></pre>
+<script type="module">
+import { PedalLink } from '/sim/pedal-link.mjs';
+import { measureMirror } from '/sim/mirror-measure.mjs';
+
+const $ = (id) => document.getElementById(id);
+const log = (s) => { $('log').textContent += s + '\n'; };
+let link = null;
+
+async function connect() {
+  if (link) return link;
+  const access = await navigator.requestMIDIAccess({ sysex: true });
+  const match = /icap'?n/i;
+  const out = [...access.outputs.values()].find((p) => match.test(p.name || ''));
+  const inp = [...access.inputs.values()].find((p) => match.test(p.name || ''));
+  if (!out || !inp) throw new Error('no pedal found (is it plugged in?)');
+  link = new PedalLink((bytes) => out.send(bytes), { timeoutMs: 2000 });
+  inp.onmidimessage = (m) => { if (m.data[0] === 0xf0) link.receive(Array.from(m.data)); };
+  const info = await link.readInfo();
+  log(`connected: ${out.name}, firmware ${info.firmware?.version ?? '?'} (build ${info.firmware?.build ?? '?'})`);
+  return link;
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function run(bytes, frameBytes, perPass) {
+  const l = await connect();
+  const r = await measureMirror(l, { bytes, frameBytes, perPass, now: () => performance.now(), wait });
+  const tr = document.createElement('tr');
+  const cells = [`${frameBytes} B × ${perPass}`, (r.dataPerSec / 1024).toFixed(1), (r.wirePerSec / 1024).toFixed(1),
+    r.seconds.toFixed(2), `${r.pedal?.noRoom ?? '?'} / ${r.pedal?.passes ?? '?'}`,
+    `${r.helloIdleMs?.toFixed(1)} ms`, `${r.helloBusyMs?.toFixed(1) ?? '-'} (${r.helloBusyMaxMs?.toFixed(1) ?? '-'}) ms`,
+    r.complete ? 'yes' : `no (gaps ${r.gaps}, bad ${r.bad})`];
+  for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.append(td); }
+  tr.lastChild.className = r.complete ? 'ok' : 'bad';
+  $('rows').append(tr);
+  log(JSON.stringify(r));
+}
+
+async function guarded(fn) {
+  for (const b of document.querySelectorAll('button')) b.disabled = true;
+  try { await fn(); } catch (e) { log('error: ' + (e?.message ?? e)); }
+  for (const b of document.querySelectorAll('button')) b.disabled = false;
+}
+$('one').onclick = () => guarded(() => run(+$('bytes').value, +$('frame').value, +$('per').value));
+$('sweep').onclick = () => guarded(async () => {
+  for (const [f, p] of [[48, 1], [96, 1], [96, 4], [192, 4], [256, 8], [256, 64]]) await run(+$('bytes').value, f, p);
+});
+</script>
+</body>
+</html>

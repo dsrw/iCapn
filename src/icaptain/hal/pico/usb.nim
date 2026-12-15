@@ -31,6 +31,7 @@ type
     tag: array[8, uint8]        ## "ICAPMIDI", written when the tap is turned on
     head: uint32                ## bytes written so far (the ring wraps at SimRing)
     ring: array[SimRing, uint8]
+    tail: uint32                ## bytes the simulator has read, if it says (`midi_try_write`)
 
   SimMidiIn = object
     ## MIDI in, the other way: the simulator writes bytes at `head` and
@@ -52,10 +53,56 @@ proc sim_tap_on*() =
   for i, c in "ICAPMIIN": sim_midi_in.tag[i] = uint8(ord(c))
   sim_tap = true
 
+# --- writes that never wait (MIRROR.md) --------------------------------------------
+# TinyUSB takes what fits in its TX FIFO and keeps a SysEx it was given half of
+# going on the next write. So a frame is started only if some of it goes now;
+# what didn't fit waits in `tx_rest` and goes before anything else is written
+# (here or by `midi_write`), so nothing lands inside it.
+
+var tx_rest: seq[uint8]        ## the rest of a started frame
+var tx_rest_at = 0
+
+proc flush_rest(): bool =
+  ## Send what's left of a started frame. True once none is.
+  while tx_rest_at < tx_rest.len:
+    let n = int(tud_midi_stream_write(0, addr tx_rest[tx_rest_at], uint32(tx_rest.len - tx_rest_at)))
+    if n == 0: return false
+    tx_rest_at += n
+  tx_rest.set_len(0)
+  tx_rest_at = 0
+  true
+
+proc midi_try_write*(data: openArray[uint8]): bool =
+  ## A whole SysEx frame (F0..F7), if it can start now without waiting; false
+  ## and nothing written if not. For streams that must never hold up core0.
+  if sim_tap:
+    # The simulator reads the ring when it likes: a frame goes only into room
+    # it has said it has read.
+    let tail = volatile_load(addr sim_midi.tail)
+    if sim_midi.head - tail + uint32(data.len) > SimRing: return false
+    for b in data:
+      sim_midi.ring[sim_midi.head mod SimRing] = b
+      sim_midi.head += 1
+    return true
+  if data.len == 0 or not tud_midi_mounted(): return false
+  if not flush_rest(): return false
+  let n = int(tud_midi_stream_write(0, unsafe_addr data[0], uint32(data.len)))
+  if n == 0: return false                    # nothing went: try again later
+  if n < data.len:                           # it started: the rest goes first
+    tx_rest = @(data.to_open_array(n, data.len - 1))
+    tx_rest_at = 0
+  true
+
 proc midi_write*(data: openArray[uint8]) =
   ## The TX FIFO is small (CFG_TUD_MIDI_TX_BUFSIZE) and a write takes only
   ## what fits, so pump the stack until a long SysEx reply is all out (or the
-  ## host stops reading).
+  ## host stops reading). (What's left of a started frame goes first.)
+  if tx_rest.len > 0 and not sim_tap:
+    let deadline = make_timeout_time_ms(100)
+    while tud_midi_mounted() and not flush_rest() and not time_reached(deadline): tud_task()
+    if tx_rest.len > 0:                      # (the host stopped reading)
+      tx_rest.set_len(0)
+      tx_rest_at = 0
   if sim_tap:
     for b in data:
       sim_midi.ring[sim_midi.head mod SimRing] = b

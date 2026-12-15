@@ -350,7 +350,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
     mix((uint32(ord(e.latched_on))) or (uint32(ord(e.toggle_on)) shl 1) or
         (uint32(e.last_sent) shl 2))
   if ui.hold_ring_visible(now):
-    mix(0x4000_0000'u32 or uint32(int(ui.hold_progress(now) * 100)))
+    mix(0x4000_0000'u32 or uint32(ui.hold_percent(now)))
   if ui.screen == SC_LEARN:
     # MIDI learn: which message, "Sent" or not, past the end or not.
     mix(0x1000_0000'u32 or uint32(ui.learn.pos) or (uint32(ord(ui.learn.done)) shl 12) or
@@ -373,7 +373,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
 
   # The log first, then the status published after it: the status's local_seq
   # is the authority (entries pushed here would bump it themselves).
-  ui_link_tick(now)
+  ui_link_begin(now)
   var uploaded: Config
   var replaced = false
   if take_uploaded_config(uploaded):
@@ -451,6 +451,9 @@ proc tick*(self: var UiApp, now: uint32): bool =
   if sig != self.sig or forced or replaced:
     self.sig = sig
     return true
+
+proc frame_sig*(self: UiApp): uint32 = self.sig
+  ## The last drawn frame's content signature.
 
 proc draw*(self: UiApp) =
   self.ui.draw(self.view)
