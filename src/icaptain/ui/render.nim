@@ -86,10 +86,13 @@ proc main_log_text*(ui: Ui, eng: Engine): (string, string, string) =
     result[2].add stamp_text(e.ticks_ms)
 
 proc main_hint(ui: Ui, eng: Engine): string =
-  ## "Hold for setup", or while scrolled back, how many newer lines are below.
+  ## "Hold for setup" (with an editor holding the screen, setup is the
+  ## editor's), or while scrolled back, how many newer lines are below.
   let rows = log_rows(eng.config.system)
   let newer = eng.log.writes - ui.log_view_bottom(eng.log, rows)
-  if newer == 0: "Hold for setup" else: $newer & " newer " & LV_SYMBOL_DOWN
+  if newer != 0: $newer & " newer " & LV_SYMBOL_DOWN
+  elif ui.locked: "Set up in the editor"
+  else: "Hold for setup"
 
 proc item_text(it: MenuItem, editing = false): string =
   case it.kind
