@@ -35,15 +35,22 @@ type UiApp* = object
   remote: Remote           ## what a connected editor asked (core0's copy)
   shown_seq: uint32        ## the editor's last SHOW, gone to
 
-proc init*(_: type UiApp, board: Board, cfg: Config): UiApp =
+proc init*(self: var UiApp, board: Board, cfg: Config) =
   ## Built on core0 before core1 starts; core1 owns it from then on.
-  result.ui = Ui.init(board.display.label_chars)
-  result.view = Engine.init(cfg, board)
-  result.exp_lo = new_seq[int](cfg.expression.len)
-  result.exp_hi = new_seq[int](cfg.expression.len)
-  result.sent_cfg = cfg
-  result.last_ui_state = UiState(screen: SC_MAIN, led_one: -1)
-  result.sig = not 0'u32   # force the first frame
+  var cfg = cfg
+  cfg.withhold()          # (built on core0, run on core1: core0 keeps the source)
+  self.ui = Ui.init(board.display.label_chars)
+  self.view = Engine.init(cfg, board)
+  self.exp_lo = new_seq[int](cfg.expression.len)
+  self.exp_hi = new_seq[int](cfg.expression.len)
+  self.sent_cfg = cfg
+  self.last_ui_state = UiState(screen: SC_MAIN, led_one: -1)
+  self.sig = not 0'u32   # force the first frame
+
+proc init*(_: type UiApp, board: Board, cfg: Config): UiApp =
+  ## (The global's is built in place, `init(var UiApp)`: a UiApp is several
+  ## KB, too big for a temporary on core0's 8 KB stack.)
+  result.init(board, cfg)
 
 proc apply_status(self: var UiApp, s: Status) =
   template v: untyped = self.view

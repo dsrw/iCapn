@@ -348,14 +348,21 @@ proc source_hash*(p: Program): uint32 =
 
 proc bridge_mask*(p: Program): uint32 = uint32(p.hdr(H_BRIDGE) and 0xFFFF)
 
-proc fnv1a*(data: openArray[char]): uint32 =
-  ## FNV-1a, 32-bit: the advanced source's fingerprint.
+const FnvBasis* = 2166136261'u32   ## FNV-1a's starting value
+
+proc fnv_add*(h: var uint32, data: openArray[char]) =
+  ## Hash more bytes into an FNV-1a `h` (from `FnvBasis`): the same as
+  ## `fnv1a` over everything added, in order, without joining it first.
   ## (The multiply by the FNV prime, 2^24 + 403, is written as shifts and adds:
   ## the browser's numbers can't hold the full product.)
-  result = 2166136261'u32
   for ch in data:
-    let h = result xor uint32(ord(ch))
-    result = h + (h shl 1) + (h shl 4) + (h shl 7) + (h shl 8) + (h shl 24)
+    let x = h xor uint32(ord(ch))
+    h = x + (x shl 1) + (x shl 4) + (x shl 7) + (x shl 8) + (x shl 24)
+
+proc fnv1a*(data: openArray[char]): uint32 =
+  ## FNV-1a, 32-bit: the advanced source's fingerprint.
+  result = FnvBasis
+  result.fnv_add(data)
 proc code*(p: Program, pc: int): int {.inline.} = p.w(p.hdr(H_CODE_OFF) + pc)
 
 # --- strings -------------------------------------------------------------------

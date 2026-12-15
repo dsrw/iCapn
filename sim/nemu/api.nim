@@ -113,3 +113,6 @@ proc nemu_set_flash_writes*(e: EmuRef) {.api.} = e[].set_flash_writes()
 proc nemu_resets*(e: EmuRef): int32 {.api.} = e.resets
 # instructions each core has run since dual-core was turned on
 proc nemu_core_instrs*(e: EmuRef, k: int32): float64 {.api.} = e.core_instrs[k and 1]
+# Debugging: which core is in `cpu` now, and the other core's registers.
+proc nemu_core*(e: EmuRef): int32 {.api.} = int32(e.core)
+proc nemu_other_regs*(e: EmuRef): pointer {.api.} = addr e.other.r[0]

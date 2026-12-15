@@ -211,6 +211,7 @@ proc post(slot: var ptr Config, cfg: Config) =
   ## one yet, it's replaced: only the newest matters.
   let p = create(Config)
   p[] = cfg
+  p[].withhold()          # (the reader is on the other core)
   var stale: ptr Config
   locked:
     stale = slot

@@ -66,18 +66,24 @@ when defined(pico):
       let due_ms = lv_timer_handler()
       core1_wait(min(due_ms, CORE1_MAX_PARK_MS), seen)
 
-proc main() =
-  let board = DEFAULT_BOARD
-  when defined(pico):
+  proc setup(board: Board) {.noinline.} =
+    ## Everything built before the loop. (IoApp and UiApp are built in place:
+    ## each is several KB, and a temporary of either on core0's 8 KB stack
+    ## overflows it.)
     # The Clovis Comet rig is the first-run default; a config saved in flash
     # replaces it.
-    g_io = IoApp.init(board, clovis_comet())
-    g_ui = UiApp.init(board, g_io.engine.config)
+    g_io.init(board, clovis_comet())
+    g_ui.init(board, g_io.engine.config)
     xcore_init(g_io.engine.config)
     # Launch the UI on core1 if there is one (silicon); otherwise (a one-core
     # emulator) run it on core0 after each I/O pass.
     g_dual_core = core1_try_launch(core1_entry)
     if not g_dual_core: init_display()
+
+proc main() =
+  let board = DEFAULT_BOARD
+  when defined(pico):
+    setup(board)
     # The simulator has no USB: MIDI goes through RAM there, with one core or two.
     if in_simulator(): sim_tap_on()
     idle_init(PACE_US)

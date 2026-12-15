@@ -77,8 +77,10 @@ type
     target: uint8
     length: int
     crc: uint32
-    data: seq[uint8]
+    data: string               ## the item so far (bytes; a string, so a config is
+                               ## parsed and kept without a copy: the heap is small)
     received: int              ## a firmware's bytes written so far (its data isn't kept)
+    taken: int                 ## the length of the item take_data() moved out
     last_ms: int64
     pending_seq: uint8         ## seq of the COMMIT/CLEAR awaiting finish
     answered: array[Repeats, Answered]   ## the last commands' answers, for resends
@@ -97,13 +99,23 @@ proc nak*(sq: uint8, err: SysexError, value = 0): seq[uint8] =
   b.put_num(uint32(value), 5)
   reply(CMD_NAK, sq, b)
 
-proc data*(self: Receiver): lent seq[uint8] = self.data
+proc data*(self: Receiver): seq[uint8] =
+  ## The item so far, as bytes (a copy: for tests).
+  result = new_seq[uint8](self.data.len)
+  for i, ch in self.data: result[i] = uint8(ord(ch))
+
+proc take_data*(self: var Receiver): string =
+  ## After RA_COMMIT: the item (its bytes), moved out; its length is kept
+  ## for finish().
+  self.taken = self.data.len
+  move self.data
 proc active*(self: Receiver): bool = self.active
 
 proc drop(self: var Receiver) =
   self.active = false
-  self.data = @[]              # give the RAM back
+  self.data = ""               # give the RAM back
   self.received = 0
+  self.taken = 0
 
 proc tick*(self: var Receiver, now: int64) =
   if self.active and now - self.last_ms > SessionTimeoutMs: self.drop()
@@ -224,7 +236,7 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
       result.length = length
       result.crc = self.crc
     else:
-      self.data = new_seq_of_cap[uint8](length)
+      self.data = new_string_of_cap(length)
       result.reply = ack(sq, 0)
   of CMD_DATA:
     if not self.active: return RxOut(reply: nak(sq, SE_NO_SESSION))
@@ -251,7 +263,7 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
     if self.data.len + chunk.len > self.length:
       self.drop()
       return RxOut(reply: nak(sq, SE_SIZE, self.length))
-    self.data.add chunk
+    for b in chunk: self.data.add char(b)
     result.reply = ack(sq, self.data.len)
   of CMD_COMMIT:
     if not self.active: return RxOut(reply: nak(sq, SE_NO_SESSION))
@@ -264,7 +276,7 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
       return
     if self.data.len != self.length:
       return RxOut(reply: nak(sq, SE_SHORT, self.data.len))
-    if crc32(self.data) != self.crc:
+    if crc32(self.data.to_open_array_byte(0, self.data.high)) != self.crc:
       self.drop()
       return RxOut(reply: nak(sq, SE_CRC))
     self.pending_seq = sq
@@ -308,7 +320,7 @@ proc fw_reply*(self: var Receiver, o: RxOut, err: SysexError): seq[uint8] =
 
 proc finish*(self: var Receiver, err: SysexError): seq[uint8] =
   ## After RA_COMMIT / RA_CLEAR: the reply, given how storing went.
-  let n = self.data.len
+  let n = max(self.data.len, self.taken)
   self.drop()
   if err == SE_NONE: ack(self.pending_seq, n) else: nak(self.pending_seq, err)
 

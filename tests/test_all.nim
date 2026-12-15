@@ -687,6 +687,43 @@ suite "config persistence (SPEC §3)":
     check config_blob_valid(config_blob(c))
     check not config_blob_valid(config_blob(c) & "0002{}0002{}")   # too many sections
 
+  test "an upload's blob loads in place as a kept one does":
+    # (take_config_blob moves the source out of the upload; the heap is small)
+    var c = default_config()
+    c.switches[1].label = "BST"
+    c.switches[3].advanced = true
+    c.advanced_src = "\x00{\"gear\":{}}" & repeat('x', 3000)
+    let blob = config_blob(c)
+    var kept, taken = default_config()
+    load_config_blob(blob, kept)
+    take_config_blob(blob, taken)
+    check taken == kept
+    check taken.advanced_src == c.advanced_src
+    var none = default_config()
+    none.advanced_src = "stale"
+    take_config_blob(config_blob(default_config()), none)
+    check none.advanced_src == ""
+    check not config_blob_valid("0003{}")            # framing past the end
+    check not config_blob_valid("00g2{}0002{}0002{}")   # not hex
+
+  test "a config's copies share the advanced source; a new one is its own":
+    var a = default_config()
+    a.advanced_src = "one"
+    var b = a
+    check b == a and b.advanced_src == "one"
+    b.advanced_src = "two"
+    check a.advanced_src == "one" and b != a
+    b.advanced_src = "one"                # equal by content, not by copy
+    check b == a
+
+  test "JSON parses from a window of a larger text":
+    let text = "xx{\"a\": [1, \"b\\u0041\", true, null]}yy"
+    let v = parse_json(text.to_open_array(2, text.len - 3))
+    check v.is_ok
+    check v.value.get("a").items.len == 4
+    check v.value.get("a").items[1].sval == "bA"
+    check parse_json(text).is_err           # (the whole text isn't JSON)
+
   test "the engine leaves advanced controls alone":
     var c = default_config()
     c.switches[0].advanced = true

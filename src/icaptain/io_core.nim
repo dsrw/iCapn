@@ -10,7 +10,7 @@ import ./models/[config, palette, midi, controls]
 import ./hal/hal
 import ./ui/model
 import ./rules/player
-from ./rules/program import FormatVersion
+from ./rules/program import FormatVersion, fnv_add, FnvBasis
 import ./sysex/[receiver, stream]
 import ./dfu/crc32
 
@@ -90,7 +90,7 @@ type IoApp* = object
   rules*: Player           ## the rules program, when one is loaded
   rules_loaded: bool       ## a verified program is in `rules`
   rules_on*: bool          ## ...and it matches the config: it runs the advanced controls
-  adv_sig: string          ## the advanced flags + source last checked against
+  adv_sig: uint32          ## the advanced flags + source last checked against (hashed)
   links: array[LinkCount, uint32]   ## who uses whom, for the pedal's prompts
   sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
   last_page: int           ## the page last seen (-2: none yet; a change shows)
@@ -98,7 +98,7 @@ type IoApp* = object
   page_text: string
   knob_until: uint32       ## a knob moving shows until then
   knob_text: string
-  read_cache: seq[uint8]   ## the config blob being read back over SysEx
+  read_cache: string       ## the config blob being read back over SysEx (until it's read)
   fw_trial: bool           ## a new firmware not yet confirmed: feeding the watchdog
   fw_boot_ms: uint32       ## when this firmware started
   fw_rx: FwSession         ## a firmware coming in
@@ -142,13 +142,14 @@ proc apply_radio(self: var IoApp) =
 proc log_rules(self: var IoApp, what: int) =
   self.engine.log.push(EV_RULES, MidiMsg(data2: uint8(what)), self.hal.ticks_ms)
 
-proc adv_signature(c: Config): string =
+proc adv_signature(c: Config): uint32 =
   ## What decides whether the program fits the config: the advanced flags and
-  ## the advanced source.
-  for s in c.switches: result.add char(ord(s.advanced))
-  result.add char(ord(c.encoder.advanced))
-  for e in c.expression: result.add char(ord(e.advanced))
-  result.add c.advanced_src
+  ## the advanced source (hashed: no copy of the source is made or kept).
+  result = FnvBasis
+  for s in c.switches: result.fnv_add([char(ord(s.advanced))])
+  result.fnv_add([char(ord(c.encoder.advanced))])
+  for e in c.expression: result.fnv_add([char(ord(e.advanced))])
+  result.fnv_add(c.advanced_src)
 
 proc any_advanced(c: Config): bool =
   for s in c.switches:
@@ -245,12 +246,16 @@ const
   RulesMax = 16 * 1024 - 12   ## each flash region less its header
   ConfigMax = 16 * 1024 - 12
 
+template bytes(s: string): untyped = s.to_open_array_byte(0, s.high)
+  ## A string's bytes (an upload's, a config blob's), in place.
+
 proc store_upload(self: var IoApp, target: uint8): SysexError =
   ## A complete, CRC-checked upload: validate it, store it, apply it.
-  template data: untyped = self.sysex.data
+  # The upload, taken from the receiver (moved, not copied: the heap is small).
+  var data = self.sysex.take_data()
   case target
   of TARGET_RULES:
-    var copy = data          # verify reads it in place; flash is rewritten next
+    var copy = move data     # verify reads it in place; flash is rewritten next
     let prog = Program.init(cast[ptr UncheckedArray[uint8]](copy[0].addr), copy.len)
     if prog.verify != "":
       self.log_rules(2)
@@ -263,7 +268,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     let positions = if had: self.rules.exp_positions else: @[]
     self.rules_on = false
     self.rules_loaded = false
-    if not self.hal.rules_save(copy): return SE_STORE
+    if not self.hal.rules_save(copy.bytes): return SE_STORE
     self.load_rules(quiet = true)               # its config is usually on the way
     if not self.rules_loaded: return SE_STORE
     if had:
@@ -271,25 +276,25 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
       self.rules.set_exp_positions(positions)
     self.log_rules(1)
   of TARGET_CONFIG:
-    var text = new_string(data.len)
-    for i, b in data: text[i] = char(b)
+    var text = move data
     if not config_blob_valid(text): return SE_INVALID
     self.cfg_save_at = 0     # don't let a pending save overwrite it
     # It applies at once: here, on core1, and to the rules program. It's a
     # rig: the pedal keeps its own settings and calibration, and it's the
     # version the rig was synced to.
     var cfg = self.engine.config
-    load_config_blob(text, cfg)
-    text = ""                 # (freed now: mid-upload the heap is close to full)
+    take_config_blob(move text, cfg)   # (its source is kept, not copied)
     cfg.keep_pedal_own(self.engine.config)
     for i in cfg.switches.len ..< self.hal.board.switch_count:   # never fewer than the board has
       cfg.switches.add default_switch(uint8(i + 1))
     self.rig_fp = rig_fingerprint(cfg)
     cfg.system.rig_version = self.rig_fp
     cfg.system.rig_edited = false
-    self.hal.flash_save(config_blob(cfg))
+    # Replace the old config before saving the new one: that frees the old one
+    # (its advanced source can be 16 KB) before the save's copy is made.
     self.engine.reconfigure(cfg)
     self.saved_cfg = cfg
+    self.hal.flash_save(config_blob(cfg))
     send_uploaded_config(cfg)
     self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
     self.log_rules(3)
@@ -308,10 +313,6 @@ proc clear_upload(self: var IoApp, target: uint8): SysexError =
   else: return SE_TARGET     # the config can be replaced, not removed
   SE_NONE
 
-proc config_bytes(c: Config): seq[uint8] =
-  let blob = config_blob(c)
-  result = new_seq[uint8](blob.len)
-  for i, ch in blob: result[i] = uint8(ord(ch))
 
 proc route_of(port: MidiPort): uint8 =
   case port
@@ -481,8 +482,8 @@ proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: 
 
 proc info_extra(self: var IoApp): InfoExtra =
   template sys: untyped = self.engine.config.system
-  self.read_cache = config_bytes(self.engine.config)
-  InfoExtra(config_len: self.read_cache.len, config_crc: crc32(self.read_cache),
+  let blob = config_blob(self.engine.config)    # (not kept: INFO comes often)
+  InfoExtra(config_len: blob.len, config_crc: crc32(blob.bytes),
             unique_id: self.hal.unique_id, version: FirmwareVersion,
             program_format: FormatVersion,
             mode: (if self.remote.editing: MODE_EDITING else: MODE_PLAYING),
@@ -513,8 +514,9 @@ proc handle_sysex(self: var IoApp, now: uint32) =
       case o.target
       of TARGET_CONFIG:
         if o.offset == 0 or self.read_cache.len == 0:
-          self.read_cache = config_bytes(self.engine.config)   # the live config
-        reply = read_reply(o.seq, self.read_cache, o.offset)
+          self.read_cache = config_blob(self.engine.config)    # the live config
+        reply = read_reply(o.seq, self.read_cache.bytes, o.offset)
+        if o.offset >= self.read_cache.len: self.read_cache = ""   # read: give it back
       of TARGET_BOARD:
         let text = board_to_json(self.hal.board)
         var bytes = new_seq[uint8](text.len)
@@ -533,49 +535,54 @@ proc handle_sysex(self: var IoApp, now: uint32) =
   if self.stream.on and self.sub_lease_ms > 0 and now - self.sub_heard > self.sub_lease_ms:
     self.unsubscribe()
 
-proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
+proc init*(self: var IoApp, board: Board, defaults: Config) =
   ## Bring up the hardware and the engine. The config is what's persisted in
   ## flash, over `defaults`; core1 starts from `engine.config`.
-  result.hal = Hal.init(board)
+  self.hal = Hal.init(board)
   var cfg = defaults
-  let blob = result.hal.flash_load()
+  var blob = self.hal.flash_load()
   if blob.len > 0:
-    load_config_blob(blob, cfg)
+    take_config_blob(move blob, cfg)   # (its source is kept, not copied)
   else:
     when defined(rules_demo):
       load_controls(DemoSplit.controls, cfg)
       cfg.advanced_src = DemoSplit.source
   # Core0's log only holds entries until they're forwarded to core1 (every
   # pass), which keeps the full history.
-  result.engine = Engine.init(cfg, board, log_capacity = LogForwardCap)
-  result.prev_switches = new_seq[bool](board.switch_count)
-  result.ui = UiState(screen: SC_MAIN, led_one: -1)
-  result.bl_last = -1          # force the first frame to apply the backlight
-  result.saved_cfg = cfg       # mirrors flash: no save until the user changes it
+  self.engine = Engine.init(cfg, board, log_capacity = LogForwardCap)
+  self.prev_switches = new_seq[bool](board.switch_count)
+  self.ui = UiState(screen: SC_MAIN, led_one: -1)
+  self.bl_last = -1          # force the first frame to apply the backlight
+  self.saved_cfg = cfg       # mirrors flash: no save until the user changes it
   # The backlight stays off (the HAL inits it off) until core1 has drawn its
   # first frame, so boot never shows panel RAM garbage.
-  result.hal.charge_enable(cfg.system.battery_charging)
-  result.charge_last = (if cfg.system.battery_charging: 1 else: 0)
-  result.engine.send_ready_ping()
-  result.apply_radio()
-  result.sysex.max_len[TARGET_RULES] = RulesMax
-  result.sysex.max_len[TARGET_CONFIG] = ConfigMax
-  result.sysex.firmware = FirmwareName
+  self.hal.charge_enable(cfg.system.battery_charging)
+  self.charge_last = (if cfg.system.battery_charging: 1 else: 0)
+  self.engine.send_ready_ping()
+  self.apply_radio()
+  self.sysex.max_len[TARGET_RULES] = RulesMax
+  self.sysex.max_len[TARGET_CONFIG] = ConfigMax
+  self.sysex.firmware = FirmwareName
   when HasDfu:
-    if result.hal.can_update:
-      result.sysex.max_len[TARGET_FIRMWARE] = int(SlotLen)
-      result.fw_trial = on_trial(result.hal.running_slot)
-      result.fw_boot_ms = result.hal.ticks_ms
-  result.rig_fp = rig_fingerprint(cfg)
-  result.prev_hw = new_seq[bool](board.switch_count)
-  result.acted_sw = new_seq[bool](board.switch_count)
-  result.drive_sw = new_seq[bool](board.switch_count)
-  result.drive_jack = new_seq[int](MaxPedals)
-  result.drive_jack_hw = new_seq[int](MaxPedals)
-  for j in result.drive_jack.mitems: j = -1
-  send_remote(result.remote)   # nothing asked yet
-  result.load_rules()
-  if result.rules_on: result.rules.power_on()   # the rig's start steps (the boot message's sent above)
+    if self.hal.can_update:
+      self.sysex.max_len[TARGET_FIRMWARE] = int(SlotLen)
+      self.fw_trial = on_trial(self.hal.running_slot)
+      self.fw_boot_ms = self.hal.ticks_ms
+  self.rig_fp = rig_fingerprint(cfg)
+  self.prev_hw = new_seq[bool](board.switch_count)
+  self.acted_sw = new_seq[bool](board.switch_count)
+  self.drive_sw = new_seq[bool](board.switch_count)
+  self.drive_jack = new_seq[int](MaxPedals)
+  self.drive_jack_hw = new_seq[int](MaxPedals)
+  for j in self.drive_jack.mitems: j = -1
+  send_remote(self.remote)   # nothing asked yet
+  self.load_rules()
+  if self.rules_on: self.rules.power_on()   # the rig's start steps (the boot message's sent above)
+
+proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
+  ## (The global's is built in place, `init(var IoApp)`: a IoApp is several
+  ## KB, too big for a temporary on core0's 8 KB stack.)
+  result.init(board, defaults)
 
 proc forward(self: var IoApp, now: uint32, kind: InputKind, index = 0,
              down = false, delta = 0) =
@@ -798,6 +805,7 @@ proc tick*(self: var IoApp): bool =
     # The menus changed it. The sync bookkeeping is core0's; a change to the
     # rig marks it edited (the pedal's own settings don't).
     from_ui.system.keep_sync_fields(self.engine.config.system)
+    from_ui.restore_withheld(self.engine.config)
     let rig_changed = not same_rig(from_ui, self.engine.config)
     let settings_changed = not same_pedal_settings(from_ui.system, self.engine.config.system)
     if rig_changed:

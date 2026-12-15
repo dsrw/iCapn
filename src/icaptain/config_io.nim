@@ -49,7 +49,7 @@ proc palette_to_json*(p: Palette): string =
   root["colors"] = arr
   root.to_json_string
 
-proc load_palette*(text: string): Palette =
+proc load_palette*(text: openArray[char]): Palette =
   let parsed = parse_json(text)
   if parsed.is_err: return default_palette()
   let arr = parsed.value.get("colors")
@@ -106,7 +106,7 @@ proc system_to_json*(s: SystemConfig): string =
   if s.rig_edited: o["rig_edited"] = jbool(true)
   o.to_json_string
 
-proc load_system*(text: string): SystemConfig =
+proc load_system*(text: openArray[char]): SystemConfig =
   result = default_system()
   let parsed = parse_json(text)
   if parsed.is_err: return
@@ -321,7 +321,7 @@ proc controls_to_json*(c: Config): string =
   if c.learn.len > 0: root["learn"] = jstr(c.learn)   # packed (`models/learn`)
   root.to_json_string
 
-proc load_controls*(text: string, into: var Config) =
+proc load_controls*(text: openArray[char], into: var Config) =
   ## Populate switches/encoder/push/expression from `controls.json`. Leaves the
   ## existing defaults in place for anything missing.
   let parsed = parse_json(text)
@@ -352,38 +352,73 @@ proc load_controls*(text: string, into: var Config) =
 
 const ConfigSections = 3   ## the JSON ones; the advanced source is optional
 
-proc frame(s: string): string = to_hex(uint16(s.len)) & s
+proc add_frame(blob: var string, s: string) =
+  ## A section: its length (4 hex digits), then it (no copies made of it).
+  blob.add to_hex(uint16(s.len))
+  blob.add s
 
 proc config_blob*(c: Config): string =
   ## Serialize the full user config (system + controls + palette, and the
-  ## advanced source if any) to one blob.
-  result = frame(system_to_json(c.system)) & frame(controls_to_json(c)) &
-    frame(palette_to_json(c.palette))
-  if c.advanced_src.len > 0: result.add frame(c.advanced_src)
+  ## advanced source if any) to one blob. (Built in place: the advanced source
+  ## can be most of it, and the heap is small.)
+  let sys = system_to_json(c.system)
+  let ctl = controls_to_json(c)
+  let pal = palette_to_json(c.palette)
+  result = new_string_of_cap(16 + sys.len + ctl.len + pal.len + c.advanced_src.len)
+  result.add_frame(sys)
+  result.add_frame(ctl)
+  result.add_frame(pal)
+  if c.advanced_src.len > 0: result.add_frame(c.advanced_src)
 
-proc blob_sections(text: string): tuple[parts: seq[string], ok: bool] =
-  ## Split a blob into its framed sections; ok is false if the framing breaks
-  ## (the sections before the break are still returned).
+type Section = tuple[at, len: int]   ## where a section is in a blob
+
+proc blob_sections(text: openArray[char]): tuple[parts: seq[Section], ok: bool] =
+  ## Where a blob's framed sections are (found in place: no copies made); ok is
+  ## false if the framing breaks (the sections before the break still count).
   var i = 0
   while i < text.len:
     if i + 4 > text.len: return (result.parts, false)
     var n = 0
-    try: n = parse_hex_int(text[i ..< i + 4])
-    except ValueError: return (result.parts, false)
+    for k in i ..< i + 4:
+      let d = case text[k]
+        of '0'..'9': ord(text[k]) - ord('0')
+        of 'a'..'f': ord(text[k]) - ord('a') + 10
+        of 'A'..'F': ord(text[k]) - ord('A') + 10
+        else: return (result.parts, false)
+      n = n * 16 + d
     i += 4
     if n == 0 or i + n > text.len: return (result.parts, false)
-    result.parts.add text[i ..< i + n]
+    result.parts.add (i, n)
     i += n
   result.ok = true
+
+template part(text: string, p: Section): untyped = text.to_open_array(p.at, p.at + p.len - 1)
+
+proc load_sections(text: string, parts: seq[Section], into: var Config) =
+  if parts.len > 0: into.system = load_system(text.part(parts[0]))
+  if parts.len > 1: load_controls(text.part(parts[1]), into)
+  if parts.len > 2: into.palette = load_palette(text.part(parts[2]))
 
 proc load_config_blob*(text: string, into: var Config) =
   ## Apply a `config_blob` onto `into`. On any framing error it returns having
   ## applied whatever parsed so far (caller passes a defaults/preset config in).
   let (parts, _) = blob_sections(text)
-  if parts.len > 0: into.system = load_system(parts[0])
-  if parts.len > 1: load_controls(parts[1], into)
-  if parts.len > 2: into.palette = load_palette(parts[2])
-  into.advanced_src = (if parts.len > 3: parts[3] else: "")
+  load_sections(text, parts, into)
+  into.advanced_src = (if parts.len > 3: text[parts[3].at ..< parts[3].at + parts[3].len] else: "")
+
+proc take_config_blob*(text: sink string, into: var Config) =
+  ## `load_config_blob`, for a blob that's no longer needed (an upload): its
+  ## advanced source is moved out of it in place, not copied, as it can be
+  ## most of the blob and the heap is small.
+  let (parts, _) = blob_sections(text)
+  load_sections(text, parts, into)
+  if parts.len > 3:
+    let (at, n) = parts[3]
+    for k in 0 ..< n: text[k] = text[at + k]     # (down: it's at the end)
+    text.set_len(n)
+    into.advanced_src = move text
+  else:
+    into.advanced_src = ""
 
 proc config_blob_valid*(text: string): bool =
   ## A `config_blob` from outside (a SysEx upload): three framed JSON sections,
@@ -391,7 +426,7 @@ proc config_blob_valid*(text: string): bool =
   let (parts, ok) = blob_sections(text)
   if not ok or parts.len notin ConfigSections .. ConfigSections + 1: return false
   for k in 0 ..< ConfigSections:
-    if parse_json(parts[k]).is_err: return false
+    if parse_json(text.part(parts[k])).is_err: return false
   true
 
 # --- board.json ------------------------------------------------------------

@@ -9,6 +9,13 @@
 import ./controls, ./palette, ./midi
 
 type
+  SharedText* = ref object
+    ## Text that's set once and then only read, shared by every copy of the
+    ## object holding it (a `Config` is copied for the engine, the saved copy,
+    ## the UI...; a string would be copied each time, and the heap is small).
+    s: string
+    withheld: bool   ## a stand-in: the text stays on the other core (`withhold`)
+
   EncoderUse* = enum
     ## What turning the encoder does on the main screen ("Encoder scroll").
     EU_BRIGHTNESS  ## screen/LED brightness
@@ -63,9 +70,11 @@ type
     learn*: string
       ## What MIDI learn offers: the rig's, from the editor, packed
       ## (`models/learn`: one string, as the heap is small).
-    advanced_src*: string
+    adv: SharedText
       ## The advanced editor's source for the advanced controls
-      ## (UNIFIED-CONFIG.md): stored and handed back, never read here.
+      ## (UNIFIED-CONFIG.md): stored and handed back, never read here. Shared
+      ## by the config's copies (`advanced_src` reads and sets it), on core0
+      ## only: core1's copy has a stand-in (`withhold`).
 
 proc default_system*(): SystemConfig =
   SystemConfig(
@@ -140,3 +149,45 @@ proc default_config*(switch_count = 10): Config =
     default_expression(26, EXP_MOMENTARY)]
   for i in 0 ..< switch_count:
     result.switches.add default_switch(uint8(i + 1))
+
+
+# --- the advanced source, shared by a config's copies ------------------------------
+
+when defined(js):   # (the JS backend's `lent` can't return a global's)
+  proc text*(t: SharedText): string =
+    if t == nil: "" else: t.s
+else:
+  var NoText = ""   ## (never changed: what a config without a source reads)
+
+  proc text*(t: SharedText): lent string =
+    if t == nil: return NoText
+    t.s
+
+proc is_withheld(t: SharedText): bool = t != nil and t.withheld
+
+proc `==`*(a, b: SharedText): bool =
+  ## The same text (not necessarily the same copy); a stand-in is only the
+  ## same as a stand-in.
+  a.is_withheld == b.is_withheld and a.text == b.text
+
+when defined(js):
+  proc advanced_src*(c: Config): string = c.adv.text
+else:
+  proc advanced_src*(c: Config): lent string = c.adv.text
+
+proc withhold*(c: var Config) =
+  ## For a copy going to the other core: the advanced source is replaced by a
+  ## stand-in of its own (core1 never reads it, and core0 keeps it). The cores
+  ## must never both hold the same ref: its count isn't atomic here
+  ## (`--threads:off`).
+  if c.adv != nil: c.adv = SharedText(withheld: true)
+
+proc restore_withheld*(c: var Config, src: Config) =
+  ## A config back from core1: where it kept the stand-in, the source is
+  ## `src`'s again (core0's); where it has none, its rig was replaced (a gear
+  ## preset) and so was the source.
+  if c.adv.is_withheld: c.adv = src.adv
+
+proc `advanced_src=`*(c: var Config, src: sink string) =
+  ## A new source (never changes the one other copies share).
+  c.adv = if src.len == 0: nil else: SharedText(s: src)

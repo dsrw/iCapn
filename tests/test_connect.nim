@@ -15,7 +15,7 @@ import ../src/icaptain/sysex/stream as event_stream
 import ../src/icaptain/[rig, ui_core]
 import ../src/icaptain/rules/upload
 from ../src/icaptain/rules/player import knob_editing, EditTimeoutMs
-from ../src/icaptain/rules/program import H_HOLD_MS, hdr, FormatVersion
+from ../src/icaptain/rules/program import H_HOLD_MS, hdr, FormatVersion, fnv1a
 
 proc out_frames(app: var IoApp): seq[Frame] =
   ## Our frames the pedal sent (taken; other MIDI stays for `midi_of`).
@@ -60,6 +60,15 @@ proc midi_of(app: var IoApp): seq[seq[uint8]] =
     var f: Frame
     if not decode(m, f) and (result.len == 0 or result[^1] != m): result.add m
   app.hal.midi_out = @[]
+
+suite "the rig's fingerprint":
+  test "hashed piece by piece, it's FNV-1a over the joined text":
+    var c = default_config()
+    c.switches[2].advanced = true
+    c.advanced_src = "\x00{\"gear\":{}}"
+    let r = rig_part(c)
+    check rig_fingerprint(c) == fnv1a(system_to_json(r.system) & "\n" & controls_to_json(r) & "\n" &
+                                      palette_to_json(r.palette) & "\n" & r.advanced_src & "\n")
 
 suite "the editor's stream (sysex/stream)":
   test "subscribing sends the state first, then what changes":
@@ -465,6 +474,27 @@ suite "an editor's screen on the pedal (core1)":
     discard app.tick()
     discard ui.tick(app.hal.ticks_ms)
     discard app.tick()
+
+  test "core1 holds a stand-in for the advanced source; core0 keeps it, a gear preset drops it":
+    var cfg = default_config()
+    cfg.switches[1].advanced = true
+    cfg.advanced_src = "\x00{\"gear\":{}}" & repeat('s', 2000)
+    for fr in host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes): discard app.send(fr)
+    app.both(ui)
+    check app.engine.config.advanced_src == cfg.advanced_src
+    check ui.view.config.advanced_src == ""            # (core1 never reads it)
+    check ui.view.config.switches[1].advanced
+    ui.view.config.switches[0].cc = 77                 # an edit on the pedal
+    app.both(ui, 60)                                   # (core1 sends it on its cadence)
+    app.both(ui)
+    check app.engine.config.switches[0].cc == 77
+    check app.engine.config.advanced_src == cfg.advanced_src
+    check app.engine.config.system.rig_edited
+    apply_preset(ui.view.config, PRESET_CLOVIS_COMET)  # a new rig, on the pedal
+    app.both(ui, 60)
+    app.both(ui)
+    check app.engine.config.system.name == clovis_comet().system.name
+    check app.engine.config.advanced_src == ""
 
   test "SHOW goes to a control's settings and locks it; editing, only the highlight moves":
     discard app.send(connect_frame(CMD_MODE, @[MODE_EDITING]))

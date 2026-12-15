@@ -65,6 +65,13 @@ export class NemuCore extends PedalCore {
   // How many times the chip has restarted (flashWrites: the watchdog).
   get resets() { return this._resets; }
   registers() { return Array.from(this._regs()); }
+  // Both cores' registers, [core0, core1] (debugging; one core: core1's are zero).
+  coreRegisters() {
+    const { x, e } = this, cur = Array.from(this._regs());
+    if (!x.nemu_other_regs) return [cur, []];
+    const other = Array.from(new Uint32Array(x.memory.buffer, x.nemu_other_regs(e), 16));
+    return x.nemu_core(e) === 0 ? [cur, other] : [other, cur];
+  }
   // With dual: the instructions each core has run ([core0, core1]).
   coreInstrs() { return [this.x.nemu_core_instrs(this.e, 0), this.x.nemu_core_instrs(this.e, 1)]; }
   // non-zero if the firmware reached something the Nim side does not model
