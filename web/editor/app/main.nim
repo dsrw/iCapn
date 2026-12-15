@@ -141,7 +141,7 @@ proc raf(cb: proc (t: float)) {.importjs: "requestAnimationFrame(#)".}
 
 type
   Sel = object
-    t, id: string     ## t: "" | "gear" | "group" | "memory" | "switch" | "exp" | "enc" | "page" | "settings"
+    t, id: string     ## t: "" | "gear" | "group" | "memory" | "switch" | "exp" | "enc" | "page" | "settings" | "rig"
     scroll: int       ## in the history: where the panel was scrolled when it was left
 
   Pick = ref object
@@ -713,6 +713,7 @@ proc sel_label(s: Sel): string =
     let k = doc.page_index(s.id)
     "Page: " & (if k >= 0: doc.pages[k].name_of(s.id) else: "?")
   of "settings": "Pedal settings"
+  of "rig": "Rig steps"
   of "gear": doc.gear(s.id).name_of(s.id)
   of "group": doc.group(s.id).name_of(s.id)
   of "memory": doc.memory(s.id).name_of(s.id)
@@ -1119,7 +1120,7 @@ proc problem_sel(p: Problem): (Sel, string) =
   of "exp": (Sel(t: "exp", id: parts[1]), pg)
   of "encoder": (Sel(t: "enc", id: "0"), pg)
   of "page": (Sel(t: "page", id: parts[1]), parts[1])
-  of "start", "touched", "timer", "hears": (Sel(t: "settings", id: "0"), pg)
+  of "start", "touched", "timer", "hears": (Sel(t: "rig", id: "0"), pg)
   else: (Sel(), pg)
 
 proc problem_item(pr: Problem): VNode =
@@ -1243,7 +1244,13 @@ proc left(): VNode =
           text "⚙ Settings"
           proc onclick(ev: Event, n: VNode) =
             if picking == nil and group_edit == "": select("settings", "0")
-      tdiv(class = if playing: "pedal playing" else: "pedal"):
+      tdiv(class = (if playing: "pedal playing" else: "pedal") & (if sel.t == "rig": " picked" else: ""),
+           title = "The pedal: click around the switches for the rig's own steps"):
+        proc onclick(ev: Event, n: VNode) =
+          # Its body, not a switch, a jack or the encoder.
+          if picking != nil or group_edit != "" or ev.inside("[data-t]") or ev.inside("button") or
+             ev.inside("input") or ev.inside("label"): return
+          select("rig", "0")
         tdiv(class = "sws"):
           for i in 1 .. Switches: switch_cell(i, rel)
         tdiv(class = "ctlrow"):
@@ -3099,6 +3106,40 @@ proc timer_block(id: string): VNode =
           say("Deleted " & name & ".", undo)
     steps_editor(doc_steps_of("timer:" & id), "timer:" & id)
 
+proc rig_steps_count(): string =
+  ## How much the rig does on its own, in a few words.
+  var n = 0
+  for k in ["start", "touched"]: n += doc{k}.get_elems.len
+  let hears = doc{"on_midi"}.get_elems.len
+  let timers = doc.timers.len
+  if n + hears + timers == 0: return "None yet"
+  var parts: seq[string]
+  if n > 0: parts.add $n & (if n == 1: " step" else: " steps")
+  if hears > 0: parts.add $hears & " MIDI " & (if hears == 1: "listener" else: "listeners")
+  if timers > 0: parts.add $timers & (if timers == 1: " timer" else: " timers")
+  parts.join(", ")
+
+proc rig_panel(): VNode =
+  ## The rig's own steps: not a control's, so the pedal itself (its body in
+  ## the drawing) opens them.
+  buildHtml(tdiv(class = "form")):
+    tdiv(class = "title"): text "Rig steps"
+    hint("What the rig does on its own, not when a particular switch is pressed.")
+    h4: text "When the pedal starts"
+    hint("Steps run once at power-on: waking gear, a looper's resync. Not when the rig changes while it's running.")
+    steps_editor(doc_steps_of("start"), "start")
+    h4: text "When anything is touched"
+    hint("Any switch pressed, the encoder turned or pushed, a pedal moved: after that switch's own steps. For a screensaver: stop it, start its timer again.")
+    steps_editor(doc_steps_of("touched"), "touched")
+    h4: text "When it hears…"
+    hint("MIDI coming in, from gear or a computer: a note, a CC or a program change. Its steps can use the number, value and channel heard.")
+    for k, h in doc{"on_midi"}.get_elems: hears_block(k, h)
+    tdiv: button_to("+ When it hears…", proc () = edit(proc (d: JsonNode) = discard d.add_hears()), "btn")
+    h4: text "Timers"
+    hint("A Start a timer step starts one; when its time is up it does its steps. Starting it again starts it over, so a timer that starts itself repeats. Stop a timer stops it.")
+    for t in doc.timers: timer_block(t{"id"}.get_str)
+    tdiv: button_to("+ Timer", proc () = edit(proc (d: JsonNode) = discard d.add_timer()), "btn")
+
 proc settings_panel(): VNode =
   let d = doc{"display"}
   let switches = d{"switches"}.get_bool(true)
@@ -3134,21 +3175,10 @@ proc settings_panel(): VNode =
         if ms < 100 or ms > 10000: (say("A time in seconds, between 0.1 and 10."); redraw())
         else: edit(proc (d: JsonNode) = d.set_hold_ms(ms)), "in secs")
     hint("For a switch's When held steps and \"it's been held at least\". (Holding a switch to edit its knobs takes 2 s.)")
-    h3: text "The rig's own steps"
-    h4: text "When the pedal starts"
-    hint("Steps run once at power-on: waking gear, a looper's resync. Not when the rig changes while it's running.")
-    steps_editor(doc_steps_of("start"), "start")
-    h4: text "When anything is touched"
-    hint("Any switch pressed, the encoder turned or pushed, a pedal moved: after that switch's own steps. For a screensaver: stop it, start its timer again.")
-    steps_editor(doc_steps_of("touched"), "touched")
-    h4: text "When it hears…"
-    hint("MIDI coming in, from gear or a computer: a note, a CC or a program change. Its steps can use the number, value and channel heard.")
-    for k, h in doc{"on_midi"}.get_elems: hears_block(k, h)
-    tdiv: button_to("+ When it hears…", proc () = edit(proc (d: JsonNode) = discard d.add_hears()), "btn")
-    h4: text "Timers"
-    hint("A Start a timer step starts one; when its time is up it does its steps. Starting it again starts it over, so a timer that starts itself repeats. Stop a timer stops it.")
-    for t in doc.timers: timer_block(t{"id"}.get_str)
-    tdiv: button_to("+ Timer", proc () = edit(proc (d: JsonNode) = discard d.add_timer()), "btn")
+    h4: text "Rig steps"
+    hint("What the rig does on its own: when the pedal starts, when anything is touched, when it hears MIDI, and its timers. " &
+         rig_steps_count() & ".")
+    tdiv: button_to("Open rig steps →", proc () = select("rig", "0"), "btn")
     h4: text "Lights"
     label(class = "field"):
       text "Unlit brightness"
@@ -3192,6 +3222,7 @@ proc detail_panel(): VNode =
   of "exp": exp_panel(parse_int(sel.id))
   of "enc": enc_panel()
   of "page": page_panel(sel.id)
+  of "rig": rig_panel()
   else: settings_panel()
 
 proc right(): VNode =

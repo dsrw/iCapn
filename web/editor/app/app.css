@@ -66,6 +66,7 @@ a:hover{text-decoration:underline}
 
 /* the pedal, without its screen */
 .pedal{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;container-type:inline-size;background:var(--metal);border:1px solid var(--metal-line);border-radius:14px;padding:12px 14px;color:var(--metal-ink)}
+.pedal.picked{box-shadow:0 0 0 2px var(--accent)}
 .pedal.playing{box-shadow:0 0 0 2px var(--good)}
 /* pages: editor tabs below the pedal (not hardware) */
 .pages{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 0;max-width:480px}
