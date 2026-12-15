@@ -141,7 +141,7 @@ proc raf(cb: proc (t: float)) {.importjs: "requestAnimationFrame(#)".}
 
 type
   Sel = object
-    t, id: string     ## t: "" | "gear" | "group" | "switch" | "exp" | "enc" | "page" | "settings"
+    t, id: string     ## t: "" | "gear" | "group" | "memory" | "switch" | "exp" | "enc" | "page" | "settings"
     scroll: int       ## in the history: where the panel was scrolled when it was left
 
   Pick = ref object
@@ -150,6 +150,7 @@ type
     want: Want
     current: seq[(string, string)]
     many: bool
+    memories: bool    ## a memory will do as well as gear
     done: proc (t, id: string)
 
 var
@@ -230,12 +231,14 @@ proc valid_sel() =
   let ok = case sel.t
     of "gear": doc.gear(sel.id) != nil
     of "group": doc.group(sel.id) != nil
+    of "memory": doc.memory(sel.id) != nil
     of "page": doc.page_index(sel.id) >= 0
     else: true
   if not ok: sel = Sel()
   var keep: seq[Sel]
   for h in hist:
     if (h.t == "gear" and doc.gear(h.id) == nil) or (h.t == "group" and doc.group(h.id) == nil) or
+       (h.t == "memory" and doc.memory(h.id) == nil) or
        (h.t == "page" and doc.page_index(h.id) < 0): continue
     keep.add h
   hist = keep
@@ -712,6 +715,7 @@ proc sel_label(s: Sel): string =
   of "settings": "Pedal settings"
   of "gear": doc.gear(s.id).name_of(s.id)
   of "group": doc.group(s.id).name_of(s.id)
+  of "memory": doc.memory(s.id).name_of(s.id)
   else: ""
 
 proc is_control(t: string): bool = t in ["switch", "exp", "enc"]
@@ -722,8 +726,9 @@ proc links(s: Sel): seq[(string, string)] =
   if is_control(s.t):
     return ctl_of(s).control_targets
   if s.t == "group":
-    for id, _ in doc.group(s.id){"sets"}.get_fields: result.add ("gear", id)
-  if s.t in ["gear", "group"]:
+    for id, _ in doc.group(s.id){"sets"}.get_fields:
+      result.add (if doc.memory(id) != nil: ("memory", id) else: ("gear", id))
+  if s.t in ["gear", "group", "memory"]:
     for i in 1 .. Switches:
       let c = doc.control(sw_slot(i), cur_page())
       if c != nil and (s.t, s.id) in c.control_targets: result.add ("switch", $i)
@@ -732,20 +737,22 @@ proc links(s: Sel): seq[(string, string)] =
     for j in 1 .. Pedals:
       let c = doc.control(exp_slot(j))
       if c != nil and (s.t, s.id) in c.control_targets: result.add ("exp", $j)
-  if s.t == "gear":
+  if s.t in ["gear", "memory"]:
     for gid in doc.groups_with(s.id): result.add ("group", gid)
 
 proc pick_ok(t, id: string): bool =
   if picking.want == w_group: t == "group"
+  elif t == "memory": picking.memories and doc.memory(id).mem_can(picking.want)
   else: t == "gear" and doc.gear(id).can(picking.want)
 
 proc start_pick(key, prompt: string, want: Want, current: seq[(string, string)], many: bool,
-                done: proc (t, id: string)) =
+                done: proc (t, id: string), memories = false) =
   if picking != nil and picking.key == key:
     picking = nil
     return
   group_edit = ""
-  picking = Pick(key: key, prompt: prompt, want: want, current: current, many: many, done: done)
+  picking = Pick(key: key, prompt: prompt, want: want, current: current, many: many, done: done,
+                 memories: memories)
 
 proc click_item(t, id: string) =
   if picking != nil:
@@ -757,7 +764,8 @@ proc click_item(t, id: string) =
     return
   if group_edit != "":
     if t == "gear": edit(proc (d: JsonNode) = d.toggle_member(group_edit, id))
-    else: say("Click gear to add it to the group or take it out; Done when finished.")
+    elif t == "memory": edit(proc (d: JsonNode) = d.toggle_mem_member(group_edit, id))
+    else: say("Click gear or a memory to add it to the group or take it out; Done when finished.")
     return
   select(t, id)
 
@@ -766,7 +774,7 @@ proc item_class(t, id: string, rel: seq[(string, string)]): string =
     if not pick_ok(t, id): return "dimmed"
     return if (t, id) in picking.current: "target current" else: "target"
   if group_edit != "":
-    if t != "gear": return "dimmed"
+    if t notin ["gear", "memory"]: return "dimmed"
     return if doc.group(group_edit){"sets"}{id} != nil: "member" else: "out"
   if sel.t == t and sel.id == id: return "sel"
   if (t, id) in rel: return "rel"
@@ -920,6 +928,20 @@ proc group_pill(id: string, rel: seq[(string, string)]): VNode =
     italic(class = if on: "dot lit" else: "dot")
     text doc.group(id).name_of(id)
     proc onclick(ev: Event, n: VNode) = click_item("group", id)
+
+proc mem_words(m: JsonNode): string =
+  ## What a memory holds, briefly: "yes or no", "Verse, Chorus", "0–127".
+  case m.mem_kind
+  of "enum": m.mem_values.map_it(m.value_name(it)).join(", ")
+  of "int": $m.mem_lo & "–" & $m.mem_hi
+  else: "yes or no"
+
+proc memory_chip(id: string, rel: seq[(string, string)]): VNode =
+  let m = doc.memory(id)
+  buildHtml(button(class = "mchip " & item_class("memory", id, rel), `data-t` = "memory", `data-id` = id)):
+    text m.name_of(id)
+    small: text mem_words(m)
+    proc onclick(ev: Event, n: VNode) = click_item("memory", id)
 
 proc led_glow(seen: string): string =
   ## A ring's colour, "#rrggbb" as it looks, glowing when it's bright.
@@ -1097,7 +1119,7 @@ proc problem_sel(p: Problem): (Sel, string) =
   of "exp": (Sel(t: "exp", id: parts[1]), pg)
   of "encoder": (Sel(t: "enc", id: "0"), pg)
   of "page": (Sel(t: "page", id: parts[1]), parts[1])
-  of "start": (Sel(t: "settings", id: "0"), pg)
+  of "start", "touched", "timer", "hears": (Sel(t: "settings", id: "0"), pg)
   else: (Sel(), pg)
 
 proc problem_item(pr: Problem): VNode =
@@ -1115,6 +1137,30 @@ proc problems_menu(): VNode =
     if up.error != "":
       p(class = "warn-box"): text "The pedal can't run this yet: " & up.error
     for pr in probs: problem_item(pr)
+
+proc add_memory_clicked() =
+  ## A new memory: picked for the step asking, if one is (of the kind it
+  ## wants), else shown.
+  if group_edit != "":
+    say("Finish choosing the group's gear first (Done).")
+    return
+  let w = if picking != nil and picking.memories: picking.want else: w_none
+  if picking != nil and not picking.memories:
+    say("This needs " & (if picking.want == w_group: "a group" else: "gear") & ", not a memory.")
+    return
+  let kind = case w
+    of w_options: "enum"
+    of w_knob: "int"
+    else: "bool"
+  var id = ""
+  edit(proc (d: JsonNode) = id = d.add_memory(kind))
+  if picking != nil:
+    let p = picking
+    picking = nil
+    p.done("memory", id)
+  else:
+    playing = false
+    select("memory", id)
 
 proc left(): VNode =
   let rel = links(sel)
@@ -1180,6 +1226,15 @@ proc left(): VNode =
       tdiv(class = "chips"):
         if doc.gear_ids.len == 0: span(class = "empty"): text "No gear yet"
         for id in doc.gear_ids: gear_chip(id, rel)
+    tdiv(class = "sec mems"):
+      tdiv(class = "sechead"):
+        h6: text "Memories"
+        button(class = "btn small", title = "Something for the rig's steps to keep: yes or no, one of a list, a number"):
+          text "+ Memory"
+          proc onclick(ev: Event, n: VNode) = add_memory_clicked()
+      tdiv(class = "mchips"):
+        if doc.memories.len == 0: span(class = "empty"): text "None: steps can keep things here"
+        for id in doc.memory_ids: memory_chip(id, rel)
     tdiv(class = "sec"):
       tdiv(class = "sechead"):
         h6: text "Pedal"
@@ -1293,6 +1348,105 @@ proc action_pairs(g: JsonNode, prefix = ""): seq[(string, string)] =
 proc knob_pairs(g: JsonNode): seq[(string, string)] =
   for k in g.knobs: result.add (k{"id"}.get_str, k.name_of("?"))
 
+proc target_button(key, prompt: string, w: Want, t, id: string, memories: bool,
+                   done: proc (t, id: string)): VNode =
+  ## Click, then pick gear (a memory, a group) on the left.
+  let target = case t
+    of "memory": doc.memory(id)
+    of "group": doc.group(id)
+    else: doc.gear(id)
+  let empty_words = if w == w_group: "Pick a group…" elif memories: "Pick gear or a memory…" else: "Pick gear…"
+  buildHtml(button(class = "pickbtn" & (if target == nil: " empty" else: "") &
+                           (if t == "memory" and target != nil: " mem" else: "") &
+                           (if picking != nil and picking.key == key: " active" else: ""),
+                   title = "Click, then pick on the left")):
+    text(if target != nil: target.name_of(id) else: empty_words)
+    proc onclick(ev: Event, v: VNode) =
+      let words = case w
+        of w_onoff: (if memories: "gear that turns on and off, or a yes/no memory" else: "gear that turns on and off")
+        of w_options: (if memories: "gear with options, or a memory with a list" else: "gear with options")
+        of w_action: "gear with actions"
+        of w_knob: (if memories: "gear with a knob, or a number memory" else: "gear with a knob")
+        else: "a group"
+      start_pick(key, prompt & ": pick " & words & ".", w, (if id == "": @[] else: @[(t, id)]), false,
+                 done, memories)
+
+type SourceEdit = proc (f: proc (d, v: JsonNode): JsonNode)
+  ## Changes a value: `f` gets it and gives the new one.
+
+proc value_pairs(m: JsonNode): seq[(string, string)] =
+  for v in m.mem_values: result.add (v, m.value_name(v))
+
+proc number_memories(): seq[(string, string)] =
+  for m in doc.memories:
+    if m.mem_kind == "int": result.add (m{"id"}.get_str, m.name_of("?"))
+
+proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard: bool, lo, hi: int,
+                   upd: SourceEdit): VNode =
+  ## Where a value comes from: a number, stepping, a knob, a memory, what
+  ## came in; all but a number optionally scaled (0–127 over lo–hi).
+  let k = v.source_kind
+  if k in ["gear_on", "option", "page"]:               # (written by "Undo these when let go")
+    return buildHtml(span(class = "hint")): text doc.source_text(v)
+  let b = v.source_base
+  let (sc, slo, shi) = v.scaled_of
+  var kinds: seq[(string, string)]
+  if k == "": kinds.add ("", "Something else")
+  for (x, t) in SourceKinds:
+    if x == k or x in ["number", "knob", "memory"] or (x == "step" and self_read != nil) or
+       (x in ["note", "velocity", "channel"] and heard): kinds.add (x, t)
+  proc rebase(f: proc (b: JsonNode): JsonNode) =
+    upd(proc (d, v: JsonNode): JsonNode =
+      let (sc, lo, hi) = v.scaled_of
+      with_scale(f(v.source_base), sc, lo, hi))
+  buildHtml(span(class = "source")):
+    if kinds.len > 1 or k != "number":
+      choice(k, kinds, prompt & ": from", proc (x: string) =
+        picking = nil
+        upd(proc (d, v: JsonNode): JsonNode =
+          let base = new_source(x, self_read, d)
+          if x == "number": %clamp(64, lo, hi)
+          elif x == "step": base
+          else: with_scale(base, sc, (if sc: slo else: lo), (if sc: shi else: hi))))
+    case k
+    of "number":
+      num_in(clamp(b.get_int, lo, hi), prompt, proc (n: int) = upd(proc (d, v: JsonNode): JsonNode = %n), lo, hi)
+    of "step":
+      num_in(b["add"][1].get_int, prompt & ": by", proc (n: int) =
+        rebase(proc (b: JsonNode): JsonNode =
+          b["add"].elems[1] = %n
+          b), -(hi - lo), hi - lo)
+    of "knob":
+      let gid = b["knob"].get_str
+      target_button(key & ":src", prompt, w_knob, "gear", gid, false, proc (t, id: string) =
+        rebase(proc (b: JsonNode): JsonNode =
+          let g = doc.gear(id)
+          %*{"knob": id, "id": (if g.knobs.len > 0: g.knobs[0]{"id"}.get_str else: "")}))
+      let g = doc.gear(gid)
+      if g != nil:
+        choice(b["id"].get_str, knob_pairs(g), prompt & ": which knob", proc (x: string) =
+          rebase(proc (b: JsonNode): JsonNode =
+            b["id"] = %x
+            b))
+    of "memory":
+      choice(b["get"].get_str, @[("", "Pick a number memory…")] & number_memories(), prompt & ": which memory",
+        proc (x: string) =
+          rebase(proc (b: JsonNode): JsonNode = %*{"get": x}))
+    else: discard
+    if k notin ["number", "step", ""]:
+      label(class = "scaled"):
+        input(`type` = "checkbox", checked = sc):
+          proc onchange(ev: Event, n: VNode) =
+            let on = ev.checked_of
+            upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, on, lo, hi))
+        text "scaled to"
+      if sc:
+        num_in(slo, prompt & ": scaled from", proc (n: int) =
+          upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, true, n, shi)), -127, 127)
+        text "–"
+        num_in(shi, prompt & ": scaled to", proc (n: int) =
+          upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
+
 proc step_kinds(kind: string, held: bool, depth: int): seq[(string, string)] =
   for (v, t) in StepKinds:
     if v == kind or ((v != "page" or doc.paged) and (not held or v in MomentaryKinds) and
@@ -1307,12 +1461,12 @@ proc switchable_gear(except_id: string): seq[(string, string)] =
   for oid in doc.gear_ids:
     if oid != except_id and doc.gear(oid).has_onoff: result.add (oid, doc.gear(oid).name_of(oid))
 
-proc steps_changed(d, c: JsonNode, fresh = false, was = true) =
+proc steps_changed(d, c: JsonNode, fresh = false, was = true, was_momentary = false) =
   ## After a step changed: a momentary switch's release, and the light, follow
   ## (`was`: the light followed the first step before). A switch with no light
   ## keeps none, unless it just got its first step; a light of its own stays;
   ## one starting with a condition has nothing to follow, so its light stays too.
-  c.sync_release
+  c.sync_release(was_momentary)
   if c{"on"}{"press"}{0}.conditional: return
   if (c{"light"} != nil and was) or (fresh and c{"light"} == nil): d.auto_light(c)
 
@@ -1321,12 +1475,13 @@ proc steps_any(c: JsonNode): bool =
   c{"on"}{"press"}.get_elems.len > 0
 
 type StepList = object
-  ## Steps being edited: a control's (its slot, and press or release), or the
-  ## document's start steps; `path` goes into a step's branch (an If's
-  ## "then", a Depending step's option), step by step.
+  ## Steps being edited: a control's (its slot, and its list: "press",
+  ## "release", "doubletap", "held:<n>"), or one of the rig's own (`root`:
+  ## "start", "touched", "timer:<id>", "hears:<n>"); `path` goes into a
+  ## step's branch (an If's "then", a Depending step's option), step by step.
   s: Slot
   evn: string
-  start: bool
+  root: string
   path: seq[(int, string)]
 
 proc ctl_steps(s: Slot, evn = "press"): StepList = StepList(s: s, evn: evn)
@@ -1351,20 +1506,24 @@ proc read_nested(xs: JsonNode, path: seq[(int, string)]): JsonNode =
     let a = result[k]
     result = if key.starts_with("case:"): a{"cases"}{key[5 .. ^1]} else: a{key}
 
+proc doc_steps_of(root: string): StepList = StepList(root: root, evn: root)
+
 proc edit_steps(at: StepList, f: proc (d, xs: JsonNode)) =
-  if at.start:
+  if at.root != "":
     edit(proc (d: JsonNode) =
-      if d{"start"} == nil: d["start"] = new_j_array()
-      f(d, nested(d["start"], at.path))
-      tidy_steps(d["start"])
-      if d["start"].len == 0: d.drop "start")
+      let xs = d.doc_steps(at.root)
+      f(d, nested(xs, at.path))
+      tidy_steps(xs)
+      if xs.len == 0 and at.root in ["start", "touched"]: d.drop at.root)
   else:
     edit_ctl(at.s, proc (d, c: JsonNode) =
       let had = c.steps(at.evn).len
       let was = d.follows(c)
+      let was_momentary = c.momentary
       f(d, nested(c.steps(at.evn), at.path))
       tidy_steps(c.steps(at.evn))
-      d.steps_changed(c, fresh = had == 0, was = was))
+      if at.evn == "press": d.steps_changed(c, fresh = had == 0, was = was, was_momentary = was_momentary)
+      elif at.evn == "release" and c.steps("release").len == 0: c["on"].drop "release")
 
 # --- drag to reorder: gear, groups, pages, and steps (by their grip) ------------------------------
 # Window-level pointer events (karax has none); drag.js draws it. A drag starts
@@ -1510,13 +1669,14 @@ proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
 type CondEdit = proc (f: proc (d, x: JsonNode): JsonNode)
   ## Changes a condition: `f` gets it and gives the new one.
 
-proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit): VNode =
-  ## What a condition checks: a kind, then its gear (and option), group or page.
+proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch_own = false): VNode =
+  ## What a condition checks: a kind, then its gear or memory (and option,
+  ## knob, number), group, page, or how long it's been held.
   let k = x.cond_kind
   var kinds: seq[(string, string)]
   if k == "": kinds.add ("", "Something else")
   for (v, t) in CondKinds:
-    if v != "page" or doc.paged or k == "page": kinds.add (v, t)
+    if v == k or ((v != "page" or doc.paged) and (v != "held" or switch_own)): kinds.add (v, t)
   buildHtml(span(class = "cond")):
     choice(k, kinds, prompt & ": what it checks", proc (v: string) =
       picking = nil
@@ -1527,35 +1687,55 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit): VNode
     of "page":
       choice(x.cond_target, @[("", "Pick a page…")] & page_pairs(), prompt & ": which page", proc (v: string) =
         upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, v)))
-    else:
-      let is_group = k == "group"
+    of "held":
+      let own = x["held"].kind == JInt
+      choice(if own: "own" else: "rig", @[("rig", "the hold time (" & secs_text(doc.hold_ms) & ")"),
+                                          ("own", "a time of its own")], prompt & ": how long", proc (v: string) =
+        upd(proc (d, x: JsonNode): JsonNode =
+          if v == "own": %*{"held": d.hold_ms + 1000} else: %*{"held": true}))
+      if own:
+        text_in(secs_text(x["held"].get_int), prompt & ": seconds", proc (v: string) =
+          let ms = parse_secs(v)
+          if ms <= 0: (say("A time in seconds, like 1.5."); redraw())
+          else: upd(proc (d, x: JsonNode): JsonNode = %*{"held": ms}), "in secs")
+    of "group":
       let tid = x.cond_target
-      let target = if is_group: doc.group(tid) else: doc.gear(tid)
+      target_button(key & ":cond", prompt, w_group, "group", tid, false, proc (tt, id: string) =
+        upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, id)))
+    else:
+      let (t, tid) = x.cond_subject
       let w = case k
-        of "group": w_group
         of "option": w_options
+        of "at_least": w_knob
         else: w_onoff
-      let ckey = key & ":cond"
-      let tkind = if is_group: "group" else: "gear"
-      let current: seq[(string, string)] = if tid == "": @[] else: @[(tkind, tid)]
-      button(class = "pickbtn" & (if target == nil: " empty" else: "") &
-                     (if picking != nil and picking.key == ckey: " active" else: ""),
-             title = "Click, then pick on the left"):
-        text(if target != nil: target.name_of(tid) elif is_group: "Pick a group…" else: "Pick gear…")
-        proc onclick(ev: Event, v: VNode) =
-          let words = case w
-            of w_group: "a group"
-            of w_options: "gear with options"
-            else: "gear that turns on and off"
-          start_pick(ckey, prompt & ": pick " & words & " to check.", w,
-                     current, false,
-            proc (tt, id: string) = upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, id)))
-      if k == "option" and target != nil:
-        choice(x["eq"][1].get_str, @[("", "Pick an option…")] & option_pairs(target), prompt & ": which option",
-          proc (v: string) =
+      target_button(key & ":cond", prompt, w, (if t == "": "gear" else: t), tid, true, proc (tt, id: string) =
+        upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, id, tt)))
+      if t == "memory" and doc.memory(tid) != nil:
+        let m = doc.memory(tid)
+        if k == "option":
+          choice(x["eq"][1].get_str, @[("", "Pick a value…")] & value_pairs(m), prompt & ": which value", proc (v: string) =
             upd(proc (d, x: JsonNode): JsonNode =
               x["eq"].elems[1] = %v
               x))
+      elif doc.gear(tid) != nil:
+        let g = doc.gear(tid)
+        if k == "option":
+          choice(x["eq"][1].get_str, @[("", "Pick an option…")] & option_pairs(g), prompt & ": which option",
+            proc (v: string) =
+              upd(proc (d, x: JsonNode): JsonNode =
+                x["eq"].elems[1] = %v
+                x))
+        if k == "at_least":
+          choice(x["ge"][0]{"id"}.get_str, knob_pairs(g), prompt & ": which knob", proc (v: string) =
+            upd(proc (d, x: JsonNode): JsonNode =
+              x["ge"][0]["id"] = %v
+              x))
+      if k == "at_least":
+        text "is at least"
+        num_in(x["ge"][1].get_int, prompt & ": at least", proc (n: int) =
+          upd(proc (d, x: JsonNode): JsonNode =
+            x["ge"].elems[1] = %n
+            x), -127, 127)
 
 proc steps_editor(at: StepList, owner: string): VNode
 
@@ -1595,12 +1775,73 @@ proc step_grip(at: StepList, k, n: int, key: string): VNode =
             open_menu = ""
             move_step(at, k, k + 1)
 
+proc swatch(n, cur, level: int, title: string, pick: proc (n: int)): VNode =
+  ## Palette colour n, shown at `level`; dimmed, ringed in the colour at full
+  ## brightness, so you can tell which it is.
+  result = buildHtml(button(class = if n == cur: "swatch on" else: "swatch", title = title & $n)):
+    proc onclick(ev: Event, v: VNode) = pick(n)
+  discard result.styled("background:" & doc.shade_hex(n, level) &
+                        (if level < FullLevel: ";--full:" & doc.shade_hex(n, FullLevel) else: ""))
+
+proc swatches(cur, level: int, title: string, pick: proc (n: int)): VNode =
+  buildHtml(tdiv(class = "swatches")):
+    for n in 1 .. doc.colours: swatch(n, cur, level, title, pick)
+
+proc timer_choice(cur, prompt: string, pick: proc (id: string)): VNode =
+  var xs = @[("", "Pick a timer…")]
+  for t in doc.timers: xs.add (t{"id"}.get_str, t.name_of("?") & " (" & secs_text(t{"ms"}.get_int(1000)) & ")")
+  xs.add ("+", "+ New timer")
+  choice(cur, xs, prompt & ": which timer", proc (v: string) =
+    if v == "+":
+      var id = ""
+      edit(proc (d: JsonNode) = id = d.add_timer())
+      pick(id)
+      say("Made a timer: its steps and time are in Pedal settings.")
+    else: pick(v))
+
+proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: proc (d, x: JsonNode))): VNode =
+  ## Set a light: which switch, its colour (a palette colour, off, or one
+  ## from a value), how bright.
+  let c = a{"colour"}
+  let ckind = if c.kind == JInt: "colour" elif c.kind == JString: "off" else: "from"
+  let level = a{"level"}
+  let lv = if level == nil: FullLevel elif level.kind == JInt: level.get_int else: FullLevel
+  buildHtml(span(class = "lightstep")):
+    text "switch"
+    source_editor(key & ":sw", prompt & ": switch", a{"switch"}, nil, heard, 1, Switches,
+      proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["switch"] = f(d, x{"switch"})))
+    choice(ckind, @[("colour", "a colour"), ("off", "off"), ("from", "a colour by number")], prompt & ": colour",
+      proc (v: string) =
+        upd(proc (d, x: JsonNode) =
+          case v
+          of "off": x["colour"] = %"off"
+          of "from": x["colour"] = %*{"palette": 1}
+          else: x["colour"] = %DefaultLit))
+    if ckind == "from":
+      source_editor(key & ":col", prompt & ": colour number", c["palette"], nil, heard, 1, doc.colours,
+        proc (f: proc (d, v: JsonNode): JsonNode) =
+          upd(proc (d, x: JsonNode) = x["colour"]["palette"] = f(d, x["colour"]["palette"])))
+    if ckind != "off":
+      text "brightness"
+      source_editor(key & ":lv", prompt & ": brightness", (if level == nil: %FullLevel else: level), nil, heard,
+        0, 100, proc (f: proc (d, v: JsonNode): JsonNode) =
+          upd(proc (d, x: JsonNode) =
+            let n = f(d, (if x{"level"} == nil: %FullLevel else: x["level"]))
+            if n.kind == JInt and n.get_int == FullLevel: x.drop "level" else: x["level"] = n))
+      if level == nil or level.kind == JInt: text "%"
+    if ckind == "colour":
+      tdiv(class = "swatches-row"):
+        swatches(c.get_int, lv, "Colour ", proc (n: int) = upd(proc (d, x: JsonNode) = x["colour"] = %n))
+
 proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: bool): VNode =
   let kind = a.step_kind
   let key = owner & ":" & at.evn & at.path_key & ":" & $k
   let prompt = (if at.path.len > 0: "That step" else: "Step " & $(k + 1))
+  let heard = at.root.starts_with("hears:")
+  let switch_own = at.root == "" and at.s.kind == "switch"
   proc upd(f: proc (d, x: JsonNode)) =
     edit_steps(at, proc (d, xs: JsonNode) = f(d, xs[k]))
+  let (st, sid) = a.subject
   result = buildHtml(tdiv(class = "step", `data-drag` = "step", `data-list` = $list, `data-k` = $k)):
     step_grip(at, k, n, key)
     if kind == "":
@@ -1615,22 +1856,23 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: b
       case kind
       of "if":
         cond_editor(key, a{"cond"}, prompt, proc (f: proc (d, x: JsonNode): JsonNode) =
-          upd(proc (d, x: JsonNode) = x["cond"] = f(d, x{"cond"})))
+          upd(proc (d, x: JsonNode) = x["cond"] = f(d, x{"cond"})), switch_own)
       of "match":
-        let gid = a["value"]["option"].get_str
-        let g = doc.gear(gid)
-        let current: seq[(string, string)] = if gid == "": @[] else: @[("gear", gid)]
-        button(class = "pickbtn" & (if g == nil: " empty" else: "") &
-                       (if picking != nil and picking.key == key: " active" else: ""),
-               title = "Click, then pick on the left"):
-          text(if g != nil: g.name_of(gid) & "'s option" else: "Pick gear…")
-          proc onclick(ev: Event, v: VNode) =
-            start_pick(key, prompt & ": pick gear with options.", w_options,
-                       current, false,
-              proc (tt, id: string) = upd(proc (d, x: JsonNode) = d.set_step_target(x, id)))
+        let (mt, mid) = a.match_subject
+        if mt == "page":
+          span(class = "pickbtn"): text "the page"
+        else:
+          target_button(key, prompt, w_options, mt, mid, true, proc (tt, id: string) =
+            upd(proc (d, x: JsonNode) = d.set_step_target(x, id, tt)))
+        if doc.paged and mt != "page":
+          button_to("the page", proc () = upd(proc (d, x: JsonNode) = d.set_step_target(x, "", "page")),
+                    "btn small", "Depending on the page the pedal is on")
       of "page":
-        choice(a{"to"}.get_str("next"), page_choices(), "Which page", proc (v: string) =
-          upd(proc (d, x: JsonNode) = x["to"] = %v))
+        if a{"to"}.kind == JObject:
+          span(class = "hint"): text "the page " & doc.memory(a["to"]{"get"}.get_str).name_of("?") & " holds"
+        else:
+          choice(a{"to"}.get_str("next"), page_choices(), "Which page", proc (v: string) =
+            upd(proc (d, x: JsonNode) = x["to"] = %v))
       of "cycle":
         for n, g in a{"groups"}.get_elems: cycle_chip(at, k, n, g.get_str)
         button(class = "pickbtn empty" & (if picking != nil and picking.key == key: " active" else: "")):
@@ -1638,30 +1880,48 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: b
           proc onclick(ev: Event, v: VNode) =
             start_pick(key, "Pick a group to cycle through.", w_group, a.step_targets, true,
               proc (t, id: string) = upd(proc (d, x: JsonNode) = d.set_step_target(x, id)))
+      of "apply":
+        target_button(key, prompt, w_group, "group", a{"group"}.get_str, false, proc (tt, id: string) =
+          upd(proc (d, x: JsonNode) = d.set_step_target(x, id)))
+      of "light":
+        light_step(key, prompt, a, heard, upd)
+      of "clear_lights":
+        let one = a{"switch"} != nil
+        choice(if one: "one" else: "all", @[("all", "all of them"), ("one", "one switch's")], prompt & ": which",
+          proc (v: string) =
+            upd(proc (d, x: JsonNode) =
+              if v == "one": x["switch"] = %1 else: x.drop "switch"))
+        if one:
+          source_editor(key & ":sw", prompt & ": switch", a["switch"], nil, heard, 1, Switches,
+            proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["switch"] = f(d, x{"switch"})))
+      of "start", "stop":
+        timer_choice(a{"timer"}.get_str, prompt, proc (id: string) =
+          upd(proc (d, x: JsonNode) = x["timer"] = %id))
       else:
         let w = want(kind)
-        let t = if w == w_group: "group" else: "gear"
-        let target = if w == w_group: doc.group(a{"group"}.get_str) else: doc.gear(a{"gear"}.get_str)
-        let tid = if w == w_group: a{"group"}.get_str else: a{"gear"}.get_str
-        button(class = "pickbtn" & (if target == nil: " empty" else: "") &
-                       (if picking != nil and picking.key == key: " active" else: ""),
-               title = "Click, then pick on the left"):
-          text(if target != nil: target.name_of(tid) elif t == "group": "Pick a group…" else: "Pick gear…")
-          proc onclick(ev: Event, v: VNode) =
-            let words = case w
-              of w_onoff: "gear that turns on and off"
-              of w_options: "gear with options"
-              of w_action: "gear with actions"
-              of w_knob: "gear with a knob"
-              else: "a group"
-            start_pick(key, "Step " & $(k + 1) & ": pick " & words & ".", w, a.step_targets, false,
-              proc (tt, id: string) = upd(proc (d, x: JsonNode) = d.set_step_target(x, id)))
-        if target != nil and t == "gear":
-          let g = target
+        let mems = w in {w_onoff, w_options, w_knob}
+        target_button(key, prompt, w, (if st == "": "gear" else: st), sid, mems, proc (tt, id: string) =
+          upd(proc (d, x: JsonNode) = d.set_step_target(x, id, tt)))
+        if st == "memory" and doc.memory(sid) != nil:
+          let m = doc.memory(sid)
           case kind
           of "pick":
-            choice(a{"option"}.get_str, option_pairs(g), "Option", proc (v: string) =
-              upd(proc (d, x: JsonNode) = x["option"] = %v))
+            choice(a{"value"}.get_str, @[("", "Pick a value…")] & value_pairs(m), "Value", proc (v: string) =
+              upd(proc (d, x: JsonNode) = x["value"] = %v))
+          of "set":
+            text "to"
+            source_editor(key & ":v", prompt, a{"value"}, %*{"get": sid}, heard, m.mem_lo, m.mem_hi,
+              proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["value"] = f(d, x{"value"})))
+          else: discard
+        elif st == "gear" and doc.gear(sid) != nil:
+          let g = doc.gear(sid)
+          case kind
+          of "pick":
+            if a{"option"}.kind == JObject:
+              span(class = "hint"): text "the option " & doc.memory(a["option"]{"get"}.get_str).name_of("?") & " holds"
+            else:
+              choice(a{"option"}.get_str, option_pairs(g), "Option", proc (v: string) =
+                upd(proc (d, x: JsonNode) = x["option"] = %v))
           of "trigger":
             choice(a{"action"}.get_str, action_pairs(g), "Action", proc (v: string) =
               upd(proc (d, x: JsonNode) = x["action"] = %v))
@@ -1669,8 +1929,8 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: b
             choice(a{"knob"}.get_str, knob_pairs(g), "Knob", proc (v: string) =
               upd(proc (d, x: JsonNode) = x["knob"] = %v))
             text "to"
-            num_in(a{"value"}.get_int(64), "Value", proc (v: int) =
-              upd(proc (d, x: JsonNode) = x["value"] = %v))
+            source_editor(key & ":v", prompt, a{"value"}, %*{"knob": sid, "id": a{"knob"}.get_str}, heard, 0, 127,
+              proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["value"] = f(d, x{"value"})))
           else: discard
     button(class = "x", title = "Remove this step"):
       text "✕"
@@ -1682,17 +1942,17 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: b
         branch_block(at, k, a, "then", owner)
         branch_block(at, k, a, "else", owner)
     elif kind == "match":
-      let g = doc.gear(a["value"]["option"].get_str)
+      let keys = doc.match_keys(a)
       tdiv(class = "branches"):
-        if g == nil: hint("Pick gear with options: each option gets its own steps.")
-        for o in g.options: branch_block(at, k, a, "case:" & o{"id"}.get_str, owner)
+        if keys.len == 0: hint("Pick gear with options or a memory with a list: each gets its own steps.")
+        for (x, _) in keys: branch_block(at, k, a, "case:" & x, owner)
         if a{"else"} != nil: branch_block(at, k, a, "else", owner)
 
 proc steps_editor(at: StepList, owner: string): VNode =
-  let c = if at.start: nil else: doc.control(at.s, cur_page())
-  let root = if at.start: doc{"start"} else: c{"on"}{at.evn}
+  let c = if at.root != "": nil else: doc.control(at.s, cur_page())
+  let root = if at.root != "": doc.read_doc_steps(at.root) else: c.read_steps(at.evn)
   let xs = read_nested(root, at.path).get_elems
-  let held = c != nil and c.momentary and at.path.len == 0
+  let held = c != nil and c.momentary and at.path.len == 0 and at.evn == "press"
   drag_lists.add at
   let list = drag_lists.len - 1
   buildHtml(tdiv):
@@ -1703,18 +1963,6 @@ proc steps_editor(at: StepList, owner: string): VNode =
       button_to("+ Add a step", proc () =
         edit_steps(at, proc (d, xs: JsonNode) =
           xs.add new_step("toggle")), if at.path.len > 0: "btn small" else: "btn")
-
-proc swatch(n, cur, level: int, title: string, pick: proc (n: int)): VNode =
-  ## Palette colour n, shown at `level`; dimmed, ringed in the colour at full
-  ## brightness, so you can tell which it is.
-  result = buildHtml(button(class = if n == cur: "swatch on" else: "swatch", title = title & $n)):
-    proc onclick(ev: Event, v: VNode) = pick(n)
-  discard result.styled("background:" & doc.shade_hex(n, level) &
-                        (if level < FullLevel: ";--full:" & doc.shade_hex(n, FullLevel) else: ""))
-
-proc swatches(cur, level: int, title: string, pick: proc (n: int)): VNode =
-  buildHtml(tdiv(class = "swatches")):
-    for n in 1 .. doc.colours: swatch(n, cur, level, title, pick)
 
 proc percent_in(value: int, aria: string, commit_to: proc (v: int), lo = 1): VNode =
   buildHtml(span(class = "pct")):
@@ -1896,7 +2144,11 @@ proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
         of "toggle":
           if c{"on"}{"change"} != nil: c["on"].drop "change"
           discard c.steps("press")
-          c.set_momentary(false)
+          if now != "toggle": c.set_momentary(false)    # (a toggle's own let-go steps stay)
+        of "tap_or_hold":
+          if c{"on"}{"change"} != nil: c["on"].drop "change"
+          if not d.tap_or_hold(c):
+            say("Tap or hold needs a first step that turns gear (or a memory) on and off.")
         else:
           if c{"on"}{"change"} != nil: c["on"].drop "change"
           discard c.steps("press")
@@ -1906,7 +2158,67 @@ proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
 proc mode_of(c: JsonNode, continuous: bool): string =
   if continuous and c{"on"}{"press"} == nil: "continuous"
   elif c.momentary: "momentary"
+  elif c.is_tap_or_hold: "tap_or_hold"
   else: "toggle"
+
+proc event_title(d, c: JsonNode, ev: string): string =
+  case ev
+  of "release": "When let go"
+  of "doubletap": "When double-tapped"
+  else: "When held for " & secs_text(d.held_ms(c, parse_int(ev[5 .. ^1])))
+
+proc undo_button(s: Slot, ev, what: string): VNode =
+  ## "Undo these when let go": writes their undoing into When let go.
+  result = new_vnode(VNodeKind.tdiv)
+  result.add button_to("Undo these when let go", proc () =
+    var skipped = 0
+    var before = 0
+    var after = 0
+    edit_ctl(s, proc (d, c: JsonNode) =
+      before = c{"on"}{"release"}.get_elems.len
+      skipped = d.undo_on_let_go(c, ev, what)
+      after = c{"on"}{"release"}.get_elems.len)
+    let wrote = after - before
+    if wrote == 0: say("Nothing here it can undo.")
+    else:
+      say("Wrote " & $wrote & (if wrote == 1: " step" else: " steps") & " into When let go" &
+          (if skipped > 0: " (" & $skipped & " it can't undo: If, Depending on, lights, timers, cycling)" else: "") &
+          ".", undo), "btn small", "Writes steps into When let go that put back what these change")
+
+proc when_adds(c: JsonNode, knob_hold: bool): seq[(string, string)] =
+  result = @[("", "+ When…")]
+  if c{"on"}{"release"} == nil: result.add ("release", "When let go")
+  if not knob_hold: result.add ("held", "When held for…")
+  if c{"on"}{"doubletap"} == nil: result.add ("doubletap", "When double-tapped")
+
+proc event_block(s: Slot, i: int, c: JsonNode, ev: string): VNode =
+  ## One of a switch's other lists: When let go, double-tapped, held.
+  buildHtml(tdiv(class = "eventbox")):
+    tdiv(class = "evhead"):
+      h4: text event_title(doc, c, ev)
+      if ev.starts_with("held:"):
+        let k = parse_int(ev[5 .. ^1])
+        text_in(secs_text(doc.held_ms(c, k)), "Held for", proc (v: string) =
+          let ms = parse_secs(v)
+          if ms < 100 or ms > 60000: (say("A time in seconds, like 0.5 or 2."); redraw())
+          else: edit_ctl(s, proc (d, c: JsonNode) =
+            if ms == d.hold_ms: c["on"]["held"][k].drop "ms" else: c["on"]["held"][k]["ms"] = %ms), "in secs")
+      button(class = "x", title = "Take these steps out"):
+        text "✕"
+        proc onclick(ev2: Event, n: VNode) =
+          edit_ctl(s, proc (d, c: JsonNode) =
+            if ev.starts_with("held:"):
+              c["on"]["held"].elems.delete parse_int(ev[5 .. ^1])
+              if c["on"]["held"].len == 0: c["on"].drop "held"
+            else: c["on"].drop ev)
+    if ev == "doubletap":
+      hint("Double-tapping does these instead of its press steps. So that it can tell, its press waits " &
+           secs_text(DoubletapMs) & " before doing anything.")
+    if ev.starts_with("held:") and c{"on"}{"held"}{parse_int(ev[5 .. ^1])}{"ms"} == nil:
+      hint("The rig's hold time (Pedal settings).")
+    steps_editor(StepList(s: s, evn: ev), "sw" & $i)
+    if ev.starts_with("held:") and c.read_steps(ev).get_elems.len > 0:
+      undo_button(s, ev, "held")
 
 proc switch_panel(i: int): VNode =
   let s = sw_slot(i)
@@ -1935,12 +2247,35 @@ proc switch_panel(i: int): VNode =
         text "The same on every page"
       if shared: hint("Each page’s own switch " & $i & " is kept, and comes back if you turn this off.")
     let mode = mode_of(c, false)
-    tdiv(class = "modes"):
+    tdiv(class = "modes three"):
       mode_button(s, "toggle", "Toggle", "Each press does its steps", mode)
       mode_button(s, "momentary", "Momentary", "Its steps while held, undone when let go", mode)
+      mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", mode)
+    if mode == "tap_or_hold":
+      hint("Written as ordinary steps: When pressed turns it on or off; When let go, if it was held at least the hold time (" &
+           secs_text(doc.hold_ms) & "), turns it back.")
     h4: text(if mode == "momentary": "While held" else: "When pressed")
     steps_editor(ctl_steps(s), "sw" & $i)
     if mode == "momentary": hint("Letting go undoes them: what it turned on goes off, and the other way round.")
+    elif mode == "toggle" and c.steps_any: undo_button(s, "press", "pressed")
+    let knob_hold = c != nil and not c.momentary and doc.edit_knobs(c).len > 0
+    if c != nil and mode != "momentary":
+      for ev in c.event_keys:
+        if ev != "press": event_block(s, i, c, ev)
+    if c != nil and mode != "momentary":
+      tdiv(class = "adds"):
+        choice("", when_adds(c, knob_hold), "Add steps for", proc (v: string) =
+          if v == "": return
+          edit_ctl(s, proc (d, c: JsonNode) =
+            case v
+            of "held": d.add_held(c)
+            of "release": c.steps("release").add new_step("toggle")   # (empty, it would read as momentary)
+            else: discard c.steps(v)))
+      if knob_hold:
+        hint("No When held: holding this switch edits its knobs. Untick them under Hold to edit knobs to use it.")
+    elif c != nil and mode == "momentary" and c{"on"}{"held"} != nil:
+      for ev in c.event_keys:
+        if ev.starts_with("held:"): event_block(s, i, c, ev)
     h4: text "Light"
     let lmode = if c != nil: doc.light_mode(c) else: "none"
     if c != nil and c{"light"} == nil and c.steps_any:
@@ -1963,9 +2298,11 @@ proc switch_panel(i: int): VNode =
     if c != nil and c{"light"} != nil:
       tdiv: button_to("No light", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
-    if mode == "toggle":
+    if mode != "momentary":
       h4: text "Hold to edit knobs"
-      if c != nil: edit_knobs_form(s, c) else: hint("Give it a step first.")
+      if c != nil and c{"on"}{"held"} != nil:
+        hint("Holding it does its When held steps, so it doesn't edit knobs.")
+      elif c != nil: edit_knobs_form(s, c) else: hint("Give it a step first.")
     if c != nil:
       tdiv(class = "danger-zone"):
         button_to("Clear this switch", proc () =
@@ -2192,6 +2529,101 @@ proc member_row(grp, gid: string): VNode =
       tdiv(class = "mknobs"):
         for k in g.knobs: member_knob(grp, gid, k{"id"}.get_str)
 
+proc mem_member_row(grp, mid: string): VNode =
+  ## What a group sets a memory to.
+  let m = doc.memory(mid)
+  let v = doc.group(grp)["sets"][mid]{"value"}
+  proc put(x: JsonNode) =
+    edit(proc (d: JsonNode) = d.group(grp)["sets"][mid] = %*{"value": x})
+  buildHtml(tdiv(class = "mrow")):
+    tdiv(class = "mtop"):
+      go_link("memory", mid)
+      span(class = "mctl"):
+        case m.mem_kind
+        of "enum":
+          choice(v.get_str, value_pairs(m), m.name_of("?"), proc (x: string) = put(%x))
+        of "int":
+          num_in(v.get_int, m.name_of("?"), proc (n: int) = put(%n), m.mem_lo, m.mem_hi)
+        else:
+          tdiv(class = "seg"):
+            button(class = if v.get_bool: "on" else: ""):
+              text "Yes"
+              proc onclick(ev: Event, x: VNode) = put(%true)
+            button(class = if v.get_bool: "" else: "on"):
+              text "No"
+              proc onclick(ev: Event, x: VNode) = put(%false)
+
+proc memory_panel(id: string): VNode =
+  let m = doc.memory(id)
+  proc upd(f: proc (m: JsonNode)) = edit(proc (d: JsonNode) = f(d.memory(id)))
+  let kind = m.mem_kind
+  buildHtml(tdiv(class = "form")):
+    tdiv(class = "kind"): text "Memory"
+    text_in(m.name_of(id), "Name", proc (v: string) =
+      if v != "": upd(proc (m: JsonNode) = m["name"] = %v), "in name")
+    hint("Something the rig's steps keep: steps set it, If and Depending on check it, a light or a group can follow it. The pedal sends nothing for it.")
+    label(class = "field"):
+      text "It holds"
+      choice(kind, @[("bool", "Yes or no"), ("enum", "One of a list"), ("int", "A number")], "It holds",
+        proc (v: string) =
+          if v != kind:
+            edit(proc (d: JsonNode) =
+              d.memory(id).set_memory_kind(v)
+              d.prune))
+    case kind
+    of "enum":
+      h4: text "Its list"
+      tdiv(class = "mvals"):
+        for k, v in m.mem_values:
+          tdiv(class = "mval"):
+            text_in(m.value_name(v), "Value " & $(k + 1), proc (x: string) =
+              if x != "": upd(proc (m: JsonNode) = m.rename_mem_value(k, x)), "in")
+            if m.mem_values.len > 1:
+              button(class = "x", title = "Take it out"):
+                text "✕"
+                proc onclick(ev: Event, n: VNode) = edit(proc (d: JsonNode) = d.remove_mem_value(id, k))
+      tdiv: button_to("+ Value", proc () = upd(proc (m: JsonNode) = discard m.add_mem_value()), "btn small")
+      label(class = "field"):
+        text "Starts at"
+        choice(m{"default"}.get_str(m.mem_values[0]), value_pairs(m), "Starts at", proc (v: string) =
+          upd(proc (m: JsonNode) = m["default"] = %v))
+    of "int":
+      label(class = "field"):
+        text "From"
+        num_in(m.mem_lo, "From", proc (n: int) =
+          upd(proc (m: JsonNode) =
+            m["min"] = %n
+            if m{"max"}.get_int(127) < n: m["max"] = %n
+            m["default"] = %clamp(m{"default"}.get_int(n), n, m["max"].get_int)), -32768, 32767)
+        text "to"
+        num_in(m.mem_hi, "To", proc (n: int) =
+          upd(proc (m: JsonNode) =
+            m["max"] = %n
+            if m{"min"}.get_int(0) > n: m["min"] = %n
+            m["default"] = %clamp(m{"default"}.get_int(n), m["min"].get_int, n)), -32768, 32767)
+      label(class = "field"):
+        text "Starts at"
+        num_in(m{"default"}.get_int(m.mem_lo), "Starts at", proc (n: int) =
+          upd(proc (m: JsonNode) = m["default"] = %n), m.mem_lo, m.mem_hi)
+    else:
+      label(class = "field"):
+        text "Starts at"
+        choice(if m{"default"}.get_bool(false): "yes" else: "no", @[("no", "No"), ("yes", "Yes")], "Starts at",
+          proc (v: string) = upd(proc (m: JsonNode) = m["default"] = %(v == "yes")))
+    h4: text "Used by"
+    used_list("memory", id)
+    let rig_uses = doc.doc_uses("memory", id)
+    if rig_uses.len > 0:
+      hint("And the rig's own steps (" & rig_uses.map_it(
+        if it == "start": "when the pedal starts" elif it == "touched": "when anything is touched"
+        elif it.starts_with("timer:"): "timer " & doc.timer(it[6 .. ^1]).name_of("?")
+        else: "when it hears").join(", ") & "): see Pedal settings.")
+    tdiv(class = "danger-zone"):
+      button_to("Delete " & m.name_of(id), proc () =
+        let name = m.name_of(id)
+        edit(proc (d: JsonNode) = d.delete_memory(id))
+        say("Deleted " & name & ".", undo), "btn danger")
+
 proc gear_panel(id: string): VNode =
   let g = doc.gear(id)
   proc upd(f: proc (g: JsonNode)) =
@@ -2349,9 +2781,10 @@ proc group_panel(id: string): VNode =
       tdiv(class = "members"):
         for gid, _ in gr["sets"].pairs:
           if doc.gear(gid) != nil: member_row(id, gid)
+          elif doc.memory(gid) != nil: mem_member_row(id, gid)
     tdiv:
       if group_edit == id: button_to("Done choosing", proc () = group_edit = "", "btn primary")
-      else: button_to("Choose gear…", proc () =
+      else: button_to("Choose gear and memories…", proc () =
         picking = nil
         group_edit = id)
     label(class = "field"):
@@ -2609,6 +3042,63 @@ proc display_of(d: JsonNode): JsonNode =
   if d{"display"} == nil: d["display"] = %*{"switches": true, "status": "always", "log_midi": "both"}
   d["display"]
 
+proc hears_block(k: int, h: JsonNode): VNode =
+  ## One "When it hears…": what (a note, CC, PC), which number (or any),
+  ## which channel (or any), and its steps.
+  proc upd(f: proc (h: JsonNode)) = edit(proc (d: JsonNode) = f(d["on_midi"][k]))
+  let c = h{"cases"}{0}
+  let any_num = c{"match"} == nil
+  let any_ch = h{"channel"} == nil
+  buildHtml(tdiv(class = "eventbox")):
+    tdiv(class = "evhead"):
+      text "When it hears"
+      choice(h{"event"}.get_str("note"), @[("note", "a note"), ("cc", "a CC"), ("pc", "a program change")],
+             "What it hears", proc (v: string) = upd(proc (h: JsonNode) = h["event"] = %v))
+      choice(if any_num: "any" else: "one", @[("any", "any number"), ("one", "number…")], "Which number",
+        proc (v: string) =
+          upd(proc (h: JsonNode) =
+            if h{"cases"}.get_elems.len == 0: h["cases"] = %*[{"do": []}]
+            let c = h["cases"][0]
+            if v == "any": c.drop "match" else: c["match"] = %60))
+      if not any_num:
+        num_in(c["match"].get_int, "Number", proc (n: int) =
+          upd(proc (h: JsonNode) = h["cases"][0]["match"] = %n))
+      choice(if any_ch: "any" else: "one", @[("any", "on any channel"), ("one", "on channel…")], "Which channel",
+        proc (v: string) =
+          upd(proc (h: JsonNode) =
+            if v == "any": h.drop "channel" else: h["channel"] = %1))
+      if not any_ch:
+        num_in(h["channel"].get_int, "Channel", proc (n: int) =
+          upd(proc (h: JsonNode) = h["channel"] = %n), 1, 16)
+      button(class = "x", title = "Take it out"):
+        text "✕"
+        proc onclick(ev: Event, n: VNode) =
+          edit(proc (d: JsonNode) =
+            d["on_midi"].elems.delete k
+            if d["on_midi"].len == 0: d.drop "on_midi")
+    steps_editor(doc_steps_of("hears:" & $k), "hears" & $k)
+
+proc timer_block(id: string): VNode =
+  ## One timer: its name, its time and its steps.
+  let t = doc.timer(id)
+  proc upd(f: proc (t: JsonNode)) = edit(proc (d: JsonNode) = f(d.timer(id)))
+  buildHtml(tdiv(class = "eventbox")):
+    tdiv(class = "evhead"):
+      text_in(t.name_of(id), "Timer name", proc (v: string) =
+        if v != "": upd(proc (t: JsonNode) = t["name"] = %v), "in")
+      text "after"
+      text_in(secs_text(t{"ms"}.get_int(1000)), "Timer time", proc (v: string) =
+        let ms = parse_secs(v)
+        if ms < 10: (say("A time in seconds, like 0.2 or 300."); redraw())
+        else: upd(proc (t: JsonNode) = t["ms"] = %ms), "in secs")
+      button(class = "x", title = "Delete this timer"):
+        text "✕"
+        proc onclick(ev: Event, n: VNode) =
+          let name = t.name_of(id)
+          edit(proc (d: JsonNode) = d.delete_timer(id))
+          say("Deleted " & name & ".", undo)
+    steps_editor(doc_steps_of("timer:" & id), "timer:" & id)
+
 proc settings_panel(): VNode =
   let d = doc{"display"}
   let switches = d{"switches"}.get_bool(true)
@@ -2636,9 +3126,29 @@ proc settings_panel(): VNode =
         choice(log_what, @[("both", "Sent and received"), ("out", "Sent"), ("in", "Received"), ("none", "Off")],
                "MIDI log", proc (v: string) =
           edit(proc (d: JsonNode) = d.display_of["log_midi"] = %v))
+    h4: text "Hold time"
+    label(class = "field"):
+      text "A switch is held after"
+      text_in(secs_text(doc.hold_ms), "Hold time", proc (v: string) =
+        let ms = parse_secs(v)
+        if ms < 100 or ms > 10000: (say("A time in seconds, between 0.1 and 10."); redraw())
+        else: edit(proc (d: JsonNode) = d.set_hold_ms(ms)), "in secs")
+    hint("For a switch's When held steps and \"it's been held at least\". (Holding a switch to edit its knobs takes 2 s.)")
+    h3: text "The rig's own steps"
     h4: text "When the pedal starts"
     hint("Steps run once at power-on: waking gear, a looper's resync. Not when the rig changes while it's running.")
-    steps_editor(StepList(start: true, evn: "start"), "start")
+    steps_editor(doc_steps_of("start"), "start")
+    h4: text "When anything is touched"
+    hint("Any switch pressed, the encoder turned or pushed, a pedal moved: after that switch's own steps. For a screensaver: stop it, start its timer again.")
+    steps_editor(doc_steps_of("touched"), "touched")
+    h4: text "When it hears…"
+    hint("MIDI coming in, from gear or a computer: a note, a CC or a program change. Its steps can use the number, value and channel heard.")
+    for k, h in doc{"on_midi"}.get_elems: hears_block(k, h)
+    tdiv: button_to("+ When it hears…", proc () = edit(proc (d: JsonNode) = discard d.add_hears()), "btn")
+    h4: text "Timers"
+    hint("A Start a timer step starts one; when its time is up it does its steps. Starting it again starts it over, so a timer that starts itself repeats. Stop a timer stops it.")
+    for t in doc.timers: timer_block(t{"id"}.get_str)
+    tdiv: button_to("+ Timer", proc () = edit(proc (d: JsonNode) = discard d.add_timer()), "btn")
     h4: text "Lights"
     label(class = "field"):
       text "Unlit brightness"
@@ -2678,6 +3188,7 @@ proc detail_panel(): VNode =
   of "switch": switch_panel(parse_int(sel.id))
   of "gear": gear_panel(sel.id)
   of "group": group_panel(sel.id)
+  of "memory": memory_panel(sel.id)
   of "exp": exp_panel(parse_int(sel.id))
   of "enc": enc_panel()
   of "page": page_panel(sel.id)

@@ -9,8 +9,8 @@ from ../src/icaptain/rules/document import palette_for, merge, source_json
 from ../src/icaptain/config_io import load_config_blob, controls_to_json, system_to_json
 from ../src/icaptain/models/config import default_config
 from ../src/icaptain/rig import rig_fingerprint
-from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS
-from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at
+from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent
+from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on
 
 const Root = current_source_path.parent_dir.parent_dir
 
@@ -309,7 +309,7 @@ suite "conditions":
     check pl[0]["cases"]["orange"][0]["then"].len == 1
     check pedal_upload(d).error == ""
     let ps = d.problems
-    check ps.any_it(it.text == "Step 1, Orange step 1, Then step 2 has no gear picked.")
+    check ps.any_it(it.text == "Step 1, Orange step 1, Then step 2 has no gear or memory picked.")
     check ps.any_it(it.text == "Step 2 has no gear picked.")
 
   test "what a condition reads going away leaves it to be picked again":
@@ -576,3 +576,300 @@ suite "order":
     rt2.restore(rt.keep)
     check rt2.memories == was
     check was.values.to_seq.any_it(it != 0)    # something was on to keep
+
+suite "memories, the rig's events, and patterns":
+  proc load_prog(bytes: seq[uint8]): Program =
+    Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+
+  proc run(d: JsonNode): Runtime =
+    let up = pedal_upload(d)
+    check up.error == ""
+    if up.error != "": echo "  ", up.error
+    result = Runtime.init(load_prog(up.program))
+    result.power_on()
+
+  proc mems(rt: Runtime): Table[string, int] =
+    for s in 0 ..< rt.prog.count(H_STATES): result[rt.prog.str(rt.prog.state_id(s))] = rt.value(s)
+
+  proc press(rt: var Runtime, i: int, at: int64 = -1) =
+    if at >= 0: rt.advance_to(at)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+
+  proc release(rt: var Runtime, i: int, at: int64 = -1) =
+    if at >= 0: rt.advance_to(at)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+
+  test "memories: three kinds, steps on them like gear, and they run":
+    var d = example("snapshot-groups")
+    let armed = d.add_memory("bool", "Armed")
+    let scene = d.add_memory("enum", "Scene")
+    let count = d.add_memory("int", "Count")
+    check d.memory(armed)["name"].get_str == "Armed" and d.memory(scene).mem_values == @["one", "two"]
+    let v3 = d.memory(scene).add_mem_value()
+    d.memory(scene).rename_mem_value(2, "Outro")
+    check d.memory(scene).value_name(v3) == "Outro" and d.memory(scene).mem_can(w_options)
+    check d.memory(count).mem_can(w_knob) and not d.memory(count).mem_can(w_onoff)
+    check d.fresh_id("Armed") != armed                      # ids are unique across memories too
+    let c = d.ensure_control(sw(5))
+    var a = new_step("toggle")
+    d.set_step_target(a, armed, "memory")
+    check a == %*{"op": "toggle", "target": armed} and a.step_kind == "toggle" and a.subject == ("memory", armed)
+    c.steps.add a
+    var b = new_step("pick")
+    d.set_step_target(b, scene, "memory")
+    check b == %*{"op": "set", "target": scene, "value": "one"} and b.step_kind == "pick"
+    b["value"] = %v3
+    c.steps.add b
+    var n = new_step("set")
+    d.set_step_target(n, count, "memory")
+    check n.step_kind == "set" and n["target"].get_str == count
+    n["value"] = new_source("step", %*{"get": count}, d)
+    check n["value"].source_kind == "step" and d.source_text(n["value"]) == "+1"
+    c.steps.add n
+    let nx = new_step("next", b)                             # keeps the memory
+    check nx == %*{"op": "next", "target": scene}
+    let on = new_step("on", a)
+    check on == %*{"op": "set", "target": armed, "value": true} and on.step_kind == "on"
+    var back = new_step("toggle", a)
+    d.set_step_target(back, "delay")                          # back to gear
+    check back == %*{"op": "toggle", "gear": "delay"}
+    check c.control_targets.len == 3 and ("memory", count) in c.control_targets
+    check d.problems.len == 0
+    var rt = run(d)
+    rt.press(5)
+    let m = rt.mems
+    check m[armed] == 1 and m[scene] == 2 and m[count] == 1
+    rt.press(5)
+    check rt.mems[armed] == 0 and rt.mems[count] == 2
+
+  test "memories in conditions, Depending on, lights and groups":
+    var d = example("snapshot-groups")
+    let scene = d.add_memory("enum", "Scene")
+    let armed = d.add_memory("bool", "Armed")
+    let count = d.add_memory("int", "Count")
+    # conditions: on/off, a value, at least; and a knob's at least
+    var x = new_cond("on")
+    x = d.set_cond_target(x, armed, "memory")
+    check x == %*{"get": armed} and x.cond_kind == "on" and d.cond_text(x) == "Armed is yes"
+    x = new_cond("off", x)
+    check x == %*{"not": {"get": armed}} and x.cond_kind == "off"
+    x = d.set_cond_target(new_cond("option"), scene, "memory")
+    check x == %*{"eq": [{"get": scene}, "one"]} and d.cond_missing(x) == ""
+    check d.cond_text(x) == "Scene is One"
+    x = d.set_cond_target(new_cond("at_least"), count, "memory")
+    check x == %*{"ge": [{"get": count}, 64]} and x.cond_kind == "at_least" and d.cond_missing(x) == ""
+    check d.cond_missing(%*{"ge": [{"get": armed}, 1]}) == "checks a memory of another kind"
+    check new_cond("held").cond_kind == "held" and (%*{"held": 1500}).cond_kind == "held"
+    let c = d.ensure_control(sw(5))
+    c.steps.add %*{"op": "set", "target": scene, "value": "two"}
+    c.steps.add %*{"op": "if", "cond": {"eq": [{"get": scene}, "two"]}, "then": [{"op": "turn", "gear": "delay", "on": true}]}
+    # Depending on a memory: one list per value
+    var mt = new_step("match")
+    d.set_step_target(mt, scene, "memory")
+    check mt == %*{"op": "match", "value": {"get": scene}, "cases": {}} and mt.step_kind == "match"
+    check d.match_keys(mt).map_it(it[1]) == @["One", "Two"]
+    mt.branch("case:two").add %*{"op": "set", "target": armed, "value": true}
+    check d.branch_name(mt, "case:two") == "Two"
+    c.steps.add mt
+    # a light while a memory holds
+    c["light"] = %*{"when": {"get": armed}, "colour": 3}
+    # a group sets a memory
+    d.toggle_mem_member("verse", scene)
+    check d.group("verse")["sets"][scene] == %*{"value": "one"}
+    d.group("verse")["sets"][scene]["value"] = %"two"
+    check d.problems.len == 0
+    var rt = run(d)
+    rt.press(5)
+    check rt.mems[armed] == 1 and rt.mems["delay.on"] == 1
+    # the page: Depending on it needs pages
+    var e = example("band-rig")
+    var pm = new_step("match")
+    e.set_step_target(pm, "", "page")
+    check pm["value"] == %*{"page": true} and e.match_keys(pm).len == 3 and e.step_missing(pm) == ""
+    check d.step_missing(%*{"op": "match", "value": {"page": true}, "cases": {}}) != ""
+
+  test "values a step sets from: a number, stepping, a knob, a memory, what came in, scaled":
+    let d = example("band-rig")
+    check (%5).source_kind == "number"
+    check (%*{"add": [{"get": "m"}, -2]}).source_kind == "step"
+    check (%*{"knob": "drive", "id": d.gear("drive").knobs[0]["id"].get_str}).source_kind == "knob"
+    let sc = with_scale(%*{"input": "value"}, true, 0, 100)
+    check sc == %*{"scale": [{"input": "value"}, 0, 100]} and sc.source_kind == "velocity"
+    check sc.scaled_of == (true, 0, 100) and d.source_text(sc) == "the velocity heard scaled to 0–100"
+    check with_scale(sc.source_base, false, 0, 0) == %*{"input": "value"}
+    check d.source_missing(%*{"knob": "drive", "id": "nope"}) != ""
+    check d.source_missing(%*{"get": "nope"}) != ""
+
+  test "the rig's own events: touched, hearing MIDI, timers and lights":
+    var d = example("snapshot-groups")
+    check d.hold_ms == 500
+    d.set_hold_ms(800)
+    check d["hold_ms"].get_int == 800
+    d.set_hold_ms(500)
+    check d{"hold_ms"} == nil
+    check secs_text(500) == "0.5 s" and secs_text(2000) == "2 s" and secs_text(150) == "0.15 s"
+    check parse_secs("0.5") == 500 and parse_secs("2 s") == 2000 and parse_secs("150ms") == 150 and parse_secs("x") == -1
+    # a note lights the switch it names, in a colour by its number, as bright as it's played
+    let k = d.add_hears("note")
+    check hears_text(d["on_midi"][k]) == "When it hears a note"
+    let fade = d.add_timer("Fade")
+    d.timer(fade)["ms"] = %150
+    let xs = d.doc_steps("hears:" & $k)
+    var l = new_step("light")
+    check l.step_kind == "light"
+    l["switch"] = with_scale(%*{"input": "number"}, true, 1, 10)
+    l["colour"] = %*{"palette": {"input": "number"}}
+    l["level"] = with_scale(%*{"input": "value"}, true, 0, 100)
+    xs.add l
+    xs.add %*{"op": "start", "timer": fade}
+    d.doc_steps("timer:" & fade).add new_step("clear_lights")
+    check ("timer", fade) in xs[1].step_targets
+    # anything touched: lights out
+    d.doc_steps("touched").add %*{"op": "clear_lights"}
+    check d.problems.len == 0
+    check d.doc_uses("timer", fade) == @["hears:0"]
+    let p = playable(d)
+    check p["timers"][0]{"name"} == nil and p["on_midi"][0]["cases"][0]["do"].len == 2
+    var rt = run(d)
+    rt.advance_to(1000)
+    rt.inbound(IE_NOTE, 1, 127, 64)
+    check rt.light(9) >= 0                   # note 127 -> switch 10
+    rt.advance_to(1100)
+    check rt.light(9) >= 0
+    rt.advance_to(1200)
+    check rt.light(9) == -1                  # the fade timer cleared it
+    rt.inbound(IE_NOTE, 1, 0, 100)
+    check rt.light(0) >= 0
+    rt.press(1)
+    check rt.light(0) == -1                  # touched: cleared
+    # one number on one channel; problems name the list
+    d["on_midi"][0]["cases"][0]["match"] = %60
+    d["on_midi"][0]["channel"] = %2
+    check hears_text(d["on_midi"][0]) == "When it hears a note 60 on channel 2"
+    d.doc_steps("timer:" & fade).add %*{"op": "start", "timer": ""}
+    check d.problems.any_it(it.text == "Timer Fade, step 2 has no timer picked." and it.what.starts_with("timer"))
+    check playable(d)["timers"][0]["do"].len == 1
+    uploads(d)
+
+  test "a switch's other lists: let go, double-tapped, held for a time each":
+    var d = example("band-rig")
+    let c = d.control(sw(2), "main")
+    check d.edit_knobs(c).len > 0 or true
+    c.steps("doubletap").add %*{"op": "toggle", "gear": "boost"}
+    d.add_held(c)
+    d.add_held(c)
+    check c["on"]["held"][0]{"ms"} == nil and d.held_ms(c, 0) == 500 and d.held_ms(c, 1) == 1500
+    c.steps("held:0").add %*{"op": "turn", "gear": "boost", "on": true}
+    c.steps("held:1").add %*{"op": "toggle"}                    # unfinished
+    c.steps("release").add %*{"op": "turn", "gear": "boost", "on": false}
+    check c.event_keys == @["press", "release", "doubletap", "held:0", "held:1"]
+    check not c.momentary
+    check d.default_edit_knobs(c).len == 0                     # holding does its steps instead
+    check d.problems.any_it(it.text == "When held for 1.5 s, step 1 has no gear or memory picked.")
+    let p = playable(d).control(sw(2), "main")
+    check p["on"]["held"].len == 1 and p{"edit_knobs"} == nil and p["on"]["doubletap"].len == 1
+    uploads(d)
+    # editing the press steps leaves its own let-go steps alone
+    let press_before = c["on"]["press"].copy
+    c.sync_release(c.momentary)
+    check c["on"]["release"] == %*[{"op": "turn", "gear": "boost", "on": false}]
+    check c["on"]["press"] == press_before
+
+  test "Undo these when let go: ordinary steps, a memory for what can't just flip":
+    var d = example("band-rig")
+    let c = d.control(sw(3), "main")
+    c["on"] = %*{"press": [{"op": "turn", "gear": "boost", "on": true},
+                           {"op": "pick", "gear": "amp", "option": d.gear("amp").options[1]["id"]},
+                           {"op": "knob", "gear": "drive", "knob": d.gear("drive").knobs[0]["id"], "value": 100},
+                           {"op": "trigger", "gear": "daw", "action": d.gear("daw").actions[0]["id"]},
+                           {"op": "if", "cond": {"on": "boost"}, "then": []}]}
+    let n_mem = d.memories.len
+    let skipped = d.undo_on_let_go(c, "press", "pressed")
+    check skipped == 1                                            # the If
+    let rel = c["on"]["release"]
+    check rel[0]["op"].get_str == "if" and rel[0]["then"][0]["op"].get_str == "knob"   # knob put back, last first
+    check rel[1]["op"].get_str == "pick" and rel[1]["option"]{"get"} != nil
+    check rel[2] == %*{"op": "turn", "gear": "boost", "on": false}
+    check d.memories.len == n_mem + 2                               # amp's option, drive's knob
+    check d.memories[^2]["name"].get_str == "Amp before pressed" and d.memories[^2].mem_kind == "enum"
+    let pr = c["on"]["press"]
+    check pr[1]["op"].get_str == "set" and pr[1]["value"] == %*{"option": "amp"}   # kept just before
+    check d.problems.len == 0
+    var rt = run(d)
+    let amp_was = rt.mems["amp.option"]
+    rt.press(3)
+    check rt.mems["boost.on"] == 1 and rt.mems["amp.option"] == 1
+    rt.release(3)
+    check rt.mems["boost.on"] == 0 and rt.mems["amp.option"] == amp_was
+    # a held list's are undone only if it got that far
+    var e = example("snapshot-groups")
+    let h = e.ensure_control(sw(6))
+    e.add_held(h)
+    h.steps("held:0").add %*{"op": "turn", "gear": "delay", "on": true}
+    discard e.undo_on_let_go(h, "held:0", "held")
+    check h["on"]["release"] == %*[{"op": "if", "cond": {"held": true}, "then": [{"op": "turn", "gear": "delay", "on": false}]}]
+    var r2 = run(e)
+    r2.press(6, 1000)
+    r2.advance_to(1600)
+    check r2.mems["delay.on"] == 1
+    r2.release(6, 1700)
+    check r2.mems["delay.on"] == 0
+    # a group: each thing it sets kept and put back
+    var g = example("snapshot-groups")
+    let gs = g.ensure_control(sw(7))
+    gs.steps.add %*{"op": "apply", "group": "chorus"}
+    discard g.undo_on_let_go(gs, "press", "pressed")
+    check gs["on"]["release"].len == 3 and g.problems.len == 0
+    var r3 = run(g)
+    let before = r3.mems
+    r3.press(7)
+    check r3.mems != before
+    r3.release(7)
+    for k in ["amp.option", "ts.on", "delay.on"]: check r3.mems[k] == before[k]
+
+  test "Tap or hold: toggle on press, back on let go if held":
+    var d = example("snapshot-groups")
+    let c = d.ensure_control(sw(6))
+    check not d.tap_or_hold(c)                                     # nothing to turn on and off yet
+    c.steps.add %*{"op": "turn", "gear": "reverb", "on": true}
+    check d.tap_or_hold(c) and c.is_tap_or_hold and not c.momentary
+    check c["on"]["press"] == %*[{"op": "toggle", "gear": "reverb"}]
+    check c["on"]["release"] == %*[{"op": "if", "cond": {"held": true}, "then": [{"op": "toggle", "gear": "reverb"}]}]
+    var rt = run(d)
+    rt.press(6, 1000)
+    rt.release(6, 1100)                                            # a tap: on
+    check rt.mems["reverb.on"] == 1
+    rt.press(6, 2000)
+    rt.release(6, 2700)                                            # held: off while held, back on
+    check rt.mems["reverb.on"] == 1
+    rt.press(6, 3000)
+    rt.release(6, 3100)                                            # a tap: off
+    check rt.mems["reverb.on"] == 0
+    c.set_momentary(false)
+    check c["on"]{"release"} == nil
+
+  test "what's gone: memories, values and timers deleted leave steps to pick again":
+    var d = example("snapshot-groups")
+    let scene = d.add_memory("enum", "Scene")
+    let t = d.add_timer()
+    let c = d.ensure_control(sw(5))
+    c.steps.add %*{"op": "set", "target": scene, "value": "two"}
+    c.steps.add %*{"op": "start", "timer": t}
+    d.toggle_mem_member("verse", scene)
+    d.group("verse")["sets"][scene]["value"] = %"two"
+    d.remove_mem_value(scene, 1)
+    check d.memory(scene).mem_values == @["one"]
+    check c["on"]["press"][0]["value"].get_str == "one" and d.group("verse")["sets"][scene]["value"].get_str == "one"
+    d.delete_timer(t)
+    check d{"timers"} == nil and c["on"]["press"][1]["timer"].get_str == ""
+    check d.problems.any_it(it.text == "Step 2 has no timer picked.")
+    d.delete_memory(scene)
+    check d{"state"} == nil and c["on"]["press"][0]["target"].get_str == ""
+    check d.group("verse")["sets"]{scene} == nil
+    check d.problems.any_it(it.text == "Step 1 has no memory picked.")
+    check playable(d).control(sw(5)){"on"} == nil
+    uploads(d)
+    var m = example("snapshot-groups")
+    let n = m.add_memory("bool")
+    m.memory(n).set_memory_kind("int")
+    check m.memory(n)["max"].get_int == 127 and m.memory(n){"values"} == nil

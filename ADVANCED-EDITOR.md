@@ -185,6 +185,69 @@ the thing, to what uses it. **Built** (`app/lines.nim` draws, `links` in
   what a press does. "As steps" flips back.
 - The memories it uses of its own are listed at the bottom.
 
+**Built (2026-12-15): events, memories and lights.** New cases are built from
+plain steps, not from features of their own. A convenience only writes
+ordinary steps, which can then be seen and edited like any others.
+
+- **A switch's lists.** "When pressed" (or "While held" when it's momentary)
+  comes first. Below it, "+ When…" adds these, each in a box with its own ✕:
+  - **When let go** (`on.release`). A switch is momentary when that list is
+    exactly its press steps undone.
+  - **When held for N s** (`on.held: [{ms?, do}]`). A switch can have several.
+    The first uses the rig's hold time (no `ms`), and each new one is a second
+    later than the last.
+  - **When double-tapped** (`on.doubletap`). Its box says the switch's press
+    now waits 0.3 s.
+
+  When held isn't offered while holding the switch edits its knobs, and the
+  panel says why. A switch with When held steps edits no knobs by default.
+- **Modes:** Toggle, Momentary and **Tap or hold**. Tap or hold is a pattern,
+  not a mode of its own. It writes When pressed: turn on and off; When let go:
+  if it's been held at least the hold time, turn on and off again. The pattern
+  shows as selected while the switch's steps are exactly that.
+- **Undo these when let go** sits under When pressed and under each When held
+  list. It writes reverse steps into When let go, last first:
+  - turning on and off flip back;
+  - an option, a knob, the page or a group's settings are kept in a memory
+    just before the step (made and named for it, e.g. "Amp before pressed"),
+    then put back;
+  - for a When held list, the undo steps go inside "if it's been held at
+    least N".
+  - If, Depending on, lights and timers are left out. A notice says how many
+    steps were written and how many were left out.
+- **Steps:**
+  - "Pick an option";
+  - "Set a knob or number" sets from a number, "step by ±n", another knob, a
+    number memory, or (in a When it hears list) the note, velocity or channel
+    heard, each optionally "scaled to lo–hi";
+  - "Set a light": which switch, a palette colour (swatches at the step's
+    brightness, ringed at full), off, or a colour by number, and how bright;
+  - "Clear lights": all, or one switch's;
+  - "Start a timer" / "Stop a timer", with "+ New timer" in the list.
+
+  Turn on and off, Pick an option, Next / Previous and Set all take gear or a
+  memory, picked on the left.
+- **Conditions:**
+  - gear or a memory is on or off;
+  - an option or a list memory's value is…;
+  - a knob or number memory is at least…;
+  - a group;
+  - a page;
+  - in a switch's own lists, "it's been held at least" (the hold time, or a
+    time of its own: the `{"held"}` condition, timer-based).
+
+  Depending on takes gear's options, a list memory's values, or the page.
+- **Memories** have their own row on the left, under Gear. They're lighter
+  than gear (dashed outlines) because they send nothing. Each is yes or no, a
+  list of named values, or a number from–to, with a start value. Its panel
+  lists what uses it. Groups can set memories ("Choose gear and memories…").
+  They're stored as the document's `state` (SCHEMA-V1 §4).
+- **Pedal settings** has:
+  - the rig's hold time;
+  - "The rig's own steps": When the pedal starts, When anything is touched,
+    When it hears… (a note, CC or program change; any number or one; any
+    channel or one), and Timers (each named, with a time and its own steps).
+
 ## Patterns
 
 Some jobs take several raw steps; the editor shows them as one.

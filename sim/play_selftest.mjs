@@ -186,5 +186,68 @@ check('10 s without a press: editing ends', knobEvents.at(-1)?.switch === null, 
 core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
 check('...and switch 10 is the rig\'s again', !core3.takeMidi().some((b, k) => k % 3 === 1 && b === 30));
 
+// Rig patterns (FIRMWARE-CHANGES 35): the example rigs in dsl/v1/evals, on the firmware.
+function boot(name, change = (d) => d) {
+  const d = change(JSON.parse(readFileSync(join(ROOT, 'dsl/v1/evals', name + '.doc.json'), 'utf8')));
+  const path = join(dirname(out), name + '.json');
+  writeFileSync(path, JSON.stringify(d));
+  execFileSync(join(ROOT, 'build/rulesc'), ['upload', path, out + name]);
+  const c = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },
+                      store: { program: readFileSync(out + name + '.rules'), config: readFileSync(out + name + '.cfg') } });
+  const r = (ms) => c.runFor({ untilNs: c.clock.nanos + ms * 1e6, maxWallMs: 60_000 });
+  r(2000);
+  c.takeMidi();
+  return [c, r];
+}
+
+// A MIDI lightshow: a note lights the switch it names, as bright as it's
+// played, for 150 ms.
+{
+  const [c, r] = boot('lightshow');
+  const dark = c.getLeds().join();
+  c.sendMidi([0x90, 60, 100]); r(40);
+  const lit = c.getLeds();
+  check('lightshow: a note lights the switch it names (60: switch 5)', lit[4] !== dark.split(',')[4] &&
+        lit.filter((x, k) => x !== dark.split(',')[k]).length === 1, `${dark} -> ${lit.join()}`);
+  r(300);
+  check('...and it fades', c.getLeds().join() === dark, c.getLeds().join());
+}
+
+// A screensaver, its 5 minutes cut to 5 s (from power-on): the lights chase; a touch stops it.
+{
+  const [c, r] = boot('screensaver', (d) => { d.timers[0].ms = 5000; return d; });
+  r(200);
+  const still = c.getLeds().join();
+  r(1000);
+  check('screensaver: not yet', c.getLeds().join() === still);
+  const seen = new Set();
+  for (let k = 0; k < 20; k++) { r(200); seen.add(c.getLeds().join()); }
+  check('...then the lights chase', seen.size >= 5, `${seen.size} looks`);
+  c.switchDown(1); r(60); c.switchUp(1); r(100);
+  const m = cc(c.takeMidi());
+  const after = c.getLeds().join();
+  r(1000);
+  check('a touch stops it (and the switch still does its own)', m[31] === 127 && c.getLeds().join() === after &&
+        after.split(',').slice(2).join() === still.split(',').slice(2).join(), `${still} / ${after} ${JSON.stringify(m)}`);
+}
+
+// A staged hold: a tap toggles; held it's momentary; held 2 s a second effect
+// comes in until it's let go.
+{
+  const [c, r] = boot('staged-hold');
+  c.switchDown(0); r(150); c.switchUp(0); r(100);
+  let m = cc(c.takeMidi());
+  check('staged hold: a tap turns the drive on', m[30] === 127 && !(31 in m), JSON.stringify(m));
+  c.switchDown(0); r(1000);
+  m = cc(c.takeMidi());
+  check('...held: off while held', m[30] === 0 && !(31 in m), JSON.stringify(m));
+  r(1200);
+  m = cc(c.takeMidi());
+  check('...held 2 s: the boost comes in', m[31] === 127, JSON.stringify(m));
+  c.switchUp(0); r(100);
+  m = cc(c.takeMidi());
+  check('...let go: the drive back on, the boost off', m[30] === 127 && m[31] === 0, JSON.stringify(m));
+}
+
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);
