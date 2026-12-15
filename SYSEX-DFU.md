@@ -199,6 +199,21 @@ decision says; jump (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
   going to. COMMIT checks the running CRC against BEGIN's, then reads the slot
   back from flash and checks it again; only then a TRIAL record makes it the
   active slot, COMMIT is ACKed, and the pedal restarts.
+- **DATA in 1 KB chunks, four in flight** (protocol 7: INFO's chunk and
+  window). A chunk is four pages, so each one programs whole pages, and every
+  fourth starts a sector (its erase). Each DATA is ACKed once it's in flash;
+  the editor keeps up to four unanswered, and a lost or garbled one sends
+  again from the first the pedal hasn't got (go-back-N). The pedal takes only
+  the DATA at the offset it's up to, and ACKs again one it has: nothing is
+  written twice or out of order, whatever arrives. While it erases or programs
+  (core0 stalled, interrupts off) it reads nothing from USB, and TinyUSB
+  doesn't re-arm its OUT endpoint until its FIFO has room: the frames on
+  their way wait at the host, NAKed by USB, rather than being dropped. So the
+  pedal buffers no window: it needs one frame's RAM (the SysEx assembler's
+  1200 bytes, static) and the same transient copies a frame always had
+  (`sim/upload_heap_selftest.mjs`: 1 KB frames, four in flight, the heap's
+  most in use at once 85.7 KB of 153 KB, as with the uploads; core0's stack
+  2984 bytes of 8 KB).
 - **On trial**, the firmware feeds the watchdog each pass (writing its load
   itself: the SDK's `watchdog_update()` writes what `watchdog_enable()` set in
   the same image, and only the bootloader called that) and confirms itself
@@ -216,14 +231,53 @@ decision says; jump (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
 
 It carries both slots' images in the uf2 it boots its simulator with. A pedal
 on another build gets the firmware dialog (`PEDAL-CONNECT.md`); **Update the
-pedal** sends the image for the slot it isn't running, stop-and-wait with a
-progress bar, then waits for it to come back: the new build answering is
+pedal** sends the image for the slot it isn't running, at the pace its INFO
+says (`PedalLink.sendData`: protocol 7's 1 KB chunks, four in flight; a pedal
+on protocol 6, the firmware before, 256 bytes one at a time, as it always
+took them), with a progress bar, then waits for it to come back: the new
+build answering is
 success (it's then connected, synced as usual, and the HELLO confirmed it); the
 old build answering after it went quiet means the new one didn't start and the
 bootloader went back. The cable pulled part way: "The update stopped: the pedal
 stopped answering. Was it unplugged? It still runs the firmware it had";
 plugged back in, it's found again and can be updated. CRC and other refusals
 say what happened, and that it still runs the firmware it had.
+
+To time a real update: the browser's console gets a line every 10% (bytes,
+seconds, KB/s), one when it's all sent ("firmware sent, 667 KB in … s (… KB/s):
+668 DATA frames of 1024 B, 4 in flight, 0 sent again"), and one when the
+pedal's back on the new build (the check, the restart and finding it again
+included). `update()` returns the same numbers as its `stats`.
+
+## How long it takes
+
+`node sim/dfu_selftest.mjs --bench` updates the emulated pedal at each pace,
+the same 667 KB image (683,020 bytes):
+
+| DATA | frames | sending, emulated |
+|---|---|---|
+| 256 B, one at a time (protocol 6) | 2,669 | 53.4 s |
+| 1 KB, one at a time | 668 | 13.4 s |
+| 1 KB, two in flight | 668 | 6.7 s |
+| 1 KB, four in flight (protocol 7) | 668 | 6.2 s |
+| 1 KB, eight in flight | 668 | 6.2 s |
+
+The emulator's MIDI isn't USB (a 512-byte ring in RAM, read once a 4 ms pass,
+answers picked up every 20 ms of emulated time), so these show the mechanism:
+one at a time, each frame costs a round trip (here 20 ms); with two or more in
+flight the round trip is hidden and the ring's rate is the limit. A whole
+update there, restart and reconnect included, went from ~61 s to ~14 s.
+
+A real pedal is (frames waited on) × (the round trip: Chrome, CoreMIDI, USB's
+polling, ~3-10 ms, unmeasured) + (the bytes) / (USB-MIDI's rate, ~40 KB/s of
+data, unmeasured) + the flash's own time (167 sector erases at ~45 ms, ~7.5 s,
+and 2,669 page programs, ~1.3 s; core0 does nothing else meanwhile, and nor
+does USB). Before: 2,669 × 3-10 ms + ~17 s + ~9 s, ~34-53 s. Now: the round
+trips hidden, ~17 s + ~9 s, ~26 s, and the bytes and the erases are what's
+left. The erases are the next lever: 64 KB block erases (the ROM's
+`flash_range_erase` uses one for an aligned 64 KB, ~150 ms each, up to 2 s)
+would make them ~1.6 s instead of ~7.5 s, at the price of a longer stall
+each. Not done: measure first.
 
 ## What's verified where
 
@@ -237,6 +291,9 @@ say what happened, and that it still runs the firmware it had.
 - **The emulator** (`sim/dfu_selftest.mjs`: nemu with `flashWrites`, the real
   image): an older pedal updated from the editor's `Pedal`, restarted into B on
   trial, found again on the new build and confirmed; again back into A; a
+  pedal on the firmware before (protocol 6: `sim/old_firmware.sh` builds it,
+  `build/old-firmware.uf2`) updated by this editor in its 256-byte chunks
+  one at a time, then this build updated again with the window; a
   firmware that isn't what BEGIN said, and one for the wrong slot, refused with
   the old one still running; the cable pulled at 40%, the old firmware running,
   found again and updated; a new firmware that hangs at start, restarted by the
@@ -251,8 +308,10 @@ say what happened, and that it still runs the firmware it had.
   timing, or XIP's cache); the watchdog on silicon (the 8 s trial window, the
   SDK runtime's clock setup run a second time after the bootloader's); the
   jump with real peripherals left running; a real USB port vanishing and
-  coming back; power cuts mid-erase; how long an update takes (~2600 frames
-  stop-and-wait). The **host engine** can't update at all (it isn't a firmware
+  coming back; power cuts mid-erase; how long an update takes (668 frames,
+  four in flight: the console says, above); that Chrome and CoreMIDI hold the
+  frames on their way while the pedal's USB NAKs them through an erase (if
+  they didn't, frames would be lost and sent again: slower, never wrong). The **host engine** can't update at all (it isn't a firmware
   image: no flash, no bootloader; INFO says it can't), and stock rp2040js
   neither writes flash nor restarts.
 

@@ -139,7 +139,7 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   for b in host_io.midi_in:
     if self.usb_sysex.feed(b):
-      self.sysex_in_queue.add HalSysex(bytes: self.usb_sysex.buf, port: PORT_USB)
+      self.sysex_in_queue.add HalSysex(bytes: self.usb_sysex.message, port: PORT_USB)
     self.feed(self.usb_parser, b, PORT_USB)
   host_io.midi_in.set_len(0)
   result = self.midi_in_queue

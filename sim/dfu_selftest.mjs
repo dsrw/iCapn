@@ -14,10 +14,18 @@
 //     plugged back in it's found and the update goes through;
 //   - a new firmware that hangs at start: the watchdog restarts it, and after
 //     its three trial boots the bootloader goes back to the one before.
+//   - from the firmware before (`../build/old-firmware.uf2`, made by
+//     sim/old_firmware.sh, or ICAP_OLD_UF2): a pedal on SysEx protocol 6
+//     (256-byte DATA, one at a time) updated by this editor, which sends to it
+//     as it asks, then connected on this build (protocol 7: 1 KB, a window).
+// Each update says how many DATA frames it took and how long, emulated (the
+// emulator's MIDI is a ring in RAM read once a pass, not USB: its times are
+// the mechanism's, not a real pedal's).
 // The host engine can't do any of this: it isn't a firmware image (no flash,
 // no bootloader); stock rp2040js doesn't write flash or restart either.
 //   node sim/dfu_selftest.mjs       (needs icaptain-sim.uf2 and ../build/nemu.wasm)
-import { readFileSync } from 'node:fs';
+//   node sim/dfu_selftest.mjs --bench    this build updated at each pace (chunk, window): frames, emulated time
+import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -90,9 +98,26 @@ function findTag(f, from, to) {
   throw new Error('no build tag');
 }
 const flashRecord = () => metaRecord(core._flash());
+const quiet = () => {};
 
 async function connect(access) {
   return Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 3000, firmware: carried });
+}
+
+// An update, timed: emulated from its first progress to its last (sending), and
+// to it found again (all); the editor's own log line kept.
+async function timedUpdate(p, opts = {}) {
+  let first = 0, last = 0;
+  const lines = [];
+  const n0 = core.clock.nanos, t0 = Date.now();
+  const r = await p.update({ ...opts, log: (m) => lines.push(m),
+    onProgress: (a, b) => { const t = core.clock.nanos; if (!first) first = t; last = t; opts.onProgress?.(a, b); } });
+  const s = r.stats ?? {};
+  console.log(`  ${s.frames} DATA frames of ${s.chunk} B, ${s.window} in flight (${s.resent} sent again); ` +
+              `sending ${((last - first) / 1e9).toFixed(1)} s emulated (${(s.bytes / 1024 / ((last - first) / 1e9)).toFixed(1)} KB/s), ` +
+              `all ${((core.clock.nanos - n0) / 1e9).toFixed(1)} s; ${((Date.now() - t0) / 1000).toFixed(1)} s here`);
+  for (const m of lines) if (!/%/.test(m)) console.log(`  [editor] ${m}`);
+  return r;
 }
 
 async function update() {
@@ -104,21 +129,23 @@ async function update() {
   const old = p.info.firmware.build;
   check('an older build: held, and it can be updated', p.state === 'firmware' && p.firmware.pedal.canUpdate &&
         old !== carried.build && p.info.firmware.slot === 0, JSON.stringify(p.firmware));
+  check('...on protocol 7: 1 KB chunks, several in flight', p.info.protocol === 7 && p.info.chunk === 1024 && p.info.window > 1,
+        JSON.stringify({ protocol: p.info.protocol, chunk: p.info.chunk, window: p.info.window }));
   const seen = [];
-  const t0 = Date.now(), n0 = core.clock.nanos;
-  const r = await p.update({ onProgress: (a, b) => seen.push([a, b]) });
+  const r = await timedUpdate(p, { onProgress: (a, b) => seen.push([a, b]) });
   check('updated: connected, on the new build', r.ok && p.state === 'connected' && p.info.firmware.build === carried.build,
         JSON.stringify({ r, state: p.state, fw: p.info.firmware }));
   check('...from slot B, after one restart', p.info.firmware.slot === 1 && core.resets === 1, `resets ${core.resets}`);
   check('...with progress all the way', seen.length > 100 && seen.at(-1)[0] === seen.at(-1)[1] &&
         seen.at(-1)[1] === carried.slots[1].length, JSON.stringify(seen.at(-1)));
+  check('...in 1 KB frames, none sent twice', r.stats.chunk === 1024 && r.stats.resent === 0 &&
+        r.stats.frames === Math.ceil(carried.slots[1].length / 1024), JSON.stringify(r.stats));
   const info = await p.link.readInfo();
   const rec = flashRecord();
   check('...confirmed by the editor\'s HELLO: not on trial', !info.firmware.trial && !rec.trial && rec.active === 1 &&
         rec.slots[1].valid && rec.slots[1].crc === carried.slots[1].crc, JSON.stringify({ fw: info.firmware, rec }));
-  console.log(`  ${((core.clock.nanos - n0) / 1e9).toFixed(1)} s emulated, ${((Date.now() - t0) / 1000).toFixed(1)} s here`);
   // Again: it runs from B now, so A's image goes to A.
-  const again = await p.update({ image: carried.image(0) });
+  const again = await p.update({ image: carried.image(0), log: quiet });
   const rec2 = flashRecord();
   check('...and again, into A (the slot it now isn\'t running)', again.ok && p.info.firmware.slot === 0 && core.resets === 2 &&
         rec2.active === 0 && !rec2.trial && rec2.slots[0].valid && rec2.slots[1].valid, JSON.stringify({ again, rec2 }));
@@ -147,7 +174,7 @@ async function refused() {
   check('...no restart, still the old build from A', core.resets === 0 && info.firmware.slot === 0 &&
         info.firmware.build !== carried.build && rec.active === 0 && !rec.trial && !rec.slots[1].valid, JSON.stringify({ rec }));
   // A's image sent to B (the slot it isn't running): refused at its first DATA.
-  const wrong = await p.update({ image: carried.image(0) });
+  const wrong = await p.update({ image: carried.image(0), log: quiet });
   check('an image linked for the other slot: refused', !wrong.ok && /other slot/.test(wrong.error), JSON.stringify(wrong));
   check('...still running the old one', core.resets === 0 && flashRecord().active === 0);
   await p.close();
@@ -161,7 +188,7 @@ async function pulled() {
   const p = await connect(access);
   const old = p.info.firmware.build;
   let cut = false;
-  const r = await p.update({ onProgress: (a, b) => { if (!cut && a > b * 0.4) { cut = true; usb.unplug(); } } });
+  const r = await p.update({ log: quiet, onProgress: (a, b) => { if (!cut && a > b * 0.4) { cut = true; usb.unplug(); } } });
   check('pulled part way: a clear error', !r.ok && /unplugged/.test(r.error), JSON.stringify(r));
   await waitNs(12_000);                     // (its session lapses)
   usb.replug();
@@ -170,9 +197,45 @@ async function pulled() {
   const rec = flashRecord();
   check('...the old firmware still runs, found again when plugged back in', back === 'firmware' && core.resets === 0 &&
         info.firmware.build === old && rec.active === 0 && !rec.trial && !rec.slots[1].valid, JSON.stringify({ back, rec }));
-  const again = await p.update();
+  const again = await p.update({ log: quiet });
   check('...and updated then', again.ok && p.state === 'connected' && p.info.firmware.build === carried.build,
         JSON.stringify(again));
+  await p.close();
+}
+
+// A pedal on the firmware before this one (SysEx protocol 6): 256-byte DATA,
+// one at a time, as it says. Updated by this editor, it comes back on this
+// build, which then takes the window.
+async function fromOld() {
+  console.log('-- from the firmware before (protocol 6)');
+  const path = process.env.ICAP_OLD_UF2 ?? join(HERE, '../build/old-firmware.uf2');
+  if (!existsSync(path)) {
+    failed++;
+    console.log(`FAIL no ${path}: build it with sim/old_firmware.sh (the last protocol 6 build), or set ICAP_OLD_UF2`);
+    return;
+  }
+  core = newCore({ uf2: readFileSync(path), lcd: { push() {} }, flashWrites: true }, 'nemu');
+  core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  const access = fakeAccess();
+  plugIn(access, core);
+  const p = await connect(access);
+  check('an older pedal on protocol 6: held, it can be updated, one 256-byte frame at a time',
+        p.state === 'firmware' && p.firmware.pedal.canUpdate && p.info.protocol === 6 && p.info.chunk === 256 &&
+        p.info.window === 1 && p.info.firmware.slot === 0, JSON.stringify({ state: p.state, info: p.info }));
+  const r = await timedUpdate(p);
+  check('updated by this editor: connected, on the new build, from B', r.ok && p.state === 'connected' &&
+        p.info.firmware.build === carried.build && p.info.firmware.slot === 1 && core.resets === 1,
+        JSON.stringify({ r, state: p.state, fw: p.info.firmware }));
+  check('...sent as it asked: 256 bytes, one at a time', r.stats.chunk === 256 && r.stats.window === 1 &&
+        r.stats.frames === Math.ceil(carried.slots[1].length / 256), JSON.stringify(r.stats));
+  check('...and now on protocol 7, which takes a window', p.info.protocol === 7 && p.info.chunk === 1024 && p.info.window > 1,
+        JSON.stringify({ protocol: p.info.protocol, chunk: p.info.chunk, window: p.info.window }));
+  const rec = flashRecord();
+  check('...confirmed', !rec.trial && rec.active === 1 && rec.slots[1].crc === carried.slots[1].crc, JSON.stringify(rec));
+  // This build, updated again by the editor (into A), now with the window.
+  const again = await timedUpdate(p, { image: carried.image(0) });
+  check('...then updated again, with the window', again.ok && p.info.firmware.slot === 0 && core.resets === 2 &&
+        again.stats.chunk === 1024 && again.stats.window > 1, JSON.stringify(again));
   await p.close();
 }
 
@@ -191,21 +254,43 @@ async function hangs() {
   dv.setUint16(reset, 0xbf30, true);        // wfi
   dv.setUint16(reset + 2, 0xe7fd, true);    // b <the wfi>
   const t0 = Date.now(), n0 = core.clock.nanos;
-  const r = await p.update({ image: bad, timeoutMs: 300_000 });
+  const r = await p.update({ image: bad, timeoutMs: 300_000, log: quiet });
   const rec = flashRecord();
   check('it hangs: after three trial boots, back to the old one', !r.ok && /went back/.test(r.error) && core.resets === 4 &&
         rec.active === 0 && !rec.trial && !rec.slots[1].valid, JSON.stringify({ r, resets: core.resets, rec }));
   check('...the old build answering, from A', p.info.firmware.build === old && p.info.firmware.slot === 0, JSON.stringify(p.info.firmware));
   console.log(`  ${((core.clock.nanos - n0) / 1e9).toFixed(1)} s emulated, ${((Date.now() - t0) / 1000).toFixed(1)} s here`);
-  const again = await p.update();
+  const again = await p.update({ log: quiet });
   check('...and a good one goes in after', again.ok && p.info.firmware.build === carried.build, JSON.stringify(again));
   await p.close();
+}
+
+// This build, updated at each pace: what the chunk and the window each do.
+async function bench() {
+  core = oldPedal();
+  const access = fakeAccess();
+  plugIn(access, core);
+  const p = await connect(access);
+  for (const [chunk, window] of [[256, 1], [1024, 1], [1024, 2], [1024, 4], [1024, 8]]) {
+    console.log(`-- chunk ${chunk}, window ${window}`);
+    const slot = 1 - p.info.firmware.slot;
+    const r = await timedUpdate(p, { image: carried.image(slot), pace: { chunk, window } });
+    check(`updated at chunk ${chunk}, window ${window}`, r.ok && p.info.firmware.slot === slot, JSON.stringify(r));
+  }
+  await p.close();
+}
+
+if (process.argv.includes('--bench')) {
+  try { await bench(); } catch (e) { failed++; console.log('FAIL', e.stack); }
+  pumping = false;
+  process.exit(failed ? 1 : 0);
 }
 
 try {
   check('the editor carries both slots\' images', carried.slots.length === 2 && carried.slots.every((s) => s.length > 0) &&
         crc32(carried.image(0)) === carried.slots[0].crc && crc32(carried.image(1)) === carried.slots[1].crc);
   await update();
+  await fromOld();
   await refused();
   await pulled();
   await hangs();

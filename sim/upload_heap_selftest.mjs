@@ -3,7 +3,9 @@
 // does on every change: each one must go through, and the pedal's heap and
 // core0's stack must keep their room (the pedal's heap is the hardware's).
 // The heap is read from the firmware's own malloc state (its symbols from
-// csource/build/icaptain_a.elf), core0's stack by painting it.
+// csource/build/icaptain_a.elf), core0's stack by painting it. Then a
+// firmware's DATA (the first 128 KB of one, then ABORT; this emulator doesn't
+// write flash), in 1 KB frames as many in flight as INFO says, the same.
 //   node upload_heap_selftest.mjs            (N=8 uploads; PEAK=1 also finds
 //                                             the most in use at once: slow)
 // Needs nim, the firmware build (build_pico.sh), ../build/nemu.wasm (web/build.sh).
@@ -14,6 +16,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
+import { readFirmware } from './firmware.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -157,6 +160,22 @@ for (let i = 0; i < N; i++) {
   deepest = Math.max(deepest, stackDepth());
   const went = r.ok && pedal.info?.rig?.fingerprint === up.fingerprint;
   if (!went) { ok = false; console.log('  upload', i, r.error ?? '', JSON.stringify(pedal.info?.rig)); break; }
+  used.push(heap().used);
+}
+// A firmware's DATA, as an update sends it: 1 KB frames, INFO's window of them in flight.
+{
+  const L = IcapLink, l = pedal._raw;
+  const img = readFirmware(readFileSync(join(HERE, 'icaptain-sim.uf2'))).image(1).subarray(0, 128 * 1024);
+  paintStack();
+  fine = !!process.env.PEAK;
+  const begin = await l.request(L.CMD.BEGIN, [L.TARGET_FIRMWARE, ...L.num(img.length, 5), ...L.num(L.crc32(img), 5)]);
+  let sent = null;
+  try { sent = await l.sendData(img, { chunk: pedal.info.chunk, window: pedal.info.window }); } catch (e) { console.log('  ', e.message); }
+  await l.request(L.CMD.ABORT);
+  fine = false;
+  deepest = Math.max(deepest, stackDepth());
+  check(`a firmware's DATA, ${pedal.info.chunk} B frames, ${pedal.info.window} in flight: taken`,
+        begin.cmd === L.CMD.ACK && sent && sent.resent === 0, `(${sent?.frames} frames)`);
   used.push(heap().used);
 }
 const h = heap();

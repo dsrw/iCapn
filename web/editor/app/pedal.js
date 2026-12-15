@@ -13,7 +13,7 @@
 //   pedal.switchDown(i) ... the inputs, pressed on the pedal (INPUT)
 //   pedal.takeMidi()        MIDI the pedal sent since the last call (every port, from the stream)
 //   pedal.link.subscribe(fn)   the stream's events, as the simulator's link gives them
-//   await pedal.upload({program, config})      {ok, replies, error}; paced, frame by frame
+//   await pedal.upload({program, config})      {ok, replies, error}; paced by the pedal's ACKs (its window)
 //   await pedal.readRig()   {config (the blob, as text), program (bytes)}
 //   pedal.stop()            let the pedal go: playing, unlocked, unsubscribed; no reconnecting
 //
@@ -225,8 +225,9 @@
     // program clears the pedal's; a program the pedal already holds isn't
     // sent: INFO's length and CRC say. A config's CRC can't say: the blob
     // ends in its own CRC-32, so every one's CRC is the same residue),
-    // frame by frame, each waiting for its ACK (SYSEX.md): a lost answer is
-    // asked again, a DATA the pedal didn't expect resumes where it says.
+    // in INFO's chunks, as many ahead of their ACKs as its window says
+    // (SYSEX.md, "An upload"; one at a time before protocol 7): a lost or
+    // garbled one goes back to where the pedal is and carries on from there.
     // {ok, busy, replies, error}; busy: someone's using the pedal's menus, so
     // it waits (send it again once they're done). Then `info` is fresh (the
     // rig's new version: the fingerprint the editor computed).
@@ -254,20 +255,19 @@
       }
     }
 
+    // How DATA goes to this pedal: INFO's chunk and window (protocol 6: 256, one at a time).
+    _pace() {
+      return { chunk: this.info?.chunk || 256, window: this.info?.window || 1 };
+    }
+
     async _item(l, target, bytes, replies) {
-      const { CMD, num, getNum, pack7, crc32 } = this.L;
-      const chunk = this.info?.chunk || 256;
+      const { CMD, num, getNum, crc32 } = this.L;
       const crc = crc32(bytes);
       const begin = await this._ask(l, CMD.BEGIN, [target, ...num(bytes.length, 5), ...num(crc, 5)]);
       replies.push(begin);
       if (begin.cmd !== CMD.ACK) throw new this.L.PedalError(begin.body[0], getNum(begin.body, 1, 5));
-      for (let off = 0; off < bytes.length;) {
-        const r = await this._ask(l, CMD.DATA, [...num(off, 3), ...pack7(bytes.subarray(off, off + chunk))]);
-        if (r.cmd === CMD.NAK && r.body[0] === 3) { off = getNum(r.body, 1, 5); continue; }   // resume there
-        replies.push(r);
-        if (r.cmd !== CMD.ACK) throw new this.L.PedalError(r.body[0], getNum(r.body, 1, 5));
-        off = getNum(r.body, 1, 5);
-      }
+      const sent = await l.sendData(bytes, this._pace());
+      replies.push(...sent.acks);
       let commit;
       try {
         commit = await this._ask(l, CMD.COMMIT, [], 1);
@@ -284,11 +284,16 @@
 
     // ---- updating its firmware (SYSEX-DFU.md) ----------------------------------------
     // To the firmware the editor carries: the image for the slot it isn't
-    // running, over SysEx (target 4), stop-and-wait; then it restarts into it
-    // on trial and is found again, now connected. Resolves {ok, error}; a
-    // failure leaves the pedal on the firmware it had. `onProgress(sent, total)`;
-    // `image` (tests): send this instead of the carried firmware's slot image.
-    async update({ onProgress, image, timeoutMs = 120_000 } = {}) {
+    // running, over SysEx (target 4), in INFO's chunks and window (a pedal on
+    // protocol 6, as the one before this: 256 bytes, one at a time); then it
+    // restarts into it on trial and is found again, now connected. Resolves
+    // {ok, error, stats}; a failure leaves the pedal on the firmware it had.
+    // `onProgress(sent, total)`; `image` (tests): send this instead of the
+    // carried firmware's slot image; `pace` (benches): {chunk, window} instead
+    // of INFO's. The console gets how long it took and how fast (`log`:
+    // console.log), to time a real pedal by.
+    // stats: {bytes, chunk, window, frames, resent, sendMs, totalMs}.
+    async update({ onProgress, image, pace, timeoutMs = 120_000, log = (m) => console.log(m) } = {}) {
       const L = this.L;
       const fw = this.info?.firmware;
       const no = (error) => ({ ok: false, error });
@@ -298,32 +303,54 @@
       const bytes = image ?? this.carried?.image?.(slot);
       if (!bytes?.length) return no('This editor has no firmware to send.');
       const l = this._raw;
-      const { CMD, num, getNum, pack7, crc32 } = L;
-      const refused = (r) => Object.assign(new Error(UPDATE_REFUSED[r.body[0]] ?? `The pedal refused the firmware (${r.body[0]}).`),
-                                           { refused: true });
+      const { CMD, num, crc32 } = L;
+      const refusal = (code) => Object.assign(new Error(UPDATE_REFUSED[code] ?? `The pedal refused the firmware (${code}).`),
+                                              { refused: true });
+      const refused = (r) => refusal(r.body[0]);
       clearInterval(this._keepAlive);
       this._keepAlive = null;
       this._updating = true;
+      pace = { ...this._pace(), ...pace };
+      const stats = { bytes: bytes.length, ...pace, frames: 0, resent: 0, sendMs: 0, totalMs: 0 };
+      const t0 = Date.now();
+      const kb = (n) => (n / 1024).toFixed(0);
       try {
-        const crc = crc32(bytes), chunk = this.info.chunk || 256;
+        const crc = crc32(bytes);
         const begin = await this._ask(l, CMD.BEGIN, [L.TARGET_FIRMWARE, ...num(bytes.length, 5), ...num(crc, 5)]);
         if (begin.cmd !== CMD.ACK) throw refused(begin);
         onProgress?.(0, bytes.length);
-        for (let off = 0; off < bytes.length;) {
-          const r = await this._ask(l, CMD.DATA, [...num(off, 3), ...pack7(bytes.subarray(off, off + chunk))]);
-          if (r.cmd === CMD.NAK && r.body[0] === 3) { off = getNum(r.body, 1, 5); continue; }   // resume there
-          if (r.cmd !== CMD.ACK) throw refused(r);
-          off = getNum(r.body, 1, 5);
-          onProgress?.(off, bytes.length);
+        let sent, tenth = 1;
+        const progress = (has, total) => {
+          onProgress?.(has, total);
+          if (has * 10 < tenth * total || has >= total) return;
+          while (has * 10 >= tenth * total) tenth++;
+          const s = (Date.now() - t0) / 1000;
+          log(`pedal: firmware ${Math.floor(has * 100 / total)}%, ${kb(has)} KB in ${s.toFixed(1)} s (${(has / 1024 / Math.max(s, 0.001)).toFixed(1)} KB/s)`);
+        };
+        try {
+          sent = await l.sendData(bytes, { ...pace, onProgress: progress });
+        } catch (e) {
+          if (e instanceof L.PedalError) throw refusal(e.code);
+          throw e;
         }
+        Object.assign(stats, { frames: sent.frames, resent: sent.resent, sendMs: Date.now() - t0 });
+        log(`pedal: firmware sent, ${kb(bytes.length)} KB in ${(stats.sendMs / 1000).toFixed(1)} s ` +
+            `(${(bytes.length / 1024 / Math.max(stats.sendMs / 1000, 0.001)).toFixed(1)} KB/s): ` +
+            `${sent.frames} DATA frames of ${pace.chunk} B, ${pace.window} in flight, ${sent.resent} sent again`);
         try {
           const c = await this._ask(l, CMD.COMMIT, [], 1);
           if (c.cmd !== CMD.ACK) throw refused(c);
         } catch (e) {
           if (e.refused) throw e;      // else its answer's lost: it may be restarting already
         }
-        return await this._restarting(slot, this.carried?.build, timeoutMs);
+        const done = await this._restarting(slot, this.carried?.build, timeoutMs);
+        stats.totalMs = Date.now() - t0;
+        log(`pedal: firmware update ${done.ok ? 'done' : 'ended'} in ${(stats.totalMs / 1000).toFixed(1)} s ` +
+            `(sending ${(stats.sendMs / 1000).toFixed(1)} s, then the check, the restart and finding it again)`);
+        return { ...done, stats };
       } catch (e) {
+        stats.totalMs = Date.now() - t0;
+        log(`pedal: firmware update stopped after ${(stats.totalMs / 1000).toFixed(1)} s: ${e.message}`);
         if (e.refused) return no(`${e.message} It still runs the firmware it had.`);
         return no('The update stopped: the pedal stopped answering. Was it unplugged? ' +
                   'It still runs the firmware it had; connect it and update again.');

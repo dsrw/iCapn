@@ -449,6 +449,41 @@ suite "dfu over SysEx (io_core, host HAL)":
     let r = app.fw_replies()
     check r[0].cmd == CMD_ACK and r[1].cmd == CMD_NAK and r[1].body[0] == uint8(ord(SE_INVALID))
 
+  test "several frames in flight, some lost and garbled: resent from the gap, each byte written once":
+    var app = IoApp.init(STD10, default_config())
+    check app.hello().window == UploadWindow and app.hello().chunk == ChunkBytes
+    let img = image_for(1, ImgLen + 333, salt = 15)
+    let frames = host_frames(TARGET_FIRMWARE, img)           # 1 KB chunks
+    check frames.len == 2 + (img.len + ChunkBytes - 1) div ChunkBytes
+    app.fw_send(frames[0 .. 3])
+    var r = app.fw_replies()
+    check r.len == 4 and r[3].cmd == CMD_ACK and get_num(r[3].body, 1, 5) == 3 * ChunkBytes
+    # The window's next four: the first lost, the second garbled.
+    var bad = frames[5]
+    bad[40] = bad[40] xor 2
+    app.fw_send(@[bad, frames[6], frames[7]])
+    r = app.fw_replies()
+    check r[0].cmd == CMD_NAK and r[0].body[0] == uint8(ord(SE_CHECK))
+    for f in r[1 .. 2]:
+      check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_ORDER)) and get_num(f.body, 1, 5) == 3 * ChunkBytes
+    # Go back to the first unanswered (an already written one before it is
+    # ACKed again, not written: the NOR model would trip on a second program).
+    app.fw_send(frames[2 .. ^1])
+    r = app.fw_replies()
+    check r[0].cmd == CMD_ACK and get_num(r[0].body, 1, 5) == 3 * ChunkBytes
+    for f in r: check f.cmd == CMD_ACK
+    check app.hal.rebooted and flash_sim_peek(SlotBOffset, img.len) == img
+    check meta_scan().get.active_slot == 1
+
+  test "protocol 6's editor (256-byte chunks, one at a time) still updates it":
+    var app = IoApp.init(STD10, default_config())
+    let img = image_for(1, ImgLen, salt = 16)
+    app.fw_send(host_frames(TARGET_FIRMWARE, img, 256))
+    let r = app.fw_replies()
+    check r.len == 2 + (img.len + 255) div 256
+    for f in r: check f.cmd == CMD_ACK
+    check app.hal.rebooted and flash_sim_peek(SlotBOffset, img.len) == img
+
   test "cut off part way: the session lapses, nothing switched; it can start again":
     var app = IoApp.init(STD10, default_config())
     let img = image_for(1, ImgLen, salt = 14)

@@ -27,7 +27,7 @@ export const CMD = {
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
 };
 export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_FIRMWARE = 4;
-const CHUNK = 256;
+const CHUNK = 256;                   // DATA's bytes every protocol takes (protocol 7's INFO says more: 1024)
 const TURN_BIAS = 8192;
 const SCREENS = { release: 0, home: 1, setup: 2, controls: 3, control: 4, display: 5, system: 6, palette: 7, learn: 8 };
 const KINDS = { switch: 1, encoder: 2, expression: 3, push: 4 };
@@ -37,6 +37,7 @@ const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_ba
 const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din']);
 const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too large', 'no upload',
   'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way', 'busy in its menus'];
+export const SE_ORDER = 3;           // NAK: DATA at the wrong offset; its value is the one the pedal wants
 export const SE_CHECK = 10;          // NAK: the frame's check didn't match; send it again
 export const SE_BUSY = 11;           // NAK: someone's using its menus; send the upload again once they're done
 const LOST = "The pedal didn't get that. Check the cable.";
@@ -100,12 +101,12 @@ export function parseFrame(m) {
   return { cmd: inner[0], seq: inner[1], body: inner.slice(2) };
 }
 
-// The frames that upload `item` (bytes) to `target`: BEGIN, DATA..., COMMIT,
-// numbered from `seq`.
-export function uploadFrames(target, item, seq = 0) {
+// The frames that upload `item` (bytes) to `target`: BEGIN, DATA... (`size`
+// bytes each), COMMIT, numbered from `seq`.
+export function uploadFrames(target, item, seq = 0, size = CHUNK) {
   const out = [frame(CMD.BEGIN, seq, [target, ...num(item.length, 5), ...num(crc32(item), 5)])];
-  for (let off = 0; off < item.length; off += CHUNK) {
-    const chunk = item.subarray ? item.subarray(off, off + CHUNK) : item.slice(off, off + CHUNK);
+  for (let off = 0; off < item.length; off += size) {
+    const chunk = item.subarray ? item.subarray(off, off + size) : item.slice(off, off + size);
     out.push(frame(CMD.DATA, ++seq, [...num(off, 3), ...pack7(chunk)]));
   }
   out.push(frame(CMD.COMMIT, ++seq));
@@ -117,14 +118,16 @@ const ascii = (b) => String.fromCharCode(...b);
 
 // INFO's body (SYSEX.md "Who's there"). A pedal on an older protocol (4: no
 // build id, the rig's id at 51) still says who it is, and `firmware.build` is
-// null: the editor can't work with it until it's updated.
+// null: the editor can't work with it until it's updated. Before protocol 7
+// there's no window (the rig's id at 57): DATA goes one frame at a time.
 export function decodeInfo(b) {
-  const v5 = b[0] >= 5;
-  const rid = v5 ? 57 : 51, ridLen = b[rid];
+  const v5 = b[0] >= 5, v7 = b[0] >= 7;
+  const rid = v7 ? 58 : v5 ? 57 : 51, ridLen = b[rid];
   const ff = v5 ? b[56] : 0;
   return {
     protocol: b[0],
-    chunk: getNum(b, 1, 2),
+    chunk: getNum(b, 1, 2) || CHUNK,   // the most bytes a DATA may carry
+    window: v7 ? Math.max(1, b[57]) : 1,   // DATA frames that may be sent ahead of their ACKs
     rulesMax: getNum(b, 3, 3), configMax: getNum(b, 6, 3),
     rules: { length: getNum(b, 9, 3), crc: getNum(b, 12, 5) },
     config: { length: getNum(b, 17, 3), crc: getNum(b, 20, 5) },
@@ -207,6 +210,7 @@ export class PedalLink {
     this._keepAlive = null;
     this.onEvent = null;
     this.onMirror = null;         // MIRROR frames (MIRROR.md): (body, frame) => {}
+    this.chunk = CHUNK;           // DATA's size for upload(): the last INFO's (readInfo)
   }
 
   // Waiting for answers, or subscribed: the transport should be read.
@@ -247,6 +251,17 @@ export class PedalLink {
   }
 
   _nextSeq() { const s = this._seq; this._seq = (this._seq + 1) & 0x7f; return s; }
+  // Wait for seq's answer with `fn` (no timer); the returned function stops waiting.
+  _expect(seq, fn) {
+    const w = { resolve: fn, reject() {}, timer: null };
+    if (!this._waiting.has(seq)) this._waiting.set(seq, []);
+    this._waiting.get(seq).push(w);
+    return () => {
+      const q = this._waiting.get(seq);
+      const i = q ? q.indexOf(w) : -1;
+      if (i >= 0) { q.splice(i, 1); if (!q.length) this._waiting.delete(seq); }
+    };
+  }
   _await(seq) {
     return new Promise((resolve, reject) => {
       const w = { resolve, reject, timer: null };
@@ -290,7 +305,11 @@ export class PedalLink {
   }
 
   // ---- who's there ------------------------------------------------------------
-  async readInfo() { return decodeInfo((await this.request(CMD.HELLO)).body); }
+  async readInfo() {
+    const info = decodeInfo((await this.request(CMD.HELLO)).body);
+    this.chunk = info.chunk;
+    return info;
+  }
 
   async read(target) {
     const out = [];
@@ -399,6 +418,77 @@ export class PedalLink {
   }
 
   // ---- uploads ----------------------------------------------------------------------
+  // An upload's DATA, after its BEGIN was ACKed (SYSEX.md, "An upload"): `bytes`
+  // in frames of `chunk` bytes, up to `window` of them sent ahead of their ACKs
+  // (INFO's; a pedal before protocol 7 says 256 and takes one at a time). Each
+  // ACK says how much the pedal has, in order. A frame lost or garbled either
+  // way (no answer in `timeoutMs`, a NAK 10, or a NAK 3 for the ones after it)
+  // goes back to the first the pedal hasn't got and sends from there again
+  // (go-back-N); the pedal ACKs again what it already has, and never takes
+  // anything twice or out of order. After `tries` goes with no progress, it
+  // fails as lost; a NAK of another kind fails it with a PedalError.
+  // `onProgress(has, total)` on every step. Resolves {frames, resent, acks}:
+  // DATA frames sent, how many of them again, and the ACKs that moved it on.
+  sendData(bytes, { chunk = CHUNK, window = 1, onProgress = null, tries = this.tries, timeoutMs = this.timeoutMs } = {}) {
+    const total = bytes.length;
+    return new Promise((resolve, reject) => {
+      let has = 0, next = 0, stuck = 0, frames = 0, resent = 0, sentTo = 0, done = false, timer = null;
+      const acks = [];
+      const flight = new Map();          // seq -> stop waiting for it
+      const end = (err) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        for (const stop of flight.values()) stop();
+        flight.clear();
+        if (err) reject(err); else resolve({ frames, resent, acks });
+      };
+      const arm = () => {
+        clearTimeout(timer);
+        if (timeoutMs && flight.size) timer = setTimeout(() => back(), timeoutMs);
+      };
+      // Back to where the pedal is: what's in flight is forgotten (its answers
+      // come to nothing), and it's all sent again from there.
+      const back = () => {
+        if (done) return;
+        if (++stuck >= tries) { const err = new Error(LOST); err.lost = true; return end(err); }
+        for (const stop of flight.values()) stop();
+        flight.clear();
+        next = has;
+        send();
+      };
+      const answer = (seq, f) => {
+        if (done || !flight.has(seq)) return;
+        flight.delete(seq);
+        const v = getNum(f.body, 1, 5);
+        if (f.cmd === CMD.ACK) {
+          if (v > has) { has = Math.min(v, total); stuck = 0; acks.push(f); onProgress?.(has, total); }
+          if (has >= total) return end();
+          send();
+        } else if (f.cmd === CMD.NAK && f.body[0] === SE_ORDER) {
+          if (v > has && v <= total) { has = v; stuck = 0; onProgress?.(has, total); }   // (its ACKs lost)
+          back();
+        } else if (f.cmd === CMD.NAK && f.body[0] === SE_CHECK) back();
+        else end(new PedalError(f.body[0], v));
+      };
+      const send = () => {
+        while (!done && flight.size < window && next < total) {
+          const off = next, n = Math.min(chunk, total - off);
+          const seq = this._nextSeq();
+          flight.set(seq, this._expect(seq, (f) => answer(seq, f)));
+          frames++;
+          if (off < sentTo) resent++;
+          next = off + n;
+          sentTo = Math.max(sentTo, next);
+          this._send(frame(CMD.DATA, seq, [...num(off, 3), ...pack7(bytes.subarray(off, off + n))]));
+        }
+        arm();
+      };
+      if (!total) return end();
+      send();
+    });
+  }
+
   // The config, then the program (Uint8Arrays; either may be left out), sent
   // at once (the simulators' MIDI-in rings pace them); resolves to {ok, busy,
   // replies} once every frame is answered, ok false if any was refused (a NAK),
@@ -406,7 +496,7 @@ export class PedalLink {
   upload({ program, config } = {}) {
     const frames = [];
     const add = (target, item) => {
-      const fs = uploadFrames(target, item, this._seq);
+      const fs = uploadFrames(target, item, this._seq, this.chunk);
       this._seq = (this._seq + fs.length) & 0x7f;
       frames.push(...fs);
     };

@@ -70,7 +70,7 @@ suite "sysex codec":
     stream.add [0xF0'u8, 0x7D, 0x01, 0x90]   # cut off by a note-on: dropped
     stream.add [0x3C'u8, 0x40]
     for b in stream:
-      if a.feed(b): got.add a.buf
+      if a.feed(b): got.add a.message
     check got == @[msg]
 
 suite "sysex receiver":
@@ -83,7 +83,7 @@ suite "sysex receiver":
                       version: [1'u8, 2, 3], program_format: 7, mode: MODE_EDITING,
                       subscribed: true, rig_edited: true, rig_fingerprint: 0x89ABCDEF'u32,
                       rig_version: 0x01234567'u32, rig_id: "rig-k3x9",
-                      build_id: 0xC0FFEE42'u32, can_update: true, slot: 1)
+                      build_id: 0xC0FFEE42'u32, can_update: true, slot: 1, window: 4)
     let f = reply_frame(rx.info(o.seq, x))
     check f.cmd == CMD_INFO and f.seq == 9
     check f.body[0] == ProtocolVersion
@@ -98,6 +98,15 @@ suite "sysex receiver":
     check i.rig_fingerprint == 0x89ABCDEF'u32 and i.rig_version == 0x01234567'u32
     check i.rig_id == "rig-k3x9" and i.firmware == "iCap'n test"
     check i.build_id == 0xC0FFEE42'u32 and i.can_update and not i.trial and i.slot == 1
+    check i.chunk == ChunkBytes and i.window == 4
+    # A pedal on protocol 6 (no window: the rig's id at 57) still reads right:
+    # one frame at a time.
+    var old = f.body
+    old[0] = 6
+    old.delete(InfoWindow)
+    let j = decode_info(old)
+    check j.protocol == 6 and j.window == 1 and j.rig_id == "rig-k3x9" and j.firmware == "iCap'n test"
+    check j.build_id == 0xC0FFEE42'u32 and j.slot == 1
 
   test "READ asks for a target from an offset; DATA_OUT carries it":
     var rx = rx_for_test()
@@ -131,7 +140,7 @@ suite "sysex receiver":
 
   test "a lost chunk is NAKed with the offset to resend from":
     var rx = rx_for_test()
-    let frames = host_frames(TARGET_RULES, item(800))
+    let frames = host_frames(TARGET_RULES, item(800), 256)
     discard rx.handle(frames[0], 0)          # BEGIN
     discard rx.handle(frames[1], 0)          # bytes 0..255
     let o = rx.handle(frames[3], 0)          # skip 256..511
@@ -143,9 +152,36 @@ suite "sysex receiver":
     for k in 3 ..< frames.len - 1: discard rx.handle(frames[k], 0)
     check rx.handle(frames[^1], 0).action == RA_COMMIT
 
+  test "several in flight, one lost: the rest NAKed, resent from the gap, nothing taken twice":
+    var rx = rx_for_test()
+    let data = item(4500)
+    let frames = host_frames(TARGET_RULES, data)     # BEGIN, 5 DATA of up to 1 KB, COMMIT
+    check frames.len == 7 and frames[1].len <= MaxFrame
+    check reply_frame(rx.handle(frames[0], 0).reply).cmd == CMD_ACK
+    check get_num(reply_frame(rx.handle(frames[1], 0).reply).body, 1, 5) == 1024
+    # frames[2] lost; the window's next two arrive anyway
+    for k in [3, 4]:
+      let f = reply_frame(rx.handle(frames[k], 0).reply)
+      check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_ORDER)) and get_num(f.body, 1, 5) == 2048 - 1024
+    # go back to the first unanswered one; one the pedal has is ACKed, not taken again
+    check get_num(reply_frame(rx.handle(frames[1], 0).reply).body, 1, 5) == 1024
+    for k in 2 .. 5:
+      let f = reply_frame(rx.handle(frames[k], 0).reply)
+      check f.cmd == CMD_ACK and get_num(f.body, 1, 5) == uint32(min(data.len, k * 1024))
+    check get_num(reply_frame(rx.handle(frames[3], 0).reply).body, 1, 5) == uint32(data.len)   # (a stale one)
+    check rx.handle(frames[^1], 0).action == RA_COMMIT
+    check rx.data == data
+
+  test "a pedal takes protocol 6's 256-byte chunks too":
+    var rx = rx_for_test()
+    let data = item(1000)
+    var last: RxOut
+    for fr in host_frames(TARGET_RULES, data, 256): last = rx.handle(fr, 0)
+    check last.action == RA_COMMIT and rx.data == data
+
   test "a garbled frame is NAKed to be sent again; sent again, it carries on":
     var rx = rx_for_test()
-    let frames = host_frames(TARGET_RULES, item(300))
+    let frames = host_frames(TARGET_RULES, item(300), 256)
     discard rx.handle(frames[0], 0)
     var bad = frames[1]
     bad[12] = bad[12] xor 1                  # a bit flipped on the way
@@ -180,7 +216,7 @@ suite "sysex receiver":
     b[0] = 9
     f = reply_frame(rx.handle(encode(Frame(cmd: CMD_BEGIN, body: b)), 0).reply)
     check f.body[0] == uint8(ord(SE_TARGET))
-    let frames = host_frames(TARGET_CONFIG, item(600))
+    let frames = host_frames(TARGET_CONFIG, item(600), 256)
     discard rx.handle(frames[0], 0)
     discard rx.handle(frames[1], 0)
     f = reply_frame(rx.handle(frames[^1], 0).reply)

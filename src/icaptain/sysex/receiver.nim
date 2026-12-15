@@ -70,6 +70,8 @@ type
     can_update*: bool          ## it takes a new firmware over SysEx (target 4)
     trial*: bool               ## it runs a new firmware that hasn't been confirmed yet
     slot*: uint8               ## the firmware slot it runs from (0 A, 1 B)
+    window*: int               ## DATA frames the asker may send ahead of their ACKs (UploadWindow over
+                               ## USB, 1 over the radio); 0 is taken as 1
 
   Receiver* = object
     max_len*: array[5, int]    ## per target (index 1 rules, 2 config, 4 firmware); 0 = none
@@ -136,7 +138,8 @@ const
   InfoRigVersion* = 46
   InfoBuild* = 51              ## the firmware's build id
   InfoFirmware* = 56           ## bit 0 it can update, 1 an unconfirmed new firmware, 2 it runs from slot B
-  InfoRigId* = 57              ## length, then the id's characters, then the firmware name
+  InfoWindow* = 57             ## DATA frames a host may send ahead of their ACKs (protocol 7)
+  InfoRigId* = 58              ## length, then the id's characters, then the firmware name (57 before protocol 7)
   RigIdMax* = 63
 
 proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
@@ -161,6 +164,7 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   b.put_num(x.rig_version, 5)
   b.put_num(x.build_id, 5)
   b.add uint8(ord(x.can_update) or (ord(x.trial) shl 1) or (int(x.slot and 1) shl 2))
+  b.add uint8(clamp(x.window, 1, 127))
   let n = min(x.rig_id.len, RigIdMax)
   b.add uint8(n)
   for k in 0 ..< n: b.add(uint8(ord(x.rig_id[k])) and 0x7F)
@@ -168,12 +172,12 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   reply(CMD_INFO, sq, b)
 
 proc read_reply*(sq: uint8, item: openArray[uint8], offset: int): seq[uint8] =
-  ## DATA_OUT: up to ChunkBytes of `item` from `offset` (none at the end).
+  ## DATA_OUT: up to ReadBytes of `item` from `offset` (none at the end).
   if offset < 0 or offset > item.len: return nak(sq, SE_SIZE, item.len)
   var b: seq[uint8]
   b.put_num(uint32(offset), 3)
   b.put_num(uint32(item.len), 3)
-  let n = min(ChunkBytes, item.len - offset)
+  let n = min(ReadBytes, item.len - offset)
   if n > 0: b.add pack7(item.to_open_array(offset, offset + n - 1))
   reply(CMD_DATA_OUT, sq, b)
 
@@ -335,8 +339,9 @@ proc finish*(self: var Receiver, err: SysexError): seq[uint8] =
 
 # --- the host side (tests, tools; the web editor has the same in JS) -------------
 
-proc host_frames*(target: uint8, item: openArray[uint8]): seq[seq[uint8]] =
-  ## The frames that upload `item`: BEGIN, DATA..., COMMIT (seq numbers 0..).
+proc host_frames*(target: uint8, item: openArray[uint8], chunk = ChunkBytes): seq[seq[uint8]] =
+  ## The frames that upload `item`: BEGIN, DATA... (`chunk` bytes each), COMMIT
+  ## (seq numbers 0..).
   var sq = 0'u8
   var b = @[target]
   b.put_num(uint32(item.len), 5)
@@ -345,7 +350,7 @@ proc host_frames*(target: uint8, item: openArray[uint8]): seq[seq[uint8]] =
   var off = 0
   while off < item.len:
     sq = (sq + 1) and 0x7F
-    let n = min(ChunkBytes, item.len - off)
+    let n = min(chunk, item.len - off)
     var d: seq[uint8]
     d.put_num(uint32(off), 3)
     d.add pack7(item.to_open_array(off, off + n - 1))
@@ -364,6 +369,7 @@ type
   Info* = object
     ## INFO, decoded (host side).
     protocol*: int
+    chunk*, window*: int       ## DATA's most bytes, and how many may be sent ahead (1 before protocol 7)
     rules_len*, config_len*: int
     rules_crc*, config_crc*: uint32
     unique_id*: seq[uint8]
@@ -379,6 +385,9 @@ type
 
 proc decode_info*(body: openArray[uint8]): Info =
   result.protocol = int(body[0])
+  result.chunk = int(get_num(body, 1, 2))
+  result.window = if result.protocol >= 7: max(1, int(body[InfoWindow])) else: 1
+  let rig_at = if result.protocol >= 7: InfoRigId else: InfoWindow
   result.rules_len = int(get_num(body, 9, 3))
   result.rules_crc = get_num(body, 12, 5)
   result.config_len = int(get_num(body, 17, 3))
@@ -398,9 +407,9 @@ proc decode_info*(body: openArray[uint8]): Info =
   result.can_update = (ff and 1) != 0
   result.trial = (ff and 2) != 0
   result.slot = (ff shr 2) and 1
-  let n = int(body[InfoRigId])
-  for k in 0 ..< n: result.rig_id.add char(body[InfoRigId + 1 + k])
-  for k in InfoRigId + 1 + n ..< body.len: result.firmware.add char(body[k])
+  let n = int(body[rig_at])
+  for k in 0 ..< n: result.rig_id.add char(body[rig_at + 1 + k])
+  for k in rig_at + 1 + n ..< body.len: result.firmware.add char(body[k])
 
 var host_seq = 0'u8           ## the host side's next seq: a new one for each request
 

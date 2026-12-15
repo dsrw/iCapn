@@ -658,3 +658,31 @@ toe (11) and the boot message (31).
      knobs to edit, `edits_on_hold`): other holds show nothing. Let go early
      and it's gone. core0 works it out (`Player.edit_hold`) and sends it in
      the status block (`knob_hold_sw`, `_pct`, `_look`); core1 draws it.
+
+49. **Faster uploads and firmware updates: 1 KB DATA, four in flight (SysEx protocol 7).** Done,
+   verified on the emulator and in host tests; not yet timed on a real pedal.
+   - DATA carries up to 1 KB (INFO's chunk, offset 1: 1024, four flash
+     pages; any less is taken too), and a host may send INFO's window of them
+     ahead of their ACKs (offset 57: 4 to a HELLO over USB, 1 over the
+     radio; the rig's id moved to 58). Each ACK says how much the pedal has;
+     a lost or garbled one goes back to the first unanswered (go-back-N). The
+     pedal still takes only the DATA at its offset and ACKs again one it has,
+     so nothing's written twice or out of order. Frames are up to 1200 bytes.
+   - No buffer for the window on the pedal: it takes everything TinyUSB holds
+     each pass (its RX FIFO 512 bytes now, `MidiInBytes`), and handles each
+     whole frame that pass; TinyUSB re-arms its OUT endpoint only with room,
+     so while the pedal erases or programs flash the host is NAKed at the USB
+     level. The SysEx assemblers are static (MaxFrame each), not seqs on the
+     heap. Heap and stack as before (`upload_heap_selftest`, which now sends
+     a firmware's DATA too).
+   - The editor (`PedalLink.sendData`, `pedal.js` `upload` and `update`) sends
+     at the pace INFO says: a pedal on protocol 6 (the firmware before) gets
+     256 bytes one at a time, so the editor still updates it
+     (`sim/dfu_selftest.mjs`, from `build/old-firmware.uf2`:
+     `sim/old_firmware.sh`). The update logs its time and KB/s to the console.
+     READ stays 256 bytes a frame. `icapn-upload` and the internal text
+     editor still send 256 bytes one at a time, which every protocol takes.
+   - On the emulator, an update's sending went from 53.4 s to 6.2 s (2,669
+     frames to 668); a real pedal should go from ~34-53 s to ~26 s, the rest
+     being USB's rate and the flash's erases (`SYSEX-DFU.md`, "How long it
+     takes").

@@ -15,9 +15,14 @@ import ../dfu/crc32
 
 const
   SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 6           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary
-  MaxFrame* = 600              ## longest frame the device accepts, F0..F7
-  ChunkBytes* = 256            ## data bytes per DATA frame (before packing)
+  ProtocolVersion* = 7           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+                                 ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window)
+  ChunkBytes* = 1024           ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
+                               ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
+  UploadWindow* = 4            ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
+                               ## 1 over the radio, which has no flow control): SYSEX.md, "An upload"
+  ReadBytes* = 256             ## data bytes per DATA_OUT (READ's answer)
+  MaxFrame* = 1200             ## longest frame the device accepts, F0..F7: a whole DATA (1186)
 
   # host -> device
   CMD_HELLO* = 0x01'u8         ## -> INFO
@@ -182,28 +187,39 @@ proc decode*(msg: openArray[uint8], f: var Frame): bool =
 
 type
   SysexAssembler* = object
-    buf*: seq[uint8]
+    ## A fixed buffer (static where the HAL is), not a seq: it never grows
+    ## past MaxFrame, so a frame's bytes never take the heap.
+    buf: array[MaxFrame, uint8]
+    n: int
     active: bool
     overflow: bool
 
 proc feed*(a: var SysexAssembler, b: uint8): bool =
-  ## Feed one byte of the incoming stream. True when `buf` holds a complete
+  ## Feed one byte of the incoming stream. True when `message` is a complete
   ## F0..F7 message (take it before the next byte). Real-time bytes pass
   ## through; any other status byte abandons a message in progress.
   if b >= 0xF8: return false
   if b == 0xF0:
-    a.buf.set_len(0); a.buf.add b
+    a.buf[0] = b
+    a.n = 1
     a.active = true; a.overflow = false
     return false
   if not a.active: return false
   if b == 0xF7:
     a.active = false
     if a.overflow: return false
-    a.buf.add b
+    a.buf[a.n] = b
+    inc a.n
     return true
   if (b and 0x80) != 0:
     a.active = false
     return false
-  if a.buf.len < MaxFrame - 1: a.buf.add b
+  if a.n < MaxFrame - 1:
+    a.buf[a.n] = b
+    inc a.n
   else: a.overflow = true
   false
+
+proc message*(a: SysexAssembler): seq[uint8] =
+  ## The message `feed` just completed (a copy).
+  @(a.buf.to_open_array(0, a.n - 1))

@@ -44,6 +44,8 @@ const
   # (the RP2040 PHY's VBUS_DETECTED bit is force-enabled by the SDK and useless).
   VBUS_PRESENT_MV* = 1000
   LED_REFRESH_MS = 500'u32     ## re-stream unchanged WS2812 pixels this often (noise guard)
+  MidiInBytes = 512            ## MIDI in taken a pass: TinyUSB's whole RX FIFO (CFG_TUD_MIDI_RX_BUFSIZE:
+                               ## 128 packets, 384 bytes of stream), or the simulator's whole ring
 
 type
   MidiParser = object
@@ -60,7 +62,6 @@ type
     midi_in_queue*: seq[HalMidiIn]
     usb_parser: MidiParser        ## incoming USB-MIDI byte parser
     air_parser: MidiParser        ## incoming radio-MIDI byte parser
-    usb_sysex, air_sysex: SysexAssembler
     sysex_in_queue: seq[HalSysex]
     enc_ab: uint8                 ## last encoder quadrature state (A<<1|B)
     enc_accum: int                ## accumulated quarter-steps
@@ -347,21 +348,31 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
       else: discard # poly aftertouch / pitch bend: not modeled in v1
   else: discard
 
+var
+  usb_sysex, air_sysex: SysexAssembler
+    ## Static, not in the Hal: MaxFrame each, kept off the heap and off core0's stack.
+  midi_in_buf: array[MidiInBytes, uint8]
+
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
-  var buf: array[64, uint8]
-  # USB-MIDI in.
-  let nu = midi_read(buf)
+  # USB-MIDI in: what TinyUSB holds (or the simulator's ring), up to a buffer's
+  # worth a pass. Every whole SysEx message in it is handled this same pass
+  # (io_core.handle_sysex), so nothing waits downstream; what TinyUSB can't
+  # hold meanwhile stays with the host (it re-arms the endpoint only when its
+  # FIFO has room for a packet: the host is NAKed, nothing is dropped).
+  let nu = midi_read(midi_in_buf)
   for i in 0 ..< nu:
-    if self.usb_sysex.feed(buf[i]):
-      self.sysex_in_queue.add HalSysex(bytes: self.usb_sysex.buf, port: PORT_USB)
-    self.feed(self.usb_parser, buf[i], PORT_USB)
+    let b = midi_in_buf[i]
+    if usb_sysex.feed(b):
+      self.sysex_in_queue.add HalSysex(bytes: usb_sysex.message, port: PORT_USB)
+    self.feed(self.usb_parser, b, PORT_USB)
   # Radio (air) MIDI in.
   if self.board.radio.present:
-    let na = radio_read(buf)
+    let na = radio_read(midi_in_buf.to_open_array(0, 63))
     for i in 0 ..< na:
-      if self.air_sysex.feed(buf[i]):
-        self.sysex_in_queue.add HalSysex(bytes: self.air_sysex.buf, port: PORT_AIR)
-      self.feed(self.air_parser, buf[i], PORT_AIR)
+      let b = midi_in_buf[i]
+      if air_sysex.feed(b):
+        self.sysex_in_queue.add HalSysex(bytes: air_sysex.message, port: PORT_AIR)
+      self.feed(self.air_parser, b, PORT_AIR)
   result = self.midi_in_queue
   self.midi_in_queue = @[]
 

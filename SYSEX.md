@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v6)
+# iCap'n SysEx protocol (v7)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -33,7 +33,8 @@ F0 7D 49 43 <cmd> <seq> <body...> <check> F7
   nothing with it; a host drops it, as if lost.
 - Every byte between F0 and F7 is 7-bit. The device ignores any frame that
   isn't ours.
-- The longest frame the device accepts, F0..F7 inclusive, is **600 bytes**.
+- The longest frame the device accepts, F0..F7 inclusive, is **1200 bytes**
+  (a whole 1 KB DATA is 1186; protocol 6 took 600).
 
 ### Encodings
 
@@ -53,7 +54,7 @@ Host → device:
 |---|---|---|---|
 | 01 | HELLO | — | INFO |
 | 10 | BEGIN | target, length `num5`, crc `num5` | ACK 0 / NAK |
-| 11 | DATA | offset `num3`, packed bytes (≤ 256 before packing) | ACK next offset / NAK |
+| 11 | DATA | offset `num3`, packed bytes (≤ INFO's chunk before packing: 1024; fewer is fine) | ACK next offset / NAK |
 | 12 | COMMIT | — | ACK length (stored and applied, live) / NAK |
 | 13 | ABORT | — | ACK |
 | 14 | CLEAR | target | ACK / NAK |
@@ -73,7 +74,7 @@ Device → host:
 | cmd | name | body |
 |---|---|---|
 | 40 | ACK | status 0, value `num5` |
-| 41 | INFO | protocol version, chunk size `num2`, rules max `num3`, config max `num3`, stored rules length `num3`, stored rules crc `num5`, config length `num3`, config crc `num5`, firmware name (ASCII) |
+| 41 | INFO | protocol version, chunk size `num2`, rules max `num3`, config max `num3`, stored rules length `num3`, stored rules crc `num5`, config length `num3`, config crc `num5`, ... (below), firmware name (ASCII) |
 | 42 | NAK | error, value `num5` |
 | 43 | DATA_OUT | offset `num3`, total length `num3`, packed bytes (≤ 256 before packing; none at the end) |
 | 44 | EVENT | events (below); seq counts frames, so a gap shows |
@@ -84,8 +85,8 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (6: the config is binary) |
-| 1 | chunk size `num2` |
+| 0 | protocol version (7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
 | 17, 20 | live config length `num3`, crc `num5` |
@@ -98,13 +99,17 @@ Device → host:
 | 46 | the fingerprint it was last synced to `num5` |
 | 51 | the firmware's build id `num5`: a hash of what it was built from (`build_pico.sh`); 0 from the host engine, which isn't a firmware image |
 | 56 | firmware flags: bit 0 it takes a new firmware over SysEx (`SYSEX-DFU.md`), 1 it runs a new one not yet confirmed, 2 it runs from slot B |
-| 57 | the rig's id: length (≤ 63), then its characters |
+| 57 | the window: how many DATA frames a host may send ahead of their ACKs ("An upload"): 4 to a HELLO over USB, 1 over the radio |
+| 58 | the rig's id: length (≤ 63), then its characters |
 | after | the firmware's name (ASCII, to the end) |
 
 An editor works only with a pedal on the firmware it carries: the same build
 id (`PEDAL-CONNECT.md`, "The pedal's firmware"). Protocol 5 moved the rig's id
-from 51 to 57; a host reading an older pedal reads the protocol and version
-(offsets 0 and 35, unchanged) to say what it runs.
+from 51 to 57, and protocol 7 to 58 (the window before it); a host reading an
+older pedal reads the protocol and version (offsets 0 and 35, unchanged) to
+say what it runs, and from protocol 5 its build and firmware flags (51, 56),
+enough to update it. A pedal before protocol 7 has no window: one DATA at a
+time, of at most its chunk size (256).
 
 ### Targets
 
@@ -140,7 +145,7 @@ from 51 to 57; a host reading an older pedal reads the protocol and version
   replaced.
 - **A firmware** (target 4, only when INFO says it can update) isn't kept in
   RAM: each DATA is written to flash as it comes, in order (a resend of one
-  already written is ACKed again). BEGIN is refused (7) while the running
+  already written is ACKed again, never written twice). BEGIN is refused (7) while the running
   firmware is still on trial; the first DATA (6) if the image isn't linked
   for the slot it's going to; COMMIT (2) if what arrived, or what's in flash,
   doesn't match BEGIN's CRC. Each refusal leaves the running firmware as it
@@ -155,7 +160,8 @@ from 51 to 57; a host reading an older pedal reads the protocol and version
 
 ## Reading
 
-READ asks for up to 256 bytes of a target from an offset; DATA_OUT answers
+READ asks for up to 256 bytes of a target from an offset (256 in every
+protocol: the window and the bigger chunk are for uploads); DATA_OUT answers
 with them and the target's total length. The host asks for each chunk in
 turn, and an empty DATA_OUT means the end. The pedal keeps no state between
 READs, so a lost reply is just asked for again.
@@ -360,25 +366,49 @@ MIRROR_TEST replaces one running; `bytes` 0 stops it. Up to 16 MB.
 ```
 host                                device
 HELLO                     ──▶
-                          ◀──       INFO (limits, what's stored)
+                          ◀──       INFO (limits, what's stored, chunk 1024, window 4)
 BEGIN 1, len, crc         ──▶
                           ◀──       ACK 0
-DATA @0    (256 bytes)    ──▶
-                          ◀──       ACK 256
-DATA @256  ...            ──▶
-                          ◀──       ACK ...
-COMMIT                    ──▶       CRC check, verify, write flash, reload
+DATA @0    (1024 bytes)   ──▶
+DATA @1024                ──▶       (up to `window` sent before the first ACK)
+DATA @2048                ──▶
+DATA @3072                ──▶
+                          ◀──       ACK 1024
+DATA @4096                ──▶       (one more for each ACK)
+                          ◀──       ACK 2048
+...
+COMMIT                    ──▶       (once every DATA is ACKed) CRC check, verify, write flash, reload
                           ◀──       ACK len
 ```
 
-- **Wait for each ACK before sending the next frame.** MIDI has no flow
-  control, and the device takes in one frame per main-loop pass.
-- **On a lost frame:** a DATA at the wrong offset gets NAK 3 with the offset
-  the device wants, and the host resends from there. A DATA the device already
-  has is ACKed again. If an ACK goes missing, or the device says NAK 10, resend
-  the same DATA after a timeout (500 ms is ample on USB). A COMMIT sent again
-  gets its first answer; if even that is lost, INFO's length and CRC for the
-  target say whether it was stored.
+- **DATA in chunks of at most INFO's chunk size** (1024; any fewer is taken
+  too, as protocol 6's 256), each at the offset after the one before.
+- **Up to INFO's window of them unanswered** (go-back-N). Each ACK's value
+  is how much the device has, in order (it ACKs each DATA once it has taken
+  it: in RAM for a program or config, written to flash for a firmware). Send
+  one more DATA for each ACK that moves it on. A pedal before protocol 7 has
+  no window: wait for each ACK before sending the next DATA.
+- **Why the window is safe: USB's flow control.** The device takes in what
+  TinyUSB holds each main-loop pass (its 512-byte RX FIFO), and handles every
+  whole frame in it that same pass; TinyUSB arms its OUT endpoint for the next
+  packet only when its FIFO has room for it. A device busy (a flash sector
+  erase stalls it ~45 ms, a page program ~1 ms, interrupts off) leaves the
+  rest with the host: the USB host controller is NAKed and tries again, and
+  nothing is dropped. So the window needs no buffer on the device; it's how
+  much the host may have on its way, which hides the round trip (the browser,
+  the OS's MIDI, USB's polling) behind sending. The radio has no such flow
+  control, so a HELLO over it is told window 1.
+- **On a lost frame (go back to the first unanswered DATA):** a DATA after a
+  gap gets NAK 3 with the offset the device wants: send again from there, the
+  frames still on their way NAKed the same (answers to frames sent before the
+  host went back are stale: ignore them). A DATA garbled on the way gets NAK
+  10; no answer at all for a while (a second is ample on USB, with the erase
+  it may wait behind) is a frame or its answer lost: go back to the first
+  unanswered DATA either way. A DATA the device already has is ACKed again,
+  never taken twice or out of order. A few goes back without the device
+  taking anything more (the editor's `tries`, 4): the link is gone. A COMMIT
+  sent again gets its first answer; if even that is lost, INFO's length and
+  CRC for the target say whether it was stored.
 - **Nothing reaches flash before COMMIT.** The whole item, CRC and validation
   must all be good first, so a broken upload leaves the old program running.
 - **An idle session** (no frame for 10 s) is dropped.
@@ -391,5 +421,7 @@ COMMIT                    ──▶       CRC check, verify, write flash, reload
 ## Over the radio
 
 The radio link drops bytes now and then, so smaller chunks retry more cheaply.
-A DATA frame may carry fewer than 256 bytes; the device takes whatever arrives
-at the right offset. The lost-frame rules above are what make the radio usable.
+A DATA frame may carry fewer than INFO's chunk; the device takes whatever
+arrives at the right offset. It has no flow control, so a HELLO that came over
+the radio gets window 1: one DATA at a time. The lost-frame rules above are
+what make the radio usable.

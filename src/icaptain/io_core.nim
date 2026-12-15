@@ -529,7 +529,7 @@ proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: 
   else:
     result.reply = self.sysex.fw_reply(o, SE_TARGET)
 
-proc info_extra(self: var IoApp): InfoExtra =
+proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
   template sys: untyped = self.engine.config.system
   let (blob_len, blob_crc) = blob_size_crc(self.engine.config)   # (not made: INFO comes often)
   InfoExtra(config_len: blob_len, config_crc: blob_crc,
@@ -541,7 +541,11 @@ proc info_extra(self: var IoApp): InfoExtra =
             rig_fingerprint: self.rig_fp,
             rig_version: sys.rig_version, rig_id: sys.rig_id,
             build_id: self.hal.build_id, can_update: HasDfu and self.hal.can_update,
-            trial: self.fw_trial, slot: self.hal.running_slot)
+            trial: self.fw_trial, slot: self.hal.running_slot,
+            # Over USB a host blocked by a busy pedal waits at the USB level (TinyUSB
+            # only re-arms its endpoint with room), so several frames may be on their
+            # way; the radio has no such flow control: one at a time.
+            window: (if port == PORT_USB: UploadWindow else: 1))
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
@@ -559,7 +563,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     of RA_COMMIT: reply = self.sysex.finish(self.store_upload(o.target))
     of RA_CLEAR: reply = self.sysex.finish(self.clear_upload(o.target))
     of RA_INFO:
-      reply = self.sysex.info(o.seq, self.info_extra())
+      reply = self.sysex.info(o.seq, self.info_extra(sx.port))
       self.confirm_firmware()                  # something talks to it: it works
     of RA_FW_BEGIN, RA_FW_DATA, RA_FW_COMMIT:
       (reply, fw_reboot) = self.firmware_step(o)

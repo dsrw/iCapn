@@ -76,7 +76,11 @@ that build:
   answer").
 - **Update the pedal** (`pedal.update()`, `SYSEX-DFU.md`) sends the slot
   image for the slot it isn't running, with a progress bar ("Keep it plugged
-  in"), and waits for it to come back on the new build: then it's connected,
+  in"), at the pace the pedal's INFO says: 1 KB chunks, four in flight, from
+  protocol 7; a pedal on protocol 6 (the firmware before) gets 256 bytes one
+  at a time, as it always did, so the editor still updates it. The browser's
+  console says how long it took and how fast (every 10%, then the total). It
+  waits for the pedal to come back on the new build: then it's connected,
   synced as usual, and the dialog closes ("The pedal's firmware is updated.").
   Otherwise the dialog says what happened and that it still runs the firmware
   it had: the cable pulled part way, the firmware refused (damaged on the way,
@@ -288,13 +292,17 @@ procs work on it unchanged.
   over.
 - `await pedal.upload({program, config})` returns `{ok, replies, error}` and
   refreshes `info`:
-  - it sends frame by frame, each frame waiting for its ACK;
-  - it asks again for a lost answer, and resumes where a NAK 3 says;
+  - it sends DATA in INFO's chunks, up to its window ahead of their ACKs
+    (1 KB, four, over USB from protocol 7; one at a time before, and over the
+    radio), through the link's `sendData`;
+  - a lost or garbled frame or answer (no answer, NAK 10, NAK 3 for the ones
+    after it) sends again from the first the pedal hasn't got; it gives up
+    after `tries` goes with nothing more taken;
   - if the COMMIT's answer is lost, it checks what the pedal now holds;
   - an empty program clears the pedal's.
 
-  This is unlike `link.upload`, which sends everything at once because the
-  simulators' rings pace it.
+  This is unlike `link.upload`, which sends everything at once (in the last
+  INFO's chunks) because the simulators' rings pace it.
 - `await pedal.readRig()` returns `{config, program}`: the config blob as
   bytes (binary, SYSEX.md), ready for `doc_from_pedal`. `upload` takes the
   config as bytes too.

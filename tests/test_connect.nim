@@ -178,6 +178,10 @@ suite "connecting the editor (core0)":
     check i.rig_fingerprint == rig_fingerprint(app.engine.config) and i.rig_id == ""
     check i.firmware == FirmwareName
     check i.build_id == SimBuildId           # which build: the editor compares it with the one it carries
+    check i.chunk == ChunkBytes and i.window == UploadWindow   # uploads: 1 KB chunks, several in flight
+    app.hal.sysex_in_queue.add HalSysex(bytes: encode(Frame(cmd: CMD_HELLO, seq: 4)), port: PORT_AIR)
+    discard app.tick()
+    check decode_info(app.out_frames()[0].body).window == 1   # over the radio (no flow control): one at a time
     var board: seq[uint8]
     while true:
       let d = app.send(read_frame(TARGET_BOARD, board.len)).reply_of
