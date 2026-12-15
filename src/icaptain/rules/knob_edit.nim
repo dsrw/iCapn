@@ -21,7 +21,18 @@ const
   RepeatSlowMs* = 100       ## ...a step this often...
   RepeatFastAfterMs* = 1200 ## ...and from this long after the press...
   RepeatFastMs* = 31        ## ...this often (0 to 127 held: about 5 s)
-  EditBlinkMs* = 250        ## the held switch and the arrows' labels blink at this half-period
+  EditBlinkMs* = 250        ## the held switch blinks at this half-period (the arrows stay steady)
+  KnobRgbs* = [             ## each knob's colour, in order from the first (cycled past the last):
+    0xFF7A00,               ## orange   fixed, so a rig always gives a knob the same one; none
+    0x00C8B4,               ## teal     is the arrows' blue or a Done red, and the first three
+    0xFF2EB4,               ## magenta  (most switches' every knob) are far apart
+    0xFFD000,               ## yellow
+    0x8B5CF6,               ## violet
+    0x1FCB4F,               ## green
+    0xFFFFFF,               ## white
+    0xA8E000]               ## lime
+  KnobLevel* = 100          ## a knob's switch, its LED: the selected knob's...
+  KnobDimLevel* = 20        ## ...and the others' (both under the pedal's brightness)
 
 type
   KnobLayout* = object
@@ -36,6 +47,14 @@ proc free_pairs(row: seq[int], held: int, from_right: bool): seq[int] =
   if row.len < 2: return
   let pair = if from_right: @[row[^2], row[^1]] else: @[row[0], row[1]]
   if held notin pair: pair else: @[]
+
+proc knob_rgb*(knob: int): int =
+  ## Knob `knob`'s colour (0-based, in the switch's order), as 0xRRGGBB.
+  KnobRgbs[max(knob, 0) mod KnobRgbs.len]
+
+proc knob_level*(knob, selected: int): int =
+  ## Its brightness: full while it's the one the arrows turn, dim otherwise.
+  if knob == selected: KnobLevel else: KnobDimLevel
 
 proc knob_layout*(rows: seq[seq[int]], held, knobs: int): KnobLayout =
   ## Where the arrows and the knob switches are, for the switch `held`

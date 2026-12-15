@@ -87,6 +87,13 @@ proc tick*(self: var Gestures, now: int64, out_events: var seq[GestureEvent]) =
       t.hold_fired = true
       out_events.fire(i, G_HOLD)
 
+proc hold_from*(self: Gestures, i: int): int64 =
+  ## When switch i went down, if a hold is still to come on it (down, its hold
+  ## not fired, not a double-tap's second press), else -1.
+  if i < 0 or i >= self.sw.len: return -1
+  let t = self.sw[i]
+  if t.down and not t.hold_fired and not t.swallow: t.down_at else: -1
+
 proc next_due*(self: Gestures): int64 =
   ## When `tick` next has something to do, or -1.
   result = -1

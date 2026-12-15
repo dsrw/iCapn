@@ -162,6 +162,9 @@ type
     locked*: bool              ## a connected editor showed this screen and holds it (SHOW)
     status_text*: string       ## the home screen's status (core0's, FIRMWARE-CHANGES 18)
     status_transient*: bool    ## ...a knob or page changing, not the rig at rest
+    knob_hold_sw*: int         ## a switch held toward knob editing, its ring shown (-1: none)
+    knob_hold_pct*: int        ## ...how full, 0..100
+    knob_hold_look*: int       ## ...its colour lit (`pack_look`), -1: none (the accent)
     mode_before*: SendMode     ## a switch's mode when its Mode edit began
     knob_edit*: KnobEditView   ## a switch's knobs being edited from the footswitches
     learn*: LearnState         ## MIDI learn's walkthrough (SC_LEARN)
@@ -171,6 +174,8 @@ proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   result.log_follow = true
   result.label_chars = max(1, label_chars)
+  result.knob_hold_sw = -1
+  result.knob_hold_look = -1
 
 proc top*(self: Ui): NavEntry = self.stack[^1]
 proc screen*(self: Ui): Screen = self.stack[^1].screen
@@ -222,6 +227,7 @@ proc status_str*(s: StatusShow): string =
   case s
   of SS_ALWAYS: "always"
   of SS_CHANGES: "on change"    # "when it changes" doesn't fit while editing
+  of SS_OFF: "off"
 
 proc enc_use_str*(u: EncoderUse): string =
   case u

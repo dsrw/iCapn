@@ -87,6 +87,9 @@ type
     edit_value*, edit_lo*, edit_hi*: int16
     edit_gear*: array[EditNameLen, char]
     edit_names*: array[EditKnobsMax, array[EditNameLen, char]]
+    knob_hold_sw*: int8      ## a switch held toward knob editing, shown (-1: none)
+    knob_hold_pct*: int8     ## ...how far, 0..100 over the ring's visible part
+    knob_hold_look*: int32   ## ...its colour lit (`pack_look`), -1: none
 
   LedBase* = enum
     LB_ENGINE   ## each switch shows the engine's colour

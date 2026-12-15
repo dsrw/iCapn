@@ -17,7 +17,7 @@ import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
-from ../rules/knob_edit import EditBlinkMs, fit_name
+from ../rules/knob_edit import EditBlinkMs, fit_name, knob_rgb, knob_level
 when defined(use_lvgl):
   when defined(sim_host): import ../hal/host/display   # the simulator's host build
   else: import ../hal/pico/display
@@ -180,6 +180,8 @@ type
 
   OverlayView = object
     ring, ring_icon, popup, popup_label: Widget
+    knob_ring, knob_icon: Widget   ## a switch held toward knob editing (home only)
+    has_knob_ring: bool
 
 # --- title bar (one look on every screen that has one) ----------------------
 
@@ -388,6 +390,17 @@ proc build_overlay(v: var OverlayView, icon: int) =
   v.ring_icon = mk_label(v.ring)
   v.ring_icon.font(28); v.ring_icon.align(LV_ALIGN_CENTER, 0, 0)
   v.ring_icon.symbol(icon)   # 0 = gear (enter setup, main), 1 = back arrow (lists)
+  if icon == 0:
+    # Home: a switch held toward knob editing gets the same ring with a knob,
+    # filling in the switch's colour lit.
+    v.knob_ring = mk_arc(root)
+    v.knob_ring.size(108, 108); v.knob_ring.align(LV_ALIGN_CENTER, 0, 0)
+    v.knob_ring.hold_ring_style(); v.knob_ring.hidden(true)
+    v.knob_icon = mk_img(v.knob_ring)
+    v.knob_icon.image(knob_icon())
+    v.knob_icon.image_color(InkC)
+    v.knob_icon.align(LV_ALIGN_CENTER, 0, 0)
+    v.has_knob_ring = true
 
   v.popup = mk_obj(root)
   v.popup.size(160, 46); v.popup.align(LV_ALIGN_CENTER, 0, 0)
@@ -401,6 +414,13 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
   v.ring.hidden(not ring_visible)
   if ring_visible:
     v.ring.arc_value(int(ui.hold_progress(eng.ticks_ms) * 100))
+  if v.has_knob_ring:
+    let shown = ui.knob_hold_sw >= 0 and not ui.knob_edit.on
+    v.knob_ring.hidden(not shown)
+    if shown:
+      v.knob_ring.arc_value(ui.knob_hold_pct)
+      v.knob_ring.arc_color(if ui.knob_hold_look < 0: AccentC
+                            else: screen_of(rgb_color(look_rgb(ui.knob_hold_look)), 100))
   let popup_visible = eng.ticks_ms < ui.brightness_popup_until
   v.popup.hidden(not popup_visible)
   if popup_visible:
@@ -424,17 +444,18 @@ type
     status: StatusShow
     n_sw: int
     cells: seq[SwCell]                 # the switches' cells
-    band, band_label: Widget           # the status band (or the one shown over the log)
+    band, band_label: Widget           # the status band above the log (Always)
     has_band: bool
-    big: Widget                        # the large status (no log)
+    big_box, big: Widget               # the large status: in the log's place, or over it
+    has_big: bool
+    big_w, big_h: int                  # ...the room it has: between the switch rows
     log, chans, ages, hint: Widget
     # Editing a switch's knobs (FIRMWARE-CHANGES 32): the switches' cells
     # show what each does, and this panel the selected knob.
     edit_box, edit_gear, edit_name, edit_value, edit_track, edit_fill, edit_hint: Widget
 
 const
-  BandH = 28'i16      ## the status band: one switch row tall
-  OverH = 32'i16      ## ...shown over the log: two log lines, whole
+  BandH = 34'i16      ## the status band: its 28 px font and a margin (`nav.log_rows`)
 
 proc cell_label(label: string, i: int, eng: Engine): string =
   ## What a switch's cell says: its label, cut to what the board fits, or
@@ -444,7 +465,10 @@ proc cell_label(label: string, i: int, eng: Engine): string =
   elif label.len > n: label[0 ..< n]
   else: label
 
-const BigPx = 28   ## the large status's font
+const
+  BigPx = 28   ## the large status's font (a rig's name at rest; other screens' big text)
+  StatusFonts = [(px: 40, line: 42), (px: 28, line: 28)]  ## the large status: bold, the largest that fits
+  StatusMaxLines = 3
 
 proc one_line(status: string): string =
   ## The status on one line: the page and the groups joined by " / ".
@@ -471,12 +495,25 @@ proc status_lines*(status: string, width: int, measure: proc (s: string): int): 
   if line.len > 0: lines.add line
   lines.join("\n")
 
+proc fit_status*(status: string, width, height: int,
+                 measure: proc (s: string, px: int): int): tuple[text: string, px: int] =
+  ## The large status in the largest of `StatusFonts` that fits the room in at
+  ## most three lines (a line too wide for the room wraps, and counts as more);
+  ## the smallest when none does.
+  for f in StatusFonts:
+    let px = f.px
+    let text = status_lines(status, width, proc (s: string): int = measure(s, px))
+    var lines = 0
+    for line in text.split('\n'):
+      lines += max(1, (measure(line, px) + width - 1) div width)
+    result = (text, px)
+    if lines <= StatusMaxLines and lines * f.line <= height: return
+
 proc build_band(v: var MainView, root: Widget, y, h: int16) =
   v.band = mk_obj(root)
   v.band.pos(2, y); v.band.size(W - 4, h); v.band.radius(4)
   v.band.bg(HeaderGrey); v.band.no_scroll()
   v.band_label = mk_label(v.band)
-  v.band_label.font(18, bold = true)
   v.band_label.ellipsize(W - 16)
   v.band_label.center_text(W - 16)
   v.band_label.align(LV_ALIGN_CENTER, 0, 0)
@@ -512,17 +549,16 @@ proc build_edit(v: var MainView, root: Widget) =
   v.edit_box.bg(Color(r: 0, g: 0, b: 0)); v.edit_box.radius(0)
   v.edit_gear = mk_label(v.edit_box)
   v.edit_gear.text_color(MutedC)
-  v.edit_gear.align(LV_ALIGN_TOP_MID, 0, 4)
+  v.edit_gear.align(LV_ALIGN_TOP_MID, 0, 2)
   v.edit_name = mk_label(v.edit_box)
-  v.edit_name.font(18, bold = true); v.edit_name.text_color(InkC)
+  v.edit_name.text_color(InkC)
   v.edit_name.ellipsize(W - 16)
   v.edit_name.center_text(W - 16)
-  v.edit_name.align(LV_ALIGN_TOP_MID, 0, 24)
   v.edit_value = mk_label(v.edit_box)
-  v.edit_value.font(BigPx); v.edit_value.text_color(InkC)
-  v.edit_value.align(LV_ALIGN_TOP_MID, 0, 50)
+  v.edit_value.text_color(InkC)
+  v.edit_value.align(LV_ALIGN_TOP_MID, 0, 48)
   v.edit_track = mk_obj(v.edit_box)
-  v.edit_track.pos(20, 92); v.edit_track.size(W - 40, 10); v.edit_track.radius(5)
+  v.edit_track.pos(20, 96); v.edit_track.size(W - 40, 10); v.edit_track.radius(5)
   v.edit_track.bg(HeaderGrey); v.edit_track.no_scroll()
   v.edit_fill = mk_obj(v.edit_track)
   v.edit_fill.pos(0, 0); v.edit_fill.size(0, 10); v.edit_fill.radius(5)
@@ -530,7 +566,7 @@ proc build_edit(v: var MainView, root: Widget) =
   v.edit_hint = mk_label(v.edit_box)
   v.edit_hint.text("Blinking switch: done")
   v.edit_hint.text_color(DimC)
-  v.edit_hint.align(LV_ALIGN_BOTTOM_MID, 0, -6)
+  v.edit_hint.align(LV_ALIGN_BOTTOM_MID, 0, -4)
   v.edit_box.hidden(true)
 
 proc build_main(v: var MainView, eng: Engine) =
@@ -561,15 +597,19 @@ proc build_main(v: var MainView, eng: Engine) =
     v.ages = mk_label(root)                     # timestamps: same rows, right-aligned
     v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - bottom)
     v.ages.right_text(W - 12); v.ages.text_color(DimC)
-    if not s.status_band:
-      v.build_band(root, top + 2, OverH)        # over the log, while something changes
-      v.band.hidden(true)
-  else:
-    v.big = mk_label(root)
+  if not v.has_band and (not v.has_log or s.status == SS_CHANGES):
+    # The large status, between the switch rows: in the log's place, or over
+    # the log while something changes (On change).
+    v.big_box = mk_obj(root)
+    v.big_box.pos(0, top); v.big_box.size(W, H - top - bottom + 6)   # (+6: all of the log's last line)
+    v.big_box.bg(Color(r: 0, g: 0, b: 0)); v.big_box.no_scroll()
+    v.big = mk_label(v.big_box)
     v.big.font(BigPx)
     v.big.center_text(W - 16)
-    let mid = (top + H - bottom) div 2
-    v.big.align(LV_ALIGN_CENTER, 0, int16(mid - H div 2))
+    v.big.align(LV_ALIGN_CENTER, 0, 0)
+    v.big_w = W - 16; v.big_h = H - top - bottom
+    v.has_big = true
+    if v.has_log: v.big_box.hidden(true)
   v.hint = mk_label(root)
   v.hint.text("Hold for setup")
   v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.switches: -32'i16 else: -2'i16))
@@ -582,7 +622,7 @@ proc build_main(v: var MainView, eng: Engine) =
 
 proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
   ## While a switch edits its knobs, each cell says what its switch does:
-  ## the held one blinks its label, the arrows blink, a knob's switch shows
+  ## the held one blinks its label, the arrows show steady, a knob's switch shows
   ## as much of its name as fits (the selected one lit), the rest are blank.
   template ke: untyped = ui.knob_edit
   let lit = (eng.ticks_ms div EditBlinkMs) mod 2 == 0
@@ -590,7 +630,7 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
     template c: untyped = v.cells[i]
     c.box.hidden(false)
     let r = if i < ke.roles.len: ke.roles[i] else: 0
-    c.turn.hidden(r notin {2, 3} or not lit)
+    c.turn.hidden(r notin {2, 3})        # the arrows steady: only the held switch blinks
     case r
     of 1:
       let lab = if eng.sw[i].rgb >= 0: eng.sw[i].label else: eng.config.switches[i].label
@@ -607,10 +647,10 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
       let name = if k < ke.names.len: ke.names[k] else: ""
       let w = int(cell_width(v.n_sw, i)) - 6
       c.label.text(fit_name(name, w, proc (s: string): int = text_width(s, 14)))
-      if k == ke.sel:
-        c.box.bg(InkC); c.label.text_color(Color(r: 0, g: 0, b: 0))
-      else:
-        c.box.bg(HeaderGrey); c.label.text_color(InkC)
+      # Its knob's colour, as its LED: full when selected, dim otherwise.
+      let fill = screen_of(rgb_color(knob_rgb(k)), knob_level(k, ke.sel))
+      c.box.bg(fill)
+      c.label.text_color(if fill.dark_ink: WhiteC else: Color(r: 0, g: 0, b: 0))
     else:
       c.box.bg(HeaderGrey)
       c.label.text("")
@@ -619,11 +659,20 @@ proc update_edit_panel(v: var MainView, ui: Ui) =
   template ke: untyped = ui.knob_edit
   v.edit_box.hidden(false)
   v.edit_gear.text(ke.gear)
+  # Stage-readable: the name in 28 and the value in 40 (bold), each a size
+  # down when it doesn't fit; a name too long even then ends in "...".
+  let room = W - 16
+  let name_px = (if text_width(ke.name, 28, bold = true) <= room: 28 else: 18)
+  v.edit_name.font(name_px, bold = true)
+  v.edit_name.align(LV_ALIGN_TOP_MID, 0, (if name_px == 28: 18'i16 else: 23'i16))
   v.edit_name.text(ke.name)
-  v.edit_value.text($ke.value)
+  let value = $ke.value
+  v.edit_value.font(if text_width(value, 40, bold = true) <= room: 40 else: 28, bold = true)
+  v.edit_value.text(value)
   let span = max(1, ke.hi - ke.lo)
   let w = ((W - 40) * (clamp(ke.value, ke.lo, ke.hi) - ke.lo)) div span
   v.edit_fill.size(int16(w), 10)
+  v.edit_fill.bg(screen_of(rgb_color(knob_rgb(ke.sel)), 100))   # the selected knob's colour
 
 proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system
@@ -672,19 +721,24 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
     v.chans.text(chans)
     v.log.text(lines)
     v.ages.text(ages)
-  # The status: in the band at rest (Always), over the log while something
-  # changes (On change), or large in the log's place.
+  # The status: in the band above the log (Always), or large between the
+  # switch rows: in the log's place, or over it while something changes (On
+  # change). Off: never; with no log the rig's name stands there instead.
   if v.has_band:
-    let showing = v.status == SS_ALWAYS or ui.status_transient
-    v.band.hidden(not showing)
-    if showing: v.band_label.text(one_line(ui.status_text))
-  elif not v.has_log:
-    let say = v.status == SS_ALWAYS or ui.status_transient
+    let line = one_line(ui.status_text)       # 28 bold, or 18 when that doesn't fit
+    v.band_label.font(if text_width(line, 28, bold = true) <= W - 16: 28 else: 18, bold = true)
+    v.band_label.text(line)
+  elif v.has_big:
+    let say = v.status == SS_ALWAYS or (v.status == SS_CHANGES and ui.status_transient)
+    if v.has_log: v.big_box.hidden(not (say and ui.status_text.len > 0))
     if say and ui.status_text.len > 0:
-      v.big.text(status_lines(ui.status_text, W - 16,
-                              proc (s: string): int = text_width(s, BigPx)))
+      let fit = fit_status(ui.status_text, v.big_w, v.big_h,
+                           proc (s: string, px: int): int = text_width(s, px, bold = true))
+      v.big.font(fit.px, bold = true)
+      v.big.text(fit.text)
       v.big.text_color(InkC)
     else:
+      v.big.font(BigPx)
       v.big.text(s.name); v.big.text_color(MutedC)
   v.hint.text(if ui.rules_broken: BrokenHint else: main_hint(ui, eng))
   v.hint.text_color(if ui.rules_broken: WarnC else: DimC)

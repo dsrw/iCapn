@@ -62,8 +62,8 @@ rig brings its screen with it:
 - `switches`: each switch's label in its colour (on by default);
 - `status`: `"always"` (the default) shows the page and the shown group the
   rig is in at rest; `"changes"` only shows the status while something
-  changes. Editing a knob and changing page always show; a knob moving shows
-  for about 1.5 s, a page change for about 2 s;
+  changes; `"off"` never shows it, not even then. A knob moving shows for
+  about 1.5 s, a page change for about 2 s;
 - `log_midi`: which MIDI the log shows (`"both"`, the default, `"out"`,
   `"in"` or `"none"`, the pedal's own four);
 - `unlit`: how bright a switch's colour is unlit, 0..100 percent (10 when

@@ -61,3 +61,51 @@ func turn_arrow(clockwise: bool): AlphaMask =
 const
   TurnClockwise* = turn_arrow(true)          ## ↻: the value up
   TurnCounterClockwise* = turn_arrow(false)  ## ↺: the value down
+
+# --- a knob: the ring a switch held toward knob editing shows -------------------
+# A knob seen from above: a disc with a pointer slot (at about one o'clock), and
+# a scale of ticks around it, open at the bottom as on a real knob.
+
+const
+  KnobPx* = 44           ## the knob is KnobPx x KnobPx
+  KnobBody = 13.0        ## the disc's radius
+  KnobPointer = -60.0    ## the pointer, in degrees (0 = right, clockwise on screen)
+  KnobPointerFrom = 3.0  ## ...from this far out from the centre to the edge
+  KnobPointerHalf = 1.8  ## ...and half its width
+  KnobTickIn = 16.5      ## the scale's ticks run from here...
+  KnobTickOut = 20.5     ## ...to here
+  KnobTickHalf = 1.25
+  KnobTicks = 7          ## from 135 degrees clockwise round to 405, the gap at the bottom
+
+type KnobMask* = array[KnobPx * KnobPx, uint8]
+
+func off_ray(dx, dy, deg: float): tuple[along, side: float] =
+  ## Where (dx, dy) is against a ray from the centre at `deg`.
+  let a = deg.degToRad
+  (dx * cos(a) + dy * sin(a), abs(-dx * sin(a) + dy * cos(a)))
+
+func knob_covered(x, y: float): bool =
+  let c = KnobPx / 2
+  let dx = x - c
+  let dy = y - c
+  let r = sqrt(dx * dx + dy * dy)
+  if r <= KnobBody:
+    let (along, side) = off_ray(dx, dy, KnobPointer)
+    return not (along >= KnobPointerFrom and side <= KnobPointerHalf)
+  if r >= KnobTickIn and r <= KnobTickOut:
+    for k in 0 ..< KnobTicks:
+      let (along, side) = off_ray(dx, dy, 135.0 + 270.0 * float(k) / float(KnobTicks - 1))
+      if along > 0 and side <= KnobTickHalf: return true
+  false
+
+func knob_mask(): KnobMask =
+  for row in 0 ..< KnobPx:
+    for col in 0 ..< KnobPx:
+      var hits = 0
+      for sy in 0 ..< Samples:
+        for sx in 0 ..< Samples:
+          if knob_covered(float(col) + (float(sx) + 0.5) / Samples,
+                          float(row) + (float(sy) + 0.5) / Samples): inc hits
+      result[row * KnobPx + col] = uint8((hits * 255 + Samples * Samples div 2) div (Samples * Samples))
+
+const KnobIcon* = knob_mask()   ## the knob, as an alpha mask

@@ -767,6 +767,19 @@ proc publish_status(self: var IoApp): bool =
       if k == sel:
         s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
         for c in 0 ..< min(info.gear.len, EditNameLen - 1): s.edit_gear[c] = info.gear[c]
+  # A switch held toward knob editing: its ring, as the encoder's for setup
+  # (hidden for HOLD_SHOW_DELAY so a tap never flashes it, then filling as the
+  # hold comes).
+  s.knob_hold_sw = -1
+  s.knob_hold_look = -1
+  if self.rules_on:
+    let h = self.rules.edit_hold()
+    let held_for = int64(self.engine.ticks_ms) - h.since
+    if h.sw >= 0 and held_for >= HOLD_SHOW_DELAY:
+      let span = max(1, self.rules.hold_ms - HOLD_SHOW_DELAY)
+      s.knob_hold_sw = int8(h.sw)
+      s.knob_hold_pct = int8(clamp((held_for - HOLD_SHOW_DELAY) * 100 div span, 0, 100))
+      s.knob_hold_look = int32(h.look)
   let (text, transient) = self.status_line(self.engine.ticks_ms)
   for k in 0 ..< min(text.len, StatusLen - 1): s.status_text[k] = text[k]
   s.status_transient = transient

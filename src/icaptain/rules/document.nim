@@ -577,7 +577,7 @@ proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   let d = doc{"display"}
   if d{"switches"} != nil: result["switches"] = %d["switches"].get_bool
   result["unlit_level"] = %d{"unlit"}.get_int(DefaultUnlitLevel).clamp(0, 100)
-  if d{"status"}.get_str("") in ["always", "changes"]: result["status"] = d["status"]
+  if d{"status"}.get_str("") in ["always", "changes", "off"]: result["status"] = d["status"]
   let lm = d{"log_midi"}.get_str("")
   if lm in ["both", "in", "out", "none"]: result["log_midi"] = %lm
   result.drop "boot_message"

@@ -10,7 +10,7 @@ import ../src/icaptain/boards
 import ../src/icaptain/presets
 import ../src/icaptain/models/[config, controls, palette, midi, board]
 import ../src/icaptain/ui/[model, nav]
-from ../src/icaptain/ui/render import status_lines
+from ../src/icaptain/ui/render import status_lines, fit_status
 import ../src/icaptain/hal/hal
 import ../src/icaptain/io_core
 
@@ -360,12 +360,21 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     let before = cfg.system.switches
     ui.click(cfg)
     check cfg.system.switches != before
-    ui.sel = 1                               # Status: always <-> on change
+    ui.sel = 1                               # Status: always, on change, off
     check its[1].value == "always"
     ui.click(cfg)
     ui.rotate(cfg, 1)
     check cfg.system.status == SS_CHANGES
     check ui.items(cfg)[1].value == "on change"
+    ui.rotate(cfg, 1)
+    check cfg.system.status == SS_OFF
+    check ui.items(cfg)[1].value == "off"
+    ui.rotate(cfg, 1)
+    check cfg.system.status == SS_ALWAYS
+    ui.rotate(cfg, -1)
+    check cfg.system.status == SS_OFF
+    ui.rotate(cfg, 2)
+    check cfg.system.status == SS_CHANGES   # as the tests after this one expect
 
   test "value-edit a switch CC via rotate":
     ui.open_switch_editor(0)
@@ -1027,6 +1036,14 @@ suite "the large status":
     check status_lines("Effects\nVerse / Solo / Outro", 225, w) == "Effects\nVerse / Solo\nOutro"
     check status_lines("Verse / Chorus / Solo", 225, w) == "Verse / Chorus\nSolo"
     check status_lines("Delay Mix 64", 225, w) == "Delay Mix 64"
+
+  test "the largest font that fits in three lines between the switch rows":
+    let m = proc (s: string, px: int): int = s.len * px * 6 div 10   # ~0.6 em a character
+    check fit_status("Main\nVerse", 224, 138, m) == ("Main\nVerse", 40)     # two lines at 40
+    check fit_status("Delay Mix 64", 224, 138, m).px == 40               # 288 px: wraps to two
+    check fit_status("Effects\nVerse / Solo / Outro", 224, 138, m).px == 28  # four at 40
+    check fit_status("Effects\nVerse / Solo / Outro", 224, 300, m).px == 28  # three lines at most
+    check fit_status("Effects\nVerse", 224, 60, m).px == 28             # two at 40 is too tall
 
 suite "set on the pedal, read into the editor, sent back unchanged":
   ## Each menu action, then `merge` (pedal -> document) and `split` (document

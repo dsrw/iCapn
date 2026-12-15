@@ -10,8 +10,8 @@
 import std/[json, strutils, tables, sequtils, math]
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check, connect]
-from ../../../src/icaptain/rules/knob_edit import KnobRole, role
-from ../../../src/icaptain/models/palette import FullLevel
+from ../../../src/icaptain/rules/knob_edit import KnobRole, role, knob_rgb
+from ../../../src/icaptain/models/palette import FullLevel, rgb_color, to_hex
 
 const
   OldDraft = "icapn-draft"          ## the one document, before there were rigs
@@ -2790,6 +2790,15 @@ proc edit_knob_box(s: Slot, gid, kid, words: string, on, full: bool): VNode =
           c["edit_knobs"] = xs)
     text words
 
+proc knob_cell(sw, k: int, name: string): VNode =
+  ## A knob's switch in the layout, in its knob's colour as the pedal shows it.
+  let rgb = knob_rgb(k)
+  let hex = "#" & rgb_color(rgb).to_hex
+  let ink = if ((rgb shr 16) and 0xFF) * 3 + ((rgb shr 8) and 0xFF) * 6 + (rgb and 0xFF) < 1300: "#fff" else: "#000"
+  result = buildHtml(span(class = "klsw knob", title = "Footswitch " & $(sw + 1) & ": " & name)):
+    text knob_label(name, label_chars())
+  discard result.styled("background:" & hex & ";border-color:" & hex & ";color:" & ink)
+
 proc knob_layout_view(s: Slot, c: JsonNode): VNode =
   ## The pedal's switches while this one edits its knobs: the arrows, a
   ## switch per knob (with the name it shows), and itself.
@@ -2813,8 +2822,7 @@ proc knob_layout_view(s: Slot, c: JsonNode): VNode =
               span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": turns it up"):
                 verbatim(TurnUpIcon)
             of KR_KNOB:
-              span(class = "klsw knob", title = "Footswitch " & $(sw + 1) & ": " & names[k]):
-                text knob_label(names[k], label_chars())
+              knob_cell(sw, k, names[k])
             else:
               span(class = "klsw")
     if lay.down < 0:
@@ -4101,7 +4109,7 @@ proc settings_panel(): VNode =
       hint("Each switch’s label, in its colour.")
       label(class = "field"):
         text "Status"
-        choice(status, @[("always", "Always"), ("changes", "When something changes")], "Status", proc (v: string) =
+        choice(status, @[("always", "Always"), ("changes", "When something changes"), ("off", "Off")], "Status", proc (v: string) =
           edit(proc (d: JsonNode) = d.display_of["status"] = %v))
       hint("At rest: the page, and the group the rig is in (if it shows on the pedal). Editing a knob and changing page always show; a knob moving shows briefly.")
       label(class = "field"):

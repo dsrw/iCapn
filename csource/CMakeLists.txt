@@ -53,6 +53,8 @@ if(EXISTS "../${Imports}")
       ${LvglSources}
       icap_font_bold_14.c
       icap_font_bold_18.c
+      icap_font_bold_28.c
+      icap_font_bold_40.c
       usb_descriptors.c
       icap_build.c
     )
