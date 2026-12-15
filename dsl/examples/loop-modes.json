@@ -204,42 +204,26 @@
         ]
       },
       "light": {
-        "when": {
-          "or": [
-            {
-              "and": [
-                {
-                  "eq": [
-                    {
-                      "option": "mode"
-                    },
-                    "orange"
-                  ]
-                },
-                {
-                  "group": "orange_on"
-                }
-              ]
-            },
-            {
-              "and": [
-                {
-                  "eq": [
-                    {
-                      "option": "mode"
-                    },
-                    "blue"
-                  ]
-                },
-                {
-                  "group": "blue_on"
-                }
-              ]
-            }
-          ]
+        "by": {
+          "option": "mode"
         },
-        "lit": 12,
-        "unlit": 1
+        "colours": {
+          "orange": {
+            "when": {
+              "group": "orange_on"
+            },
+            "lit": 10,
+            "unlit": 3
+          },
+          "blue": {
+            "when": {
+              "group": "blue_on"
+            },
+            "lit": 14,
+            "unlit": 7
+          }
+        },
+        "else": 1
       }
     }
   ]

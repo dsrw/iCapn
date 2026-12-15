@@ -213,7 +213,10 @@ has the names (the pedal says "Reverb on").
 - **`light`** (switches): the editor's form of a reactive colour.
   - `{"when": expr, "lit": c, "unlit": c}`: lit while `expr` is true.
   - `{"by": {"option": "looper"}, "colours": {"recording": c, ...}, "labels": {...}, "else": c}`:
-    one colour (and label) per option of a gear.
+    one colour (and label) per option of a gear. An option's colour can
+    instead be `{"when": expr, "lit": c, "unlit": c}`: lit while `expr` holds
+    (switch 10 of `examples/loop-modes.json`: lit while the current mode's
+    set is on). Options it doesn't list are `else`.
   - `{"while": "down", "lit": c, "unlit": c}`: lit while pressed.
   - `c`: always that colour.
 

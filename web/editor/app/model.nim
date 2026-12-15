@@ -86,7 +86,8 @@ proc light_numbers(n: JsonNode, acc: var seq[int]) =
   of JObject:
     for k, v in n.pairs:
       if k in ["lit", "unlit", "else"] and v.kind == JInt: acc.add v.get_int
-      elif k == "colours": light_numbers(v, acc)
+      elif k == "colours":
+        for _, e in v.pairs: light_numbers(e, acc)
   of JArray:
     for v in n: light_numbers(v, acc)
   else: discard
@@ -820,6 +821,7 @@ proc light_sound(d: JsonNode, n: JsonNode): bool =
         if o != nil and v{1}.kind == JString and d.gear(o.get_str).option(v[1].get_str) == nil: return false
       of "by":
         if d.gear(v{"option"}.get_str).options.len == 0: return false
+      of "colours": continue           # each option's own: `by_entry_sound`
       else: discard
       if not d.light_sound(v): return false
   of JArray:
@@ -827,6 +829,11 @@ proc light_sound(d: JsonNode, n: JsonNode): bool =
       if not d.light_sound(v): return false
   else: discard
   true
+
+proc by_entry_sound(d: JsonNode, e: JsonNode): bool =
+  ## An option's entry in a light `by` an option: a colour, or a condition
+  ## with nothing missing.
+  e.kind == JInt or (e.kind == JObject and d.cond_missing(e{"when"}) == "")
 
 proc auto_light*(d: JsonNode, c: JsonNode, lit = 0, unlit = 0) =
   ## The switch's light follows its first step from now on, in its colours
@@ -863,6 +870,40 @@ proc light_mode*(d: JsonNode, c: JsonNode): string =
   elif l{"while"} != nil: "down"
   else: "cond"
 
+proc by_gear_for(d: JsonNode, c: JsonNode): string =
+  ## The gear a light "Depending on…" starts with: what the switch's first
+  ## step depends on or steps through, else the first gear with options.
+  let a = c{"on"}{"press"}{0}
+  if a != nil:
+    if a.step_kind == "match": return a["value"]{"option"}.get_str
+    if a.step_kind in ["pick", "next", "prev"] and d.gear(a{"gear"}.get_str).options.len > 0:
+      return a["gear"].get_str
+  for id, g in d.obj("gear").pairs:
+    if g.options.len > 0: return id
+  ""
+
+proc set_light_by*(d: JsonNode, c: JsonNode, gid: string) =
+  ## The light depends on gear `gid`'s option; each option starts dark.
+  c["light"] = %*{"by": {"option": gid}, "colours": {}, "else": 1}
+
+proc set_by_entry*(d: JsonNode, c: JsonNode, option, kind: string) =
+  ## One option's light: "dark", "colour" (lit in one colour) or "cond" (lit
+  ## while a condition holds).
+  let l = c{"light"}
+  if l{"by"} == nil: return
+  let cs = l.obj("colours")
+  let (lit, unlit) = light_colours(c)
+  case kind
+  of "colour":
+    let was = cs{option}
+    cs[option] = %(if was != nil and was.kind == JObject: was{"lit"}.get_int(lit) else: lit)
+  of "cond":
+    let was = cs{option}
+    cs[option] = %*{"when": {"on": ""}, "lit": (if was != nil and was.kind == JInt: was.get_int else: lit),
+                    "unlit": unlit}
+  else:
+    if cs{option} != nil: cs.delete option
+
 proc set_light_mode*(d: JsonNode, c: JsonNode, mode: string) =
   let (lit, unlit) = light_colours(c)
   case mode
@@ -873,6 +914,8 @@ proc set_light_mode*(d: JsonNode, c: JsonNode, mode: string) =
     if w == nil or w.kind != JObject or w.cond_kind == "": w = %*{"on": ""}
     c["light"] = %*{"when": w, "lit": lit, "unlit": unlit}
   of "none": c.drop "light"
+  of "by":
+    if c{"light"}{"by"} == nil: d.set_light_by(c, d.by_gear_for(c))
   else: discard
 
 proc lit_text*(d: JsonNode, c: JsonNode): string =
@@ -880,7 +923,7 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
   let l = c{"light"}
   if l == nil: return "never"
   if l.kind == JInt: return "always"
-  if l{"by"} != nil: return "by " & d.gear(l["by"]{"option"}.get_str).name_of("?") & "'s option"
+  if l{"by"} != nil: return "depending on " & d.gear(l["by"]{"option"}.get_str).name_of("?") & "'s option"
   if l{"while"} != nil: return "while pressed"
   let w = l{"when"}
   if w.cond_kind != "": return "while " & d.cond_text(w)
@@ -1040,6 +1083,8 @@ proc prune*(d: JsonNode) =
         for o, _ in l{key}.get_fields:
           if g.option(o) == nil: gone.add o
         for o in gone: l[key].delete o
+      for _, e in l{"colours"}.get_fields:
+        if e.kind == JObject and e{"when"} != nil: e["when"] = d.fix_cond(e["when"])
     if was[k] or not d.light_sound(c{"light"}): d.auto_light(c)
   for _, gr in d{"groups"}.get_fields:
     let sets = gr.obj("sets")
@@ -1256,6 +1301,11 @@ proc playable*(doc: JsonNode): JsonNode =
       elif c{"light"} != nil and not d.light_sound(c["light"]):  # one reading what isn't there yet
         let (lit, unlit) = light_colours(c)
         c["light"] = %*{"while": "down", "lit": lit, "unlit": unlit}
+      elif c{"light"}{"colours"} != nil:       # an option whose condition isn't finished: dark
+        var gone: seq[string]
+        for o, e in c["light"]["colours"].pairs:
+          if not d.by_entry_sound(e): gone.add o
+        for o in gone: c["light"]["colours"].delete o
   if hold and d{"edit_knobs"} == nil: d["edit_knobs"] = %*{"hold_ms": 2000}
   d
 
@@ -1296,6 +1346,20 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
         result.add Problem(what: what, text: "Moving it has no knob to turn.")
     if c{"turn"}.get_str == "midi" and c{"knob"} == nil:
       result.add Problem(what: what, text: "Turning it has no knob to turn.")
+  for c in d.all_controls:
+    let l = c{"light"}
+    if l == nil or l.kind != JObject: continue
+    if l{"when"} != nil and l["when"].cond_kind != "":
+      let m = d.cond_missing(l["when"])
+      if m != "": result.add Problem(what: d.describe(c), text: "Its light " & m & ".")
+    if l{"by"} != nil:
+      let g = d.gear(l["by"]{"option"}.get_str)
+      if g.options.len == 0: result.add Problem(what: d.describe(c), text: "Its light depends on no gear with options.")
+      for o, e in l{"colours"}.get_fields:
+        if e.kind == JObject:
+          let m = d.cond_missing(e{"when"})
+          if m != "": result.add Problem(what: d.describe(c),
+                                         text: "Its light, on " & g.option(o).name_of(o) & ", " & m & ".")
   let n = d.colours
   for c in d{"controls"}.get_elems:
     var xs: seq[int]

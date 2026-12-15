@@ -392,7 +392,11 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
     let gid = light["by"]{"option"}.get_str
     discard l.gear_of(gid, id & "/light")
     var cs = new_jobject()
-    for k, v in light{"colours"}.get_fields: cs[k] = %colour(v)
+    for k, v in light{"colours"}.get_fields:    # a colour, or lit while a condition holds
+      cs[k] = if v.kind == JObject:
+                %*{"cond": [{"when": l.lower_expr(v{"when"}), "then": colour(v{"lit"})}],
+                   "else": colour(v{"unlit"})}
+              else: %colour(v)
     var col = %*{"match": {"get": option_state(gid)}, "cases": cs, "else": colour(light{"else"})}
     var lab: JsonNode = nil
     if light{"labels"} != nil:

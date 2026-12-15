@@ -1257,7 +1257,10 @@ proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
   if doc.derived_light(c, 1, 1) != nil: result.add ("first", "Following its first step")
   result.add ("down", "While pressed")
   result.add ("cond", "While…")
-  if now == "by": result.add ("by", "By an option")
+  var options = now == "by"
+  for _, g in doc{"gear"}.get_fields:
+    if g.options.len > 0: options = true
+  if options: result.add ("by", "Depending on…")
   if now == "always": result.add ("always", "Always")
 
 type CondEdit = proc (f: proc (d, x: JsonNode): JsonNode)
@@ -1436,6 +1439,68 @@ proc swatches(c: JsonNode, s: Slot, lit: bool): VNode =
   buildHtml(tdiv(class = "swatches")):
     for n in 1 .. doc.colours: swatch(n, cur, s, lit)
 
+# --- a light depending on an option -----------------------------------------------------
+
+proc by_swatch(s: Slot, oid, field: string, n, cur: int): VNode =
+  ## A colour for one option ("": its only colour, else "lit" / "unlit").
+  result = buildHtml(button(class = if n == cur: "swatch on" else: "swatch", title = "Colour " & $n)):
+    proc onclick(ev: Event, v: VNode) =
+      edit_ctl(s, proc (d, c: JsonNode) =
+        let cs = c["light"]["colours"]
+        if field == "": cs[oid] = %n else: cs[oid][field] = %n)
+  discard result.styled("background:" & doc.hex_of(n))
+
+proc by_swatches(s: Slot, oid, field: string, cur: int): VNode =
+  buildHtml(tdiv(class = "swatches")):
+    for n in 1 .. doc.colours: by_swatch(s, oid, field, n, cur)
+
+proc by_row(s: Slot, i: int, o: JsonNode, e: JsonNode): VNode =
+  ## One option's light: dark, a colour, or lit while a condition holds.
+  let oid = o{"id"}.get_str
+  let name = o.name_of(oid)
+  let kind = if e == nil: "dark" elif e.kind == JInt: "colour" else: "cond"
+  buildHtml(tdiv(class = "branch")):
+    tdiv(class = "bname"): text name
+    tdiv(class = "lit-when"):
+      choice(kind, @[("dark", "Dark"), ("colour", "A colour"), ("cond", "While…")], "Its light on " & name,
+        proc (v: string) =
+          picking = nil
+          edit_ctl(s, proc (d, c: JsonNode) = d.set_by_entry(c, oid, v)))
+      if kind == "cond":
+        cond_editor("light:sw" & $i & ":" & oid, e{"when"}, "Its light on " & name,
+          proc (f: proc (d, x: JsonNode): JsonNode) =
+            edit_ctl(s, proc (d, c: JsonNode) =
+              let x = c["light"]["colours"][oid]
+              x["when"] = f(d, x{"when"})))
+    case kind
+    of "colour": by_swatches(s, oid, "", e.get_int)
+    of "cond":
+      tdiv(class = "light"):
+        span: text "Lit"
+        by_swatches(s, oid, "lit", e{"lit"}.get_int(DefaultLit))
+        span: text "Unlit"
+        by_swatches(s, oid, "unlit", e{"unlit"}.get_int(DefaultUnlit))
+    else: discard
+
+proc by_light_editor(s: Slot, i: int, c: JsonNode): VNode =
+  ## Which gear the light depends on, and each of its options' light.
+  let l = c["light"]
+  let gid = l["by"]{"option"}.get_str
+  let g = doc.gear(gid)
+  let key = "light-by:sw" & $i
+  buildHtml(tdiv(class = "bylight")):
+    tdiv(class = "lit-when"):
+      text "On"
+      button(class = "pickbtn" & (if g == nil: " empty" else: "") &
+                     (if picking != nil and picking.key == key: " active" else: ""),
+             title = "Click, then pick on the left"):
+        text(if g != nil: g.name_of(gid) & "’s option" else: "Pick gear…")
+        proc onclick(ev: Event, v: VNode) =
+          start_pick(key, "Its light: pick gear with options.", w_options,
+                     (if gid == "": @[] else: @[("gear", gid)]), false,
+            proc (tt, id: string) = edit_ctl(s, proc (d, c: JsonNode) = d.set_light_by(c, id)))
+    for o in g.options: by_row(s, i, o, l{"colours"}{o{"id"}.get_str})
+
 proc edit_knob_box(s: Slot, gid, kid, words: string, on, full: bool): VNode =
   buildHtml(label(class = "field")):
     input(`type` = "checkbox", checked = on, disabled = not on and full):
@@ -1534,7 +1599,7 @@ proc switch_panel(i: int): VNode =
     let lmode = if c != nil: doc.light_mode(c) else: "none"
     if c != nil and c{"light"} == nil and c.steps_any:
       hint("No light: it stays dark. Picking a colour gives it one.")
-    elif lmode in ["by", "always"]:
+    elif lmode == "always":
       hint("It has a light of its own (" & doc.lit_text(c) & "). Picking colours makes it follow its first step.")
     elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
     if c != nil and c{"light"} != nil:
@@ -1546,11 +1611,14 @@ proc switch_panel(i: int): VNode =
         if lmode == "cond":
           cond_editor("light:sw" & $i, c["light"]["when"], "Its light", proc (f: proc (d, x: JsonNode): JsonNode) =
             edit_ctl(s, proc (d, c: JsonNode) = c["light"]["when"] = f(d, c["light"]{"when"})))
-    tdiv(class = "light"):
-      span: text "Lit"
-      swatches(c, s, true)
-      span: text "Unlit"
-      swatches(c, s, false)
+    if lmode == "by":
+      by_light_editor(s, i, c)
+    else:
+      tdiv(class = "light"):
+        span: text "Lit"
+        swatches(c, s, true)
+        span: text "Unlit"
+        swatches(c, s, false)
     if c != nil and c{"light"} != nil:
       tdiv: button_to("No light", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")

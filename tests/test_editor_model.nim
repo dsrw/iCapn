@@ -323,6 +323,7 @@ suite "conditions":
   test "a light can be lit while a condition holds, and keeps it through new colours":
     var d = example("loop-modes")
     let c = d.sw(10)
+    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "lit": 12, "unlit": 1}
     check d.light_mode(c) == "cond"
     check d.derived_light(c, 1, 1) == nil       # a conditional switch has no step to follow
     d.recolour(c, lit = 3)
@@ -333,6 +334,30 @@ suite "conditions":
     c["light"]["when"] = %*{"eq": [{"option": "mode"}, "blue"]}
     check d.lit_text(c) == "while Loop mode is on Blue"
     check pedal_upload(d).error == ""
+
+  test "a light depending on an option: dark, a colour, or lit while a condition holds":
+    var d = example("loop-modes")
+    let c = d.sw(10)
+    check d.light_mode(c) == "by" and d.lit_text(c) == "depending on Loop mode's option"
+    check d.problems.len == 0 and pedal_upload(d).error == ""
+    check d.colour_used(14) and d.colour_used(7)       # colours inside an option's condition count
+    d.set_light_mode(c, "none")
+    d.set_light_mode(c, "by")                          # starts on what its step depends on, all dark
+    check c["light"] == %*{"by": {"option": "mode"}, "colours": {}, "else": 1}
+    d.set_by_entry(c, "orange", "colour")
+    check c["light"]["colours"]["orange"].kind == JInt
+    d.set_by_entry(c, "blue", "cond")
+    check c["light"]["colours"]["blue"]["when"] == %*{"on": ""}
+    check d.problems.any_it(it.text == "Its light, on Blue, has no gear picked.")
+    check playable(d).sw(10)["light"]["colours"]{"blue"} == nil   # unfinished: dark on the pedal
+    check pedal_upload(d).error == ""
+    c["light"]["colours"]["blue"]["when"] = %*{"group": "blue_on"}
+    check d.problems.len == 0
+    d.delete_group("blue_on")                          # what it reads goes: picked again
+    check c["light"]["colours"]["blue"]["when"] == %*{"group": ""}
+    check d.light_mode(c) == "by"
+    d.set_by_entry(c, "orange", "dark")
+    check c["light"]["colours"]{"orange"} == nil
 
   test "a switch with no light stays dark on the pedal":
     var d = example("band-rig")
