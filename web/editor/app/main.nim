@@ -1906,7 +1906,7 @@ proc switch_panel(i: int): VNode =
       text "Label"
       text_in(c{"label"}.get_str, "Label", proc (v: string) =
         edit_ctl(s, proc (d, c: JsonNode) =
-          if v == "": c.delete "label" else: c["label"] = %v.to_upper_ascii), "in short", $i, label_chars())
+          if v == "": c.drop "label" else: c["label"] = %v.to_upper_ascii), "in short", $i, label_chars())
     if c{"label"} != nil and c["label"].kind != JString:
       hint("It has a label of its own that changes as it goes. Typing one replaces it.")
     else:
@@ -2064,20 +2064,20 @@ proc option_row(id: string, n: int): VNode =
     td(class = "n"): num_in(o{"value"}.get_int, "Value", proc (v: int) = upd(proc (o: JsonNode) = o["value"] = %v))
     td: choice(o{"turns_on"}.get_str, switchable_gear(id), "Turns on", proc (v: string) =
       upd(proc (o: JsonNode) =
-        if v == "": o.delete "turns_on" else: o["turns_on"] = %v))
+        if v == "": o.drop "turns_on" else: o["turns_on"] = %v))
     td: remove_button(proc () =
       upd_gear(id, proc (g: JsonNode) =
         g["options"]["list"].elems.delete n
-        if g["options"]["list"].len == 0: g.delete "options"))
+        if g["options"]["list"].len == 0: g.drop "options"))
 
 proc set_knob_start(d: JsonNode, gid, kid: string, v: int) =
   ## A knob's value when the pedal starts (-1: not known).
   let g = d.gear(gid)
   if v < 0:
     if g{"start"}{"knobs"}{kid} != nil:
-      g["start"]["knobs"].delete kid
-      if g["start"]["knobs"].len == 0: g["start"].delete "knobs"
-      if g["start"].len == 0: g.delete "start"
+      g["start"]["knobs"].drop kid
+      if g["start"]["knobs"].len == 0: g["start"].drop "knobs"
+      if g["start"].len == 0: g.drop "start"
     return
   if g{"start"} == nil: g["start"] = new_j_object()
   if g["start"]{"knobs"} == nil: g["start"]["knobs"] = new_j_object()
@@ -2100,7 +2100,7 @@ proc knob_row(id: string, n: int): VNode =
     td: remove_button(proc () =
       upd_gear(id, proc (g: JsonNode) =
         g["knobs"].elems.delete n
-        if g["knobs"].len == 0: g.delete "knobs"))
+        if g["knobs"].len == 0: g.drop "knobs"))
 
 proc action_row(id: string, n: int): VNode =
   let x = doc.gear(id).actions[n]
@@ -2125,7 +2125,7 @@ proc action_row(id: string, n: int): VNode =
     td: remove_button(proc () =
       upd_gear(id, proc (g: JsonNode) =
         g["actions"].elems.delete n
-        if g["actions"].len == 0: g.delete "actions"))
+        if g["actions"].len == 0: g.drop "actions"))
 
 proc upd_member(grp, gid: string, f: proc (m: JsonNode)) =
   edit(proc (d: JsonNode) = f(d.group(grp)["sets"][gid]))
@@ -2145,7 +2145,7 @@ proc member_knob(grp, gid, kid: string): VNode =
           else:
             try: m["knobs"][kid] = %clamp(parse_int(t), 0, 127)
             except ValueError: discard
-          if m["knobs"].len == 0: m.delete "knobs")
+          if m["knobs"].len == 0: m.drop "knobs")
 
 proc member_row(grp, gid: string): VNode =
   ## What a group sets one piece of gear to.
@@ -2170,7 +2170,7 @@ proc member_row(grp, gid: string): VNode =
           choice(m{"action"}.get_str, @[("", if g.has_onoff or g.options.len > 0: "No action" else: "Do nothing")] &
                  action_pairs(g, "Trigger "), "Action", proc (v: string) =
             upd_member(grp, gid, proc (m: JsonNode) =
-              if v == "": m.delete "action" else: m["action"] = %v))
+              if v == "": m.drop "action" else: m["action"] = %v))
         if not g.has_onoff and g.options.len == 0 and g.actions.len == 0 and g.knobs.len == 0:
           span(class = "hint"): text "Nothing to set"
     if g.knobs.len > 0:
@@ -2214,7 +2214,7 @@ proc gear_panel(id: string): VNode =
              "Sends to", proc (v: string) =
         upd(proc (g: JsonNode) =
           if v == "both":
-            if g{"output"} != nil: g.delete "output"
+            if g{"output"} != nil: g.drop "output"
           else: g["output"] = %v))
     if g{"output"}.get_str("") == "din":
       hint("MIDI out: the 5-pin jack and the wireless link to a Mate.")
@@ -2225,7 +2225,7 @@ proc gear_panel(id: string): VNode =
             let on = ev.checked_of
             upd(proc (g: JsonNode) =
               if on: g["follows"] = %true
-              elif g{"follows"} != nil: g.delete "follows")
+              elif g{"follows"} != nil: g.drop "follows")
         text "Follows what it sends back"
       hint("When the gear changes itself (its own switch, a preset), the pedal's lights and groups follow. Without it, the pedal remembers only what it sent.")
     if g.has_onoff:
@@ -2260,7 +2260,7 @@ proc gear_panel(id: string): VNode =
             let on = ev.checked_of
             upd(proc (g: JsonNode) =
               if g{"start"} == nil: g["start"] = new_j_object()
-              if on: g["start"]["on"] = %true else: g["start"].delete "on")
+              if on: g["start"]["on"] = %true else: g["start"].drop "on")
         text "On when the pedal starts"
     if g.options.len > 0:
       sec_head("Options", w_options)
@@ -2478,8 +2478,8 @@ proc enc_use_button(u, title, words: string, on: bool): VNode =
       edit_ctl(EncSlot, proc (d, c: JsonNode) =
         c["turn"] = %u
         if u != "midi":
-          c.delete "knob"
-          c.delete "range")
+          c.drop "knob"
+          c.drop "range")
 
 proc enc_panel(): VNode =
   let c = doc.control(EncSlot)
