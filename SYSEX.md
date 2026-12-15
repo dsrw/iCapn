@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v5)
+# iCap'n SysEx protocol (v6)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -82,7 +82,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (5) |
+| 0 | protocol version (6: the config is binary) |
 | 1 | chunk size `num2` |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -109,7 +109,7 @@ from 51 to 57; a host reading an older pedal reads the protocol and version
 | id | what | stored | applied |
 |---|---|---|---|
 | 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once |
-| 2 | config: the `config_blob` (system, controls and palette JSON, then the advanced source if any) | the config region at 0x1FC000 | at once |
+| 2 | config: the `config_blob`, binary (`config_io.nim`, below) | the config region at 0x1FC000 | at once |
 | 3 | the board descriptor (`board.json`, read only): pins, display size and label length, the switches by row (`rows`, furthest from the player first), plus `din` and `radio` | firmware | — |
 | 4 | a firmware (write only): the slot image for the slot it isn't running (INFO's firmware flags say which) | that slot, written as it comes | after COMMIT's ACK, it restarts into it |
 
@@ -193,18 +193,41 @@ what got there:
 
 ## The rig
 
-The config carries which rig it is, in `system.json`: `rig_id` (the
+### The config's binary form
+
+The pedal reads and writes no JSON config: target 2 and its flash region hold
+the config in a compact binary form (`src/icaptain/config_io.nim`), read
+straight into the pedal's `Config` a record at a time. The editor and the
+tools convert to and from JSON (`config_json.nim`, `rules/document`'s
+`build_blob` / `blob_parts`; `rulesc merge pedal.cfg` prints one as a
+document).
+
+    "ICB" | format (1) | layout (4, LE) | records... | CRC-32 (4, LE)
+
+A record is a tag byte, its length (a varint) and its body: 1 the system
+settings, 2 a switch (one each, in order), 3 the encoder, 4 the push, 5 a
+pedal (one each), 6 the palette, 7 the MIDI learn list, 8 the advanced
+source (bytes, never parsed by the pedal). A body is its object's fields in
+declaration order: a bool a byte, numbers and enums varints (signed ones
+zigzagged), strings and lists a count and then their items. `layout` is a
+hash of those types, so a blob from a build with other types is refused (its
+COMMIT NAKs `invalid`; the editor says the pedal's rig is in an older
+format); there is no compatibility across formats. A blob whose CRC, framing
+or values don't hold is refused whole; values out of range are brought in
+range, and an advanced control keeps only its label, as before.
+
+The config carries which rig it is, in its system settings: `rig_id` (the
 document's `editor.id`), `rig_version` (8 hex digits) and `rig_edited`. The
 pedal keeps them: an upload sets the version to the fingerprint of what came,
 and a change the pedal's menus make to the rig (not to its own settings) marks
 it edited. INFO has all three and the fingerprint now.
 
-The **fingerprint** is `rig.rig_fingerprint`: FNV-1a (32-bit) over the rig's
-part of the config in the pedal's own serialization: `system.json` with only
-the rig's fields (name, switches, status, log_midi, encoder_use,
-boot_message; the rest at their defaults), `controls.json` with each jack's
-calibration at its default and no trailing default switches, `palette.json`,
-then the advanced source, each followed by a newline. The editor computes it
+The **fingerprint** is `rig.rig_fingerprint`: FNV-1a (32-bit) over the binary
+form of the rig's part of the config: the system settings with only the
+rig's fields (name, switches, status, log_midi, encoder_use, boot_message;
+the rest at their defaults), the controls with each jack's calibration at its
+default and no trailing default switches, the palette, the learn list and
+the advanced source. The editor computes it
 on the config a document becomes (`rig.blob_fingerprint`, the same code), so
 the two agree.
 

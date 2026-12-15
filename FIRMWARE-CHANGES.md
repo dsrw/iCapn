@@ -497,3 +497,28 @@ toe (11) and the boot message (31).
    changed. Also in the document: a Memory is gear with no `channel` (no
    `"memory": true`), and a knob with no CC is a plain number on any gear
    (`dsl/SCHEMA-V1.md` §2, §4).
+
+43. **The pedal's config is binary; an upload never runs it out of heap.** Done.
+   - The editor's second upload in a session made the pedal stop answering:
+     both cores panicked out of heap in the config COMMIT (core0 in
+     `store_upload`, core1 copying the uploaded config). Steady use was ~79 KB
+     of the 157 KB heap and a commit needed as much again, nearly all copies
+     of the advanced source (one per Config copy, INFO's read cache, the
+     receiver's buffer and its text copy, the sections, the parser's copy, the
+     flash blob). Now a core's Config copies share one source (core1 holds a
+     stand-in: refcounts aren't atomic), uploads are moved, not copied, INFO
+     and the fingerprint are hashed as they're made, and the old config goes
+     before the new one is saved.
+   - core0's 8 KB stack overflowed into the heap's top (10.5 KB deep on an
+     upload, 9.3 KB at boot: IoApp/UiApp temporaries in main's frame). They're
+     built in place: 3 KB and 2.3 KB.
+   - The config the pedal stores and exchanges (SysEx target 2, its flash
+     region) is binary (`config_io.nim`; SYSEX.md "The config's binary
+     form"): versioned by a hash of its types, CRC-checked, read a record at
+     a time. The pedal has no JSON parser any more; the editor and `rulesc`
+     convert (`config_json.nim`, `build_blob`/`blob_parts`), and `rulesc merge
+     pedal.cfg` prints a pedal's config as a document. The fingerprint is
+     FNV-1a over the rig's part in binary. SysEx protocol 6.
+   - A config as big as the pedal takes (16 KB), uploaded again and again:
+     at most 85 KB in use at once and a heap break of 118 KB of 158 KB
+     (`node sim/upload_heap_selftest.mjs`).

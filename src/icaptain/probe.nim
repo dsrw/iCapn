@@ -16,7 +16,7 @@
 
 import std/strutils
 import ./models/board
-import ./config_io
+import ./board_io
 
 proc candidate_board_json*(detected: Board): string =
   ## Serialize a detected/edited board as a starting `board.json`. Reuses the

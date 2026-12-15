@@ -21,8 +21,8 @@
 
 import std/[json, strutils, sets, tables, sequtils]
 import ./[compiler, program, v1, learn_table]
-from ../config_io import palette_to_json
-from ../models/config import default_palette
+import ../config_json
+from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src
 from ../models/palette import FullLevel, DefaultUnlitLevel
 
 export compiler, v1
@@ -836,19 +836,20 @@ proc merge*(controls_json: string, source: JsonNode,
 
 # --- the config blob ------------------------------------------------------------------
 
-proc frame(s: string): string = to_hex(s.len, 4) & s
-
 proc blob_parts*(blob: string): seq[string] =
-  ## A config blob's sections (system, controls, palette, advanced source).
-  var i = 0
-  while i + 4 <= blob.len:
-    let n = parse_hex_int(blob[i ..< i + 4])
-    i += 4
-    if n == 0 or i + n > blob.len: fail("broken config blob")
-    result.add blob[i ..< i + n]
-    i += n
+  ## A config blob (binary, `config_io`) as its JSON sections: system,
+  ## controls, palette, and the advanced source if it has one.
+  var c = default_config()
+  if not load_config_blob(blob, c): fail("the pedal's config was " & OldFormat & ", or is broken")
+  result = @[system_to_json(c.system), controls_to_json(c), palette_to_json(c.palette)]
+  if c.advanced_src.len > 0: result.add c.advanced_src
 
 proc build_blob*(system, controls, palette, source: string): string =
-  ## A config blob, as the pedal stores it.
-  result = frame(system) & frame(controls) & frame(palette)
-  if source.len > 0: result.add frame(source)
+  ## A config blob, as the pedal stores it, from its JSON sections (and the
+  ## advanced source): read into a config, then in its binary form.
+  var c = default_config()
+  c.system = load_system(system)
+  load_controls(controls, c)
+  c.palette = load_palette(palette)
+  c.advanced_src = source
+  config_blob(c)

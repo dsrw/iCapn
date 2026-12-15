@@ -158,9 +158,12 @@ when defined(js):   # (the JS backend's `lent` can't return a global's)
     if t == nil: "" else: t.s
 else:
   var NoText = ""   ## (never changed: what a config without a source reads)
+  var NoTextCt {.compileTime.} = ""   ## (the same, for a config made at compile time)
 
   proc text*(t: SharedText): lent string =
-    if t == nil: return NoText
+    if t == nil:
+      when nimvm: return NoTextCt
+      else: return NoText
     t.s
 
 proc is_withheld(t: SharedText): bool = t != nil and t.withheld

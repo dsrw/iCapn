@@ -4,7 +4,7 @@
 
 import std/json
 import ../../../src/icaptain/rules/[document, program]
-import ../../../src/icaptain/[config_io, boards, rig]
+import ../../../src/icaptain/[config_json, boards, rig]
 import ../../../src/icaptain/models/config
 import ./model
 from ../../../src/icaptain/models/board import switch_rows

@@ -25,7 +25,7 @@
 
 import std/[json, strutils]
 import ../../../src/icaptain/rules/document
-import ../../../src/icaptain/[rig, config_io]
+import ../../../src/icaptain/[rig, config_json]
 import ../../../src/icaptain/models/config
 import ./model
 

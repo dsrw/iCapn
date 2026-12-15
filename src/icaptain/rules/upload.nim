@@ -5,7 +5,7 @@
 
 import std/json
 import ./document
-import ../config_io
+import ../config_json
 import ../models/config
 
 proc default_upload*(doc: JsonNode): tuple[program: seq[uint8], config: string] =

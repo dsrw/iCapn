@@ -8,11 +8,13 @@ import std/[json, jsffi]
 import ../web/editor/app/[check, connect]
 
 proc js_upload(doc: cstring): cstring =
-  ## {error, program: [bytes], config (text), fingerprint (hex)}
+  ## {error, program: [bytes], config: [bytes] (binary), fingerprint (hex)}
   let up = pedal_upload(parse_json($doc))
   var program = new_j_array()
   for b in up.program: program.add %int(b)
-  cstring($(%*{"error": up.error, "program": program, "config": up.config,
+  var config = new_j_array()
+  for ch in up.config: config.add %ord(ch)
+  cstring($(%*{"error": up.error, "program": program, "config": config,
                "fingerprint": fp_hex(up.fingerprint)}))
 
 proc js_decide(doc, editor_fp, rig: cstring): cstring =
@@ -34,7 +36,10 @@ proc js_record_sync(doc, fp: cstring): cstring =
   cstring($d)
 
 proc js_from_pedal(blob: cstring): cstring =
-  let r = doc_from_pedal($blob)
+  ## `blob`: the config's bytes as a JSON array.
+  var text = ""
+  for b in parse_json($blob): text.add char(b.get_int and 0xFF)
+  let r = doc_from_pedal(text)
   cstring($(%*{"doc": r.doc, "error": r.error}))
 
 proc js_taken(pedal_doc, editor_doc, fp, new_id: cstring): cstring =

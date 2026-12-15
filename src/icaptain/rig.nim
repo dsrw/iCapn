@@ -14,7 +14,6 @@
 
 import ./config_io
 import ./models/[config, controls]
-from ./rules/program import fnv1a, fnv_add, FnvBasis
 
 type
   PedalSetting* = enum
@@ -146,18 +145,10 @@ proc rig_part*(c: Config): Config =
     result.switches.set_len(result.switches.len - 1)
 
 proc rig_fingerprint*(c: Config): uint32 =
-  ## The rig's version: FNV-1a over the rig's part of the config in the
-  ## pedal's own serialization (system, controls and palette JSON, then the
-  ## advanced source, each followed by a newline).
-  ## (Hashed piece by piece: the same value as over the joined text, without
-  ## making it.)
-  let r = rig_part(c)
-  var h = FnvBasis
-  h.fnv_add(system_to_json(r.system)); h.fnv_add("\n")
-  h.fnv_add(controls_to_json(r)); h.fnv_add("\n")
-  h.fnv_add(palette_to_json(r.palette)); h.fnv_add("\n")
-  h.fnv_add(r.advanced_src); h.fnv_add("\n")
-  h
+  ## The rig's version: FNV-1a over the rig's part of the config in its binary
+  ## form (`config_io`), as the pedal and the editor both make it. (Hashed as
+  ## it's made: the blob itself isn't.)
+  blob_fnv(rig_part(c))
 
 proc blob_fingerprint*(blob: string, base = default_config()): uint32 =
   ## The fingerprint of the rig a config blob holds, as a pedal starting

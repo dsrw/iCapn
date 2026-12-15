@@ -32,7 +32,7 @@ const C = {
   upload: (doc) => JSON.parse(globalThis.icapConnect.upload(JSON.stringify(doc))),
   decide: (doc, fp, rig) => JSON.parse(globalThis.icapConnect.decide(JSON.stringify(doc), fp, JSON.stringify(rig))),
   recordSync: (doc, fp) => JSON.parse(globalThis.icapConnect.recordSync(JSON.stringify(doc), fp)),
-  fromPedal: (blob) => JSON.parse(globalThis.icapConnect.fromPedal(blob)),
+  fromPedal: (blob) => JSON.parse(globalThis.icapConnect.fromPedal(JSON.stringify(Array.from(blob)))),
   taken: (p, e, fp, id) => JSON.parse(globalThis.icapConnect.taken(JSON.stringify(p), JSON.stringify(e), fp, id)),
 };
 const Pedal = require('../web/editor/app/pedal.js');

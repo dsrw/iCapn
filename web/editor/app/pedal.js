@@ -212,11 +212,11 @@
     }
 
     // ---- the rig ------------------------------------------------------------------------
-    // What the pedal holds: {config: the config blob as text (UTF-8, as the
-    // editor's upload makes it), program: bytes}.
+    // What the pedal holds: {config: the config blob (bytes: its binary form,
+    // config_io.nim), program: bytes}.
     async readRig() {
       const l = this._need();
-      const config = new TextDecoder().decode(await l.readConfig());
+      const config = await l.readConfig();
       const program = await l.readRules();
       return { config, program };
     }
@@ -231,7 +231,8 @@
       const replies = [];
       try {
         const l = this._need();
-        const enc = (x) => (typeof x === 'string' ? new TextEncoder().encode(x) : x);
+        // (bytes: a config is binary; text would be garbled by an encoding)
+        const enc = (x) => (x == null || x instanceof Uint8Array ? x : Uint8Array.from(x));
         program = enc(program);
         config = enc(config);
         if (program?.length) await this._item(l, L.TARGET_RULES, program, replies);

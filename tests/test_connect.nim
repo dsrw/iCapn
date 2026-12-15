@@ -62,13 +62,18 @@ proc midi_of(app: var IoApp): seq[seq[uint8]] =
   app.hal.midi_out = @[]
 
 suite "the rig's fingerprint":
-  test "hashed piece by piece, it's FNV-1a over the joined text":
+  test "FNV-1a over the rig's part in its binary form; the pedal's own settings don't count":
     var c = default_config()
     c.switches[2].advanced = true
     c.advanced_src = "\x00{\"gear\":{}}"
-    let r = rig_part(c)
-    check rig_fingerprint(c) == fnv1a(system_to_json(r.system) & "\n" & controls_to_json(r) & "\n" &
-                                      palette_to_json(r.palette) & "\n" & r.advanced_src & "\n")
+    check rig_fingerprint(c) == fnv1a(config_blob(rig_part(c)))
+    check rig_fingerprint(c) == blob_fingerprint(config_blob(c))
+    var d = c
+    d.system.brightness = 5                    # the pedal's own
+    d.system.rig_id = "other"                  # the bookkeeping
+    check rig_fingerprint(d) == rig_fingerprint(c)
+    d.switches[0].cc = 99                      # the rig
+    check rig_fingerprint(d) != rig_fingerprint(c)
 
 suite "the editor's stream (sysex/stream)":
   test "subscribing sends the state first, then what changes":

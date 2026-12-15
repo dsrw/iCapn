@@ -15,7 +15,7 @@ import ../dfu/crc32
 
 const
   SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 5           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx
+  ProtocolVersion* = 6           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary
   MaxFrame* = 600              ## longest frame the device accepts, F0..F7
   ChunkBytes* = 256            ## data bytes per DATA frame (before packing)
 

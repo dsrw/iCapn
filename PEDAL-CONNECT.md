@@ -252,7 +252,8 @@ procs work on it unchanged.
   This is unlike `link.upload`, which sends everything at once because the
   simulators' rings pace it.
 - `await pedal.readRig()` returns `{config, program}`: the config blob as
-  text, ready for `doc_from_pedal`.
+  bytes (binary, SYSEX.md), ready for `doc_from_pedal`. `upload` takes the
+  config as bytes too.
 
 **A bad link.** Every frame carries a check (SysEx protocol 4: SYSEX.md, "A
 link that loses or garbles frames"). The link sends a request again, the same

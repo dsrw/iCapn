@@ -4,7 +4,7 @@
 import std/[unittest, strutils, sequtils]
 import ../src/icaptain/core
 import ../src/icaptain/json_min
-import ../src/icaptain/config_io
+import ../src/icaptain/[config_json, board_io]
 import ../src/icaptain/engine
 import ../src/icaptain/boards
 import ../src/icaptain/presets

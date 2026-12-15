@@ -5,10 +5,10 @@
 
 import std/[json, os, unittest, tables, strutils, sequtils]
 import ../web/editor/app/[model, check]
-from ../src/icaptain/rules/document import palette_for, merge, source_json
+from ../src/icaptain/rules/document import palette_for, merge, source_json, blob_parts
 from ../src/icaptain/rules/learn_table import learn_table, learn_text
 from ../src/icaptain/models/learn import unpack_learn
-from ../src/icaptain/config_io import load_config_blob, controls_to_json, system_to_json
+from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent
@@ -526,17 +526,22 @@ suite "the palette goes with the rig":
     d.reset_palette
     check d{"palette"} == nil
 
+proc system_of(config: string): string =
+  ## A config blob's system settings, as JSON (the blob is binary).
+  blob_parts(config)[0]
+
 suite "the pedal's own settings":
   test "display goes to system.json":
     var d = example("snapshot-groups")
     d["display"] = %*{"switches": false, "status": "changes", "log_midi": "none"}
     let up = pedal_upload(d)
     check up.error == ""
-    check "\"switches\":false" in up.config and "\"status\":\"changes\"" in up.config and
-          "\"log_midi\":\"none\"" in up.config
+    let sys = system_of(up.config)
+    check "\"switches\":false" in sys and "\"status\":\"changes\"" in sys and
+          "\"log_midi\":\"none\"" in sys
     d["display"]["log_midi"] = %"in"
-    check "\"log_midi\":\"in\"" in pedal_upload(d).config
-    check "\"unlit_level\":10" in pedal_upload(d).config                  # the default
+    check "\"log_midi\":\"in\"" in system_of(pedal_upload(d).config)
+    check "\"unlit_level\":10" in system_of(pedal_upload(d).config)       # the default
 
   test "the rig's unlit brightness: to the pedal, in its fingerprint, and back":
     var d = example("snapshot-groups")
@@ -545,7 +550,7 @@ suite "the pedal's own settings":
     d.set_rig_unlit(25)
     check d["display"]["unlit"].get_int == 25
     let up = pedal_upload(d)
-    check "\"unlit_level\":25" in up.config and up.fingerprint != before.fingerprint
+    check "\"unlit_level\":25" in system_of(up.config) and up.fingerprint != before.fingerprint
     var c = default_config()
     load_config_blob(up.config, c)
     check c.system.unlit_level == 25 and rig_fingerprint(c) == up.fingerprint
@@ -561,7 +566,7 @@ suite "which rig the pedal holds":
     d["editor"]["history"] = %*["aaaa"]
     let up = pedal_upload(d)
     check up.error == ""
-    check "\"rig_id\":\"rig-q7\"" in up.config and "history" notin up.config
+    check "\"rig_id\":\"rig-q7\"" in system_of(up.config) and "history" notin up.config
     var prog = ""
     for b in up.program: prog.add char(b)
     check "rig-q7" notin prog

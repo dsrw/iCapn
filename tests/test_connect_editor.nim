@@ -7,7 +7,11 @@ import std/[json, os, unittest, strutils]
 import ../web/editor/app/[model, check, connect]
 from ../src/icaptain/rules/document import blob_parts, build_blob, SourceJson
 from ../src/icaptain/models/config import default_config, Config
-from ../src/icaptain/config_io import load_config_blob
+from ../src/icaptain/config_io import load_config_blob, config_blob, config_blob_valid, ConfigFormat
+from ../src/icaptain/config_json import load_system, load_controls, load_palette, system_to_json,
+  controls_to_json, palette_to_json
+from ../src/icaptain/models/config import advanced_src, `advanced_src=`
+from ../src/icaptain/rig import rig_fingerprint
 
 const Root = current_source_path.parent_dir.parent_dir
 
@@ -238,6 +242,68 @@ suite "a pedal's config as a document":
     let r = doc_from_pedal(build_blob(parts[0], parts[1], parts[2], SourceJson & $old))
     check r.doc == nil
     check OldFormat in r.error
+
+suite "the config's binary form (config_io)":
+  test "every example: JSON to binary and back to the same JSON, and the same binary again":
+    var n = 0
+    for f in walk_files(Root / "dsl/examples/*.json"):
+      let up = pedal_upload(parse_file(f))
+      check up.error == ""
+      check config_blob_valid(up.config)
+      check up.config[0 .. 2] == "ICB" and uint8(ord(up.config[3])) == ConfigFormat
+      let parts = blob_parts(up.config)            # binary -> JSON
+      var c = default_config()                     # JSON -> a config, as the editor reads it
+      c.system = load_system(parts[0])
+      load_controls(parts[1], c)
+      c.palette = load_palette(parts[2])
+      if parts.len > 3: c.advanced_src = parts[3]
+      check config_blob(c) == up.config            # -> the same binary
+      check system_to_json(c.system) == parts[0] and controls_to_json(c) == parts[1] and
+            palette_to_json(c.palette) == parts[2]  # -> the same JSON
+      check blob_parts(build_blob(parts[0], parts[1], parts[2], if parts.len > 3: parts[3] else: "")) == parts
+      inc n
+    check n >= 4
+  test "broken or foreign: refused whole, nothing read":
+    let blob = pedal_upload(example("band-rig")).config
+    var c = default_config()
+    let before = c
+    for k in [0, 3, 5, 12, blob.len div 2, blob.len - 1]:
+      var bad = blob
+      bad[k] = char(ord(bad[k]) xor 0x10)
+      check not config_blob_valid(bad)
+      check not load_config_blob(bad, c)
+      check c == before
+    check not config_blob_valid(blob[0 ..< blob.len - 1])
+    check not config_blob_valid(blob & "\0")
+  test "an edit in the pedal's menus comes back to the editor and goes out the same":
+    # The pedal: the rig it took, a switch changed in its menus, and what it
+    # sends when the editor reads it (READ: config_blob).
+    let up = pedal_upload(example("snapshot-groups"))
+    var pedal = default_config()
+    check load_config_blob(up.config, pedal)
+    var k = -1
+    for i, s in pedal.switches:
+      if not s.advanced and k < 0: k = i
+    check k >= 0
+    pedal.switches[k].label = "EDIT"
+    pedal.switches[k].cc = 99
+    pedal.system.rig_edited = true
+    let read = config_blob(pedal)
+    # The editor: the pedal's rig as a document, then that document uploaded.
+    let back = doc_from_pedal(read)
+    check back.error == ""
+    let again = pedal_upload(back.doc)
+    check again.error == ""
+    var c = default_config()
+    check load_config_blob(again.config, c)
+    check c.switches[k].label == "EDIT" and c.switches[k].cc == 99
+    # (Taking it spells its standard switches out as gear, so the first trip
+    # can add to the source; from then on it's the same rig both ways.)
+    let twice = pedal_upload(doc_from_pedal(again.config).doc)
+    check twice.config == again.config and twice.fingerprint == again.fingerprint
+    var p2 = default_config()
+    check load_config_blob(again.config, p2)
+    check rig_fingerprint(p2) == again.fingerprint and fp_hex(again.fingerprint) == pedal_fingerprint(again.config)
 
 suite "the pedal's own settings":
   proc keys(rows: seq[PedalSettingRow]): seq[string] =

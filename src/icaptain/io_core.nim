@@ -4,7 +4,7 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, xcore, rig]
+import ./[core, engine, config_io, board_io, xcore, rig]
 import std/strutils
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
@@ -34,9 +34,15 @@ when defined(rules_demo):
   # program (and its config, when flash holds no config).
   import std/json
   import ./rules/document
+  from ./config_json import load_controls
   const DemoSplit = split(parse_json(static_read("../../dsl/examples/demo-pedal.json")),
                           new_j_object())
   const DemoRules = DemoSplit.program
+  const DemoConfig = block:   # (made here, at compile time: the pedal reads no JSON)
+    var c = default_config()
+    load_controls(DemoSplit.controls, c)
+    c.advanced_src = DemoSplit.source
+    config_blob(c)
   var demo_rules: seq[uint8]
 
 const
@@ -482,8 +488,8 @@ proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: 
 
 proc info_extra(self: var IoApp): InfoExtra =
   template sys: untyped = self.engine.config.system
-  let blob = config_blob(self.engine.config)    # (not kept: INFO comes often)
-  InfoExtra(config_len: blob.len, config_crc: crc32(blob.bytes),
+  let (blob_len, blob_crc) = blob_size_crc(self.engine.config)   # (not made: INFO comes often)
+  InfoExtra(config_len: blob_len, config_crc: blob_crc,
             unique_id: self.hal.unique_id, version: FirmwareVersion,
             program_format: FormatVersion,
             mode: (if self.remote.editing: MODE_EDITING else: MODE_PLAYING),
@@ -545,8 +551,14 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
     take_config_blob(move blob, cfg)   # (its source is kept, not copied)
   else:
     when defined(rules_demo):
-      load_controls(DemoSplit.controls, cfg)
-      cfg.advanced_src = DemoSplit.source
+      var demo = defaults
+      if load_config_blob(DemoConfig, demo):    # its controls and source, on `defaults`
+        cfg.switches = demo.switches
+        cfg.encoder = demo.encoder
+        cfg.push = demo.push
+        cfg.expression = demo.expression
+        cfg.learn = demo.learn
+        cfg.advanced_src = demo.advanced_src
   # Core0's log only holds entries until they're forwarded to core1 (every
   # pass), which keeps the full history.
   self.engine = Engine.init(cfg, board, log_capacity = LogForwardCap)

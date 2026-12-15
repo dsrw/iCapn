@@ -104,8 +104,8 @@ type
   JsImage = ref object of RootObj
 
 proc have_sim(): bool {.importjs: "(typeof IcapSim !== 'undefined')".}
-proc new_sim(image: JsImage, on_leds: proc (cols: seq[cstring]), program: seq[int], config: cstring): JsSim {.
-  importjs: "new IcapSim({imageData: #, onLeds: (c) => #(c), store: {program: new Uint8Array(#), config: new TextEncoder().encode(#)}})".}
+proc new_sim(image: JsImage, on_leds: proc (cols: seq[cstring]), program: seq[int], config: seq[int]): JsSim {.
+  importjs: "new IcapSim({imageData: #, onLeds: (c) => #(c), store: {program: new Uint8Array(#), config: new Uint8Array(#)}})".}
 proc start(s: JsSim) {.importjs: "#.start()".}
 proc boot_fast(s: JsSim) {.importjs: "#.bootFast()".}
 proc halt(s: JsSim) {.importjs: "#.stop()".}
@@ -129,8 +129,8 @@ proc link_full_brightness(s: JsSim) {.
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch((e) => s.onError && s.onError(e)))(#, #)".}
 proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
   importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.type === 'switch' || e.type === 'push' ? +!!e.down : e.type === 'config' ? (e.rig ? 1 : 0) + (e.settings ? 2 : 0) : e.type === 'jack' ? (e.position ?? 0) : (e.value ?? 0))).catch(() => {}))(#, #)".}
-proc upload(s: JsSim, program: seq[int], config: cstring, done: proc (ok: bool)) {.
-  importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new TextEncoder().encode(c)}).then((r) => d(!!r.ok), () => d(false)))(#, #, #, #)".}
+proc upload(s: JsSim, program: seq[int], config: seq[int], done: proc (ok: bool)) {.
+  importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new Uint8Array(c)}).then((r) => d(!!r.ok), () => d(false)))(#, #, #, #)".}
 proc image_data(id: cstring): JsImage {.
   importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(document.getElementById(#))".}
 proc has_element(id: cstring): bool {.importjs: "(document.getElementById(#) != null)".}
@@ -151,8 +151,15 @@ proc connect_pedal(on_leds: proc (cols: seq[cstring]), on_state: proc (state: cs
 proc pedal_rig_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify((p.info && p.info.rig) || {}))(#)".}
 proc pedal_board_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.board || {}))(#)".}
 proc pedal_leds(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
-proc read_rig(p: JsSim, done: proc (config: cstring, ok: bool)) {.
-  importjs: "((p, d) => p.readRig().then((r) => d(r.config, true), () => d('', false)))(#, #)".}
+proc read_rig(p: JsSim, done: proc (config: seq[int], ok: bool)) {.
+  importjs: "((p, d) => p.readRig().then((r) => d(Array.from(r.config), true), () => d([], false)))(#, #)".}
+
+proc byte_list(s: string): seq[int] =
+  ## A config blob (binary) as the bytes JS takes.
+  for ch in s: result.add ord(ch)
+
+proc blob_of(b: seq[int]): string =
+  for x in b: result.add char(x and 0xFF)
 proc read_settings(p: JsSim, done: proc (json: cstring)) {.
   importjs: "((p, d) => p.link.readSettings().then((s) => d(JSON.stringify(s)), () => d('')))(#, #)".}
 proc write_setting(p: JsSim, key: cstring, v: int) {.
@@ -591,7 +598,7 @@ proc restart_sim() =
       if leds[i] != $cols[i]:
         leds[i] = $cols[i]
         any = true
-    if any: redraw(), bytes, cstring(up.config))
+    if any: redraw(), bytes, byte_list(up.config))
   sim.boot_fast()
   sim.start()
   sim.link_full_brightness()      # the pedal's own dimming isn't the rig's: show colours as they are
@@ -623,7 +630,7 @@ proc send_to_pedal() =
   for b in pu.program: bytes.add int(b)
   let to = pedal
   let id = doc.rig_id
-  to.upload(bytes, cstring(pu.config), proc (ok: bool) =
+  to.upload(bytes, byte_list(pu.config), proc (ok: bool) =
     pedal_uploading = false
     if to != pedal: return
     if ok:
@@ -657,7 +664,7 @@ proc update_sim() =
   for b in up.program: bytes.add int(b)
   let to = sim
   let prog = up.program
-  to.upload(bytes, cstring(up.config), proc (ok: bool) =
+  to.upload(bytes, byte_list(up.config), proc (ok: bool) =
     uploading = false
     if to != sim: return                     # restarted meanwhile
     if not ok: restart_sim()
@@ -1615,9 +1622,9 @@ proc pedal_sync(connecting = false) =
     say("Connected. This rig was sent to the pedal.")
   else:
     let p = pedal
-    p.read_rig(proc (config: cstring, ok: bool) =
+    p.read_rig(proc (config: seq[int], ok: bool) =
       if p != pedal: return
-      let r = if ok: doc_from_pedal($config) else: FromPedal(error: "unread")
+      let r = if ok: doc_from_pedal(blob_of(config)) else: FromPedal(error: "unread")
       sync_pedal_doc = r.doc
       sync_pedal_old = OldFormat in r.error
       sync_pedal_fp = pr.fingerprint
@@ -1629,9 +1636,9 @@ proc take_pedal_edit() =
   ## A change made in the pedal's own menus: taken here as an undo step.
   let p = pedal
   let fp = p.pedal_rig.fingerprint
-  p.read_rig(proc (config: cstring, ok: bool) =
+  p.read_rig(proc (config: seq[int], ok: bool) =
     if p != pedal or not pedal_ready: return
-    let r = if ok: doc_from_pedal($config) else: FromPedal(error: "unread")
+    let r = if ok: doc_from_pedal(blob_of(config)) else: FromPedal(error: "unread")
     if r.doc == nil:
       say(if OldFormat in r.error: PedalRigOld else: "The pedal's rig changed but couldn't be read.")
       return

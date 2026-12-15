@@ -47,6 +47,10 @@ Two layers (see memory `icaptain-binding-layers`):
   (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
   document on every change and in Play (`rules/upload`, `rulesc upload`),
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs).
+  The pedal's config is binary (`config_io.nim`, SYSEX.md): the pedal handles no JSON config;
+  the editor and the tools convert (`config_json.nim`). `node sim/upload_heap_selftest.mjs`
+  uploads a config as big as the pedal takes, again and again, and checks the heap and core0's
+  stack on the emulator (needs the firmware build's `csource/build/icaptain_a.elf`).
   Connecting to a real pedal (`PEDAL-CONNECT.md`: `web/editor/app/connect.nim`, `pedal.js`) is
   tested by `nim c -r --hints:off tests/test_connect_editor.nim` and, end to end over a fake
   cable to the simulated pedal, `node sim/connect_selftest.mjs` (needs `nim`). The sim

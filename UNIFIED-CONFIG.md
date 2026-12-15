@@ -101,15 +101,16 @@ the pedal".
 The pedal doesn't parse the advanced part. Storing it as one opaque piece
 keeps parsing cheap and memory low.
 
-**Config region** (0x1FC000, 16 KB, unchanged): today's `config_blob`, plus a
-fourth section.
+**Config region** (0x1FC000, 16 KB, unchanged): the `config_blob`, binary
+(SYSEX.md, "The config's binary form"): the pedal handles no JSON config. The
+editor and the tools convert, and speak of its parts by their JSON names.
 
-| section | content | pedal reads it? |
+| part | content | pedal reads it? |
 |---|---|---|
-| 1 | system JSON | yes |
-| 2 | controls JSON: standard records; advanced ones are only `{advanced: true}` and a switch's `label` | yes |
-| 3 | palette JSON | yes |
-| 4 | **advanced source**: a format byte (0 = JSON, 1 = deflate-compressed JSON), then the advanced controls and the rest of the DSL | no, kept as bytes |
+| system (`system.json`) | the system settings | yes |
+| controls (`controls.json`) | standard records; advanced ones are only `advanced` and a switch's `label`; the MIDI learn list | yes |
+| palette (`palette.json`) | the colours | yes |
+| **advanced source** | a format byte (0 = JSON, 1 = deflate-compressed JSON), then the advanced controls and the rest of the DSL | no, kept as bytes |
 
 - The pedal editor rewrites sections 1–3 as it does now and copies section 4
   across unchanged.
