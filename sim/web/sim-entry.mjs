@@ -160,3 +160,4 @@ export const nemuWasmBytes = () => b64ToBytes(NEMU_WASM_B64);
 if (typeof window !== 'undefined') window.IcapSimWasmBytes = nemuWasmBytes;
 
 if (typeof window !== 'undefined') window.IcapSim = IcapSim;
+import * as IcapLink from '../pedal-link.mjs'; if (typeof window !== 'undefined') window.IcapLink = IcapLink;

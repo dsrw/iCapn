@@ -1,0 +1,204 @@
+## Connecting the editor to a pedal (web/editor/app/connect.nim): which rig is
+## newer, the dialog, the rig's sync history in the document, and a pedal's
+## config back as a document. Native:
+##   nim c -r --hints:off tests/test_connect_editor.nim
+
+import std/[json, os, unittest, strutils]
+import ../web/editor/app/[model, check, connect]
+from ../src/icaptain/rules/document import blob_parts
+from ../src/icaptain/models/config import default_config, Config
+from ../src/icaptain/config_io import load_config_blob
+
+const Root = current_source_path.parent_dir.parent_dir
+
+proc example(name: string): JsonNode = parse_file(Root / "dsl/examples" / name & ".json")
+
+proc pedal(id, version, fp: string, edited = false): PedalRig =
+  PedalRig(id: id, version: version, fingerprint: fp, edited: edited)
+
+proc fp_of(d: JsonNode): string =
+  let up = pedal_upload(d)
+  doAssert up.error == "", up.error
+  fp_hex(up.fingerprint)
+
+proc labels(d: SyncDialog): seq[string] =
+  for c in d.choices: result.add c.label
+
+proc actions(d: SyncDialog): seq[SyncAction] =
+  for c in d.choices: result.add c.action
+
+suite "which rig is newer":
+  const A = "aaaaaaaa"
+  const B = "bbbbbbbb"
+  const C = "cccccccc"
+  test "the same fingerprint: the same, whatever the history":
+    check sync_case("r1", A, [], pedal("r1", A, A)) == SC_SAME
+    check sync_case("r1", A, [], pedal("r1", B, A, edited = true)) == SC_SAME   # edited back to it
+  test "the pedal unchanged at a version this editor synced: the editor's is newer":
+    check sync_case("r1", B, [A], pedal("r1", A, A)) == SC_EDITOR_NEWER
+    check sync_case("r1", C, [A, B], pedal("r1", A, A)) == SC_EDITOR_NEWER
+  test "the pedal edited, the editor still at its version: the pedal's is newer":
+    check sync_case("r1", A, [A], pedal("r1", A, B, edited = true)) == SC_PEDAL_NEWER
+    check sync_case("r1", A, [], pedal("r1", A, B, edited = true)) == SC_PEDAL_NEWER
+  test "both moved on: both changed":
+    check sync_case("r1", C, [A], pedal("r1", A, B, edited = true)) == SC_BOTH_CHANGED
+  test "a version this editor never synced (another editor's): both changed":
+    check sync_case("r1", B, [C], pedal("r1", A, A)) == SC_BOTH_CHANGED
+    check sync_case("r1", B, [], pedal("r1", A, A)) == SC_BOTH_CHANGED
+  test "different ids, or none: different rigs":
+    check sync_case("r1", A, [A], pedal("r2", A, A)) == SC_DIFFERENT
+    check sync_case("", A, [], pedal("r2", A, A)) == SC_DIFFERENT
+    check sync_case("r1", A, [], pedal("", "00000000", B, edited = true)) == SC_DIFFERENT
+  test "as it came (no id, never synced or edited): a new pedal":
+    check sync_case("r1", A, [], pedal("", "00000000", B)) == SC_FACTORY
+    check sync_case("", A, [], pedal("", "", B)) == SC_FACTORY
+    check sync_case("r1", A, [], pedal("", "00000000", B, edited = true)) == SC_DIFFERENT   # made on the pedal
+    check sync_case("r1", A, [], pedal("", C, C)) == SC_DIFFERENT     # uploaded without an id (rulesc)
+  test "from a document":
+    let d = example("snapshot-groups")
+    d.set_rig_id "rig1"
+    let fp = fp_of(d)
+    check d.sync_case(fp, pedal("rig1", fp, fp)) == SC_SAME
+    d.record_sync fp
+    d["name"] = %"Renamed"                       # the name is the rig's: a new version
+    let fp2 = fp_of(d)
+    check fp2 != fp
+    check d.sync_case(fp2, pedal("rig1", fp, fp)) == SC_EDITOR_NEWER
+
+suite "fingerprints: the editor's way and the pedal's":
+  test "every example: the upload's fingerprint is the one a pedal computes taking it":
+    var own = default_config()                   # a pedal with settings of its own
+    own.system.brightness = 30
+    own.system.radio_on = true
+    own.system.radio_id = 7
+    own.system.thru_din = true
+    if own.expression.len > 0:
+      own.expression[0].cal_min = 12
+      own.expression[0].cal_max = 101
+    var n = 0
+    for f in walk_files(Root / "dsl/examples/*.json"):
+      let up = pedal_upload(parse_file(f))
+      if up.error != "": continue
+      check pedal_fingerprint(up.config) == fp_hex(up.fingerprint)
+      check pedal_fingerprint(up.config, own) == fp_hex(up.fingerprint)
+      inc n
+    check n > 3
+  test "a pedal that held another rig computes the same":
+    var held = default_config()
+    load_config_blob(pedal_upload(example("snapshot-groups")).config, held)
+    for f in walk_files(Root / "dsl/examples/*.json"):
+      let up = pedal_upload(parse_file(f))
+      if up.error == "": check pedal_fingerprint(up.config, held) == fp_hex(up.fingerprint)
+  test "the rig's id isn't in the fingerprint; the name is":
+    let d = example("snapshot-groups")
+    let fp = fp_of(d)
+    d.set_rig_id "some-id"
+    check fp_of(d) == fp
+
+suite "the history":
+  test "newest last, no repeats":
+    let d = %*{"icapn": 1}
+    d.record_sync "11111111"
+    d.record_sync "22222222"
+    d.record_sync "11111111"
+    check d.synced == @["22222222", "11111111"]
+  test "capped":
+    let d = %*{"icapn": 1, "editor": {"id": "r"}}
+    for i in 1 .. SyncedCap + 5: d.record_sync to_hex(i, 8).to_lower_ascii
+    check d.synced.len == SyncedCap
+    check d.synced[^1] == to_hex(SyncedCap + 5, 8).to_lower_ascii
+    check d.synced[0] == to_hex(6, 8).to_lower_ascii
+    check d.rig_id == "r"
+  test "it stays out of the pedal: the same program, config and fingerprint":
+    let d = example("snapshot-groups")
+    d.set_rig_id "r"
+    let before = pedal_upload(d)
+    for i in 1 .. 3: d.record_sync to_hex(i, 8)
+    let after = pedal_upload(d)
+    check after.program == before.program
+    check after.config == before.config
+    check after.fingerprint == before.fingerprint
+    check playable(d){"editor"} == %*{"id": "r"}
+    check "synced" notin blob_parts(after.config)[0]
+
+suite "the dialog":
+  test "one side newer: keep the newer, keep the older, rename":
+    let e = sync_dialog(SC_EDITOR_NEWER, "Live", "Live", "Live 2")
+    check e.labels == @["Keep the newer", "Keep the older", "Rename"]
+    check e.actions == @[SA_UPLOAD, SA_TAKE, SA_UPLOAD_KEEP]
+    check not e.loud
+    let p = sync_dialog(SC_PEDAL_NEWER, "Live", "Live", "Live 2")
+    check p.labels == @["Keep the newer", "Keep the older", "Rename"]
+    check p.actions == @[SA_TAKE, SA_UPLOAD, SA_TAKE_KEEP]
+  test "both changed, loudly; different rigs: keep the pedal's, keep this one, rename":
+    let b = sync_dialog(SC_BOTH_CHANGED, "Live", "Live", "Live 2")
+    check b.loud
+    check b.labels == @["Keep the pedal's", "Keep this one", "Rename"]
+    check b.actions == @[SA_TAKE, SA_UPLOAD, SA_TAKE_KEEP]
+    let d = sync_dialog(SC_DIFFERENT, "Live", "Church", "Church")
+    check d.labels == @["Keep the pedal's", "Keep this one", "Rename"]
+    check d.actions == @[SA_OPEN, SA_UPLOAD, SA_UPLOAD_KEEP]
+    check "“Church”" in d.text and "“Live”" in d.text
+  test "no dialog for the same or a new pedal":
+    check sync_dialog(SC_SAME, "a", "a", "a").actions == @[SA_NONE]
+    check sync_dialog(SC_FACTORY, "a", "a", "a").actions == @[SA_UPLOAD]
+  test "named from the documents: the copy's name is free":
+    let e = %*{"icapn": 1, "name": "Live", "editor": {"id": "r"}}
+    let p = %*{"icapn": 1, "name": "Live", "editor": {"id": "r"}}
+    let d = sync_dialog(SC_PEDAL_NEWER, e, p, ["Live", "Live 2"])
+    check "“Live 3”" in d.choices[2].detail
+  test "plans":
+    check plan(SA_UPLOAD_KEEP) == SyncPlan(keep_pedal: true, upload: true)
+    check plan(SA_TAKE_KEEP) == SyncPlan(keep_editor: true, take: true, upload: true)
+    check plan(SA_OPEN) == SyncPlan(open: true, upload: true)
+    check plan(SA_NONE) == SyncPlan()
+
+suite "rename and take":
+  test "a kept rig: a free name, a new id, no history":
+    let d = example("snapshot-groups")
+    d.set_rig_id "r"
+    d.record_sync "12345678"
+    let k = kept_rig(d, [d.rig_name, d.rig_name & " 2"], "new")
+    check k.rig_name == d.rig_name & " 3"
+    check k.rig_id == "new"
+    check k.synced.len == 0
+    check d.rig_id == "r" and d.synced.len == 1      # the original is untouched
+    check kept_rig(d, [], "new", keep_id = true).rig_id == "r"
+    check kept_rig(%*{"icapn": 1}, [], "new", keep_id = true).rig_id == "new"
+  test "taking the pedal's: its id, the editor's history for it, and this sync":
+    let e = %*{"icapn": 1, "name": "Live", "editor": {"id": "r", "synced": ["aaaaaaaa"]}}
+    let p = %*{"icapn": 1, "name": "Live", "editor": {"id": "r"}}
+    let t = taken_rig(p, e, "bbbbbbbb", "unused")
+    check t.rig_id == "r"
+    check t.synced == @["aaaaaaaa", "bbbbbbbb"]
+    let other = taken_rig(%*{"icapn": 1, "name": "Pedal-made"}, e, "cccccccc", "fresh")
+    check other.rig_id == "fresh"
+    check other.synced == @["cccccccc"]
+
+suite "a pedal's config as a document":
+  test "every example comes back as the same rig, and settles after one trip":
+    # The first trip can change the fingerprint (merge spells out the pedal's
+    # standard switches as gear, in the advanced source): a take sends the rig
+    # straight back (`plan`), and from then on the two agree.
+    var n = 0
+    for f in walk_files(Root / "dsl/examples/*.json"):
+      let d = parse_file(f)
+      d.set_rig_id "r-" & f.split_file.name
+      let up = pedal_upload(d)
+      if up.error != "": continue
+      let back = doc_from_pedal(up.config)
+      check back.error == ""
+      if back.error != "": continue
+      check back.doc.rig_id == d.rig_id
+      check back.doc.rig_name == d.rig_name
+      let again = pedal_upload(back.doc)
+      check again.error == ""
+      check again.advanced == up.advanced
+      let twice = pedal_upload(doc_from_pedal(again.config).doc)
+      check twice.fingerprint == again.fingerprint
+      check twice.config == again.config
+      inc n
+    check n > 3
+  test "not a config":
+    check doc_from_pedal("").error != ""
+    check doc_from_pedal("zz").error != ""

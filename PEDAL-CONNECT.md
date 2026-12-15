@@ -3,8 +3,18 @@
 The plan for driving a real pedal from the editor the way it drives the
 simulator. The pedal's side is built (`FIRMWARE-CHANGES.md` 1, 20–24; the
 protocol is `SYSEX.md`), and so is a client for it, `sim/pedal-link.mjs`,
-which the simulators have as `core.link`. The editor doesn't use it yet: its
-Connect button is disabled.
+which the simulators have as `core.link`. The editor's side is built too, but
+not hooked up: its Connect button is still disabled.
+- `web/editor/app/connect.nim` decides which rig is newer and what the dialog
+  says. It also keeps the rig's sync history and turns a pedal's config back
+  into a document. It's pure Nim, tested natively by
+  `tests/test_connect_editor.nim`.
+- `web/editor/app/pedal.js` is a real pedal over Web MIDI, with the
+  simulator's surface (below).
+- `sim/connect_selftest.mjs` runs the two end to end on a fake Web MIDI wired
+  to a simulated pedal, on both engines. It covers connecting, every sync
+  case, uploading, the stream, editing mode, unplugging and plugging back in,
+  and the lease.
 
 ## What it should do
 
@@ -75,9 +85,20 @@ When the editor connects and the two rigs differ, it shows a dialog:
 | the same rig, both sides changed since they last matched | both changed, loudly | keep the pedal's, keep this one, rename |
 | no common ancestor (another rig, a new file) | they're different; neither is called newer | keep the pedal's, keep this one, rename |
 
-- **Rename** keeps both: the rig you don't take stays in the editor under a
-  new name, so nothing is lost. (That makes the editor a place with several
-  rigs, not one draft: the name menu becomes a list of your rigs.)
+- **Rename** keeps both, so nothing is lost: the rig you don't take stays in
+  the editor under a new name. (That makes the editor a place with several
+  rigs, not one draft: the name menu becomes a list of your rigs.) Which one
+  is taken:
+  - one side newer: the newer;
+  - both changed: the pedal's (the pedal is left alone);
+  - different rigs: this editor's, and the pedal's is kept here.
+
+  A copy of the same rig gets a new id. Another rig keeps its own.
+- **Keep the pedal's**, for different rigs, opens the pedal's rig as another
+  of your rigs. The one you had stays as it is.
+- **A pedal as it came** has no rig id, has never been synced, and has never
+  been edited in its menus. It takes this editor's rig without a dialog,
+  whatever its firmware starts with.
 - **Newer means descended from**, not a later clock: the pedal has no clock.
   Each rig has an id, made when it's created (the side kept under a new name
   in a conflict gets a new one; changing a rig's name doesn't), and a version, a fingerprint of its content. The editor keeps each rig's
@@ -98,7 +119,158 @@ When the editor connects and the two rigs differ, it shows a dialog:
   `SYSEX.md` says exactly what it covers.
 - **The rig's id and history travel in the document** (`editor`), so a rig
   saved on the computer and opened in the iOS app still knows where it stands
-  with a pedal.
+  with a pedal:
+
+  ```json
+  "editor": { "id": "3f9c0a1b2c4d5e6f", "synced": ["5485e935", "e7080235"] }
+  ```
+
+  - `synced` holds the versions this rig was synced to a pedal at: 8 hex
+    digits as INFO gives them, oldest first, newest last.
+  - It's capped at 20 (`SyncedCap`), and a version already there moves to
+    the end.
+  - A sync is either an upload (record the fingerprint the editor computed,
+    which is the one the pedal takes) or taking the pedal's rig (record its
+    fingerprint).
+  - `playable` keeps only `editor.id`, so the history never reaches the
+    program or the config. The id goes to `system.json`'s `rig_id` and isn't
+    in the fingerprint; the name is.
+  - The history grows by syncs, not by edits. A pedal synced to version V is
+    still "older" after any number of edits here, until 20 later syncs push V
+    out. After that it counts as both changed, which is safe.
+- **A version this editor never synced** (another editor's), on the same rig
+  id, counts as both changed.
+- **A pedal's rig read back** (`doc_from_pedal`: `rules/document.merge` on its
+  config) is the same rig in the editor's form. Its fingerprint can differ
+  from the pedal's, though: `merge` spells out the pedal's standard switches
+  as gear, which lands in the advanced source. So taking the pedal's rig sends
+  it straight back: one upload, and from then on the two agree. The tests
+  check that every example settles after one round trip.
+
+## The Pedal object (`web/editor/app/pedal.js`)
+
+A classic script, loaded after `sim.bundle.js`. The bundle puts
+`sim/pedal-link.mjs` on the page as `IcapLink`: that's the one line in
+`sim/web/sim-entry.mjs`. It defines `IcapPedal`, and is CommonJS too, for the
+node test. A pedal has the simulator's surface, so `main.nim`'s `JsSim`
+procs work on it unchanged.
+
+**Finding and connecting:**
+
+- `IcapPedal.available()` returns `{ok, reason, message}`. It can say:
+  - `no-webmidi`: Safari has no Web MIDI, and Firefox needs a site add-on.
+    Use Chrome or Edge.
+  - `insecure`: the page isn't https or localhost.
+- `await IcapPedal.connect({onLeds, onState, onError, lastId, uniqueId, leaseS = 10, timeoutMs = 1500})`
+  asks for MIDI access with SysEx and finds the pedal's ports. The USB
+  product is "iCap'n MIDI Controller", matched by `/icap'?n/i`; an output and
+  the input of the same name are one pedal. It asks each one who it is and
+  keeps the one with `uniqueId`, else the last one (`lastId`, remembered in
+  `localStorage`), else the first that answers. Then it reads the board and
+  subscribes with a lease.
+- It rejects with a `PedalConnectError` whose `reason` is one of:
+  - `no-sysex`: the permission was refused; the message says where to allow it;
+  - `not-found`: nothing is plugged in;
+  - `no-answer`: something is plugged in but didn't answer, maybe firmware
+    too old to connect.
+
+**What the editor reads:**
+
+- `pedal.info`: INFO, kept fresh. It has `uniqueId`, `firmware`,
+  `programFormat`, `mode`, `subscribed`, `locked`, `rules` and `config`, and
+  `rig: {id, version, fingerprint, edited}`.
+- `pedal.board`: the board descriptor.
+- `pedal.state`: `connected`, `lost` or `closed`. `onState(state, pedal)`
+  says each change.
+
+**The simulator's surface:**
+
+- `switchDown/Up(i)`, `encoderDown/Up()`, `encoderTurn(dir, steps)` and
+  `setExpression(j, f)` go to the pedal as INPUT. A refusal goes to `onError`.
+- `takeMidi()` returns the MIDI the pedal sent since the last call, on every
+  port, taken from the stream. Raw MIDI on the port is ignored, so nothing
+  counts twice.
+- `sendMidi(bytes)` sends MIDI to the pedal.
+- `onLeds(colours)` gets all of them on any change, batched per stream frame.
+- `getLeds()`, plus `start()` and `bootFast()`, which do nothing.
+- `stop()` lets go of the pedal: back to playing, its screen unlocked, the
+  stream off, and no reconnecting.
+- `pedal.link` has the simulator link's calls, kept across reconnects:
+  `subscribe(fn)`, `setMode`, `showScreen`, `releaseScreen`, `readInfo`,
+  `readSettings` and `writeSettings`, and the inputs. On a pedal,
+  `subscribe` adds a listener to its one stream instead of taking the stream
+  over.
+- `await pedal.upload({program, config})` returns `{ok, replies, error}` and
+  refreshes `info`:
+  - it sends frame by frame, each frame waiting for its ACK;
+  - it asks again for a lost answer, and resumes where a NAK 3 says;
+  - if the COMMIT's answer is lost, it checks what the pedal now holds;
+  - an empty program clears the pedal's.
+
+  This is unlike `link.upload`, which sends everything at once because the
+  simulators' rings pace it.
+- `await pedal.readRig()` returns `{config, program}`: the config blob as
+  text, ready for `doc_from_pedal`.
+
+**No screen.** `hasScreen` is false and `lcd.dirty` never turns true. Where the
+simulator's screen goes, the editor shows a note instead: "Connected to your
+pedal: its screen is on the pedal". SHOW still puts screens up on the pedal
+itself.
+
+**Reconnecting.** When the pedal's ports go, the state is `lost`. When ports
+come back, it looks for the same unique ID; while the pedal is gone it also
+retries every few seconds, since a radio link has no ports to watch. Found
+again, it takes up the stream, the mode and the SHOW in force, and says
+`connected` again.
+
+The keep-alive is our own, not the link's interval: a HELLO every third of
+the lease. Two unanswered HELLOs mean the pedal has gone quiet, so it's lost.
+Another pedal plugged in meanwhile isn't taken. Each `connected` means:
+decide the sync again, because the pedal may have been edited or reflashed
+meanwhile.
+
+**Colours.** A real pedal's LED colours come from the stream as shown, dimmed
+by the pedal's own brightness. Don't send the simulator's `brightness: 100`
+(`link_full_brightness`) to a real pedal: brightness is the pedal's own
+setting.
+
+## Hooking it up (`main.nim`)
+
+A small change, once the events work has landed:
+
+- **Procs.** Add `have_pedal()`, `pedal_available()`, `connect_pedal(on_leds,
+  on_state, done)`, `pedal_rig(p)` (INFO's rig as a `PedalRig`) and
+  `read_rig(p, done)` as `importjs`. A pedal is a `JsSim`.
+- **Connect** (the button, enabled when `available().ok`, its message as the
+  tooltip otherwise). `stop_sim()`, then `sim = pedal`. `restart_sim` mustn't
+  boot the emulator while a pedal is connected or lost. Skip
+  `link_full_brightness`. `link_subscribe(pedal_event)` works as it is.
+- **On each `connected`:**
+  1. Work out `up = pedal_upload(doc)`, then
+     `kind = doc.sync_case(fp_hex(up.fingerprint), pedal_rig(p))`.
+  2. If the pedal's rig id is another rig in the editor's list, open that
+     rig first and decide against it.
+  3. `SC_SAME`: nothing to do. `SC_FACTORY`: upload.
+  4. Anything else: `read_rig`, then `doc_from_pedal(config)`, then
+     `sync_dialog(kind, doc, pedal_doc, rig_names)`. Show the dialog as a
+     modal: `loud` for both changed, the first choice the default.
+  5. Run the chosen choice's `plan(action)` in order:
+     - `keep_editor` and `keep_pedal` add `kept_rig(…)` to the rigs.
+       `keep_id` is for different rigs only.
+     - `take` replaces the document with `taken_rig(…)`, as an undo step.
+     - `open` adds `taken_rig(…)` (renamed if a rig has its name) and opens it.
+     - `upload` uploads.
+- **Live sync.** `update_sim` already uploads every change to `sim`.
+  - After each upload that went through, `record_sync(doc,
+    fp_hex(up.fingerprint))` with no undo step.
+  - A stream `config` event with `rig: true` is an edit made on the pedal:
+    `read_rig`, `doc_from_pedal`, take it as an undo step. It then goes back
+    as an upload, like any take.
+  - In Edit, a `switch` event from the pedal opens that control, on the
+    pedal's page. The simulator takes itself home instead.
+- **`lost`.** Show the pedal as reconnecting, with "Use the simulator" (=
+  `stop()`).
+- **Disconnect.** `stop()`, `sim = nil`, `restart_sim()`.
 
 ## The protocol, in outline
 
@@ -133,4 +305,18 @@ On top of `SYSEX.md`'s commands (its "Connecting an editor" has the frames):
 - **Simulator state on disconnect.** Booting fresh is simplest; carrying over
   the pedal's page and gear state would feel smoother.
 - **Several editors at once** (the computer and the phone): probably one at a
-  time, the second told the pedal is busy.
+  time, the second told the pedal is busy. Not built.
+  - INFO's `subscribed` flag at connect says another editor holds the pedal,
+    or that our own lease hasn't run out yet. `pedal.js` connects anyway.
+  - The pedal has one stream (`stream.on`, one lease). Every editor on a
+    shared port hears it, and either one's SUBSCRIBE off ends it for both.
+- **A Mate's port.** A pedal over the radio shows up under the Mate's port
+  name, not "iCap'n". `connect` only looks at names matching `/icap'?n/i`
+  (its `match` option). The Mate's name should match too, or `connect` should
+  ask each port with a HELLO (harmless: the ID is non-commercial 0x7D).
+- **LED colours as shown.** The stream's colours are dimmed by the pedal's
+  brightness, so the editor draws a dim room's pedal dim. Streaming them
+  before brightness (a firmware change) would show the rig's own colours.
+- **A rig's first trip through a pedal** changes its fingerprint (above). A
+  `merge` that left the pedal's untouched default switches out of the source
+  would make the round trip exact.

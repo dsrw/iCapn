@@ -1,0 +1,252 @@
+## Connecting to a pedal (PEDAL-CONNECT.md): which rig is newer when the
+## editor connects, what the dialog says and offers, the rig's sync history
+## in the document, and a pedal's stored config as a document. Pure: no DOM,
+## so it runs natively (tests/test_connect_editor.nim); the browser side is
+## pedal.js.
+##
+## **The history.** A rig's recent synced versions live in its document,
+## `editor.synced`: the fingerprints (8 hex digits, as INFO gives them) of the
+## versions it was synced to a pedal at, oldest first, newest last, at most
+## `SyncedCap`. A sync is an upload (the version is the fingerprint the
+## editor computed, which is the one the pedal takes) or taking the pedal's rig
+## (its fingerprint). `playable` keeps only `editor.id` of the editor block, so
+## the history never reaches the program or the config.
+##
+## **The decision**, for the same rig id (otherwise they're different rigs):
+##   - the same fingerprint now: the same;
+##   - the pedal unchanged since its version (not edited, still that version)
+##     and that version in the editor's history: this editor's is newer;
+##   - the pedal edited since its version and this editor still at that
+##     version: the pedal's is newer;
+##   - otherwise (both moved on, or the pedal's version is one this editor
+##     never synced: another editor's): both changed.
+## A pedal as it came (no rig id, never synced, never edited in its menus:
+## whatever its firmware starts with) takes this one without a dialog.
+
+import std/[json, strutils]
+import ../../../src/icaptain/rules/document
+import ../../../src/icaptain/[rig, config_io]
+import ../../../src/icaptain/models/config
+import ./model
+
+const
+  SyncedCap* = 20      ## how many synced versions a rig remembers
+
+type
+  PedalRig* = object
+    ## What INFO says about the rig a pedal holds.
+    id*: string            ## the rig's id ("": none, never synced)
+    version*: string       ## the fingerprint it was last synced at ("00000000": never)
+    fingerprint*: string   ## its fingerprint now
+    edited*: bool          ## changed in its menus since
+
+  SyncCase* = enum
+    SC_SAME            ## the pedal has this very rig: nothing to do
+    SC_FACTORY         ## the pedal is as it came (no id, never synced or edited): this one goes to it
+    SC_EDITOR_NEWER    ## the same rig; this editor's has changed since the pedal's version
+    SC_PEDAL_NEWER     ## the same rig; the pedal's has changed since this editor's version
+    SC_BOTH_CHANGED    ## the same rig; both have changed since they last matched
+    SC_DIFFERENT       ## different rigs
+
+  SyncAction* = enum
+    SA_NONE            ## nothing moves
+    SA_UPLOAD          ## this editor's rig goes to the pedal
+    SA_TAKE            ## the pedal's rig replaces this one in the editor
+    SA_OPEN            ## the pedal's rig is added to the editor's rigs and opened; this one stays as it is
+    SA_UPLOAD_KEEP     ## this one goes to the pedal; the pedal's is kept here as a rig of its own
+    SA_TAKE_KEEP       ## the pedal's replaces this one; this one is kept here as a rig of its own
+
+  SyncChoice* = object
+    action*: SyncAction
+    label*: string     ## the button
+    detail*: string    ## what it does, in a line
+
+  SyncDialog* = object
+    kind*: SyncCase
+    title*: string
+    text*: string
+    loud*: bool              ## both changed: say so loudly
+    choices*: seq[SyncChoice]  ## the first is the default
+
+proc fp_hex*(fp: uint32): string = to_hex(fp, 8).to_lower_ascii
+  ## A fingerprint as INFO and the history write it.
+
+# --- the history -------------------------------------------------------------------
+
+proc synced*(doc: JsonNode): seq[string] =
+  ## The rig's recent synced versions, oldest first.
+  for v in doc{"editor"}{"synced"}.get_elems:
+    if v.kind == JString: result.add v.get_str
+
+proc record_sync*(doc: JsonNode, fingerprint: string) =
+  ## Note that the rig was synced at `fingerprint` (newest last; at most
+  ## `SyncedCap`; one already there moves to the end).
+  if fingerprint == "": return
+  if doc{"editor"} == nil or doc["editor"].kind != JObject: doc["editor"] = new_j_object()
+  var keep = new_j_array()
+  var all = doc.synced
+  all.add fingerprint
+  var seen: seq[string]
+  for i in countdown(all.high, 0):
+    if all[i] notin seen: seen.add all[i]
+  for i in countdown(min(seen.high, SyncedCap - 1), 0): keep.add %seen[i]
+  doc["editor"]["synced"] = keep
+
+# --- the decision --------------------------------------------------------------------
+
+proc sync_case*(editor_id, editor_fp: string, history: openArray[string], pedal: PedalRig): SyncCase =
+  ## Which rig is newer (PEDAL-CONNECT.md "Syncing the rig"). `editor_fp` is
+  ## this rig's fingerprint now, as the editor computes it (`pedal_upload`).
+  let never = pedal.version == "" or pedal.version == "00000000"
+  if pedal.id == "" and never and not pedal.edited: return SC_FACTORY
+  if pedal.id == "" or editor_id == "" or pedal.id != editor_id: return SC_DIFFERENT
+  if pedal.fingerprint == editor_fp: return SC_SAME
+  let pedal_moved = pedal.edited or never or pedal.fingerprint != pedal.version
+  let editor_moved = editor_fp != pedal.version
+  if not pedal_moved and pedal.version in history: SC_EDITOR_NEWER
+  elif pedal_moved and not editor_moved: SC_PEDAL_NEWER
+  else: SC_BOTH_CHANGED
+
+proc sync_case*(doc: JsonNode, editor_fp: string, pedal: PedalRig): SyncCase =
+  sync_case(doc.rig_id, editor_fp, doc.synced, pedal)
+
+proc choice(action: SyncAction, label, detail: string): SyncChoice =
+  SyncChoice(action: action, label: label, detail: detail)
+
+proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): SyncDialog =
+  ## What the dialog says and offers. `copy_name`: the name the rig kept under
+  ## a new name gets (`kept_name`). No dialog for SC_SAME and SC_FACTORY (no
+  ## choices: SA_NONE, SA_UPLOAD).
+  result.kind = kind
+  let e = "“" & editor_name & "”"
+  let p = "“" & pedal_name & "”"
+  let c = "“" & copy_name & "”"
+  case kind
+  of SC_SAME:
+    result.title = "In sync"
+    result.text = "The pedal has " & e & " as it is here."
+    result.choices = @[choice(SA_NONE, "OK", "")]
+  of SC_FACTORY:
+    result.title = "A new pedal"
+    result.text = "The pedal has the setup it came with: " & e & " goes to it."
+    result.choices = @[choice(SA_UPLOAD, "OK", "Send " & e & " to the pedal")]
+  of SC_EDITOR_NEWER:
+    result.title = "This editor's rig is newer"
+    result.text = e & " has changed here since it was last sent to the pedal. The pedal has the older version."
+    result.choices = @[
+      choice(SA_UPLOAD, "Keep the newer", "Send this editor's version to the pedal"),
+      choice(SA_TAKE, "Keep the older", "Go back to the pedal's version here"),
+      choice(SA_UPLOAD_KEEP, "Rename", "Send this editor's version to the pedal, and keep the pedal's here as " & c)]
+  of SC_PEDAL_NEWER:
+    result.title = "The pedal's rig is newer"
+    result.text = p & " was changed on the pedal since this editor last sent it."
+    result.choices = @[
+      choice(SA_TAKE, "Keep the newer", "Take the pedal's version here"),
+      choice(SA_UPLOAD, "Keep the older", "Send this editor's version back to the pedal"),
+      choice(SA_TAKE_KEEP, "Rename", "Take the pedal's version, and keep this editor's here as " & c)]
+  of SC_BOTH_CHANGED:
+    result.title = "Both have changed"
+    result.loud = true
+    result.text = e & " has changed here and on the pedal since they last matched. Keeping one loses the other's changes."
+    result.choices = @[
+      choice(SA_TAKE, "Keep the pedal's", "Take the pedal's version here; this editor's changes are lost"),
+      choice(SA_UPLOAD, "Keep this one", "Send this editor's version to the pedal; the pedal's changes are lost"),
+      choice(SA_TAKE_KEEP, "Rename", "Take the pedal's version, and keep this editor's here as " & c)]
+  of SC_DIFFERENT:
+    result.title = "The pedal has another rig"
+    result.text = "The pedal has " & p & ", not " & e & "."
+    result.choices = @[
+      choice(SA_OPEN, "Keep the pedal's", "Open " & p & " here; " & e & " stays in your rigs"),
+      choice(SA_UPLOAD, "Keep this one", "Send " & e & " to the pedal; " & p & " is lost"),
+      choice(SA_UPLOAD_KEEP, "Rename", "Send " & e & " to the pedal, and keep " & p & " here as " & c)]
+
+proc sync_dialog*(kind: SyncCase, editor_doc, pedal_doc: JsonNode, rig_names: openArray[string]): SyncDialog =
+  ## The dialog, named from the two documents (`pedal_doc`: `doc_from_pedal`,
+  ## nil if not read) and the editor's rigs' names.
+  let pedal_name = if pedal_doc != nil: pedal_doc.rig_name else: "the pedal's rig"
+  let kept_from = if kind in {SC_EDITOR_NEWER, SC_DIFFERENT}: pedal_name   # Rename keeps the pedal's
+                  else: editor_doc.rig_name                                # Rename keeps this one
+  var names = @rig_names
+  if pedal_doc != nil: names.add pedal_name
+  names.add editor_doc.rig_name
+  sync_dialog(kind, editor_doc.rig_name, pedal_name, unused_name(kept_from, names))
+
+# --- the pedal's rig as a document -------------------------------------------------
+
+type FromPedal* = object
+  doc*: JsonNode           ## nil on an error
+  dropped*: seq[string]    ## advanced controls the pedal made standard since (`merge`)
+  error*: string
+
+proc doc_from_pedal*(blob: string): FromPedal =
+  ## A pedal's stored config (READ target 2) as a document (rules/document.merge).
+  ## Its `editor` has the pedal's rig id, if any. A compressed advanced
+  ## source must be inflated first (the editor never compresses one).
+  try:
+    let parts = blob_parts(blob)
+    if parts.len < 3: return FromPedal(error: "not a config")
+    let src = if parts.len > 3: source_json(parts[3]) else: nil
+    let (doc, dropped) = merge(parts[1], src, parse_json(parts[0]), parse_json(parts[2]))
+    FromPedal(doc: doc, dropped: dropped)
+  except CatchableError as e:
+    FromPedal(error: e.msg)
+
+proc pedal_fingerprint*(blob: string, pedal: Config = default_config()): string =
+  ## The fingerprint a pedal holding `pedal` computes when it takes `blob`
+  ## (as io_core's upload: the pedal keeps its own settings and calibration,
+  ## and pads the switches to its board's).
+  var c = pedal
+  load_config_blob(blob, c)
+  c.keep_pedal_own(pedal)
+  for i in c.switches.len ..< pedal.switches.len: c.switches.add default_switch(uint8(i + 1))
+  fp_hex(rig_fingerprint(c))
+
+# --- what each choice leaves --------------------------------------------------------
+
+type SyncPlan* = object
+  ## A choice, as steps for the editor, in this order.
+  keep_editor*: bool   ## this rig is added to the editor's rigs as another (`kept_rig`, a new id)
+  keep_pedal*: bool    ## the pedal's is added to the editor's rigs under a name no rig has
+                       ## (`kept_rig`; a new id unless they're different rigs)
+  take*: bool          ## the pedal's (`taken_rig`) replaces this one in the editor
+  open*: bool          ## the pedal's (`taken_rig`, renamed if a rig has its name) is added and opened
+  upload*: bool        ## this editor's rig (after `take` or `open`: the one taken) goes to the
+                       ## pedal; then `record_sync` its fingerprint. A pedal's rig read back is
+                       ## the same rig in the editor's form, but its fingerprint can differ from
+                       ## the pedal's (`merge` spells out the pedal's standard switches as gear,
+                       ## which lands in the advanced source), so a take sends it straight back:
+                       ## one upload, and the two agree from then on.
+
+proc plan*(action: SyncAction): SyncPlan =
+  case action
+  of SA_NONE: SyncPlan()
+  of SA_UPLOAD: SyncPlan(upload: true)
+  of SA_TAKE: SyncPlan(take: true, upload: true)
+  of SA_OPEN: SyncPlan(open: true, upload: true)
+  of SA_UPLOAD_KEEP: SyncPlan(keep_pedal: true, upload: true)
+  of SA_TAKE_KEEP: SyncPlan(keep_editor: true, take: true, upload: true)
+
+proc taken_rig*(pedal_doc, editor_doc: JsonNode, pedal_fp, new_id: string): JsonNode =
+  ## The pedal's rig as the editor's: its id (the pedal's, else `new_id`), and
+  ## the history the editor had for that id, plus this sync.
+  result = pedal_doc.copy
+  let id = if pedal_doc.rig_id != "": pedal_doc.rig_id else: new_id
+  result.drop "editor"
+  result.set_rig_id id
+  if editor_doc != nil and editor_doc.rig_id == id:
+    for v in editor_doc.synced: result.record_sync v
+  result.record_sync pedal_fp
+
+proc kept_name*(name: string, rig_names: openArray[string]): string =
+  ## The name a rig kept under a new name gets.
+  unused_name(name, rig_names)
+
+proc kept_rig*(doc: JsonNode, rig_names: openArray[string], new_id: string, keep_id = false): JsonNode =
+  ## A rig kept in the editor under a new name: a name no other rig has, a
+  ## new id (its own with `keep_id`, if it has one: another rig, not a copy),
+  ## and no history (this copy has never been on a pedal).
+  result = doc.copy
+  result.drop "editor"
+  if doc{"editor"}{"kept"} != nil: result["editor"] = %*{"kept": doc["editor"]["kept"].copy}
+  result.set_rig_id(if keep_id and doc.rig_id != "": doc.rig_id else: new_id)
+  result["name"] = %kept_name(doc.rig_name, rig_names)

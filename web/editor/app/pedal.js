@@ -1,0 +1,414 @@
+// A real pedal for the editor (PEDAL-CONNECT.md): the same surface the editor
+// drives the simulator through (main.nim's JsSim: switchDown/Up, encoderTurn,
+// encoderDown/Up, setExpression, takeMidi, sendMidi, upload, link, onLeds,
+// stop), over the pedal's SysEx protocol (SYSEX.md; the client is
+// sim/pedal-link.mjs, which sim.bundle.js puts on the page as `IcapLink`).
+// The transport is Web MIDI (Chrome, Edge); another (the iOS app's MIDI) can
+// be passed in with the same shape as `webMidiTransport`'s.
+//
+//   const why = IcapPedal.available();         // {ok, reason, message}
+//   const pedal = await IcapPedal.connect({ onLeds, onState, lastId });
+//   pedal.info              INFO: uniqueId, firmware, programFormat, rig {id, version, fingerprint, edited}
+//   pedal.board             the board descriptor (switches, jacks, display, ...)
+//   pedal.switchDown(i) ... the inputs, pressed on the pedal (INPUT)
+//   pedal.takeMidi()        MIDI the pedal sent since the last call (every port, from the stream)
+//   pedal.link.subscribe(fn)   the stream's events, as the simulator's link gives them
+//   await pedal.upload({program, config})      {ok, replies, error}; paced, frame by frame
+//   await pedal.readRig()   {config (the blob, as text), program (bytes)}
+//   pedal.stop()            let the pedal go: playing, unlocked, unsubscribed; no reconnecting
+//
+// There's no screen: `hasScreen` is false and `lcd.dirty` never turns true.
+// It reconnects by itself: when its ports come back (unplugged and plugged in,
+// rebooted after flashing) it finds the pedal with the same unique ID, takes up
+// the stream, mode and screen again, and says 'connected' once more (the rig
+// may have changed meanwhile: decide the sync again). Classic script (the
+// editor's page) and CommonJS (node tests) both.
+(function (root) {
+  'use strict';
+
+  const NAME = /icap'?n/i;            // the USB product "iCap'n MIDI Controller" (csource/usb_descriptors.c)
+  const ID_KEY = 'icapn-pedal-id';    // the last pedal's unique ID, for reconnecting next time
+
+  class PedalConnectError extends Error {
+    // `reason`: 'no-webmidi', 'insecure', 'no-sysex', 'not-found', 'no-answer'.
+    constructor(reason, message) { super(message); this.reason = reason; }
+  }
+
+  const MESSAGES = {
+    'no-webmidi': "This browser can't talk to MIDI devices. Use Chrome or Edge to connect a pedal (Safari has no Web MIDI; Firefox asks for a site add-on first).",
+    'insecure': 'Connecting needs a secure page: open the editor over https (or on localhost).',
+    'no-sysex': "The browser didn't allow MIDI access. Allow MIDI devices for this site (the icon in the address bar), then connect again.",
+    'not-found': "No pedal found. Plug it in over USB, then connect again.",
+    'no-answer': "A pedal is plugged in but didn't answer. Its firmware may be too old to connect: update it, or unplug it and plug it back in.",
+  };
+  const fail = (reason, extra) => new PedalConnectError(reason, MESSAGES[reason] + (extra ? ` (${extra})` : ''));
+
+  // Can this browser connect at all? {ok, reason, message}.
+  function available(env = root) {
+    const nav = env.navigator;
+    if (!nav || typeof nav.requestMIDIAccess !== 'function') return { ok: false, reason: 'no-webmidi', message: MESSAGES['no-webmidi'] };
+    if (env.isSecureContext === false) return { ok: false, reason: 'insecure', message: MESSAGES.insecure };
+    return { ok: true, reason: '', message: '' };
+  }
+
+  const storage = {
+    get() { try { return root.localStorage?.getItem(ID_KEY) || ''; } catch { return ''; } },
+    set(v) { try { root.localStorage?.setItem(ID_KEY, v); } catch { /* private mode */ } },
+  };
+
+  // ---- Web MIDI ------------------------------------------------------------------
+  // A transport: `candidates()` lists the pedals that may be there ({key, name,
+  // open(onMessage) -> {send(bytes), close()}}); `onChange(fn)` calls fn(key,
+  // 'connected' | 'disconnected') as ports come and go.
+  function webMidiTransport(access, { match = NAME } = {}) {
+    const listeners = [];
+    access.onstatechange = (e) => {
+      const p = e.port;
+      if (!p || !match.test(p.name || '')) return;
+      for (const fn of listeners) fn(p.name, p.state);
+    };
+    return {
+      candidates() {
+        const ins = [...access.inputs.values()].filter((p) => match.test(p.name || '') && p.state !== 'disconnected');
+        const outs = [...access.outputs.values()].filter((p) => match.test(p.name || '') && p.state !== 'disconnected');
+        // An output and the input of the same name are one pedal (two pedals
+        // share a name: pair them in order).
+        const used = new Set();
+        return outs.flatMap((out) => {
+          const inp = ins.find((i) => !used.has(i) && i.name === out.name) ?? ins.find((i) => !used.has(i));
+          if (!inp) return [];
+          used.add(inp);
+          return [{
+            key: out.name, name: out.name,
+            open(onMessage) {
+              inp.onmidimessage = (m) => onMessage(m.data);
+              return {
+                send(bytes) { if (out.state !== 'disconnected') out.send(bytes); },
+                close() { inp.onmidimessage = null; },
+                gone() { return inp.state === 'disconnected' || out.state === 'disconnected'; },
+              };
+            },
+          }];
+        });
+      },
+      onChange(fn) { listeners.push(fn); },
+    };
+  }
+
+  async function midiAccess(env = root) {
+    const a = available(env);
+    if (!a.ok) throw fail(a.reason);
+    try {
+      return await env.navigator.requestMIDIAccess({ sysex: true });
+    } catch (e) {
+      throw fail('no-sysex', e && e.name);
+    }
+  }
+
+  // ---- the pedal ---------------------------------------------------------------------
+  class Pedal {
+    // Find a pedal and connect to it: the one with `uniqueId`, else the last
+    // one (`lastId`, remembered), else the first that answers. Options:
+    // onLeds(colours '#rrggbb'[]), onState('connected' | 'lost' | 'closed', pedal),
+    // onError(e) (an input or a setting the pedal refused), transport (else
+    // Web MIDI), leaseS (the subscription's lease: 10), timeoutMs (a request's:
+    // 1500), reconnect (true), IcapLink (else the page's).
+    static async connect(options = {}) {
+      const link = options.IcapLink ?? root.IcapLink;
+      if (!link?.PedalLink) throw new Error('pedal.js needs IcapLink (sim.bundle.js) first');
+      const transport = options.transport ?? webMidiTransport(await midiAccess(options.env ?? root), options);
+      const pedal = new Pedal(transport, link, options);
+      await pedal._find(options.uniqueId ?? options.lastId ?? storage.get(), !!options.uniqueId);
+      return pedal;
+    }
+
+    constructor(transport, IcapLink, options) {
+      this.transport = transport;
+      this.L = IcapLink;
+      this.onLeds = options.onLeds ?? null;
+      this.onState = options.onState ?? null;
+      this.onError = options.onError ?? ((e) => console.warn('pedal:', e.message));
+      this.leaseS = options.leaseS ?? 10;
+      this.timeoutMs = options.timeoutMs ?? 1500;
+      this.reconnect = options.reconnect ?? true;
+      this.remember = options.remember ?? !options.transport;
+      this.hasScreen = false;
+      this.lcd = { dirty: false };
+      this.state = 'closed';
+      this.info = null;
+      this.board = null;
+      this.uniqueId = '';
+      this.leds = [];
+      this._midiOut = [];
+      this._listeners = new Set();
+      this._conn = null;
+      this._raw = null;            // the PedalLink of this connection
+      this._mode = 'playing';
+      this._screen = null;         // the SHOW in force, put back after a reconnect
+      this._ledsPending = false;
+      this._missed = 0;
+      this._keepAlive = null;
+      this._retry = null;
+      transport.onChange((key, state) => this._portChanged(key, state));
+      // What the editor calls `link` on the simulator: the same calls, kept
+      // across reconnects; subscribe adds a listener to the pedal's one stream.
+      const self = this;
+      this.link = {
+        subscribe(fn) { self._listeners.add(fn); return Promise.resolve(); },
+        unsubscribe(fn) { if (fn) self._listeners.delete(fn); else self._listeners.clear(); return Promise.resolve(); },
+        setMode(mode) { self._mode = mode; return self._call((l) => l.setMode(mode)); },
+        showScreen(s) { self._screen = s; return self._call((l) => l.showScreen(s)); },
+        releaseScreen() { self._screen = null; return self._call((l) => l.releaseScreen()); },
+        readInfo() { return self._call((l) => l.readInfo()).then((i) => { if (i) self.info = i; return i; }); },
+        readBoard() { return self._call((l) => l.readBoard()); },
+        readSettings() { return self._call((l) => l.readSettings()); },
+        writeSettings(s) { return self._call((l) => l.writeSettings(s)); },
+        press(i) { return self._call((l) => l.press(i)); },
+        release(i) { return self._call((l) => l.release(i)); },
+        turn(n) { return self._call((l) => l.turn(n)); },
+        push(d) { return self._call((l) => l.push(d)); },
+        move(j, f) { return self._call((l) => l.move(j, f)); },
+        upload(items) { return self.upload(items); },
+      };
+    }
+
+    get connected() { return this.state === 'connected'; }
+
+    // ---- the simulator's surface ----------------------------------------------------
+    switchDown(i) { this._input((l) => l.press(i)); }
+    switchUp(i) { this._input((l) => l.release(i)); }
+    encoderDown() { this._input((l) => l.push(true)); }
+    encoderUp() { this._input((l) => l.push(false)); }
+    encoderTurn(dir = 1, steps = 1) { this._input((l) => l.turn(dir > 0 ? steps : -steps)); }
+    setExpression(j, f) { this._input((l) => l.move(j, f)); }
+    // MIDI the pedal sent (any port) since the last call, as bytes.
+    takeMidi() { const m = this._midiOut; this._midiOut = []; return m; }
+    // MIDI to the pedal, as if from USB (its page CC, ...).
+    sendMidi(bytes) { if (!this._conn) return false; this._conn.send(bytes); return true; }
+    getLeds() { return this.leds.slice(); }
+    start() {}
+    bootFast() {}
+    stop() { this.close(); }
+
+    // Let the pedal go: back to playing, its screen unlocked, the stream
+    // off; no reconnecting.
+    async close() {
+      this.reconnect = false;
+      clearTimeout(this._retry);
+      const l = this._raw;
+      if (l && this.connected) {
+        try { await l.setMode('playing'); await l.releaseScreen(); await l.unsubscribe(); } catch { /* gone */ }
+      }
+      this._drop('closed');
+    }
+
+    // ---- the rig ------------------------------------------------------------------------
+    // What the pedal holds: {config: the config blob as text (UTF-8, as the
+    // editor's upload makes it), program: bytes}.
+    async readRig() {
+      const l = this._need();
+      const config = new TextDecoder().decode(await l.readConfig());
+      const program = await l.readRules();
+      return { config, program };
+    }
+
+    // Upload the program, then the config (either may be left out; an empty
+    // program clears the pedal's), frame by frame, each waiting for its ACK
+    // (SYSEX.md): a lost answer is asked again, a DATA the pedal didn't
+    // expect resumes where it says. {ok, replies, error}; then `info` is fresh
+    // (the rig's new version: the fingerprint the editor computed).
+    async upload({ program, config } = {}) {
+      const L = this.L;
+      const replies = [];
+      try {
+        const l = this._need();
+        const enc = (x) => (typeof x === 'string' ? new TextEncoder().encode(x) : x);
+        program = enc(program);
+        config = enc(config);
+        if (program?.length) await this._item(l, L.TARGET_RULES, program, replies);
+        else if (program && this.info?.rules?.length) replies.push(await this._ask(l, L.CMD.CLEAR, [L.TARGET_RULES]));
+        if (config?.length) await this._item(l, L.TARGET_CONFIG, config, replies);
+        this.info = await l.readInfo();
+        return { ok: replies.every((r) => r.cmd === L.CMD.ACK), replies };
+      } catch (e) {
+        return { ok: false, replies, error: e.message };
+      }
+    }
+
+    async _item(l, target, bytes, replies) {
+      const { CMD, num, getNum, pack7, crc32 } = this.L;
+      const chunk = this.info?.chunk || 256;
+      const crc = crc32(bytes);
+      const begin = await this._ask(l, CMD.BEGIN, [target, ...num(bytes.length, 5), ...num(crc, 5)]);
+      replies.push(begin);
+      if (begin.cmd !== CMD.ACK) throw new this.L.PedalError(begin.body[0], getNum(begin.body, 1, 5));
+      for (let off = 0; off < bytes.length;) {
+        const r = await this._ask(l, CMD.DATA, [...num(off, 3), ...pack7(bytes.subarray(off, off + chunk))]);
+        if (r.cmd === CMD.NAK && r.body[0] === 3) { off = getNum(r.body, 1, 5); continue; }   // resume there
+        replies.push(r);
+        if (r.cmd !== CMD.ACK) throw new this.L.PedalError(r.body[0], getNum(r.body, 1, 5));
+        off = getNum(r.body, 1, 5);
+      }
+      let commit;
+      try {
+        commit = await this._ask(l, CMD.COMMIT, [], 1);
+      } catch (e) {
+        // Its answer lost: whether it took it shows in what it now holds.
+        const info = await l.readInfo();
+        const held = target === this.L.TARGET_RULES ? info.rules : info.config;
+        if (held.length !== bytes.length || held.crc !== crc) throw e;
+        commit = { cmd: CMD.ACK, seq: -1, body: [0, ...num(bytes.length, 5)] };
+      }
+      replies.push(commit);
+      if (commit.cmd !== CMD.ACK) throw new this.L.PedalError(commit.body[0], getNum(commit.body, 1, 5));
+    }
+
+    // A request, asked again (up to `tries` times) when its answer is lost.
+    async _ask(l, cmd, body, tries = 3) {
+      for (let k = 1; ; k++) {
+        try { return await l.request(cmd, body); } catch (e) { if (k >= tries || l !== this._raw) throw e; }
+      }
+    }
+
+    // ---- connecting -----------------------------------------------------------------
+    _need() {
+      if (!this._raw || !this.connected) throw new Error('the pedal is not connected');
+      return this._raw;
+    }
+
+    // Open each candidate and ask who it is; keep the one wanted.
+    async _find(wanted, only) {
+      const found = [];
+      for (const c of this.transport.candidates()) {
+        const conn = this._open(c);
+        try {
+          const info = await conn.link.readInfo();
+          found.push({ c, conn, info });
+          if (wanted && info.uniqueId === wanted) break;
+        } catch { conn.close(); }
+      }
+      const pick = found.find((f) => f.info.uniqueId === wanted) ?? (only ? null : found[0]);
+      for (const f of found) if (f !== pick) f.conn.close();
+      if (!pick) {
+        if (only && found.length) throw fail('not-found', 'not the pedal asked for');
+        throw this.transport.candidates().length ? fail('no-answer') : fail('not-found');
+      }
+      await this._adopt(pick.conn, pick.info);
+    }
+
+    _open(candidate) {
+      let link = null;
+      const conn = candidate.open((data) => link && link.receive(data));
+      link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs });
+      return { key: candidate.key, link, send: (b) => conn.send(b), close: () => conn.close(), gone: () => conn.gone?.() };
+    }
+
+    async _adopt(conn, info) {
+      this._conn = conn;
+      this._raw = conn.link;
+      this.info = info;
+      this.uniqueId = info.uniqueId;
+      if (this.remember) storage.set(info.uniqueId);
+      try { this.board = await conn.link.readBoard(); } catch { this.board = null; }
+      this.leds = new Array(this.board?.switches?.length ?? 10).fill('#000000');
+      this._midiOut = [];
+      // The lease: the pedal lets go of an editor that goes quiet. Our own
+      // keep-alive (HELLO, every third of it) also notices a pedal gone quiet.
+      await conn.link.subscribe((e) => this._event(e), { leaseS: this.leaseS });
+      clearInterval(conn.link._keepAlive);
+      conn.link._keepAlive = null;
+      if (this._mode !== 'playing') await conn.link.setMode(this._mode);
+      if (this._screen) await conn.link.showScreen(this._screen);
+      this._missed = 0;
+      clearInterval(this._keepAlive);
+      if (this.leaseS > 0) this._keepAlive = setInterval(() => this._alive(), this.leaseS * 1000 / 3);
+      this.state = 'connected';
+      this.onState?.('connected', this);
+    }
+
+    async _alive() {
+      const l = this._raw;
+      try {
+        const info = await l.readInfo();
+        if (l === this._raw) { this.info = info; this._missed = 0; }
+      } catch {
+        if (l === this._raw && ++this._missed >= 2) this._lost();
+      }
+    }
+
+    _drop(state) {
+      clearInterval(this._keepAlive);
+      this._keepAlive = null;
+      if (this._raw) { this._raw.onEvent = null; clearInterval(this._raw._keepAlive); }
+      this._conn?.close();
+      this._conn = null;
+      this._raw = null;
+      const was = this.state;
+      this.state = state;
+      if (was !== state) this.onState?.(state, this);
+    }
+
+    _lost() {
+      if (this.state !== 'connected') return;
+      this._drop('lost');
+      if (this.reconnect) this._scheduleRetry(1000);
+    }
+
+    _portChanged(key, state) {
+      if (state === 'disconnected' && this._conn && (this._conn.key === key || this._conn.gone())) this._lost();
+      else if (state === 'connected' && this.state === 'lost' && this.reconnect) this._scheduleRetry(300);
+    }
+
+    // Look for the same pedal again: soon after its ports come back, and every
+    // few seconds while it's gone (a radio link has no ports to watch).
+    _scheduleRetry(ms) {
+      clearTimeout(this._retry);
+      this._retry = setTimeout(async () => {
+        if (this.state !== 'lost' || !this.reconnect) return;
+        try { await this._find(this.uniqueId, true); } catch { /* not yet */ }
+        if (this.state === 'lost' && this.reconnect) this._scheduleRetry(3000);
+      }, ms);
+    }
+
+    // ---- the stream --------------------------------------------------------------------
+    _event(e) {
+      switch (e.type) {
+        case 'led':
+          if (e.index < this.leds.length && this.leds[e.index] !== e.color) {
+            this.leds[e.index] = e.color;
+            if (!this._ledsPending) {
+              this._ledsPending = true;
+              queueMicrotask(() => { this._ledsPending = false; this.onLeds?.(this.getLeds()); });
+            }
+          }
+          break;
+        case 'midi':
+          if (e.dir === 'out') this._midiOut.push(...e.bytes);
+          break;
+        case 'config':
+          if (this.info && e.rig) { this.info.rig.fingerprint = e.fingerprint; this.info.rig.edited = true; }
+          break;
+      }
+      for (const fn of this._listeners) {
+        try { fn(e); } catch (err) { this.onError(err); }
+      }
+    }
+
+    _input(fn) {
+      if (!this.connected) return;
+      fn(this._raw).catch((e) => this.onError(e));
+    }
+
+    _call(fn) {
+      if (!this.connected) return Promise.reject(new Error('the pedal is not connected'));
+      return fn(this._raw);
+    }
+  }
+
+  Pedal.available = available;
+  Pedal.webMidiTransport = webMidiTransport;
+  Pedal.PedalConnectError = PedalConnectError;
+  Pedal.MESSAGES = MESSAGES;
+  root.IcapPedal = Pedal;
+  if (typeof module !== 'undefined' && module.exports) module.exports = Pedal;
+})(globalThis);

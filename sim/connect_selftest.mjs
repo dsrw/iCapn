@@ -1,0 +1,305 @@
+// Connecting the editor to a pedal, end to end with no hardware: the editor's
+// Pedal (web/editor/app/pedal.js) over its Web MIDI transport, on a fake
+// MIDIAccess whose ports pipe bytes to and from a simulated pedal, and the
+// editor's own sync decision and uploads (connect.nim, check.nim: compiled to
+// JS here, from connect_bridge.nim). Connect, who's there, which rig is newer
+// (a new pedal; after an upload, the same; after an edit in the pedal's
+// menus, the pedal's; the pedal's taken back, the same; edited here, this
+// editor's), the stream (a press sent as INPUT comes back as its switch, its
+// light and its MIDI), editing mode, then unplugging and plugging back in
+// (another pedal in its place isn't taken), and letting go.
+//   node connect_selftest.mjs                 both engines (the emulator, then the host engine)
+//   ICAP_SIM_ENGINE=host node connect_selftest.mjs     one
+// Needs nim, icaptain-sim.uf2, ../build/nemu.wasm and ../build/host.wasm (web/build.sh).
+import { readFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as IcapLink from './pedal-link.mjs';
+import { newCore } from './engine.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const require = createRequire(import.meta.url);
+mkdirSync(join(ROOT, 'build'), { recursive: true });
+const BRIDGE = join(ROOT, 'build/connect_bridge.js');
+execFileSync('nim', ['js', '-d:nodejs', '-d:release', '--hints:off', '--warnings:off', `-o:${BRIDGE}`,
+                     join(HERE, 'connect_bridge.nim')], { stdio: ['ignore', 'ignore', 'inherit'] });
+require(BRIDGE);
+const C = {
+  upload: (doc) => JSON.parse(globalThis.icapConnect.upload(JSON.stringify(doc))),
+  decide: (doc, fp, rig) => JSON.parse(globalThis.icapConnect.decide(JSON.stringify(doc), fp, JSON.stringify(rig))),
+  recordSync: (doc, fp) => JSON.parse(globalThis.icapConnect.recordSync(JSON.stringify(doc), fp)),
+  fromPedal: (blob) => JSON.parse(globalThis.icapConnect.fromPedal(blob)),
+  taken: (p, e, fp, id) => JSON.parse(globalThis.icapConnect.taken(JSON.stringify(p), JSON.stringify(e), fp, id)),
+};
+const Pedal = require('../web/editor/app/pedal.js');
+
+let failed = 0;
+const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name); };
+
+// ---- a fake Web MIDI: ports that pipe to a simulated pedal --------------------------
+const PORT = "iCap'n MIDI Controller";
+class FakePort {
+  constructor(type, name, n) { this.type = type; this.name = name; this.id = `${type}-${n}`; this.state = 'connected'; this.onmidimessage = null; }
+  send(bytes) { if (this.state === 'connected') this.to(Array.from(bytes)); }
+}
+let portCount = 0;
+function fakeAccess() { return { inputs: new Map(), outputs: new Map(), onstatechange: null }; }
+// The pedal's USB: its replies and stream come out of the input port.
+function plugIn(access, core, name = PORT) {
+  const n = portCount++;
+  const inp = new FakePort('input', name, n), out = new FakePort('output', name, n);
+  let muted = false;          // the bytes lost, the ports still there (a radio link out of range)
+  out.to = (bytes) => { if (!muted) core.sendMidi(bytes); };
+  core._reply = (m) => { if (inp.state === 'connected' && !muted) inp.onmidimessage?.({ data: Uint8Array.from(m) }); };
+  const set = (state) => { for (const p of [inp, out]) { p.state = state; access.onstatechange?.({ port: p }); } };
+  access.inputs.set(inp.id, inp);
+  access.outputs.set(out.id, out);
+  return { unplug: () => set('disconnected'), replug: () => set('connected'), mute: (m) => { muted = m; } };
+}
+const envFor = (access) => ({ navigator: { requestMIDIAccess: async () => access }, isSecureContext: true });
+
+// ---- running the pedals: always, between awaits --------------------------------------
+// 10 ms a turn, or (`realtime`) as much as the wall clock moved: the lease
+// and the keep-alive are on the wall clock, the pedal's side on its own.
+const cores = new Set();
+let pumping = true, realtime = false, lastWall = performance.now();
+const step = (core, ms = 10) => { core.runFor({ untilNs: core.clock.nanos + ms * 1e6, maxWallMs: 2000 }); core._readMidi(); };
+(function pump() {
+  const now = performance.now(), ms = realtime ? Math.min(50, now - lastWall) : 10;
+  lastWall = now;
+  for (const c of cores) step(c, ms);
+  if (pumping) setTimeout(pump, realtime ? 2 : 0);
+})();
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+const tick = () => new Promise((r) => setImmediate(r));
+// Wait until `cond`, at most `ms` of the first pedal's time.
+async function until(cond, ms = 3000) {
+  const c = [...cores][0], end = c.clock.nanos + ms * 1e6;
+  while (!cond() && c.clock.nanos < end) await tick();
+  return cond();
+}
+const wait = (ms) => until(() => false, ms);
+
+function boot(engine, opts = {}) {
+  const core = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} }, ...opts }, engine);
+  core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  cores.add(core);
+  return core;
+}
+
+async function scenario(engine) {
+  console.log(`-- ${engine}`);
+  cores.clear();
+  const core = boot(engine);
+  const access = fakeAccess();
+  const usb = plugIn(access, core);
+  const states = [], ledCalls = [], events = [];
+  const pedal = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 20_000,
+    onLeds: (c) => ledCalls.push(c), onState: (s) => states.push(s) });
+  pedal.link.subscribe((e) => events.push(e));
+  const id = engine === 'host' ? 'ICAPHOST' : 'ICAPSIM1';
+  const hex = [...id].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+  check('connects: who it is, its board, its rig', pedal.connected && pedal.info.uniqueId === hex &&
+        pedal.board?.switches?.length === 10 && pedal.info.rig.id === '' && states.join() === 'connected',
+        JSON.stringify({ info: pedal.info, states }));
+  await until(() => ledCalls.length > 0);
+  check('its lights, from the stream', ledCalls.at(-1)?.length === 10, JSON.stringify(ledCalls.at(-1)));
+  check('no screen', pedal.hasScreen === false && pedal.lcd.dirty === false);
+
+  // A new pedal: this rig goes to it, no questions.
+  let doc = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
+  doc.editor = { id: 'rig-1' };
+  let up = C.upload(doc);
+  check('the editor makes an upload', up.error === '' && up.program.length > 0, up.error);
+  let d = C.decide(doc, up.fingerprint, pedal.info.rig);
+  check('a fresh pedal: a new pedal', d.case === 'SC_FACTORY', JSON.stringify(d));
+  let r = await pedal.upload({ program: Uint8Array.from(up.program), config: up.config });
+  check('uploaded, frame by frame', r.ok && r.replies.length > 4, JSON.stringify(r).slice(0, 300));
+  check('the pedal\'s version is the fingerprint the editor computed', pedal.info.rig.id === 'rig-1' &&
+        pedal.info.rig.version === up.fingerprint && pedal.info.rig.fingerprint === up.fingerprint &&
+        !pedal.info.rig.edited, JSON.stringify(pedal.info.rig) + ' ' + up.fingerprint);
+  doc = C.recordSync(doc, up.fingerprint);
+  d = C.decide(doc, up.fingerprint, pedal.info.rig);
+  check('then: the same', d.case === 'SC_SAME', JSON.stringify(d));
+
+  // A press sent as INPUT: the switch, its light, its MIDI.
+  await wait(300);
+  pedal.takeMidi();
+  events.length = 0;
+  const ledsBefore = pedal.getLeds()[3];
+  pedal.switchDown(3); await wait(80); pedal.switchUp(3);
+  await until(() => events.some((e) => e.type === 'led' && e.index === 3) && events.some((e) => e.type === 'midi'), 2000);
+  const sent = pedal.takeMidi();
+  check('a press from the editor: the switch comes back', events.some((e) => e.type === 'switch' && e.index === 3 && e.down && e.driven));
+  check('...its light', pedal.getLeds()[3] !== ledsBefore && ledCalls.at(-1)[3] === pedal.getLeds()[3],
+        `${ledsBefore} -> ${pedal.getLeds()[3]}`);
+  check('...and the MIDI it sent (takeMidi)', sent.length >= 3 && sent.some((b, k) => k % 3 === 1 && b === 72), JSON.stringify(sent));
+  check('the switch on the pedal itself too', (core.switchDown(1), await wait(80), core.switchUp(1), await until(() => events.some((e) => e.type === 'switch' && e.index === 1 && !e.driven))));
+
+  // Editing: inputs reported, not played.
+  await pedal.link.setMode('editing');
+  await wait(100);
+  events.length = 0;
+  pedal.takeMidi();
+  pedal.switchDown(3); await wait(80); pedal.switchUp(3); await wait(300);
+  check('editing: a press is reported, not played', events.filter((e) => e.type === 'switch').length === 2 &&
+        !events.some((e) => e.type === 'midi' || e.type === 'led') && pedal.takeMidi().length === 0, JSON.stringify(events));
+  await pedal.link.setMode('playing');
+
+  // An edit in the pedal's menus (driven from here: hold the encoder for
+  // setup, then into the controls and change a setting): the pedal's is newer.
+  events.length = 0;
+  const pushes = async (n) => { for (let k = 0; k < n; k++) { pedal.encoderDown(); await wait(100); pedal.encoderUp(); await wait(300); } };
+  pedal.encoderDown(); await wait(1700); pedal.encoderUp(); await wait(400);
+  await pushes(2);
+  pedal.encoderTurn(1, 1); await wait(300);
+  await pushes(1);
+  pedal.encoderTurn(1, 1); await wait(300);
+  await pushes(1);
+  const edited = await until(() => events.some((e) => e.type === 'config' && e.rig), 3000);
+  check('an edit on the pedal comes back as a config event', edited, JSON.stringify(events.filter((e) => e.type !== 'led')));
+  const info = await pedal.link.readInfo();
+  check('...and INFO says edited', info.rig.edited && info.rig.version === up.fingerprint && info.rig.fingerprint !== up.fingerprint,
+        JSON.stringify(info.rig));
+  d = C.decide(doc, up.fingerprint, info.rig);
+  check('the pedal\'s is newer', d.case === 'SC_PEDAL_NEWER' && d.choices.map((c) => c.label).join() === 'Keep the newer,Keep the older,Rename',
+        JSON.stringify(d));
+  // Home again, as the editor puts it (SHOW, then released).
+  await pedal.link.showScreen({ screen: 'home' });
+  await pedal.link.releaseScreen();
+
+  // Keep the newer: the pedal's rig read back, taken, and sent straight back.
+  const rig = await pedal.readRig();
+  const back = C.fromPedal(rig.config);
+  check('the pedal\'s rig read back as a document', back.error === '' && back.doc.editor?.id === 'rig-1' &&
+        back.doc.name === doc.name, back.error);
+  const taken = C.taken(back.doc, doc, info.rig.fingerprint, 'unused');
+  check('taken: the same id, the history and this sync', taken.editor.id === 'rig-1' &&
+        taken.editor.synced.join() === [up.fingerprint, info.rig.fingerprint].join(), JSON.stringify(taken.editor));
+  const up2 = C.upload(taken);
+  r = await pedal.upload({ program: Uint8Array.from(up2.program), config: up2.config });
+  doc = C.recordSync(taken, up2.fingerprint);
+  check('sent back: the same', r.ok && C.decide(doc, up2.fingerprint, pedal.info.rig).case === 'SC_SAME',
+        JSON.stringify(pedal.info.rig) + ' ' + up2.fingerprint);
+  // Changed here (renamed): this editor's is newer.
+  const doc3 = { ...doc, name: 'Renamed here' };
+  const up3 = C.upload(doc3);
+  d = C.decide(doc3, up3.fingerprint, pedal.info.rig);
+  check('changed here: this editor\'s is newer', d.case === 'SC_EDITOR_NEWER', JSON.stringify(d));
+  check('another rig on the pedal: different rigs',
+        C.decide({ ...doc3, editor: { id: 'rig-2' } }, up3.fingerprint, pedal.info.rig).case === 'SC_DIFFERENT');
+
+  // Unplugged and plugged back in: it reconnects by itself, mode and all.
+  await pedal.link.setMode('editing');
+  states.length = 0;
+  usb.unplug();
+  check('unplugged: lost', pedal.state === 'lost' && states.join() === 'lost', states.join());
+  pedal.switchDown(3);                        // (nothing to send it to: dropped quietly)
+  await wait(500);
+  // Another pedal in its place isn't taken.
+  if (engine === 'host') {
+    const other = boot('host', { uniqueId: [...'OTHERPED'].map((c) => c.charCodeAt(0)) });
+    const usb2 = plugIn(access, other);
+    usb2.replug();
+    await until(() => false, 1500);
+    await new Promise((res) => setTimeout(res, 600));
+    check('another pedal plugged in: not taken', pedal.state === 'lost' && states.join() === 'lost', states.join());
+    usb2.unplug();
+    cores.delete(other);
+  }
+  usb.replug();
+  const t0 = Date.now();
+  while (pedal.state !== 'connected' && Date.now() - t0 < 10_000) await new Promise((res) => setTimeout(res, 20));
+  check('plugged back in: connected again, the same pedal', pedal.state === 'connected' && states.join() === 'lost,connected' &&
+        pedal.uniqueId === hex, states.join());
+  check('...still editing', (await pedal.link.readInfo()).mode === 'editing');
+  await pedal.link.setMode('playing');
+  events.length = 0;
+  pedal.takeMidi();
+  pedal.switchDown(3); await wait(80); pedal.switchUp(3);
+  await until(() => pedal.takeMidi().length > 0 || events.some((e) => e.type === 'midi'), 2000);
+  check('...and the stream again', events.some((e) => e.type === 'switch' && e.index === 3) && events.some((e) => e.type === 'midi'),
+        JSON.stringify(events));
+
+  // Letting go: playing, unlocked, no stream; it stays gone.
+  await pedal.link.showScreen({ screen: 'home' });
+  await pedal.close();
+  check('let go', pedal.state === 'closed' && states.at(-1) === 'closed');
+  events.length = 0;
+  core.switchDown(3); await wait(80); core.switchUp(3); await wait(300);
+  check('...quiet after', events.length === 0);
+  const probe = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 20_000 });
+  check('...and left playing, unlocked, unsubscribed', probe.info.mode === 'playing' && !probe.info.locked && !probe.info.subscribed,
+        JSON.stringify(probe.info));
+  await probe.close();
+}
+
+// The lease, in real time: the keep-alive holds it, and a pedal gone quiet
+// with its ports still there (a radio link) is noticed and found again.
+async function lease(engine) {
+  console.log(`-- the lease (${engine})`);
+  cores.clear();
+  const core = boot(engine);
+  realtime = true;
+  const access = fakeAccess();
+  const usb = plugIn(access, core);
+  const states = [];
+  const pedal = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 2, timeoutMs: 400,
+                                      onState: (s) => states.push(s) });
+  await sleep(4500);
+  check('the keep-alive holds the lease', pedal.connected && pedal.info.subscribed && states.join() === 'connected',
+        JSON.stringify({ states, sub: pedal.info.subscribed }));
+  usb.mute(true);
+  const t0 = Date.now();
+  while (pedal.state !== 'lost' && Date.now() - t0 < 5000) await sleep(20);
+  check('gone quiet: lost', pedal.state === 'lost', states.join());
+  await sleep(2500);
+  const saved = core._reply;               // (asked straight, around the muted ports)
+  const l = new IcapLink.PedalLink((b) => core.sendMidi(b), { timeoutMs: 0 });
+  core._reply = (m) => l.receive(m);
+  check('...and the pedal let go of the editor', !(await l.readInfo()).subscribed);
+  core._reply = saved;
+  usb.mute(false);
+  const t1 = Date.now();
+  while (pedal.state !== 'connected' && Date.now() - t1 < 8000) await sleep(20);
+  check('heard again: connected', pedal.state === 'connected' && states.join() === 'connected,lost,connected', states.join());
+  await pedal.close();
+  realtime = false;
+}
+
+async function errors() {
+  console.log('-- errors');
+  const why = (env) => Pedal.available(env).reason;
+  check('no Web MIDI (Safari)', why({ navigator: {} }) === 'no-webmidi' && /Chrome or Edge/.test(Pedal.MESSAGES['no-webmidi']));
+  check('not a secure page', why({ navigator: { requestMIDIAccess() {} }, isSecureContext: false }) === 'insecure');
+  const reason = async (opts) => { try { await Pedal.connect({ IcapLink, ...opts }); return 'connected'; } catch (e) { return e.reason ?? e.message; } };
+  check('SysEx refused', await reason({ env: { navigator: { requestMIDIAccess: async () => { throw Object.assign(new Error('no'), { name: 'NotAllowedError' }); } } } }) === 'no-sysex');
+  check('no pedal plugged in', await reason({ env: envFor(fakeAccess()) }) === 'not-found');
+  const silent = fakeAccess();
+  const p = new FakePort('output', PORT, 99);
+  p.to = () => {};
+  silent.outputs.set(p.id, p);
+  silent.inputs.set('i', new FakePort('input', PORT, 99));
+  check('a pedal that doesn\'t answer', await reason({ env: envFor(silent), timeoutMs: 100 }) === 'no-answer');
+  const other = fakeAccess();
+  const o = new FakePort('output', 'Some Synth', 98);
+  o.to = () => {};
+  other.outputs.set(o.id, o);
+  check('other MIDI devices aren\'t pedals', await reason({ env: envFor(other) }) === 'not-found');
+}
+
+const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
+try {
+  await errors();
+  for (const e of engines) await scenario(e);
+  await lease(engines.includes('host') ? 'host' : engines[0]);
+} catch (e) {
+  failed++;
+  console.log('FAIL', e.stack);
+}
+pumping = false;
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);
