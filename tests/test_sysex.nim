@@ -141,10 +141,27 @@ suite "sysex receiver":
     for k in 3 ..< frames.len - 1: discard rx.handle(frames[k], 0)
     check rx.handle(frames[^1], 0).action == RA_COMMIT
 
+  test "a garbled frame is NAKed to be sent again; sent again, it carries on":
+    var rx = rx_for_test()
+    let frames = host_frames(TARGET_RULES, item(300))
+    discard rx.handle(frames[0], 0)
+    var bad = frames[1]
+    bad[12] = bad[12] xor 1                  # a bit flipped on the way
+    let f = reply_frame(rx.handle(bad, 0).reply)
+    check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_CHECK)) and f.seq == frames[1][5]
+    check reply_frame(rx.handle(frames[1], 0).reply).cmd == CMD_ACK
+    for k in 2 ..< frames.len - 1: discard rx.handle(frames[k], 0)
+    check rx.handle(frames[^1], 0).action == RA_COMMIT
+    var cut = frames[2]
+    cut.delete(9)                            # a byte lost
+    check reply_frame(rx.handle(cut, 0).reply).body[0] == uint8(ord(SE_CHECK))
+
   test "a corrupted item fails its CRC and stores nothing":
     var rx = rx_for_test()
-    var frames = host_frames(TARGET_RULES, item(300))
-    frames[1][12] = frames[1][12] xor 1      # flip a bit in the first chunk
+    var wrong = item(300)
+    wrong[5] = wrong[5] xor 1                # whole frames, each good, of the wrong bytes
+    var frames = host_frames(TARGET_RULES, wrong)
+    frames[0] = host_frames(TARGET_RULES, item(300))[0]
     var last: RxOut
     for fr in frames: last = rx.handle(fr, 0)
     check last.action == RA_NONE

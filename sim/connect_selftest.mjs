@@ -48,16 +48,51 @@ class FakePort {
 let portCount = 0;
 function fakeAccess() { return { inputs: new Map(), outputs: new Map(), onstatechange: null }; }
 // The pedal's USB: its replies and stream come out of the input port.
+// A bad cable (`noise`): each frame, either way, may be lost (`drop`), have a
+// bit flipped (`flip`) or lose a byte (`cut`); a seeded RNG, so it's the same
+// each run. `stats` counts what it did.
+function mulberry(seed) { return () => { seed = (seed + 0x6d2b79f5) | 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function plugIn(access, core, name = PORT) {
   const n = portCount++;
   const inp = new FakePort('input', name, n), out = new FakePort('output', name, n);
   let muted = false;          // the bytes lost, the ports still there (a radio link out of range)
-  out.to = (bytes) => { if (!muted) core.sendMidi(bytes); };
-  core._reply = (m) => { if (inp.state === 'connected' && !muted) inp.onmidimessage?.({ data: Uint8Array.from(m) }); };
+  let noise = null;
+  const stats = { dropped: 0, flipped: 0, cut: 0 };
+  const rnd = mulberry(7);
+  const noisy = (m) => {
+    if (!noise) return m;
+    const r = rnd();
+    if (r < noise.drop) { stats.dropped++; return null; }
+    if (r < noise.drop + noise.flip && m.length > 8) {
+      m = Array.from(m); const k = 4 + Math.floor(rnd() * (m.length - 5)); m[k] ^= 1 << Math.floor(rnd() * 7); stats.flipped++; return m;
+    }
+    if (r < noise.drop + noise.flip + (noise.cut ?? 0) && m.length > 8) {
+      m = Array.from(m); m.splice(4 + Math.floor(rnd() * (m.length - 5)), 1); stats.cut++; return m;
+    }
+    return m;
+  };
+  out.to = (bytes) => {
+    if (muted) return;
+    for (let i = 0; i < bytes.length;) {          // each frame on its own
+      let j = bytes.indexOf(0xf7, i);
+      j = j < 0 ? bytes.length : j + 1;
+      const m = noisy(bytes.slice(i, j));
+      if (m) core.sendMidi(m);
+      i = j;
+    }
+  };
+  let garble = 0;             // the next stream frames to garble
+  core._reply = (m) => {
+    if (inp.state !== 'connected' || muted) return;
+    let x = noisy(m);
+    if (x && garble > 0 && x[4] === IcapLink.CMD.EVENT) { x = Array.from(x); x[7] ^= 0x10; garble--; }
+    if (x) inp.onmidimessage?.({ data: Uint8Array.from(x) });
+  };
   const set = (state) => { for (const p of [inp, out]) { p.state = state; access.onstatechange?.({ port: p }); } };
   access.inputs.set(inp.id, inp);
   access.outputs.set(out.id, out);
-  return { unplug: () => set('disconnected'), replug: () => set('connected'), mute: (m) => { muted = m; } };
+  return { unplug: () => set('disconnected'), replug: () => set('connected'), mute: (m) => { muted = m; },
+           noise: (x) => { noise = x; }, garbleEvents: (n) => { garble = n; }, stats };
 }
 const envFor = (access) => ({ navigator: { requestMIDIAccess: async () => access }, isSecureContext: true });
 
@@ -278,6 +313,70 @@ async function lease(engine) {
   realtime = false;
 }
 
+// A bad cable: frames lost, garbled and cut both ways. Everything still gets
+// there, once (a resent command is answered, not redone), and the stream
+// catches up; a dead one says so.
+async function badCable(engine) {
+  console.log(`-- a bad cable (${engine})`);
+  cores.clear();
+  const core = boot(engine);
+  realtime = true;
+  const access = fakeAccess();
+  const usb = plugIn(access, core);
+  const errs = [], events = [];
+  const pedal = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 300, tries: 10,
+                                      onError: (e) => errs.push(e.message) });
+  pedal.link.subscribe((e) => events.push(e));
+  const doc = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
+  doc.editor = { id: 'rig-noise' };
+  const up = C.upload(doc);
+  // One press with a good cable: what a press sends.
+  await sleep(300);
+  core.takeMidi();
+  pedal.switchDown(3); await sleep(150); pedal.switchUp(3); await sleep(400);
+  const once = core.takeMidi().length;
+  usb.noise({ drop: 0.08, flip: 0.08, cut: 0.04 });
+  const r = await pedal.upload({ program: Uint8Array.from(up.program), config: up.config });
+  const info = await pedal.link.readInfo();
+  check('an upload over a bad cable gets there whole', r.ok && info.rig.fingerprint === up.fingerprint && info.rig.id === 'rig-noise',
+        JSON.stringify({ ok: r.ok, error: r.error, rig: info.rig, want: up.fingerprint, stats: usb.stats }));
+  await pedal.link.writeSettings({ brightness: 37 });
+  check('...a setting', (await pedal.link.readSettings()).brightness === 37);
+  core.takeMidi();
+  for (let k = 0; k < 6; k++) { pedal.switchDown(3); await sleep(150); pedal.switchUp(3); await sleep(150); }
+  await sleep(1500);
+  const sent = core.takeMidi().length;
+  check('...presses, each once (a resent one is answered, not pressed again)', once > 0 && sent === 6 * once,
+        JSON.stringify({ once, sent, stats: usb.stats, errs }));
+  const rig = await pedal.readRig();
+  check('...and reading the rig back', C.fromPedal(rig.config).error === '' && rig.config.length > 100);
+  check('the cable really was bad', usb.stats.dropped > 3 && usb.stats.flipped > 3 && usb.stats.cut > 0, JSON.stringify(usb.stats));
+  usb.noise(null);
+  await pedal.link.writeSettings({ brightness: 100 });   // (so the pedal's lights are what it streams)
+  await sleep(500);
+  events.length = 0;
+  usb.garbleEvents(2);                         // the press's lights, garbled on the way
+  pedal.switchDown(3); await sleep(150); pedal.switchUp(3);
+  await sleep(800);
+  const same = () => JSON.stringify(pedal.getLeds()) === JSON.stringify(core.getLeds());
+  check('a garbled stream frame is seen as a gap, and the stream caught up', events.some((e) => e.type === 'gap') && same(),
+        JSON.stringify({ types: [...new Set(events.map((e) => e.type))], mine: pedal.getLeds(), its: core.getLeds() }));
+  events.length = 0;
+  pedal.switchDown(3); await sleep(150); pedal.switchUp(3);
+  await sleep(600);
+  check('...and carries on after', events.some((e) => e.type === 'led') && events.some((e) => e.type === 'switch') && same());
+  check('no errors meanwhile', errs.length === 0, errs.join(' | '));
+  // A dead one: said so, not silently wrong.
+  usb.noise({ drop: 1, flip: 0 });
+  pedal.switchDown(3);
+  const t0 = Date.now();
+  while (!errs.length && Date.now() - t0 < 8000) await sleep(20);
+  check('a dead cable: "check the cable"', errs.some((m) => /Check the cable/.test(m)), errs.join(' | '));
+  usb.noise(null);
+  await pedal.close();
+  realtime = false;
+}
+
 async function errors() {
   console.log('-- errors');
   const why = (env) => Pedal.available(env).reason;
@@ -303,6 +402,7 @@ const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['
 try {
   await errors();
   for (const e of engines) await scenario(e);
+  await badCable(engines.includes('host') ? 'host' : engines[0]);
   await lease(engines.includes('host') ? 'host' : engines[0]);
 } catch (e) {
   failed++;

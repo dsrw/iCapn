@@ -2,15 +2,20 @@
 ## as 7-bit groups, and building/parsing frames. Pure; the device, the host
 ## tests and (ported to JS) the web editor all speak exactly this.
 ##
-##   F0 7D 49 43 <cmd> <seq> <body...> F7
+##   F0 7D 49 43 <cmd> <seq> <body...> <check> F7
+##
+## <check> is the CRC-32 of cmd, seq and body, as 5 7-bit groups: every
+## frame, both ways, so a garbled one is told from a good one (SYSEX.md).
 ##
 ## 7D is MIDI's non-commercial/educational ID: fine for development, but a
 ## shipping product needs its own manufacturer ID. "IC" after it keeps us
 ## apart from other 7D users.
 
+import ../dfu/crc32
+
 const
   SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 3
+  ProtocolVersion* = 4           ## 4: every frame carries a check
   MaxFrame* = 600              ## longest frame the device accepts, F0..F7
   ChunkBytes* = 256            ## data bytes per DATA frame (before packing)
 
@@ -79,6 +84,12 @@ type
     SE_STORE = 7               ## couldn't store it
     SE_TARGET = 8              ## unknown target
     SE_SHORT = 9               ## COMMIT before all the bytes arrived
+    SE_CHECK = 10              ## the frame's check didn't match: garbled on the way, send it again
+
+  Decoded* = enum
+    DC_OK                      ## ours, and whole
+    DC_NOT_OURS                ## not ours (or not SysEx): ignore it
+    DC_BAD                     ## ours, but garbled (the check, a byte, too short)
 
   Frame* = object
     cmd*: uint8
@@ -115,25 +126,39 @@ proc get_num*(src: openArray[uint8], at, groups: int): uint32 =
   for k in 0 ..< groups:
     result = result or (uint32(src[at + k] and 0x7F) shl (7 * k))
 
+const CheckLen* = 5             ## the check's 7-bit groups
+
+proc frame_check*(msg: openArray[uint8], first, last: int): uint32 =
+  ## The check over msg[first..last] (cmd, seq and body).
+  crc32(msg.to_open_array(first, last))
+
 proc encode*(f: Frame): seq[uint8] =
   result = @[0xF0'u8]
   result.add SysexId
   result.add(f.cmd and 0x7F)
   result.add(f.seq and 0x7F)
   for b in f.body: result.add(b and 0x7F)
+  result.put_num(frame_check(result, 4, result.len - 1), CheckLen)
   result.add 0xF7
 
-proc decode*(msg: openArray[uint8], f: var Frame): bool =
-  ## A whole F0..F7 message -> frame. False if it isn't ours or is malformed.
-  if msg.len < 7 or msg[0] != 0xF0 or msg[^1] != 0xF7: return false
+proc decode_frame*(msg: openArray[uint8], f: var Frame): Decoded =
+  ## A whole F0..F7 message -> frame, its check checked.
+  if msg.len < 6 or msg[0] != 0xF0 or msg[^1] != 0xF7: return DC_NOT_OURS
   for k in 0 ..< SysexId.len:
-    if msg[1 + k] != SysexId[k]: return false
+    if msg[1 + k] != SysexId[k]: return DC_NOT_OURS
   for k in 1 ..< msg.len - 1:
-    if (msg[k] and 0x80) != 0: return false
+    if (msg[k] and 0x80) != 0: return DC_BAD
+  if msg.len < 6 + CheckLen + 1: return DC_BAD
+  let at = msg.len - 1 - CheckLen
+  if get_num(msg, at, CheckLen) != frame_check(msg, 4, at - 1): return DC_BAD
   f.cmd = msg[4]
   f.seq = msg[5]
-  f.body = @(msg.to_open_array(6, msg.len - 2))
-  true
+  f.body = @(msg.to_open_array(6, at - 1))
+  DC_OK
+
+proc decode*(msg: openArray[uint8], f: var Frame): bool =
+  ## A whole F0..F7 message -> frame. False if it isn't ours or is garbled.
+  decode_frame(msg, f) == DC_OK
 
 # --- the assembler: raw MIDI bytes -> whole SysEx messages ------------------------
 

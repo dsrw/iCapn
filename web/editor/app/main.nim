@@ -119,11 +119,11 @@ proc clear_dirty(s: JsSim) {.importjs: "#.lcd.dirty = false".}
 proc take_midi(s: JsSim): seq[int] {.importjs: "#.takeMidi()".}
 proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
 proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
-  importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch(() => {}))(#, #, #, #)".}
-proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch(() => {}))(#)".}
+  importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch((e) => s.onError && s.onError(e)))(#, #, #, #)".}
+proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch((e) => s.onError && s.onError(e)))(#)".}
 proc link_full_brightness(s: JsSim) {.
   importjs: "((s) => s.link && s.link.writeSettings({brightness: 100}).catch(() => {}))(#)".}
-proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch(() => {}))(#, #)".}
+proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch((e) => s.onError && s.onError(e)))(#, #)".}
 proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
   importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.type === 'switch' || e.type === 'push' ? +!!e.down : e.type === 'config' ? (e.rig ? 1 : 0) + (e.settings ? 2 : 0) : e.type === 'jack' ? (e.position ?? 0) : (e.value ?? 0))).catch(() => {}))(#, #)".}
 proc upload(s: JsSim, program: seq[int], config: cstring, done: proc (ok: bool)) {.
@@ -143,8 +143,8 @@ proc have_pedal_js(): bool {.importjs: "(typeof IcapPedal !== 'undefined' && typ
 proc pedal_unavailable(): cstring {.
   importjs: "((a) => a.ok ? '' : a.reason === 'no-webmidi' ? 'Connecting needs Chrome or Edge' : a.reason === 'insecure' ? 'Connecting needs the editor over https' : a.message)(IcapPedal.available())".}
 proc connect_pedal(on_leds: proc (cols: seq[cstring]), on_state: proc (state: cstring, p: JsSim),
-                   done: proc (reason: cstring)) {.
-  importjs: "((ol, os, d) => IcapPedal.connect({onLeds: (c) => ol(c), onState: (s, p) => os(s, p)}).then(() => d(''), (e) => d((e && e.reason) || 'error')))(#, #, #)".}
+                   on_error: proc (words: cstring), done: proc (reason: cstring)) {.
+  importjs: "((ol, os, oe, d) => IcapPedal.connect({onLeds: (c) => ol(c), onState: (s, p) => os(s, p), onError: (e) => oe(String((e && e.message) || e))}).then(() => d(''), (e) => d((e && e.reason) || 'error')))(#, #, #, #)".}
 proc pedal_rig_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify((p.info && p.info.rig) || {}))(#)".}
 proc pedal_board_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.board || {}))(#)".}
 proc pedal_leds(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
@@ -153,7 +153,7 @@ proc read_rig(p: JsSim, done: proc (config: cstring, ok: bool)) {.
 proc read_settings(p: JsSim, done: proc (json: cstring)) {.
   importjs: "((p, d) => p.link.readSettings().then((s) => d(JSON.stringify(s)), () => d('')))(#, #)".}
 proc write_setting(p: JsSim, key: cstring, v: int) {.
-  importjs: "((p, k, v) => p.link.writeSettings({[k]: v}).catch(() => {}))(#, #, #)".}
+  importjs: "((p, k, v) => p.link.writeSettings({[k]: v}).catch((e) => p.onError(e)))(#, #, #)".}
 proc midi_allowed(done: proc (ok: bool)) {.
   importjs: "((d) => { try { navigator.permissions.query({name: 'midi', sysex: true}).then((r) => d(r.state === 'granted'), () => d(false)); } catch (e) { d(false); } })(#)".}
 
@@ -578,7 +578,7 @@ proc send_to_pedal() =
       if doc.rig_id == id:
         doc.record_sync fp
         storage_set(cstring(RigKey & doc.rig_id), cstring(doc.pretty))
-    elif pedal_state == "connected": say("The pedal didn't take the change. It's sent again with the next one.")
+    elif pedal_state == "connected": say("The change didn't reach the pedal. Check the cable: it goes again with the next change.")
     if pedal_again:
       pedal_again = false
       send_to_pedal()
@@ -1573,6 +1573,10 @@ proc connect_now(asked: bool) =
         any = true
     if any: redraw(),
     pedal_changed,
+    proc (words: cstring) =                  # an input, a setting or a screen it didn't get
+      if pedal != nil and pedal_state == "connected":
+        say($words)
+        redraw(),
     proc (reason: cstring) =
       if $reason == "": return
       if pedal_state == "connecting": pedal_state = ""

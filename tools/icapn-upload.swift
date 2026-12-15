@@ -69,8 +69,21 @@ func crc32(_ data: [UInt8]) -> UInt32 {
   return ~c
 }
 
+/// A frame (SYSEX.md, v4): F0 7D 49 43 cmd seq body check F7, the check the
+/// CRC-32 of cmd, seq and body.
 func frame(_ cmd: UInt8, _ seq: UInt8, _ body: [UInt8] = []) -> [UInt8] {
-  [0xF0] + sysexId + [cmd, seq & 0x7F] + body + [0xF7]
+  let inner = [cmd, seq & 0x7F] + body
+  return [0xF0] + sysexId + inner + num(crc32(inner), 5) + [0xF7]
+}
+
+/// A frame from the pedal with its check checked and taken off (so the
+/// body ends before F7, as it did before v4); nil if it came garbled.
+func verified(_ m: [UInt8]) -> [UInt8]? {
+  guard m.count >= 12 else { return nil }
+  let at = m.count - 6
+  let inner = Array(m[4..<at])
+  guard getNum(m, at, 5) == crc32(inner) else { return nil }
+  return [0xF0] + sysexId + inner + [0xF7]
 }
 
 // --- MIDI ------------------------------------------------------------------------
@@ -111,7 +124,7 @@ MIDIInputPortCreateWithBlock(client, "in" as CFString, &inPort) { list, _ in
       if b == 0xF0 { partial = [b] } else if !partial.isEmpty {
         partial.append(b)
         if b == 0xF7 {
-          if partial.count >= 7 && Array(partial[1...3]) == sysexId { replies.append(partial) }
+          if partial.count >= 7 && Array(partial[1...3]) == sysexId, let f = verified(partial) { replies.append(f) }
           partial = []
         }
       }
@@ -133,18 +146,21 @@ func send(_ bytes: [UInt8]) {
   MIDISend(outPort, dest, pl)
 }
 
-/// Send a frame and wait for the reply with the same seq.
+/// Send a frame and wait for the reply with the same seq. Sent again, as it
+/// was, when no answer comes (or one comes garbled) or the pedal says it got
+/// it garbled (NAK 10): the pedal answers a resent command, it doesn't redo it.
 func request(_ f: [UInt8], timeout: Double = 1.0, tries: Int = 4) -> [UInt8]? {
   let seq = f[5]
   for _ in 0..<tries {
     send(f)
     let until = Date().addingTimeInterval(timeout)
-    while Date() < until {
+    waiting: while Date() < until {
       RunLoop.current.run(until: Date().addingTimeInterval(0.005))
       lock.lock()
       if let i = replies.firstIndex(where: { $0[5] == seq }) {
         let r = replies.remove(at: i)
         lock.unlock()
+        if r[4] == 0x42 && r.count > 6 && r[6] == 10 { break waiting }   // garbled on the way: again
         return r
       }
       lock.unlock()
@@ -155,7 +171,7 @@ func request(_ f: [UInt8], timeout: Double = 1.0, tries: Int = 4) -> [UInt8]? {
 
 let errors = [1: "malformed frame", 2: "CRC mismatch", 3: "wrong offset", 4: "too large",
               5: "no upload in progress", 6: "failed validation", 7: "couldn't store",
-              8: "unknown target", 9: "incomplete"]
+              8: "unknown target", 9: "incomplete", 10: "garbled on the way"]
 
 func describe(_ r: [UInt8]?) -> String {
   guard let r = r else { return "no reply" }
@@ -167,7 +183,7 @@ func describe(_ r: [UInt8]?) -> String {
   }
 }
 
-var seq: UInt8 = 0
+var seq = UInt8.random(in: 0...127)   // a new seq for each request (not 0 each run)
 func nextSeq() -> UInt8 { seq = (seq + 1) & 0x7F; return seq }
 
 func hello() {

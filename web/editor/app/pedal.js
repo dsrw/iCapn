@@ -130,6 +130,7 @@
       this.onError = options.onError ?? ((e) => console.warn('pedal:', e.message));
       this.leaseS = options.leaseS ?? 10;
       this.timeoutMs = options.timeoutMs ?? 1500;
+      this.tries = options.tries ?? 4;           // a request's sends before it fails (the link's)
       this.reconnect = options.reconnect ?? true;
       this.remember = options.remember ?? !options.transport;
       this.hasScreen = false;
@@ -266,7 +267,7 @@
     // A request, asked again (up to `tries` times) when its answer is lost.
     async _ask(l, cmd, body, tries = 3) {
       for (let k = 1; ; k++) {
-        try { return await l.request(cmd, body); } catch (e) { if (k >= tries || l !== this._raw) throw e; }
+        try { return await l.request(cmd, body); } catch (e) { if (k >= tries || e.lost || l !== this._raw) throw e; }
       }
     }
 
@@ -299,7 +300,7 @@
     _open(candidate) {
       let link = null;
       const conn = candidate.open((data) => link && link.receive(data));
-      link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs });
+      link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs, tries: this.tries });
       return { key: candidate.key, link, send: (b) => conn.send(b), close: () => conn.close(), gone: () => conn.gone?.() };
     }
 
@@ -388,15 +389,45 @@
         case 'config':
           if (this.info && e.rig) { this.info.rig.fingerprint = e.fingerprint; this.info.rig.edited = true; }
           break;
+        case 'gap':
+          this._resync();
+          break;
       }
       for (const fn of this._listeners) {
         try { fn(e); } catch (err) { this.onError(err); }
       }
     }
 
+    // Stream frames went missing (or came garbled): subscribe again, and the
+    // pedal sends every light, jack, the page and the program's memories as
+    // they are. (Switches and MIDI in the gap are gone: they were moments.)
+    _resync() {
+      if (!this.connected) return;
+      if (this._resyncing) { this._resyncAgain = true; return; }   // (its first frame lost too)
+      this._resyncing = true;
+      const l = this._raw;
+      setTimeout(async () => {
+        try {
+          do {
+            this._resyncAgain = false;
+            if (l !== this._raw) break;
+            await l.subscribe((e) => this._event(e), { leaseS: this.leaseS });
+            clearInterval(l._keepAlive);
+            l._keepAlive = null;
+          } while (this._resyncAgain);
+        } catch (e) { this.onError(e); }
+        this._resyncing = false;
+      }, 50);
+    }
+
+    // Inputs go one after another, each once it's answered: one sent again
+    // (its answer lost) can't land after the next (a release before its press).
     _input(fn) {
       if (!this.connected) return;
-      fn(this._raw).catch((e) => this.onError(e));
+      const l = this._raw;
+      this._inputs = (this._inputs ?? Promise.resolve())
+        .then(() => (l === this._raw ? fn(l) : undefined))
+        .catch((e) => this.onError(e));
     }
 
     _call(fn) {

@@ -218,6 +218,18 @@ procs work on it unchanged.
 - `await pedal.readRig()` returns `{config, program}`: the config blob as
   text, ready for `doc_from_pedal`.
 
+**A bad link.** Every frame carries a check (SysEx protocol 4: SYSEX.md, "A
+link that loses or garbles frames"). The link sends a request again, the same
+frame, when its answer is lost or garbled or the pedal says NAK 10, up to
+`tries` (4) times, and the pedal answers a resend rather than doing it twice.
+After that the request fails with "The pedal didn't get that. Check the
+cable.", which reaches `onError` (inputs, settings, SHOW, MODE) or the
+upload's `error`; the editor says it. Inputs go one at a time, so a press sent
+again can't land after its release. A gap in the stream (a lost or garbled
+EVENT frame) makes the pedal subscribe again, and the pedal then sends every
+light, jack and the page as they are. `connect_selftest` runs an upload,
+settings, presses and a read over a cable that drops, flips and cuts frames.
+
 **No screen.** `hasScreen` is false and `lcd.dirty` never turns true. Where the
 simulator's screen goes, the editor shows a note instead: "Connected to your
 pedal: its screen is on the pedal". SHOW still puts screens up on the pedal

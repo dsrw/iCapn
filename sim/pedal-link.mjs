@@ -36,7 +36,9 @@ const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_ba
   'battery_charging', 'radio_on', 'radio_id', 'thru_usb', 'thru_din'];
 const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din']);
 const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too large', 'no upload',
-  'invalid', 'could not store', 'unknown target', 'short'];
+  'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way'];
+export const SE_CHECK = 10;          // NAK: the frame's check didn't match; send it again
+const LOST = "The pedal didn't get that. Check the cable.";
 
 // ---- encodings ----------------------------------------------------------------
 let crcTable = null;
@@ -79,9 +81,23 @@ export function unpack7(data) {
   }
   return out;
 }
-export const frame = (cmd, seq, body = []) => [0xf0, ...SYSEX_ID, cmd, seq & 0x7f, ...body, 0xf7];
-export const isOurs = (m) => m.length >= 7 && m[0] === 0xf0 && m[1] === SYSEX_ID[0] &&
+// A frame: F0 7D 49 43 cmd seq body... check F7. The check is the CRC-32 of
+// cmd, seq and body (5 7-bit groups): every frame, both ways (SYSEX.md, v4).
+export const frame = (cmd, seq, body = []) => {
+  const inner = [cmd & 0x7f, seq & 0x7f, ...body.map((b) => b & 0x7f)];
+  return [0xf0, ...SYSEX_ID, ...inner, ...num(crc32(inner), 5), 0xf7];
+};
+export const isOurs = (m) => m.length >= 6 && m[0] === 0xf0 && m[1] === SYSEX_ID[0] &&
   m[2] === SYSEX_ID[1] && m[3] === SYSEX_ID[2];
+// One of ours, whole: {cmd, seq, body}; null if it was garbled on the way.
+export function parseFrame(m) {
+  if (!isOurs(m) || m.length < 12 || m[m.length - 1] !== 0xf7) return null;
+  const at = m.length - 6;
+  for (let k = 1; k < m.length - 1; k++) if (m[k] & 0x80) return null;
+  const inner = Array.from(m.slice(4, at));
+  if (getNum(m, at, 5) !== crc32(inner)) return null;
+  return { cmd: inner[0], seq: inner[1], body: inner.slice(2) };
+}
 
 // The frames that upload `item` (bytes) to `target`: BEGIN, DATA..., COMMIT,
 // numbered from `seq`.
@@ -166,9 +182,14 @@ export class PedalLink {
   // `send(bytes)`: write bytes to the pedal. `timeoutMs`: how long a request
   // waits for its answer (0: for ever; the simulators', whose clocks the
   // caller runs).
-  constructor(send, { timeoutMs = 2000 } = {}) {
+  // `tries`: how many times a request is sent before it fails (its answer
+  // lost, or the pedal saying it came garbled: NAK 10), with the same seq, so
+  // the pedal answers a resent command again rather than doing it twice.
+  constructor(send, { timeoutMs = 2000, tries = 4 } = {}) {
     this._send = send;
     this.timeoutMs = timeoutMs;
+    this.tries = tries;
+    this.garbled = 0;             // frames from the pedal that came garbled (dropped)
     this._seq = 0;
     this._waiting = new Map();    // seq -> [{resolve, reject, timer}] (oldest first)
     this._eventSeq = -1;
@@ -182,7 +203,15 @@ export class PedalLink {
   // A whole message from the pedal. True if it was ours (taken), else false.
   receive(msg) {
     if (!isOurs(msg)) return false;
-    const cmd = msg[4], seq = msg[5], body = Array.from(msg.slice(6, -1));
+    const f = parseFrame(msg);
+    if (!f) {
+      // Garbled on the way: an answer is as good as lost (asked again); a
+      // stream frame's events are missed, which the listener hears as a gap.
+      this.garbled++;
+      if (msg[4] === CMD.EVENT && this.onEvent) this.onEvent({ type: 'gap', missed: 1, garbled: true });
+      return true;
+    }
+    const { cmd, seq, body } = f;
     if (cmd === CMD.EVENT) {
       if (this.onEvent) {
         if (this._eventSeq >= 0 && seq !== ((this._eventSeq + 1) & 0x7f))
@@ -216,12 +245,26 @@ export class PedalLink {
       }
     });
   }
-  // One request, its answer ({cmd, seq, body}).
-  request(cmd, body = []) {
+  // One request, its answer ({cmd, seq, body}). Sent again, as it was, when
+  // its answer doesn't come or the pedal says it came garbled; after `tries`,
+  // it fails with `lost` set.
+  async request(cmd, body = []) {
     const seq = this._nextSeq();
-    const p = this._await(seq);
-    this._send(frame(cmd, seq, body));
-    return p;
+    const bytes = frame(cmd, seq, body);
+    for (let k = 1; ; k++) {
+      const p = this._await(seq);
+      this._send(bytes);
+      let r;
+      try { r = await p; } catch (e) {
+        if (k >= this.tries) { const err = new Error(LOST); err.lost = true; throw err; }
+        continue;
+      }
+      if (r.cmd === CMD.NAK && r.body[0] === SE_CHECK) {
+        if (k >= this.tries) { const err = new Error(LOST); err.lost = true; throw err; }
+        continue;
+      }
+      return r;
+    }
   }
   // A request answered by ACK: its value (a NAK rejects).
   async command(cmd, body = []) {

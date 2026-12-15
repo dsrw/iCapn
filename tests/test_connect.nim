@@ -227,6 +227,29 @@ suite "connecting the editor (core0)":
     app.engine.config.system.brightness = was
     check app.send(connect_frame(CMD_SUBSCRIBE, @[0'u8, 0, 0])).reply_of.cmd == CMD_ACK
 
+  test "a command sent again (its answer lost) is answered again, not done again":
+    discard app.midi_of()
+    let press = connect_frame(CMD_INPUT, input(INPUT_SWITCH, 2, 1))
+    check app.send(press).reply_of.cmd == CMD_ACK
+    discard app.pass()
+    check app.send(connect_frame(CMD_INPUT, input(INPUT_SWITCH, 2, 0))).reply_of.cmd == CMD_ACK
+    discard app.pass()
+    check app.midi_of() == @[@[0xB0'u8, 3, 127], @[0xB0'u8, 3, 0]]   # pressed and let go
+    check app.send(press).reply_of.cmd == CMD_ACK       # the press's frame again: its answer again
+    discard app.pass()
+    check app.midi_of().len == 0                       # not pressed again
+    var bad = connect_frame(CMD_INPUT, input(INPUT_SWITCH, 2, 1))
+    bad[8] = bad[8] xor 1                              # garbled on the way
+    let r = app.send(bad).reply_of
+    check r.cmd == CMD_NAK and r.body[0] == uint8(ord(SE_CHECK))
+    discard app.pass()
+    check app.midi_of().len == 0                       # nothing done with it
+    check app.send(connect_frame(CMD_INPUT, input(INPUT_SWITCH, 2, 1))).reply_of.cmd == CMD_ACK
+    discard app.pass()
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_SWITCH, 2, 0)))
+    discard app.pass()
+    check app.midi_of() == @[@[0xB0'u8, 3, 127], @[0xB0'u8, 3, 0]]   # a new press is one
+
   test "driven: the editor presses, turns and moves, as if on the pedal":
     discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     discard app.pass()

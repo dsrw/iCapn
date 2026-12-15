@@ -360,8 +360,9 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     if b[0] == 0:
       self.unsubscribe()
     else:
-      if not self.stream.on:
-        self.stream.start(self.engine.config.switches.len, self.engine.config.expression.len)
+      # (again while on: everything again, as the first frame; the editor asks
+      # that when stream frames went missing)
+      self.stream.start(self.engine.config.switches.len, self.engine.config.expression.len)
       self.sub_port = port
       self.sub_lease_ms = get_num(b, 1, 2) * 1000
       self.sub_heard = now
@@ -441,6 +442,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     of RA_CONNECT:
       reply = self.connect_command(o.cmd, o.seq, o.body, sx.port, now)
     else: discard
+    self.sysex.remember(o, reply, int64(now))    # sent again (its answer lost): answered, not redone
     if reply.len > 0: self.hal.midi_send(reply, sx.port)
     if o.action == RA_REBOOT: self.hal.reboot()
   if self.stream.on and self.sub_lease_ms > 0 and now - self.sub_heard > self.sub_lease_ms:

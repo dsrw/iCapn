@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v3)
+# iCap'n SysEx protocol (v4)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -19,14 +19,19 @@ protocol leaves room for one as another target.
 ## Frames
 
 ```
-F0 7D 49 43 <cmd> <seq> <body...> F7
+F0 7D 49 43 <cmd> <seq> <body...> <check> F7
 ```
 
 - `7D` is MIDI's non-commercial manufacturer ID. That's fine for development.
   **A shipping product needs its own ID** (MMA/AMEI), and changing it means
   changing `SysexId` in `sysex/codec.nim` and the web editor.
 - `49 43` ("IC") separates our frames from other people's `7D` traffic.
-- `seq` is 0..127, chosen by the host. Replies echo it.
+- `seq` is 0..127, chosen by the host: a new one for each request (the same
+  one only to send a request again). Replies echo it.
+- `check` is the CRC-32 of `cmd`, `seq` and the body, as `num5`: on every
+  frame, both ways (since v4). A frame whose check doesn't match came garbled
+  (a byte flipped, lost or added): the device answers it NAK 10 and does
+  nothing with it; a host drops it, as if lost.
 - Every byte between F0 and F7 is 7-bit. The device ignores any frame that
   isn't ours.
 - The longest frame the device accepts, F0..F7 inclusive, is **600 bytes**.
@@ -77,7 +82,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (3) |
+| 0 | protocol version (4) |
 | 1 | chunk size `num2` |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -138,6 +143,34 @@ same blob, so an editor can tell whether the pedal changed since it read it.
 | 7 | couldn't store it | |
 | 8 | unknown target (or a screen, control, switch or jack that isn't there) | |
 | 9 | COMMIT before all the bytes arrived | bytes received |
+| 10 | the frame came garbled (its check didn't match): send it again | |
+
+### A link that loses or garbles frames
+
+Every request has an answer, and every frame a check, so the host can tell
+what got there:
+
+- **No answer** (lost either way, or garbled on its way back) within a timeout
+  (a second is ample on USB; allow more around COMMIT), **or NAK 10**: send the
+  very same frame again, the same `seq`. A few tries (the editor and
+  `icapn-upload` make 4), then tell the user the pedal didn't get it (the
+  editor: "The pedal didn't get that. Check the cable.") rather than carry on
+  as if it had.
+- **A command sent again isn't done again.** For the commands that do
+  something (COMMIT, CLEAR, REBOOT, SUBSCRIBE, INPUT, MODE, SHOW,
+  SETTINGS_WRITE) the device keeps its last 8 answers; the same `seq` and
+  check within 3 s gets the same answer, and nothing else happens (so a press
+  whose ACK was lost isn't pressed twice). A new request with an old `seq` (it
+  wraps) has a different check, or comes later, and is done. BEGIN starts
+  over, so it forgets any COMMIT's answer; HELLO, READ, SETTINGS_READ, DATA
+  and ABORT are safe to do again.
+- **Inputs go one at a time**, each once it's answered, so a press sent again
+  can't land after its release.
+- **The stream isn't answered.** EVENT frames count `seq` up, so a lost one
+  shows as a gap, and a garbled one is seen and dropped. Either way the host
+  sends SUBSCRIBE again: the next frame then holds every LED, jack, the page
+  and the program's memories as they are (switches, pushes and MIDI in the gap
+  are gone; they were moments).
 
 ## The rig
 
@@ -160,8 +193,8 @@ the two agree.
 
 ### The stream
 
-SUBSCRIBE (on) starts EVENT frames to the port it came in on. The first holds
-every LED, jack and the page as they are; after that, what changes. At most
+SUBSCRIBE (on) starts EVENT frames to the port it came in on (again while
+on: it starts over). The first holds every LED, jack and the page as they are; after that, what changes. At most
 one frame every 20 ms; the LEDs, jacks, page and encoder go as they are at
 the frame (a jack when it has moved 2 or reached an end); switches, the push,
 MIDI and config changes queue, and past 400 bytes in a frame they're dropped
@@ -250,8 +283,10 @@ COMMIT                    ──▶       CRC check, verify, write flash, reload
   control, and the device takes in one frame per main-loop pass.
 - **On a lost frame:** a DATA at the wrong offset gets NAK 3 with the offset
   the device wants, and the host resends from there. A DATA the device already
-  has is ACKed again. If an ACK goes missing, resend the same DATA after a
-  timeout (500 ms is ample on USB).
+  has is ACKed again. If an ACK goes missing, or the device says NAK 10, resend
+  the same DATA after a timeout (500 ms is ample on USB). A COMMIT sent again
+  gets its first answer; if even that is lost, INFO's length and CRC for the
+  target say whether it was stored.
 - **Nothing reaches flash before COMMIT.** The whole item, CRC and validation
   must all be good first, so a broken upload leaves the old program running.
 - **An idle session** (no frame for 10 s) is dropped.

@@ -369,3 +369,28 @@ toe (11) and the boot message (31).
    would show at full brightness. An editor draws the rig's colours, the
    same in a dark room as a bright one, at brightness 0 too. The LEDs
    themselves are as before (`io_core.push_pixels`).
+
+38. **Every frame checked, every request answered, a resend not done twice
+   (SysEx protocol 4).** Done. The link to an editor is USB for now, but
+   cables and hubs aren't perfect, and before this only an upload's whole
+   item had a CRC: a garbled INPUT, SHOW, MODE or SETTINGS_WRITE was done
+   garbled or lost unseen.
+   - Every frame, both ways, ends in a check: the CRC-32 of cmd, seq and
+     body, `num5` (`sysex/codec`: `encode`, `decode_frame`). A garbled frame
+     gets NAK 10 (`SE_CHECK`) and nothing is done with it.
+   - A command that does something (COMMIT, CLEAR, REBOOT, SUBSCRIBE, INPUT,
+     MODE, SHOW, SETTINGS_WRITE) sent again with the same seq and check
+     within 3 s gets its first answer again and isn't done again
+     (`Receiver.remember`, the last 8): its ACK lost, a press isn't pressed
+     twice. BEGIN forgets COMMIT's answers.
+   - SUBSCRIBE while subscribed starts the stream over (everything in its
+     first frame): an editor that sees a gap (a lost or garbled EVENT frame)
+     asks for it, so its lights, jacks and page catch up.
+   - The hosts: `sim/pedal-link.mjs` sends a request again (the same frame)
+     when its answer is lost or garbled, or on NAK 10, up to 4 times, then
+     fails with "The pedal didn't get that. Check the cable.", which the
+     editor shows; `pedal.js` sends inputs one at a time and subscribes
+     again on a gap; `icapn-upload` and the internal text editor check and
+     resend the same way. `sim/connect_selftest.mjs` runs an upload,
+     settings, presses (each once) and a read over a cable that drops,
+     flips and cuts frames both ways.

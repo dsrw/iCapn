@@ -8,7 +8,11 @@ import ../dfu/crc32
 
 export codec
 
-const SessionTimeoutMs* = 10_000  ## an upload idle this long is dropped
+const
+  SessionTimeoutMs* = 10_000  ## an upload idle this long is dropped
+  RepeatMs* = 3_000           ## a command sent again this soon (same seq and check) is answered
+                              ## again, not done again: its answer was lost
+  Repeats = 8
 
 type
   RxAction* = enum
@@ -28,6 +32,16 @@ type
     seq*: uint8                ## RA_INFO / RA_READ / RA_CONNECT: the request's seq
     cmd*: uint8                ## RA_CONNECT: which command
     body*: seq[uint8]          ## ...and its body
+    check*: uint32             ## the request's check, to `remember` its answer by
+    rcmd: uint8                ## the request's command
+    remember*: bool            ## a command that does something: keep its answer for a resend
+
+  Answered = object
+    cmd: uint8
+    seq: uint8
+    check: uint32
+    at: int64
+    reply: seq[uint8]
 
   InfoExtra* = object
     ## What INFO says beyond the uploads: who the pedal is and which rig it holds.
@@ -55,6 +69,8 @@ type
     data: seq[uint8]
     last_ms: int64
     pending_seq: uint8         ## seq of the COMMIT/CLEAR awaiting finish
+    answered: array[Repeats, Answered]   ## the last commands' answers, for resends
+    next_answer: int
 
 proc reply*(cmd, sq: uint8, body: seq[uint8]): seq[uint8] =
   encode(Frame(cmd: cmd, seq: sq, body: body))
@@ -125,14 +141,40 @@ proc read_reply*(sq: uint8, item: openArray[uint8], offset: int): seq[uint8] =
   if n > 0: b.add pack7(item.to_open_array(offset, offset + n - 1))
   reply(CMD_DATA_OUT, sq, b)
 
+proc remember*(self: var Receiver, o: RxOut, reply: seq[uint8], now: int64) =
+  ## Keep a command's answer: sent again (its answer lost), it's answered
+  ## again rather than done twice.
+  if not o.remember or reply.len == 0: return
+  self.answered[self.next_answer] = Answered(cmd: o.rcmd, seq: o.seq, check: o.check, at: now, reply: reply)
+  self.next_answer = (self.next_answer + 1) mod Repeats
+
 proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
   ## One complete SysEx message from the host. Messages that aren't ours are
-  ## ignored (no reply).
+  ## ignored (no reply); ours but garbled get NAK SE_CHECK, to be sent again.
   self.tick(now)
   var f: Frame
-  if not decode(msg, f): return
+  case decode_frame(msg, f)
+  of DC_NOT_OURS: return
+  of DC_BAD:
+    let sq = if msg.len > 5 and msg[5] < 0x80: msg[5] else: 0'u8
+    return RxOut(reply: nak(sq, SE_CHECK))
+  of DC_OK: discard
   let sq = f.seq
   let body = f.body
+  let check = get_num(msg, msg.len - 1 - CheckLen, CheckLen)
+  if f.cmd == CMD_BEGIN:                                # a new upload: no COMMIT before it is resent
+    for a in self.answered.mitems:
+      if a.cmd in [CMD_COMMIT, CMD_CLEAR]: a.reply = @[]
+  if f.cmd notin [CMD_HELLO, CMD_READ, CMD_SETTINGS_READ, CMD_DATA, CMD_BEGIN, CMD_ABORT]:
+    for a in self.answered.mitems:
+      if a.reply.len == 0 or a.seq != sq: continue
+      if a.check == check and now - a.at <= RepeatMs:
+        return RxOut(reply: a.reply)                    # a resend: its answer again
+      a.reply = @[]                                     # the seq is used again: a new request
+    result.remember = true
+    result.check = check
+    result.rcmd = f.cmd
+  result.seq = sq
   case f.cmd
   of CMD_HELLO:
     result.action = RA_INFO
@@ -270,6 +312,13 @@ proc decode_info*(body: openArray[uint8]): Info =
   for k in 0 ..< n: result.rig_id.add char(body[InfoRigId + 1 + k])
   for k in InfoRigId + 1 + n ..< body.len: result.firmware.add char(body[k])
 
-proc connect_frame*(cmd: uint8, body: seq[uint8] = @[], sq = 0'u8): seq[uint8] =
-  ## Any of the connect commands (SUBSCRIBE .. SETTINGS_WRITE).
-  encode(Frame(cmd: cmd, seq: sq, body: body))
+var host_seq = 0'u8           ## the host side's next seq: a new one for each request
+
+proc next_seq*(): uint8 =
+  result = host_seq
+  host_seq = (host_seq + 1) and 0x7F
+
+proc connect_frame*(cmd: uint8, body: seq[uint8] = @[], sq = -1): seq[uint8] =
+  ## Any of the connect commands (SUBSCRIBE .. SETTINGS_WRITE), with the next
+  ## seq unless one is given (the same one only to send it again).
+  encode(Frame(cmd: cmd, seq: (if sq >= 0: uint8(sq and 0x7F) else: next_seq()), body: body))
