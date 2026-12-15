@@ -147,7 +147,14 @@ fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:col
 .in{min-height:32px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:3px 8px}
 .in.name{font-size:20px;font-weight:700;font-stretch:108%;border-color:transparent;background:none;padding-left:0;width:100%}
 .in.name:hover,.in.name:focus{border-color:var(--line);padding-left:8px}
-.in.num{width:4.6em}
+.in.num{width:3.4em;padding-left:2px;padding-right:2px;text-align:center;border-radius:0;font-variant-numeric:tabular-nums}
+.stepper{display:inline-flex;align-items:stretch;vertical-align:middle}
+.stepper .step{appearance:none;-webkit-appearance:none;margin:0;width:1.7em;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.stepper .step:first-child{border-radius:6px 0 0 6px;border-right:0}
+.stepper .step:last-child{border-radius:0 6px 6px 0;border-left:0}
+.stepper .step:hover:not(:disabled){background:var(--accent-soft)}
+.stepper .step:active:not(:disabled){background:var(--accent);color:#000}
+.stepper .step:disabled{opacity:.35;cursor:default}
 .in.short{width:6em;text-transform:uppercase}
 .title{font-size:20px;font-weight:700;font-stretch:108%}
 .sw span.num{opacity:.45}
@@ -155,6 +162,7 @@ fieldset:disabled .in.name{color:var(--ink)}
 h4{margin:8px 0 -4px;font-size:13px}
 .hint{margin:0;color:var(--dim);font-size:12.5px}
 .field{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;flex-wrap:wrap}
+.field.sub{padding-left:24px;margin-top:-2px}
 .steps{display:flex;flex-direction:column;gap:6px}
 .step{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .step select.in{max-width:13em}

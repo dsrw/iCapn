@@ -767,11 +767,79 @@ proc text_in(value, aria: string, commit_to: proc (v: string), cls = "in", place
       if ev.key_of == "Enter": ev.blur_target
   if maxlen > 0: result.set_attr("maxlength", $maxlen)
 
+type Stepper = object
+  lo, hi: int
+  commit: proc (v: int)
+
+var
+  steppers: seq[Stepper]   ## this render's number boxes, by their buttons' data-k
+  step_hold: tuple[on: bool, s: Stepper, box: Element, dir, cur, timer, n: int]
+
+proc step_button_of(ev: Event): Element {.importjs: "((e) => e.target.closest ? e.target.closest('.stepper .step') : null)(#)".}
+proc data_of(e: Element, key: cstring): cstring {.importjs: "#.dataset[#]".}
+proc box_of(e: Element): Element {.importjs: "#.parentNode.querySelector('input')".}
+proc box_text(e: Element): cstring {.importjs: "#.value".}
+proc set_box_text(e: Element, v: cstring) {.importjs: "#.value = #".}
+
+proc parse_box(s: string, lo, hi: int): int =
+  try: clamp(int(parse_float(s.strip) + 0.5), lo, hi) except ValueError: lo
+
+proc step_once() =
+  ## One step of the held button, shown in the box; committed on release.
+  template h: untyped = step_hold
+  h.cur = clamp(h.cur + h.dir, h.s.lo, h.s.hi)
+  h.box.set_box_text(cstring($h.cur))
+
+proc step_tick() =
+  if not step_hold.on: return
+  step_once()
+  inc step_hold.n
+  step_hold.timer = set_timeout(step_tick, if step_hold.n > 12: 30 else: 90)
+
+proc step_start(ev: Event) =
+  ## − / + pressed: one step now; held, it repeats after 400 ms and speeds up.
+  let b = ev.step_button_of
+  if b == nil: return
+  ev.prevent_default()                       # no focus, no text selected
+  let k = parse_int($b.data_of("k"))
+  if k >= steppers.len: return
+  let s = steppers[k]
+  let box = b.box_of
+  step_hold = (on: true, s: s, box: box, dir: parse_int($b.data_of("d")),
+               cur: parse_box($box.box_text, s.lo, s.hi), timer: -1, n: 0)
+  step_once()
+  step_hold.timer = set_timeout(step_tick, 400)
+
+proc step_end() =
+  if not step_hold.on: return
+  step_hold.on = false
+  if step_hold.timer >= 0: clear_timeout(step_hold.timer)
+  step_hold.s.commit(step_hold.cur)
+  redraw()
+
 proc num_in(value: int, aria: string, commit_to: proc (v: int), lo = 0, hi = 127): VNode =
-  buildHtml(input(class = "in num", `type` = "number", min = $lo, max = $hi, value = $value, `aria-label` = aria)):
-    proc onchange(ev: Event, n: VNode) =
-      try: commit_to(clamp(int(parse_float($ev.value_of) + 0.5), lo, hi))
-      except ValueError: redraw()
+  ## A number box with − and + beside it (held, they repeat), the same in every
+  ## browser and on touch. Typing commits on Enter or leaving; ↑ ↓ step it.
+  steppers.add Stepper(lo: lo, hi: hi, commit: commit_to)
+  let k = $(steppers.len - 1)
+  buildHtml(span(class = "stepper")):
+    button(class = "step", tabindex = "-1", `data-k` = k, `data-d` = "-1", `aria-label` = aria & " down",
+           disabled = value <= lo):
+      text "−"
+    input(class = "in num", `type` = "text", inputmode = "numeric", value = $value, `aria-label` = aria):
+      proc onchange(ev: Event, n: VNode) =
+        try: commit_to(clamp(int(parse_float(($ev.value_of).strip) + 0.5), lo, hi))
+        except ValueError: redraw()
+      proc onkeydown(ev: Event, n: VNode) =
+        let key = $ev.key_of
+        if key in ["ArrowUp", "ArrowDown"]:
+          ev.prevent_default()
+          let cur = parse_box($ev.value_of, lo, hi)
+          commit_to(clamp(cur + (if key == "ArrowUp": 1 else: -1), lo, hi))
+        elif key == "Enter": ev.blur_target
+    button(class = "step", tabindex = "-1", `data-k` = k, `data-d` = "1", `aria-label` = aria & " up",
+           disabled = value >= hi):
+      text "+"
 
 proc choice(value: string, options: seq[(string, string)], aria: string, commit_to: proc (v: string)): VNode =
   buildHtml(select(class = "in", `aria-label` = aria)):
@@ -1989,11 +2057,13 @@ proc gear_panel(id: string): VNode =
         if has_cc:
           span(class = "mono"): text "CC"
           num_in(g["on_off"]["cc"].get_int, "CC", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["cc"] = %v))
-          text "on"
-          num_in(g["on_off"]{"on"}.get_int(127), "On value", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["on"] = %v))
-          text "off"
-          num_in(g["on_off"]{"off"}.get_int(0), "Off value", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["off"] = %v))
         else: text "Sends a CC"
+      if has_cc:
+        tdiv(class = "field sub"):
+          text "On"
+          num_in(g["on_off"]{"on"}.get_int(127), "On value", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["on"] = %v))
+          text "Off"
+          num_in(g["on_off"]{"off"}.get_int(0), "Off value", proc (v: int) = upd(proc (g: JsonNode) = g["on_off"]["off"] = %v))
       msg_list(id, "send_on", "Also sends, when it turns on")
       msg_list(id, "send_off", "Also sends, when it turns off")
       if not has_cc and g["on_off"]{"send_on"} == nil and g["on_off"]{"send_off"} == nil:
@@ -2441,6 +2511,7 @@ proc right(): VNode =
         detail_panel()
 
 proc render(): VNode =
+  steppers.set_len 0
   valid_sel()
   buildHtml(tdiv(class = if playing: "app play" else: "app edit")):
     left()
@@ -2551,6 +2622,10 @@ proc start() =
   listen("keyup", proc (ev: Event) =
     let k = $ev.key_of
     if playing and k.len == 1 and k[0] in Digits: press((parse_int(k) + 9) mod 10 + 1, false))
+  listen("pointerdown", step_start)
+  listen("pointerup", proc (ev: Event) = step_end())
+  listen("pointercancel", proc (ev: Event) = step_end())
+  listen("blur", proc (ev: Event) = step_end())
   listen("mousedown", proc (ev: Event) =
     if open_menu != "" and not ev.inside(".menuwrap"):
       open_menu = ""
