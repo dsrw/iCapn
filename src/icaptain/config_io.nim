@@ -42,15 +42,10 @@ proc midi_from_j(v: JVal): MidiMsg =
 # --- palette ---------------------------------------------------------------
 
 proc palette_to_json*(p: Palette): string =
-  ## Each entry is {"hex": base-hue, "level": 0..10}. Older configs stored a bare
-  ## "RRGGBB" string, or {"hex","bright": 0..100}; load_palette migrates both.
+  ## {"colors": ["RRGGBB", ...]}: hues at full brightness.
   let root = jobj()
   let arr = jarr()
-  for e in p.entries:
-    let o = jobj()
-    o["hex"] = jstr(e.base.to_hex)
-    o["level"] = jint(int(e.level))
-    arr.add o
+  for c in p.colors: arr.add jstr(c.to_hex)
   root["colors"] = arr
   root.to_json_string
 
@@ -60,21 +55,9 @@ proc load_palette*(text: string): Palette =
   let arr = parsed.value.get("colors")
   if arr == nil or arr.kind != JArray: return default_palette()
   for c in arr.items:
-    if result.entries.len >= PALETTE_MAX_INDEX: break
-    if c.kind == JString:
-      result.entries.add baked(parse_hex(c.sval))      # legacy baked RGB -> split
-    elif c.kind == JObject:
-      let h = c.get("hex")
-      let base = (if h != nil and h.kind == JString: parse_hex(h.sval) else: OFF)
-      let lv = c.get("level")
-      let br = c.get("bright")
-      if lv != nil and lv.kind == JInt:
-        result.entries.add entry(base, lv.ival)                 # current format
-      elif br != nil and br.kind == JInt:
-        result.entries.add entry(base, level_from_pct(br.ival)) # old 0..100 percent
-      else:
-        result.entries.add entry(base)                          # default full
-  if result.entries.len == 0: return default_palette()
+    if result.colors.len >= PALETTE_MAX_INDEX: break
+    if c.kind == JString: result.colors.add parse_hex(c.sval)
+  if result.colors.len == 0: return default_palette()
 
 # --- system ----------------------------------------------------------------
 
@@ -101,6 +84,7 @@ proc system_to_json*(s: SystemConfig): string =
   let o = jobj()
   o["name"] = jstr(s.name)
   o["switches"] = jbool(s.switches)
+  o["unlit_level"] = jint(s.unlit_level)
   o["status"] = jstr(status_key(s.status))
   o["show_battery"] = jbool(s.show_battery)
   o["log_midi"] = jstr(log_midi_key(s.log_midi))
@@ -129,6 +113,7 @@ proc load_system*(text: string): SystemConfig =
   let o = parsed.value
   result.name = o.get_str("name", result.name)
   result.switches = o.get_bool("switches", result.switches)
+  result.unlit_level = o.get_int("unlit_level", result.unlit_level).clamp(0, 100)
   let st = o.get_str("status", "")
   for k in StatusShow:
     if st == status_key(k): result.status = k
@@ -207,8 +192,10 @@ proc switch_to_j(s: Switch): JVal =
       result["off_messages"] = off
     result["feedback_mode"] = jstr(($s.feedback_mode)[3 .. ^1].to_lower_ascii)
     result.put_output(s.output)
-    result["on_color"] = jint(s.on_color)
-    result["off_color"] = jint(s.off_color)
+    result["color"] = jint(s.color)
+    if s.lit_level != FullLevel: result["lit_level"] = jint(s.lit_level)
+    if s.unlit_color != 0: result["unlit_color"] = jint(s.unlit_color)
+    if s.unlit_level >= 0: result["unlit_level"] = jint(s.unlit_level)
 
 proc parse_send_mode(s: string): SendMode =
   case s
@@ -249,8 +236,10 @@ proc switch_from_j(v: JVal, idx: int): Switch =
       for m in off.items: result.off_messages.add midi_from_j(m)
     result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "midi"))
     result.output = parse_output(v)
-    result.on_color = v.get_int("on_color", result.on_color)
-    result.off_color = v.get_int("off_color", result.off_color)
+    result.color = v.get_int("color", result.color).clamp(0, PALETTE_MAX_INDEX)
+    result.lit_level = v.get_int("lit_level", FullLevel).clamp(0, 100)
+    result.unlit_color = v.get_int("unlit_color", 0).clamp(0, PALETTE_MAX_INDEX)
+    result.unlit_level = v.get_int("unlit_level", -1).clamp(-1, 100)
 
 proc encoder_to_j(e: Encoder): JVal =
   result = jobj()

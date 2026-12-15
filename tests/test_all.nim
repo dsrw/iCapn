@@ -18,14 +18,49 @@ include ./test_dfu   # DFU (M1 self-flash) suites; included so its suites run
 include ./test_sysex # SysEx upload protocol
 include ./test_connect # connecting the editor
 
-suite "palette + value->color rule (SPEC §7, §4a)":
-  test "indices are 1-based and 0/127 are sentinels":
+suite "palette and shades":
+  test "the palette is colours only, 1-based, no black":
     var p = default_palette()
-    check p.count == 16
-    # on_color=10 (bright), off_color=1 (black/off)
-    check p.value_to_color(0, 10, 1) == p.resolve(1)      # V=0 -> off_color
-    check p.value_to_color(127, 10, 1) == p.resolve(10)   # V=127 -> on_color
-    check p.value_to_color(13, 10, 1) == p.resolve(13)    # 1..126 -> palette[V]
+    check p.count == 8
+    check p.hue(1).to_hex == "FF2B2B" and p.hue(8).to_hex == "F2F4FF"
+    check p.hue(0) == OFF and p.hue(9) == OFF            # none / out of range: dark
+    for i in 1 .. p.count: check p.hue(i) != OFF
+
+  test "a shade: a colour at a brightness":
+    let p = default_palette()
+    check shade(4).level == 100 and shade(4, 140).level == 100
+    check shade(0).dark and shade(4, 0).dark and not shade(4, 1).dark
+    check p.led_of(shade(1)) == p.hue(1).led_correct          # full: just the LED correction
+    check p.led_of(shade(1, 0)) == OFF and p.led_of(shade(0)) == OFF
+    let dim = p.led_of(shade(1, 10))
+    check int(dim.r) in 20 .. 30                              # 10% of 255
+    check dim.r < p.led_of(shade(1, 50)).r
+
+  test "a very low brightness keeps its colour (floor), except dark":
+    let teal = parse_hex("00E0C0")
+    let f = led_of(teal, 1)
+    check f.r == 0 and f.g >= 1 and f.b >= 1                  # 1% of a teal stays teal
+    check led_of(teal, 0) == OFF
+    let faint = led_of(teal, 1).scale_brightness(70)            # through the global brightness too
+    check faint.g >= 1 and faint.b >= 1 and faint.r == 0
+    check led_of(teal, 1).scale_brightness(0) == OFF
+    let purple = led_of(parse_hex("9B3CFF"), 1).scale_brightness(70)
+    check purple.r >= 1 and purple.b >= 1 and purple.g == 0   # its minor green doesn't turn it grey
+
+  test "a program colour packs RGB and brightness; plain RGB is full":
+    check pack_look(0xFF2B2B, 100) == 0xFF2B2B
+    let v = pack_look(0xFF2B2B, 10)
+    check look_rgb(v) == 0xFF2B2B and look_level(v) == 10
+    check look_level(0x1FE04A) == 100 and look_level(0) == 100
+    check look_text(v) == "FF2B2B/10" and look_text(0x1FE04A) == "1FE04A"
+    check default_palette().look(shade(1, 10)) == v
+    check led_of_look(v) == led_of(parse_hex("FF2B2B"), 10)
+
+  test "level steps":
+    check step_level(100, 1) == 100 and step_level(100, -1) == 90
+    check step_level(10, -1) == 5 and step_level(1, -1) == 1
+    check step_level(1, -1, lo = 0) == 0 and step_level(0, 1, lo = 0) == 1
+    check step_level(12, 1) == 15 and step_level(12, -1) == 10
 
   test "hex round-trips":
     check parse_hex("FF7A00").to_hex == "FF7A00"
@@ -33,7 +68,7 @@ suite "palette + value->color rule (SPEC §7, §4a)":
 
   test "insert/delete shift references":
     var c = clovis_comet()
-    let before = c.switches[0].on_color
+    let before = c.switches[0].color
     let shift = c.palette.insert_after(2)   # insert after #2
     check shift.delta == 1
     # a ref above the pivot moves up one
@@ -107,23 +142,27 @@ suite "engine: switches -> MIDI + feedback (M2)":
     eng.config.switches[0].feedback_mode = FB_AUTO
     eng.switch_edge(0, true)
     check eng.sw[0].is_on
-    check eng.sw[0].led == eng.config.switches[0].on_color
+    check eng.sw[0].led == LedLit
+    check eng.shade_of(0) == eng.config.switches[0].lit_shade
     eng.switch_edge(0, true)
     check not eng.sw[0].is_on
-    check eng.sw[0].led == eng.config.switches[0].off_color
+    check eng.sw[0].led == LedUnlit
+    # unlit: its colour at the rig's unlit brightness
+    check eng.shade_of(0) == shade(eng.config.switches[0].color, eng.config.system.unlit_level)
 
-  test "midi feedback: 1..126 sets only the LED, not state":
+  test "midi feedback: a value other than on/off is ignored":
     eng.config.switches[0].feedback_mode = FB_MIDI
     let before = eng.sw[0].is_on
+    let led = eng.sw[0].led
     eng.on_midi_in(cc(1, 1, 42))
-    check eng.sw[0].led == 42
+    check eng.sw[0].led == led
     check eng.sw[0].is_on == before
 
-  test "midi feedback: 127 sets state + on_color":
+  test "midi feedback: 127 sets state + lit":
     eng.config.switches[0].feedback_mode = FB_MIDI
     eng.on_midi_in(cc(1, 1, 127))
     check eng.sw[0].is_on
-    check eng.sw[0].led == eng.config.switches[0].on_color
+    check eng.sw[0].led == LedLit
 
   test "disabled switch sends nothing":
     eng.config.switches[0].send_mode = SEND_DISABLED
@@ -222,57 +261,34 @@ suite "config JSON round-trip (M3, SPEC §3a)":
   test "palette round-trips as RRGGBB":
     let c = clovis_comet()
     let txt = palette_to_json(c.palette)
+    check txt.starts_with("""{"colors":["FF2000","0030FF",""")
     let p2 = load_palette(txt)
-    check p2.count == c.palette.count
-    check p2.resolve(1).to_hex == c.palette.resolve(1).to_hex
+    check p2 == c.palette
 
-  test "legacy palette (bare RRGGBB strings) migrates to base hue + brightness":
-    # Configs saved before the brightness split store each entry as a plain hex
-    # string. Loading one must split it so the LED stays the same but the hex is
-    # the full-brightness hue.
-    let p = load_palette("""{"colors":["FF0000","330000","000000"]}""")
-    check p.count == 3
-    check p.base_of(1) == parse_hex("FF0000") and p.level_of(1) == 10     # full
-    check p.base_of(2) == parse_hex("FF0000") and p.level_of(2) == 4      # dim red -> red @ level 4
-    check p.level_of(3) == 0                                             # black -> off level
-    check int(p.resolve(2).r) in 30 .. 51 and p.resolve(2).g == 0        # still a dim red
+  test "a switch unlit: the rig's brightness, off, its own, or another colour":
+    var s = default_switch(1)
+    s.color = 3
+    check s.lit_shade == shade(3, 100)
+    check s.unlit_shade(10) == shade(3, 10)       # the rig's
+    check s.unlit_shade(25) == shade(3, 25)
+    s.unlit_level = 0
+    check s.unlit_shade(10).dark                  # off
+    s.unlit_level = 40; s.unlit_color = 6; s.lit_level = 70
+    check s.unlit_shade(10) == shade(6, 40) and s.lit_shade == shade(3, 70)
 
-  test "baked color splits into base hue + a 0..10 brightness level":
-    let e = baked(parse_hex("330000"))
-    check e.base == Color(r: 0xff, g: 0, b: 0)
-    check e.level == 4                                   # nearest 0..10 level
-    check baked(parse_hex("FF0000")).level == 10         # full stays full
-    check baked(parse_hex("040400")).level == 1          # near-black tell-tale -> level 1
-    check baked(OFF).level == 0                          # pure black -> off
-
-  test "brightness level is a gamma-2 ramp; level 1 = the old 1% dim":
-    check level_pct(0) == 0
-    check level_pct(1) == 1      # "1 means what it currently did" (base * 1%)
-    check level_pct(10) == 100   # full base
-    check level_pct(5) == 25
-
-  test "swatch ramp: 0=black+hue outline, dim stays colored, 9 and 10 differ":
+  test "swatches show the hue; the screen keeps a faint colour visibly coloured":
     let red = Color(r: 0xff, g: 0, b: 0)
     var p: Palette
-    check p.append(entry(red, 0))    # 1: colored but off
-    check p.append(entry(red, 3))    # 2: dim
-    check p.append(entry(red, 9))    # 3: near-full
-    check p.append(entry(red, 10))   # 4: full
-    check p.append(entry(OFF))       # 5: empty slot
-    # level 0: full black fill, but the hue is kept in the outline
-    check p.swatch_color(1) == OFF
-    check p.swatch_edge(1) == red
-    # dim swatch is clearly RED (red dominant, well above black) ...
-    check p.swatch_color(2).r >= 100 and p.swatch_color(2).g == 0 and p.swatch_color(2).b == 0
-    # ... and level 9 is clearly lighter than 3 but still below the full level 10
-    check p.swatch_color(3).r > p.swatch_color(2).r
-    check p.swatch_color(3).r < p.swatch_color(4).r
-    check p.swatch_color(4) == red            # level 10 = full vivid hue
-    # a black entry (#000000) renders as true black with a grey outline ring
-    check p.swatch_color(5) == OFF
-    check p.swatch_edge(5) == SWATCH_OFF_EDGE
-    # LED path unchanged: base scaled by the level's gamma percent (3 -> 9%)
-    check p.resolve(2).r == 255 * 9 div 100 and p.resolve(2).g == 0
+    check p.append(red)
+    check p.append(OFF)                       # a black slot
+    check p.swatch_color(1) == red and p.swatch_edge(1) == red
+    check p.swatch_color(2) == OFF and p.swatch_edge(2) == SWATCH_OFF_EDGE
+    check p.swatch_color(3) == SWATCH_OFF_BG  # past the end
+    let faint = p.screen_of(shade(1, 1))
+    check faint.r >= 60 and faint.g == 0       # well above black, still red
+    check p.screen_of(shade(1, 50)).r > faint.r
+    check p.screen_of(shade(1, 90)).r < 255 and p.screen_of(shade(1)) == red
+    check p.screen_of(shade(1, 0)) == OFF
 
   test "LED gamma correction pulls mid channels down, pins 0 and 255":
     # #00FF6B: blue 107 (42% linear) was driving the WS2812 far too bright; gamma
@@ -288,25 +304,21 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     let grey = led_correct(Color(r: 0x80, g: 0x80, b: 0x80))
     check grey.r == grey.g and grey.g == grey.b
 
-  test "resolve_led keeps low brightness levels visible (no gamma crush)":
-    var p: Palette
-    check p.append(entry(Color(r: 0, g: 0xFF, b: 0x6B), 3))   # teal at level 3
-    check p.append(entry(Color(r: 0, g: 0xFF, b: 0), 10))     # full green
-    # level 3 of a bright hue must stay clearly lit (was crushed to ~0 before)
-    check int(p.resolve_led(1).g) >= 15
-    # full level = full channel (gamma pins 255)
-    check p.resolve_led(2).g == 0xFF
+  test "a low brightness stays visible on the LED (no gamma crush)":
+    let teal = Color(r: 0, g: 0xFF, b: 0x6B)
+    check int(led_of(teal, 9).g) >= 15         # 9% of a bright hue stays clearly lit
+    check led_of(Color(r: 0, g: 0xFF, b: 0), 100).g == 0xFF
 
   test "swatch blue-lift brightens mid blue (display only; LED untouched)":
     let teal = Color(r: 0, g: 0xFF, b: 0x6B)   # 107 of blue
     var p: Palette
-    check p.append(entry(teal, 10))            # full brightness
+    check p.append(teal)
     let s = p.swatch_color(1)
     check s.g == 0xFF
     check int(s.b) > 0x6B and int(s.b) < 255   # blue lifted up off the panel's weak zone
     check p.swatch_edge(1).b == s.b            # outline lifted the same way
-    # LED output is the true stored teal, unlifted
-    check p.resolve(1) == teal
+    # the stored teal is unlifted
+    check p.hue(1) == teal
 
   test "garbage config falls back to defaults, never raises":
     let s = load_system("{ not valid json ")
@@ -630,7 +642,11 @@ suite "config persistence (SPEC §3)":
     c.system.encoder_use = EU_PAGE
     c.switches[0].cc = 99
     c.switches[2].label = "ZAP"
-    c.palette.entries[3] = entry(parse_hex("123456"), 7)
+    c.palette.colors[3] = parse_hex("123456")
+    c.system.unlit_level = 25
+    c.switches[1].unlit_level = 0
+    c.switches[2].unlit_color = 5
+    c.switches[2].lit_level = 60
     var back = default_config()
     load_config_blob(config_blob(c), back)
     check back.system.brightness == 35
@@ -639,8 +655,9 @@ suite "config persistence (SPEC §3)":
     check back.system.encoder_use == EU_PAGE
     check back.switches[0].cc == 99
     check back.switches[2].label == "ZAP"
-    check back.palette.entries[3].base == parse_hex("123456")
-    check back.palette.entries[3].level == 7        # base hue + brightness level both survive
+    check back.palette == c.palette
+    check back.system.unlit_level == 25
+    check back.switches == c.switches               # colours, lit and unlit
 
   test "advanced controls, labels and the advanced source round-trip":
     var c = default_config()
@@ -1011,7 +1028,8 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     load_controls(sp.controls, back)
     back.system = load_system(std_json.`$`(document.system_for(sys, doc, sp)))
     result = controls_to_json(back) == ctl and sp.advanced.len == 0 and
-             back.system.boot_message == load_system(system_to_json(cfg.system)).boot_message
+             back.system.boot_message == load_system(system_to_json(cfg.system)).boot_message and
+             back.system.unlit_level == cfg.system.unlit_level
     for k in doc.pedal_keys:
       if k notin allowed: result = false
     if not result:
@@ -1055,9 +1073,62 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     for _ in 1 .. 3:
       ui.set_row(cfg, AC_SW_FEEDBACK, 1)
       check round_trips(cfg)
-    cfg.switches[1].on_color = 12
-    cfg.switches[1].off_color = 4
+    cfg.switches[1].color = 6
     check round_trips(cfg)
+
+  test "a switch's colour, lit and unlit":
+    ui.open_switch_editor(0)
+    check ui.row_of(cfg, AC_SW_UNLIT_COLOR) >= 0
+    ui.sel = ui.row_of(cfg, AC_SW_COLOR)
+    ui.click(cfg)
+    check ui.screen == SC_COLOR_PICK
+    ui.rotate(cfg, 3)
+    ui.click(cfg)
+    check cfg.switches[0].color == 6                # VERB was 3
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_LIT, -2)
+    check cfg.switches[0].lit_level == 80
+    check round_trips(cfg)
+    check cfg.switches[0].unlit_level == -1          # the rig's
+    ui.set_row(cfg, AC_SW_UNLIT, 1)
+    check cfg.switches[0].unlit_level == 0           # off
+    check ui.row_of(cfg, AC_SW_UNLIT_COLOR) < 0      # (no colour when it's off)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_UNLIT, 6)
+    check cfg.switches[0].unlit_level == 15
+    check round_trips(cfg)
+    ui.sel = ui.row_of(cfg, AC_SW_UNLIT_COLOR)
+    ui.click(cfg)
+    ui.rotate(cfg, -2)
+    ui.click(cfg)
+    check cfg.switches[0].unlit_color == 4
+    check round_trips(cfg)
+    ui.sel = ui.row_of(cfg, AC_SW_UNLIT_COLOR)      # picking its own colour: the same again
+    ui.click(cfg)
+    ui.rotate(cfg, 2)
+    ui.click(cfg)
+    check cfg.switches[0].unlit_color == 0
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_UNLIT, -7)                 # back down past off: the rig's
+    check cfg.switches[0].unlit_level == -1
+    check round_trips(cfg)
+    ui.open_switch_editor(4)                         # SEL: orange lit, blue unlit
+    check cfg.switches[4].unlit_color == 2 and cfg.switches[4].unlit_level == 100
+    check round_trips(cfg)
+
+  test "the rig's unlit brightness (Display)":
+    check cfg.system.unlit_level == 1                # the Clovis's faint tell-tales
+    ui.push(SC_DISPLAY)
+    ui.set_row(cfg, AC_DISP_UNLIT, -1)
+    check cfg.system.unlit_level == 0
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_DISP_UNLIT, 5)
+    check cfg.system.unlit_level == 10
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_DISP_UNLIT, 3)
+    check cfg.system.unlit_level == 25
+    check round_trips(cfg)
+    check round_trips(default_config())
 
   test "a switch's custom message, with its CC on and off":
     ui.open_switch_editor(2)

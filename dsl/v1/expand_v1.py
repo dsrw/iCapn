@@ -10,19 +10,28 @@ import re
 
 LOOPER_STATES = ["empty", "recording", "playing", "overdubbing", "stopped"]
 
-# Colour words the model writes -> default palette indices (models/config.nim default_palette):
-# 1 black, 2..8 dim red/orange/yellow/green/teal/blue/purple, 9..16 the bright ones, 16 white.
-BRIGHT = {"red": 9, "orange": 10, "amber": 10, "brown": 10, "yellow": 11, "dark_yellow": 11,
-          "green": 12, "cyan": 13, "blue": 14, "purple": 15, "pink": 15, "white": 16, "grey": 16}
-DIM = {9: 2, 10: 3, 11: 4, 12: 5, 13: 6, 14: 7, 15: 8, 16: 1}
+# Colour words the model writes -> default palette numbers (models/config.nim default_palette):
+# 1..8 red, orange, yellow, green, teal, blue, purple, white. A palette colour is a hue at full
+# brightness; "dim" is the same colour at the rig's unlit brightness (10% by default).
+HUES = {"red": 1, "orange": 2, "amber": 2, "brown": 2, "yellow": 3, "dark_yellow": 3,
+        "green": 4, "cyan": 5, "blue": 6, "purple": 7, "pink": 7, "white": 8, "grey": 8}
+UNLIT = 10
 
 
 def col(name, dim=False):
+    """A colour as a light or colour expression takes it: a palette number (full), "off", or
+    {"colour", "level"} (dim)."""
     name = str(name or "grey").lower().replace(" ", "_")
     if name in ("off", "dark", "black", "none"):
-        return 1
-    n = BRIGHT.get(name, 16)
-    return DIM[n] if dim else n
+        return "off"
+    n = HUES.get(name, 8)
+    return {"colour": n, "level": UNLIT} if dim else n
+
+
+def lit(colour, **kw):
+    """A light lit while something holds: the colour, unlit the same at the rig's brightness."""
+    c = col(colour)
+    return "off" if c == "off" else {**kw, "colour": c}
 
 
 def snake(s):
@@ -117,7 +126,7 @@ class Doc:
 
 
 def light_when(expr, colour):
-    return {"when": expr, "lit": col(colour), "unlit": col(colour, True)}
+    return lit(colour, when=expr)
 
 
 def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
@@ -139,7 +148,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
         gid = d.channel_gear(ch)
         if t == "momentary_cc":
             send, rel = [d.msg(gid, ch, n, p.get("on_value", 127))], [d.msg(gid, ch, n, p.get("off_value", 0))]
-            c["light"] = {"while": "down", "lit": col(p.get("colour")), "unlit": col(p.get("colour"), True)}
+            c["light"] = lit(p.get("colour"), **{"while": "down"})
         else:
             send = [d.msg(gid, ch, n, p.get("value", 127))]
             rel = [d.msg(gid, ch, n, p["release_value"])] if p.get("release_value", -1) >= 0 else None
@@ -169,7 +178,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
             if cases:
                 on["press"].append({"op": "match", "value": {"get": sel}, "cases": cases})
             c["color"] = {"match": {"get": sel}, "cases": {st.get("value"): col(st.get("colour")) for st in steps},
-                          "else": 1}
+                          "else": "off"}
             c["label"] = {"match": {"get": sel}, "cases": {st.get("value"): st.get("label", "") for st in steps}}
         else:
             on["press"] = [{"op": "set", "target": sel, "value": p.get("value")}]
@@ -184,7 +193,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
         on["press"] = [{"op": "next", "gear": gid}]
         steps = p.get("steps") or []
         c["light"] = {"by": {"option": gid}, "colours": {s.get("value"): col(s.get("colour")) for s in steps},
-                      "labels": {s.get("value"): s.get("label", "") for s in steps}, "else": 1}
+                      "labels": {s.get("value"): s.get("label", "") for s in steps}}
     elif t in ("state_machine", "looper"):
         gid = sel_gear[p.get("selector") or "looper"]
         rv = p.get("release_value", -1)
@@ -203,11 +212,11 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
                      "overdubbing": p.get("overdub_colour") or "yellow", "stopped": p.get("stopped_colour") or "dark"}
             c["light"] = {"by": {"option": gid}, "colours": {k: col(v) for k, v in looks.items()},
                           "labels": {"empty": "EMPTY", "recording": "REC", "playing": "PLAY",
-                                     "overdubbing": "DUB", "stopped": "STOP"}, "else": 1}
+                                     "overdubbing": "DUB", "stopped": "STOP"}}
         else:
             lk = p.get("looks") or []
             c["light"] = {"by": {"option": gid}, "colours": {x.get("value"): col(x.get("colour")) for x in lk},
-                          "labels": {x.get("value"): x.get("label", "") for x in lk}, "else": 1}
+                          "labels": {x.get("value"): x.get("label", "") for x in lk}}
     elif t == "set_value":
         gid = sel_gear[p.get("selector")]
         pick = {"op": "pick", "gear": gid, "option": p.get("value")}
@@ -233,9 +242,9 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
                                             for x in p.get("scenes") or []}}]}]
         sc = p.get("scenes") or []
         c["color"] = {"cond": [{"when": {"get": f}, "then": {"match": {"get": s}, "cases": {
-            x.get("value"): col(x.get("colour")) for x in sc}, "else": 16}}],
+            x.get("value"): col(x.get("colour")) for x in sc}, "else": 8}}],
             "else": {"match": {"get": s}, "cases": {x.get("value"): col(x.get("colour"), True) for x in sc},
-                     "else": 1}}
+                     "else": "off"}}
         c["label"] = {"concat": ["Scene: ", {"get": s}]}
     elif t == "all_off":
         on["press"] = [{"op": "apply", "group": f"{cid}_reset"}]
@@ -253,7 +262,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
                       "else": col(p.get("colour"), True)}
         c["label"] = {"cond": [{"when": down, "then": p.get("override_label", "")}], "else": p.get("label", "")}
     elif t == "modifier":
-        c["light"] = {"while": "down", "lit": col(p.get("colour")), "unlit": col(p.get("colour"), True)}
+        c["light"] = lit(p.get("colour"), **{"while": "down"})
     if kind == "switch" and "label" not in c and p.get("label"):
         c["label"] = p["label"]
     on = {k: v for k, v in on.items() if v}

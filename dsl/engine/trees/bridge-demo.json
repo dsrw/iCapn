@@ -12,9 +12,9 @@
   ],
   "controls": [
     { "kind": "switch", "index": 1, "name": "Drive", "short": "DRV", "mode": "toggle",
-      "effect": "drive", "feedback_mode": "auto", "on_color": 10, "off_color": 2 },
+      "effect": "drive", "feedback_mode": "auto", "color": 2 },
     { "kind": "switch", "index": 2, "name": "Boost", "short": "BST", "mode": "toggle",
-      "effect": "boost", "feedback_mode": "auto", "on_color": 11, "off_color": 2 },
+      "effect": "boost", "feedback_mode": "auto", "color": 3 },
     { "id": "both", "kind": "switch", "index": 3, "name": "Both", "short": "BOTH",
       "on": { "press": [
         { "op": "if", "cond": { "or": [ { "switch": 1 }, { "switch": 2 } ] },

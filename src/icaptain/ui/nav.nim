@@ -67,18 +67,18 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     let shift = cfg.palette.insert_after(self.color_detail_index)
     if shift.delta != 0:
       for s in cfg.switches.mitems:
-        if s.on_color > shift.pivot: s.on_color += shift.delta
-        if s.off_color > shift.pivot: s.off_color += shift.delta
+        if s.color > shift.pivot: s.color += shift.delta
+        if s.unlit_color > shift.pivot: s.unlit_color += shift.delta
       self.color_detail_index = shift.pivot + 1
   of AC_DO_DELETE_ASK:
     self.ask_confirm("Renumber colors after it?",
-      "Yes: shift down one. No: this slot becomes OFF.",
+      "Yes: shift down one. No: this slot becomes black.",
       AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE)
     return
   of AC_DO_DELETE_RENUMBER:
     let shift = cfg.palette.delete_renumber(self.color_detail_index)
     for s in cfg.switches.mitems:
-      for ref_field in [addr s.on_color, addr s.off_color]:
+      for ref_field in [addr s.color, addr s.unlit_color]:
         if ref_field[] == shift.clear_at: ref_field[] = shift.cleared
         elif ref_field[] > shift.pivot: ref_field[] += shift.delta
     self.pop()
@@ -121,7 +121,7 @@ proc kbd_commit(self: var Ui, cfg: var Config) =
   ## Write the keyboard buffer back to whatever opened it (a label or a hex colour).
   let buf = self.kbd.buffer
   if self.kbd.hex:
-    cfg.palette.set_base(self.color_detail_index, parse_hex(buf))  # edits the base hue
+    cfg.palette.set_hue(self.color_detail_index, parse_hex(buf))
   elif self.kbd.label:
     cfg.switches[self.edit_index].label = buf           # empty: the switch's number
 
@@ -192,6 +192,18 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.radio_id = clamp(cfg.system.radio_id + dir, 0, 255)
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
+  of AC_DISP_UNLIT:
+    cfg.system.unlit_level = step_level(cfg.system.unlit_level, dir, lo = 0)
+  of AC_SW_LIT:
+    template s: untyped = cfg.switches[self.edit_index]
+    s.lit_level = step_level(s.lit_level, dir)
+  of AC_SW_UNLIT:
+    # The rig's, then off, then its own brightness.
+    template s: untyped = cfg.switches[self.edit_index]
+    s.unlit_level =
+      if dir > 0: (if s.unlit_level < 0: 0 else: step_level(s.unlit_level, dir, lo = 0))
+      elif s.unlit_level <= 0: -1
+      else: step_level(s.unlit_level, dir, lo = 0)
   of AC_DISP_STATUS:
     cfg.system.status = (if cfg.system.status == SS_ALWAYS: SS_CHANGES else: SS_ALWAYS)
   of AC_DISP_LOG:
@@ -271,9 +283,6 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     self.cu_ensure(cfg)
     cfg.msg_on_seq(self)[0].data2 = uint8(clamp(int(cfg.msg_on_seq(self)[0].data2) + dir, 0, 127))
     self.cu_derive_off(cfg)
-  of AC_CD_BRIGHT:
-    cfg.palette.set_level(self.color_detail_index,
-                          cfg.palette.level_of(self.color_detail_index) + dir)   # 0..10, step 1
   else: discard
 
 # --- activate (click) ------------------------------------------------------
@@ -335,10 +344,11 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SYS_BOOTMSG:
     self.msg_target = MT_BOOT
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
-  of AC_SW_ON_COLOR:
-    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].on_color)
-  of AC_SW_OFF_COLOR:
-    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].off_color)
+  of AC_SW_COLOR:
+    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].color)
+  of AC_SW_UNLIT_COLOR:
+    let s = cfg.switches[self.edit_index]
+    self.open_color_pick(cfg, it.act, if s.unlit_color > 0: s.unlit_color else: s.color)
   of AC_FR_PALETTE:
     apply_palette_host(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_FR_SIMPLE:
@@ -353,7 +363,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     apply_preset(cfg, PRESET_CLOVIS_COMET)
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_CD_HEX:
-    self.open_keyboard(true, cfg.palette.base_of(self.color_detail_index).to_hex)
+    self.open_keyboard(true, cfg.palette.hue(self.color_detail_index).to_hex)
   of AC_CD_INSERT:
     self.ask_confirm("Insert a color after #" & $self.color_detail_index & "?",
       "Colors after it move up one index.", AC_DO_INSERT_COLOR)
@@ -364,8 +374,8 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
      AC_SW_OUTPUT, AC_EN_OUTPUT, AC_PU_OUTPUT, AC_EX_OUTPUT,
-     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
-     AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
+     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_LIT, AC_SW_UNLIT,
+     AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_DISP_UNLIT, AC_SYS_ENC_USE,
      AC_DISP_LOG, AC_DISP_STATUS:
     self.editing = true  # enter value-edit
     if it.act == AC_SW_MODE: self.mode_before = cfg.switches[self.edit_index].send_mode
@@ -422,7 +432,7 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_PALETTE:
     let n = cfg.palette.count
     if self.sel == n:  # the '+' tile
-      if cfg.palette.append(entry(OFF)):
+      if cfg.palette.append(Color(r: 0xFF, g: 0xFF, b: 0xFF)):
         self.color_detail_index = cfg.palette.count
         self.stack.add NavEntry(screen: SC_COLOR_DETAIL, sel: 0)
     else:
@@ -431,8 +441,10 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_COLOR_PICK:
     let picked = self.sel + 1
     case self.color_pick_for
-    of AC_SW_ON_COLOR: cfg.switches[self.edit_index].on_color = picked
-    of AC_SW_OFF_COLOR: cfg.switches[self.edit_index].off_color = picked
+    of AC_SW_COLOR: cfg.switches[self.edit_index].color = picked
+    of AC_SW_UNLIT_COLOR:     # its own colour: unlit follows it
+      template s: untyped = cfg.switches[self.edit_index]
+      s.unlit_color = (if picked == s.color: 0 else: picked)
     else: discard
     self.pop()
   of SC_PAD:

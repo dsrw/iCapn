@@ -38,8 +38,8 @@ type
     ## (encoder/push/expression) allow only midi|disabled.
     FB_AUTO      ## LED from the control's own state
     FB_MIDI      ## state (and LED) from what the gear sends back: the on or off
-                 ## value on the control's CC (the document's gear `follows`); on
-                 ## a switch, another value 1..126 shows that palette colour
+                 ## value on the control's CC (the document's gear `follows`); any
+                 ## other value is ignored
     FB_DISABLED  ## nothing
 
   MidiOutput* = enum
@@ -68,8 +68,10 @@ type
     on_messages*: seq[MidiMsg]    ## optional extra message(s) sent alongside the CC
     off_messages*: seq[MidiMsg]
     feedback_mode*: FeedbackMode  ## auto|midi|disabled (LED control)
-    on_color*: int                ## palette index (CC value 127 maps here)
-    off_color*: int               ## palette index (CC value 0 maps here)
+    color*: int                   ## palette index lit, and unlit unless `unlit_color` (0 = none: dark)
+    lit_level*: int               ## brightness lit, 0..100 (def 100; CC value 127 shows this)
+    unlit_color*: int             ## palette index unlit (0 = `color`)
+    unlit_level*: int             ## brightness unlit, 0..100 (-1 = the rig's; 0 = dark; CC value 0 shows this)
     pad*: PadAddr                 ## valid when send_mode == SEND_PAD
     output*: MidiOutput           ## where its CC and messages go
 

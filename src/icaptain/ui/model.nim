@@ -44,14 +44,15 @@ type
     AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
     AC_MIDI_RADIO_ID
     # display
-    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_SWITCHES, AC_DISP_STATUS, AC_DISP_BRIGHT
+    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_SWITCHES, AC_DISP_STATUS, AC_DISP_BRIGHT,
+    AC_DISP_UNLIT
     # system
     AC_SYS_ENC_USE, AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
     AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
     AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
     AC_SW_OFF_VALUE, AC_SW_CUSTOM,
-    AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR, AC_SW_OUTPUT
+    AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_LIT, AC_SW_UNLIT, AC_SW_UNLIT_COLOR, AC_SW_OUTPUT
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
     # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
@@ -68,7 +69,7 @@ type
     # gear-preset submenu
     AC_GEAR_LOOPY, AC_GEAR_CLOVIS
     # color detail
-    AC_CD_HEX, AC_CD_BRIGHT, AC_CD_INSERT, AC_CD_DELETE
+    AC_CD_HEX, AC_CD_INSERT, AC_CD_DELETE
     # confirm outcomes / nested ops (not shown as list items)
     AC_DO_CHARGE_ON, AC_DO_INSERT_COLOR, AC_DO_DELETE_ASK,
     AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET,
@@ -230,6 +231,12 @@ proc output_str*(o: MidiOutput): string =
   of OUT_DIN: "DIN"
 
 proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
+
+proc level_str*(level: int): string = (if level <= 0: "off" else: $level & "%")
+
+proc unlit_str*(level, rig: int): string =
+  ## A switch's unlit brightness: the rig's, off, or its own.
+  if level < 0: "rig (" & level_str(rig) & ")" else: level_str(level)
 proc send_str*(s: SendMode): string = ($s)[5 .. ^1].to_lower_ascii
 
 proc link_names*(cfg: Config, mask: uint32): string =
@@ -281,8 +288,12 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
       editable = false, openable = true)
   result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
   if s.feedback_mode != FB_DISABLED:
-    result.add color_item(AC_SW_ON_COLOR, "On color", s.on_color)
-    result.add color_item(AC_SW_OFF_COLOR, "Off color", s.off_color)
+    result.add color_item(AC_SW_COLOR, "Color", s.color)
+    result.add value_item(AC_SW_LIT, "Lit", level_str(s.lit_level))
+    result.add value_item(AC_SW_UNLIT, "Unlit", unlit_str(s.unlit_level, cfg.system.unlit_level))
+    if s.unlit_level != 0:
+      result.add color_item(AC_SW_UNLIT_COLOR, "Unlit color",
+                            if s.unlit_color > 0: s.unlit_color else: s.color)
   if s.send_mode != SEND_DISABLED:
     result.add value_item(AC_SW_OUTPUT, "Sends to", output_str(s.output))
 
@@ -416,6 +427,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_DISP_LOG, "MIDI log", log_midi_str(s.log_midi))
     result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
+    result.add value_item(AC_DISP_UNLIT, "Unlit switches", level_str(s.unlit_level))
   of SC_SYSTEM:
     let s = cfg.system
     result.add note_item("About iCap'n", "v1 . Nim")   # disabled header row
@@ -439,11 +451,9 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add action_item(AC_FR_PAD, "Pad (MPK)")
     result.add action_item(AC_FR_GEAR, "Gear preset")
   of SC_COLOR_DETAIL:
-    # Hex is the BASE hue (full brightness) — a color-picker value drops in here
-    # correctly; Brightness dims it separately (UI punch-list #1).
-    let base = cfg.palette.base_of(self.color_detail_index)
+    # A colour is a hue at full brightness: where it's used sets how bright.
+    let base = cfg.palette.hue(self.color_detail_index)
     result.add value_item(AC_CD_HEX, "Hex", "#" & base.to_hex, editable = false, openable = true)
-    result.add value_item(AC_CD_BRIGHT, "Brightness", $cfg.palette.level_of(self.color_detail_index))
     result.add action_item(AC_CD_INSERT, "Insert color after")
     result.add action_item(AC_CD_DELETE, "Delete color")
   of SC_CUSTOM:

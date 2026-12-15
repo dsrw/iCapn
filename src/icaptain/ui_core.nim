@@ -251,15 +251,20 @@ proc led_preview(self: UiApp): UiState =
     result.led_base = LB_ENGINE       # an editor's screen: the switches show the rig
     return
   if self.ui.screen == SC_COLOR_PICK and
-     self.ui.color_pick_for in {AC_SW_ON_COLOR, AC_SW_OFF_COLOR}:
+     self.ui.color_pick_for in {AC_SW_COLOR, AC_SW_UNLIT_COLOR} and
+     self.ui.edit_index < cfg.switches.len:
+    let s = cfg.switches[self.ui.edit_index]
+    let level = if self.ui.color_pick_for == AC_SW_COLOR: s.lit_level
+                else: s.unlit_shade(cfg.system.unlit_level).level
     result.led_one = int16(self.ui.edit_index)
-    result.led_one_color = cfg.palette.resolve_led(self.ui.sel + 1)
+    result.led_one_color = cfg.palette.led_of(shade(self.ui.sel + 1, level))
+                             .scale_brightness(cfg.system.brightness)
   let pal_idx = (if self.ui.screen == SC_COLOR_DETAIL: self.ui.color_detail_index
                  elif self.ui.screen == SC_PALETTE: self.ui.sel + 1
                  else: 0)
   if pal_idx > 0:
     result.led_base = LB_ALL
-    result.led_all = cfg.palette.resolve_led(pal_idx)
+    result.led_all = cfg.palette.led_of(shade(pal_idx))
                        .scale_brightness(cfg.system.brightness)
 
 proc render_sig(self: UiApp, now: uint32): uint32 =
@@ -285,6 +290,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   mix(uint32(ord(eng.battery_present)))
   mix(uint32(ord(eng.on_usb)))
   mix(uint32(s.brightness))
+  mix(uint32(s.unlit_level))
   mix((uint32(ord(s.switches))) or (uint32(ord(s.show_battery)) shl 1) or
       (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4) or
       (uint32(ord(s.status)) shl 5) or (uint32(ord(ui.status_transient)) shl 6))

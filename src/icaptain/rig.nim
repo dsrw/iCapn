@@ -7,7 +7,7 @@
 ##
 ## **The rig** is everything in the config but the pedal's own settings:
 ## the controls (less each jack's calibration), the palette, the advanced
-## source, and the rig's part of `system.json` (name, home screen, encoder
+## source, and the rig's part of `system.json` (name, home screen, unlit brightness, encoder
 ## use, boot message). **The pedal's own** are brightness, show battery,
 ## battery charging, the radio, its wireless ID, MIDI thru and calibration.
 ## The sync bookkeeping (`rig_id`, `rig_version`, `rig_edited`) is neither.
@@ -103,7 +103,7 @@ proc keep_pedal_own*(into: var Config, src: Config) =
     into.expression[j].cal_max = src.expression[j].cal_max
 
 proc same_rig_system(a, b: SystemConfig): bool =
-  a.name == b.name and a.switches == b.switches and a.status == b.status and
+  a.name == b.name and a.switches == b.switches and a.unlit_level == b.unlit_level and a.status == b.status and
     a.log_midi == b.log_midi and a.encoder_use == b.encoder_use and
     a.boot_message == b.boot_message
 
@@ -132,6 +132,7 @@ proc rig_part*(c: Config): Config =
   var sys = default_system()
   sys.name = c.system.name
   sys.switches = c.system.switches
+  sys.unlit_level = c.system.unlit_level
   sys.status = c.system.status
   sys.log_midi = c.system.log_midi
   sys.encoder_use = c.system.encoder_use

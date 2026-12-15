@@ -380,15 +380,16 @@ suite "sysex uploads on core0 (host HAL)":
       check app.engine.sw[i].is_on
     app.hal.midi_out = @[]
     var next = cfg
-    next.switches[0].on_color = 9           # its colours changed: still the same switch
+    next.switches[0].color = 6              # its colours changed: still the same switch
     next.switches[1].cc = 99                # sends something else now: starts off
     next.switches[2].send_mode = SEND_MOMENTARY
     next.system.name = "Next"
     app.send_all(host_frames(TARGET_CONFIG, config_blob(next).to_bytes))
     check app.replies()[^1].cmd == CMD_ACK
     check app.engine.config.system.name == "Next"
-    check app.engine.sw[0].is_on and app.engine.sw[0].led == 9
-    check not app.engine.sw[1].is_on and app.engine.sw[1].led == next.switches[1].off_color
+    check app.engine.sw[0].is_on and app.engine.sw[0].led == LedLit
+    check app.engine.shade_of(0) == shade(6, 100)
+    check not app.engine.sw[1].is_on and app.engine.sw[1].led == LedUnlit
     check not app.engine.sw[2].is_on
     check app.hal.midi_out.len == 0         # nothing sent: the gear is where it was
 
@@ -430,7 +431,7 @@ suite "sysex uploads on core0 (host HAL)":
     ui.stack.add NavEntry(screen: SC_COLOR_DETAIL, sel: 2)
     ui.editing = true
     var small = default_config()
-    small.palette.entries.set_len(4)
+    small.palette.colors.set_len(4)
     ui.config_replaced(small)
     check ui.screen == SC_PALETTE and not ui.editing
     check ui.sel == 4                       # the last colour's + tile, not colour 16

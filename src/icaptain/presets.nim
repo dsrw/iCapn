@@ -73,32 +73,25 @@ proc loopy_generic*(switch_count = 10): Config =
     result.switches[i].cc = uint8((i + 1) and 0x7F)
     result.switches[i].send_mode = SEND_MOMENTARY
     result.switches[i].feedback_mode = FB_MIDI
-    result.switches[i].on_color = 12   # green-ish bright
-    result.switches[i].off_color = 1   # off
+    result.switches[i].color = 4         # green
+    result.switches[i].unlit_level = 0   # dark when off
 
 proc clovis_palette(): Palette =
-  ## The user's REAL Clovis page-0 colors (from the MAX host-palette JSON).
-  ## Index 1 = off/black (SPEC §7 convention); 2-12 = the per-effect BRIGHT
-  ## (effect-on) colors + the orange/blue selector; 13-21 = the faint DIM
-  ## (effect-off) tell-tales. Each switch's on_color/off_color points here.
-  # Authored as baked RGB; each is split into base hue + brightness by baked()
-  # (so the LED stays the same, but the hex editor shows the full-brightness hue
-  # and the brightness slider is separate). The dim tell-tales (13-21) therefore
-  # become their hue at a very low brightness.
-  for hex in ["000000",                        # 1  off / black
-              "FF2000", "0030FF",               # 2  selector orange, 3 selector blue
-              "C0C0C0",                         # 4  VERB  on (silver)
-              "FFD000",                         # 5  TREM  on (amber)
-              "00FF6B",                         # 6  ECHO  on (green)
-              "FF0000",                         # 7  BST   on (red)
-              "20FF00",                         # 8  MUFF  on (green)
-              "FF6400",                         # 9  BMUF  on (orange)
-              "9E2CFF",                         # 10 GTR   on (purple)
-              "002BFF",                         # 11 BASS  on (blue)
-              "FFFFFF",                         # 12 NUT   on (white)
-              "040404", "040400", "000404", "040000", "000400",  # 13-17 off (dim)
-              "060400", "040004", "000004", "040404"]:           # 18-21 off (dim)
-    result.entries.add baked(parse_hex(hex))
+  ## The user's REAL Clovis page-0 colours (from the MAX host-palette JSON):
+  ## the orange/blue selector and each effect's colour. Its effect-off
+  ## tell-tales were each effect's colour, very faint: the rig's unlit
+  ## brightness (1%) below.
+  for hex in ["FF2000", "0030FF",               # 1  selector orange, 2 selector blue
+              "C0C0C0",                         # 3  VERB (silver)
+              "FFD000",                         # 4  TREM (amber)
+              "00FF6B",                         # 5  ECHO (green)
+              "FF0000",                         # 6  BST  (red)
+              "20FF00",                         # 7  MUFF (green)
+              "FF6400",                         # 8  BMUF (orange)
+              "9E2CFF",                         # 9  GTR  (purple)
+              "002BFF",                         # 10 BASS (blue)
+              "FFFFFF"]:                        # 11 NUT  (white)
+    result.colors.add parse_hex(hex)
 
 proc clovis_comet*(): Config =
   ## The user's live rig (SPEC §3c): top CC1-5 / bottom CC20-24 on ch1, the
@@ -107,13 +100,14 @@ proc clovis_comet*(): Config =
   result.system.name = "Clovis"
   result.system.boot_message = @[cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)]
   result.palette = clovis_palette()
-  # label, cc, on_color index, off_color index  (into clovis_palette above)
+  result.system.unlit_level = 1        # the faint effect-off tell-tales
+  # label, cc, colour (into clovis_palette above)
   const specs = [
-    ("VERB", 1'u8, 4, 13), ("TREM", 2'u8, 5, 14), ("ECHO", 3'u8, 6, 15),
-    ("BST", 4'u8, 7, 16), ("SEL", 5'u8, 2, 3),
-    ("MUFF", 20'u8, 8, 17), ("BMUF", 21'u8, 9, 18), ("GTR", 22'u8, 10, 19),
-    ("BASS", 23'u8, 11, 20), ("NUT", 24'u8, 12, 21)]
-  for i, (label, cc, on, off) in specs:
+    ("VERB", 1'u8, 3), ("TREM", 2'u8, 4), ("ECHO", 3'u8, 5),
+    ("BST", 4'u8, 6), ("SEL", 5'u8, 1),
+    ("MUFF", 20'u8, 7), ("BMUF", 21'u8, 8), ("GTR", 22'u8, 9),
+    ("BASS", 23'u8, 10), ("NUT", 24'u8, 11)]
+  for i, (label, cc, colour) in specs:
     result.switches[i].label = label
     result.switches[i].cc = cc
     # Local toggle so the device is self-contained and shows the real on/off
@@ -121,8 +115,9 @@ proc clovis_comet*(): Config =
     # SEND_MOMENTARY + FB_MIDI per switch for Loopy's host-driven feedback.
     result.switches[i].send_mode = SEND_TOGGLE
     result.switches[i].feedback_mode = FB_AUTO
-    result.switches[i].on_color = on
-    result.switches[i].off_color = off
+    result.switches[i].color = colour
+  result.switches[4].unlit_color = 2     # SEL: orange one way, blue the other
+  result.switches[4].unlit_level = FullLevel
 
 proc apply_preset*(c: var Config, id: PresetId) =
   case id

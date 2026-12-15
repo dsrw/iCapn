@@ -33,14 +33,18 @@ proc check(s: var Scorer, ok: bool, msg: string) =
   if ok: inc s.passed
   else: s.fails.add msg
 
-proc colour_family(hex: string): string =
-  ## dark / neutral / hue family of an RRGGBB string.
+proc colour_family(look: string): string =
+  ## dark / neutral / hue family of an "RRGGBB" or "RRGGBB/NN" (at NN%) colour:
+  ## as it's seen, so a colour at a low brightness reads dark.
+  let slash = look.find('/')
+  let hex = if slash >= 0: look[0 ..< slash] else: look
   if hex.len != 6: return "dark"
   var r, g, b: float
   try:
-    r = parse_hex_int(hex[0..1]).float / 255
-    g = parse_hex_int(hex[2..3]).float / 255
-    b = parse_hex_int(hex[4..5]).float / 255
+    let level = (if slash >= 0: parse_int(look[slash + 1 .. ^1]) else: 100).float / 100
+    r = parse_hex_int(hex[0..1]).float / 255 * level
+    g = parse_hex_int(hex[2..3]).float / 255 * level
+    b = parse_hex_int(hex[4..5]).float / 255 * level
   except ValueError:
     return "dark"
   let mx = max(r, max(g, b))

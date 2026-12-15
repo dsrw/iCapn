@@ -160,7 +160,7 @@ suite "connecting the editor (core0)":
     check i.protocol == ProtocolVersion
     check cast[string](i.unique_id) == "ICAPTEST"
     check i.version == [int(FirmwareVersion[0]), int(FirmwareVersion[1]), int(FirmwareVersion[2])]
-    check i.program_format == 7 and i.mode == MODE_PLAYING and not i.subscribed
+    check i.program_format == 8 and i.mode == MODE_PLAYING and not i.subscribed
     check i.rig_fingerprint == rig_fingerprint(app.engine.config) and i.rig_id == ""
     check i.firmware == FirmwareName
     var board: seq[uint8]
@@ -388,13 +388,15 @@ suite "the rig's fingerprint: the editor's and the pedal's agree":
     d.system.rig_id = "x"; d.system.rig_version = 5; d.system.rig_edited = true
     d.switches.add default_switch(11)                          # a board's padding
     check rig_fingerprint(d) == fp and same_rig(c, d)
-    for change in 0 .. 4:
+    for change in 0 .. 6:
       var e = c
       case change
       of 0: e.system.name = "Other"
       of 1: e.system.encoder_use = EU_MIDI
-      of 2: e.switches[4].on_color = 3
-      of 3: e.palette.entries.set_len(5)
+      of 2: e.switches[4].color = 3
+      of 3: e.palette.colors.set_len(5)
+      of 4: e.system.unlit_level = 20                          # the rig's unlit brightness
+      of 5: e.switches[4].unlit_level = 0
       else: e.advanced_src = "\0{}"
       check rig_fingerprint(e) != fp and not same_rig(c, e)
 
@@ -489,9 +491,9 @@ suite "editing knobs on the pedal (core0)":
                "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
       "controls": [
         {"kind": "switch", "index": 1, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv"}]},
-         "light": {"when": {"on": "drv"}, "lit": 9, "unlit": 2}},
+         "light": {"when": {"on": "drv"}, "colour": 1}},
         {"kind": "switch", "index": 3, "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "dly"}]},
-         "light": {"when": {"on": "dly"}, "lit": 9, "unlit": 2},
+         "light": {"when": {"on": "dly"}, "colour": 1},
          "edit_knobs": [{"gear": "dly", "knob": "mix"}, {"gear": "dly", "knob": "time"}]}]}""")
     let up = default_upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):

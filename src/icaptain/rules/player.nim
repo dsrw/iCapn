@@ -293,15 +293,13 @@ proc refresh(self: var Player) =
       self.labels[i] = l.label
 
 proc switch_led*(self: var Player, i: int, now: int64): Color =
-  ## Switch i's colour now (blink applied; black if no control).
+  ## Switch i's LED now (blink applied; dark if no control): its colour
+  ## gamma-corrected and at its brightness (`led_of`), before the global
+  ## brightness.
   if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
   self.refresh()
   if self.blinks[i] and (now div BlinkMs) mod 2 == 1: return
-  let c = self.colors[i]
-  Color(r: uint8((c shr 16) and 0xFF), g: uint8((c shr 8) and 0xFF), b: uint8(c and 0xFF))
-
-proc rgb_color(c: int): Color =
-  Color(r: uint8((c shr 16) and 0xFF), g: uint8((c shr 8) and 0xFF), b: uint8(c and 0xFF))
+  led_of_look(self.colors[i])
 
 const
   ArrowRgb* = 0xFFFFFF     ## the arrows' LEDs while editing
@@ -313,7 +311,7 @@ proc edit_rgb*(self: var Player, i: int, now: int64): int =
   ## full, the others dim), the held switch blinking it, the rest dark. A
   ## dark held switch has no hue: white.
   self.refresh()
-  var own = if self.edit_sw >= 0: self.colors[self.edit_sw] else: 0
+  var own = if self.edit_sw >= 0: look_rgb(self.colors[self.edit_sw]) else: 0
   let top = max((own shr 16) and 0xFF, max((own shr 8) and 0xFF, own and 0xFF))
   if top == 0: own = ArrowRgb
   elif top < 255:                     # the same hue, as bright as it goes
@@ -330,11 +328,12 @@ proc edit_rgb*(self: var Player, i: int, now: int64): int =
   of KR_NONE: 0
 
 proc edit_led*(self: var Player, i: int, now: int64): Color =
-  ## The same as a colour.
-  self.edit_rgb(i, now).rgb_color
+  ## The same as an LED colour (gamma-corrected), before the global brightness.
+  self.edit_rgb(i, now).rgb_color.led_correct
 
 proc switch_rgb*(self: var Player, i: int): int =
-  ## Switch i's colour as 0xRRGGBB, without blink (for the screen).
+  ## Switch i's colour as the program has it (RGB and brightness, `pack_look`),
+  ## without blink (for the screen).
   if i < 0 or i >= self.switch_ctl.len: return 0
   self.refresh()
   self.colors[i]

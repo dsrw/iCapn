@@ -10,10 +10,14 @@
 import ./core
 import ./models/[config, controls, palette, midi, board]
 
+const
+  LedLit* = -1       ## a switch showing its colour lit
+  LedUnlit* = -2     ## ...or unlit
+
 type
   SwitchRuntime* = object
     is_on*: bool
-    led*: int        ## palette index currently displayed (0 = off)
+    led*: int        ## what it shows: LedLit, LedUnlit or 0 (dark); `shade_of` the colour
     rgb*: int        ## a rules program's colour, 0xRRGGBB (-1: none, use `led`)
     label*: string   ## ...and its label for the switch
 
@@ -58,7 +62,8 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   result.enc_value = config.encoder.init
   # Seed LEDs from each switch's off-state (SPEC §9a init).
   for i in 0 ..< config.switches.len:
-    result.sw[i].led = (if config.switches[i].advanced: 0 else: config.switches[i].off_color)
+    result.sw[i].led = (if config.switches[i].advanced or config.switches[i].feedback_mode == FB_DISABLED: 0
+                        else: LedUnlit)
     result.sw[i].rgb = -1
 
 proc same_switch(a, b: Switch): bool =
@@ -83,14 +88,14 @@ proc reconfigure*(self: var Engine, config: Config) =
     if i < old.switches.len and i < old_sw.len and same_switch(old.switches[i], s):
       self.sw[i] = old_sw[i]
       if not s.advanced:
-        # Its colours may have changed: the LED shows the state with the new ones.
+        # Its colours may have changed: the LED shows the state in the new ones.
         self.sw[i].led =
           if s.feedback_mode == FB_DISABLED: 0
-          elif old.switches[i] == s: old_sw[i].led       # (a MIDI-fed colour stays)
-          elif self.sw[i].is_on: s.on_color
-          else: s.off_color
+          elif old.switches[i] == s: old_sw[i].led       # (a lit LED stays: MIDI may have lit it)
+          elif self.sw[i].is_on: LedLit
+          else: LedUnlit
     else:
-      self.sw[i].led = (if s.advanced: 0 else: s.off_color)
+      self.sw[i].led = (if s.advanced or s.feedback_mode == FB_DISABLED: 0 else: LedUnlit)
       self.sw[i].rgb = -1
   for j in 0 ..< config.expression.len:
     let e = config.expression[j]
@@ -135,8 +140,18 @@ proc send*(self: var Engine, m: MidiMsg, output = OUT_BOTH) =
   ## Send (and log) a message: for a rules program (`output`: its gear's).
   self.emit(m, ports_of(output))
 
-proc set_led(self: var Engine, i: int, palette_index: int) =
-  self.sw[i].led = palette_index
+proc set_led(self: var Engine, i: int, led: int) =
+  self.sw[i].led = led
+
+proc shade_of*(self: Engine, i: int): Shade =
+  ## The colour standard switch `i` shows now, from what it shows (`led`) and
+  ## its colours (and the rig's unlit brightness).
+  if i < 0 or i >= self.sw.len or i >= self.config.switches.len: return Shade()
+  let s = self.config.switches[i]
+  case self.sw[i].led
+  of LedLit: s.lit_shade
+  of LedUnlit: s.unlit_shade(self.config.system.unlit_level)
+  else: Shade()
 
 # --- outgoing: switches (SPEC §4a) -----------------------------------------
 
@@ -153,7 +168,7 @@ proc apply_feedback_local(self: var Engine, i: int) =
   let s = self.config.switches[i]
   case s.feedback_mode
   of FB_AUTO:
-    self.set_led(i, if self.sw[i].is_on: s.on_color else: s.off_color)
+    self.set_led(i, if self.sw[i].is_on: LedLit else: LedUnlit)
   of FB_DISABLED:
     self.set_led(i, 0)
   of FB_MIDI:
@@ -296,7 +311,7 @@ proc expression_input*(self: var Engine, jack, raw: int) =
     elif self.exp[jack].latched_on and raw <= off_t:
       self.exp[jack].latched_on = false
 
-# --- incoming MIDI feedback (SPEC §4a value->color rule) -------------------
+# --- incoming MIDI feedback ---------------------------------------------------
 
 proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
   ## Apply incoming MIDI to control feedback. Only CC drives feedback in v1.
@@ -314,16 +329,13 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
     if not s.cc_enabled: continue   # no standard CC to echo
     if int(s.cc) != int(m.data1): continue
     if self.channel_of(s.channel) != m.channel: continue
-    # Its on and off values set the state and LED; any other value 1..126 sets
-    # only the LED, to that palette colour (SPEC §4a).
+    # Its on and off values set the state and LED; any other value is ignored.
     if v == int(s.off_value):
       self.sw[i].is_on = false
-      self.set_led(i, s.off_color)
+      self.set_led(i, LedUnlit)
     elif v == int(s.on_value):
       self.sw[i].is_on = true
-      self.set_led(i, s.on_color)
-    elif v in 1 .. 126:
-      self.set_led(i, v)
+      self.set_led(i, LedLit)
   # Absolute encoder tracking the host.
   let e = self.config.encoder
   if not e.advanced and e.mode == ENC_ABSOLUTE and e.feedback_mode == FB_MIDI and
@@ -346,13 +358,10 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
 # --- misc ------------------------------------------------------------------
 
 proc led_color*(self: Engine, i: int): Color =
-  ## The actual RGB for switch `i`'s current LED, with the off-floor and global
-  ## brightness applied (SPEC §7).
-  # resolve_led gamma-corrects the base hue then applies the per-entry level
-  # linearly; global display brightness on top. No off-floor: the 0..10 level is
-  # the single source of truth (0 = off, 1 = dimmest), so the main screen matches
-  # the palette exactly (WYSIWYG).
-  self.config.palette.resolve_led(self.sw[i].led)
+  ## The actual RGB for switch `i`'s current LED: its shade (`led_of`
+  ## gamma-corrects the hue, then dims it by the shade's brightness, floored so
+  ## it stays coloured), with the global brightness on top (SPEC §7).
+  self.config.palette.led_of(self.shade_of(i))
       .scale_brightness(self.config.system.brightness)
 
 proc send_ready_ping*(self: var Engine) =

@@ -50,7 +50,7 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 7
+  FormatVersion* = 8            ## 8: colours carry a brightness (palette.pack_look)
   HeaderWords* = 32
   StateWords* = 8
   BindingWords* = 10

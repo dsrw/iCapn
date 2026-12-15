@@ -1,23 +1,15 @@
-## The color palette and the value->color rule (SPEC §7 and §4a).
+## The colour palette and how a colour is shown at a brightness.
 ##
-## ## Indexing (resolved ambiguity)
+## The palette holds colours only: each is a hue at full brightness. A palette
+## index is the number shown in the UI, 1..126
+## (`PALETTE_MIN_INDEX`..`PALETTE_MAX_INDEX`); 0 is "none". There's no black
+## entry: dark is brightness 0, or no colour.
 ##
-## SPEC §7 says "the palette index IS the CC value that selects the color", that
-## CC values 0 and 127 are reserved sentinels, and that the palette holds 126
-## entries at indices **1..126** with entry #1 defaulting to off/black. The UI
-## prototype stores a 0-based JS array and *displays* `index + 1`.
+## Brightness belongs to where a colour is used (`Shade`): a switch lit is its
+## colour at 100%, unlit at the rig's unlit brightness (10% unless the rig or
+## the switch says otherwise). A rules program's colours carry their brightness
+## the same way (`pack_look`).
 ##
-## iCap'n adopts the SPEC's numbering as the canonical one: a palette index here
-## is the number shown in the UI and the CC value that selects it — i.e. 1..126.
-## Internally the colors live in a 0-based `seq`, so logical index `i` is
-## `colors[i - 1]`. When translating the prototype's Clovis example (0-based JS)
-## into a preset we add 1 to every stored color index (see `presets.nim`).
-##
-## The value->color rule for incoming MIDI (`feedback_mode: midi`) is:
-##   * V == 0   -> the control's `off_color`
-##   * V == 127 -> the control's `on_color`
-##   * 1..126   -> `palette[V]` directly
-
 import ../core
 
 type
@@ -25,17 +17,13 @@ type
     ## 24-bit RGB. Serialized as an "RRGGBB" hex string (SPEC §3a).
     r*, g*, b*: uint8
 
-  PaletteEntry* = object
-    ## A palette slot = a base hue at FULL brightness (what the hex editor shows
-    ## and a color picker produces) plus a per-entry brightness 0..100. The LED
-    ## color is the base scaled by brightness; the stored hex never bakes in the
-    ## dimming, so "dim red" and "bright red" share a hex and differ only in
-    ## brightness (SPEC §7, UI punch-list #1).
-    base*: Color
-    level*: uint8       ## brightness level 0..10 (0 = off, 10 = full)
-
   Palette* = object
-    entries*: seq[PaletteEntry] ## logical indices 1..len, len <= PALETTE_MAX_INDEX
+    colors*: seq[Color]  ## hues at full brightness; logical indices 1..len, len <= PALETTE_MAX_INDEX
+
+  Shade* = object
+    ## A palette colour as it's shown: at a brightness.
+    color*: int   ## palette index 1..; 0 = none (dark)
+    level*: int   ## brightness, 0..100 percent; 0 = dark
 
 const OFF* = Color(r: 0, g: 0, b: 0)
 
@@ -65,11 +53,29 @@ proc to_hex*(self: Color): string =
     result.add digits[int(comp shr 4)]
     result.add digits[int(comp and 0x0F)]
 
-# --- entries: base hue + brightness ----------------------------------------
+# --- brightness ------------------------------------------------------------
 
 proc is_black(c: Color): bool = c.r == 0 and c.g == 0 and c.b == 0
 
-const MAX_LEVEL* = 10
+const
+  FullLevel* = 100
+  DefaultUnlitLevel* = 10   ## a rig's unlit brightness unless it says otherwise
+  LevelSteps* = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100]
+    ## the brightnesses the pedal's menus step through
+
+proc step_level*(level, dir: int, lo = 1): int =
+  ## The next brightness in `LevelSteps` up or down (from `lo`, which may be
+  ## 0 for "dark"), from wherever `level` is.
+  if dir > 0:
+    if level < lo: return lo
+    for v in LevelSteps:
+      if v > level: return v
+    FullLevel
+  else:
+    var best = lo
+    for v in LevelSteps:
+      if v < level and v >= lo: best = v
+    if level <= lo: lo else: best
 
 proc scale_linear*(c: Color, pct: int): Color =
   ## Linear per-component scale by 0..100. The GLOBAL display brightness goes
@@ -79,77 +85,58 @@ proc scale_linear*(c: Color, pct: int): Color =
         g: uint8(int(c.g) * p div 100),
         b: uint8(int(c.b) * p div 100))
 
-proc level_pct*(level: int): int =
-  ## Per-entry brightness curve: a 0..10 level maps to a linear scale percent of
-  ## level^2 — i.e. a gamma-2 ramp (perceptually even steps). Level 0 = off (0%),
-  ## level 1 = 1% (what "dim" was before the split), level 10 = 100% (full base).
-  let l = clamp(level, 0, MAX_LEVEL)
-  l * l
+proc scale_floored*(c: Color, pct: int): Color =
+  ## Scale by 0..100 keeping each of the colour's main channels (a quarter
+  ## of the strongest or more) at least 1, so a faint colour stays that
+  ## colour instead of going dark or grey (0% is dark).
+  let p = clamp(pct, 0, 100)
+  if p == 0: return Color()
+  let top = max(int(c.r), max(int(c.g), int(c.b)))
+  proc one(v: uint8): uint8 =
+    let x = int(v) * p div 100
+    if v == 0 or int(v) * 4 < top: uint8(x) else: uint8(max(1, x))
+  Color(r: one(c.r), g: one(c.g), b: one(c.b))
 
-proc entry*(base: Color, level: int = MAX_LEVEL): PaletteEntry =
-  PaletteEntry(base: base, level: uint8(clamp(level, 0, MAX_LEVEL)))
+proc shade*(color: int, level = FullLevel): Shade = Shade(color: color, level: clamp(level, 0, 100))
 
-proc baked*(c: Color): PaletteEntry =
-  ## Decompose an authored/legacy BAKED color into base hue (full brightness) +
-  ## the nearest 0..10 brightness level, so base scaled by that level's gamma
-  ## reproduces the original LED color as closely as 10 levels allow. Max
-  ## component m => base scaled up by 255/m; level = nearest l with l^2% of 255 ~ m.
-  let m = int(max(c.r, max(c.g, c.b)))
-  if m == 0: return PaletteEntry(base: OFF, level: 0)
-  let base = Color(r: uint8(int(c.r) * 255 div m),
-                   g: uint8(int(c.g) * 255 div m),
-                   b: uint8(int(c.b) * 255 div m))
-  var best = 1
-  var bestd = 10_000
-  for l in 1 .. MAX_LEVEL:
-    let d = abs(level_pct(l) * 255 div 100 - m)
-    if d < bestd: bestd = d; best = l
-  PaletteEntry(base: base, level: uint8(best))
+proc dark*(s: Shade): bool = s.color <= 0 or s.level <= 0
 
-proc level_from_pct*(pct: int): int =
-  ## Migrate an old 0..100 linear brightness percent to the nearest 0..10 level.
-  if pct <= 0: return 0
-  var best = 1
-  var bestd = 10_000
-  for l in 1 .. MAX_LEVEL:
-    let d = abs(level_pct(l) - clamp(pct, 0, 100))
-    if d < bestd: bestd = d; best = l
-  best
+# --- a rules program's colours: RGB with a brightness ------------------------
+# A program colour is an int: 0xRRGGBB in the low 24 bits and (100 - brightness)
+# above them, so a plain RGB is at full brightness ("RRGGBB/40" in a tree).
+
+proc pack_look*(rgb, level: int): int = (rgb and 0xFFFFFF) or ((100 - clamp(level, 0, 100)) shl 24)
+proc look_rgb*(v: int): int = v and 0xFFFFFF
+proc look_level*(v: int): int = 100 - clamp((v shr 24) and 0x7F, 0, 100)
+proc rgb_color*(v: int): Color =
+  Color(r: uint8((v shr 16) and 0xFF), g: uint8((v shr 8) and 0xFF), b: uint8(v and 0xFF))
+proc color_rgb*(c: Color): int = (int(c.r) shl 16) or (int(c.g) shl 8) or int(c.b)
+
+proc look_text*(v: int): string =
+  ## "RRGGBB", or "RRGGBB/NN" below full brightness (as a tree writes it).
+  const digits = "0123456789ABCDEF"
+  let x = look_rgb(v)
+  for k in countdown(5, 0): result.add digits[(x shr (4 * k)) and 0xF]
+  let l = look_level(v)
+  if l < FullLevel: result.add "/" & $l
 
 # --- palette access --------------------------------------------------------
 
-proc count*(self: Palette): int = self.entries.len
+proc count*(self: Palette): int = self.colors.len
 
 proc valid_index*(self: Palette, index: int): bool =
-  index >= PALETTE_MIN_INDEX and index <= self.entries.len
+  index >= PALETTE_MIN_INDEX and index <= self.colors.len
 
-proc resolve*(self: Palette, index: int): Color =
-  ## Palette index (1-based) -> LED Color (base scaled by brightness); out-of-range
-  ## -> OFF (black).
-  if self.valid_index(index):
-    let e = self.entries[index - 1]
-    scale_linear(e.base, level_pct(int(e.level)))
-  else: OFF
+proc hue*(self: Palette, index: int): Color =
+  ## The colour at full brightness; out of range: black.
+  if self.valid_index(index): self.colors[index - 1] else: OFF
 
-proc base_of*(self: Palette, index: int): Color =
-  ## The slot's base hue (full brightness) — what the hex editor shows/edits.
-  if self.valid_index(index): self.entries[index - 1].base else: OFF
+proc set_hue*(self: var Palette, index: int, c: Color) =
+  if self.valid_index(index): self.colors[index - 1] = c
 
-proc level_of*(self: Palette, index: int): int =
-  ## The slot's 0..10 brightness level.
-  if self.valid_index(index): int(self.entries[index - 1].level) else: 0
-
-proc set_base*(self: var Palette, index: int, c: Color) =
-  if self.valid_index(index): self.entries[index - 1].base = c
-
-proc set_level*(self: var Palette, index: int, level: int) =
-  if self.valid_index(index): self.entries[index - 1].level = uint8(clamp(level, 0, MAX_LEVEL))
-
-proc value_to_color*(self: Palette, value: int, on_color, off_color: int): Color =
-  ## The unified value->color rule (SPEC §4a). `value` is an incoming CC value.
-  if value <= CC_OFF_SENTINEL: self.resolve(off_color)
-  elif value >= CC_ON_SENTINEL: self.resolve(on_color)
-  else: self.resolve(value)
+proc look*(self: Palette, s: Shade): int =
+  ## A shade as a program colour (RGB + brightness).
+  if s.dark: 0 else: pack_look(color_rgb(self.hue(s.color)), s.level)
 
 const GAMMA28* = [0'u8, 0, 0, 1, 3, 5, 9, 13, 20, 27, 37,
                   48, 61, 76, 94, 114, 137, 162, 190, 221, 255]
@@ -166,11 +153,12 @@ proc scale_brightness*(self: Color, percent: int): Color =
   ## MAX parity). Integer math, MCU-friendly. ROUNDS (+127) rather than truncating
   ## so the user's faint dim tell-tales (~4/255) survive well down the range
   ## instead of collapsing to 0 — matches CircuitPython's NeoPixel scaling on MAX.
+  ## Above 0% a lit channel stays at least 1, so a faint colour (a switch
+  ## unlit at 1%) keeps its colour at any brightness.
   let g = gamma8(percent)
-  Color(
-    r: uint8((int(self.r) * g + 127) div 255),
-    g: uint8((int(self.g) * g + 127) div 255),
-    b: uint8((int(self.b) * g + 127) div 255))
+  proc one(v: uint8): uint8 =
+    if v == 0 or g == 0: 0'u8 else: uint8(max(1, (int(v) * g + 127) div 255))
+  Color(r: one(self.r), g: one(self.g), b: one(self.b))
 
 const LedGamma = block:
   ## Per-channel gamma (~2.3, a 7:3 blend of v^2 and v^3) applied to the WS2812
@@ -189,7 +177,7 @@ const LedGamma = block:
 const LED_BLUE_TRIM = 3   # 0..10: saturation-aware blue trim strength (3 = 30%)
 
 proc led_correct*(self: Color): Color =
-  ## WS2812 output correction (output-only; stored colors / `resolve()` stay sRGB):
+  ## WS2812 output correction (output-only; stored colours stay sRGB):
   ##  1. per-channel gamma (LedGamma) to undo the strip's linear PWM, and
   ##  2. a saturation-aware blue trim — pull blue toward the pixel's MIN channel by
   ##     LED_BLUE_TRIM. That's zero when blue ~= the other channels (greys, white
@@ -202,27 +190,29 @@ proc led_correct*(self: Color): Color =
   b = m + (b - m) * (10 - LED_BLUE_TRIM) div 10
   Color(r: uint8(r), g: uint8(g), b: uint8(b))
 
-proc resolve_led*(self: Palette, index: int): Color =
-  ## LED output color: gamma-correct the FULL base hue, then apply the per-entry
-  ## brightness level as a LINEAR dim. Doing it in this order keeps low levels
-  ## proportional (level 3 of a bright hue stays visible) instead of the gamma
-  ## squaring the already-tiny dimmed channels to 0. Global display brightness is
-  ## applied on top by the engine. Output-only; `resolve` stays sRGB for the LCD.
-  if not self.valid_index(index): return OFF
-  let e = self.entries[index - 1]
-  scale_linear(e.base.led_correct, level_pct(int(e.level)))
+proc led_of*(base: Color, level: int): Color =
+  ## LED output: gamma-correct the full hue, then dim it linearly by the
+  ## brightness, floored so a faint colour stays lit. Doing it in this order
+  ## keeps low brightnesses proportional (10% of a bright hue stays visible)
+  ## instead of the gamma squaring tiny channels to 0. Global display brightness
+  ## is applied on top. Output-only; the screen uses `screen_of`.
+  if base.is_black or level <= 0: return OFF
+  scale_floored(base.led_correct, level)
 
-# --- swatch display (UI punch-list #1) -------------------------------------
-# The picker swatch is drawn from the entry's base hue, dimmed only modestly by
-# brightness (floored well above black) so dim entries stay clearly COLORED and
-# distinguishable from bright ones — not near-black (the original problem) and
-# not washed-out white (the first attempt). A saturated outline shows the exact
-# base hue on every swatch. Display-only; LED output (resolve) is separate.
+proc led_of*(self: Palette, s: Shade): Color =
+  if s.dark: OFF else: led_of(self.hue(s.color), s.level)
+
+proc led_of_look*(v: int): Color = led_of(rgb_color(v), look_level(v))
+
+# --- the screen ----------------------------------------------------------------
+# Swatches show the hue itself. A colour at a brightness below full (a switch
+# unlit) is drawn dimmed only modestly, floored well above black, so it stays
+# clearly coloured on the screen; LED output (led_of) is separate.
 
 const
-  SWATCH_FLOOR_PCT = 25   # level-1 swatch fill (% of base hue), everywhere a palette colour is drawn
-  SWATCH_TOP_PCT   = 88   # level-9 swatch fill; level 10 jumps to 100 so full pops
-  SWATCH_OFF_BG*   = Color(r: 0x26, g: 0x2c, b: 0x3a)  # the OFF/black slot's fill (a dark slate)
+  SCREEN_FLOOR_PCT = 25   # the fill of a faint colour (% of its hue)
+  SCREEN_TOP_PCT   = 88   # just under full; full jumps to 100 so lit pops
+  SWATCH_OFF_BG*   = Color(r: 0x26, g: 0x2c, b: 0x3a)  # an empty slot's fill (a dark slate)
   SWATCH_OFF_EDGE* = Color(r: 0x44, g: 0x4c, b: 0x5c)
 
 proc int_sqrt(n: int): int =
@@ -249,31 +239,34 @@ const BlueLift = block:
 proc lift_blue(c: Color): Color =
   Color(r: c.r, g: c.g, b: BlueLift[int(c.b)])
 
+proc screen_of*(base: Color, level: int): Color =
+  ## How the screen draws a colour at a brightness.
+  if base.is_black or level <= 0: return OFF
+  if level >= FullLevel: return lift_blue(base)
+  lift_blue(scale_linear(base, SCREEN_FLOOR_PCT + (SCREEN_TOP_PCT - SCREEN_FLOOR_PCT) * level div 100))
+
+proc screen_of*(self: Palette, s: Shade): Color =
+  if s.dark: OFF else: screen_of(self.hue(s.color), s.level)
+
+proc screen_of_look*(v: int): Color = screen_of(rgb_color(v), look_level(v))
+
 proc swatch_color*(self: Palette, index: int): Color =
-  ## Screen swatch fill. A black entry (#000000) and any slot at level 0 both
-  ## render as FULL BLACK; the outline distinguishes them (grey ring = a truly
-  ## black color, colored ring = a color turned off). Levels 1..9 ramp across
-  ## SWATCH_FLOOR_PCT..SWATCH_TOP_PCT; level 10 jumps to full base, so full
-  ## brightness reads distinctly from level 9.
+  ## A palette swatch's fill: the hue (an empty slot: the slate).
   if not self.valid_index(index): return SWATCH_OFF_BG
-  let e = self.entries[index - 1]
-  if e.base.is_black or e.level == 0: return OFF      # true black fill
-  if int(e.level) >= MAX_LEVEL: return lift_blue(e.base)  # full
-  lift_blue(scale_linear(e.base,
-    SWATCH_FLOOR_PCT + (SWATCH_TOP_PCT - SWATCH_FLOOR_PCT) * (int(e.level) - 1) div (MAX_LEVEL - 2)))
+  let c = self.colors[index - 1]
+  if c.is_black: OFF else: lift_blue(c)
 
 proc swatch_edge*(self: Palette, index: int): Color =
-  ## Saturated outline = the exact base hue, so the true color reads at a glance.
+  ## The outline: the hue, so a black colour still shows its slot.
   if not self.valid_index(index): return SWATCH_OFF_EDGE
-  let e = self.entries[index - 1]
-  if e.base.is_black: return SWATCH_OFF_EDGE
-  lift_blue(e.base)
+  let c = self.colors[index - 1]
+  if c.is_black: SWATCH_OFF_EDGE else: lift_blue(c)
 
 # --- editing (SPEC §9g color-detail) ---------------------------------------
 
 type RefShift* = object
   ## Describes how a palette edit moves indices, so the caller can fix up
-  ## switch `on_color`/`off_color` references (SPEC §9g). After an insert at
+  ## switch `color`/`unlit_color` references (SPEC §9g). After an insert at
   ## `pivot`, every ref `> pivot` gains `delta`. After a renumber-delete at
   ## `pivot`, refs `== pivot` become `cleared` and refs `> pivot` gain `delta`.
   pivot*: int
@@ -281,19 +274,19 @@ type RefShift* = object
   clear_at*: int  ## ref value that should be reset to `cleared` (or 0 = none)
   cleared*: int
 
-proc append*(self: var Palette, e: PaletteEntry): bool =
-  ## Append an entry (the "+" tile). Returns false at the 126 cap.
-  if self.entries.len >= PALETTE_MAX_INDEX: return false
-  self.entries.add e
+proc append*(self: var Palette, c: Color): bool =
+  ## Append a colour (the "+" tile). Returns false at the 126 cap.
+  if self.colors.len >= PALETTE_MAX_INDEX: return false
+  self.colors.add c
   true
 
 proc insert_after*(self: var Palette, index: int): RefShift =
   ## Insert a copy of entry `index` right after it; entries after shift up one
   ## (SPEC §9g "Insert color after"). Returns the ref shift to apply, or a
   ## no-op shift (delta 0) when at the cap or index invalid.
-  if self.entries.len >= PALETTE_MAX_INDEX or not self.valid_index(index):
+  if self.colors.len >= PALETTE_MAX_INDEX or not self.valid_index(index):
     return RefShift(pivot: index, delta: 0)
-  self.entries.insert(self.entries[index - 1], index) # insert at 0-based `index`
+  self.colors.insert(self.colors[index - 1], index) # insert at 0-based `index`
   RefShift(pivot: index, delta: 1)
 
 proc delete_renumber*(self: var Palette, index: int): RefShift =
@@ -301,10 +294,10 @@ proc delete_renumber*(self: var Palette, index: int): RefShift =
   ## (index 0 / cleared), refs > index -> -1 (SPEC §9g delete + renumber yes).
   if not self.valid_index(index):
     return RefShift(pivot: index, delta: 0)
-  self.entries.delete(index - 1)
+  self.colors.delete(index - 1)
   RefShift(pivot: index, delta: -1, clear_at: index, cleared: 0)
 
 proc delete_replace*(self: var Palette, index: int) =
-  ## Delete without renumber: the slot just becomes OFF (SPEC §9g delete No).
+  ## Delete without renumber: the slot just becomes black (SPEC §9g delete No).
   if self.valid_index(index):
-    self.entries[index - 1] = entry(OFF)
+    self.colors[index - 1] = OFF

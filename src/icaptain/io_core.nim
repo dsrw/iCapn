@@ -498,11 +498,11 @@ proc push_pixels(self: var IoApp) =
       case self.ui.led_base
       of LB_ENGINE:
         if self.rules_on and self.rules.knob_editing:
-          self.rules.edit_led(i, int64(self.engine.ticks_ms)).led_correct
+          self.rules.edit_led(i, int64(self.engine.ticks_ms))
             .scale_brightness(self.engine.config.system.brightness)
         elif self.sw_advanced(i):
           if self.rules_on:
-            self.rules.switch_led(i, int64(self.engine.ticks_ms)).led_correct
+            self.rules.switch_led(i, int64(self.engine.ticks_ms))
               .scale_brightness(self.engine.config.system.brightness)
           else: off               # out of date: inert
         else: self.engine.led_color(i)

@@ -332,6 +332,10 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   v.n_rows = its.len
   v.last_sel = -1
 
+proc dark_ink(c: Color): bool =
+  ## Too dark for black text on it.
+  int(c.r) * 3 + int(c.g) * 6 + int(c.b) < 1300
+
 proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Set every state-dependent property; change-detecting setters make unchanged
   ## rows cost nothing, so a moved selection reflushes only the two rows involved.
@@ -631,39 +635,34 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
     for c in v.cells.mitems: c.box.hidden(true)
   if v.switches:
     for i in 0 ..< v.cells.len:
-      # The cell mirrors the switch's LED, not its on/off flag: MIDI feedback
-      # values 1..126 (e.g. Loopy's per-state colours) change only the LED, and
-      # a momentary switch's LED follows the host echo. Showing the off colour =
-      # off: off-colour fill with on-colour text. Anything else = that colour's
-      # fill with off-colour text.
-      if eng.sw[i].rgb >= 0:
-        # A rules program: its colour and label as they are (the grey floor
-        # still keeps a dark cell visible).
-        let x = eng.sw[i].rgb
-        let fill = Color(r: uint8((x shr 16) and 0xFF), g: uint8((x shr 8) and 0xFF),
-                         b: uint8(x and 0xFF))
-        let dark = int(fill.r) * 3 + int(fill.g) * 6 + int(fill.b) < 1300
-        v.cells[i].box.bg(if max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r,
-          max(HeaderGrey.g, HeaderGrey.b)): HeaderGrey else: fill)
-        v.cells[i].label.text(cell_label(eng.sw[i].label, i, eng))
-        v.cells[i].label.text_color(if dark: WhiteC else: Color(r: 0, g: 0, b: 0))
-        continue
-      let swc = eng.config.switches[i]
-      let pal = eng.config.palette
-      let led = eng.sw[i].led
-      let off = led == swc.off_color or not pal.valid_index(led)
-      # Fills use the palette's screen swatch colour: dim entries (the usual
-      # level-1 off colours) stay visibly coloured, as in the palette grid,
-      # instead of drawing near-black. Text uses the literal colours.
-      let on_col = pal.resolve(swc.on_color)
-      let off_col = pal.resolve(swc.off_color)
-      # Any fill darker than the cell grey (black, #000001, ...) uses the grey,
-      # so the cell never vanishes into the black screen.
-      let fill = pal.swatch_color(if off: swc.off_color else: led)
-      v.cells[i].box.bg(if max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r,
-        max(HeaderGrey.g, HeaderGrey.b)): HeaderGrey else: fill)
-      v.cells[i].label.text(cell_label(swc.label, i, eng))
-      v.cells[i].label.text_color(if off: on_col else: off_col)
+      # The cell mirrors the switch's LED, not its on/off flag: a momentary
+      # switch's LED follows the host echo.
+      # The fill is the colour as the screen shows a brightness (`screen_of`:
+      # an unlit colour stays visibly coloured); any fill darker than the cell
+      # grey uses the grey, so the cell never vanishes into the black screen.
+      # A standard switch unlit labels itself in its lit colour.
+      var fill: Color
+      var label: string
+      var ink = Color()
+      var lit_ink = false
+      if eng.sw[i].rgb >= 0:                 # a rules program: its colour and label
+        fill = screen_of_look(eng.sw[i].rgb)
+        label = eng.sw[i].label
+      else:
+        let swc = eng.config.switches[i]
+        let pal = eng.config.palette
+        fill = pal.screen_of(eng.shade_of(i))
+        label = swc.label
+        if eng.sw[i].led == LedUnlit and pal.valid_index(swc.color):
+          ink = pal.screen_of(swc.lit_shade)
+          lit_ink = not ink.dark_ink
+      let grey = max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r, max(HeaderGrey.g, HeaderGrey.b))
+      v.cells[i].box.bg(if grey: HeaderGrey else: fill)
+      v.cells[i].label.text(cell_label(label, i, eng))
+      v.cells[i].label.text_color(
+        if lit_ink: ink
+        elif grey or fill.dark_ink: WhiteC
+        else: Color(r: 0, g: 0, b: 0))
   if v.has_log:
     let (lines, chans, ages) = main_log_text(ui, eng)
     v.chans.text(chans)

@@ -1,10 +1,10 @@
 { "tree": "pages.doc.json", "steps": [
-  { "comment": "starts on the first page", "check_state": { "pedal.page": "main" }, "check_led": { "sw1": { "label": "DRV", "color": "360000" }, "sw3": { "color": "000000" } } },
+  { "comment": "starts on the first page", "check_state": { "pedal.page": "main" }, "check_led": { "sw1": { "label": "DRV", "color": "FF2B2B/10" }, "sw3": { "color": "000000" } } },
   { "comment": "switch 1 on Main: drive", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc20 127"], "check_led": { "sw1": { "color": "FF2B2B" } } },
   { "switch": "sw1", "action": "release", "expect_midi": [] },
   { "comment": "hold record on Main", "switch": "sw2", "action": "press", "expect_midi": ["cc ch16 cc117 127"] },
   { "comment": "the page changes while it's held", "switch": "sw10", "action": "press", "expect_midi": [], "check_state": { "pedal.page": "fx" },
-    "check_led": { "sw1": { "label": "DLY", "color": "001838" }, "sw3": { "color": "00E0C0" }, "sw2": { "label": "" } } },
+    "check_led": { "sw1": { "label": "DLY", "color": "2F81FF/10" }, "sw3": { "color": "00E0C0" }, "sw2": { "label": "" } } },
   { "switch": "sw10", "action": "release", "expect_midi": [] },
   { "comment": "record's release still belongs to Main", "switch": "sw2", "action": "release", "expect_midi": ["cc ch16 cc117 0"] },
   { "comment": "switch 1 on Effects: delay", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc23 127"] },

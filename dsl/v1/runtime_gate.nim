@@ -9,6 +9,7 @@
 import std/[json, os, strutils, algorithm, strformat, tables]
 import ../../src/icaptain/rules/[compiler, runtime, program]
 import ../../src/icaptain/models/midi
+from ../../src/icaptain/models/palette import look_text
 import ../engine/icapn_engine
 
 proc midi_str(m: OutMsg): string =
@@ -21,7 +22,7 @@ proc midi_str(m: OutMsg): string =
   of MK_NOTE: &"note ch{m.channel} n{m.number} {m.value}"
   of MK_NONE: "none"
 
-proc hex(c: int): string = to_hex(c and 0xFFFFFF, 6)
+proc hex(c: int): string = look_text(c)   ## "RRGGBB", or "RRGGBB/NN" below full brightness
 
 proc state_str(rt: Runtime, syms: Symbols, s: int): string =
   let v = rt.value(s)

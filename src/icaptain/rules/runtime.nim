@@ -10,7 +10,7 @@
 ## and blink, recomputed from state.
 ##
 ## Values are 32-bit ints: bools 0/1, enums their value index, colours
-## 0xRRGGBB, strings a string-table index (>= 0) or, while a label is being
+## 0xRRGGBB with a brightness above (`palette.pack_look`), strings a string-table index (>= 0) or, while a label is being
 ## built, a negative index into a scratch list.
 
 import ./program
@@ -43,7 +43,7 @@ type
     value*: int
 
   Led* = object
-    color*: int      ## 0xRRGGBB
+    color*: int      ## 0xRRGGBB and a brightness (`palette.pack_look`)
     label*: string
     blink*: bool
 

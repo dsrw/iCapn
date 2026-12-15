@@ -11,6 +11,7 @@
 
 import std/[json, tables, strutils]
 import ./program
+from ../models/palette import pack_look
 
 export program
 
@@ -118,10 +119,19 @@ proc binding_state(c: Compiler, b: int): int =
   if st == nil: -1 else: c.state_ix.get_or_default(st.get_str, -1)
 
 proc parse_color(s: string, where: string): int =
+  ## "RRGGBB" (full brightness) or "RRGGBB/NN" (at NN%): `palette.pack_look`.
   var h = s
   if h.starts_with("#"): h = h[1 .. ^1]
+  var level = 100
+  let slash = h.find('/')
+  if slash >= 0:
+    try: level = parse_int(h[slash + 1 .. ^1])
+    except ValueError: fail(where & ": colour '" & s & "' has no brightness after /")
+    if level notin 0 .. 100: fail(where & ": colour '" & s & "': brightness is 0..100")
+    h = h[0 ..< slash]
   if h.len != 6: fail(where & ": colour '" & s & "' isn't RRGGBB")
-  try: parse_hex_int(h) except ValueError: fail(where & ": colour '" & s & "' isn't hex")
+  let rgb = try: parse_hex_int(h) except ValueError: fail(where & ": colour '" & s & "' isn't hex")
+  pack_look(rgb, level)
 
 proc bridged(c: var Compiler, n: JsonNode, where: string): int =
   ## A standard switch the program reaches through the bridge: its 0-based

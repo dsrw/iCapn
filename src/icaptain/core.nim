@@ -22,10 +22,10 @@ const
   SWITCH_SEND_BUDGET_MS* = 10 ## target: switch edge -> MIDI out in < 10 ms
 
   # --- Palette limits (SPEC §7) --------------------------------------------
-  PALETTE_MIN_INDEX* = 1   ## CC values 1..126 index the palette directly
+  PALETTE_MIN_INDEX* = 1   ## palette numbers are 1..126 (0: none)
   PALETTE_MAX_INDEX* = 126 ## hard cap: 126 entries
-  CC_OFF_SENTINEL* = 0     ## incoming CC value 0  -> off_color
-  CC_ON_SENTINEL* = 127    ## incoming CC value 127 -> on_color
+  CC_OFF_SENTINEL* = 0     ## incoming CC value 0  -> the switch unlit
+  CC_ON_SENTINEL* = 127    ## incoming CC value 127 -> the switch lit
   OFF_COMPONENT_FLOOR* = 0x04 ## off colors need a component >= this to be visible
 
   # --- Resync ping (SPEC §10) ----------------------------------------------

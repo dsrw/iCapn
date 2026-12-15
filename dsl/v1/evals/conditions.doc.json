@@ -24,7 +24,7 @@
   "controls": [
     {"kind": "switch", "index": 5, "label": "LOOP",
      "on": {"press": [{"op": "next", "gear": "mode"}]},
-     "light": {"by": {"option": "mode"}, "colours": {"off": 1, "orange": 10, "blue": 14}}},
+     "light": {"by": {"option": "mode"}, "colours": {"off": "off", "orange": 2, "blue": 6}}},
     {"kind": "switch", "index": 10, "label": "FX",
      "on": {"press": [{"op": "match", "value": {"option": "mode"}, "cases": {
        "orange": [{"op": "if", "cond": {"group": "orange_on"},
@@ -34,8 +34,7 @@
                  "then": [{"op": "apply", "group": "blue_off"}],
                  "else": [{"op": "apply", "group": "blue_on"}]}]}}]},
      "light": {"by": {"option": "mode"},
-               "colours": {"orange": {"when": {"group": "orange_on"}, "lit": 10, "unlit": 3},
-                           "blue": {"when": {"group": "blue_on"}, "lit": 14, "unlit": 7}},
-               "else": 1}}
+               "colours": {"orange": {"when": {"group": "orange_on"}, "colour": 2},
+                           "blue": {"when": {"group": "blue_on"}, "colour": 6}}}}
   ]
 }

@@ -166,8 +166,7 @@
     "when": {
      "on": "drive"
     },
-    "lit": 9,
-    "unlit": 2
+    "colour": 1
    }
   },
   {
@@ -191,8 +190,8 @@
       "b"
      ]
     },
-    "lit": 12,
-    "unlit": 1
+    "colour": 4,
+    "unlit": "off"
    }
   },
   {
@@ -209,8 +208,8 @@
    },
    "light": {
     "while": "down",
-    "lit": 11,
-    "unlit": 1
+    "colour": 3,
+    "unlit": "off"
    }
   },
   {
@@ -238,8 +237,8 @@
       }
      ]
     },
-    "lit": 10,
-    "unlit": 1
+    "colour": 2,
+    "unlit": "off"
    }
   },
   {
@@ -258,14 +257,13 @@
      "option": "looper"
     },
     "colours": {
-     "recording": 9,
-     "playing": 12
+     "recording": 1,
+     "playing": 4
     },
     "labels": {
      "recording": "REC",
      "playing": "PLAY"
-    },
-    "else": 1
+    }
    }
   },
   {
@@ -283,8 +281,8 @@
     "when": {
      "group": "solo"
     },
-    "lit": 13,
-    "unlit": 1
+    "colour": 5,
+    "unlit": "off"
    }
   },
   {
@@ -316,7 +314,10 @@
      }
     ]
    },
-   "light": 3
+   "light": {
+    "colour": 2,
+    "level": 10
+   }
   }
  ]
 }

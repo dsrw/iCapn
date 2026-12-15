@@ -105,8 +105,7 @@
         "when": {
           "group": "verse"
         },
-        "lit": 12,
-        "unlit": 5
+        "colour": 4
       }
     },
     {
@@ -125,8 +124,7 @@
         "when": {
           "group": "chorus"
         },
-        "lit": 12,
-        "unlit": 5
+        "colour": 4
       }
     },
     {
@@ -144,7 +142,7 @@
           }
         ]
       },
-      "light": 11
+      "light": 3
     },
     {
       "kind": "switch",
@@ -162,8 +160,7 @@
         "when": {
           "on": "reverb"
         },
-        "lit": 14,
-        "unlit": 7
+        "colour": 6
       }
     }
   ]

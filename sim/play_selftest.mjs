@@ -43,7 +43,7 @@ check('next snapshot: verse', m[71] === 127 && m[70] === 0 && m[50] === 127 && !
 // changes without a restart and keeps its state. The same rig with the reverb's
 // light another colour and a new piece of gear.
 const doc1 = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
-doc1.controls.find((c) => c.index === 4).light.lit = 9;
+doc1.controls.find((c) => c.index === 4).light.colour = 1;
 doc1.gear.flanger = { name: 'Flanger', channel: 1, on_off: { cc: 73 } };
 const doc1Path = join(dirname(out), 'changed.json');
 writeFileSync(doc1Path, JSON.stringify(doc1));
@@ -139,7 +139,7 @@ const doc2 = join(dirname(out), 'midi-in.json');
 writeFileSync(doc2, JSON.stringify({ icapn: 1, name: 'MIDI in',
   gear: { drive: { name: 'Drive', channel: 1, on_off: { cc: 20 } } },
   controls: [{ kind: 'switch', index: 1, label: 'DRV', on: { press: [{ op: 'toggle', gear: 'drive' }] },
-    light: { when: { on: 'drive' }, lit: 12, unlit: 3 }, pedal: { feedback_mode: 'midi' } }] }));
+    light: { when: { on: 'drive' }, colour: 4 }, pedal: { feedback_mode: 'midi' } }] }));
 execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc2, out + '2']);
 const core2 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },
                         store: { config: readFileSync(out + '2.cfg') } });
@@ -162,7 +162,7 @@ writeFileSync(doc3, JSON.stringify({ icapn: 1, name: 'Knobs',
   gear: { delay: { name: 'Delay', channel: 2, on_off: { cc: 20 },
                    knobs: [{ id: 'mix', name: 'Mix', cc: 30 }, { id: 'time', name: 'Time', cc: 31 }] } },
   controls: [{ kind: 'switch', index: 3, label: 'DLY', on: { press: [{ op: 'toggle', gear: 'delay' }] },
-    light: { when: { on: 'delay' }, lit: 9, unlit: 2 },
+    light: { when: { on: 'delay' }, colour: 1 },
     edit_knobs: [{ gear: 'delay', knob: 'mix' }, { gear: 'delay', knob: 'time' }] }] }));
 execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc3, out + '3']);
 const core3 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },

@@ -141,9 +141,9 @@
           "option": "mode"
         },
         "colours": {
-          "off": 1,
-          "orange": 10,
-          "blue": 14
+          "off": "off",
+          "orange": 2,
+          "blue": 6
         }
       }
     },
@@ -212,18 +212,15 @@
             "when": {
               "group": "orange_on"
             },
-            "lit": 10,
-            "unlit": 3
+            "colour": 2
           },
           "blue": {
             "when": {
               "group": "blue_on"
             },
-            "lit": 14,
-            "unlit": 7
+            "colour": 6
           }
-        },
-        "else": 1
+        }
       }
     }
   ]

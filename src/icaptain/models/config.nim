@@ -31,6 +31,7 @@ type
     ## has its own.
     name*: string
     switches*: bool            ## the switches' labels in their colours on main (def on)
+    unlit_level*: int          ## how bright a switch's colour is unlit, 0..100 (def 10): the rig's
     status*: StatusShow        ## the home screen's status (def always)
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
@@ -67,6 +68,7 @@ proc default_system*(): SystemConfig =
   SystemConfig(
     name: "iCap'n",
     switches: true,
+    unlit_level: DefaultUnlitLevel,
     status: SS_ALWAYS,
     show_battery: true,
     log_midi: LM_BOTH,
@@ -89,9 +91,18 @@ proc default_switch*(cc: uint8): Switch =
     on_value: 127,
     off_value: 0,
     feedback_mode: FB_MIDI,
-    on_color: 2,   # a dim palette entry by default
-    off_color: 1,  # entry #1 = off/black (SPEC §15a.14)
+    color: 1,
+    lit_level: FullLevel,
+    unlit_level: -1,
     pad: pad_addr(false, 1))
+
+proc lit_shade*(s: Switch): Shade = shade(s.color, s.lit_level)
+
+proc unlit_shade*(s: Switch, rig_unlit: int): Shade =
+  ## The switch unlit: its unlit colour (or its colour) at its unlit
+  ## brightness (or the rig's).
+  shade(if s.unlit_color > 0: s.unlit_color else: s.color,
+        if s.unlit_level < 0: rig_unlit else: s.unlit_level)
 
 proc default_encoder*(): Encoder =
   Encoder(
@@ -107,13 +118,12 @@ proc default_expression*(cc: uint8, mode: ExpressionMode): Expression =
     mode: mode, channel: 1, cc: cc,
     cal_min: 0, cal_max: 127, min: 0, max: 127, feedback_mode: FB_DISABLED)
 
+const DefaultPaletteHex* = ["FF2B2B", "FF7A00", "FFD400", "1FE04A",
+                            "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]
+  ## red, orange, yellow, green, teal, blue, purple, white
+
 proc default_palette*(): Palette =
-  ## Reversed order (SPEC §7): 0=off-adjacent black at #1, dim colors, then
-  ## bright. Mirrors the prototype's seed palette (translated to 1-based).
-  for hex in ["000000", "360000", "361C00", "303000", "00330C", "002E29",
-              "001838", "20002F", "FF2B2B", "FF7A00", "FFD400", "1FE04A",
-              "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]:
-    result.entries.add baked(parse_hex(hex))   # split baked -> base hue + brightness
+  for hex in DefaultPaletteHex: result.colors.add parse_hex(hex)
 
 proc default_config*(switch_count = 10): Config =
   ## A blank-slate config sized to the board: the "Palette (host-driven)"

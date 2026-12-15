@@ -7,6 +7,8 @@
 ## Nothing here sends MIDI by itself; it only rewrites the tree.
 
 import std/[json, tables, sets, sequtils]
+import ../models/palette
+from ../models/config import default_palette
 
 type
   LowerError* = object of CatchableError
@@ -22,22 +24,29 @@ type
     ctl: string                    ## the control being lowered ("" outside controls)
     release_extra: seq[JsonNode]   ## release actions the control's press asked for
     hidden: int                    ## counter for states made per control
+    palette: Palette               ## the rig's (or the default)
+    unlit: int                     ## the rig's unlit brightness
 
 proc fail(msg: string) {.noreturn.} =
   raise new_exception(LowerError, msg)
 
-# The default palette, as config.default_palette has it: index 1..16.
-const PaletteHex = ["000000", "360000", "361C00", "303000", "00330C", "002E29",
-                    "001838", "20002F", "FF2B2B", "FF7A00", "FFD400", "1FE04A",
-                    "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]
+# --- colours --------------------------------------------------------------------
+# A light's colours are palette numbers at a brightness; the program gets
+# "RRGGBB" (full) or "RRGGBB/NN" from the rig's own palette.
 
-proc colour(n: JsonNode): string =
-  ## A palette index as the program's RRGGBB.
-  if n == nil: return "000000"
-  if n.kind == JString: return n.get_str     # already a hex colour
-  let i = n.get_int
-  if i < 1 or i > PaletteHex.len: return "000000"
-  PaletteHex[i - 1]
+proc doc_palette(doc: JsonNode): Palette =
+  let xs = doc{"palette"}
+  if xs == nil or xs.kind != JArray: return default_palette()
+  for x in xs:
+    if x.kind == JString: result.colors.add parse_hex(x.get_str)
+
+proc look(p: Palette, colour, level: int): string =
+  ## Palette colour `colour` at `level`% as the program writes it.
+  if colour <= 0 or level <= 0 or not p.valid_index(colour): return "000000"
+  look_text(p.look(shade(colour, level)))
+
+proc rig_unlit(doc: JsonNode): int =
+  doc{"display"}{"unlit"}.get_int(DefaultUnlitLevel).clamp(0, 100)
 
 # --- names the lowered tree uses ----------------------------------------------
 
@@ -162,13 +171,29 @@ proc lower_expr(l: var Lowering, n: JsonNode): JsonNode =
   else:
     result = n
 
+proc shade_text(l: Lowering, n: JsonNode, colour, level: int): string =
+  ## A colour as a light writes it, as the program's: a palette number (full
+  ## brightness), "off", or {"colour", "level"} (each defaulting to `colour`
+  ## and `level`); nothing at all: `colour` at `level`.
+  if n == nil: return l.palette.look(colour, level)
+  case n.kind
+  of JInt: l.palette.look(n.get_int, FullLevel)
+  of JString:
+    if n.get_str == "off": "000000" else: fail("unknown colour '" & n.get_str & "'")
+  of JObject: l.palette.look(n{"colour"}.get_int(colour), n{"level"}.get_int(level))
+  else: fail("a colour is a palette number, \"off\" or {colour, level}")
+
 proc colour_expr(l: var Lowering, n: JsonNode): JsonNode =
-  ## A v0.2 colour expression whose colours are palette indices.
+  ## A v0.2 colour expression whose colours are palette numbers (full
+  ## brightness), "off" or {"colour", "level"}.
   if n == nil: return nil
   case n.kind
-  of JInt: result = %colour(n)
+  of JInt: result = %l.shade_text(n, 0, FullLevel)
+  of JString: result = (if n.get_str == "off": %"000000" else: n)   # (a hex colour, as v0.2)
   of JObject:
-    if n{"cond"} != nil:
+    if n{"colour"} != nil and n{"cond"} == nil and n{"match"} == nil:
+      result = %l.shade_text(n, 0, FullLevel)
+    elif n{"cond"} != nil:
       var cs = new_jarray()
       for c in n["cond"]:
         cs.add %*{"when": l.lower_expr(c["when"]), "then": l.colour_expr(c["then"])}
@@ -374,37 +399,43 @@ proc control_id(c: JsonNode): string =
   of "encoder": "enc"
   else: fail("unknown control kind '" & c["kind"].get_str & "'")
 
+proc lit_unlit(l: var Lowering, when_expr, x: JsonNode, id: string): JsonNode =
+  ## Lit while `when_expr`: `x`'s colour at its `level` (full), else unlit
+  ## as its `unlit` says (the same colour at the rig's unlit brightness).
+  if x{"lit"} != nil or (x{"unlit"} != nil and x["unlit"].kind == JInt):
+    fail(id & ": a light has a colour (and level, unlit), not lit/unlit numbers")
+  let colour = x{"colour"}.get_int(0)
+  let lit = l.palette.look(colour, x{"level"}.get_int(FullLevel))
+  let unlit = l.shade_text(x{"unlit"}, colour, l.unlit)
+  %*{"cond": [{"when": when_expr, "then": lit}], "else": unlit}
+
 proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, JsonNode) =
   ## The light as a v0.2 colour expression, and a label expression if it has labels.
-  if light.kind == JInt:                      # always this colour
-    return (%colour(light), nil)
-  if light.kind == JString:
-    if light.get_str != "down": fail(id & ": unknown light '" & light.get_str & "'")
-    return (%*{"cond": [{"when": {"ctl": id, "prop": "down"}, "then": colour(c{"lit"})}],
-               "else": colour(c{"unlit"})}, nil)
+  if light.kind == JInt or light.kind == JString:   # always this colour (or "off")
+    return (%l.shade_text(light, 0, FullLevel), nil)
+  if light.kind != JObject: fail(id & ": a light is a colour or an object")
   if light{"while"}.get_str == "down":
-    return (%*{"cond": [{"when": {"ctl": id, "prop": "down"}, "then": colour(light{"lit"})}],
-               "else": colour(light{"unlit"})}, nil)
+    return (l.lit_unlit(%*{"ctl": id, "prop": "down"}, light, id), nil)
   if light{"when"} != nil:
-    return (%*{"cond": [{"when": l.lower_expr(light["when"]), "then": colour(light{"lit"})}],
-               "else": colour(light{"unlit"})}, nil)
+    return (l.lit_unlit(l.lower_expr(light["when"]), light, id), nil)
   if light{"by"} != nil:
     let gid = light["by"]{"option"}.get_str
     discard l.gear_of(gid, id & "/light")
     var cs = new_jobject()
     for k, v in light{"colours"}.get_fields:    # a colour, or lit while a condition holds
-      cs[k] = if v.kind == JObject:
-                %*{"cond": [{"when": l.lower_expr(v{"when"}), "then": colour(v{"lit"})}],
-                   "else": colour(v{"unlit"})}
-              else: %colour(v)
-    var col = %*{"match": {"get": option_state(gid)}, "cases": cs, "else": colour(light{"else"})}
+      cs[k] = if v.kind == JObject and v{"when"} != nil: l.lit_unlit(l.lower_expr(v["when"]), v, id)
+              else: %l.shade_text(v, 0, FullLevel)
+    let other = if light{"else"} == nil: %"000000" else: %l.shade_text(light["else"], 0, FullLevel)
+    var col = %*{"match": {"get": option_state(gid)}, "cases": cs, "else": other}
     var lab: JsonNode = nil
     if light{"labels"} != nil:
       var ls = new_jobject()
       for k, v in light["labels"].pairs: ls[k] = v
       lab = %*{"match": {"get": option_state(gid)}, "cases": ls, "else": ""}
     return (col, lab)
-  fail(id & ": a light needs when, by or while")
+  if light{"colour"} != nil:                  # always this colour, at its level
+    return (%l.shade_text(light, 0, FullLevel), nil)
+  fail(id & ": a light needs when, by, while or a colour")
 
 proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   let id = control_id(c)
@@ -694,7 +725,7 @@ proc lower*(doc: JsonNode): JsonNode =
   ## A v1 document as a v0.2 tree. Raises LowerError on anything that names
   ## what isn't there.
   if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
-  var l = Lowering(doc: doc, bindings: new_jobject())
+  var l = Lowering(doc: doc, bindings: new_jobject(), palette: doc_palette(doc), unlit: rig_unlit(doc))
   for id, g in doc{"gear"}.get_fields: l.gear[id] = g
   for id, g in doc{"groups"}.get_fields:
     if id in l.gear: fail("'" & id & "' is both gear and a group")

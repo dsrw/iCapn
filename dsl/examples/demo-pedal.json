@@ -333,8 +333,8 @@
         "when": {
           "on": "reverb"
         },
-        "lit": 16,
-        "unlit": 1
+        "colour": 8,
+        "unlit": "off"
       },
       "edit_knobs": [
         {
@@ -367,8 +367,7 @@
         "when": {
           "on": "tremolo"
         },
-        "lit": 11,
-        "unlit": 4
+        "colour": 3
       },
       "edit_knobs": [
         {
@@ -403,8 +402,7 @@
             "champ"
           ]
         },
-        "lit": 10,
-        "unlit": 3
+        "colour": 2
       },
       "edit_knobs": [
         {
@@ -439,8 +437,7 @@
             "jcm800"
           ]
         },
-        "lit": 11,
-        "unlit": 4
+        "colour": 3
       },
       "edit_knobs": [
         {
@@ -488,8 +485,7 @@
             }
           ]
         },
-        "lit": 14,
-        "unlit": 7
+        "colour": 6
       }
     },
     {
@@ -508,8 +504,7 @@
         "when": {
           "on": "tube_screamer"
         },
-        "lit": 12,
-        "unlit": 5
+        "colour": 4
       },
       "edit_knobs": [
         {
@@ -542,8 +537,8 @@
         "when": {
           "on": "big_muff"
         },
-        "lit": 16,
-        "unlit": 1
+        "colour": 8,
+        "unlit": "off"
       },
       "edit_knobs": [
         {
@@ -576,8 +571,7 @@
         "when": {
           "on": "flanger"
         },
-        "lit": 10,
-        "unlit": 3
+        "colour": 2
       },
       "edit_knobs": [
         {
@@ -610,8 +604,7 @@
         "when": {
           "on": "delay"
         },
-        "lit": 14,
-        "unlit": 7
+        "colour": 6
       },
       "edit_knobs": [
         {
@@ -644,8 +637,8 @@
         "when": {
           "group": "clear"
         },
-        "lit": 16,
-        "unlit": 1
+        "colour": 8,
+        "unlit": "off"
       }
     },
     {

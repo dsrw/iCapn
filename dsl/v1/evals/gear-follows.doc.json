@@ -19,7 +19,7 @@
   },
   "controls": [
     {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive"}]},
-     "light": {"when": {"on": "drive"}, "lit": 9, "unlit": 2}},
+     "light": {"when": {"on": "drive"}, "colour": 1}},
     {"kind": "switch", "index": 2, "on": {"press": [{"op": "turn", "gear": "looper", "on": true}],
                                           "release": [{"op": "turn", "gear": "looper", "on": false}]}},
     {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "chorus"}]}},

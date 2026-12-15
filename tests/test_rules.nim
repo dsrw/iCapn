@@ -27,7 +27,7 @@ proc midi_str(m: OutMsg): string =
   of MK_NOTE: &"note ch{m.channel} n{m.number} {m.value}"
   of MK_NONE: "none"
 
-proc hex(c: int): string = to_hex(c and 0xFFFFFF, 6)
+proc hex(c: int): string = look_text(c)   ## "RRGGBB", or "RRGGBB/NN" below full brightness
 
 proc state_str(rt: Runtime, syms: Symbols, s: int): string =
   let v = rt.value(s)
@@ -400,11 +400,66 @@ suite "the status: pages, groups that show, knob names":
   test "no pages, no shown groups, no knobs: no status block":
     let doc = %*{"icapn": 1, "gear": {"drv": {"channel": 1, "on_off": {"cc": 21}}},
                  "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]},
-                               "light": {"while": "down", "lit": 12, "unlit": 1}}]}
+                               "light": {"while": "down", "colour": 4, "unlit": "off"}}]}
     let prog = load(split(doc, nil).program)
     check prog.verify == "" and prog.hdr(H_STATUS_OFF) == 0 and prog.page_count == 0
     var rt = Runtime.init(prog)
     check rt.page == -1 and rt.shown_groups.len == 0 and not rt.step_page(1)
+
+  test "lights: a colour of the rig's palette at a brightness, unlit at the rig's":
+    # Each light is advanced (two gear, or an option), so the program runs it.
+    let doc = %*{"icapn": 1, "palette": ["112233", "FF0000", "00FF00"],
+                 "display": {"unlit": 25},
+                 "gear": {"a": {"channel": 1, "on_off": {"cc": 20}},
+                          "b": {"channel": 1, "on_off": {"cc": 21}},
+                          "m": {"channel": 1, "options": {"list": [{"id": "x", "value": 0}, {"id": "y", "value": 1},
+                                                                   {"id": "z", "value": 2}]}}},
+                 "controls": [
+                   {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "a"}, {"op": "toggle", "gear": "b"}]},
+                    "light": {"when": {"on": "a"}, "colour": 2}},
+                   {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "a"}, {"op": "toggle", "gear": "b"}]},
+                    "light": {"when": {"on": "a"}, "colour": 2, "level": 60, "unlit": {"colour": 3, "level": 5}}},
+                   {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "a"}, {"op": "toggle", "gear": "b"}]},
+                    "light": {"when": {"on": "a"}, "colour": 1, "unlit": "off"}},
+                   {"kind": "switch", "index": 4, "on": {"press": [{"op": "next", "gear": "m"}]},
+                    "light": {"by": {"option": "m"}, "colours": {"x": 3, "y": {"colour": 2, "level": 40}}}},
+                   {"kind": "switch", "index": 5, "light": {"colour": 3, "level": 20}},
+                   {"kind": "switch", "index": 6, "light": 1}]}
+    let sp = split(doc, nil)
+    check sp.advanced.len == 6
+    var rt = Runtime.init(load(sp.program))
+    proc look(rt: var Runtime, i: int): string = rt.led(rt.control_at(CK_SWITCH, i)).color.look_text
+    check rt.look(1) == "FF0000/25"                     # unlit: the same colour at the rig's 25%
+    check rt.look(2) == "00FF00/5" and rt.look(3) == "000000"
+    check rt.look(4) == "00FF00" and rt.look(5) == "00FF00/20" and rt.look(6) == "112233"
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # a on
+    check rt.look(1) == "FF0000" and rt.look(2) == "FF0000/60" and rt.look(3) == "112233"
+    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)     # y
+    check rt.look(4) == "FF0000/40"
+    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)     # z: no colour, dark
+    check rt.look(4) == "000000"
+    var plain = doc.copy
+    plain.delete "display"
+    var rt2 = Runtime.init(load(split(plain, nil).program))
+    check rt2.look(1) == "FF0000/10"                     # the default 10%
+    var bad = doc.copy
+    bad["controls"][0]["light"] = %*{"when": {"on": "a"}, "lit": 2, "unlit": 1}  # the old form
+    expect LowerError: discard split(bad, nil)
+
+  test "a standard switch's light goes to its record and comes back":
+    let base = %*{"switches": [{"send_mode": "toggle", "cc": 1}]}
+    for light in [%*{"when": {"on": "g"}, "colour": 2},
+                  %*{"when": {"on": "g"}, "colour": 2, "level": 70, "unlit": "off"},
+                  %*{"when": {"on": "g"}, "colour": 2, "unlit": {"level": 30}},
+                  %*{"when": {"on": "g"}, "colour": 2, "unlit": {"colour": 5}},
+                  %*{"when": {"on": "g"}, "colour": 2, "unlit": {"colour": 5, "level": 100}}]:
+      let doc = %*{"icapn": 1, "gear": {"g": {"name": "G", "channel": 1, "on_off": {"cc": 20}}},
+                   "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "g"}]},
+                                 "light": light}]}
+      let sp = split(doc, base)
+      check sp.advanced.len == 0
+      let back = merge(sp.controls, source_json(sp.source)).doc
+      check back["controls"][0]["light"] == light
 
 suite "the bridge":
   test "a program reads, sets and hears a standard switch":
@@ -567,7 +622,7 @@ suite "documents":
        "controls": [
          {"kind": "switch", "index": 1, "label": "DRV",
           "on": {"press": [{"op": "toggle", "gear": "drive"}]},
-          "light": {"when": {"on": "drive"}, "lit": 11, "unlit": 3}},
+          "light": {"when": {"on": "drive"}, "colour": 3}},
          {"kind": "switch", "index": 3,
           "on": {"press": [{"op": "toggle", "gear": "boost"}, {"op": "turn", "gear": "drive", "on": {"on": "boost"}}]}},
          {"kind": "expression", "index": 1,
@@ -588,7 +643,7 @@ suite "documents":
     sp = split(doc, base_controls())
     ctl = parse_json(sp.controls)
     check ctl["switches"][0] == %*{"label": "DRV", "send_mode": "toggle", "channel": 2,
-                                   "cc": 20, "cc_enabled": true, "on_color": 11, "off_color": 3,
+                                   "cc": 20, "cc_enabled": true, "color": 3,
                                    "feedback_mode": "midi"}
     check ctl["expression"][0] == %*{"cal_min": 12, "cal_max": 3900,
                                      "mode": "continuous", "cc": 11, "min": 0, "max": 127, "channel": 3}
@@ -601,12 +656,13 @@ suite "documents":
                                       "odd": {"channel": 1, "on_off": {"cc": 31, "on": 100}}}, "controls": [
       {"kind": "switch", "index": 1, "on": {"press": [{"op": "turn", "gear": "fx", "on": true}],
                                             "release": [{"op": "turn", "gear": "fx", "on": false}]},
-       "light": {"while": "down", "lit": 9, "unlit": 2}},
+       "light": {"while": "down", "colour": 1, "level": 80, "unlit": {"colour": 6, "level": 30}}},
       {"kind": "switch", "index": 2},
       {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "odd"}]}}]}
     let ctl = parse_json(split(doc, base_controls()).controls)
     check ctl["switches"][0]["send_mode"].get_str == "momentary"
-    check ctl["switches"][0]["on_color"].get_int == 9
+    check ctl["switches"][0]["color"].get_int == 1 and ctl["switches"][0]["lit_level"].get_int == 80
+    check ctl["switches"][0]["unlit_color"].get_int == 6 and ctl["switches"][0]["unlit_level"].get_int == 30
     check ctl["switches"][1]["send_mode"].get_str == "disabled"
     check ctl["switches"][2]["on_value"].get_int == 100  # its own on value
     check ctl["switches"][2]["feedback_mode"].get_str == "disabled"   # no light
@@ -781,7 +837,7 @@ suite "documents":
 
   test "controls set up on the pedal come back on their own channels, and go again unchanged":
     let ctl = %*{"switches": [
-        {"send_mode": "toggle", "channel": 5, "cc": 20, "on_color": 9, "off_color": 1},
+        {"send_mode": "toggle", "channel": 5, "cc": 20, "color": 1, "unlit_level": 0},
         {"send_mode": "momentary", "channel": 12, "cc": 21},
         {"name": "3", "send_mode": "toggle", "channel": "default", "cc": 22}],   # an old record: channel 1, its name ignored
       "encoder": {"mode": "absolute", "channel": 7, "cc": 43, "min": 0, "max": 127},
@@ -820,9 +876,9 @@ suite "documents":
     let src = source_json(sp.source)
     check merge(sp.controls, src, nil, %*{"colors": default_palette_colors()}).doc{"palette"} == nil
     var mine = default_palette_colors()
-    mine.elems[0] = %*{"hex": "123456", "level": 10}
+    mine.elems[0] = %"123456"
     let back = merge(sp.controls, src, nil, %*{"colors": mine}).doc
-    check back["palette"][0]["hex"].get_str == "123456"
+    check back["palette"][0].get_str == "123456"
     check "123456" in palette_for(back) and "123456" notin palette_for(rig())
 
   test "a standard switch comes back naming gear that has its CC":
@@ -831,7 +887,7 @@ suite "documents":
     let sp = split(doc, base_controls())
     let (back, _) = merge(sp.controls, source_json(sp.source))
     check back["controls"][0]["on"] == %*{"press": [{"op": "toggle", "gear": "drive"}]}
-    check back["controls"][0]["light"] == %*{"when": {"on": "drive"}, "lit": 11, "unlit": 3}
+    check back["controls"][0]["light"] == %*{"when": {"on": "drive"}, "colour": 3}
     check back["controls"][0]{"pedal"} == nil      # MIDI feedback is the drive's `follows`
     var ctl = parse_json(sp.controls)
     ctl["switches"][0]["cc"] = %22                          # changed on the pedal
@@ -851,7 +907,7 @@ suite "documents":
     let ctl = parse_json(sp.controls)
     let s1 = ctl["switches"][0]
     check s1["on_value"].get_int == 100 and s1["off_value"].get_int == 10
-    check s1["feedback_mode"].get_str == "midi" and s1["on_color"].get_int == 9
+    check s1["feedback_mode"].get_str == "midi" and s1["color"].get_int == 1
     let s2 = ctl["switches"][1]
     check s2["send_mode"].get_str == "momentary" and not s2["cc_enabled"].get_bool
     check s2["cc"].get_int == 2                              # the pedal's, kept
@@ -1046,7 +1102,7 @@ suite "editing knobs from the footswitches":
        "controls": [
          {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]}},
          {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "dly"}]},
-          "light": {"when": {"on": "dly"}, "lit": 9, "unlit": 2},
+          "light": {"when": {"on": "dly"}, "colour": 1},
           "edit_knobs": [{"gear": "dly", "knob": "mix"}, {"gear": "dly", "knob": "time"},
                          {"gear": "dly", "knob": "fb"}]},
          {"kind": "switch", "index": 7, "on": {"press": [{"op": "toggle", "gear": "drv"}]}}]}

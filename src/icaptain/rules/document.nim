@@ -23,6 +23,7 @@ import std/[json, strutils, sets, tables, sequtils]
 import ./[compiler, program, v1]
 from ../config_io import palette_to_json
 from ../models/config import default_palette
+from ../models/palette import FullLevel, DefaultUnlitLevel
 
 export compiler, v1
 
@@ -164,16 +165,42 @@ proc switch_on_off(doc: JsonNode, g: string): bool =
       if record_message(m, 1) == nil: return false
   true
 
-proc light_colours(light: JsonNode, g: string, momentary: bool): tuple[ok: bool, lit, unlit: JsonNode] =
-  ## A light the pedal's switch can show: lit while its gear is on (or, held, while down).
-  if light == nil: return (true, nil, nil)
-  if light.kind != JObject: return (false, nil, nil)
+proc light_colours(light: JsonNode, g: string, momentary: bool): tuple[ok: bool, rec: JsonNode] =
+  ## A light the pedal's switch can show: lit while its gear is on (or, held,
+  ## while down), as the record's colour fields (nil: no light).
+  if light == nil: return (true, nil)
+  if light.kind != JObject: return (false, nil)
   let follows = light{"when"} != nil and light["when"] == %*{"on": g}
   let held = momentary and light{"while"}.get_str == "down"
-  if (follows or held) and light{"lit"} != nil and light{"unlit"} != nil and
-     light["lit"].kind == JInt and light["unlit"].kind == JInt:
-    return (true, light["lit"], light["unlit"])
-  (false, nil, nil)
+  if not (follows or held) or light{"colour"} == nil or light["colour"].kind != JInt or
+     not light.only_keys(["when", "while", "colour", "level", "unlit"]): return (false, nil)
+  let colour = light["colour"].get_int
+  var rec = %*{"color": colour, "lit_level": light{"level"}.get_int(FullLevel),
+               "unlit_color": 0, "unlit_level": -1}
+  let u = light{"unlit"}
+  if u != nil:
+    if u.kind == JString and u.get_str == "off": rec["unlit_level"] = %0
+    elif u.kind == JObject and u.only_keys(["colour", "level"]):
+      let uc = u{"colour"}.get_int(colour)
+      if uc != colour: rec["unlit_color"] = %uc
+      if u{"level"} != nil: rec["unlit_level"] = %u["level"].get_int
+    else: return (false, nil)
+  (true, rec)
+
+proc record_light(rec: JsonNode, g: string): JsonNode =
+  ## A standard switch's light: lit while its gear is on, in its colours.
+  let colour = rec{"color"}.get_int(1)
+  result = %*{"when": {"on": g}, "colour": colour}
+  let lit = rec{"lit_level"}.get_int(FullLevel)
+  if lit != FullLevel: result["level"] = %lit
+  let uc = rec{"unlit_color"}.get_int(0)
+  let ul = rec{"unlit_level"}.get_int(-1)
+  if ul == 0: result["unlit"] = %"off"
+  elif uc > 0 or ul > 0:
+    var u = new_j_object()
+    if uc > 0 and uc != colour: u["colour"] = %uc
+    if ul > 0: u["level"] = %ul
+    if u.len > 0: result["unlit"] = u
 
 const Calibration = ["cal_min", "cal_max"]
   ## A jack's calibration is the pedal's own (it fits the expression pedal
@@ -230,7 +257,7 @@ proc switch_record(doc, ct, base: JsonNode): JsonNode =
     momentary = true
   else: return nil
   if not switch_on_off(doc, g) or refs_outside(doc, ct)[g] > 0: return nil
-  let (ok, lit, unlit) = light_colours(ct{"light"}, g, momentary)
+  let (ok, colours) = light_colours(ct{"light"}, g, momentary)
   if not ok: return nil
   let gd = doc["gear"][g]
   let oo = gd["on_off"]
@@ -250,8 +277,11 @@ proc switch_record(doc, ct, base: JsonNode): JsonNode =
     for m in oo{k}.get_elems: ms.add record_message(m, ch)
     result.set_or_drop(rk, ms, new_j_array())
   result["feedback_mode"] = %(if ct{"light"} == nil: "disabled" elif follows: "midi" else: "auto")
-  if lit != nil: result["on_color"] = lit         # with no light, the pedal keeps its colours
-  if unlit != nil: result["off_color"] = unlit
+  if colours != nil:                               # with no light, the pedal keeps its colours
+    result["color"] = colours["color"]
+    result.set_or_drop("lit_level", colours["lit_level"], %FullLevel)
+    result.set_or_drop("unlit_color", colours["unlit_color"], %0)
+    result.set_or_drop("unlit_level", colours["unlit_level"], %(-1))
   pedal_fields(ct, result)
 
 proc knob_turned(acts: JsonNode, input: string): tuple[gear, knob: string] =
@@ -515,6 +545,7 @@ proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   if sp.encoder_use != "": result["encoder_use"] = %sp.encoder_use
   let d = doc{"display"}
   if d{"switches"} != nil: result["switches"] = %d["switches"].get_bool
+  result["unlit_level"] = %d{"unlit"}.get_int(DefaultUnlitLevel).clamp(0, 100)
   if d{"status"}.get_str("") in ["always", "changes"]: result["status"] = d["status"]
   let lm = d{"log_midi"}.get_str("")
   if lm in ["both", "in", "out", "none"]: result["log_midi"] = %lm
@@ -668,7 +699,8 @@ proc merge*(controls_json: string, source: JsonNode,
     if rec{"label"}.get_str != "": c["label"] = rec["label"]
     let mode = rec{"send_mode"}.get_str("toggle")
     const Known = ["name", "label", "send_mode", "channel", "cc", "cc_enabled", "on_value", "off_value",
-                   "on_messages", "off_messages", "feedback_mode", "on_color", "off_color", "output"]
+                   "on_messages", "off_messages", "feedback_mode", "color", "lit_level", "unlit_color",
+                   "unlit_level", "output"]
     if mode in ["toggle", "momentary"]:
       let ch = record_channel(rec)
       let fb = rec{"feedback_mode"}.get_str("midi")
@@ -677,7 +709,7 @@ proc merge*(controls_json: string, source: JsonNode,
       c["on"] = if mode == "toggle": %*{"press": [{"op": "toggle", "gear": g}]}
                 else: %*{"press": [{"op": "turn", "gear": g, "on": true}], "release": [{"op": "turn", "gear": g, "on": false}]}
       if fb != "disabled":
-        c["light"] = %*{"when": {"on": g}, "lit": rec{"on_color"}.get_int(2), "unlit": rec{"off_color"}.get_int(1)}
+        c["light"] = record_light(rec, g)
       keep_pedal(rec, c, Known)
     elif mode == "disabled":
       keep_pedal(rec, c, Known)        # what it would send stays on the pedal
@@ -773,6 +805,8 @@ proc merge*(controls_json: string, source: JsonNode,
     doc["display"] = %*{"switches": system{"switches"}.get_bool(true),
                         "status": system{"status"}.get_str("always"),
                         "log_midi": system{"log_midi"}.get_str("both")}
+    let ul = system{"unlit_level"}.get_int(DefaultUnlitLevel)
+    if ul != DefaultUnlitLevel: doc["display"]["unlit"] = %ul
   doc["controls"] = controls
   result.doc = doc
 
