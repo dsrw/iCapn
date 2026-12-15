@@ -184,6 +184,7 @@ Each event is a type byte and a fixed length:
 | 8 | the config changed on the pedal | flags (bit 0 the rig, bit 1 its own settings), the rig's fingerprint `num5` |
 | 9 | events dropped | count `num2` |
 | 10 | knob editing (FIRMWARE-CHANGES 32) | the switch editing its knobs (0x7F: it ended), the selected knob; sent when either changes |
+| 11 | one of the program's memories | its number `num2`, value + 2^20 `num3`; all at first (and after a program upload), then when one changes; at most 12 a frame, the rest in the next. The program names them (gear `x.on`, `x.option` with its options' names, `x.knob.k`), so an editor that uploaded it knows what each is |
 
 ### Driving
 

@@ -114,6 +114,8 @@ proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
   importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch(() => {}))(#, #, #, #)".}
 proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch(() => {}))(#)".}
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch(() => {}))(#, #)".}
+proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
+  importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.value ?? 0)).catch(() => {}))(#, #)".}
 proc upload(s: JsSim, program: seq[int], config: cstring, done: proc (ok: bool)) {.
   importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new TextEncoder().encode(c)}).then((r) => d(!!r.ok), () => d(false)))(#, #, #, #)".}
 proc image_data(id: cstring): JsImage {.
@@ -170,6 +172,7 @@ var
   g_on: Table[string, bool]       ## what the pedal last sent, per gear
   g_opt: Table[string, string]
   g_knob: Table[string, int]      ## "gear.knob"
+  sim_states: seq[tuple[id: string, names: seq[string]]]   ## the running program's memories, by number
   midi_log: seq[string]           ## newest last
 
 proc say(text: string, act: proc () = nil) =
@@ -406,6 +409,30 @@ proc reset_state() =
     if g.has_onoff: g_on[id] = g{"start"}{"on"}.get_bool(false)
     if g.options.len > 0: g_opt[id] = g{"start"}{"option"}.get_str(g.options[0]{"id"}.get_str)
 
+proc pedal_event(kind: cstring, index, value: int) =
+  ## The simulated pedal's stream: its memories (gear on, options, knobs) and
+  ## its page, as the pedal has them.
+  case $kind
+  of "state":
+    if index < 0 or index >= sim_states.len: return
+    let (id, names) = sim_states[index]
+    if id.ends_with(".on"):
+      let g = id[0 ..< id.len - 3]
+      if doc.gear(g) != nil: g_on[g] = value != 0
+    elif id.ends_with(".option"):
+      let g = id[0 ..< id.len - 7]
+      if doc.gear(g) != nil and value in 0 ..< names.len: g_opt[g] = names[value]
+    elif ".knob." in id:
+      let k = id.find(".knob.")
+      if value >= 0: g_knob[id[0 ..< k] & "." & id[k + 6 .. ^1]] = value
+    else: return
+  of "page":
+    let ids = doc.page_ids
+    if not playing or index < 0 or index >= ids.len or ids.len < 2 or page == ids[index]: return
+    page = ids[index]
+  else: return
+  redraw()
+
 proc stop_sim() =
   if sim != nil: sim.halt()
   sim = nil
@@ -436,6 +463,8 @@ proc restart_sim() =
     if any: redraw(), bytes, cstring(up.config))
   sim.boot_fast()
   sim.start()
+  sim_states = program_states(up.program)
+  sim.link_subscribe(pedal_event)
 
 var
   uploading = false             ## an upload to the simulator is under way
@@ -458,11 +487,13 @@ proc update_sim() =
   var bytes: seq[int]
   for b in up.program: bytes.add int(b)
   let to = sim
+  let prog = up.program
   to.upload(bytes, cstring(up.config), proc (ok: bool) =
     uploading = false
     if to != sim: return                     # restarted meanwhile
     if not ok: restart_sim()
-    elif upload_again:
+    else: sim_states = program_states(prog)
+    if ok and upload_again:
       upload_again = false
       update_sim()
     redraw())

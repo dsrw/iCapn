@@ -216,6 +216,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
                                self.engine.config.expression.len,
                                self.hal.board.switch_rows)
       self.rules_loaded = true
+      self.stream.resend_states()   # its memories are numbered its own way
   self.last_page = -2          # a new program's page isn't a change to show
   self.check_rules(quiet)
 
@@ -862,6 +863,8 @@ proc tick*(self: var IoApp): bool =
   self.track_page(now)
   if self.stream.on:
     self.stream.set_page(if self.rules_on: self.rules.rt.page else: -1)
+    if self.rules_on: self.stream.set_states(self.rules.rt.state_values)
+    else: self.stream.set_states([])
     if self.rules_on and self.rules.knob_editing:
       self.stream.set_knob_edit(self.rules.edit_sw, self.rules.rt.edit_knob)
     else: self.stream.set_knob_edit(-1, -1)

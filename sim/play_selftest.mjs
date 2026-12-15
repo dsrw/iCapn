@@ -91,6 +91,8 @@ await settle(link.subscribe((e) => events.push(e)));
 run(100);
 check('subscribed: the LEDs as they are', events.filter((e) => e.type === 'led').length === 10,
       JSON.stringify(events.map((e) => e.type)));
+check('...and the program\'s memories', events.some((e) => e.type === 'state' && e.index === 0),
+      JSON.stringify(events.filter((e) => e.type === 'state')));
 events.length = 0;
 core.takeMidi();
 core.switchDown(3); run(60); core.switchUp(3); run(200);

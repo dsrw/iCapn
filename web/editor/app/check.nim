@@ -38,6 +38,21 @@ proc pedal_upload*(doc: JsonNode): Upload =
   except CatchableError as e:
     result.error = e.msg
 
+proc program_states*(bytes: seq[uint8]): seq[tuple[id: string, names: seq[string]]] =
+  ## The program's memories by number, as the pedal's stream numbers them:
+  ## each one's id (`gear.on`, `gear.option`, `gear.knob.k`, ...) and, for
+  ## one with names (an option), its values' names.
+  if bytes.len == 0: return
+  var b = bytes
+  let p =
+    when defined(js): Program.init(b)
+    else: Program.init(cast[ptr UncheckedArray[uint8]](b[0].addr), b.len)
+  for s in 0 ..< p.count(H_STATES):
+    var names: seq[string]
+    if p.state_type(s) == ST_ENUM:
+      for k in 0 .. p.state_max(s): names.add p.str(p.state_names(s) + k)
+    result.add (p.str(p.state_id(s)), names)
+
 proc label_chars*(): int =
   ## How much of a switch's label the pedal shows: its board's (the STD10's
   ## until the editor reads a connected pedal's).

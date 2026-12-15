@@ -118,7 +118,8 @@ export function decodeInfo(b) {
 }
 
 const ROUTES = [[1, 'usb'], [2, 'radio'], [4, 'din']];
-const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3 };
+const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3, 11: 6 };
+const STATE_BIAS = 1 << 20;
 
 // An EVENT frame's body -> events (SYSEX.md "The stream").
 export function decodeEvents(b) {
@@ -146,6 +147,7 @@ export function decodeEvents(b) {
       case 9: out.push({ type: 'dropped', count: getNum(b, i + 1, 2) }); break;
       case 10: out.push(b[i + 1] === 0x7f ? { type: 'knobEdit', switch: null }
                                           : { type: 'knobEdit', switch: b[i + 1], knob: b[i + 2] }); break;
+      case 11: out.push({ type: 'state', index: getNum(b, i + 1, 2), value: getNum(b, i + 3, 3) - STATE_BIAS }); break;
     }
     i += n;
   }
@@ -252,6 +254,9 @@ export class PedalLink {
   // 'midi', dir 'in'|'out', ports ['usb', 'radio', 'din'], bytes}, {type:
   // 'page', page (null: none)}, {type: 'config', rig, settings, fingerprint},
   // {type: 'knobEdit', switch (0-based; null: not editing), knob},
+  // {type: 'state', index (the program's memory, by number), value} (gear on
+  // or off, an option by number, a knob: the program's memories by number;
+  // the program that was uploaded names them),
   // {type: 'dropped', count}, {type: 'gap', missed}. The first frame has every
   // LED, jack and the page as they are.
   // `leaseS`: the pedal drops the subscription (and goes back to playing,

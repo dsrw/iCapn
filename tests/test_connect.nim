@@ -102,11 +102,40 @@ suite "the editor's stream (sysex/stream)":
     check decode(s.take(50), f)
     check decode_events(f.body) == @[StreamEvent(kind: EV_JACK, index: 0, value: 127)]
 
+  test "the program's memories: all at first, a few a frame, then what changes":
+    var s: EventStream
+    s.start(leds = 0, jacks = 0)
+    var vals = new_seq[int32](StatesPerFrame + 3)
+    vals[1] = 1; vals[2] = -5
+    s.set_states(vals)
+    var f: Frame
+    check decode(s.take(0), f)
+    var ev = decode_events(f.body).filter_it(it.kind == EV_STATE)   # (and the page)
+    check ev.len == StatesPerFrame and ev[1] == StreamEvent(kind: EV_STATE, index: 1, value: 1)
+    check ev[2].value == -5
+    check decode(s.take(25), f) and decode_events(f.body).len == 3      # the rest
+    check s.take(50).len == 0                                            # nothing new
+    vals[4] = 2
+    s.set_states(vals)
+    check decode(s.take(75), f)
+    check decode_events(f.body) == @[StreamEvent(kind: EV_STATE, index: 4, value: 2)]
+    s.set_states([1'i32])                                                # another program: all news
+    check decode(s.take(100), f)
+    check decode_events(f.body) == @[StreamEvent(kind: EV_STATE, index: 0, value: 1)]
+    s.resend_states()                                                    # (one the same size)
+    check decode(s.take(125), f)
+    check decode_events(f.body) == @[StreamEvent(kind: EV_STATE, index: 0, value: 1)]
+
   test "it's bounded: too much in one frame is dropped and counted":
     var s: EventStream
     s.start(leds = 10, jacks = 2)
     discard s.take(0)
     for i in 0 ..< 200: s.add_midi(true, RouteUsb, [0xB0'u8, 1, uint8(i and 0x7F)])
+    for i in 0 ..< 10: s.set_led(i, 0x123456)                  # and everything else at once
+    s.set_jack(0, 60); s.set_jack(1, 90)
+    s.set_page(3)
+    s.set_knob_edit(2, 1)
+    s.set_states(new_seq[int32](60))
     let fr = s.take(100)
     check fr.len <= MaxFrame
     var f: Frame
@@ -503,6 +532,19 @@ suite "editing knobs on the pedal (core0)":
     check px(8) == px(9) and px(9) != Color() and px(0) == Color()
     check px(7) != px(6) and px(6) != Color()          # the selected knob brighter than the other
     check "Time" notin cast[string](s.status_text[0 .. ^1])   # the edit panel shows the knob, not the status
+
+  test "the stream says what the program's memories are, the gear's among them":
+    var names: seq[string]
+    let p = app.rules.rt.prog
+    for st in 0 ..< p.count(H_STATES): names.add p.str(p.state_id(st))
+    let on = names.find("dly.on")
+    check on >= 0
+    discard app.pass()
+    app.hal.sw_down[2] = true                           # switch 3: the delay on
+    let ev = app.pass()
+    app.hal.sw_down[2] = false
+    discard app.pass()
+    check StreamEvent(kind: EV_STATE, index: on, value: 1) in ev
 
   test "going into setup finishes it":
     var ui = UiApp.init(STD10, app.engine.config)

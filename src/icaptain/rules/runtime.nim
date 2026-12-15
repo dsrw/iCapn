@@ -89,6 +89,7 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.dirty = true
 
 proc value*(self: Runtime, s: int): int = int(self.values[s])
+proc state_values*(self: Runtime): lent seq[int32] = self.values   ## every memory, by number
 
 # --- replacing a program live ----------------------------------------------------
 

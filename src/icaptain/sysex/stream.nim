@@ -13,7 +13,8 @@ import ./codec
 
 const
   EventFlushMs* = 20'u32       ## at most one frame this often
-  EventBodyMax* = 400          ## queued events per frame, in bytes (the state adds at most ~110)
+  EventBodyMax* = 400          ## queued events per frame, in bytes (the state adds at most ~170)
+  StatesPerFrame* = 12         ## the program's memories that changed, at most this many a frame
   JackDeadband* = 2            ## a jack is reported when it moves this far (or reaches an end)
 
   # event types (the first byte of each event in an EVENT body)
@@ -27,6 +28,8 @@ const
   EV_CONFIG* = 8'u8            ## flags (bit 0 the rig, bit 1 the pedal's settings), rig fingerprint (num5)
   EV_DROPPED* = 9'u8           ## events dropped since the last frame (num2)
   EV_KNOB_EDIT* = 10'u8        ## the switch whose knobs are being edited (0x7F: none), the selected knob
+  EV_STATE* = 11'u8            ## one of the program's memories (gear on, an option, ...): its number (num2), value + StateBias (num3)
+  StateBias* = 1 shl 20
 
   RouteOut* = 0x08'u8          ## EV_MIDI's route: set = sent, clear = heard;
   RouteUsb* = 0x01'u8          ## ...and where (one for heard, any for sent)
@@ -39,7 +42,7 @@ proc event_len*(kind: uint8): int =
   case kind
   of EV_SWITCH, EV_TURN, EV_JACK, EV_PAGE, EV_DROPPED, EV_KNOB_EDIT: 3
   of EV_PUSH: 2
-  of EV_LED: 6
+  of EV_LED, EV_STATE: 6
   of EV_MIDI: 5
   of EV_CONFIG: 7
   else: 0
@@ -58,6 +61,8 @@ type
     jacks_now, jacks_sent: seq[int]
     page_now, page_sent: int
     edit_now, edit_sent: int   ## switch shl 8 or knob (-1: not editing)
+    states_now, states_sent: seq[int32]
+    states_unsent: seq[bool]
 
 proc start*(s: var EventStream, leds, jacks: int) =
   ## Subscribe: the first frame carries every LED, jack and the page as they are.
@@ -115,6 +120,20 @@ proc set_knob_edit*(s: var EventStream, switch, knob: int) =
   ## Switch `switch` (0-based) is editing its knobs, `knob` selected; -1: none.
   if s.on: s.edit_now = (if switch < 0: -1 else: (switch shl 8) or max(knob, 0))
 
+proc set_states*(s: var EventStream, values: openArray[int32]) =
+  ## The program's memories as they are (a program with others: all news).
+  if not s.on: return
+  if values.len != s.states_now.len:
+    s.states_now = new_seq[int32](values.len)
+    s.states_sent = new_seq[int32](values.len)
+    s.states_unsent = new_seq[bool](values.len)
+    for u in s.states_unsent.mitems: u = true
+  for i, v in values: s.states_now[i] = v
+
+proc resend_states*(s: var EventStream) =
+  ## Another program: its memories are all news, whatever their values.
+  for u in s.states_unsent.mitems: u = true
+
 proc add_midi*(s: var EventStream, outgoing: bool, ports: uint8, bytes: openArray[uint8]) =
   ## A channel message (2 or 3 bytes, status first) sent to `ports` or
   ## heard on one (Route* bits).
@@ -148,6 +167,16 @@ proc take*(s: var EventStream, now: uint32): seq[uint8] =
     s.buf.add EV_PAGE
     s.buf.put_num(uint32(s.page_now), 2)
     s.page_sent = s.page_now
+  var n = 0
+  for i in 0 ..< s.states_now.len:
+    if n >= StatesPerFrame: break
+    if s.states_unsent[i] or s.states_now[i] != s.states_sent[i]:
+      s.buf.add EV_STATE
+      s.buf.put_num(uint32(i), 2)
+      s.buf.put_num(uint32(clamp(int(s.states_now[i]) + StateBias, 0, 2 * StateBias - 1)), 3)
+      s.states_sent[i] = s.states_now[i]
+      s.states_unsent[i] = false
+      inc n
   if s.edit_now != s.edit_sent:
     if s.edit_now < 0: s.buf.add [EV_KNOB_EDIT, 0x7F'u8, 0'u8]
     else: s.buf.add [EV_KNOB_EDIT, uint8((s.edit_now shr 8) and 0x7F), uint8(s.edit_now and 0x7F)]
@@ -172,6 +201,7 @@ type
     down*, driven*: bool
     value*: int                ## EV_TURN: detents; EV_JACK: position; EV_PAGE: page (-1 none);
                                ## EV_KNOB_EDIT: the selected knob (index: the switch, -1 none);
+                               ## EV_STATE: the memory's value (index: its number);
                                ## EV_LED: 0xRRGGBB; EV_DROPPED: count; EV_CONFIG: fingerprint
     route*: uint8              ## EV_MIDI
     bytes*: seq[uint8]         ## EV_MIDI: the message
@@ -211,6 +241,9 @@ proc decode_events*(body: openArray[uint8]): seq[StreamEvent] =
     of EV_KNOB_EDIT:
       e.index = (if body[i + 1] == 0x7F: -1 else: int(body[i + 1]))
       e.value = int(body[i + 2])
+    of EV_STATE:
+      e.index = int(get_num(body, i + 1, 2))
+      e.value = int(get_num(body, i + 3, 3)) - StateBias
     else: discard
     result.add e
     i += n
