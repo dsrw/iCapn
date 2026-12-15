@@ -150,6 +150,12 @@ proc unique_id*(self: Hal): array[8, uint8] = host_io.unique_id
 proc build_id*(self: Hal): uint32 = 0
   ## None: the host engine isn't a firmware image (the editor doesn't check it).
 
+proc running_slot*(self: Hal): uint8 = 0
+proc can_update*(self: Hal): bool = false
+  ## No: there's no flash or bootloader to update (SYSEX-DFU.md).
+proc watchdog_feed*(self: var Hal) = discard
+proc watchdog_stop*(self: var Hal) = discard
+
 proc serial_write*(self: var Hal, text: string) =
   if host_io.serial.len < 65536: host_io.serial.add text
 

@@ -1,18 +1,15 @@
-## Seam: flash-region erase/program/read. The backend is chosen at compile time,
-## mirroring `hal/hal.nim`:
+## Seam: flash erase/program/read for firmware updates (SYSEX-DFU.md). The
+## backend is chosen at compile time, as `hal/hal.nim` does:
 ##
-##   when defined(pico): include ./flash_region_pico   # Piece C owns this file
-##   else:               include ./flash_region_sim     # Piece S (host)
+##   -d:pico   flash_region_pico: the real flash (the app and the bootloader)
+##   else      flash_region_sim: an in-memory NOR model, for the host tests
 ##
-## Both backends expose exactly `region_erase` / `region_program` / `region_read`.
-## Host builds never take the pico branch, so `flash_region_pico.nim` not existing
-## yet is fine — Piece C adds it (real flash over `hal/pico/flash.nim`, generalized from
-## the fixed config offset to arbitrary (offset,len) with the dual-core lockout).
+## Both expose `region_erase` / `region_program` / `region_read`.
 
 import ./layout
 export layout
 
 when defined(pico):
-  include ./flash_region_pico   # Piece C owns this file (not present after Piece S)
+  include ./flash_region_pico
 else:
   include ./flash_region_sim

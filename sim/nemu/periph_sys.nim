@@ -245,7 +245,10 @@ proc watchdog_write(e: var Emu, offset: uint32, value: uint32) =
   case offset
   of 0x00:
     if (value and 0x80000000'u32) != 0:
-      e.wd_reason = 2         # FORCE (nothing resets: upstream only logs)
+      e.wd_reason = 2         # FORCE (upstream only logs; with set_flash_writes, a restart)
+      if e.flash_writes:
+        e.reset_pending = true
+        e.exit_block = true
     e.wd_enable = (value and (1'u32 shl 30)) != 0
     t32_set_enable(e, addr e.wd_timer, e.wd_enable and e.wd_tick_enable)
     pa_set_enable(e, e.wd_pal, e.wd_enable and e.wd_tick_enable)

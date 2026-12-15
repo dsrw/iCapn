@@ -26,7 +26,7 @@ export const CMD = {
   SETTINGS_WRITE: 0x25,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45,
 };
-export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3;
+export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_FIRMWARE = 4;
 const CHUNK = 256;
 const TURN_BIAS = 8192;
 const SCREENS = { release: 0, home: 1, setup: 2, controls: 3, control: 4, display: 5, system: 6, palette: 7 };

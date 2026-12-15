@@ -24,6 +24,8 @@ type
     midi_in_queue*: seq[HalMidiIn]
     sysex_in_queue*: seq[HalSysex]  ## tests push whole messages here
     rebooted*: bool
+    watchdog_feeds*: int          ## a trial's watchdog, fed...
+    watchdog_stopped*: bool       ## ...and stopped (confirmed)
     serial*: string               ## captured serial (probe output)
     start*: MonoTime
 
@@ -80,6 +82,13 @@ proc unique_id*(self: Hal): array[8, uint8] =
 const SimBuildId* = 0x7E57B11D'u32   ## the tests' firmware build
 
 proc build_id*(self: Hal): uint32 = SimBuildId
+
+var sim_slot*: uint8   ## the firmware slot the tests' firmware "runs" from
+
+proc running_slot*(self: Hal): uint8 = sim_slot
+proc can_update*(self: Hal): bool = true   ## over dfu/flash_region_sim
+proc watchdog_feed*(self: var Hal) = inc self.watchdog_feeds
+proc watchdog_stop*(self: var Hal) = self.watchdog_stopped = true
 
 proc serial_write*(self: var Hal, text: string) =
   self.serial.add text

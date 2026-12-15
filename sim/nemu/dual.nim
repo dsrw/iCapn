@@ -180,6 +180,7 @@ proc run_steps_dual(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float
   var left = left0
   let stop = min(until_ns, enc_ns)
   while left > 0:
+    if e.reset_pending: e.warm_reset()       # (core0's in `cpu` here)
     if e.lcd_n >= LogHigh or e.led_n >= LogHigh: break
     if e.turn == 1:
       # core1's part of a lockstep window: through it, from where it was

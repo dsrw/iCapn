@@ -413,3 +413,28 @@ toe (11) and the boot message (31).
      builds, Update (when the pedal can take one) and the download with the
      BOOTSEL steps (`PEDAL-CONNECT.md`). `connect_selftest` and
      `editor_connect_selftest` cover it.
+
+41. **The editor updates the pedal's firmware over SysEx (design B).** Done,
+   verified on the emulator and in host tests; not yet on a real pedal. The
+   first flash is by hand, with a new image: boot2 and a bootloader in the
+   first 64 KB, the app linked for slot A (0x010000) and for slot B
+   (0x100000), and a slot record at 0x1F0000 (`SYSEX-DFU.md`, "As built").
+   - `build_pico.sh` builds the bootloader (`src/icap_boot.nim`), links the
+     app once per slot, and `tools/mkimage.py` makes `icaptain.uf2` of all of
+     it. Rules and config stay where they were.
+   - The bootloader (`dfu/boot_flow.nim`) starts the active slot; a new
+     firmware on trial under the watchdog, counted in the record, and after
+     three boots without confirming, the one before.
+   - SysEx target 4 (`SYSEX.md`): written to the slot not running as it
+     comes (`dfu/receive.nim`: that slot marked invalid first, erased a sector
+     at a time, its vectors checked, its CRC checked as it came and again from
+     flash), then a TRIAL record and a restart. The firmware confirms itself at
+     the first HELLO or after 30 s; a crash on trial restarts through the
+     watchdog instead of BOOTSEL.
+   - `pedal.update()` and the editor's firmware dialog: Update the pedal, a
+     progress bar, found again on the new build; a pulled cable, a refusal or
+     a firmware that didn't start each say so, with the old one still running.
+   - nemu: `flashWrites` (the ROM's flash erase/program, the watchdog's
+     restart), off by default. `sim/dfu_selftest.mjs`; `tests/test_dfu.nim`
+     reworked (the scoping's watchdog-scratch trial counter and >2 MB map are
+     gone).

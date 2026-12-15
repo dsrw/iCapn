@@ -1,5 +1,8 @@
 # Milestone 1 build spec — self-flash over serial + A/B trampoline
 
+**Superseded** (2026-12-15): what was built is in `SYSEX-DFU.md`, "As built" (over
+SysEx, a 2 MB map, the trial counted in the record, streamed receive).
+
 Authoritative implementation spec for M1 (see `SYSEX-DFU.md` for the why/boot
 background). M1 delivers the image over the **existing CDC serial**; no SysEx,
 codec, Mate, or picotool/BOOTSEL in the normal path. Scope is split into two

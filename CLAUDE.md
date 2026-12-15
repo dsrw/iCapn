@@ -64,8 +64,18 @@ Two layers (see memory `icaptain-binding-layers`):
   boards on other chips. `?engine=host` on the sim page and the editor, `ICAP_SIM_ENGINE=host`
   for node tools; `node sim/host/compare.mjs` checks it against the emulator. It doesn't model
   real timing, the second core's concurrency, flash/XIP, or the exact ARM binary.
-- Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
-  `picotool load -x csource/build/icaptain.uf2`.
+- Flash: `csource/build/icaptain.uf2` is the whole flash image (`tools/mkimage.py`):
+  boot2 and the bootloader (`src/icap_boot.nim`), the app linked for slot A and for slot B
+  (`csource/build/icaptain_{a,b}.bin`), and a slot record saying A runs (`SYSEX-DFU.md`,
+  `dfu/layout.nim`). The first time, and whenever the editor can't (a pedal that doesn't
+  answer, or flashed before the bootloader), by hand: 1200-baud touch on
+  `/dev/cu.usbmodem2301`, then `picotool load -x csource/build/icaptain.uf2` (or BOOTSEL and
+  copy it onto RPI-RP2); that starts over in slot A and keeps the rig and settings. After
+  that, the editor updates the pedal to the firmware it carries (the same uf2, embedded in
+  `sim.bundle.js`): its Connect offers it when the pedal's build id differs
+  (`PEDAL-CONNECT.md`). `node sim/dfu_selftest.mjs` runs updates end to end on the emulator
+  with `flashWrites` (nemu's flash erase/program and watchdog restart, off by default so the
+  benches match stock rp2040js); the host engine and stock rp2040js can't update.
 
 ## Design notes (moved from the old README)
 

@@ -17,7 +17,15 @@ proc tud_cdc_line_coding_cb(itf: uint8, coding: pointer) {.exportc, cdecl.} =
   if cast[ptr uint32](coding)[] == 1200:
     reset_usb_boot(0, 0)
 
+proc watchdog_reboot(pc, sp, delay_ms: uint32) {.importc, header: "hardware/watchdog.h".}
+var watchdog_ctrl {.importc: "watchdog_hw->ctrl", header: "hardware/structs/watchdog.h".}: uint32
+
 proc isr_hardfault() {.exportc, cdecl.} =
   ## Crash safety net: a hard fault drops to BOOTSEL instead of a dead hang, so
   ## a bad build can always be recovered over USB (SPEC §12 recovery ladder).
+  ## A new firmware on trial (the watchdog's on) restarts instead: the
+  ## bootloader counts the failed boot, and goes back to the firmware before.
+  if (watchdog_ctrl and 0x40000000'u32) != 0'u32:     # WATCHDOG_CTRL_ENABLE
+    watchdog_reboot(0, 0, 0)
+    while true: discard
   reset_usb_boot(0, 0)

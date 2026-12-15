@@ -22,7 +22,10 @@ export class NemuCore extends PedalCore {
   // frame buffer: lcdFrame()) instead of replaying its bytes to `lcd`.
   // `dual`: emulate core1 too (`quantum`: the cores' turns, in cycles; 0 = the
   // emulator's default).
-  _init({ uf2, store, nemu, lcdDirect = false, dual = false, quantum = 0 }) {
+  // `flashWrites`: as silicon, the firmware's own flash writes land (its saved
+  // config, a firmware update) and the watchdog restarts the chip (REBOOT, a
+  // new firmware's trial); off, as stock rp2040js, which only logs both.
+  _init({ uf2, store, nemu, lcdDirect = false, dual = false, quantum = 0, flashWrites = false }) {
     if (!(nemu instanceof WebAssembly.Module)) throw new Error('NemuCore: pass nemu: a compiled nemu.wasm module');
     const x = this.x = instantiateNemu(nemu);
     const e = this.e = x.nemu_new();
@@ -31,6 +34,9 @@ export class NemuCore extends PedalCore {
     this.clock = { get nanos() { return self._replayNs ?? x.nemu_nanos(e); } };
     new Uint32Array(x.memory.buffer, x.nemu_bootrom(e), bootromB1.length).set(bootromB1);
     x.nemu_reset(e);
+    this.flashWrites = !!flashWrites;
+    if (flashWrites) x.nemu_set_flash_writes(e);
+    this._resets = 0;
     this.dual = !!dual;
     if (dual) x.nemu_set_dual(e, 1, quantum);
     const flash = new Uint8Array(x.memory.buffer, x.nemu_flash(e), FLASH_SIZE);
@@ -55,6 +61,9 @@ export class NemuCore extends PedalCore {
   _setPin(pin, value) { this.x.nemu_set_input(this.e, pin, value ? 1 : 0); }
   _adcValues() { return new Uint32Array(this.x.memory.buffer, this.x.nemu_adc_values(this.e), 5); }
   _sram() { return new Uint8Array(this.x.memory.buffer, this.x.nemu_sram(this.e), SRAM_SIZE); }
+  _flash() { return new Uint8Array(this.x.memory.buffer, this.x.nemu_flash(this.e), FLASH_SIZE); }
+  // How many times the chip has restarted (flashWrites: the watchdog).
+  get resets() { return this._resets; }
   registers() { return Array.from(this._regs()); }
   // With dual: the instructions each core has run ([core0, core1]).
   coreInstrs() { return [this.x.nemu_core_instrs(this.e, 0), this.x.nemu_core_instrs(this.e, 1)]; }
@@ -69,6 +78,8 @@ export class NemuCore extends PedalCore {
       const enc = this._encQueue.length ? this._encNextNs : Infinity;
       left = x.nemu_run_steps(e, left, untilNs, enc, CYC_NS);
       this._replay();
+      const r = x.nemu_resets(e);
+      if (r !== this._resets) { this._resets = r; this._restarted(); }
     }
     this.instrs = x.nemu_instrs(e);
     if (this.lcdDirect) this.lastSpiNs = x.nemu_last_spi_ns(e);

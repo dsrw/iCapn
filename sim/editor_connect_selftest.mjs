@@ -278,7 +278,8 @@ async function scenario(engine, base) {
 
 // The editor carrying another build than the pedal runs (as after the
 // firmware changed): the dialog, both builds, nothing synced, the download,
-// and Disconnect.
+// Update (its wiring: the pedal's update() stubbed here, to fail and then to
+// succeed; sim/dfu_selftest.mjs runs real ones), and Disconnect.
 async function firmware(base) {
   console.log('-- firmware');
   const b = await browser();
@@ -303,8 +304,8 @@ async function firmware(base) {
     check('another firmware: the dialog', shown, await ev(`__t.text('.dialog') + ' // ' + __t.text('.notice')`));
     const words = await ev(`__t.text('.dialog')`);
     check('...both builds said', words.includes(real) && words.includes('deadbeef'), words);
-    check('...how to by hand, and the file', /BOOTSEL/.test(words) && /Download the firmware/.test(words), words);
-    check('...no update offered (this firmware can\'t take one over USB)', !/Update the pedal/.test(words), words);
+    check('...the file, to update it by hand', /Download the firmware/.test(words), words);
+    check('...and Update (it runs from a slot, behind the bootloader)', /Update the pedal/.test(words), words);
     check('...the header says so', /Needs an update/.test(await ev(`__t.text('.pedalconn')`)));
     check('...the simulator stays', await ev(`!!document.getElementById('screen')`));
     check('...nothing sent to it', (await ev(`window.__uploads.length`)) === 0, JSON.stringify(await ev(`window.__uploads`)));
@@ -312,6 +313,21 @@ async function firmware(base) {
       HTMLAnchorElement.prototype.click = function () { got = this.download; };
       __t.click('.dialog .choice', 'Download'); HTMLAnchorElement.prototype.click = c; return got; })()`);
     check('...the download: the carried firmware', file === `icaptain-${await ev(`IcapFirmware.get().version`)}-deadbeef.uf2`, file);
+    // Update, failing part way: the progress bar, then what happened.
+    await ev(`(() => { const P = Object.getPrototypeOf(__editorPedal); P.update = function ({ onProgress }) {
+      onProgress(0, 100); return new Promise((res) => setTimeout(() => { onProgress(40, 100);
+        setTimeout(() => res({ ok: false, error: 'The update stopped: the pedal stopped answering.' }), 600); }, 300)); }; return 1; })()`);
+    await ev(`__t.click('.dialog .choice', 'Update the pedal')`);
+    check('Update: a progress bar', await until(`/Updating/.test(__t.text('.dialog h3')) && !!document.querySelector('.dialog .progress .bar')`, 3000));
+    check('...at 40%', await until(`(document.querySelector('.dialog .progress .bar')?.getAttribute('style') || '').includes('width:40%')`, 3000));
+    check('...failing: what happened, and that it runs the old one', await until(`/stopped answering/.test(__t.text('.dialog .error')) && /still runs the firmware it had/.test(__t.text('.dialog .error'))`, 5000),
+          await ev(`__t.text('.dialog')`));
+    await ev(`Object.getPrototypeOf(__editorPedal).update = () => new Promise((res) => setTimeout(() => res({ ok: true }), 300)); 1`);
+    await ev(`__t.click('.dialog .choice', 'Update the pedal')`);
+    check('...succeeding: the dialog closes, and says so', await until(`!document.querySelector('.dialog') && /firmware is updated/.test(__t.text('.notice'))`, 5000),
+          await ev(`__t.text('.dialog') + ' // ' + __t.text('.notice')`));
+    await ev(`__t.click('.pedalconn button')`);           // "Needs an update": the dialog again
+    check('...(the header\'s button opens it again)', await until(`/firmware update/.test(__t.text('.dialog h3'))`, 3000));
     await ev(`__t.click('.dialog .btn.link', 'Disconnect')`);
     check('Disconnect: Connect again', await until(`!document.querySelector('.dialog') && !!document.querySelector('.btn.connect') && !document.querySelector('.pedalconn')`));
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));

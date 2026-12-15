@@ -328,6 +328,11 @@ type
     fuzz_k*: int64
     fuzz_alarm: int32
 
+    # ---- as silicon, beyond upstream (set_flash_writes): off unless asked ----
+    flash_writes*: bool          # the ROM's flash erase/program write the flash...
+    reset_pending: bool          # ...and the watchdog restarts the chip (warm_reset)
+    resets*: int32               # restarts so far
+
   EmuRef* = ptr Emu
 
 template sram32(e): untyped = cast[ptr UncheckedArray[uint32]](e.sram)
@@ -361,6 +366,16 @@ proc core1_power(e: var Emu, off: bool) {.noinline.}
 template cpu_of(e: var Emu, k: int32): ptr Cpu =
   (if k == e.core: addr e.cpu else: addr e.other)
 
+# With set_flash_writes, the ROM's flash_range_erase ('RE') and
+# flash_range_program ('RP') become BKPT #ImmErase / #ImmProgram; BX LR, and
+# exec.nim's op_bkpt does the work.
+const
+  ImmErase* = 0xE1'u32
+  ImmProgram* = 0xE2'u32
+proc flash_erase(e: var Emu, offs, count: uint32)
+proc flash_program(e: var Emu, offs, data, count: uint32)
+proc warm_reset*(e: var Emu)
+
 include clock, timer32, periph_timer, periph_sio, periph_ppb, periph_sys, periph_io,
   periph_serial, periph_i2c, periph_dma, periph_usb, periph_pio, bus, cpu, dual, exec
 
@@ -393,14 +408,19 @@ proc pa_callback(e: var Emu, p: int32) =
   let arg = int(e.pals[p].arg)
   case e.pals[p].kind
   of pk_systick: e.systick_fired(arg)
-  of pk_watchdog: e.wd_reason = 1
+  of pk_watchdog:
+    e.wd_reason = 1
+    if e.flash_writes:              # the watchdog fired: the chip restarts
+      e.reset_pending = true
+      e.exit_block = true
+      # ...and it's off until the firmware starts it again (left on, a
+      # decrementing timer at 0 reschedules itself at +0 ns, for ever)
+      e.pals[p].enabled = false
   of pk_pwm_a: e.pwm_set_a(arg, false)
   of pk_pwm_b: e.pwm_set_b(arg, false)
   of pk_pwm_bottom: e.pwm_wrap(arg)
 
-proc init_emu*(e: var Emu) =
-  e.sram = cast[ptr UncheckedArray[uint8]](alloc0(SramSize))
-  e.flash = cast[ptr UncheckedArray[uint8]](alloc0(FlashSize))
+proc init_state(e: var Emu) =
   e.first_alarm = -1
   e.next_alarm_nanos = Inf
   e.cpu.interrupt_priorities = [0xffffffff'u32, 0, 0, 0]
@@ -430,7 +450,124 @@ proc init_emu*(e: var Emu) =
   # reset(): core.reset(), pwm.reset(); then flash.fill(0xff)
   e.reset_core()
   reset_pwm(e)
+
+proc init_emu*(e: var Emu) =
+  e.sram = cast[ptr UncheckedArray[uint8]](alloc0(SramSize))
+  e.flash = cast[ptr UncheckedArray[uint8]](alloc0(FlashSize))
+  init_state(e)
   for i in 0 ..< FlashSize: e.flash[i] = 0xff
+
+# ---- as silicon: the watchdog's restart, and the flash written (set_flash_writes) ----
+
+proc rom_func(e: var Emu, c1, c2: char): uint32 =
+  ## The ROM's function table (its halfword pointer at 0x14): code, address pairs.
+  template h(a: uint32): uint32 = (e.bootrom[a shr 2] shr ((a and 2) * 8)) and 0xffff'u32
+  var p = h(0x14'u32)
+  let code = uint32(ord(c1)) or (uint32(ord(c2)) shl 8)
+  while h(p) != 0:
+    if h(p) == code: return h(p + 2)
+    p += 4
+  0
+
+proc patch_rom(e: var Emu, a: uint32, imm: uint32) =
+  let a = a and not 1'u32            # (a Thumb address)
+  let half0 = 0xBE00'u32 or imm      # BKPT #imm
+  let half1 = 0x4770'u32             # BX LR
+  doAssert (a and 3) == 0 or (a and 3) == 2
+  if (a and 3) == 0:
+    e.bootrom[a shr 2] = half0 or (half1 shl 16)
+  else:
+    e.bootrom[a shr 2] = (e.bootrom[a shr 2] and 0xffff'u32) or (half0 shl 16)
+    e.bootrom[(a shr 2) + 1] = (e.bootrom[(a shr 2) + 1] and 0xffff0000'u32) or half1
+
+proc set_flash_writes*(e: var Emu) =
+  ## From now on, as silicon: the firmware's flash writes land, and the
+  ## watchdog (its timer, or a forced trigger) restarts the chip. Once the
+  ## bootrom's loaded; there's no turning it off.
+  if e.flash_writes: return
+  e.flash_writes = true
+  let re = e.rom_func('R', 'E')
+  let rp = e.rom_func('R', 'P')
+  doAssert re != 0 and rp != 0, "the bootrom has no flash functions"
+  e.patch_rom(re, ImmErase)
+  e.patch_rom(rp, ImmProgram)
+  e.flush_code()
+
+proc flash_erase(e: var Emu, offs, count: uint32) =
+  ## flash_range_erase(offs, count, ...): whole 4 KB sectors to 0xff.
+  let lo = offs and not 0xfff'u32
+  let hi = min((offs + count + 0xfff'u32) and not 0xfff'u32, uint32(FlashSize))
+  var a = lo
+  while a < hi:
+    e.flash[a] = 0xff
+    inc a
+  var p = lo
+  while p < hi:
+    e.code_written(FlashStart + p)
+    p += 1'u32 shl PageShift
+
+proc flash_program(e: var Emu, offs, data, count: uint32) =
+  ## flash_range_program(offs, data, count): NOR, bits only cleared.
+  var i = 0'u32
+  while i < count and offs + i < uint32(FlashSize):
+    let b = uint8(e.bus_read8(uint64(data + i)) and 0xff)
+    e.flash[offs + i] = e.flash[offs + i] and b
+    inc i
+  var p = offs
+  while p < offs + count:
+    e.code_written(FlashStart + p)
+    p += 1'u32 shl PageShift
+
+proc warm_reset*(e: var Emu) =
+  ## The chip restarted (the watchdog): everything as from power-on but the
+  ## flash, the bootrom, the time, the watchdog's scratch, what's on the pins
+  ## (switches held, the jacks), the panel (its own chip) and the logs not yet
+  ## read; SRAM's cleared. Then on from boot2, as the host started it.
+  ## It's set up again in place, not built elsewhere and copied in: the state
+  ## points into itself (each periodic alarm at its timer).
+  let old = cast[EmuRef](alloc(sizeof(Emu)))   # what's kept, a plain copy
+  copy_mem(old, addr e, sizeof(Emu))
+  let dual = e.dual
+  let quantum = int(e.quantum_ns / 8.0)
+  `=destroy`(e)                      # its seqs (old's copies of them aren't used)
+  zero_mem(addr e, sizeof(Emu))
+  e.sram = old.sram
+  e.flash = old.flash
+  zero_mem(e.sram, SramSize)
+  e.nanos = old.nanos
+  copy_mem(addr e.bootrom[0], addr old.bootrom[0], sizeof(e.bootrom))
+  e.init_state()
+  e.wd_scratch = old.wd_scratch
+  e.wd_reason = old.wd_reason
+  e.gpio_raw_input = old.gpio_raw_input
+  e.qspi_raw_input = old.qspi_raw_input
+  e.adc_values = old.adc_values
+  e.lcd_dc_pin = old.lcd_dc_pin
+  e.lcd_direct = old.lcd_direct
+  copy_mem(addr e.lcd, addr old.lcd, sizeof(e.lcd))
+  e.last_spi_ns = old.last_spi_ns
+  e.lcd_n = old.lcd_n
+  e.led_n = old.led_n
+  e.uart_n = old.uart_n
+  copy_mem(addr e.lcd_log[0], addr old.lcd_log[0], sizeof(e.lcd_log))
+  copy_mem(addr e.lcd_ns[0], addr old.lcd_ns[0], sizeof(e.lcd_ns))
+  copy_mem(addr e.led_log[0], addr old.led_log[0], sizeof(e.led_log))
+  copy_mem(addr e.led_ns[0], addr old.led_ns[0], sizeof(e.led_ns))
+  copy_mem(addr e.uart_log[0], addr old.uart_log[0], sizeof(e.uart_log))
+  e.instrs = old.instrs
+  e.running = old.running
+  e.ever_parked = old.ever_parked
+  e.run_start_ns = old.run_start_ns
+  e.last_busy_ns = old.last_busy_ns
+  e.unsupported = old.unsupported
+  e.core_instrs = old.core_instrs
+  e.flash_writes = true
+  e.resets = old.resets + 1
+  dealloc(old)
+  e.reset_core()
+  reset_pwm(e)
+  if dual: e.set_dual(true, quantum)
+  e.cpu.r[15] = FlashStart           # (nemu-core.mjs starts it there: boot2 from flash)
 
 proc new_emu*(): EmuRef =
   result = cast[EmuRef](alloc0(sizeof(Emu)))

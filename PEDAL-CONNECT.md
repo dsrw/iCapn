@@ -74,8 +74,18 @@ that build:
 - A pedal that doesn't answer protocol 5's HELLO at all (older firmware, or
   not a pedal) gets the same steps and the download ("The pedal didn't
   answer").
+- **Update the pedal** (`pedal.update()`, `SYSEX-DFU.md`) sends the slot
+  image for the slot it isn't running, with a progress bar ("Keep it plugged
+  in"), and waits for it to come back on the new build: then it's connected,
+  synced as usual, and the dialog closes ("The pedal's firmware is updated.").
+  Otherwise the dialog says what happened and that it still runs the firmware
+  it had: the cable pulled part way, the firmware refused (damaged on the way,
+  not for its slot), or a new firmware that didn't start (the pedal went back
+  to the one before by itself).
 - Updated by hand, the pedal comes back under the same unique ID and is
   found again, now on the right firmware.
+- Pedals flashed before the bootloader (FIRMWARE-CHANGES 41) can't take an
+  update over USB: the first time is by hand.
 
 ## Rig and pedal
 

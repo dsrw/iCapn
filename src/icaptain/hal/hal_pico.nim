@@ -11,6 +11,8 @@
 ## clean (SPEC §2c) before trusting USB.
 
 import ./pico/[sdk, backlight, ws2812, radio, encoder, flash, usb, display]
+import std/volatile
+import ../dfu/layout
 
 const
   ADC_BASE_GPIO = 26   ## GP26..29 are ADC inputs 0..3
@@ -382,6 +384,29 @@ proc build_id*(self: Hal): uint32 =
   ## This firmware's build: a hash of what it was built from (build_pico.sh),
   ## so two builds of the same source match and any other doesn't.
   for k in 0 .. 3: result = result or (uint32(icap_build_tag[8 + k]) shl (8 * k))
+
+var flash_binary_start {.importc: "__flash_binary_start".}: uint8
+  ## Where this image is linked to start: a slot's (dfu/layout.nim), or the
+  ## start of flash for an image without the bootloader.
+
+proc running_slot*(self: Hal): uint8 =
+  if cast[uint32](addr flash_binary_start) >= 0x10100000'u32: 1 else: 0
+
+proc can_update*(self: Hal): bool =
+  ## Running from a slot, behind the bootloader: a new firmware can go in the other.
+  cast[uint32](addr flash_binary_start) >= 0x10010000'u32
+
+proc watchdog_disable() {.importc, header: "hardware/watchdog.h".}
+
+proc watchdog_feed*(self: var Hal) =
+  ## A new firmware on trial runs under the bootloader's watchdog until it
+  ## confirms itself. Its load is written here: the SDK's watchdog_update()
+  ## writes what watchdog_enable() set in this image, and the bootloader
+  ## enabled it (here that's 0: the chip would restart at once).
+  const WatchdogLoad = 0x40058004'u32
+  volatile_store(cast[ptr uint32](WatchdogLoad), TrialWatchdogMs * 1000 * 2)   # it counts twice a tick (RP2040)
+
+proc watchdog_stop*(self: var Hal) = watchdog_disable()
 
 proc reboot*(self: var Hal) =
   ## Restart the firmware (after the reply has had time to leave).

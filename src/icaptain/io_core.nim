@@ -14,6 +14,21 @@ from ./rules/program import FormatVersion
 import ./sysex/[receiver, stream]
 import ./dfu/crc32
 
+const HasDfu = not defined(sim_host)
+  ## Firmware updates over SysEx (SYSEX-DFU.md): the device and the emulated one;
+  ## the host engine has no flash or bootloader to update.
+when HasDfu:
+  import ./dfu/[receive, layout]
+else:
+  type
+    FwSession = object
+    FwError = enum reNone
+
+const TrialConfirmMs = 30_000'u32
+  ## A new firmware that's run this long (or answered a HELLO) works: it confirms
+  ## itself. One that hangs or crashes first is restarted by the watchdog, and
+  ## after a few tries the bootloader goes back to the one before.
+
 when defined(rules_demo):
   # Sim/bench builds: the demo pedal, all advanced, when flash holds no
   # program (and its config, when flash holds no config).
@@ -84,6 +99,9 @@ type IoApp* = object
   knob_until: uint32       ## a knob moving shows until then
   knob_text: string
   read_cache: seq[uint8]   ## the config blob being read back over SysEx
+  fw_trial: bool           ## a new firmware not yet confirmed: feeding the watchdog
+  fw_boot_ms: uint32       ## when this firmware started
+  fw_rx: FwSession         ## a firmware coming in
   # The editor's connection (SYSEX.md: the stream, driving, the mode, SHOW).
   stream*: EventStream     ## what a subscribed editor is sent
   sub_port: MidiPort       ## ...where it's sent
@@ -400,6 +418,43 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     self.write_settings(sq, b, now)
   else: @[]
 
+proc confirm_firmware(self: var IoApp) =
+  ## This firmware works: no longer on trial.
+  when HasDfu:
+    if not self.fw_trial: return
+    self.fw_trial = false
+    discard confirm(self.hal.running_slot)
+    self.hal.watchdog_stop()
+
+proc firmware_error(e: FwError): SysexError =
+  when HasDfu:
+    case e
+    of reNone: SE_NONE
+    of reTooBig, reOverrun: SE_SIZE
+    of reWrongSlot: SE_INVALID
+    of reCrc: SE_CRC
+    of reTrial, reVerify: SE_STORE
+    of reState: SE_NO_SESSION
+  else: SE_TARGET
+
+proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: bool] =
+  ## A firmware's BEGIN, DATA or COMMIT (target 4): written as it comes.
+  when HasDfu:
+    case o.action
+    of RA_FW_BEGIN:
+      let ok = self.fw_rx.rx_begin(uint32(o.length), o.crc, self.hal.running_slot)
+      result.reply = self.sysex.fw_reply(o, if ok: SE_NONE else: firmware_error(self.fw_rx.err))
+    of RA_FW_DATA:
+      let ok = self.fw_rx.rx_chunk(o.body)
+      result.reply = self.sysex.fw_reply(o, if ok: SE_NONE else: firmware_error(self.fw_rx.err))
+    of RA_FW_COMMIT:
+      let ok = self.fw_rx.rx_finish() == rxDone
+      result.reply = self.sysex.fw_reply(o, if ok: SE_NONE else: firmware_error(self.fw_rx.err))
+      result.reboot = ok                         # into the new one, on trial
+    else: discard
+  else:
+    result.reply = self.sysex.fw_reply(o, SE_TARGET)
+
 proc info_extra(self: var IoApp): InfoExtra =
   template sys: untyped = self.engine.config.system
   self.read_cache = config_bytes(self.engine.config)
@@ -410,7 +465,8 @@ proc info_extra(self: var IoApp): InfoExtra =
             subscribed: self.stream.on, locked: self.remote.show != SHOW_RELEASE,
             rig_edited: sys.rig_edited, rig_fingerprint: self.rig_fp,
             rig_version: sys.rig_version, rig_id: sys.rig_id,
-            build_id: self.hal.build_id)
+            build_id: self.hal.build_id, can_update: HasDfu and self.hal.can_update,
+            trial: self.fw_trial, slot: self.hal.running_slot)
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
@@ -420,11 +476,15 @@ proc handle_sysex(self: var IoApp, now: uint32) =
       self.sub_heard = now                     # the editor's still there
     let o = self.sysex.handle(sx.bytes, int64(now))
     var reply = o.reply
+    var fw_reboot = false
     case o.action
     of RA_COMMIT: reply = self.sysex.finish(self.store_upload(o.target))
     of RA_CLEAR: reply = self.sysex.finish(self.clear_upload(o.target))
     of RA_INFO:
       reply = self.sysex.info(o.seq, self.info_extra())
+      self.confirm_firmware()                  # something talks to it: it works
+    of RA_FW_BEGIN, RA_FW_DATA, RA_FW_COMMIT:
+      (reply, fw_reboot) = self.firmware_step(o)
     of RA_READ:
       case o.target
       of TARGET_CONFIG:
@@ -445,7 +505,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     else: discard
     self.sysex.remember(o, reply, int64(now))    # sent again (its answer lost): answered, not redone
     if reply.len > 0: self.hal.midi_send(reply, sx.port)
-    if o.action == RA_REBOOT: self.hal.reboot()
+    if o.action == RA_REBOOT or fw_reboot: self.hal.reboot()
   if self.stream.on and self.sub_lease_ms > 0 and now - self.sub_heard > self.sub_lease_ms:
     self.unsubscribe()
 
@@ -477,6 +537,11 @@ proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   result.sysex.max_len[TARGET_RULES] = RulesMax
   result.sysex.max_len[TARGET_CONFIG] = ConfigMax
   result.sysex.firmware = FirmwareName
+  when HasDfu:
+    if result.hal.can_update:
+      result.sysex.max_len[TARGET_FIRMWARE] = int(SlotLen)
+      result.fw_trial = on_trial(result.hal.running_slot)
+      result.fw_boot_ms = result.hal.ticks_ms
   result.rig_fp = rig_fingerprint(cfg)
   result.prev_hw = new_seq[bool](board.switch_count)
   result.acted_sw = new_seq[bool](board.switch_count)
@@ -694,6 +759,9 @@ proc tick*(self: var IoApp): bool =
   ## One core0 pass. True if it sent core1 anything (so it should wake).
   self.hal.usb_task()
   let now = self.hal.ticks_ms
+  if self.fw_trial:
+    self.hal.watchdog_feed()
+    if now - self.fw_boot_ms >= TrialConfirmMs: self.confirm_firmware()
   self.engine.ticks_ms = now
   var sent = false
 

@@ -1,7 +1,10 @@
-# SysEx firmware update — scoping
+# SysEx firmware update
 
-**Status:** scoping only (2026-12-09). Not started. Goal captured so we can pick it
-up later.
+**Status:** built (2026-12-15), design B over USB-MIDI: the editor updates a
+pedal to the firmware it carries. Verified on the emulator and in host tests;
+**not yet run on a real pedal** (see "What's verified where"). The scoping
+below is kept for the why; "As built" is what the code does, and supersedes
+the Milestone 1 notes after it (and `SYSEX-DFU-M1-SPEC.md`).
 
 ## Why we want it
 
@@ -137,7 +140,125 @@ ultimate backstop throughout.
 
 ---
 
-# Milestone 1 — self-flash over serial + A/B trampoline (no transport)
+# As built
+
+## The flash map (2 MB, `dfu/layout.nim`)
+
+```
+0x000000  boot2 + the bootloader           64 KB   never updated over SysEx
+0x010000  slot A                           960 KB  the app, linked to run here
+0x100000  slot B                           960 KB  the app, linked to run here
+0x1F0000  the slot record                  4 KB    a log of 256 B records
+0x1F7000  the simulator's mark             (hal/pico/flash.nim, as before)
+0x1F8000  rules program                    16 KB   (as before)
+0x1FC000  config                           16 KB   (as before)
+```
+
+Everything sits in the first 2 MB: the build declares a 2 MB part
+(`PICO_BOARD=pico`), and the 8 MB the scoping assumed isn't verified; a write
+past what the chip has would wrap round onto the bootloader. The app is
+~650 KB, so a slot has ~50% headroom. Rules and config don't move, so a pedal
+keeps its rig and settings through updates.
+
+## The build (`build_pico.sh`)
+
+- The app is linked twice, once per slot (`icaptain_a`, `icaptain_b`;
+  `csource/CMakeLists.txt` derives their linker scripts from the SDK's, without
+  boot2), and the bootloader (`src/icap_boot.nim`, `icap_boot`) once at the
+  start of flash with boot2.
+- `tools/mkimage.py` puts them together: `csource/build/icaptain.uf2` holds
+  the bootloader, both slots and a first slot record (A runs, both valid, their
+  lengths and CRCs), covering the record's whole sector. That's what a pedal is
+  flashed with by hand, what the simulator boots, and where the editor finds
+  the slot image it sends (`sim/firmware.mjs`). Flashing it by hand always
+  starts over: A, nothing on trial, rules and config kept.
+- The bootloader is ~27 KB of its 64 KB (Nim, the SDK's runtime).
+
+## The bootloader (`dfu/boot_flow.nim`, `src/icap_boot.nim`, `csource/icap_boot.c`)
+
+Each boot: read the newest good slot record; check the slots (valid in the
+record and a vector table pointing into the slot; the CRC too on a trial boot,
+or when a fallback might be needed); decide (`dfu/decide.nim`); write what the
+decision says; jump (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
+
+- **A trial boot** (a new firmware not yet confirmed) counts itself in the
+  record before it starts, so a power cut counts as a failed boot too (the
+  scoping's watchdog scratch wouldn't), and starts under the watchdog (8 s).
+- **After three trial boots without confirming**, or if the active slot is bad,
+  it goes back to the other slot and marks the failed one invalid.
+- **No record** (an image without one, or the sector torn mid-erase): A if its
+  vectors look right, else B, else BOOTSEL.
+
+## The running firmware (`io_core`, `dfu/receive.nim`)
+
+- **Receiving** (SysEx target 4, `SYSEX.md`): BEGIN marks the slot not running
+  invalid (so a half-written one is never booted), DATA erases each 4 KB sector
+  as the data reaches it and programs whole pages, with a running CRC (the image
+  doesn't fit in RAM, and a whole slot's erase would hold up BEGIN's answer for
+  ~10 s), and checks the first chunk's vector table points into the slot it's
+  going to. COMMIT checks the running CRC against BEGIN's, then reads the slot
+  back from flash and checks it again; only then a TRIAL record makes it the
+  active slot, COMMIT is ACKed, and the pedal restarts.
+- **On trial**, the firmware feeds the watchdog each pass (writing its load
+  itself: the SDK's `watchdog_update()` writes what `watchdog_enable()` set in
+  the same image, and only the bootloader called that) and confirms itself
+  (a record clearing TRIAL, the watchdog off) on the first HELLO, or after 30 s
+  of running if nothing asks. A crash on trial restarts through the watchdog
+  (`recovery.nim`) instead of dropping to BOOTSEL, so the bootloader counts it.
+- **Refused:** BEGIN while the running firmware is still on trial (its fallback
+  is the slot it would overwrite), a firmware too big for a slot, one linked for
+  the other slot, one whose CRC doesn't match (twice checked). Each leaves the
+  running firmware and its record as they were.
+- **INFO** says the build, that it can update, whether it's on trial, and the
+  slot it runs from (`SYSEX.md`).
+
+## The editor (`web/editor/app/pedal.js` `update()`, `main.nim`)
+
+It carries both slots' images in the uf2 it boots its simulator with. A pedal
+on another build gets the firmware dialog (`PEDAL-CONNECT.md`); **Update the
+pedal** sends the image for the slot it isn't running, stop-and-wait with a
+progress bar, then waits for it to come back: the new build answering is
+success (it's then connected, synced as usual, and the HELLO confirmed it); the
+old build answering after it went quiet means the new one didn't start and the
+bootloader went back. The cable pulled part way: "The update stopped: the pedal
+stopped answering. Was it unplugged? It still runs the firmware it had";
+plugged back in, it's found again and can be updated. CRC and other refusals
+say what happened, and that it still runs the firmware it had.
+
+## What's verified where
+
+- **Host tests** (`tests/test_dfu.nim`, in `test_all`): the record, the
+  decision's truth table, receiving (lazy erase, invalid-first, wrong slot,
+  CRC, a bad write, too big, during a trial), the bootloader's flow (normal,
+  trial counted, confirmed, three boots then back, a damaged trial image, bad
+  vectors, the record sector filling), and io_core taking a firmware over SysEx
+  (ACKs, the restart, INFO's trial and slot, confirm on HELLO and after 30 s,
+  NAKs).
+- **The emulator** (`sim/dfu_selftest.mjs`: nemu with `flashWrites`, the real
+  image): an older pedal updated from the editor's `Pedal`, restarted into B on
+  trial, found again on the new build and confirmed; again back into A; a
+  firmware that isn't what BEGIN said, and one for the wrong slot, refused with
+  the old one still running; the cable pulled at 40%, the old firmware running,
+  found again and updated; a new firmware that hangs at start, restarted by the
+  watchdog three times, then back on the old one, and a good one going in after.
+  nemu emulates the ROM's flash erase/program (`flashWrites`: the ROM's
+  `flash_range_erase`/`flash_range_program` entries patched to `BKPT`s that do
+  the work) and the watchdog's restart (timer or trigger: everything restarts
+  but the flash, the time, the pins and the watchdog's scratch). Off by default,
+  so `emu_bench` and the fuzzer still match stock rp2040js.
+- **Not covered by either, needs a real pedal:** the real flash erase/program
+  under the dual-core lockout at USB speed (the emulator doesn't model their
+  timing, or XIP's cache); the watchdog on silicon (the 8 s trial window, the
+  SDK runtime's clock setup run a second time after the bootloader's); the
+  jump with real peripherals left running; a real USB port vanishing and
+  coming back; power cuts mid-erase; how long an update takes (~2600 frames
+  stop-and-wait). The **host engine** can't update at all (it isn't a firmware
+  image: no flash, no bootloader; INFO says it can't), and stock rp2040js
+  neither writes flash nor restarts.
+
+---
+
+# Milestone 1 (superseded by "As built" above) — self-flash over serial + A/B trampoline (no transport)
 
 The on-device self-flash is independent of the transport: by the time the
 bootloader runs, the image is just bytes in a flash slot. So M1 builds and

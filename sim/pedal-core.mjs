@@ -291,6 +291,18 @@ export class PedalCore {
 
   _reply(m) { this.link.receive(m); }
 
+  // The chip restarted (an engine with flashWrites: the watchdog): the
+  // firmware sets its rings up again, maybe elsewhere (another slot's image),
+  // and what was on its way in is lost, as over a cable to a rebooting pedal.
+  _restarted() {
+    this._midiAt = -1;
+    this._midiRead = 0;
+    this._midiInAt = -1;
+    this._midiInPending = [];
+    this._sx = null;
+    this.onRestart?.();
+  }
+
   // The protocol's client (pedal-link.mjs), as an editor talks to a real
   // pedal: info, the board, the stream, driving, the mode, SHOW, settings,
   // uploads. Its requests resolve as the pedal runs (runFor).

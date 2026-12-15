@@ -1,7 +1,9 @@
 ## The device's side of the SysEx protocol (SYSEX.md): one upload session at
 ## a time, in RAM until COMMIT. Pure: it never touches flash. On COMMIT,
 ## CLEAR or REBOOT it tells the caller, which validates and stores, then calls
-## `finish` for the reply.
+## `finish` for the reply. A firmware (target 4) is too big for RAM: the
+## receiver keeps its order, and hands each part to the caller to write
+## (RA_FW_*), which answers with `fw_reply`.
 
 import ./codec
 import ../dfu/crc32
@@ -23,6 +25,9 @@ type
     RA_INFO      ## answer with info(), given the config's length and CRC
     RA_READ      ## answer with read_reply(), given `target`'s bytes
     RA_CONNECT   ## a command for the editor's connection (`cmd`, `body`): the caller answers
+    RA_FW_BEGIN  ## a firmware's coming (`length`, `crc`): get ready, then fw_reply()
+    RA_FW_DATA   ## its next bytes, in order (`body`): write them, then fw_reply()
+    RA_FW_COMMIT ## all of it's here: check it and make it the one to boot, then fw_reply()
 
   RxOut* = object
     reply*: seq[uint8]
@@ -31,7 +36,9 @@ type
     offset*: int               ## RA_READ: where from
     seq*: uint8                ## RA_INFO / RA_READ / RA_CONNECT: the request's seq
     cmd*: uint8                ## RA_CONNECT: which command
-    body*: seq[uint8]          ## ...and its body
+    body*: seq[uint8]          ## ...and its body; RA_FW_DATA: the bytes
+    length*: int               ## RA_FW_BEGIN: the image's length...
+    crc*: uint32               ## ...and CRC
     check*: uint32             ## the request's check, to `remember` its answer by
     rcmd: uint8                ## the request's command
     remember*: bool            ## a command that does something: keep its answer for a resend
@@ -62,7 +69,7 @@ type
     slot*: uint8               ## the firmware slot it runs from (0 A, 1 B)
 
   Receiver* = object
-    max_len*: array[3, int]    ## per target (index 1 rules, 2 config); 0 = none
+    max_len*: array[5, int]    ## per target (index 1 rules, 2 config, 4 firmware); 0 = none
     firmware*: string          ## for INFO
     stored_len*: int           ## the stored rules program, for INFO
     stored_crc*: uint32
@@ -71,6 +78,7 @@ type
     length: int
     crc: uint32
     data: seq[uint8]
+    received: int              ## a firmware's bytes written so far (its data isn't kept)
     last_ms: int64
     pending_seq: uint8         ## seq of the COMMIT/CLEAR awaiting finish
     answered: array[Repeats, Answered]   ## the last commands' answers, for resends
@@ -95,6 +103,7 @@ proc active*(self: Receiver): bool = self.active
 proc drop(self: var Receiver) =
   self.active = false
   self.data = @[]              # give the RAM back
+  self.received = 0
 
 proc tick*(self: var Receiver, now: int64) =
   if self.active and now - self.last_ms > SessionTimeoutMs: self.drop()
@@ -197,24 +206,44 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
   of CMD_BEGIN:
     if body.len < 11: return RxOut(reply: nak(sq, SE_FRAME))
     let target = body[0]
-    if target notin [TARGET_RULES, TARGET_CONFIG] or self.max_len[target] == 0:
+    if target notin [TARGET_RULES, TARGET_CONFIG, TARGET_FIRMWARE] or self.max_len[target] == 0:
       return RxOut(reply: nak(sq, SE_TARGET))
     let length = int(get_num(body, 1, 5))
     if length <= 0 or length > self.max_len[target]:
       return RxOut(reply: nak(sq, SE_SIZE, self.max_len[target]))
+    self.drop()
     self.active = true
     self.target = target
     self.length = length
     self.crc = get_num(body, 6, 5)
-    self.data = new_seq_of_cap[uint8](length)
     self.last_ms = now
-    result.reply = ack(sq, 0)
+    self.received = 0
+    self.pending_seq = sq
+    if target == TARGET_FIRMWARE:
+      result.action = RA_FW_BEGIN
+      result.length = length
+      result.crc = self.crc
+    else:
+      self.data = new_seq_of_cap[uint8](length)
+      result.reply = ack(sq, 0)
   of CMD_DATA:
     if not self.active: return RxOut(reply: nak(sq, SE_NO_SESSION))
     if body.len < 3: return RxOut(reply: nak(sq, SE_FRAME))
     self.last_ms = now
     let offset = int(get_num(body, 0, 3))
     let chunk = unpack7(body.to_open_array(3, body.len - 1))
+    if self.target == TARGET_FIRMWARE:
+      if offset < self.received and offset + chunk.len <= self.received:
+        return RxOut(reply: ack(sq, self.received))    # a resend: already written
+      if offset != self.received:
+        return RxOut(reply: nak(sq, SE_ORDER, self.received))
+      if self.received + chunk.len > self.length:
+        self.drop()
+        return RxOut(reply: nak(sq, SE_SIZE, self.length))
+      self.pending_seq = sq
+      result.action = RA_FW_DATA
+      result.body = chunk
+      return
     if offset < self.data.len and offset + chunk.len <= self.data.len:
       return RxOut(reply: ack(sq, self.data.len))      # a resend we already have
     if offset != self.data.len:
@@ -226,6 +255,13 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
     result.reply = ack(sq, self.data.len)
   of CMD_COMMIT:
     if not self.active: return RxOut(reply: nak(sq, SE_NO_SESSION))
+    if self.target == TARGET_FIRMWARE:
+      if self.received != self.length:
+        return RxOut(reply: nak(sq, SE_SHORT, self.received))
+      self.pending_seq = sq
+      result.action = RA_FW_COMMIT
+      result.target = TARGET_FIRMWARE
+      return
     if self.data.len != self.length:
       return RxOut(reply: nak(sq, SE_SHORT, self.data.len))
     if crc32(self.data) != self.crc:
@@ -252,6 +288,22 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
     result.seq = sq
     result.body = body
   else: discard
+
+proc fw_reply*(self: var Receiver, o: RxOut, err: SysexError): seq[uint8] =
+  ## After RA_FW_*: the reply, given how writing went. A failure ends the session.
+  if err != SE_NONE:
+    self.drop()
+    return nak(self.pending_seq, err)
+  case o.action
+  of RA_FW_BEGIN: ack(self.pending_seq, 0)
+  of RA_FW_DATA:
+    self.received += o.body.len
+    ack(self.pending_seq, self.received)
+  of RA_FW_COMMIT:
+    let n = self.received
+    self.drop()
+    ack(self.pending_seq, n)
+  else: @[]
 
 proc finish*(self: var Receiver, err: SysexError): seq[uint8] =
   ## After RA_COMMIT / RA_CLEAR: the reply, given how storing went.

@@ -272,6 +272,98 @@
       if (commit.cmd !== CMD.ACK) throw new this.L.PedalError(commit.body[0], getNum(commit.body, 1, 5));
     }
 
+    // ---- updating its firmware (SYSEX-DFU.md) ----------------------------------------
+    // To the firmware the editor carries: the image for the slot it isn't
+    // running, over SysEx (target 4), stop-and-wait; then it restarts into it
+    // on trial and is found again, now connected. Resolves {ok, error}; a
+    // failure leaves the pedal on the firmware it had. `onProgress(sent, total)`;
+    // `image` (tests): send this instead of the carried firmware's slot image.
+    async update({ onProgress, image, timeoutMs = 120_000 } = {}) {
+      const L = this.L;
+      const fw = this.info?.firmware;
+      const no = (error) => ({ ok: false, error });
+      if (!this._raw || (this.state !== 'firmware' && this.state !== 'connected')) return no("The pedal isn't connected.");
+      if (!fw?.canUpdate) return no("This pedal's firmware can't be updated over USB: update it by hand.");
+      const slot = 1 - fw.slot;
+      const bytes = image ?? this.carried?.image?.(slot);
+      if (!bytes?.length) return no('This editor has no firmware to send.');
+      const l = this._raw;
+      const { CMD, num, getNum, pack7, crc32 } = L;
+      const refused = (r) => Object.assign(new Error(UPDATE_REFUSED[r.body[0]] ?? `The pedal refused the firmware (${r.body[0]}).`),
+                                           { refused: true });
+      clearInterval(this._keepAlive);
+      this._keepAlive = null;
+      this._updating = true;
+      try {
+        const crc = crc32(bytes), chunk = this.info.chunk || 256;
+        const begin = await this._ask(l, CMD.BEGIN, [L.TARGET_FIRMWARE, ...num(bytes.length, 5), ...num(crc, 5)]);
+        if (begin.cmd !== CMD.ACK) throw refused(begin);
+        onProgress?.(0, bytes.length);
+        for (let off = 0; off < bytes.length;) {
+          const r = await this._ask(l, CMD.DATA, [...num(off, 3), ...pack7(bytes.subarray(off, off + chunk))]);
+          if (r.cmd === CMD.NAK && r.body[0] === 3) { off = getNum(r.body, 1, 5); continue; }   // resume there
+          if (r.cmd !== CMD.ACK) throw refused(r);
+          off = getNum(r.body, 1, 5);
+          onProgress?.(off, bytes.length);
+        }
+        try {
+          const c = await this._ask(l, CMD.COMMIT, [], 1);
+          if (c.cmd !== CMD.ACK) throw refused(c);
+        } catch (e) {
+          if (e.refused) throw e;      // else its answer's lost: it may be restarting already
+        }
+        return await this._restarting(slot, this.carried?.build, timeoutMs);
+      } catch (e) {
+        if (e.refused) return no(`${e.message} It still runs the firmware it had.`);
+        return no('The update stopped: the pedal stopped answering. Was it unplugged? ' +
+                  'It still runs the firmware it had; connect it and update again.');
+      } finally {
+        this._updating = false;
+      }
+    }
+
+    // After COMMIT: it restarts into the new firmware, on trial, from `slot`.
+    // Found again over the port it went away from (a USB pedal comes back as a
+    // new port: _lost, then reconnecting), or asked over the same link (a radio
+    // link, the simulator's). Answering from `slot`: updated (and connected, if
+    // it's the build the editor carries). From the other slot, after it went
+    // quiet: the new one didn't start, and the bootloader went back.
+    async _restarting(slot, want, timeoutMs) {
+      const end = Date.now() + timeoutMs;
+      const was = this._conn;
+      let quiet = false;
+      const done = () => (this.state === 'connected' || !want ? { ok: true }
+        : { ok: false, error: "The pedal restarted on firmware this editor didn't send." });
+      while (Date.now() < end) {
+        if (this.state === 'lost') quiet = true;
+        if (this._conn !== was && (this.state === 'connected' || this.state === 'firmware')) {
+          return this.info.firmware.slot === slot ? done() : this._reverted();     // found again (USB)
+        }
+        if (this._conn === was && (this.state === 'firmware' || this.state === 'connected')) {
+          const l = this._raw, saved = [l.timeoutMs, l.tries];
+          l.timeoutMs = 1000;
+          l.tries = 1;
+          let info = null;
+          try { info = await l.readInfo(); } catch { quiet = true; }
+          finally { [l.timeoutMs, l.tries] = saved; }
+          if (info && info.firmware.slot === slot) {
+            await this._adopt(this._conn, info);
+            return done();
+          }
+          if (info && quiet) {
+            await this._adopt(this._conn, info);
+            return this._reverted();
+          }
+        }
+        await new Promise((res) => setTimeout(res, 250));
+      }
+      return { ok: false, error: "The pedal didn't come back after the update. Unplug it and plug it back in." }
+    }
+
+    _reverted() {
+      return { ok: false, error: "The new firmware didn't start, so the pedal went back to the one it had." };
+    }
+
     // A request, asked again (up to `tries` times) when its answer is lost.
     async _ask(l, cmd, body, tries = 3) {
       for (let k = 1; ; k++) {
@@ -466,6 +558,15 @@
       return fn(this._raw);
     }
   }
+
+  // NAK codes (SYSEX.md) as they apply to a firmware.
+  const UPDATE_REFUSED = {
+    2: 'The firmware arrived damaged, so the pedal kept the one it had.',
+    4: "The firmware is too big for this pedal.",
+    6: "That firmware isn't for this pedal's other slot.",
+    7: "The pedal couldn't store the firmware (or it's still checking the last one: try again in a minute).",
+    8: "This pedal can't be updated over USB.",
+  };
 
   Pedal.available = available;
   Pedal.webMidiTransport = webMidiTransport;

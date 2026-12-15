@@ -88,6 +88,8 @@ proc decode_one(e: var Emu, pc: uint32, o: var DOp, term: var bool, cycles: var 
     o.a = r8; o.imm = (opcode and 0xff) shl 2
   of op_add_sp_imm, op_sub_sp_imm:
     o.imm = (opcode and 0x7f) shl 2
+  of op_bkpt:
+    o.imm = opcode and 0xff
   of op_adds_t1, op_subs_t1:
     o.a = lo3; o.b = mid3; o.imm = (opcode shr 6) and 7
   of op_adds_t2, op_subs_t2, op_cmp_imm, op_movs:
@@ -315,8 +317,13 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
       let res = e.cpu.r[o.a] and not e.cpu.r[o.c]
       e.cpu.r[o.a] = res
       e.nz(res)
-    of op_bkpt, op_udf, op_udf_w, op_nop, op_yield, op_undefined:
-      discard   # (BKPT/UDF call onBreak, which does nothing here)
+    of op_bkpt:
+      if e.flash_writes:      # the ROM's flash functions, patched (emu.nim set_flash_writes)
+        if o.imm == ImmErase: e.flash_erase(e.cpu.r[0], e.cpu.r[1])
+        elif o.imm == ImmProgram: e.flash_program(e.cpu.r[0], e.cpu.r[1], e.cpu.r[2])
+      # (else BKPT calls onBreak, which does nothing here)
+    of op_udf, op_udf_w, op_nop, op_yield, op_undefined:
+      discard   # (UDF calls onBreak, which does nothing here)
     of op_sev:
       if e.dual: e.sev()   # (upstream: a no-op, one core)
     of op_blx:
@@ -676,6 +683,9 @@ proc run_steps*(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float64):
   if e.dual: return e.run_steps_dual(left0, until_ns, enc_ns, cycle_nanos)
   var left = left0
   while left > 0 and e.nanos < until_ns:
+    if e.reset_pending:
+      e.warm_reset()
+      if e.dual: return e.run_steps_dual(left, until_ns, enc_ns, cycle_nanos)
     if e.nanos >= enc_ns or e.lcd_n >= LogHigh or e.led_n >= LogHigh: break
     if e.cpu.waiting:
       if e.running:

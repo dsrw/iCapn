@@ -46,6 +46,7 @@ const
   TARGET_RULES* = 1'u8         ## a compiled rules program (rules/program)
   TARGET_CONFIG* = 2'u8        ## the config blob (config_io); applies at once
   TARGET_BOARD* = 3'u8         ## the board descriptor (board.json); read only
+  TARGET_FIRMWARE* = 4'u8      ## a new firmware, into the slot not running (SYSEX-DFU.md); write only
 
   # CMD_INPUT's kinds
   INPUT_SWITCH* = 1'u8         ## index, value 1 down / 0 up

@@ -107,5 +107,9 @@ proc nemu_reset*(e: EmuRef) {.api.} =
 proc nemu_set_dual*(e: EmuRef, on: int32, quantum_cycles: int32) {.api.} =
   e[].set_dual(on != 0, if quantum_cycles > 0: int(quantum_cycles) else: DefaultQuantumCycles)
 proc nemu_dual*(e: EmuRef): int32 {.api.} = int32(e.dual)
+# As silicon (emu.nim set_flash_writes): the firmware's flash writes land and
+# the watchdog restarts the chip. Off, as upstream (the benches' hashes).
+proc nemu_set_flash_writes*(e: EmuRef) {.api.} = e[].set_flash_writes()
+proc nemu_resets*(e: EmuRef): int32 {.api.} = e.resets
 # instructions each core has run since dual-core was turned on
 proc nemu_core_instrs*(e: EmuRef, k: int32): float64 {.api.} = e.core_instrs[k and 1]

@@ -1,4 +1,5 @@
-## DFU metadata log (M1, see SYSEX-DFU-M1-SPEC.md).
+## The slot record (SYSEX-DFU.md): which slot runs, whether it's on trial, and
+## what each slot holds.
 ##
 ## Flash bits only clear on program; erase is per-sector. So the 4 KB metadata
 ## sector is a LOG of fixed 256 B records: `meta_scan` returns the present record
@@ -17,7 +18,9 @@
 ##   16 u32 slot_a_crc
 ##   20 u32 slot_b_len
 ##   24 u32 slot_b_crc
-##   28 8B  reserved (0xFF...)
+##   28 u8  trial_boots  boots of a trial image so far (the bootloader counts them;
+##                       here, not in the watchdog's scratch, so a power cut counts too)
+##   29 7B  reserved (0xFF...)
 ##   36 u32 record_crc   CRC-32/ISO-HDLC over bytes [0,36)
 
 import std/options
@@ -44,6 +47,7 @@ type
     slot_a_crc*: uint32
     slot_b_len*: uint32
     slot_b_crc*: uint32
+    trial_boots*: uint8
 
 proc is_trial*(rec: MetaRecord): bool =
   (rec.flags and FlagTrial) != 0'u8
@@ -80,7 +84,8 @@ proc meta_encode*(rec: MetaRecord): array[256, uint8] =
   put_u32(result, 16, rec.slot_a_crc)
   put_u32(result, 20, rec.slot_b_len)
   put_u32(result, 24, rec.slot_b_crc)
-  # bytes 28..35 (reserved) stay 0xFF, inside the CRC region
+  result[28] = rec.trial_boots
+  # bytes 29..35 (reserved) stay 0xFF, inside the CRC region
   put_u32(result, CrcCovers, crc32(result.toOpenArray(0, CrcCovers - 1)))
 
 proc meta_decode*(page: openArray[uint8]): Option[MetaRecord] =
@@ -99,6 +104,7 @@ proc meta_decode*(page: openArray[uint8]): Option[MetaRecord] =
   rec.slot_a_crc   = get_u32(page, 16)
   rec.slot_b_len   = get_u32(page, 20)
   rec.slot_b_crc   = get_u32(page, 24)
+  rec.trial_boots  = page[28]
   some(rec)
 
 # --- log scan / append (over the flash_region seam) --------------------------
@@ -114,7 +120,7 @@ proc meta_scan*(): Option[MetaRecord] =
   ## on a fresh/blank sector.
   result = none(MetaRecord)
   var best_seq: uint32 = 0'u32
-  var page = newSeq[uint8](int(RecordLen))
+  var page: array[256, uint8]
   for idx in 0 ..< int(RecordsPerMeta):
     region_read(MetaOffset + uint32(idx) * RecordLen, page)
     let rec = meta_decode(page)
@@ -127,7 +133,7 @@ proc meta_append*(rec: MetaRecord) =
   ## Program `rec` (its `seq` already set by the caller to prev+1) into the next
   ## free page. If the sector is full, erase it and write `rec` at page 0.
   let page = meta_encode(rec)
-  var buf = newSeq[uint8](int(RecordLen))
+  var buf: array[256, uint8]
   for idx in 0 ..< int(RecordsPerMeta):
     region_read(MetaOffset + uint32(idx) * RecordLen, buf)
     if page_is_free(buf):
@@ -136,3 +142,27 @@ proc meta_append*(rec: MetaRecord) =
   # sector full: erase and carry the record forward to page 0
   region_erase(MetaOffset, MetaLen)
   region_program(MetaOffset, page)
+
+proc meta_next*(prev: Option[MetaRecord]): MetaRecord =
+  ## The record that follows `prev` (its seq + 1, the rest as it was): change
+  ## what's changing, then `meta_append` it.
+  if prev.isSome:
+    result = prev.get
+    result.seq = prev.get.seq + 1'u32
+  else:
+    result.seq = 1'u32
+
+proc slot_valid*(rec: MetaRecord, slot: uint8): bool =
+  (if slot == 0'u8: rec.slot_a_valid else: rec.slot_b_valid) == 1'u8
+
+proc slot_len*(rec: MetaRecord, slot: uint8): uint32 =
+  if slot == 0'u8: rec.slot_a_len else: rec.slot_b_len
+
+proc slot_crc*(rec: MetaRecord, slot: uint8): uint32 =
+  if slot == 0'u8: rec.slot_a_crc else: rec.slot_b_crc
+
+proc set_slot*(rec: var MetaRecord, slot: uint8, valid: bool, len = 0'u32, crc = 0'u32) =
+  if slot == 0'u8:
+    rec.slot_a_valid = uint8(ord(valid)); rec.slot_a_len = len; rec.slot_a_crc = crc
+  else:
+    rec.slot_b_valid = uint8(ord(valid)); rec.slot_b_len = len; rec.slot_b_crc = crc

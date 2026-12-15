@@ -20,10 +20,12 @@ proc flash_sim_reset*() =
   g_flash = newSeq[uint8](FlashSimLen)
   for i in 0 ..< FlashSimLen: g_flash[i] = 0xFF'u8
 
-flash_sim_reset()   # module init: start from a blank (erased) chip
+template ready() =
+  if g_flash.len == 0: flash_sim_reset()   # a blank (erased) chip, the first time it's used
 
 proc region_erase*(offset, len: uint32) =
   ## Erase [offset, offset+len) to 0xFF. offset and len MUST be 4 KB-aligned.
+  ready()
   doAssert offset mod SectorLen == 0'u32, "erase offset must be 4 KB-sector aligned"
   doAssert len mod SectorLen == 0'u32, "erase len must be 4 KB-sector aligned"
   let o = int(offset)
@@ -34,6 +36,7 @@ proc region_erase*(offset, len: uint32) =
 proc region_program*(offset: uint32, src: openArray[uint8]) =
   ## Program `src` at `offset`. offset MUST be page-aligned, src.len a multiple of
   ## 256. Models NOR: only clears bits, and trips if a 0->1 is required.
+  ready()
   doAssert offset mod PageLen == 0'u32, "program offset must be 256 B-page aligned"
   doAssert src.len mod int(PageLen) == 0, "program length must be a multiple of 256"
   let o = int(offset)
@@ -49,6 +52,7 @@ proc region_program*(offset: uint32, src: openArray[uint8]) =
 
 proc region_read*(offset: uint32, dst: var openArray[uint8]) =
   ## Copy dst.len bytes from `offset` (any alignment).
+  ready()
   let o = int(offset)
   doAssert o + dst.len <= g_flash.len, "read out of range"
   for i in 0 ..< dst.len: dst[i] = g_flash[o + i]
@@ -58,12 +62,14 @@ proc region_read*(offset: uint32, dst: var openArray[uint8]) =
 proc flash_sim_seed*(offset: uint32, bytes: openArray[uint8]) =
   ## Write bytes straight into the model, bypassing the NOR program rules. For
   ## seeding a known state in tests (e.g. a half-written/garbage page).
+  ready()
   let o = int(offset)
   doAssert o + bytes.len <= g_flash.len, "seed out of range"
   for i in 0 ..< bytes.len: g_flash[o + i] = bytes[i]
 
 proc flash_sim_peek*(offset: uint32, len: int): seq[uint8] =
   ## Read a copy of `len` bytes from the model for inspection.
+  ready()
   result = newSeq[uint8](len)
   let o = int(offset)
   doAssert o + len <= g_flash.len, "peek out of range"

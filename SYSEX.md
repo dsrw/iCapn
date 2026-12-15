@@ -13,8 +13,7 @@ It works over USB-MIDI and over the radio (through a Mate). The device side is
 pedal's over any byte transport), and `tests/test_sysex.nim` and
 `tests/test_connect.nim` hold both sides to this document.
 
-Firmware updates are a separate, later protocol (`SYSEX-DFU.md`). This
-protocol leaves room for one as another target.
+A new firmware is an upload too (target 4, below; `SYSEX-DFU.md`).
 
 ## Frames
 
@@ -111,6 +110,7 @@ from 51 to 57; a host reading an older pedal reads the protocol and version
 | 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once |
 | 2 | config: the `config_blob` (system, controls and palette JSON, then the advanced source if any) | the config region at 0x1FC000 | at once |
 | 3 | the board descriptor (`board.json`, read only): pins, display size and label length, the switches by row (`rows`, furthest from the player first), plus `din` and `radio` | firmware | — |
+| 4 | a firmware (write only): the slot image for the slot it isn't running (INFO's firmware flags say which) | that slot, written as it comes | after COMMIT's ACK, it restarts into it |
 
 - **Applied live, keeping state.** No restart: a program keeps the memories,
   knob values and snapshots it still has (matched by memory id and type), a
@@ -122,6 +122,17 @@ from 51 to 57; a host reading an older pedal reads the protocol and version
   controls are inert; standard ones are never affected.
 - **CLEAR** on target 1 removes the program. Target 2 can't be cleared, only
   replaced.
+- **A firmware** (target 4, only when INFO says it can update) isn't kept in
+  RAM: each DATA is written to flash as it comes, in order (a resend of one
+  already written is ACKed again). BEGIN is refused (7) while the running
+  firmware is still on trial; the first DATA (6) if the image isn't linked
+  for the slot it's going to; COMMIT (2) if what arrived, or what's in flash,
+  doesn't match BEGIN's CRC. Each refusal leaves the running firmware as it
+  was. COMMIT's ACK means it's checked and will start next, on trial: the
+  pedal restarts ~0.1 s later, and confirms the new firmware at the first
+  HELLO (or after 30 s); one that doesn't start goes back to the one before.
+  COMMIT's answer lost: whether it took shows in the build INFO says once it's
+  back. `SYSEX-DFU.md` has the rest.
 - **A config is a rig.** An uploaded config keeps the pedal's own settings
   (below) and each jack's calibration, whatever it says; and the pedal takes
   its fingerprint as the version the rig was synced to, not edited.
