@@ -20,7 +20,7 @@
 ## record becomes a control naming gear (found by its numbers, or made).
 
 import std/[json, strutils, sets, tables, sequtils]
-import ./[compiler, program, v1]
+import ./[compiler, program, v1, learn_table]
 from ../config_io import palette_to_json
 from ../models/config import default_palette
 from ../models/palette import FullLevel, DefaultUnlitLevel
@@ -545,6 +545,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
         ctl["encoder"] = placeholder(ct)
         result.advanced.add "encoder"
         for c in cts: adv.add c
+  ctl.drop "learn"                    # (the pedal's old rig's: see below)
   result.controls = $ctl
   # Start steps that only send messages are the pedal's boot message (which
   # it can edit); any others are the program's, and the boot message goes.
@@ -555,6 +556,12 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   if adv.len == 0 and (doc{"gear"} == nil or doc["gear"].len == 0): return
   if adv.len == 0 and records_say_it_all(doc, result.controls, result.encoder_use,
                                          result.boot_message, boot): return
+  # What MIDI learn offers: the rig's gear, as the editor names it. (A rig
+  # its records say all of has none: the pedal offers its records' own.)
+  let learn = learn_table(doc)
+  if learn.len > 0:
+    ctl["learn"] = %learn_text(learn)
+    result.controls = $ctl
   var src = new_j_object()
   for k, v in doc.pairs:      # (the editor's own part goes to the config: `system_for`)
     if k notin ["controls", "editor"] and not (k == "start" and boot): src[k] = v

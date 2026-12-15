@@ -8,7 +8,7 @@
 
 import std/strutils
 import ./json_min, ./core
-import ./models/[config, controls, palette, midi, board]
+import ./models/[config, controls, palette, midi, board, learn]
 
 # --- small helpers ---------------------------------------------------------
 
@@ -339,6 +339,7 @@ proc controls_to_json*(c: Config): string =
   let ex = jarr()
   for e in c.expression: ex.add exp_to_j(e)
   root["expression"] = ex
+  if c.learn.len > 0: root["learn"] = jstr(c.learn)   # packed (`models/learn`)
   root.to_json_string
 
 proc load_controls*(text: string, into: var Config) =
@@ -357,6 +358,9 @@ proc load_controls*(text: string, into: var Config) =
   if ex != nil and ex.kind == JArray:
     into.expression = @[]
     for i, e in ex.items: into.expression.add exp_from_j(e, i)
+  into.learn = ""                      # the rig's: never kept from another one
+  let l = root.get("learn")
+  if l != nil and l.kind == JString and l.sval.len <= LearnTextMax: into.learn = l.sval
 
 # --- whole-config blob (for flash persistence, SPEC §3) --------------------
 #

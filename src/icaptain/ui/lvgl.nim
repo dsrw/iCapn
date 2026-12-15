@@ -95,6 +95,7 @@ const
   # ASCII-only bold ones).
   LV_SYMBOL_LEFT* = "\xEF\x81\x93"
   LV_SYMBOL_RIGHT* = "\xEF\x81\x94"
+  LV_SYMBOL_OK* = "\xEF\x80\x8C"
   LV_SYMBOL_DOWN* = "\xEF\x81\xB8"
   LV_SYMBOL_SETTINGS* = "\xEF\x80\x93"
   LV_SYMBOL_CHARGE* = "\xEF\x83\xA7"

@@ -111,6 +111,20 @@ proc apply_status(self: var UiApp, s: Status) =
 
 proc locked(self: UiApp): bool = self.remote.show != SHOW_RELEASE
 
+proc learn_send(self: var UiApp, now: uint32) =
+  ## MIDI learn: push sends the message up (core0 sends it).
+  for (m, o) in self.ui.learn.send(now):
+    send_out_request OutRequest(msg: m, output: o)
+
+proc learn_switch(self: var UiApp, sw: int, now: uint32) =
+  ## MIDI learn's footswitches: back, on, send, leave.
+  case role(learn.layout(self.view.board.switch_rows), sw)
+  of LR_BACK: self.ui.learn.move(-1)
+  of LR_NEXT: self.ui.learn.move(1)
+  of LR_SEND: self.learn_send(now)
+  of LR_DONE: self.ui.pop()
+  of LR_NONE: discard
+
 proc show_remote(self: var UiApp) =
   ## An editor's SHOW: go there as the menus would, from home (release: home).
   template cfg: untyped = self.view.config
@@ -144,6 +158,15 @@ proc show_remote(self: var UiApp) =
   of SHOW_SYSTEM:
     ui.setup(4); ui.push(SC_SYSTEM)
     ui.skip_leading_notes(cfg)
+  of SHOW_LEARN:
+    # The editor's MIDI learn: this message (and "Sent" if it says), its gear's.
+    let list = learn_list(cfg)
+    let at = int(r.show_index)
+    if at < list.len:
+      ui.setup(SETUP_ITEMS.high)          # Setup's MIDI learn row
+      ui.push(SC_LEARN_GEAR)
+      ui.open_learn(cfg, list[at].gear, at, remote = true)
+      if r.show_kind == 1: ui.learn.sent_until = high(uint32)
   else: discard                       # home, or released
 
 proc on_input(self: var UiApp, ev: InputEvent) =
@@ -153,6 +176,8 @@ proc on_input(self: var UiApp, ev: InputEvent) =
   ## the encoder does what it's set to and nothing leads into setup.
   template cfg: untyped = self.view.config
   let at = ev.ticks_ms
+  if self.ui.screen == SC_LEARN and self.ui.learn.remote:
+    return                                       # the editor's MIDI learn: it drives
   if self.remote.editing or self.locked:
     let editing = self.remote.editing
     case ev.kind
@@ -188,6 +213,8 @@ proc on_input(self: var UiApp, ev: InputEvent) =
   of IN_SWITCH:
     if self.ui.screen == SC_CONTROLS and ev.down:
       self.ui.open_switch_editor(int(ev.index))
+    elif self.ui.screen == SC_LEARN and ev.down:
+      self.learn_switch(int(ev.index), at)
   of IN_ENC_TURN:
     let delta = int(ev.delta)
     case self.ui.screen
@@ -234,6 +261,8 @@ proc on_input(self: var UiApp, ev: InputEvent) =
         send_command CMD_ENCODER_PUSH
       of SC_CONTROLS:
         if not ring_shown: self.ui.controls_click(at)
+      of SC_LEARN:
+        if not ring_shown: self.learn_send(at)
       else:
         if not ring_shown: self.ui.click(cfg)
     self.enc_pushed = false
@@ -309,6 +338,10 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
         (uint32(e.last_sent) shl 2))
   if ui.hold_ring_visible(now):
     mix(0x4000_0000'u32 or uint32(int(ui.hold_progress(now) * 100)))
+  if ui.screen == SC_LEARN:
+    # MIDI learn: which message, "Sent" or not, past the end or not.
+    mix(0x1000_0000'u32 or uint32(ui.learn.pos) or (uint32(ord(ui.learn.done)) shl 12) or
+        (uint32(ord(ui.learn.sending(now))) shl 13) or (uint32(ui.learn.count) shl 14))
   if ui.knob_edit.on:
     # Editing knobs: what the switches do, the value, and the blink's phase.
     mix(0x2000_0000'u32 or uint32(ui.knob_edit.sel) or (uint32((now div EditBlinkMs) mod 2) shl 4))
@@ -367,6 +400,10 @@ proc tick*(self: var UiApp, now: uint32): bool =
   if self.ui.poll_hold(self.view.config, now):
     self.hold_fired = true
     forced = true
+  if self.ui.screen == SC_LEARN and self.ui.learn.tick(now):
+    forced = true                               # "Sent" has shown: the next one
+  elif self.ui.screen != SC_LEARN and self.ui.learn.list.len > 0:
+    self.ui.learn = LearnState()                # left it: its list goes (the heap is small)
   # Fire a delayed single-click on Controls once the double-click window passes
   # and the button is up (so a hold-to-go-back never trips it).
   self.ui.controls_poll(now, self.enc_pushed)

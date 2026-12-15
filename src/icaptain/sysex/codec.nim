@@ -35,6 +35,7 @@ const
   CMD_SHOW* = 0x23'u8          ## screen, kind, index -> ACK / NAK: show a screen, locked
   CMD_SETTINGS_READ* = 0x24'u8 ## -> SETTINGS
   CMD_SETTINGS_WRITE* = 0x25'u8 ## (setting, value(2))... -> ACK count / NAK
+  CMD_SEND_MIDI* = 0x26'u8     ## output, (kind, channel, data1, data2)... -> ACK / NAK: send these (MIDI learn)
   # device -> host
   CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
   CMD_INFO* = 0x41'u8
@@ -68,10 +69,21 @@ const
   SHOW_DISPLAY* = 5'u8
   SHOW_SYSTEM* = 6'u8
   SHOW_PALETTE* = 7'u8
+  SHOW_LEARN* = 8'u8           ## MIDI learn: kind 0 the message, 1 "Sent"; index: its place in the pedal's list
   KIND_SWITCH* = 1'u8
   KIND_ENCODER* = 2'u8
   KIND_EXPRESSION* = 3'u8
   KIND_PUSH* = 4'u8
+
+  # CMD_SEND_MIDI's outputs and message kinds
+  SEND_BOTH* = 0'u8            ## USB and DIN
+  SEND_USB* = 1'u8
+  SEND_DIN* = 2'u8
+  MSG_CC* = 1'u8
+  MSG_PC* = 2'u8
+  MSG_NOTE_ON* = 3'u8
+  MSG_NOTE_OFF* = 4'u8
+  SendMidiMax* = 4             ## messages one SEND_MIDI carries
 
 type
   SysexError* = enum

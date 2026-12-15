@@ -115,7 +115,7 @@ proc same_rig*(a, b: Config): bool =
     if (if i < a.switches.len: a.switches[i] else: d) != (if i < b.switches.len: b.switches[i] else: d):
       return false
   if a.encoder != b.encoder or a.push != b.push or
-     a.palette != b.palette or a.advanced_src != b.advanced_src or
+     a.palette != b.palette or a.advanced_src != b.advanced_src or a.learn != b.learn or
      a.expression.len != b.expression.len: return false
   for j in 0 ..< a.expression.len:
     var x = a.expression[j]

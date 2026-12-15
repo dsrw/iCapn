@@ -17,6 +17,9 @@ import ../core
 
 import ../models/[config, controls, palette, midi]
 import ../presets
+import ./learn
+
+export learn
 
 
 const
@@ -31,6 +34,8 @@ type
     SC_PALETTE, SC_SYSTEM, SC_FIRSTRUN, SC_KEYBOARD, SC_COLOR_DETAIL,
     SC_COLOR_PICK, SC_CONFIRM, SC_PROBE, SC_CUSTOM, SC_GEAR,
     SC_CONTROL_LIST  ## scrollable list of every control (double-click on SC_CONTROLS)
+    SC_LEARN_GEAR    ## MIDI learn: which gear (or all of it)
+    SC_LEARN         ## MIDI learn: its messages, one at a time
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -39,7 +44,8 @@ type
     ## closures. Grouped by screen.
     AC_NONE
     # setup top level
-    AC_NAV_CONTROLS, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_PALETTE, AC_NAV_SYSTEM
+    AC_NAV_CONTROLS, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_PALETTE, AC_NAV_SYSTEM,
+    AC_NAV_LEARN
     # midi
     AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
     AC_MIDI_RADIO_ID
@@ -158,6 +164,7 @@ type
     status_transient*: bool    ## ...a knob or page changing, not the rig at rest
     mode_before*: SendMode     ## a switch's mode when its Mode edit began
     knob_edit*: KnobEditView   ## a switch's knobs being edited from the footswitches
+    learn*: LearnState         ## MIDI learn's walkthrough (SC_LEARN)
 
 proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).
@@ -176,10 +183,10 @@ proc pop*(self: var Ui) =
 
 # --- item builders ---------------------------------------------------------
 
-const SETUP_ITEMS = [
+const SETUP_ITEMS* = [
   (AC_NAV_CONTROLS, "Controls"), (AC_NAV_MIDI, "MIDI"),
   (AC_NAV_DISPLAY, "Display"), (AC_NAV_PALETTE, "Palette"),
-  (AC_NAV_SYSTEM, "System")]
+  (AC_NAV_SYSTEM, "System"), (AC_NAV_LEARN, "MIDI learn")]
 
 proc nav_item(act: ItemAct, label: string): MenuItem =
   MenuItem(label: label, kind: II_NAV, act: act, openable: true)
@@ -463,6 +470,19 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add action_item(AC_GEAR_CLOVIS, PRESET_NAMES[PRESET_CLOVIS_COMET])
     for nm in UNVERIFIED_PRESETS:       # roadmap, not yet applyable
       result.add note_item(nm, "soon")
+  of SC_LEARN_GEAR:
+    # "All gear", then each gear, with how many messages each offers. (Row k
+    # is gear k - 1: `learn_scope`.)
+    let gs = groups(learn_list(cfg))
+    if gs.len == 0:
+      result.add note_item("Nothing to send yet:")
+      result.add note_item("give the rig some gear")
+      result.add note_item("in the editor")
+    else:
+      var all = 0
+      for g in gs: all += g.count
+      result.add value_item(AC_NONE, "All gear", $all, editable = false, openable = true)
+      for g in gs: result.add value_item(AC_NONE, g.name, $g.count, editable = false, openable = true)
   of SC_CONTROL_LIST:
     # Every control, in the fixed order control_at() dispatches on, labelled with
     # the STATIC control name (not the assigned name). Click opens that control's
@@ -473,6 +493,19 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
   else: discard
 
 # --- editors open from direct manipulation (SPEC §9c) ----------------------
+
+proc learn_scope*(cfg: Config, row: int): (bool, string) =
+  ## SC_LEARN_GEAR's row: (there is one, the gear it offers; "": all).
+  let gs = groups(learn_list(cfg))
+  if gs.len == 0 or row notin 0 .. gs.len: return (false, "")
+  (true, if row == 0: "" else: gs[row - 1].name)
+
+proc open_learn*(self: var Ui, cfg: Config, scope: string, at = 0, remote = false) =
+  ## Start MIDI learn on `scope`'s messages ("": all), from list index `at`.
+  self.learn.start(learn_list(cfg), scope, at)
+  self.learn.remote = remote
+  self.push(SC_LEARN)
+  self.editing = false
 
 proc open_switch_editor*(self: var Ui, index: int) =
   self.edit_kind = EK_SWITCH; self.edit_index = index

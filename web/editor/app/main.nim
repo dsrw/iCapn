@@ -121,6 +121,8 @@ proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
 proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
   importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch((e) => s.onError && s.onError(e)))(#, #, #, #)".}
 proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch((e) => s.onError && s.onError(e)))(#)".}
+proc link_send_midi(s: JsSim, msgs: seq[seq[int]], output: cstring) {.
+  importjs: "((s, m, o) => s.link && s.link.sendMidi(m, o).catch((e) => s.onError && s.onError(e)))(#, #, #)".}
 proc link_full_brightness(s: JsSim) {.
   importjs: "((s) => s.link && s.link.writeSettings({brightness: 100}).catch(() => {}))(#)".}
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch((e) => s.onError && s.onError(e)))(#, #)".}
@@ -232,6 +234,10 @@ var
   fw_dlg: JsonNode                ## the firmware dialog (nil: closed): {kind: "other" | "old", firmware}
   fw_progress = -1.0              ## updating the pedal: 0..1 (-1: not updating)
   fw_error = ""
+  learn_gear = ""                 ## the gear whose MIDI learn is open ("": none)
+  learn_step = -1                 ## stepping through on the pedal: the row up (-1: the list)
+  learn_sent = -1                 ## the row last sent: "Sent" shows by it
+  learn_timer = 0
 
 proc say(text: string, act: proc () = nil) =
   notice = text
@@ -1781,6 +1787,104 @@ proc firmware_view(): VNode =
           text "Disconnect"
           proc onclick(ev: Event, v: VNode) = (fw_dlg = nil; disconnect())
 
+# --- MIDI learn: the gear's messages, each sent by the pedal for the gear to learn -----------
+
+proc learn_list_of(id: string): seq[LearnRow] =
+  ## The gear's messages, as the pedal's MIDI learn has them (its indices).
+  var name = doc.gear(id).name_of(id)
+  if name.len > 24: name = name[0 ..< 24]
+  for r in learn_rows(doc):
+    if r.gear == name: result.add r
+
+proc learn_stop() =
+  ## Leave stepping through: the pedal shows what it did before.
+  if learn_timer != 0: clear_timeout(learn_timer)
+  learn_timer = 0
+  learn_step = -1
+  sim_showing = ""
+
+proc learn_close() =
+  learn_stop()
+  learn_sent = -1
+  learn_gear = ""
+  redraw()
+
+proc learn_show(rows: seq[LearnRow], sent = false) =
+  ## Stepping through: the pedal shows the row up.
+  if sim != nil and learn_step in 0 ..< rows.len:
+    sim.link_show("learn", if sent: "sent" else: "", rows[learn_step].index)
+
+proc learn_go(k: int) =
+  ## Stepping through: to row `k` (past the end: done).
+  let rows = learn_list_of(learn_gear)
+  if learn_timer != 0: clear_timeout(learn_timer)
+  learn_timer = 0
+  learn_step = clamp(k, 0, rows.len)
+  learn_show(rows)
+  redraw()
+
+proc learn_send(k: int) =
+  ## Send row `k`'s messages from the pedal (or the simulated one).
+  let rows = learn_list_of(learn_gear)
+  if k notin 0 ..< rows.len or sim == nil: return
+  sim.link_send_midi(rows[k].msgs, rows[k].output)
+  learn_sent = k
+  if learn_step >= 0:
+    learn_step = k
+    learn_show(rows, sent = true)
+    if learn_timer != 0: clear_timeout(learn_timer)
+    learn_timer = set_timeout(proc () =
+      learn_timer = 0
+      if learn_step == k: learn_go(k + 1), 1200)
+  redraw()
+
+proc learn_send_button(k: int): VNode =
+  ## (Its own proc: a closure made in a loop would send the last row.)
+  buildHtml(button(class = "btn")):
+    text "Send"
+    proc onclick(ev: Event, v: VNode) = learn_send(k)
+
+proc learn_view(): VNode =
+  let rows = learn_list_of(learn_gear)
+  let name = doc.gear(learn_gear).name_of(learn_gear)
+  let stepping = learn_step >= 0
+  buildHtml(tdiv(class = "scrim")):
+    tdiv(class = "dialog learn", role = "dialog", `aria-modal` = "true"):
+      h3: text "MIDI learn: " & name
+      if rows.len == 0:
+        p: text "It sends nothing a gear can learn yet: give it an on and off, options sent by CC, a knob or an action."
+      else:
+        p: text "Start MIDI learn on the gear for one of its controls, then send that control's message. " &
+                "The gear takes it as its own."
+        tdiv(class = "rows"):
+          table(class = "t"):
+            for k, r in rows:
+              tr(class = if stepping and k == learn_step: "up" else: ""):
+                td: text r.part
+                td(class = "msg", title = r.detail): text r.text
+                td(class = "c"):
+                  if learn_sent == k: span(class = "sent"): text "Sent ✓"
+                td(class = "c"):
+                  if not stepping: learn_send_button(k)
+        if stepping:
+          if learn_step >= rows.len: p: text "That was the last one."
+          tdiv(class = "walk"):
+            button_to("Back", proc () = learn_go(learn_step - 1))
+            if learn_step < rows.len:
+              button_to("Send", proc () = learn_send(learn_step), "btn primary")
+              button_to("Skip", proc () = learn_go(learn_step + 1))
+            button_to("Done", proc () = (learn_stop(); redraw()))
+        else:
+          tdiv(class = "walk"):
+            button_to("Step through on the pedal", proc () = learn_go(0), "btn primary")
+        p(class = "small"): text(
+          (if pedal != nil and sim == pedal: "The pedal sends them" else: "No pedal is connected: the simulated pedal sends them") &
+          ", on " & name & "'s channel, to " &
+          (if rows[0].output == "usb": "USB." elif rows[0].output == "din": "MIDI out." else: "USB and MIDI out."))
+      button(class = "btn link"):
+        text "Close"
+        proc onclick(ev: Event, v: VNode) = learn_close()
+
 proc pedal_controls(): VNode =
   ## The header's Connect, or the pedal connected (or coming back) and Disconnect.
   if pedal == nil and fw_pedal == nil:
@@ -3272,6 +3376,14 @@ proc gear_panel(id: string): VNode =
           edit(proc (d: JsonNode) = discard d.add_capability(id, w_options)))
         button_to("+ Knob", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, w_knob)))
         button_to("+ Action", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, w_action)))
+      if not g.does_nothing:
+        h4: text "MIDI learn"
+        hint("Gear that learns MIDI can take these messages as its own, so nothing needs setting up on it.")
+        button_to("MIDI learn…", proc () =
+          learn_gear = id
+          learn_step = -1
+          learn_sent = -1
+          redraw())
     if not g.does_nothing:
       label(class = "field"):
         text "It is"
@@ -3838,6 +3950,7 @@ proc render(): VNode =
     right()
     if sync_open: sync_view()
     if fw_dlg != nil: firmware_view()
+    if learn_gear != "": learn_view()
     if notice != "":
       tdiv(class = "notice", role = "status"):
         span: text notice
@@ -3852,8 +3965,8 @@ proc follow_on_sim() =
   ## Editing, the simulated pedal shows the selected control's own screen, and
   ## plays as ever; touched, it goes home (still kept out of setup, whose edits
   ## wouldn't reach the rig) until something else is selected. Playing, it's
-  ## the pedal as ever.
-  if sim == nil: return
+  ## the pedal as ever. (Stepping through MIDI learn, that has it.)
+  if sim == nil or learn_step >= 0: return
   let want = if playing: "play" else: "edit:" & sel.t & ":" & sel.id
   if want == sim_showing or want == sim_touched: return
   let was = sim_showing

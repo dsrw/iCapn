@@ -463,16 +463,15 @@ proc flash_save*(self: Hal, payload: string) =
   let region = FLASH_REGION
   let total = 12 + payload.len
   if total > region: return            # oversized config; refuse rather than corrupt
-  var buf = new_seq[uint8](total)
-  for i in 0 .. 3: buf[i] = uint8(FLASH_MAGIC[i])
+  var head: array[12, uint8]             # (the payload isn't copied: `flash_write_framed`)
+  for i in 0 .. 3: head[i] = uint8(FLASH_MAGIC[i])
   let n = uint32(payload.len)
-  buf[4] = uint8(n); buf[5] = uint8(n shr 8)
-  buf[6] = uint8(n shr 16); buf[7] = uint8(n shr 24)
+  head[4] = uint8(n); head[5] = uint8(n shr 8)
+  head[6] = uint8(n shr 16); head[7] = uint8(n shr 24)
   let h = fnv1a(payload)
-  buf[8] = uint8(h); buf[9] = uint8(h shr 8)
-  buf[10] = uint8(h shr 16); buf[11] = uint8(h shr 24)
-  for i in 0 ..< payload.len: buf[12 + i] = uint8(payload[i])
-  flash_write(buf)
+  head[8] = uint8(h); head[9] = uint8(h shr 8)
+  head[10] = uint8(h shr 16); head[11] = uint8(h shr 24)
+  flash_write_framed(head, payload)
 
 proc flash_load*(self: Hal): string =
   let region = FLASH_REGION

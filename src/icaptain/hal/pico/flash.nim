@@ -36,6 +36,7 @@ proc in_simulator*(): bool =
   true
 
 proc flash_write_at(offset: uint32, region: int, src: openArray[uint8])
+proc program_staged(offset: uint32, region: int, n: int)
 
 proc flash_write*(src: openArray[uint8]) =
   ## The config region.
@@ -45,14 +46,28 @@ proc rules_write*(src: openArray[uint8]) =
   ## The rules region.
   flash_write_at(RULES_OFFSET, RULES_REGION, src)
 
+proc flash_write_framed*(head: openArray[uint8], body: string) =
+  ## The config region: `head`, then `body`, gathered straight into `staging`.
+  ## (Not into a copy on the heap first: in the middle of an upload, a whole
+  ## config's worth more is more than the heap can be counted on to have.)
+  for b in staging.mitems: b = 0xFF
+  let h = min(head.len, FLASH_REGION)
+  if h > 0: copy_mem(addr staging[0], unsafe_addr head[0], h)
+  let n = min(body.len, FLASH_REGION - h)
+  if n > 0: copy_mem(addr staging[h], unsafe_addr body[0], n)
+  program_staged(FLASH_OFFSET, FLASH_REGION, h + n)
+
 proc flash_write_at(offset: uint32, region: int, src: openArray[uint8]) =
+  let n = min(src.len, region)
+  for b in staging.mitems: b = 0xFF
+  if n > 0: copy_mem(addr staging[0], unsafe_addr src[0], n)
+  program_staged(offset, region, n)
+
+proc program_staged(offset: uint32, region: int, n: int) =
   ## Erase only the sectors needed and program whole pages, so a small (~3 KB)
   ## config stalls USB for about one sector erase, not the full 16 KB. Neither
   ## core may run from flash meanwhile: core0's interrupts are masked and core1
   ## is parked (a no-op until core1 exists).
-  let n = min(src.len, region)
-  for b in staging.mitems: b = 0xFF
-  if n > 0: copy_mem(addr staging[0], unsafe_addr src[0], n)
   let sector = FLASH_SECTOR_SIZE
   let page = FLASH_PAGE_SIZE
   let erase = clamp((uint32(n) + sector - 1) and not (sector - 1), sector, uint32(region))

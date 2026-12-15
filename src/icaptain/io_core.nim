@@ -280,6 +280,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     # version the rig was synced to.
     var cfg = self.engine.config
     load_config_blob(text, cfg)
+    text = ""                 # (freed now: mid-upload the heap is close to full)
     cfg.keep_pedal_own(self.engine.config)
     for i in cfg.switches.len ..< self.hal.board.switch_count:   # never fewer than the board has
       cfg.switches.add default_switch(uint8(i + 1))
@@ -360,7 +361,9 @@ proc write_settings(self: var IoApp, sq: uint8, b: seq[uint8], now: uint32): seq
   ack(sq, b.len div 3)
 
 proc show_valid(self: IoApp, b: seq[uint8]): bool =
-  if b[0] > SHOW_PALETTE: return false
+  if b[0] > SHOW_LEARN: return false
+  if b[0] == SHOW_LEARN:
+    return b[1] <= 1 and int(b[2]) < learn_list(self.engine.config).len
   if b[0] != SHOW_CONTROL: return true
   let i = int(b[2])
   case b[1]
@@ -416,6 +419,27 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     reply(CMD_SETTINGS, sq, settings_body(self.engine.config.system))
   of CMD_SETTINGS_WRITE:
     self.write_settings(sq, b, now)
+  of CMD_SEND_MIDI:
+    # MIDI learn from the editor: send these, as the rig's gear would.
+    if b.len < 5 or (b.len - 1) mod 4 != 0 or (b.len - 1) div 4 > SendMidiMax or b[0] > SEND_DIN:
+      return nak(sq, SE_FRAME)
+    let output = case b[0]
+      of SEND_USB: OUT_USB
+      of SEND_DIN: OUT_DIN
+      else: OUT_BOTH
+    var msgs: seq[MidiMsg]
+    var i = 1
+    while i < b.len:
+      let ch = int(b[i + 1])
+      if ch notin 1 .. 16 or b[i] notin MSG_CC .. MSG_NOTE_OFF: return nak(sq, SE_FRAME)
+      msgs.add(case b[i]
+        of MSG_PC: program_change(ch, b[i + 2])
+        of MSG_NOTE_ON: note_on(ch, b[i + 2], b[i + 3])
+        of MSG_NOTE_OFF: note_off(ch, b[i + 2], b[i + 3])
+        else: cc(ch, b[i + 2], b[i + 3]))
+      i += 4
+    for m in msgs: self.engine.send(m, output)
+    ack(sq, msgs.len)
   else: @[]
 
 proc confirm_firmware(self: var IoApp) =
@@ -730,7 +754,8 @@ proc plays_home(self: IoApp): bool =
   ## Inputs act as on the home screen: it's up, or an editor has locked a
   ## screen while playing (SHOW in play mode: the encoder does what it's set
   ## to, the switches play). Editing, they're only reported.
-  not self.remote.editing and (self.ui.screen == SC_MAIN or self.remote.show != SHOW_RELEASE)
+  not self.remote.editing and self.remote.show != SHOW_LEARN and
+    (self.ui.screen == SC_MAIN or self.remote.show != SHOW_RELEASE)
 
 proc take_drive(self: var IoApp) =
   ## The next input the editor sent (one a pass, so a press and its release
@@ -790,6 +815,9 @@ proc tick*(self: var IoApp): bool =
       self.cfg_save_at = 0                      # back to what's in flash
     if adv_signature(self.engine.config) != self.adv_sig:
       self.check_rules()                        # a control was made standard
+  var req: OutRequest
+  while take_out_request(req):              # MIDI learn on the pedal: send it
+    self.engine.send(req.msg, req.output)
   var cmd: Command
   while take_command(cmd):
     case cmd

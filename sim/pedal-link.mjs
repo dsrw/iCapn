@@ -23,13 +23,13 @@ export const SYSEX_ID = [0x7d, 0x49, 0x43];
 export const CMD = {
   HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
   READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
-  SETTINGS_WRITE: 0x25,
+  SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45,
 };
 export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_FIRMWARE = 4;
 const CHUNK = 256;
 const TURN_BIAS = 8192;
-const SCREENS = { release: 0, home: 1, setup: 2, controls: 3, control: 4, display: 5, system: 6, palette: 7 };
+const SCREENS = { release: 0, home: 1, setup: 2, controls: 3, control: 4, display: 5, system: 6, palette: 7, learn: 8 };
 const KINDS = { switch: 1, encoder: 2, expression: 3, push: 4 };
 // The pedal's own settings by number (src/icaptain/rig.nim), named by their system.json keys.
 const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_battery',
@@ -339,12 +339,28 @@ export class PedalLink {
 
   // Show a screen and lock the pedal to it: screen 'home', 'setup', 'controls'
   // (the list), 'control' (with kind 'switch', 'encoder', 'push' or
-  // 'expression', and index from 0), 'display', 'system' or 'palette'.
+  // 'expression', and index from 0), 'display', 'system', 'palette', or
+  // 'learn' (MIDI learn: index the entry in the pedal's list, kind 'sent'
+  // once it's sent).
   showScreen({ screen, kind = 'switch', index = 0 }) {
     if (!(screen in SCREENS)) throw new Error(`no screen '${screen}'`);
-    return this.command(CMD.SHOW, [SCREENS[screen], screen === 'control' ? KINDS[kind] ?? 0 : 0, index]);
+    const k = screen === 'control' ? KINDS[kind] ?? 0 : screen === 'learn' && kind === 'sent' ? 1 : 0;
+    return this.command(CMD.SHOW, [SCREENS[screen], k, index]);
   }
   releaseScreen() { return this.command(CMD.SHOW, [0, 0, 0]); }
+
+  // MIDI learn: the pedal sends these, as the rig's gear would. `msgs` are
+  // raw messages ([status, data1, data2?]: 0x8n..0xCn), `output` 'usb',
+  // 'din' or 'both'. Up to four.
+  sendMidi(msgs, output = 'both') {
+    const body = [{ both: 0, usb: 1, din: 2 }[output] ?? 0];
+    for (const m of msgs.slice(0, 4)) {
+      const kind = { 0xB: 1, 0xC: 2, 0x9: 3, 0x8: 4 }[m[0] >> 4];
+      if (!kind) throw new Error('not a message MIDI learn sends');
+      body.push(kind, (m[0] & 0x0F) + 1, m[1] & 0x7F, (m[2] ?? 0) & 0x7F);
+    }
+    return this.command(CMD.SEND_MIDI, body);
+  }
 
   // ---- the pedal's own settings (system.json's keys) ----------------------------
   async readSettings() {

@@ -19,7 +19,7 @@
 
 import std/[sysatomics, volatile]  # fence(): a full barrier (dmb on the M0+)
 import ./core
-import ./models/[config, palette]
+import ./models/[config, palette, midi, controls]
 import ./ui/model
 
 when defined(pico):
@@ -54,6 +54,11 @@ type
 
   Command* = enum
     CMD_ENCODER_PUSH  ## fire the encoder's push control (a click on main)
+
+  OutRequest* = object
+    ## core1 -> core0: a message to send (MIDI learn), and where.
+    msg*: MidiMsg
+    output*: MidiOutput
 
   Status* = object
     ## core0 -> core1: the engine and hardware state the UI shows.
@@ -169,6 +174,7 @@ var
   inputs: Ring[InputEvent, 64]      ## core0 -> core1
   log_entries: Ring[LogEntry, 64]   ## core0 -> core1
   commands: Ring[Command, 16]       ## core1 -> core0
+  out_requests: Ring[OutRequest, 16]  ## core1 -> core0
   status: Seqlocked[Status]         ## core0 -> core1
   ui_state: Seqlocked[UiState]      ## core1 -> core0
   remote: Seqlocked[Remote]         ## core0 -> core1
@@ -242,9 +248,9 @@ proc take_uploaded_config*(cfg: var Config): bool =
 # --- the API ---------------------------------------------------------------------
 #
 # core0: send_input, send_log, send_status, send_remote, take_ui_state,
-#        take_config, take_command, io_link_tick
+#        take_config, take_command, take_out_request, io_link_tick
 # core1: take_input, take_log, take_status, take_remote, send_ui_state,
-#        send_config, send_command, ui_link_tick
+#        send_config, send_command, send_out_request, ui_link_tick
 # Each `take_*` returns false when there's nothing new. The `*_link_tick`
 # procs are where a transport that needs pumping would do it; this one doesn't.
 
@@ -262,6 +268,7 @@ proc take_ui_state*(u: var UiState): bool =
   true
 
 proc take_command*(c: var Command): bool = commands.pop(c)
+proc take_out_request*(r: var OutRequest): bool = out_requests.pop(r)
 proc io_link_tick*() = discard
 
 # --- core1 ---------------------------------------------------------------------
@@ -283,4 +290,5 @@ proc take_remote*(r: var Remote): bool =
 
 proc send_ui_state*(u: UiState) = ui_state.write u
 proc send_command*(c: Command) = commands.push c
+proc send_out_request*(r: OutRequest) = out_requests.push r
 proc ui_link_tick*(now: uint32) = discard

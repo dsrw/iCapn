@@ -9,6 +9,9 @@ import ../../../src/icaptain/models/config
 import ./model
 from ../../../src/icaptain/models/board import switch_rows
 from ../../../src/icaptain/rules/knob_edit import KnobLayout, knob_layout
+import ../../../src/icaptain/ui/learn
+from ../../../src/icaptain/models/midi import to_bytes
+from ../../../src/icaptain/models/controls import MidiOutput
 
 type Upload* = object
   error*: string           ## "" when it went through
@@ -16,6 +19,9 @@ type Upload* = object
   config*: string
   advanced*: seq[string]   ## controls that run in the program ("switch 3", …)
   fingerprint*: uint32     ## the rig's version, as the pedal will compute it (`rig.nim`)
+
+const ConfigMax = 16 * 1024 - 12
+  ## The most config a pedal takes (io_core's: its flash sector less the header).
 
 proc pedal_upload*(doc: JsonNode): Upload =
   try:
@@ -28,6 +34,10 @@ proc pedal_upload*(doc: JsonNode): Upload =
     result.config = build_blob($system, sp.controls, palette_for(d), sp.source)
     result.advanced = sp.advanced
     result.fingerprint = blob_fingerprint(result.config)
+    if result.config.len > ConfigMax:
+      result.error = "The rig is too big for the pedal (" & $((result.config.len + 1023) div 1024) &
+                     " KB of settings; it holds 16)."
+      return
     if result.program.len > 0:
       var bytes = result.program
       let prog =
@@ -72,3 +82,32 @@ proc has_screen*(): bool =
   DEFAULT_BOARD.display.present
 
 proc check_doc*(doc: JsonNode): string = pedal_upload(doc).error
+
+type LearnRow* = object
+  ## One message MIDI learn offers, as the pedal has it (`ui/learn`).
+  index*: int              ## its place in the pedal's list (SHOW's index)
+  gear*, part*: string
+  text*: string            ## "CC 25 = 127", as the pedal shows it
+  detail*: string          ## "Channel 1 to USB and DIN"
+  msgs*: seq[seq[int]]     ## what it sends, as bytes
+  output*: string          ## "usb" | "din" | "both"
+
+proc learn_rows*(doc: JsonNode): seq[LearnRow] =
+  ## Everything the pedal's MIDI learn offers for this rig, in its order:
+  ## the pedal's own code, on the config it takes.
+  let u = pedal_upload(doc)
+  if u.error != "": return
+  var c = default_config()
+  load_config_blob(u.config, c)
+  for i, e in learn_list(c):
+    var r = LearnRow(index: i, gear: e.gear, part: e.part, detail: detail_text(e),
+                     text: if e.msgs.len > 0: message_text(e.msgs[0]) else: "",
+                     output: case e.output
+                       of OUT_USB: "usb"
+                       of OUT_DIN: "din"
+                       of OUT_BOTH: "both")
+    for m in e.msgs:
+      var b: seq[int]
+      for x in m.to_bytes: b.add int(x)
+      r.msgs.add b
+    result.add r

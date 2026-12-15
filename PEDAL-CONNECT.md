@@ -348,6 +348,9 @@ On top of `SYSEX.md`'s commands (its "Connecting an editor" has the frames):
   holds it there.
 - **Settings.** The pedal's own settings read and written on their own,
   without a whole config upload.
+- **MIDI learn.** SEND_MIDI has the pedal send a gear's messages, so gear in
+  its MIDI learn mode takes them; SHOW's MIDI learn screen shows the one being
+  sent, at its place in the pedal's own list (FIRMWARE-CHANGES 40).
 
 ## Open questions
 

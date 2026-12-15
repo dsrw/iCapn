@@ -6,6 +6,8 @@
 import std/[json, os, unittest, tables, strutils, sequtils]
 import ../web/editor/app/[model, check]
 from ../src/icaptain/rules/document import palette_for, merge, source_json
+from ../src/icaptain/rules/learn_table import learn_table, learn_text
+from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_io import load_config_blob, controls_to_json, system_to_json
 from ../src/icaptain/models/config import default_config
 from ../src/icaptain/rig import rig_fingerprint
@@ -1029,3 +1031,68 @@ suite "Memories, the rig's events, and patterns":
     check c["on"]["release"][0]["op"].get_str == "set" and c["on"]["release"][0]["pedal"].get_str == "brightness"
     check c["on"]["press"][0]["value"] == %*{"pedal": "brightness"}     # kept just before
     uploads(d)
+
+suite "MIDI learn: the list a rig carries (rules/learn_table)":
+  proc gear_doc(gear: JsonNode): JsonNode =
+    result = new_doc("Learn")
+    result["gear"] = gear
+
+  test "each part that sends: a toggle's on, CC options, a knob's middle, an action":
+    let d = gear_doc(%*{"amp": {"name": "Amp", "channel": 2, "output": "usb",
+      "toggles": [{"id": "on", "cc": 20, "on": 100}],
+      "lists": [{"id": "ch", "name": "Channel", "send": {"cc": 50},
+                 "options": [{"id": "clean", "name": "Clean", "value": 0}, {"id": "lead", "name": "Lead", "value": 1}]},
+                {"id": "preset", "name": "Preset", "send": "pc",
+                 "options": [{"id": "a", "name": "A", "value": 1}]}],
+      "knobs": [{"id": "gain", "name": "Gain", "cc": 30, "min": 20, "max": 100},
+                {"id": "vol", "name": "Volume", "cc": 31, "channel": 5}],
+      "actions": [{"id": "tap", "name": "Tap", "send": [{"cc": 64, "value": 127}, {"note": 60, "velocity": 90}]},
+                  {"id": "bank", "name": "Bank", "send": [{"pc": 3}]}]}})
+    let t = learn_table(d)
+    var parts: seq[string]
+    for e in t: parts.add e["p"].get_str
+    check parts == @["On/off", "Channel: Clean", "Channel: Lead", "Gain", "Volume", "Tap"]
+    check t[0] == %*{"g": "Amp", "p": "On/off", "m": [[0xB1, 20, 100]], "output": "usb"}
+    check t[2]["m"] == %*[[0xB1, 50, 1]]
+    check t[3]["m"] == %*[[0xB1, 30, 60]]                # the middle of 20..100
+    check t[4]["m"] == %*[[0xB4, 31, 63]]                # its own channel
+    check t[5]["m"] == %*[[0xB1, 64, 127], [0x91, 60, 90]]
+
+  test "no Memory, and a part that belongs to a toggle is named with it":
+    let d = gear_doc(%*{"m": {"name": "Scenes", "memory": true, "lists": [{"id": "s", "options": [{"id": "a"}]}]},
+      "fx": {"name": "FX", "toggles": [{"id": "rev", "name": "Reverb", "cc": 1}, {"id": "dly", "name": "Delay", "cc": 2}],
+             "knobs": [{"id": "rev_mix", "name": "Mix", "cc": 3}, {"id": "dly_mix", "name": "Mix", "cc": 4},
+                       {"id": "tone", "name": "Tone", "cc": 5}, {"id": "tone2", "name": "Tone", "cc": 6}]}})
+    var parts: seq[string]
+    for e in learn_table(d):
+      check e["g"].get_str == "FX"
+      parts.add e["p"].get_str
+    check parts == @["Reverb", "Delay", "Reverb Mix", "Delay Mix", "Tone 1", "Tone 2"]
+
+  test "the split carries it in the controls; a rig its records say all of carries none":
+    let band = example("band-rig")
+    let u = pedal_upload(band)
+    check u.error == ""
+    var c = default_config()
+    load_config_blob(u.config, c)
+    check c.learn == learn_text(learn_table(playable(band))) and c.learn.len > 0
+    check unpack_learn(c.learn).len == learn_table(playable(band)).len
+    let plain = pedal_upload(new_doc("Plain"))
+    var p = default_config()
+    load_config_blob(plain.config, p)
+    check p.learn == ""
+
+  test "the editor's list is the pedal's: the rig's, then the pedal's own, in its order":
+    let rows = learn_rows(example("band-rig"))
+    check rows.len > 0
+    for k, r in rows: check r.index == k
+    check rows[0].gear == "Amp" and rows[0].text.starts_with("CC ")
+    var c = default_config()
+    load_config_blob(pedal_upload(example("band-rig")).config, c)
+    check rows.len >= unpack_learn(c.learn).len
+
+  test "every example still fits the pedal with its list":
+    for f in walk_files(Root / "dsl/examples/*.json"):
+      let u = pedal_upload(parse_file(f))
+      check u.error == ""
+      check u.config.len <= 16 * 1024 - 12

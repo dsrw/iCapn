@@ -60,6 +60,9 @@ type
     push*: Push
     expression*: seq[Expression]
     palette*: Palette
+    learn*: string
+      ## What MIDI learn offers: the rig's, from the editor, packed
+      ## (`models/learn`: one string, as the heap is small).
     advanced_src*: string
       ## The advanced editor's source for the advanced controls
       ## (UNIFIED-CONFIG.md): stored and handed back, never read here.

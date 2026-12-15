@@ -413,6 +413,46 @@ toe (11) and the boot message (31).
      builds, Update (when the pedal can take one) and the download with the
      BOOTSEL steps (`PEDAL-CONNECT.md`). `connect_selftest` and
      `editor_connect_selftest` cover it.
+40. **MIDI learn: the pedal sends the rig's messages for gear to learn.** Done.
+   Gear that learns MIDI takes the messages the rig sends as its own, with
+   nothing set up on the gear.
+   - On the pedal: Setup > MIDI learn, then all gear or one, then each message
+     in turn: its gear and part, "Start MIDI learn on your gear, then send:",
+     the message itself, large ("CC 25 = 127"), and its channel and output, so
+     it can be checked first. Push sends it; "Sent" shows a moment, then the
+     next comes up. Turning goes on or back (back to send one again), and a
+     hold leaves. The footswitches do the same, laid out as knob editing's:
+     its arrows go back and on, the switch beside them sends, the next one is
+     Done. They play nothing meanwhile.
+   - The list (`ui/learn.nim`): the rig's, then the pedal's own standard
+     controls' messages that it doesn't already send. The rig's is in
+     controls.json (`learn`, so it's in the fingerprint), packed into one
+     string (a line per entry: the pedal keeps a config several times over,
+     and its heap is small), made by the split
+     (`rules/learn_table.nim`) from the document's gear: a toggle's on, each
+     option a list sends by CC (or by messages of its own; options sent by
+     program change are left out, as gear recalls those by number), a knob's
+     CC at the middle of its range, an action's messages. A Memory sends
+     nothing, so it has none. A part of a toggle is named with it ("Reverb
+     Mix"). A rig its records say all of carries none: the pedal offers its
+     records' own.
+   - From the editor: a gear's panel has "MIDI learn…", which lists its
+     messages, each with Send, and "Step through on the pedal", which puts each
+     on the pedal's screen (SHOW 8) as it goes: Back, Send, Skip, Done. The
+     pedal (or the simulated one, with none connected) sends them
+     (SEND_MIDI), on the gear's channel and output.
+   - The editor refuses a rig whose config is over the pedal's 16 KB, saying
+     so, rather than leave it to the pedal's NAK.
+   - A config upload's peak on the heap is lower: saving it to flash no
+     longer copies it on the heap first (`flash_write_framed`), and the copy
+     it arrived as is freed once read. A second upload of a large rig ran the
+     heap out (a panic: the pedal stopped answering), and the list's few
+     hundred bytes were enough to tip the demo rig over. A config near 15 KB
+     still does, as before this change: the upload holds several copies of it
+     at once.
+   - `test_all` (the walkthrough, the list, the pedal's two cores),
+     `test_editor_model` (the table, the split) and `sim/learn_selftest.mjs`
+     (both engines) cover it.
 
 41. **The editor updates the pedal's firmware over SysEx (design B).** Done,
    verified on the emulator and in host tests; not yet on a real pedal. The

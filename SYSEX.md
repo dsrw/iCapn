@@ -65,6 +65,7 @@ Host → device:
 | 23 | SHOW | screen, kind, index | ACK / NAK |
 | 24 | SETTINGS_READ | — | SETTINGS |
 | 25 | SETTINGS_WRITE | (setting, value `num2`)… | ACK count / NAK |
+| 26 | SEND_MIDI | output, (kind, channel, data1, data2)… | ACK count / NAK |
 
 Device → host:
 
@@ -176,7 +177,7 @@ what got there:
   as if it had.
 - **A command sent again isn't done again.** For the commands that do
   something (COMMIT, CLEAR, REBOOT, SUBSCRIBE, INPUT, MODE, SHOW,
-  SETTINGS_WRITE) the device keeps its last 8 answers; the same `seq` and
+  SETTINGS_WRITE, SEND_MIDI) the device keeps its last 8 answers; the same `seq` and
   check within 3 s gets the same answer, and nothing else happens (so a press
   whose ACK was lost isn't pressed twice). A new request with an old `seq` (it
   wraps) has a different check, or comes later, and is done. BEGIN starts
@@ -256,11 +257,32 @@ sends where it is.
 **SHOW** puts a screen up and holds it there. Screens: 0 release (unlock, and
 home), 1 home, 2 setup, 3 the list of controls, 4 a control's settings (kind
 1 switch, 2 encoder, 3 expression, 4 push; index 0-based), 5 display, 6
-system, 7 palette. While it's held: editing, the encoder only moves the
+system, 7 palette, 8 MIDI learn (kind 0 the message, 1 "Sent"; index: the
+entry in the pedal's list, below). While it's held: editing, the encoder only moves the
 highlight (or scrolls the log at home) and the push and the switches do
 nothing; playing, the switches play, the encoder does what it's set to, the
 push fires its control, and a hold never leads anywhere. NAK 8 for a screen
-or control that isn't there.
+or control that isn't there. MIDI learn held, the pedal's inputs do nothing
+either way, and it stays on that entry: the editor moves it on.
+
+### MIDI learn
+
+**SEND_MIDI** sends messages from the pedal, as the rig's gear would, so gear
+in its MIDI learn mode takes them as its own. Output: 0 USB and DIN, 1 USB, 2
+DIN. Each message: kind 1 CC, 2 program change, 3 note on, 4 note off; channel
+1..16; two data bytes (a program change's second is ignored). One to four
+messages; anything else is NAK 1. They show in the stream as the pedal's MIDI
+out. The editor sends an entry's messages, then SHOW 8 kind 1 at its index,
+and a moment later SHOW 8 kind 0 at the next.
+
+**The pedal's list** is the rig's (controls.json `learn`, which the editor's
+upload carries: one string, a line per entry, `gear TAB part TAB output TAB
+messages`, output empty (USB and DIN), `u` or `d`, each message its bytes in
+hex (`b0177f`), several space-separated; at most 120 entries), then each standard
+control's own message that the rig's list doesn't send already: the
+switches', the encoder's (when it sends MIDI), the push's and the pedals'.
+The editor works the list out as the pedal does (`ui/learn.nim`), so an index
+means the same entry on both.
 
 ### The pedal's own settings
 

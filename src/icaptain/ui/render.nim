@@ -59,6 +59,7 @@ proc screen_title*(ui: Ui, cfg: Config): string =
        (if ui.edit_index < cfg.switches.len and cfg.switches[ui.edit_index].cc_enabled:
          "Extra message" else: "Custom message"))
   of SC_GEAR: "Gear preset"
+  of SC_LEARN_GEAR, SC_LEARN: "MIDI learn"
 
 const LogChanX = 104'i16
   ## Channel column offset from the log's left edge: just past the widest
@@ -264,7 +265,7 @@ proc list_screen(s: Screen): bool =
   ## Screens whose body is a scrollable menu (everything items() builds a list
   ## for). Must match model.items(): omitting one renders it blank.
   s in {SC_SETUP, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_FIRSTRUN,
-        SC_COLOR_DETAIL, SC_CUSTOM, SC_GEAR, SC_CONTROL_LIST}
+        SC_COLOR_DETAIL, SC_CUSTOM, SC_GEAR, SC_CONTROL_LIST, SC_LEARN_GEAR}
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Create the persistent widgets for the current list screen. Static geometry
@@ -758,6 +759,96 @@ proc build_probe() =
 
 # --- confirm dialog (retained) ---------------------------------------------
 
+# --- MIDI learn (FIRMWARE-CHANGES 40) ---------------------------------------
+#
+# One message at a time: its gear and part, "Start MIDI learn on your gear,
+# then send:", the message large and exact (so it can be checked against what
+# the gear has first), its channel and output, and what the encoder does. The
+# footswitches' cells say what each does, where the board has room.
+
+type
+  LearnView = object
+    cells: seq[SwCell]
+    gear, count, part, say, msg, detail, hint: Widget
+    remote, has_cells: bool
+
+proc build_learn(v: var LearnView, ui: Ui, eng: Engine) =
+  var root = screen_root()
+  build_header(g_header, root)
+  v.remote = ui.learn.remote
+  let n_sw = eng.config.switches.len
+  let l = learn.layout(eng.board.switch_rows)
+  let cells = l.down >= 0 and not v.remote
+  v.has_cells = cells
+  if cells:
+    for i in 0 ..< n_sw:
+      var c: SwCell
+      c.box = mk_obj(root)
+      let cw = cell_width(n_sw, i)
+      let (cx, cy) = if i < 5: (int16(i) * cw + 1, HeaderH + 2)
+                     else: (int16(i - 5) * cw + 1, int16(H - 30))
+      c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
+      c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
+      let r = learn.role(l, i)
+      case r
+      of LR_BACK, LR_NEXT:
+        c.box.bg(AccentC); c.label.text_color(WhiteC)
+        c.label.text(if r == LR_BACK: LV_SYMBOL_LEFT else: LV_SYMBOL_RIGHT)
+      of LR_SEND:
+        c.box.bg(GreenC); c.label.text_color(WhiteC); c.label.text("SEND")
+      of LR_DONE:
+        c.box.bg(HeaderGrey); c.label.text_color(InkC); c.label.text("DONE")
+      of LR_NONE:
+        c.box.bg(HeaderGrey); c.label.text("")
+      v.cells.add c
+  let top = if cells: HeaderH + 32 else: HeaderH + 6
+  v.gear = mk_label(root)
+  v.gear.pos(8, top + 2); v.gear.text_color(MutedC); v.gear.ellipsize(W - 90)
+  v.count = mk_label(root)
+  v.count.pos(W - 88, top + 2); v.count.right_text(80); v.count.text_color(DimC)
+  v.part = mk_label(root)
+  v.part.font(18, bold = true); v.part.text_color(InkC)
+  v.part.pos(8, top + 18); v.part.ellipsize(W - 16)
+  v.say = mk_label(root)
+  v.say.pos(8, top + 42); v.say.size(W - 16, 36)
+  v.msg = mk_label(root)
+  v.msg.font(BigPx); v.msg.text_color(InkC)
+  v.msg.center_text(W - 8); v.msg.pos(4, top + 78)
+  v.detail = mk_label(root)
+  v.detail.text_color(MutedC); v.detail.center_text(W - 8); v.detail.pos(4, top + 112)
+  v.hint = mk_label(root)
+  v.hint.text_color(DimC); v.hint.center_text(W - 4); v.hint.pos(2, top + 132)
+
+proc update_learn(v: var LearnView, ui: Ui, eng: Engine) =
+  template s: untyped = ui.learn
+  let scope = if s.scope.len > 0: s.scope else: "All gear"
+  if s.done:
+    v.gear.text(scope); v.count.text("")
+    v.part.text("That was the last one")
+    v.say.text(""); v.msg.text(""); v.detail.text("")
+    v.hint.text(if v.has_cells: "Push: from the top" else: "Push: from the top\nHold: done")
+    return
+  let e = s.current
+  v.gear.text(e.gear)
+  v.count.text($(s.pos + 1) & " of " & $s.count)
+  v.part.text(e.part)
+  let sent = s.sending(eng.ticks_ms)
+  if sent:
+    v.say.text(LV_SYMBOL_OK & " Sent")
+    v.say.font(18); v.say.text_color(GreenC)
+  else:
+    v.say.text("Start MIDI learn on your gear,\nthen send:")
+    v.say.font(14); v.say.text_color(MutedC)
+  v.msg.text(if e.msgs.len > 0: message_text(e.msgs[0]) else: "")
+  v.detail.text(detail_text(e))
+  v.hint.text(
+    if s.remote: "Shown by the editor"
+    elif sent:
+      (if s.pos < s.entries.high: "Next: " & s.list[s.entries[s.pos + 1]].part
+       else: "That was the last one")
+    elif v.has_cells: "Push: send   Turn: next"      # (the DONE switch says how to leave)
+    else: "Push: send   Turn: next\nHold: done")
+
 type
   ConfirmBtn = object
     box, label: Widget
@@ -958,6 +1049,7 @@ proc build_pad(v: var PadView) =
 
 var g_main_view: MainView
 var g_list_view: ListView
+var g_learn_view: LearnView
 var g_confirm_view: ConfirmView
 var g_pad_view: PadView
 var g_keyboard_view: KeyboardView
@@ -1022,6 +1114,16 @@ proc draw*(ui: Ui, eng: Engine) =
       build_overlay(g_overlay, 1)   # back arrow: hold to go back
       g_built_screen = ord(ui.screen)
     update_list(g_list_view, ui, eng, its)
+    update_overlay(g_overlay, ui, eng)
+  elif ui.screen == SC_LEARN:
+    if g_built_screen != ord(SC_LEARN) or g_learn_view.remote != ui.learn.remote:
+      fresh_screen()
+      g_learn_view = LearnView()
+      build_learn(g_learn_view, ui, eng)
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 1)   # back arrow: hold to leave
+      g_built_screen = ord(SC_LEARN)
+    update_learn(g_learn_view, ui, eng)
     update_overlay(g_overlay, ui, eng)
   elif ui.screen == SC_CONTROLS:
     # Retained: static widgets + an animated stomp icon (built once). Only the

@@ -17,6 +17,7 @@ import ../src/icaptain/io_core
 include ./test_dfu   # DFU (M1 self-flash) suites; included so its suites run
 include ./test_sysex # SysEx upload protocol
 include ./test_connect # connecting the editor
+include ./test_learn   # MIDI learn
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":

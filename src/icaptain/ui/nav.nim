@@ -301,6 +301,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_NAV_MIDI: self.stack.add NavEntry(screen: SC_MIDI, sel: 0)
   of AC_NAV_DISPLAY: self.stack.add NavEntry(screen: SC_DISPLAY, sel: 0)
   of AC_NAV_PALETTE: self.stack.add NavEntry(screen: SC_PALETTE, sel: 0)
+  of AC_NAV_LEARN: self.stack.add NavEntry(screen: SC_LEARN_GEAR, sel: 0)
   of AC_NAV_SYSTEM:
     self.stack.add NavEntry(screen: SC_SYSTEM, sel: 0)
     self.skip_leading_notes(cfg)   # About note sits at the top; land on first real row
@@ -410,6 +411,8 @@ proc rotate*(self: var Ui, cfg: var Config, dir: int) =
     self.sel = (self.sel + dir + n) mod n
   of SC_PAD:
     self.sel = (self.sel + dir + 16) mod 16
+  of SC_LEARN:
+    if not self.learn.remote: self.learn.move(if dir > 0: 1 else: -1)
   of SC_CONFIRM:
     self.confirm_sel = self.confirm_sel xor 1
   else:
@@ -453,6 +456,10 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_CONTROL_LIST:
     if self.sel < controls_count(cfg):
       self.open_control_at(cfg, self.sel)
+  of SC_LEARN_GEAR:
+    let (ok, scope) = learn_scope(cfg, self.sel)
+    if ok: self.open_learn(cfg, scope)
+  of SC_LEARN: discard                  # (ui_core sends: it needs the time)
   else:
     if self.editing:
       self.finish_edit(cfg)
@@ -506,12 +513,12 @@ proc config_replaced*(self: var Ui, cfg: Config) =
   self.editing = false
   self.hold_active = false
   while self.stack.len > 1 and self.screen in {SC_KEYBOARD, SC_CONFIRM, SC_COLOR_PICK,
-                                                SC_COLOR_DETAIL, SC_CUSTOM, SC_PAD}:
-    self.pop()
+                                                SC_COLOR_DETAIL, SC_CUSTOM, SC_PAD, SC_LEARN}:
+    self.pop()                       # (MIDI learn: its list was the old rig's)
   let n = case self.screen
     of SC_PALETTE: palette_count(cfg)
     of SC_CONTROL_LIST: controls_count(cfg)
-    of SC_MAIN, SC_PROBE, SC_FIRSTRUN: 0
+    of SC_MAIN, SC_PROBE, SC_FIRSTRUN, SC_LEARN: 0
     else: self.items(cfg).len
   if n > 0: self.sel = self.sel.clamp(0, n - 1)
 
