@@ -15,6 +15,7 @@ from ../../../src/icaptain/models/palette import FullLevel
 
 const
   OldDraft = "icapn-draft"          ## the one document, before there were rigs
+  SimHiddenKey = "icapn-sim-hidden"  ## "0" once the pedal's screen is shown; hidden otherwise
   RigsKey = "icapn-rigs"            ## {"current": id, "order": [ids, last opened first]}
   RigKey = "icapn-rig:"             ## & id: a rig
   ExampleDocs = [
@@ -129,6 +130,7 @@ proc upload(s: JsSim, program: seq[int], config: cstring, done: proc (ok: bool))
   importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new TextEncoder().encode(c)}).then((r) => d(!!r.ok), () => d(false)))(#, #, #, #)".}
 proc image_data(id: cstring): JsImage {.
   importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(document.getElementById(#))".}
+proc has_element(id: cstring): bool {.importjs: "(document.getElementById(#) != null)".}
 proc paint(img: JsImage, id: cstring) {.
   importjs: "((i, c) => c && i && c.getContext('2d').putImageData(i, 0, 0))(#, document.getElementById(#))".}
 proc clear_screen(id: cstring) {.
@@ -157,6 +159,7 @@ var
   hist: seq[Sel]
   shown_place: string           ## what the panel showed last render (selection and page)
   sim_showing: string           ## what the simulator was last told to show ("" after a restart)
+  sim_touched: string           ## the selection the simulated pedal was touched under (it went home)
   back_scroll = -1              ## going back: where to scroll the panel to (else the top)
   page = ""                 ## the page shown (in Play, the pedal's)
   playing = false
@@ -169,7 +172,8 @@ var
   up: Upload                ## what the simulator boots with, or why it can't
   probs: seq[Problem]
   open_menu = ""            ## "name" | "problems" | ""
-  sim_closed = false
+  sim_closed = true         ## the pedal's screen hidden (kept across reloads; hidden at first)
+  sim_repaint = false       ## paint the screen next frame, though the pedal hasn't drawn
   dev = false
   sim: JsSim
   sim_image: JsImage
@@ -421,7 +425,12 @@ proc reset_state() =
 
 proc pedal_event(kind: cstring, index, value: int) =
   ## The simulated pedal's stream: its memories (gear on, options, knobs) and
-  ## its page, as the pedal has them.
+  ## its page, as the pedal has them; editing, a touch takes it home.
+  if $kind in ["switch", "turn", "push", "jack"] and not playing and sim != nil and
+     sim_showing.starts_with("edit:") and sim_touched != sim_showing:
+    sim_touched = sim_showing
+    sim.link_show("home", "switch", 0)
+    return
   case $kind
   of "state":
     if index < 0 or index >= sim_states.len: return
@@ -455,6 +464,7 @@ proc restart_sim() =
   stop_sim()
   reset_state()
   sim_showing = ""
+  sim_touched = ""
   midi_log = @[]
   page = if doc.paged: doc.page_ids[0] else: ""
   if up.error != "" or not have_sim(): return
@@ -1231,14 +1241,19 @@ proc banner(): VNode =
       button_to("Done", proc () = group_edit = "", "btn primary")
   buildHtml(tdiv())
 
+proc set_sim_closed(closed: bool) =
+  sim_closed = closed
+  storage_set(SimHiddenKey, if closed: "1" else: "0")
+  if not closed: sim_repaint = true      # a canvas shown again starts blank
+
 proc sim_strip(): VNode =
   result = buildHtml(tdiv(class = if sim_closed: "sim closed" else: "sim")):
     tdiv:
       canvas(id = "screen", width = "240", height = "240")
       tdiv(class = "enc"):
-        button(title = "Turn left", disabled = not playing, `data-turn` = "-1"): text "↺"
-        button(title = "Push", disabled = not playing, `data-push` = "1"): text "●"
-        button(title = "Turn right", disabled = not playing, `data-turn` = "1"): text "↻"
+        button(title = "Turn left", `data-turn` = "-1"): text "↺"
+        button(title = "Push", `data-push` = "1"): text "●"
+        button(title = "Turn right", `data-turn` = "1"): text "↻"
       tdiv(class = "simnote"):
         if up.error != "": text "Can't run this yet"
         else:
@@ -1253,7 +1268,7 @@ proc sim_strip(): VNode =
         tdiv: text midi_log[k]
     button(class = "simclose", title = "Hide the pedal's screen"):
       text "▾ Hide"
-      proc onclick(ev: Event, n: VNode) = sim_closed = true
+      proc onclick(ev: Event, n: VNode) = set_sim_closed(true)
 
 proc sim_bar(): VNode =
   buildHtml(tdiv(class = "simbar")):
@@ -1261,7 +1276,7 @@ proc sim_bar(): VNode =
     span(class = "mono"): text(if midi_log.len > 0: midi_log[^1] else: "")
     button(class = "simclose", title = "Show the pedal's screen"):
       text "▸ Show"
-      proc onclick(ev: Event, n: VNode) = sim_closed = false
+      proc onclick(ev: Event, n: VNode) = set_sim_closed(false)
 
 # The details of each kind of thing.
 
@@ -2716,18 +2731,20 @@ proc render(): VNode =
             act(), "btn link")
 
 proc follow_on_sim() =
-  ## Editing, the simulated pedal shows the selected control's own screen,
-  ## view-only; playing, it's the pedal as ever.
+  ## Editing, the simulated pedal shows the selected control's own screen, and
+  ## plays as ever; touched, it goes home (still kept out of setup, whose edits
+  ## wouldn't reach the rig) until something else is selected. Playing, it's
+  ## the pedal as ever.
   if sim == nil: return
   let want = if playing: "play" else: "edit:" & sel.t & ":" & sel.id
-  if want == sim_showing: return
+  if want == sim_showing or want == sim_touched: return
   let was = sim_showing
   sim_showing = want
+  sim_touched = ""
   if playing:
     sim.link_release()
-    sim.link_mode("playing")
     return
-  if was == "" or was == "play": sim.link_mode("editing")
+  if was == "": sim.link_mode("playing")
   case sel.t
   of "switch": sim.link_show("control", "switch", parse_int(sel.id) - 1)
   of "exp": sim.link_show("control", "expression", parse_int(sel.id) - 1)
@@ -2737,6 +2754,9 @@ proc follow_on_sim() =
 
 proc after_render() =
   follow_on_sim()
+  if sim_repaint and sim != nil and has_element("screen"):   # shown again: a new, blank canvas
+    paint(sim_image, "screen")
+    sim_repaint = false
   # Somewhere new starts at the top; going back returns to where it was left.
   let place = sel.t & ":" & sel.id & "@" & cur_page()
   if place != shown_place:
@@ -2759,17 +2779,19 @@ proc after_render() =
 # --- start ------------------------------------------------------------------------------------------
 
 proc start() =
+  sim_closed = $storage_get(SimHiddenKey) != "0"
   dev = dev_flag()
   start_rigs()
   listen_storage(proc (key: cstring) = storage_changed($key))
   # Play: switches, the jacks' switches, the push and the encoder's buttons are pressed
   # while held, wherever the pointer goes before it's let go.
   listen("pointerdown", proc (ev: Event) =
-    if not playing: return
-    let sw = ev.closest_data("#left .sw", "id")
-    if sw != "": press(parse_int($sw), true)
-    let toe_j = ev.closest_data("[data-toe]", "toe")
-    if toe_j != "": toe(parse_int($toe_j), true)
+    # Editing, the drawing's switches and jacks select; the screen's buttons play.
+    if playing:
+      let sw = ev.closest_data("#left .sw", "id")
+      if sw != "": press(parse_int($sw), true)
+      let toe_j = ev.closest_data("[data-toe]", "toe")
+      if toe_j != "": toe(parse_int($toe_j), true)
     if ev.closest_data("[data-push]", "push") != "": push(true)
     let dir = ev.closest_data("[data-turn]", "turn")
     if dir != "": turn(parse_int($dir)))
@@ -2807,11 +2829,11 @@ proc start() =
       if ev.shift: redo() else: undo()
       redraw()
       return
-    if playing and k.len == 1 and k[0] in Digits and not ev.repeated:
+    if k.len == 1 and k[0] in Digits and not ev.repeated:
       press((parse_int(k) + 9) mod 10 + 1, true))
   listen("keyup", proc (ev: Event) =
     let k = $ev.key_of
-    if playing and k.len == 1 and k[0] in Digits: press((parse_int(k) + 9) mod 10 + 1, false))
+    if k.len == 1 and k[0] in Digits and not ev.in_field: press((parse_int(k) + 9) mod 10 + 1, false))
   listen("pointerdown", drag_down)
   listen("pointermove", drag_moved)
   listen("pointerup", drag_up)
