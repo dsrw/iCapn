@@ -2,30 +2,59 @@
   "icapn": 1,
   "name": "Start steps; gear sends its own messages however it's turned",
   "gear": {
-    "looper": {"name": "Looper", "channel": 3,
-               "on_off": {"send_on": [{"note": 60}], "send_off": [{"note_off": 60}]}},
-    "chorus": {"name": "Chorus", "channel": 1,
-               "on_off": {"cc": 30, "send_on": [{"pc": 4}], "send_off": [{"pc": 5}]}},
-    "wah": {"name": "Wah", "channel": 7, "on_off": {"cc": 40}},
-    "amp": {"name": "Amp", "channel": 4,
-            "options": {"list": [{"id": "a", "name": "A", "turns_on": "chorus"},
-                                 {"id": "b", "name": "B", "turns_on": "wah"}]}},
-    "fx": {"name": "FX", "channel": 9, "knobs": [{"id": "vol", "name": "Volume", "cc": 7}],
-           "start": {"knobs": {"vol": 100}}},
-    "synth": {"name": "Synth", "channel": 10, "knobs": [{"id": "cut", "name": "Cutoff", "cc": 74}],
-              "actions": [{"id": "sync", "name": "Sync", "send": [{"cc": 119, "value": 127}]}]}
+    "looper": {
+      "name": "Looper",
+      "channel": 3,
+      "toggles": [{"id": "on", "send_on": [{"note": 60}], "send_off": [{"note_off": 60}]}]
+    },
+    "chorus": {
+      "name": "Chorus",
+      "channel": 1,
+      "toggles": [{"id": "on", "cc": 30, "send_on": [{"pc": 4}], "send_off": [{"pc": 5}]}]
+    },
+    "wah": {"name": "Wah", "channel": 7, "toggles": [{"id": "on", "cc": 40}]},
+    "amp": {
+      "name": "Amp",
+      "channel": 4,
+      "lists": [
+        {
+          "id": "option",
+          "options": [
+            {"id": "a", "name": "A", "turns_on": {"gear": "chorus", "part": "on"}},
+            {"id": "b", "name": "B", "turns_on": {"gear": "wah", "part": "on"}}
+          ]
+        }
+      ]
+    },
+    "fx": {"name": "FX", "channel": 9, "knobs": [{"id": "vol", "name": "Volume", "cc": 7, "start": 100}]},
+    "synth": {
+      "name": "Synth",
+      "channel": 10,
+      "knobs": [{"id": "cut", "name": "Cutoff", "cc": 74}],
+      "actions": [{"id": "sync", "name": "Sync", "send": [{"cc": 119, "value": 127}]}]
+    }
   },
-  "start": [{"op": "trigger", "gear": "synth", "action": "sync"},
-            {"op": "turn", "gear": "looper", "on": true}],
+  "start": [
+    {"op": "trigger", "gear": "synth", "part": "sync"},
+    {"op": "turn", "gear": "looper", "part": "on", "on": true}
+  ],
   "snapshots": [{"id": "snap", "gear": ["looper", "chorus"]}],
   "controls": [
     {"kind": "switch", "index": 1, "on": {"press": [{"op": "store", "snapshot": "snap"}]}},
     {"kind": "switch", "index": 2, "on": {"press": [{"op": "recall", "snapshot": "snap"}]}},
-    {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "chorus"}]}},
-    {"kind": "switch", "index": 4, "on": {"press": [{"op": "toggle", "gear": "looper"}]}},
-    {"kind": "switch", "index": 5, "on": {"press": [{"op": "pick", "gear": "amp", "option": "a"}]}},
-    {"kind": "expression", "index": 1, "range": [20, 100],
-     "on": {"change": [{"op": "knob", "gear": "fx", "knob": "vol", "value": {"input": "position"}}]}},
-    {"kind": "encoder", "turn": "midi", "relative": true, "knob": {"gear": "synth", "knob": "cut"}}
+    {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "chorus", "part": "on"}]}},
+    {"kind": "switch", "index": 4, "on": {"press": [{"op": "toggle", "gear": "looper", "part": "on"}]}},
+    {
+      "kind": "switch",
+      "index": 5,
+      "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "a"}]}
+    },
+    {
+      "kind": "expression",
+      "index": 1,
+      "range": [20, 100],
+      "on": {"change": [{"op": "knob", "gear": "fx", "part": "vol", "value": {"input": "position"}}]}
+    },
+    {"kind": "encoder", "turn": "midi", "relative": true, "knob": {"gear": "synth", "part": "cut"}}
   ]
 }

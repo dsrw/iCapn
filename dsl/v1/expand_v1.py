@@ -3,6 +3,10 @@
 The v0.2 expander (dsl/fm/fm_patterns.py on spike/fm-authoring) writes bindings, states and
 scenes; this one writes gear, groups and controls that name them. `assemble(layout, pats, given)`
 takes what that one takes: the cleaned layout, one fill per control head, and the case's bindings.
+
+While it works, a gear has at most one on/off (`on_off`) and one list (`options`), and the scene
+selectors and flags are memories; `parts()` writes the result as the document has it: each
+gear's on/off its toggle `on`, its list `option`, and the memories one Memory's parts.
 """
 from __future__ import annotations
 
@@ -459,4 +463,96 @@ def assemble(layout, pats, given):
     doc["controls"] = controls
     if layout.get("param_edit"):
         doc["edit_knobs"] = {"hold_ms": 2000}
+    return parts(doc)
+
+
+MEMORY = "memories"
+RESERVED = {"pedal", "doc", "enc", "push", "exp1", "exp2"} | {f"sw{i}" for i in range(1, 11)}
+
+
+def parts(doc):
+    """The document with gear parts (dsl/SCHEMA-V1.md §2): `on_off` -> toggle `on`, `options` ->
+    list `option`, memories (`state`) -> one Memory's parts, every step and read naming its part."""
+    decls = doc.pop("state", [])
+    kinds = {s["id"]: s["type"] for s in decls}
+    # gear ids the pedal's own memories start with get another
+    ren = {gid: gid + "_gear" for gid in doc["gear"] if gid in RESERVED}
+    def rn(gid):
+        return ren.get(gid, gid) if isinstance(gid, str) else gid
+    doc["gear"] = {rn(gid): g for gid, g in doc["gear"].items()}
+    for g in doc["gear"].values():
+        for o in (g.get("options") or {}).get("list", []):
+            if "turns_on" in o:
+                o["turns_on"] = rn(o["turns_on"])
+    for gr in doc.get("groups", {}).values():
+        gr["sets"] = {rn(gid): s for gid, s in gr["sets"].items()}
+    gear = {}
+    for gid, g in doc["gear"].items():
+        n = {k: v for k, v in g.items() if k not in ("on_off", "options")}
+        if "on_off" in g:
+            n["toggles"] = [{"id": "on", **g["on_off"]}]
+        if "options" in g:
+            li = {"id": "option"}
+            if "send" in g["options"]:
+                li["send"] = g["options"]["send"]
+            li["options"] = [({**o, "turns_on": {"gear": o["turns_on"], "part": "on"}} if "turns_on" in o else o)
+                             for o in g["options"]["list"]]
+            n["lists"] = [li]
+        gear[gid] = n
+    if decls:
+        mem = {"name": "Memories", "memory": True}
+        for d in decls:
+            if d["type"] == "enum":
+                li = {"id": d["id"], "options": [{"id": v} for v in d["values"]]}
+                if d.get("default", d["values"][0]) != d["values"][0]:
+                    li["start"] = d["default"]
+                mem.setdefault("lists", []).append(li)
+            else:
+                t = {"id": d["id"]}
+                if d.get("default"):
+                    t["start"] = True
+                mem.setdefault("toggles", []).append(t)
+        gear[MEMORY] = mem
+    doc["gear"] = gear
+
+    def up(n):
+        if isinstance(n, list):
+            return [up(v) for v in n]
+        if not isinstance(n, dict):
+            return n
+        if "op" in n:
+            op, target = n["op"], n.get("target")
+            if target in kinds:
+                if op == "toggle":
+                    return {"op": "toggle", "gear": MEMORY, "part": target}
+                if op == "cycle":
+                    return {"op": "next", "gear": MEMORY, "part": target}
+                if op == "set" and kinds[target] == "enum":
+                    return {"op": "pick", "gear": MEMORY, "part": target, "option": up(n["value"])}
+                if op == "set":
+                    return {"op": "turn", "gear": MEMORY, "part": target, "on": up(n["value"])}
+            out = {}
+            for k, v in n.items():
+                if (k == "knob" and op == "knob") or (k == "action" and op == "trigger"):
+                    out["part"] = v
+                    continue
+                out[k] = rn(v) if k == "gear" else up(v)
+                if k == "gear" and op in ("toggle", "turn"):
+                    out["part"] = "on"
+                elif k == "gear" and op in ("pick", "next", "prev"):
+                    out["part"] = "option"
+            return out
+        if len(n) == 1 and n.get("get") in kinds:
+            sid = n["get"]
+            return {("option" if kinds[sid] == "enum" else "on"): MEMORY, "part": sid}
+        if len(n) == 1 and isinstance(n.get("on"), str):
+            return {"on": rn(n["on"]), "part": "on"}
+        if len(n) == 1 and isinstance(n.get("option"), str):
+            return {"option": rn(n["option"]), "part": "option"}
+        if "gear" in n and "knob" in n:
+            return {("part" if k == "knob" else k): (rn(v) if k == "gear" else v) for k, v in n.items()}
+        return {k: up(v) for k, v in n.items()}
+
+    doc["controls"] = up(doc["controls"])
+    # a group's settings already read as parts: `on` is the toggle, `option` the list
     return doc

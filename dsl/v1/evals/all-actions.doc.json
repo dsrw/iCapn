@@ -1,323 +1,106 @@
 {
- "icapn": 1,
- "name": "Test rig",
- "gear": {
-  "drive": {
-   "name": "Drive",
-   "channel": 1,
-   "on_off": {
-    "cc": 20
-   }
-  },
-  "amp_a": {
-   "name": "Amp A",
-   "channel": 8,
-   "on_off": {
-    "cc": 31
-   }
-  },
-  "amp_b": {
-   "name": "Amp B",
-   "channel": 8,
-   "on_off": {
-    "cc": 32
-   }
-  },
-  "amp": {
-   "name": "Amp",
-   "channel": 8,
-   "options": {
-    "list": [
-     {
-      "id": "a",
-      "name": "A",
-      "turns_on": "amp_a"
-     },
-     {
-      "id": "b",
-      "name": "B",
-      "turns_on": "amp_b"
-     }
-    ]
-   }
-  },
-  "preset": {
-   "name": "Preset",
-   "channel": 2,
-   "options": {
-    "send": "pc",
-    "list": [
-     {
-      "id": "clean",
-      "value": 0
-     },
-     {
-      "id": "lead",
-      "value": 5
-     }
-    ]
-   }
-  },
-  "looper": {
-   "name": "Looper",
-   "channel": 7,
-   "options": {
-    "list": [
-     {
-      "id": "empty"
-     },
-     {
-      "id": "recording",
-      "send": [
-       {
-        "cc": 87
-       }
-      ]
-     },
-     {
-      "id": "playing",
-      "send": [
-       {
-        "cc": 86
-       }
-      ]
-     }
-    ]
-   }
-  },
-  "delay": {
-   "name": "Delay",
-   "channel": 1,
-   "on_off": {
-    "cc": 23
-   },
-   "knobs": [
-    {
-     "id": "mix",
-     "name": "Mix",
-     "cc": 30
-    }
-   ],
-   "actions": [
-    {
-     "id": "tap",
-     "name": "Tap",
-     "send": [
-      {
-       "cc": 64,
-       "value": 127
-      }
-     ],
-     "release": [
-      {
-       "cc": 64,
-       "value": 0
-      }
-     ]
-    }
-   ]
-  }
- },
- "groups": {
-  "verse": {
-   "sets": {
-    "drive": {
-     "on": false
-    },
+  "icapn": 1,
+  "name": "Test rig",
+  "gear": {
+    "drive": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 20}]},
+    "amp_a": {"name": "Amp A", "channel": 8, "toggles": [{"id": "on", "cc": 31}]},
+    "amp_b": {"name": "Amp B", "channel": 8, "toggles": [{"id": "on", "cc": 32}]},
     "amp": {
-     "option": "a"
-    },
-    "delay": {
-     "on": true,
-     "knobs": {
-      "mix": 40
-     }
-    }
-   }
-  },
-  "solo": {
-   "sets": {
-    "drive": {
-     "on": true
-    },
-    "amp": {
-     "option": "b"
+      "name": "Amp",
+      "channel": 8,
+      "lists": [
+        {
+          "id": "option",
+          "options": [
+            {"id": "a", "name": "A", "turns_on": {"gear": "amp_a", "part": "on"}},
+            {"id": "b", "name": "B", "turns_on": {"gear": "amp_b", "part": "on"}}
+          ]
+        }
+      ]
     },
     "preset": {
-     "option": "lead"
-    }
-   }
-  }
- },
- "controls": [
-  {
-   "kind": "switch",
-   "index": 1,
-   "label": "DRV",
-   "on": {
-    "press": [
-     {
-      "op": "toggle",
-      "gear": "drive"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "on": "drive"
+      "name": "Preset",
+      "channel": 2,
+      "lists": [{"id": "option", "send": "pc", "options": [{"id": "clean", "value": 0}, {"id": "lead", "value": 5}]}]
     },
-    "colour": 1
-   }
-  },
-  {
-   "kind": "switch",
-   "index": 2,
-   "on": {
-    "press": [
-     {
-      "op": "pick",
-      "gear": "amp",
-      "option": "b"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "eq": [
-      {
-       "option": "amp"
-      },
-      "b"
-     ]
-    },
-    "colour": 4,
-    "unlit": "off"
-   }
-  },
-  {
-   "kind": "switch",
-   "index": 3,
-   "on": {
-    "press": [
-     {
-      "op": "trigger",
-      "gear": "delay",
-      "action": "tap"
-     }
-    ]
-   },
-   "light": {
-    "while": "down",
-    "colour": 3,
-    "unlit": "off"
-   }
-  },
-  {
-   "kind": "switch",
-   "index": 4,
-   "on": {
-    "press": [
-     {
-      "op": "cycle",
-      "groups": [
-       "verse",
-       "solo"
+    "looper": {
+      "name": "Looper",
+      "channel": 7,
+      "lists": [
+        {
+          "id": "option",
+          "options": [
+            {"id": "empty"},
+            {"id": "recording", "send": [{"cc": 87}]},
+            {"id": "playing", "send": [{"cc": 86}]}
+          ]
+        }
       ]
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "or": [
-      {
-       "group": "verse"
-      },
-      {
-       "group": "solo"
-      }
-     ]
     },
-    "colour": 2,
-    "unlit": "off"
-   }
-  },
-  {
-   "kind": "switch",
-   "index": 5,
-   "on": {
-    "press": [
-     {
-      "op": "next",
-      "gear": "looper"
-     }
-    ]
-   },
-   "light": {
-    "by": {
-     "option": "looper"
-    },
-    "colours": {
-     "recording": 1,
-     "playing": 4
-    },
-    "labels": {
-     "recording": "REC",
-     "playing": "PLAY"
+    "delay": {
+      "name": "Delay",
+      "channel": 1,
+      "toggles": [{"id": "on", "cc": 23}],
+      "knobs": [{"id": "mix", "name": "Mix", "cc": 30}],
+      "actions": [{"id": "tap", "name": "Tap", "send": [{"cc": 64, "value": 127}], "release": [{"cc": 64, "value": 0}]}]
     }
-   }
   },
-  {
-   "kind": "switch",
-   "index": 6,
-   "on": {
-    "press": [
-     {
-      "op": "apply",
-      "group": "solo"
-     }
-    ]
-   },
-   "light": {
-    "when": {
-     "group": "solo"
+  "groups": {
+    "verse": {"sets": {"drive": {"on": false}, "amp": {"option": "a"}, "delay": {"on": true, "mix": 40}}},
+    "solo": {"sets": {"drive": {"on": true}, "amp": {"option": "b"}, "preset": {"option": "lead"}}}
+  },
+  "controls": [
+    {
+      "kind": "switch",
+      "index": 1,
+      "label": "DRV",
+      "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
+      "light": {"when": {"on": "drive", "part": "on"}, "colour": 1}
     },
-    "colour": 5,
-    "unlit": "off"
-   }
-  },
-  {
-   "kind": "expression",
-   "index": 1,
-   "on": {
-    "change": [
-     {
-      "op": "knob",
-      "gear": "delay",
-      "knob": "mix",
-      "value": {
-       "input": "position"
+    {
+      "kind": "switch",
+      "index": 2,
+      "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "b"}]},
+      "light": {"when": {"eq": [{"option": "amp", "part": "option"}, "b"]}, "colour": 4, "unlit": "off"}
+    },
+    {
+      "kind": "switch",
+      "index": 3,
+      "on": {"press": [{"op": "trigger", "gear": "delay", "part": "tap"}]},
+      "light": {"while": "down", "colour": 3, "unlit": "off"}
+    },
+    {
+      "kind": "switch",
+      "index": 4,
+      "on": {"press": [{"op": "cycle", "groups": ["verse", "solo"]}]},
+      "light": {"when": {"or": [{"group": "verse"}, {"group": "solo"}]}, "colour": 2, "unlit": "off"}
+    },
+    {
+      "kind": "switch",
+      "index": 5,
+      "on": {"press": [{"op": "next", "gear": "looper", "part": "option"}]},
+      "light": {
+        "by": {"option": "looper", "part": "option"},
+        "colours": {"recording": 1, "playing": 4},
+        "labels": {"recording": "REC", "playing": "PLAY"}
       }
-     }
-    ]
-   }
-  },
-  {
-   "kind": "switch",
-   "index": 7,
-   "on": {
-    "press": [
-     {
-      "op": "pick",
-      "gear": "looper",
-      "option": "empty",
-      "send": false
-     }
-    ]
-   },
-   "light": {
-    "colour": 2,
-    "level": 10
-   }
-  }
- ]
+    },
+    {
+      "kind": "switch",
+      "index": 6,
+      "on": {"press": [{"op": "apply", "group": "solo"}]},
+      "light": {"when": {"group": "solo"}, "colour": 5, "unlit": "off"}
+    },
+    {
+      "kind": "expression",
+      "index": 1,
+      "on": {"change": [{"op": "knob", "gear": "delay", "part": "mix", "value": {"input": "position"}}]}
+    },
+    {
+      "kind": "switch",
+      "index": 7,
+      "on": {"press": [{"op": "pick", "gear": "looper", "part": "option", "option": "empty", "send": false}]},
+      "light": {"colour": 2, "level": 10}
+    }
+  ]
 }

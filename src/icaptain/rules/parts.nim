@@ -1,0 +1,158 @@
+## Gear's parts (dsl/SCHEMA-V1.md §2): what a gear can do, each with an id.
+## A gear has any number of each kind: `toggles` (on and off), `lists` (one
+## of several options), `knobs` (a number) and `actions` (messages with
+## nothing remembered). Part ids are unique within a gear across all four
+## kinds, so a group's settings and the pedal's memory names (`<gear>.<part>`)
+## need nothing more. A Memory (`"memory": true`) is gear that sends nothing:
+## its toggles, lists and knobs are only remembered.
+##
+## Shared by the lowering (v1.nim), split / merge (document.nim) and the
+## editor (std/json only, so it builds for the browser too).
+
+import std/[json, tables]
+
+const
+  Toggles* = "toggles"
+  Lists* = "lists"
+  Knobs* = "knobs"
+  Actions* = "actions"
+  PartKinds* = [Toggles, Lists, Knobs, Actions]
+  DefaultToggle* = "on"        ## the first toggle's id: `<gear>.on`, as it always was
+  DefaultList* = "option"      ## a first list's id when nothing better fits
+  ReservedGearIds* = ["pedal", "doc", "sw1", "sw2", "sw3", "sw4", "sw5", "sw6", "sw7", "sw8",
+                      "sw9", "sw10", "exp1", "exp2", "enc", "push"]
+    ## Gear ids the pedal's own memories start with (`pedal.page`,
+    ## `<control>.pressed_on`), so no gear can have them.
+  KnobLo* = 0
+  KnobHi* = 127
+  MemoryLo* = -32767           ## a Memory number's widest range
+  MemoryHi* = 32767
+
+proc is_memory*(g: JsonNode): bool =
+  ## Gear that sends nothing: only remembered.
+  g != nil and g.kind == JObject and g{"memory"}.get_bool(false)
+
+proc parts*(g: JsonNode, kind: string): seq[JsonNode] =
+  if g == nil or g.kind != JObject: return
+  for p in g{kind}.get_elems:
+    if p.kind == JObject: result.add p
+
+proc part_id*(p: JsonNode): string = p{"id"}.get_str("")
+
+proc find_in*(g: JsonNode, kind, id: string): JsonNode =
+  ## The part of this kind with this id, or nil.
+  for p in g.parts(kind):
+    if p.part_id == id: return p
+
+proc part_kind*(g: JsonNode, id: string): string =
+  ## Which kind of part `id` is ("" if the gear has none).
+  for k in PartKinds:
+    if g.find_in(k, id) != nil: return k
+
+proc find_part*(g: JsonNode, id: string): JsonNode =
+  for k in PartKinds:
+    let p = g.find_in(k, id)
+    if p != nil: return p
+
+proc part_ids*(g: JsonNode): seq[string] =
+  for k in PartKinds:
+    for p in g.parts(k): result.add p.part_id
+
+proc has_part*(g: JsonNode, kind: string): bool = g.parts(kind).len > 0
+
+proc first_part*(g: JsonNode, kind: string): string =
+  ## The id of the gear's first part of this kind ("" if none).
+  let ps = g.parts(kind)
+  if ps.len > 0: ps[0].part_id else: ""
+
+proc unique_part_id*(g: JsonNode, base: string): string =
+  ## `base`, or `base_2`, `base_3` … : one no part of the gear has.
+  result = base
+  var n = 2
+  while g.find_part(result) != nil:
+    result = base & "_" & $n
+    inc n
+
+proc options*(list: JsonNode): seq[JsonNode] =
+  ## A list's options, in order.
+  if list == nil: return
+  for o in list{"options"}.get_elems:
+    if o.kind == JObject: result.add o
+
+proc option_ids*(list: JsonNode): seq[string] =
+  for o in list.options: result.add o{"id"}.get_str
+
+proc find_option*(list: JsonNode, id: string): JsonNode =
+  for o in list.options:
+    if o{"id"}.get_str == id: return o
+
+proc memory_name*(gear, part: string): string = gear & "." & part
+  ## The pedal's memory of a part, as the program and its stream name it.
+
+proc knob_lo*(k: JsonNode): int =
+  ## The lowest value a knob takes: its `min`, else 0.
+  k{"min"}.get_int(KnobLo)
+
+proc knob_hi*(k: JsonNode): int =
+  ## The highest value a knob takes: its `max`, else 127.
+  k{"max"}.get_int(KnobHi)
+
+proc ranged*(k: JsonNode): bool = k.knob_lo != KnobLo or k.knob_hi != KnobHi
+  ## A knob that says a range other than 0..127.
+
+proc part_name*(g: JsonNode, gid: string, p: JsonNode): string =
+  ## What the editor calls a part: its name, else its gear's (one part of a
+  ## kind usually has no name of its own).
+  let n = p{"name"}.get_str("")
+  if n != "": n else: g{"name"}.get_str(gid)
+
+const PartSteps = ["toggle", "turn", "pick", "next", "prev", "knob", "trigger"]
+  ## Steps that name a gear's part.
+
+proc old_keys*(doc: JsonNode): string =
+  ## What makes `doc` a document from before gear had parts ("" if nothing):
+  ## `state`, a gear's `on_off`, `options` or `start`, memory steps and reads
+  ## (`get`, `target`), and steps or reads naming gear without a `part`.
+  if doc == nil or doc.kind != JObject: return ""
+  if doc{"state"} != nil: return "it has memories as `state`"
+  for gid, g in doc{"gear"}.get_fields:
+    for k in ["on_off", "options", "start"]:
+      if g{k} != nil: return "gear '" & gid & "' has `" & k & "`"
+  for _, gr in doc{"groups"}.get_fields:
+    for _, s in gr{"sets"}.get_fields:
+      if s{"knobs"} != nil and s["knobs"].kind == JObject: return "a group sets knobs as `knobs`"
+      if s{"action"} != nil and s["action"].kind == JString: return "a group does an action as `action`"
+      if s{"value"} != nil: return "a group sets a memory's `value`"
+  for sn in doc{"snapshots"}.get_elems:
+    if sn{"state"} != nil: return "a snapshot lists memories as `state`"
+  proc walk(n: JsonNode): string =
+    if n == nil: return ""
+    case n.kind
+    of JObject:
+      if n{"op"} != nil:
+        if n{"target"} != nil: return "a step sets a memory with `target`"
+        if n["op"].get_str in PartSteps and n{"gear"} != nil and n{"part"} == nil:
+          return "a step names gear without its part"
+      else:
+        if n.len == 1 and n{"get"} != nil: return "a step reads a memory with `get`"
+        for k in ["on", "option", "knob"]:
+          if n{k} != nil and n[k].kind == JString and n{"part"} == nil and
+             (n.len == 1 or (k == "knob" and n{"id"} != nil)):
+            return "a read names gear without its part"
+        if n{"gear"} != nil and n{"knob"} != nil: return "a knob named as `knob`"
+      for k, v in n.pairs:
+        let r = walk(v)
+        if r != "": return r
+    of JArray:
+      for v in n:
+        let r = walk(v)
+        if r != "": return r
+    else: discard
+  for k, v in doc.pairs:
+    if k notin ["gear", "groups", "editor", "snapshots"]:
+      let r = walk(v)
+      if r != "": return r
+  walk(doc{"editor"}{"kept"})           # the switches a page keeps while one's shared
+
+const OldFormat* = "saved in an older format"
+  ## How refusing an old document begins (the editor says it to the user).

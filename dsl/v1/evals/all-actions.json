@@ -4,7 +4,7 @@
   {
    "comment": "a knob is unknown until sent",
    "check_state": {
-    "delay.knob.mix": -1,
+    "delay.mix": -1,
     "looper.option": "empty"
    }
   },
@@ -66,7 +66,7 @@
    "check_state": {
     "drive.on": false,
     "amp.option": "a",
-    "delay.knob.mix": 40
+    "delay.mix": 40
    }
   },
   {
@@ -130,7 +130,7 @@
     "cc ch1 cc30 77"
    ],
    "check_state": {
-    "delay.knob.mix": 77
+    "delay.mix": 77
    }
   },
   {

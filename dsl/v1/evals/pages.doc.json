@@ -1,20 +1,72 @@
-{ "icapn": 1, "name": "Pages",
+{
+  "icapn": 1,
+  "name": "Pages",
   "gear": {
-    "drive": { "name": "Drive", "channel": 1, "on_off": { "cc": 20 } },
-    "delay": { "name": "Delay", "channel": 1, "on_off": { "cc": 23 }, "knobs": [ { "id": "time", "name": "Time", "cc": 31 } ] },
-    "daw":   { "name": "DAW", "channel": 16, "actions": [ { "id": "rec", "name": "Record", "send": [ { "cc": 117, "value": 127 } ], "release": [ { "cc": 117, "value": 0 } ] } ] }
+    "drive": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 20}]},
+    "delay": {
+      "name": "Delay",
+      "channel": 1,
+      "toggles": [{"id": "on", "cc": 23}],
+      "knobs": [{"id": "time", "name": "Time", "cc": 31}]
+    },
+    "daw": {
+      "name": "DAW",
+      "channel": 16,
+      "actions": [
+        {
+          "id": "rec",
+          "name": "Record",
+          "send": [{"cc": 117, "value": 127}],
+          "release": [{"cc": 117, "value": 0}]
+        }
+      ]
+    }
   },
-  "pages": [ { "id": "main", "name": "Main" }, { "id": "fx", "name": "Effects" } ],
+  "pages": [{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}],
   "controls": [
-    { "kind": "switch", "index": 1, "page": "main", "label": "DRV", "on": { "press": [ { "op": "toggle", "gear": "drive" } ] },
-      "light": { "when": { "on": "drive" }, "colour": 1 } },
-    { "kind": "switch", "index": 1, "page": "fx", "label": "DLY", "on": { "press": [ { "op": "toggle", "gear": "delay" } ] },
-      "light": { "when": { "on": "delay" }, "colour": 6 } },
-    { "kind": "switch", "index": 2, "page": "main", "label": "REC", "on": { "press": [ { "op": "trigger", "gear": "daw", "action": "rec" } ] },
-      "light": { "while": "down", "colour": 1, "unlit": "off" } },
-    { "kind": "switch", "index": 3, "label": "FX", "on": { "press": [ { "op": "page", "to": "fx" } ] },
-      "light": { "when": { "on_page": "fx" }, "colour": 5, "unlit": "off" } },
-    { "kind": "switch", "index": 10, "label": "PAGE", "on": { "press": [ { "op": "page", "to": "next" } ] }, "light": 8 },
-    { "kind": "encoder", "turn": "page", "on": { "press": [ { "op": "page", "to": "prev" } ] } },
-    { "kind": "expression", "index": 1, "on": { "change": [ { "op": "knob", "gear": "delay", "knob": "time", "value": { "input": "position" } } ] } }
-  ] }
+    {
+      "kind": "switch",
+      "index": 1,
+      "page": "main",
+      "label": "DRV",
+      "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
+      "light": {"when": {"on": "drive", "part": "on"}, "colour": 1}
+    },
+    {
+      "kind": "switch",
+      "index": 1,
+      "page": "fx",
+      "label": "DLY",
+      "on": {"press": [{"op": "toggle", "gear": "delay", "part": "on"}]},
+      "light": {"when": {"on": "delay", "part": "on"}, "colour": 6}
+    },
+    {
+      "kind": "switch",
+      "index": 2,
+      "page": "main",
+      "label": "REC",
+      "on": {"press": [{"op": "trigger", "gear": "daw", "part": "rec"}]},
+      "light": {"while": "down", "colour": 1, "unlit": "off"}
+    },
+    {
+      "kind": "switch",
+      "index": 3,
+      "label": "FX",
+      "on": {"press": [{"op": "page", "to": "fx"}]},
+      "light": {"when": {"on_page": "fx"}, "colour": 5, "unlit": "off"}
+    },
+    {
+      "kind": "switch",
+      "index": 10,
+      "label": "PAGE",
+      "on": {"press": [{"op": "page", "to": "next"}]},
+      "light": 8
+    },
+    {"kind": "encoder", "turn": "page", "on": {"press": [{"op": "page", "to": "prev"}]}},
+    {
+      "kind": "expression",
+      "index": 1,
+      "on": {"change": [{"op": "knob", "gear": "delay", "part": "time", "value": {"input": "position"}}]}
+    }
+  ]
+}

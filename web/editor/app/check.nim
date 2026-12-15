@@ -40,7 +40,7 @@ proc pedal_upload*(doc: JsonNode): Upload =
 
 proc program_states*(bytes: seq[uint8]): seq[tuple[id: string, names: seq[string]]] =
   ## The program's memories by number, as the pedal's stream numbers them:
-  ## each one's id (`gear.on`, `gear.option`, `gear.knob.k`, ...) and, for
+  ## each one's id (`gear.part`: `drive.on`, `amp.option`, `amp.volume`, ...) and, for
   ## one with names (an option), its values' names.
   if bytes.len == 0: return
   var b = bytes

@@ -2,30 +2,84 @@
   "icapn": 1,
   "name": "Gear that follows, and on/off messages",
   "gear": {
-    "drive": {"name": "Drive", "channel": 2, "on_off": {"cc": 20, "on": 100, "off": 10}, "follows": true},
-    "looper": {"name": "Looper", "channel": 3,
-               "on_off": {"send_on": [{"note": 60}], "send_off": [{"note_off": 60}]}},
-    "chorus": {"name": "Chorus", "channel": 1,
-               "on_off": {"cc": 30, "send_on": [{"pc": 4}, {"cc": 7, "value": 90, "channel": 5}],
-                          "send_off": [{"pc": 5}]}},
-    "amp": {"name": "Amp", "channel": 4, "follows": true,
-            "options": {"send": "pc", "list": [{"id": "clean", "name": "Clean", "value": 1},
-                                               {"id": "lead", "name": "Lead", "value": 2}]},
-            "knobs": [{"id": "gain", "name": "Gain", "cc": 11}]},
-    "delay": {"name": "Delay", "channel": 6, "follows": true,
-              "options": {"send": {"cc": 50}, "list": [{"id": "short", "name": "Short", "value": 0},
-                                                       {"id": "long", "name": "Long", "value": 64}]}},
-    "wah": {"name": "Wah", "channel": 7, "on_off": {"cc": 40}}
+    "drive": {
+      "name": "Drive",
+      "channel": 2,
+      "follows": true,
+      "toggles": [{"id": "on", "cc": 20, "on": 100, "off": 10}]
+    },
+    "looper": {
+      "name": "Looper",
+      "channel": 3,
+      "toggles": [{"id": "on", "send_on": [{"note": 60}], "send_off": [{"note_off": 60}]}]
+    },
+    "chorus": {
+      "name": "Chorus",
+      "channel": 1,
+      "toggles": [
+        {
+          "id": "on",
+          "cc": 30,
+          "send_on": [{"pc": 4}, {"cc": 7, "value": 90, "channel": 5}],
+          "send_off": [{"pc": 5}]
+        }
+      ]
+    },
+    "amp": {
+      "name": "Amp",
+      "channel": 4,
+      "follows": true,
+      "lists": [
+        {
+          "id": "option",
+          "send": "pc",
+          "options": [{"id": "clean", "name": "Clean", "value": 1}, {"id": "lead", "name": "Lead", "value": 2}]
+        }
+      ],
+      "knobs": [{"id": "gain", "name": "Gain", "cc": 11}]
+    },
+    "delay": {
+      "name": "Delay",
+      "channel": 6,
+      "follows": true,
+      "lists": [
+        {
+          "id": "option",
+          "send": {"cc": 50},
+          "options": [{"id": "short", "name": "Short", "value": 0}, {"id": "long", "name": "Long", "value": 64}]
+        }
+      ]
+    },
+    "wah": {"name": "Wah", "channel": 7, "toggles": [{"id": "on", "cc": 40}]}
   },
   "controls": [
-    {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive"}]},
-     "light": {"when": {"on": "drive"}, "colour": 1}},
-    {"kind": "switch", "index": 2, "on": {"press": [{"op": "turn", "gear": "looper", "on": true}],
-                                          "release": [{"op": "turn", "gear": "looper", "on": false}]}},
-    {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "chorus"}]}},
-    {"kind": "switch", "index": 4, "on": {"press": [{"op": "pick", "gear": "amp", "option": "lead"}]}},
-    {"kind": "encoder", "turn": "scroll",
-     "on": {"press": [{"op": "turn", "gear": "wah", "on": true}],
-            "release": [{"op": "turn", "gear": "wah", "on": false}]}}
+    {
+      "kind": "switch",
+      "index": 1,
+      "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
+      "light": {"when": {"on": "drive", "part": "on"}, "colour": 1}
+    },
+    {
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [{"op": "turn", "gear": "looper", "part": "on", "on": true}],
+        "release": [{"op": "turn", "gear": "looper", "part": "on", "on": false}]
+      }
+    },
+    {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "chorus", "part": "on"}]}},
+    {
+      "kind": "switch",
+      "index": 4,
+      "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}]}
+    },
+    {
+      "kind": "encoder",
+      "turn": "scroll",
+      "on": {
+        "press": [{"op": "turn", "gear": "wah", "part": "on", "on": true}],
+        "release": [{"op": "turn", "gear": "wah", "part": "on", "on": false}]
+      }
+    }
   ]
 }

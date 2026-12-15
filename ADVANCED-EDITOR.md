@@ -208,40 +208,54 @@ ordinary steps, which can then be seen and edited like any others.
 - **Undo these when let go** sits under When pressed and under each When held
   list. It writes reverse steps into When let go, last first:
   - turning on and off flip back;
-  - an option, a knob, the page or a group's settings are kept in a memory
-    just before the step (made and named for it, e.g. "Amp before pressed"),
-    then put back;
+  - an option, a knob, the page or a group's settings are kept just before
+    the step in a part of the "Kept" Memory (made and named for it, e.g.
+    "Amp before pressed"), then put back;
   - for a When held list, the undo steps go inside "if it's been held at
     least N".
   - If, Depending on, lights and timers are left out. A notice says how many
     steps were written and how many were left out.
 - **Steps:**
   - "Pick an option";
-  - "Set a knob or number" sets from a number, "step by ±n", another knob, a
-    number memory, or (in a When it hears list) the note, velocity or channel
+  - "Set a knob or number" sets from a number, "step by ±n", another knob or
+    a Memory's number, or (in a When it hears list) the note, velocity or channel
     heard, each optionally "scaled to lo–hi";
   - "Set a light": which switch, a palette colour (swatches at the step's
     brightness, ringed at full), off, or a colour by number, and how bright;
   - "Clear lights": all, or one switch's;
   - "Start a timer" / "Stop a timer", with "+ New timer" in the list.
 
-  Turn on and off, Pick an option, Next / Previous and Set all take gear or a
-  memory, picked on the left.
+  Turn on and off, Pick an option, Next / Previous and Set all take gear (a
+  Memory too), picked on the left, then which of its parts when it has two
+  or more of the kind (knobs and actions: always).
 - **Conditions:**
-  - gear or a memory is on or off;
-  - an option or a list memory's value is…;
-  - a knob or number memory is at least…;
+  - gear or a Memory is on or off (a Memory: yes or no);
+  - an option is… (a Memory's list too);
+  - a knob or a Memory's number is at least…;
   - a group;
   - a page;
   - in a switch's own lists, "it's been held at least" (the hold time, or a
     time of its own: the `{"held"}` condition, timer-based).
 
-  Depending on takes gear's options, a list memory's values, or the page.
-- **Memories** have their own row on the left, under Gear. They're lighter
-  than gear (dashed outlines) because they send nothing. Each is yes or no, a
-  list of named values, or a number from–to, with a start value. Its panel
-  lists what uses it. Groups can set memories ("Choose gear and memories…").
-  They're stored as the document's `state` (SCHEMA-V1 §4).
+  Depending on takes a list (gear's or a Memory's), or the page.
+- **Memories** are gear that sends nothing (`"memory": true`, SCHEMA-V1 §4),
+  among the gear with a dashed outline. "+ Gear" offers Gear or A Memory;
+  a gear's panel can turn it into the other ("It is"). A Memory keeps any
+  number of "Yes or no", "One of a list" (named options) and "A number"
+  (from–to), each with a start. Groups set them as they set gear.
+
+**Built (2026-12-15): gear's parts.** A gear has any number of toggles ("On
+and off"), lists ("Options"), knobs and actions; a part has a name of its
+own once there are two of its kind. The chip shows an LED per toggle, a
+display per list (named with two or more), the knobs; a Memory's numbers as
+values. The panel has a section per kind, each part in a box with its name
+and ✕ when there are two or more; one toggle or one list looks as it always
+did. Knobs have a range (From, To; 0..127 on gear), which the encoder and an
+expression pedal use unless they set one of their own inside it. A group
+sets each part, or leaves it ("Leave"). Templates include Overloud TH-U, with
+its default MIDI: presets by PC (the first bank's, 1–8), scenes A–D on CCs
+20–23, eight effects on CCs 33–40, the volume pedal and output level, and
+preset, bank and looper actions.
 - **Pedal settings** has:
   - the rig's hold time;
   - "The rig's own steps": When the pedal starts, When anything is touched,

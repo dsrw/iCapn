@@ -4,148 +4,40 @@
   "gear": {
     "mode": {
       "name": "Loop mode",
-      "channel": 1,
-      "options": {
-        "list": [
-          {
-            "id": "off",
-            "name": "Off"
-          },
-          {
-            "id": "orange",
-            "name": "Orange"
-          },
-          {
-            "id": "blue",
-            "name": "Blue"
-          }
-        ]
-      }
+      "memory": true,
+      "lists": [
+        {
+          "id": "option",
+          "options": [{"id": "off", "name": "Off"}, {"id": "orange", "name": "Orange"}, {"id": "blue", "name": "Blue"}]
+        }
+      ]
     },
-    "delay": {
-      "name": "Delay",
-      "channel": 1,
-      "on_off": {
-        "cc": 30
-      }
-    },
-    "reverb": {
-      "name": "Reverb",
-      "channel": 1,
-      "on_off": {
-        "cc": 31
-      }
-    },
-    "chorus": {
-      "name": "Chorus",
-      "channel": 1,
-      "on_off": {
-        "cc": 32
-      }
-    },
-    "drive": {
-      "name": "Drive",
-      "channel": 1,
-      "on_off": {
-        "cc": 33
-      }
-    },
-    "freeze": {
-      "name": "Freeze",
-      "channel": 1,
-      "on_off": {
-        "cc": 34
-      }
-    },
-    "octave": {
-      "name": "Octave",
-      "channel": 1,
-      "on_off": {
-        "cc": 35
-      }
-    }
+    "delay": {"name": "Delay", "channel": 1, "toggles": [{"id": "on", "cc": 30}]},
+    "reverb": {"name": "Reverb", "channel": 1, "toggles": [{"id": "on", "cc": 31}]},
+    "chorus": {"name": "Chorus", "channel": 1, "toggles": [{"id": "on", "cc": 32}]},
+    "drive": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 33}]},
+    "freeze": {"name": "Freeze", "channel": 1, "toggles": [{"id": "on", "cc": 34}]},
+    "octave": {"name": "Octave", "channel": 1, "toggles": [{"id": "on", "cc": 35}]}
   },
   "groups": {
     "orange_on": {
       "name": "Orange on",
-      "sets": {
-        "delay": {
-          "on": true
-        },
-        "reverb": {
-          "on": true
-        },
-        "freeze": {
-          "on": true
-        },
-        "octave": {
-          "on": true
-        }
-      }
+      "sets": {"delay": {"on": true}, "reverb": {"on": true}, "freeze": {"on": true}, "octave": {"on": true}}
     },
-    "orange_off": {
-      "name": "Orange off",
-      "sets": {
-        "delay": {
-          "on": false
-        },
-        "reverb": {
-          "on": false
-        }
-      }
-    },
+    "orange_off": {"name": "Orange off", "sets": {"delay": {"on": false}, "reverb": {"on": false}}},
     "blue_on": {
       "name": "Blue on",
-      "sets": {
-        "chorus": {
-          "on": true
-        },
-        "drive": {
-          "on": true
-        },
-        "freeze": {
-          "on": true
-        },
-        "octave": {
-          "on": true
-        }
-      }
+      "sets": {"chorus": {"on": true}, "drive": {"on": true}, "freeze": {"on": true}, "octave": {"on": true}}
     },
-    "blue_off": {
-      "name": "Blue off",
-      "sets": {
-        "chorus": {
-          "on": false
-        },
-        "drive": {
-          "on": false
-        }
-      }
-    }
+    "blue_off": {"name": "Blue off", "sets": {"chorus": {"on": false}, "drive": {"on": false}}}
   },
   "controls": [
     {
       "kind": "switch",
       "index": 5,
       "label": "LOOP",
-      "on": {
-        "press": [
-          {
-            "op": "next",
-            "gear": "mode"
-          }
-        ]
-      },
-      "light": {
-        "by": {
-          "option": "mode"
-        },
-        "colours": {
-          "off": "off",
-          "orange": 2,
-          "blue": 6
-        }
-      }
+      "on": {"press": [{"op": "next", "gear": "mode", "part": "option"}]},
+      "light": {"by": {"option": "mode", "part": "option"}, "colours": {"off": "off", "orange": 2, "blue": 6}}
     },
     {
       "kind": "switch",
@@ -155,48 +47,22 @@
         "press": [
           {
             "op": "match",
-            "value": {
-              "option": "mode"
-            },
+            "value": {"option": "mode", "part": "option"},
             "cases": {
               "orange": [
                 {
                   "op": "if",
-                  "cond": {
-                    "group": "orange_on"
-                  },
-                  "then": [
-                    {
-                      "op": "apply",
-                      "group": "orange_off"
-                    }
-                  ],
-                  "else": [
-                    {
-                      "op": "apply",
-                      "group": "orange_on"
-                    }
-                  ]
+                  "cond": {"group": "orange_on"},
+                  "then": [{"op": "apply", "group": "orange_off"}],
+                  "else": [{"op": "apply", "group": "orange_on"}]
                 }
               ],
               "blue": [
                 {
                   "op": "if",
-                  "cond": {
-                    "group": "blue_on"
-                  },
-                  "then": [
-                    {
-                      "op": "apply",
-                      "group": "blue_off"
-                    }
-                  ],
-                  "else": [
-                    {
-                      "op": "apply",
-                      "group": "blue_on"
-                    }
-                  ]
+                  "cond": {"group": "blue_on"},
+                  "then": [{"op": "apply", "group": "blue_off"}],
+                  "else": [{"op": "apply", "group": "blue_on"}]
                 }
               ]
             }
@@ -204,22 +70,10 @@
         ]
       },
       "light": {
-        "by": {
-          "option": "mode"
-        },
+        "by": {"option": "mode", "part": "option"},
         "colours": {
-          "orange": {
-            "when": {
-              "group": "orange_on"
-            },
-            "colour": 2
-          },
-          "blue": {
-            "when": {
-              "group": "blue_on"
-            },
-            "colour": 6
-          }
+          "orange": {"when": {"group": "orange_on"}, "colour": 2},
+          "blue": {"when": {"group": "blue_on"}, "colour": 6}
         }
       }
     }

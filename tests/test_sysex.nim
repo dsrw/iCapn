@@ -461,15 +461,15 @@ suite "sysex uploads on core0 (host HAL)":
     ## standard switch for the drive and a delay mix on expression pedal 1.
     let doc = std_json.parse_json("""{"icapn": 1,
       "gear": {"dly": {"name": "Delay", "channel": 2, "knobs": [{"id": "mix", "name": "Mix", "cc": 30}]},
-               "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+               "drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 21}]}},
       "groups": {"verse": {"name": "Verse", "show": true, "sets": {"drv": {"on": false}}},
                  "chorus": {"name": "Chorus", "show": true, "sets": {"drv": {"on": true}}}},
       "pages": [{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}],
       "controls": [
-        {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]}},
+        {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}},
         {"kind": "encoder", "turn": "page"},
         {"kind": "expression", "index": 1, "on": {"change": [
-          {"op": "knob", "gear": "dly", "knob": "mix", "value": {"input": "position"}}]}}]}""")
+          {"op": "knob", "gear": "dly", "part": "mix", "value": {"input": "position"}}]}}]}""")
     let base = default_config()
     let sp = document.split(doc, std_json.parse_json(controls_to_json(base)))
     let sys = system_for(std_json.parse_json(system_to_json(base.system)), doc, sp)

@@ -1,19 +1,34 @@
 {
   "icapn": 1,
   "name": "MIDI lightshow: notes from a keyboard light the switches, low notes left, high notes right",
-  "gear": {
-    "drive": {"name": "Drive", "channel": 1, "on_off": {"cc": 30}}
-  },
+  "gear": {"drive": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 30}]}},
   "timers": [{"id": "fade", "name": "Fade", "ms": 150, "do": [{"op": "clear_lights"}]}],
   "on_midi": [
-    {"event": "note", "cases": [{"do": [
-      {"op": "light", "switch": {"scale": [{"input": "number"}, 1, 10]},
-       "colour": {"palette": {"input": "number"}}, "level": {"scale": [{"input": "value"}, 0, 100]}},
-      {"op": "start", "timer": "fade"}]}]}
+    {
+      "event": "note",
+      "cases": [
+        {
+          "do": [
+            {
+              "op": "light",
+              "switch": {"scale": [{"input": "number"}, 1, 10]},
+              "colour": {"palette": {"input": "number"}},
+              "level": {"scale": [{"input": "value"}, 0, 100]}
+            },
+            {"op": "start", "timer": "fade"}
+          ]
+        }
+      ]
+    }
   ],
   "controls": [
-    {"kind": "switch", "index": 1, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drive"}]},
-     "light": {"when": {"on": "drive"}, "colour": 4}},
+    {
+      "kind": "switch",
+      "index": 1,
+      "label": "DRV",
+      "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
+      "light": {"when": {"on": "drive", "part": "on"}, "colour": 4}
+    },
     {"kind": "switch", "index": 5},
     {"kind": "switch", "index": 10}
   ]

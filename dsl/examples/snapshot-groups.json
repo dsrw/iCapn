@@ -2,89 +2,34 @@
   "icapn": 1,
   "name": "Snapshot groups",
   "gear": {
-    "champ": {
-      "name": "Champ",
-      "channel": 1,
-      "on_off": {
-        "cc": 50
-      }
-    },
-    "plexi": {
-      "name": "Plexi",
-      "channel": 1,
-      "on_off": {
-        "cc": 51
-      }
-    },
+    "champ": {"name": "Champ", "channel": 1, "toggles": [{"id": "on", "cc": 50}]},
+    "plexi": {"name": "Plexi", "channel": 1, "toggles": [{"id": "on", "cc": 51}]},
     "amp": {
       "name": "Amp",
       "channel": 1,
-      "options": {
-        "list": [
-          {
-            "id": "champ",
-            "name": "Champ",
-            "turns_on": "champ"
-          },
-          {
-            "id": "plexi",
-            "name": "Plexi",
-            "turns_on": "plexi"
-          }
-        ]
-      }
+      "lists": [
+        {
+          "id": "option",
+          "options": [
+            {"id": "champ", "name": "Champ", "turns_on": {"gear": "champ", "part": "on"}},
+            {"id": "plexi", "name": "Plexi", "turns_on": {"gear": "plexi", "part": "on"}}
+          ]
+        }
+      ]
     },
-    "ts": {
-      "name": "Tube screamer",
-      "channel": 1,
-      "on_off": {
-        "cc": 70
-      }
-    },
-    "delay": {
-      "name": "Delay",
-      "channel": 1,
-      "on_off": {
-        "cc": 71
-      }
-    },
-    "reverb": {
-      "name": "Reverb",
-      "channel": 1,
-      "on_off": {
-        "cc": 72
-      }
-    }
+    "ts": {"name": "Tube screamer", "channel": 1, "toggles": [{"id": "on", "cc": 70}]},
+    "delay": {"name": "Delay", "channel": 1, "toggles": [{"id": "on", "cc": 71}]},
+    "reverb": {"name": "Reverb", "channel": 1, "toggles": [{"id": "on", "cc": 72}]}
   },
   "groups": {
     "verse": {
       "name": "Verse",
-      "sets": {
-        "amp": {
-          "option": "champ"
-        },
-        "ts": {
-          "on": false
-        },
-        "delay": {
-          "on": true
-        }
-      },
+      "sets": {"amp": {"option": "champ"}, "ts": {"on": false}, "delay": {"on": true}},
       "show": true
     },
     "chorus": {
       "name": "Chorus",
-      "sets": {
-        "amp": {
-          "option": "plexi"
-        },
-        "ts": {
-          "on": true
-        },
-        "delay": {
-          "on": false
-        }
-      },
+      "sets": {"amp": {"option": "plexi"}, "ts": {"on": true}, "delay": {"on": false}},
       "show": true
     }
   },
@@ -93,75 +38,29 @@
       "kind": "switch",
       "index": 1,
       "label": "VRS",
-      "on": {
-        "press": [
-          {
-            "op": "apply",
-            "group": "verse"
-          }
-        ]
-      },
-      "light": {
-        "when": {
-          "group": "verse"
-        },
-        "colour": 4
-      }
+      "on": {"press": [{"op": "apply", "group": "verse"}]},
+      "light": {"when": {"group": "verse"}, "colour": 4}
     },
     {
       "kind": "switch",
       "index": 2,
       "label": "CHO",
-      "on": {
-        "press": [
-          {
-            "op": "apply",
-            "group": "chorus"
-          }
-        ]
-      },
-      "light": {
-        "when": {
-          "group": "chorus"
-        },
-        "colour": 4
-      }
+      "on": {"press": [{"op": "apply", "group": "chorus"}]},
+      "light": {"when": {"group": "chorus"}, "colour": 4}
     },
     {
       "kind": "switch",
       "index": 3,
       "label": "NEXT",
-      "on": {
-        "press": [
-          {
-            "op": "cycle",
-            "groups": [
-              "verse",
-              "chorus"
-            ]
-          }
-        ]
-      },
+      "on": {"press": [{"op": "cycle", "groups": ["verse", "chorus"]}]},
       "light": 3
     },
     {
       "kind": "switch",
       "index": 4,
       "label": "VRB",
-      "on": {
-        "press": [
-          {
-            "op": "toggle",
-            "gear": "reverb"
-          }
-        ]
-      },
-      "light": {
-        "when": {
-          "on": "reverb"
-        },
-        "colour": 6
-      }
+      "on": {"press": [{"op": "toggle", "gear": "reverb", "part": "on"}]},
+      "light": {"when": {"on": "reverb", "part": "on"}, "colour": 6}
     }
   ]
 }

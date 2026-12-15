@@ -7,26 +7,29 @@ window.ICAPN_EXAMPLES = {
    "amp": {
     "name": "Amp",
     "channel": 1,
-    "options": {
-     "send": "pc",
-     "list": [
-      {
-       "id": "clean",
-       "name": "Clean",
-       "value": 0
-      },
-      {
-       "id": "crunch",
-       "name": "Crunch",
-       "value": 1
-      },
-      {
-       "id": "lead",
-       "name": "Lead",
-       "value": 2
-      }
-     ]
-    },
+    "lists": [
+     {
+      "id": "option",
+      "send": "pc",
+      "options": [
+       {
+        "id": "clean",
+        "name": "Clean",
+        "value": 0
+       },
+       {
+        "id": "crunch",
+        "name": "Crunch",
+        "value": 1
+       },
+       {
+        "id": "lead",
+        "name": "Lead",
+        "value": 2
+       }
+      ]
+     }
+    ],
     "knobs": [
      {
       "id": "volume",
@@ -38,9 +41,12 @@ window.ICAPN_EXAMPLES = {
    "drive": {
     "name": "Drive",
     "channel": 1,
-    "on_off": {
-     "cc": 20
-    },
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 20
+     }
+    ],
     "knobs": [
      {
       "id": "gain",
@@ -57,16 +63,22 @@ window.ICAPN_EXAMPLES = {
    "boost": {
     "name": "Boost",
     "channel": 1,
-    "on_off": {
-     "cc": 21
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 21
+     }
+    ]
    },
    "chorus": {
     "name": "Chorus",
     "channel": 1,
-    "on_off": {
-     "cc": 22
-    },
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 22
+     }
+    ],
     "knobs": [
      {
       "id": "rate",
@@ -78,31 +90,37 @@ window.ICAPN_EXAMPLES = {
    "delay": {
     "name": "Delay",
     "channel": 1,
-    "on_off": {
-     "cc": 23
-    },
-    "options": {
-     "send": {
-      "cc": 50
-     },
-     "list": [
-      {
-       "id": "digital",
-       "name": "Digital",
-       "value": 0
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 23
+     }
+    ],
+    "lists": [
+     {
+      "id": "option",
+      "send": {
+       "cc": 50
       },
-      {
-       "id": "tape",
-       "name": "Tape",
-       "value": 1
-      },
-      {
-       "id": "analog",
-       "name": "Analog",
-       "value": 2
-      }
-     ]
-    },
+      "options": [
+       {
+        "id": "digital",
+        "name": "Digital",
+        "value": 0
+       },
+       {
+        "id": "tape",
+        "name": "Tape",
+        "value": 1
+       },
+       {
+        "id": "analog",
+        "name": "Analog",
+        "value": 2
+       }
+      ]
+     }
+    ],
     "knobs": [
      {
       "id": "mix",
@@ -131,43 +149,47 @@ window.ICAPN_EXAMPLES = {
    "reverb": {
     "name": "Reverb",
     "channel": 1,
-    "on_off": {
-     "cc": 24
-    },
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 24,
+      "start": true
+     }
+    ],
     "knobs": [
      {
       "id": "mix",
       "name": "Mix",
       "cc": 32
      }
-    ],
-    "start": {
-     "on": true
-    }
+    ]
    },
    "keys": {
     "name": "Keys",
     "channel": 3,
-    "options": {
-     "send": "pc",
-     "list": [
-      {
-       "id": "piano",
-       "name": "Piano",
-       "value": 0
-      },
-      {
-       "id": "pad",
-       "name": "Pad",
-       "value": 4
-      },
-      {
-       "id": "strings",
-       "name": "Strings",
-       "value": 9
-      }
-     ]
-    }
+    "lists": [
+     {
+      "id": "option",
+      "send": "pc",
+      "options": [
+       {
+        "id": "piano",
+        "name": "Piano",
+        "value": 0
+       },
+       {
+        "id": "pad",
+        "name": "Pad",
+        "value": 4
+       },
+       {
+        "id": "strings",
+        "name": "Strings",
+        "value": 9
+       }
+      ]
+     }
+    ]
    },
    "daw": {
     "name": "DAW",
@@ -257,8 +279,8 @@ window.ICAPN_EXAMPLES = {
       "on": false
      },
      "delay": {
-      "on": true,
-      "option": "tape"
+      "option": "tape",
+      "on": true
      },
      "keys": {
       "option": "strings"
@@ -271,9 +293,7 @@ window.ICAPN_EXAMPLES = {
     "sets": {
      "amp": {
       "option": "lead",
-      "knobs": {
-       "volume": 120
-      }
+      "volume": 120
      },
      "drive": {
       "on": true
@@ -285,8 +305,8 @@ window.ICAPN_EXAMPLES = {
       "on": false
      },
      "delay": {
-      "on": true,
-      "option": "digital"
+      "option": "digital",
+      "on": true
      }
     },
     "show": true
@@ -316,13 +336,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "drive"
+       "gear": "drive",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "drive"
+      "on": "drive",
+      "part": "on"
      },
      "colour": 3,
      "unlit": {
@@ -339,13 +361,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "boost"
+       "gear": "boost",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "boost"
+      "on": "boost",
+      "part": "on"
      },
      "colour": 2,
      "unlit": {
@@ -362,13 +386,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "chorus"
+       "gear": "chorus",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "chorus"
+      "on": "chorus",
+      "part": "on"
      },
      "colour": 7
     }
@@ -382,13 +408,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "delay"
+       "gear": "delay",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "delay"
+      "on": "delay",
+      "part": "on"
      },
      "colour": 6
     }
@@ -402,13 +430,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "reverb"
+       "gear": "reverb",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "reverb"
+      "on": "reverb",
+      "part": "on"
      },
      "colour": 8,
      "unlit": "off"
@@ -521,13 +551,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "delay"
+       "gear": "delay",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "delay"
+      "on": "delay",
+      "part": "on"
      },
      "colour": 6
     }
@@ -541,13 +573,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "next",
-       "gear": "delay"
+       "gear": "delay",
+       "part": "option"
       }
      ]
     },
     "light": {
      "by": {
-      "option": "delay"
+      "option": "delay",
+      "part": "option"
      },
      "colours": {
       "digital": 6,
@@ -566,7 +600,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "trigger",
        "gear": "delay",
-       "action": "tap"
+       "part": "tap"
       }
      ]
     },
@@ -584,13 +618,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "chorus"
+       "gear": "chorus",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "chorus"
+      "on": "chorus",
+      "part": "on"
      },
      "colour": 7
     }
@@ -604,13 +640,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "reverb"
+       "gear": "reverb",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "reverb"
+      "on": "reverb",
+      "part": "on"
      },
      "colour": 8,
      "unlit": "off"
@@ -626,7 +664,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "knob",
        "gear": "delay",
-       "knob": "mix",
+       "part": "mix",
        "value": 64
       }
      ]
@@ -636,7 +674,7 @@ window.ICAPN_EXAMPLES = {
       "eq": [
        {
         "knob": "delay",
-        "id": "mix"
+        "part": "mix"
        },
        64
       ]
@@ -654,6 +692,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "pick",
        "gear": "keys",
+       "part": "option",
        "option": "piano"
       }
      ]
@@ -662,7 +701,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "eq": [
        {
-        "option": "keys"
+        "option": "keys",
+        "part": "option"
        },
        "piano"
       ]
@@ -680,6 +720,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "pick",
        "gear": "keys",
+       "part": "option",
        "option": "pad"
       }
      ]
@@ -688,7 +729,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "eq": [
        {
-        "option": "keys"
+        "option": "keys",
+        "part": "option"
        },
        "pad"
       ]
@@ -706,6 +748,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "pick",
        "gear": "keys",
+       "part": "option",
        "option": "strings"
       }
      ]
@@ -714,7 +757,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "eq": [
        {
-        "option": "keys"
+        "option": "keys",
+        "part": "option"
        },
        "strings"
       ]
@@ -732,7 +776,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "trigger",
        "gear": "daw",
-       "action": "play"
+       "part": "play"
       }
      ]
     },
@@ -751,7 +795,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "trigger",
        "gear": "daw",
-       "action": "stop"
+       "part": "stop"
       }
      ]
     },
@@ -770,7 +814,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "trigger",
        "gear": "daw",
-       "action": "rec"
+       "part": "rec"
       }
      ]
     },
@@ -789,7 +833,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "trigger",
        "gear": "daw",
-       "action": "marker"
+       "part": "marker"
       }
      ]
     },
@@ -817,14 +861,14 @@ window.ICAPN_EXAMPLES = {
     "turn": "midi",
     "knob": {
      "gear": "delay",
-     "knob": "time"
+     "part": "time"
     },
     "on": {
      "press": [
       {
        "op": "trigger",
        "gear": "delay",
-       "action": "tap"
+       "part": "tap"
       }
      ]
     }
@@ -837,7 +881,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "knob",
        "gear": "amp",
-       "knob": "volume",
+       "part": "volume",
        "value": {
         "input": "position"
        }
@@ -853,7 +897,7 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "knob",
        "gear": "delay",
-       "knob": "mix",
+       "part": "mix",
        "value": {
         "input": "position"
        }
@@ -869,244 +913,212 @@ window.ICAPN_EXAMPLES = {
  "demo-pedal": {
   "icapn": 1,
   "name": "Helix demo",
-  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). Bypass/params on ch2 per Helix convention. Colours are palette indices.",
+  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). One gear, the Helix on ch2: a toggle per block, its amp choice a list, each block's knobs. Colours are palette indices.",
   "gear": {
-   "reverb": {
-    "name": "Reverb",
+   "helix": {
+    "name": "Helix",
     "channel": 2,
-    "on_off": {
-     "cc": 40
-    },
+    "toggles": [
+     {
+      "id": "reverb",
+      "name": "Reverb",
+      "cc": 40
+     },
+     {
+      "id": "tremolo",
+      "name": "Tremolo",
+      "cc": 41
+     },
+     {
+      "id": "tube_screamer",
+      "name": "Tube Screamer",
+      "cc": 42
+     },
+     {
+      "id": "big_muff",
+      "name": "Big Muff",
+      "cc": 43
+     },
+     {
+      "id": "flanger",
+      "name": "Flanger",
+      "cc": 44
+     },
+     {
+      "id": "delay",
+      "name": "Delay",
+      "cc": 45
+     },
+     {
+      "id": "amp_champ",
+      "name": "Fender Champ",
+      "cc": 50
+     },
+     {
+      "id": "amp_jcm800",
+      "name": "JCM800",
+      "cc": 51
+     },
+     {
+      "id": "wah",
+      "name": "Wah",
+      "cc": 48
+     }
+    ],
+    "lists": [
+     {
+      "id": "amp",
+      "name": "Amp",
+      "options": [
+       {
+        "id": "champ",
+        "name": "Champ",
+        "turns_on": {
+         "gear": "helix",
+         "part": "amp_champ"
+        }
+       },
+       {
+        "id": "jcm800",
+        "name": "JCM800",
+        "turns_on": {
+         "gear": "helix",
+         "part": "amp_jcm800"
+        }
+       }
+      ]
+     }
+    ],
     "knobs": [
      {
-      "id": "mix",
+      "id": "reverb_mix",
       "name": "Mix",
       "cc": 70
      },
      {
-      "id": "decay",
+      "id": "reverb_decay",
       "name": "Decay",
       "cc": 71
      },
      {
-      "id": "tone",
+      "id": "reverb_tone",
       "name": "Tone",
       "cc": 72
-     }
-    ]
-   },
-   "tremolo": {
-    "name": "Tremolo",
-    "channel": 2,
-    "on_off": {
-     "cc": 41
-    },
-    "knobs": [
+     },
      {
-      "id": "rate",
+      "id": "tremolo_rate",
       "name": "Rate",
       "cc": 73
      },
      {
-      "id": "depth",
+      "id": "tremolo_depth",
       "name": "Depth",
       "cc": 74
-     }
-    ]
-   },
-   "tube_screamer": {
-    "name": "Tube Screamer",
-    "channel": 2,
-    "on_off": {
-     "cc": 42
-    },
-    "knobs": [
+     },
      {
-      "id": "drive",
+      "id": "tube_screamer_drive",
       "name": "Drive",
       "cc": 75
      },
      {
-      "id": "tone",
+      "id": "tube_screamer_tone",
       "name": "Tone",
       "cc": 76
      },
      {
-      "id": "level",
+      "id": "tube_screamer_level",
       "name": "Level",
       "cc": 77
-     }
-    ]
-   },
-   "big_muff": {
-    "name": "Big Muff",
-    "channel": 2,
-    "on_off": {
-     "cc": 43
-    },
-    "knobs": [
+     },
      {
-      "id": "sustain",
+      "id": "big_muff_sustain",
       "name": "Sustain",
       "cc": 78
      },
      {
-      "id": "tone",
+      "id": "big_muff_tone",
       "name": "Tone",
       "cc": 79
      },
      {
-      "id": "volume",
+      "id": "big_muff_volume",
       "name": "Volume",
       "cc": 80
-     }
-    ]
-   },
-   "flanger": {
-    "name": "Flanger",
-    "channel": 2,
-    "on_off": {
-     "cc": 44
-    },
-    "knobs": [
+     },
      {
-      "id": "rate",
+      "id": "flanger_rate",
       "name": "Rate",
       "cc": 81
      },
      {
-      "id": "depth",
+      "id": "flanger_depth",
       "name": "Depth",
       "cc": 82
      },
      {
-      "id": "feedback",
+      "id": "flanger_feedback",
       "name": "Feedback",
       "cc": 83
-     }
-    ]
-   },
-   "delay": {
-    "name": "Delay",
-    "channel": 2,
-    "on_off": {
-     "cc": 45
-    },
-    "knobs": [
+     },
      {
-      "id": "time",
+      "id": "delay_time",
       "name": "Time",
       "cc": 84
      },
      {
-      "id": "mix",
+      "id": "delay_mix",
       "name": "Mix",
       "cc": 85
      },
      {
-      "id": "feedback",
+      "id": "delay_feedback",
       "name": "Feedback",
       "cc": 86
-     }
-    ]
-   },
-   "amp_champ": {
-    "name": "Fender Champ",
-    "channel": 2,
-    "on_off": {
-     "cc": 50
-    },
-    "knobs": [
+     },
      {
-      "id": "gain",
+      "id": "amp_champ_gain",
       "name": "Gain",
       "cc": 90
      },
      {
-      "id": "volume",
+      "id": "amp_champ_volume",
       "name": "Volume",
       "cc": 91
-     }
-    ]
-   },
-   "amp_jcm800": {
-    "name": "JCM800",
-    "channel": 2,
-    "on_off": {
-     "cc": 51
-    },
-    "knobs": [
+     },
      {
-      "id": "gain",
+      "id": "amp_jcm800_gain",
       "name": "Gain",
       "cc": 92
      },
      {
-      "id": "presence",
+      "id": "amp_jcm800_presence",
       "name": "Presence",
       "cc": 93
      },
      {
-      "id": "master",
+      "id": "amp_jcm800_master",
       "name": "Master",
       "cc": 94
-     }
-    ]
-   },
-   "wah": {
-    "name": "Wah",
-    "channel": 2,
-    "on_off": {
-     "cc": 48
-    },
-    "knobs": [
+     },
      {
-      "id": "position",
+      "id": "wah_position",
       "name": "Position",
       "cc": 1
      }
     ]
-   },
-   "amp": {
-    "name": "Amp",
-    "channel": 2,
-    "options": {
-     "list": [
-      {
-       "id": "champ",
-       "name": "Champ",
-       "turns_on": "amp_champ"
-      },
-      {
-       "id": "jcm800",
-       "name": "JCM800",
-       "turns_on": "amp_jcm800"
-      }
-     ]
-    }
    }
   },
   "groups": {
    "clear": {
     "name": "Clean",
     "sets": {
-     "amp": {
-      "option": "champ"
-     },
-     "reverb": {
-      "on": true
-     },
-     "tube_screamer": {
-      "on": false
-     },
-     "delay": {
-      "on": false
-     },
-     "flanger": {
-      "on": false
-     },
-     "big_muff": {
-      "on": false
+     "helix": {
+      "amp": "champ",
+      "reverb": true,
+      "tube_screamer": false,
+      "delay": false,
+      "flanger": false,
+      "big_muff": false
      }
     },
     "show": true
@@ -1114,23 +1126,13 @@ window.ICAPN_EXAMPLES = {
    "blue": {
     "name": "Blue",
     "sets": {
-     "amp": {
-      "option": "champ"
-     },
-     "reverb": {
-      "on": true
-     },
-     "tube_screamer": {
-      "on": true
-     },
-     "delay": {
-      "on": true
-     },
-     "flanger": {
-      "on": false
-     },
-     "big_muff": {
-      "on": false
+     "helix": {
+      "amp": "champ",
+      "reverb": true,
+      "tube_screamer": true,
+      "delay": true,
+      "flanger": false,
+      "big_muff": false
      }
     },
     "show": true
@@ -1138,23 +1140,13 @@ window.ICAPN_EXAMPLES = {
    "purple": {
     "name": "Purple",
     "sets": {
-     "amp": {
-      "option": "jcm800"
-     },
-     "reverb": {
-      "on": false
-     },
-     "tube_screamer": {
-      "on": true
-     },
-     "delay": {
-      "on": false
-     },
-     "flanger": {
-      "on": true
-     },
-     "big_muff": {
-      "on": false
+     "helix": {
+      "amp": "jcm800",
+      "reverb": false,
+      "tube_screamer": true,
+      "delay": false,
+      "flanger": true,
+      "big_muff": false
      }
     },
     "show": true
@@ -1162,23 +1154,13 @@ window.ICAPN_EXAMPLES = {
    "white": {
     "name": "White",
     "sets": {
-     "amp": {
-      "option": "jcm800"
-     },
-     "reverb": {
-      "on": false
-     },
-     "tube_screamer": {
-      "on": false
-     },
-     "delay": {
-      "on": false
-     },
-     "flanger": {
-      "on": false
-     },
-     "big_muff": {
-      "on": true
+     "helix": {
+      "amp": "jcm800",
+      "reverb": false,
+      "tube_screamer": false,
+      "delay": false,
+      "flanger": false,
+      "big_muff": true
      }
     },
     "show": true
@@ -1193,29 +1175,31 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "reverb"
+       "gear": "helix",
+       "part": "reverb"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "reverb"
+      "on": "helix",
+      "part": "reverb"
      },
      "colour": 8,
      "unlit": "off"
     },
     "edit_knobs": [
      {
-      "gear": "reverb",
-      "knob": "mix"
+      "gear": "helix",
+      "part": "reverb_mix"
      },
      {
-      "gear": "reverb",
-      "knob": "decay"
+      "gear": "helix",
+      "part": "reverb_decay"
      },
      {
-      "gear": "reverb",
-      "knob": "tone"
+      "gear": "helix",
+      "part": "reverb_tone"
      }
     ]
    },
@@ -1227,24 +1211,26 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "tremolo"
+       "gear": "helix",
+       "part": "tremolo"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "tremolo"
+      "on": "helix",
+      "part": "tremolo"
      },
      "colour": 3
     },
     "edit_knobs": [
      {
-      "gear": "tremolo",
-      "knob": "rate"
+      "gear": "helix",
+      "part": "tremolo_rate"
      },
      {
-      "gear": "tremolo",
-      "knob": "depth"
+      "gear": "helix",
+      "part": "tremolo_depth"
      }
     ]
    },
@@ -1256,7 +1242,8 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "pick",
-       "gear": "amp",
+       "gear": "helix",
+       "part": "amp",
        "option": "champ"
       }
      ]
@@ -1265,7 +1252,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "eq": [
        {
-        "option": "amp"
+        "option": "helix",
+        "part": "amp"
        },
        "champ"
       ]
@@ -1274,12 +1262,12 @@ window.ICAPN_EXAMPLES = {
     },
     "edit_knobs": [
      {
-      "gear": "amp_champ",
-      "knob": "gain"
+      "gear": "helix",
+      "part": "amp_champ_gain"
      },
      {
-      "gear": "amp_champ",
-      "knob": "volume"
+      "gear": "helix",
+      "part": "amp_champ_volume"
      }
     ]
    },
@@ -1291,7 +1279,8 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "pick",
-       "gear": "amp",
+       "gear": "helix",
+       "part": "amp",
        "option": "jcm800"
       }
      ]
@@ -1300,7 +1289,8 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "eq": [
        {
-        "option": "amp"
+        "option": "helix",
+        "part": "amp"
        },
        "jcm800"
       ]
@@ -1309,16 +1299,16 @@ window.ICAPN_EXAMPLES = {
     },
     "edit_knobs": [
      {
-      "gear": "amp_jcm800",
-      "knob": "gain"
+      "gear": "helix",
+      "part": "amp_jcm800_gain"
      },
      {
-      "gear": "amp_jcm800",
-      "knob": "presence"
+      "gear": "helix",
+      "part": "amp_jcm800_presence"
      },
      {
-      "gear": "amp_jcm800",
-      "knob": "master"
+      "gear": "helix",
+      "part": "amp_jcm800_master"
      }
     ]
    },
@@ -1364,28 +1354,30 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "tube_screamer"
+       "gear": "helix",
+       "part": "tube_screamer"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "tube_screamer"
+      "on": "helix",
+      "part": "tube_screamer"
      },
      "colour": 4
     },
     "edit_knobs": [
      {
-      "gear": "tube_screamer",
-      "knob": "drive"
+      "gear": "helix",
+      "part": "tube_screamer_drive"
      },
      {
-      "gear": "tube_screamer",
-      "knob": "tone"
+      "gear": "helix",
+      "part": "tube_screamer_tone"
      },
      {
-      "gear": "tube_screamer",
-      "knob": "level"
+      "gear": "helix",
+      "part": "tube_screamer_level"
      }
     ]
    },
@@ -1397,29 +1389,31 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "big_muff"
+       "gear": "helix",
+       "part": "big_muff"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "big_muff"
+      "on": "helix",
+      "part": "big_muff"
      },
      "colour": 8,
      "unlit": "off"
     },
     "edit_knobs": [
      {
-      "gear": "big_muff",
-      "knob": "sustain"
+      "gear": "helix",
+      "part": "big_muff_sustain"
      },
      {
-      "gear": "big_muff",
-      "knob": "tone"
+      "gear": "helix",
+      "part": "big_muff_tone"
      },
      {
-      "gear": "big_muff",
-      "knob": "volume"
+      "gear": "helix",
+      "part": "big_muff_volume"
      }
     ]
    },
@@ -1431,28 +1425,30 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "flanger"
+       "gear": "helix",
+       "part": "flanger"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "flanger"
+      "on": "helix",
+      "part": "flanger"
      },
      "colour": 2
     },
     "edit_knobs": [
      {
-      "gear": "flanger",
-      "knob": "rate"
+      "gear": "helix",
+      "part": "flanger_rate"
      },
      {
-      "gear": "flanger",
-      "knob": "depth"
+      "gear": "helix",
+      "part": "flanger_depth"
      },
      {
-      "gear": "flanger",
-      "knob": "feedback"
+      "gear": "helix",
+      "part": "flanger_feedback"
      }
     ]
    },
@@ -1464,28 +1460,30 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "delay"
+       "gear": "helix",
+       "part": "delay"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "delay"
+      "on": "helix",
+      "part": "delay"
      },
      "colour": 6
     },
     "edit_knobs": [
      {
-      "gear": "delay",
-      "knob": "time"
+      "gear": "helix",
+      "part": "delay_time"
      },
      {
-      "gear": "delay",
-      "knob": "mix"
+      "gear": "helix",
+      "part": "delay_mix"
      },
      {
-      "gear": "delay",
-      "knob": "feedback"
+      "gear": "helix",
+      "part": "delay_feedback"
      }
     ]
    },
@@ -1516,7 +1514,8 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "wah"
+       "gear": "helix",
+       "part": "wah"
       }
      ]
     }
@@ -1528,8 +1527,8 @@ window.ICAPN_EXAMPLES = {
      "change": [
       {
        "op": "knob",
-       "gear": "wah",
-       "knob": "position",
+       "gear": "helix",
+       "part": "wah_position",
        "value": {
         "input": "position"
        }
@@ -1548,65 +1547,86 @@ window.ICAPN_EXAMPLES = {
   "gear": {
    "mode": {
     "name": "Loop mode",
-    "channel": 1,
-    "options": {
-     "list": [
-      {
-       "id": "off",
-       "name": "Off"
-      },
-      {
-       "id": "orange",
-       "name": "Orange"
-      },
-      {
-       "id": "blue",
-       "name": "Blue"
-      }
-     ]
-    }
+    "memory": true,
+    "lists": [
+     {
+      "id": "option",
+      "options": [
+       {
+        "id": "off",
+        "name": "Off"
+       },
+       {
+        "id": "orange",
+        "name": "Orange"
+       },
+       {
+        "id": "blue",
+        "name": "Blue"
+       }
+      ]
+     }
+    ]
    },
    "delay": {
     "name": "Delay",
     "channel": 1,
-    "on_off": {
-     "cc": 30
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 30
+     }
+    ]
    },
    "reverb": {
     "name": "Reverb",
     "channel": 1,
-    "on_off": {
-     "cc": 31
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 31
+     }
+    ]
    },
    "chorus": {
     "name": "Chorus",
     "channel": 1,
-    "on_off": {
-     "cc": 32
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 32
+     }
+    ]
    },
    "drive": {
     "name": "Drive",
     "channel": 1,
-    "on_off": {
-     "cc": 33
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 33
+     }
+    ]
    },
    "freeze": {
     "name": "Freeze",
     "channel": 1,
-    "on_off": {
-     "cc": 34
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 34
+     }
+    ]
    },
    "octave": {
     "name": "Octave",
     "channel": 1,
-    "on_off": {
-     "cc": 35
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 35
+     }
+    ]
    }
   },
   "groups": {
@@ -1676,13 +1696,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "next",
-       "gear": "mode"
+       "gear": "mode",
+       "part": "option"
       }
      ]
     },
     "light": {
      "by": {
-      "option": "mode"
+      "option": "mode",
+      "part": "option"
      },
      "colours": {
       "off": "off",
@@ -1700,7 +1722,8 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "match",
        "value": {
-        "option": "mode"
+        "option": "mode",
+        "part": "option"
        },
        "cases": {
         "orange": [
@@ -1749,7 +1772,8 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "by": {
-      "option": "mode"
+      "option": "mode",
+      "part": "option"
      },
      "colours": {
       "orange": {
@@ -1776,55 +1800,79 @@ window.ICAPN_EXAMPLES = {
    "champ": {
     "name": "Champ",
     "channel": 1,
-    "on_off": {
-     "cc": 50
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 50
+     }
+    ]
    },
    "plexi": {
     "name": "Plexi",
     "channel": 1,
-    "on_off": {
-     "cc": 51
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 51
+     }
+    ]
    },
    "amp": {
     "name": "Amp",
     "channel": 1,
-    "options": {
-     "list": [
-      {
-       "id": "champ",
-       "name": "Champ",
-       "turns_on": "champ"
-      },
-      {
-       "id": "plexi",
-       "name": "Plexi",
-       "turns_on": "plexi"
-      }
-     ]
-    }
+    "lists": [
+     {
+      "id": "option",
+      "options": [
+       {
+        "id": "champ",
+        "name": "Champ",
+        "turns_on": {
+         "gear": "champ",
+         "part": "on"
+        }
+       },
+       {
+        "id": "plexi",
+        "name": "Plexi",
+        "turns_on": {
+         "gear": "plexi",
+         "part": "on"
+        }
+       }
+      ]
+     }
+    ]
    },
    "ts": {
     "name": "Tube screamer",
     "channel": 1,
-    "on_off": {
-     "cc": 70
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 70
+     }
+    ]
    },
    "delay": {
     "name": "Delay",
     "channel": 1,
-    "on_off": {
-     "cc": 71
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 71
+     }
+    ]
    },
    "reverb": {
     "name": "Reverb",
     "channel": 1,
-    "on_off": {
-     "cc": 72
-    }
+    "toggles": [
+     {
+      "id": "on",
+      "cc": 72
+     }
+    ]
    }
   },
   "groups": {
@@ -1923,13 +1971,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "toggle",
-       "gear": "reverb"
+       "gear": "reverb",
+       "part": "on"
       }
      ]
     },
     "light": {
      "when": {
-      "on": "reverb"
+      "on": "reverb",
+      "part": "on"
      },
      "colour": 6
     }

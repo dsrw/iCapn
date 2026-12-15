@@ -531,15 +531,15 @@ suite "editing knobs on the pedal (core0)":
     h.flash_clear()
     var app = IoApp.init(STD10, default_config())
     let doc = sj("""{"icapn": 1,
-      "gear": {"dly": {"name": "Delay", "channel": 2, "on_off": {"cc": 20},
+      "gear": {"dly": {"name": "Delay", "channel": 2, "toggles": [{"id": "on", "cc": 20}],
                        "knobs": [{"id": "mix", "name": "Mix", "cc": 30}, {"id": "time", "name": "Time", "cc": 31}]},
-               "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+               "drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 21}]}},
       "controls": [
-        {"kind": "switch", "index": 1, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv"}]},
-         "light": {"when": {"on": "drv"}, "colour": 1}},
-        {"kind": "switch", "index": 3, "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "dly"}]},
-         "light": {"when": {"on": "dly"}, "colour": 1},
-         "edit_knobs": [{"gear": "dly", "knob": "mix"}, {"gear": "dly", "knob": "time"}]}]}""")
+        {"kind": "switch", "index": 1, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
+         "light": {"when": {"on": "drv", "part": "on"}, "colour": 1}},
+        {"kind": "switch", "index": 3, "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "dly", "part": "on"}]},
+         "light": {"when": {"on": "dly", "part": "on"}, "colour": 1},
+         "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"}]}]}""")
     let up = default_upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
@@ -631,19 +631,20 @@ suite "a rig's steps: the pedal's power, battery and brightness (FIRMWARE-CHANGE
   h.flash_clear()
   var app = IoApp.init(STD10, default_config())
   let doc = sj("""{"icapn": 1, "name": "Sleep",
-    "gear": {"drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
-    "state": [{"id": "asleep", "name": "Asleep", "type": "int", "min": -1, "max": 100, "default": -1}],
+    "gear": {"drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 21}]},
+             "mem": {"name": "Memory", "memory": true,
+                     "knobs": [{"id": "asleep", "name": "Asleep", "min": -1, "max": 100, "start": -1}]}},
     "timers": [{"id": "idle", "name": "Idle", "ms": 1000, "do": [
       {"op": "if", "cond": {"pedal": "power"}, "then": [],
-       "else": [{"op": "set", "target": "asleep", "value": {"pedal": "brightness"}},
+       "else": [{"op": "knob", "gear": "mem", "part": "asleep", "value": {"pedal": "brightness"}},
                 {"op": "set", "pedal": "brightness", "value": 0}]}]}],
-    "touched": [{"op": "if", "cond": {"ge": [{"get": "asleep"}, 0]},
+    "touched": [{"op": "if", "cond": {"ge": [{"knob": "mem", "part": "asleep"}, 0]},
                  "then": [{"op": "if", "cond": {"eq": [{"pedal": "brightness"}, 0]},
-                           "then": [{"op": "set", "pedal": "brightness", "value": {"get": "asleep"}}]},
-                          {"op": "set", "target": "asleep", "value": -1}]},
+                           "then": [{"op": "set", "pedal": "brightness", "value": {"knob": "mem", "part": "asleep"}}]},
+                          {"op": "knob", "gear": "mem", "part": "asleep", "value": -1}]},
                 {"op": "start", "timer": "idle"}],
     "power_changed": [{"op": "start", "timer": "idle"}],
-    "controls": [{"kind": "switch", "index": 2, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv"}]},
+    "controls": [{"kind": "switch", "index": 2, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
                   "light": {"colour": 1}}]}""")
   let up = default_upload(doc)
   for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):

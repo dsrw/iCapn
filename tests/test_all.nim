@@ -1226,7 +1226,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     ui.set_row(cfg, AC_EN_INIT, -20)
     let doc = document.merge(controls_to_json(cfg), nil,
                              std_json.parse_json(system_to_json(cfg.system))).doc
-    check std_json.`$`(doc["gear"]).contains("\"start\":{\"knobs\":{")    # the knob's start
+    check std_json.`$`(doc["gear"]).contains("\"start\":")              # the knob's start
     check round_trips(cfg)
     ui.set_row(cfg, AC_EN_MODE, 1)
     check cfg.encoder.mode == ENC_RELATIVE

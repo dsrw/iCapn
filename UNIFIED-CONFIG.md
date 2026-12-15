@@ -37,12 +37,12 @@ the gear again, or makes it.
 ```jsonc
 // the document                                  // the switch's record
 "gear": { "drive": { "channel": 2,               { "label": "DRV", "send_mode": "toggle",
-  "on_off": { "cc": 20, "on": 100,                 "channel": 2, "cc": 20, "cc_enabled": true,
-              "send_on": [{ "pc": 4 }] },          "on_value": 100,
+  "toggles": [{ "id": "on", "cc": 20, "on": 100,   "channel": 2, "cc": 20, "cc_enabled": true,
+                "send_on": [{ "pc": 4 }] }],       "on_value": 100,
   "follows": true } },                             "on_messages": [{ "type": "pc", "channel": 2, "data1": 4 }],
 { "kind": "switch", "index": 1, "label": "DRV",    "feedback_mode": "midi",
-  "on": { "press": [{ "op": "toggle", "gear": "drive" }] },   "color": 4, "unlit_level": 0 }
-  "light": { "when": { "on": "drive" }, "colour": 4, "unlit": "off" } }
+  "on": { "press": [{ "op": "toggle", "gear": "drive", "part": "on" }] },   "color": 4, "unlit_level": 0 }
+  "light": { "when": { "on": "drive", "part": "on" }, "colour": 4, "unlit": "off" } }
 ```
 
 A switch's record has one `color` (a palette number), lit at `lit_level`%
@@ -244,10 +244,12 @@ borrows the encoder while a switch is being edited, belongs to the advanced
 switch that owns the params. The encoder itself can stay standard.
 
 A continuous expression record has `min` and `max`, what heel and toe send
-(0 and 127 unless set; either way round): the document's `range`. The
+(either way round): the document's `range`, else its knob's own range. The
 encoder's record moving a knob is `"turn": "midi"`: absolute with the
-`range` as its min and max and its `init` the knob's `start.knobs` value (the
-range's middle, rounding up, without one), or relative (`"relative": true`).
+`range` (else the knob's) as its min and max and its `init` the knob's
+`start` (the range's middle, rounding up, without one), or relative
+(`"relative": true`). `merge` writes a `range` back only when it isn't the
+knob's.
 
 ## Migration
 

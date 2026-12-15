@@ -28,7 +28,7 @@
   {"inbound": {"event": "pc", "channel": 4, "number": 1}, "check_state": {"amp.option": "clean"}},
   {"inbound": {"event": "pc", "channel": 4, "number": 9}, "check_state": {"amp.option": "clean"}},
   {"comment": "a knob turned on the amp", "inbound": {"event": "cc", "channel": 4, "number": 11, "value": 77},
-   "expect_midi": [], "check_state": {"amp.knob.gain": 77}},
+   "expect_midi": [], "check_state": {"amp.gain": 77}},
   {"comment": "an option by CC value", "inbound": {"event": "cc", "channel": 6, "number": 50, "value": 64},
    "check_state": {"delay.option": "long"}},
   {"comment": "the push: on when pressed", "encoder": "enc", "action": "click",

@@ -3,7 +3,7 @@
  "steps": [
   {"comment": "power on: the start steps; a knob's start value is known",
    "expect_midi": ["cc ch10 cc119 127", "note ch3 n60 127"],
-   "check_state": {"looper.on": true, "chorus.on": false, "fx.knob.vol": 100, "synth.knob.cut": -1}},
+   "check_state": {"looper.on": true, "chorus.on": false, "fx.vol": 100, "synth.cut": -1}},
   {"switch": "sw1", "action": "press", "expect_midi": []},
   {"switch": "sw1", "action": "release"},
   {"switch": "sw3", "action": "press", "expect_midi": ["cc ch1 cc30 127", "pc ch1 prog4"]},
@@ -20,9 +20,9 @@
   {"switch": "sw5", "action": "release"},
   {"comment": "heel: the range's low end", "expression": "exp1", "position": 0, "expect_midi": ["cc ch9 cc7 20"]},
   {"comment": "toe", "expression": "exp1", "position": 127, "expect_midi": ["cc ch9 cc7 100"]},
-  {"expression": "exp1", "position": 64, "expect_midi": ["cc ch9 cc7 60"], "check_state": {"fx.knob.vol": 60}},
+  {"expression": "exp1", "position": 64, "expect_midi": ["cc ch9 cc7 60"], "check_state": {"fx.vol": 60}},
   {"comment": "a relative turn: up one", "encoder": "enc", "delta": 1, "expect_midi": ["cc ch10 cc74 1"]},
   {"comment": "down one", "encoder": "enc", "delta": -1, "expect_midi": ["cc ch10 cc74 127"]},
-  {"encoder": "enc", "delta": -3, "expect_midi": ["cc ch10 cc74 125"], "check_state": {"synth.knob.cut": -1}}
+  {"encoder": "enc", "delta": -3, "expect_midi": ["cc ch10 cc74 125"], "check_state": {"synth.cut": -1}}
  ]
 }
