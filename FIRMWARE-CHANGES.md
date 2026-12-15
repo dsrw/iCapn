@@ -264,9 +264,10 @@ something the editor models (or leave the pedal), until `pedal` is gone:
      Time, Feedback. Without two free switches at a row's end the encoder
      edits alone; without room for every knob there are no knob switches
      (the encoder's click picks).
-   - The screen: the switch strips stay, the arrows show ▼ ▲ and blink with
-     the held switch, each knob switch shows as much of the knob's name as
-     fits (the selected one lit), the rest are blank; between them the
+   - The screen: the switch strips stay, the arrows show ↺ ↻ (turning the
+     value down, up) and blink with the held switch, each knob switch shows
+     as much of the knob's name as fits (the selected one lit), the rest are
+     blank; between them the
      gear, the knob, its value and a bar. With the strips turned off they
      show while editing anyway. Headless, the LEDs carry it: the arrows
      white, the knob switches in the held switch's colour (the selected one

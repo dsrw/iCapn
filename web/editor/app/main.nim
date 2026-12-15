@@ -30,6 +30,8 @@ const
 const
   UndoIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>"""
   RedoIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>"""
+  TurnDownIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5.0 12.5A7 7 0 1 0 10.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.4 10.1L5.2 7.3L9.7 2.2Z" fill="currentColor"/></svg>"""   ## ↺: knob editing's arrow that turns the value down, drawn as the pedal's
+  TurnUpIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M19.0 12.5A7 7 0 1 1 13.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.6 10.1L18.8 7.3L14.3 2.2Z" fill="currentColor"/></svg>"""     ## ↻: ... and up
 
 proc storage_get(key: cstring): cstring {.importjs: "((k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } })(#)".}
 proc storage_set(key, value: cstring) {.importjs: "((k, v) => { try { localStorage.setItem(k, v); } catch (e) {} })(#, #)".}
@@ -1567,11 +1569,11 @@ proc knob_layout_view(s: Slot, c: JsonNode): VNode =
               span(class = "klsw held", title = "Footswitch " & $(sw + 1) & ": tap to finish"):
                 text(if label_text(c) != "": label_text(c) else: $(sw + 1))
             of KR_DOWN:
-              span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": down"):
-                text "▼"
+              span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": turns it down"):
+                verbatim(TurnDownIcon)
             of KR_UP:
-              span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": up"):
-                text "▲"
+              span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": turns it up"):
+                verbatim(TurnUpIcon)
             of KR_KNOB:
               span(class = "klsw knob", title = "Footswitch " & $(sw + 1) & ": " & names[k]):
                 text knob_label(names[k], label_chars())
@@ -1580,7 +1582,7 @@ proc knob_layout_view(s: Slot, c: JsonNode): VNode =
     if lay.down < 0:
       hint("Hold it for two seconds, then turn the encoder; push it for the next knob. This board has no two switches free at the end of a row for arrows.")
     else:
-      hint("Hold it for two seconds: ▼ ▲ change the value (hold one to go faster)" &
+      hint("Hold it for two seconds: ↺ ↻ turn the value down and up (hold one to go faster)" &
            (if lay.knobs.len > 0: ", the switches with knob names pick the knob" elif names.len > 1: "; push the encoder for the next knob (no room for a switch each)" else: "") &
            ". Tap it again to finish; 10 s without a press finishes too. The encoder works as well.")
 

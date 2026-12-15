@@ -409,6 +409,7 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
 type
   SwCell = object
     box, label: Widget
+    turn: Widget         ## ↺ / ↻ while its switch turns an edited knob
 
   MainView = object
     switches, has_log: bool
@@ -492,6 +493,8 @@ proc build_cells(v: var MainView, root: Widget) =
                    else: (int16(i - 5) * cw + 1, int16(H - 30))
     c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
     c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
+    c.turn = mk_img(c.box); c.turn.align(LV_ALIGN_CENTER, 0, 0)
+    c.turn.hidden(true)
     v.cells.add c
 
 proc build_edit(v: var MainView, root: Widget) =
@@ -579,6 +582,7 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
     template c: untyped = v.cells[i]
     c.box.hidden(false)
     let r = if i < ke.roles.len: ke.roles[i] else: 0
+    c.turn.hidden(r notin {2, 3} or not lit)
     case r
     of 1:
       let lab = if eng.sw[i].rgb >= 0: eng.sw[i].label else: eng.config.switches[i].label
@@ -587,8 +591,9 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
       c.label.text_color(Color(r: 0, g: 0, b: 0))
     of 2, 3:
       c.box.bg(AccentC)
-      c.label.text(if lit: (if r == 2: LV_SYMBOL_DOWN else: LV_SYMBOL_UP) else: "")
-      c.label.text_color(WhiteC)
+      c.label.text("")                    # turning down ↺, up ↻
+      c.turn.image(turn_arrow(clockwise = r == 3))
+      c.turn.image_color(WhiteC)
     of 4 .. 6:
       let k = r - 4
       let name = if k < ke.names.len: ke.names[k] else: ""
@@ -621,6 +626,7 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
     return
   v.edit_box.hidden(true)
   v.hint.hidden(false)
+  for c in v.cells.mitems: c.turn.hidden(true)
   if not v.switches:
     for c in v.cells.mitems: c.box.hidden(true)
   if v.switches:
