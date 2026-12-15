@@ -27,6 +27,10 @@ const
 
 # --- browser bits ------------------------------------------------------------------------
 
+const
+  UndoIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>"""
+  RedoIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>"""
+
 proc storage_get(key: cstring): cstring {.importjs: "((k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } })(#)".}
 proc storage_set(key, value: cstring) {.importjs: "((k, v) => { try { localStorage.setItem(k, v); } catch (e) {} })(#, #)".}
 proc listen_storage(cb: proc (key: cstring)) {.importjs: "window.addEventListener('storage', (e) => #(e.key || ''))".}
@@ -1040,10 +1044,10 @@ proc left(): VNode =
           proc onclick(ev: Event, n: VNode) = open_menu = (if open_menu == "name": "" else: "name")
         if open_menu == "name": name_menu()
       button(class = "btn icon", title = "Undo (⌘Z)", disabled = past.len == 0):
-        text "↶"
+        verbatim(UndoIcon)
         proc onclick(ev: Event, n: VNode) = undo()
       button(class = "btn icon", title = "Redo (⇧⌘Z)", disabled = future.len == 0):
-        text "↷"
+        verbatim(RedoIcon)
         proc onclick(ev: Event, n: VNode) = redo()
       if n_probs > 0:
         tdiv(class = "menuwrap"):
