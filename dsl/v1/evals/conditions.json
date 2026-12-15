@@ -1,0 +1,30 @@
+{
+ "tree": "conditions.doc.json",
+ "steps": [
+  {"comment": "Off: switch 10 does nothing", "switch": "sw10", "action": "press", "expect_midi": [],
+   "check_state": {"mode.option": "off"}},
+  {"switch": "sw10", "action": "release"},
+  {"comment": "switch 5 to orange", "switch": "sw5", "action": "press", "expect_midi": [],
+   "check_state": {"mode.option": "orange"}},
+  {"switch": "sw5", "action": "release"},
+  {"comment": "orange's set on, the two that stay on with it",
+   "switch": "sw10", "action": "press", "expect_midi": ["cc ch1 cc30 127", "cc ch1 cc31 127", "cc ch1 cc34 127", "cc ch1 cc35 127"]},
+  {"switch": "sw10", "action": "release"},
+  {"comment": "orange's set off: freeze and octave stay on",
+   "switch": "sw10", "action": "press", "expect_midi": ["cc ch1 cc30 0", "cc ch1 cc31 0"],
+   "check_state": {"freeze.on": true, "octave.on": true, "delay.on": false}},
+  {"switch": "sw10", "action": "release"},
+  {"comment": "switch 5 to blue", "switch": "sw5", "action": "press", "expect_midi": [],
+   "check_state": {"mode.option": "blue"}},
+  {"switch": "sw5", "action": "release"},
+  {"comment": "blue's set on", "switch": "sw10", "action": "press",
+   "expect_midi": ["cc ch1 cc32 127", "cc ch1 cc33 127", "cc ch1 cc34 127", "cc ch1 cc35 127"]},
+  {"switch": "sw10", "action": "release"},
+  {"comment": "blue's set off", "switch": "sw10", "action": "press", "expect_midi": ["cc ch1 cc32 0", "cc ch1 cc33 0"]},
+  {"switch": "sw10", "action": "release"},
+  {"comment": "back to off", "switch": "sw5", "action": "press", "expect_midi": [], "check_state": {"mode.option": "off"}},
+  {"switch": "sw5", "action": "release"},
+  {"switch": "sw10", "action": "press", "expect_midi": []},
+  {"switch": "sw10", "action": "release"}
+ ]
+}

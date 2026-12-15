@@ -158,6 +158,11 @@ h4{margin:8px 0 -4px;font-size:13px}
 .steps{display:flex;flex-direction:column;gap:6px}
 .step{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .step select.in{max-width:13em}
+.step .branches{flex-basis:100%;display:flex;flex-direction:column;gap:8px;margin:2px 0 0 6px;padding-left:10px;border-left:2px solid var(--line)}
+.branch .bname{font-size:12px;font-weight:600;color:var(--dim);margin-bottom:4px}
+.branch .step{background:var(--panel)}
+.cond{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.lit-when{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
 .pickbtn{min-height:32px;border:1px solid var(--accent);background:none;color:var(--ink);border-radius:6px;padding:3px 10px;font-weight:600}
 .pickbtn.empty{border-style:dashed;color:var(--accent);font-weight:400}
 .pickbtn.active{background:var(--accent);color:#1a0f04}

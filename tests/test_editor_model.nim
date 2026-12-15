@@ -271,6 +271,76 @@ suite "labels":
     check problems(d, label_chars()).any_it("longer" in it.text)
     check d{"controls"}.get_elems.all_it(it{"name"} == nil)
 
+suite "conditions":
+  proc sw(d: JsonNode, i: int): JsonNode =
+    for c in d["controls"]:
+      if c{"kind"}.get_str == "switch" and c{"index"}.get_int == i: return c
+
+  test "If and Depending steps upload, and run in the program":
+    let d = example("loop-modes")
+    check d.problems.len == 0
+    let u = pedal_upload(d)
+    check u.error == ""
+    check "switch 10" in u.advanced
+    check d.controls_using("gear", "mode").len == 2      # switch 5 picks, switch 10 checks
+    check d.controls_using("group", "orange_on").len == 1
+
+  test "unfinished steps are left out, in branches too":
+    var d = example("loop-modes")
+    let p = d.sw(10)["on"]["press"]
+    p[0]["cases"]["orange"][0]["then"].add %*{"op": "toggle"}            # no gear yet
+    p.add %*{"op": "if", "cond": {"on": ""}, "then": [{"op": "toggle", "gear": "delay"}]}
+    p.add %*{"op": "match", "value": {"option": ""}, "cases": {}}
+    p[0]["cases"]["gone"] = %*[{"op": "toggle", "gear": "delay"}]         # an option that's gone
+    let pl = playable(d).sw(10)["on"]["press"]
+    check pl.len == 1
+    check pl[0]["cases"]{"gone"} == nil
+    check pl[0]["cases"]["orange"][0]["then"].len == 1
+    check pedal_upload(d).error == ""
+    let ps = d.problems
+    check ps.any_it(it.text == "Step 1, Orange step 1, Then step 2 has no gear picked.")
+    check ps.any_it(it.text == "Step 2 has no gear picked.")
+
+  test "what a condition reads going away leaves it to be picked again":
+    var d = example("loop-modes")
+    d["controls"].add %*{"kind": "switch", "index": 1,
+      "on": {"press": [{"op": "if", "cond": {"not": {"on": "delay"}},
+                        "then": [{"op": "turn", "gear": "reverb", "on": true}]}]}}
+    d.delete_gear("delay")
+    check d.sw(1)["on"]["press"][0]["cond"] == %*{"not": {"on": ""}}
+    check d.problems.any_it(it.text == "Step 1 has no gear picked.")
+    d.delete_group("orange_on")
+    check d.sw(10)["on"]["press"][0]["cases"]["orange"][0]["cond"] == %*{"group": ""}
+    check d.problems.any_it(it.text == "Step 1, Orange step 1 has no group picked.")
+    var opts = new_j_array()
+    for o in d["gear"]["mode"]["options"]["list"]:
+      if o["id"].get_str != "blue": opts.add o
+    d["gear"]["mode"]["options"]["list"] = opts
+    d.prune
+    check d.sw(10)["on"]["press"][0]["cases"]{"blue"} == nil
+    check pedal_upload(d).error == ""
+
+  test "a light can be lit while a condition holds, and keeps it through new colours":
+    var d = example("loop-modes")
+    let c = d.sw(10)
+    check d.light_mode(c) == "cond"
+    check d.derived_light(c, 1, 1) == nil       # a conditional switch has no step to follow
+    d.recolour(c, lit = 3)
+    check c["light"]["lit"].get_int == 3 and c["light"]{"when"}{"or"} != nil
+    d.set_light_mode(c, "cond")
+    check c["light"]["when"] == %*{"on": ""}
+    check d.lit_text(c) == "while ? is on"
+    c["light"]["when"] = %*{"eq": [{"option": "mode"}, "blue"]}
+    check d.lit_text(c) == "while Loop mode is on Blue"
+    check pedal_upload(d).error == ""
+
+  test "a switch with no light stays dark on the pedal":
+    var d = example("band-rig")
+    for c in d["controls"]:
+      if c{"index"}.get_int == 5: c.drop "light"
+    for c in playable(d)["controls"]:
+      if c{"index"}.get_int == 5: check c{"light"} == nil
+
 suite "start steps":
   test "an unfinished start step is left out, as a control's is":
     var d = example("band-rig")

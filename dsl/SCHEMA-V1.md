@@ -433,8 +433,10 @@ convert first: a binding with `bypass` becomes gear with `on_off` (its
 
 Only `scene_switch`'s selector needs a memory. Everything else is gear and
 groups, so it opens in the editor. `toggle_with_override`, the looper and the
-state machine need conditions (`if` / `match`), which the editor shows once
-they're built (after its first build).
+state machine need conditions (`if` / `match`). The editor shows them as If
+and Depending steps: an If checks one condition (gear on or off, an option, a
+group, a page), a Depending step has a list per option of one gear, nested
+two deep; a light can be lit while one condition holds.
 
 ## 10. Decisions
 
