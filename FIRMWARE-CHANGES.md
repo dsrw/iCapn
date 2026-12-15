@@ -257,8 +257,10 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    - Where (`rules/knob_edit.nim`, from the board's `rows`): the arrows are
      the right end of the row nearest the player (STD10: 9 down, 10 up), or
      its left end when the held switch is there (6, 7); the knob switches
-     sit beside them, skipping the held one, and the rest go on the next row
-     out from the arrows' end. Holding 3 on the STD10: 6, 7, 8 are Mix,
+     sit beside them, skipping the held one; if they don't all fit there they
+     go together on the next row out, from the arrows' end (holding 10 with
+     three knobs: arrows 6, 7, knobs 1, 2, 3), and are split over rows only
+     when no one row has room. Holding 3 on the STD10: 6, 7, 8 are Mix,
      Time, Feedback. Without two free switches at a row's end the encoder
      edits alone; without room for every knob there are no knob switches
      (the encoder's click picks).

@@ -7,8 +7,10 @@
 ## end of the row nearest the player (down, then up), or at its left end when
 ## the held switch is one of those. The knob switches sit beside the arrows on
 ## that row, going away from them and skipping the held switch; if they don't
-## all fit, the rest go on the next row out, from the arrows' end. Knob 1
-## is the first in reading order (the furthest row first, left to right).
+## all fit there, they go together on the next row out that has room for all
+## of them, from the arrows' end; only when no one row has room are they split
+## across rows. Knob 1 is the first in reading order (the furthest row first,
+## left to right).
 ## Without two free switches for the arrows there are none (the encoder edits);
 ## without room for every knob there are no knob switches (the encoder's click
 ## picks the knob).
@@ -55,15 +57,24 @@ proc knob_layout*(rows: seq[seq[int]], held, knobs: int): KnobLayout =
   if arrow_row < 0: return
   if knobs < 2: return
   # The knob switches: beside the arrows, going away from them, skipping the
-  # held switch; then the rows further out, from the arrows' end.
+  # held switch; else together on the nearest row further out with room for
+  # them all, from the arrows' end; else split over the rows from the arrows'.
   var picked: seq[tuple[row, col: int]]
-  for r in countdown(arrow_row, 0):
+  let (down, up) = (result.down, result.up)
+  template take(r: int) =
     let row = rows[r]
     for k in 0 ..< row.len:
       let col = if from_right: row.high - k else: k
       let sw = row[col]
-      if sw == held or sw == result.down or sw == result.up: continue
+      if sw == held or sw == down or sw == up: continue
       if picked.len < knobs: picked.add (r, col)
+  for r in countdown(arrow_row, 0):
+    picked.set_len 0
+    take(r)
+    if picked.len == knobs: break
+  if picked.len < knobs:
+    picked.set_len 0
+    for r in countdown(arrow_row, 0): take(r)
   if picked.len < knobs: return
   # Knob 1 first in reading order.
   for a in 0 ..< picked.len:

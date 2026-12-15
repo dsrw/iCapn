@@ -1010,13 +1010,17 @@ suite "editing knobs from the footswitches":
       for n in 1 .. 3: sane(Std10, held, n)
     check knob_layout(Std10, 2, 1) == KnobLayout(down: 8, up: 9)
     check knob_layout(Std10, 2, 3) == KnobLayout(down: 8, up: 9, knobs: @[5, 6, 7])
-    check knob_layout(Std10, 7, 3) == KnobLayout(down: 8, up: 9, knobs: @[4, 5, 6])  # beside the arrows, skipping the held one
+    check knob_layout(Std10, 7, 2) == KnobLayout(down: 8, up: 9, knobs: @[5, 6])  # beside the arrows, skipping the held one
+    check knob_layout(Std10, 7, 3) == KnobLayout(down: 8, up: 9, knobs: @[2, 3, 4])  # no room there: together on the far row
     check knob_layout(Std10, 8, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 9])
-    check knob_layout(Std10, 9, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 7, 8])  # the third above the arrows
+    check knob_layout(Std10, 9, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])  # together on the far row
+    check knob_layout(Std10, 8, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])
+    check knob_layout(Std10, 9, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 8])   # room beside the arrows
     for held in 0 .. 7:
       for n in 1 .. 3: sane(Diy8, held, n)
     check knob_layout(Diy8, 0, 2) == KnobLayout(down: 6, up: 7, knobs: @[4, 5])
-    check knob_layout(Diy8, 7, 3) == KnobLayout(down: 4, up: 5, knobs: @[0, 1, 6])
+    check knob_layout(Diy8, 7, 3) == KnobLayout(down: 4, up: 5, knobs: @[0, 1, 2])
+    check knob_layout(@[@[0, 1], @[2, 3, 4, 5]], 5, 3) == KnobLayout(down: 2, up: 3, knobs: @[0, 1, 4])  # no one row fits: split
 
   test "too few switches: the encoder edits":
     check knob_layout(@[@[0, 1]], 0, 1) == KnobLayout(down: -1, up: -1)
@@ -1157,5 +1161,6 @@ suite "editing knobs from the footswitches":
     let own = pl.edit_rgb(2, on)
     check own != 0 and pl.edit_rgb(2, on + EditBlinkMs) == 0
     check pl.edit_rgb(5, on) == own                        # the selected knob
+    check max([(own shr 16) and 0xFF, (own shr 8) and 0xFF, own and 0xFF]) == 255   # its hue, full
     check pl.edit_rgb(6, on) != own and pl.edit_rgb(6, on) != 0
     check pl.edit_rgb(0, on) == 0 and pl.edit_rgb(4, on) == 0

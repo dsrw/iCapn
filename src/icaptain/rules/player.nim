@@ -309,11 +309,16 @@ const
 
 proc edit_rgb*(self: var Player, i: int, now: int64): int =
   ## Switch i's LED while editing, as 0xRRGGBB: the arrows white, the knob
-  ## switches in the held switch's colour (the selected one full, the others
-  ## dim), the held switch blinking, the rest dark.
+  ## switches in the held switch's hue at full brightness (the selected one
+  ## full, the others dim), the held switch blinking it, the rest dark. A
+  ## dark held switch has no hue: white.
   self.refresh()
   var own = if self.edit_sw >= 0: self.colors[self.edit_sw] else: 0
-  if max((own shr 16) and 0xFF, max((own shr 8) and 0xFF, own and 0xFF)) < 64: own = ArrowRgb
+  let top = max((own shr 16) and 0xFF, max((own shr 8) and 0xFF, own and 0xFF))
+  if top == 0: own = ArrowRgb
+  elif top < 255:                     # the same hue, as bright as it goes
+    own = ((((own shr 16) and 0xFF) * 255 div top) shl 16) or
+          ((((own shr 8) and 0xFF) * 255 div top) shl 8) or ((own and 0xFF) * 255 div top)
   let (r, k) = self.edit_role(i)
   case r
   of KR_HELD: (if (now div EditBlinkMs) mod 2 == 1: 0 else: own)

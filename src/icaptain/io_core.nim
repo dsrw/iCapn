@@ -576,12 +576,11 @@ proc track_page(self: var IoApp, now: uint32) =
 
 proc status_line*(self: var IoApp, now: uint32): tuple[text: string, transient: bool] =
   ## What the status says, most important first (FIRMWARE-CHANGES 18): a knob
-  ## being edited, a knob moving, a page change (only with Status "when it
+  ## moving, a page change (only with Status "when it
   ## changes": with "always" the resting line has the new page at once), then
   ## at rest the page and the shown groups the rig is in. The page and the
   ## groups are apart by a newline, the groups by " / "; the screen puts them
   ## on one line or two (`render.status_lines`).
-  if self.rules_on and self.rules.rt.editing >= 0: return (self.rules.rt.edit_text, true)
   if self.knob_until != 0 and now < self.knob_until: return (self.knob_text, true)
   if self.engine.config.system.status == SS_CHANGES and self.page_until != 0 and
      now < self.page_until: return (self.page_text, true)
@@ -729,6 +728,10 @@ proc tick*(self: var IoApp): bool =
   # playing (a release goes wherever its press went); every edge also goes to
   # core1 and the stream.
   self.take_drive()
+  # Editing knobs belongs to the home screen: setup (or the editor's editing
+  # mode) ends it, so it doesn't run on unseen.
+  if self.rules_on and self.rules.knob_editing and not self.plays_home:
+    self.rules.end_edit()
   let hw = self.hal.read_switches()
   for i in 0 ..< min(hw.len, self.prev_switches.len):
     let down = hw[i] or self.drive_sw[i]

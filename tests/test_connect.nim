@@ -502,6 +502,26 @@ suite "editing knobs on the pedal (core0)":
     let px = proc (i: int): Color = app.hal.pixels[i * STD10.leds.per_switch]
     check px(8) == px(9) and px(9) != Color() and px(0) == Color()
     check px(7) != px(6) and px(6) != Color()          # the selected knob brighter than the other
+    check "Time" notin cast[string](s.status_text[0 .. ^1])   # the edit panel shows the knob, not the status
+
+  test "going into setup finishes it":
+    var ui = UiApp.init(STD10, app.engine.config)
+    proc both(app: var IoApp, ui: var UiApp, ms = 25) =
+      app.later(ms)
+      discard app.tick()
+      discard ui.tick(app.hal.ticks_ms)
+      discard app.tick()
+    discard app.hold_switch_3()
+    both(app, ui)
+    check app.rules.knob_editing
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 1)))   # the encoder held
+    both(app, ui)
+    both(app, ui, 1500)
+    both(app, ui)
+    check ui.ui.screen == SC_SETUP
+    check not app.rules.knob_editing and not app.last_status.edit_on
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
+    both(app, ui)
 
   test "10 s without a press finishes, and the switches are the rig's again":
     discard app.hold_switch_3()
