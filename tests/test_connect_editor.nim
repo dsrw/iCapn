@@ -12,6 +12,7 @@ from ../src/icaptain/config_json import load_system, load_controls, load_palette
   controls_to_json, palette_to_json
 from ../src/icaptain/models/config import advanced_src, `advanced_src=`
 from ../src/icaptain/rig import rig_fingerprint
+from ../src/icaptain/models/config import SS_CHANGES
 
 const Root = current_source_path.parent_dir.parent_dir
 
@@ -317,3 +318,59 @@ suite "the pedal's own settings":
                                "din": false, "radio": false}""")
     check keys(pedal_setting_rows(bare)) == @["brightness", "thru_usb"]
     check keys(pedal_setting_rows(parse_json("""{"battery_adc": -1}"""))) == @["thru_usb"]   # not yet probed: unwired
+
+suite "kept in step: both sides changed it":
+  test "a rig read back is the same rig in another form: its key and what it holds":
+    let d = parse_file(Root / "dsl/examples/band-rig.json")
+    d.set_rig_id "r-band"
+    let up = pedal_upload(d)
+    let back = doc_from_pedal(up.config).doc
+    check rig_key(back) != rig_key(d)                 # (merge spells out the records)
+    check pedal_upload(back).fingerprint != up.fingerprint   # so the editor sends what it holds, not this
+    let e = d.copy
+    e.record_sync "aaaaaaaa"
+    check rig_key(e) == rig_key(d)                    # its history isn't the rig
+  test "merged setting by setting; one both changed is the pedal's":
+    let d = parse_file(Root / "dsl/examples/band-rig.json")
+    d.set_rig_id "r-band"
+    let base = pedal_upload(d).config
+    let mine_doc = d.copy
+    if mine_doc{"display"} == nil: mine_doc["display"] = new_j_object()
+    mine_doc["display"]["switches"] = %false
+    mine_doc["display"]["unlit"] = %30
+    let mine = pedal_upload(mine_doc).config
+    var t = default_config()
+    check load_config_blob(base, t)
+    t.system.unlit_level = 60                          # the pedal changed the same setting
+    t.system.status = SS_CHANGES                       # and another
+    t.system.brightness = 25                           # (and its own)
+    t.system.rig_id = "r-band"
+    let theirs = config_blob(t)
+    var m = default_config()
+    check load_config_blob(merge_configs(base, mine, theirs), m)
+    check m.system.switches == false                   # this editor's
+    check m.system.status == SS_CHANGES                # the pedal's
+    check m.system.unlit_level == 60                   # both: the pedal's
+    check m.system.brightness == 25                    # its own: the pedal's
+    check m.system.rig_id == "r-band"
+    check m.advanced_src == source_of(mine)            # (the source is the editor's to change)
+  test "a rig taken from a pedal knows what the pedal holds for it, till it's changed here":
+    let d = parse_file(Root / "dsl/examples/band-rig.json")
+    d.set_rig_id "r-band"
+    let blob = pedal_upload(d).config
+    let t = taken_rig(doc_from_pedal(blob).doc, d, "11111111", "r-band")
+    check t.held_fp == ""
+    t.note_held "22222222"
+    check t.held_fp == "22222222"
+    t.record_sync "33333333"                           # (its history isn't the rig)
+    check t.held_fp == "22222222"
+    t["name"] = %"Renamed"
+    check t.held_fp == ""                              # changed here: it splits again
+  test "said in step: the same rig, no longer edited":
+    var c = default_config()
+    c.system.rig_edited = true
+    let blob = config_blob(c)
+    var back = default_config()
+    check load_config_blob(in_step(blob), back)
+    check not back.system.rig_edited
+    check rig_fingerprint(back) == rig_fingerprint(c)

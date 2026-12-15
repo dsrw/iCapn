@@ -347,6 +347,10 @@ suite "sysex uploads on core0 (host HAL)":
     check not app.rules_on
     discard app.tick()
     check take_status(st)
+    check not st.rules_broken                 # a moment: its config may be on its way
+    app.rest_until = 0                        # (the wait over: none came)
+    discard app.tick()
+    check take_status(st)
     check st.rules_broken                     # the red "connect the editor" line
 
   test "a program that fails verification is refused; the old one stays":
@@ -442,6 +446,77 @@ suite "sysex uploads on core0 (host HAL)":
     app.send_all(host_frames(TARGET_RULES, prog))
     discard app.replies()
     check app.memories == fresh
+
+  test "someone in the menus: a rig upload waits (SE_BUSY), and goes once they're done":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    var cfg = default_config()
+    cfg.system.name = "Busy"
+    let frames = host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes)
+    xcore.send_ui_state(UiState(screen: SC_DISPLAY, busy: true))
+    discard app.tick()
+    app.send_all(frames)
+    let r = app.replies()
+    check r[0].cmd == CMD_NAK and r[0].body[0] == uint8(ord(SE_BUSY))   # at BEGIN: nothing's sent
+    check app.engine.config.system.name != "Busy"
+    app.send_all(host_frames(TARGET_RULES, demo_upload().program))
+    check app.replies()[0].body[0] == uint8(ord(SE_BUSY))                # (its program too)
+    xcore.send_ui_state(UiState(screen: SC_DISPLAY, busy: false))
+    discard app.tick()
+    app.send_all(frames)
+    check app.replies()[^1].cmd == CMD_ACK
+    check app.engine.config.system.name == "Busy"
+    # One under way when someone starts on the menus: refused at its COMMIT.
+    var next = cfg
+    next.system.name = "Later"
+    let fr2 = host_frames(TARGET_CONFIG, config_blob(next).to_bytes)
+    app.send_all(fr2[0 ..< ^1])
+    xcore.send_ui_state(UiState(screen: SC_DISPLAY, busy: true))
+    discard app.tick()
+    app.send_all(@[fr2[^1]])
+    let c = app.replies()[^1]
+    check c.cmd == CMD_NAK and c.body[0] == uint8(ord(SE_BUSY))
+    check app.engine.config.system.name == "Busy"
+    xcore.send_ui_state(UiState(screen: SC_MAIN, busy: false))
+    discard app.tick()
+
+  test "the rig it has, sent again: nothing changes but which version it's synced to":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    var cfg = default_config()
+    cfg.system.name = "Same"
+    app.send_all(host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes))
+    check app.replies()[^1].cmd == CMD_ACK
+    var got: Config
+    discard xcore.take_uploaded_config(got)           # (core1 had it)
+    let writes = app.engine.log.writes
+    cfg.system.rig_id = "rig-1"
+    cfg.system.brightness = 40                        # (the pedal's own: not the rig)
+    app.send_all(host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes))
+    check app.replies()[^1].cmd == CMD_ACK
+    check app.engine.config.system.rig_id == "rig-1"
+    check app.engine.config.system.rig_version == app.rig_fp
+    check app.engine.config.system.brightness != 40
+    check not xcore.take_uploaded_config(got)          # the menus aren't touched
+    check app.engine.log.writes == writes              # nor its log
+
+  test "an upload's config and program: no \"connect the editor\" while the other's on its way":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    let (prog, cfg) = demo_upload()
+    var st: Status
+    app.send_all(host_frames(TARGET_CONFIG, cfg))      # the config first (the editor's order)
+    check app.replies()[^1].cmd == CMD_ACK
+    check not app.rules_on
+    discard app.tick()
+    check take_status(st)
+    check not st.rules_broken
+    app.send_all(host_frames(TARGET_RULES, prog))
+    check app.replies()[^1].cmd == CMD_ACK
+    check app.rules_on and app.rest_until == 0
+    discard app.tick()
+    check take_status(st)
+    check not st.rules_broken
 
   test "an upload arriving mid-edit leaves the edit; the menu keeps what's still there":
     var ui = Ui.init()

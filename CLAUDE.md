@@ -47,6 +47,8 @@ Two layers (see memory `icaptain-binding-layers`):
   (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
   document on every change and in Play (`rules/upload`, `rulesc upload`),
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs).
+  The editor and a pedal (or the simulator) both changing the rig at once:
+  `node sim/editor_sync_selftest.mjs` (Chrome; PEDAL-CONNECT.md, "Kept in step").
   The pedal's config is binary (`config_io.nim`, SYSEX.md): the pedal handles no JSON config;
   the editor and the tools convert (`config_json.nim`). `node sim/upload_heap_selftest.mjs`
   uploads a config as big as the pedal takes, again and again, and checks the heap and core0's

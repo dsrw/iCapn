@@ -221,27 +221,36 @@
       return { config, program };
     }
 
-    // Upload the program, then the config (either may be left out; an empty
-    // program clears the pedal's), frame by frame, each waiting for its ACK
-    // (SYSEX.md): a lost answer is asked again, a DATA the pedal didn't
-    // expect resumes where it says. {ok, replies, error}; then `info` is fresh
-    // (the rig's new version: the fingerprint the editor computed).
+    // Upload the config, then the program (either may be left out; an empty
+    // program clears the pedal's; a program the pedal already holds isn't
+    // sent: INFO's length and CRC say. A config's CRC can't say: the blob
+    // ends in its own CRC-32, so every one's CRC is the same residue),
+    // frame by frame, each waiting for its ACK (SYSEX.md): a lost answer is
+    // asked again, a DATA the pedal didn't expect resumes where it says.
+    // {ok, busy, replies, error}; busy: someone's using the pedal's menus, so
+    // it waits (send it again once they're done). Then `info` is fresh (the
+    // rig's new version: the fingerprint the editor computed).
     async upload({ program, config } = {}) {
       const L = this.L;
       const replies = [];
+      let busy = false;
       try {
         const l = this._need();
         // (bytes: a config is binary; text would be garbled by an encoding)
         const enc = (x) => (x == null || x instanceof Uint8Array ? x : Uint8Array.from(x));
         program = enc(program);
         config = enc(config);
-        if (program?.length) await this._item(l, L.TARGET_RULES, program, replies);
-        else if (program && this.info?.rules?.length) replies.push(await this._ask(l, L.CMD.CLEAR, [L.TARGET_RULES]));
+        const held = (x, h) => !!h && h.length === x.length && h.crc === L.crc32(x);
         if (config?.length) await this._item(l, L.TARGET_CONFIG, config, replies);
+        if (program?.length) {
+          if (!held(program, this.info?.rules)) await this._item(l, L.TARGET_RULES, program, replies);
+        } else if (program && this.info?.rules?.length) replies.push(await this._ask(l, L.CMD.CLEAR, [L.TARGET_RULES]));
         this.info = await l.readInfo();
-        return { ok: replies.every((r) => r.cmd === L.CMD.ACK), replies };
+        return { ok: replies.every((r) => r.cmd === L.CMD.ACK), busy, replies };
       } catch (e) {
-        return { ok: false, replies, error: e.message };
+        busy = e instanceof L.PedalError && e.code === L.SE_BUSY;
+        try { this.info = await this._need().readInfo(); } catch { /* gone */ }
+        return { ok: false, busy, replies, error: e.message };
       }
     }
 

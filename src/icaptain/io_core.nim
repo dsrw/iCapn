@@ -97,6 +97,8 @@ type IoApp* = object
   rules_loaded: bool       ## a verified program is in `rules`
   rules_on*: bool          ## ...and it matches the config: it runs the advanced controls
   adv_sig: uint32          ## the advanced flags + source last checked against (hashed)
+  rest_until*: uint32      ## an upload's config or program came, its other half on its way:
+                           ## the advanced controls wait for it till then (0: not waiting)
   links: array[LinkCount, uint32]   ## who uses whom, for the pedal's prompts
   sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
   last_page: int           ## the page last seen (-2: none yet; a change shows)
@@ -213,6 +215,21 @@ proc check_rules(self: var IoApp, quiet = false) =
     self.rules.bridge_seed(i, st.on, st.value)
   self.rules.set_power(self.engine.on_power)   # as it is: not a change
   self.rules_on = true
+  self.rest_until = 0
+
+proc await_rest(self: var IoApp) =
+  ## An upload's half came (the config, or the program) and the advanced
+  ## controls don't fit it yet: the other half is on its way (SYSEX.md, the
+  ## editor sends them one after the other). They wait for it rather than
+  ## say they're broken, till the session would have timed out.
+  if not self.rules_on and any_advanced(self.engine.config):
+    self.rest_until = max(1'u32, self.hal.ticks_ms + uint32(SessionTimeoutMs))
+
+proc rules_broken(self: IoApp): bool =
+  ## Advanced controls with no program that fits them, and none on its way:
+  ## the pedal says so ("connect the editor").
+  not self.rules_on and any_advanced(self.engine.config) and
+    (self.rest_until == 0 or int32(self.rest_until - self.hal.ticks_ms) <= 0)
 
 proc sw_advanced(self: IoApp, i: int): bool =
   i < self.engine.config.switches.len and self.engine.config.switches[i].advanced
@@ -261,6 +278,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
   var data = self.sysex.take_data()
   case target
   of TARGET_RULES:
+    if self.ui.busy: return SE_BUSY     # someone started on the menus meanwhile: it waits
     var copy = move data     # verify reads it in place; flash is rewritten next
     let prog = Program.init(cast[ptr UncheckedArray[uint8]](copy[0].addr), copy.len)
     if prog.verify != "":
@@ -281,10 +299,11 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
       self.rules.restore(kept)
       self.rules.set_exp_positions(positions)
     self.log_rules(1)
+    self.await_rest()                           # (its config's still to come)
   of TARGET_CONFIG:
     var text = move data
     if not config_blob_valid(text): return SE_INVALID
-    self.cfg_save_at = 0     # don't let a pending save overwrite it
+    if self.ui.busy: return SE_BUSY     # someone started on the menus meanwhile: it waits
     # It applies at once: here, on core1, and to the rules program. It's a
     # rig: the pedal keeps its own settings and calibration, and it's the
     # version the rig was synced to.
@@ -293,6 +312,18 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     cfg.keep_pedal_own(self.engine.config)
     for i in cfg.switches.len ..< self.hal.board.switch_count:   # never fewer than the board has
       cfg.switches.add default_switch(uint8(i + 1))
+    if same_rig(cfg, self.engine.config):
+      # The rig it has (the editor syncing, or sending back what it took):
+      # nothing changes but which version it's synced to. The menus, the
+      # switches and the program carry on as they are.
+      template sys: untyped = self.engine.config.system
+      if sys.rig_id != cfg.system.rig_id or sys.rig_version != self.rig_fp or sys.rig_edited:
+        sys.rig_id = cfg.system.rig_id
+        sys.rig_version = self.rig_fp
+        sys.rig_edited = false
+        self.cfg_save_at = self.hal.ticks_ms + CONFIG_SAVE_MS
+      return SE_NONE
+    self.cfg_save_at = 0     # don't let a pending save overwrite it
     self.rig_fp = rig_fingerprint(cfg)
     cfg.system.rig_version = self.rig_fp
     cfg.system.rig_edited = false
@@ -304,7 +335,8 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     send_uploaded_config(cfg)
     self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
     self.log_rules(3)
-    self.check_rules()
+    self.check_rules(quiet = true)
+    self.await_rest()                        # (its program's still to come)
   else: return SE_TARGET
   SE_NONE
 
@@ -499,13 +531,17 @@ proc info_extra(self: var IoApp): InfoExtra =
             program_format: FormatVersion,
             mode: (if self.remote.editing: MODE_EDITING else: MODE_PLAYING),
             subscribed: self.stream.on, locked: self.remote.show != SHOW_RELEASE,
-            rig_edited: sys.rig_edited, rig_fingerprint: self.rig_fp,
+            rig_edited: sys.rig_edited, busy: self.ui.busy, rules_broken: self.rules_broken,
+            rig_fingerprint: self.rig_fp,
             rig_version: sys.rig_version, rig_id: sys.rig_id,
             build_id: self.hal.build_id, can_update: HasDfu and self.hal.can_update,
             trial: self.fw_trial, slot: self.hal.running_slot)
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
+  self.sysex.busy = self.ui.busy               # someone's in the menus: rig uploads wait
+  if self.ui.busy and self.stream.on and self.rest_until != 0:
+    self.await_rest()                          # (the rest of an upload is held off: still waiting)
   for sx in self.hal.sysex_poll():
     var f: Frame
     if self.stream.on and sx.port == self.sub_port and decode(sx.bytes, f):
@@ -741,7 +777,7 @@ proc publish_status(self: var IoApp): bool =
   s.on_usb = eng.on_usb
   s.local_seq = eng.log.local_seq
   s.rules_on = self.rules_on
-  s.rules_broken = not self.rules_on and any_advanced(eng.config)
+  s.rules_broken = self.rules_broken
   if self.rules_on:
     s.bridge_mask = self.rules.rt.prog.bridge_mask
     s.links = self.links

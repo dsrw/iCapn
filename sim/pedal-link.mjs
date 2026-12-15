@@ -36,8 +36,9 @@ const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_ba
   'battery_charging', 'radio_on', 'radio_id', 'thru_usb', 'thru_din'];
 const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din']);
 const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too large', 'no upload',
-  'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way'];
+  'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way', 'busy in its menus'];
 export const SE_CHECK = 10;          // NAK: the frame's check didn't match; send it again
+export const SE_BUSY = 11;           // NAK: someone's using its menus; send the upload again once they're done
 const LOST = "The pedal didn't get that. Check the cable.";
 
 // ---- encodings ----------------------------------------------------------------
@@ -136,6 +137,8 @@ export function decodeInfo(b) {
     programFormat: b[38],
     mode: b[39] ? 'editing' : 'playing',
     subscribed: !!(b[40] & 1), locked: !!(b[40] & 2),
+    busy: !!(b[40] & 8),               // its menus in use: an upload waits (SE_BUSY)
+    rulesBroken: !!(b[40] & 16),       // advanced controls with no program that fits ("connect the editor")
     rig: { id: ascii(b.slice(rid + 1, rid + 1 + ridLen)), version: hex(getNum(b, 46, 5), 8),
            fingerprint: hex(getNum(b, 41, 5), 8), edited: !!(b[40] & 4) },
   };
@@ -384,9 +387,10 @@ export class PedalLink {
   }
 
   // ---- uploads ----------------------------------------------------------------------
-  // The program, then the config (Uint8Arrays; either may be left out), sent
-  // at once (the simulators' MIDI-in rings pace them); resolves to {ok, replies}
-  // once every frame is answered, ok false if any was refused (a NAK).
+  // The config, then the program (Uint8Arrays; either may be left out), sent
+  // at once (the simulators' MIDI-in rings pace them); resolves to {ok, busy,
+  // replies} once every frame is answered, ok false if any was refused (a NAK),
+  // busy if that was because someone's using its menus (send it again later).
   upload({ program, config } = {}) {
     const frames = [];
     const add = (target, item) => {
@@ -394,11 +398,12 @@ export class PedalLink {
       this._seq = (this._seq + fs.length) & 0x7f;
       frames.push(...fs);
     };
-    if (program?.length) add(TARGET_RULES, program);
     if (config?.length) add(TARGET_CONFIG, config);
+    if (program?.length) add(TARGET_RULES, program);
     if (!frames.length) return Promise.resolve({ ok: true, replies: [] });
     const waits = frames.map((f) => this._await(f[5]));
     this._send(frames.flat());
-    return Promise.all(waits).then((replies) => ({ ok: replies.every((r) => r.cmd === CMD.ACK), replies }));
+    return Promise.all(waits).then((replies) => ({ ok: replies.every((r) => r.cmd === CMD.ACK), replies,
+      busy: replies.some((r) => r.cmd === CMD.NAK && r.body[0] === SE_BUSY) }));
   }
 }

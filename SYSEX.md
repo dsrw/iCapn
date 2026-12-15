@@ -91,7 +91,7 @@ Device → host:
 | 35 | firmware version: major, minor, patch |
 | 38 | the rules program format it runs (7) |
 | 39 | mode: 0 playing, 1 editing |
-| 40 | flags: bit 0 subscribed, 1 a screen locked, 2 the rig edited on the pedal |
+| 40 | flags: bit 0 subscribed, 1 a screen locked, 2 the rig edited on the pedal, 3 its menus in use (a rig upload waits: NAK 11), 4 its advanced controls need their program (it says "connect the editor") |
 | 41 | the rig's fingerprint now `num5` |
 | 46 | the fingerprint it was last synced to `num5` |
 | 51 | the firmware's build id `num5`: a hash of what it was built from (`build_pico.sh`); 0 from the host engine, which isn't a firmware image |
@@ -120,7 +120,20 @@ from 51 to 57; a host reading an older pedal reads the protocol and version
 - **A program runs only with its config.** It runs the controls the config
   marks advanced, and only if its source hash matches the config's advanced
   source. Between the two uploads, or if they don't match, the advanced
-  controls are inert; standard ones are never affected.
+  controls are inert; standard ones are never affected. Send the config
+  first, then the program (one the pedal holds already needn't be sent):
+  after either half the pedal waits for the other (for as long as a session
+  lasts, 10 s, and longer while its menus hold it off) before it says its
+  advanced controls need the editor.
+- **The rig it has, sent again** (a config whose rig, `rig.nim`, is the one
+  it holds) changes nothing but which version it's synced to (`rig_id`,
+  `rig_version`): the menus and the controls carry on.
+- **Someone using its menus** (a value being changed, a name, a colour, a
+  question, MIDI Teach, or a menu touched in the last 2.5 s): BEGIN for target
+  1 or 2 is refused with NAK 11, and so is a COMMIT if they started meanwhile.
+  Send it again once they're done (INFO's flag 3 says when; the editor tries
+  every second). An editor's own screens on the pedal (SHOW) aren't anyone's
+  menus.
 - **CLEAR** on target 1 removes the program. Target 2 can't be cleared, only
   replaced.
 - **A firmware** (target 4, only when INFO says it can update) isn't kept in
@@ -163,6 +176,7 @@ same blob, so an editor can tell whether the pedal changed since it read it.
 | 8 | unknown target (or a screen, control, switch or jack that isn't there) | |
 | 9 | COMMIT before all the bytes arrived | bytes received |
 | 10 | the frame came garbled (its check didn't match): send it again | |
+| 11 | someone's using the pedal's menus: a rig upload waits; send it again once they're done | |
 
 ### A link that loses or garbles frames
 

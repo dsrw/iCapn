@@ -99,6 +99,8 @@ type
     SE_TARGET = 8              ## unknown target
     SE_SHORT = 9               ## COMMIT before all the bytes arrived
     SE_CHECK = 10              ## the frame's check didn't match: garbled on the way, send it again
+    SE_BUSY = 11               ## someone's using the pedal's menus: an upload waits; send it again
+                               ## once they're done (PEDAL-CONNECT.md, "Both at once")
 
   Decoded* = enum
     DC_OK                      ## ours, and whole

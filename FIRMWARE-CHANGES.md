@@ -550,3 +550,42 @@ toe (11) and the boot message (31).
      or pairing item in its menus (the update runs from the editor), and
      Load preset or Factory reset only change the sim until the editor next
      sends it the document.
+
+45. **The editor and the pedal's menus, both changing the rig, don't fight.** Done.
+   On a real pedal (the owner's test of 25bd95c), changing settings in the
+   pedal's menus while connected kept showing "connect the editor", undid
+   changes and ended the value being edited. The causes, reproduced by
+   `node sim/editor_sync_selftest.mjs` on the build before this:
+   - **An echo.** The editor took the pedal's change, then sent it straight
+     back: a rig read back and split again isn't the same bytes (merge spells
+     the standard switches out as gear, into the advanced source), so its
+     fingerprint differed, and that upload carried a new program too.
+   - **The program before its config.** Each upload sent the program, then
+     the config; between them the program didn't fit the config, so the
+     pedal said "Advanced: connect the editor" for as long as the config took
+     (~300 ms of every echo, and of every change sent from the editor).
+   - **An older rig over a newer one.** The echo, read at one detent, could
+     land after the next: the editor's upload undid it, and replacing the
+     config ended the value being edited.
+   What changed:
+   - **Someone using the menus** (a value being changed, a name, a colour, a
+     question, MIDI Teach, or a menu touched in the last 2.5 s: core1's
+     `UiApp.busy`, in `UiState`): a rig upload is refused, NAK 11 (`SE_BUSY`)
+     at BEGIN, or at COMMIT if they started meanwhile, and INFO's flag 3 says
+     so. The editor sends it again every second till they're done.
+   - **The config first, then the program**, and after either half the
+     advanced controls wait for the other (`rest_until`: a session's 10 s,
+     and longer while the menus hold it off) instead of saying they're
+     broken. INFO's flag 4 is that "connect the editor" (`rules_broken`).
+   - **The rig it has, sent again**, changes nothing but which version it's
+     synced to: no config replaced, no log line, the menus untouched.
+   - The editor (`main.nim`'s `Live`, the same for the pedal and for its own
+     simulator, whose menus now come back too) never splits a rig it took to
+     send it back: it sends what the pedal holds for it, once the menus are
+     free and only the config, which the pedal takes as "in step" (synced to
+     that version, not edited) and nothing more. It takes a change the pedal made before sending its own. Its
+     change waiting for the pedal's menus, and one made there meanwhile, are
+     merged setting by setting (`rig.merge_rig`; a setting both changed is
+     the pedal's: PEDAL-CONNECT.md, "Kept in step"). A run of the pedal's
+     changes (a value turned several detents) is one undo step. pedal.js
+     doesn't send a program the pedal holds already.

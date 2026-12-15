@@ -17,6 +17,8 @@ const
     ## How long the "Brightness: N%" overlay stays up after a change.
   CONFIG_CHECK_MS = 50'u32
     ## Fallback cadence for noticing a config change that no input caused.
+  MENU_QUIET_MS = 2500'u32
+    ## A menu left untouched this long is free for an editor's upload (`busy`).
   EXP_DETECT_SWING = 40
     ## Controls "touch to configure": a pedal must sweep this far (0..127 raw
     ## swing) to count, so ADC noise never opens the pedal editor.
@@ -34,6 +36,7 @@ type UiApp* = object
   sig: uint32              ## last drawn frame's content signature
   remote: Remote           ## what a connected editor asked (core0's copy)
   shown_seq: uint32        ## the editor's last SHOW, gone to
+  input_at: uint32         ## the last input, for `busy`
 
 proc init*(self: var UiApp, board: Board, cfg: Config) =
   ## Built on core0 before core1 starts; core1 owns it from then on.
@@ -117,6 +120,17 @@ proc apply_status(self: var UiApp, s: Status) =
     self.ctrl_active = true
 
 proc locked(self: UiApp): bool = self.remote.show != SHOW_RELEASE
+
+proc busy(self: UiApp, now: uint32): bool =
+  ## Someone's using the menus: a value being changed (or a name, a colour, a
+  ## question, MIDI Teach), or a menu touched lately. An editor's upload
+  ## waits till they're done (SYSEX.md, SE_BUSY): it would end what's being
+  ## set, or undo it. (An editor's own screens aren't anyone's menus.)
+  if self.locked or self.remote.editing: return false
+  if self.ui.editing or self.ui.screen in {SC_KEYBOARD, SC_CONFIRM, SC_COLOR_PICK, SC_COLOR_DETAIL,
+                                           SC_CUSTOM, SC_PAD, SC_LEARN}:
+    return true
+  self.ui.screen != SC_MAIN and now - self.input_at < MENU_QUIET_MS
 
 proc learn_send(self: var UiApp, now: uint32) =
   ## MIDI learn: push sends the message up (core0 sends it).
@@ -419,6 +433,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
     if self.ui.screen != SC_MAIN: forced = true
     self.on_input(ev)
     got_input = true
+    self.input_at = now
   if self.ui.poll_hold(self.view.config, now):
     self.hold_fired = true
     forced = true
@@ -441,7 +456,8 @@ proc tick*(self: var UiApp, now: uint32): bool =
       send_config(self.view.config)
       self.sent_cfg = self.view.config
 
-  let ui_now = self.led_preview
+  var ui_now = self.led_preview
+  ui_now.busy = self.busy(now)
   if ui_now != self.last_ui_state:
     send_ui_state ui_now
     self.last_ui_state = ui_now

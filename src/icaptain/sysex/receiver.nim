@@ -60,6 +60,9 @@ type
     mode*: uint8               ## MODE_PLAYING / MODE_EDITING
     subscribed*, locked*: bool
     rig_edited*: bool
+    busy*: bool                ## someone's using its menus: an upload waits (SE_BUSY)
+    rules_broken*: bool        ## advanced controls with no program that fits them (its "connect
+                               ## the editor"): not while the rest of an upload is on its way
     rig_fingerprint*: uint32   ## the rig as it is now
     rig_version*: uint32       ## ...and as it was last synced
     rig_id*: string
@@ -73,6 +76,8 @@ type
     firmware*: string          ## for INFO
     stored_len*: int           ## the stored rules program, for INFO
     stored_crc*: uint32
+    busy*: bool                ## someone's using the pedal's menus: a rig upload (BEGIN, target
+                               ## 1 or 2) is refused, SE_BUSY, to be sent again once they're done
     active: bool
     target: uint8
     length: int
@@ -125,7 +130,8 @@ const
   InfoVersion* = 35
   InfoFormat* = 38
   InfoMode* = 39
-  InfoFlags* = 40              ## bit 0 subscribed, 1 screen locked, 2 rig edited
+  InfoFlags* = 40              ## bit 0 subscribed, 1 screen locked, 2 rig edited, 3 busy (its menus
+                               ## in use: uploads wait), 4 its advanced controls need their program
   InfoRigFingerprint* = 41
   InfoRigVersion* = 46
   InfoBuild* = 51              ## the firmware's build id
@@ -149,7 +155,8 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   for v in x.version: b.add(v and 0x7F)
   b.add uint8(x.program_format and 0x7F)
   b.add x.mode
-  b.add uint8(ord(x.subscribed) or (ord(x.locked) shl 1) or (ord(x.rig_edited) shl 2))
+  b.add uint8(ord(x.subscribed) or (ord(x.locked) shl 1) or (ord(x.rig_edited) shl 2) or
+              (ord(x.busy) shl 3) or (ord(x.rules_broken) shl 4))
   b.put_num(x.rig_fingerprint, 5)
   b.put_num(x.rig_version, 5)
   b.put_num(x.build_id, 5)
@@ -223,6 +230,8 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
     let length = int(get_num(body, 1, 5))
     if length <= 0 or length > self.max_len[target]:
       return RxOut(reply: nak(sq, SE_SIZE, self.max_len[target]))
+    if self.busy and target in [TARGET_RULES, TARGET_CONFIG]:
+      return RxOut(reply: nak(sq, SE_BUSY))             # (nothing's sent before it's taken)
     self.drop()
     self.active = true
     self.target = target

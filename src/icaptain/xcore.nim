@@ -114,6 +114,7 @@ type
     led_each*: array[MaxSwitches, Color]   ## LB_EACH: each switch's colour
     led_one*: int16       ## one switch shown in `led_one_color` (-1 = none)
     led_one_color*: Color
+    busy*: bool           ## someone's using the menus: an editor's upload waits (`UiApp.busy`)
 
 
 # --- single-producer / single-consumer ring -------------------------------------

@@ -156,3 +156,53 @@ proc blob_fingerprint*(blob: string, base = default_config()): uint32 =
   var c = base
   load_config_blob(blob, c)
   rig_fingerprint(c)
+
+# --- both sides changed it ---------------------------------------------------------
+
+proc take_edits[T](was, now: T, into: var T) =
+  ## What `now` changed from `was`, put into `into` (which has the other
+  ## side's changes), field by field; a field both changed keeps `into`'s.
+  when T is SharedText:
+    if now.text != was.text and into.text == was.text: into = now
+  elif T is object:
+    for n1, f_now, f_into in field_pairs(now, into):
+      for n2, f_was in field_pairs(was):
+        when n1 == n2: take_edits(f_was, f_now, f_into)
+  elif T is seq:
+    if was.len == now.len and now.len == into.len:
+      for i in 0 ..< now.len: take_edits(was[i], now[i], into[i])
+    elif now != was and into == was: into = now
+  else:
+    if now != was and into == was: into = now
+
+proc with_rig_of(own, rig: SystemConfig): SystemConfig =
+  ## `own`'s pedal settings and sync bookkeeping, `rig`'s part of the rig.
+  result = own
+  result.name = rig.name
+  result.switches = rig.switches
+  result.unlit_level = rig.unlit_level
+  result.status = rig.status
+  result.log_midi = rig.log_midi
+  result.encoder_use = rig.encoder_use
+  result.boot_message = rig.boot_message
+
+proc merge_rig*(base, mine, theirs: Config): Config =
+  ## The rig both sides changed since they last agreed on `base`: the pedal's
+  ## (`theirs`) with what the editor changed (`mine`) on top, setting by
+  ## setting. A setting both changed is the pedal's: it was being changed
+  ## there while the editor's change waited (PEDAL-CONNECT.md, "Both at
+  ## once"). Only the rig: the pedal's own settings are `theirs`.
+  var b = rig_part(base)
+  var m = rig_part(mine)
+  result = theirs
+  let n = max(b.switches.len, max(m.switches.len, result.switches.len))
+  for c in [addr b, addr m, addr result]:
+    for i in c[].switches.len ..< n: c[].switches.add default_switch(uint8(i + 1))
+  var own = result.system                  # (its own settings, and which rig it is: the pedal's)
+  b.system = own.with_rig_of(b.system)
+  m.system = own.with_rig_of(m.system)
+  for j in 0 ..< min(result.expression.len, min(b.expression.len, m.expression.len)):
+    for e in [addr b.expression[j], addr m.expression[j]]:
+      e[].cal_min = result.expression[j].cal_min
+      e[].cal_max = result.expression[j].cal_max
+  take_edits(b, m, result)

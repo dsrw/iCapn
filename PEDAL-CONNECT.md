@@ -117,7 +117,7 @@ Every setting the pedal keeps outside its controls, and whose it is:
 There's no save to the pedal and no load from it. Connecting syncs, and
 while connected every edit goes to the pedal as it's made (a moment after the
 last change); an edit made on the pedal (its settings menu) comes back to the
-editor as an undo step.
+editor as an undo step ("Kept in step", below).
 
 When the editor connects and the two rigs differ, it shows a dialog:
 
@@ -184,10 +184,54 @@ When the editor connects and the two rigs differ, it shows a dialog:
   as gear, which would land in the advanced source. `split` leaves the source
   out when it holds nothing `merge` wouldn't make again from the records, so
   a rig set up in the pedal's menus comes back exactly. A rig with more than
-  that (an advanced source of its own) can still differ after one trip: then
-  taking it ("Keep the newer") sends it straight back, one upload, and from
-  then on the two agree (Rename doesn't: the pedal isn't touched; the next
-  edit sends it). The tests check that every example settles after one trip.
+  that (an advanced source of its own) can still differ after one trip, so
+  the editor never splits a rig it took to send it back: it keeps what the
+  pedal holds for it and sends that, which the pedal has ("Kept in step").
+  The tests check that every example settles after one trip.
+
+### Kept in step
+
+While connected, the rig changes on both sides, and each takes the other's
+changes without a fight. The simulator is kept in step the same way (its
+menus are the pedal's): the same code (`main.nim`'s `Live`), the same
+messages, the same tests.
+
+- **A change here** goes to the pedal as an upload: the config, then the
+  program (only if the pedal doesn't hold it already). A config of the rig it
+  has changes nothing on the pedal but which version it's synced to: the
+  menus, the switches and the program carry on.
+- **A change on the pedal** (its menus; a stream `config` event with the rig
+  flag) is read back and taken here, as an undo step (a run of them, a value
+  turned several detents, is one step). It never goes back as a change: the
+  editor keeps what the pedal holds for the rig it took (its config and
+  program) and, the document unchanged since, that's what it sends. Once the
+  pedal's menus are free, that config goes once (no program: it has it), to
+  say they're in step: the pedal takes it as the version it's synced to
+  (no longer "edited"), changing nothing else, so the next connect finds
+  them the same. The document notes which version it stands for
+  (`editor.held`: that fingerprint, and a hash of the rig as taken), so
+  connecting again, even after a reload, finds them the same while it's
+  unchanged here. Undo sends the rig as it was.
+- **The pedal's menus in use**: a value being changed (or a name, a colour, a
+  question, MIDI Teach), or any menu touched in the last 2.5 s. An upload
+  then waits: the pedal refuses it (NAK `SE_BUSY`, at BEGIN, or at COMMIT if
+  someone started meanwhile) and the editor sends it again every second till
+  they're done, saying so once. Nothing the pedal's user is doing is ended or
+  undone by the editor. (An editor's own screens on the pedal aren't anyone's
+  menus.)
+- **Both at once.** The conflict rule: *a change being made on the pedal wins
+  that setting; otherwise the last change wins.* Concretely, an editor change
+  waiting for the pedal's menus, and a change made there meanwhile, are
+  merged setting by setting against the rig both last agreed on
+  (`rig.merge_rig`): each side's changes are kept, and a setting both changed
+  is the pedal's. The merged rig is taken here (one undo step) and sent.
+  Otherwise there's an order: the editor takes a change the pedal made before
+  sending its own (it never sends a rig older than the pedal's), and the
+  pedal's next change is taken on top of the editor's.
+- **No "connect the editor" in between.** The config and the program of one
+  upload come one after the other; the pedal's advanced controls wait for the
+  other half (as long as an upload session lasts, 10 s, and while the pedal's
+  menus hold it off) rather than say they need the editor.
 
 ## The Pedal object (`web/editor/app/pedal.js`)
 
@@ -309,13 +353,13 @@ setting.
   one stays. Same: nothing to do. A new pedal: this rig goes to it. Anything
   else: the pedal's rig is read and the dialog shown (a modal; loud for both
   changed; "Disconnect instead" as the way out). The choice runs its `plan`.
-- **Live sync.** Every change goes to the pedal as an upload (changes made
-  while one is on its way go next, together; the pedal has its own upload
-  in flight, apart from the simulator's), then is noted in the rig's history
+- **Live sync** ("Kept in step"; `Live`, one for the pedal and one for the
+  simulator). Every change goes to the pedal as an upload (changes made while
+  one is on its way go next, together), then is noted in the rig's history
   without an undo step (undo and redo keep the history). An edit in the
-  pedal's menus (a stream `config` event with the rig flag) is read back and
-  taken as an undo step. Page tabs in Play don't change a real pedal's page
-  (that's the simulator's own way in): it says so.
+  pedal's menus is read back and taken as an undo step; in the simulator's
+  menus, the same. Page tabs in Play don't change a real pedal's page (that's
+  the simulator's own way in): it says so.
 - **Edit.** A real pedal is put in editing mode, shown the selected control's
   screen: a switch pressed on it opens that switch here (on the pedal's page),
   moving a jack opens it, the encoder opens the encoder. The simulator plays

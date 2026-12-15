@@ -25,7 +25,7 @@
 
 import std/[json, strutils]
 import ../../../src/icaptain/rules/document
-import ../../../src/icaptain/[rig, config_json]
+import ../../../src/icaptain/[rig, config_json, config_io]
 import ../../../src/icaptain/models/config
 import ./model
 
@@ -200,6 +200,60 @@ proc pedal_fingerprint*(blob: string, pedal: Config = default_config()): string 
   for i in c.switches.len ..< pedal.switches.len: c.switches.add default_switch(uint8(i + 1))
   fp_hex(rig_fingerprint(c))
 
+# --- kept in step, live ------------------------------------------------------------
+
+proc rig_key*(doc: JsonNode): string =
+  ## A document as a rig, to know it again: all but the editor's own part
+  ## (its history changes with every sync), and which rig it is.
+  let d = doc.copy
+  d.drop "editor"
+  $d & "\n" & doc.rig_id
+
+proc rig_hash(doc: JsonNode): string =
+  var h = 2166136261'u32
+  for ch in rig_key(doc): h = (h xor uint32(ord(ch))) * 16777619'u32
+  fp_hex(h)
+
+proc note_held*(doc: JsonNode, fingerprint: string) =
+  ## The document, as it is, was taken from a pedal holding `fingerprint`
+  ## (`editor.held`): split again it would be another form of the same rig
+  ## (`doc_from_pedal`), so connecting again goes by this, not by that.
+  if doc{"editor"} == nil or doc["editor"].kind != JObject: doc["editor"] = new_j_object()
+  doc["editor"]["held"] = %*{"fp": fingerprint, "rig": rig_hash(doc)}
+
+proc held_fp*(doc: JsonNode): string =
+  ## The fingerprint the pedal it was taken from holds for the document, if
+  ## it's unchanged since ("": it's been changed here, or never taken).
+  let h = doc{"editor"}{"held"}
+  if h != nil and h{"rig"}.get_str == rig_hash(doc): h{"fp"}.get_str else: ""
+
+proc merge_configs*(base, mine, theirs: string): string =
+  ## Config blobs both sides changed since they agreed on `base`: the
+  ## pedal's (`theirs`) with this editor's changes (`mine`) on top, setting
+  ## by setting; one both changed is the pedal's (`rig.merge_rig`). It's
+  ## this editor's rig, by its id.
+  var b, m, t = default_config()
+  if not load_config_blob(base, b) or not load_config_blob(mine, m) or not load_config_blob(theirs, t):
+    return theirs
+  var r = merge_rig(b, m, t)
+  r.system.rig_id = m.system.rig_id
+  config_blob(r)
+
+proc in_step*(blob: string): string =
+  ## A config blob read off a pedal whose menus changed the rig, as the editor
+  ## sends it back to say they're in step: the same rig, no longer "edited"
+  ## (the pedal takes it as the version it's synced to, changing nothing
+  ## else, SYSEX.md), so the next connect finds them the same.
+  var c = default_config()
+  if not load_config_blob(blob, c): return blob
+  c.system.rig_edited = false
+  config_blob(c)
+
+proc source_of*(blob: string): string =
+  ## A config blob's advanced source (stored form; "" if none).
+  var c = default_config()
+  if load_config_blob(blob, c): c.advanced_src else: ""
+
 # --- what each choice leaves --------------------------------------------------------
 
 type SyncPlan* = object
@@ -209,11 +263,10 @@ type SyncPlan* = object
   take*: bool          ## the pedal's (`taken_rig`) replaces this one in the editor
   open*: bool          ## the pedal's (`taken_rig`, renamed if a rig has its name) is added and opened
   upload*: bool        ## this editor's rig (after `take` or `open`: the one taken) goes to the
-                       ## pedal; then `record_sync` its fingerprint. A pedal's rig read back is
-                       ## the same rig in the editor's form, but its fingerprint can differ from
-                       ## the pedal's (`merge` spells out the pedal's standard switches as gear,
-                       ## which lands in the advanced source), so a take sends it straight back:
-                       ## one upload, and the two agree from then on.
+                       ## pedal; then `record_sync` its fingerprint. (A rig taken goes as what
+                       ## the pedal holds for it, which it has: nothing's sent. Split again it
+                       ## needn't be the same bytes: `merge` spells out the pedal's standard
+                       ## switches as gear, into the advanced source.)
 
 proc plan*(action: SyncAction): SyncPlan =
   case action

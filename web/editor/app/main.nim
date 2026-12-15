@@ -12,6 +12,7 @@ import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check, connect]
 from ../../../src/icaptain/rules/knob_edit import KnobRole, role
 from ../../../src/icaptain/models/palette import FullLevel
+from ../../../src/icaptain/rig import blob_fingerprint
 
 const
   OldDraft = "icapn-draft"          ## the one document, before there were rigs
@@ -131,8 +132,9 @@ proc link_full_brightness(s: JsSim) {.
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch((e) => s.onError && s.onError(e)))(#, #)".}
 proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
   importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.type === 'switch' || e.type === 'push' ? +!!e.down : e.type === 'config' ? (e.rig ? 1 : 0) + (e.settings ? 2 : 0) : e.type === 'jack' ? (e.position ?? 0) : (e.value ?? 0))).catch(() => {}))(#, #)".}
-proc upload(s: JsSim, program: seq[int], config: seq[int], done: proc (ok: bool)) {.
-  importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new Uint8Array(c)}).then((r) => d(!!r.ok), () => d(false)))(#, #, #, #)".}
+proc upload(s: JsSim, program: seq[int], config: seq[int], done: proc (status: int)) {.
+  importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new Uint8Array(c)}).then((r) => d(r.ok ? 1 : r.busy ? 2 : 0), () => d(0)))(#, #, #, #)".}
+  ## `status`: 1 taken, 2 someone's using its menus (send it again later), 0 failed
 proc image_data(id: cstring): JsImage {.
   importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(document.getElementById(#))".}
 proc has_element(id: cstring): bool {.importjs: "(document.getElementById(#) != null)".}
@@ -153,8 +155,9 @@ proc connect_pedal(on_leds: proc (cols: seq[cstring]), on_state: proc (state: cs
 proc pedal_rig_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify((p.info && p.info.rig) || {}))(#)".}
 proc pedal_board_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.board || {}))(#)".}
 proc pedal_leds(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
-proc read_rig(p: JsSim, done: proc (config: seq[int], ok: bool)) {.
-  importjs: "((p, d) => p.readRig().then((r) => d(Array.from(r.config), true), () => d([], false)))(#, #)".}
+proc read_rig(p: JsSim, done: proc (config, program: seq[int], ok: bool)) {.
+  importjs: "((p, d) => (p.readRig ? p.readRig() : Promise.all([p.link.readConfig(), p.link.readRules()]).then(([config, program]) => ({config, program}))).then((r) => d(Array.from(r.config), Array.from(r.program || []), true), () => d([], [], false)))(#, #)".}
+  ## What a pedal (or the simulator) holds: its config blob and its program.
 
 proc byte_list(s: string): seq[int] =
   ## A config blob (binary) as the bytes JS takes.
@@ -232,7 +235,6 @@ var
   pedal: JsSim                    ## a real pedal, connected or coming back (nil: the simulator)
   pedal_state = ""                ## "connecting" | "connected" | "lost" | ""
   pedal_ready = false             ## synced since it connected: edits go to it
-  pedal_sent = ""                 ## the fingerprint the pedal has from us
   pedal_listening = false         ## pedal_event is on its stream
   pedal_page = -1                 ## the page the pedal is on, by number
   pedal_rows: seq[PedalSettingRow]  ## its own settings, as its board has them
@@ -242,6 +244,8 @@ var
   sync_pedal_doc: JsonNode        ## the pedal's rig, read for the dialog (nil if it couldn't be)
   sync_pedal_old = false          ## it couldn't be because it's in an older format
   sync_pedal_fp = ""
+  sync_pedal_blob = ""            ## ...as it holds it: its config blob and program
+  sync_pedal_prog: seq[uint8]
   fw_pedal: JsSim                 ## a pedal with other firmware: held to update it, not standing in for the simulator
   fw_dlg: JsonNode                ## the firmware dialog (nil: closed): {kind: "other" | "old", firmware}
   fw_progress = -1.0              ## updating the pedal: 0..1 (-1: not updating)
@@ -530,6 +534,42 @@ proc reset_state() =
   g_knob.clear
   starting_parts()
 
+type Live = ref object
+  ## A pedal the document is kept in step with as either changes: the real
+  ## one, or the simulator, the same way (PEDAL-CONNECT.md, "Kept in step").
+  ## A change here goes to it as an upload; one made in its menus comes back
+  ## (`live_take`) and never goes back to it; both at once are merged.
+  to: JsSim
+  is_sim: bool            ## the simulator: it runs `sim_doc`'s form
+  sent: string            ## the rig's fingerprint it holds, as both sides know
+  base: string            ## ...its config blob: what a change on both sides is merged against
+  key: string             ## the document taken from it last (`rig_key`), and what it holds
+  held: Upload            ## for that: sent as it is (a rig read back and split again isn't
+                          ## the same bytes, which would send it back for nothing)
+  uploading, again: bool  ## an upload is under way, and the rig changed again meanwhile
+  taking, take_again: bool
+  moved: bool             ## its menus changed the rig, not taken here yet
+  mark: bool              ## taken here: tell it they're in step (the same rig, sent once its
+                          ## menus are free: it changes nothing there but its synced version)
+  seen: string            ## the fingerprint a real pedal said it held when last in step (INFO)
+  retry: int              ## someone's using its menus: sent again then (a timer; 0 none)
+  took_at: float          ## the last change taken from it, and the document it made:
+  took: string            ## a run of them is one undo step
+
+const PedalRigOld = "The pedal's rig was saved in an older format, so it can't be opened here. " &
+                    "Sending this rig replaces it."
+
+proc pedal_rig(p: JsSim): PedalRig
+proc live_take(l: Live)
+
+const
+  RetryMs = 1000          ## someone's using its menus: try again this often
+  TakeRunMs = 5000.0      ## its menus' changes this close together are one undo step
+
+var
+  pedal_live: Live        ## the real pedal, once synced
+  sim_live: Live          ## the simulator
+
 proc pedal_input(kind: string, index, value: int)
 
 proc pedal_event(kind: cstring, index, value: int) =
@@ -565,6 +605,10 @@ proc pedal_event(kind: cstring, index, value: int) =
     let ids = doc.page_ids
     if not playing or index < 0 or index >= ids.len or ids.len < 2 or page == ids[index]: return
     page = ids[index]
+  of "config":                    # the simulator's menus changed the rig: as a real pedal's
+    if (value and 1) == 0 or sim_live == nil or sim != sim_live.to: return
+    sim_live.moved = true
+    sim_live.live_take()
   else: return
   redraw()
 
@@ -607,46 +651,161 @@ proc restart_sim() =
   sim.link_full_brightness()      # the pedal's own dimming isn't the rig's: show colours as they are
   sim_states = program_states(up.program)
   sim.link_subscribe(pedal_event)
+  sim_live = Live(to: sim, is_sim: true, sent: fp_hex(up.fingerprint), base: up.config)
 
-var
-  uploading = false             ## an upload to the simulator is under way
-  upload_again = false          ## and the document changed again meanwhile
+# --- kept in step, live: the real pedal, or the simulator --------------------------------------
 
-var
-  pedal_uploading = false       ## an upload to the real pedal is under way
-  pedal_again = false           ## and the rig changed again meanwhile
+proc live_ok(l: Live): bool =
+  if l == nil: false
+  elif l.is_sim: sim != nil and sim == l.to and pedal == nil
+  else: pedal != nil and l.to == pedal and pedal_state == "connected" and pedal_ready
 
-proc send_to_pedal() =
-  ## Live sync: the rig as it is now to the real pedal (once they're synced),
-  ## then noted in the rig's history (not an undo step). Changes made while
-  ## one is on its way go next, together.
-  if pedal == nil or pedal_state != "connected" or not pedal_ready: return
-  let pu = pedal_upload(doc)
-  if pu.error != "": return                  # the pedal keeps what it has till it's fixed
+proc live_upload(l: Live): Upload =
+  ## The document as this pedal takes it: what it holds, if the document is
+  ## the one taken from it.
+  if l.key != "" and rig_key(doc) == l.key: l.held
+  elif l.is_sim: up
+  else: pedal_upload(doc)
+
+proc live_send(l: Live) =
+  ## The rig as it is now, to the pedal. Changes made while one is on its way
+  ## go next, together; one made in its menus meanwhile is taken here first
+  ## (merged with this one: never undone by it). Someone using its menus: it
+  ## waits till they're done.
+  if not l.live_ok: return
+  let pu = l.live_upload
+  if pu.error != "": return                  # it keeps what it has till it's fixed
   let fp = fp_hex(pu.fingerprint)
-  if fp == pedal_sent: return
-  if pedal_uploading:
-    pedal_again = true
+  if fp == l.sent and not l.mark: return
+  if l.uploading or l.taking:
+    l.again = true
     return
-  pedal_uploading = true
+  if l.moved or (not l.is_sim and l.to.pedal_rig.fingerprint notin ["", l.seen]):
+    l.live_take()
+    return
+  if l.retry != 0:
+    clear_timeout(l.retry)
+    l.retry = 0
+  l.uploading = true
   var bytes: seq[int]
   for b in pu.program: bytes.add int(b)
-  let to = pedal
+  let to = l.to
   let id = doc.rig_id
-  to.upload(bytes, byte_list(pu.config), proc (ok: bool) =
-    pedal_uploading = false
-    if to != pedal: return
-    if ok:
-      pedal_sent = fp
+  to.upload(bytes, byte_list(pu.config), proc (status: int) =
+    l.uploading = false
+    if to != l.to or not l.live_ok: return
+    case status
+    of 1:
+      l.sent = fp
+      l.base = pu.config
+      l.mark = false
+      if not l.is_sim: l.seen = to.pedal_rig.fingerprint
       sim_states = program_states(pu.program)
-      if doc.rig_id == id:
+      if not l.is_sim and doc.rig_id == id:
         doc.record_sync fp
         storage_set(cstring(RigKey & doc.rig_id), cstring(doc.pretty))
-    elif pedal_state == "connected": say("The change didn't reach the pedal. Check the cable: it goes again with the next change.")
-    if pedal_again:
-      pedal_again = false
-      send_to_pedal()
+    of 2:
+      if l.retry == 0 and not l.is_sim and fp != l.sent:   # (not for saying they're in step)
+        say("The pedal's menus are in use: this change goes to it once they're done.")
+      l.retry = set_timeout(proc () =
+        l.retry = 0
+        l.live_send(), RetryMs)
+    else:
+      if l.is_sim:
+        restart_sim()
+        return
+      if pedal_state == "connected": say("The change didn't reach the pedal. Check the cable: it goes again with the next change.")
+    if l.again:
+      l.again = false
+      l.live_send()
     redraw())
+
+proc unsim_doc(d: JsonNode): JsonNode =
+  ## A rig taken from the simulator, without the way in for the page tabs
+  ## `sim_doc` gave it.
+  result = d
+  if d{"on_midi"} == nil or d["on_midi"].kind != JArray: return
+  var keep = new_j_array()
+  for m in d["on_midi"].elems:
+    var tabs = m{"event"}.get_str == "cc" and m{"channel"}.get_int == 16 and m{"cases"}.len > 0
+    for c in m{"cases"}.get_elems:
+      if c{"do"}{0}{"op"}.get_str != "page": tabs = false
+    if not tabs: keep.add m
+  if keep.len == 0: d.delete "on_midi"
+  else: d["on_midi"] = keep
+
+proc live_take(l: Live) =
+  ## A change made in its own menus, taken here (a run of them: one undo
+  ## step). What this editor changed that it doesn't have yet stays, on top:
+  ## a setting both changed is the pedal's, as it was being changed there.
+  if not l.live_ok: return
+  if l.taking:
+    l.take_again = true
+    return
+  l.taking = true
+  l.moved = false
+  let to = l.to
+  let seen = if l.is_sim: "" else: to.pedal_rig.fingerprint
+  to.read_rig(proc (config, program: seq[int], ok: bool) =
+    l.taking = false
+    if to != l.to or not l.live_ok: return
+    if ok: l.seen = seen                     # (a change since: its event says so)
+    let theirs = blob_of(config)
+    let fp = if ok: fp_hex(blob_fingerprint(theirs)) else: ""
+    if ok and fp != l.sent:
+      let mine = l.live_upload
+      var blob = theirs
+      var prog: seq[uint8]
+      for b in program: prog.add uint8(b and 0xFF)
+      if mine.error == "" and l.base != "" and fp_hex(mine.fingerprint) != l.sent:
+        # Changed here too, and not sent yet (its menus were in use): both.
+        blob = merge_configs(l.base, mine.config, theirs)
+        if source_of(blob) != source_of(theirs): prog = mine.program
+      let r = doc_from_pedal(blob)
+      if r.doc == nil:
+        say(if OldFormat in r.error: PedalRigOld else: "The pedal's rig changed but couldn't be read.")
+      else:
+        var t = taken_rig(r.doc, doc, fp, doc.rig_id)
+        if l.is_sim: t = unsim_doc(t)
+        else: t.note_held(fp_hex(blob_fingerprint(blob)))
+        l.sent = fp
+        l.base = theirs
+        l.key = rig_key(t)
+        l.held = Upload(config: in_step(blob), program: prog, fingerprint: blob_fingerprint(blob))
+        l.mark = not l.is_sim
+        if now_ms() - l.took_at < TakeRunMs and l.took != "" and $doc == l.took:
+          doc = t                            # the same run of changes: the same undo step
+          future = @[]
+          changed()
+        else: commit(t)
+        l.took_at = now_ms()
+        l.took = $doc
+        say(if l.is_sim: "Changed in the simulator's menus, and taken here."
+            else: "Changed on the pedal, and taken here.", proc () = undo())
+    elif not ok and not l.is_sim:
+      say("The pedal's rig changed but couldn't be read.")
+    if l.take_again or l.moved:
+      l.take_again = false
+      l.live_take()
+    elif l.again:
+      l.again = false
+      l.live_send()
+    else: l.live_send()                      # (merged: this editor's part goes to it)
+    redraw())
+
+proc live_probe(): cstring {.exportc: "icapLiveProbe".} =
+  ## For the tests (sim/editor_sync_selftest.mjs): what each pedal kept in
+  ## step holds, as this editor knows it, and the document's fingerprint for it.
+  var r = new_j_object()
+  for (name, l) in [("pedal", pedal_live), ("sim", sim_live)]:
+    if l.live_ok:
+      r[name] = %*{"sent": l.sent, "doc": fp_hex(l.live_upload.fingerprint),
+                   "taken": l.key != "" and rig_key(doc) == l.key}
+  cstring($r)
+
+proc send_to_pedal() =
+  ## Live sync with the real pedal (once they're synced): `live_send`.
+  if pedal_live != nil: pedal_live.live_send()
 
 proc update_sim() =
   ## The document's new version, sent to the running pedal as an upload: it
@@ -659,23 +818,7 @@ proc update_sim() =
     restart_sim()
     return
   starting_parts()                           # parts that are new start as the pedal will have them
-  if uploading:
-    upload_again = true
-    return
-  uploading = true
-  var bytes: seq[int]
-  for b in up.program: bytes.add int(b)
-  let to = sim
-  let prog = up.program
-  to.upload(bytes, byte_list(up.config), proc (ok: bool) =
-    uploading = false
-    if to != sim: return                     # restarted meanwhile
-    if not ok: restart_sim()
-    else: sim_states = program_states(prog)
-    if ok and upload_again:
-      upload_again = false
-      update_sim()
-    redraw())
+  if sim_live != nil: sim_live.live_send()
 
 proc gear_heard(ch, kind, n, v: int): string =
   ## Follow what the pedal sent (gear on, an option, a knob) and say what it was.
@@ -1618,8 +1761,6 @@ proc load_pedal_settings() =
     except: return
     redraw())
 
-const PedalRigOld = "The pedal's rig was saved in an older format, so it can't be opened here. " &
-                    "Sending this rig replaces it."
 
 var syncing = false               ## deciding (opening the pedal's rig mustn't start it again)
 
@@ -1636,6 +1777,7 @@ proc run_choice(action: SyncAction) =
   if pd != nil: names.add pd.rig_name
   if pl.keep_editor: store_rig(kept_rig(doc, names, $fresh_id()))     # renamed, a new id
   syncing = true
+  if pedal_live == nil or pedal_live.to != pedal: pedal_live = Live(to: pedal)
   if pl.take:
     let t = taken_rig(pd, doc, sync_pedal_fp, doc.rig_id)
     if t.rig_id == doc.rig_id: commit(t)          # the same rig: an undo step
@@ -1648,7 +1790,13 @@ proc run_choice(action: SyncAction) =
     t["name"] = %unused_name(t.rig_name, rig_names())
     show(t)
   syncing = false
-  if pl.take or pl.open: pedal_sent = sync_pedal_fp     # it has that one already
+  pedal_live.sent = sync_pedal_fp                 # what it holds, decided on
+  pedal_live.seen = pedal.pedal_rig.fingerprint
+  pedal_live.base = sync_pedal_blob
+  if pl.take or pl.open:                          # it has that one already: never sent back
+    pedal_live.key = rig_key(doc)
+    pedal_live.held = Upload(config: sync_pedal_blob, program: sync_pedal_prog,
+                             fingerprint: blob_fingerprint(sync_pedal_blob))
   pedal_ready = true
   if pl.upload: send_to_pedal()
   redraw()
@@ -1667,10 +1815,30 @@ proc pedal_sync(connecting = false) =
     open_rig(pr.id)               # the pedal's rig is one of these: decide against it
     syncing = false
   let pu = pedal_upload(doc)
-  let kind = doc.sync_case(fp_hex(pu.fingerprint), pr)
+  let held = doc.held_fp                      # taken from it, unchanged since: what it holds
+  let kind = doc.sync_case(if held != "": held else: fp_hex(pu.fingerprint), pr)
+  pedal_live = Live(to: pedal, sent: pr.fingerprint, seen: pr.fingerprint)   # (nothing to take)
   case kind
   of SC_SAME:
-    pedal_sent = pr.fingerprint
+    pedal_live.base = pu.config
+    if held != "" and held != fp_hex(pu.fingerprint):
+      # Taken from it: what it holds is what goes (not this split again).
+      let p = pedal
+      let l = pedal_live
+      p.read_rig(proc (config, program: seq[int], ok: bool) =
+        if p != pedal or l != pedal_live: return
+        if ok and fp_hex(blob_fingerprint(blob_of(config))) == held:
+          var prog: seq[uint8]
+          for b in program: prog.add uint8(b and 0xFF)
+          l.base = blob_of(config)
+          l.key = rig_key(doc)
+          l.held = Upload(config: in_step(l.base), program: prog, fingerprint: blob_fingerprint(l.base))
+          l.mark = pr.edited                  # (still "edited" there: say they're in step)
+        pedal_ready = true
+        say("Connected. The pedal has this rig.")
+        send_to_pedal()
+        redraw())
+      return
     pedal_ready = true
     say("Connected. The pedal has this rig.")
   of SC_FACTORY:
@@ -1679,30 +1847,18 @@ proc pedal_sync(connecting = false) =
     say("Connected. This rig was sent to the pedal.")
   else:
     let p = pedal
-    p.read_rig(proc (config: seq[int], ok: bool) =
+    p.read_rig(proc (config, program: seq[int], ok: bool) =
       if p != pedal: return
       let r = if ok: doc_from_pedal(blob_of(config)) else: FromPedal(error: "unread")
       sync_pedal_doc = r.doc
       sync_pedal_old = OldFormat in r.error
-      sync_pedal_fp = pr.fingerprint
+      sync_pedal_blob = blob_of(config)
+      sync_pedal_fp = if ok: fp_hex(blob_fingerprint(sync_pedal_blob)) else: pr.fingerprint
+      sync_pedal_prog = @[]
+      for b in program: sync_pedal_prog.add uint8(b and 0xFF)
       sync_dlg = sync_dialog(kind, doc, r.doc, rig_names())
       sync_open = true
       redraw())
-
-proc take_pedal_edit() =
-  ## A change made in the pedal's own menus: taken here as an undo step.
-  let p = pedal
-  let fp = p.pedal_rig.fingerprint
-  p.read_rig(proc (config: seq[int], ok: bool) =
-    if p != pedal or not pedal_ready: return
-    let r = if ok: doc_from_pedal(blob_of(config)) else: FromPedal(error: "unread")
-    if r.doc == nil:
-      say(if OldFormat in r.error: PedalRigOld else: "The pedal's rig changed but couldn't be read.")
-      return
-    pedal_sent = fp
-    commit(taken_rig(r.doc, doc, fp, doc.rig_id))
-    say("Changed on the pedal, and taken here.", proc () = undo())
-    redraw())
 
 proc pedal_input(kind: string, index, value: int) =
   ## A real pedal's stream: editing, an input opens what it touched (on the
@@ -1710,7 +1866,9 @@ proc pedal_input(kind: string, index, value: int) =
   case kind
   of "page": pedal_page = index
   of "config":
-    if (value and 1) != 0: take_pedal_edit()
+    if (value and 1) != 0 and pedal_live != nil:    # changed in its menus: taken here
+      pedal_live.moved = true
+      pedal_live.live_take()
     if (value and 2) != 0: load_pedal_settings()
   else:
     if playing or sync_open: return
@@ -1798,9 +1956,7 @@ proc disconnect() =
   pedal_state = ""
   pedal_ready = false
   pedal_listening = false
-  pedal_sent = ""
-  pedal_uploading = false
-  pedal_again = false
+  pedal_live = nil
   sync_open = false
   pedal_rows = @[]
   pedal_settings = nil
