@@ -46,7 +46,10 @@ Two layers (see memory `icaptain-binding-layers`):
   document (`?dev` on the editor links to it; never point users at it). The pedal drawing
   (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
   document on every change and in Play (`rules/upload`, `rulesc upload`),
-  checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs). The sim
+  checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs).
+  Connecting to a real pedal (`PEDAL-CONNECT.md`: `web/editor/app/connect.nim`, `pedal.js`) is
+  tested by `nim c -r --hints:off tests/test_connect_editor.nim` and, end to end over a fake
+  cable to the simulated pedal, `node sim/connect_selftest.mjs` (needs `nim`). The sim
   runs on its own emulator (`sim/nemu/`, rp2040js ported to Nim, built to wasm by
   `sim/nemu/build.sh`, which `sim/web/build.sh` runs; it needs the wasm toolchain:
   `brew install llvm lld wasi-libc wasi-runtimes binaryen`). It emulates both cores by
