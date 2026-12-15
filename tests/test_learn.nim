@@ -163,7 +163,7 @@ suite "MIDI learn on the pedal (core0 and core1)":
   test "Setup > MIDI learn: the gear, then each message; push sends it (and only it)":
     var k = -1
     for i, it in SETUP_ITEMS:
-      if it[1] == "MIDI learn": k = i
+      if it[1] == "MIDI Teach": k = i
     check k == SETUP_ITEMS.high                    # last: SHOW's rows stay where they were
     ui.ui.stack.add NavEntry(screen: SC_SETUP, sel: k)
     ui.ui.click(ui.view.config)
@@ -201,6 +201,29 @@ suite "MIDI learn on the pedal (core0 and core1)":
     check app.midi_of() == @[@[0xB1'u8, 25, 127]]
     app.tap(ui, l.knobs[0])
     check ui.ui.screen == SC_LEARN_GEAR
+
+  test "its footswitches are lit as their cells: arrows blue, SEND green, DONE red, the rest dark":
+    ui.ui.stack.add NavEntry(screen: SC_SETUP, sel: SETUP_ITEMS.high)
+    ui.ui.click(ui.view.config)
+    ui.ui.click(ui.view.config)                    # All gear
+    app.both(ui)
+    app.both(ui)
+    let l = walk.layout(STD10.switch_rows)
+    let per = max(1, STD10.leds.per_switch)
+    let bright = app.engine.config.system.brightness
+    proc lit(sw: int): Color = app.hal.pixels[sw * per]
+    check lit(l.up) == walk.role_led(LR_NEXT).scale_brightness(bright)
+    check lit(l.down) == walk.role_led(LR_BACK).scale_brightness(bright)
+    check lit(l.knobs[1]) == walk.role_led(LR_SEND).scale_brightness(bright)
+    check lit(l.knobs[0]) == walk.role_led(LR_DONE).scale_brightness(bright)
+    let blue = walk.role_led(LR_NEXT)
+    check blue.b > blue.r and blue.b > blue.g                 # blue, green, red as they read
+    let green = walk.role_led(LR_SEND)
+    check green.g > green.r and green.g > green.b
+    let red = walk.role_led(LR_DONE)
+    check red.r > red.g and red.r > red.b
+    for i in 0 ..< STD10.switch_count:
+      if i notin [l.up, l.down, l.knobs[0], l.knobs[1]]: check lit(i) == Color()
 
   test "the editor's: SEND_MIDI sends, SHOW learn shows the message (and Sent), the pedal only shows":
     discard app.midi_of()

@@ -8,7 +8,7 @@
 ##
 ## Pure: the pedal (core1), the host tests and the simulators run this.
 
-import ../models/[config, controls, midi, learn]
+import ../models/[config, controls, midi, learn, palette]
 import ../rules/knob_edit
 
 export learn
@@ -127,6 +127,24 @@ proc tick*(s: var LearnState, now: uint32): bool =
   if s.pos >= s.entries.high: s.done = true
   else: inc s.pos
   true
+
+proc role_rgb*(r: LearnRole): int =
+  ## A footswitch's colour by its role, on its screen cell and its LED alike:
+  ## the arrows blue (as knob editing's), SEND green, DONE red; the rest dark.
+  case r
+  of LR_BACK, LR_NEXT: 0x2F81FF
+  of LR_SEND: 0x1F9D57
+  of LR_DONE: 0xD93B3B
+  of LR_NONE: 0
+
+proc role_led*(r: LearnRole): Color =
+  ## Its LED: the same hue, as bright as it goes (gamma-corrected, before the
+  ## pedal's brightness).
+  let c = role_rgb(r)
+  let top = max((c shr 16) and 0xFF, max((c shr 8) and 0xFF, c and 0xFF))
+  if top == 0: return Color()
+  rgb_color(((((c shr 16) and 0xFF) * 255 div top) shl 16) or
+            ((((c shr 8) and 0xFF) * 255 div top) shl 8) or ((c and 0xFF) * 255 div top)).led_correct
 
 proc layout*(rows: seq[seq[int]]): KnobLayout =
   ## Where the footswitches go: knob editing's arrows (back, on) and two

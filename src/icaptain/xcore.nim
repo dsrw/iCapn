@@ -92,6 +92,7 @@ type
     LB_ENGINE   ## each switch shows the engine's colour
     LB_OFF      ## all dark (setup screens)
     LB_ALL      ## all one colour (palette preview)
+    LB_EACH     ## each its own colour, as the UI says (MIDI Teach's footswitches)
 
   Remote* = object
     ## core0 -> core1: what a connected editor asked of the UI (SYSEX.md: MODE,
@@ -101,12 +102,16 @@ type
     show_kind*: uint8     ## SHOW_CONTROL: KIND_*
     show_index*: uint8    ## ...and which one, 0-based
     show_seq*: uint32     ## bumped by every SHOW: core1 goes there once per bump
+    stay_on*: uint8       ## released to stay (show SHOW_RELEASE, show_kind RELEASE_STAY):
+                          ## the screen it was on (its kind and index: stay_kind, stay_index)
+    stay_kind*, stay_index*: uint8
 
   UiState* = object
     ## core1 -> core0: what core0 needs to know about the UI.
     screen*: Screen       ## routes switch presses (MIDI only on SC_MAIN)
     led_base*: LedBase
     led_all*: Color
+    led_each*: array[MaxSwitches, Color]   ## LB_EACH: each switch's colour
     led_one*: int16       ## one switch shown in `led_one_color` (-1 = none)
     led_one_color*: Color
 

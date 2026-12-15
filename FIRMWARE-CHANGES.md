@@ -414,7 +414,7 @@ toe (11) and the boot message (31).
      builds, Update (when the pedal can take one) and the download with the
      BOOTSEL steps (`PEDAL-CONNECT.md`). `connect_selftest` and
      `editor_connect_selftest` cover it.
-40. **MIDI learn: the pedal sends the rig's messages for gear to learn.** Done.
+40. **MIDI learn (MIDI Teach since 44): the pedal sends the rig's messages for gear to learn.** Done.
    Gear that learns MIDI takes the messages the rig sends as its own, with
    nothing set up on the gear.
    - On the pedal: Setup > MIDI learn, then all gear or one, then each message
@@ -522,3 +522,31 @@ toe (11) and the boot message (31).
    - A config as big as the pedal takes (16 KB), uploaded again and again:
      at most 85 KB in use at once and a heap break of 118 KB of 158 KB
      (`node sim/upload_heap_selftest.mjs`).
+
+44. **MIDI Teach; its switches lit as labelled; the simulated pedal navigates.** Done.
+   - MIDI learn is called MIDI Teach wherever it's seen: Setup's row and its
+     screens, the editor's gear panel and its dialog. The screen still asks
+     to "Start MIDI learn on your gear" (the gear's own mode).
+   - Its footswitches' LEDs match their cells on screen: the arrows blue,
+     SEND green, DONE red (DONE's cell was grey), the rest dark. One colour
+     per role (`learn.role_rgb`) for both; core1 hands core0 each switch's
+     colour (`LedBase` LB_EACH). Knob editing's arrow LEDs are blue too, as
+     their cells (they were white).
+   - Display's values fit while they're edited (bold 18 between `< >`):
+     MIDI log "both" (was "sent and received", 200 px against ~147),
+     Status "on change" (was "when it changes", 189 against ~161).
+   - SHOW release kind 1 (`RELEASE_STAY`): unlock and stay on the screen
+     up, so the menus carry on from it (a SHOW it arrives with in one go is
+     still gone to first). Editing in the editor, touching its simulated
+     pedal lets it go where it is instead of holding it home, out of setup:
+     setup and every menu are reachable in Edit and Play. Selecting a
+     control still shows its screen until the sim is touched.
+   - The editor's simulated pedal: a Home button (⌂, a plain release: home,
+     unlocked); its screen is the encoder (scroll turns it, one detent per
+     wheel notch or per 50 px of trackpad scroll; click pushes; holding
+     holds, timed by the pedal). The editor lets the pedal go before its
+     own first input, so that detent or push isn't lost to the lock.
+   - Nothing on the pedal is blocked in the sim: it has no firmware-update
+     or pairing item in its menus (the update runs from the editor), and
+     Load preset or Factory reset only change the sim until the editor next
+     sends it the document.

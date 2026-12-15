@@ -365,7 +365,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.click(cfg)
     ui.rotate(cfg, 1)
     check cfg.system.status == SS_CHANGES
-    check ui.items(cfg)[1].value == "when it changes"
+    check ui.items(cfg)[1].value == "on change"
 
   test "value-edit a switch CC via rotate":
     ui.open_switch_editor(0)
@@ -926,12 +926,12 @@ suite "log MIDI setting":
     s.log_midi = LM_IN
     check load_system(system_to_json(s)).log_midi == LM_IN
 
-  test "Display row cycles received -> sent -> sent and received -> off":
+  test "Display row cycles received -> sent -> both -> off":
     var cfg = default_config()
     var ui = Ui.init()
     ui.push(SC_DISPLAY)
     let its = ui.items(cfg)
-    check its[2].label == "MIDI log" and its[2].value == "sent and received"
+    check its[2].label == "MIDI log" and its[2].value == "both"
     ui.sel = 2
     ui.click(cfg)
     ui.rotate(cfg, 1)

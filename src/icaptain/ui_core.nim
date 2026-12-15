@@ -132,11 +132,10 @@ proc learn_switch(self: var UiApp, sw: int, now: uint32) =
   of LR_DONE: self.ui.pop()
   of LR_NONE: discard
 
-proc show_remote(self: var UiApp) =
+proc show_remote(self: var UiApp, r: Remote) =
   ## An editor's SHOW: go there as the menus would, from home (release: home).
   template cfg: untyped = self.view.config
   template ui: untyped = self.ui
-  let r = self.remote
   ui.editing = false
   ui.cancel_hold()
   self.hold_fired = false
@@ -286,6 +285,13 @@ proc led_preview(self: UiApp): UiState =
   if self.remote.show != SHOW_RELEASE:
     result.led_base = LB_ENGINE       # an editor's screen: the switches show the rig
     return
+  if self.ui.screen == SC_LEARN:
+    # MIDI Teach's footswitches lit as their cells on screen.
+    let l = learn.layout(self.view.board.switch_rows)
+    if l.down >= 0:
+      result.led_base = LB_EACH
+      for i in 0 ..< min(MaxSwitches, cfg.switches.len):
+        result.led_each[i] = learn.role_led(learn.role(l, i)).scale_brightness(cfg.system.brightness)
   if self.ui.screen == SC_COLOR_PICK and
      self.ui.color_pick_for in {AC_SW_COLOR, AC_SW_UNLIT_COLOR} and
      self.ui.edit_index < cfg.switches.len:
@@ -382,8 +388,17 @@ proc tick*(self: var UiApp, now: uint32): bool =
   if take_remote(self.remote):
     self.ui.locked = self.remote.show != SHOW_RELEASE
     if self.remote.show_seq != self.shown_seq:
+      let missed = self.remote.show_seq - self.shown_seq > 1'u32
       self.shown_seq = self.remote.show_seq
-      self.show_remote()
+      if self.remote.show == SHOW_RELEASE and self.remote.show_kind == RELEASE_STAY:
+        # Released to stay: the menus carry on from here (from the screen it
+        # was shown, if that SHOW and this came in one go).
+        if missed and self.remote.stay_on != SHOW_RELEASE:
+          var r = self.remote
+          r.show = r.stay_on; r.show_kind = r.stay_kind; r.show_index = r.stay_index
+          self.show_remote(r)
+      else:
+        self.show_remote(self.remote)
     replaced = true
   let seen_local = self.view.log.local_seq
   var e: LogEntry

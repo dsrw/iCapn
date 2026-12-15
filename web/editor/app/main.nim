@@ -122,6 +122,8 @@ proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
 proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
   importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch((e) => s.onError && s.onError(e)))(#, #, #, #)".}
 proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch((e) => s.onError && s.onError(e)))(#)".}
+proc link_release_here(s: JsSim, then: proc ()) {.importjs: "((s, f) => s.link ? s.link.releaseScreen(true).catch((e) => s.onError && s.onError(e)).then(f) : f())(#, #)".}
+proc now_ms(): float {.importjs: "Date.now()".}
 proc link_send_midi(s: JsSim, msgs: seq[seq[int]]) {.
   importjs: "((s, m) => s.link && s.link.sendMidi(m, 'both').catch((e) => s.onError && s.onError(e)))(#, #)".}
 proc link_full_brightness(s: JsSim) {.
@@ -532,15 +534,16 @@ proc pedal_input(kind: string, index, value: int)
 
 proc pedal_event(kind: cstring, index, value: int) =
   ## The simulated pedal's stream: its memories (gear on, options, knobs) and
-  ## its page, as the pedal has them; editing, a touch takes it home. A real
-  ## pedal's: also its inputs while editing, and edits made in its menus.
+  ## its page, as the pedal has them; editing, a touch lets it go where it is
+  ## (its menus carry on from the screen up). A real pedal's: also its inputs
+  ## while editing, and edits made in its menus.
   if pedal != nil and sim == pedal and $kind in ["switch", "turn", "push", "jack", "config", "page"]:
     pedal_input($kind, index, value)
     if $kind != "page": return
   elif $kind in ["switch", "turn", "push", "jack"] and not playing and sim != nil and
      sim_showing.starts_with("edit:") and sim_touched != sim_showing:
     sim_touched = sim_showing
-    sim.link_show("home", "switch", 0)
+    sim.link_release_here(proc () = discard)
     return
   case $kind
   of "state":
@@ -802,13 +805,32 @@ proc press(i: int, down: bool) =
   else: sim.switch_up(i - 1)
   redraw()
 
+var letting_go: seq[proc ()]     ## inputs waiting for the pedal to be let go
+
+proc let_go(then: proc ()) =
+  ## Editing, before the editor's own first input to the simulated pedal: let
+  ## it go where it is, then the input (so it's the menus', not lost to the
+  ## lock); inputs meanwhile wait their turn. (Its switches, touched on the
+  ## drawing: `pedal_event`.)
+  if letting_go.len > 0:
+    letting_go.add then
+  elif sim != nil and not playing and learn_step < 0 and sim_showing.starts_with("edit:") and
+       sim_touched != sim_showing:
+    sim_touched = sim_showing
+    letting_go.add then
+    sim.link_release_here(proc () =
+      let waiting = letting_go
+      letting_go = @[]
+      for f in waiting: f())
+  else: then()
+
 proc push(down: bool) =
   if sim == nil or push_down == down: return
   push_down = down
   if down:
     follow_page(doc.control(EncSlot){"on"}{"press"})
-    sim.encoder_down()
-  else: sim.encoder_up()
+    let_go(proc () = (if sim != nil: sim.encoder_down()))
+  else: let_go(proc () = (if sim != nil: sim.encoder_up()))
   redraw()
 
 proc turn(dir: int) =
@@ -817,8 +839,43 @@ proc turn(dir: int) =
   if e{"turn"}.get_str == "page" and doc.paged:
     let ids = doc.page_ids
     page = ids[clamp(ids.find(cur_page()) + dir, 0, ids.len - 1)]
-  sim.encoder_turn(dir, 1)
+  let_go(proc () = (if sim != nil: sim.encoder_turn(dir, 1)))
   redraw()
+
+const ScrollDetentPx = 50.0     ## a trackpad's scroll this far is one detent (a wheel's notch is one)
+
+var
+  scroll_acc = 0.0                ## the screen's scroll, not yet a whole detent
+  scroll_at = 0.0                 ## when it last scrolled (ms)
+
+proc screen_scrolled(dy: float) =
+  ## Scrolling over the pedal's screen turns its encoder: one detent per wheel
+  ## notch, or per ScrollDetentPx of a trackpad's smooth scroll (a pause
+  ## starts over), so a flick doesn't race through a menu. (The pedal's page
+  ## follows from what it streams, not from here.)
+  if sim == nil: return
+  let t = now_ms()
+  if t - scroll_at > 300: scroll_acc = 0
+  scroll_at = t
+  var steps = 0
+  if abs(dy) >= ScrollDetentPx:                  # a wheel's notch
+    scroll_acc = 0
+    steps = if dy > 0: 1 else: -1
+  else:
+    scroll_acc += dy
+    while abs(scroll_acc) >= ScrollDetentPx:
+      let dir = if scroll_acc > 0: 1 else: -1
+      scroll_acc -= float(dir) * ScrollDetentPx
+      steps += dir
+  if steps != 0:
+    let_go(proc () =
+      if sim != nil: sim.encoder_turn(if steps > 0: 1 else: -1, abs(steps)))
+
+proc sim_home() =
+  ## The pedal home, and let go there: its menus carry on from home.
+  if sim == nil: return
+  sim.link_release()                             # (a release goes home)
+  sim_touched = sim_showing                      # (not shown the selection again until it changes)
 
 proc toe(j: int, down: bool) =
   if sim == nil or toe_down[j - 1] == down: return
@@ -1907,7 +1964,7 @@ proc learn_view(): VNode =
   let stepping = learn_step >= 0
   buildHtml(tdiv(class = "scrim")):
     tdiv(class = "dialog learn", role = "dialog", `aria-modal` = "true"):
-      h3: text "MIDI learn: " & name
+      h3: text "MIDI Teach: " & name
       if rows.len == 0:
         p: text "It sends nothing a gear can learn yet: give it an on and off, options sent by CC, a knob or an action."
       else:
@@ -1988,10 +2045,12 @@ proc sim_strip(): VNode =
       if pedal != nil:
         tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
       else:
-        canvas(id = "screen", width = "240", height = "240")
+        canvas(id = "screen", width = "240", height = "240",
+               title = "The pedal's screen: scroll to turn, click to push, hold for setup")
       tdiv(class = "enc"):
+        button(title = "Home", `data-home` = "1"): text "⌂"
         button(title = "Turn left", `data-turn` = "-1"): text "↺"
-        button(title = "Push", `data-push` = "1"): text "●"
+        button(title = "Push (hold for setup)", `data-push` = "1"): text "●"
         button(title = "Turn right", `data-turn` = "1"): text "↻"
       tdiv(class = "simnote"):
         if up.error != "": text "Can't run this yet"
@@ -3571,9 +3630,9 @@ proc gear_panel(id: string): VNode =
         button_to("+ Knob", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, w_knob)))
         button_to("+ Action", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, w_action)))
       if not g.does_nothing:
-        h4: text "MIDI learn"
+        h4: text "MIDI Teach"
         hint("Gear that learns MIDI can take these messages as its own, so nothing needs setting up on it.")
-        button_to("MIDI learn…", proc () =
+        button_to("MIDI Teach…", proc () =
           learn_gear = id
           learn_step = -1
           learn_sent = -1
@@ -4149,9 +4208,9 @@ proc render(): VNode =
 
 proc follow_on_sim() =
   ## Editing, the simulated pedal shows the selected control's own screen, and
-  ## plays as ever; touched, it goes home (still kept out of setup, whose edits
-  ## wouldn't reach the rig) until something else is selected. Playing, it's
-  ## the pedal as ever. (Stepping through MIDI learn, that has it.)
+  ## plays as ever; touched, it's let go there, and the menus (setup too) carry
+  ## on from it until something else is selected. Playing, it's the pedal as
+  ## ever. (Stepping through MIDI Teach, that has it.)
   if sim == nil or learn_step >= 0: return
   let want = if playing: "play" else: "edit:" & sel.t & ":" & sel.id
   if want == sim_showing or want == sim_touched: return
@@ -4214,7 +4273,8 @@ proc start() =
       if sw != "": press(parse_int($sw), true)
       let toe_j = ev.closest_data("[data-toe]", "toe")
       if toe_j != "": toe(parse_int($toe_j), true)
-    if ev.closest_data("[data-push]", "push") != "": push(true)
+    if ev.closest_data("[data-push]", "push") != "" or (ev.inside("#screen") and ev.button_of == 0): push(true)
+    if ev.closest_data("[data-home]", "home") != "": sim_home()
     let dir = ev.closest_data("[data-turn]", "turn")
     if dir != "": turn(parse_int($dir)))
   listen("pointerup", proc (ev: Event) =
@@ -4233,7 +4293,10 @@ proc start() =
   listen("wheel", proc (ev: Event) =
     if playing and ev.inside(".encctl"):
       ev.prevent_default()
-      turn(if ev.delta_y > 0: -1 else: 1))
+      turn(if ev.delta_y > 0: -1 else: 1)
+    elif ev.inside("#screen"):            # the screen turns the encoder: down the list is clockwise
+      ev.prevent_default()
+      screen_scrolled(ev.delta_y))
   listen("keydown", proc (ev: Event) =
     let k = $ev.key_of
     if k == "Escape":

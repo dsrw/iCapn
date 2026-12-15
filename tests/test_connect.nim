@@ -533,6 +533,26 @@ suite "an editor's screen on the pedal (core1)":
     app.both(ui)
     check ui.ui.screen == SC_MAIN
 
+  test "released to stay: the screen up stays, unlocked, and the menus carry on from it":
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_CONTROL, KIND_EXPRESSION, 1])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_EDIT and ui.ui.locked
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_RELEASE, RELEASE_STAY, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_EDIT and ui.ui.edit_kind == EK_EXP and ui.ui.edit_index == 1
+    check not ui.ui.locked
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 1)))  # held: back out, as ever
+    app.both(ui)
+    app.both(ui, 1500)
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
+    app.both(ui)
+    check ui.ui.screen != SC_EDIT
+    # A SHOW and the release straight after, both before core1 looks: it still goes there.
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_DISPLAY, 0, 0])).reply_of.cmd == CMD_ACK
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_RELEASE, RELEASE_STAY, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_DISPLAY and not ui.ui.locked
+
   test "locked while playing: the switches play, the encoder does its job, setup stays shut":
     check app.send(connect_frame(CMD_SHOW, @[SHOW_HOME, 0, 0])).reply_of.cmd == CMD_ACK
     app.both(ui)

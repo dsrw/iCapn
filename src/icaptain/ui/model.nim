@@ -186,7 +186,7 @@ proc pop*(self: var Ui) =
 const SETUP_ITEMS* = [
   (AC_NAV_CONTROLS, "Controls"), (AC_NAV_MIDI, "MIDI"),
   (AC_NAV_DISPLAY, "Display"), (AC_NAV_PALETTE, "Palette"),
-  (AC_NAV_SYSTEM, "System"), (AC_NAV_LEARN, "MIDI learn")]
+  (AC_NAV_SYSTEM, "System"), (AC_NAV_LEARN, "MIDI Teach")]
 
 proc nav_item(act: ItemAct, label: string): MenuItem =
   MenuItem(label: label, kind: II_NAV, act: act, openable: true)
@@ -215,13 +215,13 @@ proc log_midi_str*(l: LogMidi): string =
   case l
   of LM_IN: "received"
   of LM_OUT: "sent"
-  of LM_BOTH: "sent and received"
+  of LM_BOTH: "both"           # "sent and received" doesn't fit while editing (bold 18)
   of LM_NONE: "off"
 
 proc status_str*(s: StatusShow): string =
   case s
   of SS_ALWAYS: "always"
-  of SS_CHANGES: "when it changes"
+  of SS_CHANGES: "on change"    # "when it changes" doesn't fit while editing
 
 proc enc_use_str*(u: EncoderUse): string =
   case u

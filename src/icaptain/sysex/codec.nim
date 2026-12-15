@@ -61,7 +61,8 @@ const
   MODE_EDITING* = 1'u8         ## inputs reported, not acted on
 
   # CMD_SHOW's screens (kind and index: SHOW_CONTROL's)
-  SHOW_RELEASE* = 0'u8         ## unlock, and go home
+  SHOW_RELEASE* = 0'u8         ## unlock, and go home (kind 1: unlock, and stay where it is)
+  RELEASE_STAY* = 1'u8         ## SHOW_RELEASE's kind: stay on the screen up
   SHOW_HOME* = 1'u8
   SHOW_SETUP* = 2'u8
   SHOW_CONTROLS* = 3'u8        ## the list of every control

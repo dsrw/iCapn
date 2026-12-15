@@ -59,7 +59,7 @@ proc screen_title*(ui: Ui, cfg: Config): string =
        (if ui.edit_index < cfg.switches.len and cfg.switches[ui.edit_index].cc_enabled:
          "Extra message" else: "Custom message"))
   of SC_GEAR: "Gear preset"
-  of SC_LEARN_GEAR, SC_LEARN: "MIDI learn"
+  of SC_LEARN_GEAR, SC_LEARN: "MIDI Teach"
 
 const LogChanX = 104'i16
   ## Channel column offset from the log's left edge: just past the widest
@@ -792,12 +792,12 @@ proc build_learn(v: var LearnView, ui: Ui, eng: Engine) =
       let r = learn.role(l, i)
       case r
       of LR_BACK, LR_NEXT:
-        c.box.bg(AccentC); c.label.text_color(WhiteC)
+        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WhiteC)
         c.label.text(if r == LR_BACK: LV_SYMBOL_LEFT else: LV_SYMBOL_RIGHT)
       of LR_SEND:
-        c.box.bg(GreenC); c.label.text_color(WhiteC); c.label.text("SEND")
+        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WhiteC); c.label.text("SEND")
       of LR_DONE:
-        c.box.bg(HeaderGrey); c.label.text_color(InkC); c.label.text("DONE")
+        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WhiteC); c.label.text("DONE")
       of LR_NONE:
         c.box.bg(HeaderGrey); c.label.text("")
       v.cells.add c

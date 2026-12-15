@@ -206,7 +206,7 @@ document).
 
 A record is a tag byte, its length (a varint) and its body: 1 the system
 settings, 2 a switch (one each, in order), 3 the encoder, 4 the push, 5 a
-pedal (one each), 6 the palette, 7 the MIDI learn list, 8 the advanced
+pedal (one each), 6 the palette, 7 the MIDI Teach list, 8 the advanced
 source (bytes, never parsed by the pedal). A body is its object's fields in
 declaration order: a bool a byte, numbers and enums varints (signed ones
 zigzagged), strings and lists a count and then their items. `layout` is a
@@ -278,17 +278,18 @@ while playing still gets its release. Back to playing, a jack moved meanwhile
 sends where it is.
 
 **SHOW** puts a screen up and holds it there. Screens: 0 release (unlock, and
-home), 1 home, 2 setup, 3 the list of controls, 4 a control's settings (kind
+home; kind 1: unlock, and stay on the screen that's up, so the menus carry on
+from there), 1 home, 2 setup, 3 the list of controls, 4 a control's settings (kind
 1 switch, 2 encoder, 3 expression, 4 push; index 0-based), 5 display, 6
-system, 7 palette, 8 MIDI learn (kind 0 the message, 1 "Sent"; index: the
+system, 7 palette, 8 MIDI Teach (kind 0 the message, 1 "Sent"; index: the
 entry in the pedal's list, below). While it's held: editing, the encoder only moves the
 highlight (or scrolls the log at home) and the push and the switches do
 nothing; playing, the switches play, the encoder does what it's set to, the
 push fires its control, and a hold never leads anywhere. NAK 8 for a screen
-or control that isn't there. MIDI learn held, the pedal's inputs do nothing
+or control that isn't there. MIDI Teach held, the pedal's inputs do nothing
 either way, and it stays on that entry: the editor moves it on.
 
-### MIDI learn
+### MIDI Teach
 
 **SEND_MIDI** sends messages from the pedal, as the rig's gear would, so gear
 in its MIDI learn mode takes them as its own. Output: 0 USB and DIN, 1 USB, 2

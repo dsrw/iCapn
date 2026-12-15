@@ -416,6 +416,11 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
   of CMD_SHOW:
     if b.len < 3: return nak(sq, SE_FRAME)
     if not self.show_valid(b): return nak(sq, SE_TARGET)
+    if b[0] == SHOW_RELEASE and b[1] == RELEASE_STAY:
+      # Kept, in case core1 hasn't gone there yet (it only sees the latest).
+      self.remote.stay_on = self.remote.show
+      self.remote.stay_kind = self.remote.show_kind
+      self.remote.stay_index = self.remote.show_index
     self.remote.show = b[0]
     self.remote.show_kind = b[1]
     self.remote.show_index = b[2]
@@ -624,6 +629,7 @@ proc push_pixels(self: var IoApp) =
         else: self.engine.config.palette.led_of(self.engine.shade_of(i))
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
+      of LB_EACH: (if i < MaxSwitches: self.ui.led_each[i] else: off)
     var col = if self.ui.led_base == LB_ENGINE: own.scale_brightness(self.engine.brightness) else: own
     if i == self.ui.led_one:
       col = self.ui.led_one_color

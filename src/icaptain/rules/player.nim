@@ -344,18 +344,18 @@ proc switch_led*(self: var Player, i: int, now: int64): Color =
   led_of_look(self.colors[i])
 
 const
-  ArrowRgb* = 0xFFFFFF     ## the arrows' LEDs while editing
+  ArrowRgb* = 0x2F81FF     ## the arrows' LEDs while editing: blue, as on the screen
   KnobDimShift = 1         ## an unselected knob switch: half its colour (dimmer still once gamma-corrected)
 
 proc edit_rgb*(self: var Player, i: int, now: int64): int =
-  ## Switch i's LED while editing, as 0xRRGGBB: the arrows white, the knob
+  ## Switch i's LED while editing, as 0xRRGGBB: the arrows blue, the knob
   ## switches in the held switch's hue at full brightness (the selected one
   ## full, the others dim), the held switch blinking it, the rest dark. A
   ## dark held switch has no hue: white.
   self.refresh()
   var own = if self.edit_sw >= 0: look_rgb(self.colors[self.edit_sw]) else: 0
   let top = max((own shr 16) and 0xFF, max((own shr 8) and 0xFF, own and 0xFF))
-  if top == 0: own = ArrowRgb
+  if top == 0: own = 0xFFFFFF
   elif top < 255:                     # the same hue, as bright as it goes
     own = ((((own shr 16) and 0xFF) * 255 div top) shl 16) or
           ((((own shr 8) and 0xFF) * 255 div top) shl 8) or ((own and 0xFF) * 255 div top)

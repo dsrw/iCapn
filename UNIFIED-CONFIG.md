@@ -108,7 +108,7 @@ editor and the tools convert, and speak of its parts by their JSON names.
 | part | content | pedal reads it? |
 |---|---|---|
 | system (`system.json`) | the system settings | yes |
-| controls (`controls.json`) | standard records; advanced ones are only `advanced` and a switch's `label`; the MIDI learn list | yes |
+| controls (`controls.json`) | standard records; advanced ones are only `advanced` and a switch's `label`; the MIDI Teach list | yes |
 | palette (`palette.json`) | the colours | yes |
 | **advanced source** | a format byte (0 = JSON, 1 = deflate-compressed JSON), then the advanced controls and the rest of the DSL | no, kept as bytes |
 

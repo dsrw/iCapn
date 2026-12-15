@@ -347,7 +347,8 @@ export class PedalLink {
     const k = screen === 'control' ? KINDS[kind] ?? 0 : screen === 'learn' && kind === 'sent' ? 1 : 0;
     return this.command(CMD.SHOW, [SCREENS[screen], k, index]);
   }
-  releaseScreen() { return this.command(CMD.SHOW, [0, 0, 0]); }
+  // Unlock: home, or (stay) on the screen that's up, so the menus carry on.
+  releaseScreen(stay = false) { return this.command(CMD.SHOW, [0, stay ? 1 : 0, 0]); }
 
   // MIDI learn: the pedal sends these, as the rig's gear would. `msgs` are
   // raw messages ([status, data1, data2?]: 0x8n..0xCn), `output` 'usb',
