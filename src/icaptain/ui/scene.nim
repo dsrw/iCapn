@@ -36,7 +36,7 @@ type
     c_text: string
     c_bg, c_fg, c_border, c_border_w, c_radius, c_font: int32
     c_x, c_y, c_w, c_h, c_align, c_ax, c_ay, c_arc, c_hidden, c_switch: int32
-    c_recolor: int32
+    c_recolor, c_arc_color: int32
     c_src: pointer       ## an image's source (nil: none set yet)
 
 const
@@ -50,7 +50,7 @@ proc wrap(o: LvObj): Widget =
   Widget(obj: o, c_bg: UNSET, c_fg: UNSET, c_border: UNSET, c_border_w: UNSET,
          c_radius: UNSET, c_font: UNSET, c_x: UNSET, c_y: UNSET, c_w: UNSET,
          c_h: UNSET, c_align: UNSET, c_ax: UNSET, c_ay: UNSET, c_arc: UNSET,
-         c_hidden: UNSET, c_switch: UNSET, c_recolor: UNSET)
+         c_hidden: UNSET, c_switch: UNSET, c_recolor: UNSET, c_arc_color: UNSET)
 
 # --- raw style helpers (on a bare LvObj; the Widget setters below cache) -----
 
@@ -68,9 +68,13 @@ proc set_text_color*(o: LvObj, c: Color) =
 
 proc font_for(px: int, bold: bool): ptr LvFont =
   ## Regular: the nearest Montserrat size at or below px (14/18/20/28). Bold: the
-  ## generated Montserrat-Bold faces, ASCII only (symbols come from the regular
-  ## fonts, which is all titles and <value> need).
-  if bold: (if px >= 18: addr montserrat_bold_18 else: addr montserrat_bold_14)
+  ## generated Montserrat-Bold faces (14/18/28/40), ASCII only (symbols come from
+  ## the regular fonts, which is all titles, <value> and the status need).
+  if bold:
+    if px >= 40: addr montserrat_bold_40
+    elif px >= 28: addr montserrat_bold_28
+    elif px >= 18: addr montserrat_bold_18
+    else: addr montserrat_bold_14
   elif px >= 28: addr lv_font_montserrat_28
   elif px >= 20: addr lv_font_montserrat_20
   elif px >= 18: addr lv_font_montserrat_18
@@ -147,6 +151,7 @@ proc mk_img*(parent: Widget): Widget    = wrap(lv_img_create(parent.obj))
 # --- images drawn from the alpha masks in glyphs.nim --------------------------
 
 var g_turn: array[bool, ptr LvImgDsc]   ## made on first use, kept for good (LVGL's heap)
+var g_knob: ptr LvImgDsc
 
 proc alpha_image(mask: openArray[uint8], side: int): ptr LvImgDsc =
   result = lv_img_buf_alloc(int16(side), int16(side), LV_IMG_CF_ALPHA_8BIT)
@@ -160,6 +165,11 @@ proc turn_arrow*(clockwise: bool): pointer =
   if g_turn[clockwise].isNil:
     g_turn[clockwise] = alpha_image(if clockwise: TurnClockwise else: TurnCounterClockwise, TurnPx)
   g_turn[clockwise]
+
+proc knob_icon*(): pointer =
+  ## A knob (the ring a switch held toward knob editing shows), an image source.
+  if g_knob.isNil: g_knob = alpha_image(KnobIcon, KnobPx)
+  g_knob
 
 proc del*(w: var Widget) =
   ## Delete the object (LVGL frees its children recursively).
@@ -260,6 +270,13 @@ proc image_color*(w: var Widget, c: Color) =
     w.c_recolor = p
     lv_obj_set_style_img_recolor(w.obj, lv(c), LV_PART_MAIN)
     lv_obj_set_style_img_recolor_opa(w.obj, LV_OPA_COVER, LV_PART_MAIN)
+
+proc arc_color*(w: var Widget, c: Color) =
+  ## An arc's filled part's colour (the hold ring's is the accent otherwise).
+  let p = pack(c)
+  if w.c_arc_color != p:
+    w.c_arc_color = p
+    lv_obj_set_style_arc_color(w.obj, lv(c), LV_PART_INDICATOR)
 
 proc hidden*(w: var Widget, h: bool) =
   ## Show/hide (for unused slots in a fixed-size row/swatch pool).

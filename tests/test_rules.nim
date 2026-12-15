@@ -716,6 +716,11 @@ suite "documents":
     check sys["switches"].get_bool == false and sys["status"].get_str == "changes"
     let back = merge(sp.controls, source_json(sp.source), sys).doc
     check back["display"]["switches"].get_bool == false and back["display"]["status"].get_str == "changes"
+    let off_doc = %*{"icapn": 1, "display": {"status": "off"}}
+    let off_sp = split(off_doc, base_controls())
+    let off_sys = system_for(%*{"status": "always"}, off_doc, off_sp)
+    check off_sys["status"].get_str == "off"
+    check merge(off_sp.controls, source_json(off_sp.source), off_sys).doc["display"]["status"].get_str == "off"
 
   test "start steps that only send messages are the pedal's boot message":
     var doc = %*{"icapn": 1,
@@ -1221,6 +1226,59 @@ suite "editing knobs from the footswitches":
     check pl.ccs == @[(31, pl.rt.edit_info(1).value)]
     check pl.rt.edit_info(0).gear == "Delay" and pl.rt.edit_info(2).name == "Feedback"
 
+  test "each knob's switch has its knob's colour: the selected one full, the others dim":
+    for k in 0 ..< KnobRgbs.len: check knob_rgb(k) == KnobRgbs[k]       # in order from the first knob
+    check knob_rgb(KnobRgbs.len) == KnobRgbs[0] and knob_rgb(KnobRgbs.len + 2) == KnobRgbs[2]  # then cycled
+    for i in 0 ..< KnobRgbs.len:
+      check KnobRgbs[i] notin [ArrowRgb, 0xD93B3B]                     # never the arrows' blue or Done's red
+      for j in 0 ..< i: check KnobRgbs[i] != KnobRgbs[j]
+    var (pl, t) = editing_player()
+    let first = [pl.edit_rgb(5, t), pl.edit_rgb(6, t), pl.edit_rgb(7, t)]
+    check first == [knob_rgb(0), knob_rgb(1), knob_rgb(2)]
+    check pl.edit_rgb(8, t) == ArrowRgb and pl.edit_rgb(9, t) == ArrowRgb and pl.edit_rgb(0, t) == 0
+    check pl.edit_led(5, t) == led_of(rgb_color(knob_rgb(0)), 100)     # the selected knob: full
+    check pl.edit_led(6, t) == led_of(rgb_color(knob_rgb(1)), 20)      # the others: 20 %
+    check pl.edit_led(7, t) == led_of(rgb_color(knob_rgb(2)), 20)
+    pl.switch_edge(6, true, t + 100)                                   # pick the second knob
+    pl.switch_edge(6, false, t + 150)
+    check pl.edit_led(6, t + 200) == led_of(rgb_color(knob_rgb(1)), 100)
+    check pl.edit_led(5, t + 200) == led_of(rgb_color(knob_rgb(0)), 20)
+    check [pl.edit_rgb(5, t), pl.edit_rgb(6, t), pl.edit_rgb(7, t)] == first   # picking keeps the colours
+    var (again, t2) = editing_player()                                 # the same rig: the same colours
+    check [again.edit_rgb(5, t2), again.edit_rgb(6, t2), again.edit_rgb(7, t2)] == first
+
+  test "the arrows stay steady over the blink; only the held switch blinks":
+    var (pl, t) = editing_player()
+    var held_seen: seq[int]
+    for k in 0 ..< 8:                                   # four blink periods
+      let now = t + int64(k * EditBlinkMs div 2 + 7)
+      check pl.edit_rgb(8, now) == ArrowRgb and pl.edit_rgb(9, now) == ArrowRgb
+      check pl.edit_led(8, now) == pl.edit_led(8, t) and pl.edit_led(9, now) == pl.edit_led(9, t)
+      held_seen.add pl.edit_rgb(2, now)
+    check 0 in held_seen and held_seen.anyIt(it != 0)    # the held switch does blink
+
+  test "a hold toward knob editing shows, in the switch's colour lit; other holds don't":
+    let sp = split(knobs_doc(), nil)
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = Std10)
+    let hold = int64(pl.hold_ms)
+    check pl.edit_hold().sw == -1
+    pl.switch_edge(0, true, 100)                        # no knobs: never
+    pl.tick(100 + hold div 2)
+    check pl.edit_hold().sw == -1
+    pl.switch_edge(0, false, 100 + hold div 2)
+    pl.switch_edge(2, true, 1000)                       # the delay's knobs: from the press
+    pl.tick(1000 + hold div 2)
+    let h = pl.edit_hold()
+    check h.sw == 2 and h.since == 1000
+    check h.look >= 0 and look_level(h.look) == 100 and look_rgb(h.look) != 0   # lit, though it isn't now
+    pl.switch_edge(2, false, 1000 + hold div 2)         # let go early: gone, and no editing
+    check pl.edit_hold().sw == -1 and not pl.knob_editing
+    pl.tick(1000 + hold + 50)
+    check not pl.knob_editing
+    pl.switch_edge(2, true, 5000)                       # held through: editing, the ring gone
+    pl.tick(5000 + hold + 10)
+    check pl.knob_editing and pl.edit_hold().sw == -1
+
   test "a held arrow repeats, faster the longer it's held, and stops at the end":
     var (pl, t) = editing_player()
     let start = pl.rt.edit_info(0).value
@@ -1292,15 +1350,14 @@ suite "editing knobs from the footswitches":
     check pl.rt.edit_knob == 1
     discard t
 
-  test "the LEDs: arrows white, the knobs in the held switch's colour, it blinking, the rest dark":
+  test "the LEDs: arrows blue, the knobs in their colours, the held switch blinking, the rest dark":
     var (pl, t) = editing_player()
     let on = t - (t mod (2 * EditBlinkMs))
     check pl.edit_rgb(9, on) == ArrowRgb and pl.edit_rgb(8, on) == ArrowRgb
     let own = pl.edit_rgb(2, on)
     check own != 0 and pl.edit_rgb(2, on + EditBlinkMs) == 0
-    check pl.edit_rgb(5, on) == own                        # the selected knob
     check max([(own shr 16) and 0xFF, (own shr 8) and 0xFF, own and 0xFF]) == 255   # its hue, full
-    check pl.edit_rgb(6, on) != own and pl.edit_rgb(6, on) != 0
+    check pl.edit_rgb(5, on) == knob_rgb(0) and pl.edit_rgb(6, on) == knob_rgb(1)  # (the test before)
     check pl.edit_rgb(0, on) == 0 and pl.edit_rgb(4, on) == 0
 
 suite "events, lights and timers":

@@ -590,6 +590,30 @@ toe (11) and the boot message (31).
      changes (a value turned several detents) is one undo step. pedal.js
      doesn't send a program the pedal holds already.
 
+46. **The home screen's status reads from a stage; Status "off".** Done.
+   - Two new fonts: Montserrat Bold 28 and 40 (`csource/icap_font_bold_28.c`,
+     `_40.c`, made with lv_font_conv like the 14 and 18; ASCII only). The
+     firmware grows about 50 KB (624 to 675 KB of the 960 KB slot).
+   - MIDI log on, Status "always": the band above the log is 34 px tall and
+     its text 28 bold (18 bold when the line doesn't fit, rather than "...");
+     the log keeps 6 lines with the switches shown, 9 without (was 10).
+   - Otherwise the status is large between the switch rows: 40 bold, or 28
+     bold when 40 takes more than three lines or more room than there is
+     (`render.fit_status`; a line too wide wraps and counts as more). In the
+     log's place with the log off; with it on and Status "on change", over
+     the whole log while something changes (it was a two-line band at the
+     log's top), then the log again.
+   - Status "off" (`SS_OFF`, document `display.status: "off"`): never shown,
+     not even while a knob moves or the page changes; with the log off the
+     rig's name stands there instead. The Display menu cycles always, on
+     change, off. The config's layout hash changes with the enum, so a config
+     saved by an older build is refused (set up again from the editor).
+   - Knob editing: the knob's name in 28 bold (18 when it doesn't fit, then
+     "..."), its value in 40 bold (28 if ever too wide).
+   - MIDI Teach keeps its 28 px message: at 40 bold "CC 127 = 127" (245 px)
+     and the Note messages (up to 282) don't fit its 232 px, and the screen
+     has no height to spare for a taller line.
+
 47. **Mirror mode's groundwork; a USB throughput test.** Done (the spike: MIRROR.md).
    - `xcore` has link modes: live (as before), record (everything a core1
      pass takes is kept and handed to the mirror's recorder as the pass
@@ -606,3 +630,31 @@ toe (11) and the boot message (31).
      started frame goes before anything else). Measured from Chrome by
      `web/tools/mirror-throughput.html`; `sim/mirror_bench.mjs` on the
      simulators.
+
+48. **Knob editing: each knob in its own colour.** Done.
+   - A fixed list of eight (`knob_edit.KnobRgbs`: orange, teal, magenta,
+     yellow, violet, green, white, lime; cycled past eight), given in order
+     from the switch's first knob, so a rig always shows a knob in the same
+     colour. Not assignable. None is the arrows' blue or a Done red, and the
+     first three are far apart.
+   - A knob's switch LED: its colour at 100 when it's the selected knob, 20
+     otherwise (`knob_level`), through `led_of` and then the pedal's
+     brightness like every light (the knobs were the held switch's hue,
+     the others at half).
+   - On screen its cell is that colour the same way (`screen_of`, as a
+     switch's cell at that brightness; it was white when selected, grey
+     otherwise), and the value bar is the selected knob's colour (it was
+     always the accent blue). The editor's knob layout shows each knob's
+     switch in its colour too.
+   - The arrows are steady now, their LEDs and their cells' ↺ ↻ (the icons
+     blinked); only the held switch blinks.
+   - Holding a switch toward knob editing shows a ring as holding the
+     encoder for setup does (the same ring, hidden for the first 400 ms so a
+     tap never flashes it, full as the hold comes), with a knob in it
+     (`glyphs.KnobIcon`), filling in the switch's colour lit: the brightest
+     colour its light shows (`runtime.lit_look`, read from its light's
+     constants, so the colour it has lit even while it's dark), the accent
+     when it has none. Only for a hold that opens knob editing (a switch with
+     knobs to edit, `edits_on_hold`): other holds show nothing. Let go early
+     and it's gone. core0 works it out (`Player.edit_hold`) and sends it in
+     the status block (`knob_hold_sw`, `_pct`, `_look`); core1 draws it.

@@ -562,6 +562,32 @@ proc switch_event*(self: var Runtime, c, ev: int) =
 
 # --- editing a switch's knobs (FIRMWARE-CHANGES 32) ----------------------------
 
+proc edits_on_hold*(self: Runtime, c: int): bool =
+  ## Holding control c opens its knobs for editing (`switch_event`, EV_HOLD).
+  c >= 0 and self.prog.ctl_params(c) > 0 and self.prog.hdr(H_PARAM_EDIT) != 0
+
+proc lit_look*(p: Program, c: int): int =
+  ## Control c's colour lit: the brightest of the colours its light can show
+  ## (`pack_look`), read from its colour expression's constants; -1 when it has
+  ## none (no light, or one only state decides).
+  result = -1
+  let entry = p.ctl_color(c)
+  if c < 0 or entry < 0: return
+  proc consider(r: var int, v: int) =
+    if (v and 0xFFFFFF) != 0 and (r < 0 or ((v shr 24) and 0x7F) < ((r shr 24) and 0x7F)): r = v
+  let code_len = p.hdr(H_CODE_LEN)
+  var pc = entry
+  while pc >= 0 and pc < code_len:
+    let op = Op(p.code(pc))
+    let a = p.code(pc + 1)
+    case op
+    of OP_RET: break
+    of OP_PUSH_WIDE: result.consider((a shl 16) or (p.code(pc + 2) and 0xFFFF))
+    of OP_MAP_WIDE:
+      for k in 0 ..< a: result.consider((p.code(pc + 2 + 2 * k) shl 16) or (p.code(pc + 3 + 2 * k) and 0xFFFF))
+    else: discard
+    pc += 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a else: OpOperands[op])
+
 proc edit_count*(self: Runtime): int =
   ## How many knobs the switch being edited has (0: not editing).
   if self.editing < 0: 0 else: self.prog.ctl_params(self.editing)

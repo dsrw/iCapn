@@ -178,6 +178,11 @@ check('holding a switch with knobs edits them', knobEvents.at(-1)?.switch === 2 
 core3.takeMidi();
 const leds3 = core3.getLeds();
 check('...the arrows light, the rest are dark', leds3[8] === leds3[9] && leds3[9] !== leds3[0], JSON.stringify(leds3));
+{ // over two blink periods (250 ms each way): the arrows never change; the held switch does
+  const arrows = new Set(), held = new Set();
+  for (let k = 0; k < 10; k++) { run3(100); const l = core3.getLeds(); arrows.add(l[8] + l[9]); held.add(l[2]); }
+  check('...steady: only the held switch blinks', arrows.size === 1 && held.size === 2, JSON.stringify([[...arrows], [...held]]));
+}
 core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
 const up = core3.takeMidi();
 check('switch 10 steps the knob up', up.length === 3 && up[0] === 0xb1 && up[1] === 30 && up[2] === 65, JSON.stringify(up));

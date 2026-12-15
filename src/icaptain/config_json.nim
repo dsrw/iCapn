@@ -79,6 +79,7 @@ proc status_key(s: StatusShow): string =
   case s
   of SS_ALWAYS: "always"
   of SS_CHANGES: "changes"
+  of SS_OFF: "off"
 
 proc system_to_json*(s: SystemConfig): string =
   let o = jobj()

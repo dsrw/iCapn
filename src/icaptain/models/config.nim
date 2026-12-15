@@ -27,6 +27,7 @@ type
     ## When the home screen shows the status (Display: "Status").
     SS_ALWAYS      ## at rest too: the page and the shown group the rig is in
     SS_CHANGES     ## only while something changes (a knob, a page)
+    SS_OFF         ## never
 
   LogMidi* = enum
     ## Which MIDI the main-screen event log records ("Log MIDI", Display).

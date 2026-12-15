@@ -200,7 +200,8 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
       elif s.unlit_level <= 0: -1
       else: step_level(s.unlit_level, dir, lo = 0)
   of AC_DISP_STATUS:
-    cfg.system.status = (if cfg.system.status == SS_ALWAYS: SS_CHANGES else: SS_ALWAYS)
+    let n = ord(high(StatusShow)) + 1
+    cfg.system.status = StatusShow((ord(cfg.system.status) + dir + n) mod n)
   of AC_DISP_LOG:
     let n = ord(high(LogMidi)) + 1
     cfg.system.log_midi = LogMidi((ord(cfg.system.log_midi) + dir + n) mod n)
@@ -520,8 +521,9 @@ proc status_band*(s: SystemConfig): bool =
 
 proc log_rows*(s: SystemConfig): int =
   ## Lines of log visible on the main screen: fewer when the switches' cells
-  ## show, and fewer again under a status band.
-  (if s.switches: 8 else: 12) - (if s.status_band: 2 else: 0)
+  ## show, and fewer again under a status band (`render.BandH`).
+  if s.switches: 8 - (if s.status_band: 2 else: 0)
+  else: 12 - (if s.status_band: 3 else: 0)
 
 proc log_view_bottom*(self: Ui, log: EventLog, rows: int): uint32 =
   ## Entry number of the bottom visible log line. Following = the newest; a

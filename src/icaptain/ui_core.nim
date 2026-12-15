@@ -66,6 +66,9 @@ proc apply_status(self: var UiApp, s: Status) =
     st.add ch
   if st != self.ui.status_text: self.ui.status_text = st
   self.ui.status_transient = s.status_transient
+  self.ui.knob_hold_sw = int(s.knob_hold_sw)
+  self.ui.knob_hold_pct = int(s.knob_hold_pct)
+  self.ui.knob_hold_look = int(s.knob_hold_look)
   template ke: untyped = self.ui.knob_edit
   proc str_of(a: openArray[char]): string =
     for ch in a:
@@ -349,7 +352,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   mix(uint32(s.unlit_level))
   mix((uint32(ord(s.switches))) or (uint32(ord(s.show_battery)) shl 1) or
       (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4) or
-      (uint32(ord(s.status)) shl 5) or (uint32(ord(ui.status_transient)) shl 6))
+      (uint32(ord(s.status)) shl 5) or (uint32(ord(ui.status_transient)) shl 7))
   for ch in ui.status_text: mix(uint32(ord(ch)))
   mix(eng.log.writes)
   mix(ui.log_view_bottom(eng.log, log_rows(s)))
@@ -365,6 +368,9 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
         (uint32(e.last_sent) shl 2))
   if ui.hold_ring_visible(now):
     mix(0x4000_0000'u32 or uint32(ui.hold_percent(now)))
+  if ui.knob_hold_sw >= 0:
+    mix(0x2000_0000'u32 or uint32(ui.knob_hold_pct) or (uint32(ui.knob_hold_sw) shl 8))
+    mix(uint32(ui.knob_hold_look))
   if ui.screen == SC_LEARN:
     # MIDI learn: which message, "Sent" or not, past the end or not.
     mix(0x1000_0000'u32 or uint32(ui.learn.pos) or (uint32(ord(ui.learn.done)) shl 12) or
