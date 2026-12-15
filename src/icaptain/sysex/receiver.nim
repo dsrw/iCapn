@@ -1,0 +1,275 @@
+## The device's side of the SysEx protocol (SYSEX.md): one upload session at
+## a time, in RAM until COMMIT. Pure: it never touches flash. On COMMIT,
+## CLEAR or REBOOT it tells the caller, which validates and stores, then calls
+## `finish` for the reply.
+
+import ./codec
+import ../dfu/crc32
+
+export codec
+
+const SessionTimeoutMs* = 10_000  ## an upload idle this long is dropped
+
+type
+  RxAction* = enum
+    RA_NONE      ## just send `reply` (if any)
+    RA_COMMIT    ## `data()` holds the whole item for `target`: store it, then finish()
+    RA_CLEAR     ## remove the stored item for `target`, then finish()
+    RA_REBOOT    ## send `reply`, then restart
+    RA_INFO      ## answer with info(), given the config's length and CRC
+    RA_READ      ## answer with read_reply(), given `target`'s bytes
+    RA_CONNECT   ## a command for the editor's connection (`cmd`, `body`): the caller answers
+
+  RxOut* = object
+    reply*: seq[uint8]
+    action*: RxAction
+    target*: uint8
+    offset*: int               ## RA_READ: where from
+    seq*: uint8                ## RA_INFO / RA_READ / RA_CONNECT: the request's seq
+    cmd*: uint8                ## RA_CONNECT: which command
+    body*: seq[uint8]          ## ...and its body
+
+  InfoExtra* = object
+    ## What INFO says beyond the uploads: who the pedal is and which rig it holds.
+    config_len*: int           ## the live config blob's length and CRC
+    config_crc*: uint32
+    unique_id*: array[8, uint8]
+    version*: array[3, uint8]  ## the firmware's major, minor, patch
+    program_format*: int       ## the rules program format it runs
+    mode*: uint8               ## MODE_PLAYING / MODE_EDITING
+    subscribed*, locked*: bool
+    rig_edited*: bool
+    rig_fingerprint*: uint32   ## the rig as it is now
+    rig_version*: uint32       ## ...and as it was last synced
+    rig_id*: string
+
+  Receiver* = object
+    max_len*: array[3, int]    ## per target (index 1 rules, 2 config); 0 = none
+    firmware*: string          ## for INFO
+    stored_len*: int           ## the stored rules program, for INFO
+    stored_crc*: uint32
+    active: bool
+    target: uint8
+    length: int
+    crc: uint32
+    data: seq[uint8]
+    last_ms: int64
+    pending_seq: uint8         ## seq of the COMMIT/CLEAR awaiting finish
+
+proc reply*(cmd, sq: uint8, body: seq[uint8]): seq[uint8] =
+  encode(Frame(cmd: cmd, seq: sq, body: body))
+
+proc ack*(sq: uint8, value: int): seq[uint8] =
+  var b = @[0'u8]
+  b.put_num(uint32(value), 5)
+  reply(CMD_ACK, sq, b)
+
+proc nak*(sq: uint8, err: SysexError, value = 0): seq[uint8] =
+  var b = @[uint8(ord(err))]
+  b.put_num(uint32(value), 5)
+  reply(CMD_NAK, sq, b)
+
+proc data*(self: Receiver): lent seq[uint8] = self.data
+proc active*(self: Receiver): bool = self.active
+
+proc drop(self: var Receiver) =
+  self.active = false
+  self.data = @[]              # give the RAM back
+
+proc tick*(self: var Receiver, now: int64) =
+  if self.active and now - self.last_ms > SessionTimeoutMs: self.drop()
+
+const
+  InfoUniqueId* = 25           ## INFO's body offsets past the uploads' part
+  InfoVersion* = 35
+  InfoFormat* = 38
+  InfoMode* = 39
+  InfoFlags* = 40              ## bit 0 subscribed, 1 screen locked, 2 rig edited
+  InfoRigFingerprint* = 41
+  InfoRigVersion* = 46
+  InfoRigId* = 51              ## length, then the id's characters, then the firmware name
+  RigIdMax* = 63
+
+proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
+  ## INFO: who the pedal is and what it holds. The config's length and CRC
+  ## are passed in: it's the live one, which the caller serializes.
+  var b: seq[uint8]
+  b.add ProtocolVersion
+  b.put_num(ChunkBytes, 2)
+  b.put_num(uint32(self.max_len[TARGET_RULES]), 3)
+  b.put_num(uint32(self.max_len[TARGET_CONFIG]), 3)
+  b.put_num(uint32(self.stored_len), 3)
+  b.put_num(self.stored_crc, 5)
+  b.put_num(uint32(x.config_len), 3)
+  b.put_num(x.config_crc, 5)
+  b.add pack7(x.unique_id)                      # 8 bytes -> 10
+  for v in x.version: b.add(v and 0x7F)
+  b.add uint8(x.program_format and 0x7F)
+  b.add x.mode
+  b.add uint8(ord(x.subscribed) or (ord(x.locked) shl 1) or (ord(x.rig_edited) shl 2))
+  b.put_num(x.rig_fingerprint, 5)
+  b.put_num(x.rig_version, 5)
+  let n = min(x.rig_id.len, RigIdMax)
+  b.add uint8(n)
+  for k in 0 ..< n: b.add(uint8(ord(x.rig_id[k])) and 0x7F)
+  for c in self.firmware: b.add(uint8(ord(c)) and 0x7F)
+  reply(CMD_INFO, sq, b)
+
+proc read_reply*(sq: uint8, item: openArray[uint8], offset: int): seq[uint8] =
+  ## DATA_OUT: up to ChunkBytes of `item` from `offset` (none at the end).
+  if offset < 0 or offset > item.len: return nak(sq, SE_SIZE, item.len)
+  var b: seq[uint8]
+  b.put_num(uint32(offset), 3)
+  b.put_num(uint32(item.len), 3)
+  let n = min(ChunkBytes, item.len - offset)
+  if n > 0: b.add pack7(item.to_open_array(offset, offset + n - 1))
+  reply(CMD_DATA_OUT, sq, b)
+
+proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
+  ## One complete SysEx message from the host. Messages that aren't ours are
+  ## ignored (no reply).
+  self.tick(now)
+  var f: Frame
+  if not decode(msg, f): return
+  let sq = f.seq
+  let body = f.body
+  case f.cmd
+  of CMD_HELLO:
+    result.action = RA_INFO
+    result.seq = sq
+  of CMD_READ:
+    if body.len < 4 or body[0] notin [TARGET_RULES, TARGET_CONFIG, TARGET_BOARD]:
+      return RxOut(reply: nak(sq, SE_TARGET))
+    result.action = RA_READ
+    result.target = body[0]
+    result.offset = int(get_num(body, 1, 3))
+    result.seq = sq
+  of CMD_BEGIN:
+    if body.len < 11: return RxOut(reply: nak(sq, SE_FRAME))
+    let target = body[0]
+    if target notin [TARGET_RULES, TARGET_CONFIG] or self.max_len[target] == 0:
+      return RxOut(reply: nak(sq, SE_TARGET))
+    let length = int(get_num(body, 1, 5))
+    if length <= 0 or length > self.max_len[target]:
+      return RxOut(reply: nak(sq, SE_SIZE, self.max_len[target]))
+    self.active = true
+    self.target = target
+    self.length = length
+    self.crc = get_num(body, 6, 5)
+    self.data = new_seq_of_cap[uint8](length)
+    self.last_ms = now
+    result.reply = ack(sq, 0)
+  of CMD_DATA:
+    if not self.active: return RxOut(reply: nak(sq, SE_NO_SESSION))
+    if body.len < 3: return RxOut(reply: nak(sq, SE_FRAME))
+    self.last_ms = now
+    let offset = int(get_num(body, 0, 3))
+    let chunk = unpack7(body.to_open_array(3, body.len - 1))
+    if offset < self.data.len and offset + chunk.len <= self.data.len:
+      return RxOut(reply: ack(sq, self.data.len))      # a resend we already have
+    if offset != self.data.len:
+      return RxOut(reply: nak(sq, SE_ORDER, self.data.len))
+    if self.data.len + chunk.len > self.length:
+      self.drop()
+      return RxOut(reply: nak(sq, SE_SIZE, self.length))
+    self.data.add chunk
+    result.reply = ack(sq, self.data.len)
+  of CMD_COMMIT:
+    if not self.active: return RxOut(reply: nak(sq, SE_NO_SESSION))
+    if self.data.len != self.length:
+      return RxOut(reply: nak(sq, SE_SHORT, self.data.len))
+    if crc32(self.data) != self.crc:
+      self.drop()
+      return RxOut(reply: nak(sq, SE_CRC))
+    self.pending_seq = sq
+    result.action = RA_COMMIT
+    result.target = self.target
+  of CMD_ABORT:
+    self.drop()
+    result.reply = ack(sq, 0)
+  of CMD_CLEAR:
+    if body.len < 1 or body[0] notin [TARGET_RULES, TARGET_CONFIG]:
+      return RxOut(reply: nak(sq, SE_TARGET))
+    self.pending_seq = sq
+    result.action = RA_CLEAR
+    result.target = body[0]
+  of CMD_REBOOT:
+    result.reply = ack(sq, 0)
+    result.action = RA_REBOOT
+  of CMD_SUBSCRIBE, CMD_INPUT, CMD_MODE, CMD_SHOW, CMD_SETTINGS_READ, CMD_SETTINGS_WRITE:
+    result.action = RA_CONNECT
+    result.cmd = f.cmd
+    result.seq = sq
+    result.body = body
+  else: discard
+
+proc finish*(self: var Receiver, err: SysexError): seq[uint8] =
+  ## After RA_COMMIT / RA_CLEAR: the reply, given how storing went.
+  let n = self.data.len
+  self.drop()
+  if err == SE_NONE: ack(self.pending_seq, n) else: nak(self.pending_seq, err)
+
+# --- the host side (tests, tools; the web editor has the same in JS) -------------
+
+proc host_frames*(target: uint8, item: openArray[uint8]): seq[seq[uint8]] =
+  ## The frames that upload `item`: BEGIN, DATA..., COMMIT (seq numbers 0..).
+  var sq = 0'u8
+  var b = @[target]
+  b.put_num(uint32(item.len), 5)
+  b.put_num(crc32(item), 5)
+  result.add encode(Frame(cmd: CMD_BEGIN, seq: sq, body: b))
+  var off = 0
+  while off < item.len:
+    sq = (sq + 1) and 0x7F
+    let n = min(ChunkBytes, item.len - off)
+    var d: seq[uint8]
+    d.put_num(uint32(off), 3)
+    d.add pack7(item.to_open_array(off, off + n - 1))
+    result.add encode(Frame(cmd: CMD_DATA, seq: sq, body: d))
+    off += n
+  sq = (sq + 1) and 0x7F
+  result.add encode(Frame(cmd: CMD_COMMIT, seq: sq))
+
+proc read_frame*(target: uint8, offset: int, sq = 0'u8): seq[uint8] =
+  ## READ: ask for `target` from `offset`.
+  var b = @[target]
+  b.put_num(uint32(offset), 3)
+  encode(Frame(cmd: CMD_READ, seq: sq, body: b))
+
+type
+  Info* = object
+    ## INFO, decoded (host side).
+    protocol*: int
+    rules_len*, config_len*: int
+    rules_crc*, config_crc*: uint32
+    unique_id*: seq[uint8]
+    version*: array[3, int]
+    program_format*: int
+    mode*: uint8
+    subscribed*, locked*, rig_edited*: bool
+    rig_fingerprint*, rig_version*: uint32
+    rig_id*, firmware*: string
+
+proc decode_info*(body: openArray[uint8]): Info =
+  result.protocol = int(body[0])
+  result.rules_len = int(get_num(body, 9, 3))
+  result.rules_crc = get_num(body, 12, 5)
+  result.config_len = int(get_num(body, 17, 3))
+  result.config_crc = get_num(body, 20, 5)
+  result.unique_id = unpack7(body.to_open_array(InfoUniqueId, InfoVersion - 1))
+  for k in 0 .. 2: result.version[k] = int(body[InfoVersion + k])
+  result.program_format = int(body[InfoFormat])
+  result.mode = body[InfoMode]
+  let fl = body[InfoFlags]
+  result.subscribed = (fl and 1) != 0
+  result.locked = (fl and 2) != 0
+  result.rig_edited = (fl and 4) != 0
+  result.rig_fingerprint = get_num(body, InfoRigFingerprint, 5)
+  result.rig_version = get_num(body, InfoRigVersion, 5)
+  let n = int(body[InfoRigId])
+  for k in 0 ..< n: result.rig_id.add char(body[InfoRigId + 1 + k])
+  for k in InfoRigId + 1 + n ..< body.len: result.firmware.add char(body[k])
+
+proc connect_frame*(cmd: uint8, body: seq[uint8] = @[], sq = 0'u8): seq[uint8] =
+  ## Any of the connect commands (SUBSCRIBE .. SETTINGS_WRITE).
+  encode(Frame(cmd: cmd, seq: sq, body: body))

@@ -11,7 +11,8 @@ const png = (r) => { const i = r.content.find((c) => c.type === 'image'); return
 const txt = (r) => r.content.find((c) => c.type === 'text')?.text ?? '';
 const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exit(1); } };
 
-const transport = new StdioClientTransport({ command: 'node', args: [resolve(HERE, 'server.mjs')] });
+// (the environment passes through, so ICAP_SIM_ENGINE=js tests it on rp2040js)
+const transport = new StdioClientTransport({ command: 'node', args: [resolve(HERE, 'server.mjs')], env: process.env });
 const client = new Client({ name: 'selftest', version: '1.0.0' });
 await client.connect(transport);
 

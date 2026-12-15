@@ -1,0 +1,121 @@
+{
+  "name": "E5 snapshot navigator: next/prev clamp, direct jumps, inbound sync",
+  "tree": "../../evals/eval-snapshot-nav.json",
+  "steps": [
+    {
+      "comment": "next",
+      "switch": "next",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc69 8"
+      ],
+      "check_state": {
+        "snap": 1
+      },
+      "check_led": {
+        "next": {
+          "label": "Snapshot 2"
+        }
+      }
+    },
+    {
+      "comment": "jump to 4",
+      "switch": "snap4",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc69 3"
+      ],
+      "check_state": {
+        "snap": 3
+      },
+      "check_led": {
+        "snap4": {
+          "color": "FFFFFF"
+        },
+        "snap1": {
+          "color": "202020"
+        }
+      }
+    },
+    {
+      "comment": "prev",
+      "switch": "prev",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc69 9"
+      ],
+      "check_state": {
+        "snap": 2
+      }
+    },
+    {
+      "comment": "Helix reports snapshot 8",
+      "inbound": {
+        "event": "cc",
+        "channel": 1,
+        "number": 69,
+        "value": 7
+      },
+      "expect_midi": [],
+      "check_state": {
+        "snap": 7
+      },
+      "check_led": {
+        "prev": {
+          "label": "Snapshot 8"
+        }
+      }
+    },
+    {
+      "comment": "next clamps at 8",
+      "switch": "next",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc69 8"
+      ],
+      "check_state": {
+        "snap": 7
+      }
+    },
+    {
+      "comment": "inbound 8 (= 'next', not a snapshot) is ignored",
+      "inbound": {
+        "event": "cc",
+        "channel": 1,
+        "number": 69,
+        "value": 8
+      },
+      "expect_midi": [],
+      "check_state": {
+        "snap": 7
+      }
+    },
+    {
+      "comment": "jump to 1",
+      "switch": "snap1",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc69 0"
+      ],
+      "check_state": {
+        "snap": 0
+      }
+    },
+    {
+      "comment": "prev clamps at 1",
+      "switch": "prev",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc69 9"
+      ],
+      "check_state": {
+        "snap": 0
+      },
+      "check_led": {
+        "next": {
+          "label": "Snapshot 1"
+        }
+      }
+    }
+  ]
+}

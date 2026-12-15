@@ -1,0 +1,309 @@
+# Firmware changes the new editor needs
+
+A running list, kept while the editor's layout rethink is built (prototype in
+`web/editor/proto/`). Not all of these block the editor; each says whether it
+does. "Verify" means check what the firmware already does before building.
+
+## The sim follows the editor
+
+1. **Show a screen, view-only.** A host-to-sim command: go to a given screen
+   (a control's settings screen by kind and index, the Controls list, home,
+   Setup) and lock input to it.
+   - Edit mode: turning the encoder only moves the highlight/scrolls; push does
+     nothing; no way into other screens; nothing can be changed on the device.
+   - Play mode: the encoder does what it's set up to do (send MIDI, scroll the
+     log, brightness), but the way into the setup menus is blocked.
+   - Blocks: the "sim always on" part of the layout. Without it, the sim can
+     still run, it just won't follow the selection.
+
+   Done: SHOW (`SYSEX.md`), so it works on a pedal and both simulators.
+   Released, the pedal goes home. A held screen's hint says "Shown by the
+   editor".
+2. **Reload config and program, then redraw the current screen**, without a
+   reboot and without resetting state. Done. Both already applied without a
+   reboot, but reset everything; now an upload keeps what still fits:
+   - a program keeps each memory whose id (now in the program, format 5) and
+     type are unchanged: an amount clamped to its new range, an option by its
+     name; a knob's value by its channel and CC; a snapshot's slots when it
+     holds the same memories. New memories start at their start values.
+     Nothing is sent: the gear is where it was.
+   - a config keeps a control's state when it still sends the same thing
+     (advanced, or the same mode, channel and CC); its colours may change, and
+     the LED shows the state in the new ones. The rest start off.
+   - whatever screen is up redraws with it; a half-made edit (a value, the
+     keyboard, a colour, a confirm) is left.
+   - the simulator takes uploads too (`core.upload({program, config})`, over
+     its MIDI-in ring), keeping the program in RAM since it can't program
+     flash.
+
+## Gear
+
+3. **Explicit channels only; no default channel.** Done. The editor writes a
+   channel on every message, and the pedal has no pedal-wide default channel:
+   the MIDI menu's "Default channel", a record's `"default"` (an old one reads
+   as 1) and the rules runtime's channel 0 are gone; a program's channels are
+   settled when compiling (its header's channel slot is written as 1 and never
+   read). A control made standard on the pedal starts on the channel last set
+   in a menu (kept in RAM), else 1; a switch whose CC is turned back on keeps
+   the channel it had.
+4. **On/off values.** Done. A switch's record has `on_value` and `off_value`
+   (127 and 0 unless set), the pedal's switch menu has "On value" and "Off
+   value" under the CC, and they are its gear's `on_off` `on` and `off`.
+   Incoming MIDI feedback compares against them too. An expression pedal's
+   switch and the push still send 127 / 0 (other values make them advanced).
+5. **Per-gear output: USB, DIN or both.** Done. The engine already sent each
+   message to a set of ports, but records and the program always used both.
+   Now gear has `"output": "usb" | "din"` (left out, or `"both"`: both). "DIN"
+   is 5-pin MIDI: the board's DIN jack and the Mate over the radio. Every
+   control record has `output` too, set by a "Sends to" row (USB + DIN, USB,
+   DIN) at the end of each control's menu; split and merge map it to and from
+   its gear's. In a program the output rides in a message's channel word, above
+   the channel, so the format is unchanged (an older program sends to both).
+   Start steps on gear with an output stay the program's: the boot message
+   goes everywhere. Still to do on hardware: the HAL's DIN output is a stub,
+   and no board has a DIN jack yet.
+6. **Actions while held.** Done. Switches and an expression jack's switch had
+   release events; the encoder's push had none, so it gets one (13).
+7. **Gear state follows incoming MIDI.** Done, as a gear property:
+   `"follows": true`. Its on/off CC with the on or off value, an option's PC
+   or CC value and a knob's CC, on its channel, set the pedal's memory of it
+   (lowered to `on_midi` handlers that only `set`). A standard control's
+   "MIDI" feedback is its gear's `follows` (26).
+
+   Also done: gear sends the same however it's turned. All gear with an
+   `on_off` is a binding in the program, its `send_on` / `send_off` the
+   binding's own code (program format 7), so a snapshot recalled, a group
+   applied and an option's `turns_on` send them too, with or without a CC.
+   An option may now turn on gear that has messages of its own, or no CC.
+
+## Controls
+
+8. **Encoder and expression pedals drive a gear's knob.** Done. The encoder
+   (sending MIDI) moves a knob over its `range`, standard (the record's min,
+   max and start) or in the program (from the knob's value, else the range's
+   middle, rounding up: 64 on 0..127). An expression pedal moves knobs over
+   its `range` (11). The encoder's use round-trips as `turn`.
+9. **Encoder push runs steps.** Done (verified). An advanced encoder's push
+   is a full control: its `press` steps run when it's let go (a click), then
+   its `release` steps and any action's release. Holding it opens setup
+   whatever the encoder is (the UI core never passes a hold on).
+10. **"When the pedal starts" steps.** Done. The document's `start` steps are
+   the program's start hook (header slot 25), run once at power-on after the
+   config and program load, never on an upload. Start steps that only send
+   messages (`trigger`s of actions without a `release`) go to the pedal as
+   its boot message instead (31).
+11. **An expression pedal's output range.** Done. `range` is what heel and toe
+   send, either way round. Standard: the expression record's `min` and `max`
+   (the pedal's menu has Heel and Toe). In the program: a `scale` expression
+   (`[x, lo, hi]`), which the lowering puts round the position.
+12. **Encoder use "page".** Done. The System setting's encoder use has "page":
+   each detent steps to the next or previous page, stopping at the ends. An
+   encoder with `turn: "page"` is standard now (`split` sets the use, `merge`
+   reads it back); the pedal steps the page memory the program names (16).
+13. **An encoder push release.** Done. The encoder has a `release` handler
+   (its fourth slot); since a push is known only when let go (holding is
+   setup), the player runs it right after `click`.
+14. **Controls have no names; switches have labels.** Done. A switch is
+   "Footswitch N" in every menu, an expression jack "Expression N", the
+   encoder "Encoder"; the setup menus no longer rename them. Records have no
+   `name` (an old one's is ignored), and a switch record's `short` is now
+   `label` (an old `short` still reads as the label). The keyboard says
+   "Label"; with no label the home screen shows the switch's number, for
+   standard and program-run switches alike. "Used by" notes name a switch by
+   its label, else "Footswitch N". Gear keeps its names, so the log and status
+   still say "Reverb on"; `merge` names gear it has to make after the switch's
+   label, else "CC n". The gear presets' switch names are their labels.
+15. **The label length is the board's.** Done. The board descriptor's
+   `display.label_chars` (4 on the STD10, set in its `boards.nim` entry or a
+   `board.json`) is the label keyboard's limit and what the home screen's
+   cells show of a label; a program's labels reach the screen with up to 16
+   characters before that cut. The editor reads it from the board.
+
+## Pages and the status display
+
+Pages run in the program (an enum memory `pedal.page`; each paged control
+matches on it). The program also tells the pedal which memory that is and
+what the pages are called, so it can show and step them.
+
+16. **The program says which memory is the page, and the page names.** Done.
+   Format 6 adds a status block (header slot 24): the page memory, a name per
+   page (its `name`, else its id), the shown groups (18) and the knob names.
+   Memory ids are kept as in format 5. One page: no page memory, no page.
+17. **The home screen's parts.** "Show state" goes; the Display menu has the
+   three parts the document's `display` has (SCHEMA-V1.md):
+   - **Switches** (on/off): each switch's label in its colour.
+   - **Status**: "Always" or "When it changes".
+   - **MIDI log**: sent and received, sent, received, off.
+
+   The layout follows: status and log, a band one switch row tall above the
+   log; status without the log, a large status in its place, readable
+   standing up; the log with the status only while something changes, the
+   status over the log until it finishes; neither, the rig's name at rest.
+   The encoder and expression values leave the header (a moving knob shows in
+   the status, by name); the header keeps the battery. system.json's
+   `show_state` becomes `switches`, plus `status`; `merge` and `split` carry
+   both. Done. The menu's values: Status "always" or "when it changes"; MIDI
+   log "sent and received", "sent", "received", "off". With "when it changes"
+   and the log, the status covers the log's top two lines while it shows.
+18. **What the status shows**, most important first: a knob being edited
+   (name and value, until editing ends, whatever Status is set to); a knob
+   moving on an expression pedal or the encoder (about 1.5 s; needs the knob's
+   name in the program); a page change (the page name, about 2 s, whatever
+   Status is set to); at rest (Status "Always"), the page (with several pages)
+   and the group the rig is in, for groups marked `show` ("Effects · Chorus";
+   two shown groups that both match are both named, in the document's order;
+   none when the rig matches none). The program carries the shown groups'
+   names and whether each matches, as it will the page's (16). Done. The
+   screen's fonts are ASCII, so parts sharing a line are joined with " / ";
+   when the large status needs two lines, the page has the first and the
+   groups the second, with no separator between them. With Status "always" a
+   page change has no spell of its own: the resting line shows the new page
+   at once. With nothing
+   to say at rest, the band is empty and the large status shows the rig's
+   name. A knob's name is its gear's and its own ("Delay Mix 64"), from the
+   program's knob table (every gear knob with a CC, found by channel and CC),
+   for standard and program-run controls alike; a standard pedal or encoder
+   sending a CC no gear names shows "CC n value". A jack used as a switch
+   doesn't show.
+19. **Per-page settings for standard controls.** Not built: it costs more than
+   it gains. Pages and their memory are the program's (16), so a paged rig
+   always has a program, and the program already runs paged controls well.
+   Records per page would need a per-page config format, per-page switch
+   state in the engine, a bridge indexed by page, page-aware menus (the
+   Controls list, home) kept in step with the program's page, and split and
+   merge per page. All of that buys only editing paged plain toggles on the
+   pedal itself. A paged control stays advanced.
+
+## Connecting to the editor
+
+The plan is `PEDAL-CONNECT.md`; these are the pedal's side of it.
+
+20. **Who's there.** INFO adds the pedal's unique ID (the RP2040's flash
+   unique ID) and firmware version; the board descriptor becomes readable
+   (another READ target), so the editor draws the pedal it finds (switches,
+   jacks, encoder, screen, label length). Done: INFO has the unique ID (the
+   simulators give "ICAPSIM1" and "ICAPHOST"), the version, the program
+   format and the rig; READ target 3 is the board.
+21. **Which rig.** The config carries the rig's id and the version it was
+   synced to, and the pedal marks the rig as edited when its own menus change
+   it, so the editor can tell which side is newer on connect. Done:
+   `system.json`'s `rig_id`, `rig_version`, `rig_edited`. The fingerprint is
+   `rig.nim`'s, shared with the editor (its upload has it). An uploaded config
+   keeps the pedal's own settings and calibration.
+22. **A stream for the editor.** Once subscribed: input events (switch,
+   encoder, push, jack), LED colours when they change, every MIDI message the
+   pedal sends and hears with its source (USB, DIN, radio), page changes, and
+   a note when its config changes. Done: SUBSCRIBE and EVENT frames, at most
+   one every 20 ms, with a lease so a vanished editor lets go.
+23. **Driven by the editor.** Commands to press, release, turn, move and
+   push, and a mode: playing (as now) or editing (inputs are reported, not
+   acted on: no MIDI, no state change). Done: INPUT and MODE.
+24. **The pedal's own settings on their own.** Read and write brightness,
+   wireless, radio, MIDI thru and charging without a whole config upload.
+   Done: SETTINGS_READ and SETTINGS_WRITE, which never mark the rig edited.
+
+## Editing on the pedal
+
+The pedal keeps its own editing, but in the editor's terms: anything that can
+be done on the pedal comes back to the editor as the same thing, and goes back
+again unchanged, unless there's a very good reason. Today `merge` puts
+whatever the document can't say into a control's `pedal` field, which the
+editor carries along but can't show or change. Each of these should become
+something the editor models (or leave the pedal), until `pedal` is gone:
+
+25. **Default channel:** dropped (3, done).
+26. **A switch's feedback** (auto, MIDI, off). Done. Auto is the light
+   following its gear; MIDI is that and the gear `follows` (7); off is no
+   light. The push's, an expression switch's and the encoder's feedback are
+   their gear's `follows`. (A switch with MIDI feedback used to show another
+   value, 1..126, as that palette colour; that's gone (34): colour from MIDI
+   will be a rig pattern, not built in.)
+27. **A CC turned off, and custom on/off messages.** Done. Gear's `on_off`
+   has `send_on` and `send_off` lists, sent after the CC, and its `cc` is
+   optional. The switch's CC channel "disabled" is an `on_off` with no `cc`;
+   its extra message is the gear's `send_on` (and the derived `send_off`).
+   The pedal edits the first message; a longer list from the editor keeps
+   the rest.
+28. **The encoder: relative mode and its starting value.** Done. `"turn":
+   "midi", "relative": true` sends each turn as a relative CC (1 up, 127
+   down), remembering nothing. The starting value is the knob's in its gear's
+   `start.knobs` (none: the range's middle), which the program starts from
+   too.
+29. **The push: momentary, and notes.** Done for momentary: `press` turns
+   gear on and `release` turns it off, as a momentary switch. The push's
+   feedback is its gear's `follows` (26). The pedal has no note push (its
+   menu offers a CC only), so there's nothing to map; in the editor a push
+   sending a note is gear with `send_on` / `send_off` and no `cc`, which runs
+   in the program.
+30. **Pad mode (MPK).** The one with a reason to wait: the pad map isn't
+   captured yet (M5). Until it is, the editor shows a switch in pad mode as
+   set up on the pedal ("MPK pad A3") rather than hiding it; then it becomes
+   gear.
+31. **The boot message.** Done: it is the rig's start steps (10). `merge`
+   makes each message a `trigger` of an action on the channel's gear
+   (`midi<n>`, made if needed: "CC 119 = 127"), first in `start`; `split`
+   writes start steps that only send messages back as the boot message, and
+   the program has no start hook then. The System menu's "Boot message" stays
+   and edits them. The Clovis preset keeps its Loopy resync this way.
+
+32. **Editing knobs from the footswitches.** Done. Holding a switch with
+   knobs to edit (`edit_knobs`, up to 3) still starts it; then two switches
+   step the selected knob down and up (one step a press; held, it repeats
+   after 400 ms, then faster: 0 to 127 in about 5 s), and with two or three
+   knobs one switch each picks a knob. Tapping the blinking held switch
+   finishes, and so do 10 s without a press, turn or click. Every other
+   switch does nothing meanwhile (a release whose press came first still
+   goes out). The encoder still works: a turn steps, a click picks the next
+   knob.
+   - Where (`rules/knob_edit.nim`, from the board's `rows`): the arrows are
+     the right end of the row nearest the player (STD10: 9 down, 10 up), or
+     its left end when the held switch is there (6, 7); the knob switches
+     sit beside them, skipping the held one; if they don't all fit there they
+     go together on the next row out, from the arrows' end (holding 10 with
+     three knobs: arrows 6, 7, knobs 1, 2, 3), and are split over rows only
+     when no one row has room. Holding 3 on the STD10: 6, 7, 8 are Mix,
+     Time, Feedback. Without two free switches at a row's end the encoder
+     edits alone; without room for every knob there are no knob switches
+     (the encoder's click picks).
+   - The screen: the switch strips stay, the arrows show ↺ ↻ (turning the
+     value down, up) and blink with the held switch, each knob switch shows
+     as much of the knob's name as fits (the selected one lit), the rest are
+     blank; between them the
+     gear, the knob, its value and a bar. With the strips turned off they
+     show while editing anyway. Headless, the LEDs carry it: the arrows
+     white, the knob switches in the held switch's colour (the selected one
+     full, the others half), the held switch blinking, the rest dark.
+   - The stream has a KNOB_EDIT event (which switch, which knob), for the
+     editor to follow.
+33. **Later (waiting on an expression pedal to test with): a pedal moves the
+   knob being edited.** While editing knobs, moving an expression pedal on a
+   jack set to continuous sets the selected knob, scaled over its range, and
+   the jack's own job waits until editing ends. Decided: no soft takeover.
+   The knob takes the pedal's position, but only once the pedal actually
+   moves during this editing (past the jack's usual deadband); starting to
+   edit never applies where the pedal rests, so an untouched pedal doesn't
+   matter. Moving it counts as input for the 10 s timeout.
+34. **Colours: the palette is hues; brightness is where a colour is used.**
+   Done. A palette entry is a colour at full brightness (no level), numbered
+   1..126 as before; there's no black entry (0 is "none", dark is brightness
+   0). A switch has one colour: lit at 100% (or its own lit %), unlit the
+   same colour at the rig's unlit brightness (Display → "Unlit switches",
+   default 10%, part of the rig and its fingerprint), unless the switch says
+   off, its own %, or another colour (at a %). Very low levels keep the
+   floor that stops a faint colour going dark. The switch record is `color`,
+   `lit_level`, `unlit_color`, `unlit_level` (-1 = the rig's); its menu is
+   Color, Lit, Unlit (rig / off / a %), Unlit color. Program colours carry a
+   brightness (format 8: `0xRRGGBB | (100 - level) << 24`, `"RRGGBB/NN"` in a
+   tree); lights take `colour` / `level` / `unlit` (SCHEMA-V1.md). Incoming
+   CC values other than a switch's on and off values no longer set its
+   colour: colour from MIDI will be a rig pattern, not a built-in.
+
+Round-trips: labels (14, 15), switches (mode, CC channel and CC, on and off
+values, the extra message, feedback, colour, lit and unlit), the encoder (range, use,
+feedback), the push, expression pedals, the palette (inserting or deleting a
+colour renumbers the lights, which `merge` reads as they are), Make standard,
+the screen settings (unlit brightness among them). test_all's "set on the pedal, read into the editor,
+sent back unchanged" holds each menu action to it. What `merge` still puts
+in `pedal`: a switch in pad mode (30), nothing else. Round-trips also cover
+the encoder's start and relative mode (28), an expression pedal's heel and
+toe (11) and the boot message (31).

@@ -1,0 +1,1222 @@
+## The compiled rules runtime against the DSL evals.
+##
+## Every spec in dsl/engine/evals is compiled (`rules/compiler`), verified,
+## and run step by step through `rules/runtime`; each step's expectations
+## (MIDI sent, LEDs, state) must hold, and the reference engine
+## (`dsl/engine/icapn_engine.nim`) run alongside must produce exactly the same
+## MIDI, LEDs and state. So the pedal's runtime and the spec engine can't
+## drift apart.
+##
+##   nim c -r --hints:off tests/test_rules.nim
+
+import std/[json, os, strutils, algorithm, unittest, strformat, tables, sequtils]
+import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1, program]
+import ../src/icaptain/models/[midi, palette]
+import ../dsl/engine/icapn_engine
+
+const EvalDir = current_source_path().parent_dir / ".." / "dsl" / "engine" / "evals"
+const V1EvalDir = current_source_path().parent_dir / ".." / "dsl" / "v1" / "evals"
+
+proc midi_str(m: OutMsg): string =
+  case m.kind
+  of MK_CC: &"cc ch{m.channel} cc{m.number} {m.value}"
+  of MK_PC:
+    var s = &"pc ch{m.channel} prog{m.number}"
+    if m.msb >= 0: s.add &" bank{m.msb}/{m.lsb}"
+    s
+  of MK_NOTE: &"note ch{m.channel} n{m.number} {m.value}"
+  of MK_NONE: "none"
+
+proc hex(c: int): string = look_text(c)   ## "RRGGBB", or "RRGGBB/NN" below full brightness
+
+proc state_str(rt: Runtime, syms: Symbols, s: int): string =
+  let v = rt.value(s)
+  case syms.state_types[s]
+  of ST_BOOL: (if v != 0: "true" else: "false")
+  of ST_INT: $v
+  of ST_ENUM: syms.enum_values[s][v]
+
+proc json_str(j: JsonNode): string =
+  case j.kind
+  of JString: j.get_str
+  of JInt: $j.get_int
+  of JBool: (if j.get_bool: "true" else: "false")
+  else: $j
+
+proc ix(xs: seq[string], x: string): int =
+  result = xs.find(x)
+  do_assert result >= 0, "unknown id " & x
+
+proc fire(rt: var Runtime, syms: Symbols, step: JsonNode) =
+  if step.has_key("switch"):
+    let c = syms.controls.ix(step["switch"].get_str)
+    let ev = case step{"action"}.get_str("press")
+      of "press": EV_PRESS
+      of "release": EV_RELEASE
+      of "hold": EV_HOLD
+      else: EV_DOUBLETAP
+    rt.switch_event(c, ev)
+  elif step.has_key("encoder"):
+    let c = syms.controls.find(step["encoder"].get_str)   # may be absent (param edit)
+    let ev = case step{"action"}.get_str("rotate")
+      of "rotate": EV_ROTATE
+      of "click": EV_CLICK
+      of "release": EV_ENC_RELEASE
+      else: EV_ENC_HOLD
+    rt.encoder_event(c, ev, step{"delta"}.get_int(0))
+  elif step.has_key("expression"):
+    let c = syms.controls.ix(step["expression"].get_str)
+    let ev = case step{"action"}.get_str("change")
+      of "change": EV_CHANGE
+      of "press": EV_EXP_PRESS
+      else: EV_EXP_RELEASE
+    rt.expression_event(c, ev, step{"position"}.get_int(0))
+  elif step.has_key("advance_ms"):
+    rt.advance_to(rt.now_ms + step["advance_ms"].get_int)
+  elif step.has_key("inbound"):
+    let ib = step["inbound"]
+    let ev = case ib["event"].get_str
+      of "cc": IE_CC
+      of "pc": IE_PC
+      else: IE_NOTE
+    rt.inbound(ev, ib{"channel"}.get_int(1), ib{"number"}.get_int(0), ib{"value"}.get_int(0))
+
+proc fire_ref(e: Engine, step: JsonNode) =
+  if step.has_key("switch"):
+    e.switch_event(step["switch"].get_str, step{"action"}.get_str("press"))
+  elif step.has_key("encoder"):
+    e.encoder_event(step["encoder"].get_str, step{"action"}.get_str("rotate"), step{"delta"}.get_int(0))
+  elif step.has_key("expression"):
+    e.expression_event(step["expression"].get_str, step{"action"}.get_str("change"),
+                      step{"position"}.get_int(-1))
+  elif step.has_key("advance_ms"):
+    e.advance(step["advance_ms"].get_int)
+  elif step.has_key("inbound"):
+    let ib = step["inbound"]
+    e.inbound_event(ib["event"].get_str, ib{"channel"}.get_int(1), ib{"number"}.get_int(0),
+                   ib{"value"}.get_int(0))
+
+proc run_spec(path: string): seq[string] =
+  ## Problems found (empty = pass).
+  let spec = parse_file(path)
+  var tree =
+    if spec["tree"].kind == JString: parse_file(path.parent_dir / spec["tree"].get_str)
+    else: spec["tree"]
+  if tree{"icapn"} != nil: tree = lower(tree)   # a v1 document (dsl/SCHEMA-V1.md)
+  let (bytes, syms) = compile(tree)
+  var buf = bytes
+  let prog = Program.init(cast[ptr UncheckedArray[uint8]](buf[0].addr), buf.len)
+  let bad = prog.verify
+  if bad != "": return @["verify: " & bad]
+  var rt = Runtime.init(prog)
+  let reference = new_engine(tree)
+  rt.power_on()                     # the start steps: what they send is the first step's
+  reference.power_on()
+  for i, step in spec["steps"].elems:
+    let label = step{"comment"}.get_str("step " & $i)
+    rt.fire(syms, step)
+    reference.fire_ref(step)
+    var got: seq[string]
+    for m in rt.sent: got.add m.midi_str
+    rt.sent.set_len(0)
+    var ref_got = reference.take_midi()
+    got.sort(); ref_got.sort()
+    if got != ref_got:
+      result.add &"{label}: runtime sent {got}, reference sent {ref_got}"
+    if step.has_key("expect_midi"):
+      var want: seq[string]
+      for m in step["expect_midi"]: want.add m.get_str
+      want.sort()
+      if got != want: result.add &"{label}: sent {got}, want {want}"
+    # Every control's LED and every state must match the reference, not just
+    # the ones the spec checks.
+    for c, id in syms.controls:
+      let mine = rt.led(c)
+      let theirs = reference.led(id)
+      if mine.color.hex != theirs.color.to_upper_ascii and not (mine.color == 0 and theirs.color == ""):
+        result.add &"{label}: {id} colour {mine.color.hex} vs reference {theirs.color}"
+      if mine.label != theirs.label:
+        result.add &"{label}: {id} label '{mine.label}' vs reference '{theirs.label}'"
+      if mine.blink != theirs.blink:
+        result.add &"{label}: {id} blink {mine.blink} vs reference {theirs.blink}"
+    for s, id in syms.states:
+      let theirs = val_str(reference.state[id])
+      if rt.state_str(syms, s) != theirs:
+        result.add &"{label}: state {id} = {rt.state_str(syms, s)}, reference {theirs}"
+    if step.has_key("check_led"):
+      for id, want in step["check_led"].pairs:
+        let l = rt.led(syms.controls.ix(id))
+        if want.has_key("color") and l.color.hex != want["color"].get_str.to_upper_ascii:
+          result.add &"{label}: {id} colour {l.color.hex}, want {want[\"color\"].getStr}"
+        if want.has_key("label") and l.label != want["label"].get_str:
+          result.add &"{label}: {id} label '{l.label}', want '{want[\"label\"].getStr}'"
+        if want.has_key("blink") and l.blink != want["blink"].get_bool:
+          result.add &"{label}: {id} blink {l.blink}, want {want[\"blink\"].getBool}"
+    if step.has_key("check_state"):
+      for id, want in step["check_state"].pairs:
+        let s = syms.states.ix(id)
+        if rt.state_str(syms, s) != want.json_str:
+          result.add &"{label}: state {id} = {rt.state_str(syms, s)}, want {want.json_str}"
+  if rt.faults > 0: result.add &"{rt.faults} stack faults"
+
+suite "rules runtime vs the DSL evals":
+  for path in walk_files(EvalDir / "*.json"):
+    test path.extract_filename:
+      let problems = run_spec(path)
+      for p in problems: echo "    ", p
+      check problems.len == 0
+
+suite "v1 documents, lowered, vs the reference engine":
+  for path in walk_files(V1EvalDir / "*.json"):
+    if path.ends_with(".doc.json"): continue
+    test path.extract_filename:
+      let problems = run_spec(path)
+      for p in problems: echo "    ", p
+      check problems.len == 0
+
+suite "program verification":
+  test "every eval tree verifies; corrupting it is caught":
+    let tree = parse_file(EvalDir / ".." / "trees" / "demo-pedal.json")
+    var (bytes, _) = compile(tree)
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    check prog.verify == ""
+    # A backward jump would loop: plant one and verify must refuse it.
+    let code_off = prog.hdr(H_CODE_OFF)
+    var found = false
+    for pc in 0 ..< prog.hdr(H_CODE_LEN):
+      if prog.code(pc) == ord(OP_JMP):
+        let at = 2 * (code_off + pc + 1)
+        bytes[at] = 0; bytes[at + 1] = 0
+        found = true
+        break
+    check found
+    check prog.verify != ""
+
+  test "unknown references are compile errors":
+    let bad = %*{"icapn_dsl": "0.2", "device": {"name": "x"},
+                 "controls": [{"id": "a", "kind": "switch", "index": 1,
+                               "on": {"press": [{"op": "toggle", "target": "nope"}]}}]}
+    expect CompileError:
+      discard compile(bad)
+
+proc names(evs: seq[GestureEvent]): seq[string] =
+  for e in evs: result.add $e.gesture & " " & $e.switch
+
+suite "gestures":
+  test "plain switch: press and release at once, hold after hold_ms":
+    var g = Gestures.init(2, hold_ms = 1000)
+    var evs: seq[GestureEvent]
+    g.edge(0, true, 0, evs)
+    check evs.names == @["G_PRESS 0"]
+    g.tick(999, evs)
+    check evs.len == 1
+    g.tick(1000, evs)
+    check evs.names == @["G_PRESS 0", "G_HOLD 0"]
+    g.tick(5000, evs)                       # hold fires once
+    g.edge(0, false, 5001, evs)
+    check evs.names == @["G_PRESS 0", "G_HOLD 0", "G_RELEASE 0"]
+
+  test "double-tap switch: press waits out the window":
+    var g = Gestures.init(1)
+    g.set_doubletap(0, true)
+    var evs: seq[GestureEvent]
+    g.edge(0, true, 0, evs)
+    g.edge(0, false, 80, evs)
+    check evs.len == 0
+    check g.next_due == DoubletapMs
+    g.tick(DoubletapMs, evs)
+    check evs.names == @["G_PRESS 0", "G_RELEASE 0"]
+
+  test "double-tap switch: a second press is a double-tap, never a press":
+    var g = Gestures.init(1)
+    g.set_doubletap(0, true)
+    var evs: seq[GestureEvent]
+    g.edge(0, true, 0, evs)
+    g.edge(0, false, 80, evs)
+    g.edge(0, true, 200, evs)
+    g.edge(0, false, 260, evs)
+    g.tick(5000, evs)
+    check evs.names == @["G_DOUBLETAP 0"]
+
+  test "double-tap switch held down: press after the window, then hold":
+    var g = Gestures.init(1, hold_ms = 1000)
+    g.set_doubletap(0, true)
+    var evs: seq[GestureEvent]
+    g.edge(0, true, 0, evs)
+    g.tick(DoubletapMs, evs)
+    g.tick(1000, evs)
+    g.edge(0, false, 1200, evs)
+    check evs.names == @["G_PRESS 0", "G_HOLD 0", "G_RELEASE 0"]
+
+suite "player":
+  proc demo(): (seq[uint8], Symbols) =
+    compile(parse_file(EvalDir / ".." / "trees" / "demo-pedal.json"))
+
+  test "switch edges become MIDI and LED colours":
+    var (bytes, _) = demo()
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    let before = pl.switch_led(0, 0)
+    pl.switch_edge(0, true, 10)
+    pl.switch_edge(0, false, 50)
+    pl.tick(400)                            # past any double-tap window
+    let sent = pl.take_midi()
+    check sent.len > 0
+    check pl.take_midi().len == 0           # drained
+    check pl.switch_led(0, 400) != before
+
+  test "a held switch with params enters param edit and blinks":
+    var (bytes, syms) = demo()
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    var sw = -1
+    for c in 0 ..< syms.controls.len:
+      if prog.ctl_kind(c) == CK_SWITCH and prog.ctl_params(c) > 0:
+        sw = prog.ctl_index(c) - 1
+        break
+    check sw >= 0
+    pl.switch_edge(sw, true, 0)
+    pl.tick(prog.hdr(H_HOLD_MS) + 400)
+    check pl.rt.editing >= 0
+    discard pl.take_midi()
+    pl.encoder_rotate(3)
+    let m = pl.take_midi()
+    check m.len == 1 and m[0].kind == MIDI_CC
+    let t = int64(prog.hdr(H_HOLD_MS) + 400)
+    let a = pl.switch_led(sw, (t div BlinkMs) * BlinkMs)
+    let b = pl.switch_led(sw, (t div BlinkMs + 1) * BlinkMs)
+    check a != b                            # blinking
+
+  test "a push's click is its release too: what the press turned on goes off":
+    let doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    var (bytes, _) = compile(lower(doc))
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.encoder_click()
+    let m = pl.take_midi()
+    check m.len == 2 and m[0].data2 == 127 and m[1].data2 == 0
+
+suite "gear on and off":
+  test "a radio's gear may send messages of its own, or have no CC":
+    var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    doc["gear"]["amp"]["options"]["list"][0]["turns_on"] = %"chorus"     # sends messages too
+    doc["gear"]["amp"]["options"]["list"][1]["turns_on"] = %"looper"     # no CC
+    let tree = lower(doc)
+    check tree["bindings"]["looper"]{"bypass"} == nil
+    check tree["bindings"]["looper"]["send_on"].len == 1
+    var bytes = compile(tree).bytes
+    check Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len).verify == ""
+
+  test "gear's output goes with every message it sends, its knobs' too":
+    var doc = %*{"icapn": 1,
+      "gear": {"daw": {"channel": 1, "output": "usb", "on_off": {"cc": 20}},
+               "amp": {"channel": 2, "output": "din", "on_off": {"cc": 21, "send_on": [{"pc": 5}]},
+                       "knobs": [{"id": "vol", "name": "Volume", "cc": 7}]},
+               "fx": {"channel": 3, "on_off": {"cc": 22}}},
+      "controls": [
+        {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "daw"},
+                                                        {"op": "toggle", "gear": "amp"},
+                                                        {"op": "toggle", "gear": "fx"}]}},
+        {"kind": "expression", "index": 1,
+         "on": {"change": [{"op": "knob", "gear": "amp", "knob": "vol", "value": {"input": "position"}}]}}]}
+    var bytes = compile(lower(doc)).bytes
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    check prog.verify == ""
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.switch_edge(0, true, 0)
+    pl.switch_edge(0, false, 30)
+    pl.tick(2000)
+    var got: seq[(int, int)]
+    for (m, o) in pl.take_routed(): got.add (int(m.channel), o)
+    check got == @[(1, OutUsb), (2, OutDin), (2, OutDin), (3, OutBoth)]
+    pl.expression_input(0, 100)
+    let r = pl.take_routed()
+    check r.len == 1 and r[0].output == OutDin
+    doc["gear"]["fx"]["output"] = %"midi"
+    expect LowerError: discard lower(doc)
+
+  test "gear that follows answers only on its own channel and numbers":
+    let tree = lower(parse_file(V1EvalDir / "gear-follows.doc.json"))
+    var events: seq[string]
+    for h in tree["on_midi"]: events.add h["event"].get_str & " ch" & $h["channel"].get_int
+    events.sort()
+    check events == @["cc ch2", "cc ch4", "cc ch6", "pc ch4"]   # drive; amp's knob; delay; amp's options
+
+# --- the bridge to standard switches, and whole-pedal documents ----------------
+
+const BridgeTree = """
+{ "icapn_dsl": "0.2",
+  "controls": [
+    { "id": "sw3", "kind": "switch", "index": 3,
+      "on": {
+        "press": [ { "op": "set_switch", "switch": 1, "on": { "not": { "switch": 1 } } } ],
+        "switch": [ { "match": 1, "do": [
+          { "op": "send", "midi": { "type": "cc", "channel": 1, "cc": 50,
+                                    "value": { "switch": 1, "prop": "value" } } } ] } ] },
+      "color": { "cond": [ { "when": { "switch": 1, "prop": "on" }, "then": "00FF00" } ],
+                 "else": "FF0000" } } ] }
+"""
+
+proc load(bytes: seq[uint8]): Program =
+  Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+
+suite "the status: pages, groups that show, knob names":
+  proc status_doc(): JsonNode =
+    %*{"icapn": 1,
+       "gear": {"dly": {"name": "Delay", "channel": 2, "on_off": {"cc": 20},
+                        "knobs": [{"id": "mix", "name": "Mix", "cc": 30}]},
+                "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+       "groups": {"verse": {"name": "Verse", "show": true, "sets": {"drv": {"on": false}}},
+                  "chorus": {"name": "Chorus", "show": true, "sets": {"drv": {"on": true}}},
+                  "wet": {"name": "Wet", "sets": {"dly": {"on": true}}}},
+       "pages": [{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}],
+       "controls": [
+         {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]}},
+         {"kind": "switch", "index": 2, "on": {"press": [{"op": "page", "to": "next"}]}},
+         {"kind": "switch", "index": 3, "label": "WET", "on": {"press": [{"op": "apply", "group": "wet"}]},
+          "edit_knobs": [{"gear": "dly", "knob": "mix"}]}]}
+
+  test "the program names the pages, the groups that show and every knob":
+    let sp = split(status_doc(), nil)
+    let prog = load(sp.program)
+    check prog.verify == ""
+    var rt = Runtime.init(prog)
+    check rt.page == 0 and rt.page_count == 2
+    check rt.page_name(0) == "Main" and rt.page_name(1) == "Effects"
+    check rt.shown_groups == @["Verse"]                 # drive off: the rig is in Verse; Wet doesn't show
+    check rt.knob_text(2, 30) == "Delay Mix" and rt.knob_text(1, 30) == ""
+    check rt.step_page(1) and rt.page == 1
+    check not rt.step_page(1) and rt.page == 1           # the last page: it stops
+    check rt.step_page(-1) and rt.page == 0
+
+  test "a group that shows names itself while the rig is in it; editing a knob names it":
+    let sp = split(status_doc(), nil)
+    var rt = Runtime.init(load(sp.program))
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)   # drive on
+    check rt.shown_groups == @["Chorus"]
+    rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_HOLD)    # hold: edit the delay's mix
+    check rt.edit_text.starts_with("Delay Mix ")
+
+  test "no pages, no shown groups, no knobs: no status block":
+    let doc = %*{"icapn": 1, "gear": {"drv": {"channel": 1, "on_off": {"cc": 21}}},
+                 "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]},
+                               "light": {"while": "down", "colour": 4, "unlit": "off"}}]}
+    let prog = load(split(doc, nil).program)
+    check prog.verify == "" and prog.hdr(H_STATUS_OFF) == 0 and prog.page_count == 0
+    var rt = Runtime.init(prog)
+    check rt.page == -1 and rt.shown_groups.len == 0 and not rt.step_page(1)
+
+  test "lights: a colour of the rig's palette at a brightness, unlit at the rig's":
+    # Each light is advanced (two gear, or an option), so the program runs it.
+    let doc = %*{"icapn": 1, "palette": ["112233", "FF0000", "00FF00"],
+                 "display": {"unlit": 25},
+                 "gear": {"a": {"channel": 1, "on_off": {"cc": 20}},
+                          "b": {"channel": 1, "on_off": {"cc": 21}},
+                          "m": {"channel": 1, "options": {"list": [{"id": "x", "value": 0}, {"id": "y", "value": 1},
+                                                                   {"id": "z", "value": 2}]}}},
+                 "controls": [
+                   {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "a"}, {"op": "toggle", "gear": "b"}]},
+                    "light": {"when": {"on": "a"}, "colour": 2}},
+                   {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "a"}, {"op": "toggle", "gear": "b"}]},
+                    "light": {"when": {"on": "a"}, "colour": 2, "level": 60, "unlit": {"colour": 3, "level": 5}}},
+                   {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "a"}, {"op": "toggle", "gear": "b"}]},
+                    "light": {"when": {"on": "a"}, "colour": 1, "unlit": "off"}},
+                   {"kind": "switch", "index": 4, "on": {"press": [{"op": "next", "gear": "m"}]},
+                    "light": {"by": {"option": "m"}, "colours": {"x": 3, "y": {"colour": 2, "level": 40}}}},
+                   {"kind": "switch", "index": 5, "light": {"colour": 3, "level": 20}},
+                   {"kind": "switch", "index": 6, "light": 1}]}
+    let sp = split(doc, nil)
+    check sp.advanced.len == 6
+    var rt = Runtime.init(load(sp.program))
+    proc look(rt: var Runtime, i: int): string = rt.led(rt.control_at(CK_SWITCH, i)).color.look_text
+    check rt.look(1) == "FF0000/25"                     # unlit: the same colour at the rig's 25%
+    check rt.look(2) == "00FF00/5" and rt.look(3) == "000000"
+    check rt.look(4) == "00FF00" and rt.look(5) == "00FF00/20" and rt.look(6) == "112233"
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # a on
+    check rt.look(1) == "FF0000" and rt.look(2) == "FF0000/60" and rt.look(3) == "112233"
+    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)     # y
+    check rt.look(4) == "FF0000/40"
+    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)     # z: no colour, dark
+    check rt.look(4) == "000000"
+    var plain = doc.copy
+    plain.delete "display"
+    var rt2 = Runtime.init(load(split(plain, nil).program))
+    check rt2.look(1) == "FF0000/10"                     # the default 10%
+    var bad = doc.copy
+    bad["controls"][0]["light"] = %*{"when": {"on": "a"}, "lit": 2, "unlit": 1}  # the old form
+    expect LowerError: discard split(bad, nil)
+
+  test "a standard switch's light goes to its record and comes back":
+    let base = %*{"switches": [{"send_mode": "toggle", "cc": 1}]}
+    for light in [%*{"when": {"on": "g"}, "colour": 2},
+                  %*{"when": {"on": "g"}, "colour": 2, "level": 70, "unlit": "off"},
+                  %*{"when": {"on": "g"}, "colour": 2, "unlit": {"level": 30}},
+                  %*{"when": {"on": "g"}, "colour": 2, "unlit": {"colour": 5}},
+                  %*{"when": {"on": "g"}, "colour": 2, "unlit": {"colour": 5, "level": 100}}]:
+      let doc = %*{"icapn": 1, "gear": {"g": {"name": "G", "channel": 1, "on_off": {"cc": 20}}},
+                   "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "g"}]},
+                                 "light": light}]}
+      let sp = split(doc, base)
+      check sp.advanced.len == 0
+      let back = merge(sp.controls, source_json(sp.source)).doc
+      check back["controls"][0]["light"] == light
+
+suite "the bridge":
+  test "a program reads, sets and hears a standard switch":
+    var (bytes, _) = compile(parse_json(BridgeTree))
+    let prog = load(bytes)
+    check prog.verify == ""
+    check prog.bridge_mask == 1'u32
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.bridge_seed(0, false, 0)
+    check pl.switch_rgb(2) == 0xFF0000
+    pl.switch_edge(2, true, 0)
+    let sets = pl.take_switch_sets()
+    check sets.len == 1 and sets[0].index == 0 and sets[0].on and not sets[0].by_value
+    check pl.take_midi().len == 0           # nothing until the switch changes
+    pl.bridge_update(0, true, 127)          # the engine pressed it
+    let m = pl.take_midi()
+    check m.len == 1 and m[0].data1 == 50 and m[0].data2 == 127
+    check pl.switch_rgb(2) == 0x00FF00
+    pl.bridge_update(0, true, 127)          # no change: no handler
+    check pl.take_midi().len == 0
+
+  test "a program can't reach its own advanced switches through the bridge":
+    var tree = parse_json(BridgeTree)
+    tree["controls"][0]["on"]["press"][0]["switch"] = %3
+    expect CompileError: discard compile(tree)
+
+  test "controls made standard on the pedal are ignored":
+    var (bytes, _) = compile(parse_json(BridgeTree))
+    var pl = Player.init(load(bytes), switches = 10, pedals = 2)
+    var adv = new_seq[bool](10)              # switch 3 isn't advanced any more
+    pl.restrict(adv, false, [false, false])
+    pl.switch_edge(2, true, 0)
+    check pl.take_switch_sets().len == 0
+    pl.bridge_update(0, true, 127)
+    check pl.take_midi().len == 0           # its switch handler is off too
+
+  test "who uses what: dependents and the switches each control reaches":
+    let tree = %*{"icapn_dsl": "0.2",
+      "state": [{"id": "boost", "type": "bool"}, {"id": "n", "type": "int"}],
+      "controls": [
+        {"id": "a", "kind": "switch", "index": 3,
+         "on": {"press": [{"op": "toggle", "target": "boost"}]}},
+        {"id": "b", "kind": "switch", "index": 4,           # reads a's state
+         "color": {"cond": [{"when": {"get": "boost"}, "then": "00FF00"}], "else": "000000"}},
+        {"id": "c", "kind": "switch", "index": 5,           # reads a directly, after a timer
+         "on": {"press": [{"op": "after", "timer": "t", "ms": 100, "do": [
+           {"op": "if", "cond": {"ctl": "a"}, "then": [{"op": "set", "target": "n", "value": 1}]}]}]}},
+        {"id": "d", "kind": "switch", "index": 6,           # reaches standard switches 1 and 2
+         "on": {"press": [{"op": "set_switch", "switch": 2, "on": {"switch": 1}}]}}]}
+    let (bytes, _) = compile(tree)
+    let p = load(bytes)
+    check p.verify == ""
+    check p.ctl_dependents(0) == 0b0110'u32   # b and c
+    check p.ctl_dependents(1) == 0'u32
+    check p.ctl_dependents(2) == 0'u32        # nobody reads n
+    check p.ctl_reaches(3) == 0b11'u32
+    check p.ctl_reaches(0) == 0'u32
+
+  test "a message without a channel takes the tree's, settled when compiling":
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 3},
+      "controls": [{"id": "a", "kind": "switch", "index": 1, "on": {"press": [
+        {"op": "send", "midi": {"type": "cc", "cc": 7, "value": 127}},
+        {"op": "send", "midi": {"type": "cc", "channel": 9, "cc": 8, "value": 127}}]}}]}
+    let (bytes, _) = compile(tree)
+    let prog = load(bytes)
+    check prog.hdr(H_CHANNEL) == 1                                  # unused: the pedal has no default
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.switch_edge(0, true, 0)
+    let m = pl.take_midi()
+    check m.len == 2 and m[0].channel == 3 and m[1].channel == 9
+
+suite "groups and scenes":
+  test "a scene picks in several groups; empty and plain groups don't compile":
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "bindings": {"champ": {"bypass": {"type": "cc", "cc": 50}},
+                   "plexi": {"bypass": {"type": "cc", "cc": 51}},
+                   "cab1": {"bypass": {"type": "cc", "cc": 60}},
+                   "cab2": {"bypass": {"type": "cc", "cc": 61}},
+                   "ts": {"bypass": {"type": "cc", "cc": 70}}},
+      "state": [{"id": "amp", "type": "enum", "values": ["champ", "plexi"], "default": "champ"},
+                {"id": "cab", "type": "enum", "values": ["cab1", "cab2"], "default": "cab1"}],
+      "groups": [{"id": "a", "kind": "radio", "state": "amp", "members": {"champ": "champ", "plexi": "plexi"}},
+                 {"id": "b", "kind": "radio", "state": "cab", "members": {"cab1": "cab1", "cab2": "cab2"}},
+                 {"id": "c", "kind": "radio", "members": {}},
+                 {"id": "drives", "kind": "set", "members": {"ts": "ts"}}],
+      "scenes": {"lead": {"picks": {"a": "plexi", "b": "cab2"}, "effects_on": ["ts"]}},
+      "controls": [{"id": "s", "kind": "switch", "index": 1, "on": {"press": [
+        {"op": "apply_scene", "scene": "lead"}]}}]}
+    let (bytes, _) = compile(tree)
+    let prog = load(bytes)
+    check prog.verify == ""
+    check prog.count(H_GROUPS) == 2          # c is empty, drives just keeps effects together
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.switch_edge(0, true, 0)
+    var on: seq[int]
+    for m in pl.take_midi():
+      if m.data2 == 127: on.add int(m.data1)
+    check 51 in on and 61 in on and 70 in on
+    check 50 notin on and 60 notin on
+    var bad = tree.copy
+    bad["scenes"]["lead"]["picks"]["b"] = %"plexi"   # not a value of group b
+    expect CatchableError:
+      discard compile(bad)
+
+  test "a scenes group: its scenes manage what it contains, and it remembers the choice":
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "bindings": {"champ": {"bypass": {"type": "cc", "cc": 50}},
+                   "plexi": {"bypass": {"type": "cc", "cc": 51}},
+                   "ts": {"bypass": {"type": "cc", "cc": 70}},
+                   "delay": {"bypass": {"type": "cc", "cc": 71}},
+                   "reverb": {"bypass": {"type": "cc", "cc": 72}}},
+      "state": [{"id": "amp", "type": "enum", "values": ["champ", "plexi"], "default": "champ"},
+                {"id": "song", "type": "enum", "values": ["verse", "chorus"], "default": "verse"}],
+      "groups": [{"id": "amps", "kind": "radio", "state": "amp", "members": {"champ": "champ", "plexi": "plexi"}},
+                 {"id": "drives", "kind": "set", "members": {"ts": "ts"}},
+                 {"id": "songs", "kind": "scenes", "state": "song", "contains": ["amps", "drives", "delay"]}],
+      "scenes": {"verse": {"group": "songs", "effects_on": ["delay"], "picks": {"amps": "champ"}},
+                 "chorus": {"group": "songs", "effects_on": ["ts"], "picks": {"amps": "plexi"}},
+                 "solo": {"effects_on": ["reverb"]}},
+      "controls": [{"id": "a", "kind": "switch", "index": 1, "on": {"press": [
+                     {"op": "select", "group": "songs", "value": "chorus"}]}},
+                   {"id": "b", "kind": "switch", "index": 2, "on": {"press": [
+                     {"op": "cycle", "target": "song"}]}},
+                   {"id": "c", "kind": "switch", "index": 3, "on": {"press": [
+                     {"op": "apply_scene", "scene": "solo"}]}}]}
+    let (bytes, _) = compile(tree)
+    let prog = load(bytes)
+    check prog.verify == ""
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    proc press(i: int): Table[int, int] =
+      pl.switch_edge(i, true, 0)
+      pl.switch_edge(i, false, 10)
+      for m in pl.take_midi(): result[int(m.data1)] = int(m.data2)
+    var sent = press(0)                       # chorus: ts and plexi on, delay off
+    check sent[70] == 127 and sent[51] == 127 and sent[71] == 0 and sent[50] == 0
+    check 72 notin sent                       # reverb isn't in the box
+    sent = press(1)                           # cycle: chorus -> verse
+    check sent[71] == 127 and sent[70] == 0 and sent[50] == 127
+    sent = press(2)                           # solo manages only reverb
+    check sent.len == 1 and sent[72] == 127
+    var bad = tree.copy
+    bad["scenes"]["verse"]["picks"] = %*{"songs": "chorus"}   # a scene can't pick a scene
+    expect CatchableError:
+      discard compile(bad)
+
+suite "documents":
+  proc base_controls(): JsonNode =
+    %*{"switches": [{"send_mode": "momentary", "cc": 1},
+                    {"send_mode": "momentary", "cc": 2},
+                    {"send_mode": "momentary", "cc": 3}],
+       "encoder": {"mode": "absolute"},
+       "push": {"send_mode": "momentary", "cc": 4},
+       "expression": [{"mode": "continuous", "cal_min": 12, "cal_max": 3900}]}
+
+  proc rig(): JsonNode =
+    %*{"icapn": 1, "name": "Rig",
+       "gear": {"drive": {"name": "Drive", "channel": 2, "on_off": {"cc": 20}, "follows": true},
+                "boost": {"name": "Boost", "channel": 2, "on_off": {"cc": 21}},
+                "wah": {"name": "Wah", "channel": 3, "knobs": [{"id": "pos", "name": "Position", "cc": 11}]}},
+       "controls": [
+         {"kind": "switch", "index": 1, "label": "DRV",
+          "on": {"press": [{"op": "toggle", "gear": "drive"}]},
+          "light": {"when": {"on": "drive"}, "colour": 3}},
+         {"kind": "switch", "index": 3,
+          "on": {"press": [{"op": "toggle", "gear": "boost"}, {"op": "turn", "gear": "drive", "on": {"on": "boost"}}]}},
+         {"kind": "expression", "index": 1,
+          "on": {"change": [{"op": "knob", "gear": "wah", "knob": "pos", "value": {"input": "position"}}]}}]}
+
+  test "a switch turning its own gear on and off is standard; one sharing it isn't":
+    var doc = rig()
+    var sp = split(doc, base_controls())
+    var ctl = parse_json(sp.controls)
+    # switch 3 also turns the drive, so switch 1 can't keep it to itself
+    check ctl["switches"][0] == %*{"advanced": true, "label": "DRV"}   # the label, no name
+    check ctl["switches"][1] == base_controls()["switches"][1]   # untouched
+    check sp.advanced == @["switch 1", "switch 3"]
+    let prog = load(sp.program)
+    check prog.verify == ""
+    check prog.source_hash == fnv1a(sp.source)
+    doc["controls"].elems.delete 1                           # now only switch 1 uses it
+    sp = split(doc, base_controls())
+    ctl = parse_json(sp.controls)
+    check ctl["switches"][0] == %*{"label": "DRV", "send_mode": "toggle", "channel": 2,
+                                   "cc": 20, "cc_enabled": true, "color": 3,
+                                   "feedback_mode": "midi"}
+    check ctl["expression"][0] == %*{"cal_min": 12, "cal_max": 3900,
+                                     "mode": "continuous", "cc": 11, "min": 0, "max": 127, "channel": 3}
+    check sp.advanced.len == 0
+    check source_json(sp.source)["controls"].len == 0        # the rig is kept, its controls aren't
+    check load(sp.program).verify == ""
+
+  test "standard shapes: momentary, a light held down, disabled; anything else is advanced":
+    var doc = %*{"icapn": 1, "gear": {"fx": {"channel": 1, "on_off": {"cc": 30}},
+                                      "odd": {"channel": 1, "on_off": {"cc": 31, "on": 100}}}, "controls": [
+      {"kind": "switch", "index": 1, "on": {"press": [{"op": "turn", "gear": "fx", "on": true}],
+                                            "release": [{"op": "turn", "gear": "fx", "on": false}]},
+       "light": {"while": "down", "colour": 1, "level": 80, "unlit": {"colour": 6, "level": 30}}},
+      {"kind": "switch", "index": 2},
+      {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "odd"}]}}]}
+    let ctl = parse_json(split(doc, base_controls()).controls)
+    check ctl["switches"][0]["send_mode"].get_str == "momentary"
+    check ctl["switches"][0]["color"].get_int == 1 and ctl["switches"][0]["lit_level"].get_int == 80
+    check ctl["switches"][0]["unlit_color"].get_int == 6 and ctl["switches"][0]["unlit_level"].get_int == 30
+    check ctl["switches"][1]["send_mode"].get_str == "disabled"
+    check ctl["switches"][2]["on_value"].get_int == 100  # its own on value
+    check ctl["switches"][2]["feedback_mode"].get_str == "disabled"   # no light
+    doc["controls"][0]["page"] = %"main"
+    doc["pages"] = %*[{"id": "main"}]
+    check parse_json(split(doc, base_controls()).controls)["switches"][0]{"advanced"}.get_bool
+
+  test "the encoder: a knob is standard; scrolling and pages are System settings":
+    var doc = %*{"icapn": 1, "gear": {"dly": {"channel": 4, "knobs": [{"id": "mix", "cc": 30}]}}, "controls": [
+      {"kind": "encoder", "turn": "midi", "knob": {"gear": "dly", "knob": "mix"}, "range": [10, 90]}]}
+    var sp = split(doc, base_controls())
+    let enc = parse_json(sp.controls)["encoder"]
+    check enc["mode"].get_str == "absolute" and enc["cc"].get_int == 30 and enc["channel"].get_int == 4
+    check enc["min"].get_int == 10 and enc["max"].get_int == 90
+    check parse_json(sp.controls)["push"]["send_mode"].get_str == "disabled"
+    check sp.encoder_use == "midi"
+    doc["controls"].elems[0] = %*{"kind": "encoder", "turn": "scroll"}
+    sp = split(doc, base_controls())
+    check sp.encoder_use == "log" and sp.advanced.len == 0
+    doc["pages"] = %*[{"id": "a"}, {"id": "b"}]
+    doc["controls"].elems[0] = %*{"kind": "encoder", "turn": "page"}
+    sp = split(doc, base_controls())
+    check sp.encoder_use == "page" and sp.advanced.len == 0
+    check load(sp.program).verify == ""
+    check load(sp.program).page_count == 2           # the pedal steps the program's pages
+    let back = merge(sp.controls, source_json(sp.source), %*{"encoder_use": "page"}).doc
+    var turn = ""
+    for c in back["controls"]:
+      if c["kind"].get_str == "encoder": turn = c{"turn"}.get_str
+    check turn == "page"
+
+  test "the home screen's parts go to the pedal and come back":
+    let doc = %*{"icapn": 1, "display": {"switches": false, "status": "changes", "log_midi": "in"}}
+    let sp = split(doc, base_controls())
+    let sys = system_for(%*{"switches": true, "status": "always"}, doc, sp)
+    check sys["switches"].get_bool == false and sys["status"].get_str == "changes"
+    let back = merge(sp.controls, source_json(sp.source), sys).doc
+    check back["display"]["switches"].get_bool == false and back["display"]["status"].get_str == "changes"
+
+  test "start steps that only send messages are the pedal's boot message":
+    var doc = %*{"icapn": 1,
+      "gear": {"loopy": {"name": "Loopy", "channel": 16,
+                         "actions": [{"id": "resync", "name": "Resync", "send": [{"cc": 119, "value": 127}]}]},
+               "amp": {"name": "Amp", "channel": 2, "on_off": {"cc": 9},
+                       "actions": [{"id": "hold", "send": [{"cc": 64, "value": 127}],
+                                    "release": [{"cc": 64, "value": 0}]}]}},
+      "start": [{"op": "trigger", "gear": "loopy", "action": "resync"}]}
+    var sp = split(doc, base_controls())
+    check parse_json(sp.boot_message) == %*[{"type": "cc", "channel": 16, "data1": 119, "data2": 127}]
+    check source_json(sp.source){"start"} == nil              # the program doesn't send it too
+    check load(sp.program).hdr(H_START) == -1
+    var sys = system_for(%*{"name": "Rig"}, doc, sp)
+    check $sys["boot_message"] == sp.boot_message
+    # read back: the boot message is a start step again, on the gear that sends it
+    let back = merge(sp.controls, source_json(sp.source), sys).doc
+    check back["start"] == doc["start"]
+    # anything else in `start` is the program's, and the boot message goes
+    doc["start"].add %*{"op": "turn", "gear": "amp", "on": true}
+    sp = split(doc, base_controls())
+    check sp.boot_message == ""
+    sys = system_for(sys, doc, sp)
+    check sys{"boot_message"} == nil
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2)
+    check pl.take_midi().len == 0                            # nothing until the pedal starts
+    pl.power_on()
+    check pl.take_midi().map_it((it.channel, it.data1, it.data2)) ==
+      @[(16, 119'u8, 127'u8), (2, 9'u8, 127'u8)]
+    doc["start"] = %*[{"op": "trigger", "gear": "amp", "action": "hold"}]    # a release: the program's too
+    check split(doc, base_controls()).boot_message == ""
+
+  test "a boot message set on the pedal becomes a start step on the channel's gear":
+    let sys = %*{"boot_message": [{"type": "pc", "channel": 5, "data1": 3},
+                                  {"type": "cc", "channel": 5, "data1": 20, "data2": 1}]}
+    let doc = merge($base_controls(), nil, sys).doc
+    check doc["gear"]["midi5"]["actions"].len == 2
+    check doc["gear"]["midi5"]["actions"][0] == %*{"id": "pc3", "name": "PC 3", "send": [{"pc": 3}]}
+    check doc["start"] == %*[{"op": "trigger", "gear": "midi5", "action": "pc3"},
+                             {"op": "trigger", "gear": "midi5", "action": "cc20_1"}]
+    let sp = split(doc, base_controls())
+    check parse_json(sp.boot_message) == sys["boot_message"]
+
+  test "an expression pedal over a range is standard, and comes back":
+    let doc = %*{"icapn": 1, "gear": {"vol": {"channel": 3, "knobs": [{"id": "lvl", "cc": 7}]}}, "controls": [
+      {"kind": "expression", "index": 1, "range": [100, 20],
+       "on": {"change": [{"op": "knob", "gear": "vol", "knob": "lvl", "value": {"input": "position"}}]}}]}
+    let sp = split(doc, base_controls())
+    check sp.advanced.len == 0
+    let rec = parse_json(sp.controls)["expression"][0]
+    check rec["min"].get_int == 100 and rec["max"].get_int == 20 and rec["cc"].get_int == 7
+    let back = merge(sp.controls, source_json(sp.source)).doc
+    var range: JsonNode
+    for c in back["controls"]:
+      if c["kind"].get_str == "expression" and c["index"].get_int == 1: range = c{"range"}
+    check range == %*[100, 20]
+
+  test "a relative encoder is standard, and comes back":
+    let doc = %*{"icapn": 1, "gear": {"syn": {"channel": 2, "knobs": [{"id": "cut", "cc": 74}]}}, "controls": [
+      {"kind": "encoder", "turn": "midi", "relative": true, "knob": {"gear": "syn", "knob": "cut"}}]}
+    let sp = split(doc, base_controls())
+    check sp.advanced.len == 0
+    let enc = parse_json(sp.controls)["encoder"]
+    check enc["mode"].get_str == "relative" and enc["cc"].get_int == 74 and enc["channel"].get_int == 2
+    let back = merge(sp.controls, source_json(sp.source), %*{"encoder_use": "midi"}).doc
+    for c in back["controls"]:
+      if c["kind"].get_str == "encoder":
+        check c{"relative"}.get_bool and c{"knob"} == %*{"gear": "syn", "knob": "cut"} and c{"pedal"} == nil
+
+  test "the encoder moving a knob starts at its start value, else the range's middle":
+    var doc = %*{"icapn": 1, "gear": {"dly": {"channel": 4, "knobs": [{"id": "mix", "cc": 30}]}}, "controls": [
+      {"kind": "encoder", "turn": "midi", "knob": {"gear": "dly", "knob": "mix"}, "range": [10, 90]},
+      {"kind": "switch", "index": 1, "on": {"press": [{"op": "knob", "gear": "dly", "knob": "mix", "value": 0}]}}]}
+    proc first_turn(doc: JsonNode): int =
+      var bytes = compile(lower(doc)).bytes
+      var pl = Player.init(load(bytes), switches = 10, pedals = 2)
+      pl.encoder_rotate(1)
+      int(pl.take_midi()[0].data2)
+    check first_turn(doc) == 51                                # middle(10, 90) + 1
+    doc["gear"]["dly"]["start"] = %*{"knobs": {"mix": 30}}
+    check first_turn(doc) == 31
+    doc["controls"].elems.delete 1                             # the encoder alone: standard
+    check parse_json(split(doc, base_controls()).controls)["encoder"]["init"].get_int == 30
+
+  test "the encoder's push runs steps as a switch's press and release do":
+    let doc = %*{"icapn": 1,
+      "gear": {"lp": {"channel": 3, "actions": [{"id": "rec", "send": [{"cc": 1, "value": 127}],
+                                                 "release": [{"cc": 1, "value": 0}]}]},
+               "amp": {"channel": 4, "options": {"send": "pc", "list": [{"id": "a", "value": 1}, {"id": "b", "value": 2}]}}},
+      "controls": [{"kind": "encoder", "turn": "scroll",
+                    "on": {"press": [{"op": "trigger", "gear": "lp", "action": "rec"}, {"op": "next", "gear": "amp"}],
+                           "release": [{"op": "pick", "gear": "amp", "option": "a"}]}}]}
+    let sp = split(doc, base_controls())
+    check sp.advanced == @["encoder"]
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2)
+    pl.encoder_click()
+    check pl.take_midi().map_it((it.kind, it.channel, it.data1, it.data2)) ==
+      @[(MIDI_CC, 3, 1'u8, 127'u8), (MIDI_PROGRAM_CHANGE, 4, 2'u8, 0'u8),
+        (MIDI_PROGRAM_CHANGE, 4, 1'u8, 0'u8), (MIDI_CC, 3, 1'u8, 0'u8)]   # its release steps, then the action's release
+
+  test "a document with nothing advanced and no gear has no source or program":
+    let doc = %*{"icapn": 1, "controls": [{"kind": "switch", "index": 2}]}
+    let sp = split(doc, base_controls())
+    check sp.source == "" and sp.program.len == 0
+    var prev = base_controls()
+    prev["switches"].elems[0] = %*{"label": "OLD", "advanced": true}
+    check parse_json(split(doc, prev).controls)["switches"][0] == %*{"label": "OLD"}
+
+  test "merge reads a pedal back as one document, finding gear by its numbers":
+    let sp = split(rig(), base_controls())
+    var ctl = parse_json(sp.controls)
+    ctl["switches"][2]["label"] = %"SCN"                    # relabelled on the pedal
+    let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig"})
+    check dropped.len == 0
+    check back["gear"].len == 5                             # drive, boost, wah, switch 2's CC 2, the push's CC 4
+    var by_index: Table[string, JsonNode]
+    for c in back["controls"]: by_index[c["kind"].get_str & $c{"index"}.get_int] = c
+    check by_index["switch3"]["label"].get_str == "SCN" and by_index["switch3"].has_key("on")
+    check by_index["switch1"] == rig()["controls"][0]       # advanced: as it was
+    let two = by_index["switch2"]
+    check two["on"]["press"][0]["op"].get_str == "turn"     # momentary
+    let g = two["on"]["press"][0]["gear"].get_str
+    check back["gear"][g]["on_off"]["cc"].get_int == 2 and back["gear"][g]["channel"].get_int == 1
+    check by_index["expression1"]["on"] == rig()["controls"][2]["on"]   # found the wah's knob
+    check by_index["expression1"]{"pedal"} == nil     # calibration is the pedal's, not the rig's
+    check by_index["encoder0"]{"pedal"} == nil
+    let pg = by_index["encoder0"]["on"]["press"][0]["gear"].get_str      # momentary: on, then off
+    check back["gear"][pg]["on_off"]["cc"].get_int == 4
+    check by_index["encoder0"]["on"]["release"] == %*[{"op": "turn", "gear": pg, "on": false}]
+    # and it splits to the same program (the new label changes only the hash)
+    let sp2 = split(back, base_controls())
+    check parse_json(sp2.controls)["switches"][1]["cc"].get_int == 2
+    check sp2.advanced == sp.advanced
+
+  test "controls set up on the pedal come back on their own channels, and go again unchanged":
+    let ctl = %*{"switches": [
+        {"send_mode": "toggle", "channel": 5, "cc": 20, "color": 1, "unlit_level": 0},
+        {"send_mode": "momentary", "channel": 12, "cc": 21},
+        {"name": "3", "send_mode": "toggle", "channel": "default", "cc": 22}],   # an old record: channel 1, its name ignored
+      "encoder": {"mode": "absolute", "channel": 7, "cc": 43, "min": 0, "max": 127},
+      "expression": [{"mode": "continuous", "channel": 14, "cc": 25}]}
+    let doc = merge($ctl, nil, %*{"name": "Rig"}).doc
+    var channels: seq[int]
+    for _, g in doc["gear"].pairs: channels.add g["channel"].get_int
+    check 5 in channels and 12 in channels and 1 in channels and 7 in channels and 14 in channels
+    let back = parse_json(split(doc, ctl).controls)
+    check back["switches"][0]["channel"].get_int == 5 and back["switches"][0]["cc"].get_int == 20
+    check back["switches"][1]["channel"].get_int == 12
+    check back["switches"][2]["channel"].get_int == 1
+    check back["encoder"]["channel"].get_int == 7
+    check back["expression"][0]["channel"].get_int == 14
+    let again = parse_json(split(merge($back, nil, %*{"name": "Rig"}).doc, back).controls)
+    check again == back
+
+  test "a jack's calibration stays on the pedal, standard or advanced":
+    let ctl = %*{"switches": [], "expression": [{"mode": "continuous", "channel": 1, "cc": 25,
+                                               "cal_min": 120, "cal_max": 3900}]}
+    let back = merge($ctl, nil, %*{"log_midi": "in"}).doc
+    check back["display"]["log_midi"].get_str == "in"
+    for c in back["controls"]:
+      check c{"pedal"}{"cal_min"} == nil and c{"pedal"}{"cal_max"} == nil
+    var other_ctl = ctl.copy
+    other_ctl["expression"][0]["cal_min"] = %300
+    check parse_json(split(back, other_ctl).controls)["expression"][0]["cal_min"].get_int == 300
+    for c in back["controls"]:
+      if c["kind"].get_str == "expression" and c["index"].get_int == 1:
+        c["on"]["change"].add c["on"]["change"][0].copy     # two knobs: the program runs it
+    let adv = parse_json(split(back, other_ctl).controls)["expression"][0]
+    check adv["advanced"].get_bool and adv["cal_min"].get_int == 300
+
+  test "a pedal's palette comes back with the rig, unless it's the default":
+    let sp = split(rig(), base_controls())
+    let src = source_json(sp.source)
+    check merge(sp.controls, src, nil, %*{"colors": default_palette_colors()}).doc{"palette"} == nil
+    var mine = default_palette_colors()
+    mine.elems[0] = %"123456"
+    let back = merge(sp.controls, src, nil, %*{"colors": mine}).doc
+    check back["palette"][0].get_str == "123456"
+    check "123456" in palette_for(back) and "123456" notin palette_for(rig())
+
+  test "a standard switch comes back naming gear that has its CC":
+    var doc = rig()
+    doc["controls"].elems.delete 1
+    let sp = split(doc, base_controls())
+    let (back, _) = merge(sp.controls, source_json(sp.source))
+    check back["controls"][0]["on"] == %*{"press": [{"op": "toggle", "gear": "drive"}]}
+    check back["controls"][0]["light"] == %*{"when": {"on": "drive"}, "colour": 3}
+    check back["controls"][0]{"pedal"} == nil      # MIDI feedback is the drive's `follows`
+    var ctl = parse_json(sp.controls)
+    ctl["switches"][0]["cc"] = %22                          # changed on the pedal
+    let (b2, _) = merge($ctl, source_json(sp.source))
+    let g = b2["controls"][0]["on"]["press"][0]["gear"].get_str
+    check g == "drv" and b2["gear"][g]["on_off"]["cc"].get_int == 22       # named after its label
+    check b2["gear"][g]["name"].get_str == "DRV"
+    ctl["switches"][0].delete "label"
+    let (b3, _) = merge($ctl, source_json(sp.source))
+    let g3 = b3["controls"][0]["on"]["press"][0]["gear"].get_str
+    check g3 == "cc_22" and b3["gear"][g3]["name"].get_str == "CC 22"     # no label: after its CC
+
+  test "gear's on/off values, messages and following go to the pedal's own records, and back":
+    let doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    let sp = split(doc, base_controls())
+    check sp.advanced == @["switch 4"]                       # choosing an option is the program's
+    let ctl = parse_json(sp.controls)
+    let s1 = ctl["switches"][0]
+    check s1["on_value"].get_int == 100 and s1["off_value"].get_int == 10
+    check s1["feedback_mode"].get_str == "midi" and s1["color"].get_int == 1
+    let s2 = ctl["switches"][1]
+    check s2["send_mode"].get_str == "momentary" and not s2["cc_enabled"].get_bool
+    check s2["cc"].get_int == 2                              # the pedal's, kept
+    check s2["on_messages"] == %*[{"type": "note_on", "channel": 3, "data1": 60, "data2": 127}]
+    check s2["off_messages"] == %*[{"type": "note_off", "channel": 3, "data1": 60, "data2": 0}]
+    check s2["feedback_mode"].get_str == "disabled"         # no light
+    check ctl["switches"][2]["on_messages"][1]["channel"].get_int == 5
+    check ctl["push"]["send_mode"].get_str == "momentary" and ctl["push"]["cc"].get_int == 40
+    check ctl["push"]["channel"].get_int == 7
+    let back = merge(sp.controls, source_json(sp.source)).doc
+    for c in back["controls"]:
+      check c{"pedal"} == nil
+      if c["kind"].get_str == "switch" and c["index"].get_int in 1 .. 3:
+        let g = c["on"]["press"][0]["gear"].get_str
+        check back["gear"][g]["on_off"] == doc["gear"][g]["on_off"]         # found, not made
+    check parse_json(split(back, parse_json(sp.controls)).controls) == ctl
+
+  test "gear's output goes to the pedal's records, and back onto gear sending there":
+    var doc = rig()
+    doc["gear"]["drive"]["output"] = %"usb"
+    doc["gear"]["wah"]["output"] = %"din"
+    doc["controls"][1]["on"]["press"].elems.set_len(1)     # switch 3 toggles the boost alone
+    let sp = split(doc, base_controls())
+    check sp.advanced.len == 0
+    let ctl = parse_json(sp.controls)
+    check ctl["switches"][0]["output"].get_str == "usb"
+    check ctl["switches"][2]{"output"} == nil                 # the boost: everywhere
+    check ctl["expression"][0]["output"].get_str == "din"
+    let back = merge(sp.controls, source_json(sp.source)).doc
+    for c in back["controls"]: check c{"pedal"} == nil
+    check back["gear"]["drive"]["output"].get_str == "usb"   # found, not made
+    check back["gear"]["boost"]{"output"} == nil
+    let ctl2 = parse_json(split(back, parse_json(sp.controls)).controls)
+    check ctl2["switches"][0] == ctl["switches"][0] and ctl2["switches"][2] == ctl["switches"][2]
+    check ctl2["expression"] == ctl["expression"]
+    var moved = ctl.copy                                      # the boost sent to USB on the pedal
+    moved["switches"][2]["output"] = %"usb"
+    let b2 = merge($moved, nil).doc
+    var outs: seq[string]
+    for id, g in b2["gear"]: outs.add g{"output"}.get_str("both")
+    check outs.count("usb") == 2 and outs.count("din") == 1
+    let again = parse_json(split(b2, moved).controls)
+    check again["switches"][0]["output"].get_str == "usb" and again["switches"][2]["output"].get_str == "usb"
+    check again["expression"][0]["output"].get_str == "din" and again["push"]{"output"} == nil
+
+  test "start steps on gear sending one way stay the program's":
+    let doc = %*{"icapn": 1,
+      "gear": {"daw": {"channel": 1, "output": "usb", "actions": [{"id": "go", "send": [{"cc": 9, "value": 1}]}]}},
+      "start": [{"op": "trigger", "gear": "daw", "action": "go"}]}
+    let sp = split(doc, base_controls())
+    check sp.boot_message == "" and sp.program.len > 0
+
+  test "gear that follows with no light is the program's; a pedal switching followed gear is MIDI feedback":
+    var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    doc["controls"][0].delete "light"
+    check "switch 1" in split(doc, base_controls()).advanced
+    doc = %*{"icapn": 1, "gear": {"fx": {"channel": 2, "on_off": {"cc": 30}, "follows": true}},
+             "controls": [{"kind": "expression", "index": 1, "on": {"press": [{"op": "toggle", "gear": "fx"}]}}]}
+    let ex = parse_json(split(doc, base_controls()).controls)["expression"][0]
+    check ex["mode"].get_str == "toggle" and ex["feedback_mode"].get_str == "midi"
+    check ex["cal_min"].get_int == 12                        # the jack's calibration stays
+
+  test "a switch made standard on the pedal drops out of the document":
+    let sp = split(rig(), base_controls())
+    var ctl = parse_json(sp.controls)
+    ctl["switches"].elems[2] = %*{"send_mode": "toggle", "cc": 3}
+    let (back, dropped) = merge($ctl, source_json(sp.source))
+    check dropped == @["switch 3"]
+
+  test "the demo pedal and the band rig fit":
+    for f in ["demo-pedal.json", "band-rig.json", "snapshot-groups.json"]:
+      let sp = split(parse_file(EvalDir / ".." / ".." / "examples" / f), base_controls())
+      check sp.source.len < 12_000
+      check load(sp.program).verify == ""
+
+  test "the source hash is standard FNV-1a (and the browser computes the same)":
+    check fnv1a("a") == 0xE40C292C'u32
+    check fnv1a("foobar") == 0xBF9CF968'u32
+
+suite "a program replaced live":
+  proc tree(states, snap_states: JsonNode,
+            s2 = %*[{"op": "set", "target": "n", "value": 7}, {"op": "set", "target": "m", "value": "z"}]): JsonNode =
+    %*{"icapn_dsl": "0.2", "device": {"name": "t"}, "state": states,
+       "snapshots": [{"id": "snap", "states": snap_states}],
+       "controls": [
+         {"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "target": "a"}]}},
+         {"id": "s2", "kind": "switch", "index": 2, "on": {"press": s2}},
+         {"id": "s3", "kind": "switch", "index": 3, "on": {"press": [{"op": "store", "snapshot": "snap"}]}},
+         {"id": "s4", "kind": "switch", "index": 4, "on": {"press": [{"op": "recall", "snapshot": "snap"}]}}]}
+
+  proc state_named(rt: Runtime, id: string): int =
+    for s in 0 ..< rt.prog.count(H_STATES):
+      if rt.prog.str(rt.prog.state_id(s)) == id: return rt.value(s)
+    -1
+
+  test "memories are kept by id, options by name; new ones start fresh, removed ones go":
+    let old_states = %*[{"id": "a", "type": "bool"}, {"id": "n", "type": "int", "min": 0, "max": 10},
+                        {"id": "m", "type": "enum", "values": ["x", "y", "z"], "default": "x"},
+                        {"id": "gone", "type": "bool"}]
+    var (b1, s1) = compile(tree(old_states, %*["a", "n"]))
+    var old = Runtime.init(load(b1))
+    for c in [0, 1, 2]: old.switch_event(c, EV_PRESS)    # a on, n 7, m z, then the snapshot
+    old.switch_event(0, EV_PRESS)                        # a off again (the snapshot holds on)
+    check old.state_named("a") == 0 and old.state_named("n") == 7 and old.state_named("m") == 2
+    let kept = old.keep
+    # The new program: m's options reordered and one added, n's range narrower,
+    # a memory added and one removed; the snapshot holds the same memories.
+    let new_states = %*[{"id": "fresh", "type": "int", "min": 0, "max": 5, "default": 3},
+                        {"id": "m", "type": "enum", "values": ["w", "z", "x"], "default": "w"},
+                        {"id": "n", "type": "int", "min": 0, "max": 5},
+                        {"id": "a", "type": "bool"}]
+    var (b2, _) = compile(tree(new_states, %*["a", "n"]))
+    var rt = Runtime.init(load(b2))
+    rt.restore(kept)
+    check rt.state_named("a") == 0
+    check rt.state_named("n") == 5                       # clamped to the new range
+    check rt.state_named("m") == 1                       # "z", wherever it is now
+    check rt.state_named("fresh") == 3                   # new: its start value
+    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)   # the snapshot came along
+    check rt.state_named("a") == 1 and rt.state_named("n") == 5
+    discard s1
+
+  test "a memory whose type changed, or whose option is gone, starts fresh":
+    var (b1, _) = compile(tree(%*[{"id": "a", "type": "bool"}, {"id": "n", "type": "int", "min": 0, "max": 10},
+                                  {"id": "m", "type": "enum", "values": ["x", "y", "z"]}], %*["a"]))
+    var old = Runtime.init(load(b1))
+    old.switch_event(1, EV_PRESS)                        # n 7, m z
+    old.switch_event(0, EV_PRESS)                        # a on
+    old.switch_event(2, EV_PRESS)                        # stored
+    var (b2, _) = compile(tree(%*[{"id": "a", "type": "bool"}, {"id": "n", "type": "bool"},
+                                  {"id": "m", "type": "enum", "values": ["x", "y"]}], %*["a", "n"],
+                               %*[{"op": "toggle", "target": "n"}]))
+    var rt = Runtime.init(load(b2))
+    rt.restore(old.keep)
+    check rt.state_named("n") == 0 and rt.state_named("m") == 0
+    check rt.state_named("a") == 1
+    rt.switch_event(0, EV_PRESS)                         # a off
+    rt.switch_event(3, EV_PRESS)                         # a snapshot of other memories: not kept
+    check rt.state_named("a") == 0
+
+suite "editing knobs from the footswitches":
+  const Std10 = @[@[0, 1, 2, 3, 4], @[5, 6, 7, 8, 9]]
+  const Diy8 = @[@[0, 1, 2, 3], @[4, 5, 6, 7]]
+
+  proc sane(rows: seq[seq[int]], held, n: int) =
+    let l = knob_layout(rows, held, n)
+    var used = @[held]
+    check l.down >= 0 and l.up >= 0
+    for s in @[l.down, l.up] & l.knobs:
+      check s notin used
+      used.add s
+    check l.knobs.len == (if n >= 2: n else: 0)
+
+  test "the arrows are the nearest row's right end, or its left end when the held switch is there":
+    for held in 0 .. 9:
+      for n in 1 .. 3: sane(Std10, held, n)
+    check knob_layout(Std10, 2, 1) == KnobLayout(down: 8, up: 9)
+    check knob_layout(Std10, 2, 3) == KnobLayout(down: 8, up: 9, knobs: @[5, 6, 7])
+    check knob_layout(Std10, 7, 2) == KnobLayout(down: 8, up: 9, knobs: @[5, 6])  # beside the arrows, skipping the held one
+    check knob_layout(Std10, 7, 3) == KnobLayout(down: 8, up: 9, knobs: @[2, 3, 4])  # no room there: together on the far row
+    check knob_layout(Std10, 8, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 9])
+    check knob_layout(Std10, 9, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])  # together on the far row
+    check knob_layout(Std10, 8, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])
+    check knob_layout(Std10, 9, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 8])   # room beside the arrows
+    for held in 0 .. 7:
+      for n in 1 .. 3: sane(Diy8, held, n)
+    check knob_layout(Diy8, 0, 2) == KnobLayout(down: 6, up: 7, knobs: @[4, 5])
+    check knob_layout(Diy8, 7, 3) == KnobLayout(down: 4, up: 5, knobs: @[0, 1, 2])
+    check knob_layout(@[@[0, 1], @[2, 3, 4, 5]], 5, 3) == KnobLayout(down: 2, up: 3, knobs: @[0, 1, 4])  # no one row fits: split
+
+  test "too few switches: the encoder edits":
+    check knob_layout(@[@[0, 1]], 0, 1) == KnobLayout(down: -1, up: -1)
+    check knob_layout(@[@[0, 1, 2]], 0, 1) == KnobLayout(down: 1, up: 2)
+    check knob_layout(@[@[0, 1, 2]], 1, 1).down == -1      # no two free side by side at an end
+    check knob_layout(@[@[0, 1, 2, 3]], 0, 2) == KnobLayout(down: 2, up: 3)  # no room for both knobs: none
+    check knob_layout(@[@[0, 1, 2, 3, 4]], 0, 2) == KnobLayout(down: 3, up: 4, knobs: @[1, 2])
+
+  test "a knob's name on its switch is as much as fits":
+    let chars = proc (s: string): int = 7 * s.len
+    check fit_name("Feedback", 30, chars) == "FEED"
+    check fit_name("Mix", 30, chars) == "MIX"
+    check fit_name("Low cut", 40, chars) == "LOW"
+    check fit_name("", 30, chars) == ""
+
+  proc knobs_doc(): JsonNode =
+    %*{"icapn": 1,
+       "gear": {"dly": {"name": "Delay", "channel": 2, "on_off": {"cc": 20},
+                        "knobs": [{"id": "mix", "name": "Mix", "cc": 30},
+                                  {"id": "time", "name": "Time", "cc": 31},
+                                  {"id": "fb", "name": "Feedback", "cc": 32}]},
+                "drv": {"name": "Drive", "channel": 1, "on_off": {"cc": 21}}},
+       "controls": [
+         {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv"}]}},
+         {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "dly"}]},
+          "light": {"when": {"on": "dly"}, "colour": 1},
+          "edit_knobs": [{"gear": "dly", "knob": "mix"}, {"gear": "dly", "knob": "time"},
+                         {"gear": "dly", "knob": "fb"}]},
+         {"kind": "switch", "index": 7, "on": {"press": [{"op": "toggle", "gear": "drv"}]}}]}
+
+  proc editing_player(): (Player, int64) =
+    ## Switch 3 held until it edits the delay's knobs; returns when it is.
+    let sp = split(knobs_doc(), nil)
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = Std10)
+    pl.switch_edge(2, true, 0)
+    let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10
+    pl.tick(t)
+    pl.switch_edge(2, false, t + 10)
+    discard pl.take_midi()
+    (pl, t + 10)
+
+  proc ccs(pl: var Player): seq[(int, int)] =
+    for m in pl.take_midi():
+      if m.kind == MIDI_CC: result.add (int(m.data1), int(m.data2))
+
+  test "holding the switch edits its knobs: arrows step the selected one, a knob's switch picks it":
+    var (pl, t) = editing_player()
+    check pl.knob_editing and pl.edit_sw == 2
+    check pl.layout == KnobLayout(down: 8, up: 9, knobs: @[5, 6, 7])
+    check pl.edit_role(9) == (KR_UP, -1) and pl.edit_role(6) == (KR_KNOB, 1) and pl.edit_role(0) == (KR_NONE, -1)
+    let mix0 = pl.rt.edit_info(0).value
+    pl.switch_edge(9, true, t + 100)                       # up
+    check pl.ccs == @[(30, mix0 + 1)]
+    pl.switch_edge(9, false, t + 150)
+    pl.switch_edge(6, true, t + 200)                       # the time knob
+    pl.switch_edge(6, false, t + 250)
+    check pl.rt.edit_knob == 1 and pl.ccs.len == 0
+    pl.switch_edge(8, true, t + 300)                       # down
+    pl.switch_edge(8, false, t + 350)
+    check pl.ccs == @[(31, pl.rt.edit_info(1).value)]
+    check pl.rt.edit_info(0).gear == "Delay" and pl.rt.edit_info(2).name == "Feedback"
+
+  test "a held arrow repeats, faster the longer it's held, and stops at the end":
+    var (pl, t) = editing_player()
+    let start = pl.rt.edit_info(0).value
+    pl.switch_edge(9, true, t)
+    pl.tick(t + RepeatDelayMs - 1)
+    check pl.ccs.len == 1                                   # the press's step only
+    pl.tick(t + 1000)
+    let slow = pl.ccs.len
+    check slow == (1000 - RepeatDelayMs) div RepeatSlowMs + 1
+    pl.tick(t + 2000)
+    let fast = pl.ccs.len
+    check fast > (2000 - 1000) div RepeatSlowMs * 2         # faster now
+    pl.tick(t + 8000)
+    discard pl.ccs
+    check pl.rt.edit_info(0).value == 127                   # clamped
+    pl.switch_edge(9, false, t + 8000)
+    pl.tick(t + 8500)
+    check pl.ccs.len == 0
+    # from the bottom to the top held: about 5 s
+    var (p2, t2) = editing_player()
+    for _ in 0 .. 140:
+      p2.switch_edge(8, true, t2); p2.switch_edge(8, false, t2)
+    discard p2.ccs
+    p2.switch_edge(9, true, t2)
+    var at = t2
+    while p2.rt.edit_info(0).value < 127: at += 10; p2.tick(at)
+    check at - t2 in 4000'i64 .. 5500'i64
+    check start >= 0
+
+  test "other switches do nothing while editing; a release whose press came first still goes out":
+    let sp = split(knobs_doc(), nil)
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = Std10)
+    pl.switch_edge(0, true, 0)                             # drive on, held down
+    pl.switch_edge(2, true, 10)
+    let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 20
+    pl.tick(t)
+    pl.switch_edge(2, false, t)
+    check pl.knob_editing
+    discard pl.take_midi()
+    pl.switch_edge(0, false, t + 10)                       # its release: the program's, as ever
+    check not pl.edit_owns(0, false)
+    pl.switch_edge(4, true, t + 20); pl.switch_edge(4, false, t + 30)   # nothing there
+    pl.switch_edge(0, true, t + 40); pl.switch_edge(0, false, t + 50)   # drive: inert while editing
+    check pl.take_midi().len == 0
+
+  test "tapping the blinking switch finishes; so do 10 s without input":
+    var (pl, t) = editing_player()
+    pl.switch_edge(2, true, t + 100)
+    check not pl.knob_editing
+    pl.switch_edge(2, false, t + 150)
+    check pl.take_midi().len == 0                          # the tap only finished
+    var (p2, t2) = editing_player()
+    p2.switch_edge(9, true, t2 + 1000); p2.switch_edge(9, false, t2 + 1050)
+    p2.tick(t2 + 1000 + EditTimeoutMs - 10)
+    check p2.knob_editing
+    p2.encoder_rotate(1)                                   # the encoder counts too
+    p2.tick(t2 + 1000 + EditTimeoutMs + 5000)
+    check p2.knob_editing
+    p2.tick(t2 + 1000 + 2 * EditTimeoutMs)
+    check not p2.knob_editing
+    check p2.next_due < 0 or p2.next_due > t2 + 1000 + 2 * EditTimeoutMs
+
+  test "the encoder still edits: turning steps, a click picks the next knob":
+    var (pl, t) = editing_player()
+    let v = pl.rt.edit_info(0).value
+    pl.encoder_rotate(-2)
+    check pl.ccs == @[(30, v - 2)]
+    pl.encoder_click()
+    check pl.rt.edit_knob == 1
+    discard t
+
+  test "the LEDs: arrows white, the knobs in the held switch's colour, it blinking, the rest dark":
+    var (pl, t) = editing_player()
+    let on = t - (t mod (2 * EditBlinkMs))
+    check pl.edit_rgb(9, on) == ArrowRgb and pl.edit_rgb(8, on) == ArrowRgb
+    let own = pl.edit_rgb(2, on)
+    check own != 0 and pl.edit_rgb(2, on + EditBlinkMs) == 0
+    check pl.edit_rgb(5, on) == own                        # the selected knob
+    check max([(own shr 16) and 0xFF, (own shr 8) and 0xFF, own and 0xFF]) == 255   # its hue, full
+    check pl.edit_rgb(6, on) != own and pl.edit_rgb(6, on) != 0
+    check pl.edit_rgb(0, on) == 0 and pl.edit_rgb(4, on) == 0

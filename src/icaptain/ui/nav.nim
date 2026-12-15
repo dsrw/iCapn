@@ -32,11 +32,19 @@ proc cycle_fb_noled(f: var FeedbackMode, dir: int) =
   ## no-LED controls allow only midi|disabled (SPEC §4a).
   f = if f == FB_MIDI: FB_DISABLED else: FB_MIDI
 
-proc bump_channel(c: var ChannelSel, dir: int) =
-  if c.is_default:
-    c = explicit_channel(if dir > 0: 1 else: 16)
-  else:
-    c.channel = clamp(c.channel + (if dir == 0: 1 else: dir), 1, 16)
+proc fresh_channel*(self: Ui): MidiChannel =
+  ## The channel a control set up on the pedal starts on: the last one set in
+  ## a menu, else 1. (There's no pedal-wide default channel.)
+  if self.last_channel in 1 .. 16: self.last_channel else: 1
+
+proc cycle_output(o: var MidiOutput, dir: int) =
+  ## USB + MIDI, USB, MIDI; wraps.
+  let n = ord(high(MidiOutput)) + 1
+  o = MidiOutput((ord(o) + (if dir == 0: 1 else: dir) + n) mod n)
+
+proc bump_channel(self: var Ui, c: var MidiChannel, dir: int) =
+  c = clamp(c + (if dir == 0: 1 else: dir), 1, 16)
+  self.last_channel = c
 
 # --- confirm ---------------------------------------------------------------
 
@@ -59,24 +67,42 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     let shift = cfg.palette.insert_after(self.color_detail_index)
     if shift.delta != 0:
       for s in cfg.switches.mitems:
-        if s.on_color > shift.pivot: s.on_color += shift.delta
-        if s.off_color > shift.pivot: s.off_color += shift.delta
+        if s.color > shift.pivot: s.color += shift.delta
+        if s.unlit_color > shift.pivot: s.unlit_color += shift.delta
       self.color_detail_index = shift.pivot + 1
   of AC_DO_DELETE_ASK:
     self.ask_confirm("Renumber colors after it?",
-      "Yes: shift down one. No: this slot becomes OFF.",
+      "Yes: shift down one. No: this slot becomes black.",
       AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE)
     return
   of AC_DO_DELETE_RENUMBER:
     let shift = cfg.palette.delete_renumber(self.color_detail_index)
     for s in cfg.switches.mitems:
-      for ref_field in [addr s.on_color, addr s.off_color]:
+      for ref_field in [addr s.color, addr s.unlit_color]:
         if ref_field[] == shift.clear_at: ref_field[] = shift.cleared
         elif ref_field[] > shift.pivot: ref_field[] += shift.delta
     self.pop()
   of AC_DO_DELETE_REPLACE:
     cfg.palette.delete_replace(self.color_detail_index)
     self.pop()
+  of AC_DO_UNDO_MODE:
+    cfg.switches[self.edit_index].send_mode = self.mode_before
+  of AC_DO_MAKE_STANDARD:
+    # One way: a default standard control with the same names. The rules
+    # program's part for it is ignored from now on (core0 sees the flag go).
+    let i = self.edit_index
+    case self.edit_kind
+    of EK_SWITCH:
+      let old = cfg.switches[i]
+      cfg.switches[i] = default_switch(uint8(i + 1))
+      cfg.switches[i].label = old.label
+      cfg.switches[i].channel = self.fresh_channel
+    of EK_ENCODER, EK_PUSH:
+      cfg.encoder = default_encoder()
+      cfg.encoder.channel = self.fresh_channel
+    of EK_EXP:
+      cfg.expression[i] = default_expression(uint8(25 + i), EXP_CONTINUOUS)
+      cfg.expression[i].channel = self.fresh_channel
   else: discard
 
 proc confirm_choose(self: var Ui, cfg: var Config) =
@@ -92,16 +118,12 @@ proc open_keyboard(self: var Ui, hex: bool, initial: string) =
   self.stack.add NavEntry(screen: SC_KEYBOARD, sel: 0)
 
 proc kbd_commit(self: var Ui, cfg: var Config) =
-  ## Write the keyboard buffer back to whatever opened it (name or hex color).
+  ## Write the keyboard buffer back to whatever opened it (a label or a hex colour).
   let buf = self.kbd.buffer
   if self.kbd.hex:
-    cfg.palette.set_base(self.color_detail_index, parse_hex(buf))  # edits the base hue
-  else:
-    case self.edit_kind
-    of EK_SWITCH: (if buf.len > 0: cfg.switches[self.edit_index].name = buf)
-    of EK_ENCODER: (if buf.len > 0: cfg.encoder.name = buf)
-    of EK_PUSH: (if buf.len > 0: cfg.push.name = buf)
-    of EK_EXP: (if buf.len > 0: cfg.expression[self.edit_index].name = buf)
+    cfg.palette.set_hue(self.color_detail_index, parse_hex(buf))
+  elif self.kbd.label:
+    cfg.switches[self.edit_index].label = buf           # empty: the switch's number
 
 proc kbd_activate(self: var Ui, cfg: var Config) =
   let keys = self.kbd_keys()
@@ -109,13 +131,13 @@ proc kbd_activate(self: var Ui, cfg: var Config) =
   if k == "DONE":
     self.kbd_commit(cfg); self.pop()
   elif k == "BKSP":
-    if self.kbd.buffer.len > 0: self.kbd.buffer.setLen(self.kbd.buffer.len - 1)
+    if self.kbd.buffer.len > 0: self.kbd.buffer.set_len(self.kbd.buffer.len - 1)
   else:
-    let maxlen = if self.kbd.hex: 6 else: 16
+    let maxlen = if self.kbd.hex: 6 else: self.label_chars
     if self.kbd.buffer.len < maxlen: self.kbd.buffer.add k
 
-proc open_color_pick(self: var Ui, cfg: Config, forAct: ItemAct, cur: int) =
-  self.color_pick_for = forAct
+proc open_color_pick(self: var Ui, cfg: Config, for_act: ItemAct, cur: int) =
+  self.color_pick_for = for_act
   self.stack.add NavEntry(screen: SC_COLOR_PICK, sel: max(0, cur - 1))
 
 # --- message editor helpers (switch extra msg + system boot msg) -----------
@@ -127,19 +149,25 @@ proc msg_on_seq(cfg: var Config, self: Ui): var seq[MidiMsg] =
 
 proc cu_derive_off(self: Ui, cfg: var Config) =
   ## Re-derive a switch's off-message from its on-message type (SPEC §4a).
-  ## The boot message is one-shot, so it has no off-message.
+  ## The boot message is one-shot, so it has no off-message. The menu edits
+  ## the first message; a rig's longer lists (its gear's `send_on` and
+  ## `send_off`) keep the rest.
   if self.msg_target != MT_SWITCH: return
   let ei = self.edit_index
   if cfg.switches[ei].on_messages.len == 0: return
   let m = cfg.switches[ei].on_messages[0]
-  cfg.switches[ei].off_messages =
+  let derived =
     case m.kind
     of MIDI_CC: @[cc(m.channel, m.data1, 0)]
     of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
     of MIDI_PROGRAM_CHANGE: @[]
+  template off: untyped = cfg.switches[ei].off_messages
+  if off.len <= 1: off = derived
+  elif derived.len > 0: off[0] = derived[0]
+  else: off.delete 0
 
 proc cu_clear(self: Ui, cfg: var Config) =
-  ## Remove the targeted message (Type = Disabled).
+  ## Remove the targeted message (Type = Disabled), and so the switch's others.
   cfg.msg_on_seq(self) = @[]
   if self.msg_target == MT_SWITCH: cfg.switches[self.edit_index].off_messages = @[]
 
@@ -149,7 +177,7 @@ proc cu_ensure(self: Ui, cfg: var Config) =
   if cfg.msg_on_seq(self).len == 0:
     let seed =
       case self.msg_target
-      of MT_SWITCH: cc(max(1, int(cfg.system.default_channel)),
+      of MT_SWITCH: cc(cfg.switches[self.edit_index].channel,
                        cfg.switches[self.edit_index].cc, 127)
       of MT_BOOT: cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)
     cfg.msg_on_seq(self) = @[seed]
@@ -160,12 +188,24 @@ proc cu_ensure(self: Ui, cfg: var Config) =
 proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   template clampcc(v: untyped) = v = uint8(clamp(int(v) + dir, 0, 127))
   case act
-  of AC_MIDI_DEFAULT_CHAN:
-    cfg.system.default_channel = clamp(cfg.system.default_channel + dir, 1, 16)
   of AC_MIDI_RADIO_ID:
     cfg.system.radio_id = clamp(cfg.system.radio_id + dir, 0, 255)
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
+  of AC_DISP_UNLIT:
+    cfg.system.unlit_level = step_level(cfg.system.unlit_level, dir, lo = 0)
+  of AC_SW_LIT:
+    template s: untyped = cfg.switches[self.edit_index]
+    s.lit_level = step_level(s.lit_level, dir)
+  of AC_SW_UNLIT:
+    # The rig's, then off, then its own brightness.
+    template s: untyped = cfg.switches[self.edit_index]
+    s.unlit_level =
+      if dir > 0: (if s.unlit_level < 0: 0 else: step_level(s.unlit_level, dir, lo = 0))
+      elif s.unlit_level <= 0: -1
+      else: step_level(s.unlit_level, dir, lo = 0)
+  of AC_DISP_STATUS:
+    cfg.system.status = (if cfg.system.status == SS_ALWAYS: SS_CHANGES else: SS_ALWAYS)
   of AC_DISP_LOG:
     let n = ord(high(LogMidi)) + 1
     cfg.system.log_midi = LogMidi((ord(cfg.system.log_midi) + dir + n) mod n)
@@ -174,26 +214,27 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.encoder_use = EncoderUse((ord(cfg.system.encoder_use) + dir + n) mod n)
   of AC_SW_MODE: cycle_send(cfg.switches[self.edit_index].send_mode, dir)
   of AC_SW_CHANNEL:
-    # CC Channel cycle: default(0), 1..16, disabled(17). Wraps.
+    # CC Channel cycle: 1..16, disabled. Wraps; leaving disabled goes back to
+    # the channel the switch had.
     let sw = addr cfg.switches[self.edit_index]
-    let cur =
-      (if not sw.cc_enabled: 17
-       elif sw.channel.is_default: 0
-       else: int(sw.channel.channel))
-    let nxt = (cur + dir + 18) mod 18
-    case nxt
-    of 17: sw.cc_enabled = false
-    of 0:
+    if not sw.cc_enabled:
       sw.cc_enabled = true
-      sw.channel = default_channel()
     else:
-      sw.cc_enabled = true
-      sw.channel = explicit_channel(nxt)
+      let nxt = (int(sw.channel) - 1 + dir + 17) mod 17     # 16: disabled
+      if nxt == 16: sw.cc_enabled = false
+      else: sw.channel = nxt + 1
+    if sw.cc_enabled: self.last_channel = sw.channel
   of AC_SW_CC: clampcc(cfg.switches[self.edit_index].cc)
+  of AC_SW_ON_VALUE: clampcc(cfg.switches[self.edit_index].on_value)
+  of AC_SW_OFF_VALUE: clampcc(cfg.switches[self.edit_index].off_value)
   of AC_SW_FEEDBACK: cycle_fb_led(cfg.switches[self.edit_index].feedback_mode, dir)
+  of AC_SW_OUTPUT: cycle_output(cfg.switches[self.edit_index].output, dir)
+  of AC_EN_OUTPUT: cycle_output(cfg.encoder.output, dir)
+  of AC_PU_OUTPUT: cycle_output(cfg.push.output, dir)
+  of AC_EX_OUTPUT: cycle_output(cfg.expression[self.edit_index].output, dir)
   of AC_EN_MODE:
     cfg.encoder.mode = if cfg.encoder.mode == ENC_ABSOLUTE: ENC_RELATIVE else: ENC_ABSOLUTE
-  of AC_EN_CHANNEL: bump_channel(cfg.encoder.channel, dir)
+  of AC_EN_CHANNEL: self.bump_channel(cfg.encoder.channel, dir)
   of AC_EN_CC: clampcc(cfg.encoder.cc)
   of AC_EN_MIN: cfg.encoder.min = clamp(cfg.encoder.min + dir, 0, cfg.encoder.max)
   of AC_EN_MAX: cfg.encoder.max = clamp(cfg.encoder.max + dir, cfg.encoder.min, 127)
@@ -206,8 +247,10 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_EX_MODE:
     cfg.expression[self.edit_index].mode =
       ExpressionMode((int(cfg.expression[self.edit_index].mode) + dir + 3) mod 3)
-  of AC_EX_CHANNEL: bump_channel(cfg.expression[self.edit_index].channel, dir)
+  of AC_EX_CHANNEL: self.bump_channel(cfg.expression[self.edit_index].channel, dir)
   of AC_EX_CC: clampcc(cfg.expression[self.edit_index].cc)
+  of AC_EX_HEEL: cfg.expression[self.edit_index].min = clamp(cfg.expression[self.edit_index].min + dir, 0, 127)
+  of AC_EX_TOE: cfg.expression[self.edit_index].max = clamp(cfg.expression[self.edit_index].max + dir, 0, 127)
   of AC_EX_FEEDBACK: cycle_fb_noled(cfg.expression[self.edit_index].feedback_mode, dir)
   of AC_CU_TYPE:
     # Disabled(0) / CC(1) / Program(2) / Note(3). Disabled clears the message.
@@ -230,6 +273,7 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_CU_CHANNEL:
     self.cu_ensure(cfg)
     cfg.msg_on_seq(self)[0].channel = clamp(cfg.msg_on_seq(self)[0].channel + dir, 1, 16)
+    self.last_channel = cfg.msg_on_seq(self)[0].channel
     self.cu_derive_off(cfg)
   of AC_CU_NUM:
     self.cu_ensure(cfg)
@@ -239,14 +283,11 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     self.cu_ensure(cfg)
     cfg.msg_on_seq(self)[0].data2 = uint8(clamp(int(cfg.msg_on_seq(self)[0].data2) + dir, 0, 127))
     self.cu_derive_off(cfg)
-  of AC_CD_BRIGHT:
-    cfg.palette.set_level(self.color_detail_index,
-                          cfg.palette.level_of(self.color_detail_index) + dir)   # 0..10, step 1
   else: discard
 
 # --- activate (click) ------------------------------------------------------
 
-proc skip_leading_notes(self: var Ui, cfg: Config) =
+proc skip_leading_notes*(self: var Ui, cfg: Config) =
   ## After entering a list, move the selection off any leading disabled note rows
   ## (e.g. the About header at the top of System) onto the first real item.
   let its = self.items(cfg)
@@ -267,7 +308,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_MIDI_THRU_DIN: cfg.system.thru_din = not cfg.system.thru_din
   of AC_MIDI_RADIO: cfg.system.radio_on = not cfg.system.radio_on
   of AC_DISP_BATTERY: cfg.system.show_battery = not cfg.system.show_battery
-  of AC_DISP_STATE: cfg.system.show_state = not cfg.system.show_state
+  of AC_DISP_SWITCHES: cfg.system.switches = not cfg.system.switches
   of AC_SYS_CHARGE:
     if cfg.system.battery_charging: cfg.system.battery_charging = false
     else: self.ask_confirm("Charge battery?",
@@ -279,13 +320,22 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.ask_confirm("Factory reset?",
       "Restore the Clovis Comet defaults. Your saved settings will be overwritten.",
       AC_DO_FACTORY_RESET)
-  of AC_SW_NAME, AC_EN_NAME, AC_PU_NAME, AC_EX_NAME:
-    let cur = case self.edit_kind
-      of EK_SWITCH: cfg.switches[self.edit_index].name
-      of EK_ENCODER: cfg.encoder.name
-      of EK_PUSH: cfg.push.name
-      of EK_EXP: cfg.expression[self.edit_index].name
-    self.open_keyboard(false, cur)
+  of AC_SW_LABEL:
+    let cur = cfg.switches[self.edit_index].label
+    self.open_keyboard(false, if cur.len > self.label_chars: cur[0 ..< self.label_chars] else: cur)
+    self.kbd.label = true
+  of AC_MAKE_STANDARD:
+    let slot = case self.edit_kind
+      of EK_SWITCH: self.edit_index
+      of EK_ENCODER, EK_PUSH: LinkEncoder
+      of EK_EXP: LinkPedal + self.edit_index
+    let deps = link_names(cfg, self.links[slot])
+    self.ask_confirm("Make it standard?",
+      "Its advanced setup stops for good: only the editor can bring it back." &
+      (if deps.len > 0: " " & deps & " depend" & (if ',' in deps: "" else: "s") &
+         " on it and will stop working right."
+       else: " It becomes a plain control you can set up here."),
+      AC_DO_MAKE_STANDARD)
   of AC_SW_PAD: self.stack.add NavEntry(screen: SC_PAD,
       sel: cfg.switches[self.edit_index].pad.linear)
   of AC_SW_CUSTOM:
@@ -294,10 +344,11 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SYS_BOOTMSG:
     self.msg_target = MT_BOOT
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
-  of AC_SW_ON_COLOR:
-    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].on_color)
-  of AC_SW_OFF_COLOR:
-    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].off_color)
+  of AC_SW_COLOR:
+    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].color)
+  of AC_SW_UNLIT_COLOR:
+    let s = cfg.switches[self.edit_index]
+    self.open_color_pick(cfg, it.act, if s.unlit_color > 0: s.unlit_color else: s.color)
   of AC_FR_PALETTE:
     apply_palette_host(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_FR_SIMPLE:
@@ -312,21 +363,37 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     apply_preset(cfg, PRESET_CLOVIS_COMET)
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_CD_HEX:
-    self.open_keyboard(true, cfg.palette.base_of(self.color_detail_index).to_hex)
+    self.open_keyboard(true, cfg.palette.hue(self.color_detail_index).to_hex)
   of AC_CD_INSERT:
     self.ask_confirm("Insert a color after #" & $self.color_detail_index & "?",
       "Colors after it move up one index.", AC_DO_INSERT_COLOR)
   of AC_CD_DELETE:
     self.ask_confirm("Delete this color?", "", AC_DO_DELETE_ASK)
-  of AC_SW_MODE, AC_SW_CHANNEL, AC_SW_CC, AC_SW_FEEDBACK,
+  of AC_SW_MODE, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE, AC_SW_OFF_VALUE, AC_SW_FEEDBACK,
      AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
-     AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK,
-     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_CD_BRIGHT,
-     AC_MIDI_DEFAULT_CHAN, AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_SYS_ENC_USE,
-     AC_DISP_LOG:
+     AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
+     AC_SW_OUTPUT, AC_EN_OUTPUT, AC_PU_OUTPUT, AC_EX_OUTPUT,
+     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_LIT, AC_SW_UNLIT,
+     AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_DISP_UNLIT, AC_SYS_ENC_USE,
+     AC_DISP_LOG, AC_DISP_STATUS:
     self.editing = true  # enter value-edit
+    if it.act == AC_SW_MODE: self.mode_before = cfg.switches[self.edit_index].send_mode
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
+
+proc finish_edit(self: var Ui, cfg: var Config) =
+  ## Leave value-edit. A switch an advanced one uses, newly disabled or a pad,
+  ## can't be read or set any more: say who that breaks and offer to undo.
+  self.editing = false
+  if self.edit_kind != EK_SWITCH or self.screen != SC_EDIT: return
+  let i = self.edit_index
+  let m = cfg.switches[i].send_mode
+  if m in {SEND_DISABLED, SEND_PAD} and m != self.mode_before and
+     ((self.bridged shr i) and 1) != 0:
+    let by = link_names(cfg, self.links[i])
+    self.ask_confirm("Keep it " & send_str(m) & "?",
+      (if by.len > 0: by else: "An advanced rule") & " uses this switch, and can't once it's " &
+      send_str(m) & ".", AC_NONE, AC_DO_UNDO_MODE)
 
 # --- public gesture handlers -----------------------------------------------
 
@@ -365,7 +432,7 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_PALETTE:
     let n = cfg.palette.count
     if self.sel == n:  # the '+' tile
-      if cfg.palette.append(entry(OFF)):
+      if cfg.palette.append(Color(r: 0xFF, g: 0xFF, b: 0xFF)):
         self.color_detail_index = cfg.palette.count
         self.stack.add NavEntry(screen: SC_COLOR_DETAIL, sel: 0)
     else:
@@ -374,8 +441,10 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_COLOR_PICK:
     let picked = self.sel + 1
     case self.color_pick_for
-    of AC_SW_ON_COLOR: cfg.switches[self.edit_index].on_color = picked
-    of AC_SW_OFF_COLOR: cfg.switches[self.edit_index].off_color = picked
+    of AC_SW_COLOR: cfg.switches[self.edit_index].color = picked
+    of AC_SW_UNLIT_COLOR:     # its own colour: unlit follows it
+      template s: untyped = cfg.switches[self.edit_index]
+      s.unlit_color = (if picked == s.color: 0 else: picked)
     else: discard
     self.pop()
   of SC_PAD:
@@ -386,7 +455,7 @@ proc click*(self: var Ui, cfg: var Config) =
       self.open_control_at(cfg, self.sel)
   else:
     if self.editing:
-      self.editing = false
+      self.finish_edit(cfg)
     else:
       let its = self.items(cfg)
       if self.sel < its.len and its[self.sel].kind != II_NOTE:
@@ -423,15 +492,38 @@ proc poll_hold*(self: var Ui, cfg: var Config, now_ms: uint32): bool =
   of SC_KEYBOARD, SC_CONFIRM: self.pop()
   of SC_MAIN: self.stack.add NavEntry(screen: SC_SETUP, sel: 0)
   else:
-    if self.editing: self.editing = false
+    if self.editing: self.finish_edit(cfg)
     else: self.pop()
   true
 
 # --- main-screen event log scroll ("Encoder: scroll log") -----------------
 
-proc log_rows*(show_state: bool): int =
-  ## Lines of log visible on the main screen (fewer when the state cells show).
-  if show_state: 8 else: 12
+proc config_replaced*(self: var Ui, cfg: Config) =
+  ## A config uploaded over SysEx replaced the one the menus showed: leave
+  ## anything half-made (a value being changed, the keyboard, a colour, a
+  ## confirm, a message) and keep the highlight on an item that's still there.
+  ## The menus are built from the config, so the rest just shows the new one.
+  self.editing = false
+  self.hold_active = false
+  while self.stack.len > 1 and self.screen in {SC_KEYBOARD, SC_CONFIRM, SC_COLOR_PICK,
+                                                SC_COLOR_DETAIL, SC_CUSTOM, SC_PAD}:
+    self.pop()
+  let n = case self.screen
+    of SC_PALETTE: palette_count(cfg)
+    of SC_CONTROL_LIST: controls_count(cfg)
+    of SC_MAIN, SC_PROBE, SC_FIRSTRUN: 0
+    else: self.items(cfg).len
+  if n > 0: self.sel = self.sel.clamp(0, n - 1)
+
+proc status_band*(s: SystemConfig): bool =
+  ## The home screen has a status band above the log (FIRMWARE-CHANGES 17):
+  ## the status shows at rest and there's a log under it.
+  s.status == SS_ALWAYS and s.log_midi != LM_NONE
+
+proc log_rows*(s: SystemConfig): int =
+  ## Lines of log visible on the main screen: fewer when the switches' cells
+  ## show, and fewer again under a status band.
+  (if s.switches: 8 else: 12) - (if s.status_band: 2 else: 0)
 
 proc log_view_bottom*(self: Ui, log: EventLog, rows: int): uint32 =
   ## Entry number of the bottom visible log line. Following = the newest; a

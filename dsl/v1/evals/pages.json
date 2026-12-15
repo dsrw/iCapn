@@ -1,0 +1,23 @@
+{ "tree": "pages.doc.json", "steps": [
+  { "comment": "starts on the first page", "check_state": { "pedal.page": "main" }, "check_led": { "sw1": { "label": "DRV", "color": "FF2B2B/10" }, "sw3": { "color": "000000" } } },
+  { "comment": "switch 1 on Main: drive", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc20 127"], "check_led": { "sw1": { "color": "FF2B2B" } } },
+  { "switch": "sw1", "action": "release", "expect_midi": [] },
+  { "comment": "hold record on Main", "switch": "sw2", "action": "press", "expect_midi": ["cc ch16 cc117 127"] },
+  { "comment": "the page changes while it's held", "switch": "sw10", "action": "press", "expect_midi": [], "check_state": { "pedal.page": "fx" },
+    "check_led": { "sw1": { "label": "DLY", "color": "2F81FF/10" }, "sw3": { "color": "00E0C0" }, "sw2": { "label": "" } } },
+  { "switch": "sw10", "action": "release", "expect_midi": [] },
+  { "comment": "record's release still belongs to Main", "switch": "sw2", "action": "release", "expect_midi": ["cc ch16 cc117 0"] },
+  { "comment": "switch 1 on Effects: delay", "switch": "sw1", "action": "press", "expect_midi": ["cc ch1 cc23 127"] },
+  { "switch": "sw1", "action": "release", "expect_midi": [] },
+  { "comment": "switch 2 does nothing on Effects", "switch": "sw2", "action": "press", "expect_midi": [] },
+  { "switch": "sw2", "action": "release", "expect_midi": [] },
+  { "comment": "the encoder stops at the last page", "encoder": "enc", "action": "rotate", "delta": 1, "expect_midi": [], "check_state": { "pedal.page": "fx" } },
+  { "encoder": "enc", "action": "rotate", "delta": -1, "expect_midi": [], "check_state": { "pedal.page": "main" } },
+  { "comment": "and at the first", "encoder": "enc", "action": "rotate", "delta": -1, "expect_midi": [], "check_state": { "pedal.page": "main" } },
+  { "comment": "the push goes to the previous page, wrapping", "encoder": "enc", "action": "click", "expect_midi": [], "check_state": { "pedal.page": "fx" } },
+  { "comment": "next wraps too", "switch": "sw10", "action": "press", "expect_midi": [], "check_state": { "pedal.page": "main" } },
+  { "switch": "sw10", "action": "release", "expect_midi": [] },
+  { "comment": "a page by name", "switch": "sw3", "action": "press", "expect_midi": [], "check_state": { "pedal.page": "fx" } },
+  { "switch": "sw3", "action": "release", "expect_midi": [] },
+  { "comment": "the pedal is the same on every page", "expression": "exp1", "action": "change", "position": 90, "expect_midi": ["cc ch1 cc31 90"] }
+] }

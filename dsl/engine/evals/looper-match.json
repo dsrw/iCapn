@@ -1,0 +1,71 @@
+{
+  "name": "E3b looper as a match: one case per press",
+  "tree": "../../evals/eval-looper-match.json",
+  "steps": [
+    {
+      "comment": "empty -> rec",
+      "switch": "sw1",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc60 127"
+      ],
+      "check_state": {
+        "loop": "rec"
+      },
+      "check_led": {
+        "sw1": {
+          "color": "FF0000"
+        }
+      }
+    },
+    {
+      "comment": "rec -> play",
+      "switch": "sw1",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc61 127"
+      ],
+      "check_state": {
+        "loop": "play"
+      }
+    },
+    {
+      "comment": "play -> over",
+      "switch": "sw1",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc60 127"
+      ],
+      "check_state": {
+        "loop": "over"
+      }
+    },
+    {
+      "comment": "over -> play",
+      "switch": "sw1",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc61 127"
+      ],
+      "check_state": {
+        "loop": "play"
+      }
+    },
+    {
+      "comment": "clear",
+      "switch": "sw2",
+      "action": "press",
+      "expect_midi": [
+        "cc ch1 cc62 127"
+      ],
+      "check_state": {
+        "loop": "empty"
+      },
+      "check_led": {
+        "sw1": {
+          "color": "0A0A0A"
+        }
+      }
+    }
+  ]
+}

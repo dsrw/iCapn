@@ -28,7 +28,39 @@ Two layers (see memory `icaptain-binding-layers`):
 - Build firmware: `./build_pico.sh` (toolchain paths come from the gitignored
   `local.env`, which it sources)
   (watch for `>> built:` — a stale `.uf2` otherwise flashes silently).
-- Host tests: `nim c -r --hints:off tests/test_all.nim`.
+- Host tests: `nim c -r --hints:off tests/test_all.nim`, and the rules runtime
+  against the DSL evals and the reference engine:
+  `nim c -r --hints:off tests/test_rules.nim` (kept separate: it imports the
+  reference engine, whose names clash with the firmware's).
+- Rules: a whole-pedal document (standard + advanced controls, `UNIFIED-CONFIG.md`)
+  goes to the pedal as a config plus a program. `tools/rulesc.nim` compiles a
+  tree, or `split`s a document against the pedal's config (`build/icapn-upload
+  <port> read config pedal.cfg`) and `merge`s one back; `build/icapn-upload`
+  (from `tools/icapn-upload.swift`) `send`s the result over SysEx (`SYSEX.md`);
+  `web/editor/build.sh` rebuilds the browser editor (`python3 tools/serve.py` serves the repo
+  with caching off: the editor at `/web/editor/app/`, the sim at `/sim/web/`; over HTTPS
+  when opened from another machine, since Safari drops its JIT on plain HTTP there). The
+  editor (`web/editor/app/`, Nim with Karax (vendored in `web/vendor/karax`), design in
+  `ADVANCED-EDITOR.md`) is tested by `nim c -r --hints:off tests/test_editor_model.nim` (its
+  document model runs natively); `web/editor/index.html` is an internal text editor for the
+  document (`?dev` on the editor links to it; never point users at it). The pedal drawing
+  (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
+  document on every change and in Play (`rules/upload`, `rulesc upload`),
+  checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs). The sim
+  runs on its own emulator (`sim/nemu/`, rp2040js ported to Nim, built to wasm by
+  `sim/nemu/build.sh`, which `sim/web/build.sh` runs; it needs the wasm toolchain:
+  `brew install llvm lld wasi-libc wasi-runtimes binaryen`). It emulates both cores by
+  default, so the firmware runs dual-core as on silicon (`ICAP_SIM_DUAL=0`, `?dual=0`: one
+  core; `sim/bench_dual.sh` times both). With one core it must match stock rp2040js
+  (`ICAP_SIM_ENGINE=js`): the hashes of `node sim/emu_bench.mjs --nemu` and
+  `node sim/emu_bench.mjs` (both single-core), and `node sim/nemu/fuzz.mjs`. `NIM_EXTRA=-d:rules_demo
+  ./build_pico.sh` builds the demo pedal's program in for the sim (don't flash that one).
+  A second engine, the host engine (`sim/host/`, built by `sim/host/build.sh`, which
+  `sim/web/build.sh` runs), emulates no CPU: the firmware's own code built to wasm over
+  `hal/hal_host.nim` (`-d:sim_host`), both cores' passes taken in turn in one thread, for
+  boards on other chips. `?engine=host` on the sim page and the editor, `ICAP_SIM_ENGINE=host`
+  for node tools; `node sim/host/compare.mjs` checks it against the emulator. It doesn't model
+  real timing, the second core's concurrency, flash/XIP, or the exact ARM binary.
 - Flash: 1200-baud touch on `/dev/cu.usbmodem2301`, then
   `picotool load -x csource/build/icaptain.uf2`.
 
@@ -38,11 +70,13 @@ Two layers (see memory `icaptain-binding-layers`):
   interactive UI spec. Both predate much of the implementation: useful for
   intent, but check the code before trusting a detail. Don't cite `SPEC §n` in
   human-facing docs.
-- **Palette indexing:** an index is the displayed number *and* the CC value
-  (1..126); entry #1 defaults to off/black. (The UI prototype used a 0-based
-  array displaying `i+1`; its values were translated +1.) See `models/palette.nim`.
-- **Off colours:** dim/off colours are floored so they stay visibly coloured,
-  except true black (all zero), which is a deliberate "LED off".
+- **Palette:** colours only (hues at full brightness), numbered 1..126 as shown;
+  0 is "none" and there's no black entry. Brightness is where a colour is used:
+  a switch lit at 100%, unlit at the rig's unlit brightness (10% default)
+  unless it says (`Shade`, `models/palette.nim`). (The UI prototype used a
+  0-based array displaying `i+1`.)
+- **Dim colours:** low brightnesses are floored so they stay visibly coloured
+  (LED and screen), except brightness 0, a deliberate "LED off".
 - **Board pins:** in a board descriptor, `-1` = `TBD_PIN` (not yet probed, treated
   as unwired) and `-2` = `NO_PIN` (feature absent); the HAL no-ops both.
   `config_io.load_board_override` parses a `board.json`, but nothing loads one on

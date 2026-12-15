@@ -472,7 +472,7 @@ if __name__ == "__main__":
     spath = HERE / "schema.patched.json"
     g = Grammar.from_text(gpath.read_text())
     schema = load_schema(spath)
-    args = sys.argv[1:] or ["../examples/demo-pedal.json"]
+    args = sys.argv[1:] or ["../engine/trees/demo-pedal.json"]
     for a in args:
         tree = json.loads((HERE / a if not a.startswith("/") else pathlib.Path(a)).read_text())
         ok, why = accepts_tree(g, tree, schema)

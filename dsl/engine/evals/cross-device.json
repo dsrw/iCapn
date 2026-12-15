@@ -1,0 +1,35 @@
+{
+  "name": "E8 cross-device: one press, two channels",
+  "tree": "../../evals/eval-cross-device.json",
+  "steps": [
+    {
+      "comment": "on",
+      "switch": "both",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc40 127",
+        "cc ch3 cc20 127"
+      ],
+      "check_state": {
+        "verb_on": true
+      },
+      "check_led": {
+        "both": {
+          "color": "FFFFFF"
+        }
+      }
+    },
+    {
+      "comment": "off",
+      "switch": "both",
+      "action": "press",
+      "expect_midi": [
+        "cc ch2 cc40 0",
+        "cc ch3 cc20 0"
+      ],
+      "check_state": {
+        "verb_on": false
+      }
+    }
+  ]
+}

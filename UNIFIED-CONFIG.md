@@ -1,0 +1,310 @@
+# One config for the whole pedal: design note
+
+**Status:** agreed 2026-12-11. Being built on `v2/rules-runtime`.
+
+**Names:**
+- The **pedal editor** is the on-device settings.
+- The **advanced editor** is the web editor (and later the visual one).
+- A **standard** switch is one the pedal editor can show.
+- An **advanced** switch is one that only the advanced editor can show.
+
+## Goals
+
+1. There is one config for the pedal, and it lives on the pedal. Every switch
+   is in it, whether it was set up on the pedal or in the advanced editor. Any
+   computer can read it back and keep editing.
+2. A switch is standard whenever its setup fits what the pedal editor can
+   show, however it was built. Advanced is never chosen; it's what happens
+   when the advanced editor is asked for something the pedal editor can't
+   show.
+3. Advanced is set only by an upload from the advanced editor. On the pedal it
+   can only be turned off: one way, behind a confirmation.
+4. An advanced switch can watch and change a standard switch, and the standard
+   switch stays standard and editable on the pedal.
+5. The pedal never runs the rules compiler. Editing on the pedal never needs a
+   recompile.
+
+## The document
+
+There's one document, in DSL form. Its `controls` hold every control, written
+in one of two shapes.
+
+**Standard control:** the pedal's own record (`controls.json`). In the
+document it's a control naming gear, as any control does (`dsl/SCHEMA-V1.md`
+§5 has the table): `split` writes the numbers the pedal stores; `merge` finds
+the gear again, or makes it.
+
+```jsonc
+// the document                                  // the switch's record
+"gear": { "drive": { "channel": 2,               { "label": "DRV", "send_mode": "toggle",
+  "on_off": { "cc": 20, "on": 100,                 "channel": 2, "cc": 20, "cc_enabled": true,
+              "send_on": [{ "pc": 4 }] },          "on_value": 100,
+  "follows": true } },                             "on_messages": [{ "type": "pc", "channel": 2, "data1": 4 }],
+{ "kind": "switch", "index": 1, "label": "DRV",    "feedback_mode": "midi",
+  "on": { "press": [{ "op": "toggle", "gear": "drive" }] },   "color": 4, "unlit_level": 0 }
+  "light": { "when": { "on": "drive" }, "colour": 4, "unlit": "off" } }
+```
+
+A switch's record has one `color` (a palette number), lit at `lit_level`%
+(100 when left out) and unlit as `unlit_color` (0 or left out: `color`) at
+`unlit_level`% (-1 or left out: the rig's, `system.json`'s `unlit_level`,
+the document's `display.unlit`; 0: dark). The light's `level` and `unlit`
+say the same (SCHEMA-V1.md).
+
+**Advanced control:** today's DSL control, with `id`, `on` handlers, and the
+reactive `color` / `label` / `blink` expressions.
+
+```jsonc
+{ "id": "sw3", "kind": "switch", "index": 3, "label": "SCN",
+  "on": { "press": [ … ], "hold": [ … ] },
+  "color": { … }, "label": { … } }
+```
+
+Every record also has an `output` (`"usb"` or `"din"`; none: both): where
+its messages go, its gear's `output`.
+
+The rest of the DSL (`bindings`, `state`, `groups`, `scenes`, `snapshots`,
+`on_midi`, `param_edit`) is stored with the advanced source. Standard switches
+name `bindings` too, so the source is stored whenever there are any, even
+with no advanced controls.
+
+The document's `device` block isn't stored. The pedal has no default
+channel: every message and every control record says its own.
+
+The new standard modes from `TODO.md` (cycle, program change, step,
+exclusive groups, …) are added to the standard shape as the pedal editor
+learns them. Each one widens what stays standard.
+
+### Which switches are standard
+
+This is decided by the advanced editor, at upload, by one rule: **a control is
+standard if it has the standard shape.** If you build something in the
+advanced editor that a standard mode can express (a toggle sending CC 20, say),
+the editor rewrites it into the standard shape before upload. The pedal then
+shows it as an ordinary toggle.
+
+There is one toggle, not two. In the advanced editor a toggle is made as a
+standard toggle, and a control only becomes advanced when it gets something the
+standard form can't do (`ADVANCED-EDITOR.md`). Recognizers are the cleanup pass
+for documents written by hand as JSON: steps that amount to a standard mode are
+rewritten into it. They match only when it's the same in practice (incoming CC
+moves the LED, colours from the palette, other controls that read its memory
+rewritten to use the bridge). Where none matches, the switch stays advanced.
+That's acceptable, just less tidy.
+
+The editor shows a Standard/Advanced badge on every control as you edit. An
+edit that turns a switch advanced says why, e.g. "double-tap can't be edited on
+the pedal".
+
+## On flash
+
+The pedal doesn't parse the advanced part. Storing it as one opaque piece
+keeps parsing cheap and memory low.
+
+**Config region** (0x1FC000, 16 KB, unchanged): today's `config_blob`, plus a
+fourth section.
+
+| section | content | pedal reads it? |
+|---|---|---|
+| 1 | system JSON | yes |
+| 2 | controls JSON: standard records; advanced ones are only `{advanced: true}` and a switch's `label` | yes |
+| 3 | palette JSON | yes |
+| 4 | **advanced source**: a format byte (0 = JSON, 1 = deflate-compressed JSON), then the advanced controls and the rest of the DSL | no, kept as bytes |
+
+- The pedal editor rewrites sections 1–3 as it does now and copies section 4
+  across unchanged.
+- The demo pedal's source is about 9 KB as JSON and about 1.8 KB compressed.
+  Today's config is about 2.5 KB, so the whole thing fits with lots of room.
+- Compression happens only in the editor: the browser's `CompressionStream`,
+  or zlib in the Mac tool. The pedal never decompresses. (The tools store plain
+  JSON for now; the format byte leaves room for compression when a source
+  gets big.)
+
+**Rules region** (0x1F8000, unchanged): the compiled program, a cache of
+section 4. Format version 2 adds header slots 29–31:
+- **Source hash** (two words): FNV-1a of section 4's bytes, so the pedal can
+  tell whether the program belongs to the stored source.
+- **Bridge mask:** which standard switches it reads or sets, for "Used by" and
+  the warnings.
+
+Format 6 adds a status block (slot 24) for the pedal's home screen: the page
+memory and the pages' names, the groups marked `show` (a name and a "the rig
+is in it" expression each), and every gear knob's name by channel and CC.
+`split` compiles a program whenever the document has gear, so standard
+controls get their knob names from it too. The encoder's `"turn": "page"` is
+the System setting's encoder use "page"; it steps the program's page memory.
+
+Format 7 gives each binding two code offsets (slots 8 and 9: what its gear's
+`send_on` and `send_off` lower to, run however it's turned) and adds a start
+hook (slot 25): the document's `start` steps, run once at power-on, after the
+config and program load, and never on an upload. Start steps that only send
+messages (`trigger`s of actions with no `release`) are system.json's
+`boot_message` instead, which the pedal's System menu edits; `merge` reads it
+back as those steps, on the channel's gear (`midi<n>`).
+
+Which controls the program drives is already in its controls table. At load
+the pedal compares the hash with section 4, and checks that the program has a
+control for every control the config marks advanced:
+- If they agree, the advanced switches go to the program.
+- If they don't (an interrupted upload, say), advanced switches are inert: no
+  MIDI, LED off, and the event log says "rules out of date". Standard switches
+  are unaffected.
+
+Every combination of a stored program and a stored config therefore has safe
+behaviour. That's what makes it fine to write the two regions in two steps.
+
+## The bridge to standard switches
+
+New DSL nodes, referring to a standard switch by its number:
+
+| node | form | meaning |
+|---|---|---|
+| read | `{"switch": 1}` (`"prop": "on"`) | bool: the switch is on (lit) |
+| read | `{"switch": 1, "prop": "value"}` | int: the value it last sent (cycle and step: the current value; toggle: 127 / 0) |
+| set | `{"op": "set_switch", "switch": 1, "on": expr}` | puts the switch in that state as if it had been pressed: it sends its own MIDI and shows its own colours |
+| set | `{"op": "set_switch", "switch": 1, "value": expr}` | for cycle and step switches; a toggle is on from 64 |
+| event | `"on": {"switch": [{"match": 1, "do": [ … ]}]}` on a control (`match` left out: any), with `{"input": "switch"}` = which one changed and `{"input": "value"}` its value | react when a standard switch changes, whatever changed it |
+
+- These go only by switch number and state, never by the switch's settings.
+  Retuning switch 1 on the pedal (new CC, colours, even toggle → cycle) needs
+  no recompile.
+- Reactive `color` / `label` / `blink` expressions that read a standard switch
+  are recomputed when it changes, the same as for states now.
+- **Compile time:** the compiler can't know switch 1's mode, because the pedal
+  can change it. `on` is meaningful for every mode; `set_switch` does nothing
+  to a disabled or pad switch.
+- **Timing:** a `set_switch` is applied by core0 after the handler that asked
+  for it, so a read later in the same handler still sees the old state. The
+  `switch` handlers then run for the change, including ones the program made.
+- **On the pedal:** the program's bridge mask lets the pedal editor show "Used
+  by SW3" on switch 1's settings. Changing switch 1 to disabled or pad warns
+  first, naming the switches that use it.
+- **In the runtime** (all on core0): each pass core0 applies the program's
+  set requests through the engine, then hands every standard switch's state
+  back to the program, which runs its `switch` handlers on a change. Four
+  opcodes read and set the mirrored state.
+- **Channels:** every message in a program has its own channel, settled
+  when compiling (a v0.2 tree's `device.default_channel` fills in the ones it
+  leaves out). The pedal has no default channel to look up.
+- **Anything else set on the pedal** must also work without a new program.
+  Where it can't (a program that doesn't fit the config, or no program at
+  all), the advanced controls go inert and the hint line at the bottom of
+  the main and settings screens ("Hold for setup", "Hold to go back") turns
+  bright red: "Advanced: connect the editor". It stays until a program that
+  fits arrives or the controls are made standard.
+
+## Turning advanced off on the pedal
+
+An advanced switch's settings screen shows its label (still editable), a note
+that it's set up in the advanced editor, and "Make standard…". After the
+confirmation:
+
+- The switch becomes a default standard switch, keeping its label.
+- The program's part for it is ignored from then on: the runtime has a
+  per-control enable mask. The program isn't rewritten.
+- Section 4 isn't touched, so the source hash still matches.
+- If other advanced switches read or set its states, the prompt names them
+  first. They keep running, but nothing drives those states any more.
+- The pedal doesn't read the source for this (it's the editor's, and may be
+  compressed). The compiler writes it into the program instead: per control,
+  the controls that depend on it (they read or set states it sets, or read
+  it directly) and the standard switches it reaches.
+
+The next time the advanced editor reads the pedal, it sees the switch is
+standard. It drops that control from the source and offers to repair anything
+that referred to it.
+
+## Who wins
+
+The pedal is the truth. The advanced editor always reads the document from the
+pedal before editing and writes the whole document back. If the pedal changed
+in between (its config hash differs from what the editor read), the editor
+reports a conflict and re-reads instead of overwriting.
+
+## SysEx changes
+
+Protocol version 2 (`SYSEX.md`):
+
+- **READ** (new, host → device): `target, offset num3`. The pedal replies with
+  **DATA_OUT** (new, device → host): `offset num3`, up to 256 packed bytes, and
+  `total num3`. The host asks for each chunk in turn. The pedal keeps no read
+  state, so a dropped reply is just asked for again.
+- Readable targets: 2 = config (all four sections) and 1 = rules program, for
+  diagnostics.
+- **The whole-document write** is two existing uploads: the rules program
+  first, then the config. The hash check covers the moment in between. The
+  config now applies **at once** instead of at the next boot, so the whole
+  document changes in one go without a restart.
+- INFO adds the config's length and CRC, for the conflict check above.
+
+## Encoder and expression pedals
+
+These are the same model, controls with an `advanced` flag. Param edit, which
+borrows the encoder while a switch is being edited, belongs to the advanced
+switch that owns the params. The encoder itself can stay standard.
+
+A continuous expression record has `min` and `max`, what heel and toe send
+(0 and 127 unless set; either way round): the document's `range`. The
+encoder's record moving a knob is `"turn": "midi"`: absolute with the
+`range` as its min and max and its `init` the knob's `start.knobs` value (the
+range's middle, rounding up, without one), or relative (`"relative": true`).
+
+## Migration
+
+- A config without section 4 or `advanced` flags loads as all standard,
+  exactly as now.
+- A rules program stored by today's branch (format 1, no hash) is treated as
+  out of date and ignored. Only test pedals have one.
+
+## Pages
+
+Pages are the program's (`FIRMWARE-CHANGES.md` 16), and a control on a page
+is always advanced. Standard records per page were weighed and left out
+(`FIRMWARE-CHANGES.md` 19).
+
+## Work, roughly in order
+
+Steps 1–5 are built (`v2/rules-runtime`); 6 is partly built. What's done:
+the config model and storage, per-control routing, the hash check, the bridge,
+`rules/document` (split and merge), SysEx v2, `rulesc split|merge`,
+`icapn-upload read|send`, and in the web editor reading the pedal, uploading
+by splitting against its config, the conflict check, simulated standard
+switches and the Standard/Advanced lists, and on the pedal the advanced
+control screen, "Make standard..." naming its dependents, "Used by SW3",
+the question when a used switch is made disabled or a pad, the default
+channel looked up at run time, and the red hint line. Still to do:
+
+- In the advanced editor: the recognizers, per-control badges in the text,
+  and compression.
+- On the real pedal (2026-12-11, over USB, hands-free): INFO, READ of both
+  targets, a byte-identical config round trip, a program's MIDI handler, the
+  bridge setting a standard switch and hearing it change, and the default
+  channel changed by config alone all work. Still to try by hand: the
+  switches themselves, the new settings screens and prompts, the red hint
+  line, and the web editor over WebMIDI.
+
+1. Models and `config_io`: `label` (was `short`), `advanced`, section 4 passthrough,
+   migration.
+2. Per-switch routing on core0, the runtime enable mask, the hash and mask
+   check.
+3. Program format 2 and the compiler: bridge nodes and opcodes, the header
+   slots, the engine hooks.
+4. SysEx v2: READ / DATA_OUT, applying the config at once, the INFO additions.
+5. Pedal editor: the advanced switch screen, "Make standard…", "Used by", the
+   warnings.
+6. Advanced editor: read from the pedal, whole-pedal view, badges, recognizers
+   that rewrite into standard modes, conflict check, compressed section 4.
+
+Steps 1–4 can be tested in the host tests and the simulator. Step 6 can start
+on recognizers for the existing modes (momentary, toggle) before the new
+standard modes exist.
+
+## Settled
+
+1. **Exclusive groups with an advanced member:** the whole group becomes
+   advanced. A standard group that includes an advanced switch through the
+   bridge can come later if it's missed.
+2. **The bridge's `value` for a toggle** is the CC value it last sent (e.g.
+   127 / 0), so "send what switch 1 sends" is easy.
+3. **A config upload applies at once,** not at the next boot. `SYSEX.md`
+   changes with protocol version 2.

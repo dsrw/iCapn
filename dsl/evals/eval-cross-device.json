@@ -1,0 +1,78 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Helix + outboard delay",
+    "default_channel": 1
+  },
+  "_prompt": "E8: One button toggles reverb on the modeler (ch2 CC) AND sends a bypass CC to an outboard delay on ch3. The LED shows the shared on/off.",
+  "bindings": {
+    "reverb": {
+      "state": "verb_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 40
+      }
+    }
+  },
+  "state": [
+    {
+      "id": "verb_on",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "controls": [
+    {
+      "id": "both",
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "verb_on"
+          },
+          {
+            "op": "effect",
+            "ref": "reverb",
+            "on": {
+              "get": "verb_on"
+            }
+          },
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 3,
+              "cc": 20,
+              "value": {
+                "cond": [
+                  {
+                    "when": {
+                      "get": "verb_on"
+                    },
+                    "then": 127
+                  }
+                ],
+                "else": 0
+              }
+            }
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "verb_on"
+            },
+            "then": "FFFFFF"
+          }
+        ],
+        "else": "202020"
+      },
+      "label": "Verb+Dly"
+    }
+  ]
+}

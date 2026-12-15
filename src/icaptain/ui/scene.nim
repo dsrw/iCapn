@@ -23,7 +23,7 @@
 ## Host build: the `lvgl` shim makes every call a no-op on a nil handle, so the
 ## caching logic still runs headless and is unit-tested.
 
-import ./lvgl
+import ./[lvgl, glyphs]
 import ../models/palette  # Color
 
 type
@@ -36,6 +36,8 @@ type
     c_text: string
     c_bg, c_fg, c_border, c_border_w, c_radius, c_font: int32
     c_x, c_y, c_w, c_h, c_align, c_ax, c_ay, c_arc, c_hidden, c_switch: int32
+    c_recolor: int32
+    c_src: pointer       ## an image's source (nil: none set yet)
 
 const
   UNSET = low(int32)
@@ -48,7 +50,7 @@ proc wrap(o: LvObj): Widget =
   Widget(obj: o, c_bg: UNSET, c_fg: UNSET, c_border: UNSET, c_border_w: UNSET,
          c_radius: UNSET, c_font: UNSET, c_x: UNSET, c_y: UNSET, c_w: UNSET,
          c_h: UNSET, c_align: UNSET, c_ax: UNSET, c_ay: UNSET, c_arc: UNSET,
-         c_hidden: UNSET, c_switch: UNSET)
+         c_hidden: UNSET, c_switch: UNSET, c_recolor: UNSET)
 
 # --- raw style helpers (on a bare LvObj; the Widget setters below cache) -----
 
@@ -64,17 +66,22 @@ proc set_bg*(o: LvObj, c: Color, sel = LV_PART_MAIN) =
 proc set_text_color*(o: LvObj, c: Color) =
   lv_obj_set_style_text_color(o, lv(c), LV_PART_MAIN)
 
-proc set_font*(o: LvObj, px: int, bold = false) =
+proc font_for(px: int, bold: bool): ptr LvFont =
   ## Regular: the nearest Montserrat size at or below px (14/18/20/28). Bold: the
   ## generated Montserrat-Bold faces, ASCII only (symbols come from the regular
   ## fonts, which is all titles and <value> need).
-  let f =
-    if bold: (if px >= 18: addr montserrat_bold_18 else: addr montserrat_bold_14)
-    elif px >= 28: addr lv_font_montserrat_28
-    elif px >= 20: addr lv_font_montserrat_20
-    elif px >= 18: addr lv_font_montserrat_18
-    else: addr lv_font_montserrat_14
-  lv_obj_set_style_text_font(o, f, LV_PART_MAIN)
+  if bold: (if px >= 18: addr montserrat_bold_18 else: addr montserrat_bold_14)
+  elif px >= 28: addr lv_font_montserrat_28
+  elif px >= 20: addr lv_font_montserrat_20
+  elif px >= 18: addr lv_font_montserrat_18
+  else: addr lv_font_montserrat_14
+
+proc set_font*(o: LvObj, px: int, bold = false) =
+  lv_obj_set_style_text_font(o, font_for(px, bold), LV_PART_MAIN)
+
+proc text_width*(s: string, px: int, bold = false): int =
+  ## How wide `s` is on one line in that font (0 on the host, without LVGL).
+  int(lv_txt_get_width(s.cstring, uint32(s.len), font_for(px, bold), 0, 0))
 
 proc set_symbol*(o: LvObj, which: int) =
   ## A built-in LVGL symbol: 0 = settings gear (enter setup), 1 = back/return
@@ -135,6 +142,24 @@ proc mk_obj*(parent: Widget): Widget =
 proc mk_label*(parent: Widget): Widget  = wrap(lv_label_create(parent.obj))
 proc mk_arc*(parent: Widget): Widget    = wrap(lv_arc_create(parent.obj))
 proc mk_switch*(parent: Widget): Widget = wrap(lv_switch_create(parent.obj))
+proc mk_img*(parent: Widget): Widget    = wrap(lv_img_create(parent.obj))
+
+# --- images drawn from the alpha masks in glyphs.nim --------------------------
+
+var g_turn: array[bool, ptr LvImgDsc]   ## made on first use, kept for good (LVGL's heap)
+
+proc alpha_image(mask: openArray[uint8], side: int): ptr LvImgDsc =
+  result = lv_img_buf_alloc(int16(side), int16(side), LV_IMG_CF_ALPHA_8BIT)
+  if result.isNil: return   # the host shim, or LVGL's heap full
+  for y in 0 ..< side:
+    for x in 0 ..< side:
+      lv_img_buf_set_px_alpha(result, int16(x), int16(y), mask[y * side + x])
+
+proc turn_arrow*(clockwise: bool): pointer =
+  ## The ↻ (clockwise) or ↺ arrow, an image source for `image`.
+  if g_turn[clockwise].isNil:
+    g_turn[clockwise] = alpha_image(if clockwise: TurnClockwise else: TurnCounterClockwise, TurnPx)
+  g_turn[clockwise]
 
 proc del*(w: var Widget) =
   ## Delete the object (LVGL frees its children recursively).
@@ -221,6 +246,20 @@ proc switch_state*(w: var Widget, on: bool) =
     w.c_switch = v
     if on: lv_obj_add_state(w.obj, LV_STATE_CHECKED)
     else:  lv_obj_clear_state(w.obj, LV_STATE_CHECKED)
+
+proc image*(w: var Widget, src: pointer) =
+  ## An image object's picture (`turn_arrow`, ...).
+  if not src.isNil and w.c_src != src:
+    w.c_src = src
+    lv_img_set_src(w.obj, src)
+
+proc image_color*(w: var Widget, c: Color) =
+  ## The colour a one-colour (alpha) image is drawn in.
+  let p = pack(c)
+  if w.c_recolor != p:
+    w.c_recolor = p
+    lv_obj_set_style_img_recolor(w.obj, lv(c), LV_PART_MAIN)
+    lv_obj_set_style_img_recolor_opa(w.obj, LV_OPA_COVER, LV_PART_MAIN)
 
 proc hidden*(w: var Widget, h: bool) =
   ## Show/hide (for unused slots in a fixed-size row/swatch pool).

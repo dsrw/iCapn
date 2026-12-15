@@ -4,9 +4,14 @@ import { IcapSim } from './sim-entry.mjs';
 
 const imageData = { data: new Uint8ClampedArray(240 * 240 * 4) };
 let lastLeds = [];
-const sim = new IcapSim({ imageData, onLeds: (l) => { lastLeds = l; } });
+// ICAP_SIM_DUAL=1/0 picks the cores (else the page's default)
+const dual = process.env.ICAP_SIM_DUAL ? process.env.ICAP_SIM_DUAL !== '0' : undefined;
+// ICAP_SIM_ENGINE=host runs it on the host engine (else the page's default)
+const engine = process.env.ICAP_SIM_ENGINE === 'host' ? 'host' : undefined;
+const sim = new IcapSim({ imageData, onLeds: (l) => { lastLeds = l; }, dual, engine });
 
-const nonBlack = () => { let n = 0; const d = imageData.data; for (let i = 0; i < d.length; i += 4) if (d[i] > 8 || d[i + 1] > 8 || d[i + 2] > 8) n++; return n; };
+// (sim.lcd.dirty copies a changed frame into imageData, as the page's paint does)
+const nonBlack = () => { sim.lcd.dirty; let n = 0; const d = imageData.data; for (let i = 0; i < d.length; i += 4) if (d[i] > 8 || d[i + 1] > 8 || d[i + 2] > 8) n++; return n; };
 const runUntil = (emuMsTarget) => { const t = sim.emuUs() + emuMsTarget * 1000; let guard = 0; while (sim.emuUs() < t && guard++ < 4000) sim.step(60); };
 
 runUntil(1000);                       // boot + settle
@@ -24,7 +29,7 @@ runUntil(1000);
 const afterHold = nonBlack();
 
 console.log(JSON.stringify({
-  instrs: sim.instrs, emuMs: sim.emuUs() / 1000 | 0,
+  ...sim.stats(),
   boot_nonBlack: bootNB, boot_rendered: bootNB > 1000,
   boot_leds: bootLeds,
   afterTap_nonBlack: afterTap,

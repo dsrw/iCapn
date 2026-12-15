@@ -58,6 +58,8 @@ type
     midi_in_queue*: seq[HalMidiIn]
     usb_parser: MidiParser        ## incoming USB-MIDI byte parser
     air_parser: MidiParser        ## incoming radio-MIDI byte parser
+    usb_sysex, air_sysex: SysexAssembler
+    sysex_in_queue: seq[HalSysex]
     enc_ab: uint8                 ## last encoder quadrature state (A<<1|B)
     enc_accum: int                ## accumulated quarter-steps
 
@@ -76,7 +78,7 @@ proc adc_input_of(gpio: Pin): int =
 
 proc init*(_: typedesc[Hal], board: Board): Hal =
   result.board = board
-  result.pixels = newSeq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
+  result.pixels = new_seq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
   result.pixels_dirty = true            # stream the first frame even if all-off
 
   stdio_init_all()
@@ -179,7 +181,7 @@ proc ticks_ms*(self: Hal): uint32 =
 # --- switches --------------------------------------------------------------
 
 proc read_switches*(self: Hal): seq[bool] =
-  result = newSeq[bool](self.board.switch_count)
+  result = new_seq[bool](self.board.switch_count)
   for i in 0 ..< self.board.switches.len:
     let p = self.board.switches[i]
     if p.is_known:
@@ -343,14 +345,41 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   # USB-MIDI in.
   let nu = midi_read(buf)
   for i in 0 ..< nu:
+    if self.usb_sysex.feed(buf[i]):
+      self.sysex_in_queue.add HalSysex(bytes: self.usb_sysex.buf, port: PORT_USB)
     self.feed(self.usb_parser, buf[i], PORT_USB)
   # Radio (air) MIDI in.
   if self.board.radio.present:
     let na = radio_read(buf)
     for i in 0 ..< na:
+      if self.air_sysex.feed(buf[i]):
+        self.sysex_in_queue.add HalSysex(bytes: self.air_sysex.buf, port: PORT_AIR)
       self.feed(self.air_parser, buf[i], PORT_AIR)
   result = self.midi_in_queue
   self.midi_in_queue = @[]
+
+proc sysex_poll*(self: var Hal): seq[HalSysex] =
+  ## Whole SysEx messages gathered by midi_poll.
+  result = self.sysex_in_queue
+  self.sysex_in_queue = @[]
+
+proc unique_id*(self: Hal): array[8, uint8] =
+  ## The flash chip's unique ID (the SDK reads it at boot); in the simulator,
+  ## a fixed one ("ICAPSIM1").
+  if in_simulator():
+    for i, c in "ICAPSIM1": result[i] = uint8(ord(c))
+  else:
+    var id: PicoUniqueBoardId
+    pico_get_unique_board_id(addr id)
+    result = id.id
+
+proc reboot*(self: var Hal) =
+  ## Restart the firmware (after the reply has had time to leave).
+  for _ in 0 ..< 20:
+    usb_task(self)
+    sleep_ms(5)
+  watchdog_reboot(0, 0, 10)
+  while true: tight_loop_contents()
 
 # --- serial / probe --------------------------------------------------------
 
@@ -399,7 +428,7 @@ proc flash_save*(self: Hal, payload: string) =
   let region = FLASH_REGION
   let total = 12 + payload.len
   if total > region: return            # oversized config; refuse rather than corrupt
-  var buf = newSeq[uint8](total)
+  var buf = new_seq[uint8](total)
   for i in 0 .. 3: buf[i] = uint8(FLASH_MAGIC[i])
   let n = uint32(payload.len)
   buf[4] = uint8(n); buf[5] = uint8(n shr 8)
@@ -412,7 +441,7 @@ proc flash_save*(self: Hal, payload: string) =
 
 proc flash_load*(self: Hal): string =
   let region = FLASH_REGION
-  var buf = newSeq[uint8](region)
+  var buf = new_seq[uint8](region)
   flash_read(buf)
   for i in 0 .. 3:
     if buf[i] != uint8(FLASH_MAGIC[i]): return ""
@@ -421,10 +450,61 @@ proc flash_load*(self: Hal): string =
   if n <= 0 or 12 + n > region: return ""
   let h = uint32(buf[8]) or (uint32(buf[9]) shl 8) or
           (uint32(buf[10]) shl 16) or (uint32(buf[11]) shl 24)
-  var payload = newString(n)
+  var payload = new_string(n)
   for i in 0 ..< n: payload[i] = char(buf[12 + i])
   if fnv1a(payload) != h: return ""
   payload
 
 proc flash_clear*(self: Hal) =
   flash_write([uint8(0)])               # break the magic => next load returns ""
+
+# --- the rules program (its own flash region, read in place) ----------------
+# "IRP1" (4) | length u32 LE (4) | FNV-1a of the program (4) | program.
+
+const RULES_MAGIC = "IRP1"
+
+proc fnv1a_bytes(p: ptr UncheckedArray[uint8], n: int): uint32 =
+  result = 2166136261'u32
+  for i in 0 ..< n:
+    result = (result xor uint32(p[i])) * 16777619'u32
+
+var sim_rules: seq[uint8]
+var sim_rules_saved = false
+  ## The simulator can't erase or program flash, so an upload there is kept
+  ## in RAM instead (until it restarts, which boots from the flash it was given).
+
+proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
+  ## The stored program, in place in flash, or (nil, 0).
+  if sim_rules_saved:
+    if sim_rules.len == 0: return (nil, 0)
+    return (cast[ptr UncheckedArray[uint8]](sim_rules[0].addr), sim_rules.len)
+  let f = flash_ptr(RULES_OFFSET)
+  for i in 0 .. 3:
+    if f[i] != uint8(RULES_MAGIC[i]): return (nil, 0)
+  let n = int(f[4]) or (int(f[5]) shl 8) or (int(f[6]) shl 16) or (int(f[7]) shl 24)
+  if n <= 0 or 12 + n > RULES_REGION: return (nil, 0)
+  let h = uint32(f[8]) or (uint32(f[9]) shl 8) or (uint32(f[10]) shl 16) or (uint32(f[11]) shl 24)
+  let body = cast[ptr UncheckedArray[uint8]](f[12].addr)
+  if fnv1a_bytes(body, n) != h: return (nil, 0)
+  (body, n)
+
+proc rules_save*(self: Hal, program: openArray[uint8]): bool =
+  ## Store a program (empty: remove it). False if it doesn't fit.
+  if in_simulator():
+    if 12 + program.len > RULES_REGION: return false
+    sim_rules = @program
+    sim_rules_saved = true
+    return true
+  if program.len == 0:
+    rules_write([uint8(0)])
+    return true
+  if 12 + program.len > RULES_REGION: return false
+  var buf = new_seq[uint8](12 + program.len)
+  for i in 0 .. 3: buf[i] = uint8(RULES_MAGIC[i])
+  let n = uint32(program.len)
+  for k in 0 .. 3: buf[4 + k] = uint8(n shr (8 * k))
+  for i in 0 ..< program.len: buf[12 + i] = program[i]
+  let h = fnv1a_bytes(cast[ptr UncheckedArray[uint8]](buf[12].addr), program.len)
+  for k in 0 .. 3: buf[8 + k] = uint8(h shr (8 * k))
+  rules_write(buf)
+  true

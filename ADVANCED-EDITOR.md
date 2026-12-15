@@ -1,0 +1,332 @@
+# The advanced editor
+
+How the web editor should look and work once it replaces the Text and Blocks
+tabs as the main way to set up advanced controls. Settled in discussion
+(2026-12-11/12); the mockup is the "iCap'n advanced editor proposal" canvas.
+The data side (standard vs advanced, the program, the pedal as the truth) is in
+`UNIFIED-CONFIG.md`; this is the editor on top of it.
+
+## Why not blocks
+
+Two things nest in the format: steps (`if`, `match` and `after` hold other
+steps) and values (and/or/compare/`cond`/`match`/`concat`). In practice it's
+shallow: across all the examples no step list goes deeper than two levels, and
+most of what's written is a handful of patterns (flip an effect, lit while
+something is on, different per mode). Everything else in the document (effects,
+groups, scenes, snapshots) has a fixed shape. So the editor is forms for the
+fixed parts and sentence-like step lists for behaviour. (It replaced the Blocks
+tab, Blockly, which is gone.)
+
+## Words
+
+The UI uses these, everywhere, and never "state", "binding" or "enum":
+
+| UI | Document |
+|---|---|
+| effect | `bindings` entry with an on/off message (`bypass`) |
+| gear | `bindings` entry with only `actions` |
+| action | an `actions` entry, or an effect's "on" / "off" |
+| group | `groups` entry; its mode is its `kind` |
+| one at a time | `"kind": "radio"`, plus its enum state |
+| any combination | `"kind": "set"` |
+| snapshots (a group's mode) | `"kind": "scenes"`: it `contains` effects and groups, its state is the current snapshot |
+| snapshot | a `scenes` entry with `group`: which effects in its group are on, and a pick in each one-at-a-time group in it |
+| memory | `state` entry |
+| modes | an enum state's `values` |
+| step | action |
+| when… | event (`on` key) |
+
+## Layout
+
+- **Header:** pedal name, Edit | Play | JSON, Send to pedal. Pages (banks) will
+  get a selector here when they exist; nothing else should depend on where it
+  goes.
+- **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
+  and the groups as boxes, snapshots groups holding their effects, groups and
+  snapshots. Each opens a form.
+- **The pedal** (middle): drawn like the physical pedal, by the same component
+  as the simulator page (`web/pedal/`). Switches 1–5 along the top, 6–10 below,
+  the encoder between switches 3/4 and 8/9, the expression pedals
+  along the bottom. An expression pedal in a continuous mode (anything that uses
+  the whole range) looks like a treadle; in toggle or momentary it looks like a
+  footswitch. The picture comes from a layout description (positions and kinds
+  of controls) rather than being hard-coded, so custom pedals can supply their
+  own later.
+- **Side panel** (right): the selected control. Everything that isn't a switch
+  (encoder, expression pedals, "when the pedal hears MIDI" for global `on_midi`)
+  opens in the same panel with the same step lists.
+
+## The rig
+
+The rig is the gear the pedal controls, and every control controls something
+in it: nothing on the pedal sends a bare message. A message belongs to the
+thing it's for, so a switch says what it controls ("turns Reverb on and off",
+"press: Play on the DAW"), and changing a number in the rig changes it for
+every control that uses it. Settled 2026-12-14.
+
+- **Things** are `bindings` entries. Each may have:
+  - an on/off message (`bypass`): it's an **effect**, a stompbox with an on/off
+    memory;
+  - **actions** (`actions`: `[{"id", "name", "midi"}]`): named messages, sent
+    as they are ("Play" = CC 115 127, "Middle C", "Preset 3");
+  - a pick message (`select`), a position (`position`), params (`params`), as
+    before.
+  A thing with actions and no on/off is **gear** (a DAW, a keyboard, a
+  looper), drawn as a box of its actions. Every thing's actions include its
+  built-in ones: an effect's "on" and "off".
+- **Referring to one:** a standard switch's `effect` is the effect it turns on
+  and off (toggle) or holds on (momentary); its `on_actions` / `off_actions`
+  (`[{"ref", "action"}]`) are the actions it also does when it goes on and
+  off. A step sends one with `{"op": "send", "ref", "action"}`. **Built:** the
+  switch panel picks the effect ("Turns [Reverb]", or "A new effect") with
+  its CC and channel beside it, edited there for every control that uses
+  it, and lists the actions it also does when on and off, each with its
+  message (click to open its thing), from a picker of every action in the
+  rig (or "New gear"). Gear sits in its own box in the rig; its panel edits
+  the actions (name, message, value, channel), and an effect's panel has
+  actions too (tap tempo, say). A thing or action a control uses can't be
+  deleted.
+- **On the pedal** a standard switch only has numbers (`cc`, `channel`,
+  `on_messages`, …): `rules/document.split` writes them from the things, and
+  `merge` (reading a pedal back) finds each number's thing again, making a
+  new one, named after the message, for any it doesn't find. A number changed
+  on the pedal therefore lands on the thing it now matches. The rig is stored
+  with the advanced source, even when every control is standard.
+- **Not yet, in order (the first pass did standard switches):** advanced steps that still send raw messages (`send`
+  with `midi`), the knob and expression pedals (still a CC of their own),
+  "When it hears" matching a thing's message, and a checkbox for incoming MIDI
+  keeping a gear's state (gear `follows`, which documents and the pedal
+  already have: a DAW that reports "playing"). An effect's on/off memory
+  doesn't yet follow a standard switch that turns it on (the bridge can).
+  No document compatibility is kept before the first release: the examples
+  are updated with the format.
+
+- **Effects** own their params: the knobs on the stompbox are the effect's
+  `params`. A switch says "hold edits Reverb's params" (or picks some of them);
+  it doesn't declare its own copies. Each effect has an on/off memory made and
+  kept for it, so scenes, snapshots and LEDs agree without anyone declaring a
+  state.
+- **Groups:** a new pedal has none. Grouping is done with the mouse: drag
+  effects between groups, out of them, or onto the narrow + at the end of the
+  rig to make a new group; drag a group by its name into a snapshots group, or
+  onto the + to take it out again. A group has a **mode**:
+  - **One at a time** (amps, channels): the editor makes and maintains the enum
+    memory behind it.
+  - **Any combination**: the effects are just kept together.
+  - **Snapshots**: the group holds effects and one-at-a-time or any-combination
+    groups (one level), and each snapshot sets everything in it: its effects on
+    or off, and a pick in each one-at-a-time group (or leave it). What's in the
+    box is what the snapshots control; a group around everything is
+    whole-board snapshots. Switching modes converts: one at a time becomes
+    snapshots that each turn on one effect; snapshots go back to one at a time
+    only if each turns on exactly one.
+- **Adding things:** the + for another effect sits in the corner of the last
+  one, and the + for another snapshot on the last snapshot; groups have theirs
+  (another effect) in their title bar. Where there's none of something yet, a
+  narrow + stands where the first would go. The narrow + at the end of the rig
+  makes a group. Stompboxes keep one width and grow taller for long names.
+- **Snapshots** are edited as a grid per group: a row per effect it sets (On or
+  Off) and per one-at-a-time group in it (a pick, or Leave), a column per
+  snapshot. Under the covers they're scenes (`"kind": "scenes"`, program
+  format 4); older documents' scenes, which manage every effect any scene turns
+  on, become a snapshots group around those effects when they're opened, if
+  that changes nothing.
+
+## Lines
+
+All relationships are drawn as faint lines; the picked thing's are bright, with
+words on them. Arrows point the way control flows: from what sets a thing, to
+the thing, to what uses it. **Built** (`app/lines.nim` draws, `links` in
+`app/model.nim` works them out):
+
+- Orange: a control acts on an effect, group or snapshot, and the line points
+  at it ("press: turns it on and off", "move: sets its position", "press:
+  applies or clears the chosen one"). A control that also follows it (its
+  light, its label) has the one line, which says so ("· light follows it").
+- Blue: a control only follows something (its light shows an effect another
+  switch turns on): the line points at the control.
+- Blue, through a chip: controls that share a memory of their own meet at a
+  chip with its name, among them ("The choice on Switch 5"), so it reads
+  "Switch 5 sets it, Switch 10 follows it", never as two switches tied
+  together. Shown while one of them is picked.
+- What counts: steps that name an effect, a group's pick or a snapshot; a
+  message that is an effect's own (its on/off, select or position message, or a
+  param's), from a step, a standard switch, the knob or a pedal; a switch's
+  params on hold; a scene a memory names (the box its scenes are in); and the
+  light, label and conditions that read any of those. A standard switch's
+  effect and actions are references, so its lines are certain; a gear
+  action's line says the action ("press: Play").
+- Picking an effect, group or snapshot lights the lines to it (a group's
+  include what's in it). An effect's or group's "Used by" lists the same
+  controls.
+- Not yet: clicking a line to find the step that made it, and lines pulsing in
+  Play.
+
+## The side panel
+
+- Name and short name, and a Standard/Advanced badge that says why ("Advanced:
+  double-tap").
+- **A standard control is shown as the standard form**: mode, channel, CC,
+  colours, as on the pedal. Advanced is never a choice up front: it's what
+  happens when you add something the standard form can't do, and removing that
+  thing drops it back to standard.
+- **When pressed / released / held / double-tapped / it hears MIDI / switch N
+  changes:** each a list of steps written as sentences ("Flip **Reverb**",
+  "Apply scene **chosen on Switch 5**, amp too"). Bold words are pickers of
+  things that exist; "+ new memory…" makes one in place. `if`/otherwise,
+  "depending on…" and "after a delay" are indented cards with their own
+  "+ step". Steps drag to reorder; order matters (a step sees the ones before
+  it).
+- **How it looks:** a table, "While [condition] → light, label, blink", with an
+  Otherwise row. Conditions are sentences too ("Loop is Recording and Switch 2
+  is held"); anything they can't show opens as JSON in place.
+- **By mode:** when a control's press and looks all branch on one memory's
+  modes (looper, scene selector), it shows as one row per mode: light, label,
+  what a press does. "As steps" flips back.
+- The memories it uses of its own are listed at the bottom.
+
+## Patterns
+
+Some jobs take several raw steps; the editor shows them as one.
+
+| Shown as | Written as |
+|---|---|
+| Flip / turn on / turn off *effect* | `toggle` or `set` its memory, then `effect` from it |
+| Pick *option* in a group | `select` |
+| Next mode of *memory* | `cycle` |
+| Momentary *effect* | press: turn on; release: turn off |
+| Tap does A, hold does B | release: `if` not held → A; hold → B |
+| Apply / clear the chosen scene | `toggle` + `if` → `apply_scene` / `clear_scene` |
+| Lit while *X* is on | colour `cond` on one bool |
+
+- Only exact, canonical matches fold. The same thing written differently stays
+  as raw steps, so folding never changes what's written back.
+- **Unfold in place:** "show the parts" on a pattern step swaps it for its raw
+  steps, indented the same. Parts that still match fold up again next time;
+  parts that don't stay as parts. Nothing about folding is stored.
+- The add-step menu leads with patterns ("Turn an effect on / off / flip"); the
+  raw steps are under their own headings (Memory, MIDI, Decide, Time…).
+
+The same idea one level up is the recognizer in `UNIFIED-CONFIG.md`: steps
+that amount to a standard switch are stored as one. Adding the first step to a
+standard switch rewrites it as steps doing the same job (`model.as_steps`): a
+memory of its own for on/off (`<id>_on`), its CC and extra messages sent from
+that (a toggle's reads "Toggle on and off, sending CC 20 (127 on, 0 off)"), an
+incoming CC on its number setting that memory when its light follows MIDI, and
+a light that follows the memory in its palette colours. After every step edit
+the switch is checked the other way (`settle`): if its steps rewrite back into
+exactly the same steps, and nothing else uses its memory, it's standard again,
+so taking the extra steps out undoes it.
+
+## Play
+
+Play is the same screen, and the pedal on it is the simulator: the real
+firmware (`sim/`, rp2040js) booted with what sending the document to a pedal
+with the default config would store (`rules/upload`: the program in its flash
+region, the config blob in its). Switches, the knob and the pedals drive it;
+its screen and LEDs are the pedal's; the MIDI it sends is listed in the panel
+and lights the stompboxes. Editing restarts it. **Built.** Still to come: the
+steps that ran flash and the lines pulse; compile errors on the step that
+caused them, in plain words.
+
+Why the firmware and not a second simulation: the editor would otherwise
+carry its own model of standard switches, LEDs and the screen (the text
+editor's Play does: `bridge.nim`'s `Standard`), which drifts from the pedal.
+With the firmware there's nothing to keep in step, and what you play is what
+the pedal does, screen included. The rules runtime is still checked against
+the reference engine natively (`tests/test_rules.nim`), which is faster.
+
+What it costs, today:
+- It boots at full speed to the home screen (about a quarter of a second),
+  then runs in real time. An edit restarts it, losing what was switched on.
+- There's no USB in the emulator, so the firmware also copies MIDI out into a
+  tagged ring in RAM when it finds no second core (only ever in the
+  emulator); the simulator reads that (`takeMidi`). MIDI in is the same in
+  reverse (`sendMidi`): the Play panel sends a CC, PC or note, and the log
+  shows what it heard next to what it sent.
+- The page loads the simulator bundle (about 1.9 MB, the firmware included).
+- It starts from the default config, not the connected pedal's.
+
+## Things the UI has to show
+
+- A double-tap delays that switch's press by 300 ms: say so where it's added.
+- On a switch with params, hold already means "edit params": adding a hold
+  handler asks which.
+- An advanced control can't watch another advanced one directly; pickers offer
+  the memory they share instead, so it never comes up as an error.
+- The editor keeps several rigs (the name menu lists them; each has an id of
+  its own, `editor.id`, made when it's created). Examples and files open as
+  new rigs, so nothing replaces the one you're on; deleting one offers Undo.
+  Each rig has its own undo history, starting empty when it's opened.
+- Connecting to a pedal syncs the rig through a dialog when the two differ
+  (`PEDAL-CONNECT.md`).
+
+## How it's built
+
+- Nim, compiled to JS, with Karax (MIT, vendored in `web/vendor/karax` with
+  a one-line fix for Nim 2.4). The document model (`app/model.nim`) is plain
+  Nim over `JsonNode`, so its tests run natively, and the page compiles
+  documents with the same compiler the pedal's programs come from, in-process.
+  Preact (with htm) was the first choice and the first version; driving it from
+  Nim would have meant a hand-kept bridge, and htmx swaps HTML from a server,
+  where everything here runs in the page.
+- Components don't assume the page around them, so the mobile app can show
+  them in a web view. Talking to the pedal goes through a small transport
+  interface (send, read): WebMIDI on desktop, the app's native side in a web
+  view (iOS web views have no WebMIDI).
+- Undo and redo for every edit from the start.
+- The JSON tab gets CodeMirror 6 (MIT) and a JSON Schema for the format.
+- Desktop and laptop split screen first; the page stays readable on a phone
+  (the panel becomes a bottom sheet), but phones use the app.
+
+## Order
+
+1. The rig forms: effects, groups (three modes), snapshots. **Built:**
+   `web/editor/app/` (`model.nim` edits the document, `main.nim` is the page,
+   `web/editor/build.sh` builds it; tested by
+   `nim c -r --hints:off tests/test_editor_model.nim`). It shares the text
+   editor's draft, so controls are still set up there until step 2. The pedal
+   is drawn on the stage, with each switch's name.
+2. The pedal picture with the side panel, standard controls first. The
+   picture and Play (the simulator) are built, and the switch panel edits
+   standard switches (name, short name, mode, CC and channel, light and its
+   colours from the default palette). It's one panel for every switch: an
+   advanced one says which features make it advanced ("so it can't be
+   changed on the pedal"). A switch the document doesn't mention keeps what
+   the pedal has. A standard switch's extra messages are edited there too.
+   The knob (the encoder, and its push) and the expression pedals open the
+   same panel when clicked: standard ones are edited as on the pedal (what
+   it sends, on which CC, its range, whether it follows its CC coming in);
+   a pedal's calibration stays the pedal's own (the document leaves it out,
+   and `rules/document.split` keeps the stored one). Advanced ones show
+   their steps as sentences for now.
+3. Steps and patterns. **Built, first pass:**
+   - Each "when…" lists its steps as items (`model.step_items`), common jobs
+     folded with their pickers in place: flip / turn on / turn off an effect,
+     pick or go to a snapshot, next in a group, send a message, flip / set /
+     step through a memory, and the switch's own toggle-and-send. Items move
+     with ↑ ↓ and come out with −.
+   - "If [subject] is [state]" (the switch itself, an effect, a memory and
+     its modes, a standard switch) with its then and otherwise lists, and
+     "After [ms] ms" with its own, are edited in place like the top lists.
+   - "+ step" offers the jobs, a new memory, if and wait. "+ When…" adds
+     released, held, double-tapped, "when it hears a CC" (which number),
+     "when another switch changes" (which standard switch), or "when
+     tapped" (let go before it's held: a release whose one step is "if it
+     wasn't held", shown as its own list), so a tap and a hold can do
+     different things.
+   - The light is a form when it's a common rule: lit while the switch, an
+     effect or a memory is on, a colour for each mode of a memory, one
+     colour, or off. Colours come from the palette; others are kept and
+     shown as they are. What the screen shows is a form too: its short
+     name, some text, or a word for each mode.
+   - Memories of their own (not an effect's or a group's) are listed under
+     the switch: name (its id, so renaming rewrites what reads it) and modes
+     (renamed everywhere; one still named by a step or condition can't be
+     taken away).
+   - Not yet: other raw steps (scenes, set_switch, match…) show as sentences
+     and can only be moved or taken out; "show the parts"; the "By mode"
+     table. A pedal's send can take where the pedal is as its value. An
+     advanced knob or pedal's steps (turned / clicked / held, moved /
+     pressed / released) are edited like a switch's.
+4. Play-mode tracing.

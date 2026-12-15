@@ -6,9 +6,11 @@
 ## config is core1's own, and the rest (switch/pedal state, battery, the log) is
 ## filled in from what core0 sends. Nothing in it runs engine logic.
 
-import ./[core, engine, xcore]
+import ./[core, engine, xcore, rig]
 import ./models/[board, config, palette]
 import ./ui/[model, nav, render]
+import ./sysex/codec
+from ./rules/knob_edit import EditBlinkMs
 
 const
   BRIGHTNESS_POPUP_MS = 1200'u32
@@ -30,22 +32,58 @@ type UiApp* = object
   cfg_check_at: uint32
   last_ui_state: UiState
   sig: uint32              ## last drawn frame's content signature
+  remote: Remote           ## what a connected editor asked (core0's copy)
+  shown_seq: uint32        ## the editor's last SHOW, gone to
 
 proc init*(_: type UiApp, board: Board, cfg: Config): UiApp =
   ## Built on core0 before core1 starts; core1 owns it from then on.
-  result.ui = Ui.init()
+  result.ui = Ui.init(board.display.label_chars)
   result.view = Engine.init(cfg, board)
-  result.exp_lo = newSeq[int](cfg.expression.len)
-  result.exp_hi = newSeq[int](cfg.expression.len)
+  result.exp_lo = new_seq[int](cfg.expression.len)
+  result.exp_hi = new_seq[int](cfg.expression.len)
   result.sent_cfg = cfg
   result.last_ui_state = UiState(screen: SC_MAIN, led_one: -1)
   result.sig = not 0'u32   # force the first frame
 
 proc apply_status(self: var UiApp, s: Status) =
   template v: untyped = self.view
+  self.ui.bridged = s.bridge_mask
+  self.ui.links = s.links
+  self.ui.rules_broken = s.rules_broken
+  var st = ""
+  for ch in s.status_text:
+    if ch == '\0': break
+    st.add ch
+  if st != self.ui.status_text: self.ui.status_text = st
+  self.ui.status_transient = s.status_transient
+  template ke: untyped = self.ui.knob_edit
+  proc str_of(a: openArray[char]): string =
+    for ch in a:
+      if ch == '\0': break
+      result.add ch
+  ke.on = s.edit_on
+  if s.edit_on:
+    ke.roles.set_len(v.sw.len)
+    for i in 0 ..< min(v.sw.len, MaxSwitches): ke.roles[i] = int(s.edit_role[i])
+    ke.sel = int(s.edit_sel)
+    ke.value = int(s.edit_value); ke.lo = int(s.edit_lo); ke.hi = int(s.edit_hi)
+    ke.gear = str_of(s.edit_gear)
+    ke.names.set_len(0)
+    for k in 0 ..< EditKnobsMax:
+      let n = str_of(s.edit_names[k])
+      if n.len == 0: break
+      ke.names.add n
+    ke.name = if ke.sel >= 0 and ke.sel < ke.names.len: ke.names[ke.sel] else: ""
   for i in 0 ..< min(v.sw.len, MaxSwitches):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
+    v.sw[i].rgb = int(s.sw_rgb[i])    # -1 unless the rules program runs it
+    if s.sw_rgb[i] >= 0:
+      var l = ""
+      for ch in s.sw_label[i]:
+        if ch == '\0': break
+        l.add ch
+      if l != v.sw[i].label: v.sw[i].label = l
   for j in 0 ..< min(v.exp.len, MaxPedals):
     v.exp[j].latched_on = s.exp_latched[j]
     v.exp[j].toggle_on = s.exp_toggle[j]
@@ -58,7 +96,8 @@ proc apply_status(self: var UiApp, s: Status) =
   v.log.local_seq = s.local_seq
 
   # Controls "touch to configure": a deliberate pedal sweep opens its editor.
-  if self.ui.screen == SC_CONTROLS and s.exp_raw_valid:
+  if self.ui.screen == SC_CONTROLS and s.exp_raw_valid and not self.remote.editing and
+     self.remote.show == SHOW_RELEASE:
     for j in 0 ..< min(self.exp_lo.len, MaxPedals):
       let raw = int(s.exp_raw[j])
       if not self.ctrl_active:
@@ -70,9 +109,81 @@ proc apply_status(self: var UiApp, s: Status) =
           self.ui.open_exp_editor(j)
     self.ctrl_active = true
 
+proc locked(self: UiApp): bool = self.remote.show != SHOW_RELEASE
+
+proc show_remote(self: var UiApp) =
+  ## An editor's SHOW: go there as the menus would, from home (release: home).
+  template cfg: untyped = self.view.config
+  template ui: untyped = self.ui
+  let r = self.remote
+  ui.editing = false
+  ui.cancel_hold()
+  self.hold_fired = false
+  ui.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  proc setup(ui: var Ui, row: int) = ui.stack.add NavEntry(screen: SC_SETUP, sel: row)
+  case r.show
+  of SHOW_SETUP: ui.push(SC_SETUP)
+  of SHOW_CONTROLS, SHOW_CONTROL:
+    ui.setup(0)
+    ui.push(SC_CONTROLS)
+    ui.push(SC_CONTROL_LIST)
+    if r.show == SHOW_CONTROL:
+      let ns = cfg.switches.len
+      let row = case r.show_kind
+        of KIND_SWITCH: int(r.show_index)
+        of KIND_ENCODER: ns
+        of KIND_PUSH: ns + 1
+        else: ns + 2 + int(r.show_index)
+      if row < controls_count(cfg):
+        ui.stack[^1].sel = row
+        ui.open_control_at(cfg, row)
+  of SHOW_DISPLAY:
+    ui.setup(2); ui.push(SC_DISPLAY)
+  of SHOW_PALETTE:
+    ui.setup(3); ui.push(SC_PALETTE)
+  of SHOW_SYSTEM:
+    ui.setup(4); ui.push(SC_SYSTEM)
+    ui.skip_leading_notes(cfg)
+  else: discard                       # home, or released
+
 proc on_input(self: var UiApp, ev: InputEvent) =
+  ## An input, as the screen up takes it. A connected editor changes that
+  ## (SYSEX.md: MODE, SHOW): editing, the UI only moves the highlight or
+  ## scrolls, and only on a screen the editor locked; locked while playing,
+  ## the encoder does what it's set to and nothing leads into setup.
   template cfg: untyped = self.view.config
   let at = ev.ticks_ms
+  if self.remote.editing or self.locked:
+    let editing = self.remote.editing
+    case ev.kind
+    of IN_SWITCH: discard                       # core0 plays it, or nothing
+    of IN_ENC_TURN:
+      let delta = int(ev.delta)
+      if self.ui.screen == SC_MAIN:
+        if not editing and cfg.system.encoder_use == EU_BRIGHTNESS:
+          cfg.system.brightness = clamp(cfg.system.brightness + delta * 5, 0, 100)
+          self.ui.brightness_popup_until = at + BRIGHTNESS_POPUP_MS
+        elif (editing and self.locked) or (not editing and cfg.system.encoder_use == EU_LOG):
+          let rows = log_rows(cfg.system)
+          let dir = (if delta > 0: 1 else: -1)
+          var lines = 0
+          for _ in 1 .. abs(delta): lines += self.ui.scroll_step(at, dir, rows)
+          self.ui.scroll_log(self.view.log, rows, dir * lines)
+      elif editing:
+        if self.locked: self.ui.rotate(cfg, delta)   # never editing a value: only the highlight
+      else:
+        case cfg.system.encoder_use
+        of EU_BRIGHTNESS:
+          cfg.system.brightness = clamp(cfg.system.brightness + delta * 5, 0, 100)
+          self.ui.brightness_popup_until = at + BRIGHTNESS_POPUP_MS
+        of EU_LOG: self.ui.rotate(cfg, delta)
+        of EU_MIDI, EU_PAGE: discard            # core0 sent the MIDI, or stepped the page
+    of IN_ENC_DOWN:
+      self.enc_pushed = true
+    of IN_ENC_UP:
+      if not editing: send_command CMD_ENCODER_PUSH   # its push control, as at home
+      self.enc_pushed = false
+    return
   case ev.kind
   of IN_SWITCH:
     if self.ui.screen == SC_CONTROLS and ev.down:
@@ -86,13 +197,13 @@ proc on_input(self: var UiApp, ev: InputEvent) =
         cfg.system.brightness = clamp(cfg.system.brightness + delta * 5, 0, 100)
         self.ui.brightness_popup_until = at + BRIGHTNESS_POPUP_MS
       of EU_LOG:
-        let rows = log_rows(cfg.system.show_state)
+        let rows = log_rows(cfg.system)
         let dir = (if delta > 0: 1 else: -1)
         var lines = 0
         for _ in 1 .. abs(delta): lines += self.ui.scroll_step(at, dir, rows)
         self.ui.scroll_log(self.view.log, rows, dir * lines)
-      of EU_MIDI:
-        discard   # core0 sent the MIDI
+      of EU_MIDI, EU_PAGE:
+        discard   # core0 sent the MIDI, or stepped the page
     of SC_CONTROLS:
       # A turn detects the encoder, but only when it sends MIDI. (Its push
       # still opens the editor, and double-click still reaches all controls.)
@@ -136,16 +247,24 @@ proc led_preview(self: UiApp): UiState =
   result.screen = self.ui.screen
   result.led_one = -1
   result.led_base = (if self.ui.screen == SC_MAIN: LB_ENGINE else: LB_OFF)
+  if self.remote.show != SHOW_RELEASE:
+    result.led_base = LB_ENGINE       # an editor's screen: the switches show the rig
+    return
   if self.ui.screen == SC_COLOR_PICK and
-     self.ui.color_pick_for in {AC_SW_ON_COLOR, AC_SW_OFF_COLOR}:
+     self.ui.color_pick_for in {AC_SW_COLOR, AC_SW_UNLIT_COLOR} and
+     self.ui.edit_index < cfg.switches.len:
+    let s = cfg.switches[self.ui.edit_index]
+    let level = if self.ui.color_pick_for == AC_SW_COLOR: s.lit_level
+                else: s.unlit_shade(cfg.system.unlit_level).level
     result.led_one = int16(self.ui.edit_index)
-    result.led_one_color = cfg.palette.resolve_led(self.ui.sel + 1)
+    result.led_one_color = cfg.palette.led_of(shade(self.ui.sel + 1, level))
+                             .scale_brightness(cfg.system.brightness)
   let pal_idx = (if self.ui.screen == SC_COLOR_DETAIL: self.ui.color_detail_index
                  elif self.ui.screen == SC_PALETTE: self.ui.sel + 1
                  else: 0)
   if pal_idx > 0:
     result.led_base = LB_ALL
-    result.led_all = cfg.palette.resolve_led(pal_idx)
+    result.led_all = cfg.palette.led_of(shade(pal_idx))
                        .scale_brightness(cfg.system.brightness)
 
 proc render_sig(self: UiApp, now: uint32): uint32 =
@@ -171,10 +290,13 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   mix(uint32(ord(eng.battery_present)))
   mix(uint32(ord(eng.on_usb)))
   mix(uint32(s.brightness))
-  mix((uint32(ord(s.show_state))) or (uint32(ord(s.show_battery)) shl 1) or
-      (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4))
+  mix(uint32(s.unlit_level))
+  mix((uint32(ord(s.switches))) or (uint32(ord(s.show_battery)) shl 1) or
+      (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4) or
+      (uint32(ord(s.status)) shl 5) or (uint32(ord(ui.status_transient)) shl 6))
+  for ch in ui.status_text: mix(uint32(ord(ch)))
   mix(eng.log.writes)
-  mix(ui.log_view_bottom(eng.log, log_rows(s.show_state)))
+  mix(ui.log_view_bottom(eng.log, log_rows(s)))
   mix(uint32(eng.enc_value))
   mix(uint32(ord(eng.push_on)))
   var swbits = 0'u32
@@ -187,6 +309,14 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
         (uint32(e.last_sent) shl 2))
   if ui.hold_ring_visible(now):
     mix(0x4000_0000'u32 or uint32(int(ui.hold_progress(now) * 100)))
+  if ui.knob_edit.on:
+    # Editing knobs: what the switches do, the value, and the blink's phase.
+    mix(0x2000_0000'u32 or uint32(ui.knob_edit.sel) or (uint32((now div EditBlinkMs) mod 2) shl 4))
+    mix(uint32(ui.knob_edit.value))
+    for r in ui.knob_edit.roles: mix(uint32(r))
+    for ch in ui.knob_edit.gear: mix(uint32(ord(ch)))
+    for n in ui.knob_edit.names:
+      for ch in n: mix(uint32(ord(ch)))
   if now < ui.brightness_popup_until:
     mix(0x8000_0000'u32)
   h
@@ -198,6 +328,23 @@ proc tick*(self: var UiApp, now: uint32): bool =
   # The log first, then the status published after it: the status's local_seq
   # is the authority (entries pushed here would bump it themselves).
   ui_link_tick(now)
+  var uploaded: Config
+  var replaced = false
+  if take_uploaded_config(uploaded):
+    # A config sent over SysEx replaces ours (core0 has applied and saved it),
+    # whatever screen is up: it redraws with the new one. Only the pedal's own
+    # settings (SETTINGS_WRITE) leave the menus as they are.
+    let same = same_rig(uploaded, self.view.config)
+    self.view.config = uploaded
+    self.sent_cfg = uploaded
+    if not same: self.ui.config_replaced(uploaded)
+    replaced = true
+  if take_remote(self.remote):
+    self.ui.locked = self.remote.show != SHOW_RELEASE
+    if self.remote.show_seq != self.shown_seq:
+      self.shown_seq = self.remote.show_seq
+      self.show_remote()
+    replaced = true
   let seen_local = self.view.log.local_seq
   var e: LogEntry
   while take_log(e):
@@ -242,7 +389,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
 
   let sig = self.render_sig(now)
   ui_link_tick(now)   # send what this pass changed
-  if sig != self.sig or forced:
+  if sig != self.sig or forced or replaced:
     self.sig = sig
     return true
 

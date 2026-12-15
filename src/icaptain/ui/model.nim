@@ -19,6 +19,12 @@ import ../models/[config, controls, palette, midi]
 import ../presets
 
 
+const
+  LinkEncoder* = 16          ## `Ui.links` slots: switches 0..15, then these
+  LinkPedal* = 17            ## ..20, one per pedal
+  LinkCount* = 21
+  BrokenHint* = "Advanced: connect the editor"
+
 type
   Screen* = enum
     SC_MAIN, SC_SETUP, SC_CONTROLS, SC_EDIT, SC_PAD, SC_MIDI, SC_DISPLAY,
@@ -35,34 +41,40 @@ type
     # setup top level
     AC_NAV_CONTROLS, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_PALETTE, AC_NAV_SYSTEM
     # midi
-    AC_MIDI_DEFAULT_CHAN, AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
+    AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
     AC_MIDI_RADIO_ID
     # display
-    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_STATE, AC_DISP_BRIGHT
+    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_SWITCHES, AC_DISP_STATUS, AC_DISP_BRIGHT,
+    AC_DISP_UNLIT
     # system
     AC_SYS_ENC_USE, AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
     AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
-    AC_SW_NAME, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_CUSTOM,
-    AC_SW_FEEDBACK, AC_SW_ON_COLOR, AC_SW_OFF_COLOR
+    AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
+    AC_SW_OFF_VALUE, AC_SW_CUSTOM,
+    AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_LIT, AC_SW_UNLIT, AC_SW_UNLIT_COLOR, AC_SW_OUTPUT
+    # an advanced control (set up in the advanced editor): it can only be made standard
+    AC_MAKE_STANDARD
     # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
     AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL
     # encoder editor
-    AC_EN_NAME, AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX,
-    AC_EN_INIT, AC_EN_FEEDBACK
+    AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX,
+    AC_EN_INIT, AC_EN_FEEDBACK, AC_EN_OUTPUT
     # push editor
-    AC_PU_NAME, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
+    AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE, AC_PU_OUTPUT
     # expression editor
-    AC_EX_NAME, AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_FEEDBACK
+    AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK, AC_EX_OUTPUT
     # first-run / presets
     AC_FR_PALETTE, AC_FR_SIMPLE, AC_FR_PAD, AC_FR_GEAR
     # gear-preset submenu
     AC_GEAR_LOOPY, AC_GEAR_CLOVIS
     # color detail
-    AC_CD_HEX, AC_CD_BRIGHT, AC_CD_INSERT, AC_CD_DELETE
+    AC_CD_HEX, AC_CD_INSERT, AC_CD_DELETE
     # confirm outcomes / nested ops (not shown as list items)
     AC_DO_CHARGE_ON, AC_DO_INSERT_COLOR, AC_DO_DELETE_ASK,
-    AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET
+    AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET,
+    AC_DO_MAKE_STANDARD
+    AC_DO_UNDO_MODE
 
   ItemKind* = enum II_NAV, II_TOGGLE, II_VALUE, II_COLOR, II_ACTION, II_NOTE
 
@@ -86,12 +98,24 @@ type
 
   Keyboard* = object
     hex*: bool
+    label*: bool             ## editing a switch's label (up to the board's
+                             ## `label_chars`, may be empty)
     buffer*: string
     sel*: int
 
   MsgTarget* = enum
     MT_SWITCH   ## the message editor is editing a switch's extra/custom message
     MT_BOOT     ## ... the system boot message
+
+  KnobEditView* = object
+    ## Core0's knob editing (FIRMWARE-CHANGES 32), as the home screen shows it.
+    on*: bool
+    roles*: seq[int]     ## per switch: 0 nothing, 1 the held switch, 2 down, 3 up, 4 + k knob k
+    sel*: int            ## the selected knob
+    value*, lo*, hi*: int
+    gear*: string        ## the selected knob's gear ("" if unknown) and name
+    name*: string
+    names*: seq[string]  ## every knob's name, for the knob switches' labels
 
   Ui* = object
     stack*: seq[NavEntry]
@@ -101,6 +125,9 @@ type
     msg_target*: MsgTarget     ## what SC_CUSTOM is currently editing
     color_detail_index*: int   ## 1-based palette index being edited
     color_pick_for*: ItemAct   ## which field a color pick writes back to
+    label_chars*: int          ## the board's label length (the label keyboard's limit)
+    last_channel*: int         ## the channel last set in a menu (RAM only; 0 = none
+                               ## yet): what a control set up here starts on
     confirm*: Confirm
     confirm_sel*: int          ## 0 = Yes, 1 = No
     kbd*: Keyboard
@@ -120,10 +147,23 @@ type
     scroll_last_ms*: uint32    ## time of the last log-scroll detent
     scroll_dir*: int           ## its direction (-1 / +1)
     scroll_run*: int           ## consecutive fast detents so far (acceleration)
+    bridged*: uint32           ## standard switches a running rules program uses (bit per switch)
+    links*: array[LinkCount, uint32]
+      ## per control (`LinkEncoder`, `LinkPedal`): for a standard switch, the
+      ## advanced controls that use it; for an advanced control, the ones that
+      ## depend on it. Bits in the same layout.
+    rules_broken*: bool        ## advanced controls with no program to run them
+    locked*: bool              ## a connected editor showed this screen and holds it (SHOW)
+    status_text*: string       ## the home screen's status (core0's, FIRMWARE-CHANGES 18)
+    status_transient*: bool    ## ...a knob or page changing, not the rig at rest
+    mode_before*: SendMode     ## a switch's mode when its Mode edit began
+    knob_edit*: KnobEditView   ## a switch's knobs being edited from the footswitches
 
-proc init*(_: typedesc[Ui]): Ui =
+proc init*(_: typedesc[Ui], label_chars = 4): Ui =
+  ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   result.log_follow = true
+  result.label_chars = max(1, label_chars)
 
 proc top*(self: Ui): NavEntry = self.stack[^1]
 proc screen*(self: Ui): Screen = self.stack[^1].screen
@@ -162,47 +202,100 @@ proc action_item(act: ItemAct, label: string): MenuItem =
 proc note_item(label: string, value = ""): MenuItem =
   MenuItem(label: label, kind: II_NOTE, act: AC_NONE, value: value)
 
-proc chan_str(c: ChannelSel, sys: int): string =
-  if c.is_default: "default (" & $sys & ")" else: $int(c.channel)
+proc chan_str(c: MidiChannel): string = $int(c)
 
 proc log_midi_str*(l: LogMidi): string =
   case l
-  of LM_IN: "incoming"
-  of LM_OUT: "outgoing"
-  of LM_BOTH: "both"
-  of LM_NONE: "none"
+  of LM_IN: "received"
+  of LM_OUT: "sent"
+  of LM_BOTH: "sent and received"
+  of LM_NONE: "off"
+
+proc status_str*(s: StatusShow): string =
+  case s
+  of SS_ALWAYS: "always"
+  of SS_CHANGES: "when it changes"
 
 proc enc_use_str*(u: EncoderUse): string =
   case u
   of EU_BRIGHTNESS: "brightness"
   of EU_LOG: "scroll log"
   of EU_MIDI: "send MIDI"
+  of EU_PAGE: "page"
 
-proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].toLowerAscii
-proc send_str(s: SendMode): string = ($s)[5 .. ^1].toLowerAscii
+proc output_str*(o: MidiOutput): string =
+  ## Where a control's messages go ("Sends to").
+  case o
+  of OUT_BOTH: "USB + DIN"
+  of OUT_USB: "USB"
+  of OUT_DIN: "DIN"
+
+proc fb_str(f: FeedbackMode): string = ($f)[3 .. ^1].to_lower_ascii
+
+proc level_str*(level: int): string = (if level <= 0: "off" else: $level & "%")
+
+proc unlit_str*(level, rig: int): string =
+  ## A switch's unlit brightness: the rig's, off, or its own.
+  if level < 0: "rig (" & level_str(rig) & ")" else: level_str(level)
+proc send_str*(s: SendMode): string = ($s)[5 .. ^1].to_lower_ascii
+
+proc link_names*(cfg: Config, mask: uint32): string =
+  ## "DRV, Footswitch 4": the controls in a `links` mask, a switch by its
+  ## label where it has one.
+  var names: seq[string]
+  for b in 0 ..< LinkCount:
+    if ((mask shr b) and 1) == 0: continue
+    if b < LinkEncoder:
+      if b < cfg.switches.len:
+        let s = cfg.switches[b]
+        names.add(if s.label.len > 0: s.label else: "Footswitch " & $(b + 1))
+    elif b == LinkEncoder: names.add "Encoder"
+    elif b - LinkPedal < cfg.expression.len: names.add "Expression " & $(b - LinkPedal + 1)
+  names.join(", ")
+
+proc advanced_items(result: var seq[MenuItem]) =
+  ## What's left of an advanced control's settings: it's set up elsewhere.
+  result.add note_item("Set up in the editor")
+  result.add note_item("(web or app)")
+  result.add action_item(AC_MAKE_STANDARD, "Make standard...")
 
 proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   let s = cfg.switches[self.edit_index]
-  result.add value_item(AC_SW_NAME, "Name", s.name, editable = false, openable = true)
+  result.add value_item(AC_SW_LABEL, "Label",
+    (if s.label.len > 0: s.label else: "none"), editable = false, openable = true)
+  if s.advanced:
+    advanced_items(result)
+    return
+  if ((self.bridged shr self.edit_index) and 1) != 0:
+    let by = link_names(cfg, self.links[self.edit_index])
+    result.add note_item("Used by " & (if by.len > 0: by else: "a MIDI rule"))
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
   if s.send_mode == SEND_PAD:
     result.add value_item(AC_SW_PAD, "Pad", s.pad.label, editable = false, openable = true)
     return
   if s.send_mode != SEND_DISABLED:
     result.add value_item(AC_SW_CHANNEL, "CC Channel",
-      (if s.cc_enabled: chan_str(s.channel, int(cfg.system.default_channel))
+      (if s.cc_enabled: chan_str(s.channel)
        else: "disabled"))
     if s.cc_enabled:
       result.add value_item(AC_SW_CC, "CC", $int(s.cc))
+      result.add value_item(AC_SW_ON_VALUE, "On value", $int(s.on_value))
+      result.add value_item(AC_SW_OFF_VALUE, "Off value", $int(s.off_value))
     # With the CC disabled, the extra message IS the switch's only message.
-    let msgLabel = (if s.cc_enabled: "Extra message" else: "Custom message")
-    result.add value_item(AC_SW_CUSTOM, msgLabel,
+    let msg_label = (if s.cc_enabled: "Extra message" else: "Custom message")
+    result.add value_item(AC_SW_CUSTOM, msg_label,
       (if s.on_messages.len > 0: s.on_messages[0].short_token else: "disabled"),
       editable = false, openable = true)
   result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
   if s.feedback_mode != FB_DISABLED:
-    result.add color_item(AC_SW_ON_COLOR, "On color", s.on_color)
-    result.add color_item(AC_SW_OFF_COLOR, "Off color", s.off_color)
+    result.add color_item(AC_SW_COLOR, "Color", s.color)
+    result.add value_item(AC_SW_LIT, "Lit", level_str(s.lit_level))
+    result.add value_item(AC_SW_UNLIT, "Unlit", unlit_str(s.unlit_level, cfg.system.unlit_level))
+    if s.unlit_level != 0:
+      result.add color_item(AC_SW_UNLIT_COLOR, "Unlit color",
+                            if s.unlit_color > 0: s.unlit_color else: s.color)
+  if s.send_mode != SEND_DISABLED:
+    result.add value_item(AC_SW_OUTPUT, "Sends to", output_str(s.output))
 
 proc cu_type_str(k: MidiKind): string =
   case k
@@ -228,32 +321,39 @@ proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
   let m = msgs[0]
   result.add value_item(AC_CU_TYPE, "Type", cu_type_str(m.kind))
   result.add value_item(AC_CU_CHANNEL, "Channel", $m.channel)
-  let numLabel = (case m.kind
+  let num_label = (case m.kind
     of MIDI_PROGRAM_CHANGE: "Program"
     of MIDI_NOTE_ON, MIDI_NOTE_OFF: "Note"
     else: "CC #")
-  result.add value_item(AC_CU_NUM, numLabel, $int(m.data1))
+  result.add value_item(AC_CU_NUM, num_label, $int(m.data1))
   if m.kind != MIDI_PROGRAM_CHANGE:
-    let valLabel = (if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: "Velocity" else: "Value")
-    result.add value_item(AC_CU_VAL, valLabel, $int(m.data2))
+    let val_label = (if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: "Velocity" else: "Value")
+    result.add value_item(AC_CU_VAL, val_label, $int(m.data2))
 
 proc encoder_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.encoder
-  result.add value_item(AC_EN_NAME, "Name", e.name, editable = false, openable = true)
+  if e.advanced:
+    advanced_items(result)
+    return
   result.add value_item(AC_EN_MODE, "Mode",
     if e.mode == ENC_RELATIVE: "relative" else: "absolute")
   result.add value_item(AC_EN_CHANNEL, "Channel",
-    chan_str(e.channel, int(cfg.system.default_channel)))
+    chan_str(e.channel))
   result.add value_item(AC_EN_CC, "CC", $int(e.cc))
   if e.mode == ENC_ABSOLUTE:
     result.add value_item(AC_EN_MIN, "Min", $e.min)
     result.add value_item(AC_EN_MAX, "Max", $e.max)
     result.add value_item(AC_EN_INIT, "Init", $e.init)
     result.add value_item(AC_EN_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+  result.add value_item(AC_EN_OUTPUT, "Sends to", output_str(e.output))
 
 proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
   let p = cfg.push
-  result.add value_item(AC_PU_NAME, "Name", p.name, editable = false, openable = true)
+  if cfg.encoder.advanced:
+    result.add note_item("The encoder is set up")
+    result.add note_item("in the editor")
+    result.add note_item("holding always enters setup")
+    return
   result.add value_item(AC_PU_MODE, "Mode", (case p.send_mode
     of PUSH_TOGGLE: "toggle"
     of PUSH_DISABLED: "disabled"
@@ -262,20 +362,28 @@ proc push_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_PU_CC, "CC", $int(p.cc))
   if p.send_mode == PUSH_TOGGLE:
     result.add value_item(AC_PU_FEEDBACK, "Feedback", fb_str(p.feedback_mode))
+  if p.send_mode != PUSH_DISABLED:
+    result.add value_item(AC_PU_OUTPUT, "Sends to", output_str(p.output))
   result.add note_item("holding always enters setup")
 
 proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
   let e = cfg.expression[self.edit_index]
-  result.add value_item(AC_EX_NAME, "Name", e.name, editable = false, openable = true)
+  if e.advanced:
+    advanced_items(result)
+    return
   result.add value_item(AC_EX_MODE, "Mode", (case e.mode
     of EXP_MOMENTARY: "momentary"
     of EXP_TOGGLE: "toggle"
     else: "continuous"))
   result.add value_item(AC_EX_CHANNEL, "Channel",
-    chan_str(e.channel, int(cfg.system.default_channel)))
+    chan_str(e.channel))
   result.add value_item(AC_EX_CC, "CC", $int(e.cc))
+  if e.mode == EXP_CONTINUOUS:            # what heel and toe send (either way round)
+    result.add value_item(AC_EX_HEEL, "Heel", $e.min)
+    result.add value_item(AC_EX_TOE, "Toe", $e.max)
   if e.mode == EXP_TOGGLE:
     result.add value_item(AC_EX_FEEDBACK, "Feedback", fb_str(e.feedback_mode))
+  result.add value_item(AC_EX_OUTPUT, "Sends to", output_str(e.output))
 
 # --- Controls overview: static labels + row<->control mapping (SPEC §9c) ----
 
@@ -308,17 +416,18 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     for (a, l) in SETUP_ITEMS: result.add nav_item(a, l)
   of SC_MIDI:
     let s = cfg.system
-    result.add value_item(AC_MIDI_DEFAULT_CHAN, "Default channel", $int(s.default_channel))
     result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
     result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
     result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)
     result.add value_item(AC_MIDI_RADIO_ID, "Wireless ID", $s.radio_id)
   of SC_DISPLAY:
     let s = cfg.system
+    result.add toggle_item(AC_DISP_SWITCHES, "Switches", s.switches)
+    result.add value_item(AC_DISP_STATUS, "Status", status_str(s.status))
+    result.add value_item(AC_DISP_LOG, "MIDI log", log_midi_str(s.log_midi))
     result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
-    result.add value_item(AC_DISP_LOG, "Log MIDI", log_midi_str(s.log_midi))
-    result.add toggle_item(AC_DISP_STATE, "Show state", s.show_state)
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
+    result.add value_item(AC_DISP_UNLIT, "Unlit switches", level_str(s.unlit_level))
   of SC_SYSTEM:
     let s = cfg.system
     result.add note_item("About iCap'n", "v1 . Nim")   # disabled header row
@@ -342,11 +451,9 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add action_item(AC_FR_PAD, "Pad (MPK)")
     result.add action_item(AC_FR_GEAR, "Gear preset")
   of SC_COLOR_DETAIL:
-    # Hex is the BASE hue (full brightness) — a color-picker value drops in here
-    # correctly; Brightness dims it separately (UI punch-list #1).
-    let base = cfg.palette.base_of(self.color_detail_index)
+    # A colour is a hue at full brightness: where it's used sets how bright.
+    let base = cfg.palette.hue(self.color_detail_index)
     result.add value_item(AC_CD_HEX, "Hex", "#" & base.to_hex, editable = false, openable = true)
-    result.add value_item(AC_CD_BRIGHT, "Brightness", $cfg.palette.level_of(self.color_detail_index))
     result.add action_item(AC_CD_INSERT, "Insert color after")
     result.add action_item(AC_CD_DELETE, "Delete color")
   of SC_CUSTOM:

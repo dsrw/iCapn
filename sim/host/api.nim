@@ -1,0 +1,222 @@
+## The firmware on the host, no CPU emulated: its own code (core0's I/O and
+## engine, core1's UI and LVGL) built to wasm over the host HAL
+## (`src/icaptain/hal/hal_host.nim`, `-d:sim_host`), and the C ABI the
+## simulator's JS drives it through (`host-core.mjs`).
+##
+## Both cores' work runs in one thread, as the firmware's own single-core path
+## does (src/icaptain.nim): each pass is core0's `IoApp.tick`, then core1's UI
+## pass (LVGL's clock, `UiApp.tick`, a redraw if needed, LVGL's timers). What
+## crosses between them goes through `xcore` as on the device: its rings,
+## seqlocks and mailboxes work in one thread unchanged (one side writes, then
+## the other reads). Passes come every PACE_US of host time, as core0's idle
+## cadence on the device, and at once after an input (the device wakes on a
+## switch edge or the encoder's IRQ).
+##
+## Time is the host's: `icap_run(ms)` advances it, running the passes due.
+##
+## Using it: write the stored config and rules program with `icap_buf` +
+## `icap_store_set`, then `icap_boot(board)`, then `icap_run` and the inputs.
+
+import ../../src/icaptain/[boards, presets, io_core, ui_core, xcore]
+import ../../src/icaptain/models/board
+import ../../src/icaptain/ui/[render, lvgl]
+import ../../src/icaptain/hal/host/state
+
+when defined(wasm):
+  {.pragma: api, exportc, codegenDecl: "__attribute__((used, export_name(\"$2\"))) $1 $2$3".}
+else:
+  {.pragma: api, exportc, cdecl.}
+
+const PACE_US = 4000'u64
+  ## core0's idle cadence on the device (src/icaptain.nim's PACE_US)
+
+var
+  g_io: IoApp
+  g_ui: UiApp
+  g_board: Board
+  booted = false
+  last_tick = 0'u32
+  next_pass_us = 0'u64
+  passes = 0'u64
+  fault = ""
+  buf: seq[uint8]
+
+proc NimMain() {.importc.}
+var initialized = false
+
+proc icap_init*() {.api.} =
+  if not initialized:
+    initialized = true
+    when defined(wasm): NimMain()
+
+proc now_ms(): uint32 = uint32(host_io.now_us div 1000)
+
+proc ui_pass() =
+  ## One UI pass (src/icaptain.nim's `ui_pass`): feed LVGL its clock, update the
+  ## UI, redraw if needed.
+  let t = now_ms()
+  if last_tick != 0 and t > last_tick: lv_tick_inc(t - last_tick)
+  last_tick = t
+  if g_ui.tick(t):
+    g_ui.draw()
+    discard lv_timer_handler()
+
+proc pass() =
+  ## One pass of each core's loop, core0 first (the single-core main loop).
+  try:
+    discard g_io.tick()
+    ui_pass()
+    discard lv_timer_handler()
+    g_io.apply_backlight()
+    inc passes
+  except Exception as e:
+    fault = $e.name & ": " & e.msg
+
+proc board_named(name: string): Board =
+  case name
+  of "", "std10", "STD10": STD10
+  of "diy", "diy_demo": DIY_DEMO
+  else: board_by_name(name)
+
+# --- setup --------------------------------------------------------------------------
+
+proc icap_buf*(n: int32): pointer {.api.} =
+  ## A scratch buffer of `n` bytes for the host to write into (a store, MIDI in).
+  icap_init()
+  buf.set_len(max(1, int(n)))
+  addr buf[0]
+
+proc icap_store_set*(kind, n: int32) {.api.} =
+  ## The store from the scratch buffer: kind 0 the rules program, 1 the config.
+  icap_init()
+  if kind == 0:
+    host_io.rules = buf[0 ..< int(n)]
+  else:
+    var s = new_string(int(n))
+    for i in 0 ..< int(n): s[i] = char(buf[i])
+    host_io.config = s
+
+proc icap_set_unique_id*() {.api.} =
+  ## The pedal's unique ID (INFO): the scratch buffer's first 8 bytes.
+  icap_init()
+  for i in 0 ..< 8: host_io.unique_id[i] = (if i < buf.len: buf[i] else: 0)
+
+proc icap_store_ptr*(kind: int32): pointer {.api.} =
+  ## What's stored now (after uploads and saves): read it back to restart with it.
+  if kind == 0: (if host_io.rules.len > 0: pointer(addr host_io.rules[0]) else: nil)
+  else: (if host_io.config.len > 0: pointer(addr host_io.config[0]) else: nil)
+proc icap_store_len*(kind: int32): int32 {.api.} =
+  int32(if kind == 0: host_io.rules.len else: host_io.config.len)
+
+proc icap_boot*(n: int32): int32 {.api.} =
+  ## Boot on the board named by the scratch buffer's first `n` bytes ("" or
+  ## "std10": the STD10, "diy": the headless DIY demo, else a board's full
+  ## name). Returns the switch count.
+  icap_init()
+  var name = new_string(int(n))
+  for i in 0 ..< int(n): name[i] = char(buf[i])
+  g_board = board_named(name)
+  let d = g_board.display
+  host_io_reset(g_board.switch_count, g_board.expression.len,
+                g_board.switch_count * max(1, g_board.leds.per_switch),
+                (if d.width > 0: d.width else: 240), (if d.height > 0: d.height else: 240))
+  try:
+    # As the device's main: the first-run rig unless a config is stored.
+    g_io = IoApp.init(g_board, clovis_comet())
+    g_ui = UiApp.init(g_board, g_io.engine.config)
+    xcore_init(g_io.engine.config)
+    init_display()
+  except Exception as e:
+    fault = $e.name & ": " & e.msg
+  booted = true
+  next_pass_us = host_io.now_us
+  int32(g_board.switch_count)
+
+# --- time ---------------------------------------------------------------------------
+
+proc icap_run*(ms: float64) {.api.} =
+  ## Advance the clock by `ms`, running every pass due on the way.
+  if not booted: return
+  let target = host_io.now_us + uint64(max(0.0, ms) * 1000.0 + 0.5)
+  while fault.len == 0 and next_pass_us <= target:
+    host_io.now_us = max(host_io.now_us, next_pass_us)
+    pass()
+    next_pass_us = host_io.now_us + PACE_US
+  host_io.now_us = target
+
+proc icap_now_us*(): float64 {.api.} = float64(host_io.now_us)
+proc icap_passes*(): float64 {.api.} = float64(passes)
+proc icap_next_pass_us*(): float64 {.api.} = float64(next_pass_us)
+
+proc icap_fault_len*(): int32 {.api.} = int32(fault.len)
+proc icap_fault_ptr*(): pointer {.api.} = (if fault.len > 0: addr fault[0] else: nil)
+
+# --- inputs (each wakes the firmware: the next pass is now) --------------------------
+
+proc wake() = next_pass_us = min(next_pass_us, host_io.now_us)
+
+proc icap_switch*(i, down: int32) {.api.} =
+  if i >= 0 and i < int32(host_io.switches.len):
+    host_io.switches[i] = down != 0
+    wake()
+
+proc icap_encoder_turn*(delta: int32) {.api.} =
+  host_io.enc_delta += int(delta)
+  wake()
+
+proc icap_encoder_push*(down: int32) {.api.} =
+  if down != 0 and not host_io.enc_pushed: inc host_io.enc_presses
+  host_io.enc_pushed = down != 0
+  wake()
+
+proc icap_expression*(j, raw: int32) {.api.} =
+  ## Expression jack `j` at a 12-bit ADC reading (0..4095).
+  if j >= 0 and j < int32(host_io.exp_raw.len): host_io.exp_raw[j] = int(raw)
+
+proc icap_power*(usb, battery_mv: int32) {.api.} =
+  host_io.on_usb = usb != 0
+  host_io.battery_mv = int(battery_mv)
+
+proc icap_midi_in*(n: int32) {.api.} =
+  ## MIDI in over USB: the scratch buffer's first `n` bytes.
+  for i in 0 ..< int(n): host_io.midi_in.add buf[i]
+  wake()
+
+# --- outputs ------------------------------------------------------------------------
+
+proc icap_midi_out_len*(): int32 {.api.} = int32(host_io.midi_out.len)
+proc icap_midi_out_ptr*(): pointer {.api.} =
+  (if host_io.midi_out.len > 0: addr host_io.midi_out[0] else: nil)
+proc icap_midi_out_clear*() {.api.} = host_io.midi_out.set_len(0)
+
+proc icap_pixels_ptr*(): pointer {.api.} = addr host_io.pixels[0]
+proc icap_pixels_per_switch*(): int32 {.api.} = int32(max(1, g_board.leds.per_switch))
+proc icap_pixels_take_dirty*(): int32 {.api.} =
+  result = int32(host_io.pixels_dirty)
+  host_io.pixels_dirty = false
+
+proc icap_lcd_w*(): int32 {.api.} = int32(host_io.lcd_w)
+proc icap_lcd_h*(): int32 {.api.} = int32(host_io.lcd_h)
+proc icap_lcd_present*(): int32 {.api.} = int32(g_board.display.present)
+proc icap_fb_ptr*(): pointer {.api.} = addr host_io.fb[0]
+proc icap_fb_wire_ptr*(): pointer {.api.} = addr host_io.fb_wire[0]
+proc icap_fb_take_dirty*(): int32 {.api.} =
+  result = int32(host_io.fb_dirty)
+  host_io.fb_dirty = false
+proc icap_last_flush_us*(): float64 {.api.} = float64(host_io.last_flush_us)
+proc icap_areas_len*(): int32 {.api.} = int32(host_io.areas.len)
+proc icap_areas_ptr*(): pointer {.api.} =
+  (if host_io.areas.len > 0: addr host_io.areas[0] else: nil)
+proc icap_areas_clear*() {.api.} = host_io.areas.set_len(0)
+
+proc icap_backlight*(): int32 {.api.} = int32(host_io.backlight)
+proc icap_rebooted*(): int32 {.api.} = int32(host_io.rebooted)
+proc icap_expression_count*(): int32 {.api.} = int32(host_io.exp_raw.len)
+proc icap_board_name_len*(): int32 {.api.} = int32(g_board.name.len)
+proc icap_board_name_ptr*(): pointer {.api.} =
+  (if g_board.name.len > 0: addr g_board.name[0] else: nil)
+
+proc icap_serial_len*(): int32 {.api.} = int32(host_io.serial.len)
+proc icap_serial_ptr*(): pointer {.api.} =
+  (if host_io.serial.len > 0: addr host_io.serial[0] else: nil)
+proc icap_serial_clear*() {.api.} = host_io.serial.set_len(0)

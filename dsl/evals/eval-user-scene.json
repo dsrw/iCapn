@@ -1,0 +1,238 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Line6 Helix",
+    "default_channel": 1
+  },
+  "_prompt": "E14: Stomp toggles plus a SCENE button: holding SCENE 2 s captures the current stomp states into a user slot; tapping SCENE recalls them. (Encoded with 4 stomps; 8 repeat the pattern.)",
+  "bindings": {
+    "s1": {
+      "state": "s1_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 20
+      }
+    },
+    "s2": {
+      "state": "s2_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 21
+      }
+    },
+    "s3": {
+      "state": "s3_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 22
+      }
+    },
+    "s4": {
+      "state": "s4_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 23
+      }
+    }
+  },
+  "state": [
+    {
+      "id": "s1_on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "s2_on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "s3_on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "s4_on",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "user",
+      "states": [
+        "s1_on",
+        "s2_on",
+        "s3_on",
+        "s4_on"
+      ],
+      "persist": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "s1",
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "s1_on"
+          },
+          {
+            "op": "effect",
+            "ref": "s1",
+            "on": {
+              "get": "s1_on"
+            }
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "s1_on"
+            },
+            "then": "00FF00"
+          }
+        ],
+        "else": "002000"
+      },
+      "label": "Stomp 1"
+    },
+    {
+      "id": "s2",
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "s2_on"
+          },
+          {
+            "op": "effect",
+            "ref": "s2",
+            "on": {
+              "get": "s2_on"
+            }
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "s2_on"
+            },
+            "then": "00FF00"
+          }
+        ],
+        "else": "002000"
+      },
+      "label": "Stomp 2"
+    },
+    {
+      "id": "s3",
+      "kind": "switch",
+      "index": 3,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "s3_on"
+          },
+          {
+            "op": "effect",
+            "ref": "s3",
+            "on": {
+              "get": "s3_on"
+            }
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "s3_on"
+            },
+            "then": "00FF00"
+          }
+        ],
+        "else": "002000"
+      },
+      "label": "Stomp 3"
+    },
+    {
+      "id": "s4",
+      "kind": "switch",
+      "index": 4,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "target": "s4_on"
+          },
+          {
+            "op": "effect",
+            "ref": "s4",
+            "on": {
+              "get": "s4_on"
+            }
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "s4_on"
+            },
+            "then": "00FF00"
+          }
+        ],
+        "else": "002000"
+      },
+      "label": "Stomp 4"
+    },
+    {
+      "id": "scene",
+      "kind": "switch",
+      "index": 5,
+      "on": {
+        "hold": [
+          {
+            "op": "store",
+            "snapshot": "user"
+          }
+        ],
+        "release": [
+          {
+            "op": "if",
+            "cond": {
+              "not": {
+                "ctl": "scene",
+                "prop": "held"
+              }
+            },
+            "then": [
+              {
+                "op": "recall",
+                "snapshot": "user"
+              }
+            ]
+          }
+        ]
+      },
+      "color": "FF00FF",
+      "label": "Scene"
+    }
+  ]
+}

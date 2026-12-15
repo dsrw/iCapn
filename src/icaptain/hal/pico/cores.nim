@@ -34,7 +34,9 @@ proc core1_trampoline() {.cdecl.} =
 proc core1_present(): bool =
   ## Is there a real second core listening on the inter-core FIFO? Lets ONE
   ## image run dual-core on silicon and single-core under a one-core emulator
-  ## (rp2040js): the same .uf2 on hardware and in the sim.
+  ## (rp2040js, or the sim's own with its second core off): the same .uf2 on
+  ## hardware and in the sim. With the sim's second core on, it answers as
+  ## silicon does (from the bootrom) and this is the dual-core path.
   ##
   ## On silicon, core1 sits in the bootrom's wait-for-vector loop and echoes each
   ## handshake word back within microseconds; we push a 0 (the SDK launch's own

@@ -6,17 +6,21 @@
 ## the host build the LVGL calls are the no-op shim, so the text builders still
 ## run headless and `nimble test` exercises the logic.
 ##
-## Fidelity: this mirrors the prototype's structure (header/log/hint, show_state
+## Fidelity: this mirrors the prototype's structure (header/log/hint, switch
 ## bars, setup lists, per-control editors, palette grid, color detail, keyboard,
 ## confirm, pad picker) using LVGL lists/labels/bars/arc. It is intentionally not
 ## pixel-perfect — fonts/spacing follow LVGL's default theme (SPEC §14) and a few
 ## flourishes are simplified (see the TODO notes).
 
+import std/strutils
 import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
-when defined(useLvgl): import ../hal/pico/display
+from ../rules/knob_edit import EditBlinkMs, fit_name
+when defined(use_lvgl):
+  when defined(sim_host): import ../hal/host/display   # the simulator's host build
+  else: import ../hal/pico/display
 
 const
   W = 240'i16
@@ -37,13 +41,13 @@ proc screen_title*(ui: Ui, cfg: Config): string =
     # Static control name (e.g. "Footswitch 3"), not the assigned name — so you
     # always know which physical control you're editing (UI punch-list R3).
     control_label(ui.edit_kind, ui.edit_index)
-  of SC_PAD: cfg.switches[ui.edit_index].name & " . pad"
+  of SC_PAD: control_label(EK_SWITCH, ui.edit_index) & " . pad"
   of SC_MIDI: "MIDI"
   of SC_DISPLAY: "Display"
   of SC_PALETTE: "Palette"
   of SC_SYSTEM: "System"
   of SC_FIRSTRUN: "Pick a starting point"
-  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" else: "Edit name")
+  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" else: "Label")
   of SC_COLOR_DETAIL: "Color #" & $ui.color_detail_index
   of SC_COLOR_PICK: "Pick color"
   of SC_CONFIRM: "Confirm"
@@ -60,14 +64,14 @@ const LogChanX = 104'i16
   ## Channel column offset from the log's left edge: just past the widest
   ## message ("< CC104=104" is ~90 px); the timestamp column starts ~187 px in.
 
-proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string, string) =
+proc main_log_text*(ui: Ui, eng: Engine): (string, string, string) =
   ## The main-screen event-log window, newest last (SPEC §9a): the tail, or the
-  ## scrolled-back spot. Cap differs when the state cells are shown (8 lines fit
-  ## between the top cells, which sit below the full-height title bar, and the
-  ## hint). Incoming MIDI is marked with a left arrow, outgoing with a right one.
+  ## scrolled-back spot. How many lines fit depends on the switches' cells and
+  ## the status band (`log_rows`). Incoming MIDI is marked with a left arrow,
+  ## outgoing with a right one.
   ## Returns (lines, channels, stamps): the channel ("ch16") and the
   ## mm:ss-since-boot stamp go in their own columns, one entry per line.
-  let rows = log_rows(show_state)
+  let rows = log_rows(eng.config.system)
   var first = true
   for e in eng.log.window_items(ui.log_view_bottom(eng.log, rows), rows):
     let mark = case e.kind
@@ -83,7 +87,7 @@ proc main_log_text*(ui: Ui, eng: Engine, show_state: bool): (string, string, str
 
 proc main_hint(ui: Ui, eng: Engine): string =
   ## "Hold for setup", or while scrolled back, how many newer lines are below.
-  let rows = log_rows(eng.config.system.show_state)
+  let rows = log_rows(eng.config.system)
   let newer = eng.log.writes - ui.log_view_bottom(eng.log, rows)
   if newer == 0: "Hold for setup" else: $newer & " newer " & LV_SYMBOL_DOWN
 
@@ -122,7 +126,7 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
 proc init_display*() =
   ## Bring up LVGL + the display driver once at boot (no-op on the host shim and
   ## on headless boards). Safe to call unconditionally; `draw` guards headless.
-  when defined(useLvgl): display_init()
+  when defined(use_lvgl): display_init()
 
 var last_tick_ms: uint32
 
@@ -156,6 +160,7 @@ const
   PadCellC = Color(r: 0x22, g: 0x22, b: 0x22)
   WideC    = Color(r: 0x2a, g: 0x32, b: 0x44)      # keyboard BKSP/DONE base
   BoltAmber = Color(r: 0xff, g: 0xd4, b: 0x00)
+  WarnC    = Color(r: 0xff, g: 0x2a, b: 0x2a)      # the "connect the editor" hint
 
 type
   ListRow = object
@@ -264,7 +269,7 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   var root = screen_root()
   build_header(g_header, root)
 
-  var listTop = 26'i16
+  var list_top = 26'i16
   v.has_preview = ui.screen == SC_COLOR_DETAIL
   if v.has_preview:
     const pw = 120'i16
@@ -272,10 +277,10 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
     v.preview = mk_obj(root)
     v.preview.pos((W - pw) div 2, 30); v.preview.size(pw, ph)
     v.preview.radius(5); v.preview.no_scroll()
-    listTop = 30'i16 + ph + 6'i16
+    list_top = 30'i16 + ph + 6'i16
 
   v.cont = mk_obj(root)
-  v.cont.pos(0, listTop); v.cont.size(W, H - listTop - 22)
+  v.cont.pos(0, list_top); v.cont.size(W, H - list_top - 22)
   v.cont.hide_scrollbar()
 
   const RH = 26
@@ -327,9 +332,16 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   v.n_rows = its.len
   v.last_sel = -1
 
+proc dark_ink(c: Color): bool =
+  ## Too dark for black text on it.
+  int(c.r) * 3 + int(c.g) * 6 + int(c.b) < 1300
+
 proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Set every state-dependent property; change-detecting setters make unchanged
   ## rows cost nothing, so a moved selection reflushes only the two rows involved.
+  v.hint.text(if ui.locked: "Shown by the editor"
+               elif ui.rules_broken: BrokenHint else: "Hold to go back")
+  v.hint.text_color(if ui.rules_broken and not ui.locked: WarnC else: DimC)
   if v.has_preview:
     let sc = eng.config.palette.swatch_color(ui.color_detail_index)
     let se = eng.config.palette.swatch_edge(ui.color_detail_index)
@@ -381,103 +393,297 @@ proc build_overlay(v: var OverlayView, icon: int) =
   v.popup_label.align(LV_ALIGN_CENTER, 0, 0); v.popup_label.text_color(WhiteC)
 
 proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
-  let ringVisible = ui.hold_ring_visible(eng.ticks_ms)
-  v.ring.hidden(not ringVisible)
-  if ringVisible:
+  let ring_visible = ui.hold_ring_visible(eng.ticks_ms)
+  v.ring.hidden(not ring_visible)
+  if ring_visible:
     v.ring.arc_value(int(ui.hold_progress(eng.ticks_ms) * 100))
-  let popupVisible = eng.ticks_ms < ui.brightness_popup_until
-  v.popup.hidden(not popupVisible)
-  if popupVisible:
+  let popup_visible = eng.ticks_ms < ui.brightness_popup_until
+  v.popup.hidden(not popup_visible)
+  if popup_visible:
     v.popup_label.text("Brightness: " & $eng.config.system.brightness & "%")
 
-# --- main screen (retained; enc/exp values in the title bar with show_state) --
+# --- main screen (retained): the switches, the status, the MIDI log ---------
+#
+# FIRMWARE-CHANGES 17: three parts, each the rig's (Display: Switches, Status,
+# MIDI log). The status is a band one switch row tall above the log when it
+# shows at rest and there's a log; with "on change" it shows over the log only
+# while something changes; with no log it's large, in the log's place, and at
+# rest with nothing to say it's the rig's name.
 
 type
   SwCell = object
     box, label: Widget
+    turn: Widget         ## ↺ / ↻ while its switch turns an edited knob
 
   MainView = object
-    show_state, has_log: bool
+    switches, has_log: bool
+    status: StatusShow
     n_sw: int
-    cells: seq[SwCell]                 # show_state: switch state cells
+    cells: seq[SwCell]                 # the switches' cells
+    band, band_label: Widget           # the status band (or the one shown over the log)
+    has_band: bool
+    big: Widget                        # the large status (no log)
     log, chans, ages, hint: Widget
+    # Editing a switch's knobs (FIRMWARE-CHANGES 32): the switches' cells
+    # show what each does, and this panel the selected knob.
+    edit_box, edit_gear, edit_name, edit_value, edit_track, edit_fill, edit_hint: Widget
+
+const
+  BandH = 28'i16      ## the status band: one switch row tall
+  OverH = 32'i16      ## ...shown over the log: two log lines, whole
+
+proc cell_label(label: string, i: int, eng: Engine): string =
+  ## What a switch's cell says: its label, cut to what the board fits, or
+  ## with none, its number.
+  let n = max(1, eng.board.display.label_chars)
+  if label.len == 0: $(i + 1)
+  elif label.len > n: label[0 ..< n]
+  else: label
+
+const BigPx = 28   ## the large status's font
+
+proc one_line(status: string): string =
+  ## The status on one line: the page and the groups joined by " / ".
+  status.replace("\n", " / ")
+
+proc status_lines*(status: string, width: int, measure: proc (s: string): int): string =
+  ## The large status, broken at its separators: on one line if it fits,
+  ## else the page on the first line and the groups on the next (as many to a
+  ## line as fit, " / " only between parts that share one).
+  let whole = one_line(status)
+  if measure(whole) <= width: return whole
+  var lines: seq[string]
+  var rest = status
+  let nl = status.find('\n')
+  if nl >= 0:
+    lines.add status[0 ..< nl]
+    rest = status[nl + 1 .. ^1]
+  var line = ""
+  for part in rest.split(" / "):
+    if line.len > 0 and measure(line & " / " & part) > width:
+      lines.add line
+      line = ""
+    line = (if line.len > 0: line & " / " & part else: part)
+  if line.len > 0: lines.add line
+  lines.join("\n")
+
+proc build_band(v: var MainView, root: Widget, y, h: int16) =
+  v.band = mk_obj(root)
+  v.band.pos(2, y); v.band.size(W - 4, h); v.band.radius(4)
+  v.band.bg(HeaderGrey); v.band.no_scroll()
+  v.band_label = mk_label(v.band)
+  v.band_label.font(18, bold = true)
+  v.band_label.ellipsize(W - 16)
+  v.band_label.center_text(W - 16)
+  v.band_label.align(LV_ALIGN_CENTER, 0, 0)
+  v.band_label.text_color(InkC)
+  v.has_band = true
+
+const
+  EditTop = HeaderH + 32        ## the knob-editing panel: between the switch rows
+  EditH = H - 30 - EditTop
+
+proc cell_width(n_sw, i: int): int16 =
+  let n_top = min(5, n_sw)
+  int16(W div int16(max(1, if i < 5: n_top else: n_sw - n_top)))
+
+proc build_cells(v: var MainView, root: Widget) =
+  ## The switches' cells: the top row the first five, the bottom row the rest.
+  for i in 0 ..< v.n_sw:
+    var c: SwCell
+    c.box = mk_obj(root)
+    let cw = cell_width(v.n_sw, i)
+    let (cx, cy) = if i < 5: (int16(i) * cw + 1, HeaderH + 2)
+                   else: (int16(i - 5) * cw + 1, int16(H - 30))
+    c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
+    c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
+    c.turn = mk_img(c.box); c.turn.align(LV_ALIGN_CENTER, 0, 0)
+    c.turn.hidden(true)
+    v.cells.add c
+
+proc build_edit(v: var MainView, root: Widget) =
+  ## The knob-editing panel, hidden until a switch edits its knobs.
+  v.edit_box = mk_obj(root)
+  v.edit_box.pos(0, EditTop); v.edit_box.size(W, EditH); v.edit_box.no_scroll()
+  v.edit_box.bg(Color(r: 0, g: 0, b: 0)); v.edit_box.radius(0)
+  v.edit_gear = mk_label(v.edit_box)
+  v.edit_gear.text_color(MutedC)
+  v.edit_gear.align(LV_ALIGN_TOP_MID, 0, 4)
+  v.edit_name = mk_label(v.edit_box)
+  v.edit_name.font(18, bold = true); v.edit_name.text_color(InkC)
+  v.edit_name.ellipsize(W - 16)
+  v.edit_name.center_text(W - 16)
+  v.edit_name.align(LV_ALIGN_TOP_MID, 0, 24)
+  v.edit_value = mk_label(v.edit_box)
+  v.edit_value.font(BigPx); v.edit_value.text_color(InkC)
+  v.edit_value.align(LV_ALIGN_TOP_MID, 0, 50)
+  v.edit_track = mk_obj(v.edit_box)
+  v.edit_track.pos(20, 92); v.edit_track.size(W - 40, 10); v.edit_track.radius(5)
+  v.edit_track.bg(HeaderGrey); v.edit_track.no_scroll()
+  v.edit_fill = mk_obj(v.edit_track)
+  v.edit_fill.pos(0, 0); v.edit_fill.size(0, 10); v.edit_fill.radius(5)
+  v.edit_fill.bg(AccentC); v.edit_fill.no_scroll()
+  v.edit_hint = mk_label(v.edit_box)
+  v.edit_hint.text("Blinking switch: done")
+  v.edit_hint.text_color(DimC)
+  v.edit_hint.align(LV_ALIGN_BOTTOM_MID, 0, -6)
+  v.edit_box.hidden(true)
 
 proc build_main(v: var MainView, eng: Engine) =
   var root = screen_root()
   let s = eng.config.system
-  v.show_state = s.show_state
+  v.switches = s.switches
+  v.status = s.status
   v.n_sw = eng.config.switches.len
   v.has_log = s.log_midi != LM_NONE
   v.cells = @[]
-  var top = 26'i16
-  var logBottom = 24'i16
-  # The title bar is the same as everywhere else; with show_state its title is
-  # the live encoder / expression values instead of the rig name (header_title).
+  var top = HeaderH
+  var bottom = 24'i16
   build_header(g_header, root)
 
-  if s.show_state:
-    let n_top = min(5, v.n_sw)
-    let n_bot = v.n_sw - n_top
-    for i in 0 ..< v.n_sw:
-      var c: SwCell
-      c.box = mk_obj(root)
-      var cw, cx, cy: int16
-      if i < 5:
-        cw = int16(W div int16(max(1, n_top)))
-        cx = int16(i) * cw + 1; cy = HeaderH + 2
-      else:
-        cw = int16(W div int16(max(1, n_bot)))
-        cx = int16(i - 5) * cw + 1; cy = int16(H - 30)
-      c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
-      c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
-      v.cells.add c
-    top = HeaderH + 32; logBottom = 44'i16
+  if s.switches:
+    v.build_cells(root)
+    top = HeaderH + 32; bottom = 44'i16
 
   if v.has_log:
+    if s.status_band:
+      v.build_band(root, top + 2, BandH)
+      top += BandH + 4
     v.log = mk_label(root)
-    v.log.pos(6, top + 2); v.log.size(W - 12, H - top - logBottom)
+    v.log.pos(6, top + 2); v.log.size(W - 12, H - top - bottom)
     v.chans = mk_label(root)                    # channel column: same rows
-    v.chans.pos(6 + LogChanX, top + 2); v.chans.size(W - 12 - LogChanX, H - top - logBottom)
+    v.chans.pos(6 + LogChanX, top + 2); v.chans.size(W - 12 - LogChanX, H - top - bottom)
     v.chans.text_color(DimC)
     v.ages = mk_label(root)                     # timestamps: same rows, right-aligned
-    v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - logBottom)
+    v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - bottom)
     v.ages.right_text(W - 12); v.ages.text_color(DimC)
+    if not s.status_band:
+      v.build_band(root, top + 2, OverH)        # over the log, while something changes
+      v.band.hidden(true)
+  else:
+    v.big = mk_label(root)
+    v.big.font(BigPx)
+    v.big.center_text(W - 16)
+    let mid = (top + H - bottom) div 2
+    v.big.align(LV_ALIGN_CENTER, 0, int16(mid - H div 2))
   v.hint = mk_label(root)
   v.hint.text("Hold for setup")
-  v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.show_state: -32'i16 else: -2'i16))
+  v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.switches: -32'i16 else: -2'i16))
   v.hint.text_color(DimC)
+  v.build_edit(root)
+  if not s.switches:
+    # Hidden but for editing knobs, which always shows what the switches do.
+    v.build_cells(root)
+    for c in v.cells.mitems: c.box.hidden(true)
+
+proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
+  ## While a switch edits its knobs, each cell says what its switch does:
+  ## the held one blinks its label, the arrows blink, a knob's switch shows
+  ## as much of its name as fits (the selected one lit), the rest are blank.
+  template ke: untyped = ui.knob_edit
+  let lit = (eng.ticks_ms div EditBlinkMs) mod 2 == 0
+  for i in 0 ..< v.cells.len:
+    template c: untyped = v.cells[i]
+    c.box.hidden(false)
+    let r = if i < ke.roles.len: ke.roles[i] else: 0
+    c.turn.hidden(r notin {2, 3} or not lit)
+    case r
+    of 1:
+      let lab = if eng.sw[i].rgb >= 0: eng.sw[i].label else: eng.config.switches[i].label
+      c.box.bg(if lit: InkC else: HeaderGrey)
+      c.label.text(if lit: cell_label(lab, i, eng) else: "")
+      c.label.text_color(Color(r: 0, g: 0, b: 0))
+    of 2, 3:
+      c.box.bg(AccentC)
+      c.label.text("")                    # turning down ↺, up ↻
+      c.turn.image(turn_arrow(clockwise = r == 3))
+      c.turn.image_color(WhiteC)
+    of 4 .. 6:
+      let k = r - 4
+      let name = if k < ke.names.len: ke.names[k] else: ""
+      let w = int(cell_width(v.n_sw, i)) - 6
+      c.label.text(fit_name(name, w, proc (s: string): int = text_width(s, 14)))
+      if k == ke.sel:
+        c.box.bg(InkC); c.label.text_color(Color(r: 0, g: 0, b: 0))
+      else:
+        c.box.bg(HeaderGrey); c.label.text_color(InkC)
+    else:
+      c.box.bg(HeaderGrey)
+      c.label.text("")
+
+proc update_edit_panel(v: var MainView, ui: Ui) =
+  template ke: untyped = ui.knob_edit
+  v.edit_box.hidden(false)
+  v.edit_gear.text(ke.gear)
+  v.edit_name.text(ke.name)
+  v.edit_value.text($ke.value)
+  let span = max(1, ke.hi - ke.lo)
+  let w = ((W - 40) * (clamp(ke.value, ke.lo, ke.hi) - ke.lo)) div span
+  v.edit_fill.size(int16(w), 10)
 
 proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system
-  if v.show_state:
+  if ui.knob_edit.on:
+    v.update_edit_cells(ui, eng)
+    v.update_edit_panel(ui)
+    v.hint.hidden(true)
+    return
+  v.edit_box.hidden(true)
+  v.hint.hidden(false)
+  for c in v.cells.mitems: c.turn.hidden(true)
+  if not v.switches:
+    for c in v.cells.mitems: c.box.hidden(true)
+  if v.switches:
     for i in 0 ..< v.cells.len:
-      # The cell mirrors the switch's LED, not its on/off flag: MIDI feedback
-      # values 1..126 (e.g. Loopy's per-state colours) change only the LED, and
-      # a momentary switch's LED follows the host echo. Showing the off colour =
-      # off: off-colour fill with on-colour text. Anything else = that colour's
-      # fill with off-colour text.
-      let swc = eng.config.switches[i]
-      let pal = eng.config.palette
-      let led = eng.sw[i].led
-      let off = led == swc.off_color or not pal.valid_index(led)
-      # Fills use the palette's screen swatch colour: dim entries (the usual
-      # level-1 off colours) stay visibly coloured, as in the palette grid,
-      # instead of drawing near-black. Text uses the literal colours.
-      let on_col = pal.resolve(swc.on_color)
-      let off_col = pal.resolve(swc.off_color)
-      # Any fill darker than the cell grey (black, #000001, ...) uses the grey,
-      # so the cell never vanishes into the black screen.
-      let fill = pal.swatch_color(if off: swc.off_color else: led)
-      v.cells[i].box.bg(if max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r,
-        max(HeaderGrey.g, HeaderGrey.b)): HeaderGrey else: fill)
-      v.cells[i].label.text(if swc.name.len > 4: swc.name[0 ..< 4] else: swc.name)
-      v.cells[i].label.text_color(if off: on_col else: off_col)
+      # The cell mirrors the switch's LED, not its on/off flag: a momentary
+      # switch's LED follows the host echo.
+      # The fill is the colour as the screen shows a brightness (`screen_of`:
+      # an unlit colour stays visibly coloured); any fill darker than the cell
+      # grey uses the grey, so the cell never vanishes into the black screen.
+      # A standard switch unlit labels itself in its lit colour.
+      var fill: Color
+      var label: string
+      var ink = Color()
+      var lit_ink = false
+      if eng.sw[i].rgb >= 0:                 # a rules program: its colour and label
+        fill = screen_of_look(eng.sw[i].rgb)
+        label = eng.sw[i].label
+      else:
+        let swc = eng.config.switches[i]
+        let pal = eng.config.palette
+        fill = pal.screen_of(eng.shade_of(i))
+        label = swc.label
+        if eng.sw[i].led == LedUnlit and pal.valid_index(swc.color):
+          ink = pal.screen_of(swc.lit_shade)
+          lit_ink = not ink.dark_ink
+      let grey = max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r, max(HeaderGrey.g, HeaderGrey.b))
+      v.cells[i].box.bg(if grey: HeaderGrey else: fill)
+      v.cells[i].label.text(cell_label(label, i, eng))
+      v.cells[i].label.text_color(
+        if lit_ink: ink
+        elif grey or fill.dark_ink: WhiteC
+        else: Color(r: 0, g: 0, b: 0))
   if v.has_log:
-    let (lines, chans, ages) = main_log_text(ui, eng, s.show_state)
+    let (lines, chans, ages) = main_log_text(ui, eng)
     v.chans.text(chans)
     v.log.text(lines)
     v.ages.text(ages)
-  v.hint.text(main_hint(ui, eng))
+  # The status: in the band at rest (Always), over the log while something
+  # changes (On change), or large in the log's place.
+  if v.has_band:
+    let showing = v.status == SS_ALWAYS or ui.status_transient
+    v.band.hidden(not showing)
+    if showing: v.band_label.text(one_line(ui.status_text))
+  elif not v.has_log:
+    let say = v.status == SS_ALWAYS or ui.status_transient
+    if say and ui.status_text.len > 0:
+      v.big.text(status_lines(ui.status_text, W - 16,
+                              proc (s: string): int = text_width(s, BigPx)))
+      v.big.text_color(InkC)
+    else:
+      v.big.text(s.name); v.big.text_color(MutedC)
+  v.hint.text(if ui.rules_broken: BrokenHint else: main_hint(ui, eng))
+  v.hint.text_color(if ui.rules_broken: WarnC else: DimC)
 
 proc glow_cb(obj: pointer, v: int32) {.cdecl.} =
   ## Animation step: drive an object's glow (shadow) width.
@@ -673,10 +879,10 @@ proc build_palette(v: var PaletteView, ui: Ui, eng: Engine) =
 
   v.show_idx = ui.screen == SC_PALETTE
   const cols = 5
-  const visRows = 4
+  const vis_rows = 4
   let cell = int16(W div cols)
   v.cells = @[]
-  for vr in 0 ..< visRows:
+  for vr in 0 ..< vis_rows:
     for c in 0 ..< cols:
       var s: SwatchCell
       s.box = mk_obj(root)
@@ -698,19 +904,19 @@ proc build_palette(v: var PaletteView, ui: Ui, eng: Engine) =
 proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
   let p = eng.config.palette
   const cols = 5
-  const visRows = 4
+  const vis_rows = 4
   let cell = int16(W div cols)
   let total = p.count
   let rows = (total + cols - 1) div cols
-  let selRow = ui.sel div cols
-  let maxStart = max(0, rows - visRows)
-  var startRow = selRow - 1
-  if startRow < 0: startRow = 0
-  if startRow > maxStart: startRow = maxStart
-  for vr in 0 ..< visRows:
+  let sel_row = ui.sel div cols
+  let max_start = max(0, rows - vis_rows)
+  var start_row = sel_row - 1
+  if start_row < 0: start_row = 0
+  if start_row > max_start: start_row = max_start
+  for vr in 0 ..< vis_rows:
     for c in 0 ..< cols:
       let ci = vr * cols + c
-      let r = startRow + vr
+      let r = start_row + vr
       let gi = r * cols + c
       if r >= rows or gi >= total:
         v.cells[ci].box.hidden(true)
@@ -721,11 +927,11 @@ proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
         v.cells[ci].box.border(p.swatch_edge(idx), 2)
         if v.show_idx and v.cells[ci].has_idx:
           v.cells[ci].idx.text($idx)
-  let selVr = selRow - startRow
-  let selC = ui.sel mod cols
-  if selVr >= 0 and selVr < visRows and ui.sel < total:
+  let sel_vr = sel_row - start_row
+  let sel_c = ui.sel mod cols
+  if sel_vr >= 0 and sel_vr < vis_rows and ui.sel < total:
     v.ring.hidden(false)
-    v.ring.pos(int16(selC) * cell + 2, 28'i16 + int16(selVr) * cell - 1)
+    v.ring.pos(int16(sel_c) * cell + 2, 28'i16 + int16(sel_vr) * cell - 1)
   else:
     v.ring.hidden(true)
 
@@ -765,21 +971,16 @@ proc fresh_screen() =
   lv_scr_act().set_bg(Color())
 
 proc header_title*(ui: Ui, eng: Engine): string =
-  ## What the title bar says: the screen's title — on the main screen the rig
-  ## name, or with Show state on, the live encoder / expression values.
-  if ui.screen != SC_MAIN: return ui.screen_title(eng.config)
-  let cfg = eng.config
-  if not cfg.system.show_state: return cfg.system.name
-  result = cfg.encoder.name & " " & $eng.enc_value
-  for j, x in cfg.expression:
-    result.add "  " & x.name & " " & $eng.exp[j].last_sent
+  ## What the title bar says: the screen's title, on the main screen the rig's
+  ## name (a knob's value shows in the status, by name).
+  ui.screen_title(eng.config)
 
 proc draw*(ui: Ui, eng: Engine) =
   ## Build/update the active screen's widgets from state. On pico this runs on
   ## core1 whenever the frame signature changes; core1's loop separately drives
   ## LVGL's clock (lv_tick_inc) and pump (lv_timer_handler) EVERY iteration, so
   ## animations advance and invalidations flush even between signature changes.
-  when not defined(pico):
+  when not (defined(pico) or defined(sim_host)):
     # Host/single-core: feed LVGL its clock + run its timers here, since there is
     # no separate render loop.
     let now = eng.ticks_ms
@@ -791,11 +992,12 @@ proc draw*(ui: Ui, eng: Engine) =
 
   if ui.screen == SC_MAIN:
     # Retained main screen. Rebuild only on a layout-structural change
-    # (show_state / switch count / battery / log toggles); otherwise update in
+    # (switches / status / switch count / log toggles); otherwise update in
     # place. The overlay's ring icon is the gear (enter setup) here.
     let s = eng.config.system
     if g_built_screen != ord(SC_MAIN) or
-       g_main_view.show_state != s.show_state or
+       g_main_view.switches != s.switches or
+       g_main_view.status != s.status or
        g_main_view.n_sw != eng.config.switches.len or
        g_main_view.has_log != (s.log_midi != LM_NONE):
       fresh_screen()
@@ -892,11 +1094,8 @@ proc draw*(ui: Ui, eng: Engine) =
     g_built_screen = -1   # force a rebuild when we next return to a retained screen
 
   # The shared title bar (every retained screen that has one built it).
-  # Main + Show state: the live values set in the regular face so all three
-  # still fit beside the battery at full scale (the bold face doesn't).
-  let state_title = ui.screen == SC_MAIN and eng.config.system.show_state
-  update_header(g_header, header_title(ui, eng), eng, bold = not state_title)
+  update_header(g_header, header_title(ui, eng), eng)
 
-  when not defined(pico):
+  when not (defined(pico) or defined(sim_host)):
     # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.
     discard lv_timer_handler()

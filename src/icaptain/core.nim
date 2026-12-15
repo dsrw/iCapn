@@ -22,10 +22,10 @@ const
   SWITCH_SEND_BUDGET_MS* = 10 ## target: switch edge -> MIDI out in < 10 ms
 
   # --- Palette limits (SPEC §7) --------------------------------------------
-  PALETTE_MIN_INDEX* = 1   ## CC values 1..126 index the palette directly
+  PALETTE_MIN_INDEX* = 1   ## palette numbers are 1..126 (0: none)
   PALETTE_MAX_INDEX* = 126 ## hard cap: 126 entries
-  CC_OFF_SENTINEL* = 0     ## incoming CC value 0  -> off_color
-  CC_ON_SENTINEL* = 127    ## incoming CC value 127 -> on_color
+  CC_OFF_SENTINEL* = 0     ## incoming CC value 0  -> the switch unlit
+  CC_ON_SENTINEL* = 127    ## incoming CC value 127 -> the switch lit
   OFF_COMPONENT_FLOOR* = 0x04 ## off colors need a component >= this to be visible
 
   # --- Resync ping (SPEC §10) ----------------------------------------------
@@ -35,6 +35,10 @@ const
 
   EVENT_LOG_CAP* = 1000    ## ring-buffer size of the on-screen MIDI log
 
+  # --- Who's there (SysEx INFO) ---------------------------------------------
+  FirmwareName* = "iCap'n"
+  FirmwareVersion* = [0'u8, 1, 0]   ## major, minor, patch
+
 type
   EventKind* = enum
     ## What a log line is: drawn with an in/out arrow for MIDI.
@@ -42,6 +46,7 @@ type
     EV_MIDI_OUT
     EV_MIDI_IN
     EV_RADIO      ## the radio settings were applied: data1 = ID, data2 = RadioState
+    EV_RULES      ## rules/config over SysEx: data2 = RulesEvent
 
   LogEntry* = object
     ## One log line, 12 bytes. Plain data (the message itself, not its text,
@@ -71,7 +76,7 @@ type
 
 proc init*(self: var EventLog, capacity = EVENT_LOG_CAP) =
   ## Allocate the ring (once; later calls keep it).
-  if self.entries.len == 0: self.entries.setLen(capacity)
+  if self.entries.len == 0: self.entries.set_len(capacity)
 
 proc capacity*(self: EventLog): int = self.entries.len
 
@@ -87,6 +92,13 @@ proc text*(e: LogEntry): string =
     of 0: "radio off"
     of 1: "radio ID " & $e.data1 & " ok"
     else: "radio ID " & $e.data1 & " no reply"
+  of EV_RULES:
+    case e.data2
+    of 0: "rules removed"
+    of 1: "rules loaded"
+    of 2: "rules rejected"
+    of 3: "config received"
+    else: "rules out of date"
   of EV_MIDI_OUT, EV_MIDI_IN: e.msg.short_token
 
 proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =
@@ -132,7 +144,7 @@ proc stamp_text*(ticks_ms: uint32): string =
   let s = (ticks_ms div 1000) mod 6000
   let m = s div 60
   let sec = s mod 60
-  result = newStringOfCap(5)
+  result = new_string_of_cap(5)
   result.add char(ord('0') + int(m div 10)); result.add char(ord('0') + int(m mod 10))
   result.add ':'
   result.add char(ord('0') + int(sec div 10)); result.add char(ord('0') + int(sec mod 10))

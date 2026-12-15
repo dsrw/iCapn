@@ -1,0 +1,242 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Line6 Helix",
+    "default_channel": 1
+  },
+  "_prompt": "E7: Four bank buttons each load a preset via Bank Select + Program Change AND reset to snapshot 1 (CC69 0) in one action.",
+  "state": [
+    {
+      "id": "preset_sel",
+      "type": "enum",
+      "values": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "default": "p1"
+    }
+  ],
+  "groups": [
+    {
+      "id": "preset",
+      "kind": "radio",
+      "state": "preset_sel"
+    }
+  ],
+  "controls": [
+    {
+      "id": "bank1",
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "pc",
+              "channel": 1,
+              "program": 0,
+              "bank": {
+                "msb": 0,
+                "lsb": 1
+              }
+            }
+          },
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 0
+            }
+          },
+          {
+            "op": "select",
+            "group": "preset",
+            "value": "p1"
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "eq": [
+                {
+                  "group": "preset",
+                  "prop": "active"
+                },
+                "p1"
+              ]
+            },
+            "then": "FFD000"
+          }
+        ],
+        "else": "201A00"
+      },
+      "label": "Preset 1"
+    },
+    {
+      "id": "bank2",
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "pc",
+              "channel": 1,
+              "program": 1,
+              "bank": {
+                "msb": 0,
+                "lsb": 1
+              }
+            }
+          },
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 0
+            }
+          },
+          {
+            "op": "select",
+            "group": "preset",
+            "value": "p2"
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "eq": [
+                {
+                  "group": "preset",
+                  "prop": "active"
+                },
+                "p2"
+              ]
+            },
+            "then": "FFD000"
+          }
+        ],
+        "else": "201A00"
+      },
+      "label": "Preset 2"
+    },
+    {
+      "id": "bank3",
+      "kind": "switch",
+      "index": 3,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "pc",
+              "channel": 1,
+              "program": 2,
+              "bank": {
+                "msb": 0,
+                "lsb": 1
+              }
+            }
+          },
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 0
+            }
+          },
+          {
+            "op": "select",
+            "group": "preset",
+            "value": "p3"
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "eq": [
+                {
+                  "group": "preset",
+                  "prop": "active"
+                },
+                "p3"
+              ]
+            },
+            "then": "FFD000"
+          }
+        ],
+        "else": "201A00"
+      },
+      "label": "Preset 3"
+    },
+    {
+      "id": "bank4",
+      "kind": "switch",
+      "index": 4,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "pc",
+              "channel": 1,
+              "program": 3,
+              "bank": {
+                "msb": 0,
+                "lsb": 1
+              }
+            }
+          },
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 0
+            }
+          },
+          {
+            "op": "select",
+            "group": "preset",
+            "value": "p4"
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "eq": [
+                {
+                  "group": "preset",
+                  "prop": "active"
+                },
+                "p4"
+              ]
+            },
+            "then": "FFD000"
+          }
+        ],
+        "else": "201A00"
+      },
+      "label": "Preset 4"
+    }
+  ]
+}

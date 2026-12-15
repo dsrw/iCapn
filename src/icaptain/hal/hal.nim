@@ -3,7 +3,8 @@
 ## The firmware talks only to these procs; the concrete backend is chosen at
 ## compile time. `-d:pico` selects the RP2040 backend (picostdlib FFI); the
 ## default host build selects the in-memory sim so every layer above compiles
-## and the headless logic runs on a laptop and under `nim test`.
+## and the headless logic runs on a laptop and under `nim test`. `-d:sim_host`
+## selects the host backend the simulator's wasm build runs on (`hal_host`).
 ##
 ## Backends expose an identical proc set operating on a `Hal` value:
 ##   init, deinit, ticks_ms, read_switches, pixel/show, read_adc,
@@ -11,6 +12,7 @@
 ##   backlight_set (TBD-HW no-op), charge_enable (TBD-HW no-op), radio_set.
 
 import ../models/[board, palette, midi]
+import ../sysex/codec
 export board, palette, midi
 
 type
@@ -18,7 +20,14 @@ type
     msg*: MidiMsg
     port*: MidiPort
 
+  HalSysex* = object
+    ## A whole incoming SysEx message, F0..F7.
+    bytes*: seq[uint8]
+    port*: MidiPort
+
 when defined(pico):
   include ./hal_pico
+elif defined(sim_host):
+  include ./hal_host     # the firmware on a host, no CPU emulated (sim/host/)
 else:
   include ./hal_sim

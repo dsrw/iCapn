@@ -10,19 +10,57 @@ import ../src/icaptain/boards
 import ../src/icaptain/presets
 import ../src/icaptain/models/[config, controls, palette, midi, board]
 import ../src/icaptain/ui/[model, nav]
+from ../src/icaptain/ui/render import status_lines
 import ../src/icaptain/hal/hal
 import ../src/icaptain/io_core
 
 include ./test_dfu   # DFU (M1 self-flash) suites; included so its suites run
+include ./test_sysex # SysEx upload protocol
+include ./test_connect # connecting the editor
 
-suite "palette + value->color rule (SPEC §7, §4a)":
-  test "indices are 1-based and 0/127 are sentinels":
+suite "palette and shades":
+  test "the palette is colours only, 1-based, no black":
     var p = default_palette()
-    check p.count == 16
-    # on_color=10 (bright), off_color=1 (black/off)
-    check p.value_to_color(0, 10, 1) == p.resolve(1)      # V=0 -> off_color
-    check p.value_to_color(127, 10, 1) == p.resolve(10)   # V=127 -> on_color
-    check p.value_to_color(13, 10, 1) == p.resolve(13)    # 1..126 -> palette[V]
+    check p.count == 8
+    check p.hue(1).to_hex == "FF2B2B" and p.hue(8).to_hex == "F2F4FF"
+    check p.hue(0) == OFF and p.hue(9) == OFF            # none / out of range: dark
+    for i in 1 .. p.count: check p.hue(i) != OFF
+
+  test "a shade: a colour at a brightness":
+    let p = default_palette()
+    check shade(4).level == 100 and shade(4, 140).level == 100
+    check shade(0).dark and shade(4, 0).dark and not shade(4, 1).dark
+    check p.led_of(shade(1)) == p.hue(1).led_correct          # full: just the LED correction
+    check p.led_of(shade(1, 0)) == OFF and p.led_of(shade(0)) == OFF
+    let dim = p.led_of(shade(1, 10))
+    check int(dim.r) in 20 .. 30                              # 10% of 255
+    check dim.r < p.led_of(shade(1, 50)).r
+
+  test "a very low brightness keeps its colour (floor), except dark":
+    let teal = parse_hex("00E0C0")
+    let f = led_of(teal, 1)
+    check f.r == 0 and f.g >= 1 and f.b >= 1                  # 1% of a teal stays teal
+    check led_of(teal, 0) == OFF
+    let faint = led_of(teal, 1).scale_brightness(70)            # through the global brightness too
+    check faint.g >= 1 and faint.b >= 1 and faint.r == 0
+    check led_of(teal, 1).scale_brightness(0) == OFF
+    let purple = led_of(parse_hex("9B3CFF"), 1).scale_brightness(70)
+    check purple.r >= 1 and purple.b >= 1 and purple.g == 0   # its minor green doesn't turn it grey
+
+  test "a program colour packs RGB and brightness; plain RGB is full":
+    check pack_look(0xFF2B2B, 100) == 0xFF2B2B
+    let v = pack_look(0xFF2B2B, 10)
+    check look_rgb(v) == 0xFF2B2B and look_level(v) == 10
+    check look_level(0x1FE04A) == 100 and look_level(0) == 100
+    check look_text(v) == "FF2B2B/10" and look_text(0x1FE04A) == "1FE04A"
+    check default_palette().look(shade(1, 10)) == v
+    check led_of_look(v) == led_of(parse_hex("FF2B2B"), 10)
+
+  test "level steps":
+    check step_level(100, 1) == 100 and step_level(100, -1) == 90
+    check step_level(10, -1) == 5 and step_level(1, -1) == 1
+    check step_level(1, -1, lo = 0) == 0 and step_level(0, 1, lo = 0) == 1
+    check step_level(12, 1) == 15 and step_level(12, -1) == 10
 
   test "hex round-trips":
     check parse_hex("FF7A00").to_hex == "FF7A00"
@@ -30,7 +68,7 @@ suite "palette + value->color rule (SPEC §7, §4a)":
 
   test "insert/delete shift references":
     var c = clovis_comet()
-    let before = c.switches[0].on_color
+    let before = c.switches[0].color
     let shift = c.palette.insert_after(2)   # insert after #2
     check shift.delta == 1
     # a ref above the pivot moves up one
@@ -55,6 +93,21 @@ suite "engine: switches -> MIDI + feedback (M2)":
     check eng.pending[^1].msg == cc(1, 1, 127)
     eng.switch_edge(0, false)
     check eng.pending[^1].msg == cc(1, 1, 0)
+
+  test "a control sends where its output says: USB, 5-pin MIDI, or both":
+    eng.config.switches[0].send_mode = SEND_MOMENTARY
+    eng.config.switches[0].on_messages = @[program_change(2, 10)]
+    eng.switch_edge(0, true)
+    check eng.pending[^1].ports == {PORT_USB, PORT_AIR}           # both, as before
+    eng.config.switches[0].output = OUT_USB
+    eng.switch_edge(0, true)
+    check eng.pending[^2].ports == {PORT_USB} and eng.pending[^1].ports == {PORT_USB}
+    eng.config.expression[0].output = OUT_DIN
+    eng.config.expression[0].mode = EXP_MOMENTARY
+    eng.expression_input(0, 4095)
+    check eng.pending[^1].ports == {PORT_AIR, PORT_DIN}
+    eng.send(cc(1, 2, 3), OUT_USB)                               # a program's, for its gear
+    check eng.pending[^1].ports == {PORT_USB}
 
   test "extra message sends alongside the CC; disabled CC sends only the extra":
     eng.config.switches[0].send_mode = SEND_MOMENTARY
@@ -89,23 +142,27 @@ suite "engine: switches -> MIDI + feedback (M2)":
     eng.config.switches[0].feedback_mode = FB_AUTO
     eng.switch_edge(0, true)
     check eng.sw[0].is_on
-    check eng.sw[0].led == eng.config.switches[0].on_color
+    check eng.sw[0].led == LedLit
+    check eng.shade_of(0) == eng.config.switches[0].lit_shade
     eng.switch_edge(0, true)
     check not eng.sw[0].is_on
-    check eng.sw[0].led == eng.config.switches[0].off_color
+    check eng.sw[0].led == LedUnlit
+    # unlit: its colour at the rig's unlit brightness
+    check eng.shade_of(0) == shade(eng.config.switches[0].color, eng.config.system.unlit_level)
 
-  test "midi feedback: 1..126 sets only the LED, not state":
+  test "midi feedback: a value other than on/off is ignored":
     eng.config.switches[0].feedback_mode = FB_MIDI
     let before = eng.sw[0].is_on
+    let led = eng.sw[0].led
     eng.on_midi_in(cc(1, 1, 42))
-    check eng.sw[0].led == 42
+    check eng.sw[0].led == led
     check eng.sw[0].is_on == before
 
-  test "midi feedback: 127 sets state + on_color":
+  test "midi feedback: 127 sets state + lit":
     eng.config.switches[0].feedback_mode = FB_MIDI
     eng.on_midi_in(cc(1, 1, 127))
     check eng.sw[0].is_on
-    check eng.sw[0].led == eng.config.switches[0].on_color
+    check eng.sw[0].led == LedLit
 
   test "disabled switch sends nothing":
     eng.config.switches[0].send_mode = SEND_DISABLED
@@ -158,9 +215,23 @@ suite "engine: encoder + expression de-chunk (M4)":
       if o.msg.data1 == cc_num and o.msg.data2 == 0'u8: inc downs
     check downs == 1
 
+  test "continuous expression over a range (heel to toe), either way round":
+    eng.config.expression[0].mode = EXP_CONTINUOUS
+    eng.config.expression[0].min = 20
+    eng.config.expression[0].max = 100
+    eng.pending.set_len(0)
+    for raw in [64, 0, 127]: eng.expression_input(0, raw)
+    check eng.pending.map_it(int(it.msg.data2)) == @[60, 20, 100]
+    eng.config.expression[0].min = 127
+    eng.config.expression[0].max = 0
+    eng.pending.set_len(0)
+    for raw in [0, 127]: eng.expression_input(0, raw)
+    check eng.pending.map_it(int(it.msg.data2)) == @[127, 0]
+    check scaled(64, 20, 100) == 60 and scaled(1, 0, 10) == 0 and scaled(7, 0, 10) == 1
+
   test "continuous expression sends on change, coalescing sub-deadband jitter":
     eng.config.expression[0].mode = EXP_CONTINUOUS
-    eng.pending.setLen(0)
+    eng.pending.set_len(0)
     eng.expression_input(0, 40)  # send
     eng.expression_input(0, 40)  # no change
     eng.expression_input(0, 41)  # within the deadband (<2) -> suppressed
@@ -175,7 +246,7 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     let back = load_system(s)
     check back.name == "Clovis"
     check back.thru_usb
-    check back.default_channel == 1
+    check "default_channel" notin s                 # every control has its own channel
 
   test "controls round-trip preserves a switch":
     let c = clovis_comet()
@@ -183,64 +254,41 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     var c2 = default_config()
     load_controls(txt, c2)
     check c2.switches.len == 10
-    check c2.switches[0].name == "VERB"
+    check c2.switches[0].label == "VERB"
     check c2.switches[0].cc == 1'u8
-    check c2.switches[7].name == "GTR"
+    check c2.switches[7].label == "GTR"
 
   test "palette round-trips as RRGGBB":
     let c = clovis_comet()
     let txt = palette_to_json(c.palette)
+    check txt.starts_with("""{"colors":["FF2000","0030FF",""")
     let p2 = load_palette(txt)
-    check p2.count == c.palette.count
-    check p2.resolve(1).to_hex == c.palette.resolve(1).to_hex
+    check p2 == c.palette
 
-  test "legacy palette (bare RRGGBB strings) migrates to base hue + brightness":
-    # Configs saved before the brightness split store each entry as a plain hex
-    # string. Loading one must split it so the LED stays the same but the hex is
-    # the full-brightness hue.
-    let p = load_palette("""{"colors":["FF0000","330000","000000"]}""")
-    check p.count == 3
-    check p.base_of(1) == parse_hex("FF0000") and p.level_of(1) == 10     # full
-    check p.base_of(2) == parse_hex("FF0000") and p.level_of(2) == 4      # dim red -> red @ level 4
-    check p.level_of(3) == 0                                             # black -> off level
-    check int(p.resolve(2).r) in 30 .. 51 and p.resolve(2).g == 0        # still a dim red
+  test "a switch unlit: the rig's brightness, off, its own, or another colour":
+    var s = default_switch(1)
+    s.color = 3
+    check s.lit_shade == shade(3, 100)
+    check s.unlit_shade(10) == shade(3, 10)       # the rig's
+    check s.unlit_shade(25) == shade(3, 25)
+    s.unlit_level = 0
+    check s.unlit_shade(10).dark                  # off
+    s.unlit_level = 40; s.unlit_color = 6; s.lit_level = 70
+    check s.unlit_shade(10) == shade(6, 40) and s.lit_shade == shade(3, 70)
 
-  test "baked color splits into base hue + a 0..10 brightness level":
-    let e = baked(parse_hex("330000"))
-    check e.base == Color(r: 0xff, g: 0, b: 0)
-    check e.level == 4                                   # nearest 0..10 level
-    check baked(parse_hex("FF0000")).level == 10         # full stays full
-    check baked(parse_hex("040400")).level == 1          # near-black tell-tale -> level 1
-    check baked(OFF).level == 0                          # pure black -> off
-
-  test "brightness level is a gamma-2 ramp; level 1 = the old 1% dim":
-    check level_pct(0) == 0
-    check level_pct(1) == 1      # "1 means what it currently did" (base * 1%)
-    check level_pct(10) == 100   # full base
-    check level_pct(5) == 25
-
-  test "swatch ramp: 0=black+hue outline, dim stays colored, 9 and 10 differ":
+  test "swatches show the hue; the screen keeps a faint colour visibly coloured":
     let red = Color(r: 0xff, g: 0, b: 0)
     var p: Palette
-    check p.append(entry(red, 0))    # 1: colored but off
-    check p.append(entry(red, 3))    # 2: dim
-    check p.append(entry(red, 9))    # 3: near-full
-    check p.append(entry(red, 10))   # 4: full
-    check p.append(entry(OFF))       # 5: empty slot
-    # level 0: full black fill, but the hue is kept in the outline
-    check p.swatch_color(1) == OFF
-    check p.swatch_edge(1) == red
-    # dim swatch is clearly RED (red dominant, well above black) ...
-    check p.swatch_color(2).r >= 100 and p.swatch_color(2).g == 0 and p.swatch_color(2).b == 0
-    # ... and level 9 is clearly lighter than 3 but still below the full level 10
-    check p.swatch_color(3).r > p.swatch_color(2).r
-    check p.swatch_color(3).r < p.swatch_color(4).r
-    check p.swatch_color(4) == red            # level 10 = full vivid hue
-    # a black entry (#000000) renders as true black with a grey outline ring
-    check p.swatch_color(5) == OFF
-    check p.swatch_edge(5) == SWATCH_OFF_EDGE
-    # LED path unchanged: base scaled by the level's gamma percent (3 -> 9%)
-    check p.resolve(2).r == 255 * 9 div 100 and p.resolve(2).g == 0
+    check p.append(red)
+    check p.append(OFF)                       # a black slot
+    check p.swatch_color(1) == red and p.swatch_edge(1) == red
+    check p.swatch_color(2) == OFF and p.swatch_edge(2) == SWATCH_OFF_EDGE
+    check p.swatch_color(3) == SWATCH_OFF_BG  # past the end
+    let faint = p.screen_of(shade(1, 1))
+    check faint.r >= 60 and faint.g == 0       # well above black, still red
+    check p.screen_of(shade(1, 50)).r > faint.r
+    check p.screen_of(shade(1, 90)).r < 255 and p.screen_of(shade(1)) == red
+    check p.screen_of(shade(1, 0)) == OFF
 
   test "LED gamma correction pulls mid channels down, pins 0 and 255":
     # #00FF6B: blue 107 (42% linear) was driving the WS2812 far too bright; gamma
@@ -256,25 +304,21 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     let grey = led_correct(Color(r: 0x80, g: 0x80, b: 0x80))
     check grey.r == grey.g and grey.g == grey.b
 
-  test "resolve_led keeps low brightness levels visible (no gamma crush)":
-    var p: Palette
-    check p.append(entry(Color(r: 0, g: 0xFF, b: 0x6B), 3))   # teal at level 3
-    check p.append(entry(Color(r: 0, g: 0xFF, b: 0), 10))     # full green
-    # level 3 of a bright hue must stay clearly lit (was crushed to ~0 before)
-    check int(p.resolve_led(1).g) >= 15
-    # full level = full channel (gamma pins 255)
-    check p.resolve_led(2).g == 0xFF
+  test "a low brightness stays visible on the LED (no gamma crush)":
+    let teal = Color(r: 0, g: 0xFF, b: 0x6B)
+    check int(led_of(teal, 9).g) >= 15         # 9% of a bright hue stays clearly lit
+    check led_of(Color(r: 0, g: 0xFF, b: 0), 100).g == 0xFF
 
   test "swatch blue-lift brightens mid blue (display only; LED untouched)":
     let teal = Color(r: 0, g: 0xFF, b: 0x6B)   # 107 of blue
     var p: Palette
-    check p.append(entry(teal, 10))            # full brightness
+    check p.append(teal)
     let s = p.swatch_color(1)
     check s.g == 0xFF
     check int(s.b) > 0x6B and int(s.b) < 255   # blue lifted up off the panel's weak zone
     check p.swatch_edge(1).b == s.b            # outline lifted the same way
-    # LED output is the true stored teal, unlifted
-    check p.resolve(1) == teal
+    # the stored teal is unlifted
+    check p.hue(1) == teal
 
   test "garbage config falls back to defaults, never raises":
     let s = load_system("{ not valid json ")
@@ -311,17 +355,24 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check ui.poll_hold(cfg, 1000)           # fires at 1s
     check ui.screen == SC_SETUP
 
-  test "navigate into Display and toggle show_state":
+  test "Display: the home screen's parts (switches, status, MIDI log)":
     ui.push(SC_DISPLAY)
-    # select "Show state" (index 2) and click
-    ui.sel = 2
-    let before = cfg.system.show_state
+    let its = ui.items(cfg)
+    check its[0].label == "Switches" and its[1].label == "Status" and its[2].label == "MIDI log"
+    ui.sel = 0                               # Switches: a toggle
+    let before = cfg.system.switches
     ui.click(cfg)
-    check cfg.system.show_state != before
+    check cfg.system.switches != before
+    ui.sel = 1                               # Status: always <-> on change
+    check its[1].value == "always"
+    ui.click(cfg)
+    ui.rotate(cfg, 1)
+    check cfg.system.status == SS_CHANGES
+    check ui.items(cfg)[1].value == "when it changes"
 
   test "value-edit a switch CC via rotate":
     ui.open_switch_editor(0)
-    # items: Name, Mode, Channel, CC, Feedback, On color, Off color
+    # items: Label, Mode, Channel, CC, Feedback, On color, Off color
     ui.sel = 3  # CC
     ui.click(cfg)              # enter value-edit
     check ui.editing
@@ -400,8 +451,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
 
   test "extra-message editor: disabled by default, type cycle creates/clears":
     ui.open_switch_editor(0)
-    # switch items: Name, Mode, Channel, CC, Extra message, Feedback, On/Off color
-    ui.sel = 4                         # "Extra message"
+    # switch items: Label, Mode, Channel, CC, On value, Off value, Extra message, Feedback, On/Off color
+    ui.sel = 6                         # "Extra message"
     ui.click(cfg)                      # open the editor
     check ui.screen == SC_CUSTOM
     # starts disabled: only the Type row, no extra message stored
@@ -425,12 +476,12 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.switches[0].on_messages.len == 0
 
   test "CC Channel disabled hides the CC row and relabels the message":
-    cfg.switches[0].channel = explicit_channel(16)
+    cfg.switches[0].channel = 16
     cfg.switches[0].cc_enabled = true
     ui.open_switch_editor(0)
-    # items: Name, Mode, CC Channel(2), CC(3), Extra message(4), ...
+    # items: Label, Mode, CC Channel(2), CC(3), On value, Off value, Extra message(6), ...
     check ui.items(cfg)[2].label == "CC Channel"
-    check ui.items(cfg)[4].label == "Extra message"
+    check ui.items(cfg)[6].label == "Extra message"
     ui.sel = 2                         # CC Channel
     ui.click(cfg)                      # enter edit
     ui.rotate(cfg, 1)                  # ch16 -> disabled
@@ -442,8 +493,103 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     # re-enable with a down-tick: disabled -> ch16
     ui.sel = 2; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
     check cfg.switches[0].cc_enabled
-    check int(cfg.switches[0].channel.channel) == 16
-    check ui.items(cfg)[4].label == "Extra message"
+    check int(cfg.switches[0].channel) == 16
+    check ui.items(cfg)[6].label == "Extra message"
+
+  test "a label: up to the board's characters, empty shows the number":
+    cfg.switches[0].label = ""
+    ui.open_switch_editor(0)
+    check ui.items(cfg)[0].value == "none"
+    ui.sel = 0                         # Label
+    ui.click(cfg)
+    check ui.screen == SC_KEYBOARD and ui.kbd.label
+    for k in ["D", "R", "V", "X", "Y"]:
+      ui.kbd.sel = ui.kbd_keys().find(k)
+      ui.click(cfg)
+    ui.kbd.sel = ui.kbd_keys().find("DONE")
+    ui.click(cfg)
+    check cfg.switches[0].label == "DRVX"          # the board's 4 characters
+    check ui.items(cfg)[0].value == "DRVX"
+    var wide = Ui.init(label_chars = 6)            # a board that fits more
+    cfg.switches[1].label = ""
+    wide.open_switch_editor(1)
+    wide.sel = 0
+    wide.click(cfg)
+    for k in ["D", "R", "V", "X", "Y", "Z", "Q"]:
+      wide.kbd.sel = wide.kbd_keys().find(k)
+      wide.click(cfg)
+    wide.kbd.sel = wide.kbd_keys().find("DONE")
+    wide.click(cfg)
+    check cfg.switches[1].label == "DRVXYZ"
+
+  test "an advanced switch shows only its label and Make standard":
+    cfg.switches[2].advanced = true
+    cfg.switches[2].label = "SCN"
+    ui.open_switch_editor(2)
+    let its = ui.items(cfg)
+    check its.len == 4                 # Label, two notes, Make standard
+    check its[^1].act == AC_MAKE_STANDARD
+    for it in its: check it.act != AC_SW_MODE
+    ui.sel = 3
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM
+    ui.confirm_sel = 1                 # No: nothing changes
+    ui.click(cfg)
+    check cfg.switches[2].advanced
+    ui.sel = 3; ui.click(cfg)
+    ui.confirm_sel = 0                 # Yes
+    ui.click(cfg)
+    check not cfg.switches[2].advanced
+    check cfg.switches[2].label == "SCN"
+    check cfg.switches[2].send_mode == SEND_MOMENTARY
+    check ui.items(cfg).len > 4        # the full settings again
+
+  test "a standard switch a rules program uses says who":
+    cfg.switches[2].label = "BOTH"
+    cfg.switches[3].label = ""         # no label: its number
+    ui.bridged = 0b10
+    ui.links[1] = 0b100 or (1'u32 shl LinkEncoder) or 0b1000
+    ui.open_switch_editor(1)
+    check ui.items(cfg)[1].label == "Used by BOTH, Footswitch 4, Encoder"   # by label, else by number
+    ui.links[1] = 0                    # only a global MIDI handler
+    check ui.items(cfg)[1].label == "Used by a MIDI rule"
+    ui.open_switch_editor(0)
+    check ui.items(cfg)[1].label == "Mode"
+
+  test "disabling a switch an advanced one uses asks first, and No undoes it":
+    cfg.switches[3].label = "MIR"
+    ui.bridged = 0b1
+    ui.links[0] = 0b1000
+    ui.open_switch_editor(0)
+    cfg.switches[0].send_mode = SEND_TOGGLE
+    ui.sel = 2                         # Mode (under the "Used by" note)
+    ui.click(cfg)
+    ui.rotate(cfg, 1)                  # toggle -> pad
+    ui.rotate(cfg, 1)                  # -> disabled
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM
+    check ui.confirm.msg == "Keep it disabled?"
+    check ui.confirm.detail.starts_with("MIR uses this switch")
+    ui.confirm_sel = 1                 # No
+    ui.click(cfg)
+    check cfg.switches[0].send_mode == SEND_TOGGLE
+    ui.sel = 2; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)   # toggle -> pad, Yes
+    check ui.screen == SC_CONFIRM
+    ui.click(cfg)
+    check cfg.switches[0].send_mode == SEND_PAD
+    ui.bridged = 0                     # nobody uses switch 2: no question
+    ui.open_switch_editor(1)
+    ui.sel = 1; ui.click(cfg); ui.rotate(cfg, -1); ui.click(cfg)
+    check ui.screen == SC_EDIT
+
+  test "Make standard names the controls that depend on it":
+    cfg.switches[2].advanced = true
+    cfg.switches[4].label = "MIR"
+    ui.links[2] = 0b10000
+    ui.open_switch_editor(2)
+    ui.sel = 3; ui.click(cfg)
+    check ui.screen == SC_CONFIRM
+    check "MIR depends on it" in ui.confirm.detail
 
   test "boot message editor (System) edits system.boot_message":
     # cfg starts as Clovis -> boot message is the CC119 ping
@@ -491,20 +637,71 @@ suite "config persistence (SPEC §3)":
   test "blob round-trips system + controls + palette":
     var c = clovis_comet()
     c.system.brightness = 35
-    c.system.show_state = false
-    c.system.encoder_use = EU_LOG
+    c.system.switches = false
+    c.system.status = SS_CHANGES
+    c.system.encoder_use = EU_PAGE
     c.switches[0].cc = 99
-    c.switches[2].name = "ZAP"
-    c.palette.entries[3] = entry(parse_hex("123456"), 7)
+    c.switches[2].label = "ZAP"
+    c.palette.colors[3] = parse_hex("123456")
+    c.system.unlit_level = 25
+    c.switches[1].unlit_level = 0
+    c.switches[2].unlit_color = 5
+    c.switches[2].lit_level = 60
     var back = default_config()
     load_config_blob(config_blob(c), back)
     check back.system.brightness == 35
-    check back.system.show_state == false
-    check back.system.encoder_use == EU_LOG
+    check back.system.switches == false
+    check back.system.status == SS_CHANGES
+    check back.system.encoder_use == EU_PAGE
     check back.switches[0].cc == 99
-    check back.switches[2].name == "ZAP"
-    check back.palette.entries[3].base == parse_hex("123456")
-    check back.palette.entries[3].level == 7        # base hue + brightness level both survive
+    check back.switches[2].label == "ZAP"
+    check back.palette == c.palette
+    check back.system.unlit_level == 25
+    check back.switches == c.switches               # colours, lit and unlit
+
+  test "advanced controls, labels and the advanced source round-trip":
+    var c = default_config()
+    c.switches[0].label = "DRV"
+    c.switches[2].advanced = true
+    c.switches[2].label = "SCN"
+    c.switches[2].cc = 77                  # not kept: an advanced switch's rest is unused
+    c.encoder.advanced = true
+    c.expression[1].advanced = true
+    c.advanced_src = "\x00{\"controls\":[]}\xFF\x00binary"
+    let blob = config_blob(c)
+    check config_blob_valid(blob)
+    var back = default_config()
+    load_config_blob(blob, back)
+    check back.switches[0].label == "DRV"
+    check not back.switches[0].advanced
+    check back.switches[2].advanced
+    check back.switches[2].label == "SCN"
+    check back.switches[2].cc == default_config().switches[2].cc
+    check back.encoder.advanced and back.expression[1].advanced
+    check not back.expression[0].advanced
+    check back.advanced_src == c.advanced_src
+
+  test "a config without the advanced source loads with none":
+    var c = default_config()
+    var back = default_config()
+    back.advanced_src = "stale"
+    load_config_blob(config_blob(c), back)
+    check back.advanced_src == ""
+    check config_blob_valid(config_blob(c))
+    check not config_blob_valid(config_blob(c) & "0002{}0002{}")   # too many sections
+
+  test "the engine leaves advanced controls alone":
+    var c = default_config()
+    c.switches[0].advanced = true
+    c.encoder.advanced = true
+    var e = Engine.init(c, STD10)
+    check e.sw[0].led == 0
+    e.switch_edge(0, true)
+    e.encoder_rotate(1)
+    e.encoder_push(true)
+    check e.pending.len == 0
+    e.switch_edge(1, true)
+    check e.pending.len == 1
 
   test "flash save/load round-trips through the HAL":
     var hal = Hal.init(STD10)
@@ -512,12 +709,12 @@ suite "config persistence (SPEC §3)":
     check hal.flash_load() == ""          # empty flash => preset fallback
     var c = clovis_comet()
     c.system.brightness = 22
-    c.switches[1].name = "ZAP"
+    c.switches[1].label = "ZAP"
     hal.flash_save(config_blob(c))
     var back = default_config()
     load_config_blob(hal.flash_load(), back)
     check back.system.brightness == 22
-    check back.switches[1].name == "ZAP"
+    check back.switches[1].label == "ZAP"
     hal.flash_clear()                     # don't leak into other tests
 
 suite "hardware probe (SPEC §12b)":
@@ -695,13 +892,13 @@ suite "log MIDI setting":
     s.log_midi = LM_IN
     check load_system(system_to_json(s)).log_midi == LM_IN
 
-  test "Display row cycles incoming -> outgoing -> both -> none":
+  test "Display row cycles received -> sent -> sent and received -> off":
     var cfg = default_config()
     var ui = Ui.init()
     ui.push(SC_DISPLAY)
     let its = ui.items(cfg)
-    check its[1].label == "Log MIDI" and its[1].value == "both"
-    ui.sel = 1
+    check its[2].label == "MIDI log" and its[2].value == "sent and received"
+    ui.sel = 2
     ui.click(cfg)
     ui.rotate(cfg, 1)
     check cfg.system.log_midi == LM_NONE
@@ -759,7 +956,7 @@ suite "log scroll acceleration":
     check got[0 ..< 8] == @[1, 1, 1, 1, 1, 1, 1, 1]
     check got[8 ..< 16] == @[2, 2, 2, 2, 2, 2, 2, 2]
     check got[16 ..< 24] == @[4, 4, 4, 4, 4, 4, 4, 4]
-    check got[24 .. ^1].allIt(it == 12)
+    check got[24 .. ^1].all_it(it == 12)
 
   test "a pause or a reversal drops back to one line":
     var ui = Ui.init()
@@ -779,7 +976,7 @@ suite "gear presets keep the player's settings":
     cfg.system.log_midi = LM_IN
     cfg.system.thru_usb = true
     apply_preset(cfg, PRESET_CLOVIS_COMET)
-    check cfg.switches[0].name == "VERB"                 # the rig changed
+    check cfg.switches[0].label == "VERB"                # the rig changed
     check cfg.system.name == "Clovis"
     check cfg.system.boot_message.len == 1
     check cfg.system.brightness == 35                    # prefs kept
@@ -787,3 +984,277 @@ suite "gear presets keep the player's settings":
     check cfg.system.encoder_use == EU_MIDI
     check cfg.system.log_midi == LM_IN
     check cfg.system.thru_usb
+
+suite "the large status":
+  test "one line if it fits; else the page, then the groups, apart at the separators":
+    let w = proc (s: string): int = 15 * s.len         # 15 px a character
+    check status_lines("Main\nVerse", 225, w) == "Main / Verse"
+    check status_lines("Effects\nChorus", 225, w) == "Effects\nChorus"
+    check status_lines("Effects\nVerse / Solo / Outro", 225, w) == "Effects\nVerse / Solo\nOutro"
+    check status_lines("Verse / Chorus / Solo", 225, w) == "Verse / Chorus\nSolo"
+    check status_lines("Delay Mix 64", 225, w) == "Delay Mix 64"
+
+suite "set on the pedal, read into the editor, sent back unchanged":
+  ## Each menu action, then `merge` (pedal -> document) and `split` (document
+  ## -> pedal): the same controls, nothing advanced, and nothing in a
+  ## control's `pedal` field but what the editor can't model yet.
+  proc row_of(ui: Ui, cfg: Config, act: ItemAct): int =
+    for i, it in ui.items(cfg):
+      if it.act == act: return i
+    -1
+
+  proc set_row(ui: var Ui, cfg: var Config, act: ItemAct, steps: int) =
+    let i = ui.row_of(cfg, act)
+    check i >= 0
+    if i < 0: return
+    ui.sel = i
+    ui.click(cfg)
+    for _ in 1 .. abs(steps): ui.rotate(cfg, (if steps < 0: -1 else: 1))
+    if ui.editing: ui.click(cfg)
+    if ui.screen == SC_CONFIRM: ui.click(cfg)          # Yes
+
+  proc pedal_keys(doc: JsonNode): seq[string] =
+    for c in std_json.items(doc["controls"]):
+      if std_json.has_key(c, "pedal"):
+        for k, _ in std_json.pairs(c["pedal"]):
+          result.add std_json.get_str(c["kind"]) & " " & k
+
+  proc round_trips(cfg: Config, allowed: openArray[string] = []): bool =
+    let ctl = controls_to_json(cfg)
+    let sys = std_json.parse_json(system_to_json(cfg.system))
+    let doc = document.merge(ctl, nil, sys).doc
+    let sp = document.split(doc, std_json.parse_json(ctl))
+    var back = cfg
+    load_controls(sp.controls, back)
+    back.system = load_system(std_json.`$`(document.system_for(sys, doc, sp)))
+    result = controls_to_json(back) == ctl and sp.advanced.len == 0 and
+             back.system.boot_message == load_system(system_to_json(cfg.system)).boot_message and
+             back.system.unlit_level == cfg.system.unlit_level
+    for k in doc.pedal_keys:
+      if k notin allowed: result = false
+    if not result:
+      echo "  ", ctl, "\n  ", controls_to_json(back), "\n  ", sp.advanced, " ", doc.pedal_keys
+
+  setup:
+    var cfg = clovis_comet()
+    var ui = Ui.init()
+
+  test "the shipped presets":
+    check round_trips(cfg)
+    check round_trips(default_config())
+
+  test "a switch: mode, CC channel, CC, on and off values":
+    ui.open_switch_editor(0)
+    for _ in 1 .. 3:                                     # toggle, momentary, ... (pad: its own)
+      ui.set_row(cfg, AC_SW_MODE, 1)
+      if cfg.switches[0].send_mode != SEND_PAD:
+        check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_MODE, 1)
+    check cfg.switches[0].send_mode == SEND_TOGGLE
+    ui.set_row(cfg, AC_SW_CHANNEL, 3)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_CC, 5)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_ON_VALUE, -27)
+    ui.set_row(cfg, AC_SW_OFF_VALUE, 9)
+    check cfg.switches[0].on_value == 100 and cfg.switches[0].off_value == 9
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_CHANNEL, 16 - int(cfg.switches[0].channel) + 1)   # off
+    check not cfg.switches[0].cc_enabled
+    check round_trips(cfg)
+
+  test "a switch in pad mode keeps its pad in `pedal` (until 30)":
+    cfg.switches[0].send_mode = SEND_PAD
+    cfg.switches[0].pad = pad_addr(true, 3)
+    check round_trips(cfg, ["switch send_mode", "switch channel", "switch pad"])
+
+  test "a switch's feedback: auto, MIDI, off":
+    ui.open_switch_editor(1)
+    for _ in 1 .. 3:
+      ui.set_row(cfg, AC_SW_FEEDBACK, 1)
+      check round_trips(cfg)
+    cfg.switches[1].color = 6
+    check round_trips(cfg)
+
+  test "a switch's colour, lit and unlit":
+    ui.open_switch_editor(0)
+    check ui.row_of(cfg, AC_SW_UNLIT_COLOR) >= 0
+    ui.sel = ui.row_of(cfg, AC_SW_COLOR)
+    ui.click(cfg)
+    check ui.screen == SC_COLOR_PICK
+    ui.rotate(cfg, 3)
+    ui.click(cfg)
+    check cfg.switches[0].color == 6                # VERB was 3
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_LIT, -2)
+    check cfg.switches[0].lit_level == 80
+    check round_trips(cfg)
+    check cfg.switches[0].unlit_level == -1          # the rig's
+    ui.set_row(cfg, AC_SW_UNLIT, 1)
+    check cfg.switches[0].unlit_level == 0           # off
+    check ui.row_of(cfg, AC_SW_UNLIT_COLOR) < 0      # (no colour when it's off)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_UNLIT, 6)
+    check cfg.switches[0].unlit_level == 15
+    check round_trips(cfg)
+    ui.sel = ui.row_of(cfg, AC_SW_UNLIT_COLOR)
+    ui.click(cfg)
+    ui.rotate(cfg, -2)
+    ui.click(cfg)
+    check cfg.switches[0].unlit_color == 4
+    check round_trips(cfg)
+    ui.sel = ui.row_of(cfg, AC_SW_UNLIT_COLOR)      # picking its own colour: the same again
+    ui.click(cfg)
+    ui.rotate(cfg, 2)
+    ui.click(cfg)
+    check cfg.switches[0].unlit_color == 0
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_UNLIT, -7)                 # back down past off: the rig's
+    check cfg.switches[0].unlit_level == -1
+    check round_trips(cfg)
+    ui.open_switch_editor(4)                         # SEL: orange lit, blue unlit
+    check cfg.switches[4].unlit_color == 2 and cfg.switches[4].unlit_level == 100
+    check round_trips(cfg)
+
+  test "the rig's unlit brightness (Display)":
+    check cfg.system.unlit_level == 1                # the Clovis's faint tell-tales
+    ui.push(SC_DISPLAY)
+    ui.set_row(cfg, AC_DISP_UNLIT, -1)
+    check cfg.system.unlit_level == 0
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_DISP_UNLIT, 5)
+    check cfg.system.unlit_level == 10
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_DISP_UNLIT, 3)
+    check cfg.system.unlit_level == 25
+    check round_trips(cfg)
+    check round_trips(default_config())
+
+  test "a switch's custom message, with its CC on and off":
+    ui.open_switch_editor(2)
+    let at = ui.row_of(cfg, AC_SW_CUSTOM)
+    ui.sel = at
+    ui.click(cfg)
+    check ui.screen == SC_CUSTOM
+    for _ in 1 .. 3:                                     # CC, Program, Note
+      ui.set_row(cfg, AC_CU_TYPE, 1)
+      check round_trips(cfg)
+    ui.set_row(cfg, AC_CU_CHANNEL, 4)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_CU_NUM, 7)
+    ui.set_row(cfg, AC_CU_VAL, -20)
+    check round_trips(cfg)
+    ui.pop()
+    ui.set_row(cfg, AC_SW_CHANNEL, 17)                   # all the way round: off
+    check round_trips(cfg)
+    cfg.switches[2].on_messages.add program_change(3, 9)  # a rig's longer list
+    check round_trips(cfg)
+
+  test "the encoder: mode, channel, CC, range, start, feedback":
+    cfg.system.encoder_use = EU_MIDI           # turning it sends its CC (on channel 1, as a jack's does)
+    check round_trips(cfg)
+    ui.open_encoder_editor()
+    for (act, n) in [(AC_EN_CHANNEL, 2), (AC_EN_CC, 3), (AC_EN_MIN, 4), (AC_EN_MAX, -5),
+                     (AC_EN_INIT, 2), (AC_EN_FEEDBACK, 1), (AC_EN_MODE, 1)]:
+      ui.set_row(cfg, act, n)
+      check round_trips(cfg)
+
+  test "the push: momentary, toggle, disabled; its CC and feedback":
+    ui.open_push_editor()
+    ui.set_row(cfg, AC_PU_CC, 3)
+    check round_trips(cfg)
+    for _ in 1 .. 3:
+      ui.set_row(cfg, AC_PU_MODE, 1)
+      check round_trips(cfg)
+      if cfg.push.send_mode == PUSH_TOGGLE:
+        ui.set_row(cfg, AC_PU_FEEDBACK, 1)
+        check round_trips(cfg)
+
+  test "an expression pedal: mode, channel, CC, feedback":
+    ui.open_exp_editor(0)
+    ui.set_row(cfg, AC_EX_CHANNEL, 5)
+    ui.set_row(cfg, AC_EX_CC, 2)
+    check round_trips(cfg)
+    for _ in 1 .. 3:
+      ui.set_row(cfg, AC_EX_MODE, 1)
+      check round_trips(cfg)
+      if cfg.expression[0].mode == EXP_TOGGLE:
+        ui.set_row(cfg, AC_EX_FEEDBACK, 1)
+        check round_trips(cfg)
+
+  test "an expression pedal's heel and toe":
+    ui.open_exp_editor(0)
+    check cfg.expression[0].mode == EXP_CONTINUOUS
+    ui.set_row(cfg, AC_EX_HEEL, 20)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EX_TOE, -27)
+    check cfg.expression[0].min == 20 and cfg.expression[0].max == 100
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EX_HEEL, 107)                   # either way round
+    check cfg.expression[0].min == 127
+    check round_trips(cfg)
+
+  test "Sends to: USB, MIDI or both, on every control":
+    cfg.system.encoder_use = EU_MIDI
+    ui.open_switch_editor(0)
+    for _ in 1 .. 3:
+      ui.set_row(cfg, AC_SW_OUTPUT, 1)
+      check round_trips(cfg)
+    ui.set_row(cfg, AC_SW_OUTPUT, 1)
+    check cfg.switches[0].output == OUT_USB
+    ui.open_switch_editor(1)
+    ui.set_row(cfg, AC_SW_OUTPUT, 2)                  # another switch on the same channel, elsewhere
+    check cfg.switches[1].output == OUT_DIN
+    check round_trips(cfg)
+    ui.open_encoder_editor()
+    ui.set_row(cfg, AC_EN_OUTPUT, 1)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EN_MODE, 1)                    # relative
+    check round_trips(cfg)
+    ui.open_push_editor()
+    ui.set_row(cfg, AC_PU_OUTPUT, 2)
+    check round_trips(cfg)
+    ui.open_exp_editor(0)
+    ui.set_row(cfg, AC_EX_OUTPUT, 1)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EX_MODE, 1)
+    check round_trips(cfg)
+
+  test "the encoder's start, and relative mode, leave nothing in `pedal`":
+    cfg.system.encoder_use = EU_MIDI
+    ui.open_encoder_editor()
+    ui.set_row(cfg, AC_EN_INIT, -20)
+    let doc = document.merge(controls_to_json(cfg), nil,
+                             std_json.parse_json(system_to_json(cfg.system))).doc
+    check std_json.`$`(doc["gear"]).contains("\"start\":{\"knobs\":{")    # the knob's start
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_EN_MODE, 1)
+    check cfg.encoder.mode == ENC_RELATIVE
+    check round_trips(cfg)
+
+  test "the boot message: set, changed, turned off":
+    check cfg.system.boot_message.len == 1               # the Clovis's Loopy resync
+    ui.push(SC_SYSTEM)
+    ui.sel = ui.row_of(cfg, AC_SYS_BOOTMSG)
+    ui.click(cfg)
+    check ui.screen == SC_CUSTOM
+    ui.set_row(cfg, AC_CU_NUM, -9)
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_CU_CHANNEL, -3)
+    ui.set_row(cfg, AC_CU_TYPE, 1)                       # program change
+    check cfg.system.boot_message[0].kind == MIDI_PROGRAM_CHANGE
+    check round_trips(cfg)
+    ui.set_row(cfg, AC_CU_TYPE, 1)                       # note
+    check round_trips(cfg)
+    while cfg.system.boot_message.len > 0: ui.set_row(cfg, AC_CU_TYPE, 1)
+    check round_trips(cfg)
+    check round_trips(default_config())
+
+suite "an advanced encoder's push":
+  test "holding it still opens setup":
+    var cfg = default_config()
+    cfg.encoder.advanced = true
+    var ui = Ui.init()
+    ui.begin_hold(1000)
+    check ui.poll_hold(cfg, 1000 + HOLD_MS.uint32)
+    check ui.screen == SC_SETUP

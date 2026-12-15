@@ -37,6 +37,8 @@ when defined(useLvgl):
       flush_cb*: pointer       ## void (*)(lv_disp_drv_t*, const lv_area_t*, lv_color_t*)
       draw_buf*: ptr LvDispDrawBuf
     LvAnim* {.importc: "lv_anim_t", header: "lvgl/lvgl.h".} = object
+    LvImgDsc* {.importc: "lv_img_dsc_t", header: "lvgl/lvgl.h".} = object
+      ## An image's header and pixels; only ever made by lv_img_buf_alloc.
 else:
   type
     LvColor* = object
@@ -49,6 +51,7 @@ else:
       flush_cb*: pointer
       draw_buf*: ptr LvDispDrawBuf
     LvAnim* = object
+    LvImgDsc* = object
 
 type
   LvObj* = distinct pointer
@@ -87,6 +90,7 @@ const
   LV_OBJ_FLAG_CLICKABLE* = 2'u32
   LV_OBJ_FLAG_SCROLLABLE* = 16'u32
   LV_STATE_CHECKED* = 0x0001'u16  ## lv_state_t: "on" for a switch/checkbox
+  LV_IMG_CF_ALPHA_8BIT* = 14'u8   ## lv_img_cf_t: one colour (the img_recolor style), 8-bit alpha
   # Built-in symbol glyphs (UTF-8; in the stock Montserrat fonts, not in our
   # ASCII-only bold ones).
   LV_SYMBOL_LEFT* = "\xEF\x81\x93"
@@ -162,7 +166,15 @@ proc lv_obj_set_style_arc_width*(obj: LvObj, value: int16, selector: uint32) {.l
 # --- widgets ----------------------------------------------------------------------
 
 proc lv_label_create*(parent: LvObj): LvObj {.lv.}
+proc lv_img_create*(parent: LvObj): LvObj {.lv.}
+proc lv_img_set_src*(obj: LvObj, src: pointer) {.lv.}
+proc lv_img_buf_alloc*(w, h: int16, cf: uint8): ptr LvImgDsc {.lv.}
+proc lv_img_buf_set_px_alpha*(dsc: ptr LvImgDsc, x, y: int16, opa: uint8) {.lv.}
+proc lv_obj_set_style_img_recolor*(obj: LvObj, value: LvColor, selector: uint32) {.lv.}
+proc lv_obj_set_style_img_recolor_opa*(obj: LvObj, value: uint8, selector: uint32) {.lv.}
 proc lv_label_set_text*(obj: LvObj, text: cstring) {.lv.}
+proc lv_txt_get_width*(txt: cstring, length: uint32, font: ptr LvFont, letter_space: int16,
+                       flag: uint8): int16 {.lv.}
 proc lv_label_set_long_mode*(obj: LvObj, mode: uint8) {.lv.}
 
 proc lv_arc_create*(parent: LvObj): LvObj {.lv.}

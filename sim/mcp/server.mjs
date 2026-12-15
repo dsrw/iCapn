@@ -40,9 +40,12 @@ const inst = { instance: z.string().optional().describe('Sim instance id (defaul
 server.registerTool('sim_boot', {
   title: 'Boot / reset sim',
   description: 'Cold-boot a fresh sim instance from the current uf2 (resets all state). Returns a screenshot of the home screen.',
-  inputSchema: { ...inst },
-}, async ({ instance = 'default' }) => {
-  const d = new IcapSimHeadless(); sims.set(instance, d);
+  inputSchema: {
+    ...inst,
+    dual: z.boolean().optional().describe('Emulate the second core too, so the firmware runs dual-core as on silicon (default: ICAP_SIM_DUAL, else off).'),
+  },
+}, async ({ instance = 'default', dual }) => {
+  const d = new IcapSimHeadless(undefined, { dual }); sims.set(instance, d);
   return shot(d, `booted instance "${instance}"`);
 });
 
@@ -133,6 +136,32 @@ server.registerTool('sim_wait', {
 }, async ({ ms, instance = 'default' }) => {
   const d = getSim(instance); d.idle(ms);
   return shot(d, `waited ${ms}ms (emulated)`);
+});
+
+server.registerTool('sim_midi', {
+  title: 'Send MIDI to the pedal',
+  description: 'Send MIDI into the pedal as if over USB: a CC, program change or note (channel 1-16), or raw bytes (SysEx too). A switch whose light follows MIDI follows a CC on its own CC number. Returns a screenshot and the MIDI the pedal sent since the last call.',
+  inputSchema: {
+    type: z.enum(['cc', 'pc', 'note_on', 'note_off', 'raw']).default('cc'),
+    channel: z.number().int().min(1).max(16).default(1),
+    number: z.number().int().min(0).max(127).optional().describe('CC number, program or note'),
+    value: z.number().int().min(0).max(127).default(127).describe('CC value or velocity'),
+    bytes: z.array(z.number().int().min(0).max(255)).optional().describe('for type raw'),
+    ...inst,
+  },
+}, async ({ type = 'cc', channel = 1, number = 0, value = 127, bytes = [], instance = 'default' }) => {
+  const d = getSim(instance), ch = channel - 1;
+  const msg = type === 'raw' ? bytes
+    : type === 'pc' ? [0xC0 | ch, number]
+    : type === 'note_on' ? [0x90 | ch, number, value]
+    : type === 'note_off' ? [0x80 | ch, number, value]
+    : [0xB0 | ch, number, value];
+  d.takeMidi();
+  const ok = d.sendMidi(msg);
+  d.idle(100);
+  const out = d.takeMidi().map((b) => b.toString(16).padStart(2, '0')).join(' ');
+  return shot(d, ok ? `sent ${msg.map((b) => b.toString(16).padStart(2, '0')).join(' ')}; the pedal sent: ${out || 'nothing'}`
+                    : 'this firmware image can\'t hear MIDI (no MIDI-in ring): rebuild it');
 });
 
 server.registerTool('sim_leds', {

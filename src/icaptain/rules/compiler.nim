@@ -1,0 +1,1022 @@
+## DSL tree (JSON, `dsl/schema.json`) -> compiled rules program
+## (`rules/program`). Host and browser only (it uses std/json); the pedal only
+## ever sees the bytes.
+##
+## Every expression gets a static type, so the program only carries ints:
+## a string literal becomes an enum index where it's compared with or assigned
+## to an enum, a colour where a colour is expected ("00FF00"), a scene index
+## where a scene is expected, and 127/0 for "on"/"off" in a MIDI value. A tree
+## the reference engine would only get right by comparing text (an enum
+## against a different enum, say) is a compile error instead.
+
+import std/[json, tables, strutils]
+import ./program
+from ../models/palette import pack_look
+
+export program
+
+type
+  CompileError* = object of CatchableError
+
+  TypeKind = enum T_ANY, T_BOOL, T_INT, T_ENUM, T_COLOR, T_STR, T_SCENE
+  Ty = object
+    kind: TypeKind
+    state: int     ## T_ENUM: the state whose values these are
+
+  Symbols* = object
+    ## Names for the host side (tests, the web UI); not in the program.
+    states*: seq[string]
+    state_types*: seq[StateType]
+    enum_values*: seq[seq[string]]
+    controls*: seq[string]
+    bindings*: seq[string]
+    timers*: seq[string]
+
+  Track = ref object
+    ## Who uses what, for the pedal's prompts: per control, the states its
+    ## code reads or sets, the states it sets, the other controls it reads
+    ## (bit per control) and the standard switches it reaches (bit per switch).
+    owner: int                    ## the control being compiled, -1: none
+    reads, writes: seq[seq[int]]
+    ctls, uses: seq[int]
+
+  Compiler = object
+    tree: JsonNode
+    track: Track
+    scene_states: seq[int]        ## what applying a scene may set
+    channel: int
+    state_ix: Table[string, int]
+    state_decl: seq[JsonNode]
+    binding_ix: Table[string, int]
+    group_ix: Table[string, int]
+    group_decl: seq[JsonNode]
+    scene_ix: Table[string, int]
+    snap_ix: Table[string, int]
+    timer_ix: Table[string, int]
+    control_ix: Table[string, int]
+    strings: seq[string]
+    string_ix: Table[string, int]
+    enum_names: seq[int]          ## per state: first name's string index
+    code: seq[int]
+    pending: seq[tuple[patch: int, body: JsonNode, owner: int]]   ## timer bodies to emit
+    advanced_switches: set[0 .. 255]   ## switch indices (1-based) this tree runs
+    bridge: int                   ## bit per standard switch reached (0-based)
+    syms: Symbols
+
+proc fail(msg: string) {.noreturn.} =
+  raise new_exception(CompileError, msg)
+
+proc ty(k: TypeKind, s = -1): Ty = Ty(kind: k, state: s)
+
+proc intern(c: var Compiler, s: string): int =
+  if s in c.string_ix: return c.string_ix[s]
+  result = c.strings.len
+  c.strings.add s
+  c.string_ix[s] = result
+
+proc emit(c: var Compiler, xs: varargs[int]): int {.discardable.} =
+  result = c.code.len
+  for x in xs: c.code.add x
+
+proc emit_op(c: var Compiler, op: Op, xs: varargs[int]): int {.discardable.} =
+  result = c.code.len
+  c.code.add ord(op)
+  for x in xs: c.code.add x
+
+proc push_int(c: var Compiler, v: int) =
+  if v >= -32768 and v <= 32767: c.emit_op(OP_PUSH, v)
+  else: c.emit_op(OP_PUSH_WIDE, (v shr 16) and 0xFFFF, v and 0xFFFF)
+
+proc enum_index(c: Compiler, s: int, name: string): int =
+  let vals = c.state_decl[s]{"values"}
+  if vals != nil:
+    for k in 0 ..< vals.len:
+      if vals[k].get_str == name: return k
+  -1
+
+proc state_ty(c: Compiler, s: int): Ty =
+  case c.state_decl[s]["type"].get_str
+  of "bool": ty(T_BOOL)
+  of "int": ty(T_INT)
+  else: ty(T_ENUM, s)
+
+proc state_of(c: Compiler, id: string, where: string): int =
+  if id notin c.state_ix: fail(where & ": unknown state '" & id & "'")
+  result = c.state_ix[id]
+  let t = c.track
+  if t.owner >= 0 and result notin t.reads[t.owner]: t.reads[t.owner].add result
+
+proc wrote(c: Compiler, s: int) =
+  ## The control being compiled sets state s (-1: nothing).
+  let t = c.track
+  if s >= 0 and t.owner >= 0:
+    if s notin t.writes[t.owner]: t.writes[t.owner].add s
+    if s notin t.reads[t.owner]: t.reads[t.owner].add s
+
+proc binding_state(c: Compiler, b: int): int =
+  let id = c.syms.bindings[b]
+  let st = c.tree["bindings"][id]{"state"}
+  if st == nil: -1 else: c.state_ix.get_or_default(st.get_str, -1)
+
+proc parse_color(s: string, where: string): int =
+  ## "RRGGBB" (full brightness) or "RRGGBB/NN" (at NN%): `palette.pack_look`.
+  var h = s
+  if h.starts_with("#"): h = h[1 .. ^1]
+  var level = 100
+  let slash = h.find('/')
+  if slash >= 0:
+    try: level = parse_int(h[slash + 1 .. ^1])
+    except ValueError: fail(where & ": colour '" & s & "' has no brightness after /")
+    if level notin 0 .. 100: fail(where & ": colour '" & s & "': brightness is 0..100")
+    h = h[0 ..< slash]
+  if h.len != 6: fail(where & ": colour '" & s & "' isn't RRGGBB")
+  let rgb = try: parse_hex_int(h) except ValueError: fail(where & ": colour '" & s & "' isn't hex")
+  pack_look(rgb, level)
+
+proc bridged(c: var Compiler, n: JsonNode, where: string): int =
+  ## A standard switch the program reaches through the bridge: its 0-based
+  ## index, after checking it's on the pedal and not one of this tree's own.
+  if n == nil or n.kind != JInt: fail(where & ": \"switch\" takes a switch number")
+  let k = n.get_int
+  if k < 1 or k > MaxBridged: fail(where & ": switch " & $k & " is out of range (1.." & $MaxBridged & ")")
+  if k in c.advanced_switches:
+    fail(where & ": switch " & $k & " is advanced: use its states instead")
+  c.bridge = c.bridge or (1 shl (k - 1))
+  if c.track.owner >= 0: c.track.uses[c.track.owner] = c.track.uses[c.track.owner] or (1 shl (k - 1))
+  k - 1
+
+# --- static types ----------------------------------------------------------------
+
+proc infer(c: Compiler, n: JsonNode): Ty =
+  ## An expression's type without context (string literals are T_STR).
+  case n.kind
+  of JBool: return ty(T_BOOL)
+  of JInt: return ty(T_INT)
+  of JString: return ty(T_STR)
+  of JObject: discard
+  else: return ty(T_ANY)
+  if n.has_key("get"):
+    if n["get"].get_str in c.state_ix: return c.state_ty(c.state_ix[n["get"].get_str])
+    return ty(T_ANY)
+  if n.has_key("ctl") or n.has_key("timer"): return ty(T_BOOL)
+  if n.has_key("switch"):
+    return (if n{"prop"}.get_str("on") == "value": ty(T_INT) else: ty(T_BOOL))
+  if n.has_key("group"):
+    let g = n["group"].get_str
+    if g in c.group_ix:
+      let s = c.group_decl[c.group_ix[g]]["state"].get_str
+      if s in c.state_ix: return ty(T_ENUM, c.state_ix[s])
+    return ty(T_ANY)
+  if n.has_key("input") or n.has_key("add") or n.has_key("sub") or n.has_key("scale"): return ty(T_INT)
+  for k in ["eq", "ne", "lt", "le", "gt", "ge", "and", "or", "not"]:
+    if n.has_key(k): return ty(T_BOOL)
+  if n.has_key("concat"): return ty(T_STR)
+  if n.has_key("cond"):
+    for arm in n["cond"]:
+      let t = c.infer(arm["then"])
+      if t.kind notin {T_ANY, T_STR}: return t
+    return ty(T_STR)
+  if n.has_key("match"):
+    for _, v in n["cases"].pairs:
+      let t = c.infer(v)
+      if t.kind notin {T_ANY, T_STR}: return t
+    return ty(T_STR)
+  ty(T_ANY)
+
+proc unify(a, b: Ty): Ty =
+  ## The more specific of two types (a literal string takes the other side's).
+  if a.kind in {T_ANY, T_STR}: return (if b.kind == T_ANY: a else: b)
+  if b.kind in {T_ANY, T_STR}: return a
+  a
+
+proc is_literal(n: JsonNode): bool = n.kind in {JBool, JInt, JString}
+
+# --- expressions -------------------------------------------------------------------
+
+proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty
+
+proc literal(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
+  case n.kind
+  of JBool:
+    c.push_int(ord(n.get_bool))
+    return (if want.kind in {T_ANY, T_STR}: ty(T_BOOL) else: want)
+  of JInt:
+    c.push_int(n.get_int)
+    return (if want.kind in {T_ANY, T_STR}: ty(T_INT) else: want)
+  of JString:
+    let s = n.get_str
+    case want.kind
+    of T_ENUM:
+      let k = c.enum_index(want.state, s)
+      if k < 0:
+        fail(where & ": '" & s & "' isn't a value of " & c.syms.states[want.state])
+      c.push_int(k)
+    of T_COLOR: c.push_int(parse_color(s, where))
+    of T_SCENE:
+      if s notin c.scene_ix: fail(where & ": unknown scene '" & s & "'")
+      c.push_int(c.scene_ix[s])
+    of T_BOOL:
+      case s
+      of "true", "on": c.push_int(1)
+      of "false", "off": c.push_int(0)
+      else: fail(where & ": '" & s & "' isn't a bool")
+    of T_INT:
+      case s
+      of "on": c.push_int(127)
+      of "off": c.push_int(0)
+      else:
+        try: c.push_int(parse_int(s))
+        except ValueError: fail(where & ": '" & s & "' isn't a number")
+    of T_STR, T_ANY:
+      c.push_int(c.intern(s))
+      return ty(T_STR)
+    return want
+  else: fail(where & ": unsupported literal")
+
+proc key_value(c: Compiler, key: string, t: Ty, where: string): int =
+  ## A match key as the value it's compared with.
+  case t.kind
+  of T_ENUM:
+    result = c.enum_index(t.state, key)
+    if result < 0: fail(where & ": case '" & key & "' isn't a value of " & c.syms.states[t.state])
+  of T_BOOL:
+    if key == "true": result = 1
+    elif key == "false": result = 0
+    else: fail(where & ": case '" & key & "' isn't true/false")
+  of T_INT:
+    try: result = parse_int(key)
+    except ValueError: fail(where & ": case '" & key & "' isn't a number")
+  else: fail(where & ": can't match on this value")
+
+proc to_text(c: var Compiler, t: Ty) =
+  ## Convert the value on top of the stack to text for a label.
+  case t.kind
+  of T_INT, T_COLOR: c.emit_op(OP_STR_INT)
+  of T_BOOL: c.emit_op(OP_STR_BOOL)
+  of T_ENUM: c.emit_op(OP_STR_ENUM, t.state)
+  else: discard
+
+proc patch(c: var Compiler, at, target: int) = c.code[at] = target
+
+proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
+  ## Emit code leaving the expression's value on the stack; returns its type.
+  if n.is_literal: return c.literal(n, want, where)
+  if n.kind != JObject: fail(where & ": bad expression")
+  if n.has_key("get"):
+    let s = c.state_of(n["get"].get_str, where)
+    c.emit_op(OP_GET, s)
+    return c.state_ty(s)
+  if n.has_key("ctl"):
+    let id = n["ctl"].get_str
+    if id notin c.control_ix: fail(where & ": unknown control '" & id & "'")
+    c.emit_op(if n{"prop"}.get_str == "held": OP_CTL_HELD else: OP_CTL_DOWN, c.control_ix[id])
+    if c.track.owner >= 0:
+      c.track.ctls[c.track.owner] = c.track.ctls[c.track.owner] or (1 shl c.control_ix[id])
+    return ty(T_BOOL)
+  if n.has_key("timer"):
+    let id = n["timer"].get_str
+    if id notin c.timer_ix: fail(where & ": timer '" & id & "' is never started")
+    c.emit_op(OP_TIMER, c.timer_ix[id])
+    return ty(T_BOOL)
+  if n.has_key("switch"):
+    let i = c.bridged(n["switch"], where)
+    case n{"prop"}.get_str("on")
+    of "on":
+      c.emit_op(OP_SW_ON, i)
+      return ty(T_BOOL)
+    of "value":
+      c.emit_op(OP_SW_VALUE, i)
+      return ty(T_INT)
+    else: fail(where & ": a switch's prop is \"on\" or \"value\"")
+  if n.has_key("group"):
+    let id = n["group"].get_str
+    if id notin c.group_ix: fail(where & ": unknown group '" & id & "'")
+    let s = c.state_of(c.group_decl[c.group_ix[id]]["state"].get_str, where)
+    c.emit_op(OP_GET, s)
+    return ty(T_ENUM, s)
+  if n.has_key("input"):
+    let k = case n["input"].get_str
+      of "position": IK_POSITION
+      of "value": IK_VALUE
+      of "rotate": IK_ROTATE
+      of "switch": IK_SWITCH
+      else: fail(where & ": unknown input")
+    c.emit_op(OP_INPUT, ord(k))
+    return ty(T_INT)
+  for (key, op) in [("eq", OP_EQ), ("ne", OP_NE)]:
+    if n.has_key(key):
+      let a = n[key][0]
+      let b = n[key][1]
+      let t = unify(c.infer(a), c.infer(b))
+      let ta = c.cexpr(a, t, where)
+      let tb = c.cexpr(b, t, where)
+      if ta.kind == T_ENUM and tb.kind == T_ENUM and ta.state != tb.state:
+        fail(where & ": comparing values of two different enums")
+      c.emit_op(op)
+      return ty(T_BOOL)
+  for (key, op) in [("lt", OP_LT), ("le", OP_LE), ("gt", OP_GT), ("ge", OP_GE),
+                    ("add", OP_ADD), ("sub", OP_SUB)]:
+    if n.has_key(key):
+      discard c.cexpr(n[key][0], ty(T_INT), where)
+      discard c.cexpr(n[key][1], ty(T_INT), where)
+      c.emit_op(op)
+      return (if key in ["add", "sub"]: ty(T_INT) else: ty(T_BOOL))
+  if n.has_key("scale"):
+    # [x, lo, hi]: x (0..127) over [lo, hi], rounded.
+    if n["scale"].kind != JArray or n["scale"].len != 3: fail(where & ": scale takes [x, lo, hi]")
+    for x in n["scale"]: discard c.cexpr(x, ty(T_INT), where)
+    c.emit_op(OP_SCALE)
+    return ty(T_INT)
+  for (key, op) in [("and", OP_AND), ("or", OP_OR)]:
+    if n.has_key(key):
+      for x in n[key]: discard c.cexpr(x, ty(T_BOOL), where)
+      c.emit_op(op, n[key].len)
+      return ty(T_BOOL)
+  if n.has_key("not"):
+    discard c.cexpr(n["not"], ty(T_BOOL), where)
+    c.emit_op(OP_NOT)
+    return ty(T_BOOL)
+  if n.has_key("concat"):
+    for x in n["concat"]:
+      let t = c.cexpr(x, ty(T_ANY), where)
+      c.to_text(t)
+    c.emit_op(OP_CONCAT, n["concat"].len)
+    return ty(T_STR)
+  if n.has_key("cond"):
+    let r = if want.kind != T_ANY: want else: c.infer(n)
+    var ends: seq[int]
+    for arm in n["cond"]:
+      discard c.cexpr(arm["when"], ty(T_BOOL), where)
+      let jz = c.emit_op(OP_JZ, 0) + 1
+      let t = c.cexpr(arm["then"], r, where)
+      if r.kind == T_STR: c.to_text(t)
+      ends.add c.emit_op(OP_JMP, 0) + 1
+      c.patch(jz, c.code.len)
+    if n.has_key("else"):
+      let t = c.cexpr(n["else"], r, where)
+      if r.kind == T_STR: c.to_text(t)
+    else:
+      c.push_int(if r.kind == T_STR: c.intern("") else: 0)
+    for e in ends: c.patch(e, c.code.len)
+    return r
+  if n.has_key("match"):
+    let r = if want.kind != T_ANY: want else: c.infer(n)
+    let tv = c.cexpr(n["match"], ty(T_ANY), where)
+    var ends: seq[int]
+    for key, v in n["cases"].pairs:
+      c.emit_op(OP_DUP)
+      c.push_int(c.key_value(key, tv, where))
+      c.emit_op(OP_EQ)
+      let jz = c.emit_op(OP_JZ, 0) + 1
+      c.emit_op(OP_POP)
+      let t = c.cexpr(v, r, where)
+      if r.kind == T_STR: c.to_text(t)
+      ends.add c.emit_op(OP_JMP, 0) + 1
+      c.patch(jz, c.code.len)
+    c.emit_op(OP_POP)
+    if n.has_key("else"):
+      let t = c.cexpr(n["else"], r, where)
+      if r.kind == T_STR: c.to_text(t)
+    else:
+      c.push_int(if r.kind == T_STR: c.intern("") else: 0)
+    for e in ends: c.patch(e, c.code.len)
+    return r
+  if n.has_key("script"): fail(where & ": the script escape hatch isn't supported")
+  fail(where & ": unknown expression " & $n)
+
+proc value_expr(c: var Compiler, n: JsonNode, where: string) =
+  ## A MIDI value/velocity: an int, "on"/"off", or an expression; absent = 0.
+  if n == nil: c.push_int(0)
+  else: discard c.cexpr(n, ty(T_INT), where)
+
+proc channel_of(c: Compiler, m: JsonNode): int =
+  ## A message's channel word: its channel (without one, the tree's
+  ## `device.default_channel`, settled here: the program always says the
+  ## channel; the pedal has no default of its own) and its `output`.
+  let ch = m{"channel"}
+  let channel = if ch == nil or ch.kind == JNull: c.channel else: ch.get_int
+  let output = case m{"output"}.get_str("")
+    of "usb": OutUsb
+    of "din": OutDin
+    else: OutBoth
+  channel_word(channel, output)
+
+proc scene_expr(c: var Compiler, n: JsonNode, where: string) =
+  ## A scene: a name, or an enum whose values are scene names.
+  let t = c.cexpr(n, ty(T_SCENE), where)
+  if t.kind == T_ENUM:
+    let vals = c.state_decl[t.state]["values"]
+    var table: seq[int]
+    for v in vals: table.add c.scene_ix.get_or_default(v.get_str, -1)
+    c.emit_op(OP_MAP, table.len)
+    for x in table: c.emit(x)
+  elif t.kind != T_SCENE:
+    fail(where & ": not a scene")
+
+# --- actions -------------------------------------------------------------------
+
+proc cactions(c: var Compiler, acts: JsonNode, where: string)
+
+proc caction(c: var Compiler, a: JsonNode, where: string) =
+  let op = a["op"].get_str
+  let at = where & "/" & op
+  case op
+  of "set":
+    let s = c.state_of(a["target"].get_str, at)
+    c.wrote(s)
+    discard c.cexpr(a["value"], c.state_ty(s), at)
+    c.emit_op(OP_SET, s)
+  of "toggle":
+    let s = c.state_of(a["target"].get_str, at)
+    c.wrote(s)
+    c.emit_op(OP_TOGGLE, s)
+  of "cycle":
+    let s = c.state_of(a["target"].get_str, at)
+    c.wrote(s)
+    if c.state_ty(s).kind != T_ENUM: fail(at & ": cycle needs an enum")
+    c.emit_op(OP_CYCLE, s)
+    # Stepping through a scenes group's choice applies the scene.
+    for g, gd in c.group_decl:
+      if gd{"kind"}.get_str == "scenes" and gd["state"].get_str == a["target"].get_str:
+        for x in c.scene_states: c.wrote(x)
+        c.emit_op(OP_GET, s)
+        c.emit_op(OP_SELECT, g)
+  of "select":
+    let id = a["group"].get_str
+    if id notin c.group_ix: fail(at & ": unknown group '" & id & "'")
+    let g = c.group_ix[id]
+    let s = c.state_of(c.group_decl[g]["state"].get_str, at)
+    c.wrote(s)
+    if c.group_decl[g]{"kind"}.get_str == "scenes":
+      for x in c.scene_states: c.wrote(x)
+    if c.group_decl[g]{"members"} != nil:
+      for _, eff in c.group_decl[g]["members"].pairs:
+        if eff.get_str in c.binding_ix: c.wrote(c.binding_state(c.binding_ix[eff.get_str]))
+    discard c.cexpr(a["value"], ty(T_ENUM, s), at)
+    c.emit_op(OP_SELECT, g)
+  of "send":
+    if a{"ref"} != nil:
+      # A thing's action: an effect's built-in "on" / "off", or a named one.
+      let id = a["ref"].get_str
+      let act = a{"action"}.get_str
+      if id notin c.binding_ix: fail(at & ": unknown binding '" & id & "'")
+      let b = c.tree["bindings"][id]
+      if act in ["on", "off"] and b{"bypass"} != nil:
+        c.push_int(ord(act == "on"))
+        c.emit_op(OP_EFFECT, c.binding_ix[id])
+        c.wrote(c.binding_state(c.binding_ix[id]))
+        return
+      var m: JsonNode = nil
+      for x in b{"actions"}.get_elems:
+        if x{"id"}.get_str == act: m = x{"midi"}
+      if m == nil: fail(at & ": '" & id & "' has no action '" & act & "'")
+      c.caction(%*{"op": "send", "midi": m}, where)
+      return
+    let m = a["midi"]
+    let ch = c.channel_of(m)
+    case m["type"].get_str
+    of "cc":
+      c.value_expr(m{"value"}, at)
+      c.emit_op(OP_SEND_CC, ch, m["cc"].get_int)
+    of "pc":
+      let bank = m{"bank"}
+      if bank != nil and bank.kind == JObject:
+        c.emit_op(OP_SEND_PC, ch, m["program"].get_int, bank{"msb"}.get_int(0), bank{"lsb"}.get_int(0))
+      else:
+        c.emit_op(OP_SEND_PC, ch, m["program"].get_int, -1, -1)
+    of "note":
+      c.value_expr(m{"velocity"}, at)
+      c.emit_op(OP_SEND_NOTE, ch, m["note"].get_int)
+    else: fail(at & ": unknown message type")
+  of "effect":
+    let id = a["ref"].get_str
+    if id notin c.binding_ix: fail(at & ": unknown binding '" & id & "'")
+    discard c.cexpr(a["on"], ty(T_BOOL), at)
+    c.emit_op(OP_EFFECT, c.binding_ix[id])
+    c.wrote(c.binding_state(c.binding_ix[id]))
+  of "apply_scene":
+    for s in c.scene_states: c.wrote(s)
+    c.scene_expr(a["scene"], at)
+    c.emit_op(OP_APPLY_SCENE, ord(a{"touch_amp"}.get_bool(true)))
+  of "clear_scene":
+    for s in c.scene_states: c.wrote(s)
+    c.scene_expr(a["scene"], at)
+    c.emit_op(OP_CLEAR_SCENE)
+  of "if":
+    discard c.cexpr(a["cond"], ty(T_BOOL), at)
+    let jz = c.emit_op(OP_JZ, 0) + 1
+    c.cactions(a["then"], at & "/then")
+    if a.has_key("else"):
+      let jmp = c.emit_op(OP_JMP, 0) + 1
+      c.patch(jz, c.code.len)
+      c.cactions(a["else"], at & "/else")
+      c.patch(jmp, c.code.len)
+    else:
+      c.patch(jz, c.code.len)
+  of "match":
+    let tv = c.cexpr(a["value"], ty(T_ANY), at)
+    var ends: seq[int]
+    for key, body in a["cases"].pairs:
+      c.emit_op(OP_DUP)
+      c.push_int(c.key_value(key, tv, at))
+      c.emit_op(OP_EQ)
+      let jz = c.emit_op(OP_JZ, 0) + 1
+      c.emit_op(OP_POP)
+      c.cactions(body, at & "/" & key)
+      ends.add c.emit_op(OP_JMP, 0) + 1
+      c.patch(jz, c.code.len)
+    c.emit_op(OP_POP)
+    if a.has_key("else"): c.cactions(a["else"], at & "/else")
+    for e in ends: c.patch(e, c.code.len)
+  of "after":
+    let t = c.timer_ix[a["timer"].get_str]
+    let ms = a["ms"].get_int
+    let pos = c.emit_op(OP_AFTER, t, (ms shr 16) and 0xFFFF, ms and 0xFFFF, -1)
+    c.pending.add (patch: pos + 4, body: a["do"], owner: c.track.owner)
+  of "cancel":
+    let id = a["timer"].get_str
+    if id notin c.timer_ix: fail(at & ": timer '" & id & "' is never started")
+    c.emit_op(OP_CANCEL, c.timer_ix[id])
+  of "store", "recall":
+    let id = a["snapshot"].get_str
+    if id notin c.snap_ix: fail(at & ": unknown snapshot '" & id & "'")
+    if a.has_key("slot"): discard c.cexpr(a["slot"], ty(T_INT), at)
+    else: c.push_int(0)
+    for x in c.tree["snapshots"][c.snap_ix[id]]["states"]:
+      let s = c.state_of(x.get_str, at)
+      if op == "recall": c.wrote(s)
+    c.emit_op(if op == "store": OP_STORE else: OP_RECALL, c.snap_ix[id])
+  of "set_switch":
+    let i = c.bridged(a["switch"], at)
+    if a.has_key("value"):
+      discard c.cexpr(a["value"], ty(T_INT), at)
+      c.emit_op(OP_SET_SW_VALUE, i)
+    else:
+      if not a.has_key("on"): fail(at & ": set_switch needs \"on\" or \"value\"")
+      discard c.cexpr(a["on"], ty(T_BOOL), at)
+      c.emit_op(OP_SET_SW_ON, i)
+  of "script": fail(at & ": the script escape hatch isn't supported")
+  else: fail(at & ": unknown action")
+
+proc cactions(c: var Compiler, acts: JsonNode, where: string) =
+  if acts == nil: return
+  for i, a in acts.elems: c.caction(a, where & "/" & $i)
+
+proc chandler(c: var Compiler, acts: JsonNode, where: string): int =
+  ## A handler as its own code block; returns its offset (-1 if absent).
+  if acts == nil or acts.len == 0: return -1
+  result = c.code.len
+  c.cactions(acts, where)
+  c.emit_op(OP_RET)
+
+proc cexpr_block(c: var Compiler, n: JsonNode, want: Ty, where: string): int =
+  if n == nil: return -1
+  result = c.code.len
+  let t = c.cexpr(n, want, where)
+  if want.kind == T_STR: c.to_text(t)
+  c.emit_op(OP_RET)
+
+proc flush_pending(c: var Compiler) =
+  ## Emit timer bodies (which may start timers of their own).
+  var i = 0
+  while i < c.pending.len:
+    let (at, body, owner) = c.pending[i]
+    c.code[at] = c.code.len
+    c.track.owner = owner
+    c.cactions(body, "timer")
+    c.emit_op(OP_RET)
+    inc i
+  c.track.owner = -1
+
+# --- the whole tree --------------------------------------------------------------
+
+proc collect_timers(c: var Compiler, n: JsonNode) =
+  case n.kind
+  of JObject:
+    if n{"op"}.get_str == "after":
+      let id = n["timer"].get_str
+      if id notin c.timer_ix:
+        c.timer_ix[id] = c.syms.timers.len
+        c.syms.timers.add id
+    for _, v in n.pairs: c.collect_timers(v)
+  of JArray:
+    for v in n.elems: c.collect_timers(v)
+  else: discard
+
+proc msg_record(c: Compiler, m: JsonNode): array[5, int] =
+  ## kind, channel, number, bank msb, bank lsb
+  if m == nil: return [ord(MK_NONE), 0, 0, -1, -1]
+  let ch = c.channel_of(m)
+  case m["type"].get_str
+  of "cc": [ord(MK_CC), ch, m["cc"].get_int, -1, -1]
+  of "pc":
+    let bank = m{"bank"}
+    if bank != nil and bank.kind == JObject:
+      [ord(MK_PC), ch, m["program"].get_int, bank{"msb"}.get_int(0), bank{"lsb"}.get_int(0)]
+    else: [ord(MK_PC), ch, m["program"].get_int, -1, -1]
+  of "note": [ord(MK_NOTE), ch, m["note"].get_int, -1, -1]
+  else: fail("unknown message type")
+
+proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], syms: Symbols] =
+  ## Compile a DSL tree. Raises CompileError with a path on anything it can't
+  ## represent; the tree should already have passed the schema validator.
+  ## `source_hash` is the FNV-1a of the stored advanced source the program
+  ## belongs to (`rules/document`); the pedal runs it only with that source.
+  var c = Compiler(tree: tree, track: Track(owner: -1))
+  c.channel = tree{"device", "default_channel"}.get_int(1)
+  let states = tree{"state"}
+  if states != nil:
+    for d in states:
+      let id = d["id"].get_str
+      if id in c.state_ix: fail("state '" & id & "' declared twice")
+      c.state_ix[id] = c.state_decl.len
+      c.state_decl.add d
+      c.syms.states.add id
+  let bindings = if tree{"bindings"} != nil: tree["bindings"] else: new_j_object()
+  for id, _ in bindings.pairs:
+    c.binding_ix[id] = c.syms.bindings.len
+    c.syms.bindings.add id
+  if tree{"groups"} != nil:
+    for g in tree["groups"]:
+      # Only groups with a choice compile: one-at-a-time groups and scenes
+      # groups, once they have a state. An empty group, or one that just keeps
+      # effects together (kind "set"), is kept in the source.
+      if g{"state"} == nil or g{"kind"}.get_str("radio") notin ["radio", "scenes"]: continue
+      c.group_ix[g["id"].get_str] = c.group_decl.len
+      c.group_decl.add g
+  let scenes = if tree{"scenes"} != nil: tree["scenes"] else: new_j_object()
+  for id, _ in scenes.pairs: c.scene_ix[id] = c.scene_ix.len
+  if tree{"snapshots"} != nil:
+    for sn in tree["snapshots"]: c.snap_ix[sn["id"].get_str] = c.snap_ix.len
+  for ct in tree["controls"]:
+    c.control_ix[ct["id"].get_str] = c.syms.controls.len
+    c.syms.controls.add ct["id"].get_str
+    if ct{"kind"}.get_str == "switch":
+      let k = ct{"index"}.get_int(0)
+      if k in 1 .. 255: c.advanced_switches.incl k
+  if c.syms.controls.len > MaxControls: fail("more than " & $MaxControls & " controls")
+  let nctl = c.syms.controls.len
+  c.track.reads = new_seq[seq[int]](nctl)
+  c.track.writes = new_seq[seq[int]](nctl)
+  c.track.ctls = new_seq[int](nctl)
+  c.track.uses = new_seq[int](nctl)
+  c.collect_timers(tree)
+
+  # Enum value names first, each enum's names consecutive (OP_STR_ENUM).
+  discard c.intern("")
+  for s, d in c.state_decl:
+    var names: seq[string]
+    var first = -1
+    if d["type"].get_str == "enum":
+      if d{"values"} == nil or d["values"].len == 0: fail("enum '" & c.syms.states[s] & "' has no values")
+      first = c.strings.len
+      for v in d["values"]:
+        c.strings.add v.get_str          # not interned: must stay consecutive
+        names.add v.get_str
+    c.enum_names.add first
+    c.syms.enum_values.add names
+    c.syms.state_types.add (case d["type"].get_str
+                            of "bool": ST_BOOL
+                            of "int": ST_INT
+                            of "enum": ST_ENUM
+                            else: fail("state '" & c.syms.states[s] & "': unknown type"))
+
+  # --- records (lists go after the tables; offsets fixed up below) ---
+  var lists: seq[int]
+  var state_recs, binding_recs, group_recs, scene_recs, snap_recs: seq[int]
+  var control_recs, inbound_recs, param_recs: seq[int]
+
+  for s, d in c.state_decl:
+    let st = c.syms.state_types[s]
+    var lo, hi, def: int
+    case st
+    of ST_BOOL:
+      lo = 0; hi = 1
+      def = ord(d{"default"}.get_bool(false))
+    of ST_INT:
+      lo = d{"min"}.get_int(-32767); hi = d{"max"}.get_int(32767)
+      def = d{"default"}.get_int(lo.max(0).min(hi))
+    of ST_ENUM:
+      lo = 0; hi = d["values"].len - 1
+      def = max(0, c.enum_index(s, d{"default"}.get_str("")))
+    var mirror = -1
+    for id, b in bindings.pairs:
+      if mirror < 0 and b{"state"}.get_str("") == c.syms.states[s]:
+        mirror = c.binding_ix[id]
+    state_recs.add [ord(st), lo, hi, def, ord(d{"persist"}.get_bool(false)),
+                    c.enum_names[s], mirror, c.intern(c.syms.states[s])]
+
+  for id, b in bindings.pairs:
+    var m = b{"bypass"}
+    if m == nil: m = b{"select"}
+    let r = c.msg_record(m)
+    var st = -1
+    if b{"state"} != nil: st = c.state_of(b["state"].get_str, "bindings/" & id)
+    # Its own messages, run after it turns on or off, however it's turned.
+    let on_code = c.chandler(b{"send_on"}, "bindings/" & id & "/send_on")
+    let off_code = c.chandler(b{"send_off"}, "bindings/" & id & "/send_off")
+    binding_recs.add [r[0], r[1], r[2], r[3], r[4], b{"on_value"}.get_int(127),
+                      b{"off_value"}.get_int(0), st, on_code, off_code]
+
+  for g in c.group_decl:
+    let s = c.state_of(g["state"].get_str, "groups/" & g["id"].get_str)
+    if c.state_ty(s).kind != T_ENUM: fail("group '" & g["id"].get_str & "' needs an enum state")
+    var members, scene_list = -1
+    if g{"kind"}.get_str == "scenes":
+      # A scenes group's choice is one of its scenes.
+      scene_list = lists.len
+      for v in c.state_decl[s]["values"]:
+        let sc = scenes{v.get_str}
+        if sc == nil or sc{"group"}.get_str != g["id"].get_str:
+          fail("group '" & g["id"].get_str & "': '" & v.get_str & "' isn't one of its scenes")
+        lists.add c.scene_ix[v.get_str]
+    elif g{"members"} != nil:
+      members = lists.len
+      for v in c.state_decl[s]["values"]:
+        let eff = g["members"]{v.get_str}
+        if eff == nil: lists.add -1
+        else:
+          if eff.get_str notin c.binding_ix: fail("group member '" & eff.get_str & "' has no binding")
+          lists.add c.binding_ix[eff.get_str]
+    group_recs.add [s, members, scene_list]
+
+  # What applying a scene turns on and off. A scene in a scenes group manages
+  # what the group contains (effects, and the members of plain groups in it; a
+  # one-at-a-time group in it is picked); a scene in no group, every effect
+  # some scene in no group turns on.
+  var managed: seq[int]
+  for id, sc in scenes.pairs:
+    if sc{"group"} == nil and sc{"effects_on"} != nil:
+      for e in sc["effects_on"]:
+        if e.get_str in c.binding_ix and c.binding_ix[e.get_str] notin managed:
+          managed.add c.binding_ix[e.get_str]
+  proc contained(gid: string): seq[int] =
+    var g: JsonNode
+    for x in tree{"groups"}.get_elems:
+      if x{"id"}.get_str == gid: g = x
+    if g == nil or g{"kind"}.get_str != "scenes": fail("scene group '" & gid & "' isn't a scenes group")
+    for x in g{"contains"}.get_elems:
+      let id = x.get_str
+      if id in c.binding_ix:
+        if c.binding_ix[id] notin result: result.add c.binding_ix[id]
+        continue
+      var inner: JsonNode
+      for y in tree["groups"]:
+        if y{"id"}.get_str == id: inner = y
+      if inner == nil: fail("group '" & gid & "' contains '" & id & "', which isn't an effect or a group")
+      if inner{"kind"}.get_str("radio") == "set":
+        for _, m in inner{"members"}.pairs:
+          if m.get_str in c.binding_ix and c.binding_ix[m.get_str] notin result:
+            result.add c.binding_ix[m.get_str]
+
+  for id, sc in scenes.pairs:
+    # The scene's picks: a value per one-at-a-time group. `picks` names the
+    # group; the older `amp` is a value whichever group owns it.
+    var picks: seq[(int, int)]
+    proc add_pick(g, v: int) =
+      for k in 0 ..< picks.len:
+        if picks[k][0] == g: picks[k][1] = v; return
+      picks.add (g, v)
+    if sc{"amp"} != nil:
+      let amp = sc["amp"].get_str
+      var found = false
+      for g, gd in c.group_decl:
+        let s = c.state_ix[gd["state"].get_str]
+        if gd{"kind"}.get_str == "scenes": continue
+        if gd{"members"} != nil and gd["members"]{amp} != nil:
+          add_pick(g, c.enum_index(s, amp)); found = true; break
+      if not found:
+        for g, gd in c.group_decl:
+          let s = c.state_ix[gd["state"].get_str]
+          if c.enum_index(s, amp) >= 0:
+            add_pick(g, c.enum_index(s, amp)); found = true; break
+      if not found: fail("scenes/" & id & ": no radio group owns amp '" & amp & "'")
+    if sc{"picks"} != nil:
+      for gid, v in sc["picks"].pairs:
+        if gid notin c.group_ix or c.group_decl[c.group_ix[gid]]{"kind"}.get_str == "scenes":
+          fail("scenes/" & id & ": no one-at-a-time group '" & gid & "'")
+        let g = c.group_ix[gid]
+        let k = c.enum_index(c.state_ix[c.group_decl[g]["state"].get_str], v.get_str)
+        if k < 0: fail("scenes/" & id & ": group '" & gid & "' has no '" & v.get_str & "'")
+        add_pick(g, k)
+    var on: seq[int]
+    if sc{"effects_on"} != nil:
+      for e in sc["effects_on"]:
+        if e.get_str notin c.binding_ix: fail("scenes/" & id & ": unknown effect '" & e.get_str & "'")
+        on.add c.binding_ix[e.get_str]
+    let gid = sc{"group"}.get_str
+    let mine = if gid != "": contained(gid) else: managed
+    var group, value = -1
+    if gid != "" and gid in c.group_ix:
+      group = c.group_ix[gid]
+      value = c.enum_index(c.state_ix[c.group_decl[group]["state"].get_str], id)
+    # (binding, on) pairs: what the scene turns on, and the rest it manages off.
+    var effect_words: seq[int]
+    for b in on: effect_words.add [b, 1]
+    for b in mine:
+      if b notin on: effect_words.add [b, 0]
+    var pick_words: seq[int]
+    for (g, v) in picks: pick_words.add [g, v]
+    scene_recs.add [(if picks.len > 0: lists.len else: -1), picks.len,
+                    (if effect_words.len > 0: lists.len + pick_words.len else: -1),
+                    effect_words.len div 2, group, value]
+    lists.add pick_words
+    lists.add effect_words
+    if group >= 0:
+      let s = c.state_ix[c.group_decl[group]["state"].get_str]
+      if s notin c.scene_states: c.scene_states.add s
+    for b in mine:
+      let s = c.binding_state(b)
+      if s >= 0 and s notin c.scene_states: c.scene_states.add s
+    for (g, _) in picks:
+      let gd = c.group_decl[g]
+      var xs = @[c.state_ix[gd["state"].get_str]]
+      if gd{"members"} != nil:
+        for _, e in gd["members"].pairs:
+          if e.get_str in c.binding_ix: xs.add c.binding_state(c.binding_ix[e.get_str])
+      for s in xs:
+        if s >= 0 and s notin c.scene_states: c.scene_states.add s
+
+  var snap_total = 0
+  if tree{"snapshots"} != nil:
+    for sn in tree["snapshots"]:
+      var ss: seq[int]
+      for x in sn["states"]: ss.add c.state_of(x.get_str, "snapshots/" & sn["id"].get_str)
+      let slots = sn{"slots"}.get_int(1)
+      snap_recs.add [lists.len, ss.len, slots, ord(sn{"persist"}.get_bool(false))]
+      lists.add ss
+      snap_total += ss.len * slots
+
+  # Code: inbound handlers (global first), then controls.
+  type InRec = tuple[event, channel, number, code, owner: int]
+  var inbound: seq[InRec]
+  proc ev_of(s: string): int =
+    case s
+    of "cc": ord(IE_CC)
+    of "pc": ord(IE_PC)
+    of "note": ord(IE_NOTE)
+    of "switch": ord(IE_SWITCH)
+    else: fail("unknown inbound event '" & s & "'")
+  if tree{"on_midi"} != nil:
+    for i, h in tree["on_midi"].elems:
+      for k, cs in h{"cases"}.get_elems:
+        let code = c.chandler(cs["do"], "on_midi/" & $i & "/" & $k)
+        if code >= 0:
+          inbound.add (ev_of(h["event"].get_str), h{"channel"}.get_int(0), cs["match"].get_int, code, -1)
+  let start_code = c.chandler(tree{"start"}, "start")
+  var params: seq[array[ParamWords, int]]
+  for ci, ct in tree["controls"].elems:
+    c.track.owner = ci
+    let id = ct["id"].get_str
+    let on = ct{"on"}
+    var handlers = [-1, -1, -1, -1]
+    let kind = case ct["kind"].get_str
+      of "switch": CK_SWITCH
+      of "encoder": CK_ENCODER
+      of "expression": CK_EXPRESSION
+      else: fail("controls/" & id & ": unknown kind")
+    let names = case kind
+      of CK_SWITCH: @["press", "release", "hold", "doubletap"]
+      of CK_ENCODER: @["rotate", "click", "hold", "release"]
+      of CK_EXPRESSION: @["change", "press", "release"]
+    if on != nil:
+      for k, name in names:
+        handlers[k] = c.chandler(on{name}, "controls/" & id & "/" & name)
+      for evname in ["cc", "pc", "note", "switch"]:
+        if on{evname} != nil:
+          for cs in on[evname]:
+            let at = "controls/" & id & "/" & evname
+            var number = cs{"match"}.get_int(0)
+            if evname == "switch":
+              if cs{"match"} != nil: number = c.bridged(cs["match"], at) + 1
+            elif cs{"match"} == nil: fail(at & ": needs \"match\"")
+            let code = c.chandler(cs["do"], at)
+            if code >= 0: inbound.add (ev_of(evname), 0, number, code, ci)
+    let color = c.cexpr_block(ct{"color"}, ty(T_COLOR), "controls/" & id & "/color")
+    let label = c.cexpr_block(ct{"label"}, ty(T_STR), "controls/" & id & "/label")
+    let blink = c.cexpr_block(ct{"blink"}, ty(T_BOOL), "controls/" & id & "/blink")
+    let first_param = params.len
+    if ct{"params"} != nil:
+      for p in ct["params"]:
+        let m = p["midi"]
+        params.add [c.channel_of(m), m{"cc"}.get_int(0), p{"min"}.get_int(0),
+                    p{"max"}.get_int(127), p{"default"}.get_int(64), p{"step"}.get_int(1),
+                    c.intern(p{"label"}.get_str(p["id"].get_str))]
+    control_recs.add [ord(kind), ct{"index"}.get_int(0), handlers[0], handlers[1],
+                      handlers[2], handlers[3], color, label, blink, first_param,
+                      params.len - first_param, 0, 0, 0]
+  c.track.owner = -1
+  # What the pedal's status says: the page, the groups that show, knob names.
+  var status_recs: seq[int]
+  let st = tree{"status"}
+  if st != nil:
+    var ps = -1
+    if st{"page"} != nil:
+      ps = c.state_of(st["page"].get_str, "status/page")
+      if c.state_ty(ps).kind != T_ENUM: fail("status/page: the page must be an enum")
+    status_recs.add ps
+    let names = st{"page_names"}.get_elems
+    if ps >= 0 and names.len != c.state_decl[ps]["values"].len:
+      fail("status/page_names: one name per page")
+    status_recs.add (if ps >= 0: names.len else: 0)
+    if ps >= 0:
+      for n in names: status_recs.add c.intern(n.get_str)
+    let shown = st{"groups"}.get_elems
+    status_recs.add shown.len
+    for i, g in shown:
+      let name = c.intern(g{"name"}.get_str)
+      let e = c.cexpr_block(g["when"], ty(T_BOOL), "status/groups/" & $i)
+      status_recs.add [name, e]
+    let knobs = st{"knobs"}.get_elems
+    status_recs.add knobs.len
+    for k in knobs:
+      status_recs.add [k["channel"].get_int.clamp(1, 16), k["cc"].get_int.clamp(0, 127),
+                       c.intern(k{"name"}.get_str)]
+  c.flush_pending()
+  # Who depends on whom: a control depends on another whose states it reads
+  # or sets, or that it reads directly (its "Make standard" prompt names them).
+  for x in 0 ..< nctl:
+    var deps = 0
+    for o in 0 ..< nctl:
+      if o == x: continue
+      var hit = (c.track.ctls[o] and (1 shl x)) != 0
+      for s in c.track.writes[x]:
+        if s in c.track.reads[o]: hit = true
+      if hit: deps = deps or (1 shl o)
+    let r = x * ControlWords
+    control_recs[r + 11] = deps and 0xFFFF
+    control_recs[r + 12] = (deps shr 16) and 0xFFFF
+    control_recs[r + 13] = c.track.uses[x]
+  for r in inbound: inbound_recs.add [r.event, r.channel, r.number, r.code, r.owner]
+  for p in params: param_recs.add p
+
+  # --- assemble ---
+  var off = HeaderWords
+  proc place(recs: seq[int]): int =
+    result = off
+    off += recs.len
+  let states_off = place(state_recs)
+  let bindings_off = place(binding_recs)
+  let groups_off = place(group_recs)
+  let scenes_off = place(scene_recs)
+  let snaps_off = place(snap_recs)
+  let controls_off = place(control_recs)
+  let inbound_off = place(inbound_recs)
+  let params_off = place(param_recs)
+  let lists_off = place(lists)
+  let status_off = if status_recs.len > 0: place(status_recs) else: 0
+  let code_off = place(c.code)
+  let strings_off = off
+  # list indices -> word offsets
+  for g in 0 ..< group_recs.len div GroupWords:
+    for f in [1, 2]:   # members, scenes
+      if group_recs[g * GroupWords + f] >= 0: group_recs[g * GroupWords + f] += lists_off
+  for sc in 0 ..< scene_recs.len div SceneWords:
+    for f in [0, 2]:   # picks, effects
+      if scene_recs[sc * SceneWords + f] >= 0: scene_recs[sc * SceneWords + f] += lists_off
+  for sn in 0 ..< snap_recs.len div SnapshotWords:
+    snap_recs[sn * SnapshotWords] += lists_off
+
+  var words = new_seq[int](HeaderWords)
+  words.add state_recs; words.add binding_recs; words.add group_recs
+  words.add scene_recs; words.add snap_recs; words.add control_recs
+  words.add inbound_recs; words.add param_recs
+  words.add lists; words.add status_recs; words.add c.code
+  words.add c.strings.len
+  for s in c.strings:
+    words.add s.len
+    var k = 0
+    while k < s.len:
+      let lo = ord(s[k])
+      let hi = if k + 1 < s.len: ord(s[k + 1]) else: 0
+      words.add lo or (hi shl 8)
+      k += 2
+  if words.len > 32767: fail("program too large")
+  words[H_MAGIC] = Magic
+  words[H_VERSION] = FormatVersion
+  words[H_WORDS] = words.len
+  words[H_CHANNEL] = 1                     # unused: channels are settled when compiling
+  words[H_STATES] = c.state_decl.len; words[H_STATES_OFF] = states_off
+  words[H_BINDINGS] = c.syms.bindings.len; words[H_BINDINGS_OFF] = bindings_off
+  words[H_GROUPS] = c.group_decl.len; words[H_GROUPS_OFF] = groups_off
+  words[H_SCENES] = scene_recs.len div SceneWords; words[H_SCENES_OFF] = scenes_off
+  words[H_SNAPSHOTS] = snap_recs.len div SnapshotWords; words[H_SNAPSHOTS_OFF] = snaps_off
+  words[H_TIMERS] = c.syms.timers.len
+  words[H_CONTROLS] = c.syms.controls.len; words[H_CONTROLS_OFF] = controls_off
+  words[H_INBOUND] = inbound.len; words[H_INBOUND_OFF] = inbound_off
+  words[H_PARAMS] = params.len; words[H_PARAMS_OFF] = params_off
+  words[H_CODE_OFF] = code_off; words[H_CODE_LEN] = c.code.len
+  words[H_STRINGS_OFF] = strings_off
+  words[H_PARAM_EDIT] = ord(tree{"param_edit", "enabled"}.get_bool(true))
+  words[H_HOLD_MS] = tree{"param_edit", "hold_ms"}.get_int(2000)
+  words[H_SNAP_VALUES] = snap_total
+  words[H_SRC_HASH_LO] = int(source_hash and 0xFFFF)
+  words[H_SRC_HASH_HI] = int(source_hash shr 16)
+  words[H_BRIDGE] = c.bridge
+  words[H_STATUS_OFF] = status_off
+  words[H_START] = start_code
+  var bytes = new_seq[uint8](words.len * 2)
+  for i, x in words:
+    bytes[2 * i] = uint8(x and 0xFF)
+    bytes[2 * i + 1] = uint8((x shr 8) and 0xFF)
+  (bytes, c.syms)

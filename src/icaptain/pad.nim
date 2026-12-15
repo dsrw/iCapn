@@ -10,8 +10,8 @@
 ## TODO(M5):
 ##  * Capture the exact MPK color->Note-On velocity map on the user's unit
 ##    (SPEC Q-pad-colors) and seed `color_to_velocity` / `velocity_to_color`.
-##  * Handle incoming pad-color Note-On -> set the pad-switch LED (bypassing the
-##    palette value->color rule, since the host owns pad color).
+##  * Handle incoming pad-color Note-On -> set the pad-switch LED (the host
+##    owns pad color; not the palette).
 ##  * Map behavior channel -> solid/blink/pulse if we support it.
 ##  * The lineart MPK pad picker is already wired in the UI (SC_PAD); this module
 ##    only owns the MIDI protocol.

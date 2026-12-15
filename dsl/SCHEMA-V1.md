@@ -1,0 +1,494 @@
+# iCap'n document, v1
+
+**Status:** 2026-12-14. Lowered to v0.2 by `src/icaptain/rules/v1.nim`
+(`rulesc lower doc.json`; `rulesc doc.json` compiles a v1 document), and
+gated against every verified model run (§11). `split` / `merge`
+(`rules/document.nim`) and the examples (`dsl/examples/`) are v1; it replaces
+`schema.md` (v0.2) once the editor moves over. No back-compat: documents are
+v1 only. v0.2 trees live on as the reference engine's fixtures
+(`dsl/engine/trees/`), and the model pipeline writes v0.2 and is re-expanded
+(`dsl/v1/expand_v1.py`).
+
+**Why change.** v0.2 describes MIDI and memories: `bindings`, hand-declared
+`state`, radio, set and scenes groups, `scenes`, raw `send`s. The editor (see
+`web/editor/proto/`) describes the rig: gear, what each gear can do, and groups
+that set gear. v1 makes the document say what the editor says, so that:
+
+- everything the model writes opens in the editor;
+- every number lives on the gear (switches, pedals, the encoder and groups
+  name gear, never a CC);
+- the pedal's memory of each gear (on or off, which option, a knob's value)
+  comes from declaring the gear, not from a `state` entry kept in step by hand.
+
+**What stays.** The rules language: event handlers (`press`, `release`,
+`hold`, `doubletap`, `change`, `rotate`, `click`), ordered action lists, `if`,
+`match`, timers, snapshots, reactive `color` / `label` / `blink`, the
+execution rules (v0.2 §5), and the no-loops guarantee. v1 changes what actions
+and expressions refer to, not how they run.
+
+**How we know it covers everything.** The 966 cases in `dsl/fm/cases` (on
+`spike/fm-authoring`) are behaviour specs that don't depend on the schema.
+Every model run that passed its spec under v0.2, re-expanded as v1, lowered,
+compiled and run on the pedal's rules runtime, still passes it (§11).
+
+---
+
+## 1. Document shape
+
+```jsonc
+{
+  "icapn": 1,
+  "name": "My rig",
+  "gear":     { /* id -> gear: everything the pedal talks to (§2) */ },
+  "groups":   { /* id -> group: settings applied together (§3) */ },
+  "state":    [ /* memories that aren't about gear (§4) */ ],
+  "pages":    [ /* {"id", "name"}: sets of switches the pedal steps through (§5a) */ ],
+  "controls": [ /* switches, the encoder and its push, expression pedals (§5) */ ],
+  "start":    [ /* actions run once when the pedal starts (§6) */ ],
+  "on_midi":  [ /* inbound handlers; not in the editor's first build */ ],
+  "snapshots":[ /* user scenes: store / recall (§7) */ ],
+  "edit_knobs": { "hold_ms": 2000 },  /* how long a hold starts editing knobs (§5) */
+  "display":  { "switches": true, "status": "always", "log_midi": "both", "unlit": 10 }, /* screen, lights */
+  "palette":  [ "FF2B2B", ... ],  /* colour n is entry n; none: the default */
+  "editor":   { /* the editor's own notes; never lowered (§5a): `id`, the rig's own */ }
+}
+```
+
+`display` is the pedal's own Display settings, carried in the document so a
+rig brings its screen with it:
+- `switches`: each switch's label in its colour (on by default);
+- `status`: `"always"` (the default) shows the page and the shown group the
+  rig is in at rest; `"changes"` only shows the status while something
+  changes. Editing a knob and changing page always show; a knob moving shows
+  for about 1.5 s, a page change for about 2 s;
+- `log_midi`: which MIDI the log shows (`"both"`, the default, `"out"`,
+  `"in"` or `"none"`, the pedal's own four);
+- `unlit`: how bright a switch's colour is unlit, 0..100 percent (10 when
+  left out), unless its light says otherwise (the pedal's Display
+  "Unlit switches").
+
+An upload writes them to `system.json` and `merge` reads them back.
+
+`palette` is the rig's: the lights are palette numbers, and pedals don't share
+a palette, so a rig brings its own (palette.json's `colors`: each an "RRGGBB"
+hue at full brightness; how bright is the light's). Without one, the rig uses
+the default palette (1 red, 2 orange, 3 yellow, 4 green, 5 teal, 6 blue,
+7 purple, 8 white), never whatever the pedal had. `merge` writes the pedal's palette into
+the document unless it's the default. The pedal's own settings (brightness,
+wireless, MIDI thru) aren't in the document, and neither is a jack's
+calibration: it fits the expression pedal plugged in, so an upload keeps the
+pedal's.
+
+Gone: `device` (the name moves to `name`; there's no default channel, every
+gear has its own), `bindings` (now `gear`), the old `groups` and `scenes` (now
+`groups` and gear options), `param_edit` (now `edit_knobs`).
+
+Ids are snake_case and unique across gear, groups and state. Names are what
+the editor shows; renaming never changes an id.
+
+## 2. Gear
+
+Anything the pedal sends MIDI to. What it can do decides how the editor draws
+it; there are no gear kinds. Everything is optional except `channel`.
+
+```jsonc
+"delay": {
+  "name": "Delay",
+  "channel": 1,                      // 1..16; messages below use it unless they say otherwise
+  "output": "usb",                   // usb | din | both (the default): where its messages go
+  "on_off": { "cc": 23, "on": 127, "off": 0 },
+  "follows": false,                  // true: what the gear sends back updates the pedal's memory of it
+  "options": {
+    "send": "pc",                    // pc | {"cc": 50}: how an option is chosen
+    "list": [ { "id": "digital", "name": "Digital", "value": 0 },
+              { "id": "tape",    "name": "Tape",    "value": 1 } ]
+  },
+  "knobs":   [ { "id": "mix", "name": "Mix", "cc": 30 } ],
+  "actions": [ { "id": "tap", "name": "Tap tempo",
+                 "send": [ { "cc": 64, "value": 127 } ],
+                 "release": [ { "cc": 64, "value": 0 } ] } ],
+  "start": { "on": false, "option": "digital", "knobs": { "mix": 64 } }
+}
+```
+
+- **`on_off`**: turning it on sends `cc` = `on`, off sends `cc` = `off`. The
+  pedal remembers whether it's on. It may also send messages of its own,
+  after the CC: `send_on` when it turns on, `send_off` when it turns off
+  (`{"cc": 23, "send_on": [{"pc": 4}], "send_off": [{"pc": 5}]}`). Without a
+  `cc` it sends only those (a looper's note on and off), or nothing at all
+  (a memory that only lights a switch). However it's turned (a step, a
+  group, an option that `turns_on` it, a snapshot recalled) it sends the
+  same.
+- **`output`**: where everything the gear sends goes: `"usb"` the pedal's
+  USB only (a computer, an iPad), `"din"` 5-pin MIDI only (the board's DIN
+  jack, and the Mate over the radio). Left out, or `"both"`: both. Start
+  steps on gear with an `output` stay the program's (the pedal's boot
+  message goes everywhere).
+- **`follows`**: the gear tells the pedal when it changes, and the pedal
+  believes it. Its `on_off` CC with the `on` or `off` value (any other value
+  is ignored), an option's PC or CC value, and a knob's CC, on the gear's
+  channel (a knob's own, if it has one), set the pedal's memory of it, so its
+  lights, groups and the status follow, without sending anything. Without
+  `follows` the pedal remembers only what it sent.
+- **`options`**: one of several, remembered. Choosing an option sends `value`
+  as a program change or on the given CC. An option may instead or also:
+  - `send`: its own messages (a looper whose record and play are different
+    CCs; a modeler that needs PC then CC);
+  - `turns_on`: a gear id. Choosing this option turns that gear on and every
+    other option's `turns_on` gear off. This is how amp blocks that are each
+    switched on by their own CC become "one at a time" (the cases' device
+    `groups`).
+- **`knobs`**: a CC with a 0..127 value. The pedal remembers the last value it
+  sent or heard; until then it's unknown.
+- **`actions`**: named messages with nothing remembered. `release` is sent when
+  the control that did the action is let go (looper "record while held",
+  note on/off).
+- **`start`**: what the pedal assumes at power-on. Defaults: off, the first
+  option, knobs unknown (`knobs`: a value 0..127 per knob id; the encoder
+  moving that knob starts there). Nothing is sent at start unless the
+  document's `start` steps say so.
+
+A message inside gear is `{"cc": n, "value": v}`, `{"pc": n}`,
+`{"note": n, "velocity": v}` or `{"note_off": n}`; `"channel": c` overrides the
+gear's channel for that one message.
+
+## 3. Groups
+
+Settings applied together: what the editor calls a group and v0.2 called a
+scene or snapshot.
+
+```jsonc
+"solo": {
+  "name": "Solo",
+  "show": true,
+  "sets": {
+    "amp":   { "option": "lead", "knobs": { "volume": 120 } },
+    "drive": { "on": true },
+    "boost": { "on": true },
+    "daw":   { "action": "marker" }
+  }
+}
+```
+
+- A group sets only what it lists; everything else is left alone.
+- `show`: the group is a place (a song's verse, chorus, solo), so the pedal's
+  status names it while the rig matches it. Groups that are shortcuts ("Drive
+  stack") leave it out, since several can match at once. The editor turns it
+  on for groups added to a `cycle`.
+- `{"op": "apply", "group": "solo"}` sends everything the group lists, even
+  what the pedal thinks is already so (gear drifts: someone touched it, it
+  missed a message), and runs listed actions. The cases' specs expect this of
+  scenes and all-off, as v0.2 did.
+- `{"op": "clear", "group": "solo"}` turns off the gear the group turns on and
+  leaves the rest (v0.2's `clear_scene`).
+- `{"group": "solo"}` as an expression is true while the rig matches the group
+  (every listed on/off, option and knob is as the group says; actions don't
+  count). A group's switch is lit from that; no memory of its own.
+
+## 4. State: memories that aren't about gear
+
+Kept for logic the rig can't hold: a mode selector, which song you're on, a
+modifier flag. Same as v0.2 §2.2 (`bool`, `enum`, `int`, `persist`). Gear never
+needs one. The editor's first build doesn't show these; the pipeline's
+`expand()` only uses them where nothing else fits (§9).
+
+## 5. Controls
+
+Each control has `kind` and `index`; its id is implicit (`sw1`..`sw10`,
+`exp1`, `exp2`, `enc`, `push`) unless it sets `id`. Controls have no names:
+a switch is "Footswitch 1", the jacks and the encoder are what they are. Gear
+has the names (the pedal says "Reverb on").
+
+```jsonc
+{ "kind": "switch", "index": 1, "label": "DRV",
+  "on": { "press": [ { "op": "toggle", "gear": "drive" } ] },
+  "light": { "when": { "on": "drive" }, "colour": 2 } }
+```
+
+- **`label`** (switches): what the home screen shows under the switch, a
+  string or a reactive expression (`{"cond": ...}`). How much fits is the
+  pedal's (`display.label_chars` in its board descriptor: 4 on the STD10), not
+  the document's. Without one the pedal shows the switch's number.
+- **`on`**: event handlers, as v0.2: switch `press`, `release`, `hold`,
+  `doubletap`; encoder `rotate` (turning), `press` (its push) and `release`
+  (`hold` on the push always opens the pedal's setup, so a press is known
+  when the push is let go, and its `release` follows at once); expression
+  `change`, and `press` / `release` when a switch is plugged into the jack.
+- **`light`** (switches): the editor's form of a reactive colour.
+  - `{"when": expr, "colour": n, "level": l, "unlit": u}`: lit while `expr` is
+    true, in palette colour `n` at `l`% (100 when left out). Unlit, `u` is
+    `"off"` (dark), or `{"colour": m, "level": k}` (either left out: the
+    lit colour, the rig's `display.unlit`); without `unlit`, the same colour
+    at the rig's unlit brightness.
+  - `{"while": "down", "colour": n, ...}`: the same, lit while pressed.
+  - `{"by": {"option": "looper"}, "colours": {"recording": s, ...}, "labels": {...}, "else": s}`:
+    one colour (and label) per option of a gear. An option's colour can
+    instead be `{"when": expr, "colour": n, ...}`: lit while `expr` holds
+    (switch 10 of `examples/loop-modes.json`: lit while the current mode's
+    set is on). Options it doesn't list are `else` (dark when left out).
+  - `s`: always that colour.
+
+  A colour `s` on its own is a palette number (1..126, at full brightness),
+  `"off"`, or `{"colour": n, "level": l}`. The reactive `color` / `label` /
+  `blink` expressions of v0.2 stay as the general form (their colours the
+  same `s`); `light` compiles to them. With neither, the switch is dark.
+- **Encoder**: `"turn"` is one of
+  - `"midi"` with `"knob": {"gear": g, "knob": k}` and an optional
+    `"range": [min, max]`: each detent moves the knob one step, clamped, from
+    its last value (its gear's `start.knobs` value, else the middle of the
+    range rounding up, while unknown). With `"relative": true` each turn is
+    sent as a relative CC instead (1 up, 127 down; two's complement), from
+    wherever the gear's knob is: no range, and the pedal remembers nothing;
+  - `"page"`: the next or previous page, stopping at the ends;
+  - `"scroll"` (the MIDI log) or `"brightness"`: the pedal's own uses.
+
+  Or no `turn` and a `rotate` handler of its own.
+- **Expression pedal**: `change` with `{"input": "position"}`, 0 (heel) to
+  127 (toe). `"range": [heel, toe]` (either way round) scales the position
+  to it wherever `change` reads it. Several `knob` steps move several knobs. As a
+  **switch** (a footswitch plugged into the jack), it has `press` (and
+  `release`, momentary) instead; that sets the pedal's exp mode to toggle or
+  momentary.
+- **`edit_knobs`** on a switch: `[{"gear": "delay", "knob": "mix"}, ...]`, up
+  to 3: holding the switch edits those knobs (v0.2 `params`). Two switches
+  then step the selected knob down and up, and with two or three knobs one
+  switch each picks one; tapping the held switch, or 10 s without input,
+  finishes. Which switches is the board's (FIRMWARE-CHANGES 32,
+  `rules/knob_edit.nim`); the encoder edits too (a turn steps, a click picks
+  the next knob), and alone on a board without two free switches at a row's
+  end.
+
+**Standard or advanced** isn't written down. `split` (UNIFIED-CONFIG.md) makes
+a control standard when it fits the pedal's own settings, and advanced
+otherwise:
+
+| control | standard when |
+|---|---|
+| switch, toggle | `press` is one `toggle` of gear with an `on_off` that starts off, the light follows it (or there's none: then the gear can't `follow`), and the label is a plain string (or there's none) |
+| switch, momentary | `press` turns that gear on and `release` turns it off; light follows it or `while: down` |
+| switch, disabled | no handlers and no light |
+| expression | `change` moves one knob with the position (over any `range`), or a switch toggling or holding gear whose `on_off` is a CC sending 127 / 0 and nothing else |
+| encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob (absolute or relative); its push does nothing, or toggles or holds gear as an expression pedal's switch does |
+| anything on a page, anything else | advanced |
+
+What the pedal's menus set, in the document's terms:
+
+| on the pedal | in the document |
+|---|---|
+| a switch's CC channel and CC | its gear's `channel` and `on_off.cc`; CC "disabled" is an `on_off` with no `cc` |
+| a switch's on and off values | its gear's `on_off.on` and `off` |
+| a switch's extra (custom) message | its gear's `on_off.send_on` and `send_off` |
+| feedback auto | the switch's `light` following its gear |
+| feedback MIDI | that, and the gear `follows` |
+| feedback off | no `light` |
+| a switch's colour, lit and unlit | its `light`'s `colour`, `level` and `unlit` (rig / off / a % / another colour) |
+| Display's "Unlit switches" | `display.unlit` |
+| the push's or an expression switch's feedback | its gear `follows` (MIDI) or not (off) |
+| the encoder's feedback | its knob's gear `follows` |
+| the push momentary / toggle | `press` turning gear on and `release` off / `press` toggling it |
+| the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
+| the encoder's min, max and start | its `range`, and its knob's gear `start.knobs` (left out at the range's middle) |
+| any control's "Sends to" (USB + DIN, USB, DIN) | its gear's `output` (none, `usb`, `din`); setting it on the pedal finds or makes gear sending there |
+| an expression pedal's heel and toe | its `range` (left out at `[0, 127]`) |
+| the System menu's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
+
+A standard control's gear must not appear anywhere else in the document (another
+control, a group, a light, an option's `turns_on`): the pedal runs a standard
+control by itself, and the program would never hear about it. So one switch
+toggling the drive is standard; add a group that sets the drive and that switch
+becomes advanced. (A knob counts on its own: the encoder and an expression
+pedal moving different knobs of one gear are both standard.) What the pedal
+has and the document can't say yet rides along in `"pedal": {...}` on the
+control: a switch in pad mode (FIRMWARE-CHANGES.md 30). What the document
+leaves out because it does nothing (a
+disabled switch's or push's CC, a switch's colour with no light, a switch's
+CC when it's turned off) stays as the pedal has it. The pedal's records have
+no names: a switch's `label` is its record's `label`.
+
+`merge` turns standard records back into controls: a switch's channel and
+on/off (CC, values, messages) find the gear with that `on_off` and `follows`
+(or make one named after the switch's label, else "CC n"), and the record's
+`label` is the switch's; an expression pedal's or the encoder's find the knob
+(or add it to gear `midi<n>` for that channel).
+
+## 5a. Pages
+
+```jsonc
+"pages": [ { "id": "main", "name": "Main" }, { "id": "fx", "name": "Effects" } ],
+"controls": [
+  { "kind": "switch", "index": 1, "page": "main", "on": { "press": [ { "op": "toggle", "gear": "drive" } ] } },
+  { "kind": "switch", "index": 1, "page": "fx",   "on": { "press": [ { "op": "toggle", "gear": "delay" } ] } },
+  { "kind": "switch", "index": 10, "on": { "press": [ { "op": "page", "to": "next" } ] }, "light": 8 }
+]
+```
+
+- A slot (switch 1, the encoder, exp 1) is either one control with no `page`,
+  the same on every page, or one control per page that has it (a page
+  without one leaves the slot dark and inert there).
+- The pedal starts on the first page. `{"op": "page", "to": "next" | "prev" | id}`
+  changes it (`next` / `prev` wrap); the encoder's `"turn": "page"` steps and
+  stops at the ends (the pedal's own encoder use, so the encoder stays
+  standard). `{"on_page": id}` is true on that page. The pedal's status shows
+  the page by its `name`, else its id.
+- A press that changes the page still gets its own `release` (a `trigger`'s
+  release goes out, whatever page is showing by then).
+- With fewer than two pages `page` actions do nothing and `page` on a control
+  is ignored.
+- Pages don't change MIDI or gear; they only change what the controls do.
+  Every paged control is advanced (the encoder's `"turn": "page"` isn't paged).
+- Making a switch the same on every page drops the pages' own controls for
+  that slot; the editor keeps them in `"editor": {"kept": [controls]}` so
+  turning it back restores them. Nothing else reads `editor`.
+
+## 6. Actions
+
+v0.2's actions, with the MIDI and scene ones replaced by gear ones.
+
+| op | form | meaning |
+|---|---|---|
+| `turn` | `{"op":"turn","gear":g,"on":expr}` | gear on or off (sends `on_off`) |
+| `toggle` | `{"op":"toggle","gear":g}` | gear on/off flips; also `{"op":"toggle","target":stateId}` for a bool memory |
+| `pick` | `{"op":"pick","gear":g,"option":expr}` | choose an option (sends it; `turns_on` follows). `"send": false`: the pedal only remembers it (a reset that mustn't reach the rig, or gear that changed by itself) |
+| `next` / `prev` | `{"op":"next","gear":g}` | the next / previous option, wrapping |
+| `knob` | `{"op":"knob","gear":g,"knob":k,"value":expr}` | send a knob value (0..127) |
+| `trigger` | `{"op":"trigger","gear":g,"action":a}` | an action's `send`; its `release` when the control is let go (only if this press did it) |
+| `apply` / `clear` | `{"op":"apply","group":id}` | §3 |
+| `cycle` | `{"op":"cycle","groups":[id,...]}` | apply the next group in the list each time (its place is kept per control) |
+| `page` | `{"op":"page","to":"next"\|"prev"\|id}` | §5a |
+| `set` / `cycle` | `{"op":"set","target":stateId,"value":expr}` | memories, as v0.2 |
+| `if`, `match`, `after`, `cancel`, `store`, `recall` | as v0.2 | |
+
+The document's `start` steps run once when the pedal powers on (not when a
+rig is uploaded: that keeps the rig as it is), after its memories take their
+`start` values. Steps that only send messages (`trigger`s of actions without
+a `release`) are the pedal's boot message, which its System menu edits;
+anything else runs in the program.
+| `send` | `{"op":"send","midi":{...,"channel":c}}` | a raw message. Kept for the compiler's own use and internal tests; `expand()` and the editor never write it |
+
+Gone: `effect`, `select`, `apply_scene`, `clear_scene`, `set_switch` (the
+compiler bridges to standard switches itself), `script`.
+
+## 7. Expressions
+
+v0.2's (literals, `get`, `ctl`, `input`, comparisons, logic, `add`/`sub`,
+`scale` (`[x, lo, hi]`: 0..127 over lo..hi, rounded), `cond`, `match`,
+`concat`, `timer`), plus gear:
+
+| node | yields |
+|---|---|
+| `{"on": g}` | bool: the gear is on |
+| `{"option": g}` | the current option's id (for `match` and `eq`) |
+| `{"knob": g, "id": k}` | its last value, or -1 if unknown |
+| `{"group": id}` | bool: the rig matches the group |
+| `{"on_page": id}` | bool: that page is showing (§5a) |
+
+Gone: `{"group": id, "prop": "active"}` (use `{"option": g}`), `{"switch": n}`
+(the bridge; gear state replaces it).
+
+Snapshots (`store` / `recall`) list `"gear": [ids]` and `"state": [ids]`;
+recalling gear turns each on or off as a `turn` does (its CC and its own
+messages); options are remembered without sending.
+
+## 8. Compiling
+
+`rules/v1.nim` lowers a document to a v0.2 tree, so the compiler, the
+program format and the runtime don't change:
+
+- gear `g` gets memories `g.on` (bool, mirrored by a binding), `g.option`
+  (enum of option ids) and `g.knob.k` (int, -1 until sent). Ids can't contain
+  `.`, so these never clash with a memory the document declares;
+- `toggle` gear is v0.2's `toggle` + `effect`; `pick` is a `set` of the enum
+  plus the option's messages, or a `select` on a radio group when options
+  have `turns_on`; `next` / `prev` are a `match` picking the neighbour;
+- `apply` is the group's settings as actions; `{"group": id}` is the `and` of
+  its settings; group `cycle` keeps its place in a hidden int;
+- `trigger` with a `release` sets a hidden flag, and the control's `release`
+  handler sends the release only if it's set;
+- pages are an enum memory `pedal.page`; a slot with a control per page is one
+  v0.2 control whose handlers, colour and label `match` on it, and whose
+  `release` matches on `<id>.pressed_on`, the page its press happened on;
+- the encoder's `turn` becomes a `rotate` handler, its `press` a `click`
+  (and `release` stays `release`);
+- an expression pedal's `range` wraps each `{"input": "position"}` in its
+  `change` in a `scale`; a knob's `start.knobs` value is its memory's default;
+- the document's `start` is the tree's `start`, the program's start hook;
+- all gear with an `on_off` is a binding (its CC as `bypass` if it has one,
+  its `send_on` / `send_off` as the binding's code), and `turn` / `toggle`
+  is an `effect` of it, so a radio group or a snapshot recalled sends the
+  same;
+- gear that `follows` adds `on_midi` handlers (before the document's own)
+  that `set` its memories from the incoming value, sending nothing;
+- palette numbers become the rig's palette colours (the default's without
+  one), at their brightness: `"RRGGBB"` at full, `"RRGGBB/NN"` at NN% (the
+  program's colour is `0xRRGGBB | (100 - NN) << 24`, `palette.pack_look`);
+  an unlit with no level takes the rig's `display.unlit`.
+
+`split` (rules/document) stores the document minus its standard controls as
+the source and compiles the lowered result, stamped with the source's hash.
+
+## 9. The model's patterns in v1
+
+What `expand()` writes for each pattern in the menu. Facts given to the model
+convert first: a binding with `bypass` becomes gear with `on_off` (its
+`params` become knobs, its `position` a knob); a device group
+`{"amp": ["amp_a", "amp_b"]}` becomes gear `amp` with options whose
+`turns_on` are those gear.
+
+| pattern | v1 |
+|---|---|
+| toggle_effect | `toggle` the effect's gear; light when it's on |
+| momentary_cc | gear (one per device and channel) with an action whose `send`/`release` are the two values; `trigger` on press; light `while: down` |
+| send_on_press | same, an action (with `release` if asked) |
+| choose | the group becomes gear with options (a PC each, or `turns_on` the member); `pick` on press; light when that option is current |
+| cycle | gear with options (one CC with a value each, or each option its own message); `next` on press; light `by` option with each step's colour and label |
+| looper | gear `looper` with options empty / recording / playing / overdubbing / stopped and an action per message (with `release` if the device wants one); press is a `match` on `{"option": "looper"}` that picks the next option and `trigger`s its message; light `by` option |
+| state_machine | the same shape as the looper, from the transitions |
+| set_value | `pick` on that gear (stop, clear); `"send": false` plus a `trigger` when its message isn't the option's own, or there's none |
+| scene_switch | one group per scene; the selector stays a `state` enum (which scene); press toggles `apply` / `clear` of the chosen group |
+| all_off | a group turning those off (and its default amp option); `apply` on press |
+| toggle_with_override | `if` `{"ctl": w, "prop": "down"}`: `trigger` an action, else `toggle` the gear |
+| modifier | no handlers; light `while: down` |
+| (param edit) | `edit_knobs` on the switch (its gear's first three knobs), the document's `edit_knobs`, and an encoder control |
+| pedal_toggle | expression `press`: `toggle` the gear |
+| pedal_position | expression `change`: `knob` on gear (made from the CC if the facts don't have it) |
+| pedal_toggle_and_position | both |
+
+Only `scene_switch`'s selector needs a memory. Everything else is gear and
+groups, so it opens in the editor. `toggle_with_override`, the looper and the
+state machine need conditions (`if` / `match`). The editor shows them as If
+and Depending steps: an If checks one condition (gear on or off, an option, a
+group, a page), a Depending step has a list per option of one gear, nested
+two deep; a light can be lit while one condition holds.
+
+## 10. Decisions
+
+Approved 2026-12-14: colours are palette indices (the document stores what the
+pedal stores; `fm_eval` still reads colour families, from the lowered
+colours at their brightness). Approved 2026-12-15: the palette is hues only,
+and a light says how bright (lit 100%, unlit the rig's 10% unless it says); `turns_on` for one-at-a-time effects; one gear per device and
+channel for raw CCs (`midi<n>`, "MIDI ch n", in `expand()`); a group
+`cycle`'s place is kept per control; nothing is sent at power-on unless
+`start` says so.
+
+Also 2026-12-14: pages are part of one document, not separate configs (a page
+is which control each switch is; the rig and its memories are shared); the
+pedal's status (the page, a knob being edited) is automatic, never an action;
+the only option is the display's `status`, always on or only while
+something changes. The firmware side of pages and status is in
+FIRMWARE-CHANGES.md (12, 16 to 18).
+
+## 11. The coverage gate
+
+`python3 dsl/v1/gate.py <dsl/fm> [--runs 'runs/*/*.json']`, with `<dsl/fm>`
+from a checkout of `spike/fm-authoring`. For every run whose behaviour passed
+every check, the passing round's pattern fills go through
+`dsl/v1/expand_v1.py` (the v1 `expand()`), `rulesc lower`, and then:
+
+1. `fm_eval` (the reference engine) against the case's spec, with the recorded
+   v0.2 tree scored the same way as a baseline;
+2. `runtime_gate`: compiled, verified and run on the firmware's rules runtime
+   beside the reference engine; MIDI, every LED and every state must agree.
+
+2026-12-14: 2,496 passing runs (961 of the 966 cases; the other five have no
+passing run) pass both. `dsl/v1/evals/` holds hand-written v1 documents that
+`tests/test_rules.nim` runs the same way.

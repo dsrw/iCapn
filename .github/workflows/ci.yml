@@ -1,0 +1,128 @@
+# Build everything and run every test on the work branch (no deploy): host and
+# rules tests, the editor's, the firmware, the Nim emulator (wasm, with
+# wasi-sdk), the simulator's self-tests (with two emulated cores and one), and
+# the emulator against stock rp2040js (output hashes and a short fuzz).
+name: CI
+
+on:
+  push:
+    branches: [v2/rules-runtime]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NIM_VERSION: 2.4.0
+  ARM_GCC: 15.2.rel1
+  PICO_SDK_VERSION: 2.1.1
+  WASI_SDK: 25
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache toolchains
+        uses: actions/cache@v5
+        with:
+          path: ~/tools
+          key: tools-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}-wasi${{ env.WASI_SDK }}
+
+      - name: Install Nim, Arm GCC, Pico SDK, wasi-sdk
+        run: |
+          set -euo pipefail
+          mkdir -p ~/tools && cd ~/tools
+          if [[ ! -d nim-$NIM_VERSION ]]; then
+            curl -fsSL https://nim-lang.org/download/nim-$NIM_VERSION-linux_x64.tar.xz | tar xJ
+          fi
+          if [[ ! -d arm-gnu-toolchain ]]; then
+            curl -fsSL https://developer.arm.com/-/media/Files/downloads/gnu/$ARM_GCC/binrel/arm-gnu-toolchain-$ARM_GCC-x86_64-arm-none-eabi.tar.xz | tar xJ
+            mv arm-gnu-toolchain-$ARM_GCC-x86_64-arm-none-eabi arm-gnu-toolchain
+          fi
+          if [[ ! -d pico-sdk ]]; then
+            git clone --depth 1 --branch $PICO_SDK_VERSION https://github.com/raspberrypi/pico-sdk.git
+            git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
+          fi
+          if [[ ! -d wasi-sdk ]]; then
+            curl -fsSL https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-$WASI_SDK/wasi-sdk-$WASI_SDK.0-x86_64-linux.tar.gz | tar xz
+            mv wasi-sdk-$WASI_SDK.0-x86_64-linux wasi-sdk
+          fi
+          W=$HOME/tools/wasi-sdk
+          { echo "LLVM=$W/bin"; echo "LLD=$W/bin"; echo "WASI_SYSROOT=$W/share/wasi-sysroot"
+            echo "WASI_RT=$(ls -d $W/lib/clang/* | head -1)"; } >> "$GITHUB_ENV"
+          echo "$HOME/tools/nim-$NIM_VERSION/bin" >> "$GITHUB_PATH"
+          echo "$HOME/tools/arm-gnu-toolchain/bin" >> "$GITHUB_PATH"
+          echo "PICO_SDK_PATH=$HOME/tools/pico-sdk" >> "$GITHUB_ENV"
+
+      - name: Install build packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0-dev pkg-config binaryen
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sim/package-lock.json
+
+      - name: Host tests
+        run: nim c -r --hints:off tests/test_all.nim
+
+      - name: Rules tests (DSL evals, reference engine)
+        run: nim c -r --hints:off tests/test_rules.nim
+
+      - name: Editor model tests
+        run: nim c -r --hints:off tests/test_editor_model.nim
+
+      - name: Editor build
+        run: web/editor/build.sh
+
+      - name: Build firmware
+        env:
+          CXXFLAGS: -include cstdint
+        run: ./build_pico.sh
+
+      - name: Build rulesc
+        run: mkdir -p build && nim c --hints:off -o:build/rulesc tools/rulesc.nim
+
+      - name: Build the emulator and the simulator page
+        run: |
+          cd sim && npm ci
+          ./web/build.sh
+
+      - name: Simulator self-tests (dual-core, the default)
+        run: |
+          cd sim
+          node web/selftest.mjs
+          node play_selftest.mjs
+          node mcp/selftest.mjs
+
+      - name: Simulator self-tests (one core)
+        env:
+          ICAP_SIM_DUAL: '0'
+        run: |
+          cd sim
+          node web/selftest.mjs
+          node play_selftest.mjs
+          node mcp/selftest.mjs
+
+      - name: Emulator matches stock rp2040js
+        run: |
+          cd sim
+          node emu_bench.mjs | grep -o 'hash [0-9a-f]*' > /tmp/js.txt
+          node emu_bench.mjs --nemu | grep -o 'hash [0-9a-f]*' > /tmp/nemu.txt
+          cat /tmp/nemu.txt
+          test -s /tmp/js.txt && diff /tmp/js.txt /tmp/nemu.txt
+          node nemu/fuzz.mjs 300 1
+
+      - name: Dual-core emulation repeats itself
+        run: |
+          cd sim
+          node emu_bench.mjs --nemu --dual --reps 2 | tee /tmp/dual.txt
+          grep -q '^busy .*midi [1-9]' /tmp/dual.txt
+          ! grep -q NONDETERMINISTIC /tmp/dual.txt

@@ -95,6 +95,10 @@ def _semantic_errors(tree):
     scene_ids = set(scenes)
     controls = tree.get("controls", []) if isinstance(tree.get("controls"), list) else []
     control_ids = {c.get("id") for c in controls if isinstance(c, dict)}
+    snapshots = {sn.get("id"): sn for sn in tree.get("snapshots", []) if isinstance(sn, dict)}
+    # timers are declared by use: every `after` names one
+    timer_ids = {n.get("timer") for _, n in _walk(tree)
+                 if isinstance(n, dict) and n.get("op") == "after"}
 
     def enum_values(state_id):
         d = states.get(state_id)
@@ -117,6 +121,9 @@ def _semantic_errors(tree):
 
     # ---- groups: radio state must be enum; members subset of enum + bindings ----
     for gid, g in groups.items():
+        # A group that just keeps effects together, or an empty one, has no state.
+        if g.get("kind", "radio") != "radio" or (not g.get("state") and not g.get("members")):
+            continue
         st = g.get("state")
         if st not in state_ids:
             errs.append(_err("error", "state_ref_missing",
@@ -145,6 +152,36 @@ def _semantic_errors(tree):
                                              f"group '{gid}' member '{mv}' maps to effect '{eff}' which has no binding.",
                                              f"add a binding '{eff}' or reference one of {sorted(binding_ids)}."))
 
+    # ---- scenes groups: what they contain exists; their choice is one of their scenes ----
+    for gid, g in groups.items():
+        if g.get("kind") != "scenes":
+            continue
+        for i, x in enumerate(g.get("contains", [])):
+            inner = groups.get(x)
+            if x not in binding_ids and not isinstance(inner, dict):
+                errs.append(_err("error", "group_contains_missing",
+                                 f"/groups/{gid}/contains/{i}",
+                                 f"scenes group '{gid}' contains '{x}', which is neither an effect nor a group.",
+                                 "list effect (binding) ids and group ids."))
+            elif isinstance(inner, dict) and inner.get("kind") == "scenes":
+                errs.append(_err("error", "group_contains_scenes",
+                                 f"/groups/{gid}/contains/{i}",
+                                 f"scenes group '{gid}' contains scenes group '{x}'.",
+                                 "a scenes group holds effects and plain or one-at-a-time groups."))
+        st = g.get("state")
+        if st:
+            mine = [s for s, sc in scenes.items() if isinstance(sc, dict) and sc.get("group") == gid]
+            if st not in state_ids or enum_values(st) is None:
+                errs.append(_err("error", "group_state_not_enum",
+                                 f"/groups/{gid}/state",
+                                 f"scenes group '{gid}' needs an enum state of its scenes, but '{st}' isn't one.",
+                                 f"declare an enum state '{st}' with values {mine}."))
+            elif list(enum_values(st)) != mine:
+                errs.append(_err("error", "group_scenes_mismatch",
+                                 f"/groups/{gid}/state",
+                                 f"scenes group '{gid}' state '{st}' values {list(enum_values(st))} aren't its scenes {mine}.",
+                                 "the state's values are the group's scenes, in order."))
+
     # ---- scenes: effects_on + amp resolve ----
     amp_member_values = set()
     for g in groups.values():
@@ -165,6 +202,33 @@ def _semantic_errors(tree):
                              f"/scenes/{sid}/amp",
                              f"scene '{sid}' amp '{amp}' is neither a radio-group member value nor a binding id.",
                              "amp should be an enum member of the amp radio group (e.g. 'champ')."))
+        sg = sc.get("group")
+        if sg is not None and (groups.get(sg) or {}).get("kind") != "scenes":
+            errs.append(_err("error", "scene_group_missing",
+                             f"/scenes/{sid}/group",
+                             f"scene '{sid}' is in group '{sg}', which isn't a scenes group.",
+                             f"use one of {sorted(k for k, x in groups.items() if isinstance(x, dict) and x.get('kind') == 'scenes')}."))
+        picks = sc.get("picks") or {}
+        for gid, value in picks.items():
+            g = groups.get(gid)
+            if not isinstance(g, dict) or g.get("kind", "radio") != "radio":
+                errs.append(_err("error", "scene_pick_group_missing",
+                                 f"/scenes/{sid}/picks/{gid}",
+                                 f"scene '{sid}' picks in '{gid}', which isn't a one-at-a-time group.",
+                                 f"use one of {sorted(k for k, x in groups.items() if isinstance(x, dict) and x.get('kind', 'radio') == 'radio')}."))
+            elif value not in (g.get("members") or {}):
+                errs.append(_err("error", "scene_pick_value_missing",
+                                 f"/scenes/{sid}/picks/{gid}",
+                                 f"scene '{sid}' picks '{value}' in group '{gid}', which has no such member.",
+                                 f"use one of {sorted((g.get('members') or {}).keys())}."))
+
+    # ---- snapshots: states exist ----
+    for sid, sn in snapshots.items():
+        for i, st in enumerate(sn.get("states", [])):
+            if st not in state_ids:
+                errs.append(_err("error", "state_ref_missing", f"/snapshots/{sid}/states/{i}",
+                                 f"snapshot '{sid}' covers state '{st}' which is not declared.",
+                                 f"declare it in `state` or use one of {sorted(state_ids)}."))
 
     # ---- control indices: duplicates ----
     for kind, keyname in (("switch", "switch"), ("expression", "expression")):
@@ -204,6 +268,13 @@ def _semantic_errors(tree):
                                  f"{{\"group\":\"{node['group']}\"}} references group '{node['group']}' which does not exist.",
                                  f"reference an existing group {sorted(groups)}."))
 
+        # expr: timer running
+        if "timer" in node and node.get("prop") == "running" and "op" not in node:
+            if node["timer"] not in timer_ids:
+                errs.append(_err("error", "timer_ref_missing", path,
+                                 f"{{\"timer\":\"{node['timer']}\"}} reads timer '{node['timer']}', which no `after` starts.",
+                                 f"start it with an 'after' action, or use one of {sorted(t for t in timer_ids if t)}."))
+
         # actions
         op = node.get("op")
         if op in ("set", "toggle", "cycle"):
@@ -235,6 +306,34 @@ def _semantic_errors(tree):
                     errs.append(_err("error", "select_value_invalid", f"{path}/value",
                                      f"'select' sets group '{grp}' to '{v}', not a value of its enum ({sorted(vals)}).",
                                      "value must be one of the group enum's values."))
+        elif op == "cancel":
+            t = node.get("timer")
+            if t is not None and t not in timer_ids:
+                errs.append(_err("error", "timer_ref_missing", f"{path}/timer",
+                                 f"'cancel' stops timer '{t}', which no `after` starts.",
+                                 f"use one of {sorted(x for x in timer_ids if x)}."))
+        elif op in ("store", "recall"):
+            sn = node.get("snapshot")
+            if sn is not None and sn not in snapshots:
+                errs.append(_err("error", "snapshot_ref_missing", f"{path}/snapshot",
+                                 f"action '{op}' references snapshot '{sn}' which is not declared in `snapshots`.",
+                                 f"declare it, or use one of {sorted(snapshots)}."))
+            slot = node.get("slot")
+            if isinstance(slot, int) and sn in snapshots and slot >= snapshots[sn].get("slots", 1):
+                errs.append(_err("error", "snapshot_slot_range", f"{path}/slot",
+                                 f"snapshot '{sn}' has {snapshots[sn].get('slots', 1)} slot(s); slot {slot} is out of range.",
+                                 "use a slot below `slots`, or raise `slots`."))
+        elif op == "match":
+            v = node.get("value")
+            cases = node.get("cases", {})
+            if isinstance(v, dict) and set(v.keys()) == {"get"} and isinstance(cases, dict):
+                vals = enum_values(v["get"])
+                if vals is not None:
+                    for k in cases:
+                        if k not in vals:
+                            errs.append(_err("error", "match_case_invalid", f"{path}/cases/{k}",
+                                             f"'match' on enum state '{v['get']}' has case '{k}', not one of its values ({sorted(vals)}).",
+                                             "case keys must be values of the enum."))
         elif op in ("apply_scene", "clear_scene"):
             sc = node.get("scene")
             if isinstance(sc, str):

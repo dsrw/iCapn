@@ -38,6 +38,7 @@ const STD10* = Board(
                                        # NB SW2=GP25/SW3=GP24/SW4=GP23 are Pico special
                                        # pins (LED/VBUS/SMPS) reused as inputs — the HAL
                                        # must force plain SIO input + pull-up on these.
+  rows: @[@[0, 1, 2, 3, 4], @[5, 6, 7, 8, 9]],
   leds: LedLayout(
     pin: 7,                            # CONFIRMED (lprobe blink-count 2026-12-08):
                                        #   WS2812 data on GP7 (NOT the old assumed GP22)
@@ -76,7 +77,8 @@ const STD10* = Board(
                               # PWM duty, confirmed smooth dark->bright as duty rises).
                               # Clean on/off (not a reset line). Was a mystery
                               # "always-low" pin earlier. Use HW PWM slice4A for dimming.
-    width: 240, height: 240),
+    width: 240, height: 240,
+    label_chars: 4),          # what fits under each switch on the home screen
   battery_adc: 29,            # CONFIRMED (adcmon 2026-12-08): GP29/ADC3 = battery sense.
                               # GP29 jumped 23mV -> 991mV the instant 2x NiMH (2.87V)
                               # were inserted; nothing else tracked. Divider ratio ~0.345
@@ -101,6 +103,7 @@ const DIY_DEMO* = Board(
   ## pins so the board abstraction and the headless path have a real target.
   name: "iCap'n DIY demo (8-switch headless)",
   switches: @[2, 3, 4, 5, 6, 7, 8, 9],
+  rows: @[@[0, 1, 2, 3], @[4, 5, 6, 7]],   # a 2x4
   leds: LedLayout(pin: 28, per_switch: 1, order: @[0, 1, 2, 3, 4, 5, 6, 7]),
   encoder: EncoderPins(present: true, a: 10, b: 11, push: 12),
   expression: @[26],          # ADC0

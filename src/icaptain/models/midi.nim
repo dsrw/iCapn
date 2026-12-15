@@ -76,3 +76,10 @@ proc short_token*(self: MidiMsg): string =
     if self.data2 == 0: note_name(self.data1) & " off"   # running-status note off
     else: note_name(self.data1) & "=" & $self.data2
   of MIDI_NOTE_OFF: note_name(self.data1) & " off"
+
+proc scaled*(x, lo, hi: int): int =
+  ## A 0..127 position over [lo, hi] (either way round), rounded: an
+  ## expression pedal moving a knob over part of its range. The rules
+  ## runtime's `scale` and the standard expression record both use it.
+  let r = (hi - lo) * clamp(x, 0, 127)
+  lo + (if r >= 0: (r + 63) div 127 else: -((-r + 63) div 127))

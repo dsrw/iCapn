@@ -1,0 +1,416 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Line6 Helix",
+    "default_channel": 1
+  },
+  "_prompt": "E12: Rotating the encoder cycles 3 global modes (Stomp / Scene / Looper); the footswitches change meaning per mode, each with its own per-mode LED. (Encoded with 4 switches; 8 repeat the pattern.)",
+  "bindings": {
+    "fx1": {
+      "state": "fx1_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 50
+      }
+    },
+    "fx2": {
+      "state": "fx2_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 51
+      }
+    },
+    "fx3": {
+      "state": "fx3_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 52
+      }
+    },
+    "fx4": {
+      "state": "fx4_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 53
+      }
+    }
+  },
+  "state": [
+    {
+      "id": "mode",
+      "type": "enum",
+      "values": [
+        "stomp",
+        "scene",
+        "looper"
+      ],
+      "default": "stomp"
+    },
+    {
+      "id": "fx1_on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "fx2_on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "fx3_on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "id": "fx4_on",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "controls": [
+    {
+      "id": "enc",
+      "kind": "encoder",
+      "on": {
+        "rotate": [
+          {
+            "op": "cycle",
+            "target": "mode"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sw1",
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "match",
+            "value": {
+              "get": "mode"
+            },
+            "cases": {
+              "stomp": [
+                {
+                  "op": "toggle",
+                  "target": "fx1_on"
+                },
+                {
+                  "op": "effect",
+                  "ref": "fx1",
+                  "on": {
+                    "get": "fx1_on"
+                  }
+                }
+              ],
+              "scene": [
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 69,
+                    "value": 0
+                  }
+                }
+              ],
+              "looper": [
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 60,
+                    "value": 127
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "color": {
+        "match": {
+          "get": "mode"
+        },
+        "cases": {
+          "stomp": {
+            "cond": [
+              {
+                "when": {
+                  "get": "fx1_on"
+                },
+                "then": "00FF00"
+              }
+            ],
+            "else": "002000"
+          },
+          "scene": "4060FF",
+          "looper": "FF4000"
+        }
+      },
+      "label": {
+        "match": {
+          "get": "mode"
+        },
+        "cases": {
+          "stomp": "FX 1",
+          "scene": "Scene 1",
+          "looper": "Rec"
+        }
+      }
+    },
+    {
+      "id": "sw2",
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [
+          {
+            "op": "match",
+            "value": {
+              "get": "mode"
+            },
+            "cases": {
+              "stomp": [
+                {
+                  "op": "toggle",
+                  "target": "fx2_on"
+                },
+                {
+                  "op": "effect",
+                  "ref": "fx2",
+                  "on": {
+                    "get": "fx2_on"
+                  }
+                }
+              ],
+              "scene": [
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 69,
+                    "value": 1
+                  }
+                }
+              ],
+              "looper": [
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 61,
+                    "value": 127
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "color": {
+        "match": {
+          "get": "mode"
+        },
+        "cases": {
+          "stomp": {
+            "cond": [
+              {
+                "when": {
+                  "get": "fx2_on"
+                },
+                "then": "00FF00"
+              }
+            ],
+            "else": "002000"
+          },
+          "scene": "4060FF",
+          "looper": "FF4000"
+        }
+      },
+      "label": {
+        "match": {
+          "get": "mode"
+        },
+        "cases": {
+          "stomp": "FX 2",
+          "scene": "Scene 2",
+          "looper": "Play"
+        }
+      }
+    },
+    {
+      "id": "sw3",
+      "kind": "switch",
+      "index": 3,
+      "on": {
+        "press": [
+          {
+            "op": "match",
+            "value": {
+              "get": "mode"
+            },
+            "cases": {
+              "stomp": [
+                {
+                  "op": "toggle",
+                  "target": "fx3_on"
+                },
+                {
+                  "op": "effect",
+                  "ref": "fx3",
+                  "on": {
+                    "get": "fx3_on"
+                  }
+                }
+              ],
+              "scene": [
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 69,
+                    "value": 2
+                  }
+                }
+              ],
+              "looper": [
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 62,
+                    "value": 127
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "color": {
+        "match": {
+          "get": "mode"
+        },
+        "cases": {
+          "stomp": {
+            "cond": [
+              {
+                "when": {
+                  "get": "fx3_on"
+                },
+                "then": "00FF00"
+              }
+            ],
+            "else": "002000"
+          },
+          "scene": "4060FF",
+          "looper": "FF4000"
+        }
+      },
+      "label": {
+        "match": {
+          "get": "mode"
+        },
+        "cases": {
+          "stomp": "FX 3",
+          "scene": "Scene 3",
+          "looper": "Stop"
+        }
+      }
+    },
+    {
+      "id": "sw4",
+      "kind": "switch",
+      "index": 4,
+      "on": {
+        "press": [
+          {
+            "op": "match",
+            "value": {
+              "get": "mode"
+            },
+            "cases": {
+              "stomp": [
+                {
+                  "op": "toggle",
+                  "target": "fx4_on"
+                },
+                {
+                  "op": "effect",
+                  "ref": "fx4",
+                  "on": {
+                    "get": "fx4_on"
+                  }
+                }
+              ],
+              "scene": [
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 69,
+                    "value": 3
+                  }
+                }
+              ],
+              "looper": [
+                {
+                  "op": "send",
+                  "midi": {
+                    "type": "cc",
+                    "channel": 1,
+                    "cc": 63,
+                    "value": 127
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "color": {
+        "match": {
+          "get": "mode"
+        },
+        "cases": {
+          "stomp": {
+            "cond": [
+              {
+                "when": {
+                  "get": "fx4_on"
+                },
+                "then": "00FF00"
+              }
+            ],
+            "else": "002000"
+          },
+          "scene": "4060FF",
+          "looper": "FF4000"
+        }
+      },
+      "label": {
+        "match": {
+          "get": "mode"
+        },
+        "cases": {
+          "stomp": "FX 4",
+          "scene": "Scene 4",
+          "looper": "Undo"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "name": "E13 auto-wah: on past the heel, off after 1 s at the heel",
+  "tree": "../../evals/eval-auto-wah.json",
+  "steps": [
+    {
+      "comment": "toe down: wah on + position",
+      "expression": "exp1",
+      "action": "change",
+      "position": 90,
+      "expect_midi": [
+        "cc ch2 cc48 127",
+        "cc ch2 cc1 90"
+      ],
+      "check_state": {
+        "wah_on": true
+      }
+    },
+    {
+      "comment": "back to heel: timer starts",
+      "expression": "exp1",
+      "action": "change",
+      "position": 3,
+      "expect_midi": [],
+      "check_state": {
+        "wah_on": true
+      }
+    },
+    {
+      "comment": "still at heel: timer keeps running (not restarted)",
+      "expression": "exp1",
+      "action": "change",
+      "position": 1,
+      "expect_midi": []
+    },
+    {
+      "comment": "600 ms: still on",
+      "advance_ms": 600,
+      "expect_midi": [],
+      "check_state": {
+        "wah_on": true
+      }
+    },
+    {
+      "comment": "rock forward: timer cancelled",
+      "expression": "exp1",
+      "action": "change",
+      "position": 40,
+      "expect_midi": [
+        "cc ch2 cc1 40"
+      ],
+      "check_state": {
+        "wah_on": true
+      }
+    },
+    {
+      "comment": "2 s later: still on",
+      "advance_ms": 2000,
+      "expect_midi": [],
+      "check_state": {
+        "wah_on": true
+      }
+    },
+    {
+      "comment": "heel again",
+      "expression": "exp1",
+      "action": "change",
+      "position": 0,
+      "expect_midi": []
+    },
+    {
+      "comment": "1 s at heel: wah off",
+      "advance_ms": 1000,
+      "expect_midi": [
+        "cc ch2 cc48 0"
+      ],
+      "check_state": {
+        "wah_on": false
+      }
+    }
+  ]
+}

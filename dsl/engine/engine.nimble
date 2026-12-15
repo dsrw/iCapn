@@ -13,5 +13,5 @@ task test, "Run every eval spec in evals/ through the host interpreter":
 
 task validate, "Validate the DSL trees against dsl/schema.json (JSON-Schema subset)":
   exec "python3 -I validate.py ../schema.json " &
-       "../examples/demo-pedal.json " &
+       "trees/demo-pedal.json " &
        "../evals/eval-solo-boost.json ../evals/eval-radio-channels.json ../evals/eval-looper.json"

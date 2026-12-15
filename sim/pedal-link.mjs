@@ -1,0 +1,336 @@
+// The editor's side of the pedal's SysEx protocol (SYSEX.md): a client for a
+// pedal, over any byte transport. The simulators (pedal-core.mjs, the
+// emulator; host/host-core.mjs, the host engine) each have one as `core.link`;
+// a real pedal gets one over Web MIDI, the iOS app's MIDI or a radio link, with
+// the same API. Browser-safe, no dependencies.
+//
+//   const link = new PedalLink((bytes) => output.send(bytes));
+//   input.onmidimessage = (m) => link.receive(m.data);   // whole messages; false if not ours
+//
+//   await link.readInfo()          who's there: unique ID, firmware, the rig it holds
+//   await link.readBoard()         the board descriptor (board.json)
+//   await link.subscribe(onEvent)  the stream: inputs, LEDs, MIDI both ways, pages, config changes
+//   await link.setMode('editing')  inputs reported, not acted on ('playing': as ever)
+//   await link.showScreen({ screen: 'control', kind: 'switch', index: 0 })   locked
+//   await link.press(0); await link.release(0); link.turn(-2); link.push(true); link.move(0, 0.5)
+//   await link.readSettings() / writeSettings({ brightness: 40 })
+//   await link.upload({ program, config })
+//
+// Requests resolve with the pedal's answer; a NAK rejects with a PedalError.
+// Replies are matched by sequence number, so requests may overlap.
+
+export const SYSEX_ID = [0x7d, 0x49, 0x43];
+export const CMD = {
+  HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
+  READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
+  SETTINGS_WRITE: 0x25,
+  ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45,
+};
+export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3;
+const CHUNK = 256;
+const TURN_BIAS = 8192;
+const SCREENS = { release: 0, home: 1, setup: 2, controls: 3, control: 4, display: 5, system: 6, palette: 7 };
+const KINDS = { switch: 1, encoder: 2, expression: 3, push: 4 };
+// The pedal's own settings by number (src/icaptain/rig.nim), named by their system.json keys.
+const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_battery',
+  'battery_charging', 'radio_on', 'radio_id', 'thru_usb', 'thru_din'];
+const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din']);
+const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too large', 'no upload',
+  'invalid', 'could not store', 'unknown target', 'short'];
+
+// ---- encodings ----------------------------------------------------------------
+let crcTable = null;
+export function crc32(bytes) {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c >>> 0;
+    }
+  }
+  let c = 0xffffffff;
+  for (const b of bytes) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+export const num = (v, groups) => Array.from({ length: groups }, (_, k) => Math.floor(v / 2 ** (7 * k)) & 0x7f);
+export const getNum = (b, at, groups) => {
+  let v = 0;
+  for (let k = 0; k < groups; k++) v += (b[at + k] & 0x7f) * 2 ** (7 * k);
+  return v;
+};
+export function pack7(bytes) {
+  const out = [];
+  for (let i = 0; i < bytes.length; i += 7) {
+    const n = Math.min(7, bytes.length - i);
+    let hi = 0;
+    for (let k = 0; k < n; k++) if (bytes[i + k] & 0x80) hi |= 1 << k;
+    out.push(hi);
+    for (let k = 0; k < n; k++) out.push(bytes[i + k] & 0x7f);
+  }
+  return out;
+}
+export function unpack7(data) {
+  const out = [];
+  for (let i = 0; i < data.length;) {
+    const hi = data[i], n = Math.min(7, data.length - i - 1);
+    for (let k = 0; k < n; k++) out.push(data[i + 1 + k] | (hi & (1 << k) ? 0x80 : 0));
+    i += 1 + n;
+  }
+  return out;
+}
+export const frame = (cmd, seq, body = []) => [0xf0, ...SYSEX_ID, cmd, seq & 0x7f, ...body, 0xf7];
+export const isOurs = (m) => m.length >= 7 && m[0] === 0xf0 && m[1] === SYSEX_ID[0] &&
+  m[2] === SYSEX_ID[1] && m[3] === SYSEX_ID[2];
+
+// The frames that upload `item` (bytes) to `target`: BEGIN, DATA..., COMMIT,
+// numbered from `seq`.
+export function uploadFrames(target, item, seq = 0) {
+  const out = [frame(CMD.BEGIN, seq, [target, ...num(item.length, 5), ...num(crc32(item), 5)])];
+  for (let off = 0; off < item.length; off += CHUNK) {
+    const chunk = item.subarray ? item.subarray(off, off + CHUNK) : item.slice(off, off + CHUNK);
+    out.push(frame(CMD.DATA, ++seq, [...num(off, 3), ...pack7(chunk)]));
+  }
+  out.push(frame(CMD.COMMIT, ++seq));
+  return out;
+}
+
+const hex = (n, w) => n.toString(16).padStart(w, '0');
+const ascii = (b) => String.fromCharCode(...b);
+
+// INFO's body (SYSEX.md "Who's there").
+export function decodeInfo(b) {
+  const ridLen = b[51];
+  return {
+    protocol: b[0],
+    chunk: getNum(b, 1, 2),
+    rulesMax: getNum(b, 3, 3), configMax: getNum(b, 6, 3),
+    rules: { length: getNum(b, 9, 3), crc: getNum(b, 12, 5) },
+    config: { length: getNum(b, 17, 3), crc: getNum(b, 20, 5) },
+    uniqueId: unpack7(b.slice(25, 35)).map((x) => hex(x, 2)).join(''),
+    firmware: { version: `${b[35]}.${b[36]}.${b[37]}`, name: ascii(b.slice(52 + ridLen)) },
+    programFormat: b[38],
+    mode: b[39] ? 'editing' : 'playing',
+    subscribed: !!(b[40] & 1), locked: !!(b[40] & 2),
+    rig: { id: ascii(b.slice(52, 52 + ridLen)), version: hex(getNum(b, 46, 5), 8),
+           fingerprint: hex(getNum(b, 41, 5), 8), edited: !!(b[40] & 4) },
+  };
+}
+
+const ROUTES = [[1, 'usb'], [2, 'radio'], [4, 'din']];
+const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3, 11: 6 };
+const STATE_BIAS = 1 << 20;
+
+// An EVENT frame's body -> events (SYSEX.md "The stream").
+export function decodeEvents(b) {
+  const out = [];
+  for (let i = 0; i < b.length;) {
+    const k = b[i], n = LENS[k];
+    if (!n || i + n > b.length) break;
+    const driven = (f) => !!(f & 2);
+    switch (k) {
+      case 1: out.push({ type: 'switch', index: b[i + 1], down: !!(b[i + 2] & 1), driven: driven(b[i + 2]) }); break;
+      case 2: out.push({ type: 'turn', steps: b[i + 1] - 64, driven: driven(b[i + 2]) }); break;
+      case 3: out.push({ type: 'push', down: !!(b[i + 1] & 1), driven: driven(b[i + 1]) }); break;
+      case 4: out.push({ type: 'jack', index: b[i + 1], position: b[i + 2] }); break;
+      case 5: out.push({ type: 'led', index: b[i + 1], color: '#' + hex(getNum(b, i + 2, 4), 6) }); break;
+      case 6: {
+        const route = b[i + 1], status = b[i + 2] | 0x80, hi = status & 0xf0;
+        const bytes = hi === 0xc0 || hi === 0xd0 ? [status, b[i + 3]] : [status, b[i + 3], b[i + 4]];
+        out.push({ type: 'midi', dir: route & 8 ? 'out' : 'in',
+                   ports: ROUTES.filter(([bit]) => route & bit).map(([, name]) => name), bytes });
+        break;
+      }
+      case 7: { const p = getNum(b, i + 1, 2); out.push({ type: 'page', page: p === 0x3fff ? null : p }); break; }
+      case 8: out.push({ type: 'config', rig: !!(b[i + 1] & 1), settings: !!(b[i + 1] & 2),
+                         fingerprint: hex(getNum(b, i + 2, 5), 8) }); break;
+      case 9: out.push({ type: 'dropped', count: getNum(b, i + 1, 2) }); break;
+      case 10: out.push(b[i + 1] === 0x7f ? { type: 'knobEdit', switch: null }
+                                          : { type: 'knobEdit', switch: b[i + 1], knob: b[i + 2] }); break;
+      case 11: out.push({ type: 'state', index: getNum(b, i + 1, 2), value: getNum(b, i + 3, 3) - STATE_BIAS }); break;
+    }
+    i += n;
+  }
+  return out;
+}
+
+export class PedalError extends Error {
+  constructor(code, value) {
+    super(`the pedal refused: ${ERRORS[code] ?? 'error ' + code}${value ? ` (${value})` : ''}`);
+    this.code = code;
+    this.value = value;
+  }
+}
+
+export class PedalLink {
+  // `send(bytes)`: write bytes to the pedal. `timeoutMs`: how long a request
+  // waits for its answer (0: for ever; the simulators', whose clocks the
+  // caller runs).
+  constructor(send, { timeoutMs = 2000 } = {}) {
+    this._send = send;
+    this.timeoutMs = timeoutMs;
+    this._seq = 0;
+    this._waiting = new Map();    // seq -> [{resolve, reject, timer}] (oldest first)
+    this._eventSeq = -1;
+    this._keepAlive = null;
+    this.onEvent = null;
+  }
+
+  // Waiting for answers, or subscribed: the transport should be read.
+  get busy() { return this._waiting.size > 0 || !!this.onEvent; }
+
+  // A whole message from the pedal. True if it was ours (taken), else false.
+  receive(msg) {
+    if (!isOurs(msg)) return false;
+    const cmd = msg[4], seq = msg[5], body = Array.from(msg.slice(6, -1));
+    if (cmd === CMD.EVENT) {
+      if (this.onEvent) {
+        if (this._eventSeq >= 0 && seq !== ((this._eventSeq + 1) & 0x7f))
+          this.onEvent({ type: 'gap', missed: (seq - this._eventSeq - 1) & 0x7f });
+        for (const e of decodeEvents(body)) this.onEvent(e);
+      }
+      this._eventSeq = seq;
+      return true;
+    }
+    const q = this._waiting.get(seq);
+    if (!q) return true;
+    const w = q.shift();
+    if (!q.length) this._waiting.delete(seq);
+    clearTimeout(w.timer);
+    w.resolve({ cmd, seq, body });
+    return true;
+  }
+
+  _nextSeq() { const s = this._seq; this._seq = (this._seq + 1) & 0x7f; return s; }
+  _await(seq) {
+    return new Promise((resolve, reject) => {
+      const w = { resolve, reject, timer: null };
+      if (!this._waiting.has(seq)) this._waiting.set(seq, []);
+      this._waiting.get(seq).push(w);
+      if (this.timeoutMs) {
+        w.timer = setTimeout(() => {
+          const q = this._waiting.get(seq);
+          if (q) { q.splice(q.indexOf(w), 1); if (!q.length) this._waiting.delete(seq); }
+          reject(new Error('the pedal did not answer'));
+        }, this.timeoutMs);
+      }
+    });
+  }
+  // One request, its answer ({cmd, seq, body}).
+  request(cmd, body = []) {
+    const seq = this._nextSeq();
+    const p = this._await(seq);
+    this._send(frame(cmd, seq, body));
+    return p;
+  }
+  // A request answered by ACK: its value (a NAK rejects).
+  async command(cmd, body = []) {
+    const r = await this.request(cmd, body);
+    if (r.cmd === CMD.NAK) throw new PedalError(r.body[0], getNum(r.body, 1, 5));
+    return getNum(r.body, 1, 5);
+  }
+
+  // ---- who's there ------------------------------------------------------------
+  async readInfo() { return decodeInfo((await this.request(CMD.HELLO)).body); }
+
+  async read(target) {
+    const out = [];
+    for (;;) {
+      const r = await this.request(CMD.READ, [target, ...num(out.length, 3)]);
+      if (r.cmd === CMD.NAK) throw new PedalError(r.body[0], getNum(r.body, 1, 5));
+      const chunk = unpack7(r.body.slice(6));
+      if (!chunk.length) return Uint8Array.from(out);
+      out.push(...chunk);
+    }
+  }
+  async readBoard() { return JSON.parse(new TextDecoder().decode(await this.read(TARGET_BOARD))); }
+  readConfig() { return this.read(TARGET_CONFIG); }
+  readRules() { return this.read(TARGET_RULES); }
+
+  // ---- the stream ---------------------------------------------------------------
+  // `onEvent(e)` gets each event: {type: 'switch', index, down, driven},
+  // {type: 'turn', steps, driven}, {type: 'push', down, driven}, {type: 'jack',
+  // index, position (0..127)}, {type: 'led', index, color '#rrggbb'}, {type:
+  // 'midi', dir 'in'|'out', ports ['usb', 'radio', 'din'], bytes}, {type:
+  // 'page', page (null: none)}, {type: 'config', rig, settings, fingerprint},
+  // {type: 'knobEdit', switch (0-based; null: not editing), knob},
+  // {type: 'state', index (the program's memory, by number), value} (gear on
+  // or off, an option by number, a knob: the program's memories by number;
+  // the program that was uploaded names them),
+  // {type: 'dropped', count}, {type: 'gap', missed}. The first frame has every
+  // LED, jack and the page as they are.
+  // `leaseS`: the pedal drops the subscription (and goes back to playing,
+  // unlocked) this long after the last frame it hears from us; the link sends
+  // a HELLO every leaseS/3 to keep it (0: no lease, as for the simulators).
+  async subscribe(onEvent, { leaseS = 0 } = {}) {
+    this.onEvent = onEvent;
+    this._eventSeq = -1;
+    await this.command(CMD.SUBSCRIBE, [1, ...num(leaseS, 2)]);
+    clearInterval(this._keepAlive);
+    if (leaseS > 0) this._keepAlive = setInterval(() => this.request(CMD.HELLO).catch(() => {}), leaseS * 1000 / 3);
+  }
+  async unsubscribe() {
+    clearInterval(this._keepAlive);
+    this._keepAlive = null;
+    try { await this.command(CMD.SUBSCRIBE, [0, 0, 0]); } finally { this.onEvent = null; }
+  }
+
+  // ---- driving --------------------------------------------------------------------
+  _input(kind, index, value) { return this.command(CMD.INPUT, [kind, index, ...num(value, 2)]); }
+  press(i) { return this._input(1, i, 1); }
+  release(i) { return this._input(1, i, 0); }
+  turn(steps) { return this._input(2, 0, TURN_BIAS + Math.max(-TURN_BIAS, Math.min(TURN_BIAS - 1, steps))); }
+  push(down) { return this._input(3, 0, down ? 1 : 0); }
+  // Jack j to `position`, 0..1 (heel..toe), until the real pedal moves.
+  move(j, position) { return this._input(4, j, Math.round(Math.max(0, Math.min(1, position)) * 127)); }
+
+  setMode(mode) { return this.command(CMD.MODE, [mode === 'editing' ? 1 : 0]); }
+
+  // Show a screen and lock the pedal to it: screen 'home', 'setup', 'controls'
+  // (the list), 'control' (with kind 'switch', 'encoder', 'push' or
+  // 'expression', and index from 0), 'display', 'system' or 'palette'.
+  showScreen({ screen, kind = 'switch', index = 0 }) {
+    if (!(screen in SCREENS)) throw new Error(`no screen '${screen}'`);
+    return this.command(CMD.SHOW, [SCREENS[screen], screen === 'control' ? KINDS[kind] ?? 0 : 0, index]);
+  }
+  releaseScreen() { return this.command(CMD.SHOW, [0, 0, 0]); }
+
+  // ---- the pedal's own settings (system.json's keys) ----------------------------
+  async readSettings() {
+    const r = await this.request(CMD.SETTINGS_READ);
+    const out = {};
+    for (let i = 0; i + 3 <= r.body.length; i += 3) {
+      const key = SETTINGS[r.body[i]], v = getNum(r.body, i + 1, 2);
+      if (key) out[key] = BOOL_SETTINGS.has(key) ? !!v : v;
+    }
+    return out;
+  }
+  writeSettings(settings) {
+    const body = [];
+    for (const [key, v] of Object.entries(settings)) {
+      const k = SETTINGS.indexOf(key);
+      if (k <= 0) throw new Error(`no setting '${key}'`);
+      body.push(k, ...num(typeof v === 'boolean' ? +v : v, 2));
+    }
+    return this.command(CMD.SETTINGS_WRITE, body);
+  }
+
+  // ---- uploads ----------------------------------------------------------------------
+  // The program, then the config (Uint8Arrays; either may be left out), sent
+  // at once (the simulators' MIDI-in rings pace them); resolves to {ok, replies}
+  // once every frame is answered, ok false if any was refused (a NAK).
+  upload({ program, config } = {}) {
+    const frames = [];
+    const add = (target, item) => {
+      const fs = uploadFrames(target, item, this._seq);
+      this._seq = (this._seq + fs.length) & 0x7f;
+      frames.push(...fs);
+    };
+    if (program?.length) add(TARGET_RULES, program);
+    if (config?.length) add(TARGET_CONFIG, config);
+    if (!frames.length) return Promise.resolve({ ok: true, replies: [] });
+    const waits = frames.map((f) => this._await(f[5]));
+    this._send(frames.flat());
+    return Promise.all(waits).then((replies) => ({ ok: replies.every((r) => r.cmd === CMD.ACK), replies }));
+  }
+}

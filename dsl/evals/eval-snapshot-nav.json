@@ -1,0 +1,301 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Line6 Helix",
+    "default_channel": 1
+  },
+  "_prompt": "E5: Two buttons = next/prev snapshot (CC69 8/9). Four buttons jump to snapshots 1-4 (CC69 0-3). The screen shows the current snapshot, updated when we send and when the Helix reports a change.",
+  "state": [
+    {
+      "id": "snap",
+      "type": "int",
+      "min": 0,
+      "max": 7,
+      "default": 0
+    }
+  ],
+  "on_midi": [
+    {
+      "event": "cc",
+      "channel": 1,
+      "cases": [
+        {
+          "match": 69,
+          "as": "v",
+          "do": [
+            {
+              "op": "if",
+              "cond": {
+                "le": [
+                  {
+                    "input": "value"
+                  },
+                  7
+                ]
+              },
+              "then": [
+                {
+                  "op": "set",
+                  "target": "snap",
+                  "value": {
+                    "input": "value"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "next",
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 8
+            }
+          },
+          {
+            "op": "set",
+            "target": "snap",
+            "value": {
+              "add": [
+                {
+                  "get": "snap"
+                },
+                1
+              ]
+            }
+          }
+        ]
+      },
+      "color": "4060FF",
+      "label": {
+        "concat": [
+          "Snapshot ",
+          {
+            "add": [
+              {
+                "get": "snap"
+              },
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prev",
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 9
+            }
+          },
+          {
+            "op": "set",
+            "target": "snap",
+            "value": {
+              "sub": [
+                {
+                  "get": "snap"
+                },
+                1
+              ]
+            }
+          }
+        ]
+      },
+      "color": "4060FF",
+      "label": {
+        "concat": [
+          "Snapshot ",
+          {
+            "add": [
+              {
+                "get": "snap"
+              },
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "snap1",
+      "kind": "switch",
+      "index": 3,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 0
+            }
+          },
+          {
+            "op": "set",
+            "target": "snap",
+            "value": 0
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "eq": [
+                {
+                  "get": "snap"
+                },
+                0
+              ]
+            },
+            "then": "FFFFFF"
+          }
+        ],
+        "else": "202020"
+      },
+      "label": "Snap 1"
+    },
+    {
+      "id": "snap2",
+      "kind": "switch",
+      "index": 4,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 1
+            }
+          },
+          {
+            "op": "set",
+            "target": "snap",
+            "value": 1
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "eq": [
+                {
+                  "get": "snap"
+                },
+                1
+              ]
+            },
+            "then": "FFFFFF"
+          }
+        ],
+        "else": "202020"
+      },
+      "label": "Snap 2"
+    },
+    {
+      "id": "snap3",
+      "kind": "switch",
+      "index": 5,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 2
+            }
+          },
+          {
+            "op": "set",
+            "target": "snap",
+            "value": 2
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "eq": [
+                {
+                  "get": "snap"
+                },
+                2
+              ]
+            },
+            "then": "FFFFFF"
+          }
+        ],
+        "else": "202020"
+      },
+      "label": "Snap 3"
+    },
+    {
+      "id": "snap4",
+      "kind": "switch",
+      "index": 6,
+      "on": {
+        "press": [
+          {
+            "op": "send",
+            "midi": {
+              "type": "cc",
+              "channel": 1,
+              "cc": 69,
+              "value": 3
+            }
+          },
+          {
+            "op": "set",
+            "target": "snap",
+            "value": 3
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "eq": [
+                {
+                  "get": "snap"
+                },
+                3
+              ]
+            },
+            "then": "FFFFFF"
+          }
+        ],
+        "else": "202020"
+      },
+      "label": "Snap 4"
+    }
+  ]
+}

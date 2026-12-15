@@ -21,6 +21,8 @@ env:
   # Arm only publishes some releases for Linux; 15.3.rel2 (used locally) isn't one.
   ARM_GCC: 15.2.rel1
   PICO_SDK_VERSION: 2.1.1
+  # The simulator's emulator (sim/nemu) is built to wasm with wasi-sdk's clang.
+  WASI_SDK: 25
 
 jobs:
   build:
@@ -32,9 +34,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/tools
-          key: tools-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}
+          key: tools-nim${{ env.NIM_VERSION }}-gcc${{ env.ARM_GCC }}-sdk${{ env.PICO_SDK_VERSION }}-wasi${{ env.WASI_SDK }}
 
-      - name: Install Nim, Arm GCC, Pico SDK
+      - name: Install Nim, Arm GCC, Pico SDK, wasi-sdk
         run: |
           set -euo pipefail
           mkdir -p ~/tools && cd ~/tools
@@ -49,13 +51,20 @@ jobs:
             git clone --depth 1 --branch $PICO_SDK_VERSION https://github.com/raspberrypi/pico-sdk.git
             git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
           fi
+          if [[ ! -d wasi-sdk ]]; then
+            curl -fsSL https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-$WASI_SDK/wasi-sdk-$WASI_SDK.0-x86_64-linux.tar.gz | tar xz
+            mv wasi-sdk-$WASI_SDK.0-x86_64-linux wasi-sdk
+          fi
+          W=$HOME/tools/wasi-sdk
+          { echo "LLVM=$W/bin"; echo "LLD=$W/bin"; echo "WASI_SYSROOT=$W/share/wasi-sysroot"
+            echo "WASI_RT=$(ls -d $W/lib/clang/* | head -1)"; } >> "$GITHUB_ENV"
           echo "$HOME/tools/nim-$NIM_VERSION/bin" >> "$GITHUB_PATH"
           echo "$HOME/tools/arm-gnu-toolchain/bin" >> "$GITHUB_PATH"
           echo "PICO_SDK_PATH=$HOME/tools/pico-sdk" >> "$GITHUB_ENV"
 
       # The SDK builds picotool (for .uf2 conversion) on first configure.
       - name: Install build packages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0-dev pkg-config
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0-dev pkg-config binaryen
 
       - uses: actions/setup-node@v5
         with:
@@ -81,8 +90,8 @@ jobs:
       - name: Stage site
         run: |
           mkdir -p _site
-          cp sim/web/index.html sim/web/sim.bundle.js _site/
-          cp sim/web/diag.html sim/web/diag.bundle.js _site/   # the JIT/emulator diagnostics page
+          cp sim/web/index.html sim/web/sim.bundle.js sim/web/sim.js sim/web/pedal.css _site/
+          cp sim/web/diag.html _site/   # the JIT/emulator diagnostics page (uses sim.bundle.js)
           touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3

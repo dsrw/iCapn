@@ -5,6 +5,7 @@
 ##
 ## - core0 -> core1: input events, log entries, and a status block (switch,
 ##   pedal and battery state).
+## - core0 -> core1: also a whole new config when one is uploaded over SysEx.
 ## - core1 -> core0: the config (on change), the UI state (the screen and the
 ##   LED preview), and commands that need the engine, like firing the encoder's
 ##   push control.
@@ -27,6 +28,11 @@ when defined(pico):
 const
   MaxSwitches* = 16
   MaxPedals* = 4
+  RulesLabelLen* = 16    ## switch label characters core1 gets from a rules program
+                         ## (the board's `label_chars` cuts them on screen)
+  StatusLen* = 40        ## the home screen's status line, in characters
+  EditNameLen* = 24      ## a knob's or gear's name while editing knobs
+  EditKnobsMax* = 3      ## knobs a switch edits
 
 # --- what crosses ---------------------------------------------------------------
 
@@ -62,11 +68,34 @@ type
     battery_pct*: int16
     battery_present*, on_usb*: bool
     local_seq*: uint32   ## EventLog.local_seq (bumped by player activity)
+    rules_on*: bool      ## a rules program runs the advanced controls
+    bridge_mask*: uint32 ## ...and reaches these standard switches (bit per switch)
+    links*: array[LinkCount, uint32]  ## who uses whom (`Ui.links`)
+    rules_broken*: bool  ## advanced controls, but no program that fits them
+    sw_rgb*: array[MaxSwitches, int32]   ## 0xRRGGBB from the rules program, -1: the engine's LED
+    sw_label*: array[MaxSwitches, array[RulesLabelLen, char]]  ## NUL-padded (rules)
+    status_text*: array[StatusLen, char]  ## what the status says now (NUL-padded)
+    status_transient*: bool  ## ...something changing (a knob, a page), not the rig at rest
+    edit_on*: bool           ## a switch's knobs are being edited (`knob_edit`)
+    edit_role*: array[MaxSwitches, int8]  ## `KnobEditView.roles`
+    edit_sel*: int8
+    edit_value*, edit_lo*, edit_hi*: int16
+    edit_gear*: array[EditNameLen, char]
+    edit_names*: array[EditKnobsMax, array[EditNameLen, char]]
 
   LedBase* = enum
     LB_ENGINE   ## each switch shows the engine's colour
     LB_OFF      ## all dark (setup screens)
     LB_ALL      ## all one colour (palette preview)
+
+  Remote* = object
+    ## core0 -> core1: what a connected editor asked of the UI (SYSEX.md: MODE,
+    ## SHOW). `show` is a codec SHOW_* screen; SHOW_RELEASE: nothing locked.
+    editing*: bool        ## inputs are reported, not acted on
+    show*: uint8          ## the screen shown, locked (SHOW_RELEASE: none)
+    show_kind*: uint8     ## SHOW_CONTROL: KIND_*
+    show_index*: uint8    ## ...and which one, 0-based
+    show_seq*: uint32     ## bumped by every SHOW: core1 goes there once per bump
 
   UiState* = object
     ## core1 -> core0: what core0 needs to know about the UI.
@@ -87,24 +116,24 @@ type Ring*[T; N: static int] = object
 
 proc push*[T; N: static int](r: var Ring[T, N], v: T): bool {.discardable.} =
   ## Producer. False (and counted) if the consumer hasn't kept up.
-  let head = volatileLoad(addr r.head)
-  if head - volatileLoad(addr r.tail) >= uint32(N):
+  let head = volatile_load(addr r.head)
+  if head - volatile_load(addr r.tail) >= uint32(N):
     inc r.dropped
     return false
   r.buf[head mod uint32(N)] = v
   fence()
-  volatileStore(addr r.head, head + 1)
+  volatile_store(addr r.head, head + 1)
   true
 
 proc pop*[T; N: static int](r: var Ring[T, N], v: var T): bool =
   ## Consumer. False if empty.
-  let tail = volatileLoad(addr r.tail)
-  if volatileLoad(addr r.head) == tail:
+  let tail = volatile_load(addr r.tail)
+  if volatile_load(addr r.head) == tail:
     return false
   fence()
   v = r.buf[tail mod uint32(N)]
   fence()
-  volatileStore(addr r.tail, tail + 1)
+  volatile_store(addr r.tail, tail + 1)
   true
 
 # --- seqlock: a small plain-data block, one writer ------------------------------
@@ -115,26 +144,26 @@ type Seqlocked*[T] = object
 
 proc write*[T](s: var Seqlocked[T], v: T) =
   ## Writer. An odd sequence number means a write is in progress.
-  volatileStore(addr s.seq_no, volatileLoad(addr s.seq_no) + 1)
+  volatile_store(addr s.seq_no, volatile_load(addr s.seq_no) + 1)
   fence()
   s.data = v
   fence()
-  volatileStore(addr s.seq_no, volatileLoad(addr s.seq_no) + 1)
+  volatile_store(addr s.seq_no, volatile_load(addr s.seq_no) + 1)
 
 proc read*[T](s: var Seqlocked[T]): T =
   ## Reader. Retries until it gets a copy no write overlapped.
   while true:
-    let before = volatileLoad(addr s.seq_no)
+    let before = volatile_load(addr s.seq_no)
     if (before and 1) == 0:
       fence()
       result = s.data
       fence()
-      if volatileLoad(addr s.seq_no) == before:
+      if volatile_load(addr s.seq_no) == before:
         return
 
 proc version*[T](s: var Seqlocked[T]): uint32 =
   ## Changes with every write: a cheap "anything new?" check.
-  volatileLoad(addr s.seq_no)
+  volatile_load(addr s.seq_no)
 
 var
   inputs: Ring[InputEvent, 64]      ## core0 -> core1
@@ -142,7 +171,8 @@ var
   commands: Ring[Command, 16]       ## core1 -> core0
   status: Seqlocked[Status]         ## core0 -> core1
   ui_state: Seqlocked[UiState]      ## core1 -> core0
-  status_seen, ui_state_seen: uint32
+  remote: Seqlocked[Remote]         ## core0 -> core1
+  status_seen, ui_state_seen, remote_seen: uint32
 
 # --- the config mailbox (core1 -> core0) ----------------------------------------
 
@@ -156,7 +186,9 @@ when defined(pico):
 else:
   template locked(body: untyped) = body
 
-var mailbox: ptr Config  ## the newest config core0 hasn't taken yet
+var
+  mailbox: ptr Config     ## the newest config core0 hasn't taken yet
+  ui_mailbox: ptr Config  ## ...and an uploaded one core1 hasn't
 
 proc xcore_init*(cfg: Config) =
   ## Call once on core0 before core1 starts. (`cfg` is the starting config,
@@ -168,36 +200,51 @@ proc free_config(p: ptr Config) =
   `=destroy`(p[])
   dealloc(p)
 
-proc send_config*(cfg: Config) =
-  ## core1: hand core0 a copy of `cfg`. If core0 hasn't taken the previous one
-  ## yet, it's replaced: only the newest matters.
+proc post(slot: var ptr Config, cfg: Config) =
+  ## Put a copy of `cfg` in a mailbox. If the reader hasn't taken the previous
+  ## one yet, it's replaced: only the newest matters.
   let p = create(Config)
   p[] = cfg
   var stale: ptr Config
   locked:
-    stale = mailbox
-    mailbox = p
+    stale = slot
+    slot = p
   if stale != nil:
     free_config(stale)
 
-proc take_config*(cfg: var Config): bool =
-  ## core0: if core1 sent a newer config, move it into `cfg`.
+proc collect(slot: var ptr Config, cfg: var Config): bool =
   var p: ptr Config
   locked:
-    p = mailbox
-    mailbox = nil
+    p = slot
+    slot = nil
   if p == nil:
     return false
   cfg = move p[]
   dealloc(p)
   true
 
+proc send_config*(cfg: Config) =
+  ## core1: hand core0 a copy of `cfg`.
+  post(mailbox, cfg)
+
+proc take_config*(cfg: var Config): bool =
+  ## core0: if core1 sent a newer config, move it into `cfg`.
+  collect(mailbox, cfg)
+
+proc send_uploaded_config*(cfg: Config) =
+  ## core0: hand core1 a config that arrived over SysEx (it replaces core1's).
+  post(ui_mailbox, cfg)
+
+proc take_uploaded_config*(cfg: var Config): bool =
+  ## core1: if an uploaded config arrived, move it into `cfg`.
+  collect(ui_mailbox, cfg)
+
 # --- the API ---------------------------------------------------------------------
 #
-# core0: send_input, send_log, send_status, take_ui_state, take_config,
-#        take_command, io_link_tick
-# core1: take_input, take_log, take_status, send_ui_state, send_config,
-#        send_command, ui_link_tick
+# core0: send_input, send_log, send_status, send_remote, take_ui_state,
+#        take_config, take_command, io_link_tick
+# core1: take_input, take_log, take_status, take_remote, send_ui_state,
+#        send_config, send_command, ui_link_tick
 # Each `take_*` returns false when there's nothing new. The `*_link_tick`
 # procs are where a transport that needs pumping would do it; this one doesn't.
 
@@ -206,6 +253,7 @@ proc take_config*(cfg: var Config): bool =
 proc send_input*(ev: InputEvent) = inputs.push ev
 proc send_log*(e: LogEntry) = log_entries.push e
 proc send_status*(s: Status) = status.write s
+proc send_remote*(r: Remote) = remote.write r
 
 proc take_ui_state*(u: var UiState): bool =
   if ui_state.version == ui_state_seen: return false
@@ -225,6 +273,12 @@ proc take_status*(s: var Status): bool =
   if status.version == status_seen: return false
   status_seen = status.version
   s = status.read
+  true
+
+proc take_remote*(r: var Remote): bool =
+  if remote.version == remote_seen: return false
+  remote_seen = remote.version
+  r = remote.read
   true
 
 proc send_ui_state*(u: UiState) = ui_state.write u

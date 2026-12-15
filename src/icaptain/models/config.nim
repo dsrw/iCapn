@@ -14,6 +14,12 @@ type
     EU_BRIGHTNESS  ## screen/LED brightness
     EU_LOG         ## scroll back through the event log (default)
     EU_MIDI        ## send the encoder's MIDI CC
+    EU_PAGE        ## step through the rig's pages (its program's)
+
+  StatusShow* = enum
+    ## When the home screen shows the status (Display: "Status").
+    SS_ALWAYS      ## at rest too: the page and the shown group the rig is in
+    SS_CHANGES     ## only while something changes (a knob, a page)
 
   LogMidi* = enum
     ## Which MIDI the main-screen event log records ("Log MIDI", Display).
@@ -21,10 +27,12 @@ type
     LM_IN, LM_OUT, LM_BOTH, LM_NONE
 
   SystemConfig* = object
-    ## `system.json` (SPEC §6). `default_channel` lives under MIDI.
+    ## `system.json` (SPEC §6). There's no pedal-wide channel: each control
+    ## has its own.
     name*: string
-    default_channel*: MidiChannel ## 1..16
-    show_state*: bool          ## MAX-style switch bars on main (def on)
+    switches*: bool            ## the switches' labels in their colours on main (def on)
+    unlit_level*: int          ## how bright a switch's colour is unlit, 0..100 (def 10): the rig's
+    status*: StatusShow        ## the home screen's status (def always)
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
     battery_charging*: bool    ## "Charge battery" (System) (def off, TBD-HW)
@@ -39,6 +47,11 @@ type
                                ## hear each other (def 8, the Mate's default)
     boot_message*: seq[MidiMsg] ## one-shot message(s) emitted once at boot
                                 ## (def none; Clovis = the CC119 Loopy resync ping)
+    # Which rig this is, for the editor's sync (PEDAL-CONNECT.md): neither the
+    # rig's content nor a pedal setting, and kept by core0 (`io_core`).
+    rig_id*: string            ## the document's `editor.id` ("" = none)
+    rig_version*: uint32       ## the rig's fingerprint (`rig.nim`) when it was last synced
+    rig_edited*: bool          ## the pedal's menus changed the rig since
 
   Config* = object
     system*: SystemConfig
@@ -47,12 +60,16 @@ type
     push*: Push
     expression*: seq[Expression]
     palette*: Palette
+    advanced_src*: string
+      ## The advanced editor's source for the advanced controls
+      ## (UNIFIED-CONFIG.md): stored and handed back, never read here.
 
 proc default_system*(): SystemConfig =
   SystemConfig(
     name: "iCap'n",
-    default_channel: 1,
-    show_state: true,
+    switches: true,
+    unlit_level: DefaultUnlitLevel,
+    status: SS_ALWAYS,
     show_battery: true,
     log_midi: LM_BOTH,
     battery_charging: false,
@@ -65,39 +82,48 @@ proc default_system*(): SystemConfig =
     radio_on: true,
     radio_id: 8)
 
-proc default_switch*(name: string, cc: uint8): Switch =
+proc default_switch*(cc: uint8): Switch =
   Switch(
-    name: name,
     send_mode: SEND_MOMENTARY,
-    channel: default_channel(),
+    channel: 1,
     cc: cc,
     cc_enabled: true,
+    on_value: 127,
+    off_value: 0,
     feedback_mode: FB_MIDI,
-    on_color: 2,   # a dim palette entry by default
-    off_color: 1,  # entry #1 = off/black (SPEC §15a.14)
+    color: 1,
+    lit_level: FullLevel,
+    unlit_level: -1,
     pad: pad_addr(false, 1))
+
+proc lit_shade*(s: Switch): Shade = shade(s.color, s.lit_level)
+
+proc unlit_shade*(s: Switch, rig_unlit: int): Shade =
+  ## The switch unlit: its unlit colour (or its colour) at its unlit
+  ## brightness (or the rig's).
+  shade(if s.unlit_color > 0: s.unlit_color else: s.color,
+        if s.unlit_level < 0: rig_unlit else: s.unlit_level)
 
 proc default_encoder*(): Encoder =
   Encoder(
-    name: "Enc", mode: ENC_ABSOLUTE, channel: default_channel(),
+    mode: ENC_ABSOLUTE, channel: 1,
     cc: 43, min: 0, max: 127, init: 64, feedback_mode: FB_DISABLED)
 
 proc default_push*(): Push =
-  Push(name: "Enc Push", send_mode: PUSH_MOMENTARY,
-    channel: default_channel(), cc: 40, feedback_mode: FB_DISABLED)
+  Push(send_mode: PUSH_MOMENTARY,
+    channel: 1, cc: 40, feedback_mode: FB_DISABLED)
 
-proc default_expression*(name: string, cc: uint8, mode: ExpressionMode): Expression =
+proc default_expression*(cc: uint8, mode: ExpressionMode): Expression =
   Expression(
-    name: name, mode: mode, channel: default_channel(), cc: cc,
-    cal_min: 0, cal_max: 127, feedback_mode: FB_DISABLED)
+    mode: mode, channel: 1, cc: cc,
+    cal_min: 0, cal_max: 127, min: 0, max: 127, feedback_mode: FB_DISABLED)
+
+const DefaultPaletteHex* = ["FF2B2B", "FF7A00", "FFD400", "1FE04A",
+                            "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]
+  ## red, orange, yellow, green, teal, blue, purple, white
 
 proc default_palette*(): Palette =
-  ## Reversed order (SPEC §7): 0=off-adjacent black at #1, dim colors, then
-  ## bright. Mirrors the prototype's seed palette (translated to 1-based).
-  for hex in ["000000", "360000", "361C00", "303000", "00330C", "002E29",
-              "001838", "20002F", "FF2B2B", "FF7A00", "FFD400", "1FE04A",
-              "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]:
-    result.entries.add baked(parse_hex(hex))   # split baked -> base hue + brightness
+  for hex in DefaultPaletteHex: result.colors.add parse_hex(hex)
 
 proc default_config*(switch_count = 10): Config =
   ## A blank-slate config sized to the board: the "Palette (host-driven)"
@@ -107,7 +133,7 @@ proc default_config*(switch_count = 10): Config =
   result.encoder = default_encoder()
   result.push = default_push()
   result.expression = @[
-    default_expression("Exp 1", 25, EXP_CONTINUOUS),
-    default_expression("Exp 2", 26, EXP_MOMENTARY)]
+    default_expression(25, EXP_CONTINUOUS),
+    default_expression(26, EXP_MOMENTARY)]
   for i in 0 ..< switch_count:
-    result.switches.add default_switch($(i + 1), uint8(i + 1))
+    result.switches.add default_switch(uint8(i + 1))

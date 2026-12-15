@@ -1,0 +1,190 @@
+// The firmware running a document, as the editor's Play does: boot with what
+// an upload of dsl/examples/snapshot-groups.json stores (`rulesc upload`), press
+// switches, and check the MIDI it sends (read from its RAM tap: core.takeMidi);
+// then MIDI in (core.sendMidi) to a switch that follows it.
+//   node play_selftest.mjs        (needs ../build/rulesc and icaptain-sim.uf2)
+//   ICAP_SIM_ENGINE=host node play_selftest.mjs   (on the host engine: ../build/host.wasm)
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { newCore } from './engine.mjs';
+import { ST7789 } from './st7789.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const out = join(mkdtempSync(join(tmpdir(), 'icap-play-')), 'doc');
+execFileSync(join(ROOT, 'build/rulesc'), ['upload', join(ROOT, 'dsl/examples/snapshot-groups.json'), out]);
+const core = newCore({
+  uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')),
+  lcd: new ST7789(240, 240),
+  store: { program: readFileSync(out + '.rules'), config: readFileSync(out + '.cfg') },
+});
+const run = (ms) => core.runFor({ untilNs: core.clock.nanos + ms * 1e6, maxWallMs: 60_000 });
+const press = (i) => { core.switchDown(i); run(60); core.switchUp(i); run(200); return core.takeMidi(); };
+const cc = (bytes) => { const m = {}; for (let k = 0; k + 2 < bytes.length; k += 3) if ((bytes[k] & 0xf0) === 0xb0) m[bytes[k + 1]] = bytes[k + 2]; return m; };
+
+let failed = 0;
+const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name); };
+
+run(3000);
+check('boots', !core.faulted, core.faulted || '');
+core.takeMidi();
+let m = cc(press(1));       // switch 2: the Chorus snapshot
+check('chorus: drive and plexi on, delay and champ off', m[70] === 127 && m[51] === 127 && m[71] === 0 && m[50] === 0, JSON.stringify(m));
+check('chorus leaves the reverb alone', !(72 in m));
+m = cc(press(3));           // switch 4: reverb, by hand
+check('reverb on', m[72] === 127, JSON.stringify(m));
+m = cc(press(2));           // switch 3: next snapshot (verse)
+check('next snapshot: verse', m[71] === 127 && m[70] === 0 && m[50] === 127 && !(72 in m), JSON.stringify(m));
+
+// An upload while it runs (core.upload, SysEx as an editor sends it): the pedal
+// changes without a restart and keeps its state. The same rig with the reverb's
+// light another colour and a new piece of gear.
+const doc1 = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
+doc1.controls.find((c) => c.index === 4).light.colour = 1;
+doc1.gear.flanger = { name: 'Flanger', channel: 1, on_off: { cc: 73 } };
+const doc1Path = join(dirname(out), 'changed.json');
+writeFileSync(doc1Path, JSON.stringify(doc1));
+execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc1Path, out + '1']);
+const ledBefore = core.getLeds()[3];
+const sent = core.upload({ program: readFileSync(out + '1.rules'), config: readFileSync(out + '1.cfg') });
+run(1500);
+const result = await sent;
+check('an upload is taken while it runs', result.ok, JSON.stringify(result.replies.filter((r) => r.cmd !== 0x40)));
+check('it sends nothing, and its replies stay out of the MIDI', core.takeMidi().length === 0);
+check('the reverb light shows its new colour at once', core.getLeds()[3] !== ledBefore,
+      `${ledBefore} -> ${core.getLeds()[3]}`);
+m = cc(press(3));           // the reverb was on: kept, so this turns it off
+check('the reverb stayed on', m[72] === 0, JSON.stringify(m));
+m = cc(press(2));           // next snapshot: verse was current, so chorus
+check('the snapshot cycle stayed on verse', m[70] === 127 && m[51] === 127, JSON.stringify(m));
+
+// Connecting the editor (core.link: pedal-link.mjs, the SysEx protocol an
+// editor speaks to a real pedal, here over the sim's MIDI). Its requests
+// resolve as the pedal runs: `settle` runs it until they do.
+async function settle(p, ms = 3000, step = run) {
+  let done = false, val, err;
+  p.then((v) => { done = true; val = v; }, (e) => { done = true; err = e; });
+  for (let t = 0; !done && t < ms; t += 10) { step(10); await new Promise((r) => setTimeout(r, 0)); }
+  if (err) throw err;
+  if (!done) throw new Error('the pedal did not answer');
+  return val;
+}
+const screen = () => { let h = 2166136261; for (let i = 0; i < core.lcd.fb.length; i += 4) h = Math.imul(h ^ core.lcd.fb[i] ^ (core.lcd.fb[i + 1] << 8), 16777619); return h >>> 0; };
+const link = core.link;
+const info = await settle(link.readInfo());
+const idHex = (s) => [...s].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+check('who: the unique ID, the firmware, the rig', info.firmware.name === "iCap'n" && info.programFormat > 0 &&
+      info.uniqueId === idHex(core.engine === 'host' ? 'ICAPHOST' : 'ICAPSIM1') && !info.rig.edited &&
+      info.rig.version === info.rig.fingerprint, JSON.stringify(info));
+const board = await settle(link.readBoard());
+check('the board', board.switches.length === 10 && board.display.label_chars > 0, JSON.stringify(board));
+const settings = await settle(link.readSettings());
+check('the pedal\'s own settings', settings.brightness >= 0 && typeof settings.radio_on === 'boolean', JSON.stringify(settings));
+await settle(link.writeSettings({ brightness: 55 }));
+check('...written on their own', (await settle(link.readSettings())).brightness === 55 &&
+      !(await settle(link.readInfo())).rig.edited);
+const events = [];
+await settle(link.subscribe((e) => events.push(e)));
+run(100);
+check('subscribed: the LEDs as they are', events.filter((e) => e.type === 'led').length === 10,
+      JSON.stringify(events.map((e) => e.type)));
+check('...and the program\'s memories', events.some((e) => e.type === 'state' && e.index === 0),
+      JSON.stringify(events.filter((e) => e.type === 'state')));
+events.length = 0;
+core.takeMidi();
+core.switchDown(3); run(60); core.switchUp(3); run(200);
+check('a press on the pedal comes back: the switch, the MIDI it sent, its light',
+      events.some((e) => e.type === 'switch' && e.index === 3 && e.down && !e.driven) &&
+      events.some((e) => e.type === 'midi' && e.dir === 'out' && e.bytes[1] === 72) &&
+      events.some((e) => e.type === 'led' && e.index === 3), JSON.stringify(events));
+check('...and stays out of the MIDI', cc(core.takeMidi())[72] !== undefined);
+events.length = 0;
+core.sendMidi([0xB0, 20, 99]); run(50);
+check('MIDI it hears comes back too', events.some((e) => e.type === 'midi' && e.dir === 'in' && e.ports[0] === 'usb' && e.bytes[2] === 99));
+await settle(link.press(3)); run(60); await settle(link.release(3)); run(200);
+check('the editor presses a switch: it plays', cc(core.takeMidi())[72] !== undefined &&
+      events.some((e) => e.type === 'switch' && e.index === 3 && e.driven));
+await settle(link.setMode('editing'));
+events.length = 0;
+const ledsBefore = core.getLeds().join();
+await settle(link.press(3)); run(60); await settle(link.release(3)); run(60);
+core.switchDown(1); run(60); core.switchUp(1); run(200);
+check('editing: presses are reported, not played', events.filter((e) => e.type === 'switch').length === 4 &&
+      !events.some((e) => e.type === 'midi' || e.type === 'led') && core.takeMidi().length === 0 &&
+      core.getLeds().join() === ledsBefore, JSON.stringify(events));
+const home = screen();
+await settle(link.showScreen({ screen: 'control', kind: 'switch', index: 3 }));
+run(500);
+const shown = screen();
+core.holdEncoder(1500); run(2000);
+check('SHOW: the switch\'s settings, and a hold can\'t leave them', shown !== home && screen() === shown &&
+      (await settle(link.readInfo())).locked);
+await settle(link.setMode('playing'));
+await settle(link.releaseScreen());
+run(500);
+core.takeMidi();
+core.switchDown(3); run(60); core.switchUp(3); run(200);
+check('released and playing again', cc(core.takeMidi())[72] !== undefined && !(await settle(link.readInfo())).locked);
+await settle(link.unsubscribe());
+events.length = 0;
+core.switchDown(3); run(60); core.switchUp(3); run(200);
+check('unsubscribed: quiet', events.length === 0);
+core.takeMidi();
+
+// MIDI in (core.sendMidi): a standard switch whose light follows its CC.
+const doc2 = join(dirname(out), 'midi-in.json');
+writeFileSync(doc2, JSON.stringify({ icapn: 1, name: 'MIDI in',
+  gear: { drive: { name: 'Drive', channel: 1, on_off: { cc: 20 } } },
+  controls: [{ kind: 'switch', index: 1, label: 'DRV', on: { press: [{ op: 'toggle', gear: 'drive' }] },
+    light: { when: { on: 'drive' }, colour: 4 }, pedal: { feedback_mode: 'midi' } }] }));
+execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc2, out + '2']);
+const core2 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },
+                        store: { config: readFileSync(out + '2.cfg') } });
+const run2 = (ms) => core2.runFor({ untilNs: core2.clock.nanos + ms * 1e6, maxWallMs: 60_000 });
+run2(1500);
+const off = core2.getLeds()[0];
+check('hears MIDI', core2.sendMidi([0xB0, 20, 127]));
+run2(50);
+const lit = core2.getLeds()[0];
+core2.sendMidi([0xB0, 20, 0]);
+run2(50);
+check('a CC in lights the switch that follows it, and puts it out', lit !== off && core2.getLeds()[0] === off,
+      `${off} -> ${lit} -> ${core2.getLeds()[0]}`);
+
+// Editing a switch's knobs from the footswitches (FIRMWARE-CHANGES 32): hold
+// switch 3, and switches 9 and 10 step the selected knob down and up; 10 s
+// without a press and it's over.
+const doc3 = join(dirname(out), 'knobs.json');
+writeFileSync(doc3, JSON.stringify({ icapn: 1, name: 'Knobs',
+  gear: { delay: { name: 'Delay', channel: 2, on_off: { cc: 20 },
+                   knobs: [{ id: 'mix', name: 'Mix', cc: 30 }, { id: 'time', name: 'Time', cc: 31 }] } },
+  controls: [{ kind: 'switch', index: 3, label: 'DLY', on: { press: [{ op: 'toggle', gear: 'delay' }] },
+    light: { when: { on: 'delay' }, colour: 1 },
+    edit_knobs: [{ gear: 'delay', knob: 'mix' }, { gear: 'delay', knob: 'time' }] }] }));
+execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc3, out + '3']);
+const core3 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },
+                        store: { program: readFileSync(out + '3.rules'), config: readFileSync(out + '3.cfg') } });
+const run3 = (ms) => core3.runFor({ untilNs: core3.clock.nanos + ms * 1e6, maxWallMs: 60_000 });
+run3(2000);
+const knobEvents = [];
+await settle(core3.link.subscribe((e) => { if (e.type === 'knobEdit') knobEvents.push(e); }), 3000, run3);
+core3.takeMidi();
+core3.switchDown(2); run3(2300); core3.switchUp(2); run3(100);
+check('holding a switch with knobs edits them', knobEvents.at(-1)?.switch === 2 && knobEvents.at(-1)?.knob === 0,
+      JSON.stringify(knobEvents));
+core3.takeMidi();
+const leds3 = core3.getLeds();
+check('...the arrows light, the rest are dark', leds3[8] === leds3[9] && leds3[9] !== leds3[0], JSON.stringify(leds3));
+core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
+const up = core3.takeMidi();
+check('switch 10 steps the knob up', up.length === 3 && up[0] === 0xb1 && up[1] === 30 && up[2] === 65, JSON.stringify(up));
+run3(10_500);
+check('10 s without a press: editing ends', knobEvents.at(-1)?.switch === null, JSON.stringify(knobEvents));
+core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
+check('...and switch 10 is the rig\'s again', !core3.takeMidi().some((b, k) => k % 3 === 1 && b === 30));
+
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);

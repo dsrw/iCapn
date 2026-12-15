@@ -36,9 +36,12 @@ nimcache/
 
 # compiled host test binary
 tests/test_all
+tests/test_rules
+tests/test_editor_model
 
 # compiled nim eval binaries (dsl spikes)
 dsl/engine/eval_runner
 
 # Machine-specific toolchain env, sourced by build_pico.sh (see PICO_BUILD.md).
 local.env
+web/editor/app/app.js

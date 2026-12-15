@@ -72,6 +72,8 @@ proc multicore_fifo_pop_timeout_us*(timeout_us: uint64, `out`: ptr uint32): bool
 proc reset_usb_boot*(usb_activity_gpio_pin_mask: uint32,
     disable_interface_mask: uint32) {.importc, header: "pico/bootrom.h".}
 
+proc watchdog_reboot*(pc, sp, delay_ms: uint32) {.importc, header: "hardware/watchdog.h".}
+
 # --- GPIO / IRQ -----------------------------------------------------------------
 
 type
@@ -205,6 +207,13 @@ let
 proc flash_range_erase*(flash_offs: uint32, count: csize_t) {.importc.}
 proc flash_range_program*(flash_offs: uint32, data: ptr uint8, count: csize_t) {.importc.}
 {.pop.}
+
+# --- the flash chip's unique ID (read once at boot by the SDK) ---------------------
+
+type PicoUniqueBoardId* {.importc: "pico_unique_board_id_t", header: "pico/unique_id.h".} = object
+  id*: array[8, uint8]
+
+proc pico_get_unique_board_id*(id: ptr PicoUniqueBoardId) {.importc, header: "pico/unique_id.h".}
 
 # --- TinyUSB (device: MIDI + CDC) -------------------------------------------------
 

@@ -1,14 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sim diagnostics</title>
-<!-- diag.bundle.js is a prebuilt simulator bundle (the Nim emulator and its firmware) from the v2/rules-runtime branch, kept here only for this page. -->
 <style>body{font:15px/1.5 -apple-system,system-ui,sans-serif;margin:16px;max-width:40em}pre{background:#eee;padding:10px;white-space:pre-wrap}canvas{display:none}</style>
 </head><body>
 <h1>Sim diagnostics</h1>
 <p>Times plain JavaScript, a tiny WebAssembly loop, and the simulator's emulator compiled two ways. Takes about a minute; leave this tab in front, with the Web Inspector closed.</p>
 <pre id="out">starting…</pre>
 <canvas id="screen" width="240" height="240"></canvas>
-<script src="diag.bundle.js"></script>
+<script src="sim.bundle.js"></script>
 <script>
 const out = document.getElementById('out');
 const log = (s) => { out.textContent += '\n' + s; };

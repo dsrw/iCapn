@@ -1,0 +1,69 @@
+{
+  "name": "E11 mute group: tap toggles, hold solos, release restores",
+  "tree": "../../evals/eval-mute-solo.json",
+  "steps": [
+    {
+      "comment": "tap keys: muted",
+      "switch": "m_keys",
+      "action": "press",
+      "expect_midi": [
+        "note ch1 n38 127"
+      ],
+      "check_state": {
+        "keys_muted": true
+      }
+    },
+    {
+      "comment": "release keys",
+      "switch": "m_keys",
+      "action": "release",
+      "expect_midi": []
+    },
+    {
+      "comment": "press bass (start of a hold): bass muted",
+      "switch": "m_bass",
+      "action": "press",
+      "expect_midi": [
+        "note ch1 n37 127"
+      ],
+      "check_state": {
+        "bass_muted": true
+      }
+    },
+    {
+      "comment": "hold bass: solo it",
+      "switch": "m_bass",
+      "action": "hold",
+      "expect_midi": [
+        "note ch1 n36 127",
+        "note ch1 n37 0",
+        "note ch1 n38 127",
+        "note ch1 n39 127"
+      ],
+      "check_state": {
+        "drums_muted": true,
+        "bass_muted": false,
+        "keys_muted": true,
+        "vox_muted": true
+      }
+    },
+    {
+      "comment": "release bass: previous mutes back",
+      "switch": "m_bass",
+      "action": "release",
+      "expect_midi": [
+        "note ch1 n36 0",
+        "note ch1 n37 127",
+        "note ch1 n38 127",
+        "note ch1 n39 0",
+        "note ch1 n37 0"
+      ],
+      "check_state": {
+        "drums_muted": false,
+        "bass_muted": false,
+        "keys_muted": true,
+        "vox_muted": false
+      }
+    }
+  ]
+}

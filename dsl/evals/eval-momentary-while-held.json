@@ -1,0 +1,109 @@
+{
+  "icapn_dsl": "0.2",
+  "device": {
+    "name": "Line6 Helix",
+    "default_channel": 1
+  },
+  "_prompt": "E9: A boost that latches normally, but behaves momentary while a MOM button is held down.",
+  "bindings": {
+    "boost": {
+      "state": "boost_on",
+      "bypass": {
+        "type": "cc",
+        "channel": 2,
+        "cc": 2
+      }
+    }
+  },
+  "state": [
+    {
+      "id": "boost_on",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "controls": [
+    {
+      "id": "mom",
+      "kind": "switch",
+      "index": 1,
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "ctl": "mom",
+              "prop": "down"
+            },
+            "then": "FF8000"
+          }
+        ],
+        "else": "201000"
+      },
+      "label": "MOM"
+    },
+    {
+      "id": "boost",
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [
+          {
+            "op": "if",
+            "cond": {
+              "ctl": "mom",
+              "prop": "down"
+            },
+            "then": [
+              {
+                "op": "effect",
+                "ref": "boost",
+                "on": true
+              }
+            ],
+            "else": [
+              {
+                "op": "toggle",
+                "target": "boost_on"
+              },
+              {
+                "op": "effect",
+                "ref": "boost",
+                "on": {
+                  "get": "boost_on"
+                }
+              }
+            ]
+          }
+        ],
+        "release": [
+          {
+            "op": "if",
+            "cond": {
+              "ctl": "mom",
+              "prop": "down"
+            },
+            "then": [
+              {
+                "op": "effect",
+                "ref": "boost",
+                "on": false
+              }
+            ]
+          }
+        ]
+      },
+      "color": {
+        "cond": [
+          {
+            "when": {
+              "get": "boost_on"
+            },
+            "then": "00FF00"
+          }
+        ],
+        "else": "002000"
+      },
+      "label": "Boost"
+    }
+  ]
+}
