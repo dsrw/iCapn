@@ -125,7 +125,7 @@ suite "the dialog":
   test "one side newer: keep the newer, keep the older, rename":
     let e = sync_dialog(SC_EDITOR_NEWER, "Live", "Live", "Live 2")
     check e.labels == @["Keep the newer", "Keep the older", "Rename"]
-    check e.actions == @[SA_UPLOAD, SA_TAKE, SA_UPLOAD_KEEP]
+    check e.actions == @[SA_UPLOAD, SA_TAKE, SA_TAKE_KEEP]
     check not e.loud
     let p = sync_dialog(SC_PEDAL_NEWER, "Live", "Live", "Live 2")
     check p.labels == @["Keep the newer", "Keep the older", "Rename"]
@@ -137,19 +137,27 @@ suite "the dialog":
     check b.actions == @[SA_TAKE, SA_UPLOAD, SA_TAKE_KEEP]
     let d = sync_dialog(SC_DIFFERENT, "Live", "Church", "Church")
     check d.labels == @["Keep the pedal's", "Keep this one", "Rename"]
-    check d.actions == @[SA_OPEN, SA_UPLOAD, SA_UPLOAD_KEEP]
+    check d.actions == @[SA_OPEN, SA_UPLOAD, SA_TAKE_KEEP]
     check "“Church”" in d.text and "“Live”" in d.text
   test "no dialog for the same or a new pedal":
     check sync_dialog(SC_SAME, "a", "a", "a").actions == @[SA_NONE]
     check sync_dialog(SC_FACTORY, "a", "a", "a").actions == @[SA_UPLOAD]
+  test "rename, every time: this editor's is the copy":
+    for k in [SC_EDITOR_NEWER, SC_PEDAL_NEWER, SC_BOTH_CHANGED, SC_DIFFERENT]:
+      let d = sync_dialog(k, "Live", "Church", "Live 2")
+      check d.choices[2].action == SA_TAKE_KEEP
+      check "“Live 2”" in d.choices[2].detail
+    let e = %*{"icapn": 1, "name": "Live", "editor": {"id": "a"}}
+    let p = %*{"icapn": 1, "name": "Church", "editor": {"id": "b"}}
+    check "“Live 2”" in sync_dialog(SC_DIFFERENT, e, p, ["Live"]).choices[2].detail
   test "named from the documents: the copy's name is free":
     let e = %*{"icapn": 1, "name": "Live", "editor": {"id": "r"}}
     let p = %*{"icapn": 1, "name": "Live", "editor": {"id": "r"}}
     let d = sync_dialog(SC_PEDAL_NEWER, e, p, ["Live", "Live 2"])
     check "“Live 3”" in d.choices[2].detail
   test "plans":
-    check plan(SA_UPLOAD_KEEP) == SyncPlan(keep_pedal: true, upload: true)
-    check plan(SA_TAKE_KEEP) == SyncPlan(keep_editor: true, take: true, upload: true)
+    check plan(SA_TAKE_KEEP) == SyncPlan(keep_editor: true, take: true)    # rename: the pedal untouched
+    check plan(SA_TAKE) == SyncPlan(take: true, upload: true)
     check plan(SA_OPEN) == SyncPlan(open: true, upload: true)
     check plan(SA_NONE) == SyncPlan()
 
@@ -199,6 +207,40 @@ suite "a pedal's config as a document":
       check twice.config == again.config
       inc n
     check n > 3
+  test "a pedal set up in its menus (no advanced source) comes back exactly":
+    # Its standard switches come back as gear, which `split` leaves out again
+    # (the records say it all): taking it needn't send it back.
+    var c = default_config()
+    let blob = pedal_upload(new_doc("Plain")).config
+    load_config_blob(blob, c)
+    let parts = blob_parts(blob)
+    check parts.len == 3                                # no source
+    let back = doc_from_pedal(blob)
+    check back.error == ""
+    check back.doc{"gear"}.len > 0                      # spelled out as gear
+    let again = pedal_upload(back.doc)
+    check again.error == ""
+    check blob_parts(again.config).len == 3
+    check again.fingerprint == pedal_upload(new_doc("Plain")).fingerprint
+    check fp_hex(again.fingerprint) == pedal_fingerprint(blob)
+  test "a rig with more than the records say keeps its source":
+    let d = new_doc("Named")
+    let back = doc_from_pedal(pedal_upload(d).config).doc
+    for id in back["gear"].keys: back["gear"][id]["name"] = %"Renamed"
+    check blob_parts(pedal_upload(back).config).len == 4
   test "not a config":
     check doc_from_pedal("").error != ""
     check doc_from_pedal("zz").error != ""
+
+suite "the pedal's own settings":
+  proc keys(rows: seq[PedalSettingRow]): seq[string] =
+    for r in rows: result.add r.key
+  test "only what the pedal has":
+    let full = parse_json("""{"display": {"present": true}, "leds": {"pin": 2}, "battery_adc": 26,
+                               "din": true, "radio": true}""")
+    check keys(pedal_setting_rows(full)) == @["brightness", "show_battery", "battery_charging",
+                                              "thru_usb", "thru_din", "radio_on", "radio_id"]
+    let bare = parse_json("""{"display": {"present": false}, "leds": {"pin": 2}, "battery_adc": -2,
+                               "din": false, "radio": false}""")
+    check keys(pedal_setting_rows(bare)) == @["brightness", "thru_usb"]
+    check keys(pedal_setting_rows(parse_json("""{"battery_adc": -1}"""))) == @["thru_usb"]   # not yet probed: unwired

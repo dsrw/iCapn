@@ -9,7 +9,7 @@
 
 import std/[json, strutils, tables, sequtils, math]
 import karax/[karax, karaxdsl, vdom, kdom]
-import ./[model, check]
+import ./[model, check, connect]
 from ../../../src/icaptain/rules/knob_edit import KnobRole, role
 from ../../../src/icaptain/models/palette import FullLevel
 
@@ -125,7 +125,7 @@ proc link_full_brightness(s: JsSim) {.
   importjs: "((s) => s.link && s.link.writeSettings({brightness: 100}).catch(() => {}))(#)".}
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch(() => {}))(#, #)".}
 proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
-  importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.value ?? 0)).catch(() => {}))(#, #)".}
+  importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.type === 'switch' || e.type === 'push' ? +!!e.down : e.type === 'config' ? (e.rig ? 1 : 0) + (e.settings ? 2 : 0) : e.type === 'jack' ? (e.position ?? 0) : (e.value ?? 0))).catch(() => {}))(#, #)".}
 proc upload(s: JsSim, program: seq[int], config: cstring, done: proc (ok: bool)) {.
   importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new TextEncoder().encode(c)}).then((r) => d(!!r.ok), () => d(false)))(#, #, #, #)".}
 proc image_data(id: cstring): JsImage {.
@@ -136,6 +136,26 @@ proc paint(img: JsImage, id: cstring) {.
 proc clear_screen(id: cstring) {.
   importjs: "((c) => c && c.getContext('2d').clearRect(0, 0, 240, 240))(document.getElementById(#))".}
 proc raf(cb: proc (t: float)) {.importjs: "requestAnimationFrame(#)".}
+
+# --- a real pedal (pedal.js, PEDAL-CONNECT.md): the simulator's calls, over Web MIDI -------------------
+
+proc have_pedal_js(): bool {.importjs: "(typeof IcapPedal !== 'undefined' && typeof IcapLink !== 'undefined')".}
+proc pedal_unavailable(): cstring {.
+  importjs: "((a) => a.ok ? '' : a.reason === 'no-webmidi' ? 'Connecting needs Chrome or Edge' : a.reason === 'insecure' ? 'Connecting needs the editor over https' : a.message)(IcapPedal.available())".}
+proc connect_pedal(on_leds: proc (cols: seq[cstring]), on_state: proc (state: cstring, p: JsSim),
+                   done: proc (reason: cstring)) {.
+  importjs: "((ol, os, d) => IcapPedal.connect({onLeds: (c) => ol(c), onState: (s, p) => os(s, p)}).then(() => d(''), (e) => d((e && e.reason) || 'error')))(#, #, #)".}
+proc pedal_rig_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify((p.info && p.info.rig) || {}))(#)".}
+proc pedal_board_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.board || {}))(#)".}
+proc pedal_leds(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
+proc read_rig(p: JsSim, done: proc (config: cstring, ok: bool)) {.
+  importjs: "((p, d) => p.readRig().then((r) => d(r.config, true), () => d('', false)))(#, #)".}
+proc read_settings(p: JsSim, done: proc (json: cstring)) {.
+  importjs: "((p, d) => p.link.readSettings().then((s) => d(JSON.stringify(s)), () => d('')))(#, #)".}
+proc write_setting(p: JsSim, key: cstring, v: int) {.
+  importjs: "((p, k, v) => p.link.writeSettings({[k]: v}).catch(() => {}))(#, #, #)".}
+proc midi_allowed(done: proc (ok: bool)) {.
+  importjs: "((d) => { try { navigator.permissions.query({name: 'midi', sysex: true}).then((r) => d(r.state === 'granted'), () => d(false)); } catch (e) { d(false); } })(#)".}
 
 # --- state ----------------------------------------------------------------------------------
 
@@ -188,6 +208,18 @@ var
   g_knob: Table[string, int]      ## "gear.knob"
   sim_states: seq[tuple[id: string, names: seq[string]]]   ## the running program's memories, by number
   midi_log: seq[string]           ## newest last
+  pedal: JsSim                    ## a real pedal, connected or coming back (nil: the simulator)
+  pedal_state = ""                ## "connecting" | "connected" | "lost" | ""
+  pedal_ready = false             ## synced since it connected: edits go to it
+  pedal_sent = ""                 ## the fingerprint the pedal has from us
+  pedal_listening = false         ## pedal_event is on its stream
+  pedal_page = -1                 ## the page the pedal is on, by number
+  pedal_rows: seq[PedalSettingRow]  ## its own settings, as its board has them
+  pedal_settings: JsonNode        ## their values, as it last said
+  sync_open = false               ## the sync dialog is up
+  sync_dlg: SyncDialog
+  sync_pedal_doc: JsonNode        ## the pedal's rig, read for the dialog (nil if it couldn't be)
+  sync_pedal_fp = ""
 
 proc say(text: string, act: proc () = nil) =
   notice = text
@@ -216,6 +248,7 @@ proc ctl_of(s: Sel): JsonNode = doc.control(slot_of_sel(s), cur_page())
 proc restart_sim()
 proc update_sim()
 proc stop_sim()
+proc pedal_sync(connecting = false)
 
 proc sim_doc(d: JsonNode): JsonNode =
   ## What the simulator runs: the document, and (with pages) a way in for the tabs.
@@ -273,10 +306,17 @@ proc edit_ctl(s: Slot, f: proc (d, c: JsonNode)) =
     let c = d.ensure_control(s, p)
     f(d, c))
 
+proc keep_synced(d, was: JsonNode) =
+  ## The rig's sync history isn't part of an edit: undo and redo keep it.
+  if was{"editor"}{"synced"} == nil: return
+  if d{"editor"} == nil or d["editor"].kind != JObject: d["editor"] = new_j_object()
+  d["editor"]["synced"] = was["editor"]["synced"].copy
+
 proc undo() =
   if past.len == 0: return
   future.insert(doc, 0)
   doc = past.pop
+  doc.keep_synced(future[0])
   changed()
 
 proc redo() =
@@ -284,6 +324,7 @@ proc redo() =
   past.add doc
   doc = future[0]
   future.delete 0
+  doc.keep_synced(past[^1])
   changed()
 
 proc relabel(d: JsonNode) =
@@ -330,7 +371,9 @@ proc show(d: JsonNode) =
   rig_order.insert(d.rig_id, 0)
   save_rigs()
   stop_sim()                    # another rig: a fresh pedal, not this one's state
+  pedal_ready = false           # (a real pedal: decided again, below)
   changed()
+  pedal_sync()
 
 proc open_rig(id: string) =
   if id == doc.rig_id: return
@@ -426,10 +469,16 @@ proc reset_state() =
     if g.has_onoff: g_on[id] = g{"start"}{"on"}.get_bool(false)
     if g.options.len > 0: g_opt[id] = g{"start"}{"option"}.get_str(g.options[0]{"id"}.get_str)
 
+proc pedal_input(kind: string, index, value: int)
+
 proc pedal_event(kind: cstring, index, value: int) =
   ## The simulated pedal's stream: its memories (gear on, options, knobs) and
-  ## its page, as the pedal has them; editing, a touch takes it home.
-  if $kind in ["switch", "turn", "push", "jack"] and not playing and sim != nil and
+  ## its page, as the pedal has them; editing, a touch takes it home. A real
+  ## pedal's: also its inputs while editing, and edits made in its menus.
+  if pedal != nil and sim == pedal and $kind in ["switch", "turn", "push", "jack", "config", "page"]:
+    pedal_input($kind, index, value)
+    if $kind != "page": return
+  elif $kind in ["switch", "turn", "push", "jack"] and not playing and sim != nil and
      sim_showing.starts_with("edit:") and sim_touched != sim_showing:
     sim_touched = sim_showing
     sim.link_show("home", "switch", 0)
@@ -456,7 +505,7 @@ proc pedal_event(kind: cstring, index, value: int) =
   redraw()
 
 proc stop_sim() =
-  if sim != nil: sim.halt()
+  if sim != nil and sim != pedal: sim.halt()
   sim = nil
   for i in 0 ..< Switches: leds[i] = ""
   clear_screen("screen")
@@ -470,6 +519,11 @@ proc restart_sim() =
   sim_touched = ""
   midi_log = @[]
   page = if doc.paged: doc.page_ids[0] else: ""
+  if pedal != nil:                # a real pedal stands in: never the emulator meanwhile
+    sim = pedal
+    let cols = pedal.pedal_leds
+    for i in 0 ..< min(Switches, cols.len): leds[i] = $cols[i]
+    return
   if up.error != "" or not have_sim(): return
   sim_image = image_data("screen")
   if sim_image == nil:
@@ -494,9 +548,49 @@ var
   uploading = false             ## an upload to the simulator is under way
   upload_again = false          ## and the document changed again meanwhile
 
+var
+  pedal_uploading = false       ## an upload to the real pedal is under way
+  pedal_again = false           ## and the rig changed again meanwhile
+
+proc send_to_pedal() =
+  ## Live sync: the rig as it is now to the real pedal (once they're synced),
+  ## then noted in the rig's history (not an undo step). Changes made while
+  ## one is on its way go next, together.
+  if pedal == nil or pedal_state != "connected" or not pedal_ready: return
+  let pu = pedal_upload(doc)
+  if pu.error != "": return                  # the pedal keeps what it has till it's fixed
+  let fp = fp_hex(pu.fingerprint)
+  if fp == pedal_sent: return
+  if pedal_uploading:
+    pedal_again = true
+    return
+  pedal_uploading = true
+  var bytes: seq[int]
+  for b in pu.program: bytes.add int(b)
+  let to = pedal
+  let id = doc.rig_id
+  to.upload(bytes, cstring(pu.config), proc (ok: bool) =
+    pedal_uploading = false
+    if to != pedal: return
+    if ok:
+      pedal_sent = fp
+      sim_states = program_states(pu.program)
+      if doc.rig_id == id:
+        doc.record_sync fp
+        storage_set(cstring(RigKey & doc.rig_id), cstring(doc.pretty))
+    elif pedal_state == "connected": say("The pedal didn't take the change. It's sent again with the next one.")
+    if pedal_again:
+      pedal_again = false
+      send_to_pedal()
+    redraw())
+
 proc update_sim() =
   ## The document's new version, sent to the running pedal as an upload: it
   ## keeps its state (switches, memories, the page), as a real pedal does.
+  if pedal != nil:
+    if sim == nil: restart_sim()
+    send_to_pedal()
+    return
   if sim == nil or up.error != "":
     restart_sim()
     return
@@ -669,6 +763,9 @@ proc go_to_page(id: string) =
   ## Play: the pedal goes to a page (through the simulator's own way in).
   let k = doc.page_index(id)
   if sim == nil or k < 0: return
+  if sim == pedal:
+    say("Change the page on the pedal itself.")
+    return
   discard sim.send_midi(@[0xBF, PageCc + k, 127])
   page = id
 
@@ -1308,10 +1405,260 @@ proc set_sim_closed(closed: bool) =
   storage_set(SimHiddenKey, if closed: "1" else: "0")
   if not closed: sim_repaint = true      # a canvas shown again starts blank
 
+# --- a real pedal: connecting, syncing, and what it does while connected ---------------------------
+
+const PedalSays = [("no-sysex", "MIDI access wasn't allowed. Allow it for this site, then connect again."),
+                   ("not-found", "No pedal found. Plug it in over USB, then connect again."),
+                   ("no-answer", "The pedal didn't answer. Its firmware may be too old to connect."),
+                   ("no-webmidi", "Connecting needs Chrome or Edge."),
+                   ("insecure", "Connecting needs the editor over https.")]
+
+proc pedal_rig(p: JsSim): PedalRig =
+  let r = try: parse_json($p.pedal_rig_of) except: new_j_object()
+  PedalRig(id: r{"id"}.get_str, version: r{"version"}.get_str, fingerprint: r{"fingerprint"}.get_str,
+           edited: r{"edited"}.get_bool)
+
+proc store_rig(d: JsonNode) =
+  ## Another rig kept in the editor, not opened.
+  storage_set(cstring(RigKey & d.rig_id), cstring(d.pretty))
+  rig_order.keep_it_if(it != d.rig_id)
+  rig_order.add d.rig_id
+  save_rigs()
+
+proc load_pedal_settings() =
+  if pedal == nil: return
+  let p = pedal
+  p.read_settings(proc (j: cstring) =
+    if p != pedal or $j == "": return
+    try: pedal_settings = parse_json($j)
+    except: return
+    redraw())
+
+var syncing = false               ## deciding (opening the pedal's rig mustn't start it again)
+
+proc run_choice(action: SyncAction) =
+  ## The dialog's choice, step by step (connect.nim's `plan`).
+  let pl = plan(action)
+  let pd = sync_pedal_doc
+  sync_open = false
+  if (pl.take or pl.open) and pd == nil:
+    say("The pedal's rig couldn't be read. Connect again to try once more.")
+    return
+  var names = rig_names()
+  if pd != nil: names.add pd.rig_name
+  if pl.keep_editor: store_rig(kept_rig(doc, names, $fresh_id()))     # renamed, a new id
+  syncing = true
+  if pl.take:
+    let t = taken_rig(pd, doc, sync_pedal_fp, doc.rig_id)
+    if t.rig_id == doc.rig_id: commit(t)          # the same rig: an undo step
+    else:                                         # another: it stands in for this one, kept above
+      storage_drop(cstring(RigKey & doc.rig_id))
+      rig_order.keep_it_if(it != doc.rig_id)
+      show(t)
+  if pl.open:
+    let t = taken_rig(pd, nil, sync_pedal_fp, $fresh_id())
+    t["name"] = %unused_name(t.rig_name, rig_names())
+    show(t)
+  syncing = false
+  if pl.take or pl.open: pedal_sent = sync_pedal_fp     # it has that one already
+  pedal_ready = true
+  if pl.upload: send_to_pedal()
+  redraw()
+
+proc pedal_sync(connecting = false) =
+  ## On each connect (and opening another rig while connected): which rig is
+  ## newer (connect.nim); the same needs nothing, a new pedal takes this one,
+  ## anything else asks. Connecting, a pedal with one of the editor's other
+  ## rigs opens that one first; opening another rig is a choice, so it stays.
+  if pedal == nil or pedal_state != "connected" or syncing: return
+  pedal_ready = false
+  sync_open = false
+  let pr = pedal.pedal_rig
+  if connecting and pr.id != "" and pr.id != doc.rig_id and pr.id in rig_order and stored_rig(pr.id) != nil:
+    syncing = true
+    open_rig(pr.id)               # the pedal's rig is one of these: decide against it
+    syncing = false
+  let pu = pedal_upload(doc)
+  let kind = doc.sync_case(fp_hex(pu.fingerprint), pr)
+  case kind
+  of SC_SAME:
+    pedal_sent = pr.fingerprint
+    pedal_ready = true
+    say("Connected. The pedal has this rig.")
+  of SC_FACTORY:
+    pedal_ready = true
+    send_to_pedal()
+    say("Connected. This rig was sent to the pedal.")
+  else:
+    let p = pedal
+    p.read_rig(proc (config: cstring, ok: bool) =
+      if p != pedal: return
+      let r = if ok: doc_from_pedal($config) else: FromPedal(error: "unread")
+      sync_pedal_doc = r.doc
+      sync_pedal_fp = pr.fingerprint
+      sync_dlg = sync_dialog(kind, doc, r.doc, rig_names())
+      sync_open = true
+      redraw())
+
+proc take_pedal_edit() =
+  ## A change made in the pedal's own menus: taken here as an undo step.
+  let p = pedal
+  let fp = p.pedal_rig.fingerprint
+  p.read_rig(proc (config: cstring, ok: bool) =
+    if p != pedal or not pedal_ready: return
+    let r = if ok: doc_from_pedal($config) else: FromPedal(error: "unread")
+    if r.doc == nil:
+      say("The pedal's rig changed but couldn't be read.")
+      return
+    pedal_sent = fp
+    commit(taken_rig(r.doc, doc, fp, doc.rig_id))
+    say("Changed on the pedal, and taken here.", proc () = undo())
+    redraw())
+
+proc pedal_input(kind: string, index, value: int) =
+  ## A real pedal's stream: editing, an input opens what it touched (on the
+  ## pedal's page); its menus' edits come here.
+  case kind
+  of "page": pedal_page = index
+  of "config":
+    if (value and 1) != 0: take_pedal_edit()
+    if (value and 2) != 0: load_pedal_settings()
+  else:
+    if playing or sync_open: return
+    let ids = doc.page_ids
+    if doc.paged and pedal_page in 0 ..< ids.len: page = ids[pedal_page]
+    case kind
+    of "switch":
+      if value == 1 and index in 0 ..< Switches: select("switch", $(index + 1), true)
+    of "jack":
+      if index in 0 ..< Pedals and not (sel.t == "exp" and sel.id == $(index + 1)): select("exp", $(index + 1), true)
+    of "turn", "push":
+      if sel.t != "enc": select("enc", "", true)
+    else: discard
+  redraw()
+
+proc pedal_changed(state: cstring, p: JsSim) =
+  case $state
+  of "connected":
+    pedal = p
+    pedal_state = "connected"
+    if sim != nil and sim != pedal: sim.halt()     # one simulator at a time: the pedal's the pedal
+    sim = nil
+    restart_sim()
+    sim_showing = ""
+    sim_touched = ""
+    if not pedal_listening:
+      pedal_listening = true
+      pedal.link_subscribe(pedal_event)
+    pedal_rows = try: pedal_setting_rows(parse_json($p.pedal_board_of)) except: @[]
+    load_pedal_settings()
+    pedal_sync(connecting = true)
+  of "lost":
+    if p == pedal:
+      pedal_state = "lost"
+      pedal_ready = false
+      sync_open = false
+  else: discard
+  redraw()
+
+proc connect_now(asked: bool) =
+  ## Connect (asked: the button; else quietly, to the last pedal, on load).
+  if pedal != nil or pedal_state == "connecting": return
+  pedal_state = "connecting"
+  connect_pedal(proc (cols: seq[cstring]) =
+    var any = false
+    for i in 0 ..< min(Switches, cols.len):
+      if leds[i] != $cols[i]:
+        leds[i] = $cols[i]
+        any = true
+    if any: redraw(),
+    pedal_changed,
+    proc (reason: cstring) =
+      if $reason == "": return
+      if pedal_state == "connecting": pedal_state = ""
+      if asked:
+        var words = "Couldn't connect to the pedal."
+        for (k, w) in PedalSays:
+          if k == $reason: words = w
+        say(words)
+      redraw())
+  redraw()
+
+proc disconnect() =
+  ## Let the pedal go; the simulator takes over, booted with the rig as it is.
+  let p = pedal
+  pedal = nil
+  pedal_state = ""
+  pedal_ready = false
+  pedal_listening = false
+  pedal_sent = ""
+  pedal_uploading = false
+  pedal_again = false
+  sync_open = false
+  pedal_rows = @[]
+  pedal_settings = nil
+  if p != nil: p.halt()
+  sim = nil
+  restart_sim()
+  redraw()
+
+proc sync_view(): VNode =
+  buildHtml(tdiv(class = "scrim")):
+    tdiv(class = if sync_dlg.loud: "dialog loud" else: "dialog", role = "dialog", `aria-modal` = "true"):
+      h3: text sync_dlg.title
+      p: text sync_dlg.text
+      tdiv(class = "choices"):
+        for k, c in sync_dlg.choices:
+          let action = c.action
+          button(class = if k == 0: "choice first" else: "choice"):
+            bold: text c.label
+            small: text c.detail
+            proc onclick(ev: Event, v: VNode) = run_choice(action)
+      button(class = "btn link"):
+        text "Disconnect instead"
+        proc onclick(ev: Event, v: VNode) = disconnect()
+
+proc pedal_controls(): VNode =
+  ## The header's Connect, or the pedal connected (or coming back) and Disconnect.
+  if pedal == nil:
+    let why = if have_pedal_js(): $pedal_unavailable() else: "Connecting isn't available here"
+    return buildHtml(button(class = "btn connect", disabled = why != "" or pedal_state == "connecting",
+                            title = if why != "": why else: "Connect a pedal over USB: it plays and edits like the simulator")):
+      text(if pedal_state == "connecting": "Connecting…" else: "Connect")
+      proc onclick(ev: Event, v: VNode) = connect_now(true)
+  buildHtml(span(class = "pedalconn " & pedal_state)):
+    span(class = "dot")
+    text(if pedal_state == "lost": "Looking…" else: "Connected")
+    button(class = "btn small", title = "Let the pedal go: the simulator takes over"):
+      text(if pedal_state == "lost": "Use the simulator" else: "Disconnect")
+      proc onclick(ev: Event, v: VNode) = disconnect()
+
+proc pedal_setting(r: PedalSettingRow): VNode =
+  let key = r.key
+  let v = pedal_settings{key}
+  if r.check:
+    return buildHtml(label(class = "field")):
+      input(`type` = "checkbox", checked = v.get_bool(false)):
+        proc onchange(ev: Event, n: VNode) =
+          let x = ev.checked_of
+          pedal_settings[key] = %x
+          pedal.write_setting(cstring(key), ord(x))
+      text r.label
+  buildHtml(label(class = "field")):
+    text r.label
+    num_in(v.get_int(r.lo), r.label, proc (x: int) =
+      if pedal_settings == nil: return
+      pedal_settings[key] = %x
+      pedal.write_setting(cstring(key), x)
+      redraw(), r.lo, r.hi)
+
 proc sim_strip(): VNode =
   result = buildHtml(tdiv(class = if sim_closed: "sim closed" else: "sim")):
     tdiv:
-      canvas(id = "screen", width = "240", height = "240")
+      if pedal != nil:
+        tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
+      else:
+        canvas(id = "screen", width = "240", height = "240")
       tdiv(class = "enc"):
         button(title = "Turn left", `data-turn` = "-1"): text "↺"
         button(title = "Push", `data-push` = "1"): text "●"
@@ -3057,13 +3404,6 @@ proc colour_row(n: int): VNode =
         edit(proc (d: JsonNode) = d.set_colour(n, hex))
     if used: span(class = "hint"): text "in use"
 
-proc device_row(words: string, checkbox = false): VNode =
-  ## A setting only a connected pedal has.
-  buildHtml(label(class = "field")):
-    if checkbox: input(`type` = "checkbox", disabled = true)
-    text words
-    if not checkbox: input(class = "in num", disabled = true, placeholder = "—")
-
 proc display_of(d: JsonNode): JsonNode =
   if d{"display"} == nil: d["display"] = %*{"switches": true, "status": "always", "log_midi": "both"}
   d["display"]
@@ -3169,7 +3509,11 @@ proc settings_panel(): VNode =
   let log_what = d{"log_midi"}.get_str("both")
   buildHtml(tdiv(class = "form")):
     tdiv(class = "title"): text "Pedal settings"
-    hint("The palette and the screen go with this rig. The rest belongs to the pedal itself.")
+    if pedal_state == "connected" and pedal_rows.len > 0 and pedal_settings != nil:
+      h4: text "On this pedal"
+      hint("The pedal’s own: they stay with it whatever rig it has.")
+      for r in pedal_rows: pedal_setting(r)
+    hint("The palette and the screen go with this rig.")
     if has_screen():
       h4: text "Screen"
       label(class = "field"):
@@ -3220,14 +3564,6 @@ proc settings_panel(): VNode =
       if doc{"palette"} != nil:
         button_to("Back to the default", proc () =
           edit(proc (d: JsonNode) = d.reset_palette))
-    h4: text "On the pedal"
-    hint("Connect a pedal to see and change these.")
-    fieldset(class = "device", disabled = true):
-      device_row("Brightness")
-      device_row("Wireless ID")
-      device_row("Radio on", true)
-      device_row("MIDI thru USB to USB", true)
-      device_row("MIDI thru DIN and USB", true)
 
 proc detail_panel(): VNode =
   if sel.t == "":
@@ -3266,9 +3602,7 @@ proc right(): VNode =
               picking = nil
               group_edit = ""
               open_menu = ""
-      button(class = "btn connect", disabled = true,
-             title = "Connecting to a real pedal is coming: it will play and edit like the simulator"):
-        text "Connect"
+      pedal_controls()
     banner()
     if sim_closed: sim_bar()
     sim_strip()
@@ -3284,6 +3618,7 @@ proc render(): VNode =
   buildHtml(tdiv(class = if playing: "app play" else: "app edit")):
     left()
     right()
+    if sync_open: sync_view()
     if notice != "":
       tdiv(class = "notice", role = "status"):
         span: text notice
@@ -3307,8 +3642,11 @@ proc follow_on_sim() =
   sim_touched = ""
   if playing:
     sim.link_release()
+    if sim == pedal: sim.link_mode("playing")
     return
-  if was == "": sim.link_mode("playing")
+  if sim == pedal:                # a real pedal edits: inputs come to the editor, not acted on
+    if was == "" or was == "play": sim.link_mode("editing")
+  elif was == "": sim.link_mode("playing")
   case sel.t
   of "switch": sim.link_show("control", "switch", parse_int(sel.id) - 1)
   of "exp": sim.link_show("control", "expression", parse_int(sel.id) - 1)
@@ -3346,6 +3684,8 @@ proc start() =
   sim_closed = $storage_get(SimHiddenKey) != "0"
   dev = dev_flag()
   start_rigs()
+  if have_pedal_js() and $pedal_unavailable() == "" and $storage_get("icapn-pedal-id") != "":
+    midi_allowed(proc (ok: bool) = (if ok: connect_now(false)))
   listen_storage(proc (key: cstring) = storage_changed($key))
   # Play: switches, the jacks' switches, the push and the encoder's buttons are pressed
   # while held, wherever the pointer goes before it's let go.

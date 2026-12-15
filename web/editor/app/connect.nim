@@ -53,8 +53,8 @@ type
     SA_UPLOAD          ## this editor's rig goes to the pedal
     SA_TAKE            ## the pedal's rig replaces this one in the editor
     SA_OPEN            ## the pedal's rig is added to the editor's rigs and opened; this one stays as it is
-    SA_UPLOAD_KEEP     ## this one goes to the pedal; the pedal's is kept here as a rig of its own
-    SA_TAKE_KEEP       ## the pedal's replaces this one; this one is kept here as a rig of its own
+    SA_TAKE_KEEP       ## rename: both kept, the pedal untouched. The pedal's rig comes here under
+                       ## its own name and id; this editor's is kept as another rig, renamed
 
   SyncChoice* = object
     action*: SyncAction
@@ -136,14 +136,14 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.choices = @[
       choice(SA_UPLOAD, "Keep the newer", "Send this editor's version to the pedal"),
       choice(SA_TAKE, "Keep the older", "Go back to the pedal's version here"),
-      choice(SA_UPLOAD_KEEP, "Rename", "Send this editor's version to the pedal, and keep the pedal's here as " & c)]
+      choice(SA_TAKE_KEEP, "Rename", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
   of SC_PEDAL_NEWER:
     result.title = "The pedal's rig is newer"
     result.text = p & " was changed on the pedal since this editor last sent it."
     result.choices = @[
       choice(SA_TAKE, "Keep the newer", "Take the pedal's version here"),
       choice(SA_UPLOAD, "Keep the older", "Send this editor's version back to the pedal"),
-      choice(SA_TAKE_KEEP, "Rename", "Take the pedal's version, and keep this editor's here as " & c)]
+      choice(SA_TAKE_KEEP, "Rename", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
   of SC_BOTH_CHANGED:
     result.title = "Both have changed"
     result.loud = true
@@ -151,21 +151,20 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.choices = @[
       choice(SA_TAKE, "Keep the pedal's", "Take the pedal's version here; this editor's changes are lost"),
       choice(SA_UPLOAD, "Keep this one", "Send this editor's version to the pedal; the pedal's changes are lost"),
-      choice(SA_TAKE_KEEP, "Rename", "Take the pedal's version, and keep this editor's here as " & c)]
+      choice(SA_TAKE_KEEP, "Rename", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
   of SC_DIFFERENT:
     result.title = "The pedal has another rig"
     result.text = "The pedal has " & p & ", not " & e & "."
     result.choices = @[
       choice(SA_OPEN, "Keep the pedal's", "Open " & p & " here; " & e & " stays in your rigs"),
       choice(SA_UPLOAD, "Keep this one", "Send " & e & " to the pedal; " & p & " is lost"),
-      choice(SA_UPLOAD_KEEP, "Rename", "Send " & e & " to the pedal, and keep " & p & " here as " & c)]
+      choice(SA_TAKE_KEEP, "Rename", "Keep both: open " & p & " here, and keep " & e & " as " & c)]
 
 proc sync_dialog*(kind: SyncCase, editor_doc, pedal_doc: JsonNode, rig_names: openArray[string]): SyncDialog =
   ## The dialog, named from the two documents (`pedal_doc`: `doc_from_pedal`,
   ## nil if not read) and the editor's rigs' names.
   let pedal_name = if pedal_doc != nil: pedal_doc.rig_name else: "the pedal's rig"
-  let kept_from = if kind in {SC_EDITOR_NEWER, SC_DIFFERENT}: pedal_name   # Rename keeps the pedal's
-                  else: editor_doc.rig_name                                # Rename keeps this one
+  let kept_from = editor_doc.rig_name      # Rename: this editor's is the one renamed
   var names = @rig_names
   if pedal_doc != nil: names.add pedal_name
   names.add editor_doc.rig_name
@@ -205,9 +204,8 @@ proc pedal_fingerprint*(blob: string, pedal: Config = default_config()): string 
 
 type SyncPlan* = object
   ## A choice, as steps for the editor, in this order.
-  keep_editor*: bool   ## this rig is added to the editor's rigs as another (`kept_rig`, a new id)
-  keep_pedal*: bool    ## the pedal's is added to the editor's rigs under a name no rig has
-                       ## (`kept_rig`; a new id unless they're different rigs)
+  keep_editor*: bool   ## this rig is kept as another (`kept_rig`: a new name and id); with
+                       ## `take`, the pedal's then stands in its place under its own name and id
   take*: bool          ## the pedal's (`taken_rig`) replaces this one in the editor
   open*: bool          ## the pedal's (`taken_rig`, renamed if a rig has its name) is added and opened
   upload*: bool        ## this editor's rig (after `take` or `open`: the one taken) goes to the
@@ -223,8 +221,7 @@ proc plan*(action: SyncAction): SyncPlan =
   of SA_UPLOAD: SyncPlan(upload: true)
   of SA_TAKE: SyncPlan(take: true, upload: true)
   of SA_OPEN: SyncPlan(open: true, upload: true)
-  of SA_UPLOAD_KEEP: SyncPlan(keep_pedal: true, upload: true)
-  of SA_TAKE_KEEP: SyncPlan(keep_editor: true, take: true, upload: true)
+  of SA_TAKE_KEEP: SyncPlan(keep_editor: true, take: true)    # the pedal isn't changed
 
 proc taken_rig*(pedal_doc, editor_doc: JsonNode, pedal_fp, new_id: string): JsonNode =
   ## The pedal's rig as the editor's: its id (the pedal's, else `new_id`), and
@@ -250,3 +247,31 @@ proc kept_rig*(doc: JsonNode, rig_names: openArray[string], new_id: string, keep
   if doc{"editor"}{"kept"} != nil: result["editor"] = %*{"kept": doc["editor"]["kept"].copy}
   result.set_rig_id(if keep_id and doc.rig_id != "": doc.rig_id else: new_id)
   result["name"] = %kept_name(doc.rig_name, rig_names)
+
+# --- the pedal's own settings ---------------------------------------------------------
+
+type PedalSettingRow* = object
+  ## One of the pedal's own settings (rig.nim's PedalSetting, by its system.json
+  ## key, as SETTINGS frames name them), as the editor shows it.
+  key*, label*: string
+  check*: bool         ## on or off; else a number in lo..hi
+  lo*, hi*: int
+
+proc row(key, label: string, lo = 0, hi = 0, check = false): PedalSettingRow =
+  PedalSettingRow(key: key, label: label, check: check, lo: lo, hi: hi)
+
+proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
+  ## The settings this pedal has, from its board descriptor (READ target 3):
+  ## a radio's only with a radio, DIN thru only with DIN, the battery's only
+  ## with a battery. In the pedal's menus' words.
+  if board{"display"}{"present"}.get_bool(false) or board{"leds"}{"pin"}.get_int(-2) >= 0:
+    result.add row("brightness", "Brightness", 0, 100)
+  if board{"battery_adc"}.get_int(-2) >= 0:
+    result.add row("show_battery", "Battery meter", check = true)
+    result.add row("battery_charging", "Charge battery", check = true)
+  result.add row("thru_usb", "Thru: USB to USB", check = true)
+  if board{"din"}.get_bool(false):
+    result.add row("thru_din", "Thru: DIN and USB", check = true)
+  if board{"radio"}.get_bool(false):
+    result.add row("radio_on", "Wireless", check = true)
+    result.add row("radio_id", "Wireless ID", 0, 255)

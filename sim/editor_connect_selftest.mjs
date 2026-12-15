@@ -1,0 +1,286 @@
+// The editor connected to a pedal, end to end in a real browser with no
+// hardware: headless Chrome opens the editor with a fake Web MIDI whose ports
+// pipe to a second simulated pedal on the page (the "real" one), and drives
+// it as a person would: Connect, the sync dialog and a choice, an edit made in
+// the editor reaching the pedal, the pedal's switch selecting it in Edit, an
+// edit in the pedal's own menus coming back, the pedal's own settings,
+// unplugging (and back), then Disconnect and the simulator back.
+//   node sim/editor_connect_selftest.mjs            both engines
+//   ICAP_SIM_ENGINE=host node sim/editor_connect_selftest.mjs     one
+// Needs Google Chrome (CHROME=path to override), python3, and the built
+// editor and simulator (web/editor/build.sh, sim/web/build.sh).
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const SHOTS = process.env.SHOTS ?? '';          // a folder for screenshots, if wanted
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let failed = 0;
+const check = (name, ok, extra = '') => {
+  if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name);
+};
+
+// The fake Web MIDI, in the page before anything else: one pedal, a second
+// IcapSim made when MIDI is first asked for; window.__pedal drives it.
+const SHIM = `(() => {
+  const NAME = "iCap'n MIDI Controller";
+  const access = { inputs: new Map(), outputs: new Map(), onstatechange: null };
+  let sim = null, inp = null, out = null;
+  function make() {
+    sim = new IcapSim({ imageData: new ImageData(240, 240), onLeds: () => {} });
+    sim.bootFast();
+    sim.start();
+    inp = { type: 'input', name: NAME, id: 'in-0', state: 'connected', onmidimessage: null };
+    out = { type: 'output', name: NAME, id: 'out-0', state: 'connected',
+            send(b) { if (this.state === 'connected') sim.sendMidi(Array.from(b)); } };
+    sim._reply = (m) => { if (inp.state === 'connected') inp.onmidimessage?.({ data: Uint8Array.from(m) }); };
+    setInterval(() => sim.takeMidi(), 4);         // its answers and stream leave as it's read
+    access.inputs.set(inp.id, inp);
+    access.outputs.set(out.id, out);
+  }
+  const set = (st) => { for (const p of [inp, out]) { p.state = st; access.onstatechange?.({ port: p }); } };
+  Object.defineProperty(navigator, 'requestMIDIAccess',
+    { configurable: true, value: async () => { if (!sim) make(); return access; } });
+  // The editor's connection, to ask the pedal what it holds (its own link's
+  // answers go down the fake cable).
+  let P = null;
+  Object.defineProperty(window, 'IcapPedal', { configurable: true, get: () => P, set(v) {
+    P = v;
+    window.__uploads = [];
+    const upload = v.prototype.upload;
+    v.prototype.upload = async function (x) {
+      const t = performance.now(), r = await upload.call(this, x);
+      window.__uploads.push({ ok: r.ok, error: r.error, n: r.replies.length, ms: Math.round(performance.now() - t) });
+      return r;
+    };
+    const connect = v.connect;
+    v.connect = async (o) => {
+      const p = window.__editorPedal = await connect.call(v, o);
+      window.__ev = [];
+
+      p.link.subscribe((e) => window.__ev.push(e));
+      return p;
+    };
+  } });
+  window.__pedal = { get sim() { if (!sim) make(); return sim; }, unplug: () => set('disconnected'), replug: () => set('connected') };
+})();`;
+
+async function server() {
+  const port = 8900 + Math.floor(Math.random() * 400);
+  const p = spawn('python3', [join(ROOT, 'tools/serve.py'), String(port)], { cwd: ROOT, stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) {
+    await sleep(100);
+    try { await fetch(`http://127.0.0.1:${port}/web/editor/app/`); return { port, stop: () => p.kill() }; } catch {}
+  }
+  p.kill();
+  throw new Error('the server did not start');
+}
+
+async function browser() {
+  const port = 9300 + Math.floor(Math.random() * 500);
+  const profile = mkdtempSync(join(tmpdir(), 'icapn-connect-'));
+  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
+    '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+  let ws;
+  for (let i = 0; i < 50 && !ws; i++) {
+    await sleep(200);
+    try {
+      const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
+      if (page) ws = new WebSocket(page.webSocketDebuggerUrl);
+    } catch {}
+  }
+  if (!ws) throw new Error('Chrome did not start');
+  await new Promise((r) => ws.addEventListener('open', r));
+  let id = 0;
+  const pending = new Map();
+  const errors = [];
+  ws.addEventListener('message', (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  });
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: SHIM });
+  const evaluate = async (js) => {
+    const r = await send('Runtime.evaluate', { expression: js, returnByValue: true, awaitPromise: true });
+    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? 'error');
+    return r.result?.result?.value;
+  };
+  const shot = async (name) => {
+    if (!SHOTS) return;
+    const r = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(r.result.data, 'base64'));
+  };
+  return { send, evaluate, shot, errors, close: () => { ws.close(); chrome.kill(); } };
+}
+
+// In the page: what's on it, and clicking by text.
+const H = `
+  window.__t = {
+    text: (s) => [...document.querySelectorAll(s)].map((e) => e.textContent.trim()).join(' | '),
+    click(sel, words) {
+      const b = [...document.querySelectorAll(sel)].find((e) => !words || e.textContent.includes(words));
+      if (!b) return 'no ' + sel + ' ' + (words || '');
+      b.click(); return 'ok';
+    },
+    doc() { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return JSON.parse(localStorage.getItem('icapn-rig:' + r.current)); },
+  }; 1`;
+
+async function scenario(engine, base) {
+  console.log(`-- ${engine}`);
+  const b = await browser();
+  const { evaluate: ev } = b;
+  const until = async (js, ms = 8000) => {
+    const end = Date.now() + ms;
+    for (;;) {
+      const v = await ev(js).catch(() => false);
+      if (v || Date.now() > end) return v;
+      await sleep(100);
+    }
+  };
+  try {
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=${engine}` });
+    await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    await ev(H);
+    // Show the pedal's screen (hidden at first), so its place shows the note later.
+    await ev(`localStorage.setItem('icapn-sim-hidden', '0'); 1`);
+    await b.send('Page.reload');
+    await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    await ev(H);
+    check('Connect is offered', await ev(`!document.querySelector('.btn.connect').disabled`));
+    const docBefore = await ev(`__t.doc().name`);
+
+    // The fake pedal boots as it came: connecting sends this rig, no questions.
+    await ev(`__pedal.sim; 1`);
+    await sleep(500);
+    await ev(`__t.click('.btn.connect')`);
+    const connected = await until(`!!document.querySelector('.pedalconn')`);
+    check('connected', connected, await ev(`__t.text('.notice')`));
+    check('a new pedal takes this rig, no dialog', await until(`/sent to the pedal/.test(__t.text('.notice'))`) &&
+          !(await ev(`!!document.querySelector('.dialog')`)), await ev(`__t.text('.notice')`));
+    check('the screen\'s place says the pedal shows it', await ev(`!!document.querySelector('.pedalscreen') && !document.getElementById('screen')`));
+    const rigId = await ev(`__t.doc().editor.id`);
+    const synced = await until(`(async () => { const i = await __editorPedal.link.readInfo(); return i.rig.id === ${JSON.stringify(rigId)} && (__t.doc().editor.synced || []).includes(i.rig.fingerprint); })()`, 30000);
+    if (!synced) console.log('  uploads:', JSON.stringify(await ev(`window.__uploads`)), await ev(`__t.text('.notice')`),
+      await ev(`Object.keys(window).filter((k) => /^(pedal_|sync_|syncing)[a-z_]*_\\d+$/.test(k) && typeof window[k] !== 'function').map((k) => k + '=' + JSON.stringify(window[k]).slice(0, 60)).join(' ')`));
+    check('the pedal has this rig, and the rig notes the sync', synced,
+          JSON.stringify(await ev(`__editorPedal.link.readInfo().then((i) => ({ rig: i.rig, synced: __t.doc().editor.synced }))`)));
+    await b.shot(`${engine}-connected`);
+
+    // Edit: the pedal's switch 4 opens switch 4 here (and isn't played).
+    await ev(`__pedal.sim.switchDown(3); setTimeout(() => __pedal.sim.switchUp(3), 80); 1`);
+    check('a press on the pedal opens its switch', await until(`/Footswitch 4/.test(__t.text('.rhead'))`),
+          await ev(`__t.text('.rhead')`));
+
+    // The pedal's own settings, at the top of Pedal settings, from its board.
+    await ev(`__t.click('.sechead .btn', 'Settings')`);
+    const rows = await until(`__t.text('.rbody h4').includes('On this pedal') && __t.text('.rbody .field')`);
+    const board = await ev(`__editorPedal.board`);
+    check('its own settings, as its board has them', rows && /Brightness/.test(rows) &&
+          /Wireless ID/.test(rows) === !!board.radio && /Battery meter/.test(rows) === board.battery_adc >= 0 &&
+          /Thru: DIN/.test(rows) === !!board.din, String(rows) + ' ' + JSON.stringify({ radio: board.radio, din: board.din, battery: board.battery_adc }));
+
+    // An edit here reaches the pedal: the home screen's switches (a rig setting).
+    const fp0 = await ev(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint)`);
+    await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Switches'); l.querySelector('input').click(); return 1; })()`);
+    const moved = await until(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint !== ${JSON.stringify(fp0)})`, 30000);
+    check('an edit here goes to the pedal', moved);
+    check('...and is noted in the rig', await until(`__editorPedal.link.readInfo().then((i) => (__t.doc().editor.synced || []).at(-1) === i.rig.fingerprint)`, 30000));
+    // A setting of the pedal's own goes to it as a setting, not with the rig.
+    await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => /Brightness/.test(l.textContent)); l.querySelector('button.step[data-d="-1"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return 1; })()`);
+    check('its brightness, set from here', await until(`__editorPedal.link.readSettings().then((s) => s.brightness < 100 && s.brightness !== undefined)`),
+          JSON.stringify(await ev(`__editorPedal.link.readSettings()`)));
+
+    // An edit in the pedal's own menus comes back (Play: its menus aren't held).
+    await ev(`__t.click('.seg button', 'Play')`);
+    await sleep(400);
+    const nUndo = await ev(`document.querySelectorAll('.notice').length`);
+    const P = '__pedal.sim';
+    const run = async (js, ms) => { await ev(`${js}; 1`); await sleep(ms); };
+    await run(`${P}.encoderDown()`, 1700); await run(`${P}.encoderUp()`, 400);
+    // Setup, turn to Display, open it, toggle its Switches (a rig setting).
+    for (const [act, ms] of [['turn', 0], ['turn', 0], ['push', 0], ['push', 0]]) {
+      if (act === 'push') { await run(`${P}.encoderDown()`, 100); await run(`${P}.encoderUp()`, 300); }
+      else await run(`${P}.encoderTurn(1, 1)`, 300);
+    }
+    const taken = await until(`/Changed on the pedal/.test(__t.text('.notice'))`);
+    if (!taken) console.log('  events:', JSON.stringify(await ev(`(window.__ev || []).filter((e) => e.type !== 'led' && e.type !== 'midi').slice(-12)`)));
+    check('an edit on the pedal comes back here', taken && nUndo >= 0, await ev(`__t.text('.notice')`));
+    for (let k = 0; k < 2; k++) {                     // out of its menus
+      await ev(`${P}.encoderDown(); setTimeout(() => ${P}.encoderUp(), 1700); 1`);
+      await sleep(2200);
+    }
+    await ev(`__t.click('.seg button', 'Edit')`);
+
+    // Unplugged: looking for it; plugged back: connected, decided again.
+    await ev(`__pedal.unplug(); 1`);
+    check('unplugged: looking for it', await until(`/Looking/.test(__t.text('.pedalconn'))`));
+    await ev(`__pedal.replug(); 1`);
+    check('plugged back: connected again', await until(`/Connected/.test(__t.text('.pedalconn'))`, 10000));
+
+    // Another rig while connected: the dialog (different rigs), and a choice.
+    const opened = await ev(`__t.click('.docname')`);
+    await sleep(300);
+    if (!(await ev(`!!document.querySelector('.menu')`))) console.log('  docname:', opened, await ev(`__t.text('.docname') + ' // ' + document.querySelectorAll('.scrim, .dialog').length + ' // ' + __t.text('.notice')`));
+    await ev(`(() => { const b = [...document.querySelectorAll('.menu button, .menu a')].find((b) => /new/i.test(b.textContent)); b && b.click(); return 1; })()`);
+    const dialog = await until(`__t.text('.dialog h3')`);
+    if (!dialog) console.log('  menu/rig:', await ev(`__t.text('.menu') + ' // ' + __t.doc().name + ' ' + __t.doc().editor.id + ' // ' + __t.text('.notice')`));
+    check('another rig: the dialog says so', /another rig/.test(dialog || ''), String(dialog));
+    check('...with its three choices', (await ev(`document.querySelectorAll('.dialog .choice').length`)) === 3);
+    await b.shot(`${engine}-dialog`);
+    await ev(`__t.click('.dialog .choice', 'Keep this one')`);
+    const kept = await until(`!document.querySelector('.dialog') && __editorPedal.link.readInfo().then((i) => i.rig.id === __t.doc().editor.id)`, 30000);
+    check('keep this one: it goes to the pedal', kept);
+
+    // Another new rig, and Rename: both kept, the pedal untouched. The pedal's
+    // rig comes back here under its own name and id; this one is the renamed copy.
+    const pedalRig = await ev(`__editorPedal.link.readInfo().then((i) => i.rig)`);
+    const newDoc = async () => {
+      await ev(`__t.click('.docname')`);
+      await sleep(300);
+      await ev(`__t.click('.menu .item', 'New rig')`);
+    };
+    await newDoc();
+    await until(`!!document.querySelector('.dialog')`);
+    const before = await ev(`({ id: __t.doc().editor.id, name: __t.doc().name })`);
+    await ev(`__t.click('.dialog .choice', 'Rename')`);
+    await until(`!document.querySelector('.dialog')`);
+    await sleep(500);
+    const after = await ev(`(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return { id: __t.doc().editor.id,
+      names: r.order.map((id) => (JSON.parse(localStorage.getItem('icapn-rig:' + id)) || {}).name), has: r.order.includes(${JSON.stringify(before.id)}) }; })()`);
+    const pedalNow = await ev(`__editorPedal.link.readInfo().then((i) => i.rig)`);
+    check('rename: the pedal\'s rig here, under its own id', after.id === pedalRig.id, JSON.stringify({ after, pedalRig }));
+    check('...this one kept, renamed, under a new id', !after.has && after.names.filter((n) => n.startsWith('My rig')).length >= 2 &&
+          !after.names.includes(before.name) || after.names.filter((n) => n === before.name).length === 1 && !after.has,
+          JSON.stringify({ before, names: after.names }));
+    check('...and the pedal untouched', pedalNow.fingerprint === pedalRig.fingerprint && pedalNow.id === pedalRig.id, JSON.stringify(pedalNow));
+
+    // Disconnect: the simulator's back.
+    await ev(`__t.click('.pedalconn button')`);
+    check('disconnected: the simulator again', await until(`!document.querySelector('.pedalconn') && !!document.getElementById('screen') && !!document.querySelector('.btn.connect')`));
+    check('the rig was never lost', (await ev(`JSON.parse(localStorage.getItem('icapn-rigs')).order.length`)) >= 2 && docBefore !== '');
+    console.log('  uploads:', JSON.stringify(await ev(`window.__uploads`)));
+    check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));
+  } finally {
+    b.close();
+  }
+}
+
+const srv = await server();
+try {
+  const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
+  for (const e of engines) await scenario(e === 'js' ? 'nemu' : e, `http://127.0.0.1:${srv.port}`);
+} finally {
+  srv.stop();
+}
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);

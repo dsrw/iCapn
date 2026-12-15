@@ -441,6 +441,24 @@ proc stamp*(program: var seq[uint8], stored: string) =
 
 # --- split / merge ------------------------------------------------------------------
 
+proc merge*(controls_json: string, source: JsonNode,
+            system: JsonNode = nil, palette: JsonNode = nil): tuple[doc: JsonNode, dropped: seq[string]]
+
+proc records_say_it_all(doc: JsonNode, controls_json, encoder_use, boot_message: string,
+                        boot: bool): bool =
+  ## Nothing in the document but what the pedal's records bring back: its
+  ## gear is just what `merge` makes of them, and nothing else is the
+  ## source's (the name and the palette have their own places). Then there's
+  ## no source, so a rig read off a pedal goes back as it came.
+  for k, v in doc.pairs:
+    if k notin ["icapn", "name", "gear", "controls", "editor", "palette", "display"] and
+       not (k == "start" and boot): return false
+  var system = %*{"encoder_use": if encoder_use != "": encoder_use else: "midi"}
+  if boot_message != "": system["boot_message"] = parse_json(boot_message)
+  let back = merge(controls_json, nil, system).doc
+  let mine = if doc{"gear"} != nil: doc["gear"] else: new_j_object()
+  back["gear"] == mine and $back["gear"] == $mine
+
 proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   ## Turn a document into what the pedal stores. `base_controls` is the
   ## pedal's current controls.json: controls the document doesn't mention
@@ -516,6 +534,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   if boot and records.len > 0: result.boot_message = $records
 
   if adv.len == 0 and (doc{"gear"} == nil or doc["gear"].len == 0): return
+  if adv.len == 0 and records_say_it_all(doc, result.controls, result.encoder_use,
+                                         result.boot_message, boot): return
   var src = new_j_object()
   for k, v in doc.pairs:      # (the editor's own part goes to the config: `system_for`)
     if k notin ["controls", "editor"] and not (k == "start" and boot): src[k] = v
