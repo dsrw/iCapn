@@ -161,3 +161,9 @@ if (typeof window !== 'undefined') window.IcapSimWasmBytes = nemuWasmBytes;
 
 if (typeof window !== 'undefined') window.IcapSim = IcapSim;
 import * as IcapLink from '../pedal-link.mjs'; if (typeof window !== 'undefined') window.IcapLink = IcapLink;
+// The firmware this page carries (the uf2 it boots the simulator with): what a
+// connected pedal should run, and what the editor updates it to (firmware.mjs).
+import { readFirmware } from '../firmware.mjs';
+let firmware = null;
+const IcapFirmware = { get() { return firmware ??= readFirmware(b64ToBytes(UF2_B64)); } };
+if (typeof window !== 'undefined') window.IcapFirmware = IcapFirmware;

@@ -56,6 +56,10 @@ type
     rig_fingerprint*: uint32   ## the rig as it is now
     rig_version*: uint32       ## ...and as it was last synced
     rig_id*: string
+    build_id*: uint32          ## the firmware's build (0: not a firmware image: the host engine)
+    can_update*: bool          ## it takes a new firmware over SysEx (target 4)
+    trial*: bool               ## it runs a new firmware that hasn't been confirmed yet
+    slot*: uint8               ## the firmware slot it runs from (0 A, 1 B)
 
   Receiver* = object
     max_len*: array[3, int]    ## per target (index 1 rules, 2 config); 0 = none
@@ -103,7 +107,9 @@ const
   InfoFlags* = 40              ## bit 0 subscribed, 1 screen locked, 2 rig edited
   InfoRigFingerprint* = 41
   InfoRigVersion* = 46
-  InfoRigId* = 51              ## length, then the id's characters, then the firmware name
+  InfoBuild* = 51              ## the firmware's build id
+  InfoFirmware* = 56           ## bit 0 it can update, 1 an unconfirmed new firmware, 2 it runs from slot B
+  InfoRigId* = 57              ## length, then the id's characters, then the firmware name
   RigIdMax* = 63
 
 proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
@@ -125,6 +131,8 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   b.add uint8(ord(x.subscribed) or (ord(x.locked) shl 1) or (ord(x.rig_edited) shl 2))
   b.put_num(x.rig_fingerprint, 5)
   b.put_num(x.rig_version, 5)
+  b.put_num(x.build_id, 5)
+  b.add uint8(ord(x.can_update) or (ord(x.trial) shl 1) or (int(x.slot and 1) shl 2))
   let n = min(x.rig_id.len, RigIdMax)
   b.add uint8(n)
   for k in 0 ..< n: b.add(uint8(ord(x.rig_id[k])) and 0x7F)
@@ -291,6 +299,9 @@ type
     subscribed*, locked*, rig_edited*: bool
     rig_fingerprint*, rig_version*: uint32
     rig_id*, firmware*: string
+    build_id*: uint32
+    can_update*, trial*: bool
+    slot*: uint8
 
 proc decode_info*(body: openArray[uint8]): Info =
   result.protocol = int(body[0])
@@ -308,6 +319,11 @@ proc decode_info*(body: openArray[uint8]): Info =
   result.rig_edited = (fl and 4) != 0
   result.rig_fingerprint = get_num(body, InfoRigFingerprint, 5)
   result.rig_version = get_num(body, InfoRigVersion, 5)
+  result.build_id = get_num(body, InfoBuild, 5)
+  let ff = body[InfoFirmware]
+  result.can_update = (ff and 1) != 0
+  result.trial = (ff and 2) != 0
+  result.slot = (ff shr 2) and 1
   let n = int(body[InfoRigId])
   for k in 0 ..< n: result.rig_id.add char(body[InfoRigId + 1 + k])
   for k in InfoRigId + 1 + n ..< body.len: result.firmware.add char(body[k])

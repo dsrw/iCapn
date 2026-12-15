@@ -147,6 +147,9 @@ proc reboot*(self: var Hal) = host_io.rebooted = true
 
 proc unique_id*(self: Hal): array[8, uint8] = host_io.unique_id
 
+proc build_id*(self: Hal): uint32 = 0
+  ## None: the host engine isn't a firmware image (the editor doesn't check it).
+
 proc serial_write*(self: var Hal, text: string) =
   if host_io.serial.len < 65536: host_io.serial.add text
 

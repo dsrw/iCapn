@@ -29,6 +29,7 @@ if(EXISTS "../${Imports}")
     icap_font_bold_14.c
     icap_font_bold_18.c
     usb_descriptors.c
+    icap_build.c
   )
 
   # LVGL finds our lv_conf.h via LV_CONF_INCLUDE_SIMPLE on the include path.

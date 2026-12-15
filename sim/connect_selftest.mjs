@@ -18,6 +18,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
+import { readFirmware } from './firmware.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -280,6 +281,46 @@ async function scenario(engine) {
   await probe.close();
 }
 
+// The firmware it runs: the editor carries one (the uf2 it boots the
+// simulator with); a pedal running that connects, any other is held in state
+// 'firmware': nothing synced, subscribed or driven, both builds said.
+async function firmware() {
+  console.log('-- firmware');
+  cores.clear();
+  const uf2 = readFileSync(join(HERE, 'icaptain-sim.uf2'));
+  const carried = readFirmware(uf2);
+  check('the carried firmware says its build and version', /^[0-9a-f]{8}$/.test(carried.build ?? '') && carried.version !== '',
+        JSON.stringify({ build: carried.build, version: carried.version }));
+  const core = boot('nemu');
+  const access = fakeAccess();
+  plugIn(access, core);
+  const same = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 20_000, firmware: carried });
+  check('the same firmware: connected', same.state === 'connected' && same.firmware.ok &&
+        same.info.firmware.build === carried.build, JSON.stringify(same.firmware));
+  await same.close();
+  // An editor carrying another build (as after the firmware changed).
+  const other = { ...carried, build: (parseInt(carried.build, 16) ^ 1).toString(16).padStart(8, '0') };
+  const states = [];
+  const held = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 20_000, firmware: other,
+                                     onState: (s) => states.push(s) });
+  check('another firmware: held, not connected', held.state === 'firmware' && !held.connected && states.join() === 'firmware' &&
+        !held.firmware.ok && held.firmware.pedal.build === carried.build && held.firmware.editor.build === other.build,
+        JSON.stringify({ state: held.state, states, fw: held.firmware }));
+  let refused = false;
+  try { await held.link.readInfo(); } catch { refused = true; }
+  check('...and nothing sent through it', refused);
+  const info = await held._raw.readInfo();
+  check('...nothing subscribed, nothing taken over', !info.subscribed && info.mode === 'playing', JSON.stringify(info));
+  await held.close();
+  // The host engine isn't a firmware image (build 0): nothing to compare.
+  const host = boot('host');
+  const access2 = fakeAccess();
+  plugIn(access2, host);
+  const h = await Pedal.connect({ env: envFor(access2), IcapLink, leaseS: 0, timeoutMs: 20_000, firmware: other });
+  check('the host engine: connects whatever the editor carries', h.state === 'connected' && h.info.firmware.build === '00000000');
+  await h.close();
+}
+
 // The lease, in real time: the keep-alive holds it, and a pedal gone quiet
 // with its ports still there (a radio link) is noticed and found again.
 async function lease(engine) {
@@ -402,6 +443,7 @@ const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['
 try {
   await errors();
   for (const e of engines) await scenario(e);
+  if (engines.includes('nemu')) await firmware();
   await badCable(engines.includes('host') ? 'host' : engines[0]);
   await lease(engines.includes('host') ? 'host' : engines[0]);
 } catch (e) {

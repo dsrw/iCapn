@@ -163,6 +163,7 @@ suite "connecting the editor (core0)":
     check i.program_format == FormatVersion and i.mode == MODE_PLAYING and not i.subscribed
     check i.rig_fingerprint == rig_fingerprint(app.engine.config) and i.rig_id == ""
     check i.firmware == FirmwareName
+    check i.build_id == SimBuildId           # which build: the editor compares it with the one it carries
     var board: seq[uint8]
     while true:
       let d = app.send(read_frame(TARGET_BOARD, board.len)).reply_of

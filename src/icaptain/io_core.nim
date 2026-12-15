@@ -409,7 +409,8 @@ proc info_extra(self: var IoApp): InfoExtra =
             mode: (if self.remote.editing: MODE_EDITING else: MODE_PLAYING),
             subscribed: self.stream.on, locked: self.remote.show != SHOW_RELEASE,
             rig_edited: sys.rig_edited, rig_fingerprint: self.rig_fp,
-            rig_version: sys.rig_version, rig_id: sys.rig_id)
+            rig_version: sys.rig_version, rig_id: sys.rig_id,
+            build_id: self.hal.build_id)
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))

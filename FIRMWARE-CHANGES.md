@@ -394,3 +394,22 @@ toe (11) and the boot message (31).
      resend the same way. `sim/connect_selftest.mjs` runs an upload,
      settings, presses (each once) and a read over a cable that drops,
      flips and cuts frames both ways.
+
+39. **The firmware says which build it is; the editor works only with its
+   own (SysEx protocol 5).** Done. The editor carries the firmware it was
+   built with (the simulator's uf2), and a pedal on any other gets nothing
+   but an update or the steps to flash it by hand.
+   - `build_pico.sh` hashes what the image is built from (the generated C,
+     `csource/`, `lv_conf.h`, the SDK's version) into a build id and writes
+     `csource/build/icap_build.h`; `csource/icap_build.c` puts it in the
+     image as a tag ("ICAPBLD1", the id, the version) that
+     `sim/firmware.mjs` finds in a uf2, and `hal.build_id` reads.
+   - INFO (`SYSEX.md`) says the build id at 51 and firmware flags at 56 (it
+     can update over SysEx, a trial, the slot); the rig's id moved to 57.
+     `decode_info` and `PedalLink.decodeInfo` read both; the JS one reads an
+     older pedal's protocol and version too.
+   - `pedal.js` adopts a pedal on another build in state `'firmware'` (no
+     sync, no stream, every call refused); the editor's dialog shows both
+     builds, Update (when the pedal can take one) and the download with the
+     BOOTSEL steps (`PEDAL-CONNECT.md`). `connect_selftest` and
+     `editor_connect_selftest` cover it.

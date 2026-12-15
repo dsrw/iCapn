@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v4)
+# iCap'n SysEx protocol (v5)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -82,7 +82,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (4) |
+| 0 | protocol version (5) |
 | 1 | chunk size `num2` |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -94,8 +94,15 @@ Device → host:
 | 40 | flags: bit 0 subscribed, 1 a screen locked, 2 the rig edited on the pedal |
 | 41 | the rig's fingerprint now `num5` |
 | 46 | the fingerprint it was last synced to `num5` |
-| 51 | the rig's id: length (≤ 63), then its characters |
+| 51 | the firmware's build id `num5`: a hash of what it was built from (`build_pico.sh`); 0 from the host engine, which isn't a firmware image |
+| 56 | firmware flags: bit 0 it takes a new firmware over SysEx (`SYSEX-DFU.md`), 1 it runs a new one not yet confirmed, 2 it runs from slot B |
+| 57 | the rig's id: length (≤ 63), then its characters |
 | after | the firmware's name (ASCII, to the end) |
+
+An editor works only with a pedal on the firmware it carries: the same build
+id (`PEDAL-CONNECT.md`, "The pedal's firmware"). Protocol 5 moved the rig's id
+from 51 to 57; a host reading an older pedal reads the protocol and version
+(offsets 0 and 35, unchanged) to say what it runs.
 
 ### Targets
 

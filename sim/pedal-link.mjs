@@ -114,9 +114,13 @@ export function uploadFrames(target, item, seq = 0) {
 const hex = (n, w) => n.toString(16).padStart(w, '0');
 const ascii = (b) => String.fromCharCode(...b);
 
-// INFO's body (SYSEX.md "Who's there").
+// INFO's body (SYSEX.md "Who's there"). A pedal on an older protocol (4: no
+// build id, the rig's id at 51) still says who it is, and `firmware.build` is
+// null: the editor can't work with it until it's updated.
 export function decodeInfo(b) {
-  const ridLen = b[51];
+  const v5 = b[0] >= 5;
+  const rid = v5 ? 57 : 51, ridLen = b[rid];
+  const ff = v5 ? b[56] : 0;
   return {
     protocol: b[0],
     chunk: getNum(b, 1, 2),
@@ -124,11 +128,15 @@ export function decodeInfo(b) {
     rules: { length: getNum(b, 9, 3), crc: getNum(b, 12, 5) },
     config: { length: getNum(b, 17, 3), crc: getNum(b, 20, 5) },
     uniqueId: unpack7(b.slice(25, 35)).map((x) => hex(x, 2)).join(''),
-    firmware: { version: `${b[35]}.${b[36]}.${b[37]}`, name: ascii(b.slice(52 + ridLen)) },
+    firmware: {
+      version: `${b[35]}.${b[36]}.${b[37]}`, name: ascii(b.slice(rid + 1 + ridLen)),
+      build: v5 ? hex(getNum(b, 51, 5), 8) : null,      // '00000000': not a firmware image (the host engine)
+      canUpdate: !!(ff & 1), trial: !!(ff & 2), slot: (ff >> 2) & 1,
+    },
     programFormat: b[38],
     mode: b[39] ? 'editing' : 'playing',
     subscribed: !!(b[40] & 1), locked: !!(b[40] & 2),
-    rig: { id: ascii(b.slice(52, 52 + ridLen)), version: hex(getNum(b, 46, 5), 8),
+    rig: { id: ascii(b.slice(rid + 1, rid + 1 + ridLen)), version: hex(getNum(b, 46, 5), 8),
            fingerprint: hex(getNum(b, 41, 5), 8), edited: !!(b[40] & 4) },
   };
 }

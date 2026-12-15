@@ -373,6 +373,16 @@ proc unique_id*(self: Hal): array[8, uint8] =
     pico_get_unique_board_id(addr id)
     result = id.id
 
+var icap_build_tag {.importc, header: "icap_build.h".}: array[16, uint8]
+  ## "ICAPBLD1", the build id (little-endian), the version: csource/icap_build.c,
+  ## from the header build_pico.sh writes. The editor finds the same tag in the
+  ## firmware it carries.
+
+proc build_id*(self: Hal): uint32 =
+  ## This firmware's build: a hash of what it was built from (build_pico.sh),
+  ## so two builds of the same source match and any other doesn't.
+  for k in 0 .. 3: result = result or (uint32(icap_build_tag[8 + k]) shl (8 * k))
+
 proc reboot*(self: var Hal) =
   ## Restart the firmware (after the reply has had time to leave).
   for _ in 0 ..< 20:

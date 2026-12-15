@@ -154,6 +154,13 @@ proc read_settings(p: JsSim, done: proc (json: cstring)) {.
   importjs: "((p, d) => p.link.readSettings().then((s) => d(JSON.stringify(s)), () => d('')))(#, #)".}
 proc write_setting(p: JsSim, key: cstring, v: int) {.
   importjs: "((p, k, v) => p.link.writeSettings({[k]: v}).catch((e) => p.onError(e)))(#, #, #)".}
+proc pedal_firmware(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.firmware || {}))(#)".}
+proc carried_firmware(): cstring {.
+  importjs: "(() => { try { const f = IcapFirmware.get(); return JSON.stringify({version: f.version, build: f.build}); } catch (e) { return '{}'; } })()".}
+proc download_firmware() {.
+  importjs: "(() => { const f = IcapFirmware.get(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.uf2], {type: 'application/octet-stream'})); a.download = 'icaptain-' + f.version + '-' + f.build + '.uf2'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); })()".}
+proc update_pedal(p: JsSim, progress: proc (done, total: int), finished: proc (ok: bool, words: cstring)) {.
+  importjs: "((p, pr, d) => p.update({onProgress: (a, b) => pr(a, b)}).then((r) => d(!!r.ok, r.error || ''), (e) => d(false, String((e && e.message) || e))))(#, #, #)".}
 proc midi_allowed(done: proc (ok: bool)) {.
   importjs: "((d) => { try { navigator.permissions.query({name: 'midi', sysex: true}).then((r) => d(r.state === 'granted'), () => d(false)); } catch (e) { d(false); } })(#)".}
 
@@ -219,7 +226,12 @@ var
   sync_open = false               ## the sync dialog is up
   sync_dlg: SyncDialog
   sync_pedal_doc: JsonNode        ## the pedal's rig, read for the dialog (nil if it couldn't be)
+  sync_pedal_old = false          ## it couldn't be because it's in an older format
   sync_pedal_fp = ""
+  fw_pedal: JsSim                 ## a pedal with other firmware: held to update it, not standing in for the simulator
+  fw_dlg: JsonNode                ## the firmware dialog (nil: closed): {kind: "other" | "old", firmware}
+  fw_progress = -1.0              ## updating the pedal: 0..1 (-1: not updating)
+  fw_error = ""
 
 proc say(text: string, act: proc () = nil) =
   notice = text
@@ -1541,7 +1553,9 @@ proc pedal_changed(state: cstring, p: JsSim) =
   case $state
   of "connected":
     pedal = p
+    fw_pedal = nil
     pedal_state = "connected"
+    if fw_progress < 0: fw_dlg = nil          # (updated by hand, and plugged back in)
     if sim != nil and sim != pedal: sim.halt()     # one simulator at a time: the pedal's the pedal
     sim = nil
     restart_sim()
@@ -1553,8 +1567,15 @@ proc pedal_changed(state: cstring, p: JsSim) =
     pedal_rows = try: pedal_setting_rows(parse_json($p.pedal_board_of)) except: @[]
     load_pedal_settings()
     pedal_sync(connecting = true)
+  of "firmware":
+    # It runs other firmware than this editor carries: nothing's synced or
+    # driven until it's updated (the simulator carries on meanwhile).
+    fw_pedal = p
+    pedal_state = "firmware"
+    if fw_progress < 0:
+      fw_dlg = %*{"kind": "other", "firmware": parse_json($p.pedal_firmware)}
   of "lost":
-    if p == pedal:
+    if p == pedal or p == fw_pedal:
       pedal_state = "lost"
       pedal_ready = false
       sync_open = false
@@ -1563,7 +1584,7 @@ proc pedal_changed(state: cstring, p: JsSim) =
 
 proc connect_now(asked: bool) =
   ## Connect (asked: the button; else quietly, to the last pedal, on load).
-  if pedal != nil or pedal_state == "connecting": return
+  if pedal != nil or fw_pedal != nil or pedal_state == "connecting": return
   pedal_state = "connecting"
   connect_pedal(proc (cols: seq[cstring]) =
     var any = false
@@ -1580,7 +1601,10 @@ proc connect_now(asked: bool) =
     proc (reason: cstring) =
       if $reason == "": return
       if pedal_state == "connecting": pedal_state = ""
-      if asked:
+      if asked and $reason == "no-answer":
+        # Something's there but doesn't speak this protocol: older firmware.
+        fw_dlg = %*{"kind": "old", "firmware": {"editor": parse_json($carried_firmware())}}
+      elif asked:
         var words = "Couldn't connect to the pedal."
         for (k, w) in PedalSays:
           if k == $reason: words = w
@@ -1591,6 +1615,8 @@ proc connect_now(asked: bool) =
 proc disconnect() =
   ## Let the pedal go; the simulator takes over, booted with the rig as it is.
   let p = pedal
+  if fw_pedal != nil: fw_pedal.halt()
+  fw_pedal = nil
   pedal = nil
   pedal_state = ""
   pedal_ready = false
@@ -1622,9 +1648,85 @@ proc sync_view(): VNode =
         text "Disconnect instead"
         proc onclick(ev: Event, v: VNode) = disconnect()
 
+proc fw_words(f: JsonNode): string =
+  ## "0.1.0 (build 1a2b3c4d)"
+  let v = f{"version"}.get_str("")
+  let b = f{"build"}.get_str("")
+  if v == "" and b == "": "unknown"
+  elif b == "": v
+  else: v & " (build " & b & ")"
+
+const FlashByHand = "Unplug the pedal, then hold its BOOTSEL button while you plug it back in. " &
+                    "A drive called RPI-RP2 appears: copy the firmware file onto it. The pedal restarts " &
+                    "with it and connects again by itself."
+
+proc fw_bar(): VNode =
+  buildHtml(tdiv(class = "bar")).styled("width:" & $int(fw_progress * 100) & "%")
+
+proc firmware_view(): VNode =
+  ## The pedal runs other firmware than this editor carries: update it, or
+  ## say how to by hand.
+  let kind = fw_dlg{"kind"}.get_str("")
+  let f = fw_dlg{"firmware"}
+  let can = f{"pedal"}{"canUpdate"}.get_bool(false) and fw_pedal != nil
+  buildHtml(tdiv(class = "scrim")):
+    tdiv(class = "dialog", role = "dialog", `aria-modal` = "true"):
+      if fw_progress >= 0:
+        h3: text "Updating the pedal"
+        p: text "Keep it plugged in. It restarts with the new firmware at the end; until then it runs the one it has."
+        tdiv(class = "progress"): fw_bar()
+      elif kind == "old":
+        h3: text "The pedal didn't answer"
+        p: text "Something's plugged in that doesn't speak to this editor: probably a pedal with older firmware, " &
+                "which can't be updated from here. This editor needs " & fw_words(f{"editor"}) & "."
+        p: text FlashByHand
+        tdiv(class = "choices"):
+          button(class = "choice first"):
+            bold: text "Download the firmware"
+            small: text "The file to copy onto the pedal"
+            proc onclick(ev: Event, v: VNode) = download_firmware()
+        button(class = "btn link"):
+          text "Close"
+          proc onclick(ev: Event, v: VNode) = (fw_dlg = nil; redraw())
+      else:
+        h3: text "The pedal needs a firmware update"
+        p: text "This pedal runs firmware " & fw_words(f{"pedal"}) & "; this editor works with " &
+                fw_words(f{"editor"}) & ". Nothing is sent to it until it runs that."
+        if fw_error != "": p(class = "error"): text fw_error
+        tdiv(class = "choices"):
+          if can:
+            button(class = "choice first"):
+              bold: text "Update the pedal"
+              small: text "Takes a minute. Its rig and settings stay."
+              proc onclick(ev: Event, v: VNode) =
+                let p = fw_pedal
+                fw_error = ""
+                fw_progress = 0
+                redraw()
+                p.update_pedal(proc (done, total: int) =
+                  fw_progress = (if total > 0: done / total else: 0.0)
+                  redraw(),
+                proc (ok: bool, words: cstring) =
+                  fw_progress = -1
+                  if ok:
+                    fw_dlg = nil
+                    say("The pedal's firmware is updated.")
+                  else:
+                    fw_error = (if $words != "": $words else: "The update didn't finish.") &
+                               " The pedal still runs the firmware it had."
+                  redraw())
+          button(class = if can: "choice" else: "choice first"):
+            bold: text "Download the firmware"
+            small: text(if can: "To update it by hand instead" else: "The file to copy onto the pedal")
+            proc onclick(ev: Event, v: VNode) = download_firmware()
+        if not can: p: text FlashByHand
+        button(class = "btn link"):
+          text "Disconnect"
+          proc onclick(ev: Event, v: VNode) = (fw_dlg = nil; disconnect())
+
 proc pedal_controls(): VNode =
   ## The header's Connect, or the pedal connected (or coming back) and Disconnect.
-  if pedal == nil:
+  if pedal == nil and fw_pedal == nil:
     let why = if have_pedal_js(): $pedal_unavailable() else: "Connecting isn't available here"
     return buildHtml(button(class = "btn connect", disabled = why != "" or pedal_state == "connecting",
                             title = if why != "": why else: "Connect a pedal over USB: it plays and edits like the simulator")):
@@ -1632,7 +1734,14 @@ proc pedal_controls(): VNode =
       proc onclick(ev: Event, v: VNode) = connect_now(true)
   buildHtml(span(class = "pedalconn " & pedal_state)):
     span(class = "dot")
-    text(if pedal_state == "lost": "Looking…" else: "Connected")
+    if pedal_state == "firmware":
+      button(class = "btn small", title = "The pedal runs other firmware than this editor carries"):
+        text "Needs an update"
+        proc onclick(ev: Event, v: VNode) =
+          fw_dlg = %*{"kind": "other", "firmware": parse_json($fw_pedal.pedal_firmware)}
+          redraw()
+    else:
+      text(if pedal_state == "lost": "Looking…" else: "Connected")
     button(class = "btn small", title = "Let the pedal go: the simulator takes over"):
       text(if pedal_state == "lost": "Use the simulator" else: "Disconnect")
       proc onclick(ev: Event, v: VNode) = disconnect()
@@ -3623,6 +3732,7 @@ proc render(): VNode =
     left()
     right()
     if sync_open: sync_view()
+    if fw_dlg != nil: firmware_view()
     if notice != "":
       tdiv(class = "notice", role = "status"):
         span: text notice

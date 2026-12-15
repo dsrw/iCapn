@@ -17,6 +17,12 @@
 //   await pedal.readRig()   {config (the blob, as text), program (bytes)}
 //   pedal.stop()            let the pedal go: playing, unlocked, unsubscribed; no reconnecting
 //
+// Firmware: a pedal must run the firmware the editor carries (`firmware`, else
+// the page's IcapFirmware: the uf2 the simulator boots, sim/firmware.mjs). One
+// that doesn't is adopted in state 'firmware' instead of 'connected': nothing
+// is synced, subscribed or driven, and `pedal.firmware` says both sides'
+// version and build, and whether it can update over SysEx.
+//
 // There's no screen: `hasScreen` is false and `lcd.dirty` never turns true.
 // It reconnects by itself: when its ports come back (unplugged and plugged in,
 // rebooted after flashing) it finds the pedal with the same unique ID, takes up
@@ -109,7 +115,7 @@
   class Pedal {
     // Find a pedal and connect to it: the one with `uniqueId`, else the last
     // one (`lastId`, remembered), else the first that answers. Options:
-    // onLeds(colours '#rrggbb'[]), onState('connected' | 'lost' | 'closed', pedal),
+    // onLeds(colours '#rrggbb'[]), onState('connected' | 'firmware' | 'lost' | 'closed', pedal),
     // onError(e) (an input or a setting the pedal refused), transport (else
     // Web MIDI), leaseS (the subscription's lease: 10), timeoutMs (a request's:
     // 1500), reconnect (true), IcapLink (else the page's).
@@ -133,6 +139,8 @@
       this.tries = options.tries ?? 4;           // a request's sends before it fails (the link's)
       this.reconnect = options.reconnect ?? true;
       this.remember = options.remember ?? !options.transport;
+      this.carried = options.firmware !== undefined ? options.firmware : (root.IcapFirmware?.get?.() ?? null);
+      this.firmware = null;        // {ok, pedal: {version, build, protocol, canUpdate}, editor: {version, build}}
       this.hasScreen = false;
       this.lcd = { dirty: false };
       this.state = 'closed';
@@ -304,12 +312,33 @@
       return { key: candidate.key, link, send: (b) => conn.send(b), close: () => conn.close(), gone: () => conn.gone?.() };
     }
 
+    // Does it run the firmware the editor carries? A build of '00000000' isn't
+    // a firmware image (the host engine): nothing to compare.
+    _firmwareOf(info) {
+      const fw = info.firmware ?? {};
+      const editor = this.carried ? { version: this.carried.version, build: this.carried.build } : null;
+      const ok = !editor || !editor.build || fw.build === editor.build || fw.build === '00000000';
+      return {
+        ok, editor,
+        pedal: { version: fw.version, build: fw.build, protocol: info.protocol, canUpdate: !!fw.canUpdate && !!this.carried?.slots?.length },
+      };
+    }
+
     async _adopt(conn, info) {
       this._conn = conn;
       this._raw = conn.link;
       this.info = info;
       this.uniqueId = info.uniqueId;
       if (this.remember) storage.set(info.uniqueId);
+      this.firmware = this._firmwareOf(info);
+      if (!this.firmware.ok) {
+        // Another firmware: hold the link (to update it), do nothing else.
+        clearInterval(this._keepAlive);
+        this._keepAlive = null;
+        this.state = 'firmware';
+        this.onState?.('firmware', this);
+        return;
+      }
       try { this.board = await conn.link.readBoard(); } catch { this.board = null; }
       this.leds = new Array(this.board?.switches?.length ?? 10).fill('#000000');
       this._midiOut = [];
@@ -329,6 +358,7 @@
 
     async _alive() {
       const l = this._raw;
+      if (this.state !== 'connected') return;
       try {
         const info = await l.readInfo();
         if (l === this._raw) { this.info = info; this._missed = 0; }
@@ -350,7 +380,8 @@
     }
 
     _lost() {
-      if (this.state !== 'connected') return;
+      // (A pedal held for its firmware comes back too: updated by hand, it connects.)
+      if (this.state !== 'connected' && this.state !== 'firmware') return;
       this._drop('lost');
       if (this.reconnect) this._scheduleRetry(1000);
     }

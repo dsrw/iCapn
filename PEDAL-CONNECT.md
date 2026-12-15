@@ -51,6 +51,32 @@ The transport underneath is the host's: Web MIDI (Chrome, Edge) in a browser,
 the iOS app's own MIDI in the app, a radio link through a Mate. The editor
 only needs bytes in and bytes out.
 
+## The pedal's firmware
+
+The editor ships with its firmware: the uf2 it boots its simulator with
+(`sim/icaptain-sim.uf2`, embedded in `sim.bundle.js` by `sim/web/build.sh`;
+`sim/firmware.mjs` reads it, `window.IcapFirmware` on the page). CI builds
+both from the same commit, and a local `sim/web/build.sh` embeds whatever
+`build_pico.sh` built last. So the editor works only with a pedal running
+that build:
+
+- Connecting, it compares the build id in INFO (`SYSEX.md`) with the one it
+  carries. The same: connected, as below. The host engine says build 0 and
+  isn't compared.
+- Another build: the pedal is held but not used (`pedal.js` state
+  `'firmware'`): nothing is read, synced, subscribed or driven, and the
+  simulator carries on. A dialog says "This pedal runs firmware 0.1.0 (build
+  …); this editor works with 0.1.0 (build …)", offers **Update the pedal**
+  when the pedal can take a firmware over SysEx (INFO's firmware flags,
+  `SYSEX-DFU.md`), and always **Download the firmware** (the carried uf2) with
+  the usual steps: hold BOOTSEL while plugging it in, copy the file onto the
+  RPI-RP2 drive. The header shows "Needs an update" until it's done or let go.
+- A pedal that doesn't answer protocol 5's HELLO at all (older firmware, or
+  not a pedal) gets the same steps and the download ("The pedal didn't
+  answer").
+- Updated by hand, the pedal comes back under the same unique ID and is
+  found again, now on the right firmware.
+
 ## Rig and pedal
 
 - **The rig** is the document: gear, groups, pages, controls, the palette and

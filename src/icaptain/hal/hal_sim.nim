@@ -77,6 +77,10 @@ proc reboot*(self: var Hal) = self.rebooted = true
 proc unique_id*(self: Hal): array[8, uint8] =
   for i, c in "ICAPTEST": result[i] = uint8(ord(c))
 
+const SimBuildId* = 0x7E57B11D'u32   ## the tests' firmware build
+
+proc build_id*(self: Hal): uint32 = SimBuildId
+
 proc serial_write*(self: var Hal, text: string) =
   self.serial.add text
 

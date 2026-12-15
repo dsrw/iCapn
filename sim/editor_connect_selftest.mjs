@@ -4,7 +4,8 @@
 // it as a person would: Connect, the sync dialog and a choice, an edit made in
 // the editor reaching the pedal, the pedal's switch selecting it in Edit, an
 // edit in the pedal's own menus coming back, the pedal's own settings,
-// unplugging (and back), then Disconnect and the simulator back.
+// unplugging (and back), then Disconnect and the simulator back. And a pedal
+// on other firmware than the editor carries: held, nothing sent, the dialog.
 //   node sim/editor_connect_selftest.mjs            both engines
 //   ICAP_SIM_ENGINE=host node sim/editor_connect_selftest.mjs     one
 // Needs Google Chrome (CHROME=path to override), python3, and the built
@@ -275,10 +276,55 @@ async function scenario(engine, base) {
   }
 }
 
+// The editor carrying another build than the pedal runs (as after the
+// firmware changed): the dialog, both builds, nothing synced, the download,
+// and Disconnect.
+async function firmware(base) {
+  console.log('-- firmware');
+  const b = await browser();
+  const { evaluate: ev } = b;
+  const until = async (js, ms = 8000) => {
+    const end = Date.now() + ms;
+    for (;;) {
+      const v = await ev(js).catch(() => false);
+      if (v || Date.now() > end) return v;
+      await sleep(100);
+    }
+  };
+  try {
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/` });
+    await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    await ev(H);
+    const real = await ev(`IcapFirmware.get().build`);
+    await ev(`(() => { const f = IcapFirmware.get(); const o = { ...f, build: 'deadbeef' }; IcapFirmware.get = () => o; return 1; })()`);
+    await ev(`__pedal.sim; 1`);
+    await ev(`__t.click('.btn.connect')`);
+    const shown = await until(`/firmware update/.test(__t.text('.dialog h3'))`, 30000);
+    check('another firmware: the dialog', shown, await ev(`__t.text('.dialog') + ' // ' + __t.text('.notice')`));
+    const words = await ev(`__t.text('.dialog')`);
+    check('...both builds said', words.includes(real) && words.includes('deadbeef'), words);
+    check('...how to by hand, and the file', /BOOTSEL/.test(words) && /Download the firmware/.test(words), words);
+    check('...no update offered (this firmware can\'t take one over USB)', !/Update the pedal/.test(words), words);
+    check('...the header says so', /Needs an update/.test(await ev(`__t.text('.pedalconn')`)));
+    check('...the simulator stays', await ev(`!!document.getElementById('screen')`));
+    check('...nothing sent to it', (await ev(`window.__uploads.length`)) === 0, JSON.stringify(await ev(`window.__uploads`)));
+    const file = await ev(`(() => { let got = null; const c = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { got = this.download; };
+      __t.click('.dialog .choice', 'Download'); HTMLAnchorElement.prototype.click = c; return got; })()`);
+    check('...the download: the carried firmware', file === `icaptain-${await ev(`IcapFirmware.get().version`)}-deadbeef.uf2`, file);
+    await ev(`__t.click('.dialog .btn.link', 'Disconnect')`);
+    check('Disconnect: Connect again', await until(`!document.querySelector('.dialog') && !!document.querySelector('.btn.connect') && !document.querySelector('.pedalconn')`));
+    check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));
+  } finally {
+    b.close();
+  }
+}
+
 const srv = await server();
 try {
   const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
   for (const e of engines) await scenario(e === 'js' ? 'nemu' : e, `http://127.0.0.1:${srv.port}`);
+  if (!process.env.ICAP_SIM_ENGINE || process.env.ICAP_SIM_ENGINE === 'nemu') await firmware(`http://127.0.0.1:${srv.port}`);
 } finally {
   srv.stop();
 }

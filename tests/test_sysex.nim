@@ -82,7 +82,8 @@ suite "sysex receiver":
                       unique_id: [0xE6'u8, 0x61, 0x38, 0x50, 0x83, 0x2F, 0x1A, 0xFF],
                       version: [1'u8, 2, 3], program_format: 7, mode: MODE_EDITING,
                       subscribed: true, rig_edited: true, rig_fingerprint: 0x89ABCDEF'u32,
-                      rig_version: 0x01234567'u32, rig_id: "rig-k3x9")
+                      rig_version: 0x01234567'u32, rig_id: "rig-k3x9",
+                      build_id: 0xC0FFEE42'u32, can_update: true, slot: 1)
     let f = reply_frame(rx.info(o.seq, x))
     check f.cmd == CMD_INFO and f.seq == 9
     check f.body[0] == ProtocolVersion
@@ -96,6 +97,7 @@ suite "sysex receiver":
     check i.mode == MODE_EDITING and i.subscribed and not i.locked and i.rig_edited
     check i.rig_fingerprint == 0x89ABCDEF'u32 and i.rig_version == 0x01234567'u32
     check i.rig_id == "rig-k3x9" and i.firmware == "iCap'n test"
+    check i.build_id == 0xC0FFEE42'u32 and i.can_update and not i.trial and i.slot == 1
 
   test "READ asks for a target from an offset; DATA_OUT carries it":
     var rx = rx_for_test()
