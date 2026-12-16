@@ -68,6 +68,7 @@ Host → device:
 | 25 | SETTINGS_WRITE | (setting, value `num2`)… | ACK count / NAK |
 | 26 | SEND_MIDI | output, (kind, channel, data1, data2)… | ACK count / NAK |
 | 27 | MIRROR_TEST | bytes `num5`, frame bytes `num2`, frames a pass | ACK 0 / NAK; MIRROR frames follow |
+| 28 | MIRROR_SUB | 0 off, 1 on, 2 on from a new start; lease seconds `num2` | ACK 0 / NAK; MIRROR frames follow (below) |
 
 Device → host:
 
@@ -79,7 +80,7 @@ Device → host:
 | 43 | DATA_OUT | offset `num3`, total length `num3`, packed bytes (≤ 256 before packing; none at the end) |
 | 44 | EVENT | events (below); seq counts frames, so a gap shows |
 | 45 | SETTINGS | (setting, value `num2`)… |
-| 46 | MIRROR | offset `num5`, data (MIRROR_TEST: below) |
+| 46 | MIRROR | offset `num5`, data; seq: the stream's epoch (MIRROR_SUB), 0 for MIRROR_TEST (both below) |
 
 ### INFO: who's there
 
@@ -282,6 +283,7 @@ Each event is a type byte and a fixed length:
 | 9 | events dropped | count `num2` |
 | 10 | knob editing (FIRMWARE-CHANGES 32) | the switch editing its knobs (0x7F: it ended), the selected knob; sent when either changes |
 | 11 | one of the program's memories | its number `num2`, value + 2^20 `num3`; all at first (and after a program upload), then when one changes; at most 12 a frame, the rest in the next. The program names them (each part of gear and Memories as `<gear>.<part>`: `drive.on`, `amp.option` with its options' names, `amp.volume`), so an editor that uploaded it knows what each is |
+| 12 | the screen's backlight | 0..100 % (0: dark); at first, then when it changes (FIRMWARE-CHANGES 50) |
 
 ### Driving
 
@@ -347,6 +349,24 @@ second later (after the reply).
 | 7 | wireless ID | 0..255 |
 | 8 | MIDI thru USB | 0/1 |
 | 9 | MIDI thru DIN | 0/1 |
+
+### The pedal's screen (mirror mode)
+
+**MIRROR_SUB** (MIRROR.md, FIRMWARE-CHANGES 50) asks for the record stream of
+the pedal's UI core: everything its core1 takes each pass, so the editor's
+copy of the same firmware's core1 runs the same passes and draws the same
+screen. While it's on (and its lease lasts: any frame from the editor renews
+it, as for SUBSCRIBE), the pedal sends the stream in MIRROR frames, seq the
+stream's epoch (1..127), the body the offset of its first byte in that
+stream `num5` and then the bytes (7-bit, up to 96 a frame), closed by the
+frame's check like any other. A stream starts at offset 0 with its preloads
+and a snapshot (SYNC), so it can be taken up at any time; 1 again (the lease
+renewed) keeps the stream going, 2 has the pedal start a new one (the
+editor's copy lost its place: a frame missing or garbled, or a CHECK it
+disagrees with). The pedal starts a new one by itself after a gap (its 4 KB
+ring had no room: the stream's GAP record is the last of that one). Frames go
+at the lowest priority, as MIRROR_TEST's: one a pass, and only when USB takes
+it at once; the stream's format is in MIRROR.md and `src/icaptain/mirror.nim`.
 
 ### A throughput test
 

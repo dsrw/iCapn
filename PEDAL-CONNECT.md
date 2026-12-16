@@ -319,10 +319,17 @@ EVENT frame) makes the pedal subscribe again, and the pedal then sends every
 light, jack and the page as they are. `connect_selftest` runs an upload,
 settings, presses and a read over a cable that drops, flips and cuts frames.
 
-**No screen.** `hasScreen` is false and `lcd.dirty` never turns true. Where the
-simulator's screen goes, the editor shows a note instead: "Connected to your
-pedal: its screen is on the pedal". SHOW still puts screens up on the pedal
-itself.
+**Its screen, live** (MIRROR.md). Connected to a pedal on the firmware the
+editor carries, the Pedal makes a mirror: the same firmware's core1 on the
+host engine (`IcapMirror`, `sim.bundle.js`), fed the stream the pedal sends
+(MIRROR_SUB, with the connection's lease; a mirror that loses its place asks
+for a new start by itself). `hasScreen` is true; `attachScreen(imageData,
+canvasId)` gives it the page's canvas, and `lcd.dirty` copies each new frame
+in, as the simulator's does. The canvas dims with the pedal's backlight
+(EVENT 12, `backlight` %). With no mirror (no IcapMirror on the page, or
+`mirror: false`) `hasScreen` is false, `lcd.dirty` never turns true, and the
+editor shows a note where the screen goes instead. SHOW still puts screens up
+on the pedal itself, and the mirror shows them.
 
 **Reconnecting.** When the pedal's ports go, the state is `lost`. When ports
 come back, it looks for the same unique ID; while the pedal is gone it also
@@ -351,8 +358,10 @@ setting.
   itself, but only if MIDI is already allowed: it never prompts unasked.
 - **One simulator at a time.** Connected, the emulator stops and the pedal
   takes its place behind the same calls (presses, the encoder's buttons, the
-  jacks, the MIDI log, the lights on the drawing). The screen's place says the
-  pedal's own screen shows it. `restart_sim` never boots the emulator while a
+  jacks, the MIDI log, the lights on the drawing). The pedal's screen, live,
+  takes the simulator's place (its buttons, scrolling and clicking it drive
+  the pedal); without a mirror the place says the pedal's own screen shows it.
+  `restart_sim` never boots the emulator while a
   pedal is connected or lost, and the simulator's full brightness isn't sent
   to a real pedal. Disconnect boots a fresh simulator with the rig as it is.
 - **On each connect** (and opening another rig while connected): the sync

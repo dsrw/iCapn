@@ -547,6 +547,7 @@
     async _alive() {
       const l = this._raw;
       if (this.state !== 'connected') return;
+      this.mirror?.poll();
       try {
         const info = await l.readInfo();
         if (l === this._raw) { this.info = info; this._missed = 0; }

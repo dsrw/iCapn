@@ -688,3 +688,29 @@ toe (11) and the boot message (31).
      frames to 668); a real pedal should go from ~34-53 s to ~26 s, the rest
      being USB's rate and the flash's erases (`SYSEX-DFU.md`, "How long it
      takes").
+
+50. **Mirror mode: the editor shows a connected pedal's screen, live.** Done,
+   verified on the emulator (the real uf2 against the editor's host engine)
+   and in host tests; not yet on a real pedal.
+   - When an editor asks (MIRROR_SUB, SYSEX.md), core1 records every pass it
+     runs (what it took from core0, and its clock) into a 4 KB ring; core0
+     sends it on as MIRROR frames at the lowest priority (one a pass, only
+     when USB takes it at once). With no editor nothing's recorded.
+   - A stream starts with core1's configs and log sent ahead a piece a pass,
+     then a snapshot of its whole model (SYNC), so the editor can join at any
+     time; at that pass both ends start drawing over (the pedal redraws its
+     whole screen once: a list's scroll may move to show its selection). A
+     full ring breaks the stream (GAP) and the pedal starts a new one; the
+     editor asks for a new one when a frame goes missing or comes garbled.
+     A CHECK each second (the frame signature and a hash of the model) shows
+     a copy that's drifted; it asks for a new start.
+   - The editor runs the mirror on its host engine (the same build as the
+     firmware it carries, so only when the pedal runs that firmware), where
+     the simulator's screen was; its buttons and the screen (scroll, click)
+     drive the pedal. It dims with the pedal's backlight: the EVENT stream
+     has the backlight (event 12).
+   - Costs: ~24 KB of flash (707 KB the app), ~6 KB of RAM (the 4 KB ring);
+     core1 +0.2% of a core while mirrored (a CHECK's hash once a second),
+     ~70 ms of core1 spread over the second a stream starts. The stream is
+     ~0.2-0.6 KB/s, ~1 KB/s in a MIDI flood, ~2-3 KB to start
+     (`sim/mirror_perf.mjs`, MIRROR.md).

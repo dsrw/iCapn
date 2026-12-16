@@ -46,8 +46,8 @@ proc start*(t: var MirrorTx, port: MidiPort, lease_s: int, now: uint32, over = f
   ## `over` (its mirror lost its place), gets a new stream from its start.
   if not t.on or over or port != t.port:
     t.req = (if t.req >= 0x3FFFFFFF'u32: 1'u32 else: t.req + 1)
+    ring_take(mirror_ring, ring_avail(mirror_ring))   # (first: core1's new stream comes after)
     set_mirror_want(t.req)
-    ring_take(mirror_ring, ring_avail(mirror_ring))
     t.skipping = true
     t.flen = 0
     t.waiting = false

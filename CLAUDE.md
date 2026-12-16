@@ -47,6 +47,10 @@ Two layers (see memory `icaptain-binding-layers`):
   (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
   document on every change and in Play (`rules/upload`, `rulesc upload`),
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs).
+  Mirror mode (`MIRROR.md`: the editor shows a connected pedal's screen live, its core1
+  on the host engine fed the stream the pedal sends): `node sim/host/mirror_selftest.mjs`
+  (host against host, every pass), `node sim/mirror_lockstep.mjs` (the uf2 on nemu against
+  the host mirror over SysEx, with faults), `node sim/mirror_perf.mjs` (core1's cost).
   The editor and a pedal (or the simulator) both changing the rig at once:
   `node sim/editor_sync_selftest.mjs` (Chrome; PEDAL-CONNECT.md, "Kept in step").
   The pedal's config is binary (`config_io.nim`, SYSEX.md): the pedal handles no JSON config;

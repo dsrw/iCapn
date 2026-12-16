@@ -58,6 +58,14 @@ export class MirrorView {
     return link.mirrorSub(true, leaseS, true);
   }
 
+  // Now and then (the owner's keep-alive): a stream that's stopped coming, or
+  // a new one that hasn't come, is asked for again.
+  poll() {
+    if (!this.link) return;
+    const quiet = this.clock() - Math.max(this._heard ?? 0, this._asked);
+    if (quiet > 3000) this._askOver();
+  }
+
   stop() {
     clearTimeout(this._timer);
     const l = this.link;
@@ -88,6 +96,7 @@ export class MirrorView {
 
   // A MIRROR frame of the stream: {epoch, offset, data} (or {garbled: true}).
   frame(f) {
+    this._heard = this.clock();
     // (An ask held back: the frames still coming say when it may go.)
     if (this._pending && this.clock() - this._asked >= 1000) this._askOver();
     if (f.garbled) { if (this.state === 'live') this._break('a frame came garbled'); return; }
