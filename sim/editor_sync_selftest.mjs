@@ -18,14 +18,14 @@
 //   - both sides end with the same rig (the fingerprints agree).
 //   node sim/editor_sync_selftest.mjs            both engines
 //   ICAP_SIM_ENGINE=host node sim/editor_sync_selftest.mjs     one
-// Needs Google Chrome (CHROME=path to override), python3, and the built
+// Needs Google Chrome (CHROME=path to override) and the built
 // editor and simulator (web/editor/build.sh, sim/web/build.sh).
-import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exitWhenIdle } from './exit-when-idle.mjs';
+import { server as serve, chrome as launch_chrome } from './editor-harness.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = process.env.ICAP_ROOT ?? join(HERE, '..');     // (another checkout's build: to compare)
@@ -79,32 +79,10 @@ const SHIM = `(() => {
   window.__pedal = { get sim() { if (!sim) make(); return sim; } };
 })();`;
 
-async function server() {
-  const port = 8900 + Math.floor(Math.random() * 400);
-  const p = spawn('python3', [join(ROOT, 'tools/serve.py'), String(port)], { cwd: ROOT, stdio: 'ignore' });
-  for (let i = 0; i < 50; i++) {
-    await sleep(100);
-    try { await fetch(`http://127.0.0.1:${port}/web/editor/app/`); return { port, stop: () => p.kill() }; } catch {}
-  }
-  p.kill();
-  throw new Error('the server did not start');
-}
+const server = () => serve(ROOT);
 
 async function browser() {
-  const port = 9300 + Math.floor(Math.random() * 500);
-  const profile = mkdtempSync(join(tmpdir(), 'icapn-sync-'));
-  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-    '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
-  let ws;
-  for (let i = 0; i < 50 && !ws; i++) {
-    await sleep(200);
-    try {
-      const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
-      if (page) ws = new WebSocket(page.webSocketDebuggerUrl);
-    } catch {}
-  }
-  if (!ws) throw new Error('Chrome did not start');
-  await new Promise((r) => ws.addEventListener('open', r));
+  const { proc: chrome, ws } = await launch_chrome(CHROME, mkdtempSync(join(tmpdir(), 'icapn-sync-')));
   let id = 0;
   const pending = new Map();
   const errors = [];

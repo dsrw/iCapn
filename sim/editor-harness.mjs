@@ -1,0 +1,63 @@
+// The editor tests' web server and Chrome, each on a port the system picks.
+//
+// Not a port picked at random from a range: another server or Chrome may hold
+// it (one left running by another checkout's test, say). The server then
+// fails to bind, but the port still answers, so the test drives that other
+// checkout's editor (an older one: no click setting, clicks that select); or
+// it finds another Chrome's page. Port 0 can't collide. The server runs in
+// this process (as tools/serve.py would: the files of `root`, no caching), so
+// it can't outlive the test either.
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile, readFileSync } from 'node:fs';
+import { join, normalize, extname, resolve } from 'node:path';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const TYPES = {
+  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png',
+};
+
+// The files under `root` over HTTP on 127.0.0.1: { port, stop }.
+export function server(root) {
+  root = resolve(root);
+  const srv = createServer((req, res) => {
+    let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (path.endsWith('/')) path += 'index.html';
+    const file = join(root, normalize(path));
+    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+    readFile(file, (err, data) => {
+      if (err) { res.writeHead(404).end(); return; }
+      res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.end(data);
+    });
+  });
+  return new Promise((resolve, reject) => {
+    srv.on('error', reject);
+    srv.listen(0, '127.0.0.1', () => resolve({
+      port: srv.address().port,
+      stop: () => { srv.close(); srv.closeAllConnections(); },
+    }));
+  });
+}
+
+// Chrome, headless, with its own `profile`; the WebSocket of its one page.
+export async function chrome(path, profile) {
+  const proc = spawn(path, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+  for (let i = 0; i < 100; i++) {
+    await sleep(100);
+    let port;
+    try { port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]); } catch { continue; }
+    try {
+      const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
+      if (!page) continue;
+      const ws = new WebSocket(page.webSocketDebuggerUrl);
+      await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
+      return { proc, ws };
+    } catch {}
+  }
+  proc.kill();
+  throw new Error('Chrome did not start');
+}
