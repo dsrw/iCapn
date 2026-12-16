@@ -487,12 +487,12 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     for m in msgs: self.engine.send(m, output)
     ack(sq, msgs.len)
   of CMD_MIRROR_SUB:
-    # The mirror's stream (MIRROR.md): on, with a lease, or off. ACK: the
-    # stream's epoch (its frames' seq) the editor gets first.
-    if b.len < 3 or b[0] > 1: return nak(sq, SE_FRAME)
+    # The mirror's stream (MIRROR.md): off (0), on (1: a lease renewed keeps
+    # the stream going) or on from a new start (2), with a lease.
+    if b.len < 3 or b[0] > 2: return nak(sq, SE_FRAME)
     if b[0] == 0: self.mirror.stop()
-    else: self.mirror.start(port, int(get_num(b, 1, 2)), now)
-    ack(sq, int(self.mirror.front_epoch))
+    else: self.mirror.start(port, int(get_num(b, 1, 2)), now, over = b[0] == 2)
+    ack(sq, 0)
   of CMD_MIRROR_TEST:
     # Stream N bytes back, at the lowest priority (sysex/mirror_test). N = 0 stops one.
     if b.len < 8: return nak(sq, SE_FRAME)
@@ -1095,6 +1095,7 @@ proc tick*(self: var IoApp): bool =
     if self.rules_on and self.rules.knob_editing:
       self.stream.set_knob_edit(self.rules.edit_sw, self.rules.rt.edit_knob)
     else: self.stream.set_knob_edit(-1, -1)
+    self.stream.set_backlight(display_backlight(self.engine.brightness))
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   if self.mirror_test.on: self.mirror_test.pump(self.hal, now)   # (last: only what fits)

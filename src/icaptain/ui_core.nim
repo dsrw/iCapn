@@ -389,11 +389,12 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
 
 proc tick*(self: var UiApp, now: uint32): bool =
   ## One core1 pass. True if the frame needs redrawing.
-  self.view.ticks_ms = now
-
   # The log first, then the status published after it: the status's local_seq
-  # is the authority (entries pushed here would bump it themselves).
+  # is the authority (entries pushed here would bump it themselves). (The
+  # clock after: a mirror's stream starts as the pass begins, with the model
+  # as the last pass left it.)
   ui_link_begin(now)
+  self.view.ticks_ms = now
   var uploaded: Config
   var replaced = false
   if take_uploaded_config(uploaded):
@@ -476,6 +477,11 @@ proc tick*(self: var UiApp, now: uint32): bool =
 
 proc frame_sig*(self: UiApp): uint32 = self.sig
   ## The last drawn frame's content signature.
+
+proc start_over*(self: var UiApp) =
+  ## The next pass draws its frame whatever it shows (with `render_reset`: a
+  ## mirror's stream starting).
+  self.sig = not 0'u32
 
 proc draw*(self: UiApp) =
   self.ui.draw(self.view)

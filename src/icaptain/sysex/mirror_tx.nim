@@ -10,8 +10,10 @@
 ## set) is core0's: a stream's start (its epoch follows) begins a new frame at
 ## offset 0; a gap goes out as the stream's GAP record.
 ##
-## Without an editor nothing is taken from the ring: core1 records until it's
-## full, and the stream breaks there.
+## Core1 records only while an editor wants the stream (`set_mirror_want`: a
+## request number, 0 for none): a new request makes it start a new stream (a
+## new epoch: its preloads, then a SYNC), and so does a gap. On a new request
+## core0 drops what's in the ring and skips to the next stream's start.
 
 import ../[core, xcore]
 import ./codec
@@ -30,6 +32,8 @@ type MirrorTx* = object
   lease_ms*: uint32      ## it lapses this long after the editor's last frame (0: never)
   heard*: uint32         ## the editor's last frame
   epoch*: uint8          ## the stream being sent (0: none yet)
+  req*: uint32           ## the last request core1 was given (`set_mirror_want`)
+  skipping: bool         ## dropping the ring's bytes till a stream starts
   offset: uint32         ## its bytes sent so far
   frame: array[FrameMax, uint8]
   flen: int              ## a frame made, not gone yet
@@ -37,14 +41,16 @@ type MirrorTx* = object
   since: uint32          ## ...since then
   frames*, no_room*: int ## counts: frames sent, tries USB had no room for
 
-proc front_epoch*(t: MirrorTx): uint8 =
-  ## The stream the editor will get first: one starting at the front of the
-  ## ring, else the one being sent (0: none).
-  if ring_avail(mirror_ring) >= 2 and ring_peek(mirror_ring, 0) == RingSegment:
-    ring_peek(mirror_ring, 1)
-  else: t.epoch
-
-proc start*(t: var MirrorTx, port: MidiPort, lease_s: int, now: uint32) =
+proc start*(t: var MirrorTx, port: MidiPort, lease_s: int, now: uint32, over = false) =
+  ## An editor wants the stream (again: its lease renewed). A new one, or
+  ## `over` (its mirror lost its place), gets a new stream from its start.
+  if not t.on or over or port != t.port:
+    t.req = (if t.req >= 0x3FFFFFFF'u32: 1'u32 else: t.req + 1)
+    set_mirror_want(t.req)
+    ring_take(mirror_ring, ring_avail(mirror_ring))
+    t.skipping = true
+    t.flen = 0
+    t.waiting = false
   t.on = true
   t.port = port
   t.lease_ms = uint32(lease_s) * 1000
@@ -53,6 +59,7 @@ proc start*(t: var MirrorTx, port: MidiPort, lease_s: int, now: uint32) =
 proc stop*(t: var MirrorTx) =
   t.on = false
   t.flen = 0
+  set_mirror_want(0)
 
 proc make_frame(t: var MirrorTx, n: int, gap: bool) =
   ## The next `n` stream bytes in the ring (and a GAP after them), as a frame.
@@ -82,7 +89,14 @@ proc pump*[H](t: var MirrorTx, hal: var H, now: uint32) =
     inc t.frames
     t.flen = 0
   if not t.on: return
-  let avail = ring_avail(mirror_ring)
+  var avail = ring_avail(mirror_ring)
+  if t.skipping:                          # (to the start of a stream)
+    var k = 0
+    while k < avail and ring_peek(mirror_ring, k) != RingSegment: inc k
+    ring_take(mirror_ring, k)
+    if k == avail: return
+    t.skipping = false
+    avail -= k
   if avail == 0:
     t.waiting = false
     return

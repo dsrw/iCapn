@@ -155,6 +155,9 @@ proc connect_pedal(on_leds: proc (cols: seq[cstring]), on_state: proc (state: cs
 proc pedal_rig_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify((p.info && p.info.rig) || {}))(#)".}
 proc pedal_board_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.board || {}))(#)".}
 proc pedal_leds(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
+proc has_mirror(p: JsSim): bool {.importjs: "!!#.hasScreen".}
+  ## A pedal whose screen the editor shows live (its mirror: MIRROR.md).
+proc attach_screen(p: JsSim, img: JsImage, id: cstring) {.importjs: "#.attachScreen(#, #)".}
 proc read_rig(p: JsSim, done: proc (config, program: seq[int], ok: bool)) {.
   importjs: "((p, d) => (p.readRig ? p.readRig() : Promise.all([p.link.readConfig(), p.link.readRules()]).then(([config, program]) => ({config, program}))).then((r) => d(Array.from(r.config), Array.from(r.program || []), true), () => d([], [], false)))(#, #)".}
   ## What a pedal (or the simulator) holds: its config blob and its program.
@@ -631,6 +634,12 @@ proc restart_sim() =
     sim = pedal
     let cols = pedal.pedal_leds
     for i in 0 ..< min(Switches, cols.len): leds[i] = $cols[i]
+    if pedal.has_mirror:          # its screen, live, where the simulator's was
+      sim_image = image_data("screen")
+      if sim_image == nil:
+        discard set_timeout(proc () = (if pedal != nil and sim == pedal: restart_sim(); redraw()), 50)
+        return
+      pedal.attach_screen(sim_image, "screen")
     return
   if up.error != "" or not have_sim(): return
   sim_image = image_data("screen")
@@ -2198,7 +2207,7 @@ proc pedal_setting(r: PedalSettingRow): VNode =
 proc sim_strip(): VNode =
   result = buildHtml(tdiv(class = if sim_closed: "sim closed" else: "sim")):
     tdiv:
-      if pedal != nil:
+      if pedal != nil and not pedal.has_mirror:
         tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
       else:
         canvas(id = "screen", width = "240", height = "240",

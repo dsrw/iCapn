@@ -148,7 +148,7 @@ export function decodeInfo(b) {
 }
 
 const ROUTES = [[1, 'usb'], [2, 'radio'], [4, 'din']];
-const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3, 11: 6 };
+const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3, 11: 6, 12: 2 };
 const STATE_BIAS = 1 << 20;
 
 // An EVENT frame's body -> events (SYSEX.md "The stream").
@@ -178,6 +178,7 @@ export function decodeEvents(b) {
       case 10: out.push(b[i + 1] === 0x7f ? { type: 'knobEdit', switch: null }
                                           : { type: 'knobEdit', switch: b[i + 1], knob: b[i + 2] }); break;
       case 11: out.push({ type: 'state', index: getNum(b, i + 1, 2), value: getNum(b, i + 3, 3) - STATE_BIAS }); break;
+      case 12: out.push({ type: 'backlight', value: b[i + 1] }); break;
     }
     i += n;
   }
@@ -337,7 +338,7 @@ export class PedalLink {
   // {type: 'knobEdit', switch (0-based; null: not editing), knob},
   // {type: 'state', index (the program's memory, by number), value} (gear on
   // or off, an option by number, a knob: the program's memories by number;
-  // the program that was uploaded names them),
+  // the program that was uploaded names them), {type: 'backlight', value (%)},
   // {type: 'dropped', count}, {type: 'gap', missed}. The first frame has every
   // LED, jack and the page as they are.
   // `leaseS`: the pedal drops the subscription (and goes back to playing,
@@ -402,10 +403,11 @@ export class PedalLink {
 
   // The mirror's stream (MIRROR.md): the pedal sends its core1's record stream
   // in MIRROR frames (`onMirrorStream`) while on, for `leaseS` after the last
-  // frame it hears from us (0: no lease). Resolves the epoch (the frames' seq)
-  // of the stream it sends first (0: none).
-  mirrorSub(on = true, leaseS = 0) {
-    return this.command(CMD.MIRROR_SUB, [on ? 1 : 0, ...num(leaseS, 2)]);
+  // frame it hears from us (0: no lease). On again keeps the stream going (a
+  // lease renewed); `over`: a new stream from its start (a mirror that lost
+  // its place). A new stream has a new epoch (the frames' seq) and starts at offset 0.
+  mirrorSub(on = true, leaseS = 0, over = false) {
+    return this.command(CMD.MIRROR_SUB, [on ? (over ? 2 : 1) : 0, ...num(leaseS, 2)]);
   }
 
   // ---- the pedal's own settings (system.json's keys) ----------------------------

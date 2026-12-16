@@ -122,6 +122,8 @@ else:
 
 proc lv_init*() {.lv.}
 proc lv_timer_handler*(): uint32 {.lv.}
+proc lv_timer_get_next*(timer: pointer): pointer {.lv.}  ## `lv_timer_t*` (nil: the first)
+proc lv_timer_reset*(timer: pointer) {.lv.}
 proc lv_tick_inc*(ms: uint32) {.lv.}
 proc lv_disp_draw_buf_init*(buf: ptr LvDispDrawBuf, buf1, buf2: pointer, size_in_px: uint32) {.lv.}
 proc lv_disp_drv_init*(drv: ptr LvDispDrv) {.lv.}
@@ -134,6 +136,7 @@ proc lv_color_make*(r, g, b: uint8): LvColor {.lv.}
 proc lv_scr_act*(): LvObj {.lv.}
 proc lv_obj_create*(parent: LvObj): LvObj {.lv.}
 proc lv_obj_clean*(obj: LvObj) {.lv.}
+proc lv_obj_invalidate*(obj: LvObj) {.lv.}
 proc lv_obj_del*(obj: LvObj) {.lv.}
 proc lv_obj_remove_style_all*(obj: LvObj) {.lv.}
 proc lv_obj_remove_style*(obj: LvObj, style: pointer, selector: uint32) {.lv.}

@@ -1,9 +1,13 @@
 // Mirror mode's lockstep proof (MIRROR.md): two host engines, A a whole pedal
-// (which records every core1 pass from boot: its ring, icap_mirror_take), B core1 alone
-// (icap_mirror_boot) fed A's stream pass by pass. After every pass the two
-// must show exactly the same thing: the same frame signature, the same hash of
-// core1's whole state (sim/host/model_hash.nim), and the same framebuffer,
-// byte for byte. Runs a set of scenarios and reports the stream's bytes/s.
+// (which records core1's passes once a stream's wanted: icap_mirror_want, as
+// core0 for an editor; its ring, icap_mirror_take), B core1 alone
+// (icap_mirror_boot) fed A's stream pass by pass. Once B has taken the
+// stream's start (its SYNC), after every pass the two must show exactly the
+// same thing: the same frame signature, the same hash of core1's whole state
+// (src/icaptain/model_hash.nim), and the same framebuffer, byte for byte (and
+// the stream's own CHECKs must agree). Runs a set of scenarios, B joining
+// mid-session, a new start mid-menu and a ring that overflows among them, and
+// reports the stream's bytes/s.
 //
 //   node host/mirror_selftest.mjs [outDir]
 //   ICAP_MIRROR_SABOTAGE=1 node host/mirror_selftest.mjs   (one pass's clock off by 1 ms: it must fail)
@@ -43,7 +47,7 @@ const bandRig = compile(join(ROOT, 'dsl/examples/band-rig.json'), (doc) => {
 const snapshots = compile(join(ROOT, 'dsl/examples/snapshot-groups.json'));
 
 const module = hostModule();
-const KINDS = ['pass', 'input', 'log', 'status', 'remote', 'config', 'boot'];
+const KINDS = ['pass', 'input', 'log', 'status', 'remote', 'config', 'boot', 'sync', 'fill', 'check'];
 
 // A: the pedal, run one pass at a time so each can be checked as it happens.
 class Recording extends HostCore {
@@ -82,23 +86,35 @@ const mirrorWhy = (x) => new TextDecoder().decode(new Uint8Array(x.memory.buffer
 const fault = (x) => (x.icap_fault_len() ? new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.icap_fault_ptr(), x.icap_fault_len())) : null);
 
 let passes = 0, failed = 0, diverged = null, scenario = '';
-let streamBytes = 0, maxPass = 0, highBit = 0;
+let streamBytes = 0, maxPass = 0, highBit = 0, starts = 0, gaps = 0;
+let holdRing = false, wasHeld = false;   // (a scenario lets the ring fill: nobody takes it)
 const scen = { bytes: 0, passes: 0, startNs: 0, maxPass: 0, kinds: null };
 
 function feed() {
-  const x = A.x, n = x.icap_mirror_take();
-  if (!n) return 0;
-  const bytes = new Uint8Array(x.memory.buffer, x.icap_mirror_out_ptr(), n).slice();
-  for (const b of bytes) if (b & 0x80) highBit++;
-  // ICAP_MIRROR_SABOTAGE=1: one pass a millisecond off, once (the checks must catch it).
-  if (process.env.ICAP_MIRROR_SABOTAGE && passes === 2000 && n === 1 && bytes[0] < 0x3f) bytes[0]++;
-  streamBytes += n;
-  scen.bytes += n;
-  const p = B.icap_buf(n);
-  new Uint8Array(B.memory.buffer, p, n).set(bytes);
-  const ran = B.icap_mirror_feed(n);
-  if (ran < 0) throw new Error('B: ' + (fault(B) ?? mirrorWhy(B)));
-  return { n, ran };
+  // Everything in A's ring, a stream's start restarting B (as the editor at a new epoch).
+  const x = A.x;
+  let total = 0, ran = 0;
+  if (holdRing) return { n: 0, ran: 0 };
+  for (;;) {
+    const n = x.icap_mirror_take(), epoch = x.icap_mirror_take_epoch();
+    if (!n && !epoch) break;
+    if (epoch) { B.icap_mirror_restart(); starts++; }
+    if (!n) continue;
+    const bytes = new Uint8Array(x.memory.buffer, x.icap_mirror_out_ptr(), n).slice();
+    for (const b of bytes) if (b & 0x80) highBit++;
+    // ICAP_MIRROR_SABOTAGE=1: one pass a millisecond off, once (the checks must catch it).
+    if (process.env.ICAP_MIRROR_SABOTAGE && passes === 2000 && n === 1 && bytes[0] < 0x3f) bytes[0]++;
+    streamBytes += n;
+    scen.bytes += n;
+    const p = B.icap_buf(n);
+    new Uint8Array(B.memory.buffer, p, n).set(bytes);
+    const r = B.icap_mirror_feed(n);
+    if (r === -2) { gaps++; continue; }          // (the stream broke: A starts another)
+    if (r < 0) throw new Error('B: ' + (fault(B) ?? mirrorWhy(B)));
+    ran += r;
+    total += n;
+  }
+  return { n: total, ran };
 }
 
 function checkPass() {
@@ -107,20 +123,31 @@ function checkPass() {
   const { n, ran } = feed() || { n: 0, ran: 0 };
   scen.maxPass = Math.max(scen.maxPass, n);
   maxPass = Math.max(maxPass, n);
-  if (diverged) return;
+  const held = wasHeld;
+  wasHeld = holdRing;
+  if (justStarted() || held) return;        // (B starting, or catching up: from the next pass)
+  if (diverged || holdRing || !B.icap_mirror_up() || A.x.icap_mirror_counts(4) !== 3) return;
   const why = [];
   if (ran !== 1) why.push(`B ran ${ran} passes`);
   if (A.x.icap_frame_sig() !== B.icap_frame_sig()) why.push('frame signature');
   if (A.x.icap_model_hash() !== B.icap_model_hash()) why.push('core1 state');
-  if (fbOf(A.x).compare(fbOf(B)) !== 0) why.push('framebuffer');
+  // (Its framebuffer once LVGL has drawn the whole screen again after the stream's start:
+  // both ends start their refresh period there, and until then the pedal's still shows its last.)
+  if (A.clock.nanos - startedNs > 100e6 && fbOf(A.x).compare(fbOf(B)) !== 0) why.push('framebuffer');
   if (why.length) {
     diverged = { scenario, pass: passes, emuMs: A.emuMs(), why: why.join(', ') };
     const shot = (x, name) => { const l = new ST7789(w, h); l.fb.set(fbOf(x)); writeFileSync(join(outDir, name), l.toPNG()); };
     shot(A.x, 'diverged-A.png'); shot(B, 'diverged-B.png');
   }
 }
+let lastStarts = 0, startedNs = 0;
+const justStarted = () => {
+  const j = starts !== lastStarts;
+  lastStarts = starts;
+  if (j) startedNs = A.clock.nanos;
+  return j;
+};
 A.onPass = checkPass;
-feed();   // the BOOT record
 
 const run = (ms) => A.runFor({ untilNs: A.clock.nanos + ms * 1e6, maxWallMs: 120_000 });
 async function settle(promise, ms = 3000) {
@@ -162,7 +189,30 @@ async function step(name, body) {
 }
 
 const link = A.link;
-await step('boot, then idle', async () => { run(3000); });
+await step('B joins mid-session (a menu, a full log)', async () => {
+  run(1000);
+  for (let k = 0; k < 150; k++) { A.sendMidi([0xB0 | (k % 3), 20 + (k % 30), k & 0x7f]); run(15); }
+  holdEnc(); turn(1); click(); run(300);   // in a menu
+  A.x.icap_mirror_want(1);                 // the editor asks
+  run(1500);
+  if (!B.icap_mirror_up()) throw new Error('B never took the stream\'s start');
+  turn(1); holdEnc(); holdEnc(); run(500);  // back home
+});
+await step('a new start mid-menu', async () => {
+  holdEnc(); turn(2); run(300);
+  A.x.icap_mirror_want(2);                 // (its mirror lost its place: MIRROR_SUB 2)
+  run(1000);
+  turn(-1); holdEnc(); holdEnc(); run(500);
+});
+await step('the ring overflows: a gap, and a new start', async () => {
+  holdRing = true;                          // nobody takes it...
+  for (let k = 0; k < 400; k++) { A.sendMidi([0xB0, k & 0x7f, 1]); if (k % 4 === 0) A.encoderTurn(1, 1); run(10); }
+  holdRing = false;                         // ...till now: the gap, then A's new stream
+  run(2000);
+  if (!gaps) throw new Error('no gap');
+  holdEnc(); holdEnc(); run(500);
+});
+await step('idle', async () => { run(3000); });
 await step('idle (home)', async () => { run(5000); });
 await step('home: MIDI flood into the log', async () => {
   // 50 messages a second for 4 s, CCs and PCs on a few channels.
@@ -263,12 +313,15 @@ await step('uploads: back, and again (fingerprint only)', async () => {
 });
 await step('idle after it all', async () => { run(3000); });
 
+const checked = B.icap_mirror_checked();
+if (checked < 20) { failed++; console.log(`FAIL only ${checked} CHECKs compared`); }
 const configErrors = B.icap_mirror_errors();
 if (configErrors) { failed++; console.log(`FAIL ${configErrors} configs rebuilt with another fingerprint`); }
 if (highBit) { failed++; console.log(`FAIL ${highBit} stream bytes with the top bit set`); }
 const totalSecs = A.emuMs() / 1000;
 console.log(`\n${passes} passes, ${streamBytes} B in ${totalSecs.toFixed(1)} s (${(streamBytes / totalSecs).toFixed(0)} B/s), `
-  + `the biggest pass ${maxPass} B; B's screens: ${outDir}`);
+  + `the biggest pass ${maxPass} B; ${starts} streams started, ${gaps} gaps, ${checked} CHECKs agreed, `
+  + `SYNC ${A.x.icap_mirror_bytes_by(7)} B and preloads ${A.x.icap_mirror_bytes_by(8)} B all told; B's screens: ${outDir}`);
 writeFileSync(join(outDir, 'report.json'), JSON.stringify(report, null, 1));
 console.log(failed ? `${failed} FAILED` : 'all in lockstep');
 process.exitCode = failed ? 1 : 0;

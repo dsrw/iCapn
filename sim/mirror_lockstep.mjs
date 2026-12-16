@@ -5,7 +5,10 @@
 // it's ARM against wasm, as a real pedal and the editor are. At settled points
 // (the pedal's screen quiet) the two screens must be the same, pixel for pixel;
 // every frame must come whole and in order, and the pedal's other SysEx (the
-// EVENT stream, replies) must never be broken up by it.
+// EVENT stream, replies) must never be broken up by it. The mirror joins
+// mid-session (the pedal in a menu, its log full), and loses its place on
+// purpose (a frame dropped, one garbled, its model nudged): each time it asks
+// for a new stream and must be the same as the pedal again.
 //
 //   node mirror_lockstep.mjs [outDir]
 //     (needs icaptain-sim.uf2, ../build/nemu.wasm, ../build/host.wasm, ../build/rulesc;
@@ -37,9 +40,8 @@ const engine = process.env.ICAP_SIM_ENGINE || 'nemu';
 const lcd = new ST7789(240, 240);
 const core = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd, store: bandRig }, engine);
 const link = core.link;
-const view = new MirrorView({ host: hostModule(), board: '' });
+const view = new MirrorView({ host: hostModule(), board: '', clock: () => core.clock.nanos / 1e6 });
 let events = 0, eventGaps = 0;
-link.onMirrorStream = (f) => view.frame(f);
 
 const t0 = performance.now();
 const run = (ms) => {
@@ -74,7 +76,7 @@ async function check(name) {
   for (let i = 0; i < 240 * 240; i++) {
     if (a[i * 4] !== b[i * 4] || a[i * 4 + 1] !== b[i * 4 + 1] || a[i * 4 + 2] !== b[i * 4 + 2]) diff++;
   }
-  const ok = diff === 0 && view.state === 'live';
+  const ok = diff === 0 && view.up;
   const file = name.replace(/\W+/g, '_');
   shot(b, `${file}.png`);
   if (!ok) {
@@ -91,15 +93,27 @@ const turn = (n) => { core.encoderTurn(Math.sign(n), Math.abs(n)); run(120); };
 const tap = (i) => { core.switchDown(i); run(60); core.switchUp(i); run(150); };
 const holdEnc = (ms = 1300) => { core.encoderDown(); run(ms); core.encoderUp(); run(300); };
 
-// From boot: subscribe as soon as the pedal answers, and the stream from its start comes.
-run(300);
-const epoch = await settle(link.mirrorSub(true, 0));
+// The pedal busy before the editor comes: its log full, someone in a menu.
+run(1000);
+for (let k = 0; k < 150; k++) {
+  core.sendMidi(k % 5 === 0 ? [0xC0 | (k % 4), k & 0x7f] : [0xB0 | (k % 3), 20 + (k % 30), (k * 7) & 0x7f]);
+  run(20);
+}
+holdEnc(); turn(1); click();
 await settle(link.subscribe(() => { events++; }));
 link.onEvent = ((on) => (e) => { if (e.type === 'gap') eventGaps++; on(e); })(link.onEvent);
-if (epoch < 1) { console.log('FAIL the pedal had no stream from boot (epoch 0)'); process.exit(1); }
-await check('boot, then idle');
-run(3000);
-await check('idle (home)');
+await settle(view.attach(link, 0));
+// Faults on the way, on demand: a frame dropped, or garbled.
+let dropNext = false, garbleNext = false;
+const deliver = link.onMirrorStream;
+link.onMirrorStream = (f) => {
+  if (dropNext && !f.garbled && f.offset > 0) { dropNext = false; return; }
+  if (garbleNext && f.offset > 0) { garbleNext = false; return deliver({ garbled: true }); }
+  deliver(f);
+};
+await check('joined mid-session: a menu');
+turn(-1); holdEnc(); holdEnc();
+await check('home: the log as it was');
 for (let k = 0; k < 150; k++) {
   core.sendMidi(k % 5 === 0 ? [0xC0 | (k % 4), k & 0x7f] : [0xB0 | (k % 3), 20 + (k % 30), (k * 7) & 0x7f]);
   run(20);
@@ -135,13 +149,32 @@ if (!r.ok) { failed++; console.log('FAIL the upload was refused'); }
 await check('a config and program uploaded');
 for (const i of [0, 1, 2]) tap(i);
 await check('switches on the new rig');
+let losses = view.losses;
+dropNext = true;
+for (const i of [0, 1, 0]) tap(i);
+await check('a frame lost: a new stream');
+if (view.losses !== losses + 1) { failed++; console.log('FAIL the lost frame went unnoticed'); }
+losses = view.losses;
+garbleNext = true;
+holdEnc(); turn(2);
+await check('a frame garbled: a new stream');
+if (view.losses !== losses + 1) { failed++; console.log('FAIL the garbled frame went unnoticed'); }
+holdEnc(); holdEnc();
+// The mirror's model nudged off the pedal's (as a bug would): its next CHECK says so.
+losses = view.losses;
+view.x.icap_mirror_nudge();
+run(2500);
+await check('drifted: a CHECK, and a new stream');
+if (view.losses !== losses + 1) { failed++; console.log(`FAIL the drift went unnoticed (${view.why})`); }
 run(5000);
 await check('idle after it all');
 
+if (view.checked < 20) { failed++; console.log(`FAIL only ${view.checked} CHECKs agreed`); }
 const secs = core.clock.nanos / 1e9;
 if (link.garbled) { failed++; console.log(`FAIL ${link.garbled} frames from the pedal came garbled (a frame broken up?)`); }
 if (eventGaps) { failed++; console.log(`FAIL ${eventGaps} gaps in the EVENT stream`); }
-console.log(`\n${checks} checks; the stream: ${view.bytes} B in ${view.frames} frames over ${secs.toFixed(1)} s `
+console.log(`\n${checks} checks, ${view.starts} streams taken up, ${view.losses} places lost, ${view.checked} CHECKs agreed; `
+  + `the stream: ${view.bytes} B in ${view.frames} frames over ${secs.toFixed(1)} s `
   + `(${(view.bytes / secs).toFixed(0)} B/s), ${view.passes} passes; ${events} events alongside; `
   + `${((performance.now() - t0) / 1000).toFixed(1)} s wall (${engine}${core.dual ? ', two cores' : ''}). Screens: ${outDir}`);
 console.log(failed ? `${failed} FAILED` : 'the mirror kept up');

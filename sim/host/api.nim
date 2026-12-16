@@ -17,17 +17,18 @@
 ## Using it: write the stored config and rules program with `icap_buf` +
 ## `icap_store_set`, then `icap_boot(board)`, then `icap_run` and the inputs.
 ##
-## Mirror mode (MIRROR.md): `icap_mirror_record` after `icap_boot` records
-## every core1 pass (`icap_mirror_out_*`); an instance booted with
+## Mirror mode (MIRROR.md): booted with `icap_boot`, core1 records its passes
+## as on the pedal, once a stream's wanted (`icap_mirror_want`, as core0 does
+## for an editor), and `icap_mirror_take` reads them; an instance booted with
 ## `icap_mirror_boot` instead runs core1 alone, on a recorded stream fed to it
 ## (`icap_mirror_feed`), pass by pass, with no core0 at all.
 
-import ../../src/icaptain/[boards, presets, io_core, ui_core, xcore]
+import ../../src/icaptain/[boards, presets, io_core, ui_core, xcore, ui_mirror]
 import ../../src/icaptain/models/[board, config]
 import ../../src/icaptain/ui/[render, lvgl]
 import ../../src/icaptain/hal/host/state
 import ../../src/icaptain/mirror
-import ./model_hash
+import ../../src/icaptain/model_hash
 
 when defined(wasm):
   {.pragma: api, exportc, codegenDecl: "__attribute__((used, export_name(\"$2\"))) $1 $2$3".}
@@ -134,7 +135,7 @@ proc icap_boot*(n: int32): int32 {.api.} =
     g_io = IoApp.init(g_board, clovis_comet())
     g_ui = UiApp.init(g_board, g_io.engine.config)
     xcore_init(g_io.engine.config)
-    start_recording(g_ui.view.config, now_ms())   # (as the device's main: MIRROR.md)
+    start_mirroring(addr g_ui)    # (as the device's main: MIRROR.md)
     init_display()
   except Exception as e:
     fault = $e.name & ": " & e.msg
@@ -246,17 +247,41 @@ proc icap_serial_clear*() {.api.} = host_io.serial.set_len(0)
 
 # --- mirror mode (MIRROR.md) ---------------------------------------------------------
 
-var mirror_out: seq[uint8]
+var
+  mirror_out: seq[uint8]
+  mirror_epoch: uint8
+
+proc icap_mirror_want*(req: int32) {.api.} =
+  ## As core0 for an editor (MIRROR_SUB): a new number asks core1 for a new
+  ## stream from its start, 0 for none.
+  if req == 0: set_mirror_want(0)
+  else:
+    set_mirror_want(uint32(req))
+    mirror_out.set_len(0)
 
 proc icap_mirror_take*(): int32 {.api.} =
-  ## The recorded stream waiting in the mirror's ring (core1 records every pass
-  ## from boot), taken as core0 would send it: `icap_mirror_out_ptr`, this many
-  ## bytes. (A harness without an editor reads it here: MIRROR.md.)
+  ## The recorded stream waiting in the mirror's ring, taken as core0 would
+  ## send it: `icap_mirror_out_ptr`, this many bytes. (A harness without an
+  ## editor reads it here: MIRROR.md.)
   mirror_out.set_len(0)
-  read_ring(mirror_ring, mirror_out)
+  mirror_epoch = read_ring(mirror_ring, mirror_out)
   int32(mirror_out.len)
+proc icap_mirror_take_epoch*(): int32 {.api.} =
+  ## The last take began a new stream: its epoch (else 0). A take stops before
+  ## the next stream's start, so take again while `icap_mirror_take` gives bytes.
+  int32(mirror_epoch)
 proc icap_mirror_out_ptr*(): pointer {.api.} =
   (if mirror_out.len > 0: addr mirror_out[0] else: nil)
+proc icap_mirror_counts*(which: int32): int32 {.api.} =
+  ## The recorder's counts: 0 streams started (SYNC), 1 preloads, 2 CHECKs,
+  ## 3 the stream's epoch, 4 its state (mirror.MirrorState).
+  case which
+  of 0: int32(recorder.syncs)
+  of 1: int32(recorder.fills)
+  of 2: int32(recorder.checks)
+  of 3: int32(session.epoch)
+  of 4: int32(ord(session.state))
+  else: 0
 proc icap_mirror_bytes_by*(kind: int32): float64 {.api.} =
   ## Bytes recorded so far on records of `kind` (mirror.RecordKind's order).
   if kind in 0'i32 .. int32(ord(high(RecordKind))): float64(recorder.bytes_by[RecordKind(kind)])
@@ -296,11 +321,14 @@ proc icap_mirror_restart*() {.api.} =
   g_mirror_up = false
   mirror_why = ""
 
+var checked, check_failed: int32
+
 proc icap_mirror_feed*(n: int32): int32 {.api.} =
   ## Feed the scratch buffer's first `n` bytes of a recorded stream and run
   ## every pass now whole in it. Returns the passes run; -2: the pedal's stream
-  ## broke (a gap), -3: it makes no sense (`icap_mirror_why`), either way
-  ## nothing more is taken till `icap_mirror_restart`; -1: the mirror faulted.
+  ## broke (a gap), -3: it makes no sense (`icap_mirror_why`), -4: the mirror
+  ## differs from the pedal (a CHECK), each meaning nothing more is taken till
+  ## `icap_mirror_restart`; -1: the mirror faulted.
   if not g_mirror or fault.len > 0: return -1
   if mirror_why.len > 0: return -3
   g_player.feed(buf.to_open_array(0, int(n) - 1))
@@ -321,6 +349,31 @@ proc icap_mirror_feed*(n: int32): int32 {.api.} =
           init_display()
           display_up = true
         g_mirror_up = true
+      of PI_SYNC:
+        var t: uint32
+        case g_player.take_sync(g_ui, g_board, t)
+        of SR_MORE: break
+        of SR_BAD:
+          mirror_why = g_player.why
+          return -3
+        of SR_OK:
+          if not display_up:
+            init_display()
+            display_up = true
+          # As the pedal at this pass: draw over, LVGL's clock from here.
+          render_reset()
+          g_ui.start_over()
+          last_tick = t
+          g_mirror_up = true
+      of PI_CHECK:
+        if not g_mirror_up: continue
+        inc checked
+        let h = snapshot_hash(g_ui)
+        if g_player.check_sig != g_ui.frame_sig or g_player.check_hash != h:
+          inc check_failed
+          mirror_why = (if g_player.check_hash != h: "it differs from the pedal (its model)"
+                        else: "it differs from the pedal (its screen)")
+          return -4
       of PI_PASS:
         if not g_mirror_up:
           mirror_why = "a pass before the stream's start"
@@ -336,5 +389,9 @@ proc icap_mirror_why_ptr*(): pointer {.api.} = (if mirror_why.len > 0: addr mirr
 proc icap_mirror_up*(): int32 {.api.} = int32(g_mirror_up)
 
 proc icap_mirror_errors*(): int32 {.api.} = int32(g_player.errors)
+proc icap_mirror_checked*(): int32 {.api.} = checked
+proc icap_mirror_nudge*() {.api.} =
+  ## (Tests: the mirror's model put off the pedal's, as a bug would; the next CHECK must say so.)
+  inc g_ui.view.log.local_seq
 proc icap_frame_sig*(): float64 {.api.} = float64(g_ui.frame_sig)
 proc icap_model_hash*(): float64 {.api.} = float64(model_hash(g_ui))

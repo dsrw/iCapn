@@ -23,7 +23,13 @@
 // is synced, subscribed or driven, and `pedal.firmware` says both sides'
 // version and build, and whether it can update over SysEx.
 //
-// There's no screen: `hasScreen` is false and `lcd.dirty` never turns true.
+// Its screen, live (MIRROR.md): when the pedal runs the firmware the editor
+// carries and the page has the mirror (IcapMirror, sim.bundle.js), `hasScreen`
+// is true and the pedal's core1 runs on the host engine here, fed the stream
+// the pedal sends: `attachScreen(imageData, canvasId)`, then `lcd.dirty` copies
+// each new frame in, as the simulator's does; the canvas dims with the pedal's
+// backlight (`backlight`, %). Without it `hasScreen` is false and `lcd.dirty`
+// never turns true. `mirror: false` in the options: no mirror.
 // It reconnects by itself: when its ports come back (unplugged and plugged in,
 // rebooted after flashing) it finds the pedal with the same unique ID, takes up
 // the stream, mode and screen again, and says 'connected' once more (the rig
@@ -141,8 +147,22 @@
       this.remember = options.remember ?? !options.transport;
       this.carried = options.firmware !== undefined ? options.firmware : (root.IcapFirmware?.get?.() ?? null);
       this.firmware = null;        // {ok, pedal: {version, build, protocol, canUpdate}, editor: {version, build}}
+      this.useMirror = options.mirror ?? true;   // its screen, live, when it can be (MIRROR.md)
       this.hasScreen = false;
-      this.lcd = { dirty: false };
+      this.backlight = 100;
+      this.mirror = null;
+      this._image = null;
+      this._canvas = '';
+      const pedal = this;
+      this.lcd = {
+        _dirty: false,
+        get dirty() {
+          const f = pedal.mirror?.lcdFrame();
+          if (f && pedal._image) { pedal._image.data.set(f); this._dirty = true; }
+          return this._dirty;
+        },
+        set dirty(v) { this._dirty = v; },
+      };
       this.state = 'closed';
       this.info = null;
       this.board = null;
@@ -198,6 +218,44 @@
     start() {}
     bootFast() {}
     stop() { this.close(); }
+
+    // Where its screen is drawn (an ImageData the page paints, its canvas's id).
+    attachScreen(imageData, canvasId = '') {
+      this._image = imageData;
+      this._canvas = canvasId;
+      this.lcd.dirty = true;
+      if (this.mirror) this._image.data.set(this.mirror.fb());
+      this._dim();
+    }
+
+    _dim() {
+      const c = this._canvas && root.document?.getElementById(this._canvas);
+      if (!c) return;
+      const b = this.backlight;
+      c.style.filter = b >= 100 ? '' : `brightness(${b <= 0 ? 0 : (0.25 + 0.75 * b / 100).toFixed(2)})`;
+    }
+
+    // The mirror: the pedal's screen, live, on the host engine (same build only).
+    _startMirror(link) {
+      this._stopMirror();
+      const M = root.IcapMirror;
+      if (!M || this.useMirror === false) return;
+      try {
+        this.mirror = M.create({ board: this.board?.name ?? '' });
+        if (this._image) this._image.data.set(this.mirror.fb());
+        this.mirror.attach(link, this.leaseS).catch((e) => this.onError?.(e));
+        this.hasScreen = true;
+      } catch (e) {
+        this.mirror = null;
+        this.hasScreen = false;
+        this.onError?.(e);
+      }
+    }
+
+    _stopMirror() {
+      if (this.mirror) this.mirror.stop();
+      this.mirror = null;
+    }
 
     // Let the pedal go: back to playing, its screen unlocked, the stream
     // off; no reconnecting.
@@ -471,6 +529,7 @@
       try { this.board = await conn.link.readBoard(); } catch { this.board = null; }
       this.leds = new Array(this.board?.switches?.length ?? 10).fill('#000000');
       this._midiOut = [];
+      this._startMirror(conn.link);
       // The lease: the pedal lets go of an editor that goes quiet. Our own
       // keep-alive (HELLO, every third of it) also notices a pedal gone quiet.
       await conn.link.subscribe((e) => this._event(e), { leaseS: this.leaseS });
@@ -497,6 +556,7 @@
     }
 
     _drop(state) {
+      this._stopMirror();
       clearInterval(this._keepAlive);
       this._keepAlive = null;
       if (this._raw) { this._raw.onEvent = null; clearInterval(this._raw._keepAlive); }
@@ -548,6 +608,10 @@
           break;
         case 'config':
           if (this.info && e.rig) { this.info.rig.fingerprint = e.fingerprint; this.info.rig.edited = true; }
+          break;
+        case 'backlight':
+          this.backlight = e.value;
+          this._dim();
           break;
         case 'gap':
           this._resync();

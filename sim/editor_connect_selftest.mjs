@@ -168,7 +168,19 @@ async function scenario(engine, base) {
     check('connected', connected, await ev(`__t.text('.notice')`));
     check('a new pedal takes this rig, no dialog', await until(`/sent to the pedal/.test(__t.text('.notice'))`) &&
           !(await ev(`!!document.querySelector('.dialog')`)), await ev(`__t.text('.notice')`));
-    check('the screen\'s place says the pedal shows it', await ev(`!!document.querySelector('.pedalscreen') && !document.getElementById('screen')`));
+    // Its screen, live, in the simulator's place (MIRROR.md): the same pixels as the pedal's.
+    const SAME = `(() => { const s = __pedal.sim; s.lcd.dirty; const a = s.lcd.data, cv = document.getElementById('screen');
+      if (!cv || !__editorPedal.mirror || !__editorPedal.mirror.up) return false;
+      const c = cv.getContext('2d').getImageData(0, 0, 240, 240).data; let d = 0;
+      for (let i = 0; i < a.length; i += 4) if (a[i] !== c[i] || a[i + 1] !== c[i + 1] || a[i + 2] !== c[i + 2]) d++;
+      return d === 0; })()`;
+    check('its screen, live, where the simulator\'s was', await until(SAME, 15000) && !(await ev(`!!document.querySelector('.pedalscreen')`)),
+          await ev(`JSON.stringify({ canvas: !!document.getElementById('screen'), mirror: __editorPedal.mirror && __editorPedal.mirror.state, why: __editorPedal.mirror && __editorPedal.mirror.why })`));
+    await ev(`__t.click('.seg button', 'Play')`);
+    await ev(`document.getElementById('screen').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true })); 1`);
+    await sleep(400);
+    check('...turned from here (the screen as its encoder), as the pedal shows it', await until(SAME, 8000));
+    await ev(`__t.click('.seg button', 'Edit')`);
     const rigId = await ev(`__t.doc().editor.id`);
     const synced = await until(`(async () => { const i = await __editorPedal.link.readInfo(); return i.rig.id === ${JSON.stringify(rigId)} && (__t.doc().editor.synced || []).includes(i.rig.fingerprint); })()`, 30000);
     if (!synced) console.log('  uploads:', JSON.stringify(await ev(`window.__uploads`)), await ev(`__t.text('.notice')`),
@@ -200,6 +212,8 @@ async function scenario(engine, base) {
     await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => /Brightness/.test(l.textContent)); l.querySelector('button.step[data-d="-1"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return 1; })()`);
     check('its brightness, set from here', await until(`__editorPedal.link.readSettings().then((s) => s.brightness < 100 && s.brightness !== undefined)`),
           JSON.stringify(await ev(`__editorPedal.link.readSettings()`)));
+    check('...its screen here dims with its backlight', await until(`/brightness/.test(document.getElementById('screen').style.filter)`),
+          await ev(`document.getElementById('screen').style.filter + ' ' + __editorPedal.backlight`));
 
     // An edit in the pedal's own menus comes back (Play: its menus aren't held).
     await ev(`__t.click('.seg button', 'Play')`);

@@ -16,7 +16,7 @@
 ## each loop in turn.
 ## On the host build `main` runs a short smoke test and exits.
 
-import icaptain/[boards, presets, engine, io_core, ui_core, xcore, mirror]
+import icaptain/[boards, presets, engine, io_core, ui_core, xcore, ui_mirror]
 import icaptain/models/board
 import icaptain/ui/[render, lvgl]
 
@@ -75,9 +75,9 @@ when defined(pico):
     g_io.init(board, clovis_comet())
     g_ui.init(board, g_io.engine.config)
     xcore_init(g_io.engine.config)
-    # Mirror mode (MIRROR.md): core1's passes are recorded from its first, for
-    # an editor to show its screen (core0 sends them once one asks).
-    start_recording(g_ui.view.config, now_ms())
+    # Mirror mode (MIRROR.md): core1's passes are recorded while an editor
+    # wants to show its screen (core0 sends them on).
+    start_mirroring(addr g_ui)
     # Launch the UI on core1 if there is one (silicon); otherwise (a one-core
     # emulator) run it on core0 after each I/O pass.
     g_dual_core = core1_try_launch(core1_entry)

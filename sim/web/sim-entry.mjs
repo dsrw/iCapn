@@ -161,6 +161,17 @@ if (typeof window !== 'undefined') window.IcapSimWasmBytes = nemuWasmBytes;
 
 if (typeof window !== 'undefined') window.IcapSim = IcapSim;
 import * as IcapLink from '../pedal-link.mjs'; if (typeof window !== 'undefined') window.IcapLink = IcapLink;
+// A connected pedal's screen, live (MIRROR.md): its core1 on the host engine, fed
+// the stream the pedal sends (the editor's pedal.js makes one when the pedal runs
+// the firmware this page carries: the host engine here is the same build's).
+import { MirrorView } from '../mirror-view.mjs';
+const IcapMirror = {
+  create(options = {}) {
+    hostModule ??= new WebAssembly.Module(b64ToBytes(HOST_WASM_B64));
+    return new MirrorView({ ...options, host: hostModule });
+  },
+};
+if (typeof window !== 'undefined') window.IcapMirror = IcapMirror;
 // The firmware this page carries (the uf2 it boots the simulator with): what a
 // connected pedal should run, and what the editor updates it to (firmware.mjs).
 import { readFirmware } from '../firmware.mjs';

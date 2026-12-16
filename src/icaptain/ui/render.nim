@@ -1119,6 +1119,19 @@ proc fresh_screen() =
   g_header = Header()
   lv_scr_act().set_bg(Color())
 
+proc render_reset*() =
+  ## Start drawing over: the next `draw` builds its screen from scratch, the
+  ## whole screen is drawn again, and LVGL's timers start their periods now.
+  ## A mirror and the pedal it mirrors both do it at the same pass (its stream
+  ## starting over: MIRROR.md), so they draw the same from there whatever each
+  ## drew before.
+  g_built_screen = -1
+  lv_obj_invalidate(lv_scr_act())
+  var t = lv_timer_get_next(nil)
+  while t != nil:
+    lv_timer_reset(t)
+    t = lv_timer_get_next(t)
+
 proc header_title*(ui: Ui, eng: Engine): string =
   ## What the title bar says: the screen's title, on the main screen the rig's
   ## name (a knob's value shows in the status, by name).

@@ -3,7 +3,7 @@
 ## UIs compared pass by pass, is sim/host/mirror_selftest.mjs.) Included from
 ## test_all (after test_sysex, whose helpers it uses).
 
-import ../src/icaptain/mirror
+import ../src/icaptain/[mirror, ui_mirror, model_hash]
 import ../src/icaptain/sysex/[mirror_test, mirror_tx]
 
 proc take_recorded_from(r: var Recorder): seq[uint8] =
@@ -179,12 +179,11 @@ suite "mirror: the pedal's ring and sender":
 
   test "the sender: frames whole, in order, the epoch in seq; it waits a moment for more":
     fresh_ring()
-    var r = Recorder(ring: addr mirror_ring)
-    r.record_boot(boot_cfg(), 100, epoch = 5)
     var tx: MirrorTx
     var h: TxHal
-    tx.start(PORT_USB, 0, 0)
-    check tx.front_epoch == 5
+    tx.start(PORT_USB, 0, 0)             # (first: a start drops what's in the ring)
+    var r = Recorder(ring: addr mirror_ring)
+    r.record_boot(boot_cfg(), 100, epoch = 5)
     var now = 0'u32
     var stream: seq[uint8]
     var expect: seq[uint8]
@@ -214,11 +213,11 @@ suite "mirror: the pedal's ring and sender":
 
   test "the sender: no room in USB, the same frame next time; a gap goes as GAP":
     fresh_ring()
-    var r = Recorder(ring: addr mirror_ring)
-    r.record_boot(boot_cfg(), 0)
     var tx: MirrorTx
     var h: TxHal
     tx.start(PORT_USB, 0, 0)
+    var r = Recorder(ring: addr mirror_ring)
+    r.record_boot(boot_cfg(), 0)
     var now = 0'u32
     for _ in 0 ..< 30:
       tx.pump(h, now)
@@ -234,13 +233,13 @@ suite "mirror: the pedal's ring and sender":
     tx.pump(h, now + 80)
     check h.sent.len == n + 1
     now += 80
-    # Fill the ring with nobody sending: the stream breaks, and the editor hears it.
-    tx.stop()
+    # Fill the ring with USB taking nothing: the stream breaks, and the editor hears it.
+    h.full = true
     var t = 10'u32
     while not r.gapped:
       t += 1
       r.record_pass(PassTake(t: t, inputs: @[InputEvent(kind: IN_ENC_DOWN, ticks_ms: t)]))
-    tx.start(PORT_USB, 0, now)
+    h.full = false
     var stream: seq[uint8]
     for f in h.sent:
       var fr: Frame
@@ -257,12 +256,12 @@ suite "mirror: the pedal's ring and sender":
     check all[^1] == OP_GAP
     check ring_avail(mirror_ring) == 0
 
-  test "MIRROR_SUB: the epoch it'll send first, the lease, and off":
+  test "MIRROR_SUB: core1 asked for a stream, its frames, a new start, and off":
     fresh_ring()
     discard app_rules_reset()
     var app = IoApp.init(STD10, default_config())
     var r = Recorder(ring: addr mirror_ring)
-    r.record_boot(boot_cfg(), 0, epoch = 3)
+    r.record_boot(boot_cfg(), 0, epoch = 2)  # (left from before: dropped)
     proc ask(app: var IoApp, on: uint8, lease: int, sq: uint8): Frame =
       var body = @[on]
       body.put_num(uint32(lease), 2)
@@ -274,8 +273,11 @@ suite "mirror: the pedal's ring and sender":
         var f: Frame
         if decode(m, f) and f.cmd == CMD_ACK: return f
     let a = app.ask(1, 1, 7)
-    check a.seq == 7 and get_num(a.body, 1, 5) == 3
+    check a.seq == 7
     check app.mirror.on
+    let req = mirror_wanted()
+    check req != 0
+    r.record_boot(boot_cfg(), 0, epoch = 3)  # (core1's stream starts)
     var frames = 0
     for _ in 0 ..< 50:
       app.hal.midi_out = @[]
@@ -284,8 +286,121 @@ suite "mirror: the pedal's ring and sender":
         var f: Frame
         if decode(m, f) and f.cmd == CMD_MIRROR and f.seq == 3: inc frames
     check frames > 0
-    let off = app.ask(0, 0, 8)
+    discard app.ask(1, 1, 8)                 # a lease renewed: the same stream
+    check mirror_wanted() == req
+    discard app.ask(2, 1, 9)                 # from a new start
+    check mirror_wanted() == req + 1
+    let off = app.ask(0, 0, 10)
     check off.cmd == CMD_ACK and not app.mirror.on
+    check mirror_wanted() == 0
+
+suite "mirror: a stream's start (SYNC) and CHECK":
+  proc model_of(t: uint32): UiApp =
+    var cfg = default_config()
+    result = UiApp.init(STD10, cfg)
+    for k in 0 ..< 300:                  # (more than the log holds: it's wrapped)
+      result.view.log.push(EV_MIDI_IN, MidiMsg(kind: MIDI_CC, channel: k mod 16 + 1,
+                           data1: uint8(k and 0x7F), data2: 5), uint32(k))
+    result.view.ticks_ms = t
+
+  proc play_sync(bytes: seq[uint8], into: var UiApp, t: var uint32): SyncResult =
+    var pl = Player()
+    pl.feed(bytes)
+    var cfg: Config
+    while true:
+      let it = pl.next(cfg)
+      if it == PI_SYNC: return pl.take_sync(into, STD10, t)
+      if it != PI_NONE: return SR_BAD
+      return SR_MORE
+
+  test "its preloads and snapshot make the same model, log and configs included":
+    var a = model_of(500)
+    var r = Recorder()
+    check r.begin_segment(1)
+    var steps = 0
+    while not r.preload_step(a) and steps < 100: inc steps
+    check steps > 0
+    for k in 0 ..< 7:                    # (newer than the preload: in the SYNC itself)
+      a.view.log.push(EV_MIDI_OUT, MidiMsg(kind: MIDI_PROGRAM_CHANGE, channel: 2, data1: uint8(k)), 900)
+    check r.record_sync(a, STD10.name, 600)
+    var b = UiApp.init(STD10, default_config())
+    var t = 0'u32
+    check play_sync(r.out_bytes, b, t) == SR_OK
+    check t == 600
+    check model_hash(b) == model_hash(a)
+    check b.view.log.writes == a.view.log.writes and b.view.log.len == a.view.log.len
+
+  test "a cut-short snapshot waits for more; another board's is refused":
+    var a = model_of(10)
+    var r = Recorder()
+    check r.begin_segment(1)
+    while not r.preload_step(a): discard
+    check r.record_sync(a, STD10.name, 20)
+    var b = UiApp.init(STD10, default_config())
+    let before = model_hash(b)
+    var t = 0'u32
+    check play_sync(r.out_bytes[0 ..< r.out_bytes.len - 3], b, t) == SR_MORE
+    check model_hash(b) == before        # (untouched)
+    var r2 = Recorder()
+    check r2.begin_segment(1)
+    while not r2.preload_step(a): discard
+    check r2.record_sync(a, "another board", 20)
+    check play_sync(r2.out_bytes, b, t) == SR_BAD
+
+  test "without its preloads a snapshot makes no sense":
+    var a = model_of(10)
+    var r = Recorder()
+    check r.begin_segment(1)
+    while not r.preload_step(a): discard
+    let pre = r.out_bytes.len
+    check r.record_sync(a, STD10.name, 20)
+    var b = UiApp.init(STD10, default_config())
+    var t = 0'u32
+    check play_sync(r.out_bytes[pre .. ^1], b, t) == SR_BAD
+
+  test "core1's session: nothing till wanted, then a stream from a SYNC; a gap starts another":
+    fresh_ring()
+    set_mirror_want(0)
+    var cfg = default_config()
+    xcore_init(cfg)
+    var ui = UiApp.init(STD10, cfg)
+    start_mirroring(addr ui)
+    var t = 100'u32
+    for _ in 0 ..< 5:
+      discard ui.tick(t)
+      t += 10
+    check ring_avail(mirror_ring) == 0 and session.state == MS_IDLE
+    set_mirror_want(1)
+    for _ in 0 ..< 20:
+      discard ui.tick(t)
+      t += 10
+    check session.state == MS_LIVE and session.epoch == 1 and recorder.syncs == 1
+    check ring_peek(mirror_ring, 0) == RingSegment and ring_peek(mirror_ring, 1) == 1
+    # Nobody takes the ring: it fills, breaks, and a new stream starts once there's room.
+    var k = 0
+    while recorder.gapped == false and session.state == MS_LIVE and k < 5000:
+      send_input(InputEvent(kind: IN_ENC_TURN, delta: 1, ticks_ms: t))
+      discard ui.tick(t)
+      t += 10
+      inc k
+    check session.state == MS_START
+    ring_take(mirror_ring, ring_avail(mirror_ring))
+    for _ in 0 ..< 20:
+      discard ui.tick(t)
+      t += 10
+    check session.state == MS_LIVE and session.epoch == 2
+    # A CHECK once a second.
+    let checks = recorder.checks
+    for _ in 0 ..< 250:
+      discard ui.tick(t)
+      t += 10
+      ring_take(mirror_ring, ring_avail(mirror_ring))
+    check recorder.checks - checks >= 2
+    set_mirror_want(0)
+    discard ui.tick(t)
+    check session.state == MS_IDLE
+    link_mode = LM_LIVE
+    rec_sink = nil
 
 suite "MIRROR_TEST":
   test "N bytes in whole frames of the pattern, then the end with the pedal's counts":
