@@ -40,7 +40,8 @@ until it restarts:
 
 - The screen says so as it starts ("USB host mode / Off: hold 1 at
   power-on", for 3 s over the home screen), and a USB mark stays in the
-  title bar, left of the battery. The log has "USB host mode" (with
+  title bar, left of the battery: dim while no MIDI device is attached,
+  bright once one is (a device without MIDI leaves it dim). The log has "USB host mode" (with
   "switch 6: host on" or "switch 1: host off" when a held switch chose it).
 - A device attached logs "gear attached" and shows its name (its USB product
   string, else `USB vid:pid`) over the home screen for 3 s; MIDI shows
@@ -118,19 +119,66 @@ the port it's powering.
   adapter with a power input, through a USB-C female to USB-B male adapter,
   may do it too, if it powers its device side without a phone's CC answering.)
   No hub: the driver doesn't take one.
-- **Tried on hardware (2026-12-16): it works.** A stock STD10 in gear mode
-  drove a Pocket Master (its charge port powered) through plain cables, no
-  VBUS from the pedal or injected: the pedal's USB-B to USB-A cable, an A
-  female-to-female coupler, a USB-A to USB-C cable into its data port. The
-  Pocket Master attaches without the host's 5 V, or feeds VBUS itself from
-  its charger (not yet known which; that would reach the pedal's USB power
-  input).
+- **Tried on hardware (2026-12-16): it works, with care.** A stock STD10 in
+  gear mode drove a Pocket Master through plain cables (the pedal's USB-B to
+  USB-A cable, an A female-to-female coupler, a USB-A to USB-C cable into its
+  data port), but only some of the time. What was learned:
+  - The Pocket Master's USB-C data port picks its role from the cable's C
+    plug when it's plugged in: a plug with Rp (an A-to-C cable, as from a
+    computer) makes it a device, which is what the pedal needs; one with Rd
+    (a C-to-B cable) makes it the host, and its device side never starts.
+  - Once its device side has started it keeps running across cable swaps
+    until the Pocket Master restarts. So plugging it into a computer first
+    (its charge port powered), then moving it to the pedal, worked three
+    times in three.
+  - It sends 5 V out of its data port only while its charge port is powered;
+    that 5 V is what charges the pedal (the battery shows the bolt).
+  - A powered USB-C OTG adapter (its C plug in the Pocket Master's data
+    port) also connected reliably; a powered hub didn't (the driver takes no
+    hub).
 - **The Pocket Master** (as read on a Mac): full speed, 271-byte configuration
   (an audio function, then a MIDI Streaming interface on its own: bulk OUT
   0x03 and IN 0x82, 64 bytes, one jack each, cable 0), self-powered, 0 mA.
   After a module's CC it sends SysEx with the module (in the manual's order:
   Drive 2, Reverb 8) and its state, which the pedal could follow.
 - Full speed (12 Mbit/s) only, which is what class-compliant MIDI devices use.
+
+## Setting it up
+
+> **Unverified.** This setup follows from what the Pocket Master showed, but
+> nobody has tried it yet. The only way known to work so far is the fallback
+> at the end of this section (connect the gear to a computer first).
+
+On a stock STD10 the pedal can't power the gear, so 5 V comes from a charger
+on the way. The setup:
+
+1. **A USB-A female to USB-B male adapter** in the pedal's USB port (a
+   "printer adapter").
+2. **A USB 2.0 Y cable** (one USB-A female; two USB-A males: one carries data
+   and power, the other only power) into the adapter by its data plug, and
+   its power plug into a USB charger.
+3. **The gear's own computer cable** (USB-A to whatever the gear has) from
+   the Y cable's female end to the gear's data port.
+4. Turn gear mode on: hold switch 6 while the pedal powers on (or the MIDI
+   menu's "USB host mode"). The USB mark in the title bar is dim until the
+   gear connects, then bright, and its name shows for a few seconds.
+
+The charger's 5 V reaches the gear as a computer's would, and the gear's
+cable has the Rp a USB-C device looks for, so it starts as a device. With
+the pedal's 9 V unplugged, the same 5 V also powers the pedal.
+
+If the gear still doesn't connect: plug it into a computer first (with its
+charger on, for a Pocket Master), wait for it to connect there, then move
+its cable to the pedal.
+
+Parts (generic; any brand):
+
+| Part | Notes |
+|---|---|
+| USB-A female to USB-B male adapter | "USB printer adapter", USB 2.0 |
+| USB 2.0 Y cable, A female to 2 × A male | One plug data + power, one power only |
+| USB charger, 5 V, 1 A or more | A phone charger |
+| The gear's USB cable | USB-A to C (or Micro-B, B) as for a computer |
 
 ## Not done
 

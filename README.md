@@ -28,6 +28,9 @@ iCap'n is an independent implementation; no proprietary firmware source was used
   meter and charge control, and a hardware probe for working out a new board's
   wiring.
 - Wireless MIDI through the MIDI Captain's built-in radio.
+- USB gear mode: the pedal drives a USB MIDI device (a modeller, a synth)
+  from its own USB port, with no computer between (`USB-HOST.md`, "Setting
+  it up"; the parts list there is still unverified).
 
 ## Building
 
