@@ -269,7 +269,7 @@ var
   fw_error = ""
   learn_gear = ""                 ## the gear whose MIDI learn is open ("": none)
   learn_step = -1                 ## stepping through on the pedal: the row up (-1: the list)
-  learn_sent = -1                 ## the row last sent: "Sent" shows by it
+  learn_sent: seq[int]            ## the rows sent since it opened: "Sent" shows by each
   learn_timer = 0
 
 proc say(text: string, act: proc () = nil) =
@@ -2110,7 +2110,7 @@ proc learn_stop() =
 
 proc learn_close() =
   learn_stop()
-  learn_sent = -1
+  learn_sent = @[]
   learn_gear = ""
   redraw()
 
@@ -2133,7 +2133,7 @@ proc learn_send(k: int) =
   let rows = learn_list_of(learn_gear)
   if k notin 0 ..< rows.len or sim == nil: return
   sim.link_send_midi(rows[k].msgs)
-  learn_sent = k
+  if k notin learn_sent: learn_sent.add k
   if learn_step >= 0:
     learn_step = k
     learn_show(rows, sent = true)
@@ -2168,7 +2168,7 @@ proc learn_view(): VNode =
                 td: text r.part
                 td(class = "msg", title = r.detail): text r.text
                 td(class = "c"):
-                  if learn_sent == k: span(class = "sent"): text "Sent ✓"
+                  if k in learn_sent: span(class = "sent"): text "Sent ✓"
                 td(class = "c"):
                   if not stepping: learn_send_button(k)
         if stepping:
@@ -3851,7 +3851,7 @@ proc gear_panel(id: string): VNode =
         button_to("MIDI Teach…", proc () =
           learn_gear = id
           learn_step = -1
-          learn_sent = -1
+          learn_sent = @[]
           redraw())
     h4: text "Used by"
     used_list("gear", id)
@@ -4498,7 +4498,8 @@ proc start() =
   listen("keydown", proc (ev: Event) =
     let k = $ev.key_of
     if k == "Escape":
-      if drag.on: drag_cancel()
+      if learn_gear != "": learn_close()
+      elif drag.on: drag_cancel()
       elif picking != nil: picking = nil
       elif group_edit != "": group_edit = ""
       elif open_menu != "": open_menu = ""
