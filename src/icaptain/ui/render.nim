@@ -197,11 +197,14 @@ type
     ## frame by `draw`.
     built: bool
     top, bot, title: Widget
+    usb: Widget        ## USB host mode (USB-HOST.md): left of the battery
+    usb_room: bool     ## the title made narrower for it (set only on a change: it redraws)
     bat: Battery
 
 const
   BatX = W - 34      ## battery meter position in the title bar
   BatY = 7'i16
+  UsbMarkX = BatX - 22   ## the USB host mark, left of the battery
 
 var g_header: Header
 
@@ -251,12 +254,19 @@ proc build_header(h: var Header, root: Widget) =
   h.title.text_color(InkC)
   h.title.ellipsize(BatX - 8 - 6)
   build_battery(h.bat, root, BatX, BatY)
+  h.usb = mk_label(root)
+  h.usb.symbol(3); h.usb.text_color(MutedC); h.usb.pos(UsbMarkX, 3)
+  h.usb.hidden(true)
   h.built = true
 
-proc update_header(h: var Header, title: string, eng: Engine, bold = true) =
+proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_host = false) =
   if not h.built: return
   h.title.font(14, bold = bold)
   h.title.text(title)
+  if h.usb_room != usb_host:
+    h.usb_room = usb_host
+    h.title.ellipsize(if usb_host: UsbMarkX - 8 - 6 else: BatX - 8 - 6)
+  h.usb.hidden(not usb_host)
   let s = eng.config.system
   h.bat.cell.hidden(not s.show_battery)
   h.bat.nub.hidden(not s.show_battery)
@@ -1272,7 +1282,7 @@ proc draw*(ui: Ui, eng: Engine) =
     g_built_screen = -1   # force a rebuild when we next return to a retained screen
 
   # The shared title bar (every retained screen that has one built it).
-  update_header(g_header, header_title(ui, eng), eng)
+  update_header(g_header, header_title(ui, eng), eng, usb_host = ui.usb_gear)
 
   when not (defined(pico) or defined(sim_host)):
     # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.

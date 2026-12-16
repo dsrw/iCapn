@@ -226,11 +226,6 @@ proc note_item(label: string, value = ""): MenuItem =
 
 proc chan_str(c: MidiChannel): string = $int(c)
 
-proc usb_role_str*(r: UsbRole): string =
-  case r
-  of UR_COMPUTER: "computer"
-  of UR_GEAR: "gear"
-
 proc log_midi_str*(l: LogMidi): string =
   case l
   of LM_IN: "received"
@@ -433,7 +428,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     let s = cfg.system
     # What USB connects to (USB-HOST.md): chosen at power-on, so a change
     # waits for a restart; in gear mode, the device and the way back.
-    result.add value_item(AC_MIDI_USB_ROLE, "USB connects to", usb_role_str(s.usb_role))
+    result.add toggle_item(AC_MIDI_USB_ROLE, "USB host mode", s.usb_role == UR_GEAR)
     let running = if self.usb_gear: UR_GEAR else: UR_COMPUTER
     if s.usb_role != running:
       result.add note_item("Takes effect on restart")
@@ -443,7 +438,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
                                     elif self.gear_name.len == 0: "..."
                                     elif not self.gear_midi: self.gear_name & " (not MIDI)"
                                     else: self.gear_name))
-      result.add note_item("Computer", "hold 1 at power-on")
+      result.add note_item("Off", "hold 1 at power-on")
     result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
     result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
     result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)

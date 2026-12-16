@@ -804,3 +804,9 @@ toe (11) and the boot message (31).
      now, the menus, core1's notice), test_connect (SETTINGS has 10),
      test_connect_editor (the row), `sim/usb_role_selftest.mjs` (power-on
      to power-on on the emulator, flash writes on).
+   - Later the same day: the menu row is a toggle, "USB host mode" (on is
+     gear; the editor's a checkbox, SETTINGS 10 still 0/1), the power-on
+     notice says "USB host mode / Off: hold 1 at power-on" for 3 s, and a
+     USB mark stays in the title bar left of the battery while it's on.
+     In gear mode USB-to-USB thru is off (it sent the device its own MIDI
+     back). First run on hardware: a stock STD10 drove a Pocket Master.

@@ -15,9 +15,10 @@ from ./rules/knob_edit import EditBlinkMs
 const
   BRIGHTNESS_POPUP_MS = 1200'u32
     ## How long the "Brightness: N%" overlay stays up after a change.
-  GearModeNotice* = "USB: gear mode\nComputer: hold 1 at power-on"
-    ## Over the home screen as a pedal in gear mode starts (USB-HOST.md).
-  GearNoticeMs = 8000'u32
+  GearModeNotice* = "USB host mode\nOff: hold 1 at power-on"
+    ## Over the home screen as a pedal in gear mode starts (USB-HOST.md), for
+    ## a moment: the USB mark in the title bar stays.
+  GearNoticeMs = 3000'u32
   GearNameNoticeMs = 3000'u32   ## a device attached: its name
   CONFIG_CHECK_MS = 50'u32
     ## Fallback cadence for noticing a config change that no input caused.

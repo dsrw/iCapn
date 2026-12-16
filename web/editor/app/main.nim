@@ -2299,13 +2299,16 @@ proc pedal_setting(r: PedalSettingRow): VNode =
   let key = r.key
   let v = pedal_settings{key}
   if r.check:
-    return buildHtml(label(class = "field")):
-      input(`type` = "checkbox", checked = v.get_bool(false)):
-        proc onchange(ev: Event, n: VNode) =
-          let x = ev.checked_of
-          pedal_settings[key] = %x
-          pedal.write_setting(cstring(key), ord(x))
-      text r.label
+    return buildHtml(tdiv):
+      label(class = "field"):
+        input(`type` = "checkbox", checked = v.get_bool(false)):
+          proc onchange(ev: Event, n: VNode) =
+            let x = ev.checked_of
+            pedal_settings[key] = %x
+            pedal.write_setting(cstring(key), ord(x))
+            redraw()
+        text r.label
+      if r.note != "": hint(r.note)
   if r.choices.len > 0:
     var opts: seq[(string, string)]
     for k, c in r.choices: opts.add ($k, c)

@@ -338,9 +338,9 @@ suite "the pedal's own settings":
                                "din": false, "radio": false}""")
     check keys(pedal_setting_rows(bare)) == @["brightness", "thru_usb", "usb_role"]
     check keys(pedal_setting_rows(parse_json("""{"battery_adc": -1}"""))) == @["thru_usb", "usb_role"]   # not yet probed: unwired
-  test "what USB connects to: a choice, by number, with when it takes effect":
+  test "USB host mode: on or off, with when it takes effect":
     let r = pedal_setting_rows(parse_json("{}"))[^1]
-    check r.key == "usb_role" and r.choices == @["Computer", "Gear"] and not r.check
+    check r.key == "usb_role" and r.label == "USB host mode" and r.check and r.choices.len == 0
     check "power-on" in r.note and "switch 1" in r.note
 
 suite "kept in step: both sides changed it":

@@ -51,6 +51,20 @@ function noticeShown(core) {
   }
   return n > 4000;
 }
+// The USB host mark in the title bar, left of the battery (render.nim's UsbMarkX):
+// pixels there unlike the bar's own grey.
+function usbMark(core) {
+  const fb = core.lcdDev.fb, px = (x, y) => (y * 240 + x) * 4;
+  const g = px(150, 4);
+  let n = 0;
+  for (let y = 3; y < 19; y++) {
+    for (let x = 182; x < 204; x++) {
+      const o = px(x, y);
+      if (Math.abs(fb[o] - fb[g]) + Math.abs(fb[o + 1] - fb[g + 1]) + Math.abs(fb[o + 2] - fb[g + 2]) > 60) n++;
+    }
+  }
+  return n > 20;
+}
 const snap = (core, name) => { if (PNG) writeFileSync(join(PNG, name + '.png'), core.lcdDev.toPNG()); };
 
 // A request the pedal answers within `ms` emulated, or null.
@@ -69,7 +83,8 @@ async function answered(core, req, ms = 600) {
 const a = powerOn(null, [5]);
 run(a, 2500);
 snap(a, 'gear-boot');
-check('6 held at power-on: the screen says gear mode', noticeShown(a));
+check('6 held at power-on: the screen says host mode', noticeShown(a));
+check('...and the USB mark is in the title bar', usbMark(a));
 check('...and the editor gets no answer', (await answered(a, a.link.readInfo())) === null);
 a.takeMidi();
 a.switchUp(5);
@@ -79,6 +94,7 @@ a.switchDown(1); run(a, 100); a.switchUp(1); run(a, 200);
 check('...the others play as ever (MIDI to the gear)', a.takeMidi().length > 0);
 run(a, 8000);
 check('...the notice goes after a while', !noticeShown(a));
+check('...the USB mark stays', usbMark(a));
 check('nothing unmodelled reached (no USB host started in the simulator)', a.unsupported === 0, `${a.unsupported}`);
 
 // ---- the next power-on, nothing held: still gear -----------------------------------
@@ -91,16 +107,17 @@ check('...still no answer', (await answered(b, b.link.readInfo())) === null);
 const c = powerOn(b, [0]);
 run(c, 2500);
 snap(c, 'computer-boot');
-check('1 held at power-on: no gear notice', !noticeShown(c));
+check('1 held at power-on: no host notice', !noticeShown(c));
+check('...and no USB mark', !usbMark(c));
 const info = await answered(c, c.link.readInfo(), 2000);
 check('...the editor is answered', info !== null && !(info instanceof Error), String(info?.message ?? ''));
 c.switchUp(0); run(c, 300);
 const s1 = await answered(c, c.link.readSettings(), 2000);
-check('...the setting reads computer (0)', s1?.usb_role === 0, JSON.stringify(s1));
+check('...the setting reads host mode off', s1?.usb_role === false, JSON.stringify(s1));
 const w = await answered(c, c.link.writeSettings({ usb_role: 1 }), 2000);
 check('the setting written over SysEx', w !== null && !(w instanceof Error));
 const s2 = await answered(c, c.link.readSettings(), 2000);
-check('...reads gear (1)', s2?.usb_role === 1, JSON.stringify(s2));
+check('...reads host mode on', s2?.usb_role === true, JSON.stringify(s2));
 check('...but nothing changes till it restarts: still answered',
       (await answered(c, c.link.readInfo(), 2000)) !== null);
 // On the pedal's menus: MIDI, "Restart now" (offered: the setting isn't what it runs).

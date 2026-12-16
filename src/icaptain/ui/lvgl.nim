@@ -99,6 +99,7 @@ const
   LV_SYMBOL_DOWN* = "\xEF\x81\xB8"
   LV_SYMBOL_SETTINGS* = "\xEF\x80\x93"
   LV_SYMBOL_CHARGE* = "\xEF\x83\xA7"
+  LV_SYMBOL_USB* = "\xEF\x8A\x87"
   LV_SYMBOL_NEW_LINE* = "\xEF\xA2\xA2"
 
 # --- fonts ------------------------------------------------------------------------

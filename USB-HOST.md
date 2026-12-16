@@ -14,9 +14,9 @@ until it restarts:
 
 ## Choosing it
 
-- **The setting**: MIDI, "USB connects to: computer / gear" on the pedal's
-  menus, and "USB connects to: Computer / Gear" in the editor's Pedal
-  settings (a pedal's own setting, `usb_role`, number 10 in SETTINGS frames:
+- **The setting**: MIDI, "USB host mode" (a toggle) on the pedal's menus, and
+  "USB host mode" (a checkbox) in the editor's Pedal settings: on is gear,
+  off a computer (a pedal's own setting, `usb_role`, number 10 in SETTINGS frames:
   SYSEX.md). A change takes effect when the pedal next starts: the MIDI menu
   then says "Takes effect on restart" and offers **Restart now** (the config
   is saved first). An uploaded rig never changes it.
@@ -38,10 +38,10 @@ until it restarts:
 
 ## In gear mode
 
-- The screen says so as it starts ("USB: gear mode / Computer: hold 1 at
-  power-on", for 8 s over the home screen), and the log has "USB: gear
-  mode" (with "switch 6: gear" or "switch 1: computer" when a held switch
-  chose it).
+- The screen says so as it starts ("USB host mode / Off: hold 1 at
+  power-on", for 3 s over the home screen), and a USB mark stays in the
+  title bar, left of the battery. The log has "USB host mode" (with
+  "switch 6: host on" or "switch 1: host off" when a held switch chose it).
 - A device attached logs "gear attached" and shows its name (its USB product
   string, else `USB vid:pid`) over the home screen for 3 s; MIDI shows
   "Gear: <name>" (or "none", or "(not MIDI)"), and "Computer: hold 1 at

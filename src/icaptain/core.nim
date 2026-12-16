@@ -111,12 +111,12 @@ proc text*(e: LogEntry): string =
     else: "rules out of date"
   of EV_USB:
     case e.data2
-    of ord(UE_GEAR_MODE): "USB: gear mode"
+    of ord(UE_GEAR_MODE): "USB host mode"
     of ord(UE_ATTACHED): "gear attached"
     of ord(UE_DETACHED): "gear detached"
     of ord(UE_NOT_MIDI): "gear: no MIDI"
-    of ord(UE_SET_COMPUTER): "switch 1: computer"
-    else: "switch 6: gear"
+    of ord(UE_SET_COMPUTER): "switch 1: host off"
+    else: "switch 6: host on"
   of EV_MIDI_OUT, EV_MIDI_IN: e.msg.short_token
 
 proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =

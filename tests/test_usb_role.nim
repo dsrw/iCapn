@@ -145,15 +145,13 @@ suite "what USB connects to: the pedal's menus (core1)":
     var ui = Ui.init()
     ui.push(SC_MIDI)
     let its = ui.items(cfg)
-    check its[0].act == AC_MIDI_USB_ROLE and its[0].value == "computer"
+    check its[0].act == AC_MIDI_USB_ROLE and its[0].label == "USB host mode" and not its[0].toggle_on
     check AC_MIDI_RESTART notin its.map_it(it.act)
     ui.sel = 0
-    ui.click(cfg)
-    ui.rotate(cfg, 1)
-    ui.click(cfg)
+    ui.click(cfg)                                     # a toggle: one click
     check cfg.system.usb_role == UR_GEAR
     let after = ui.items(cfg)
-    check after[0].value == "gear" and after[1].label == "Takes effect on restart"
+    check after[0].toggle_on and after[1].label == "Takes effect on restart"
     check after[2].act == AC_MIDI_RESTART
     ui.sel = 2
     ui.click(cfg)
@@ -167,7 +165,8 @@ suite "what USB connects to: the pedal's menus (core1)":
     ui.push(SC_MIDI)
     var its = ui.items(cfg)
     check its[1].label == "Gear" and its[1].value == "none"
-    check its[2].label == "Computer" and its[2].value == "hold 1 at power-on"
+    check its[0].toggle_on
+    check its[2].label == "Off" and its[2].value == "hold 1 at power-on"
     ui.gear_on = true; ui.gear_midi = true; ui.gear_name = "Pocket Master"
     its = ui.items(cfg)
     check its[1].value == "Pocket Master"

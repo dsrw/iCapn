@@ -199,9 +199,6 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
       if dir > 0: (if s.unlit_level < 0: 0 else: step_level(s.unlit_level, dir, lo = 0))
       elif s.unlit_level <= 0: -1
       else: step_level(s.unlit_level, dir, lo = 0)
-  of AC_MIDI_USB_ROLE:
-    let n = ord(high(UsbRole)) + 1
-    cfg.system.usb_role = UsbRole((ord(cfg.system.usb_role) + dir + n) mod n)
   of AC_DISP_STATUS:
     let n = ord(high(StatusShow)) + 1
     cfg.system.status = StatusShow((ord(cfg.system.status) + dir + n) mod n)
@@ -301,6 +298,8 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.stack.add NavEntry(screen: SC_SYSTEM, sel: 0)
     self.skip_leading_notes(cfg)   # About note sits at the top; land on first real row
   of AC_MIDI_THRU_USB: cfg.system.thru_usb = not cfg.system.thru_usb
+  of AC_MIDI_USB_ROLE:
+    cfg.system.usb_role = if cfg.system.usb_role == UR_GEAR: UR_COMPUTER else: UR_GEAR
   of AC_MIDI_THRU_DIN: cfg.system.thru_din = not cfg.system.thru_din
   of AC_MIDI_RADIO: cfg.system.radio_on = not cfg.system.radio_on
   of AC_MIDI_RESTART: self.restart_asked = true    # (ui_core: CMD_RESTART, after the config)
@@ -372,7 +371,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_LIT, AC_SW_UNLIT,
      AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_DISP_UNLIT, AC_SYS_ENC_USE,
-     AC_DISP_LOG, AC_DISP_STATUS, AC_MIDI_USB_ROLE:
+     AC_DISP_LOG, AC_DISP_STATUS:
     self.editing = true  # enter value-edit
     if it.act == AC_SW_MODE: self.mode_before = cfg.switches[self.edit_index].send_mode
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items

@@ -39,7 +39,7 @@ const KINDS = { switch: 1, encoder: 2, expression: 3, push: 4 };
 // The pedal's own settings by number (src/icaptain/rig.nim), named by their system.json keys.
 const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_battery',
   'battery_charging', 'radio_on', 'radio_id', 'thru_usb', 'thru_din', 'usb_role'];
-const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din']);
+const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din', 'usb_role']);
 const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too large', 'no upload',
   'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way', 'busy in its menus'];
 export const SE_ORDER = 3;           // NAK: DATA at the wrong offset; its value is the one the pedal wants

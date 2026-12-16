@@ -89,10 +89,12 @@ proc text_width*(s: string, px: int, bold = false): int =
 
 proc set_symbol*(o: LvObj, which: int) =
   ## A built-in LVGL symbol: 0 = settings gear (enter setup), 1 = back/return
-  ## (NEW_LINE: the hooked arrow, closest to the prototype's curl), 2 = charging.
+  ## (NEW_LINE: the hooked arrow, closest to the prototype's curl), 2 = charging,
+  ## 3 = USB.
   let sym = case which
     of 0: LV_SYMBOL_SETTINGS
     of 2: LV_SYMBOL_CHARGE
+    of 3: LV_SYMBOL_USB
     else: LV_SYMBOL_NEW_LINE
   lv_label_set_text(o, sym.cstring)
 
