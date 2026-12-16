@@ -14,7 +14,8 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
 - `sim/connect_selftest.mjs` runs the two end to end on a fake Web MIDI wired
   to a simulated pedal, on both engines. It covers connecting, every sync
   case, uploading, the stream, editing mode, unplugging and plugging back in,
-  and the lease.
+  the lease, and Disconnect while it's looking for the pedal again (it stays
+  let go); after each letting go, nothing of the pedal code is left running.
 - `sim/editor_connect_selftest.mjs` runs the editor itself in headless Chrome
   with a fake Web MIDI piped to a second simulated pedal on the page: Connect,
   a new pedal taking the rig, an edit going over, a press on the pedal opening

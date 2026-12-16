@@ -15,6 +15,7 @@
 //   await link.press(0); await link.release(0); link.turn(-2); link.push(true); link.move(0, 0.5)
 //   await link.readSettings() / writeSettings({ brightness: 40 })
 //   await link.upload({ program, config })
+//   link.close()                   done with it: nothing more sent, everything waiting stops
 //
 // Requests resolve with the pedal's answer; a NAK rejects with a PedalError.
 // Replies are matched by sequence number, so requests may overlap.
@@ -41,6 +42,9 @@ export const SE_ORDER = 3;           // NAK: DATA at the wrong offset; its value
 export const SE_CHECK = 10;          // NAK: the frame's check didn't match; send it again
 export const SE_BUSY = 11;           // NAK: someone's using its menus; send the upload again once they're done
 const LOST = "The pedal didn't get that. Check the cable.";
+const CLOSED = 'The connection to the pedal was closed.';
+// What a request (or DATA) waiting on a link that's closed fails with.
+const closedError = () => Object.assign(new Error(CLOSED), { lost: true, closed: true });
 
 // ---- encodings ----------------------------------------------------------------
 let crcTable = null;
@@ -209,6 +213,8 @@ export class PedalLink {
     this._waiting = new Map();    // seq -> [{resolve, reject, timer}] (oldest first)
     this._eventSeq = -1;
     this._keepAlive = null;
+    this._closed = false;
+    this._sending = new Set();    // sendData's in progress: each one's end(err)
     this.onEvent = null;
     this.onMirror = null;         // MIRROR_TEST's MIRROR frames (seq 0, MIRROR.md): (body, frame) => {}
     this.onMirrorStream = null;   // the mirror's stream (MIRROR.md): ({epoch, offset, data}) => {}
@@ -217,6 +223,25 @@ export class PedalLink {
 
   // Waiting for answers, or subscribed: the transport should be read.
   get busy() { return this._waiting.size > 0 || !!this.onEvent || !!this.onMirror || !!this.onMirrorStream; }
+
+  // Done with this link (its pedal unplugged, let go, or found again over
+  // another): nothing more is sent through it, and what's waiting stops at
+  // once (requests and sendData fail, `closed` and `lost` set) rather than
+  // carrying on sending again and timing out by itself. The link owns every
+  // timer it starts; this stops them all.
+  close() {
+    if (this._closed) return;
+    this._closed = true;
+    clearInterval(this._keepAlive);
+    this._keepAlive = null;
+    this.onEvent = this.onMirror = this.onMirrorStream = null;
+    for (const end of [...this._sending]) end(closedError());
+    const waiting = [...this._waiting.values()].flat();
+    this._waiting.clear();
+    for (const w of waiting) { clearTimeout(w.timer); w.reject(closedError()); }
+  }
+
+  _out(bytes) { if (!this._closed) this._send(bytes); }
 
   // A whole message from the pedal. True if it was ours (taken), else false.
   receive(msg) {
@@ -268,6 +293,7 @@ export class PedalLink {
   }
   _await(seq) {
     return new Promise((resolve, reject) => {
+      if (this._closed) return reject(closedError());
       const w = { resolve, reject, timer: null };
       if (!this._waiting.has(seq)) this._waiting.set(seq, []);
       this._waiting.get(seq).push(w);
@@ -288,9 +314,10 @@ export class PedalLink {
     const bytes = frame(cmd, seq, body);
     for (let k = 1; ; k++) {
       const p = this._await(seq);
-      this._send(bytes);
+      this._out(bytes);
       let r;
       try { r = await p; } catch (e) {
+        if (e.closed) throw e;
         if (k >= this.tries) { const err = new Error(LOST); err.lost = true; throw err; }
         continue;
       }
@@ -442,6 +469,7 @@ export class PedalLink {
   // fails as lost; a NAK of another kind fails it with a PedalError.
   // `onProgress(has, total)` on every step. Resolves {frames, resent, acks}:
   // DATA frames sent, how many of them again, and the ACKs that moved it on.
+  // close() ends it at once (failed, `closed`).
   sendData(bytes, { chunk = CHUNK, window = 1, onProgress = null, tries = this.tries, timeoutMs = this.timeoutMs } = {}) {
     const total = bytes.length;
     return new Promise((resolve, reject) => {
@@ -451,6 +479,7 @@ export class PedalLink {
       const end = (err) => {
         if (done) return;
         done = true;
+        this._sending.delete(end);
         clearTimeout(timer);
         for (const stop of flight.values()) stop();
         flight.clear();
@@ -493,11 +522,13 @@ export class PedalLink {
           if (off < sentTo) resent++;
           next = off + n;
           sentTo = Math.max(sentTo, next);
-          this._send(frame(CMD.DATA, seq, [...num(off, 3), ...pack7(bytes.subarray(off, off + n))]));
+          this._out(frame(CMD.DATA, seq, [...num(off, 3), ...pack7(bytes.subarray(off, off + n))]));
         }
         arm();
       };
+      if (this._closed) return end(closedError());
       if (!total) return end();
+      this._sending.add(end);
       send();
     });
   }
@@ -517,7 +548,7 @@ export class PedalLink {
     if (program?.length) add(TARGET_RULES, program);
     if (!frames.length) return Promise.resolve({ ok: true, replies: [] });
     const waits = frames.map((f) => this._await(f[5]));
-    this._send(frames.flat());
+    this._out(frames.flat());
     return Promise.all(waits).then((replies) => ({ ok: replies.every((r) => r.cmd === CMD.ACK), replies,
       busy: replies.some((r) => r.cmd === CMD.NAK && r.body[0] === SE_BUSY) }));
   }

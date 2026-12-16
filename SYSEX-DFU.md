@@ -243,6 +243,14 @@ stopped answering. Was it unplugged? It still runs the firmware it had";
 plugged back in, it's found again and can be updated. CRC and other refusals
 say what happened, and that it still runs the firmware it had.
 
+An update that stops leaves nothing running: the pedal lost (its port gone)
+or let go (Disconnect, mid-send or while it restarts) closes the link it was
+on (`PedalLink.close()`), which ends its DATA and every request waiting there
+at once, so no frame is sent again after it, even when the pedal is back on
+the same port a moment later. Let go, the update says so ("the pedal was
+disconnected") and the editor stops looking for the pedal. Refused or timed out
+on a connected pedal, its keep-alive starts again.
+
 To time a real update: the browser's console gets a line every 10% (bytes,
 seconds, KB/s), one when it's all sent ("firmware sent, 667 KB in … s (… KB/s):
 668 DATA frames of 1024 B, 4 in flight, 0 sent again"), and one when the
@@ -297,7 +305,10 @@ each. Not done: measure first.
   firmware that isn't what BEGIN said, and one for the wrong slot, refused with
   the old one still running; the cable pulled at 40%, the old firmware running,
   found again and updated; a new firmware that hangs at start, restarted by the
-  watchdog three times, then back on the old one, and a good one going in after.
+  watchdog three times, then back on the old one, and a good one going in after;
+  updates that stop (let go part way, the cable pulled and put straight back,
+  refused at BEGIN, gone quiet, let go while it restarts) with nothing of them
+  left running (`sim/timer-watch.mjs`) and no DATA sent after.
   nemu emulates the ROM's flash erase/program (`flashWrites`: the ROM's
   `flash_range_erase`/`flash_range_program` entries patched to `BKPT`s that do
   the work) and the watchdog's restart (timer or trigger: everything restarts

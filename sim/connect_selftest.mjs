@@ -7,7 +7,9 @@
 // menus, the pedal's; the pedal's taken back, the same; edited here, this
 // editor's), the stream (a press sent as INPUT comes back as its switch, its
 // light and its MIDI), editing mode, then unplugging and plugging back in
-// (another pedal in its place isn't taken), and letting go.
+// (another pedal in its place isn't taken), and letting go; let go while it's
+// looking for the pedal again, it stays let go. After each letting go, nothing
+// of the editor's pedal code is left running (sim/timer-watch.mjs).
 //   node connect_selftest.mjs                 both engines (the emulator, then the host engine)
 //   ICAP_SIM_ENGINE=host node connect_selftest.mjs     one
 // Needs nim, icaptain-sim.uf2, ../build/nemu.wasm and ../build/host.wasm (web/build.sh).
@@ -20,6 +22,7 @@ import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
 import { readFirmware } from './firmware.mjs';
 import { exitWhenIdle } from './exit-when-idle.mjs';
+import { watchTimers } from './timer-watch.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -38,8 +41,10 @@ const C = {
 };
 const Pedal = require('../web/editor/app/pedal.js');
 
+const timers = watchTimers();
 let failed = 0;
 const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name); };
+const leftOver = (name) => { const t = timers.pending(); check(name, t.length === 0, JSON.stringify(t)); };
 
 // ---- a fake Web MIDI: ports that pipe to a simulated pedal --------------------------
 const PORT = "iCap'n MIDI Controller";
@@ -280,6 +285,7 @@ async function scenario(engine) {
   check('...and left playing, unlocked, unsubscribed', probe.info.mode === 'playing' && !probe.info.locked && !probe.info.subscribed,
         JSON.stringify(probe.info));
   await probe.close();
+  leftOver('...nothing left running');
 }
 
 // The firmware it runs: the editor carries one (the uf2 it boots the
@@ -320,6 +326,7 @@ async function firmware() {
   const h = await Pedal.connect({ env: envFor(access2), IcapLink, leaseS: 0, timeoutMs: 20_000, firmware: other });
   check('the host engine: connects whatever the editor carries', h.state === 'connected' && h.info.firmware.build === '00000000');
   await h.close();
+  leftOver('...let go: nothing left running');
 }
 
 // The lease, in real time: the keep-alive holds it, and a pedal gone quiet
@@ -352,6 +359,32 @@ async function lease(engine) {
   while (pedal.state !== 'connected' && Date.now() - t1 < 8000) await sleep(20);
   check('heard again: connected', pedal.state === 'connected' && states.join() === 'connected,lost,connected', states.join());
   await pedal.close();
+  leftOver('...let go: nothing left running (the keep-alive stopped)');
+  realtime = false;
+}
+
+// Let go while it's looking for the pedal again (plugged back in, not
+// answering yet): it stays let go, even when the pedal answers after.
+async function letGoWhileLooking(engine) {
+  console.log(`-- let go while it looks for the pedal again (${engine})`);
+  cores.clear();
+  const core = boot(engine);
+  realtime = true;
+  const access = fakeAccess();
+  const usb = plugIn(access, core);
+  const states = [];
+  const pedal = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 2, timeoutMs: 400,
+                                      onState: (s) => states.push(s) });
+  usb.unplug();
+  usb.mute(true);
+  usb.replug();                             // (looked for again 300 ms after)
+  await sleep(500);
+  await pedal.close();
+  leftOver('let go while it looks: nothing left running');
+  usb.mute(false);
+  await sleep(2500);                        // (longer than its question would have waited)
+  check('...it stays let go', pedal.state === 'closed' && states.join() === 'connected,lost,closed', states.join());
+  leftOver('...still nothing running');
   realtime = false;
 }
 
@@ -416,6 +449,7 @@ async function badCable(engine) {
   check('a dead cable: "check the cable"', errs.some((m) => /Check the cable/.test(m)), errs.join(' | '));
   usb.noise(null);
   await pedal.close();
+  leftOver('...let go: nothing left running');
   realtime = false;
 }
 
@@ -438,6 +472,7 @@ async function errors() {
   o.to = () => {};
   other.outputs.set(o.id, o);
   check('other MIDI devices aren\'t pedals', await reason({ env: envFor(other) }) === 'not-found');
+  leftOver('connecting that failed: nothing left running');
 }
 
 const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
@@ -447,6 +482,7 @@ try {
   if (engines.includes('nemu')) await firmware();
   await badCable(engines.includes('host') ? 'host' : engines[0]);
   await lease(engines.includes('host') ? 'host' : engines[0]);
+  await letGoWhileLooking(engines.includes('host') ? 'host' : engines[0]);
 } catch (e) {
   failed++;
   console.log('FAIL', e.stack);

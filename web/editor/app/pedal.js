@@ -93,10 +93,13 @@
           return [{
             key: out.name, name: out.name,
             open(onMessage) {
-              inp.onmidimessage = (m) => onMessage(m.data);
+              // (Another connection may have the port since: its handler stays.)
+              const handler = (m) => onMessage(m.data);
+              let closed = false;
+              inp.onmidimessage = handler;
               return {
-                send(bytes) { if (out.state !== 'disconnected') out.send(bytes); },
-                close() { inp.onmidimessage = null; },
+                send(bytes) { if (!closed && out.state !== 'disconnected') out.send(bytes); },
+                close() { closed = true; if (inp.onmidimessage === handler) inp.onmidimessage = null; },
                 gone() { return inp.state === 'disconnected' || out.state === 'disconnected'; },
               };
             },
@@ -177,7 +180,11 @@
       this._ledsPending = false;
       this._missed = 0;
       this._keepAlive = null;
-      this._retry = null;
+      this._retry = null;          // the next look for it again (_scheduleRetry's, the only one)
+      this._finding = false;       // a look in progress
+      this._findAgain = false;     // ...and its ports came back meanwhile
+      this._stopped = false;       // let go (close): never found again
+      this._asking = null;         // the connections a look has open, asking who they are
       transport.onChange((key, state) => this._portChanged(key, state));
       // What the editor calls `link` on the simulator: the same calls, kept
       // across reconnects; subscribe adds a listener to the pedal's one stream.
@@ -243,7 +250,7 @@
       try {
         this.mirror = M.create({ board: this.board?.name ?? '' });
         if (this._image) this._image.data.set(this.mirror.fb());
-        this.mirror.attach(link, this.leaseS).catch((e) => this.onError?.(e));
+        this.mirror.attach(link, this.leaseS).catch((e) => this._err(e));
         this.hasScreen = true;
       } catch (e) {
         this.mirror = null;
@@ -257,11 +264,17 @@
       this.mirror = null;
     }
 
+    // An error to tell of: not one from a link that's been let go (closed).
+    _err(e) { if (!e?.closed) this.onError?.(e); }
+
     // Let the pedal go: back to playing, its screen unlocked, the stream
-    // off; no reconnecting.
+    // off; no reconnecting. An update in progress stops (its link closed).
     async close() {
       this.reconnect = false;
+      this._stopped = true;
       clearTimeout(this._retry);
+      this._retry = null;
+      for (const c of this._asking ?? []) if (c !== this._conn) c.close();
       const l = this._raw;
       if (l && this.connected) {
         try { await l.setMode('playing'); await l.releaseScreen(); await l.unsubscribe(); } catch { /* gone */ }
@@ -410,10 +423,13 @@
         stats.totalMs = Date.now() - t0;
         log(`pedal: firmware update stopped after ${(stats.totalMs / 1000).toFixed(1)} s: ${e.message}`);
         if (e.refused) return no(`${e.message} It still runs the firmware it had.`);
+        if (this._stopped) return no(STOPPED);
         return no('The update stopped: the pedal stopped answering. Was it unplugged? ' +
                   'It still runs the firmware it had; connect it and update again.');
       } finally {
         this._updating = false;
+        // Still connected over the same link (it didn't restart): keep it alive again.
+        if (this.state === 'connected' && this._raw === l && !this._keepAlive) this._startKeepAlive();
       }
     }
 
@@ -430,6 +446,7 @@
       const done = () => (this.state === 'connected' || !want ? { ok: true }
         : { ok: false, error: "The pedal restarted on firmware this editor didn't send." });
       while (Date.now() < end) {
+        if (this._stopped) return { ok: false, error: STOPPED_RESTARTING };
         if (this.state === 'lost') quiet = true;
         if (this._conn !== was && (this.state === 'connected' || this.state === 'firmware')) {
           return this.info.firmware.slot === slot ? done() : this._reverted();     // found again (USB)
@@ -473,30 +490,47 @@
     }
 
     // Open each candidate and ask who it is; keep the one wanted.
+    // Let go meanwhile (close): every one asked stops, none is taken.
     async _find(wanted, only) {
       const found = [];
-      for (const c of this.transport.candidates()) {
-        const conn = this._open(c);
-        try {
-          const info = await conn.link.readInfo();
-          found.push({ c, conn, info });
-          if (wanted && info.uniqueId === wanted) break;
-        } catch { conn.close(); }
+      const asking = this._asking = new Set();     // (close() closes these)
+      try {
+        for (const c of this.transport.candidates()) {
+          if (this._stopped) break;
+          const conn = this._open(c);
+          asking.add(conn);
+          try {
+            const info = await conn.link.readInfo();
+            found.push({ c, conn, info });
+            if (wanted && info.uniqueId === wanted) break;
+          } catch { conn.close(); }
+        }
+      } finally {
+        if (this._asking === asking) this._asking = null;
       }
+      if (this._stopped) { for (const f of found) f.conn.close(); return; }
       const pick = found.find((f) => f.info.uniqueId === wanted) ?? (only ? null : found[0]);
       for (const f of found) if (f !== pick) f.conn.close();
       if (!pick) {
         if (only && found.length) throw fail('not-found', 'not the pedal asked for');
         throw this.transport.candidates().length ? fail('no-answer') : fail('not-found');
       }
-      await this._adopt(pick.conn, pick.info);
+      try {
+        await this._adopt(pick.conn, pick.info);
+      } catch (e) {
+        if (this._conn === pick.conn) this._drop(this.state);  // (half taken up: let it go)
+        else pick.conn.close();
+        throw e;
+      }
     }
 
     _open(candidate) {
       let link = null;
       const conn = candidate.open((data) => link && link.receive(data));
       link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs, tries: this.tries });
-      return { key: candidate.key, link, send: (b) => conn.send(b), close: () => conn.close(), gone: () => conn.gone?.() };
+      // Closing it closes its link too: whatever was waiting on it stops, nothing more is sent.
+      return { key: candidate.key, link, send: (b) => conn.send(b), close: () => { link.close(); conn.close(); },
+               gone: () => conn.gone?.() };
     }
 
     // Does it run the firmware the editor carries? A build of '00000000' isn't
@@ -527,6 +561,7 @@
         return;
       }
       try { this.board = await conn.link.readBoard(); } catch { this.board = null; }
+      if (this._raw !== conn.link) throw new Error('the pedal was let go');   // (closed meanwhile)
       this.leds = new Array(this.board?.switches?.length ?? 10).fill('#000000');
       this._midiOut = [];
       this._startMirror(conn.link);
@@ -537,11 +572,16 @@
       conn.link._keepAlive = null;
       if (this._mode !== 'playing') await conn.link.setMode(this._mode);
       if (this._screen) await conn.link.showScreen(this._screen);
-      this._missed = 0;
-      clearInterval(this._keepAlive);
-      if (this.leaseS > 0) this._keepAlive = setInterval(() => this._alive(), this.leaseS * 1000 / 3);
+      if (this._raw !== conn.link) throw new Error('the pedal was let go');
+      this._startKeepAlive();
       this.state = 'connected';
       this.onState?.('connected', this);
+    }
+
+    _startKeepAlive() {
+      this._missed = 0;
+      clearInterval(this._keepAlive);
+      this._keepAlive = this.leaseS > 0 ? setInterval(() => this._alive(), this.leaseS * 1000 / 3) : null;
     }
 
     async _alive() {
@@ -560,7 +600,7 @@
       this._stopMirror();
       clearInterval(this._keepAlive);
       this._keepAlive = null;
-      if (this._raw) { this._raw.onEvent = null; clearInterval(this._raw._keepAlive); }
+      this._raw?.close();          // what's waiting on it stops: requests, an update's DATA
       this._conn?.close();
       this._conn = null;
       this._raw = null;
@@ -582,13 +622,19 @@
     }
 
     // Look for the same pedal again: soon after its ports come back, and every
-    // few seconds while it's gone (a radio link has no ports to watch).
+    // few seconds while it's gone (a radio link has no ports to watch). One
+    // look at a time: ports that come back during one look again after it.
     _scheduleRetry(ms) {
       clearTimeout(this._retry);
       this._retry = setTimeout(async () => {
+        this._retry = null;
         if (this.state !== 'lost' || !this.reconnect) return;
+        if (this._finding) { this._findAgain = true; return; }
+        this._finding = true;
+        this._findAgain = false;
         try { await this._find(this.uniqueId, true); } catch { /* not yet */ }
-        if (this.state === 'lost' && this.reconnect) this._scheduleRetry(3000);
+        this._finding = false;
+        if (this.state === 'lost' && this.reconnect) this._scheduleRetry(this._findAgain ? 300 : 3000);
       }, ms);
     }
 
@@ -640,7 +686,7 @@
             clearInterval(l._keepAlive);
             l._keepAlive = null;
           } while (this._resyncAgain);
-        } catch (e) { this.onError(e); }
+        } catch (e) { this._err(e); }
         this._resyncing = false;
       }, 50);
     }
@@ -652,7 +698,7 @@
       const l = this._raw;
       this._inputs = (this._inputs ?? Promise.resolve())
         .then(() => (l === this._raw ? fn(l) : undefined))
-        .catch((e) => this.onError(e));
+        .catch((e) => this._err(e));
     }
 
     _call(fn) {
@@ -660,6 +706,9 @@
       return fn(this._raw);
     }
   }
+
+  const STOPPED = 'The update stopped: the pedal was disconnected. It still runs the firmware it had; connect it and update again.';
+  const STOPPED_RESTARTING = 'The pedal was disconnected while it restarted with the new firmware: connect it again to see how it went.';
 
   // NAK codes (SYSEX.md) as they apply to a firmware.
   const UPDATE_REFUSED = {

@@ -140,7 +140,10 @@ The node tools and selftests end with `exitWhenIdle(code)` (`exit-when-idle.mjs`
 not `process.exit()`: after a run of the emulator, `process.exit()` can hang for
 good (a V8 background compile waits for a garbage collection the exiting main
 thread never does). A tool that leaves a timer or a handle behind is told so,
-and fails, 5 s after its end.
+and fails, 5 s after its end. `timer-watch.mjs` is the closer look: the timers
+the editor's pedal code (`pedal.js`, `pedal-link.mjs`) has running, with where
+each was made; `dfu_selftest` and `connect_selftest` check that none is left
+after an update or a connection stops or is let go.
 
 ## Driving it from Claude (MCP server)
 

@@ -14,6 +14,10 @@
 //     plugged back in it's found and the update goes through;
 //   - a new firmware that hangs at start: the watchdog restarts it, and after
 //     its three trial boots the bootloader goes back to the one before.
+//   - an update that stops (let go part way, the cable pulled and put straight
+//     back, a refused BEGIN, a pedal gone quiet, let go while it restarts):
+//     nothing of it left running (no timer: sim/timer-watch.mjs), nothing more
+//     sent, and a pedal that was connected keeps its keep-alive.
 //   - from the firmware before (`../build/old-firmware.uf2`, made by
 //     sim/old_firmware.sh, or ICAP_OLD_UF2): a pedal on SysEx protocol 6
 //     (256-byte DATA, one at a time) updated by this editor, which sends to it
@@ -33,6 +37,7 @@ import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
 import { readFirmware, metaRecord, SLOT_OFFSETS, META_OFFSET, crc32 } from './firmware.mjs';
 import { exitWhenIdle } from './exit-when-idle.mjs';
+import { watchTimers } from './timer-watch.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -40,6 +45,7 @@ const Pedal = require('../web/editor/app/pedal.js');
 const UF2 = readFileSync(join(HERE, 'icaptain-sim.uf2'));
 const carried = readFirmware(UF2);
 
+const timers = watchTimers();
 let failed = 0;
 const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name); };
 
@@ -51,22 +57,27 @@ class FakePort {
 }
 let portCount = 0;
 const fakeAccess = () => ({ inputs: new Map(), outputs: new Map(), onstatechange: null });
+// `data`: the DATA frames the editor sent down it (while plugged in);
+// `mute(true)`: the bytes lost both ways, the ports still there (gone quiet).
 function plugIn(access, core) {
   const n = portCount++;
   const inp = new FakePort('input', PORT, n), out = new FakePort('output', PORT, n);
+  let muted = false;
+  const usb = { data: 0 };
   out.to = (bytes) => {
     for (let i = 0; i < bytes.length;) {
       let j = bytes.indexOf(0xf7, i);
       j = j < 0 ? bytes.length : j + 1;
-      core.sendMidi(bytes.slice(i, j));
+      if (bytes[i + 4] === IcapLink.CMD.DATA) usb.data++;
+      if (!muted) core.sendMidi(bytes.slice(i, j));
       i = j;
     }
   };
-  core._reply = (m) => { if (inp.state === 'connected') inp.onmidimessage?.({ data: Uint8Array.from(m) }); };
+  core._reply = (m) => { if (inp.state === 'connected' && !muted) inp.onmidimessage?.({ data: Uint8Array.from(m) }); };
   const set = (state) => { for (const p of [inp, out]) { p.state = state; access.onstatechange?.({ port: p }); } };
   access.inputs.set(inp.id, inp);
   access.outputs.set(out.id, out);
-  return { unplug: () => set('disconnected'), replug: () => set('connected') };
+  return Object.assign(usb, { unplug: () => set('disconnected'), replug: () => set('connected'), mute: (m) => { muted = m; } });
 }
 const envFor = (access) => ({ navigator: { requestMIDIAccess: async () => access }, isSecureContext: true });
 
@@ -77,6 +88,7 @@ let core = null, pumping = true;
   if (pumping) setTimeout(pump, 0);
 })();
 const tick = () => new Promise((r) => setImmediate(r));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function waitNs(ms) { const end = core.clock.nanos + ms * 1e6; while (core.clock.nanos < end) await tick(); }
 
 // A pedal flashed with the image, on an older build: slot A's build id changed.
@@ -101,9 +113,12 @@ function findTag(f, from, to) {
 const flashRecord = () => metaRecord(core._flash());
 const quiet = () => {};
 
-async function connect(access) {
-  return Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 3000, firmware: carried });
+async function connect(access, opts = {}) {
+  return Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 3000, firmware: carried, ...opts });
 }
+
+// Nothing of the editor's pedal code left running (sim/timer-watch.mjs).
+const leftOver = (name) => { const t = timers.pending(); check(name, t.length === 0, JSON.stringify(t)); };
 
 // An update, timed: emulated from its first progress to its last (sending), and
 // to it found again (all); the editor's own log line kept.
@@ -179,6 +194,7 @@ async function refused() {
   check('an image linked for the other slot: refused', !wrong.ok && /other slot/.test(wrong.error), JSON.stringify(wrong));
   check('...still running the old one', core.resets === 0 && flashRecord().active === 0);
   await p.close();
+  leftOver('...and let go: nothing left running');
 }
 
 async function pulled() {
@@ -202,6 +218,105 @@ async function pulled() {
   check('...and updated then', again.ok && p.state === 'connected' && p.info.firmware.build === carried.build,
         JSON.stringify(again));
   await p.close();
+  leftOver('...and let go: nothing left running');
+}
+
+// A pedal on this build (the one the editor carries): connected.
+function freshPedal() {
+  const c = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: true }, 'nemu');
+  c.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  return c;
+}
+
+// An update that stops, each way it can: it says so, and nothing of it
+// carries on: no timer, no more DATA down the cable (in a browser, a stray
+// frame would land on the pedal once it's back, or on the next connection).
+async function stops() {
+  console.log('-- an update that stops: nothing left behind');
+  let access, usb, p, r, at = 0;
+
+  // Let go part way (Disconnect while it updates).
+  core = oldPedal();
+  access = fakeAccess();
+  usb = plugIn(access, core);
+  p = await connect(access);
+  let closing = null;
+  const pending = p.update({ log: quiet, onProgress: (a, b) => {
+    if (!closing && a > b * 0.3) { at = usb.data; closing = p.close(); }
+  } });
+  while (!closing) await tick();
+  await closing;
+  leftOver('let go part way: nothing of the update left running');
+  const t0 = Date.now();
+  r = await pending;
+  check('...it stops then, and says so', !r.ok && /disconnected/.test(r.error) && p.state === 'closed' && Date.now() - t0 < 1000,
+        JSON.stringify({ r, state: p.state, ms: Date.now() - t0 }));
+  await sleep(4000);                         // (longer than a frame waits for its answer)
+  check('...and nothing more sent', usb.data === at, `${usb.data - at} DATA frames after`);
+
+  // The cable pulled and put straight back: found again, and the update that
+  // stopped sends nothing more (its frames would land on the pedal, back).
+  core = oldPedal();
+  access = fakeAccess();
+  usb = plugIn(access, core);
+  p = await connect(access);
+  let cut = false;
+  r = await p.update({ log: quiet, onProgress: (a, b) => {
+    if (!cut && a > b * 0.4) { cut = true; usb.unplug(); at = usb.data; setTimeout(() => usb.replug(), 20); }
+  } });
+  check('pulled and put straight back: the update stops, and says so', !r.ok && /unplugged/.test(r.error), JSON.stringify(r));
+  for (let t = Date.now(); p.state !== 'firmware' && Date.now() - t < 10_000;) await sleep(20);
+  check('...found again', p.state === 'firmware', p.state);
+  leftOver('...nothing left running');
+  await sleep(4000);
+  check('...and nothing more sent', usb.data === at, `${usb.data - at} DATA frames after`);
+  await p.close();
+  leftOver('...and let go: nothing left running');
+
+  // Refused at BEGIN (too big for the slot), on a connected pedal: it stays
+  // connected, its keep-alive going again.
+  core = freshPedal();
+  access = fakeAccess();
+  usb = plugIn(access, core);
+  p = await connect(access, { leaseS: 30 });
+  check('a connected pedal', p.state === 'connected' && !!p._keepAlive, p.state);
+  r = await p.update({ log: quiet, image: new Uint8Array(8 << 20) });
+  check('refused at BEGIN: says so', !r.ok && /too big/.test(r.error) && usb.data === 0, JSON.stringify({ r, data: usb.data }));
+  check('...still connected, its keep-alive going again', p.state === 'connected' && !!p._keepAlive);
+  await p.close();
+  leftOver('...and let go: nothing left running');
+
+  // Gone quiet part way (a radio link out of range: the ports still there).
+  core = oldPedal();
+  access = fakeAccess();
+  usb = plugIn(access, core);
+  p = await connect(access, { timeoutMs: 500 });
+  let muted = false;
+  r = await p.update({ log: quiet, onProgress: (a, b) => { if (!muted && a > b * 0.4) { muted = true; usb.mute(true); } } });
+  check('gone quiet part way: the update stops, and says so', !r.ok && /stopped answering/.test(r.error) && p.state === 'firmware',
+        JSON.stringify({ r, state: p.state }));
+  leftOver('...nothing left running');
+  at = usb.data;
+  await sleep(1500);
+  check('...and nothing more sent', usb.data === at, `${usb.data - at} DATA frames after`);
+  usb.mute(false);
+  await p.close();
+  leftOver('...and let go: nothing left running');
+
+  // Let go while it restarts into the new firmware (after COMMIT).
+  core = oldPedal();
+  access = fakeAccess();
+  usb = plugIn(access, core);
+  p = await connect(access);
+  const resets = core.resets;
+  const restarting = p.update({ log: quiet, timeoutMs: 20_000 });
+  while (core.resets === resets) await tick();
+  await p.close();
+  leftOver('let go while it restarts: nothing of the update left running');
+  const t1 = Date.now();
+  r = await restarting;
+  check('...it stops then, and says so', !r.ok && /disconnected/i.test(r.error) && Date.now() - t1 < 1000,
+        JSON.stringify({ r, ms: Date.now() - t1 }));
 }
 
 // A pedal on the firmware before this one (SysEx protocol 6): 256-byte DATA,
@@ -264,6 +379,7 @@ async function hangs() {
   const again = await p.update({ log: quiet });
   check('...and a good one goes in after', again.ok && p.info.firmware.build === carried.build, JSON.stringify(again));
   await p.close();
+  leftOver('...and let go: nothing left running');
 }
 
 // This build, updated at each pace: what the chunk and the window each do.
@@ -293,6 +409,7 @@ if (process.argv.includes('--bench')) {
     await fromOld();
     await refused();
     await pulled();
+    await stops();
     await hangs();
   } catch (e) {
     failed++;
