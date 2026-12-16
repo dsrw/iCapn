@@ -32,6 +32,12 @@ export class IcapCore extends PedalCore {
     // The PIO TX FIFO MUST be drained or pio_sm_put_blocking spins forever and
     // the firmware never draws.
     this.mcu.pio[0].machines[0].writeFIFO = (w) => this._pioWord(w);
+    // rp2040js steps an enabled PIO on its own, in wall-clock setTimeouts, which
+    // would keep node running after the tool is done: unref them.
+    for (const pio of this.mcu.pio) {
+      const run = pio.run.bind(pio);
+      pio.run = () => { run(); pio.runTimer?.unref?.(); };
+    }
     this.mcu.core.PC = FLASH_START; // boot2; bootrom resident for ROM lookups
   }
   _setPin(pin, value) { this.mcu.gpio[pin].setInputValue(value); }

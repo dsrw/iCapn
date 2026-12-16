@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
 import { readFirmware } from './firmware.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -186,4 +187,4 @@ check('the heap keeps its room', h.peak <= LIMIT - HEAP0 - 16 * 1024,
 check("core0's stack stays in its 8 KB", deepest > 0 && deepest <= STACK_TOP - STACK_LIMIT, `(${deepest} bytes at most)`);
 pumping = false;
 console.log(failed ? `${failed} failed` : 'all passed');
-process.exit(failed ? 1 : 0);
+exitWhenIdle(failed ? 1 : 0);

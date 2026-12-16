@@ -4,6 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { exitWhenIdle } from '../exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const img = (r) => r.content.find((c) => c.type === 'image')?.data ?? '';
@@ -45,4 +46,4 @@ assert(list.includes('default') && list.includes('"b"'), 'two instances not trac
 
 console.error('OK: tools=' + tools.length + ' boot=' + png(boot) + 'B hold=' + png(hold) + 'B two-instance=ok');
 await client.close();
-process.exit(0);
+exitWhenIdle(0);

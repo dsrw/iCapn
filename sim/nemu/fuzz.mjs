@@ -12,6 +12,7 @@ import { dirname, resolve } from 'node:path';
 import { DATA, VT, HANDLER, makeRnd, genProgram } from './fuzz-gen.mjs';
 import { executeBatch } from '../rp2040js-batch.mjs';
 import { loadNemu } from './nemu.mjs';
+import { exitWhenIdle } from '../exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -172,4 +173,4 @@ for (let p = 0; p < PROGRAMS && fails < 3; p++) {
 }
 console.warn = quiet;
 out(fails ? `${fails} mismatching programs` : `ok: ${PROGRAMS} programs, ${total} instructions identical`);
-process.exit(fails ? 1 : 0);
+exitWhenIdle(fails ? 1 : 0);

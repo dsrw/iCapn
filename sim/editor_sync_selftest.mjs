@@ -25,6 +25,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = process.env.ICAP_ROOT ?? join(HERE, '..');     // (another checkout's build: to compare)
@@ -341,4 +342,4 @@ try {
   srv.stop();
 }
 console.log(failed ? `${failed} failed` : 'all passed');
-process.exit(failed ? 1 : 0);
+exitWhenIdle(failed ? 1 : 0);

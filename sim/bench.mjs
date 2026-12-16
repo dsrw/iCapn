@@ -24,6 +24,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { IcapCore } from './core.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -188,4 +189,4 @@ if (JSON_OUT) {
   if (r.fault) console.log(`FAULT: ${r.fault}`);
   console.log(`(${r.wall_s} s wall)`);
 }
-process.exit(0);
+exitWhenIdle(0);

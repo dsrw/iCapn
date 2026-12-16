@@ -3,6 +3,7 @@
 //   node drive_demo.mjs   -> d_home.png, d_sw1.png, d_hold1..4.png, d_setup.png
 import { writeFileSync } from 'node:fs';
 import { IcapSimHeadless } from './mcp/driver.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const d = new IcapSimHeadless();
 writeFileSync('d_home.png', d.lcd.toPNG());
@@ -18,4 +19,4 @@ d.settle();
 writeFileSync('d_setup.png', d.lcd.toPNG());
 
 console.log(JSON.stringify({ ...d.stats(), emuMsHeld: Math.round(d.core.emuMs() - emu0) }, null, 2));
-process.exit(0);
+exitWhenIdle(0);

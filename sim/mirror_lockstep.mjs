@@ -177,5 +177,6 @@ console.log(`\n${checks} checks, ${view.starts} streams taken up, ${view.losses}
   + `the stream: ${view.bytes} B in ${view.frames} frames over ${secs.toFixed(1)} s `
   + `(${(view.bytes / secs).toFixed(0)} B/s), ${view.passes} passes; ${events} events alongside; `
   + `${((performance.now() - t0) / 1000).toFixed(1)} s wall (${engine}${core.dual ? ', two cores' : ''}). Screens: ${outDir}`);
+view.stop();      // (its ask-again timer goes by the pedal's clock, which stops here)
 console.log(failed ? `${failed} FAILED` : 'the mirror kept up');
 process.exitCode = failed ? 1 : 0;

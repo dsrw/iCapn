@@ -1,6 +1,7 @@
 // Validate the real browser driver (sim-entry.mjs) under Node with a fake
 // ImageData — proves boot, LED capture, and emulated-time input scheduling.
 import { IcapSim } from './sim-entry.mjs';
+import { exitWhenIdle } from '../exit-when-idle.mjs';
 
 const imageData = { data: new Uint8ClampedArray(240 * 240 * 4) };
 let lastLeds = [];
@@ -37,4 +38,4 @@ console.log(JSON.stringify({
   load: sim.takeLoad(),
   hold_changed_screen: Math.abs(afterHold - afterTap) > 500 || afterHold !== bootNB,
 }, null, 2));
-process.exit(0);
+exitWhenIdle(0);
