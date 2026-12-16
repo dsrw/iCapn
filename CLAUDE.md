@@ -130,8 +130,9 @@ Two layers (see memory `icaptain-binding-layers`):
     module setup works without it).
   - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never
     imitate another product's identity.
-  - Gear mode (`USB-HOST.md`) is untested on hardware: a stock STD10 has no switch to
-    power its USB-B port (`usb_vbus_en` is TBD); 5 V from outside can stand in (USB-HOST.md).
+  - Gear mode (`USB-HOST.md`) works on a stock STD10 with the Pocket Master (plain
+    cables); it has no switch to power its USB-B port (`usb_vbus_en` is TBD), so gear
+    that needs the host's 5 V needs it from outside.
   - Gear presets other than the shipped ones (Helix, Kemper, Sonicake, …) are
     listed in the picker but have no content (`presets.nim`).
 

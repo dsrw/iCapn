@@ -118,6 +118,13 @@ the port it's powering.
   adapter with a power input, through a USB-C female to USB-B male adapter,
   may do it too, if it powers its device side without a phone's CC answering.)
   No hub: the driver doesn't take one.
+- **Tried on hardware (2026-12-16): it works.** A stock STD10 in gear mode
+  drove a Pocket Master (its charge port powered) through plain cables, no
+  VBUS from the pedal or injected: the pedal's USB-B to USB-A cable, an A
+  female-to-female coupler, a USB-A to USB-C cable into its data port. The
+  Pocket Master attaches without the host's 5 V, or feeds VBUS itself from
+  its charger (not yet known which; that would reach the pedal's USB power
+  input).
 - **The Pocket Master** (as read on a Mac): full speed, 271-byte configuration
   (an audio function, then a MIDI Streaming interface on its own: bulk OUT
   0x03 and IN 0x82, 64 bytes, one jack each, cable 0), self-powered, 0 mA.
@@ -127,9 +134,8 @@ the port it's powering.
 
 ## Not done
 
-- Run on hardware: the VBUS switch doesn't exist on a stock STD10 (VBUS
-  from outside, above, is the way to try it); the host stack, the driver and enumeration of real gear are
-  untested.
+- Gear that needs the host's 5 V, on a stock STD10 (no VBUS switch: VBUS
+  from outside, above). Gear other than the Pocket Master is untried.
 - A hub (several devices, or a powered hub to feed one), more than one MIDI
   device, or sending to a cable other than 0.
 - Showing the attached device in the editor (it can't connect in gear mode).
