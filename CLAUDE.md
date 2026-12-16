@@ -131,7 +131,7 @@ Two layers (see memory `icaptain-binding-layers`):
   - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never
     imitate another product's identity.
   - Gear mode (`USB-HOST.md`) is untested on hardware: a stock STD10 has no switch to
-    power its USB port (`usb_vbus_en` is TBD) and is wired as a USB-C sink.
+    power its USB-B port (`usb_vbus_en` is TBD); 5 V from outside can stand in (USB-HOST.md).
   - Gear presets other than the shipped ones (Helix, Kemper, Sonicake, …) are
     listed in the picker but have no content (`presets.nim`).
 

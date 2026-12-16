@@ -103,20 +103,32 @@ the port it's powering.
   (`TBD_PIN`, the STD10 today: there's no such switch on a stock unit) or
   `-2` (`NO_PIN`) and the HAL leaves it be. In computer mode it's driven low,
   so the switch stays off and the pedal never back-powers a computer.
-- **The connector's role.** On a USB-C port the pedal is wired as a sink (Rd
-  pull-downs on CC1/CC2), which is right for a computer. As a host it must
-  look like a source: Rp pull-ups on CC (56 kΩ to 5 V for default USB power),
+- **The connector's role.** The STD10's port is a USB-B: no CC pins, no ID
+  pin, nothing that says host or device (the role is the firmware's). A board
+  with a USB-C port wired as a sink (Rd pull-downs on CC1/CC2) must look like
+  a source as a host: Rp pull-ups on CC (56 kΩ to 5 V for default USB power),
   switched with the role (or a small CC controller), so a USB-C device turns
-  its port on. Without that change, an **OTG adapter** (USB-C OTG to USB-A,
-  which carries the Rp) or a Micro-USB OTG cable (ID to ground) does it,
-  with VBUS still from the pedal's switch. A device's own USB-A-to-C cable to
-  the adapter works as with a phone.
+  its port on.
+- **Without the switch: 5 V from outside.** A stock STD10 can try gear mode
+  with VBUS injected by a charger, the pedal powered from it over USB (its 9 V
+  unplugged: not fed twice). The chain: the pedal's USB-B ← a Micro-B female to
+  USB-B male adapter ← a Micro-USB OTG cable with a power input (as for
+  streaming sticks) ← a USB-A to USB-C cable → the device's data port. The A-to-C
+  cable's C plug carries the Rp, so a USB-C device sees a host. (A USB-C OTG
+  adapter with a power input, through a USB-C female to USB-B male adapter,
+  may do it too, if it powers its device side without a phone's CC answering.)
+  No hub: the driver doesn't take one.
+- **The Pocket Master** (as read on a Mac): full speed, 271-byte configuration
+  (an audio function, then a MIDI Streaming interface on its own: bulk OUT
+  0x03 and IN 0x82, 64 bytes, one jack each, cable 0), self-powered, 0 mA.
+  After a module's CC it sends SysEx with the module (in the manual's order:
+  Drive 2, Reverb 8) and its state, which the pedal could follow.
 - Full speed (12 Mbit/s) only, which is what class-compliant MIDI devices use.
 
 ## Not done
 
-- Run on hardware: the VBUS switch and CC wiring don't exist on a stock
-  STD10; the host stack, the driver and enumeration of real gear are
+- Run on hardware: the VBUS switch doesn't exist on a stock STD10 (VBUS
+  from outside, above, is the way to try it); the host stack, the driver and enumeration of real gear are
   untested.
 - A hub (several devices, or a powered hub to feed one), more than one MIDI
   device, or sending to a cable other than 0.
