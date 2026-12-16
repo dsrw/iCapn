@@ -52,4 +52,3 @@ web/editor/app/app.js
 esp32/managed_components/
 esp32/sdkconfig
 esp32/sdkconfig.old
-esp32/build-qemu/

@@ -1,36 +1,34 @@
 #!/usr/bin/env bash
 # iCap'n ESP32-S3 build (ESP32-S3.md).
 #
-#   1. nim c -c -d:esp32 ...           -> esp32/build/nimcache/*.c
-#   2. the build id                     -> esp32/build/icap_build.h
-#   3. idf.py build (ESP-IDF 5.5)       -> esp32/build/icaptain_esp32.bin (+ bootloader,
+#   1. nim c -c -d:esp32 ...           -> esp32/build/<board>/nimcache/*.c
+#   2. the build id                     -> esp32/build/<board>/icap_build.h
+#   3. idf.py build (ESP-IDF 5.5)       -> esp32/build/<board>/icaptain_esp32.bin (+ bootloader,
 #                                          partition table), copied to
-#                                          esp32/build/icaptain-<board>.bin
+#                                          esp32/build/<board>/icaptain-<board>.bin
 #
 # The board: ICAP_BOARD=s3_devkitc (the default) or s3_supermini
 # (src/icaptain/boards.nim). One sdkconfig serves both (no PSRAM, 4 MB flash).
 # Extra Nim switches: NIM_EXTRA (e.g. -d:rules_demo). ICAP_QEMU=1 builds the
-# image the QEMU test boots (sim/esp32_qemu_selftest.mjs) into esp32/build-qemu:
-# the same Nim, with no USB, BLE or RMT under the emulator (MIDI on UART1
-# instead: esp32/sdkconfig.qemu, ICAP_QEMU in esp32/main/*.c).
+# image the QEMU test boots (sim/esp32_qemu_selftest.mjs) into
+# esp32/build/qemu-<board>: the same Nim, with no USB, BLE or RMT under the
+# emulator (MIDI on UART1 instead: esp32/sdkconfig.qemu, ICAP_QEMU in esp32/main/*.c).
 #
 # Requires ESP-IDF 5.5 (IDF_PATH, or ~/esp/esp-idf-v5.5) and its tools
-# (install.sh esp32s3). Machine-specific setup can go in ./local.env (gitignored).
+# (install.sh esp32s3).
 #
-# Flash (the DevKitC's "UART" port, or any port in the ROM's download mode):
-#   . $IDF_PATH/export.sh && idf.py -C esp32 -p /dev/cu.usbserial-XXXX flash monitor
+# Arguments, if any, go to idf.py after the build, in the same build directory:
+#   ./build_esp32.sh -p /dev/cu.usbserial-XXXX flash monitor
+#   ICAP_BOARD=s3_supermini ./build_esp32.sh -p /dev/cu.usbmodemXXXX flash
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE"
-# shellcheck disable=SC1091
-[[ -f local.env ]] && source local.env
-
 BOARD="${ICAP_BOARD:-s3_devkitc}"
 QEMU="${ICAP_QEMU:-0}"
 PROJ="esp32"
-BUILD="$PROJ/build"
-[[ "$QEMU" == 1 ]] && BUILD="$PROJ/build-qemu"
+BUILD="$PROJ/build/$BOARD"
+[[ "$QEMU" == 1 ]] && BUILD="$PROJ/build/qemu-$BOARD"
 NIMCACHE="$BUILD/nimcache"
 
 # --- ESP-IDF ---------------------------------------------------------------------------
@@ -118,3 +116,9 @@ fi
 echo ""
 echo ">> built: $OUT"
 ls -la "$OUT"
+
+if [[ $# -gt 0 ]]; then
+  echo ">> idf.py $*"
+  idf.py -C "$PROJ" -B "$BUILD" -DSDKCONFIG="$HERE/$BUILD/sdkconfig" \
+    -DSDKCONFIG_DEFAULTS="$SDKCONFIG_DEFAULTS" "$@"
+fi

@@ -7,7 +7,7 @@
 // (NVS). QEMU has no USB or Bluetooth: the image built with ICAP_QEMU=1 has its
 // "USB" MIDI on UART1, which QEMU puts on a TCP socket; everything above the
 // transport is the firmware's own code.
-//   ICAP_QEMU=1 ./build_esp32.sh             (esp32/build-qemu/flash-s3_devkitc.bin)
+//   ICAP_QEMU=1 ./build_esp32.sh             (esp32/build/qemu-s3_devkitc/flash-s3_devkitc.bin)
 //   node sim/esp32_qemu_selftest.mjs
 // QEMU: ICAP_QEMU_BIN, else the one ESP-IDF's idf_tools.py installs under
 // ~/.espressif/tools/qemu-xtensa (ESP32-S3.md, "Setting up"). The flash image:
@@ -46,7 +46,7 @@ function findQemu() {
   return null;
 }
 const QEMU = findQemu();
-const FLASH = process.env.ICAP_QEMU_FLASH ?? join(ROOT, 'esp32/build-qemu/flash-s3_devkitc.bin');
+const FLASH = process.env.ICAP_QEMU_FLASH ?? join(ROOT, 'esp32/build/qemu-s3_devkitc/flash-s3_devkitc.bin');
 
 // ---- the editor's side of connecting, compiled to JS (as connect_selftest.mjs) ---------
 function editorSide() {
