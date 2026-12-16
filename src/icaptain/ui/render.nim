@@ -255,11 +255,14 @@ proc build_header(h: var Header, root: Widget) =
   h.title.ellipsize(BatX - 8 - 6)
   build_battery(h.bat, root, BatX, BatY)
   h.usb = mk_label(root)
-  h.usb.symbol(3); h.usb.text_color(MutedC); h.usb.pos(UsbMarkX, 3)
+  h.usb.symbol(3); h.usb.text_color(DimC); h.usb.pos(UsbMarkX, 3)
   h.usb.hidden(true)
   h.built = true
 
-proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_host = false) =
+proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_host = false,
+                   gear_ready = false) =
+  ## `usb_host`: gear mode, the USB mark shown: dim until a MIDI device is
+  ## attached (`gear_ready`), then bright.
   if not h.built: return
   h.title.font(14, bold = bold)
   h.title.text(title)
@@ -267,6 +270,7 @@ proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_h
     h.usb_room = usb_host
     h.title.ellipsize(if usb_host: UsbMarkX - 8 - 6 else: BatX - 8 - 6)
   h.usb.hidden(not usb_host)
+  h.usb.text_color(if gear_ready: InkC else: DimC)
   let s = eng.config.system
   h.bat.cell.hidden(not s.show_battery)
   h.bat.nub.hidden(not s.show_battery)
@@ -1282,7 +1286,8 @@ proc draw*(ui: Ui, eng: Engine) =
     g_built_screen = -1   # force a rebuild when we next return to a retained screen
 
   # The shared title bar (every retained screen that has one built it).
-  update_header(g_header, header_title(ui, eng), eng, usb_host = ui.usb_gear)
+  update_header(g_header, header_title(ui, eng), eng, usb_host = ui.usb_gear,
+                gear_ready = ui.gear_on and ui.gear_midi)
 
   when not (defined(pico) or defined(sim_host)):
     # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.
