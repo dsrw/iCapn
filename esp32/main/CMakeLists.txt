@@ -17,13 +17,13 @@ endif()
 
 idf_component_register(
   SRCS
-    icap_esp_main.c icap_esp_io.c icap_esp_usb.c icap_esp_gear.c icap_esp_ble.c
+    icap_esp_main.c icap_esp_io.c icap_esp_usb.c icap_esp_gear.c icap_esp_ble.c icap_esp_ota.c
     ${ICAP_ROOT}/csource/usb_descriptors.c
     ${ICAP_ROOT}/csource/icap_build.c
     ${NIM_SOURCES}
   INCLUDE_DIRS . ${ICAP_BUILD} $ENV{ICAP_NIMBASE}
   REQUIRES
-    esp_driver_gpio esp_driver_rmt esp_driver_uart esp_adc esp_timer esp_ringbuf nvs_flash bt usb esp_system efuse
+    esp_driver_gpio esp_driver_rmt esp_driver_uart esp_adc esp_timer esp_ringbuf nvs_flash bt usb esp_system efuse app_update esp_partition
     espressif__tinyusb
   # Whole: TinyUSB's library calls back into it (the descriptors), which a
   # plain archive wouldn't have pulled in by then.

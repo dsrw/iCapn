@@ -4,7 +4,9 @@
 // firmware, which the editor takes as it is), its board, a rig uploaded and
 // read back, a press sent as INPUT coming back on the stream with its light
 // and its MIDI, then QEMU restarted on the same flash: the rig is still there
-// (NVS). QEMU has no USB or Bluetooth: the image built with ICAP_QEMU=1 has its
+// (NVS); then firmware updates as the editor sends them (an image for another
+// chip refused, the app itself taken into the other OTA slot and booted on
+// trial, a damaged one refused at COMMIT), and the slot kept across a restart. QEMU has no USB or Bluetooth: the image built with ICAP_QEMU=1 has its
 // "USB" MIDI on UART1, which QEMU puts on a TCP socket; everything above the
 // transport is the firmware's own code.
 //   ICAP_QEMU=1 ./build_esp32.sh             (esp32/build/qemu-s3_devkitc/flash-s3_devkitc.bin)
@@ -47,6 +49,7 @@ function findQemu() {
 }
 const QEMU = findQemu();
 const FLASH = process.env.ICAP_QEMU_FLASH ?? join(ROOT, 'esp32/build/qemu-s3_devkitc/flash-s3_devkitc.bin');
+const APP = join(dirname(FLASH), 'icaptain_esp32.bin');       // the app alone: what an update sends
 
 // ---- the editor's side of connecting, compiled to JS (as connect_selftest.mjs) ---------
 function editorSide() {
@@ -139,7 +142,7 @@ async function run() {
     const fw = pedal.info.firmware;
     check('connects (not held as another firmware to update)', pedal.connected && states.join() === 'connected',
           JSON.stringify({ states, fw }));
-    check('INFO: another chip\'s firmware, which can\'t update over SysEx', fw.foreign === true && fw.canUpdate === false &&
+    check('INFO: another chip\'s firmware, which updates itself over SysEx', fw.foreign === true && fw.canUpdate === true &&
           fw.name === "iCap'n ESP32-S3" && /^[0-9a-f]{8}$/.test(fw.build) && fw.build !== '00000000', JSON.stringify(fw));
     check('...protocol 9, 1 KB chunks, several in flight', pedal.info.protocol === 9 && pedal.info.chunk === 1024 &&
           pedal.info.window > 1, JSON.stringify(pedal.info));
@@ -206,6 +209,46 @@ async function run() {
           i2.rules.length === up.program.length && !i2.rulesBroken, JSON.stringify(i2.rig) + ' ' + JSON.stringify(i2.rules));
     const s2 = await conn.pedal.link.readSettings();
     check('...and the settings', s2.brightness === 40, JSON.stringify(s2));
+
+    // ---- a firmware update over SysEx, as the editor sends one (pedal.js update) ----
+    const p2 = conn.pedal;
+    const log = () => {};
+    check('INFO: it can update (from slot 0)', p2.info.firmware.canUpdate === true && p2.info.firmware.slot === 0 &&
+          !p2.info.firmware.trial, JSON.stringify(p2.info.firmware));
+    const notOurs = readFileSync(FLASH).subarray(0, 4096);              // the bootloader: not an app image
+    notOurs[0] = 0x12;
+    let u = await p2.update({ image: Uint8Array.from(notOurs), log, timeoutMs: 30_000 });
+    check('an image that isn\'t an ESP32-S3 app: refused, nothing changed', !u.ok && p2.connected &&
+          (await p2.link.readInfo()).firmware.slot === 0, JSON.stringify(u));
+    const app = readFileSync(APP);
+    t0 = Date.now();
+    u = await p2.update({ image: Uint8Array.from(app), log, timeoutMs: 60_000 });
+    check(`updated: ${app.length} B in ${Date.now() - t0} ms, restarted into slot 1, on trial`, u.ok && p2.connected &&
+          p2.info.firmware.slot === 1 && p2.info.firmware.trial === true, JSON.stringify({ u, fw: p2.info.firmware }));
+    const i3 = await p2.link.readInfo();
+    check('...which a HELLO confirms', i3.firmware.slot === 1 && i3.firmware.trial === false, JSON.stringify(i3.firmware));
+    check('...the rig as it was', i3.rig.id === 'rig-q' && i3.rig.fingerprint === up.fingerprint, JSON.stringify(i3.rig));
+    check('the console: the update, the boot on trial, confirmed', /a new firmware in ota_1/.test(q.log()) &&
+          /this firmware is confirmed/.test(q.log()), q.log().slice(-1500));
+    // Damaged on the way in a way the CRC can't see (BEGIN's CRC is of what's sent):
+    // ESP-IDF's own check of the image in flash refuses it at COMMIT.
+    const bad = Uint8Array.from(app);
+    bad[Math.floor(bad.length / 2)] ^= 0x40;
+    u = await p2.update({ image: bad, log, timeoutMs: 60_000 });
+    const i4 = await p2.link.readInfo();
+    check('a damaged image: refused at COMMIT, still on slot 1', !u.ok && i4.firmware.slot === 1 && !i4.firmware.trial,
+          JSON.stringify({ u, fw: i4.firmware }));
+
+    await p2.close();
+    await conn.m.close();
+    conn = null;
+    await q.stop();
+    q = null;
+    q = await boot(flash);
+    conn = await connect(q.port);
+    const i5 = conn.pedal.info;
+    check('powered off and on: slot 1 still, the rig too', i5.firmware.slot === 1 && !i5.firmware.trial &&
+          i5.rig.id === 'rig-q', JSON.stringify({ fw: i5.firmware, rig: i5.rig }));
   } finally {
     await conn?.pedal?.close().catch(() => {});
     await conn?.m?.close();

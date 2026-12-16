@@ -67,4 +67,16 @@ void icap_esp_unique_id(uint8_t* id);      // 8 bytes
 void icap_esp_restart(void);
 void icap_esp_log(const char* text);
 
+// --- firmware updates (OTA) and the watchdog (icap_esp_ota.c) ----------------------
+uint32_t icap_esp_ota_slot_len(void);      // the slot a new firmware goes to; 0: no OTA slots
+int icap_esp_ota_running_slot(void);       // 0 (ota_0) or 1 (ota_1)
+bool icap_esp_ota_pending(void);           // this firmware is new and not yet confirmed
+bool icap_esp_ota_confirm(void);           // it works: no rollback
+bool icap_esp_ota_begin(void);             // into the other slot (erased as it's written)
+bool icap_esp_ota_write(const uint8_t* data, uint32_t n);
+bool icap_esp_ota_finish(void);            // check it (ESP-IDF's image check), make it the one to boot
+void icap_esp_ota_abort(void);
+void icap_esp_wdt_feed(void);              // the task watchdog on the pedal task, from its first feed
+void icap_esp_wdt_stop(void);
+
 #endif

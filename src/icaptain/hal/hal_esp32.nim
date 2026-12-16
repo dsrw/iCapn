@@ -7,8 +7,9 @@
 ## a MIDI device: gear mode), BLE MIDI as the wireless port (`PORT_AIR`), and
 ## the config and the rules program in NVS.
 ##
-## Not here (yet): the display (the boards are headless), firmware updates
-## (`can_update` false; OTA partitions are laid out for them), DIN, a battery.
+## Firmware updates go into the other OTA slot (`dfu/receive_esp32.nim`,
+## `esp32/main/icap_esp_ota.c`). Not here (yet): the display (the boards are
+## headless), DIN, a battery.
 
 import std/sequtils
 import ./esp32/glue
@@ -310,11 +311,14 @@ proc unique_id*(self: Hal): array[8, uint8] =
 proc build_id*(self: Hal): uint32 =
   for k in 0 .. 3: result = result or (uint32(icap_build_tag[8 + k]) shl (8 * k))
 
-proc running_slot*(self: Hal): uint8 = 0
-proc can_update*(self: Hal): bool = false
-  ## Not yet: the OTA partitions are there for it (ESP32-S3.md), the SysEx side isn't.
-proc watchdog_feed*(self: var Hal) = discard
-proc watchdog_stop*(self: var Hal) = discard
+proc running_slot*(self: Hal): uint8 = uint8(icap_esp_ota_running_slot())
+  ## The OTA slot running: 0 (ota_0) or 1 (ota_1).
+proc can_update*(self: Hal): bool = icap_esp_ota_slot_len() > 0'u32
+  ## Over SysEx, into the other OTA slot (ESP32-S3.md).
+proc watchdog_feed*(self: var Hal) = icap_esp_wdt_feed()
+  ## (A new firmware on trial: the task watchdog restarts a hang, and the
+  ## bootloader goes back to the old one.)
+proc watchdog_stop*(self: var Hal) = icap_esp_wdt_stop()
 
 proc reboot*(self: var Hal) =
   ## Restart (after the reply has had time to leave).

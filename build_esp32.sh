@@ -99,6 +99,14 @@ echo ">> build id $BUILD_ID (version $V_MAJOR.$V_MINOR.$V_PATCH, $BOARD, ESP-IDF
 SDKCONFIG_DEFAULTS="sdkconfig.defaults"
 [[ "$QEMU" == 1 ]] && SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.qemu"
 export ICAP_BUILD_DIR="$HERE/$BUILD" ICAP_QEMU="$QEMU"
+# The sdkconfig is generated from the defaults, and ESP-IDF keeps an existing
+# one as it is: start it over when the defaults change.
+DEFS_SUM="$(cd "$PROJ" && cat ${SDKCONFIG_DEFAULTS//;/ } | shasum | cut -c1-16)"
+if [[ "$(cat "$BUILD/sdkconfig.defaults.sum" 2>/dev/null)" != "$DEFS_SUM" ]]; then
+  rm -f "$BUILD/sdkconfig"
+  mkdir -p "$BUILD"
+  echo "$DEFS_SUM" > "$BUILD/sdkconfig.defaults.sum"
+fi
 # main/CMakeLists.txt GLOBs the nimcache: touch it so a new or gone module is seen.
 touch "$PROJ/main/CMakeLists.txt"
 idf.py -C "$PROJ" -B "$BUILD" \

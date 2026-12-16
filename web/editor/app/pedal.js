@@ -375,6 +375,8 @@
       const no = (error) => ({ ok: false, error });
       if (!this._raw || (this.state !== 'firmware' && this.state !== 'connected')) return no("The pedal isn't connected.");
       if (!fw?.canUpdate) return no("This pedal's firmware can't be updated over USB: update it by hand.");
+      // Another chip's (ESP32-S3.md): the firmware this editor carries isn't for it.
+      if (fw.foreign && !image) return no('This editor has no firmware for this pedal.');
       const slot = 1 - fw.slot;
       const bytes = image ?? this.carried?.image?.(slot);
       if (!bytes?.length) return no('This editor has no firmware to send.');
@@ -548,7 +550,7 @@
       const ok = !editor || !editor.build || fw.build === editor.build || fw.build === '00000000' || !!fw.foreign;
       return {
         ok, editor,
-        pedal: { version: fw.version, build: fw.build, protocol: info.protocol, canUpdate: !!fw.canUpdate && !!this.carried?.slots?.length },
+        pedal: { version: fw.version, build: fw.build, protocol: info.protocol, canUpdate: !!fw.canUpdate && !fw.foreign && !!this.carried?.slots?.length },
       };
     }
 

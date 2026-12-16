@@ -100,7 +100,7 @@ needs it.
   and keeps the old one until the new one's written, so a power cut mid-save
   loses at most the change. BLE bonds are in NVS too.
 - **Flash layout (`esp32/partitions.csv`, 4 MB):** NVS 128 KB, two 1.875 MB app
-  slots (`ota_0`, `ota_1`, for updates later), a core dump. The app is about
+  slots (`ota_0`, `ota_1`: firmware updates), a core dump. The app is about
   760 KB, so a slot is 40% used.
 - **The build id** is a hash of the generated C, the C layer, the sdkconfig
   defaults, the partition table and the board (`build_esp32.sh`), as
@@ -113,6 +113,22 @@ needs it.
   ESP32-S3" in INFO.
 - **Gear mode and the editor:** on the Pico no editor can reach the pedal in
   gear mode (its one USB port is the host). Here BLE still can.
+- **Firmware updates over SysEx** (`SYSEX-DFU.md`'s protocol, target 4) go into
+  the OTA slot not running, through ESP-IDF's OTA (`esp32/main/icap_esp_ota.c`,
+  `src/icaptain/dfu/receive_esp32.nim`, which has the same calls as the Pico's
+  `receive.nim`, so `io_core` drives both alike). The image is the app alone
+  (`icaptain_esp32.bin`), checked to be an ESP32-S3 app before anything's
+  written (an RP2040 image is refused), its CRC checked against BEGIN's, then
+  ESP-IDF's own check of the image in flash (checksum and SHA-256) at COMMIT.
+  The pedal restarts into it **on trial**, as on the Pico: INFO says so, and it
+  confirms itself once something talks to it or after 30 s
+  (`esp_ota_mark_app_valid_cancel_rollback`). If it restarts first (a crash, or
+  the task watchdog, which watches the pedal task while it's on trial), the
+  bootloader goes back to the one it had (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`).
+  INFO says it can update and which slot it runs from. The editor doesn't send
+  ESP32-S3 images yet (it carries the RP2040's only, and doesn't offer it to
+  another chip's firmware), so for now this is driven by the QEMU test, or by
+  `pedal.js`'s `update({image})` from a script.
 
 Decisions I made along the way, for the record:
 
@@ -200,7 +216,8 @@ and settings are in NVS, which a plain flash keeps.
   port named "iCap'n MIDI", which the editor's Connect finds. ("Wireless" must be
   on; it is by default.) Uploads are slower than over USB (one 1 KB frame at a
   time).
-- The editor doesn't offer firmware updates for these boards (above).
+- The editor doesn't offer firmware updates for these boards yet (above):
+  flash them with `build_esp32.sh` / esptool.
 
 ## Gear mode (USB host)
 
@@ -227,14 +244,17 @@ None needs hardware.
   boards (no reserved pins, the SuperMini's on its header, headless, BLE, their
   JSON) and INFO's new flag.
 - **The real binary on QEMU:** `ICAP_QEMU=1 ./build_esp32.sh`, then
-  `node sim/esp32_qemu_selftest.mjs` (about 15 s). It boots the Xtensa image in
+  `node sim/esp32_qemu_selftest.mjs` (about 40 s). It boots the Xtensa image in
   Espressif's QEMU and connects the editor's own pedal code (`pedal.js`,
   `connect.nim`'s uploads) to it: INFO (another chip's firmware, taken as is),
   the board, a rig uploaded and read back, a press sent as INPUT coming back on
   the stream with its light and its MIDI, settings, and, after restarting QEMU
-  on the same flash image, the rig and settings still there (NVS). QEMU has no
+  on the same flash image, the rig and settings still there (NVS); then firmware
+  updates as `pedal.js` sends them: an image for another chip refused, the app
+  taken into the other slot, booted on trial and confirmed, a damaged one
+  refused at COMMIT, and the new slot kept across a restart. QEMU has no
   USB, Bluetooth, RMT or ADC: in that image (`ICAP_QEMU`, `esp32/sdkconfig.qemu`)
-  the "USB" MIDI goes over UART1, which QEMU puts on a TCP socket, Bluetooth is
+  the "USB" MIDI goes over UART1 (921600 baud), which QEMU puts on a TCP socket, Bluetooth is
   left out, and the LEDs and jacks are stubs. Everything above the transport is
   the firmware's own code.
 - **The host engine** runs the firmware's code with any board's descriptor:
@@ -262,7 +282,7 @@ None needs hardware.
 | BLE MIDI | written; the packet codec host-tested | not on hardware |
 | Gear mode (USB host) | written | not on hardware |
 | Editor connects (foreign firmware, no mirror, no Wireless ID for BLE) | yes | QEMU test, `test_connect_editor`, the editor selftests |
-| Firmware updates over SysEx | no (OTA slots reserved) | |
+| Firmware updates over SysEx (OTA, trial, rollback) | yes, but the editor doesn't send ESP32-S3 images yet | QEMU: refused images, an update booted on trial and confirmed, kept across a restart |
 | Display | no (pins reserved) | |
 
 ## First test on hardware
@@ -294,16 +314,14 @@ TinyUSB component); the WS2812 timing or colour order; BLE MIDI with macOS
 
 ## What's left
 
-- **Firmware updates (OTA).** The partitions are there (two app slots,
-  `otadata`). The plan: the same SysEx DFU as the Pico's (`SYSEX-DFU.md`), with
-  `esp_ota_begin/write/end` into the other slot and `esp_ota_set_boot_partition`,
-  and ESP-IDF's rollback (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`,
-  `esp_ota_mark_app_valid_cancel_rollback` once it's run a while) for the
-  Pico's "trial" state; then `can_update` true and a slot number from
-  `esp_ota_get_running_partition`. The editor would need to carry an ESP32-S3
-  image as well and pick by INFO's firmware name. A 1200-baud touch on the CDC
-  port into the ROM loader (as the Pico's) would make the SuperMini flashable
-  without its BOOT button.
+- **Firmware updates from the editor.** The pedal's side is done (above). The
+  editor would carry an ESP32-S3 app image beside the RP2040's (one per board:
+  the board is compiled in), pick by INFO's firmware name ("iCap'n ESP32-S3")
+  and the board's name, and compare build ids for it as it does for the
+  RP2040's. A 1200-baud touch on the CDC port into the ROM loader (as the
+  Pico's) would make the SuperMini flashable by hand without its BOOT button.
+  The rollback after a crash on trial is ESP-IDF's and wasn't exercised in
+  QEMU (only a good image and refused ones).
 - **The display.** The UI code and LVGL are the Pico's; LVGL builds for the
   ESP32 as it is. It needs an SPI ST7789 driver in the C layer on the reserved
   pins, `display.present` on, the `lvgl.nim` shim swapped for the real binding,

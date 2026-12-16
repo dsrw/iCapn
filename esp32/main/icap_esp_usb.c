@@ -26,7 +26,7 @@ static bool up;
 bool icap_esp_usb_init(bool host) {
   if (host) return false;                 // no gear in the emulator
   uart_config_t c = {
-    .baud_rate = 115200, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
+    .baud_rate = 921600, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
     .stop_bits = UART_STOP_BITS_1, .flow_ctrl = UART_HW_FLOWCTRL_DISABLE, .source_clk = UART_SCLK_DEFAULT,
   };
   up = uart_driver_install(UART_NUM_1, 16384, 4096, 0, NULL, 0) == ESP_OK &&

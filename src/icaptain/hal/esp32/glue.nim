@@ -65,3 +65,17 @@ proc icap_esp_log*(text: cstring)              ## to the console UART
 var icap_build_tag* {.importc, header: "icap_build.h".}: array[16, uint8]
   ## "ICAPBLD1", the build id, the version (csource/icap_build.c, from the
   ## header build_esp32.sh writes).
+
+# --- firmware updates (OTA), the watchdog ---------------------------------------------
+{.push importc, cdecl, header: "icap_esp.h".}
+proc icap_esp_ota_slot_len*(): uint32         ## the other slot's size; 0: no OTA slots
+proc icap_esp_ota_running_slot*(): cint
+proc icap_esp_ota_pending*(): bool            ## this firmware is on trial
+proc icap_esp_ota_confirm*(): bool
+proc icap_esp_ota_begin*(): bool
+proc icap_esp_ota_write*(data: ptr uint8, n: uint32): bool
+proc icap_esp_ota_finish*(): bool
+proc icap_esp_ota_abort*()
+proc icap_esp_wdt_feed*()
+proc icap_esp_wdt_stop*()
+{.pop.}

@@ -36,3 +36,10 @@ CONFIG_BT_NIMBLE_SVC_GAP_DEVICE_NAME="iCap'n MIDI"
 CONFIG_BT_NIMBLE_PINNED_TO_CORE_0=y
 CONFIG_BT_NIMBLE_LOG_LEVEL_WARNING=y
 CONFIG_BT_NIMBLE_50_FEATURE_SUPPORT=n
+
+# Firmware updates (ESP32-S3.md): a new firmware boots on trial and the
+# bootloader goes back to the old one if it restarts before confirming itself.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# The task watchdog (on the pedal task while a new firmware's on trial, and the
+# idle tasks always) restarts the chip rather than only logging.
+CONFIG_ESP_TASK_WDT_PANIC=y
