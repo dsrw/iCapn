@@ -994,31 +994,30 @@ proc turn(dir: int) =
   let_go(proc () = (if sim != nil: sim.encoder_turn(dir, 1)))
   redraw()
 
-const ScrollDetentPx = 50.0     ## a trackpad's scroll this far is one detent (a wheel's notch is one)
+const
+  ScrollDetentPx = 12.0         ## a scroll this far over the pedal's screen is one detent
+  ScrollMaxSteps = 6            ## at most this many from one scroll event (a wheel's notch)
 
 var
   scroll_acc = 0.0                ## the screen's scroll, not yet a whole detent
   scroll_at = 0.0                 ## when it last scrolled (ms)
 
 proc screen_scrolled(dy: float) =
-  ## Scrolling over the pedal's screen turns its encoder: one detent per wheel
-  ## notch, or per ScrollDetentPx of a trackpad's smooth scroll (a pause
-  ## starts over), so a flick doesn't race through a menu. (The pedal's page
-  ## follows from what it streams, not from here.)
+  ## Scrolling over the pedal's screen turns its encoder: one detent per
+  ## ScrollDetentPx, scrolling up turning it clockwise (a pause starts over;
+  ## one event, e.g. a wheel's notch, turns it ScrollMaxSteps at most). (The
+  ## pedal's page follows from what it streams, not from here.)
   if sim == nil: return
   let t = now_ms()
   if t - scroll_at > 300: scroll_acc = 0
   scroll_at = t
+  scroll_acc -= dy
   var steps = 0
-  if abs(dy) >= ScrollDetentPx:                  # a wheel's notch
-    scroll_acc = 0
-    steps = if dy > 0: 1 else: -1
-  else:
-    scroll_acc += dy
-    while abs(scroll_acc) >= ScrollDetentPx:
-      let dir = if scroll_acc > 0: 1 else: -1
-      scroll_acc -= float(dir) * ScrollDetentPx
-      steps += dir
+  while abs(scroll_acc) >= ScrollDetentPx and abs(steps) < ScrollMaxSteps:
+    let dir = if scroll_acc > 0: 1 else: -1
+    scroll_acc -= float(dir) * ScrollDetentPx
+    steps += dir
+  if abs(scroll_acc) >= ScrollDetentPx: scroll_acc = 0   # (past the cap: dropped)
   if steps != 0:
     let_go(proc () =
       if sim != nil: sim.encoder_turn(if steps > 0: 1 else: -1, abs(steps)))

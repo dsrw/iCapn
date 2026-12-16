@@ -543,7 +543,7 @@ toe (11) and the boot message (31).
      control still shows its screen until the sim is touched.
    - The editor's simulated pedal: a Home button (⌂, a plain release: home,
      unlocked); its screen is the encoder (scroll turns it, one detent per
-     wheel notch or per 50 px of trackpad scroll; click pushes; holding
+     12 px, up turning it clockwise, at most 6 from one event; click pushes; holding
      holds, timed by the pedal). The editor lets the pedal go before its
      own first input, so that detent or push isn't lost to the lock.
    - Nothing on the pedal is blocked in the sim: it has no firmware-update
