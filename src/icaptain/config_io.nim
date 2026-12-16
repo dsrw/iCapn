@@ -180,6 +180,8 @@ type BlobSink = object
   len: int
   crc: uint32
   fnv: uint32
+  to: proc (ctx: pointer, s: openArray[char]) {.nimcall.}  ## or handed on as it's made
+  ctx: pointer
 
 proc init(_: type BlobSink, keep: bool): BlobSink =
   BlobSink(keep: keep, crc: Crc32Init, fnv: FnvBasis)
@@ -191,6 +193,7 @@ proc emit(o: var BlobSink, s: openArray[char]) =
   o.len += s.len
   if o.keep:
     for ch in s: o.data.add ch
+  if o.to != nil: o.to(o.ctx, s)
 
 proc record(o: var BlobSink, tag: RecordTag, body: string) =
   var head = ""
@@ -235,6 +238,21 @@ proc blob_size_crc*(c: Config): tuple[len: int, crc: uint32] =
   var o = BlobSink.init(keep = false)
   write_blob(c, o)
   (o.len, crc32_finish(o.crc))
+
+proc blob_len_fnv*(c: Config): tuple[len: int, fnv: uint32] =
+  ## `config_blob(c)`'s length and FNV-1a, without making it.
+  var o = BlobSink.init(keep = false)
+  write_blob(c, o)
+  (o.len, o.fnv)
+
+proc config_blob_to*(c: Config, ctx: pointer,
+                     to: proc (ctx: pointer, s: openArray[char]) {.nimcall.}) =
+  ## `config_blob(c)`, handed to `to` a piece at a time as it's made (no copy
+  ## of the whole: the mirror's recorder writes it straight into its ring).
+  var o = BlobSink.init(keep = false)
+  o.to = to
+  o.ctx = ctx
+  write_blob(c, o)
 
 proc blob_fnv*(c: Config): uint32 =
   ## FNV-1a over `config_blob(c)`, without making it (the rig's fingerprint).

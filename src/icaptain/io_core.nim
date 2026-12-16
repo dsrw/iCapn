@@ -11,7 +11,7 @@ import ./hal/hal
 import ./ui/model
 import ./rules/player
 from ./rules/program import FormatVersion, fnv_add, FnvBasis
-import ./sysex/[receiver, stream, mirror_test]
+import ./sysex/[receiver, stream, mirror_test, mirror_tx]
 import ./dfu/crc32
 
 const HasDfu = not defined(sim_host)
@@ -114,6 +114,7 @@ type IoApp* = object
   stream*: EventStream     ## what a subscribed editor is sent
   sub_port: MidiPort       ## ...where it's sent
   mirror_test: MirrorTest  ## MIRROR_TEST: a throughput test running (MIRROR.md)
+  mirror*: MirrorTx        ## the mirror's stream, to an editor that asked (MIRROR.md)
   sub_lease_ms: uint32     ## the subscription lapses this long after the editor's last frame (0: never)
   sub_heard: uint32        ## the editor's last frame
   remote*: Remote          ## its mode and locked screen (core1 has a copy)
@@ -485,6 +486,13 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
       i += 4
     for m in msgs: self.engine.send(m, output)
     ack(sq, msgs.len)
+  of CMD_MIRROR_SUB:
+    # The mirror's stream (MIRROR.md): on, with a lease, or off. ACK: the
+    # stream's epoch (its frames' seq) the editor gets first.
+    if b.len < 3 or b[0] > 1: return nak(sq, SE_FRAME)
+    if b[0] == 0: self.mirror.stop()
+    else: self.mirror.start(port, int(get_num(b, 1, 2)), now)
+    ack(sq, int(self.mirror.front_epoch))
   of CMD_MIRROR_TEST:
     # Stream N bytes back, at the lowest priority (sysex/mirror_test). N = 0 stops one.
     if b.len < 8: return nak(sq, SE_FRAME)
@@ -556,6 +564,8 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     var f: Frame
     if self.stream.on and sx.port == self.sub_port and decode(sx.bytes, f):
       self.sub_heard = now                     # the editor's still there
+    if self.mirror.on and sx.port == self.mirror.port and decode(sx.bytes, f):
+      self.mirror.heard = now
     let o = self.sysex.handle(sx.bytes, int64(now))
     var reply = o.reply
     var fw_reboot = false
@@ -591,6 +601,8 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     if o.action == RA_REBOOT or fw_reboot: self.hal.reboot()
   if self.stream.on and self.sub_lease_ms > 0 and now - self.sub_heard > self.sub_lease_ms:
     self.unsubscribe()
+  if self.mirror.on and self.mirror.lease_ms > 0 and now - self.mirror.heard > self.mirror.lease_ms:
+    self.mirror.stop()
 
 proc init*(self: var IoApp, board: Board, defaults: Config) =
   ## Bring up the hardware and the engine. The config is what's persisted in
@@ -1086,6 +1098,7 @@ proc tick*(self: var IoApp): bool =
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   if self.mirror_test.on: self.mirror_test.pump(self.hal, now)   # (last: only what fits)
+  self.mirror.pump(self.hal, now)                                # (the same)
   let before = self.sent_writes
   self.forward_log()
   if self.sent_writes != before: sent = true

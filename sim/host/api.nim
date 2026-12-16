@@ -134,6 +134,7 @@ proc icap_boot*(n: int32): int32 {.api.} =
     g_io = IoApp.init(g_board, clovis_comet())
     g_ui = UiApp.init(g_board, g_io.engine.config)
     xcore_init(g_io.engine.config)
+    start_recording(g_ui.view.config, now_ms())   # (as the device's main: MIRROR.md)
     init_display()
   except Exception as e:
     fault = $e.name & ": " & e.msg
@@ -245,16 +246,17 @@ proc icap_serial_clear*() {.api.} = host_io.serial.set_len(0)
 
 # --- mirror mode (MIRROR.md) ---------------------------------------------------------
 
-proc icap_mirror_record*() {.api.} =
-  ## Record every core1 pass from now on (call after `icap_boot`, before running).
-  var cfg = g_io.engine.config
-  cfg.withhold()          # (as `UiApp.init` holds it)
-  start_recording(cfg, now_ms())
+var mirror_out: seq[uint8]
 
-proc icap_mirror_out_len*(): int32 {.api.} = int32(recorder.out_bytes.len)
+proc icap_mirror_take*(): int32 {.api.} =
+  ## The recorded stream waiting in the mirror's ring (core1 records every pass
+  ## from boot), taken as core0 would send it: `icap_mirror_out_ptr`, this many
+  ## bytes. (A harness without an editor reads it here: MIRROR.md.)
+  mirror_out.set_len(0)
+  read_ring(mirror_ring, mirror_out)
+  int32(mirror_out.len)
 proc icap_mirror_out_ptr*(): pointer {.api.} =
-  (if recorder.out_bytes.len > 0: addr recorder.out_bytes[0] else: nil)
-proc icap_mirror_out_clear*() {.api.} = recorder.out_bytes.set_len(0)
+  (if mirror_out.len > 0: addr mirror_out[0] else: nil)
 proc icap_mirror_bytes_by*(kind: int32): float64 {.api.} =
   ## Bytes recorded so far on records of `kind` (mirror.RecordKind's order).
   if kind in 0'i32 .. int32(ord(high(RecordKind))): float64(recorder.bytes_by[RecordKind(kind)])
@@ -283,10 +285,24 @@ proc mirror_pass(t: uint32) =
   discard lv_timer_handler()
   inc passes
 
+var
+  mirror_why = ""        ## why the stream stopped making sense (feed's -2, -3)
+  display_up = false
+
+proc icap_mirror_restart*() {.api.} =
+  ## A new stream: what's been fed so far is dropped, and the mirror waits for
+  ## a stream's start (its screen stays until then).
+  g_player = Player()
+  g_mirror_up = false
+  mirror_why = ""
+
 proc icap_mirror_feed*(n: int32): int32 {.api.} =
   ## Feed the scratch buffer's first `n` bytes of a recorded stream and run
-  ## every pass now whole in it. Returns the passes run (-1: the stream broke).
+  ## every pass now whole in it. Returns the passes run; -2: the pedal's stream
+  ## broke (a gap), -3: it makes no sense (`icap_mirror_why`), either way
+  ## nothing more is taken till `icap_mirror_restart`; -1: the mirror faulted.
   if not g_mirror or fault.len > 0: return -1
+  if mirror_why.len > 0: return -3
   g_player.feed(buf.to_open_array(0, int(n) - 1))
   try:
     while true:
@@ -294,21 +310,30 @@ proc icap_mirror_feed*(n: int32): int32 {.api.} =
       case g_player.next(cfg)
       of PI_NONE: break
       of PI_ERROR:
-        fault = "mirror: the stream broke"
-        return -1
+        mirror_why = g_player.why
+        return -3
+      of PI_GAP:
+        mirror_why = "the pedal's stream broke (a gap)"
+        return -2
       of PI_BOOT:
         g_ui = UiApp.init(g_board, cfg)
-        init_display()
+        if not display_up:
+          init_display()
+          display_up = true
         g_mirror_up = true
       of PI_PASS:
         if not g_mirror_up:
-          fault = "mirror: a pass before the stream's start"
-          return -1
+          mirror_why = "a pass before the stream's start"
+          return -3
         mirror_pass(pass_take.t)
         inc result
   except Exception as e:
     fault = $e.name & ": " & e.msg
     return -1
+
+proc icap_mirror_why_len*(): int32 {.api.} = int32(mirror_why.len)
+proc icap_mirror_why_ptr*(): pointer {.api.} = (if mirror_why.len > 0: addr mirror_why[0] else: nil)
+proc icap_mirror_up*(): int32 {.api.} = int32(g_mirror_up)
 
 proc icap_mirror_errors*(): int32 {.api.} = int32(g_player.errors)
 proc icap_frame_sig*(): float64 {.api.} = float64(g_ui.frame_sig)

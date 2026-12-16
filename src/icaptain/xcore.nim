@@ -192,19 +192,19 @@ var
 # --- the link's mode: core1 live, recorded, or replayed (MIRROR.md) -------------
 #
 # LIVE: core1 takes from core0, as above. RECORD: the same, and everything a pass
-# took is kept in `pass_take` and handed to `pass_sink` as the pass ends (the
-# mirror's recorder encodes it). REPLAY: there is no core0; each pass takes what
-# its driver put in `pass_take` (a recorded pass), and what core1 sends goes
-# nowhere. One firmware: the mode is set at run time.
+# takes is handed to `rec_sink` as it's taken (the mirror's recorder encodes it
+# into `mirror_ring` for core0 to send). REPLAY: there is no core0; each pass
+# takes what its driver put in `pass_take` (a recorded pass), and what core1
+# sends goes nowhere. One firmware: the mode is set at run time.
 
 type
   LinkMode* = enum
     LM_LIVE     ## core1 runs on what core0 sends (the default)
-    LM_RECORD   ## ...and what each pass took is recorded
+    LM_RECORD   ## ...and what each pass takes is recorded
     LM_REPLAY   ## a mirror: core1 runs on recorded passes, its sends discarded
 
   PassTake* = object
-    ## What one core1 pass took, in the order core1 takes it.
+    ## What one core1 pass took, in the order core1 takes it (a mirror's pass).
     t*: uint32               ## the pass's clock (`UiApp.tick`'s `now`)
     has_config*: bool        ## an uploaded config replaced core1's
     config*: Config
@@ -215,11 +215,75 @@ type
     status*: Status
     inputs*: seq[InputEvent]
 
+  TakeKind* = enum
+    ## What `rec_sink` is handed (RECORD), and what `data` points at.
+    TK_BEGIN    ## a pass starts: its clock (uint32)
+    TK_CONFIG   ## an uploaded config (Config)
+    TK_REMOTE   ## Remote
+    TK_LOG      ## LogEntry
+    TK_STATUS   ## Status
+    TK_INPUT    ## InputEvent
+    TK_END      ## the pass ends: its clock (uint32)
+
 var
   link_mode*: LinkMode
-  pass_take*: PassTake       ## RECORD: this pass's takes; REPLAY: what this pass gets
-  pass_sink*: proc (p: var PassTake) {.nimcall.}  ## RECORD: given each pass as it ends
+  pass_take*: PassTake       ## REPLAY: what this pass gets
+  rec_sink*: proc (kind: TakeKind, data: pointer) {.nimcall.}  ## RECORD: each take, as it's taken
   replay_log_at, replay_input_at: int
+
+template recorded(kind: TakeKind, x: untyped) =
+  if rec_sink != nil: rec_sink(kind, unsafe_addr x)
+
+# --- the mirror's ring: core1's record stream to core0 (MIRROR.md) -------------
+#
+# Bytes, one writer (core1) and one reader (core0). Core1 stages a pass's
+# records past `head` and publishes them whole, or (no room) drops them, so the
+# reader only ever sees whole passes. The stream's own bytes are all 7-bit; a
+# byte with the top bit set is a marker for core0 (`RingSegment`, `RingGap`).
+
+const
+  MirrorRingLen* = 4096
+  RingSegment* = 0x80'u8   ## a new stream starts here; the next byte is its epoch (1..127)
+  RingGap* = 0x81'u8       ## the stream broke here (no room): nothing more until a new one
+
+type ByteRing* = object
+  buf*: array[MirrorRingLen, uint8]
+  head: uint32   ## bytes published (core1)
+  tail: uint32   ## bytes taken (core0)
+
+var
+  mirror_ring*: ByteRing
+  mirror_want: uint32   ## core0 -> core1: 0 no mirror wanted; else the epoch of the stream wanted
+
+proc ring_head*(r: var ByteRing): uint32 = volatile_load(addr r.head)
+proc ring_room*(r: var ByteRing, staged_to: uint32): int =
+  ## Writer: bytes free past `staged_to` (itself past `head`).
+  MirrorRingLen - int(staged_to - volatile_load(addr r.tail))
+proc ring_stage*(r: var ByteRing, at: uint32, b: uint8) {.inline.} =
+  r.buf[at mod MirrorRingLen] = b
+proc ring_publish*(r: var ByteRing, to: uint32) =
+  ## Writer: everything staged up to `to` is the reader's.
+  fence()
+  volatile_store(addr r.head, to)
+
+proc ring_avail*(r: var ByteRing): int =
+  ## Reader: bytes waiting.
+  int(volatile_load(addr r.head) - r.tail)
+proc ring_peek*(r: var ByteRing, k: int): uint8 =
+  ## Reader: the k-th byte waiting (k < ring_avail).
+  fence()
+  r.buf[(r.tail + uint32(k)) mod MirrorRingLen]
+proc ring_take*(r: var ByteRing, n: int) =
+  ## Reader: done with the next n bytes.
+  fence()
+  volatile_store(addr r.tail, r.tail + uint32(n))
+
+proc set_mirror_want*(epoch: uint32) =
+  ## core0: what core1 should record (0: nothing).
+  volatile_store(addr mirror_want, epoch)
+proc mirror_wanted*(): uint32 =
+  ## core1: the stream core0 wants.
+  volatile_load(addr mirror_want)
 
 # --- the config mailbox (core1 -> core0) ----------------------------------------
 
@@ -317,7 +381,7 @@ proc take_input*(ev: var InputEvent): bool =
   of LM_LIVE: result = inputs.pop(ev)
   of LM_RECORD:
     result = inputs.pop(ev)
-    if result: pass_take.inputs.add ev
+    if result: recorded(TK_INPUT, ev)
   of LM_REPLAY:
     if replay_input_at >= pass_take.inputs.len: return false
     ev = pass_take.inputs[replay_input_at]
@@ -329,7 +393,7 @@ proc take_log*(e: var LogEntry): bool =
   of LM_LIVE: result = log_entries.pop(e)
   of LM_RECORD:
     result = log_entries.pop(e)
-    if result: pass_take.logs.add e
+    if result: recorded(TK_LOG, e)
   of LM_REPLAY:
     if replay_log_at >= pass_take.logs.len: return false
     e = pass_take.logs[replay_log_at]
@@ -345,9 +409,7 @@ proc take_status*(s: var Status): bool =
   if status.version == status_seen: return false
   status_seen = status.version
   s = status.read
-  if link_mode == LM_RECORD:
-    pass_take.has_status = true
-    pass_take.status = s
+  if link_mode == LM_RECORD: recorded(TK_STATUS, s)
   true
 
 proc take_remote*(r: var Remote): bool =
@@ -359,9 +421,7 @@ proc take_remote*(r: var Remote): bool =
   if remote.version == remote_seen: return false
   remote_seen = remote.version
   r = remote.read
-  if link_mode == LM_RECORD:
-    pass_take.has_remote = true
-    pass_take.remote = r
+  if link_mode == LM_RECORD: recorded(TK_REMOTE, r)
   true
 
 proc take_uploaded_config*(cfg: var Config): bool =
@@ -370,9 +430,7 @@ proc take_uploaded_config*(cfg: var Config): bool =
   of LM_LIVE: result = collect(ui_mailbox, cfg)
   of LM_RECORD:
     result = collect(ui_mailbox, cfg)
-    if result:
-      pass_take.has_config = true
-      pass_take.config = cfg
+    if result: recorded(TK_CONFIG, cfg)
   of LM_REPLAY:
     if not pass_take.has_config: return false
     pass_take.has_config = false
@@ -390,19 +448,11 @@ proc ui_link_begin*(now: uint32) =
   ## core1, as a pass starts (before it takes anything).
   case link_mode
   of LM_LIVE: discard
-  of LM_RECORD:
-    pass_take.t = now
-    pass_take.has_config = false
-    pass_take.has_remote = false
-    pass_take.has_status = false
-    pass_take.logs.set_len(0)
-    pass_take.inputs.set_len(0)
+  of LM_RECORD: recorded(TK_BEGIN, now)
   of LM_REPLAY:
     replay_log_at = 0
     replay_input_at = 0
 
 proc ui_link_tick*(now: uint32) =
   ## core1, as a pass ends: send what it changed. (RECORD: the pass is recorded.)
-  if link_mode == LM_RECORD and pass_sink != nil:
-    pass_take.t = now
-    pass_sink(pass_take)
+  if link_mode == LM_RECORD: recorded(TK_END, now)

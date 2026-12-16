@@ -42,6 +42,7 @@ const
   CMD_SETTINGS_WRITE* = 0x25'u8 ## (setting, value(2))... -> ACK count / NAK
   CMD_SEND_MIDI* = 0x26'u8     ## output, (kind, channel, data1, data2)... -> ACK / NAK: send these (MIDI learn)
   CMD_MIRROR_TEST* = 0x27'u8   ## bytes(5), frame bytes(2), frames a pass -> ACK; MIRROR frames follow (MIRROR.md)
+  CMD_MIRROR_SUB* = 0x28'u8    ## on (1) / off (0), lease seconds(2) -> ACK epoch; MIRROR frames follow (MIRROR.md)
   # device -> host
   CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
   CMD_INFO* = 0x41'u8
@@ -49,7 +50,8 @@ const
   CMD_DATA_OUT* = 0x43'u8      ## offset(3), total(3), packed bytes (none: the end)
   CMD_EVENT* = 0x44'u8         ## the stream: events (sysex/stream)
   CMD_SETTINGS* = 0x45'u8      ## (setting, value(2))...: the pedal's own settings
-  CMD_MIRROR* = 0x46'u8        ## offset(5), data: MIRROR_TEST's (offset = its length: the end, and its counts)
+  CMD_MIRROR* = 0x46'u8        ## offset(5), data: the mirror's stream (seq: its epoch, 1..127), or
+                               ## MIRROR_TEST's (seq 0; offset = its length: the end, and its counts)
 
   TARGET_RULES* = 1'u8         ## a compiled rules program (rules/program)
   TARGET_CONFIG* = 2'u8        ## the config blob (config_io); applies at once

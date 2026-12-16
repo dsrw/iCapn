@@ -4,7 +4,7 @@
 ## test_all (after test_sysex, whose helpers it uses).
 
 import ../src/icaptain/mirror
-import ../src/icaptain/sysex/mirror_test
+import ../src/icaptain/sysex/[mirror_test, mirror_tx]
 
 proc take_recorded_from(r: var Recorder): seq[uint8] =
   result = move r.out_bytes
@@ -126,6 +126,166 @@ suite "mirror stream":
     link_mode = LM_LIVE
     var c: Command
     check not take_command(c)
+
+type TxHal = object
+  ## A USB with room or not (`full`), for the sender.
+  full: bool
+  sent: seq[seq[uint8]]
+
+proc midi_try_send(h: var TxHal, bytes: openArray[uint8], port: MidiPort): bool =
+  if h.full: return false
+  h.sent.add @bytes
+  true
+
+proc fresh_ring() =
+  mirror_ring = ByteRing()
+
+suite "mirror: the pedal's ring and sender":
+  proc boot_cfg(): Config =
+    result = default_config()
+    result.withhold()
+
+  test "passes go in whole; with no room, a gap's marker, and nothing more after it":
+    fresh_ring()
+    var r = Recorder(ring: addr mirror_ring)
+    r.record_boot(boot_cfg(), 0)
+    var t = 0'u32
+    var k = 0
+    while not r.gapped and k < 10_000:
+      t += 7
+      var p = PassTake(t: t)
+      for j in 0 ..< 9: p.logs.add LogEntry(ticks_ms: t, kind: EV_MIDI_IN, midi_kind: MIDI_CC,
+                                             channel: 1, data1: uint8(j), data2: uint8(k and 0x7F))
+      r.record_pass(p)
+      inc k
+    check r.gapped
+    check ring_avail(mirror_ring) <= MirrorRingLen
+    var bytes: seq[uint8]
+    read_ring(mirror_ring, bytes)
+    var pl = Player()
+    pl.feed(bytes)
+    var cfg: Config
+    check pl.next(cfg) == PI_BOOT
+    var passes = 0
+    while true:
+      let it = pl.next(cfg)
+      if it != PI_PASS:
+        check it == PI_GAP              # whole passes, then the gap: nothing cut
+        break
+      check pass_take.logs.len == 9
+      inc passes
+    check passes == k - 1               # (the one that didn't fit isn't there)
+    check pl.next(cfg) == PI_NONE
+
+  test "the sender: frames whole, in order, the epoch in seq; it waits a moment for more":
+    fresh_ring()
+    var r = Recorder(ring: addr mirror_ring)
+    r.record_boot(boot_cfg(), 100, epoch = 5)
+    var tx: MirrorTx
+    var h: TxHal
+    tx.start(PORT_USB, 0, 0)
+    check tx.front_epoch == 5
+    var now = 0'u32
+    var stream: seq[uint8]
+    var expect: seq[uint8]
+    var copy = mirror_ring
+    read_ring(copy, expect)              # (what a reader gets, markers out)
+    for _ in 0 ..< 40:
+      tx.pump(h, now)
+      inc now
+    for t in [104'u32, 108, 112]: r.record_pass(PassTake(t: t))   # three 1-byte passes
+    expect.add [4'u8, 4, 4]
+    let before = h.sent.len
+    tx.pump(h, now)
+    check h.sent.len == before           # a short frame waits for more...
+    now += FlushMs
+    tx.pump(h, now)
+    check h.sent.len == before + 1       # ...but not for long
+    var off = 0
+    for m in h.sent:
+      var f: Frame
+      check decode(m, f)
+      check f.cmd == CMD_MIRROR and f.seq == 5
+      check m.len <= 6 + 5 + FrameData + 5 + 1
+      check int(get_num(f.body, 0, 5)) == off
+      stream.add f.body[5 .. ^1]
+      off += f.body.len - 5
+    check stream == expect
+
+  test "the sender: no room in USB, the same frame next time; a gap goes as GAP":
+    fresh_ring()
+    var r = Recorder(ring: addr mirror_ring)
+    r.record_boot(boot_cfg(), 0)
+    var tx: MirrorTx
+    var h: TxHal
+    tx.start(PORT_USB, 0, 0)
+    var now = 0'u32
+    for _ in 0 ..< 30:
+      tx.pump(h, now)
+      now += 20
+    h.full = true
+    r.record_pass(PassTake(t: 9, inputs: @[InputEvent(kind: IN_ENC_DOWN, ticks_ms: 9)]))
+    tx.pump(h, now + 20)                 # (a short frame: it waits for more)
+    tx.pump(h, now + 40)
+    tx.pump(h, now + 60)
+    check tx.no_room == 2
+    h.full = false
+    let n = h.sent.len
+    tx.pump(h, now + 80)
+    check h.sent.len == n + 1
+    now += 80
+    # Fill the ring with nobody sending: the stream breaks, and the editor hears it.
+    tx.stop()
+    var t = 10'u32
+    while not r.gapped:
+      t += 1
+      r.record_pass(PassTake(t: t, inputs: @[InputEvent(kind: IN_ENC_DOWN, ticks_ms: t)]))
+    tx.start(PORT_USB, 0, now)
+    var stream: seq[uint8]
+    for f in h.sent:
+      var fr: Frame
+      check decode(f, fr)
+      stream.add fr.body[5 .. ^1]
+    for _ in 0 ..< 200:
+      now += 20
+      tx.pump(h, now)
+    var all: seq[uint8]
+    for f in h.sent:
+      var fr: Frame
+      check decode(f, fr)
+      all.add fr.body[5 .. ^1]
+    check all[^1] == OP_GAP
+    check ring_avail(mirror_ring) == 0
+
+  test "MIRROR_SUB: the epoch it'll send first, the lease, and off":
+    fresh_ring()
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    var r = Recorder(ring: addr mirror_ring)
+    r.record_boot(boot_cfg(), 0, epoch = 3)
+    proc ask(app: var IoApp, on: uint8, lease: int, sq: uint8): Frame =
+      var body = @[on]
+      body.put_num(uint32(lease), 2)
+      app.hal.sysex_in_queue.add HalSysex(bytes: encode(Frame(cmd: CMD_MIRROR_SUB, seq: sq, body: body)),
+                                          port: PORT_USB)
+      app.hal.midi_out = @[]
+      discard app.tick()
+      for m in app.hal.midi_out:
+        var f: Frame
+        if decode(m, f) and f.cmd == CMD_ACK: return f
+    let a = app.ask(1, 1, 7)
+    check a.seq == 7 and get_num(a.body, 1, 5) == 3
+    check app.mirror.on
+    var frames = 0
+    for _ in 0 ..< 50:
+      app.hal.midi_out = @[]
+      discard app.tick()
+      for m in app.hal.midi_out:
+        var f: Frame
+        if decode(m, f) and f.cmd == CMD_MIRROR and f.seq == 3: inc frames
+    check frames > 0
+    let off = app.ask(0, 0, 8)
+    check off.cmd == CMD_ACK and not app.mirror.on
 
 suite "MIRROR_TEST":
   test "N bytes in whole frames of the pattern, then the end with the pedal's counts":

@@ -23,7 +23,7 @@ export const SYSEX_ID = [0x7d, 0x49, 0x43];
 export const CMD = {
   HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
   READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
-  SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27,
+  SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27, MIRROR_SUB: 0x28,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
 };
 export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_FIRMWARE = 4;
@@ -209,12 +209,13 @@ export class PedalLink {
     this._eventSeq = -1;
     this._keepAlive = null;
     this.onEvent = null;
-    this.onMirror = null;         // MIRROR frames (MIRROR.md): (body, frame) => {}
+    this.onMirror = null;         // MIRROR_TEST's MIRROR frames (seq 0, MIRROR.md): (body, frame) => {}
+    this.onMirrorStream = null;   // the mirror's stream (MIRROR.md): ({epoch, offset, data}) => {}
     this.chunk = CHUNK;           // DATA's size for upload(): the last INFO's (readInfo)
   }
 
   // Waiting for answers, or subscribed: the transport should be read.
-  get busy() { return this._waiting.size > 0 || !!this.onEvent || !!this.onMirror; }
+  get busy() { return this._waiting.size > 0 || !!this.onEvent || !!this.onMirror || !!this.onMirrorStream; }
 
   // A whole message from the pedal. True if it was ours (taken), else false.
   receive(msg) {
@@ -225,11 +226,13 @@ export class PedalLink {
       // stream frame's events are missed, which the listener hears as a gap.
       this.garbled++;
       if (msg[4] === CMD.EVENT && this.onEvent) this.onEvent({ type: 'gap', missed: 1, garbled: true });
+      if (msg[4] === CMD.MIRROR && msg[5] !== 0) this.onMirrorStream?.({ garbled: true });
       return true;
     }
     const { cmd, seq, body } = f;
     if (cmd === CMD.MIRROR) {
-      this.onMirror?.(body, msg);
+      if (seq === 0) this.onMirror?.(body, msg);
+      else this.onMirrorStream?.({ epoch: seq, offset: getNum(body, 0, 5), data: body.slice(5) });
       return true;
     }
     if (cmd === CMD.EVENT) {
@@ -395,6 +398,14 @@ export class PedalLink {
   // of its loop, only as fast as USB takes them without waiting. 0: stop one.
   mirrorTest(bytes, frameBytes = 96, perPass = 4) {
     return this.command(CMD.MIRROR_TEST, [...num(bytes, 5), ...num(frameBytes, 2), perPass & 0x7f]);
+  }
+
+  // The mirror's stream (MIRROR.md): the pedal sends its core1's record stream
+  // in MIRROR frames (`onMirrorStream`) while on, for `leaseS` after the last
+  // frame it hears from us (0: no lease). Resolves the epoch (the frames' seq)
+  // of the stream it sends first (0: none).
+  mirrorSub(on = true, leaseS = 0) {
+    return this.command(CMD.MIRROR_SUB, [on ? 1 : 0, ...num(leaseS, 2)]);
   }
 
   // ---- the pedal's own settings (system.json's keys) ----------------------------

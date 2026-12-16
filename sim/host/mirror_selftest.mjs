@@ -1,5 +1,5 @@
 // Mirror mode's lockstep proof (MIRROR.md): two host engines, A a whole pedal
-// recording every core1 pass from boot (icap_mirror_record), B core1 alone
+// (which records every core1 pass from boot: its ring, icap_mirror_take), B core1 alone
 // (icap_mirror_boot) fed A's stream pass by pass. After every pass the two
 // must show exactly the same thing: the same frame signature, the same hash of
 // core1's whole state (sim/host/model_hash.nim), and the same framebuffer,
@@ -70,7 +70,6 @@ class Recording extends HostCore {
 }
 
 const A = new Recording({ host: module, store: bandRig, lcdDirect: true });
-A.x.icap_mirror_record();
 const B = instantiateHost(module);
 {
   const p = B.icap_buf(0);
@@ -79,6 +78,7 @@ const B = instantiateHost(module);
 
 const w = A.x.icap_lcd_w(), h = A.x.icap_lcd_h();
 const fbOf = (x) => Buffer.from(x.memory.buffer, x.icap_fb_ptr(), w * h * 4);
+const mirrorWhy = (x) => new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.icap_mirror_why_ptr(), x.icap_mirror_why_len()));
 const fault = (x) => (x.icap_fault_len() ? new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.icap_fault_ptr(), x.icap_fault_len())) : null);
 
 let passes = 0, failed = 0, diverged = null, scenario = '';
@@ -86,10 +86,9 @@ let streamBytes = 0, maxPass = 0, highBit = 0;
 const scen = { bytes: 0, passes: 0, startNs: 0, maxPass: 0, kinds: null };
 
 function feed() {
-  const x = A.x, n = x.icap_mirror_out_len();
+  const x = A.x, n = x.icap_mirror_take();
   if (!n) return 0;
   const bytes = new Uint8Array(x.memory.buffer, x.icap_mirror_out_ptr(), n).slice();
-  x.icap_mirror_out_clear();
   for (const b of bytes) if (b & 0x80) highBit++;
   // ICAP_MIRROR_SABOTAGE=1: one pass a millisecond off, once (the checks must catch it).
   if (process.env.ICAP_MIRROR_SABOTAGE && passes === 2000 && n === 1 && bytes[0] < 0x3f) bytes[0]++;
@@ -98,7 +97,7 @@ function feed() {
   const p = B.icap_buf(n);
   new Uint8Array(B.memory.buffer, p, n).set(bytes);
   const ran = B.icap_mirror_feed(n);
-  if (ran < 0) throw new Error('B: ' + fault(B));
+  if (ran < 0) throw new Error('B: ' + (fault(B) ?? mirrorWhy(B)));
   return { n, ran };
 }
 
@@ -252,12 +251,14 @@ await step('a config upload mid-menu', async () => {
   tap(1); tap(2); run(500);
 });
 await step('uploads: back, and again (fingerprint only)', async () => {
-  await settle(A.upload({ config: bandRig.config }), 10_000);
-  run(800);
-  await settle(A.upload({ config: snapshots.config }), 10_000);
-  run(800);
-  await settle(A.upload({ config: bandRig.config }), 10_000);
-  run(800);
+  holdEnc(); holdEnc(); run(3000);          // home, and the menus quiet (else an upload waits: busy)
+  for (const config of [bandRig.config, snapshots.config, bandRig.config]) {
+    const p = A.upload({ config });
+    await settle(p, 10_000);
+    const r = await p;
+    if (!r.ok) throw new Error('an upload was refused: ' + JSON.stringify(r.replies.map((x) => x.cmd)));
+    run(800);
+  }
   holdEnc(); run(300);
 });
 await step('idle after it all', async () => { run(3000); });

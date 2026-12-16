@@ -279,7 +279,7 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   of PORT_DIN:
     discard # TODO(P2): 5-pin DIN UART at 31250 baud, if the board has it
 
-proc midi_try_send*(self: var Hal, bytes: seq[uint8], port: MidiPort): bool =
+proc midi_try_send*(self: var Hal, bytes: openArray[uint8], port: MidiPort): bool =
   ## A whole SysEx frame, only if it can go at once (`usb.midi_try_write`):
   ## for streams that must never hold core0 up. USB only.
   port == PORT_USB and midi_try_write(bytes)
