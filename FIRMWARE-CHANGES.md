@@ -714,3 +714,23 @@ toe (11) and the boot message (31).
      ~70 ms of core1 spread over the second a stream starts. The stream is
      ~0.2-0.6 KB/s, ~1 KB/s in a MIDI flood, ~2-3 KB to start
      (`sim/mirror_perf.mjs`, MIRROR.md).
+
+51. **PAGE: the editor's page tabs move a pedal (SysEx protocol 8).** Done,
+   verified in host tests and on both simulator engines (a real pedal over the
+   fake cable); not yet on a real pedal.
+   - The editor has one mode now: the pedal is always live and playing, and
+     its page is the editor's (`ADVANCED-EDITOR.md`, "The pedal"). The
+     simulator's page tabs used to go through a CC the editor added to the
+     rig it ran (CC 102 + k on channel 16), which a real pedal's rig never
+     had. PAGE (0x29, `page num2`) goes to a page of the rig for both, and
+     the editor's simulator runs exactly the rig a pedal gets.
+   - `Runtime.set_page`: straight to a page, as a "Go to page" step leaves it
+     (the page memory), not a touch. NAK 8 with no program, one page, or a
+     page the rig doesn't have; ACK with the page otherwise (there already:
+     nothing changes). Answered again, not done again, when sent again.
+   - Protocol 8 (INFO offset 0); nothing else in INFO or the stream moved.
+     The editor works only with the firmware it carries (its build id), so a
+     pedal on protocol 7 gets the update dialog as before
+     (`sim/dfu_selftest.mjs` updates one on protocol 6).
+   - The firmware's MODE editing and SHOW stay as they were; the editor no
+     longer puts a pedal in editing mode or shows it the selected control.

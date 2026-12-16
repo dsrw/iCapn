@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v7)
+# iCap'n SysEx protocol (v8)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -69,6 +69,7 @@ Host → device:
 | 26 | SEND_MIDI | output, (kind, channel, data1, data2)… | ACK count / NAK |
 | 27 | MIRROR_TEST | bytes `num5`, frame bytes `num2`, frames a pass | ACK 0 / NAK; MIRROR frames follow |
 | 28 | MIRROR_SUB | 0 off, 1 on, 2 on from a new start; lease seconds `num2` | ACK 0 / NAK; MIRROR frames follow (below) |
+| 29 | PAGE | page `num2` (0-based) | ACK page / NAK 8 (protocol 8) |
 
 Device → host:
 
@@ -86,7 +87,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -199,7 +200,7 @@ what got there:
   editor: "The pedal didn't get that. Check the cable.") rather than carry on
   as if it had.
 - **A command sent again isn't done again.** For the commands that do
-  something (COMMIT, CLEAR, REBOOT, SUBSCRIBE, INPUT, MODE, SHOW,
+  something (COMMIT, CLEAR, REBOOT, SUBSCRIBE, INPUT, MODE, SHOW, PAGE,
   SETTINGS_WRITE, SEND_MIDI) the device keeps its last 8 answers; the same `seq` and
   check within 3 s gets the same answer, and nothing else happens (so a press
   whose ACK was lost isn't pressed twice). A new request with an old `seq` (it
@@ -300,6 +301,17 @@ INPUT presses as if on the pedal, one input a main-loop pass:
 change, no LED change, and the menus ignore them (but see SHOW). A press made
 while playing still gets its release. Back to playing, a jack moved meanwhile
 sends where it is.
+
+**PAGE** (protocol 8) takes the pedal to a page of its rig, 0-based, as the
+editor's page tabs do: as a switch's "Go to page" would, but not a touch (the
+rig's "when anything is touched" steps don't run). The stream says the page
+as ever. NAK 8 for a page the rig doesn't have (or a rig with one page, or no
+program); already there, it's ACKed and nothing changes. An editor that has
+just sent a rig with a new page sends PAGE after that upload's COMMIT.
+
+The editor no longer uses MODE editing or SHOW for the selected control (its
+one mode: the pedal always plays, `PEDAL-CONNECT.md`); the firmware keeps
+both, and the editor still uses SHOW for MIDI Teach and to send the pedal home.
 
 **SHOW** puts a screen up and holds it there. Screens: 0 release (unlock, and
 home; kind 1: unlock, and stay on the screen that's up, so the menus carry on

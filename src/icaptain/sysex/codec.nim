@@ -15,8 +15,8 @@ import ../dfu/crc32
 
 const
   SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 7           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
-                                 ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window)
+  ProtocolVersion* = 8           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+                                 ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE
   ChunkBytes* = 1024           ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UploadWindow* = 4            ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -43,6 +43,7 @@ const
   CMD_SEND_MIDI* = 0x26'u8     ## output, (kind, channel, data1, data2)... -> ACK / NAK: send these (MIDI learn)
   CMD_MIRROR_TEST* = 0x27'u8   ## bytes(5), frame bytes(2), frames a pass -> ACK; MIRROR frames follow (MIRROR.md)
   CMD_MIRROR_SUB* = 0x28'u8    ## on (1) / off (0), lease seconds(2) -> ACK epoch; MIRROR frames follow (MIRROR.md)
+  CMD_PAGE* = 0x29'u8          ## page(2), 0-based -> ACK page / NAK 8: the pedal goes to that page (protocol 8)
   # device -> host
   CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
   CMD_INFO* = 0x41'u8

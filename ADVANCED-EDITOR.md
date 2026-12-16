@@ -38,9 +38,9 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 
 ## Layout
 
-- **Header:** pedal name, Edit | Play | JSON, Send to pedal. Pages (banks) will
-  get a selector here when they exist; nothing else should depend on where it
-  goes.
+- **Header:** pedal name, the click setting (Play | Both | Edit: what a click
+  on a switch does, "The pedal" below), Connect. There's no Edit/Play mode:
+  the pedal is always live. Pages are tabs under the pedal.
 - **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
   and the groups as boxes, snapshots groups holding their effects, groups and
   snapshots. Each opens a form.
@@ -266,7 +266,7 @@ rest (its own messages, "On when the pedal starts"), and stays open on a
 toggle that uses any of it. "Open all" opens a kind's rows. Knobs were
 already a row each. A chip that can't show every part (+3, +19) has ▸: opened,
 it takes the gear's row, every part in columns (each toggle's light and name,
-each list's choice, each knob's name and value), live in Play; ▾ closes it.
+each list's choice, each knob's name and value), live; ▾ closes it.
 Which are open is kept per rig in the browser. A knob with no CC is a number
 on any gear (any range, always known); a blank CC makes one. Gear has no
 "Sends to": everything goes everywhere (FIRMWARE-CHANGES 42).
@@ -309,16 +309,58 @@ the switch is checked the other way (`settle`): if its steps rewrite back into
 exactly the same steps, and nothing else uses its memory, it's standard again,
 so taking the extra steps out undoes it.
 
-## Play
+## The pedal
 
-Play is the same screen, and the pedal on it is the simulator: the real
-firmware (`sim/`, rp2040js) booted with what sending the document to a pedal
-with the default config would store (`rules/upload`: the program in its flash
-region, the config blob in its). Switches, the knob and the pedals drive it;
-its screen and LEDs are the pedal's; the MIDI it sends is listed in the panel
-and lights the stompboxes. Editing restarts it. **Built.** Still to come: the
-steps that ran flash and the lines pulse; compile errors on the step that
-caused them, in plain words.
+There is one mode. The pedal on the screen is always live and always
+playing: the simulator (the real firmware, `sim/`, booted with what sending
+the document to a pedal with the default config would store: `rules/upload`'s
+program and config blob), or a real pedal once one is connected (its own
+screen, mirrored: `MIRROR.md`). The panel, Undo (⌘Z), dragging and "+ page"
+are always there too. Every edit goes to the pedal as an upload, which keeps
+its state (what's switched on, the memories, the page): nothing restarts.
+Undo is an edit like any other, so undoing while playing keeps what's been
+played. Its screen and LEDs are the pedal's; the MIDI it sends is listed under
+its screen and lights the gear's chips. **Built.**
+
+- **A click on a switch** does what the click setting says, kept per device
+  (`localStorage` `icapn-click`): **Play** presses it (the selection stays),
+  **Both** presses and selects it, **Edit** selects it without pressing.
+  Both is the default with a mouse; Play on a touch screen (`(pointer:
+  coarse)` or no hover), where a tap is a press (an iOS app keeps the same
+  Play/Edit choice for taps). For one click, ⌘-click (Ctrl-click off a Mac;
+  on a Mac Ctrl-click is a right-click) only selects and ⌥-click (Alt) only
+  presses, in every setting. Shift and the right button are kept free (several
+  selected; a context menu). While gear is being picked for a step, or a
+  group's gear chosen, a click that selects goes to that, as on the left.
+  The keys 1–0 press the switches.
+- **The expression pedals** are always playable (the slider, a jack's
+  switch); their names select them (as the setting says). **The encoder**:
+  scrolling over it, or over the pedal's screen, turns it; a click selects it
+  (as the setting says).
+- **A press on the pedal itself** (a real one, or the simulator's own input)
+  selects that switch here when the setting is Both or Edit, unless a text
+  field has focus, gear is being picked, a group's gear chosen, or a dialog
+  or menu is open. Only the switches: not the jacks or the encoder. A press
+  the editor made (a click, a key) streams back too, and is let be.
+- **Pages:** the editor's page is the pedal's. Its page changing (a switch's
+  "Go to page", the encoder) moves the tabs; a tab moves the pedal (SysEx
+  PAGE, `SYSEX.md`, for a real pedal and the simulator alike). A page just
+  added goes on the pedal once the upload that brings it is in. A page's
+  own settings: the ✎ on the current tab (any tab, hovered), or ⌘-click on a
+  tab, which leaves the pedal where it is.
+- **A rig it can't run** (a problem the ⚠ lists) isn't sent: the pedal keeps
+  running the last one that could ("Runs the last version that could" under
+  its screen), and the next edit that fixes it goes.
+- **Sending:** "Sending…" in the header while an upload is on its way (after a
+  quarter of a second, so the simulator's quick ones don't flicker), or
+  "Waiting for the pedal's menus…" while someone's using them
+  (`PEDAL-CONNECT.md`, "Kept in step"). On the Nim emulator an edit of the band
+  rig (13 KB) takes about 0.53 s to upload; on the host engine about 5 ms.
+- **The pedal's screen** is never taken over: it shows what the pedal shows.
+  ⌂ takes it home (out of its menus); MIDI Teach steps through its list there.
+
+Still to come: the steps that ran flash and the lines pulse; compile errors on
+the step that caused them, in plain words.
 
 Why the firmware and not a second simulation: the editor would otherwise
 carry its own model of standard switches, LEDs and the screen (the text
@@ -329,13 +371,13 @@ the reference engine natively (`tests/test_rules.nim`), which is faster.
 
 What it costs, today:
 - It boots at full speed to the home screen (about a quarter of a second),
-  then runs in real time. An edit restarts it, losing what was switched on.
+  then runs in real time.
 - There's no USB in the emulator, so the firmware also copies MIDI out into a
   tagged ring in RAM when it finds no second core (only ever in the
   emulator); the simulator reads that (`takeMidi`). MIDI in is the same in
-  reverse (`sendMidi`): the Play panel sends a CC, PC or note, and the log
-  shows what it heard next to what it sent.
-- The page loads the simulator bundle (about 1.9 MB, the firmware included).
+  reverse (`sendMidi`).
+- The page loads the simulator bundle (about 5.5 MB, the firmware and both
+  engines included).
 - It starts from the default config, not the connected pedal's.
 
 ## Things the UI has to show
@@ -420,4 +462,4 @@ What it costs, today:
      table. A pedal's send can take where the pedal is as its value. An
      advanced knob or pedal's steps (turned / clicked / held, moved /
      pressed / released) are edited like a switch's.
-4. Play-mode tracing.
+4. Tracing: the steps that ran, on the live pedal.

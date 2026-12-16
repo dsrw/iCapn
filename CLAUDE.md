@@ -53,6 +53,9 @@ Two layers (see memory `icaptain-binding-layers`):
   the host mirror over SysEx, with faults), `node sim/mirror_perf.mjs` (core1's cost).
   The editor and a pedal (or the simulator) both changing the rig at once:
   `node sim/editor_sync_selftest.mjs` (Chrome; PEDAL-CONNECT.md, "Kept in step").
+  The editor's one mode (the pedal always live; the click setting Play/Both/Edit and its
+  ⌘/⌥ modifiers, a pedal press selecting, page tabs moving the pedal, Undo while playing, a rig
+  that can't run): `node sim/editor_onemode_selftest.mjs` (Chrome; ADVANCED-EDITOR.md, "The pedal").
   The pedal's config is binary (`config_io.nim`, SYSEX.md): the pedal handles no JSON config;
   the editor and the tools convert (`config_json.nim`). `node sim/upload_heap_selftest.mjs`
   uploads a config as big as the pedal takes, again and again, and checks the heap and core0's

@@ -12,6 +12,7 @@
 //   await link.subscribe(onEvent)  the stream: inputs, LEDs, MIDI both ways, pages, config changes
 //   await link.setMode('editing')  inputs reported, not acted on ('playing': as ever)
 //   await link.showScreen({ screen: 'control', kind: 'switch', index: 0 })   locked
+//   await link.setPage(1)          to its second page (protocol 8; NAK 8: no such page)
 //   await link.press(0); await link.release(0); link.turn(-2); link.push(true); link.move(0, 0.5)
 //   await link.readSettings() / writeSettings({ brightness: 40 })
 //   await link.upload({ program, config })
@@ -24,7 +25,7 @@ export const SYSEX_ID = [0x7d, 0x49, 0x43];
 export const CMD = {
   HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
   READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
-  SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27, MIRROR_SUB: 0x28,
+  SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27, MIRROR_SUB: 0x28, PAGE: 0x29,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
 };
 export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_FIRMWARE = 4;
@@ -394,6 +395,10 @@ export class PedalLink {
   move(j, position) { return this._input(4, j, Math.round(Math.max(0, Math.min(1, position)) * 127)); }
 
   setMode(mode) { return this.command(CMD.MODE, [mode === 'editing' ? 1 : 0]); }
+
+  // To page k (0-based), as the editor's page tabs do (protocol 8). Rejects
+  // (NAK 8) for a page the rig doesn't have, or a rig with one page.
+  setPage(k) { return this.command(CMD.PAGE, num(k, 2)); }
 
   // Show a screen and lock the pedal to it: screen 'home', 'setup', 'controls'
   // (the list), 'control' (with kind 'switch', 'encoder', 'push' or

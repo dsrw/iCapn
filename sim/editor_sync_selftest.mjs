@@ -215,13 +215,11 @@ async function bothAtOnce(b, { who, P, link, which }) {
   else check(`${who}: nothing sent back to it (no echo)`, await ev(`(window.__simUploads || 0) === 0`), String(await ev(`window.__simUploads`)));
   check(`${who}: both sides the same rig`, await agree(ev, link, which));
 
-  // 2. (The simulator: Edit here, and its menus carry on once it's let go.)
-  // Into the value again, from home; meanwhile the editor changes another
-  // setting (the home screen's switches): it waits for the menus, then both.
+  // 2. (The simulator.) Into the value again, from home (its ⌂ here); meanwhile
+  // the editor changes another setting (the home screen's switches): it waits
+  // for the menus, then both.
   if (which === 'sim') {
     for (let k = 0; k < 3; k++) { await ev(`${P}.encoderDown(); setTimeout(() => ${P}.encoderUp(), 1800); 1`); await sleep(2300); }
-    await ev(`__t.click('.seg button', 'Edit')`);
-    await sleep(800);
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     await sleep(800);
     await ev(`document.querySelector('[data-home]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); 1`);
@@ -249,8 +247,6 @@ async function bothAtOnce(b, { who, P, link, which }) {
     check(`${who}: ...then both changes are kept, here`, settled && (d2?.unlit ?? 10) === want2 && (d2?.switches ?? true) === !sw0,
           JSON.stringify(d2));
     check(`${who}: ...and there: it holds this rig`, await agree(ev, link, which));
-    await ev(`__t.click('.seg button', 'Play')`);
-    await sleep(600);
   }
 
   // Out of its menus, then the rest settles.
@@ -292,7 +288,6 @@ async function scenario(engine, base) {
       return i.checked !== was && (__t.doc().display?.switches ?? true) === i.checked ? 'ok' : 'not changed: ' + was + ' ' + i.checked + ' ' + JSON.stringify(__t.doc().display); }; 1`);
 
     // ---- the editor's own simulator first (its menus are the pedal's) ----
-    await ev(`__t.click('.seg button', 'Play')`);
     await sleep(600);
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     await sleep(400);
@@ -308,16 +303,15 @@ async function scenario(engine, base) {
     check('connected', await until(`!!document.querySelector('.pedalconn')`), await ev(`__t.text('.notice')`));
     const synced = await until(`(async () => { const i = await __editorPedal.link.readInfo(); return (__t.doc().editor.synced || []).includes(i.rig.fingerprint); })()`, 30000);
     check('the pedal has this rig', synced, await ev(`__t.text('.notice')`));
-    await ev(`__t.click('.seg button', 'Play')`);
     await sleep(600);
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     await sleep(400);
     await bothAtOnce(b, { who: 'the pedal', P: '__pedal.sim', link: '__editorPedal.link', which: 'pedal' });
 
-    // Editing in the editor, the pedal's screen the editor's: changes go at
-    // once, and still never "connect the editor".
-    await ev(`__t.click('.seg button', 'Edit')`);
-    await sleep(800);
+    // Changes made here one after another go at once (once its menus, just
+    // left, are free: a moment after the last touch), and still never
+    // "connect the editor".
+    await sleep(2500);
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     await sleep(400);
     await ev(`window.__w = __t.watch(__editorPedal.link); 1`);
@@ -326,7 +320,7 @@ async function scenario(engine, base) {
     const went = await until(`(async () => { const i = await __editorPedal.link.readInfo(); return (__t.doc().editor.synced || []).at(-1) === i.rig.fingerprint; })()`, 15000);
     await ev(`__w.on = false; 1`);
     const ups = await ev(`__uploads.slice(${n0})`);
-    check('editing here: each change goes to the pedal', went && ups.length >= 1 && ups.every((u) => u.ok), JSON.stringify(ups));
+    check('changes here: each goes to the pedal', went && ups.some((u) => u.ok) && ups.every((u) => u.ok || u.busy), JSON.stringify(ups));
     check('...never "connect the editor"', (await ev(`__w.infos.filter((i) => i.broken).length`)) === 0);
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));
   } finally {

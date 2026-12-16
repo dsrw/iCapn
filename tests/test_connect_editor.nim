@@ -374,3 +374,27 @@ suite "kept in step: both sides changed it":
     check load_config_blob(in_step(blob), back)
     check not back.system.rig_edited
     check rig_fingerprint(back) == rig_fingerprint(c)
+
+suite "a click on the drawing's switches (one mode)":
+  test "the setting: Both with a mouse, Play on a touch screen, as stored once chosen":
+    check click_use_of("", false) == ClickBoth and click_use_of("", true) == ClickPlay
+    check click_use_of("edit", true) == ClickEdit and click_use_of("play", false) == ClickPlay
+    check click_use_of("nonsense", false) == ClickBoth
+
+  test "a plain click: Play presses, Both presses and selects, Edit selects":
+    for mac in [true, false]:
+      check click_does(ClickPlay, false, false, false, mac) == (true, false)
+      check click_does(ClickBoth, false, false, false, mac) == (true, true)
+      check click_does(ClickEdit, false, false, false, mac) == (false, true)
+
+  test "⌘-click (Ctrl off a Mac) selects only, ⌥-click presses only, in every setting":
+    for use in ClickUse:
+      check click_does(use, true, false, false, true) == (false, true)     # ⌘ on a Mac: Play too
+      check click_does(use, false, true, false, false) == (false, true)    # Ctrl elsewhere
+      check click_does(use, false, false, true, true) == (true, false)     # ⌥
+      check click_does(use, false, false, true, false) == (true, false)    # Alt
+      check click_does(use, false, true, false, true) == (false, false)    # Ctrl on a Mac: a right-click
+      check click_does(use, true, false, false, false) == click_does(use, false, false, false, false)   # (⊞ off a Mac: nothing)
+
+  test "a press on the pedal itself selects its switch only when clicks select":
+    check not press_selects(ClickPlay) and press_selects(ClickBoth) and press_selects(ClickEdit)

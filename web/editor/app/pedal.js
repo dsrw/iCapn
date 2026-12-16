@@ -195,6 +195,7 @@
         setMode(mode) { self._mode = mode; return self._call((l) => l.setMode(mode)); },
         showScreen(s) { self._screen = s; return self._call((l) => l.showScreen(s)); },
         releaseScreen() { self._screen = null; return self._call((l) => l.releaseScreen()); },
+        setPage(k) { return self._call((l) => l.setPage(k)); },
         readInfo() { return self._call((l) => l.readInfo()).then((i) => { if (i) self.info = i; return i; }); },
         readBoard() { return self._call((l) => l.readBoard()); },
         readSettings() { return self._call((l) => l.readSettings()); },

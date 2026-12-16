@@ -403,6 +403,10 @@ suite "the status: pages, groups that show, knob names":
     check rt.step_page(1) and rt.page == 1
     check not rt.step_page(1) and rt.page == 1           # the last page: it stops
     check rt.step_page(-1) and rt.page == 0
+    check rt.set_page(1) and rt.page == 1                # straight there (the editor's tabs: SysEx PAGE)
+    check rt.set_page(1) and rt.page == 1
+    check not rt.set_page(2) and not rt.set_page(-1) and rt.page == 1
+    check rt.set_page(0) and rt.page == 0
 
   test "a group that shows names itself while the rig is in it; editing a knob names it":
     let sp = split(status_doc(), nil)
@@ -419,7 +423,7 @@ suite "the status: pages, groups that show, knob names":
     let prog = load(split(doc, nil).program)
     check prog.verify == "" and prog.hdr(H_STATUS_OFF) == 0 and prog.page_count == 0
     var rt = Runtime.init(prog)
-    check rt.page == -1 and rt.shown_groups.len == 0 and not rt.step_page(1)
+    check rt.page == -1 and rt.shown_groups.len == 0 and not rt.step_page(1) and not rt.set_page(0)
 
   test "lights: a colour of the rig's palette at a brightness, unlit at the rig's":
     # Each light is advanced (two gear, or an option), so the program runs it.

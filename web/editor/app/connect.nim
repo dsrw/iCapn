@@ -328,3 +328,37 @@ proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
   if board{"radio"}.get_bool(false):
     result.add row("radio_on", "Wireless", check = true)
     result.add row("radio_id", "Wireless ID", 0, 255)
+
+# --- a click on the drawing's switches (PEDAL-CONNECT.md, "One mode") -----------------------------
+
+type
+  ClickUse* = enum
+    ## What a click (a tap) on one of the drawing's switches does; the pedal
+    ## is live either way. Kept per device (main.nim's `ClickKey`).
+    ClickPlay = "play"    ## presses it; the selection stays
+    ClickBoth = "both"    ## presses it and selects it
+    ClickEdit = "edit"    ## selects it; it isn't pressed
+
+proc click_use_of*(stored: string, touch: bool): ClickUse =
+  ## This device's setting, as stored; none yet: Both with a mouse, Play on a
+  ## touch screen (a tap is a press there).
+  for c in ClickUse:
+    if stored == $c: return c
+  if touch: ClickPlay else: ClickBoth
+
+proc click_does*(use: ClickUse, meta, ctrl, alt, mac: bool): tuple[press, select: bool] =
+  ## One click, with its modifiers: ⌘-click (Ctrl-click off a Mac) only
+  ## selects, ⌥-click (Alt) only presses, whatever the setting. On a Mac
+  ## Ctrl-click is a right-click: nothing (the context menu's, one day). Shift
+  ## does nothing of its own (kept for selecting several).
+  if mac and ctrl: return (false, false)
+  if (if mac: meta else: ctrl): return (false, true)
+  if alt: return (true, false)
+  case use
+  of ClickPlay: (true, false)
+  of ClickBoth: (true, true)
+  of ClickEdit: (false, true)
+
+proc press_selects*(use: ClickUse): bool =
+  ## A switch pressed on the pedal itself selects it here (when clicks select).
+  use != ClickPlay

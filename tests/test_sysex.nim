@@ -7,7 +7,7 @@ from std/json as std_json import nil
 import ../src/icaptain/sysex/receiver
 import ../src/icaptain/dfu/crc32
 import ../src/icaptain/rules/[compiler, document]
-from ../src/icaptain/rules/runtime import value, str, state_id, count, H_STATES
+from ../src/icaptain/rules/runtime import value, str, state_id, count, H_STATES, page
 import ../src/icaptain/[io_core, config_json, board_io, boards, presets, xcore]
 import ../src/icaptain/hal/hal
 
@@ -614,3 +614,32 @@ suite "sysex uploads on core0 (host HAL)":
     check app.status_line(now).text.starts_with("Delay Mix ")   # the knob, still: it comes first
     check app.status_line(now + 1600) == ("Main", true)
     check app.status_line(now + 2100).text == "Main\nChorus"   # (shown only over the log or large)
+
+  test "PAGE: the editor's page tab takes the pedal to a page (protocol 8)":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    let page_frame = proc (k: int): seq[uint8] =
+      var b: seq[uint8]
+      b.put_num(uint32(k), 2)
+      connect_frame(CMD_PAGE, b)
+    app.send_all(@[page_frame(1)])
+    var f = app.replies()[0]
+    check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_TARGET))   # no program, no pages
+    let (prog, cfg) = status_upload()
+    app.send_all(host_frames(TARGET_RULES, prog))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    discard app.replies()
+    check app.rules.rt.page == 0
+    app.send_all(@[page_frame(1)])
+    f = app.replies()[0]
+    check f.cmd == CMD_ACK and get_num(f.body, 1, 5) == 1
+    check app.rules.rt.page == 1                              # (the stream says so: rt.page, each pass)
+    check app.status_line(app.hal.ticks_ms).text.starts_with("Effects")
+    app.send_all(@[page_frame(1)])                            # there already: fine
+    check app.replies()[0].cmd == CMD_ACK
+    app.send_all(@[page_frame(2)])                            # two pages: no third
+    f = app.replies()[0]
+    check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_TARGET))
+    check app.rules.rt.page == 1
+    app.send_all(@[page_frame(0)])
+    check app.replies()[0].cmd == CMD_ACK and app.rules.rt.page == 0

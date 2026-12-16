@@ -415,7 +415,7 @@ proc show_valid(self: IoApp, b: seq[uint8]): bool =
 
 proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiPort,
                      now: uint32): seq[uint8] =
-  ## The editor's connection: SUBSCRIBE, INPUT, MODE, SHOW, SETTINGS.
+  ## The editor's connection: SUBSCRIBE, INPUT, MODE, SHOW, SETTINGS, PAGE, ...
   case cmd
   of CMD_SUBSCRIBE:
     if b.len < 3: return nak(sq, SE_FRAME)
@@ -493,6 +493,13 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     if b[0] == 0: self.mirror.stop()
     else: self.mirror.start(port, int(get_num(b, 1, 2)), now, over = b[0] == 2)
     ack(sq, 0)
+  of CMD_PAGE:
+    # The editor's page tab: the pedal goes to that page (NAK 8: no such page,
+    # or the rig has one page). Not a touch: the rig's "touched" steps don't run.
+    if b.len < 2: return nak(sq, SE_FRAME)
+    let k = int(get_num(b, 0, 2))
+    if not self.rules_on or not self.rules.rt.set_page(k): return nak(sq, SE_TARGET)
+    ack(sq, k)
   of CMD_MIRROR_TEST:
     # Stream N bytes back, at the lowest priority (sysex/mirror_test). N = 0 stops one.
     if b.len < 8: return nak(sq, SE_FRAME)

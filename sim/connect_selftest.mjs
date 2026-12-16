@@ -199,6 +199,11 @@ async function scenario(engine) {
         !events.some((e) => e.type === 'midi' || e.type === 'led') && pedal.takeMidi().length === 0, JSON.stringify(events));
   await pedal.link.setMode('playing');
 
+  // PAGE (protocol 8; the editor's page tabs, which editor_connect_selftest
+  // runs on a rig with pages): this rig has one page, so nowhere to go.
+  check('PAGE: a rig with one page refuses it (NAK 8)', await pedal.link.setPage(1).then(() => false, (e) => e.code === 8));
+  check('...on protocol 8', pedal.info.protocol === 8, String(pedal.info.protocol));
+
   // An edit in the pedal's menus (driven from here: hold the encoder for
   // setup, then into the controls and change a setting): the pedal's is newer.
   events.length = 0;

@@ -797,6 +797,16 @@ proc step_page*(self: var Runtime, dir: int): bool =
   self.dirty = true
   true
 
+proc set_page*(self: var Runtime, k: int): bool =
+  ## Straight to page `k` (0-based): the editor's page tabs (SysEx PAGE).
+  ## False if there's no such page; true if it's there (moved or already on it).
+  let s = self.prog.page_state
+  if s < 0 or k < 0 or k >= self.prog.page_count: return false
+  if int(self.values[s]) != k:
+    self.values[s] = int32(k)
+    self.dirty = true
+  true
+
 proc shown_groups*(self: var Runtime): seq[string] =
   ## The names of the groups marked to show that the rig is in now, in order.
   let p = self.prog

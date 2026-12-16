@@ -13,25 +13,35 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
   simulator's surface (below).
 - `sim/connect_selftest.mjs` runs the two end to end on a fake Web MIDI wired
   to a simulated pedal, on both engines. It covers connecting, every sync
-  case, uploading, the stream, editing mode, unplugging and plugging back in,
-  the lease, and Disconnect while it's looking for the pedal again (it stays
-  let go); after each letting go, nothing of the pedal code is left running.
+  case, uploading, the stream, editing mode, PAGE, unplugging and plugging
+  back in, the lease, and Disconnect while it's looking for the pedal again
+  (it stays let go); after each letting go, nothing of the pedal code is left
+  running.
 - `sim/editor_connect_selftest.mjs` runs the editor itself in headless Chrome
   with a fake Web MIDI piped to a second simulated pedal on the page: Connect,
-  a new pedal taking the rig, an edit going over, a press on the pedal opening
-  its switch, the pedal's own settings, an edit in the pedal's menus coming
-  back, unplugging and back, the dialog for another rig (Keep this one, then
-  Rename), and Disconnect.
+  a new pedal taking the rig, an edit going over ("Sending…"), a press on the
+  pedal opening its switch (clicks set to Both or Edit, not Play), the page
+  tabs moving the pedal (SysEx PAGE) and its page the tabs, the pedal's own
+  settings, an edit in the pedal's menus coming back, unplugging and back, the
+  dialog for another rig (Keep this one, then Rename), and Disconnect.
+- `sim/editor_onemode_selftest.mjs` runs the same one mode on the editor's own
+  simulator: each click setting and modifier, a press on the simulator
+  selecting its switch, the tabs and the simulator's page, Undo keeping
+  what's been played, a rig that can't run leaving the last one running, and a
+  touch screen starting in Play.
 
 ## What it should do
 
-- **Play:** pressing a switch on the pedal lights it in the editor; gear in the
-  editor follows what the pedal sends **and what it hears**, from any source:
-  USB, DIN, or the radio (a pedal plugged into a real rig through a Mate).
-  Clicking a switch in the editor presses it on the pedal.
-- **Edit:** pressing a switch on the pedal opens it in the editor (on the page
-  the pedal is on). The pedal doesn't act on the press: no MIDI, no state
-  change. Same for the jacks and the encoder.
+- **One mode.** The pedal always plays, connected or not: pressing a switch on
+  it lights it in the editor; gear in the editor follows what the pedal sends
+  **and what it hears**, from any source: USB, DIN, or the radio (a pedal
+  plugged into a real rig through a Mate). Clicking a switch in the editor
+  presses it on the pedal, selects it, or both (the click setting:
+  `ADVANCED-EDITOR.md`, "The pedal"). Edits go to it as they're made.
+- **A press on the pedal** opens its switch in the editor when clicks select
+  (Both, Edit), unless something's being typed, picked or chosen. Only the
+  switches. The pedal acts on it as ever.
+- **Its page** is the editor's: the tabs follow it, and a tab moves it (PAGE).
 - **Settings** apply to the pedal: the rig's (palette, screen) as part of the
   rig, the pedal's own (brightness, wireless, MIDI thru) to both sides when
   changed while connected.
@@ -46,7 +56,7 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
 The editor already drives the simulator through a handful of calls: inputs
 (press, release, turn, move, push), MIDI in and out, LEDs, and booting with a
 config and program. A connected pedal is a second implementation of the same
-interface, so Play and Edit don't care which one they have.
+interface, so the editor doesn't care which one it has.
 
 The transport underneath is the host's: Web MIDI (Chrome, Edge) in a browser,
 the iOS app's own MIDI in the app, a radio link through a Mate. The editor
@@ -287,8 +297,8 @@ procs work on it unchanged.
 - `stop()` lets go of the pedal: back to playing, its screen unlocked, the
   stream off, and no reconnecting.
 - `pedal.link` has the simulator link's calls, kept across reconnects:
-  `subscribe(fn)`, `setMode`, `showScreen`, `releaseScreen`, `readInfo`,
-  `readSettings` and `writeSettings`, and the inputs. On a pedal,
+  `subscribe(fn)`, `setMode`, `showScreen`, `releaseScreen`, `setPage`,
+  `readInfo`, `readSettings` and `writeSettings`, and the inputs. On a pedal,
   `subscribe` adds a listener to its one stream instead of taking the stream
   over.
 - `await pedal.upload({program, config})` returns `{ok, replies, error}` and
@@ -376,12 +386,24 @@ setting.
   one is on its way go next, together), then is noted in the rig's history
   without an undo step (undo and redo keep the history). An edit in the
   pedal's menus is read back and taken as an undo step; in the simulator's
-  menus, the same. Page tabs in Play don't change a real pedal's page (that's
-  the simulator's own way in): it says so.
-- **Edit.** A real pedal is put in editing mode, shown the selected control's
-  screen: a switch pressed on it opens that switch here (on the pedal's page),
-  moving a jack opens it, the encoder opens the encoder. The simulator plays
-  in Edit instead, and a touch takes it home.
+  menus, the same. A rig the pedal can't run (a problem to fix) isn't sent:
+  it keeps the last one that could. "Sending…" shows in the header while an
+  upload's on its way (after a quarter of a second), "Waiting for the pedal's
+  menus…" while they hold one off.
+- **One mode.** A real pedal is put in playing mode when it connects and stays
+  there (the firmware still has editing mode, MODE 1; the editor doesn't use
+  it), and its screen is never taken over (no SHOW, but MIDI Teach's and ⌂'s
+  release). Its switches pressed on it select them here (`follow_press`: with
+  the click setting at Both or Edit, not while a text field has focus, gear's
+  being picked, a group's gear chosen, or a dialog or menu is open; a press
+  the stream marks as driven by an editor, or one the editor made in the last
+  second, doesn't). The same for the simulator's.
+- **Pages.** The editor's page is the pedal's: its page events move the tabs
+  (not while a tab's PAGE is unanswered: those are from before), and a tab
+  sends PAGE (`link.setPage`, the simulator's too). A page the pedal doesn't
+  have yet (just added) is refused; after the upload that brings it
+  (`page_in_step`, after every upload) the editor sends it again. A pedal not
+  yet synced (another rig on it) is left on its page.
 - **The pedal's own settings** head Pedal settings while one is connected, and
   only then: the rows are what its board has (`pedal_setting_rows`: a radio's
   only with a radio, DIN thru only with DIN, the battery's only with a
@@ -405,8 +427,9 @@ On top of `SYSEX.md`'s commands (its "Connecting an editor" has the frames):
   (with where it came from: USB, DIN, radio), page changes, and a note when
   its config changes. A subscription has a lease: an editor that goes quiet
   is dropped, and the pedal goes back to playing with its screen unlocked.
-- **Driving.** Commands to press, release, turn, move and push, and to switch
-  the pedal between playing and editing (editing: report inputs, don't act).
+- **Driving.** Commands to press, release, turn, move and push, to switch
+  the pedal between playing and editing (editing: report inputs, don't act;
+  the editor no longer uses it), and to go to a page (PAGE, protocol 8).
   SHOW puts a screen up (a control's settings, the list, home, setup) and
   holds it there.
 - **Settings.** The pedal's own settings read and written on their own,

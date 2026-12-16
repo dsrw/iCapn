@@ -2,8 +2,10 @@
 // hardware: headless Chrome opens the editor with a fake Web MIDI whose ports
 // pipe to a second simulated pedal on the page (the "real" one), and drives
 // it as a person would: Connect, the sync dialog and a choice, an edit made in
-// the editor reaching the pedal, the pedal's switch selecting it in Edit, an
-// edit in the pedal's own menus coming back, the pedal's own settings,
+// the editor reaching the pedal (and "Sending…" meanwhile), the pedal's switch
+// selecting it (clicks set to Both or Edit, not Play), the page tabs moving
+// the pedal and its page the tabs, an edit in the pedal's own menus coming
+// back, the pedal's own settings,
 // unplugging (and back), then Disconnect and the simulator back. And a pedal
 // on other firmware than the editor carries: held, nothing sent, the dialog.
 //   node sim/editor_connect_selftest.mjs            both engines
@@ -177,11 +179,9 @@ async function scenario(engine, base) {
       return d === 0; })()`;
     check('its screen, live, where the simulator\'s was', await until(SAME, 15000) && !(await ev(`!!document.querySelector('.pedalscreen')`)),
           await ev(`JSON.stringify({ canvas: !!document.getElementById('screen'), mirror: __editorPedal.mirror && __editorPedal.mirror.state, why: __editorPedal.mirror && __editorPedal.mirror.why })`));
-    await ev(`__t.click('.seg button', 'Play')`);
     await ev(`document.getElementById('screen').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true })); 1`);
     await sleep(400);
     check('...turned from here (the screen as its encoder), as the pedal shows it', await until(SAME, 8000));
-    await ev(`__t.click('.seg button', 'Edit')`);
     const rigId = await ev(`__t.doc().editor.id`);
     const synced = await until(`(async () => { const i = await __editorPedal.link.readInfo(); return i.rig.id === ${JSON.stringify(rigId)} && (__t.doc().editor.synced || []).includes(i.rig.fingerprint); })()`, 30000);
     if (!synced) console.log('  uploads:', JSON.stringify(await ev(`window.__uploads`)), await ev(`__t.text('.notice')`),
@@ -190,10 +190,35 @@ async function scenario(engine, base) {
           JSON.stringify(await ev(`__editorPedal.link.readInfo().then((i) => ({ rig: i.rig, synced: __t.doc().editor.synced }))`)));
     await b.shot(`${engine}-connected`);
 
-    // Edit: the pedal's switch 4 opens switch 4 here (and isn't played).
-    await ev(`__pedal.sim.switchDown(3); setTimeout(() => __pedal.sim.switchUp(3), 80); 1`);
-    check('a press on the pedal opens its switch', await until(`/Footswitch 4/.test(__t.text('.rhead'))`),
+    // The pedal plays, always: its switch 4 pressed there opens switch 4 here
+    // (clicks set to Both, a mouse's default, or Edit); in Play it doesn't.
+    const pedalPress = async (i) => { await ev(`__pedal.sim.switchDown(${i - 1}); setTimeout(() => __pedal.sim.switchUp(${i - 1}), 80); 1`); await sleep(400); };
+    check('playing, never editing (MODE)', (await ev(`__editorPedal.link.readInfo().then((i) => i.mode)`)) === 'playing' && !(await ev(`__editorPedal.link.readInfo().then((i) => i.locked)`)));
+    await pedalPress(4);
+    check('a press on the pedal opens its switch (Both)', await until(`/Footswitch 4/.test(__t.text('.crumbs b'))`),
           await ev(`__t.text('.rhead')`));
+    check('...and it played there (its stream says so, not driven from here)',
+          await ev(`__ev.some((e) => e.type === 'switch' && e.index === 3 && e.down && !e.driven)`));
+    await ev(`__t.click('.seg.clickuse button', 'Play')`);
+    await pedalPress(5);
+    await sleep(600);
+    check('...clicks set to Play: a press there leaves the selection', /Footswitch 4/.test(await ev(`__t.text('.crumbs b')`)),
+          await ev(`__t.text('.crumbs b')`));
+    await ev(`__t.click('.seg.clickuse button', 'Edit')`);
+    await pedalPress(5);
+    check('...set to Edit: it opens its switch', await until(`/Footswitch 5/.test(__t.text('.crumbs b'))`), await ev(`__t.text('.crumbs b')`));
+    await ev(`__t.click('.seg.clickuse button', 'Both')`);
+
+    // The page tabs move the pedal (SysEx PAGE); its page moves the tabs.
+    const lastPage = `(__ev.filter((e) => e.type === 'page').at(-1) || {}).page`;
+    await ev(`[...document.querySelectorAll('.ptab')].find((e) => /Effects/.test(e.textContent)).click(); 1`);
+    check('a page tab: the pedal goes there', await until(`${lastPage} === 1`, 5000), String(await ev(lastPage)));
+    check('...and the editor shows it', /Effects/.test(await ev(`__t.text('.ptab.on')`)));
+    await pedalPress(10);                              // its own "next page"
+    check('its page, changed on it: the tabs follow', await until(`/Keys/.test(__t.text('.ptab.on'))`, 5000) && (await ev(lastPage)) === 2,
+          await ev(`__t.text('.ptab.on')`));
+    await ev(`[...document.querySelectorAll('.ptab')].find((e) => /Main/.test(e.textContent)).click(); 1`);
+    check('...and back to the first from here', await until(`${lastPage} === 0`, 5000));
 
     // The pedal's own settings, at the top of Pedal settings, from its board.
     await ev(`__t.click('.sechead .btn', 'Settings')`);
@@ -205,9 +230,12 @@ async function scenario(engine, base) {
 
     // An edit here reaches the pedal: the home screen's switches (a rig setting).
     const fp0 = await ev(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint)`);
+    await ev(`window.__sendingSeen = false; window.__sendingLook = setInterval(() => { if (document.querySelector('.sending')) __sendingSeen = true; }, 10); 1`);
     await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Switches'); l.querySelector('input').click(); return 1; })()`);
     const moved = await until(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint !== ${JSON.stringify(fp0)})`, 30000);
     check('an edit here goes to the pedal', moved);
+    check('..."Sending…" while it goes, then not', await ev(`__sendingSeen`) && await until(`!document.querySelector('.sending')`, 5000));
+    await ev(`clearInterval(__sendingLook); 1`);
     check('...and is noted in the rig', await until(`__editorPedal.link.readInfo().then((i) => (__t.doc().editor.synced || []).at(-1) === i.rig.fingerprint)`, 30000));
     // A setting of the pedal's own goes to it as a setting, not with the rig.
     await ev(`(() => { const l = [...document.querySelectorAll('.rbody label.field')].find((l) => /Brightness/.test(l.textContent)); l.querySelector('button.step[data-d="-1"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return 1; })()`);
@@ -216,8 +244,7 @@ async function scenario(engine, base) {
     check('...its screen here dims with its backlight', await until(`/brightness/.test(document.getElementById('screen').style.filter)`),
           await ev(`document.getElementById('screen').style.filter + ' ' + __editorPedal.backlight`));
 
-    // An edit in the pedal's own menus comes back (Play: its menus aren't held).
-    await ev(`__t.click('.seg button', 'Play')`);
+    // An edit in the pedal's own menus comes back.
     await sleep(400);
     const nUndo = await ev(`document.querySelectorAll('.notice').length`);
     const P = '__pedal.sim';
@@ -235,7 +262,6 @@ async function scenario(engine, base) {
       await ev(`${P}.encoderDown(); setTimeout(() => ${P}.encoderUp(), 1700); 1`);
       await sleep(2200);
     }
-    await ev(`__t.click('.seg button', 'Edit')`);
 
     // Unplugged: looking for it; plugged back: connected, decided again.
     await ev(`__pedal.unplug(); 1`);

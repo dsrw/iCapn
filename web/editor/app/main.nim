@@ -2,8 +2,10 @@
 ## is what you have and where you pick things: groups, gear, the pedal and
 ## its pages. The right is how the selected thing works, under the pedal's
 ## own screen. Every edit goes through `model` and can be undone; after each
-## one the simulator (the real firmware, sim/web/sim.bundle.js) boots with
-## what an upload of the document would store. In Play it is the pedal.
+## one it goes to the pedal (the simulator, the real firmware in
+## sim/web/sim.bundle.js, or a real one connected) as an upload, which keeps
+## its state: the pedal is always live, always playing. A click on one of the
+## drawing's switches presses it, selects it, or both (`click_use`).
 ##
 ##   nim js -d:release --path:web/vendor/karax -o:web/editor/app/app.js web/editor/app/main.nim
 
@@ -25,9 +27,10 @@ const
     ("demo-pedal", "Helix demo", static_read("../../../dsl/examples/demo-pedal.json")),
     ("snapshot-groups", "Songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
     ("loop-modes", "Loop modes: if and depending", static_read("../../../dsl/examples/loop-modes.json"))]
-  PageCc = 102
-    ## The simulator's build only: CC 102 + k on channel 16 takes the pedal
-    ## to page k (so a page tab can, in Play). Never in a real upload.
+  ClickKey = "icapn-click"          ## this device's click setting: "play" | "both" | "edit"
+  OwnPressMs = 1000.0
+    ## A switch the editor pressed (a click, a key) streams back as a press:
+    ## not the pedal's own, so it doesn't move the selection.
 
 # --- browser bits ------------------------------------------------------------------------
 
@@ -51,6 +54,14 @@ proc key_of(ev: Event): cstring {.importjs: "#.key".}
 proc repeated(ev: Event): bool {.importjs: "#.repeat".}
 proc mod_z(ev: Event): bool {.importjs: "((e) => (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z')(#)".}
 proc shift(ev: Event): bool {.importjs: "#.shiftKey".}
+proc meta_key(ev: Event): bool {.importjs: "!!#.metaKey".}
+proc ctrl_key(ev: Event): bool {.importjs: "!!#.ctrlKey".}
+proc alt_key(ev: Event): bool {.importjs: "!!#.altKey".}
+proc on_mac(): bool {.importjs: "(() => { const n = navigator; return /mac|iphone|ipad|ipod/i.test((n.userAgentData && n.userAgentData.platform) || n.platform || ''); })()".}
+  ## (On a Mac, Ctrl-click is a right-click: ⌘ selects there; Ctrl elsewhere.)
+proc touch_first(): bool {.importjs: "(() => { try { return matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches; } catch (e) { return false; } })()".}
+  ## A phone or tablet (no mouse to hover with): taps play there, by default.
+proc text_focused(): bool {.importjs: "(() => { const e = document.activeElement; return !!(e && e.matches && e.matches('textarea, select, [contenteditable], input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button])')); })()".}
 proc in_field(ev: Event): bool {.importjs: "((e) => !!(e.target && e.target.closest && e.target.closest('input, select, textarea')))(#)".}
 proc blur_target(ev: Event) {.importjs: "#.target.blur()".}
 proc checked_of(ev: Event): bool {.importjs: "#.target.checked".}
@@ -123,7 +134,9 @@ proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
 proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
   importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch((e) => s.onError && s.onError(e)))(#, #, #, #)".}
 proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch((e) => s.onError && s.onError(e)))(#)".}
-proc link_release_here(s: JsSim, then: proc ()) {.importjs: "((s, f) => s.link ? s.link.releaseScreen(true).catch((e) => s.onError && s.onError(e)).then(f) : f())(#, #)".}
+proc link_set_page(s: JsSim, k: int, done: proc (ok: bool)) {.
+  importjs: "((s, k, d) => s.link && s.link.setPage ? s.link.setPage(k).then(() => d(true), () => d(false)) : d(false))(#, #, #)".}
+  ## The pedal to page `k` (SysEx PAGE); false: refused (no such page there yet), or it's gone.
 proc now_ms(): float {.importjs: "Date.now()".}
 proc link_send_midi(s: JsSim, msgs: seq[seq[int]]) {.
   importjs: "((s, m) => s.link && s.link.sendMidi(m, 'both').catch((e) => s.onError && s.onError(e)))(#, #)".}
@@ -131,7 +144,8 @@ proc link_full_brightness(s: JsSim) {.
   importjs: "((s) => s.link && s.link.writeSettings({brightness: 100}).catch(() => {}))(#)".}
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch((e) => s.onError && s.onError(e)))(#, #)".}
 proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
-  importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.type === 'switch' || e.type === 'push' ? +!!e.down : e.type === 'config' ? (e.rig ? 1 : 0) + (e.settings ? 2 : 0) : e.type === 'jack' ? (e.position ?? 0) : (e.value ?? 0))).catch(() => {}))(#, #)".}
+  importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.type === 'switch' || e.type === 'push' ? +!!e.down + (e.driven ? 2 : 0) : e.type === 'config' ? (e.rig ? 1 : 0) + (e.settings ? 2 : 0) : e.type === 'jack' ? (e.position ?? 0) : (e.value ?? 0))).catch(() => {}))(#, #)".}
+  ## (A switch's or the push's value: bit 0 down, bit 1 driven by an editor.)
 proc upload(s: JsSim, program: seq[int], config: seq[int], done: proc (status: int)) {.
   importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new Uint8Array(c)}).then((r) => d(r.ok ? 1 : r.busy ? 2 : 0), () => d(0)))(#, #, #, #)".}
   ## `status`: 1 taken, 2 someone's using its menus (send it again later), 0 failed
@@ -204,11 +218,11 @@ var
   sel: Sel
   hist: seq[Sel]
   shown_place: string           ## what the panel showed last render (selection and page)
-  sim_showing: string           ## what the simulator was last told to show ("" after a restart)
-  sim_touched: string           ## the selection the simulated pedal was touched under (it went home)
   back_scroll = -1              ## going back: where to scroll the panel to (else the top)
-  page = ""                 ## the page shown (in Play, the pedal's)
-  playing = false
+  page = ""                 ## the page shown: the pedal's
+  page_going = ""           ## a page the pedal was asked to go to, not yet answered ("": none)
+  click_use = ClickBoth     ## what a click on a switch does (this device's: `ClickKey`)
+  own_down_at: array[Switches, float]   ## when the editor last pressed each switch (ms)
   picking: Pick
   group_edit = ""           ## a group while choosing its gear
   notice = ""
@@ -239,7 +253,7 @@ var
   pedal_state = ""                ## "connecting" | "connected" | "lost" | ""
   pedal_ready = false             ## synced since it connected: edits go to it
   pedal_listening = false         ## pedal_event is on its stream
-  pedal_page = -1                 ## the page the pedal is on, by number
+  pedal_page = -1                 ## the page the pedal (or the simulator) last said it's on, by number
   pedal_rows: seq[PedalSettingRow]  ## its own settings, as its board has them
   pedal_settings: JsonNode        ## their values, as it last said
   sync_open = false               ## the sync dialog is up
@@ -287,16 +301,6 @@ proc update_sim()
 proc stop_sim()
 proc pedal_sync(connecting = false)
 
-proc sim_doc(d: JsonNode): JsonNode =
-  ## What the simulator runs: the document, and (with pages) a way in for the tabs.
-  result = d.copy
-  if d.paged:
-    var cases = new_j_array()
-    for k, id in d.page_ids:
-      cases.add %*{"match": PageCc + k, "do": [{"op": "page", "to": id}]}
-    if result{"on_midi"} == nil: result["on_midi"] = new_j_array()
-    result["on_midi"].add %*{"event": "cc", "channel": 16, "cases": cases}
-
 proc valid_sel() =
   let ok = case sel.t
     of "gear": doc.gear(sel.id) != nil
@@ -314,7 +318,7 @@ proc valid_sel() =
 
 proc changed() =
   probs = problems(doc, label_chars())
-  up = pedal_upload(sim_doc(doc))
+  up = pedal_upload(doc)
   storage_set(cstring(RigKey & doc.rig_id), cstring(doc.pretty))
   valid_sel()
   update_sim()
@@ -543,7 +547,7 @@ type Live = ref object
   ## A change here goes to it as an upload; one made in its menus comes back
   ## (`live_take`) and never goes back to it; both at once are merged.
   to: JsSim
-  is_sim: bool            ## the simulator: it runs `sim_doc`'s form
+  is_sim: bool            ## the simulator
   sent: string            ## the rig's fingerprint it holds, as both sides know
   base: string            ## ...its config blob: what a change on both sides is merged against
   key: string             ## the document taken from it last (`rig_key`), and what it holds
@@ -564,6 +568,7 @@ const PedalRigOld = "The pedal's rig was saved in an older format, so it can't b
 
 proc pedal_rig(p: JsSim): PedalRig
 proc live_take(l: Live)
+proc page_in_step()
 
 const
   RetryMs = 1000          ## someone's using its menus: try again this often
@@ -574,21 +579,29 @@ var
   sim_live: Live          ## the simulator
 
 proc pedal_input(kind: string, index, value: int)
+proc select(t, id: string, push_history = false)
+
+proc follow_press(i: int, driven: bool) =
+  ## Switch `i` (0-based) pressed on the pedal itself (or the simulated one's
+  ## own input): selected here, when clicks select (Both, Edit), unless
+  ## something's being typed, picked or chosen. (One the editor pressed
+  ## comes back too: not the pedal's own.)
+  if driven or i notin 0 ..< Switches or now_ms() - own_down_at[i] < OwnPressMs: return
+  if not press_selects(click_use) or picking != nil or group_edit != "" or open_menu != "" or
+     sync_open or fw_dlg != nil or learn_gear != "" or text_focused(): return
+  select("switch", $(i + 1))
 
 proc pedal_event(kind: cstring, index, value: int) =
-  ## The simulated pedal's stream: its memories (gear on, options, knobs) and
-  ## its page, as the pedal has them; editing, a touch lets it go where it is
-  ## (its menus carry on from the screen up). A real pedal's: also its inputs
-  ## while editing, and edits made in its menus.
-  if pedal != nil and sim == pedal and $kind in ["switch", "turn", "push", "jack", "config", "page"]:
+  ## The pedal's stream (the simulator's, or a real one's): its memories
+  ## (gear on, options, knobs) and its page, as the pedal has them; a switch
+  ## pressed on it; a real one's edits made in its menus.
+  if pedal != nil and sim == pedal and $kind in ["config"]:
     pedal_input($kind, index, value)
-    if $kind != "page": return
-  elif $kind in ["switch", "turn", "push", "jack"] and not playing and sim != nil and
-     sim_showing.starts_with("edit:") and sim_touched != sim_showing:
-    sim_touched = sim_showing
-    sim.link_release_here(proc () = discard)
     return
   case $kind
+  of "switch":
+    if (value and 1) == 0: return
+    follow_press(index, (value and 2) != 0)
   of "state":
     if index < 0 or index >= sim_states.len: return
     let (id, names) = sim_states[index]
@@ -605,8 +618,11 @@ proc pedal_event(kind: cstring, index, value: int) =
       g_knob[id] = value
     else: return
   of "page":
+    # The editor's page is the pedal's (a pedal with another rig on it: not yet).
+    pedal_page = index
+    if page_going != "" or (pedal != nil and sim == pedal and not pedal_ready): return
     let ids = doc.page_ids
-    if not playing or index < 0 or index >= ids.len or ids.len < 2 or page == ids[index]: return
+    if index < 0 or index >= ids.len or ids.len < 2 or page == ids[index]: return
     page = ids[index]
   of "config":                    # the simulator's menus changed the rig: as a real pedal's
     if (value and 1) == 0 or sim_live == nil or sim != sim_live.to: return
@@ -626,12 +642,10 @@ proc restart_sim() =
   ## on its first page.
   stop_sim()
   reset_state()
-  sim_showing = ""
-  sim_touched = ""
   midi_log = @[]
-  page = if doc.paged: doc.page_ids[0] else: ""
+  page_going = ""
   if pedal != nil:                # a real pedal stands in: never the emulator meanwhile
-    sim = pedal
+    sim = pedal                   # (on its own page: its stream says which)
     let cols = pedal.pedal_leds
     for i in 0 ..< min(Switches, cols.len): leds[i] = $cols[i]
     if pedal.has_mirror:          # its screen, live, where the simulator's was
@@ -641,6 +655,8 @@ proc restart_sim() =
         return
       pedal.attach_screen(sim_image, "screen")
     return
+  page = if doc.paged: doc.page_ids[0] else: ""
+  pedal_page = -1
   if up.error != "" or not have_sim(): return
   sim_image = image_data("screen")
   if sim_image == nil:
@@ -713,6 +729,7 @@ proc live_send(l: Live) =
       if not l.is_sim and doc.rig_id == id:
         doc.record_sync fp
         storage_set(cstring(RigKey & doc.rig_id), cstring(doc.pretty))
+      page_in_step()
     of 2:
       if l.retry == 0 and not l.is_sim and fp != l.sent:   # (not for saying they're in step)
         say("The pedal's menus are in use: this change goes to it once they're done.")
@@ -728,20 +745,6 @@ proc live_send(l: Live) =
       l.again = false
       l.live_send()
     redraw())
-
-proc unsim_doc(d: JsonNode): JsonNode =
-  ## A rig taken from the simulator, without the way in for the page tabs
-  ## `sim_doc` gave it.
-  result = d
-  if d{"on_midi"} == nil or d["on_midi"].kind != JArray: return
-  var keep = new_j_array()
-  for m in d["on_midi"].elems:
-    var tabs = m{"event"}.get_str == "cc" and m{"channel"}.get_int == 16 and m{"cases"}.len > 0
-    for c in m{"cases"}.get_elems:
-      if c{"do"}{0}{"op"}.get_str != "page": tabs = false
-    if not tabs: keep.add m
-  if keep.len == 0: d.delete "on_midi"
-  else: d["on_midi"] = keep
 
 proc live_take(l: Live) =
   ## A change made in its own menus, taken here (a run of them: one undo
@@ -775,8 +778,7 @@ proc live_take(l: Live) =
         say(if OldFormat in r.error: PedalRigOld else: "The pedal's rig changed but couldn't be read.")
       else:
         var t = taken_rig(r.doc, doc, fp, doc.rig_id)
-        if l.is_sim: t = unsim_doc(t)
-        else: t.note_held(fp_hex(blob_fingerprint(blob)))
+        if not l.is_sim: t.note_held(fp_hex(blob_fingerprint(blob)))
         l.sent = fp
         l.base = theirs
         l.key = rig_key(t)
@@ -812,6 +814,12 @@ proc live_probe(): cstring {.exportc: "icapLiveProbe".} =
                    "taken": l.key != "" and rig_key(doc) == l.key}
   cstring($r)
 
+proc test_commit(text: cstring) {.exportc: "icapCommit".} =
+  ## For the tests (sim/editor_onemode_selftest.mjs): a new version of the
+  ## document, as an edit makes one (one the pedal can't run, say).
+  commit(parse_json($text))
+  redraw()
+
 proc send_to_pedal() =
   ## Live sync with the real pedal (once they're synced): `live_send`.
   if pedal_live != nil: pedal_live.live_send()
@@ -819,15 +827,25 @@ proc send_to_pedal() =
 proc update_sim() =
   ## The document's new version, sent to the running pedal as an upload: it
   ## keeps its state (switches, memories, the page), as a real pedal does.
+  ## One that can't run yet (a problem to fix) isn't sent: the pedal carries
+  ## on with the last that could.
   if pedal != nil:
     if sim == nil: restart_sim()
     send_to_pedal()
     return
-  if sim == nil or up.error != "":
+  if sim == nil:
     restart_sim()
     return
   starting_parts()                           # parts that are new start as the pedal will have them
   if sim_live != nil: sim_live.live_send()
+
+proc sending(): string =
+  ## What's on its way to the pedal, for the header: "" when nothing is.
+  let l = if pedal != nil: pedal_live else: sim_live
+  if not l.live_ok: ""
+  elif l.uploading: "Sending…"
+  elif l.retry != 0: "Waiting for the pedal's menus…"
+  else: ""
 
 proc gear_heard(ch, kind, n, v: int): string =
   ## Follow what the pedal sent (gear on, an option, a knob) and say what it was.
@@ -951,38 +969,20 @@ proc press(i: int, down: bool) =
   if sim == nil or sw_down[i - 1] == down: return
   sw_down[i - 1] = down
   if down:
+    own_down_at[i - 1] = now_ms()
     let c = doc.control(sw_slot(i), cur_page())
     if c != nil: follow_page(c{"on"}{"press"})
     sim.switch_down(i - 1)
   else: sim.switch_up(i - 1)
   redraw()
 
-var letting_go: seq[proc ()]     ## inputs waiting for the pedal to be let go
-
-proc let_go(then: proc ()) =
-  ## Editing, before the editor's own first input to the simulated pedal: let
-  ## it go where it is, then the input (so it's the menus', not lost to the
-  ## lock); inputs meanwhile wait their turn. (Its switches, touched on the
-  ## drawing: `pedal_event`.)
-  if letting_go.len > 0:
-    letting_go.add then
-  elif sim != nil and not playing and learn_step < 0 and sim_showing.starts_with("edit:") and
-       sim_touched != sim_showing:
-    sim_touched = sim_showing
-    letting_go.add then
-    sim.link_release_here(proc () =
-      let waiting = letting_go
-      letting_go = @[]
-      for f in waiting: f())
-  else: then()
-
 proc push(down: bool) =
   if sim == nil or push_down == down: return
   push_down = down
   if down:
     follow_page(doc.control(EncSlot){"on"}{"press"})
-    let_go(proc () = (if sim != nil: sim.encoder_down()))
-  else: let_go(proc () = (if sim != nil: sim.encoder_up()))
+    sim.encoder_down()
+  else: sim.encoder_up()
   redraw()
 
 proc turn(dir: int) =
@@ -991,7 +991,7 @@ proc turn(dir: int) =
   if e{"turn"}.get_str == "page" and doc.paged:
     let ids = doc.page_ids
     page = ids[clamp(ids.find(cur_page()) + dir, 0, ids.len - 1)]
-  let_go(proc () = (if sim != nil: sim.encoder_turn(dir, 1)))
+  sim.encoder_turn(dir, 1)
   redraw()
 
 const
@@ -1018,15 +1018,12 @@ proc screen_scrolled(dy: float) =
     scroll_acc -= float(dir) * ScrollDetentPx
     steps += dir
   if abs(scroll_acc) >= ScrollDetentPx: scroll_acc = 0   # (past the cap: dropped)
-  if steps != 0:
-    let_go(proc () =
-      if sim != nil: sim.encoder_turn(if steps > 0: 1 else: -1, abs(steps)))
+  if steps != 0: sim.encoder_turn(if steps > 0: 1 else: -1, abs(steps))
 
 proc sim_home() =
-  ## The pedal home, and let go there: its menus carry on from home.
+  ## The pedal's screen home (out of its menus).
   if sim == nil: return
   sim.link_release()                             # (a release goes home)
-  sim_touched = sim_showing                      # (not shown the selection again until it changes)
 
 proc toe(j: int, down: bool) =
   if sim == nil or toe_down[j - 1] == down: return
@@ -1036,20 +1033,39 @@ proc toe(j: int, down: bool) =
   redraw()
 
 proc go_to_page(id: string) =
-  ## Play: the pedal goes to a page (through the simulator's own way in).
-  let k = doc.page_index(id)
-  if sim == nil or k < 0: return
-  if sim == pedal:
-    say("Change the page on the pedal itself.")
-    return
-  discard sim.send_midi(@[0xBF, PageCc + k, 127])
+  ## The editor's page is the pedal's: here, and the pedal goes there too
+  ## (SysEx PAGE). Its page events meanwhile are from before, so they're let
+  ## be. A page it doesn't have yet (just added) goes once the upload that
+  ## brings it is in (`page_in_step`); refused with none on its way, this
+  ## follows the pedal again.
   page = id
+  let k = doc.page_index(id)
+  if not doc.paged or k < 0 or sim == nil: return
+  if sim == pedal and not pedal_ready: return       # (another rig on it, till they're synced)
+  let s = sim
+  page_going = id
+  s.link_set_page(k, proc (ok: bool) =
+    if s != sim or page_going != id: return
+    page_going = ""
+    if ok: pedal_page = k
+    else:
+      let l = if pedal != nil: pedal_live else: sim_live
+      let coming = l.live_ok and (l.uploading or l.again or l.retry != 0)
+      if not coming and pedal_page in 0 ..< doc.page_ids.len: page = doc.page_ids[pedal_page]
+    redraw())
+
+proc page_in_step() =
+  ## After an upload: the pedal's page is the one shown here (a page added,
+  ## or the pages moved, changes which page its number is).
+  if not doc.paged or page_going != "" or sim == nil: return
+  let k = doc.page_index(cur_page())
+  if k >= 0 and k != pedal_page: go_to_page(cur_page())
 
 # --- selecting and picking ------------------------------------------------------------------------
 
 proc same(a, b: Sel): bool = a.t == b.t and a.id == b.id
 
-proc select(t, id: string, push_history = false) =
+proc select(t, id: string, push_history: bool) =
   let s = Sel(t: t, id: id)
   if same(sel, s): return
   if push_history and sel.t != "":
@@ -1399,6 +1415,14 @@ proc led_glow(seen: string): string =
   let m = max(v shr 16, max((v shr 8) and 255, v and 255))
   "--c:" & seen & ";--g:" & (if m > 200: "1" else: "0")
 
+var mac = false                 ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
+
+proc click_of(ev: Event): tuple[press, select: bool] =
+  ## What this click on the drawing does (`click_use`, and its modifiers).
+  click_does(click_use, ev.meta_key, ev.ctrl_key, ev.alt_key, mac)
+
+proc select_words(): string = (if mac: "⌘" else: "Ctrl")
+
 proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(sw_slot(i), cur_page())
   let shared = doc.shared(sw_slot(i))
@@ -1413,13 +1437,13 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   result = buildHtml(button(class = "sw " & item_class("switch", $i, rel) & (if sw_down[i - 1]: " down" else: ""),
                             `data-t` = "switch", `data-id` = $i,
                             title = "Footswitch " & $i & (if shared: ", the same on every page" else: "") &
-                                    (if playing: " (key " & $(i mod 10) & ")" else: ""))):
+                                    " (key " & $(i mod 10) & ")")):
     italic(class = "ring")
     span(class = if short == "": "num" else: ""): text(if short == "": $i else: short)
     if shared: small(class = "all"): text "ALL PAGES"
     proc onclick(ev: Event, n: VNode) =
-      if playing: select("switch", $i)
-      else: click_item("switch", $i)
+      # (Pressed on pointerdown, in `start`: held while the pointer's down.)
+      if ev.click_of.select: click_item("switch", $i)
   discard result[0].styled(led_glow(colour))
 
 proc exp_row(j: int, rel: seq[(string, string)]): VNode =
@@ -1431,21 +1455,24 @@ proc exp_row(j: int, rel: seq[(string, string)]): VNode =
     result = buildHtml(tdiv(class = cls, `data-t` = "exp", `data-id` = $j)):
       span: text "EXP " & $j & " · " & name
       button(class = if toe_down[j - 1]: "toe down" else: "toe", `data-toe` = $j,
-             title = if playing: "Press the switch" else: "A switch on the expression jack"): text "SWITCH"
+             title = "Press the switch on the expression jack"): text "SWITCH"
       output()
       proc onclick(ev: Event, n: VNode) =
-        if not playing: click_item("exp", $j)
+        if not ev.inside(".toe") and ev.click_of.select: click_item("exp", $j)
     return
   result = buildHtml(label(class = cls, `data-t` = "exp", `data-id` = $j)):
     span: text "EXP " & $j & " · " & name
     # Its value attribute stays put: when an element's attributes change,
     # Karax sets them all again, `type` too, and the browser drops the drag.
     # A listener on the document (in `start`) moves the pedal instead.
-    input(`type` = "range", min = "0", max = "127", value = "0", disabled = not playing,
+    input(`type` = "range", min = "0", max = "127", value = "0",
           `data-exp` = $j, `aria-label` = "Expression pedal " & $j)
     output: text $exp_pos[j - 1]
     proc onclick(ev: Event, n: VNode) =
-      if not playing: click_item("exp", $j)
+      # Its name selects it; the slider is the pedal, always.
+      if ev.inside("input"): return
+      ev.prevent_default()                     # (a label's click would go on to its slider)
+      if ev.click_of.select: click_item("exp", $j)
 
 proc enc_button(rel: seq[(string, string)]): VNode =
   let e = doc.control(EncSlot)
@@ -1462,7 +1489,7 @@ proc enc_button(rel: seq[(string, string)]): VNode =
     v = if hi > lo: (x - lo) * 127 div (hi - lo) else: 64
     what = doc.ref_text(gid, kid)
   result = buildHtml(button(class = "encctl " & item_class("enc", "0", rel), `data-t` = "enc", `data-id` = "0",
-                            title = if playing: "The encoder: scroll over it to turn it" else: "The encoder")):
+                            title = "The encoder: scroll over it to turn it")):
     italic(class = "encknob")
     span(class = "enct"):
       bold: text "ENC"
@@ -1476,8 +1503,7 @@ proc enc_button(rel: seq[(string, string)]): VNode =
           of "page": "changes page"
           else: "does nothing")
     proc onclick(ev: Event, n: VNode) =
-      if playing: select("enc", "0")
-      else: click_item("enc", "0")
+      if ev.click_of.select: click_item("enc", "0")
   discard result[0].styled("--a:" & knob_angle(v))
 
 # (A closure made in a loop shares the loop's variables in Nim, so each row
@@ -1490,30 +1516,45 @@ proc page_tab(k: int): VNode =
     doc{"controls"}.get_elems.any_it(it{"page"}.get_str == id and (sel.t, sel.id) in it.control_targets)
   let cls = "ptab" & (if id == cur_page() or not doc.paged: " on" else: "") & (if sel.t == "page" and sel.id == id: " sel" else: "") &
             (if uses: " rel" else: "")
-  result = buildHtml(button(class = cls, `data-id` = id)):
+  let open_page = proc () =
+    if picking != nil or group_edit != "": return
+    if id != cur_page(): go_to_page(id)
+    select("page", id)
+  result = buildHtml(button(class = cls, `data-id` = id,
+                            title = if doc.paged: "The pedal to this page (" & select_words() & "-click: its settings)"
+                                    else: "The page's settings")):
     text pg.name_of("Page " & $(k + 1))
     if not doc.goes_elsewhere(id):
       span(class = "warn", title = "No switch on this page goes to another page"): text "!"
+    if doc.paged:
+      span(class = "pedit", title = "This page's settings: its name, its order", `data-pedit` = id):
+        text "✎"
+        proc onclick(ev: Event, n: VNode) =
+          stop_click(ev)
+          open_page()
     proc onclick(ev: Event, n: VNode) =
-      if playing:
-        if doc.paged: go_to_page(id)
-      elif picking == nil and group_edit == "":
-        page = id
-        select("page", id)
+      # A tab takes the pedal to its page (the editor's page is the pedal's);
+      # ⌘-click (Ctrl) opens its settings, leaving the pedal where it is (the
+      # only page: a click does).
+      # (The click setting is the switches': not the tabs'.)
+      let c = click_does(ClickPlay, ev.meta_key, ev.ctrl_key, ev.alt_key, mac)
+      if not doc.paged: open_page()
+      elif c.select and not c.press:            # (the pedal stays where it is)
+        if picking == nil and group_edit == "": select("page", id)
+      elif c.press: go_to_page(id)
   if doc.paged: result.set_attr("data-drag", "page")
 
 proc page_tabs(rel: seq[(string, string)]): VNode =
   result = buildHtml(tdiv(class = "pages")):
     span(class = "plabel"): text "Pages"
     for k in 0 ..< doc.pages.len: page_tab(k)
-    if not playing:
-      button(class = "ptab add", title = "Another page: a different set of switch assignments, switched with a “Go to page” step"):
-        text "+"
-        proc onclick(ev: Event, n: VNode) =
-          var id = ""
-          edit(proc (d: JsonNode) = id = d.add_page())
-          page = id
-          select("page", id)
+    button(class = "ptab add", title = "Another page: a different set of switch assignments, switched with a “Go to page” step"):
+      text "+"
+      proc onclick(ev: Event, n: VNode) =
+        var id = ""
+        edit(proc (d: JsonNode) = id = d.add_page())
+        go_to_page(id)                         # (once the pedal has it: `page_in_step`)
+        select("page", id)
 
 proc example_item(k: int): VNode =
   button_to(ExampleDocs[k][1], proc () =
@@ -1612,7 +1653,6 @@ proc add_gear_clicked() =
     picking = nil
     p.done("gear", id)
   else:
-    playing = false
     select("gear", id)
 
 proc left(): VNode =
@@ -1652,7 +1692,6 @@ proc left(): VNode =
             picking = nil
             p.done("group", id)
           else:
-            playing = false
             select("group", id)
             group_edit = id)
       button(class = "btn", title = "Something you send MIDI to, or a Memory (its channel None)"):
@@ -1676,7 +1715,7 @@ proc left(): VNode =
           text "⚙ Settings"
           proc onclick(ev: Event, n: VNode) =
             if picking == nil and group_edit == "": select("settings", "0")
-      tdiv(class = (if playing: "pedal playing" else: "pedal") & (if sel.t == "rig": " picked" else: ""),
+      tdiv(class = "pedal" & (if sel.t == "rig": " picked" else: ""),
            title = "The pedal: click around the switches for the rig's own steps"):
         proc onclick(ev: Event, n: VNode) =
           # Its body, not a switch, a jack or the encoder.
@@ -1869,27 +1908,15 @@ proc pedal_sync(connecting = false) =
       redraw())
 
 proc pedal_input(kind: string, index, value: int) =
-  ## A real pedal's stream: editing, an input opens what it touched (on the
-  ## pedal's page); its menus' edits come here.
+  ## A real pedal's stream: its menus' edits come here. (Its presses and its
+  ## page: `pedal_event`, as the simulator's.)
   case kind
-  of "page": pedal_page = index
   of "config":
     if (value and 1) != 0 and pedal_live != nil:    # changed in its menus: taken here
       pedal_live.moved = true
       pedal_live.live_take()
     if (value and 2) != 0: load_pedal_settings()
-  else:
-    if playing or sync_open: return
-    let ids = doc.page_ids
-    if doc.paged and pedal_page in 0 ..< ids.len: page = ids[pedal_page]
-    case kind
-    of "switch":
-      if value == 1 and index in 0 ..< Switches: select("switch", $(index + 1), true)
-    of "jack":
-      if index in 0 ..< Pedals and not (sel.t == "exp" and sel.id == $(index + 1)): select("exp", $(index + 1), true)
-    of "turn", "push":
-      if sel.t != "enc": select("enc", "", true)
-    else: discard
+  else: discard
   redraw()
 
 proc pedal_changed(state: cstring, p: JsSim) =
@@ -1901,9 +1928,9 @@ proc pedal_changed(state: cstring, p: JsSim) =
     if fw_progress < 0: fw_dlg = nil          # (updated by hand, and plugged back in)
     if sim != nil and sim != pedal: sim.halt()     # one simulator at a time: the pedal's the pedal
     sim = nil
+    pedal_page = -1
     restart_sim()
-    sim_showing = ""
-    sim_touched = ""
+    pedal.link_mode("playing")      # (the pedal plays while the editor's connected: always)
     if not pedal_listening:
       pedal_listening = true
       pedal.link_subscribe(pedal_event)
@@ -2078,8 +2105,8 @@ proc learn_stop() =
   ## Leave stepping through: the pedal shows what it did before.
   if learn_timer != 0: clear_timeout(learn_timer)
   learn_timer = 0
+  if learn_step >= 0 and sim != nil: sim.link_release()     # its screen home, unlocked
   learn_step = -1
-  sim_showing = ""
 
 proc learn_close() =
   learn_stop()
@@ -2217,9 +2244,10 @@ proc sim_strip(): VNode =
         button(title = "Push (hold for setup)", `data-push` = "1"): text "●"
         button(title = "Turn right", `data-turn` = "1"): text "↻"
       tdiv(class = "simnote"):
-        if up.error != "": text "Can't run this yet"
+        if up.error != "" and sim == nil: text "Can't run this yet"
+        elif up.error != "": text "Runs the last version that could (fix the problems: ⚠)"
         else:
-          text(if playing: "The pedal · " else: "Keeps its state as you edit · ")
+          text(if pedal != nil: "The pedal · " else: "Keeps its state as you edit · ")
           a(class = "go", title = "A fresh pedal with this rig, on its first page"):
             text "Restart"
             proc onclick(ev: Event, n: VNode) = restart_sim()
@@ -2452,7 +2480,7 @@ proc drag_reset() =
   drag.timer = -1
 
 proc drag_down(ev: Event) =
-  if playing or picking != nil or group_edit != "" or ev.button_of != 0: return
+  if picking != nil or group_edit != "" or ev.button_of != 0: return
   let el = ev.drag_item_of
   if el == nil: return
   drag_reset()
@@ -4330,39 +4358,45 @@ proc detail_panel(): VNode =
   of "rig": rig_panel()
   else: settings_panel()
 
+proc click_use_button(c: ClickUse): VNode =
+  ## One of the click setting's three (its own proc: a closure in a loop).
+  let (words, tip) = case c
+    of ClickPlay: ("Play", "A click on a switch presses it. " & select_words() & "-click selects it.")
+    of ClickBoth: ("Both", "A click on a switch presses it and selects it. " & select_words() &
+                           "-click only selects, " & (if mac: "⌥" else: "Alt") & "-click only presses.")
+    of ClickEdit: ("Edit", "A click on a switch selects it; it isn't pressed. " & (if mac: "⌥" else: "Alt") &
+                           "-click presses it.")
+  buildHtml(button(class = if click_use == c: "on" else: "", `data-click` = $c, title = tip,
+                   `aria-pressed` = (if click_use == c: "true" else: "false"))):
+    text words
+    proc onclick(ev: Event, v: VNode) =
+      click_use = c
+      storage_set(ClickKey, cstring($c))
+
 proc right(): VNode =
   buildHtml(aside(class = "right")):
     tdiv(class = "rhead"):
       crumbs()
       span(class = "grow")
-      tdiv(class = if playing: "seg play" else: "seg"):
-        button(class = if playing: "" else: "on"):
-          text "Edit"
-          proc onclick(ev: Event, v: VNode) =
-            if playing: playing = false
-        button(class = if playing: "on" else: "", `data-v` = "play", disabled = up.error != "",
-               title = if up.error != "": "Fix the problems first" else: "Play the pedal"):
-          text "Play"
-          proc onclick(ev: Event, v: VNode) =
-            if not playing:
-              playing = true
-              picking = nil
-              group_edit = ""
-              open_menu = ""
+      let going = sending()
+      if going != "":
+        span(class = "sending", role = "status", title = "The rig's last change, on its way to the pedal"):
+          text going
+      tdiv(class = "seg clickuse", role = "group", `aria-label` = "A click on a switch"):
+        for c in ClickUse: click_use_button(c)
       pedal_controls()
     banner()
     if sim_closed: sim_bar()
     sim_strip()
     tdiv(class = "rbody"):
-      if playing: p(class = "ro"): text "Read-only while playing. Switch to Edit to change it."
-      fieldset(disabled = playing):
+      fieldset:
         detail_panel()
 
 proc render(): VNode =
   steppers.set_len 0
   drag_lists.set_len 0
   valid_sel()
-  buildHtml(tdiv(class = if playing: "app play" else: "app edit")):
+  buildHtml(tdiv(class = "app")):
     left()
     right()
     if sync_open: sync_view()
@@ -4378,33 +4412,7 @@ proc render(): VNode =
             notice_act = nil
             act(), "btn link")
 
-proc follow_on_sim() =
-  ## Editing, the simulated pedal shows the selected control's own screen, and
-  ## plays as ever; touched, it's let go there, and the menus (setup too) carry
-  ## on from it until something else is selected. Playing, it's the pedal as
-  ## ever. (Stepping through MIDI Teach, that has it.)
-  if sim == nil or learn_step >= 0: return
-  let want = if playing: "play" else: "edit:" & sel.t & ":" & sel.id
-  if want == sim_showing or want == sim_touched: return
-  let was = sim_showing
-  sim_showing = want
-  sim_touched = ""
-  if playing:
-    sim.link_release()
-    if sim == pedal: sim.link_mode("playing")
-    return
-  if sim == pedal:                # a real pedal edits: inputs come to the editor, not acted on
-    if was == "" or was == "play": sim.link_mode("editing")
-  elif was == "": sim.link_mode("playing")
-  case sel.t
-  of "switch": sim.link_show("control", "switch", parse_int(sel.id) - 1)
-  of "exp": sim.link_show("control", "expression", parse_int(sel.id) - 1)
-  of "enc": sim.link_show("control", "encoder", 0)
-  of "settings": sim.link_show("display", "switch", 0)
-  else: sim.link_release()
-
 proc after_render() =
-  follow_on_sim()
   if sim_repaint and sim != nil and has_element("screen"):   # shown again: a new, blank canvas
     paint(sim_image, "screen")
     sim_repaint = false
@@ -4431,21 +4439,23 @@ proc after_render() =
 
 proc start() =
   sim_closed = $storage_get(SimHiddenKey) != "0"
+  mac = on_mac()
+  click_use = click_use_of($storage_get(ClickKey), touch_first())
   dev = dev_flag()
   start_rigs()
   if have_pedal_js() and $pedal_unavailable() == "" and $storage_get("icapn-pedal-id") != "":
     midi_allowed(proc (ok: bool) = (if ok: connect_now(false)))
   listen_storage(proc (key: cstring) = storage_changed($key))
-  # Play: switches, the jacks' switches, the push and the encoder's buttons are pressed
-  # while held, wherever the pointer goes before it's let go.
+  # Switches (when a click presses them: `click_use`), the jacks' switches, the push
+  # and the encoder's buttons are pressed while held, wherever the pointer goes
+  # before it's let go. (A click that selects: the switch's onclick.)
   listen("pointerdown", proc (ev: Event) =
-    # Editing, the drawing's switches and jacks select; the screen's buttons play.
-    if playing:
-      let sw = ev.closest_data("#left .sw", "id")
-      if sw != "": press(parse_int($sw), true)
-      let toe_j = ev.closest_data("[data-toe]", "toe")
-      if toe_j != "": toe(parse_int($toe_j), true)
-    if ev.closest_data("[data-push]", "push") != "" or (ev.inside("#screen") and ev.button_of == 0): push(true)
+    if ev.button_of != 0: return              # (the right button's kept for a menu)
+    let sw = ev.closest_data("#left .sw", "id")
+    if sw != "" and ev.click_of.press: press(parse_int($sw), true)
+    let toe_j = ev.closest_data("[data-toe]", "toe")
+    if toe_j != "": toe(parse_int($toe_j), true)
+    if ev.closest_data("[data-push]", "push") != "" or ev.inside("#screen"): push(true)
     if ev.closest_data("[data-home]", "home") != "": sim_home()
     let dir = ev.closest_data("[data-turn]", "turn")
     if dir != "": turn(parse_int($dir)))
@@ -4463,7 +4473,7 @@ proc start() =
     if sim != nil: sim.set_expression(parse_int($j) - 1, v / 127)
     redraw())
   listen("wheel", proc (ev: Event) =
-    if playing and ev.inside(".encctl"):
+    if ev.inside(".encctl"):
       ev.prevent_default()
       turn(if ev.delta_y > 0: -1 else: 1)
     elif ev.inside("#screen"):            # the screen turns the encoder: down the list is clockwise
@@ -4482,7 +4492,6 @@ proc start() =
     if ev.in_field: return
     if ev.mod_z:
       ev.prevent_default()
-      if playing: return
       if ev.shift: redo() else: undo()
       redraw()
       return
