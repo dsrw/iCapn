@@ -56,6 +56,7 @@ if(EXISTS "../${Imports}")
       icap_font_bold_28.c
       icap_font_bold_40.c
       usb_descriptors.c
+      icap_midi_host.c
       icap_build.c
     )
 

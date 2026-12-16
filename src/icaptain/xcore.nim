@@ -33,6 +33,7 @@ const
   StatusLen* = 40        ## the home screen's status line, in characters
   EditNameLen* = 24      ## a knob's or gear's name while editing knobs
   EditKnobsMax* = 3      ## knobs a switch edits
+  GearNameLen* = 24      ## the USB device's name core1 gets (gear mode)
 
 # --- what crosses ---------------------------------------------------------------
 
@@ -54,6 +55,7 @@ type
 
   Command* = enum
     CMD_ENCODER_PUSH  ## fire the encoder's push control (a click on main)
+    CMD_RESTART       ## save the config and restart (a new USB role takes effect)
 
   OutRequest* = object
     ## core1 -> core0: a message to send (MIDI learn), and where.
@@ -90,6 +92,9 @@ type
     knob_hold_sw*: int8      ## a switch held toward knob editing, shown (-1: none)
     knob_hold_pct*: int8     ## ...how far, 0..100 over the ring's visible part
     knob_hold_look*: int32   ## ...its colour lit (`pack_look`), -1: none
+    usb_gear*: bool          ## USB is the host of a MIDI device (gear mode) since power-on
+    gear_on*, gear_midi*: bool  ## ...a device is attached; it has MIDI
+    gear_name*: array[GearNameLen, char]  ## ...its name (NUL-padded; empty till read)
 
   LedBase* = enum
     LB_ENGINE   ## each switch shows the engine's colour

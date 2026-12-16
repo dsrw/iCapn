@@ -91,6 +91,10 @@ const STD10* = Board(
                               # gpio_put(6,1)) then confirmed on the series meter. This
                               # also resolves GP6's old "maybe panel TE" guess: it is
                               # the charge enable, not TE.
+  usb_vbus_en: TBD_PIN,       # The stock STD10 has no way to power its USB port: gear
+                              # mode needs a 5 V regulator off the 9 V input and a
+                              # current-limited load switch, enabled by a free GPIO
+                              # (USB-HOST.md). Until one's wired, the HAL leaves it be.
   din: DinSpec(present: false, tx: TBD_PIN, rx: TBD_PIN, baud: 31250),
   radio: RadioSpec(
     present: true,
@@ -110,6 +114,7 @@ const DIY_DEMO* = Board(
   display: DisplaySpec(present: false),
   battery_adc: NO_PIN,
   battery_charge_en: NO_PIN,
+  usb_vbus_en: NO_PIN,
   din: DinSpec(present: false),
   radio: RadioSpec(present: false))
 

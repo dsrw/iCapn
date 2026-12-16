@@ -218,7 +218,6 @@ proc pico_get_unique_board_id*(id: ptr PicoUniqueBoardId) {.importc, header: "pi
 # --- TinyUSB (device: MIDI + CDC) -------------------------------------------------
 
 {.push header: "tusb.h".}
-proc tusb_init*(): bool {.importc, discardable.}
 proc tud_task*() {.importc.}
 proc tud_mounted*(): bool {.importc.}
 proc tud_midi_mounted*(): bool {.importc.}
@@ -228,6 +227,19 @@ proc tud_midi_stream_read*(buffer: pointer, bufsize: uint32): uint32 {.importc.}
 proc tud_cdc_connected*(): bool {.importc.}
 proc tud_cdc_write*(buffer: pointer, bufsize: uint32): uint32 {.importc, discardable.}
 proc tud_cdc_write_flush*(): uint32 {.importc, discardable.}
+{.pop.}
+
+# --- the USB role, and the MIDI host (csource/icap_midi_host.c, USB-HOST.md) -------
+
+{.push header: "icap_midi_host.h".}
+proc icap_usb_init*(host: bool): bool {.importc, discardable.}
+proc icap_gear_task*() {.importc.}
+proc icap_gear_changes*(): uint32 {.importc.}
+proc icap_gear_state*(): cint {.importc.}
+proc icap_gear_name*(): cstring {.importc.}
+proc icap_gear_ready*(): bool {.importc.}
+proc icap_gear_read*(buf: ptr uint8, n: uint32): uint32 {.importc.}
+proc icap_gear_write*(buf: ptr uint8, n: uint32): uint32 {.importc.}
 {.pop.}
 
 {.pop.}  # cdecl

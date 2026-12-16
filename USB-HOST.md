@@ -1,0 +1,123 @@
+# USB to gear: the pedal as a USB host
+
+The pedal's USB port runs one of two ways, chosen when it powers on and kept
+until it restarts:
+
+- **Computer** (the default): the pedal is a USB device, as it always was: a
+  computer or the editor sees a MIDI port (and a CDC serial); the editor
+  connects, mirrors the screen and updates the firmware over it.
+- **Gear**: the pedal is the USB host and drives one USB MIDI class-compliant
+  device straight from its port (a modeller such as the Sonicake Pocket
+  Master, a synth), with no computer between. Its MIDI out goes to the
+  device; the device's MIDI comes in as USB MIDI in always has (the MIDI log,
+  a rig's rules "hearing" it, MIDI thru).
+
+## Choosing it
+
+- **The setting**: MIDI, "USB connects to: computer / gear" on the pedal's
+  menus, and "USB connects to: Computer / Gear" in the editor's Pedal
+  settings (a pedal's own setting, `usb_role`, number 10 in SETTINGS frames:
+  SYSEX.md). A change takes effect when the pedal next starts: the MIDI menu
+  then says "Takes effect on restart" and offers **Restart now** (the config
+  is saved first). An uploaded rig never changes it.
+- **A switch held while powering on**, which also writes the setting, so
+  later power-ons keep it:
+  - **footswitch 1**: computer. This is the way back from gear mode, where no
+    editor can reach the pedal.
+  - **footswitch 6**: gear.
+  - both: computer. A held switch's release afterwards plays nothing (that's
+    so for any switch held at power-on).
+
+  What the firmware did with switches held at power-on before this: nothing.
+  The bootloader (`src/icap_boot.nim`) reads no switches; factory reset is a
+  menu action; the ways to the ROM's BOOTSEL drive are the board's BOOTSEL
+  pads, the 1200-baud touch on the CDC port (computer mode only) and a hard
+  fault. (The stock MIDI Captain firmware's "hold a switch at power-on to
+  mount the config drive" is gone with it.) A held switch only used to send
+  its press on the first pass, which it no longer does.
+
+## In gear mode
+
+- The screen says so as it starts ("USB: gear mode / Computer: hold 1 at
+  power-on", for 8 s over the home screen), and the log has "USB: gear
+  mode" (with "switch 6: gear" or "switch 1: computer" when a held switch
+  chose it).
+- A device attached logs "gear attached" and shows its name (its USB product
+  string, else `USB vid:pid`) over the home screen for 3 s; MIDI shows
+  "Gear: <name>" (or "none", or "(not MIDI)"), and "Computer: hold 1 at
+  power-on". Taken away: "gear detached". A device without a MIDI interface:
+  "gear: no MIDI".
+- No editor, mirror or firmware updates: SysEx over USB is the device's own
+  and isn't answered. The CDC serial (the hardware probe's report) isn't
+  there either. The radio is as it was.
+- Attaching a device holds the pedal up for about half a second (TinyUSB
+  0.18 enumerates with blocking delays, 450 ms of debounce among them):
+  attach the gear before playing.
+
+## How it's built
+
+- TinyUSB from the Pico SDK 2.1.1 (0.18.0) has both stacks; both are built in
+  (`tinyusb_device` and `tinyusb_host`, `csource/tusb_config.h` with no fixed
+  port role) and port 0 is started as one or the other at power-on
+  (`tusb_init(0, &{.role})`, `csource/icap_midi_host.c`'s `icap_usb_init`,
+  from `hal/pico/usb.nim`'s `usb_init`, from `IoApp.init` once the config's
+  read: `hal.usb_start`).
+- TinyUSB 0.18 has no MIDI host class (it came later), so
+  `csource/icap_midi_host.c` is one, as an application class driver: the
+  first MIDI Streaming interface (audio class, subclass 3, also inside an
+  audio function's IAD), its bulk IN and OUT endpoints; MIDI in from USB-MIDI
+  event packets (every cable) into a 512-byte stream ring the firmware reads
+  each pass, the IN endpoint re-armed only with room (a device faster than the
+  pedal is NAKed, nothing dropped); MIDI out made into packets on cable 0
+  (running status, SysEx, real time), 64 queued, sent a transfer at a time.
+  One device, no hub; a configuration descriptor up to 1 KB (an audio
+  interface's alternate settings run long).
+- Flash: +23 KB (710 → 733 KB of the 960 KB slot). RAM: +2.5 KB static
+  (TinyUSB's host: its enumeration buffer, 1 KB, and its interrupt handler's
+  code in RAM, 0.8 KB, the most of it), and in gear mode 0.9 KB more from the
+  heap (the MIDI rings and the endpoints' buffers).
+- The simulators have no USB: there gear mode starts no host stack (the
+  emulator's MIDI ring stands in for the device, its SysEx unanswered), so
+  `sim/usb_role_selftest.mjs` checks the choice, the screen, the setting kept
+  from power-on to power-on and "Restart now", not a device. The MIDI host
+  itself has run on no hardware yet.
+
+## Hardware: what gear mode needs
+
+A USB host must supply 5 V (VBUS) to the device; the pedal can't take it from
+the port it's powering.
+
+- **Power from the 9 V input.** The pedal has a 9 V DC jack: in gear mode
+  VBUS comes from it, through a 5 V regulator and a **current-limited load
+  switch** (500 mA, the AP2553 / TPS2051 class) onto the USB connector's
+  VBUS. Not from USB (there's no computer) and not from the pedal's own
+  battery, unless a board can boost it to 5 V.
+- **The current limit is the protection.** A host can't tell a device not to
+  draw: a device with a battery may try to charge from the port (the Pocket
+  Master has a battery and a separate USB-C port for power and charging; its
+  data port is the one that talks to phones and computers, and this one). The
+  load switch caps it, and flags (or cuts) an overload, so the pedal isn't
+  pulled down.
+- **The enable pin**: the board descriptor's `usb_vbus_en` (models/board.nim,
+  board.json's `"usb_vbus_en"`), driven high in gear mode only; `-1`
+  (`TBD_PIN`, the STD10 today: there's no such switch on a stock unit) or
+  `-2` (`NO_PIN`) and the HAL leaves it be. In computer mode it's driven low,
+  so the switch stays off and the pedal never back-powers a computer.
+- **The connector's role.** On a USB-C port the pedal is wired as a sink (Rd
+  pull-downs on CC1/CC2), which is right for a computer. As a host it must
+  look like a source: Rp pull-ups on CC (56 kΩ to 5 V for default USB power),
+  switched with the role (or a small CC controller), so a USB-C device turns
+  its port on. Without that change, an **OTG adapter** (USB-C OTG to USB-A,
+  which carries the Rp) or a Micro-USB OTG cable (ID to ground) does it,
+  with VBUS still from the pedal's switch. A device's own USB-A-to-C cable to
+  the adapter works as with a phone.
+- Full speed (12 Mbit/s) only, which is what class-compliant MIDI devices use.
+
+## Not done
+
+- Run on hardware: the VBUS switch and CC wiring don't exist on a stock
+  STD10; the host stack, the driver and enumeration of real gear are
+  untested.
+- A hub (several devices, or a powered hub to feed one), more than one MIDI
+  device, or sending to a cable other than 0.
+- Showing the attached device in the editor (it can't connect in gear mode).

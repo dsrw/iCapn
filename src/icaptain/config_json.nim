@@ -81,6 +81,11 @@ proc status_key(s: StatusShow): string =
   of SS_CHANGES: "changes"
   of SS_OFF: "off"
 
+proc usb_role_key*(r: UsbRole): string =
+  case r
+  of UR_COMPUTER: "computer"
+  of UR_GEAR: "gear"
+
 proc system_to_json*(s: SystemConfig): string =
   let o = jobj()
   o["name"] = jstr(s.name)
@@ -98,6 +103,7 @@ proc system_to_json*(s: SystemConfig): string =
   o["thru_din"] = jbool(s.thru_din)
   o["radio_on"] = jbool(s.radio_on)
   o["radio_id"] = jint(s.radio_id)
+  o["usb_role"] = jstr(usb_role_key(s.usb_role))
   if s.boot_message.len > 0:
     let bm = jarr()
     for m in s.boot_message: bm.add midi_to_j(m)
@@ -139,6 +145,9 @@ proc load_system*(text: openArray[char]): SystemConfig =
   result.thru_din = o.get_bool("thru_din", result.thru_din)
   result.radio_on = o.get_bool("radio_on", result.radio_on)
   result.radio_id = o.get_int("radio_id", result.radio_id).clamp(0, 255)
+  let ur = o.get_str("usb_role", "")
+  for k in UsbRole:
+    if ur == usb_role_key(k): result.usb_role = k
   let bm = o.get("boot_message")
   if bm != nil and bm.kind == JArray:
     result.boot_message = @[]

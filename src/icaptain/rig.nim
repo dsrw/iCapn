@@ -9,7 +9,8 @@
 ## the controls (less each jack's calibration), the palette, the advanced
 ## source, and the rig's part of `system.json` (name, home screen, unlit brightness, encoder
 ## use, boot message). **The pedal's own** are brightness, show battery,
-## battery charging, the radio, its wireless ID, MIDI thru and calibration.
+## battery charging, the radio, its wireless ID, MIDI thru, what USB connects
+## to and calibration.
 ## The sync bookkeeping (`rig_id`, `rig_version`, `rig_edited`) is neither.
 
 import ./config_io
@@ -28,8 +29,9 @@ type
     PS_RADIO_ID = 7            ## 0..255
     PS_THRU_USB = 8            ## 0/1
     PS_THRU_DIN = 9            ## 0/1
+    PS_USB_ROLE = 10           ## 0 computer, 1 gear (from the next power-on)
 
-const PedalSettings* = {PS_BRIGHTNESS .. PS_THRU_DIN}
+const PedalSettings* = {PS_BRIGHTNESS .. PS_USB_ROLE}
 
 proc setting_key*(k: PedalSetting): string =
   ## The setting's `system.json` key.
@@ -44,6 +46,7 @@ proc setting_key*(k: PedalSetting): string =
   of PS_RADIO_ID: "radio_id"
   of PS_THRU_USB: "thru_usb"
   of PS_THRU_DIN: "thru_din"
+  of PS_USB_ROLE: "usb_role"
 
 proc setting*(s: SystemConfig, k: PedalSetting): int =
   case k
@@ -57,6 +60,7 @@ proc setting*(s: SystemConfig, k: PedalSetting): int =
   of PS_RADIO_ID: s.radio_id
   of PS_THRU_USB: ord(s.thru_usb)
   of PS_THRU_DIN: ord(s.thru_din)
+  of PS_USB_ROLE: ord(s.usb_role)
 
 proc set_setting*(s: var SystemConfig, k: PedalSetting, v: int): bool =
   ## Set one; false (and nothing changed) if `v` is out of its range.
@@ -71,6 +75,9 @@ proc set_setting*(s: var SystemConfig, k: PedalSetting, v: int): bool =
   of PS_RADIO_ID:
     if v notin 0 .. 255: return false
     s.radio_id = v
+  of PS_USB_ROLE:
+    if v notin ord(UsbRole.low) .. ord(UsbRole.high): return false
+    s.usb_role = UsbRole(v)
   of PS_SHOW_BATTERY, PS_BATTERY_CHARGING, PS_RADIO_ON, PS_THRU_USB, PS_THRU_DIN:
     if v notin 0 .. 1: return false
     let b = v == 1

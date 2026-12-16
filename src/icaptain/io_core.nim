@@ -67,6 +67,11 @@ const
   PageStatusMs = 2000'u32
     ## A page change shows this long.
 
+const
+  UsbComputerSwitch* = 0   ## footswitch 1: held at power-on, USB connects to a computer
+  UsbGearSwitch* = 5       ## footswitch 6: held at power-on, USB connects to gear
+  RestartDelayMs = 200'u32 ## "Restart now" waits this long (a config on its way lands first)
+
 const LogForwardCap = 64
   ## Core0's log: one pass's entries at most (the ring to core1 is as big).
 
@@ -128,6 +133,10 @@ type IoApp* = object
   prev_hw_push: bool
   acted_sw: seq[bool]      ## the engine took this switch's press, so it gets the release
   rig_fp*: uint32          ## the rig's fingerprint (`rig.nim`) as it is now
+  usb_gear*: bool          ## USB is the host of a MIDI device (gear mode) since power-on
+  gear_seen: uint32        ## the device's changes last looked at (`hal.gear_changes`)
+  gear: tuple[attached, midi: bool, name: string]   ## ...and what it was then
+  restart_at: uint32       ## "Restart now": save and restart then (0: not asked)
   bright_own: int          ## the pedal's own brightness when last seen (its change ends a rig's)
 
 proc display_backlight(brightness: int): int =
@@ -151,6 +160,30 @@ proc apply_radio(self: var IoApp) =
 
 proc log_rules(self: var IoApp, what: int) =
   self.engine.log.push(EV_RULES, MidiMsg(data2: uint8(what)), self.hal.ticks_ms)
+
+proc log_usb(self: var IoApp, what: UsbEvent) =
+  self.engine.log.push(EV_USB, MidiMsg(data2: uint8(ord(what))), self.hal.ticks_ms)
+
+proc boot_usb_role*(held: openArray[bool]): int =
+  ## A switch held at power-on chooses what USB connects to, and the choice
+  ## is kept (USB-HOST.md): footswitch 1 a computer, footswitch 6 gear; both,
+  ## a computer (the way back wins). -1: neither held.
+  if held.len > UsbComputerSwitch and held[UsbComputerSwitch]: ord(UR_COMPUTER)
+  elif held.len > UsbGearSwitch and held[UsbGearSwitch]: ord(UR_GEAR)
+  else: -1
+
+proc track_gear(self: var IoApp) =
+  ## The device on the port (gear mode): attached and taken away into the
+  ## log; core1 has its name through the status.
+  let n = self.hal.gear_changes()
+  if n == self.gear_seen: return
+  self.gear_seen = n
+  let g = self.hal.gear_state()
+  if g.attached and not self.gear.attached: self.log_usb(UE_ATTACHED)
+  if not g.attached and self.gear.attached: self.log_usb(UE_DETACHED)
+  if g.attached and g.name.len > 0 and self.gear.name.len == 0 and not g.midi:
+    self.log_usb(UE_NOT_MIDI)
+  self.gear = g
 
 proc adv_signature(c: Config): uint32 =
   ## What decides whether the program fits the config: the advanced flags and
@@ -389,7 +422,7 @@ proc write_settings(self: var IoApp, sq: uint8, b: seq[uint8], now: uint32): seq
   var i = 0
   while i < b.len:
     let k = int(b[i])
-    if k notin ord(PS_BRIGHTNESS) .. ord(PS_THRU_DIN) or
+    if k notin ord(PS_BRIGHTNESS) .. ord(PS_USB_ROLE) or
        not sys.set_setting(PedalSetting(k), int(get_num(b, i + 1, 2))):
       return nak(sq, SE_INVALID, k)
     i += 3
@@ -579,6 +612,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
   if self.ui.busy and self.stream.on and self.rest_until != 0:
     self.await_rest()                          # (the rest of an upload is held off: still waiting)
   for sx in self.hal.sysex_poll():
+    if self.usb_gear and sx.port == PORT_USB: continue   # the gear's own: no editor in gear mode
     var f: Frame
     if self.stream.on and sx.port == self.sub_port and decode(sx.bytes, f):
       self.sub_heard = now                     # the editor's still there
@@ -640,13 +674,23 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
         cfg.expression = demo.expression
         cfg.learn = demo.learn
         cfg.advanced_src = demo.advanced_src
+  # What USB connects to, for this power-on (USB-HOST.md): the setting, or a
+  # switch held now, which sets it (saved below, so later power-ons keep it).
+  # The switch's release is the hardware's, not a press: it was down already.
+  let from_flash = cfg
+  let held = self.hal.read_switches()
+  let chosen = boot_usb_role(held)
+  if chosen >= 0: cfg.system.usb_role = UsbRole(chosen)
+  self.usb_gear = cfg.system.usb_role == UR_GEAR
+  self.hal.usb_start(self.usb_gear)
   # Core0's log only holds entries until they're forwarded to core1 (every
   # pass), which keeps the full history.
   self.engine = Engine.init(cfg, board, log_capacity = LogForwardCap)
   self.prev_switches = new_seq[bool](board.switch_count)
   self.ui = UiState(screen: SC_MAIN, led_one: -1)
   self.bl_last = -1          # force the first frame to apply the backlight
-  self.saved_cfg = cfg       # mirrors flash: no save until the user changes it
+  self.saved_cfg = from_flash   # mirrors flash: no save until something changes it
+  if cfg != from_flash: self.cfg_save_at = self.hal.ticks_ms + 1   # (a switch held: kept)
   # The backlight stays off (the HAL inits it off) until core1 has drawn its
   # first frame, so boot never shows panel RAM garbage.
   self.hal.charge_enable(cfg.system.battery_charging)
@@ -663,12 +707,18 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
       self.fw_boot_ms = self.hal.ticks_ms
   self.rig_fp = rig_fingerprint(cfg)
   self.prev_hw = new_seq[bool](board.switch_count)
+  for i in 0 ..< min(held.len, board.switch_count):   # down already: its release plays nothing
+    self.prev_switches[i] = held[i]
+    self.prev_hw[i] = held[i]
   self.acted_sw = new_seq[bool](board.switch_count)
   self.drive_sw = new_seq[bool](board.switch_count)
   self.drive_jack = new_seq[int](MaxPedals)
   self.drive_jack_hw = new_seq[int](MaxPedals)
   for j in self.drive_jack.mitems: j = -1
   send_remote(self.remote)   # nothing asked yet
+  if chosen == ord(UR_COMPUTER): self.log_usb(UE_SET_COMPUTER)
+  elif chosen == ord(UR_GEAR): self.log_usb(UE_SET_GEAR)
+  if self.usb_gear: self.log_usb(UE_GEAR_MODE)
   self.load_rules()
   if self.rules_on: self.rules.power_on()   # the rig's start steps (the boot message's sent above)
 
@@ -856,6 +906,10 @@ proc publish_status(self: var IoApp): bool =
       s.knob_hold_sw = int8(h.sw)
       s.knob_hold_pct = int8(clamp((held_for - HOLD_SHOW_DELAY) * 100 div span, 0, 100))
       s.knob_hold_look = int32(h.look)
+  s.usb_gear = self.usb_gear
+  s.gear_on = self.gear.attached
+  s.gear_midi = self.gear.midi
+  for k in 0 ..< min(self.gear.name.len, GearNameLen - 1): s.gear_name[k] = self.gear.name[k]
   let (text, transient) = self.status_line(self.engine.ticks_ms)
   for k in 0 ..< min(text.len, StatusLen - 1): s.status_text[k] = text[k]
   s.status_transient = transient
@@ -898,6 +952,7 @@ proc tick*(self: var IoApp): bool =
   ## One core0 pass. True if it sent core1 anything (so it should wake).
   self.hal.usb_task()
   let now = self.hal.ticks_ms
+  if self.usb_gear: self.track_gear()
   if self.fw_trial:
     self.hal.watchdog_feed()
     if now - self.fw_boot_ms >= TrialConfirmMs: self.confirm_firmware()
@@ -936,6 +991,8 @@ proc tick*(self: var IoApp): bool =
   var cmd: Command
   while take_command(cmd):
     case cmd
+    of CMD_RESTART:
+      if self.restart_at == 0: self.restart_at = max(1'u32, now + RestartDelayMs)
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
       elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()
@@ -1125,15 +1182,20 @@ proc tick*(self: var IoApp): bool =
   io_link_tick()
 
   # Debounced config save. The write stalls USB ~40 ms, so it waits until the
-  # edits settle. (Only a config from core1 starts the debounce: core0 never
-  # changes the config itself.)
+  # edits settle. (A config from core1 starts the debounce; core0 changes the
+  # config itself only for a switch held at power-on, USB's role.) "Restart
+  # now" saves at once, then restarts.
   if self.radio_at != 0 and now >= self.radio_at:
     self.radio_at = 0
     self.apply_radio()
-  if self.cfg_save_at != 0 and now >= self.cfg_save_at:
+  if self.cfg_save_at != 0 and now >= self.cfg_save_at or
+     self.restart_at != 0 and now >= self.restart_at and self.engine.config != self.saved_cfg:
     self.hal.flash_save(config_blob(self.engine.config))
     self.saved_cfg = self.engine.config
     self.cfg_save_at = 0
+  if self.restart_at != 0 and now >= self.restart_at:
+    self.restart_at = 0
+    self.hal.reboot()                            # (a new USB role takes effect)
   sent
 
 proc apply_backlight*(self: var IoApp) =

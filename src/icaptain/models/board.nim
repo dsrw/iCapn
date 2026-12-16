@@ -60,6 +60,8 @@ type
     display*: DisplaySpec
     battery_adc*: Pin
     battery_charge_en*: Pin   ## TBD-HW (SPEC §12): declared, left unwired
+    usb_vbus_en*: Pin         ## drives the switch that puts 5 V on the USB port when the
+                              ## pedal is the USB host (gear mode, USB-HOST.md); active-high
     din*: DinSpec
     radio*: RadioSpec
 

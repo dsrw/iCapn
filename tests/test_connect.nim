@@ -347,7 +347,7 @@ suite "connecting the editor (core0)":
 
   test "the pedal's own settings, on their own":
     let f = app.send(connect_frame(CMD_SETTINGS_READ)).reply_of
-    check f.cmd == CMD_SETTINGS and f.body.len == 9 * 3
+    check f.cmd == CMD_SETTINGS and f.body.len == 10 * 3
     check f.body[0] == uint8(ord(PS_BRIGHTNESS)) and get_num(f.body, 1, 2) == 70
     let fp = app.rig_fp
     var b: seq[uint8]
@@ -372,6 +372,17 @@ suite "connecting the editor (core0)":
     var back = default_config()
     load_config_blob(app.hal.flash_load(), back)
     check back.system.brightness == 30                         # saved
+    # What USB connects to: kept for the next power-on, nothing changes now.
+    var u: seq[uint8]
+    u.add uint8(ord(PS_USB_ROLE)); u.put_num(1, 2)
+    check app.send(connect_frame(CMD_SETTINGS_WRITE, u)).reply_of.cmd == CMD_ACK
+    check app.engine.config.system.usb_role == UR_GEAR and not app.usb_gear
+    u = @[]
+    u.add uint8(ord(PS_USB_ROLE)); u.put_num(2, 2)
+    check app.send(connect_frame(CMD_SETTINGS_WRITE, u)).reply_of.cmd == CMD_NAK
+    u = @[]
+    u.add uint8(ord(PS_USB_ROLE)); u.put_num(0, 2)
+    check app.send(connect_frame(CMD_SETTINGS_WRITE, u)).reply_of.cmd == CMD_ACK
 
   test "the rig: an upload is its synced version; the pedal's menus mark it edited, its own settings don't":
     var cfg = default_config()

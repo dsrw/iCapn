@@ -48,7 +48,7 @@ type
     AC_NAV_LEARN
     # midi
     AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
-    AC_MIDI_RADIO_ID
+    AC_MIDI_RADIO_ID, AC_MIDI_USB_ROLE, AC_MIDI_RESTART
     # display
     AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_SWITCHES, AC_DISP_STATUS, AC_DISP_BRIGHT,
     AC_DISP_UNLIT
@@ -146,6 +146,12 @@ type
     ctrl_click_at*: uint32
     # transient "Brightness: N%" overlay: shown on the main screen until this ms
     brightness_popup_until*: uint32
+    usb_gear*: bool            ## USB is the host of a MIDI device (gear mode) since power-on
+    gear_on*, gear_midi*: bool ## ...a device is attached; it has MIDI
+    gear_name*: string         ## ...its name ("" till read)
+    notice*: string            ## a message over the home screen (gear mode at power-on,
+    notice_until*: uint32      ## a device attached), shown till then
+    restart_asked*: bool       ## "Restart now": core1 asks core0 (CMD_RESTART)
     # main-screen event log scroll ("Encoder scroll: log")
     log_follow*: bool          ## pinned to the newest entry (auto-scrolls)
     log_bottom*: uint32        ## when not following: entry number of the bottom line
@@ -176,6 +182,10 @@ proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   result.label_chars = max(1, label_chars)
   result.knob_hold_sw = -1
   result.knob_hold_look = -1
+
+proc notice_shown*(self: Ui, now: uint32): bool =
+  ## The home screen's notice is up (gear mode at power-on, a device attached).
+  self.stack[^1].screen == SC_MAIN and self.notice.len > 0 and now < self.notice_until
 
 proc top*(self: Ui): NavEntry = self.stack[^1]
 proc screen*(self: Ui): Screen = self.stack[^1].screen
@@ -215,6 +225,11 @@ proc note_item(label: string, value = ""): MenuItem =
   MenuItem(label: label, kind: II_NOTE, act: AC_NONE, value: value)
 
 proc chan_str(c: MidiChannel): string = $int(c)
+
+proc usb_role_str*(r: UsbRole): string =
+  case r
+  of UR_COMPUTER: "computer"
+  of UR_GEAR: "gear"
 
 proc log_midi_str*(l: LogMidi): string =
   case l
@@ -416,6 +431,19 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     for (a, l) in SETUP_ITEMS: result.add nav_item(a, l)
   of SC_MIDI:
     let s = cfg.system
+    # What USB connects to (USB-HOST.md): chosen at power-on, so a change
+    # waits for a restart; in gear mode, the device and the way back.
+    result.add value_item(AC_MIDI_USB_ROLE, "USB connects to", usb_role_str(s.usb_role))
+    let running = if self.usb_gear: UR_GEAR else: UR_COMPUTER
+    if s.usb_role != running:
+      result.add note_item("Takes effect on restart")
+      result.add action_item(AC_MIDI_RESTART, "Restart now")
+    elif self.usb_gear:
+      result.add note_item("Gear", (if not self.gear_on: "none"
+                                    elif self.gear_name.len == 0: "..."
+                                    elif not self.gear_midi: self.gear_name & " (not MIDI)"
+                                    else: self.gear_name))
+      result.add note_item("Computer", "hold 1 at power-on")
     result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
     result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
     result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)

@@ -374,6 +374,11 @@ second later (after the reply).
 | 7 | wireless ID | 0..255 |
 | 8 | MIDI thru USB | 0/1 |
 | 9 | MIDI thru DIN | 0/1 |
+| 10 | what USB connects to (`usb_role`) | 0 a computer, 1 gear (from the next power-on: USB-HOST.md) |
+
+In gear mode (10 = 1 when the pedal started) the pedal is the USB host of a
+MIDI device and answers no SysEx over USB: nothing in this document reaches
+it that way (holding footswitch 1 while powering it on brings it back).
 
 ### The pedal's screen (mirror mode)
 

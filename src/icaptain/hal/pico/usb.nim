@@ -1,22 +1,67 @@
-## USB: TinyUSB device stack (CDC debug serial + one USB-MIDI port). The
-## descriptors and TinyUSB config stay in C (csource/usb_descriptors.c,
-## tusb_config.h): that's the form TinyUSB expects.
+## USB: TinyUSB, as a device (CDC debug serial + one USB-MIDI port: a
+## computer, the editor) or, in gear mode, as the host of one USB-MIDI device
+## (USB-HOST.md). The role is chosen at power-on (`usb_init`) and kept till
+## the next. The descriptors, the TinyUSB config and the MIDI host class stay
+## in C (csource/usb_descriptors.c, tusb_config.h, icap_midi_host.c): that's
+## the form TinyUSB expects.
+##
+## In gear mode MIDI out goes to the device and MIDI in comes from it through
+## the same `midi_*` calls; the CDC serial isn't there.
 
 import std/volatile
 import ./sdk
 import ./recovery   # the bootloader escape hatches (exported C symbols)
 
-proc usb_init*() =
-  ## Enumeration must be serviced promptly after the pull-up goes on, and the
-  ## main loop only pumps the stack once per pass, so pump it here until the
-  ## host has configured us. Capped so a standalone (no-host) boot starts fast.
-  tusb_init()
+var gear_mode = false   ## the USB host (gear mode), since power-on
+var usb_up = false      ## the stack's been started (never in the simulator: it has no USB)
+
+proc usb_init*(gear: bool, vbus_en: int) =
+  ## Start the stack in its role. A device: enumeration must be serviced
+  ## promptly after the pull-up goes on, and the main loop only pumps the
+  ## stack once per pass, so pump it here until the host has configured us
+  ## (capped, so a standalone boot starts fast). The host: power the port
+  ## (`vbus_en`, a board pin, if it has one: driven low as a device), then
+  ## it enumerates on its own.
+  gear_mode = gear
+  usb_up = true
+  if vbus_en >= 0:                  # the port's 5 V: on as the host, off (never back-powering a computer) else
+    gpio_init(cuint(vbus_en))
+    gpio_set_dir(cuint(vbus_en), true)
+    gpio_put(cuint(vbus_en), gear)
+  if gear:
+    icap_usb_init(true)
+    return
+  icap_usb_init(false)
   let deadline = make_timeout_time_ms(400)
   while not tud_mounted() and not time_reached(deadline):
     tud_task()
     sleep_ms(1)
 
-proc usb_task*() = tud_task()
+proc usb_task*() =
+  if not usb_up: return
+  if gear_mode: icap_gear_task() else: tud_task()
+
+proc gear_changes*(): uint32 =
+  ## Bumped by every mount, name and unmount of the device (gear mode).
+  if gear_mode and usb_up: icap_gear_changes() else: 0
+
+proc gear_state*(): tuple[attached, midi: bool, name: string] =
+  ## The device on the port (gear mode): there, a MIDI one, and its name ("" till read).
+  if not (gear_mode and usb_up): return
+  let st = icap_gear_state()
+  result.attached = (st and 1) != 0
+  result.midi = (st and 2) != 0
+  if (st and 4) != 0: result.name = $icap_gear_name()
+
+proc usb_mounted(): bool =
+  ## Something to send MIDI to (in the simulator: never; it has its ring).
+  usb_up and (if gear_mode: icap_gear_ready() else: tud_midi_mounted())
+
+proc stream_write(data: ptr uint8, n: uint32): uint32 =
+  if gear_mode: icap_gear_write(data, n) else: tud_midi_stream_write(0, data, n)
+
+proc pump() =
+  if gear_mode: icap_gear_task() else: tud_task()
 
 # --- the simulator's MIDI tap -----------------------------------------------------
 # The emulator has no USB device, so there MIDI out also goes into a ring in
@@ -65,7 +110,7 @@ var tx_rest_at = 0
 proc flush_rest(): bool =
   ## Send what's left of a started frame. True once none is.
   while tx_rest_at < tx_rest.len:
-    let n = int(tud_midi_stream_write(0, addr tx_rest[tx_rest_at], uint32(tx_rest.len - tx_rest_at)))
+    let n = int(stream_write(addr tx_rest[tx_rest_at], uint32(tx_rest.len - tx_rest_at)))
     if n == 0: return false
     tx_rest_at += n
   tx_rest.set_len(0)
@@ -84,9 +129,9 @@ proc midi_try_write*(data: openArray[uint8]): bool =
       sim_midi.ring[sim_midi.head mod SimRing] = b
       sim_midi.head += 1
     return true
-  if data.len == 0 or not tud_midi_mounted(): return false
+  if data.len == 0 or not usb_mounted() or gear_mode: return false   # (no editor on gear)
   if not flush_rest(): return false
-  let n = int(tud_midi_stream_write(0, unsafe_addr data[0], uint32(data.len)))
+  let n = int(stream_write(unsafe_addr data[0], uint32(data.len)))
   if n == 0: return false                    # nothing went: try again later
   if n < data.len:                           # it started: the rest goes first
     tx_rest = @(data.to_open_array(n, data.len - 1))
@@ -99,7 +144,7 @@ proc midi_write*(data: openArray[uint8]) =
   ## host stops reading). (What's left of a started frame goes first.)
   if tx_rest.len > 0 and not sim_tap:
     let deadline = make_timeout_time_ms(100)
-    while tud_midi_mounted() and not flush_rest() and not time_reached(deadline): tud_task()
+    while usb_mounted() and not flush_rest() and not time_reached(deadline): pump()
     if tx_rest.len > 0:                      # (the host stopped reading)
       tx_rest.set_len(0)
       tx_rest_at = 0
@@ -107,15 +152,15 @@ proc midi_write*(data: openArray[uint8]) =
     for b in data:
       sim_midi.ring[sim_midi.head mod SimRing] = b
       sim_midi.head += 1
-  if data.len == 0 or not tud_midi_mounted(): return
+  if data.len == 0 or not usb_mounted(): return
   var sent = 0
   let deadline = make_timeout_time_ms(100)
-  while sent < data.len and tud_midi_mounted():
-    let n = int(tud_midi_stream_write(0, unsafe_addr data[sent], uint32(data.len - sent)))
+  while sent < data.len and usb_mounted():
+    let n = int(stream_write(unsafe_addr data[sent], uint32(data.len - sent)))
     sent += n
     if sent < data.len:
       if time_reached(deadline): break
-      tud_task()
+      pump()
 
 proc midi_read*(buf: var openArray[uint8]): int =
   ## Drain up to buf.len bytes of incoming USB-MIDI stream; returns the count.
@@ -128,6 +173,10 @@ proc midi_read*(buf: var openArray[uint8]): int =
       sim_midi_in.tail += 1
       result += 1
     return
+  if not usb_up: return 0
+  if gear_mode:
+    if buf.len > 0: result = int(icap_gear_read(addr buf[0], uint32(buf.len)))
+    return
   if not tud_midi_mounted(): return 0
   while result < buf.len and tud_midi_available() > 0:
     let got = tud_midi_stream_read(addr buf[result], uint32(buf.len - result))
@@ -135,6 +184,6 @@ proc midi_read*(buf: var openArray[uint8]): int =
     result += int(got)
 
 proc cdc_write*(text: string) =
-  if text.len > 0 and tud_cdc_connected():
+  if text.len > 0 and usb_up and not gear_mode and tud_cdc_connected():
     tud_cdc_write(unsafe_addr text[0], uint32(text.len))
     tud_cdc_write_flush()

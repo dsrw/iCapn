@@ -96,6 +96,11 @@ Two layers (see memory `icaptain-binding-layers`):
   rp2040js can't update. `build/icapn-upload icap info` asks a real pedal what it runs (the
   port is a MIDI name, not a `/dev` path). Node tools end with `exitWhenIdle`
   (`sim/exit-when-idle.mjs`), never `process.exit()`: node 24 can deadlock in it.
+- USB connects to a computer (a USB device, the default) or gear (the pedal the USB host of a
+  MIDI device: `USB-HOST.md`, `csource/icap_midi_host.c`), chosen at power-on: a pedal setting,
+  or footswitch 1 (computer) / 6 (gear) held while powering on, which is kept. In gear mode no
+  editor reaches the pedal. `node sim/usb_role_selftest.mjs` checks it power-on to power-on on
+  the emulator (which has no USB: not a device).
 
 ## Design notes (moved from the old README)
 
@@ -125,6 +130,8 @@ Two layers (see memory `icaptain-binding-layers`):
     module setup works without it).
   - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never
     imitate another product's identity.
+  - Gear mode (`USB-HOST.md`) is untested on hardware: a stock STD10 has no switch to
+    power its USB port (`usb_vbus_en` is TBD) and is wired as a USB-C sink.
   - Gear presets other than the shipped ones (Helix, Kemper, Sonicake, …) are
     listed in the picker but have no content (`presets.nim`).
 

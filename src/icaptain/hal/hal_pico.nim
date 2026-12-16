@@ -65,6 +65,7 @@ type
     sysex_in_queue: seq[HalSysex]
     enc_ab: uint8                 ## last encoder quadrature state (A<<1|B)
     enc_accum: int                ## accumulated quarter-steps
+    gear*: bool                   ## USB is the host of a MIDI device (gear mode, `usb_start`)
 
 # --- helpers ---------------------------------------------------------------
 
@@ -165,15 +166,31 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
 
   # TODO: DIN UART if present.
 
-  # USB comes up LAST, once the slow one-time init (radio, ST7789 panel) is done,
-  # so the host's enumeration isn't starved while that runs. usb_init() pumps
-  # the stack until the host mounts us (short cap) before the main loop takes over.
-  usb_init()
+  # USB comes up last, once the role is known (`usb_start`).
+
+proc usb_start*(self: var Hal, gear: bool) =
+  ## Start USB in its role for this power-on: a device (a computer) or the
+  ## host of a MIDI device (gear). Called once the config's been read, after
+  ## the slow one-time init (radio, ST7789 panel), so a computer's enumeration
+  ## isn't starved while that runs: as a device it pumps the stack until the
+  ## computer mounts it (short cap). The simulator has no USB: there gear
+  ## mode starts nothing, and MIDI keeps to its ring.
+  self.gear = gear
+  if gear and in_simulator(): return
+  usb_init(gear, self.board.usb_vbus_en)
+
+proc gear_changes*(self: Hal): uint32 =
+  ## Bumped by every mount, name and unmount (gear mode).
+  usb.gear_changes()
+
+proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] =
+  ## The device on the port, in gear mode.
+  usb.gear_state()
 
 proc deinit*(self: var Hal) = discard
 
 proc usb_task*(self: var Hal) =
-  ## Pump the TinyUSB device stack; call every main-loop iteration.
+  ## Pump the TinyUSB stack (device or host); call every main-loop iteration.
   usb.usb_task()
 
 proc ticks_ms*(self: Hal): uint32 =
@@ -359,10 +376,11 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   # (io_core.handle_sysex), so nothing waits downstream; what TinyUSB can't
   # hold meanwhile stays with the host (it re-arms the endpoint only when its
   # FIFO has room for a packet: the host is NAKed, nothing is dropped).
+  # In gear mode the device's SysEx is its own: no editor talks to the pedal there.
   let nu = midi_read(midi_in_buf)
   for i in 0 ..< nu:
     let b = midi_in_buf[i]
-    if usb_sysex.feed(b):
+    if not self.gear and usb_sysex.feed(b):
       self.sysex_in_queue.add HalSysex(bytes: usb_sysex.message, port: PORT_USB)
     self.feed(self.usb_parser, b, PORT_USB)
   # Radio (air) MIDI in.

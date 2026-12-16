@@ -313,11 +313,16 @@ suite "the pedal's own settings":
     let full = parse_json("""{"display": {"present": true}, "leds": {"pin": 2}, "battery_adc": 26,
                                "din": true, "radio": true}""")
     check keys(pedal_setting_rows(full)) == @["brightness", "show_battery", "battery_charging",
-                                              "thru_usb", "thru_din", "radio_on", "radio_id"]
+                                              "thru_usb", "thru_din", "radio_on", "radio_id",
+                                              "usb_role"]
     let bare = parse_json("""{"display": {"present": false}, "leds": {"pin": 2}, "battery_adc": -2,
                                "din": false, "radio": false}""")
-    check keys(pedal_setting_rows(bare)) == @["brightness", "thru_usb"]
-    check keys(pedal_setting_rows(parse_json("""{"battery_adc": -1}"""))) == @["thru_usb"]   # not yet probed: unwired
+    check keys(pedal_setting_rows(bare)) == @["brightness", "thru_usb", "usb_role"]
+    check keys(pedal_setting_rows(parse_json("""{"battery_adc": -1}"""))) == @["thru_usb", "usb_role"]   # not yet probed: unwired
+  test "what USB connects to: a choice, by number, with when it takes effect":
+    let r = pedal_setting_rows(parse_json("{}"))[^1]
+    check r.key == "usb_role" and r.choices == @["Computer", "Gear"] and not r.check
+    check "power-on" in r.note and "switch 1" in r.note
 
 suite "kept in step: both sides changed it":
   test "a rig read back is the same rig in another form: its key and what it holds":

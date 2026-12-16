@@ -297,6 +297,9 @@ proc center_text*(w: Widget, width: int16) =
   ## Fix a label's width and center its (possibly multi-line) text.
   lv_obj_set_width(w.obj, width)
   lv_obj_set_style_text_align(w.obj, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN)
+proc center_lines*(w: Widget) =
+  ## Center a label's lines within it (it stays as wide as its widest).
+  lv_obj_set_style_text_align(w.obj, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN)
 proc symbol*(w: Widget, which: int)       = w.obj.set_symbol(which)
 proc hold_ring_style*(w: Widget)  = w.obj.style_hold_ring()  # value via arc_value
 proc arc_reverse*(w: Widget)      = lv_arc_set_mode(w.obj, LV_ARC_MODE_REVERSE)  # fill counter-clockwise

@@ -126,6 +126,7 @@ Every setting the pedal keeps outside its controls, and whose it is:
 | show battery, battery charging | pedal | the hardware |
 | radio on, wireless ID | pedal | pairs with a Mate. Changing the ID while connected through that radio cuts the connection: say so first |
 | MIDI thru USB, thru DIN | pedal | how it's cabled. A rig that leans on thru (a DAW's clock to DIN gear) works only on a pedal set up for it |
+| USB connects to (computer / gear) | pedal | how it's cabled, from the next power-on (USB-HOST.md). Set to gear, the editor loses the pedal at its restart: holding switch 1 while powering on brings it back |
 | default channel | gone | the pedal drops it (FIRMWARE-CHANGES 3): every control has its own channel |
 | a jack's calibration | pedal | fits the expression pedal plugged in; an upload keeps the pedal's (standard and program-run jacks alike) |
 | boot message | rig, later | MIDI sent at power-on (a looper's resync ping) is about the gear. Today it's a pedal setting the editor doesn't show and the simulator never sends; it becomes the document's `start` actions once those are lowered |
@@ -418,7 +419,9 @@ setting.
   only then: the rows are what its board has (`pedal_setting_rows`: a radio's
   only with a radio, DIN thru only with DIN, the battery's only with a
   battery), read with SETTINGS_READ and written one by one with
-  SETTINGS_WRITE; a change made on the pedal is read again.
+  SETTINGS_WRITE; a change made on the pedal is read again. "USB connects
+  to" (every pedal) is a choice, said to take effect at the pedal's next
+  power-on, with the way back from gear.
 
 ## The protocol, in outline
 

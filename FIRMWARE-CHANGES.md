@@ -761,3 +761,46 @@ toe (11) and the boot message (31).
      size (measured first). The emulator's program kept in RAM (no flash
      writes there) is freed before the new one is copied. The break is now
      111 KB.
+53. **USB to gear: the pedal as a USB host (USB-HOST.md).** Done in the
+   firmware, the editor and the simulators; the USB host side not yet on
+   hardware (it needs a VBUS switch and CC wiring a stock STD10 lacks).
+   - A pedal setting, `usb_role` (SETTINGS number 10, `"computer"` /
+     `"gear"` in system.json): what the port is from the next power-on. A
+     computer: a USB device as before. Gear: the USB host of one USB MIDI
+     class-compliant device (a modeller), its MIDI out to the device and the
+     device's MIDI in as USB MIDI in (log, rules, thru); no editor, mirror,
+     firmware update or CDC serial then (SysEx over USB unanswered).
+   - On the pedal: MIDI, "USB connects to" (computer / gear); a change says
+     "Takes effect on restart" and offers "Restart now" (core1 sends
+     CMD_RESTART; core0 saves the config, then restarts). In gear mode the
+     menu shows the device ("Gear: <name>", "none", "(not MIDI)") and the way
+     back. In the editor: Pedal settings, "USB connects to: Computer / Gear",
+     with when it takes effect and how to come back.
+   - A switch held while powering on sets it, and it's kept (saved): 1 a
+     computer, 6 gear, both a computer. Nothing used switches held at
+     power-on before (the bootloader reads none; BOOTSEL is the pads, the
+     1200-baud touch or a hard fault); a switch held then no longer plays
+     its release (or its press) either.
+   - Gear mode at power-on: a notice over the home screen for 8 s ("USB:
+     gear mode / Computer: hold 1 at power-on") and log lines (EV_USB:
+     gear mode, which switch chose it, attached, detached, no MIDI); a
+     device's name (its product string) over the home screen when it's
+     attached, and in the status (core1's `Ui.gear_name`).
+   - TinyUSB 0.18 (Pico SDK 2.1.1) builds both stacks; port 0 starts as one
+     at power-on, after the config's read (`Hal.usb_start`, no longer the end
+     of `Hal.init`). It has no MIDI host class, so `csource/icap_midi_host.c`
+     is one (an application class driver). Board descriptor: `usb_vbus_en`
+     (TBD on the STD10, none on the DIY demo), the port's 5 V switch.
+   - The config's layout hash changes (a field in SystemConfig), so a config
+     saved by an older build is refused (set up again from the editor).
+   - Costs: +23 KB flash (733 KB the app), +2.5 KB static RAM (and 0.9 KB of
+     heap in gear mode only), so 2.5 KB less heap. upload_heap_selftest
+     passes (its break at most 109 of 145 KB), but its break swings by
+     tens of KB from build to build (the heap's fragments): on the build
+     before DO it was 131 KB, and the one before this change met the
+     test's 16 KB to spare exactly, to the byte.
+   - Tests: test_all (`tests/test_usb_role.nim`: the setting, the switches
+     held at power-on, gear mode's SysEx and log, a device's name, Restart
+     now, the menus, core1's notice), test_connect (SETTINGS has 10),
+     test_connect_editor (the row), `sim/usb_role_selftest.mjs` (power-on
+     to power-on on the emulator, flash writes on).

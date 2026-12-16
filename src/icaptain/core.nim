@@ -47,6 +47,16 @@ type
     EV_MIDI_IN
     EV_RADIO      ## the radio settings were applied: data1 = ID, data2 = RadioState
     EV_RULES      ## rules/config over SysEx: data2 = RulesEvent
+    EV_USB        ## what USB connects to (USB-HOST.md): data2 = UsbEvent
+
+  UsbEvent* = enum
+    ## An EV_USB line.
+    UE_GEAR_MODE      ## started in gear mode (the pedal is the USB host)
+    UE_ATTACHED       ## a device was attached (its name: the MIDI menu)
+    UE_DETACHED       ## ...and taken away
+    UE_NOT_MIDI       ## ...one with no MIDI
+    UE_SET_COMPUTER   ## switch 1 was held at power-on: USB connects to a computer
+    UE_SET_GEAR       ## switch 6 was held at power-on: USB connects to gear
 
   LogEntry* = object
     ## One log line, 12 bytes. Plain data (the message itself, not its text,
@@ -99,6 +109,14 @@ proc text*(e: LogEntry): string =
     of 2: "rules rejected"
     of 3: "config received"
     else: "rules out of date"
+  of EV_USB:
+    case e.data2
+    of ord(UE_GEAR_MODE): "USB: gear mode"
+    of ord(UE_ATTACHED): "gear attached"
+    of ord(UE_DETACHED): "gear detached"
+    of ord(UE_NOT_MIDI): "gear: no MIDI"
+    of ord(UE_SET_COMPUTER): "switch 1: computer"
+    else: "switch 6: gear"
   of EV_MIDI_OUT, EV_MIDI_IN: e.msg.short_token
 
 proc push*(self: var EventLog, kind: EventKind, m = MidiMsg(), ticks_ms: uint32 = 0) =

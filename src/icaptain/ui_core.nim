@@ -15,6 +15,10 @@ from ./rules/knob_edit import EditBlinkMs
 const
   BRIGHTNESS_POPUP_MS = 1200'u32
     ## How long the "Brightness: N%" overlay stays up after a change.
+  GearModeNotice* = "USB: gear mode\nComputer: hold 1 at power-on"
+    ## Over the home screen as a pedal in gear mode starts (USB-HOST.md).
+  GearNoticeMs = 8000'u32
+  GearNameNoticeMs = 3000'u32   ## a device attached: its name
   CONFIG_CHECK_MS = 50'u32
     ## Fallback cadence for noticing a config change that no input caused.
   MENU_QUIET_MS = 2500'u32
@@ -87,6 +91,21 @@ proc apply_status(self: var UiApp, s: Status) =
       if n.len == 0: break
       ke.names.add n
     ke.name = if ke.sel >= 0 and ke.sel < ke.names.len: ke.names[ke.sel] else: ""
+  # Gear mode (USB-HOST.md): said over the home screen at power-on, with the
+  # way back; a device attached says its name.
+  let was_gear = self.ui.usb_gear
+  let gear_name = str_of(s.gear_name)
+  let named = gear_name.len > 0 and gear_name != self.ui.gear_name
+  self.ui.usb_gear = s.usb_gear
+  self.ui.gear_on = s.gear_on
+  self.ui.gear_midi = s.gear_midi
+  if gear_name != self.ui.gear_name: self.ui.gear_name = gear_name
+  if s.usb_gear and not was_gear:
+    self.ui.notice = GearModeNotice
+    self.ui.notice_until = v.ticks_ms + GearNoticeMs
+  elif s.gear_on and named:
+    self.ui.notice = (if s.gear_midi: "Gear: " else: "Not MIDI: ") & gear_name
+    self.ui.notice_until = v.ticks_ms + GearNameNoticeMs
   for i in 0 ..< min(v.sw.len, MaxSwitches):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
@@ -385,6 +404,9 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
       for ch in n: mix(uint32(ord(ch)))
   if now < ui.brightness_popup_until:
     mix(0x8000_0000'u32)
+  if ui.notice_shown(now):
+    mix(0x0800_0000'u32)
+    for ch in ui.notice: mix(uint32(ord(ch)))
   h
 
 proc tick*(self: var UiApp, now: uint32): bool =
@@ -462,6 +484,12 @@ proc tick*(self: var UiApp, now: uint32): bool =
     if self.view.config != self.sent_cfg:
       send_config(self.view.config)
       self.sent_cfg = self.view.config
+  if self.ui.restart_asked:                     # "Restart now", once the config's gone
+    self.ui.restart_asked = false
+    if self.view.config != self.sent_cfg:
+      send_config(self.view.config)
+      self.sent_cfg = self.view.config
+    send_command CMD_RESTART
 
   var ui_now = self.led_preview
   ui_now.busy = self.busy(now)

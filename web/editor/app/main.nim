@@ -2279,6 +2279,19 @@ proc pedal_setting(r: PedalSettingRow): VNode =
           pedal_settings[key] = %x
           pedal.write_setting(cstring(key), ord(x))
       text r.label
+  if r.choices.len > 0:
+    var opts: seq[(string, string)]
+    for k, c in r.choices: opts.add ($k, c)
+    return buildHtml(tdiv):
+      label(class = "field"):
+        text r.label
+        choice($v.get_int(0), opts, r.label, proc (x: string) =
+          if pedal_settings == nil: return
+          let k = try: parse_int(x) except ValueError: 0
+          pedal_settings[key] = %k
+          pedal.write_setting(cstring(key), k)
+          redraw())
+      if r.note != "": hint(r.note)
   buildHtml(label(class = "field")):
     text r.label
     num_in(v.get_int(r.lo), r.label, proc (x: int) =

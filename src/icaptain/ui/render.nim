@@ -408,6 +408,7 @@ proc build_overlay(v: var OverlayView, icon: int) =
   v.popup.no_scroll(); v.popup.hidden(true)
   v.popup_label = mk_label(v.popup)
   v.popup_label.align(LV_ALIGN_CENTER, 0, 0); v.popup_label.text_color(WhiteC)
+  v.popup_label.center_lines()
 
 proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
   let ring_visible = ui.hold_ring_visible(eng.ticks_ms)
@@ -422,9 +423,14 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
       v.knob_ring.arc_color(if ui.knob_hold_look < 0: AccentC
                             else: screen_of(rgb_color(look_rgb(ui.knob_hold_look)), 100))
   let popup_visible = eng.ticks_ms < ui.brightness_popup_until
-  v.popup.hidden(not popup_visible)
+  let notice_visible = not popup_visible and ui.notice_shown(eng.ticks_ms)
+  v.popup.hidden(not (popup_visible or notice_visible))
   if popup_visible:
+    v.popup.size(160, 46)
     v.popup_label.text("Brightness: " & $eng.config.system.brightness & "%")
+  elif notice_visible:
+    v.popup.size(224, 64)     # (two lines: gear mode, and the way back)
+    v.popup_label.text(ui.notice)
 
 # --- main screen (retained): the switches, the status, the MIDI log ---------
 #

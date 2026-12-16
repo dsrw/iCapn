@@ -38,6 +38,7 @@ type
     usb_parser: MidiParser
     usb_sysex: SysexAssembler
     sysex_in_queue: seq[HalSysex]
+    gear*: bool                   ## gear mode (`usb_start`): USB MIDI as ever, no SysEx for an editor
 
 proc init*(_: typedesc[Hal], board: Board): Hal =
   ## The host sizes `host_io` for the board (`host_io_reset`) before this.
@@ -46,6 +47,13 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
 
 proc deinit*(self: var Hal) = discard
 proc usb_task*(self: var Hal) = discard
+
+proc usb_start*(self: var Hal, gear: bool) =
+  ## The host has no USB: gear mode only keeps SysEx from an editor out.
+  self.gear = gear
+
+proc gear_changes*(self: Hal): uint32 = 0
+proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] = discard
 
 proc ticks_ms*(self: Hal): uint32 = uint32(host_io.now_us div 1000)
 
@@ -138,7 +146,7 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
 
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   for b in host_io.midi_in:
-    if self.usb_sysex.feed(b):
+    if not self.gear and self.usb_sysex.feed(b):
       self.sysex_in_queue.add HalSysex(bytes: self.usb_sysex.message, port: PORT_USB)
     self.feed(self.usb_parser, b, PORT_USB)
   host_io.midi_in.set_len(0)

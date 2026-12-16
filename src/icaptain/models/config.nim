@@ -34,6 +34,12 @@ type
     ## LM_NONE hides the log.
     LM_IN, LM_OUT, LM_BOTH, LM_NONE
 
+  UsbRole* = enum
+    ## What the pedal's USB port connects to ("USB to", MIDI; USB-HOST.md).
+    ## Chosen at power-on: a change takes effect at the next restart.
+    UR_COMPUTER    ## a USB device: a computer, the editor (default)
+    UR_GEAR        ## the USB host: it drives a class-compliant MIDI device
+
   SystemConfig* = object
     ## `system.json` (SPEC §6). There's no pedal-wide channel: each control
     ## has its own.
@@ -53,6 +59,7 @@ type
     radio_on*: bool            ## the 2.4 GHz radio (def on)
     radio_id*: int             ## its Wireless ID, 0..255: units sharing one
                                ## hear each other (def 8, the Mate's default)
+    usb_role*: UsbRole         ## what USB connects to, from the next power-on (def computer)
     boot_message*: seq[MidiMsg] ## one-shot message(s) emitted once at boot
                                 ## (def none; Clovis = the CC119 Loopy resync ping)
     # Which rig this is, for the editor's sync (PEDAL-CONNECT.md): neither the

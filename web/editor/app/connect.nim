@@ -307,11 +307,17 @@ type PedalSettingRow* = object
   ## One of the pedal's own settings (rig.nim's PedalSetting, by its system.json
   ## key, as SETTINGS frames name them), as the editor shows it.
   key*, label*: string
-  check*: bool         ## on or off; else a number in lo..hi
+  check*: bool         ## on or off; else one of `choices` (by number), else a number in lo..hi
+  choices*: seq[string]
   lo*, hi*: int
+  note*: string        ## said under it
 
 proc row(key, label: string, lo = 0, hi = 0, check = false): PedalSettingRow =
   PedalSettingRow(key: key, label: label, check: check, lo: lo, hi: hi)
+
+const UsbRoleNote* = "From the pedal's next power-on. With Gear it drives a USB MIDI " &
+  "device (a modeller) and this editor can't reach it; hold switch 1 while powering " &
+  "it on to come back to the computer (holding 6 chooses Gear)."
 
 proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
   ## The settings this pedal has, from its board descriptor (READ target 3):
@@ -328,6 +334,8 @@ proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
   if board{"radio"}.get_bool(false):
     result.add row("radio_on", "Wireless", check = true)
     result.add row("radio_id", "Wireless ID", 0, 255)
+  result.add PedalSettingRow(key: "usb_role", label: "USB connects to",
+                             choices: @["Computer", "Gear"], hi: 1, note: UsbRoleNote)
 
 # --- a click on the drawing's switches (PEDAL-CONNECT.md, "One mode") -----------------------------
 

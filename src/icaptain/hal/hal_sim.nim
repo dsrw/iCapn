@@ -27,11 +27,20 @@ type
     watchdog_feeds*: int          ## a trial's watchdog, fed...
     watchdog_stopped*: bool       ## ...and stopped (confirmed)
     serial*: string               ## captured serial (probe output)
+    gear*: bool                   ## gear mode (`usb_start`)
+    gear_attached*, gear_midi*: bool   ## the device on the port, in gear mode (tests set it)
+    gear_name*: string
+    gear_change_count*: uint32    ## bumped by the tests with each change
     start*: MonoTime
+
+var sim_held_at_power_on*: seq[int]
+  ## Switches held down as the next Hal starts (tests: a switch held at power-on).
 
 proc init*(_: typedesc[Hal], board: Board): Hal =
   result.board = board
   result.sw_down = new_seq[bool](board.switch_count)
+  for i in sim_held_at_power_on:
+    if i in 0 ..< board.switch_count: result.sw_down[i] = true
   result.pixels = new_seq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
   result.adc = new_seq[int](board.expression.len)
   result.battery_pct = 82
@@ -41,6 +50,13 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
 proc deinit*(self: var Hal) = discard
 
 proc usb_task*(self: var Hal) = discard ## no USB stack to pump on the host
+
+proc usb_start*(self: var Hal, gear: bool) = self.gear = gear
+
+proc gear_changes*(self: Hal): uint32 = self.gear_change_count
+
+proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] =
+  if self.gear: (self.gear_attached, self.gear_midi, self.gear_name) else: (false, false, "")
 
 proc ticks_ms*(self: Hal): uint32 =
   uint32((get_mono_time() - self.start).in_milliseconds)

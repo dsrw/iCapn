@@ -17,6 +17,7 @@ import ../src/icaptain/io_core
 include ./test_dfu   # DFU (M1 self-flash) suites; included so its suites run
 include ./test_sysex # SysEx upload protocol
 include ./test_connect # connecting the editor
+include ./test_usb_role # what USB connects to: a computer or gear
 include ./test_learn   # MIDI learn
 include ./test_mirror  # mirror mode
 

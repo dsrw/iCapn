@@ -47,6 +47,7 @@ proc load_board_override*(text: string, base: Board): Board =
     result.display.backlight = pin_from_j(disp.get("backlight"), result.display.backlight)
   let bat = o.get("battery_adc")
   if bat != nil and bat.kind == JInt: result.battery_adc = bat.ival
+  result.usb_vbus_en = pin_from_j(o.get("usb_vbus_en"), result.usb_vbus_en)
 
 # --- board serialization + hardware-probe report (SPEC §12b) ---------------
 
@@ -87,6 +88,7 @@ proc board_to_json*(b: Board): string =
   disp["backlight"] = jint(b.display.backlight)
   o["display"] = disp
   o["battery_adc"] = jint(b.battery_adc)
+  o["usb_vbus_en"] = jint(b.usb_vbus_en)
   # What the editor draws and offers, beyond the pins (load_board_override ignores these).
   o["din"] = jbool(b.din.present)
   o["radio"] = jbool(b.radio.present)
@@ -119,6 +121,7 @@ proc probe_report*(b: Board): string =
     " bl " & pin(b.display.backlight) else: "none") & "\n"
   s.add "battery_adc: " & pin(b.battery_adc) &
     "  charge_en: " & pin(b.battery_charge_en) & "\n"
+  s.add "usb_vbus_en: " & pin(b.usb_vbus_en) & "\n"
   s.add "din: " & (if b.din.present: "tx " & pin(b.din.tx) & " rx " & pin(b.din.rx) else: "none") & "\n"
   s.add "radio: " & (if b.radio.present: "LC12S tx " & pin(b.radio.uart_tx) &
     " rx " & pin(b.radio.uart_rx) & " cs " & pin(b.radio.cs) &
