@@ -31,6 +31,7 @@ const
     ("snapshot-groups", "Songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
     ("loop-modes", "Loop modes: if and depending", static_read("../../../dsl/examples/loop-modes.json"))]
   ClickKey = "icapn-click"          ## this device's click setting: "play" | "both" | "edit"
+  PedalOffKey = "icapn-pedal-off"   ## "1": Disconnect was pressed, so loading doesn't connect
   OwnPressMs = 1000.0
     ## A switch the editor pressed (a click, a key) streams back as a press:
     ## not the pedal's own, so it doesn't move the selection.
@@ -278,6 +279,7 @@ var
   learn_step = -1                 ## stepping through on the pedal: the row up (-1: the list)
   learn_sent: seq[int]            ## the rows sent since it opened: "Sent" shows by each
   learn_timer = 0
+  deleted_rig = ""                ## the rig just deleted while connected: the pedal's, it goes without asking
 
 proc say(text: string, act: proc () = nil) =
   notice = text
@@ -444,6 +446,7 @@ proc add_rig(d: JsonNode, name = "") =
 proc delete_rig() =
   ## This rig goes (Undo brings it back); the last opened before it opens.
   let gone = doc.copy
+  if pedal != nil and pedal_state == "connected": deleted_rig = gone.rig_id   # (the pedal's: no question)
   storage_drop(cstring(RigKey & doc.rig_id))
   rig_order.keep_it_if(it != doc.rig_id)
   var next: JsonNode = nil
@@ -1873,7 +1876,7 @@ proc run_choice(action: SyncAction) =
   let pl = plan(action)
   let pd = sync_pedal_doc
   sync_open = false
-  if (pl.take or pl.open) and pd == nil:
+  if (pl.take or pl.open or pl.save) and pd == nil:
     if sync_pedal_old: say(PedalRigOld)
     else: say("The pedal's rig couldn't be read. Connect again to try once more.")
     return
@@ -1893,6 +1896,11 @@ proc run_choice(action: SyncAction) =
     let t = taken_rig(pd, nil, sync_pedal_fp, $fresh_id())
     t["name"] = %unused_name(t.rig_name, rig_names())
     show(t)
+  if pl.save:                                     # kept here, not opened: this one goes
+    let t = taken_rig(pd, nil, sync_pedal_fp, $fresh_id())
+    t["name"] = %unused_name(t.rig_name, rig_names())
+    store_rig(t)
+    say("“" & t.rig_name & "” is in your rigs; the pedal plays “" & doc.rig_name & "”.")
   syncing = false
   pedal_live.sent = sync_pedal_fp                 # what it holds, decided on
   pedal_live.seen = pedal.pedal_rig.fingerprint
@@ -1914,6 +1922,20 @@ proc pedal_sync(connecting = false) =
   pedal_ready = false
   sync_open = false
   let pr = pedal.pedal_rig
+  let dropped = pr.id != "" and pr.id == deleted_rig
+  deleted_rig = ""
+  if pr.id != doc.rig_id and (dropped or pedal_rig_kept(pr, stored_rig(pr.id))):
+    # The pedal's rig is in this editor's rigs as it has it: nothing's lost,
+    # so the rig open here goes to it (connecting, opening or making another).
+    pedal_live = Live(to: pedal, sent: pr.fingerprint, seen: pr.fingerprint)
+    pedal_ready = true
+    send_to_pedal()
+    if connecting and not dropped:
+      let was = stored_rig(pr.id).rig_name
+      say("Connected. The pedal plays “" & doc.rig_name & "”" &
+          (if was != doc.rig_name: " (“" & was & "” is in your rigs)." else: "."))
+    redraw()
+    return
   if connecting and pr.id != "" and pr.id != doc.rig_id and pr.id in rig_order and stored_rig(pr.id) != nil:
     syncing = true
     open_rig(pr.id)               # the pedal's rig is one of these: decide against it
@@ -2012,6 +2034,7 @@ proc pedal_changed(state: cstring, p: JsSim) =
 proc connect_now(asked: bool) =
   ## Connect (asked: the button; else quietly, to the last pedal, on load).
   if pedal != nil or fw_pedal != nil or pedal_state == "connecting": return
+  if asked: storage_drop(PedalOffKey)
   pedal_state = "connecting"
   connect_pedal(proc (cols: seq[cstring]) =
     var any = false
@@ -2042,6 +2065,7 @@ proc connect_now(asked: bool) =
 proc disconnect() =
   ## Let the pedal go; the simulator takes over, booted with the rig as it is.
   let p = pedal
+  storage_set(PedalOffKey, "1")             # (reloading doesn't connect again)
   if fw_pedal != nil: fw_pedal.halt()
   fw_pedal = nil
   pedal = nil
@@ -2057,18 +2081,21 @@ proc disconnect() =
   restart_sim()
   redraw()
 
+proc sync_choice_button(k: int, c: SyncChoice): VNode =
+  ## (Its own proc: a closure made in a loop would run the last choice.)
+  let action = c.action
+  buildHtml(button(class = if k == 0: "choice first" else: "choice")):
+    bold: text c.label
+    small: text c.detail
+    proc onclick(ev: Event, v: VNode) = run_choice(action)
+
 proc sync_view(): VNode =
   buildHtml(tdiv(class = "scrim")):
     tdiv(class = if sync_dlg.loud: "dialog loud" else: "dialog", role = "dialog", `aria-modal` = "true"):
       h3: text sync_dlg.title
       p: text sync_dlg.text
       tdiv(class = "choices"):
-        for k, c in sync_dlg.choices:
-          let action = c.action
-          button(class = if k == 0: "choice first" else: "choice"):
-            bold: text c.label
-            small: text c.detail
-            proc onclick(ev: Event, v: VNode) = run_choice(action)
+        for k, c in sync_dlg.choices: sync_choice_button(k, c)
       button(class = "btn link"):
         text "Disconnect instead"
         proc onclick(ev: Event, v: VNode) = disconnect()
@@ -4532,7 +4559,8 @@ proc start() =
   click_use = click_use_of($storage_get(ClickKey), touch_first())
   dev = dev_flag()
   start_rigs()
-  if have_pedal_js() and $pedal_unavailable() == "" and $storage_get("icapn-pedal-id") != "":
+  if have_pedal_js() and $pedal_unavailable() == "" and $storage_get("icapn-pedal-id") != "" and
+     $storage_get(PedalOffKey) != "1":
     midi_allowed(proc (ok: bool) = (if ok: connect_now(false)))
   listen_storage(proc (key: cstring) = storage_changed($key))
   # Switches (when a click presses them: `click_use`), the jacks' switches, the push

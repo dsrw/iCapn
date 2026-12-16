@@ -23,7 +23,9 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
   pedal opening its switch (clicks set to Both or Edit, not Play), the page
   tabs moving the pedal (SysEx PAGE) and its page the tabs, the pedal's own
   settings, an edit in the pedal's menus coming back, unplugging and back, the
-  dialog for another rig (Keep this one, then Rename), and Disconnect.
+  rigs while connected (a new one, or the pedal's deleted, going without a
+  dialog), a rig this editor doesn't have (Send and keep, then Open), and
+  Disconnect, after which a reload doesn't connect.
 - `sim/editor_onemode_selftest.mjs` runs the same one mode on the editor's own
   simulator: each click setting and modifier, a press on the simulator
   selecting its switch, the tabs and the simulator's page, Undo keeping
@@ -52,7 +54,8 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
   pedal is the pedal. Disconnected, the simulator boots with the document as
   it is. Connecting and disconnecting are one click each, and the editor
   reconnects by itself to the last pedal when it reappears (unplugged and
-  plugged back, rebooted after flashing).
+  plugged back, rebooted after flashing). After Disconnect it stays
+  disconnected, reloaded too, till Connect.
 
 ## One interface for the simulator and the pedal
 
@@ -138,21 +141,30 @@ while connected every edit goes to the pedal as it's made (a moment after the
 last change); an edit made on the pedal (its settings menu) comes back to the
 editor as an undo step ("Kept in step", below).
 
-When the editor connects and the two rigs differ, it shows a dialog:
+The rig open in the editor is the one the pedal plays. When the editor
+connects, or another rig is opened, made or deleted while connected, and the
+pedal holds another rig, that rig is checked: if it's one of the editor's
+rigs, as they last matched and not changed on the pedal since, sending the
+open rig loses nothing, so it goes without a question. (Rigs are told apart
+by id, not name: two rigs can share a name, and a rig keeps its id when
+renamed.) Otherwise the editor shows a dialog:
 
 | the two rigs | the dialog says | choices |
 |---|---|---|
-| the same rig, one side has changed since the other's version | which side is newer (the pedal's, or this editor's) | keep the newer, keep the older, rename |
-| the same rig, both sides changed since they last matched | both changed, loudly | keep the pedal's, keep this one, rename |
-| no common ancestor (another rig, a new file) | they're different; neither is called newer | keep the pedal's, keep this one, rename |
+| the same rig, one side has changed since the other's version | which side is newer (the pedal's, or this editor's) | keep the newer, keep the older, keep both |
+| the same rig, both sides changed since they last matched | both changed, loudly | keep the pedal's, keep this one, keep both |
+| another rig the editor doesn't have (made elsewhere, deleted here) | the pedal has a rig this editor doesn't | send this one and keep the pedal's here, open the pedal's, send this one and replace the pedal's |
 
-- **Rename** keeps both, so nothing is lost, and the pedal isn't changed,
-  whichever case it is. The pedal's rig comes into the editor under its own
+- **Keep both**, for the same rig, keeps both, so nothing is lost, and the
+  pedal isn't changed. The pedal's rig comes into the editor under its own
   name and id; this editor's is the one renamed: kept as another of your
   rigs, under a new name and a new id. (That makes the editor a place with
   several rigs, not one draft: the name menu is a list of your rigs.)
-- **Keep the pedal's**, for different rigs, opens the pedal's rig as another
-  of your rigs. The one you had stays as it is.
+- **Send and keep**, for another rig, adds the pedal's rig to your rigs
+  (under its own id; its name, or a free one if a rig has it), not opened,
+  and sends the open rig to the pedal. **Open** opens the pedal's rig as
+  another of your rigs; the one you had stays as it is. Neither renames the
+  rig you had.
 - **A pedal as it came** has no rig id, has never been synced, and has never
   been edited in its menus. It takes this editor's rig without a dialog,
   whatever its firmware starts with.
@@ -370,7 +382,8 @@ setting.
   header shows a green dot and Disconnect; lost, "Looking…" and "Use the
   simulator". A failed connect says why in a line (MIDI not allowed, no pedal
   found, no answer). On load the editor goes back to the last pedal by
-  itself, but only if MIDI is already allowed: it never prompts unasked.
+  itself, but only if MIDI is already allowed (it never prompts unasked)
+  and Disconnect wasn't the last thing done (`icapn-pedal-off`).
 - **One simulator at a time.** Connected, the emulator stops and the pedal
   takes its place behind the same calls (presses, the encoder's buttons, the
   jacks, the MIDI log, the lights on the drawing). The pedal's screen, live,
@@ -379,10 +392,11 @@ setting.
   `restart_sim` never boots the emulator while a
   pedal is connected or lost, and the simulator's full brightness isn't sent
   to a real pedal. Disconnect boots a fresh simulator with the rig as it is.
-- **On each connect** (and opening another rig while connected): the sync
-  case from `connect.nim`. Connecting to a pedal whose rig is another of yours
-  opens that rig first; opening a rig while connected is a choice, so that
-  one stays. Same: nothing to do. A new pedal: this rig goes to it. Anything
+- **On each connect** (and opening, making or deleting a rig while
+  connected): a pedal holding another of your rigs as they last matched
+  (`pedal_rig_kept`), or the rig just deleted here, takes the open rig, no
+  dialog. Otherwise the sync case from `connect.nim`: connecting to a pedal
+  whose rig is another of yours, changed on the pedal, opens that rig first. Same: nothing to do. A new pedal: this rig goes to it. Anything
   else: the pedal's rig is read and the dialog shown (a modal; loud for both
   changed; "Disconnect instead" as the way out). The choice runs its `plan`.
 - **Live sync** ("Kept in step"; `Live`, one for the pedal and one for the

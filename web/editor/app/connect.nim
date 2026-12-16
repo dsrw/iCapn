@@ -53,8 +53,10 @@ type
     SA_UPLOAD          ## this editor's rig goes to the pedal
     SA_TAKE            ## the pedal's rig replaces this one in the editor
     SA_OPEN            ## the pedal's rig is added to the editor's rigs and opened; this one stays as it is
-    SA_TAKE_KEEP       ## rename: both kept, the pedal untouched. The pedal's rig comes here under
+    SA_TAKE_KEEP       ## keep both: the pedal untouched. The pedal's rig comes here under
                        ## its own name and id; this editor's is kept as another rig, renamed
+    SA_SAVE_UPLOAD     ## another rig on the pedal: it's added to the editor's rigs (not opened),
+                       ## and this editor's rig goes to the pedal
 
   SyncChoice* = object
     action*: SyncAction
@@ -136,14 +138,14 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.choices = @[
       choice(SA_UPLOAD, "Keep the newer", "Send this editor's version to the pedal"),
       choice(SA_TAKE, "Keep the older", "Go back to the pedal's version here"),
-      choice(SA_TAKE_KEEP, "Rename", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
+      choice(SA_TAKE_KEEP, "Keep both", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
   of SC_PEDAL_NEWER:
     result.title = "The pedal's rig is newer"
     result.text = p & " was changed on the pedal since this editor last sent it."
     result.choices = @[
       choice(SA_TAKE, "Keep the newer", "Take the pedal's version here"),
       choice(SA_UPLOAD, "Keep the older", "Send this editor's version back to the pedal"),
-      choice(SA_TAKE_KEEP, "Rename", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
+      choice(SA_TAKE_KEEP, "Keep both", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
   of SC_BOTH_CHANGED:
     result.title = "Both have changed"
     result.loud = true
@@ -151,24 +153,39 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
     result.choices = @[
       choice(SA_TAKE, "Keep the pedal's", "Take the pedal's version here; this editor's changes are lost"),
       choice(SA_UPLOAD, "Keep this one", "Send this editor's version to the pedal; the pedal's changes are lost"),
-      choice(SA_TAKE_KEEP, "Rename", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
+      choice(SA_TAKE_KEEP, "Keep both", "Keep both: take the pedal's version here, and keep this editor's as " & c)]
   of SC_DIFFERENT:
-    result.title = "The pedal has another rig"
-    result.text = "The pedal has " & p & ", not " & e & "."
+    # Another rig, which this editor doesn't have (or not as the pedal has it:
+    # one it has goes without asking, `pedal_rig_kept`). `copy_name`: the name
+    # the pedal's gets here.
+    result.title = "The pedal has a rig this editor doesn't"
+    result.text = "The pedal has " & p & ". Sending " & e & " to it replaces that."
+    let kept = if c == p: "" else: " as " & c
     result.choices = @[
-      choice(SA_OPEN, "Keep the pedal's", "Open " & p & " here; " & e & " stays in your rigs"),
-      choice(SA_UPLOAD, "Keep this one", "Send " & e & " to the pedal; " & p & " is lost"),
-      choice(SA_TAKE_KEEP, "Rename", "Keep both: open " & p & " here, and keep " & e & " as " & c)]
+      choice(SA_SAVE_UPLOAD, "Send " & e & ", keep " & p, "The pedal plays " & e & "; " & p &
+             " is added to your rigs" & kept),
+      choice(SA_OPEN, "Open " & p, "Work on the pedal's rig here" & kept & "; " & e & " stays in your rigs"),
+      choice(SA_UPLOAD, "Send " & e & ", replace " & p, "The pedal plays " & e & "; " & p & " is lost")]
 
 proc sync_dialog*(kind: SyncCase, editor_doc, pedal_doc: JsonNode, rig_names: openArray[string]): SyncDialog =
   ## The dialog, named from the two documents (`pedal_doc`: `doc_from_pedal`,
   ## nil if not read) and the editor's rigs' names.
   let pedal_name = if pedal_doc != nil: pedal_doc.rig_name else: "the pedal's rig"
-  let kept_from = editor_doc.rig_name      # Rename: this editor's is the one renamed
+  if kind == SC_DIFFERENT:                 # the pedal's is the one added here
+    return sync_dialog(kind, editor_doc.rig_name, pedal_name, unused_name(pedal_name, rig_names))
+  let kept_from = editor_doc.rig_name      # Keep both: this editor's is the one renamed
   var names = @rig_names
   if pedal_doc != nil: names.add pedal_name
   names.add editor_doc.rig_name
   sync_dialog(kind, editor_doc.rig_name, pedal_name, unused_name(kept_from, names))
+
+proc pedal_rig_kept*(pedal: PedalRig, stored: JsonNode): bool =
+  ## The pedal's rig is one of this editor's (`stored`, by its id) as they
+  ## last matched, unchanged on the pedal since: sending another rig to the
+  ## pedal loses nothing, so it goes without asking.
+  stored != nil and pedal.id != "" and stored.rig_id == pedal.id and not pedal.edited and
+    pedal.version notin ["", "00000000"] and pedal.fingerprint == pedal.version and
+    pedal.version in stored.synced
 
 # --- the pedal's rig as a document -------------------------------------------------
 
@@ -261,6 +278,7 @@ type SyncPlan* = object
   keep_editor*: bool   ## this rig is kept as another (`kept_rig`: a new name and id); with
                        ## `take`, the pedal's then stands in its place under its own name and id
   take*: bool          ## the pedal's (`taken_rig`) replaces this one in the editor
+  save*: bool          ## the pedal's (`taken_rig`, renamed if a rig has its name) is added, not opened
   open*: bool          ## the pedal's (`taken_rig`, renamed if a rig has its name) is added and opened
   upload*: bool        ## this editor's rig (after `take` or `open`: the one taken) goes to the
                        ## pedal; then `record_sync` its fingerprint. (A rig taken goes as what
@@ -275,6 +293,7 @@ proc plan*(action: SyncAction): SyncPlan =
   of SA_TAKE: SyncPlan(take: true, upload: true)
   of SA_OPEN: SyncPlan(open: true, upload: true)
   of SA_TAKE_KEEP: SyncPlan(keep_editor: true, take: true)    # the pedal isn't changed
+  of SA_SAVE_UPLOAD: SyncPlan(save: true, upload: true)
 
 proc taken_rig*(pedal_doc, editor_doc: JsonNode, pedal_fp, new_id: string): JsonNode =
   ## The pedal's rig as the editor's: its id (the pedal's, else `new_id`), and

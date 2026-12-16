@@ -240,7 +240,7 @@ async function scenario(engine) {
   check('...and INFO says edited', info.rig.edited && info.rig.version === up.fingerprint && info.rig.fingerprint !== up.fingerprint,
         JSON.stringify(info.rig));
   d = C.decide(doc, up.fingerprint, info.rig);
-  check('the pedal\'s is newer', d.case === 'SC_PEDAL_NEWER' && d.choices.map((c) => c.label).join() === 'Keep the newer,Keep the older,Rename',
+  check('the pedal\'s is newer', d.case === 'SC_PEDAL_NEWER' && d.choices.map((c) => c.label).join() === 'Keep the newer,Keep the older,Keep both',
         JSON.stringify(d));
   // Home again, as the editor puts it (SHOW, then released).
   await pedal.link.showScreen({ screen: 'home' });

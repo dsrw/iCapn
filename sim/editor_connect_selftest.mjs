@@ -262,47 +262,85 @@ async function scenario(engine, base) {
     await ev(`__pedal.replug(); 1`);
     check('plugged back: connected again', await until(`/Connected/.test(__t.text('.pedalconn'))`, 10000));
 
-    // Another rig while connected: the dialog (different rigs), and a choice.
-    const opened = await ev(`__t.click('.docname')`);
-    await sleep(300);
-    if (!(await ev(`!!document.querySelector('.menu')`))) console.log('  docname:', opened, await ev(`__t.text('.docname') + ' // ' + document.querySelectorAll('.scrim, .dialog').length + ' // ' + __t.text('.notice')`));
-    await ev(`(() => { const b = [...document.querySelectorAll('.menu button, .menu a')].find((b) => /new/i.test(b.textContent)); b && b.click(); return 1; })()`);
-    const dialog = await until(`__t.text('.dialog h3')`);
-    if (!dialog) console.log('  menu/rig:', await ev(`__t.text('.menu') + ' // ' + __t.doc().name + ' ' + __t.doc().editor.id + ' // ' + __t.text('.notice')`));
-    check('another rig: the dialog says so', /another rig/.test(dialog || ''), String(dialog));
-    check('...with its three choices', (await ev(`document.querySelectorAll('.dialog .choice').length`)) === 3);
-    await b.shot(`${engine}-dialog`);
-    await ev(`__t.click('.dialog .choice', 'Keep this one')`);
-    const kept = await until(`!document.querySelector('.dialog') && __editorPedal.link.readInfo().then((i) => i.rig.id === __t.doc().editor.id)`, 30000);
-    check('keep this one: it goes to the pedal', kept);
-
-    // Another new rig, and Rename: both kept, the pedal untouched. The pedal's
-    // rig comes back here under its own name and id; this one is the renamed copy.
-    const pedalRig = await ev(`__editorPedal.link.readInfo().then((i) => i.rig)`);
-    const newDoc = async () => {
+    // Another rig while connected: the pedal's is in the editor's rigs as it
+    // has it, so the new one goes to it, no questions.
+    const rigs = `(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs'));
+      return r.order.map((id) => ({ id, name: (JSON.parse(localStorage.getItem('icapn-rig:' + id)) || {}).name })); })()`;
+    const pedalRig = () => ev(`__editorPedal.link.readInfo().then((i) => i.rig)`);
+    const menu = async (item) => {
       await ev(`__t.click('.docname')`);
       await sleep(300);
-      await ev(`__t.click('.menu .item', 'New rig')`);
+      return ev(`__t.click('.menu .item', ${JSON.stringify(item)})`);
     };
-    await newDoc();
-    await until(`!!document.querySelector('.dialog')`);
-    const before = await ev(`({ id: __t.doc().editor.id, name: __t.doc().name })`);
-    await ev(`__t.click('.dialog .choice', 'Rename')`);
+    const first = await ev(`({ id: __t.doc().editor.id, name: __t.doc().name })`);
+    await menu('New rig');
+    await sleep(1500);
+    check('a new rig while connected: no dialog', !(await ev(`!!document.querySelector('.dialog')`)), await ev(`__t.text('.dialog h3')`));
+    const made = await ev(`({ id: __t.doc().editor.id, name: __t.doc().name })`);
+    check('...it goes to the pedal', made.id !== first.id &&
+          await until(`__editorPedal.link.readInfo().then((i) => i.rig.id === ${JSON.stringify(made.id)})`, 30000), JSON.stringify(await pedalRig()));
+    check('...and the one before is still in the rigs', (await ev(rigs)).some((r) => r.id === first.id && r.name === first.name));
+
+    // Deleted here while it's off: the pedal's rig is one the editor hasn't
+    // got. Connecting asks; "Send, keep" sends this one and keeps the pedal's.
+    await ev(`__t.click('.pedalconn button')`);
+    await until(`!document.querySelector('.pedalconn')`);
+    await menu('Delete this rig');
+    await sleep(500);
+    const open1 = await ev(`({ id: __t.doc().editor.id, name: __t.doc().name })`);
+    check('deleted, disconnected: another rig opens', open1.id !== made.id && !(await ev(rigs)).some((r) => r.id === made.id));
+    await ev(`__t.click('.btn.connect')`);
+    const asked = await until(`__t.text('.dialog h3')`, 15000);
+    check('connecting: the pedal has a rig this editor doesn\'t', /doesn/.test(asked || ''), String(asked));
+    check('...three choices: send and keep it, open it, replace it',
+          JSON.stringify(await ev(`[...document.querySelectorAll('.dialog .choice b')].map((e) => e.textContent)`)) ===
+          JSON.stringify([`Send “${open1.name}”, keep “${made.name}”`, `Open “${made.name}”`, `Send “${open1.name}”, replace “${made.name}”`]),
+          await ev(`__t.text('.dialog .choice b')`));
+    await b.shot(`${engine}-dialog`);
+    await ev(`__t.click('.dialog .choice', ', keep')`);
     await until(`!document.querySelector('.dialog')`);
     await sleep(500);
-    const after = await ev(`(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return { id: __t.doc().editor.id,
-      names: r.order.map((id) => (JSON.parse(localStorage.getItem('icapn-rig:' + id)) || {}).name), has: r.order.includes(${JSON.stringify(before.id)}) }; })()`);
-    const pedalNow = await ev(`__editorPedal.link.readInfo().then((i) => i.rig)`);
-    check('rename: the pedal\'s rig here, under its own id', after.id === pedalRig.id, JSON.stringify({ after, pedalRig }));
-    check('...this one kept, renamed, under a new id', !after.has && after.names.filter((n) => n.startsWith('My rig')).length >= 2 &&
-          !after.names.includes(before.name) || after.names.filter((n) => n === before.name).length === 1 && !after.has,
-          JSON.stringify({ before, names: after.names }));
-    check('...and the pedal untouched', pedalNow.fingerprint === pedalRig.fingerprint && pedalNow.id === pedalRig.id, JSON.stringify(pedalNow));
+    const kept = await ev(`({ id: __t.doc().editor.id, name: __t.doc().name })`);
+    check('send, keep: this rig stays open, as it was', kept.id === open1.id && kept.name === open1.name, JSON.stringify({ kept, open1 }));
+    check('...it goes to the pedal', await until(`__editorPedal.link.readInfo().then((i) => i.rig.id === ${JSON.stringify(open1.id)})`, 30000),
+          JSON.stringify(await pedalRig()));
+    check('...and the pedal\'s is in the rigs, by its own id', (await ev(rigs)).some((r) => r.id === made.id), JSON.stringify(await ev(rigs)));
+
+    // Again, and "Open": the pedal's opens here, the pedal untouched.
+    await ev(`__t.click('.pedalconn button')`);
+    await until(`!document.querySelector('.pedalconn')`);
+    await menu('Delete this rig');
+    await sleep(500);
+    const open2 = await ev(`({ id: __t.doc().editor.id, name: __t.doc().name })`);
+    const held = open1;                    // what the pedal has
+    await ev(`__t.click('.btn.connect')`);
+    check('connecting again: asked again', /doesn/.test(await until(`__t.text('.dialog h3')`, 15000) || ''));
+    await ev(`__t.click('.dialog .choice', 'Open')`);
+    await until(`!document.querySelector('.dialog')`);
+    await sleep(800);
+    const opened = await ev(`({ id: __t.doc().editor.id, name: __t.doc().name })`);
+    const pedalNow = await pedalRig();
+    check('open: the pedal\'s rig here, under its own id', opened.id === held.id && opened.name === held.name, JSON.stringify({ opened, held }));
+    check('...the one open before still in the rigs', (await ev(rigs)).some((r) => r.id === open2.id && r.name === open2.name));
+    check('...and the pedal untouched', pedalNow.id === held.id, JSON.stringify(pedalNow));
+
+    // Deleting the pedal's rig while connected: the next goes, no questions.
+    await menu('Delete this rig');
+    await sleep(1500);
+    const next = await ev(`({ id: __t.doc().editor.id })`);
+    check('deleted while connected: no dialog, the next one goes', !(await ev(`!!document.querySelector('.dialog')`)) &&
+          await until(`__editorPedal.link.readInfo().then((i) => i.rig.id === ${JSON.stringify(next.id)})`, 30000), JSON.stringify(await pedalRig()));
 
     // Disconnect: the simulator's back.
     await ev(`__t.click('.pedalconn button')`);
     check('disconnected: the simulator again', await until(`!document.querySelector('.pedalconn') && !!document.getElementById('screen') && !!document.querySelector('.btn.connect')`));
-    check('the rig was never lost', (await ev(`JSON.parse(localStorage.getItem('icapn-rigs')).order.length`)) >= 2 && docBefore !== '');
+    check('the rigs kept are still there', (await ev(rigs)).some((r) => r.id === made.id) && docBefore !== '', JSON.stringify(await ev(rigs)));
+    // Disconnected, then reloaded: it stays disconnected.
+    await b.send('Page.reload');
+    await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    await sleep(2500);
+    check('reloaded after Disconnect: not connected (though it knows the pedal)', !(await ev(`!!document.querySelector('.pedalconn')`)) &&
+          !!(await ev(`!!document.querySelector('.btn.connect')`)) && !!(await ev(`localStorage.getItem('icapn-pedal-id')`)));
     console.log('  uploads:', JSON.stringify(await ev(`window.__uploads`)));
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));
   } finally {

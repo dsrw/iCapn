@@ -127,44 +127,63 @@ suite "the history":
     check "synced" notin blob_parts(after.config)[0]
 
 suite "the dialog":
-  test "one side newer: keep the newer, keep the older, rename":
+  test "one side newer: keep the newer, keep the older, keep both":
     let e = sync_dialog(SC_EDITOR_NEWER, "Live", "Live", "Live 2")
-    check e.labels == @["Keep the newer", "Keep the older", "Rename"]
+    check e.labels == @["Keep the newer", "Keep the older", "Keep both"]
     check e.actions == @[SA_UPLOAD, SA_TAKE, SA_TAKE_KEEP]
     check not e.loud
     let p = sync_dialog(SC_PEDAL_NEWER, "Live", "Live", "Live 2")
-    check p.labels == @["Keep the newer", "Keep the older", "Rename"]
+    check p.labels == @["Keep the newer", "Keep the older", "Keep both"]
     check p.actions == @[SA_TAKE, SA_UPLOAD, SA_TAKE_KEEP]
-  test "both changed, loudly; different rigs: keep the pedal's, keep this one, rename":
+  test "both changed, loudly: keep the pedal's, keep this one, keep both":
     let b = sync_dialog(SC_BOTH_CHANGED, "Live", "Live", "Live 2")
     check b.loud
-    check b.labels == @["Keep the pedal's", "Keep this one", "Rename"]
+    check b.labels == @["Keep the pedal's", "Keep this one", "Keep both"]
     check b.actions == @[SA_TAKE, SA_UPLOAD, SA_TAKE_KEEP]
+  test "a rig this editor doesn't have: send and keep it here, open it, or replace it":
     let d = sync_dialog(SC_DIFFERENT, "Live", "Church", "Church")
-    check d.labels == @["Keep the pedal's", "Keep this one", "Rename"]
-    check d.actions == @[SA_OPEN, SA_UPLOAD, SA_TAKE_KEEP]
+    check d.actions == @[SA_SAVE_UPLOAD, SA_OPEN, SA_UPLOAD]
+    check d.labels == @["Send “Live”, keep “Church”", "Open “Church”", "Send “Live”, replace “Church”"]
     check "“Church”" in d.text and "“Live”" in d.text
+    check " as " notin d.choices[0].detail                 # its own name: free here
+    let n = sync_dialog(SC_DIFFERENT, "Live", "Church", "Church 2")
+    check "as “Church 2”" in n.choices[0].detail and "as “Church 2”" in n.choices[1].detail
+    check "Live 2" notin $n                                 # this editor's is never renamed
   test "no dialog for the same or a new pedal":
     check sync_dialog(SC_SAME, "a", "a", "a").actions == @[SA_NONE]
     check sync_dialog(SC_FACTORY, "a", "a", "a").actions == @[SA_UPLOAD]
-  test "rename, every time: this editor's is the copy":
-    for k in [SC_EDITOR_NEWER, SC_PEDAL_NEWER, SC_BOTH_CHANGED, SC_DIFFERENT]:
+  test "keep both, the same rig: this editor's is the copy":
+    for k in [SC_EDITOR_NEWER, SC_PEDAL_NEWER, SC_BOTH_CHANGED]:
       let d = sync_dialog(k, "Live", "Church", "Live 2")
       check d.choices[2].action == SA_TAKE_KEEP
       check "“Live 2”" in d.choices[2].detail
-    let e = %*{"icapn": 1, "name": "Live", "editor": {"id": "a"}}
-    let p = %*{"icapn": 1, "name": "Church", "editor": {"id": "b"}}
-    check "“Live 2”" in sync_dialog(SC_DIFFERENT, e, p, ["Live"]).choices[2].detail
-  test "named from the documents: the copy's name is free":
+  test "named from the documents: a free name":
     let e = %*{"icapn": 1, "name": "Live", "editor": {"id": "r"}}
     let p = %*{"icapn": 1, "name": "Live", "editor": {"id": "r"}}
     let d = sync_dialog(SC_PEDAL_NEWER, e, p, ["Live", "Live 2"])
     check "“Live 3”" in d.choices[2].detail
+    let o = %*{"icapn": 1, "name": "Band rig", "editor": {"id": "b"}}
+    check "as “Band rig 2”" in sync_dialog(SC_DIFFERENT, e, o, ["Live", "Band rig"]).choices[0].detail
+    check " as " notin sync_dialog(SC_DIFFERENT, e, o, ["Live"]).choices[0].detail
   test "plans":
-    check plan(SA_TAKE_KEEP) == SyncPlan(keep_editor: true, take: true)    # rename: the pedal untouched
+    check plan(SA_TAKE_KEEP) == SyncPlan(keep_editor: true, take: true)    # keep both: the pedal untouched
     check plan(SA_TAKE) == SyncPlan(take: true, upload: true)
     check plan(SA_OPEN) == SyncPlan(open: true, upload: true)
+    check plan(SA_SAVE_UPLOAD) == SyncPlan(save: true, upload: true)
     check plan(SA_NONE) == SyncPlan()
+
+suite "the pedal's rig, kept here":
+  let stored = %*{"icapn": 1, "name": "Band rig", "editor": {"id": "b", "synced": ["0000aaaa", "0000bbbb"]}}
+  test "one of these rigs, as they last matched: nothing's lost":
+    check pedal_rig_kept(PedalRig(id: "b", version: "0000bbbb", fingerprint: "0000bbbb"), stored)
+    check pedal_rig_kept(PedalRig(id: "b", version: "0000aaaa", fingerprint: "0000aaaa"), stored)
+  test "changed on the pedal, another version, another rig, or none here: ask":
+    check not pedal_rig_kept(PedalRig(id: "b", version: "0000bbbb", fingerprint: "0000bbbb", edited: true), stored)
+    check not pedal_rig_kept(PedalRig(id: "b", version: "0000bbbb", fingerprint: "0000cccc"), stored)
+    check not pedal_rig_kept(PedalRig(id: "b", version: "0000cccc", fingerprint: "0000cccc"), stored)
+    check not pedal_rig_kept(PedalRig(id: "x", version: "0000bbbb", fingerprint: "0000bbbb"), stored)
+    check not pedal_rig_kept(PedalRig(id: "b", version: "0000bbbb", fingerprint: "0000bbbb"), nil)
+    check not pedal_rig_kept(PedalRig(id: "", version: "", fingerprint: "0000bbbb"), stored)
 
 suite "rename and take":
   test "a kept rig: a free name, a new id, no history":
