@@ -317,11 +317,13 @@ proc expression_input*(self: var Engine, jack, raw: int) =
 
 # --- incoming MIDI feedback ---------------------------------------------------
 
-proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB) =
+proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false) =
   ## Apply incoming MIDI to control feedback. Only CC drives feedback in v1.
+  ## `usb_gear`: USB is a device's host (USB-HOST.md), so USB thru would send
+  ## the device its own MIDI back (a loop, with one that echoes): no thru.
   if self.config.system.log_midi in {LM_IN, LM_BOTH}:
     self.log.push(EV_MIDI_IN, m, self.ticks_ms)
-  if self.config.system.thru_usb and port == PORT_USB:
+  if self.config.system.thru_usb and port == PORT_USB and not usb_gear:
     # Echo only: not logged and not a player action (it mustn't snap the log).
     self.pending.add OutMsg(msg: m, ports: {PORT_USB})
   if m.kind != MIDI_CC: return

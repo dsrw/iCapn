@@ -930,6 +930,15 @@ suite "log MIDI setting":
     check not ui.log_follow
     check eng.pending.len > 0              # the echo still goes out
 
+  test "USB thru: none in gear mode (the device's own MIDI back to it)":
+    var cfg = default_config(10)
+    cfg.system.thru_usb = true
+    var eng = Engine.init(cfg, STD10)
+    eng.on_midi_in(cc(1, 7, 64), PORT_USB, usb_gear = true)
+    check eng.pending.len == 0
+    eng.on_midi_in(cc(1, 7, 64), PORT_USB)
+    check eng.pending.len == 1
+
   test "legacy show_event_log=false loads as none; new key round-trips":
     check load_system("""{"show_event_log": false}""").log_midi == LM_NONE
     check load_system("""{"show_event_log": true}""").log_midi == LM_BOTH

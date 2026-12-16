@@ -1099,7 +1099,7 @@ proc tick*(self: var IoApp): bool =
   # Incoming MIDI -> feedback.
   for m in self.hal.midi_poll():
     self.stream.add_midi(false, route_of(m.port), m.msg.to_bytes)
-    self.engine.on_midi_in(m.msg, m.port)   # (log, thru)
+    self.engine.on_midi_in(m.msg, m.port, self.usb_gear)   # (log, thru)
     if self.rules_on: self.rules.midi_in(m.msg)
   self.handle_sysex(now)
 
