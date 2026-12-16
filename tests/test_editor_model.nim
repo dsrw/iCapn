@@ -11,7 +11,7 @@ from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
-from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent
+from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind
 from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
 
 const Root = current_source_path.parent_dir.parent_dir
@@ -125,6 +125,102 @@ suite "gear":
     for i in 1 .. 3: rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
     check rt.sent.map_it((it.number, it.value)) == @[(21, 127), (37, 127), (53, 127)]
     check playable(d)["gear"][id]["toggles"].len == 8
+  test "Known gear: one template, a device menu; \"known\" alone fills nothing":
+    check Templates.count_it(it[0] == "known") == 1 and Templates.all_it(it[0] != "thu")
+    check KnownGear.map_it(it.id) == @["helix", "thu", "pocket_master"]
+    check KnownGear.map_it(it.name) == @["Helix", "TH-U", "Pocket Master"]
+    var d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "known")
+    check d.gear(id)["name"].get_str == "Gear" and d.gear(id).does_nothing
+    for dv in KnownGear:                     # every device: its name, parts with unique ids, and it plays
+      var d = new_doc()
+      let id = d.add_gear()
+      d.apply_template(id, dv.id)
+      let g = d.gear(id)
+      check g["name"].get_str == dv.name and not g.is_memory and g{"follows"} == nil
+      var ids: seq[string]
+      for kind in [Toggles, Lists, Knobs, Actions]:
+        for p in g.parts(kind): ids.add p.part_id
+      check ids.len > 0 and ids.deduplicate.len == ids.len
+      check d.problems.len == 0
+      uploads(d)
+      check pedal_upload(d).config.len < 6 * 1024     # room for the rest of the rig (it holds 16 KB)
+      let d2 = d.copy                         # another of it: named apart
+      let id2 = d2.add_gear()
+      d2.apply_template(id2, dv.id)
+      check d2.gear(id2)["name"].get_str == dv.name & " 2"
+
+  proc plays(d: JsonNode, id: string, steps: seq[JsonNode]): seq[(MsgKind, int, int, int)] =
+    ## Each step on a switch of its own, every switch pressed in turn: what the pedal sends.
+    for k, s in steps:
+      let c = d.ensure_control(sw(k + 1))
+      s["gear"] = %id
+      c.steps.add s
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == ""
+    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+    for k in 1 .. steps.len: rt.switch_event(rt.control_at(CK_SWITCH, k), EV_PRESS)
+    rt.sent.map_it((it.kind, it.channel, it.number, it.value))
+
+  test "Known gear: Sonicake Pocket Master, as its manual's MIDI list says":
+    var d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "pocket_master")
+    let g = d.gear(id)
+    check g["channel"].get_int == 1
+    let pre = g.list_part("preset")
+    check pre["send"] == %*{"cc": 1} and pre.options.len == 10
+    check pre.options[6]["name"].get_str == "P07" and pre.options[6]["value"].get_int == 7
+    check pre.options[9]["name"].get_str == "P10" and pre.options[9]["value"].get_int == 10
+    pre.add_option                           # the user's next: P11 is 11
+    check pre.options[10]["value"].get_int == 11
+    pre["options"].elems.set_len 10
+    check g.toggles.map_it(it["cc"].get_int) == @[43, 44, 45, 46, 47, 48, 49, 50, 51, 58, 59, 62, 92, 93]
+    check g.toggles.all_it(it["on"].get_int == 127 and it["off"].get_int == 0)
+    check g.knobs.map_it((it["cc"].get_int, it["min"].get_int, it["max"].get_int)) ==
+      @[(6, 0, 100), (7, 0, 100), (65, 0, 100), (66, 0, 100), (95, 0, 100)]
+    check g.list_part("rhythm")["send"] == %*{"cc": 94} and g.list_part("rhythm").options.map_it(it["value"].get_int) == to_seq(0 .. 9)
+    check g.list_part("placement").options.map_it(it["value"].get_int) == @[0, 127]
+    check g.actions.map_it(it["send"][0]["cc"].get_int) == @[22, 23, 24, 25, 60, 64]
+    pre["options"].add %*{"id": "f01", "name": "F01", "value": 51}   # a factory preset, added
+    let sent = d.plays(id, @[%*{"op": "pick", "part": "preset", "option": "p07"},
+                             %*{"op": "pick", "part": "preset", "option": "f01"},
+                             %*{"op": "toggle", "part": "dly"},
+                             %*{"op": "knob", "part": "master", "value": 100},
+                             %*{"op": "pick", "part": "rhythm", "option": "r10"},
+                             %*{"op": "trigger", "part": "next_bank"}])
+    check sent == @[(MK_CC, 1, 1, 7), (MK_CC, 1, 1, 51), (MK_CC, 1, 50, 127), (MK_CC, 1, 6, 100),
+                    (MK_CC, 1, 94, 9), (MK_CC, 1, 23, 127)]
+
+  test "Known gear: Line 6 Helix, as its 3.80 manual's MIDI chapter says":
+    var d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "helix")
+    let g = d.gear(id)
+    check g["channel"].get_int == 1
+    let pre = g.list_part("preset")
+    check pre["send"].get_str == "pc" and pre.options.len == 8
+    check pre.options[5]["name"].get_str == "02B" and pre.options[5]["value"].get_int == 5   # the manual's example
+    check pre.options[7]["name"].get_str == "02D" and pre.options[7]["value"].get_int == 7
+    pre.add_option
+    check pre.options[8]["value"].get_int == 8
+    pre["options"].elems.set_len 8
+    check g.list_part("snapshot")["send"] == %*{"cc": 69} and g.list_part("snapshot").options.map_it(it["value"].get_int) == to_seq(0 .. 7)
+    check g.list_part("setlist")["send"] == %*{"cc": 32} and g.list_part("setlist").options[0]["name"].get_str == "Factory 1"
+    check g.knobs.map_it(it["cc"].get_int) == @[1, 2, 3]
+    check g.toggles.map_it(it["cc"].get_int) == @[67, 61, 65, 66]
+    check g.action("fs7")["send"] == %*[{"cc": 54, "value": 127}] and g.action("fs11")["send"] == %*[{"cc": 58, "value": 127}]
+    let sent = d.plays(id, @[%*{"op": "pick", "part": "preset", "option": "02b"},
+                             %*{"op": "pick", "part": "snapshot", "option": "s3"},
+                             %*{"op": "trigger", "part": "tap"},
+                             %*{"op": "trigger", "part": "next_snapshot"},
+                             %*{"op": "toggle", "part": "looper"},
+                             %*{"op": "trigger", "part": "prev_preset"}])
+    check sent == @[(MK_PC, 1, 5, 0), (MK_CC, 1, 69, 2), (MK_CC, 1, 64, 127), (MK_CC, 1, 69, 8),
+                    (MK_CC, 1, 67, 127), (MK_CC, 1, 72, 0)]
+
   test "an action's message: CC, PC or note, held or not":
     var a = %*{"id": "x", "name": "X", "send": [{"cc": 64, "value": 127}]}
     a.set_action_message("note", 60, 100, true)

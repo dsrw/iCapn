@@ -3260,12 +3260,27 @@ proc upd_gear(id: string, f: proc (g: JsonNode)) =
     f(d.gear(id))
     d.prune)
 
+var known_for = ""               ## the gear whose "Known gear" is asking which device
+
 proc template_button(id: string, k: int): VNode =
   let (tpl, title, words) = Templates[k]
-  buildHtml(button):
+  buildHtml(button(class = (if tpl == "known" and known_for == id: "on" else: ""))):
     bold: text title
     small: text words
-    proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = d.apply_template(id, tpl))
+    proc onclick(ev: Event, v: VNode) =
+      if tpl == "known": known_for = (if known_for == id: "" else: id)
+      else: edit(proc (d: JsonNode) = d.apply_template(id, tpl))
+
+proc known_menu(id: string): VNode =
+  ## "Known gear" chosen: which device (its MIDI and its name).
+  var opts = @[("", "Pick one")]
+  for dv in KnownGear: opts.add (dv.id, dv.title)
+  buildHtml(label(class = "field known")):
+    text "Which gear"
+    choice("", opts, "Which gear", proc (v: string) =
+      if v != "":
+        known_for = ""
+        edit(proc (d: JsonNode) = d.apply_template(id, v)))
 
 proc remove_button(f: proc ()): VNode =
   buildHtml(button(class = "x", title = "Remove")):
@@ -3764,6 +3779,7 @@ proc gear_panel(id: string): VNode =
       hint("Picks a starting point. You can change everything afterwards.")
       tdiv(class = "tpls"):
         for k in 0 ..< Templates.len: template_button(id, k)
+      if known_for == id: known_menu(id)
     label(class = "field"):
       text "MIDI channel"
       choice(if mem: "none" else: $g{"channel"}.get_int(1), channels, "MIDI channel", proc (v: string) =

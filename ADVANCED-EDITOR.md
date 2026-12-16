@@ -254,10 +254,32 @@ values. The panel has a section per kind, each part in a box with its name
 and ✕ when there are two or more; one toggle or one list looks as it always
 did. Knobs have a range (From, To; 0..127 on gear), which the encoder and an
 expression pedal use unless they set one of their own inside it. A group
-sets each part, or leaves it ("Leave"). Templates include Overloud TH-U, with
-its default MIDI: presets by PC (the first bank's, 1–8), scenes A–D on CCs
-20–23, eight effects on CCs 33–40, the volume pedal and output level, and
-preset, bank and looper actions.
+sets each part, or leaves it ("Leave").
+
+**Built (2026-12-15, later): Known gear.** "What is it?" has one "Known gear"
+choice for gear whose MIDI is documented; chosen, a menu asks which device,
+and the gear gets that device's parts and its name (TH-U, Helix, Pocket
+Master; channel 1 for the last two). The devices are a table in
+`web/editor/app/known_gear.nim` (a proc per device; its id is stable, and
+`apply_template` takes it). A new option on a list goes on from the last
+option's number, so a short preset list is extended in order.
+- **Overloud TH-U**, its default MIDI: presets by PC (the first bank's,
+  1–8), scenes A–D on CCs 20–23, eight effects on CCs 33–40, the volume
+  pedal and output level, and preset, bank and looper actions.
+- **Sonicake Pocket Master** (manual V1.3.0, "MIDI LIST"): presets by CC 1
+  (P01–P10 listed; 1–50 are P01–P50, 51–100 F01–F50), its nine modules,
+  tuner, looper, looper play and the drums as toggles (127/0), the master,
+  preset, looper and drum volumes as knobs 0–100, looper placement and the
+  drum rhythm (0–9) as lists, and bank, preset, record and delete-loop
+  actions. The manual gives no channel.
+- **Line 6 Helix** (Helix 3.80 owner's manual, "MIDI CC"): presets by PC in
+  the current setlist (01A–02D listed; 01A–32D are 0–127), snapshots 1–8 on
+  CC 69, the setlist by CC 32 (0–7), EXP 1–3 (CC 1–3), the looper block,
+  play, reverse and half speed as toggles, and actions for the footswitches
+  (CC 49–59), looper buttons, tap, tuner, next and previous snapshot and
+  preset, and MODE (CC 71). Helix LT shares the table (it has no EXP 3); HX
+  Stomp and HX Effects (fewer footswitches and snapshots) and Helix Stadium
+  (its own numbering) aren't here.
 
 **Built (2026-12-15, later): rows and opened chips.** With two or more
 toggles or lists, each is one row (a toggle: name, CC, On, Off, ⋯, ✕; a

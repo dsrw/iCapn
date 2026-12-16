@@ -61,6 +61,12 @@ and include the learned CC map in the prompt.
 
 ## 3. Sonicake Pocket Master — capable per community map, but needs verification
 
+**Update (2026-12-15):** the owner's copy of the manual (firmware V1.3.0) has a "MIDI LIST":
+CC 1 = preset (1–50 P01–P50, 51–100 F01–F50), CC 6/7 master/preset volume 0–100, CC 22–25 bank
+and preset −/+, CC 43–51 modules on/off (64–127 on), 58 tuner, 59–67 looper, 92–95 drums. It lists
+no tap tempo or scenes (the community CC26 / CC80–85), no MIDI channel and no MIDI port. The editor's
+"Known gear" has it (`web/editor/app/known_gear.nim`).
+
 **Verdict: reported to support per-block control via a community CC map, not just PC — but I could
 not verify the official MIDI chart from the manual (the PDF is image/stream-encoded; search found no
 MIDI section text). Treat as *probably capable, unverified*.**

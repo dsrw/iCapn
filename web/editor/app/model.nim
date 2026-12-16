@@ -18,8 +18,9 @@ import ../../../src/icaptain/models/palette
 import ../../../src/icaptain/rules/parts
 from ../../../src/icaptain/models/config import default_palette
 from ../../../src/icaptain/rules/knob_edit import fit_name
+import known_gear
 
-export parts
+export parts, known_gear
 
 const
   DefaultLit* = 4      ## green
@@ -338,7 +339,7 @@ const Templates* = [
   ("keys", "Keyboard or synth", "Sounds by program change"),
   ("daw", "DAW", "Play, stop and record"),
   ("looper", "Looper", "Record while held, play, undo, clear"),
-  ("thu", "Overloud TH-U", "Uses TH-U's default MIDI mappings"),
+  ("known", "Known gear", "Its MIDI already mapped: pick which"),
   ("memory", "Memory", "Something for the steps to keep: yes or no, one of a list, a number. It sends nothing"),
   ("blank", "Something else", "Start empty and add what it can do")]
 
@@ -357,39 +358,6 @@ proc cc_action(d: JsonNode, ch: int, name: string, held: bool, also: openArray[i
   let cc = d.free_cc(ch, also)
   result = %*{"id": slug(name), "name": name, "send": [{"cc": cc, "value": 127}]}
   if held: result["release"] = %*[{"cc": cc, "value": 0}]
-
-proc pc_list(id, name: string, opts: openArray[(string, string)]): JsonNode =
-  result = %*{"id": id, "name": name, "send": "pc", "options": []}
-  for k, (oid, oname) in opts: result["options"].add %*{"id": oid, "name": oname, "value": k}
-
-proc thu_gear(g: JsonNode) =
-  ## Overloud TH-U with its default MIDI mappings (nothing to set up in it):
-  ## presets by program change (the first is 1, sent as 0; bank select isn't
-  ## sent, so these are the first bank's), scenes A–D by their own CCs, its
-  ## effects on and off by CC (127 on, 0 off), the volume pedal and output
-  ## level, and preset, bank and looper actions. It sends nothing back.
-  var presets: seq[(string, string)]
-  for n in 1 .. 8: presets.add ("p" & $n, "Preset " & $n)
-  g["lists"] = %*[pc_list("preset", "Preset", presets),
-                  {"id": "scene", "name": "Scene", "options": []}]
-  for k, s in ["A", "B", "C", "D"]:
-    g["lists"][1]["options"].add %*{"id": s.to_lower_ascii, "name": s, "send": [{"cc": 20 + k, "value": 127}]}
-  g["toggles"] = new_j_array()
-  for k, name in ["Amp", "Distortion", "Overdrive", "Chorus", "Delay", "Wah", "Reverb", "Flanger"]:
-    g["toggles"].add %*{"id": name.to_lower_ascii, "name": name, "cc": 33 + k}
-  g["knobs"] = %*[{"id": "volume", "name": "Volume pedal", "cc": 11},
-                  {"id": "output", "name": "Output level", "cc": 7}]
-  g["actions"] = new_j_array()
-  for (id, name, cc) in [("prev_preset", "Previous preset", 16), ("next_preset", "Next preset", 17),
-                         ("prev_bank", "Previous bank", 18), ("next_bank", "Next bank", 19),
-                         ("looper", "Open looper", 48), ("t1_start", "Track 1 start", 49),
-                         ("t2_start", "Track 2 start", 50), ("t1_stop", "Track 1 stop", 51),
-                         ("t2_stop", "Track 2 stop", 52), ("start_stop", "Start/Stop", 53),
-                         ("t1_undo", "Track 1 undo", 54), ("t2_undo", "Track 2 undo", 55),
-                         ("t1_clear", "Track 1 clear", 56), ("t2_clear", "Track 2 clear", 57),
-                         ("clear_all", "Clear all", 58)]:
-    g["actions"].add %*{"id": id, "name": name, "send": [{"cc": cc, "value": 127}]}
-  g.drop "follows"
 
 proc make_memory*(g: JsonNode) =
   ## A Memory: gear with no MIDI channel, so it sends nothing, only
@@ -418,13 +386,15 @@ proc make_gear*(d: JsonNode, g: JsonNode) =
     if k{"start"} != nil: k["start"] = %k["start"].get_int.clamp(k.knob_lo, k.knob_hi)
 
 proc apply_template*(d: JsonNode, id, tpl: string) =
-  ## Fill in new gear's starting setup (and its name, if it has the default one).
+  ## Fill in new gear's starting setup (and its name, if it has the default
+  ## one). `tpl` is a Templates key, or a KnownGear id: that device's MIDI and
+  ## name ("known" alone does nothing: the editor asks which first).
   let g = d.gear(id)
   if g == nil: return
   let ch = g{"channel"}.get_int(1)
   var title = ""
   for (k, t, _) in Templates:
-    if k == tpl: title = (if tpl == "thu": "TH-U" else: t.split(' ')[0])
+    if k == tpl: title = t.split(' ')[0]
   case tpl
   of "effect":
     let cc = d.free_cc(ch)
@@ -445,9 +415,13 @@ proc apply_template*(d: JsonNode, id, tpl: string) =
       used.add a["send"][0]["cc"].get_int
       acts.add a
     g["actions"] = acts
-  of "thu": thu_gear(g)
   of "memory": g.make_memory
-  else: return
+  else:
+    let dv = known_device(tpl)
+    if dv < 0: return
+    title = KnownGear[dv].name
+    KnownGear[dv].fill(g)
+    if KnownGear[dv].channel > 0: g["channel"] = %KnownGear[dv].channel
   let name = g{"name"}.get_str
   if name == "Gear" or (name.starts_with("Gear ") and name[5 .. ^1].all_it(it in Digits)):
     var names: seq[string]
@@ -514,7 +488,8 @@ proc add_option*(list: JsonNode) =
   let n = list.options.len
   let name = "Option " & $(n + 1)
   var o = %*{"id": unique_item_id(list.options, name), "name": name}
-  if list{"send"} != nil: o["value"] = %n
+  if list{"send"} != nil:                    # the next number on from the last option's
+    o["value"] = %(if n > 0 and list.options[^1]{"value"} != nil: list.options[^1]["value"].get_int + 1 else: n)
   list.arr("options").add o
 
 proc option_send*(list: JsonNode): string =
