@@ -695,6 +695,28 @@ suite "editing knobs on the pedal (core0)":
     app.hal.sw_down[0] = true; discard app.pass()
     check app.midi_of() == @[@[0xB0'u8, 21, 127]]       # the drive, as ever
 
+  test "a continuous pedal moves the selected knob; its own CC waits, and doesn't jump after (FIRMWARE-CHANGES 33)":
+    let e = app.engine.config.expression[0]
+    check e.mode == EXP_CONTINUOUS and not e.advanced
+    let jack_cc = 0xB0'u8 or uint8(e.channel - 1)
+    app.hal.adc[0] = 50; discard app.pass()
+    check app.midi_of() == @[@[jack_cc, e.cc, 50]]      # the jack's own job
+    discard app.hold_switch_3()
+    check app.rules.knob_editing
+    discard app.midi_of()
+    discard app.pass()
+    check app.midi_of().len == 0                         # where it rests: nothing
+    app.hal.adc[0] = 100; discard app.pass()
+    check app.midi_of() == @[@[0xB1'u8, 30, 100]]       # the delay's mix, not the jack's CC
+    app.hal.sw_down[2] = true; discard app.pass()        # tapping the blinking switch finishes
+    app.hal.sw_down[2] = false; discard app.pass()
+    check not app.rules.knob_editing
+    discard app.midi_of()
+    discard app.pass()
+    check app.midi_of().len == 0                         # the jack doesn't jump to where it was left
+    app.hal.adc[0] = 110; discard app.pass()
+    check app.midi_of() == @[@[jack_cc, e.cc, 110]]     # then moves as ever
+
 suite "a rig's steps: the pedal's power, battery and brightness (FIRMWARE-CHANGES 36)":
   discard app_rules_reset()
   var h = Hal.init(STD10)

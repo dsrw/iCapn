@@ -129,6 +129,7 @@ type IoApp* = object
   drive_push: bool
   drive_jack: seq[int]     ## a jack position it set (-1: the hardware's)
   drive_jack_hw: seq[int]  ## ...and where the hardware was then
+  jack_editing: seq[bool]  ## per jack: knob editing has the pedal (its own job waits)
   prev_hw: seq[bool]       ## the hardware's own switch levels last pass
   prev_hw_push: bool
   acted_sw: seq[bool]      ## the engine took this switch's press, so it gets the release
@@ -714,6 +715,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.drive_sw = new_seq[bool](board.switch_count)
   self.drive_jack = new_seq[int](MaxPedals)
   self.drive_jack_hw = new_seq[int](MaxPedals)
+  self.jack_editing = new_seq[bool](MaxPedals)
   for j in self.drive_jack.mitems: j = -1
   send_remote(self.remote)   # nothing asked yet
   if chosen == ord(UR_COMPUTER): self.log_usb(UE_SET_COMPUTER)
@@ -1089,7 +1091,20 @@ proc tick*(self: var IoApp): bool =
     let pos = self.jack_position(j)
     self.stream.set_jack(j, pos)
     if self.remote.editing: continue
-    if self.engine.config.expression[j].advanced:
+    let advanced = self.engine.config.expression[j].advanced
+    # Editing a switch's knobs: a continuous pedal moves the selected knob, and
+    # its own job waits; after, the job picks up from where the pedal is then.
+    let continuous = if advanced: self.rules_on and self.rules.pedal_continuous(j)
+                     else: self.engine.config.expression[j].mode == EXP_CONTINUOUS
+    if continuous and self.rules_on and self.rules.knob_editing:
+      self.jack_editing[j] = true
+      self.rules.edit_pedal(j, if advanced: pos else: self.engine.edit_position(j, pos), int64(now))
+      continue
+    if self.jack_editing[j]:
+      self.jack_editing[j] = false
+      if self.rules_on: self.rules.pedal_rest(j, pos)
+      if not advanced: self.engine.expression_rest(j, pos)
+    if advanced:
       if self.rules_on: self.rules.expression_input(j, pos)
     else:
       if self.rules_on and self.plays_home: self.rules.pedal_touched(j, pos)

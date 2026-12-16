@@ -1393,6 +1393,30 @@ suite "editing knobs from the footswitches":
     check pl.rt.edit_knob == 1
     discard t
 
+  test "a pedal moves the selected knob once it moves; where it rests never applies (FIRMWARE-CHANGES 33)":
+    var (pl, t) = editing_player()
+    let k0 = pl.rt.edit_info(0)
+    pl.edit_pedal(0, 100, t + 100)                         # where it rests: nothing
+    pl.edit_pedal(0, 101, t + 110)                         # jitter: nothing
+    check pl.ccs.len == 0 and pl.rt.edit_info(0).value == k0.value
+    pl.edit_pedal(0, 40, t + 120)                          # a move: the knob takes it
+    check pl.ccs == @[(30, scaled(40, k0.lo, k0.hi))]
+    pl.edit_pedal(0, 127, t + 130)                         # the end always counts
+    check pl.ccs == @[(30, k0.hi)]
+    pl.switch_edge(6, true, t + 200); pl.switch_edge(6, false, t + 250)   # another knob
+    let k1 = pl.rt.edit_info(1)
+    pl.edit_pedal(0, 120, t + 300)                         # resting again: nothing
+    check pl.ccs.len == 0 and pl.rt.edit_info(1).value == k1.value
+    pl.edit_pedal(0, 0, t + 310)
+    check pl.ccs == @[(31, k1.lo)]
+    # A move counts as input: editing outlasts the timeout from the hold.
+    pl.tick(t + 310 + EditTimeoutMs - 10)
+    check pl.knob_editing
+    pl.tick(t + 310 + EditTimeoutMs + 10)
+    check not pl.knob_editing
+    pl.edit_pedal(0, 64, t + 310 + EditTimeoutMs + 20)   # not editing: nothing
+    check pl.ccs.len == 0
+
   test "the LEDs: arrows blue, the knobs in their colours, the held switch blinking, the rest dark":
     var (pl, t) = editing_player()
     let on = t - (t mod (2 * EditBlinkMs))

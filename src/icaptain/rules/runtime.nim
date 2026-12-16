@@ -602,18 +602,34 @@ proc edit_select*(self: var Runtime, k: int) =
     self.edit_param = k
     self.dirty = true
 
+proc edit_to(self: var Runtime, i, v: int) =
+  ## Param i (the selected knob) to v; sent when it changes.
+  if v == int(self.params[i]): return
+  self.params[i] = int16(v)
+  self.emit(MK_CC, self.prog.param_word(i), self.prog.param_cc(i), v)
+  self.dirty = true
+
 proc edit_step*(self: var Runtime, delta: int) =
   ## The selected knob `delta` steps on (its step each), clamped; sends it.
   let k = self.edit_knob
   if k < 0 or delta == 0: return
   let p = self.prog
   let i = p.ctl_first_param(self.editing) + k
-  let v = (int(self.params[i]) + delta * max(1, p.param_step(i))).clamp(
-    p.param_min(i), p.param_max(i))
-  if v == int(self.params[i]): return
-  self.params[i] = int16(v)
-  self.emit(MK_CC, p.param_word(i), p.param_cc(i), v)
-  self.dirty = true
+  self.edit_to(i, (int(self.params[i]) + delta * max(1, p.param_step(i))).clamp(
+    p.param_min(i), p.param_max(i)))
+
+proc edit_set*(self: var Runtime, position: int) =
+  ## The selected knob to a pedal's 0..127 position over its range (on its
+  ## step, counted from the bottom); sent when it changes.
+  let k = self.edit_knob
+  if k < 0: return
+  let p = self.prog
+  let i = p.ctl_first_param(self.editing) + k
+  let (lo, hi) = (p.param_min(i), p.param_max(i))
+  var v = scaled(position, lo, hi)
+  let step = max(1, p.param_step(i))
+  if step > 1: v = lo + ((v - lo + step div 2) div step) * step
+  self.edit_to(i, v.clamp(min(lo, hi), max(lo, hi)))
 
 proc edit_end*(self: var Runtime) =
   if self.editing >= 0:

@@ -35,6 +35,8 @@ type
     clock: int64           ## the last time the player was given
     edit_down: seq[bool]   ## per switch: pressed while editing (its release is the editing's too)
     touch_last: seq[int]   ## per jack: where a standard pedal was when it last counted as a touch
+    edit_pedal: seq[int]   ## per jack while editing: where it was when it last counted (-100: not read yet)
+    edit_pedal_knob: int   ## ...the knob those readings were taken for
 
 proc init*(_: type Player, prog: Program, switches, pedals: int,
             rows: seq[seq[int]] = @[]): Player =
@@ -67,6 +69,8 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
   result.encoder_ctl = result.rt.control_at(CK_ENCODER, 1)
   result.touch_last = new_seq[int](pedals)
   for x in result.touch_last.mitems: x = -100
+  result.edit_pedal = new_seq[int](pedals)
+  result.edit_pedal_knob = -1
   result.colors = new_seq[int](switches)
   result.blinks = new_seq[bool](switches)
   result.labels = new_seq[string](switches)
@@ -181,6 +185,7 @@ proc sync_edit(self: var Player, now: int64) =
   if self.rt.editing == self.edit_ctl: return
   self.edit_ctl = self.rt.editing
   self.arrow = 0
+  self.edit_pedal_knob = -1      # (edit_pedal starts over)
   self.edit_sw = -1
   self.layout = KnobLayout(down: -1, up: -1)
   if self.edit_ctl < 0: return
@@ -214,6 +219,41 @@ proc edit_edge*(self: var Player, i: int, down: bool, now: int64) =
     self.rt.edit_step(self.arrow)
   of KR_KNOB: self.rt.edit_select(k)
   of KR_NONE: discard
+
+proc pedal_continuous*(self: Player, j: int): bool =
+  ## Jack j (0-based) is the program's, and it follows the pedal's position.
+  j >= 0 and j < self.exp_ctl.len and self.exp_ctl[j] >= 0 and
+    self.rt.prog.ctl_handler(self.exp_ctl[j], EV_CHANGE) >= 0
+
+proc edit_pedal*(self: var Player, j, position: int, now: int64) =
+  ## A continuous pedal's 0..127 position, every pass while editing
+  ## (FIRMWARE-CHANGES 33): once it moves past the deadband during this
+  ## editing, the selected knob takes its position over the knob's range. No
+  ## soft takeover, but where a pedal rests when editing starts, or when
+  ## another knob is picked, is never applied. A move counts as input (the
+  ## timeout).
+  if not self.knob_editing or j < 0 or j >= self.edit_pedal.len: return
+  let k = self.rt.edit_knob
+  if k != self.edit_pedal_knob:
+    self.edit_pedal_knob = k
+    for x in self.edit_pedal.mitems: x = -100
+  let last = self.edit_pedal[j]
+  if last == -100:
+    self.edit_pedal[j] = position
+    return
+  if abs(position - last) < ExpDeadband and not (position in [0, 127] and position != last):
+    return
+  self.edit_pedal[j] = position
+  self.clock = now
+  self.last_input = now
+  self.rt.edit_set(position)
+
+proc pedal_rest*(self: var Player, j, position: int) =
+  ## Jack j is at `position` without that being a move: its job picks up from
+  ## here (after editing, which had the pedal).
+  if j >= 0 and j < self.exp_last.len:
+    self.exp_last[j] = position
+    self.touch_last[j] = position
 
 proc edit_tick(self: var Player, now: int64) =
   ## A held arrow repeating, faster the longer it's held; the timeout.

@@ -276,14 +276,20 @@ something the editor models (or leave the pedal), until `pedal` is gone:
      full, the others half), the held switch blinking, the rest dark.
    - The stream has a KNOB_EDIT event (which switch, which knob), for the
      editor to follow.
-33. **Later (waiting on an expression pedal to test with): a pedal moves the
-   knob being edited.** While editing knobs, moving an expression pedal on a
-   jack set to continuous sets the selected knob, scaled over its range, and
-   the jack's own job waits until editing ends. Decided: no soft takeover.
-   The knob takes the pedal's position, but only once the pedal actually
-   moves during this editing (past the jack's usual deadband); starting to
-   edit never applies where the pedal rests, so an untouched pedal doesn't
-   matter. Moving it counts as input for the 10 s timeout.
+33. **A pedal moves the knob being edited.** Done (in the sim; still to
+   try with a real expression pedal). While editing knobs, moving an
+   expression pedal on a jack set to continuous (a standard jack in
+   continuous mode, or a program's jack with steps for its position) sets
+   the selected knob, scaled over its range (on its step), and the jack's
+   own job waits until editing ends. Decided: no soft takeover. The knob
+   takes the pedal's position, but only once the pedal actually moves during
+   this editing (past the jack's usual deadband); starting to edit, or
+   picking another knob, never applies where the pedal rests, so an
+   untouched pedal doesn't matter. Moving it counts as input for the 10 s
+   timeout. When editing ends the jack's job picks up from where the pedal
+   is then: it sends again on the next move, not at once, so a pedal left
+   somewhere else after setting a knob doesn't jump its own CC there.
+   (`Player.edit_pedal`, `Runtime.edit_set`; `io_core` routes the jacks.)
 34. **Colours: the palette is hues; brightness is where a colour is used.**
    Done. A palette entry is a colour at full brightness (no level), numbered
    1..126 as before; there's no black entry (0 is "none", dark is brightness
@@ -810,3 +816,5 @@ toe (11) and the boot message (31).
      USB mark stays in the title bar left of the battery while it's on.
      In gear mode USB-to-USB thru is off (it sent the device its own MIDI
      back). First run on hardware: a stock STD10 drove a Pocket Master.
+   - The USB mark is dim until a MIDI device is attached, then bright, so
+     the title bar says whether the gear connected.

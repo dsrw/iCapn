@@ -275,6 +275,18 @@ proc calibrated(e: Expression, raw: int): int =
   let span = e.cal_max - e.cal_min
   clamp(((raw - e.cal_min) * 127) div span, 0, 127)
 
+proc expression_rest*(self: var Engine, jack, raw: int) =
+  ## A continuous jack is at `raw` without that being a move: it sends again
+  ## only once it moves from here (after knob editing, which had the pedal).
+  if jack < 0 or jack >= self.config.expression.len: return
+  let e = self.config.expression[jack]
+  if e.mode == EXP_CONTINUOUS: self.exp[jack].last_pos = calibrated(e, raw)
+
+proc edit_position*(self: Engine, jack, raw: int): int =
+  ## Jack's position as its own job would read it (calibrated), 0..127.
+  if jack < 0 or jack >= self.config.expression.len: clamp(raw, 0, 127)
+  else: calibrated(self.config.expression[jack], raw)
+
 proc expression_input*(self: var Engine, jack, raw: int) =
   ## `raw` is a 0..127 position (ADC already scaled). Continuous sends on change;
   ## momentary/toggle de-chunk with hysteresis into a single clean 0/127 edge.
