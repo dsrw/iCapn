@@ -20,6 +20,7 @@ include ./test_connect # connecting the editor
 include ./test_usb_role # what USB connects to: a computer or gear
 include ./test_learn   # MIDI learn
 include ./test_mirror  # mirror mode
+include ./test_esp32   # the ESP32-S3 port: its boards, BLE MIDI
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":

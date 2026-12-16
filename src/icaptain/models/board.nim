@@ -15,7 +15,8 @@
 
 type
   Pin* = int
-    ## An RP2040 GPIO number, or `TBD_PIN` when not yet known.
+    ## A GPIO number (the board's chip's: RP2040 or ESP32-S3), or `TBD_PIN`
+    ## when not yet known.
 
   LedOrder* = seq[int]
 
@@ -41,8 +42,15 @@ type
     tx*, rx*: Pin
     baud*: int
 
+  RadioKind* = enum
+    RK_LC12S                ## the LC12S 2.4 GHz module, to the user's Mate (UART + CS/SET pins)
+    RK_BLE_MIDI             ## the chip's own Bluetooth LE, as a BLE MIDI peripheral
+                            ## (ESP32-S3, ESP32-S3.md): no pins, and no ID
+
   RadioSpec* = object
+    ## The wireless MIDI port (`PORT_AIR`, "Wireless" in the settings).
     present*: bool          ## LC12S 2.4 GHz -> the user's current Mate
+    kind*: RadioKind        ## what it is (the LC12S unless it says)
     uart_tx*, uart_rx*: Pin
     cs*, set_pin*: Pin
     config_baud*: int       ## config-frame baud (9600) then run at midi_baud

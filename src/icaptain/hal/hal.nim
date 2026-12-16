@@ -1,7 +1,8 @@
 ## Hardware-abstraction layer (SPEC §2b, §2c).
 ##
 ## The firmware talks only to these procs; the concrete backend is chosen at
-## compile time. `-d:pico` selects the RP2040 backend (picostdlib FFI); the
+## compile time. `-d:pico` selects the RP2040 backend (picostdlib FFI),
+## `-d:esp32` the ESP32-S3 one (ESP-IDF, `hal_esp32`); the
 ## default host build selects the in-memory sim so every layer above compiles
 ## and the headless logic runs on a laptop and under `nim test`. `-d:sim_host`
 ## selects the host backend the simulator's wasm build runs on (`hal_host`).
@@ -27,6 +28,8 @@ type
 
 when defined(pico):
   include ./hal_pico
+elif defined(esp32):
+  include ./hal_esp32    # the ESP32-S3 boards (ESP32-S3.md)
 elif defined(sim_host):
   include ./hal_host     # the firmware on a host, no CPU emulated (sim/host/)
 else:

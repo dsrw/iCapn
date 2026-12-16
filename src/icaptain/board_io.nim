@@ -92,6 +92,8 @@ proc board_to_json*(b: Board): string =
   # What the editor draws and offers, beyond the pins (load_board_override ignores these).
   o["din"] = jbool(b.din.present)
   o["radio"] = jbool(b.radio.present)
+  if b.radio.present and b.radio.kind == RK_BLE_MIDI:
+    o["radio_kind"] = jstr("ble")       # Bluetooth LE MIDI: no Wireless ID to set
   o.to_json_string
 
 proc probe_report*(b: Board): string =
@@ -123,7 +125,8 @@ proc probe_report*(b: Board): string =
     "  charge_en: " & pin(b.battery_charge_en) & "\n"
   s.add "usb_vbus_en: " & pin(b.usb_vbus_en) & "\n"
   s.add "din: " & (if b.din.present: "tx " & pin(b.din.tx) & " rx " & pin(b.din.rx) else: "none") & "\n"
-  s.add "radio: " & (if b.radio.present: "LC12S tx " & pin(b.radio.uart_tx) &
+  s.add "radio: " & (if b.radio.present and b.radio.kind == RK_BLE_MIDI: "BLE MIDI"
+    elif b.radio.present: "LC12S tx " & pin(b.radio.uart_tx) &
     " rx " & pin(b.radio.uart_rx) & " cs " & pin(b.radio.cs) &
     " set " & pin(b.radio.set_pin) else: "none") & "\n"
   s.add "--- candidate board.json ---\n"

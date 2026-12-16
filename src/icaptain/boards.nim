@@ -118,10 +118,85 @@ const DIY_DEMO* = Board(
   din: DinSpec(present: false),
   radio: RadioSpec(present: false))
 
+const S3_DEVKITC* = Board(
+  ## A DIY pedal on an ESP32-S3-DevKitC-1 N16R8 (or a clone): 16 MB flash, 8 MB
+  ## octal PSRAM (so GPIO 35..37 are the PSRAM's, and unused here). Footswitches
+  ## to ground on plain GPIOs (internal pull-ups), one WS2812 per switch on one
+  ## data line, no display yet (ESP32-S3.md has the wiring).
+  ##
+  ## Kept off: the strapping pins (0, 3, 45, 46), USB (19 D-, 20 D+), the
+  ## console UART (43 TX, 44 RX: the board's "UART" port), flash/PSRAM (26..37)
+  ## and the on-board RGB LED (48, or 38 on v1.1 boards).
+  ##
+  ## Pins left for later: an encoder on 10/11/12 (A/B/push), a display on SPI
+  ## 39 (SCK), 40 (MOSI), 41 (CS), 42 (DC) with the backlight on 38 (39..42 are
+  ## the JTAG pins, free while the USB's JTAG is used instead), and 13, 14, 47.
+  name: "iCap'n DIY ESP32-S3 DevKitC-1",
+  switches: @[4, 5, 6, 7, 15,           # the left header (J1), top to bottom, in order:
+              16, 17, 18, 8, 9],        # 4 5 6 7 15 16 17 18 8 (3) (46) 9
+  rows: @[@[0, 1, 2, 3, 4], @[5, 6, 7, 8, 9]],   # two rows of five, like the STD10
+  leds: LedLayout(
+    pin: 21,                            # WS2812 data (through a 3.3->5 V level shifter
+                                        # or a first pixel run at ~4.3 V: ESP32-S3.md)
+    per_switch: 1,
+    order: @[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),   # the chain in switch order
+  encoder: EncoderPins(present: false, a: 10, b: 11, push: 12),
+  expression: @[1, 2],                  # ADC1 channels 0 and 1 (ring = wiper, 0..3.3 V)
+  display: DisplaySpec(present: false, backlight: NO_PIN),
+  battery_adc: NO_PIN,
+  battery_charge_en: NO_PIN,
+  usb_vbus_en: NO_PIN,                  # gear mode: VBUS from the board's USB-OTG jumper
+  din: DinSpec(present: false, tx: NO_PIN, rx: NO_PIN, baud: 31250),
+  radio: RadioSpec(present: true, kind: RK_BLE_MIDI,   # BLE MIDI is the wireless port
+    uart_tx: NO_PIN, uart_rx: NO_PIN, cs: NO_PIN, set_pin: NO_PIN))
+
+const S3_SUPERMINI* = Board(
+  ## A DIY pedal on an ESP32-S3 SuperMini (the thumb-sized board: 4 MB flash,
+  ## 2 MB PSRAM, one USB-C on the native USB). Its header has GPIO 1..13 and
+  ## 43/44 (TX/RX); 0 is its BOOT button and 48 its RGB LED, neither on the
+  ## header. Six footswitches in two rows of three, one WS2812 each.
+  ##
+  ## Kept off: 3 (strapping), 43/44 (the console UART). Left for later: an
+  ## encoder on 10/11/12 and expression jacks on 1 and 2 (ADC1).
+  name: "iCap'n DIY ESP32-S3 SuperMini",
+  switches: @[4, 5, 6, 7, 8, 9],
+  rows: @[@[0, 1, 2], @[3, 4, 5]],
+  leds: LedLayout(pin: 13, per_switch: 1, order: @[0, 1, 2, 3, 4, 5]),
+  encoder: EncoderPins(present: false, a: 10, b: 11, push: 12),
+  expression: @[],
+  display: DisplaySpec(present: false, backlight: NO_PIN),
+  battery_adc: NO_PIN,
+  battery_charge_en: NO_PIN,
+  usb_vbus_en: NO_PIN,                  # gear mode: 5 V onto the USB-C from outside (ESP32-S3.md)
+  din: DinSpec(present: false, tx: NO_PIN, rx: NO_PIN, baud: 31250),
+  radio: RadioSpec(present: true, kind: RK_BLE_MIDI,
+    uart_tx: NO_PIN, uart_rx: NO_PIN, cs: NO_PIN, set_pin: NO_PIN))
+
+const Boards* = [STD10, DIY_DEMO, S3_DEVKITC, S3_SUPERMINI]
+
+proc board_by_key*(key: string): Board =
+  ## A shipped descriptor by its short name ("std10", "diy", "s3_devkitc",
+  ## "s3_supermini", as `-d:icap_board` and the host engine take them), or its
+  ## full name; the STD10 otherwise.
+  case key
+  of "", "std10", "STD10": STD10
+  of "diy", "diy_demo": DIY_DEMO
+  of "s3", "s3_devkitc", "esp32s3_devkitc": S3_DEVKITC
+  of "s3_supermini", "esp32s3_supermini": S3_SUPERMINI
+  else:
+    for b in Boards:
+      if b.name == key: return b
+    STD10
+
 proc board_by_name*(name: string): Board =
   ## Look up a shipped descriptor by name; defaults to the STD10.
-  case name
-  of DIY_DEMO.name: DIY_DEMO
-  else: STD10
+  board_by_key(name)
 
-const DEFAULT_BOARD* = STD10
+const icap_board* {.strdefine.} = ""
+  ## The device build's board, by key (`board_by_key`): `-d:icap_board=s3_supermini`.
+  ## Empty: the chip's own default (the STD10 on the RP2040, the DevKitC on the ESP32-S3).
+
+const DEFAULT_BOARD* =
+  when icap_board.len > 0: board_by_key(icap_board)
+  elif defined(esp32): S3_DEVKITC
+  else: STD10

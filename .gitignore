@@ -46,3 +46,9 @@ dsl/engine/eval_runner
 # Machine-specific toolchain env, sourced by build_pico.sh (see PICO_BUILD.md).
 local.env
 web/editor/app/app.js
+
+# ESP32-S3 build (build_esp32.sh): ESP-IDF's managed components and the
+# generated sdkconfig (sdkconfig.defaults is the source).
+esp32/managed_components/
+esp32/sdkconfig
+esp32/sdkconfig.old

@@ -14,9 +14,10 @@ from ./rules/program import FormatVersion, fnv_add, FnvBasis
 import ./sysex/[receiver, stream, mirror_test, mirror_tx]
 import ./dfu/crc32
 
-const HasDfu = not defined(sim_host)
+const HasDfu = not (defined(sim_host) or defined(esp32))
   ## Firmware updates over SysEx (SYSEX-DFU.md): the device and the emulated one;
-  ## the host engine has no flash or bootloader to update.
+  ## the host engine has no flash or bootloader to update, and the ESP32-S3
+  ## build doesn't yet (ESP32-S3.md: OTA, later).
 when HasDfu:
   import ./dfu/[receive, layout]
 else:

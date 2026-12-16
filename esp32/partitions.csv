@@ -1,0 +1,10 @@
+# iCap'n on the ESP32-S3 (ESP32-S3.md). Fits 4 MB of flash (the SuperMini);
+# the DevKitC's 16 MB leaves the rest unused. Two app slots for firmware
+# updates (OTA, later), NVS for the config, the rules program and BLE bonds.
+# Name,     Type, SubType,  Offset,   Size
+nvs,        data, nvs,      0x9000,   0x20000
+otadata,    data, ota,      0x29000,  0x2000
+phy_init,   data, phy,      0x2b000,  0x1000
+ota_0,      app,  ota_0,    0x30000,  0x1e0000
+ota_1,      app,  ota_1,    0x210000, 0x1e0000
+coredump,   data, coredump, 0x3f0000, 0x10000

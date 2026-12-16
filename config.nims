@@ -8,6 +8,9 @@
 ##   (config, palette, MIDI engine, de-chunk, navigation) builds and runs on a
 ##   laptop and under `nim test`. This is what CI and day-to-day development use.
 ##
+## * **esp32** (`-d:esp32`): the ESP32-S3 firmware (ESP-IDF; ESP32-S3.md,
+##   build_esp32.sh).
+##
 ## * **pico** (`-d:pico`): the real RP2040 firmware. Requires picostdlib, the Pico
 ##   SDK 2.1.1 and the LVGL C library (see README). Those toolchains are wired up
 ##   through picostdlib's own build; this file only flips the feature switches so
@@ -47,6 +50,20 @@ when defined(pico):
   # vendored LVGL 8.3.11 (built by csource/CMakeLists.txt with vendor/lv_conf.h).
   # The ST7789 driver and LVGL registration are hal/pico/display.nim.
   switch("define", "useLvgl")
+elif defined(esp32):
+  # On-device (ESP32-S3, ESP-IDF). build_esp32.sh passes these too (see
+  # ESP32-S3.md): Xtensa, no OS of Nim's own (FreeRTOS is ESP-IDF's), newlib's
+  # malloc (thread-safe there), atomic refcounts (the pedal task and, with a
+  # display, a UI task on the other core). Headless boards: no LVGL yet.
+  switch("define", "release")
+  switch("cpu", "esp")
+  switch("os", "any")
+  switch("mm", "atomicArc")
+  switch("threads", "off")
+  switch("define", "useMalloc")
+  switch("define", "noSignalHandler")
+  switch("noMain")
+  switch("opt", "size")
 else:
   # Host/sim build: keep it strict and fast to iterate on. orc (with its cycle
   # collector) is fine here — the host build is single-threaded.
