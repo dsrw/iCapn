@@ -15,6 +15,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newCore } from './engine.mjs';
 import { ST7789 } from './st7789.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -135,4 +136,4 @@ async function scenario(engine) {
 const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
 for (const e of engines) await scenario(e);
 console.log(failed ? `${failed} FAILED` : 'all ok');
-process.exit(failed ? 1 : 0);
+exitWhenIdle(failed ? 1 : 0);

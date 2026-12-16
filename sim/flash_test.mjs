@@ -6,6 +6,7 @@ import { Simulator, ConsoleLogger, LogLevel } from 'rp2040js';
 import { readFileSync, writeFileSync } from 'fs';
 import { bootromB1 } from './vendor/bootrom.mjs';
 import { ST7789 } from './st7789.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const ENC_A = 2, ENC_B = 3, ENC_PUSH = 0, DC = 12, FS = 0x10000000;
 const CFG_OFF = 0x1FC000;
@@ -47,4 +48,5 @@ console.log(JSON.stringify({
   region_after: region1,
   flash_write_happened: region0 !== region1,
 }, null, 2));
-process.exit(0);
+for (const pio of mcu.pio) pio.stop();   // rp2040js runs an enabled PIO on timers of its own
+exitWhenIdle(0);

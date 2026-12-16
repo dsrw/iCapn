@@ -136,6 +136,12 @@ even if the emulator is momentarily behind.
 `node web/selftest.mjs` runs the browser driver headlessly (fake canvas) and
 asserts boot + input.
 
+The node tools and selftests end with `exitWhenIdle(code)` (`exit-when-idle.mjs`),
+not `process.exit()`: after a run of the emulator, `process.exit()` can hang for
+good (a V8 background compile waits for a garbage collection the exiting main
+thread never does). A tool that leaves a timer or a handle behind is told so,
+and fails, 5 s after its end.
+
 ## Driving it from Claude (MCP server)
 
 `mcp/server.mjs` is a stdio MCP server that holds one or more **warm** emulator

@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
 import { readFirmware, metaRecord, SLOT_OFFSETS, META_OFFSET, crc32 } from './firmware.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -283,21 +284,21 @@ async function bench() {
 if (process.argv.includes('--bench')) {
   try { await bench(); } catch (e) { failed++; console.log('FAIL', e.stack); }
   pumping = false;
-  process.exit(failed ? 1 : 0);
+  exitWhenIdle(failed ? 1 : 0);
+} else {
+  try {
+    check('the editor carries both slots\' images', carried.slots.length === 2 && carried.slots.every((s) => s.length > 0) &&
+          crc32(carried.image(0)) === carried.slots[0].crc && crc32(carried.image(1)) === carried.slots[1].crc);
+    await update();
+    await fromOld();
+    await refused();
+    await pulled();
+    await hangs();
+  } catch (e) {
+    failed++;
+    console.log('FAIL', e.stack);
+  }
+  pumping = false;
+  console.log(failed ? `${failed} failed` : 'all passed');
+  exitWhenIdle(failed ? 1 : 0);
 }
-
-try {
-  check('the editor carries both slots\' images', carried.slots.length === 2 && carried.slots.every((s) => s.length > 0) &&
-        crc32(carried.image(0)) === carried.slots[0].crc && crc32(carried.image(1)) === carried.slots[1].crc);
-  await update();
-  await fromOld();
-  await refused();
-  await pulled();
-  await hangs();
-} catch (e) {
-  failed++;
-  console.log('FAIL', e.stack);
-}
-pumping = false;
-console.log(failed ? `${failed} failed` : 'all passed');
-process.exit(failed ? 1 : 0);

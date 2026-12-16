@@ -31,6 +31,7 @@ import { dirname, resolve } from 'node:path';
 import { IcapCore } from './core.mjs';
 import { NemuCore } from './nemu/nemu-core.mjs';
 import { ST7789 } from './st7789.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const arg = (name, dflt) => {
@@ -137,4 +138,4 @@ if (DUAL && !JSON_OUT) {
   console.log(`dual-core: core0 ${(c0 / 1e6).toFixed(1)} M instr, core1 ${(c1 / 1e6).toFixed(1)} M instr`);
 }
 if (NEMU && lastCore.unsupported) console.log('nemu: reached unported behaviour, flags', lastCore.unsupported);
-process.exit(0);
+exitWhenIdle(0);

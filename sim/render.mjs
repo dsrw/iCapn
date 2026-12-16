@@ -6,6 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { IcapSimHeadless, DEFAULT_UF2 } from './mcp/driver.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const args = process.argv.slice(2);
 const pos = args.filter((a) => !a.startsWith('--'));
@@ -21,4 +22,4 @@ console.log(JSON.stringify({
   madctl: '0x' + d.lcd.madctl.toString(16), colmod: '0x' + d.lcd.colmod.toString(16),
   leds: d.getLeds(), wrotePng: d.lcd.pixelsWritten > 0 ? OUT : null,
 }, null, 2));
-process.exit(0);
+exitWhenIdle(0);
