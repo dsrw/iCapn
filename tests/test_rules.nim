@@ -1237,12 +1237,12 @@ suite "editing knobs from the footswitches":
     check first == [knob_rgb(0), knob_rgb(1), knob_rgb(2)]
     check pl.edit_rgb(8, t) == ArrowRgb and pl.edit_rgb(9, t) == ArrowRgb and pl.edit_rgb(0, t) == 0
     check pl.edit_led(5, t) == led_of(rgb_color(knob_rgb(0)), 100)     # the selected knob: full
-    check pl.edit_led(6, t) == led_of(rgb_color(knob_rgb(1)), 20)      # the others: 20 %
-    check pl.edit_led(7, t) == led_of(rgb_color(knob_rgb(2)), 20)
+    check pl.edit_led(6, t) == led_of(rgb_color(knob_rgb(1)), KnobDimLevel)  # the others: dim (5 %)
+    check pl.edit_led(7, t) == led_of(rgb_color(knob_rgb(2)), KnobDimLevel)
     pl.switch_edge(6, true, t + 100)                                   # pick the second knob
     pl.switch_edge(6, false, t + 150)
     check pl.edit_led(6, t + 200) == led_of(rgb_color(knob_rgb(1)), 100)
-    check pl.edit_led(5, t + 200) == led_of(rgb_color(knob_rgb(0)), 20)
+    check pl.edit_led(5, t + 200) == led_of(rgb_color(knob_rgb(0)), KnobDimLevel)
     check [pl.edit_rgb(5, t), pl.edit_rgb(6, t), pl.edit_rgb(7, t)] == first   # picking keeps the colours
     var (again, t2) = editing_player()                                 # the same rig: the same colours
     check [again.edit_rgb(5, t2), again.edit_rgb(6, t2), again.edit_rgb(7, t2)] == first

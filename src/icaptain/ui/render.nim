@@ -17,7 +17,7 @@ import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
-from ../rules/knob_edit import EditBlinkMs, fit_name, knob_rgb, knob_level
+from ../rules/knob_edit import EditBlinkMs, fit_name, knob_rgb, knob_screen_level
 when defined(use_lvgl):
   when defined(sim_host): import ../hal/host/display   # the simulator's host build
   else: import ../hal/pico/display
@@ -648,7 +648,7 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
       let w = int(cell_width(v.n_sw, i)) - 6
       c.label.text(fit_name(name, w, proc (s: string): int = text_width(s, 14)))
       # Its knob's colour, as its LED: full when selected, dim otherwise.
-      let fill = screen_of(rgb_color(knob_rgb(k)), knob_level(k, ke.sel))
+      let fill = screen_of(rgb_color(knob_rgb(k)), knob_screen_level(k, ke.sel))
       c.box.bg(fill)
       c.label.text_color(if fill.dark_ink: WhiteC else: Color(r: 0, g: 0, b: 0))
     else:

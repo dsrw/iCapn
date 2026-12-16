@@ -637,11 +637,13 @@ toe (11) and the boot message (31).
      from the switch's first knob, so a rig always shows a knob in the same
      colour. Not assignable. None is the arrows' blue or a Done red, and the
      first three are far apart.
-   - A knob's switch LED: its colour at 100 when it's the selected knob, 20
-     otherwise (`knob_level`), through `led_of` and then the pedal's
+   - A knob's switch LED: its colour at 100 when it's the selected knob, 5
+     otherwise (`knob_level`; 20 was too close to full on a real pedal, since
+     the eye sees an LED's 20% as about half), through `led_of` and then the pedal's
      brightness like every light (the knobs were the held switch's hue,
      the others at half).
-   - On screen its cell is that colour the same way (`screen_of`, as a
+   - On screen its cell is that colour the same way, the others at 20
+     (`knob_screen_level`, `screen_of`, as a
      switch's cell at that brightness; it was white when selected, grey
      otherwise), and the value bar is the selected knob's colour (it was
      always the accent blue). The editor's knob layout shows each knob's

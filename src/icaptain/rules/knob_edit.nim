@@ -32,7 +32,9 @@ const
     0xFFFFFF,               ## white
     0xA8E000]               ## lime
   KnobLevel* = 100          ## a knob's switch, its LED: the selected knob's...
-  KnobDimLevel* = 20        ## ...and the others' (both under the pedal's brightness)
+  KnobDimLevel* = 5         ## ...and the others' (both under the pedal's brightness):
+                            ## far down, since the eye sees an LED's 20% as about half
+  KnobScreenDimLevel* = 20  ## the others' cells on the screen (5% would read as black)
 
 type
   KnobLayout* = object
@@ -53,8 +55,12 @@ proc knob_rgb*(knob: int): int =
   KnobRgbs[max(knob, 0) mod KnobRgbs.len]
 
 proc knob_level*(knob, selected: int): int =
-  ## Its brightness: full while it's the one the arrows turn, dim otherwise.
+  ## Its LED's brightness: full while it's the one the arrows turn, dim otherwise.
   if knob == selected: KnobLevel else: KnobDimLevel
+
+proc knob_screen_level*(knob, selected: int): int =
+  ## Its cell's on the screen.
+  if knob == selected: KnobLevel else: KnobScreenDimLevel
 
 proc knob_layout*(rows: seq[seq[int]], held, knobs: int): KnobLayout =
   ## Where the arrows and the knob switches are, for the switch `held`
