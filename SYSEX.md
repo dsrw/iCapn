@@ -101,10 +101,10 @@ Device → host:
 | 41 | the rig's fingerprint now `num5` |
 | 46 | the fingerprint it was last synced to `num5` |
 | 51 | the firmware's build id `num5`: a hash of what it was built from (`build_pico.sh`); 0 from the host engine, which isn't a firmware image |
-| 56 | firmware flags: bit 0 it takes a new firmware over SysEx (`SYSEX-DFU.md`), 1 it runs a new one not yet confirmed, 2 it runs from slot B |
+| 56 | firmware flags: bit 0 it takes a new firmware over SysEx (`SYSEX-DFU.md`), 1 it runs a new one not yet confirmed, 2 it runs from slot B, 3 it's another chip's firmware (the ESP32-S3's, `ESP32-S3.md`: the editor doesn't carry it, so it doesn't compare the build) |
 | 57 | the window: how many DATA frames a host may send ahead of their ACKs ("An upload"): 4 to a HELLO over USB, 1 over the radio |
 | 58 | the rig's id: length (≤ 63), then its characters |
-| after | the firmware's name (ASCII, to the end) |
+| after | the firmware's name (ASCII, to the end): "iCap'n", or "iCap'n ESP32-S3" |
 
 An editor works only with a pedal on the firmware it carries: the same build
 id (`PEDAL-CONNECT.md`, "The pedal's firmware"). Protocol 5 moved the rig's id

@@ -178,6 +178,7 @@ suite "connecting the editor (core0)":
     check i.rig_fingerprint == rig_fingerprint(app.engine.config) and i.rig_id == ""
     check i.firmware == FirmwareName
     check i.build_id == SimBuildId           # which build: the editor compares it with the one it carries
+    check not i.foreign                      # the RP2040's (the ESP32-S3's says so: ESP32-S3.md)
     check i.chunk == ChunkBytes and i.window == UploadWindow   # uploads: 1 KB chunks, several in flight
     app.hal.sysex_in_queue.add HalSysex(bytes: encode(Frame(cmd: CMD_HELLO, seq: 4)), port: PORT_AIR)
     discard app.tick()

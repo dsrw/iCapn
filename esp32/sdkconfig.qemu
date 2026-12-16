@@ -1,0 +1,4 @@
+# The QEMU test's image (ICAP_QEMU=1 ../build_esp32.sh; esp32/qemu/README in
+# ESP32-S3.md), on top of sdkconfig.defaults. Espressif's QEMU has no radio
+# and no USB: Bluetooth is left out, and MIDI goes over UART1 (icap_esp_usb.c).
+CONFIG_BT_ENABLED=n

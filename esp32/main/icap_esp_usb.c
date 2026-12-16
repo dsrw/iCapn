@@ -9,11 +9,53 @@
 
 #include "freertos/FreeRTOS.h"
 #include "esp_log.h"
-#include "esp_private/usb_phy.h"
-#include "tusb.h"
 #include "icap_esp.h"
 
 static const char* TAG = "icap-usb";
+
+#ifdef ICAP_QEMU
+// --- the QEMU test's image: "USB" is UART1 ---------------------------------------
+// Espressif's QEMU has no USB, so the MIDI byte stream the computer's side
+// would see goes over UART1 instead (the test connects to it: esp32/qemu/).
+// Everything above this (the HAL, the SysEx, the engine) is the same code.
+
+#include "driver/uart.h"
+
+static bool up;
+
+bool icap_esp_usb_init(bool host) {
+  if (host) return false;                 // no gear in the emulator
+  uart_config_t c = {
+    .baud_rate = 115200, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
+    .stop_bits = UART_STOP_BITS_1, .flow_ctrl = UART_HW_FLOWCTRL_DISABLE, .source_clk = UART_SCLK_DEFAULT,
+  };
+  up = uart_driver_install(UART_NUM_1, 16384, 4096, 0, NULL, 0) == ESP_OK &&
+       uart_param_config(UART_NUM_1, &c) == ESP_OK;
+  if (!up) ESP_LOGE(TAG, "UART1 didn't start");
+  return up;
+}
+void icap_esp_usb_task(void) {}
+bool icap_esp_usb_ready(void) { return up; }
+uint32_t icap_esp_usb_write(const uint8_t* data, uint32_t n) {
+  if (!up || n == 0) return 0;
+  int k = uart_write_bytes(UART_NUM_1, (const char*) data, n);
+  return k < 0 ? 0 : (uint32_t) k;
+}
+uint32_t icap_esp_usb_read(uint8_t* data, uint32_t n) {
+  if (!up || n == 0) return 0;
+  int k = uart_read_bytes(UART_NUM_1, data, n, 0);
+  return k < 0 ? 0 : (uint32_t) k;
+}
+bool icap_esp_usb_powered(void) { return true; }
+void icap_esp_cdc_write(const char* text, uint32_t n) { (void) text; (void) n; }
+uint32_t icap_esp_gear_changes(void) { return 0; }
+int icap_esp_gear_state(void) { return 0; }
+const char* icap_esp_gear_name(void) { return ""; }
+
+#else
+
+#include "esp_private/usb_phy.h"
+#include "tusb.h"
 
 static bool host_mode;      // gear mode, since power-on
 static bool up;             // the stack's started
@@ -90,3 +132,5 @@ void icap_esp_cdc_write(const char* text, uint32_t n) {
 uint32_t icap_esp_gear_changes(void) { return up && host_mode ? icap_gear_changes() : 0; }
 int icap_esp_gear_state(void) { return up && host_mode ? icap_gear_state() : 0; }
 const char* icap_esp_gear_name(void) { return up && host_mode ? icap_gear_name() : ""; }
+
+#endif  // ICAP_QEMU

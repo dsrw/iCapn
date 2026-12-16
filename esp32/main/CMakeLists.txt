@@ -23,7 +23,7 @@ idf_component_register(
     ${NIM_SOURCES}
   INCLUDE_DIRS . ${ICAP_BUILD} $ENV{ICAP_NIMBASE}
   REQUIRES
-    esp_driver_gpio esp_driver_rmt esp_adc esp_timer esp_ringbuf nvs_flash bt usb esp_system efuse
+    esp_driver_gpio esp_driver_rmt esp_driver_uart esp_adc esp_timer esp_ringbuf nvs_flash bt usb esp_system efuse
     espressif__tinyusb
   # Whole: TinyUSB's library calls back into it (the descriptors), which a
   # plain archive wouldn't have pulled in by then.

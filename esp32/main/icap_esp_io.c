@@ -43,7 +43,13 @@ void icap_esp_pin_input(int pin, int pull, bool wake) {
   }
 }
 
-bool icap_esp_pin_get(int pin) { return pin >= 0 && gpio_get_level(pin) != 0; }
+bool icap_esp_pin_get(int pin) {
+#ifdef ICAP_QEMU
+  return true;      // the emulator's pins float: every input reads released (high)
+#else
+  return pin >= 0 && gpio_get_level(pin) != 0;
+#endif
+}
 
 void icap_esp_pin_output(int pin, bool level) {
   if (pin < 0 || !GPIO_IS_VALID_OUTPUT_GPIO(pin)) return;
@@ -60,6 +66,10 @@ static struct { int pin; adc_channel_t ch; } adc_map[ADC_PINS];
 static int adc_count;
 
 bool icap_esp_adc_setup(int pin) {
+#ifdef ICAP_QEMU
+  (void) pin;
+  return false;     // no ADC in the emulator: the jacks read 0
+#endif
   adc_unit_t unit;
   adc_channel_t ch;
   if (adc_count >= ADC_PINS || adc_oneshot_io_to_channel(pin, &unit, &ch) != ESP_OK || unit != ADC_UNIT_1)
@@ -100,6 +110,10 @@ static rmt_encoder_handle_t ws_enc;
 static uint8_t ws_buf[WS_MAX_BYTES];    // what's on its way (the RMT reads it as it goes)
 
 bool icap_esp_ws2812_init(int pin) {
+#ifdef ICAP_QEMU
+  (void) pin;
+  return false;     // no RMT in the emulator (the LEDs' colours are in the editor's stream)
+#endif
   if (ws_chan || pin < 0) return ws_chan != NULL;
   rmt_tx_channel_config_t c = {
     .gpio_num = pin,

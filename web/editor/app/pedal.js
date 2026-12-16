@@ -246,10 +246,12 @@
     }
 
     // The mirror: the pedal's screen, live, on the host engine (same build only).
+    // A pedal with no screen (the ESP32-S3 boards) or another chip's firmware has none to show.
     _startMirror(link) {
       this._stopMirror();
       const M = root.IcapMirror;
       if (!M || this.useMirror === false) return;
+      if (this.board?.display?.present === false || this.info?.firmware?.foreign) return;
       try {
         this.mirror = M.create({ board: this.board?.name ?? '' });
         if (this._image) this._image.data.set(this.mirror.fb());
@@ -537,11 +539,13 @@
     }
 
     // Does it run the firmware the editor carries? A build of '00000000' isn't
-    // a firmware image (the host engine): nothing to compare.
+    // a firmware image (the host engine): nothing to compare. Nor is another
+    // chip's firmware (`foreign`, the ESP32-S3's: ESP32-S3.md), which the
+    // editor can't carry or update: it works with the protocol, as it is.
     _firmwareOf(info) {
       const fw = info.firmware ?? {};
       const editor = this.carried ? { version: this.carried.version, build: this.carried.build } : null;
-      const ok = !editor || !editor.build || fw.build === editor.build || fw.build === '00000000';
+      const ok = !editor || !editor.build || fw.build === editor.build || fw.build === '00000000' || !!fw.foreign;
       return {
         ok, editor,
         pedal: { version: fw.version, build: fw.build, protocol: info.protocol, canUpdate: !!fw.canUpdate && !!this.carried?.slots?.length },

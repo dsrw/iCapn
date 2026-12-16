@@ -5,6 +5,7 @@ import std/[unittest, strutils]
 import ../src/icaptain/ble_midi
 import ../src/icaptain/[boards, board_io]
 import ../src/icaptain/models/board
+import ../src/icaptain/sysex/[receiver, codec]
 
 proc unpack(packets: seq[seq[uint8]]): seq[uint8] =
   var rx: BleMidiRx
@@ -124,3 +125,16 @@ suite "the ESP32-S3 boards":
     check board_by_key(S3_SUPERMINI.name) == S3_SUPERMINI
     check board_by_key("std10") == STD10 and board_by_key("nonesuch") == STD10
     check DEFAULT_BOARD == STD10                    # (the host build's)
+
+suite "INFO from another chip's firmware":
+  test "the firmware flags' bit 3 says so; the rest is as ever":
+    var r: Receiver
+    for foreign in [false, true]:
+      let f = block:
+        var fr: Frame
+        check decode(r.info(9, InfoExtra(foreign: foreign, can_update: not foreign,
+                                         build_id: 0x1234abcd'u32, window: 1)), fr)
+        fr
+      let i = decode_info(f.body)
+      check i.foreign == foreign and i.can_update == not foreign
+      check i.build_id == 0x1234abcd'u32 and i.window == 1

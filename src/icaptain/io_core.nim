@@ -602,6 +602,7 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
             rig_version: sys.rig_version, rig_id: sys.rig_id,
             build_id: self.hal.build_id, can_update: HasDfu and self.hal.can_update,
             trial: self.fw_trial, slot: self.hal.running_slot,
+            foreign: defined(esp32),            # (ESP32-S3.md: the editor connects, its build aside)
             # Over USB a host blocked by a busy pedal waits at the USB level (TinyUSB
             # only re-arms its endpoint with room), so several frames may be on their
             # way; the radio has no such flow control: one at a time.

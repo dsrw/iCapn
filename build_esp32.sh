@@ -10,8 +10,9 @@
 # The board: ICAP_BOARD=s3_devkitc (the default) or s3_supermini
 # (src/icaptain/boards.nim). One sdkconfig serves both (no PSRAM, 4 MB flash).
 # Extra Nim switches: NIM_EXTRA (e.g. -d:rules_demo). ICAP_QEMU=1 builds the
-# image the QEMU test boots (esp32/qemu/: no USB, BLE or RMT there; MIDI on
-# UART1 instead).
+# image the QEMU test boots (sim/esp32_qemu_selftest.mjs) into esp32/build-qemu:
+# the same Nim, with no USB, BLE or RMT under the emulator (MIDI on UART1
+# instead: esp32/sdkconfig.qemu, ICAP_QEMU in esp32/main/*.c).
 #
 # Requires ESP-IDF 5.5 (IDF_PATH, or ~/esp/esp-idf-v5.5) and its tools
 # (install.sh esp32s3). Machine-specific setup can go in ./local.env (gitignored).
@@ -48,8 +49,6 @@ if ! command -v idf.py >/dev/null 2>&1; then
 fi
 
 # --- 1. Nim -> C -----------------------------------------------------------------------
-QEMU_NIM=()
-[[ "$QEMU" == 1 ]] && QEMU_NIM=(-d:icap_qemu)
 echo ">> nim c -c -d:esp32 -d:icap_board=$BOARD ./src/icaptain.nim"
 mkdir -p "$NIMCACHE"
 nim c -c \
@@ -59,7 +58,7 @@ nim c -c \
   --threads:off --opt:size -d:release \
   --nimcache:"$NIMCACHE" \
   --hints:off --warnings:off \
-  ${QEMU_NIM[@]+"${QEMU_NIM[@]}"} ${NIM_EXTRA:-} \
+  ${NIM_EXTRA:-} \
   ./src/icaptain.nim
 
 # Drop C files this build didn't generate (a module no longer imported).
@@ -111,6 +110,11 @@ idf.py -C "$PROJ" -B "$BUILD" \
 
 OUT="$BUILD/icaptain-$BOARD.bin"
 cp "$BUILD/icaptain_esp32.bin" "$OUT"
+if [[ "$QEMU" == 1 ]]; then
+  # The whole 4 MB flash, for QEMU's -drive (sim/esp32_qemu_selftest.mjs).
+  (cd "$BUILD" && esptool.py --chip esp32s3 merge_bin -o "flash-$BOARD.bin" --fill-flash-size 4MB @flash_args >/dev/null)
+  echo ">> flash image: $BUILD/flash-$BOARD.bin"
+fi
 echo ""
 echo ">> built: $OUT"
 ls -la "$OUT"

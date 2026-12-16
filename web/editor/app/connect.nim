@@ -352,7 +352,8 @@ proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
     result.add row("thru_din", "Thru: DIN and USB", check = true)
   if board{"radio"}.get_bool(false):
     result.add row("radio_on", "Wireless", check = true)
-    result.add row("radio_id", "Wireless ID", 0, 255)
+    if board{"radio_kind"}.get_str("") != "ble":   # (BLE MIDI has no ID to pick: ESP32-S3.md)
+      result.add row("radio_id", "Wireless ID", 0, 255)
   result.add PedalSettingRow(key: "usb_role", label: "USB host mode", check: true, note: UsbRoleNote)
 
 # --- a click on the drawing's switches (PEDAL-CONNECT.md, "One mode") -----------------------------

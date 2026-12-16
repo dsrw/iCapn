@@ -13,6 +13,19 @@
 // calls in to notify and to turn advertising on and off.
 
 #include <string.h>
+#include "sdkconfig.h"
+#include "icap_esp.h"
+
+#if !CONFIG_BT_NIMBLE_ENABLED
+// No Bluetooth in this image (the QEMU test's: sdkconfig.qemu): no wireless port.
+bool icap_esp_ble_init(const char* name) { (void) name; return false; }
+void icap_esp_ble_enable(bool on) { (void) on; }
+bool icap_esp_ble_ready(void) { return false; }
+int icap_esp_ble_payload(void) { return 20; }
+bool icap_esp_ble_notify(const uint8_t* data, uint32_t n) { (void) data; (void) n; return false; }
+int icap_esp_ble_take(uint8_t* data, uint32_t max) { (void) data; (void) max; return 0; }
+#else
+
 #include "freertos/FreeRTOS.h"
 #include "freertos/ringbuf.h"
 #include "esp_log.h"
@@ -22,7 +35,6 @@
 #include "host/util/util.h"
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
-#include "icap_esp.h"
 
 static const char* TAG = "icap-ble";
 
@@ -263,3 +275,5 @@ int icap_esp_ble_take(uint8_t* data, uint32_t max) {
   vRingbufferReturnItem(rx_ring, item);
   return (int) n;
 }
+
+#endif  // CONFIG_BT_NIMBLE_ENABLED
