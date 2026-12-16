@@ -15,8 +15,8 @@ import ../dfu/crc32
 
 const
   SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 8           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
-                                 ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE
+  ProtocolVersion* = 9           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+                                 ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
   ChunkBytes* = 1024           ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UploadWindow* = 4            ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -44,6 +44,7 @@ const
   CMD_MIRROR_TEST* = 0x27'u8   ## bytes(5), frame bytes(2), frames a pass -> ACK; MIRROR frames follow (MIRROR.md)
   CMD_MIRROR_SUB* = 0x28'u8    ## on (1) / off (0), lease seconds(2) -> ACK epoch; MIRROR frames follow (MIRROR.md)
   CMD_PAGE* = 0x29'u8          ## page(2), 0-based -> ACK page / NAK 8: the pedal goes to that page (protocol 8)
+  CMD_DO* = 0x2A'u8            ## what (DO_*), id (ASCII) -> ACK / NAK 8: apply a group, flip gear (protocol 9)
   # device -> host
   CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
   CMD_INFO* = 0x41'u8
@@ -85,6 +86,11 @@ const
   KIND_ENCODER* = 2'u8
   KIND_EXPRESSION* = 3'u8
   KIND_PUSH* = 4'u8
+
+  # CMD_DO's whats
+  DO_APPLY* = 0'u8             ## apply group `id`, as an `apply` step does
+  DO_TOGGLE* = 1'u8            ## turn on/off memory `id` (`<gear>.<part>`) the other way
+  DoIdMax* = 64                ## the longest id
 
   # CMD_SEND_MIDI's outputs and message kinds
   SEND_BOTH* = 0'u8            ## USB and DIN

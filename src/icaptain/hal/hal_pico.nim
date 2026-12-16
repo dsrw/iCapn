@@ -542,7 +542,8 @@ proc rules_save*(self: Hal, program: openArray[uint8]): bool =
   ## Store a program (empty: remove it). False if it doesn't fit.
   if in_simulator():
     if 12 + program.len > RULES_REGION: return false
-    sim_rules = @program
+    sim_rules = @[]             # the old one's RAM back first: a pedal keeps its program in
+    sim_rules = @program        # flash, so the old and the new needn't both fit in RAM here
     sim_rules_saved = true
     return true
   if program.len == 0:

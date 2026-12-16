@@ -202,7 +202,27 @@ async function scenario(engine) {
   // PAGE (protocol 8; the editor's page tabs, which editor_connect_selftest
   // runs on a rig with pages): this rig has one page, so nowhere to go.
   check('PAGE: a rig with one page refuses it (NAK 8)', await pedal.link.setPage(1).then(() => false, (e) => e.code === 8));
-  check('...on protocol 8', pedal.info.protocol === 8, String(pedal.info.protocol));
+  check('...on protocol 9', pedal.info.protocol === 9, String(pedal.info.protocol));
+
+  // DO (protocol 9; the editor's Play: a click on a group or on gear): as a
+  // step would, its MIDI and its lights (switch 2 is lit in the chorus).
+  const midiOf = (b) => { const m = []; for (let k = 0; k + 2 < b.length; k += 3) m.push(b.slice(k, k + 3).join(' ')); return m; };
+  await pedal.link.applyGroup('verse');                      // (switch 2 unlit)
+  await wait(300);
+  pedal.takeMidi();
+  const led2 = pedal.getLeds()[1];
+  await pedal.link.applyGroup('chorus');
+  await until(() => pedal.getLeds()[1] !== led2, 2000);
+  let did = midiOf(pedal.takeMidi());
+  check('DO: a group applied, as its step does (the TS on, the delay off; switch 2 lit)',
+        did.includes('176 70 127') && did.includes('176 71 0') && pedal.getLeds()[1] !== led2, JSON.stringify(did));
+  await pedal.link.toggleGear('ts.on');
+  await wait(300);
+  did = midiOf(pedal.takeMidi());
+  check('DO: gear flipped (the TS off), and the rig out of the chorus', did.includes('176 70 0') && pedal.getLeds()[1] === led2,
+        JSON.stringify(did) + ' ' + pedal.getLeds()[1]);
+  check('DO: what the pedal hasn\'t got: NAK 8', await pedal.link.applyGroup('solo').then(() => false, (e) => e.code === 8) &&
+        await pedal.link.toggleGear('amp.option').then(() => false, (e) => e.code === 8));
 
   // An edit in the pedal's menus (driven from here: hold the encoder for
   // setup, then into the controls and change a setting): the pedal's is newer.

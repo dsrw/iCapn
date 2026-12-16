@@ -734,3 +734,30 @@ toe (11) and the boot message (31).
      (`sim/dfu_selftest.mjs` updates one on protocol 6).
    - The firmware's MODE editing and SHOW stay as they were; the editor no
      longer puts a pedal in editing mode or shows it the selected control.
+
+52. **DO: the editor's Play applies a group, or flips gear (SysEx protocol 9).**
+   Done, verified in host tests and on both simulator engines (a real pedal
+   over the fake cable); not yet on a real pedal.
+   - In the editor's Play setting a click on a group applies it, and on gear
+     with one on/off part flips it, on the pedal (`ADVANCED-EDITOR.md`, "The
+     pedal"). DO (0x2A: what, id) does it as a step would: what 0 applies a
+     group by its id, what 1 flips an on/off memory (`<gear>.<part>`). The
+     memory, the MIDI (the toggle's CC, its `send_on` / `send_off`; all a
+     group lists), the lights and the status follow. Not a touch.
+   - Program format 11: an `applies` block (`H_APPLIES`, header slot 34) holds
+     each group's steps by its id, lowered as an `apply` step is
+     (`rules/v1.nim`: the tree's `applies`). A group that can't be lowered is
+     left out (nothing else stops for it). `Runtime.apply_group`,
+     `Runtime.toggle_memory`.
+   - NAK 8 with no program or an id it doesn't have. Gear a standard switch
+     toggles isn't the program's: the editor presses that switch instead.
+   - Protocol 9 (INFO offset 0). An older pedal gets the update dialog, as
+     for 8.
+   - The heap, on the way: the band rig's program grew 282 bytes (its groups'
+     steps), and `sim/upload_heap_selftest.mjs` then broke its 16 KB of room
+     (the break 135 KB of 147 KB): heap fragmentation around a config upload,
+     not the program. `config_blob` grew its 16 KB string a byte at a time
+     (copied as it went, half as much again at the end); it's now made at its
+     size (measured first). The emulator's program kept in RAM (no flash
+     writes there) is freed before the new one is copied. The break is now
+     111 KB.

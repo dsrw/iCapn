@@ -304,6 +304,18 @@ proc knob_cc(doc: JsonNode, g, k: string): JsonNode =
   let kn = knob_of(doc, g, k)
   if kn == nil or kn{"channel"} != nil: nil else: kn{"cc"}
 
+proc standard_switch*(doc: JsonNode, g, p: string): int =
+  ## The footswitch (1-based) the pedal runs by itself that turns gear `g`'s
+  ## toggle `p` on and off, or 0. The program has no say in that toggle, so
+  ## the editor's Play flips it by pressing the switch.
+  for ct in doc{"controls"}.get_elems:
+    if ct{"kind"}.get_str != "switch" or ct{"page"} != nil: continue
+    var tg, tp = ""
+    if ct{"on"} == nil or not ct["on"].only_keys(["press"]) or
+       not is_toggle(ct["on"]["press"], tg, tp) or tg != g or tp != p: continue
+    let rec = switch_record(doc, ct, nil)
+    if rec != nil and rec{"send_mode"}.get_str == "toggle": return ct{"index"}.get_int(0)
+
 proc expression_record(doc, ct, base: JsonNode): JsonNode =
   if ct{"page"} != nil or not ct.only_keys(["kind", "index", "on", "range", "pedal"]): return nil
   var lo, hi = -1                  # what heel and toe send (continuous only)

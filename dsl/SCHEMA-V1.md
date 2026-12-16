@@ -511,7 +511,9 @@ program format and the runtime don't change:
   the enum plus the option's messages, or a `select` on a radio group when
   options have `turns_on`; `next` / `prev` are a `match` picking the neighbour;
 - `apply` is the group's settings as actions; `{"group": id}` is the `and` of
-  its settings; group `cycle` keeps its place in a hidden int;
+  its settings; group `cycle` keeps its place in a hidden int; every group's
+  `apply` is also the tree's `applies`, by its id, so the editor's Play can
+  apply it on the pedal (SysEx DO; one that can't be lowered is left out);
 - `trigger` with a `release` sets a hidden flag, and the control's `release`
   handler sends the release only if it's set;
 - pages are an enum memory `pedal.page`; a slot with a control per page is one

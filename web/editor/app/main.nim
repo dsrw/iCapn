@@ -5,13 +5,16 @@
 ## one it goes to the pedal (the simulator, the real firmware in
 ## sim/web/sim.bundle.js, or a real one connected) as an upload, which keeps
 ## its state: the pedal is always live, always playing. A click on one of the
-## drawing's switches presses it, selects it, or both (`click_use`).
+## drawing's switches presses it, selects it, or both (`click_use`); in Play
+## a click on a group applies it and on gear flips it, and the left shows only
+## what's live (`quiet`).
 ##
 ##   nim js -d:release --path:web/vendor/karax -o:web/editor/app/app.js web/editor/app/main.nim
 
 import std/[json, strutils, tables, sequtils, math]
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check, connect]
+from ../../../src/icaptain/rules/document import standard_switch
 from ../../../src/icaptain/rules/knob_edit import KnobRole, role, knob_rgb
 from ../../../src/icaptain/models/palette import FullLevel, rgb_color, to_hex
 from ../../../src/icaptain/rig import blob_fingerprint
@@ -134,6 +137,9 @@ proc send_midi(s: JsSim, bytes: seq[int]): bool {.importjs: "#.sendMidi(#)".}
 proc link_show(s: JsSim, screen, kind: cstring, index: int) {.
   importjs: "((s, sc, k, i) => s.link && s.link.showScreen({screen: sc, kind: k, index: i}).catch((e) => s.onError && s.onError(e)))(#, #, #, #)".}
 proc link_release(s: JsSim) {.importjs: "((s) => s.link && s.link.releaseScreen().catch((e) => s.onError && s.onError(e)))(#)".}
+proc link_do(s: JsSim, toggle: bool, id: cstring, done: proc (ok: bool)) {.
+  importjs: "((s, t, id, d) => { const l = s.link, f = l && (t ? l.toggleGear : l.applyGroup); if (!f) return d(false); f.call(l, id).then(() => d(true), () => d(false)); })(#, #, #, #)".}
+  ## Apply group `id`, or flip on/off memory `id` (SysEx DO); false: refused (none such there yet), or it's gone.
 proc link_set_page(s: JsSim, k: int, done: proc (ok: bool)) {.
   importjs: "((s, k, d) => s.link && s.link.setPage ? s.link.setPage(k).then(() => d(true), () => d(false)) : d(false))(#, #, #)".}
   ## The pedal to page `k` (SysEx PAGE); false: refused (no such page there yet), or it's gone.
@@ -222,6 +228,7 @@ var
   page = ""                 ## the page shown: the pedal's
   page_going = ""           ## a page the pedal was asked to go to, not yet answered ("": none)
   click_use = ClickBoth     ## what a click on a switch does (this device's: `ClickKey`)
+  mac = false               ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
   own_down_at: array[Switches, float]   ## when the editor last pressed each switch (ms)
   picking: Pick
   group_edit = ""           ## a group while choosing its gear
@@ -1155,6 +1162,11 @@ proc click_item(t, id: string) =
     return
   select(t, id)
 
+proc quiet(): bool = click_use == ClickPlay
+  ## Play: the left shows only what's live (lit switches, gear's state, the
+  ## screen), not what's related to the selection, nor its lines. What a
+  ## ⌘-click selected is still marked, while the panel shows it.
+
 proc item_class(t, id: string, rel: seq[(string, string)]): string =
   if picking != nil:
     if not pick_ok(t, id): return "dimmed"
@@ -1163,6 +1175,7 @@ proc item_class(t, id: string, rel: seq[(string, string)]): string =
     if t != "gear": return "dimmed"
     return if doc.group(group_edit){"sets"}{id} != nil: "member" else: "out"
   if sel.t == t and sel.id == id: return "sel"
+  if quiet(): return ""
   if (t, id) in rel: return "rel"
   ""
 
@@ -1290,6 +1303,50 @@ proc led_icon(on: bool, name: string): VNode =
 
 proc stop_click(ev: Event) {.importjs: "((e) => { e.stopPropagation(); e.preventDefault(); })(#)".}
 
+proc rig_click(ev: Event): tuple[press, select: bool] =
+  ## What a click on a group or gear does: in Play it applies the group or
+  ## flips the gear (⌘-click, Ctrl elsewhere: selects it instead); otherwise
+  ## it selects it (⌥-click, Alt: applies or flips instead).
+  click_does(if quiet(): ClickPlay else: ClickEdit, ev.meta_key, ev.ctrl_key, ev.alt_key, mac)
+
+proc flips(g: JsonNode): bool = g.toggles.len == 1
+  ## Gear a click flips: one on/off part (with more, which? Nothing).
+
+proc pedal_do(toggle: bool, id: string) =
+  ## On the pedal: apply group `id`, or flip memory `id` (SysEx DO), as a step would.
+  if sim == nil or (sim == pedal and not pedal_ready): return
+  let s = sim
+  s.link_do(toggle, cstring(id), proc (ok: bool) =
+    if s != sim or ok: return
+    let l = if pedal != nil: pedal_live else: sim_live
+    if l.live_ok and (l.uploading or l.again or l.retry != 0): say("The pedal doesn't have that yet: a moment.")
+    else: say("The pedal couldn't do that (see ⚠).")
+    redraw())
+
+proc apply_group_live(id: string) = pedal_do(false, id)
+
+proc flip_gear(id: string) =
+  ## Its one on/off part, the other way. A footswitch the pedal runs by itself
+  ## (a standard one) is the only thing that can: it's pressed.
+  let g = doc.gear(id)
+  if not g.flips: return
+  let part = g.toggles[0].part_id
+  let i = doc.standard_switch(id, part)
+  if i in 1 .. Switches:
+    press(i, true)
+    discard set_timeout(proc () = press(i, false), 80)
+  else: pedal_do(true, memory_name(id, part))
+
+proc rig_item_click(ev: Event, t, id: string) =
+  ## A group or gear clicked (picking or choosing a group's gear: that).
+  if picking != nil or group_edit != "":
+    click_item(t, id)
+    return
+  let c = ev.rig_click
+  if c.press:
+    if t == "group": apply_group_live(id) else: flip_gear(id)
+  if c.select: click_item(t, id)
+
 proc opened_chips(): seq[string] =
   for s in ($storage_get(cstring(ChipsKey & doc.rig_id))).split(','):
     if s != "": result.add s
@@ -1336,7 +1393,7 @@ proc gear_chip_open(id: string, cls: string): VNode =
             let v = g_knob.get_or_default(memory_name(id, kn.part_id), -1)
             knob_icon(v, kn.name_of("?"))
             text kn.name_of("?") & (if v < 0: "" else: " " & $v)
-    proc onclick(ev: Event, n: VNode) = click_item("gear", id)
+    proc onclick(ev: Event, n: VNode) = rig_item_click(ev, "gear", id)
 
 proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
   ## Its toggles' LEDs, its lists' displays, its knobs; a part's name only
@@ -1348,7 +1405,7 @@ proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
     return buildHtml(button(class = cls & " unset", `data-t` = "gear", `data-id` = id, `data-drag` = "gear")):
       span(class = "ct"): bold: text g.name_of(id)
       small: text(if g.is_memory: "Remembers nothing yet" else: "Not set up yet")
-      proc onclick(ev: Event, n: VNode) = click_item("gear", id)
+      proc onclick(ev: Event, n: VNode) = rig_item_click(ev, "gear", id)
   let ts = g.toggles
   let ls = g.lists
   let ks = g.knobs
@@ -1399,14 +1456,14 @@ proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
           em: text "+" & $(dials - 4)
     if ts.len == 0 and ls.len == 0 and ks.len == 0:
       small: text $g.actions.len & (if g.actions.len == 1: " action" else: " actions")
-    proc onclick(ev: Event, n: VNode) = click_item("gear", id)
+    proc onclick(ev: Event, n: VNode) = rig_item_click(ev, "gear", id)
 
 proc group_pill(id: string, rel: seq[(string, string)]): VNode =
   let on = doc.matches(id, g_on, g_opt, g_knob)
   buildHtml(button(class = "pill " & item_class("group", id, rel), `data-t` = "group", `data-id` = id, `data-drag` = "group")):
     italic(class = if on: "dot lit" else: "dot")
     text doc.group(id).name_of(id)
-    proc onclick(ev: Event, n: VNode) = click_item("group", id)
+    proc onclick(ev: Event, n: VNode) = rig_item_click(ev, "group", id)
 
 proc led_glow(seen: string): string =
   ## A ring's colour, "#rrggbb" as it looks, glowing when it's bright.
@@ -1415,13 +1472,13 @@ proc led_glow(seen: string): string =
   let m = max(v shr 16, max((v shr 8) and 255, v and 255))
   "--c:" & seen & ";--g:" & (if m > 200: "1" else: "0")
 
-var mac = false                 ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
 
 proc click_of(ev: Event): tuple[press, select: bool] =
   ## What this click on the drawing does (`click_use`, and its modifiers).
   click_does(click_use, ev.meta_key, ev.ctrl_key, ev.alt_key, mac)
 
 proc select_words(): string = (if mac: "⌘" else: "Ctrl")
+proc alt_words(): string = (if mac: "⌥" else: "Alt")
 
 proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(sw_slot(i), cur_page())
@@ -1512,7 +1569,7 @@ proc enc_button(rel: seq[(string, string)]): VNode =
 proc page_tab(k: int): VNode =
   let pg = doc.pages[k]
   let id = pg{"id"}.get_str
-  let uses = sel.t in ["gear", "group"] and id != cur_page() and
+  let uses = not quiet() and sel.t in ["gear", "group"] and id != cur_page() and
     doc{"controls"}.get_elems.any_it(it{"page"}.get_str == id and (sel.t, sel.id) in it.control_targets)
   let cls = "ptab" & (if id == cur_page() or not doc.paged: " on" else: "") & (if sel.t == "page" and sel.id == id: " sel" else: "") &
             (if uses: " rel" else: "")
@@ -4377,11 +4434,14 @@ proc detail_panel(): VNode =
 proc click_use_button(c: ClickUse): VNode =
   ## One of the click setting's three (its own proc: a closure in a loop).
   let (words, tip) = case c
-    of ClickPlay: ("Play", "A click on a switch presses it. " & select_words() & "-click selects it.")
+    of ClickPlay: ("Play", "A click on a switch presses it, on a group applies it, on gear with one " &
+                           "on/off part turns it on or off. " & select_words() & "-click selects. " &
+                           "Only what's live shows.")
     of ClickBoth: ("Both", "A click on a switch presses it and selects it. " & select_words() &
-                           "-click only selects, " & (if mac: "⌥" else: "Alt") & "-click only presses.")
-    of ClickEdit: ("Edit", "A click on a switch selects it; it isn't pressed. " & (if mac: "⌥" else: "Alt") &
-                           "-click presses it.")
+                           "-click only selects, " & alt_words() & "-click only presses (or applies a group, " &
+                           "turns gear on or off).")
+    of ClickEdit: ("Edit", "A click on a switch selects it; it isn't pressed. " & alt_words() &
+                           "-click presses it (or applies a group, turns gear on or off).")
   buildHtml(button(class = if click_use == c: "on" else: "", `data-click` = $c, title = tip,
                    `aria-pressed` = (if click_use == c: "true" else: "false"))):
     text words
@@ -4439,7 +4499,7 @@ proc after_render() =
     shown_place = place
   back_scroll = -1
   var pairs: seq[cstring]
-  if sel.t != "" and picking == nil and group_edit == "":
+  if sel.t != "" and picking == nil and group_edit == "" and not quiet():
     let me = "#left [data-t=\"" & sel.t & "\"][data-id=\"" & sel.id & "\"]"
     for (t, id) in links(sel):
       let other = "#left [data-t=\"" & t & "\"][data-id=\"" & id & "\"]"

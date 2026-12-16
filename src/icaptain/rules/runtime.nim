@@ -807,6 +807,31 @@ proc set_page*(self: var Runtime, k: int): bool =
     self.dirty = true
   true
 
+proc apply_group*(self: var Runtime, id: string): bool =
+  ## Apply group `id` as an `apply` step does (the editor's Play: SysEx DO);
+  ## false: the program has no such group.
+  let p = self.prog
+  for k in 0 ..< p.apply_count:
+    if p.str(p.apply_id(k)) == id:
+      self.handler(p.apply_code(k))
+      return true
+  false
+
+proc toggle_memory*(self: var Runtime, id: string): bool =
+  ## Turn on/off memory `id` (`<gear>.<part>`, a toggle) the other way, as a
+  ## step flipping it does: gear that sends sends its message and its own
+  ## (the editor's Play: SysEx DO). False: no such memory, or not on/off.
+  let p = self.prog
+  for s in 0 ..< p.count(H_STATES):
+    if p.str(p.state_id(s)) == id:
+      if p.state_type(s) != ST_BOOL: return false
+      let on = self.values[s] == 0
+      let b = p.state_mirror(s)
+      if b >= 0: self.send_effect(b, on)
+      else: self.set_value(s, ord(on))
+      return true
+  false
+
 proc shown_groups*(self: var Runtime): seq[string] =
   ## The names of the groups marked to show that the rig is in now, in order.
   let p = self.prog

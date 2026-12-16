@@ -41,6 +41,9 @@
 ##                 index, by the page state's value), shown group count m,
 ##                 m x (name string, expr offset: true while the rig is in
 ##                 it), knob count k, k x (channel, cc, name string)
+##   applies     the document's groups, each as steps that apply it (`H_APPLIES`;
+##                 0: none): count n, n x (id string, code offset (-1: nothing
+##                 to do)), for the editor's Play (SysEx DO)
 ##   code        bytecode (see `Op`), handlers and expressions, each ending RET
 ##   strings     count, then per string: length in bytes, bytes packed 2/word
 ##
@@ -50,9 +53,10 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 10           ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
+  FormatVersion* = 11           ## 11: the groups' own steps (`H_APPLIES`)
+                                ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
                                 ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
-  HeaderWords* = 34
+  HeaderWords* = 35
   StateWords* = 8
   BindingWords* = 10
   GroupWords* = 3
@@ -103,6 +107,7 @@ const
   H_TOUCHED* = 32          ## code run when anything is touched (a switch pressed, the
                            ## encoder turned or pushed, a pedal moved); -1: none
   H_POWER* = 33            ## code run when the pedal goes onto or off power (USB); -1: none
+  H_APPLIES* = 34          ## the applies block (each group's steps, by its id); 0: none
 
 type
   StateType* = enum ST_BOOL, ST_INT, ST_ENUM
@@ -342,6 +347,16 @@ proc knob_channel*(p: Program, k: int): int = p.status_at(p.knob_base + 1 + 3 * 
 proc knob_cc*(p: Program, k: int): int = p.status_at(p.knob_base + 2 + 3 * k)
 proc knob_name*(p: Program, k: int): int = p.status_at(p.knob_base + 3 + 3 * k)
 
+# --- the applies block: each group's steps, by its id ------------------------------
+
+proc apply_count*(p: Program): int =
+  let o = p.hdr(H_APPLIES)
+  if o <= 0: 0 else: p.w(o)
+proc apply_id*(p: Program, k: int): int = p.w(p.hdr(H_APPLIES) + 1 + 2 * k)
+  ## Group k's id (string index).
+proc apply_code*(p: Program, k: int): int = p.w(p.hdr(H_APPLIES) + 2 + 2 * k)
+  ## The steps that apply group k (-1: none).
+
 proc source_hash*(p: Program): uint32 =
   ## The advanced source this program was compiled from (its FNV-1a).
   uint32(p.hdr(H_SRC_HASH_LO) and 0xFFFF) or (uint32(p.hdr(H_SRC_HASH_HI) and 0xFFFF) shl 16)
@@ -571,4 +586,12 @@ proc verify*(p: Program): string =
     for k in 0 ..< nk:
       if p.knob_channel(k) notin 1 .. 16 or p.knob_cc(k) notin 0 .. 127: return "knob message"
       if p.knob_name(k) < 0 or p.knob_name(k) >= p.string_count: return "knob name"
+  let ap = p.hdr(H_APPLIES)
+  if ap != 0:
+    if ap < HeaderWords or ap + 1 > p.words: return "applies offset"
+    let n = p.apply_count
+    if n < 0 or ap + 1 + 2 * n > p.words: return "applies range"
+    for k in 0 ..< n:
+      if p.apply_id(k) < 0 or p.apply_id(k) >= p.string_count: return "apply id"
+      if not entry_ok(p.apply_code(k)): return "apply code"
   ""

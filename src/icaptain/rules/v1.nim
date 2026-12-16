@@ -964,6 +964,13 @@ proc lower*(doc: JsonNode): JsonNode =
   let power_changed = l.lower_actions(doc{"power_changed"})
   var timers = new_jarray()
   for id, t in l.timers: timers.add %*{"id": id, "do": l.lower_actions(t{"do"})}
+  # Each group as the steps that apply it, for the editor's Play (SysEx DO):
+  # what an `apply` step does, run by the group's id.
+  var applies = new_jarray()
+  # (One that can't be applied is left out: nothing else stops for it.)
+  for id in l.groups.keys:
+    try: applies.add %*{"id": id, "do": l.lower_actions(%*[{"op": "apply", "group": id}])}
+    except LowerError: discard
   result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n")}}
   if l.bindings.len > 0: result["bindings"] = l.bindings
   if l.states.len > 0: result["state"] = %l.states
@@ -977,6 +984,7 @@ proc lower*(doc: JsonNode): JsonNode =
   if touched.len > 0: result["touched"] = touched
   if power_changed.len > 0: result["power_changed"] = power_changed
   if timers.len > 0: result["timers"] = timers
+  if applies.len > 0: result["applies"] = applies
   let status = l.status_of(doc)
   if status != nil: result["status"] = status
   if doc{"snapshots"} != nil:

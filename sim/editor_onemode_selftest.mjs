@@ -104,6 +104,12 @@ const H = `
     setting: (v) => __t.click('.seg.clickuse button[data-click="' + v + '"]'),
     on: () => __t.text('.ptab.on'),
     drive: () => !!document.querySelector('.chip[data-id="drive"] .led.on'),
+    item: (t, id) => document.querySelector('#left [data-t="' + t + '"][data-id="' + id + '"]'),
+    pick: (id) => __t.hit(__t.item('gear', id), 'sel'),           // gear selected, in any setting
+    lit: (id) => !!document.querySelector('.pill[data-id="' + id + '"] .dot.lit'),
+    marks: () => ({ sel: document.querySelectorAll('#left .sel').length, rel: document.querySelectorAll('#left .rel').length,
+                    lines: document.querySelectorAll('#lines path').length }),
+    led: (i) => document.querySelector('#left .sw[data-id="' + i + '"] .ring').style.cssText,
   }; 1`;
 
 async function scenario(engine, base) {
@@ -125,6 +131,8 @@ async function scenario(engine, base) {
     // The simulator: its switches' presses counted; its pages, as it says them.
     await ev(`window.__esim = __sims.at(-1); window.__downs = [];
       const d = __esim.switchDown.bind(__esim); __esim.switchDown = (i) => { __downs.push(i + 1); return d(i); };
+      window.__midi = []; const tm = __esim.takeMidi.bind(__esim);
+      __esim.takeMidi = () => { const m = tm(); if (m && m.length) __midi.push(...m); return m; };
       window.__simUps = []; const u = __esim.upload.bind(__esim);
       __esim.upload = (x) => { const t = performance.now(); return u(x).then((r) => { __simUps.push(Math.round(performance.now() - t)); return r; }); }; 1`);
     await sleep(1500);                                          // booted, on its first page
@@ -141,7 +149,7 @@ async function scenario(engine, base) {
     let sw = 2;
     for (const [use, mods, wantPress, wantSel] of CASES) {
       await ev(`__t.setting('${use}')`);
-      await ev(`__t.click('.chip', 'Drive')`);                  // something else selected first
+      await ev(`__t.pick('drive')`);                            // something else selected first
       await sleep(150);
       const n = await ev(`__downs.length`);
       await ev(`__t.sw(${sw}, '${mods}')`);
@@ -160,6 +168,8 @@ async function scenario(engine, base) {
     await ev(H);
     check('the setting is remembered (Edit after a reload)', await ev(`!!document.querySelector('.seg.clickuse button.on[data-click="edit"]') && localStorage.getItem('icapn-click') === 'edit'`));
     await ev(`window.__esim = __sims.at(-1); window.__simUps = []; const u = __esim.upload.bind(__esim);
+      window.__midi = []; const tm = __esim.takeMidi.bind(__esim);
+      __esim.takeMidi = () => { const m = tm(); if (m && m.length) __midi.push(...m); return m; };
       __esim.upload = (x) => { const t = performance.now(); return u(x).then((r) => { __simUps.push(Math.round(performance.now() - t)); return r; }); }; 1`);
     await sleep(1500);
 
@@ -167,14 +177,14 @@ async function scenario(engine, base) {
     const pedalPress = async (i) => { await ev(`__esim.switchDown(${i - 1}); setTimeout(() => __esim.switchUp(${i - 1}), 80); 1`); await sleep(700); };
     for (const [use, follows] of [['edit', true], ['both', true], ['play', false]]) {
       await ev(`__t.setting('${use}')`);
-      await ev(`__t.click('.chip', 'Drive')`);
+      await ev(`__t.pick('drive')`);
       await sleep(150);
       await pedalPress(3);
       const s = await ev(`__t.sel()`);
       check(`${use}: a press on the pedal ${follows ? 'selects its switch' : 'leaves the selection'}`, s.includes('Footswitch 3') === follows, s);
     }
     await ev(`__t.setting('both')`);
-    await ev(`__t.click('.chip', 'Drive')`);
+    await ev(`__t.pick('drive')`);
     await sleep(200);
     await ev(`document.querySelector('.rbody input.in')?.focus(); 1`);
     await pedalPress(4);
@@ -235,6 +245,59 @@ async function scenario(engine, base) {
     await ev(`__t.sw(1)`);
     check('...and plays on from there', await until(`__t.drive() === ${was}`, 3000));
 
+    // Play: the left shows only what's live; a click on a group applies it, on
+    // gear with one on/off part flips it; ⌘ selects; ⌥ applies in any setting.
+    await ev(`__t.setting('both')`);
+    await ev(`__t.pick('drive')`);
+    await sleep(300);
+    const both = await ev(`__t.marks()`);
+    check('Both: the selection, what it\'s related to and the lines show', both.sel === 1 && both.rel > 0 && both.lines > 0, JSON.stringify(both));
+    await b.shot(`${engine}-both`);
+    await ev(`__t.setting('play')`);
+    await sleep(300);
+    const play = await ev(`__t.marks()`);
+    check('Play: only what ⌘-click selected (the panel shows it): nothing related, no lines',
+          play.sel === 1 && play.rel === 0 && play.lines === 0 && !!(await ev(`__t.item('gear', 'drive').classList.contains('sel')`)), JSON.stringify(play));
+    await b.shot(`${engine}-play`);
+    const midi = async (fn) => { const n = await ev(`__midi.length`); await fn(); await sleep(700); return (await ev(`__midi.length`)) > n; };
+    check('Play: nothing lit for a group yet (none is in force)', !(await ev(`__t.lit('solo')`)));
+    const led8 = await ev(`__t.led(8)`);
+    let sent = await midi(() => ev(`__t.hit(__t.item('group', 'solo'))`));
+    check('Play, a click on a group: applied on the pedal (its MIDI, the rig in it, its switch lit)',
+          sent && await until(`__t.lit('solo')`, 3000) && await until(`__t.led(8) !== ${JSON.stringify(led8)}`, 3000),
+          JSON.stringify({ sent, lit: await ev(`__t.lit('solo')`), led: await ev(`__t.led(8)`) }));
+    check('...not selected', /Drive/.test(await ev(`__t.sel()`)) && await ev(`!__t.item('group', 'solo').classList.contains('sel')`), await ev(`__t.sel()`));
+    const drv = await ev(`__t.drive()`);
+    sent = await midi(() => ev(`__t.hit(__t.item('gear', 'drive'))`));
+    check('Play, a click on gear with one on/off part: flipped on the pedal, not selected...',
+          sent && await until(`__t.drive() === ${!drv}`, 3000) && /Drive/.test(await ev(`__t.sel()`)));
+    check('...and the rig out of the group', await until(`!__t.lit('solo')`, 3000));
+    await ev(`__t.pick('boost')`);
+    await sleep(200);
+    sent = await midi(() => ev(`__t.hit(__t.item('gear', 'amp'))`));
+    check('Play, a click on gear with no on/off part: nothing (nothing sent, nothing selected)',
+          !sent && /Boost/.test(await ev(`__t.sel()`)) && !(await ev(`__t.text('.notice')`)), await ev(`__t.sel() + ' / ' + __t.text('.notice')`));
+    sent = await midi(() => ev(`__t.hit(__t.item('group', 'verse'), 'sel')`));
+    check(`Play, ${'⌘'}-click (Ctrl) on a group: selected, not applied`, !sent && /Verse/.test(await ev(`__t.sel()`)) && !(await ev(`__t.lit('verse')`)),
+          await ev(`__t.sel()`));
+    sent = await midi(() => ev(`__t.hit(__t.item('group', 'verse'), 'alt')`));
+    check('Play, ⌥-click (Alt) on a group: applied', sent && await until(`__t.lit('verse')`, 3000));
+    for (const use of ['both', 'edit']) {
+      await ev(`__t.setting('${use}')`);
+      await ev(`__t.pick('boost')`);
+      await sleep(200);
+      sent = await midi(() => ev(`__t.hit(__t.item('group', 'bridge'))`));
+      check(`${use}: a click on a group selects it, applies nothing`, !sent && /Bridge/.test(await ev(`__t.sel()`)) && !(await ev(`__t.lit('bridge')`)),
+            await ev(`__t.sel()`));
+      await ev(`__t.pick('boost')`);
+      await sleep(200);
+      const d0 = await ev(`__t.drive()`);
+      sent = await midi(() => ev(`__t.hit(__t.item('gear', 'drive'), 'alt')`));
+      check(`${use}: ⌥-click (Alt) on gear flips it, the selection stays`, sent && await until(`__t.drive() === ${!d0}`, 3000) && /Boost/.test(await ev(`__t.sel()`)),
+            await ev(`__t.sel()`));
+    }
+    await ev(`__t.setting('play')`);
+
     // A rig that can't run: the pedal carries on with the last that could.
     const sims = await ev(`__sims.length`);
     const nUp = await ev(`__simUps.length`);
@@ -280,6 +343,21 @@ async function touch(base) {
           await ev(`__t.text('.seg.clickuse button.on') + ' ' + matchMedia('(pointer: coarse)').matches`));
     check('...no sideways scrolling', await ev(`document.documentElement.scrollWidth <= innerWidth + 1`),
           await ev(`document.documentElement.scrollWidth + ' > ' + innerWidth`));
+    await sleep(1500);
+    const tap = async (el) => {
+      const r = await ev(`(() => { const r = ${el}.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+      const p = [{ x: r[0], y: r[1] }];
+      await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p });
+      await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    await ev(`__t.item('group', 'solo').scrollIntoView(); 1`);
+    await tap(`__t.item('group', 'solo')`);
+    check('a tap on a group: applied, nothing selected', await until(`__t.lit('solo')`, 4000) && !(await ev(`__t.marks().sel`)),
+          await ev(`__t.sel()`));
+    const drv = await ev(`__t.drive()`);
+    await ev(`__t.item('gear', 'drive').scrollIntoView(); 1`);
+    await tap(`__t.item('gear', 'drive')`);
+    check('a tap on gear: flipped', await until(`__t.drive() === ${!drv}`, 4000));
     await b.shot('touch');
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));
   } finally {

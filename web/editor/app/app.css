@@ -10,6 +10,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Archivo,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
+#left button{-webkit-tap-highlight-color:transparent}  /* a tap plays (Play): no flash like a selection */
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 a{color:var(--accent);text-decoration:none;cursor:pointer}
 a:hover{text-decoration:underline}

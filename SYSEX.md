@@ -70,6 +70,7 @@ Host → device:
 | 27 | MIRROR_TEST | bytes `num5`, frame bytes `num2`, frames a pass | ACK 0 / NAK; MIRROR frames follow |
 | 28 | MIRROR_SUB | 0 off, 1 on, 2 on from a new start; lease seconds `num2` | ACK 0 / NAK; MIRROR frames follow (below) |
 | 29 | PAGE | page `num2` (0-based) | ACK page / NAK 8 (protocol 8) |
+| 2A | DO | what (0 apply a group, 1 flip on/off memory), id (ASCII, 1..64) | ACK 0 / NAK 8 (protocol 9) |
 
 Device → host:
 
@@ -87,14 +88,14 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
 | 17, 20 | live config length `num3`, crc `num5` |
 | 25 | the pedal's unique ID: 8 bytes packed (10). The flash chip's ID; the emulator says "ICAPSIM1", the host engine "ICAPHOST" (its `uniqueId` option) |
 | 35 | firmware version: major, minor, patch |
-| 38 | the rules program format it runs (7) |
+| 38 | the rules program format it runs (11) |
 | 39 | mode: 0 playing, 1 editing |
 | 40 | flags: bit 0 subscribed, 1 a screen locked, 2 the rig edited on the pedal, 3 its menus in use (a rig upload waits: NAK 11), 4 its advanced controls need their program (it says "connect the editor") |
 | 41 | the rig's fingerprint now `num5` |
@@ -200,7 +201,7 @@ what got there:
   editor: "The pedal didn't get that. Check the cable.") rather than carry on
   as if it had.
 - **A command sent again isn't done again.** For the commands that do
-  something (COMMIT, CLEAR, REBOOT, SUBSCRIBE, INPUT, MODE, SHOW, PAGE,
+  something (COMMIT, CLEAR, REBOOT, SUBSCRIBE, INPUT, MODE, SHOW, PAGE, DO,
   SETTINGS_WRITE, SEND_MIDI) the device keeps its last 8 answers; the same `seq` and
   check within 3 s gets the same answer, and nothing else happens (so a press
   whose ACK was lost isn't pressed twice). A new request with an old `seq` (it
@@ -308,6 +309,18 @@ rig's "when anything is touched" steps don't run). The stream says the page
 as ever. NAK 8 for a page the rig doesn't have (or a rig with one page, or no
 program); already there, it's ACKed and nothing changes. An editor that has
 just sent a rig with a new page sends PAGE after that upload's COMMIT.
+
+**DO** (protocol 9) is the editor's Play clicking the rig: what 0 applies the
+group with that id (the document's `groups` key) as an `apply` step does,
+sending everything it lists; what 1 flips the on/off memory with that id
+(`<gear>.<part>`, a toggle) as a step flipping it does: gear that sends sends
+its message and its `send_on` / `send_off`. Either way the memory, the lights,
+the status and the stream follow, as for a step, and it's not a touch. The
+program holds each group's steps by its id (program format 11, `applies`).
+NAK 8 with no program, or an id it doesn't have (a group that couldn't be
+applied, a memory that isn't on/off, or gear a standard control runs: the
+pedal runs that control itself, and the program has no say in it). Like
+every command that does something, sent again it's answered, not done again.
 
 The editor no longer uses MODE editing or SHOW for the selected control (its
 one mode: the pedal always plays, `PEDAL-CONNECT.md`); the firmware keeps

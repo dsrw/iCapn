@@ -416,6 +416,45 @@ suite "the status: pages, groups that show, knob names":
     rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_HOLD)    # hold: edit the delay's mix
     check rt.edit_text.starts_with("Delay Mix ")
 
+  test "the editor's Play: a group applied by its id, gear flipped, as a step does (SysEx DO)":
+    let sp = split(status_doc(), nil)
+    let prog = load(sp.program)
+    check prog.verify == "" and prog.apply_count == 3
+    var by_step = Runtime.init(prog)
+    var by_id = Runtime.init(prog)
+    by_step.switch_event(by_step.control_at(CK_SWITCH, 3), EV_PRESS)   # its step: apply Wet
+    check by_id.apply_group("wet")
+    check by_id.sent == by_step.sent and by_id.sent.len == 1 and by_id.sent[0].number == 20
+    check by_id.state_values == by_step.state_values
+    by_step.switch_event(by_step.control_at(CK_SWITCH, 1), EV_PRESS)   # its step: flip the drive
+    check by_id.toggle_memory("drv.on")
+    check by_id.sent == by_step.sent and by_id.state_values == by_step.state_values
+    check by_id.shown_groups == @["Chorus"]
+    check by_id.toggle_memory("drv.on") and by_id.shown_groups == @["Verse"]
+    check by_id.sent[^1].number == 21 and by_id.sent[^1].value == 0
+    check by_id.apply_group("chorus") and by_id.shown_groups == @["Chorus"]
+    let n = by_id.sent.len
+    check not by_id.apply_group("solo") and not by_id.apply_group("drv")   # none such
+    check not by_id.toggle_memory("dly.mix") and not by_id.toggle_memory("pedal.page") and
+          not by_id.toggle_memory("drv") and not by_id.toggle_memory("chorus")   # not on/off; none such
+    check by_id.sent.len == n
+
+  test "gear a standard switch turns on and off is the pedal's: the editor's Play presses that switch":
+    let doc = parse_file(EvalDir / ".." / ".." / "examples" / "snapshot-groups.json")
+    check doc.standard_switch("reverb", "on") == 4     # only switch 4 touches it: the pedal runs it
+    check doc.standard_switch("ts", "on") == 0         # in the groups: the program's (SysEx DO)
+    check doc.standard_switch("reverb", "nope") == 0 and doc.standard_switch("amp", "option") == 0
+
+  test "a group with nothing in it is applied doing nothing; one that can't be is left out":
+    var doc = status_doc()
+    doc["groups"]["empty"] = %*{"name": "Empty", "sets": {}}
+    doc["groups"]["broken"] = %*{"name": "Broken", "sets": {"amp": {"on": true}}}   # no such gear
+    let prog = load(split(doc, nil).program)
+    check prog.verify == "" and prog.apply_count == 4
+    var rt = Runtime.init(prog)
+    check rt.apply_group("empty") and rt.sent.len == 0
+    check not rt.apply_group("broken")
+
   test "no pages, no shown groups, no knobs: no status block":
     let doc = %*{"icapn": 1, "gear": {"drv": {"channel": 1, "toggles": [{"id": "on", "cc": 21}]}},
                  "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},

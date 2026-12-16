@@ -13,6 +13,8 @@
 //   await link.setMode('editing')  inputs reported, not acted on ('playing': as ever)
 //   await link.showScreen({ screen: 'control', kind: 'switch', index: 0 })   locked
 //   await link.setPage(1)          to its second page (protocol 8; NAK 8: no such page)
+//   await link.applyGroup('solo')  apply a group, as a step does (protocol 9; NAK 8: no such group)
+//   await link.toggleGear('drive.on')   flip an on/off memory, as a step does (protocol 9)
 //   await link.press(0); await link.release(0); link.turn(-2); link.push(true); link.move(0, 0.5)
 //   await link.readSettings() / writeSettings({ brightness: 40 })
 //   await link.upload({ program, config })
@@ -26,6 +28,7 @@ export const CMD = {
   HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
   READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
   SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27, MIRROR_SUB: 0x28, PAGE: 0x29,
+  DO: 0x2a,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
 };
 export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_FIRMWARE = 4;
@@ -120,6 +123,7 @@ export function uploadFrames(target, item, seq = 0, size = CHUNK) {
 
 const hex = (n, w) => n.toString(16).padStart(w, '0');
 const ascii = (b) => String.fromCharCode(...b);
+const idBytes = (s) => [...String(s)].map((c) => c.charCodeAt(0) & 0x7f);
 
 // INFO's body (SYSEX.md "Who's there"). A pedal on an older protocol (4: no
 // build id, the rig's id at 51) still says who it is, and `firmware.build` is
@@ -399,6 +403,9 @@ export class PedalLink {
   // To page k (0-based), as the editor's page tabs do (protocol 8). Rejects
   // (NAK 8) for a page the rig doesn't have, or a rig with one page.
   setPage(k) { return this.command(CMD.PAGE, num(k, 2)); }
+  // DO (protocol 9): what 0 applies a group, 1 flips an on/off memory; by id.
+  applyGroup(id) { return this.command(CMD.DO, [0, ...idBytes(id)]); }
+  toggleGear(memory) { return this.command(CMD.DO, [1, ...idBytes(memory)]); }
 
   // Show a screen and lock the pedal to it: screen 'home', 'setup', 'controls'
   // (the list), 'control' (with kind 'switch', 'encoder', 'push' or

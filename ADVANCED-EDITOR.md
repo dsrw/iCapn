@@ -39,7 +39,7 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 ## Layout
 
 - **Header:** pedal name, the click setting (Play | Both | Edit: what a click
-  on a switch does, "The pedal" below), Connect. There's no Edit/Play mode:
+  on a switch, a group or gear does, "The pedal" below), Connect. There's no Edit/Play mode:
   the pedal is always live. Pages are tabs under the pedal.
 - **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
   and the groups as boxes, snapshots groups holding their effects, groups and
@@ -355,6 +355,17 @@ its screen and lights the gear's chips. **Built.**
   selected; a context menu). While gear is being picked for a step, or a
   group's gear chosen, a click that selects goes to that, as on the left.
   The keys 1–0 press the switches.
+- **In Play, the left shows only what's live:** lit switches, gear's state
+  (LEDs, options, knobs), the groups the rig is in, the screen. What's related
+  to the selection and the lines to it don't show (they do in Both and Edit);
+  what a ⌘-click selected is still marked, while the panel shows it. A click
+  on a **group** applies it on the pedal, and on **gear** with one on/off part
+  turns that on or off, exactly as a step would (its MIDI, the memory, the
+  lights, the log; SysEx DO, `SYSEX.md`). Gear with no on/off part, or
+  several, does nothing (which one?). Gear a standard footswitch runs is the
+  pedal's own, so that switch is pressed instead. ⌘-click selects either; in
+  Both and Edit a click selects as ever, and ⌥-click (Alt) applies or flips,
+  in every setting. A tap on a touch screen is a click.
 - **The expression pedals** are always playable (the slider, a jack's
   switch); their names select them (as the setting says). **The encoder**:
   scrolling over it, or over the pedal's screen, turns it; a click selects it

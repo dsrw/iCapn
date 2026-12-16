@@ -500,6 +500,17 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     let k = int(get_num(b, 0, 2))
     if not self.rules_on or not self.rules.rt.set_page(k): return nak(sq, SE_TARGET)
     ack(sq, k)
+  of CMD_DO:
+    # The editor's Play: a click on a group applies it, on gear flips it, as
+    # a step would (NAK 8: the program has no such group or on/off memory).
+    # Not a touch either.
+    if b.len < 2 or b.len > 1 + DoIdMax or b[0] > DO_TOGGLE: return nak(sq, SE_FRAME)
+    var id = new_string(b.len - 1)
+    for k in 1 ..< b.len: id[k - 1] = char(b[k])
+    let done = self.rules_on and (if b[0] == DO_APPLY: self.rules.rt.apply_group(id)
+                                  else: self.rules.rt.toggle_memory(id))
+    if not done: return nak(sq, SE_TARGET)
+    ack(sq, 0)
   of CMD_MIRROR_TEST:
     # Stream N bytes back, at the lowest priority (sysex/mirror_test). N = 0 stops one.
     if b.len < 8: return nak(sq, SE_FRAME)

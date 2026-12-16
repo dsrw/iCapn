@@ -229,9 +229,12 @@ proc write_blob(c: Config, o: var BlobSink) =
 
 proc config_blob*(c: Config): string =
   ## The config as the pedal stores and sends it.
+  var n = BlobSink.init(keep = false)
+  write_blob(c, n)
   var o = BlobSink.init(keep = true)
-  write_blob(c, o)
-  move o.data
+  o.data = new_string_of_cap(n.len)   # its size first: grown as it's made, a 16 KB
+  write_blob(c, o)                    # one would be copied as it went, and could
+  move o.data                         # take half as much again (the heap is small)
 
 proc blob_size_crc*(c: Config): tuple[len: int, crc: uint32] =
   ## `config_blob(c)`'s length and CRC-32, without making it (INFO).

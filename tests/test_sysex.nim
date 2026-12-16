@@ -643,3 +643,54 @@ suite "sysex uploads on core0 (host HAL)":
     check app.rules.rt.page == 1
     app.send_all(@[page_frame(0)])
     check app.replies()[0].cmd == CMD_ACK and app.rules.rt.page == 0
+
+  test "DO: the editor's Play applies a group and flips gear, as a step would (protocol 9)":
+    discard app_rules_reset()
+    var app = IoApp.init(STD10, default_config())
+    let do_frame = proc (what: uint8, id: string, sq = -1): seq[uint8] =
+      var b = @[what]
+      for ch in id: b.add uint8(ord(ch))
+      connect_frame(CMD_DO, b, sq)
+    let sent = proc (app: var IoApp): seq[seq[uint8]] =
+      ## The MIDI it sent (not SysEx: the replies stay), once (it goes out
+      ## more than one way).
+      for _ in 0 .. 3: discard app.tick()
+      for m in app.hal.midi_out:
+        if m.len > 0 and m[0] != 0xF0 and m notin result: result.add m
+    app.send_all(@[do_frame(DO_APPLY, "chorus")])
+    var f = app.replies()[0]
+    check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_TARGET))   # no program
+    let (prog, cfg) = status_upload()
+    app.send_all(host_frames(TARGET_RULES, prog))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    discard app.replies()
+    check app.status_line(app.hal.ticks_ms).text == "Main\nVerse"
+    app.send_all(@[do_frame(DO_APPLY, "chorus")])              # the drive on: its CC, the status
+    var got = app.sent()
+    check app.replies()[0].cmd == CMD_ACK
+    check got == @[@[0xB0'u8, 21, 127]]
+    check app.status_line(app.hal.ticks_ms).text == "Main\nChorus"
+    app.send_all(@[do_frame(DO_APPLY, "chorus")])              # applied again: sent again (gear drifts)
+    check app.sent() == @[@[0xB0'u8, 21, 127]]
+    discard app.replies()
+    let flip = do_frame(DO_TOGGLE, "drv.on", 77)
+    app.send_all(@[flip])                                      # flipped: off, as a step would
+    got = app.sent()
+    f = app.replies()[0]
+    check f.cmd == CMD_ACK and got == @[@[0xB0'u8, 21, 0]]
+    check app.status_line(app.hal.ticks_ms).text == "Main\nVerse"
+    app.send_all(@[flip])                                      # sent again (its ACK lost): not done again
+    check app.sent().len == 0 and app.replies()[0].cmd == CMD_ACK
+    check app.status_line(app.hal.ticks_ms).text == "Main\nVerse"
+    app.send_all(@[do_frame(DO_TOGGLE, "drv.on")])             # a new one: on
+    check app.sent() == @[@[0xB0'u8, 21, 127]]
+    discard app.replies()
+    for (what, id) in [(DO_APPLY, "bridge"), (DO_TOGGLE, "drv.nope"), (DO_TOGGLE, "dly.mix"),
+                       (DO_APPLY, "drv.on")]:
+      app.send_all(@[do_frame(what, id)])                      # no such group; no such, or not on/off
+      f = app.replies()[0]
+      check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_TARGET))
+    app.send_all(@[connect_frame(CMD_DO, @[2'u8, 0x61])])      # what 2: not a thing
+    check app.replies()[0].body[0] == uint8(ord(SE_FRAME))
+    app.send_all(@[connect_frame(CMD_DO, @[DO_APPLY])])        # no id
+    check app.replies()[0].body[0] == uint8(ord(SE_FRAME))

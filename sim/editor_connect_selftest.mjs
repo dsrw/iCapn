@@ -198,6 +198,21 @@ async function scenario(engine, base) {
     await ev(`[...document.querySelectorAll('.ptab')].find((e) => /Main/.test(e.textContent)).click(); 1`);
     check('...and back to the first from here', await until(`${lastPage} === 0`, 5000));
 
+    // Play: a click on a group applies it on the pedal, on gear flips it (SysEx DO).
+    await ev(`__t.click('.seg.clickuse button', 'Play')`);
+    const selBefore = await ev(`__t.text('.crumbs b')`);
+    const midiOut = `__ev.filter((e) => e.type === 'midi').length`;
+    let m0 = await ev(midiOut);
+    await ev(`document.querySelector('#left .pill[data-id="solo"]').click(); 1`);
+    check('Play: a group clicked is applied on the pedal (its MIDI comes back, the rig is in it)',
+          await until(`${midiOut} > ${m0} && !!document.querySelector('.pill[data-id="solo"] .dot.lit')`, 5000));
+    const drv = await ev(`!!document.querySelector('.chip[data-id="drive"] .led.on')`);
+    m0 = await ev(midiOut);
+    await ev(`document.querySelector('#left .chip[data-id="drive"]').click(); 1`);
+    check('...gear clicked: flipped on it', await until(`${midiOut} > ${m0} && !!document.querySelector('.chip[data-id="drive"] .led.on') === ${!drv}`, 5000));
+    check('...nothing selected by either', (await ev(`__t.text('.crumbs b')`)) === selBefore, await ev(`__t.text('.crumbs b')`));
+    await ev(`__t.click('.seg.clickuse button', 'Both')`);
+
     // The pedal's own settings, at the top of Pedal settings, from its board.
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     const rows = await until(`__t.text('.rbody h4').includes('On this pedal') && __t.text('.rbody .field')`);

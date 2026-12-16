@@ -42,7 +42,8 @@ Expressions are pure (side-effect free). Genuine computation is quarantined in t
   "start":    [ /* optional: actions run once at power-on (not on an upload) */ ],
   "touched":  [ /* optional: actions run when anything is touched, before what it does */ ],
   "power_changed": [ /* optional: actions run when the pedal goes onto or off power (USB) */ ],
-  "timers":   [ /* optional: {"id", "do": [action...]}: steps an `after` without `do` runs */ ]
+  "timers":   [ /* optional: {"id", "do": [action...]}: steps an `after` without `do` runs */ ],
+  "applies":  [ /* optional: {"id", "do": [action...]}: a v1 group's steps, run by its id (SysEx DO) */ ]
 }
 ```
 

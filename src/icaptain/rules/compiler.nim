@@ -952,6 +952,14 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   let start_code = c.chandler(tree{"start"}, "start")
   let touched_code = c.chandler(tree{"touched"}, "touched")
   let power_code = c.chandler(tree{"power_changed"}, "power_changed")
+  # Each group's steps, by its id: what the editor's Play runs on a click (SysEx DO).
+  var apply_recs: seq[int]
+  let applies = tree{"applies"}.get_elems
+  if applies.len > 0:
+    apply_recs.add applies.len
+    for a in applies:
+      let id = a["id"].get_str
+      apply_recs.add [c.intern(id), c.chandler(a{"do"}, "applies/" & id)]
   var params: seq[array[ParamWords, int]]
   for ci, ct in tree["controls"].elems:
     c.track.owner = ci
@@ -1053,6 +1061,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   let params_off = place(param_recs)
   let lists_off = place(lists)
   let status_off = if status_recs.len > 0: place(status_recs) else: 0
+  let applies_off = if apply_recs.len > 0: place(apply_recs) else: 0
   let code_off = place(c.code)
   let strings_off = off
   # list indices -> word offsets
@@ -1069,7 +1078,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words.add state_recs; words.add binding_recs; words.add group_recs
   words.add scene_recs; words.add snap_recs; words.add control_recs
   words.add inbound_recs; words.add param_recs
-  words.add lists; words.add status_recs; words.add c.code
+  words.add lists; words.add status_recs; words.add apply_recs; words.add c.code
   words.add c.strings.len
   for s in c.strings:
     words.add s.len
@@ -1105,6 +1114,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_START] = start_code
   words[H_TOUCHED] = touched_code
   words[H_POWER] = power_code
+  words[H_APPLIES] = applies_off
   var bytes = new_seq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)

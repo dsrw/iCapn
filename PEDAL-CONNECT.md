@@ -27,8 +27,9 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
 - `sim/editor_onemode_selftest.mjs` runs the same one mode on the editor's own
   simulator: each click setting and modifier, a press on the simulator
   selecting its switch, the tabs and the simulator's page, Undo keeping
-  what's been played, a rig that can't run leaving the last one running, and a
-  touch screen starting in Play.
+  what's been played, a rig that can't run leaving the last one running, Play
+  showing only what's live and its clicks (and taps) applying groups and
+  flipping gear, and a touch screen starting in Play.
 
 ## What it should do
 
@@ -42,6 +43,8 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
   (Both, Edit), unless something's being typed, picked or chosen. Only the
   switches. The pedal acts on it as ever.
 - **Its page** is the editor's: the tabs follow it, and a tab moves it (PAGE).
+- **Groups and gear, in Play:** a click applies a group on it, or turns gear
+  with one on/off part on or off, as a step would (DO).
 - **Settings** apply to the pedal: the rig's (palette, screen) as part of the
   rig, the pedal's own (brightness, wireless, MIDI thru) to both sides when
   changed while connected.
@@ -404,6 +407,13 @@ setting.
   have yet (just added) is refused; after the upload that brings it
   (`page_in_step`, after every upload) the editor sends it again. A pedal not
   yet synced (another rig on it) is left on its page.
+- **Play on the rig.** With the click setting at Play (or ⌥-click in any),
+  a group clicked is applied on the pedal and gear with one on/off part
+  flipped (DO, `link.applyGroup` / `link.toggleGear`, the simulator's too),
+  as a step would. Gear a standard switch turns on and off isn't the
+  program's (the pedal runs that switch by itself), so that switch is pressed
+  instead (`document.standard_switch`). Refused (a group just added, not on
+  the pedal yet; one that can't be applied), it says so.
 - **The pedal's own settings** head Pedal settings while one is connected, and
   only then: the rows are what its board has (`pedal_setting_rows`: a radio's
   only with a radio, DIN thru only with DIN, the battery's only with a
