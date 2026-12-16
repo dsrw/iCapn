@@ -81,13 +81,18 @@ Two layers (see memory `icaptain-binding-layers`):
   (`csource/build/icaptain_{a,b}.bin`), and a slot record saying A runs (`SYSEX-DFU.md`,
   `dfu/layout.nim`). The first time, and whenever the editor can't (a pedal that doesn't
   answer, or flashed before the bootloader), by hand: 1200-baud touch on
-  `/dev/cu.usbmodem2301`, then `picotool load -x csource/build/icaptain.uf2` (or BOOTSEL and
+  the pedal's serial port (`ls /dev/cu.usbmodem*`; e.g. `usbmodem24301`, the number follows the
+  USB socket), then `picotool load -x csource/build/icaptain.uf2` (or BOOTSEL and
   copy it onto RPI-RP2); that starts over in slot A and keeps the rig and settings. After
   that, the editor updates the pedal to the firmware it carries (the same uf2, embedded in
   `sim.bundle.js`): its Connect offers it when the pedal's build id differs
   (`PEDAL-CONNECT.md`). `node sim/dfu_selftest.mjs` runs updates end to end on the emulator
   with `flashWrites` (nemu's flash erase/program and watchdog restart, off by default so the
-  benches match stock rp2040js); the host engine and stock rp2040js can't update.
+  benches match stock rp2040js), including an update from the previous protocol's firmware
+  (`build/old-firmware.uf2`, built by `sim/old_firmware.sh [rev]`); the host engine and stock
+  rp2040js can't update. `build/icapn-upload icap info` asks a real pedal what it runs (the
+  port is a MIDI name, not a `/dev` path). Node tools end with `exitWhenIdle`
+  (`sim/exit-when-idle.mjs`), never `process.exit()`: node 24 can deadlock in it.
 
 ## Design notes (moved from the old README)
 
