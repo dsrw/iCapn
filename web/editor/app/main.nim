@@ -29,7 +29,7 @@ const
     ("band-rig", "Band rig: three pages", static_read("../../../dsl/examples/band-rig.json")),
     ("demo-pedal", "Helix demo", static_read("../../../dsl/examples/demo-pedal.json")),
     ("snapshot-groups", "Songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
-    ("loop-modes", "Loop modes: if and depending", static_read("../../../dsl/examples/loop-modes.json"))]
+    ("loop-modes", "Loop modes: if and else if", static_read("../../../dsl/examples/loop-modes.json"))]
   PedalOffKey = "icapn-pedal-off"   ## "1": Disconnect was pressed, so loading doesn't connect
   OwnPressMs = 1000.0
     ## A switch the editor pressed (a click, a key) streams back as a press:
@@ -2534,7 +2534,7 @@ proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard:
 
 proc step_kinds(kind: string, depth: int): seq[(string, string)] =
   for (v, t) in StepKinds:
-    if v == kind or v notin ["if", "match"] or depth < MaxDepth: result.add (v, t)
+    if v == kind or v != "if" or depth < MaxDepth: result.add (v, t)
 
 proc steps_changed(d, c: JsonNode, fresh = false, was = true) =
   ## After a step changed: the light follows (`was`: it followed the first
@@ -2552,17 +2552,25 @@ type StepList = object
   ## Steps being edited: a control's (its slot, and its list: "press",
   ## "release", "doubletap", "held:<n>"), or one of the rig's own (`root`:
   ## "start", "touched", "timer:<id>", "hears:<n>"); `path` goes into a
-  ## step's branch (an If's "then", a Depending step's option), step by step.
+  ## step's branch (an If's "then" or "else"), step by step; `depth`: how
+  ## many Ifs deep, an Else if no deeper than its If.
   s: Slot
   evn: string
   root: string
   path: seq[(int, string)]
+  depth: int
 
 proc ctl_steps(s: Slot, evn = "press"): StepList = StepList(s: s, evn: evn)
 
 proc child(at: StepList, k: int, key: string): StepList =
   result = at
   result.path.add (k, key)
+  inc result.depth
+
+proc hop(at: StepList, k: int): StepList =
+  ## An If's Else, holding its Else if: no deeper.
+  result = at
+  result.path.add (k, "else")
 
 proc path_key(at: StepList): string =
   for (k, key) in at.path: result &= "/" & $k & "." & key
@@ -2578,7 +2586,7 @@ proc read_nested(xs: JsonNode, path: seq[(int, string)]): JsonNode =
   for (k, key) in path:
     if result == nil or result.kind != JArray or k >= result.len: return nil
     let a = result[k]
-    result = if key.starts_with("case:"): a{"cases"}{key[5 .. ^1]} else: a{key}
+    result = a{key}
 
 proc doc_steps_of(root: string): StepList = StepList(root: root, evn: root)
 
@@ -2797,9 +2805,43 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
 proc steps_editor(at: StepList, owner: string): VNode
 
 proc branch_block(at: StepList, k: int, a: JsonNode, key, owner: string): VNode =
-  buildHtml(tdiv(class = "branch")):
+  build_html(tdiv(class = "branch")):
     tdiv(class = "bname"): text doc.branch_name(a, key)
     steps_editor(at.child(k, key), owner)
+
+proc elif_block(at: StepList, k, n: int, here: StepList, x: JsonNode, owner: string, switch_own: bool): VNode =
+  ## An If's n-th Else if (`here`: the Else holding it): its condition, ✕, its steps.
+  let key = owner & ":" & at.evn & at.path_key & ":" & $k & ":elif" & $n
+  build_html(tdiv(class = "branch elif")):
+    tdiv(class = "bname"):
+      text "Else if"
+      cond_editor(key, x{"cond"}, "Else if " & $(n + 1), proc (f: proc (d, x: JsonNode): JsonNode) =
+        edit_steps(here, proc (d, xs: JsonNode) = xs[0]["cond"] = f(d, xs[0]{"cond"})), switch_own)
+      button(class = "x", title = "Take this Else if out"):
+        text "✕"
+        proc onclick(ev: Event, v: VNode) =
+          picking = nil
+          edit_steps(at, proc (d, xs: JsonNode) = xs[k].remove_else_if(n))
+    steps_editor(here.child(0, "then"), owner)
+
+proc if_branches(at: StepList, k: int, a: JsonNode, owner: string, switch_own: bool): VNode =
+  ## An If's Then, each Else if, "+ Else if", and its Otherwise.
+  var links: seq[StepList]                # the Else holding each Else if
+  var link = at
+  var lk = k
+  for _ in a.elifs:
+    link = link.hop(lk)
+    lk = 0
+    links.add link
+  let chain = a.elifs
+  build_html(tdiv(class = "branches")):
+    branch_block(at, k, a, "then", owner)
+    for n, x in chain: elif_block(at, k, n, links[n], x, owner, switch_own)
+    tdiv:
+      button_to("+ Else if", proc () =
+        picking = nil
+        edit_steps(at, proc (d, xs: JsonNode) = xs[k].add_else_if), "btn small")
+    branch_block(link, lk, a.last_link, "else", owner)
 
 proc step_grip(at: StepList, k, n: int, key: string): VNode =
   ## Drag it to move the step; click for Move up / Move down; ↑ ↓ when focused.
@@ -2969,7 +3011,7 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
     if kind == "":
       span(class = "hint"): text "A step the editor doesn't show yet (" & a{"op"}.get_str("?") & ")"
     else:
-      choice(kind, step_kinds(kind, at.path.len), "Step " & $(k + 1), proc (v: string) =
+      choice(kind, step_kinds(kind, at.depth), "Step " & $(k + 1), proc (v: string) =
         picking = nil
         let own = doc.own_channel(at.root)
         edit_steps(at, proc (d, xs: JsonNode) =
@@ -2978,11 +3020,6 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
       of "if":
         cond_editor(key, a{"cond"}, prompt, proc (f: proc (d, x: JsonNode): JsonNode) =
           upd(proc (d, x: JsonNode) = x["cond"] = f(d, x{"cond"})), switch_own)
-      of "match":
-        let (mg, mp) = a.match_subject
-        part_picker(key, prompt, w_options, mg, mp,
-          proc (id: string) = upd(proc (d, x: JsonNode) = d.set_step_target(x, id)),
-          proc (v: string) = upd(proc (d, x: JsonNode) = d.set_step_part(x, v)))
       of "apply", "clear":
         let named = a{"group"} != nil and a["group"].kind == JObject
         choice(if named: "named" else: "fixed", @[("fixed", "a group"), ("named", "the group a list names")],
@@ -3054,15 +3091,7 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
       msgs_editor(a["midi"], prompt & ": message", proc (f: proc (ms: JsonNode)) =
         upd(proc (d, x: JsonNode) = f(x["midi"])))
     if kind == "if":
-      tdiv(class = "branches"):
-        branch_block(at, k, a, "then", owner)
-        branch_block(at, k, a, "else", owner)
-    elif kind == "match":
-      let keys = doc.match_keys(a)
-      tdiv(class = "branches"):
-        if keys.len == 0: hint("Pick gear with options (or the Pedal's page or lists): each option gets its own steps.")
-        for (x, _) in keys: branch_block(at, k, a, "case:" & x, owner)
-        if a{"else"} != nil: branch_block(at, k, a, "else", owner)
+      if_branches(at, k, a, owner, switch_own)
 
 proc steps_editor(at: StepList, owner: string): VNode =
   let c = if at.root != "": nil else: doc.control(at.s, cur_page())
@@ -4021,7 +4050,7 @@ proc pedal_panel(): VNode =
   buildHtml(tdiv(class = "form")):
     tdiv(class = "kind"): text "Gear"
     tdiv(class = "title"): text PedalName
-    hint("The pedal itself, as gear: steps set its page and brightness, and If, Depending on, lights and groups read them as they read any gear's.")
+    hint("The pedal itself, as gear: steps set its page and brightness, and If, lights and groups read them as they read any gear's.")
     h4: text "Built in"
     table(class = "t"):
       tr:
@@ -4044,9 +4073,9 @@ proc pedal_panel(): VNode =
           th: text "States"
           th()
         for c in stated: states_row(c)
-      hint("Each is a list the switch steps through: steps, If, Depending on, lights and groups read and set it as they do any list. Its states are edited on the switch.")
+      hint("Each is a list the switch steps through: steps, If, lights and groups read and set it as they do any list. Its states are edited on the switch.")
     h4: text "Memories"
-    hint("What the rig's steps keep for themselves: steps set them, If and Depending on check them, a light or a group can follow them. The pedal sends nothing for them.")
+    hint("What the rig's steps keep for themselves: steps set them, If checks them, a light or a group can follow them. The pedal sends nothing for them.")
     if own(Toggles).len > 0:
       h4: text "Yes or no"
       table(class = "t"):

@@ -22,7 +22,7 @@ that set gear. v1 makes the document say what the editor says, so that:
 
 **What stays.** The rules language: event handlers (`press`, `release`,
 `hold`, `doubletap`, `change`, `rotate`, `click`), ordered action lists, `if`,
-`match`, timers, snapshots, reactive `color` / `label` / `blink`, the
+timers, snapshots, reactive `color` / `label` / `blink`, the
 execution rules (v0.2 §5), and the no-loops guarantee. v1 changes what actions
 and expressions refer to, not how they run.
 
@@ -167,7 +167,7 @@ name and needs none.
 - **Steps that run steps** (an option's `do`, a toggle's `do_on` /
   `do_off`, a page's `do`) can't loop: an option whose steps choose
   another whose steps choose the first again is refused, as is a toggle
-  whose steps turn it on again, through any If or Depending on branch (a
+  whose steps turn it on again, through any If's branch (a
   loop a condition happens to stop is still refused); a timer's or
   `after`'s steps run later on their own, so they're no loop. On the pedal a
   chain of steps running steps stops 8 deep, and after 256 in one event.
@@ -242,7 +242,7 @@ scene or snapshot.
 Gear `pedal`, the **Pedal**, is always there: it needn't be in `gear`, it has
 no channel, `follows`, actions or messages, and nothing deletes it. Its parts
 are named like any gear's (`{"gear": "pedal", "part": ...}`), and work
-wherever gear's do: steps, conditions, Depending on, lights, values and
+wherever gear's do: steps, conditions, lights, values and
 groups.
 
 **Built in** (never written in the document; their ids are the Pedal's):
@@ -314,7 +314,7 @@ has the names (the pedal says "Reverb on").
   chosen steps, and a group it names. The switch's press steps through them
   as any list's: `{"op": "next", "gear": "pedal", "part": "sw5"}` (round to
   the first); momentary, `press` picks the second and `release` the first.
-  Anything can read and set it as it does any list (If, Depending on, a
+  Anything can read and set it as it does any list (If, a
   light, a group, another switch's steps), and a state's steps run however
   it's chosen. The first state is where it starts. A switch with states and
   no `light` is lit in its current state's colour. Two states that turn one
@@ -503,7 +503,13 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `light` | `{"op":"light","switch":n,"colour":c,"level":l}` | show colour `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
 | `clear_lights` | `{"op":"clear_lights","switch":n}` | switch `n` back to its own light; without `switch`, every switch |
 | `start` / `stop` | `{"op":"start","timer":id}` | start (or restart) one of the document's `timers`, at its `ms` (`"ms"` overrides); `stop` stops it |
-| `if`, `match`, `after`, `cancel`, `store`, `recall` | as v0.2 | |
+| `if` | `{"op":"if","cond":expr,"then":[...],"else":[...]}` | as v0.2. An `else` holding one `if` and nothing else is an **Else if** (the editor's): `{"op":"if","cond":{"eq":[{"option":"amp","part":"ch"},"clean"]},"then":[...],"else":[{"op":"if","cond":{"eq":[{"option":"amp","part":"ch"},"lead"]},"then":[...],"else":[...]}]}`; the last one's `else` is the chain's Otherwise |
+| `after`, `cancel`, `store`, `recall` | as v0.2 | |
+
+`match` (Depending on: a list of steps per option) is gone (2026-12-17): an
+If with an Else if per option does it, and lowering refuses it (the editor
+and a merge rewrite a stored one so, `parts.upgrade`). A chain of Ifs on one
+list's options compiles no bigger than the `match` did.
 
 The document's `start` steps run once when the pedal powers on (not when a
 rig is uploaded: that keeps the rig as it is), after its parts take their
@@ -660,7 +666,7 @@ it's used again.) A device named like one of the reserved ids gets `_gear` after
 | send_on_press | same, an action (with `release` if asked) |
 | choose | the group becomes gear with options (a PC each, or `turns_on` the member); `pick` on press; light when that option is current |
 | cycle | gear with options (one CC with a value each, or each option its own message); `next` on press; light `by` option with each step's colour and label |
-| looper | gear `looper` with options empty / recording / playing / overdubbing / stopped and an action per message (with `release` if the device wants one); press is a `match` on `{"option": "looper"}` that picks the next option and `trigger`s its message; light `by` option |
+| looper | gear `looper` with options empty / recording / playing / overdubbing / stopped and an action per message (with `release` if the device wants one); press is an If with an Else if per option of `{"option": "looper"}` (`eq`), each picking the next option and `trigger`ing its message; light `by` option |
 | state_machine | the same shape as the looper, from the transitions |
 | set_value | `pick` on that gear (stop, clear); `"send": false` plus a `trigger` when its message isn't the option's own, or there's none |
 | scene_switch | one group per scene; the selector is a list on the Pedal (which scene); press toggles `apply` / `clear` of the chosen group |
@@ -674,10 +680,11 @@ it's used again.) A device named like one of the reserved ids gets `_gear` after
 
 Only `scene_switch`'s selector needs a memory. Everything else is gear and
 groups, so it opens in the editor. `toggle_with_override`, the looper and the
-state machine need conditions (`if` / `match`). The editor shows them as If
-and Depending steps: an If checks one condition (gear on or off, an option, a
-group, a page), a Depending step has a list per option of one gear, nested
-two deep; a light can be lit while one condition holds.
+state machine need conditions (`if`, with Else ifs). The editor shows them as
+If steps: an If checks one condition (gear on or off, an option, a group, a
+page), with any number of Else ifs, each its own condition, then an
+Otherwise; nested two deep (an Else if is no deeper than its If); a light
+can be lit while one condition holds.
 
 ## 10. Decisions
 

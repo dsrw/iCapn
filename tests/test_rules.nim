@@ -582,8 +582,8 @@ suite "the status: pages, groups that show, knob names":
           "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}}]}
       if extra != nil: result["controls"].add extra
     check split(doc_of(nil), nil).advanced.len == 0
-    let reads = %*{"kind": "switch", "index": 2, "on": {"press": [{"op": "match", "value": {"option": "pedal", "part": "sw1"},
-                                                                    "cases": {"on": [{"op": "light", "switch": 3, "colour": 1}]}}]}}
+    let reads = %*{"kind": "switch", "index": 2, "on": {"press": [{"op": "if", "cond": {"eq": [{"option": "pedal", "part": "sw1"}, "on"]},
+                                                                    "then": [{"op": "light", "switch": 3, "colour": 1}]}]}}
     check split(doc_of(reads), nil).advanced == @["switch 1", "switch 2"]
     var more = doc_of(nil)
     more["controls"][0]["states"][1]["do"].add %*{"op": "turn", "gear": "g", "part": "on", "on": true}

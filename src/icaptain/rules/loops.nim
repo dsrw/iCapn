@@ -6,7 +6,7 @@
 ##
 ## Each value a part can be given is a node: a list's option ("amp/option=lead"),
 ## a toggle on or off ("drive/on=on"). A node's edges are what its own steps
-## give a value to. Branches of If and Depending
+## give a value to. Branches of If
 ## steps all count (a loop a condition happens to stop is still refused);
 ## steps after a delay (`after`, timers) don't, since they run on their own
 ## later, not inside the steps that started them.
@@ -82,9 +82,6 @@ proc step_nodes*(doc: JsonNode, steps: JsonNode, into: var seq[Node]) =
       for id in ids: doc.group_nodes(id, a["op"].get_str == "clear", into)
     of "if":
       doc.step_nodes(a{"then"}, into)
-      doc.step_nodes(a{"else"}, into)
-    of "match":
-      for _, xs in a{"cases"}.get_fields: doc.step_nodes(xs, into)
       doc.step_nodes(a{"else"}, into)
     else: discard                       # (after, timers: later, on their own)
 

@@ -448,11 +448,7 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     if a{"else"} != nil: x["else"] = l.lower_actions(a["else"])
     result.add x
   of "match":
-    var cases = new_jobject()
-    for k, v in a["cases"].pairs: cases[k] = l.lower_actions(v)
-    var x = %*{"op": "match", "value": l.lower_expr(a["value"]), "cases": cases}
-    if a{"else"} != nil: x["else"] = l.lower_actions(a["else"])
-    result.add x
+    fail(where & ": Depending on (`match`) is gone: an If with an Else if per option does it")
   of "after":
     var x = a.copy
     x["do"] = l.lower_actions(a["do"])

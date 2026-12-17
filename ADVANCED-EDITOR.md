@@ -175,8 +175,8 @@ the thing, to what uses it. **Built** (`app/lines.nim` draws, `links` in
 - **When pressed / released / held / double-tapped / it hears MIDI / switch N
   changes:** each a list of steps written as sentences ("Flip **Reverb**",
   "Apply scene **chosen on Switch 5**, amp too"). Bold words are pickers of
-  things that exist; "+ new memory…" makes one in place. `if`/otherwise,
-  "depending on…" and "after a delay" are indented cards with their own
+  things that exist; "+ new memory…" makes one in place. `if`/else
+  if/otherwise and "after a delay" are indented cards with their own
   "+ step". Steps drag to reorder; order matters (a step sees the ones before
   it).
 - **How it looks:** a table, "While [condition] → light, label, blink", with an
@@ -252,7 +252,15 @@ ordinary steps, which can then be seen and edited like any others.
   - in a switch's own lists, "it's been held at least" (the hold time, or a
     time of its own: the `{"held"}` condition, timer-based).
 
-  Depending on takes a list, gear's or the Pedal's (its page among them).
+  **If** has Then, any number of **Else if**s (each its own condition, ✕
+  to take it out; "+ Else if" adds one before the Otherwise) and Otherwise
+  (2026-12-17; Depending on, a list of steps per option, went: an Else if
+  per option does it). An Else if is stored as the only step of its If's
+  `else`, so an Otherwise holding nothing but an If shows as an Else if (it
+  runs the same). Else ifs don't count toward the two-deep nesting. An
+  unfinished Else if (no condition picked, or what it checks gone) is a
+  problem, "Step 1, Else if 2 has no gear picked.", and is left out of
+  what the pedal gets (what's after it in the chain stays).
 - **The Pedal** (SCHEMA-V1 §4) is the pedal itself as gear: always first in
   the rig, with a dashed outline, never deleted, no channel, MIDI, Follows or
   actions. Its panel lists its built-in parts (the page, with two pages or
@@ -351,7 +359,7 @@ and its light again; other states' second state's steps become the press's.
   States and Momentary too, without colours.
 - The Pedal's panel lists **Switches with states** (the list, its states,
   "open" to the switch). Anything reads and sets them as it does any list:
-  Pick, Next, If, Depending on, lights, groups.
+  Pick, Next, If, lights, groups.
 - **Apply group** and **Clear group** take "a group" or "the group a list
   names" (a list, typically a switch's states, whose options name groups).
   The owner's case: switch 5 is Clear / Orange / Blue, Orange and Blue naming
