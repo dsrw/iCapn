@@ -387,7 +387,7 @@ suite "the status: pages, groups that show, knob names":
        "pages": [{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}],
        "controls": [
          {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}},
-         {"kind": "switch", "index": 2, "on": {"press": [{"op": "page", "to": "next"}]}},
+         {"kind": "switch", "index": 2, "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]}},
          {"kind": "switch", "index": 3, "label": "WET", "on": {"press": [{"op": "apply", "group": "wet"}]},
           "edit_knobs": [{"gear": "dly", "part": "mix"}]}]}
 
@@ -1055,11 +1055,11 @@ suite "documents":
     check back["gear"]["fx"] == doc["gear"]["fx"]                # found, not made
     check back["controls"][0]["on"] == doc["controls"][0]["on"] and back["controls"][1]["on"] == doc["controls"][1]["on"]
 
-  test "a switch on a Memory is advanced: the pedal's own records send":
+  test "a switch on the Pedal's memory is advanced: the pedal's own records send":
     let doc = %*{"icapn": 1, "name": "Rig",
-      "gear": {"mem": {"name": "Memory", "toggles": [{"id": "armed"}]}},
-      "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "mem", "part": "armed"}]},
-                    "light": {"when": {"on": "mem", "part": "armed"}, "colour": 3}}]}
+      "gear": {"pedal": {"toggles": [{"id": "armed"}]}},
+      "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "pedal", "part": "armed"}]},
+                    "light": {"when": {"on": "pedal", "part": "armed"}, "colour": 3}}]}
     check split(doc, base_controls()).advanced == @["switch 1"]
 
   test "the encoder's and a pedal's ranges: the knob's own unless they say; they go and come back":
@@ -1102,7 +1102,7 @@ suite "documents":
     try:
       discard lower(old)
       check false
-    except LowerError as e: check "old document" in e.msg
+    except LowerError as e: check OldFormat in e.msg
     check old_keys(%*{"icapn": 1, "state": []}) != ""
     check old_keys(%*{"icapn": 1, "controls": [{"on": {"press": [{"op": "set", "target": "x", "value": 1}]}}]}) != ""
     check old_keys(%*{"icapn": 1, "controls": [{"light": {"when": {"on": "drive"}}}]}) != ""
@@ -1473,13 +1473,13 @@ suite "events, lights and timers":
 
   test "touched runs on a press, a turn, a click and a pedal moving, before the control's own":
     var d = base()
-    d["gear"]["mem"] = %*{"knobs": [{"id": "n", "min": 0, "max": 100}]}
-    d["touched"] = %*[{"op": "knob", "gear": "mem", "part": "n", "value": {"add": [{"knob": "mem", "part": "n"}, 1]}}]
+    d["gear"]["pedal"] = %*{"knobs": [{"id": "n", "min": 0, "max": 100}]}
+    d["touched"] = %*[{"op": "knob", "gear": "pedal", "part": "n", "value": {"add": [{"knob": "pedal", "part": "n"}, 1]}}]
     d["controls"][1]["on"] = %*{"rotate": [], "press": []}
     d["controls"][2]["on"] = %*{"change": [{"op": "knob", "gear": "drive", "part": "x", "value": 1}]}
     d["gear"]["drive"]["knobs"] = %*[{"id": "x", "cc": 40}]
     var (rt, syms, bytes) = runtime_of(d)
-    let n = syms.states.find("mem.n")
+    let n = syms.states.find("pedal.n")
     let sw = rt.control_at(CK_SWITCH, 1)
     rt.switch_event(sw, EV_PRESS)
     check rt.value(n) == 1
@@ -1515,37 +1515,37 @@ suite "events, lights and timers":
     rt.inbound(IE_NOTE, 9, 60, 1)              # a control's handler for any note
     check rt.value(syms.states.find("n")) == 560
 
-  test "a Memory's list takes another's value by its name":
+  test "the Pedal's list takes another's value by its name":
     var d = base()
-    d["gear"]["mem"] = %*{"lists": [{"id": "was", "options": [{"id": "lead"}, {"id": "clean"}, {"id": "crunch"}],
+    d["gear"]["pedal"] = %*{"lists": [{"id": "was", "options": [{"id": "lead"}, {"id": "clean"}, {"id": "crunch"}],
                                                      "start": "clean"}]}
-    d["controls"][0]["on"] = %*{"press": [{"op": "pick", "gear": "mem", "part": "was", "option": {"option": "amp", "part": "option"}},
+    d["controls"][0]["on"] = %*{"press": [{"op": "pick", "gear": "pedal", "part": "was", "option": {"option": "amp", "part": "option"}},
                                           {"op": "pick", "gear": "amp", "part": "option", "option": "lead"}],
-                                "release": [{"op": "pick", "gear": "amp", "part": "option", "option": {"option": "mem", "part": "was"}}]}
+                                "release": [{"op": "pick", "gear": "amp", "part": "option", "option": {"option": "pedal", "part": "was"}}]}
     var (rt, syms, bytes) = runtime_of(d)
     let sw = rt.control_at(CK_SWITCH, 1)
     rt.switch_event(sw, EV_PRESS)
-    check syms.enum_values[syms.states.find("mem.was")][rt.value(syms.states.find("mem.was"))] == "clean"
+    check syms.enum_values[syms.states.find("pedal.was")][rt.value(syms.states.find("pedal.was"))] == "clean"
     check syms.enum_values[syms.states.find("amp.option")][rt.value(syms.states.find("amp.option"))] == "lead"
     rt.switch_event(sw, EV_RELEASE)
     check syms.enum_values[syms.states.find("amp.option")][rt.value(syms.states.find("amp.option"))] == "clean"
     check rt.sent[^1].kind == MK_PC and rt.sent[^1].number == 0
     discard bytes
 
-  test "a group can set a Memory's parts; it matches while they're so":
+  test "a group can set the Pedal's parts; it matches while they're so":
     var d = base()
-    d["gear"]["mem"] = %*{"lists": [{"id": "song", "options": [{"id": "a"}, {"id": "b"}]}],
+    d["gear"]["pedal"] = %*{"lists": [{"id": "song", "options": [{"id": "a"}, {"id": "b"}]}],
                           "toggles": [{"id": "flag"}]}
-    d["groups"] = %*{"b": {"sets": {"mem": {"song": "b", "flag": true}, "drive": {"on": true}}}}
+    d["groups"] = %*{"b": {"sets": {"pedal": {"song": "b", "flag": true}, "drive": {"on": true}}}}
     d["controls"][0]["on"] = %*{"press": [{"op": "apply", "group": "b"}], "release": [{"op": "clear", "group": "b"}]}
     d["controls"][0]["light"] = %*{"when": {"group": "b"}, "colour": 1}
     var (rt, syms, bytes) = runtime_of(d)
     let sw = rt.control_at(CK_SWITCH, 1)
     rt.switch_event(sw, EV_PRESS)
-    check rt.value(syms.states.find("mem.song")) == 1 and rt.value(syms.states.find("mem.flag")) == 1
+    check rt.value(syms.states.find("pedal.song")) == 1 and rt.value(syms.states.find("pedal.flag")) == 1
     check look_level(rt.led(sw).color) == FullLevel
     rt.switch_event(sw, EV_RELEASE)
-    check rt.value(syms.states.find("mem.flag")) == 0 and rt.value(syms.states.find("drive.on")) == 0
+    check rt.value(syms.states.find("pedal.flag")) == 0 and rt.value(syms.states.find("drive.on")) == 0
     check look_level(rt.led(sw).color) < FullLevel
     discard bytes
 
@@ -1568,11 +1568,11 @@ suite "events, lights and timers":
 
   test "a standard pedal's move is a touch past the deadband, and its first reading isn't":
     var d = base()
-    d["gear"]["mem"] = %*{"knobs": [{"id": "n", "min": 0, "max": 100}]}
-    d["touched"] = %*[{"op": "knob", "gear": "mem", "part": "n", "value": {"add": [{"knob": "mem", "part": "n"}, 1]}}]
+    d["gear"]["pedal"] = %*{"knobs": [{"id": "n", "min": 0, "max": 100}]}
+    d["touched"] = %*[{"op": "knob", "gear": "pedal", "part": "n", "value": {"add": [{"knob": "pedal", "part": "n"}, 1]}}]
     let (bytes, syms) = compile(lower(d))
     var pl = Player.init(load(bytes), 10, 2)
-    let n = syms.states.find("mem.n")
+    let n = syms.states.find("pedal.n")
     pl.pedal_touched(1, 50)
     check pl.rt.value(n) == 0
     pl.pedal_touched(1, 51)
@@ -1596,3 +1596,152 @@ suite "events, lights and timers":
     rt.advance_to(5000)
     check rt.sent.len == 1                     # the second never came
     discard (syms, bytes)
+
+suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
+  proc runtime_of(doc: JsonNode): (Runtime, Symbols) =
+    let (bytes, syms) = compile(lower(doc))
+    var buf = bytes
+    var rt = Runtime.init(load(buf))
+    check rt.prog.verify == ""
+    (rt, syms)
+
+  proc paged(): JsonNode =
+    %*{"icapn": 1, "gear": {"drive": {"channel": 1, "toggles": [{"id": "on", "cc": 30}]}},
+       "pages": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}, {"id": "c", "name": "C"}],
+       "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]}},
+                    {"kind": "switch", "index": 2, "on": {"press": [{"op": "prev", "gear": "pedal", "part": "page"}]}},
+                    {"kind": "switch", "index": 3, "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "c"}]},
+                     "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "c"]}, "colour": 2}}]}
+
+  proc page_of(rt: Runtime, syms: Symbols): string =
+    let s = syms.states.find("pedal.page")
+    syms.enum_values[s][rt.value(s)]
+
+  test "the page is a list: pick, next and prev (wrapping), read as an option":
+    var (rt, syms) = runtime_of(paged())
+    check rt.page_of(syms) == "a"
+    let sw3 = rt.control_at(CK_SWITCH, 3)
+    check look_level(rt.led(sw3).color) < FullLevel
+    rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)       # prev from the first: the last
+    check rt.page_of(syms) == "c" and look_level(rt.led(sw3).color) == FullLevel
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)       # next from the last: the first
+    check rt.page_of(syms) == "a"
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.page_of(syms) == "b"
+    rt.switch_event(sw3, EV_PRESS)
+    check rt.page_of(syms) == "c"
+
+  test "a group sets the page, and matches while it's on it; a list takes the page as a value":
+    var d = paged()
+    d["gear"]["pedal"] = %*{"lists": [{"id": "was", "options": [{"id": "a"}, {"id": "b"}, {"id": "c"}]}]}
+    d["groups"] = %*{"to_b": {"sets": {"pedal": {"page": "b"}, "drive": {"on": true}}}}
+    d["controls"][0]["on"] = %*{"press": [{"op": "pick", "gear": "pedal", "part": "was", "option": {"option": "pedal", "part": "page"}},
+                                          {"op": "apply", "group": "to_b"}],
+                                "release": [{"op": "pick", "gear": "pedal", "part": "page", "option": {"option": "pedal", "part": "was"}}]}
+    d["controls"][0]["light"] = %*{"when": {"group": "to_b"}, "colour": 1}
+    var (rt, syms) = runtime_of(d)
+    let sw = rt.control_at(CK_SWITCH, 1)
+    rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_PRESS)       # on c
+    rt.switch_event(sw, EV_PRESS)
+    check rt.page_of(syms) == "b" and rt.value(syms.states.find("drive.on")) == 1
+    let was = syms.states.find("pedal.was")
+    check syms.enum_values[was][rt.value(was)] == "c"
+    check look_level(rt.led(sw).color) == FullLevel
+    rt.switch_event(sw, EV_RELEASE)                              # back where it was
+    check rt.page_of(syms) == "c"
+    check look_level(rt.led(sw).color) < FullLevel
+
+  test "the brightness is a knob, for now; the battery and power are read":
+    var d = paged()
+    d["gear"]["pedal"] = %*{"knobs": [{"id": "before", "min": -1, "max": 100, "start": -1}]}
+    d["controls"][0]["on"] = %*{"press": [
+      {"op": "knob", "gear": "pedal", "part": "before", "value": {"knob": "pedal", "part": "brightness"}},
+      {"op": "if", "cond": {"on": "pedal", "part": "power"},
+       "then": [{"op": "knob", "gear": "pedal", "part": "brightness", "value": {"knob": "pedal", "part": "battery"}}],
+       "else": [{"op": "knob", "gear": "pedal", "part": "brightness", "value": 0}]}]}
+    d["controls"][1]["on"] = %*{"press": [
+      {"op": "if", "cond": {"on": "pedal", "part": "has_battery"},
+       "then": [{"op": "knob", "gear": "pedal", "part": "brightness", "value": 30}]}]}
+    var (rt, syms) = runtime_of(d)
+    rt.battery = 60
+    rt.power = true
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.value(syms.states.find("pedal.before")) == 100 and rt.brightness == 60 and rt.brightness_set == 60
+    rt.power_changed(false)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.value(syms.states.find("pedal.before")) == 60 and rt.brightness == 0
+    rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)
+    check rt.brightness == 0                                     # no battery: nothing
+    rt.has_battery = true
+    rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)
+    check rt.brightness == 30
+
+  test "a group sets the brightness; nothing sets the battery, power or a battery":
+    var d = paged()
+    d["groups"] = %*{"dim": {"sets": {"pedal": {"brightness": 20}}}}
+    d["controls"][0]["on"] = %*{"press": [{"op": "apply", "group": "dim"}]}
+    var (rt, _) = runtime_of(d)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.brightness == 20
+    for step in [%*{"op": "knob", "gear": "pedal", "part": "battery", "value": 5},
+                 %*{"op": "turn", "gear": "pedal", "part": "power", "on": true},
+                 %*{"op": "toggle", "gear": "pedal", "part": "has_battery"}]:
+      d = paged()
+      d["controls"][0]["on"] = %*{"press": [step]}
+      try:
+        discard lower(d)
+        check false
+      except LowerError as e: check "only read" in e.msg
+    for sets in [%*{"pedal": {"battery": 50}}, %*{"pedal": {"power": true}}]:
+      d = paged()
+      d["groups"] = %*{"g": {"sets": sets}}
+      try:
+        discard lower(d)
+        check false
+      except LowerError as e: check "only read" in e.msg
+
+  test "the page is only there with two pages or more":
+    var d = paged()
+    d["pages"] = %*[{"id": "a", "name": "A"}]
+    for c in d["controls"]:
+      if c.has_key("light"): c.delete "light"
+    try:
+      discard lower(d)
+      check false
+    except LowerError as e: check "two pages" in e.msg
+
+  test "every gear but the Pedal has a channel; the Pedal's own send nothing and aren't its built-in ones":
+    var d = paged()
+    d["gear"]["flags"] = %*{"toggles": [{"id": "armed"}]}         # a Memory, as it was
+    check old_keys(d) != ""
+    expect LowerError: discard lower(d)
+    for bad in [%*{"channel": 1, "toggles": [{"id": "armed"}]},
+                %*{"toggles": [{"id": "armed", "cc": 20}]},
+                %*{"knobs": [{"id": "n", "cc": 20}]},
+                %*{"actions": [{"id": "go", "send": [{"cc": 1}]}]},
+                %*{"follows": true},
+                %*{"lists": [{"id": "page", "options": [{"id": "a"}]}]},
+                %*{"knobs": [{"id": "brightness"}]}]:
+      d = paged()
+      d["gear"]["pedal"] = bad
+      expect LowerError: discard lower(d)
+    d = paged()
+    d["gear"]["pedal"] = %*{"toggles": [{"id": "armed"}], "knobs": [{"id": "n", "min": -500, "max": 500}]}
+    let t = lower(d)
+    var ids: seq[string]
+    for s in t["state"]: ids.add s["id"].get_str
+    check "pedal.armed" in ids and "pedal.n" in ids and "pedal.page" in ids
+    check "pedal.brightness" notin ids and "pedal.power" notin ids
+
+  test "the old forms are refused as an older format":
+    for n in [%*{"op": "page", "to": "next"}, %*{"op": "set", "pedal": "brightness", "value": 0},
+              %*{"op": "if", "cond": {"pedal": "power"}, "then": []},
+              %*{"op": "if", "cond": {"on_page": "a"}, "then": []},
+              %*{"op": "match", "value": {"page": true}, "cases": {}}]:
+      var d = paged()
+      d["controls"][0]["on"] = %*{"press": [n]}
+      check old_keys(d) != ""
+      try:
+        discard lower(d)
+        check false
+      except LowerError as e: check OldFormat in e.msg

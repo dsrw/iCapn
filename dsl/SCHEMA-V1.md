@@ -39,7 +39,7 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
 {
   "icapn": 1,
   "name": "My rig",
-  "gear":     { /* id -> gear: everything the pedal talks to, and Memories (§2, §4) */ },
+  "gear":     { /* id -> gear: everything the pedal talks to (§2), and the Pedal's memories (§4) */ },
   "groups":   { /* id -> group: settings applied together (§3) */ },
   "pages":    [ /* {"id", "name"}: sets of switches the pedal steps through (§5a) */ ],
   "controls": [ /* switches, the encoder and its push, expression pedals (§5) */ ],
@@ -93,7 +93,8 @@ the editor shows; renaming never changes an id.
 ## 2. Gear
 
 Anything the pedal sends MIDI to. What it can do decides how the editor draws
-it; there are no gear kinds. Everything is optional except `channel`.
+it; there are no gear kinds. Everything is optional except `channel` (the
+pedal itself is gear too, the Pedal, with no channel: §4).
 
 A gear's abilities are its **parts**, in four lists: `toggles` (on and off),
 `lists` (one of several options), `knobs` (a number) and `actions` (messages,
@@ -106,7 +107,7 @@ name and needs none.
 ```jsonc
 "helix": {
   "name": "Helix",
-  "channel": 1,                      // 1..16; messages below use it unless they say otherwise (none: a Memory, §4)
+  "channel": 1,                      // 1..16; messages below use it unless they say otherwise
   "follows": false,                  // true: what the gear sends back updates the pedal's memory of it
   "toggles": [ { "id": "on", "cc": 23, "on": 127, "off": 0 },
                { "id": "delay", "name": "Delay", "cc": 24, "start": true } ],
@@ -169,8 +170,8 @@ A message inside gear is `{"cc": n, "value": v}`, `{"pc": n}`,
 `{"note": n, "velocity": v}` or `{"note_off": n}`; `"channel": c` overrides the
 gear's channel for that one message.
 
-Gear ids the pedal's own memories start with are taken: `pedal`, `doc`,
-`sw1`..`sw10`, `exp1`, `exp2`, `enc`, `push`.
+Gear ids the pedal's own memories start with are taken: `doc`, `sw1`..`sw10`,
+`exp1`, `exp2`, `enc`, `push`; `pedal` is the Pedal's (§4).
 
 ## 3. Groups
 
@@ -207,36 +208,54 @@ scene or snapshot.
   (every listed toggle, option and knob is as the group says; actions don't
   count). A group's switch is lit from that; no memory of its own.
 
-## 4. Memory: gear that sends nothing
+## 4. The Pedal: the pedal itself as gear
 
-Kept for logic the rig can't hold: a mode selector, which song you're on, a
-modifier flag, a counter. A **Memory** is gear with no `channel`: it has
-toggles (yes or no), lists (one of a list) and knobs (a number), and no
-messages, `follows` or actions. It sends nothing, and is never standard
-(`split` leaves a control using it to the program: the pedal's own records
-need a channel). Memories about one gear can instead be parts with no
-message on that gear (§2); a Memory holds what belongs to the whole rig.
+Gear `pedal`, the **Pedal**, is always there: it needn't be in `gear`, it has
+no channel, `follows`, actions or messages, and nothing deletes it. Its parts
+are named like any gear's (`{"gear": "pedal", "part": ...}`), and work
+wherever gear's do: steps, conditions, Depending on, lights, values and
+groups.
+
+**Built in** (never written in the document; their ids are the Pedal's):
+
+| part | kind | what it is |
+|---|---|---|
+| `page` | list | the page the pedal is on, its options the document's `pages` (§5a); only with two pages or more |
+| `brightness` | knob, 0..100 | the brightness the pedal shows, for now (§6a) |
+| `battery` | knob, 0..100, read only | its battery's charge (100 with no battery) |
+| `power` | toggle, read only | on power (USB), or a pedal with no battery |
+| `has_battery` | toggle, read only | it has a battery |
+
+Steps and groups set the page (`pick`, and `next` / `prev`, which wrap) and
+the brightness (`knob`); nothing sets the read-only ones: a step or a group
+that tries is refused.
+
+**Memories**: logic the rig can't hold (a mode selector, which song you're
+on, a modifier flag, a counter) goes on the Pedal as parts of its own:
+toggles (yes or no), lists (one of a list) and knobs (a number). They send
+nothing, and are never standard (`split` leaves a control using one to the
+program: the pedal's own records need a channel). Their ids can't be the
+built-in ones'. Memories about one gear can instead be parts with no message
+on that gear (§2); the Pedal holds what belongs to the whole rig.
 
 ```jsonc
-"song": { "name": "Song",
-          "lists": [ { "id": "option", "start": "verse",
-                       "options": [ { "id": "intro", "name": "Intro" }, { "id": "verse", "name": "Verse" } ] } ],
-          "toggles": [ { "id": "solo", "name": "Solo" } ],
-          "knobs": [ { "id": "step", "name": "Step", "min": 0, "max": 9 } ] }
+"pedal": { "lists": [ { "id": "song", "name": "Song", "start": "verse",
+                        "options": [ { "id": "intro", "name": "Intro" }, { "id": "verse", "name": "Verse" } ] } ],
+           "toggles": [ { "id": "solo", "name": "Solo" } ],
+           "knobs": [ { "id": "step", "name": "Step", "min": 0, "max": 9 } ] }
 ```
 
-Its parts work wherever gear's do: steps (`toggle`, `turn`, `pick`, `next` /
-`prev`, `knob`), conditions, Depending on, lights and groups. A number (a
-Memory's knob, or any knob with no CC) may range over -32767..32767 and
-starts at its `start`, else its `min`; it can't be on a relative encoder or
-among a switch's `edit_knobs`.
-Setting a list from another list's value (a gear's option, the page) goes by
-the option's id; one the list doesn't have is ignored.
+A number (the Pedal's knob, or any knob with no CC) may range over
+-32767..32767 and starts at its `start`, else its `min`; it can't be on a
+relative encoder or among a switch's `edit_knobs`. Setting a list from
+another list's value (a gear's option, the page) goes by the option's id;
+one the list doesn't have is ignored.
 
-Memories are gear (rather than a list of their own) so a document has one
-way to name a remembered thing, `{gear, part}`, and the editor one way to
-pick it. The pipeline's `expand()` puts memories it needs into one Memory,
-`memories` (§9).
+Every other gear has a channel. The pedal is gear (rather than special
+forms for its page, brightness and power, and a separate kind of gear for
+memories) so a document has one way to name a value, `{gear, part}`, and one
+way to set or read it, and the editor one way to pick it. The pipeline's
+`expand()` puts memories it needs on the Pedal (§9).
 
 ## 5. Controls
 
@@ -276,7 +295,7 @@ has the names (the pedal says "Reverb on").
     at the rig's unlit brightness.
   - `{"while": "down", "colour": n, ...}`: the same, lit while pressed.
   - `{"by": {"option": "looper", "part": "mode"}, "colours": {"recording": s, ...}, "labels": {...}, "else": s}`:
-    one colour (and label) per option of a gear's list (a Memory's too). An option's colour can
+    one colour (and label) per option of a gear's list (the Pedal's too: its page). An option's colour can
     instead be `{"when": expr, "colour": n, ...}`: lit while `expr` holds
     (switch 10 of `examples/loop-modes.json`: lit while the current mode's
     set is on). Options it doesn't list are `else` (dark when left out).
@@ -293,7 +312,8 @@ has the names (the pedal says "Reverb on").
     knob's `start`, else the middle of the range rounding up, while unknown).
     With `"relative": true` each turn is sent as a relative CC instead (1 up,
     127 down; two's complement), from wherever the gear's knob is: no range,
-    the pedal remembers nothing, and a Memory's number can't be turned so;
+    the pedal remembers nothing, and the Pedal's numbers can't be turned so
+    (nor its brightness: that's the encoder's own `"brightness"`);
   - `"page"`: the next or previous page, stopping at the ends;
   - `"scroll"` (the MIDI log) or `"brightness"`: the pedal's own uses.
 
@@ -306,7 +326,7 @@ has the names (the pedal says "Reverb on").
   `release`, momentary) instead; that sets the pedal's exp mode to toggle or
   momentary.
 - **`edit_knobs`** on a switch: `[{"gear": "delay", "part": "mix"}, ...]`, up
-  to 3 (gear's knobs, not a Memory's numbers): holding the switch edits those knobs (v0.2 `params`). Two switches
+  to 3 (gear's knobs, not the Pedal's numbers): holding the switch edits those knobs (v0.2 `params`). Two switches
   then step the selected knob down and up, and with two or three knobs one
   switch each picks one; tapping the held switch, or 10 s without input,
   finishes. Which switches is the board's (FIRMWARE-CHANGES 32,
@@ -325,7 +345,7 @@ otherwise:
 | switch, disabled | no handlers and no light |
 | expression | `change` moves one knob with the position (over any `range`), or a switch toggling or holding a toggle that is a CC sending 127 / 0 and nothing else |
 | encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob (absolute or relative); its push does nothing, or toggles or holds gear as an expression pedal's switch does |
-| anything on a page, on a Memory, anything else | advanced |
+| anything on a page, on the Pedal, anything else | advanced |
 
 Standard is decided per part: two switches toggling two toggles of one gear
 are both standard.
@@ -377,22 +397,23 @@ label, else "CC n"), and the record's
 "controls": [
   { "kind": "switch", "index": 1, "page": "main", "on": { "press": [ { "op": "toggle", "gear": "drive" } ] } },
   { "kind": "switch", "index": 1, "page": "fx",   "on": { "press": [ { "op": "toggle", "gear": "delay" } ] } },
-  { "kind": "switch", "index": 10, "on": { "press": [ { "op": "page", "to": "next" } ] }, "light": 8 }
+  { "kind": "switch", "index": 10, "on": { "press": [ { "op": "next", "gear": "pedal", "part": "page" } ] }, "light": 8 }
 ]
 ```
 
 - A slot (switch 1, the encoder, exp 1) is either one control with no `page`,
   the same on every page, or one control per page that has it (a page
   without one leaves the slot dark and inert there).
-- The pedal starts on the first page. `{"op": "page", "to": "next" | "prev" | id}`
-  changes it (`next` / `prev` wrap); the encoder's `"turn": "page"` steps and
-  stops at the ends (the pedal's own encoder use, so the encoder stays
-  standard). `{"on_page": id}` is true on that page. The pedal's status shows
-  the page by its `name`, else its id.
+- The pedal starts on the first page. The page is the Pedal's list `page`
+  (§4): `pick` goes to one, `next` / `prev` step through them (wrapping);
+  the encoder's `"turn": "page"` steps and stops at the ends (the pedal's
+  own encoder use, so the encoder stays standard).
+  `{"eq": [{"option": "pedal", "part": "page"}, id]}` is true on that page.
+  The pedal's status shows the page by its `name`, else its id.
 - A press that changes the page still gets its own `release` (a `trigger`'s
   release goes out, whatever page is showing by then).
-- With fewer than two pages `page` actions do nothing and `page` on a control
-  is ignored.
+- With fewer than two pages the Pedal has no `page` (a step or a read naming
+  it is refused) and `page` on a control is ignored.
 - Pages don't change MIDI or gear; they only change what the controls do.
   Every paged control is advanced (the encoder's `"turn": "page"` isn't paged).
 - Making a switch the same on every page drops the pages' own controls for
@@ -405,17 +426,14 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 
 | op | form | meaning |
 |---|---|---|
-| `turn` | `{"op":"turn","gear":g,"part":t,"on":expr}` | a toggle on or off (sends it; a Memory's: yes or no) |
+| `turn` | `{"op":"turn","gear":g,"part":t,"on":expr}` | a toggle on or off (sends it; the Pedal's: yes or no) |
 | `toggle` | `{"op":"toggle","gear":g,"part":t}` | a toggle flips |
-| `pick` | `{"op":"pick","gear":g,"part":l,"option":expr}` | choose a list's option (sends it; `turns_on` follows). The option may come from a value: another list's (`{"option": g2, "part": l2}`), or the page (`{"page": true}`). `"send": false`: the pedal only remembers it (a reset that mustn't reach the rig, or gear that changed by itself) |
-| `next` / `prev` | `{"op":"next","gear":g,"part":l}` | the list's next / previous option, wrapping |
-| `knob` | `{"op":"knob","gear":g,"part":k,"value":expr}` | set a knob (sends it; a Memory's number: remembered), clamped to its range. The value from anything: a number, `{"knob": g, "part": k}`, `{"input": "number"}`, `{"pedal": "battery"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"knob": g, "part": k}, 1]}` to step |
+| `pick` | `{"op":"pick","gear":g,"part":l,"option":expr}` | choose a list's option (sends it; `turns_on` follows; the Pedal's `page`: go to that page). The option may come from a value: another list's (`{"option": g2, "part": l2}`, the page's too). `"send": false`: the pedal only remembers it (a reset that mustn't reach the rig, or gear that changed by itself) |
+| `next` / `prev` | `{"op":"next","gear":g,"part":l}` | the list's next / previous option, wrapping (the Pedal's `page`: the next or previous page) |
+| `knob` | `{"op":"knob","gear":g,"part":k,"value":expr}` | set a knob (sends it; the Pedal's number: remembered; its `brightness`: shown, for now, §6a), clamped to its range. The value from anything: a number, `{"knob": g, "part": k}` (`{"knob": "pedal", "part": "battery"}` too), `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"knob": g, "part": k}, 1]}` to step |
 | `trigger` | `{"op":"trigger","gear":g,"part":a}` | an action's `send`; its `release` when the control is let go (only if this press did it) |
 | `apply` / `clear` | `{"op":"apply","group":id}` | §3 |
 | `cycle` | `{"op":"cycle","groups":[id,...]}` | apply the next group in the list each time (its place is kept per control) |
-| `page` | `{"op":"page","to":"next"\|"prev"\|id}` | §5a |
-| `set` the brightness | `{"op":"set","pedal":"brightness","value":expr}` | the brightness the pedal shows (0..100, its LEDs and screen; 0 is dark), for now (§6a) |
-| `page` | `{"op":"page","to":{"option":g,"part":l}}` | also a page from a list's value (a Memory's list holding page ids) |
 | `light` | `{"op":"light","switch":n,"colour":c,"level":l}` | show colour `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
 | `clear_lights` | `{"op":"clear_lights","switch":n}` | switch `n` back to its own light; without `switch`, every switch |
 | `start` / `stop` | `{"op":"start","timer":id}` | start (or restart) one of the document's `timers`, at its `ms` (`"ms"` overrides); `stop` stops it |
@@ -429,8 +447,9 @@ anything else runs in the program.
 | `send` | `{"op":"send","midi":{...,"channel":c}}` | a raw message. Kept for the compiler's own use and internal tests; `expand()` and the editor never write it |
 
 Gone: `effect`, `select`, `apply_scene`, `clear_scene`, `set_switch` (the
-compiler bridges to standard switches itself), `script`, and memories as
-`target` / `get` (a Memory's parts are gear's, §4).
+compiler bridges to standard switches itself), `script`, memories as
+`target` / `get` (they're the Pedal's parts, §4), and `page` and `set` (the
+page and the brightness are the Pedal's: `pick` / `next` / `prev`, `knob`).
 
 ## 6a. Rig events, timers and lights
 
@@ -450,17 +469,17 @@ compiler bridges to standard switches itself), `script`, and memories as
 - `timers`: each runs its steps once, `ms` after a `start`; a `start` while
   it runs restarts it, and steps that start their own timer repeat it.
 - `power_changed`: the pedal went onto power (USB) or off it, onto its
-  battery; its steps read which with `{"pedal": "power"}`. Not at power-on
+  battery; its steps read which with `{"on": "pedal", "part": "power"}`. Not at power-on
   and not for a rig that arrives (each starts knowing the state). A pedal
   finds its battery a few seconds after it starts, so one started
   unplugged sees the change then.
-- The pedal's brightness a step sets (`{"op": "set", "pedal": "brightness"}`)
-  is for now: it isn't saved, isn't a change to the rig, and an editor
-  isn't told of it as a setting. The pedal's own brightness changing (the
-  encoder, its setup menu, an editor), another such step, or the rig
-  replaced ends it; a restart forgets it. `{"pedal": "brightness"}` reads
-  what it shows now. At 0 the switches are dark and so is the screen (its
-  backlight goes out below 40).
+- The pedal's brightness a step (`knob` on the Pedal's `brightness`) or a
+  group sets is for now: it isn't saved, isn't a change to the rig, and an
+  editor isn't told of it as a setting. The pedal's own brightness changing
+  (the encoder, its setup menu, an editor), another such step, or the rig
+  replaced ends it; a restart forgets it. `{"knob": "pedal", "part":
+  "brightness"}` reads what it shows now. At 0 the switches are dark and so
+  is the screen (its backlight goes out below 40).
 - Lights a step sets (`light`): `switch` and `level` are numbers or from a
   value (`{"scale": [{"input": "number"}, 1, 10]}`), the colour a palette
   number, `"off"`, or `{"palette": x}`: palette colour x from a value,
@@ -472,7 +491,8 @@ compiler bridges to standard switches itself), `script`, and memories as
 
 v0.2's (literals, `ctl`, `input`, comparisons, logic, `add`/`sub`,
 `scale` (`[x, lo, hi]`: 0..127 over lo..hi, rounded), `cond`, `match`,
-`concat`, `timer`), plus gear's parts (a Memory's alike):
+`concat`, `timer`), plus gear's parts (the Pedal's alike: its page, power,
+battery, brightness and memories, §4):
 
 | node | yields |
 |---|---|
@@ -480,17 +500,13 @@ v0.2's (literals, `ctl`, `input`, comparisons, logic, `add`/`sub`,
 | `{"option": g, "part": l}` | the list's current option id (for `match` and `eq`) |
 | `{"knob": g, "part": k}` | its last value; gear's is -1 while unknown |
 | `{"group": id}` | bool: the rig matches the group |
-| `{"on_page": id}` | bool: that page is showing (§5a) |
-| `{"page": true}` | the page showing (for `match`; two pages or more) |
 | `{"held": ms}` | bool, in a switch's own steps: held at least `ms` (`true`: the rig's `hold_ms`) |
 | `{"palette": x}` | a colour, where colours go: palette colour `x`, wrapping round |
-| `{"pedal": "power"}` | bool: on power (USB), or a pedal with no battery |
-| `{"pedal": "battery"}` | its battery's charge, 0..100 (100 with no battery) |
-| `{"pedal": "has_battery"}` | bool: it has a battery |
-| `{"pedal": "brightness"}` | the brightness it shows now, 0..100 |
 
 Gone: `{"group": id, "prop": "active"}` (use `{"option": g}`), `{"switch": n}`
-(the bridge; gear state replaces it).
+(the bridge; gear state replaces it), and the pedal's own values as
+`{"pedal": ...}`, `{"on_page": id}` and `{"page": true}` (they're the
+Pedal's parts, §4).
 
 Snapshots (`store` / `recall`) list `"gear": [ids]`; recalling gear turns
 each toggle on or off as a `turn` does (its CC and its own messages); options
@@ -516,7 +532,7 @@ program format and the runtime don't change:
   apply it on the pedal (SysEx DO; one that can't be lowered is left out);
 - `trigger` with a `release` sets a hidden flag, and the control's `release`
   handler sends the release only if it's set;
-- pages are an enum memory `pedal.page`; a slot with a control per page is one
+- pages are an enum memory `pedal.page` (the Pedal's `page`); a slot with a control per page is one
   v0.2 control whose handlers, colour and label `match` on it, and whose
   `release` matches on `<id>.pressed_on`, the page its press happened on;
 - the encoder's `turn` becomes a `rotate` handler, its `press` a `click`
@@ -527,8 +543,9 @@ program format and the runtime don't change:
   every knob write is clamped to the knob's range;
 - the document's `start` is the tree's `start`, the program's start hook;
   `touched`, `power_changed` and `timers` are the tree's (`start` / `stop`
-  are `after` without `do` / `cancel`); setting the pedal's brightness is
-  `set_brightness`;
+  are `after` without `do` / `cancel`); setting the Pedal's brightness is
+  `set_brightness`, and reading its brightness, battery and power is v0.2's
+  `{"pedal": ...}`;
 - a switch's `held` lists are `after` timers its `press` starts and its
   `release` cancels (after its own release steps); `{"held": ms}` is
   `{"not": {"timer": ...}}` of the timer for that time (one that does
@@ -538,7 +555,7 @@ program format and the runtime don't change:
 - every toggle of gear that sends is a binding (its CC as `bypass` if it
   has one, its `send_on` / `send_off` as the binding's code), and `turn` /
   `toggle` is an `effect` of it, so a radio group or a snapshot recalled
-  sends the same; a Memory's toggles are plain bools;
+  sends the same; the Pedal's toggles are plain bools;
 - gear that `follows` adds `on_midi` handlers (before the document's own)
   that `set` its memories from the incoming value, sending nothing;
 - palette numbers become the rig's palette colours (the default's without
@@ -568,7 +585,7 @@ parts. A device named like one of the reserved ids gets `_gear` after it.
 | looper | gear `looper` with options empty / recording / playing / overdubbing / stopped and an action per message (with `release` if the device wants one); press is a `match` on `{"option": "looper"}` that picks the next option and `trigger`s its message; light `by` option |
 | state_machine | the same shape as the looper, from the transitions |
 | set_value | `pick` on that gear (stop, clear); `"send": false` plus a `trigger` when its message isn't the option's own, or there's none |
-| scene_switch | one group per scene; the selector is a list on the Memory `memories` (which scene); press toggles `apply` / `clear` of the chosen group |
+| scene_switch | one group per scene; the selector is a list on the Pedal (which scene); press toggles `apply` / `clear` of the chosen group |
 | all_off | a group turning those off (and its default amp option); `apply` on press |
 | toggle_with_override | `if` `{"ctl": w, "prop": "down"}`: `trigger` an action, else `toggle` the gear |
 | modifier | no handlers; light `while: down` |
@@ -617,9 +634,19 @@ saying they're in an older format (nothing has been released).
 Decided 2026-12-15, later: a Memory is gear with no `channel` (no
 `"memory": true` flag); a part with no message is only remembered on any
 gear, and a knob with no CC is a number (any int16 range, always known).
+(Since 2026-12-17 memories are the Pedal's parts, below.)
 Gear has no `output` (FIRMWARE-CHANGES 42): everything goes everywhere, and
 an `output` key is ignored, since nothing in a prompt says how a pedal is
 wired and a wrong one would silence gear without a word.
+
+Decided 2026-12-17: the pedal itself is gear, the Pedal (`pedal`, no
+channel, never deleted), so its values have no forms of their own. Its
+built-in parts are `page` (a list of the pages), `brightness` (a knob) and,
+read only, `battery`, `power` and `has_battery`; the rig's memories are its
+other parts. `{"op": "page"}`, `{"op": "set", "pedal": "brightness"}`,
+`{"pedal": ...}`, `{"on_page": id}`, `{"page": true}` and Memories (other gear
+with no channel) are gone; every other gear has a channel. Documents with
+the old forms are refused as in an older format.
 
 ## 11. The coverage gate
 

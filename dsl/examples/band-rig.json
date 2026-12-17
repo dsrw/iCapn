@@ -304,7 +304,7 @@
       "kind": "switch",
       "index": 10,
       "label": "PAGE",
-      "on": {"press": [{"op": "page", "to": "next"}]},
+      "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]},
       "light": 8
     },
     {

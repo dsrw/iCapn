@@ -304,7 +304,7 @@ while playing still gets its release. Back to playing, a jack moved meanwhile
 sends where it is.
 
 **PAGE** (protocol 8) takes the pedal to a page of its rig, 0-based, as the
-editor's page tabs do: as a switch's "Go to page" would, but not a touch (the
+editor's page tabs do: as a switch going to a page would, but not a touch (the
 rig's "when anything is touched" steps don't run). The stream says the page
 as ever. NAK 8 for a page the rig doesn't have (or a rig with one page, or no
 program); already there, it's ACKed and nothing changes. An editor that has

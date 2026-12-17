@@ -6,7 +6,7 @@ takes what that one takes: the cleaned layout, one fill per control head, and th
 
 While it works, a gear has at most one on/off (`on_off`) and one list (`options`), and the scene
 selectors and flags are memories; `parts()` writes the result as the document has it: each
-gear's on/off its toggle `on`, its list `option`, and the memories one Memory's parts.
+gear's on/off its toggle `on`, its list `option`, and the memories the Pedal's parts.
 """
 from __future__ import annotations
 
@@ -466,15 +466,18 @@ def assemble(layout, pats, given):
     return parts(doc)
 
 
-MEMORY = "memories"
+MEMORY = "pedal"   # the Pedal: the memories are its parts
+BUILTIN = {"page", "brightness", "battery", "power", "has_battery"}   # its own parts' ids
 RESERVED = {"pedal", "doc", "enc", "push", "exp1", "exp2"} | {f"sw{i}" for i in range(1, 11)}
 
 
 def parts(doc):
     """The document with gear parts (dsl/SCHEMA-V1.md §2): `on_off` -> toggle `on`, `options` ->
-    list `option`, memories (`state`) -> one Memory's parts, every step and read naming its part."""
+    list `option`, memories (`state`) -> the Pedal's parts, every step and read naming its part."""
     decls = doc.pop("state", [])
     kinds = {s["id"]: s["type"] for s in decls}
+    # a memory named like one of the Pedal's own parts gets another name
+    mids = {sid: (sid + "_memory" if sid in BUILTIN else sid) for sid in kinds}
     # gear ids the pedal's own memories start with get another
     ren = {gid: gid + "_gear" for gid in doc["gear"] if gid in RESERVED}
     def rn(gid):
@@ -500,15 +503,15 @@ def parts(doc):
             n["lists"] = [li]
         gear[gid] = n
     if decls:
-        mem = {"name": "Memories"}   # no channel: a Memory
+        mem = {}   # the Pedal: no channel, it sends nothing
         for d in decls:
             if d["type"] == "enum":
-                li = {"id": d["id"], "options": [{"id": v} for v in d["values"]]}
+                li = {"id": mids[d["id"]], "options": [{"id": v} for v in d["values"]]}
                 if d.get("default", d["values"][0]) != d["values"][0]:
                     li["start"] = d["default"]
                 mem.setdefault("lists", []).append(li)
             else:
-                t = {"id": d["id"]}
+                t = {"id": mids[d["id"]]}
                 if d.get("default"):
                     t["start"] = True
                 mem.setdefault("toggles", []).append(t)
@@ -524,13 +527,13 @@ def parts(doc):
             op, target = n["op"], n.get("target")
             if target in kinds:
                 if op == "toggle":
-                    return {"op": "toggle", "gear": MEMORY, "part": target}
+                    return {"op": "toggle", "gear": MEMORY, "part": mids[target]}
                 if op == "cycle":
-                    return {"op": "next", "gear": MEMORY, "part": target}
+                    return {"op": "next", "gear": MEMORY, "part": mids[target]}
                 if op == "set" and kinds[target] == "enum":
-                    return {"op": "pick", "gear": MEMORY, "part": target, "option": up(n["value"])}
+                    return {"op": "pick", "gear": MEMORY, "part": mids[target], "option": up(n["value"])}
                 if op == "set":
-                    return {"op": "turn", "gear": MEMORY, "part": target, "on": up(n["value"])}
+                    return {"op": "turn", "gear": MEMORY, "part": mids[target], "on": up(n["value"])}
             out = {}
             for k, v in n.items():
                 if (k == "knob" and op == "knob") or (k == "action" and op == "trigger"):
@@ -544,7 +547,7 @@ def parts(doc):
             return out
         if len(n) == 1 and n.get("get") in kinds:
             sid = n["get"]
-            return {("option" if kinds[sid] == "enum" else "on"): MEMORY, "part": sid}
+            return {("option" if kinds[sid] == "enum" else "on"): MEMORY, "part": mids[sid]}
         if len(n) == 1 and isinstance(n.get("on"), str):
             return {"on": rn(n["on"]), "part": "on"}
         if len(n) == 1 and isinstance(n.get("option"), str):

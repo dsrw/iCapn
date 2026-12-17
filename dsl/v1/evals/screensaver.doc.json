@@ -4,8 +4,7 @@
   "gear": {
     "drive": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 30}]},
     "delay": {"name": "Delay", "channel": 1, "toggles": [{"id": "on", "cc": 31}]},
-    "memories": {
-      "name": "Memories",
+    "pedal": {
       "knobs": [
         {"id": "step", "name": "Chase step", "min": 0, "max": 9, "start": 0},
         {"id": "asleep", "name": "Brightness before sleeping", "min": -1, "max": 100, "start": -1}
@@ -20,11 +19,11 @@
       "do": [
         {
           "op": "if",
-          "cond": {"pedal": "power"},
+          "cond": {"on": "pedal", "part": "power"},
           "then": [{"op": "start", "timer": "chase"}],
           "else": [
-            {"op": "knob", "gear": "memories", "part": "asleep", "value": {"pedal": "brightness"}},
-            {"op": "set", "pedal": "brightness", "value": 0}
+            {"op": "knob", "gear": "pedal", "part": "asleep", "value": {"knob": "pedal", "part": "brightness"}},
+            {"op": "knob", "gear": "pedal", "part": "brightness", "value": 0}
           ]
         }
       ]
@@ -37,19 +36,19 @@
         {"op": "clear_lights"},
         {
           "op": "light",
-          "switch": {"add": [{"knob": "memories", "part": "step"}, 1]},
-          "colour": {"palette": {"add": [{"knob": "memories", "part": "step"}, 1]}}
+          "switch": {"add": [{"knob": "pedal", "part": "step"}, 1]},
+          "colour": {"palette": {"add": [{"knob": "pedal", "part": "step"}, 1]}}
         },
         {
           "op": "if",
-          "cond": {"ge": [{"knob": "memories", "part": "step"}, 9]},
-          "then": [{"op": "knob", "gear": "memories", "part": "step", "value": 0}],
+          "cond": {"ge": [{"knob": "pedal", "part": "step"}, 9]},
+          "then": [{"op": "knob", "gear": "pedal", "part": "step", "value": 0}],
           "else": [
             {
               "op": "knob",
-              "gear": "memories",
+              "gear": "pedal",
               "part": "step",
-              "value": {"add": [{"knob": "memories", "part": "step"}, 1]}
+              "value": {"add": [{"knob": "pedal", "part": "step"}, 1]}
             }
           ]
         },
@@ -63,14 +62,14 @@
     {"op": "stop", "timer": "chase"},
     {
       "op": "if",
-      "cond": {"ge": [{"knob": "memories", "part": "asleep"}, 0]},
+      "cond": {"ge": [{"knob": "pedal", "part": "asleep"}, 0]},
       "then": [
         {
           "op": "if",
-          "cond": {"eq": [{"pedal": "brightness"}, 0]},
-          "then": [{"op": "set", "pedal": "brightness", "value": {"knob": "memories", "part": "asleep"}}]
+          "cond": {"eq": [{"knob": "pedal", "part": "brightness"}, 0]},
+          "then": [{"op": "knob", "gear": "pedal", "part": "brightness", "value": {"knob": "pedal", "part": "asleep"}}]
         },
-        {"op": "knob", "gear": "memories", "part": "asleep", "value": -1}
+        {"op": "knob", "gear": "pedal", "part": "asleep", "value": -1}
       ]
     },
     {"op": "start", "timer": "idle"}
@@ -80,14 +79,14 @@
     {"op": "stop", "timer": "chase"},
     {
       "op": "if",
-      "cond": {"ge": [{"knob": "memories", "part": "asleep"}, 0]},
+      "cond": {"ge": [{"knob": "pedal", "part": "asleep"}, 0]},
       "then": [
         {
           "op": "if",
-          "cond": {"eq": [{"pedal": "brightness"}, 0]},
-          "then": [{"op": "set", "pedal": "brightness", "value": {"knob": "memories", "part": "asleep"}}]
+          "cond": {"eq": [{"knob": "pedal", "part": "brightness"}, 0]},
+          "then": [{"op": "knob", "gear": "pedal", "part": "brightness", "value": {"knob": "pedal", "part": "asleep"}}]
         },
-        {"op": "knob", "gear": "memories", "part": "asleep", "value": -1}
+        {"op": "knob", "gear": "pedal", "part": "asleep", "value": -1}
       ]
     },
     {"op": "start", "timer": "idle"}
