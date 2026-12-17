@@ -125,7 +125,7 @@ holdEnc();
 await check('setup');
 turn(1); turn(1); click();
 await check('a menu');
-turn(1); click(); turn(2); turn(-1);
+click(); turn(2); turn(-1);                                  // Display's Brightness
 await check('a value being edited');
 click(); holdEnc(); holdEnc();
 await check('back home');

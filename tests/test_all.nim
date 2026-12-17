@@ -10,7 +10,7 @@ import ../src/icaptain/boards
 import ../src/icaptain/presets
 import ../src/icaptain/models/[config, controls, palette, midi, board]
 import ../src/icaptain/ui/[model, nav]
-from ../src/icaptain/ui/render import status_lines, fit_status
+from ../src/icaptain/ui/render import status_lines, fit_status, screen_title
 import ../src/icaptain/hal/hal
 import ../src/icaptain/io_core
 
@@ -375,7 +375,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.fire_hold(cfg)                        # back
     check ui.screen == SC_SETUP
     ui.push(SC_SYSTEM)
-    ui.sel = 2                               # Charge battery: asks
+    ui.sel = ui.item_row(cfg, AC_SYS_CHARGE) # Charge battery: asks
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     let charging = cfg.system.battery_charging
@@ -396,23 +396,25 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.fire_hold(cfg)
     check not ui.hold_active and ui.screen == SC_SYSTEM
 
-  test "Display: the home screen's parts (switches, status, MIDI log)":
-    ui.push(SC_DISPLAY)
+  test "Rig: the home screen's parts (switches, status, MIDI log)":
+    ui.push(SC_RIG)
     let its = ui.items(cfg)
-    check its[0].label == "Switches" and its[1].label == "Status" and its[2].label == "MIDI log"
-    ui.sel = 0                               # Switches: a toggle
+    let sw = ui.item_row(cfg, AC_RIG_SWITCHES)
+    let st = ui.item_row(cfg, AC_RIG_STATUS)
+    check its[sw].label == "Switches" and its[st].label == "Status" and its[st + 1].label == "MIDI log"
+    ui.sel = sw                              # Switches: a toggle
     let before = cfg.system.switches
     ui.click(cfg)
     check cfg.system.switches != before
-    ui.sel = 1                               # Status: always, on change, off
-    check its[1].value == "always"
+    ui.sel = st                              # Status: always, on change, off
+    check its[st].value == "always"
     ui.click(cfg)
     ui.rotate(cfg, 1)
     check cfg.system.status == SS_CHANGES
-    check ui.items(cfg)[1].value == "on change"
+    check ui.items(cfg)[st].value == "on change"
     ui.rotate(cfg, 1)
     check cfg.system.status == SS_OFF
-    check ui.items(cfg)[1].value == "off"
+    check ui.items(cfg)[st].value == "off"
     ui.rotate(cfg, 1)
     check cfg.system.status == SS_ALWAYS
     ui.rotate(cfg, -1)
@@ -481,7 +483,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
 
   test "charge battery asks for NiMH confirm":
     ui.push(SC_SYSTEM)
-    ui.sel = 2  # Charge battery (0 = the disabled "About" note, 1 = Encoder)
+    ui.sel = 1  # Charge battery (0 = the disabled "About" note)
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     ui.click(cfg)              # default sel = Yes
@@ -491,7 +493,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.push(SC_SYSTEM)
     cfg.system.brightness = 5          # diverge from the shipped defaults
     cfg.switches[0].cc = 120
-    ui.sel = 5                         # About, Enc, Charge, Boot msg, Load preset, [Factory reset]
+    ui.sel = 2                         # About, Charge battery, [Factory reset], Hardware probe
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     ui.click(cfg)                      # default sel = Yes
@@ -641,12 +643,12 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check ui.screen == SC_CONFIRM
     check "MIR depends on it" in ui.confirm.detail
 
-  test "boot message editor (System) edits system.boot_message":
+  test "boot message editor (Rig) edits system.boot_message":
     # cfg starts as Clovis -> boot message is the CC119 ping
-    ui.push(SC_SYSTEM)
-    # items: About(0), Encoder(1), Charge battery(2), Boot message(3), ...
-    check ui.items(cfg)[3].label == "Boot message"
-    ui.sel = 3
+    ui.push(SC_RIG)
+    let at = ui.item_row(cfg, AC_RIG_BOOTMSG)
+    check ui.items(cfg)[at].label == "Boot message"
+    ui.sel = at
     ui.click(cfg)
     check ui.screen == SC_CUSTOM
     check ui.msg_target == MT_BOOT
@@ -660,12 +662,14 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.system.boot_message[0] == cc(16, 119, 127)
 
   test "gear-preset submenu applies a bundled preset":
-    ui.push(SC_FIRSTRUN)
+    ui.push(SC_NEW_RIG)
     ui.sel = 3                         # Palette, Simple, Pad, [Gear preset]
     ui.click(cfg)
     check ui.screen == SC_GEAR
     ui.sel = 0                         # Loopy generic (Clovis is index 1)
     ui.click(cfg)
+    check ui.screen == SC_CONFIRM      # it replaces the rig: asks first
+    ui.click(cfg)                      # Yes
     check ui.screen == SC_MAIN
     check cfg.system.name == "Loopy"
 
@@ -913,16 +917,16 @@ suite "encoder scrolls setting":
     s.encoder_use = EU_LOG
     check load_system(system_to_json(s)).encoder_use == EU_LOG
 
-  test "it's in System and cycles brightness -> log -> MIDI":
+  test "it's in Rig and cycles brightness -> log -> MIDI":
     var cfg = default_config()
     check cfg.system.encoder_use == EU_LOG       # the default
     cfg.system.encoder_use = EU_BRIGHTNESS
     var ui = Ui.init()
-    ui.push(SC_SYSTEM)
+    ui.push(SC_RIG)
     let its = ui.items(cfg)
     var idx = -1
     for i, it in its:
-      if it.act == AC_SYS_ENC_USE: idx = i
+      if it.act == AC_RIG_ENC_USE: idx = i
     check idx >= 0
     check its[idx].label == "Encoder"
     ui.sel = idx
@@ -988,13 +992,14 @@ suite "log MIDI setting":
     s.log_midi = LM_IN
     check load_system(system_to_json(s)).log_midi == LM_IN
 
-  test "Display row cycles received -> sent -> both -> off":
+  test "Rig's MIDI log row cycles received -> sent -> both -> off":
     var cfg = default_config()
     var ui = Ui.init()
-    ui.push(SC_DISPLAY)
+    ui.push(SC_RIG)
     let its = ui.items(cfg)
-    check its[2].label == "MIDI log" and its[2].value == "both"
-    ui.sel = 2
+    let at = ui.item_row(cfg, AC_RIG_LOG)
+    check its[at].label == "MIDI log" and its[at].value == "both"
+    ui.sel = at
     ui.click(cfg)
     ui.rotate(cfg, 1)
     check cfg.system.log_midi == LM_NONE
@@ -1063,23 +1068,43 @@ suite "log scroll acceleration":
     for i in 1 .. 30: t += 20; discard ui.scroll_step(t + 200, 1, 8)
     check ui.scroll_step(t + 220, -1, 8) == 1     # reversed
 
-suite "gear presets keep the player's settings":
-  test "loading a gear preset replaces the rig, not Display/System prefs":
+suite "a gear preset is a new rig; the pedal's own settings stay":
+  test "loading a gear preset replaces the rig, not the pedal's own":
     var cfg = default_config()
-    cfg.system.brightness = 35
+    cfg.system.brightness = 35                           # the pedal's own
     cfg.system.battery_charging = true
-    cfg.system.encoder_use = EU_MIDI
-    cfg.system.log_midi = LM_IN
     cfg.system.thru_usb = true
+    cfg.system.radio_id = 3
+    cfg.system.usb_role = UR_GEAR
+    cfg.expression[0].cal_min = 9
+    cfg.expression[0].cal_max = 101
+    cfg.system.rig_id = "abc"                            # (the sync bookkeeping)
+    cfg.system.rig_version = 7
+    cfg.system.encoder_use = EU_MIDI                     # the rig's
+    cfg.system.log_midi = LM_IN
+    cfg.system.status = SS_OFF
+    cfg.system.switches = false
     apply_preset(cfg, PRESET_CLOVIS_COMET)
     check cfg.switches[0].label == "VERB"                # the rig changed
     check cfg.system.name == "Clovis"
     check cfg.system.boot_message.len == 1
-    check cfg.system.brightness == 35                    # prefs kept
+    check cfg.system.unlit_level == 1                    # the Clovis's own, all of it
+    check cfg.system.encoder_use == default_system().encoder_use
+    check cfg.system.log_midi == LM_BOTH and cfg.system.status == SS_ALWAYS and cfg.system.switches
+    check same_rig(cfg, clovis_comet())
+    check cfg.system.brightness == 35                    # the pedal's own kept
     check cfg.system.battery_charging
-    check cfg.system.encoder_use == EU_MIDI
-    check cfg.system.log_midi == LM_IN
-    check cfg.system.thru_usb
+    check cfg.system.thru_usb and cfg.system.radio_id == 3 and cfg.system.usb_role == UR_GEAR
+    check cfg.expression[0].cal_min == 9 and cfg.expression[0].cal_max == 101
+    check cfg.system.rig_id == "abc" and cfg.system.rig_version == 7
+
+  test "a profile changes the switches only":
+    var cfg = clovis_comet()
+    cfg.system.brightness = 35
+    let was = cfg
+    apply_preset(cfg, PRESET_PAD_MPK)
+    for s in cfg.switches: check s.send_mode == SEND_PAD
+    check cfg.palette == was.palette and cfg.system == was.system and cfg.encoder == was.encoder
 
 suite "the large status":
   test "one line if it fits; else the page, then the groups, apart at the separators":
@@ -1220,16 +1245,16 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     check cfg.switches[4].unlit_color == 2 and cfg.switches[4].unlit_level == 100
     check round_trips(cfg)
 
-  test "the rig's unlit brightness (Display)":
+  test "the rig's unlit brightness (Rig)":
     check cfg.system.unlit_level == 1                # the Clovis's faint tell-tales
-    ui.push(SC_DISPLAY)
-    ui.set_row(cfg, AC_DISP_UNLIT, -1)
+    ui.push(SC_RIG)
+    ui.set_row(cfg, AC_RIG_UNLIT, -1)
     check cfg.system.unlit_level == 0
     check round_trips(cfg)
-    ui.set_row(cfg, AC_DISP_UNLIT, 5)
+    ui.set_row(cfg, AC_RIG_UNLIT, 5)
     check cfg.system.unlit_level == 10
     check round_trips(cfg)
-    ui.set_row(cfg, AC_DISP_UNLIT, 3)
+    ui.set_row(cfg, AC_RIG_UNLIT, 3)
     check cfg.system.unlit_level == 25
     check round_trips(cfg)
     check round_trips(default_config())
@@ -1329,8 +1354,8 @@ suite "set on the pedal, read into the editor, sent back unchanged":
 
   test "the boot message: set, changed, turned off":
     check cfg.system.boot_message.len == 1               # the Clovis's Loopy resync
-    ui.push(SC_SYSTEM)
-    ui.sel = ui.row_of(cfg, AC_SYS_BOOTMSG)
+    ui.push(SC_RIG)
+    ui.sel = ui.row_of(cfg, AC_RIG_BOOTMSG)
     ui.click(cfg)
     check ui.screen == SC_CUSTOM
     ui.set_row(cfg, AC_CU_NUM, -9)
@@ -1344,6 +1369,175 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     while cfg.system.boot_message.len > 0: ui.set_row(cfg, AC_CU_TYPE, 1)
     check round_trips(cfg)
     check round_trips(default_config())
+
+suite "setup: the rig, and the pedal's own (rig.nim)":
+  # Rig holds what goes with the rig (`rig_fingerprint` counts it); Setup's
+  # others are the pedal's own settings (`PEDAL_SETTINGS`), which stay with it.
+  setup:
+    var cfg = clovis_comet()
+    var ui = Ui.init()
+
+  proc labels(ui: Ui, cfg: Config): seq[string] =
+    for it in ui.items(cfg): result.add it.label
+
+  proc on(ui: var Ui, s: Screen) =
+    ui.stack = @[NavEntry(screen: SC_MAIN, sel: 0), NavEntry(screen: SC_SETUP, sel: 0)]
+    if s != SC_SETUP: ui.push(s)
+
+  proc fields_changed(a, b: SystemConfig): seq[string] =
+    for n, x, y in field_pairs(a, b):
+      when x is SharedText: discard
+      else:
+        if x != y: result.add n
+
+  proc change_row(ui: var Ui, cfg: var Config, i: int) =
+    ## Change row `i`'s setting as a player would: a toggle flipped (Yes if it
+    ## asks), a value turned one step, the boot message's type changed.
+    let it = ui.items(cfg)[i]
+    ui.sel = i
+    ui.click(cfg)
+    case it.kind
+    of II_VALUE:
+      if ui.editing:
+        ui.rotate(cfg, 1)
+        ui.click(cfg)
+      elif ui.screen == SC_CUSTOM:                    # the boot message
+        ui.sel = 0; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)
+        ui.fire_hold(cfg)
+    else: discard
+    if ui.screen == SC_CONFIRM: ui.click(cfg)          # Yes
+
+  const RIG_SYSTEM = ["name", "switches", "unlit_level", "status", "log_midi", "encoder_use",
+                      "boot_message"]
+    ## The rig's part of `system.json` (`rig.same_rig_system`, `rig_part`).
+
+  test "each screen's rows":
+    ui.on(SC_SETUP)
+    check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System"]
+    ui.on(SC_RIG)
+    check ui.labels(cfg) == @["Controls", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
+                              "Unlit switches", "Encoder", "Boot message", "New rig"]
+    check screen_title(ui, cfg) == "Clovis"           # the rig's name is its title
+    var nameless = cfg
+    nameless.system.name = ""
+    check screen_title(ui, nameless) == "Rig"
+    ui.on(SC_MIDI)
+    check ui.labels(cfg) == @["USB host mode", "Thru: USB->USB", "Thru: DIN<->USB", "Wireless", "Wireless ID"]
+    ui.on(SC_DISPLAY)
+    check ui.labels(cfg) == @["Brightness", "Battery meter"]
+    ui.on(SC_SYSTEM)
+    check ui.labels(cfg) == @["About iCap'n", "Charge battery", "Factory reset", "Hardware probe"]
+    ui.on(SC_NEW_RIG)
+    check ui.labels(cfg) == @["Palette (host-driven)", "Simple / local", "Pad (MPK)", "Gear preset"]
+    check screen_title(ui, cfg) == "New rig"
+
+  test "the rig's part of system.json is what the fingerprint counts":
+    let base = default_config()
+    for k in RIG_SYSTEM:
+      var c = base
+      case k
+      of "name": c.system.name = "X"
+      of "switches": c.system.switches = not c.system.switches
+      of "unlit_level": c.system.unlit_level = 55
+      of "status": c.system.status = SS_OFF
+      of "log_midi": c.system.log_midi = LM_IN
+      of "encoder_use": c.system.encoder_use = EU_PAGE
+      of "boot_message": c.system.boot_message = @[cc(1, 2, 3)]
+      check fields_changed(base.system, c.system) == @[k]
+      check rig_fingerprint(c) != rig_fingerprint(base)
+    for k in PEDAL_SETTINGS:
+      var c = base
+      check c.system.set_setting(k, (if k == PS_RADIO_ID: 3 elif k in {PS_BRIGHTNESS, PS_MIN_BRIGHTNESS, PS_MAX_BRIGHTNESS}: 42
+                                     else: 1 - base.system.setting(k)))
+      check fields_changed(base.system, c.system) == @[setting_key(k)]
+      check rig_fingerprint(c) == rig_fingerprint(base)
+
+  test "every row under Rig changes the rig; every other row only the pedal's own":
+    var rig_fields: seq[string]
+    proc settings(ui: var Ui, cfg: Config, s: Screen): seq[ItemAct] =
+      ## The rows that set something (by act: a change can add rows).
+      ui.on(s)
+      for it in ui.items(cfg):
+        if it.kind in {II_TOGGLE, II_VALUE}: result.add it.act
+    for act in ui.settings(cfg, SC_RIG):
+      ui.on(SC_RIG)
+      let was = cfg
+      ui.change_row(cfg, ui.item_row(cfg, act))
+      check rig_fingerprint(cfg) != rig_fingerprint(was)   # a rig edit
+      check same_pedal_settings(cfg.system, was.system)
+      let f = fields_changed(was.system, cfg.system)
+      check f.len == 1 and f[0] in RIG_SYSTEM
+      rig_fields.add f
+    for k in RIG_SYSTEM:                               # each of the rig's, under Rig
+      check k == "name" or k in rig_fields             # (the name: Rig's title)
+    var own: seq[string]
+    for k in PEDAL_SETTINGS: own.add setting_key(k)
+    for s in [SC_MIDI, SC_DISPLAY, SC_SYSTEM]:
+      for act in ui.settings(cfg, s):
+        ui.on(s)
+        let was = cfg
+        ui.change_row(cfg, ui.item_row(cfg, act))
+        check same_rig(cfg, was) and rig_fingerprint(cfg) == rig_fingerprint(was)
+        let f = fields_changed(was.system, cfg.system)
+        check f.len == 1 and f[0] in own
+
+  test "home > Setup > Rig > New rig, and back the way it came":
+    ui.fire_hold(cfg)                                  # home: setup
+    check ui.screen == SC_SETUP and ui.sel == setup_row(AC_NAV_RIG)
+    ui.click(cfg)
+    check ui.screen == SC_RIG and ui.sel == 0          # on Controls
+    ui.rotate(cfg, -1)                                 # up from the top: the last row
+    check ui.items(cfg)[ui.sel].act == AC_RIG_NEW
+    ui.click(cfg)
+    check ui.screen == SC_NEW_RIG
+    ui.fire_hold(cfg)
+    check ui.screen == SC_RIG and ui.items(cfg)[ui.sel].act == AC_RIG_NEW
+    ui.fire_hold(cfg)
+    check ui.screen == SC_SETUP and ui.sel == setup_row(AC_NAV_RIG)
+    ui.fire_hold(cfg)
+    check ui.screen == SC_MAIN
+
+  test "New rig asks first: No changes nothing, Yes applies it and goes home":
+    ui.on(SC_RIG)
+    ui.sel = ui.item_row(cfg, AC_RIG_NEW)
+    ui.click(cfg)
+    ui.sel = ui.item_row(cfg, AC_NEW_SIMPLE)
+    let was = cfg
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM and ui.confirm.msg == "Change every switch?"
+    ui.confirm_sel = 1; ui.click(cfg)                  # No
+    check ui.screen == SC_NEW_RIG and cfg == was
+    ui.click(cfg)
+    ui.fire_hold(cfg)                                  # held: cancelled
+    check ui.screen == SC_NEW_RIG and cfg == was
+    ui.click(cfg); ui.click(cfg)                       # Yes
+    check ui.screen == SC_MAIN and ui.stack.len == 1
+    for s in cfg.switches: check s.send_mode == SEND_TOGGLE and s.feedback_mode == FB_AUTO
+    # A gear preset: the whole rig, the pedal's own kept.
+    cfg.system.brightness = 25
+    ui.on(SC_NEW_RIG)
+    ui.sel = ui.item_row(cfg, AC_NEW_GEAR)
+    ui.click(cfg)
+    check ui.screen == SC_GEAR
+    ui.sel = 0                                         # Loopy generic
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM and ui.confirm.msg == "Replace this rig?"
+    check "Loopy generic" in ui.confirm.detail
+    ui.click(cfg)
+    check ui.screen == SC_MAIN and cfg.system.name == "Loopy" and cfg.system.brightness == 25
+
+  test "Factory reset (System) still resets everything":
+    cfg.system.brightness = 5
+    cfg.system.thru_din = true
+    cfg.system.encoder_use = EU_PAGE
+    cfg.switches[0].cc = 120
+    cfg.expression[0].cal_min = 12
+    ui.on(SC_SYSTEM)
+    ui.sel = ui.item_row(cfg, AC_SYS_FACTORY)
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM
+    ui.click(cfg)
+    check cfg == clovis_comet() and ui.screen == SC_MAIN
 
 suite "an advanced encoder's push":
   test "holding it still opens setup":

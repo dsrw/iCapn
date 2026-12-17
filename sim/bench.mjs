@@ -136,7 +136,7 @@ for (let i = 0; i < 20; i++) {
   run(60);
 }
 
-// Screen changes: hold into setup, walk the menu, open Display, back out.
+// Screen changes: hold into setup, walk the menu, open its last entry (System), back out.
 const nav = window(() => {
   core.holdEncoder(1700); run(2500);
   for (let i = 0; i < 3; i++) { core.encoderTurn(1, 1); run(200); }

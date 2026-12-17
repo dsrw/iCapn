@@ -136,7 +136,8 @@ choice only *seeds* defaults, all editable after.
 > (MPK)** · **Gear preset ▸** (submenu, §3c). On a headless board the picker is skipped;
 > it falls back to the Palette profile (or whatever `controls.json`/`board.json` provide).
 
-Re-run later via **System → Load preset** (confirm before overwrite).
+Re-run later via **System → Load preset** (confirm before overwrite). *(Now Setup → Rig → New rig:
+`FIRMWARE-CHANGES.md` 56. No first-boot picker was built: a fresh pedal starts on the Clovis rig.)*
 
 ### 3c. Canned gear presets (Q7)
 A preset = named bundle of per-control defaults (CC/PC map + suggested colors). Candidates,
@@ -380,6 +381,8 @@ Encoder is a **MIDI control** on the main screen and the **navigator** in setup.
 
 ### 9b. Setup top level (list)
 `Controls · MIDI · Display · Palette · System`  (hold exits setup)
+*(Now `Rig · MIDI · Display · System`: Rig holds the rig's settings, Controls and Palette among them;
+the others are the pedal's own. `FIRMWARE-CHANGES.md` 56.)*
 
 ### 9c. Controls — direct manipulation
 "Press a switch, move a pedal, or turn/press the encoder to set it up. Hold to go back."

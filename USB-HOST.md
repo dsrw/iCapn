@@ -18,7 +18,7 @@ host library, and the editor can still reach the pedal over Bluetooth.
 ## Choosing it
 
 - **The setting**: MIDI, "USB host mode" (a toggle) on the pedal's menus, and
-  "USB host mode" (a checkbox) in the editor's Pedal settings: on is gear,
+  "USB host mode" (a checkbox) in the editor's Settings: on is gear,
   off a computer (a pedal's own setting, `usb_role`, number 10 in SETTINGS frames:
   SYSEX.md). A change takes effect when the pedal next starts: the MIDI menu
   then says "Takes effect on restart" and offers **Restart now** (the config

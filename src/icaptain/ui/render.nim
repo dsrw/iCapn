@@ -46,7 +46,8 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_DISPLAY: "Display"
   of SC_PALETTE: "Palette"
   of SC_SYSTEM: "System"
-  of SC_FIRSTRUN: "Pick a starting point"
+  of SC_NEW_RIG: "New rig"
+  of SC_RIG: (if cfg.system.name.len > 0: cfg.system.name else: "Rig")   # the rig's name
   of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" else: "Label")
   of SC_COLOR_DETAIL: "Color #" & $ui.color_detail_index
   of SC_COLOR_PICK: "Pick color"
@@ -280,7 +281,7 @@ proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_h
 proc list_screen(s: Screen): bool =
   ## Screens whose body is a scrollable menu (everything items() builds a list
   ## for). Must match model.items(): omitting one renders it blank.
-  s in {SC_SETUP, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_FIRSTRUN,
+  s in {SC_SETUP, SC_RIG, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_NEW_RIG,
         SC_COLOR_DETAIL, SC_CUSTOM, SC_GEAR, SC_CONTROL_LIST, SC_LEARN_GEAR}
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
@@ -448,7 +449,7 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
 
 # --- main screen (retained): the switches, the status, the MIDI log ---------
 #
-# FIRMWARE-CHANGES 17: three parts, each the rig's (Display: Switches, Status,
+# FIRMWARE-CHANGES 17: three parts, each the rig's (Rig: Switches, Status,
 # MIDI log). The status is a band one switch row tall above the log when it
 # shows at rest and there's a log; with "on change" it shows over the log only
 # while something changes; with no log it's large, in the log's place, and at

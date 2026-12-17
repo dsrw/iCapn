@@ -101,7 +101,7 @@ proc base_hex*(d: JsonNode, index: int): string = "#" & d.palette_of.hue(index).
 proc colours*(d: JsonNode): int = d.palette_of.count
 
 proc rig_unlit*(d: JsonNode): int =
-  ## How bright a switch's colour is unlit, unless it says (Pedal settings).
+  ## How bright a switch's colour is unlit, unless it says (Settings).
   d{"display"}{"unlit"}.get_int(DEFAULT_UNLIT_LEVEL)
 
 proc set_rig_unlit*(d: JsonNode, level: int) =

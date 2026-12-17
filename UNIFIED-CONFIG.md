@@ -150,7 +150,7 @@ Format 7 gives each binding two code offsets (slots 8 and 9: what its gear's
 hook (slot 25): the document's `start` steps, run once at power-on, after the
 config and program load, and never on an upload. Start steps that only send
 messages (`trigger`s of actions with no `release`) are system.json's
-`boot_message` instead, which the pedal's System menu edits; `merge` reads it
+`boot_message` instead, which the pedal's Rig menu edits; `merge` reads it
 back as those steps, on the channel's gear (`midi<n>`).
 
 Format 12 stores what choosing each option of a list does once (header slot

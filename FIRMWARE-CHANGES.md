@@ -849,3 +849,41 @@ toe (11) and the boot message (31).
      older pedal's stream is refused, as for any layout change.
    - Protocol 10 (INFO offset 0). An older pedal gets the update dialog, as
      for 9; the editor shows the gear until a stream says otherwise.
+
+56. **The pedal's menus: the rig, and the pedal's own.** Done. Setup
+    follows `rig.nim`'s split: **Rig**, then the pedal's own **MIDI**,
+    **Display** and **System**.
+   - **Rig** (its title is the rig's name; "Rig" if it has none): Controls,
+     MIDI Teach, Palette, Switches, Status, MIDI log, Unlit switches,
+     Encoder, Boot message, New rig. Switches, Status, MIDI log and Unlit
+     switches were Display's; Encoder and Boot message System's; Controls,
+     Palette and MIDI Teach were Setup's own rows.
+   - **MIDI** as it was (USB host mode, thru, Wireless, Wireless ID);
+     **Display**: Brightness, Battery meter; **System**: About, Charge
+     battery, Factory reset, Hardware probe.
+   - **New rig** takes System's Load preset: the three profiles
+     ("Palette (host-driven)", "Simple / local", "Pad (MPK)") and Gear
+     preset. Each now asks first (a profile: "Change every switch?"; a gear
+     preset: "Replace this rig?"), then goes home as before. Its screen was
+     "Pick a starting point" (`SC_FIRSTRUN`, now `SC_NEW_RIG`); nothing
+     showed it at first boot (a fresh pedal starts on the Clovis rig), only
+     Load preset. Save rig and Load rig (several rigs on the pedal) wait on
+     the flash-size decision.
+   - **A gear preset is a whole new rig**: it no longer carries the old
+     rig's encoder use, home screen (switches, status, MIDI log) or unlit
+     brightness over (they're the rig's: the Clovis preset's faint 1%
+     tell-tales now come with it), and it keeps what it used to drop: each
+     jack's calibration (`rig.keep_pedal_own`). The pedal's own settings and
+     the sync bookkeeping stay, as before. The profiles still change only
+     the switches.
+   - **Factory reset** still resets everything, the rig and the pedal's
+     own; its confirm says so.
+   - The fingerprint needed no change: it counts every Rig row's setting
+     (log MIDI included) and none of the others'. `tests/test_all.nim`
+     ("setup: the rig, and the pedal's own") changes each row and checks
+     which side moved, and that every rig field of `system.json` has a row
+     (the name: Rig's title).
+   - SHOW (SYSEX.md) is unchanged on the wire and goes the menus' way:
+     palette, the controls list, a control and MIDI Teach through Rig;
+     display and system from Setup. The editor's "Pedal settings" panel is
+     "Settings" (the rig's, and the pedal's own under "On this pedal").

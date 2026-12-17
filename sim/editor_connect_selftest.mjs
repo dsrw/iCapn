@@ -217,7 +217,7 @@ async function scenario(engine, base) {
     check('...nothing selected by either', (await ev(sel)) === selBefore, await ev(sel));
     await hand(false);
 
-    // The pedal's own settings, at the top of Pedal settings, from its board.
+    // The pedal's own settings, at the top of Settings, from its board.
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     const rows = await until(`__t.text('.rbody h4').includes('On this pedal') && __t.text('.rbody .field')`);
     const board = await ev(`__editorPedal.board`);

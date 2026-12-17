@@ -161,12 +161,13 @@ suite "MIDI learn on the pedal (core0 and core1)":
     app.both(ui)
 
   test "Setup > MIDI learn: the gear, then each message; push sends it (and only it)":
-    var k = -1
-    for i, it in SETUP_ITEMS:
-      if it[1] == "MIDI Teach": k = i
-    check k == SETUP_ITEMS.high                    # last: SHOW's rows stay where they were
-    ui.ui.stack.add NavEntry(screen: SC_SETUP, sel: k)
-    ui.ui.click(ui.view.config)
+    ui.ui.stack.add NavEntry(screen: SC_SETUP, sel: setup_row(AC_NAV_RIG))
+    ui.ui.click(ui.view.config)                    # Setup > Rig
+    check ui.ui.screen == SC_RIG
+    let k = ui.ui.item_row(ui.view.config, AC_NAV_LEARN)
+    check ui.ui.items(ui.view.config)[k].label == "MIDI Teach"
+    ui.ui.sel = k
+    ui.ui.click(ui.view.config)                    # > MIDI Teach
     check ui.ui.screen == SC_LEARN_GEAR
     let rows = ui.ui.items(ui.view.config)
     check rows[0].label == "All gear" and rows[1].label == "Tremolo" and rows[2].label == PEDAL_GROUP
@@ -185,8 +186,10 @@ suite "MIDI learn on the pedal (core0 and core1)":
     check ui.ui.learn.pos == 1 and not ui.ui.learn.sending(app.hal.ticks_ms)
 
   test "its footswitches: back, next, send, done; they don't play":
-    ui.ui.stack.add NavEntry(screen: SC_SETUP, sel: SETUP_ITEMS.high)
-    ui.ui.click(ui.view.config)
+    ui.ui.stack.add NavEntry(screen: SC_SETUP, sel: setup_row(AC_NAV_RIG))
+    ui.ui.push(SC_RIG)
+    ui.ui.sel = ui.ui.item_row(ui.view.config, AC_NAV_LEARN)
+    ui.ui.click(ui.view.config)                    # MIDI Teach
     ui.ui.click(ui.view.config)                    # All gear
     check ui.ui.screen == SC_LEARN
     app.both(ui)                                   # (core0 hears where core1 is)
@@ -203,8 +206,10 @@ suite "MIDI learn on the pedal (core0 and core1)":
     check ui.ui.screen == SC_LEARN_GEAR
 
   test "its footswitches are lit as their cells: arrows blue, SEND green, DONE red, the rest dark":
-    ui.ui.stack.add NavEntry(screen: SC_SETUP, sel: SETUP_ITEMS.high)
-    ui.ui.click(ui.view.config)
+    ui.ui.stack.add NavEntry(screen: SC_SETUP, sel: setup_row(AC_NAV_RIG))
+    ui.ui.push(SC_RIG)
+    ui.ui.sel = ui.ui.item_row(ui.view.config, AC_NAV_LEARN)
+    ui.ui.click(ui.view.config)                    # MIDI Teach
     ui.ui.click(ui.view.config)                    # All gear
     app.both(ui)
     app.both(ui)

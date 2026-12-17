@@ -126,12 +126,17 @@ works only with a pedal running that build:
   frames). The pedal keeps its own when a config is uploaded, whatever the
   config says, so a rig never resets them.
 
-Every setting the pedal keeps outside its controls, and whose it is:
+Every setting the pedal keeps outside its controls, and whose it is. The
+pedal's menus split the same way: Setup's Rig holds the rig's (with its
+controls, MIDI Teach and New rig), and MIDI, Display and System the pedal's
+own (FIRMWARE-CHANGES 56); `tests/test_all.nim` checks every row against the
+fingerprint.
 
 | setting | whose | why, and what to watch |
 |---|---|---|
 | palette | rig | lights are palette numbers; pedals don't share palettes |
-| show state, log MIDI (both/out/in/none) | rig | the home screen's layout; editing them on the pedal is a rig edit |
+| the home screen: switches, status, log MIDI (both/out/in/none) | rig | the home screen's layout; editing them on the pedal is a rig edit |
+| unlit brightness | rig | how bright the rig's lights are when off, unless a switch says |
 | encoder use | rig | what the encoder does on the home screen; editing it on the pedal is a rig edit |
 | name | rig | the pedal shows the rig's name; the pedal itself is known by its unique ID |
 | brightness (and min/max) | pedal | the room you're in, not the rig |
@@ -141,7 +146,7 @@ Every setting the pedal keeps outside its controls, and whose it is:
 | USB host mode (off: a computer; on: gear) | pedal | how it's cabled, from the next power-on (USB-HOST.md). Turned on, the editor loses the pedal at its restart: holding switch 1 while powering on brings it back |
 | default channel | gone | the pedal drops it (FIRMWARE-CHANGES 3): every control has its own channel |
 | a jack's calibration | pedal | fits the expression pedal plugged in; an upload keeps the pedal's (standard and program-run jacks alike) |
-| boot message | rig, later | MIDI sent at power-on (a looper's resync ping) is about the gear. Today it's a pedal setting the editor doesn't show and the simulator never sends; it becomes the document's `start` actions once those are lowered |
+| boot message | rig | MIDI sent at power-on (a looper's resync ping) is about the gear: the document's `start` steps (FIRMWARE-CHANGES 31) |
 
 ## Syncing the rig
 
@@ -445,7 +450,7 @@ setting.
   program's (the pedal runs that switch by itself), so that switch is pressed
   instead (`document.standard_switch`). Refused (a group just added, not on
   the pedal yet; one that can't be applied), it says so.
-- **The pedal's own settings** head Pedal settings while one is connected, and
+- **The pedal's own settings** head Settings while one is connected, and
   only then: the rows are what its board has (`pedal_setting_rows`: a radio's
   only with a radio, DIN thru only with DIN, the battery's only with a
   battery), read with SETTINGS_READ and written one by one with

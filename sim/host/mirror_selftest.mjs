@@ -226,8 +226,8 @@ await step('home: switches (rules program)', async () => { for (const i of [0, 1
 await step('hold to setup and back', async () => { holdEnc(); run(300); holdEnc(); run(500); });
 await step('menus, a value edit', async () => {
   holdEnc();                  // setup
-  turn(1); turn(1); click();  // into a menu
-  turn(1); click();           // a value: edit it
+  turn(1); turn(1); click();  // into a menu (Display)
+  click();                    // a value (Brightness): edit it
   turn(2); turn(-1); click(); // change it, done
   turn(1); turn(1); turn(-3);
   holdEnc(); holdEnc(); run(500);  // back out to home
@@ -255,22 +255,24 @@ await step('editor: MODE and SHOW', async () => {
   run(500);
 });
 await step('brightness popup', async () => {
-  // System > Encoder: Brightness, then turn it at home.
-  await settle(link.showScreen({ screen: 'system' }));
+  // Rig > Encoder: Brightness, then turn it at home. (The editor shows Rig's
+  // Palette; back is Rig, on its Palette row; Encoder is five rows on.)
+  await settle(link.showScreen({ screen: 'palette' }));
   await settle(link.releaseScreen(true));
   run(300);
-  shot('system'); click(); turn(-1); click();      // (Encoder: Log -> Brightness)
-  shot('system-encoder');
+  holdEnc(); turn(5);
+  shot('rig'); click(); turn(-1); click();         // (Encoder: Log -> Brightness)
+  shot('rig-encoder');
   await settle(link.showScreen({ screen: 'home' }));
   await settle(link.releaseScreen(false));
   run(300);
   turn(-2); shot('brightness-popup'); run(400); turn(1); run(1800);   // the popup, and it going
 });
 await step('MIDI Teach: Sent timing', async () => {
-  holdEnc(); turn(5); click(); click();   // Setup > MIDI Teach > All gear
+  holdEnc(); click(); turn(1); click(); click();   // Setup > Rig > MIDI Teach > All gear
   shot('learn'); click(); shot('learn-sent'); run(1600);   // push: it sends, shows Sent, then the next one
   tap(7); run(400); tap(9); tap(7); run(1600);             // SEND, next, SEND (its footswitches)
-  holdEnc(); holdEnc(); holdEnc(); run(300);
+  holdEnc(); holdEnc(); holdEnc(); holdEnc(); run(300);
   await settle(link.setMode('editing'));
   await settle(link.showScreen({ screen: 'learn', index: 2 }));
   await settle(link.sendMidi([[0xB0, 23, 127]], 'usb'));

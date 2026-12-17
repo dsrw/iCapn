@@ -31,11 +31,14 @@ const
 type
   Screen* = enum
     SC_MAIN, SC_SETUP, SC_CONTROLS, SC_EDIT, SC_PAD, SC_MIDI, SC_DISPLAY,
-    SC_PALETTE, SC_SYSTEM, SC_FIRSTRUN, SC_KEYBOARD, SC_COLOR_DETAIL,
+    SC_PALETTE, SC_SYSTEM,
+    SC_NEW_RIG       ## a new rig: a profile or a gear preset (Rig > New rig)
+    SC_KEYBOARD, SC_COLOR_DETAIL,
     SC_COLOR_PICK, SC_CONFIRM, SC_PROBE, SC_CUSTOM, SC_GEAR,
     SC_CONTROL_LIST  ## scrollable list of every control (double-click on SC_CONTROLS)
     SC_LEARN_GEAR    ## MIDI learn: which gear (or all of it)
     SC_LEARN         ## MIDI learn: its messages, one at a time
+    SC_RIG           ## the rig's settings (`rig.nim`); Setup's others are the pedal's own
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -43,18 +46,19 @@ type
     ## Every selectable/editable element, so click/rotate dispatch without
     ## closures. Grouped by screen.
     AC_NONE
-    # setup top level
-    AC_NAV_CONTROLS, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_PALETTE, AC_NAV_SYSTEM,
-    AC_NAV_LEARN
+    # setup top level: the rig, then the pedal's own
+    AC_NAV_RIG, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_SYSTEM
+    # the rig
+    AC_NAV_CONTROLS, AC_NAV_LEARN, AC_NAV_PALETTE,
+    AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_UNLIT, AC_RIG_ENC_USE,
+    AC_RIG_BOOTMSG, AC_RIG_NEW
     # midi
     AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
     AC_MIDI_RADIO_ID, AC_MIDI_USB_ROLE, AC_MIDI_RESTART
     # display
-    AC_DISP_BATTERY, AC_DISP_LOG, AC_DISP_SWITCHES, AC_DISP_STATUS, AC_DISP_BRIGHT,
-    AC_DISP_UNLIT
+    AC_DISP_BRIGHT, AC_DISP_BATTERY
     # system
-    AC_SYS_ENC_USE, AC_SYS_CHARGE, AC_SYS_BOOTMSG, AC_SYS_LOAD_PRESET, AC_SYS_FACTORY,
-    AC_SYS_PROBE, AC_SYS_ABOUT
+    AC_SYS_CHARGE, AC_SYS_FACTORY, AC_SYS_PROBE, AC_SYS_ABOUT
     # switch editor
     AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
     AC_SW_OFF_VALUE, AC_SW_CUSTOM,
@@ -70,8 +74,8 @@ type
     AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
     # expression editor
     AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK
-    # first-run / presets
-    AC_FR_PALETTE, AC_FR_SIMPLE, AC_FR_PAD, AC_FR_GEAR
+    # a new rig: the profiles, and the gear presets' submenu
+    AC_NEW_PALETTE, AC_NEW_SIMPLE, AC_NEW_PAD, AC_NEW_GEAR
     # gear-preset submenu
     AC_GEAR_LOOPY, AC_GEAR_CLOVIS
     # color detail
@@ -199,9 +203,10 @@ proc pop*(self: var Ui) =
 # --- item builders ---------------------------------------------------------
 
 const SETUP_ITEMS* = [
-  (AC_NAV_CONTROLS, "Controls"), (AC_NAV_MIDI, "MIDI"),
-  (AC_NAV_DISPLAY, "Display"), (AC_NAV_PALETTE, "Palette"),
-  (AC_NAV_SYSTEM, "System"), (AC_NAV_LEARN, "MIDI Teach")]
+  # The rig (`rig.nim`: what goes with it to the editor and to another pedal),
+  # then the pedal's own settings (`PEDAL_SETTINGS`), which stay with it.
+  (AC_NAV_RIG, "Rig"), (AC_NAV_MIDI, "MIDI"),
+  (AC_NAV_DISPLAY, "Display"), (AC_NAV_SYSTEM, "System")]
 
 proc nav_item(act: ItemAct, label: string): MenuItem =
   MenuItem(label: label, kind: II_NAV, act: act, openable: true)
@@ -445,23 +450,30 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
     result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)
     result.add value_item(AC_MIDI_RADIO_ID, "Wireless ID", $s.radio_id)
+  of SC_RIG:
+    # The rig's (`rig.nim`): its controls, MIDI Teach, its palette, its home
+    # screen and encoder, its boot message; its name is the screen's title.
+    let s = cfg.system
+    result.add nav_item(AC_NAV_CONTROLS, "Controls")
+    result.add nav_item(AC_NAV_LEARN, "MIDI Teach")
+    result.add nav_item(AC_NAV_PALETTE, "Palette")
+    result.add toggle_item(AC_RIG_SWITCHES, "Switches", s.switches)
+    result.add value_item(AC_RIG_STATUS, "Status", status_str(s.status))
+    result.add value_item(AC_RIG_LOG, "MIDI log", log_midi_str(s.log_midi))
+    result.add value_item(AC_RIG_UNLIT, "Unlit switches", level_str(s.unlit_level))
+    result.add value_item(AC_RIG_ENC_USE, "Encoder", enc_use_str(s.encoder_use))
+    result.add value_item(AC_RIG_BOOTMSG, "Boot message",
+      (if s.boot_message.len > 0: s.boot_message[0].short_token else: "disabled"),
+      editable = false, openable = true)
+    result.add action_item(AC_RIG_NEW, "New rig")
   of SC_DISPLAY:
     let s = cfg.system
-    result.add toggle_item(AC_DISP_SWITCHES, "Switches", s.switches)
-    result.add value_item(AC_DISP_STATUS, "Status", status_str(s.status))
-    result.add value_item(AC_DISP_LOG, "MIDI log", log_midi_str(s.log_midi))
-    result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
-    result.add value_item(AC_DISP_UNLIT, "Unlit switches", level_str(s.unlit_level))
+    result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
   of SC_SYSTEM:
     let s = cfg.system
     result.add note_item("About iCap'n", "v1 . Nim")   # disabled header row
-    result.add value_item(AC_SYS_ENC_USE, "Encoder", enc_use_str(s.encoder_use))
     result.add toggle_item(AC_SYS_CHARGE, "Charge battery", s.battery_charging)
-    result.add value_item(AC_SYS_BOOTMSG, "Boot message",
-      (if s.boot_message.len > 0: s.boot_message[0].short_token else: "disabled"),
-      editable = false, openable = true)
-    result.add action_item(AC_SYS_LOAD_PRESET, "Load preset")
     result.add action_item(AC_SYS_FACTORY, "Factory reset")
     result.add action_item(AC_SYS_PROBE, "Hardware probe")
   of SC_EDIT:
@@ -470,11 +482,11 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     of EK_ENCODER: result = self.encoder_items(cfg)
     of EK_PUSH: result = self.push_items(cfg)
     of EK_EXP: result = self.exp_items(cfg)
-  of SC_FIRSTRUN:
-    result.add action_item(AC_FR_PALETTE, "Palette (host-driven)")
-    result.add action_item(AC_FR_SIMPLE, "Simple / local")
-    result.add action_item(AC_FR_PAD, "Pad (MPK)")
-    result.add action_item(AC_FR_GEAR, "Gear preset")
+  of SC_NEW_RIG:
+    result.add action_item(AC_NEW_PALETTE, PRESET_NAMES[PRESET_PALETTE_HOST])
+    result.add action_item(AC_NEW_SIMPLE, PRESET_NAMES[PRESET_SIMPLE_LOCAL])
+    result.add action_item(AC_NEW_PAD, PRESET_NAMES[PRESET_PAD_MPK])
+    result.add action_item(AC_NEW_GEAR, "Gear preset")
   of SC_COLOR_DETAIL:
     # A colour is a hue at full brightness: where it's used sets how bright.
     let base = cfg.palette.hue(self.color_detail_index)
@@ -509,6 +521,25 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
       let (k, idx) = control_at(cfg, i)
       result.add nav_item(AC_NONE, control_label(k, idx))
   else: discard
+
+proc item_row*(self: Ui, cfg: Config, act: ItemAct): int =
+  ## The current screen's row for `act` (-1: none there).
+  for i, it in self.items(cfg):
+    if it.act == act: return i
+  -1
+
+proc setup_row*(act: ItemAct): int =
+  ## Setup's row for `act` (-1: none there).
+  for i, (a, _) in SETUP_ITEMS:
+    if a == act: return i
+  -1
+
+proc go_to*(self: var Ui, cfg: Config, act: ItemAct, s: Screen) =
+  ## Into `s` as the menus get there: the current screen's row for `act`
+  ## highlighted (so Back lands on it), then `s`.
+  let r = self.item_row(cfg, act)
+  if r >= 0: self.sel = r
+  self.push(s)
 
 # --- editors open from direct manipulation (SPEC §9c) ----------------------
 

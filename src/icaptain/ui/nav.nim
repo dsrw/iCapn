@@ -43,6 +43,11 @@ proc bump_channel(self: var Ui, c: var MidiChannel, dir: int) =
 
 # --- confirm ---------------------------------------------------------------
 
+const NEW_RIG_PRESETS = [AC_NEW_PALETTE: PRESET_PALETTE_HOST, AC_NEW_SIMPLE: PRESET_SIMPLE_LOCAL,
+                         AC_NEW_PAD: PRESET_PAD_MPK, AC_NEW_GEAR: PRESET_PALETTE_HOST,
+                         AC_GEAR_LOOPY: PRESET_LOOPY_GENERIC, AC_GEAR_CLOVIS: PRESET_CLOVIS_COMET]
+  ## New rig's choices and what each applies (AC_NEW_GEAR: a submenu, unused).
+
 proc ask_confirm(self: var Ui, msg, detail: string, on_yes: ItemAct,
     on_no = AC_NONE) =
   self.confirm = Confirm(msg: msg, detail: detail, on_yes: on_yes, on_no: on_no)
@@ -54,9 +59,14 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
   of AC_DO_CHARGE_ON:
     cfg.system.battery_charging = true
   of AC_DO_FACTORY_RESET:
-    # Reset live config to the shipped defaults; the app's debounced auto-save
-    # then rewrites flash, so the reset survives the next power cycle too.
+    # Everything back to the shipped defaults, the rig and the pedal's own
+    # settings; the app's debounced auto-save then rewrites flash, so the
+    # reset survives the next power cycle too.
     cfg = clovis_comet()
+    self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_NEW_PALETTE, AC_NEW_SIMPLE, AC_NEW_PAD, AC_GEAR_LOOPY, AC_GEAR_CLOVIS:
+    # New rig, said yes to: it's on, and home shows it.
+    apply_preset(cfg, NEW_RIG_PRESETS[op])
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_DO_INSERT_COLOR:
     let shift = cfg.palette.insert_after(self.color_detail_index)
@@ -187,7 +197,7 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     cfg.system.radio_id = clamp(cfg.system.radio_id + dir, 0, 255)
   of AC_DISP_BRIGHT:
     cfg.system.brightness = clamp(cfg.system.brightness + dir * 5, 0, 100)
-  of AC_DISP_UNLIT:
+  of AC_RIG_UNLIT:
     cfg.system.unlit_level = step_level(cfg.system.unlit_level, dir, lo = 0)
   of AC_SW_LIT:
     template s: untyped = cfg.switches[self.edit_index]
@@ -199,13 +209,13 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
       if dir > 0: (if s.unlit_level < 0: 0 else: step_level(s.unlit_level, dir, lo = 0))
       elif s.unlit_level <= 0: -1
       else: step_level(s.unlit_level, dir, lo = 0)
-  of AC_DISP_STATUS:
+  of AC_RIG_STATUS:
     let n = ord(high(StatusShow)) + 1
     cfg.system.status = StatusShow((ord(cfg.system.status) + dir + n) mod n)
-  of AC_DISP_LOG:
+  of AC_RIG_LOG:
     let n = ord(high(LogMidi)) + 1
     cfg.system.log_midi = LogMidi((ord(cfg.system.log_midi) + dir + n) mod n)
-  of AC_SYS_ENC_USE:
+  of AC_RIG_ENC_USE:
     let n = ord(high(EncoderUse)) + 1
     cfg.system.encoder_use = EncoderUse((ord(cfg.system.encoder_use) + dir + n) mod n)
   of AC_SW_MODE: cycle_send(cfg.switches[self.edit_index].send_mode, dir)
@@ -289,6 +299,7 @@ proc skip_leading_notes*(self: var Ui, cfg: Config) =
 
 proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   case it.act
+  of AC_NAV_RIG: self.stack.add NavEntry(screen: SC_RIG, sel: 0)
   of AC_NAV_CONTROLS: self.stack.add NavEntry(screen: SC_CONTROLS, sel: 0)
   of AC_NAV_MIDI: self.stack.add NavEntry(screen: SC_MIDI, sel: 0)
   of AC_NAV_DISPLAY: self.stack.add NavEntry(screen: SC_DISPLAY, sel: 0)
@@ -304,17 +315,17 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_MIDI_RADIO: cfg.system.radio_on = not cfg.system.radio_on
   of AC_MIDI_RESTART: self.restart_asked = true    # (ui_core: CMD_RESTART, after the config)
   of AC_DISP_BATTERY: cfg.system.show_battery = not cfg.system.show_battery
-  of AC_DISP_SWITCHES: cfg.system.switches = not cfg.system.switches
+  of AC_RIG_SWITCHES: cfg.system.switches = not cfg.system.switches
   of AC_SYS_CHARGE:
     if cfg.system.battery_charging: cfg.system.battery_charging = false
     else: self.ask_confirm("Charge battery?",
       "Enable ONLY with NiMH rechargeable cells. Charging non-rechargeable can leak or rupture.",
       AC_DO_CHARGE_ON)
-  of AC_SYS_LOAD_PRESET: self.stack.add NavEntry(screen: SC_FIRSTRUN, sel: 0)
+  of AC_RIG_NEW: self.stack.add NavEntry(screen: SC_NEW_RIG, sel: 0)
   of AC_SYS_PROBE: self.stack.add NavEntry(screen: SC_PROBE, sel: 0)
   of AC_SYS_FACTORY:
     self.ask_confirm("Factory reset?",
-      "Restore the Clovis Comet defaults. Your saved settings will be overwritten.",
+      "Everything back to the defaults: the rig (the Clovis Comet) and this pedal's own settings.",
       AC_DO_FACTORY_RESET)
   of AC_SW_LABEL:
     let cur = cfg.switches[self.edit_index].label
@@ -337,7 +348,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SW_CUSTOM:
     self.msg_target = MT_SWITCH
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
-  of AC_SYS_BOOTMSG:
+  of AC_RIG_BOOTMSG:
     self.msg_target = MT_BOOT
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
   of AC_SW_COLOR:
@@ -345,19 +356,19 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SW_UNLIT_COLOR:
     let s = cfg.switches[self.edit_index]
     self.open_color_pick(cfg, it.act, if s.unlit_color > 0: s.unlit_color else: s.color)
-  of AC_FR_PALETTE:
-    apply_palette_host(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
-  of AC_FR_SIMPLE:
-    apply_simple_local(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
-  of AC_FR_PAD:
-    apply_pad_mpk(cfg); self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
-  of AC_FR_GEAR: self.stack.add NavEntry(screen: SC_GEAR, sel: 0)
-  of AC_GEAR_LOOPY:
-    apply_preset(cfg, PRESET_LOOPY_GENERIC)
-    self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
-  of AC_GEAR_CLOVIS:
-    apply_preset(cfg, PRESET_CLOVIS_COMET)
-    self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_NEW_PALETTE, AC_NEW_SIMPLE, AC_NEW_PAD:
+    # A profile sets every switch up one way; the rest of the rig stays.
+    self.ask_confirm("Change every switch?",
+      (case it.act
+       of AC_NEW_PALETTE: "Each sends while held, lit by MIDI from your computer."
+       of AC_NEW_SIMPLE: "Each turns on and off, and lights itself."
+       else: "Each becomes a pad.") & " The rest of the rig stays.",
+      it.act)
+  of AC_NEW_GEAR: self.stack.add NavEntry(screen: SC_GEAR, sel: 0)
+  of AC_GEAR_LOOPY, AC_GEAR_CLOVIS:
+    self.ask_confirm("Replace this rig?",
+      PRESET_NAMES[NEW_RIG_PRESETS[it.act]] & "'s controls, palette and screen take its place. " &
+      "This pedal's own settings stay.", it.act)
   of AC_CD_HEX:
     self.open_keyboard(true, cfg.palette.hue(self.color_detail_index).to_hex)
   of AC_CD_INSERT:
@@ -370,8 +381,8 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_LIT, AC_SW_UNLIT,
-     AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_DISP_UNLIT, AC_SYS_ENC_USE,
-     AC_DISP_LOG, AC_DISP_STATUS:
+     AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_RIG_UNLIT, AC_RIG_ENC_USE,
+     AC_RIG_LOG, AC_RIG_STATUS:
     self.editing = true  # enter value-edit
     if it.act == AC_SW_MODE: self.mode_before = cfg.switches[self.edit_index].send_mode
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
@@ -519,7 +530,7 @@ proc config_replaced*(self: var Ui, cfg: Config) =
   let n = case self.screen
     of SC_PALETTE: palette_count(cfg)
     of SC_CONTROL_LIST: controls_count(cfg)
-    of SC_MAIN, SC_PROBE, SC_FIRSTRUN, SC_LEARN: 0
+    of SC_MAIN, SC_PROBE, SC_LEARN: 0
     else: self.items(cfg).len
   if n > 0: self.sel = self.sel.clamp(0, n - 1)
 

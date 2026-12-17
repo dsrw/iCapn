@@ -23,8 +23,11 @@ iCap'n is an independent implementation; no proprietary firmware source was used
   pedal sweep doesn't jitter. Or set the encoder to change brightness, or to
   scroll back through the last 100 events, MIDI in and out.
 - Everything is set up on the device's own screen: hold the encoder for Setup.
-  Settings are saved to flash automatically.
-- Built-in presets for common rigs, a first-run picker, factory reset, battery
+  Setup's **Rig** holds what goes with the rig (its controls, MIDI Teach, palette,
+  home screen, encoder, boot message, and New rig); **MIDI**, **Display** and
+  **System** are the pedal's own settings, which stay with it whatever rig it
+  has. Settings are saved to flash automatically.
+- Built-in presets for common rigs (Rig > New rig), factory reset, battery
   meter and charge control, and a hardware probe for working out a new board's
   wiring.
 - Wireless MIDI through the MIDI Captain's built-in radio.

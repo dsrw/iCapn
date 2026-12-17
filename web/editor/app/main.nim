@@ -1155,7 +1155,7 @@ proc sel_label(s: Sel): string =
   of "page":
     let k = doc.page_index(s.id)
     "Page: " & (if k >= 0: doc.pages[k].name_of(s.id) else: "?")
-  of "settings": "Pedal settings"
+  of "settings": "Settings"
   of "rig": "The pedal"
   of "gear": doc.gear(s.id).name_of(s.id)
   of "group": doc.group(s.id).name_of(s.id)
@@ -1930,7 +1930,7 @@ proc left(): VNode =
         hand_button()
         pedal_controls()
         button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
-               title = "The pedal's own settings: palette, screen, wireless, MIDI"):
+               title = "The rig's settings (screen, lights, palette) and, connected, the pedal's own (brightness, wireless, MIDI)"):
           text "⚙ Settings"
           proc onclick(ev: Event, n: VNode) =
             if picking == nil and group_edit == "": select("settings", "0")
@@ -3017,7 +3017,7 @@ proc timer_choice(cur, prompt: string, pick: proc (id: string)): VNode =
       var id = ""
       edit(proc (d: JsonNode) = id = d.add_timer())
       pick(id)
-      say("Made a timer: its steps and time are in Pedal settings.")
+      say("Made a timer: its steps and time are in Settings.")
     else: pick(v))
 
 proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: proc (d, x: JsonNode))): VNode =
@@ -3484,7 +3484,7 @@ proc event_block(s: Slot, i: int, c: JsonNode, ev: string): VNode =
       hint("Double-tapping does these instead of its press steps. So that it can tell, its press waits " &
            secs_text(DOUBLETAP_MS) & " before doing anything.")
     if ev.starts_with("held:") and c{"on"}{"held"}{parse_int(ev[5 .. ^1])}{"ms"} == nil:
-      hint("The rig's hold time (Pedal settings).")
+      hint("The rig's hold time (Settings).")
     steps_editor(StepList(s: s, evn: ev), "sw" & $i)
 
 proc flip(s: var seq[string], key: string) =
@@ -4848,12 +4848,12 @@ proc settings_panel(): VNode =
   let status = d{"status"}.get_str("always")
   let log_what = d{"log_midi"}.get_str("both")
   build_html(tdiv(class = "form")):
-    tdiv(class = "title"): text "Pedal settings"
+    tdiv(class = "title"): text "Settings"
     if pedal_state == "connected" and pedal_rows.len > 0 and pedal_settings != nil:
       h4: text "On this pedal"
-      hint("The pedal’s own: they stay with it whatever rig it has.")
+      hint("The pedal’s own: they stay with it whatever rig it has (on the pedal: MIDI, Display, System).")
       for r in pedal_rows: pedal_setting(r)
-    hint("The palette and the screen go with this rig.")
+    hint("The rest goes with this rig (on the pedal: Rig).")
     if has_screen():
       h4: text "Screen"
       label(class = "field"):

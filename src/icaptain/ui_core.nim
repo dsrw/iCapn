@@ -177,12 +177,14 @@ proc show_remote(self: var UiApp, r: Remote) =
   ui.cancel_hold()
   self.hold_fired = false
   ui.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
-  proc setup(ui: var Ui, row: int) = ui.stack.add NavEntry(screen: SC_SETUP, sel: row)
+  proc setup(ui: var Ui, act: ItemAct, s: Screen) =
+    ui.stack.add NavEntry(screen: SC_SETUP, sel: max(0, setup_row(act)))
+    ui.push(s)
   case r.show
   of SHOW_SETUP: ui.push(SC_SETUP)
   of SHOW_CONTROLS, SHOW_CONTROL:
-    ui.setup(0)
-    ui.push(SC_CONTROLS)
+    ui.setup(AC_NAV_RIG, SC_RIG)
+    ui.go_to(cfg, AC_NAV_CONTROLS, SC_CONTROLS)
     ui.push(SC_CONTROL_LIST)
     if r.show == SHOW_CONTROL:
       let ns = cfg.switches.len
@@ -195,19 +197,20 @@ proc show_remote(self: var UiApp, r: Remote) =
         ui.stack[^1].sel = row
         ui.open_control_at(cfg, row)
   of SHOW_DISPLAY:
-    ui.setup(2); ui.push(SC_DISPLAY)
+    ui.setup(AC_NAV_DISPLAY, SC_DISPLAY)
   of SHOW_PALETTE:
-    ui.setup(3); ui.push(SC_PALETTE)
+    ui.setup(AC_NAV_RIG, SC_RIG)
+    ui.go_to(cfg, AC_NAV_PALETTE, SC_PALETTE)
   of SHOW_SYSTEM:
-    ui.setup(4); ui.push(SC_SYSTEM)
+    ui.setup(AC_NAV_SYSTEM, SC_SYSTEM)
     ui.skip_leading_notes(cfg)
   of SHOW_LEARN:
     # The editor's MIDI learn: this message (and "Sent" if it says), its gear's.
     let list = learn_list(cfg)
     let at = int(r.show_index)
     if at < list.len:
-      ui.setup(SETUP_ITEMS.high)          # Setup's MIDI learn row
-      ui.push(SC_LEARN_GEAR)
+      ui.setup(AC_NAV_RIG, SC_RIG)
+      ui.go_to(cfg, AC_NAV_LEARN, SC_LEARN_GEAR)   # Rig's MIDI Teach row
       ui.open_learn(cfg, list[at].gear, at, remote = true)
       if r.show_kind == 1: ui.learn.sent_until = high(uint32)
   else: discard                       # home, or released

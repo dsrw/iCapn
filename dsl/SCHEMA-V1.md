@@ -67,7 +67,7 @@ rig brings its screen with it:
 - `log_midi`: which MIDI the log shows (`"both"`, the default, `"out"`,
   `"in"` or `"none"`, the pedal's own four);
 - `unlit`: how bright a switch's colour is unlit, 0..100 percent (10 when
-  left out), unless its light says otherwise (the pedal's Display
+  left out), unless its light says otherwise (the pedal's Rig
   "Unlit switches").
 
 An upload writes them to `system.json` and `merge` reads them back.
@@ -430,14 +430,14 @@ What the pedal's menus set, in the document's terms:
 | feedback MIDI | that, and the gear `follows` |
 | feedback off | states with no colours |
 | a switch's colour, lit and unlit | the second state's `colour` and `level`; the first's (`dim`: the rig's; none: off) |
-| Display's "Unlit switches" | `display.unlit` |
+| Rig's "Unlit switches" | `display.unlit` |
 | the push's or an expression switch's feedback | its gear `follows` (MIDI) or not (off) |
 | the encoder's feedback | its knob's gear `follows` |
 | the push (an expression switch) momentary / toggle | two states, `press` picking the second and `release` the first / `press` stepping through them |
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range` (left out when it's the knob's), and its knob's `start` (left out at the range's middle) |
 | an expression pedal's heel and toe | its `range` (left out when it's the knob's) |
-| the System menu's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
+| Rig's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 
 A standard control's gear must not appear anywhere else in the document (another
 control, a group, a light, an option's steps; a part counts on its own): the pedal runs a standard
@@ -521,7 +521,7 @@ list's options compiles no bigger than the `match` did.
 The document's `start` steps run once when the pedal powers on (not when a
 rig is uploaded: that keeps the rig as it is), after its parts take their
 `start` values. Steps that only send messages (`trigger`s of actions without
-a `release`) are the pedal's boot message, which its System menu edits;
+a `release`) are the pedal's boot message, which its Rig menu edits;
 anything else runs in the program.
 | `send` | `{"op":"send","midi":[messages],"channel":c}` | **Send MIDI**: messages as gear's (`{"cc": n, "value": v}`, `{"pc": n}`, `{"note": n, "velocity": v}`, `{"note_off": n}`, no `channel` of their own) on channel `c`. In a gear's part's own steps (an option's `do`, a toggle's `do_on` / `do_off`) `channel` may be left out: the gear's; anywhere else it's needed. `"midi"` an object (`{"op":"send","midi":{...,"channel":c}}`) is a raw message, kept for the compiler's own use and internal tests |
 

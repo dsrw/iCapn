@@ -54,12 +54,13 @@ async function scenario(engine) {
   run(3000);
   check('boots', !core.faulted, core.faulted || '');
   core.takeMidi();
-  // Setup (hold the push), then its last row: MIDI learn.
+  // Setup (hold the push), Rig (its first row), then MIDI Teach (Rig's second).
   core.encoderDown(); run(1500); core.encoderUp(); run(300);
-  turn(-1);                                    // up from the first row: the last
-  const setup = screen();
+  click();                                     // Rig
+  turn(1);                                     // MIDI Teach
+  const rig = screen();
   click();
-  check('Setup > MIDI learn: the gear', screen() !== setup);
+  check('Setup > Rig > MIDI Teach: the gear', screen() !== rig);
   shot('learn_gear');
   // band-rig's gear: Amp, Drive, Boost, Chorus, Delay, Reverb, DAW; Delay is row 5 (after All gear).
   turn(5);
@@ -105,7 +106,7 @@ async function scenario(engine) {
   shot('learn_done');
   check('past the last: the end', screen() !== sentBoost);
   // Leave setup (holds), then the editor's way.
-  for (let k = 0; k < 3; k++) { core.encoderDown(); run(1500); core.encoderUp(); run(300); }
+  for (let k = 0; k < 4; k++) { core.encoderDown(); run(1500); core.encoderUp(); run(300); }
   core.takeMidi();
   const link = core.link;
   await settle(link.setMode('editing'));

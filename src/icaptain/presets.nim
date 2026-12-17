@@ -13,6 +13,7 @@
 
 import ./models/[config, controls, palette, midi]
 import ./core
+import ./rig
 
 type PresetId* = enum
   PRESET_PALETTE_HOST   ## first-run "Palette (host-driven)" default
@@ -125,13 +126,11 @@ proc apply_preset*(c: var Config, id: PresetId) =
   of PRESET_SIMPLE_LOCAL: apply_simple_local(c)
   of PRESET_PAD_MPK: apply_pad_mpk(c)
   of PRESET_LOOPY_GENERIC, PRESET_CLOVIS_COMET:
-    # A gear preset is the rig: switches, palette, encoder, push, pedals, plus
-    # its name and boot message. The player's own Display and
-    # System preferences (brightness, log, encoder use, charging, thru, ...)
-    # carry over.
-    let keep = c.system
+    # A gear preset is a new rig (`rig.nim`): its controls, palette, name,
+    # home screen, encoder use and boot message. The pedal's own settings
+    # (brightness, battery, charging, the radio, thru, USB), each jack's
+    # calibration and which rig the editor last synced stay.
+    let was = c
     c = (if id == PRESET_LOOPY_GENERIC: loopy_generic(c.switches.len) else: clovis_comet())
-    var sys = keep
-    sys.name = c.system.name
-    sys.boot_message = c.system.boot_message
-    c.system = sys
+    c.keep_pedal_own(was)
+    c.system.keep_sync_fields(was.system)

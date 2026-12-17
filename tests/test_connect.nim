@@ -550,6 +550,44 @@ suite "an editor's screen on the pedal (core1)":
     app.both(ui)
     check ui.ui.screen == SC_MAIN
 
+  test "SHOW goes through the menus as they are: the rig's screens by Rig, the pedal's from Setup":
+    proc path(ui: UiApp): seq[Screen] =
+      for e in ui.ui.stack: result.add e.screen
+    proc on_row(ui: UiApp, i: int, act: ItemAct): bool =
+      ## The stack's `i`th screen has `act`'s row highlighted.
+      var u = ui.ui
+      u.stack.set_len(i + 1)
+      u.sel == u.item_row(ui.view.config, act)
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_PALETTE, 0, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.path == @[SC_MAIN, SC_SETUP, SC_RIG, SC_PALETTE]
+    check ui.on_row(1, AC_NAV_RIG) and ui.on_row(2, AC_NAV_PALETTE)
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_CONTROL, KIND_SWITCH, 1])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.path == @[SC_MAIN, SC_SETUP, SC_RIG, SC_CONTROLS, SC_CONTROL_LIST, SC_EDIT]
+    check ui.on_row(1, AC_NAV_RIG) and ui.on_row(2, AC_NAV_CONTROLS)
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_DISPLAY, 0, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.path == @[SC_MAIN, SC_SETUP, SC_DISPLAY] and ui.on_row(1, AC_NAV_DISPLAY)
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_SYSTEM, 0, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.path == @[SC_MAIN, SC_SETUP, SC_SYSTEM] and ui.on_row(1, AC_NAV_SYSTEM)
+    check ui.ui.items(ui.view.config)[ui.ui.sel].kind != II_NOTE       # not on About
+    # Let go to stay: the menus carry on, and back goes the way it came.
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_PALETTE, 0, 0])).reply_of.cmd == CMD_ACK
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_RELEASE, RELEASE_STAY, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_PALETTE and not ui.ui.locked
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_HOLD, 0, 0)))
+    app.both(ui)
+    check ui.ui.screen == SC_RIG and ui.on_row(2, AC_NAV_PALETTE)
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_HOLD, 0, 0)))
+    app.both(ui)
+    check ui.ui.screen == SC_SETUP and ui.ui.sel == setup_row(AC_NAV_RIG)
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_RELEASE, 0, 0])).reply_of.cmd == CMD_ACK
+    app.both(ui)
+    check ui.ui.screen == SC_MAIN
+
   test "released to stay: the screen up stays, unlocked, and the menus carry on from it":
     check app.send(connect_frame(CMD_SHOW, @[SHOW_CONTROL, KIND_EXPRESSION, 1])).reply_of.cmd == CMD_ACK
     app.both(ui)
@@ -602,7 +640,7 @@ suite "an editor's screen on the pedal (core1)":
     check ui.ui.screen == SC_SETUP
     discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
     discard app.seen(ui)
-    check ui.ui.screen == SC_SETUP and ui.ui.sel == 0          # not into Controls
+    check ui.ui.screen == SC_SETUP and ui.ui.sel == 0          # not into Rig
     # Locked (SHOW), or editing (MODE): a hold never leads anywhere.
     check app.send(connect_frame(CMD_SHOW, @[SHOW_SYSTEM, 0, 0])).reply_of.cmd == CMD_ACK
     discard app.seen(ui)

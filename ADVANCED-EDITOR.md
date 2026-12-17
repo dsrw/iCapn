@@ -400,7 +400,7 @@ and its light again; other states' second state's steps become the press's.
   added or deleted, and a switch made the same on every page (or not), carry
   references to its states the same way.
 
-- **Pedal settings** has:
+- **Settings** has:
   - the rig's hold time;
   - "The rig's own steps": When the pedal starts, When anything is touched,
     When it hears… (a note, CC or program change; any number or one; any

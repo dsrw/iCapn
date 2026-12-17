@@ -262,7 +262,7 @@ async function scenario(engine, base) {
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect') && __sims.length > 0`, 15000);
     await ev(H);
     check('the band rig is open', (await ev(`__t.doc().name`)) === rig.name, await ev(`__t.doc().name`));
-    // A change in the editor: the home screen's switches, from Pedal settings.
+    // A change in the editor: the home screen's switches, from Settings.
     await ev(`window.__editorFlip = () => {
       const l = [...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Switches');
       if (!l) return 'no Switches field: ' + document.querySelector('.rbody')?.textContent.slice(0, 80);

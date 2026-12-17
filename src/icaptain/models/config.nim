@@ -24,18 +24,18 @@ type
     EU_PAGE        ## step through the rig's pages (its program's)
 
   StatusShow* = enum
-    ## When the home screen shows the status (Display: "Status").
+    ## When the home screen shows the status (Rig: "Status").
     SS_ALWAYS      ## at rest too: the page and the shown group the rig is in
     SS_CHANGES     ## only while something changes (a knob, a page)
     SS_OFF         ## never
 
   LogMidi* = enum
-    ## Which MIDI the main-screen event log records ("Log MIDI", Display).
+    ## Which MIDI the main-screen event log records ("MIDI log", Rig).
     ## LM_NONE hides the log.
     LM_IN, LM_OUT, LM_BOTH, LM_NONE
 
   UsbRole* = enum
-    ## What the pedal's USB port connects to ("USB to", MIDI; USB-HOST.md).
+    ## What the pedal's USB port connects to ("USB host mode", MIDI; USB-HOST.md).
     ## Chosen at power-on: a change takes effect at the next restart.
     UR_COMPUTER    ## a USB device: a computer, the editor (default)
     UR_GEAR        ## the USB host: it drives a class-compliant MIDI device
@@ -50,7 +50,7 @@ type
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
     battery_charging*: bool    ## "Charge battery" (System) (def off, TBD-HW)
-    encoder_use*: EncoderUse   ## main-screen encoder turn (System, def scroll log)
+    encoder_use*: EncoderUse   ## main-screen encoder turn (Rig: "Encoder", def scroll log)
     brightness*: int           ## 0..100
     max_brightness*: int       ## (unused)
     min_brightness*: int
