@@ -2440,11 +2440,14 @@ proc target_button(key, prompt: string, w: Want, t, id: string, done: proc (t, i
                    title = "Click, then pick on the left")):
     text(if target != nil: target.name_of(id) else: empty_words)
     proc onclick(ev: Event, v: VNode) =
+      let pedal_too = not no_memory and doc.gear(PedalId).can_use(w, use)
+      let too = if pedal_too: " (the Pedal too)" else: ""
       let words = case w
-        of w_onoff: "gear that turns on and off (the Pedal too)"
-        of w_options: "gear with options (the Pedal too)"
+        of w_onoff: "gear that turns on and off" & (if pedal_too: too
+                    else: " (the Pedal has nothing to turn on and off until you give it a Yes or no)")
+        of w_options: "gear with options" & too
         of w_action: "gear with actions"
-        of w_knob: (if no_memory: "gear with a knob" else: "gear with a knob (the Pedal too)")
+        of w_knob: "gear with a knob" & too
         else: "a group"
       start_pick(key, prompt & ": pick " & words & ".", w, (if id == "": @[] else: @[(t, id)]), false,
                  done, no_memory, use)
