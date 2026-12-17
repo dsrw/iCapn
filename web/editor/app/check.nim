@@ -20,8 +20,15 @@ type Upload* = object
   advanced*: seq[string]   ## controls that run in the program ("switch 3", …)
   fingerprint*: uint32     ## the rig's version, as the pedal will compute it (`rig.nim`)
 
-const ConfigMax = 16 * 1024 - 12
-  ## The most config a pedal takes (io_core's: its flash sector less the header).
+const
+  ConfigMax = 16 * 1024 - 12
+    ## The most config a pedal takes (io_core's: its flash sector less the header).
+  RulesMax = 16 * 1024 - 12
+    ## ...and the most program (the same). The pedal refuses more over SysEx; the
+    ## simulator's engines differ there (the host engine has no flash), so it's
+    ## said here, for both. Within these, a rig fits the pedal's heap
+    ## (sim/upload_heap_selftest.mjs checks it on the emulator, whose RAM is the
+    ## pedal's; the host engine has no such limit).
 
 proc pedal_upload*(doc: JsonNode): Upload =
   try:
@@ -37,6 +44,10 @@ proc pedal_upload*(doc: JsonNode): Upload =
     if result.config.len > ConfigMax:
       result.error = "The rig is too big for the pedal (" & $((result.config.len + 1023) div 1024) &
                      " KB of settings; it holds 16)."
+      return
+    if result.program.len > RulesMax:
+      result.error = "The rig is too big for the pedal (" & $((result.program.len + 1023) div 1024) &
+                     " KB of program; it holds 16)."
       return
     if result.program.len > 0:
       var bytes = result.program

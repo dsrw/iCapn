@@ -1,12 +1,15 @@
-// A config as big as the pedal takes, uploaded again and again by the editor's
-// Pedal (web/editor/app/pedal.js) to the emulated pedal, as an editor session
-// does on every change: each one must go through, and the pedal's heap and
-// core0's stack must keep their room (the pedal's heap is the hardware's).
+// Rigs as big as the pedal takes (three ways: the most gear, the most program,
+// the most pages), each uploaded again and again by the editor's Pedal
+// (web/editor/app/pedal.js) to the emulated pedal, as an editor session does on
+// every change, and each then booted from flash: each upload must go through,
+// and the pedal's heap and core0's stack must keep their room (the pedal's heap
+// is the hardware's). The editor's host engine has no such limits, so this is
+// what says a rig the editor takes (check.nim: within the flash regions) runs.
 // The heap is read from the firmware's own malloc state (its symbols from
 // csource/build/icaptain_a.elf), core0's stack by painting it. Then a
 // firmware's DATA (the first 128 KB of one, then ABORT; this emulator doesn't
 // write flash), in 1 KB frames as many in flight as INFO says, the same.
-//   node upload_heap_selftest.mjs            (N=8 uploads; PEAK=1 also finds
+//   node upload_heap_selftest.mjs            (N=4 uploads each; PEAK=1 also finds
 //                                             the most in use at once: slow)
 // Needs nim, the firmware build (build_pico.sh), ../build/nemu.wasm (web/build.sh).
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -77,7 +80,9 @@ function plugIn(core) {
 
 // ---- the pedal's memory -------------------------------------------------------------
 let core;
-const word = (a) => { const s = core._sram(), o = a - SRAM; return (s[o] | s[o + 1] << 8 | s[o + 2] << 16 | s[o + 3] << 24) >>> 0; };
+let wordOf = null;    // (another pedal's, for a moment: `heapOf`)
+const word = (a) => { const s = (wordOf ?? core)._sram(), o = a - SRAM; return (s[o] | s[o + 1] << 8 | s[o + 2] << 16 | s[o + 3] << 24) >>> 0; };
+const heapOf = (c) => { wordOf = c; try { return heap(); } finally { wordOf = null; } };
 function heap() {
   // newlib's chunks, from the start of the heap to its break: size in the
   // second word, the next chunk's low bit says this one's in use.
@@ -126,42 +131,80 @@ let pumping = true, fine = false, peakUsed = 0;
 })();
 
 // ---- the run ------------------------------------------------------------------------------
-core = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} } }, 'nemu');
+const UF2 = readFileSync(join(HERE, 'icaptain-sim.uf2'));
+core = newCore({ uf2: UF2, lcd: { push() {} } }, 'nemu');
 core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
 const pedal = await Pedal.connect({ env: plugIn(core), IcapLink, leaseS: 0, timeoutMs: 20_000, onLeds: () => {} });
 pedal.link.subscribe(() => {});               // as the editor: the stream on, as well
 check('connected', !!pedal.info);
 
-// The band rig, with gear added until its config is as big as the pedal takes.
-const MAX = pedal.info.configMax ?? 16 * 1024 - 12;
+// Rigs as big as the pedal takes (the editor refuses bigger: web/editor/app/check.nim),
+// three ways: the band rig with gear added (the config's settings), with switch 1's
+// press made of more and more steps (the program as big as a rig can make it:
+// the config holds their source too, so it fills first), and with pages of
+// switches doing several things (both).
+const MAX = pedal.info.configMax ?? 16 * 1024 - 12, RULES_MAX = pedal.info.rulesMax ?? 16 * 1024 - 12;
 const base = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/band-rig.json'), 'utf8'));
 base.editor = { id: 'rig-1' };
-const withGear = (k) => {
-  const d = structuredClone(base);
-  for (let g = 0; g < k; g++) d.gear['spare' + g] = { name: 'Spare unit ' + g, channel: 1 + (g % 16), toggles: [{ id: 'on', name: 'On', cc: 20 + (g % 80) }] };
-  return d;
+const SHAPES = {
+  gear: (k) => {
+    const d = structuredClone(base);
+    for (let g = 0; g < k; g++) d.gear['spare' + g] = { name: 'Spare unit ' + g, channel: 1 + (g % 16), toggles: [{ id: 'on', name: 'On', cc: 20 + (g % 80) }] };
+    return d;
+  },
+  steps: (k) => {
+    const d = structuredClone(base);
+    const c = d.controls.find((c) => c.kind === 'switch' && c.index === 1 && c.page === 'main');
+    c.on.press = Array.from({ length: k }, (_, i) => ({ op: 'knob', gear: 'delay', part: 'mix', value: i % 128 }));
+    return d;
+  },
+  pages: (k) => {     // (k switches, 9 a page)
+    const d = structuredClone(base);
+    for (let n = 0; n < k; n++) {
+      const p = Math.floor(n / 9), i = 1 + n % 9;
+      if (i === 1) d.pages.push({ id: 'x' + p, name: 'More ' + p });
+      d.controls.push({ kind: 'switch', index: i, page: 'x' + p, label: 'S' + i,
+        on: { press: [{ op: 'toggle', gear: 'drive', part: 'on' }, { op: 'toggle', gear: 'boost', part: 'on' }],
+              hold: [{ op: 'knob', gear: 'delay', part: 'mix', value: i }] },
+        light: { when: { on: 'drive', part: 'on' }, colour: 1 + i } });
+    }
+    return d;
+  },
 };
-let lo = 0, hi = 2000;
-while (lo < hi) { const m = (lo + hi + 1) >> 1; const u = upload(withGear(m)); if (!u.error && u.config.length <= MAX) lo = m; else hi = m - 1; }
-const doc = withGear(lo);
-const size = upload(doc).config.length;
-check('a config as big as the pedal takes', size > MAX - 512 && size <= MAX, `(${size} of ${MAX} bytes, ${lo} gear added)`);
+const takes = (u) => !u.error && u.config.length <= MAX && u.program.length <= RULES_MAX;
+const changed = (d, i) => Object.assign(d, { display: Object.assign({}, d.display, { switches: i % 2 === 0 }) });
+const biggest = (make) => {      // (as big as the pedal takes, with the change each upload makes)
+  let lo = 0, hi = 4000;
+  while (lo < hi) {
+    const m = (lo + hi + 1) >> 1;
+    if (takes(upload(changed(make(m), 0))) && takes(upload(changed(make(m), 1)))) lo = m; else hi = m - 1;
+  }
+  return { k: lo, doc: make(lo) };
+};
 
-const N = +(process.env.N || 8);
+const N = +(process.env.N || 4);
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';
-let deepest = 0, ok = true;
-const used = [];
-for (let i = 0; i < N; i++) {
-  doc.display = Object.assign({}, doc.display, { switches: i % 2 === 0 });   // a change: a new rig each time
-  const up = upload(doc);
-  paintStack();
-  fine = !!process.env.PEAK;
-  const r = await pedal.upload({ program: Uint8Array.from(up.program), config: up.config });
-  fine = false;
-  deepest = Math.max(deepest, stackDepth());
-  const went = r.ok && pedal.info?.rig?.fingerprint === up.fingerprint;
-  if (!went) { ok = false; console.log('  upload', i, r.error ?? '', JSON.stringify(pedal.info?.rig)); break; }
-  used.push(heap().used);
+let deepest = 0;
+const used = [], rigs = {};
+for (const [shape, make] of Object.entries(SHAPES)) {
+  const { k, doc } = biggest(make);
+  const u0 = upload(doc);
+  rigs[shape] = u0;
+  check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
+        `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
+  let ok = true;
+  for (let i = 0; i < N; i++) {
+    const up = upload(changed(doc, i));          // a change: a new rig each time
+    paintStack();
+    fine = !!process.env.PEAK;
+    const r = await pedal.upload({ program: Uint8Array.from(up.program), config: up.config });
+    fine = false;
+    deepest = Math.max(deepest, stackDepth());
+    const went = r.ok && pedal.info?.rig?.fingerprint === up.fingerprint;
+    if (!went) { ok = false; console.log('  upload', i, r.error ?? '', JSON.stringify(pedal.info?.rig)); break; }
+    used.push(heap().used);
+  }
+  check(`${shape}: ${N} uploads, each taken`, ok);
 }
 // A firmware's DATA, as an update sends it: 1 KB frames, INFO's window of them in flight.
 {
@@ -180,11 +223,20 @@ for (let i = 0; i < N; i++) {
   used.push(heap().used);
 }
 const h = heap();
-check(`${N} uploads, each taken`, ok);
 check('the heap keeps its room', h.peak <= LIMIT - HEAP0 - 16 * 1024,
       `(break at most ${kb(h.peak)} of ${kb(LIMIT - HEAP0)}; in use after each: ${used.map(kb).join(', ')}` +
       (process.env.PEAK ? `; most at once ${kb(peakUsed)}` : '') + ')');
 check("core0's stack stays in its 8 KB", deepest > 0 && deepest <= STACK_TOP - STACK_LIMIT, `(${deepest} bytes at most)`);
+// Each of them stored, as a pedal powered on with it (and as the editor boots its
+// simulator): loaded from flash, the same room.
+for (const [shape, u] of Object.entries(rigs)) {
+  const c = newCore({ uf2: UF2, lcd: { push() {} },
+                      store: { program: Uint8Array.from(u.program), config: Uint8Array.from(u.config) } }, 'nemu');
+  c.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  const hb = heapOf(c);
+  check(`${shape}: powered on with it, the heap keeps its room`, !c.faulted && hb.peak <= LIMIT - HEAP0 - 16 * 1024,
+        `(break at most ${kb(hb.peak)}; in use ${kb(hb.used)})`);
+}
 pumping = false;
 console.log(failed ? `${failed} failed` : 'all passed');
 exitWhenIdle(failed ? 1 : 0);

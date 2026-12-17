@@ -10,20 +10,27 @@
 // MAX_DEBT_MS is dropped rather than replayed, so the sim never "catches up" in a
 // burst after a stall (or a backgrounded tab).
 //
-// Engine: the Nim emulator (../nemu, built to wasm and embedded by build.sh)
-// running the firmware's uf2, or the host engine (../host: the firmware's own
-// code built to wasm, no CPU emulated; any board, not only an RP2040's). The
-// `engine` option ('nemu' or 'host'), else the page's URL (?engine=host: the
-// sim page, the editor's Play), else ENGINE_DEFAULT.
+// Engine: the Nim emulator (../nemu) running the firmware's uf2, or the host
+// engine (../host: the firmware's own code built to wasm, no CPU emulated; any
+// board, not only an RP2040's). The `engine` option ('nemu' or 'host'), else the
+// page's URL (?engine=host, ?engine=nemu), else the script tag's `data-engine`
+// (the editor's: host), else ENGINE_DEFAULT (the simulator page's: the emulator).
 // Dual-core (the emulator only: the firmware's core1 emulated too, as on
 // silicon): the `dual` option, else the URL (?dual=1 or ?dual=0), else
 // DUAL_DEFAULT.
+//
+// Loading: this script is code only. The engines and the firmware are files of
+// their own beside it (pack.mjs, run by build.sh: web/assets/, each named by its
+// content), fetched when needed: the page's engine as this script loads, another
+// when asked for (`IcapSimLoader.load(engine)`, which `new IcapSim` needs done
+// first), the firmware's description on Connect, its image only for an update
+// (or for the emulator, which boots it: all of it but the slot it doesn't run).
+// Unbundled (node), there are none: pass `nemu`/`host` (compiled modules) and
+// `uf2` yourself (../engine.mjs has them).
 
 import { NemuCore } from '../nemu/nemu-core.mjs';
 import { HostCore } from '../host/host-core.mjs';
-import { UF2_B64 } from './uf2-data.mjs';
-import { NEMU_WASM_B64 } from './nemu-data.mjs';
-import { HOST_WASM_B64 } from './host-data.mjs';
+import { remoteFirmware } from '../firmware.mjs';
 
 export const ENGINE_DEFAULT = 'nemu';
 export const DUAL_DEFAULT = true;    // not slower than one core (bench_dual.sh), and as on silicon
@@ -38,12 +45,57 @@ function dualFromUrl() {
   return v === undefined ? undefined : v !== '0' && v !== 'false';
 }
 
-function b64ToBytes(b64) {
-  const bin = atob(b64);
-  const u = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-  return u;
+// The build's files ({dir, host, nemu, firmware}: pack.mjs defines it), found
+// beside this script.
+const ASSETS = typeof __ICAP_ASSETS__ === 'undefined' ? null : __ICAP_ASSETS__;
+const SCRIPT = typeof document !== 'undefined' ? document.currentScript : null;
+const BASE = ASSETS && SCRIPT?.src ? new URL(ASSETS.dir, SCRIPT.src) : null;
+const PAGE_ENGINE = SCRIPT?.dataset?.engine;
+const pageEngine = () => urlParam('engine') ?? PAGE_ENGINE ?? ENGINE_DEFAULT;
+const assetUrl = (file) => {
+  if (!BASE) throw new Error('IcapSim: no files to fetch here (unbundled): pass the compiled modules and the uf2');
+  return new URL(file, BASE);
+};
+
+async function fetchOk(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`couldn't fetch ${url.pathname ?? url} (${r.status})`);
+  return r;
 }
+async function compileWasm(url) {
+  if (WebAssembly.compileStreaming) {
+    try { return await WebAssembly.compileStreaming(fetchOk(url)); } catch (e) {
+      if (!(e instanceof TypeError)) throw e;       // (served as something other than application/wasm)
+    }
+  }
+  return WebAssembly.compile(await (await fetchOk(url)).arrayBuffer());
+}
+
+// Each thing fetched once (again after a failure).
+const once = (fn) => {
+  let p = null;
+  return () => p ??= fn().catch((e) => { p = null; throw e; });
+};
+const compiled = { host: null, nemu: null };
+let carried = null, uf2Bytes = null;
+const loadHost = once(() => compileWasm(assetUrl(ASSETS.host)).then((m) => (compiled.host = m)));
+const loadNemu = once(() => compileWasm(assetUrl(ASSETS.nemu)).then((m) => (compiled.nemu = m)));
+const loadFirmware = once(() => fetchOk(assetUrl(ASSETS.firmware)).then((r) => r.json()).then((meta) =>
+  (carried = remoteFirmware(meta, async (file) => new Uint8Array(await (await fetchOk(assetUrl(file))).arrayBuffer())))));
+const loadUf2 = once(() => loadFirmware().then((f) => f.bootUf2()).then((u) => (uf2Bytes = u)));
+
+// What a page asks before it makes a sim: `engine` (else the page's) loaded?
+// `load(engine)` resolves when it is (the emulator: its wasm and the firmware
+// it boots); `engine` the page's.
+export const IcapSimLoader = {
+  get engine() { return pageEngine(); },
+  loaded(engine = pageEngine()) { return engine === 'host' ? !!compiled.host : !!compiled.nemu && !!uf2Bytes; },
+  load(engine = pageEngine()) {
+    return engine === 'host' ? loadHost().then(() => {}) : Promise.all([loadNemu(), loadUf2()]).then(() => {});
+  },
+  // The emulator's wasm, as bytes (diagnostics: to compile it another way).
+  async nemuBytes() { return new Uint8Array(await (await fetchOk(assetUrl(ASSETS.nemu))).arrayBuffer()); },
+};
 
 // What the pages read as `sim.lcd`: `dirty` copies a changed frame into the
 // ImageData they paint.
@@ -133,48 +185,53 @@ const simClass = (Engine, engineOptions) => class extends Engine {
 };
 
 const IcapSimNemu = simClass(NemuCore, ({ onLeds, uf2, store, nemu, dual, quantum }) => ({
-  uf2: uf2 ?? b64ToBytes(UF2_B64), lcd: null, onLeds, store, nemu, lcdDirect: true,
+  uf2, lcd: null, onLeds, store, nemu, lcdDirect: true,
   dual: dual ?? dualFromUrl() ?? DUAL_DEFAULT, quantum }));
 const IcapSimHost = simClass(HostCore, ({ onLeds, store, host, board, uniqueId }) => ({
   host, lcdDirect: true, onLeds, store, board: board ?? urlParam('board') ?? '', uniqueId }));
-let nemuModule = null, hostModule = null;
 
 // `new IcapSim(options)`: a sim on the Nim emulator, or with `engine: 'host'`
-// (or ?engine=host) on the host engine. `options.nemu` / `options.host` may be
-// a WebAssembly.Module compiled elsewhere; else the embedded one is compiled
-// here. The host engine also takes `board` (or ?board=): 'std10', 'diy', ...
+// (or ?engine=host, or the page's) on the host engine. `options.nemu` /
+// `options.host` may be a WebAssembly.Module compiled elsewhere (and `uf2` the
+// firmware); else the ones fetched here, which IcapSimLoader.load must have
+// done. The host engine also takes `board` (or ?board=): 'std10', 'diy', ...
 export function IcapSim(options = {}) {
-  const engine = options.engine ?? urlParam('engine') ?? ENGINE_DEFAULT;
+  const engine = options.engine ?? pageEngine();
+  const unloaded = () => new Error(`IcapSim: the ${engine === 'host' ? 'host engine' : 'emulator'} isn't loaded: IcapSimLoader.load('${engine}') first`);
   if (engine === 'host') {
-    if (options.host) return new IcapSimHost(options);
-    hostModule ??= new WebAssembly.Module(b64ToBytes(HOST_WASM_B64));
-    return new IcapSimHost({ ...options, host: hostModule });
+    const host = options.host ?? compiled.host;
+    if (!host) throw unloaded();
+    return new IcapSimHost({ ...options, host });
   }
-  if (options.nemu) return new IcapSimNemu(options);
-  nemuModule ??= new WebAssembly.Module(b64ToBytes(NEMU_WASM_B64));
-  return new IcapSimNemu({ ...options, nemu: nemuModule });
+  const nemu = options.nemu ?? compiled.nemu, uf2 = options.uf2 ?? uf2Bytes;
+  if (!nemu || !uf2) throw unloaded();
+  return new IcapSimNemu({ ...options, nemu, uf2 });
 }
 
-// The embedded emulator's bytes (for compiling it another way: diagnostics).
-export const nemuWasmBytes = () => b64ToBytes(NEMU_WASM_B64);
-if (typeof window !== 'undefined') window.IcapSimWasmBytes = nemuWasmBytes;
-
-if (typeof window !== 'undefined') window.IcapSim = IcapSim;
+if (typeof window !== 'undefined') {
+  window.IcapSim = IcapSim;
+  window.IcapSimLoader = IcapSimLoader;
+  // The page's engine, fetched as it loads (with the page's own scripts).
+  if (BASE) IcapSimLoader.load().catch((e) => console.error('the simulator:', e.message));
+}
 import * as IcapLink from '../pedal-link.mjs'; if (typeof window !== 'undefined') window.IcapLink = IcapLink;
 // A connected pedal's screen, live (MIRROR.md): its core1 on the host engine, fed
 // the stream the pedal sends (the editor's pedal.js makes one when the pedal runs
 // the firmware this page carries: the host engine here is the same build's).
+// `load()` first (pedal.js's connect does): the host engine, if it isn't yet.
 import { MirrorView } from '../mirror-view.mjs';
 const IcapMirror = {
+  load: () => loadHost().then(() => {}),
   create(options = {}) {
-    hostModule ??= new WebAssembly.Module(b64ToBytes(HOST_WASM_B64));
-    return new MirrorView({ ...options, host: hostModule });
+    const host = options.host ?? compiled.host;
+    if (!host) throw new Error('IcapMirror: the host engine isn\'t loaded: IcapMirror.load() first');
+    return new MirrorView({ ...options, host });
   },
 };
 if (typeof window !== 'undefined') window.IcapMirror = IcapMirror;
-// The firmware this page carries (the uf2 it boots the simulator with): what a
-// connected pedal should run, and what the editor updates it to (firmware.mjs).
-import { readFirmware } from '../firmware.mjs';
-let firmware = null;
-const IcapFirmware = { get() { return firmware ??= readFirmware(b64ToBytes(UF2_B64)); } };
+// The firmware this page carries (what the simulator boots): what a connected
+// pedal should run, and what the editor updates it to (firmware.mjs). `load()`
+// fetches its description (version, build, slots); its `image(slot)` and `uf2()`
+// fetch the image itself, as needed. `get()`: the description, once loaded (else null).
+const IcapFirmware = { load: loadFirmware, get: () => carried };
 if (typeof window !== 'undefined') window.IcapFirmware = IcapFirmware;

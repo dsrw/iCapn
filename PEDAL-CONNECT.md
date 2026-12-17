@@ -70,12 +70,19 @@ only needs bytes in and bytes out.
 
 ## The pedal's firmware
 
-The editor ships with its firmware: the uf2 it boots its simulator with
-(`sim/icaptain-sim.uf2`, embedded in `sim.bundle.js` by `sim/web/build.sh`;
-`sim/firmware.mjs` reads it, `window.IcapFirmware` on the page). CI builds
-both from the same commit, and a local `sim/web/build.sh` embeds whatever
-`build_pico.sh` built last. So the editor works only with a pedal running
-that build:
+The editor ships with its firmware: the uf2 `build_pico.sh` built
+(`sim/icaptain-sim.uf2`), which `sim/web/build.sh` (`sim/web/pack.mjs`) splits
+into files beside `sim.bundle.js` (`sim/web/assets/`, each named by its
+content): a small description (`firmware.<hash>.json`: version, build, the
+slots and their CRCs) and the flash's runs, each gzipped (`fw-<offset>.<hash>.gz`:
+the bootloader, slot A, slot B, the slot record). `window.IcapFirmware`
+(`sim/firmware.mjs`'s `remoteFirmware`) fetches the description when a pedal
+connects (`load()`; `get()` after), one slot's image only when an update sends
+it (`image(slot)`, CRC-checked), and all of them, made back into the uf2 byte
+for byte, for **Download the firmware** (`uf2()`). CI builds the editor, the
+host engine and the firmware from the same commit, and a local
+`sim/web/build.sh` ships whatever `build_pico.sh` built last. So the editor
+works only with a pedal running that build:
 
 - Connecting, it compares the build id in INFO (`SYSEX.md`) with the one it
   carries. The same: connected, as below. The host engine says build 0 and
@@ -268,7 +275,11 @@ messages, the same tests.
 
 ## The Pedal object (`web/editor/app/pedal.js`)
 
-A classic script, loaded after `sim.bundle.js`. The bundle puts
+A classic script, loaded after `sim.bundle.js`. Connecting first fetches what
+it compares with and runs the screen on, if the page hasn't yet:
+`IcapFirmware.load()` (it can't connect without: reason `no-firmware`) and
+`IcapMirror.load()` (the host engine; the editor already has it unless it
+runs the emulator, `?engine=nemu`). The bundle puts
 `sim/pedal-link.mjs` on the page as `IcapLink`: that's the one line in
 `sim/web/sim-entry.mjs`. It defines `IcapPedal`, and is CommonJS too, for the
 node test. A pedal has the simulator's surface, so `main.nim`'s `JsSim`
@@ -350,7 +361,8 @@ settings, presses and a read over a cable that drops, flips and cuts frames.
 
 **Its screen, live** (MIRROR.md). Connected to a pedal on the firmware the
 editor carries, the Pedal makes a mirror: the same firmware's core1 on the
-host engine (`IcapMirror`, `sim.bundle.js`), fed the stream the pedal sends
+host engine (`IcapMirror`, `sim.bundle.js`: the editor's own engine, fetched
+as it loads), fed the stream the pedal sends
 (MIRROR_SUB, with the connection's lease; a mirror that loses its place asks
 for a new start by itself). `hasScreen` is true; `attachScreen(imageData,
 canvasId)` gives it the page's canvas, and `lcd.dirty` copies each new frame

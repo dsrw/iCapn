@@ -18,7 +18,8 @@
 //   pedal.stop()            let the pedal go: playing, unlocked, unsubscribed; no reconnecting
 //
 // Firmware: a pedal must run the firmware the editor carries (`firmware`, else
-// the page's IcapFirmware: the uf2 the simulator boots, sim/firmware.mjs). One
+// the page's IcapFirmware: its description, fetched as it connects, and the
+// image itself only for an update; sim/firmware.mjs). One
 // that doesn't is adopted in state 'firmware' instead of 'connected': nothing
 // is synced, subscribed or driven, and `pedal.firmware` says both sides'
 // version and build, and whether it can update over SysEx.
@@ -42,7 +43,7 @@
   const ID_KEY = 'icapn-pedal-id';    // the last pedal's unique ID, for reconnecting next time
 
   class PedalConnectError extends Error {
-    // `reason`: 'no-webmidi', 'insecure', 'no-sysex', 'not-found', 'no-answer'.
+    // `reason`: 'no-webmidi', 'insecure', 'no-sysex', 'not-found', 'no-answer', 'no-firmware'.
     constructor(reason, message) { super(message); this.reason = reason; }
   }
 
@@ -52,6 +53,7 @@
     'no-sysex': "The browser didn't allow MIDI access. Allow MIDI devices for this site (the icon in the address bar), then connect again.",
     'not-found': "No pedal found. Plug it in over USB, then connect again.",
     'no-answer': "A pedal is plugged in but didn't answer. Its firmware may be too old to connect: update it, or unplug it and plug it back in.",
+    'no-firmware': "The editor couldn't load what it needs to connect (the firmware it works with). Check the internet connection, then connect again.",
   };
   const fail = (reason, extra) => new PedalConnectError(reason, MESSAGES[reason] + (extra ? ` (${extra})` : ''));
 
@@ -132,7 +134,14 @@
       const link = options.IcapLink ?? root.IcapLink;
       if (!link?.PedalLink) throw new Error('pedal.js needs IcapLink (sim.bundle.js) first');
       const transport = options.transport ?? webMidiTransport(await midiAccess(options.env ?? root), options);
-      const pedal = new Pedal(transport, link, options);
+      // What it's compared with, and the engine its screen runs on here: fetched now
+      // if they weren't (an editor loads neither until a pedal's connected).
+      let firmware = options.firmware;
+      if (firmware === undefined) {
+        try { firmware = await root.IcapFirmware?.load?.(); } catch (e) { throw fail('no-firmware', e && e.message); }
+      }
+      if (options.mirror !== false) await root.IcapMirror?.load?.().catch((e) => console.warn('pedal: no mirror:', e.message));
+      const pedal = new Pedal(transport, link, { ...options, firmware: firmware ?? null });
       await pedal._find(options.uniqueId ?? options.lastId ?? storage.get(), !!options.uniqueId);
       return pedal;
     }
@@ -149,6 +158,7 @@
       this.reconnect = options.reconnect ?? true;
       this.remember = options.remember ?? !options.transport;
       this.carried = options.firmware !== undefined ? options.firmware : (root.IcapFirmware?.get?.() ?? null);
+                                   // ({version, build, slots, image(slot)}: the image, or a promise of it)
       this.firmware = null;        // {ok, pedal: {version, build, protocol, canUpdate}, editor: {version, build}}
       this.useMirror = options.mirror ?? true;   // its screen, live, when it can be (MIRROR.md)
       this.hasScreen = false;
@@ -378,7 +388,8 @@
       // Another chip's (ESP32-S3.md): the firmware this editor carries isn't for it.
       if (fw.foreign && !image) return no('This editor has no firmware for this pedal.');
       const slot = 1 - fw.slot;
-      const bytes = image ?? this.carried?.image?.(slot);
+      let bytes;
+      try { bytes = image ?? await this.carried?.image?.(slot); } catch (e) { return no(`Couldn't load the firmware: ${e.message}`); }
       if (!bytes?.length) return no('This editor has no firmware to send.');
       const l = this._raw;
       const { CMD, num, crc32 } = L;

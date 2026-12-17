@@ -35,7 +35,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
-import { readFirmware, metaRecord, SLOT_OFFSETS, META_OFFSET, crc32 } from './firmware.mjs';
+import { readFirmware, metaRecord, SLOT_OFFSETS, META_OFFSET, crc32, packFirmware, remoteFirmware } from './firmware.mjs';
+import { gzipSync } from 'node:zlib';
 import { exitWhenIdle } from './exit-when-idle.mjs';
 import { watchTimers } from './timer-watch.mjs';
 
@@ -44,6 +45,11 @@ const require = createRequire(import.meta.url);
 const Pedal = require('../web/editor/app/pedal.js');
 const UF2 = readFileSync(join(HERE, 'icaptain-sim.uf2'));
 const carried = readFirmware(UF2);
+// What the editor carries is the uf2's parts, gzipped, fetched as needed (sim/web/pack.mjs):
+// the editor's Pedal gets that, and fetches the slot it sends.
+const packed = packFirmware(new Uint8Array(UF2));
+packed.meta.parts.forEach((p, k) => { p.file = k; });
+const shipped = remoteFirmware(packed.meta, async (k) => gzipSync(packed.parts[k]));
 
 const timers = watchTimers();
 let failed = 0;
@@ -114,7 +120,7 @@ const flashRecord = () => metaRecord(core._flash());
 const quiet = () => {};
 
 async function connect(access, opts = {}) {
-  return Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 3000, firmware: carried, ...opts });
+  return Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 3000, firmware: shipped, ...opts });
 }
 
 // Nothing of the editor's pedal code left running (sim/timer-watch.mjs).
@@ -405,6 +411,9 @@ if (process.argv.includes('--bench')) {
   try {
     check('the editor carries both slots\' images', carried.slots.length === 2 && carried.slots.every((s) => s.length > 0) &&
           crc32(carried.image(0)) === carried.slots[0].crc && crc32(carried.image(1)) === carried.slots[1].crc);
+    const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+    check('...as it ships them: each slot\'s part, and the whole uf2 again', same(await shipped.image(0), carried.image(0)) &&
+          same(await shipped.image(1), carried.image(1)) && same(await shipped.uf2(), UF2) && shipped.build === carried.build);
     await update();
     await fromOld();
     await refused();

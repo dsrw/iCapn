@@ -19,7 +19,7 @@
 // flush drew, as the emulator feeds it SPI bytes; or `lcdDirect` and
 // lcdFrame() for the RGBA frame.
 
-import { PedalCore, PedalLink } from '../pedal-core.mjs';
+import { PedalCore, PedalLink, REGION } from '../pedal-core.mjs';
 
 const MIN_PRESS_NS = 30_000_000;   // a click is held at least this long (as the emulator's)
 const STEP_NS = 4_000_000;         // with a stop() to check: one pass at a time
@@ -96,6 +96,8 @@ export class HostCore {
   _boot(store) {
     const x = this.x = instantiateHost(this.module);
     const program = bytesOf(store?.program), config = bytesOf(store?.config);
+    // (As the emulator's flash regions: no more than a pedal holds, though nothing here would stop it.)
+    if (Math.max(program?.length ?? 0, config?.length ?? 0) + 12 > REGION) throw new Error('too big for its flash region');
     if (program?.length) { this._put(program); x.icap_store_set(0, program.length); }
     if (config?.length) { this._put(config); x.icap_store_set(1, config.length); }
     if (this.uniqueId) { this._put(this.uniqueId); x.icap_set_unique_id(); }

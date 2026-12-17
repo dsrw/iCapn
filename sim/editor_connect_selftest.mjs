@@ -12,7 +12,7 @@
 //   ICAP_SIM_ENGINE=host node sim/editor_connect_selftest.mjs     one
 // Needs Google Chrome (CHROME=path to override) and the built
 // editor and simulator (web/editor/build.sh, sim/web/build.sh).
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -365,11 +365,12 @@ async function firmware(base) {
     }
   };
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/` });
+    // (The emulator: the "pedal" runs the firmware image, with its build; the host engine has none.)
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=nemu` });
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(H);
-    const real = await ev(`IcapFirmware.get().build`);
-    await ev(`(() => { const f = IcapFirmware.get(); const o = { ...f, build: 'deadbeef' }; IcapFirmware.get = () => o; return 1; })()`);
+    const real = await ev(`IcapFirmware.load().then((f) => f.build)`);
+    await ev(`IcapFirmware.load().then((f) => { const o = { ...f, build: 'deadbeef' }; IcapFirmware.get = () => o; IcapFirmware.load = async () => o; return 1; })`);
     await ev(`__pedal.sim; 1`);
     await ev(`__t.click('.btn.connect')`);
     const shown = await until(`/firmware update/.test(__t.text('.dialog h3'))`, 30000);
@@ -381,10 +382,12 @@ async function firmware(base) {
     check('...the header says so', /Needs an update/.test(await ev(`__t.text('.pedalconn')`)));
     check('...the simulator stays', await ev(`!!document.getElementById('screen')`));
     check('...nothing sent to it', (await ev(`window.__uploads.length`)) === 0, JSON.stringify(await ev(`window.__uploads`)));
-    const file = await ev(`(() => { let got = null; const c = HTMLAnchorElement.prototype.click;
-      HTMLAnchorElement.prototype.click = function () { got = this.download; };
-      __t.click('.dialog .choice', 'Download'); HTMLAnchorElement.prototype.click = c; return got; })()`);
-    check('...the download: the carried firmware', file === `icaptain-${await ev(`IcapFirmware.get().version`)}-deadbeef.uf2`, file);
+    const file = await ev(`new Promise((res) => { const c = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = c; res({ name: this.download, href: this.href }); };
+      __t.click('.dialog .choice', 'Download'); setTimeout(() => res(null), 10000); })
+      .then((d) => d && fetch(d.href).then((r) => r.arrayBuffer()).then((u) => ({ name: d.name, size: u.byteLength })))`);
+    check('...the download: the carried firmware, as a uf2', file?.name === `icaptain-${await ev(`IcapFirmware.get().version`)}-deadbeef.uf2` &&
+          file?.size === readFileSync(join(HERE, 'icaptain-sim.uf2')).length, JSON.stringify(file));
     // Update, failing part way: the progress bar, then what happened.
     await ev(`(() => { const P = Object.getPrototypeOf(__editorPedal); P.update = function ({ onProgress }) {
       onProgress(0, 100); return new Promise((res) => setTimeout(() => { onProgress(40, 100);

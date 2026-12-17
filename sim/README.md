@@ -92,9 +92,11 @@ node drive_demo.mjs                  # scripted: home -> SW1 -> literal encoder 
 ## Browser
 
 ```sh
-./web/build.sh          # builds the emulator, embeds it + the uf2 -> web/sim.bundle.js,
-                        # builds the page -> web/sim.js (+ pedal.css)
-# then serve web/ over http (e.g. python3 -m http.server -d web) and open index.html
+./web/build.sh          # builds the emulator and the host engine; the code -> web/sim.bundle.js,
+                        # the engines and the firmware -> web/assets/ (named by content);
+                        # the page -> web/sim.js (+ pedal.css)
+# then serve the repo (python3 ../tools/serve.py) and open /sim/web/
+# (the page fetches web/assets/, so not from file://)
 ```
 
 The page draws the STD10 top panel (layout after the real unit, no branding):
@@ -194,6 +196,30 @@ run the firmware for boards on other chips (an ESP32-S3 board next): `board`
 picks the descriptor (`'std10'`, the default; `'diy'`, the headless DIY demo;
 or a board's full name from `boards.nim`).
 
+**Memory.** It has none of the pedal's limits: its heap and stacks are the
+wasm module's (up to 256 MB), and its store has no flash regions. LVGL's pool is
+the same (`vendor/lv_conf.h`), and the firmware's own checks run as on the
+pedal (an upload bigger than INFO's `rulesMax`/`configMax` is refused there
+too), but a rig booted from the store (`store`, as the editor's simulator
+boots) was taken whatever its size, and nothing runs out of heap. So a rig that
+couldn't run on the pedal isn't left for the engine to find out:
+
+- the editor refuses one whose config or program is bigger than the pedal's
+  flash regions (16 KB less the header, `web/editor/app/check.nim`: "The rig is
+  too big for the pedal"), as one it can't run, on either engine
+  (`editor_onemode_selftest.mjs` checks it on both), and `HostCore` refuses
+  such a store as the emulator's flash does;
+- within those, a rig fits the pedal's RAM: `upload_heap_selftest.mjs` makes
+  rigs as big as the pedal takes three ways (the most gear, the most program:
+  a program is at most about 9 KB by then, since the config holds its source;
+  the most pages), uploads each again and again and boots each from flash on
+  the emulator (the pedal's own SRAM layout, read from the firmware's malloc
+  state), and the heap keeps 16 KB to spare (at most about 121 of 145 KB) and
+  core0's stack its 8 KB.
+
+A rig change that makes the firmware itself use more heap (a bigger model per
+gear, say) shows up there, not in the editor: run it after such a change.
+
 The two cores run in one thread, as the firmware's own single-core path does
 (`src/icaptain.nim`): each pass is core0's `IoApp.tick`, then core1's UI pass,
 every 4 ms of simulated time (core0's idle cadence) and at once after an input.
@@ -201,7 +227,7 @@ every 4 ms of simulated time (core0's idle cadence) and at once after an input.
 writes, the other reads, in turn. Time is the host's: the JS advances it.
 
 ```sh
-host/build.sh     # -> ../build/host.wasm (+ web/host-data.mjs); web/build.sh runs it
+host/build.sh     # -> ../build/host.wasm; web/build.sh runs it (and ships it: web/assets/)
 NIM_EXTRA=-d:rules_demo host/build.sh   # the demo pedal's program built in, as for the uf2
 ```
 
@@ -209,9 +235,11 @@ NIM_EXTRA=-d:rules_demo host/build.sh   # the demo pedal's program built in, as 
 `runFor`, `getLeds`, `takeMidi`, `sendMidi`, `upload`, `clock.nanos`, ...), so
 everything runs on either:
 
-- the page and the editor's Play: `?engine=host` in the URL (or
-  `new IcapSim({ engine: 'host', board })`; `?board=` too). The default stays
-  the emulator (`ENGINE_DEFAULT` in `web/sim-entry.mjs`);
+- the page and the editor's Play: `?engine=host` / `?engine=nemu` in the URL
+  (or `new IcapSim({ engine: 'host', board })`; `?board=` too). The simulator
+  page's default is the emulator (`ENGINE_DEFAULT` in `web/sim-entry.mjs`), the
+  editor's the host engine (its script tag's `data-engine="host"`); each page
+  fetches only its engine's files (`IcapSimLoader.load(engine)` for another);
 - node tools: `ICAP_SIM_ENGINE=host` (`play_selftest.mjs`, `web/selftest.mjs`,
   `render.mjs`, the MCP driver);
 - `node host/compare.mjs [outDir]` boots a document on both engines, drives them

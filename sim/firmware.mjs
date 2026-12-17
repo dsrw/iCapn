@@ -9,6 +9,9 @@
 //   fw.slots        [{offset, length, crc}] (A, B), or [] for an image without slots
 //   fw.image(slot)  that slot's bytes (Uint8Array), to send as target 4
 //   fw.uf2          the uf2 itself (for flashing the usual way)
+//
+// The editor doesn't carry the uf2 itself but its parts (`remoteFirmware`, below):
+// the same fields, with `image(slot)` and `uf2()` resolving.
 
 const FLASH_START = 0x10000000;
 export const FLASH_SPAN = 0x200000;          // what the image and its slots fit in (2 MB)
@@ -88,4 +91,123 @@ export function crc32(bytes) {
   let c = 0xffffffff;
   for (let i = 0; i < bytes.length; i++) c = table[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
+}
+
+// ---- the firmware as the editor fetches it (sim/web/build.sh) ----------------------------
+// Not the uf2 (a block is 512 bytes for 256 of flash): its runs of flash, each a
+// gzipped file of its own, and a small description (`packFirmware`'s `meta`):
+//   {version, build, slots: [{offset, length, crc}], active (the slot it runs),
+//    uf2: {familyId, flags}, parts: [{offset, length, file}]}
+// so the editor fetches the description on Connect and only the part a slot's
+// image is in when it updates a pedal (`remoteFirmware`); a download takes them
+// all, made back into the uf2 byte for byte (`toUf2`), and the emulator all but
+// the slot it doesn't run (it boots the same without).
+
+const UF2_MAGIC = [0x0a324655, 0x9e5d5157], UF2_END = 0x0ab16f30;
+
+// The uf2's runs of flash: [{offset, bytes}] (offsets from the flash's start),
+// and its blocks' family and flags.
+export function uf2Runs(uf2) {
+  const dv = new DataView(uf2.buffer, uf2.byteOffset, uf2.byteLength);
+  const runs = [];
+  let familyId = 0, flags = 0, end = -1;
+  for (let o = 0; o + 512 <= uf2.length; o += 512) {
+    if (dv.getUint32(o, true) !== UF2_MAGIC[0] || dv.getUint32(o + 4, true) !== UF2_MAGIC[1]) continue;
+    flags = dv.getUint32(o + 8, true); familyId = dv.getUint32(o + 28, true);
+    const addr = dv.getUint32(o + 12, true) - FLASH_START, size = dv.getUint32(o + 16, true);
+    const data = uf2.subarray(o + 32, o + 32 + size);
+    if (addr === end) runs[runs.length - 1].chunks.push(data);
+    else runs.push({ offset: addr, chunks: [data] });
+    end = addr + size;
+  }
+  return {
+    familyId, flags,
+    runs: runs.map((r) => {
+      const bytes = new Uint8Array(r.chunks.reduce((n, c) => n + c.length, 0));
+      let at = 0;
+      for (const c of r.chunks) { bytes.set(c, at); at += c.length; }
+      return { offset: r.offset, bytes };
+    }),
+  };
+}
+
+// Runs of flash as a uf2 (256 bytes a block, numbered in order, as tools/mkimage.py writes it).
+export function toUf2(runs, { familyId, flags }) {
+  const blocks = runs.reduce((n, r) => n + Math.ceil(r.bytes.length / 256), 0);
+  const out = new Uint8Array(blocks * 512);
+  const dv = new DataView(out.buffer);
+  let k = 0;
+  for (const r of runs) {
+    for (let p = 0; p < r.bytes.length; p += 256, k++) {
+      const o = k * 512, size = Math.min(256, r.bytes.length - p);
+      dv.setUint32(o, UF2_MAGIC[0], true); dv.setUint32(o + 4, UF2_MAGIC[1], true);
+      dv.setUint32(o + 8, flags, true); dv.setUint32(o + 12, FLASH_START + r.offset + p, true);
+      dv.setUint32(o + 16, size, true); dv.setUint32(o + 20, k, true);
+      dv.setUint32(o + 24, blocks, true); dv.setUint32(o + 28, familyId, true);
+      out.set(r.bytes.subarray(p, p + size), o + 32);
+      dv.setUint32(o + 508, UF2_END, true);
+    }
+  }
+  return out;
+}
+
+// The uf2 as the editor ships it: `meta` (without the parts' file names, which
+// the build gives them) and each part's bytes.
+export function packFirmware(uf2) {
+  const fw = readFirmware(uf2);
+  const { familyId, flags, runs } = uf2Runs(uf2);
+  return {
+    meta: { version: fw.version, build: fw.build, slots: fw.slots, active: metaRecord(uf2Flash(uf2))?.active ?? 0,
+            uf2: { familyId, flags },
+            parts: runs.map((r) => ({ offset: r.offset, length: r.bytes.length })) },
+    parts: runs.map((r) => r.bytes),
+  };
+}
+
+// Bytes, gunzipped if they're gzip (a server may have done it already).
+export async function gunzip(bytes) {
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;
+  const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+
+// The firmware from its description and `fetchPart(file)` (resolving to its bytes,
+// as stored: gzipped or not): what readFirmware gives, but `image(slot)`,
+// `uf2()` and `bootUf2()` resolve, fetching what they need (each part once); a
+// slot's image is checked against its CRC.
+export function remoteFirmware(meta, fetchPart) {
+  const got = new Map();
+  const part = (p) => {
+    let q = got.get(p);
+    if (!q) {
+      q = Promise.resolve().then(() => fetchPart(p.file)).then(gunzip).then((b) => {
+        if (b.length !== p.length) throw new Error(`firmware: ${p.file} is ${b.length} bytes, not ${p.length}`);
+        return b;
+      });
+      q.catch(() => got.delete(p));        // (fetched again next time)
+      got.set(p, q);
+    }
+    return q;
+  };
+  const holds = (p, s) => s && p.offset <= s.offset && s.offset + s.length <= p.offset + p.length;
+  const asUf2 = async (parts) => {
+    const bytes = await Promise.all(parts.map(part));
+    return toUf2(parts.map((p, k) => ({ offset: p.offset, bytes: bytes[k] })), meta.uf2);
+  };
+  return {
+    version: meta.version, build: meta.build, slots: meta.slots, meta,
+    async image(slot) {
+      const s = meta.slots[slot];
+      if (!s?.length) return null;
+      const p = meta.parts.find((q) => holds(q, s));
+      if (!p) throw new Error(`firmware: no part holds slot ${slot}`);
+      const img = (await part(p)).slice(s.offset - p.offset, s.offset - p.offset + s.length);
+      if (crc32(img) !== s.crc) throw new Error('The firmware arrived damaged: try again.');
+      return img;
+    },
+    // The whole uf2 (to flash by hand).
+    uf2: () => asUf2(meta.parts),
+    // What the emulator boots: the uf2 without the slot that isn't running.
+    bootUf2: () => asUf2(meta.parts.filter((p) => !meta.slots.some((s, k) => k !== (meta.active ?? 0) && holds(p, s)))),
+  };
 }

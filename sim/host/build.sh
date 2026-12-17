@@ -3,7 +3,7 @@
 # LVGL) over the host HAL (-d:sim_host), Nim -> C -> wasm with Homebrew's LLVM
 # and wasi-libc, as nemu/build.sh builds the emulator. No CPU is emulated.
 #
-#   sim/host/build.sh     # -> build/host.wasm, and sim/web/host-data.mjs (it, base64)
+#   sim/host/build.sh     # -> build/host.wasm (sim/web/build.sh ships it: sim/web/pack.mjs)
 #
 # NIM_EXTRA passes extra Nim switches (e.g. NIM_EXTRA=-d:rules_demo, as for
 # build_pico.sh). Toolchain: brew install llvm lld wasi-libc wasi-runtimes
@@ -72,7 +72,3 @@ if command -v wasm-opt >/dev/null; then
     --enable-mutable-globals "$ROOT/build/host.wasm" -o "$ROOT/build/host.wasm"
 fi
 echo ">> built: $ROOT/build/host.wasm ($(wc -c < "$ROOT/build/host.wasm") bytes)"
-
-echo ">> embedding it -> sim/web/host-data.mjs"
-cd "$ROOT/sim"
-node --input-type=module -e "import{readFileSync,writeFileSync}from'fs';writeFileSync('web/host-data.mjs','export const HOST_WASM_B64 = \"'+readFileSync('../build/host.wasm').toString('base64')+'\";\n')"
