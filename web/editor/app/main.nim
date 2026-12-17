@@ -2742,7 +2742,7 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
   if k == "": kinds.add ("", "Something else")
   for (v, t) in CondKinds:
     if v == ck or v != "held" or switch_own: kinds.add (v, t)
-  buildHtml(span(class = "cond")):
+  build_html(span(class = "cond")):
     choice(ck, kinds, prompt & ": what it checks", proc (v: string) =
       picking = nil
       if v != "": upd(proc (d, x: JsonNode): JsonNode = new_cond(v, x)))
@@ -2926,7 +2926,7 @@ proc msg_row(ms: JsonNode, n: int, aria: string, upd: MsgsEdit): VNode =
       var x = msg_of(k, num, val)
       if ms[n]{"channel"} != nil: x["channel"] = ms[n]["channel"]
       ms.elems[n] = x)
-  buildHtml(tdiv(class = "step msg")):
+  build_html(tdiv(class = "step msg")):
     choice(kind, @[("cc", "CC"), ("pc", "Program change"), ("note", "Note on"), ("note_off", "Note off")], aria, proc (v: string) =
       put(v, number, if v == "note": 100 else: 127))
     num_in(number, aria & (if kind == "pc": ": program" elif kind in ["note", "note_off"]: ": note" else: ": CC"), proc (v: int) =
@@ -2942,7 +2942,7 @@ proc msg_row(ms: JsonNode, n: int, aria: string, upd: MsgsEdit): VNode =
 
 proc msgs_editor(ms: JsonNode, aria: string, upd: MsgsEdit): VNode =
   ## A list of messages (a Send MIDI step's), each a row; + Message.
-  buildHtml(tdiv(class = "msgs")):
+  build_html(tdiv(class = "msgs")):
     for n in 0 ..< ms.len: msg_row(ms, n, aria & (if ms.len > 1: " " & $(n + 1) else: ""), upd)
     button_to("+ Message", proc () =
       upd(proc (ms: JsonNode) =
