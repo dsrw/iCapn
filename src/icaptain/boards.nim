@@ -95,7 +95,10 @@ const STD10* = Board(
                               # mode needs a 5 V regulator off the 9 V input and a
                               # current-limited load switch, enabled by a free GPIO
                               # (USB-HOST.md). Until one's wired, the HAL leaves it be.
-  din: DinSpec(present: false, tx: TBD_PIN, rx: TBD_PIN, baud: 31250),
+  # The DIN jacks share the radio's UART: GP16 drives DIN OUT, DIN IN reaches
+  # GP17 (a cable from OUT to IN, 2026-12-17: every byte at 31250 came back,
+  # the radio asleep or awake; probe/src/dinloop.nim). `din_shares_radio`.
+  din: DinSpec(present: true, tx: 16, rx: 17, baud: 31250),
   radio: RadioSpec(
     present: true,
     uart_tx: 16, uart_rx: 17, cs: 4, set_pin: 5,  # FACT (SPEC §0)

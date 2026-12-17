@@ -1,8 +1,9 @@
 ## LC12S 2.4 GHz radio (SPEC §0, §5): a plain 31250-baud MIDI UART to the
 ## user's Mate bridge. Run mode: CS low (module enabled; high puts it to sleep)
-## and SET high (transparent). The DIN MIDI IN jack also feeds GP17, so the
-## UART stays up when the radio sleeps. The DIN OUT jack isn't driven from
-## GP16 (checked with probe/src/dinout.nim); what drives it is still open.
+## and SET high (transparent). The same UART is the 5-pin DIN jacks: GP16
+## drives DIN OUT and DIN IN feeds GP17 (a cable from OUT to IN, 2026-12-17,
+## probe/src/dinloop.nim: every byte came back, the radio asleep or awake), so
+## it stays up when the radio sleeps (`din_shares_radio`).
 ##
 ## Config (`radio_configure`): SET low, UART at 9600, write an 18-byte frame,
 ## read the module's reply, SET high, back to 31250. The frame is the one the

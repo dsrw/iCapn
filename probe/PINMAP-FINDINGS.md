@@ -83,6 +83,13 @@ Found with `probe/src/adcmon.nim` (reads GP26–29 as raw+mV to a tailable log).
   rail/reference. Role unknown; unused by firmware.
 - Baked into `boards.nim` (`expression: @[27,28]`, `battery_adc: 29`).
 
+## MIDI DIN — CONFIRMED ✓ (2026-12-17)
+**DIN OUT = GP16, DIN IN = GP17**: the LC12S radio's UART0 (TX/RX) is the DIN jacks too. Found
+with `probe/src/dinloop.nim` and a MIDI cable from the OUT jack to the IN jack: GP17 followed GP16
+on every toggle, and 256 bytes at 31250 baud (every value, one at a time) all came back, with the
+radio asleep (CS high) or awake. GP21/GP22 (pulled high on the board) don't reach the jack. The
+earlier `dinout` probe's "GP16 doesn't reach the jack" was wrong. Baked into `boards.nim` (`din`).
+
 ## STD10 map — COMPLETE. Remaining leftovers (minor/optional)
 - Recalibrate the battery divider with fresh cells (one reading).
 - Identify GP26 (steady ~1.67 V rail) and GP6 (idle-low, likely display TE) — neither needed for v1.

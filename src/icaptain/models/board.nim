@@ -94,3 +94,10 @@ proc switch_rows*(self: Board): seq[seq[int]] =
 proc is_headless*(self: Board): bool = not self.display.present
 
 proc is_known*(self: Pin): bool = self >= 0
+
+proc din_shares_radio*(b: Board): bool =
+  ## The DIN jacks on the radio's UART (the STD10: GP16 drives DIN OUT and the
+  ## radio, DIN IN and the radio both reach GP17). One wire: what goes to the
+  ## radio goes out DIN too, and what's heard on it may be either.
+  b.din.present and b.radio.present and b.radio.kind == RK_LC12S and
+    b.din.tx == b.radio.uart_tx and b.din.rx == b.radio.uart_rx

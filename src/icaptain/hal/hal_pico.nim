@@ -164,7 +164,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   # (Backlight is initialized FIRST, up top, so the panel is never lit during
   # bring-up — see the start of this proc.)
 
-  # TODO: DIN UART if present.
+  # DIN: on the STD10 the radio's UART (above), up whether the radio's on or not.
 
   # USB comes up last, once the role is known (`usb_start`).
 
@@ -294,7 +294,10 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   of PORT_AIR:
     if self.board.radio.present: radio_write(bytes)
   of PORT_DIN:
-    discard # TODO(P2): 5-pin DIN UART at 31250 baud, if the board has it
+    # On the radio's UART (`din_shares_radio`, the STD10) the PORT_AIR send
+    # carries it (io_core sends both); a board with a UART of its own for DIN
+    # has yet to be built.
+    discard
 
 proc midi_try_send*(self: var Hal, bytes: open_array[uint8], port: MidiPort): bool =
   ## A whole SysEx frame, only if it can go at once (`usb.midi_try_write`):

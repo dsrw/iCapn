@@ -927,3 +927,21 @@ toe (11) and the boot message (31).
    - FORMAT_VERSION 13 for that meaning: older firmware refuses the program
      ("unsupported version"), and the editor, carrying a newer build, offers
      the update on Connect as for any build.
+
+59. **The STD10's DIN jacks.** Done, checked on a pedal with a cable from
+    its DIN OUT to its DIN IN.
+   - They're the radio's UART: GP16 drives DIN OUT (as well as the radio),
+     and DIN IN reaches GP17 (as the radio does). `probe/src/dinloop.nim`
+     found it: GP17 followed GP16 through the cable, and every byte 0..255
+     sent at 31250 came back, the radio asleep or awake. (The earlier
+     `dinout` probe had concluded GP16 didn't reach the jack; it was wrong.)
+   - The STD10's board descriptor says so (`din`: GP16/GP17,
+     `din_shares_radio`), so its descriptor (READ target 3) has `din` on and
+     the editor offers "Thru: DIN and USB". What goes to DIN is written once
+     (the radio's write carries it); what's heard on that wire is reported as
+     radio and DIN (EVENT 6's route: it may be either).
+   - DIN thru (`thru_din`, a setting already in the menus) is done: what's
+     heard on DIN or the radio goes to USB, and USB's to DIN and the radio, in
+     gear mode too. Off by default.
+   - Formats and the protocol are unchanged.
+

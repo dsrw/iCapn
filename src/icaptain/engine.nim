@@ -374,6 +374,12 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false
   if self.config.system.thru_usb and port == PORT_USB and not usb_gear:
     # Echo only: not logged and not a player action (it mustn't snap the log).
     self.pending.add OutMsg(msg: m, ports: {PORT_USB})
+  if self.config.system.thru_din:
+    # DIN <-> USB (SPEC §5): DIN is the jack and the Mate over the radio, so
+    # what's heard on either goes to USB, and USB's goes to both. In gear mode
+    # too: a DIN rig and a USB device, bridged.
+    if port == PORT_USB: self.pending.add OutMsg(msg: m, ports: ports_of(OUT_DIN))
+    else: self.pending.add OutMsg(msg: m, ports: {PORT_USB})
   if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: self.pad_heard(m)
   if m.kind != MIDI_CC: return
   let v = int(m.data2)

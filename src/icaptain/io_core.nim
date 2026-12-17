@@ -774,10 +774,13 @@ proc push_pixels(self: var IoApp) =
   self.hal.show_pixels()
 
 proc flush_midi(self: var IoApp) =
+  let shared = self.hal.board.din_shares_radio
   for outm in self.engine.pending:
     let bytes = outm.msg.to_bytes
     var route = 0'u8
-    for port in outm.ports:
+    var ports = outm.ports
+    if shared and PORT_DIN in ports: ports.incl PORT_AIR    # one wire: the radio's write carries DIN
+    for port in ports:
       self.hal.midi_send(bytes, port)
       route = route or route_of(port)
     self.stream.add_midi(true, route, bytes)
@@ -1129,7 +1132,9 @@ proc tick*(self: var IoApp): bool =
     if m.realtime != 0:                 # the clock (pads pulse and blink to it)
       self.engine.on_realtime(m.realtime, now)
       continue
-    self.stream.add_midi(false, route_of(m.port), m.msg.to_bytes)
+    var heard = route_of(m.port)
+    if m.port == PORT_AIR and self.hal.board.din_shares_radio: heard = heard or ROUTE_DIN   # (one wire: either)
+    self.stream.add_midi(false, heard, m.msg.to_bytes)
     self.engine.on_midi_in(m.msg, m.port, self.usb_gear)   # (log, thru)
     if self.rules_on: self.rules.midi_in(m.msg)
   self.handle_sysex(now)

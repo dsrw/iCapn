@@ -986,6 +986,27 @@ suite "log MIDI setting":
     eng.on_midi_in(cc(1, 7, 64), PORT_USB)
     check eng.pending.len == 1
 
+  test "DIN thru: DIN (and the radio) to USB, USB to DIN; off: nothing":
+    var cfg = default_config(10)
+    var eng = Engine.init(cfg, STD10)
+    eng.on_midi_in(cc(1, 7, 64), PORT_AIR)
+    eng.on_midi_in(cc(1, 7, 64), PORT_USB)
+    check eng.pending.len == 0
+    cfg.system.thru_din = true
+    eng = Engine.init(cfg, STD10)
+    eng.on_midi_in(cc(1, 7, 64), PORT_DIN)
+    eng.on_midi_in(cc(1, 7, 65), PORT_AIR)
+    eng.on_midi_in(cc(1, 7, 66), PORT_USB, usb_gear = true)
+    check eng.pending.len == 3
+    check eng.pending[0].ports == {PORT_USB}
+    check eng.pending[1].ports == {PORT_USB}
+    check eng.pending[2].ports == {PORT_AIR, PORT_DIN}
+
+  test "STD10: its DIN jacks are the radio's UART":
+    check STD10.din.present
+    check STD10.din_shares_radio
+    check not DIY_DEMO.din_shares_radio
+
   test "legacy show_event_log=false loads as none; new key round-trips":
     check load_system("""{"show_event_log": false}""").log_midi == LM_NONE
     check load_system("""{"show_event_log": true}""").log_midi == LM_BOTH
