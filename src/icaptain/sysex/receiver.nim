@@ -70,6 +70,8 @@ type
     can_update*: bool          ## it takes a new firmware over SysEx (target 4)
     trial*: bool               ## it runs a new firmware that hasn't been confirmed yet
     slot*: uint8               ## the firmware slot it runs from (0 A, 1 B)
+    foreign*: bool             ## a firmware for another chip (the ESP32-S3's): not the
+                               ## RP2040 image the editor carries, so its build isn't compared
     window*: int               ## DATA frames the asker may send ahead of their ACKs (UploadWindow over
                                ## USB, 1 over the radio); 0 is taken as 1
 
@@ -137,7 +139,8 @@ const
   InfoRigFingerprint* = 41
   InfoRigVersion* = 46
   InfoBuild* = 51              ## the firmware's build id
-  InfoFirmware* = 56           ## bit 0 it can update, 1 an unconfirmed new firmware, 2 it runs from slot B
+  InfoFirmware* = 56           ## bit 0 it can update, 1 an unconfirmed new firmware, 2 it runs from slot B,
+                               ## 3 it's another chip's firmware (ESP32-S3.md)
   InfoWindow* = 57             ## DATA frames a host may send ahead of their ACKs (protocol 7)
   InfoRigId* = 58              ## length, then the id's characters, then the firmware name (57 before protocol 7)
   RigIdMax* = 63
@@ -163,7 +166,8 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   b.put_num(x.rig_fingerprint, 5)
   b.put_num(x.rig_version, 5)
   b.put_num(x.build_id, 5)
-  b.add uint8(ord(x.can_update) or (ord(x.trial) shl 1) or (int(x.slot and 1) shl 2))
+  b.add uint8(ord(x.can_update) or (ord(x.trial) shl 1) or (int(x.slot and 1) shl 2) or
+              (ord(x.foreign) shl 3))
   b.add uint8(clamp(x.window, 1, 127))
   let n = min(x.rig_id.len, RigIdMax)
   b.add uint8(n)
@@ -382,6 +386,7 @@ type
     build_id*: uint32
     can_update*, trial*: bool
     slot*: uint8
+    foreign*: bool
 
 proc decode_info*(body: openArray[uint8]): Info =
   result.protocol = int(body[0])
@@ -407,6 +412,7 @@ proc decode_info*(body: openArray[uint8]): Info =
   result.can_update = (ff and 1) != 0
   result.trial = (ff and 2) != 0
   result.slot = (ff shr 2) and 1
+  result.foreign = (ff and 8) != 0
   let n = int(body[rig_at])
   for k in 0 ..< n: result.rig_id.add char(body[rig_at + 1 + k])
   for k in rig_at + 1 + n ..< body.len: result.firmware.add char(body[k])

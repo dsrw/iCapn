@@ -145,6 +145,7 @@ export function decodeInfo(b) {
       version: `${b[35]}.${b[36]}.${b[37]}`, name: ascii(b.slice(rid + 1 + ridLen)),
       build: v5 ? hex(getNum(b, 51, 5), 8) : null,      // '00000000': not a firmware image (the host engine)
       canUpdate: !!(ff & 1), trial: !!(ff & 2), slot: (ff >> 2) & 1,
+      foreign: !!(ff & 8),             // another chip's firmware (the ESP32-S3's): its build isn't the editor's to compare
     },
     programFormat: b[38],
     mode: b[39] ? 'editing' : 'playing',

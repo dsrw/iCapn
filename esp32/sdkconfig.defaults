@@ -1,0 +1,45 @@
+# iCap'n on the ESP32-S3 (ESP32-S3.md). One image for both boards: no PSRAM
+# (the firmware fits the internal 512 KB with room), 4 MB of flash (the
+# SuperMini's; the DevKitC's 16 MB works with it), the console on UART0 (the
+# native USB is the firmware's own: TinyUSB, or the USB host in gear mode).
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# The pedal task paces itself in milliseconds.
+CONFIG_FREERTOS_HZ=1000
+
+# The console: UART0 only (the DevKitC's "UART" port; the SuperMini's TX/RX pads).
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# A crash leaves a core dump in its partition (idf.py coredump-info reads it).
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+
+# The WS2812's RMT interrupt keeps running while flash is written (NVS saves).
+CONFIG_RMT_ISR_IRAM_SAFE=y
+
+# BLE MIDI: NimBLE, a peripheral with one connection.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=y
+CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+CONFIG_BT_NIMBLE_SVC_GAP_DEVICE_NAME="iCap'n MIDI"
+CONFIG_BT_NIMBLE_PINNED_TO_CORE_0=y
+CONFIG_BT_NIMBLE_LOG_LEVEL_WARNING=y
+CONFIG_BT_NIMBLE_50_FEATURE_SUPPORT=n
+
+# Firmware updates (ESP32-S3.md): a new firmware boots on trial and the
+# bootloader goes back to the old one if it restarts before confirming itself.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# The task watchdog (on the pedal task while a new firmware's on trial, and the
+# idle tasks always) restarts the chip rather than only logging.
+CONFIG_ESP_TASK_WDT_PANIC=y

@@ -79,7 +79,9 @@ that build:
 
 - Connecting, it compares the build id in INFO (`SYSEX.md`) with the one it
   carries. The same: connected, as below. The host engine says build 0 and
-  isn't compared.
+  isn't compared, nor is another chip's firmware (INFO's firmware flags, bit
+  3: the ESP32-S3 boards, `ESP32-S3.md`), which the editor neither carries nor
+  updates; it has no screen to mirror either.
 - Another build: the pedal is held but not used (`pedal.js` state
   `'firmware'`): nothing is read, synced, subscribed or driven, and the
   simulator carries on. A dialog says "This pedal runs firmware 0.1.0 (build

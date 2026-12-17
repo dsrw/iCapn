@@ -14,7 +14,10 @@
 ## its second core on), and single-core under a one-core emulator (the
 ## simulator's default off, or stock rp2040js), where core0 runs one pass of
 ## each loop in turn.
-## On the host build `main` runs a short smoke test and exits.
+## On the ESP32-S3 (`-d:esp32`, ESP32-S3.md) both loops run in one FreeRTOS
+## task, one pass each in turn (the single-core path): the boards are headless,
+## so the UI pass is cheap. On the host build `main` runs a short smoke test
+## and exits.
 
 import icaptain/[boards, presets, engine, io_core, ui_core, xcore, ui_mirror]
 import icaptain/models/board
@@ -83,9 +86,36 @@ when defined(pico):
     g_dual_core = core1_try_launch(core1_entry)
     if not g_dual_core: init_display()
 
+elif defined(esp32):
+  import icaptain/hal/esp32/glue
+
+  const PACE_MS = 4'u32
+    ## The pedal task's cadence when idle (as the Pico's core0). A footswitch
+    ## edge, MIDI in (USB, BLE) or a USB event wakes it sooner.
+
+  var
+    g_io: IoApp      ## built in place, as on the Pico (each is several KB)
+    g_ui: UiApp
+
+  proc setup(board: Board) {.noinline.} =
+    g_io.init(board, clovis_comet())
+    g_ui.init(board, g_io.engine.config)
+    xcore_init(g_io.engine.config)
+    start_mirroring(addr g_ui)     # (a headless board's mirror records nothing to show)
+
 proc main() =
   let board = DEFAULT_BOARD
-  when defined(pico):
+  when defined(esp32):
+    # Called from the pedal task (esp32/main/icap_esp_main.c, through NimMain).
+    icap_esp_log("iCap'n: " & board.name & "\n")
+    setup(board)
+    while true:
+      discard g_io.tick()
+      let t = uint32(icap_esp_time_us() div 1000)
+      if g_ui.tick(t): g_ui.draw()
+      g_io.apply_backlight()
+      icap_esp_wait_ms(PACE_MS)
+  elif defined(pico):
     setup(board)
     # The simulator has no USB: MIDI goes through RAM there, with one core or two.
     if in_simulator(): sim_tap_on()

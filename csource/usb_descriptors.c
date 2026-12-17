@@ -97,7 +97,7 @@ char const *string_desc_arr[] = {
 
 static uint16_t _desc_str[32 + 1];
 
-// Build a unique serial from the RP2040 flash/board id so multiple units
+// Build a unique serial from the chip's id (the RP2040's flash ID, the ESP32's MAC) so multiple units
 // enumerate distinctly. Falls back to a constant if unavailable.
 static uint8_t board_serial_hex(char *out, uint8_t max_chars);
 
@@ -141,8 +141,25 @@ uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
 }
 
 // ---------------------------------------------------------------------------
-// Serial from the unique board id.
+// Serial from the unique board id: the RP2040's flash ID, or on the ESP32-S3
+// (esp32/, which builds this file too) its factory MAC.
 // ---------------------------------------------------------------------------
+#if defined(ESP_PLATFORM)
+#include "esp_mac.h"
+
+static uint8_t board_serial_hex(char *out, uint8_t max_chars) {
+    uint8_t id[6] = {0};
+    esp_efuse_mac_get_default(id);
+    static const char hx[] = "0123456789ABCDEF";
+    uint8_t n = 0;
+    for (uint8_t i = 0; i < sizeof id && n + 2 <= max_chars; i++) {
+        out[n++] = hx[(id[i] >> 4) & 0xF];
+        out[n++] = hx[id[i] & 0xF];
+    }
+    out[n] = 0;
+    return n;
+}
+#else
 #include "pico/unique_id.h"
 
 static uint8_t board_serial_hex(char *out, uint8_t max_chars) {
@@ -157,3 +174,4 @@ static uint8_t board_serial_hex(char *out, uint8_t max_chars) {
     out[n] = 0;
     return n;
 }
+#endif

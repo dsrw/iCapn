@@ -83,10 +83,8 @@ proc pass() =
     fault = $e.name & ": " & e.msg
 
 proc board_named(name: string): Board =
-  case name
-  of "", "std10", "STD10": STD10
-  of "diy", "diy_demo": DIY_DEMO
-  else: board_by_name(name)
+  ## (boards.nim's keys: "std10", "diy", "s3_devkitc", "s3_supermini", or a full name)
+  board_by_key(name)
 
 # --- setup --------------------------------------------------------------------------
 
@@ -120,7 +118,8 @@ proc icap_store_len*(kind: int32): int32 {.api.} =
 
 proc icap_boot*(n: int32): int32 {.api.} =
   ## Boot on the board named by the scratch buffer's first `n` bytes ("" or
-  ## "std10": the STD10, "diy": the headless DIY demo, else a board's full
+  ## "std10": the STD10, "diy": the headless DIY demo, "s3_devkitc" and
+  ## "s3_supermini": the ESP32-S3 boards (ESP32-S3.md), else a board's full
   ## name). Returns the switch count.
   icap_init()
   var name = new_string(int(n))

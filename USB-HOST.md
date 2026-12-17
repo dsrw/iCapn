@@ -12,6 +12,9 @@ until it restarts:
   device; the device's MIDI comes in as USB MIDI in always has (the MIDI log,
   a rig's rules "hearing" it, MIDI thru).
 
+On the ESP32-S3 boards (`ESP32-S3.md`) gear mode is the same, on ESP-IDF's USB
+host library, and the editor can still reach the pedal over Bluetooth.
+
 ## Choosing it
 
 - **The setting**: MIDI, "USB host mode" (a toggle) on the pedal's menus, and

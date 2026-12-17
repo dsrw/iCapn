@@ -13,7 +13,8 @@
 // the panel bring-up, flash writes) is free.
 //
 // `board`: the board's name ('std10', the default; 'diy': the headless DIY
-// demo; or a board's full name, src/icaptain/boards.nim). `lcd`: a display
+// demo; 's3_devkitc', 's3_supermini': the ESP32-S3 boards; or a board's full
+// name, src/icaptain/boards.nim). `lcd`: a display
 // decoder (anything with push(dc, byte), e.g. ../st7789.mjs) fed what each
 // flush drew, as the emulator feeds it SPI bytes; or `lcdDirect` and
 // lcdFrame() for the RGBA frame.

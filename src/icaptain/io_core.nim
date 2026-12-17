@@ -15,9 +15,12 @@ import ./sysex/[receiver, stream, mirror_test, mirror_tx]
 import ./dfu/crc32
 
 const HasDfu = not defined(sim_host)
-  ## Firmware updates over SysEx (SYSEX-DFU.md): the device and the emulated one;
-  ## the host engine has no flash or bootloader to update.
-when HasDfu:
+  ## Firmware updates over SysEx (SYSEX-DFU.md): the device and the emulated one,
+  ## and the ESP32-S3 (its OTA slots: ESP32-S3.md); the host engine has no
+  ## flash or bootloader to update.
+when HasDfu and defined(esp32):
+  import ./dfu/receive_esp32
+elif HasDfu:
   import ./dfu/[receive, layout]
 else:
   type
@@ -602,6 +605,7 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
             rig_version: sys.rig_version, rig_id: sys.rig_id,
             build_id: self.hal.build_id, can_update: HasDfu and self.hal.can_update,
             trial: self.fw_trial, slot: self.hal.running_slot,
+            foreign: defined(esp32),            # (ESP32-S3.md: the editor connects, its build aside)
             # Over USB a host blocked by a busy pedal waits at the USB level (TinyUSB
             # only re-arms its endpoint with room), so several frames may be on their
             # way; the radio has no such flow control: one at a time.

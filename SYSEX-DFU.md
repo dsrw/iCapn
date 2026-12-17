@@ -6,6 +6,10 @@ pedal to the firmware it carries. Verified on the emulator and in host tests;
 below is kept for the why; "As built" is what the code does, and supersedes
 the Milestone 1 notes after it (and `SYSEX-DFU-M1-SPEC.md`).
 
+The ESP32-S3 boards take the same protocol into their OTA slots, with ESP-IDF's
+rollback for the trial (`ESP32-S3.md`); the image there is the ESP-IDF app, and
+the editor doesn't send one yet.
+
 ## Why we want it
 
 Two drivers:

@@ -96,6 +96,11 @@ Two layers (see memory `icaptain-binding-layers`):
   rp2040js can't update. `build/icapn-upload icap info` asks a real pedal what it runs (the
   port is a MIDI name, not a `/dev` path). Node tools end with `exitWhenIdle`
   (`sim/exit-when-idle.mjs`), never `process.exit()`: node 24 can deadlock in it.
+- ESP32-S3 (`ESP32-S3.md`: DIY boards `s3_devkitc`, `s3_supermini`, headless, BLE MIDI as the
+  wireless port): `./build_esp32.sh` (ESP-IDF 5.5 in `~/esp/esp-idf-v5.5`; `ICAP_BOARD=`,
+  extra args go to `idf.py`, e.g. `-p PORT flash monitor`). Its real binary on Espressif's QEMU:
+  `ICAP_QEMU=1 ./build_esp32.sh && node sim/esp32_qemu_selftest.mjs`; its boards on the host
+  engine: `node sim/host/s3_boards_selftest.mjs`.
 - USB connects to a computer (a USB device, the default) or gear (the pedal the USB host of a
   MIDI device: `USB-HOST.md`, `csource/icap_midi_host.c`), chosen at power-on: a pedal setting,
   or footswitch 1 (computer) / 6 (gear) held while powering on, which is kept. In gear mode no

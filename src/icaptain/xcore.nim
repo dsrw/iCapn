@@ -299,6 +299,16 @@ when defined(pico):
     let saved = spin_lock_blocking(mailbox_lock)
     body
     spin_unlock(mailbox_lock, saved)
+elif defined(esp32):
+  # FreeRTOS's cross-core spinlock (icap_esp_main.c), so the UI can move to a
+  # task of its own on the other core (with a display) and this still holds.
+  proc icap_esp_lock() {.importc, cdecl, header: "icap_esp.h".}
+  proc icap_esp_unlock() {.importc, cdecl, header: "icap_esp.h".}
+
+  template locked(body: untyped) =
+    icap_esp_lock()
+    body
+    icap_esp_unlock()
 else:
   template locked(body: untyped) = body
 
