@@ -9,7 +9,7 @@
 // it can't outlive the test either.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { readFile, readFileSync } from 'node:fs';
+import { readFile, readFileSync, rmSync } from 'node:fs';
 import { join, normalize, extname, resolve } from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -42,10 +42,12 @@ export function server(root) {
   });
 }
 
-// Chrome, headless, with its own `profile`; the WebSocket of its one page.
+// Chrome, headless, with its own `profile` (deleted when Chrome exits); the WebSocket of its one page.
 export async function chrome(path, profile) {
   const proc = spawn(path, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+  // The profile goes with Chrome: ~170 MB each, and the tests run often.
+  proc.on('exit', () => rmSync(profile, { recursive: true, force: true }));
   for (let i = 0; i < 100; i++) {
     await sleep(100);
     let port;
