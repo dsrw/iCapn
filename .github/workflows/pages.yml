@@ -1,6 +1,8 @@
-# Build the firmware from source, bundle it into the browser simulator, and
-# publish the simulator (sim/web) to GitHub Pages. Host tests run first.
-name: Simulator → Pages
+# Build the firmware from source, the browser simulator and the editor, and
+# publish them to GitHub Pages: the simulator page (sim/web) at the root, the
+# editor (web/editor/app) at editor/, their files named by content
+# (tools/stage_site.mjs). Host tests run first.
+name: Simulator and editor → Pages
 
 on:
   push:
@@ -82,17 +84,25 @@ jobs:
           CXXFLAGS: -include cstdint
         run: ./build_pico.sh
 
-      - name: Build simulator bundle
+      - name: Build simulator
         run: |
           cd sim && npm ci
           ./web/build.sh
 
+      - name: Build editor
+        run: web/editor/build.sh
+
+      - id: pages                       # (the live site's address, for --keep; none: nothing kept)
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+
+      # The pages, then everything they load (and the engines and the firmware,
+      # sim/web/assets/) under names that change with their bytes, so a deploy is
+      # atomic for a page loaded after it. --keep: the live site's files too, for
+      # a page loaded before it (an editor left open fetches its firmware on
+      # Connect; Pages lets a browser keep a page 10 minutes).
       - name: Stage site
-        run: |
-          mkdir -p _site
-          cp sim/web/index.html sim/web/sim.bundle.js sim/web/sim.js sim/web/pedal.css _site/
-          cp sim/web/diag.html _site/   # the JIT/emulator diagnostics page (uses sim.bundle.js)
-          touch _site/.nojekyll
+        run: node tools/stage_site.mjs _site --keep "${{ steps.pages.outputs.base_url }}"
 
       - uses: actions/upload-pages-artifact@v3
         with:

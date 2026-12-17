@@ -126,7 +126,9 @@ makes sense; before then nothing it runs changes.
 `web/editor/app/pedal.js` makes the mirror when a pedal connects running the
 firmware the editor carries (state 'connected'; one on other firmware is
 held in 'firmware', with no mirror, and the editor says it needs an
-update): `IcapMirror.create` (`sim.bundle.js`) makes a `MirrorView`
+update): `IcapMirror.create` (`sim.bundle.js`; the host engine it runs on is
+the editor's own, fetched as the page loads, or by `IcapMirror.load()` as a
+pedal connects when the editor runs the emulator) makes a `MirrorView`
 (`sim/mirror-view.mjs`: the host engine booted with `icap_mirror_boot`) and
 attaches it to the pedal's link (`onMirrorStream`, MIRROR_SUB with the
 connection's lease, asking again as above). `hasScreen` is then true;

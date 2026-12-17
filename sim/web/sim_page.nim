@@ -1,5 +1,5 @@
 ## The simulator page: the real firmware in an emulated RP2040 (sim.bundle.js,
-## `window.IcapSim`), drawn and played through the shared pedal
+## `window.IcapSim`, once `IcapSimLoader` has fetched the emulator and the firmware), drawn and played through the shared pedal
 ## (web/pedal/pedal.nim).
 ##
 ##   nim js -d:release --path:web/vendor/karax -o:sim/web/sim.js sim/web/sim_page.nim
@@ -14,6 +14,9 @@ type
   JsSim = ref object of RootObj
   JsObjectLike = ref object of RootObj
 
+proc load_sim(done: proc (error: cstring)) {.
+  importjs: "((d) => IcapSimLoader.load().then(() => d(''), (e) => d(String((e && e.message) || e))))(#)".}
+  ## The engine and the firmware it boots, fetched (sim.bundle.js has no binaries in it).
 proc new_sim(image: JsObjectLike, on_leds: proc (cols: seq[cstring])): JsSim {.
   importjs: "(window.sim = new IcapSim({imageData: #, onLeds: (c) => #(c)}))".}
 
@@ -109,7 +112,15 @@ var booted = false
 proc after_render() =
   if not booted:
     booted = true
-    boot()
+    pd.status = "Loading the firmware…"
+    load_sim(proc (error: cstring) =
+      if error != "":
+        pd.status = "Couldn't load the simulator: " & $error
+        redraw()
+      else:
+        pd.status = ""
+        boot()
+        redraw())
 
 on_resize(proc () = redraw())
 setRenderer(render, "ROOT", after_render)

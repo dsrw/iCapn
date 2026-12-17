@@ -47,6 +47,17 @@ Two layers (see memory `icaptain-binding-layers`):
   (`web/pedal/`) is the simulator page's (`sim/web/`); the editor boots the simulator with the
   document on every change and in Play (`rules/upload`, `rulesc upload`),
   checked by `node sim/play_selftest.mjs` (needs `build/rulesc` and `sim/web/build.sh`'s inputs).
+  The editor's simulator runs on the host engine (below) by default, the simulator page's on
+  the emulator (its point: the real firmware image); `?engine=nemu` / `?engine=host` on either
+  picks the other. `sim/web/build.sh` makes `sim/web/sim.bundle.js` (code only: `IcapSim`,
+  `IcapSimLoader`, `IcapLink`, `IcapMirror`, `IcapFirmware`) and `sim/web/assets/` (`pack.mjs`:
+  `host.<hash>.wasm`, `nemu.<hash>.wasm`, `firmware.<hash>.json`, the firmware's flash as gzipped
+  `fw-<offset>.<hash>.gz` parts), fetched as needed: a page's engine as it loads (the emulator's
+  with the firmware it boots: all but the slot it doesn't run), the firmware's description on Connect, one slot's
+  part for an update, all of them for Download (`sim/firmware.mjs`). Node tools pass the compiled
+  modules and the uf2 themselves (`sim/engine.mjs`). `node tools/stage_site.mjs [out]` stages the
+  published site (`.github/workflows/pages.yml`): the simulator page at the root, the editor at
+  `editor/`, every file but a page named by its content and the scripts minified.
   Mirror mode (`MIRROR.md`: the editor shows a connected pedal's screen live, its core1
   on the host engine fed the stream the pedal sends): `node sim/host/mirror_selftest.mjs`
   (host against host, every pass), `node sim/mirror_lockstep.mjs` (the uf2 on nemu against
@@ -58,8 +69,10 @@ Two layers (see memory `icaptain-binding-layers`):
   that can't run, Play's clicks on groups and gear): `node sim/editor_onemode_selftest.mjs` (Chrome; ADVANCED-EDITOR.md, "The pedal").
   The pedal's config is binary (`config_io.nim`, SYSEX.md): the pedal handles no JSON config;
   the editor and the tools convert (`config_json.nim`). `node sim/upload_heap_selftest.mjs`
-  uploads a config as big as the pedal takes, again and again, and checks the heap and core0's
-  stack on the emulator (needs the firmware build's `csource/build/icaptain_a.elf`).
+  uploads rigs as big as the pedal takes (the most gear, program, pages), again and again, boots
+  each from flash, and checks the heap and core0's stack on the emulator (needs the firmware
+  build's `csource/build/icaptain_a.elf`): the host engine has no such limits (`sim/README.md`,
+  "Memory"), so this is what says a rig the editor takes fits the pedal.
   Connecting to a real pedal (`PEDAL-CONNECT.md`: `web/editor/app/connect.nim`, `pedal.js`) is
   tested by `nim c -r --hints:off tests/test_connect_editor.nim` and, end to end over a fake
   cable to the simulated pedal, `node sim/connect_selftest.mjs` (needs `nim`). The sim
@@ -74,8 +87,11 @@ Two layers (see memory `icaptain-binding-layers`):
   A second engine, the host engine (`sim/host/`, built by `sim/host/build.sh`, which
   `sim/web/build.sh` runs), emulates no CPU: the firmware's own code built to wasm over
   `hal/hal_host.nim` (`-d:sim_host`), both cores' passes taken in turn in one thread, for
-  boards on other chips. `?engine=host` on the sim page and the editor, `ICAP_SIM_ENGINE=host`
-  for node tools; `node sim/host/compare.mjs` checks it against the emulator.
+  boards on other chips, and the editor's. `?engine=host` on the sim page (the editor's default),
+  `ICAP_SIM_ENGINE=host` for node tools; `node sim/host/compare.mjs` checks it against the
+  emulator. It has no heap or stack limits of the pedal's: the editor refuses a rig bigger than
+  the pedal's flash regions (`web/editor/app/check.nim`), and `upload_heap_selftest` checks on
+  the emulator that rigs that size fit the pedal's heap.
   Mirror mode (`MIRROR.md`: core1 alone, replaying a recorded pedal) is checked by
   `node sim/host/mirror_selftest.mjs`. It doesn't model
   real timing, the second core's concurrency, flash/XIP, or the exact ARM binary.
@@ -87,8 +103,8 @@ Two layers (see memory `icaptain-binding-layers`):
   the pedal's serial port (`ls /dev/cu.usbmodem*`; e.g. `usbmodem24301`, the number follows the
   USB socket), then `picotool load -x csource/build/icaptain.uf2` (or BOOTSEL and
   copy it onto RPI-RP2); that starts over in slot A and keeps the rig and settings. After
-  that, the editor updates the pedal to the firmware it carries (the same uf2, embedded in
-  `sim.bundle.js`): its Connect offers it when the pedal's build id differs
+  that, the editor updates the pedal to the firmware it carries (the same uf2, split into
+  `sim/web/assets/`): its Connect offers it when the pedal's build id differs
   (`PEDAL-CONNECT.md`). `node sim/dfu_selftest.mjs` runs updates end to end on the emulator
   with `flashWrites` (nemu's flash erase/program and watchdog restart, off by default so the
   benches match stock rp2040js), including an update from the previous protocol's firmware

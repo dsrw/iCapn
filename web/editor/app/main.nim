@@ -113,13 +113,18 @@ proc styled(n: VNode, css: string): VNode =
   n.set_attr("style", css)
   n
 
-# --- the simulator: the real firmware in an emulated RP2040 (sim/web/sim.bundle.js) ---------
+# --- the simulator: the firmware's own code on the host engine (sim/web/sim.bundle.js; ?engine=nemu:
+# the real firmware image in an emulated RP2040), its engine fetched as the page loads -----------
 
 type
   JsSim = ref object of RootObj
   JsImage = ref object of RootObj
 
-proc have_sim(): bool {.importjs: "(typeof IcapSim !== 'undefined')".}
+proc have_sim(): bool {.importjs: "(typeof IcapSim !== 'undefined' && typeof IcapSimLoader !== 'undefined')".}
+proc sim_loaded(): bool {.importjs: "IcapSimLoader.loaded()".}
+proc load_sim(done: proc (error: cstring)) {.
+  importjs: "((d) => IcapSimLoader.load().then(() => d(''), (e) => d(String((e && e.message) || e))))(#)".}
+  ## The page's engine (and, for the emulator, the firmware it boots), fetched.
 proc new_sim(image: JsImage, on_leds: proc (cols: seq[cstring]), program: seq[int], config: seq[int]): JsSim {.
   importjs: "new IcapSim({imageData: #, onLeds: (c) => #(c), store: {program: new Uint8Array(#), config: new Uint8Array(#)}})".}
 proc start(s: JsSim) {.importjs: "#.start()".}
@@ -196,8 +201,10 @@ proc write_setting(p: JsSim, key: cstring, v: int) {.
 proc pedal_firmware(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.firmware || {}))(#)".}
 proc carried_firmware(): cstring {.
   importjs: "(() => { try { const f = IcapFirmware.get(); return JSON.stringify({version: f.version, build: f.build}); } catch (e) { return '{}'; } })()".}
-proc download_firmware() {.
-  importjs: "(() => { const f = IcapFirmware.get(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.uf2], {type: 'application/octet-stream'})); a.download = 'icaptain-' + f.version + '-' + f.build + '.uf2'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); })()".}
+  ## (Its description: fetched as a pedal connects.)
+proc download_firmware(failed: proc (words: cstring)) {.
+  importjs: "((no) => IcapFirmware.load().then((f) => Promise.resolve(f.uf2()).then((u) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], {type: 'application/octet-stream'})); a.download = 'icaptain-' + f.version + '-' + f.build + '.uf2'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); })).catch((e) => no(String((e && e.message) || e))))(#)".}
+  ## The carried firmware as a uf2, to flash by hand (fetched, then saved).
 proc update_pedal(p: JsSim, progress: proc (done, total: int), finished: proc (ok: bool, words: cstring)) {.
   importjs: "((p, pr, d) => p.update({onProgress: (a, b) => pr(a, b)}).then((r) => d(!!r.ok, r.error || ''), (e) => d(false, String((e && e.message) || e))))(#, #, #)".}
 proc midi_allowed(done: proc (ok: bool)) {.
@@ -244,6 +251,8 @@ var
   open_all: seq[string]     ## a gear's kinds opened with Open all: "gear/toggles"
   sim_closed = true         ## the pedal's screen hidden (kept across reloads; hidden at first)
   sim_repaint = false       ## paint the screen next frame, though the pedal hasn't drawn
+  sim_loading = false       ## its engine being fetched: it starts when that's done
+  sim_load_error = ""       ## ...or why it couldn't be
   dev = false
   sim: JsSim
   sim_image: JsImage
@@ -668,6 +677,16 @@ proc restart_sim() =
   page = if doc.paged: doc.page_ids[0] else: ""
   pedal_page = -1
   if up.error != "" or not have_sim(): return
+  if not sim_loaded():
+    if not sim_loading:
+      sim_loading = true
+      sim_load_error = ""
+      load_sim(proc (error: cstring) =
+        sim_loading = false
+        sim_load_error = $error
+        if error == "" and sim == nil and pedal == nil: restart_sim()
+        redraw())
+    return
   sim_image = image_data("screen")
   if sim_image == nil:
     discard set_timeout(proc () = restart_sim(); redraw(), 50)    # the canvas isn't drawn yet
@@ -1845,7 +1864,8 @@ const PedalSays = [("no-sysex", "MIDI access wasn't allowed. Allow it for this s
                    ("not-found", "No pedal found. Plug it in over USB, then connect again."),
                    ("no-answer", "The pedal didn't answer. Its firmware may be too old to connect."),
                    ("no-webmidi", "Connecting needs Chrome or Edge."),
-                   ("insecure", "Connecting needs the editor over https.")]
+                   ("insecure", "Connecting needs the editor over https."),
+                   ("no-firmware", "Couldn't load what connecting needs. Check the internet connection, then connect again.")]
 
 proc pedal_rig(p: JsSim): PedalRig =
   let r = try: parse_json($p.pedal_rig_of) except: new_j_object()
@@ -2136,7 +2156,8 @@ proc firmware_view(): VNode =
           button(class = "choice first"):
             bold: text "Download the firmware"
             small: text "The file to copy onto the pedal"
-            proc onclick(ev: Event, v: VNode) = download_firmware()
+            proc onclick(ev: Event, v: VNode) = download_firmware(proc (words: cstring) =
+              say("Couldn't download the firmware: " & $words); redraw())
         button(class = "btn link"):
           text "Close"
           proc onclick(ev: Event, v: VNode) = (fw_dlg = nil; redraw())
@@ -2170,7 +2191,8 @@ proc firmware_view(): VNode =
           button(class = if can: "choice" else: "choice first"):
             bold: text "Download the firmware"
             small: text(if can: "To update it by hand instead" else: "The file to copy onto the pedal")
-            proc onclick(ev: Event, v: VNode) = download_firmware()
+            proc onclick(ev: Event, v: VNode) = download_firmware(proc (words: cstring) =
+              say("Couldn't download the firmware: " & $words); redraw())
         if not can: p: text FlashByHand
         button(class = "btn link"):
           text "Disconnect"
@@ -2345,6 +2367,12 @@ proc sim_strip(): VNode =
         button(title = "Turn right", `data-turn` = "1"): text "↻"
       tdiv(class = "simnote"):
         if up.error != "" and sim == nil: text "Can't run this yet"
+        elif sim == nil and pedal == nil and sim_load_error != "":
+          text "Couldn't load the pedal (" & sim_load_error & ") · "
+          a(class = "go", title = "Fetch it again"):
+            text "Try again"
+            proc onclick(ev: Event, n: VNode) = restart_sim()
+        elif sim == nil and pedal == nil and sim_loading: text "Loading the pedal…"
         elif up.error != "": text "Runs the last version that could (fix the problems: ⚠)"
         else:
           text(if pedal != nil: "The pedal · " else: "Keeps its state as you edit · ")

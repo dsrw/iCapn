@@ -314,6 +314,22 @@ async function scenario(engine, base) {
     await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: !__t.mac, bubbles: true })); 1`);
     check('...fixed (Undo): it holds this rig again', await until(`!/last version/.test(__t.text('.simnote')) && (() => { const p = JSON.parse(icapLiveProbe()).sim; return p && p.sent === p.doc; })()`, 5000),
           await ev(`icapLiveProbe() + ' ' + __t.text('.simnote')`));
+    // Too big for the pedal (its config past its flash region; the program too, else):
+    // refused as one it can't run, on either engine (the host engine has no such limit
+    // of its own: the editor's check.nim says it), the last that could carrying on.
+    const nUp2 = await ev(`__simUps.length`), sims2 = await ev(`__sims.length`);
+    await ev(`(() => { const d = __t.doc();
+      for (let g = 0; g < 200; g++) d.gear['spare' + g] = { name: 'Spare unit ' + g, channel: 1 + (g % 16), toggles: [{ id: 'on', name: 'On', cc: 20 + (g % 80) }] };
+      icapCommit(JSON.stringify(d)); return 1; })()`);
+    await sleep(800);
+    await ev(`__t.click('.btn.probs')`);
+    await sleep(200);
+    check('a rig too big for the pedal: said so', /last version/.test(await ev(`__t.text('.simnote')`)) && /too big for the pedal/.test(await ev(`__t.text('.menu .warn-box')`)),
+          await ev(`__t.text('.simnote') + ' / ' + __t.text('.menu .warn-box')`));
+    check('...nothing sent, the simulator not restarted', (await ev(`__sims.length`)) === sims2 && (await ev(`__simUps.length`)) === nUp2);
+    await ev(`__t.click('.btn.probs')`);
+    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: !__t.mac, bubbles: true })); 1`);
+    check('...Undo: it holds this rig again', await until(`!/last version/.test(__t.text('.simnote')) && (() => { const p = JSON.parse(icapLiveProbe()).sim; return p && p.sent === p.doc; })()`, 5000));
     await b.shot(`${engine}-onemode`);
 
     // How long the simulator's uploads take (an edit each).

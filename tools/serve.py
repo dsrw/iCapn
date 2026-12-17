@@ -11,8 +11,10 @@ simulator crawls.
 A rebuild still shows on a plain reload: every file goes with
 `Cache-Control: no-cache` and an ETag (its size and modification time), so the
 browser asks each time and gets a 304 with no body when nothing changed. Text
-and wasm go gzipped to browsers that take it (the simulator's bundle is about
-5.7 MB, 1.8 MB gzipped); each file is compressed once per change.
+and wasm go gzipped to browsers that take it (the editor's app.js is about
+3.3 MB, 0.44 MB gzipped; the host engine 1.06 MB, 0.37 MB); each file is
+compressed once per change. The firmware's parts (sim/web/assets/*.gz) are
+gzipped already and go as they are.
 """
 
 import gzip
