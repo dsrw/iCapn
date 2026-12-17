@@ -329,7 +329,11 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
   ## Push one raw MIDI byte through a running-status parser, enqueuing a
   ## completed MidiMsg (CC/PC/Note) tagged with `port`.
   if b >= 0xF8'u8:
-    return # real-time bytes: ignore in v1
+    # Real-time bytes (anywhere, even inside a message): the clock and Start
+    # pace pads' pulsing and blinking (PADS.md); the rest are dropped.
+    if b in [0xF8'u8, 0xFA'u8, 0xFB'u8, 0xFC'u8]:
+      self.midi_in_queue.add HalMidiIn(realtime: b, port: port)
+    return
   if (b and 0x80'u8) != 0:
     # status byte
     let hi = b and 0xF0'u8

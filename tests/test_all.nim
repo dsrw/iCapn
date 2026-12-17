@@ -22,6 +22,7 @@ include ./test_learn   # MIDI learn
 include ./test_mirror  # mirror mode
 include ./test_esp32   # the ESP32-S3 port: its boards, BLE MIDI
 include ./test_style   # the naming convention (CLAUDE.md, "Code style")
+include ./test_pads    # pads (PADS.md)
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":

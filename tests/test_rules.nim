@@ -2247,3 +2247,56 @@ suite "switch states":
     discard lower(d)
     d["gear"] = %*{"pedal": {"toggles": [{"id": "sw2"}]}}
     expect LowerError: discard lower(d)
+
+suite "pads (PADS.md)":
+  proc pads_doc(): JsonNode =
+    var g = %*{"name": AKAI_PADS_NAME, "channel": 10}
+    akai_pads(g)
+    %*{"icapn": 1, "gear": {"pads": g}, "controls": [
+      {"kind": "switch", "index": 1, "label": "LOOP",
+       "on": {"press": [{"op": "press", "gear": "pads", "part": "a1"}]},
+       "light": {"pad": "pads", "part": "a1"}},
+      {"kind": "switch", "index": 2,
+       "on": {"press": [{"op": "press", "gear": "pads", "part": "b3"}]},
+       "light": {"pad": "pads", "part": "b3"}}]}
+
+  test "a switch pressing a pad, its light the pad's colour, is the pedal's pad record":
+    let doc = pads_doc()
+    let sp = split(doc, nil)
+    check sp.advanced.len == 0
+    let ctl = parse_json(sp.controls)
+    check ctl["switches"][0] == %*{"label": "LOOP", "send_mode": "pad", "channel": 10, "pad": {"bank": "A", "index": 1}}
+    check ctl["switches"][1] == %*{"send_mode": "pad", "channel": 10, "pad": {"bank": "B", "index": 3}}
+
+  test "a pad record reads back as that switch, on Akai pads gear merge makes; and splits again the same":
+    let ctl = %*{"switches": [{"label": "LOOP", "send_mode": "pad", "channel": 10, "pad": {"bank": "A", "index": 1}},
+                              {"send_mode": "pad", "channel": 10, "pad": {"bank": "B", "index": 3}},
+                              {"send_mode": "pad", "channel": 4, "pad": {"bank": "A", "index": 2}}]}
+    let back = merge($ctl, nil).doc
+    check back["gear"]["pads"]["name"].get_str == AKAI_PADS_NAME and back["gear"]["pads"]["channel"].get_int == 10
+    check back["gear"]["pads"]["pads"].len == 16
+    check back["gear"]["pads"]["pads"][0] == %*{"id": "a1", "name": "A1", "note": 36}
+    check back["gear"]["pads_2"]["channel"].get_int == 4      # another channel: gear of its own
+    check back["controls"][0] == %*{"kind": "switch", "index": 1, "label": "LOOP",
+      "on": {"press": [{"op": "press", "gear": "pads", "part": "a1"}]}, "light": {"pad": "pads", "part": "a1"}}
+    check back["controls"][1]["on"]["press"][0]["part"].get_str == "b3"
+    check back["controls"][2]["light"] == %*{"pad": "pads_2", "part": "a2"}
+    let sp = split(back, ctl)
+    check sp.advanced.len == 0 and sp.source == ""          # the records say it all
+    let again = parse_json(sp.controls)
+    for i in 0 .. 2: check again["switches"][i] == ctl["switches"][i]
+    check pads_doc()["gear"]["pads"] == back["gear"]["pads"]  # the gear Known gear makes
+
+  test "a pad a record can't reach, or one something else uses, isn't standard (and can't run yet)":
+    proc refused(doc: JsonNode): bool =
+      try: discard split(doc, nil)
+      except LowerError as e: return "a pad works only on a switch of its own" in e.msg
+    var doc = pads_doc()
+    doc["gear"]["pads"]["pads"][0]["note"] = %60
+    check refused(doc)
+    doc = pads_doc()
+    doc["controls"][1]["light"] = %*{"pad": "pads", "part": "a1"}   # switch 2 shows A1's colour
+    check refused(doc)
+    doc = pads_doc()
+    doc["controls"][0].delete "light"                               # no light: not the pedal's pad
+    check refused(doc)

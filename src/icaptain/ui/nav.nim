@@ -8,6 +8,7 @@
 import ../core
 import ../models/[config, controls, palette, midi]
 import ../presets
+from ../pad import PAD_CHANNEL
 import ./model
 
 const KBD_FULL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_. "
@@ -211,9 +212,11 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_SW_MODE: cycle_send(cfg.switches[self.edit_index].send_mode, dir)
   of AC_SW_CHANNEL:
     # CC Channel cycle: 1..16, disabled. Wraps; leaving disabled goes back to
-    # the channel the switch had.
+    # the channel the switch had. A pad's: 1..16 (it always sends its note).
     let sw = addr cfg.switches[self.edit_index]
-    if not sw.cc_enabled:
+    if sw.send_mode == SEND_PAD:
+      sw.channel = (int(sw.channel) - 1 + dir + 16) mod 16 + 1
+    elif not sw.cc_enabled:
       sw.cc_enabled = true
     else:
       let nxt = (int(sw.channel) - 1 + dir + 17) mod 17     # 16: disabled
@@ -383,6 +386,9 @@ proc finish_edit(self: var Ui, cfg: var Config) =
   if self.edit_kind != EK_SWITCH or self.screen != SC_EDIT: return
   let i = self.edit_index
   let m = cfg.switches[i].send_mode
+  let its = self.items(cfg)
+  if m == SEND_PAD and self.mode_before != SEND_PAD and self.sel < its.len and its[self.sel].act == AC_SW_MODE:
+    cfg.switches[i].channel = PAD_CHANNEL      # a pad starts on the MPK's pads' channel (PADS.md)
   if m in {SEND_DISABLED, SEND_PAD} and m != self.mode_before and
      ((self.bridged shr i) and 1) != 0:
     let by = link_names(cfg, self.links[i])

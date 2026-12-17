@@ -20,6 +20,7 @@
 import std/[sysatomics, volatile]  # fence(): a full barrier (dmb on the M0+)
 import ./core
 import ./models/[config, palette, midi, controls]
+from ./pad import PadBeat
 import ./ui/model
 
 when defined(pico):
@@ -80,7 +81,9 @@ type
     bridge_mask*: uint32 ## ...and reaches these standard switches (bit per switch)
     links*: array[LINK_COUNT, uint32] ## who uses whom (`Ui.links`)
     rules_broken*: bool  ## advanced controls, but no program that fits them
-    sw_rgb*: array[MAX_SWITCHES, int32]  ## 0xRRGGBB from the rules program, -1: the engine's LED
+    sw_rgb*: array[MAX_SWITCHES, int32]  ## 0xRRGGBB from the rules program, -1: the engine's LED;
+                                         ## a pad's colour (`pad.pad_code`, from -2 down), drawn in time
+    pad_beat*: PadBeat       ## where the beat is: what pads pulse and blink to (PADS.md)
     sw_label*: array[MAX_SWITCHES, array[RULES_LABEL_LEN, char]] ## NUL-padded (rules)
     status_text*: array[STATUS_LEN, char] ## what the status says now (NUL-padded)
     status_transient*: bool  ## ...something changing (a knob, a page), not the rig at rest

@@ -849,3 +849,26 @@ toe (11) and the boot message (31).
      older pedal's stream is refused, as for any layout change.
    - Protocol 10 (INFO offset 0). An older pedal gets the update dialog, as
      for 9; the editor shows the gear until a stream says otherwise.
+
+56. **Pads: Akai's pad colour messages (PADS.md).** Done, verified in host
+    tests and on both simulator engines; not yet with Loopy Pro or a real MPK.
+   - A pad switch is momentary: Note On (velocity 127) on its pad's note when
+     pressed, Note Off when let go, on its own channel (it was a toggle,
+     sending velocity 0 on the second press). The pedal's menu for a pad
+     switch has Channel under Pad (10 when a switch becomes a pad; the "Pad
+     (MPK)" profile sets 10 too). The record is unchanged (`channel`, `pad`).
+   - A Note On on a pad switch's note, on any channel, colours it: Akai's
+     palette (`pad.PAD_PALETTE`) by velocity, the channel solid at a
+     brightness, pulsing or blinking; velocity 0 or a Note Off: dark. The
+     LED, the screen's cell and EVENT's LEDs show it at the pedal's
+     brightness (the rig's palette and unlit brightness don't apply); dark
+     until the computer sends one, the label shown as ever.
+   - MIDI real-time messages come in now (`HalMidiIn.realtime`: Clock,
+     Start, Continue, Stop, on every HAL): core0 keeps the beat
+     (`PadClock`, else 120 BPM) and hands it to core1 in the status
+     (`Status.pad_beat`), so both animate a pad alike. A pad's colour crosses
+     in `sw_rgb` as a code below -1 (`pad_code`) that each side resolves at
+     the moment it draws (`look_now`). The status layout changed, so a mirror
+     of an older pedal's stream is refused (its layout hash), as for any
+     layout change.
+   - Config and program formats are unchanged.

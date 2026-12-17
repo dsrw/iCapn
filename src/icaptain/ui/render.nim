@@ -721,6 +721,9 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       if eng.sw[i].rgb >= 0:                 # a rules program: its colour and label
         fill = screen_of_look(eng.sw[i].rgb)
         label = eng.sw[i].label
+      elif eng.sw[i].rgb.is_pad_code:        # a pad: the host's colour, now (PADS.md)
+        fill = screen_of_look(look_now(eng.sw[i].rgb, eng.pad_clock.beat, eng.ticks_ms))
+        label = eng.config.switches[i].label
       else:
         let swc = eng.config.switches[i]
         let pal = eng.config.palette

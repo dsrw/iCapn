@@ -111,7 +111,12 @@ proc midi_try_send*(self: var Hal, bytes: open_array[uint8], port: MidiPort): bo
   true
 
 proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
-  if b >= 0xF8'u8: return
+  if b >= 0xF8'u8:
+    # Real-time bytes (anywhere, even inside a message): the clock and Start
+    # pace pads' pulsing and blinking (PADS.md); the rest are dropped.
+    if b in [0xF8'u8, 0xFA'u8, 0xFB'u8, 0xFC'u8]:
+      self.midi_in_queue.add HalMidiIn(realtime: b, port: port)
+    return
   if (b and 0x80'u8) != 0:
     let hi = b and 0xF0'u8
     if hi in [0x80'u8, 0x90'u8, 0xA0'u8, 0xB0'u8, 0xC0'u8, 0xD0'u8, 0xE0'u8]:

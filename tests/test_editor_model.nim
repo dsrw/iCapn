@@ -11,6 +11,7 @@ from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
+from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind
 from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
 
@@ -165,8 +166,8 @@ suite "gear":
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
-    check KNOWN_GEAR.map_it(it.id) == @["helix", "thu", "pocket_master"]
-    check KNOWN_GEAR.map_it(it.name) == @["Helix", "TH-U", "Pocket Master"]
+    check KNOWN_GEAR.map_it(it.id) == @["helix", "thu", "pocket_master", "akai_pads"]
+    check KNOWN_GEAR.map_it(it.name) == @["Helix", "TH-U", "Pocket Master", "Akai pads"]
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")
@@ -178,7 +179,7 @@ suite "gear":
       let g = d.gear(id)
       check g["name"].get_str == dv.name and not g.is_memory and g{"follows"} == nil
       var ids: seq[string]
-      for kind in [TOGGLES, LISTS, KNOBS, ACTIONS]:
+      for kind in PART_KINDS:
         for p in g.parts(kind): ids.add p.part_id
       check ids.len > 0 and ids.deduplicate.len == ids.len
       check d.problems.len == 0
@@ -1740,3 +1741,69 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     d.to_states(e, false)
     e["start"] = %"on"
     check "switch 3" in d.pedal_upload.advanced
+
+suite "pads (PADS.md)":
+  proc pads_doc(): (JsonNode, string) =
+    let d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "akai_pads")
+    (d, id)
+
+  test "Known gear: Akai pads, A1–A8 and B1–B8 on notes 36–51, channel 10":
+    let (d, id) = pads_doc()
+    let g = d.gear(id)
+    check g["name"].get_str == "Akai pads" and g["channel"].get_int == 10
+    check g.pads.len == 16 and g.pads[0] == %*{"id": "a1", "name": "A1", "note": 36}
+    check g.pads[15] == %*{"id": "b8", "name": "B8", "note": 51}
+    check not g.does_nothing and g.can(W_PAD) and not g.can(W_ONOFF)
+
+  test "+ Pad: the next note on from the last pad's (36 first)":
+    let d = new_doc()
+    let id = d.add_gear()
+    let a = d.add_capability(id, W_PAD)
+    let b = d.add_capability(id, W_PAD)
+    check d.gear(id).find_part(a)["note"].get_int == 36 and d.gear(id).find_part(b)["note"].get_int == 37
+    check d.add_capability(PEDAL_ID, W_PAD) == ""        # the Pedal has no pads
+
+  test "Press a pad on a switch of its own: the pad's colour its light, the pedal's own pad record":
+    let (d, id) = pads_doc()
+    let c = d.ensure_control(sw(2))
+    c.steps.add new_step("press")
+    check d.step_missing(c.steps[0]) == "has no gear picked"
+    d.set_step_target(c.steps[0], id)
+    check c.steps[0] == %*{"op": "press", "gear": id, "part": "a1"}
+    d.set_step_part(c.steps[0], "b3")
+    d.auto_light(c)
+    check c["light"] == %*{"pad": id, "part": "b3"}
+    check d.light_mode(c) == "first" and "colour the computer gives" in d.lit_text(c)
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == "" and up.advanced.len == 0      # the pedal runs it by itself
+    var cfg = default_config()
+    load_config_blob(up.config, cfg)
+    let s = cfg.switches[1]
+    check s.send_mode == SEND_PAD and int(s.channel) == 10 and s.pad.bank_b and s.pad.index == 3
+    let back = merge(controls_to_json(cfg), source_json(cfg.advanced_src)).doc
+    var two: JsonNode
+    for x in back["controls"]:
+      if x{"kind"}.get_str == "switch" and x{"index"}.get_int == 2: two = x
+    check two["on"]["press"] == %*[{"op": "press", "gear": id, "part": "b3"}]   # (the rig's own gear)
+    check two["light"] == %*{"pad": id, "part": "b3"}
+    check back["gear"][id]["pads"] == d.gear(id)["pads"]
+
+  test "a pad gone: the step takes the gear's first, the light follows":
+    let (d, id) = pads_doc()
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "press", "gear": id, "part": "a4"}
+    d.auto_light(c)
+    d.delete_part(id, "a4")
+    check c.steps[0]["part"].get_str == "a1" and c["light"] == %*{"pad": id, "part": "a1"}
+
+  test "a pad used any other way can't run yet: the rig says so":
+    let (d, id) = pads_doc()
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "press", "gear": id, "part": "a1"}
+    c.steps.add %*{"op": "press", "gear": id, "part": "a2"}   # two pads on one switch
+    d.auto_light(c)
+    let up = pedal_upload(d)
+    check "a pad works only on a switch of its own" in up.error

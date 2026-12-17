@@ -326,6 +326,19 @@ option's number, so a short preset list is extended in order.
   preset, and MODE (CC 71). Helix LT shares the table (it has no EXP 3); HX
   Stomp and HX Effects (fewer footswitches and snapshots) and Helix Stadium
   (its own numbering) aren't here.
+- **Akai pads (MPK / APC colours)** (PADS.md): sixteen pads, A1–A8 and
+  B1–B8 on notes 36–51, channel 10.
+
+**Built (2026-12-17): pads (PADS.md).** Gear has a fifth kind of part, pads:
+a row each (name, note, the colour it has now), "+ Pad" (the next note on).
+A "Press a pad" step presses one: Note On while held, Note Off when let go.
+A switch whose first step presses a pad takes the pad's colour as its light
+("The pad's colour": nothing to pick, the computer colours it; dark till
+then), and with that alone it's the pedal's own Pad record. The chip shows
+each pad in the colour the computer last sent (heard in the pedal's stream),
+pulsing or blinking as it said; the drawing and Play show the pedal's LEDs.
+For now a pad anywhere else (a second step, another light, a rig event) is a
+problem: the pedal can't run it yet.
 
 **Built (2026-12-15, later): rows and opened chips.** With two or more
 toggles or lists, each is one row (a toggle: name, CC, On, Off, ⋯, ✕; a

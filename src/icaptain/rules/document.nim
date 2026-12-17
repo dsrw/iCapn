@@ -75,7 +75,7 @@ proc count_refs(n: JsonNode, gear: JsonNode, into: var CountTable[string]) =
   of JObject:
     let p = n{"part"}.get_str("")
     if p != "":
-      for k in ["gear", "on", "option", "knob"]:
+      for k in ["gear", "on", "option", "knob", "pad"]:
         let g = n{k}.get_str("")
         if g != "" and gear{g} != nil:
           into.inc part_key(g, p)
@@ -139,7 +139,7 @@ proc mentions_list(n: JsonNode, gid, pid: string, skip: JsonNode): bool =
   case n.kind
   of JObject:
     if n{"part"}.get_str("") == pid:
-      for k in ["gear", "on", "option", "knob"]:
+      for k in ["gear", "on", "option", "knob", "pad"]:
         if n{k}.get_str("") == gid: return true
     for k, v in n.pairs:
       if k == "sets" and v.kind == JObject and v{gid}{pid} != nil: return true
@@ -334,10 +334,37 @@ proc plain_states(ct: JsonNode): bool =
     if not x.only_keys(["id", "name", "do"]): return false
   true
 
+proc pad_record(doc, ct, base: JsonNode): JsonNode =
+  ## A switch pressing one pad (its note on while down), its light the pad's
+  ## colour: the pedal's pad record (PADS.md), when the pad is one a record
+  ## reaches (notes 36..51, A1..B8) and nothing else uses it. Nil otherwise.
+  let on = ct{"on"}
+  if on == nil or not on.only_keys(["press"]) or on["press"].kind != JArray or on["press"].len != 1:
+    return nil
+  let a = on["press"][0]
+  if a{"op"}.get_str != "press" or not a.only_keys(["op", "gear", "part"]): return nil
+  let g = a{"gear"}.get_str
+  let p = a{"part"}.get_str
+  if ct{"light"} != %*{"pad": g, "part": p}: return nil
+  let gd = doc{"gear"}{g}
+  if gd == nil or gd.is_memory: return nil
+  let pd = gd.find_in(PADS, p)
+  if pd == nil or pd{"do"} != nil: return nil     # its own steps: the program's
+  let n = pd.pad_note - AKAI_FIRST_NOTE
+  if n notin 0 ..< 16 or refs_outside(doc, ct)[part_key(g, p)] > 0: return nil
+  result = from_base(base)
+  pedal_fields(ct, result)
+  if ct{"label"} != nil: result["label"] = ct["label"]
+  result["send_mode"] = %"pad"
+  result["channel"] = %gd{"channel"}.get_int(1)
+  result["pad"] = %*{"bank": (if n >= 8: "B" else: "A"), "index": n mod 8 + 1}
+
 proc switch_record(doc, ct, base: JsonNode): JsonNode =
   ## The pedal's record for a switch it can run itself, or nil.
   if ct{"page"} != nil or not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states"]) or
      not ct.plain_label: return nil
+  if not ct.has_states and ct{"on"}{"press"}{0}{"op"}.get_str == "press":
+    return pad_record(doc, ct, base)
   if ct.has_states:
     let (g, p, momentary) = states_toggle(doc, ct)
     if g == "" or ct{"light"} != nil: return nil
@@ -819,6 +846,25 @@ proc knob_for(doc: JsonNode, ch, cc: int, follows = -1): tuple[gear, knob: strin
   g[KNOBS].add %*{"id": kid, "name": "CC " & $cc, "cc": cc}
   (gid, kid)
 
+proc pad_for(doc: JsonNode, ch, note: int): tuple[gear, part: string] =
+  ## The pad sending this note on this channel; else new Akai pads gear on
+  ## the channel (A1..B8 on notes 36..51), and its pad.
+  for id, g in doc["gear"].pairs:
+    if g.is_memory or g{"channel"}.get_int != ch: continue
+    for p in g.parts(PADS):
+      if p.pad_note == note: return (id, p.part_id)
+  var id = "pads"
+  var n = 2
+  while doc["gear"]{id} != nil or id in RESERVED_GEAR_IDS:
+    id = "pads_" & $n
+    inc n
+  let name = if ch == AKAI_PADS_CHANNEL: AKAI_PADS_NAME else: AKAI_PADS_NAME & " (ch " & $ch & ")"
+  var g = %*{"name": name, "channel": ch}
+  akai_pads(g)
+  doc["gear"][id] = g
+  for p in g.parts(PADS):
+    if p.pad_note == note: return (id, p.part_id)
+
 proc action_for(doc: JsonNode, m: JsonNode): tuple[gear, action: string] =
   ## Gear's action sending just this message (a boot message's), made on the
   ## channel's own gear (`midi<n>`) if there's none.
@@ -897,6 +943,14 @@ proc merge*(controls_json: string, source: JsonNode,
       let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""))
       c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
       keep_pedal(rec, c, KNOWN)
+    elif mode == "pad":
+      # a pad (PADS.md): pressing it, its light the host's colour for it
+      let pa = rec{"pad"}
+      let n = (if pa{"bank"}.get_str("A") == "B": 8 else: 0) + pa{"index"}.get_int(1).clamp(1, 8) - 1
+      let (g, p) = pad_for(doc, record_channel(rec), AKAI_FIRST_NOTE + n)
+      c["on"] = %*{"press": [{"op": "press", "gear": g, "part": p}]}
+      c["light"] = %*{"pad": g, "part": p}
+      keep_pedal(rec, c, ["name", "label", "send_mode", "channel", "pad"])
     elif mode == "disabled":
       keep_pedal(rec, c, KNOWN)        # what it would send stays on the pedal
     else:

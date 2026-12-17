@@ -150,8 +150,9 @@ Two layers (see memory `icaptain-binding-layers`):
   `hal/pico/flash.nim`); `tick` auto-saves 2.5 s after a change. rp2040js
   doesn't emulate flash erase/program, so saves don't persist in the sim.
 - **Known gaps / TODOs:**
-  - `pad.nim`: the MPK colour <-> velocity map and handshake need capturing from
-    a real unit (M5).
+  - Pads (`PADS.md`, `pad.nim`): the colour messages follow Akai's published
+    APC mini mk2 protocol; how Loopy Pro and an MPK behave with the pedal is
+    still to check on real ones (PADS.md, "To check").
   - `hal/pico/radio.nim`: the LC12S config-frame write is a stub (the stock
     module setup works without it).
   - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never

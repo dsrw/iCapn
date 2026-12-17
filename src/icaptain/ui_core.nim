@@ -121,6 +121,7 @@ proc apply_status(self: var UiApp, s: Status) =
     v.exp[j].latched_on = s.exp_latched[j]
     v.exp[j].toggle_on = s.exp_toggle[j]
     v.exp[j].last_sent = int(s.exp_sent[j])
+  v.pad_clock.beat = s.pad_beat
   v.enc_value = int(s.enc_value)
   v.push_on = s.push_on
   v.battery_pct = int(s.battery_pct)
@@ -388,6 +389,8 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   for i in 0 ..< eng.sw.len:
     if eng.sw[i].is_on: swbits = swbits or (1'u32 shl uint32(i and 31))
     mix(uint32(eng.sw[i].led))
+    # its colour as it's drawn now: a pad's pulses and blinks (PADS.md)
+    mix(cast[uint32](int32(look_now(eng.sw[i].rgb, eng.pad_clock.beat, now))))
   mix(swbits)
   for e in eng.exp:
     mix((uint32(ord(e.latched_on))) or (uint32(ord(e.toggle_on)) shl 1) or

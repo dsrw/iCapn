@@ -70,7 +70,8 @@ proc rig_unlit(doc: JsonNode): int =
 const PAGE_STATE = "pedal.page"
 const DEFAULT_HOLD_MS* = 500 ## the rig's hold time when it doesn't say
 
-const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action"}.to_table
+const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action", PADS: "pad"}.to_table
+const PADS_LATER = ": a pad works only on a switch of its own for now (pressing it, its colour as the light)"
 
 proc gear_of(l: Lowering, id, where: string): JsonNode =
   if id notin l.gear: fail(where & ": no gear '" & id & "'")
@@ -201,6 +202,9 @@ proc lower_expr(l: var Lowering, n: JsonNode): JsonNode =
         return (if pr != nil: pr else: %*{"get": memory_name(gid, p.part_id)})
       if n.len == 1 and n{key} != nil and n[key].kind == JString:
         fail("a {\"" & key & "\"} read of gear '" & n[key].get_str & "' needs which part (`part`)")
+    if n.len == 2 and n{"pad"} != nil and n["pad"].kind == JString and n{"part"} != nil:
+      discard l.part_of(n, "pad", PADS, "a {\"pad\"} read")
+      fail("a {\"pad\"} read" & PADS_LATER)
     if n.len == 1 and n{"get"} != nil:
       fail("reading a memory with `get` is gone: a memory is a Memory's part")
     if n.len == 1 and n{"group"} != nil and n["group"].kind == JString:
@@ -429,6 +433,9 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
   of "trigger":
     let (gid, _, p) = l.part_of(a, "gear", ACTIONS, where)
     result.add l.do_action(gid, p.part_id, where, true)
+  of "press":
+    discard l.part_of(a, "gear", PADS, where)
+    fail(where & PADS_LATER)
   of "apply", "clear":
     let gr = a{"group"}
     if gr != nil and gr.kind == JObject:
@@ -554,7 +561,10 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
     return (col, lab)
   if light{"colour"} != nil:                  # always this colour, at its level
     return (%l.shade_text(light, 0, FULL_LEVEL), nil)
-  fail(id & ": a light needs when, by, while or a colour")
+  if light{"pad"} != nil:
+    discard l.part_of(light, "pad", PADS, id & "/light")
+    fail(id & PADS_LATER)
+  fail(id & ": a light needs when, by, while, pad or a colour")
 
 proc states_light(l: Lowering, c: JsonNode): JsonNode =
   ## A switch's light from its states' colours: each state's colour while
@@ -778,6 +788,7 @@ proc check_pedal(g: JsonNode) =
   if g{"channel"} != nil: fail(P & ": it has no channel")
   if g{"follows"} != nil: fail(P & ": it has no follows")
   if g.has_part(ACTIONS): fail(P & ": it has no actions")
+  if g.has_part(PADS): fail(P & ": it has no pads")
   for t in g.parts(TOGGLES):
     for k in ["cc", "on", "off"]:
       if t{k} != nil: fail(P & ": its yes/no '" & t.part_id & "' has no " & k)
@@ -853,6 +864,10 @@ proc lower_gear(l: var Lowering) =
       if pcs > 1 and g{"follows"}.get_bool(false):
         fail("gear '" & gid & "' follows, and two of its lists are program changes: it can't tell them apart")
       l.states.add %*{"id": memory_name(gid, lid), "type": "enum", "values": ids, "default": def}
+    for p in g.parts(PADS):
+      let n = p{"note"}
+      if n == nil or n.kind != JInt or n.get_int notin 0 .. 127:
+        fail("gear '" & gid & "': pad '" & p.part_id & "' needs a note, 0..127")
     for k in g.parts(KNOBS):
       let kid = k.part_id
       if not memory and k{"cc"} == nil:

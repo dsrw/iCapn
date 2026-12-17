@@ -20,6 +20,7 @@ type
   HalMidiIn* = object
     msg*: MidiMsg
     port*: MidiPort
+    realtime*: uint8  ## a real-time byte instead of `msg` (the clock, Start: PADS.md); 0: none
 
   HalSysex* = object
     ## A whole incoming SysEx message, F0..F7.

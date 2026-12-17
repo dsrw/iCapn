@@ -32,7 +32,7 @@ const
   STEP_KINDS* = [("toggle", "Turn on and off"), ("on", "Turn on"), ("off", "Turn off"),
                 ("pick", "Pick an option"), ("next", "Next option"), ("prev", "Previous option"),
                 ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),
-                ("trigger", "Trigger"), ("send", "Send MIDI"),
+                ("trigger", "Trigger"), ("press", "Press a pad"), ("send", "Send MIDI"),
                 ("light", "Set a light"), ("clear_lights", "Clear lights"),
                 ("start", "Start a timer"), ("stop", "Stop a timer"),
                 ("if", "If…")]
@@ -51,6 +51,7 @@ type
   Want* = enum
     ## What a step needs to act on: a kind of part, or a group.
     W_NONE, W_ONOFF, W_OPTIONS, W_ACTION, W_KNOB, W_GROUP,
+    W_PAD    ## a pad (PADS.md): pressed, and coloured by the host
     W_STATE  ## a part with a value: a toggle, a list or a knob (a condition's "Something is…")
 
   PartUse* = enum
@@ -274,6 +275,7 @@ proc toggles*(g: JsonNode): seq[JsonNode] = g.parts(TOGGLES)
 proc lists*(g: JsonNode): seq[JsonNode] = g.parts(LISTS)
 proc knobs*(g: JsonNode): seq[JsonNode] = g.parts(KNOBS)
 proc actions*(g: JsonNode): seq[JsonNode] = g.parts(ACTIONS)
+proc pads*(g: JsonNode): seq[JsonNode] = g.parts(PADS)
 
 proc toggle_part*(g: JsonNode, id: string): JsonNode = g.find_in(TOGGLES, id)
 proc list_part*(g: JsonNode, id: string): JsonNode = g.find_in(LISTS, id)
@@ -288,6 +290,7 @@ proc kind_of*(w: Want): string =
   of W_OPTIONS: LISTS
   of W_KNOB: KNOBS
   of W_ACTION: ACTIONS
+  of W_PAD: PADS
   else: ""
 
 proc want_of*(kind: string): Want =
@@ -296,6 +299,7 @@ proc want_of*(kind: string): Want =
   of LISTS: W_OPTIONS
   of KNOBS: W_KNOB
   of ACTIONS: W_ACTION
+  of PADS: W_PAD
   else: W_NONE
 
 const STATE_KINDS* = [TOGGLES, LISTS, KNOBS]
@@ -362,7 +366,7 @@ proc ref_text*(d: JsonNode, gid, pid: string): string =
   let own = p{"name"}.get_str("")
   if g.is_memory: return (if own != "": own else: g.name_of("?"))
   let kind = g.part_kind(pid)
-  if own != "" and (kind == KNOBS or kind == ACTIONS or g.two_or_more(kind)): g.name_of("?") & " " & own
+  if own != "" and (kind in [KNOBS, ACTIONS, PADS] or g.two_or_more(kind)): g.name_of("?") & " " & own
   else: g.name_of("?")
 
 proc used_ccs(d: JsonNode, ch: int): HashSet[int] =
@@ -484,7 +488,7 @@ proc add_capability*(d: JsonNode, id: string, w: Want): string =
   let ch = g{"channel"}.get_int(1)
   let mem = id == PEDAL_ID
   let kind = kind_of(w)
-  if kind == "" or (mem and w == W_ACTION): return
+  if kind == "" or (mem and w in {W_ACTION, W_PAD}): return
   let n = g.parts(kind).len + 1
   var p: JsonNode
   case w
@@ -514,6 +518,12 @@ proc add_capability*(d: JsonNode, id: string, w: Want): string =
     let name = "Action " & $n
     p = d.cc_action(ch, name, false, [])
     p["id"] = %g.new_part_id(name)
+  of W_PAD:
+    # the next note on from the last pad's (36, A1, for the first: PADS.md)
+    let ps = g.pads
+    let note = if ps.len > 0: min(ps[^1].pad_note + 1, 127) else: AKAI_FIRST_NOTE
+    let name = "Pad " & $n
+    p = %*{"id": g.new_part_id(name), "name": name, "note": note}
   else: discard
   g.arr(kind).add p
   p.part_id
@@ -767,7 +777,7 @@ proc step_kind*(a: JsonNode): string =
   of "toggle": "toggle"
   of "turn":
     if a{"on"} != nil and a["on"].kind == JBool: (if a["on"].get_bool: "on" else: "off") else: ""
-  of "pick", "next", "prev", "apply", "clear", "trigger", "light", "clear_lights", "start", "stop":
+  of "pick", "next", "prev", "apply", "clear", "trigger", "press", "light", "clear_lights", "start", "stop":
     a["op"].get_str
   of "knob": "set"
   of "send": (if a.is_send_midi: "send" else: "")
@@ -784,6 +794,7 @@ proc want*(kind: string): Want =
   of "toggle", "on", "off": W_ONOFF
   of "pick", "next", "prev": W_OPTIONS
   of "trigger": W_ACTION
+  of "press": W_PAD
   of "set": W_KNOB
   of "apply", "clear": W_GROUP
   else: W_NONE
@@ -940,6 +951,7 @@ proc read_part(d: JsonNode, r: JsonNode, key: string): JsonNode =
   let kind = case key
     of "on": TOGGLES
     of "option": LISTS
+    of "pad": PADS
     else: KNOBS
   d.gear(r{key}.get_str).find_in(kind, r{"part"}.get_str)
 
@@ -1349,7 +1361,7 @@ proc colour_missing(d: JsonNode, c: JsonNode): string =
   ""
 
 const PART_WORDS = {TOGGLES: "nothing picked to turn on and off", LISTS: "no list picked",
-                   KNOBS: "no knob picked", ACTIONS: "no action picked"}.to_table
+                   KNOBS: "no knob picked", ACTIONS: "no action picked", PADS: "no pad picked"}.to_table
 
 proc step_missing*(d: JsonNode, a: JsonNode, own = true): string =
   ## Why a step can't run yet ("" when it can). `own`: it's in a gear's
@@ -1652,6 +1664,9 @@ proc derived_light*(d: JsonNode, c: JsonNode, k: Look): JsonNode =
   ## The light the editor gives a switch: following its first step.
   let first = c{"on"}{"press"}{0}
   if first == nil: return nil
+  if first.step_kind == "press" and d.step_missing(first) == "":
+    let (g, p) = first.subject
+    return %*{"pad": g, "part": p}               # a pad: the host's colour for it (PADS.md)
   let w = d.light_when(first)
   if w == nil: return nil
   lit_while(w, k)
@@ -1667,7 +1682,7 @@ proc light_sound(d: JsonNode, n: JsonNode): bool =
   ## (the Pedal's page too), options, groups.
   case n.kind
   of JObject:
-    for k in ["on", "option", "knob"]:
+    for k in ["on", "option", "knob", "pad"]:
       if n.is_read(k) and d.read_part(n, k) == nil: return false
     for k, v in n.pairs:
       case k
@@ -1725,6 +1740,7 @@ proc light_mode*(d: JsonNode, c: JsonNode): string =
   elif l.kind in {JInt, JString} or (l{"colour"} != nil and l{"when"} == nil and l{"while"} == nil): "always"
   elif l{"by"} != nil: "by"
   elif d.follows(c): "first"
+  elif l{"pad"} != nil: "pad"
   elif l{"while"} != nil: "down"
   else: "cond"
 
@@ -1806,6 +1822,8 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
     let (g, p) = c.light_by
     return "depending on " & d.ref_text(g, p) & (if d.gear(g).is_memory: "" else: "'s option")
   if l{"while"} != nil: return "while pressed"
+  if l.is_read("pad"):
+    return "in the colour the computer gives " & d.ref_text(l["pad"].get_str, l["part"].get_str) & " (dark till it does)"
   let w = l{"when"}
   if w.cond_kind != "": return "while " & d.cond_text(w)
   if w{"or"} != nil and w["or"].get_elems.all_it(it.cond_kind == "group"):
@@ -2250,6 +2268,7 @@ proc fix_read(d: JsonNode, r: JsonNode, key: string) =
   let kind = case key
     of "on": TOGGLES
     of "option": LISTS
+    of "pad": PADS
     else: KNOBS
   let g = d.gear(r[key].get_str)
   if g.has_part(kind): r["part"] = %g.first_part(kind)
