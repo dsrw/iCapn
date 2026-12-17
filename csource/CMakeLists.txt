@@ -51,6 +51,9 @@ if(EXISTS "../${Imports}")
     add_executable(${name}
       ${NimSources}
       ${LvglSources}
+      icap_font_14.c
+      icap_font_18.c
+      icap_font_28.c
       icap_font_bold_14.c
       icap_font_bold_18.c
       icap_font_bold_28.c

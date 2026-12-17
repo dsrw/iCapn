@@ -106,18 +106,17 @@ const
 
 when defined(use_lvgl):
   var
-    lv_font_montserrat_14* {.importc, header: "lvgl/lvgl.h".}: LvFont
-    lv_font_montserrat_18* {.importc, header: "lvgl/lvgl.h".}: LvFont
-    lv_font_montserrat_20* {.importc, header: "lvgl/lvgl.h".}: LvFont
-    lv_font_montserrat_28* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    # LVGL's, cut down (csource/icap_font_*.c); lv_conf.h declares them.
+    montserrat_14* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    montserrat_18* {.importc, header: "lvgl/lvgl.h".}: LvFont
+    montserrat_28* {.importc, header: "lvgl/lvgl.h".}: LvFont
     montserrat_bold_14* {.importc.}: LvFont   ## generated: csource/icap_font_bold_14.c
     montserrat_bold_18* {.importc.}: LvFont   ## generated: csource/icap_font_bold_18.c
     montserrat_bold_28* {.importc.}: LvFont   ## generated: csource/icap_font_bold_28.c
     montserrat_bold_40* {.importc.}: LvFont   ## generated: csource/icap_font_bold_40.c
 else:
-  var lv_font_montserrat_14*, lv_font_montserrat_18*, lv_font_montserrat_20*,
-    lv_font_montserrat_28*, montserrat_bold_14*, montserrat_bold_18*,
-    montserrat_bold_28*, montserrat_bold_40*: LvFont
+  var montserrat_14*, montserrat_18*, montserrat_28*, montserrat_bold_14*,
+    montserrat_bold_18*, montserrat_bold_28*, montserrat_bold_40*: LvFont
 
 # --- core / display ---------------------------------------------------------------
 
