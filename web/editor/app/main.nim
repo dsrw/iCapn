@@ -3559,11 +3559,17 @@ proc option_row(id, lid: string, n: int): VNode =
     td: remove_button(proc () = edit(proc (d: JsonNode) = d.remove_option(id, lid, n)))
 
 proc set_option_send(d: JsonNode, gid, lid, how: string) =
-  ## A list picks by program change, by one CC's values, or by each option's own CC.
+  ## A list picks by program change, by one CC's values, by each option's own CC,
+  ## or sends nothing (its options' `turns_on` do).
   let g = d.gear(gid)
   let l = g.list_part(lid)
   let ch = g{"channel"}.get_int(1)
   case how
+  of "none":                                 # it only remembers: what it turns on sends
+    l.drop "send"
+    for o in l.options:
+      o.drop "send"
+      o.drop "value"
   of "own":
     l.drop "send"
     let base = d.free_cc(ch)
@@ -3584,7 +3590,9 @@ proc list_block(id, lid: string, many: bool): VNode =
     if many: part_head(id, lid, "List", true)
     label(class = "field"):
       text "Picks with"
-      choice(if send == "": "own" else: send, @[("pc", "Program change"), ("cc", "CC"), ("own", "A CC each")],
+      let quiet = send == "" and l.options.all_it(it{"send"}.get_elems.len == 0)
+      choice(if quiet: "none" elif send == "": "own" else: send,
+             @[("pc", "Program change"), ("cc", "CC"), ("own", "A CC each"), ("none", "Nothing (only what it turns on)")],
              "Picks with", proc (v: string) = edit(proc (d: JsonNode) = d.set_option_send(id, lid, v)))
       if send == "cc":
         num_in(l["send"]{"cc"}.get_int, "Option CC", proc (v: int) =

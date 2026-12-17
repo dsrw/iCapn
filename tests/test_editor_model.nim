@@ -3,7 +3,7 @@
 ## and every example still uploads. Native:
 ##   nim c -r --hints:off tests/test_editor_model.nim
 
-import std/[json, os, unittest, tables, strutils, sequtils]
+import std/[json, os, unittest, tables, strutils, sequtils, algorithm]
 import ../web/editor/app/[model, check]
 from ../src/icaptain/rules/document import palette_for, merge, source_json, blob_parts
 from ../src/icaptain/rules/learn_table import learn_table, learn_text
@@ -51,6 +51,25 @@ suite "gear":
       let t = o["turns_on"]
       check ch.any_it(it[0] == t["gear"].get_str & "/" & t["part"].get_str)
     check d.toggles_to_turn_on("new_gear").any_it(it[0].starts_with("helix/"))
+
+  test "a list that sends nothing flips its own gear's toggles: one switch, one drive or the other":
+    var d = new_doc()
+    d["gear"]["thu"] = %*{"name": "TH-U", "channel": 1,
+      "toggles": [{"id": "ts", "name": "Tube Screamer", "cc": 20}, {"id": "muff", "name": "Big Muff", "cc": 21}],
+      "lists": [{"id": "drive", "name": "Drive", "options": [
+        {"id": "ts", "name": "TS", "turns_on": {"gear": "thu", "part": "ts"}},
+        {"id": "muff", "name": "Muff", "turns_on": {"gear": "thu", "part": "muff"}}]}]}
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "next", "gear": "thu", "part": "drive"}
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == ""
+    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.sent.map_it((it.number, it.value)).sorted == @[(20, 0), (21, 127)]
+    rt.sent.set_len 0
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.sent.map_it((it.number, it.value)).sorted == @[(20, 127), (21, 0)]
 
   test "templates fill in new gear and name it":
     var d = new_doc()
