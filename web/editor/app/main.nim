@@ -632,7 +632,7 @@ proc pedal_event(kind: cstring, index, value: int) =
     let dot = id.find('.')
     if dot < 0: return
     let g = doc.gear(id[0 ..< dot])
-    case g.part_kind(id[dot + 1 .. ^1])          # (a binding's `.turns_on` and the like: no part)
+    case g.part_kind(id[dot + 1 .. ^1])          # (a binding's own names and the like: no part)
     of Toggles: g_on[id] = value != 0
     of Lists:
       if value notin 0 ..< names.len: return
@@ -927,7 +927,7 @@ proc gear_heard(ch, kind, n, v: int): string =
     else: discard
   ""
 
-proc follow_turns_on() =
+proc follow_one_at_a_time() =
   ## Options that turn a toggle on, one at a time: the option is the one
   ## whose toggle is on.
   for id, g in doc{"gear"}.get_fields:
@@ -974,7 +974,7 @@ proc heard(bytes: seq[int]) =
       k += 1
       continue
     midi_log.add line
-  follow_turns_on()
+  follow_one_at_a_time()
   if midi_log.len > 80: midi_log = midi_log[^80 .. ^1]
 
 proc sim_frame(t: float) =
@@ -1717,6 +1717,7 @@ proc problem_sel(p: Problem): (Sel, string) =
   of "exp": (Sel(t: "exp", id: parts[1]), pg)
   of "encoder": (Sel(t: "enc", id: "0"), pg)
   of "page": (Sel(t: "page", id: parts[1]), parts[1])
+  of "gear": (Sel(t: "gear", id: parts[1]), pg)
   of "start", "touched", "power_changed", "timer", "hears": (Sel(t: "rig", id: "0"), pg)
   else: (Sel(), pg)
 
@@ -2526,17 +2527,15 @@ proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard:
         num_in(shi, prompt & ": scaled to", proc (n: int) =
           upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
 
-proc step_kinds(kind: string, held: bool, depth: int): seq[(string, string)] =
+proc step_kinds(kind: string, depth: int): seq[(string, string)] =
   for (v, t) in StepKinds:
-    if v == kind or ((not held or v in MomentaryKinds) and
-                     (v notin ["if", "match"] or depth < MaxDepth)): result.add (v, t)
+    if v == kind or v notin ["if", "match"] or depth < MaxDepth: result.add (v, t)
 
-proc steps_changed(d, c: JsonNode, fresh = false, was = true, was_momentary = false) =
-  ## After a step changed: a momentary switch's release, and the light, follow
-  ## (`was`: the light followed the first step before). A switch with no light
-  ## keeps none, unless it just got its first step; a light of its own stays;
-  ## one starting with a condition has nothing to follow, so its light stays too.
-  c.sync_release(was_momentary)
+proc steps_changed(d, c: JsonNode, fresh = false, was = true) =
+  ## After a step changed: the light follows (`was`: it followed the first
+  ## step before). A switch with no light keeps none, unless it just got its
+  ## first step; a light of its own stays; one starting with a condition has
+  ## nothing to follow, so its light stays too.
   if c{"on"}{"press"}{0}.conditional: return
   if (c{"light"} != nil and was) or (fresh and c{"light"} == nil): d.auto_light(c)
 
@@ -2590,10 +2589,9 @@ proc edit_steps(at: StepList, f: proc (d, xs: JsonNode)) =
     edit_ctl(at.s, proc (d, c: JsonNode) =
       let had = c.steps(at.evn).len
       let was = d.follows(c)
-      let was_momentary = c.momentary
       f(d, nested(c.steps(at.evn), at.path))
       tidy_steps(c.steps(at.evn))
-      if at.evn == "press": d.steps_changed(c, fresh = had == 0, was = was, was_momentary = was_momentary)
+      if at.evn == "press": d.steps_changed(c, fresh = had == 0, was = was)
       elif at.evn == "release" and c.steps("release").len == 0: c["on"].drop "release")
 
 # --- drag to reorder: gear, groups, pages, and steps (by their grip) ------------------------------
@@ -2714,14 +2712,6 @@ proc order_buttons(i, n: int, move: proc (to: int)): VNode =
     button(class = "btn small", disabled = i >= n - 1):
       text "Later ›"
       proc onclick(ev: Event, v: VNode) = move(i + 1)
-
-proc cycle_chip(at: StepList, k, n: int, gid: string): VNode =
-  buildHtml(span(class = "tchip")):
-    go_link("group", gid)
-    button(class = "x", title = "Take out"):
-      text "×"
-      proc onclick(ev: Event, v: VNode) =
-        edit_steps(at, proc (d, xs: JsonNode) = xs[k]["groups"].elems.delete n)
 
 proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
   ## What a switch's light can follow.
@@ -2890,7 +2880,7 @@ proc value_words(r: JsonNode): string =
   elif r.is_read("option"): "the option " & doc.ref_text(r["option"].get_str, r["part"].get_str) & " holds"
   else: "a value"
 
-proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: bool): VNode =
+proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode =
   let kind = a.step_kind
   let key = owner & ":" & at.evn & at.path_key & ":" & $k
   let prompt = (if at.path.len > 0: "That step" else: "Step " & $(k + 1))
@@ -2904,9 +2894,7 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: b
     if kind == "":
       span(class = "hint"): text "A step the editor doesn't show yet (" & a{"op"}.get_str("?") & ")"
     else:
-      if held and kind notin MomentaryKinds:
-        span(class = "warn-chip", title = "A momentary switch can't undo this when it's let go, so it's left out"): text "!"
-      choice(kind, step_kinds(kind, held, at.path.len), "Step " & $(k + 1), proc (v: string) =
+      choice(kind, step_kinds(kind, at.path.len), "Step " & $(k + 1), proc (v: string) =
         picking = nil
         edit_steps(at, proc (d, xs: JsonNode) =
           xs.elems[k] = new_step(v, xs[k])))
@@ -2919,13 +2907,6 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string, held: b
         part_picker(key, prompt, w_options, mg, mp,
           proc (id: string) = upd(proc (d, x: JsonNode) = d.set_step_target(x, id)),
           proc (v: string) = upd(proc (d, x: JsonNode) = d.set_step_part(x, v)))
-      of "cycle":
-        for n, g in a{"groups"}.get_elems: cycle_chip(at, k, n, g.get_str)
-        button(class = "pickbtn empty" & (if picking != nil and picking.key == key: " active" else: "")):
-          text "+ group"
-          proc onclick(ev: Event, v: VNode) =
-            start_pick(key, "Pick a group to cycle through.", w_group, a.step_targets, true,
-              proc (t, id: string) = upd(proc (d, x: JsonNode) = d.set_step_target(x, id)))
       of "apply", "clear":
         let named = a{"group"} != nil and a["group"].kind == JObject
         choice(if named: "named" else: "fixed", @[("fixed", "a group"), ("named", "the group a list names")],
@@ -3002,13 +2983,12 @@ proc steps_editor(at: StepList, owner: string): VNode =
   let c = if at.root != "": nil else: doc.control(at.s, cur_page())
   let root = if at.root != "": doc.read_doc_steps(at.root) else: c.read_steps(at.evn)
   let xs = read_nested(root, at.path).get_elems
-  let held = c != nil and c.momentary and at.path.len == 0 and at.evn == "press"
   drag_lists.add at
   let list = drag_lists.len - 1
   buildHtml(tdiv):
     tdiv(class = "steps"):
       if xs.len == 0: hint(if at.path.len > 0: "Nothing." else: "Does nothing yet.")
-      for k, a in xs: step_row(at, k, xs.len, list, a, owner, held)
+      for k, a in xs: step_row(at, k, xs.len, list, a, owner)
     tdiv:
       button_to("+ Add a step", proc () =
         edit_steps(at, proc (d, xs: JsonNode) =
@@ -3225,24 +3205,6 @@ proc event_title(d, c: JsonNode, ev: string): string =
   of "doubletap": "When double-tapped"
   else: "When held for " & secs_text(d.held_ms(c, parse_int(ev[5 .. ^1])))
 
-proc undo_button(s: Slot, ev, what: string): VNode =
-  ## "Undo these when let go": writes their undoing into When let go.
-  result = new_vnode(VNodeKind.tdiv)
-  result.add button_to("Undo these when let go", proc () =
-    var skipped = 0
-    var before = 0
-    var after = 0
-    edit_ctl(s, proc (d, c: JsonNode) =
-      before = c{"on"}{"release"}.get_elems.len
-      skipped = d.undo_on_let_go(c, ev, what)
-      after = c{"on"}{"release"}.get_elems.len)
-    let wrote = after - before
-    if wrote == 0: say("Nothing here it can undo.")
-    else:
-      say("Wrote " & $wrote & (if wrote == 1: " step" else: " steps") & " into When let go" &
-          (if skipped > 0: " (" & $skipped & " it can't undo: If, Depending on, lights, timers, cycling)" else: "") &
-          ".", undo), "btn small", "Writes steps into When let go that put back what these change")
-
 proc when_adds(c: JsonNode, knob_hold: bool): seq[(string, string)] =
   result = @[("", "+ When…")]
   if c{"on"}{"release"} == nil: result.add ("release", "When let go")
@@ -3275,8 +3237,6 @@ proc event_block(s: Slot, i: int, c: JsonNode, ev: string): VNode =
     if ev.starts_with("held:") and c{"on"}{"held"}{parse_int(ev[5 .. ^1])}{"ms"} == nil:
       hint("The rig's hold time (Pedal settings).")
     steps_editor(StepList(s: s, evn: ev), "sw" & $i)
-    if ev.starts_with("held:") and c.read_steps(ev).get_elems.len > 0:
-      undo_button(s, ev, "held")
 
 proc flip(s: var seq[string], key: string) =
   let k = s.find(key)
@@ -3416,22 +3376,20 @@ proc switch_panel(i: int): VNode =
       h4: text "States"
       states_editor(s, mode == "momentary", true)
     else:
-      h4: text(if c != nil and c.momentary: "While held" else: "When pressed")
+      h4: text "When pressed"
       steps_editor(ctl_steps(s), "sw" & $i)
-      if c != nil and c.momentary: hint("Letting go undoes them: what it turned on goes off, and the other way round.")
-      elif mode == "toggle" and c.steps_any: undo_button(s, "press", "pressed")
-    let knob_hold = c != nil and not c.momentary and not stated and doc.edit_knobs(c).len > 0
+    let knob_hold = c != nil and not stated and doc.edit_knobs(c).len > 0
     if c != nil and mode != "momentary":
       for ev in c.event_keys:
         if ev != "press": event_block(s, i, c, ev)
-    if c != nil and mode != "momentary" and not c.momentary:
+    if c != nil and mode != "momentary":
       tdiv(class = "adds"):
         choice("", when_adds(c, knob_hold), "Add steps for", proc (v: string) =
           if v == "": return
           edit_ctl(s, proc (d, c: JsonNode) =
             case v
             of "held": d.add_held(c)
-            of "release": c.steps("release").add new_step("toggle")   # (empty, it would read as momentary)
+            of "release": c.steps("release").add new_step("toggle")   # (empty, it would go)
             else: discard c.steps(v)))
       if knob_hold:
         hint("No When held: holding this switch edits its knobs. Untick them under Hold to edit knobs to use it.")
@@ -3463,7 +3421,7 @@ proc switch_panel(i: int): VNode =
     if c != nil and c{"light"} != nil and not stated:
       tdiv: button_to("No light", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
-    if not stated and not c.momentary:
+    if not stated:
       h4: text "Hold to edit knobs"
       if c != nil and c{"on"}{"held"} != nil:
         hint("Holding it does its When held steps, so it doesn't edit knobs.")
@@ -3705,17 +3663,12 @@ proc option_row(id, lid: string, n: int): VNode =
       td(colspan = "5"): part_steps_block(root, "When " & o.name_of(o{"id"}.get_str) & " is chosen")
 
 proc set_option_send(d: JsonNode, gid, lid, how: string) =
-  ## A list picks by program change, by one CC's values, by each option's own CC,
-  ## or sends nothing (its options' `turns_on` do).
+  ## A list picks by program change, by one CC's values, or by each option's
+  ## own CC. (A list that sends nothing is the Pedal's: gear's lists send.)
   let g = d.gear(gid)
   let l = g.list_part(lid)
   let ch = g{"channel"}.get_int(1)
   case how
-  of "none":                                 # it only remembers: what it turns on sends
-    l.drop "send"
-    for o in l.options:
-      o.drop "send"
-      o.drop "value"
   of "own":
     l.drop "send"
     let base = d.free_cc(ch)
@@ -3736,9 +3689,8 @@ proc list_block(id, lid: string, many: bool): VNode =
     if many: part_head(id, lid, "List", true)
     label(class = "field"):
       text "Picks with"
-      let quiet = send == "" and l.options.all_it(it{"send"}.get_elems.len == 0)
-      choice(if quiet: "none" elif send == "": "own" else: send,
-             @[("pc", "Program change"), ("cc", "CC"), ("own", "A CC each"), ("none", "Nothing (only what it turns on)")],
+      choice(if send == "": "own" else: send,
+             @[("pc", "Program change"), ("cc", "CC"), ("own", "A CC each")],
              "Picks with", proc (v: string) = edit(proc (d: JsonNode) = d.set_option_send(id, lid, v)))
       if send == "cc":
         num_in(l["send"]{"cc"}.get_int, "Option CC", proc (v: int) =
@@ -3765,8 +3717,7 @@ proc int_box(v: JsonNode, aria, blank: string, lo, hi: int, commit_to: proc (v: 
       except ValueError: discard, "in num", blank)
 
 proc knob_row(id, kid: string): VNode =
-  ## A knob: its CC (blank: none, so it's a number the pedal only remembers,
-  ## over any range, starting at its least unless it says), range and start.
+  ## A knob: its CC, range and start.
   let g = doc.gear(id)
   let k = g.knob(kid)
   let (lo, hi) = g.knob_range(k)
@@ -3774,10 +3725,9 @@ proc knob_row(id, kid: string): VNode =
   buildHtml(tr):
     td: text_in(k.name_of(""), "Knob name", proc (v: string) =
       upd_part(id, kid, proc (k: JsonNode) = k["name"] = %v))
-    td(class = "n"): int_box(k{"cc"}, "CC (blank: none, a number it only remembers)", "none", 0, 127, proc (v: JsonNode) =
-      upd_part(id, kid, proc (k: JsonNode) =
-        if v == nil: k.drop "cc"
-        else:
+    td(class = "n"): int_box(k{"cc"}, "CC", "", 0, 127, proc (v: JsonNode) =
+      if v != nil:                     # (gear's knobs send: a number only remembered is the Pedal's)
+        upd_part(id, kid, proc (k: JsonNode) =
           k["cc"] = v
           doc.gear(id).set_knob_range(k, k.knob_lo, k.knob_hi)))   # back inside 0..127
     td(class = "s"): int_box(%k.knob_lo, "From", "0", lo, hi, proc (v: JsonNode) =
@@ -3958,6 +3908,9 @@ proc mem_option(id, lid: string, k: int): VNode =
   buildHtml(tdiv(class = "mval")):
     text_in(o.name_of(""), "Option " & $(k + 1), proc (x: string) =
       if x != "": upd_part(id, lid, proc (l: JsonNode) = l["options"][k]["name"] = %x), "in")
+    span(class = "hint"): text "turns on"
+    choice(l.one_at_a_time[k], doc.toggles_to_turn_on(id), "Option " & $(k + 1) & " turns on, one at a time", proc (v: string) =
+      edit(proc (d: JsonNode) = d.set_one_at_a_time(id, lid, k, v)))
     if not has_part_steps(root):
       button(class = "btn small link", title = "Steps that run when something chooses it"):
         text "+ When chosen"
@@ -4176,7 +4129,7 @@ proc gear_panel(id: string): VNode =
             th: text "CC"
             th(title = "The least it sends"): text "From"
             th(title = "The most it sends"): text "To"
-            th(title = "Its value when the pedal starts; blank: not known (a number with no CC: its least)"): text "Starts"
+            th(title = "Its value when the pedal starts; blank: not known"): text "Starts"
             th()
           for k in g.knobs: knob_row(id, k.part_id)
       if g.actions.len > 0:
@@ -4314,9 +4267,9 @@ proc group_panel(id: string): VNode =
       input(`type` = "checkbox", checked = gr{"show"}.get_bool(false)):
         proc onchange(ev: Event, v: VNode) =
           let x = ev.checked_of
-          edit(proc (d: JsonNode) = d.group(id)["show"] = %x)     # off stays off, even in a cycle
+          edit(proc (d: JsonNode) = d.group(id)["show"] = %x)
       text "Show on the pedal when the rig is in it"
-    hint("For groups that are places, like a song’s verse and chorus: the pedal’s status names the one you’re in. Groups you cycle through start with it on.")
+    hint("For groups that are places, like a song’s verse and chorus: the pedal’s status names the one you’re in.")
     h4: text "Used by"
     used_list("group", id)
     if doc.group_ids.len > 1:
@@ -4434,9 +4387,8 @@ proc exp_panel(j: int): VNode =
       h4: text "States"
       states_editor(s, mode == "momentary", false)
     else:
-      h4: text(if c != nil and c.momentary: "While held" else: "When pressed")
+      h4: text "When pressed"
       steps_editor(ctl_steps(s), "exp" & $j)
-      if c != nil and c.momentary: hint("Letting go undoes them: what it turned on goes off, and the other way round.")
 
 proc enc_use_button(u, title, words: string, on: bool): VNode =
   buildHtml(button(class = if on: "on" else: "")):

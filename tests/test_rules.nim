@@ -321,11 +321,31 @@ suite "player":
     let m = pl.take_midi()
     check m.len == 2 and m[0].data2 == 127 and m[1].data2 == 0
 
+suite "gone: turns_on, cycle, lists and knobs that send nothing on gear":
+  test "each is refused, saying what does it now":
+    proc refused(doc: JsonNode): string =
+      try: discard lower(doc)
+      except LowerError as e: return e.msg
+    var d = parse_file(V1EvalDir / "gear-follows.doc.json")
+    d["gear"]["amp"]["lists"][0]["options"][0]["turns_on"] = %*{"gear": "chorus", "part": "on"}
+    check "When chosen" in refused(d)
+    d = %*{"icapn": 1, "gear": {"a": {"channel": 1, "lists": [{"id": "l", "options": [{"id": "x"}, {"id": "y"}]}]}}}
+    check "goes on the Pedal" in refused(d)
+    d = %*{"icapn": 1, "gear": {"a": {"channel": 1, "knobs": [{"id": "k"}]}}}
+    check "goes on the Pedal" in refused(d)
+    d = %*{"icapn": 1, "groups": {"g": {"sets": {}}},
+           "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "cycle", "groups": ["g"]}]}}]}
+    check refused(d) != ""
+    # a toggle with no CC stays (the pedal's CC "disabled"), and so does a list sending a CC each
+    d = %*{"icapn": 1, "gear": {"a": {"channel": 1, "toggles": [{"id": "on"}],
+                                      "lists": [{"id": "l", "options": [{"id": "x", "send": [{"cc": 1}]}, {"id": "y", "send": [{"cc": 2}]}]}]}}}
+    check refused(d) == ""
+
 suite "gear on and off":
   test "a radio's gear may send messages of its own, or have no CC":
     var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
-    doc["gear"]["amp"]["lists"][0]["options"][0]["turns_on"] = %*{"gear": "chorus", "part": "on"}  # sends messages too
-    doc["gear"]["amp"]["lists"][0]["options"][1]["turns_on"] = %*{"gear": "looper", "part": "on"}  # no CC
+    doc["gear"]["amp"]["lists"][0]["options"][0]["do"] = %*[{"op": "turn", "gear": "chorus", "part": "on", "on": true}]  # sends messages too
+    doc["gear"]["amp"]["lists"][0]["options"][1]["do"] = %*[{"op": "turn", "gear": "looper", "part": "on", "on": true}]  # no CC
     let tree = lower(doc)
     check tree["bindings"]["looper.on"]{"bypass"} == nil
     check tree["bindings"]["looper.on"]["send_on"].len == 1
@@ -480,7 +500,7 @@ suite "the status: pages, groups that show, knob names":
                  "display": {"unlit": 25},
                  "gear": {"a": {"channel": 1, "toggles": [{"id": "on", "cc": 20}]},
                           "b": {"channel": 1, "toggles": [{"id": "on", "cc": 21}]},
-                          "m": {"channel": 1, "lists": [{"id": "option", "options": [{"id": "x", "value": 0}, {"id": "y", "value": 1},
+                          "m": {"channel": 1, "lists": [{"id": "option", "send": "pc", "options": [{"id": "x", "value": 0}, {"id": "y", "value": 1},
                                                                    {"id": "z", "value": 2}]}]}},
                  "controls": [
                    {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}, {"op": "toggle", "gear": "b", "part": "on"}]},
@@ -1027,6 +1047,19 @@ suite "documents":
     let (b3, _) = merge($ctl, source_json(sp.source))
     let g3 = b3["controls"][0]["states"][0]["do"][0]["gear"].get_str
     check g3 == "cc_22" and b3["gear"][g3]["name"].get_str == "CC 22"     # no label: after its CC
+
+  test "a switch with its CC disabled on the pedal: a toggle with no CC, and back the same":
+    var doc = rig()
+    doc["controls"].elems.delete 1
+    var ctl = parse_json(split(doc, base_controls()).controls)
+    ctl["switches"][0]["cc_enabled"] = %false                # turned off on the pedal
+    let (back, _) = merge($ctl, nil)
+    let g = back["controls"][0]["states"][0]["do"][0]["gear"].get_str
+    check back["gear"][g]["toggles"][0]{"cc"} == nil
+    let again = parse_json(split(back, ctl).controls)["switches"][0]   # against the pedal's config
+    check not again["cc_enabled"].get_bool and again["send_mode"].get_str == "toggle"
+    check again["cc"] == ctl["switches"][0]["cc"]          # the number it has, kept
+    discard lower(back)                                     # (a toggle with no CC is fine)
 
   test "gear's on/off values, messages and following go to the pedal's own records, and back":
     let doc = parse_file(V1EvalDir / "gear-follows.doc.json")

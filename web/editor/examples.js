@@ -512,15 +512,44 @@ window.ICAPN_EXAMPLES = {
     "index": 9,
     "page": "main",
     "label": "NEXT",
+    "states": [
+     {
+      "id": "verse",
+      "name": "Verse",
+      "do": [
+       {
+        "op": "apply",
+        "group": "verse"
+       }
+      ]
+     },
+     {
+      "id": "bridge",
+      "name": "Bridge",
+      "do": [
+       {
+        "op": "apply",
+        "group": "bridge"
+       }
+      ]
+     },
+     {
+      "id": "solo",
+      "name": "Solo",
+      "do": [
+       {
+        "op": "apply",
+        "group": "solo"
+       }
+      ]
+     }
+    ],
     "on": {
      "press": [
       {
-       "op": "cycle",
-       "groups": [
-        "verse",
-        "bridge",
-        "solo"
-       ]
+       "op": "next",
+       "gear": "pedal",
+       "part": "sw9_main"
       }
      ]
     },
@@ -914,8 +943,54 @@ window.ICAPN_EXAMPLES = {
  "demo-pedal": {
   "icapn": 1,
   "name": "Helix demo",
-  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). One gear, the Helix on ch2: a toggle per block, its amp choice a list, each block's knobs. Colours are palette indices.",
+  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). One gear, the Helix on ch2: a toggle per block, each block's knobs; the amp choice is a list on the Pedal turning one amp block on at a time. Colours are palette indices.",
   "gear": {
+   "pedal": {
+    "lists": [
+     {
+      "id": "amp",
+      "name": "Amp",
+      "options": [
+       {
+        "id": "champ",
+        "name": "Champ",
+        "do": [
+         {
+          "op": "turn",
+          "gear": "helix",
+          "part": "amp_champ",
+          "on": true
+         },
+         {
+          "op": "turn",
+          "gear": "helix",
+          "part": "amp_jcm800",
+          "on": false
+         }
+        ]
+       },
+       {
+        "id": "jcm800",
+        "name": "JCM800",
+        "do": [
+         {
+          "op": "turn",
+          "gear": "helix",
+          "part": "amp_jcm800",
+          "on": true
+         },
+         {
+          "op": "turn",
+          "gear": "helix",
+          "part": "amp_champ",
+          "on": false
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
    "helix": {
     "name": "Helix",
     "channel": 2,
@@ -964,30 +1039,6 @@ window.ICAPN_EXAMPLES = {
       "id": "wah",
       "name": "Wah",
       "cc": 48
-     }
-    ],
-    "lists": [
-     {
-      "id": "amp",
-      "name": "Amp",
-      "options": [
-       {
-        "id": "champ",
-        "name": "Champ",
-        "turns_on": {
-         "gear": "helix",
-         "part": "amp_champ"
-        }
-       },
-       {
-        "id": "jcm800",
-        "name": "JCM800",
-        "turns_on": {
-         "gear": "helix",
-         "part": "amp_jcm800"
-        }
-       }
-      ]
      }
     ],
     "knobs": [
@@ -1113,8 +1164,10 @@ window.ICAPN_EXAMPLES = {
    "clear": {
     "name": "Clean",
     "sets": {
+     "pedal": {
+      "amp": "champ"
+     },
      "helix": {
-      "amp": "champ",
       "reverb": true,
       "tube_screamer": false,
       "delay": false,
@@ -1127,8 +1180,10 @@ window.ICAPN_EXAMPLES = {
    "blue": {
     "name": "Blue",
     "sets": {
+     "pedal": {
+      "amp": "champ"
+     },
      "helix": {
-      "amp": "champ",
       "reverb": true,
       "tube_screamer": true,
       "delay": true,
@@ -1141,8 +1196,10 @@ window.ICAPN_EXAMPLES = {
    "purple": {
     "name": "Purple",
     "sets": {
+     "pedal": {
+      "amp": "jcm800"
+     },
      "helix": {
-      "amp": "jcm800",
       "reverb": false,
       "tube_screamer": true,
       "delay": false,
@@ -1155,8 +1212,10 @@ window.ICAPN_EXAMPLES = {
    "white": {
     "name": "White",
     "sets": {
+     "pedal": {
+      "amp": "jcm800"
+     },
      "helix": {
-      "amp": "jcm800",
       "reverb": false,
       "tube_screamer": false,
       "delay": false,
@@ -1243,7 +1302,7 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "pick",
-       "gear": "helix",
+       "gear": "pedal",
        "part": "amp",
        "option": "champ"
       }
@@ -1253,7 +1312,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "eq": [
        {
-        "option": "helix",
+        "option": "pedal",
         "part": "amp"
        },
        "champ"
@@ -1280,7 +1339,7 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "pick",
-       "gear": "helix",
+       "gear": "pedal",
        "part": "amp",
        "option": "jcm800"
       }
@@ -1290,7 +1349,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "eq": [
        {
-        "option": "helix",
+        "option": "pedal",
         "part": "amp"
        },
        "jcm800"
@@ -1317,16 +1376,54 @@ window.ICAPN_EXAMPLES = {
     "kind": "switch",
     "index": 5,
     "label": "SCN",
+    "states": [
+     {
+      "id": "clear",
+      "name": "Clean",
+      "do": [
+       {
+        "op": "apply",
+        "group": "clear"
+       }
+      ]
+     },
+     {
+      "id": "blue",
+      "name": "Blue",
+      "do": [
+       {
+        "op": "apply",
+        "group": "blue"
+       }
+      ]
+     },
+     {
+      "id": "purple",
+      "name": "Purple",
+      "do": [
+       {
+        "op": "apply",
+        "group": "purple"
+       }
+      ]
+     },
+     {
+      "id": "white",
+      "name": "White",
+      "do": [
+       {
+        "op": "apply",
+        "group": "white"
+       }
+      ]
+     }
+    ],
     "on": {
      "press": [
       {
-       "op": "cycle",
-       "groups": [
-        "clear",
-        "blue",
-        "purple",
-        "white"
-       ]
+       "op": "next",
+       "gear": "pedal",
+       "part": "sw5"
       }
      ]
     },
@@ -1817,28 +1914,47 @@ window.ICAPN_EXAMPLES = {
      }
     ]
    },
-   "amp": {
-    "name": "Amp",
-    "channel": 1,
+   "pedal": {
     "lists": [
      {
-      "id": "option",
+      "id": "amp",
+      "name": "Amp",
       "options": [
        {
         "id": "champ",
         "name": "Champ",
-        "turns_on": {
-         "gear": "champ",
-         "part": "on"
-        }
+        "do": [
+         {
+          "op": "turn",
+          "gear": "champ",
+          "part": "on",
+          "on": true
+         },
+         {
+          "op": "turn",
+          "gear": "plexi",
+          "part": "on",
+          "on": false
+         }
+        ]
        },
        {
         "id": "plexi",
         "name": "Plexi",
-        "turns_on": {
-         "gear": "plexi",
-         "part": "on"
-        }
+        "do": [
+         {
+          "op": "turn",
+          "gear": "plexi",
+          "part": "on",
+          "on": true
+         },
+         {
+          "op": "turn",
+          "gear": "champ",
+          "part": "on",
+          "on": false
+         }
+        ]
        }
       ]
      }
@@ -1879,8 +1995,8 @@ window.ICAPN_EXAMPLES = {
    "verse": {
     "name": "Verse",
     "sets": {
-     "amp": {
-      "option": "champ"
+     "pedal": {
+      "amp": "champ"
      },
      "ts": {
       "on": false
@@ -1894,8 +2010,8 @@ window.ICAPN_EXAMPLES = {
    "chorus": {
     "name": "Chorus",
     "sets": {
-     "amp": {
-      "option": "plexi"
+     "pedal": {
+      "amp": "plexi"
      },
      "ts": {
       "on": true
@@ -1950,14 +2066,34 @@ window.ICAPN_EXAMPLES = {
     "kind": "switch",
     "index": 3,
     "label": "NEXT",
+    "states": [
+     {
+      "id": "verse",
+      "name": "Verse",
+      "do": [
+       {
+        "op": "apply",
+        "group": "verse"
+       }
+      ]
+     },
+     {
+      "id": "chorus",
+      "name": "Chorus",
+      "do": [
+       {
+        "op": "apply",
+        "group": "chorus"
+       }
+      ]
+     }
+    ],
     "on": {
      "press": [
       {
-       "op": "cycle",
-       "groups": [
-        "verse",
-        "chorus"
-       ]
+       "op": "next",
+       "gear": "pedal",
+       "part": "sw3"
       }
      ]
     },

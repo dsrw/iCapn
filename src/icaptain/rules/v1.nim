@@ -129,8 +129,7 @@ proc sends(g: JsonNode, ms: JsonNode): seq[JsonNode] =
   for m in ms.get_elems: result.add %*{"op": "send", "midi": message(g, m)}
 
 proc option_sends(g, list, o: JsonNode): seq[JsonNode] =
-  ## What choosing an option sends itself (`option_steps` adds the toggles
-  ## options turn on).
+  ## What choosing an option sends itself (`option_steps` adds its steps).
   let how = list{"send"}
   if o{"value"} != nil and how != nil:
     let ch = g{"channel"}.get_int(1)
@@ -326,16 +325,8 @@ proc step_option(l: var Lowering, gid, lid: string, by: int, where: string): seq
 
 proc option_steps(l: var Lowering, gid: string, list, o: JsonNode): seq[JsonNode] =
   ## What choosing option `o` does, however it's chosen (its chosen steps,
-  ## stored once with the list's memory): the toggle it turns on on and
-  ## every other option's off, then what it sends.
+  ## stored once with the list's memory): what it sends, then its steps.
   let g = l.gear[gid]
-  for x in list.options:
-    let t = x{"turns_on"}
-    if t == nil: continue
-    let where = "gear '" & gid & "': option '" & x{"id"}.get_str & "' turns on"
-    let (tg, _, tp) = l.part_of(t, "gear", Toggles, where)
-    if l.gear[tg].is_memory: fail("gear '" & gid & "': an option turns on the Pedal's yes/no; it turns gear on")
-    result.add l.turn(tg, tp.part_id, %(x == o))
   result.add option_sends(g, list, o)
   if o{"do"} != nil:
     l.place = "gear '" & gid & "': option '" & o{"id"}.get_str & "' when chosen"
@@ -378,7 +369,7 @@ proc apply_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
   ## drift from what the pedal remembers). The Pedal's parts are set.
   if id notin l.groups: fail(where & ": no group '" & id & "'")
   for gid, s in l.groups[id]{"sets"}.get_fields:
-    # lists first: an option's turns_on settles before the group's own on/offs
+    # lists first: an option's steps settle before the group's own on/offs
     for pass in [Lists, Toggles, Knobs, Actions]:
       for pid, v in s.get_fields:
         let (_, p, kind) = l.group_setting(id, gid, pid)
@@ -448,19 +439,6 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
         result.add %*{"op": "match", "value": {"get": list_state(gid, li.part_id)}, "cases": cases}
     elif op == "apply": result.add l.apply_group(gr.get_str, where)
     else: result.add l.clear_group(gr.get_str, where)
-  of "cycle":
-    if a{"groups"} == nil: fail(where & ": cycle needs groups (a list's next option is `next`)")
-    # Apply the next group in the list; 0 = none applied yet.
-    let gs = a["groups"].get_elems
-    if gs.len == 0: return
-    let s = l.hidden_state("cycle", %*{"type": "int", "min": 0, "max": gs.len, "default": 0})
-    var cases = new_jobject()
-    for k in 0 .. gs.len:
-      let nxt = k mod gs.len                       # index of the group to apply now
-      var body = @[%*{"op": "set", "target": s, "value": nxt + 1}]
-      body.add l.apply_group(gs[nxt].get_str, where)
-      cases[$k] = %body
-    result.add %*{"op": "match", "value": {"get": s}, "cases": cases}
   of "if":
     var x = %*{"op": "if", "cond": l.lower_expr(a["cond"]), "then": l.lower_actions(a["then"])}
     if a{"else"} != nil: x["else"] = l.lower_actions(a["else"])
@@ -793,7 +771,7 @@ proc check_pedal(g: JsonNode) =
   for li in g.parts(Lists):
     if li{"send"} != nil: fail(P & ": its list '" & li.part_id & "' sends nothing")
     for o in li.options:
-      for k in ["value", "send", "turns_on"]:
+      for k in ["value", "send"]:
         if o{k} != nil: fail(P & ": its list '" & li.part_id & "' has options with no " & k)
   for k in g.parts(Knobs):
     if k{"cc"} != nil or k{"channel"} != nil: fail(P & ": its number '" & k.part_id & "' has no CC")
@@ -846,6 +824,9 @@ proc lower_gear(l: var Lowering) =
       let lid = li.part_id
       let ids = li.option_ids
       if ids.len == 0: fail("gear '" & gid & "': list '" & lid & "' has no options")
+      for o in li.options:
+        if o{"turns_on"} != nil:
+          fail("gear '" & gid & "': option '" & o{"id"}.get_str & "' has `turns_on`, which is gone: its When chosen steps (`do`) turn gear on and off")
       var opts: HashSet[string]
       for id in ids:
         if id in opts: fail("gear '" & gid & "': option '" & id & "' twice in '" & lid & "'")
@@ -853,12 +834,16 @@ proc lower_gear(l: var Lowering) =
       let def = li{"start"}.get_str(ids[0])
       if def notin ids: fail("gear '" & gid & "': '" & lid & "' starts on '" & def & "', which isn't one of its options")
       let how = li{"send"}
+      if not memory and how == nil and li.options.all_it(it{"send"}.get_elems.len == 0):
+        fail("gear '" & gid & "': list '" & lid & "' sends nothing: a list the rig only remembers goes on the Pedal")
       if how != nil and how.kind == JString and how.get_str == "pc": inc pcs
       if pcs > 1 and g{"follows"}.get_bool(false):
         fail("gear '" & gid & "' follows, and two of its lists are program changes: it can't tell them apart")
       l.states.add %*{"id": memory_name(gid, lid), "type": "enum", "values": ids, "default": def}
     for k in g.parts(Knobs):
       let kid = k.part_id
+      if not memory and k{"cc"} == nil:
+        fail("gear '" & gid & "': knob '" & kid & "' has no CC: a number the rig only remembers goes on the Pedal")
       let (lo, hi) = (k.knob_lo, k.knob_hi)
       let number = g.is_number(k)
       let (wlo, whi) = if number: (MemoryLo, MemoryHi) else: (KnobLo, KnobHi)

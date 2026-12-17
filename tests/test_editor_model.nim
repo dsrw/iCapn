@@ -18,6 +18,14 @@ const Root = current_source_path.parent_dir.parent_dir
 
 proc example(name: string): JsonNode = parse_file(Root / "dsl/examples" / name & ".json")
 
+proc bare_pedal(d: JsonNode): JsonNode =
+  ## An example with nothing of the Pedal's own (snapshot-groups' amp list
+  ## and what sets it), for tests of the Pedal's parts.
+  result = d
+  result["gear"].delete PedalId
+  for _, g in result{"groups"}.get_fields:
+    if g{"sets"}{PedalId} != nil: g["sets"].delete PedalId
+
 template uploads(d: JsonNode) =
   let up = pedal_upload(d)
   check up.error == ""
@@ -42,25 +50,26 @@ suite "examples":
     check d.control(sw(10), "fx")["label"].get_str == "PAGE"
 
 suite "gear":
-  test "an option can turn on its own gear's toggles, listed first (the demo's amp list)":
+  test "an option can turn on gear's toggles one at a time, its own listed first (the demo's amp list)":
     let d = example("demo-pedal")
     let ch = d.toggles_to_turn_on("helix")
     check ch[0][0] == ""
     check ch[1][0] == "helix/reverb"
-    for o in d.gear("helix").list_part("amp").options:
-      let t = o["turns_on"]
-      check ch.any_it(it[0] == t["gear"].get_str & "/" & t["part"].get_str)
+    let l = d.gear(PedalId).list_part("amp")
+    check l.one_at_a_time == @["helix/amp_champ", "helix/amp_jcm800"]
+    for t in l.one_at_a_time: check d.toggles_to_turn_on(PedalId).any_it(it[0] == t)
     check d.toggles_to_turn_on("new_gear").any_it(it[0].starts_with("helix/"))
 
-  test "a list that sends nothing flips its own gear's toggles: one switch, one drive or the other":
+  test "a switch's states flip gear's toggles one at a time: one switch, one drive or the other":
     var d = new_doc()
     d["gear"]["thu"] = %*{"name": "TH-U", "channel": 1,
-      "toggles": [{"id": "ts", "name": "Tube Screamer", "cc": 20}, {"id": "muff", "name": "Big Muff", "cc": 21}],
-      "lists": [{"id": "drive", "name": "Drive", "options": [
-        {"id": "ts", "name": "TS", "turns_on": {"gear": "thu", "part": "ts"}},
-        {"id": "muff", "name": "Muff", "turns_on": {"gear": "thu", "part": "muff"}}]}]}
+      "toggles": [{"id": "ts", "name": "Tube Screamer", "cc": 20}, {"id": "muff", "name": "Big Muff", "cc": 21}]}
     let c = d.ensure_control(sw(1))
-    c.steps.add %*{"op": "next", "gear": "thu", "part": "drive"}
+    d.to_states(c, false)
+    d.set_one_at_a_time(PedalId, "sw1", 0, "thu/ts")
+    d.set_one_at_a_time(PedalId, "sw1", 1, "thu/muff")
+    check c["states"][0]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true},
+                                     {"op": "turn", "gear": "thu", "part": "muff", "on": false}]
     check d.problems.len == 0
     let up = pedal_upload(d)
     check up.error == ""
@@ -366,11 +375,13 @@ suite "groups":
     d.toggle_member(gid, "amp")
     check d.group(gid)["sets"]{"amp"} == nil
 
-  test "deleting a group unhooks the steps that apply or cycle it":
+  test "deleting a group unhooks the steps that apply it, and a state naming it names none":
     var d = example("band-rig")
+    d.control(sw(9), "main")["states"][0]["group"] = %"bridge"
     d.delete_group("bridge")
     check d.control(sw(7), "main")["on"]["press"][0] == %*{"op": "apply"}
-    check d.control(sw(9), "main")["on"]["press"][0]["groups"] == %*["verse", "solo"]
+    check d.control(sw(9), "main")["states"][1]["do"][0] == %*{"op": "apply"}
+    check d.control(sw(9), "main")["states"][0]{"group"} == nil
     uploads(d)
 
 suite "pages":
@@ -432,35 +443,29 @@ suite "pages":
     check d.control(sw(1), "main") != nil and d.control(sw(1), id) == nil
 
 suite "toggle and momentary":
-  test "momentary undoes its steps when let go, and the pedal can run it itself":
+  test "momentary is two states, pressed and let go, and the pedal can run it itself":
     var d = example("snapshot-groups")
     d["gear"]["boost"] = %*{"name": "Boost", "channel": 1, "toggles": [{"id": "on", "cc": 60, "on": 127, "off": 0}]}
     let c = d.ensure_control(sw(5))
     c.steps.add %*{"op": "turn", "gear": "boost", "part": "on", "on": true}
-    c.set_momentary(true)
-    check c["on"]["release"] == %*[{"op": "turn", "gear": "boost", "part": "on", "on": false}]
-    c.steps.add %*{"op": "toggle", "gear": "delay", "part": "on"}
-    c.sync_release
-    check c["on"]["release"] == %*[{"op": "toggle", "gear": "delay", "part": "on"}, {"op": "turn", "gear": "boost", "part": "on", "on": false}]
-    check c.release_follows
+    d.to_states(c, true)
+    check c.states_mode == "momentary"
+    check c["on"]["press"] == %*[{"op": "pick", "gear": "pedal", "part": "sw5", "option": "on"}]
+    check c["on"]["release"] == %*[{"op": "pick", "gear": "pedal", "part": "sw5", "option": "off"}]
+    check c["states"][0]["do"] == %*[{"op": "turn", "gear": "boost", "part": "on", "on": false}]
     uploads(d)
-    c["on"]["press"].elems.set_len(1)
-    c.sync_release
     let up = pedal_upload(d)
     check up.error == "" and "switch 5" notin up.advanced.join(" ")
-    c.set_momentary(false)
-    check not c.momentary and c["on"]{"release"} == nil
+    d.from_states(c)
+    check c{"states"} == nil and c["on"]{"release"} == nil and
+          c["on"]["press"] == %*[{"op": "toggle", "gear": "boost", "part": "on"}]
 
-  test "momentary leaves out steps it can't undo, and has no hold to edit":
+  test "a switch with states has no hold to edit":
     var d = example("band-rig")
     let c = d.control(sw(1), "main")          # Drive, with knobs to edit
     check d.edit_knobs(c).len > 0
-    c.steps.add %*{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}
-    c.set_momentary(true)
-    check problems(d).any_it("let go" in it.text)
-    let p = playable(d)
-    let pc = p.control(sw(1), "main")
-    check pc["on"]["press"].len == 1 and pc{"edit_knobs"} == nil
+    d.to_states(c, true)
+    check playable(d).control(sw(1), "main"){"edit_knobs"} == nil
     uploads(d)
 
   test "an expression jack: several knobs, or a momentary switch":
@@ -471,7 +476,7 @@ suite "toggle and momentary":
     uploads(d)
     e.drop "on"
     e.steps.add %*{"op": "turn", "gear": "boost", "part": "on", "on": true}
-    e.set_momentary(true)
+    d.to_states(e, true)
     uploads(d)
 
 suite "labels":
@@ -610,24 +615,6 @@ suite "start steps":
     d["start"] = %*[{"op": "toggle"}, {"op": "turn", "gear": "reverb", "part": "on", "on": true}]
     uploads(d)
     check playable(d)["start"].len == 1
-
-suite "groups that show":
-  test "a group added to a cycle shows on the pedal; one that's applied doesn't":
-    var d = new_doc()
-    d["gear"]["fx"] = %*{"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}
-    d["groups"]["a"] = %*{"name": "A", "sets": {"fx": {"on": true}}}
-    d["groups"]["b"] = %*{"name": "B", "sets": {"fx": {"on": false}}}
-    var apply = %*{"op": "apply"}
-    d.set_step_target(apply, "b")
-    check d.group("b"){"show"} == nil
-    var cyc = %*{"op": "cycle", "groups": []}
-    d.set_step_target(cyc, "a")
-    check d.group("a")["show"].get_bool
-    d.group("a")["show"] = %false                # turned off by hand stays off
-    d.set_step_target(cyc, "a")
-    check not d.group("a")["show"].get_bool
-    d.ensure_control(Slot(kind: "switch", index: 1))["on"] = %*{"press": [cyc]}
-    uploads(d)
 
 suite "rigs":
   test "a rig has an id of its own; a new rig's name doesn't repeat another's":
@@ -810,7 +797,7 @@ suite "the Pedal, the rig's events, and patterns":
     rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
 
   test "the Pedal's own parts (memories): three kinds, steps on them as on gear, and they run":
-    var d = example("snapshot-groups")
+    var d = example("snapshot-groups").bare_pedal
     let mem = PedalId
     check d{"gear"}{mem} == nil and d.gear(mem) != nil and d.gear(mem)["name"].get_str == "Pedal"
     let armed = d.add_capability(mem, w_onoff)
@@ -868,7 +855,7 @@ suite "the Pedal, the rig's events, and patterns":
     check d{"gear"}{mem} == nil and d.gear(mem) != nil
 
   test "the Pedal's own parts in conditions, Depending on, lights and groups":
-    var d = example("snapshot-groups")
+    var d = example("snapshot-groups").bare_pedal
     let mem = PedalId
     let scene = d.add_capability(mem, w_options)
     let armed = d.add_capability(mem, w_onoff)
@@ -925,11 +912,12 @@ suite "the Pedal, the rig's events, and patterns":
 
 
   test "the Pedal: always there, first, never deleted; its built-in parts, the page only when paged":
-    var d = example("snapshot-groups")
+    var d = example("snapshot-groups").bare_pedal
     check d.gear_ids[0] == PedalId and PedalId notin d.own_gear_ids
     let g = d.gear(PedalId)
     check g.is_memory and g.toggles.map_it(it.part_id) == @["power", "has_battery"]
-    check g.lists.len == 0 and g.knobs.map_it(it.part_id) == @["brightness", "battery"]
+    check g.lists.map_it(it.part_id) == @["sw3"] and g.lists[0].is_states       # (switch 3's states)
+    check g.knobs.map_it(it.part_id) == @["brightness", "battery"]
     check g.toggles.all_it(it.is_read_only) and g.knob("battery").is_read_only and not g.knob("brightness").is_read_only
     check g.knob("brightness").knob_lo == 0 and g.knob("brightness").knob_hi == 100
     check not g.can_use(w_onoff, pu_set) and g.can_use(w_onoff, pu_read) and g.can_use(w_knob, pu_set)
@@ -1073,79 +1061,18 @@ suite "the Pedal, the rig's events, and patterns":
     c.steps("held:1").add %*{"op": "toggle"}                    # unfinished
     c.steps("release").add %*{"op": "turn", "gear": "boost", "part": "on", "on": false}
     check c.event_keys == @["press", "release", "doubletap", "held:0", "held:1"]
-    check not c.momentary
     check d.default_edit_knobs(c).len == 0                     # holding does its steps instead
     check d.problems.any_it(it.text == "When held for 1.5 s, step 1 has no gear picked.")
     let p = playable(d).control(sw(2), "main")
     check p["on"]["held"].len == 1 and p{"edit_knobs"} == nil and p["on"]["doubletap"].len == 1
     uploads(d)
-    # editing the press steps leaves its own let-go steps alone
-    let press_before = c["on"]["press"].copy
-    c.sync_release(c.momentary)
-    check c["on"]["release"] == %*[{"op": "turn", "gear": "boost", "part": "on", "on": false}]
-    check c["on"]["press"] == press_before
-
-  test "Undo these when let go: ordinary steps, the Pedal's memories for what can't just flip":
-    var d = example("band-rig")
-    let c = d.control(sw(3), "main")
-    c["on"] = %*{"press": [{"op": "turn", "gear": "boost", "part": "on", "on": true},
-                           {"op": "pick", "gear": "amp", "part": "option", "option": d.gear("amp").lists[0].options[1]["id"]},
-                           {"op": "knob", "gear": "drive", "part": d.gear("drive").knobs[0]["id"], "value": 100},
-                           {"op": "trigger", "gear": "daw", "part": d.gear("daw").actions[0]["id"]},
-                           {"op": "if", "cond": {"on": "boost", "part": "on"}, "then": []}]}
-    let n_gear = d.gear_ids.len
-    let skipped = d.undo_on_let_go(c, "press", "pressed")
-    check skipped == 1                                            # the If
-    check d.gear_ids.len == n_gear                                # kept on the Pedal
-    let kept = d["gear"]["pedal"]
-    check kept.lists.len == 1 and kept.knobs.len == 1                # amp's option, drive's knob
-    check kept.lists[0]["name"].get_str == "Amp before pressed" and kept.knobs[0]["name"].get_str == "Drive Gain before pressed"
-    check kept.knobs[0]["min"].get_int == -1                       # not sent yet: nothing to put back
-    let rel = c["on"]["release"]
-    check rel[0]["op"].get_str == "if" and rel[0]["then"][0]["op"].get_str == "knob"   # knob put back, last first
-    check rel[1]["op"].get_str == "pick" and rel[1]["option"] == %*{"option": "pedal", "part": kept.lists[0].part_id}
-    check rel[2] == %*{"op": "turn", "gear": "boost", "part": "on", "on": false}
-    let pr = c["on"]["press"]
-    check pr[1]["op"].get_str == "pick" and pr[1]["option"] == %*{"option": "amp", "part": "option"}   # kept just before
-    check d.problems.len == 0
-    var rt = run(d)
-    let amp_was = rt.mems["amp.option"]
-    rt.press(3)
-    check rt.mems["boost.on"] == 1 and rt.mems["amp.option"] == 1
-    rt.release(3)
-    check rt.mems["boost.on"] == 0 and rt.mems["amp.option"] == amp_was
-    # a held list's are undone only if it got that far
-    var e = example("snapshot-groups")
-    let h = e.ensure_control(sw(6))
-    e.add_held(h)
-    h.steps("held:0").add %*{"op": "turn", "gear": "delay", "part": "on", "on": true}
-    discard e.undo_on_let_go(h, "held:0", "held")
-    check h["on"]["release"] == %*[{"op": "if", "cond": {"held": true}, "then": [{"op": "turn", "gear": "delay", "part": "on", "on": false}]}]
-    var r2 = run(e)
-    r2.press(6, 1000)
-    r2.advance_to(1600)
-    check r2.mems["delay.on"] == 1
-    r2.release(6, 1700)
-    check r2.mems["delay.on"] == 0
-    # a group: each thing it sets kept and put back
-    var g = example("snapshot-groups")
-    let gs = g.ensure_control(sw(7))
-    gs.steps.add %*{"op": "apply", "group": "chorus"}
-    discard g.undo_on_let_go(gs, "press", "pressed")
-    check gs["on"]["release"].len == 3 and g.problems.len == 0
-    var r3 = run(g)
-    let before = r3.mems
-    r3.press(7)
-    check r3.mems != before
-    r3.release(7)
-    for k in ["amp.option", "ts.on", "delay.on"]: check r3.mems[k] == before[k]
 
   test "Tap or hold: toggle on press, back on let go if held":
     var d = example("snapshot-groups")
     let c = d.ensure_control(sw(6))
     check not d.tap_or_hold(c)                                     # nothing to turn on and off yet
     c.steps.add %*{"op": "turn", "gear": "reverb", "part": "on", "on": true}
-    check d.tap_or_hold(c) and c.is_tap_or_hold and not c.momentary
+    check d.tap_or_hold(c) and c.is_tap_or_hold
     check c["on"]["press"] == %*[{"op": "toggle", "gear": "reverb", "part": "on"}]
     check c["on"]["release"] == %*[{"op": "if", "cond": {"held": true}, "then": [{"op": "toggle", "gear": "reverb", "part": "on"}]}]
     var rt = run(d)
@@ -1158,11 +1085,9 @@ suite "the Pedal, the rig's events, and patterns":
     rt.press(6, 3000)
     rt.release(6, 3100)                                            # a tap: off
     check rt.mems["reverb.on"] == 0
-    c.set_momentary(false)
-    check c["on"]{"release"} == nil
 
   test "what's gone: parts, options and timers deleted leave steps to pick again":
-    var d = example("snapshot-groups")
+    var d = example("snapshot-groups").bare_pedal
     let mem = PedalId
     let scene = d.add_capability(mem, w_options)
     let t = d.add_timer()
@@ -1233,22 +1158,7 @@ suite "the Pedal, the rig's events, and patterns":
     d.doc_steps("power_changed").add %*{"op": "start", "timer": ""}
     check d.problems.any_it(it.text == "When the power changes, step 2 has no timer picked." and it.what == "power_changed")
     check playable(d)["power_changed"].len == 1
-    # Undo these when let go: the brightness kept in a memory, put back
-    let c = d.ensure_control(sw(6))
-    c["on"] = %*{"press": [{"op": "knob", "gear": "pedal", "part": "brightness", "value": 30}]}
-    check d.undo_on_let_go(c, "press", "pressed") == 0
-    check c["on"]["release"][0]["op"].get_str == "knob" and c["on"]["release"][0]["part"].get_str == "brightness"
-    check c["on"]["press"][0]["value"] == %*{"knob": "pedal", "part": "brightness"}     # kept just before
-    check d.gear(PedalId).knob(c["on"]["press"][0]["part"].get_str)["name"].get_str == "The brightness before pressed"
-    # and the page, on a rig with pages
-    var e = example("band-rig")
-    let s = e.control(sw(3), "main")
-    s["on"] = %*{"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "keys"}]}
-    check e.undo_on_let_go(s, "press", "pressed") == 0
-    check s["on"]["release"][0]["op"].get_str == "pick" and s["on"]["release"][0]["part"].get_str == "page"
-    check s["on"]["press"][0]["option"] == %*{"option": "pedal", "part": "page"}
     uploads(d)
-    uploads(e)
 
 suite "MIDI learn: the list a rig carries (rules/learn_table)":
   proc gear_doc(gear: JsonNode): JsonNode =

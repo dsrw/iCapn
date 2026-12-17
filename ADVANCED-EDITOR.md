@@ -189,10 +189,9 @@ the thing, to what uses it. **Built** (`app/lines.nim` draws, `links` in
 plain steps, not from features of their own. A convenience only writes
 ordinary steps, which can then be seen and edited like any others.
 
-- **A switch's lists.** "When pressed" (or "While held" when it's momentary)
-  comes first. Below it, "+ When…" adds these, each in a box with its own ✕:
-  - **When let go** (`on.release`). A switch is momentary when that list is
-    exactly its press steps undone.
+- **A switch's lists.** "When pressed" comes first. Below it, "+ When…" adds
+  these, each in a box with its own ✕:
+  - **When let go** (`on.release`). (Momentary is two states now, below.)
   - **When held for N s** (`on.held: [{ms?, do}]`). A switch can have several.
     The first uses the rig's hold time (no `ms`), and each new one is a second
     later than the last.
@@ -201,20 +200,15 @@ ordinary steps, which can then be seen and edited like any others.
 
   When held isn't offered while holding the switch edits its knobs, and the
   panel says why. A switch with When held steps edits no knobs by default.
-- **Modes:** Toggle, Momentary and **Tap or hold**. Tap or hold is a pattern,
-  not a mode of its own. It writes When pressed: turn on and off; When let go:
+- **Modes:** Steps, States, Momentary and **Tap or hold** (2026-12-17; Toggle
+  and Momentary were modes of their own before, Momentary writing its press
+  steps undone into When let go). Tap or hold is a pattern, not a mode of its own. It writes When pressed: turn on and off; When let go:
   if it's been held at least the hold time, turn on and off again. The pattern
   shows as selected while the switch's steps are exactly that.
-- **Undo these when let go** sits under When pressed and under each When held
-  list. It writes reverse steps into When let go, last first:
-  - turning on and off flip back;
-  - an option, a knob, the page or a group's settings are kept just before
-    the step in a part of the Pedal (made and named for it, e.g.
-    "Amp before pressed"), then put back;
-  - for a When held list, the undo steps go inside "if it's been held at
-    least N".
-  - If, Depending on, lights and timers are left out. A notice says how many
-    steps were written and how many were left out.
+- **Undo these when let go** (writing a list's steps undone into When let go,
+  keeping what they changed in parts of the Pedal) is gone (2026-12-17): it
+  wrote steps nobody would write by hand, and a switch's states, momentary or
+  not, do the common case (pressed one way, let go back) plainly.
 - **Steps:**
   - "Pick an option";
   - "Set a knob or number" sets from a number, "step by ±n", another knob or
@@ -292,8 +286,10 @@ toggle that uses any of it. "Open all" opens a kind's rows. Knobs were
 already a row each. A chip that can't show every part (+3, +19) has ▸: opened,
 it takes the gear's row, every part in columns (each toggle's light and name,
 each list's choice, each knob's name and value), live; ▾ closes it.
-Which are open is kept per rig in the browser. A knob with no CC is a number
-on any gear (any range, always known); a blank CC makes one. Gear has no
+Which are open is kept per rig in the browser. Gear's knobs have a CC and
+its lists send (a list's "Picks with": Program change, CC, or A CC each); a
+number or a list the rig only remembers is the Pedal's (2026-12-17: "Nothing
+(only what it turns on)" and a blank knob CC are gone). Gear has no
 "Sends to": everything goes everywhere (FIRMWARE-CHANGES 42).
 **Built (2026-12-17): When chosen, and a toggle's own steps.** Steps belong
 to the value they give, not only to the press that gives it:
@@ -303,7 +299,8 @@ to the value they give, not only to the press that gives it:
   control or rig event, a group; again when it's already chosen. Not when
   the pedal only remembers it: the gear reporting its own change, power-on,
   "Pick… without sending".
-- **"Turns on", one at a time:** a list's column, each option a toggle. It
+- **"Turns on", one at a time:** a list's column (on the Pedal's lists, beside
+  each option), each option a toggle. It
   writes When chosen steps, first in each option's: turn its own on, every
   other option's off; its other steps stay. Taking a toggle out of the
   column takes its turn steps out of every option.

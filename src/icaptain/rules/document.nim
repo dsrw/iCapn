@@ -68,7 +68,7 @@ proc part_key(g, p: string): string = g & "/" & p
 
 proc count_refs(n: JsonNode, gear: JsonNode, into: var CountTable[string]) =
   ## Every mention of a gear's part: steps ({"gear": g, "part": p}), reads
-  ## ({"on": g, "part": p} …), lights, a group's settings, `turns_on`, each
+  ## ({"on": g, "part": p} …), lights, a group's settings, each
   ## counted as "g/p". A whole gear (a snapshot's) counts for every part.
   if n == nil: return
   case n.kind
@@ -96,7 +96,7 @@ proc count_refs(n: JsonNode, gear: JsonNode, into: var CountTable[string]) =
 
 proc refs_outside(doc, ct: JsonNode): CountTable[string] =
   ## Mentions of each gear's parts anywhere in the document but this control
-  ## (and the gear itself, but for an option turning a toggle on).
+  ## (and the gear itself, but for its options' and toggles' own steps).
   let gear = doc{"gear"}
   if gear == nil: return
   for k, v in doc.pairs:
@@ -104,8 +104,6 @@ proc refs_outside(doc, ct: JsonNode): CountTable[string] =
       for _, g in v.pairs:
         for li in g.parts(Lists):
           for o in li.options:
-            let t = o{"turns_on"}
-            if t != nil and gear{t{"gear"}.get_str} != nil: result.inc part_key(t["gear"].get_str, t{"part"}.get_str)
             count_refs(o{"do"}, gear, result)               # its When chosen steps
         for t in g.parts(Toggles):
           for key in ["do_on", "do_off"]: count_refs(t{key}, gear, result)

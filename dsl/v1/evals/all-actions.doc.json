@@ -5,15 +5,22 @@
     "drive": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 20}]},
     "amp_a": {"name": "Amp A", "channel": 8, "toggles": [{"id": "on", "cc": 31}]},
     "amp_b": {"name": "Amp B", "channel": 8, "toggles": [{"id": "on", "cc": 32}]},
-    "amp": {
-      "name": "Amp",
-      "channel": 8,
+    "pedal": {
       "lists": [
         {
-          "id": "option",
+          "id": "amp",
+          "name": "Amp",
           "options": [
-            {"id": "a", "name": "A", "turns_on": {"gear": "amp_a", "part": "on"}},
-            {"id": "b", "name": "B", "turns_on": {"gear": "amp_b", "part": "on"}}
+            {
+              "id": "a",
+              "name": "A",
+              "do": [{"op": "turn", "gear": "amp_a", "part": "on", "on": true}, {"op": "turn", "gear": "amp_b", "part": "on", "on": false}]
+            },
+            {
+              "id": "b",
+              "name": "B",
+              "do": [{"op": "turn", "gear": "amp_b", "part": "on", "on": true}, {"op": "turn", "gear": "amp_a", "part": "on", "on": false}]
+            }
           ]
         }
       ]
@@ -46,8 +53,8 @@
     }
   },
   "groups": {
-    "verse": {"sets": {"drive": {"on": false}, "amp": {"option": "a"}, "delay": {"on": true, "mix": 40}}},
-    "solo": {"sets": {"drive": {"on": true}, "amp": {"option": "b"}, "preset": {"option": "lead"}}}
+    "verse": {"sets": {"drive": {"on": false}, "pedal": {"amp": "a"}, "delay": {"on": true, "mix": 40}}},
+    "solo": {"sets": {"drive": {"on": true}, "pedal": {"amp": "b"}, "preset": {"option": "lead"}}}
   },
   "controls": [
     {
@@ -60,8 +67,8 @@
     {
       "kind": "switch",
       "index": 2,
-      "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "b"}]},
-      "light": {"when": {"eq": [{"option": "amp", "part": "option"}, "b"]}, "colour": 4, "unlit": "off"}
+      "on": {"press": [{"op": "pick", "gear": "pedal", "part": "amp", "option": "b"}]},
+      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "b"]}, "colour": 4, "unlit": "off"}
     },
     {
       "kind": "switch",
@@ -72,7 +79,11 @@
     {
       "kind": "switch",
       "index": 4,
-      "on": {"press": [{"op": "cycle", "groups": ["verse", "solo"]}]},
+      "states": [
+        {"id": "verse", "name": "Verse", "do": [{"op": "apply", "group": "verse"}]},
+        {"id": "solo", "name": "Solo", "do": [{"op": "apply", "group": "solo"}]}
+      ],
+      "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw4"}]},
       "light": {"when": {"or": [{"group": "verse"}, {"group": "solo"}]}, "colour": 2, "unlit": "off"}
     },
     {

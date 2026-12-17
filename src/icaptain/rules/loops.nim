@@ -6,7 +6,7 @@
 ##
 ## Each value a part can be given is a node: a list's option ("amp/option=lead"),
 ## a toggle on or off ("drive/on=on"). A node's edges are what its own steps
-## (and an option's `turns_on`) give a value to. Branches of If and Depending
+## give a value to. Branches of If and Depending
 ## steps all count (a loop a condition happens to stop is still refused);
 ## steps after a delay (`after`, timers) don't, since they run on their own
 ## later, not inside the steps that started them.
@@ -80,8 +80,6 @@ proc step_nodes*(doc: JsonNode, steps: JsonNode, into: var seq[Node]) =
       let gr = a{"group"}
       let ids = if gr != nil and gr.kind == JString: @[gr.get_str] else: doc.named_groups(gr)
       for id in ids: doc.group_nodes(id, a["op"].get_str == "clear", into)
-    of "cycle":
-      for id in a{"groups"}.get_elems: doc.group_nodes(id.get_str, false, into)
     of "if":
       doc.step_nodes(a{"then"}, into)
       doc.step_nodes(a{"else"}, into)
@@ -104,15 +102,6 @@ proc own_steps*(doc: JsonNode, n: Node): JsonNode =
   else: nil
 
 proc edges(doc: JsonNode, n: Node): seq[Node] =
-  let g = doc.gear_of(n.gear)
-  if g.part_kind(n.part) == Lists:
-    # an option turning a toggle on turns every other option's off
-    let l = g.find_in(Lists, n.part)
-    for o in l.options:
-      let t = o{"turns_on"}
-      if t != nil:
-        result.add Node(gear: t{"gear"}.get_str, part: t{"part"}.get_str,
-                        value: (if o{"id"}.get_str == n.value: "on" else: "off"))
   doc.step_nodes(doc.own_steps(n), result)
 
 proc node_name*(doc: JsonNode, n: Node): string =
@@ -136,7 +125,7 @@ proc find_loop*(doc: JsonNode): seq[Node] =
     let g = doc{"gear"}{gid}
     for l in g.parts(Lists):
       for o in l.options:
-        if o{"do"}.get_elems.len > 0 or o{"turns_on"} != nil:
+        if o{"do"}.get_elems.len > 0:
           starts.add Node(gear: gid, part: l.part_id, value: o{"id"}.get_str)
     for t in g.parts(Toggles):
       for (k, v) in [("do_on", "on"), ("do_off", "off")]:

@@ -127,7 +127,7 @@ name and needs none.
   `send_off` when it turns off (`{"id": "on", "cc": 23, "send_on": [{"pc": 4}],
   "send_off": [{"pc": 5}]}`). Without a `cc` it sends only those (a looper's
   note on and off), or nothing at all. However it's turned (a step, a group,
-  an option that `turns_on` it, a snapshot recalled) it sends the same. A
+  an option's steps, a snapshot recalled) it sends the same. A
   gear's first toggle is `on` by convention (`<gear>.on`, as before parts).
   It may also have steps of its own, run after its messages: `do_on` when
   it turns on, `do_off` when it turns off (`"do_on": [{"op": "turn", "gear":
@@ -150,17 +150,18 @@ name and needs none.
   the current option, as applying a group sends everything; what only sets
   the pedal's memory of it sends nothing: the gear reporting its own change
   (`follows`), power-on and `start` values, a `pick` with `"send": false`, a
-  snapshot recalled. An option may instead or also:
+  snapshot recalled. A list on gear sends: a list the rig only remembers is
+  the Pedal's (§4). An option may instead or also:
   - `send`: its own messages (a looper whose record and play are different
     CCs; a modeler that needs PC then CC);
-  - `turns_on`: a toggle, `{"gear": g, "part": p}`. Choosing this option
-    turns that toggle on and every other option's `turns_on` toggle off. This
-    is how amp blocks that are each switched on by their own CC become "one
-    at a time" (the cases' device `groups`);
-  - `do`: steps of its own, **When chosen**, run after its messages and its
-    `turns_on` whenever it's chosen (and never when it's only remembered):
-    `{"id": "clean", "value": 2, "do": [{"op": "knob", "gear": "thu", "part":
-    "mix", "value": 30}]}`. The Pedal's lists' options have them too (§4).
+  - `do`: steps of its own, **When chosen**, run after its messages whenever
+    it's chosen (and never when it's only remembered): `{"id": "clean",
+    "value": 2, "do": [{"op": "knob", "gear": "thu", "part": "mix", "value":
+    30}]}`. The Pedal's lists' options have them too (§4). Amp blocks that
+    are each switched on by their own CC become "one at a time" so: each
+    option's steps turn its block on and the others' off (the editor's "turns
+    on" column writes these steps);
+  - `group`: a group it names, for "the group a list names" (§3).
 - **Steps that run steps** (an option's `do`, a toggle's `do_on` /
   `do_off`, a page's `do`) can't loop: an option whose steps choose
   another whose steps choose the first again is refused, as is a toggle
@@ -172,11 +173,11 @@ name and needs none.
   knob with a CC stays inside 0..127). The pedal remembers the last value it
   sent or heard; until then it's unknown. A value written past the range is
   clamped to it.
-- **A part with no message is only remembered**, on any gear: a toggle with
-  no `cc` and no `send_on` / `send_off`, a list whose options send nothing,
-  and a knob with no `cc`. A knob with no CC is a plain **number**: its range
-  may be anything in -32767..32767, and it always has a value (its `start`,
-  else its `min`), never "unknown".
+- **Gear's parts send.** A list on gear has a `send` or options with
+  messages, and a knob has a `cc`; either without is refused: what the rig
+  only remembers is the Pedal's (§4: a list, a number). A toggle with no
+  `cc` stays (the pedal's CC "disabled", a looper's notes): with no `send_on`
+  / `send_off` either, it's only remembered.
 - **`actions`**: named messages with nothing remembered. `release` is sent when
   the control that did the action is let go (looper "record while held",
   note on/off).
@@ -217,7 +218,7 @@ scene or snapshot.
 - `show`: the group is a place (a song's verse, chorus, solo), so the pedal's
   status names it while the rig matches it. Groups that are shortcuts ("Drive
   stack") leave it out, since several can match at once. The editor turns it
-  on for groups added to a `cycle`.
+  on for groups a switch's states apply.
 - `{"op": "apply", "group": "solo"}` sends everything the group lists, even
   what the pedal thinks is already so (gear drifts: someone touched it, it
   missed a message), and runs listed actions. The cases' specs expect this of
@@ -277,7 +278,7 @@ here; the Pedal's own parts can't take those ids.
            "knobs": [ { "id": "step", "name": "Step", "min": 0, "max": 9 } ] }
 ```
 
-A number (the Pedal's knob, or any knob with no CC) may range over
+A number (the Pedal's knob) may range over
 -32767..32767 and starts at its `start`, else its `min`; it can't be on a
 relative encoder or among a switch's `edit_knobs`. Setting a list from
 another list's value (a gear's option, the page) goes by the option's id;
@@ -430,7 +431,7 @@ What the pedal's menus set, in the document's terms:
 | the System menu's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 
 A standard control's gear must not appear anywhere else in the document (another
-control, a group, a light, an option's `turns_on`; a part counts on its own): the pedal runs a standard
+control, a group, a light, an option's steps; a part counts on its own): the pedal runs a standard
 control by itself, and the program would never hear about it. So one switch
 toggling the drive is standard; add a group that sets the drive and that switch
 becomes advanced. (A knob counts on its own: the encoder and an expression
@@ -492,12 +493,11 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 |---|---|---|
 | `turn` | `{"op":"turn","gear":g,"part":t,"on":expr}` | a toggle on or off (sends it; the Pedal's: yes or no) |
 | `toggle` | `{"op":"toggle","gear":g,"part":t}` | a toggle flips |
-| `pick` | `{"op":"pick","gear":g,"part":l,"option":expr}` | choose a list's option (sends it; `turns_on` follows; the Pedal's `page`: go to that page). The option may come from a value: another list's (`{"option": g2, "part": l2}`, the page's too). `"send": false`: the pedal only remembers it (a reset that mustn't reach the rig, or gear that changed by itself) |
+| `pick` | `{"op":"pick","gear":g,"part":l,"option":expr}` | choose a list's option (sends it, then its steps; the Pedal's `page`: go to that page). The option may come from a value: another list's (`{"option": g2, "part": l2}`, the page's too). `"send": false`: the pedal only remembers it (a reset that mustn't reach the rig, or gear that changed by itself) |
 | `next` / `prev` | `{"op":"next","gear":g,"part":l}` | the list's next / previous option, wrapping (the Pedal's `page`: the next or previous page) |
 | `knob` | `{"op":"knob","gear":g,"part":k,"value":expr}` | set a knob (sends it; the Pedal's number: remembered; its `brightness`: shown, for now, §6a), clamped to its range. The value from anything: a number, `{"knob": g, "part": k}` (`{"knob": "pedal", "part": "battery"}` too), `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"knob": g, "part": k}, 1]}` to step |
 | `trigger` | `{"op":"trigger","gear":g,"part":a}` | an action's `send`; its `release` when the control is let go (only if this press did it) |
 | `apply` / `clear` | `{"op":"apply","group":id}` | §3 |
-| `cycle` | `{"op":"cycle","groups":[id,...]}` | apply the next group in the list each time (its place is kept per control) |
 | `light` | `{"op":"light","switch":n,"colour":c,"level":l}` | show colour `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
 | `clear_lights` | `{"op":"clear_lights","switch":n}` | switch `n` back to its own light; without `switch`, every switch |
 | `start` / `stop` | `{"op":"start","timer":id}` | start (or restart) one of the document's `timers`, at its `ms` (`"ms"` overrides); `stop` stops it |
@@ -589,7 +589,7 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
   these never clash; the pedal's own memories start with the reserved ids
   (§2);
 - `toggle` of a toggle is v0.2's `toggle` + `effect`; what choosing each
-  option does (its messages, the toggles `turns_on` turns on and off) is the
+  option does (its messages and its steps) is the
   enum's `chosen` steps, stored once (only the options something can choose);
   `pick`, `next` / `prev` and a group setting the list are a `choose` (`by`
   ±1 for next / prev), which runs them even when the option is already
@@ -598,7 +598,8 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
   Pedal's lists and the page too); the encoder stepping the page, and the
   editor's tab, run the page's;
 - `apply` is the group's settings as actions; `{"group": id}` is the `and` of
-  its settings; group `cycle` keeps its place in a hidden int; every group's
+  its settings (by a list, a `match` on the list over the groups its options
+  name); every group's
   `apply` is also the tree's `applies`, by its id, so the editor's Play can
   apply it on the pedal (SysEx DO; one that can't be lowered is left out);
 - `trigger` with a `release` sets a hidden flag, and the control's `release`
@@ -645,7 +646,10 @@ convert first: a binding with `bypass` becomes gear with a toggle `on` (its
 `params` become knobs, its `position` a knob); a device group
 `{"amp": ["amp_a", "amp_b"]}` becomes gear `amp` with a list `option` whose
 options' `turns_on` are those gears' `on`. One part per gear, as before
-parts. A device named like one of the reserved ids gets `_gear` after it.
+parts. (This section is what `expand_v1.py` writes, which predates the
+format of 2026-12-17: it still writes `turns_on`, lists on gear that send
+nothing and `cycle`, all gone since; it needs bringing up to date before
+it's used again.) A device named like one of the reserved ids gets `_gear` after it.
 
 | pattern | v1 |
 |---|---|
@@ -681,7 +685,8 @@ colours at their brightness). Approved 2026-12-15: the palette is hues only,
 and a light says how bright (lit 100%, unlit the rig's 10% unless it says); `turns_on` for one-at-a-time effects; one gear per device and
 channel for raw CCs (`midi<n>`, "MIDI ch n", in `expand()`); a group
 `cycle`'s place is kept per control; nothing is sent at power-on unless
-`start` says so.
+`start` says so. (Since 2026-12-17 `turns_on` and `cycle` are gone: an
+option's When chosen steps and a switch's states do both.)
 
 Also 2026-12-14: pages are part of one document, not separate configs (a page
 is which control each switch is; the rig and its memories are shared); the
@@ -706,7 +711,8 @@ saying they're in an older format (nothing has been released).
 Decided 2026-12-15, later: a Memory is gear with no `channel` (no
 `"memory": true` flag); a part with no message is only remembered on any
 gear, and a knob with no CC is a number (any int16 range, always known).
-(Since 2026-12-17 memories are the Pedal's parts, below.)
+(Since 2026-12-17 memories are the Pedal's parts, below, and gear's lists
+and knobs send: only a toggle may have no message.)
 Gear has no `output` (FIRMWARE-CHANGES 42): everything goes everywhere, and
 an `output` key is ignored, since nothing in a prompt says how a pedal is
 wired and a wrong one would silence gear without a word.
@@ -719,6 +725,18 @@ other parts. `{"op": "page"}`, `{"op": "set", "pedal": "brightness"}`,
 `{"pedal": ...}`, `{"on_page": id}`, `{"page": true}` and Memories (other gear
 with no channel) are gone; every other gear has a channel. Documents with
 the old forms are refused as in an older format.
+
+Decided 2026-12-17, later: what choosing an option does is its own steps
+(`do`, When chosen), run however it's chosen but never on a quiet write;
+toggles have `do_on` / `do_off`; a control may have `states`, a list of its
+own on the Pedal that its press steps through (§5), the editor's toggle and
+momentary switches among them; Apply and Clear group take the group a list
+names. Kept only what makes cases easier and is cheap, so these are gone:
+an option's `turns_on` (its steps turn gear on and off), `cycle` (a switch's
+states each applying a group), and lists and knobs on gear that send nothing
+(the Pedal's lists and numbers). The lowering refuses each, saying what does
+it now. A toggle with no CC stays (the pedal's CC "disabled"), as do a list
+sending a CC per option and a toggle's own messages.
 
 ## 11. The coverage gate
 

@@ -37,8 +37,8 @@ check('chorus: drive and plexi on, delay and champ off', m[70] === 127 && m[51] 
 check('chorus leaves the reverb alone', !(72 in m));
 m = cc(press(3));           // switch 4: reverb, by hand
 check('reverb on', m[72] === 127, JSON.stringify(m));
-m = cc(press(2));           // switch 3: next snapshot (verse)
-check('next snapshot: verse', m[71] === 127 && m[70] === 0 && m[50] === 127 && !(72 in m), JSON.stringify(m));
+m = cc(press(2));           // switch 3: its states go to the next (from Verse, where it starts: Chorus)
+check('next snapshot: chorus', m[70] === 127 && m[71] === 0 && m[51] === 127 && m[50] === 0 && !(72 in m), JSON.stringify(m));
 
 // An upload while it runs (core.upload, SysEx as an editor sends it): the pedal
 // changes without a restart and keeps its state. The same rig with the reverb's
@@ -59,8 +59,8 @@ check('the reverb light shows its new colour at once', core.getLeds()[3] !== led
       `${ledBefore} -> ${core.getLeds()[3]}`);
 m = cc(press(3));           // the reverb was on: kept, so this turns it off
 check('the reverb stayed on', m[72] === 0, JSON.stringify(m));
-m = cc(press(2));           // next snapshot: verse was current, so chorus
-check('the snapshot cycle stayed on verse', m[70] === 127 && m[51] === 127, JSON.stringify(m));
+m = cc(press(2));           // next snapshot: chorus was current, so verse
+check('the snapshot switch stayed on chorus', m[71] === 127 && m[50] === 127, JSON.stringify(m));
 
 // Connecting the editor (core.link: pedal-link.mjs, the SysEx protocol an
 // editor speaks to a real pedal, here over the sim's MIDI). Its requests
