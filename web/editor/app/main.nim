@@ -1746,7 +1746,8 @@ proc add_gear_clicked() =
   if picking != nil and picking.want == w_group:
     say("This step needs a group, not gear.")
     return
-  let w = if picking != nil: picking.want else: w_none
+  var w = if picking != nil: picking.want else: w_none
+  if w == w_state: w = w_onoff                 # (something with a value: on and off, to start)
   var id = ""
   edit(proc (d: JsonNode) =
     id = d.add_gear("")
@@ -2447,6 +2448,7 @@ proc target_button(key, prompt: string, w: Want, t, id: string, done: proc (t, i
         of w_options: "gear with options" & too
         of w_action: "gear with actions"
         of w_knob: "gear with a knob" & too
+        of w_state: "gear" & too
         else: "a group"
       start_pick(key, prompt & ": pick " & words & ".", w, (if id == "": @[] else: @[(t, id)]), false,
                  done, no_memory, use)
@@ -2730,18 +2732,20 @@ type CondEdit = proc (f: proc (d, x: JsonNode): JsonNode)
   ## Changes a condition: `f` gets it and gives the new one.
 
 proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch_own = false): VNode =
-  ## What a condition checks: a kind, then its gear (the Pedal too) and
-  ## part (and option, number), group, or how long it's been held.
+  ## What a condition checks: "Something is…" (gear, the Pedal too, then any
+  ## of its parts with a value, then what it is: on or off, an option, at
+  ## least or below a number), a group, or how long it's been held.
   let k = x.cond_kind
+  let ck = cond_choice(k)
   var kinds: seq[(string, string)]
   if k == "": kinds.add ("", "Something else")
   for (v, t) in CondKinds:
-    if v == k or v != "held" or switch_own: kinds.add (v, t)
+    if v == ck or v != "held" or switch_own: kinds.add (v, t)
   buildHtml(span(class = "cond")):
-    choice(k, kinds, prompt & ": what it checks", proc (v: string) =
+    choice(ck, kinds, prompt & ": what it checks", proc (v: string) =
       picking = nil
       if v != "": upd(proc (d, x: JsonNode): JsonNode = new_cond(v, x)))
-    case k
+    case ck
     of "":
       span(class = "hint"): text "A condition the editor doesn't show yet"
     of "held":
@@ -2761,23 +2765,33 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
         upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, id)))
     else:
       let (gid, pid) = x.cond_subject
-      part_picker(key & ":cond", prompt, cond_want(k), gid, pid,
-        proc (id: string) = upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, id)),
-        proc (v: string) = upd(proc (d, x: JsonNode): JsonNode = d.set_cond_part(x, v)))
       let g = doc.gear(gid)
-      if k == "option" and g.list_part(pid) != nil:
-        choice(x["eq"][1].get_str, @[("", "Pick an option…")] & option_pairs(g.list_part(pid)),
-          prompt & ": which option", proc (v: string) =
-            upd(proc (d, x: JsonNode): JsonNode =
-              x["eq"].elems[1] = %v
-              x))
-      if k == "at_least":
-        let kn = g.knob(pid)
-        text "is at least"
-        num_in(x["ge"][1].get_int, prompt & ": at least", proc (n: int) =
-          upd(proc (d, x: JsonNode): JsonNode =
-            x["ge"].elems[1] = %n
-            x), (if kn != nil: kn.knob_lo else: -127), (if kn != nil: kn.knob_hi else: 127))
+      target_button(key & ":cond", prompt, w_state, "gear", gid, proc (t, id: string) =
+        upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, id)))
+      let parts = doc.cond_parts(gid)
+      if g != nil and (parts.len >= 2 or g.is_memory or g.find_part(pid) == nil):
+        choice(pid, (if g.find_part(pid) == nil: @[("", "Pick one…")] else: @[]) & parts, prompt & ": which",
+          proc (v: string) = upd(proc (d, x: JsonNode): JsonNode = d.set_cond_part(x, v)))
+      if g != nil and g.find_part(pid) != nil:
+        case g.part_kind(pid)
+        of Toggles:
+          let yes = g.is_memory
+          choice(k, @[("on", if yes: "is yes" else: "is on"), ("off", if yes: "is no" else: "is off")],
+                 prompt & ": is", proc (v: string) =
+            upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(v)))
+        of Lists:
+          text "is"
+          choice(x["eq"][1].get_str, (if g.list_part(pid).option(x["eq"][1].get_str) == nil: @[("", "Pick an option…")] else: @[]) &
+                 option_pairs(g.list_part(pid)), prompt & ": which option", proc (v: string) =
+            upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value("option", %v)))
+        of Knobs:
+          let kn = g.knob(pid)
+          choice(k, @[("at_least", "is at least"), ("below", "is below")], prompt & ": is", proc (v: string) =
+            upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(v)))
+          num_in(x.cond_number, prompt & ": the number", proc (n: int) =
+            upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(x.cond_kind, %n)), kn.knob_lo, kn.knob_hi)
+          if is_builtin_part(gid, pid): text "%"
+        else: discard
 
 proc steps_editor(at: StepList, owner: string): VNode
 

@@ -226,9 +226,18 @@ ordinary steps, which can then be seen and edited like any others.
   or more of the kind (knobs and actions, and the Pedal's: always). A step
   is offered only the parts it can set: not the Pedal's battery or power.
 - **Conditions:**
-  - gear is on or off (the Pedal's: yes or no, on power, has a battery);
-  - an option is… (the Pedal's lists too: the page is one);
-  - a knob or a number is at least… (the Pedal's brightness and battery too);
+  - **Something is…** (2026-12-17): gear (the Pedal too), then any of its
+    parts with a value, toggles, lists and knobs in one menu, each saying
+    what it is ("Delay (on/off)", "Preset (options)", "Mix (knob)"), then
+    what fits it: a toggle is on or off (the Pedal's: yes or no, on power,
+    has a battery); a list is one of its options (the Pedal's lists too: the
+    page is one); a knob or a number is at least, or below, a number (the
+    Pedal's brightness and battery too). Written as before (`on`, `not on`,
+    `eq`, `ge`; below is `not ge`). Another part keeps what it can (on or
+    off; at least or below, inside the new knob's range), else starts on,
+    on the list's first option, or at least the middle of the knob's range.
+    A part that goes away leaves the condition to be picked again (a
+    problem), rather than checking another;
   - a group;
   - in a switch's own lists, "it's been held at least" (the hold time, or a
     time of its own: the `{"held"}` condition, timer-based).

@@ -1386,3 +1386,76 @@ suite "switch states":
     d.set_shared(sw(5), p0, true)
     check b["on"]["press"][0]["part"].get_str == "sw5" and x["on"]["press"][0]["part"].get_str == "sw5"
     discard pid
+
+suite "conditions: Something is…":
+  proc fx(): JsonNode =
+    result = new_doc()
+    result["gear"]["fx"] = %*{"name": "FX", "channel": 1,
+      "toggles": [{"id": "rotary", "name": "Rotary", "cc": 22}, {"id": "drive", "name": "Drive", "cc": 24}],
+      "lists": [{"id": "amp", "name": "Amp", "send": "pc", "options": [
+        {"id": "clean", "name": "Clean", "value": 0}, {"id": "lead", "name": "Lead", "value": 1}]}],
+      "knobs": [{"id": "mix", "name": "Mix", "cc": 30, "min": 0, "max": 100}]}
+
+  proc press(rt: var Runtime, i: int): seq[(int, int)] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    result = rt.sent.map_it((int(it.number), int(it.value)))
+    rt.sent.set_len 0
+
+  proc runtime_of(d: JsonNode): Runtime =
+    let up = pedal_upload(d)
+    check up.error == ""
+    if up.error != "": echo "  ", up.error
+    Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+
+  test "one kind for any part: its parts mixed, each saying what it is, and a value that fits":
+    let d = fx()
+    check CondKinds.map_it(it[0]) == @["is", "group", "held"]
+    var x = new_cond("is")
+    check x.cond_kind.cond_choice == "is" and d.cond_missing(x) == "has no gear picked"
+    x = d.set_cond_target(x, "fx")                             # its first part with a value
+    check x == %*{"on": "fx", "part": "rotary"}
+    check d.cond_parts("fx") == @[("rotary", "Rotary (on/off)"), ("drive", "Drive (on/off)"),
+                                  ("amp", "Amp (options)"), ("mix", "Mix (knob)")]
+    x = x.set_cond_value("off")
+    check x == %*{"not": {"on": "fx", "part": "rotary"}} and d.cond_text(x) == "FX Rotary is off"
+    check d.set_cond_part(x, "drive") == %*{"not": {"on": "fx", "part": "drive"}}   # off, kept
+    x = d.set_cond_part(x, "amp")                              # a list: its first option
+    check x == %*{"eq": [{"option": "fx", "part": "amp"}, "clean"]} and x.cond_kind.cond_choice == "is"
+    x = x.set_cond_value("option", %"lead")
+    check d.cond_text(x) == "FX is on Lead"
+    x = d.set_cond_part(x, "mix")                              # a knob: at least the middle of its range
+    check x == %*{"ge": [{"knob": "fx", "part": "mix"}, 50]}
+    x = x.set_cond_value("below")
+    check x == %*{"not": {"ge": [{"knob": "fx", "part": "mix"}, 50]}} and x.cond_kind == "below"
+    check d.cond_text(x) == "FX Mix is below 50" and d.cond_missing(x) == "" and x.cond_number == 50
+    x = x.set_cond_value("below", %20)
+    check x.cond_number == 20
+    check d.set_cond_part(d.set_cond_part(x, "rotary"), "mix") == %*{"ge": [{"knob": "fx", "part": "mix"}, 50]}
+    check new_cond("is", x) == x                               # the same kind: kept
+    check new_cond("group", x) == %*{"group": ""} and new_cond("is", %*{"group": "a"}) == %*{"on": "", "part": ""}
+    # the Pedal: its yes or no, lists and numbers, the built-in ones too
+    check d.cond_parts(PedalId).map_it(it[1]) == @["On power (yes or no)", "Has a battery (yes or no)",
+                                                   "Brightness (number)", "Battery (number)"]
+    let low = d.set_cond_part(d.set_cond_target(new_cond("is"), PedalId), "battery").set_cond_value("below", %20)
+    check low == %*{"not": {"ge": [{"knob": "pedal", "part": "battery"}, 20]}} and d.cond_text(low) == "the battery is below 20%"
+
+  test "is below runs in the program, and what it reads going away is a problem":
+    var d = fx()
+    let n = d.add_capability(PedalId, w_knob)              # a number, stepped by switch 1
+    let s1 = d.ensure_control(sw(1))
+    s1.steps.add %*{"op": "knob", "gear": "pedal", "part": n, "value": {"add": [{"knob": "pedal", "part": n}, 1]}}
+    let s2 = d.ensure_control(sw(2))
+    s2.steps.add %*{"op": "if", "cond": {"not": {"ge": [{"knob": "pedal", "part": n}, 2]}},
+                    "then": [{"op": "turn", "gear": "fx", "part": "rotary", "on": true}],
+                    "else": [{"op": "turn", "gear": "fx", "part": "rotary", "on": false}]}
+    check d.problems.len == 0
+    var rt = runtime_of(d)
+    check rt.press(2) == @[(22, 127)]                     # 0 is below 2
+    discard rt.press(1)
+    check rt.press(2) == @[(22, 127)]                     # 1
+    discard rt.press(1)
+    check rt.press(2) == @[(22, 0)]                       # 2 isn't
+    d.delete_part(PedalId, n)
+    check s2["on"]["press"][0]["cond"] == %*{"not": {"ge": [{"knob": "pedal", "part": ""}, 2]}}
+    check d.problems.any_it(it.text == "Step 1 has no knob picked.")
