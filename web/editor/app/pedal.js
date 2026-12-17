@@ -15,6 +15,8 @@
 //   pedal.link.subscribe(fn)   the stream's events, as the simulator's link gives them
 //   await pedal.upload({program, config})      {ok, replies, error}; paced by the pedal's ACKs (its window)
 //   await pedal.readRig()   {config (the blob, as text), program (bytes)}
+//   pedal.savedRigs ...     the rigs it keeps (protocol 11; `info.savedRigs`): savedRigs(),
+//                           readSavedRig(slot), saveRig({config, program}, {replace}), deleteSavedRig(slot)
 //   pedal.stop()            let the pedal go: playing, unlocked, unsubscribed; no reconnecting
 //
 // Firmware: a pedal must run the firmware the editor carries (`firmware`, else
@@ -22,7 +24,9 @@
 // image itself only for an update; sim/firmware.mjs). One
 // that doesn't is adopted in state 'firmware' instead of 'connected': nothing
 // is synced, subscribed or driven, and `pedal.firmware` says both sides'
-// version and build, and whether it can update over SysEx.
+// version and build, and whether it can update over SysEx. Never into
+// another flash map (`layout`, SYSEX-DFU.md): a pedal on the first one is
+// updated by hand, once (`firmware.pedal.layoutChanged`).
 //
 // Its screen, live (MIRROR.md): when the pedal runs the firmware the editor
 // carries and the page has the mirror (IcapMirror, sim.bundle.js), `hasScreen`
@@ -220,6 +224,10 @@
         hold() { return self._call((l) => l.hold()); },
         move(j, f) { return self._call((l) => l.move(j, f)); },
         upload(items) { return self.upload(items); },
+        savedRigs() { return self._call((l) => l.savedRigs()); },
+        readSavedRig(slot) { return self._call((l) => l.readSavedRig(slot)); },
+        saveRig(rig, opts) { return self._call((l) => l.saveRig(rig, opts)); },
+        deleteSavedRig(slot) { return self._call((l) => l.deleteSavedRig(slot)); },
       };
     }
 
@@ -389,6 +397,8 @@
       const no = (error) => ({ ok: false, error });
       if (!this._raw || (this.state !== 'firmware' && this.state !== 'connected')) return no("The pedal isn't connected.");
       if (!fw?.canUpdate) return no("This pedal's firmware can't be updated over USB: update it by hand.");
+      // Never into another flash map: the slots aren't where this firmware is linked for.
+      if (this._firmwareOf(this.info).pedal.layoutChanged) return no(LAYOUT_CHANGED);
       // Another chip's (ESP32-S3.md): the firmware this editor carries isn't for it.
       if (fw.foreign && !image) return no('This editor has no firmware for this pedal.');
       const slot = 1 - fw.slot;
@@ -563,9 +573,12 @@
       const fw = info.firmware ?? {};
       const editor = this.carried ? { version: this.carried.version, build: this.carried.build } : null;
       const ok = !editor || !editor.build || fw.build === editor.build || fw.build === '00000000' || !!fw.foreign;
+      // Its slots where the carried firmware's are (SYSEX-DFU.md): else by hand, once.
+      const layoutChanged = !!fw.canUpdate && !fw.foreign && !!this.carried?.layout && (fw.layout ?? 0) !== this.carried.layout;
       return {
         ok, editor,
-        pedal: { version: fw.version, build: fw.build, protocol: info.protocol, canUpdate: !!fw.canUpdate && !fw.foreign && !!this.carried?.slots?.length },
+        pedal: { version: fw.version, build: fw.build, protocol: info.protocol, layoutChanged,
+                 canUpdate: !!fw.canUpdate && !fw.foreign && !!this.carried?.slots?.length && !layoutChanged },
       };
     }
 
@@ -734,6 +747,8 @@
     }
   }
 
+  const LAYOUT_CHANGED = "This firmware keeps the pedal's memory another way (room for saved rigs), so it can't be " +
+    "sent over USB: update the pedal by hand, once. Its rig and settings stay.";
   const STOPPED = 'The update stopped: the pedal was disconnected. It still runs the firmware it had; connect it and update again.';
   const STOPPED_RESTARTING = 'The pedal was disconnected while it restarted with the new firmware: connect it again to see how it went.';
 

@@ -19,7 +19,7 @@
 ## so the UI pass is cheap. On the host build `main` runs a short smoke test
 ## and exits.
 
-import icaptain/[boards, presets, engine, io_core, ui_core, xcore, ui_mirror]
+import icaptain/[boards, factory, engine, io_core, ui_core, xcore, ui_mirror]
 import icaptain/models/board
 import icaptain/ui/[render, lvgl]
 

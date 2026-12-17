@@ -4,19 +4,15 @@
 ## Pinned to an ABSOLUTE offset, not (flash size - region): the STD10 has an
 ## 8 MB chip but the build compiles as PICO_BOARD=pico (declared 2 MB), so a
 ## size-derived offset would move if that ever changed and orphan saved config.
-## 0x1FC000 = 2 MB - 16 KB: valid on the 8 MB part, far above the program image.
+## 0x1FC000 = 2 MB - 16 KB, the rules program just below it (`dfu/layout.nim`).
 
 import ./[sdk, cores]
+from ../../dfu/layout import CONFIG_REGION, CONFIG_OFFSET, RULES_REGION, RULES_OFFSET,
+  SIM_MARK_OFFSET
 
 const
-  FLASH_REGION* = 16 * 1024          ## 4 x 4 KB sectors
-  FLASH_OFFSET = 0x1FC000'u32
-  RULES_REGION* = 16 * 1024          ## the rules program (`rules/program`)
-  RULES_OFFSET* = 0x1F8000'u32       ## just below the config
-  SIM_MARK_OFFSET* = 0x1F7000'u32
-    ## The simulator tags its flash here ("ICAPSIM1", sim/pedal-core.mjs) so the
-    ## firmware knows it's emulated, whether or not core1 is emulated too.
-    ## Nothing on a device writes this sector.
+  FLASH_REGION* = CONFIG_REGION      ## 4 x 4 KB sectors
+  FLASH_OFFSET = CONFIG_OFFSET       ## (dfu/layout.nim has the whole map)
 
 var staging: array[FLASH_REGION, uint8]   # in BSS, not on the small MCU stack
 

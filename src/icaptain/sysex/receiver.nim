@@ -1,9 +1,10 @@
 ## The device's side of the SysEx protocol (SYSEX.md): one upload session at
 ## a time, in RAM until COMMIT. Pure: it never touches flash. On COMMIT,
 ## CLEAR or REBOOT it tells the caller, which validates and stores, then calls
-## `finish` for the reply. A firmware (target 4) is too big for RAM: the
-## receiver keeps its order, and hands each part to the caller to write
-## (RA_FW_*), which answers with `fw_reply`.
+## `finish` for the reply. A firmware (target 6) and a saved rig (target 5)
+## aren't held in RAM: the receiver keeps their order, and hands each part to
+## the caller to write to flash as it comes (RA_FW_*, `target` saying which),
+## which answers with `fw_reply`.
 
 import ./codec
 import ../dfu/crc32
@@ -25,9 +26,11 @@ type
     RA_INFO      ## answer with info(), given the config's length and CRC
     RA_READ      ## answer with read_reply(), given `target`'s bytes
     RA_CONNECT   ## a command for the editor's connection (`cmd`, `body`): the caller answers
-    RA_FW_BEGIN  ## a firmware's coming (`length`, `crc`): get ready, then fw_reply()
+    RA_FW_BEGIN  ## a firmware or a saved rig (`target`) is coming (`length`, `crc`; a saved
+                 ## rig: `replace`): get ready, then fw_reply()
     RA_FW_DATA   ## its next bytes, in order (`body`): write them, then fw_reply()
-    RA_FW_COMMIT ## all of it's here: check it and make it the one to boot, then fw_reply()
+    RA_FW_COMMIT ## all of it's here: check it and keep it (a firmware: the one to boot),
+                 ## then fw_reply()
 
   RxOut* = object
     reply*: seq[uint8]
@@ -39,6 +42,8 @@ type
     body*: seq[uint8]          ## ...and its body; RA_FW_DATA: the bytes
     length*: int               ## RA_FW_BEGIN: the image's length...
     crc*: uint32               ## ...and CRC
+    replace*: int              ## ...a saved rig: the slot it replaces (-1: none), if there's no room
+    value*: int                ## RA_FW_COMMIT: what its ACK says (a saved rig: the slot it went to)
     check*: uint32             ## the request's check, to `remember` its answer by
     rcmd: uint8                ## the request's command
     remember*: bool            ## a command that does something: keep its answer for a resend
@@ -67,7 +72,9 @@ type
     rig_version*: uint32       ## ...and as it was last synced
     rig_id*: string
     build_id*: uint32          ## the firmware's build (0: not a firmware image: the host engine)
-    can_update*: bool          ## it takes a new firmware over SysEx (target 4)
+    can_update*: bool          ## it takes a new firmware over SysEx (target 6)
+    layout*: uint8             ## its flash's layout (dfu/layout.nim's FLASH_LAYOUT; 0: none, another chip)
+    saved_rigs*: bool          ## it keeps saved rigs (RIGS, targets 5 and 32 + slot)
     trial*: bool               ## it runs a new firmware that hasn't been confirmed yet
     slot*: uint8               ## the firmware slot it runs from (0 A, 1 B)
     foreign*: bool             ## a firmware for another chip (the ESP32-S3's): not the
@@ -76,7 +83,7 @@ type
                                ## USB, 1 over the radio); 0 is taken as 1
 
   Receiver* = object
-    max_len*: array[5, int]    ## per target (index 1 rules, 2 config, 4 firmware); 0 = none
+    max_len*: array[7, int]    ## per target (index 1 rules, 2 config, 5 a saved rig, 6 firmware); 0 = none
     firmware*: string          ## for INFO
     stored_len*: int           ## the stored rules program, for INFO
     stored_crc*: uint32
@@ -88,7 +95,7 @@ type
     crc: uint32
     data: string               ## the item so far (bytes; a string, so a config is
                                ## parsed and kept without a copy: the heap is small)
-    received: int              ## a firmware's bytes written so far (its data isn't kept)
+    received: int              ## a firmware's or saved rig's bytes written so far (not kept here)
     taken: int                 ## the length of the item take_data() moved out
     last_ms: int64
     pending_seq: uint8         ## seq of the COMMIT/CLEAR awaiting finish
@@ -140,7 +147,9 @@ const
   INFO_RIG_VERSION* = 46
   INFO_BUILD* = 51             ## the firmware's build id
   INFO_FIRMWARE* = 56          ## bit 0 it can update, 1 an unconfirmed new firmware, 2 it runs from slot B,
-                               ## 3 it's another chip's firmware (ESP32-S3.md)
+                               ## 3 it's another chip's firmware (ESP32-S3.md), 4 its flash is laid out
+                               ## the second way (dfu/layout.nim: 640 KB slots; protocol 11), 5 it
+                               ## keeps saved rigs
   INFO_WINDOW* = 57            ## DATA frames a host may send ahead of their ACKs (protocol 7)
   INFO_RIG_ID* = 58            ## length, then the id's characters, then the firmware name (57 before protocol 7)
   RIG_ID_MAX* = 63
@@ -167,7 +176,7 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   b.put_num(x.rig_version, 5)
   b.put_num(x.build_id, 5)
   b.add uint8(ord(x.can_update) or (ord(x.trial) shl 1) or (int(x.slot and 1) shl 2) or
-              (ord(x.foreign) shl 3))
+              (ord(x.foreign) shl 3) or (ord(x.layout == 2) shl 4) or (ord(x.saved_rigs) shl 5))
   b.add uint8(clamp(x.window, 1, 127))
   let n = min(x.rig_id.len, RIG_ID_MAX)
   b.add uint8(n)
@@ -209,7 +218,7 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
   if f.cmd == CMD_BEGIN:                                # a new upload: no COMMIT before it is resent
     for a in self.answered.mitems:
       if a.cmd in [CMD_COMMIT, CMD_CLEAR]: a.reply = @[]
-  if f.cmd notin [CMD_HELLO, CMD_READ, CMD_SETTINGS_READ, CMD_DATA, CMD_BEGIN, CMD_ABORT]:
+  if f.cmd notin [CMD_HELLO, CMD_READ, CMD_SETTINGS_READ, CMD_RIGS, CMD_DATA, CMD_BEGIN, CMD_ABORT]:
     for a in self.answered.mitems:
       if a.reply.len == 0 or a.seq != sq: continue
       if a.check == check and now - a.at <= REPEAT_MS:
@@ -224,7 +233,8 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     result.action = RA_INFO
     result.seq = sq
   of CMD_READ:
-    if body.len < 4 or body[0] notin [TARGET_RULES, TARGET_CONFIG, TARGET_BOARD]:
+    if body.len < 4 or (body[0] notin [TARGET_RULES, TARGET_CONFIG, TARGET_BOARD] and
+                        body[0] < TARGET_SAVED_FIRST):
       return RxOut(reply: nak(sq, SE_TARGET))
     result.action = RA_READ
     result.target = body[0]
@@ -233,7 +243,8 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
   of CMD_BEGIN:
     if body.len < 11: return RxOut(reply: nak(sq, SE_FRAME))
     let target = body[0]
-    if target notin [TARGET_RULES, TARGET_CONFIG, TARGET_FIRMWARE] or self.max_len[target] == 0:
+    if target notin [TARGET_RULES, TARGET_CONFIG, TARGET_SAVED_RIG, TARGET_FIRMWARE] or
+       self.max_len[target] == 0:
       return RxOut(reply: nak(sq, SE_TARGET))
     let length = int(get_num(body, 1, 5))
     if length <= 0 or length > self.max_len[target]:
@@ -248,10 +259,12 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     self.last_ms = now
     self.received = 0
     self.pending_seq = sq
-    if target == TARGET_FIRMWARE:
+    if target in [TARGET_FIRMWARE, TARGET_SAVED_RIG]:
       result.action = RA_FW_BEGIN
+      result.target = target
       result.length = length
       result.crc = self.crc
+      result.replace = (if body.len >= 12 and body[11] < 0x7F: int(body[11]) else: -1)
     else:
       self.data = new_string_of_cap(length)
       result.reply = ack(sq, 0)
@@ -261,7 +274,7 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     self.last_ms = now
     let offset = int(get_num(body, 0, 3))
     let chunk = unpack7(body.to_open_array(3, body.len - 1))
-    if self.target == TARGET_FIRMWARE:
+    if self.target in [TARGET_FIRMWARE, TARGET_SAVED_RIG]:
       if offset < self.received and offset + chunk.len <= self.received:
         return RxOut(reply: ack(sq, self.received))    # a resend: already written
       if offset != self.received:
@@ -271,6 +284,7 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
         return RxOut(reply: nak(sq, SE_SIZE, self.length))
       self.pending_seq = sq
       result.action = RA_FW_DATA
+      result.target = self.target
       result.body = chunk
       return
     if offset < self.data.len and offset + chunk.len <= self.data.len:
@@ -284,12 +298,12 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     result.reply = ack(sq, self.data.len)
   of CMD_COMMIT:
     if not self.active: return RxOut(reply: nak(sq, SE_NO_SESSION))
-    if self.target == TARGET_FIRMWARE:
+    if self.target in [TARGET_FIRMWARE, TARGET_SAVED_RIG]:
       if self.received != self.length:
         return RxOut(reply: nak(sq, SE_SHORT, self.received))
       self.pending_seq = sq
       result.action = RA_FW_COMMIT
-      result.target = TARGET_FIRMWARE
+      result.target = self.target
       return
     if self.data.len != self.length:
       return RxOut(reply: nak(sq, SE_SHORT, self.data.len))
@@ -303,7 +317,7 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     self.drop()
     result.reply = ack(sq, 0)
   of CMD_CLEAR:
-    if body.len < 1 or body[0] notin [TARGET_RULES, TARGET_CONFIG]:
+    if body.len < 1 or (body[0] notin [TARGET_RULES, TARGET_CONFIG] and body[0] < TARGET_SAVED_FIRST):
       return RxOut(reply: nak(sq, SE_TARGET))
     self.pending_seq = sq
     result.action = RA_CLEAR
@@ -312,7 +326,7 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     result.reply = ack(sq, 0)
     result.action = RA_REBOOT
   of CMD_SUBSCRIBE, CMD_INPUT, CMD_MODE, CMD_SHOW, CMD_SETTINGS_READ, CMD_SETTINGS_WRITE,
-     CMD_SEND_MIDI, CMD_MIRROR_TEST, CMD_MIRROR_SUB, CMD_PAGE, CMD_DO:
+     CMD_SEND_MIDI, CMD_MIRROR_TEST, CMD_MIRROR_SUB, CMD_PAGE, CMD_DO, CMD_RIGS:
     result.action = RA_CONNECT
     result.cmd = f.cmd
     result.seq = sq
@@ -330,7 +344,7 @@ proc fw_reply*(self: var Receiver, o: RxOut, err: SysexError): seq[uint8] =
     self.received += o.body.len
     ack(self.pending_seq, self.received)
   of RA_FW_COMMIT:
-    let n = self.received
+    let n = if o.target == TARGET_SAVED_RIG: o.value else: self.received
     self.drop()
     ack(self.pending_seq, n)
   else: @[]
@@ -387,6 +401,8 @@ type
     can_update*, trial*: bool
     slot*: uint8
     foreign*: bool
+    layout*: uint8             ## 2: the second layout (bit 4); 1: the first, before protocol 11
+    saved_rigs*: bool
 
 proc decode_info*(body: open_array[uint8]): Info =
   result.protocol = int(body[0])
@@ -413,6 +429,8 @@ proc decode_info*(body: open_array[uint8]): Info =
   result.trial = (ff and 2) != 0
   result.slot = (ff shr 2) and 1
   result.foreign = (ff and 8) != 0
+  result.layout = if (ff and 16) != 0: 2 elif result.can_update: 1 else: 0
+  result.saved_rigs = (ff and 32) != 0
   let n = int(body[rig_at])
   for k in 0 ..< n: result.rig_id.add char(body[rig_at + 1 + k])
   for k in rig_at + 1 + n ..< body.len: result.firmware.add char(body[k])

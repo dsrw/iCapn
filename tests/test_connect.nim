@@ -512,7 +512,7 @@ suite "an editor's screen on the pedal (core1)":
     check app.engine.config.switches[0].cc == 77
     check app.engine.config.advanced_src == cfg.advanced_src
     check app.engine.config.system.rig_edited
-    apply_preset(ui.view.config, PRESET_CLOVIS_COMET)  # a new rig, on the pedal
+    new_rig(ui.view.config)                  # a new rig, on the pedal
     app.both(ui, 60)
     app.both(ui)
     check app.engine.config.system.name == clovis_comet().system.name

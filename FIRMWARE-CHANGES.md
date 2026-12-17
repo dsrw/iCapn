@@ -928,7 +928,55 @@ toe (11) and the boot message (31).
      ("unsupported version"), and the editor, carrying a newer build, offers
      the update on Connect as for any build.
 
-59. **The STD10's DIN jacks.** Done, checked on a pedal with a cable from
+59. **Saved rigs on the pedal; the second flash layout (640 KB slots); New
+    rig is the factory rig (SysEx protocol 11).** Done, verified in host tests
+    and on both simulator engines (nemu with `flashWrites` for the flash);
+    not yet on a real pedal.
+   - **The flash's second layout** (`dfu/layout.nim`, `SYSEX-DFU.md`): the app
+     slots are 640 KB (A at 0x010000, B at 0x0B0000; the app is ~510 KB), the
+     slot record moves to 0x1F6000, and 18 saved-rig slots of 36 KB sit at
+     0x150000, all in 2 MB. Rules and config don't move. The link fails if the
+     app outgrows a slot; the build says how much is to spare.
+   - **Never across layouts.** A firmware is now target 6 (it was 4), and
+     INFO's firmware flags say the layout (bit 4) and that it keeps rigs
+     (bit 5). Neither firmware takes the other's target (NAK 8), and the
+     editor never offers an update to a pedal on the first layout: it says
+     to flash it by hand, once (rig and settings kept). After that, updates
+     over USB as before.
+   - **Setup > Rig: New rig, Save rig, Load rig.** Save rig keeps the rig
+     (the rig's part of the config, which rig it is, and its program if it's
+     the rig's) under its name: a new name at once, one already saved after
+     "Replace the saved rig?", and with every slot taken "No room: delete
+     one?" (Yes opens Load rig's list). Load rig lists them by name; one
+     opens with Load ("Load this rig?": it takes this one's place, the
+     pedal's own settings and calibration stay) and Delete ("Delete this
+     rig?"). Home says how it went ("Rig saved", "Rig loaded", "No room to
+     save it", "couldn't be saved/loaded"). A loaded rig is that rig again:
+     its id, and the version it was synced to.
+   - **Power loss**: a saved rig's header (with its own CRC) is written last,
+     after the bundle is written and read back against its CRC; a slot
+     without a whole header is free. A rig saved over one of its name goes
+     into a free slot first, the old one deleted after (both there, the
+     newer listed, if cut between). Deleting programs a mark (no erase).
+   - **SysEx** (`SYSEX.md`, "Saved rigs"): RIGS lists them (RIG_LIST),
+     READ and CLEAR of 32 + slot read and delete one, target 5 saves one
+     (BEGIN's extra byte: a slot it may replace), NAK 12 when there's no
+     room. The editor's rigs menu has "On the pedal" while one's connected:
+     open one, Save this rig on the pedal, delete one (with Undo).
+   - **New rig is one plain starting rig**: the factory rig (what Factory
+     reset gives, Clovis), keeping the pedal's own settings, calibration and
+     which rig it is, after "Start a new rig?". The profiles (Palette
+     (host-driven), Simple / local, Pad (MPK)) and the gear presets (Loopy
+     generic, Clovis Comet, and the listed-but-empty ones) are gone, with
+     their menus (`presets.nim` is `factory.nim`: the factory rig only).
+     First boot, Factory reset, the mirror's first-run rig and the editor
+     didn't use them.
+   - Not on the ESP32-S3 (its HAL keeps none: INFO's bit 5 is off, and Rig
+     has no Save rig or Load rig); it still updates as before (its target is
+     6 now too: an editor from before can't update it).
+   - Config and program formats are unchanged.
+
+60. **The STD10's DIN jacks.** Done, checked on a pedal with a cable from
     its DIN OUT to its DIN IN.
    - They're the radio's UART: GP16 drives DIN OUT (as well as the radio),
      and DIN IN reaches GP17 (as the radio does). `probe/src/dinloop.nim`

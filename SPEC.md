@@ -152,6 +152,9 @@ with sources to verify at build time:
 | **Sonicake Pocket Master** | community CC map | CC1=preset, CC43–51 blocks, CC26 tap, CC80–85 scenes/stomps; USB-MIDI only on fw ≥1.3.3 |
 | **Donner Pocket X** | ⚠️ conditional | **stock firmware has NO MIDI** (USB-C data/charge only); MIDI exists only via community *OpenPocket* CFW (PC=preset, CC=blocks). Ship the preset but label it "requires OpenPocket." |
 
+> *(As built: no gear presets. New rig starts from the factory rig (Clovis), and rigs are
+> kept on the pedal (Rig > Save rig, Load rig) or in the editor: `FIRMWARE-CHANGES.md` 59.)*
+>
 > **CALL:** Ship Loopy-generic + Clovis at launch; add Helix/HX + Kemper + Sonicake as we
 > verify each against its manual; Donner flagged conditional. "Look at what SuperMode ships"
 > → mirror its popular modes (Kemper/KPP is the main one). Presets are content, not

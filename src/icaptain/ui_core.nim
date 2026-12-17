@@ -20,6 +20,7 @@ const
     ## a moment: the USB mark in the title bar stays.
   GEAR_NOTICE_MS = 3000'u32
   GEAR_NAME_NOTICE_MS = 3000'u32 ## a device attached: its name
+  RIG_NOTICE_MS = 2500'u32       ## a rig saved or loaded (or not): said over home
   CONFIG_CHECK_MS = 50'u32
     ## Fallback cadence for noticing a config change that no input caused.
   MENU_QUIET_MS = 2500'u32
@@ -107,6 +108,34 @@ proc apply_status(self: var UiApp, s: Status) =
   elif s.gear_on and named:
     self.ui.notice = (if s.gear_midi: "Gear: " else: "Not MIDI: ") & gear_name
     self.ui.notice_until = v.ticks_ms + GEAR_NAME_NOTICE_MS
+  # Saved rigs (rig_store.nim): Load rig's list, and how a Save or Load went.
+  self.ui.saved_slots = int(s.saved_slots)
+  self.ui.saved_as = int(s.saved_as)
+  self.ui.saved_room = s.saved_room
+  let count = clamp(int(s.saved_count), 0, SAVED_MAX)
+  var same = self.ui.saved.len == count
+  for k in 0 ..< count:
+    let nm = str_of(s.saved_name[k])
+    if same and (self.ui.saved[k].slot != int(s.saved_slot[k]) or self.ui.saved[k].name != nm): same = false
+    if not same:
+      self.ui.saved.set_len(count)
+      self.ui.saved[k] = SavedEntry(slot: int(s.saved_slot[k]), name: nm)
+  if not same:
+    self.ui.saved.set_len(count)
+    if self.ui.screen == SC_SAVED_RIGS: self.ui.sel = clamp(self.ui.sel, 0, max(0, count - 1))
+  if s.rig_note_seq != self.ui.rig_note_seen:
+    self.ui.rig_note_seen = s.rig_note_seq
+    let name = saved_label(v.config.system.name)
+    let say = case s.rig_note
+      of RN_SAVED: "Rig saved\n" & name
+      of RN_LOADED: "Rig loaded\n" & name
+      of RN_FULL: "No room to save it:\ndelete a saved rig"
+      of RN_NOT_SAVED: "The rig couldn't\nbe saved"
+      of RN_NOT_LOADED: "That rig couldn't\nbe loaded"
+      of RN_NONE, RN_DELETED: ""
+    if say.len > 0:
+      self.ui.notice = say
+      self.ui.notice_until = v.ticks_ms + RIG_NOTICE_MS
   for i in 0 ..< min(v.sw.len, MAX_SWITCHES):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
@@ -415,6 +444,12 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
     for ch in ui.knob_edit.gear: mix(uint32(ord(ch)))
     for n in ui.knob_edit.names:
       for ch in n: mix(uint32(ord(ch)))
+  if ui.screen in {SC_RIG, SC_SAVED_RIGS}:
+    # Saved rigs: Rig's rows, and Load rig's list (core0's, as it changes).
+    mix(0x0400_0000'u32 or uint32(ui.saved_slots) or (uint32(ui.saved.len) shl 8))
+    for r in ui.saved:
+      mix(uint32(r.slot))
+      for ch in r.name: mix(uint32(ord(ch)))
   if now < ui.brightness_popup_until:
     mix(0x8000_0000'u32)
   if ui.notice_shown(now):
@@ -497,6 +532,16 @@ proc tick*(self: var UiApp, now: uint32): bool =
     if self.view.config != self.sent_cfg:
       send_config(self.view.config)
       self.sent_cfg = self.view.config
+  if self.ui.rig_request != RQ_NONE:            # Save, Load or Delete a rig, once the config's gone
+    if self.view.config != self.sent_cfg:
+      send_config(self.view.config)
+      self.sent_cfg = self.view.config
+    let cmd = case self.ui.rig_request
+      of RQ_SAVE: CMD_SAVE_RIG
+      of RQ_LOAD: CMD_LOAD_RIG
+      else: CMD_DELETE_RIG
+    send_command(cmd, int32(self.ui.rig_request_slot))
+    self.ui.rig_request = RQ_NONE
   if self.ui.restart_asked:                     # "Restart now", once the config's gone
     self.ui.restart_asked = false
     if self.view.config != self.sent_cfg:

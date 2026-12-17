@@ -46,7 +46,6 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_DISPLAY: "Display"
   of SC_PALETTE: "Palette"
   of SC_SYSTEM: "System"
-  of SC_NEW_RIG: "New rig"
   of SC_RIG: (if cfg.system.name.len > 0: cfg.system.name else: "Rig")   # the rig's name
   of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" else: "Label")
   of SC_COLOR_DETAIL: "Color #" & $ui.color_detail_index
@@ -59,7 +58,8 @@ proc screen_title*(ui: Ui, cfg: Config): string =
      of MT_SWITCH:
        (if ui.edit_index < cfg.switches.len and cfg.switches[ui.edit_index].cc_enabled:
          "Extra message" else: "Custom message"))
-  of SC_GEAR: "Gear preset"
+  of SC_SAVED_RIGS: "Load rig"
+  of SC_SAVED_RIG: saved_label(ui.saved_pick.name)
   of SC_LEARN_GEAR, SC_LEARN: "MIDI Teach"
 
 const LOG_CHAN_X = 104'i16
@@ -281,8 +281,8 @@ proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_h
 proc list_screen(s: Screen): bool =
   ## Screens whose body is a scrollable menu (everything items() builds a list
   ## for). Must match model.items(): omitting one renders it blank.
-  s in {SC_SETUP, SC_RIG, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_NEW_RIG,
-        SC_COLOR_DETAIL, SC_CUSTOM, SC_GEAR, SC_CONTROL_LIST, SC_LEARN_GEAR}
+  s in {SC_SETUP, SC_RIG, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_SAVED_RIGS, SC_SAVED_RIG,
+        SC_COLOR_DETAIL, SC_CUSTOM, SC_CONTROL_LIST, SC_LEARN_GEAR}
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Create the persistent widgets for the current list screen. Static geometry

@@ -15,9 +15,9 @@ import zlib
 
 FLASH = 0x10000000
 BOOT_LEN = 0x010000
-SLOTS = (0x010000, 0x100000)
-SLOT_LEN = 0x0F0000
-META = 0x1F0000
+SLOTS = (0x010000, 0x0B0000)
+SLOT_LEN = 0x0A0000
+META = 0x1F6000
 META_LEN = 0x1000
 FAMILY_RP2040 = 0xE48BFF56
 
@@ -56,6 +56,8 @@ def main():
     open(sys.argv[4], 'wb').write(uf2([(0, boot), (SLOTS[0], a), (SLOTS[1], b), (META, meta)]))
     print(f'>> image: bootloader {len(boot)} B, slot A {len(a)} B (crc {zlib.crc32(a):08x}), '
           f'slot B {len(b)} B (crc {zlib.crc32(b):08x})')
+    print(f'>> the app is {len(a)} B of a slot\'s {SLOT_LEN} ({len(a) * 100 // SLOT_LEN}%): '
+          f'{SLOT_LEN - max(len(a), len(b))} B ({(SLOT_LEN - max(len(a), len(b))) // 1024} KB) to spare')
 
 
 if __name__ == '__main__':

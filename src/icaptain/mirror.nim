@@ -36,7 +36,7 @@
 ## then the seven low halves), as SysEx data does elsewhere.
 
 import std/typetraits
-import ./[core, xcore, config_io, presets]
+import ./[core, xcore, config_io, factory]
 import ./models/[config, board]
 
 const

@@ -4,11 +4,17 @@
 import ../src/icaptain/pad
 
 proc pad_config(): Config =
+  ## Every switch a pad on the MPK's channel: 1-4 and 6-9 pads 1-8, 5 and 10
+  ## pads 4 and 8.
   result = default_config()
-  apply_pad_mpk(result)
+  const PADS = [1, 2, 3, 4, 4, 5, 6, 7, 8, 8]
+  for i in 0 ..< result.switches.len:
+    result.switches[i].send_mode = SEND_PAD
+    result.switches[i].channel = PAD_CHANNEL
+    result.switches[i].pad = pad_addr(false, PADS[i])
 
 suite "pads: the engine (PADS.md)":
-  test "the first-run Pad (MPK) profile: every switch a pad on channel 10":
+  test "every switch a pad on channel 10":
     let c = pad_config()
     check c.switches[0].send_mode == SEND_PAD and c.switches[0].channel == PAD_CHANNEL
     check c.switches[0].pad.pad_note == 36 and c.switches[3].pad.pad_note == 39

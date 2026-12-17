@@ -144,7 +144,7 @@ async function run() {
           JSON.stringify({ states, fw }));
     check('INFO: another chip\'s firmware, which updates itself over SysEx', fw.foreign === true && fw.canUpdate === true &&
           fw.name === "iCap'n ESP32-S3" && /^[0-9a-f]{8}$/.test(fw.build) && fw.build !== '00000000', JSON.stringify(fw));
-    check('...protocol 10, 1 KB chunks, several in flight', pedal.info.protocol === 10 && pedal.info.chunk === 1024 &&
+    check('...protocol 11, 1 KB chunks, several in flight', pedal.info.protocol === 11 && pedal.info.chunk === 1024 &&
           pedal.info.window > 1, JSON.stringify(pedal.info));
     const b = pedal.board;
     check('its board: 10 switches, no screen, BLE MIDI', b?.name === "iCap'n DIY ESP32-S3 DevKitC-1" &&

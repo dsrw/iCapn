@@ -8,7 +8,7 @@ import ../src/icaptain/sysex/receiver
 import ../src/icaptain/dfu/crc32
 import ../src/icaptain/rules/[compiler, document]
 from ../src/icaptain/rules/runtime import value, str, state_id, count, H_STATES, page
-import ../src/icaptain/[io_core, config_json, board_io, boards, presets, xcore]
+import ../src/icaptain/[io_core, config_json, board_io, boards, factory, xcore]
 import ../src/icaptain/hal/hal
 
 const DEMO_TREE = static_read("../dsl/examples/demo-pedal.json")

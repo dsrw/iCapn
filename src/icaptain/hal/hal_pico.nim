@@ -12,7 +12,7 @@
 
 import ./pico/[sdk, backlight, ws2812, radio, encoder, flash, usb, display]
 import std/volatile
-import ../dfu/layout
+import ../dfu/[layout, flash_region]
 
 const
   ADC_BASE_GPIO = 26   ## GP26..29 are ADC inputs 0..3
@@ -431,11 +431,11 @@ var flash_binary_start {.importc: "__flash_binary_start".}: uint8
   ## start of flash for an image without the bootloader.
 
 proc running_slot*(self: Hal): uint8 =
-  if cast[uint32](addr flash_binary_start) >= 0x10100000'u32: 1 else: 0
+  if cast[uint32](addr flash_binary_start) >= 0x10000000'u32 + SLOT_B_OFFSET: 1 else: 0
 
 proc can_update*(self: Hal): bool =
   ## Running from a slot, behind the bootloader: a new firmware can go in the other.
-  cast[uint32](addr flash_binary_start) >= 0x10010000'u32
+  cast[uint32](addr flash_binary_start) >= 0x10000000'u32 + SLOT_A_OFFSET
 
 proc watchdog_disable() {.importc, header: "hardware/watchdog.h".}
 
@@ -584,3 +584,24 @@ proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   for k in 0 .. 3: buf[8 + k] = uint8(h shr (8 * k))
   rules_write(buf)
   true
+
+# --- saved rigs (rig_store.nim): their flash region, read in place ---------------
+# (Erased and programmed as the firmware update is: dfu/flash_region, core1
+# parked and interrupts off for each. In the simulator without nemu's
+# `flashWrites` nothing's written, and the store's read-back says so.)
+
+proc rigs_slots*(self: Hal): int = RIG_SLOTS
+
+proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
+  if dst.len > 0: copy_mem(addr dst[0], flash_ptr(RIGS_OFFSET + offset), dst.len)
+
+proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
+  flash_ptr(RIGS_OFFSET + offset)
+
+proc rigs_erase*(self: var Hal, offset, len: uint32) =
+  do_assert offset + len <= RIGS_LEN
+  region_erase(RIGS_OFFSET + offset, len)
+
+proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
+  do_assert offset + uint32(page.len) <= RIGS_LEN
+  region_program(RIGS_OFFSET + offset, page)

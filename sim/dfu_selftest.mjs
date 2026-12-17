@@ -18,10 +18,12 @@
 //     back, a refused BEGIN, a pedal gone quiet, let go while it restarts):
 //     nothing of it left running (no timer: sim/timer-watch.mjs), nothing more
 //     sent, and a pedal that was connected keeps its keep-alive.
-//   - from the firmware before (`../build/old-firmware.uf2`, made by
-//     sim/old_firmware.sh, or ICAP_OLD_UF2): a pedal on SysEx protocol 6
-//     (256-byte DATA, one at a time) updated by this editor, which sends to it
-//     as it asks, then connected on this build (protocol 10: 1 KB, a window).
+//   - a pedal on the first flash layout (`../build/old-firmware.uf2`, made by
+//     sim/old_firmware.sh: the last build before saved rigs, or ICAP_OLD_UF2):
+//     its slots aren't where this firmware's are, so the editor never updates
+//     it over SysEx (it says to, by hand, once), and neither firmware's target
+//     is the other's (4 there, 6 here: NAK 8). Flashed by hand with this uf2
+//     it runs this build, its rig and settings kept, and then updates as usual.
 // Each update says how many DATA frames it took and how long, emulated (the
 // emulator's MIDI is a ring in RAM read once a pass, not USB: its times are
 // the mechanism's, not a real pedal's).
@@ -151,7 +153,7 @@ async function update() {
   const old = p.info.firmware.build;
   check('an older build: held, and it can be updated', p.state === 'firmware' && p.firmware.pedal.canUpdate &&
         old !== carried.build && p.info.firmware.slot === 0, JSON.stringify(p.firmware));
-  check('...on protocol 10: 1 KB chunks, several in flight', p.info.protocol === 10 && p.info.chunk === 1024 && p.info.window > 1,
+  check('...on protocol 11: 1 KB chunks, several in flight', p.info.protocol === 11 && p.info.chunk === 1024 && p.info.window > 1,
         JSON.stringify({ protocol: p.info.protocol, chunk: p.info.chunk, window: p.info.window }));
   const seen = [];
   const r = await timedUpdate(p, { onProgress: (a, b) => seen.push([a, b]) });
@@ -325,40 +327,67 @@ async function stops() {
         JSON.stringify({ r, ms: Date.now() - t1 }));
 }
 
-// A pedal on the firmware before this one (SysEx protocol 6): 256-byte DATA,
-// one at a time, as it says. Updated by this editor, it comes back on this
-// build, which then takes the window.
-async function fromOld() {
-  console.log('-- from the firmware before (protocol 6)');
+// A pedal on the first flash layout (the firmware before saved rigs): never
+// updated over SysEx, by this editor or by an older one's target; by hand,
+// once, it keeps its rig and settings, and runs this build.
+async function oldLayout() {
+  console.log('-- a pedal on the first flash layout');
   const path = process.env.ICAP_OLD_UF2 ?? join(HERE, '../build/old-firmware.uf2');
   if (!existsSync(path)) {
     failed++;
-    console.log(`FAIL no ${path}: build it with sim/old_firmware.sh (the last protocol 6 build), or set ICAP_OLD_UF2`);
+    console.log(`FAIL no ${path}: build it with sim/old_firmware.sh (the last build on the first layout), or set ICAP_OLD_UF2`);
     return;
   }
+  const L = IcapLink;
   core = newCore({ uf2: readFileSync(path), lcd: { push() {} }, flashWrites: true }, 'nemu');
   core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
-  const access = fakeAccess();
-  plugIn(access, core);
-  const p = await connect(access);
-  check('an older pedal on protocol 6: held, it can be updated, one 256-byte frame at a time',
-        p.state === 'firmware' && p.firmware.pedal.canUpdate && p.info.protocol === 6 && p.info.chunk === 256 &&
-        p.info.window === 1 && p.info.firmware.slot === 0, JSON.stringify({ state: p.state, info: p.info }));
-  const r = await timedUpdate(p);
-  check('updated by this editor: connected, on the new build, from B', r.ok && p.state === 'connected' &&
-        p.info.firmware.build === carried.build && p.info.firmware.slot === 1 && core.resets === 1,
-        JSON.stringify({ r, state: p.state, fw: p.info.firmware }));
-  check('...sent as it asked: 256 bytes, one at a time', r.stats.chunk === 256 && r.stats.window === 1 &&
-        r.stats.frames === Math.ceil(carried.slots[1].length / 256), JSON.stringify(r.stats));
-  check('...and now on protocol 10, which takes a window', p.info.protocol === 10 && p.info.chunk === 1024 && p.info.window > 1,
-        JSON.stringify({ protocol: p.info.protocol, chunk: p.info.chunk, window: p.info.window }));
-  const rec = flashRecord();
-  check('...confirmed', !rec.trial && rec.active === 1 && rec.slots[1].crc === carried.slots[1].crc, JSON.stringify(rec));
-  // This build, updated again by the editor (into A), now with the window.
-  const again = await timedUpdate(p, { image: carried.image(0) });
-  check('...then updated again, with the window', again.ok && p.info.firmware.slot === 0 && core.resets === 2 &&
-        again.stats.chunk === 1024 && again.stats.window > 1, JSON.stringify(again));
+  let access = fakeAccess();
+  let usb = plugIn(access, core);
+  let p = await connect(access);
+  check('a pedal on the first layout: held, never updated over USB', p.state === 'firmware' && p.info.firmware.canUpdate &&
+        p.info.firmware.layout === 1 && !p.info.savedRigs && p.firmware.pedal.layoutChanged && !p.firmware.pedal.canUpdate,
+        JSON.stringify({ state: p.state, fw: p.info.firmware, firmware: p.firmware }));
+  let r = await p.update({ log: quiet });
+  check('...an update says: by hand, once; nothing sent', !r.ok && /by hand/.test(r.error) && usb.data === 0, JSON.stringify(r));
+  r = await p.update({ log: quiet, image: carried.image(1 - p.info.firmware.slot) });
+  check('...not even an image given', !r.ok && /by hand/.test(r.error) && usb.data === 0, JSON.stringify(r));
+  const l = p._raw, img = carried.image(1);
+  const begin = await l.request(L.CMD.BEGIN, [L.TARGET_FIRMWARE, ...L.num(img.length, 5), ...L.num(crc32(img), 5)]);
+  check('...and this build\'s firmware target is unknown to it (NAK 8)', begin.cmd === L.CMD.NAK && begin.body[0] === 8,
+        JSON.stringify(begin));
+  await l.writeSettings({ brightness: 40 });       // (its own settings, kept through it all)
+  await waitNs(4000);                              // (saved 2.5 s after)
+  const fp = p.info.rig.fingerprint;
+  const old = core._flash().slice();
   await p.close();
+  // By hand (picotool load, or BOOTSEL and copy): what the uf2 holds is
+  // written, the rest of the flash stays.
+  core = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: true }, 'nemu');
+  const f = core._flash(), runs = packed.meta.parts;
+  const ours = (i) => runs.some((q) => i >= q.offset && i < q.offset + q.length);
+  for (let i = 0; i < Math.min(f.length, old.length); i += 256) if (!ours(i)) f.set(old.subarray(i, i + 256), i);
+  core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  access = fakeAccess();
+  usb = plugIn(access, core);
+  p = await connect(access);
+  check('flashed by hand: this build, from A, on the second layout, keeping rigs', p.state === 'connected' &&
+        p.info.firmware.build === carried.build && p.info.firmware.slot === 0 && p.info.firmware.layout === 2 &&
+        p.info.savedRigs && p.firmware.pedal.canUpdate && !p.firmware.pedal.layoutChanged,
+        JSON.stringify({ state: p.state, fw: p.info.firmware }));
+  const set = await p.link.readSettings();
+  check('...its rig and settings kept', p.info.rig.fingerprint === fp && set.brightness === 40,
+        JSON.stringify({ fp, now: p.info.rig.fingerprint, set }));
+  const saved = await p.link.savedRigs();
+  check('...no saved rigs (what was in their place isn\'t one)', saved.slots === 18 && saved.free === 18 &&
+        saved.rigs.length === 0, JSON.stringify(saved));
+  const four = await p._raw.request(L.CMD.BEGIN, [4, ...L.num(img.length, 5), ...L.num(crc32(img), 5)]);
+  check('...an older editor\'s firmware target (4) is unknown to it (NAK 8)', four.cmd === L.CMD.NAK && four.body[0] === 8,
+        JSON.stringify(four));
+  const again = await timedUpdate(p, { image: carried.image(1) });
+  check('...then updated as usual, into B', again.ok && p.info.firmware.slot === 1 && p.state === 'connected',
+        JSON.stringify(again));
+  await p.close();
+  leftOver('...and let go: nothing left running');
 }
 
 async function hangs() {
@@ -415,7 +444,7 @@ if (process.argv.includes('--bench')) {
     check('...as it ships them: each slot\'s part, and the whole uf2 again', same(await shipped.image(0), carried.image(0)) &&
           same(await shipped.image(1), carried.image(1)) && same(await shipped.uf2(), UF2) && shipped.build === carried.build);
     await update();
-    await fromOld();
+    await oldLayout();
     await refused();
     await pulled();
     await stops();

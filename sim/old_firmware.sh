@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build the firmware image of an earlier commit, for the selftests that update
-# a pedal running it (sim/dfu_selftest.mjs: the editor updating a pedal on the
-# firmware before; SYSEX-DFU.md). The default is the last build on SysEx
-# protocol 6 (256-byte DATA, one at a time), what pedals ran before protocol 7.
+# Build the firmware image of an earlier commit, for the selftests that connect
+# to a pedal running it (sim/dfu_selftest.mjs: the editor never updating a pedal
+# on the first flash layout over SysEx; SYSEX-DFU.md). The default is the last
+# build on the first layout (960 KB slots, protocol 10), before saved rigs.
 #
 #   sim/old_firmware.sh [rev]     -> build/old-firmware.uf2 (and build/old-firmware-<rev>.uf2)
 #
@@ -11,7 +11,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
-REV="${1:-bcdeb09}"
+REV="${1:-d64af7e}"
 OUT="$ROOT/build"
 mkdir -p "$OUT"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/icap-old-XXXXXX")"

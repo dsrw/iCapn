@@ -7,7 +7,7 @@ import ../src/icaptain/json_min
 import ../src/icaptain/[config_json, board_io]
 import ../src/icaptain/engine
 import ../src/icaptain/boards
-import ../src/icaptain/presets
+import ../src/icaptain/factory
 import ../src/icaptain/models/[config, controls, palette, midi, board]
 import ../src/icaptain/ui/[model, nav]
 from ../src/icaptain/ui/render import status_lines, fit_status, screen_title
@@ -23,6 +23,7 @@ include ./test_mirror  # mirror mode
 include ./test_esp32   # the ESP32-S3 port: its boards, BLE MIDI
 include ./test_style   # the naming convention (CLAUDE.md, "Code style")
 include ./test_pads    # pads (PADS.md)
+include ./test_rig_store # saved rigs (rig_store.nim)
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":
@@ -662,17 +663,15 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check cfg.system.boot_message.len == 1
     check cfg.system.boot_message[0] == cc(16, 119, 127)
 
-  test "gear-preset submenu applies a bundled preset":
-    ui.push(SC_NEW_RIG)
-    ui.sel = 3                         # Palette, Simple, Pad, [Gear preset]
-    ui.click(cfg)
-    check ui.screen == SC_GEAR
-    ui.sel = 0                         # Loopy generic (Clovis is index 1)
+  test "New rig asks, then the factory rig takes this one's place":
+    cfg.system.name = "Mine"
+    ui.push(SC_RIG)
+    ui.sel = ui.item_row(cfg, AC_RIG_NEW)
     ui.click(cfg)
     check ui.screen == SC_CONFIRM      # it replaces the rig: asks first
     ui.click(cfg)                      # Yes
     check ui.screen == SC_MAIN
-    check cfg.system.name == "Loopy"
+    check cfg.system.name == clovis_comet().system.name
 
   test "palette grid: + tile appends a color":
     ui.push(SC_PALETTE)
@@ -681,12 +680,6 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.click(cfg)
     check cfg.palette.count == n + 1
     check ui.screen == SC_COLOR_DETAIL
-
-  test "pad auto-assign maps switch 1 -> pad A1":
-    apply_pad_mpk(cfg)
-    check cfg.switches[0].send_mode == SEND_PAD
-    check cfg.switches[0].pad.label == "A1"
-    check cfg.switches[3].pad.label == "A4"
 
 suite "config persistence (SPEC §3)":
   test "blob round-trips system + controls + palette":
@@ -1090,8 +1083,8 @@ suite "log scroll acceleration":
     for i in 1 .. 30: t += 20; discard ui.scroll_step(t + 200, 1, 8)
     check ui.scroll_step(t + 220, -1, 8) == 1     # reversed
 
-suite "a gear preset is a new rig; the pedal's own settings stay":
-  test "loading a gear preset replaces the rig, not the pedal's own":
+suite "New rig is the factory rig; the pedal's own settings stay":
+  test "New rig replaces the rig, not the pedal's own":
     var cfg = default_config()
     cfg.system.brightness = 35                           # the pedal's own
     cfg.system.battery_charging = true
@@ -1106,7 +1099,7 @@ suite "a gear preset is a new rig; the pedal's own settings stay":
     cfg.system.log_midi = LM_IN
     cfg.system.status = SS_OFF
     cfg.system.switches = false
-    apply_preset(cfg, PRESET_CLOVIS_COMET)
+    new_rig(cfg)
     check cfg.switches[0].label == "VERB"                # the rig changed
     check cfg.system.name == "Clovis"
     check cfg.system.boot_message.len == 1
@@ -1119,14 +1112,6 @@ suite "a gear preset is a new rig; the pedal's own settings stay":
     check cfg.system.thru_usb and cfg.system.radio_id == 3 and cfg.system.usb_role == UR_GEAR
     check cfg.expression[0].cal_min == 9 and cfg.expression[0].cal_max == 101
     check cfg.system.rig_id == "abc" and cfg.system.rig_version == 7
-
-  test "a profile changes the switches only":
-    var cfg = clovis_comet()
-    cfg.system.brightness = 35
-    let was = cfg
-    apply_preset(cfg, PRESET_PAD_MPK)
-    for s in cfg.switches: check s.send_mode == SEND_PAD
-    check cfg.palette == was.palette and cfg.system == was.system and cfg.encoder == was.encoder
 
 suite "the large status":
   test "one line if it fits; else the page, then the groups, apart at the separators":
@@ -1190,7 +1175,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     var cfg = clovis_comet()
     var ui = Ui.init()
 
-  test "the shipped presets":
+  test "the factory rig":
     check round_trips(cfg)
     check round_trips(default_config())
 
@@ -1438,7 +1423,9 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System"]
     ui.on(SC_RIG)
     check ui.labels(cfg) == @["Controls", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
-                              "Unlit switches", "Encoder", "Boot message", "New rig"]
+                              "Unlit switches", "Encoder", "Boot message", "New rig"]   # (no saved rigs here)
+    ui.saved_slots = 18                                # a pedal that keeps rigs
+    check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]
     check screen_title(ui, cfg) == "Clovis"           # the rig's name is its title
     var nameless = cfg
     nameless.system.name = ""
@@ -1449,9 +1436,14 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.labels(cfg) == @["Brightness", "Battery meter"]
     ui.on(SC_SYSTEM)
     check ui.labels(cfg) == @["About iCap'n", "Charge battery", "Factory reset", "Hardware probe"]
-    ui.on(SC_NEW_RIG)
-    check ui.labels(cfg) == @["Palette (host-driven)", "Simple / local", "Pad (MPK)", "Gear preset"]
-    check screen_title(ui, cfg) == "New rig"
+    ui.on(SC_SAVED_RIGS)
+    check ui.labels(cfg) == @["No saved rigs yet:", "Save rig keeps this one"]
+    check screen_title(ui, cfg) == "Load rig"
+    ui.saved = @[SavedEntry(slot: 3, name: "Band"), SavedEntry(slot: 0, name: "")]
+    check ui.labels(cfg) == @["Band", "No name"]
+    ui.saved_pick = ui.saved[0]
+    ui.on(SC_SAVED_RIG)
+    check ui.labels(cfg) == @["Load", "Delete"] and screen_title(ui, cfg) == "Band"
 
   test "the rig's part of system.json is what the fingerprint counts":
     let base = default_config()
@@ -1511,7 +1503,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.rotate(cfg, -1)                                 # up from the top: the last row
     check ui.items(cfg)[ui.sel].act == AC_RIG_NEW
     ui.click(cfg)
-    check ui.screen == SC_NEW_RIG
+    check ui.screen == SC_CONFIRM
     ui.fire_hold(cfg)
     check ui.screen == SC_RIG and ui.items(cfg)[ui.sel].act == AC_RIG_NEW
     ui.fire_hold(cfg)
@@ -1520,33 +1512,77 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.screen == SC_MAIN
 
   test "New rig asks first: No changes nothing, Yes applies it and goes home":
+    cfg.system.name = "Mine"
+    cfg.switches[0].cc = 99
+    cfg.system.brightness = 25
     ui.on(SC_RIG)
     ui.sel = ui.item_row(cfg, AC_RIG_NEW)
-    ui.click(cfg)
-    ui.sel = ui.item_row(cfg, AC_NEW_SIMPLE)
     let was = cfg
     ui.click(cfg)
-    check ui.screen == SC_CONFIRM and ui.confirm.msg == "Change every switch?"
+    check ui.screen == SC_CONFIRM and ui.confirm.msg == "Start a new rig?"
     ui.confirm_sel = 1; ui.click(cfg)                  # No
-    check ui.screen == SC_NEW_RIG and cfg == was
+    check ui.screen == SC_RIG and cfg == was
     ui.click(cfg)
     ui.fire_hold(cfg)                                  # held: cancelled
-    check ui.screen == SC_NEW_RIG and cfg == was
+    check ui.screen == SC_RIG and cfg == was
     ui.click(cfg); ui.click(cfg)                       # Yes
     check ui.screen == SC_MAIN and ui.stack.len == 1
-    for s in cfg.switches: check s.send_mode == SEND_TOGGLE and s.feedback_mode == FB_AUTO
-    # A gear preset: the whole rig, the pedal's own kept.
-    cfg.system.brightness = 25
-    ui.on(SC_NEW_RIG)
-    ui.sel = ui.item_row(cfg, AC_NEW_GEAR)
+    check same_rig(cfg, clovis_comet()) and cfg.system.brightness == 25   # the pedal's own kept
+
+  test "Save rig: a new one at once; one of its name, or no room, asks first":
+    ui.saved_slots = 18
+    ui.saved_room = true
+    ui.saved_as = -1
+    ui.on(SC_RIG)
+    ui.sel = ui.item_row(cfg, AC_RIG_SAVE)
+    ui.click(cfg)                                      # a new one: no question
+    check ui.screen == SC_MAIN and ui.rig_request == RQ_SAVE
+    ui.rig_request = RQ_NONE
+    ui.saved_as = 4                                    # one of its name is saved
+    ui.on(SC_RIG)
+    ui.sel = ui.item_row(cfg, AC_RIG_SAVE)
     ui.click(cfg)
-    check ui.screen == SC_GEAR
-    ui.sel = 0                                         # Loopy generic
+    check ui.screen == SC_CONFIRM and ui.confirm.msg == "Replace the saved rig?"
+    check cfg.system.name in ui.confirm.detail
+    ui.confirm_sel = 1; ui.click(cfg)                  # No
+    check ui.screen == SC_RIG and ui.rig_request == RQ_NONE
+    ui.click(cfg); ui.click(cfg)                       # Yes
+    check ui.screen == SC_MAIN and ui.rig_request == RQ_SAVE and ui.rig_request_slot == 4
+    ui.rig_request = RQ_NONE
+    ui.saved_as = -1
+    ui.saved_room = false                              # every slot taken
+    ui.on(SC_RIG)
+    ui.sel = ui.item_row(cfg, AC_RIG_SAVE)
     ui.click(cfg)
-    check ui.screen == SC_CONFIRM and ui.confirm.msg == "Replace this rig?"
-    check "Loopy generic" in ui.confirm.detail
+    check ui.screen == SC_CONFIRM and ui.confirm.msg == "No room: delete one?"
+    ui.click(cfg)                                      # Yes: Load rig's list, to delete one
+    check ui.screen == SC_SAVED_RIGS and ui.rig_request == RQ_NONE
+
+  test "Load rig: a saved rig, then Load or Delete, each asked first":
+    ui.saved_slots = 18
+    ui.saved = @[SavedEntry(slot: 5, name: "Band"), SavedEntry(slot: 2, name: "Solo")]
+    ui.on(SC_RIG)
+    ui.sel = ui.item_row(cfg, AC_RIG_LOAD)
     ui.click(cfg)
-    check ui.screen == SC_MAIN and cfg.system.name == "Loopy" and cfg.system.brightness == 25
+    check ui.screen == SC_SAVED_RIGS
+    ui.rotate(cfg, 1)
+    ui.click(cfg)                                      # Solo
+    check ui.screen == SC_SAVED_RIG and ui.saved_pick.slot == 2
+    ui.sel = ui.item_row(cfg, AC_SAVED_DELETE)
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM and ui.confirm.msg == "Delete this rig?" and "Solo" in ui.confirm.detail
+    ui.click(cfg)                                      # Yes: back to the list
+    check ui.screen == SC_SAVED_RIGS and ui.rig_request == RQ_DELETE and ui.rig_request_slot == 2
+    ui.rig_request = RQ_NONE
+    ui.sel = 0
+    ui.click(cfg)                                      # Band
+    ui.sel = ui.item_row(cfg, AC_SAVED_LOAD)
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM and ui.confirm.msg == "Load this rig?"
+    ui.confirm_sel = 1; ui.click(cfg)                  # No
+    check ui.screen == SC_SAVED_RIG and ui.rig_request == RQ_NONE
+    ui.click(cfg); ui.click(cfg)                       # Yes: home, and core0 loads it
+    check ui.screen == SC_MAIN and ui.rig_request == RQ_LOAD and ui.rig_request_slot == 5
 
   test "Factory reset (System) still resets everything":
     cfg.system.brightness = 5

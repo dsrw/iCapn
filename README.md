@@ -27,9 +27,9 @@ iCap'n is an independent implementation; no proprietary firmware source was used
   home screen, encoder, boot message, and New rig); **MIDI**, **Display** and
   **System** are the pedal's own settings, which stay with it whatever rig it
   has. Settings are saved to flash automatically.
-- Built-in presets for common rigs (Rig > New rig), factory reset, battery
-  meter and charge control, and a hardware probe for working out a new board's
-  wiring.
+- Rigs kept on the pedal (Rig > Save rig, Load rig: up to 18, by name), a
+  plain starting rig (Rig > New rig), factory reset, battery meter and charge
+  control, and a hardware probe for working out a new board's wiring.
 - Wireless MIDI through the MIDI Captain's built-in radio.
 - USB gear mode: the pedal drives a USB MIDI device (a modeller, a synth)
   from its own USB port, with no computer between (`USB-HOST.md`, "Setting
@@ -78,7 +78,7 @@ the bootloader, then `picotool load -x csource/build/icaptain.uf2`.
 | **M3** on-device setup UI, saved settings | **done** | The full setup UI on the screen. Settings auto-save to flash a couple of seconds after a change; a damaged or empty save falls back to defaults; factory reset. |
 | **M4** encoder, expression pedals, battery | **done** | Absolute / relative encoder, encoder push, expression pedals with smoothing, LED and backlight brightness, battery meter and charge control. |
 | **M5** pad / Launchpad emulation | **done, unverified** | Pad switches send notes and take Akai's pad colour messages (solid, pulsing, blinking, in step with MIDI clock): `PADS.md`. Not yet tried with Loopy Pro or a real MPK. |
-| **M6** first-run picker, presets, hardware probe | **done** | First-run profiles, built-in presets, the custom-message editor and the hardware probe. Some gear presets (Helix, Kemper, Sonicake, …) are listed but not filled in yet. |
+| **M6** first-run picker, presets, hardware probe | **done** | The custom-message editor and the hardware probe. The first-run profiles and gear presets are gone: New rig starts from the factory rig, and rigs are kept on the pedal (Save rig, Load rig) or in the editor. |
 | **M7** home-built controllers | **in progress** | Boards without a screen are supported, and a demo board plus [`board.example.json`](board.example.json) describe custom wiring. Loading a `board.json` on the device isn't wired up yet. |
 
 ## Hardware
@@ -91,4 +91,4 @@ the bootloader, then `picotool load -x csource/build/icaptain.uf2`.
   optional. Support for custom wiring is the M7 work above.
 
 Settings are stored as JSON (`system`, `controls`, `palette`) in a reserved
-flash sector; [`presets/`](presets/) has examples of the format.
+flash sector; [`presets/`](presets/) has examples of the format (the factory rig's).

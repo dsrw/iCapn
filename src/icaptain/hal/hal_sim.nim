@@ -148,3 +148,65 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
 proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   sim_rules = @program
   true
+
+# --- saved rigs (rig_store.nim): a NOR-flash model -----------------------------
+# Like dfu/flash_region_sim: erase sets a 4 KB sector to 0xFF, programming only
+# clears bits (a program needing a 0->1 trips an assert), and the tests can cut
+# the power: after `sim_rigs_ops_left` more erases or programs, nothing more is
+# written (as if it went dark there), until `sim_rigs_power_on`.
+
+const SIM_RIG_SLOTS = 18          ## (dfu/layout.nim's RIG_SLOTS)
+const SIM_RIG_SLOT_LEN = 0x9000   ## (and RIG_SLOT_LEN)
+
+var
+  sim_rigs*: seq[uint8]
+  sim_rigs_ops_left* = -1         ## erases and programs before the power's cut (-1: never)
+  sim_rigs_ops* = 0               ## erases and programs done (to cut at each in turn)
+
+proc sim_rigs_ready() =
+  if sim_rigs.len == 0:
+    sim_rigs = new_seq[uint8](SIM_RIG_SLOTS * SIM_RIG_SLOT_LEN)
+    for b in sim_rigs.mitems: b = 0xFF
+
+proc sim_rigs_reset*() =
+  ## A blank region (tests).
+  sim_rigs = @[]
+  sim_rigs_ops_left = -1
+  sim_rigs_ops = 0
+
+proc sim_rigs_power_on*() = sim_rigs_ops_left = -1
+
+proc sim_rigs_powered(): bool =
+  inc sim_rigs_ops
+  if sim_rigs_ops_left == 0: return false
+  if sim_rigs_ops_left > 0: dec sim_rigs_ops_left
+  true
+
+proc rigs_slots*(self: Hal): int = SIM_RIG_SLOTS
+
+proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
+  sim_rigs_ready()
+  for k in 0 ..< dst.len: dst[k] = sim_rigs[int(offset) + k]
+
+proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
+  sim_rigs_ready()
+  cast[ptr UncheckedArray[uint8]](sim_rigs[int(offset)].addr)
+
+proc rigs_erase*(self: var Hal, offset, len: uint32) =
+  sim_rigs_ready()
+  do_assert offset mod 0x1000 == 0 and len mod 0x1000 == 0
+  do_assert int(offset + len) <= sim_rigs.len
+  if not sim_rigs_powered(): return
+  for k in int(offset) ..< int(offset + len): sim_rigs[k] = 0xFF
+
+proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
+  sim_rigs_ready()
+  do_assert offset mod 256 == 0 and page.len mod 256 == 0
+  do_assert int(offset) + page.len <= sim_rigs.len
+  if not sim_rigs_powered(): return
+  for k in 0 ..< page.len:
+    let o = int(offset) + k
+    # (0xFF leaves a byte as it is: how a delete programs one word of a header)
+    do_assert page[k] == 0xFF or (page[k] and not sim_rigs[o]) == 0,
+      "program needs a 0->1 (no erase) at " & $o
+    sim_rigs[o] = sim_rigs[o] and page[k]

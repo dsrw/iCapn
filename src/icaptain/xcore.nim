@@ -21,6 +21,7 @@ import std/[sysatomics, volatile]  # fence(): a full barrier (dmb on the M0+)
 import ./core
 import ./models/[config, palette, midi, controls]
 from ./pad import PadBeat
+from ./dfu/layout import RIG_SLOTS
 import ./ui/model
 
 when defined(pico):
@@ -35,6 +36,8 @@ const
   EDIT_NAME_LEN* = 24    ## a knob's or gear's name while editing knobs
   EDIT_KNOBS_MAX* = 3    ## knobs a switch edits
   GEAR_NAME_LEN* = 24    ## the USB device's name core1 gets (gear mode)
+  SAVED_MAX* = RIG_SLOTS ## saved rigs core1 lists (rig_store.nim)
+  SAVED_NAME_LEN* = 24   ## ...and each one's name, as far as it shows
 
 # --- what crosses ---------------------------------------------------------------
 
@@ -58,6 +61,14 @@ type
   Command* = enum
     CMD_ENCODER_PUSH  ## fire the encoder's push control (a click on main)
     CMD_RESTART       ## save the config and restart (a new USB role takes effect)
+    CMD_SAVE_RIG      ## keep the rig (the config core1 sent first) as a saved rig, by its name
+    CMD_LOAD_RIG      ## play the saved rig in slot `arg` instead of this one
+    CMD_DELETE_RIG    ## delete the saved rig in slot `arg`
+
+  CommandReq* = object
+    ## core1 -> core0: a command, and what it's about.
+    cmd*: Command
+    arg*: int32       ## CMD_LOAD_RIG, CMD_DELETE_RIG: the slot
 
   OutRequest* = object
     ## core1 -> core0: a message to send (MIDI learn), and where.
@@ -99,6 +110,21 @@ type
     usb_gear*: bool          ## USB is the host of a MIDI device (gear mode) since power-on
     gear_on*, gear_midi*: bool  ## ...a device is attached; it has MIDI
     gear_name*: array[GEAR_NAME_LEN, char] ## ...its name (NUL-padded; empty till read)
+    saved_slots*: int8       ## how many rigs the pedal keeps (0: none here; rig_store.nim)
+    saved_count*: int8       ## the saved rigs, by name (one of each)...
+    saved_slot*: array[SAVED_MAX, int8]           ## ...each one's slot
+    saved_name*: array[SAVED_MAX, array[SAVED_NAME_LEN, char]] ## ...and name (NUL-padded)
+    saved_as*: int8          ## the slot of the saved rig with this rig's name (-1: none)
+    saved_room*: bool        ## a slot is free
+    rig_note*: RigNote       ## how the last Save, Load or Delete went...
+    rig_note_seq*: uint8     ## ...counted, so each shows once
+
+  RigNote* = enum
+    ## How a saved rig's Save, Load or Delete went (core0 -> core1: what to say).
+    RN_NONE, RN_SAVED, RN_LOADED, RN_DELETED,
+    RN_FULL        ## no slot free to save it in
+    RN_NOT_SAVED   ## the flash didn't take it (or it's too big)
+    RN_NOT_LOADED  ## damaged, or from a firmware with another format
 
   LedBase* = enum
     LB_ENGINE   ## each switch shows the engine's colour
@@ -191,7 +217,7 @@ proc version*[T](s: var Seqlocked[T]): uint32 =
 var
   inputs: Ring[InputEvent, 64]      ## core0 -> core1
   log_entries: Ring[LogEntry, 64]   ## core0 -> core1
-  commands: Ring[Command, 16]       ## core1 -> core0
+  commands: Ring[CommandReq, 16]    ## core1 -> core0
   out_requests: Ring[OutRequest, 16]  ## core1 -> core0
   status: Seqlocked[Status]         ## core0 -> core1
   ui_state: Seqlocked[UiState]      ## core1 -> core0
@@ -389,7 +415,7 @@ proc take_ui_state*(u: var UiState): bool =
   u = ui_state.read
   true
 
-proc take_command*(c: var Command): bool = commands.pop(c)
+proc take_command*(c: var CommandReq): bool = commands.pop(c)
 proc take_out_request*(r: var OutRequest): bool = out_requests.pop(r)
 proc io_link_tick*() = discard
 
@@ -458,8 +484,8 @@ proc take_uploaded_config*(cfg: var Config): bool =
 
 proc send_ui_state*(u: UiState) =
   if link_mode != LM_REPLAY: ui_state.write u
-proc send_command*(c: Command) =
-  if link_mode != LM_REPLAY: commands.push c
+proc send_command*(c: Command, arg = 0'i32) =
+  if link_mode != LM_REPLAY: commands.push CommandReq(cmd: c, arg: arg)
 proc send_out_request*(r: OutRequest) =
   if link_mode != LM_REPLAY: out_requests.push r
 

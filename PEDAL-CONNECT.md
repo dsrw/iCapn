@@ -116,6 +116,14 @@ works only with a pedal running that build:
   found again, now on the right firmware.
 - Pedals flashed before the bootloader (FIRMWARE-CHANGES 41) can't take an
   update over USB: the first time is by hand.
+- **Never into another flash map.** The carried firmware says which layout
+  it's for (`layout`, `sim/firmware.mjs`), and INFO which one the pedal's
+  slots are on (its firmware flags, bit 4: `SYSEX.md`). A pedal on the first
+  layout (960 KB slots, before saved rigs, FIRMWARE-CHANGES 59) isn't offered
+  **Update the pedal** (`firmware.pedal.layoutChanged`, and `update()`
+  refuses it whatever it's given): the dialog says the update keeps the
+  pedal's memory another way, so it's by hand, once, its rig and settings
+  kept, and offers the download (`SYSEX-DFU.md`, "Flashing by hand, once").
 
 ## Rig and pedal
 
@@ -273,6 +281,12 @@ messages, the same tests.
   Otherwise there's an order: the editor takes a change the pedal made before
   sending its own (it never sends a rig older than the pedal's), and the
   pedal's next change is taken on top of the editor's.
+- **Another rig on the pedal** (Load rig in its menus: a rig whose id isn't
+  the open one's) isn't taken into the open rig: it opens here (`took_other`).
+  One of your rigs as the pedal has it opens as it is; one the pedal has
+  another version of comes in as the pedal has it, and yours is kept beside it
+  under another name; one that isn't yours comes in as a new rig. New rig in
+  its menus keeps the rig's id: it's a change to the open rig, as any edit.
 - **No "connect the editor" in between.** The config and the program of one
   upload come one after the other; the pedal's advanced controls wait for the
   other half (as long as an upload session lasts, 10 s, and while the pedal's
@@ -450,6 +464,17 @@ setting.
   program's (the pedal runs that switch by itself), so that switch is pressed
   instead (`document.standard_switch`). Refused (a group just added, not on
   the pedal yet; one that can't be applied), it says so.
+- **The pedal's saved rigs** (protocol 11: Setup > Rig > Save rig and Load
+  rig, `SYSEX.md`, "Saved rigs"). Connected to a pedal that keeps rigs, the
+  rigs menu (the rig's name, "Your rigs, examples, files") has **On the
+  pedal**: the rigs it keeps, read each time the menu opens (RIGS). Clicking
+  one opens it here (read off the pedal: one of yours as the pedal has it
+  opens that rig; another version, or one not yours, comes in as a rig of its
+  own, named so it's not taken for another); × deletes it from the pedal
+  (Undo saves it there again). **Save this rig on the pedal** keeps the rig
+  as it is there, under its name (one of that name is replaced; no room: it
+  says to delete one first), and notes that version in the rig's history, so
+  loading it on the pedal later finds them in step.
 - **The pedal's own settings** head Settings while one is connected, and
   only then: the rows are what its board has (`pedal_setting_rows`: a radio's
   only with a radio, DIN thru only with DIN, the battery's only with a
