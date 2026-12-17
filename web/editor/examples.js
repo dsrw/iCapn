@@ -544,6 +544,7 @@ window.ICAPN_EXAMPLES = {
       ]
      }
     ],
+    "start": "solo",
     "on": {
      "press": [
       {
@@ -1418,6 +1419,7 @@ window.ICAPN_EXAMPLES = {
       ]
      }
     ],
+    "start": "white",
     "on": {
      "press": [
       {
@@ -2105,6 +2107,7 @@ window.ICAPN_EXAMPLES = {
       ]
      }
     ],
+    "start": "chorus",
     "on": {
      "press": [
       {

@@ -1660,3 +1660,83 @@ suite "picking on the pedal drawing":
     d.to_states(five, false)
     check ("gear", "fx") in five.control_targets and ("gear", PedalId) in five.control_targets
     check d.default_edit_knobs(five) == %*[{"gear": "fx", "part": "mix"}]
+
+suite "switch modes: remembers its own state, starts at, back when let go":
+  proc fx(): JsonNode =
+    result = new_doc()
+    result["gear"]["fx"] = %*{"name": "FX", "channel": 1, "toggles": [
+      {"id": "rotary", "name": "Rotary", "cc": 22}, {"id": "shimmer", "name": "Shimmer", "cc": 23}]}
+
+  proc runtime_of(d: JsonNode): Runtime =
+    let up = pedal_upload(d)
+    check up.error == ""
+    if up.error != "": echo "  ", up.error
+    Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+
+  proc press(rt: var Runtime, i: int): seq[(int, int)] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    result = rt.sent.map_it((int(it.number), int(it.value)))
+    rt.sent.set_len 0
+
+  test "it starts at the one state shown unlit, else the first, or where it says; shown, its steps not run":
+    var d = fx()
+    let c = d.ensure_control(sw(1))
+    d.to_states(c, false)
+    c["states"][0]["do"] = %*[{"op": "turn", "gear": "fx", "part": "shimmer", "on": false},
+                              {"op": "turn", "gear": "fx", "part": "rotary", "on": false}]
+    c["states"][1]["do"] = %*[{"op": "turn", "gear": "fx", "part": "shimmer", "on": true}]
+    c["states"][0].set_state_look(3, 100, true)          # Off dim, On lit: Off
+    c["states"][1].set_state_look(3, 100, false)
+    check d.starts_at(c) == "off" and c{"start"} == nil
+    c["states"][0].set_state_look(3, 100, false)          # both lit: the first
+    c["states"][1].set_state_look(0, 100, false)          # On dark: it starts On
+    check d.starts_at(c) == "on"
+    c["states"][1].set_state_look(3, 100, false)
+    d.add_state(c)                                        # a third, dark: that one
+    check d.starts_at(c) == c["states"][2]["id"].get_str
+    d.set_starts_at(c, "on")
+    check c["start"].get_str == "on" and d.starts_at(c) == "on"
+    var rt = runtime_of(d)
+    check rt.sent.len == 0                                # nothing at power-on
+    check rt.press(1).len == 0                            # On → the third (it does nothing)
+    check rt.press(1) == @[(23, 0), (22, 0)]              # → Off
+    d.set_starts_at(c, c["states"][2]["id"].get_str)      # where it'd start anyway: left out
+    check c{"start"} == nil
+    d.set_starts_at(c, "off")
+    d.remove_state(c, 0)                                  # the state it started at goes: so does `start`
+    check c{"start"} == nil
+    check pedal_upload(d).error == ""
+
+  test "a converted cycle starts on its last state, so its first press applies the first group":
+    let d = example("snapshot-groups")
+    var three: JsonNode
+    for c in d["controls"]:
+      if c{"index"}.get_int == 3: three = c
+    check d.starts_at(three) == "chorus"
+    var rt = runtime_of(d)
+    check rt.press(3).len > 0 and d.problems.len == 0
+
+  test "two states turning a toggle start where the toggle starts; Back to Off when let go is the old momentary":
+    var d = fx()
+    let c = d.ensure_control(sw(2))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "rotary"}
+    d.to_states(c, false)
+    check c.toggle_form == ("fx", "rotary") and d.starts_at(c) == "off"
+    d.set_starts_at(c, "on")
+    check c{"start"} == nil and d.gear("fx").toggle_part("rotary")["start"].get_bool
+    check d.starts_at(c) == "on"
+    d.set_starts_at(c, "off")
+    check d.gear("fx").toggle_part("rotary"){"start"} == nil
+    check d.pedal_upload.advanced.len == 0                # still the pedal's own record
+    d.to_states(c, true)                                  # Back to Off when let go
+    check c.states_mode == "momentary" and c{"start"} == nil
+    check d.pedal_upload.advanced.len == 0                # the pedal's momentary record
+    d.to_states(c, false)
+    check c.states_mode == "states"
+    # a start that isn't the first: not the pedal's own record any more
+    let e = d.ensure_control(sw(3))
+    e.steps.add %*{"op": "toggle", "gear": "fx", "part": "shimmer"}
+    d.to_states(e, false)
+    e["start"] = %"on"
+    check "switch 3" in d.pedal_upload.advanced

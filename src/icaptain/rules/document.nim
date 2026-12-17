@@ -158,6 +158,7 @@ proc states_toggle(doc, ct: JsonNode): tuple[gear, part: string, momentary: bool
   let (g, p) = toggle_form(ct)
   if g == "": return
   let st = ct["states"]
+  if ct{"start"} != nil and ct["start"] != st[0]["id"]: return     # the pedal's start off
   for x in st:
     if not x.only_keys(["id", "name", "colour", "level", "dim", "do"]): return
   let sid = states_list_id(ct)

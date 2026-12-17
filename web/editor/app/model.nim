@@ -1919,6 +1919,7 @@ proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
   if momentary and c["states"].len >= 2:
     o["press"] = %*[c.pick_own(1)]
     o["release"] = %*[c.pick_own(0)]
+    c.drop "start"                            # let go: back to the first, where it starts
   else:
     if c.states_mode == "momentary": o.drop "release"
     o["press"] = %*[c.next_own]
@@ -1939,6 +1940,7 @@ proc from_states*(d: JsonNode, c: JsonNode) =
   else:
     for a in st[min(1, st.len - 1)]{"do"}.get_elems: steps.add a
   c.drop "states"
+  c.drop "start"
   let o = c.obj("on")
   o["press"] = steps
   if momentary: o.drop "release"
@@ -1958,6 +1960,30 @@ proc from_states*(d: JsonNode, c: JsonNode) =
     if x != nil: c["light"] = x
   d.prune
 
+proc starts_at*(d: JsonNode, c: JsonNode): string =
+  ## The state a control starts in at power-on (its `start`, else the one
+  ## state shown unlit, else the first; two states turning a toggle off and
+  ## on: where the toggle starts).
+  let (g, p) = c.toggle_form
+  if g != "" and c{"start"} == nil:
+    let t = d.gear(g).toggle_part(p)
+    return c["states"][if t != nil and t{"start"}.get_bool(false): 1 else: 0]["id"].get_str
+  c.start_state
+
+proc set_starts_at*(d: JsonNode, c: JsonNode, id: string) =
+  ## Where it starts: two states turning a toggle, where the toggle starts
+  ## (its `start`); any other, its `start`, left out when it's where it'd
+  ## start anyway.
+  let (g, p) = c.toggle_form
+  if g != "":
+    c.drop "start"
+    let t = d.gear(g).toggle_part(p)
+    if t != nil:
+      if id == c["states"][1]["id"].get_str: t["start"] = %true else: t.drop "start"
+    return
+  c.drop "start"
+  if c.start_state != id: c["start"] = %id
+
 proc add_state*(d: JsonNode, c: JsonNode) =
   ## Another state, last, dark and doing nothing.
   let st = c.arr("states")
@@ -1968,6 +1994,7 @@ proc remove_state*(d: JsonNode, c: JsonNode, k: int) =
   ## State k goes (one stays); what chose it chooses the first.
   let st = c{"states"}
   if st == nil or st.len <= 1 or k < 0 or k >= st.len: return
+  if c{"start"}.get_str("") == st[k]{"id"}.get_str: c.drop "start"
   st.elems.delete k
   d.prune
 
@@ -2071,22 +2098,19 @@ proc pedal_refs*(n: JsonNode): seq[string] =
         if r notin result: result.add r
   else: discard
 
-proc state_lit*(x: JsonNode): bool = x{"colour"}.get_int(0) > 0 and not x{"dim"}.get_bool(false)
-  ## A state its switch shows lit (not dark, nor dim).
-
 proc states_control*(d: JsonNode, pid: string): JsonNode =
   ## The control whose states are the Pedal's list `pid`, or nil.
   for c in d.states_with:
     if states_list_id(c) == pid: return c
 
 proc two_states*(d: JsonNode, pid: string): tuple[lit, unlit: string] =
-  ## A switch with two states, one lit and one not: their ids (the Pedal's
-  ## list `pid`); ("", "") for any other.
+  ## A switch with two states, one lit and one not (`unlit_state`): their
+  ## ids (the Pedal's list `pid`); ("", "") for any other.
   let c = d.states_control(pid)
   if c == nil or c["states"].len != 2: return
-  let (a, b) = (c["states"][0], c["states"][1])
-  if a.state_lit == b.state_lit: return
-  if a.state_lit: (a["id"].get_str, b["id"].get_str) else: (b["id"].get_str, a["id"].get_str)
+  let u = c.unlit_state
+  if u < 0: return
+  (c["states"][1 - u]["id"].get_str, c["states"][u]["id"].get_str)
 
 proc switch_toggle*(d: JsonNode, kind, pid: string): JsonNode =
   ## Turn on / Turn off / Turn on and off a two-state switch (one lit, one

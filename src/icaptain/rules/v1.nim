@@ -892,13 +892,16 @@ proc lower_states(l: var Lowering) =
       if g != "" and g notin l.groups: fail(id & ": state '" & o & "' names no group '" & g & "'")
       ids.add o
     let m = memory_name(PedalId, sid)
-    var def = ids[0]
+    let st = c{"start"}
+    if st != nil and (st.kind != JString or st.get_str notin ids):
+      fail(id & ": it starts at a state it hasn't (`start`: one of its states' ids)")
+    var def = c.start_state                 # its `start`, else the one state unlit, else the first
     let (tg, tp) = c.toggle_form
     if tg != "":
       let gd = l.gear_of(tg, id)
       let t = gd.find_in(Toggles, tp)
       if t == nil: fail(id & ": gear '" & tg & "' has no on/off '" & tp & "'")
-      if t{"start"}.get_bool(false): def = ids[1]
+      if st == nil: def = (if t{"start"}.get_bool(false): ids[1] else: ids[0])   # where the toggle starts
       let tm = memory_name(tg, tp)
       if tm notin l.bindings: l.bindings[tm] = %*{"on_value": 127, "off_value": 0, "state": tm}
       for (code, v) in [("send_on", ids[1]), ("send_off", ids[0])]:

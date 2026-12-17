@@ -316,7 +316,14 @@ has the names (the pedal says "Reverb on").
   the first); momentary, `press` picks the second and `release` the first.
   Anything can read and set it as it does any list (If, a
   light, a group, another switch's steps), and a state's steps run however
-  it's chosen. The first state is where it starts. A switch with states and
+  it's chosen. **`start`** (on the control, a state's id; 2026-12-17) is
+  where it starts at power-on, shown in its colour without running its
+  steps; left out: the one state shown unlit (dark, `dim`, or below full
+  brightness), else the first; two states that turn a toggle off and on
+  start where the toggle starts. (A cycle through groups, converted to
+  states, starts on its last state, so its first press applies its first
+  group.) Only a switch starting on its first state is the pedal's own
+  record. A switch with states and
   no `light` is lit in its current state's colour. Two states that turn one
   toggle off and on (each just that one `turn` step) are the toggle switch:
   they follow the toggle, moving with it however it's turned (a step, a

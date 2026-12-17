@@ -2156,6 +2156,24 @@ suite "switch states":
   proc state(rt: Runtime, syms: Symbols, m: string): string =
     rt.state_str(syms, syms.states.find(m))
 
+  test "a switch starts at its `start`, else its one unlit state, else its first; shown, its steps not run":
+    proc doc_of(states: JsonNode, start = ""): JsonNode =
+      result = %*{"icapn": 1, "gear": {"fx": {"channel": 1, "toggles": [{"id": "a", "cc": 22}]}},
+        "controls": [{"kind": "switch", "index": 1, "states": states,
+                      "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}}]}
+      if start != "": result["controls"][0]["start"] = %start
+    let three = %*[{"id": "x", "colour": 2}, {"id": "y", "colour": 3},
+                   {"id": "z", "do": [{"op": "turn", "gear": "fx", "part": "a", "on": true}]}]
+    var (rt, syms) = runtime_of(doc_of(three))
+    check rt.state(syms, "pedal.sw1") == "z" and rt.sent.len == 0       # the one dark state; nothing run
+    check rt.press(1).len == 0 and rt.state(syms, "pedal.sw1") == "x"
+    (rt, syms) = runtime_of(doc_of(three, "y"))
+    check rt.state(syms, "pedal.sw1") == "y"
+    check rt.press(1) == @["cc ch1 cc22 127"]
+    (rt, syms) = runtime_of(doc_of(%*[{"id": "x"}, {"id": "y"}]))      # both dark: the first
+    check rt.state(syms, "pedal.sw1") == "x"
+    check "starts at a state it hasn't" in refusal(doc_of(three, "w"))
+
   test "the owner's: switch 5 picks a group, switch 10 applies it and clears whichever 5 names":
     let d = %*{"icapn": 1, "gear": {"fx": {"channel": 1, "toggles": [
         {"id": "rotary", "name": "Rotary", "cc": 22}, {"id": "shimmer", "name": "Shimmer", "cc": 23}]}},

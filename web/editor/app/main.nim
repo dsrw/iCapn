@@ -3511,7 +3511,7 @@ proc state_row(s: Slot, k: int, momentary, colours: bool): VNode =
         upd(proc (x: JsonNode) = (if v == "": x.drop "name" else: x["name"] = %v)), "in")
       span(class = "hint"):
         text(if momentary: (if k == 0: "let go (it starts here)" else: "while held")
-             elif k == 0: "it starts here" else: "")
+             elif doc.starts_at(c) == x{"id"}.get_str: "it starts here" else: "")
       if not momentary and c["states"].len > 1:
         button(class = "x", title = "Take this state out"):
           text "✕"
@@ -3544,10 +3544,29 @@ proc state_row(s: Slot, k: int, momentary, colours: bool): VNode =
                  "Names the group", proc (v: string) =
             upd(proc (x: JsonNode) = (if v == "": x.drop "group" else: x["group"] = %v)))
 
+proc states_options(s: Slot, c: JsonNode, momentary: bool, let_go = "let go"): VNode =
+  ## A control that remembers its own state: with two, back to the first
+  ## when let go (pressed, the second; the old Momentary); else where it starts.
+  let names = c["states"].get_elems.map_it((it{"id"}.get_str, it.name_of(it{"id"}.get_str)))
+  build_html(tdiv):
+    if c["states"].len == 2 or momentary:
+      label(class = "field"):
+        input(`type` = "checkbox", checked = momentary):
+          proc onchange(ev: Event, v: VNode) =
+            let on = ev.checked_of
+            edit_ctl(s, proc (d, c: JsonNode) = d.to_states(c, on))
+        text "Back to " & c["states"][0].name_of("the first") & " when " & let_go
+    if not momentary:
+      tdiv(class = "field"):
+        text "Starts at"
+        choice(doc.starts_at(c), names, "Starts at", proc (v: string) =
+          edit_ctl(s, proc (d, c: JsonNode) = d.set_starts_at(c, v)))
+      hint("Where it is when the pedal starts: shown in its colour, its steps not run.")
+
 proc states_editor(s: Slot, momentary, colours: bool): VNode =
   ## A control's states, each with its colour, name and steps; + state.
   let c = doc.control(s, cur_page())
-  buildHtml(tdiv(class = "states")):
+  build_html(tdiv(class = "states")):
     for k in 0 ..< c{"states"}.get_elems.len: state_row(s, k, momentary, colours)
     tdiv(class = "adds"):
       if not momentary:
@@ -3558,7 +3577,7 @@ proc states_editor(s: Slot, momentary, colours: bool): VNode =
           for k in 0 ..< c["states"].len: open_rows.add("state:" & sid & "/" & $k & "/g")
           redraw(), "btn small link")
     hint((if momentary: "Pressing it chooses the second state; letting go, the first. "
-          else: "Each press goes to the next state, round to the first. ") &
+          else: "Each press goes to the next state, round to the first; choosing one runs its steps. ") &
          "Others read and set it as the Pedal's " & states_list_name(doc, c) & "." &
          (if c["states"].get_elems.any_it(it{"group"} != nil):
             " Apply group and Clear group steps can take “the group " & states_list_name(doc, c) & " names”."
@@ -3600,15 +3619,16 @@ proc switch_panel(i: int): VNode =
       if shared: hint("Each page’s own switch " & $i & " is kept, and comes back if you turn this off.")
     let mode = mode_of(c, false)
     let stated = mode in ["states", "momentary"]
-    tdiv(class = "modes four"):
-      mode_button(s, "toggle", "Steps", "Each press does its steps", mode)
-      mode_button(s, "states", "States", "Each press goes to the next state", mode)
-      mode_button(s, "momentary", "Momentary", "Pressed: one state; let go: back to the first", mode)
-      mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", mode)
+    let shown_mode = if mode == "momentary": "states" else: mode
+    tdiv(class = "modes three"):
+      mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", shown_mode)
+      mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a colour and steps", shown_mode)
+      mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", shown_mode)
     if mode == "tap_or_hold":
       hint("Written as ordinary steps: When pressed turns it on or off; When let go, if it was held at least the hold time (" &
            secs_text(doc.hold_ms) & "), turns it back.")
     if stated:
+      states_options(s, c, mode == "momentary")
       h4: text "States"
       states_editor(s, mode == "momentary", true)
     else:
@@ -4555,11 +4575,11 @@ proc exp_panel(j: int): VNode =
   buildHtml(tdiv(class = "form")):
     tdiv(class = "kind"): text "Jack"
     tdiv(class = "title"): text "Expression jack " & $j
-    tdiv(class = "modes four"):
-      mode_button(s, "continuous", "Continuous", "A pedal: rocking it turns knobs", mode)
-      mode_button(s, "toggle", "Steps", "A switch: each press does its steps", mode)
-      mode_button(s, "states", "States", "A switch: each press goes to the next state", mode)
-      mode_button(s, "momentary", "Momentary", "A switch: pressed one state, let go the first", mode)
+    let shown_mode = if mode == "momentary": "states" else: mode
+    tdiv(class = "modes three"):
+      mode_button(s, "continuous", "Continuous", "A pedal: rocking it turns knobs", shown_mode)
+      mode_button(s, "toggle", "Acts on gear", "A switch: each press does its steps", shown_mode)
+      mode_button(s, "states", "Remembers its own state", "A switch: each press goes to its next state", shown_mode)
     if mode == "continuous":
       h4: text "Moving it turns"
       exp_knobs(j)
@@ -4570,6 +4590,7 @@ proc exp_panel(j: int): VNode =
       hint(if r == nil: "Heel to toe, each knob goes through its own range."
            else: "Heel down sends " & $r{0}.get_int & ", toe down " & $r{1}.get_int & ".")
     elif mode in ["states", "momentary"]:
+      states_options(s, c, mode == "momentary")
       h4: text "States"
       states_editor(s, mode == "momentary", false)
     else:
@@ -4631,11 +4652,13 @@ proc enc_panel(): VNode =
         hint("Where the knob is when the pedal starts (the " & (if g.is_memory: "number's" else: "knob's") & " own starting value).")
     h4: text "Pushing it"
     let pm = mode_of(c, false)
+    let shown_pm = if pm == "momentary": "states" else: pm
     tdiv(class = "modes"):
-      mode_button(EncSlot, "toggle", "Steps", "Each push does its steps", pm)
-      mode_button(EncSlot, "states", "States", "Each push goes to the next state", pm)
-      mode_button(EncSlot, "momentary", "Momentary", "Pushed one state, let go the first", pm)
-    if pm in ["states", "momentary"]: states_editor(EncSlot, pm == "momentary", false)
+      mode_button(EncSlot, "toggle", "Acts on gear", "Each push does its steps", shown_pm)
+      mode_button(EncSlot, "states", "Remembers its own state", "Each push goes to its next state", shown_pm)
+    if pm in ["states", "momentary"]:
+      states_options(EncSlot, c, pm == "momentary")
+      states_editor(EncSlot, pm == "momentary", false)
     else: steps_editor(ctl_steps(EncSlot), "enc")
     hint("Holding it always opens the pedal's settings, so a momentary push is for short presses.")
 

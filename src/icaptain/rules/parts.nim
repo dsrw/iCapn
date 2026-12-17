@@ -101,6 +101,35 @@ proc is_states_id*(id: string): bool =
 proc has_states*(c: JsonNode): bool = c{"states"}.get_elems.len > 0
   ## A control with states: a list on the Pedal its press steps through.
 
+proc state_unlit*(x: JsonNode): bool =
+  ## A state its switch shows unlit: dark, dim, or below full brightness.
+  x{"colour"}.get_int(0) <= 0 or x{"dim"}.get_bool(false) or x{"level"}.get_int(100) < 100
+
+proc unlit_state*(c: JsonNode): int =
+  ## The one state of a control shown unlit (-1: none, or more than one).
+  ## Of two states both lit at their own brightness, the dimmer.
+  result = -1
+  let st = c{"states"}.get_elems
+  for k, x in st:
+    if x.state_unlit:
+      if result >= 0: return -1
+      result = k
+  if result < 0 and st.len == 2 and st[0]{"colour"}.get_int(0) > 0 and st[1]{"colour"}.get_int(0) > 0:
+    let (a, b) = (st[0]{"level"}.get_int(100), st[1]{"level"}.get_int(100))
+    if a != b: result = (if a < b: 0 else: 1)
+
+proc start_state*(c: JsonNode): string =
+  ## The state a control starts in at power-on (shown, its steps not run):
+  ## its `start`, else the one state shown unlit, else the first.
+  let st = c{"states"}.get_elems
+  if st.len == 0: return ""
+  let s = c{"start"}
+  if s != nil and s.kind == JString:
+    for x in st:
+      if x{"id"}.get_str == s.get_str: return s.get_str
+  let u = c.unlit_state
+  st[if u >= 0: u else: 0]{"id"}.get_str
+
 proc states_list_name*(doc, c: JsonNode): string =
   ## What a control's states list is called: its label, else "Switch 5"
   ## ("Exp 1", "Encoder push"), on a page of its own "Switch 5 on FX".

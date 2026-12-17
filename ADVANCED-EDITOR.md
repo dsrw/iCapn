@@ -377,6 +377,16 @@ by itself (UNIFIED-CONFIG.md). Back to Steps, the two become the toggle step
 and its light again; other states' second state's steps become the press's.
 - The expression jacks (as switches) and the encoder's push have Steps,
   States and Momentary too, without colours.
+- **Switch modes, smaller** (2026-12-17): **Acts on gear** (Steps: each press
+  does its steps, its light following what they turn on), **Remembers its
+  own state** (States) and **Tap or hold**. Momentary went into Remembers its
+  own state as "Back to <its first state> when let go", offered with two
+  states (it's still the two states, pressed into the second, let go into
+  the first). **Starts at** (without Back to… when let go) picks the state
+  it's in at power-on, shown without running its steps: by default the one
+  state shown unlit, else the first; for two states turning a toggle, where
+  the toggle starts (its "On when the pedal starts"). The jacks and the
+  push have Acts on gear and Remembers its own state too.
 - The pedal's panel lists **Switches with states** (the list, its states,
   "open" to the switch). Anything reads and sets them as it does any list:
   Pick, Next, If, lights, groups.
