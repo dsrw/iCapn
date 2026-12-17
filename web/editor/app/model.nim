@@ -497,12 +497,16 @@ proc option_send*(list: JsonNode): string =
   let s = list{"send"}
   if s == nil: "" elif s.kind == JObject: "cc" else: "pc"
 
-proc toggles_to_turn_on*(d: JsonNode, except_id: string): seq[(string, string)] =
+proc toggles_to_turn_on*(d: JsonNode, own: string): seq[(string, string)] =
   ## ("gear/part", name) of every toggle an option could turn on: gear that
-  ## sends, but not the gear itself.
+  ## sends, the list's own first (a modeler's amp list turning on its amp blocks).
   result.add ("", "—")
-  for gid, g in d{"gear"}.get_fields:
-    if gid == except_id or g.is_memory: continue
+  var ids = @[own]
+  for gid, _ in d{"gear"}.get_fields:
+    if gid != own: ids.add gid
+  for gid in ids:
+    let g = d.gear(gid)
+    if g == nil or g.is_memory: continue
     for t in g.toggles: result.add (gid & "/" & t.part_id, d.ref_text(gid, t.part_id))
 
 # A gear action as one message the editor edits: CC (value), PC or note

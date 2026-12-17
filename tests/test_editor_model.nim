@@ -42,6 +42,16 @@ suite "examples":
     check d.control(sw(10), "fx")["label"].get_str == "PAGE"
 
 suite "gear":
+  test "an option can turn on its own gear's toggles, listed first (the demo's amp list)":
+    let d = example("demo-pedal")
+    let ch = d.toggles_to_turn_on("helix")
+    check ch[0][0] == ""
+    check ch[1][0] == "helix/reverb"
+    for o in d.gear("helix").list_part("amp").options:
+      let t = o["turns_on"]
+      check ch.any_it(it[0] == t["gear"].get_str & "/" & t["part"].get_str)
+    check d.toggles_to_turn_on("new_gear").any_it(it[0].starts_with("helix/"))
+
   test "templates fill in new gear and name it":
     var d = new_doc()
     let id = d.add_gear()
