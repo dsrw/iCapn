@@ -28,6 +28,11 @@ proc midi_str(m: OutMsg): string =
   of MK_NOTE: &"note ch{m.channel} n{m.number} {m.value}"
   of MK_NONE: "none"
 
+proc refusal(doc: JsonNode): string =
+  ## Why lowering refuses a document ("" when it doesn't).
+  try: discard lower(doc)
+  except LowerError as e: return e.msg
+
 proc hex(c: int): string = look_text(c)   ## "RRGGBB", or "RRGGBB/NN" below full brightness
 
 proc state_str(rt: Runtime, syms: Symbols, s: int): string =
@@ -355,7 +360,7 @@ suite "gear on and off":
   test "gear sends everywhere; an old `output` on gear is ignored":
     var doc = %*{"icapn": 1,
       "gear": {"daw": {"channel": 1, "output": "usb", "toggles": [{"id": "on", "cc": 20}]},
-               "amp": {"channel": 2, "output": "din", "toggles": [{"id": "on", "cc": 21, "send_on": [{"pc": 5}]}],
+               "amp": {"channel": 2, "output": "din", "toggles": [{"id": "on", "cc": 21, "do_on": [{"op": "send", "midi": [{"pc": 5}]}]}],
                        "knobs": [{"id": "vol", "name": "Volume", "cc": 7}]},
                "fx": {"channel": 3, "toggles": [{"id": "on", "cc": 22}]}},
       "controls": [
@@ -1085,6 +1090,82 @@ suite "documents":
         let g = c["states"][1]["do"][0]["gear"].get_str
         check back["gear"][g]["toggles"] == doc["gear"][g]["toggles"]       # found, not made
     check parse_json(split(back, parse_json(sp.controls)).controls) == ctl
+
+  test "a toggle's Send MIDI steps are its record's messages, and a record's messages Send MIDI steps":
+    # the pedal's own: messages on the switch's channel and another
+    var ctl = base_controls()
+    ctl["switches"].elems[0] = %*{"send_mode": "toggle", "channel": 2, "cc": 20, "label": "Amp",
+      "on_messages": [{"type": "pc", "channel": 2, "data1": 5},
+                      {"type": "cc", "channel": 2, "data1": 7, "data2": 90},
+                      {"type": "cc", "channel": 5, "data1": 8, "data2": 1}],
+      "off_messages": [{"type": "pc", "channel": 2, "data1": 6}]}
+    let back = merge($ctl, nil).doc
+    let t = back["gear"]["amp"]["toggles"][0]
+    check t{"send_on"} == nil and t{"send_off"} == nil
+    check t["do_on"] == %*[{"op": "send", "midi": [{"pc": 5}, {"cc": 7, "value": 90}]},
+                           {"op": "send", "midi": [{"cc": 8, "value": 1}], "channel": 5}]
+    check t["do_off"] == %*[{"op": "send", "midi": [{"pc": 6}]}]
+    let sp = split(back, base_controls())
+    check sp.advanced.len == 0
+    let s1 = parse_json(sp.controls)["switches"][0]
+    check s1["on_messages"] == ctl["switches"][0]["on_messages"] and s1["off_messages"] == ctl["switches"][0]["off_messages"]
+    # anything more than sending is the program's: an If, another step
+    var more = back.copy
+    more["gear"]["fx"] = %*{"channel": 3, "toggles": [{"id": "on", "cc": 9}]}
+    more["gear"]["amp"]["toggles"][0]["do_on"].add %*{"op": "turn", "gear": "fx", "part": "on", "on": true}
+    check "switch 1" in split(more, base_controls()).advanced
+    more = back.copy
+    more["gear"]["amp"]["toggles"][0]["do_off"] = %*[{"op": "if", "cond": {"on": "amp", "part": "on"},
+      "then": [{"op": "send", "midi": [{"pc": 6}]}]}]
+    check "switch 1" in split(more, base_controls()).advanced
+
+  test "Send MIDI goes on the step's channel; only a gear's own steps may leave it to the gear":
+    var doc = %*{"icapn": 1,
+      "gear": {"amp": {"channel": 2, "toggles": [{"id": "on", "cc": 21,
+                 "do_on": [{"op": "send", "midi": [{"pc": 5}]}, {"op": "send", "midi": [{"note": 60}], "channel": 9}]}],
+                       "lists": [{"id": "ch", "send": "pc", "options": [{"id": "a", "value": 0,
+                         "do": [{"op": "send", "midi": [{"cc": 9, "value": 3}]}]}, {"id": "b", "value": 1}]}]}},
+      "controls": [{"kind": "switch", "index": 1, "on": {"press": [
+        {"op": "toggle", "gear": "amp", "part": "on"},
+        {"op": "send", "midi": [{"cc": 30, "value": 127}, {"note_off": 61}], "channel": 4}]}},
+                   {"kind": "switch", "index": 2, "on": {"press": [{"op": "pick", "gear": "amp", "part": "ch", "option": "a"}]}}]}
+    var bytes = compile(lower(doc)).bytes
+    let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+    check prog.verify == ""
+    var rt = Runtime.init(prog)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.sent.map_it(it.midi_str) == @["cc ch2 cc21 127", "pc ch2 prog5", "note ch9 n60 127",
+                                          "cc ch4 cc30 127", "note ch4 n61 0"]
+    rt.sent.set_len 0
+    rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)
+    check rt.sent.map_it(it.midi_str) == @["pc ch2 prog0", "cc ch2 cc9 3"]
+    var bad = doc.copy
+    bad["controls"][0]["on"]["press"][1].delete "channel"
+    check "needs a channel" in refusal(bad)
+    bad = doc.copy
+    bad["gear"]["amp"]["toggles"][0]["send_on"] = %*[{"pc": 3}]
+    check "`send_on`, which is gone" in refusal(bad)
+
+  test "a document from before Send MIDI and If's Else if reads as it's written now":
+    var old = %*{"icapn": 1,
+      "gear": {"amp": {"channel": 2, "toggles": [{"id": "on", "cc": 21,
+                 "send_on": [{"pc": 5}, {"cc": 7, "value": 1, "channel": 5}], "send_off": [{"pc": 6}],
+                 "do_off": [{"op": "pick", "gear": "amp", "part": "l", "option": "y"}]}],
+                       "lists": [{"id": "l", "options": [{"id": "x", "send": [{"cc": 1}]}, {"id": "y", "send": [{"cc": 2}]}]}]}},
+      "controls": [{"kind": "switch", "index": 1, "on": {"press": [
+        {"op": "match", "value": {"option": "amp", "part": "l"},
+         "cases": {"x": [{"op": "toggle", "gear": "amp", "part": "on"}], "y": []},
+         "else": [{"op": "pick", "gear": "amp", "part": "l", "option": "x"}]}]}}]}
+    upgrade(old)
+    let t = old["gear"]["amp"]["toggles"][0]
+    check t{"send_on"} == nil and t["do_on"] == %*[{"op": "send", "midi": [{"pc": 5}]},
+                                                   {"op": "send", "midi": [{"cc": 7, "value": 1}], "channel": 5}]
+    check t["do_off"] == %*[{"op": "send", "midi": [{"pc": 6}]}, {"op": "pick", "gear": "amp", "part": "l", "option": "y"}]
+    check old["controls"][0]["on"]["press"][0] == %*{"op": "if", "cond": {"eq": [{"option": "amp", "part": "l"}, "x"]},
+      "then": [{"op": "toggle", "gear": "amp", "part": "on"}],
+      "else": [{"op": "if", "cond": {"eq": [{"option": "amp", "part": "l"}, "y"]}, "then": [],
+                "else": [{"op": "pick", "gear": "amp", "part": "l", "option": "x"}]}]}
+    check refusal(old) == ""
 
   test "records say nothing of where they send; an old record's `output` is ignored":
     var doc = rig()
@@ -1984,8 +2065,8 @@ suite "When chosen steps, and a toggle's own steps":
     %*{"icapn": 1, "gear": {
          "fx": {"channel": 1, "follows": true, "toggles": [
            {"id": "phaser", "name": "Phaser", "cc": 10}, {"id": "octave", "name": "Octave", "cc": 11},
-           {"id": "muff", "name": "Muff", "cc": 12, "send_on": [{"pc": 5}],
-            "do_on": [{"op": "turn", "gear": "fx", "part": "ts", "on": false}],
+           {"id": "muff", "name": "Muff", "cc": 12,
+            "do_on": [{"op": "send", "midi": [{"pc": 5}]}, {"op": "turn", "gear": "fx", "part": "ts", "on": false}],
             "do_off": [{"op": "knob", "gear": "fx", "part": "mix", "value": 3}]},
            {"id": "ts", "name": "TS", "cc": 13}],
            "knobs": [{"id": "mix", "cc": 20}]},

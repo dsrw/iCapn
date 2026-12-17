@@ -219,7 +219,17 @@ ordinary steps, which can then be seen and edited like any others.
   - "Set a light": which switch, a palette colour (swatches at the step's
     brightness, ringed at full), off, or a colour by number, and how bright;
   - "Clear lights": all, or one switch's;
-  - "Start a timer" / "Stop a timer", with "+ New timer" in the list.
+  - "Start a timer" / "Stop a timer", with "+ New timer" in the list;
+  - **"Send MIDI"** (2026-12-17): one or more messages (CC, program change,
+    note on, note off), in every list. In a gear's part's own steps (a
+    toggle's When it turns on / off, an option's When chosen) it goes on the
+    gear's channel unless it picks another; anywhere else it picks one (a new
+    one starts on the rig's first gear's). A toggle's "Also sends, when it
+    turns on / off" went: its messages are Send MIDI steps in its When it
+    turns on / off. A toggle whose When it turns on / off holds only Send
+    MIDI steps (nothing in an If) is still a switch the pedal runs by
+    itself: they're the switch record's messages, and the pedal's menus'
+    come back as them, a step per run on one channel.
 
   Turn on and off, Pick an option, Next / Previous and Set all take gear (the
   Pedal too), picked on the left, then which of its parts when it has two
@@ -292,7 +302,7 @@ option's number, so a short preset list is extended in order.
 **Built (2026-12-15, later): rows and opened chips.** With two or more
 toggles or lists, each is one row (a toggle: name, CC, On, Off, ⋯, ✕; a
 list: name, how it picks, its options' count, which opens them); ⋯ opens the
-rest (its own messages, "On when the pedal starts"), and stays open on a
+rest ("On when the pedal starts", its own steps), and stays open on a
 toggle that uses any of it. "Open all" opens a kind's rows. Knobs were
 already a row each. A chip that can't show every part (+3, +19) has ▸: opened,
 it takes the gear's row, every part in columns (each toggle's light and name,

@@ -123,17 +123,19 @@ name and needs none.
 
 - **`toggles`**: turning one on sends `cc` = `on` (127 if left out), off
   sends `cc` = `off` (0). The pedal remembers whether it's on. It may also
-  send messages of its own, after the CC: `send_on` when it turns on,
-  `send_off` when it turns off (`{"id": "on", "cc": 23, "send_on": [{"pc": 4}],
-  "send_off": [{"pc": 5}]}`). Without a `cc` it sends only those (a looper's
-  note on and off), or nothing at all. However it's turned (a step, a group,
-  an option's steps, a snapshot recalled) it sends the same. A
+  have steps of its own, run after the CC: `do_on` when it turns on,
+  `do_off` when it turns off (`"do_on": [{"op": "turn", "gear": "thu",
+  "part": "muff", "on": false}]`), however it's turned (a step, a group, an
+  option's steps, a snapshot recalled); not when the pedal only remembers it
+  (the gear reporting its own change, power-on). Messages of its own are
+  Send MIDI steps there, on the gear's channel unless they say
+  (`{"id": "on", "cc": 23, "do_on": [{"op": "send", "midi": [{"pc": 4}]}],
+  "do_off": [{"op": "send", "midi": [{"pc": 5}]}]}`). Without a `cc` it
+  sends only those (a looper's note on and off), or nothing at all. A
   gear's first toggle is `on` by convention (`<gear>.on`, as before parts).
-  It may also have steps of its own, run after its messages: `do_on` when
-  it turns on, `do_off` when it turns off (`"do_on": [{"op": "turn", "gear":
-  "thu", "part": "muff", "on": false}]`), however it's turned, as its
-  messages are; not when the pedal only remembers it (the gear reporting
-  its own change, power-on).
+  (`send_on` / `send_off`, its messages before 2026-12-17, are refused: the
+  editor and a merge write them as Send MIDI steps first in `do_on` /
+  `do_off`, `parts.upgrade`.)
 - Gear has no `output`: everything goes everywhere the pedal sends (USB,
   and the radio to a Mate when it's on). An `output` key is ignored.
 - **`follows`**: the gear tells the pedal when it changes, and the pedal
@@ -176,8 +178,8 @@ name and needs none.
 - **Gear's parts send.** A list on gear has a `send` or options with
   messages, and a knob has a `cc`; either without is refused: what the rig
   only remembers is the Pedal's (§4: a list, a number). A toggle with no
-  `cc` stays (the pedal's CC "disabled", a looper's notes): with no `send_on`
-  / `send_off` either, it's only remembered.
+  `cc` stays (the pedal's CC "disabled", a looper's notes): with no steps
+  either, it's only remembered.
 - **`actions`**: named messages with nothing remembered. `release` is sent when
   the control that did the action is let go (looper "record while held",
   note on/off).
@@ -416,7 +418,7 @@ What the pedal's menus set, in the document's terms:
 |---|---|
 | a switch's CC channel and CC | its gear's `channel` and its toggle's `cc`; CC "disabled" is a toggle with no `cc` |
 | a switch's on and off values | its toggle's `on` and `off` |
-| a switch's extra (custom) message | its toggle's `send_on` and `send_off` |
+| a switch's extra (custom) messages | Send MIDI steps, all its toggle's `do_on` / `do_off` holds (a step per run of messages on one channel; the gear's needn't say). Anything more there (another step, an If) and the switch is the program's |
 | feedback auto | the switch's states with colours |
 | feedback MIDI | that, and the gear `follows` |
 | feedback off | states with no colours |
@@ -508,7 +510,7 @@ rig is uploaded: that keeps the rig as it is), after its parts take their
 `start` values. Steps that only send messages (`trigger`s of actions without
 a `release`) are the pedal's boot message, which its System menu edits;
 anything else runs in the program.
-| `send` | `{"op":"send","midi":{...,"channel":c}}` | a raw message. Kept for the compiler's own use and internal tests; `expand()` and the editor never write it |
+| `send` | `{"op":"send","midi":[messages],"channel":c}` | **Send MIDI**: messages as gear's (`{"cc": n, "value": v}`, `{"pc": n}`, `{"note": n, "velocity": v}`, `{"note_off": n}`, no `channel` of their own) on channel `c`. In a gear's part's own steps (an option's `do`, a toggle's `do_on` / `do_off`) `channel` may be left out: the gear's; anywhere else it's needed. `"midi"` an object (`{"op":"send","midi":{...,"channel":c}}`) is a raw message, kept for the compiler's own use and internal tests |
 
 Gone: `effect`, `select`, `apply_scene`, `clear_scene`, `set_switch` (the
 compiler bridges to standard switches itself), `script`, memories as
@@ -625,8 +627,8 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
 - `light` is `set_light`, `{"palette": x}` a `pick` from the palette's
   colours;
 - every toggle of gear that sends is a binding (its CC as `bypass` if it
-  has one, its `send_on` / `send_off` and then its `do_on` / `do_off` as the
-  binding's code), and `turn` / `toggle` is an `effect` of it, so a snapshot
+  has one, its `do_on` / `do_off` as the binding's `send_on` / `send_off`
+  code), and `turn` / `toggle` is an `effect` of it, so a snapshot
   recalled sends the same; the Pedal's toggles are plain bools, but for one
   with steps, a binding with no messages;
 - gear that `follows` adds `on_midi` handlers (before the document's own)

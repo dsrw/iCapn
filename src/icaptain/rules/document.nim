@@ -217,14 +217,31 @@ proc on_off_states(c: JsonNode, g, p: string, momentary: bool, rec: JsonNode) =
                  "release": [{"op": "pick", "gear": PedalId, "part": sid, "option": "off"}]}
             else: %*{"press": [{"op": "next", "gear": PedalId, "part": sid}]}
 
+proc record_message(m: JsonNode, ch: int): JsonNode
+
+proc sent_messages(steps: JsonNode, ch: int): tuple[ok: bool, msgs: seq[JsonNode]] =
+  ## A toggle's own steps (`do_on`, `do_off`) as a switch record's messages:
+  ## only Send MIDI steps, nothing conditional, each message one a record
+  ## holds (on the step's channel, else the gear's `ch`).
+  for a in steps.get_elems:
+    if not a.is_send_midi or not a.only_keys(["op", "midi", "channel"]): return
+    let c = a{"channel"}.get_int(ch)
+    for m in a["midi"]:
+      if m.kind != JObject or m{"channel"} != nil: return
+      let r = record_message(m, c)
+      if r == nil: return
+      result.msgs.add r
+  result.ok = true
+
 proc toggle_of(doc: JsonNode, g, p: string): JsonNode =
   ## Gear's toggle the pedal's own records can run: on gear that sends (not
-  ## a Memory), starting off. Nil otherwise.
+  ## a Memory), starting off, its own steps only sending messages. Nil otherwise.
   let gd = doc{"gear"}{g}
   if gd == nil or gd.is_memory: return nil
   let t = gd.find_in(Toggles, p)
   if t == nil or t{"start"}.get_bool(false): return nil
-  if t{"do_on"}.get_elems.len > 0 or t{"do_off"}.get_elems.len > 0: return nil  # steps: the program's
+  for k in ["do_on", "do_off"]:                # other steps: the program's
+    if not sent_messages(t{k}, gd{"channel"}.get_int(1)).ok: return nil
   t
 
 proc plain_on_off(doc: JsonNode, g, p: string): bool =
@@ -232,7 +249,7 @@ proc plain_on_off(doc: JsonNode, g, p: string): bool =
   ## sending 127 / 0 and nothing else, starting off.
   let t = toggle_of(doc, g, p)
   t != nil and t{"cc"} != nil and t{"on"}.get_int(127) == 127 and t{"off"}.get_int(0) == 0 and
-    t{"send_on"}.get_elems.len == 0 and t{"send_off"}.get_elems.len == 0
+    t{"do_on"}.get_elems.len == 0 and t{"do_off"}.get_elems.len == 0
 
 proc record_message(m: JsonNode, ch: int): JsonNode =
   ## A gear message ({"cc": n, "value": v} …) as a switch record's, or nil.
@@ -258,13 +275,9 @@ proc doc_message(m: JsonNode, ch: int): JsonNode =
 
 proc switch_on_off(doc: JsonNode, g, p: string): bool =
   ## A toggle a footswitch's own record can turn on and off: its CC (any on
-  ## and off values) or none, then messages the record can hold; starting off.
-  let t = toggle_of(doc, g, p)
-  if t == nil: return false
-  for k in ["send_on", "send_off"]:
-    for m in t{k}.get_elems:
-      if record_message(m, 1) == nil: return false
-  true
+  ## and off values) or none, then messages the record can hold (its own
+  ## steps, only sending them); starting off.
+  toggle_of(doc, g, p) != nil
 
 proc light_colours(light: JsonNode, g, p: string, momentary: bool): tuple[ok: bool, rec: JsonNode] =
   ## A light the pedal's switch can show: lit while its gear is on (or, held,
@@ -368,9 +381,9 @@ proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, c
     result["cc"] = oo["cc"]
     result.set_or_drop("on_value", oo{"on"}, %127)
     result.set_or_drop("off_value", oo{"off"}, %0)
-  for (k, rk) in [("send_on", "on_messages"), ("send_off", "off_messages")]:
+  for (k, rk) in [("do_on", "on_messages"), ("do_off", "off_messages")]:
     var ms = new_j_array()
-    for m in oo{k}.get_elems: ms.add record_message(m, ch)
+    for m in sent_messages(oo{k}, ch).msgs: ms.add m
     result.set_or_drop(rk, ms, new_j_array())
   result["feedback_mode"] = %(if colours == nil: "disabled" elif follows: "midi" else: "auto")
   if colours != nil:                               # with no light, the pedal keeps its colours
@@ -717,24 +730,38 @@ proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   result.drop "boot_message"
   if sp.boot_message != "": result["boot_message"] = parse_json(sp.boot_message)
 
+proc record_channel(rec: JsonNode): int =
+  ## A record's channel, as the pedal reads it (anything but 1..16 is 1).
+  let c = rec{"channel"}
+  if c != nil and c.kind == JInt and c.get_int in 1 .. 16: c.get_int else: 1
+
 proc same_on_off(t, b: JsonNode): bool =
   ## A toggle that sends what a record's on/off (`b`) would.
   t{"cc"} == b{"cc"} and t{"on"}.get_int(127) == b{"on"}.get_int(127) and
     t{"off"}.get_int(0) == b{"off"}.get_int(0) and
-    t{"send_on"}.get_elems == b{"send_on"}.get_elems and t{"send_off"}.get_elems == b{"send_off"}.get_elems
+    t{"do_on"}.get_elems == b{"do_on"}.get_elems and t{"do_off"}.get_elems == b{"do_off"}.get_elems
 
 proc record_on_off(rec: JsonNode, ch: int): JsonNode =
   ## A record's on/off as a toggle's: its CC (with on and off values) when it
-  ## sends one, and its own messages.
+  ## sends one, and its own messages as Send MIDI steps in its When it turns
+  ## on / off, a step per run of messages on one channel (the gear's says none).
   result = new_j_object()
   if rec{"cc_enabled"}.get_bool(true) and rec{"cc"} != nil:
     result["cc"] = rec["cc"]
     if rec{"on_value"}.get_int(127) != 127: result["on"] = rec["on_value"]
     if rec{"off_value"}.get_int(0) != 0: result["off"] = rec["off_value"]
-  for (rk, k) in [("on_messages", "send_on"), ("off_messages", "send_off")]:
-    if rec{rk}.get_elems.len > 0:
-      result[k] = new_j_array()
-      for m in rec[rk]: result[k].add doc_message(m, ch)
+  for (rk, k) in [("on_messages", "do_on"), ("off_messages", "do_off")]:
+    var steps = new_j_array()
+    var at = -1
+    for m in rec{rk}.get_elems:
+      let c = record_channel(m)
+      if steps.len == 0 or at != c:
+        var x = %*{"op": "send", "midi": []}
+        if c != ch: x["channel"] = %c
+        steps.add x
+        at = c
+      steps[^1]["midi"].add doc_message(m, c)
+    if steps.len > 0: result[k] = steps
 
 proc gear_for_switch(doc: JsonNode, ch: int, on_off: JsonNode, follows: bool,
                      name: string): tuple[gear, part: string] =
@@ -815,11 +842,6 @@ proc action_for(doc: JsonNode, m: JsonNode): tuple[gear, action: string] =
   g[Actions].add %*{"id": id, "name": name, "send": [msg]}
   (gid, id)
 
-proc record_channel(rec: JsonNode): int =
-  ## A record's channel, as the pedal reads it (anything but 1..16 is 1).
-  let c = rec{"channel"}
-  if c != nil and c.kind == JInt and c.get_int in 1 .. 16: c.get_int else: 1
-
 proc merge*(controls_json: string, source: JsonNode,
             system: JsonNode = nil, palette: JsonNode = nil): tuple[doc: JsonNode, dropped: seq[string]] =
   ## A pedal's stored config as one document. Advanced controls come from the
@@ -827,6 +849,10 @@ proc merge*(controls_json: string, source: JsonNode,
   ## standard since is left out and listed in `dropped`. Standard records
   ## become controls naming gear. `system` is the pedal's system.json.
   let ctl = parse_json(controls_json)
+  var source = source
+  if source != nil:                       # one stored before forms that are gone: as they are now
+    source = source.copy
+    upgrade(source)
   if source != nil and old_keys(source) != "":
     raise new_exception(ValueError, "the pedal's rig was " & OldFormat & " (" & old_keys(source) & ")")
   var doc = %*{"icapn": 1, "name": system{"name"}.get_str("My rig"), "gear": {}}

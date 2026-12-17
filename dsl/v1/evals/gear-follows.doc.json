@@ -11,7 +11,8 @@
     "looper": {
       "name": "Looper",
       "channel": 3,
-      "toggles": [{"id": "on", "send_on": [{"note": 60}], "send_off": [{"note_off": 60}]}]
+      "toggles": [{"id": "on", "do_on": [{"op": "send", "midi": [{"note": 60}]}],
+                    "do_off": [{"op": "send", "midi": [{"note_off": 60}]}]}]
     },
     "chorus": {
       "name": "Chorus",
@@ -20,8 +21,8 @@
         {
           "id": "on",
           "cc": 30,
-          "send_on": [{"pc": 4}, {"cc": 7, "value": 90, "channel": 5}],
-          "send_off": [{"pc": 5}]
+          "do_on": [{"op": "send", "midi": [{"pc": 4}]}, {"op": "send", "midi": [{"cc": 7, "value": 90}], "channel": 5}],
+          "do_off": [{"op": "send", "midi": [{"pc": 5}]}]
         }
       ]
     },

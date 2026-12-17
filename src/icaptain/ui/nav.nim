@@ -145,8 +145,8 @@ proc msg_on_seq(cfg: var Config, self: Ui): var seq[MidiMsg] =
 proc cu_derive_off(self: Ui, cfg: var Config) =
   ## Re-derive a switch's off-message from its on-message type (SPEC §4a).
   ## The boot message is one-shot, so it has no off-message. The menu edits
-  ## the first message; a rig's longer lists (its gear's `send_on` and
-  ## `send_off`) keep the rest.
+  ## the first message; a rig's longer lists (its toggle's Send MIDI steps,
+  ## `do_on` and `do_off`) keep the rest.
   if self.msg_target != MT_SWITCH: return
   let ei = self.edit_index
   if cfg.switches[ei].on_messages.len == 0: return

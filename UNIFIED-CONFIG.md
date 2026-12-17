@@ -38,7 +38,8 @@ the gear again, or makes it.
 // the document                                  // the switch's record
 "gear": { "drive": { "channel": 2,               { "label": "DRV", "send_mode": "toggle",
   "toggles": [{ "id": "on", "cc": 20, "on": 100,   "channel": 2, "cc": 20, "cc_enabled": true,
-                "send_on": [{ "pc": 4 }] }],       "on_value": 100,
+    "do_on": [{ "op": "send",                      "on_value": 100,
+                "midi": [{ "pc": 4 }] }] }],
   "follows": true } },                             "on_messages": [{ "type": "pc", "channel": 2, "data1": 4 }],
 { "kind": "switch", "index": 1, "label": "DRV",    "feedback_mode": "midi",
   "states": [                                        "color": 4, "unlit_level": 0 }
@@ -145,7 +146,7 @@ controls get their knob names from it too. The encoder's `"turn": "page"` is
 the System setting's encoder use "page"; it steps the program's page memory.
 
 Format 7 gives each binding two code offsets (slots 8 and 9: what its gear's
-`send_on` and `send_off` lower to, run however it's turned) and adds a start
+`do_on` and `do_off` lower to, run however it's turned) and adds a start
 hook (slot 25): the document's `start` steps, run once at power-on, after the
 config and program load, and never on an upload. Start steps that only send
 messages (`trigger`s of actions with no `release`) are system.json's

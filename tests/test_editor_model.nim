@@ -1459,3 +1459,47 @@ suite "conditions: Something is…":
     d.delete_part(PedalId, n)
     check s2["on"]["press"][0]["cond"] == %*{"not": {"ge": [{"knob": "pedal", "part": ""}, 2]}}
     check d.problems.any_it(it.text == "Step 1 has no knob picked.")
+
+suite "Send MIDI steps":
+  proc fx(): JsonNode =
+    result = new_doc()
+    result["gear"]["fx"] = %*{"name": "FX", "channel": 3,
+      "toggles": [{"id": "rotary", "name": "Rotary", "cc": 22}, {"id": "drive", "name": "Drive", "cc": 24}]}
+
+  test "a step of its own anywhere: its gear's channel in a part's own steps, else one it picks":
+    var d = fx()
+    check StepKinds.any_it(it == ("send", "Send MIDI"))
+    check d.own_channel("do_on:fx/rotary") == 3 and d.own_channel("do:pedal/sw1/on") == 0 and
+          d.own_channel("page:main") == 0 and d.own_channel("start") == 0
+    let own = d.new_send(3)
+    check own == %*{"op": "send", "midi": [{"cc": 20, "value": 127}]} and own.step_kind == "send"
+    let elsewhere = d.new_send(0)
+    check elsewhere == %*{"op": "send", "midi": [{"cc": 20, "value": 127}], "channel": 3}   # the rig's first gear's
+    # a toggle's messages: Send MIDI steps in When it turns on; still the pedal's own record
+    d.doc_steps("do_on:fx/rotary").add own
+    let c = d.ensure_control(Slot(kind: "switch", index: 1))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "rotary"}
+    d.auto_light(c)
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == "" and up.advanced.len == 0
+    check d.free_cc(3) == 21
+    # a switch's own: needs a channel
+    var x = elsewhere.copy
+    x.delete "channel"
+    c.steps.add x
+    check d.problems.any_it(it.text == "Step 2 has no channel picked.")
+    check playable(d).control(Slot(kind: "switch", index: 1))["on"]["press"].len == 1
+    c.steps[1]["channel"] = %5
+    check d.problems.len == 0
+    check pedal_upload(d).advanced == @["switch 1"]
+    c.steps[1]["midi"] = %[]
+    check d.problems.any_it(it.text == "Step 2 sends nothing.")
+
+  test "a rig kept from before: a toggle's messages become Send MIDI steps":
+    var d = fx()
+    d["gear"]["fx"]["toggles"][0]["send_on"] = %*[{"pc": 4}]
+    d.upgrade
+    check d["gear"]["fx"]["toggles"][0]{"send_on"} == nil
+    check d.doc_steps("do_on:fx/rotary") == %*[{"op": "send", "midi": [{"pc": 4}]}]
+    check pedal_upload(d).error == ""

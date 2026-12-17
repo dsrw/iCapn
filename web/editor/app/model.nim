@@ -32,7 +32,7 @@ const
   StepKinds* = [("toggle", "Turn on and off"), ("on", "Turn on"), ("off", "Turn off"),
                 ("pick", "Pick an option"), ("next", "Next option"), ("prev", "Previous option"),
                 ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),
-                ("trigger", "Trigger"),
+                ("trigger", "Trigger"), ("send", "Send MIDI"),
                 ("light", "Set a light"), ("clear_lights", "Clear lights"),
                 ("start", "Start a timer"), ("stop", "Stop a timer"),
                 ("if", "If…"), ("match", "Depending on…")]
@@ -370,9 +370,11 @@ proc used_ccs(d: JsonNode, ch: int): HashSet[int] =
     if g.is_memory or g{"channel"}.get_int(1) != ch: continue
     for t in g.toggles:
       if t{"cc"} != nil: result.incl t["cc"].get_int
-      for k in ["send_on", "send_off"]:
-        for m in t{k}.get_elems:
-          if m{"cc"} != nil and m{"channel"} == nil: result.incl m["cc"].get_int
+      for k in ["do_on", "do_off"]:            # what its own Send MIDI steps send on its channel
+        for a in t{k}.get_elems:
+          if a.is_send_midi and a.send_channel(ch) == ch:
+            for m in a["midi"]:
+              if m{"cc"} != nil: result.incl m["cc"].get_int
     for l in g.lists:
       if l{"send"} != nil and l["send"].kind == JObject: result.incl l["send"]{"cc"}.get_int
       for o in l.options:
@@ -768,6 +770,7 @@ proc step_kind*(a: JsonNode): string =
   of "pick", "next", "prev", "apply", "clear", "trigger", "light", "clear_lights", "start", "stop":
     a["op"].get_str
   of "knob": "set"
+  of "send": (if a.is_send_midi: "send" else: "")
   of "if": "if"
   of "match":
     let v = a{"value"}
@@ -804,6 +807,7 @@ proc new_step*(kind: string, prev: JsonNode = nil): JsonNode =
     of "light": %*{"op": "light", "switch": 1, "colour": DefaultLit}
     of "clear_lights": %*{"op": "clear_lights"}
     of "start", "stop": %*{"op": kind, "timer": ""}
+    of "send": %*{"op": "send", "midi": [{"cc": 20, "value": 127}]}
     else: %*{"op": kind}
   if prev != nil and want(kind) == want(prev.step_kind) and want(kind) notin {w_none, w_group, w_action}:
     let (g, p) = if prev.step_kind == "match": (prev["value"]{"option"}.get_str, prev["value"]{"part"}.get_str)
@@ -817,6 +821,28 @@ proc new_step*(kind: string, prev: JsonNode = nil): JsonNode =
         result = x
   if prev != nil and kind in ["apply", "clear"] and prev{"group"} != nil: result["group"] = prev["group"]
   if prev != nil and kind in ["start", "stop"] and prev{"timer"} != nil: result["timer"] = prev["timer"]
+
+proc own_channel*(d: JsonNode, root: string): int =
+  ## The channel a Send MIDI step goes on when it says none: in a gear's
+  ## part's own steps (an option's When chosen, a toggle's When it turns on
+  ## or off), the gear's; 0 elsewhere (the step says which).
+  let colon = root.find(':')
+  if colon < 0 or root[0 ..< colon] notin ["do", "do_on", "do_off"]: return 0
+  let gid = root[colon + 1 .. ^1].split('/')[0]
+  if gid == PedalId: 0 else: d{"gear"}{gid}{"channel"}.get_int(0)
+
+proc default_channel*(d: JsonNode): int =
+  ## The channel a new Send MIDI step outside a gear's own steps starts on:
+  ## the rig's first gear's, else 1.
+  for id in d.own_gear_ids: return d.gear(id){"channel"}.get_int(1)
+  1
+
+proc new_send*(d: JsonNode, own: int): JsonNode =
+  ## A new Send MIDI step: a CC nothing on its channel sends yet, at 127; on
+  ## its gear's channel in a part's own steps (`own`), else on a channel of its own.
+  let ch = if own > 0: own else: d.default_channel
+  result = %*{"op": "send", "midi": [{"cc": d.free_cc(ch), "value": 127}]}
+  if own == 0: result["channel"] = %ch
 
 proc replace_with(a, b: JsonNode) =
   ## `a` becomes `b` (in place, so the list holding it sees it).
@@ -1336,11 +1362,15 @@ proc colour_missing(d: JsonNode, c: JsonNode): string =
 const PartWords = {Toggles: "nothing picked to turn on and off", Lists: "no list picked",
                    Knobs: "no knob picked", Actions: "no action picked"}.to_table
 
-proc step_missing*(d: JsonNode, a: JsonNode): string =
-  ## Why a step can't run yet ("" when it can).
+proc step_missing*(d: JsonNode, a: JsonNode, own = true): string =
+  ## Why a step can't run yet ("" when it can). `own`: it's in a gear's
+  ## part's own steps, where a Send MIDI step needn't say its channel.
   let k = a.step_kind
   case k
   of "": return ""
+  of "send":
+    if a["midi"].len == 0: return "sends nothing"
+    if not own and a{"channel"} == nil: return "has no channel picked"
   of "apply", "clear":
     let g = a{"group"}
     if g != nil and g.kind == JObject:
@@ -2454,18 +2484,19 @@ proc edit_knobs*(d: JsonNode, c: JsonNode): JsonNode =
 
 # --- what the pedal gets, and what's wrong ------------------------------------------------------
 
-proc runnable(d: JsonNode, xs: JsonNode): JsonNode =
-  ## The steps that can run: unfinished ones left out, in branches too.
+proc runnable(d: JsonNode, xs: JsonNode, own = false): JsonNode =
+  ## The steps that can run: unfinished ones left out, in branches too
+  ## (`own`: a gear's part's own, see `step_missing`).
   result = new_j_array()
   for a in xs.get_elems:
-    if d.step_missing(a) != "": continue
+    if d.step_missing(a, own) != "": continue
     if a.step_kind == "match":
       let keys = d.match_keys(a).map_it(it[0])
       var gone: seq[string]
       for o, _ in a.obj("cases").pairs:
         if o notin keys: gone.add o
       for o in gone: a["cases"].delete o
-    for (k, b) in a.branches: a.branch(k).elems = d.runnable(b).elems
+    for (k, b) in a.branches: a.branch(k).elems = d.runnable(b, own).elems
     tidy_steps(%[a])
     result.add a
 
@@ -2482,7 +2513,7 @@ proc playable*(doc: JsonNode): JsonNode =
       if keep.len == 0: d.drop key else: d[key] = keep
   for (root, _) in doc.part_lists:                   # a part's own steps
     let (o, key) = d.part_steps_at(root)
-    let keep = d.runnable(o[key])
+    let keep = d.runnable(o[key], d.own_channel(root) > 0)
     if keep.len == 0: o.drop key else: o[key] = keep
   for t in d{"timers"}.get_elems:
     t["do"] = d.runnable(t{"do"})
@@ -2549,14 +2580,14 @@ proc describe*(d: JsonNode, c: JsonNode): string =
     else: "encoder"
   if d.paged and c{"page"} != nil: result &= "@" & c["page"].get_str
 
-proc step_problems(d: JsonNode, xs: JsonNode, what, prefix: string, acc: var seq[Problem]) =
+proc step_problems(d: JsonNode, xs: JsonNode, what, prefix: string, acc: var seq[Problem], own = false) =
   ## Unfinished steps, in branches too: "Step 2, Then step 1 has no gear picked."
   for k, a in xs.get_elems:
     let here = prefix & (if prefix == "": "Step " else: " step ") & $(k + 1)
-    let m = d.step_missing(a)
+    let m = d.step_missing(a, own)
     if m != "": acc.add Problem(what: what, text: here & " " & m & ".")
     for (key, b) in a.branches:
-      d.step_problems(b, what, here & ", " & d.branch_name(a, key), acc)
+      d.step_problems(b, what, here & ", " & d.branch_name(a, key), acc, own)
 
 proc knob_label*(name: string, label_chars: int): string =
   ## A knob's name as its switch shows it while editing: capitals, as much as
@@ -2582,7 +2613,7 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
     d.step_problems(t{"do"}, "timer " & t{"id"}.get_str, "Timer " & t.name_of("?") & ",", result)
   for (root, xs) in d.part_lists:
     let (what, words) = d.part_steps_words(root)
-    d.step_problems(xs, what, words & ",", result)
+    d.step_problems(xs, what, words & ",", result, d.own_channel(root) > 0)
   let loop = find_loop(d)
   if loop.len > 0: result.add Problem(what: "loop", text: loop_text(d, loop))
   for gid in d.own_gear_ids:              # gear's lists and knobs send (what's only remembered is the Pedal's)
