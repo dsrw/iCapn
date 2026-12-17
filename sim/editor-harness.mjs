@@ -47,7 +47,8 @@ export async function chrome(path, profile) {
   const proc = spawn(path, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
   // The profile goes with Chrome: ~170 MB each, and the tests run often.
-  proc.on('exit', () => rmSync(profile, { recursive: true, force: true }));
+  // Its helpers can still be writing as it exits (ENOTEMPTY): retry, and never fail a test over it.
+  proc.on('exit', () => { try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} });
   for (let i = 0; i < 100; i++) {
     await sleep(100);
     let port;
