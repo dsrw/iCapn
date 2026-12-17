@@ -818,3 +818,12 @@ toe (11) and the boot message (31).
      back). First run on hardware: a stock STD10 drove a Pocket Master.
    - The USB mark is dim until a MIDI device is attached, then bright, so
      the title bar says whether the gear connected.
+54. **What the rig doesn't use sends nothing.** Done. The editor shows a
+   switch or an expression pedal with nothing bound as doing nothing, but an
+   upload left the pedal's own record for it, so a fresh pedal's jacks still
+   sent CC 25 and 26 (and a switch its default CC). Now `rules/document.split`
+   makes every switch and jack the document doesn't mention, or gives
+   nothing to do, disabled; what it would send (and a jack's calibration)
+   stays on the pedal, and `merge` reads a disabled one back as unbound.
+   Jacks gain a mode for it, `EXP_DISABLED` ("disabled" in JSON; Mode on the
+   pedal cycles through it, and hides Channel and CC while it's chosen).

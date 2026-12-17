@@ -238,7 +238,7 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_PU_FEEDBACK: cycle_fb_noled(cfg.push.feedback_mode, dir)
   of AC_EX_MODE:
     cfg.expression[self.edit_index].mode =
-      ExpressionMode((int(cfg.expression[self.edit_index].mode) + dir + 3) mod 3)
+      ExpressionMode((int(cfg.expression[self.edit_index].mode) + dir + 4) mod 4)
   of AC_EX_CHANNEL: self.bump_channel(cfg.expression[self.edit_index].channel, dir)
   of AC_EX_CC: clampcc(cfg.expression[self.edit_index].cc)
   of AC_EX_HEEL: cfg.expression[self.edit_index].min = clamp(cfg.expression[self.edit_index].min + dir, 0, 127)

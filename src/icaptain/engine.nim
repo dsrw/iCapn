@@ -326,6 +326,7 @@ proc expression_input*(self: var Engine, jack, raw: int) =
       self.emit(cc(ch, e.cc, if self.exp[jack].toggle_on: 127'u8 else: 0'u8))
     elif self.exp[jack].latched_on and raw <= off_t:
       self.exp[jack].latched_on = false
+  of EXP_DISABLED: discard
 
 # --- incoming MIDI feedback ---------------------------------------------------
 

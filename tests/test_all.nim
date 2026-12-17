@@ -197,6 +197,18 @@ suite "engine: encoder + expression de-chunk (M4)":
     check eng.pending[^2].msg.data2 == 127'u8
     check eng.pending[^1].msg.data2 == 0'u8
 
+  test "a disabled jack sends nothing, and its mode goes to JSON and back":
+    eng.config.expression[0].mode = EXP_DISABLED
+    let n = eng.pending.len
+    for raw in [0, 64, 127, 0, 100]: eng.expression_input(0, raw)
+    check eng.pending.len == n
+    var cfg = default_config()
+    cfg.expression[0].mode = EXP_DISABLED
+    var back = default_config()
+    load_controls(controls_to_json(cfg), back)
+    check back.expression[0].mode == EXP_DISABLED
+    eng.config.expression[0].mode = EXP_CONTINUOUS
+
   test "coconut de-chunk: one clean 127 up, one clean 0 down":
     eng.config.expression[1].mode = EXP_MOMENTARY
     let cc_num = eng.config.expression[1].cc

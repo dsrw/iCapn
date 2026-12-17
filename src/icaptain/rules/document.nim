@@ -475,11 +475,20 @@ proc records_say_it_all(doc: JsonNode, controls_json, encoder_use, boot_message:
   let mine = if doc{"gear"} != nil: doc["gear"] else: new_j_object()
   back["gear"] == mine and $back["gear"] == $mine
 
+proc disabled_record(kind: string, base: JsonNode): JsonNode =
+  ## A switch or jack the document gives nothing to do: it sends nothing. What
+  ## it would send, and a jack's calibration, stay as the pedal has them.
+  result = from_base(base)
+  if kind == "switch": result["send_mode"] = %"disabled"
+  else: result["mode"] = %"disabled"
+
 proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   ## Turn a document into what the pedal stores. `base_controls` is the
-  ## pedal's current controls.json: controls the document doesn't mention
-  ## keep their record (an advanced one becomes the pedal's default, since the
-  ## new source won't have it). Raises DocumentError, LowerError or CompileError.
+  ## pedal's current controls.json, for what the document doesn't say (a
+  ## jack's calibration, what a disabled switch would send). The document is
+  ## the whole pedal: a switch or jack it doesn't mention, or mentions with
+  ## nothing to do, sends nothing (as the editor shows it). Raises
+  ## DocumentError, LowerError or CompileError.
   if doc == nil or doc.kind != JObject: fail("the document isn't an object")
   if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
   var ctl = if base_controls != nil: base_controls.copy else: new_j_object()
@@ -525,11 +534,12 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
         for c in cts: adv.add c
       if std == nil and kind == "expression" and cts.len == 1 and
          (ct{"on"} == nil or ct["on"].len == 0) and ct.only_keys(["kind", "index", "pedal"]):
-        # nothing to do: the pedal's own record stays
+        # nothing to do: it sends nothing
         result.advanced.set_len(result.advanced.len - 1)
         adv.elems.set_len(adv.len - 1)
-        var rec = base.copy
-        rec.drop "name"
+        var rec = disabled_record(kind, base)
+        pedal_fields(ct, rec)
+        rec["mode"] = %"disabled"
         ctl[list].elems[index - 1] = rec
     else:
       let (enc, push, use) = if cts.len == 1: encoder_records(doc, ct, ctl{"encoder"}, ctl{"push"})
@@ -542,6 +552,11 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
         ctl["encoder"] = placeholder(ct)
         result.advanced.add "encoder"
         for c in cts: adv.add c
+  # What the document doesn't mention sends nothing.
+  for (kind, list) in [("switch", "switches"), ("expression", "expression")]:
+    for i in 0 ..< ctl[list].len:
+      if kind & ":" & $(i + 1) notin slots:
+        ctl[list].elems[i] = disabled_record(kind, ctl[list][i])
   ctl.drop "learn"                    # (the pedal's old rig's: see below)
   result.controls = $ctl
   # Start steps that only send messages are the pedal's boot message (which
@@ -806,7 +821,7 @@ proc merge*(controls_json: string, source: JsonNode,
       continue
     var c = %*{"kind": "expression", "index": index}
     let ch = record_channel(rec)
-    if rec{"cc"} != nil:
+    if rec{"cc"} != nil and rec{"mode"}.get_str != "disabled":   # a disabled one's CC stays on the pedal
       case rec{"mode"}.get_str("continuous")
       of "continuous":
         let (g, k) = knob_for(doc, ch, rec["cc"].get_int, -1)

@@ -271,7 +271,7 @@ never emits a push MIDI event (§9c).
 
 ### 4d. Expression inputs
 ```
-name, mode: continuous|momentary|toggle, channel, cc, cal_min, cal_max, feedback_mode: midi|disabled (toggle only)
+name, mode: continuous|momentary|toggle|disabled, channel, cc, cal_min, cal_max, feedback_mode: midi|disabled (toggle only)
 ```
 - **continuous:** calibrated position → 0..127.
 - **momentary/toggle:** footswitch in the jack; crossing a threshold = press/release.
@@ -530,7 +530,7 @@ Headless boards simply omit LVGL.
     opens on **click** (hold = back), and a momentary push fires **ON→OFF on release** so the
     hold-to-setup never emits MIDI (§9c).
 17. **Per-kind editors:** encoder = `absolute|relative` only (dropped `disabled`; no color/LED);
-    expression = `continuous|momentary|toggle`; switch keeps mode / feedback / colors (§4b–4d).
+    expression = `continuous|momentary|toggle|disabled`; switch keeps mode / feedback / colors (§4b–4d).
 18. **`show_state`** is one toggle (replaced three dead flags) — MAX-style top/bottom switch bars +
     an encoder/expression/battery row; off cell = name in on-color, on cell = on-color fill w/
     off-color text (§9a).

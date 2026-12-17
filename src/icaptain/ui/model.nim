@@ -385,7 +385,9 @@ proc exp_items(self: Ui, cfg: Config): seq[MenuItem] =
   result.add value_item(AC_EX_MODE, "Mode", (case e.mode
     of EXP_MOMENTARY: "momentary"
     of EXP_TOGGLE: "toggle"
+    of EXP_DISABLED: "disabled"
     else: "continuous"))
+  if e.mode == EXP_DISABLED: return
   result.add value_item(AC_EX_CHANNEL, "Channel",
     chan_str(e.channel))
   result.add value_item(AC_EX_CC, "CC", $int(e.cc))

@@ -692,7 +692,7 @@ suite "documents":
     var ctl = parse_json(sp.controls)
     # switch 3 also turns the drive, so switch 1 can't keep it to itself
     check ctl["switches"][0] == %*{"advanced": true, "label": "DRV"}   # the label, no name
-    check ctl["switches"][1] == base_controls()["switches"][1]   # untouched
+    check ctl["switches"][1] == %*{"send_mode": "disabled", "cc": 2}   # not in the rig: sends nothing (its CC kept)
     check sp.advanced == @["switch 1", "switch 3"]
     let prog = load(sp.program)
     check prog.verify == ""
@@ -870,7 +870,7 @@ suite "documents":
     check sp.source == "" and sp.program.len == 0
     var prev = base_controls()
     prev["switches"].elems[0] = %*{"label": "OLD", "advanced": true}
-    check parse_json(split(doc, prev).controls)["switches"][0] == %*{"label": "OLD"}
+    check parse_json(split(doc, prev).controls)["switches"][0] == %*{"send_mode": "disabled"}   # not in it: nothing
 
   test "merge reads a pedal back as one document, finding gear by its numbers":
     let sp = split(rig(), base_controls())
@@ -878,15 +878,12 @@ suite "documents":
     ctl["switches"][2]["label"] = %"SCN"                    # relabelled on the pedal
     let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig"})
     check dropped.len == 0
-    check back["gear"].len == 5                             # drive, boost, wah, switch 2's CC 2, the push's CC 4
+    check back["gear"].len == 4                             # drive, boost, wah, the push's CC 4
     var by_index: Table[string, JsonNode]
     for c in back["controls"]: by_index[c["kind"].get_str & $c{"index"}.get_int] = c
     check by_index["switch3"]["label"].get_str == "SCN" and by_index["switch3"].has_key("on")
     check by_index["switch1"] == rig()["controls"][0]       # advanced: as it was
-    let two = by_index["switch2"]
-    check two["on"]["press"][0]["op"].get_str == "turn"     # momentary
-    let g = two["on"]["press"][0]["gear"].get_str
-    check back["gear"][g]["toggles"][0]["cc"].get_int == 2 and back["gear"][g]["channel"].get_int == 1
+    check by_index["switch2"] == %*{"kind": "switch", "index": 2}   # not in the rig: disabled, nothing to do
     check by_index["expression1"]["on"] == rig()["controls"][2]["on"]   # found the wah's knob
     check by_index["expression1"]{"pedal"} == nil     # calibration is the pedal's, not the rig's
     check by_index["encoder0"]{"pedal"} == nil
@@ -895,7 +892,7 @@ suite "documents":
     check by_index["encoder0"]["on"]["release"] == %*[{"op": "turn", "gear": pg, "part": "on", "on": false}]
     # and it splits to the same program (the new label changes only the hash)
     let sp2 = split(back, base_controls())
-    check parse_json(sp2.controls)["switches"][1]["cc"].get_int == 2
+    check parse_json(sp2.controls)["switches"][1] == %*{"send_mode": "disabled", "cc": 2}
     check sp2.advanced == sp.advanced
 
   test "controls set up on the pedal come back on their own channels, and go again unchanged":
@@ -933,6 +930,20 @@ suite "documents":
         c["on"]["change"].add c["on"]["change"][0].copy     # two knobs: the program runs it
     let adv = parse_json(split(back, other_ctl).controls)["expression"][0]
     check adv["advanced"].get_bool and adv["cal_min"].get_int == 300
+
+  test "a jack or switch the rig doesn't use sends nothing, and comes back unused":
+    let pedal = %*{"switches": [{"send_mode": "momentary", "cc": 2}],
+                   "expression": [{"mode": "continuous", "channel": 1, "cc": 25, "cal_min": 120, "cal_max": 3900},
+                                  {"mode": "momentary", "channel": 1, "cc": 26}]}
+    let doc = %*{"icapn": 1, "controls": [{"kind": "expression", "index": 2}]}   # jack 2: mentioned, nothing to do
+    let ctl = parse_json(split(doc, pedal).controls)
+    check ctl["switches"][0]["send_mode"].get_str == "disabled"
+    check ctl["expression"][0]["mode"].get_str == "disabled" and ctl["expression"][0]["cal_min"].get_int == 120
+    check ctl["expression"][1]["mode"].get_str == "disabled" and ctl["expression"][1]["cc"].get_int == 26
+    let back = merge($ctl, nil, nil).doc
+    for c in back["controls"]:
+      check c{"on"} == nil                                 # nothing bound
+    check back{"gear"} == nil or back["gear"].len == 0
 
   test "a pedal's palette comes back with the rig, unless it's the default":
     let sp = split(rig(), base_controls())

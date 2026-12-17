@@ -31,6 +31,7 @@ type
     EXP_CONTINUOUS
     EXP_MOMENTARY
     EXP_TOGGLE
+    EXP_DISABLED    ## sends nothing (a jack the rig doesn't use)
 
   FeedbackMode* = enum
     ## Unified across controls (SPEC §4a CALL, §15a.15).

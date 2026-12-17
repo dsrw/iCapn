@@ -604,8 +604,11 @@ suite "editing knobs on the pedal (core0)":
     let doc = sj("""{"icapn": 1,
       "gear": {"dly": {"name": "Delay", "channel": 2, "toggles": [{"id": "on", "cc": 20}],
                        "knobs": [{"id": "mix", "name": "Mix", "cc": 30}, {"id": "time", "name": "Time", "cc": 31}]},
-               "drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 21}]}},
+               "drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 21}]},
+               "vol": {"name": "Volume", "channel": 3, "knobs": [{"id": "level", "name": "Level", "cc": 7}]}},
       "controls": [
+        {"kind": "expression", "index": 1,
+         "on": {"change": [{"op": "knob", "gear": "vol", "part": "level", "value": {"input": "position"}}]}},
         {"kind": "switch", "index": 1, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
          "light": {"when": {"on": "drv", "part": "on"}, "colour": 1}},
         {"kind": "switch", "index": 3, "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "dly", "part": "on"}]},

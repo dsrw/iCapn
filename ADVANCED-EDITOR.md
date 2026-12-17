@@ -458,8 +458,9 @@ What it costs, today:
    standard switches (name, short name, mode, CC and channel, light and its
    colours from the default palette). It's one panel for every switch: an
    advanced one says which features make it advanced ("so it can't be
-   changed on the pedal"). A switch the document doesn't mention keeps what
-   the pedal has. A standard switch's extra messages are edited there too.
+   changed on the pedal"). A switch or expression pedal the document doesn't
+   mention, or gives nothing to do, is disabled on the pedal: it sends
+   nothing, as the editor shows it (what it would send stays on the pedal). A standard switch's extra messages are edited there too.
    The knob (the encoder, and its push) and the expression pedals open the
    same panel when clicked: standard ones are edited as on the pedal (what
    it sends, on which CC, its range, whether it follows its CC coming in);

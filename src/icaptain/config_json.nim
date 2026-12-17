@@ -292,6 +292,7 @@ proc exp_to_j(e: Expression): JVal =
   result["mode"] = jstr(case e.mode
     of EXP_MOMENTARY: "momentary"
     of EXP_TOGGLE: "toggle"
+    of EXP_DISABLED: "disabled"
     else: "continuous")
   result["channel"] = chan_to_j(e.channel)
   result["cc"] = jint(int(e.cc))
@@ -309,6 +310,7 @@ proc exp_from_j(v: JVal, idx: int): Expression =
   result.mode = (case v.get_str("mode", "continuous")
     of "momentary": EXP_MOMENTARY
     of "toggle": EXP_TOGGLE
+    of "disabled": EXP_DISABLED
     else: EXP_CONTINUOUS)
   result.channel = chan_from_j(v.get("channel"))
   result.cc = uint8(v.get_int("cc", int(result.cc)).clamp(0, 127))
