@@ -1547,3 +1547,37 @@ suite "an advanced encoder's push":
     ui.begin_hold(1000)
     check ui.poll_hold(cfg, 1000 + HOLD_MS.uint32)
     check ui.screen == SC_SETUP
+
+suite "the regular fonts (csource/icap_font_*.c, tools/font_subset.py)":
+  ## LVGL's Montserrat, cut down to what text can use: every symbol the UI shows
+  ## (lvgl.nim's LV_SYMBOL_*s) must be in each, or it draws as a box.
+  const ROOT = current_source_path().parent_dir.parent_dir
+
+  proc font_points(path: string): seq[int] =
+    ## The code points a cut-down font maps: its ASCII range and its sparse list.
+    let src = read_file(path)
+    result = to_seq(0x20 .. 0x7E)
+    let a = src.find("unicode_list_1[] = {")
+    let list = src[a .. src.find("};", a)]
+    let start = parse_int(src.split(".range_start = ")[2].split(",")[0])
+    for w in list.split({' ', ',', '\n', '{', '}', ';'}):
+      if w.starts_with("0x"): result.add start + parse_hex_int(w)
+
+  proc utf8_point(s: string): int =
+    ## The one code point a three-byte UTF-8 string holds.
+    check s.len == 3
+    (ord(s[0]) and 0x0F) shl 12 or (ord(s[1]) and 0x3F) shl 6 or (ord(s[2]) and 0x3F)
+
+  test "each has ASCII, the degree sign, the bullet and every LV_SYMBOL the UI names":
+    var symbols: seq[int]
+    for line in read_file(ROOT / "src/icaptain/ui/lvgl.nim").split_lines:
+      let l = line.strip
+      if l.starts_with("LV_SYMBOL_") and "\"" in l:
+        var bytes = ""
+        for part in l.split("\"")[1].split("\\x")[1 .. ^1]: bytes.add char(parse_hex_int(part))
+        symbols.add utf8_point(bytes)
+    check symbols.len >= 8
+    for size in ["14", "18", "28"]:
+      let have = font_points(ROOT / "csource/icap_font_" & size & ".c")
+      for c in to_seq(0x20 .. 0x7E) & @[0xB0, 0x2022] & symbols:
+        check c in have

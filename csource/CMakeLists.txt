@@ -46,11 +46,37 @@ if(EXISTS "../${Imports}")
     pico_set_linker_script(${name} ${CMAKE_CURRENT_BINARY_DIR}/${name}.ld)
   endfunction()
 
+  # Optimisation: the SDK builds Release (-O3) by default, which costs about a
+  # fifth more flash than -Os. The app is built for size (-Os, icap_app below),
+  # except the code that runs on every main-loop pass or every frame, which keeps
+  # -O3: with it, the pedal runs no more instructions than an all -O3 build
+  # (measured on the emulator by function, sim/emu_bench.mjs's session; PERF.md).
+  # A file named here that the build doesn't have (a module renamed) just gets -Os.
+  set(NC ${CMAKE_CURRENT_LIST_DIR}/build/nimcache)
+  set(LV ${LVGL_DIR}/src)
+  set(SDK ${PICO_SDK_PATH}/src/rp2_common)
+  set(HotNim                       # the Nim runtime, the LED colours, the I/O pass, the UI model
+    ${NC}/@psystem.nim.c ${NC}/@micaptain@smodels@spalette.nim.c ${NC}/@micaptain@sio_core.nim.c
+    ${NC}/@micaptain@shal@shal.nim.c ${NC}/@micaptain@sengine.nim.c ${NC}/@micaptain@sui@smodel.nim.c)
+  set(HotLvgl                      # drawing: blending, glyphs, masks, styles, the object tree
+    ${LV}/draw/sw/lv_draw_sw_blend.c ${LV}/draw/sw/lv_draw_sw_letter.c ${LV}/draw/lv_draw_mask.c
+    ${LV}/font/lv_font_fmt_txt.c ${LV}/misc/lv_style.c ${LV}/misc/lv_color.c ${LV}/misc/lv_tlsf.c
+    ${LV}/core/lv_obj_style.c ${LV}/core/lv_obj_pos.c ${LV}/core/lv_obj_draw.c ${LV}/core/lv_event.c
+    ${LV}/hal/lv_hal_tick.c)
+  set(HotSdk                       # the panel's SPI, the timer, malloc, USB's FIFOs
+    ${SDK}/hardware_spi/spi.c ${SDK}/hardware_timer/timer.c ${SDK}/pico_malloc/malloc.c
+    ${PICO_SDK_PATH}/lib/tinyusb/src/common/tusb_fifo.c)
+  set_source_files_properties(${HotNim} ${HotLvgl} PROPERTIES COMPILE_OPTIONS "-w;-O3")
+  set_source_files_properties(${HotSdk} PROPERTIES COMPILE_OPTIONS "-O3")
+
   # The app, linked for one slot.
   function(icap_app name origin)
     add_executable(${name}
       ${NimSources}
       ${LvglSources}
+      icap_font_14.c
+      icap_font_18.c
+      icap_font_28.c
       icap_font_bold_14.c
       icap_font_bold_18.c
       icap_font_bold_28.c
@@ -59,6 +85,8 @@ if(EXISTS "../${Imports}")
       icap_midi_host.c
       icap_build.c
     )
+
+    target_compile_options(${name} PRIVATE -Os)      # for size; the hot files above keep -O3
 
     # LVGL finds our lv_conf.h via LV_CONF_INCLUDE_SIMPLE on the include path.
     target_compile_definitions(${name} PUBLIC LV_CONF_INCLUDE_SIMPLE)

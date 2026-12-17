@@ -34,7 +34,7 @@ mkdir -p "$OBJ"
 
 # --- LVGL and the firmware's fonts -> build/host-lvgl/liblvgl.a (rebuilt per changed file)
 echo ">> LVGL -> $OBJ/liblvgl.a"
-sources=$(cd "$ROOT" && find vendor/lvgl/src -name '*.c'; echo csource/icap_font_bold_14.c; echo csource/icap_font_bold_18.c; echo csource/icap_font_bold_28.c; echo csource/icap_font_bold_40.c)
+sources=$(cd "$ROOT" && find vendor/lvgl/src -name '*.c'; echo csource/icap_font_14.c; echo csource/icap_font_18.c; echo csource/icap_font_28.c; echo csource/icap_font_bold_14.c; echo csource/icap_font_bold_18.c; echo csource/icap_font_bold_28.c; echo csource/icap_font_bold_40.c)
 todo=()
 objs=()
 for src in $sources; do

@@ -67,18 +67,18 @@ proc set_text_color*(o: LvObj, c: Color) =
   lv_obj_set_style_text_color(o, lv(c), LV_PART_MAIN)
 
 proc font_for(px: int, bold: bool): ptr LvFont =
-  ## Regular: the nearest Montserrat size at or below px (14/18/20/28). Bold: the
-  ## generated Montserrat-Bold faces (14/18/28/40), ASCII only (symbols come from
-  ## the regular fonts, which is all titles, <value> and the status need).
+  ## Regular: the nearest Montserrat size at or below px (14/18/28): ASCII, the
+  ## degree sign, the bullet and the LV_SYMBOL_*s lvgl.nim names (tools/font_subset.py).
+  ## Bold: the generated Montserrat-Bold faces (14/18/28/40), ASCII only (symbols
+  ## come from the regular fonts, which is all titles, <value> and the status need).
   if bold:
     if px >= 40: addr montserrat_bold_40
     elif px >= 28: addr montserrat_bold_28
     elif px >= 18: addr montserrat_bold_18
     else: addr montserrat_bold_14
-  elif px >= 28: addr lv_font_montserrat_28
-  elif px >= 20: addr lv_font_montserrat_20
-  elif px >= 18: addr lv_font_montserrat_18
-  else: addr lv_font_montserrat_14
+  elif px >= 28: addr montserrat_28
+  elif px >= 18: addr montserrat_18
+  else: addr montserrat_14
 
 proc set_font*(o: LvObj, px: int, bold = false) =
   lv_obj_set_style_text_font(o, font_for(px, bold), LV_PART_MAIN)

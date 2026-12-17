@@ -90,6 +90,22 @@ Notes on the biggest items:
 | ~2% (+ malloc/free) | `read_switches` allocates a new `seq[bool]` every pass | A `var seq` out-parameter would avoid it. Not done: it's a HAL API change in both backends for a small gain. |
 | — | Emulator ceiling | rp2040js interprets ~25–35 M guest instr/s on an M2 (about 100 host cycles per guest instruction). A real RP2040 at 125 MHz does ~77 M/s at this code's 1.6 CPI. Full-screen redraws therefore run at ~0.4x in the sim; only a faster emulator (JIT, or hot paths patched in rp2040js) changes that. |
 
+## Code size and optimisation (2026-12-17)
+
+The Pico SDK's default build type is Release, so everything was compiled
+`-O3` (Nim's `--opt:size` never reached the C compiler: CMake compiles the
+generated C). The app is now built `-Os`, except the files that run on every
+pass or every frame, which keep `-O3` (`csource/CMakeLists.txt`: `HotNim`,
+`HotLvgl`, `HotSdk`). They were picked by counting the instructions each
+object file ran in `emu_bench.mjs`'s session on rp2040js (a PC hook, as in
+"Method" above, with bootrom time charged to its caller) for an all `-O3` and
+an all `-Os` build: the files where `-Os` cost the most instructions per byte
+it saved. All `-Os` saved 157 KB but ran 16% more instructions (the Nim runtime,
+the LED colours, memcpy/memset calls in place of inline copies); with the hot
+files at `-O3` the session runs 1% fewer instructions than all `-O3`, and
+core1's work in `mirror_perf.mjs` is 1% lower. When a hot path moves to
+another file, rerun that comparison.
+
 ## Not verified on silicon
 
 These were exercised only in the sim (dual-core there too since its emulator
