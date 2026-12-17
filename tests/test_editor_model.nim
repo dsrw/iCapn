@@ -1387,3 +1387,92 @@ suite "When chosen steps, and a toggle's own steps":
     rt.sent.set_len 0
     rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)
     check rt.sent.map_it((it.number, it.value)) == @[(21, 127)]
+
+suite "switch states":
+  proc fx(): JsonNode =
+    result = new_doc()
+    result["gear"]["fx"] = %*{"name": "FX", "channel": 1, "toggles": [
+      {"id": "rotary", "name": "Rotary", "cc": 22}, {"id": "shimmer", "name": "Shimmer", "cc": 23},
+      {"id": "drive", "name": "Drive", "cc": 24}]}
+
+  proc press(rt: var Runtime, i: int): seq[(int, int)] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    result = rt.sent.map_it((int(it.number), int(it.value)))
+    rt.sent.set_len 0
+
+  proc runtime_of(d: JsonNode): Runtime =
+    let up = pedal_upload(d)
+    check up.error == ""
+    if up.error != "": echo "  ", up.error
+    Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+
+  test "the owner's: switch 5 names a group, switch 10 applies it, and clears whichever 5 names":
+    var d = fx()
+    d["groups"] = %*{"orange": {"name": "Orange", "sets": {"fx": {"rotary": true}}},
+                     "blue": {"name": "Blue", "sets": {"fx": {"shimmer": true}}}}
+    let five = d.ensure_control(sw(5))
+    five["label"] = %"COLR"
+    d.to_states(five, false)
+    check five.states_mode == "states" and five["states"].len == 2
+    five["states"][0]["name"] = %"Clear"
+    five["states"][1]["name"] = %"Orange"
+    five["states"][1]["group"] = %"orange"
+    d.add_state(five)
+    five["states"][2]["name"] = %"Blue"
+    five["states"][2]["group"] = %"blue"
+    check d.gear(PedalId).list_part("sw5")["name"].get_str == "COLR"
+    let ten = d.ensure_control(sw(10))
+    d.to_states(ten, false)
+    for (k, op) in [(0, "clear"), (1, "apply")]:
+      let root = "do:pedal/sw10/" & ten["states"][k]["id"].get_str
+      d.doc_steps(root).add %*{"op": op, "group": {"option": "pedal", "part": "sw5"}}
+    check d.problems.len == 0                         # (no warning about one switch reading another)
+    var rt = runtime_of(d)
+    check rt.press(5).len == 0                        # Orange: names a group, applies nothing
+    check rt.press(10) == @[(22, 127)]                # On: Orange's group
+    check rt.press(5).len == 0                        # Blue: nothing changes
+    check rt.press(10) == @[(23, 0)]                  # Off: clears Blue's
+
+  test "a toggle switch becomes two states in its colours, still standard, and back":
+    var d = fx()
+    let c = d.ensure_control(sw(3))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "drive"}
+    d.auto_light(c)
+    d.recolour(c, Look(colour: 4, level: 100, unlit: UL_RIG, unlit_level: -1))
+    check d.pedal_upload.advanced.len == 0
+    d.to_states(c, false)
+    check c{"light"} == nil and c["on"]["press"] == %*[{"op": "next", "gear": "pedal", "part": "sw3"}]
+    check c["states"] == %*[
+      {"id": "off", "name": "Off", "colour": 4, "dim": true, "do": [{"op": "turn", "gear": "fx", "part": "drive", "on": false}]},
+      {"id": "on", "name": "On", "colour": 4, "do": [{"op": "turn", "gear": "fx", "part": "drive", "on": true}]}]
+    check d.pedal_upload.advanced.len == 0          # the pedal runs it by itself
+    d.to_states(c, true)                              # momentary: pressed On, let go Off
+    check c.states_mode == "momentary" and d.pedal_upload.advanced.len == 0
+    d.to_states(c, false)
+    d.from_states(c)
+    check c{"states"} == nil and c["on"]["press"] == %*[{"op": "toggle", "gear": "fx", "part": "drive"}]
+    check c["light"]["when"] == %*{"on": "fx", "part": "drive"} and c["light"]["colour"].get_int == 4
+
+  test "swapping two switches' jobs, or sharing one over pages, takes what names their states along":
+    var d = fx()
+    let a = d.ensure_control(sw(1))
+    d.to_states(a, false)
+    let b = d.ensure_control(sw(2))
+    b.steps.add %*{"op": "pick", "gear": "pedal", "part": "sw1", "option": "on"}
+    check d.move_job(1, 4)
+    check a["index"].get_int == 4 and b["on"]["press"][0]["part"].get_str == "sw4"
+    check a["on"]["press"][0]["part"].get_str == "sw4"
+    let c = d.ensure_control(sw(5))
+    d.to_states(c, false)
+    check d.move_job(4, 5)                            # both with states: a swap
+    check a["index"].get_int == 5 and c["index"].get_int == 4
+    check b["on"]["press"][0]["part"].get_str == "sw5" and c["on"]["press"][0]["part"].get_str == "sw4"
+    check d.problems.len == 0
+    let pid = d.add_page()
+    let p0 = d.page_ids[0]
+    let x = d.control(sw(5), p0)
+    check x != nil and states_list_id(x) == "sw5_" & p0 and b["on"]["press"][0]["part"].get_str == "sw5_" & p0
+    d.set_shared(sw(5), p0, true)
+    check b["on"]["press"][0]["part"].get_str == "sw5" and x["on"]["press"][0]["part"].get_str == "sw5"
+    discard pid

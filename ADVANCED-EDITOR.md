@@ -316,6 +316,34 @@ to the value they give, not only to the press that gives it:
   pick Blue): the Problems list says where, and the rig won't go to the
   pedal until one is taken out.
 
+**Built (2026-12-17): switch states.** A switch's modes are **Steps** (each
+press does its steps, as Toggle was), **States**, **Momentary** and **Tap or
+hold**. With States, the switch is a list of its own on the Pedal (`sw5`,
+named by its label, else "Switch 5"): its panel lists the states, each with a
+colour dot (click: the palette, and Bright / Dim / At… / Dark), a name, its
+When chosen steps ("+ step") and, with "+ a group it names", a group; "+
+state" adds one. Each press goes to the next. Momentary is two states:
+pressed into the second, let go back to the first. Each state's colour is
+the switch's light. Turning a toggle switch (its press turning gear on and
+off, its light following) into States gives Off and On turning the gear off
+and on, in its colours (lit: On, unlit: Off); the pedal still runs that one
+by itself (UNIFIED-CONFIG.md). Back to Steps, the two become the toggle step
+and its light again; other states' second state's steps become the press's.
+- The expression jacks (as switches) and the encoder's push have Steps,
+  States and Momentary too, without colours.
+- The Pedal's panel lists **Switches with states** (the list, its states,
+  "open" to the switch). Anything reads and sets them as it does any list:
+  Pick, Next, If, Depending on, lights, groups.
+- **Apply group** and **Clear group** take "a group" or "the group a list
+  names" (a list, typically a switch's states, whose options name groups).
+  The owner's case: switch 5 is Clear / Orange / Blue, Orange and Blue naming
+  groups; switch 10 is Off / On, On applying "the group COLR names", Off
+  clearing it.
+- **Swap its job with** (the switch panel's Move): the job goes to another
+  switch, and that one's comes here; what names their states follows. Pages
+  added or deleted, and a switch made the same on every page (or not), carry
+  references to its states the same way.
+
 - **Pedal settings** has:
   - the rig's hold time;
   - "The rig's own steps": When the pedal starts, When anything is touched,

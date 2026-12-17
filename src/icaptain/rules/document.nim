@@ -134,6 +134,91 @@ proc is_turn(acts: JsonNode, on: bool, g, p: var string): bool =
   p = a["part"].get_str
   true
 
+proc mentions_list(n: JsonNode, gid, pid: string, skip: JsonNode): bool =
+  ## Anything in `n` (but `skip`) naming the list `gid`'s `pid`: a step, a
+  ## read, a light, a group's setting.
+  if n == nil or n == skip: return false
+  case n.kind
+  of JObject:
+    if n{"part"}.get_str("") == pid:
+      for k in ["gear", "on", "option", "knob"]:
+        if n{k}.get_str("") == gid: return true
+    for k, v in n.pairs:
+      if k == "sets" and v.kind == JObject and v{gid}{pid} != nil: return true
+      if mentions_list(v, gid, pid, skip): return true
+  of JArray:
+    for v in n:
+      if mentions_list(v, gid, pid, skip): return true
+  else: discard
+  false
+
+proc states_toggle(doc, ct: JsonNode): tuple[gear, part: string, momentary: bool] =
+  ## A control whose two states turn one toggle off and on, stepped through
+  ## by a press (toggle) or pressed into the second and let go into the
+  ## first (momentary), its states named by nothing else: what the pedal's
+  ## own records do. ("", "") for any other.
+  let (g, p) = toggle_form(ct)
+  if g == "": return
+  let st = ct["states"]
+  for x in st:
+    if not x.only_keys(["id", "name", "colour", "level", "dim", "do"]): return
+  let sid = states_list_id(ct)
+  let on = ct{"on"}
+  if on == nil: return
+  var momentary = false
+  if on.only_keys(["press"]) and on{"press"} == %*[{"op": "next", "gear": PedalId, "part": sid}]: discard
+  elif on.only_keys(["press", "release"]) and
+       on{"press"} == %*[{"op": "pick", "gear": PedalId, "part": sid, "option": st[1]["id"]}] and
+       on{"release"} == %*[{"op": "pick", "gear": PedalId, "part": sid, "option": st[0]["id"]}]:
+    momentary = true
+  else: return
+  if mentions_list(doc, PedalId, sid, ct): return
+  (g, p, momentary)
+
+proc states_colours(ct: JsonNode): tuple[ok: bool, rec: JsonNode] =
+  ## Two states' colours as a standard switch's: lit the second's, unlit the
+  ## first's (`dim`: the rig's unlit brightness; none: dark). Nil: no light.
+  let st = ct["states"]
+  let a = st[0]
+  let b = st[1]
+  let colour = b{"colour"}.get_int(0)
+  if colour <= 0:
+    return (a{"colour"}.get_int(0) <= 0, nil)
+  if b{"dim"}.get_bool(false): return (false, nil)
+  var rec = %*{"color": colour, "lit_level": b{"level"}.get_int(FullLevel), "unlit_color": 0, "unlit_level": -1}
+  let uc = a{"colour"}.get_int(0)
+  if uc <= 0: rec["unlit_level"] = %0
+  else:
+    if uc != colour: rec["unlit_color"] = %uc
+    if not a{"dim"}.get_bool(false): rec["unlit_level"] = %a{"level"}.get_int(FullLevel)
+  (true, rec)
+
+proc on_off_states(c: JsonNode, g, p: string, momentary: bool, rec: JsonNode) =
+  ## A control the pedal's records turn a toggle on and off with, as two
+  ## states (Off, On) stepped through, or pressed On and let go Off; with
+  ## `rec`'s colours (nil: no light).
+  let sid = states_list_id(c)
+  var off = %*{"id": "off", "name": "Off"}
+  var on = %*{"id": "on", "name": "On"}
+  if rec != nil:
+    let colour = rec{"color"}.get_int(1)
+    on["colour"] = %colour
+    let lit = rec{"lit_level"}.get_int(FullLevel)
+    if lit != FullLevel: on["level"] = %lit
+    let uc = rec{"unlit_color"}.get_int(0)
+    let ul = rec{"unlit_level"}.get_int(-1)
+    if ul != 0:
+      off["colour"] = %(if uc > 0: uc else: colour)
+      if ul < 0: off["dim"] = %true
+      elif ul != FullLevel: off["level"] = %ul
+  off["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": false}]
+  on["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": true}]
+  c["states"] = %*[off, on]
+  c["on"] = if momentary:
+              %*{"press": [{"op": "pick", "gear": PedalId, "part": sid, "option": "on"}],
+                 "release": [{"op": "pick", "gear": PedalId, "part": sid, "option": "off"}]}
+            else: %*{"press": [{"op": "next", "gear": PedalId, "part": sid}]}
+
 proc toggle_of(doc: JsonNode, g, p: string): JsonNode =
   ## Gear's toggle the pedal's own records can run: on gear that sends (not
   ## a Memory), starting off. Nil otherwise.
@@ -205,21 +290,6 @@ proc light_colours(light: JsonNode, g, p: string, momentary: bool): tuple[ok: bo
     else: return (false, nil)
   (true, rec)
 
-proc record_light(rec: JsonNode, g, p: string): JsonNode =
-  ## A standard switch's light: lit while its toggle is on, in its colours.
-  let colour = rec{"color"}.get_int(1)
-  result = %*{"when": {"on": g, "part": p}, "colour": colour}
-  let lit = rec{"lit_level"}.get_int(FullLevel)
-  if lit != FullLevel: result["level"] = %lit
-  let uc = rec{"unlit_color"}.get_int(0)
-  let ul = rec{"unlit_level"}.get_int(-1)
-  if ul == 0: result["unlit"] = %"off"
-  elif uc > 0 or ul > 0:
-    var u = new_j_object()
-    if uc > 0 and uc != colour: u["colour"] = %uc
-    if ul > 0: u["level"] = %ul
-    if u.len > 0: result["unlit"] = u
-
 const Calibration = ["cal_min", "cal_max"]
   ## A jack's calibration is the pedal's own (it fits the expression pedal
   ## plugged in), never the rig's: an upload keeps whatever the pedal has.
@@ -244,10 +314,24 @@ proc plain_label(ct: JsonNode): bool =
   ## No label, or one that's just words (not one that changes).
   ct{"label"} == nil or ct["label"].kind == JString
 
+proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, colours: JsonNode): JsonNode
+
+proc plain_states(ct: JsonNode): bool =
+  ## A jack's or the push's states: no colours (they have no light).
+  for x in ct["states"]:
+    if not x.only_keys(["id", "name", "do"]): return false
+  true
+
 proc switch_record(doc, ct, base: JsonNode): JsonNode =
   ## The pedal's record for a switch it can run itself, or nil.
-  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "label", "on", "light", "pedal"]) or
+  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states"]) or
      not ct.plain_label: return nil
+  if ct.has_states:
+    let (g, p, momentary) = states_toggle(doc, ct)
+    if g == "" or ct{"light"} != nil: return nil
+    let (ok, colours) = states_colours(ct)
+    if not ok: return nil
+    return switch_record_for(doc, ct, base, g, p, momentary, colours)
   result = from_base(base)
   if ct{"label"} != nil: result["label"] = ct["label"]
   let on = ct{"on"}
@@ -258,19 +342,26 @@ proc switch_record(doc, ct, base: JsonNode): JsonNode =
     return
   var g, p = ""
   var momentary = false
-  if on.only_keys(["press"]) and is_toggle(on["press"], g, p): discard
-  elif on.only_keys(["press", "release"]) and is_turn(on["press"], true, g, p):
+  if on.only_keys(["press"]) and is_toggle(on{"press"}, g, p): discard
+  elif on.only_keys(["press", "release"]) and is_turn(on{"press"}, true, g, p):
     var g2, p2 = ""
-    if not is_turn(on["release"], false, g2, p2) or g2 != g or p2 != p: return nil
+    if on{"release"} == nil or not is_turn(on{"release"}, false, g2, p2) or g2 != g or p2 != p: return nil
     momentary = true
   else: return nil
-  if not switch_on_off(doc, g, p) or refs_outside(doc, ct)[part_key(g, p)] > 0: return nil
   let (ok, colours) = light_colours(ct{"light"}, g, p, momentary)
   if not ok: return nil
+  return switch_record_for(doc, ct, base, g, p, momentary, colours)
+
+proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, colours: JsonNode): JsonNode =
+  ## The record of a switch turning `g`'s `p` on and off (`colours`: its
+  ## light's, nil for none), or nil when the pedal can't run it by itself.
+  if not switch_on_off(doc, g, p) or refs_outside(doc, ct)[part_key(g, p)] > 0: return nil
+  result = from_base(base)
+  if ct{"label"} != nil: result["label"] = ct["label"]
   let gd = doc["gear"][g]
   let oo = gd.find_in(Toggles, p)
   let follows = gd{"follows"}.get_bool(false)
-  if follows and ct{"light"} == nil: return nil   # memory following with no light: the program's
+  if follows and colours == nil: return nil   # memory following with no light: the program's
   let ch = gd{"channel"}.get_int(1)
   result["send_mode"] = %(if momentary: "momentary" else: "toggle")
   result["channel"] = %ch
@@ -283,7 +374,7 @@ proc switch_record(doc, ct, base: JsonNode): JsonNode =
     var ms = new_j_array()
     for m in oo{k}.get_elems: ms.add record_message(m, ch)
     result.set_or_drop(rk, ms, new_j_array())
-  result["feedback_mode"] = %(if ct{"light"} == nil: "disabled" elif follows: "midi" else: "auto")
+  result["feedback_mode"] = %(if colours == nil: "disabled" elif follows: "midi" else: "auto")
   if colours != nil:                               # with no light, the pedal keeps its colours
     result["color"] = colours["color"]
     result.set_or_drop("lit_level", colours["lit_level"], %FullLevel)
@@ -316,13 +407,16 @@ proc standard_switch*(doc: JsonNode, g, p: string): int =
   for ct in doc{"controls"}.get_elems:
     if ct{"kind"}.get_str != "switch" or ct{"page"} != nil: continue
     var tg, tp = ""
-    if ct{"on"} == nil or not ct["on"].only_keys(["press"]) or
+    if ct.has_states:
+      let (sg, sp, momentary) = states_toggle(doc, ct)
+      if momentary or sg != g or sp != p: continue
+    elif ct{"on"} == nil or not ct["on"].only_keys(["press"]) or
        not is_toggle(ct["on"]["press"], tg, tp) or tg != g or tp != p: continue
     let rec = switch_record(doc, ct, nil)
     if rec != nil and rec{"send_mode"}.get_str == "toggle": return ct{"index"}.get_int(0)
 
 proc expression_record(doc, ct, base: JsonNode): JsonNode =
-  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "on", "range", "pedal"]): return nil
+  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "on", "range", "pedal", "states"]): return nil
   var lo, hi = -1                  # what heel and toe send (continuous only)
   if ct{"range"} != nil:
     let r = ct["range"]
@@ -342,13 +436,19 @@ proc expression_record(doc, ct, base: JsonNode): JsonNode =
     # heel to toe: the control's range, else the knob's own
     result["min"] = %(if lo >= 0: lo else: kn.knob_lo)
     result["max"] = %(if lo >= 0: hi else: kn.knob_hi)
-  elif on.only_keys(["press"]) and is_toggle(on["press"], g, p):
+  elif ct.has_states:
+    let (sg, sp, momentary) = states_toggle(doc, ct)
+    if sg == "" or not ct.plain_states or not plain_on_off(doc, sg, sp): return nil
+    (g, p) = (sg, sp)
+    result["mode"] = %(if momentary: "momentary" else: "toggle")
+    result["cc"] = doc["gear"][g].find_in(Toggles, p)["cc"]
+  elif on.only_keys(["press"]) and is_toggle(on{"press"}, g, p):
     if not plain_on_off(doc, g, p): return nil
     result["mode"] = %"toggle"
     result["cc"] = doc["gear"][g].find_in(Toggles, p)["cc"]
-  elif on.only_keys(["press", "release"]) and is_turn(on["press"], true, g, p):
+  elif on.only_keys(["press", "release"]) and is_turn(on{"press"}, true, g, p):
     var g2, p2 = ""
-    if not is_turn(on["release"], false, g2, p2) or g2 != g or p2 != p or not plain_on_off(doc, g, p): return nil
+    if not is_turn(on{"release"}, false, g2, p2) or g2 != g or p2 != p or not plain_on_off(doc, g, p): return nil
     result["mode"] = %"momentary"
     result["cc"] = doc["gear"][g].find_in(Toggles, p)["cc"]
   else: return nil
@@ -361,7 +461,7 @@ proc expression_record(doc, ct, base: JsonNode): JsonNode =
 
 proc encoder_records(doc, ct, base_enc, base_push: JsonNode): tuple[enc, push: JsonNode, use: string] =
   ## The encoder's and its push's records, and its System setting; enc nil = advanced.
-  if not ct.only_keys(["kind", "turn", "knob", "range", "relative", "on", "pedal"]): return
+  if not ct.only_keys(["kind", "turn", "knob", "range", "relative", "on", "pedal", "states"]): return
   let on = ct{"on"}
   if on != nil and not on.only_keys(["press", "release"]): return
   var push = if base_push != nil: base_push.copy else: new_j_object()
@@ -370,8 +470,12 @@ proc encoder_records(doc, ct, base_enc, base_push: JsonNode): tuple[enc, push: J
   let press = on{"press"}.get_elems.len > 0
   if press:
     var momentary = false
-    if on.only_keys(["press"]) and is_toggle(on["press"], g, p): discard
-    elif is_turn(on["press"], true, g, p):                 # pressed on, let go off
+    if ct.has_states:
+      let (sg, sp, mom) = states_toggle(doc, ct)
+      if sg == "" or not ct.plain_states: return
+      (g, p, momentary) = (sg, sp, mom)
+    elif on.only_keys(["press"]) and is_toggle(on{"press"}, g, p): discard
+    elif is_turn(on{"press"}, true, g, p):                 # pressed on, let go off
       var g2, p2 = ""
       if not is_turn(on{"release"}, false, g2, p2) or g2 != g or p2 != p: return
       momentary = true
@@ -381,7 +485,7 @@ proc encoder_records(doc, ct, base_enc, base_push: JsonNode): tuple[enc, push: J
     push["channel"] = doc["gear"][g]["channel"]
     push["cc"] = doc["gear"][g].find_in(Toggles, p)["cc"]
     push["feedback_mode"] = %(if doc["gear"][g]{"follows"}.get_bool(false): "midi" else: "disabled")
-  elif on{"release"}.get_elems.len > 0: return
+  elif on{"release"}.get_elems.len > 0 or ct.has_states: return
   elif ct{"pedal"}{"push"} == nil:
     push["send_mode"] = %"disabled"
   var enc = if base_enc != nil: base_enc.copy else: new_j_object()
@@ -713,13 +817,6 @@ proc action_for(doc: JsonNode, m: JsonNode): tuple[gear, action: string] =
   g[Actions].add %*{"id": id, "name": name, "send": [msg]}
   (gid, id)
 
-proc on_off_steps(g, p: string, toggle: bool): JsonNode =
-  ## A toggle's steps for a control: pressed toggles it, or pressed turns it
-  ## on and let go off.
-  if toggle: %*{"press": [{"op": "toggle", "gear": g, "part": p}]}
-  else: %*{"press": [{"op": "turn", "gear": g, "part": p, "on": true}],
-           "release": [{"op": "turn", "gear": g, "part": p, "on": false}]}
-
 proc record_channel(rec: JsonNode): int =
   ## A record's channel, as the pedal reads it (anything but 1..16 is 1).
   let c = rec{"channel"}
@@ -773,9 +870,7 @@ proc merge*(controls_json: string, source: JsonNode,
       let ch = record_channel(rec)
       let fb = rec{"feedback_mode"}.get_str("midi")
       let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""))
-      c["on"] = on_off_steps(g, p, mode == "toggle")
-      if fb != "disabled":
-        c["light"] = record_light(rec, g, p)
+      c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
       keep_pedal(rec, c, Known)
     elif mode == "disabled":
       keep_pedal(rec, c, Known)        # what it would send stays on the pedal
@@ -817,7 +912,7 @@ proc merge*(controls_json: string, source: JsonNode,
     if push != nil and push{"cc"} != nil and pm != "disabled":   # a disabled one's CC stays on the pedal
       let (g, p) = plain_gear(doc, record_channel(push), push["cc"].get_int,
                               push{"feedback_mode"}.get_str == "midi")
-      c["on"] = on_off_steps(g, p, pm == "toggle")
+      c.on_off_states(g, p, pm == "momentary", nil)
     controls.add c
   for j, rec in ctl{"expression"}.get_elems:
     let index = j + 1
@@ -837,7 +932,7 @@ proc merge*(controls_json: string, source: JsonNode,
         if (lo, hi) != (kn.knob_lo, kn.knob_hi): c["range"] = %*[lo, hi]   # the knob's own needs no writing down
       else:
         let (g, p) = plain_gear(doc, ch, rec["cc"].get_int, rec{"feedback_mode"}.get_str == "midi")
-        c["on"] = on_off_steps(g, p, rec{"mode"}.get_str == "toggle")
+        c.on_off_states(g, p, rec{"mode"}.get_str == "momentary", nil)
     keep_pedal(rec, c, ["name", "mode", "channel", "cc", "cal_min", "cal_max", "min", "max", "feedback_mode"])
     controls.add c
   for ct in source{"controls"}.get_elems:

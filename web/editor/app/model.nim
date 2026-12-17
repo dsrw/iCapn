@@ -31,7 +31,8 @@ const
   Pedals* = 2
   StepKinds* = [("toggle", "Turn on and off"), ("on", "Turn on"), ("off", "Turn off"),
                 ("pick", "Pick an option"), ("next", "Next option"), ("prev", "Previous option"),
-                ("set", "Set a knob or number"), ("apply", "Apply group"), ("cycle", "Cycle through groups"),
+                ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),
+                ("cycle", "Cycle through groups"),
                 ("trigger", "Trigger"),
                 ("light", "Set a light"), ("clear_lights", "Clear lights"),
                 ("start", "Start a timer"), ("stop", "Stop a timer"),
@@ -756,7 +757,7 @@ proc step_kind*(a: JsonNode): string =
   of "toggle": "toggle"
   of "turn":
     if a{"on"} != nil and a["on"].kind == JBool: (if a["on"].get_bool: "on" else: "off") else: ""
-  of "pick", "next", "prev", "apply", "cycle", "trigger", "light", "clear_lights", "start", "stop":
+  of "pick", "next", "prev", "apply", "clear", "cycle", "trigger", "light", "clear_lights", "start", "stop":
     a["op"].get_str
   of "knob": "set"
   of "if": "if"
@@ -777,7 +778,7 @@ proc want*(kind: string): Want =
   of "pick", "next", "prev", "match": w_options
   of "trigger": w_action
   of "set": w_knob
-  of "apply", "cycle": w_group
+  of "apply", "clear", "cycle": w_group
   else: w_none
 
 proc on_part(op: string, g, p: string): JsonNode =
@@ -807,7 +808,7 @@ proc new_step*(kind: string, prev: JsonNode = nil): JsonNode =
         for k, v in result.pairs:
           if k != "op": x[k] = v
         result = x
-  if prev != nil and kind == "apply" and prev{"group"} != nil: result["group"] = prev["group"]
+  if prev != nil and kind in ["apply", "clear"] and prev{"group"} != nil: result["group"] = prev["group"]
   if prev != nil and kind in ["start", "stop"] and prev{"timer"} != nil: result["timer"] = prev["timer"]
 
 proc replace_with(a, b: JsonNode) =
@@ -841,7 +842,7 @@ proc set_step_target*(d: JsonNode, a: JsonNode, id: string) =
     if %id notin a.arr("groups").elems: a["groups"].add %id
     # groups cycled through are places (verse, chorus): the pedal shows the one it's in
     if d.group(id) != nil and d.group(id){"show"} == nil: d.group(id)["show"] = %true
-  of "apply": a["group"] = %id
+  of "apply", "clear": a["group"] = %id
   of "match":
     let p = d.gear(id).first_part(Lists)
     if a["value"]{"option"}.get_str != id or a["value"]{"part"}.get_str != p: a["cases"] = new_j_object()
@@ -1205,8 +1206,10 @@ proc step_targets*(a: JsonNode): seq[(string, string)] =
   of "match": result.note ("gear", a.match_subject[0])
   of "cycle":
     for g in a{"groups"}.get_elems: result.note ("group", g.get_str)
-  of "apply":
-    if a{"group"} != nil: result.note ("group", a["group"].get_str)
+  of "apply", "clear":
+    let g = a{"group"}
+    if g != nil and g.kind == JString: result.note ("group", g.get_str)
+    elif g.is_read("option"): result.note ("gear", g["option"].get_str)
   of "start", "stop": result.note ("timer", a{"timer"}.get_str)
   of "light":
     for k in ["switch", "level"]: source_targets(a{k}, result)
@@ -1239,8 +1242,13 @@ proc step_missing*(d: JsonNode, a: JsonNode): string =
     if a{"groups"}.get_elems.len == 0: return "has no groups to cycle through"
     for g in a["groups"]:
       if d.group(g.get_str) == nil: return "cycles through a group that's gone"
-  of "apply":
-    if d.group(a{"group"}.get_str) == nil: return "has no group picked"
+  of "apply", "clear":
+    let g = a{"group"}
+    if g != nil and g.kind == JObject:
+      let l = d.read_part(g, "option")
+      if l == nil: return "has no list picked to name its group"
+      if not l.options.any_it(d.group(it{"group"}.get_str) != nil): return "takes the group a list names, and none of its options name one"
+    elif d.group(g.get_str) == nil: return "has no group picked"
   of "if": return d.cond_missing(a{"cond"})
   of "match":
     let (gid, pid) = a.match_subject
@@ -1589,7 +1597,7 @@ proc derived_light*(d: JsonNode, c: JsonNode, k: Look): JsonNode =
 proc follows*(d: JsonNode, c: JsonNode): bool =
   ## The switch's light is the one the editor would give it (or there's none).
   let l = c{"light"}
-  if l == nil: return true
+  if l == nil or c.has_states: return true
   l == d.derived_light(c, light_colours(c))
 
 proc light_sound(d: JsonNode, n: JsonNode): bool =
@@ -1627,6 +1635,9 @@ proc auto_light*(d: JsonNode, c: JsonNode) =
   ## For an edit to its steps: a light of its own (`by` an option, a
   ## condition from a file) gives way.
   if c == nil or c{"kind"}.get_str != "switch": return
+  if c.has_states:                         # its states' colours are its light
+    c.drop "light"
+    return
   let x = d.derived_light(c, light_colours(c))
   if x == nil: c.drop "light"
   else: c["light"] = x
@@ -1725,6 +1736,7 @@ proc set_light_mode*(d: JsonNode, c: JsonNode, mode: string) =
 
 proc lit_text*(d: JsonNode, c: JsonNode): string =
   ## "while Drive is on", for the switch panel.
+  if c.has_states: return "in its state's colour"
   let l = c{"light"}
   if l == nil: return "never"
   if d.light_mode(c) == "always": return "always"
@@ -1741,6 +1753,166 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
     if a.is_read("knob"):
       return "while " & d.ref_text(a["knob"].get_str, a["part"].get_str) & " is at " & $w["eq"][1].get_int
   "when its condition holds"
+
+# --- states: a control's own list (the Pedal's `sw5`), its press stepping through it -----------
+# Each state has a name, a colour (its light while it's the one: `level`, or
+# `dim` at the rig's unlit brightness; none: dark) and When chosen steps. A
+# press goes to the next state ("states"), or, momentary, to the second while
+# held and back to the first when let go. Two states that turn one toggle
+# off and on are the old toggle switch, which the pedal can run by itself.
+
+proc prune*(d: JsonNode)
+
+proc next_own*(c: JsonNode): JsonNode =
+  %*{"op": "next", "gear": PedalId, "part": states_list_id(c)}
+
+proc pick_own*(c: JsonNode, k: int): JsonNode =
+  %*{"op": "pick", "gear": PedalId, "part": states_list_id(c), "option": c["states"][k]["id"]}
+
+proc states_mode*(c: JsonNode): string =
+  ## "momentary" (pressed: the second state, let go: the first), "states"
+  ## (any other control with states: a press goes to the next), "".
+  if c == nil or not c.has_states: return ""
+  let p = c{"on"}{"press"}
+  let r = c{"on"}{"release"}
+  if c["states"].len >= 2 and p != nil and p.len == 1 and p[0] == c.pick_own(1) and
+     r != nil and r.len == 1 and r[0] == c.pick_own(0): "momentary"
+  else: "states"
+
+proc state_look*(x: JsonNode): Look =
+  ## A state's colour as a Look (lit; its brightness, or the rig's unlit).
+  result = Look(colour: x{"colour"}.get_int(0), level: x{"level"}.get_int(FullLevel), unlit_level: -1)
+  if x{"dim"}.get_bool(false): result.unlit = UL_RIG
+
+proc set_state_look*(x: JsonNode, colour, level: int, dim: bool) =
+  ## A state's colour: `colour` (0: dark) at `level`%, or dim (the rig's unlit).
+  for k in ["colour", "level", "dim"]: x.drop k
+  if colour <= 0: return
+  x["colour"] = %colour
+  if dim: x["dim"] = %true
+  elif level != FullLevel: x["level"] = %level
+
+proc state_shade*(d: JsonNode, x: JsonNode): (int, int) =
+  ## The colour and brightness a state shows (0, 0: dark).
+  let c = x{"colour"}.get_int(0)
+  if c <= 0: (0, 0)
+  elif x{"dim"}.get_bool(false): (c, d.rig_unlit)
+  else: (c, x{"level"}.get_int(FullLevel))
+
+proc rename_list_refs*(d: JsonNode, gid, old, new: string) =
+  ## Everything naming gear `gid`'s list `old` names `new`: steps, reads,
+  ## lights, groups' settings.
+  if old == new: return
+  proc walk(n: JsonNode) =
+    if n == nil: return
+    case n.kind
+    of JObject:
+      if n{"part"}.get_str("") == old:
+        for k in ["gear", "on", "option", "knob"]:
+          if n{k}.get_str("") == gid:
+            n["part"] = %new
+            break
+      for k, v in n.pairs:
+        if k == "sets" and v.kind == JObject and v{gid}{old} != nil:
+          let x = v[gid][old]
+          v[gid].delete old
+          v[gid][new] = x
+        walk(v)
+    of JArray:
+      for v in n: walk(v)
+    else: discard
+  walk(d)
+
+proc state_steps_from_press(c: JsonNode): (string, string) =
+  ## The toggle a switch's press turns on and off (its first step: on and
+  ## off, a momentary on, a tap or hold), or ("", "").
+  let a = c{"on"}{"press"}{0}
+  if a == nil or a.step_kind notin ["toggle", "on", "off"]: return ("", "")
+  a.subject
+
+proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
+  ## A control with states: from steps, two (Off, On). A press turning a
+  ## toggle on and off becomes the states turning it off and on, in its
+  ## light's colours (lit: On, unlit: Off); any other press's steps become
+  ## On's. Already with states: just how a press steps through them.
+  if not c.has_states:
+    let (g, p) = c.state_steps_from_press
+    let k = light_colours(c)
+    let lit = c{"light"} != nil
+    var off = %*{"id": "off", "name": "Off"}
+    var on = %*{"id": "on", "name": "On"}
+    if lit or c{"kind"}.get_str == "switch":
+      on.set_state_look(k.colour, k.level, false)
+      let (uc, ul) = d.unlit_shade(k)
+      if ul > 0: off.set_state_look(uc, ul, k.unlit == UL_RIG or (k.unlit == UL_OTHER and k.unlit_level < 0))
+    if g != "":
+      off["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": false}]
+      on["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": true}]
+    elif c{"on"}{"press"}.get_elems.len > 0:
+      on["do"] = c["on"]["press"]
+    c["states"] = %*[off, on]
+    c.drop "light"
+    if c{"on"} != nil: c["on"].drop "release"
+  let o = c.obj("on")
+  if momentary and c["states"].len >= 2:
+    o["press"] = %*[c.pick_own(1)]
+    o["release"] = %*[c.pick_own(0)]
+  else:
+    if c.states_mode == "momentary": o.drop "release"
+    o["press"] = %*[c.next_own]
+
+proc from_states*(d: JsonNode, c: JsonNode) =
+  ## Back to plain steps: two states turning a toggle off and on, a press
+  ## turning it on and off in their colours; any others, the second state's
+  ## steps (or the only one's) on its press. References to the states go
+  ## with them.
+  if not c.has_states: return
+  let st = c["states"]
+  let (g, p) = toggle_form(c)
+  let momentary = c.states_mode == "momentary"
+  let on_look = st[min(1, st.len - 1)]
+  let off_look = st[0]
+  var steps = new_j_array()
+  if g != "": steps.add on_part("toggle", g, p)
+  else:
+    for a in st[min(1, st.len - 1)]{"do"}.get_elems: steps.add a
+  c.drop "states"
+  let o = c.obj("on")
+  o["press"] = steps
+  if momentary: o.drop "release"
+  if c{"kind"}.get_str == "switch" and on_look{"colour"}.get_int(0) > 0:
+    var k = look_of(nil)
+    k.colour = on_look["colour"].get_int
+    k.level = on_look{"level"}.get_int(FullLevel)
+    let uc = off_look{"colour"}.get_int(0)
+    if uc <= 0: k.unlit = UL_OFF
+    elif off_look{"dim"}.get_bool(false):
+      if uc != k.colour: (k.unlit = UL_OTHER; k.unlit_colour = uc)
+    else:
+      k.unlit = (if uc != k.colour: UL_OTHER else: UL_LEVEL)
+      k.unlit_colour = uc
+      k.unlit_level = off_look{"level"}.get_int(FullLevel)
+    let x = d.derived_light(c, k)
+    if x != nil: c["light"] = x
+  d.prune
+
+proc add_state*(d: JsonNode, c: JsonNode) =
+  ## Another state, last, dark and doing nothing.
+  let st = c.arr("states")
+  let name = "State " & $(st.len + 1)
+  st.add %*{"id": unique_item_id(st.get_elems, name), "name": name}
+
+proc remove_state*(d: JsonNode, c: JsonNode, k: int) =
+  ## State k goes (one stays); what chose it chooses the first.
+  let st = c{"states"}
+  if st == nil or st.len <= 1 or k < 0 or k >= st.len: return
+  st.elems.delete k
+  d.prune
+
+proc states_with*(d: JsonNode): seq[JsonNode] =
+  ## The controls with states, in the order the Pedal lists them.
+  for c in d{"controls"}.get_elems:
+    if c.has_states: result.add c
 
 # --- groups ----------------------------------------------------------------------------------
 # A group's `sets` are by gear, then by part: a toggle on or off, a list's
@@ -1891,7 +2063,9 @@ proc fix_step(d: JsonNode, a: JsonNode) =
   case want(k)
   of w_none: discard
   of w_group:
-    if k == "apply" and a{"group"} != nil and d.group(a["group"].get_str) == nil: a.drop "group"
+    if k in ["apply", "clear"] and a{"group"} != nil:
+      if a["group"].kind == JObject: d.fix_read(a["group"], "option")
+      elif d.group(a["group"].get_str) == nil: a.drop "group"
     if k == "cycle":
       var keep = new_j_array()
       for g in a{"groups"}.get_elems:
@@ -1994,6 +2168,10 @@ proc prune*(d: JsonNode) =
         if t != nil and d.gear(t{"gear"}.get_str).toggle_part(t{"part"}.get_str) == nil: o.drop "turns_on"
     for k in g.knobs:
       if k{"start"} != nil: k["start"] = %k["start"].get_int.clamp(k.knob_lo, k.knob_hi)
+  for gid in d.gear_ids:                       # an option naming a group that's gone names none
+    for l in d.gear(gid).lists:
+      for o in l.options:
+        if o{"group"} != nil and d.group(o["group"].get_str) == nil: o.drop "group"
 
 proc delete_gear*(d: JsonNode, id: string) =
   ## Gear goes (the Pedal stays: it's the pedal).
@@ -2028,13 +2206,29 @@ proc delete_timer*(d: JsonNode, id: string) =
 
 # --- pages ---------------------------------------------------------------------------------
 
+proc states_ids(d: JsonNode): seq[(JsonNode, string)] =
+  ## Each control with states, and its states list's id now.
+  for c in d{"controls"}.get_elems:
+    if c.has_states: result.add (c, states_list_id(c))
+
+proc follow_states_ids(d: JsonNode, before: seq[(JsonNode, string)]) =
+  ## After controls changed slot or page: what named their states (by the
+  ## ids in `before`) names them where they are now.
+  var moved: seq[(string, string)]
+  for (c, old) in before:
+    if c.has_states and states_list_id(c) != old: moved.add (old, states_list_id(c))
+  for k, (old, _) in moved: d.rename_list_refs(PedalId, old, "\u0001moving" & $k)
+  for k, (_, now) in moved: d.rename_list_refs(PedalId, "\u0001moving" & $k, now)
+
 proc add_page*(d: JsonNode): string =
   ## Another page, of empty switches. The first time, the switches the
   ## pedal has become the first page's.
   if not d.paged:
+    let before = d.states_ids
     let first = d.ensure_pages[0]{"id"}.get_str
     for c in d{"controls"}.get_elems:
       if c{"kind"}.get_str == "switch": c["page"] = %first
+    d.follow_states_ids(before)
   var names, ids: seq[string]
   for p in d.pages:
     names.add p{"name"}.get_str
@@ -2095,6 +2289,7 @@ proc delete_page*(d: JsonNode, id: string) =
   ## A page and its own switches go. Down to one page, the pedal has no
   ## pages again: its switches (the shared ones winning) are just the switches.
   if d.page_index(id) < 0 or not d.paged: return
+  let before = d.states_ids
   var keep = new_j_array()
   for p in d.pages:
     if p{"id"}.get_str != id: keep.add p
@@ -2122,12 +2317,37 @@ proc delete_page*(d: JsonNode, id: string) =
         c.drop "page"
       only.add c
     d["controls"] = only
+  d.follow_states_ids(before)
   d.prune
+
+proc move_job*(d: JsonNode, frm, to: int, page = ""): bool =
+  ## Switch `frm`'s job goes to switch `to`, and `to`'s (if any) to `frm`, on
+  ## this page (or every page, when both are the same on every page); what
+  ## names their states follows them. False when one is the same on every
+  ## page and the other isn't.
+  let sa = Slot(kind: "switch", index: frm)
+  let sb = Slot(kind: "switch", index: to)
+  if frm == to or (d.paged and d.shared(sa) != d.shared(sb)): return false
+  let a = d.control(sa, page)
+  let b = d.control(sb, page)
+  if a == nil and b == nil: return false
+  let ida = if a != nil and a.has_states: states_list_id(a) else: ""
+  let idb = if b != nil and b.has_states: states_list_id(b) else: ""
+  if a != nil: a["index"] = %to
+  if b != nil: b["index"] = %frm
+  const Moving = "\u0001moving"
+  if ida != "": d.rename_list_refs(PedalId, ida, Moving)
+  if idb != "": d.rename_list_refs(PedalId, idb, states_list_id(b))
+  if ida != "": d.rename_list_refs(PedalId, Moving, states_list_id(a))
+  true
 
 proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
   ## Make a switch the same on every page (from this page's), or give each
   ## page its own again. The pages' own switches are kept while it's shared.
+  ## What names the switch's states follows it.
   if not d.paged or s.kind != "switch" or d.shared(s) == on: return
+  let before = d.control(s, page)
+  let old_id = if before != nil and before.has_states: states_list_id(before) else: ""
   let kept = d.obj("editor").arr("kept")
   var ctls = new_j_array()
   if on:
@@ -2152,6 +2372,7 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
   d["controls"] = ctls
   if d["editor"]["kept"].len == 0: d["editor"].drop "kept"
   if d["editor"].len == 0: d.drop "editor"
+  if old_id != "": d.rename_list_refs(PedalId, old_id, states_list_id(before))
 
 proc goes_elsewhere*(d: JsonNode, page: string): bool =
   ## Some control on this page leaves it.

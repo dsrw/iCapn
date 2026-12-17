@@ -224,6 +224,12 @@ scene or snapshot.
   scenes and all-off, as v0.2 did.
 - `{"op": "clear", "group": "solo"}` turns off the toggles the group turns on
   and leaves the rest (v0.2's `clear_scene`).
+- Either can take **the group a list names** instead of a fixed one:
+  `{"op": "apply", "group": {"option": "pedal", "part": "sw5"}}`. A list's
+  options may each name a group (`"group": "orange"`); the step applies (or
+  clears) the one its current option names, and does nothing on an option
+  that names none. Switch 5 picks a colour, switch 10 applies the colour's
+  group and clears it again (§5, states).
 - `{"group": "solo"}` as an expression is true while the rig matches the group
   (every listed toggle, option and knob is as the group says; actions don't
   count). A group's switch is lit from that; no memory of its own.
@@ -255,8 +261,14 @@ on, a modifier flag, a counter) goes on the Pedal as parts of its own:
 toggles (yes or no), lists (one of a list) and knobs (a number). They send
 nothing, and are never standard (`split` leaves a control using one to the
 program: the pedal's own records need a channel). Their ids can't be the
-built-in ones'. Memories about one gear can instead be parts with no message
-on that gear (§2); the Pedal holds what belongs to the whole rig.
+built-in ones', nor a control's states' (below). Memories about one gear can
+instead be parts with no message on that gear (§2); the Pedal holds what
+belongs to the whole rig.
+
+**A control's states** are the Pedal's lists too (§5): `sw5` for switch 5's
+(`exp1`, `push`; `sw5_<page>` for a switch on a page of its own), named by
+the switch's label, else "Switch 5". They're written on the control, not
+here; the Pedal's own parts can't take those ids.
 
 ```jsonc
 "pedal": { "lists": [ { "id": "song", "name": "Song", "start": "verse",
@@ -290,6 +302,33 @@ has the names (the pedal says "Reverb on").
   "light": { "when": { "on": "drive", "part": "on" }, "colour": 2 } }
 ```
 
+- **`states`**: the control is a list of its own on the Pedal (§4),
+  `pedal.sw5` (`exp1`, `push`; one per page for a switch on a page of its own:
+  `sw5_<page>`), named by its label, else "Switch 5". Each state is an
+  option: `{"id": "ts", "name": "TS", "colour": 20, "level": 40, "dim": true,
+  "do": [steps], "group": "solo"}`: its colour while it's the current one
+  (`level`%, or `dim`, the rig's unlit brightness; no colour: dark), its When
+  chosen steps, and a group it names. The switch's press steps through them
+  as any list's: `{"op": "next", "gear": "pedal", "part": "sw5"}` (round to
+  the first); momentary, `press` picks the second and `release` the first.
+  Anything can read and set it as it does any list (If, Depending on, a
+  light, a group, another switch's steps), and a state's steps run however
+  it's chosen. The first state is where it starts. A switch with states and
+  no `light` is lit in its current state's colour. Two states that turn one
+  toggle off and on (each just that one `turn` step) are the toggle switch:
+  they follow the toggle, moving with it however it's turned (a step, a
+  group, the gear reporting it), so the light shows the gear.
+
+  ```jsonc
+  { "kind": "switch", "index": 3, "label": "DRV",
+    "states": [ { "id": "ts", "name": "TS", "colour": 20, "dim": true,
+                  "do": [ { "op": "turn", "gear": "thu", "part": "ts", "on": true },
+                          { "op": "turn", "gear": "thu", "part": "muff", "on": false } ] },
+                { "id": "muff", "name": "Muff", "colour": 98,
+                  "do": [ { "op": "turn", "gear": "thu", "part": "muff", "on": true },
+                          { "op": "turn", "gear": "thu", "part": "ts", "on": false } ] } ],
+    "on": { "press": [ { "op": "next", "gear": "pedal", "part": "sw3" } ] } }
+  ```
 - **`label`** (switches): what the home screen shows under the switch, a
   string or a reactive expression (`{"cond": ...}`). How much fits is the
   pedal's (`display.label_chars` in its board descriptor: 4 on the STD10), not
@@ -360,10 +399,10 @@ otherwise:
 
 | control | standard when |
 |---|---|
-| switch, toggle | `press` is one `toggle` of a gear's toggle that starts off, the light follows it (or there's none: then the gear can't `follow`), and the label is a plain string (or there's none) |
-| switch, momentary | `press` turns that toggle on and `release` turns it off; light follows it or `while: down` |
+| switch, toggle | two `states` turning a gear's toggle that starts off off and on (nothing else in them), `press` the `next` of them, no `light` (the states' colours: the second's lit, the first's unlit; none: then the gear can't `follow`), nothing else naming the states, and the label a plain string (or none). Also the older form: `press` one `toggle` of it with a light following it |
+| switch, momentary | those two states, `press` picking the second and `release` the first (or the older form: `press` turning the toggle on, `release` off) |
 | switch, disabled | no handlers and no light |
-| expression | `change` moves one knob with the position (over any `range`), or a switch toggling or holding a toggle that is a CC sending 127 / 0 and nothing else |
+| expression | `change` moves one knob with the position (over any `range`), or a switch (two states, no colours, as a switch's) toggling or holding a toggle that is a CC sending 127 / 0 and nothing else |
 | encoder | `turn` is `scroll`, `brightness` or `page`, or `midi` moving one knob (absolute or relative); its push does nothing, or toggles or holds gear as an expression pedal's switch does |
 | anything on a page, on the Pedal, anything else | advanced |
 
@@ -377,14 +416,14 @@ What the pedal's menus set, in the document's terms:
 | a switch's CC channel and CC | its gear's `channel` and its toggle's `cc`; CC "disabled" is a toggle with no `cc` |
 | a switch's on and off values | its toggle's `on` and `off` |
 | a switch's extra (custom) message | its toggle's `send_on` and `send_off` |
-| feedback auto | the switch's `light` following its gear |
+| feedback auto | the switch's states with colours |
 | feedback MIDI | that, and the gear `follows` |
-| feedback off | no `light` |
-| a switch's colour, lit and unlit | its `light`'s `colour`, `level` and `unlit` (rig / off / a % / another colour) |
+| feedback off | states with no colours |
+| a switch's colour, lit and unlit | the second state's `colour` and `level`; the first's (`dim`: the rig's; none: off) |
 | Display's "Unlit switches" | `display.unlit` |
 | the push's or an expression switch's feedback | its gear `follows` (MIDI) or not (off) |
 | the encoder's feedback | its knob's gear `follows` |
-| the push momentary / toggle | `press` turning gear on and `release` off / `press` toggling it |
+| the push (an expression switch) momentary / toggle | two states, `press` picking the second and `release` the first / `press` stepping through them |
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range` (left out when it's the knob's), and its knob's `start` (left out at the range's middle) |
 | an expression pedal's heel and toe | its `range` (left out when it's the knob's) |
@@ -403,7 +442,8 @@ disabled switch's or push's CC, a switch's colour with no light, a switch's
 CC when it's turned off) stays as the pedal has it. The pedal's records have
 no names: a switch's `label` is its record's `label`.
 
-`merge` turns standard records back into controls: a switch's channel and
+`merge` turns standard records back into controls (a switch, the push and an
+expression switch as two states, Off and On, as above): a switch's channel and
 on/off (CC, values, messages) find the toggle with them on gear with that
 `follows` (or make gear with one toggle, `on`, named after the switch's
 label, else "CC n"), and the record's
