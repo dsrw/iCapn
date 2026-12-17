@@ -78,6 +78,11 @@ Two layers (see memory `icaptain-binding-layers`):
   each from flash, and checks the heap and core0's stack on the emulator (needs the firmware
   build's `csource/build/icaptain_a.elf`): the host engine has no such limits (`sim/README.md`,
   "Memory"), so this is what says a rig the editor takes fits the pedal.
+  Saved rigs (Setup > Rig > Save rig / Load rig, `rig_store.nim`, SYSEX.md "Saved rigs": 18
+  slots in flash, `dfu/layout.nim`; RAM on the host engine; none on the ESP32-S3):
+  `tests/test_rig_store.nim` (in `test_all`: power cuts at every flash operation, full,
+  names, the menus, the SysEx) and `node sim/saved_rigs_selftest.mjs` (the pedal's menus and
+  the editor's Pedal, on both engines; nemu with `flashWrites`, kept through a restart).
   Connecting to a real pedal (`PEDAL-CONNECT.md`: `web/editor/app/connect.nim`, `pedal.js`) is
   tested by `nim c -r --hints:off tests/test_connect_editor.nim` and, end to end over a fake
   cable to the simulated pedal, `node sim/connect_selftest.mjs` (needs `nim`). The sim
@@ -160,8 +165,6 @@ Two layers (see memory `icaptain-binding-layers`):
   - Gear mode (`USB-HOST.md`) works on a stock STD10 with the Pocket Master (plain
     cables); it has no switch to power its USB-B port (`usb_vbus_en` is TBD), so gear
     that needs the host's 5 V needs it from outside.
-  - Gear presets other than the shipped ones (Helix, Kemper, Sonicake, …) are
-    listed in the picker but have no content (`presets.nim`).
 
 ## Git
 

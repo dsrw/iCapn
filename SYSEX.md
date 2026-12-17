@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v8)
+# iCap'n SysEx protocol (v11)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -13,7 +13,9 @@ It works over USB-MIDI and over the radio (through a Mate). The device side is
 pedal's over any byte transport), and `tests/test_sysex.nim` and
 `tests/test_connect.nim` hold both sides to this document.
 
-A new firmware is an upload too (target 4, below; `SYSEX-DFU.md`).
+A new firmware is an upload too (target 6, below; `SYSEX-DFU.md`), and so is
+a rig for the pedal to keep (target 5, "Saved rigs").
+
 
 ## Frames
 
@@ -71,6 +73,7 @@ Host → device:
 | 28 | MIRROR_SUB | 0 off, 1 on, 2 on from a new start; lease seconds `num2` | ACK 0 / NAK; MIRROR frames follow (below) |
 | 29 | PAGE | page `num2` (0-based) | ACK page / NAK 8 (protocol 8) |
 | 2A | DO | what (0 apply a group, 1 flip on/off memory), id (ASCII, 1..64) | ACK 0 / NAK 8 (protocol 9) |
+| 2B | RIGS | from slot | RIG_LIST (protocol 11; "Saved rigs") |
 
 Device → host:
 
@@ -83,12 +86,13 @@ Device → host:
 | 44 | EVENT | events (below); seq counts frames, so a gap shows |
 | 45 | SETTINGS | (setting, value `num2`)… |
 | 46 | MIRROR | offset `num5`, data; seq: the stream's epoch (MIRROR_SUB), 0 for MIRROR_TEST (both below) |
+| 47 | RIG_LIST | slots, free, next slot to ask from (7F: no more), then a saved rig after another (protocol 11; "Saved rigs") |
 
 ### INFO: who's there
 
 | offset | what |
 |---|---|
-| 0 | protocol version (10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -101,7 +105,7 @@ Device → host:
 | 41 | the rig's fingerprint now `num5` |
 | 46 | the fingerprint it was last synced to `num5` |
 | 51 | the firmware's build id `num5`: a hash of what it was built from (`build_pico.sh`); 0 from the host engine, which isn't a firmware image |
-| 56 | firmware flags: bit 0 it takes a new firmware over SysEx (`SYSEX-DFU.md`), 1 it runs a new one not yet confirmed, 2 it runs from slot B, 3 it's another chip's firmware (the ESP32-S3's, `ESP32-S3.md`: the editor doesn't carry it, so it doesn't compare the build) |
+| 56 | firmware flags: bit 0 it takes a new firmware over SysEx (`SYSEX-DFU.md`), 1 it runs a new one not yet confirmed, 2 it runs from slot B, 3 it's another chip's firmware (the ESP32-S3's, `ESP32-S3.md`: the editor doesn't carry it, so it doesn't compare the build), 4 its slots are on the second flash layout (640 KB slots: protocol 11; without it, one that takes a firmware is on the first), 5 it keeps saved rigs ("Saved rigs") |
 | 57 | the window: how many DATA frames a host may send ahead of their ACKs ("An upload"): 4 to a HELLO over USB, 1 over the radio |
 | 58 | the rig's id: length (≤ 63), then its characters |
 | after | the firmware's name (ASCII, to the end): "iCap'n", or "iCap'n ESP32-S3" |
@@ -121,7 +125,14 @@ time, of at most its chunk size (256).
 | 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once |
 | 2 | config: the `config_blob`, binary (`config_io.nim`, below) | the config region at 0x1FC000 | at once |
 | 3 | the board descriptor (`board.json`, read only): pins, display size and label length, the switches by row (`rows`, furthest from the player first), plus `din` and `radio` | firmware | — |
-| 4 | a firmware (write only): the slot image for the slot it isn't running (INFO's firmware flags say which) | that slot, written as it comes | after COMMIT's ACK, it restarts into it |
+| 5 | a saved rig (write only; protocol 11): config length (4 bytes, LE), the config blob, the program ("Saved rigs") | a saved-rig slot, written as it comes | — (kept: Load rig, on the pedal) |
+| 6 | a firmware (write only): the slot image for the slot it isn't running (INFO's firmware flags say which) | that slot, written as it comes | after COMMIT's ACK, it restarts into it |
+| 32 + k | saved rig k (READ and CLEAR; protocol 11): as target 5 sends it | saved-rig slot k | — |
+
+Target 4 was a firmware on the first flash layout (960 KB slots, protocol 10
+and before); from protocol 11 a firmware is target 6. Neither firmware takes
+the other's (NAK 8), so a firmware is never written into slots laid out for
+another: a pedal on the first layout is updated by hand, once (`SYSEX-DFU.md`).
 
 - **Applied live, keeping state.** No restart: a program keeps the memories,
   knob values and snapshots it still has (matched by memory id and type), a
@@ -146,7 +157,7 @@ time, of at most its chunk size (256).
   menus.
 - **CLEAR** on target 1 removes the program. Target 2 can't be cleared, only
   replaced.
-- **A firmware** (target 4, only when INFO says it can update) isn't kept in
+- **A firmware** (target 6, only when INFO says it can update) isn't kept in
   RAM: each DATA is written to flash as it comes, in order (a resend of one
   already written is ACKed again, never written twice). BEGIN is refused (7) while the running
   firmware is still on trial; the first DATA (6) if the image isn't linked
@@ -160,6 +171,35 @@ time, of at most its chunk size (256).
 - **A config is a rig.** An uploaded config keeps the pedal's own settings
   (below) and each jack's calibration, whatever it says; and the pedal takes
   its fingerprint as the version the rig was synced to, not edited.
+
+### Saved rigs
+
+A pedal (INFO's firmware flags, bit 5) keeps rigs besides the one it plays:
+Setup > Rig > Save rig keeps the rig under its name, and Load rig puts one
+back (keeping the pedal's own settings and each jack's calibration). There's
+room for 18 on a pedal (`src/icaptain/dfu/layout.nim`), each up to a whole
+config and a whole program (16 KB each); none on the ESP32-S3. A saved rig is
+its *bundle*: the config's length (4 bytes, LE), its config blob (the rig's
+part, with which rig it is: `rig_id`), then its program (none: no bytes).
+
+- **RIGS** (from slot) answers RIG_LIST: how many slots it has, how many are
+  free, the slot to ask from next for the rest (7F: that's all), then for each
+  saved rig from that slot on, in slot order: slot, fingerprint `num5`, the
+  version it was synced to `num5`, edited (1) or not (0), the bundle's length
+  `num3`, its name (length, then packed bytes), its id (length, then packed
+  bytes). One of each name: the newest.
+- **READ of 32 + k** gives slot k's bundle (NAK 8: nothing there; NAK 6: it's
+  damaged). **CLEAR of 32 + k** deletes it (NAK 8: nothing there).
+- **BEGIN of target 5** takes one more byte: the slot it may replace (7F:
+  none). It goes into a free slot, or with none free into the one it
+  replaces; neither: NAK 12. DATA is written to flash as it comes, and COMMIT
+  checks it (2: not what BEGIN said; 6: a config this firmware can't read, or
+  a program that doesn't verify), then keeps it under its config's name, its
+  version that config's fingerprint (as an upload), and deletes any other of
+  that name. COMMIT's ACK value is its slot.
+
+A saved rig survives a power cut at any point: its header is written last,
+with its own CRC, so one not finished is never listed (`rig_store.nim`).
 
 ## Reading
 
@@ -188,6 +228,7 @@ same blob, so an editor can tell whether the pedal changed since it read it.
 | 9 | COMMIT before all the bytes arrived | bytes received |
 | 10 | the frame came garbled (its check didn't match): send it again | |
 | 11 | someone's using the pedal's menus: a rig upload waits; send it again once they're done | |
+| 12 | no room: every saved-rig slot is taken (BEGIN of target 5 without a slot it replaces) | |
 
 ### A link that loses or garbles frames
 

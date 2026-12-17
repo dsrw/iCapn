@@ -148,21 +148,51 @@ ultimate backstop throughout.
 
 ## The flash map (2 MB, `dfu/layout.nim`)
 
+The second layout (firmware from protocol 11; INFO's firmware flags, bit 4):
+
 ```
 0x000000  boot2 + the bootloader           64 KB   never updated over SysEx
-0x010000  slot A                           960 KB  the app, linked to run here
-0x100000  slot B                           960 KB  the app, linked to run here
-0x1F0000  the slot record                  4 KB    a log of 256 B records
-0x1F7000  the simulator's mark             (hal/pico/flash.nim, as before)
+0x010000  slot A                           640 KB  the app, linked to run here
+0x0B0000  slot B                           640 KB  the app, linked to run here
+0x150000  saved rigs                       648 KB  18 slots of 36 KB (rig_store.nim)
+0x1F2000  (free)                           16 KB
+0x1F6000  the slot record                  4 KB    a log of 256 B records
+0x1F7000  the simulator's mark             4 KB    (hal/pico/flash.nim)
 0x1F8000  rules program                    16 KB   (as before)
 0x1FC000  config                           16 KB   (as before)
 ```
 
 Everything sits in the first 2 MB: the build declares a 2 MB part
-(`PICO_BOARD=pico`), and the 8 MB the scoping assumed isn't verified; a write
-past what the chip has would wrap round onto the bootloader. The app is
-~650 KB, so a slot has ~50% headroom. Rules and config don't move, so a pedal
-keeps its rig and settings through updates.
+(`PICO_BOARD=pico`), and boards with 2 MB stay supported; a write past what
+the chip has would wrap round onto the bootloader. The app is ~510 KB of a
+640 KB slot (the build says how much is to spare, and the link fails if it
+outgrows one: `csource/CMakeLists.txt`). Rules and config don't move, so a
+pedal keeps its rig and settings through updates, and through the change of
+layout. A saved rig is a header page and its bundle (the config's length, a
+config and a program, each up to 16 KB less their region's header): 36 KB
+holds the biggest rig the pedal takes.
+
+The first layout (protocol 10 and before) had two 960 KB slots (A at
+0x010000, B at 0x100000) and the slot record at 0x1F0000. Its firmware is
+target 4, the second's target 6, and neither takes the other's (NAK 8): a
+firmware linked for one map is never written into the other's slots. The
+editor, carrying a second-layout firmware (`layout` in its description,
+`sim/firmware.mjs`), never offers to update a pedal on the first over SysEx
+(`pedal.js`: `firmware.pedal.layoutChanged`): it says to update it by hand,
+once, and offers the file. Flashing the uf2 by hand writes the bootloader,
+both slots and a record at the new place; the rules and the config are where
+they were, so the rig and settings stay. The old record left at 0x1F0000 is
+inside a saved-rig slot's data, and what the old slot B left where the
+saved rigs are now is never taken for one (no header with its CRC).
+
+### Flashing by hand, once (a pedal on the first layout)
+
+1. Unplug the pedal; hold BOOTSEL while plugging it back in (or, from a
+   computer, a 1200-baud touch on its serial port: `ls /dev/cu.usbmodem*`).
+2. `picotool load -x csource/build/icaptain.uf2`, or copy that file onto the
+   RPI-RP2 drive. (The editor's **Download the firmware** gives the same file.)
+3. It starts on this firmware from slot A, its rig and settings as they were.
+   From then on the editor updates it over USB as before.
 
 ## The build (`build_pico.sh`)
 
@@ -195,7 +225,7 @@ decision says; jump (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
 
 ## The running firmware (`io_core`, `dfu/receive.nim`)
 
-- **Receiving** (SysEx target 4, `SYSEX.md`): BEGIN marks the slot not running
+- **Receiving** (SysEx target 6, `SYSEX.md`; 4 on the first layout): BEGIN marks the slot not running
   invalid (so a half-written one is never booted), DATA erases each 4 KB sector
   as the data reaches it and programs whole pages, with a running CRC (the image
   doesn't fit in RAM, and a whole slot's erase would hold up BEGIN's answer for
@@ -303,9 +333,12 @@ each. Not done: measure first.
 - **The emulator** (`sim/dfu_selftest.mjs`: nemu with `flashWrites`, the real
   image): an older pedal updated from the editor's `Pedal`, restarted into B on
   trial, found again on the new build and confirmed; again back into A; a
-  pedal on the firmware before (protocol 6: `sim/old_firmware.sh` builds it,
-  `build/old-firmware.uf2`) updated by this editor in its 256-byte chunks
-  one at a time, then this build updated again with the window; a
+  pedal on the first flash layout (`sim/old_firmware.sh` builds the last
+  firmware on it, `build/old-firmware.uf2`) never updated over SysEx (the
+  editor says to by hand, sends nothing, even given an image; its own
+  firmware target refuses this build's, and this build refuses target 4),
+  then flashed by hand with this uf2 over its flash: this build from A, its
+  rig and settings kept, no saved rigs, then updated as usual; a
   firmware that isn't what BEGIN said, and one for the wrong slot, refused with
   the old one still running; the cable pulled at 40%, the old firmware running,
   found again and updated; a new firmware that hangs at start, restarted by the
