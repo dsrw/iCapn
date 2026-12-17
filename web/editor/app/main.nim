@@ -2413,12 +2413,12 @@ proc sim_strip(): VNode =
       proc onclick(ev: Event, n: VNode) = set_sim_closed(true)
 
 proc sim_bar(): VNode =
-  buildHtml(tdiv(class = "simbar")):
+  ## The pedal's screen hidden: a click anywhere on its bar shows it.
+  buildHtml(tdiv(class = "simbar", title = "Show the pedal's screen")):
     h6: text "Pedal screen"
     span(class = "mono"): text(if midi_log.len > 0: midi_log[^1] else: "")
-    button(class = "simclose", title = "Show the pedal's screen"):
-      text "▸ Show"
-      proc onclick(ev: Event, n: VNode) = set_sim_closed(false)
+    span(class = "simclose"): text "▸ Show"
+    proc onclick(ev: Event, n: VNode) = set_sim_closed(false)
 
 # The details of each kind of thing.
 

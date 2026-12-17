@@ -134,8 +134,8 @@ svg.lines circle{fill:var(--accent)}
 .sim{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--raise)}
 .sim{position:relative}
 .simclose{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--dim);font-size:12px;padding:4px 6px;border-radius:6px}
-.simclose:hover{background:var(--panel);color:var(--ink)}
-.simbar{position:relative;display:flex;align-items:center;gap:10px;padding:6px 70px 6px 14px;border-bottom:1px solid var(--line);background:var(--raise);min-height:36px}
+.simclose:hover,.simbar:hover .simclose{background:var(--panel);color:var(--ink)}
+.simbar{cursor:pointer;position:relative;display:flex;align-items:center;gap:10px;padding:6px 70px 6px 14px;border-bottom:1px solid var(--line);background:var(--raise);min-height:36px}
 .simbar h6{margin:0;font:600 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);flex:none}
 .simbar .mono{color:var(--dim);font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
 .simnote{font-size:11px;color:var(--dim);text-align:center;margin-top:4px}
