@@ -44,6 +44,17 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   pedal, left of + Group, and Connect right of Redo; "Sending…" sits in the
   Pedal section's own bar, beside ⚙ Settings. The pedal is always live
   either way. Pages are tabs under the pedal.
+- **Nothing selected** (at load, and whenever Select is turned off: its button or
+  Esc): the panel is the pedal's screen and the MIDI log, with a line on how to
+  select something. In Play a click on the pedal's body does nothing (⌘-click
+  selects it, as anything).
+- **The panel's width** is the same in Play and Select: a third of the window,
+  300–440 px. Below 760 px (a phone, a narrow window) the pedal has the window
+  and the panel opens over it, from the right: by its button (a sidebar icon, at
+  the end of the top bar and on the panel), or by selecting something; its
+  button, Esc, or turning Select off closes it. On a phone (Chrome on Android,
+  which has Web MIDI) the top bar takes two rows: the rig, Undo, Redo and
+  Connect over the picker, + Group, + Gear and the panel's button.
 - **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
   and the groups as boxes, snapshots groups holding their effects, groups and
   snapshots. Each opens a form.

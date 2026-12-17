@@ -16,12 +16,30 @@ a{color:var(--accent);text-decoration:none;cursor:pointer}
 a:hover{text-decoration:underline}
 .mono{font-family:"JetBrains Mono",monospace}
 
-.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,32vw,420px);height:100vh}
-@media(max-width:700px){.app{grid-template-columns:1fr;height:auto}}
+.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,440px);height:100vh;height:100dvh}
+/* A narrow window (a phone): the pedal alone, and the panel over it when shown (its button, or a
+   selection); 760px is `narrow()` in main.nim. */
+.btn.icon.panelbtn,.panelhead{display:none}
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .right{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:40;border-left:1px solid var(--line);
+         box-shadow:-10px 0 30px rgba(0,0,0,.4);transform:translateX(100%);visibility:hidden;transition:transform .2s,visibility .2s}
+  .right.open{transform:none;visibility:visible}
+  .btn.icon.panelbtn{display:inline-flex}
+  .panelhead{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+}
+.btn.icon.panelbtn.on{border-color:var(--accent);color:var(--accent)}
 
 /* ---- left: inventory + picker ---- */
-.left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:12px 20px 20px}
+.left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:12px 20px 20px;container-type:inline-size}
 .bar{display:flex;align-items:center;gap:10px}
+.bar>*{flex:none}
+.bar .btn{white-space:nowrap}
+.bar>.menuwrap{flex:0 1 auto;min-width:48px}
+.bar .docname{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container(max-width:600px){.left .brand{display:none}.bar{gap:6px}}
+/* A phone: two rows, the rig and its history over what's added. */
+@container(max-width:460px){.bar{flex-wrap:wrap;row-gap:8px}.bar>.grow{flex-basis:100%;height:0}.bar>.btn.pick{margin-left:auto}}
 .brand{font-weight:800;font-size:17px;font-stretch:112%}
 .docname{color:var(--dim)}
 .grow{flex:1}
@@ -145,6 +163,10 @@ svg.lines circle{fill:var(--accent)}
 
 .sim{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--raise)}
 .sim{position:relative}
+.sim.alone{grid-template-columns:auto;justify-content:center}
+.right{container-type:inline-size}
+@container(max-width:420px){.sim{grid-template-columns:auto;justify-content:center}.sim .log{display:none}}
+.intro .log{max-height:none}
 .simclose{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--dim);font-size:12px;padding:4px 6px;border-radius:6px}
 .simclose:hover,.simbar:hover .simclose{background:var(--panel);color:var(--ink)}
 .simbar{cursor:pointer;position:relative;display:flex;align-items:center;gap:10px;padding:6px 70px 6px 14px;border-bottom:1px solid var(--line);background:var(--raise);min-height:36px}

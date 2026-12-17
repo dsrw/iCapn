@@ -42,6 +42,7 @@ const
 const
   UNDO_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>"""
   PICK_ICON = """<svg viewBox="-1.5 1.5 24 24" width="16" height="16" overflow="visible" aria-hidden="true"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></svg>"""  ## the picker (Select): an arrow, as the pointer it makes (a little right, and up a pixel: where it looks centred)
+  PANEL_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>"""   ## the panel (a narrow window: over the pedal), shown or hidden
   REDO_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>"""
   TURN_DOWN_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5.0 12.5A7 7 0 1 0 10.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.4 10.1L5.2 7.3L9.7 2.2Z" fill="currentColor"/></svg>""" ## ↺: knob editing's arrow that turns the value down, drawn as the pedal's
   SETTINGS_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19.2 10.2L21.9 10.5L21.9 13.5L19.2 13.8L18.3 15.8L20 17.9L17.9 20L15.8 18.3L13.8 19.2L13.5 21.9L10.5 21.9L10.2 19.2L8.2 18.3L6.1 20L4 17.9L5.7 15.8L4.8 13.8L2.1 13.5L2.1 10.5L4.8 10.2L5.7 8.2L4 6.1L6.1 4L8.2 5.7L10.2 4.8L10.5 2.1L13.5 2.1L13.8 4.8L15.8 5.7L17.9 4L20 6.1L18.3 8.2Z"/><circle cx="12" cy="12" r="3"/></svg>"""   ## the pedal's setup: a gear
@@ -58,6 +59,8 @@ proc fresh_id(): cstring {.importjs: "(() => (crypto.randomUUID ? crypto.randomU
 proc set_timeout(cb: proc (), ms: int): int {.importjs: "setTimeout(#, #)".}
 proc clear_timeout(t: int) {.importjs: "clearTimeout(#)".}
 proc listen(kind: cstring, cb: proc (ev: Event)) {.importjs: "window.addEventListener(#, #, {passive: false})".}
+proc narrow(): bool {.importjs: "window.matchMedia('(max-width: 760px)').matches".}
+  ## A window too narrow for the panel beside the pedal (app.css): it opens over it.
 proc key_of(ev: Event): cstring {.importjs: "#.key".}
 proc repeated(ev: Event): bool {.importjs: "#.repeat".}
 proc mod_z(ev: Event): bool {.importjs: "((e) => (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z')(#)".}
@@ -260,6 +263,7 @@ var
   open_menu = ""            ## "name" | "problems" | ""
   open_rows: seq[string]    ## gear's compact rows opened with ⋯: "gear/part"
   open_all: seq[string]     ## a gear's kinds opened with Open all: "gear/toggles"
+  panel_open = false        ## a narrow window (a phone): the panel shown, over the pedal
   sim_closed = true         ## the pedal's screen hidden (kept across reloads; hidden at first)
   sim_repaint = false       ## paint the screen next frame, though the pedal hasn't drawn
   sim_loading = false       ## its engine being fetched: it starts when that's done
@@ -1149,6 +1153,7 @@ proc select(t, id: string, push_history: bool) =
   elif not push_history: hist = @[]
   if hist.len > 20: hist = hist[^20 .. ^1]
   sel = s
+  if s.t != "": panel_open = true          # (a narrow window: over the pedal)
 
 proc label_text(c: JsonNode): string =
   ## A switch's label as words: "" without one, "…" for one that changes.
@@ -1299,6 +1304,14 @@ proc click_item(t, id: string) =
     else: say("Click gear, a switch with states or the pedal to add it to the group or take it out; Done when finished.")
     return
   select(t, id)
+
+proc to_play() =
+  ## The picker off: Play, and nothing selected (the panel: the screen and the MIDI log; a
+  ## narrow window's, over the pedal, closed to play it).
+  click_use = CLICK_PLAY
+  sel = Sel()
+  hist = @[]
+  panel_open = false
 
 proc quiet(): bool = click_use == CLICK_PLAY
   ## Play: the left shows only what's live (lit switches, gear's state, the
@@ -1897,6 +1910,7 @@ proc add_gear_clicked() =
     select("gear", id)
 
 proc pick_button(): VNode
+proc panel_button(): VNode
 proc pedal_controls(): VNode
 
 proc body_class(rel: seq[(string, string)]): string =
@@ -1952,6 +1966,7 @@ proc left(): VNode =
       button(class = "btn", title = "Something you send MIDI to"):
         text "+ Gear"
         proc onclick(ev: Event, n: VNode) = add_gear_clicked()
+      panel_button()
     tdiv(class = "sec"):
       h6: text "Groups"
       tdiv(class = "pills"):
@@ -1981,6 +1996,8 @@ proc left(): VNode =
         proc onclick(ev: Event, n: VNode) =
           # Its body, not a switch, a jack or the encoder.
           if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
+          # Play: nothing (it has nothing to press), unless ⌘-clicked, or picked for a step or a group.
+          if picking == nil and group_edit == "" and not rig_click(ev).select: return
           click_item("rig", "0")
         tdiv(class = "sws"):
           for i in 1 .. SWITCHES: switch_cell(i, rel)
@@ -2526,8 +2543,16 @@ proc pedal_setting(r: PedalSettingRow): VNode =
       pedal.write_setting(cstring(key), x)
       redraw(), r.lo, r.hi)
 
+proc midi_log_view(): VNode =
+  build_html(tdiv(class = "log")):
+    h6: text "MIDI out"
+    if midi_log.len == 0: tdiv: text "Nothing sent yet"
+    for k in countdown(midi_log.len - 1, max(0, midi_log.len - 60)):
+      tdiv: text midi_log[k]
+
 proc sim_strip(): VNode =
-  result = build_html(tdiv(class = if sim_closed: "sim closed" else: "sim")):
+  ## The pedal's screen, and beside it the MIDI log (with nothing selected, the log's the panel's).
+  result = build_html(tdiv(class = (if sim_closed: "sim closed" else: "sim") & (if sel.t == "": " alone" else: ""))):
     tdiv:
       if pedal != nil and not pedal.has_mirror:
         tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
@@ -2554,11 +2579,7 @@ proc sim_strip(): VNode =
           a(class = "go", title = "A fresh pedal with this rig, on its first page"):
             text "Restart"
             proc onclick(ev: Event, n: VNode) = restart_sim()
-    tdiv(class = "log"):
-      h6: text "MIDI out"
-      if midi_log.len == 0: tdiv: text "Nothing sent yet"
-      for k in countdown(midi_log.len - 1, max(0, midi_log.len - 60)):
-        tdiv: text midi_log[k]
+    if sel.t != "": midi_log_view()
     button(class = "simclose", title = "Hide the pedal's screen"):
       text "▾ Hide"
       proc onclick(ev: Event, n: VNode) = set_sim_closed(true)
@@ -5030,10 +5051,8 @@ proc settings_panel(): VNode =
 proc detail_panel(): VNode =
   if sel.t == "":
     return build_html(tdiv(class = "intro")):
-      p:
-        bold: text "Pick something on the left"
-        text " to see how it works and change it."
-      p: text "The left is what you have: groups, gear and the pedal. Everything about what they do lives here."
+      p(class = "small"): text "To change something, turn on Select (the arrow) and click it: a switch, a group, gear or the pedal."
+      midi_log_view()
   case sel.t
   of "switch": switch_panel(parse_int(sel.id))
   of "gear": gear_panel(sel.id)
@@ -5050,7 +5069,7 @@ proc pick_button(): VNode =
   ## (presses a switch, applies a group, flips gear). Esc turns it off.
   let on = click_use == CLICK_EDIT
   let tip = if on: "Select: a click on a switch, a group or gear selects it to edit; " & alt_words() &
-                   "-click plays it. Click, or Esc, to go back to playing."
+                   "-click plays it. Click, or Esc, to go back to playing (and select nothing)."
             else: "Select: click, then a click on a switch, a group or gear selects it to edit " &
                   "(now a click plays it: presses a switch, applies a group, turns gear on or off; " &
                   select_words() & "-click selects)"
@@ -5058,10 +5077,21 @@ proc pick_button(): VNode =
                    `aria-pressed` = (if on: "true" else: "false"))):
     verbatim(PICK_ICON)
     proc onclick(ev: Event, v: VNode) =
-      click_use = if on: CLICK_PLAY else: CLICK_EDIT
+      if on: to_play() else: click_use = CLICK_EDIT
+
+proc panel_button(): VNode =
+  ## A narrow window's panel (over the pedal) shown or hidden; a wide one has no such button (app.css).
+  build_html(button(class = "btn icon panelbtn" & (if panel_open: " on" else: ""),
+                   title = (if panel_open: "Hide the panel" else: "Show the panel: the pedal's screen, the MIDI log, what's selected"),
+                   `aria-label` = "Panel", `aria-pressed` = (if panel_open: "true" else: "false"))):
+    verbatim(PANEL_ICON)
+    proc onclick(ev: Event, v: VNode) = panel_open = not panel_open
 
 proc right(): VNode =
-  build_html(aside(class = "right")):
+  build_html(aside(class = "right" & (if panel_open: " open" else: ""))):
+    tdiv(class = "panelhead"):        # (a narrow window: the panel over the pedal, and its button)
+      span(class = "grow")
+      panel_button()
     banner()
     if sim_closed: sim_bar()
     sim_strip()
@@ -5165,7 +5195,8 @@ proc start() =
       elif picking != nil: picking = nil
       elif group_edit != "": group_edit = ""
       elif open_menu != "": open_menu = ""
-      elif click_use == CLICK_EDIT and not ev.in_field: click_use = CLICK_PLAY   # the picker off
+      elif panel_open and narrow() and not ev.in_field: panel_open = false   # (over the pedal)
+      elif click_use == CLICK_EDIT and not ev.in_field: to_play()             # the picker off
       else: return
       redraw()
       return

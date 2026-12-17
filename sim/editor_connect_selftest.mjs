@@ -186,7 +186,7 @@ async function scenario(engine, base) {
     await pick(false);
     await pedalPress(5);
     await sleep(600);
-    check('...the picker off again: a press there leaves the selection', /Footswitch 4/.test(await ev(sel)), await ev(sel));
+    check('...the picker off again: nothing selected, and a press there selects nothing', (await ev(sel)) === '', await ev(sel));
     await pick(true);
     await pedalPress(5);
     check('...off: it opens its switch', await until(`/Footswitch 5/.test(${sel})`), await ev(sel));
@@ -204,7 +204,6 @@ async function scenario(engine, base) {
 
     // Play: a click on a group applies it on the pedal, on gear flips it (SysEx DO).
     await pick(false);
-    const selBefore = await ev(sel);
     const midiOut = `__ev.filter((e) => e.type === 'midi').length`;
     let m0 = await ev(midiOut);
     await ev(`document.querySelector('#left .pill[data-id="solo"]').click(); 1`);
@@ -214,7 +213,7 @@ async function scenario(engine, base) {
     m0 = await ev(midiOut);
     await ev(`document.querySelector('#left .chip[data-id="drive"]').click(); 1`);
     check('...gear clicked: flipped on it', await until(`${midiOut} > ${m0} && !!document.querySelector('.chip[data-id="drive"] .led.on') === ${!drv}`, 5000));
-    check('...nothing selected by either', (await ev(sel)) === selBefore, await ev(sel));
+    check('...nothing selected by either', (await ev(sel)) === '', await ev(sel));
     await pick(true);
 
     // The pedal's own settings, at the top of Settings, from its board.

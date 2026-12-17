@@ -292,6 +292,12 @@ async function scenario(engine, base) {
     await b.shot(`${engine}-edit`);
     await ev(`__t.setting('play')`);
     await sleep(300);
+    const none = await ev(`__t.marks()`);
+    check('Select off (Play): nothing selected, nothing related, no lines; the panel the screen and the MIDI log',
+          none.sel === 0 && none.rel === 0 && none.lines === 0 && (await ev(`__t.sel()`)) === '' && !!(await ev(`!!document.querySelector('.rbody .intro .log')`)),
+          JSON.stringify(none));
+    await ev(`__t.hit(__t.item('gear', 'drive'), 'sel')`);
+    await sleep(300);
     const play = await ev(`__t.marks()`);
     check('Play: only what ⌘-click selected (the panel shows it): nothing related, no lines',
           play.sel === 1 && play.rel === 0 && play.lines === 0 && !!(await ev(`__t.item('gear', 'drive').classList.contains('sel')`)), JSON.stringify(play));
