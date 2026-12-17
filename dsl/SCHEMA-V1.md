@@ -129,6 +129,11 @@ name and needs none.
   note on and off), or nothing at all. However it's turned (a step, a group,
   an option that `turns_on` it, a snapshot recalled) it sends the same. A
   gear's first toggle is `on` by convention (`<gear>.on`, as before parts).
+  It may also have steps of its own, run after its messages: `do_on` when
+  it turns on, `do_off` when it turns off (`"do_on": [{"op": "turn", "gear":
+  "thu", "part": "muff", "on": false}]`), however it's turned, as its
+  messages are; not when the pedal only remembers it (the gear reporting
+  its own change, power-on).
 - Gear has no `output`: everything goes everywhere the pedal sends (USB,
   and the radio to a Mate when it's on). An `output` key is ignored.
 - **`follows`**: the gear tells the pedal when it changes, and the pedal
@@ -151,7 +156,18 @@ name and needs none.
   - `turns_on`: a toggle, `{"gear": g, "part": p}`. Choosing this option
     turns that toggle on and every other option's `turns_on` toggle off. This
     is how amp blocks that are each switched on by their own CC become "one
-    at a time" (the cases' device `groups`).
+    at a time" (the cases' device `groups`);
+  - `do`: steps of its own, **When chosen**, run after its messages and its
+    `turns_on` whenever it's chosen (and never when it's only remembered):
+    `{"id": "clean", "value": 2, "do": [{"op": "knob", "gear": "thu", "part":
+    "mix", "value": 30}]}`. The Pedal's lists' options have them too (§4).
+- **Steps that run steps** (an option's `do`, a toggle's `do_on` /
+  `do_off`, a page's `do`) can't loop: an option whose steps choose
+  another whose steps choose the first again is refused, as is a toggle
+  whose steps turn it on again, through any If or Depending on branch (a
+  loop a condition happens to stop is still refused); a timer's or
+  `after`'s steps run later on their own, so they're no loop. On the pedal a
+  chain of steps running steps stops 8 deep, and after 256 in one event.
 - **`knobs`**: a CC with a value in `min`..`max` (0..127 when left out; a
   knob with a CC stays inside 0..127). The pedal remembers the last value it
   sent or heard; until then it's unknown. A value written past the range is
@@ -412,6 +428,10 @@ label, else "CC n"), and the record's
   (§4): `pick` goes to one, `next` / `prev` step through them (wrapping);
   the encoder's `"turn": "page"` steps and stops at the ends (the pedal's
   own encoder use, so the encoder stays standard).
+- A page's `do` steps run when the pedal goes to it: a step, the encoder,
+  a group setting the page, the editor's page tab (not the pedal starting
+  on it, nor a step picking it with `"send": false`). They're its option's
+  When chosen steps.
   `{"eq": [{"option": "pedal", "part": "page"}, id]}` is true on that page.
   The pedal's status shows the page by its `name`, else its id.
 - A press that changes the page still gets its own `release` (a `trigger`'s
@@ -534,7 +554,9 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
   `pick`, `next` / `prev` and a group setting the list are a `choose` (`by`
   ±1 for next / prev), which runs them even when the option is already
   chosen, and `"send": false`, gear that `follows`, a snapshot recalled and
-  power-on only `set` it;
+  power-on only `set` it; an option's `do` follows its messages there (the
+  Pedal's lists and the page too); the encoder stepping the page, and the
+  editor's tab, run the page's;
 - `apply` is the group's settings as actions; `{"group": id}` is the `and` of
   its settings; group `cycle` keeps its place in a hidden int; every group's
   `apply` is also the tree's `applies`, by its id, so the editor's Play can
@@ -562,9 +584,10 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
 - `light` is `set_light`, `{"palette": x}` a `pick` from the palette's
   colours;
 - every toggle of gear that sends is a binding (its CC as `bypass` if it
-  has one, its `send_on` / `send_off` as the binding's code), and `turn` /
-  `toggle` is an `effect` of it, so a radio group or a snapshot recalled
-  sends the same; the Pedal's toggles are plain bools;
+  has one, its `send_on` / `send_off` and then its `do_on` / `do_off` as the
+  binding's code), and `turn` / `toggle` is an `effect` of it, so a snapshot
+  recalled sends the same; the Pedal's toggles are plain bools, but for one
+  with steps, a binding with no messages;
 - gear that `follows` adds `on_midi` handlers (before the document's own)
   that `set` its memories from the incoming value, sending nothing;
 - palette numbers become the rig's palette colours (the default's without

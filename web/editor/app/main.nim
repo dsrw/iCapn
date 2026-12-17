@@ -928,13 +928,15 @@ proc gear_heard(ch, kind, n, v: int): string =
   ""
 
 proc follow_turns_on() =
-  ## Options that turn a toggle on: the option is the one whose toggle is on.
+  ## Options that turn a toggle on, one at a time: the option is the one
+  ## whose toggle is on.
   for id, g in doc{"gear"}.get_fields:
     for l in g.lists:
-      for o in l.options:
-        let t = o{"turns_on"}
-        if t != nil and g_on.get_or_default(memory_name(t{"gear"}.get_str, t{"part"}.get_str)):
-          g_opt[memory_name(id, l.part_id)] = o{"id"}.get_str
+      for k, t in l.one_at_a_time:
+        if t == "": continue
+        let s = t.find('/')
+        if g_on.get_or_default(memory_name(t[0 ..< s], t[s + 1 .. ^1])):
+          g_opt[memory_name(id, l.part_id)] = l.options[k]{"id"}.get_str
 
 proc heard(bytes: seq[int]) =
   var k = 0
@@ -2582,7 +2584,8 @@ proc edit_steps(at: StepList, f: proc (d, xs: JsonNode)) =
       let xs = d.doc_steps(at.root)
       f(d, nested(xs, at.path))
       tidy_steps(xs)
-      if xs.len == 0 and at.root in ["start", "touched", "power_changed"]: d.drop at.root)
+      if xs.len == 0 and at.root in ["start", "touched", "power_changed"]: d.drop at.root
+      if at.root.is_part_steps: d.tidy_part_steps(at.root))
   else:
     edit_ctl(at.s, proc (d, c: JsonNode) =
       let had = c.steps(at.evn).len
@@ -3478,6 +3481,32 @@ proc part_head(id, pid, words: string, named: bool): VNode =
     else: span(class = "grow")
     remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
 
+proc part_steps_block(root, title: string): VNode =
+  ## A part's own steps: what giving it this value does, wherever that's
+  ## done from (a step, a group); not when it's only remembered.
+  buildHtml(tdiv(class = "eventbox partsteps")):
+    tdiv(class = "evhead"): h4: text title
+    steps_editor(doc_steps_of(root), root)
+
+proc part_steps_add(root, words: string): VNode =
+  ## "+ When chosen": the part's first step.
+  button_to(words, proc () = edit(proc (d: JsonNode) = d.doc_steps(root).add new_step("toggle")), "btn small")
+
+proc has_part_steps(root: string): bool = doc.read_doc_steps(root).get_elems.len > 0
+
+proc toggle_steps(id, pid: string): VNode =
+  ## A toggle's own steps, after its messages: When it turns on, When it
+  ## turns off (however it's turned: a step, a group, a snapshot's recall).
+  let on_root = "do_on:" & id & "/" & pid
+  let off_root = "do_off:" & id & "/" & pid
+  buildHtml(tdiv):
+    if has_part_steps(on_root): part_steps_block(on_root, "When it turns on")
+    if has_part_steps(off_root): part_steps_block(off_root, "When it turns off")
+    if not has_part_steps(on_root) or not has_part_steps(off_root):
+      tdiv(class = "adds"):
+        if not has_part_steps(on_root): part_steps_add(on_root, "+ When it turns on")
+        if not has_part_steps(off_root): part_steps_add(off_root, "+ When it turns off")
+
 proc toggle_block(id, pid: string, many: bool): VNode =
   ## One of gear's toggles: its CC (or messages of its own), how it starts.
   let g = doc.gear(id)
@@ -3512,6 +3541,7 @@ proc toggle_block(id, pid: string, many: bool): VNode =
       msg_list(id, pid, "send_off", "Also sends, when it turns off")
     if not has_cc and t{"send_on"} == nil and t{"send_off"} == nil:
       hint("It sends nothing: the pedal just remembers whether it's on, for lights and groups.")
+    toggle_steps(id, pid)
     label(class = "field"):
       input(`type` = "checkbox", checked = t{"start"}.get_bool(false)):
         proc onchange(ev: Event, v: VNode) =
@@ -3520,16 +3550,14 @@ proc toggle_block(id, pid: string, many: bool): VNode =
             if on: t["start"] = %true else: t.drop "start")
       text "On when the pedal starts"
 
-proc turns_on_key(o: JsonNode): string =
-  let t = o{"turns_on"}
-  if t == nil: "" else: t{"gear"}.get_str & "/" & t{"part"}.get_str
-
 proc option_row(id, lid: string, n: int): VNode =
   let l = doc.gear(id).list_part(lid)
   let o = l.options[n]
   let send = l.option_send
+  let root = "do:" & id & "/" & lid & "/" & o{"id"}.get_str
   proc upd(f: proc (o: JsonNode)) = upd_part(id, lid, proc (l: JsonNode) = f(l["options"][n]))
-  buildHtml(tr):
+  buildHtml(tbody):
+   tr:
     td: text_in(o.name_of(""), "Option name", proc (v: string) = upd(proc (o: JsonNode) = o["name"] = %v))
     td(class = "n"):
       if send != "":
@@ -3538,13 +3566,14 @@ proc option_row(id, lid: string, n: int): VNode =
         num_in(o["send"][0]["cc"].get_int, "CC", proc (v: int) = upd(proc (o: JsonNode) = o["send"][0]["cc"] = %v))
       else:
         span(class = "hint"): text(if o{"send"}.get_elems.len == 0: "nothing" else: $o["send"].len & " messages")
-    td: choice(turns_on_key(o), doc.toggles_to_turn_on(id), "Turns on", proc (v: string) =
-      upd(proc (o: JsonNode) =
-        if v == "": o.drop "turns_on"
-        else:
-          let k = v.find('/')
-          o["turns_on"] = %*{"gear": v[0 ..< k], "part": v[k + 1 .. ^1]}))
+    td: choice(l.one_at_a_time[n], doc.toggles_to_turn_on(id), "Turns on, one at a time", proc (v: string) =
+      edit(proc (d: JsonNode) = d.set_one_at_a_time(id, lid, n, v)))
+    td(class = "c"):
+      if not has_part_steps(root): part_steps_add(root, "+ When chosen")
     td: remove_button(proc () = edit(proc (d: JsonNode) = d.remove_option(id, lid, n)))
+   if has_part_steps(root):
+    tr(class = "more"):
+      td(colspan = "5"): part_steps_block(root, "When " & o.name_of(o{"id"}.get_str) & " is chosen")
 
 proc set_option_send(d: JsonNode, gid, lid, how: string) =
   ## A list picks by program change, by one CC's values, by each option's own CC,
@@ -3592,7 +3621,8 @@ proc list_block(id, lid: string, many: bool): VNode =
                  of "pc": "Program"
                  of "cc": "Value"
                  else: "CC")
-        th: text "Turns on"
+        th(title = "One at a time: choosing it turns this on and the others' off (its When chosen steps)"): text "Turns on"
+        th()
         th()
       for n in 0 ..< l.options.len: option_row(id, lid, n)
     tdiv: button_to("+ Option", proc () = upd_part(id, lid, proc (l: JsonNode) = l.add_option))
@@ -3643,7 +3673,8 @@ proc flip(s: var seq[string], key: string) =
 
 proc toggle_extras(t: JsonNode): bool =
   ## A toggle uses what's behind its ⋯: its row stays open.
-  t{"send_on"} != nil or t{"send_off"} != nil or t{"start"}.get_bool(false)
+  t{"send_on"} != nil or t{"send_off"} != nil or t{"start"}.get_bool(false) or
+    t{"do_on"} != nil or t{"do_off"} != nil
 
 proc more_button(id, pid: string, held_open: bool): VNode =
   let shown = held_open or (id & "/" & pid) in open_rows
@@ -3685,6 +3716,7 @@ proc toggle_row(id, pid: string): VNode =
             msg_list(id, pid, "send_off", "Also sends, when it turns off")
             if not has_cc and t{"send_on"} == nil and t{"send_off"} == nil:
               hint("It sends nothing: the pedal just remembers whether it's on, for lights and groups.")
+            toggle_steps(id, pid)
             label(class = "field"):
               input(`type` = "checkbox", checked = t{"start"}.get_bool(false)):
                 proc onchange(ev: Event, v: VNode) =
@@ -3738,7 +3770,8 @@ proc list_row(id, lid: string): VNode =
                          of "pc": "Program"
                          of "cc": "Value"
                          else: "CC")
-                th: text "Turns on"
+                th(title = "One at a time: choosing it turns this on and the others' off (its When chosen steps)"): text "Turns on"
+                th()
                 th()
               for n in 0 ..< l.options.len: option_row(id, lid, n)
             tdiv: button_to("+ Option", proc () = upd_part(id, lid, proc (l: JsonNode) = l.add_option), "btn small")
@@ -3780,24 +3813,42 @@ proc action_row(id: string, n: int): VNode =
 
 proc mem_toggle_row(id, pid: string): VNode =
   let t = doc.gear(id).toggle_part(pid)
-  buildHtml(tr):
+  buildHtml(tbody):
+   tr:
     td: text_in(t.name_of(""), "Name", proc (v: string) =
       upd_part(id, pid, proc (t: JsonNode) = (if v == "": t.drop "name" else: t["name"] = %v)), "in", doc.gear(id).name_of(id))
     td: choice(if t{"start"}.get_bool(false): "yes" else: "no", @[("no", "No"), ("yes", "Yes")], "Starts at",
       proc (v: string) = upd_part(id, pid, proc (t: JsonNode) =
         if v == "yes": t["start"] = %true else: t.drop "start"))
+    td(class = "c"): more_button(id, pid, t{"do_on"} != nil or t{"do_off"} != nil)
     td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+   if t{"do_on"} != nil or t{"do_off"} != nil or (id & "/" & pid) in open_rows:
+    tr(class = "more"):
+      td(colspan = "4"): toggle_steps(id, pid)
 
 proc mem_option(id, lid: string, k: int): VNode =
   let l = doc.gear(id).list_part(lid)
   let o = l.options[k]
+  let root = "do:" & id & "/" & lid & "/" & o{"id"}.get_str
   buildHtml(tdiv(class = "mval")):
     text_in(o.name_of(""), "Option " & $(k + 1), proc (x: string) =
       if x != "": upd_part(id, lid, proc (l: JsonNode) = l["options"][k]["name"] = %x), "in")
+    if not has_part_steps(root):
+      button(class = "btn small link", title = "Steps that run when something chooses it"):
+        text "+ When chosen"
+        proc onclick(ev: Event, n: VNode) = edit(proc (d: JsonNode) = d.doc_steps(root).add new_step("toggle"))
     if l.options.len > 1:
       button(class = "x", title = "Take it out"):
         text "✕"
         proc onclick(ev: Event, n: VNode) = edit(proc (d: JsonNode) = d.remove_option(id, lid, k))
+
+proc mem_option_steps(id, lid: string): VNode =
+  ## A memory's options' When chosen steps, those that have some.
+  let l = doc.gear(id).list_part(lid)
+  buildHtml(tdiv):
+    for o in l.options:
+      let root = "do:" & id & "/" & lid & "/" & o{"id"}.get_str
+      if has_part_steps(root): part_steps_block(root, "When " & o.name_of(o{"id"}.get_str) & " is chosen")
 
 proc mem_list_block(id, lid: string): VNode =
   let g = doc.gear(id)
@@ -3807,6 +3858,7 @@ proc mem_list_block(id, lid: string): VNode =
     tdiv(class = "mvals"):
       for k in 0 ..< l.options.len: mem_option(id, lid, k)
     tdiv: button_to("+ Option", proc () = upd_part(id, lid, proc (l: JsonNode) = l.add_option), "btn small")
+    mem_option_steps(id, lid)
     label(class = "field"):
       text "Starts at"
       choice(part_start(g, l).get_str, option_pairs(l), "Starts at", proc (v: string) =
@@ -3879,6 +3931,7 @@ proc pedal_panel(): VNode =
         tr:
           th: text "Name"
           th: text "Starts at"
+          th()
           th()
         for t in own(Toggles): mem_toggle_row(id, t.part_id)
     if own(Lists).len > 0:
@@ -4320,6 +4373,12 @@ proc page_panel(id: string): VNode =
       hint("It's the only page. Add another with + under the pedal to give the switches a second set of jobs.")
     else:
       hint("The expression pedals and the encoder are the same on every page.")
+      h4: text "When the pedal goes to it"
+      let root = "page:" & id
+      if has_part_steps(root): steps_editor(doc_steps_of(root), root)
+      else:
+        hint("Steps going to this page does (a switch's step, the encoder, a group; not the pedal starting on it).")
+        tdiv: part_steps_add(root, "+ Add a step")
       h4: text "Order"
       order_buttons(k, doc.pages.len, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to)))
       hint("“Next page” and “Previous page” go in this order, and wrap around. Drag the tabs to move them too.")

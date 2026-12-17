@@ -1,0 +1,175 @@
+{
+ "tree": "when-chosen.doc.json",
+ "steps": [
+  {
+   "switch": "sw1",
+   "action": "press",
+   "comment": "an option's messages, then its steps",
+   "expect_midi": [
+    "pc ch2 prog1",
+    "cc ch1 cc10 127",
+    "cc ch1 cc20 80"
+   ],
+   "check_state": {
+    "amp.option": "lead"
+   }
+  },
+  {
+   "switch": "sw1",
+   "action": "release"
+  },
+  {
+   "switch": "sw1",
+   "action": "press",
+   "comment": "chosen again: again",
+   "expect_midi": [
+    "pc ch2 prog1",
+    "cc ch1 cc10 127",
+    "cc ch1 cc20 80"
+   ]
+  },
+  {
+   "switch": "sw1",
+   "action": "release"
+  },
+  {
+   "switch": "sw7",
+   "action": "press",
+   "comment": "next",
+   "expect_midi": [
+    "pc ch2 prog0",
+    "cc ch1 cc10 0"
+   ],
+   "check_state": {
+    "amp.option": "clean"
+   }
+  },
+  {
+   "switch": "sw7",
+   "action": "release"
+  },
+  {
+   "switch": "sw2",
+   "action": "press",
+   "comment": "a group: the amp's, then the Pedal's list",
+   "expect_midi": [
+    "pc ch2 prog1",
+    "cc ch1 cc10 127",
+    "cc ch1 cc20 80",
+    "cc ch1 cc11 127"
+   ],
+   "check_state": {
+    "pedal.colr": "blue"
+   }
+  },
+  {
+   "switch": "sw2",
+   "action": "release"
+  },
+  {
+   "comment": "the amp reports clean: remembered, nothing runs",
+   "inbound": {
+    "event": "pc",
+    "channel": 2,
+    "number": 0
+   },
+   "expect_midi": [],
+   "check_state": {
+    "amp.option": "clean"
+   }
+  },
+  {
+   "switch": "sw6",
+   "action": "press",
+   "comment": "send false: remembered",
+   "expect_midi": [],
+   "check_state": {
+    "amp.option": "lead"
+   }
+  },
+  {
+   "switch": "sw6",
+   "action": "release"
+  },
+  {
+   "switch": "sw3",
+   "action": "press",
+   "comment": "a toggle: its CC, its messages, its steps",
+   "expect_midi": [
+    "cc ch1 cc12 127",
+    "pc ch1 prog5",
+    "cc ch1 cc13 0"
+   ]
+  },
+  {
+   "switch": "sw3",
+   "action": "release"
+  },
+  {
+   "switch": "sw3",
+   "action": "press",
+   "expect_midi": [
+    "cc ch1 cc12 0",
+    "cc ch1 cc20 3"
+   ]
+  },
+  {
+   "switch": "sw3",
+   "action": "release"
+  },
+  {
+   "switch": "sw4",
+   "action": "press",
+   "comment": "the Pedal's yes or no, with steps",
+   "expect_midi": [
+    "cc ch1 cc11 0"
+   ],
+   "check_state": {
+    "pedal.armed": true
+   }
+  },
+  {
+   "switch": "sw4",
+   "action": "release"
+  },
+  {
+   "switch": "sw5",
+   "action": "press",
+   "comment": "going to a page",
+   "expect_midi": [
+    "cc ch1 cc13 127"
+   ],
+   "check_state": {
+    "pedal.page": "fx"
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "switch": "sw5",
+   "action": "press",
+   "expect_midi": [],
+   "check_state": {
+    "pedal.page": "main"
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "comment": "the encoder turning to it too",
+   "encoder": "enc",
+   "action": "rotate",
+   "delta": 1,
+   "expect_midi": [
+    "cc ch1 cc13 127"
+   ],
+   "check_state": {
+    "pedal.page": "fx"
+   }
+  }
+ ]
+}

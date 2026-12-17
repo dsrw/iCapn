@@ -295,6 +295,27 @@ each list's choice, each knob's name and value), live; ▾ closes it.
 Which are open is kept per rig in the browser. A knob with no CC is a number
 on any gear (any range, always known); a blank CC makes one. Gear has no
 "Sends to": everything goes everywhere (FIRMWARE-CHANGES 42).
+**Built (2026-12-17): When chosen, and a toggle's own steps.** Steps belong
+to the value they give, not only to the press that gives it:
+- **An option's "When chosen"** steps (`do`): "+ When chosen" on its row (a
+  gear's list, or one of the Pedal's lists) opens a box of steps under it.
+  They run after its messages whenever anything chooses it: a step on any
+  control or rig event, a group; again when it's already chosen. Not when
+  the pedal only remembers it: the gear reporting its own change, power-on,
+  "Pick… without sending".
+- **"Turns on", one at a time:** a list's column, each option a toggle. It
+  writes When chosen steps, first in each option's: turn its own on, every
+  other option's off; its other steps stay. Taking a toggle out of the
+  column takes its turn steps out of every option.
+- **A toggle's "When it turns on" / "When it turns off"** (`do_on`,
+  `do_off`), under its messages (behind ⋯ when there are several; a Pedal
+  yes/no's behind its ⋯): after its CC and messages, however it's turned.
+- **A page's "When the pedal goes to it"** steps (the page's panel): a step
+  going there, the encoder, a group, the page tabs.
+- Steps that run steps can't loop (Blue's steps pick a list whose steps
+  pick Blue): the Problems list says where, and the rig won't go to the
+  pedal until one is taken out.
+
 - **Pedal settings** has:
   - the rig's hold time;
   - "The rig's own steps": When the pedal starts, When anything is touched,

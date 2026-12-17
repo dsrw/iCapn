@@ -70,6 +70,7 @@ proc count_refs(n: JsonNode, gear: JsonNode, into: var CountTable[string]) =
   ## Every mention of a gear's part: steps ({"gear": g, "part": p}), reads
   ## ({"on": g, "part": p} …), lights, a group's settings, `turns_on`, each
   ## counted as "g/p". A whole gear (a snapshot's) counts for every part.
+  if n == nil: return
   case n.kind
   of JObject:
     let p = n{"part"}.get_str("")
@@ -105,6 +106,9 @@ proc refs_outside(doc, ct: JsonNode): CountTable[string] =
           for o in li.options:
             let t = o{"turns_on"}
             if t != nil and gear{t{"gear"}.get_str} != nil: result.inc part_key(t["gear"].get_str, t{"part"}.get_str)
+            count_refs(o{"do"}, gear, result)               # its When chosen steps
+        for t in g.parts(Toggles):
+          for key in ["do_on", "do_off"]: count_refs(t{key}, gear, result)
     elif k == "controls":
       for c in v:
         if c != ct: count_refs(c, gear, result)
@@ -137,6 +141,7 @@ proc toggle_of(doc: JsonNode, g, p: string): JsonNode =
   if gd == nil or gd.is_memory: return nil
   let t = gd.find_in(Toggles, p)
   if t == nil or t{"start"}.get_bool(false): return nil
+  if t{"do_on"}.get_elems.len > 0 or t{"do_off"}.get_elems.len > 0: return nil  # steps: the program's
   t
 
 proc plain_on_off(doc: JsonNode, g, p: string): bool =

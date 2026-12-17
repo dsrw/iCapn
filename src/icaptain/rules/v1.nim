@@ -11,7 +11,7 @@
 
 import std/[json, tables, sets, sequtils]
 import ../models/palette
-import ./parts
+import ./[parts, loops]
 from ../models/config import default_palette
 
 export parts
@@ -27,6 +27,8 @@ type
     bindings: JsonNode
     pages: seq[string]             ## page ids, in order (none: one page)
     ctl: string                    ## the control being lowered ("" outside controls)
+    place: string                  ## where steps outside controls are (an option's, a toggle's),
+                                   ## for messages ("" : the document's)
     release_extra: seq[JsonNode]   ## release actions the control's press asked for
     hidden: int                    ## counter for states made per control
     palette: Palette               ## the rig's (or the default)
@@ -275,17 +277,18 @@ proc middle*(lo, hi: int): int = (lo + hi + 1) div 2
   ## Where the encoder starts on a knob the pedal doesn't know: 64 on 0..127.
 
 proc turn(l: Lowering, gid, pid: string, on: JsonNode): seq[JsonNode] =
-  ## Turn a toggle on or off: on gear, its binding sends its CC (with the
-  ## on/off value, if it has one) and its own messages, and remembers it
-  ## (`lower_gear`); the Pedal's is only remembered.
+  ## Turn a toggle on or off: its binding sends its CC (with the on/off
+  ## value, if it has one) and its own messages, runs its own steps, and
+  ## remembers it (`lower_gear`); the Pedal's, without steps, is only
+  ## remembered.
   let m = memory_name(gid, pid)
-  if l.gear[gid].is_memory: @[%*{"op": "set", "target": m, "value": on}]
+  if m notin l.bindings: @[%*{"op": "set", "target": m, "value": on}]
   else: @[%*{"op": "effect", "ref": m, "on": on}]
 
 proc toggle_part(l: Lowering, gid, pid: string): seq[JsonNode] =
   let m = memory_name(gid, pid)
   result.add %*{"op": "toggle", "target": m}
-  if not l.gear[gid].is_memory: result.add l.turn(gid, pid, %*{"get": m})
+  if m in l.bindings: result.add l.turn(gid, pid, %*{"get": m})
 
 proc list_state(gid, lid: string): string =
   if is_builtin_part(gid, lid): PageState else: memory_name(gid, lid)
@@ -331,6 +334,10 @@ proc option_steps(l: var Lowering, gid: string, list, o: JsonNode): seq[JsonNode
     if l.gear[tg].is_memory: fail("gear '" & gid & "': an option turns on the Pedal's yes/no; it turns gear on")
     result.add l.turn(tg, tp.part_id, %(x == o))
   result.add option_sends(g, list, o)
+  if o{"do"} != nil:
+    l.place = "gear '" & gid & "': option '" & o{"id"}.get_str & "' when chosen"
+    for x in l.lower_actions(o["do"]): result.add x
+    l.place = ""
 
 proc do_action(l: var Lowering, gid, aid: string, where: string, track_release: bool): seq[JsonNode] =
   let g = l.gear_of(gid, where)
@@ -393,7 +400,7 @@ proc clear_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
 
 proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
   let op = a{"op"}.get_str
-  let where = (if l.ctl != "": l.ctl else: "document") & ": " & op
+  let where = (if l.ctl != "": l.ctl elif l.place != "": l.place else: "document") & ": " & op
   if a{"target"} != nil:
     fail(where & ": memories set by `target` are gone: a memory is the Pedal's part (`gear`, `part`)")
   case op
@@ -599,10 +606,10 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
           var steps = new_jarray()
           if i + 1 < l.pages.len:
             steps.add %*{"op": "if", "cond": {"gt": [{"input": "rotate"}, 0]},
-                         "then": [{"op": "set", "target": PageState, "value": l.pages[i + 1]}]}
+                         "then": [{"op": "choose", "target": PageState, "value": l.pages[i + 1]}]}
           if i > 0:
             steps.add %*{"op": "if", "cond": {"lt": [{"input": "rotate"}, 0]},
-                         "then": [{"op": "set", "target": PageState, "value": l.pages[i - 1]}]}
+                         "then": [{"op": "choose", "target": PageState, "value": l.pages[i - 1]}]}
           cases[p] = steps
         on["rotate"] = %*[{"op": "match", "value": {"get": PageState}, "cases": cases}]
     of "midi":
@@ -784,7 +791,11 @@ proc lower_gear(l: var Lowering) =
       let start = t{"start"}
       if start != nil and start.kind != JBool: fail("gear '" & gid & "': " & t.part_id & " starts true or false")
       l.states.add %*{"id": m, "type": "bool", "default": start.get_bool(false)}
-      if memory: continue
+      if memory:
+        # the Pedal's yes or no sends nothing; with steps of its own, a binding runs them
+        if t{"do_on"}.get_elems.len > 0 or t{"do_off"}.get_elems.len > 0:
+          l.bindings[m] = %*{"on_value": 127, "off_value": 0, "state": m}
+        continue
       # A binding for every toggle of gear: turning it, however it's turned
       # (a step, a group, a snapshot recalled), sends its CC if it has one
       # and its own messages.
@@ -830,20 +841,44 @@ proc lower_gear(l: var Lowering) =
 
 proc lower_chosen(l: var Lowering) =
   ## Each list's chosen steps, once, with its memory: what choosing each
-  ## option does wherever it's chosen (a step, a group). Writes that only
-  ## remember (the gear reporting itself, `"send": false`, a snapshot) run
-  ## none of it.
+  ## option does wherever it's chosen (a step, a group): its messages, the
+  ## toggles it turns on and off, its own steps (`do`; the Pedal's lists'
+  ## and pages' too). Writes that only remember (the gear reporting itself,
+  ## `"send": false`, a snapshot) run none of it.
+  l.ctl = ""
   for gid, g in l.gear.pairs:
-    if gid == PedalId: continue
     for li in g.parts(Lists):
       var chosen = new_jobject()
       for o in li.options:
-        let xs = l.option_steps(gid, li, o)
+        var xs: seq[JsonNode]
+        if gid != PedalId: xs = l.option_steps(gid, li, o)
+        elif o{"do"} != nil:
+          l.place = (if li.is_builtin: "page '" else: "the Pedal's '" & li.part_id & "': option '") &
+                    o{"id"}.get_str & "' when chosen"
+          for x in l.lower_actions(o["do"]): xs.add x
+          l.place = ""
         if xs.len > 0: chosen[o["id"].get_str] = %xs
       if chosen.len == 0: continue
-      let m = memory_name(gid, li.part_id)
+      let m = list_state(gid, li.part_id)
       for st in l.states:
         if st["id"].get_str == m: st["chosen"] = chosen
+
+proc lower_toggle_steps(l: var Lowering) =
+  ## A toggle's own steps (`do_on` / `do_off`), after its messages: run
+  ## however it's turned, as its binding's code.
+  l.ctl = ""
+  for gid, g in l.gear.pairs:
+    for t in g.parts(Toggles):
+      let m = memory_name(gid, t.part_id)
+      if m notin l.bindings: continue
+      for (k, code) in [("do_on", "send_on"), ("do_off", "send_off")]:
+        if t{k}.get_elems.len == 0: continue
+        l.place = "gear '" & gid & "': '" & t.part_id & "' " & (if k == "do_on": "when it turns on" else: "when it turns off")
+        var xs = l.bindings[m]{code}
+        if xs == nil: xs = new_jarray()
+        for x in l.lower_actions(t[k]): xs.add x
+        l.bindings[m][code] = xs
+        l.place = ""
 
 proc chooses(n: JsonNode, into: var Table[string, HashSet[string]]) =
   ## Every `choose` in lowered steps: which options of which memory it can
@@ -982,7 +1017,8 @@ proc lower*(doc: JsonNode): JsonNode =
     if id in l.gear: fail("'" & id & "' is both gear and a group")
     l.groups[id] = g
   l.lower_gear()
-  l.lower_chosen()
+  let loop = find_loop(doc)
+  if loop.len > 0: fail(loop_text(doc, loop))
   for id, gr in l.groups:                  # no group sets what's only read (the battery, power)
     for pid, _ in gr{"sets"}{PedalId}.get_fields:
       if is_read_only_part(PedalId, pid): fail("group '" & id & "': the Pedal's '" & pid & "' is only read, never set")
@@ -994,6 +1030,8 @@ proc lower*(doc: JsonNode): JsonNode =
   if l.pages.len > 1:
     # the pedal starts on the first page
     l.states.add %*{"id": PageState, "type": "enum", "values": l.pages, "default": l.pages[0]}
+  l.lower_chosen()
+  l.lower_toggle_steps()
   # controls by slot (kind and index), in order; a slot is one control, or one per page
   var slots: seq[(string, seq[JsonNode])]
   for c in doc{"controls"}.get_elems:

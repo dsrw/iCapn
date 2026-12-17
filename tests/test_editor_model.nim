@@ -1314,3 +1314,76 @@ suite "MIDI learn: the list a rig carries (rules/learn_table)":
       let u = pedal_upload(parse_file(f))
       check u.error == ""
       check u.config.len <= 16 * 1024 - 12
+
+suite "When chosen steps, and a toggle's own steps":
+  proc drives(): JsonNode =
+    result = new_doc()
+    result["gear"]["thu"] = %*{"name": "TH-U", "channel": 1,
+      "toggles": [{"id": "ts", "name": "Tube Screamer", "cc": 20}, {"id": "muff", "name": "Big Muff", "cc": 21},
+                  {"id": "rot", "name": "Rotary", "cc": 22}],
+      "knobs": [{"id": "mix", "name": "Mix", "cc": 30}],
+      "lists": [{"id": "drive", "name": "Drive", "send": "pc", "options": [
+        {"id": "ts", "name": "TS", "value": 0}, {"id": "muff", "name": "Muff", "value": 1}, {"id": "none", "name": "None", "value": 2}]}]}
+
+  test "one at a time writes each option's steps: its own on, the others' off, the rest kept":
+    var d = drives()
+    let l = d.gear("thu").list_part("drive")
+    l["options"][1]["do"] = %*[{"op": "knob", "gear": "thu", "part": "mix", "value": 9}]
+    d.set_one_at_a_time("thu", "drive", 0, "thu/ts")
+    d.set_one_at_a_time("thu", "drive", 1, "thu/muff")
+    check l.one_at_a_time == @["thu/ts", "thu/muff", ""]
+    check l["options"][0]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true},
+                                     {"op": "turn", "gear": "thu", "part": "muff", "on": false}]
+    check l["options"][1]["do"] == %*[{"op": "turn", "gear": "thu", "part": "muff", "on": true},
+                                     {"op": "turn", "gear": "thu", "part": "ts", "on": false},
+                                     {"op": "knob", "gear": "thu", "part": "mix", "value": 9}]
+    check l["options"][2]["do"].len == 2                  # none: both off
+    d.set_one_at_a_time("thu", "drive", 1, "")           # muff out of it: its turns go everywhere
+    check l["options"][1]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": false},
+                                     {"op": "knob", "gear": "thu", "part": "mix", "value": 9}]
+    check l["options"][0]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true}]
+    d.set_one_at_a_time("thu", "drive", 0, "")
+    check l["options"][0]{"do"} == nil and l["options"][2]{"do"} == nil
+
+  test "a part's steps: kept sound when what they use goes, left out unfinished, checked for problems":
+    var d = drives()
+    let l = d.gear("thu").list_part("drive")
+    l["options"][0]["do"] = %*[{"op": "turn", "gear": "thu", "part": "rot", "on": true}, {"op": "toggle"}]
+    d.gear("thu").toggle_part("ts")["do_on"] = %*[{"op": "knob", "gear": "thu", "part": "mix", "value": 1}]
+    check d.part_lists.map_it(it[0]) == @["do:thu/drive/ts", "do_on:thu/ts"]
+    check d.problems.any_it("When TH-U: TS is chosen, step 2" in it.text)
+    let p = playable(d)
+    check p["gear"]["thu"]["lists"][0]["options"][0]["do"].len == 1
+    d.delete_part("thu", "rot")                          # the toggle goes: the step moves to another
+    check l["options"][0]["do"][0]["part"].get_str in ["ts", "muff"]
+
+  test "a loop of steps is a problem, and the rig doesn't upload":
+    var d = drives()
+    let l = d.gear("thu").list_part("drive")
+    l["options"][0]["do"] = %*[{"op": "turn", "gear": "thu", "part": "rot", "on": true}]
+    d.gear("thu").toggle_part("rot")["do_on"] = %*[{"op": "next", "gear": "thu", "part": "drive"}]
+    check d.problems.any_it(it.what == "loop" and "a loop" in it.text)
+    check pedal_upload(d).error != ""
+
+  test "a page's steps run going to it, the Pedal's lists' and yes/nos' too":
+    var d = drives()
+    let pid = d.add_page()
+    d.doc_steps("page:" & pid).add %*{"op": "turn", "gear": "thu", "part": "rot", "on": true}
+    d.stored_gear(PedalId)["toggles"] = %*[{"id": "armed", "name": "Armed",
+      "do_on": [{"op": "turn", "gear": "thu", "part": "muff", "on": true}]}]
+    let c = d.ensure_control(sw(1), "main")
+    c.steps.add %*{"op": "next", "gear": "pedal", "part": "page"}
+    d.ensure_control(sw(1), pid).steps.add %*{"op": "next", "gear": "pedal", "part": "page"}
+    let c2 = d.ensure_control(sw(2), "main")
+    c2.steps.add %*{"op": "toggle", "gear": "pedal", "part": "armed"}
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == ""
+    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.sent.map_it((it.number, it.value)) == @[(22, 127)]
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)    # back to main: nothing
+    check rt.sent.len == 1
+    rt.sent.set_len 0
+    rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)
+    check rt.sent.map_it((it.number, it.value)) == @[(21, 127)]

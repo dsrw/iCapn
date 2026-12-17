@@ -18,7 +18,7 @@
 
 import std/[json, strutils, sets, tables, sequtils]
 import ../../../src/icaptain/models/palette
-import ../../../src/icaptain/rules/parts
+import ../../../src/icaptain/rules/[parts, loops]
 from ../../../src/icaptain/models/config import default_palette
 from ../../../src/icaptain/rules/knob_edit import fit_name
 import known_gear
@@ -546,6 +546,53 @@ proc toggles_to_turn_on*(d: JsonNode, own: string): seq[(string, string)] =
     let g = d.gear(gid)
     if g == nil or g.is_memory: continue
     for t in g.toggles: result.add (gid & "/" & t.part_id, d.ref_text(gid, t.part_id))
+
+proc lead_turns(o: JsonNode): seq[JsonNode] =
+  ## An option's When chosen steps up to the first that isn't a fixed turn
+  ## on or off.
+  for a in o{"do"}.get_elems:
+    if a{"op"}.get_str != "turn" or a{"on"} == nil or a["on"].kind != JBool: break
+    result.add a
+
+proc one_at_a_time*(l: JsonNode): seq[string] =
+  ## Each option's toggle that it turns on, one at a time ("gear/part", ""
+  ## for none): the first toggle its When chosen steps open by turning on.
+  for o in l.options:
+    var pick = ""
+    for a in o.lead_turns:
+      if a["on"].get_bool:
+        pick = a{"gear"}.get_str & "/" & a{"part"}.get_str
+        break
+    result.add pick
+
+proc set_one_at_a_time*(d: JsonNode, gid, lid: string, n: int, pick: string) =
+  ## Option `n` turns `pick` on ("gear/part", "": nothing), and every
+  ## option's When chosen steps start by turning its own on and the others
+  ## off; turn steps for toggles no option picks any more go.
+  let l = d.gear(gid).list_part(lid)
+  var picks = l.one_at_a_time
+  let before = picks
+  picks[n] = pick
+  var now: seq[string]
+  for p in picks:
+    if p != "" and p notin now: now.add p
+  for k, o in l.options:
+    var rest = new_j_array()
+    let lead = o.lead_turns.len
+    for i, a in o{"do"}.get_elems:
+      let t = a{"gear"}.get_str & "/" & a{"part"}.get_str
+      if i < lead and (t in before or t in now): continue
+      rest.add a
+    var xs = new_j_array()
+    if picks[k] != "":
+      let s = picks[k].find('/')
+      xs.add %*{"op": "turn", "gear": picks[k][0 ..< s], "part": picks[k][s + 1 .. ^1], "on": true}
+    for t in now:
+      if t == picks[k]: continue
+      let s = t.find('/')
+      xs.add %*{"op": "turn", "gear": t[0 ..< s], "part": t[s + 1 .. ^1], "on": false}
+    for a in rest: xs.add a
+    if xs.len == 0: o.drop "do" else: o["do"] = xs
 
 # A gear action as one message the editor edits: CC (value), PC or note
 # (velocity), and "held": a release on letting go (CC 0, or note off).
@@ -1279,8 +1326,50 @@ proc doc_lists*(d: JsonNode): seq[(string, JsonNode)] =
   for k, h in d{"on_midi"}.get_elems:
     if h{"cases"}.get_elems.len > 0: result.add ("hears:" & $k, h["cases"][0].arr("do"))
 
+proc part_lists*(d: JsonNode): seq[(string, JsonNode)] =
+  ## Steps that giving a part a value runs (key, steps): an option's When
+  ## chosen ("do:<gear>/<list>/<option>"), a toggle's When it turns on or
+  ## off ("do_on:" / "do_off:<gear>/<toggle>"), a page's ("page:<id>").
+  for gid in d.gear_ids:
+    let g = d.gear(gid)
+    for l in g.parts(Lists):
+      if l.is_builtin: continue
+      for o in l.options:
+        if o{"do"} != nil: result.add ("do:" & gid & "/" & l.part_id & "/" & o{"id"}.get_str, o["do"])
+    for t in g.parts(Toggles):
+      for k in ["do_on", "do_off"]:
+        if t{k} != nil: result.add (k & ":" & gid & "/" & t.part_id, t[k])
+  for p in d{"pages"}.get_elems:
+    if p{"do"} != nil: result.add ("page:" & p{"id"}.get_str, p["do"])
+
+proc part_steps_at(d: JsonNode, root: string): (JsonNode, string) =
+  ## The object holding a part's steps, and its key (nil: no such part).
+  let colon = root.find(':')
+  let kind = root[0 ..< colon]
+  let path = root[colon + 1 .. ^1].split('/')
+  case kind
+  of "page":
+    for p in d{"pages"}.get_elems:
+      if p{"id"}.get_str == path[0]: return (p, "do")
+  of "do":
+    if path.len == 3:
+      let o = d.gear(path[0]).list_part(path[1]).option(path[2])
+      if o != nil: return (o, "do")
+  of "do_on", "do_off":
+    if path.len == 2:
+      let t = d.gear(path[0]).toggle_part(path[1])
+      if t != nil: return (t, kind)
+  else: discard
+  (nil, "")
+
+proc is_part_steps*(root: string): bool =
+  root.starts_with("do:") or root.starts_with("do_on:") or root.starts_with("do_off:") or root.starts_with("page:")
+
 proc doc_steps*(d: JsonNode, root: string): JsonNode =
   ## A document list by key (made if missing).
+  if root.is_part_steps:
+    let (o, key) = d.part_steps_at(root)
+    return (if o == nil: new_j_array() else: o.arr(key))
   if root.starts_with("timer:"):
     let t = d.timer(root[6 .. ^1])
     return (if t == nil: new_j_array() else: t.arr("do"))
@@ -1292,11 +1381,39 @@ proc doc_steps*(d: JsonNode, root: string): JsonNode =
   d.arr(root)
 
 proc read_doc_steps*(d: JsonNode, root: string): JsonNode =
+  if root.is_part_steps:
+    let (o, key) = d.part_steps_at(root)
+    return o{key}
   if root.starts_with("timer:"): return d.timer(root[6 .. ^1]){"do"}
   if root.starts_with("hears:"):
     let k = parse_int(root[6 .. ^1])
     return d{"on_midi"}{k}{"cases"}{0}{"do"}
   d{root}
+
+proc part_steps_words*(d: JsonNode, root: string): (string, string) =
+  ## Where a part's steps are, for problems: ("gear thu", "When Preset:
+  ## Clean is chosen").
+  let colon = root.find(':')
+  let kind = root[0 ..< colon]
+  let path = root[colon + 1 .. ^1].split('/')
+  if kind == "page":
+    let (p, _) = d.part_steps_at(root)
+    return ("page " & path[0], "When the pedal goes to " & p.name_of(path[0]))
+  let g = d.gear(path[0])
+  let what = "gear " & path[0]
+  let p = g.find_part(path[1])
+  let pname = if p == nil: path[1] else: d.ref_text(path[0], path[1])
+  case kind
+  of "do":
+    let o = (if p == nil: nil else: p.option(path[2]))
+    (what, "When " & pname & ": " & (if o == nil: path[2] else: o.name_of(path[2])) & " is chosen")
+  of "do_on": (what, "When " & pname & " turns on")
+  else: (what, "When " & pname & " turns off")
+
+proc tidy_part_steps*(d: JsonNode, root: string) =
+  ## A part's steps, all gone: not written down.
+  let (o, key) = d.part_steps_at(root)
+  if o != nil and o{key}.get_elems.len == 0: o.drop key
 
 proc add_hears*(d: JsonNode, event = "note"): int =
   ## When the pedal hears a message: any number, on any channel.
@@ -1867,7 +1984,7 @@ proc prune*(d: JsonNode) =
         else: drop.add pid
       for pid in drop: s.delete pid
     for id in gone: sets.delete id
-  for (_, xs) in d.doc_lists:
+  for (_, xs) in d.doc_lists & d.part_lists:
     for a in xs.get_elems: d.fix_step(a)
   for _, g in d{"gear"}.get_fields:
     for l in g.lists:
@@ -2097,6 +2214,10 @@ proc playable*(doc: JsonNode): JsonNode =
     if d{key} != nil:
       let keep = d.runnable(d[key])
       if keep.len == 0: d.drop key else: d[key] = keep
+  for (root, _) in doc.part_lists:                   # a part's own steps
+    let (o, key) = d.part_steps_at(root)
+    let keep = d.runnable(o[key])
+    if keep.len == 0: o.drop key else: o[key] = keep
   for t in d{"timers"}.get_elems:
     t["do"] = d.runnable(t{"do"})
     for k in ["name"]: t.drop k
@@ -2198,6 +2319,11 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
   d.step_problems(d{"power_changed"}, "power_changed", "When the power changes,", result)
   for t in d.timers:
     d.step_problems(t{"do"}, "timer " & t{"id"}.get_str, "Timer " & t.name_of("?") & ",", result)
+  for (root, xs) in d.part_lists:
+    let (what, words) = d.part_steps_words(root)
+    d.step_problems(xs, what, words & ",", result)
+  let loop = find_loop(d)
+  if loop.len > 0: result.add Problem(what: "loop", text: loop_text(d, loop))
   for h in d{"on_midi"}.get_elems:
     d.step_problems(h{"cases"}{0}{"do"}, "hears", hears_text(h) & ",", result)
   for c in d{"controls"}.get_elems:

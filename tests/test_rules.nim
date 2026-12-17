@@ -1876,3 +1876,95 @@ suite "chosen steps: what choosing an option does, stored once":
     check prog.w(t) == -1 and prog.w(t + 1) >= 0
     bytes[2 * (t + 1)] = 0xFF; bytes[2 * (t + 1) + 1] = 0x7F       # past the code
     check load(bytes).verify == "chosen code"
+
+suite "When chosen steps, and a toggle's own steps":
+  proc runtime_of(doc: JsonNode): (Runtime, Symbols) =
+    let (bytes, syms) = compile(lower(doc))
+    var buf = bytes
+    var rt = Runtime.init(load(buf))
+    check rt.prog.verify == ""
+    (rt, syms)
+
+  proc press(rt: var Runtime, i: int): seq[string] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    for m in rt.sent: result.add m.midi_str
+    rt.sent.set_len(0)
+
+  proc rig(): JsonNode =
+    %*{"icapn": 1, "gear": {
+         "fx": {"channel": 1, "follows": true, "toggles": [
+           {"id": "phaser", "name": "Phaser", "cc": 10}, {"id": "octave", "name": "Octave", "cc": 11},
+           {"id": "muff", "name": "Muff", "cc": 12, "send_on": [{"pc": 5}],
+            "do_on": [{"op": "turn", "gear": "fx", "part": "ts", "on": false}],
+            "do_off": [{"op": "knob", "gear": "fx", "part": "mix", "value": 3}]},
+           {"id": "ts", "name": "TS", "cc": 13}],
+           "knobs": [{"id": "mix", "cc": 20}]},
+         "amp": {"channel": 2, "follows": true, "lists": [{"id": "option", "send": "pc", "options": [
+           {"id": "clean", "value": 0, "do": [{"op": "turn", "gear": "fx", "part": "phaser", "on": false}]},
+           {"id": "lead", "value": 1, "do": [{"op": "turn", "gear": "fx", "part": "phaser", "on": true},
+                                             {"op": "knob", "gear": "fx", "part": "mix", "value": 80}]}]}]},
+         "pedal": {"lists": [{"id": "colr", "name": "Colour", "options": [
+           {"id": "clear"}, {"id": "blue", "do": [{"op": "turn", "gear": "fx", "part": "octave", "on": true}]}]}],
+                   "toggles": [{"id": "armed", "do_on": [{"op": "turn", "gear": "fx", "part": "octave", "on": false}]}]}},
+       "groups": {"solo": {"sets": {"amp": {"option": "lead"}, "pedal": {"colr": "blue"}}}},
+       "pages": [{"id": "main"}, {"id": "fx", "do": [{"op": "turn", "gear": "fx", "part": "ts", "on": true}]}],
+       "controls": [
+         {"kind": "switch", "index": 1, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}]}},
+         {"kind": "switch", "index": 2, "on": {"press": [{"op": "apply", "group": "solo"}]}},
+         {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "fx", "part": "muff"}]}},
+         {"kind": "switch", "index": 4, "on": {"press": [{"op": "turn", "gear": "pedal", "part": "armed", "on": true}]}},
+         {"kind": "switch", "index": 5, "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]}},
+         {"kind": "switch", "index": 6, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead", "send": false}]}},
+         {"kind": "encoder", "turn": "page"}]}
+
+  test "an option's steps run after its messages, when a step or a group chooses it, again and again":
+    var (rt, _) = runtime_of(rig())
+    check rt.press(1) == @["pc ch2 prog1", "cc ch1 cc10 127", "cc ch1 cc20 80"]
+    check rt.press(1) == @["pc ch2 prog1", "cc ch1 cc10 127", "cc ch1 cc20 80"]
+    check rt.press(2) == @["pc ch2 prog1", "cc ch1 cc10 127", "cc ch1 cc20 80", "cc ch1 cc11 127"]  # the Pedal's list too
+
+  test "nothing runs when it's only remembered: the gear's report, send false, the start":
+    var (rt, syms) = runtime_of(rig())
+    rt.power_on()
+    check rt.sent.len == 0
+    rt.inbound(IE_PC, 2, 1, 0)
+    check rt.sent.len == 0 and rt.state_str(syms, syms.states.find("amp.option")) == "lead"
+    check rt.press(6).len == 0
+
+  test "a toggle's own steps run after its messages, however it's turned":
+    var (rt, _) = runtime_of(rig())
+    check rt.press(3) == @["cc ch1 cc12 127", "pc ch1 prog5", "cc ch1 cc13 0"]
+    check rt.press(3) == @["cc ch1 cc12 0", "cc ch1 cc20 3"]
+    check rt.press(4) == @["cc ch1 cc11 0"]                 # the Pedal's yes or no
+    rt.inbound(IE_CC, 1, 12, 127)                           # reported: remembered only
+    check rt.sent.len == 0
+
+  test "going to a page runs its steps: a step, the encoder, the editor's tab":
+    var (rt, _) = runtime_of(rig())
+    check rt.press(5) == @["cc ch1 cc13 127"]
+    check rt.press(5).len == 0                              # back to main: nothing
+    rt.encoder_event(rt.control_at(CK_ENCODER, 0), EV_ROTATE, 1)
+    check rt.sent.len == 1
+    rt.sent.set_len(0)
+    check rt.set_page(1) and rt.sent.len == 0               # already there: nothing
+    check rt.set_page(0) and rt.set_page(1) and rt.sent.len == 1
+
+  test "steps that choose in a loop are refused, saying where":
+    var d = rig()
+    d["gear"]["pedal"]["lists"][0]["options"][1]["do"].add %*{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}
+    d["gear"]["amp"]["lists"][0]["options"][1]["do"].add %*{"op": "apply", "group": "solo"}
+    try:
+      discard lower(d)
+      check false
+    except LowerError as e:
+      check "a loop" in e.msg and "lead" in e.msg
+    # a toggle turning itself on again
+    d = rig()
+    d["gear"]["fx"]["toggles"][0]["do_on"] = %*[{"op": "if", "cond": true, "then": [{"op": "toggle", "gear": "fx", "part": "phaser"}]}]
+    expect LowerError: discard lower(d)
+    # steps after a delay aren't a loop: they run later, on their own
+    d = rig()
+    d["timers"] = %*[{"id": "t", "ms": 100, "do": [{"op": "turn", "gear": "fx", "part": "phaser", "on": true}]}]
+    d["gear"]["fx"]["toggles"][0]["do_on"] = %*[{"op": "start", "timer": "t"}]
+    discard lower(d)

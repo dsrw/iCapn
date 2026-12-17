@@ -69,6 +69,7 @@ proc page_options*(doc: JsonNode): JsonNode =
     if p.kind == JObject and p{"id"} != nil:
       var o = %*{"id": p["id"]}
       if p{"name"} != nil: o["name"] = p["name"]
+      if p{"do"} != nil: o["do"] = p["do"]          # what going to it does (the same node)
       result.add o
 
 proc pedal_gear*(doc: JsonNode): JsonNode =
