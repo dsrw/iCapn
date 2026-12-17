@@ -333,7 +333,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       AC_DO_CHARGE_ON)
   of AC_RIG_NEW:
     self.ask_confirm("Start a new rig?",
-      "The factory rig (" & clovis_comet().system.name & ") takes this one's place: " &
+      "The factory rig (" & FACTORY_RIG_NAME & ") takes this one's place: " &
       (if self.saved_slots > 0: "Save rig first to keep it. " else: "") &
       "This pedal's own settings stay.", AC_DO_NEW_RIG)
   of AC_RIG_SAVE:

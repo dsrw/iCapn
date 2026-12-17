@@ -113,7 +113,8 @@ needs it.
   ESP32-S3" in INFO.
 - **Gear mode and the editor:** on the Pico no editor can reach the pedal in
   gear mode (its one USB port is the host). Here BLE still can.
-- **Firmware updates over SysEx** (`SYSEX-DFU.md`'s protocol, target 4) go into
+- **Firmware updates over SysEx** (`SYSEX-DFU.md`'s protocol, target 6; 4
+  before protocol 11) go into
   the OTA slot not running, through ESP-IDF's OTA (`esp32/main/icap_esp_ota.c`,
   `src/icaptain/dfu/receive_esp32.nim`, which has the same calls as the Pico's
   `receive.nim`, so `io_core` drives both alike). The image is the app alone
@@ -283,6 +284,7 @@ None needs hardware.
 | Gear mode (USB host) | written | not on hardware |
 | Editor connects (foreign firmware, no mirror, no Wireless ID for BLE) | yes | QEMU test, `test_connect_editor`, the editor selftests |
 | Firmware updates over SysEx (OTA, trial, rollback) | yes, but the editor doesn't send ESP32-S3 images yet | QEMU: refused images, an update booted on trial and confirmed, kept across a restart |
+| Saved rigs (Rig > Save rig, Load rig) | no: none kept (`rigs_slots` 0; INFO says so, and Rig has neither) | `test_all` (the Pico's) |
 | Display | no (pins reserved) | |
 
 ## First test on hardware

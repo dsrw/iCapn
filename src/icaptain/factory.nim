@@ -12,6 +12,8 @@ import ./models/[config, controls, palette, midi]
 import ./core
 import ./rig
 
+const FACTORY_RIG_NAME* = "Clovis"   ## its name (New rig's question says it)
+
 proc clovis_palette(): Palette =
   ## The user's REAL Clovis page-0 colours (from the MAX host-palette JSON):
   ## the orange/blue selector and each effect's colour. Its effect-off
@@ -33,7 +35,7 @@ proc clovis_comet*(): Config =
   ## The user's live rig (SPEC §3c): top CC1-5 / bottom CC20-24 on ch1, the
   ## user's REAL page-0 palette, with each switch's on/off colors pointing at it.
   result = default_config(10)
-  result.system.name = "Clovis"
+  result.system.name = FACTORY_RIG_NAME
   result.system.boot_message = @[cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)]
   result.palette = clovis_palette()
   result.system.unlit_level = 1        # the faint effect-off tell-tales
