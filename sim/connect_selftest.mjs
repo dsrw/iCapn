@@ -202,7 +202,7 @@ async function scenario(engine) {
   // PAGE (protocol 8; the editor's page tabs, which editor_connect_selftest
   // runs on a rig with pages): this rig has one page, so nowhere to go.
   check('PAGE: a rig with one page refuses it (NAK 8)', await pedal.link.setPage(1).then(() => false, (e) => e.code === 8));
-  check('...on protocol 9', pedal.info.protocol === 9, String(pedal.info.protocol));
+  check('...on protocol 10', pedal.info.protocol === 10, String(pedal.info.protocol));
 
   // DO (protocol 9; the editor's Play: a click on a group or on gear): as a
   // step would, its MIDI and its lights (switch 2 is lit in the chorus).
@@ -223,6 +223,20 @@ async function scenario(engine) {
         JSON.stringify(did) + ' ' + pedal.getLeds()[1]);
   check('DO: what the pedal hasn\'t got: NAK 8', await pedal.link.applyGroup('solo').then(() => false, (e) => e.code === 8) &&
         await pedal.link.toggleGear('amp.option').then(() => false, (e) => e.code === 8));
+
+  // The editor's hold button (protocol 10): what holding the push does, at
+  // once (no hold's second); the stream says whether the screen is home.
+  check('the stream says its screen is home', pedal.home === true);
+  events.length = 0;
+  let held = Date.now();
+  pedal.encoderHold();
+  const toSetup = await until(() => pedal.home === false, 3000), msSetup = Date.now() - held;
+  check(`the hold, at once: setup, not home (${msSetup} ms)`, toSetup && msSetup < 800 &&
+        events.some((e) => e.type === 'screen' && !e.home && e.value === 1), JSON.stringify(events.filter((e) => e.type !== 'led')));
+  held = Date.now();
+  pedal.encoderHold();
+  const backHome = await until(() => pedal.home === true, 3000), msHome = Date.now() - held;
+  check(`...and again: back home (${msHome} ms)`, backHome && msHome < 800 && events.some((e) => e.type === 'screen' && e.home));
 
   // An edit in the pedal's menus (driven from here: hold the encoder for
   // setup, then into the controls and change a setting): the pedal's is newer.

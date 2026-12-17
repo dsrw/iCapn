@@ -1,6 +1,6 @@
 // A real pedal for the editor (PEDAL-CONNECT.md): the same surface the editor
 // drives the simulator through (main.nim's JsSim: switchDown/Up, encoderTurn,
-// encoderDown/Up, setExpression, takeMidi, sendMidi, upload, link, onLeds,
+// encoderDown/Up/Hold, setExpression, takeMidi, sendMidi, upload, link, onLeds,
 // stop), over the pedal's SysEx protocol (SYSEX.md; the client is
 // sim/pedal-link.mjs, which sim.bundle.js puts on the page as `IcapLink`).
 // The transport is Web MIDI (Chrome, Edge); another (the iOS app's MIDI) can
@@ -163,6 +163,7 @@
       this.useMirror = options.mirror ?? true;   // its screen, live, when it can be (MIRROR.md)
       this.hasScreen = false;
       this.backlight = 100;
+      this.home = true;            // its screen is home (EVENT 13; not yet said: home)
       this.mirror = null;
       this._image = null;
       this._canvas = '';
@@ -216,6 +217,7 @@
         release(i) { return self._call((l) => l.release(i)); },
         turn(n) { return self._call((l) => l.turn(n)); },
         push(d) { return self._call((l) => l.push(d)); },
+        hold() { return self._call((l) => l.hold()); },
         move(j, f) { return self._call((l) => l.move(j, f)); },
         upload(items) { return self.upload(items); },
       };
@@ -228,6 +230,8 @@
     switchUp(i) { this._input((l) => l.release(i)); }
     encoderDown() { this._input((l) => l.push(true)); }
     encoderUp() { this._input((l) => l.push(false)); }
+    // What holding the push does, at once (an older pedal refuses it: let be).
+    encoderHold() { this._input((l) => l.hold().catch((e) => { if (!(e instanceof this.L.PedalError)) throw e; })); }
     encoderTurn(dir = 1, steps = 1) { this._input((l) => l.turn(dir > 0 ? steps : -steps)); }
     setExpression(j, f) { this._input((l) => l.move(j, f)); }
     // MIDI the pedal sent (any port) since the last call, as bytes.
@@ -675,6 +679,9 @@
           break;
         case 'config':
           if (this.info && e.rig) { this.info.rig.fingerprint = e.fingerprint; this.info.rig.edited = true; }
+          break;
+        case 'screen':
+          this.home = e.home;
           break;
         case 'backlight':
           this.backlight = e.value;

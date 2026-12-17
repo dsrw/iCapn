@@ -241,6 +241,17 @@ async function scenario(engine, base) {
     check('...its screen here dims with its backlight', await until(`/brightness/.test(document.getElementById('screen').style.filter)`),
           await ev(`document.getElementById('screen').style.filter + ' ' + __editorPedal.backlight`));
 
+    // The hold button under its screen, over the cable: setup at once from
+    // home (a gear), then back (an arrow), as the pedal's stream says.
+    const holdBtn = `document.querySelector('.sim .enc [data-hold]')`;
+    const pressHold = `(${holdBtn}.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })),
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })), 1)`;
+    check('its hold button: Settings, at home', (await ev(`${holdBtn}.title`)) === 'Settings' && await ev(`__editorPedal.home === true`));
+    await ev(pressHold);
+    check('...pressed: the pedal in setup, the button says Back', await until(`${holdBtn}.title === 'Back' && __editorPedal.home === false`, 4000));
+    await ev(pressHold);
+    check('...pressed again: home, Settings again', await until(`${holdBtn}.title === 'Settings' && __editorPedal.home === true`, 4000));
+
     // An edit in the pedal's own menus comes back.
     await sleep(400);
     const nUndo = await ev(`document.querySelectorAll('.notice').length`);

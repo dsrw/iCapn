@@ -483,19 +483,25 @@ proc hold_percent*(self: Ui, now_ms: uint32): int =
 proc hold_ring_visible*(self: Ui, now_ms: uint32): bool =
   self.hold_active and (now_ms - self.hold_start_ms) >= uint32(HOLD_SHOW_DELAY)
 
-proc poll_hold*(self: var Ui, cfg: var Config, now_ms: uint32): bool =
-  ## Call each loop. Returns true when a hold fired (so the caller can suppress
-  ## the click that would otherwise follow the release).
-  if not self.hold_active: return false
-  if (now_ms - self.hold_start_ms) < self.hold_dur_ms: return false
+proc fire_hold*(self: var Ui, cfg: var Config) =
+  ## What holding the push does, done now: the keyboard or a confirm cancels;
+  ## a value being changed stops changing (as it is); home enters setup;
+  ## anywhere else goes back. (A hold that ran its time, and the editor's
+  ## button for it: SysEx INPUT 5, `IN_ENC_HOLD`.)
   self.hold_active = false
-  # Fire: keyboard/confirm cancel; value-edit cancels; main enters setup; else back.
   case self.screen
   of SC_KEYBOARD, SC_CONFIRM: self.pop()
   of SC_MAIN: self.stack.add NavEntry(screen: SC_SETUP, sel: 0)
   else:
     if self.editing: self.finish_edit(cfg)
     else: self.pop()
+
+proc poll_hold*(self: var Ui, cfg: var Config, now_ms: uint32): bool =
+  ## Call each loop. Returns true when a hold fired (so the caller can suppress
+  ## the click that would otherwise follow the release).
+  if not self.hold_active: return false
+  if (now_ms - self.hold_start_ms) < self.hold_dur_ms: return false
+  self.fire_hold(cfg)
   true
 
 # --- main-screen event log scroll ("Encoder: scroll log") -----------------

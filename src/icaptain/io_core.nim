@@ -467,7 +467,7 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
       self.sub_heard = now
     ack(sq, 0)
   of CMD_INPUT:
-    if b.len < 4 or b[0] notin INPUT_SWITCH .. INPUT_JACK: return nak(sq, SE_FRAME)
+    if b.len < 4 or b[0] notin INPUT_SWITCH .. INPUT_HOLD: return nak(sq, SE_FRAME)
     let index = int(b[1])
     case b[0]
     of INPUT_SWITCH:
@@ -931,9 +931,9 @@ proc plays_home(self: IoApp): bool =
   not self.remote.editing and self.remote.show != SHOW_LEARN and
     (self.ui.screen == SC_MAIN or self.remote.show != SHOW_RELEASE)
 
-proc take_drive(self: var IoApp) =
+proc take_drive(self: var IoApp, now: uint32): bool =
   ## The next input the editor sent (one a pass, so a press and its release
-  ## never meet in one pass).
+  ## never meet in one pass). True if it went straight to core1.
   if self.drive_queue.len == 0: return
   let d = self.drive_queue[0]
   self.drive_queue.delete(0)
@@ -941,6 +941,9 @@ proc take_drive(self: var IoApp) =
   of INPUT_SWITCH: self.drive_sw[d[1]] = d[2] != 0
   of INPUT_TURN: self.drive_turn += d[2] - TurnBias
   of INPUT_PUSH: self.drive_push = d[2] != 0
+  of INPUT_HOLD:                                  # core1's: what a hold does, at once
+    self.forward(now, IN_ENC_HOLD)
+    result = true
   else:
     self.drive_jack[d[1]] = clamp(d[2], 0, 127)
     self.drive_jack_hw[d[1]] = self.hal.read_adc(d[1])
@@ -1027,7 +1030,7 @@ proc tick*(self: var IoApp): bool =
   # Switches, the hardware's and the editor's: MIDI on the main screen when
   # playing (a release goes wherever its press went); every edge also goes to
   # core1 and the stream.
-  self.take_drive()
+  if self.take_drive(now): sent = true
   # Editing knobs belongs to the home screen: setup (or the editor's editing
   # mode) ends it, so it doesn't run on unseen.
   if self.rules_on and self.rules.knob_editing and not self.plays_home:
@@ -1190,6 +1193,7 @@ proc tick*(self: var IoApp): bool =
       self.stream.set_knob_edit(self.rules.edit_sw, self.rules.rt.edit_knob)
     else: self.stream.set_knob_edit(-1, -1)
     self.stream.set_backlight(display_backlight(self.engine.brightness))
+    self.stream.set_home(self.ui.screen == SC_MAIN)
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   if self.mirror_test.on: self.mirror_test.pump(self.hal, now)   # (last: only what fits)

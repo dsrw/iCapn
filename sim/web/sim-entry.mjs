@@ -167,6 +167,8 @@ const simClass = (Engine, engineOptions) => class extends Engine {
   tapSwitch(i) { this.switchDown(i); this.switchUp(i); }
   tapEncoder() { this.encoderDown(); this.encoderUp(); }
   encoderPush(down) { if (down) this.encoderDown(); else this.encoderUp(); }
+  // What holding the push does, at once (SysEx INPUT 5, as an editor sends it).
+  encoderHold() { return this.link.hold().catch((e) => this.onError?.(e)); }
   emuUs() { return this.clock.nanos / 1000; }
 
   // Since the last call: emulated/wall speed and the share of wall time spent

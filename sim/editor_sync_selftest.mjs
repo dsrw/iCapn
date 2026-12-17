@@ -193,15 +193,19 @@ async function bothAtOnce(b, { who, P, link, which }) {
   else check(`${who}: nothing sent back to it (no echo)`, await ev(`(window.__simUploads || 0) === 0`), String(await ev(`window.__simUploads`)));
   check(`${who}: both sides the same rig`, await agree(ev, link, which));
 
-  // 2. (The simulator.) Into the value again, from home (its ⌂ here); meanwhile
+  // 2. (The simulator.) Into the value again, from home (its hold button here); meanwhile
   // the editor changes another setting (the home screen's switches): it waits
   // for the menus, then both.
   if (which === 'sim') {
     for (let k = 0; k < 3; k++) { await ev(`${P}.encoderDown(); setTimeout(() => ${P}.encoderUp(), 1800); 1`); await sleep(2300); }
     await ev(`__t.click('.sechead .btn', 'Settings')`);
     await sleep(800);
-    await ev(`document.querySelector('[data-home]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); 1`);
-    await ev(`window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1`);
+    // (Back with the screen's hold button till it offers Settings: home.)
+    for (let k = 0; k < 6 && (await ev(`document.querySelector('[data-hold]').title`)) !== 'Settings'; k++) {
+      await ev(`document.querySelector('[data-hold]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); 1`);
+      await ev(`window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1`);
+      await sleep(500);
+    }
     await sleep(800);
     const sw0 = await ev(`__t.doc().display?.switches ?? true`);
     const nUp2 = await ev(`(window.__simUploads || 0)`);

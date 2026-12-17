@@ -251,6 +251,7 @@ proc on_input(self: var UiApp, ev: InputEvent) =
     of IN_ENC_UP:
       if not editing: send_command CMD_ENCODER_PUSH   # its push control, as at home
       self.enc_pushed = false
+    of IN_ENC_HOLD: discard                     # a hold never leads anywhere here
     return
   case ev.kind
   of IN_SWITCH:
@@ -309,6 +310,11 @@ proc on_input(self: var UiApp, ev: InputEvent) =
       else:
         if not ring_shown: self.ui.click(cfg)
     self.enc_pushed = false
+  of IN_ENC_HOLD:
+    # An editor's button: what a hold does, at once (no ring, no wait). A
+    # press under way then lets go without a click, as after a hold.
+    self.ui.fire_hold(cfg)
+    self.hold_fired = true
 
 proc led_preview(self: UiApp): UiState =
   ## What the footswitch LEDs should show. In setup they're dark, except the

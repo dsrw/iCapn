@@ -42,6 +42,8 @@ const
   HandIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg>"""   ## the hand (Play): a pointing hand, as the pointer it makes
   RedoIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>"""
   TurnDownIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5.0 12.5A7 7 0 1 0 10.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.4 10.1L5.2 7.3L9.7 2.2Z" fill="currentColor"/></svg>"""   ## ↺: knob editing's arrow that turns the value down, drawn as the pedal's
+  SETTINGS_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19.2 10.2L21.9 10.5L21.9 13.5L19.2 13.8L18.3 15.8L20 17.9L17.9 20L15.8 18.3L13.8 19.2L13.5 21.9L10.5 21.9L10.2 19.2L8.2 18.3L6.1 20L4 17.9L5.7 15.8L4.8 13.8L2.1 13.5L2.1 10.5L4.8 10.2L5.7 8.2L4 6.1L6.1 4L8.2 5.7L10.2 4.8L10.5 2.1L13.5 2.1L13.8 4.8L15.8 5.7L17.9 4L20 6.1L18.3 8.2Z"/><circle cx="12" cy="12" r="3"/></svg>"""   ## the pedal's setup: a gear
+  BACK_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18l-6-6 6-6"/><path d="M5 12h14"/></svg>"""   ## ...and back out of it
   TurnUpIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M19.0 12.5A7 7 0 1 1 13.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.6 10.1L18.8 7.3L14.3 2.2Z" fill="currentColor"/></svg>"""     ## ↻: ... and up
 
 proc storage_get(key: cstring): cstring {.importjs: "((k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } })(#)".}
@@ -133,6 +135,8 @@ proc switch_down(s: JsSim, i: int) {.importjs: "#.switchDown(#)".}
 proc switch_up(s: JsSim, i: int) {.importjs: "#.switchUp(#)".}
 proc encoder_down(s: JsSim) {.importjs: "#.encoderDown()".}
 proc encoder_up(s: JsSim) {.importjs: "#.encoderUp()".}
+proc encoder_hold(s: JsSim) {.importjs: "#.encoderHold()".}
+  ## What holding the push does, at once (SysEx INPUT 5): home, setup; elsewhere, back.
 proc encoder_turn(s: JsSim, dir, steps: int) {.importjs: "#.encoderTurn(#, #)".}
 proc set_expression(s: JsSim, j: int, f: float) {.importjs: "#.setExpression(#, #)".}
 proc lcd_dirty(s: JsSim): bool {.importjs: "#.lcd.dirty".}
@@ -181,6 +185,8 @@ proc pedal_rig_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify((p.info
 proc pedal_board_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.board || {}))(#)".}
 proc pedal_leds(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
 proc has_mirror(p: JsSim): bool {.importjs: "!!#.hasScreen".}
+proc pedal_home_of(p: JsSim): bool {.importjs: "(#.home !== false)".}
+  ## A real pedal's screen is home, as its stream last said (not yet said: home).
   ## A pedal whose screen the editor shows live (its mirror: MIRROR.md).
 proc attach_screen(p: JsSim, img: JsImage, id: cstring) {.importjs: "#.attachScreen(#, #)".}
 proc read_rig(p: JsSim, done: proc (config, program: seq[int], ok: bool)) {.
@@ -261,6 +267,7 @@ var
   exp_pos: array[Pedals, int]
   toe_down: array[Pedals, bool]
   push_down = false
+  pedal_home = true               ## the pedal's screen is home (its stream says; till then, home)
   g_on: Table[string, bool]       ## what the pedal last sent, per part: "gear.part"
   g_opt: Table[string, string]
   g_knob: Table[string, int]
@@ -647,6 +654,8 @@ proc pedal_event(kind: cstring, index, value: int) =
     let ids = doc.page_ids
     if index < 0 or index >= ids.len or ids.len < 2 or page == ids[index]: return
     page = ids[index]
+  of "screen":                    # home, or not: the hold button's setup or back
+    pedal_home = value == 0
   of "config":                    # the simulator's menus changed the rig: as a real pedal's
     if (value and 1) == 0 or sim_live == nil or sim != sim_live.to: return
     sim_live.moved = true
@@ -669,6 +678,7 @@ proc restart_sim() =
   page_going = ""
   if pedal != nil:                # a real pedal stands in: never the emulator meanwhile
     sim = pedal                   # (on its own page: its stream says which)
+    pedal_home = pedal.pedal_home_of
     let cols = pedal.pedal_leds
     for i in 0 ..< min(Switches, cols.len): leds[i] = $cols[i]
     if pedal.has_mirror:          # its screen, live, where the simulator's was
@@ -680,6 +690,7 @@ proc restart_sim() =
     return
   page = if doc.paged: doc.page_ids[0] else: ""
   pedal_page = -1
+  pedal_home = true               # (a fresh one boots home)
   if up.error != "" or not have_sim(): return
   if not sim_loaded():
     if not sim_loading:
@@ -1057,10 +1068,11 @@ proc screen_scrolled(dy: float) =
   if abs(scroll_acc) >= ScrollDetentPx: scroll_acc = 0   # (past the cap: dropped)
   if steps != 0: sim.encoder_turn(if steps > 0: 1 else: -1, abs(steps))
 
-proc sim_home() =
-  ## The pedal's screen home (out of its menus).
+proc sim_hold() =
+  ## What holding the encoder's push does, at once (no ring, no wait): home,
+  ## it opens setup; elsewhere it goes back.
   if sim == nil: return
-  sim.link_release()                             # (a release goes home)
+  sim.encoder_hold()
 
 proc toe(j: int, down: bool) =
   if sim == nil or toe_down[j - 1] == down: return
@@ -2385,7 +2397,8 @@ proc sim_strip(): VNode =
         canvas(id = "screen", width = "240", height = "240",
                title = "The pedal's screen: scroll to turn, click to push, hold for setup")
       tdiv(class = "enc"):
-        button(title = "Home", `data-home` = "1"): text "⌂"
+        button(title = (if pedal_home: "Settings" else: "Back"), `data-hold` = "1"):
+          verbatim(if pedal_home: SETTINGS_ICON else: BACK_ICON)
         button(title = "Turn left", `data-turn` = "-1"): text "↺"
         button(title = "Push (hold for setup)", `data-push` = "1"): text "●"
         button(title = "Turn right", `data-turn` = "1"): text "↻"
@@ -4783,7 +4796,7 @@ proc start() =
     let toe_j = ev.closest_data("[data-toe]", "toe")
     if toe_j != "": toe(parse_int($toe_j), true)
     if ev.closest_data("[data-push]", "push") != "" or ev.inside("#screen"): push(true)
-    if ev.closest_data("[data-home]", "home") != "": sim_home()
+    if ev.closest_data("[data-hold]", "hold") != "": sim_hold()
     let dir = ev.closest_data("[data-turn]", "turn")
     if dir != "": turn(parse_int($dir)))
   listen("pointerup", proc (ev: Event) =

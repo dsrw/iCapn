@@ -200,7 +200,8 @@ suite "connecting the editor (core0)":
     app.engine.config.switches[0].feedback_mode = FB_AUTO   # its light follows it
     let r = app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     check r.reply_of.cmd == CMD_ACK
-    check r.events.len == 10 + 2 + 1 + 1           # the LEDs, the jacks, the page and the backlight as they are
+    check r.events.len == 10 + 2 + 1 + 1 + 1       # the LEDs, the jacks, the page, the backlight and the screen as they are
+    check StreamEvent(kind: EV_SCREEN, value: 0) in r.events   # home
     var ev = app.pass()
     check ev.len == 0                              # then only what changes
     app.hal.sw_down[0] = true
@@ -568,6 +569,55 @@ suite "an editor's screen on the pedal (core1)":
     check app.send(connect_frame(CMD_SHOW, @[SHOW_RELEASE, RELEASE_STAY, 0])).reply_of.cmd == CMD_ACK
     app.both(ui)
     check ui.ui.screen == SC_DISPLAY and not ui.ui.locked
+
+  test "INPUT 5 does what a hold does, at once; the stream says whether it's home":
+    proc seen(app: var IoApp, ui: var UiApp): seq[StreamEvent] =
+      app.later(25)
+      discard app.tick()
+      result.add app.out_frames().events
+      discard ui.tick(app.hal.ticks_ms)
+      for _ in 0 ..< 2:
+        app.later(25)
+        discard app.tick()
+        result.add app.out_frames().events
+    let r = app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
+    check StreamEvent(kind: EV_SCREEN, value: 0) in r.events
+    check app.send(connect_frame(CMD_INPUT, input(INPUT_HOLD, 0, 0))).reply_of.cmd == CMD_ACK
+    var ev = app.seen(ui)
+    check ui.ui.screen == SC_SETUP and not ui.ui.hold_active   # at once: no ring
+    check StreamEvent(kind: EV_SCREEN, value: 1) in ev
+    ui.ui.push(SC_SYSTEM)
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_HOLD, 0, 0)))
+    ev = app.seen(ui)
+    check ui.ui.screen == SC_SETUP and ev.len == 0             # back; still not home: no news
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_HOLD, 0, 0)))
+    ev = app.seen(ui)
+    check ui.ui.screen == SC_MAIN
+    check StreamEvent(kind: EV_SCREEN, value: 0) in ev
+    # Pressed, then the button, then let go: no click after it (as after a hold).
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 1)))
+    discard app.seen(ui)
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_HOLD, 0, 0)))
+    discard app.seen(ui)
+    check ui.ui.screen == SC_SETUP
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
+    discard app.seen(ui)
+    check ui.ui.screen == SC_SETUP and ui.ui.sel == 0          # not into Controls
+    # Locked (SHOW), or editing (MODE): a hold never leads anywhere.
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_SYSTEM, 0, 0])).reply_of.cmd == CMD_ACK
+    discard app.seen(ui)
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_HOLD, 0, 0)))
+    discard app.seen(ui)
+    check ui.ui.screen == SC_SYSTEM
+    check app.send(connect_frame(CMD_SHOW, @[SHOW_RELEASE, 0, 0])).reply_of.cmd == CMD_ACK
+    discard app.send(connect_frame(CMD_MODE, @[MODE_EDITING]))
+    discard app.seen(ui)
+    check ui.ui.screen == SC_MAIN
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_HOLD, 0, 0)))
+    discard app.seen(ui)
+    check ui.ui.screen == SC_MAIN
+    discard app.send(connect_frame(CMD_MODE, @[MODE_PLAYING]))
+    check app.send(connect_frame(CMD_INPUT, input(6, 0, 0))).reply_of.cmd == CMD_NAK   # no such kind
 
   test "locked while playing: the switches play, the encoder does its job, setup stays shut":
     check app.send(connect_frame(CMD_SHOW, @[SHOW_HOME, 0, 0])).reply_of.cmd == CMD_ACK

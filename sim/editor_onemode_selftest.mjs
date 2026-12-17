@@ -199,6 +199,39 @@ async function scenario(engine, base) {
     await pedalPress(4);
     check('...and does once they\'re gone', (await ev(`__t.sel()`)).includes('Footswitch 4'), await ev(`__t.sel()`));
 
+    // The button under the screen where ⌂ was: what holding the push does, at
+    // once (no ring, no second's wait): at home it opens setup (a gear), else
+    // it goes back (an arrow); it follows the pedal's own holds too.
+    const holdBtn = `document.querySelector('.sim .enc [data-hold]')`;
+    const pressHold = `(${holdBtn}.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })),
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })), 1)`;
+    const holdLook = `${holdBtn}.title + ' ' + ${holdBtn}.querySelector('svg path').getAttribute('d').slice(0, 12)`;
+    const atHome = await ev(holdLook);
+    check('under the screen: no ⌂; the hold button, a gear: Settings', /^Settings /.test(atHome) &&
+          await ev(`![...document.querySelectorAll('.sim .enc button')].some((b) => b.textContent.includes('⌂'))`), atHome);
+    let held = Date.now();
+    await ev(pressHold);
+    const toBack = await until(`${holdBtn}.title === 'Back'`, 3000);
+    const msBack = Date.now() - held;
+    const inSetup = await ev(holdLook);
+    check(`...pressed: setup at once (${msBack} ms), the button an arrow: Back`, toBack && msBack < 900 && inSetup !== atHome, inSetup);
+    await ev(`document.querySelector('.sim .enc [data-push]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); 1`);     // into Controls
+    await sleep(600);
+    await ev(pressHold);                                                               // back: Setup
+    await sleep(600);
+    check('...in a menu, back: still Back (Setup isn\'t home)', (await ev(`${holdBtn}.title`)) === 'Back');
+    held = Date.now();
+    await ev(pressHold);                                                               // back: home
+    const toHome = await until(`${holdBtn}.title === 'Settings'`, 3000);
+    check(`...back again: home (${Date.now() - held} ms), a gear again`, toHome && (await ev(holdLook)) === atHome);
+    await ev(`__esim.encoderDown(); setTimeout(() => __esim.encoderUp(), 1800); 1`);   // a hold on the pedal itself
+    check('...a hold on the pedal itself: the button follows (Back)', await until(`${holdBtn}.title === 'Back'`, 4000));
+    await sleep(600);
+    await ev(pressHold);
+    check('...and back home from here', await until(`${holdBtn}.title === 'Settings'`, 3000));
+    await sleep(300);
+
     // Pages: the tabs move the pedal; the pedal moves the tabs.
     check('on the first page', /Main/.test(await ev(`__t.on()`)), await ev(`__t.on()`));
     await ev(`__t.tab('Effects')`);

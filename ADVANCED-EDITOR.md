@@ -441,7 +441,11 @@ its screen and lights the gear's chips. **Built.**
   (`PEDAL-CONNECT.md`, "Kept in step"). On the Nim emulator an edit of the band
   rig (13 KB) takes about 0.53 s to upload; on the host engine about 5 ms.
 - **The pedal's screen** is never taken over: it shows what the pedal shows.
-  ⌂ takes it home (out of its menus); MIDI Teach steps through its list there.
+  Under it: a button that does what holding the encoder's push does, at once
+  (no hold ring, no wait): at home a gear (Settings) that opens setup,
+  anywhere else an arrow (Back) that goes back, or cancels the keyboard or a
+  confirm (the pedal's stream says which: SysEx INPUT 5 and EVENT 13); then
+  ↺, ● (push; hold for setup) and ↻. MIDI Teach steps through its list there.
 
 Still to come: the steps that ran flash and the lines pulse; compile errors on
 the step that caused them, in plain words.

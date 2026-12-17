@@ -367,6 +367,34 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check ui.poll_hold(cfg, 1000)           # fires at 1s
     check ui.screen == SC_SETUP
 
+  test "fire_hold does what a hold does, at once: setup from home, else back or cancel":
+    ui.fire_hold(cfg)                        # home: setup
+    check ui.screen == SC_SETUP and not ui.hold_active
+    ui.push(SC_SYSTEM)
+    ui.fire_hold(cfg)                        # back
+    check ui.screen == SC_SETUP
+    ui.push(SC_SYSTEM)
+    ui.sel = 2                               # Charge battery: asks
+    ui.click(cfg)
+    check ui.screen == SC_CONFIRM
+    let charging = cfg.system.battery_charging
+    ui.fire_hold(cfg)                        # a confirm: cancelled
+    check ui.screen == SC_SYSTEM and cfg.system.battery_charging == charging
+    ui.open_switch_editor(0)
+    ui.sel = 0                               # Label: the keyboard
+    ui.click(cfg)
+    check ui.screen == SC_KEYBOARD
+    ui.fire_hold(cfg)                        # cancelled
+    check ui.screen == SC_EDIT
+    ui.sel = 2
+    ui.click(cfg)
+    check ui.editing                         # a value being changed
+    ui.fire_hold(cfg)                        # stops changing: still here
+    check ui.screen == SC_EDIT and not ui.editing
+    ui.begin_hold(0)                         # a hold under way goes too
+    ui.fire_hold(cfg)
+    check not ui.hold_active and ui.screen == SC_SYSTEM
+
   test "Display: the home screen's parts (switches, status, MIDI log)":
     ui.push(SC_DISPLAY)
     let its = ui.items(cfg)

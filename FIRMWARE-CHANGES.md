@@ -827,3 +827,25 @@ toe (11) and the boot message (31).
    stays on the pedal, and `merge` reads a disabled one back as unbound.
    Jacks gain a mode for it, `EXP_DISABLED` ("disabled" in JSON; Mode on the
    pedal cycles through it, and hides Channel and CC while it's chosen).
+
+55. **The editor's hold button: what holding the push does, at once (SysEx
+    protocol 10).** Done, verified in host tests and on both simulator engines
+    (a real pedal over the fake cable); not yet on a real pedal.
+   - Under the pedal's screen in the editor, ⌂ (a SHOW release: home) goes;
+     in its place a button does what holding the encoder's push does, at
+     once: no hold ring, no second's wait. Home, it shows a gear (Settings)
+     and opens setup; anywhere else an arrow (Back) and goes back, or
+     cancels the keyboard or a confirm, or ends a value being changed.
+   - INPUT kind 5 (`INPUT_HOLD`): core0 hands core1 a new input,
+     `IN_ENC_HOLD`, which runs `Ui.fire_hold`, the action `poll_hold` fires
+     when a hold runs its time (factored out of it). It does nothing where a
+     hold leads nowhere: MODE editing, a screen held by SHOW, the editor's
+     MIDI Teach. A press under way then lets go without a click.
+   - EVENT 13: the screen, 0 home, 1 elsewhere, at first and when it
+     changes. Core0 has core1's screen already (`UiState.screen`); nothing
+     new crosses between the cores.
+   - Mirror mode: INPUT records carry the kind in 3 bits (down moves to bit
+     3); the stream's format is 3 (in its layout hash), so a mirror of an
+     older pedal's stream is refused, as for any layout change.
+   - Protocol 10 (INFO offset 0). An older pedal gets the update dialog, as
+     for 9; the editor shows the gear until a stream says otherwise.

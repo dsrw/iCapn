@@ -58,7 +58,7 @@ const
 
   KnownConfigs = 8       ## configs a stream remembers sending (by fingerprint)
   BlobMax = 16 * 1024    ## the biggest config blob (its flash sector)
-  StreamFormat = 2'u32   ## the stream's own version (in the layout hash)
+  STREAM_FORMAT = 3'u32   ## the stream's own version (in the layout hash; 3: INPUT's kind in 3 bits)
   CheckEveryMs* = 1000'u32  ## a CHECK this often
   FillRoom = 1024        ## a preload leaves this much of the ring free
   FillMax = 64           ## entries a LOGFILL carries at most
@@ -146,7 +146,7 @@ proc stream_layout*(): uint32 =
   ## A hash of the stream's format and the raw structs' layout (ARM and wasm
   ## must agree: MIRROR.md); the player refuses a stream from another.
   result = 2166136261'u32
-  result = (result xor StreamFormat) * 16777619'u32
+  result = (result xor STREAM_FORMAT) * 16777619'u32
   result = (result xor ConfigLayout) * 16777619'u32
   var s: Status
   var r: Remote
@@ -393,7 +393,7 @@ proc rec_input*(r: var Recorder, ev: InputEvent) =
   r.open_pass()
   let at = r.written
   r.put OP_INPUT
-  r.put uint8(ord(ev.kind) or (ord(ev.down) shl 2))
+  r.put uint8(ord(ev.kind) or (ord(ev.down) shl 3))
   r.put_uv(uint64(ev.index))
   r.put_sv(ev.delta)
   r.put_sv(int64(ev.ticks_ms) - int64(r.pass_t))
@@ -632,7 +632,7 @@ proc record_check*(r: var Recorder, t: uint32, sig: uint32, hash: uint32): bool 
 
 static:
   assert ord(high(EventKind)) < 8 and ord(high(MidiKind)) < 16   # (LOG's first byte)
-  assert ord(high(InputKind)) < 4                                 # (INPUT's)
+  assert ord(high(InputKind)) < 8                                 # (INPUT's)
 
 # --- reading -------------------------------------------------------------------------
 
@@ -858,7 +858,10 @@ proc next*(p: var Player, boot_cfg: var Config): PlayItem =
       take.logs.add p.get_entry(r, take.t)
     of OP_INPUT:
       let b1 = p.get(r)
-      var ev = InputEvent(kind: InputKind(b1 and 3), down: (b1 and 4) != 0)
+      if r.ok and int(b1 and 7) > ord(high(InputKind)):
+        p.why = "an input it doesn't know"
+        return PI_ERROR
+      var ev = InputEvent(kind: InputKind(b1 and 7), down: (b1 and 8) != 0)
       ev.index = uint8(p.get_uv(r))
       ev.delta = cast[int16](p.get_sv(r))
       ev.ticks_ms = cast[uint32](int64(take.t) + p.get_sv(r))

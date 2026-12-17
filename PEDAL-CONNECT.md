@@ -424,8 +424,10 @@ setting.
   menus…" while they hold one off.
 - **One mode.** A real pedal is put in playing mode when it connects and stays
   there (the firmware still has editing mode, MODE 1; the editor doesn't use
-  it), and its screen is never taken over (no SHOW, but MIDI Teach's and ⌂'s
-  release). Its switches pressed on it select them here (`follow_press`: with
+  it), and its screen is never taken over (no SHOW, but MIDI Teach's
+  release). The button under its screen does what holding its push does, at
+  once (INPUT 5: setup from home, else back), and shows which (EVENT 13: a
+  gear at home, else an arrow; a gear until the stream says). Its switches pressed on it select them here (`follow_press`: with
   the hand off (Edit), not while a text field has focus, gear's
   being picked, a group's gear chosen, or a dialog or menu is open; a press
   the stream marks as driven by an editor, or one the editor made in the last

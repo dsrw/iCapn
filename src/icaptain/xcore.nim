@@ -43,6 +43,7 @@ type
     IN_ENC_TURN    ## encoder detents since the last pass (delta)
     IN_ENC_DOWN    ## encoder button pressed
     IN_ENC_UP      ## encoder button released
+    IN_ENC_HOLD    ## what holding the push does, at once (an editor's button: SysEx INPUT 5)
 
   InputEvent* = object
     ## core0 -> core1. Core0 forwards every input, whatever it does with it

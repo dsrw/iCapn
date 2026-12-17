@@ -88,7 +88,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -286,6 +286,7 @@ Each event is a type byte and a fixed length:
 | 10 | knob editing (FIRMWARE-CHANGES 32) | the switch editing its knobs (0x7F: it ended), the selected knob; sent when either changes |
 | 11 | one of the program's memories | its number `num2`, value + 2^20 `num3`; all at first (and after a program upload), then when one changes; at most 12 a frame, the rest in the next. The program names them (each part of gear and Memories as `<gear>.<part>`: `drive.on`, `amp.option` with its options' names, `amp.volume`), so an editor that uploaded it knows what each is |
 | 12 | the screen's backlight | 0..100 % (0: dark); at first, then when it changes (FIRMWARE-CHANGES 50) |
+| 13 | the screen (protocol 10) | 0 home, 1 elsewhere (what a hold does there: setup from home, else back); at first, then when it changes |
 
 ### Driving
 
@@ -297,6 +298,7 @@ INPUT presses as if on the pedal, one input a main-loop pass:
 | 2 | the encoder turns | 0 | detents + 8192 |
 | 3 | the push | 0 | 1 down, 0 up |
 | 4 | a jack | 0-based | position 0..127, until the real pedal moves |
+| 5 | what holding the push does, at once (protocol 10) | 0 | 0 |
 
 **MODE editing:** inputs are reported, not acted on: no MIDI, no state
 change, no LED change, and the menus ignore them (but see SHOW). A press made
@@ -321,6 +323,15 @@ NAK 8 with no program, or an id it doesn't have (a group that couldn't be
 applied, a memory that isn't on/off, or gear a standard control runs: the
 pedal runs that control itself, and the program has no say in it). Like
 every command that does something, sent again it's answered, not done again.
+
+**INPUT 5** (protocol 10) does what holding the push does, at once: no hold
+ring, no second's wait, nothing pressed. Home, it opens setup; in the menus it
+goes back, and on the keyboard, a confirm or a value being changed it cancels
+or finishes that, as a hold would (`Ui.fire_hold`). Where a hold leads nowhere
+it does nothing too: MODE editing, a screen held by SHOW, the editor's MIDI
+Teach. A press under way then lets go without a click, as after a hold. The
+editor's button under the pedal's screen sends it; EVENT 13 says whether the
+screen is home, so the button shows what it will do (setup, or back).
 
 The editor no longer uses MODE editing or SHOW for the selected control (its
 one mode: the pedal always plays, `PEDAL-CONNECT.md`); the firmware keeps

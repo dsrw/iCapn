@@ -16,6 +16,7 @@
 //   await link.applyGroup('solo')  apply a group, as a step does (protocol 9; NAK 8: no such group)
 //   await link.toggleGear('drive.on')   flip an on/off memory, as a step does (protocol 9)
 //   await link.press(0); await link.release(0); link.turn(-2); link.push(true); link.move(0, 0.5)
+//   await link.hold()              what holding the push does, at once (protocol 10)
 //   await link.readSettings() / writeSettings({ brightness: 40 })
 //   await link.upload({ program, config })
 //   link.close()                   done with it: nothing more sent, everything waiting stops
@@ -158,7 +159,7 @@ export function decodeInfo(b) {
 }
 
 const ROUTES = [[1, 'usb'], [2, 'radio'], [4, 'din']];
-const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3, 11: 6, 12: 2 };
+const LENS = { 1: 3, 2: 3, 3: 2, 4: 3, 5: 6, 6: 5, 7: 3, 8: 7, 9: 3, 10: 3, 11: 6, 12: 2, 13: 2 };
 const STATE_BIAS = 1 << 20;
 
 // An EVENT frame's body -> events (SYSEX.md "The stream").
@@ -189,6 +190,7 @@ export function decodeEvents(b) {
                                           : { type: 'knobEdit', switch: b[i + 1], knob: b[i + 2] }); break;
       case 11: out.push({ type: 'state', index: getNum(b, i + 1, 2), value: getNum(b, i + 3, 3) - STATE_BIAS }); break;
       case 12: out.push({ type: 'backlight', value: b[i + 1] }); break;
+      case 13: out.push({ type: 'screen', home: b[i + 1] === 0, value: b[i + 1] }); break;
     }
     i += n;
   }
@@ -372,6 +374,7 @@ export class PedalLink {
   // {type: 'state', index (the program's memory, by number), value} (gear on
   // or off, an option by number, a knob: the program's memories by number;
   // the program that was uploaded names them), {type: 'backlight', value (%)},
+  // {type: 'screen', home, value (0 home, 1 elsewhere)} (protocol 10),
   // {type: 'dropped', count}, {type: 'gap', missed}. The first frame has every
   // LED, jack and the page as they are.
   // `leaseS`: the pedal drops the subscription (and goes back to playing,
@@ -396,6 +399,9 @@ export class PedalLink {
   release(i) { return this._input(1, i, 0); }
   turn(steps) { return this._input(2, 0, TURN_BIAS + Math.max(-TURN_BIAS, Math.min(TURN_BIAS - 1, steps))); }
   push(down) { return this._input(3, 0, down ? 1 : 0); }
+  // What holding the push does, at once: home opens setup, elsewhere it goes
+  // back (protocol 10; an older pedal NAKs it).
+  hold() { return this._input(5, 0, 0); }
   // Jack j to `position`, 0..1 (heel..toe), until the real pedal moves.
   move(j, position) { return this._input(4, j, Math.round(Math.max(0, Math.min(1, position)) * 127)); }
 

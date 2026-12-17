@@ -41,6 +41,10 @@ suite "mirror stream":
       if k mod 5 == 0:
         p.inputs.add InputEvent(kind: IN_ENC_TURN, delta: -3, ticks_ms: t - 2)
         p.inputs.add InputEvent(kind: IN_SWITCH, index: 9, down: true, ticks_ms: t + 1)
+      if k mod 11 == 0:
+        p.inputs.add InputEvent(kind: IN_ENC_UP, ticks_ms: t)
+        p.inputs.add InputEvent(kind: IN_ENC_HOLD, ticks_ms: t)
+        p.inputs.add InputEvent(kind: IN_ENC_DOWN, down: true, ticks_ms: t)
       if k == 50:
         p.has_remote = true
         p.remote = Remote(editing: true, show: 4, show_kind: 1, show_index: 2, show_seq: 77)

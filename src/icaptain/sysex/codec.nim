@@ -15,8 +15,9 @@ import ../dfu/crc32
 
 const
   SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 9           ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  ProtocolVersion* = 10          ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
+                                 ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
   ChunkBytes* = 1024           ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UploadWindow* = 4            ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -65,6 +66,7 @@ const
   INPUT_TURN* = 2'u8           ## value: detents + 8192 (signed)
   INPUT_PUSH* = 3'u8           ## value 1 down / 0 up
   INPUT_JACK* = 4'u8           ## index, value 0..127 (as the pedal reads it, before calibration)
+  INPUT_HOLD* = 5'u8           ## what holding the push does, at once (protocol 10)
   TurnBias* = 8192
 
   # CMD_MODE's modes
