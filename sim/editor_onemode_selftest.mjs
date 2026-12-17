@@ -101,8 +101,8 @@ const H = `
     sw(i, m = '') { return __t.hit(document.querySelector('#left .sw[data-id="' + i + '"]'), m); },
     tab(words, m = '') { return __t.hit([...document.querySelectorAll('.ptab')].find((e) => e.textContent.includes(words)), m); },
     sel: () => document.querySelector('.rbody')?.dataset.sel ?? '',
-    hand: () => document.querySelector('.pedalhead .btn.hand')?.getAttribute('aria-pressed') === 'true',
-    setting(v) { if (__t.hand() !== (v === 'play')) document.querySelector('.pedalhead .btn.hand').click(); return 1; },
+    hand: () => document.querySelector('.bar .btn.hand')?.getAttribute('aria-pressed') === 'true',
+    setting(v) { if (__t.hand() !== (v === 'play')) document.querySelector('.bar .btn.hand').click(); return 1; },
     on: () => __t.text('.ptab.on'),
     drive: () => !!document.querySelector('.chip[data-id="drive"] .led.on'),
     item: (t, id) => document.querySelector('#left [data-t="' + t + '"][data-id="' + id + '"]'),
@@ -389,7 +389,7 @@ async function touch(base) {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/` });
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
-    check('a touch screen: Play (the hand on), at first', await ev(`document.querySelector('.pedalhead .btn.hand')?.getAttribute('aria-pressed') === 'true'`));
+    check('a touch screen: Play (the hand on), at first', await ev(`document.querySelector('.bar .btn.hand')?.getAttribute('aria-pressed') === 'true'`));
     check('...no sideways scrolling', await ev(`document.documentElement.scrollWidth <= innerWidth + 1`),
           await ev(`document.documentElement.scrollWidth + ' > ' + innerWidth`));
     await sleep(1500);

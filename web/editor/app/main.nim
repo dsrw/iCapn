@@ -1925,6 +1925,7 @@ proc left(): VNode =
       button(class = "btn icon", title = "Redo (⇧⌘Z)", disabled = future.len == 0):
         verbatim(REDO_ICON)
         proc onclick(ev: Event, n: VNode) = redo()
+      pedal_controls()
       if n_probs > 0:
         tdiv(class = "menuwrap"):
           button(class = "btn probs", title = "What keeps parts of this from reaching the pedal"):
@@ -1934,6 +1935,7 @@ proc left(): VNode =
       span(class = "grow")
       if dev:
         a(class = "btn link", href = "../index.html", title = "The document as text (for development)"): text "Text"
+      hand_button()
       button_to("+ Group", proc () =
         if group_edit != "": say("Finish choosing the group's gear first (Done).")
         elif picking != nil and picking.want != W_GROUP: say("This step needs gear, not a group.")
@@ -1968,8 +1970,6 @@ proc left(): VNode =
         if going != "":
           span(class = "sending", role = "status", title = "The rig's last change, on its way to the pedal"):
             text going
-        hand_button()
-        pedal_controls()
         button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
                title = "The rig's settings (screen, lights, palette) and, connected, the pedal's own (brightness, wireless, MIDI)"):
           text "⚙ Settings"

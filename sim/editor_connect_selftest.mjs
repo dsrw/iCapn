@@ -173,7 +173,7 @@ async function scenario(engine, base) {
     const pedalPress = async (i) => { await ev(`__pedal.sim.switchDown(${i - 1}); setTimeout(() => __pedal.sim.switchUp(${i - 1}), 80); 1`); await sleep(400); };
     check('playing, never editing (MODE)', (await ev(`__editorPedal.link.readInfo().then((i) => i.mode)`)) === 'playing' && !(await ev(`__editorPedal.link.readInfo().then((i) => i.locked)`)));
     const sel = `document.querySelector('.rbody')?.dataset.sel ?? ''`;
-    const hand = (on) => ev(`(() => { const b = document.querySelector('.pedalhead .btn.hand');
+    const hand = (on) => ev(`(() => { const b = document.querySelector('.bar .btn.hand');
       if ((b.getAttribute('aria-pressed') === 'true') !== ${on}) b.click(); return 1; })()`);
     await pedalPress(5);
     await sleep(600);

@@ -40,8 +40,9 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 
 - **No header over the panel:** the panel's own title says what's selected (with
   "‹ <where it was>" above it to go back). The hand (Play: what a click on a
-  switch, a group or gear does, "The pedal" below), "Sending…" and Connect sit in
-  the Pedal section's own bar, beside ⚙ Settings. The pedal is always live
+  switch, a group or gear does, "The pedal" below) sits in the top bar over the
+  pedal, left of + Group, and Connect right of Redo; "Sending…" sits in the
+  Pedal section's own bar, beside ⚙ Settings. The pedal is always live
   either way. Pages are tabs under the pedal.
 - **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
   and the groups as boxes, snapshots groups holding their effects, groups and

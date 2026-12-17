@@ -4,7 +4,7 @@ The plan for driving a real pedal from the editor the way it drives the
 simulator. The pedal's side is built (`FIRMWARE-CHANGES.md` 1, 20–24; the
 protocol is `SYSEX.md`), and so is a client for it, `sim/pedal-link.mjs`,
 which the simulators have as `core.link`. The editor's side is built and
-hooked up: Connect in the editor's Pedal bar (Chrome, Edge; USB only for now).
+hooked up: Connect in the editor's top bar, after Undo and Redo (Chrome, Edge; USB only for now).
 - `web/editor/app/connect.nim` decides which rig is newer and what the dialog
   says. It also keeps the rig's sync history and turns a pedal's config back
   into a document. It's pure Nim, tested natively by
@@ -96,7 +96,7 @@ works only with a pedal running that build:
   when the pedal can take a firmware over SysEx (INFO's firmware flags,
   `SYSEX-DFU.md`), and always **Download the firmware** (the carried uf2) with
   the usual steps: hold BOOTSEL while plugging it in, copy the file onto the
-  RPI-RP2 drive. The Pedal bar shows "Needs an update" until it's done or let go.
+  RPI-RP2 drive. The top bar shows "Needs an update" until it's done or let go.
 - A pedal that doesn't answer protocol 5's HELLO at all (older firmware, or
   not a pedal) gets the same steps and the download ("The pedal didn't
   answer").
@@ -396,7 +396,7 @@ setting.
 
 ## In the editor (`main.nim`)
 
-- **Connect** (the Pedal bar, over the drawing) is enabled where `IcapPedal.available()` is; else
+- **Connect** (the top bar over the pedal, after Redo) is enabled where `IcapPedal.available()` is; else
   disabled, saying why ("Connecting needs Chrome or Edge"). Connected, the
   bar shows a green dot and Disconnect; lost, "Looking…" and "Use the
   simulator". A failed connect says why in a line (MIDI not allowed, no pedal
