@@ -6,6 +6,7 @@
 
 import ./[runtime, gestures, knob_edit]
 import ../models/[midi, palette]
+from ../pad import PadBeat, init, look_now
 
 export runtime, knob_edit
 
@@ -388,14 +389,14 @@ proc refresh(self: var Player) =
       self.blinks[i] = l.blink
       self.labels[i] = l.label
 
-proc switch_led*(self: var Player, i: int, now: int64): Color =
+proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Color =
   ## Switch i's LED now (blink applied; dark if no control): its colour
   ## gamma-corrected and at its brightness (`led_of`), before the global
-  ## brightness.
+  ## brightness. A pad's colour (PADS.md) is drawn on `beat`.
   if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
   self.refresh()
   if self.blinks[i] and (now div BLINK_MS) mod 2 == 1: return
-  led_of_look(self.colors[i])
+  led_of_look(look_now(self.colors[i], beat, uint32(now and 0xFFFF_FFFF)))
 
 const
   ARROW_RGB* = 0x2F81FF    ## the arrows' LEDs while editing: blue, as on the screen
@@ -406,7 +407,7 @@ proc edit_rgb*(self: var Player, i: int, now: int64): int =
   ## switch blinking its own hue at full brightness, the rest dark. A dark held
   ## switch has no hue: white.
   self.refresh()
-  var own = if self.edit_sw >= 0: look_rgb(self.colors[self.edit_sw]) else: 0
+  var own = if self.edit_sw >= 0 and self.colors[self.edit_sw] >= 0: look_rgb(self.colors[self.edit_sw]) else: 0
   let top = max((own shr 16) and 0xFF, max((own shr 8) and 0xFF, own and 0xFF))
   if top == 0: own = 0xFFFFFF
   elif top < 255:                     # the same hue, as bright as it goes

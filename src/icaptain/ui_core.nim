@@ -110,8 +110,8 @@ proc apply_status(self: var UiApp, s: Status) =
   for i in 0 ..< min(v.sw.len, MAX_SWITCHES):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
-    v.sw[i].rgb = int(s.sw_rgb[i])    # -1 unless the rules program runs it
-    if s.sw_rgb[i] >= 0:
+    v.sw[i].rgb = int(s.sw_rgb[i])    # -1 unless the rules program runs it (or it's a pad)
+    if v.runs_rules(i):
       var l = ""
       for ch in s.sw_label[i]:
         if ch == '\0': break

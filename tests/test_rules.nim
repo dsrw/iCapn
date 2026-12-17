@@ -14,6 +14,7 @@ import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1,
 import ../src/icaptain/models/[midi, palette, config]
 import ../src/icaptain/config_json
 import ../dsl/engine/icapn_engine
+from ../src/icaptain/pad import pad_code, is_pad_code
 
 const EVAL_DIR = current_source_path().parent_dir / ".." / "dsl" / "engine" / "evals"
 const V1_EVAL_DIR = current_source_path().parent_dir / ".." / "dsl" / "v1" / "evals"
@@ -2287,16 +2288,106 @@ suite "pads (PADS.md)":
     for i in 0 .. 2: check again["switches"][i] == ctl["switches"][i]
     check pads_doc()["gear"]["pads"] == back["gear"]["pads"]  # the gear Known gear makes
 
-  test "a pad a record can't reach, or one something else uses, isn't standard (and can't run yet)":
-    proc refused(doc: JsonNode): bool =
-      try: discard split(doc, nil)
-      except LowerError as e: return "a pad works only on a switch of its own" in e.msg
+  test "a pad a record can't reach, or one something else uses, is the program's":
+    proc advanced_switches(doc: JsonNode): seq[int] =
+      for c in parse_json(split(doc, nil).controls)["switches"].get_elems.pairs.to_seq:
+        if c[1]{"advanced"}.get_bool(false): result.add c[0] + 1
     var doc = pads_doc()
-    doc["gear"]["pads"]["pads"][0]["note"] = %60
-    check refused(doc)
+    doc["gear"]["pads"]["pads"][0]["note"] = %60                    # no record has note 60
+    check advanced_switches(doc) == @[1]
     doc = pads_doc()
     doc["controls"][1]["light"] = %*{"pad": "pads", "part": "a1"}   # switch 2 shows A1's colour
-    check refused(doc)
+    check advanced_switches(doc) == @[1, 2]
     doc = pads_doc()
     doc["controls"][0].delete "light"                               # no light: not the pedal's pad
-    check refused(doc)
+    check advanced_switches(doc) == @[1]
+    doc = pads_doc()
+    doc["gear"]["pads"]["pads"][0]["do"] = %*[{"op": "send", "midi": [{"cc": 20, "value": 1}]}]
+    check advanced_switches(doc) == @[1]                            # A1 has steps of its own
+
+  var kept: seq[seq[uint8]]                  # (a program the runtime reads in place)
+  proc pads_runtime(doc: JsonNode): (Runtime, Symbols) =
+    let (bytes, syms) = compile(lower(doc))
+    kept.add bytes
+    var rt = Runtime.init(load(kept[^1]))
+    check rt.prog.verify == ""
+    (rt, syms)
+
+  proc took(rt: var Runtime): seq[string] =
+    for m in rt.sent: result.add m.midi_str
+    rt.sent.set_len(0)
+
+  proc used_doc(): JsonNode =
+    result = pads_doc()
+    result["gear"]["pads"]["pads"][0]["do"] = %*[{"op": "send", "midi": [{"cc": 20, "value": 1}]}]
+    result["controls"] = %*[
+      {"kind": "switch", "index": 1, "on": {"press": [{"op": "press", "gear": "pads", "part": "a2"}]},
+       "light": {"pad": "pads", "part": "a1"}},
+      {"kind": "switch", "index": 2, "on": {"press": [{"op": "if",
+        "cond": {"eq": [{"pad": "pads", "part": "a1"}, 5]},
+        "then": [{"op": "send", "channel": 1, "midi": [{"cc": 30, "value": 127}]}],
+        "else": [{"op": "if", "cond": {"eq": [{"pad": "pads", "part": "a1"}, 0]},
+                  "then": [{"op": "send", "channel": 1, "midi": [{"cc": 30, "value": 0}]}],
+                  "else": [{"op": "send", "channel": 1, "midi": [{"cc": 30, "value": 64}]}]}]}]}},
+      {"kind": "switch", "index": 3, "light": {"by": {"option": "pedal", "part": "mode"},
+                                               "colours": {"a": 1, "b": {"pad": "pads", "part": "b2"}}},
+       "on": {"press": [{"op": "next", "gear": "pedal", "part": "mode"}]}}]
+    result["gear"]["pedal"] = %*{"lists": [{"id": "mode", "options": [{"id": "a"}, {"id": "b"}]}]}
+
+  test "a pad the program reads is a memory: the computer's colour, its steps when it changes":
+    var (rt, syms) = pads_runtime(used_doc())
+    check "pads.a1" in syms.states and "pads.b2" in syms.states and "pads.a2" notin syms.states
+    let a1 = syms.states.find("pads.a1")
+    let sw1 = rt.control_at(CK_SWITCH, 1)
+    check rt.led(sw1).color == pad_code(0)                   # dark till the computer says
+    rt.inbound(IE_NOTE, 7, 36, 5)                             # red, solid at 100% (channel 7)
+    check rt.value(a1) == 6 * 128 + 5 and rt.took == @["cc ch10 cc20 1"]
+    check rt.led(sw1).color == pad_code(6 * 128 + 5) and rt.led(sw1).color.is_pad_code
+    rt.inbound(IE_NOTE, 7, 36, 5)                             # the same again: no change, no steps
+    check rt.took.len == 0
+    rt.inbound(IE_NOTE, 16, 36, 21)                           # green, blinking 1/2 (channel 16)
+    check rt.value(a1) == 15 * 128 + 21 and rt.took == @["cc ch10 cc20 1"]
+    rt.inbound(IE_NOTE, 3, 36, 0)                             # velocity 0: dark
+    check rt.value(a1) == 0 and rt.took == @["cc ch10 cc20 1"]
+    rt.inbound(IE_NOTE, 7, 36, 5)
+    discard rt.took
+    rt.inbound(IE_NOTE, 1, 37, 9)                             # A2's note: nothing reads A2
+    rt.inbound(IE_CC, 7, 36, 0)                               # a CC on A1's number: not a colour
+    check rt.value(a1) == 6 * 128 + 5 and rt.took.len == 0
+
+  test "pressing a pad from a program: Note On, Note Off when let go; its colour in a condition and a light":
+    var (rt, syms) = pads_runtime(used_doc())
+    let sw1 = rt.control_at(CK_SWITCH, 1)
+    rt.switch_event(sw1, EV_PRESS)
+    check rt.took == @["note ch10 n37 127"]
+    rt.switch_event(sw1, EV_RELEASE)
+    check rt.took == @["note ch10 n37 0"]                     # (sent as a Note Off)
+    proc press(rt: var Runtime, i: int): seq[string] =
+      rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+      rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+      rt.took
+    check rt.press(2) == @["cc ch1 cc30 0"]                   # dark
+    rt.inbound(IE_NOTE, 1, 36, 5)                             # red at 10%: still red
+    discard rt.took
+    check rt.press(2) == @["cc ch1 cc30 127"]
+    rt.inbound(IE_NOTE, 9, 36, 45)                            # blue, pulsing
+    discard rt.took
+    check rt.press(2) == @["cc ch1 cc30 64"]
+    let sw3 = rt.control_at(CK_SWITCH, 3)                     # lit by the Pedal's mode: on b, B2's colour
+    check rt.led(sw3).color >= 0
+    discard rt.press(3)
+    check rt.led(sw3).color == pad_code(0)
+    rt.inbound(IE_NOTE, 12, 45, 13)
+    check rt.led(sw3).color == pad_code(11 * 128 + 13)
+    check syms.states.len > 0
+
+  test "a pad is refused only where it can't be: a light that isn't one pad, a pad that isn't there":
+    var doc = used_doc()
+    doc["controls"][0]["light"] = %*{"pad": "pads", "part": "z9"}
+    check "has no pad 'z9'" in refusal(doc)
+    doc = used_doc()
+    doc["controls"][0]["light"] = %*{"pad": "pads", "part": "a1", "colour": 3}
+    check "a pad's light is" in refusal(doc)
+    doc = used_doc()
+    doc["gear"]["pads"]["pads"][0]["colour"] = %3
+    check "a pad has no colour" in refusal(doc)

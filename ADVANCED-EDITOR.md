@@ -337,8 +337,11 @@ A switch whose first step presses a pad takes the pad's colour as its light
 then), and with that alone it's the pedal's own Pad record. The chip shows
 each pad in the colour the computer last sent (heard in the pedal's stream),
 pulsing or blinking as it said; the drawing and Play show the pedal's LEDs.
-For now a pad anywhere else (a second step, another light, a rig event) is a
-problem: the pedal can't run it yet.
+Anything more runs in the rig's program: "Press a pad" in any steps (Note
+Off when the switch is let go; at once from a rig event), "A pad's colour"
+as any switch's light (or one option's, in Depending on…), "Something is…"
+on a pad (is lit, is dark, is Red … White, has colour number…), and a pad's
+own steps, "+ When its colour changes" behind its row's ⋯.
 
 **Built (2026-12-15, later): rows and opened chips.** With two or more
 toggles or lists, each is one row (a toggle: name, CC, On, Off, ⋯, ✕; a

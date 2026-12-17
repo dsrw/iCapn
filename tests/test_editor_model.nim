@@ -12,7 +12,7 @@ from ../src/icaptain/config_json import load_config_blob, controls_to_json, syst
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/models/controls import SEND_PAD
-from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind
+from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
 from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
 
 const ROOT = current_source_path.parent_dir.parent_dir
@@ -1742,6 +1742,8 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     e["start"] = %"on"
     check "switch 3" in d.pedal_upload.advanced
 
+var kept_programs: seq[seq[uint8]]           ## (programs the runtime reads in place)
+
 suite "pads (PADS.md)":
   proc pads_doc(): (JsonNode, string) =
     let d = new_doc()
@@ -1799,11 +1801,86 @@ suite "pads (PADS.md)":
     d.delete_part(id, "a4")
     check c.steps[0]["part"].get_str == "a1" and c["light"] == %*{"pad": id, "part": "a1"}
 
-  test "a pad used any other way can't run yet: the rig says so":
+  proc runs(d: JsonNode): Runtime =
+    let up = pedal_upload(d)
+    check up.error == ""
+    if up.error != "": echo "  ", up.error
+    kept_programs.add up.program
+    Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](kept_programs[^1][0].addr), kept_programs[^1].len))
+
+  test "two pads on one switch, a pad pressed when let go: the program presses them":
     let (d, id) = pads_doc()
     let c = d.ensure_control(sw(1))
     c.steps.add %*{"op": "press", "gear": id, "part": "a1"}
-    c.steps.add %*{"op": "press", "gear": id, "part": "a2"}   # two pads on one switch
+    c.steps.add %*{"op": "press", "gear": id, "part": "a2"}
     d.auto_light(c)
-    let up = pedal_upload(d)
-    check "a pad works only on a switch of its own" in up.error
+    check c["light"] == %*{"pad": id, "part": "a1"} and d.problems.len == 0
+    var rt = runs(d)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.sent.map_it((it.kind, it.channel, it.number, it.value)) == @[(MK_NOTE, 10, 36, 127), (MK_NOTE, 10, 37, 127)]
+    rt.sent.set_len 0
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_RELEASE)
+    check rt.sent.map_it((it.number, it.value)) == @[(36, 0), (37, 0)]
+
+  test "Something is…: a pad lit, dark, a colour by name or by number":
+    let (d, id) = pads_doc()
+    let c = d.ensure_control(sw(1))
+    c.steps.add new_step("if")
+    var x = d.set_cond_target(new_cond("is"), id)
+    check x == %*{"ne": [{"pad": id, "part": "a1"}, 0]} and x.cond_kind == "pad_lit"
+    check d.cond_text(x) == "Akai pads A1 is lit" and d.cond_missing(x) == ""
+    check d.cond_parts(id)[0] == ("a1", "A1 (pad)")
+    x = x.set_cond_value("pad_eq", %5)
+    check x == %*{"eq": [{"pad": id, "part": "a1"}, 5]} and d.cond_text(x) == "Akai pads A1 is Red"
+    check d.cond_text(x.set_cond_value("pad_eq", %0)) == "Akai pads A1 is dark"
+    check d.cond_text(x.set_cond_value("pad_eq", %72)) == "Akai pads A1 is colour 72"
+    x = d.set_cond_part(x, "b2")                       # another pad: what it checks stays
+    check x == %*{"eq": [{"pad": id, "part": "b2"}, 5]}
+    c.steps[0]["cond"] = x
+    c.steps[0]["then"] = %*[{"op": "send", "channel": 1, "midi": [{"cc": 30, "value": 127}]}]
+    check d.problems.len == 0
+    var rt = runs(d)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.sent.len == 0
+    rt.inbound(IE_NOTE, 1, 45, 5)                      # B2 red (at 10%)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_RELEASE)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.sent.map_it((it.number, it.value)) == @[(30, 127)]
+
+  test "a light can show any pad's colour; an option's entry too":
+    let (d, id) = pads_doc()
+    let c = d.ensure_control(sw(3))
+    c.steps.add %*{"op": "send", "channel": 1, "midi": [{"cc": 30, "value": 127}]}
+    d.auto_light(c)
+    d.set_light_mode(c, "pad")
+    check c["light"] == %*{"pad": id, "part": "a1"} and d.light_mode(c) == "pad"
+    check "colour the computer gives Akai pads A1" in d.lit_text(c)
+    d.delete_part(id, "a1")                            # gone: the light lets go of it
+    check c{"light"}{"pad"} == nil
+    let m = d.add_capability(PEDAL_ID, W_OPTIONS)
+    let e = d.ensure_control(sw(4))
+    e.steps.add %*{"op": "next", "gear": PEDAL_ID, "part": m}
+    d.set_light_mode(e, "by")
+    d.set_light_by(e, PEDAL_ID, m)
+    let o = d.gear(PEDAL_ID).list_part(m).options[0]["id"].get_str
+    d.set_by_entry(e, o, "pad")
+    check e["light"]["colours"][o] == %*{"pad": id, "part": "a2"}
+    check d.problems.len == 0
+    uploads(d)
+
+  test "a pad's own steps: When its colour changes, on its gear's channel":
+    let (d, id) = pads_doc()
+    let root = "pad:" & id & "/a1"
+    check root.is_part_steps and d.own_channel(root) == 10
+    d.doc_steps(root).add %*{"op": "send", "midi": [{"cc": 20, "value": 1}]}
+    check d.part_lists.any_it(it[0] == root) and d.part_steps_words(root)[1] == "When Akai pads A1's colour changes"
+    check d.problems.len == 0
+    var rt = runs(d)
+    rt.inbound(IE_NOTE, 7, 36, 5)
+    check rt.sent.map_it((it.channel, it.number, it.value)) == @[(10, 20, 1)]
+    rt.sent.set_len 0
+    rt.inbound(IE_NOTE, 7, 36, 5)                      # no change: nothing
+    check rt.sent.len == 0
+    d.doc_steps(root).elems.set_len 0
+    d.tidy_part_steps(root)
+    check d.gear(id).pad_part("a1"){"do"} == nil

@@ -1,8 +1,10 @@
 // Pads (PADS.md) on the simulated pedal: switches that press Akai-style pads,
 // coloured by the computer with Akai's pad colour messages. Boots a rig whose
-// switches 1 and 2 press pads A1 and A2 (`rulesc upload`), sends colour messages
-// in (core.sendMidi), and checks the LEDs, the stream the editor hears, the
-// beat (blinking with and without MIDI clock), and the notes a press sends.
+// switches 1 and 2 press pads A1 and A2 (`rulesc upload`: the pedal's own pad
+// records), sends colour messages in (core.sendMidi), and checks the LEDs, the
+// stream the editor hears, the beat (blinking with and without MIDI clock), and
+// the notes a press sends. Switches 3 and 4 are the program's: 3 shows A3's
+// colour, A3's steps run when its colour changes, and 4 checks whether it's red.
 //   node sim/pads_selftest.mjs                     (the emulator: needs build/rulesc, sim/icaptain-sim.uf2)
 //   ICAP_SIM_ENGINE=host node sim/pads_selftest.mjs  (the host engine)
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -22,13 +24,20 @@ for (let n = 0; n < 16; n++) {
   const name = (n < 8 ? 'A' : 'B') + (n % 8 + 1);
   pads.push({ id: name.toLowerCase(), name, note: 36 + n });
 }
+pads[2].do = [{ op: 'send', midi: [{ cc: 20, value: 1 }] }];      // A3: When its colour changes
 const pad = (k, p) => ({ kind: 'switch', index: k, on: { press: [{ op: 'press', gear: 'pads', part: p }] },
                          light: { pad: 'pads', part: p } });
 writeFileSync(join(dir, 'pads.json'), JSON.stringify({
   icapn: 1, name: 'Pads',
   gear: { pads: { name: 'Akai pads', channel: 10, pads } },
-  controls: [pad(1, 'a1'), pad(2, 'a2')],
+  controls: [pad(1, 'a1'), pad(2, 'a2'),
+    { kind: 'switch', index: 3, on: { press: [{ op: 'press', gear: 'pads', part: 'a4' }] },
+      light: { pad: 'pads', part: 'a3' } },
+    { kind: 'switch', index: 4, on: { press: [{ op: 'if', cond: { eq: [{ pad: 'pads', part: 'a3' }, 5] },
+      then: [{ op: 'send', channel: 1, midi: [{ cc: 30, value: 127 }] }],
+      else: [{ op: 'send', channel: 1, midi: [{ cc: 30, value: 0 }] }] }] } }],
 }));
+
 execFileSync(join(ROOT, 'build/rulesc'), ['upload', join(dir, 'pads.json'), join(dir, 'out')]);
 const core = newCore({
   uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')),
@@ -143,6 +152,30 @@ check('...let go: Note Off 36', up.join() === [0x89, 36, 0].join(), JSON.stringi
 core.switchDown(1); run(60); core.switchUp(1); run(60);
 check('switch 2: note 37', core.takeMidi().join() === [0x99, 37, 127, 0x89, 37, 0].join());
 check('pressing leaves the light to the computer', dark(led(0)) && dark(led(1)));
+
+// The program's (FORMAT_VERSION 13): switch 3 lit in A3's colour, A3's own
+// steps when it changes, switch 4 checking it.
+core.takeMidi();
+check('switch 3 dark before A3 has a colour', dark(led(2)), core.getLeds()[2]);
+core.sendMidi([0x96, 38, 5]); run(100);
+c = led(2);
+check('A3 coloured: switch 3 lights red', c[0] > 40 && c[1] === 0 && c[2] === 0, core.getLeds()[2]);
+check('...and A3\'s steps ran (CC 20 on its gear\'s channel)', core.takeMidi().join() === [0xb9, 20, 1].join());
+core.sendMidi([0x96, 38, 5]); run(100);
+check('...the same colour again: they don\'t', core.takeMidi().length === 0);
+core.switchDown(3); run(60); core.switchUp(3); run(100);
+check('switch 4: A3 is red', core.takeMidi().join() === [0xb0, 30, 127].join());
+core.sendMidi([0x9e, 38, 45]); run(20);              // blue, blinking 1/4
+check('...a new colour runs them again', core.takeMidi().join() === [0xb9, 20, 1].join());
+r = runs(2, 3000);
+check('switch 3 blinks with A3 (120 BPM)', near(r.lit, 250, 30) && near(r.dark, 250, 30), JSON.stringify(r));
+core.switchDown(3); run(60); core.switchUp(3); run(100);
+check('switch 4: A3 isn\'t red now', core.takeMidi().join() === [0xb0, 30, 0].join());
+core.switchDown(2); run(60);
+const d3 = core.takeMidi();
+core.switchUp(2); run(60);
+check('switch 3 presses A4: Note On, then Note Off when let go', d3.join() === [0x99, 39, 127].join() &&
+      core.takeMidi().join() === [0x89, 39, 0].join(), JSON.stringify(d3));
 await settle(core.link.unsubscribe());
 
 console.log(failed ? `${failed} FAILED` : 'all passed');

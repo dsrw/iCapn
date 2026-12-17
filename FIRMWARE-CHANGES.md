@@ -872,3 +872,20 @@ toe (11) and the boot message (31).
      of an older pedal's stream is refused (its layout hash), as for any
      layout change.
    - Config and program formats are unchanged.
+
+57. **Pads in a rig's program (program format 13).** Done, verified in host
+    tests and on both simulator engines.
+   - A pad that's read (a light, a condition) or has steps of its own is a
+     memory (`<gear>.<pad>`, an int: the channel's behaviour times 128 plus
+     the velocity, 0 dark), set by a note handler on any channel; its steps,
+     When its colour changes, run when that changes it. `press` sends Note On
+     and, when the control is let go, Note Off (as an action's release).
+     Lowering makes all of it from v0.2 nodes (`scale` stands in for the
+     multiply).
+   - A colour expression's value below -1 is a pad's colour (`pad.pad_code`):
+     core0 draws the LED on the beat (`Player.switch_led`'s `beat`), core1
+     and a mirror the screen's cell (`look_now`), as for a standard pad
+     switch; the label is the program's (`Engine.runs_rules`).
+   - FORMAT_VERSION 13 for that meaning: older firmware refuses the program
+     ("unsupported version"), and the editor, carrying a newer build, offers
+     the update on Connect as for any build.

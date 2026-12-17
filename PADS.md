@@ -46,6 +46,20 @@ colours)" is sixteen pads on channel 10, and a switch whose one step is
 "Press a pad" has the pad's colour as its light (the pedal's own Pad record:
 no program).
 
+### In a rig's program
+
+Anything more than a switch of its own runs in the rig's program
+(`rules/v1.nim`): pressing a pad from any steps (Note On; Note Off when the
+control is let go, or at once from an event's steps), a light showing any
+pad's colour (a switch's, or one option's in a light that depends on a
+list), a condition on a pad's colour (lit, dark, a named colour, a colour
+number), and a pad's own steps, When its colour changes (a colour message
+that changes it; the same colour again runs nothing). A pad read that way
+is a memory, `<gear>.<pad>`: the channel's behaviour (0-based) times 128
+plus the velocity, 0 dark, set by a note handler on any channel. A light
+showing it is the pad's code below -1 (`pad.pad_code`), which the pedal
+draws in time (program format 13).
+
 ## Loopy Pro
 
 Loopy Pro has no MPK device type. It colours a controller's pads itself for
@@ -81,9 +95,10 @@ in.
   15% and back over its period; a blink is lit the first half of its period;
   the beat's phase is set by Start, else by the first tick after the clock
   comes back.
-- Colour names the editor gives conditions (phase 2): Red 5, Orange 9,
-  Yellow 13, Green 21, Teal 33, Blue 45, Purple 49, Pink 53, White 3 (each
-  the palette's pure hue at full brightness).
+- Colour names the editor gives conditions: Red 5, Orange 9, Yellow 13,
+  Green 21, Teal 33, Blue 45, Purple 49, Pink 53, White 3 (each the
+  palette's pure hue at full brightness; any other is "colour n"). A
+  condition compares the colour number only, not how it shows.
 
 ### To check
 

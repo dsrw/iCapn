@@ -654,6 +654,7 @@ proc pedal_event(kind: cstring, index, value: int) =
     of KNOBS:
       if value < 0 and not g.is_memory: return  # gear's knob not yet known
       g_knob[id] = value
+    of PADS: g_pad[id] = value                  # the computer's colour for it (PADS.md)
     else: return
   of "page":
     # The editor's page is the pedal's (a pedal with another rig on it: not yet).
@@ -2898,7 +2899,20 @@ proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
   for id in doc.gear_ids:
     if doc.gear(id).lists.len > 0: options = true
   if options: result.add ("by", "Depending on…")
+  if now == "pad" or doc.first_pad[0] != "":
+    result.add ("pad", if derived != nil and derived{"pad"} != nil: "Another pad's colour" else: "A pad's colour")
   result.add ("always", "Always")
+
+proc pad_cond_choices(k: string, n: int): (string, seq[(string, string)]) =
+  ## What a pad's condition can be (lit, dark, a named colour, a colour
+  ## number), and which it is.
+  var shown = if k == "pad_lit": "lit" elif n == 0: "dark" else: "number"
+  var opts = @[("lit", "is lit"), ("dark", "is dark")]
+  for (_, name, c) in PAD_COLOUR_NAMES:
+    opts.add ($c, "is " & name)
+    if k == "pad_eq" and n == c: shown = $c
+  opts.add ("number", "has colour number…")
+  (shown, opts)
 
 type CondEdit = proc (f: proc (d, x: JsonNode): JsonNode)
   ## Changes a condition: `f` gets it and gives the new one.
@@ -2965,6 +2979,19 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
           num_in(x.cond_number, prompt & ": the number", proc (n: int) =
             upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(x.cond_kind, %n)), kn.knob_lo, kn.knob_hi)
           if is_builtin_part(gid, pid): text "%"
+        of PADS:
+          let n = x.cond_number
+          let (shown, opts) = pad_cond_choices(k, n)
+          choice(shown, opts, prompt & ": is", proc (v: string) =
+            upd(proc (d, x: JsonNode): JsonNode =
+              case v
+              of "lit": x.set_cond_value("pad_lit")
+              of "dark": x.set_cond_value("pad_eq", %0)
+              of "number": x.set_cond_value("pad_eq", %(if x.cond_kind == "pad_eq" and x.cond_number > 0: x.cond_number else: 1))
+              else: x.set_cond_value("pad_eq", %parse_int(v))))
+          if shown == "number":
+            num_in(n, prompt & ": the colour number", proc (v: int) =
+              upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value("pad_eq", %v)), 0, 127)
         else: discard
 
 proc steps_editor(at: StepList, owner: string): VNode
@@ -3341,11 +3368,14 @@ proc by_row(s: Slot, i: int, o: JsonNode, e: JsonNode): VNode =
   let name = o.name_of(oid)
   let kind = if e == nil or (e.kind == JString and e.get_str == "off"): "dark"
              elif e.kind == JObject and e{"when"} != nil: "cond"
+             elif e.is_read("pad"): "pad"
              else: "colour"
+  var kinds = @[("dark", "Dark"), ("colour", "A colour"), ("cond", "While…")]
+  if kind == "pad" or doc.first_pad[0] != "": kinds.add ("pad", "A pad's colour")
   build_html(tdiv(class = "branch")):
     tdiv(class = "bname"): text name
     tdiv(class = "lit-when"):
-      choice(kind, @[("dark", "Dark"), ("colour", "A colour"), ("cond", "While…")], "Its light on " & name,
+      choice(kind, kinds, "Its light on " & name,
         proc (v: string) =
           picking = nil
           edit_ctl(s, proc (d, c: JsonNode) = d.set_by_entry(c, oid, v)))
@@ -3355,7 +3385,14 @@ proc by_row(s: Slot, i: int, o: JsonNode, e: JsonNode): VNode =
             edit_ctl(s, proc (d, c: JsonNode) =
               let x = c["light"]["colours"][oid]
               x["when"] = f(d, x{"when"})))
-    if kind != "dark":
+      if kind == "pad":
+        part_picker("light-by-pad:sw" & $i & ":" & oid, "Its light on " & name, W_PAD, e["pad"].get_str,
+          e["part"].get_str,
+          proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) =
+            c["light"]["colours"][oid] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
+          proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["colours"][oid]["part"] = %v),
+          no_memory = true)
+    if kind notin ["dark", "pad"]:
       look_editor(look_of(e), "Its light on " & name, proc (k: Look) =
         edit_ctl(s, proc (d, c: JsonNode) = d.set_by_look(c, oid, k)), unlit = kind == "cond")
 
@@ -3724,6 +3761,12 @@ proc switch_panel(i: int): VNode =
         if lmode == "cond":
           cond_editor("light:sw" & $i, c["light"]["when"], "Its light", proc (f: proc (d, x: JsonNode): JsonNode) =
             edit_ctl(s, proc (d, c: JsonNode) = c["light"]["when"] = f(d, c["light"]{"when"})))
+        if lmode == "pad":
+          let l = c["light"]
+          part_picker("light-pad:sw" & $i, "Its light", W_PAD, l["pad"].get_str, l["part"].get_str,
+            proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) =
+              c["light"] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
+            proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["part"] = %v), no_memory = true)
     if stated: discard
     elif lmode == "by":
       by_light_editor(s, i, c)
@@ -4131,15 +4174,25 @@ proc action_row(id: string, n: int): VNode =
 
 proc pad_row(id: string, p: JsonNode): VNode =
   ## A pad: its name and its note (pressed: Note On, let go: Note Off, on the
-  ## gear's channel; the computer colours it with a Note On on that note: PADS.md).
+  ## gear's channel; the computer colours it with a Note On on that note:
+  ## PADS.md); behind ⋯, its When its colour changes steps.
   let pid = p.part_id
-  build_html(tr):
+  let root = "pad:" & id & "/" & pid
+  let has = has_part_steps(root)
+  build_html(tbody(class = "kindrow")):
+   tr:
     td: text_in(p.name_of(""), "Pad name", proc (v: string) =
       upd_part(id, pid, proc (x: JsonNode) = x["name"] = %v))
     td(class = "n"): num_in(p.pad_note, "Note", proc (v: int) =
       upd_part(id, pid, proc (x: JsonNode) = x["note"] = %v))
     td(class = "c"): pad_dot(id, p)
+    td(class = "c"): more_button(id, pid, has)
     td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+   if has or (id & "/" & pid) in open_rows:
+    tr(class = "more"):
+      td(colspan = "5"):
+        if has: part_steps_block(root, "When its colour changes")
+        else: tdiv(class = "adds"): part_steps_add(root, "+ When its colour changes")
 
 # --- the Pedal: its own values, and the rig's memories (its parts that are only remembered) ------
 
@@ -4427,6 +4480,7 @@ proc gear_panel(id: string): VNode =
             th: text "Pad"
             th(title = "Note On when pressed, Note Off when let go"): text "Note"
             th(title = "The colour the computer last gave it"): text "Now"
+            th()
             th()
           for p in g.pads: pad_row(id, p)
       h4: text "It can also"

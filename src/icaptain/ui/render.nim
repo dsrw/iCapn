@@ -653,7 +653,7 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
     c.turn.hidden(r notin {2, 3})        # the arrows steady: only the held switch blinks
     case r
     of 1:
-      let lab = if eng.sw[i].rgb >= 0: eng.sw[i].label else: eng.config.switches[i].label
+      let lab = if eng.runs_rules(i): eng.sw[i].label else: eng.config.switches[i].label
       c.box.bg(if lit: INK_C else: HEADER_GREY)
       c.label.text(if lit: cell_label(lab, i, eng) else: "")
       c.label.text_color(Color(r: 0, g: 0, b: 0))
@@ -718,12 +718,11 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       var label: string
       var ink = Color()
       var lit_ink = false
-      if eng.sw[i].rgb >= 0:                 # a rules program: its colour and label
-        fill = screen_of_look(eng.sw[i].rgb)
-        label = eng.sw[i].label
-      elif eng.sw[i].rgb.is_pad_code:        # a pad: the host's colour, now (PADS.md)
+      if eng.sw[i].rgb >= 0 or eng.sw[i].rgb.is_pad_code:
+        # a rules program's colour, or a pad's (the host's, now: PADS.md); a
+        # rules program's label
         fill = screen_of_look(look_now(eng.sw[i].rgb, eng.pad_clock.beat, eng.ticks_ms))
-        label = eng.config.switches[i].label
+        label = if eng.runs_rules(i): eng.sw[i].label else: eng.config.switches[i].label
       else:
         let swc = eng.config.switches[i]
         let pal = eng.config.palette

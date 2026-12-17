@@ -754,7 +754,7 @@ proc push_pixels(self: var IoApp) =
         if self.rules_on and self.rules.knob_editing:
           self.rules.edit_led(i, int64(self.engine.ticks_ms))
         elif self.sw_advanced(i):
-          if self.rules_on: self.rules.switch_led(i, int64(self.engine.ticks_ms))
+          if self.rules_on: self.rules.switch_led(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
           else: off               # out of date: inert
         elif self.rules_on and self.rules.light(i) >= 0:   # a step lit it
           led_of_look(self.rules.light(i))

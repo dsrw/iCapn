@@ -57,7 +57,9 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 12          ## 12: a list's "chosen" steps, stored once (the state's chosen
+  FORMAT_VERSION* = 13          ## 13: a colour below -1 is a pad's, `pad.pad_code` (PADS.md), drawn
+                                ## in time by the pedal
+                                ## 12: a list's "chosen" steps, stored once (the state's chosen
                                 ## table, OP_CHOOSE, OP_CHOOSE_STEP); nested steps capped (MAX_NESTING)
                                 ## 11: the groups' own steps (`H_APPLIES`)
                                 ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook

@@ -337,6 +337,12 @@ proc expression_input*(self: var Engine, jack, raw: int) =
 
 # --- incoming MIDI feedback ---------------------------------------------------
 
+proc runs_rules*(self: Engine, i: int): bool =
+  ## Core1's view: switch i's colour and label are the rules program's (its
+  ## colour a pad's too, below -1: PADS.md), as core0's status says.
+  i in 0 ..< self.sw.len and (self.sw[i].rgb >= 0 or
+    (self.sw[i].rgb < -1 and i < self.config.switches.len and self.config.switches[i].advanced))
+
 proc is_pad*(self: Engine, i: int): bool =
   ## Switch i is a standard pad switch (PADS.md).
   i >= 0 and i < self.config.switches.len and i < self.sw.len and
