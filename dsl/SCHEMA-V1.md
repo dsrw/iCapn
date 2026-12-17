@@ -140,8 +140,12 @@ name and needs none.
   at most one list chosen by program change (a PC can't say which list).
 - **`lists`**: one of several, remembered. Choosing an option sends `value`
   as a program change or on the list's CC. Without a list `send`, each option
-  sends its own messages (scenes on CCs of their own). An option may instead
-  or also:
+  sends its own messages (scenes on CCs of their own). Whatever chooses it (a
+  step on any control, a rig event, a group) sends it, even when it's already
+  the current option, as applying a group sends everything; what only sets
+  the pedal's memory of it sends nothing: the gear reporting its own change
+  (`follows`), power-on and `start` values, a `pick` with `"send": false`, a
+  snapshot recalled. An option may instead or also:
   - `send`: its own messages (a looper whose record and play are different
     CCs; a modeler that needs PC then CC);
   - `turns_on`: a toggle, `{"gear": g, "part": p}`. Choosing this option
@@ -514,8 +518,9 @@ and knobs are remembered without sending.
 
 ## 8. Compiling
 
-`rules/v1.nim` lowers a document to a v0.2 tree, so the compiler, the
-program format and the runtime don't change:
+`rules/v1.nim` lowers a document to a v0.2 tree, which the compiler turns
+into the pedal's program (format 12 added what choosing an option does,
+stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
 
 - each part is a memory named `<gear>.<part>`: a toggle a bool (mirrored by
   a binding on gear that sends), a list an enum of its option ids, a knob
@@ -523,9 +528,13 @@ program format and the runtime don't change:
   its `start`). Ids can't contain `.`, and part ids are unique in their gear, so
   these never clash; the pedal's own memories start with the reserved ids
   (§2);
-- `toggle` of a toggle is v0.2's `toggle` + `effect`; `pick` is a `set` of
-  the enum plus the option's messages, or a `select` on a radio group when
-  options have `turns_on`; `next` / `prev` are a `match` picking the neighbour;
+- `toggle` of a toggle is v0.2's `toggle` + `effect`; what choosing each
+  option does (its messages, the toggles `turns_on` turns on and off) is the
+  enum's `chosen` steps, stored once (only the options something can choose);
+  `pick`, `next` / `prev` and a group setting the list are a `choose` (`by`
+  ±1 for next / prev), which runs them even when the option is already
+  chosen, and `"send": false`, gear that `follows`, a snapshot recalled and
+  power-on only `set` it;
 - `apply` is the group's settings as actions; `{"group": id}` is the `and` of
   its settings; group `cycle` keeps its place in a hidden int; every group's
   `apply` is also the tree's `applies`, by its id, so the editor's Play can

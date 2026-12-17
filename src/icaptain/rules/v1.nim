@@ -1,9 +1,9 @@
 ## Schema v1 (dsl/SCHEMA-V1.md) lowered to the v0.2 tree the compiler and the
 ## reference engine run. Gear becomes bindings and states the document no
 ## longer declares, one per part (`<gear>.<part>`): a toggle is a binding
-## mirroring a bool (the Pedal's is a plain bool), a list is an enum (a radio
-## group when an option turns a toggle on), a knob is an int (-1 until sent,
-## on gear that sends). Actions and expressions that name a gear's part become
+## mirroring a bool (the Pedal's is a plain bool), a list is an enum whose
+## values' chosen steps (stored once, with the enum) are what choosing an
+## option does, a knob is an int (-1 until sent, on gear that sends). Actions and expressions that name a gear's part become
 ## the v0.2 actions on those, and groups become the action lists that apply
 ## them. The Pedal's built-in parts are the pedal's own values: its page
 ## (`pedal.page`), `set_brightness` and `{"pedal": ...}` reads. Nothing here
@@ -25,7 +25,6 @@ type
     groups: OrderedTable[string, JsonNode]
     states: seq[JsonNode]          ## the v0.2 state list, gear's first
     bindings: JsonNode
-    radio: seq[JsonNode]           ## v0.2 groups: one per list whose options turn toggles on
     pages: seq[string]             ## page ids, in order (none: one page)
     ctl: string                    ## the control being lowered ("" outside controls)
     release_extra: seq[JsonNode]   ## release actions the control's press asked for
@@ -61,7 +60,6 @@ proc rig_unlit(doc: JsonNode): int =
 
 # --- names the lowered tree uses ----------------------------------------------
 
-proc radio_id(g, list: string): string = memory_name(g, list) & ".turns_on"
 const PageState = "pedal.page"
 const DefaultHoldMs* = 500   ## the rig's hold time when it doesn't say
 
@@ -96,10 +94,6 @@ proc pedal_read(gid, pid: string): JsonNode =
     %*{"pedal": pid}
   else: nil
 
-proc has_radio(list: JsonNode): bool =
-  for o in list.options:
-    if o{"turns_on"} != nil: return true
-
 # --- messages -------------------------------------------------------------------
 
 proc message_node(g: JsonNode, m: JsonNode): JsonNode
@@ -130,8 +124,8 @@ proc sends(g: JsonNode, ms: JsonNode): seq[JsonNode] =
   for m in ms.get_elems: result.add %*{"op": "send", "midi": message(g, m)}
 
 proc option_sends(g, list, o: JsonNode): seq[JsonNode] =
-  ## What choosing an option sends itself (the toggle it turns on is the
-  ## radio group's job).
+  ## What choosing an option sends itself (`option_steps` adds the toggles
+  ## options turn on).
   let how = list{"send"}
   if o{"value"} != nil and how != nil:
     let ch = g{"channel"}.get_int(1)
@@ -293,9 +287,14 @@ proc toggle_part(l: Lowering, gid, pid: string): seq[JsonNode] =
   result.add %*{"op": "toggle", "target": m}
   if not l.gear[gid].is_memory: result.add l.turn(gid, pid, %*{"get": m})
 
+proc list_state(gid, lid: string): string =
+  if is_builtin_part(gid, lid): PageState else: memory_name(gid, lid)
+
 proc pick_literal(l: var Lowering, gid, lid: string, oid: string, where: string, send = true): seq[JsonNode] =
-  ## Choose an option. `send` false: the pedal only remembers it (the gear
-  ## changed by itself, or a reset that shouldn't reach the rig).
+  ## Choose an option: the list takes it, and its chosen steps run (what it
+  ## sends, the toggles it turns on), even if it was already chosen. `send`
+  ## false: the pedal only remembers it (the gear changed by itself, or a
+  ## reset that shouldn't reach the rig): nothing runs.
   let g = l.gear_of(gid, where)
   let list = g.find_in(Lists, lid)
   if list == nil: fail(where & ": gear '" & gid & "' has no list '" & lid & "'")
@@ -303,37 +302,35 @@ proc pick_literal(l: var Lowering, gid, lid: string, oid: string, where: string,
   if o == nil:
     if is_builtin_part(gid, lid): fail(where & ": no page '" & oid & "'")
     fail(where & ": gear '" & gid & "' has no option '" & oid & "' in '" & lid & "'")
-  if is_builtin_part(gid, lid): return @[%*{"op": "set", "target": PageState, "value": oid}]   # the page
-  if has_radio(list) and send: result.add %*{"op": "select", "group": radio_id(gid, lid), "value": oid}
-  else: result.add %*{"op": "set", "target": memory_name(gid, lid), "value": oid}
-  if send: result.add option_sends(g, list, o)
+  @[%*{"op": (if send: "choose" else: "set"), "target": list_state(gid, lid), "value": oid}]
 
 proc pick_expr(l: var Lowering, gid, lid: string, value: JsonNode, where: string, send = true): seq[JsonNode] =
+  ## Choose the option a value names (another list's, by its id): as `pick_literal`.
   let g = l.gear_of(gid, where)
   let list = g.find_in(Lists, lid)
   if list == nil: fail(where & ": gear '" & gid & "' has no list '" & lid & "'")
-  let m = memory_name(gid, lid)
-  if is_builtin_part(gid, lid): return @[%*{"op": "set", "target": PageState, "value": value}]   # the page
-  if has_radio(list) and send: result.add %*{"op": "select", "group": radio_id(gid, lid), "value": value}
-  else: result.add %*{"op": "set", "target": m, "value": value}
-  if not send: return
-  var cases = new_jobject()
-  for o in list.options:
-    let s = option_sends(g, list, o)
-    if s.len > 0: cases[o["id"].get_str] = %s
-  if cases.len > 0:
-    result.add %*{"op": "match", "value": {"get": m}, "cases": cases}
+  @[%*{"op": (if send: "choose" else: "set"), "target": list_state(gid, lid), "value": value}]
 
 proc step_option(l: var Lowering, gid, lid: string, by: int, where: string): seq[JsonNode] =
-  ## next / prev: whichever option is current, pick its neighbour (wrapping).
+  ## next / prev: whichever option is current, choose its neighbour (wrapping).
   let g = l.gear_of(gid, where)
   let ids = g.find_in(Lists, lid).option_ids
   if ids.len == 0: fail(where & ": gear '" & gid & "' has no options in '" & lid & "'")
-  if is_builtin_part(gid, lid) and by == 1: return @[%*{"op": "cycle", "target": PageState}]   # the next page
-  var cases = new_jobject()
-  for i, id in ids:
-    cases[id] = %l.pick_literal(gid, lid, ids[(i + by + ids.len) mod ids.len], where)
-  @[%*{"op": "match", "value": {"get": memory_name(gid, lid)}, "cases": cases}]
+  @[%*{"op": "choose", "target": list_state(gid, lid), "by": by}]
+
+proc option_steps(l: var Lowering, gid: string, list, o: JsonNode): seq[JsonNode] =
+  ## What choosing option `o` does, however it's chosen (its chosen steps,
+  ## stored once with the list's memory): the toggle it turns on on and
+  ## every other option's off, then what it sends.
+  let g = l.gear[gid]
+  for x in list.options:
+    let t = x{"turns_on"}
+    if t == nil: continue
+    let where = "gear '" & gid & "': option '" & x{"id"}.get_str & "' turns on"
+    let (tg, _, tp) = l.part_of(t, "gear", Toggles, where)
+    if l.gear[tg].is_memory: fail("gear '" & gid & "': an option turns on the Pedal's yes/no; it turns gear on")
+    result.add l.turn(tg, tp.part_id, %(x == o))
+  result.add option_sends(g, list, o)
 
 proc do_action(l: var Lowering, gid, aid: string, where: string, track_release: bool): seq[JsonNode] =
   let g = l.gear_of(gid, where)
@@ -815,16 +812,6 @@ proc lower_gear(l: var Lowering) =
       if pcs > 1 and g{"follows"}.get_bool(false):
         fail("gear '" & gid & "' follows, and two of its lists are program changes: it can't tell them apart")
       l.states.add %*{"id": memory_name(gid, lid), "type": "enum", "values": ids, "default": def}
-      if has_radio(li):
-        var members = new_jobject()
-        for o in li.options:
-          let t = o{"turns_on"}
-          if t == nil: continue
-          let (tg, _, tp) = l.part_of(t, "gear", Toggles, "gear '" & gid & "': option '" & o["id"].get_str & "' turns on")
-          if l.gear[tg].is_memory: fail("gear '" & gid & "': an option turns on the Pedal's yes/no; it turns gear on")
-          members[o["id"].get_str] = %memory_name(tg, tp.part_id)
-        l.radio.add %*{"id": radio_id(gid, lid), "kind": "radio", "state": memory_name(gid, lid),
-                       "min_active": 1, "max_active": 1, "members": members}
     for k in g.parts(Knobs):
       let kid = k.part_id
       let (lo, hi) = (k.knob_lo, k.knob_hi)
@@ -840,6 +827,72 @@ proc lower_gear(l: var Lowering) =
       else:
         l.states.add %*{"id": memory_name(gid, kid), "type": "int", "min": -1, "max": hi,
                         "default": start.get_int(-1)}
+
+proc lower_chosen(l: var Lowering) =
+  ## Each list's chosen steps, once, with its memory: what choosing each
+  ## option does wherever it's chosen (a step, a group). Writes that only
+  ## remember (the gear reporting itself, `"send": false`, a snapshot) run
+  ## none of it.
+  for gid, g in l.gear.pairs:
+    if gid == PedalId: continue
+    for li in g.parts(Lists):
+      var chosen = new_jobject()
+      for o in li.options:
+        let xs = l.option_steps(gid, li, o)
+        if xs.len > 0: chosen[o["id"].get_str] = %xs
+      if chosen.len == 0: continue
+      let m = memory_name(gid, li.part_id)
+      for st in l.states:
+        if st["id"].get_str == m: st["chosen"] = chosen
+
+proc chooses(n: JsonNode, into: var Table[string, HashSet[string]]) =
+  ## Every `choose` in lowered steps: which options of which memory it can
+  ## choose ("*": any, from a value or a step through).
+  case n.kind
+  of JObject:
+    if n{"op"}.get_str == "choose":
+      let t = n["target"].get_str
+      let v = n{"value"}
+      discard into.has_key_or_put(t, init_hash_set[string]())
+      into[t].incl(if v != nil and v.kind == JString: v.get_str else: "*")
+    for k, v in n.pairs:
+      if k != "chosen": chooses(v, into)
+  of JArray:
+    for v in n: chooses(v, into)
+  else: discard
+
+proc prune_chosen(l: var Lowering, tree: JsonNode) =
+  ## Keep the chosen steps of options something can choose (and those of
+  ## options those steps choose): a list only ever picked by one switch
+  ## stores only that option's.
+  var reach: Table[string, HashSet[string]]
+  chooses(tree, reach)                  # (a memory's own chosen steps aren't walked)
+  var by_id: Table[string, JsonNode]
+  for st in l.states:
+    if st{"chosen"} != nil: by_id[st["id"].get_str] = st
+  var done: Table[string, HashSet[string]]
+  var changed = true
+  while changed:
+    changed = false
+    for id, opts in reach.pairs:
+      if id notin by_id: continue
+      for o, xs in by_id[id]["chosen"].pairs:
+        if ("*" in opts or o in opts) and o notin done.mget_or_put(id, init_hash_set[string]()):
+          done[id].incl o
+          var more: Table[string, HashSet[string]]
+          chooses(xs, more)
+          for t, os in more.pairs:
+            for x in os:
+              if x notin reach.mget_or_put(t, init_hash_set[string]()):
+                reach[t].incl x
+                changed = true
+      if changed: break
+  for id, st in by_id:
+    var kept = new_jobject()
+    for o, xs in st["chosen"].pairs:
+      if o in done.get_or_default(id): kept[o] = xs
+    if kept.len > 0: st["chosen"] = kept
+    else: st.delete "chosen"
 
 proc follows_handlers(l: Lowering): seq[JsonNode] =
   ## Gear that `follows`: what it sends the pedal (a toggle's CC with its on
@@ -929,6 +982,7 @@ proc lower*(doc: JsonNode): JsonNode =
     if id in l.gear: fail("'" & id & "' is both gear and a group")
     l.groups[id] = g
   l.lower_gear()
+  l.lower_chosen()
   for id, gr in l.groups:                  # no group sets what's only read (the battery, power)
     for pid, _ in gr{"sets"}{PedalId}.get_fields:
       if is_read_only_part(PedalId, pid): fail("group '" & id & "': the Pedal's '" & pid & "' is only read, never set")
@@ -991,7 +1045,6 @@ proc lower*(doc: JsonNode): JsonNode =
   result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n")}}
   if l.bindings.len > 0: result["bindings"] = l.bindings
   if l.states.len > 0: result["state"] = %l.states
-  if l.radio.len > 0: result["groups"] = %l.radio
   if doc{"edit_knobs"} != nil:
     result["param_edit"] = %*{"enabled": true, "enter": "hold",
                               "hold_ms": doc["edit_knobs"]{"hold_ms"}.get_int(2000)}
@@ -1019,3 +1072,4 @@ proc lower*(doc: JsonNode): JsonNode =
       snaps.add %*{"id": sn["id"], "states": ss, "slots": sn{"slots"}.get_int(1),
                    "persist": sn{"persist"}.get_bool(false)}
     result["snapshots"] = snaps
+  l.prune_chosen(result)

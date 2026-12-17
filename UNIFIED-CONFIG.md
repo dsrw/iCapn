@@ -143,6 +143,15 @@ messages (`trigger`s of actions with no `release`) are system.json's
 `boot_message` instead, which the pedal's System menu edits; `merge` reads it
 back as those steps, on the channel's gear (`midi<n>`).
 
+Format 12 stores what choosing each option of a list does once (header slot
+3, the chosen block: a table of code offsets per enum memory), run by a
+"choose" write (`OP_CHOOSE`, `OP_CHOOSE_STEP`) wherever the option is chosen,
+instead of a copy at every step and group that picks it; quiet writes (the
+gear reporting itself, power-on, a snapshot) run none of it. Steps that run
+steps (chosen steps, a binding's on/off code) nest at most 8 deep and 256
+times in one event. Older firmware refuses a format 12 program ("unsupported
+version"), and the editor offers it the update (PEDAL-CONNECT.md).
+
 Which controls the program drives is already in its controls table. At load
 the pedal compares the hash with section 4, and checks that the program has a
 control for every control the config marks advanced:

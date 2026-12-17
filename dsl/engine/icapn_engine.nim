@@ -62,6 +62,9 @@ type
     battery*: int                ## 0..100 (100 without a battery)
     has_battery*: bool
     brightness*: int             ## what it shows now, 0..100
+    depth: int                   ## nested steps running now (`nested`)
+    chained: int                 ## nested steps run in this event
+    cut*: int                    ## nested steps skipped (too deep, or too many: a loop)
     snap_decl: Table[string, JsonNode]
     snap_slots: Table[string, Table[int, seq[Value]]]  ## snapshot id -> slot -> values
     warnings*: seq[string]
@@ -359,6 +362,35 @@ proc set_state(e: Engine, id: string, v: Value) =
   else:
     e.state[id] = v
 
+const
+  MaxNesting = 8     ## as the pedal's runtime (`rules/program`): steps that steps run
+  MaxChained = 256   ## nest this deep at most, and run this many times in one event
+
+proc nested(e: Engine, acts: JsonNode) =
+  ## Steps that steps run (an option's chosen steps, a toggle's own on / off
+  ## steps): a chain past MaxNesting deep, or past MaxChained in one event,
+  ## stops there.
+  if acts == nil or acts.len == 0: return
+  if e.depth >= MaxNesting or e.chained >= MaxChained:
+    inc e.cut
+    return
+  inc e.depth
+  inc e.chained
+  e.run_actions(acts)
+  dec e.depth
+
+proc choose(e: Engine, id: string, v: Value) =
+  ## An enum state to a value, then that value's chosen steps, even if it was
+  ## already so. A value it doesn't have is ignored, steps and all.
+  let d = e.state_decl.get_or_default(id, nil)
+  if d == nil: return
+  let c = coerce_to_decl(d, v)
+  if c.kind == vk_str and c.s == "\0invalid":
+    e.warnings.add "choose: '" & val_str(v) & "' isn't a value of " & id
+    return
+  e.state[id] = c
+  e.nested(d{"chosen"}{c.s})
+
 proc send_effect(e: Engine, eff_id: string, on: bool) =
   ## Send a binding's bypass on/off, mirror its `state` if present, then its
   ## own messages (`send_on` / `send_off`), however it was turned.
@@ -377,7 +409,7 @@ proc send_effect(e: Engine, eff_id: string, on: bool) =
     else: discard
   if b.has_key("state"):
     e.set_state(b["state"].get_str, vb(on))
-  e.run_actions(b{if on: "send_on" else: "send_off"})
+  e.nested(b{if on: "send_on" else: "send_off"})
 
 proc apply_scene(e: Engine, scene_name: string, touch_amp: bool)
 
@@ -512,6 +544,20 @@ proc run_action(e: Engine, a: JsonNode) =
     for g in e.groups:
       if g{"kind"}.get_str == "scenes" and g{"state"}.get_str == id:
         e.apply_scene(val_str(e.get_state(id)), true)
+  of "choose":
+    let id = a["target"].get_str
+    if a.has_key("by"):
+      let d = e.state_decl.get_or_default(id, nil)
+      if d == nil or d{"values"}.len == 0: return
+      let vals = d["values"]
+      let cur = val_str(e.get_state(id))
+      var idx = 0
+      for k in 0 ..< vals.len:
+        if vals[k].get_str == cur: idx = k; break
+      let n = vals.len
+      e.choose(id, vs(vals[(((idx + a["by"].get_int) mod n) + n) mod n].get_str))
+    else:
+      e.choose(id, e.eval_expr(a["value"]))
   of "select":
     let g = e.group_by_id(a["group"].get_str)
     if g != nil: e.select_group(g, val_str(e.eval_expr(a["value"])))
@@ -594,7 +640,9 @@ proc exit_param_edit(e: Engine) =
 # ---------------------------------------------------------------------------
 
 proc clear_ctx(e: Engine) =
+  ## (Every event starts here: its own count of nested steps too.)
   e.ctx = EvalCtx(vars: init_table[string, int]())
+  e.chained = 0
 
 proc touched*(e: Engine) =
   ## Something was touched: the tree's `touched` steps, before what the

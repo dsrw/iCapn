@@ -583,7 +583,7 @@ suite "the bridge":
         {"op": "send", "midi": {"type": "cc", "channel": 9, "cc": 8, "value": 127}}]}}]}
     let (bytes, _) = compile(tree)
     let prog = load(bytes)
-    check prog.hdr(H_CHANNEL) == 1                                  # unused: the pedal has no default
+    check prog.hdr(H_CHOSEN) == 0                                   # (once the unused default channel)
     var pl = Player.init(prog, switches = 10, pedals = 2)
     pl.switch_edge(0, true, 0)
     let m = pl.take_midi()
@@ -1745,3 +1745,134 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
         discard lower(d)
         check false
       except LowerError as e: check OldFormat in e.msg
+
+suite "chosen steps: what choosing an option does, stored once":
+  proc runtime_of(doc: JsonNode): (Runtime, Symbols, seq[uint8]) =
+    let (bytes, syms) = compile(if doc{"icapn"} != nil: lower(doc) else: doc)
+    var buf = bytes
+    var rt = Runtime.init(load(buf))
+    check rt.prog.verify == ""
+    (rt, syms, bytes)
+
+  proc amp(): JsonNode =
+    %*{"icapn": 1, "gear": {"amp": {"channel": 2, "follows": true, "lists": [{"id": "option", "send": "pc", "options": [
+         {"id": "clean", "value": 0}, {"id": "crunch", "value": 1}, {"id": "lead", "value": 2, "send": [{"cc": 9, "value": 1}]}]}]}},
+       "groups": {"solo": {"sets": {"amp": {"option": "lead"}}}},
+       "snapshots": [{"id": "snap", "gear": ["amp"]}],
+       "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}]}},
+                    {"kind": "switch", "index": 2, "on": {"press": [{"op": "next", "gear": "amp", "part": "option"}]}},
+                    {"kind": "switch", "index": 3, "on": {"press": [{"op": "apply", "group": "solo"}]}},
+                    {"kind": "switch", "index": 4, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead", "send": false}]}},
+                    {"kind": "switch", "index": 5, "on": {"press": [{"op": "store", "snapshot": "snap"}]}},
+                    {"kind": "switch", "index": 6, "on": {"press": [{"op": "recall", "snapshot": "snap"}]}}]}
+
+  proc press(rt: var Runtime, i: int): seq[string] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    for m in rt.sent: result.add m.midi_str
+    rt.sent.set_len(0)
+
+  proc option_of(rt: Runtime, syms: Symbols, id = "amp.option"): string =
+    let s = syms.states.find(id)
+    syms.enum_values[s][rt.value(s)]
+
+  test "an option's messages are stored once, with its list, not at every step that picks it":
+    let t = lower(amp())
+    var st: JsonNode
+    for s in t["state"]:
+      if s["id"].get_str == "amp.option": st = s
+    check st{"chosen"}{"lead"} != nil and st["chosen"].len == 3     # (next reaches every option)
+    check not ($t["controls"]).contains("\"program\"")             # no PC at the steps
+    # more switches stepping through it add a control and a step each (its
+    # record, a 3-word step, its label), not the options' messages again
+    var d = amp()
+    for i in 7 .. 10:
+      d["controls"].add %*{"kind": "switch", "index": i, "on": {"press": [{"op": "next", "gear": "amp", "part": "option"}]}}
+    let (_, _, bytes1) = runtime_of(amp())
+    let (_, _, bytes2) = runtime_of(d)
+    check bytes2.len - bytes1.len == 4 * (ControlWords + 7) * 2
+
+  test "a list picked by one step keeps only that option's steps":
+    var d = amp()
+    d["controls"] = %*[{"kind": "switch", "index": 1, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "crunch"}]}}]
+    d.delete "groups"
+    let t = lower(d)
+    for s in t["state"]:
+      if s["id"].get_str == "amp.option": check s["chosen"].len == 1 and s["chosen"]{"crunch"} != nil
+
+  test "choosing runs the option's steps, even when it's already chosen":
+    var (rt, syms, _) = runtime_of(amp())
+    check rt.press(1) == @["pc ch2 prog2", "cc ch2 cc9 1"]
+    check rt.press(1) == @["pc ch2 prog2", "cc ch2 cc9 1"]       # again: chosen again
+    check rt.press(3) == @["pc ch2 prog2", "cc ch2 cc9 1"]       # a group re-sends it too
+    check rt.press(2) == @["pc ch2 prog0"]                       # next, wrapping
+    check rt.option_of(syms) == "clean"
+
+  test "quiet writes run nothing: the gear reporting itself, send false, a snapshot, power-on":
+    var (rt, syms, _) = runtime_of(amp())
+    rt.power_on()
+    check rt.sent.len == 0 and rt.option_of(syms) == "clean"   # starts on its first, quietly
+    rt.inbound(IE_PC, 2, 2, 0)                                   # the amp says it's on lead
+    check rt.sent.len == 0 and rt.option_of(syms) == "lead"
+    discard rt.press(2)                                          # (clean)
+    check rt.press(4).len == 0 and rt.option_of(syms) == "lead"  # "send": false
+    check rt.press(5).len == 0                                   # stored
+    discard rt.press(2)
+    check rt.press(6).len == 0 and rt.option_of(syms) == "lead"  # recalled: remembered, not sent
+    # a program replacing this one live keeps the option, quietly
+    let kept = rt.keep()
+    var (rt2, syms2, _) = runtime_of(amp())
+    rt2.restore(kept)
+    check rt2.sent.len == 0 and rt2.option_of(syms2) == "lead"
+
+  test "steps that choose in a loop are cut off, the same on the runtime and the reference engine":
+    # a's chosen steps choose b, whose choose a: forever, but for the cap
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "state": [{"id": "x", "type": "enum", "values": ["a", "b"], "default": "a",
+                 "chosen": {"a": [{"op": "send", "midi": {"type": "cc", "cc": 1, "value": 1}},
+                                  {"op": "choose", "target": "x", "value": "b"}],
+                            "b": [{"op": "send", "midi": {"type": "cc", "cc": 2, "value": 2}},
+                                  {"op": "choose", "target": "x", "value": "a"}]}}],
+      "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "choose", "target": "x", "value": "a"}]}}]}
+    var (rt, syms, _) = runtime_of(tree)
+    let e = new_engine(tree)
+    rt.switch_event(0, EV_PRESS)
+    e.switch_event("s1", "press")
+    check rt.sent.len == MaxNesting                  # one message per level, then it stops
+    check rt.cut == 1 and e.cut == 1
+    var got: seq[string]
+    for m in rt.sent: got.add m.midi_str
+    check got == e.take_midi()
+    check rt.state_str(syms, 0) == val_str(e.state["x"])
+    # pressing again works the same: the count starts over each event
+    rt.sent.set_len(0)
+    rt.switch_event(0, EV_PRESS)
+    check rt.sent.len == MaxNesting and rt.cut == 2
+
+  test "steps that fan out are cut off after MaxChained in one event":
+    # each level chooses itself twice: 2^depth runs, capped
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "state": [{"id": "x", "type": "enum", "values": ["a"], "default": "a",
+                 "chosen": {"a": [{"op": "send", "midi": {"type": "cc", "cc": 1, "value": 1}},
+                                  {"op": "choose", "target": "x", "value": "a"},
+                                  {"op": "choose", "target": "x", "value": "a"}]}}],
+      "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "choose", "target": "x", "value": "a"}]}}]}
+    var (rt, _, _) = runtime_of(tree)
+    let e = new_engine(tree)
+    rt.switch_event(0, EV_PRESS)
+    e.switch_event("s1", "press")
+    check rt.sent.len == min(MaxChained, (1 shl MaxNesting) - 1)
+    check e.take_midi().len == rt.sent.len and rt.cut > 0 and e.cut == rt.cut
+
+  test "a chosen table that points nowhere fails verification":
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "state": [{"id": "x", "type": "enum", "values": ["a", "b"], "default": "a",
+                 "chosen": {"b": [{"op": "send", "midi": {"type": "cc", "cc": 2, "value": 2}}]}}],
+      "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "choose", "target": "x", "by": 1}]}}]}
+    var (bytes, _) = compile(tree)
+    let prog = load(bytes)
+    check prog.verify == "" and prog.chosen_count == 1
+    let t = prog.chosen_table(0)
+    check prog.w(t) == -1 and prog.w(t + 1) >= 0
+    bytes[2 * (t + 1)] = 0xFF; bytes[2 * (t + 1) + 1] = 0x7F       # past the code
+    check load(bytes).verify == "chosen code"
