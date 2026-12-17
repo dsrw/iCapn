@@ -9,7 +9,7 @@
 ## - A trial boot counts itself in the record before it starts (a power cut
 ##   counts as a failed boot too), and runs under the watchdog: the firmware
 ##   feeds it until it confirms itself (`receive.confirm`).
-## - After `TrialLimit` boots without confirming, or if the active slot is bad,
+## - After `TRIAL_LIMIT` boots without confirming, or if the active slot is bad,
 ##   it goes back to the other slot, and marks the failed one invalid.
 ## - No record at all (flashed by hand with an image without one, or a record
 ##   sector torn mid-erase): slot A if its vectors are good, else B.
@@ -38,13 +38,13 @@ proc slot_vectors_ok*(slot: uint8): bool =
   vectors_ok(read_u32(base), read_u32(base + 4), slot)
 
 proc slot_ok(rec: MetaRecord, slot: uint8, check_crc: bool): bool =
-  rec.slot_valid(slot) and rec.slot_len(slot) > 0'u32 and rec.slot_len(slot) <= SlotLen and
+  rec.slot_valid(slot) and rec.slot_len(slot) > 0'u32 and rec.slot_len(slot) <= SLOT_LEN and
     slot_vectors_ok(slot) and
     (not check_crc or slot_crc_in_flash(slot, rec.slot_len(slot)) == rec.slot_crc(slot))
 
 proc boot_plan*(): BootPlan =
   let m = meta_scan()
-  if m.isNone:
+  if m.is_none:
     if slot_vectors_ok(0'u8): return BootPlan(slot: 0'u8)
     if slot_vectors_ok(1'u8): return BootPlan(slot: 1'u8)
     return BootPlan(bootsel: true)
@@ -60,19 +60,19 @@ proc boot_plan*(): BootPlan =
     else: a_ok = a_ok and slot_ok(rec, 0'u8, true)
   let d = decide_boot(active, trial, uint32(rec.trial_boots), a_ok, b_ok)
   case d.action
-  of baBootsel:
+  of BA_BOOTSEL:
     result = BootPlan(bootsel: true)
-  of baBootSlot:
+  of BA_BOOT_SLOT:
     result = BootPlan(slot: d.slot, watchdog: trial)
     if d.bump_trial:
       var next = meta_next(m)
       if next.trial_boots < 255'u8: inc next.trial_boots
       meta_append(next)
       result.wrote = true
-  of baRevert:
+  of BA_REVERT:
     var next = meta_next(m)
     next.active_slot = d.slot
-    next.flags = next.flags and not FlagTrial
+    next.flags = next.flags and not FLAG_TRIAL
     next.trial_boots = 0'u8
     next.set_slot(1'u8 - d.slot, false)     # the one that failed isn't a fallback
     meta_append(next)

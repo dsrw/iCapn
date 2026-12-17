@@ -104,7 +104,7 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   ## USB MIDI goes to the host; the radio and DIN go nowhere.
   if port == PORT_USB: host_io.midi_out.add bytes
 
-proc midi_try_send*(self: var Hal, bytes: openArray[uint8], port: MidiPort): bool =
+proc midi_try_send*(self: var Hal, bytes: open_array[uint8], port: MidiPort): bool =
   ## (The host's MIDI out never fills.)
   if port != PORT_USB: return false
   host_io.midi_out.add bytes
@@ -191,7 +191,7 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   if host_io.rules.len == 0: (nil, 0)
   else: (cast[ptr UncheckedArray[uint8]](host_io.rules[0].addr), host_io.rules.len)
 
-proc rules_save*(self: Hal, program: openArray[uint8]): bool =
+proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   if 12 + program.len > 16 * 1024: return false   # the device's flash region
   host_io.rules = @program
   true

@@ -23,7 +23,7 @@ import std/[json, strutils, sets, tables, sequtils]
 import ./[compiler, program, v1, learn_table]
 import ../config_json
 from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src
-from ../models/palette import FullLevel, DefaultUnlitLevel
+from ../models/palette import FULL_LEVEL, DEFAULT_UNLIT_LEVEL
 
 export compiler, v1
 
@@ -40,9 +40,9 @@ type
                              ## `start`, when it's only actions' messages (else the program runs it)
 
 const
-  SourceJson* = '\0'         ## stored-source format byte: JSON follows
-  SourceDeflate* = '\1'      ## deflate-raw compressed JSON (the editor's)
-  PlaceholderKeys = ["label"]
+  SOURCE_JSON* = '\0'        ## stored-source format byte: JSON follows
+  SOURCE_DEFLATE* = '\1'     ## deflate-raw compressed JSON (the editor's)
+  PLACEHOLDER_KEYS = ["label"]
     ## What an advanced record keeps of the pedal's: controls have no names,
     ## and a switch's label comes from the document.
 
@@ -55,7 +55,7 @@ proc describe(ct: JsonNode): string =
 proc drop(o: JsonNode, k: string) =
   if o.has_key(k): o.delete k
 
-proc only_keys(o: JsonNode, keys: openArray[string]): bool =
+proc only_keys(o: JsonNode, keys: open_array[string]): bool =
   for k, _ in o.pairs:
     if k notin keys: return false
   true
@@ -102,10 +102,10 @@ proc refs_outside(doc, ct: JsonNode): CountTable[string] =
   for k, v in doc.pairs:
     if k == "gear":
       for _, g in v.pairs:
-        for li in g.parts(Lists):
+        for li in g.parts(LISTS):
           for o in li.options:
             count_refs(o{"do"}, gear, result)               # its When chosen steps
-        for t in g.parts(Toggles):
+        for t in g.parts(TOGGLES):
           for key in ["do_on", "do_off"]: count_refs(t{key}, gear, result)
     elif k == "controls":
       for c in v:
@@ -165,13 +165,13 @@ proc states_toggle(doc, ct: JsonNode): tuple[gear, part: string, momentary: bool
   let on = ct{"on"}
   if on == nil: return
   var momentary = false
-  if on.only_keys(["press"]) and on{"press"} == %*[{"op": "next", "gear": PedalId, "part": sid}]: discard
+  if on.only_keys(["press"]) and on{"press"} == %*[{"op": "next", "gear": PEDAL_ID, "part": sid}]: discard
   elif on.only_keys(["press", "release"]) and
-       on{"press"} == %*[{"op": "pick", "gear": PedalId, "part": sid, "option": st[1]["id"]}] and
-       on{"release"} == %*[{"op": "pick", "gear": PedalId, "part": sid, "option": st[0]["id"]}]:
+       on{"press"} == %*[{"op": "pick", "gear": PEDAL_ID, "part": sid, "option": st[1]["id"]}] and
+       on{"release"} == %*[{"op": "pick", "gear": PEDAL_ID, "part": sid, "option": st[0]["id"]}]:
     momentary = true
   else: return
-  if mentions_list(doc, PedalId, sid, ct): return
+  if mentions_list(doc, PEDAL_ID, sid, ct): return
   (g, p, momentary)
 
 proc states_colours(ct: JsonNode): tuple[ok: bool, rec: JsonNode] =
@@ -184,12 +184,12 @@ proc states_colours(ct: JsonNode): tuple[ok: bool, rec: JsonNode] =
   if colour <= 0:
     return (a{"colour"}.get_int(0) <= 0, nil)
   if b{"dim"}.get_bool(false): return (false, nil)
-  var rec = %*{"color": colour, "lit_level": b{"level"}.get_int(FullLevel), "unlit_color": 0, "unlit_level": -1}
+  var rec = %*{"color": colour, "lit_level": b{"level"}.get_int(FULL_LEVEL), "unlit_color": 0, "unlit_level": -1}
   let uc = a{"colour"}.get_int(0)
   if uc <= 0: rec["unlit_level"] = %0
   else:
     if uc != colour: rec["unlit_color"] = %uc
-    if not a{"dim"}.get_bool(false): rec["unlit_level"] = %a{"level"}.get_int(FullLevel)
+    if not a{"dim"}.get_bool(false): rec["unlit_level"] = %a{"level"}.get_int(FULL_LEVEL)
   (true, rec)
 
 proc on_off_states(c: JsonNode, g, p: string, momentary: bool, rec: JsonNode) =
@@ -202,21 +202,21 @@ proc on_off_states(c: JsonNode, g, p: string, momentary: bool, rec: JsonNode) =
   if rec != nil:
     let colour = rec{"color"}.get_int(1)
     on["colour"] = %colour
-    let lit = rec{"lit_level"}.get_int(FullLevel)
-    if lit != FullLevel: on["level"] = %lit
+    let lit = rec{"lit_level"}.get_int(FULL_LEVEL)
+    if lit != FULL_LEVEL: on["level"] = %lit
     let uc = rec{"unlit_color"}.get_int(0)
     let ul = rec{"unlit_level"}.get_int(-1)
     if ul != 0:
       off["colour"] = %(if uc > 0: uc else: colour)
       if ul < 0: off["dim"] = %true
-      elif ul != FullLevel: off["level"] = %ul
+      elif ul != FULL_LEVEL: off["level"] = %ul
   off["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": false}]
   on["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": true}]
   c["states"] = %*[off, on]
   c["on"] = if momentary:
-              %*{"press": [{"op": "pick", "gear": PedalId, "part": sid, "option": "on"}],
-                 "release": [{"op": "pick", "gear": PedalId, "part": sid, "option": "off"}]}
-            else: %*{"press": [{"op": "next", "gear": PedalId, "part": sid}]}
+              %*{"press": [{"op": "pick", "gear": PEDAL_ID, "part": sid, "option": "on"}],
+                 "release": [{"op": "pick", "gear": PEDAL_ID, "part": sid, "option": "off"}]}
+            else: %*{"press": [{"op": "next", "gear": PEDAL_ID, "part": sid}]}
 
 proc record_message(m: JsonNode, ch: int): JsonNode
 
@@ -239,7 +239,7 @@ proc toggle_of(doc: JsonNode, g, p: string): JsonNode =
   ## a Memory), starting off, its own steps only sending messages. Nil otherwise.
   let gd = doc{"gear"}{g}
   if gd == nil or gd.is_memory: return nil
-  let t = gd.find_in(Toggles, p)
+  let t = gd.find_in(TOGGLES, p)
   if t == nil or t{"start"}.get_bool(false): return nil
   for k in ["do_on", "do_off"]:                # other steps: the program's
     if not sent_messages(t{k}, gd{"channel"}.get_int(1)).ok: return nil
@@ -290,7 +290,7 @@ proc light_colours(light: JsonNode, g, p: string, momentary: bool): tuple[ok: bo
   if not (follows or held) or light{"colour"} == nil or light["colour"].kind != JInt or
      not light.only_keys(["when", "while", "colour", "level", "unlit"]): return (false, nil)
   let colour = light["colour"].get_int
-  var rec = %*{"color": colour, "lit_level": light{"level"}.get_int(FullLevel),
+  var rec = %*{"color": colour, "lit_level": light{"level"}.get_int(FULL_LEVEL),
                "unlit_color": 0, "unlit_level": -1}
   let u = light{"unlit"}
   if u != nil:
@@ -302,14 +302,14 @@ proc light_colours(light: JsonNode, g, p: string, momentary: bool): tuple[ok: bo
     else: return (false, nil)
   (true, rec)
 
-const Calibration = ["cal_min", "cal_max"]
+const CALIBRATION = ["cal_min", "cal_max"]
   ## A jack's calibration is the pedal's own (it fits the expression pedal
   ## plugged in), never the rig's: an upload keeps whatever the pedal has.
 
 proc pedal_fields(ct: JsonNode, rec: JsonNode) =
   ## Record fields the document doesn't model (a pad …) go back as they came.
   for k, v in ct{"pedal"}.get_fields:
-    if k notin Calibration: rec[k] = v
+    if k notin CALIBRATION: rec[k] = v
 
 proc from_base(base: JsonNode): JsonNode =
   ## A record to fill in, starting from the pedal's own: what the document
@@ -371,7 +371,7 @@ proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, c
   result = from_base(base)
   if ct{"label"} != nil: result["label"] = ct["label"]
   let gd = doc["gear"][g]
-  let oo = gd.find_in(Toggles, p)
+  let oo = gd.find_in(TOGGLES, p)
   let follows = gd{"follows"}.get_bool(false)
   if follows and colours == nil: return nil   # memory following with no light: the program's
   let ch = gd{"channel"}.get_int(1)
@@ -389,7 +389,7 @@ proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, c
   result["feedback_mode"] = %(if colours == nil: "disabled" elif follows: "midi" else: "auto")
   if colours != nil:                               # with no light, the pedal keeps its colours
     result["color"] = colours["color"]
-    result.set_or_drop("lit_level", colours["lit_level"], %FullLevel)
+    result.set_or_drop("lit_level", colours["lit_level"], %FULL_LEVEL)
     result.set_or_drop("unlit_color", colours["unlit_color"], %0)
     result.set_or_drop("unlit_level", colours["unlit_level"], %(-1))
   pedal_fields(ct, result)
@@ -406,7 +406,7 @@ proc knob_of(doc: JsonNode, g, k: string): JsonNode =
   ## A knob of gear that sends (not a Memory's number), or nil.
   let gd = doc{"gear"}{g}
   if gd == nil or gd.is_memory: return nil
-  gd.find_in(Knobs, k)
+  gd.find_in(KNOBS, k)
 
 proc knob_cc(doc: JsonNode, g, k: string): JsonNode =
   let kn = knob_of(doc, g, k)
@@ -453,16 +453,16 @@ proc expression_record(doc, ct, base: JsonNode): JsonNode =
     if sg == "" or not ct.plain_states or not plain_on_off(doc, sg, sp): return nil
     (g, p) = (sg, sp)
     result["mode"] = %(if momentary: "momentary" else: "toggle")
-    result["cc"] = doc["gear"][g].find_in(Toggles, p)["cc"]
+    result["cc"] = doc["gear"][g].find_in(TOGGLES, p)["cc"]
   elif on.only_keys(["press"]) and is_toggle(on{"press"}, g, p):
     if not plain_on_off(doc, g, p): return nil
     result["mode"] = %"toggle"
-    result["cc"] = doc["gear"][g].find_in(Toggles, p)["cc"]
+    result["cc"] = doc["gear"][g].find_in(TOGGLES, p)["cc"]
   elif on.only_keys(["press", "release"]) and is_turn(on{"press"}, true, g, p):
     var g2, p2 = ""
     if not is_turn(on{"release"}, false, g2, p2) or g2 != g or p2 != p or not plain_on_off(doc, g, p): return nil
     result["mode"] = %"momentary"
-    result["cc"] = doc["gear"][g].find_in(Toggles, p)["cc"]
+    result["cc"] = doc["gear"][g].find_in(TOGGLES, p)["cc"]
   else: return nil
   if result["mode"].get_str != "continuous" and lo >= 0 and (lo, hi) != (0, 127): return nil
   if refs_outside(doc, ct)[part_key(g, p)] > 0: return nil
@@ -495,7 +495,7 @@ proc encoder_records(doc, ct, base_enc, base_push: JsonNode): tuple[enc, push: J
     if not plain_on_off(doc, g, p) or refs_outside(doc, ct)[part_key(g, p)] > 0: return
     push["send_mode"] = %(if momentary: "momentary" else: "toggle")
     push["channel"] = doc["gear"][g]["channel"]
-    push["cc"] = doc["gear"][g].find_in(Toggles, p)["cc"]
+    push["cc"] = doc["gear"][g].find_in(TOGGLES, p)["cc"]
     push["feedback_mode"] = %(if doc["gear"][g]{"follows"}.get_bool(false): "midi" else: "disabled")
   elif on{"release"}.get_elems.len > 0 or ct.has_states: return
   elif ct{"pedal"}{"push"} == nil:
@@ -543,7 +543,7 @@ proc boot_records(doc: JsonNode): JsonNode =
     if st{"op"}.get_str != "trigger" or not st.only_keys(["op", "gear", "part"]): return nil
     let g = doc{"gear"}{st{"gear"}.get_str}
     if g == nil or g.is_memory: return nil
-    let a = g.find_in(Actions, st{"part"}.get_str)
+    let a = g.find_in(ACTIONS, st{"part"}.get_str)
     if a == nil or a{"release"}.get_elems.len > 0: return nil
     for m in a{"send"}.get_elems:
       let r = record_message(m, g{"channel"}.get_int(1))
@@ -563,13 +563,13 @@ proc source_json*(stored: string): JsonNode =
   ## A compressed one must be inflated by the caller first.
   if stored.len == 0: return nil
   case stored[0]
-  of SourceJson: parse_json(stored[1 .. ^1])
-  of SourceDeflate: fail("the advanced source is compressed: inflate it first")
+  of SOURCE_JSON: parse_json(stored[1 .. ^1])
+  of SOURCE_DEFLATE: fail("the advanced source is compressed: inflate it first")
   else: fail("unknown advanced source format")
 
 proc stamp*(program: var seq[uint8], stored: string) =
   ## Point a program at a stored source (e.g. after compressing it).
-  if program.len < HeaderWords * 2: return
+  if program.len < HEADER_WORDS * 2: return
   let h = fnv1a(stored)
   program[2 * H_SRC_HASH_LO] = uint8(h and 0xFF)
   program[2 * H_SRC_HASH_LO + 1] = uint8((h shr 8) and 0xFF)
@@ -618,7 +618,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
     for i in 0 ..< ctl[key].len:
       if ctl[key][i]{"advanced"}.get_bool(false):
         var rec = new_j_object()
-        for k in PlaceholderKeys:
+        for k in PLACEHOLDER_KEYS:
           if ctl[key][i].has_key(k): rec[k] = ctl[key][i][k]
         ctl[key].elems[i] = rec
   if ctl{"encoder"}{"advanced"}.get_bool(false):
@@ -649,7 +649,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
       if std != nil: ctl[list].elems[index - 1] = std
       else:
         ctl[list].elems[index - 1] = placeholder(ct)
-        for k in Calibration:
+        for k in CALIBRATION:
           if base{k} != nil: ctl[list][index - 1][k] = base[k]
         result.advanced.add describe(ct)
         for c in cts: adv.add c
@@ -699,7 +699,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   for k, v in doc.pairs:      # (the editor's own part goes to the config: `system_for`)
     if k notin ["controls", "editor"] and not (k == "start" and boot): src[k] = v
   src["controls"] = adv
-  result.source = SourceJson & $src
+  result.source = SOURCE_JSON & $src
   result.program = compile(lower(src), fnv1a(result.source)).bytes
 
 proc default_palette_colors*(): JsonNode =
@@ -724,7 +724,7 @@ proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   if sp.encoder_use != "": result["encoder_use"] = %sp.encoder_use
   let d = doc{"display"}
   if d{"switches"} != nil: result["switches"] = %d["switches"].get_bool
-  result["unlit_level"] = %d{"unlit"}.get_int(DefaultUnlitLevel).clamp(0, 100)
+  result["unlit_level"] = %d{"unlit"}.get_int(DEFAULT_UNLIT_LEVEL).clamp(0, 100)
   if d{"status"}.get_str("") in ["always", "changes", "off"]: result["status"] = d["status"]
   let lm = d{"log_midi"}.get_str("")
   if lm in ["both", "in", "out", "none"]: result["log_midi"] = %lm
@@ -771,7 +771,7 @@ proc gear_for_switch(doc: JsonNode, ch: int, on_off: JsonNode, follows: bool,
   ## after the switch's label (`name`), or its CC ("CC n"), or "Switch".
   for id, g in doc["gear"].pairs:
     if g.is_memory or g{"channel"}.get_int != ch or g{"follows"}.get_bool(false) != follows: continue
-    for t in g.parts(Toggles):
+    for t in g.parts(TOGGLES):
       if same_on_off(t, on_off) and not t{"start"}.get_bool(false): return (id, t.part_id)
   var taken: HashSet[string]
   for id, _ in doc["gear"].pairs: taken.incl id
@@ -783,17 +783,17 @@ proc gear_for_switch(doc: JsonNode, ch: int, on_off: JsonNode, follows: bool,
     elif base.len > 0 and base[^1] != '_': base.add '_'
   base = base.strip(chars = {'_'})
   if base == "" or base[0] in Digits: base = "g" & base
-  if base in ReservedGearIds: base = base & "_gear"
+  if base in RESERVED_GEAR_IDS: base = base & "_gear"
   var id = base
   var n = 2
   while id in taken:
     id = base & "_" & $n
     inc n
-  var t = %*{"id": DefaultToggle}
+  var t = %*{"id": DEFAULT_TOGGLE}
   for k, v in on_off.pairs: t[k] = v
-  doc["gear"][id] = %*{"name": words, "channel": ch, Toggles: [t]}
+  doc["gear"][id] = %*{"name": words, "channel": ch, TOGGLES: [t]}
   if follows: doc["gear"][id]["follows"] = %true
-  (id, DefaultToggle)
+  (id, DEFAULT_TOGGLE)
 
 proc plain_gear(doc: JsonNode, ch, cc: int, follows: bool): tuple[gear, part: string] =
   ## A toggle for an expression pedal or the push: a CC sending 127 / 0.
@@ -806,7 +806,7 @@ proc knob_for(doc: JsonNode, ch, cc: int, follows = -1): tuple[gear, knob: strin
     not g.is_memory and (follows < 0 or g{"follows"}.get_bool(false) == (follows == 1))
   for id, g in doc["gear"].pairs:
     if g{"channel"}.get_int == ch and g.fits:
-      for k in g.parts(Knobs):
+      for k in g.parts(KNOBS):
         if k{"cc"}.get_int(-1) == cc and k{"channel"} == nil: return (id, k.part_id)
   var gid = "midi" & $ch
   if doc["gear"]{gid} != nil and not doc["gear"][gid].fits: gid = gid & "_in"
@@ -814,9 +814,9 @@ proc knob_for(doc: JsonNode, ch, cc: int, follows = -1): tuple[gear, knob: strin
     doc["gear"][gid] = %*{"name": "MIDI ch " & $ch, "channel": ch}
     if follows == 1: doc["gear"][gid]["follows"] = %true
   let g = doc["gear"][gid]
-  if g{Knobs} == nil: g[Knobs] = new_j_array()
+  if g{KNOBS} == nil: g[KNOBS] = new_j_array()
   let kid = g.unique_part_id("cc" & $cc)
-  g[Knobs].add %*{"id": kid, "name": "CC " & $cc, "cc": cc}
+  g[KNOBS].add %*{"id": kid, "name": "CC " & $cc, "cc": cc}
   (gid, kid)
 
 proc action_for(doc: JsonNode, m: JsonNode): tuple[gear, action: string] =
@@ -826,7 +826,7 @@ proc action_for(doc: JsonNode, m: JsonNode): tuple[gear, action: string] =
   let msg = doc_message(m, ch)
   for id, g in doc["gear"].pairs:
     if not g.is_memory and g{"channel"}.get_int == ch:
-      for a in g.parts(Actions):
+      for a in g.parts(ACTIONS):
         if a{"send"} == %[msg] and a{"release"}.get_elems.len == 0: return (id, a.part_id)
   let gid = "midi" & $ch
   if doc["gear"]{gid} == nil: doc["gear"][gid] = %*{"name": "MIDI ch " & $ch, "channel": ch}
@@ -839,8 +839,8 @@ proc action_for(doc: JsonNode, m: JsonNode): tuple[gear, action: string] =
     of "note_off": ("note_off" & $d1, "Note " & $d1 & " off")
     else: ("cc" & $d1 & "_" & $d2, "CC " & $d1 & " = " & $d2)
   let id = g.unique_part_id(base)
-  if g{Actions} == nil: g[Actions] = new_j_array()
-  g[Actions].add %*{"id": id, "name": name, "send": [msg]}
+  if g{ACTIONS} == nil: g[ACTIONS] = new_j_array()
+  g[ACTIONS].add %*{"id": id, "name": name, "send": [msg]}
   (gid, id)
 
 proc merge*(controls_json: string, source: JsonNode,
@@ -855,7 +855,7 @@ proc merge*(controls_json: string, source: JsonNode,
     source = source.copy
     upgrade(source)
   if source != nil and old_keys(source) != "":
-    raise new_exception(ValueError, "the pedal's rig was " & OldFormat & " (" & old_keys(source) & ")")
+    raise new_exception(ValueError, "the pedal's rig was " & OLD_FORMAT & " (" & old_keys(source) & ")")
   var doc = %*{"icapn": 1, "name": system{"name"}.get_str("My rig"), "gear": {}}
   if source != nil:
     for k, v in source.pairs:
@@ -872,7 +872,7 @@ proc merge*(controls_json: string, source: JsonNode,
     for ct in source{"controls"}.get_elems:
       if ct{"kind"}.get_str == kind and (kind == "encoder" or ct{"index"}.get_int(0) == index):
         result.add ct
-  proc keep_pedal(rec, c: JsonNode, known: openArray[string]) =
+  proc keep_pedal(rec, c: JsonNode, known: open_array[string]) =
     var p = new_j_object()
     for k, v in rec.pairs:
       if k notin known and k != "output": p[k] = v   # (where a record sent, before FIRMWARE-CHANGES 42)
@@ -888,7 +888,7 @@ proc merge*(controls_json: string, source: JsonNode,
     var c = %*{"kind": "switch", "index": index}
     if rec{"label"}.get_str != "": c["label"] = rec["label"]
     let mode = rec{"send_mode"}.get_str("toggle")
-    const Known = ["name", "label", "send_mode", "channel", "cc", "cc_enabled", "on_value", "off_value",
+    const KNOWN = ["name", "label", "send_mode", "channel", "cc", "cc_enabled", "on_value", "off_value",
                    "on_messages", "off_messages", "feedback_mode", "color", "lit_level", "unlit_color",
                    "unlit_level"]
     if mode in ["toggle", "momentary"]:
@@ -896,9 +896,9 @@ proc merge*(controls_json: string, source: JsonNode,
       let fb = rec{"feedback_mode"}.get_str("midi")
       let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""))
       c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
-      keep_pedal(rec, c, Known)
+      keep_pedal(rec, c, KNOWN)
     elif mode == "disabled":
-      keep_pedal(rec, c, Known)        # what it would send stays on the pedal
+      keep_pedal(rec, c, KNOWN)        # what it would send stays on the pedal
     else:
       keep_pedal(rec, c, ["name", "label"])
     controls.add c
@@ -926,7 +926,7 @@ proc merge*(controls_json: string, source: JsonNode,
         c["knob"] = %*{"gear": g, "part": k}
         let lo = rec{"min"}.get_int(0)
         let hi = rec{"max"}.get_int(127)
-        let kn = doc["gear"][g].find_in(Knobs, k)
+        let kn = doc["gear"][g].find_in(KNOBS, k)
         if (lo, hi) != (kn.knob_lo, kn.knob_hi): c["range"] = %*[lo, hi]
         # where it starts is the knob's start value (the middle needs no writing down)
         let init = rec{"init"}.get_int(middle(lo, hi))
@@ -953,7 +953,7 @@ proc merge*(controls_json: string, source: JsonNode,
         c["on"] = %*{"change": [{"op": "knob", "gear": g, "part": k, "value": {"input": "position"}}]}
         let lo = rec{"min"}.get_int(0)
         let hi = rec{"max"}.get_int(127)
-        let kn = doc["gear"][g].find_in(Knobs, k)
+        let kn = doc["gear"][g].find_in(KNOBS, k)
         if (lo, hi) != (kn.knob_lo, kn.knob_hi): c["range"] = %*[lo, hi]   # the knob's own needs no writing down
       else:
         let (g, p) = plain_gear(doc, ch, rec["cc"].get_int, rec{"feedback_mode"}.get_str == "midi")
@@ -981,8 +981,8 @@ proc merge*(controls_json: string, source: JsonNode,
     doc["display"] = %*{"switches": system{"switches"}.get_bool(true),
                         "status": system{"status"}.get_str("always"),
                         "log_midi": system{"log_midi"}.get_str("both")}
-    let ul = system{"unlit_level"}.get_int(DefaultUnlitLevel)
-    if ul != DefaultUnlitLevel: doc["display"]["unlit"] = %ul
+    let ul = system{"unlit_level"}.get_int(DEFAULT_UNLIT_LEVEL)
+    if ul != DEFAULT_UNLIT_LEVEL: doc["display"]["unlit"] = %ul
   doc["controls"] = controls
   result.doc = doc
 
@@ -992,7 +992,7 @@ proc blob_parts*(blob: string): seq[string] =
   ## A config blob (binary, `config_io`) as its JSON sections: system,
   ## controls, palette, and the advanced source if it has one.
   var c = default_config()
-  if not load_config_blob(blob, c): fail("the pedal's config was " & OldFormat & ", or is broken")
+  if not load_config_blob(blob, c): fail("the pedal's config was " & OLD_FORMAT & ", or is broken")
   result = @[system_to_json(c.system), controls_to_json(c), palette_to_json(c.palette)]
   if c.advanced_src.len > 0: result.add c.advanced_src
 

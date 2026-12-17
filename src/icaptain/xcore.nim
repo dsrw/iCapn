@@ -26,14 +26,14 @@ when defined(pico):
   import ./hal/pico/sdk
 
 const
-  MaxSwitches* = 16
-  MaxPedals* = 4
-  RulesLabelLen* = 16    ## switch label characters core1 gets from a rules program
+  MAX_SWITCHES* = 16
+  MAX_PEDALS* = 4
+  RULES_LABEL_LEN* = 16  ## switch label characters core1 gets from a rules program
                          ## (the board's `label_chars` cuts them on screen)
-  StatusLen* = 40        ## the home screen's status line, in characters
-  EditNameLen* = 24      ## a knob's or gear's name while editing knobs
-  EditKnobsMax* = 3      ## knobs a switch edits
-  GearNameLen* = 24      ## the USB device's name core1 gets (gear mode)
+  STATUS_LEN* = 40       ## the home screen's status line, in characters
+  EDIT_NAME_LEN* = 24    ## a knob's or gear's name while editing knobs
+  EDIT_KNOBS_MAX* = 3    ## knobs a switch edits
+  GEAR_NAME_LEN* = 24    ## the USB device's name core1 gets (gear mode)
 
 # --- what crosses ---------------------------------------------------------------
 
@@ -65,11 +65,11 @@ type
 
   Status* = object
     ## core0 -> core1: the engine and hardware state the UI shows.
-    sw_on*: array[MaxSwitches, bool]
-    sw_led*: array[MaxSwitches, int16]
-    exp_latched*, exp_toggle*: array[MaxPedals, bool]
-    exp_sent*: array[MaxPedals, int16]
-    exp_raw*: array[MaxPedals, int16]   ## raw ADC; only kept current on Controls
+    sw_on*: array[MAX_SWITCHES, bool]
+    sw_led*: array[MAX_SWITCHES, int16]
+    exp_latched*, exp_toggle*: array[MAX_PEDALS, bool]
+    exp_sent*: array[MAX_PEDALS, int16]
+    exp_raw*: array[MAX_PEDALS, int16]  ## raw ADC; only kept current on Controls
     exp_raw_valid*: bool                ## exp_raw is current (core0 saw Controls)
     enc_value*: int32
     push_on*: bool
@@ -78,24 +78,24 @@ type
     local_seq*: uint32   ## EventLog.local_seq (bumped by player activity)
     rules_on*: bool      ## a rules program runs the advanced controls
     bridge_mask*: uint32 ## ...and reaches these standard switches (bit per switch)
-    links*: array[LinkCount, uint32]  ## who uses whom (`Ui.links`)
+    links*: array[LINK_COUNT, uint32] ## who uses whom (`Ui.links`)
     rules_broken*: bool  ## advanced controls, but no program that fits them
-    sw_rgb*: array[MaxSwitches, int32]   ## 0xRRGGBB from the rules program, -1: the engine's LED
-    sw_label*: array[MaxSwitches, array[RulesLabelLen, char]]  ## NUL-padded (rules)
-    status_text*: array[StatusLen, char]  ## what the status says now (NUL-padded)
+    sw_rgb*: array[MAX_SWITCHES, int32]  ## 0xRRGGBB from the rules program, -1: the engine's LED
+    sw_label*: array[MAX_SWITCHES, array[RULES_LABEL_LEN, char]] ## NUL-padded (rules)
+    status_text*: array[STATUS_LEN, char] ## what the status says now (NUL-padded)
     status_transient*: bool  ## ...something changing (a knob, a page), not the rig at rest
     edit_on*: bool           ## a switch's knobs are being edited (`knob_edit`)
-    edit_role*: array[MaxSwitches, int8]  ## `KnobEditView.roles`
+    edit_role*: array[MAX_SWITCHES, int8] ## `KnobEditView.roles`
     edit_sel*: int8
     edit_value*, edit_lo*, edit_hi*: int16
-    edit_gear*: array[EditNameLen, char]
-    edit_names*: array[EditKnobsMax, array[EditNameLen, char]]
+    edit_gear*: array[EDIT_NAME_LEN, char]
+    edit_names*: array[EDIT_KNOBS_MAX, array[EDIT_NAME_LEN, char]]
     knob_hold_sw*: int8      ## a switch held toward knob editing, shown (-1: none)
     knob_hold_pct*: int8     ## ...how far, 0..100 over the ring's visible part
     knob_hold_look*: int32   ## ...its colour lit (`pack_look`), -1: none
     usb_gear*: bool          ## USB is the host of a MIDI device (gear mode) since power-on
     gear_on*, gear_midi*: bool  ## ...a device is attached; it has MIDI
-    gear_name*: array[GearNameLen, char]  ## ...its name (NUL-padded; empty till read)
+    gear_name*: array[GEAR_NAME_LEN, char] ## ...its name (NUL-padded; empty till read)
 
   LedBase* = enum
     LB_ENGINE   ## each switch shows the engine's colour
@@ -120,7 +120,7 @@ type
     screen*: Screen       ## routes switch presses (MIDI only on SC_MAIN)
     led_base*: LedBase
     led_all*: Color
-    led_each*: array[MaxSwitches, Color]   ## LB_EACH: each switch's colour
+    led_each*: array[MAX_SWITCHES, Color]  ## LB_EACH: each switch's colour
     led_one*: int16       ## one switch shown in `led_one_color` (-1 = none)
     led_one_color*: Color
     busy*: bool           ## someone's using the menus: an editor's upload waits (`UiApp.busy`)
@@ -245,15 +245,15 @@ template recorded(kind: TakeKind, x: untyped) =
 # Bytes, one writer (core1) and one reader (core0). Core1 stages a pass's
 # records past `head` and publishes them whole, or (no room) drops them, so the
 # reader only ever sees whole passes. The stream's own bytes are all 7-bit; a
-# byte with the top bit set is a marker for core0 (`RingSegment`, `RingGap`).
+# byte with the top bit set is a marker for core0 (`RING_SEGMENT`, `RING_GAP`).
 
 const
-  MirrorRingLen* = 4096
-  RingSegment* = 0x80'u8   ## a new stream starts here; the next byte is its epoch (1..127)
-  RingGap* = 0x81'u8       ## the stream broke here (no room): nothing more until a new one
+  MIRROR_RING_LEN* = 4096
+  RING_SEGMENT* = 0x80'u8  ## a new stream starts here; the next byte is its epoch (1..127)
+  RING_GAP* = 0x81'u8      ## the stream broke here (no room): nothing more until a new one
 
 type ByteRing* = object
-  buf*: array[MirrorRingLen, uint8]
+  buf*: array[MIRROR_RING_LEN, uint8]
   head: uint32   ## bytes published (core1)
   tail: uint32   ## bytes taken (core0)
 
@@ -264,9 +264,9 @@ var
 proc ring_head*(r: var ByteRing): uint32 = volatile_load(addr r.head)
 proc ring_room*(r: var ByteRing, staged_to: uint32): int =
   ## Writer: bytes free past `staged_to` (itself past `head`).
-  MirrorRingLen - int(staged_to - volatile_load(addr r.tail))
+  MIRROR_RING_LEN - int(staged_to - volatile_load(addr r.tail))
 proc ring_stage*(r: var ByteRing, at: uint32, b: uint8) {.inline.} =
-  r.buf[at mod MirrorRingLen] = b
+  r.buf[at mod MIRROR_RING_LEN] = b
 proc ring_publish*(r: var ByteRing, to: uint32) =
   ## Writer: everything staged up to `to` is the reader's.
   fence()
@@ -278,7 +278,7 @@ proc ring_avail*(r: var ByteRing): int =
 proc ring_peek*(r: var ByteRing, k: int): uint8 =
   ## Reader: the k-th byte waiting (k < ring_avail).
   fence()
-  r.buf[(r.tail + uint32(k)) mod MirrorRingLen]
+  r.buf[(r.tail + uint32(k)) mod MIRROR_RING_LEN]
 proc ring_take*(r: var ByteRing, n: int) =
   ## Reader: done with the next n bytes.
   fence()

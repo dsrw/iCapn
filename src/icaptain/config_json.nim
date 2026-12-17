@@ -49,7 +49,7 @@ proc palette_to_json*(p: Palette): string =
   root["colors"] = arr
   root.to_json_string
 
-proc load_palette*(text: openArray[char]): Palette =
+proc load_palette*(text: open_array[char]): Palette =
   let parsed = parse_json(text)
   if parsed.is_err: return default_palette()
   let arr = parsed.value.get("colors")
@@ -113,7 +113,7 @@ proc system_to_json*(s: SystemConfig): string =
   if s.rig_edited: o["rig_edited"] = jbool(true)
   o.to_json_string
 
-proc load_system*(text: openArray[char]): SystemConfig =
+proc load_system*(text: open_array[char]): SystemConfig =
   result = default_system()
   let parsed = parse_json(text)
   if parsed.is_err: return
@@ -189,7 +189,7 @@ proc switch_to_j(s: Switch): JVal =
       result["off_messages"] = off
     result["feedback_mode"] = jstr(($s.feedback_mode)[3 .. ^1].to_lower_ascii)
     result["color"] = jint(s.color)
-    if s.lit_level != FullLevel: result["lit_level"] = jint(s.lit_level)
+    if s.lit_level != FULL_LEVEL: result["lit_level"] = jint(s.lit_level)
     if s.unlit_color != 0: result["unlit_color"] = jint(s.unlit_color)
     if s.unlit_level >= 0: result["unlit_level"] = jint(s.unlit_level)
 
@@ -232,7 +232,7 @@ proc switch_from_j(v: JVal, idx: int): Switch =
       for m in off.items: result.off_messages.add midi_from_j(m)
     result.feedback_mode = parse_feedback(v.get_str("feedback_mode", "midi"))
     result.color = v.get_int("color", result.color).clamp(0, PALETTE_MAX_INDEX)
-    result.lit_level = v.get_int("lit_level", FullLevel).clamp(0, 100)
+    result.lit_level = v.get_int("lit_level", FULL_LEVEL).clamp(0, 100)
     result.unlit_color = v.get_int("unlit_color", 0).clamp(0, PALETTE_MAX_INDEX)
     result.unlit_level = v.get_int("unlit_level", -1).clamp(-1, 100)
 
@@ -333,7 +333,7 @@ proc controls_to_json*(c: Config): string =
   if c.learn.len > 0: root["learn"] = jstr(c.learn)   # packed (`models/learn`)
   root.to_json_string
 
-proc load_controls*(text: openArray[char], into: var Config) =
+proc load_controls*(text: open_array[char], into: var Config) =
   ## Populate switches/encoder/push/expression from `controls.json`. Leaves the
   ## existing defaults in place for anything missing.
   let parsed = parse_json(text)
@@ -351,5 +351,5 @@ proc load_controls*(text: openArray[char], into: var Config) =
     for i, e in ex.items: into.expression.add exp_from_j(e, i)
   into.learn = ""                      # the rig's: never kept from another one
   let l = root.get("learn")
-  if l != nil and l.kind == JString and l.sval.len <= LearnTextMax: into.learn = l.sval
+  if l != nil and l.kind == JString and l.sval.len <= LEARN_TEXT_MAX: into.learn = l.sval
 

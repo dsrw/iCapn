@@ -124,12 +124,12 @@ type Parser = object
   ## the heap's headroom.
   i: int
 
-proc slice(s: openArray[char], a, b: int): string =
+proc slice(s: open_array[char], a, b: int): string =
   ## `s[a .. b]` as a string (short: a number, a \u escape).
   result = new_string(b - a + 1)
   for k in a .. b: result[k - a] = s[k]
 
-proc has(s: openArray[char], word: string, at: int): bool =
+proc has(s: open_array[char], word: string, at: int): bool =
   if at + word.len > s.len: return false
   for k, ch in word:
     if s[at + k] != ch: return false
@@ -138,13 +138,13 @@ proc has(s: openArray[char], word: string, at: int): bool =
 proc fail(p: Parser, msg: string): ParseResult =
   ParseResult.err(JsonError(msg: msg, pos: p.i))
 
-proc skip_ws(p: var Parser, s: openArray[char]) =
+proc skip_ws(p: var Parser, s: open_array[char]) =
   while p.i < s.len and s[p.i] in {' ', '\t', '\n', '\r'}:
     inc p.i
 
-proc parse_value(p: var Parser, s: openArray[char]): ParseResult
+proc parse_value(p: var Parser, s: open_array[char]): ParseResult
 
-proc parse_string_raw(p: var Parser, s: openArray[char]): Result[string, JsonError] =
+proc parse_string_raw(p: var Parser, s: open_array[char]): Result[string, JsonError] =
   type R = Result[string, JsonError]
   inc p.i # opening quote
   var acc = ""
@@ -168,7 +168,7 @@ proc parse_string_raw(p: var Parser, s: openArray[char]): Result[string, JsonErr
       of 'u':
         # Keep it simple: accept \uXXXX, emit as-is for the BMP ASCII range.
         if p.i + 4 < s.len:
-          let code = parseHexInt(s.slice(p.i + 1, p.i + 4))
+          let code = parse_hex_int(s.slice(p.i + 1, p.i + 4))
           if code < 128: acc.add chr(code)
           p.i += 4
       else: acc.add s[p.i]
@@ -178,7 +178,7 @@ proc parse_string_raw(p: var Parser, s: openArray[char]): Result[string, JsonErr
       inc p.i
   R.err(JsonError(msg: "unterminated string", pos: p.i))
 
-proc parse_object(p: var Parser, s: openArray[char]): ParseResult =
+proc parse_object(p: var Parser, s: open_array[char]): ParseResult =
   inc p.i # '{'
   let o = jobj()
   p.skip_ws(s)
@@ -205,7 +205,7 @@ proc parse_object(p: var Parser, s: openArray[char]): ParseResult =
     return p.fail("expected ',' or '}'")
   ParseResult.ok(o)
 
-proc parse_array(p: var Parser, s: openArray[char]): ParseResult =
+proc parse_array(p: var Parser, s: open_array[char]): ParseResult =
   inc p.i # '['
   let a = jarr()
   p.skip_ws(s)
@@ -223,7 +223,7 @@ proc parse_array(p: var Parser, s: openArray[char]): ParseResult =
     return p.fail("expected ',' or ']'")
   ParseResult.ok(a)
 
-proc parse_value(p: var Parser, s: openArray[char]): ParseResult =
+proc parse_value(p: var Parser, s: open_array[char]): ParseResult =
   p.skip_ws(s)
   if p.i >= s.len: return p.fail("unexpected end of input")
   let c = s[p.i]
@@ -261,11 +261,11 @@ proc parse_value(p: var Parser, s: openArray[char]): ParseResult =
       let tok = s.slice(start, p.i - 1)
       if is_float:
         # We only model integers in config; truncate a float defensively.
-        return ParseResult.ok(jint(int(parseFloat(tok))))
-      return ParseResult.ok(jint(parseInt(tok)))
+        return ParseResult.ok(jint(int(parse_float(tok))))
+      return ParseResult.ok(jint(parse_int(tok)))
     return p.fail("unexpected character")
 
-proc parse_json*(s: openArray[char]): ParseResult =
+proc parse_json*(s: open_array[char]): ParseResult =
   ## Parse a complete JSON document. Trailing whitespace is allowed.
   var p = Parser(i: 0)
   let v = p.parse_value(s)

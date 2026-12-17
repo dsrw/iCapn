@@ -4,8 +4,8 @@
 # interface (ssi.ts). Each is a port of upstream's register file, quirks kept.
 
 const
-  XoscFreq = 12e6
-  RoscFreq = 6.5e6
+  XOSC_FREQ = 12e6
+  ROSC_FREQ = 6.5e6
 
 proc pwm_clock_changed(e: var Emu)
 
@@ -13,7 +13,7 @@ proc pwm_clock_changed(e: var Emu)
 
 proc pll_frequency(e: Emu, k: int): float64 =
   let refdiv = e.pll_cs[k] and 0x3f
-  let ref_freq = XoscFreq / float64(if refdiv != 0: refdiv else: 1)
+  let ref_freq = XOSC_FREQ / float64(if refdiv != 0: refdiv else: 1)
   if (e.pll_cs[k] and 0x100) != 0:
     return ref_freq
   let pd1 = (e.pll_prim[k] shr 16) and 7
@@ -29,8 +29,8 @@ proc clock_divisor(d: uint32): float64 =
 
 proc clk_ref_freq(e: Emu): float64 =
   let src = case e.clk_ref_ctrl and 3
-    of 0: RoscFreq
-    of 2: XoscFreq
+    of 0: ROSC_FREQ
+    of 2: XOSC_FREQ
     of 1: (if ((e.clk_ref_ctrl shr 5) and 3) == 0: e.pll_frequency(1) else: 0.0)
     else: 0.0
   src / clock_divisor(e.clk_ref_div and 0x300)
@@ -42,8 +42,8 @@ proc clk_sys_freq(e: Emu): float64 =
       case (e.clk_sys_ctrl shr 5) and 7
       of 0: e.pll_frequency(0)
       of 1: e.pll_frequency(1)
-      of 2: RoscFreq
-      of 3: XoscFreq
+      of 2: ROSC_FREQ
+      of 3: XOSC_FREQ
       else: 0.0
   src / clock_divisor(e.clk_sys_div)
 
@@ -54,8 +54,8 @@ proc clk_peri_freq(e: Emu): float64 =
   of 0: e.clk_sys_freq()
   of 1: e.pll_frequency(0)
   of 2: e.pll_frequency(1)
-  of 3: RoscFreq
-  of 4: XoscFreq
+  of 3: ROSC_FREQ
+  of 4: XOSC_FREQ
   else: 0.0
 
 # rp2040.updateClocks: clk_sys drives SysTick and the PWM; clk_peri only the
@@ -72,10 +72,10 @@ proc update_clocks(e: var Emu) =
     e.clk_peri = peri
 
 proc clocks_read(e: var Emu, offset: uint32): uint32 =
-  const GpoutMask = 0b100110001110111100000'u32
-  const AuxMask = 0b100110000110011100000'u32
+  const GPOUT_MASK = 0b100110001110111100000'u32
+  const AUX_MASK = 0b100110000110011100000'u32
   case offset
-  of 0x00, 0x0c, 0x18, 0x24: e.clk_gpout_ctrl[offset div 0xc] and GpoutMask
+  of 0x00, 0x0c, 0x18, 0x24: e.clk_gpout_ctrl[offset div 0xc] and GPOUT_MASK
   of 0x04, 0x10, 0x1c, 0x28: e.clk_gpout_div[offset div 0xc]
   of 0x08, 0x14, 0x20, 0x2c: 1
   of 0x30: e.clk_ref_ctrl and 0b000001100011
@@ -87,13 +87,13 @@ proc clocks_read(e: var Emu, offset: uint32): uint32 =
   of 0x48: e.clk_peri_ctrl and 0b110011100000
   of 0x4c: e.clk_peri_div
   of 0x50: 1
-  of 0x54: e.clk_usb_ctrl and AuxMask
+  of 0x54: e.clk_usb_ctrl and AUX_MASK
   of 0x58: e.clk_usb_div
   of 0x5c: 1
-  of 0x60: e.clk_adc_ctrl and AuxMask
+  of 0x60: e.clk_adc_ctrl and AUX_MASK
   of 0x64: e.clk_adc_div and 0x30
   of 0x68: 1
-  of 0x6c: e.clk_rtc_ctrl and AuxMask
+  of 0x6c: e.clk_rtc_ctrl and AUX_MASK
   of 0x70: e.clk_rtc_div and 0x30
   of 0x74: 1
   of 0x78: 0xff
@@ -193,12 +193,12 @@ proc resets_write(e: var Emu, offset: uint32, value: uint32) =
   else: discard
 
 proc psm_read(e: Emu, offset: uint32): uint32 =
-  const Mask = 0x0001ffff'u32
+  const MASK = 0x0001ffff'u32
   case offset
   of 0x0: e.psm_on
   of 0x4: e.psm_off
   of 0x8: e.psm_wdsel
-  of 0xc: (Mask and not e.psm_off) or (e.psm_on and e.psm_off)
+  of 0xc: (MASK and not e.psm_off) or (e.psm_on and e.psm_off)
   else: 0xffffffff'u32
 
 proc psm_write(e: var Emu, offset: uint32, value: uint32) =
@@ -266,9 +266,9 @@ proc watchdog_write(e: var Emu, offset: uint32, value: uint32) =
 proc init_watchdog(e: var Emu) =
   let t = addr e.wd_timer
   t32_init(t, 2_000_000)
-  t32_set_mode(e, t, tm_decrement)
+  t32_set_mode(e, t, TM_DECREMENT)
   t32_set_enable(e, t, false)
-  e.wd_pal = pa_create(e, t, pk_watchdog, 0)
+  e.wd_pal = pa_create(e, t, PK_WATCHDOG, 0)
   pa_set_target(e, e.wd_pal, 0)
   pa_set_enable(e, e.wd_pal, false)
   e.wd_tick_enable = true

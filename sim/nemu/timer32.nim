@@ -9,24 +9,24 @@ proc js_round*(x: float64): float64 =
 proc t32_init(t: ptr Timer32, freq: float64) =
   t.top_value = 4294967295.0
   t.prescaler_value = 1.0
-  t.mode = tm_increment
+  t.mode = TM_INCREMENT
   t.enabled = true
   t.base_freq = freq
 
 proc t32_raw_counter(e: var Emu, t: ptr Timer32): float64 =
   if t.base_freq == 0 or t.prescaler_value == 0 or not t.enabled:
     return t.base_value
-  let zigzag = t.mode == tm_zigzag
+  let zigzag = t.mode == TM_ZIGZAG
   let ticks = ((e.nanos - t.base_nanos) / 1e9) * (t.base_freq / t.prescaler_value)
   let top_modulo = if zigzag: t.top_value * 2 else: t.top_value + 1
-  let delta = if t.mode == tm_decrement: top_modulo - (ticks mod top_modulo) else: ticks
+  let delta = if t.mode == TM_DECREMENT: top_modulo - (ticks mod top_modulo) else: ticks
   result = js_round(t.base_value + delta)
   if t.top_value != 4294967295.0:
     result = result mod top_modulo
 
 proc t32_counter(e: var Emu, t: ptr Timer32): uint32 =
   var v = t32_raw_counter(e, t)
-  if t.mode == tm_zigzag and v > t.top_value:
+  if t.mode == TM_ZIGZAG and v > t.top_value:
     v = t.top_value * 2 - v
   to_u32(v)
 
@@ -42,13 +42,13 @@ proc pa_schedule(e: var Emu, p: int32) =
   let raw = t32_raw_counter(e, t)
   let target = pa.target
   var cycle_delta = target - raw
-  if t.mode == tm_zigzag and cycle_delta < 0:
+  if t.mode == TM_ZIGZAG and cycle_delta < 0:
     if cycle_delta < -top: cycle_delta += 2 * top
     else: cycle_delta = top * 2 - target - raw
   if top != 4294967295.0:
     if cycle_delta <= 0: cycle_delta += top + 1
     if target > top: return
-  if t.mode == tm_decrement:
+  if t.mode == TM_DECREMENT:
     cycle_delta = top + 1 - cycle_delta
   let cycles = float64(to_u32(cycle_delta))
   e.schedule_alarm(pa.clock_alarm, t32_to_nanos(t, cycles))
@@ -66,7 +66,7 @@ proc pa_create(e: var Emu, t: ptr Timer32, kind: PalKind, arg: int32): int32 =
   let p = int32(e.n_pals)
   inc e.n_pals
   e.pals[p] = PAlarm(timer: t, kind: kind, arg: arg)
-  e.pals[p].clock_alarm = e.create_alarm(ak_periodic, p)
+  e.pals[p].clock_alarm = e.create_alarm(AK_PERIODIC, p)
   t.listeners[t.n_listeners] = p
   inc t.n_listeners
   p
@@ -97,7 +97,7 @@ proc t32_set(e: var Emu, t: ptr Timer32, value: float64, zigzag_down = false) =
 proc t32_advance(e: var Emu, t: ptr Timer32, delta: float64) =
   t.base_value += delta
   if t.top_value != 4294967295.0:
-    let m = if t.mode == tm_zigzag: t.top_value * 2 else: t.top_value + 1
+    let m = if t.mode == TM_ZIGZAG: t.top_value * 2 else: t.top_value + 1
     t.base_value = ((t.base_value mod m) + m) mod m
   t32_updated(e, t)
 

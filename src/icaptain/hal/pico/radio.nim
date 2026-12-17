@@ -13,11 +13,11 @@
 import ./sdk
 
 const
-  ConfigBaud = 9600
-  Frame = [0xAA'u8, 0x5A, 0x22, 0x44, 0x11, 0x33, 0x00, 0x06, 0x00,
+  CONFIG_BAUD = 9600
+  FRAME = [0xAA'u8, 0x5A, 0x22, 0x44, 0x11, 0x33, 0x00, 0x06, 0x00,
            0x05, 0x00, 0x64, 0x00, 0x00, 0x00, 0x12, 0x00, 0x2F]
-  IdByte = 2
-  PowerByte = 7
+  ID_BYTE = 2
+  POWER_BYTE = 7
 
 var
   ready = false
@@ -47,9 +47,9 @@ proc radio_configure*(id, power: int): bool =
   ## Write the Wireless ID and power to the module; true if it replied. Wakes
   ## the module. Blocks for about 350 ms.
   if not ready: return false
-  var f = Frame
-  f[IdByte] = uint8(id and 0xFF)
-  f[PowerByte] = uint8(power and 0xFF)
+  var f = FRAME
+  f[ID_BYTE] = uint8(id and 0xFF)
+  f[POWER_BYTE] = uint8(power and 0xFF)
   var sum = 0
   for i in 0 ..< f.high: sum += int(f[i])
   f[f.high] = uint8(sum and 0xFF)
@@ -57,7 +57,7 @@ proc radio_configure*(id, power: int): bool =
   gpio_put(set_pin_g, false)       # config mode
   sleep_ms(70)
   uart_tx_wait_blocking(uart0)
-  uart_set_baudrate(uart0, ConfigBaud)
+  uart_set_baudrate(uart0, CONFIG_BAUD)
   drain()
   uart_write_blocking(uart0, addr f[0], csize_t(f.len))
   # The module answers with a frame starting 0xAA.
@@ -75,11 +75,11 @@ proc radio_configure*(id, power: int): bool =
   drain()
   got >= 3 and first == 0xAA
 
-proc radio_write*(data: openArray[uint8]) =
+proc radio_write*(data: open_array[uint8]) =
   if ready and data.len > 0:
-    uart_write_blocking(uart0, unsafeAddr data[0], csize_t(data.len))
+    uart_write_blocking(uart0, unsafe_addr data[0], csize_t(data.len))
 
-proc radio_read*(buf: var openArray[uint8]): int =
+proc radio_read*(buf: var open_array[uint8]): int =
   ## Drain up to buf.len received bytes; returns the count.
   if not ready: return 0
   while result < buf.len and uart_is_readable(uart0):

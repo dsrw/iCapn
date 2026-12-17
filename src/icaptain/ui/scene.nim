@@ -54,7 +54,7 @@ proc wrap(o: LvObj): Widget =
 
 # --- raw style helpers (on a bare LvObj; the Widget setters below cache) -----
 
-const Accent = Color(r: 0x2f, g: 0x81, b: 0xff)
+const ACCENT = Color(r: 0x2f, g: 0x81, b: 0xff)
 
 proc lv(c: Color): LvColor {.inline.} = lv_color_make(c.r, c.g, c.b)
 
@@ -113,7 +113,7 @@ proc style_hold_ring*(arc: LvObj) =
   lv_obj_set_style_arc_color(arc, lv(Color(r: 0xff, g: 0xff, b: 0xff)), LV_PART_MAIN)
   lv_obj_set_style_arc_opa(arc, LV_OPA_20, LV_PART_MAIN)
   lv_obj_set_style_arc_width(arc, 7, LV_PART_MAIN)
-  lv_obj_set_style_arc_color(arc, lv(Accent), LV_PART_INDICATOR)
+  lv_obj_set_style_arc_color(arc, lv(ACCENT), LV_PART_INDICATOR)
   lv_obj_set_style_arc_width(arc, 7, LV_PART_INDICATOR)
 
 proc set_border*(o: LvObj, c: Color, width: int) =
@@ -155,27 +155,27 @@ proc mk_img*(parent: Widget): Widget    = wrap(lv_img_create(parent.obj))
 var g_turn: array[bool, ptr LvImgDsc]   ## made on first use, kept for good (LVGL's heap)
 var g_knob: ptr LvImgDsc
 
-proc alpha_image(mask: openArray[uint8], side: int): ptr LvImgDsc =
+proc alpha_image(mask: open_array[uint8], side: int): ptr LvImgDsc =
   result = lv_img_buf_alloc(int16(side), int16(side), LV_IMG_CF_ALPHA_8BIT)
-  if result.isNil: return   # the host shim, or LVGL's heap full
+  if result.is_nil: return  # the host shim, or LVGL's heap full
   for y in 0 ..< side:
     for x in 0 ..< side:
       lv_img_buf_set_px_alpha(result, int16(x), int16(y), mask[y * side + x])
 
 proc turn_arrow*(clockwise: bool): pointer =
   ## The ↻ (clockwise) or ↺ arrow, an image source for `image`.
-  if g_turn[clockwise].isNil:
-    g_turn[clockwise] = alpha_image(if clockwise: TurnClockwise else: TurnCounterClockwise, TurnPx)
+  if g_turn[clockwise].is_nil:
+    g_turn[clockwise] = alpha_image(if clockwise: TURN_CLOCKWISE else: TURN_COUNTER_CLOCKWISE, TURN_PX)
   g_turn[clockwise]
 
 proc knob_icon*(): pointer =
   ## A knob (the ring a switch held toward knob editing shows), an image source.
-  if g_knob.isNil: g_knob = alpha_image(KnobIcon, KnobPx)
+  if g_knob.is_nil: g_knob = alpha_image(KNOB_ICON, KNOB_PX)
   g_knob
 
 proc del*(w: var Widget) =
   ## Delete the object (LVGL frees its children recursively).
-  if not w.obj.isNil: lv_obj_del(w.obj)
+  if not w.obj.is_nil: lv_obj_del(w.obj)
   w.obj = LvObj(nil)
 
 proc clear_screen*() =
@@ -261,7 +261,7 @@ proc switch_state*(w: var Widget, on: bool) =
 
 proc image*(w: var Widget, src: pointer) =
   ## An image object's picture (`turn_arrow`, ...).
-  if not src.isNil and w.c_src != src:
+  if not src.is_nil and w.c_src != src:
     w.c_src = src
     lv_img_set_src(w.obj, src)
 

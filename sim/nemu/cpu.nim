@@ -3,84 +3,84 @@
 
 # thumb-decode.ts decodeOpcode: the first match wins.
 proc decode_opcode(op: uint32): Op =
-  if op shr 6 == 0b0100000101: return op_adcs
-  if op shr 11 == 0b10101: return op_add_rd_sp_imm
-  if op shr 7 == 0b101100000: return op_add_sp_imm
-  if op shr 9 == 0b0001110: return op_adds_t1
-  if op shr 11 == 0b00110: return op_adds_t2
-  if op shr 9 == 0b0001100: return op_adds_reg
-  if op shr 8 == 0b01000100: return op_add_reg
-  if op shr 11 == 0b10100: return op_adr
-  if op shr 6 == 0b0100000000: return op_ands
-  if op shr 11 == 0b00010: return op_asrs_imm
-  if op shr 6 == 0b0100000100: return op_asrs_reg
-  if op shr 12 == 0b1101 and ((op shr 9) and 7) != 0b111: return op_b_cond
-  if op shr 11 == 0b11100: return op_b
-  if op shr 6 == 0b0100001110: return op_bics
-  if op shr 8 == 0b10111110: return op_bkpt
-  if op shr 11 == 0b11110: return op_wide
-  if op shr 7 == 0b010001111 and (op and 7) == 0: return op_blx
-  if op shr 7 == 0b010001110 and (op and 7) == 0: return op_bx
-  if op shr 6 == 0b0100001011: return op_cmn
-  if op shr 11 == 0b00101: return op_cmp_imm
-  if op shr 6 == 0b0100001010: return op_cmp_reg
-  if op shr 8 == 0b01000101: return op_cmp_reg_t2
-  if op == 0xb672: return op_cpsid
-  if op == 0xb662: return op_cpsie
-  if op shr 6 == 0b0100000001: return op_eors
-  if op shr 11 == 0b11001: return op_ldmia
-  if op shr 11 == 0b01101: return op_ldr_imm
-  if op shr 11 == 0b10011: return op_ldr_sp_imm
-  if op shr 11 == 0b01001: return op_ldr_lit
-  if op shr 9 == 0b0101100: return op_ldr_reg
-  if op shr 11 == 0b01111: return op_ldrb_imm
-  if op shr 9 == 0b0101110: return op_ldrb_reg
-  if op shr 11 == 0b10001: return op_ldrh_imm
-  if op shr 9 == 0b0101101: return op_ldrh_reg
-  if op shr 9 == 0b0101011: return op_ldrsb
-  if op shr 9 == 0b0101111: return op_ldrsh
-  if op shr 11 == 0b00000: return op_lsls_imm
-  if op shr 6 == 0b0100000010: return op_lsls_reg
-  if op shr 11 == 0b00001: return op_lsrs_imm
-  if op shr 6 == 0b0100000011: return op_lsrs_reg
-  if op shr 8 == 0b01000110: return op_mov
-  if op shr 11 == 0b00100: return op_movs
-  if op shr 6 == 0b0100001101: return op_muls
-  if op shr 6 == 0b0100001111: return op_mvns
-  if op shr 6 == 0b0100001100: return op_orrs
-  if op shr 9 == 0b1011110: return op_pop
-  if op shr 9 == 0b1011010: return op_push
-  if op shr 6 == 0b1011101000: return op_rev
-  if op shr 6 == 0b1011101001: return op_rev16
-  if op shr 6 == 0b1011101011: return op_revsh
-  if op shr 6 == 0b0100000111: return op_ror
-  if op shr 6 == 0b0100001001: return op_negs
-  if op == 0b1011111100000000: return op_nop
-  if op shr 6 == 0b0100000110: return op_sbcs
-  if op == 0b1011111101000000: return op_sev
-  if op shr 11 == 0b11000: return op_stmia
-  if op shr 11 == 0b01100: return op_str_imm
-  if op shr 11 == 0b10010: return op_str_sp_imm
-  if op shr 9 == 0b0101000: return op_str_reg
-  if op shr 11 == 0b01110: return op_strb_imm
-  if op shr 9 == 0b0101010: return op_strb_reg
-  if op shr 11 == 0b10000: return op_strh_imm
-  if op shr 9 == 0b0101001: return op_strh_reg
-  if op shr 7 == 0b101100001: return op_sub_sp_imm
-  if op shr 9 == 0b0001111: return op_subs_t1
-  if op shr 11 == 0b00111: return op_subs_t2
-  if op shr 9 == 0b0001101: return op_subs_reg
-  if op shr 8 == 0b11011111: return op_svc
-  if op shr 6 == 0b1011001001: return op_sxtb
-  if op shr 6 == 0b1011001000: return op_sxth
-  if op shr 6 == 0b0100001000: return op_tst
-  if op shr 8 == 0b11011110: return op_udf
-  if op shr 6 == 0b1011001011: return op_uxtb
-  if op shr 6 == 0b1011001010: return op_uxth
-  if op == 0b1011111100100000: return op_wfe
-  if op == 0b1011111100110000: return op_wfi
-  if op == 0b1011111100010000: return op_yield
-  op_undefined
+  if op shr 6 == 0b0100000101: return OP_ADCS
+  if op shr 11 == 0b10101: return OP_ADD_RD_SP_IMM
+  if op shr 7 == 0b101100000: return OP_ADD_SP_IMM
+  if op shr 9 == 0b0001110: return OP_ADDS_T1
+  if op shr 11 == 0b00110: return OP_ADDS_T2
+  if op shr 9 == 0b0001100: return OP_ADDS_REG
+  if op shr 8 == 0b01000100: return OP_ADD_REG
+  if op shr 11 == 0b10100: return OP_ADR
+  if op shr 6 == 0b0100000000: return OP_ANDS
+  if op shr 11 == 0b00010: return OP_ASRS_IMM
+  if op shr 6 == 0b0100000100: return OP_ASRS_REG
+  if op shr 12 == 0b1101 and ((op shr 9) and 7) != 0b111: return OP_B_COND
+  if op shr 11 == 0b11100: return OP_B
+  if op shr 6 == 0b0100001110: return OP_BICS
+  if op shr 8 == 0b10111110: return OP_BKPT
+  if op shr 11 == 0b11110: return OP_WIDE
+  if op shr 7 == 0b010001111 and (op and 7) == 0: return OP_BLX
+  if op shr 7 == 0b010001110 and (op and 7) == 0: return OP_BX
+  if op shr 6 == 0b0100001011: return OP_CMN
+  if op shr 11 == 0b00101: return OP_CMP_IMM
+  if op shr 6 == 0b0100001010: return OP_CMP_REG
+  if op shr 8 == 0b01000101: return OP_CMP_REG_T2
+  if op == 0xb672: return OP_CPSID
+  if op == 0xb662: return OP_CPSIE
+  if op shr 6 == 0b0100000001: return OP_EORS
+  if op shr 11 == 0b11001: return OP_LDMIA
+  if op shr 11 == 0b01101: return OP_LDR_IMM
+  if op shr 11 == 0b10011: return OP_LDR_SP_IMM
+  if op shr 11 == 0b01001: return OP_LDR_LIT
+  if op shr 9 == 0b0101100: return OP_LDR_REG
+  if op shr 11 == 0b01111: return OP_LDRB_IMM
+  if op shr 9 == 0b0101110: return OP_LDRB_REG
+  if op shr 11 == 0b10001: return OP_LDRH_IMM
+  if op shr 9 == 0b0101101: return OP_LDRH_REG
+  if op shr 9 == 0b0101011: return OP_LDRSB
+  if op shr 9 == 0b0101111: return OP_LDRSH
+  if op shr 11 == 0b00000: return OP_LSLS_IMM
+  if op shr 6 == 0b0100000010: return OP_LSLS_REG
+  if op shr 11 == 0b00001: return OP_LSRS_IMM
+  if op shr 6 == 0b0100000011: return OP_LSRS_REG
+  if op shr 8 == 0b01000110: return OP_MOV
+  if op shr 11 == 0b00100: return OP_MOVS
+  if op shr 6 == 0b0100001101: return OP_MULS
+  if op shr 6 == 0b0100001111: return OP_MVNS
+  if op shr 6 == 0b0100001100: return OP_ORRS
+  if op shr 9 == 0b1011110: return OP_POP
+  if op shr 9 == 0b1011010: return OP_PUSH
+  if op shr 6 == 0b1011101000: return OP_REV
+  if op shr 6 == 0b1011101001: return OP_REV16
+  if op shr 6 == 0b1011101011: return OP_REVSH
+  if op shr 6 == 0b0100000111: return OP_ROR
+  if op shr 6 == 0b0100001001: return OP_NEGS
+  if op == 0b1011111100000000: return OP_NOP
+  if op shr 6 == 0b0100000110: return OP_SBCS
+  if op == 0b1011111101000000: return OP_SEV
+  if op shr 11 == 0b11000: return OP_STMIA
+  if op shr 11 == 0b01100: return OP_STR_IMM
+  if op shr 11 == 0b10010: return OP_STR_SP_IMM
+  if op shr 9 == 0b0101000: return OP_STR_REG
+  if op shr 11 == 0b01110: return OP_STRB_IMM
+  if op shr 9 == 0b0101010: return OP_STRB_REG
+  if op shr 11 == 0b10000: return OP_STRH_IMM
+  if op shr 9 == 0b0101001: return OP_STRH_REG
+  if op shr 7 == 0b101100001: return OP_SUB_SP_IMM
+  if op shr 9 == 0b0001111: return OP_SUBS_T1
+  if op shr 11 == 0b00111: return OP_SUBS_T2
+  if op shr 9 == 0b0001101: return OP_SUBS_REG
+  if op shr 8 == 0b11011111: return OP_SVC
+  if op shr 6 == 0b1011001001: return OP_SXTB
+  if op shr 6 == 0b1011001000: return OP_SXTH
+  if op shr 6 == 0b0100001000: return OP_TST
+  if op shr 8 == 0b11011110: return OP_UDF
+  if op shr 6 == 0b1011001011: return OP_UXTB
+  if op shr 6 == 0b1011001010: return OP_UXTH
+  if op == 0b1011111100100000: return OP_WFE
+  if op == 0b1011111100110000: return OP_WFI
+  if op == 0b1011111100010000: return OP_YIELD
+  OP_UNDEFINED
 
 var decode_table: array[0x10000, Op]
 var bit_count9: array[0x200, uint8]
@@ -209,22 +209,22 @@ proc exception_priority(e: Emu, n: uint32): int =
   of 14: int(e.pendsv_priority())
   of 15: int(e.systick_priority())
   else:
-    if n < 16: return LowestPriority
+    if n < 16: return LOWEST_PRIORITY
     let bit = 1'u32 shl ((n - 16) and 31)
     for priority in 0 ..< 4:
       if (e.cpu.interrupt_priorities[priority] and bit) != 0: return priority
-    LowestPriority
+    LOWEST_PRIORITY
 
 proc vect_pending(e: Emu): uint32 =
-  if e.cpu.pending_nmi: return ExcNmi
+  if e.cpu.pending_nmi: return EXC_NMI
   let svp = int(e.svcall_priority())
   let stp = int(e.systick_priority())
   let psp = int(e.pendsv_priority())
-  for priority in 0 ..< LowestPriority:
+  for priority in 0 ..< LOWEST_PRIORITY:
     let level = e.cpu.pending_interrupts and e.cpu.interrupt_priorities[priority]
-    if e.cpu.pending_svcall and priority == svp: return ExcSvcall
-    if e.cpu.pending_pendsv and priority == psp: return ExcPendsv
-    if e.cpu.pending_systick and priority == stp: return ExcSystick
+    if e.cpu.pending_svcall and priority == svp: return EXC_SVCALL
+    if e.cpu.pending_pendsv and priority == psp: return EXC_PENDSV
+    if e.cpu.pending_systick and priority == stp: return EXC_SYSTICK
     if level != 0:
       for i in 0'u32 ..< 32:
         if (level and (1'u32 shl i)) != 0: return 16 + i
@@ -233,35 +233,35 @@ proc vect_pending(e: Emu): uint32 =
 proc check_for_interrupts(e: var Emu): bool =
   let current_priority =
     if e.cpu.waiting:
-      (if e.cpu.pm: e.exception_priority(e.cpu.ipsr) else: LowestPriority)
+      (if e.cpu.pm: e.exception_priority(e.cpu.ipsr) else: LOWEST_PRIORITY)
     else:
-      min(e.exception_priority(e.cpu.ipsr), (if e.cpu.pm: 0 else: LowestPriority))
+      min(e.exception_priority(e.cpu.ipsr), (if e.cpu.pm: 0 else: LOWEST_PRIORITY))
   let interrupt_set = e.cpu.pending_interrupts and e.cpu.enabled_interrupts
   let svp = int(e.svcall_priority())
   let stp = int(e.systick_priority())
   let psp = int(e.pendsv_priority())
   if e.cpu.pending_nmi:
     e.cpu.pending_nmi = false
-    e.exception_entry(ExcNmi)
+    e.exception_entry(EXC_NMI)
     return true
   for priority in 0 ..< current_priority:
     let level = interrupt_set and e.cpu.interrupt_priorities[priority]
     if e.cpu.pending_svcall and priority == svp:
       e.cpu.pending_svcall = false
-      e.exception_entry(ExcSvcall)
+      e.exception_entry(EXC_SVCALL)
       return true
     if e.cpu.pending_pendsv and priority == psp:
       e.cpu.pending_pendsv = false
-      e.exception_entry(ExcPendsv)
+      e.exception_entry(EXC_PENDSV)
       return true
     if e.cpu.pending_systick and priority == stp:
       e.cpu.pending_systick = false
-      e.exception_entry(ExcSystick)
+      e.exception_entry(EXC_SYSTICK)
       return true
     if level != 0:
       for i in 0'u32 ..< 32:
         if (level and (1'u32 shl i)) != 0:
-          if i > MaxHardwareIrq:
+          if i > MAX_HARDWARE_IRQ:
             e.cpu.pending_interrupts = e.cpu.pending_interrupts and not (1'u32 shl i)
           e.exception_entry(16 + i)
           return true
@@ -321,28 +321,28 @@ proc set_core_interrupt(e: var Emu, k: int32, irq: int, value: bool) {.noinline.
 
 proc read_special_register(e: Emu, sysm: uint32): uint32 =
   case sysm
-  of SysmApsr: e.apsr()
-  of SysmXpsr: e.xpsr()
-  of SysmIpsr: e.cpu.ipsr
-  of SysmPrimask: (if e.cpu.pm: 1 else: 0)
-  of SysmMsp: e.sp_main()
-  of SysmPsp: e.sp_process()
-  of SysmControl: (if e.cpu.spsel == 1: 2'u32 else: 0) or (if e.cpu.npriv: 1'u32 else: 0)
+  of SYSM_APSR: e.apsr()
+  of SYSM_XPSR: e.xpsr()
+  of SYSM_IPSR: e.cpu.ipsr
+  of SYSM_PRIMASK: (if e.cpu.pm: 1 else: 0)
+  of SYSM_MSP: e.sp_main()
+  of SYSM_PSP: e.sp_process()
+  of SYSM_CONTROL: (if e.cpu.spsel == 1: 2'u32 else: 0) or (if e.cpu.npriv: 1'u32 else: 0)
   else: 0
 
 proc write_special_register(e: var Emu, sysm: uint32, value: uint32) =
   case sysm
-  of SysmApsr: e.set_apsr(value)
-  of SysmXpsr:
+  of SYSM_APSR: e.set_apsr(value)
+  of SYSM_XPSR:
     e.set_apsr(value)
     e.cpu.ipsr = value and 0x3f
-  of SysmIpsr: e.cpu.ipsr = value
-  of SysmPrimask:
+  of SYSM_IPSR: e.cpu.ipsr = value
+  of SYSM_PRIMASK:
     e.cpu.pm = (value and 1) != 0
     e.cpu.interrupts_updated = true
-  of SysmMsp: e.set_sp_main(value)
-  of SysmPsp: e.set_sp_process(value)
-  of SysmControl:
+  of SYSM_MSP: e.set_sp_main(value)
+  of SYSM_PSP: e.set_sp_process(value)
+  of SYSM_CONTROL:
     e.cpu.npriv = (value and 1) != 0
     if not e.cpu.handler_mode:
       e.switch_stack(if (value and 2) != 0: 1 else: 0)
@@ -401,8 +401,8 @@ proc check_condition(e: Emu, cond: uint32): bool {.inline.} =
   if (cond and 1) != 0 and cond != 0b1111: not result_v else: result_v
 
 proc cycles_io(a: uint32, write: bool): uint32 {.inline.} =
-  if a - SioStart < 0x10000000'u32: return 0
-  if a - ApbStart < 0x10000000'u32: return (if write: 4 else: 3)
+  if a - SIO_START < 0x10000000'u32: return 0
+  if a - APB_START < 0x10000000'u32: return (if write: 4 else: 3)
   1
 
 template sext8(v: uint32): uint32 = cast[uint32](int32(cast[int8](uint8(v and 0xff))))

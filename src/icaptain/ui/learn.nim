@@ -14,8 +14,8 @@ import ../rules/knob_edit
 export learn
 
 const
-  SentMs* = 1200            ## how long "Sent" shows before the next one comes up
-  PedalGroup* = "Switches"  ## the pedal's own controls, as one gear
+  SENT_MS* = 1200           ## how long "Sent" shows before the next one comes up
+  PEDAL_GROUP* = "Switches" ## the pedal's own controls, as one gear
 
 type
   LearnRole* = enum
@@ -37,7 +37,7 @@ proc standard_entries(cfg: Config, have: seq[LearnEntry]): seq[LearnEntry] =
   var seen = have
   proc offer(into, seen: var seq[LearnEntry], what: string, m: MidiMsg) =
     if not seen.covers(m):
-      let e = LearnEntry(gear: PedalGroup, part: what, msgs: @[m])
+      let e = LearnEntry(gear: PEDAL_GROUP, part: what, msgs: @[m])
       into.add e
       seen.add e
   template offer(what: string, m: MidiMsg) = offer(result, seen, what, m)
@@ -117,7 +117,7 @@ proc send*(s: var LearnState, now: uint32): seq[(MidiMsg, MidiOutput)] =
     return
   let e = s.current
   for m in e.msgs: result.add (m, OUT_BOTH)
-  s.sent_until = max(now + SentMs, 1'u32)
+  s.sent_until = max(now + SENT_MS, 1'u32)
 
 proc tick*(s: var LearnState, now: uint32): bool =
   ## Each pass: once "Sent" has shown, the next one (or the end). True if

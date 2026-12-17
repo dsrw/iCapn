@@ -79,7 +79,7 @@ proc boot() =
     pedal: proc (j, v: int) = sim.set_expression(j, v / 127)))
 
 proc render(): VNode =
-  buildHtml(tdiv(class = "page")):
+  build_html(tdiv(class = "page")):
     header:
       h1: text "iCap'n"
       span(class = "tag"): text "Loyal firmware that does your bidding."
@@ -123,4 +123,4 @@ proc after_render() =
         redraw())
 
 on_resize(proc () = redraw())
-setRenderer(render, "ROOT", after_render)
+set_renderer(render, "ROOT", after_render)

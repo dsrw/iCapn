@@ -12,9 +12,9 @@ import ../core
 import ./[codec, receiver]
 
 const
-  MirrorTestMax* = 16 * 1024 * 1024   ## the most one test sends
-  FrameDataMax* = 240                 ## the most data bytes a frame carries
-  FrameOverhead* = 6 + 5 + 5 + 1      ## F0, ID, cmd, seq; offset(5); check(5); F7
+  MIRROR_TEST_MAX* = 16 * 1024 * 1024 ## the most one test sends
+  FRAME_DATA_MAX* = 240               ## the most data bytes a frame carries
+  FRAME_OVERHEAD* = 6 + 5 + 5 + 1     ## F0, ID, cmd, seq; offset(5); check(5); F7
 
 type MirrorTest* = object
   on*: bool
@@ -28,9 +28,9 @@ type MirrorTest* = object
 
 proc start*(t: var MirrorTest, total, frame_bytes, per_pass: int, port: MidiPort,
             now: uint32) =
-  ## `frame_bytes`: each frame's whole length on the wire (data + FrameOverhead).
-  t = MirrorTest(on: total > 0, port: port, total: min(total, MirrorTestMax),
-                 frame_data: clamp(frame_bytes - FrameOverhead, 1, FrameDataMax),
+  ## `frame_bytes`: each frame's whole length on the wire (data + FRAME_OVERHEAD).
+  t = MirrorTest(on: total > 0, port: port, total: min(total, MIRROR_TEST_MAX),
+                 frame_data: clamp(frame_bytes - FRAME_OVERHEAD, 1, FRAME_DATA_MAX),
                  per_pass: clamp(per_pass, 1, 64), started_ms: now)
 
 proc make_frame(t: var MirrorTest, now: uint32) =

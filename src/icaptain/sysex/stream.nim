@@ -2,20 +2,20 @@
 ## happens on the pedal, gathered into EVENT frames. Pure; `io_core` feeds it
 ## each pass and sends what `take` gives.
 ##
-## Bounded so it never floods USB MIDI: a frame at most every `EventFlushMs`;
+## Bounded so it never floods USB MIDI: a frame at most every `EVENT_FLUSH_MS`;
 ## what only has a current value (the LEDs, the jacks, the page, the encoder's
 ## turning) goes out once a frame, as it is then, and a jack only when it has
 ## moved past a deadband; events that must each be seen (switches, the push,
-## MIDI, a config change) queue, and past `EventBodyMax` bytes in a frame
+## MIDI, a config change) queue, and past `EVENT_BODY_MAX` bytes in a frame
 ## they're dropped and counted (a DROPPED event says how many).
 
 import ./codec
 
 const
-  EventFlushMs* = 20'u32       ## at most one frame this often
-  EventBodyMax* = 400          ## queued events per frame, in bytes (the state adds at most ~170)
-  StatesPerFrame* = 12         ## the program's memories that changed, at most this many a frame
-  JackDeadband* = 2            ## a jack is reported when it moves this far (or reaches an end)
+  EVENT_FLUSH_MS* = 20'u32     ## at most one frame this often
+  EVENT_BODY_MAX* = 400        ## queued events per frame, in bytes (the state adds at most ~170)
+  STATES_PER_FRAME* = 12       ## the program's memories that changed, at most this many a frame
+  JACK_DEADBAND* = 2           ## a jack is reported when it moves this far (or reaches an end)
 
   # event types (the first byte of each event in an EVENT body)
   EV_SWITCH* = 1'u8            ## index, flags (bit 0 down, bit 1 driven by the host)
@@ -28,16 +28,16 @@ const
   EV_CONFIG* = 8'u8            ## flags (bit 0 the rig, bit 1 the pedal's settings), rig fingerprint (num5)
   EV_DROPPED* = 9'u8           ## events dropped since the last frame (num2)
   EV_KNOB_EDIT* = 10'u8        ## the switch whose knobs are being edited (0x7F: none), the selected knob
-  EV_STATE* = 11'u8            ## one of the program's memories (gear on, an option, ...): its number (num2), value + StateBias (num3)
+  EV_STATE* = 11'u8            ## one of the program's memories (gear on, an option, ...): its number (num2), value + STATE_BIAS (num3)
   EV_BACKLIGHT* = 12'u8        ## the screen's backlight, 0..100 % (0: dark)
   EV_SCREEN* = 13'u8           ## the screen: 0 home, 1 elsewhere (what a hold does: setup, or back)
-  StateBias* = 1 shl 20
+  STATE_BIAS* = 1 shl 20
 
-  RouteOut* = 0x08'u8          ## EV_MIDI's route: set = sent, clear = heard;
-  RouteUsb* = 0x01'u8          ## ...and where (one for heard, any for sent)
-  RouteRadio* = 0x02'u8
-  RouteDin* = 0x04'u8
-  NoPage* = 0x3FFF
+  ROUTE_OUT* = 0x08'u8         ## EV_MIDI's route: set = sent, clear = heard;
+  ROUTE_USB* = 0x01'u8         ## ...and where (one for heard, any for sent)
+  ROUTE_RADIO* = 0x02'u8
+  ROUTE_DIN* = 0x04'u8
+  NO_PAGE* = 0x3FFF
 
 proc event_len*(kind: uint8): int =
   ## An event's length in bytes, its type included (0: unknown).
@@ -77,7 +77,7 @@ proc start*(s: var EventStream, leds, jacks: int) =
   s.jacks_now = new_seq[int](jacks)
   s.jacks_sent = new_seq[int](jacks)
   for v in s.jacks_sent.mitems: v = -1
-  s.page_now = NoPage
+  s.page_now = NO_PAGE
   s.page_sent = -1
   s.edit_now = -1
   s.edit_sent = -1             # not editing isn't news
@@ -90,7 +90,7 @@ proc stop*(s: var EventStream) =
   s = EventStream(seq_no: s.seq_no)
 
 proc room(s: var EventStream, n: int): bool =
-  if s.buf.len + n > EventBodyMax:
+  if s.buf.len + n > EVENT_BODY_MAX:
     inc s.dropped
     return false
   true
@@ -122,7 +122,7 @@ proc set_led*(s: var EventStream, i: int, rgb: int32) =
   if s.on and i < s.leds_now.len: s.leds_now[i] = rgb and 0xFFFFFF
 
 proc set_page*(s: var EventStream, page: int) =
-  if s.on: s.page_now = (if page < 0: NoPage else: min(page, NoPage - 1))
+  if s.on: s.page_now = (if page < 0: NO_PAGE else: min(page, NO_PAGE - 1))
 
 proc set_knob_edit*(s: var EventStream, switch, knob: int) =
   ## Switch `switch` (0-based) is editing its knobs, `knob` selected; -1: none.
@@ -135,7 +135,7 @@ proc set_home*(s: var EventStream, home: bool) =
   ## The pedal's screen is home, or not.
   if s.on: s.home_now = ord(home)
 
-proc set_states*(s: var EventStream, values: openArray[int32]) =
+proc set_states*(s: var EventStream, values: open_array[int32]) =
   ## The program's memories as they are (a program with others: all news).
   if not s.on: return
   if values.len != s.states_now.len:
@@ -149,11 +149,11 @@ proc resend_states*(s: var EventStream) =
   ## Another program: its memories are all news, whatever their values.
   for u in s.states_unsent.mitems: u = true
 
-proc add_midi*(s: var EventStream, outgoing: bool, ports: uint8, bytes: openArray[uint8]) =
+proc add_midi*(s: var EventStream, outgoing: bool, ports: uint8, bytes: open_array[uint8]) =
   ## A channel message (2 or 3 bytes, status first) sent to `ports` or
   ## heard on one (Route* bits).
   if not s.on or bytes.len < 2 or not s.room(5): return
-  s.buf.add [EV_MIDI, (if outgoing: RouteOut else: 0'u8) or (ports and 0x07),
+  s.buf.add [EV_MIDI, (if outgoing: ROUTE_OUT else: 0'u8) or (ports and 0x07),
              bytes[0] and 0x7F, bytes[1] and 0x7F, (if bytes.len > 2: bytes[2] and 0x7F else: 0'u8)]
 
 proc add_config*(s: var EventStream, rig, settings: bool, fingerprint: uint32) =
@@ -165,7 +165,7 @@ proc add_config*(s: var EventStream, rig, settings: bool, fingerprint: uint32) =
 proc take*(s: var EventStream, now: uint32): seq[uint8] =
   ## The EVENT frame to send now, if there's anything and it's time.
   if not s.on: return
-  if s.sent_any and now - s.last_flush < EventFlushMs: return
+  if s.sent_any and now - s.last_flush < EVENT_FLUSH_MS: return
   s.flush_turn()
   for i in 0 ..< s.leds_now.len:
     if s.leds_now[i] != s.leds_sent[i]:
@@ -175,7 +175,7 @@ proc take*(s: var EventStream, now: uint32): seq[uint8] =
   for j in 0 ..< s.jacks_now.len:
     let p = s.jacks_now[j]
     let was = s.jacks_sent[j]
-    if was < 0 or abs(p - was) >= JackDeadband or (p != was and p in [0, 127]):
+    if was < 0 or abs(p - was) >= JACK_DEADBAND or (p != was and p in [0, 127]):
       s.buf.add [EV_JACK, uint8(j), uint8(p)]
       s.jacks_sent[j] = p
   if s.page_now != s.page_sent:
@@ -184,11 +184,11 @@ proc take*(s: var EventStream, now: uint32): seq[uint8] =
     s.page_sent = s.page_now
   var n = 0
   for i in 0 ..< s.states_now.len:
-    if n >= StatesPerFrame: break
+    if n >= STATES_PER_FRAME: break
     if s.states_unsent[i] or s.states_now[i] != s.states_sent[i]:
       s.buf.add EV_STATE
       s.buf.put_num(uint32(i), 2)
-      s.buf.put_num(uint32(clamp(int(s.states_now[i]) + StateBias, 0, 2 * StateBias - 1)), 3)
+      s.buf.put_num(uint32(clamp(int(s.states_now[i]) + STATE_BIAS, 0, 2 * STATE_BIAS - 1)), 3)
       s.states_sent[i] = s.states_now[i]
       s.states_unsent[i] = false
       inc n
@@ -229,7 +229,7 @@ type
     bytes*: seq[uint8]         ## EV_MIDI: the message
     rig*, settings*: bool      ## EV_CONFIG
 
-proc decode_events*(body: openArray[uint8]): seq[StreamEvent] =
+proc decode_events*(body: open_array[uint8]): seq[StreamEvent] =
   var i = 0
   while i < body.len:
     let k = body[i]
@@ -254,7 +254,7 @@ proc decode_events*(body: openArray[uint8]): seq[StreamEvent] =
       if (status and 0xF0) notin [0xC0'u8, 0xD0]: e.bytes.add body[i + 4]
     of EV_PAGE:
       let p = int(get_num(body, i + 1, 2))
-      e.value = (if p == NoPage: -1 else: p)
+      e.value = (if p == NO_PAGE: -1 else: p)
     of EV_CONFIG:
       e.rig = (body[i + 1] and 1) != 0; e.settings = (body[i + 1] and 2) != 0
       e.value = int(get_num(body, i + 2, 5))
@@ -265,7 +265,7 @@ proc decode_events*(body: openArray[uint8]): seq[StreamEvent] =
       e.value = int(body[i + 2])
     of EV_STATE:
       e.index = int(get_num(body, i + 1, 2))
-      e.value = int(get_num(body, i + 3, 3)) - StateBias
+      e.value = int(get_num(body, i + 3, 3)) - STATE_BIAS
     of EV_BACKLIGHT, EV_SCREEN:
       e.value = int(body[i + 1])
     else: discard

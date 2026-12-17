@@ -6,9 +6,9 @@
 # FIFO goes to the LED log (periph_pio.nim).
 
 const
-  IrqSpi0 = 18
-  IrqUart0 = 20
-  IrqAdcFifo = 22
+  IRQ_SPI0 = 18
+  IRQ_UART0 = 20
+  IRQ_ADC_FIFO = 22
 
 proc f_init(f: var Fifo, size: int32) =
   f.size = size
@@ -31,7 +31,7 @@ template f_full(f: Fifo): bool = f.used == f.size
 
 proc uart_check_interrupts(e: var Emu, k: int) =
   e.uart[k].istatus = e.uart[k].istatus or (1'u32 shl 5)
-  e.set_interrupt(IrqUart0 + k, (e.uart[k].istatus and e.uart[k].imask) != 0)
+  e.set_interrupt(IRQ_UART0 + k, (e.uart[k].istatus and e.uart[k].imask) != 0)
 
 proc uart_feed_byte*(e: var Emu, k: int, value: uint32) =
   e.uart[k].rx.f_push(value)
@@ -70,7 +70,7 @@ proc uart_write(e: var Emu, k: int, offset: uint32, value: uint32) =
   let u = addr e.uart[k]
   case offset
   of 0x0:
-    if e.uart_n < UartLogSize:
+    if e.uart_n < UART_LOG_SIZE:
       e.uart_log[e.uart_n] = uint8(value and 0xff)
       inc e.uart_n
   of 0x24: u.ibrd = value and 0xffff
@@ -81,7 +81,7 @@ proc uart_write(e: var Emu, k: int, offset: uint32, value: uint32) =
     u.imask = value and 0x7ff
     e.uart_check_interrupts(k)
   of 0x44:
-    u.istatus = u.istatus and not e.raw_write[Periph(ord(pe_uart0) + k)]
+    u.istatus = u.istatus and not e.raw_write[Periph(ord(PE_UART0) + k)]
     e.uart_check_interrupts(k)
   else: discard
 
@@ -90,7 +90,7 @@ proc uart_write(e: var Emu, k: int, offset: uint32, value: uint32) =
 proc spi_int_status(s: Spi): uint32 = s.int_raw and s.int_enable
 
 proc spi_check_interrupts(e: var Emu, k: int) =
-  e.set_interrupt(IrqSpi0 + k, spi_int_status(e.spi[k]) != 0)
+  e.set_interrupt(IRQ_SPI0 + k, spi_int_status(e.spi[k]) != 0)
 
 proc spi_fifos_updated(e: var Emu, k: int) =
   let s = addr e.spi[k]
@@ -113,7 +113,7 @@ proc spi_do_tx(e: var Emu, k: int) =
     if k == 1 and e.lcd_direct:
       e.lcd.push(e.gpio_output_value(int(e.lcd_dc_pin)), int(value and 0xff))
       e.last_spi_ns = e.nanos
-    elif k == 1 and e.lcd_n < LogSize:
+    elif k == 1 and e.lcd_n < LOG_SIZE:
       let dc = e.gpio_output_value(int(e.lcd_dc_pin))
       e.lcd_log[e.lcd_n] = uint16(value and 0xff) or (if dc: 0x100'u16 else: 0)
       e.lcd_ns[e.lcd_n] = e.nanos
@@ -185,8 +185,8 @@ proc spi_write(e: var Emu, k: int, offset: uint32, value: uint32) =
 # ---- ADC ----
 
 const
-  AdcCsWriteMask = (0x1f'u32 shl 16) or (0x7'u32 shl 12) or 8 or 4 or 2 or 1
-  AdcFcsWriteMask = (0xf'u32 shl 24) or 8 or 4 or 2 or 1
+  ADC_CS_WRITE_MASK = (0x1f'u32 shl 16) or (0x7'u32 shl 12) or 8 or 4 or 2 or 1
+  ADC_FCS_WRITE_MASK = (0xf'u32 shl 24) or 8 or 4 or 2 or 1
 
 proc adc_int_raw(e: Emu): uint32 =
   let thres = (e.adc_fcs shr 24) and 0xf
@@ -195,7 +195,7 @@ proc adc_int_raw(e: Emu): uint32 =
 proc adc_int_status(e: Emu): uint32 = (e.adc_int_raw() and e.adc_inte) or e.adc_intf
 
 proc adc_check_interrupts(e: var Emu) =
-  e.set_interrupt(IrqAdcFifo, e.adc_int_status() != 0)
+  e.set_interrupt(IRQ_ADC_FIFO, e.adc_int_status() != 0)
 
 proc adc_start(e: var Emu) =
   e.adc_busy = true
@@ -255,12 +255,12 @@ proc adc_write(e: var Emu, offset: uint32, value: uint32) =
   case offset
   of 0x00:
     e.adc_fcs = e.adc_fcs and not (value and (1'u32 shl 10))
-    e.adc_cs = (e.adc_cs and not AdcCsWriteMask) or (value and AdcCsWriteMask)
+    e.adc_cs = (e.adc_cs and not ADC_CS_WRITE_MASK) or (value and ADC_CS_WRITE_MASK)
     if (value and 1) != 0 and not e.adc_busy and (value and 0xc) != 0:
       e.adc_start()
   of 0x08:
     e.adc_fcs = e.adc_fcs and not (value and 0xc00)
-    e.adc_fcs = (e.adc_fcs and not AdcFcsWriteMask) or (value and AdcFcsWriteMask)
+    e.adc_fcs = (e.adc_fcs and not ADC_FCS_WRITE_MASK) or (value and ADC_FCS_WRITE_MASK)
     e.adc_check_interrupts()
   of 0x10: e.adc_div = value
   of 0x18:
@@ -281,5 +281,5 @@ proc init_serial(e: var Emu) =
     e.spi[k].rx.f_init(8)
     e.spi[k].tx.f_init(8)
   e.adc_fifo.f_init(4)
-  e.adc_sample_alarm = e.create_alarm(ak_adc_sample, 0)
-  e.adc_multi_alarm = e.create_alarm(ak_adc_multi, 0)
+  e.adc_sample_alarm = e.create_alarm(AK_ADC_SAMPLE, 0)
+  e.adc_multi_alarm = e.create_alarm(AK_ADC_MULTI, 0)

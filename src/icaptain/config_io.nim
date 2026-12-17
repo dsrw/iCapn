@@ -27,13 +27,13 @@
 import ./core
 import ./models/[config, controls, palette, midi, learn]
 import ./dfu/crc32
-from ./rules/program import fnv_add, FnvBasis
+from ./rules/program import fnv_add, FNV_BASIS
 
 const
-  ConfigFormat* = 1'u8    ## the blob's format; `layout` says the rest
-  ConfigMagic = "ICB"
-  HeadLen = 8             ## magic, format, layout
-  TrailLen = 4            ## the CRC
+  CONFIG_FORMAT* = 1'u8   ## the blob's format; `layout` says the rest
+  CONFIG_MAGIC = "ICB"
+  HEAD_LEN = 8            ## magic, format, layout
+  TRAIL_LEN = 4           ## the CRC
 
 type
   RecordTag = enum
@@ -54,9 +54,9 @@ proc layout_of[T](x: T): string =
   elif T is enum: $T & "(" & $ord(high(T)) & ")"
   else: $T
 
-const ConfigLayout* = block:
+const CONFIG_LAYOUT* = block:
   ## A hash of the record types: a blob from a build with other ones is refused.
-  var h = FnvBasis
+  var h = FNV_BASIS
   h.fnv_add(layout_of(default(SystemConfig)))
   h.fnv_add(layout_of(default(Switch)))
   h.fnv_add(layout_of(default(Encoder)))
@@ -180,13 +180,13 @@ type BlobSink = object
   len: int
   crc: uint32
   fnv: uint32
-  to: proc (ctx: pointer, s: openArray[char]) {.nimcall.}  ## or handed on as it's made
+  to: proc (ctx: pointer, s: open_array[char]) {.nimcall.} ## or handed on as it's made
   ctx: pointer
 
 proc init(_: type BlobSink, keep: bool): BlobSink =
-  BlobSink(keep: keep, crc: Crc32Init, fnv: FnvBasis)
+  BlobSink(keep: keep, crc: CRC32_INIT, fnv: FNV_BASIS)
 
-proc emit(o: var BlobSink, s: openArray[char]) =
+proc emit(o: var BlobSink, s: open_array[char]) =
   for ch in s:
     o.crc = crc32_update(o.crc, [uint8(ord(ch))])
   o.fnv.fnv_add(s)
@@ -203,9 +203,9 @@ proc record(o: var BlobSink, tag: RecordTag, body: string) =
   o.emit(body)
 
 proc write_blob(c: Config, o: var BlobSink) =
-  var head = ConfigMagic
-  head.add char(ConfigFormat)
-  for k in 0 .. 3: head.add char((ConfigLayout shr (8 * k)) and 0xFF'u32)
+  var head = CONFIG_MAGIC
+  head.add char(CONFIG_FORMAT)
+  for k in 0 .. 3: head.add char((CONFIG_LAYOUT shr (8 * k)) and 0xFF'u32)
   o.emit(head)
   var body = ""
   template rec(tag: RecordTag, x: typed) =
@@ -218,7 +218,7 @@ proc write_blob(c: Config, o: var BlobSink) =
   rec(REC_PUSH, normal(c.push))
   for j, e in c.expression: rec(REC_EXPRESSION, normal(e, j))
   rec(REC_PALETTE, normal(c.palette))
-  if c.learn.len > 0 and c.learn.len <= LearnTextMax:
+  if c.learn.len > 0 and c.learn.len <= LEARN_TEXT_MAX:
     o.record(REC_LEARN, c.learn)
   if c.advanced_src.len > 0:
     o.record(REC_SOURCE, c.advanced_src)     # (emitted from where it is: no copy)
@@ -249,7 +249,7 @@ proc blob_len_fnv*(c: Config): tuple[len: int, fnv: uint32] =
   (o.len, o.fnv)
 
 proc config_blob_to*(c: Config, ctx: pointer,
-                     to: proc (ctx: pointer, s: openArray[char]) {.nimcall.}) =
+                     to: proc (ctx: pointer, s: open_array[char]) {.nimcall.}) =
   ## `config_blob(c)`, handed to `to` a piece at a time as it's made (no copy
   ## of the whole: the mirror's recorder writes it straight into its ring).
   var o = BlobSink.init(keep = false)
@@ -271,7 +271,7 @@ type Reader = object
   i, stop: int
   bad: bool
 
-proc get_u(r: var Reader, s: openArray[char]): uint32 =
+proc get_u(r: var Reader, s: open_array[char]): uint32 =
   var shift = 0
   while true:
     if r.i >= r.stop or shift > 28:
@@ -283,7 +283,7 @@ proc get_u(r: var Reader, s: openArray[char]): uint32 =
     if b < 0x80'u32: return
     shift += 7
 
-proc get[T](r: var Reader, s: openArray[char], x: var T) =
+proc get[T](r: var Reader, s: open_array[char], x: var T) =
   if r.bad: return
   when T is bool:
     let v = r.get_u(s)
@@ -323,23 +323,23 @@ proc get[T](r: var Reader, s: openArray[char], x: var T) =
 
 type BlobRecord = tuple[tag: RecordTag, at, len: int]
 
-proc records(s: openArray[char]): tuple[recs: seq[BlobRecord], ok: bool] =
+proc records(s: open_array[char]): tuple[recs: seq[BlobRecord], ok: bool] =
   ## Where a blob's records are, after checking its header, its framing and
   ## its CRC (found in place: nothing copied).
-  if s.len < HeadLen + TrailLen: return
-  for k in 0 ..< ConfigMagic.len:
-    if s[k] != ConfigMagic[k]: return
-  if uint8(ord(s[3])) != ConfigFormat: return
+  if s.len < HEAD_LEN + TRAIL_LEN: return
+  for k in 0 ..< CONFIG_MAGIC.len:
+    if s[k] != CONFIG_MAGIC[k]: return
+  if uint8(ord(s[3])) != CONFIG_FORMAT: return
   var layout = 0'u32
   for k in 0 .. 3: layout = layout or (uint32(ord(s[4 + k])) shl (8 * k))
-  if layout != ConfigLayout: return
-  let body_end = s.len - TrailLen
-  var crc = Crc32Init
+  if layout != CONFIG_LAYOUT: return
+  let body_end = s.len - TRAIL_LEN
+  var crc = CRC32_INIT
   for k in 0 ..< body_end: crc = crc32_update(crc, [uint8(ord(s[k]))])
   var want = 0'u32
   for k in 0 .. 3: want = want or (uint32(ord(s[body_end + k])) shl (8 * k))
   if crc32_finish(crc) != want: return
-  var r = Reader(i: HeadLen, stop: body_end)
+  var r = Reader(i: HEAD_LEN, stop: body_end)
   while r.i < body_end:
     let tag = uint8(ord(s[r.i]))
     inc r.i
@@ -349,7 +349,7 @@ proc records(s: openArray[char]): tuple[recs: seq[BlobRecord], ok: bool] =
     r.i += n
   result.ok = true
 
-proc config_blob_valid*(s: openArray[char]): bool =
+proc config_blob_valid*(s: open_array[char]): bool =
   ## A blob from outside (an upload) that this build reads: its header, CRC
   ## and records all whole, each record read to exactly its end, and the parts
   ## a config needs there.
@@ -369,7 +369,7 @@ proc config_blob_valid*(s: openArray[char]): bool =
     of REC_EXPRESSION: check(Expression)
     of REC_PALETTE: check(Palette)
     of REC_LEARN:
-      if n > LearnTextMax: return false
+      if n > LEARN_TEXT_MAX: return false
       r.i = r.stop
     of REC_SOURCE: r.i = r.stop
     of REC_NONE: return false
@@ -377,7 +377,7 @@ proc config_blob_valid*(s: openArray[char]): bool =
     seen.incl tag
   {REC_SYSTEM, REC_ENCODER, REC_PUSH, REC_PALETTE} <= seen
 
-proc read_records(s: openArray[char], recs: seq[BlobRecord], into: var Config) =
+proc read_records(s: open_array[char], recs: seq[BlobRecord], into: var Config) =
   ## The records into `into` (all of it: a blob is a whole config).
   into.switches = @[]
   into.expression = @[]
@@ -410,7 +410,7 @@ proc read_records(s: openArray[char], recs: seq[BlobRecord], into: var Config) =
       r.get(s, x)
       into.palette = normal(x)
     of REC_LEARN:
-      if n <= LearnTextMax:
+      if n <= LEARN_TEXT_MAX:
         into.learn = new_string(n)
         for k in 0 ..< n: into.learn[k] = s[at + k]
     of REC_SOURCE, REC_NONE: discard

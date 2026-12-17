@@ -14,16 +14,16 @@
 import ../dfu/crc32
 
 const
-  SysexId* = [0x7D'u8, 0x49, 0x43]
-  ProtocolVersion* = 10          ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  SYSEX_ID* = [0x7D'u8, 0x49, 0x43]
+  PROTOCOL_VERSION* = 10         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
                                  ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
-  ChunkBytes* = 1024           ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
+  CHUNK_BYTES* = 1024          ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
-  UploadWindow* = 4            ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
+  UPLOAD_WINDOW* = 4           ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
                                ## 1 over the radio, which has no flow control): SYSEX.md, "An upload"
-  ReadBytes* = 256             ## data bytes per DATA_OUT (READ's answer)
-  MaxFrame* = 1200             ## longest frame the device accepts, F0..F7: a whole DATA (1186)
+  READ_BYTES* = 256            ## data bytes per DATA_OUT (READ's answer)
+  MAX_FRAME* = 1200            ## longest frame the device accepts, F0..F7: a whole DATA (1186)
 
   # host -> device
   CMD_HELLO* = 0x01'u8         ## -> INFO
@@ -67,7 +67,7 @@ const
   INPUT_PUSH* = 3'u8           ## value 1 down / 0 up
   INPUT_JACK* = 4'u8           ## index, value 0..127 (as the pedal reads it, before calibration)
   INPUT_HOLD* = 5'u8           ## what holding the push does, at once (protocol 10)
-  TurnBias* = 8192
+  TURN_BIAS* = 8192
 
   # CMD_MODE's modes
   MODE_PLAYING* = 0'u8         ## as ever
@@ -92,7 +92,7 @@ const
   # CMD_DO's whats
   DO_APPLY* = 0'u8             ## apply group `id`, as an `apply` step does
   DO_TOGGLE* = 1'u8            ## turn on/off memory `id` (`<gear>.<part>`) the other way
-  DoIdMax* = 64                ## the longest id
+  DO_ID_MAX* = 64              ## the longest id
 
   # CMD_SEND_MIDI's outputs and message kinds
   SEND_BOTH* = 0'u8            ## USB and DIN
@@ -102,7 +102,7 @@ const
   MSG_PC* = 2'u8
   MSG_NOTE_ON* = 3'u8
   MSG_NOTE_OFF* = 4'u8
-  SendMidiMax* = 4             ## messages one SEND_MIDI carries
+  SEND_MIDI_MAX* = 4           ## messages one SEND_MIDI carries
 
 type
   SysexError* = enum
@@ -130,7 +130,7 @@ type
     seq*: uint8
     body*: seq[uint8]
 
-proc pack7*(data: openArray[uint8]): seq[uint8] =
+proc pack7*(data: open_array[uint8]): seq[uint8] =
   ## 8-bit bytes -> 7-bit: each group of up to 7 bytes becomes a byte of their
   ## high bits (bit k = byte k's bit 7) followed by the 7 low-bit bytes.
   var i = 0
@@ -143,7 +143,7 @@ proc pack7*(data: openArray[uint8]): seq[uint8] =
     for k in 0 ..< n: result.add(data[i + k] and 0x7F)
     i += n
 
-proc unpack7*(data: openArray[uint8]): seq[uint8] =
+proc unpack7*(data: open_array[uint8]): seq[uint8] =
   var i = 0
   while i < data.len:
     let hi = data[i]
@@ -156,41 +156,41 @@ proc put_num*(dst: var seq[uint8], v: uint32, groups: int) =
   ## v as `groups` 7-bit groups, least significant first.
   for k in 0 ..< groups: dst.add uint8((v shr (7 * k)) and 0x7F)
 
-proc get_num*(src: openArray[uint8], at, groups: int): uint32 =
+proc get_num*(src: open_array[uint8], at, groups: int): uint32 =
   for k in 0 ..< groups:
     result = result or (uint32(src[at + k] and 0x7F) shl (7 * k))
 
-const CheckLen* = 5             ## the check's 7-bit groups
+const CHECK_LEN* = 5            ## the check's 7-bit groups
 
-proc frame_check*(msg: openArray[uint8], first, last: int): uint32 =
+proc frame_check*(msg: open_array[uint8], first, last: int): uint32 =
   ## The check over msg[first..last] (cmd, seq and body).
   crc32(msg.to_open_array(first, last))
 
 proc encode*(f: Frame): seq[uint8] =
   result = @[0xF0'u8]
-  result.add SysexId
+  result.add SYSEX_ID
   result.add(f.cmd and 0x7F)
   result.add(f.seq and 0x7F)
   for b in f.body: result.add(b and 0x7F)
-  result.put_num(frame_check(result, 4, result.len - 1), CheckLen)
+  result.put_num(frame_check(result, 4, result.len - 1), CHECK_LEN)
   result.add 0xF7
 
-proc decode_frame*(msg: openArray[uint8], f: var Frame): Decoded =
+proc decode_frame*(msg: open_array[uint8], f: var Frame): Decoded =
   ## A whole F0..F7 message -> frame, its check checked.
   if msg.len < 6 or msg[0] != 0xF0 or msg[^1] != 0xF7: return DC_NOT_OURS
-  for k in 0 ..< SysexId.len:
-    if msg[1 + k] != SysexId[k]: return DC_NOT_OURS
+  for k in 0 ..< SYSEX_ID.len:
+    if msg[1 + k] != SYSEX_ID[k]: return DC_NOT_OURS
   for k in 1 ..< msg.len - 1:
     if (msg[k] and 0x80) != 0: return DC_BAD
-  if msg.len < 6 + CheckLen + 1: return DC_BAD
-  let at = msg.len - 1 - CheckLen
-  if get_num(msg, at, CheckLen) != frame_check(msg, 4, at - 1): return DC_BAD
+  if msg.len < 6 + CHECK_LEN + 1: return DC_BAD
+  let at = msg.len - 1 - CHECK_LEN
+  if get_num(msg, at, CHECK_LEN) != frame_check(msg, 4, at - 1): return DC_BAD
   f.cmd = msg[4]
   f.seq = msg[5]
   f.body = @(msg.to_open_array(6, at - 1))
   DC_OK
 
-proc decode*(msg: openArray[uint8], f: var Frame): bool =
+proc decode*(msg: open_array[uint8], f: var Frame): bool =
   ## A whole F0..F7 message -> frame. False if it isn't ours or is garbled.
   decode_frame(msg, f) == DC_OK
 
@@ -199,8 +199,8 @@ proc decode*(msg: openArray[uint8], f: var Frame): bool =
 type
   SysexAssembler* = object
     ## A fixed buffer (static where the HAL is), not a seq: it never grows
-    ## past MaxFrame, so a frame's bytes never take the heap.
-    buf: array[MaxFrame, uint8]
+    ## past MAX_FRAME, so a frame's bytes never take the heap.
+    buf: array[MAX_FRAME, uint8]
     n: int
     active: bool
     overflow: bool
@@ -225,7 +225,7 @@ proc feed*(a: var SysexAssembler, b: uint8): bool =
   if (b and 0x80) != 0:
     a.active = false
     return false
-  if a.n < MaxFrame - 1:
+  if a.n < MAX_FRAME - 1:
     a.buf[a.n] = b
     inc a.n
   else: a.overflow = true

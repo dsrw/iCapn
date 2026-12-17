@@ -31,7 +31,7 @@ import ../../src/icaptain/mirror
 import ../../src/icaptain/model_hash
 
 when defined(wasm):
-  {.pragma: api, exportc, codegenDecl: "__attribute__((used, export_name(\"$2\"))) $1 $2$3".}
+  {.pragma: api, exportc, codegen_decl: "__attribute__((used, export_name(\"$2\"))) $1 $2$3".}
 else:
   {.pragma: api, exportc, cdecl.}
 

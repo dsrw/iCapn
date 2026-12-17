@@ -9,7 +9,7 @@
 ##
 ## Pure (times are passed in), so it runs the same on the host and the pedal.
 
-const DoubletapMs* = 300
+const DOUBLETAP_MS* = 300
 
 type
   Gesture* = enum G_PRESS, G_RELEASE, G_HOLD, G_DOUBLETAP
@@ -75,7 +75,7 @@ proc tick*(self: var Gestures, now: int64, out_events: var seq[GestureEvent]) =
   ## Fire what time has made due: held-back presses, holds.
   for i in 0 ..< self.sw.len:
     template t: untyped = self.sw[i]
-    if t.waiting and now - t.wait_from >= DoubletapMs:
+    if t.waiting and now - t.wait_from >= DOUBLETAP_MS:
       t.waiting = false
       t.pressed = true
       out_events.fire(i, G_PRESS)
@@ -99,7 +99,7 @@ proc next_due*(self: Gestures): int64 =
   result = -1
   for t in self.sw:
     var due = -1'i64
-    if t.waiting: due = t.wait_from + DoubletapMs
+    if t.waiting: due = t.wait_from + DOUBLETAP_MS
     elif t.down and t.pressed and not t.hold_fired and not t.swallow:
       due = t.down_at + self.hold_ms
     if due >= 0 and (result < 0 or due < result): result = due

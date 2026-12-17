@@ -24,7 +24,7 @@ suite "what USB connects to: the setting":
     check s.usb_role == UR_COMPUTER and s.setting(PS_USB_ROLE) == 0
     check s.set_setting(PS_USB_ROLE, 1) and s.usb_role == UR_GEAR
     check not s.set_setting(PS_USB_ROLE, 2) and s.usb_role == UR_GEAR
-    check setting_key(PS_USB_ROLE) == "usb_role" and PS_USB_ROLE in PedalSettings
+    check setting_key(PS_USB_ROLE) == "usb_role" and PS_USB_ROLE in PEDAL_SETTINGS
     check load_system(system_to_json(s)).usb_role == UR_GEAR
     check load_system("""{"usb_role": "computer"}""").usb_role == UR_COMPUTER
     check load_system("""{"usb_role": "printer"}""").usb_role == UR_COMPUTER
@@ -51,14 +51,14 @@ suite "what USB connects to: at power-on (core0)":
     h.flash_clear()
 
   test "6 held: gear mode, kept; its release plays nothing; 1 held: back to a computer":
-    var app = boot_holding(@[UsbGearSwitch])
+    var app = boot_holding(@[USB_GEAR_SWITCH])
     check app.usb_gear and app.hal.gear and app.engine.config.system.usb_role == UR_GEAR
     check app.usb_lines == @[UE_SET_GEAR, UE_GEAR_MODE]
     discard app.pass()
     check app.saved_role == UR_GEAR                        # remembered
     check app.last_status.usb_gear
     discard app.midi_of()
-    app.hal.sw_down[UsbGearSwitch] = false                 # let go: not a press
+    app.hal.sw_down[USB_GEAR_SWITCH] = false               # let go: not a press
     discard app.pass()
     check app.midi_of().len == 0
     app.hal.sw_down[1] = true                              # the others play as ever
@@ -68,7 +68,7 @@ suite "what USB connects to: at power-on (core0)":
     var again = boot_holding(@[])
     check again.usb_gear and again.usb_lines == @[UE_GEAR_MODE]
     # Switch 1 held: a computer, and that's kept.
-    var back = boot_holding(@[UsbComputerSwitch])
+    var back = boot_holding(@[USB_COMPUTER_SWITCH])
     check not back.usb_gear and not back.hal.gear
     check back.usb_lines == @[UE_SET_COMPUTER]
     discard back.pass()
@@ -77,7 +77,7 @@ suite "what USB connects to: at power-on (core0)":
     check not plain.usb_gear and plain.usb_lines.len == 0
 
   test "nothing held, the setting decides; holding what it is already writes nothing":
-    var app = boot_holding(@[UsbComputerSwitch])
+    var app = boot_holding(@[USB_COMPUTER_SWITCH])
     discard app.pass()
     check app.hal.flash_load().len == 0                    # (no change: no save)
     var cfg = default_config()
@@ -87,7 +87,7 @@ suite "what USB connects to: at power-on (core0)":
     check g.usb_gear
 
   test "gear mode: no editor (SysEx over USB unanswered), MIDI in as ever":
-    var app = boot_holding(@[UsbGearSwitch])
+    var app = boot_holding(@[USB_GEAR_SWITCH])
     discard app.pass()
     check app.send(encode(Frame(cmd: CMD_HELLO, seq: 1))).len == 0
     app.hal.midi_in_queue.add HalMidiIn(msg: cc(1, 7, 100), port: PORT_USB)
@@ -98,7 +98,7 @@ suite "what USB connects to: at power-on (core0)":
     check heard
 
   test "a device attached: its name to core1, attached and taken away in the log":
-    var app = boot_holding(@[UsbGearSwitch])
+    var app = boot_holding(@[USB_GEAR_SWITCH])
     discard app.pass()
     app.hal.gear_attached = true
     app.hal.gear_midi = true
@@ -174,12 +174,12 @@ suite "what USB connects to: the pedal's menus (core1)":
     check ui.items(cfg)[1].value == "Pocket Master (not MIDI)"
 
   test "core1: gear mode said over the home screen at power-on, a device's name when attached":
-    var app = boot_holding(@[UsbGearSwitch])
+    var app = boot_holding(@[USB_GEAR_SWITCH])
     var ui = UiApp.init(STD10, app.engine.config)
     xcore_init(app.engine.config)
     discard app.pass()
     discard ui.tick(100)
-    check ui.ui.usb_gear and ui.ui.notice == GearModeNotice and ui.ui.notice_shown(100)
+    check ui.ui.usb_gear and ui.ui.notice == GEAR_MODE_NOTICE and ui.ui.notice_shown(100)
     check not ui.ui.notice_shown(100 + 9000)
     app.hal.gear_attached = true; app.hal.gear_midi = true; app.hal.gear_name = "Pocket Master"
     inc app.hal.gear_change_count

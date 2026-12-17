@@ -25,16 +25,16 @@ template quiet(body: untyped) =
 
 proc region_erase*(offset, len: uint32) =
   ## Erase [offset, offset+len): 4 KB-aligned.
-  doAssert offset mod SectorLen == 0'u32 and len mod SectorLen == 0'u32
-  doAssert offset >= BootRegionLen        # never the bootloader
+  do_assert offset mod SECTOR_LEN == 0'u32 and len mod SECTOR_LEN == 0'u32
+  do_assert offset >= BOOT_REGION_LEN     # never the bootloader
   quiet: sdk_flash_range_erase(offset, csize_t(len))
 
-proc region_program*(offset: uint32, src: openArray[uint8]) =
+proc region_program*(offset: uint32, src: open_array[uint8]) =
   ## Program whole 256 B pages at `offset`.
-  doAssert offset mod PageLen == 0'u32 and src.len mod int(PageLen) == 0
-  doAssert offset >= BootRegionLen
+  do_assert offset mod PAGE_LEN == 0'u32 and src.len mod int(PAGE_LEN) == 0
+  do_assert offset >= BOOT_REGION_LEN
   if src.len == 0: return
   quiet: sdk_flash_range_program(offset, unsafe_addr src[0], csize_t(src.len))
 
-proc region_read*(offset: uint32, dst: var openArray[uint8]) =
-  if dst.len > 0: copyMem(addr dst[0], cast[pointer](XipBase + offset), dst.len)
+proc region_read*(offset: uint32, dst: var open_array[uint8]) =
+  if dst.len > 0: copy_mem(addr dst[0], cast[pointer](XIP_BASE + offset), dst.len)

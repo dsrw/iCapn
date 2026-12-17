@@ -58,13 +58,13 @@ suite "BLE MIDI packets":
 
   test "the payload follows the MTU, within limits":
     var tx = BleMidiTx.init()
-    check tx.payload == BleMidiMinPayload
+    check tx.payload == BLE_MIDI_MIN_PAYLOAD
     tx.set_payload(247 - 3)
     check tx.payload == 244
     tx.set_payload(5)
-    check tx.payload == BleMidiMinPayload
+    check tx.payload == BLE_MIDI_MIN_PAYLOAD
     tx.set_payload(5000)
-    check tx.payload == BleMidiMaxPayload
+    check tx.payload == BLE_MIDI_MAX_PAYLOAD
 
   test "incoming: running status, real time inside SysEx, continuation packets":
     var rx: BleMidiRx
@@ -87,7 +87,7 @@ suite "BLE MIDI packets":
 
 suite "the ESP32-S3 boards":
   test "their pins stay off the strapping, USB, console and PSRAM pins":
-    const Reserved = [0, 3, 45, 46, 19, 20, 43, 44, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 48]
+    const RESERVED = [0, 3, 45, 46, 19, 20, 43, 44, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 48]
     for b in [S3_DEVKITC, S3_SUPERMINI]:
       var used: seq[int]
       for p in b.switches: used.add p
@@ -95,7 +95,7 @@ suite "the ESP32-S3 boards":
       for p in b.expression: used.add p
       if b.encoder.present: used.add [b.encoder.a, b.encoder.b, b.encoder.push]
       for p in used:
-        check p notin Reserved
+        check p notin RESERVED
         check p >= 0 and p <= 48
       for i, p in used:
         check p notin used[i + 1 .. ^1]              # no pin twice

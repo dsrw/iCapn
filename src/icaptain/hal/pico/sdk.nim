@@ -132,7 +132,7 @@ proc pwm_set_chan_level*(slice_num, chan: cuint, level: uint16) {.importc.}
 # --- SPI ------------------------------------------------------------------------
 
 type
-  SpiInst* {.importc: "spi_inst_t", header: "hardware/spi.h", incompleteStruct.} = object
+  SpiInst* {.importc: "spi_inst_t", header: "hardware/spi.h", incomplete_struct.} = object
   SpiCpol* = enum
     SPI_CPOL_0, SPI_CPOL_1
   SpiCpha* = enum
@@ -151,7 +151,7 @@ proc spi_write_blocking*(spi: ptr SpiInst, src: ptr uint8, len: csize_t): cint {
 # --- UART -----------------------------------------------------------------------
 
 type
-  UartInst* {.importc: "uart_inst_t", header: "hardware/uart.h", incompleteStruct.} = object
+  UartInst* {.importc: "uart_inst_t", header: "hardware/uart.h", incomplete_struct.} = object
   UartParity* = enum
     UART_PARITY_NONE
 
@@ -171,8 +171,8 @@ proc uart_tx_wait_blocking*(uart: ptr UartInst) {.importc.}
 # --- PIO ------------------------------------------------------------------------
 
 type
-  PioHw* {.importc: "pio_hw_t", header: "hardware/pio.h", incompleteStruct.} = object
-  PioProgram* {.importc: "pio_program_t", header: "hardware/pio.h", incompleteStruct.} = object
+  PioHw* {.importc: "pio_hw_t", header: "hardware/pio.h", incomplete_struct.} = object
+  PioProgram* {.importc: "pio_program_t", header: "hardware/pio.h", incomplete_struct.} = object
   PioSmConfig* {.importc: "pio_sm_config", header: "hardware/pio.h".} = object
   PioFifoJoin* = enum
     PIO_FIFO_JOIN_NONE, PIO_FIFO_JOIN_TX, PIO_FIFO_JOIN_RX

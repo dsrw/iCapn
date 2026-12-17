@@ -13,12 +13,12 @@ import karax/[karax, karaxdsl, vdom, kdom]
 export vdom
 
 const
-  DeviceW* = 1500
-  DeviceH* = 560
-  Cols = [80, 420, 749, 1080, 1414]
-  Rows = [107, 440]
-  Silk = ["1", "2", "3", "4", "ʌ", "A", "B", "C", "D", "v"]
-  Keys* = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+  DEVICE_W* = 1500
+  DEVICE_H* = 560
+  COLS = [80, 420, 749, 1080, 1414]
+  ROWS = [107, 440]
+  SILK = ["1", "2", "3", "4", "ʌ", "A", "B", "C", "D", "v"]
+  KEYS* = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 
 type
   Pedal* = ref object
@@ -68,50 +68,50 @@ proc styled(n: VNode, css: string): VNode =
   n
 
 proc footswitch(p: Pedal, i: int): VNode =
-  let x = Cols[i mod 5]
+  let x = COLS[i mod 5]
   let top = i < 5
-  let y = Rows[if top: 0 else: 1]
+  let y = ROWS[if top: 0 else: 1]
   var cls = "fs"
   if p.down[i]: cls &= " down"
   if p.selected == i: cls &= " picked"
-  result = buildHtml(tdiv(class = cls, `data-sw` = $i, title = "Footswitch " & $(i + 1) & " (key " & Keys[i] & ")")):
+  result = build_html(tdiv(class = cls, `data-sw` = $i, title = "Footswitch " & $(i + 1) & " (key " & KEYS[i] & ")")):
     tdiv(class = "ring")
     tdiv(class = "nut")
     tdiv(class = "cap")
   result = result.styled(at(x, y) & ";" & led_style(p.leds[i]))
 
 proc silk(p: Pedal, i: int): VNode =
-  let x = Cols[i mod 5]
+  let x = COLS[i mod 5]
   let top = i < 5
-  let y = Rows[if top: 0 else: 1] + (if top: 74 else: -74)
-  result = buildHtml(tdiv(class = "silk")):
-    text Silk[i]
+  let y = ROWS[if top: 0 else: 1] + (if top: 74 else: -74)
+  result = build_html(tdiv(class = "silk")):
+    text SILK[i]
   result = result.styled(at(x, y))
 
 proc switch_label(p: Pedal, i: int): VNode =
   ## The editor's name for a switch, on the panel beside its silk-screen.
-  let x = Cols[i mod 5]
+  let x = COLS[i mod 5]
   let top = i < 5
-  let y = Rows[if top: 0 else: 1] + (if top: -78 else: 78)
-  result = buildHtml(tdiv(class = "plabel")):
+  let y = ROWS[if top: 0 else: 1] + (if top: -78 else: 78)
+  result = build_html(tdiv(class = "plabel")):
     text p.labels[i]
   result = result.styled(at(x, y))
 
 proc arrow_svg(up: bool): VNode =
-  result = buildHtml(tdiv(class = "glyph")):
+  result = build_html(tdiv(class = "glyph")):
     text(if up: "▲" else: "▼")
 
 proc expression(p: Pedal, j: int): VNode =
   ## An expression pedal: a rocker whose tilt is its position. Set up as a
   ## switch, it's drawn as a footswitch instead.
   if p.exp_switch[j]:
-    result = buildHtml(tdiv(class = "exp asswitch", `data-exp` = $j)):
+    result = build_html(tdiv(class = "exp asswitch", `data-exp` = $j)):
       tdiv(class = "fs mini"):
         tdiv(class = "ring"); tdiv(class = "nut"); tdiv(class = "cap")
       tdiv(class = "explabel"): text "EXP " & $(j + 1)
     return
   let tilt = -14.0 + 22.0 * p.exp[j].float / 127
-  result = buildHtml(tdiv(class = "exp", `data-exp` = $j, title = "Expression pedal " & $(j + 1) & ": drag up and down")):
+  result = build_html(tdiv(class = "exp", `data-exp` = $j, title = "Expression pedal " & $(j + 1) & ": drag up and down")):
     tdiv(class = "treadle"):
       tdiv(class = "plate")
     tdiv(class = "explabel"):
@@ -120,8 +120,8 @@ proc expression(p: Pedal, j: int): VNode =
 
 proc pedal_view*(p: Pedal, width: float): VNode =
   ## The pedal, scaled to `width` px (at most 1.15x).
-  let s = min(1.15, max(0.2, width / DeviceW))
-  result = buildHtml(tdiv(class = "pedal-dev")):
+  let s = min(1.15, max(0.2, width / DEVICE_W))
+  result = build_html(tdiv(class = "pedal-dev")):
     tdiv(class = "fit"):
       tdiv(class = "stage"):
         tdiv(class = "chassis"):
@@ -146,7 +146,7 @@ proc pedal_view*(p: Pedal, width: float): VNode =
         tdiv(class = "status"): text p.status
   # scale the device-space stage
   let fit = result[0]
-  discard fit.styled("width:" & $(DeviceW.float * s) & "px;height:" & $(DeviceH.float * s) & "px")
+  discard fit.styled("width:" & $(DEVICE_W.float * s) & "px;height:" & $(DEVICE_H.float * s) & "px")
   discard fit[0].styled("transform:scale(" & $s & ")")
   discard fit[0][0][1][0].styled("transform:rotate(" & $p.angle & "deg)")
 
@@ -262,7 +262,7 @@ proc install_input*(p: Pedal, input: Input, keys = true) =
   document.listen("keydown", proc (ev: Event) =
     if ev.target_tag in [cstring"INPUT", "SELECT", "TEXTAREA"]: return
     let k = $ev.key_of
-    let i = Keys.find(k)
+    let i = KEYS.find(k)
     if i >= 0:
       if not ev.repeated: press(i, true)
       ev.prevent_default()
@@ -273,6 +273,6 @@ proc install_input*(p: Pedal, input: Input, keys = true) =
       ev.prevent_default(), false)
   document.listen("keyup", proc (ev: Event) =
     let k = $ev.key_of
-    let i = Keys.find(k)
+    let i = KEYS.find(k)
     if i >= 0: press(i, false)
     elif k in ["Enter", " "]: knob(false), true)

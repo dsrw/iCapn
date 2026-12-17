@@ -14,17 +14,17 @@ from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind
 from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
 
-const Root = current_source_path.parent_dir.parent_dir
+const ROOT = current_source_path.parent_dir.parent_dir
 
-proc example(name: string): JsonNode = parse_file(Root / "dsl/examples" / name & ".json")
+proc example(name: string): JsonNode = parse_file(ROOT / "dsl/examples" / name & ".json")
 
 proc bare_pedal(d: JsonNode): JsonNode =
   ## An example with nothing of the Pedal's own (snapshot-groups' amp list
   ## and what sets it), for tests of the Pedal's parts.
   result = d
-  result["gear"].delete PedalId
+  result["gear"].delete PEDAL_ID
   for _, g in result{"groups"}.get_fields:
-    if g{"sets"}{PedalId} != nil: g["sets"].delete PedalId
+    if g{"sets"}{PEDAL_ID} != nil: g["sets"].delete PEDAL_ID
 
 template uploads(d: JsonNode) =
   let up = pedal_upload(d)
@@ -35,7 +35,7 @@ proc sw(i: int): Slot = Slot(kind: "switch", index: i)
 
 suite "examples":
   test "every example uploads, and has no problems":
-    for f in walk_files(Root / "dsl/examples/*.json"):
+    for f in walk_files(ROOT / "dsl/examples/*.json"):
       let d = parse_file(f)
       uploads(d)
       check problems(d).len == 0
@@ -55,9 +55,9 @@ suite "gear":
     let ch = d.toggles_to_turn_on("helix")
     check ch[0][0] == ""
     check ch[1][0] == "helix/reverb"
-    let l = d.gear(PedalId).list_part("amp")
+    let l = d.gear(PEDAL_ID).list_part("amp")
     check l.one_at_a_time == @["helix/amp_champ", "helix/amp_jcm800"]
-    for t in l.one_at_a_time: check d.toggles_to_turn_on(PedalId).any_it(it[0] == t)
+    for t in l.one_at_a_time: check d.toggles_to_turn_on(PEDAL_ID).any_it(it[0] == t)
     check d.toggles_to_turn_on("new_gear").any_it(it[0].starts_with("helix/"))
 
   test "a switch's states flip gear's toggles one at a time: one switch, one drive or the other":
@@ -66,8 +66,8 @@ suite "gear":
       "toggles": [{"id": "ts", "name": "Tube Screamer", "cc": 20}, {"id": "muff", "name": "Big Muff", "cc": 21}]}
     let c = d.ensure_control(sw(1))
     d.to_states(c, false)
-    d.set_one_at_a_time(PedalId, "sw1", 0, "thu/ts")
-    d.set_one_at_a_time(PedalId, "sw1", 1, "thu/muff")
+    d.set_one_at_a_time(PEDAL_ID, "sw1", 0, "thu/ts")
+    d.set_one_at_a_time(PEDAL_ID, "sw1", 1, "thu/muff")
     check c["states"][0]["do"] == %*[{"op": "turn", "gear": "thu", "part": "ts", "on": true},
                                      {"op": "turn", "gear": "thu", "part": "muff", "on": false}]
     check d.problems.len == 0
@@ -103,12 +103,12 @@ suite "gear":
     var d = new_doc()
     let id = d.add_gear("Multi")
     d.apply_template(id, "effect")
-    let t2 = d.add_capability(id, w_onoff)
+    let t2 = d.add_capability(id, W_ONOFF)
     let g = d.gear(id)
-    check t2 == "toggle_2" and g.toggle_part(t2)["name"].get_str == "Toggle 2" and g.two_or_more(Toggles)
+    check t2 == "toggle_2" and g.toggle_part(t2)["name"].get_str == "Toggle 2" and g.two_or_more(TOGGLES)
     check d.ref_text(id, "on") == "Multi" and d.ref_text(id, t2) == "Multi Toggle 2"
     check d.ref_text(id, "level") == "Multi Level"                   # a knob: always named
-    let l1 = d.add_capability(id, w_options)
+    let l1 = d.add_capability(id, W_OPTIONS)
     check l1 == "option" and g.list_part(l1){"name"} == nil and g.list_part(l1).option_ids == @["a", "b"]
     let c = d.ensure_control(sw(1))
     c.steps.add new_step("toggle")
@@ -118,7 +118,7 @@ suite "gear":
     check c.steps[0]["part"].get_str == t2
     uploads(d)
     d.delete_part(id, t2)                                         # the step moves to the one left
-    check c.steps[0]["part"].get_str == "on" and not g.two_or_more(Toggles)
+    check c.steps[0]["part"].get_str == "on" and not g.two_or_more(TOGGLES)
     d.delete_part(id, "on")
     check c.steps[0] == %*{"op": "toggle"} and g{"toggles"} == nil
     uploads(d)
@@ -155,7 +155,7 @@ suite "gear":
     check s3.steps[0]["part"].get_str == "prev_preset"
     d.set_step_part(s3.steps[0], "start_stop")
     for c in [s1, s2, s3]: d.auto_light(c)
-    check s2["light"] == %*{"when": {"on": id, "part": "delay"}, "colour": DefaultLit}
+    check s2["light"] == %*{"when": {"on": id, "part": "delay"}, "colour": DEFAULT_LIT}
     check d.problems.len == 0
     let up = pedal_upload(d)
     check up.error == ""
@@ -164,21 +164,21 @@ suite "gear":
     check rt.sent.map_it((it.number, it.value)) == @[(21, 127), (37, 127), (53, 127)]
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
-    check Templates.count_it(it[0] == "known") == 1 and Templates.all_it(it[0] != "thu")
-    check KnownGear.map_it(it.id) == @["helix", "thu", "pocket_master"]
-    check KnownGear.map_it(it.name) == @["Helix", "TH-U", "Pocket Master"]
+    check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
+    check KNOWN_GEAR.map_it(it.id) == @["helix", "thu", "pocket_master"]
+    check KNOWN_GEAR.map_it(it.name) == @["Helix", "TH-U", "Pocket Master"]
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")
     check d.gear(id)["name"].get_str == "Gear" and d.gear(id).does_nothing
-    for dv in KnownGear:                     # every device: its name, parts with unique ids, and it plays
+    for dv in KNOWN_GEAR:                    # every device: its name, parts with unique ids, and it plays
       var d = new_doc()
       let id = d.add_gear()
       d.apply_template(id, dv.id)
       let g = d.gear(id)
       check g["name"].get_str == dv.name and not g.is_memory and g{"follows"} == nil
       var ids: seq[string]
-      for kind in [Toggles, Lists, Knobs, Actions]:
+      for kind in [TOGGLES, LISTS, KNOBS, ACTIONS]:
         for p in g.parts(kind): ids.add p.part_id
       check ids.len > 0 and ids.deduplicate.len == ids.len
       check d.problems.len == 0
@@ -300,7 +300,7 @@ suite "switches":
     check problems(d).len == 1
     d.set_step_target(c.steps[0], g)
     d.auto_light(c)
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "colour": DefaultLit}
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "colour": DEFAULT_LIT}
     d.recolour(c, Look(colour: 1, level: 100, unlit: UL_RIG))
     check c["light"] == %*{"when": {"on": g, "part": "on"}, "colour": 1} and d.lit_text(c) == "while Drive is on"
     d.recolour(c, Look(colour: 1, level: 70, unlit: UL_OFF))
@@ -798,12 +798,12 @@ suite "the Pedal, the rig's events, and patterns":
 
   test "the Pedal's own parts (memories): three kinds, steps on them as on gear, and they run":
     var d = example("snapshot-groups").bare_pedal
-    let mem = PedalId
+    let mem = PEDAL_ID
     check d{"gear"}{mem} == nil and d.gear(mem) != nil and d.gear(mem)["name"].get_str == "Pedal"
-    let armed = d.add_capability(mem, w_onoff)
-    let scene = d.add_capability(mem, w_options)
-    let count = d.add_capability(mem, w_knob)
-    check d.add_capability(mem, w_action) == ""                 # the Pedal has no actions
+    let armed = d.add_capability(mem, W_ONOFF)
+    let scene = d.add_capability(mem, W_OPTIONS)
+    let count = d.add_capability(mem, W_KNOB)
+    check d.add_capability(mem, W_ACTION) == ""                 # the Pedal has no actions
     check d["gear"][mem]{"channel"} == nil                       # written down: its own parts only
     check d["gear"][mem]["toggles"].len == 1 and d["gear"][mem]["knobs"].len == 1
     let g = d.gear(mem)
@@ -856,10 +856,10 @@ suite "the Pedal, the rig's events, and patterns":
 
   test "the Pedal's own parts in conditions, Depending on, lights and groups":
     var d = example("snapshot-groups").bare_pedal
-    let mem = PedalId
-    let scene = d.add_capability(mem, w_options)
-    let armed = d.add_capability(mem, w_onoff)
-    let count = d.add_capability(mem, w_knob)
+    let mem = PEDAL_ID
+    let scene = d.add_capability(mem, W_OPTIONS)
+    let armed = d.add_capability(mem, W_ONOFF)
+    let count = d.add_capability(mem, W_KNOB)
     var x = new_cond("on")
     x = d.set_cond_target(x, mem)                  # its first yes/no: power
     check x == %*{"on": mem, "part": "power"} and d.cond_text(x) == "the pedal is on power"
@@ -912,26 +912,26 @@ suite "the Pedal, the rig's events, and patterns":
 
   test "the Pedal: always there, first, never deleted; its built-in parts, the page only when paged":
     var d = example("snapshot-groups").bare_pedal
-    check d.gear_ids[0] == PedalId and PedalId notin d.own_gear_ids
-    let g = d.gear(PedalId)
+    check d.gear_ids[0] == PEDAL_ID and PEDAL_ID notin d.own_gear_ids
+    let g = d.gear(PEDAL_ID)
     check g.is_memory and g.toggles.map_it(it.part_id) == @["power", "has_battery"]
     check g.lists.map_it(it.part_id) == @["sw3"] and g.lists[0].is_states       # (switch 3's states)
     check g.knobs.map_it(it.part_id) == @["brightness", "battery"]
     check g.toggles.all_it(it.is_read_only) and g.knob("battery").is_read_only and not g.knob("brightness").is_read_only
     check g.knob("brightness").knob_lo == 0 and g.knob("brightness").knob_hi == 100
-    check not g.can_use(w_onoff, pu_set) and g.can_use(w_onoff, pu_read) and g.can_use(w_knob, pu_set)
-    check not g.can_use(w_knob, pu_own) and g.first_use(Knobs, pu_set) == "brightness"
-    check g.part_pairs(Knobs, pu_set) == @[("brightness", "Brightness")]
-    d.delete_gear(PedalId)
-    check d.gear(PedalId) != nil
-    d.remove_part(PedalId, "brightness")                          # its own stay
-    check d.gear(PedalId).knob("brightness") != nil
+    check not g.can_use(W_ONOFF, PU_SET) and g.can_use(W_ONOFF, PU_READ) and g.can_use(W_KNOB, PU_SET)
+    check not g.can_use(W_KNOB, PU_OWN) and g.first_use(KNOBS, PU_SET) == "brightness"
+    check g.part_pairs(KNOBS, PU_SET) == @[("brightness", "Brightness")]
+    d.delete_gear(PEDAL_ID)
+    check d.gear(PEDAL_ID) != nil
+    d.remove_part(PEDAL_ID, "brightness")                         # its own stay
+    check d.gear(PEDAL_ID).knob("brightness") != nil
     let p = d.add_page()
-    let pg = d.gear(PedalId).list_part("page")
+    let pg = d.gear(PEDAL_ID).list_part("page")
     check pg.is_builtin and not pg.is_read_only and pg.option_ids == @["main", p]
-    check d.ref_text(PedalId, "page") == "the page" and d.ref_text(PedalId, "brightness") == "the brightness"
+    check d.ref_text(PEDAL_ID, "page") == "the page" and d.ref_text(PEDAL_ID, "brightness") == "the brightness"
     # nothing can make gear without a channel: no Memory template, and new gear has one
-    check Templates.all_it(it[0] != "memory")
+    check TEMPLATES.all_it(it[0] != "memory")
     check d.gear(d.add_gear())["channel"].get_int >= 1
     var e = example("snapshot-groups")
     e["gear"]["flags"] = %*{"name": "Flags", "toggles": [{"id": "armed"}]}
@@ -942,7 +942,7 @@ suite "the Pedal, the rig's events, and patterns":
     let c = d.control(sw(3), "main")
     # the page: a list, picked, stepped through, read
     var a = new_step("pick")
-    d.set_step_target(a, PedalId)
+    d.set_step_target(a, PEDAL_ID)
     check a == %*{"op": "pick", "gear": "pedal", "part": "page", "option": "main"}
     a["option"] = %"keys"
     check d.light_when(a) == %*{"eq": [{"option": "pedal", "part": "page"}, "keys"]}
@@ -972,9 +972,9 @@ suite "the Pedal, the rig's events, and patterns":
     check d.cond_missing(%*{"on": "pedal", "part": "power"}) == ""
     check d.source_text(%*{"option": "pedal", "part": "page"}) == "the page"
     # a group sets the page; nothing read-only stays in one
-    d.toggle_member("verse", PedalId)
+    d.toggle_member("verse", PEDAL_ID)
     check d.group("verse")["sets"]["pedal"].len == 0          # its built-in parts are left
-    d.set_member_part("verse", PedalId, "page", %"fx")
+    d.set_member_part("verse", PEDAL_ID, "page", %"fx")
     d.group("verse")["sets"]["pedal"]["power"] = %true
     d.prune
     check d.group("verse")["sets"]["pedal"] == %*{"page": "fx"}
@@ -1083,8 +1083,8 @@ suite "the Pedal, the rig's events, and patterns":
 
   test "what's gone: parts, options and timers deleted leave steps to pick again":
     var d = example("snapshot-groups").bare_pedal
-    let mem = PedalId
-    let scene = d.add_capability(mem, w_options)
+    let mem = PEDAL_ID
+    let scene = d.add_capability(mem, W_OPTIONS)
     let t = d.add_timer()
     let c = d.ensure_control(sw(5))
     c.steps.add %*{"op": "pick", "gear": mem, "part": scene, "option": "two"}
@@ -1110,7 +1110,7 @@ suite "the Pedal, the rig's events, and patterns":
     var d = example("snapshot-groups")
     # steps that set the brightness, from anything a value comes from
     var b = new_step("set")
-    d.set_step_target(b, PedalId)
+    d.set_step_target(b, PEDAL_ID)
     b["value"] = %0
     check b == %*{"op": "knob", "gear": "pedal", "part": "brightness", "value": 0} and b.step_kind == "set"
     check d.step_missing(b) == ""
@@ -1126,10 +1126,10 @@ suite "the Pedal, the rig's events, and patterns":
     # a screensaver that sleeps on the battery: When the power changes, and an If
     let idle = d.add_timer("Idle")
     d.timer(idle)["ms"] = %1000
-    let asleep = d.add_capability(PedalId, w_knob)
-    let k = d.gear(PedalId).knob(asleep)
+    let asleep = d.add_capability(PEDAL_ID, W_KNOB)
+    let k = d.gear(PEDAL_ID).knob(asleep)
     k["name"] = %"Asleep"
-    d.gear(PedalId).set_knob_range(k, -1, 100)
+    d.gear(PEDAL_ID).set_knob_range(k, -1, 100)
     k["start"] = %(-1)
     d.doc_steps("timer:" & idle).add %*{"op": "if", "cond": {"not": {"on": "pedal", "part": "power"}},
       "then": [{"op": "knob", "gear": "pedal", "part": asleep, "value": {"knob": "pedal", "part": "brightness"}},
@@ -1140,7 +1140,7 @@ suite "the Pedal, the rig's events, and patterns":
                {"op": "knob", "gear": "pedal", "part": asleep, "value": -1}]}
     check d.problems.len == 0
     check d.doc_uses("timer", idle) == @["power_changed"]
-    check d.doc_uses("gear", PedalId) == @["touched", "timer:" & idle]
+    check d.doc_uses("gear", PEDAL_ID) == @["touched", "timer:" & idle]
     check playable(d)["power_changed"].len == 1
     var rt = run(d)
     rt.battery = 60; rt.has_battery = true
@@ -1215,7 +1215,7 @@ suite "MIDI learn: the list a rig carries (rules/learn_table)":
     check rows.len >= unpack_learn(c.learn).len
 
   test "every example still fits the pedal with its list":
-    for f in walk_files(Root / "dsl/examples/*.json"):
+    for f in walk_files(ROOT / "dsl/examples/*.json"):
       let u = pedal_upload(parse_file(f))
       check u.error == ""
       check u.config.len <= 16 * 1024 - 12
@@ -1274,7 +1274,7 @@ suite "When chosen steps, and a toggle's own steps":
     var d = drives()
     let pid = d.add_page()
     d.doc_steps("page:" & pid).add %*{"op": "turn", "gear": "thu", "part": "rot", "on": true}
-    d.stored_gear(PedalId)["toggles"] = %*[{"id": "armed", "name": "Armed",
+    d.stored_gear(PEDAL_ID)["toggles"] = %*[{"id": "armed", "name": "Armed",
       "do_on": [{"op": "turn", "gear": "thu", "part": "muff", "on": true}]}]
     let c = d.ensure_control(sw(1), "main")
     c.steps.add %*{"op": "next", "gear": "pedal", "part": "page"}
@@ -1326,7 +1326,7 @@ suite "switch states":
     d.add_state(five)
     five["states"][2]["name"] = %"Blue"
     five["states"][2]["group"] = %"blue"
-    check d.gear(PedalId).list_part("sw5")["name"].get_str == "COLR"
+    check d.gear(PEDAL_ID).list_part("sw5")["name"].get_str == "COLR"
     let ten = d.ensure_control(sw(10))
     d.to_states(ten, false)
     for (k, op) in [(0, "clear"), (1, "apply")]:
@@ -1405,7 +1405,7 @@ suite "conditions: Something is…":
 
   test "one kind for any part: its parts mixed, each saying what it is, and a value that fits":
     let d = fx()
-    check CondKinds.map_it(it[0]) == @["is", "group", "held"]
+    check COND_KINDS.map_it(it[0]) == @["is", "group", "held"]
     var x = new_cond("is")
     check x.cond_kind.cond_choice == "is" and d.cond_missing(x) == "has no gear picked"
     x = d.set_cond_target(x, "fx")                             # its first part with a value
@@ -1430,14 +1430,14 @@ suite "conditions: Something is…":
     check new_cond("is", x) == x                               # the same kind: kept
     check new_cond("group", x) == %*{"group": ""} and new_cond("is", %*{"group": "a"}) == %*{"on": "", "part": ""}
     # the Pedal: its yes or no, lists and numbers, the built-in ones too
-    check d.cond_parts(PedalId).map_it(it[1]) == @["On power (yes or no)", "Has a battery (yes or no)",
+    check d.cond_parts(PEDAL_ID).map_it(it[1]) == @["On power (yes or no)", "Has a battery (yes or no)",
                                                    "Brightness (number)", "Battery (number)"]
-    let low = d.set_cond_part(d.set_cond_target(new_cond("is"), PedalId), "battery").set_cond_value("below", %20)
+    let low = d.set_cond_part(d.set_cond_target(new_cond("is"), PEDAL_ID), "battery").set_cond_value("below", %20)
     check low == %*{"not": {"ge": [{"knob": "pedal", "part": "battery"}, 20]}} and d.cond_text(low) == "the battery is below 20%"
 
   test "is below runs in the program, and what it reads going away is a problem":
     var d = fx()
-    let n = d.add_capability(PedalId, w_knob)              # a number, stepped by switch 1
+    let n = d.add_capability(PEDAL_ID, W_KNOB)             # a number, stepped by switch 1
     let s1 = d.ensure_control(sw(1))
     s1.steps.add %*{"op": "knob", "gear": "pedal", "part": n, "value": {"add": [{"knob": "pedal", "part": n}, 1]}}
     let s2 = d.ensure_control(sw(2))
@@ -1451,7 +1451,7 @@ suite "conditions: Something is…":
     check rt.press(2) == @[(22, 127)]                     # 1
     discard rt.press(1)
     check rt.press(2) == @[(22, 0)]                       # 2 isn't
-    d.delete_part(PedalId, n)
+    d.delete_part(PEDAL_ID, n)
     check s2["on"]["press"][0]["cond"] == %*{"not": {"ge": [{"knob": "pedal", "part": ""}, 2]}}
     check d.problems.any_it(it.text == "Step 1 has no knob picked.")
 
@@ -1463,7 +1463,7 @@ suite "Send MIDI steps":
 
   test "a step of its own anywhere: its gear's channel in a part's own steps, else one it picks":
     var d = fx()
-    check StepKinds.any_it(it == ("send", "Send MIDI"))
+    check STEP_KINDS.any_it(it == ("send", "Send MIDI"))
     check d.own_channel("do_on:fx/rotary") == 3 and d.own_channel("do:pedal/sw1/on") == 0 and
           d.own_channel("page:main") == 0 and d.own_channel("start") == 0
     let own = d.new_send(3)
@@ -1588,19 +1588,19 @@ suite "picking on the pedal drawing":
     let seven = d.ensure_control(sw(7))
     seven.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
     seven.steps.add %*{"op": "toggle", "gear": "fx", "part": "boost"}
-    check d.control_pick(five, w_options, pu_set) == (PedalId, "sw5")
-    check d.control_pick(five, W_STATE, pu_read) == (PedalId, "sw5")
-    check d.control_pick(five, w_knob, pu_set) == ("", "")
-    check d.control_pick(six, w_onoff, pu_set) == ("fx", "on")
-    check d.control_pick(six, W_STATE, pu_read) == ("fx", "on")
-    check d.control_pick(six, w_options, pu_set) == ("", "")     # it turns something on, not a list
-    check d.control_pick(seven, w_onoff, pu_set) == ("", "")     # two parts: which?
-    check d.control_pick(nil, w_onoff, pu_set) == ("", "")
+    check d.control_pick(five, W_OPTIONS, PU_SET) == (PEDAL_ID, "sw5")
+    check d.control_pick(five, W_STATE, PU_READ) == (PEDAL_ID, "sw5")
+    check d.control_pick(five, W_KNOB, PU_SET) == ("", "")
+    check d.control_pick(six, W_ONOFF, PU_SET) == ("fx", "on")
+    check d.control_pick(six, W_STATE, PU_READ) == ("fx", "on")
+    check d.control_pick(six, W_OPTIONS, PU_SET) == ("", "")     # it turns something on, not a list
+    check d.control_pick(seven, W_ONOFF, PU_SET) == ("", "")     # two parts: which?
+    check d.control_pick(nil, W_ONOFF, PU_SET) == ("", "")
     # a two-state switch (one lit, one not) is something to turn on and off
-    check d.control_pick(five, w_onoff, pu_set) == (PedalId, "sw5")
+    check d.control_pick(five, W_ONOFF, PU_SET) == (PEDAL_ID, "sw5")
     check d.two_states("sw5") == ("on", "off")
     # a condition picked on it reads its list
-    let x = d.set_cond_part(d.set_cond_target(new_cond("is"), PedalId), "sw5")
+    let x = d.set_cond_part(d.set_cond_target(new_cond("is"), PEDAL_ID), "sw5")
     check x == %*{"eq": [{"option": "pedal", "part": "sw5"}, "off"]}
     # links: what reads or sets a switch's states, and the switches whose states a control names
     check pedal_refs(x) == @["sw5"]
@@ -1614,7 +1614,7 @@ suite "picking on the pedal drawing":
     let one = d.ensure_control(sw(1))
     var a = new_step("on")
     one.steps.add a
-    d.set_step_on(a, PedalId, "sw5")
+    d.set_step_on(a, PEDAL_ID, "sw5")
     check a == %*{"op": "pick", "gear": "pedal", "part": "sw5", "option": "on"}
     check d.shown_kind(a) == "on" and d.is_switch_toggle(a)
     let b = d.new_step_from("off", a)
@@ -1627,7 +1627,7 @@ suite "picking on the pedal drawing":
     check other == %*{"op": "turn", "gear": "fx", "part": "on", "on": true}
     d.set_step_on(a, "fx", "boost")                   # back to gear: a plain turn
     check a == %*{"op": "turn", "gear": "fx", "part": "boost", "on": true}
-    d.set_step_on(a, PedalId, "sw5")
+    d.set_step_on(a, PEDAL_ID, "sw5")
     check d.problems.len == 0
     var rt = runtime_of(d)
     check rt.press(1) == @[(22, 127)]                 # choosing On runs its steps
@@ -1644,21 +1644,21 @@ suite "picking on the pedal drawing":
     var d = fx()
     let five = d.ensure_control(sw(5))
     d.to_states(five, false)
-    discard d.add_capability(PedalId, w_onoff)
+    discard d.add_capability(PEDAL_ID, W_ONOFF)
     let g = d.add_group()
-    d.toggle_member_part(g, PedalId, "sw5")
-    check d.group(g)["sets"][PedalId] == %*{"sw5": "off"}
-    d.toggle_member_part(g, PedalId, "sw5")
-    check d.group(g)["sets"]{PedalId} == nil
-    d.toggle_member(g, PedalId)
-    check d.group(g)["sets"][PedalId].len == 1 and d.group(g)["sets"][PedalId]{"sw5"} == nil
+    d.toggle_member_part(g, PEDAL_ID, "sw5")
+    check d.group(g)["sets"][PEDAL_ID] == %*{"sw5": "off"}
+    d.toggle_member_part(g, PEDAL_ID, "sw5")
+    check d.group(g)["sets"]{PEDAL_ID} == nil
+    d.toggle_member(g, PEDAL_ID)
+    check d.group(g)["sets"][PEDAL_ID].len == 1 and d.group(g)["sets"][PEDAL_ID]{"sw5"} == nil
 
   test "a switch's states' steps are what it acts on (lines, its knobs to edit)":
     var d = fx()
     let five = d.ensure_control(sw(5))
     five.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
     d.to_states(five, false)
-    check ("gear", "fx") in five.control_targets and ("gear", PedalId) in five.control_targets
+    check ("gear", "fx") in five.control_targets and ("gear", PEDAL_ID) in five.control_targets
     check d.default_edit_knobs(five) == %*[{"gear": "fx", "part": "mix"}]
 
 suite "switch modes: remembers its own state, starts at, back when let go":

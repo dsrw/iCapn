@@ -25,7 +25,7 @@ type
     ## the bank (sent first as CC0/CC32 by the caller); -1 otherwise.
     kind*: MsgKind
     channel*: int    ## 1..16
-    output*: int     ## OutBoth, OutUsb or OutDin (its gear's `output`)
+    output*: int     ## OUT_BOTH, OUT_USB or OUT_DIN (its gear's `output`)
     number*: int     ## cc / program / note
     value*: int      ## cc value / velocity (unused for PC)
     msb*, lsb*: int
@@ -62,7 +62,7 @@ type
     snap_stored: seq[uint8]     ## bit per slot, per snapshot
     position, value, rotate, switch_no: int  ## the current event's inputs
     number_in, channel_in: int  ## ...incoming MIDI's number and channel
-    lights: array[MaxLights, int32]  ## per switch: a colour set by a step (-1: none)
+    lights: array[MAX_LIGHTS, int32] ## per switch: a colour set by a step (-1: none)
     enabled*: uint32            ## bit per control: off = ignored (made standard on the pedal)
     # The pedal itself (`OP_PEDAL`), kept up to date by the caller.
     power*: bool                ## on power (USB), or no battery to be on
@@ -71,9 +71,9 @@ type
     brightness*: int            ## the brightness it shows now, 0..100
     brightness_set*: int        ## a step set the brightness to this, for the caller (-1: no)
     bridge_on: uint32           ## standard switches' state, as last reported
-    bridge_value: array[MaxBridged, int32]
+    bridge_value: array[MAX_BRIDGED, int32]
     switch_sets*: seq[SwitchSet]  ## bridge requests for the caller
-    stack: array[MaxStack, int32]
+    stack: array[MAX_STACK, int32]
     sp: int
     scratch: seq[string]        ## label text built by CONCAT / STR_*
     sent*: seq[OutMsg]
@@ -81,8 +81,8 @@ type
     faults*: int                ## handlers stopped by a stack fault
     depth: int                  ## nested steps running now (`nested`)
     chained: int                ## nested steps run in this event
-    cut*: int                   ## nested steps skipped: past `MaxNesting` deep or
-                                ## `MaxChained` in one event (a loop)
+    cut*: int                   ## nested steps skipped: past `MAX_NESTING` deep or
+                                ## `MAX_CHAINED` in one event (a loop)
 
 proc init*(_: type Runtime, prog: Program): Runtime =
   ## A fresh runtime with every state at its default. `prog` must have passed
@@ -212,13 +212,13 @@ proc restore*(self: var Runtime, kept: Kept) =
 # --- the stack -----------------------------------------------------------------
 
 proc push(self: var Runtime, v: int) {.inline.} =
-  if self.sp < MaxStack:
+  if self.sp < MAX_STACK:
     self.stack[self.sp] = int32(v)
-  inc self.sp          # an overflow is caught by the caller (sp > MaxStack)
+  inc self.sp          # an overflow is caught by the caller (sp > MAX_STACK)
 
 proc pop(self: var Runtime): int {.inline.} =
   dec self.sp
-  if self.sp < 0 or self.sp >= MaxStack: return 0
+  if self.sp < 0 or self.sp >= MAX_STACK: return 0
   int(self.stack[self.sp])
 
 # --- outputs -------------------------------------------------------------------
@@ -247,10 +247,10 @@ proc run(self: var Runtime, entry: int): int
 
 proc nested(self: var Runtime, code: int) =
   ## Steps that steps run (an option's chosen steps, a toggle's on / off
-  ## code): at most `MaxNesting` deep and `MaxChained` in one event, so a
+  ## code): at most `MAX_NESTING` deep and `MAX_CHAINED` in one event, so a
   ## loop stops (the rest of that chain is skipped) instead of running away.
   if code < 0: return
-  if self.depth >= MaxNesting or self.chained >= MaxChained:
+  if self.depth >= MAX_NESTING or self.chained >= MAX_CHAINED:
     inc self.cut
     return
   inc self.depth
@@ -370,7 +370,7 @@ proc run(self: var Runtime, entry: int): int =
   while pc >= 0 and pc < code_len:
     let op = Op(p.code(pc))
     let a = p.code(pc + 1)
-    var next = pc + 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a else: OpOperands[op])
+    var next = pc + 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a else: OP_OPERANDS[op])
     case op
     of OP_RET:
       break
@@ -420,7 +420,7 @@ proc run(self: var Runtime, entry: int): int =
       let level = self.pop()
       let colour = self.pop()
       let sw = self.pop()
-      if sw >= 1 and sw <= MaxLights:
+      if sw >= 1 and sw <= MAX_LIGHTS:
         let v = if level < 0: colour
                 elif level == 0 or (colour and 0xFFFFFF) == 0: 0
                 else: pack_look(colour, level)
@@ -439,7 +439,7 @@ proc run(self: var Runtime, entry: int): int =
       self.brightness_set = v
     of OP_CLEAR_LIGHT:
       let sw = self.pop()
-      for k in 0 ..< MaxLights:
+      for k in 0 ..< MAX_LIGHTS:
         if (sw == 0 or sw == k + 1) and self.lights[k] >= 0:
           self.lights[k] = -1
           self.dirty = true
@@ -501,7 +501,7 @@ proc run(self: var Runtime, entry: int): int =
       self.switch_sets.add SwitchSet(index: a, on: self.pop() != 0)
     of OP_SET_SW_VALUE:
       self.switch_sets.add SwitchSet(index: a, by_value: true, value: self.pop())
-    if self.sp < 0 or self.sp > MaxStack:
+    if self.sp < 0 or self.sp > MAX_STACK:
       inc self.faults
       self.sp = base_sp
       return 0
@@ -616,7 +616,7 @@ proc lit_look*(p: Program, c: int): int =
     of OP_MAP_WIDE:
       for k in 0 ..< a: result.consider((p.code(pc + 2 + 2 * k) shl 16) or (p.code(pc + 3 + 2 * k) and 0xFFFF))
     else: discard
-    pc += 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a else: OpOperands[op])
+    pc += 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a else: OP_OPERANDS[op])
 
 proc edit_count*(self: Runtime): int =
   ## How many knobs the switch being edited has (0: not editing).
@@ -732,7 +732,7 @@ proc inbound*(self: var Runtime, event: InboundEvent, channel, number, value: in
 
 proc bridge_seed*(self: var Runtime, i: int, on: bool, value: int) =
   ## Standard switch i's (0-based) starting state: no handlers run.
-  if i < 0 or i >= MaxBridged: return
+  if i < 0 or i >= MAX_BRIDGED: return
   if on: self.bridge_on = self.bridge_on or (1'u32 shl i)
   else: self.bridge_on = self.bridge_on and not (1'u32 shl i)
   self.bridge_value[i] = int32(value)
@@ -741,7 +741,7 @@ proc bridge_seed*(self: var Runtime, i: int, on: bool, value: int) =
 proc bridge_update*(self: var Runtime, i: int, on: bool, value: int) =
   ## Standard switch i (0-based) is now in this state, however it got there.
   ## If that's a change, the program's `switch` handlers for it run.
-  if i < 0 or i >= MaxBridged: return
+  if i < 0 or i >= MAX_BRIDGED: return
   if ((self.bridge_on shr i) and 1) == uint32(ord(on)) and
       self.bridge_value[i] == int32(value):
     return
@@ -791,7 +791,7 @@ proc eval_expr(self: var Runtime, code: int): int =
 
 proc light*(self: Runtime, i: int): int =
   ## Switch i's (0-based) colour set by a step, or -1: its own light.
-  if i < 0 or i >= MaxLights: -1 else: int(self.lights[i])
+  if i < 0 or i >= MAX_LIGHTS: -1 else: int(self.lights[i])
 
 proc led*(self: var Runtime, c: int, with_label = true): Led =
   ## Control c's colour, label and blink, from the current state. A colour

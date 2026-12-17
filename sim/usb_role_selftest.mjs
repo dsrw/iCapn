@@ -51,7 +51,7 @@ function noticeShown(core) {
   }
   return n > 4000;
 }
-// The USB host mark in the title bar, left of the battery (render.nim's UsbMarkX):
+// The USB host mark in the title bar, left of the battery (render.nim's USB_MARK_X):
 // pixels there unlike the bar's own grey.
 function usbMark(core) {
   const fb = core.lcdDev.fb, px = (x, y) => (y * 240 + x) * 4;

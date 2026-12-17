@@ -23,10 +23,10 @@ export learn
 
 
 const
-  LinkEncoder* = 16          ## `Ui.links` slots: switches 0..15, then these
-  LinkPedal* = 17            ## ..20, one per pedal
-  LinkCount* = 21
-  BrokenHint* = "Advanced: connect the editor"
+  LINK_ENCODER* = 16         ## `Ui.links` slots: switches 0..15, then these
+  LINK_PEDAL* = 17           ## ..20, one per pedal
+  LINK_COUNT* = 21
+  BROKEN_HINT* = "Advanced: connect the editor"
 
 type
   Screen* = enum
@@ -160,8 +160,8 @@ type
     scroll_dir*: int           ## its direction (-1 / +1)
     scroll_run*: int           ## consecutive fast detents so far (acceleration)
     bridged*: uint32           ## standard switches a running rules program uses (bit per switch)
-    links*: array[LinkCount, uint32]
-      ## per control (`LinkEncoder`, `LinkPedal`): for a standard switch, the
+    links*: array[LINK_COUNT, uint32]
+      ## per control (`LINK_ENCODER`, `LINK_PEDAL`): for a standard switch, the
       ## advanced controls that use it; for an advanced control, the ones that
       ## depend on it. Bits in the same layout.
     rules_broken*: bool        ## advanced controls with no program to run them
@@ -259,14 +259,14 @@ proc link_names*(cfg: Config, mask: uint32): string =
   ## "DRV, Footswitch 4": the controls in a `links` mask, a switch by its
   ## label where it has one.
   var names: seq[string]
-  for b in 0 ..< LinkCount:
+  for b in 0 ..< LINK_COUNT:
     if ((mask shr b) and 1) == 0: continue
-    if b < LinkEncoder:
+    if b < LINK_ENCODER:
       if b < cfg.switches.len:
         let s = cfg.switches[b]
         names.add(if s.label.len > 0: s.label else: "Footswitch " & $(b + 1))
-    elif b == LinkEncoder: names.add "Encoder"
-    elif b - LinkPedal < cfg.expression.len: names.add "Expression " & $(b - LinkPedal + 1)
+    elif b == LINK_ENCODER: names.add "Encoder"
+    elif b - LINK_PEDAL < cfg.expression.len: names.add "Expression " & $(b - LINK_PEDAL + 1)
   names.join(", ")
 
 proc advanced_items(result: var seq[MenuItem]) =

@@ -1,5 +1,5 @@
 ## Gear whose MIDI is already known: "Known gear" in "What is it?" picks one
-## from `KnownGear` and fills in its parts (dsl/SCHEMA-V1.md: toggles, lists,
+## from `KNOWN_GEAR` and fills in its parts (dsl/SCHEMA-V1.md: toggles, lists,
 ## knobs, actions) from the maker's documented MIDI, and names the gear after
 ## it. To add a device, write a proc that fills `g` and add a row to the table;
 ## its `id` is what `apply_template` takes, so keep ids stable once shipped.
@@ -7,17 +7,17 @@
 
 import std/[json, strutils]
 
-proc pc_list*(id, name: string, opts: openArray[(string, string)]): JsonNode =
+proc pc_list*(id, name: string, opts: open_array[(string, string)]): JsonNode =
   ## A list whose options are program changes 0, 1, 2, … in order.
   result = %*{"id": id, "name": name, "send": "pc", "options": []}
   for k, (oid, oname) in opts: result["options"].add %*{"id": oid, "name": oname, "value": k}
 
-proc cc_list(id, name: string, cc: int, opts: openArray[(string, string, int)]): JsonNode =
+proc cc_list(id, name: string, cc: int, opts: open_array[(string, string, int)]): JsonNode =
   ## A list whose options send their value on one CC.
   result = %*{"id": id, "name": name, "send": {"cc": cc}, "options": []}
   for (oid, oname, v) in opts: result["options"].add %*{"id": oid, "name": oname, "value": v}
 
-proc add_actions(g: JsonNode, acts: openArray[(string, string, int, int)]) =
+proc add_actions(g: JsonNode, acts: open_array[(string, string, int, int)]) =
   ## Actions that each send one CC with a value: (id, name, cc, value).
   if g{"actions"} == nil: g["actions"] = new_j_array()
   for (id, name, cc, v) in acts:
@@ -144,13 +144,13 @@ type KnownDevice* = tuple
   channel: int          ## the MIDI channel it listens on by default (0: leave the gear's)
   fill: proc (g: JsonNode) {.nimcall.}
 
-const KnownGear*: array[3, KnownDevice] = [
+const KNOWN_GEAR*: array[3, KnownDevice] = [
   (id: "helix", name: "Helix", title: "Line 6 Helix", channel: 1, fill: helix_gear),
   (id: "thu", name: "TH-U", title: "Overloud TH-U", channel: 0, fill: thu_gear),
   (id: "pocket_master", name: "Pocket Master", title: "Sonicake Pocket Master", channel: 1, fill: pocket_master_gear)]
 
 proc known_device*(id: string): int =
-  ## Its index in KnownGear, or -1.
-  for k, dv in KnownGear:
+  ## Its index in KNOWN_GEAR, or -1.
+  for k, dv in KNOWN_GEAR:
     if dv.id == id: return k
   -1

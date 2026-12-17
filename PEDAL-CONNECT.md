@@ -205,7 +205,7 @@ renamed.) Otherwise the editor shows a dialog:
 
   - `synced` holds the versions this rig was synced to a pedal at: 8 hex
     digits as INFO gives them, oldest first, newest last.
-  - It's capped at 20 (`SyncedCap`), and a version already there moves to
+  - It's capped at 20 (`SYNCED_CAP`), and a version already there moves to
     the end.
   - A sync is either an upload (record the fingerprint the editor computed,
     which is the one the pedal takes) or taking the pedal's rig (record its

@@ -14,8 +14,8 @@ proc path_int(j: JsonNode, a, b: string): int =
 import ../src/icaptain/sysex/stream as event_stream
 import ../src/icaptain/[rig, ui_core]
 import ../src/icaptain/rules/upload
-from ../src/icaptain/rules/player import knob_editing, EditTimeoutMs
-from ../src/icaptain/rules/program import H_HOLD_MS, hdr, FormatVersion, fnv1a
+from ../src/icaptain/rules/player import knob_editing, EDIT_TIMEOUT_MS
+from ../src/icaptain/rules/program import H_HOLD_MS, hdr, FORMAT_VERSION, fnv1a
 
 proc out_frames(app: var IoApp): seq[Frame] =
   ## Our frames the pedal sent (taken; other MIDI stays for `midi_of`).
@@ -95,8 +95,8 @@ suite "the editor's stream (sysex/stream)":
     s.add_switch(3, false, true)
     s.add_turn(2, false); s.add_turn(1, false)  # coalesced
     s.add_push(true, false)
-    s.add_midi(true, RouteUsb or RouteRadio, [0xB1'u8, 20, 127])
-    s.add_midi(false, RouteUsb, [0xC2'u8, 5])
+    s.add_midi(true, ROUTE_USB or ROUTE_RADIO, [0xB1'u8, 20, 127])
+    s.add_midi(false, ROUTE_USB, [0xC2'u8, 5])
     s.add_config(true, false, 0xCAFEF00D'u32)
     s.set_jack(0, 41)                            # inside the deadband: not sent
     s.set_led(1, 0)                              # unchanged: not sent
@@ -105,9 +105,9 @@ suite "the editor's stream (sysex/stream)":
     check ev[0].kind == EV_SWITCH and ev[0].index == 3 and ev[0].down and not ev[0].driven
     check ev[1].kind == EV_SWITCH and not ev[1].down and ev[1].driven
     check ev[2].kind == EV_PUSH and ev[2].down
-    check ev[3].kind == EV_MIDI and ev[3].route == (RouteOut or RouteUsb or RouteRadio) and
+    check ev[3].kind == EV_MIDI and ev[3].route == (ROUTE_OUT or ROUTE_USB or ROUTE_RADIO) and
           ev[3].bytes == @[0xB1'u8, 20, 127]
-    check ev[4].kind == EV_MIDI and ev[4].route == RouteUsb and ev[4].bytes == @[0xC2'u8, 5]
+    check ev[4].kind == EV_MIDI and ev[4].route == ROUTE_USB and ev[4].bytes == @[0xC2'u8, 5]
     check ev[5].kind == EV_CONFIG and ev[5].rig and not ev[5].settings and
           uint32(ev[5].value) == 0xCAFEF00D'u32
     check ev[6].kind == EV_TURN and ev[6].value == 3
@@ -119,13 +119,13 @@ suite "the editor's stream (sysex/stream)":
   test "the program's memories: all at first, a few a frame, then what changes":
     var s: EventStream
     s.start(leds = 0, jacks = 0)
-    var vals = new_seq[int32](StatesPerFrame + 3)
+    var vals = new_seq[int32](STATES_PER_FRAME + 3)
     vals[1] = 1; vals[2] = -5
     s.set_states(vals)
     var f: Frame
     check decode(s.take(0), f)
     var ev = decode_events(f.body).filter_it(it.kind == EV_STATE)   # (and the page)
-    check ev.len == StatesPerFrame and ev[1] == StreamEvent(kind: EV_STATE, index: 1, value: 1)
+    check ev.len == STATES_PER_FRAME and ev[1] == StreamEvent(kind: EV_STATE, index: 1, value: 1)
     check ev[2].value == -5
     check decode(s.take(25), f) and decode_events(f.body).len == 3      # the rest
     check s.take(50).len == 0                                            # nothing new
@@ -144,18 +144,18 @@ suite "the editor's stream (sysex/stream)":
     var s: EventStream
     s.start(leds = 10, jacks = 2)
     discard s.take(0)
-    for i in 0 ..< 200: s.add_midi(true, RouteUsb, [0xB0'u8, 1, uint8(i and 0x7F)])
+    for i in 0 ..< 200: s.add_midi(true, ROUTE_USB, [0xB0'u8, 1, uint8(i and 0x7F)])
     for i in 0 ..< 10: s.set_led(i, 0x123456)                  # and everything else at once
     s.set_jack(0, 60); s.set_jack(1, 90)
     s.set_page(3)
     s.set_knob_edit(2, 1)
     s.set_states(new_seq[int32](60))
     let fr = s.take(100)
-    check fr.len <= MaxFrame
+    check fr.len <= MAX_FRAME
     var f: Frame
     check decode(fr, f)
     let ev = decode_events(f.body)
-    check ev[^1].kind == EV_DROPPED and ev[^1].value == 200 - EventBodyMax div 5
+    check ev[^1].kind == EV_DROPPED and ev[^1].value == 200 - EVENT_BODY_MAX div 5
     s.stop()
     s.add_switch(0, true, false)
     check s.take(200).len == 0
@@ -171,15 +171,15 @@ suite "connecting the editor (core0)":
     let f = app.send(encode(Frame(cmd: CMD_HELLO, seq: 3))).reply_of
     check f.cmd == CMD_INFO and f.seq == 3
     let i = decode_info(f.body)
-    check i.protocol == ProtocolVersion
+    check i.protocol == PROTOCOL_VERSION
     check cast[string](i.unique_id) == "ICAPTEST"
-    check i.version == [int(FirmwareVersion[0]), int(FirmwareVersion[1]), int(FirmwareVersion[2])]
-    check i.program_format == FormatVersion and i.mode == MODE_PLAYING and not i.subscribed
+    check i.version == [int(FIRMWARE_VERSION[0]), int(FIRMWARE_VERSION[1]), int(FIRMWARE_VERSION[2])]
+    check i.program_format == FORMAT_VERSION and i.mode == MODE_PLAYING and not i.subscribed
     check i.rig_fingerprint == rig_fingerprint(app.engine.config) and i.rig_id == ""
-    check i.firmware == FirmwareName
-    check i.build_id == SimBuildId           # which build: the editor compares it with the one it carries
+    check i.firmware == FIRMWARE_NAME
+    check i.build_id == SIM_BUILD_ID         # which build: the editor compares it with the one it carries
     check not i.foreign                      # the RP2040's (the ESP32-S3's says so: ESP32-S3.md)
-    check i.chunk == ChunkBytes and i.window == UploadWindow   # uploads: 1 KB chunks, several in flight
+    check i.chunk == CHUNK_BYTES and i.window == UPLOAD_WINDOW # uploads: 1 KB chunks, several in flight
     app.hal.sysex_in_queue.add HalSysex(bytes: encode(Frame(cmd: CMD_HELLO, seq: 4)), port: PORT_AIR)
     discard app.tick()
     check decode_info(app.out_frames()[0].body).window == 1   # over the radio (no flow control): one at a time
@@ -209,7 +209,7 @@ suite "connecting the editor (core0)":
     check StreamEvent(kind: EV_SWITCH, index: 0, down: true) in ev
     var sent = false
     for e in ev:
-      if e.kind == EV_MIDI and (e.route and RouteOut) != 0 and e.bytes == @[0xB0'u8, 1, 127]: sent = true
+      if e.kind == EV_MIDI and (e.route and ROUTE_OUT) != 0 and e.bytes == @[0xB0'u8, 1, 127]: sent = true
     check sent
     var lit = false
     for e in ev:
@@ -220,7 +220,7 @@ suite "connecting the editor (core0)":
     app.hal.adc[0] = 90
     ev = app.pass()
     check StreamEvent(kind: EV_SWITCH, index: 0) in ev
-    check StreamEvent(kind: EV_MIDI, route: RouteUsb, bytes: @[0xB2'u8, 7, 64]) in ev
+    check StreamEvent(kind: EV_MIDI, route: ROUTE_USB, bytes: @[0xB2'u8, 7, 64]) in ev
     check StreamEvent(kind: EV_JACK, index: 0, value: 90) in ev
     discard app.midi_of()
     check app.send(connect_frame(CMD_SUBSCRIBE, @[0'u8, 0, 0])).reply_of.cmd == CMD_ACK
@@ -287,7 +287,7 @@ suite "connecting the editor (core0)":
     app.hal.sysex_in_queue.add HalSysex(bytes: connect_frame(CMD_INPUT, input(INPUT_SWITCH, 0, 0)), port: PORT_USB)
     for _ in 0 .. 3: discard app.tick()
     check app.midi_of() == @[@[0xB0'u8, 1, 127], @[0xB0'u8, 1, 0]]
-    discard app.send(connect_frame(CMD_INPUT, input(INPUT_TURN, 0, TurnBias - 2)))
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_TURN, 0, TURN_BIAS - 2)))
     ev = app.pass()
     check StreamEvent(kind: EV_TURN, value: -2, driven: true) in ev
     discard app.send(connect_frame(CMD_INPUT, input(INPUT_JACK, 0, 100)))
@@ -430,7 +430,7 @@ suite "connecting the editor (core0)":
 
 suite "the rig's fingerprint: the editor's and the pedal's agree":
   test "a document's upload, on the pedal and back from its flash":
-    var doc = sj(DemoTree)
+    var doc = sj(DEMO_TREE)
     doc["editor"] = %*{"id": "rig-demo", "history": ["x"]}
     let up = default_upload(doc)
     check up.program.len > 0
@@ -525,7 +525,7 @@ suite "an editor's screen on the pedal (core1)":
     check ui.ui.screen == SC_EDIT and ui.ui.edit_kind == EK_SWITCH and ui.ui.edit_index == 2
     let cfg_before = ui.view.config
     let sel = ui.ui.sel
-    discard app.send(connect_frame(CMD_INPUT, input(INPUT_TURN, 0, TurnBias + 1)))
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_TURN, 0, TURN_BIAS + 1)))
     app.both(ui)
     check ui.ui.sel != sel and not ui.ui.editing
     discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 1)))   # push: nothing
@@ -739,7 +739,7 @@ suite "editing knobs on the pedal (core0)":
   test "10 s without a press finishes, and the switches are the rig's again":
     discard app.hold_switch_3()
     check app.rules.knob_editing
-    var ev = app.pass(EditTimeoutMs - 500)
+    var ev = app.pass(EDIT_TIMEOUT_MS - 500)
     check app.rules.knob_editing
     ev = app.pass(1000)
     check not app.rules.knob_editing

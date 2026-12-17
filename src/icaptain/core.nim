@@ -36,8 +36,8 @@ const
   EVENT_LOG_CAP* = 1000    ## ring-buffer size of the on-screen MIDI log
 
   # --- Who's there (SysEx INFO) ---------------------------------------------
-  FirmwareName* = when defined(esp32): "iCap'n ESP32-S3" else: "iCap'n"
-  FirmwareVersion* = [0'u8, 1, 0]   ## major, minor, patch
+  FIRMWARE_NAME* = when defined(esp32): "iCap'n ESP32-S3" else: "iCap'n"
+  FIRMWARE_VERSION* = [0'u8, 1, 0]  ## major, minor, patch
 
 type
   EventKind* = enum

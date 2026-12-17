@@ -11,9 +11,9 @@ from ../src/icaptain/rules/runtime import value, str, state_id, count, H_STATES,
 import ../src/icaptain/[io_core, config_json, board_io, boards, presets, xcore]
 import ../src/icaptain/hal/hal
 
-const DemoTree = static_read("../dsl/examples/demo-pedal.json")
+const DEMO_TREE = static_read("../dsl/examples/demo-pedal.json")
 
-proc demo_program(): seq[uint8] = compile(lower(std_json.parse_json(DemoTree))).bytes
+proc demo_program(): seq[uint8] = compile(lower(std_json.parse_json(DEMO_TREE))).bytes
 
 proc to_bytes(s: string): seq[uint8] =
   for c in s: result.add uint8(ord(c))
@@ -22,7 +22,7 @@ proc demo_upload(): tuple[program, config: seq[uint8]] =
   ## The demo pedal as the advanced editor would send it: its program, and a
   ## config whose switches are advanced and which holds its source.
   let base = default_config()
-  let sp = document.split(std_json.parse_json(DemoTree), std_json.parse_json(controls_to_json(base)))
+  let sp = document.split(std_json.parse_json(DEMO_TREE), std_json.parse_json(controls_to_json(base)))
   (sp.program, build_blob(system_to_json(base.system), sp.controls,
                           palette_to_json(base.palette), sp.source).to_bytes)
 
@@ -86,8 +86,8 @@ suite "sysex receiver":
                       build_id: 0xC0FFEE42'u32, can_update: true, slot: 1, window: 4)
     let f = reply_frame(rx.info(o.seq, x))
     check f.cmd == CMD_INFO and f.seq == 9
-    check f.body[0] == ProtocolVersion
-    check get_num(f.body, 1, 2) == ChunkBytes
+    check f.body[0] == PROTOCOL_VERSION
+    check get_num(f.body, 1, 2) == CHUNK_BYTES
     check get_num(f.body, 17, 3) == 1234
     check get_num(f.body, 20, 5) == 0xDEADBEEF'u32
     let i = decode_info(f.body)
@@ -98,12 +98,12 @@ suite "sysex receiver":
     check i.rig_fingerprint == 0x89ABCDEF'u32 and i.rig_version == 0x01234567'u32
     check i.rig_id == "rig-k3x9" and i.firmware == "iCap'n test"
     check i.build_id == 0xC0FFEE42'u32 and i.can_update and not i.trial and i.slot == 1
-    check i.chunk == ChunkBytes and i.window == 4
+    check i.chunk == CHUNK_BYTES and i.window == 4
     # A pedal on protocol 6 (no window: the rig's id at 57) still reads right:
     # one frame at a time.
     var old = f.body
     old[0] = 6
-    old.delete(InfoWindow)
+    old.delete(INFO_WINDOW)
     let j = decode_info(old)
     check j.protocol == 6 and j.window == 1 and j.rig_id == "rig-k3x9" and j.firmware == "iCap'n test"
     check j.build_id == 0xC0FFEE42'u32 and j.slot == 1
@@ -156,7 +156,7 @@ suite "sysex receiver":
     var rx = rx_for_test()
     let data = item(4500)
     let frames = host_frames(TARGET_RULES, data)     # BEGIN, 5 DATA of up to 1 KB, COMMIT
-    check frames.len == 7 and frames[1].len <= MaxFrame
+    check frames.len == 7 and frames[1].len <= MAX_FRAME
     check reply_frame(rx.handle(frames[0], 0).reply).cmd == CMD_ACK
     check get_num(reply_frame(rx.handle(frames[1], 0).reply).body, 1, 5) == 1024
     # frames[2] lost; the window's next two arrive anyway
@@ -221,14 +221,14 @@ suite "sysex receiver":
     discard rx.handle(frames[1], 0)
     f = reply_frame(rx.handle(frames[^1], 0).reply)
     check f.cmd == CMD_NAK and f.body[0] == uint8(ord(SE_SHORT))
-    rx.tick(SessionTimeoutMs + 1)
+    rx.tick(SESSION_TIMEOUT_MS + 1)
     check not rx.active
-    f = reply_frame(rx.handle(frames[2], SessionTimeoutMs + 2).reply)
+    f = reply_frame(rx.handle(frames[2], SESSION_TIMEOUT_MS + 2).reply)
     check f.body[0] == uint8(ord(SE_NO_SESSION))
 
   test "frames fit the device's limit":
     for fr in host_frames(TARGET_RULES, item(5000)):
-      check fr.len <= MaxFrame
+      check fr.len <= MAX_FRAME
     check crc32(item(10)) == crc32(item(10))
 
 suite "sysex uploads on core0 (host HAL)":
@@ -261,7 +261,7 @@ suite "sysex uploads on core0 (host HAL)":
     let (prog, cfg) = demo_upload()
     app.send_all(host_frames(TARGET_RULES, prog))
     let r = app.replies()
-    check r.len == 2 + (prog.len + ChunkBytes - 1) div ChunkBytes
+    check r.len == 2 + (prog.len + CHUNK_BYTES - 1) div CHUNK_BYTES
     for f in r: check f.cmd == CMD_ACK
     check not app.rules_on                   # no advanced switches yet
     app.send_all(host_frames(TARGET_CONFIG, cfg))
@@ -333,8 +333,8 @@ suite "sysex uploads on core0 (host HAL)":
     # A program reading standard switches (the firmware's bridge). v1
     # documents don't make one (a standard switch's gear is its own), so the
     # upload is put together by hand from the engine's v0.2 fixture.
-    const text = static_read("../dsl/engine/trees/bridge-demo.json")
-    let tree = std_json.parse_json(text.replace("\"channel\": 2, ", ""))   # MIR on the default channel
+    const TEXT = static_read("../dsl/engine/trees/bridge-demo.json")
+    let tree = std_json.parse_json(TEXT.replace("\"channel\": 2, ", ""))   # MIR on the default channel
     let base = default_config()
     var ctl = std_json.parse_json(controls_to_json(base))
     ctl["switches"].elems[0] = %*{"name": "Drive", "send_mode": "toggle", "cc": 20, "channel": "default"}
@@ -343,7 +343,7 @@ suite "sysex uploads on core0 (host HAL)":
     ctl["switches"].elems[3] = %*{"name": "Mirror", "advanced": true}
     var program_tree = tree.copy
     program_tree["controls"] = %*[tree["controls"][2], tree["controls"][3]]
-    let source = SourceJson & $program_tree
+    let source = SOURCE_JSON & $program_tree
     let sp = (controls: $ctl, source: source, program: compile(program_tree, fnv1a(source)).bytes)
     let cfg = build_blob(system_to_json(base.system), sp.controls,
                          palette_to_json(base.palette), sp.source).to_bytes
@@ -446,9 +446,9 @@ suite "sysex uploads on core0 (host HAL)":
     app.send_all(host_frames(TARGET_CONFIG, config_blob(next).to_bytes))
     check app.replies()[^1].cmd == CMD_ACK
     check app.engine.config.system.name == "Next"
-    check app.engine.sw[0].is_on and app.engine.sw[0].led == LedLit
+    check app.engine.sw[0].is_on and app.engine.sw[0].led == LED_LIT
     check app.engine.shade_of(0) == shade(6, 100)
-    check not app.engine.sw[1].is_on and app.engine.sw[1].led == LedUnlit
+    check not app.engine.sw[1].is_on and app.engine.sw[1].led == LED_UNLIT
     check not app.engine.sw[2].is_on
     check app.hal.midi_out.len == 0         # nothing sent: the gear is where it was
 

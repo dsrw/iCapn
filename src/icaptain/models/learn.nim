@@ -17,10 +17,10 @@
 import ./midi
 
 const
-  LearnMax* = 120            ## entries a rig carries (SHOW's index is 7 bits)
-  LearnNameMax* = 24         ## characters of a gear's or a part's name
-  LearnMsgsMax* = 4          ## messages one entry sends
-  LearnTextMax* = 8 * 1024   ## the packed list's length, at most
+  LEARN_MAX* = 120           ## entries a rig carries (SHOW's index is 7 bits)
+  LEARN_NAME_MAX* = 24       ## characters of a gear's or a part's name
+  LEARN_MSGS_MAX* = 4        ## messages one entry sends
+  LEARN_TEXT_MAX* = 8 * 1024 ## the packed list's length, at most
 
 type
   LearnEntry* = object
@@ -41,12 +41,12 @@ proc covers*(list: seq[LearnEntry], m: MidiMsg): bool =
 proc cut_name*(s: string): string =
   ## A name as the list keeps it: short, and nothing that would split a line.
   for c in s:
-    if result.len >= LearnNameMax: break
+    if result.len >= LEARN_NAME_MAX: break
     result.add(if c in {'\t', '\n', '\r'}: ' ' else: c)
 
 # --- packed ------------------------------------------------------------------------
 
-const Hex = "0123456789abcdef"
+const HEX = "0123456789abcdef"
 
 proc pack_learn*(list: seq[LearnEntry]): string =
   for e in list:
@@ -56,11 +56,11 @@ proc pack_learn*(list: seq[LearnEntry]): string =
     result.add cut_name(e.part)
     result.add '\t'
     for k, m in e.msgs:
-      if k >= LearnMsgsMax: break
+      if k >= LEARN_MSGS_MAX: break
       if k > 0: result.add ' '
       for b in m.to_bytes:
-        result.add Hex[int(b shr 4)]
-        result.add Hex[int(b and 0x0F)]
+        result.add HEX[int(b shr 4)]
+        result.add HEX[int(b and 0x0F)]
     result.add '\n'
 
 proc hex_digit(c: char): int =
@@ -98,13 +98,13 @@ proc unpack_learn*(text: string): seq[LearnEntry] =
   template line_done() =
     fields.add cur
     cur = ""
-    if fields.len == 3 and result.len < LearnMax:
+    if fields.len == 3 and result.len < LEARN_MAX:
       var e = LearnEntry(gear: cut_name(fields[0]), part: cut_name(fields[1]))
       var hex = ""
       for c in fields[2] & " ":
         if c == ' ':
           var m: MidiMsg
-          if hex.len > 0 and e.msgs.len < LearnMsgsMax and message_of(hex, m): e.msgs.add m
+          if hex.len > 0 and e.msgs.len < LEARN_MSGS_MAX and message_of(hex, m): e.msgs.add m
           hex = ""
         else: hex.add c
       if e.msgs.len > 0: result.add e

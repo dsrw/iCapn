@@ -3,8 +3,8 @@
 # so `checkForUpdates` has no effect.
 
 const
-  IrqPwmWrap = 4
-  IrqIoBank0 = 13
+  IRQ_PWM_WRAP = 4
+  IRQ_IO_BANK0 = 13
 
 proc gpio_raw_output_enable(e: Emu, i: int): bool =
   let bit = 1'u32 shl i
@@ -50,7 +50,7 @@ proc update_io_interrupt(e: var Emu) =
   var v = false
   for i in 0 ..< 30:
     if e.gpio_irq_value(i): v = true
-  e.set_interrupt(IrqIoBank0, v)
+  e.set_interrupt(IRQ_IO_BANK0, v)
 
 proc pwm_gpio_on_input(e: var Emu, index: int)
 
@@ -104,7 +104,7 @@ proc io_write(e: var Emu, offset: uint32, value: uint32) =
   if offset >= 0xf0 and offset <= 0x12c:
     let start = int(offset and 0xf) * 2
     let reg = offset and not 0xf'u32
-    let raw = e.raw_write[pe_io]
+    let raw = e.raw_write[PE_IO]
     for index in 0 ..< 8:
       let p = index + start
       if p >= 30: continue
@@ -150,7 +150,7 @@ proc pads_write(e: var Emu, bank: int, offset: uint32, value: uint32) =
 # ---- PWM ----
 
 proc pwm_check_interrupts(e: var Emu) =
-  e.set_interrupt(IrqPwmWrap, ((e.pwm_int_raw and e.pwm_int_enable) or e.pwm_int_force) != 0)
+  e.set_interrupt(IRQ_PWM_WRAP, ((e.pwm_int_raw and e.pwm_int_enable) or e.pwm_int_force) != 0)
 
 proc pwm_gpio_set(e: var Emu, index: int, value: bool) =
   let bit = 1'u32 shl index
@@ -227,7 +227,7 @@ proc pwm_ch_write(e: var Emu, i: int, reg: uint32, value: uint32) =
     e.pwm_set_b_direction(i, ch.div_mode == 0)
     e.pwm_update_enable(i)
     ch.last_b = e.pwm_b_value(i)
-    t32_set_mode(e, addr ch.timer, if (value and 2) != 0: tm_zigzag else: tm_increment)
+    t32_set_mode(e, addr ch.timer, if (value and 2) != 0: TM_ZIGZAG else: TM_INCREMENT)
   of 0x04:
     ch.dv = value and 0x000fffff
     let iv = (value shr 4) and 0xff
@@ -309,9 +309,9 @@ proc init_pwm(e: var Emu) =
   for i in 0 ..< 8:
     let ch = addr e.pwm[i]
     t32_init(addr ch.timer, e.clk_sys)
-    ch.pal_a = pa_create(e, addr ch.timer, pk_pwm_a, int32(i))
-    ch.pal_b = pa_create(e, addr ch.timer, pk_pwm_b, int32(i))
-    ch.pal_bottom = pa_create(e, addr ch.timer, pk_pwm_bottom, int32(i))
+    ch.pal_a = pa_create(e, addr ch.timer, PK_PWM_A, int32(i))
+    ch.pal_b = pa_create(e, addr ch.timer, PK_PWM_B, int32(i))
+    ch.pal_bottom = pa_create(e, addr ch.timer, PK_PWM_BOTTOM, int32(i))
     ch.counting_up = true
     pa_set_enable(e, ch.pal_a, true)
     pa_set_enable(e, ch.pal_b, true)

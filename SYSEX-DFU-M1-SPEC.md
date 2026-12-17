@@ -61,16 +61,16 @@ Piece C owns it. Same for `trial.nim`.
 
 ```nim
 const
-  XipBase*       = 0x10000000'u32
-  BootRegionLen* = 0x010000'u32   # 64 KB: boot2 + bootloader (never updated remotely)
-  SlotAOffset*   = 0x200000'u32   # 2 MB
-  SlotBOffset*   = 0x300000'u32   # 3 MB
-  SlotLen*       = 0x100000'u32   # 1 MB per slot (image ~0.5 MB today; headroom)
-  MetaOffset*    = 0x400000'u32   # 4 MB
-  MetaLen*       = 0x001000'u32   # one 4 KB sector
-  RecordLen*     = 0x100'u32      # 256 B = one flash page (program granularity)
-  RecordsPerMeta* = MetaLen div RecordLen   # 16
-  TrialLimit*    = 3'u32          # trial boots allowed before auto-revert
+  XIP_BASE*       = 0x10000000'u32
+  BOOT_REGION_LEN* = 0x010000'u32   # 64 KB: boot2 + bootloader (never updated remotely)
+  SLOT_A_OFFSET*   = 0x200000'u32   # 2 MB
+  SLOT_B_OFFSET*   = 0x300000'u32   # 3 MB
+  SLOT_LEN*       = 0x100000'u32   # 1 MB per slot (image ~0.5 MB today; headroom)
+  META_OFFSET*    = 0x400000'u32   # 4 MB
+  META_LEN*       = 0x001000'u32   # one 4 KB sector
+  RECORD_LEN*     = 0x100'u32      # 256 B = one flash page (program granularity)
+  RECORDS_PER_META* = META_LEN div RECORD_LEN   # 16
+  TRIAL_LIMIT*    = 3'u32          # trial boots allowed before auto-revert
 ```
 
 Slots and meta live above the declared 2 MB (`PICO_BOARD=pico`), valid on the real
@@ -93,7 +93,7 @@ proc region_read*(offset: uint32, dst: var openArray[uint8])
 ```
 
 `flash_region_sim` backs these with a `seq[uint8]` sized to cover up to
-`MetaOffset + MetaLen` (sparse is fine). It MUST assert the alignment rules (erase
+`META_OFFSET + META_LEN` (sparse is fine). It MUST assert the alignment rules (erase
 sets bytes to 0xFF; program ANDs into existing bytes to model NOR flash — i.e. a
 program can only clear bits, never set them without an erase; tests rely on this
 to catch "program without erase" bugs). Expose a test helper to pre-seed/inspect
@@ -131,7 +131,7 @@ off size field
 
 Stored one record per 256 B page (rest of the page 0xFF), so appends are
 page-aligned programs. The meta sector is a **log**: `meta_scan` reads each of the
-`RecordsPerMeta` pages, treats a record as *present* iff `magic` matches AND
+`RECORDS_PER_META` pages, treats a record as *present* iff `magic` matches AND
 `record_crc` verifies, and returns the present record with the highest `seq` (plus
 its page index). `meta_append` programs the next free page; if the sector is full
 it erases the sector and writes the carried-forward record at the next `seq`
@@ -141,7 +141,7 @@ it erases the sector and writes the carried-forward record at the next `seq`
 ```nim
 type MetaRecord* = object   # fields above, as typed members
 proc meta_decode*(page: openArray[uint8]): Option[MetaRecord]   # None if absent/bad CRC
-proc meta_encode*(rec: MetaRecord): array[RecordLen, uint8]     # pads page with 0xFF, fills record_crc
+proc meta_encode*(rec: MetaRecord): array[RECORD_LEN, uint8]     # pads page with 0xFF, fills record_crc
 proc meta_scan*(): Option[MetaRecord]                           # highest-seq present (uses flash_region)
 proc meta_append*(rec: MetaRecord)                              # seq handled by caller or here — SPEC: caller sets seq = prev+1
 ```
@@ -153,10 +153,10 @@ seq=1 record; see Piece C).
 
 ```nim
 type
-  BootAction* = enum baBootSlot, baRevert, baBootsel
+  BootAction* = enum BA_BOOT_SLOT, BA_REVERT, BA_BOOTSEL
   BootDecision* = object
     action*: BootAction
-    slot*: uint8        # target slot for baBootSlot / baRevert
+    slot*: uint8        # target slot for BA_BOOT_SLOT / BA_REVERT
     bump_trial*: bool   # bootloader bumps the scratch before jumping
     write_revert*: bool # bootloader appends a record: active=slot, TRIAL cleared, seq+1
 
@@ -169,12 +169,12 @@ active_slot`. Truth table (implement exactly):
 
 | active_ok | trial | trial_count | other_ok | → action | slot | bump | write_revert |
 |---|---|---|---|---|---|---|---|
-| yes | no  | –            | –   | baBootSlot | active | no  | no  |
-| yes | yes | `< TrialLimit`| –   | baBootSlot | active | yes | no  |
-| yes | yes | `>= TrialLimit` | yes | baRevert | other | no | yes |
-| yes | yes | `>= TrialLimit` | no  | baBootSlot | active | yes | no  |  (no good fallback: keep trying, never strand to BOOTSEL)
-| no  | –   | –            | yes | baRevert | other | no  | yes |
-| no  | –   | –            | no  | baBootsel | –      | no  | no  |
+| yes | no  | –            | –   | BA_BOOT_SLOT | active | no  | no  |
+| yes | yes | `< TRIAL_LIMIT`| –   | BA_BOOT_SLOT | active | yes | no  |
+| yes | yes | `>= TRIAL_LIMIT` | yes | BA_REVERT | other | no | yes |
+| yes | yes | `>= TRIAL_LIMIT` | no  | BA_BOOT_SLOT | active | yes | no  |  (no good fallback: keep trying, never strand to BOOTSEL)
+| no  | –   | –            | yes | BA_REVERT | other | no  | yes |
+| no  | –   | –            | no  | BA_BOOTSEL | –      | no  | no  |
 
 (`active_ok` = `a_ok` when active_slot==0 else `b_ok`.)
 
@@ -182,23 +182,23 @@ active_slot`. Truth table (implement exactly):
 
 ```nim
 type
-  RxStatus* = enum rxIdle, rxReceiving, rxDone, rxError
+  RxStatus* = enum RX_IDLE, RX_RECEIVING, RX_DONE, RX_FAILED
   RxSession* = object   # target_slot, expected_len, expected_crc, written, page buffer, status, err
 proc rx_begin*(s: var RxSession, image_len, image_crc: uint32): bool
-  ## Reject if image_len > SlotLen. Pick target = inactive slot (1 - meta.active_slot;
-  ## A if no meta). region_erase the whole target slot. status = rxReceiving.
+  ## Reject if image_len > SLOT_LEN. Pick target = inactive slot (1 - meta.active_slot;
+  ## A if no meta). region_erase the whole target slot. status = RX_RECEIVING.
 proc rx_chunk*(s: var RxSession, data: openArray[uint8]): bool
   ## Append into a 256 B page buffer; flush full pages via region_program at the
   ## running offset. Reject overrun past image_len. 
 proc rx_finish*(s: var RxSession): RxStatus
   ## Flush the final partial page (0xFF-padded). region_read the slot's image_len
-  ## bytes, CRC-32 it, compare to expected. Mismatch → rxError, DO NOT append meta.
+  ## bytes, CRC-32 it, compare to expected. Mismatch → RX_FAILED, DO NOT append meta.
   ## Match → meta_append a record: active=target, TRIAL set, target valid+len+crc,
-  ## other slot's validity carried forward, seq = prev+1. status = rxDone.
+  ## other slot's validity carried forward, seq = prev+1. status = RX_DONE.
 ```
 The FSM must be byte-exact and page-correct against the sim (the thing most likely
 to brick a device). It does not perform any reset — Piece C calls the warm reset
-after `rxDone`.
+after `RX_DONE`.
 
 ## Piece S — deliverables & required tests
 
@@ -215,12 +215,12 @@ wired into `tests/test_all.nim`, all green on host. Required test coverage:
 - **decide_boot:** every row of the truth table above, both `active_slot` values.
 - **receive FSM:** happy path (begin→chunks of varied sizes incl. non-256
   multiples→finish) writes the right slot, leaves the other untouched, appends a
-  correct TRIAL record, and picks the inactive slot; CRC mismatch → rxError and
-  **no** meta change and old active unchanged; `image_len > SlotLen` → rx_begin
+  correct TRIAL record, and picks the inactive slot; CRC mismatch → RX_FAILED and
+  **no** meta change and old active unchanged; `image_len > SLOT_LEN` → rx_begin
   false; overrun chunk rejected.
 - **integration (sim):** simulate a full cycle — receive into B, then run
   `decide_boot` with B as a TRIAL that (a) confirms (app clears TRIAL → next boot
-  normal B) and (b) fails `TrialLimit` times → reverts to A, including a
+  normal B) and (b) fails `TRIAL_LIMIT` times → reverts to A, including a
   `sim_power_cycle()` mid-trial.
 
 Constraints: **host only** — do not attempt a pico build, do not touch the device,
@@ -242,16 +242,16 @@ Build/test with `nim c -r --hints:off tests/test_all.nim`. Clean-room rules appl
    already up (boot2). CRC-verify slot A/B → `a_ok/b_ok`; read `trial_count`; call
    `decide_boot`; execute (append revert record / bump scratch as directed); then
    set `VTOR` to the chosen slot's vector table, load its SP, jump to its reset
-   handler. `baBootsel` → `reset_usb_boot`. Reuses `crc32`, `meta`, `decide`
+   handler. `BA_BOOTSEL` → `reset_usb_boot`. Reuses `crc32`, `meta`, `decide`
    compiled into the bootloader.
 4. **Linker/build split:** linker scripts for bootloader @ `0x10000100` and the app
-   at `SlotAOffset` / `SlotBOffset` (two ORIGINs → two app binaries from the same
+   at `SLOT_A_OFFSET` / `SLOT_B_OFFSET` (two ORIGINs → two app binaries from the same
    objects); app vector table at its slot base; build emits `bootloader.uf2`,
    `app_slotA.bin`, `app_slotB.bin`, and a combined initial image
    (boot2+bootloader + app in slot A + a seq=1 meta record: active=A, A valid with
    its CRC) for the one-time picotool flash.
 5. **CDC wiring:** a framed serial upload command (`BEGIN <len> <crc32>`, then raw
-   chunked bytes) that drives `rx_begin/rx_chunk/rx_finish`; on `rxDone`,
+   chunked bytes) that drives `rx_begin/rx_chunk/rx_finish`; on `RX_DONE`,
    `watchdog_reboot(0,0,0)`.
 6. **Healthy-confirm:** once the app reaches its main loop + a short delay, if the
    booted record had TRIAL set, append a record clearing TRIAL (commit) and
@@ -294,5 +294,5 @@ the way of an end-to-end DFU trial on the sim today:
 Once (1) lands and Piece C's bootloader exists, a sim trial is: seed slot A as the
 running image, inject a new image into slot B via the receive FSM, flip metadata,
 `watchdog_reboot`, and assert the bootloader's `decide_boot` runs the new slot (and
-reverts after `TrialLimit` forced-bad boots). The decision logic itself is already
+reverts after `TRIAL_LIMIT` forced-bad boots). The decision logic itself is already
 green on host; the sim would prove the VTOR jump + warm-reset wiring.

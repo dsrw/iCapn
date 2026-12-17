@@ -7,7 +7,7 @@
 ## **The history.** A rig's recent synced versions live in its document,
 ## `editor.synced`: the fingerprints (8 hex digits, as INFO gives them) of the
 ## versions it was synced to a pedal at, oldest first, newest last, at most
-## `SyncedCap`. A sync is an upload (the version is the fingerprint the
+## `SYNCED_CAP`. A sync is an upload (the version is the fingerprint the
 ## editor computed, which is the one the pedal takes) or taking the pedal's rig
 ## (its fingerprint). `playable` keeps only `editor.id` of the editor block, so
 ## the history never reaches the program or the config.
@@ -30,7 +30,7 @@ import ../../../src/icaptain/models/config
 import ./model
 
 const
-  SyncedCap* = 20      ## how many synced versions a rig remembers
+  SYNCED_CAP* = 20     ## how many synced versions a rig remembers
 
 type
   PedalRig* = object
@@ -82,7 +82,7 @@ proc synced*(doc: JsonNode): seq[string] =
 
 proc record_sync*(doc: JsonNode, fingerprint: string) =
   ## Note that the rig was synced at `fingerprint` (newest last; at most
-  ## `SyncedCap`; one already there moves to the end).
+  ## `SYNCED_CAP`; one already there moves to the end).
   if fingerprint == "": return
   if doc{"editor"} == nil or doc["editor"].kind != JObject: doc["editor"] = new_j_object()
   var keep = new_j_array()
@@ -91,12 +91,12 @@ proc record_sync*(doc: JsonNode, fingerprint: string) =
   var seen: seq[string]
   for i in countdown(all.high, 0):
     if all[i] notin seen: seen.add all[i]
-  for i in countdown(min(seen.high, SyncedCap - 1), 0): keep.add %seen[i]
+  for i in countdown(min(seen.high, SYNCED_CAP - 1), 0): keep.add %seen[i]
   doc["editor"]["synced"] = keep
 
 # --- the decision --------------------------------------------------------------------
 
-proc sync_case*(editor_id, editor_fp: string, history: openArray[string], pedal: PedalRig): SyncCase =
+proc sync_case*(editor_id, editor_fp: string, history: open_array[string], pedal: PedalRig): SyncCase =
   ## Which rig is newer (PEDAL-CONNECT.md "Syncing the rig"). `editor_fp` is
   ## this rig's fingerprint now, as the editor computes it (`pedal_upload`).
   let never = pedal.version == "" or pedal.version == "00000000"
@@ -167,7 +167,7 @@ proc sync_dialog*(kind: SyncCase, editor_name, pedal_name, copy_name: string): S
       choice(SA_OPEN, "Open " & p, "Work on the pedal's rig here" & kept & "; " & e & " stays in your rigs"),
       choice(SA_UPLOAD, "Send " & e & ", replace " & p, "The pedal plays " & e & "; " & p & " is lost")]
 
-proc sync_dialog*(kind: SyncCase, editor_doc, pedal_doc: JsonNode, rig_names: openArray[string]): SyncDialog =
+proc sync_dialog*(kind: SyncCase, editor_doc, pedal_doc: JsonNode, rig_names: open_array[string]): SyncDialog =
   ## The dialog, named from the two documents (`pedal_doc`: `doc_from_pedal`,
   ## nil if not read) and the editor's rigs' names.
   let pedal_name = if pedal_doc != nil: pedal_doc.rig_name else: "the pedal's rig"
@@ -306,11 +306,11 @@ proc taken_rig*(pedal_doc, editor_doc: JsonNode, pedal_fp, new_id: string): Json
     for v in editor_doc.synced: result.record_sync v
   result.record_sync pedal_fp
 
-proc kept_name*(name: string, rig_names: openArray[string]): string =
+proc kept_name*(name: string, rig_names: open_array[string]): string =
   ## The name a rig kept under a new name gets.
   unused_name(name, rig_names)
 
-proc kept_rig*(doc: JsonNode, rig_names: openArray[string], new_id: string, keep_id = false): JsonNode =
+proc kept_rig*(doc: JsonNode, rig_names: open_array[string], new_id: string, keep_id = false): JsonNode =
   ## A rig kept in the editor under a new name: a name no other rig has, a
   ## new id (its own with `keep_id`, if it has one: another rig, not a copy),
   ## and no history (this copy has never been on a pedal).
@@ -334,7 +334,7 @@ type PedalSettingRow* = object
 proc row(key, label: string, lo = 0, hi = 0, check = false): PedalSettingRow =
   PedalSettingRow(key: key, label: label, check: check, lo: lo, hi: hi)
 
-const UsbRoleNote* = "From the pedal's next power-on. On, the pedal drives a USB MIDI " &
+const USB_ROLE_NOTE* = "From the pedal's next power-on. On, the pedal drives a USB MIDI " &
   "device (a modeller) and this editor can't reach it; hold switch 1 while powering " &
   "it on to turn it off (holding 6 turns it on)."
 
@@ -354,7 +354,7 @@ proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
     result.add row("radio_on", "Wireless", check = true)
     if board{"radio_kind"}.get_str("") != "ble":   # (BLE MIDI has no ID to pick: ESP32-S3.md)
       result.add row("radio_id", "Wireless ID", 0, 255)
-  result.add PedalSettingRow(key: "usb_role", label: "USB host mode", check: true, note: UsbRoleNote)
+  result.add PedalSettingRow(key: "usb_role", label: "USB host mode", check: true, note: USB_ROLE_NOTE)
 
 # --- a click on the drawing's switches (PEDAL-CONNECT.md, "One mode") -----------------------------
 
@@ -362,8 +362,8 @@ type
   ClickUse* = enum
     ## What a click (a tap) on the drawing does; the pedal is live either
     ## way. The hand (Play) on or off: on at every load.
-    ClickPlay = "play"    ## the hand: presses it; the selection stays
-    ClickEdit = "edit"    ## selects it; it isn't pressed
+    CLICK_PLAY = "play"   ## the hand: presses it; the selection stays
+    CLICK_EDIT = "edit"   ## selects it; it isn't pressed
 
 proc click_does*(use: ClickUse, meta, ctrl, alt, mac: bool): tuple[press, select: bool] =
   ## One click, with its modifiers: ⌘-click (Ctrl-click off a Mac) only
@@ -374,9 +374,9 @@ proc click_does*(use: ClickUse, meta, ctrl, alt, mac: bool): tuple[press, select
   if (if mac: meta else: ctrl): return (false, true)
   if alt: return (true, false)
   case use
-  of ClickPlay: (true, false)
-  of ClickEdit: (false, true)
+  of CLICK_PLAY: (true, false)
+  of CLICK_EDIT: (false, true)
 
 proc press_selects*(use: ClickUse): bool =
   ## A switch pressed on the pedal itself selects it here (when clicks select).
-  use == ClickEdit
+  use == CLICK_EDIT

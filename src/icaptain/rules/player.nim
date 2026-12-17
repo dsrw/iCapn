@@ -10,8 +10,8 @@ import ../models/[midi, palette]
 export runtime, knob_edit
 
 const
-  BlinkMs* = 250           ## blink half-period
-  ExpDeadband = 2          ## pedal positions closer than this are jitter
+  BLINK_MS* = 250          ## blink half-period
+  EXP_DEADBAND = 2         ## pedal positions closer than this are jitter
 
 type
   Player* = object
@@ -94,8 +94,8 @@ proc runs*(self: Player, kind: ControlKind, index: int): bool =
   ## The program has a control for this (1-based; the encoder: any).
   self.rt.control_at(kind, index) >= 0
 
-proc restrict*(self: var Player, switches: openArray[bool], encoder: bool,
-               pedals: openArray[bool]) =
+proc restrict*(self: var Player, switches: open_array[bool], encoder: bool,
+               pedals: open_array[bool]) =
   ## Run only the controls marked advanced; the program's others are ignored
   ## (their switches were made standard on the pedal).
   var mask = 0'u32
@@ -153,7 +153,7 @@ proc pedal_touched*(self: var Player, j, position: int) =
   ## first reading isn't).
   if j < 0 or j >= self.touch_last.len: return
   let last = self.touch_last[j]
-  if last == -100 or abs(position - last) >= ExpDeadband:
+  if last == -100 or abs(position - last) >= EXP_DEADBAND:
     self.touch_last[j] = position
     if last != -100: self.rt.touched()
 
@@ -215,7 +215,7 @@ proc edit_edge*(self: var Player, i: int, down: bool, now: int64) =
   of KR_DOWN, KR_UP:
     self.arrow = if r == KR_DOWN: -1 else: 1
     self.arrow_at = now
-    self.next_step = now + RepeatDelayMs
+    self.next_step = now + REPEAT_DELAY_MS
     self.rt.edit_step(self.arrow)
   of KR_KNOB: self.rt.edit_select(k)
   of KR_NONE: discard
@@ -241,7 +241,7 @@ proc edit_pedal*(self: var Player, j, position: int, now: int64) =
   if last == -100:
     self.edit_pedal[j] = position
     return
-  if abs(position - last) < ExpDeadband and not (position in [0, 127] and position != last):
+  if abs(position - last) < EXP_DEADBAND and not (position in [0, 127] and position != last):
     return
   self.edit_pedal[j] = position
   self.clock = now
@@ -262,7 +262,7 @@ proc edit_tick(self: var Player, now: int64) =
     self.rt.edit_step(self.arrow)
     self.last_input = self.next_step
     self.next_step += repeat_gap(self.next_step - self.arrow_at)
-  if now - self.last_input >= EditTimeoutMs: self.end_edit()
+  if now - self.last_input >= EDIT_TIMEOUT_MS: self.end_edit()
 
 proc edit_hold*(self: Player): tuple[sw: int, since: int64, look: int] =
   ## A switch held toward knob editing (its hold, when it comes, opens its
@@ -333,7 +333,7 @@ proc encoder_click*(self: var Player) =
 proc expression_input*(self: var Player, j, position: int) =
   ## A pedal's 0..127 position, every pass: only real moves reach the program.
   if j < 0 or j >= self.exp_ctl.len or self.exp_ctl[j] < 0: return
-  if abs(position - self.exp_last[j]) < ExpDeadband and
+  if abs(position - self.exp_last[j]) < EXP_DEADBAND and
       not (position in [0, 127] and position != self.exp_last[j]):
     return
   self.exp_last[j] = position
@@ -348,8 +348,8 @@ proc midi_in*(self: var Player, m: MidiMsg) =
 
 proc take_routed*(self: var Player): seq[tuple[msg: MidiMsg, output: int]] =
   ## What the program sent since the last call, as wire messages (a PC with
-  ## a bank goes out as CC0, CC32, PC), each with where it goes (`OutBoth`,
-  ## `OutUsb`, `OutDin`: its gear's `output`).
+  ## a bank goes out as CC0, CC32, PC), each with where it goes (`OUT_BOTH`,
+  ## `OUT_USB`, `OUT_DIN`: its gear's `output`).
   for o in self.rt.sent:
     let ch = o.channel.clamp(1, 16)
     case o.kind
@@ -374,7 +374,7 @@ proc next_due*(self: Player): int64 =
   let a = self.gest.next_due
   var b = self.rt.next_due
   if self.knob_editing:
-    let e = if self.arrow != 0: self.next_step else: self.last_input + EditTimeoutMs
+    let e = if self.arrow != 0: self.next_step else: self.last_input + EDIT_TIMEOUT_MS
     b = if b < 0: e else: min(b, e)
   if a < 0: b elif b < 0: a else: min(a, b)
 
@@ -394,11 +394,11 @@ proc switch_led*(self: var Player, i: int, now: int64): Color =
   ## brightness.
   if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
   self.refresh()
-  if self.blinks[i] and (now div BlinkMs) mod 2 == 1: return
+  if self.blinks[i] and (now div BLINK_MS) mod 2 == 1: return
   led_of_look(self.colors[i])
 
 const
-  ArrowRgb* = 0x2F81FF     ## the arrows' LEDs while editing: blue, as on the screen
+  ARROW_RGB* = 0x2F81FF    ## the arrows' LEDs while editing: blue, as on the screen
 
 proc edit_rgb*(self: var Player, i: int, now: int64): int =
   ## Switch i's colour while editing, as 0xRRGGBB: the arrows blue, each knob's
@@ -414,8 +414,8 @@ proc edit_rgb*(self: var Player, i: int, now: int64): int =
           ((((own shr 8) and 0xFF) * 255 div top) shl 8) or ((own and 0xFF) * 255 div top)
   let (r, k) = self.edit_role(i)
   case r
-  of KR_HELD: (if (now div EditBlinkMs) mod 2 == 1: 0 else: own)
-  of KR_DOWN, KR_UP: ArrowRgb
+  of KR_HELD: (if (now div EDIT_BLINK_MS) mod 2 == 1: 0 else: own)
+  of KR_DOWN, KR_UP: ARROW_RGB
   of KR_KNOB: knob_rgb(k)
   of KR_NONE: 0
 
@@ -433,7 +433,7 @@ proc switch_rgb*(self: var Player, i: int): int =
   self.refresh()
   self.colors[i]
 
-proc copy_label*(self: var Player, i: int, dst: var openArray[char]) =
+proc copy_label*(self: var Player, i: int, dst: var open_array[char]) =
   ## Switch i's label into dst, NUL-padded and cut to fit; no allocation.
   for k in 0 ..< dst.len: dst[k] = '\0'
   if i < 0 or i >= self.switch_ctl.len: return

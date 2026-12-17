@@ -72,27 +72,27 @@ proc sio_read(e: var Emu, offset: uint32): uint32 =
 
 proc sio_write(e: var Emu, offset: uint32, value: uint32) =
   e.exit_block = true
-  const GpioMask = 0x3fffffff'u32
+  const GPIO_MASK = 0x3fffffff'u32
   if offset >= 0x100 and offset <= 0x17c:
     e.spin_lock = e.spin_lock and not (1'u32 shl ((offset - 0x100) div 4))
     return
   case offset
-  of 0x010: e.sio_gpio_value = value and GpioMask
-  of 0x014: e.sio_gpio_value = e.sio_gpio_value or (value and GpioMask)
+  of 0x010: e.sio_gpio_value = value and GPIO_MASK
+  of 0x014: e.sio_gpio_value = e.sio_gpio_value or (value and GPIO_MASK)
   of 0x018: e.sio_gpio_value = e.sio_gpio_value and not value
-  of 0x01c: e.sio_gpio_value = e.sio_gpio_value xor (value and GpioMask)
-  of 0x020: e.sio_gpio_oe = value and GpioMask
-  of 0x024: e.sio_gpio_oe = e.sio_gpio_oe or (value and GpioMask)
+  of 0x01c: e.sio_gpio_value = e.sio_gpio_value xor (value and GPIO_MASK)
+  of 0x020: e.sio_gpio_oe = value and GPIO_MASK
+  of 0x024: e.sio_gpio_oe = e.sio_gpio_oe or (value and GPIO_MASK)
   of 0x028: e.sio_gpio_oe = e.sio_gpio_oe and not value
-  of 0x02c: e.sio_gpio_oe = e.sio_gpio_oe xor (value and GpioMask)
-  of 0x030: e.sio_qspi_value = value and GpioMask
-  of 0x034: e.sio_qspi_value = e.sio_qspi_value or (value and GpioMask)
+  of 0x02c: e.sio_gpio_oe = e.sio_gpio_oe xor (value and GPIO_MASK)
+  of 0x030: e.sio_qspi_value = value and GPIO_MASK
+  of 0x034: e.sio_qspi_value = e.sio_qspi_value or (value and GPIO_MASK)
   of 0x038: e.sio_qspi_value = e.sio_qspi_value and not value
-  of 0x03c: e.sio_qspi_value = e.sio_qspi_value xor (value and GpioMask)
-  of 0x040: e.sio_qspi_oe = value and GpioMask
-  of 0x044: e.sio_qspi_oe = e.sio_qspi_oe or (value and GpioMask)
+  of 0x03c: e.sio_qspi_value = e.sio_qspi_value xor (value and GPIO_MASK)
+  of 0x040: e.sio_qspi_oe = value and GPIO_MASK
+  of 0x044: e.sio_qspi_oe = e.sio_qspi_oe or (value and GPIO_MASK)
   of 0x048: e.sio_qspi_oe = e.sio_qspi_oe and not value
-  of 0x04c: e.sio_qspi_oe = e.sio_qspi_oe xor (value and GpioMask)
+  of 0x04c: e.sio_qspi_oe = e.sio_qspi_oe xor (value and GPIO_MASK)
   of 0x060:
     e.cpu.div_dividend = value
     e.sio_update_divider(false)

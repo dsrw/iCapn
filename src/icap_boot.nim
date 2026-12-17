@@ -14,5 +14,5 @@ let plan = boot_plan()
 if plan.bootsel:
   reset_usb_boot(0, 0)          # nothing to start: the ROM's USB drive, to flash by hand
 if plan.watchdog:
-  watchdog_enable(TrialWatchdogMs, true)
-icap_boot_jump(XipBase + slot_offset(plan.slot))
+  watchdog_enable(TRIAL_WATCHDOG_MS, true)
+icap_boot_jump(XIP_BASE + slot_offset(plan.slot))

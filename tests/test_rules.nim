@@ -15,8 +15,8 @@ import ../src/icaptain/models/[midi, palette, config]
 import ../src/icaptain/config_json
 import ../dsl/engine/icapn_engine
 
-const EvalDir = current_source_path().parent_dir / ".." / "dsl" / "engine" / "evals"
-const V1EvalDir = current_source_path().parent_dir / ".." / "dsl" / "v1" / "evals"
+const EVAL_DIR = current_source_path().parent_dir / ".." / "dsl" / "engine" / "evals"
+const V1_EVAL_DIR = current_source_path().parent_dir / ".." / "dsl" / "v1" / "evals"
 
 proc midi_str(m: OutMsg): string =
   case m.kind
@@ -181,14 +181,14 @@ proc run_spec(path: string): seq[string] =
   if rt.faults > 0: result.add &"{rt.faults} stack faults"
 
 suite "rules runtime vs the DSL evals":
-  for path in walk_files(EvalDir / "*.json"):
+  for path in walk_files(EVAL_DIR / "*.json"):
     test path.extract_filename:
       let problems = run_spec(path)
       for p in problems: echo "    ", p
       check problems.len == 0
 
 suite "v1 documents, lowered, vs the reference engine":
-  for path in walk_files(V1EvalDir / "*.json"):
+  for path in walk_files(V1_EVAL_DIR / "*.json"):
     if path.ends_with(".doc.json"): continue
     test path.extract_filename:
       let problems = run_spec(path)
@@ -197,7 +197,7 @@ suite "v1 documents, lowered, vs the reference engine":
 
 suite "every document splits":
   test "each example and eval document goes through split (what an upload is)":
-    for path in to_seq(walk_files(V1EvalDir / "*.doc.json")) & to_seq(walk_files(V1EvalDir / ".." / ".." / "examples" / "*.json")):
+    for path in to_seq(walk_files(V1_EVAL_DIR / "*.doc.json")) & to_seq(walk_files(V1_EVAL_DIR / ".." / ".." / "examples" / "*.json")):
       let base = default_config()
       try: discard split(parse_file(path), parse_json(controls_to_json(base)))
       except CatchableError as e:
@@ -206,7 +206,7 @@ suite "every document splits":
 
 suite "program verification":
   test "every eval tree verifies; corrupting it is caught":
-    let tree = parse_file(EvalDir / ".." / "trees" / "demo-pedal.json")
+    let tree = parse_file(EVAL_DIR / ".." / "trees" / "demo-pedal.json")
     var (bytes, _) = compile(tree)
     let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
     check prog.verify == ""
@@ -253,8 +253,8 @@ suite "gestures":
     g.edge(0, true, 0, evs)
     g.edge(0, false, 80, evs)
     check evs.len == 0
-    check g.next_due == DoubletapMs
-    g.tick(DoubletapMs, evs)
+    check g.next_due == DOUBLETAP_MS
+    g.tick(DOUBLETAP_MS, evs)
     check evs.names == @["G_PRESS 0", "G_RELEASE 0"]
 
   test "double-tap switch: a second press is a double-tap, never a press":
@@ -273,14 +273,14 @@ suite "gestures":
     g.set_doubletap(0, true)
     var evs: seq[GestureEvent]
     g.edge(0, true, 0, evs)
-    g.tick(DoubletapMs, evs)
+    g.tick(DOUBLETAP_MS, evs)
     g.tick(1000, evs)
     g.edge(0, false, 1200, evs)
     check evs.names == @["G_PRESS 0", "G_HOLD 0", "G_RELEASE 0"]
 
 suite "player":
   proc demo(): (seq[uint8], Symbols) =
-    compile(parse_file(EvalDir / ".." / "trees" / "demo-pedal.json"))
+    compile(parse_file(EVAL_DIR / ".." / "trees" / "demo-pedal.json"))
 
   test "switch edges become MIDI and LED colours":
     var (bytes, _) = demo()
@@ -313,12 +313,12 @@ suite "player":
     let m = pl.take_midi()
     check m.len == 1 and m[0].kind == MIDI_CC
     let t = int64(prog.hdr(H_HOLD_MS) + 400)
-    let a = pl.switch_led(sw, (t div BlinkMs) * BlinkMs)
-    let b = pl.switch_led(sw, (t div BlinkMs + 1) * BlinkMs)
+    let a = pl.switch_led(sw, (t div BLINK_MS) * BLINK_MS)
+    let b = pl.switch_led(sw, (t div BLINK_MS + 1) * BLINK_MS)
     check a != b                            # blinking
 
   test "a push's click is its release too: what the press turned on goes off":
-    let doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    let doc = parse_file(V1_EVAL_DIR / "gear-follows.doc.json")
     var (bytes, _) = compile(lower(doc))
     let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
     var pl = Player.init(prog, switches = 10, pedals = 2)
@@ -331,7 +331,7 @@ suite "gone: turns_on, cycle, lists and knobs that send nothing on gear":
     proc refused(doc: JsonNode): string =
       try: discard lower(doc)
       except LowerError as e: return e.msg
-    var d = parse_file(V1EvalDir / "gear-follows.doc.json")
+    var d = parse_file(V1_EVAL_DIR / "gear-follows.doc.json")
     d["gear"]["amp"]["lists"][0]["options"][0]["turns_on"] = %*{"gear": "chorus", "part": "on"}
     check "When chosen" in refused(d)
     d = %*{"icapn": 1, "gear": {"a": {"channel": 1, "lists": [{"id": "l", "options": [{"id": "x"}, {"id": "y"}]}]}}}
@@ -348,7 +348,7 @@ suite "gone: turns_on, cycle, lists and knobs that send nothing on gear":
 
 suite "gear on and off":
   test "a radio's gear may send messages of its own, or have no CC":
-    var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    var doc = parse_file(V1_EVAL_DIR / "gear-follows.doc.json")
     doc["gear"]["amp"]["lists"][0]["options"][0]["do"] = %*[{"op": "turn", "gear": "chorus", "part": "on", "on": true}]  # sends messages too
     doc["gear"]["amp"]["lists"][0]["options"][1]["do"] = %*[{"op": "turn", "gear": "looper", "part": "on", "on": true}]  # no CC
     let tree = lower(doc)
@@ -378,15 +378,15 @@ suite "gear on and off":
     pl.tick(2000)
     var got: seq[(int, int)]
     for (m, o) in pl.take_routed(): got.add (int(m.channel), o)
-    check got == @[(1, OutBoth), (2, OutBoth), (2, OutBoth), (3, OutBoth)]
+    check got == @[(1, OUT_BOTH), (2, OUT_BOTH), (2, OUT_BOTH), (3, OUT_BOTH)]
     pl.expression_input(0, 100)
     let r = pl.take_routed()
-    check r.len == 1 and r[0].output == OutBoth
+    check r.len == 1 and r[0].output == OUT_BOTH
     doc["gear"]["fx"]["output"] = %"midi"
     discard lower(doc)
 
   test "gear that follows answers only on its own channel and numbers":
-    let tree = lower(parse_file(V1EvalDir / "gear-follows.doc.json"))
+    let tree = lower(parse_file(V1_EVAL_DIR / "gear-follows.doc.json"))
     var events: seq[string]
     for h in tree["on_midi"]: events.add h["event"].get_str & " ch" & $h["channel"].get_int
     events.sort()
@@ -394,7 +394,7 @@ suite "gear on and off":
 
 # --- the bridge to standard switches, and whole-pedal documents ----------------
 
-const BridgeTree = """
+const BRIDGE_TREE = """
 { "icapn_dsl": "0.2",
   "controls": [
     { "id": "sw3", "kind": "switch", "index": 3,
@@ -475,7 +475,7 @@ suite "the status: pages, groups that show, knob names":
     check by_id.sent.len == n
 
   test "gear a standard switch turns on and off is the pedal's: the editor's Play presses that switch":
-    let doc = parse_file(EvalDir / ".." / ".." / "examples" / "snapshot-groups.json")
+    let doc = parse_file(EVAL_DIR / ".." / ".." / "examples" / "snapshot-groups.json")
     check doc.standard_switch("reverb", "on") == 4     # only switch 4 touches it: the pedal runs it
     check doc.standard_switch("ts", "on") == 0         # in the groups: the program's (SysEx DO)
     check doc.standard_switch("reverb", "nope") == 0 and doc.standard_switch("amp", "option") == 0
@@ -597,7 +597,7 @@ suite "the status: pages, groups that show, knob names":
 
 suite "the bridge":
   test "a program reads, sets and hears a standard switch":
-    var (bytes, _) = compile(parse_json(BridgeTree))
+    var (bytes, _) = compile(parse_json(BRIDGE_TREE))
     let prog = load(bytes)
     check prog.verify == ""
     check prog.bridge_mask == 1'u32
@@ -616,12 +616,12 @@ suite "the bridge":
     check pl.take_midi().len == 0
 
   test "a program can't reach its own advanced switches through the bridge":
-    var tree = parse_json(BridgeTree)
+    var tree = parse_json(BRIDGE_TREE)
     tree["controls"][0]["on"]["press"][0]["switch"] = %3
     expect CompileError: discard compile(tree)
 
   test "controls made standard on the pedal are ignored":
-    var (bytes, _) = compile(parse_json(BridgeTree))
+    var (bytes, _) = compile(parse_json(BRIDGE_TREE))
     var pl = Player.init(load(bytes), switches = 10, pedals = 2)
     var adv = new_seq[bool](10)              # switch 3 isn't advanced any more
     pl.restrict(adv, false, [false, false])
@@ -1067,7 +1067,7 @@ suite "documents":
     discard lower(back)                                     # (a toggle with no CC is fine)
 
   test "gear's on/off values, messages and following go to the pedal's own records, and back":
-    let doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    let doc = parse_file(V1_EVAL_DIR / "gear-follows.doc.json")
     let sp = split(doc, base_controls())
     check sp.advanced == @["switch 4"]                       # choosing an option is the program's
     let ctl = parse_json(sp.controls)
@@ -1190,7 +1190,7 @@ suite "documents":
     check sp.boot_message != ""
 
   test "gear that follows with no light is the program's; a pedal switching followed gear is MIDI feedback":
-    var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
+    var doc = parse_file(V1_EVAL_DIR / "gear-follows.doc.json")
     doc["controls"][0].delete "light"
     check "switch 1" in split(doc, base_controls()).advanced
     doc = %*{"icapn": 1, "gear": {"fx": {"channel": 2, "toggles": [{"id": "on", "cc": 30}], "follows": true}},
@@ -1272,7 +1272,7 @@ suite "documents":
     try:
       discard lower(old)
       check false
-    except LowerError as e: check OldFormat in e.msg
+    except LowerError as e: check OLD_FORMAT in e.msg
     check old_keys(%*{"icapn": 1, "state": []}) != ""
     check old_keys(%*{"icapn": 1, "controls": [{"on": {"press": [{"op": "set", "target": "x", "value": 1}]}}]}) != ""
     check old_keys(%*{"icapn": 1, "controls": [{"light": {"when": {"on": "drive"}}}]}) != ""
@@ -1280,7 +1280,7 @@ suite "documents":
     try:
       discard merge($base_controls(), old)
       check false
-    except ValueError as e: check OldFormat in e.msg
+    except ValueError as e: check OLD_FORMAT in e.msg
     var mine = rig()
     mine["gear"]["pedal"] = %*{"name": "Pedal", "channel": 1, "toggles": [{"id": "on", "cc": 30}]}
     expect LowerError: discard lower(mine)                       # `pedal.page` is the pedal's
@@ -1290,7 +1290,7 @@ suite "documents":
 
   test "the demo pedal and the band rig fit":
     for f in ["demo-pedal.json", "band-rig.json", "snapshot-groups.json"]:
-      let sp = split(parse_file(EvalDir / ".." / ".." / "examples" / f), base_controls())
+      let sp = split(parse_file(EVAL_DIR / ".." / ".." / "examples" / f), base_controls())
       check sp.source.len < 12_000
       check load(sp.program).verify == ""
 
@@ -1360,8 +1360,8 @@ suite "a program replaced live":
     check rt.state_named("a") == 0
 
 suite "editing knobs from the footswitches":
-  const Std10 = @[@[0, 1, 2, 3, 4], @[5, 6, 7, 8, 9]]
-  const Diy8 = @[@[0, 1, 2, 3], @[4, 5, 6, 7]]
+  const STD10 = @[@[0, 1, 2, 3, 4], @[5, 6, 7, 8, 9]]
+  const DIY8 = @[@[0, 1, 2, 3], @[4, 5, 6, 7]]
 
   proc sane(rows: seq[seq[int]], held, n: int) =
     let l = knob_layout(rows, held, n)
@@ -1374,19 +1374,19 @@ suite "editing knobs from the footswitches":
 
   test "the arrows are the nearest row's right end, or its left end when the held switch is there":
     for held in 0 .. 9:
-      for n in 1 .. 3: sane(Std10, held, n)
-    check knob_layout(Std10, 2, 1) == KnobLayout(down: 8, up: 9)
-    check knob_layout(Std10, 2, 3) == KnobLayout(down: 8, up: 9, knobs: @[5, 6, 7])
-    check knob_layout(Std10, 7, 2) == KnobLayout(down: 8, up: 9, knobs: @[5, 6])  # beside the arrows, skipping the held one
-    check knob_layout(Std10, 7, 3) == KnobLayout(down: 8, up: 9, knobs: @[2, 3, 4])  # no room there: together on the far row
-    check knob_layout(Std10, 8, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 9])
-    check knob_layout(Std10, 9, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])  # together on the far row
-    check knob_layout(Std10, 8, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])
-    check knob_layout(Std10, 9, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 8])   # room beside the arrows
+      for n in 1 .. 3: sane(STD10, held, n)
+    check knob_layout(STD10, 2, 1) == KnobLayout(down: 8, up: 9)
+    check knob_layout(STD10, 2, 3) == KnobLayout(down: 8, up: 9, knobs: @[5, 6, 7])
+    check knob_layout(STD10, 7, 2) == KnobLayout(down: 8, up: 9, knobs: @[5, 6])  # beside the arrows, skipping the held one
+    check knob_layout(STD10, 7, 3) == KnobLayout(down: 8, up: 9, knobs: @[2, 3, 4])  # no room there: together on the far row
+    check knob_layout(STD10, 8, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 9])
+    check knob_layout(STD10, 9, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])  # together on the far row
+    check knob_layout(STD10, 8, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])
+    check knob_layout(STD10, 9, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 8])   # room beside the arrows
     for held in 0 .. 7:
-      for n in 1 .. 3: sane(Diy8, held, n)
-    check knob_layout(Diy8, 0, 2) == KnobLayout(down: 6, up: 7, knobs: @[4, 5])
-    check knob_layout(Diy8, 7, 3) == KnobLayout(down: 4, up: 5, knobs: @[0, 1, 2])
+      for n in 1 .. 3: sane(DIY8, held, n)
+    check knob_layout(DIY8, 0, 2) == KnobLayout(down: 6, up: 7, knobs: @[4, 5])
+    check knob_layout(DIY8, 7, 3) == KnobLayout(down: 4, up: 5, knobs: @[0, 1, 2])
     check knob_layout(@[@[0, 1], @[2, 3, 4, 5]], 5, 3) == KnobLayout(down: 2, up: 3, knobs: @[0, 1, 4])  # no one row fits: split
 
   test "too few switches: the encoder edits":
@@ -1421,7 +1421,7 @@ suite "editing knobs from the footswitches":
   proc editing_player(): (Player, int64) =
     ## Switch 3 held until it edits the delay's knobs; returns when it is.
     let sp = split(knobs_doc(), nil)
-    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = Std10)
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = STD10)
     pl.switch_edge(2, true, 0)
     let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10
     pl.tick(t)
@@ -1451,22 +1451,22 @@ suite "editing knobs from the footswitches":
     check pl.rt.edit_info(0).gear == "Delay" and pl.rt.edit_info(2).name == "Feedback"
 
   test "each knob's switch has its knob's colour: the selected one full, the others dim":
-    for k in 0 ..< KnobRgbs.len: check knob_rgb(k) == KnobRgbs[k]       # in order from the first knob
-    check knob_rgb(KnobRgbs.len) == KnobRgbs[0] and knob_rgb(KnobRgbs.len + 2) == KnobRgbs[2]  # then cycled
-    for i in 0 ..< KnobRgbs.len:
-      check KnobRgbs[i] notin [ArrowRgb, 0xD93B3B]                     # never the arrows' blue or Done's red
-      for j in 0 ..< i: check KnobRgbs[i] != KnobRgbs[j]
+    for k in 0 ..< KNOB_RGBS.len: check knob_rgb(k) == KNOB_RGBS[k]     # in order from the first knob
+    check knob_rgb(KNOB_RGBS.len) == KNOB_RGBS[0] and knob_rgb(KNOB_RGBS.len + 2) == KNOB_RGBS[2] # then cycled
+    for i in 0 ..< KNOB_RGBS.len:
+      check KNOB_RGBS[i] notin [ARROW_RGB, 0xD93B3B]                   # never the arrows' blue or Done's red
+      for j in 0 ..< i: check KNOB_RGBS[i] != KNOB_RGBS[j]
     var (pl, t) = editing_player()
     let first = [pl.edit_rgb(5, t), pl.edit_rgb(6, t), pl.edit_rgb(7, t)]
     check first == [knob_rgb(0), knob_rgb(1), knob_rgb(2)]
-    check pl.edit_rgb(8, t) == ArrowRgb and pl.edit_rgb(9, t) == ArrowRgb and pl.edit_rgb(0, t) == 0
+    check pl.edit_rgb(8, t) == ARROW_RGB and pl.edit_rgb(9, t) == ARROW_RGB and pl.edit_rgb(0, t) == 0
     check pl.edit_led(5, t) == led_of(rgb_color(knob_rgb(0)), 100)     # the selected knob: full
-    check pl.edit_led(6, t) == led_of(rgb_color(knob_rgb(1)), KnobDimLevel)  # the others: dim (5 %)
-    check pl.edit_led(7, t) == led_of(rgb_color(knob_rgb(2)), KnobDimLevel)
+    check pl.edit_led(6, t) == led_of(rgb_color(knob_rgb(1)), KNOB_DIM_LEVEL) # the others: dim (5 %)
+    check pl.edit_led(7, t) == led_of(rgb_color(knob_rgb(2)), KNOB_DIM_LEVEL)
     pl.switch_edge(6, true, t + 100)                                   # pick the second knob
     pl.switch_edge(6, false, t + 150)
     check pl.edit_led(6, t + 200) == led_of(rgb_color(knob_rgb(1)), 100)
-    check pl.edit_led(5, t + 200) == led_of(rgb_color(knob_rgb(0)), KnobDimLevel)
+    check pl.edit_led(5, t + 200) == led_of(rgb_color(knob_rgb(0)), KNOB_DIM_LEVEL)
     check [pl.edit_rgb(5, t), pl.edit_rgb(6, t), pl.edit_rgb(7, t)] == first   # picking keeps the colours
     var (again, t2) = editing_player()                                 # the same rig: the same colours
     check [again.edit_rgb(5, t2), again.edit_rgb(6, t2), again.edit_rgb(7, t2)] == first
@@ -1475,15 +1475,15 @@ suite "editing knobs from the footswitches":
     var (pl, t) = editing_player()
     var held_seen: seq[int]
     for k in 0 ..< 8:                                   # four blink periods
-      let now = t + int64(k * EditBlinkMs div 2 + 7)
-      check pl.edit_rgb(8, now) == ArrowRgb and pl.edit_rgb(9, now) == ArrowRgb
+      let now = t + int64(k * EDIT_BLINK_MS div 2 + 7)
+      check pl.edit_rgb(8, now) == ARROW_RGB and pl.edit_rgb(9, now) == ARROW_RGB
       check pl.edit_led(8, now) == pl.edit_led(8, t) and pl.edit_led(9, now) == pl.edit_led(9, t)
       held_seen.add pl.edit_rgb(2, now)
-    check 0 in held_seen and held_seen.anyIt(it != 0)    # the held switch does blink
+    check 0 in held_seen and held_seen.any_it(it != 0)   # the held switch does blink
 
   test "a hold toward knob editing shows, in the switch's colour lit; other holds don't":
     let sp = split(knobs_doc(), nil)
-    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = Std10)
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = STD10)
     let hold = int64(pl.hold_ms)
     check pl.edit_hold().sw == -1
     pl.switch_edge(0, true, 100)                        # no knobs: never
@@ -1507,14 +1507,14 @@ suite "editing knobs from the footswitches":
     var (pl, t) = editing_player()
     let start = pl.rt.edit_info(0).value
     pl.switch_edge(9, true, t)
-    pl.tick(t + RepeatDelayMs - 1)
+    pl.tick(t + REPEAT_DELAY_MS - 1)
     check pl.ccs.len == 1                                   # the press's step only
     pl.tick(t + 1000)
     let slow = pl.ccs.len
-    check slow == (1000 - RepeatDelayMs) div RepeatSlowMs + 1
+    check slow == (1000 - REPEAT_DELAY_MS) div REPEAT_SLOW_MS + 1
     pl.tick(t + 2000)
     let fast = pl.ccs.len
-    check fast > (2000 - 1000) div RepeatSlowMs * 2         # faster now
+    check fast > (2000 - 1000) div REPEAT_SLOW_MS * 2       # faster now
     pl.tick(t + 8000)
     discard pl.ccs
     check pl.rt.edit_info(0).value == 127                   # clamped
@@ -1534,7 +1534,7 @@ suite "editing knobs from the footswitches":
 
   test "other switches do nothing while editing; a release whose press came first still goes out":
     let sp = split(knobs_doc(), nil)
-    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = Std10)
+    var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = STD10)
     pl.switch_edge(0, true, 0)                             # drive on, held down
     pl.switch_edge(2, true, 10)
     let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 20
@@ -1556,14 +1556,14 @@ suite "editing knobs from the footswitches":
     check pl.take_midi().len == 0                          # the tap only finished
     var (p2, t2) = editing_player()
     p2.switch_edge(9, true, t2 + 1000); p2.switch_edge(9, false, t2 + 1050)
-    p2.tick(t2 + 1000 + EditTimeoutMs - 10)
+    p2.tick(t2 + 1000 + EDIT_TIMEOUT_MS - 10)
     check p2.knob_editing
     p2.encoder_rotate(1)                                   # the encoder counts too
-    p2.tick(t2 + 1000 + EditTimeoutMs + 5000)
+    p2.tick(t2 + 1000 + EDIT_TIMEOUT_MS + 5000)
     check p2.knob_editing
-    p2.tick(t2 + 1000 + 2 * EditTimeoutMs)
+    p2.tick(t2 + 1000 + 2 * EDIT_TIMEOUT_MS)
     check not p2.knob_editing
-    check p2.next_due < 0 or p2.next_due > t2 + 1000 + 2 * EditTimeoutMs
+    check p2.next_due < 0 or p2.next_due > t2 + 1000 + 2 * EDIT_TIMEOUT_MS
 
   test "the encoder still edits: turning steps, a click picks the next knob":
     var (pl, t) = editing_player()
@@ -1591,19 +1591,19 @@ suite "editing knobs from the footswitches":
     pl.edit_pedal(0, 0, t + 310)
     check pl.ccs == @[(31, k1.lo)]
     # A move counts as input: editing outlasts the timeout from the hold.
-    pl.tick(t + 310 + EditTimeoutMs - 10)
+    pl.tick(t + 310 + EDIT_TIMEOUT_MS - 10)
     check pl.knob_editing
-    pl.tick(t + 310 + EditTimeoutMs + 10)
+    pl.tick(t + 310 + EDIT_TIMEOUT_MS + 10)
     check not pl.knob_editing
-    pl.edit_pedal(0, 64, t + 310 + EditTimeoutMs + 20)   # not editing: nothing
+    pl.edit_pedal(0, 64, t + 310 + EDIT_TIMEOUT_MS + 20) # not editing: nothing
     check pl.ccs.len == 0
 
   test "the LEDs: arrows blue, the knobs in their colours, the held switch blinking, the rest dark":
     var (pl, t) = editing_player()
-    let on = t - (t mod (2 * EditBlinkMs))
-    check pl.edit_rgb(9, on) == ArrowRgb and pl.edit_rgb(8, on) == ArrowRgb
+    let on = t - (t mod (2 * EDIT_BLINK_MS))
+    check pl.edit_rgb(9, on) == ARROW_RGB and pl.edit_rgb(8, on) == ARROW_RGB
     let own = pl.edit_rgb(2, on)
-    check own != 0 and pl.edit_rgb(2, on + EditBlinkMs) == 0
+    check own != 0 and pl.edit_rgb(2, on + EDIT_BLINK_MS) == 0
     check max([(own shr 16) and 0xFF, (own shr 8) and 0xFF, own and 0xFF]) == 255   # its hue, full
     check pl.edit_rgb(5, on) == knob_rgb(0) and pl.edit_rgb(6, on) == knob_rgb(1)  # (the test before)
     check pl.edit_rgb(0, on) == 0 and pl.edit_rgb(4, on) == 0
@@ -1713,10 +1713,10 @@ suite "events, lights and timers":
     let sw = rt.control_at(CK_SWITCH, 1)
     rt.switch_event(sw, EV_PRESS)
     check rt.value(syms.states.find("pedal.song")) == 1 and rt.value(syms.states.find("pedal.flag")) == 1
-    check look_level(rt.led(sw).color) == FullLevel
+    check look_level(rt.led(sw).color) == FULL_LEVEL
     rt.switch_event(sw, EV_RELEASE)
     check rt.value(syms.states.find("pedal.flag")) == 0 and rt.value(syms.states.find("drive.on")) == 0
-    check look_level(rt.led(sw).color) < FullLevel
+    check look_level(rt.led(sw).color) < FULL_LEVEL
     discard bytes
 
   test "lights a step set: one switch or all cleared; a standard switch's through the player":
@@ -1791,9 +1791,9 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
     var (rt, syms) = runtime_of(paged())
     check rt.page_of(syms) == "a"
     let sw3 = rt.control_at(CK_SWITCH, 3)
-    check look_level(rt.led(sw3).color) < FullLevel
+    check look_level(rt.led(sw3).color) < FULL_LEVEL
     rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)       # prev from the first: the last
-    check rt.page_of(syms) == "c" and look_level(rt.led(sw3).color) == FullLevel
+    check rt.page_of(syms) == "c" and look_level(rt.led(sw3).color) == FULL_LEVEL
     rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)       # next from the last: the first
     check rt.page_of(syms) == "a"
     rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
@@ -1816,10 +1816,10 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
     check rt.page_of(syms) == "b" and rt.value(syms.states.find("drive.on")) == 1
     let was = syms.states.find("pedal.was")
     check syms.enum_values[was][rt.value(was)] == "c"
-    check look_level(rt.led(sw).color) == FullLevel
+    check look_level(rt.led(sw).color) == FULL_LEVEL
     rt.switch_event(sw, EV_RELEASE)                              # back where it was
     check rt.page_of(syms) == "c"
-    check look_level(rt.led(sw).color) < FullLevel
+    check look_level(rt.led(sw).color) < FULL_LEVEL
 
   test "the brightness is a knob, for now; the battery and power are read":
     var d = paged()
@@ -1914,7 +1914,7 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
       try:
         discard lower(d)
         check false
-      except LowerError as e: check OldFormat in e.msg
+      except LowerError as e: check OLD_FORMAT in e.msg
 
 suite "chosen steps: what choosing an option does, stored once":
   proc runtime_of(doc: JsonNode): (Runtime, Symbols, seq[uint8]) =
@@ -1960,7 +1960,7 @@ suite "chosen steps: what choosing an option does, stored once":
       d["controls"].add %*{"kind": "switch", "index": i, "on": {"press": [{"op": "next", "gear": "amp", "part": "option"}]}}
     let (_, _, bytes1) = runtime_of(amp())
     let (_, _, bytes2) = runtime_of(d)
-    check bytes2.len - bytes1.len == 4 * (ControlWords + 7) * 2
+    check bytes2.len - bytes1.len == 4 * (CONTROL_WORDS + 7) * 2
 
   test "a list picked by one step keeps only that option's steps":
     var d = amp()
@@ -2008,7 +2008,7 @@ suite "chosen steps: what choosing an option does, stored once":
     let e = new_engine(tree)
     rt.switch_event(0, EV_PRESS)
     e.switch_event("s1", "press")
-    check rt.sent.len == MaxNesting                  # one message per level, then it stops
+    check rt.sent.len == MAX_NESTING                 # one message per level, then it stops
     check rt.cut == 1 and e.cut == 1
     var got: seq[string]
     for m in rt.sent: got.add m.midi_str
@@ -2017,7 +2017,7 @@ suite "chosen steps: what choosing an option does, stored once":
     # pressing again works the same: the count starts over each event
     rt.sent.set_len(0)
     rt.switch_event(0, EV_PRESS)
-    check rt.sent.len == MaxNesting and rt.cut == 2
+    check rt.sent.len == MAX_NESTING and rt.cut == 2
 
   test "steps that fan out are cut off after MaxChained in one event":
     # each level chooses itself twice: 2^depth runs, capped
@@ -2031,7 +2031,7 @@ suite "chosen steps: what choosing an option does, stored once":
     let e = new_engine(tree)
     rt.switch_event(0, EV_PRESS)
     e.switch_event("s1", "press")
-    check rt.sent.len == min(MaxChained, (1 shl MaxNesting) - 1)
+    check rt.sent.len == min(MAX_CHAINED, (1 shl MAX_NESTING) - 1)
     check e.take_midi().len == rt.sent.len and rt.cut > 0 and e.cut == rt.cut
 
   test "a chosen table that points nowhere fails verification":

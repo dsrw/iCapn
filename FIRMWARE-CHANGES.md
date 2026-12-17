@@ -677,10 +677,10 @@ toe (11) and the boot message (31).
      pedal still takes only the DATA at its offset and ACKs again one it has,
      so nothing's written twice or out of order. Frames are up to 1200 bytes.
    - No buffer for the window on the pedal: it takes everything TinyUSB holds
-     each pass (its RX FIFO 512 bytes now, `MidiInBytes`), and handles each
+     each pass (its RX FIFO 512 bytes now, `MIDI_IN_BYTES`), and handles each
      whole frame that pass; TinyUSB re-arms its OUT endpoint only with room,
      so while the pedal erases or programs flash the host is NAKed at the USB
-     level. The SysEx assemblers are static (MaxFrame each), not seqs on the
+     level. The SysEx assemblers are static (MAX_FRAME each), not seqs on the
      heap. Heap and stack as before (`upload_heap_selftest`, which now sends
      a firmware's DATA too).
    - The editor (`PedalLink.sendData`, `pedal.js` `upload` and `update`) sends

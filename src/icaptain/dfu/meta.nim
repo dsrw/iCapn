@@ -29,9 +29,9 @@ import ./flash_region
 import ./crc32
 
 const
-  MetaMagic*   = 0x49434644'u32   ## 'ICFD'
-  FlagTrial*   = 0x01'u8          ## flags bit0
-  CrcCovers    = 36               ## record_crc covers bytes [0,36)
+  META_MAGIC*  = 0x49434644'u32   ## 'ICFD'
+  FLAG_TRIAL*  = 0x01'u8          ## flags bit0
+  CRC_COVERS   = 36               ## record_crc covers bytes [0,36)
 
 type
   MetaRecord* = object
@@ -50,17 +50,17 @@ type
     trial_boots*: uint8
 
 proc is_trial*(rec: MetaRecord): bool =
-  (rec.flags and FlagTrial) != 0'u8
+  (rec.flags and FLAG_TRIAL) != 0'u8
 
 # --- little-endian field access (int offsets on an openArray) ----------------
 
-proc get_u32(buf: openArray[uint8], off: int): uint32 =
+proc get_u32(buf: open_array[uint8], off: int): uint32 =
   uint32(buf[off]) or
   (uint32(buf[off + 1]) shl 8) or
   (uint32(buf[off + 2]) shl 16) or
   (uint32(buf[off + 3]) shl 24)
 
-proc put_u32(buf: var openArray[uint8], off: int, v: uint32) =
+proc put_u32(buf: var open_array[uint8], off: int, v: uint32) =
   buf[off]     = uint8(v and 0xFF'u32)
   buf[off + 1] = uint8((v shr 8) and 0xFF'u32)
   buf[off + 2] = uint8((v shr 16) and 0xFF'u32)
@@ -69,12 +69,12 @@ proc put_u32(buf: var openArray[uint8], off: int, v: uint32) =
 # --- encode / decode ---------------------------------------------------------
 
 proc meta_encode*(rec: MetaRecord): array[256, uint8] =
-  ## (Return type is `array[256, uint8]`; 256 == `RecordLen`. A plain int literal
-  ## is used rather than the uint32 `RecordLen` so the array is int-indexed.)
+  ## (Return type is `array[256, uint8]`; 256 == `RECORD_LEN`. A plain int literal
+  ## is used rather than the uint32 `RECORD_LEN` so the array is int-indexed.)
   ## Encode `rec` into a 256 B page: fields packed little-endian, the rest of the
   ## page (and the 8 reserved bytes) left 0xFF, and `record_crc` filled.
   for i in 0 ..< result.len: result[i] = 0xFF'u8
-  put_u32(result, 0, MetaMagic)
+  put_u32(result, 0, META_MAGIC)
   put_u32(result, 4, rec.seq)
   result[8]  = rec.active_slot
   result[9]  = rec.flags
@@ -86,13 +86,13 @@ proc meta_encode*(rec: MetaRecord): array[256, uint8] =
   put_u32(result, 24, rec.slot_b_crc)
   result[28] = rec.trial_boots
   # bytes 29..35 (reserved) stay 0xFF, inside the CRC region
-  put_u32(result, CrcCovers, crc32(result.toOpenArray(0, CrcCovers - 1)))
+  put_u32(result, CRC_COVERS, crc32(result.to_open_array(0, CRC_COVERS - 1)))
 
-proc meta_decode*(page: openArray[uint8]): Option[MetaRecord] =
+proc meta_decode*(page: open_array[uint8]): Option[MetaRecord] =
   ## None if the page is absent (wrong magic) or its CRC fails.
-  if page.len < int(RecordLen): return none(MetaRecord)
-  if get_u32(page, 0) != MetaMagic: return none(MetaRecord)
-  if get_u32(page, CrcCovers) != crc32(page.toOpenArray(0, CrcCovers - 1)):
+  if page.len < int(RECORD_LEN): return none(MetaRecord)
+  if get_u32(page, 0) != META_MAGIC: return none(MetaRecord)
+  if get_u32(page, CRC_COVERS) != crc32(page.to_open_array(0, CRC_COVERS - 1)):
     return none(MetaRecord)
   var rec: MetaRecord
   rec.seq          = get_u32(page, 4)
@@ -109,7 +109,7 @@ proc meta_decode*(page: openArray[uint8]): Option[MetaRecord] =
 
 # --- log scan / append (over the flash_region seam) --------------------------
 
-proc page_is_free(bytes: openArray[uint8]): bool =
+proc page_is_free(bytes: open_array[uint8]): bool =
   ## A page is free (programmable) only if fully erased.
   for b in bytes:
     if b != 0xFF'u8: return false
@@ -121,11 +121,11 @@ proc meta_scan*(): Option[MetaRecord] =
   result = none(MetaRecord)
   var best_seq: uint32 = 0'u32
   var page: array[256, uint8]
-  for idx in 0 ..< int(RecordsPerMeta):
-    region_read(MetaOffset + uint32(idx) * RecordLen, page)
+  for idx in 0 ..< int(RECORDS_PER_META):
+    region_read(META_OFFSET + uint32(idx) * RECORD_LEN, page)
     let rec = meta_decode(page)
-    if rec.isSome:
-      if result.isNone or rec.get.seq >= best_seq:
+    if rec.is_some:
+      if result.is_none or rec.get.seq >= best_seq:
         result = rec
         best_seq = rec.get.seq
 
@@ -134,19 +134,19 @@ proc meta_append*(rec: MetaRecord) =
   ## free page. If the sector is full, erase it and write `rec` at page 0.
   let page = meta_encode(rec)
   var buf: array[256, uint8]
-  for idx in 0 ..< int(RecordsPerMeta):
-    region_read(MetaOffset + uint32(idx) * RecordLen, buf)
+  for idx in 0 ..< int(RECORDS_PER_META):
+    region_read(META_OFFSET + uint32(idx) * RECORD_LEN, buf)
     if page_is_free(buf):
-      region_program(MetaOffset + uint32(idx) * RecordLen, page)
+      region_program(META_OFFSET + uint32(idx) * RECORD_LEN, page)
       return
   # sector full: erase and carry the record forward to page 0
-  region_erase(MetaOffset, MetaLen)
-  region_program(MetaOffset, page)
+  region_erase(META_OFFSET, META_LEN)
+  region_program(META_OFFSET, page)
 
 proc meta_next*(prev: Option[MetaRecord]): MetaRecord =
   ## The record that follows `prev` (its seq + 1, the rest as it was): change
   ## what's changing, then `meta_append` it.
-  if prev.isSome:
+  if prev.is_some:
     result = prev.get
     result.seq = prev.get.seq + 1'u32
   else:

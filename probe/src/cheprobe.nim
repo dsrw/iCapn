@@ -34,7 +34,7 @@ proc gpio_disable_pulls(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h"
 
 const BL = 8'u  ## backlight enable = GP8 (active-high), used as the indicator
 
-proc asInput(pin: cuint) =
+proc as_input(pin: cuint) =
   ## float the pin (matches power-on default = charging off baseline)
   gpio_init(pin)
   gpio_set_dir(pin, false)
@@ -45,9 +45,9 @@ proc drive(pin: cuint, high: bool) =
   gpio_set_dir(pin, true)
   gpio_put(pin, high)
 
-proc setPin(pin: cuint, s: int) =
+proc set_pin(pin: cuint, s: int) =
   ## s: -1 = input/float, 0 = drive low, 1 = drive high
-  if s < 0: asInput(pin)
+  if s < 0: as_input(pin)
   else: drive(pin, s == 1)
 
 proc announce(n: int) =
@@ -70,27 +70,27 @@ proc main() =
   printf("\n=== iCap'n charge-enable probe: GP21/GP22 ===\n")
   printf("legend: 1=GP21 HIGH  2=GP21 LOW  3=GP22 HIGH  4=GP22 LOW  5=both float\n")
   # (flash count, GP21 state, GP22 state);  state: -1 float / 0 low / 1 high
-  const states = [
+  const STATES = [
     (1, 1, -1),    # GP21 HIGH
     (2, 0, -1),    # GP21 LOW
     (3, -1, 1),    # GP22 HIGH
     (4, -1, 0),    # GP22 LOW
     (5, -1, -1),   # baseline: both float (expect ~0)
   ]
-  asInput(21'u)
-  asInput(22'u)
-  var gS = 0   # global elapsed seconds (approx; heartbeat for log correlation)
+  as_input(21'u)
+  as_input(22'u)
+  var gs = 0   # global elapsed seconds (approx; heartbeat for log correlation)
   while true:
-    for (cnt, s21, s22) in states:
+    for (cnt, s21, s22) in STATES:
       announce(cnt)
-      setPin(21'u, s21)
-      setPin(22'u, s22)
+      set_pin(21'u, s21)
+      set_pin(22'u, s22)
       printf(">>> STATE %d  (%d flashes)  GP21=%s GP22=%s  -- read meter --\n",
              cint(cnt), cint(cnt), lvl(s21), lvl(s22))
       for _ in 0 ..< 10:
         printf("    t=%ds  state=%d  GP21=%s GP22=%s\n",
-               cint(gS), cint(cnt), lvl(s21), lvl(s22))
+               cint(gs), cint(cnt), lvl(s21), lvl(s22))
         sleep_ms(1000)
-        inc gS
+        inc gs
 
 main()

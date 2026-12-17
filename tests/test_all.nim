@@ -21,6 +21,7 @@ include ./test_usb_role # what USB connects to: a computer or gear
 include ./test_learn   # MIDI learn
 include ./test_mirror  # mirror mode
 include ./test_esp32   # the ESP32-S3 port: its boards, BLE MIDI
+include ./test_style   # the naming convention (CLAUDE.md, "Code style")
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":
@@ -142,11 +143,11 @@ suite "engine: switches -> MIDI + feedback (M2)":
     eng.config.switches[0].feedback_mode = FB_AUTO
     eng.switch_edge(0, true)
     check eng.sw[0].is_on
-    check eng.sw[0].led == LedLit
+    check eng.sw[0].led == LED_LIT
     check eng.shade_of(0) == eng.config.switches[0].lit_shade
     eng.switch_edge(0, true)
     check not eng.sw[0].is_on
-    check eng.sw[0].led == LedUnlit
+    check eng.sw[0].led == LED_UNLIT
     # unlit: its colour at the rig's unlit brightness
     check eng.shade_of(0) == shade(eng.config.switches[0].color, eng.config.system.unlit_level)
 
@@ -162,7 +163,7 @@ suite "engine: switches -> MIDI + feedback (M2)":
     eng.config.switches[0].feedback_mode = FB_MIDI
     eng.on_midi_in(cc(1, 1, 127))
     check eng.sw[0].is_on
-    check eng.sw[0].led == LedLit
+    check eng.sw[0].led == LED_LIT
 
   test "disabled switch sends nothing":
     eng.config.switches[0].send_mode = SEND_DISABLED
@@ -597,7 +598,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     cfg.switches[2].label = "BOTH"
     cfg.switches[3].label = ""         # no label: its number
     ui.bridged = 0b10
-    ui.links[1] = 0b100 or (1'u32 shl LinkEncoder) or 0b1000
+    ui.links[1] = 0b100 or (1'u32 shl LINK_ENCODER) or 0b1000
     ui.open_switch_editor(1)
     check ui.items(cfg)[1].label == "Used by BOTH, Footswitch 4, Encoder"   # by label, else by number
     ui.links[1] = 0                    # only a global MIDI handler
@@ -1122,7 +1123,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
         for k, _ in std_json.pairs(c["pedal"]):
           result.add std_json.get_str(c["kind"]) & " " & k
 
-  proc round_trips(cfg: Config, allowed: openArray[string] = []): bool =
+  proc round_trips(cfg: Config, allowed: open_array[string] = []): bool =
     let ctl = controls_to_json(cfg)
     let sys = std_json.parse_json(system_to_json(cfg.system))
     let doc = document.merge(ctl, nil, sys).doc

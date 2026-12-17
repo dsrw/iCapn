@@ -323,8 +323,8 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_MAKE_STANDARD:
     let slot = case self.edit_kind
       of EK_SWITCH: self.edit_index
-      of EK_ENCODER, EK_PUSH: LinkEncoder
-      of EK_EXP: LinkPedal + self.edit_index
+      of EK_ENCODER, EK_PUSH: LINK_ENCODER
+      of EK_EXP: LINK_PEDAL + self.edit_index
     let deps = link_names(cfg, self.links[slot])
     self.ask_confirm("Make it standard?",
       "Its advanced setup stops for good: only the editor can bring it back." &

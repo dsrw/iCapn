@@ -34,7 +34,7 @@ proc cmd(c: uint8) =
   var b = c
   write(false, addr b, 1)
 
-proc data(d: openArray[uint8]) = write(true, unsafeAddr d[0], d.len)
+proc data(d: open_array[uint8]) = write(true, unsafe_addr d[0], d.len)
 
 proc set_window(x0, y0, x1, y1: int) =
   ## Column/row window, then RAMWR: the panel is ready for a pixel stream.

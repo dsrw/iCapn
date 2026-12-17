@@ -18,13 +18,13 @@ import ../ble_midi
 const
   ADC_FULL = 4095              ## 12-bit ADC1
   LED_REFRESH_MS = 500'u32     ## re-stream unchanged WS2812 pixels this often (noise guard)
-  MidiInBytes = 512            ## USB MIDI in taken a pass (as hal_pico)
-  BleInPackets = 16            ## BLE MIDI packets taken a pass
-  BleOutMax = 96               ## BLE packets waiting at most (a central that stopped
+  MIDI_IN_BYTES = 512          ## USB MIDI in taken a pass (as hal_pico)
+  BLE_IN_PACKETS = 16          ## BLE MIDI packets taken a pass
+  BLE_OUT_MAX = 96             ## BLE packets waiting at most (a central that stopped
                                ## reading: the oldest go, rather than the heap)
-  BleName = "iCap'n MIDI"      ## what the central lists (the editor finds /icap'?n/i)
-  KeyConfig = "config"         ## NVS keys
-  KeyRules = "rules"
+  BLE_NAME = "iCap'n MIDI"     ## what the central lists (the editor finds /icap'?n/i)
+  KEY_CONFIG = "config"        ## NVS keys
+  KEY_RULES = "rules"
 
 type
   MidiParser = object
@@ -77,7 +77,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
     if p.is_known: discard icap_esp_adc_setup(cint(p))
   result.ble_tx = BleMidiTx.init()
   # BLE comes up here, idle: `radio_set` (the Wireless setting) starts it advertising.
-  if board.is_ble: result.ble_up = icap_esp_ble_init(BleName)
+  if board.is_ble: result.ble_up = icap_esp_ble_init(BLE_NAME)
   # USB comes up last, once the role is known (`usb_start`).
 
 proc usb_start*(self: var Hal, gear: bool) =
@@ -120,10 +120,10 @@ proc ble_pump(self: var Hal) =
     if not icap_esp_ble_notify(unsafe_addr p[0], uint32(p.len)): break
     inc sent
   if sent > 0: self.ble_tx.packets.delete(0 ..< sent)
-  if self.ble_tx.packets.len > BleOutMax:
-    self.ble_tx.packets.delete(0 ..< self.ble_tx.packets.len - BleOutMax)
+  if self.ble_tx.packets.len > BLE_OUT_MAX:
+    self.ble_tx.packets.delete(0 ..< self.ble_tx.packets.len - BLE_OUT_MAX)
 
-proc ble_send(self: var Hal, bytes: openArray[uint8]) =
+proc ble_send(self: var Hal, bytes: open_array[uint8]) =
   if not (self.ble_up and self.ble_on and icap_esp_ble_ready()): return
   self.ble_tx.set_payload(icap_esp_ble_payload())
   self.ble_tx.add(bytes, self.ticks_ms)
@@ -188,7 +188,7 @@ proc usb_powered*(self: Hal): bool = icap_esp_usb_powered()
 
 # --- MIDI out --------------------------------------------------------------
 
-proc usb_write_all(self: var Hal, bytes: openArray[uint8]) =
+proc usb_write_all(self: var Hal, bytes: open_array[uint8]) =
   ## Everything, pumping the stack while its FIFO's full (up to 100 ms: a
   ## computer that stopped reading isn't waited on forever).
   if bytes.len == 0 or not icap_esp_usb_ready(): return
@@ -209,7 +209,7 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
     if self.board.is_ble: self.ble_send(bytes)
   of PORT_DIN: discard          # no DIN on these boards yet
 
-proc midi_try_send*(self: var Hal, bytes: openArray[uint8], port: MidiPort): bool =
+proc midi_try_send*(self: var Hal, bytes: open_array[uint8], port: MidiPort): bool =
   ## A whole SysEx frame, only if it all goes at once (the mirror's streams,
   ## which must never hold the pedal up). USB only, as on the Pico.
   if port != PORT_USB or not self.usb_up or self.gear or bytes.len == 0: return false
@@ -271,16 +271,16 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
   else: discard
 
 var
-  usb_sysex, air_sysex: SysexAssembler   ## static: MaxFrame each, off the heap
-  midi_in_buf: array[MidiInBytes, uint8]
-  ble_packet: array[BleMidiMaxPayload + 8, uint8]
+  usb_sysex, air_sysex: SysexAssembler   ## static: MAX_FRAME each, off the heap
+  midi_in_buf: array[MIDI_IN_BYTES, uint8]
+  ble_packet: array[BLE_MIDI_MAX_PAYLOAD + 8, uint8]
   ble_bytes: seq[uint8]
 
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   # USB: what's come in (from a computer, or the gear). In gear mode the
   # device's SysEx is its own: no editor talks to the pedal there.
   if self.usb_up:
-    let nu = int(icap_esp_usb_read(addr midi_in_buf[0], uint32(MidiInBytes)))
+    let nu = int(icap_esp_usb_read(addr midi_in_buf[0], uint32(MIDI_IN_BYTES)))
     for i in 0 ..< nu:
       let b = midi_in_buf[i]
       if not self.gear and usb_sysex.feed(b):
@@ -288,7 +288,7 @@ proc midi_poll*(self: var Hal): seq[HalMidiIn] =
       self.feed(self.usb_parser, b, PORT_USB)
   # BLE MIDI (the wireless port): packets back to bytes, then as USB's.
   if self.ble_up:
-    for _ in 0 ..< BleInPackets:
+    for _ in 0 ..< BLE_IN_PACKETS:
       let n = icap_esp_ble_take(addr ble_packet[0], uint32(ble_packet.len))
       if n <= 0: break
       ble_bytes.set_len(0)
@@ -353,20 +353,20 @@ proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
 # NVS keeps each as a blob with its own checksum, and writes a new one before
 # it lets the old go: a write cut short by power loss leaves the old.
 
-const StoreMax = 16 * 1024   ## each, as the Pico's flash regions (less their headers)
+const STORE_MAX = 16 * 1024  ## each, as the Pico's flash regions (less their headers)
 
 proc flash_save*(self: Hal, payload: string) =
-  if payload.len == 0 or payload.len > StoreMax - 12: return
-  discard icap_esp_store_put(KeyConfig, cast[ptr uint8](unsafe_addr payload[0]), uint32(payload.len))
+  if payload.len == 0 or payload.len > STORE_MAX - 12: return
+  discard icap_esp_store_put(KEY_CONFIG, cast[ptr uint8](unsafe_addr payload[0]), uint32(payload.len))
 
 proc flash_load*(self: Hal): string =
-  let n = icap_esp_store_size(KeyConfig)
-  if n <= 0 or n > StoreMax: return ""
+  let n = icap_esp_store_size(KEY_CONFIG)
+  if n <= 0 or n > STORE_MAX: return ""
   result = new_string(n)
-  if not icap_esp_store_get(KeyConfig, cast[ptr uint8](addr result[0]), uint32(n)): return ""
+  if not icap_esp_store_get(KEY_CONFIG, cast[ptr uint8](addr result[0]), uint32(n)): return ""
 
 proc flash_clear*(self: Hal) =
-  discard icap_esp_store_put(KeyConfig, nil, 0)
+  discard icap_esp_store_put(KEY_CONFIG, nil, 0)
 
 var
   rules_ram: seq[uint8]      ## the program, read once from NVS (it runs from RAM)
@@ -376,21 +376,21 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   ## The stored program, or (nil, 0).
   if not rules_read:
     rules_read = true
-    let n = icap_esp_store_size(KeyRules)
-    if n > 0 and n <= StoreMax:
+    let n = icap_esp_store_size(KEY_RULES)
+    if n > 0 and n <= STORE_MAX:
       rules_ram = new_seq[uint8](n)
-      if not icap_esp_store_get(KeyRules, addr rules_ram[0], uint32(n)): rules_ram = @[]
+      if not icap_esp_store_get(KEY_RULES, addr rules_ram[0], uint32(n)): rules_ram = @[]
   if rules_ram.len == 0: return (nil, 0)
   (cast[ptr UncheckedArray[uint8]](rules_ram[0].addr), rules_ram.len)
 
-proc rules_save*(self: Hal, program: openArray[uint8]): bool =
+proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   ## Store a program (empty: remove it). False if it doesn't fit, or NVS refused.
-  if 12 + program.len > StoreMax: return false
+  if 12 + program.len > STORE_MAX: return false
   rules_ram = @[]              # the old one's RAM back first (as hal_pico's sim path)
   rules_read = true
   if program.len == 0:
-    return icap_esp_store_put(KeyRules, nil, 0)
-  if not icap_esp_store_put(KeyRules, unsafe_addr program[0], uint32(program.len)):
+    return icap_esp_store_put(KEY_RULES, nil, 0)
+  if not icap_esp_store_put(KEY_RULES, unsafe_addr program[0], uint32(program.len)):
     rules_read = false         # (NVS still has the old one, if anything: read it again)
     return false
   rules_ram = @program

@@ -16,7 +16,7 @@ const STEP: array[16, int8] = [0'i8, 1, -1, 0, -1, 0, 0, 1, 1, 0, 0, -1, 0, -1, 
   ## Gray-code transition sign, indexed (prev shl 2) or new: +1 CW, -1 CCW, 0
   ## for no change or an invalid (both-bits-changed) sample.
 
-{.push overflowChecks: off, rangeChecks: off, boundChecks: off.}
+{.push overflow_checks: off, range_checks: off, bound_checks: off.}
 
 proc read_ab(): uint8 {.inline.} =
   (if gpio_get(pin_a): 2'u8 else: 0'u8) or (if gpio_get(pin_b): 1'u8 else: 0'u8)
@@ -36,9 +36,9 @@ proc encoder_init*(a, b: cuint) =
   pin_a = a; pin_b = b
   state = read_ab()
   accum = 0
-  const both = GPIO_IRQ_EDGE_RISE or GPIO_IRQ_EDGE_FALL
-  gpio_set_irq_enabled_with_callback(a, both, true, enc_irq)
-  gpio_set_irq_enabled(b, both, true)
+  const BOTH = GPIO_IRQ_EDGE_RISE or GPIO_IRQ_EDGE_FALL
+  gpio_set_irq_enabled_with_callback(a, BOTH, true, enc_irq)
+  gpio_set_irq_enabled(b, BOTH, true)
 
 proc encoder_push_init*(pin: cuint) =
   ## Call after encoder_init (which installs the shared bank callback).

@@ -14,8 +14,8 @@ import std/[json, jsffi, strutils]
 import ../../src/icaptain/rules/[document, player]
 import ../../src/icaptain/models/midi
 
-const SimSwitches = 10
-const SimPedals = 2
+const SIM_SWITCHES = 10
+const SIM_PEDALS = 2
 
 var sim: Player
 var sim_syms: Symbols
@@ -89,13 +89,13 @@ proc js_load(text: cstring): JsObject =
   result = js_compile(text)
   if not result.ok.to(bool): return
   let (bytes, syms) = program_of(parse_json($text))
-  sim = Player.init(Program.init(bytes), SimSwitches, SimPedals)
+  sim = Player.init(Program.init(bytes), SIM_SWITCHES, SIM_PEDALS)
   sim.power_on()                     # a fresh load is the pedal starting
   sim_syms = syms
   sim_loaded = true
 
 proc js_edge(i: int, down: bool, now: float) =
-  if sim_loaded and i in 0 ..< SimSwitches: sim.switch_edge(i, down, int64(now))
+  if sim_loaded and i in 0 ..< SIM_SWITCHES: sim.switch_edge(i, down, int64(now))
 
 proc js_tick(now: float) =
   if sim_loaded: sim.tick(int64(now))
@@ -133,7 +133,7 @@ proc js_take_midi(): JsObject =
 proc js_leds(now: float): JsObject =
   ## Per switch: {color: "#rrggbb" (blink applied), label}.
   var out_leds: seq[JsObject]
-  for i in 0 ..< SimSwitches:
+  for i in 0 ..< SIM_SWITCHES:
     let o = new_js_object()
     if sim_loaded:
       let c = sim.switch_led(i, int64(now))

@@ -21,18 +21,18 @@ const
   PERIOD_US = 1000           ## 1 kHz PWM carrier (flicker-free to the eye)
   STEP_MS = 120              ## dwell per brightness step
 
-proc level(dutyPct: int) =
+proc level(duty_pct: int) =
   ## Drive ~STEP_MS of 1 kHz PWM at the given duty on GP8.
-  let onUs  = (PERIOD_US * dutyPct) div 100
-  let offUs = PERIOD_US - onUs
+  let on_us = (PERIOD_US * duty_pct) div 100
+  let off_us = PERIOD_US - on_us
   let cycles = (STEP_MS * 1000) div PERIOD_US
   for i in 0 ..< cycles:
-    if onUs > 0:
+    if on_us > 0:
       gpio_put(cuint(BLPIN), true)
-      sleep_us(uint64(onUs))
-    if offUs > 0:
+      sleep_us(uint64(on_us))
+    if off_us > 0:
       gpio_put(cuint(BLPIN), false)
-      sleep_us(uint64(offUs))
+      sleep_us(uint64(off_us))
 
 proc main() =
   stdio_init_all()

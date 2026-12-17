@@ -50,11 +50,11 @@ proc timer_write(e: var Emu, offset: uint32, value: uint32) =
     e.schedule_alarm(e.timer_alarms[i].alarm, float64(delta_micros) * 1000)
   of 0x20:
     for i in 0 ..< 4:
-      if (e.raw_write[pe_timer] and (1'u32 shl i)) != 0: e.timer_disarm(i)
+      if (e.raw_write[PE_TIMER] and (1'u32 shl i)) != 0: e.timer_disarm(i)
   of 0x30:
     e.timer_paused = (value and 1) != 0
   of 0x34:
-    e.timer_int_raw = e.timer_int_raw and not e.raw_write[pe_timer]
+    e.timer_int_raw = e.timer_int_raw and not e.raw_write[PE_TIMER]
     e.timer_check_interrupts()
   of 0x38:
     e.timer_int_enable = value and 0xf

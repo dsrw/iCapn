@@ -153,7 +153,7 @@ proc bridged(c: var Compiler, n: JsonNode, where: string): int =
   ## index, after checking it's on the pedal and not one of this tree's own.
   if n == nil or n.kind != JInt: fail(where & ": \"switch\" takes a switch number")
   let k = n.get_int
-  if k < 1 or k > MaxBridged: fail(where & ": switch " & $k & " is out of range (1.." & $MaxBridged & ")")
+  if k < 1 or k > MAX_BRIDGED: fail(where & ": switch " & $k & " is out of range (1.." & $MAX_BRIDGED & ")")
   if k in c.advanced_switches:
     fail(where & ": switch " & $k & " is advanced: use its states instead")
   c.bridge = c.bridge or (1 shl (k - 1))
@@ -454,9 +454,9 @@ proc channel_of(c: Compiler, m: JsonNode): int =
   let ch = m{"channel"}
   let channel = if ch == nil or ch.kind == JNull: c.channel else: ch.get_int
   let output = case m{"output"}.get_str("")
-    of "usb": OutUsb
-    of "din": OutDin
-    else: OutBoth
+    of "usb": OUT_USB
+    of "din": OUT_DIN
+    else: OUT_BOTH
   channel_word(channel, output)
 
 proc scene_expr(c: var Compiler, n: JsonNode, where: string) =
@@ -758,7 +758,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     if ct{"kind"}.get_str == "switch":
       let k = ct{"index"}.get_int(0)
       if k in 1 .. 255: c.advanced_switches.incl k
-  if c.syms.controls.len > MaxControls: fail("more than " & $MaxControls & " controls")
+  if c.syms.controls.len > MAX_CONTROLS: fail("more than " & $MAX_CONTROLS & " controls")
   let nctl = c.syms.controls.len
   let owners = nctl + c.state_decl.len + c.syms.bindings.len   # controls, then hooks
   c.track.nctl = nctl
@@ -1012,7 +1012,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     for a in applies:
       let id = a["id"].get_str
       apply_recs.add [c.intern(id), c.chandler(a{"do"}, "applies/" & id)]
-  var params: seq[array[ParamWords, int]]
+  var params: seq[array[PARAM_WORDS, int]]
   for ci, ct in tree["controls"].elems:
     c.track.owner = ci
     let id = ct["id"].get_str
@@ -1107,7 +1107,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       for s in c.track.writes[x]:
         if s in c.track.reads[o]: hit = true
       if hit: deps = deps or (1 shl o)
-    let r = x * ControlWords
+    let r = x * CONTROL_WORDS
     control_recs[r + 11] = deps and 0xFFFF
     control_recs[r + 12] = (deps shr 16) and 0xFFFF
     control_recs[r + 13] = c.track.uses[x]
@@ -1115,7 +1115,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   for p in params: param_recs.add p
 
   # --- assemble ---
-  var off = HeaderWords
+  var off = HEADER_WORDS
   proc place(recs: seq[int]): int =
     result = off
     off += recs.len
@@ -1134,17 +1134,17 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   let code_off = place(c.code)
   let strings_off = off
   # list indices -> word offsets
-  for g in 0 ..< group_recs.len div GroupWords:
+  for g in 0 ..< group_recs.len div GROUP_WORDS:
     for f in [1, 2]:   # members, scenes
-      if group_recs[g * GroupWords + f] >= 0: group_recs[g * GroupWords + f] += lists_off
-  for sc in 0 ..< scene_recs.len div SceneWords:
+      if group_recs[g * GROUP_WORDS + f] >= 0: group_recs[g * GROUP_WORDS + f] += lists_off
+  for sc in 0 ..< scene_recs.len div SCENE_WORDS:
     for f in [0, 2]:   # picks, effects
-      if scene_recs[sc * SceneWords + f] >= 0: scene_recs[sc * SceneWords + f] += lists_off
-  for sn in 0 ..< snap_recs.len div SnapshotWords:
-    snap_recs[sn * SnapshotWords] += lists_off
+      if scene_recs[sc * SCENE_WORDS + f] >= 0: scene_recs[sc * SCENE_WORDS + f] += lists_off
+  for sn in 0 ..< snap_recs.len div SNAPSHOT_WORDS:
+    snap_recs[sn * SNAPSHOT_WORDS] += lists_off
   for k in 0 ..< chosen_recs.len div 2: chosen_recs[2 * k + 1] += lists_off
 
-  var words = new_seq[int](HeaderWords)
+  var words = new_seq[int](HEADER_WORDS)
   words.add state_recs; words.add binding_recs; words.add group_recs
   words.add scene_recs; words.add snap_recs; words.add control_recs
   words.add inbound_recs; words.add param_recs
@@ -1161,15 +1161,15 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       words.add lo or (hi shl 8)
       k += 2
   if words.len > 32767: fail("program too large")
-  words[H_MAGIC] = Magic
-  words[H_VERSION] = FormatVersion
+  words[H_MAGIC] = MAGIC
+  words[H_VERSION] = FORMAT_VERSION
   words[H_WORDS] = words.len
   words[H_CHOSEN] = chosen_off
   words[H_STATES] = c.state_decl.len; words[H_STATES_OFF] = states_off
   words[H_BINDINGS] = c.syms.bindings.len; words[H_BINDINGS_OFF] = bindings_off
   words[H_GROUPS] = c.group_decl.len; words[H_GROUPS_OFF] = groups_off
-  words[H_SCENES] = scene_recs.len div SceneWords; words[H_SCENES_OFF] = scenes_off
-  words[H_SNAPSHOTS] = snap_recs.len div SnapshotWords; words[H_SNAPSHOTS_OFF] = snaps_off
+  words[H_SCENES] = scene_recs.len div SCENE_WORDS; words[H_SCENES_OFF] = scenes_off
+  words[H_SNAPSHOTS] = snap_recs.len div SNAPSHOT_WORDS; words[H_SNAPSHOTS_OFF] = snaps_off
   words[H_TIMERS] = c.syms.timers.len
   words[H_CONTROLS] = c.syms.controls.len; words[H_CONTROLS_OFF] = controls_off
   words[H_INBOUND] = inbound.len; words[H_INBOUND_OFF] = inbound_off

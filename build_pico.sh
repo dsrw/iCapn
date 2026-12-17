@@ -120,7 +120,7 @@ EOF
 # What the image is built from, hashed: the Nim-generated C, our C sources and
 # the build files. The same source builds the same id; the editor compares the
 # id a pedal reports (INFO) with the firmware it carries (csource/icap_build.c).
-VERSION="$(grep -o 'FirmwareVersion\* = \[[^]]*\]' src/icaptain/core.nim | sed "s/'u8//g" | grep -o '[0-9][0-9]*' | tr '\n' ' ')"
+VERSION="$(grep -o 'FIRMWARE_VERSION\* = \[[^]]*\]' src/icaptain/core.nim | sed "s/'u8//g" | grep -o '[0-9][0-9]*' | tr '\n' ' ')"
 read -r V_MAJOR V_MINOR V_PATCH _ <<<"$VERSION 0 0 0"
 BUILD_ID="$( { ls "$NIMCACHE"/*.c | LC_ALL=C sort | xargs cat
                cat csource/*.c csource/*.h csource/*.pio csource/CMakeLists.txt vendor/lv_conf.h

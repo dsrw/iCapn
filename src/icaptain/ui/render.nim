@@ -17,7 +17,7 @@ import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
-from ../rules/knob_edit import EditBlinkMs, fit_name, knob_rgb, knob_screen_level
+from ../rules/knob_edit import EDIT_BLINK_MS, fit_name, knob_rgb, knob_screen_level
 when defined(use_lvgl):
   when defined(sim_host): import ../hal/host/display   # the simulator's host build
   else: import ../hal/pico/display
@@ -25,12 +25,12 @@ when defined(use_lvgl):
 const
   W = 240'i16
   H = 240'i16
-  HeaderGrey = Color(r: 0x1c, g: 0x22, b: 0x30)   # one status/header grey, every screen
-  Ink        = Color(r: 0xe7, g: 0xea, b: 0xf1)
+  HEADER_GREY = Color(r: 0x1c, g: 0x22, b: 0x30)  # one status/header grey, every screen
+  INK        = Color(r: 0xe7, g: 0xea, b: 0xf1)
 
 # --- small helpers ---------------------------------------------------------
 
-const HeaderH = 26'i16
+const HEADER_H = 26'i16
 
 proc screen_title*(ui: Ui, cfg: Config): string =
   case ui.screen
@@ -61,7 +61,7 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_GEAR: "Gear preset"
   of SC_LEARN_GEAR, SC_LEARN: "MIDI Teach"
 
-const LogChanX = 104'i16
+const LOG_CHAN_X = 104'i16
   ## Channel column offset from the log's left edge: just past the widest
   ## message ("< CC104=104" is ~90 px); the timestamp column starts ~187 px in.
 
@@ -137,9 +137,9 @@ var last_tick_ms: uint32
 proc draw_brightness_popup(ui: Ui, eng: Engine, scr: LvObj) =
   ## Transient centered "Brightness: N%" readout shown while the encoder adjusts
   ## brightness (composited on top, like the hold ring).
-  const w = 160'i16
-  const h = 46'i16
-  discard make_panel(scr, (W - w) div 2, (H - h) div 2, w, h, Color(r: 0x2a, g: 0x32, b: 0x44))
+  const POPUP_W = 160'i16
+  const POPUP_H = 46'i16
+  discard make_panel(scr, (W - POPUP_W) div 2, (H - POPUP_H) div 2, POPUP_W, POPUP_H, Color(r: 0x2a, g: 0x32, b: 0x44))
   let lbl = lv_label_create(scr)
   lv_label_set_text(lbl, ("Brightness: " & $eng.config.system.brightness & "%").cstring)
   lv_obj_align(lbl, LV_ALIGN_CENTER, 0, 0)
@@ -151,20 +151,20 @@ proc draw_brightness_popup(ui: Ui, eng: Engine, scr: LvObj) =
 # use the immediate `lv_obj_clean` + rebuild path below. See [[icaptain-binding-layers]].
 
 const
-  AccentC = Color(r: 0x2f, g: 0x81, b: 0xff)
-  InkC    = Color(r: 0xe7, g: 0xea, b: 0xf1)
-  DimC    = Color(r: 0x63, g: 0x6d, b: 0x82)
-  MutedC  = Color(r: 0x8b, g: 0x93, b: 0xa7)
-  WhiteC  = Color(r: 0xff, g: 0xff, b: 0xff)
-  SepC    = Color(r: 0x26, g: 0x2c, b: 0x3a)
-  GreenC  = Color(r: 0x1f, g: 0x9d, b: 0x57)   # switch "on" fill / battery good
-  BatRed  = Color(r: 0xd6, g: 0x45, b: 0x3d)
-  BatAmber = Color(r: 0xe4, g: 0xa0, b: 0x08)
-  BtnBorderC = Color(r: 0x3a, g: 0x42, b: 0x54)   # unselected confirm button edge
-  PadCellC = Color(r: 0x22, g: 0x22, b: 0x22)
-  WideC    = Color(r: 0x2a, g: 0x32, b: 0x44)      # keyboard BKSP/DONE base
-  BoltAmber = Color(r: 0xff, g: 0xd4, b: 0x00)
-  WarnC    = Color(r: 0xff, g: 0x2a, b: 0x2a)      # the "connect the editor" hint
+  ACCENT_C = Color(r: 0x2f, g: 0x81, b: 0xff)
+  INK_C   = Color(r: 0xe7, g: 0xea, b: 0xf1)
+  DIM_C   = Color(r: 0x63, g: 0x6d, b: 0x82)
+  MUTED_C = Color(r: 0x8b, g: 0x93, b: 0xa7)
+  WHITE_C = Color(r: 0xff, g: 0xff, b: 0xff)
+  SEP_C   = Color(r: 0x26, g: 0x2c, b: 0x3a)
+  GREEN_C = Color(r: 0x1f, g: 0x9d, b: 0x57)   # switch "on" fill / battery good
+  BAT_RED = Color(r: 0xd6, g: 0x45, b: 0x3d)
+  BAT_AMBER = Color(r: 0xe4, g: 0xa0, b: 0x08)
+  BTN_BORDER_C = Color(r: 0x3a, g: 0x42, b: 0x54) # unselected confirm button edge
+  PAD_CELL_C = Color(r: 0x22, g: 0x22, b: 0x22)
+  WIDE_C   = Color(r: 0x2a, g: 0x32, b: 0x44)      # keyboard BKSP/DONE base
+  BOLT_AMBER = Color(r: 0xff, g: 0xd4, b: 0x00)
+  WARN_C   = Color(r: 0xff, g: 0x2a, b: 0x2a)      # the "connect the editor" hint
 
 type
   ListRow = object
@@ -190,7 +190,7 @@ type
     cell, fill, nub, bolt: Widget
 
   Header = object
-    ## The grey title bar every screen shares: full width, HeaderH tall, rounded
+    ## The grey title bar every screen shares: full width, HEADER_H tall, rounded
     ## top corners, a bold title on the left (ellipsized before the battery) and
     ## the battery meter on the right (Display > Battery meter). Built by each
     ## screen's builder (first, so overlays draw above it) and updated once per
@@ -202,9 +202,9 @@ type
     bat: Battery
 
 const
-  BatX = W - 34      ## battery meter position in the title bar
-  BatY = 7'i16
-  UsbMarkX = BatX - 22   ## the USB host mark, left of the battery
+  BAT_X = W - 34     ## battery meter position in the title bar
+  BAT_Y = 7'i16
+  USB_MARK_X = BAT_X - 22 ## the USB host mark, left of the battery
 
 var g_header: Header
 
@@ -213,14 +213,14 @@ proc build_battery(b: var Battery, root: Widget, x, y: int16) =
   ## terminal nub + charging bolt.
   b.cell = mk_obj(root)
   b.cell.pos(x, y); b.cell.size(24, 12); b.cell.radius(2)
-  b.cell.border(MutedC, 1); b.cell.bg(HeaderGrey); b.cell.no_scroll()
+  b.cell.border(MUTED_C, 1); b.cell.bg(HEADER_GREY); b.cell.no_scroll()
   b.fill = mk_obj(b.cell)
   b.fill.size(0, 6); b.fill.align(LV_ALIGN_LEFT_MID, 2, 0)
   b.fill.radius(1); b.fill.no_scroll()
   b.nub = mk_obj(root)
-  b.nub.pos(x + 24, y + 3); b.nub.size(2, 5); b.nub.bg(MutedC); b.nub.no_scroll()
+  b.nub.pos(x + 24, y + 3); b.nub.size(2, 5); b.nub.bg(MUTED_C); b.nub.no_scroll()
   b.bolt = mk_label(b.cell)
-  b.bolt.symbol(2); b.bolt.text_color(BoltAmber); b.bolt.align(LV_ALIGN_CENTER, 0, 0)
+  b.bolt.symbol(2); b.bolt.text_color(BOLT_AMBER); b.bolt.align(LV_ALIGN_CENTER, 0, 0)
   b.bolt.hidden(true)
 
 proc update_battery(b: var Battery, pct: int, on_usb, present, charging: bool) =
@@ -232,30 +232,30 @@ proc update_battery(b: var Battery, pct: int, on_usb, present, charging: bool) =
   let charging_now = on_usb and present and charging
   if on_usb and not charging_now:
     b.fill.size(18, 6)
-    b.fill.bg(MutedC)
+    b.fill.bg(MUTED_C)
     b.bolt.hidden(true)
     return
   let w = clamp(pct, 0, 100)
   b.fill.size(int16((18 * w) div 100), 6)
-  b.fill.bg(if w < 20: BatRed elif w < 50: BatAmber else: GreenC)
+  b.fill.bg(if w < 20: BAT_RED elif w < 50: BAT_AMBER else: GREEN_C)
   b.bolt.hidden(not charging_now)
 
 proc build_header(h: var Header, root: Widget) =
   h = Header()
-  const HdrR = 8'i16
+  const HDR_R = 8'i16
   h.top = mk_obj(root)
-  h.top.pos(0, 0); h.top.size(W, HeaderH); h.top.radius(HdrR)
-  h.top.bg(HeaderGrey); h.top.no_scroll()
+  h.top.pos(0, 0); h.top.size(W, HEADER_H); h.top.radius(HDR_R)
+  h.top.bg(HEADER_GREY); h.top.no_scroll()
   h.bot = mk_obj(root)
-  h.bot.pos(0, HdrR); h.bot.size(W, HeaderH - HdrR); h.bot.radius(0)
-  h.bot.bg(HeaderGrey); h.bot.no_scroll()
+  h.bot.pos(0, HDR_R); h.bot.size(W, HEADER_H - HDR_R); h.bot.radius(0)
+  h.bot.bg(HEADER_GREY); h.bot.no_scroll()
   h.title = mk_label(root)
   h.title.font(14, bold = true); h.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
-  h.title.text_color(InkC)
-  h.title.ellipsize(BatX - 8 - 6)
-  build_battery(h.bat, root, BatX, BatY)
+  h.title.text_color(INK_C)
+  h.title.ellipsize(BAT_X - 8 - 6)
+  build_battery(h.bat, root, BAT_X, BAT_Y)
   h.usb = mk_label(root)
-  h.usb.symbol(3); h.usb.text_color(DimC); h.usb.pos(UsbMarkX, 3)
+  h.usb.symbol(3); h.usb.text_color(DIM_C); h.usb.pos(USB_MARK_X, 3)
   h.usb.hidden(true)
   h.built = true
 
@@ -268,9 +268,9 @@ proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_h
   h.title.text(title)
   if h.usb_room != usb_host:
     h.usb_room = usb_host
-    h.title.ellipsize(if usb_host: UsbMarkX - 8 - 6 else: BatX - 8 - 6)
+    h.title.ellipsize(if usb_host: USB_MARK_X - 8 - 6 else: BAT_X - 8 - 6)
   h.usb.hidden(not usb_host)
-  h.usb.text_color(if gear_ready: InkC else: DimC)
+  h.usb.text_color(if gear_ready: INK_C else: DIM_C)
   let s = eng.config.system
   h.bat.cell.hidden(not s.show_battery)
   h.bat.nub.hidden(not s.show_battery)
@@ -292,12 +292,12 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   var list_top = 26'i16
   v.has_preview = ui.screen == SC_COLOR_DETAIL
   if v.has_preview:
-    const pw = 120'i16
-    const ph = 34'i16
+    const PW = 120'i16
+    const PH = 34'i16
     v.preview = mk_obj(root)
-    v.preview.pos((W - pw) div 2, 30); v.preview.size(pw, ph)
+    v.preview.pos((W - PW) div 2, 30); v.preview.size(PW, PH)
     v.preview.radius(5); v.preview.no_scroll()
-    list_top = 30'i16 + ph + 6'i16
+    list_top = 30'i16 + PH + 6'i16
 
   v.cont = mk_obj(root)
   v.cont.pos(0, list_top); v.cont.size(W, H - list_top - 22)
@@ -319,7 +319,7 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
       r.r_toggle = true
       r.right = mk_switch(r.box)
       r.right.size(32, 16); r.right.align(LV_ALIGN_RIGHT_MID, -8, 0); r.right.no_scroll()
-      r.right.switch_on_color(GreenC)
+      r.right.switch_on_color(GREEN_C)
     of II_VALUE:
       r.r_value = true
       r.right = mk_label(r.box)
@@ -340,7 +340,7 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
       r.has_sep = true
       r.sep = mk_obj(v.cont)
       r.sep.pos(8, int16(i * RH + RH - 1)); r.sep.size(W - 16, 1)
-      r.sep.bg(SepC); r.sep.no_scroll()
+      r.sep.bg(SEP_C); r.sep.no_scroll()
       if it.value.len > 0:
         r.has_note_val = true
         r.right = mk_label(r.box); r.right.align(LV_ALIGN_RIGHT_MID, -8, 0)
@@ -348,7 +348,7 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
 
   v.hint = mk_label(root)
   v.hint.text("Hold to go back"); v.hint.align(LV_ALIGN_BOTTOM_MID, 0, -2)
-  v.hint.text_color(DimC)
+  v.hint.text_color(DIM_C)
   v.n_rows = its.len
   v.last_sel = -1
 
@@ -360,8 +360,8 @@ proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   ## Set every state-dependent property; change-detecting setters make unchanged
   ## rows cost nothing, so a moved selection reflushes only the two rows involved.
   v.hint.text(if ui.locked: "Shown by the editor"
-               elif ui.rules_broken: BrokenHint else: "Hold to go back")
-  v.hint.text_color(if ui.rules_broken and not ui.locked: WarnC else: DimC)
+               elif ui.rules_broken: BROKEN_HINT else: "Hold to go back")
+  v.hint.text_color(if ui.rules_broken and not ui.locked: WARN_C else: DIM_C)
   if v.has_preview:
     let sc = eng.config.palette.swatch_color(ui.color_detail_index)
     let se = eng.config.palette.swatch_edge(ui.color_detail_index)
@@ -369,23 +369,23 @@ proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
   for i in 0 ..< v.rows.len:
     let it = its[i]
     let sel = (i == ui.sel) and not v.rows[i].is_note
-    v.rows[i].box.fill(AccentC, sel)
+    v.rows[i].box.fill(ACCENT_C, sel)
     v.rows[i].label.text(it.label)
-    v.rows[i].label.text_color(if sel: WhiteC elif v.rows[i].is_note: DimC else: InkC)
+    v.rows[i].label.text_color(if sel: WHITE_C elif v.rows[i].is_note: DIM_C else: INK_C)
     if v.rows[i].r_toggle:
       v.rows[i].right.switch_state(it.toggle_on)
     elif v.rows[i].r_value:
       let editing = sel and ui.editing and it.editable
       v.rows[i].right.text(if editing: "< " & it.value & " >" else: it.value)
-      v.rows[i].right.text_color(if sel: WhiteC else: MutedC)
+      v.rows[i].right.text_color(if sel: WHITE_C else: MUTED_C)
       v.rows[i].right.font(if editing: 18 else: 14, bold = editing)
     elif v.rows[i].r_color:
       v.rows[i].right.bg(eng.config.palette.swatch_color(it.color_index))
       v.rows[i].right.border(eng.config.palette.swatch_edge(it.color_index), 2)
     elif v.rows[i].has_note_val:
-      v.rows[i].right.text(it.value); v.rows[i].right.text_color(DimC)
+      v.rows[i].right.text(it.value); v.rows[i].right.text_color(DIM_C)
     if v.rows[i].has_chev:
-      v.rows[i].chev.text_color(if sel: WhiteC else: MutedC)
+      v.rows[i].chev.text_color(if sel: WHITE_C else: MUTED_C)
   if ui.sel != v.last_sel:
     v.last_sel = ui.sel
     if ui.sel >= 0 and ui.sel < v.rows.len and not v.rows[ui.sel].is_note:
@@ -412,7 +412,7 @@ proc build_overlay(v: var OverlayView, icon: int) =
     v.knob_ring.hold_ring_style(); v.knob_ring.hidden(true)
     v.knob_icon = mk_img(v.knob_ring)
     v.knob_icon.image(knob_icon())
-    v.knob_icon.image_color(InkC)
+    v.knob_icon.image_color(INK_C)
     v.knob_icon.align(LV_ALIGN_CENTER, 0, 0)
     v.has_knob_ring = true
 
@@ -421,7 +421,7 @@ proc build_overlay(v: var OverlayView, icon: int) =
   v.popup.bg(Color(r: 0x2a, g: 0x32, b: 0x44)); v.popup.radius(4)
   v.popup.no_scroll(); v.popup.hidden(true)
   v.popup_label = mk_label(v.popup)
-  v.popup_label.align(LV_ALIGN_CENTER, 0, 0); v.popup_label.text_color(WhiteC)
+  v.popup_label.align(LV_ALIGN_CENTER, 0, 0); v.popup_label.text_color(WHITE_C)
   v.popup_label.center_lines()
 
 proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
@@ -434,7 +434,7 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
     v.knob_ring.hidden(not shown)
     if shown:
       v.knob_ring.arc_value(ui.knob_hold_pct)
-      v.knob_ring.arc_color(if ui.knob_hold_look < 0: AccentC
+      v.knob_ring.arc_color(if ui.knob_hold_look < 0: ACCENT_C
                             else: screen_of(rgb_color(look_rgb(ui.knob_hold_look)), 100))
   let popup_visible = eng.ticks_ms < ui.brightness_popup_until
   let notice_visible = not popup_visible and ui.notice_shown(eng.ticks_ms)
@@ -475,7 +475,7 @@ type
     edit_box, edit_gear, edit_name, edit_value, edit_track, edit_fill, edit_hint: Widget
 
 const
-  BandH = 34'i16      ## the status band: its 28 px font and a margin (`nav.log_rows`)
+  BAND_H = 34'i16     ## the status band: its 28 px font and a margin (`nav.log_rows`)
 
 proc cell_label(label: string, i: int, eng: Engine): string =
   ## What a switch's cell says: its label, cut to what the board fits, or
@@ -486,9 +486,9 @@ proc cell_label(label: string, i: int, eng: Engine): string =
   else: label
 
 const
-  BigPx = 28   ## the large status's font (a rig's name at rest; other screens' big text)
-  StatusFonts = [(px: 40, line: 42), (px: 28, line: 28)]  ## the large status: bold, the largest that fits
-  StatusMaxLines = 3
+  BIG_PX = 28  ## the large status's font (a rig's name at rest; other screens' big text)
+  STATUS_FONTS = [(px: 40, line: 42), (px: 28, line: 28)] ## the large status: bold, the largest that fits
+  STATUS_MAX_LINES = 3
 
 proc one_line(status: string): string =
   ## The status on one line: the page and the groups joined by " / ".
@@ -517,32 +517,32 @@ proc status_lines*(status: string, width: int, measure: proc (s: string): int): 
 
 proc fit_status*(status: string, width, height: int,
                  measure: proc (s: string, px: int): int): tuple[text: string, px: int] =
-  ## The large status in the largest of `StatusFonts` that fits the room in at
+  ## The large status in the largest of `STATUS_FONTS` that fits the room in at
   ## most three lines (a line too wide for the room wraps, and counts as more);
   ## the smallest when none does.
-  for f in StatusFonts:
+  for f in STATUS_FONTS:
     let px = f.px
     let text = status_lines(status, width, proc (s: string): int = measure(s, px))
     var lines = 0
     for line in text.split('\n'):
       lines += max(1, (measure(line, px) + width - 1) div width)
     result = (text, px)
-    if lines <= StatusMaxLines and lines * f.line <= height: return
+    if lines <= STATUS_MAX_LINES and lines * f.line <= height: return
 
 proc build_band(v: var MainView, root: Widget, y, h: int16) =
   v.band = mk_obj(root)
   v.band.pos(2, y); v.band.size(W - 4, h); v.band.radius(4)
-  v.band.bg(HeaderGrey); v.band.no_scroll()
+  v.band.bg(HEADER_GREY); v.band.no_scroll()
   v.band_label = mk_label(v.band)
   v.band_label.ellipsize(W - 16)
   v.band_label.center_text(W - 16)
   v.band_label.align(LV_ALIGN_CENTER, 0, 0)
-  v.band_label.text_color(InkC)
+  v.band_label.text_color(INK_C)
   v.has_band = true
 
 const
-  EditTop = HeaderH + 32        ## the knob-editing panel: between the switch rows
-  EditH = H - 30 - EditTop
+  EDIT_TOP = HEADER_H + 32      ## the knob-editing panel: between the switch rows
+  EDIT_H = H - 30 - EDIT_TOP
 
 proc cell_width(n_sw, i: int): int16 =
   let n_top = min(5, n_sw)
@@ -554,7 +554,7 @@ proc build_cells(v: var MainView, root: Widget) =
     var c: SwCell
     c.box = mk_obj(root)
     let cw = cell_width(v.n_sw, i)
-    let (cx, cy) = if i < 5: (int16(i) * cw + 1, HeaderH + 2)
+    let (cx, cy) = if i < 5: (int16(i) * cw + 1, HEADER_H + 2)
                    else: (int16(i - 5) * cw + 1, int16(H - 30))
     c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
     c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
@@ -565,27 +565,27 @@ proc build_cells(v: var MainView, root: Widget) =
 proc build_edit(v: var MainView, root: Widget) =
   ## The knob-editing panel, hidden until a switch edits its knobs.
   v.edit_box = mk_obj(root)
-  v.edit_box.pos(0, EditTop); v.edit_box.size(W, EditH); v.edit_box.no_scroll()
+  v.edit_box.pos(0, EDIT_TOP); v.edit_box.size(W, EDIT_H); v.edit_box.no_scroll()
   v.edit_box.bg(Color(r: 0, g: 0, b: 0)); v.edit_box.radius(0)
   v.edit_gear = mk_label(v.edit_box)
-  v.edit_gear.text_color(MutedC)
+  v.edit_gear.text_color(MUTED_C)
   v.edit_gear.align(LV_ALIGN_TOP_MID, 0, 2)
   v.edit_name = mk_label(v.edit_box)
-  v.edit_name.text_color(InkC)
+  v.edit_name.text_color(INK_C)
   v.edit_name.ellipsize(W - 16)
   v.edit_name.center_text(W - 16)
   v.edit_value = mk_label(v.edit_box)
-  v.edit_value.text_color(InkC)
+  v.edit_value.text_color(INK_C)
   v.edit_value.align(LV_ALIGN_TOP_MID, 0, 48)
   v.edit_track = mk_obj(v.edit_box)
   v.edit_track.pos(20, 96); v.edit_track.size(W - 40, 10); v.edit_track.radius(5)
-  v.edit_track.bg(HeaderGrey); v.edit_track.no_scroll()
+  v.edit_track.bg(HEADER_GREY); v.edit_track.no_scroll()
   v.edit_fill = mk_obj(v.edit_track)
   v.edit_fill.pos(0, 0); v.edit_fill.size(0, 10); v.edit_fill.radius(5)
-  v.edit_fill.bg(AccentC); v.edit_fill.no_scroll()
+  v.edit_fill.bg(ACCENT_C); v.edit_fill.no_scroll()
   v.edit_hint = mk_label(v.edit_box)
   v.edit_hint.text("Blinking switch: done")
-  v.edit_hint.text_color(DimC)
+  v.edit_hint.text_color(DIM_C)
   v.edit_hint.align(LV_ALIGN_BOTTOM_MID, 0, -4)
   v.edit_box.hidden(true)
 
@@ -597,26 +597,26 @@ proc build_main(v: var MainView, eng: Engine) =
   v.n_sw = eng.config.switches.len
   v.has_log = s.log_midi != LM_NONE
   v.cells = @[]
-  var top = HeaderH
+  var top = HEADER_H
   var bottom = 24'i16
   build_header(g_header, root)
 
   if s.switches:
     v.build_cells(root)
-    top = HeaderH + 32; bottom = 44'i16
+    top = HEADER_H + 32; bottom = 44'i16
 
   if v.has_log:
     if s.status_band:
-      v.build_band(root, top + 2, BandH)
-      top += BandH + 4
+      v.build_band(root, top + 2, BAND_H)
+      top += BAND_H + 4
     v.log = mk_label(root)
     v.log.pos(6, top + 2); v.log.size(W - 12, H - top - bottom)
     v.chans = mk_label(root)                    # channel column: same rows
-    v.chans.pos(6 + LogChanX, top + 2); v.chans.size(W - 12 - LogChanX, H - top - bottom)
-    v.chans.text_color(DimC)
+    v.chans.pos(6 + LOG_CHAN_X, top + 2); v.chans.size(W - 12 - LOG_CHAN_X, H - top - bottom)
+    v.chans.text_color(DIM_C)
     v.ages = mk_label(root)                     # timestamps: same rows, right-aligned
     v.ages.pos(6, top + 2); v.ages.size(W - 12, H - top - bottom)
-    v.ages.right_text(W - 12); v.ages.text_color(DimC)
+    v.ages.right_text(W - 12); v.ages.text_color(DIM_C)
   if not v.has_band and (not v.has_log or s.status == SS_CHANGES):
     # The large status, between the switch rows: in the log's place, or over
     # the log while something changes (On change).
@@ -624,7 +624,7 @@ proc build_main(v: var MainView, eng: Engine) =
     v.big_box.pos(0, top); v.big_box.size(W, H - top - bottom + 6)   # (+6: all of the log's last line)
     v.big_box.bg(Color(r: 0, g: 0, b: 0)); v.big_box.no_scroll()
     v.big = mk_label(v.big_box)
-    v.big.font(BigPx)
+    v.big.font(BIG_PX)
     v.big.center_text(W - 16)
     v.big.align(LV_ALIGN_CENTER, 0, 0)
     v.big_w = W - 16; v.big_h = H - top - bottom
@@ -633,7 +633,7 @@ proc build_main(v: var MainView, eng: Engine) =
   v.hint = mk_label(root)
   v.hint.text("Hold for setup")
   v.hint.align(LV_ALIGN_BOTTOM_MID, 0, (if s.switches: -32'i16 else: -2'i16))
-  v.hint.text_color(DimC)
+  v.hint.text_color(DIM_C)
   v.build_edit(root)
   if not s.switches:
     # Hidden but for editing knobs, which always shows what the switches do.
@@ -645,7 +645,7 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
   ## the held one blinks its label, the arrows show steady, a knob's switch shows
   ## as much of its name as fits (the selected one lit), the rest are blank.
   template ke: untyped = ui.knob_edit
-  let lit = (eng.ticks_ms div EditBlinkMs) mod 2 == 0
+  let lit = (eng.ticks_ms div EDIT_BLINK_MS) mod 2 == 0
   for i in 0 ..< v.cells.len:
     template c: untyped = v.cells[i]
     c.box.hidden(false)
@@ -654,14 +654,14 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
     case r
     of 1:
       let lab = if eng.sw[i].rgb >= 0: eng.sw[i].label else: eng.config.switches[i].label
-      c.box.bg(if lit: InkC else: HeaderGrey)
+      c.box.bg(if lit: INK_C else: HEADER_GREY)
       c.label.text(if lit: cell_label(lab, i, eng) else: "")
       c.label.text_color(Color(r: 0, g: 0, b: 0))
     of 2, 3:
-      c.box.bg(AccentC)
+      c.box.bg(ACCENT_C)
       c.label.text("")                    # turning down ↺, up ↻
       c.turn.image(turn_arrow(clockwise = r == 3))
-      c.turn.image_color(WhiteC)
+      c.turn.image_color(WHITE_C)
     of 4 .. 6:
       let k = r - 4
       let name = if k < ke.names.len: ke.names[k] else: ""
@@ -670,9 +670,9 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
       # Its knob's colour, as its LED: full when selected, dim otherwise.
       let fill = screen_of(rgb_color(knob_rgb(k)), knob_screen_level(k, ke.sel))
       c.box.bg(fill)
-      c.label.text_color(if fill.dark_ink: WhiteC else: Color(r: 0, g: 0, b: 0))
+      c.label.text_color(if fill.dark_ink: WHITE_C else: Color(r: 0, g: 0, b: 0))
     else:
-      c.box.bg(HeaderGrey)
+      c.box.bg(HEADER_GREY)
       c.label.text("")
 
 proc update_edit_panel(v: var MainView, ui: Ui) =
@@ -726,15 +726,15 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
         let pal = eng.config.palette
         fill = pal.screen_of(eng.shade_of(i))
         label = swc.label
-        if eng.sw[i].led == LedUnlit and pal.valid_index(swc.color):
+        if eng.sw[i].led == LED_UNLIT and pal.valid_index(swc.color):
           ink = pal.screen_of(swc.lit_shade)
           lit_ink = not ink.dark_ink
-      let grey = max(fill.r, max(fill.g, fill.b)) < max(HeaderGrey.r, max(HeaderGrey.g, HeaderGrey.b))
-      v.cells[i].box.bg(if grey: HeaderGrey else: fill)
+      let grey = max(fill.r, max(fill.g, fill.b)) < max(HEADER_GREY.r, max(HEADER_GREY.g, HEADER_GREY.b))
+      v.cells[i].box.bg(if grey: HEADER_GREY else: fill)
       v.cells[i].label.text(cell_label(label, i, eng))
       v.cells[i].label.text_color(
         if lit_ink: ink
-        elif grey or fill.dark_ink: WhiteC
+        elif grey or fill.dark_ink: WHITE_C
         else: Color(r: 0, g: 0, b: 0))
   if v.has_log:
     let (lines, chans, ages) = main_log_text(ui, eng)
@@ -756,12 +756,12 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
                            proc (s: string, px: int): int = text_width(s, px, bold = true))
       v.big.font(fit.px, bold = true)
       v.big.text(fit.text)
-      v.big.text_color(InkC)
+      v.big.text_color(INK_C)
     else:
-      v.big.font(BigPx)
-      v.big.text(s.name); v.big.text_color(MutedC)
-  v.hint.text(if ui.rules_broken: BrokenHint else: main_hint(ui, eng))
-  v.hint.text_color(if ui.rules_broken: WarnC else: DimC)
+      v.big.font(BIG_PX)
+      v.big.text(s.name); v.big.text_color(MUTED_C)
+  v.hint.text(if ui.rules_broken: BROKEN_HINT else: main_hint(ui, eng))
+  v.hint.text_color(if ui.rules_broken: WARN_C else: DIM_C)
 
 proc glow_cb(obj: pointer, v: int32) {.cdecl.} =
   ## Animation step: drive an object's glow (shadow) width.
@@ -774,12 +774,12 @@ proc stomp_icon(root: Widget, cx, cy, d: int16) =
   var disc = mk_obj(root)
   disc.size(d, d); disc.pos(cx - d div 2, cy - d div 2); disc.no_scroll()
   disc.radius(LV_RADIUS_CIRCLE); disc.bg(Color(r: 0x12, g: 0x18, b: 0x24))
-  disc.border(AccentC, 3)
-  lv_obj_set_style_shadow_color(disc.obj, lv_color_make(AccentC.r, AccentC.g, AccentC.b), LV_PART_MAIN)
+  disc.border(ACCENT_C, 3)
+  lv_obj_set_style_shadow_color(disc.obj, lv_color_make(ACCENT_C.r, ACCENT_C.g, ACCENT_C.b), LV_PART_MAIN)
   lv_obj_set_style_shadow_opa(disc.obj, LV_OPA_40, LV_PART_MAIN)
   var dot = mk_obj(disc)
   dot.size(d div 3, d div 3); dot.align(LV_ALIGN_CENTER, 0, 0); dot.no_scroll()
-  dot.radius(LV_RADIUS_CIRCLE); dot.bg(AccentC)
+  dot.radius(LV_RADIUS_CIRCLE); dot.bg(ACCENT_C)
   var a: LvAnim
   lv_anim_init(addr a)
   lv_anim_set_var(addr a, pointer(disc.obj))
@@ -806,13 +806,13 @@ proc build_controls(enc_sends_midi: bool) =
     if enc_sends_midi: "Press a switch, move a pedal,\nor turn/press the encoder\nto set it up."
     else: "Press a switch, move a pedal,\nor press the encoder\nto set it up.")
   big.center_text(W - 24)
-  big.align(LV_ALIGN_TOP_MID, 0, 138); big.text_color(InkC)
+  big.align(LV_ALIGN_TOP_MID, 0, 138); big.text_color(INK_C)
   var dh = mk_label(root)
   dh.text("Double-click: all controls")
-  dh.align(LV_ALIGN_BOTTOM_MID, 0, -20); dh.text_color(MutedC)
+  dh.align(LV_ALIGN_BOTTOM_MID, 0, -20); dh.text_color(MUTED_C)
   var bh = mk_label(root)
   bh.text("Hold to go back")
-  bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DimC)
+  bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DIM_C)
 
 proc build_probe() =
   ## SC_PROBE: static instructions. The report and the live input echo go out
@@ -822,14 +822,14 @@ proc build_probe() =
   var big = mk_label(root)
   big.text("A hardware report was sent\nto the USB serial port.")
   big.center_text(W - 24)
-  big.align(LV_ALIGN_TOP_MID, 0, 56); big.text_color(InkC)
+  big.align(LV_ALIGN_TOP_MID, 0, 56); big.text_color(INK_C)
   var more = mk_label(root)
   more.text("While this screen is open,\nswitches and the encoder\nare echoed there too.")
   more.center_text(W - 24)
-  more.align(LV_ALIGN_TOP_MID, 0, 118); more.text_color(MutedC)
+  more.align(LV_ALIGN_TOP_MID, 0, 118); more.text_color(MUTED_C)
   var bh = mk_label(root)
   bh.text("Hold to go back")
-  bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DimC)
+  bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DIM_C)
 
 # --- confirm dialog (retained) ---------------------------------------------
 
@@ -859,39 +859,39 @@ proc build_learn(v: var LearnView, ui: Ui, eng: Engine) =
       var c: SwCell
       c.box = mk_obj(root)
       let cw = cell_width(n_sw, i)
-      let (cx, cy) = if i < 5: (int16(i) * cw + 1, HeaderH + 2)
+      let (cx, cy) = if i < 5: (int16(i) * cw + 1, HEADER_H + 2)
                      else: (int16(i - 5) * cw + 1, int16(H - 30))
       c.box.pos(cx, cy); c.box.size(cw - 2, 28); c.box.no_scroll()
       c.label = mk_label(c.box); c.label.align(LV_ALIGN_CENTER, 0, 0)
       let r = learn.role(l, i)
       case r
       of LR_BACK, LR_NEXT:
-        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WhiteC)
+        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WHITE_C)
         c.label.text(if r == LR_BACK: LV_SYMBOL_LEFT else: LV_SYMBOL_RIGHT)
       of LR_SEND:
-        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WhiteC); c.label.text("SEND")
+        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WHITE_C); c.label.text("SEND")
       of LR_DONE:
-        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WhiteC); c.label.text("DONE")
+        c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WHITE_C); c.label.text("DONE")
       of LR_NONE:
-        c.box.bg(HeaderGrey); c.label.text("")
+        c.box.bg(HEADER_GREY); c.label.text("")
       v.cells.add c
-  let top = if cells: HeaderH + 32 else: HeaderH + 6
+  let top = if cells: HEADER_H + 32 else: HEADER_H + 6
   v.gear = mk_label(root)
-  v.gear.pos(8, top + 2); v.gear.text_color(MutedC); v.gear.ellipsize(W - 90)
+  v.gear.pos(8, top + 2); v.gear.text_color(MUTED_C); v.gear.ellipsize(W - 90)
   v.count = mk_label(root)
-  v.count.pos(W - 88, top + 2); v.count.right_text(80); v.count.text_color(DimC)
+  v.count.pos(W - 88, top + 2); v.count.right_text(80); v.count.text_color(DIM_C)
   v.part = mk_label(root)
-  v.part.font(18, bold = true); v.part.text_color(InkC)
+  v.part.font(18, bold = true); v.part.text_color(INK_C)
   v.part.pos(8, top + 18); v.part.ellipsize(W - 16)
   v.say = mk_label(root)
   v.say.pos(8, top + 42); v.say.size(W - 16, 36)
   v.msg = mk_label(root)
-  v.msg.font(BigPx); v.msg.text_color(InkC)
+  v.msg.font(BIG_PX); v.msg.text_color(INK_C)
   v.msg.center_text(W - 8); v.msg.pos(4, top + 78)
   v.detail = mk_label(root)
-  v.detail.text_color(MutedC); v.detail.center_text(W - 8); v.detail.pos(4, top + 112)
+  v.detail.text_color(MUTED_C); v.detail.center_text(W - 8); v.detail.pos(4, top + 112)
   v.hint = mk_label(root)
-  v.hint.text_color(DimC); v.hint.center_text(W - 4); v.hint.pos(2, top + 132)
+  v.hint.text_color(DIM_C); v.hint.center_text(W - 4); v.hint.pos(2, top + 132)
 
 proc update_learn(v: var LearnView, ui: Ui, eng: Engine) =
   template s: untyped = ui.learn
@@ -909,10 +909,10 @@ proc update_learn(v: var LearnView, ui: Ui, eng: Engine) =
   let sent = s.sending(eng.ticks_ms)
   if sent:
     v.say.text(LV_SYMBOL_OK & " Sent")
-    v.say.font(18); v.say.text_color(GreenC)
+    v.say.font(18); v.say.text_color(GREEN_C)
   else:
     v.say.text("Start MIDI learn on your gear,\nthen send:")
-    v.say.font(14); v.say.text_color(MutedC)
+    v.say.font(14); v.say.text_color(MUTED_C)
   v.msg.text(if e.msgs.len > 0: message_text(e.msgs[0]) else: "")
   v.detail.text(detail_text(e))
   v.hint.text(
@@ -931,35 +931,35 @@ type
     yes, no: ConfirmBtn
 
 proc style_confirm_btn(b: var ConfirmBtn, sel: bool) =
-  b.box.bg(if sel: AccentC else: HeaderGrey)
-  b.box.border(BtnBorderC, if sel: 0 else: 1)
-  b.label.text_color(if sel: WhiteC else: InkC)
+  b.box.bg(if sel: ACCENT_C else: HEADER_GREY)
+  b.box.border(BTN_BORDER_C, if sel: 0 else: 1)
+  b.label.text_color(if sel: WHITE_C else: INK_C)
 
 proc build_confirm(v: var ConfirmView) =
   var root = screen_root()
   v.msg = mk_label(root)
   v.msg.center_text(W - 20); v.msg.font(18); v.msg.align(LV_ALIGN_TOP_MID, 0, 34)
-  v.msg.text_color(InkC)
+  v.msg.text_color(INK_C)
   v.det = mk_label(root)
   v.det.center_text(W - 32); v.det.align(LV_ALIGN_TOP_MID, 0, 68)
-  v.det.text_color(MutedC)
-  const bw = 74'i16
-  const bh = 36'i16
-  const gap = 12'i16
-  let bx = (W - (bw * 2 + gap)) div 2
-  const by = 182'i16
+  v.det.text_color(MUTED_C)
+  const BW = 74'i16
+  const BH = 36'i16
+  const GAP = 12'i16
+  let bx = (W - (BW * 2 + GAP)) div 2
+  const BY = 182'i16
   v.yes.box = mk_obj(root)
-  v.yes.box.pos(bx, by); v.yes.box.size(bw, bh); v.yes.box.radius(6); v.yes.box.no_scroll()
+  v.yes.box.pos(bx, BY); v.yes.box.size(BW, BH); v.yes.box.radius(6); v.yes.box.no_scroll()
   v.yes.label = mk_label(v.yes.box); v.yes.label.align(LV_ALIGN_CENTER, 0, 0)
   v.yes.label.text("Yes")
   v.no.box = mk_obj(root)
-  v.no.box.pos(bx + bw + gap, by); v.no.box.size(bw, bh); v.no.box.radius(6)
+  v.no.box.pos(bx + BW + GAP, BY); v.no.box.size(BW, BH); v.no.box.radius(6)
   v.no.box.no_scroll()
   v.no.label = mk_label(v.no.box); v.no.label.align(LV_ALIGN_CENTER, 0, 0)
   v.no.label.text("No")
   var hint = mk_label(root)
   hint.text("Hold to cancel")
-  hint.align(LV_ALIGN_BOTTOM_MID, 0, -2); hint.text_color(DimC)
+  hint.align(LV_ALIGN_BOTTOM_MID, 0, -2); hint.text_color(DIM_C)
 
 proc update_confirm(v: var ConfirmView, ui: Ui) =
   v.msg.text(ui.confirm.msg)
@@ -987,7 +987,7 @@ proc build_keyboard(v: var KeyboardView, ui: Ui, eng: Engine) =
   build_header(g_header, root)
 
   v.buf = mk_label(root)
-  v.buf.pos(8, 26); v.buf.text_color(WhiteC)
+  v.buf.pos(8, 26); v.buf.text_color(WHITE_C)
 
   let keys = ui.kbd_keys()
   v.keys = @[]
@@ -996,11 +996,11 @@ proc build_keyboard(v: var KeyboardView, ui: Ui, eng: Engine) =
   v.hex = ui.kbd.hex
   let cols = (if ui.kbd.hex: 8 else: 10)
   let cw = int16(int(W) div cols)
-  const kh = 24'i16
-  const gap = 3'i16
-  const top = 52'i16
+  const KH = 24'i16
+  const GAP = 3'i16
+  const TOP = 52'i16
   let g_rows = int16((v.n_char + cols - 1) div cols)
-  let wy = top + g_rows * (kh + gap) + 6'i16
+  let wy = TOP + g_rows * (KH + GAP) + 6'i16
   let halfw = int16(int(W) div 2) - 6'i16
   for i in 0 ..< keys.len:
     var k: KeyCell
@@ -1008,11 +1008,11 @@ proc build_keyboard(v: var KeyboardView, ui: Ui, eng: Engine) =
     if i < v.n_char:
       let r = int16(i div cols)
       let c = int16(i mod cols)
-      k.box.pos(c * cw + 2'i16, top + r * (kh + gap)); k.box.size(cw - gap, kh)
+      k.box.pos(c * cw + 2'i16, TOP + r * (KH + GAP)); k.box.size(cw - GAP, KH)
     elif i == v.n_char:
-      k.box.pos(4'i16, wy); k.box.size(halfw, kh + 4'i16)               # BKSP
+      k.box.pos(4'i16, wy); k.box.size(halfw, KH + 4'i16)               # BKSP
     else:
-      k.box.pos(int16(int(W) div 2) + 2'i16, wy); k.box.size(halfw, kh + 4'i16)  # DONE
+      k.box.pos(int16(int(W) div 2) + 2'i16, wy); k.box.size(halfw, KH + 4'i16)  # DONE
     k.box.radius(4); k.box.no_scroll()
     k.label = mk_label(k.box); k.label.align(LV_ALIGN_CENTER, 0, 0)
     k.label.text(keys[i])
@@ -1023,8 +1023,8 @@ proc update_keyboard(v: var KeyboardView, ui: Ui) =
   for i in 0 ..< v.keys.len:
     let selected = i == ui.kbd.sel
     v.keys[i].box.bg(
-      if selected: AccentC elif i >= v.n_char: WideC else: HeaderGrey)
-    v.keys[i].label.text_color(if selected: WhiteC else: InkC)
+      if selected: ACCENT_C elif i >= v.n_char: WIDE_C else: HEADER_GREY)
+    v.keys[i].label.text_color(if selected: WHITE_C else: INK_C)
 
 # --- palette / color picker (retained) -------------------------------------
 
@@ -1046,46 +1046,46 @@ proc build_palette(v: var PaletteView, ui: Ui, eng: Engine) =
   hide_scrollbar(root)
 
   v.show_idx = ui.screen == SC_PALETTE
-  const cols = 5
-  const vis_rows = 4
-  let cell = int16(W div cols)
+  const COLS = 5
+  const VIS_ROWS = 4
+  let cell = int16(W div COLS)
   v.cells = @[]
-  for vr in 0 ..< vis_rows:
-    for c in 0 ..< cols:
+  for vr in 0 ..< VIS_ROWS:
+    for c in 0 ..< COLS:
       var s: SwatchCell
       s.box = mk_obj(root)
       s.box.pos(int16(c) * cell + 3, 28'i16 + int16(vr) * cell)
       s.box.size(cell - 6, cell - 6); s.box.no_scroll()
       if v.show_idx:
         s.idx = mk_label(s.box)
-        s.idx.align(LV_ALIGN_TOP_LEFT, 2, 1); s.idx.text_color(InkC)
+        s.idx.align(LV_ALIGN_TOP_LEFT, 2, 1); s.idx.text_color(INK_C)
         s.has_idx = true
       v.cells.add s
   v.ring = mk_obj(root)
   v.ring.size(cell - 2, cell - 2); v.ring.no_scroll()
-  v.ring.border(AccentC, 2); v.ring.radius(4); v.ring.hidden(true)
+  v.ring.border(ACCENT_C, 2); v.ring.radius(4); v.ring.hidden(true)
   if v.show_idx:
     var bh = mk_label(root)
     bh.text("Hold to go back")
-    bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DimC)
+    bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DIM_C)
 
 proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
   let p = eng.config.palette
-  const cols = 5
-  const vis_rows = 4
-  let cell = int16(W div cols)
+  const COLS = 5
+  const VIS_ROWS = 4
+  let cell = int16(W div COLS)
   let total = p.count
-  let rows = (total + cols - 1) div cols
-  let sel_row = ui.sel div cols
-  let max_start = max(0, rows - vis_rows)
+  let rows = (total + COLS - 1) div COLS
+  let sel_row = ui.sel div COLS
+  let max_start = max(0, rows - VIS_ROWS)
   var start_row = sel_row - 1
   if start_row < 0: start_row = 0
   if start_row > max_start: start_row = max_start
-  for vr in 0 ..< vis_rows:
-    for c in 0 ..< cols:
-      let ci = vr * cols + c
+  for vr in 0 ..< VIS_ROWS:
+    for c in 0 ..< COLS:
+      let ci = vr * COLS + c
       let r = start_row + vr
-      let gi = r * cols + c
+      let gi = r * COLS + c
       if r >= rows or gi >= total:
         v.cells[ci].box.hidden(true)
       else:
@@ -1096,8 +1096,8 @@ proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
         if v.show_idx and v.cells[ci].has_idx:
           v.cells[ci].idx.text($idx)
   let sel_vr = sel_row - start_row
-  let sel_c = ui.sel mod cols
-  if sel_vr >= 0 and sel_vr < vis_rows and ui.sel < total:
+  let sel_c = ui.sel mod COLS
+  if sel_vr >= 0 and sel_vr < VIS_ROWS and ui.sel < total:
     v.ring.hidden(false)
     v.ring.pos(int16(sel_c) * cell + 2, 28'i16 + int16(sel_vr) * cell - 1)
   else:
@@ -1111,15 +1111,15 @@ proc build_pad(v: var PadView) =
   ## 2x4 MPK pad grid (SPEC §4a); simplified labelled cells. Static layout.
   var root = screen_root()
   build_header(g_header, root)
-  const cols = 4
-  let cell = int16(W div cols)
+  const COLS = 4
+  let cell = int16(W div COLS)
   for pad in 0 ..< 8:
     var b = mk_obj(root)
     b.size(cell - 6, cell - 6)
-    b.pos(int16(pad mod cols) * cell + 3, 40'i16 + int16(pad div cols) * cell)
-    b.bg(PadCellC); b.no_scroll()
+    b.pos(int16(pad mod COLS) * cell + 3, 40'i16 + int16(pad div COLS) * cell)
+    b.bg(PAD_CELL_C); b.no_scroll()
     var n = mk_label(b)
-    n.text($(pad + 1)); n.align(LV_ALIGN_CENTER, 0, 0); n.text_color(InkC)
+    n.text($(pad + 1)); n.align(LV_ALIGN_CENTER, 0, 0); n.text_color(INK_C)
 
 var g_main_view: MainView
 var g_list_view: ListView

@@ -77,7 +77,7 @@ fi
 export ICAP_NIMBASE="$NIMBASE"
 
 # --- 2. the build id -------------------------------------------------------------------
-VERSION="$(grep -o 'FirmwareVersion\* = \[[^]]*\]' src/icaptain/core.nim | sed "s/'u8//g" | grep -o '[0-9][0-9]*' | tr '\n' ' ')"
+VERSION="$(grep -o 'FIRMWARE_VERSION\* = \[[^]]*\]' src/icaptain/core.nim | sed "s/'u8//g" | grep -o '[0-9][0-9]*' | tr '\n' ' ')"
 read -r V_MAJOR V_MINOR V_PATCH _ <<<"$VERSION 0 0 0"
 IDF_VER="$(cd "$IDF_PATH" && git describe --tags 2>/dev/null || echo unknown)"
 BUILD_ID="$( { ls "$NIMCACHE"/*.c | LC_ALL=C sort | xargs cat

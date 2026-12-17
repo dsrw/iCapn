@@ -15,15 +15,15 @@ import std/macros
 macro lv(p: untyped): untyped =
   ## Bind a proc declaration to LVGL (device) or make it a no-op (host).
   result = p
-  when defined(useLvgl):
-    result.addPragma(ident"importc")
-    result.addPragma(ident"cdecl")
-    result.addPragma(newColonExpr(ident"header", newLit"lvgl/lvgl.h"))
+  when defined(use_lvgl):
+    result.add_pragma(ident"importc")
+    result.add_pragma(ident"cdecl")
+    result.add_pragma(new_colon_expr(ident"header", new_lit"lvgl/lvgl.h"))
   else:
-    result.body = newStmtList(nnkDiscardStmt.newTree(newEmptyNode()))
+    result.body = new_stmt_list(nnkDiscardStmt.new_tree(new_empty_node()))
 
-when defined(useLvgl):
-  {.passC: "-DLV_CONF_INCLUDE_SIMPLE".}
+when defined(use_lvgl):
+  {.pass_c: "-DLV_CONF_INCLUDE_SIMPLE".}
   type
     LvColor* {.importc: "lv_color_t", header: "lvgl/lvgl.h".} = object
       ## By-value C union (16 bits at LV_COLOR_DEPTH 16). Only ever made by
@@ -58,7 +58,7 @@ type
     ## Opaque `lv_obj_t*` handle; nil on the host.
   LvAnimExec* = proc (obj: pointer, v: int32) {.cdecl.}
 
-proc isNil*(o: LvObj): bool {.inline.} = pointer(o).isNil
+proc is_nil*(o: LvObj): bool {.inline.} = pointer(o).is_nil
 
 const
   # lv_align_t (src/misc/lv_area.h)
@@ -104,7 +104,7 @@ const
 
 # --- fonts ------------------------------------------------------------------------
 
-when defined(useLvgl):
+when defined(use_lvgl):
   var
     lv_font_montserrat_14* {.importc, header: "lvgl/lvgl.h".}: LvFont
     lv_font_montserrat_18* {.importc, header: "lvgl/lvgl.h".}: LvFont
@@ -187,7 +187,7 @@ proc lv_label_set_long_mode*(obj: LvObj, mode: uint8) {.lv.}
 
 proc lv_arc_create*(parent: LvObj): LvObj {.lv.}
 proc lv_arc_set_rotation*(obj: LvObj, rotation: uint16) {.lv.}
-proc lv_arc_set_bg_angles*(obj: LvObj, start, endA: uint16) {.lv.}
+proc lv_arc_set_bg_angles*(obj: LvObj, start, end_a: uint16) {.lv.}
 proc lv_arc_set_range*(obj: LvObj, min, max: int16) {.lv.}
 proc lv_arc_set_value*(obj: LvObj, value: int16) {.lv.}
 proc lv_arc_set_mode*(obj: LvObj, mode: uint8) {.lv.}
@@ -199,7 +199,7 @@ proc lv_switch_create*(parent: LvObj): LvObj {.lv.}
 proc lv_anim_init*(a: ptr LvAnim) {.lv.}
 proc lv_anim_set_var*(a: ptr LvAnim, v: pointer) {.lv.}
 proc lv_anim_set_exec_cb*(a: ptr LvAnim, cb: LvAnimExec) {.lv.}
-proc lv_anim_set_values*(a: ptr LvAnim, start, endV: int32) {.lv.}
+proc lv_anim_set_values*(a: ptr LvAnim, start, end_v: int32) {.lv.}
 proc lv_anim_set_time*(a: ptr LvAnim, duration: uint32) {.lv.}
 proc lv_anim_set_playback_time*(a: ptr LvAnim, time: uint32) {.lv.}
 proc lv_anim_set_repeat_count*(a: ptr LvAnim, cnt: uint16) {.lv.}
@@ -207,7 +207,7 @@ proc lv_anim_set_path_cb*(a: ptr LvAnim, path_cb: pointer) {.lv.}
   ## path_cb: an `lv_anim_path_cb_t`, e.g. `cast[pointer](lv_anim_path_ease_in_out)`
   ## (passed untyped: its C parameter is const-qualified, which Nim can't spell).
 proc lv_anim_start*(a: ptr LvAnim): pointer {.lv, discardable.}
-when defined(useLvgl):
+when defined(use_lvgl):
   proc lv_anim_path_ease_in_out*(a: ptr LvAnim): int32 {.importc, cdecl, header: "lvgl/lvgl.h".}
 else:
   proc lv_anim_path_ease_in_out*(a: ptr LvAnim): int32 {.cdecl.} = discard

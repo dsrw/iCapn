@@ -27,7 +27,7 @@ const
   HEARTBEAT_MS = 3000'u32
   POLL_MS = 120'u32
 
-proc readAvg(ch: int): int =
+proc read_avg(ch: int): int =
   ## average a few samples to steady the reading
   adc_select_input(cuint(ch))
   var s = 0
@@ -35,7 +35,7 @@ proc readAvg(ch: int): int =
     s += int(adc_read())
   s div 8
 
-proc mV(raw: int): int = (raw * 3300) div 4095   ## millivolts (3.3V ref)
+proc mv(raw: int): int = (raw * 3300) div 4095   ## millivolts (3.3V ref)
 
 proc main() =
   stdio_init_all()
@@ -47,20 +47,20 @@ proc main() =
   printf("Prints on change + every 3s. Toggle a switch in an exp jack to spot it.\n\n")
 
   var prev: array[4, int] = [-99, -99, -99, -99]
-  var sinceBeat = 0'u32
+  var since_beat = 0'u32
   while true:
     var cur: array[4, int]
-    for c in 0 ..< 4: cur[c] = readAvg(c)   # ADC channel c (0..3) == GP(26+c)
+    for c in 0 ..< 4: cur[c] = read_avg(c)  # ADC channel c (0..3) == GP(26+c)
     var changed = false
     for c in 0 ..< 4:
       if cur[c] > prev[c] + THRESH or cur[c] < prev[c] - THRESH: changed = true
-    if changed or sinceBeat >= HEARTBEAT_MS:
+    if changed or since_beat >= HEARTBEAT_MS:
       printf("GP26=%4d(%4dmV)  GP27=%4d(%4dmV)  GP28=%4d(%4dmV)  GP29=%4d(%4dmV)\n",
-             cint(cur[0]), cint(mV(cur[0])), cint(cur[1]), cint(mV(cur[1])),
-             cint(cur[2]), cint(mV(cur[2])), cint(cur[3]), cint(mV(cur[3])))
+             cint(cur[0]), cint(mv(cur[0])), cint(cur[1]), cint(mv(cur[1])),
+             cint(cur[2]), cint(mv(cur[2])), cint(cur[3]), cint(mv(cur[3])))
       for c in 0 ..< 4: prev[c] = cur[c]
-      sinceBeat = 0
+      since_beat = 0
     sleep_ms(POLL_MS)
-    sinceBeat += POLL_MS
+    since_beat += POLL_MS
 
 main()

@@ -16,13 +16,13 @@
 ## picks the knob).
 
 const
-  EditTimeoutMs* = 10_000   ## editing ends this long after the last input
-  RepeatDelayMs* = 400      ## a held arrow starts repeating after this...
-  RepeatSlowMs* = 100       ## ...a step this often...
-  RepeatFastAfterMs* = 1200 ## ...and from this long after the press...
-  RepeatFastMs* = 31        ## ...this often (0 to 127 held: about 5 s)
-  EditBlinkMs* = 250        ## the held switch blinks at this half-period (the arrows stay steady)
-  KnobRgbs* = [             ## each knob's colour, in order from the first (cycled past the last):
+  EDIT_TIMEOUT_MS* = 10_000 ## editing ends this long after the last input
+  REPEAT_DELAY_MS* = 400    ## a held arrow starts repeating after this...
+  REPEAT_SLOW_MS* = 100     ## ...a step this often...
+  REPEAT_FAST_AFTER_MS* = 1200 ## ...and from this long after the press...
+  REPEAT_FAST_MS* = 31      ## ...this often (0 to 127 held: about 5 s)
+  EDIT_BLINK_MS* = 250      ## the held switch blinks at this half-period (the arrows stay steady)
+  KNOB_RGBS* = [            ## each knob's colour, in order from the first (cycled past the last):
     0xFF7A00,               ## orange   fixed, so a rig always gives a knob the same one; none
     0x00C8B4,               ## teal     is the arrows' blue or a Done red, and the first three
     0xFF2EB4,               ## magenta  (most switches' every knob) are far apart
@@ -31,10 +31,10 @@ const
     0x1FCB4F,               ## green
     0xFFFFFF,               ## white
     0xA8E000]               ## lime
-  KnobLevel* = 100          ## a knob's switch, its LED: the selected knob's...
-  KnobDimLevel* = 5         ## ...and the others' (both under the pedal's brightness):
+  KNOB_LEVEL* = 100         ## a knob's switch, its LED: the selected knob's...
+  KNOB_DIM_LEVEL* = 5       ## ...and the others' (both under the pedal's brightness):
                             ## far down, since the eye sees an LED's 20% as about half
-  KnobScreenDimLevel* = 20  ## the others' cells on the screen (5% would read as black)
+  KNOB_SCREEN_DIM_LEVEL* = 20 ## the others' cells on the screen (5% would read as black)
 
 type
   KnobLayout* = object
@@ -52,15 +52,15 @@ proc free_pairs(row: seq[int], held: int, from_right: bool): seq[int] =
 
 proc knob_rgb*(knob: int): int =
   ## Knob `knob`'s colour (0-based, in the switch's order), as 0xRRGGBB.
-  KnobRgbs[max(knob, 0) mod KnobRgbs.len]
+  KNOB_RGBS[max(knob, 0) mod KNOB_RGBS.len]
 
 proc knob_level*(knob, selected: int): int =
   ## Its LED's brightness: full while it's the one the arrows turn, dim otherwise.
-  if knob == selected: KnobLevel else: KnobDimLevel
+  if knob == selected: KNOB_LEVEL else: KNOB_DIM_LEVEL
 
 proc knob_screen_level*(knob, selected: int): int =
   ## Its cell's on the screen.
-  if knob == selected: KnobLevel else: KnobScreenDimLevel
+  if knob == selected: KNOB_LEVEL else: KNOB_SCREEN_DIM_LEVEL
 
 proc knob_layout*(rows: seq[seq[int]], held, knobs: int): KnobLayout =
   ## Where the arrows and the knob switches are, for the switch `held`
@@ -120,7 +120,7 @@ proc role*(l: KnobLayout, held, sw: int): tuple[role: KnobRole, knob: int] =
 
 proc repeat_gap*(held_for: int64): int64 =
   ## How long until a held arrow's next step, `held_for` after its press.
-  if held_for < RepeatFastAfterMs: RepeatSlowMs else: RepeatFastMs
+  if held_for < REPEAT_FAST_AFTER_MS: REPEAT_SLOW_MS else: REPEAT_FAST_MS
 
 proc strip_spaces(s: string): string =
   var a = 0

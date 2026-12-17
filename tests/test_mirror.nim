@@ -30,9 +30,9 @@ suite "mirror stream":
       if k mod 3 == 0:
         p.has_status = true
         for _ in 0 .. rng.rand(4):
-          st.sw_led[rng.rand(MaxSwitches - 1)] = int16(rng.rand(-1 .. 30000))
+          st.sw_led[rng.rand(MAX_SWITCHES - 1)] = int16(rng.rand(-1 .. 30000))
         st.enc_value = int32(rng.rand(-100000 .. 100000))
-        st.status_text[rng.rand(StatusLen - 1)] = char(rng.rand(32 .. 255))
+        st.status_text[rng.rand(STATUS_LEN - 1)] = char(rng.rand(32 .. 255))
         p.status = st
       if k mod 7 == 0:
         p.logs.add LogEntry(ticks_ms: t - 3, kind: EV_MIDI_IN, midi_kind: MIDI_CC, channel: 16,
@@ -136,7 +136,7 @@ type TxHal = object
   full: bool
   sent: seq[seq[uint8]]
 
-proc midi_try_send(h: var TxHal, bytes: openArray[uint8], port: MidiPort): bool =
+proc midi_try_send(h: var TxHal, bytes: open_array[uint8], port: MidiPort): bool =
   if h.full: return false
   h.sent.add @bytes
   true
@@ -163,7 +163,7 @@ suite "mirror: the pedal's ring and sender":
       r.record_pass(p)
       inc k
     check r.gapped
-    check ring_avail(mirror_ring) <= MirrorRingLen
+    check ring_avail(mirror_ring) <= MIRROR_RING_LEN
     var bytes: seq[uint8]
     read_ring(mirror_ring, bytes)
     var pl = Player()
@@ -201,7 +201,7 @@ suite "mirror: the pedal's ring and sender":
     let before = h.sent.len
     tx.pump(h, now)
     check h.sent.len == before           # a short frame waits for more...
-    now += FlushMs
+    now += FLUSH_MS
     tx.pump(h, now)
     check h.sent.len == before + 1       # ...but not for long
     var off = 0
@@ -209,7 +209,7 @@ suite "mirror: the pedal's ring and sender":
       var f: Frame
       check decode(m, f)
       check f.cmd == CMD_MIRROR and f.seq == 5
-      check m.len <= 6 + 5 + FrameData + 5 + 1
+      check m.len <= 6 + 5 + FRAME_DATA + 5 + 1
       check int(get_num(f.body, 0, 5)) == off
       stream.add f.body[5 .. ^1]
       off += f.body.len - 5
@@ -379,7 +379,7 @@ suite "mirror: a stream's start (SYNC) and CHECK":
       discard ui.tick(t)
       t += 10
     check session.state == MS_LIVE and session.epoch == 1 and recorder.syncs == 1
-    check ring_peek(mirror_ring, 0) == RingSegment and ring_peek(mirror_ring, 1) == 1
+    check ring_peek(mirror_ring, 0) == RING_SEGMENT and ring_peek(mirror_ring, 1) == 1
     # Nobody takes the ring: it fills, breaks, and a new stream starts once there's room.
     var k = 0
     while recorder.gapped == false and session.state == MS_LIVE and k < 5000:

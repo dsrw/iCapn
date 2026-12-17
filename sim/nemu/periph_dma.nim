@@ -3,19 +3,19 @@
 # on an enabled, idle channel) is not, and sets `e.unsupported`.
 
 const
-  IrqDma0 = 11
-  UnsupDma* = 8'u32
-  DmaBusy = 1'u32 shl 24
-  DmaEn = 1'u32
+  IRQ_DMA0 = 11
+  UNSUP_DMA* = 8'u32
+  DMA_BUSY = 1'u32 shl 24
+  DMA_EN = 1'u32
 
 proc dma_check_interrupts(e: var Emu) =
-  e.set_interrupt(IrqDma0, ((e.dma_int_raw and e.dma_inte0) or e.dma_intf0) != 0)
-  e.set_interrupt(IrqDma0 + 1, ((e.dma_int_raw and e.dma_inte1) or e.dma_intf1) != 0)
+  e.set_interrupt(IRQ_DMA0, ((e.dma_int_raw and e.dma_inte0) or e.dma_intf0) != 0)
+  e.set_interrupt(IRQ_DMA0 + 1, ((e.dma_int_raw and e.dma_inte1) or e.dma_intf1) != 0)
 
 proc dma_start(e: var Emu, i: int) =
   let c = addr e.dma[i]
-  if (c.ctrl and DmaEn) == 0 or (c.ctrl and DmaBusy) != 0: return
-  e.unsupported = e.unsupported or UnsupDma
+  if (c.ctrl and DMA_EN) == 0 or (c.ctrl and DMA_BUSY) != 0: return
+  e.unsupported = e.unsupported or UNSUP_DMA
 
 proc dma_ch_read(e: Emu, i: int, reg: uint32): uint32 =
   let c = e.dma[i]
@@ -37,8 +37,8 @@ proc dma_ch_write(e: var Emu, i: int, reg: uint32, value: uint32) =
   of 0x00c, 0x010, 0x020, 0x030:
     c.ctrl = (c.ctrl and not 0xffffff'u32) or (value and 0xffffff'u32)
     c.ctrl = c.ctrl and not (value and ((1'u32 shl 30) or (1'u32 shl 29)))
-    if (c.ctrl and DmaEn) != 0 and (c.ctrl and DmaBusy) != 0:
-      e.unsupported = e.unsupported or UnsupDma
+    if (c.ctrl and DMA_EN) != 0 and (c.ctrl and DMA_BUSY) != 0:
+      e.unsupported = e.unsupported or UNSUP_DMA
   of 0x800: c.dreq_counter = 0
   else: discard
   if reg == 0x03c or reg == 0x02c or reg == 0x01c or reg == 0x00c:
@@ -70,7 +70,7 @@ proc dma_write(e: var Emu, offset: uint32, value: uint32) =
   case offset
   of 0x420, 0x424, 0x428, 0x42c: e.dma_timer[(offset - 0x420) shr 2] = value
   of 0x400, 0x40c, 0x41c:
-    e.dma_int_raw = e.dma_int_raw and not e.raw_write[pe_dma]
+    e.dma_int_raw = e.dma_int_raw and not e.raw_write[PE_DMA]
     e.dma_check_interrupts()
   of 0x404:
     e.dma_inte0 = value and 0xffff
@@ -90,7 +90,7 @@ proc dma_write(e: var Emu, offset: uint32, value: uint32) =
   of 0x444:
     for i in 0 ..< 12:
       if (value and (1'u32 shl i)) != 0:
-        e.dma[i].ctrl = e.dma[i].ctrl and not DmaBusy
+        e.dma[i].ctrl = e.dma[i].ctrl and not DMA_BUSY
   else: discard
 
 proc init_dma(e: var Emu) =

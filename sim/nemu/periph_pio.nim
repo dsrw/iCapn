@@ -9,7 +9,7 @@
 # PIO0 SM0's TX FIFO is the sim's LED strip (core.mjs): words written to it go
 # to the LED log with their time, and the FIFO stays empty.
 
-const IrqPio0Irq0 = 7
+const IRQ_PIO0_IRQ0 = 7
 
 proc sm_fifo_stat(m: Sm, i: int): uint32 =
   ((if m.tx.f_empty: 1'u32 shl 24 else: 0) or (if m.tx.f_full: 1'u32 shl 16 else: 0) or
@@ -24,8 +24,8 @@ proc pio_int_raw(p: Pio): uint32 =
 proc pio_check_interrupts(e: var Emu, k: int) =
   let p = addr e.pio[k]
   let raw = pio_int_raw(p[])
-  e.set_interrupt(IrqPio0Irq0 + 2 * k, ((raw and p.irq0_inte) or p.irq0_intf) != 0)
-  e.set_interrupt(IrqPio0Irq0 + 2 * k + 1, ((raw and p.irq1_inte) or p.irq1_intf) != 0)
+  e.set_interrupt(IRQ_PIO0_IRQ0 + 2 * k, ((raw and p.irq0_inte) or p.irq0_intf) != 0)
+  e.set_interrupt(IRQ_PIO0_IRQ0 + 2 * k + 1, ((raw and p.irq1_inte) or p.irq1_intf) != 0)
 
 proc pio_pins_changed(cur: uint32, value: uint32, first: uint32, count: uint32): uint32 =
   let mask = if count > 31: 0xffffffff'u32 else: ((1'u32 shl count) - 1) shl first
@@ -69,7 +69,7 @@ proc sm_exec(e: var Emu, k: int, i: int, opcode: uint32) =
     of 0b100: p.pin_dirs = pio_pins_changed(p.pin_dirs, data, set_base, set_count)
     else: discard
   else:
-    e.unsupported = e.unsupported or UnsupPio
+    e.unsupported = e.unsupported or UNSUP_PIO
     return
   # side-set (the delay only counts cycles)
   let sideset_count = (m.pin_ctrl shr 29) and 7
@@ -107,7 +107,7 @@ proc sm_write(e: var Emu, k: int, i: int, reg: uint32, value: uint32) =
 
 proc sm_write_fifo(e: var Emu, k: int, i: int, value: uint32) =
   if k == 0 and i == 0:
-    if e.led_n < LogSize:
+    if e.led_n < LOG_SIZE:
       e.led_log[e.led_n] = value
       e.led_ns[e.led_n] = e.nanos
       inc e.led_n
@@ -184,11 +184,11 @@ proc pio_write(e: var Emu, k: int, offset: uint32, value: uint32) =
         p.sm[i].osr_count = 32
     p.stopped = (value and 0xf) == 0
   of 0x008:
-    p.fdebug = p.fdebug and not e.raw_write[Periph(ord(pe_pio0) + k)]
+    p.fdebug = p.fdebug and not e.raw_write[Periph(ord(PE_PIO0) + k)]
     p.fdebug = p.fdebug or p.tx_stall or p.rx_stall
   of 0x010, 0x014, 0x018, 0x01c: e.sm_write_fifo(k, int((offset - 0x10) shr 2), value)
   of 0x030:
-    p.irq = p.irq and not e.raw_write[Periph(ord(pe_pio0) + k)]
+    p.irq = p.irq and not e.raw_write[Periph(ord(PE_PIO0) + k)]
     e.pio_check_interrupts(k)
   of 0x038: p.input_sync_bypass = value
   of 0x034:

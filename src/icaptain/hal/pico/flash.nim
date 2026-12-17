@@ -20,7 +20,7 @@ const
 
 var staging: array[FLASH_REGION, uint8]   # in BSS, not on the small MCU stack
 
-proc flash_read*(dst: var openArray[uint8]) =
+proc flash_read*(dst: var open_array[uint8]) =
   let n = min(dst.len, FLASH_REGION)
   if n > 0: copy_mem(addr dst[0], cast[pointer](XIP_BASE + FLASH_OFFSET), n)
 
@@ -35,18 +35,18 @@ proc in_simulator*(): bool =
     if p[i] != uint8(ord(c)): return false
   true
 
-proc flash_write_at(offset: uint32, region: int, src: openArray[uint8])
+proc flash_write_at(offset: uint32, region: int, src: open_array[uint8])
 proc program_staged(offset: uint32, region: int, n: int)
 
-proc flash_write*(src: openArray[uint8]) =
+proc flash_write*(src: open_array[uint8]) =
   ## The config region.
   flash_write_at(FLASH_OFFSET, FLASH_REGION, src)
 
-proc rules_write*(src: openArray[uint8]) =
+proc rules_write*(src: open_array[uint8]) =
   ## The rules region.
   flash_write_at(RULES_OFFSET, RULES_REGION, src)
 
-proc flash_write_framed*(head: openArray[uint8], body: string) =
+proc flash_write_framed*(head: open_array[uint8], body: string) =
   ## The config region: `head`, then `body`, gathered straight into `staging`.
   ## (Not into a copy on the heap first: in the middle of an upload, a whole
   ## config's worth more is more than the heap can be counted on to have.)
@@ -57,7 +57,7 @@ proc flash_write_framed*(head: openArray[uint8], body: string) =
   if n > 0: copy_mem(addr staging[h], unsafe_addr body[0], n)
   program_staged(FLASH_OFFSET, FLASH_REGION, h + n)
 
-proc flash_write_at(offset: uint32, region: int, src: openArray[uint8]) =
+proc flash_write_at(offset: uint32, region: int, src: open_array[uint8]) =
   let n = min(src.len, region)
   for b in staging.mitems: b = 0xFF
   if n > 0: copy_mem(addr staging[0], unsafe_addr src[0], n)

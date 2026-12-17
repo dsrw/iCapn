@@ -10,16 +10,16 @@ import ./[core, engine, xcore, rig]
 import ./models/[board, config, palette]
 import ./ui/[model, nav, render]
 import ./sysex/codec
-from ./rules/knob_edit import EditBlinkMs
+from ./rules/knob_edit import EDIT_BLINK_MS
 
 const
   BRIGHTNESS_POPUP_MS = 1200'u32
     ## How long the "Brightness: N%" overlay stays up after a change.
-  GearModeNotice* = "USB host mode\nOff: hold 1 at power-on"
+  GEAR_MODE_NOTICE* = "USB host mode\nOff: hold 1 at power-on"
     ## Over the home screen as a pedal in gear mode starts (USB-HOST.md), for
     ## a moment: the USB mark in the title bar stays.
-  GearNoticeMs = 3000'u32
-  GearNameNoticeMs = 3000'u32   ## a device attached: its name
+  GEAR_NOTICE_MS = 3000'u32
+  GEAR_NAME_NOTICE_MS = 3000'u32 ## a device attached: its name
   CONFIG_CHECK_MS = 50'u32
     ## Fallback cadence for noticing a config change that no input caused.
   MENU_QUIET_MS = 2500'u32
@@ -75,19 +75,19 @@ proc apply_status(self: var UiApp, s: Status) =
   self.ui.knob_hold_pct = int(s.knob_hold_pct)
   self.ui.knob_hold_look = int(s.knob_hold_look)
   template ke: untyped = self.ui.knob_edit
-  proc str_of(a: openArray[char]): string =
+  proc str_of(a: open_array[char]): string =
     for ch in a:
       if ch == '\0': break
       result.add ch
   ke.on = s.edit_on
   if s.edit_on:
     ke.roles.set_len(v.sw.len)
-    for i in 0 ..< min(v.sw.len, MaxSwitches): ke.roles[i] = int(s.edit_role[i])
+    for i in 0 ..< min(v.sw.len, MAX_SWITCHES): ke.roles[i] = int(s.edit_role[i])
     ke.sel = int(s.edit_sel)
     ke.value = int(s.edit_value); ke.lo = int(s.edit_lo); ke.hi = int(s.edit_hi)
     ke.gear = str_of(s.edit_gear)
     ke.names.set_len(0)
-    for k in 0 ..< EditKnobsMax:
+    for k in 0 ..< EDIT_KNOBS_MAX:
       let n = str_of(s.edit_names[k])
       if n.len == 0: break
       ke.names.add n
@@ -102,12 +102,12 @@ proc apply_status(self: var UiApp, s: Status) =
   self.ui.gear_midi = s.gear_midi
   if gear_name != self.ui.gear_name: self.ui.gear_name = gear_name
   if s.usb_gear and not was_gear:
-    self.ui.notice = GearModeNotice
-    self.ui.notice_until = v.ticks_ms + GearNoticeMs
+    self.ui.notice = GEAR_MODE_NOTICE
+    self.ui.notice_until = v.ticks_ms + GEAR_NOTICE_MS
   elif s.gear_on and named:
     self.ui.notice = (if s.gear_midi: "Gear: " else: "Not MIDI: ") & gear_name
-    self.ui.notice_until = v.ticks_ms + GearNameNoticeMs
-  for i in 0 ..< min(v.sw.len, MaxSwitches):
+    self.ui.notice_until = v.ticks_ms + GEAR_NAME_NOTICE_MS
+  for i in 0 ..< min(v.sw.len, MAX_SWITCHES):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
     v.sw[i].rgb = int(s.sw_rgb[i])    # -1 unless the rules program runs it
@@ -117,7 +117,7 @@ proc apply_status(self: var UiApp, s: Status) =
         if ch == '\0': break
         l.add ch
       if l != v.sw[i].label: v.sw[i].label = l
-  for j in 0 ..< min(v.exp.len, MaxPedals):
+  for j in 0 ..< min(v.exp.len, MAX_PEDALS):
     v.exp[j].latched_on = s.exp_latched[j]
     v.exp[j].toggle_on = s.exp_toggle[j]
     v.exp[j].last_sent = int(s.exp_sent[j])
@@ -131,7 +131,7 @@ proc apply_status(self: var UiApp, s: Status) =
   # Controls "touch to configure": a deliberate pedal sweep opens its editor.
   if self.ui.screen == SC_CONTROLS and s.exp_raw_valid and not self.remote.editing and
      self.remote.show == SHOW_RELEASE:
-    for j in 0 ..< min(self.exp_lo.len, MaxPedals):
+    for j in 0 ..< min(self.exp_lo.len, MAX_PEDALS):
       let raw = int(s.exp_raw[j])
       if not self.ctrl_active:
         self.exp_lo[j] = raw; self.exp_hi[j] = raw
@@ -333,7 +333,7 @@ proc led_preview(self: UiApp): UiState =
     let l = learn.layout(self.view.board.switch_rows)
     if l.down >= 0:
       result.led_base = LB_EACH
-      for i in 0 ..< min(MaxSwitches, cfg.switches.len):
+      for i in 0 ..< min(MAX_SWITCHES, cfg.switches.len):
         result.led_each[i] = learn.role_led(learn.role(l, i)).scale_brightness(cfg.system.brightness)
   if self.ui.screen == SC_COLOR_PICK and
      self.ui.color_pick_for in {AC_SW_COLOR, AC_SW_UNLIT_COLOR} and
@@ -403,7 +403,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
         (uint32(ord(ui.learn.sending(now))) shl 13) or (uint32(ui.learn.count) shl 14))
   if ui.knob_edit.on:
     # Editing knobs: what the switches do, the value, and the blink's phase.
-    mix(0x2000_0000'u32 or uint32(ui.knob_edit.sel) or (uint32((now div EditBlinkMs) mod 2) shl 4))
+    mix(0x2000_0000'u32 or uint32(ui.knob_edit.sel) or (uint32((now div EDIT_BLINK_MS) mod 2) shl 4))
     mix(uint32(ui.knob_edit.value))
     for r in ui.knob_edit.roles: mix(uint32(r))
     for ch in ui.knob_edit.gear: mix(uint32(ord(ch)))

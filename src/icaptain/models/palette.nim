@@ -47,33 +47,33 @@ proc parse_hex*(s: string): Color =
     b: uint8(hex_nibble(h[4]) * 16 + hex_nibble(h[5])))
 
 proc to_hex*(self: Color): string =
-  const digits = "0123456789ABCDEF"
-  result = newStringOfCap(6)
+  const DIGITS = "0123456789ABCDEF"
+  result = new_string_of_cap(6)
   for comp in [self.r, self.g, self.b]:
-    result.add digits[int(comp shr 4)]
-    result.add digits[int(comp and 0x0F)]
+    result.add DIGITS[int(comp shr 4)]
+    result.add DIGITS[int(comp and 0x0F)]
 
 # --- brightness ------------------------------------------------------------
 
 proc is_black(c: Color): bool = c.r == 0 and c.g == 0 and c.b == 0
 
 const
-  FullLevel* = 100
-  DefaultUnlitLevel* = 10   ## a rig's unlit brightness unless it says otherwise
-  LevelSteps* = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100]
+  FULL_LEVEL* = 100
+  DEFAULT_UNLIT_LEVEL* = 10 ## a rig's unlit brightness unless it says otherwise
+  LEVEL_STEPS* = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100]
     ## the brightnesses the pedal's menus step through
 
 proc step_level*(level, dir: int, lo = 1): int =
-  ## The next brightness in `LevelSteps` up or down (from `lo`, which may be
+  ## The next brightness in `LEVEL_STEPS` up or down (from `lo`, which may be
   ## 0 for "dark"), from wherever `level` is.
   if dir > 0:
     if level < lo: return lo
-    for v in LevelSteps:
+    for v in LEVEL_STEPS:
       if v > level: return v
-    FullLevel
+    FULL_LEVEL
   else:
     var best = lo
-    for v in LevelSteps:
+    for v in LEVEL_STEPS:
       if v < level and v >= lo: best = v
     if level <= lo: lo else: best
 
@@ -97,7 +97,7 @@ proc scale_floored*(c: Color, pct: int): Color =
     if v == 0 or int(v) * 4 < top: uint8(x) else: uint8(max(1, x))
   Color(r: one(c.r), g: one(c.g), b: one(c.b))
 
-proc shade*(color: int, level = FullLevel): Shade = Shade(color: color, level: clamp(level, 0, 100))
+proc shade*(color: int, level = FULL_LEVEL): Shade = Shade(color: color, level: clamp(level, 0, 100))
 
 proc dark*(s: Shade): bool = s.color <= 0 or s.level <= 0
 
@@ -114,11 +114,11 @@ proc color_rgb*(c: Color): int = (int(c.r) shl 16) or (int(c.g) shl 8) or int(c.
 
 proc look_text*(v: int): string =
   ## "RRGGBB", or "RRGGBB/NN" below full brightness (as a tree writes it).
-  const digits = "0123456789ABCDEF"
+  const DIGITS = "0123456789ABCDEF"
   let x = look_rgb(v)
-  for k in countdown(5, 0): result.add digits[(x shr (4 * k)) and 0xF]
+  for k in countdown(5, 0): result.add DIGITS[(x shr (4 * k)) and 0xF]
   let l = look_level(v)
-  if l < FullLevel: result.add "/" & $l
+  if l < FULL_LEVEL: result.add "/" & $l
 
 # --- palette access --------------------------------------------------------
 
@@ -160,7 +160,7 @@ proc scale_brightness*(self: Color, percent: int): Color =
     if v == 0 or g == 0: 0'u8 else: uint8(max(1, (int(v) * g + 127) div 255))
   Color(r: one(self.r), g: one(self.g), b: one(self.b))
 
-const LedGamma = block:
+const LED_GAMMA = block:
   ## Per-channel gamma (~2.3, a 7:3 blend of v^2 and v^3) applied to the WS2812
   ## output. The strip is LINEAR PWM, but hex colors are sRGB, so sending raw
   ## values drives mid-level channels far too bright — e.g. #00FF6B's blue (107 ->
@@ -174,34 +174,34 @@ const LedGamma = block:
     t[v] = uint8((7 * g2 + 3 * g3) div 10)  # ~gamma 2.3
   t
 
-const LedSeen = block:
-  ## The inverse of LedGamma: an LED's output back to the colour it shows, so a
+const LED_SEEN = block:
+  ## The inverse of LED_GAMMA: an LED's output back to the colour it shows, so a
   ## picture of the LEDs (the editor's pedal) reads as they look, not as dark as
   ## their duty cycle.
   var t: array[256, uint8]
   var x = 0
   for o in 0 .. 255:
-    while x < 255 and int(LedGamma[x + 1]) <= o: inc x
+    while x < 255 and int(LED_GAMMA[x + 1]) <= o: inc x
     t[o] = uint8(x)
   t
 
 proc led_seen*(c: Color): Color =
   ## How an LED output (`led_of`, scaled by the pedal's brightness) looks, as
   ## a colour to draw: the LED gamma undone. The blue trim is left in.
-  Color(r: LedSeen[int(c.r)], g: LedSeen[int(c.g)], b: LedSeen[int(c.b)])
+  Color(r: LED_SEEN[int(c.r)], g: LED_SEEN[int(c.g)], b: LED_SEEN[int(c.b)])
 
 const LED_BLUE_TRIM = 3   # 0..10: saturation-aware blue trim strength (3 = 30%)
 
 proc led_correct*(self: Color): Color =
   ## WS2812 output correction (output-only; stored colours stay sRGB):
-  ##  1. per-channel gamma (LedGamma) to undo the strip's linear PWM, and
+  ##  1. per-channel gamma (LED_GAMMA) to undo the strip's linear PWM, and
   ##  2. a saturation-aware blue trim — pull blue toward the pixel's MIN channel by
   ##     LED_BLUE_TRIM. That's zero when blue ~= the other channels (greys, white
   ##     stay neutral) but tames blue on blue-forward colors (e.g. the #00FF6B
   ##     teal still read a touch too blue even after gamma). Knob: LED_BLUE_TRIM.
-  let r = int(LedGamma[int(self.r)])
-  let g = int(LedGamma[int(self.g)])
-  var b = int(LedGamma[int(self.b)])
+  let r = int(LED_GAMMA[int(self.r)])
+  let g = int(LED_GAMMA[int(self.g)])
+  var b = int(LED_GAMMA[int(self.b)])
   let m = min(r, min(g, b))
   b = m + (b - m) * (10 - LED_BLUE_TRIM) div 10
   Color(r: uint8(r), g: uint8(g), b: uint8(b))
@@ -241,7 +241,7 @@ proc int_sqrt(n: int): int =
     y = (x + n div x) div 2
   x
 
-const BlueLift = block:
+const BLUE_LIFT = block:
   ## DISPLAY-ONLY gentle blue-channel lift for swatches (~gamma 0.85, as
   ## (sqrt(b)+3*b)/4). The LCD under-shows blue only a little, so this is a small
   ## nudge (107 -> ~121; 0 stays 0, 255 stays 255) — the heavy lifting for color
@@ -253,14 +253,14 @@ const BlueLift = block:
   t
 
 proc lift_blue(c: Color): Color =
-  Color(r: c.r, g: c.g, b: BlueLift[int(c.b)])
+  Color(r: c.r, g: c.g, b: BLUE_LIFT[int(c.b)])
 
 proc shown_of*(base: Color, level: int): Color =
   ## A colour at a brightness as it's drawn: dimmed modestly and floored well
   ## above black. The screen adds its blue lift (`screen_of`); the editor
   ## draws this as it is.
   if base.is_black or level <= 0: return OFF
-  if level >= FullLevel: return base
+  if level >= FULL_LEVEL: return base
   scale_linear(base, SCREEN_FLOOR_PCT + (SCREEN_TOP_PCT - SCREEN_FLOOR_PCT) * level div 100)
 
 proc shown_of*(self: Palette, s: Shade): Color =

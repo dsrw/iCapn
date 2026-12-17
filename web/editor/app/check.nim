@@ -21,9 +21,9 @@ type Upload* = object
   fingerprint*: uint32     ## the rig's version, as the pedal will compute it (`rig.nim`)
 
 const
-  ConfigMax = 16 * 1024 - 12
+  CONFIG_MAX = 16 * 1024 - 12
     ## The most config a pedal takes (io_core's: its flash sector less the header).
-  RulesMax = 16 * 1024 - 12
+  RULES_MAX = 16 * 1024 - 12
     ## ...and the most program (the same). The pedal refuses more over SysEx; the
     ## simulator's engines differ there (the host engine has no flash), so it's
     ## said here, for both. Within these, a rig fits the pedal's heap
@@ -41,11 +41,11 @@ proc pedal_upload*(doc: JsonNode): Upload =
     result.config = build_blob($system, sp.controls, palette_for(d), sp.source)
     result.advanced = sp.advanced
     result.fingerprint = blob_fingerprint(result.config)
-    if result.config.len > ConfigMax:
+    if result.config.len > CONFIG_MAX:
       result.error = "The rig is too big for the pedal (" & $((result.config.len + 1023) div 1024) &
                      " KB of settings; it holds 16)."
       return
-    if result.program.len > RulesMax:
+    if result.program.len > RULES_MAX:
       result.error = "The rig is too big for the pedal (" & $((result.program.len + 1023) div 1024) &
                      " KB of program; it holds 16)."
       return

@@ -15,12 +15,12 @@
 import std/[json, tables, strutils, sequtils, options, algorithm]
 
 type
-  ValKind* = enum vk_bool, vk_int, vk_str
+  ValKind* = enum VK_BOOL, VK_INT, VK_STR
   Value* = object
     case kind*: ValKind
-    of vk_bool: b*: bool
-    of vk_int:  i*: int
-    of vk_str:  s*: string
+    of VK_BOOL: b*: bool
+    of VK_INT:  i*: int
+    of VK_STR:  s*: string
 
   ScriptUnimplemented* = object of CatchableError
 
@@ -73,35 +73,35 @@ type
 # Value helpers
 # ---------------------------------------------------------------------------
 
-proc vb(x: bool): Value = Value(kind: vk_bool, b: x)
-proc vi(x: int): Value = Value(kind: vk_int, i: x)
-proc vs(x: string): Value = Value(kind: vk_str, s: x)
+proc vb(x: bool): Value = Value(kind: VK_BOOL, b: x)
+proc vi(x: int): Value = Value(kind: VK_INT, i: x)
+proc vs(x: string): Value = Value(kind: VK_STR, s: x)
 
 proc val_str*(v: Value): string =
   case v.kind
-  of vk_bool: (if v.b: "true" else: "false")
-  of vk_int:  $v.i
-  of vk_str:  v.s
+  of VK_BOOL: (if v.b: "true" else: "false")
+  of VK_INT:  $v.i
+  of VK_STR:  v.s
 
 proc val_int(v: Value): int =
   case v.kind
-  of vk_bool: (if v.b: 1 else: 0)
-  of vk_int:  v.i
-  of vk_str:
+  of VK_BOOL: (if v.b: 1 else: 0)
+  of VK_INT:  v.i
+  of VK_STR:
     try: parse_int(v.s) except CatchableError: 0
 
 proc val_bool(v: Value): bool =
   case v.kind
-  of vk_bool: v.b
-  of vk_int:  v.i != 0
-  of vk_str:  v.s notin ["", "false", "0", "off"]
+  of VK_BOOL: v.b
+  of VK_INT:  v.i != 0
+  of VK_STR:  v.s notin ["", "false", "0", "off"]
 
 proc val_eq(a, b: Value): bool =
   if a.kind == b.kind:
     case a.kind
-    of vk_bool: a.b == b.b
-    of vk_int:  a.i == b.i
-    of vk_str:  a.s == b.s
+    of VK_BOOL: a.b == b.b
+    of VK_INT:  a.i == b.i
+    of VK_STR:  a.s == b.s
   else:
     val_str(a) == val_str(b)
 
@@ -123,7 +123,7 @@ proc coerce_to_decl(decl: JsonNode, v: Value): Value =
     let s = val_str(v)
     for x in decl{"values"}:
       if x.get_str == s: return vs(s)
-    Value(kind: vk_str, s: "\0invalid")
+    Value(kind: VK_STR, s: "\0invalid")
   else: v
 
 proc json_to_value(decl: JsonNode, j: JsonNode): Value =
@@ -355,7 +355,7 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
 proc set_state(e: Engine, id: string, v: Value) =
   if id in e.state_decl:
     let c = coerce_to_decl(e.state_decl[id], v)
-    if c.kind == vk_str and c.s == "\0invalid":
+    if c.kind == VK_STR and c.s == "\0invalid":
       e.warnings.add "set: '" & val_str(v) & "' isn't a value of " & id
       return
     e.state[id] = c
@@ -363,15 +363,15 @@ proc set_state(e: Engine, id: string, v: Value) =
     e.state[id] = v
 
 const
-  MaxNesting = 8     ## as the pedal's runtime (`rules/program`): steps that steps run
-  MaxChained = 256   ## nest this deep at most, and run this many times in one event
+  MAX_NESTING = 8    ## as the pedal's runtime (`rules/program`): steps that steps run
+  MAX_CHAINED = 256  ## nest this deep at most, and run this many times in one event
 
 proc nested(e: Engine, acts: JsonNode) =
   ## Steps that steps run (an option's chosen steps, a toggle's own on / off
-  ## steps): a chain past MaxNesting deep, or past MaxChained in one event,
+  ## steps): a chain past MAX_NESTING deep, or past MAX_CHAINED in one event,
   ## stops there.
   if acts == nil or acts.len == 0: return
-  if e.depth >= MaxNesting or e.chained >= MaxChained:
+  if e.depth >= MAX_NESTING or e.chained >= MAX_CHAINED:
     inc e.cut
     return
   inc e.depth
@@ -385,7 +385,7 @@ proc choose(e: Engine, id: string, v: Value) =
   let d = e.state_decl.get_or_default(id, nil)
   if d == nil: return
   let c = coerce_to_decl(d, v)
-  if c.kind == vk_str and c.s == "\0invalid":
+  if c.kind == VK_STR and c.s == "\0invalid":
     e.warnings.add "choose: '" & val_str(v) & "' isn't a value of " & id
     return
   e.state[id] = c

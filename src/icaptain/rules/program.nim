@@ -8,33 +8,33 @@
 ##
 ## Layout (word offsets; every `off_*` is a word offset from the start):
 ##
-##   header      HeaderWords words, see `H_*`
-##   states      StateWords each:   type, min, max, default, persist,
+##   header      HEADER_WORDS words, see `H_*`
+##   states      STATE_WORDS each:   type, min, max, default, persist,
 ##                                  first enum name (string index), mirror binding,
 ##                                  id (string index: what a new program's memory
 ##                                  is matched by when it replaces this one live)
-##   bindings    BindingWords each: msg kind, channel (1..16, plus the output:
+##   bindings    BINDING_WORDS each: msg kind, channel (1..16, plus the output:
 ##                                  `channel_word`), number, bank msb, bank lsb,
 ##                                  on value, off value, mirrored state,
 ##                                  code run after turning on, after off (-1: none;
 ##                                  the gear's own messages, `send_on` / `send_off`)
-##   groups      GroupWords each:   state, members offset (-1: none),
+##   groups      GROUP_WORDS each:   state, members offset (-1: none),
 ##                                  scenes offset (-1: none; a scene per value)
 ##                                  -> one binding index (or -1) per enum value
-##   scenes      SceneWords each:   picks offset, pick count, effects offset, count,
+##   scenes      SCENE_WORDS each:   picks offset, pick count, effects offset, count,
 ##                                  group (-1: none), its value in the group
 ##                                  -> picks: (group, value) word pairs
 ##                                  -> effects: (binding, on) word pairs
-##   snapshots   SnapshotWords each: states offset, count, slots, persist
-##   controls    ControlWords each: kind, index, 4 handler offsets,
+##   snapshots   SNAPSHOT_WORDS each: states offset, count, slots, persist
+##   controls    CONTROL_WORDS each: kind, index, 4 handler offsets,
 ##                                  color, label, blink expr offsets,
 ##                                  first param, param count,
 ##                                  the controls that depend on it (2 words,
 ##                                  bit per control), the standard switches
 ##                                  it reaches (bit per switch)
-##   inbound     InboundWords each: event, channel (0 = any), number (-1 = any), code offset,
+##   inbound     INBOUND_WORDS each: event, channel (0 = any), number (-1 = any), code offset,
 ##                                  owning control (-1: global)
-##   params      ParamWords each:   channel (a `channel_word`), cc, min, max, default, step, label
+##   params      PARAM_WORDS each:   channel (a `channel_word`), cc, min, max, default, step, label
 ##   lists       the arrays the offsets above point at
 ##   status      what the pedal's status says (`H_STATUS_OFF`; 0: none):
 ##                 page state (-1: none), page count n, n page names (string
@@ -56,29 +56,29 @@
 ## and every index before the runtime trusts a program.
 
 const
-  Magic* = 0x5249            ## "IR"
-  FormatVersion* = 12           ## 12: a list's "chosen" steps, stored once (the state's chosen
-                                ## table, OP_CHOOSE, OP_CHOOSE_STEP); nested steps capped (MaxNesting)
+  MAGIC* = 0x5249            ## "IR"
+  FORMAT_VERSION* = 12          ## 12: a list's "chosen" steps, stored once (the state's chosen
+                                ## table, OP_CHOOSE, OP_CHOOSE_STEP); nested steps capped (MAX_NESTING)
                                 ## 11: the groups' own steps (`H_APPLIES`)
                                 ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
                                 ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
-  HeaderWords* = 35
-  StateWords* = 8
-  BindingWords* = 10
-  GroupWords* = 3
-  SceneWords* = 6
-  SnapshotWords* = 4
-  ControlWords* = 14
-  InboundWords* = 5
-  ParamWords* = 7
-  MaxControls* = 32
-  MaxStack* = 32
-  MaxBridged* = 16           ## standard switches a program can reach (bridge)
-  MaxLights* = 32            ## switches (1..MaxLights) a step can light (`OP_SET_LIGHT`)
-  MaxNesting* = 8            ## steps running steps of their own (an option's chosen steps, a
+  HEADER_WORDS* = 35
+  STATE_WORDS* = 8
+  BINDING_WORDS* = 10
+  GROUP_WORDS* = 3
+  SCENE_WORDS* = 6
+  SNAPSHOT_WORDS* = 4
+  CONTROL_WORDS* = 14
+  INBOUND_WORDS* = 5
+  PARAM_WORDS* = 7
+  MAX_CONTROLS* = 32
+  MAX_STACK* = 32
+  MAX_BRIDGED* = 16          ## standard switches a program can reach (bridge)
+  MAX_LIGHTS* = 32           ## switches (1..MaxLights) a step can light (`OP_SET_LIGHT`)
+  MAX_NESTING* = 8           ## steps running steps of their own (an option's chosen steps, a
                              ## toggle's on / off code) nest this deep at most: one deeper is
                              ## skipped, so a loop the compiler couldn't see stops safely
-  MaxChained* = 256          ## and run at most this many times in one event, all told
+  MAX_CHAINED* = 256         ## and run at most this many times in one event, all told
 
   # header slots
   H_MAGIC* = 0
@@ -192,7 +192,7 @@ type
                      ## steps (the state's chosen table), even if it was already so
     OP_CHOOSE_STEP   ## s, by: state s's value `by` on (wrapping), chosen as OP_CHOOSE
 
-const OpOperands*: array[Op, int] = [
+const OP_OPERANDS*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
   OP_CTL_HELD: 1, OP_TIMER: 1, OP_INPUT: 1,
   OP_EQ: 0, OP_NE: 0, OP_LT: 0, OP_LE: 0, OP_GT: 0, OP_GE: 0, OP_ADD: 0,
@@ -252,14 +252,14 @@ proc hdr*(p: Program, slot: int): int {.inline.} = p.w(slot)
 template rec(p: Program, h_off: int, size, i, field: int): int =
   p.w(p.hdr(h_off) + i * size + field)
 
-proc state_type*(p: Program, s: int): StateType = StateType(p.rec(H_STATES_OFF, StateWords, s, 0))
-proc state_min*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 1)
-proc state_max*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 2)
-proc state_default*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 3)
-proc state_persist*(p: Program, s: int): bool = p.rec(H_STATES_OFF, StateWords, s, 4) != 0
-proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 5)
-proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 6)
-proc state_id*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 7)
+proc state_type*(p: Program, s: int): StateType = StateType(p.rec(H_STATES_OFF, STATE_WORDS, s, 0))
+proc state_min*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 1)
+proc state_max*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 2)
+proc state_default*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 3)
+proc state_persist*(p: Program, s: int): bool = p.rec(H_STATES_OFF, STATE_WORDS, s, 4) != 0
+proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 5)
+proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 6)
+proc state_id*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 7)
 proc chosen_count*(p: Program): int =
   let o = p.hdr(H_CHOSEN)
   if o <= 0: 0 else: p.w(o)
@@ -273,78 +273,78 @@ proc chosen_code*(p: Program, s, v: int): int =
   -1
 
 # A message's channel word: the channel (1..16) in the low bits, and where it
-# goes (its gear's `output`) above them: OutBoth (0) everywhere, OutUsb the
-# pedal's USB only, OutDin 5-pin MIDI only (the DIN jack, the Mate over the
+# goes (its gear's `output`) above them: OUT_BOTH (0) everywhere, OUT_USB the
+# pedal's USB only, OUT_DIN 5-pin MIDI only (the DIN jack, the Mate over the
 # radio). A program from before outputs has none: everywhere.
 const
-  OutBoth* = 0
-  OutUsb* = 1
-  OutDin* = 2
-  OutputShift = 8
+  OUT_BOTH* = 0
+  OUT_USB* = 1
+  OUT_DIN* = 2
+  OUTPUT_SHIFT = 8
 
-proc channel_word*(channel, output: int): int = channel or (output shl OutputShift)
+proc channel_word*(channel, output: int): int = channel or (output shl OUTPUT_SHIFT)
 proc word_channel*(w: int): int = w and 0x1F
-proc word_output*(w: int): int = (w shr OutputShift) and 3
+proc word_output*(w: int): int = (w shr OUTPUT_SHIFT) and 3
 
-proc bind_kind*(p: Program, b: int): MsgKind = MsgKind(p.rec(H_BINDINGS_OFF, BindingWords, b, 0))
-proc bind_word*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 1)
+proc bind_kind*(p: Program, b: int): MsgKind = MsgKind(p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 0))
+proc bind_word*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 1)
 proc bind_channel*(p: Program, b: int): int = word_channel(p.bind_word(b))
-proc bind_number*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 2)
-proc bind_msb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 3)
-proc bind_lsb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 4)
-proc bind_on*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 5)
-proc bind_off*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 6)
-proc bind_state*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 7)
-proc bind_on_code*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 8)
-proc bind_off_code*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BindingWords, b, 9)
+proc bind_number*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 2)
+proc bind_msb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 3)
+proc bind_lsb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 4)
+proc bind_on*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 5)
+proc bind_off*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 6)
+proc bind_state*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 7)
+proc bind_on_code*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 8)
+proc bind_off_code*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 9)
 
-proc group_state*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 0)
-proc group_members*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 1)
-proc group_scenes*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GroupWords, g, 2)
+proc group_state*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GROUP_WORDS, g, 0)
+proc group_members*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GROUP_WORDS, g, 1)
+proc group_scenes*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GROUP_WORDS, g, 2)
 
-proc scene_picks*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 0)
-proc scene_pick_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 1)
-proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 2)
-proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 3)
-proc scene_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 4)
-proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SceneWords, sc, 5)
+proc scene_picks*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 0)
+proc scene_pick_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 1)
+proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 2)
+proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 3)
+proc scene_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 4)
+proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 5)
 
-proc snap_states*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 0)
-proc snap_count*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 1)
-proc snap_slots*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 2)
-proc snap_persist*(p: Program, sn: int): bool = p.rec(H_SNAPSHOTS_OFF, SnapshotWords, sn, 3) != 0
+proc snap_states*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 0)
+proc snap_count*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 1)
+proc snap_slots*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 2)
+proc snap_persist*(p: Program, sn: int): bool = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 3) != 0
 
-proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS_OFF, ControlWords, c, 0))
-proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 1)
-proc ctl_handler*(p: Program, c, ev: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 2 + ev)
-proc ctl_color*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 6)
-proc ctl_label*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 7)
-proc ctl_blink*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 8)
-proc ctl_first_param*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 9)
-proc ctl_params*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, ControlWords, c, 10)
+proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 0))
+proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 1)
+proc ctl_handler*(p: Program, c, ev: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 2 + ev)
+proc ctl_color*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 6)
+proc ctl_label*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 7)
+proc ctl_blink*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 8)
+proc ctl_first_param*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 9)
+proc ctl_params*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 10)
 proc ctl_dependents*(p: Program, c: int): uint32 =
   ## The controls (bit per control) that read or set states this one sets,
   ## or read it directly: what stops working right if it's made standard.
-  (uint32(p.rec(H_CONTROLS_OFF, ControlWords, c, 11)) and 0xFFFF) or
-    ((uint32(p.rec(H_CONTROLS_OFF, ControlWords, c, 12)) and 0xFFFF) shl 16)
+  (uint32(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 11)) and 0xFFFF) or
+    ((uint32(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 12)) and 0xFFFF) shl 16)
 proc ctl_reaches*(p: Program, c: int): uint32 =
   ## The standard switches (bit per switch, 0-based) this control reads or sets.
-  uint32(p.rec(H_CONTROLS_OFF, ControlWords, c, 13)) and 0xFFFF
+  uint32(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 13)) and 0xFFFF
 
-proc in_event*(p: Program, i: int): InboundEvent = InboundEvent(p.rec(H_INBOUND_OFF, InboundWords, i, 0))
-proc in_channel*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 1)
-proc in_number*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 2)
-proc in_code*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 3)
-proc in_control*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, InboundWords, i, 4)
+proc in_event*(p: Program, i: int): InboundEvent = InboundEvent(p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 0))
+proc in_channel*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 1)
+proc in_number*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 2)
+proc in_code*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 3)
+proc in_control*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 4)
 
-proc param_word*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 0)
+proc param_word*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 0)
 proc param_channel*(p: Program, i: int): int = word_channel(p.param_word(i))
-proc param_cc*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 1)
-proc param_min*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 2)
-proc param_max*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 3)
-proc param_default*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 4)
-proc param_step*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 5)
-proc param_label*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, ParamWords, i, 6)
+proc param_cc*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 1)
+proc param_min*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 2)
+proc param_max*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 3)
+proc param_default*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 4)
+proc param_step*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 5)
+proc param_label*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 6)
 
 proc count*(p: Program, h: int): int {.inline.} = p.hdr(h)
 
@@ -387,10 +387,10 @@ proc source_hash*(p: Program): uint32 =
 
 proc bridge_mask*(p: Program): uint32 = uint32(p.hdr(H_BRIDGE) and 0xFFFF)
 
-const FnvBasis* = 2166136261'u32   ## FNV-1a's starting value
+const FNV_BASIS* = 2166136261'u32  ## FNV-1a's starting value
 
-proc fnv_add*(h: var uint32, data: openArray[char]) =
-  ## Hash more bytes into an FNV-1a `h` (from `FnvBasis`): the same as
+proc fnv_add*(h: var uint32, data: open_array[char]) =
+  ## Hash more bytes into an FNV-1a `h` (from `FNV_BASIS`): the same as
   ## `fnv1a` over everything added, in order, without joining it first.
   ## (The multiply by the FNV prime, 2^24 + 403, is written as shifts and adds:
   ## the browser's numbers can't hold the full product.)
@@ -398,9 +398,9 @@ proc fnv_add*(h: var uint32, data: openArray[char]) =
     let x = h xor uint32(ord(ch))
     h = x + (x shl 1) + (x shl 4) + (x shl 7) + (x shl 8) + (x shl 24)
 
-proc fnv1a*(data: openArray[char]): uint32 =
+proc fnv1a*(data: open_array[char]): uint32 =
   ## FNV-1a, 32-bit: the advanced source's fingerprint.
-  result = FnvBasis
+  result = FNV_BASIS
   result.fnv_add(data)
 proc code*(p: Program, pc: int): int {.inline.} = p.w(p.hdr(H_CODE_OFF) + pc)
 
@@ -429,30 +429,30 @@ proc op_len(p: Program, pc: int): int =
   let op = Op(o)
   if op == OP_MAP: 2 + p.code(pc + 1)
   elif op == OP_MAP_WIDE: 2 + 2 * p.code(pc + 1)
-  else: 1 + OpOperands[op]
+  else: 1 + OP_OPERANDS[op]
 
 proc verify*(p: Program): string =
   ## "" if the program is safe to run, else the first problem found. Checks
   ## the header, every table index, and that every jump and code offset lands
   ## on an instruction ahead of it.
-  if p.words < HeaderWords: return "too short"
-  if p.hdr(H_MAGIC) != Magic: return "bad magic"
-  if p.hdr(H_VERSION) != FormatVersion: return "unsupported version"
+  if p.words < HEADER_WORDS: return "too short"
+  if p.hdr(H_MAGIC) != MAGIC: return "bad magic"
+  if p.hdr(H_VERSION) != FORMAT_VERSION: return "unsupported version"
   if p.hdr(H_WORDS) != p.words: return "length mismatch"
-  if p.count(H_CONTROLS) > MaxControls: return "too many controls"
+  if p.count(H_CONTROLS) > MAX_CONTROLS: return "too many controls"
   let code_off = p.hdr(H_CODE_OFF)
   let code_len = p.hdr(H_CODE_LEN)
-  if code_off < HeaderWords or code_off + code_len > p.words: return "code out of range"
-  for (h, h_off, size) in [(H_STATES, H_STATES_OFF, StateWords),
-                           (H_BINDINGS, H_BINDINGS_OFF, BindingWords),
-                           (H_GROUPS, H_GROUPS_OFF, GroupWords),
-                           (H_SCENES, H_SCENES_OFF, SceneWords),
-                           (H_SNAPSHOTS, H_SNAPSHOTS_OFF, SnapshotWords),
-                           (H_CONTROLS, H_CONTROLS_OFF, ControlWords),
-                           (H_INBOUND, H_INBOUND_OFF, InboundWords),
-                           (H_PARAMS, H_PARAMS_OFF, ParamWords)]:
+  if code_off < HEADER_WORDS or code_off + code_len > p.words: return "code out of range"
+  for (h, h_off, size) in [(H_STATES, H_STATES_OFF, STATE_WORDS),
+                           (H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS),
+                           (H_GROUPS, H_GROUPS_OFF, GROUP_WORDS),
+                           (H_SCENES, H_SCENES_OFF, SCENE_WORDS),
+                           (H_SNAPSHOTS, H_SNAPSHOTS_OFF, SNAPSHOT_WORDS),
+                           (H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS),
+                           (H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS),
+                           (H_PARAMS, H_PARAMS_OFF, PARAM_WORDS)]:
     let n = p.count(h)
-    if n < 0 or p.hdr(h_off) < HeaderWords or p.hdr(h_off) + n * size > p.words:
+    if n < 0 or p.hdr(h_off) < HEADER_WORDS or p.hdr(h_off) + n * size > p.words:
       return "table out of range"
   # Instruction boundaries, then operands.
   var starts = new_seq[bool](code_len + 1)
@@ -491,7 +491,7 @@ proc verify*(p: Program): string =
     of OP_PEDAL:
       if a < 0 or a > ord(high(PedalValue)): return "pedal value at " & $pc
     of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE:
-      if a < 0 or a >= MaxBridged: return "switch index at " & $pc
+      if a < 0 or a >= MAX_BRIDGED: return "switch index at " & $pc
     of OP_JZ, OP_JMP:
       if a <= pc or a > code_len or (a < code_len and not starts[a]):
         return "jump at " & $pc
@@ -499,7 +499,7 @@ proc verify*(p: Program): string =
       if a < 0 or a >= nt: return "timer index at " & $pc
       if not entry_ok(p.code(pc + 4)) or p.code(pc + 4) == -1: return "timer code at " & $pc
     of OP_AND, OP_OR, OP_CONCAT:
-      if a < 0 or a > MaxStack: return "arity at " & $pc
+      if a < 0 or a > MAX_STACK: return "arity at " & $pc
     of OP_MAP, OP_MAP_WIDE:
       if a < 0: return "map size at " & $pc
     else: discard
@@ -514,7 +514,7 @@ proc verify*(p: Program): string =
   for i in 0 ..< p.count(H_INBOUND):
     if not entry_ok(p.in_code(i)) or p.in_code(i) == -1: return "inbound offset"
     if p.in_control(i) < -1 or p.in_control(i) >= nc: return "inbound control"
-    let ev = p.rec(H_INBOUND_OFF, InboundWords, i, 0)
+    let ev = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 0)
     if ev < 0 or ev > ord(high(InboundEvent)): return "inbound event"
   for s in 0 ..< ns:
     let m = p.state_mirror(s)
@@ -532,7 +532,7 @@ proc verify*(p: Program): string =
     let m = p.group_members(g)
     if m != -1:
       let n = p.state_max(s) + 1
-      if m < HeaderWords or m + n > p.words: return "group members"
+      if m < HEADER_WORDS or m + n > p.words: return "group members"
       for k in 0 ..< n:
         let b = p.w(m + k)
         if b < -1 or b >= nb: return "group member binding"
@@ -541,7 +541,7 @@ proc verify*(p: Program): string =
       # A scenes group: its choice is one of its scenes, which it can't pick in.
       if m != -1: return "group members and scenes"
       let n = p.state_max(s) + 1
-      if l < HeaderWords or l + n > p.words: return "group scenes"
+      if l < HEADER_WORDS or l + n > p.words: return "group scenes"
       for k in 0 ..< n:
         let sc = p.w(l + k)
         if sc < 0 or sc >= p.count(H_SCENES): return "group scene"
@@ -549,7 +549,7 @@ proc verify*(p: Program): string =
   for sc in 0 ..< p.count(H_SCENES):
     let e = p.scene_effects(sc)
     if p.scene_effect_count(sc) > 0:
-      if e < HeaderWords or e + 2 * p.scene_effect_count(sc) > p.words: return "scene effects"
+      if e < HEADER_WORDS or e + 2 * p.scene_effect_count(sc) > p.words: return "scene effects"
       for k in 0 ..< p.scene_effect_count(sc):
         let b = p.w(e + 2 * k)
         if b < 0 or b >= nb: return "scene effect binding"
@@ -560,7 +560,7 @@ proc verify*(p: Program): string =
       return "scene value"
     let pk = p.scene_picks(sc)
     if p.scene_pick_count(sc) > 0:
-      if pk < HeaderWords or pk + 2 * p.scene_pick_count(sc) > p.words: return "scene picks"
+      if pk < HEADER_WORDS or pk + 2 * p.scene_pick_count(sc) > p.words: return "scene picks"
       for k in 0 ..< p.scene_pick_count(sc):
         let g = p.w(pk + 2 * k)
         if g < 0 or g >= ng: return "scene pick group"
@@ -571,7 +571,7 @@ proc verify*(p: Program): string =
   for sn in 0 ..< nsn:
     let o = p.snap_states(sn)
     let n = p.snap_count(sn)
-    if n < 1 or o < HeaderWords or o + n > p.words: return "snapshot states"
+    if n < 1 or o < HEADER_WORDS or o + n > p.words: return "snapshot states"
     for k in 0 ..< n:
       let s = p.w(o + k)
       if s < 0 or s >= ns: return "snapshot state"
@@ -579,7 +579,7 @@ proc verify*(p: Program): string =
     snap_total += n * p.snap_slots(sn)
   if snap_total != p.hdr(H_SNAP_VALUES): return "snapshot total"
   let so = p.hdr(H_STRINGS_OFF)
-  if so < HeaderWords or so >= p.words: return "strings offset"
+  if so < HEADER_WORDS or so >= p.words: return "strings offset"
   var at = so + 1
   for _ in 0 ..< p.string_count:
     if at >= p.words: return "strings range"
@@ -591,7 +591,7 @@ proc verify*(p: Program): string =
     if p.state_id(s) < 0 or p.state_id(s) >= p.string_count: return "state id"
   let st = p.hdr(H_STATUS_OFF)
   if st != 0:
-    if st < HeaderWords or st + 3 > p.words: return "status offset"
+    if st < HEADER_WORDS or st + 3 > p.words: return "status offset"
     let ps = p.page_state
     if ps < -1 or ps >= ns: return "page state"
     let np = p.page_count
@@ -612,19 +612,19 @@ proc verify*(p: Program): string =
       if p.knob_name(k) < 0 or p.knob_name(k) >= p.string_count: return "knob name"
   let cb = p.hdr(H_CHOSEN)
   if cb != 0:
-    if cb < HeaderWords or cb + 1 > p.words: return "chosen offset"
+    if cb < HEADER_WORDS or cb + 1 > p.words: return "chosen offset"
     let n = p.chosen_count
     if n < 0 or cb + 1 + 2 * n > p.words: return "chosen range"
     for k in 0 ..< n:
       let s = p.chosen_state(k)
       if s < 0 or s >= ns or p.state_type(s) != ST_ENUM: return "chosen state"
       let t = p.chosen_table(k)
-      if t < HeaderWords or t + p.state_max(s) + 1 > p.words: return "chosen table"
+      if t < HEADER_WORDS or t + p.state_max(s) + 1 > p.words: return "chosen table"
       for v in 0 .. p.state_max(s):
         if not entry_ok(p.w(t + v)): return "chosen code"
   let ap = p.hdr(H_APPLIES)
   if ap != 0:
-    if ap < HeaderWords or ap + 1 > p.words: return "applies offset"
+    if ap < HEADER_WORDS or ap + 1 > p.words: return "applies offset"
     let n = p.apply_count
     if n < 0 or ap + 1 + 2 * n > p.words: return "applies range"
     for k in 0 ..< n:

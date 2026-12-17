@@ -58,7 +58,7 @@ proc ppb_read(e: var Emu, offset: uint32): uint32 =
 
 proc ppb_write(e: var Emu, offset: uint32, value: uint32) =
   e.exit_block = true
-  const HardwareInterruptMask = (1'u32 shl MaxHardwareIrq) - 1
+  const HARDWARE_INTERRUPT_MASK = (1'u32 shl MAX_HARDWARE_IRQ) - 1
   case offset
   of 0xd04:
     if (value and (1'u32 shl 31)) != 0:
@@ -79,7 +79,7 @@ proc ppb_write(e: var Emu, offset: uint32, value: uint32) =
     e.cpu.pending_interrupts = e.cpu.pending_interrupts or value
     e.cpu.interrupts_updated = true
   of 0x280:
-    e.cpu.pending_interrupts = e.cpu.pending_interrupts and (not value or HardwareInterruptMask)
+    e.cpu.pending_interrupts = e.cpu.pending_interrupts and (not value or HARDWARE_INTERRUPT_MASK)
   of 0x100:
     e.cpu.enabled_interrupts = e.cpu.enabled_interrupts or value
     e.cpu.interrupts_updated = true
@@ -110,9 +110,9 @@ proc ppb_write(e: var Emu, offset: uint32, value: uint32) =
 # with that core in `cpu`).
 proc init_systick(e: var Emu, t: ptr Timer32, k: int32): int32 =
   t32_init(t, 125e6)
-  result = pa_create(e, t, pk_systick, k)
+  result = pa_create(e, t, PK_SYSTICK, k)
   t32_set_top(e, t, float64(0xffffff))
-  t32_set_mode(e, t, tm_decrement)
+  t32_set_mode(e, t, TM_DECREMENT)
   pa_set_target(e, result, 0)
   pa_set_enable(e, result, true)
   # reset()

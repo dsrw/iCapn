@@ -10,24 +10,24 @@ import ./models/[config, palette, midi, controls]
 import ./hal/hal
 import ./ui/model
 import ./rules/player
-from ./rules/program import FormatVersion, fnv_add, FnvBasis
+from ./rules/program import FORMAT_VERSION, fnv_add, FNV_BASIS
 import ./sysex/[receiver, stream, mirror_test, mirror_tx]
 import ./dfu/crc32
 
-const HasDfu = not defined(sim_host)
+const HAS_DFU = not defined(sim_host)
   ## Firmware updates over SysEx (SYSEX-DFU.md): the device and the emulated one,
   ## and the ESP32-S3 (its OTA slots: ESP32-S3.md); the host engine has no
   ## flash or bootloader to update.
-when HasDfu and defined(esp32):
+when HAS_DFU and defined(esp32):
   import ./dfu/receive_esp32
-elif HasDfu:
+elif HAS_DFU:
   import ./dfu/[receive, layout]
 else:
   type
     FwSession = object
-    FwError = enum reNone
+    FwError = enum RE_NONE
 
-const TrialConfirmMs = 30_000'u32
+const TRIAL_CONFIRM_MS = 30_000'u32
   ## A new firmware that's run this long (or answered a HELLO) works: it confirms
   ## itself. One that hangs or crashes first is restarted by the watchdog, and
   ## after a few tries the bootloader goes back to the one before.
@@ -38,13 +38,13 @@ when defined(rules_demo):
   import std/json
   import ./rules/document
   from ./config_json import load_controls
-  const DemoSplit = split(parse_json(static_read("../../dsl/examples/demo-pedal.json")),
+  const DEMO_SPLIT = split(parse_json(static_read("../../dsl/examples/demo-pedal.json")),
                           new_j_object())
-  const DemoRules = DemoSplit.program
-  const DemoConfig = block:   # (made here, at compile time: the pedal reads no JSON)
+  const DEMO_RULES = DEMO_SPLIT.program
+  const DEMO_CONFIG = block:  # (made here, at compile time: the pedal reads no JSON)
     var c = default_config()
-    load_controls(DemoSplit.controls, c)
-    c.advanced_src = DemoSplit.source
+    load_controls(DEMO_SPLIT.controls, c)
+    c.advanced_src = DEMO_SPLIT.source
     config_blob(c)
   var demo_rules: seq[uint8]
 
@@ -65,17 +65,17 @@ const
     ## user can kill the screen while the footswitch LEDs stay usably lit.
 
 const
-  KnobStatusMs = 1500'u32
+  KNOB_STATUS_MS = 1500'u32
     ## A knob moving (encoder, expression pedal) shows this long in the status.
-  PageStatusMs = 2000'u32
+  PAGE_STATUS_MS = 2000'u32
     ## A page change shows this long.
 
 const
-  UsbComputerSwitch* = 0   ## footswitch 1: held at power-on, USB connects to a computer
-  UsbGearSwitch* = 5       ## footswitch 6: held at power-on, USB connects to gear
-  RestartDelayMs = 200'u32 ## "Restart now" waits this long (a config on its way lands first)
+  USB_COMPUTER_SWITCH* = 0 ## footswitch 1: held at power-on, USB connects to a computer
+  USB_GEAR_SWITCH* = 5     ## footswitch 6: held at power-on, USB connects to gear
+  RESTART_DELAY_MS = 200'u32 ## "Restart now" waits this long (a config on its way lands first)
 
-const LogForwardCap = 64
+const LOG_FORWARD_CAP = 64
   ## Core0's log: one pass's entries at most (the ring to core1 is as big).
 
 type IoApp* = object
@@ -107,7 +107,7 @@ type IoApp* = object
   adv_sig: uint32          ## the advanced flags + source last checked against (hashed)
   rest_until*: uint32      ## an upload's config or program came, its other half on its way:
                            ## the advanced controls wait for it till then (0: not waiting)
-  links: array[LinkCount, uint32]   ## who uses whom, for the pedal's prompts
+  links: array[LINK_COUNT, uint32]  ## who uses whom, for the pedal's prompts
   sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
   last_page: int           ## the page last seen (-2: none yet; a change shows)
   page_until: uint32       ## a page change shows until then
@@ -168,12 +168,12 @@ proc log_rules(self: var IoApp, what: int) =
 proc log_usb(self: var IoApp, what: UsbEvent) =
   self.engine.log.push(EV_USB, MidiMsg(data2: uint8(ord(what))), self.hal.ticks_ms)
 
-proc boot_usb_role*(held: openArray[bool]): int =
+proc boot_usb_role*(held: open_array[bool]): int =
   ## A switch held at power-on chooses what USB connects to, and the choice
   ## is kept (USB-HOST.md): footswitch 1 a computer, footswitch 6 gear; both,
   ## a computer (the way back wins). -1: neither held.
-  if held.len > UsbComputerSwitch and held[UsbComputerSwitch]: ord(UR_COMPUTER)
-  elif held.len > UsbGearSwitch and held[UsbGearSwitch]: ord(UR_GEAR)
+  if held.len > USB_COMPUTER_SWITCH and held[USB_COMPUTER_SWITCH]: ord(UR_COMPUTER)
+  elif held.len > USB_GEAR_SWITCH and held[USB_GEAR_SWITCH]: ord(UR_GEAR)
   else: -1
 
 proc track_gear(self: var IoApp) =
@@ -192,7 +192,7 @@ proc track_gear(self: var IoApp) =
 proc adv_signature(c: Config): uint32 =
   ## What decides whether the program fits the config: the advanced flags and
   ## the advanced source (hashed: no copy of the source is made or kept).
-  result = FnvBasis
+  result = FNV_BASIS
   for s in c.switches: result.fnv_add([char(ord(s.advanced))])
   result.fnv_add([char(ord(c.encoder.advanced))])
   for e in c.expression: result.fnv_add([char(ord(e.advanced))])
@@ -212,7 +212,7 @@ proc check_rules(self: var IoApp, quiet = false) =
   template cfg: untyped = self.engine.config
   self.adv_sig = adv_signature(cfg)
   self.rules_on = false
-  self.links = default(array[LinkCount, uint32])
+  self.links = default(array[LINK_COUNT, uint32])
   if not self.rules_loaded: return
   var ok = self.rules.rt.prog.source_hash == fnv1a(cfg.advanced_src)
   for i, s in cfg.switches:
@@ -234,9 +234,9 @@ proc check_rules(self: var IoApp, quiet = false) =
   proc slot(p: Program, c: int): int =
     let k = p.ctl_index(c)
     case p.ctl_kind(c)
-    of CK_SWITCH: (if k in 1 .. LinkEncoder: k - 1 else: -1)
-    of CK_ENCODER: LinkEncoder
-    of CK_EXPRESSION: (if k in 1 .. LinkCount - LinkPedal: LinkPedal + k - 1 else: -1)
+    of CK_SWITCH: (if k in 1 .. LINK_ENCODER: k - 1 else: -1)
+    of CK_ENCODER: LINK_ENCODER
+    of CK_EXPRESSION: (if k in 1 .. LINK_COUNT - LINK_PEDAL: LINK_PEDAL + k - 1 else: -1)
   for c in 0 ..< p.count(H_CONTROLS):
     let me = slot(p, c)
     if me < 0 or ((self.rules.rt.enabled shr c) and 1) == 0: continue
@@ -246,8 +246,8 @@ proc check_rules(self: var IoApp, quiet = false) =
       if ((deps shr o) and 1) != 0 and os >= 0 and ((self.rules.rt.enabled shr o) and 1) != 0:
         self.links[me] = self.links[me] or (1'u32 shl os)
     let reach = p.ctl_reaches(c)
-    for i in 0 ..< MaxBridged:
-      if ((reach shr i) and 1) != 0 and i < LinkEncoder:
+    for i in 0 ..< MAX_BRIDGED:
+      if ((reach shr i) and 1) != 0 and i < LINK_ENCODER:
         self.links[i] = self.links[i] or (1'u32 shl me)
   for i in 0 ..< cfg.switches.len:
     let st = self.engine.bridge_state(i)
@@ -262,7 +262,7 @@ proc await_rest(self: var IoApp) =
   ## editor sends them one after the other). They wait for it rather than
   ## say they're broken, till the session would have timed out.
   if not self.rules_on and any_advanced(self.engine.config):
-    self.rest_until = max(1'u32, self.hal.ticks_ms + uint32(SessionTimeoutMs))
+    self.rest_until = max(1'u32, self.hal.ticks_ms + uint32(SESSION_TIMEOUT_MS))
 
 proc rules_broken(self: IoApp): bool =
   ## Advanced controls with no program that fits them, and none on its way:
@@ -283,7 +283,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
   var (data, n) = self.hal.rules_load()
   when defined(rules_demo):
     if n == 0:
-      demo_rules = @DemoRules
+      demo_rules = @DEMO_RULES
       data = cast[ptr UncheckedArray[uint8]](demo_rules[0].addr)
       n = demo_rules.len
   self.rules_on = false
@@ -305,8 +305,8 @@ proc load_rules*(self: var IoApp, quiet = false) =
   self.check_rules(quiet)
 
 const
-  RulesMax = 16 * 1024 - 12   ## each flash region less its header
-  ConfigMax = 16 * 1024 - 12
+  RULES_MAX = 16 * 1024 - 12  ## each flash region less its header
+  CONFIG_MAX = 16 * 1024 - 12
 
 template bytes(s: string): untyped = s.to_open_array_byte(0, s.high)
   ## A string's bytes (an upload's, a config blob's), in place.
@@ -393,9 +393,9 @@ proc clear_upload(self: var IoApp, target: uint8): SysexError =
 
 proc route_of(port: MidiPort): uint8 =
   case port
-  of PORT_USB: RouteUsb
-  of PORT_AIR: RouteRadio
-  of PORT_DIN: RouteDin
+  of PORT_USB: ROUTE_USB
+  of PORT_AIR: ROUTE_RADIO
+  of PORT_DIN: ROUTE_DIN
 
 proc set_remote(self: var IoApp) = send_remote(self.remote)
 
@@ -415,7 +415,7 @@ proc unsubscribe(self: var IoApp) =
     self.set_remote()
 
 proc settings_body(s: SystemConfig): seq[uint8] =
-  for k in PedalSettings:
+  for k in PEDAL_SETTINGS:
     result.add uint8(ord(k))
     result.put_num(uint32(s.setting(k)), 2)
 
@@ -504,7 +504,7 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     self.write_settings(sq, b, now)
   of CMD_SEND_MIDI:
     # MIDI learn from the editor: send these, as the rig's gear would.
-    if b.len < 5 or (b.len - 1) mod 4 != 0 or (b.len - 1) div 4 > SendMidiMax or b[0] > SEND_DIN:
+    if b.len < 5 or (b.len - 1) mod 4 != 0 or (b.len - 1) div 4 > SEND_MIDI_MAX or b[0] > SEND_DIN:
       return nak(sq, SE_FRAME)
     let output = case b[0]
       of SEND_USB: OUT_USB
@@ -541,7 +541,7 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     # The editor's Play: a click on a group applies it, on gear flips it, as
     # a step would (NAK 8: the program has no such group or on/off memory).
     # Not a touch either.
-    if b.len < 2 or b.len > 1 + DoIdMax or b[0] > DO_TOGGLE: return nak(sq, SE_FRAME)
+    if b.len < 2 or b.len > 1 + DO_ID_MAX or b[0] > DO_TOGGLE: return nak(sq, SE_FRAME)
     var id = new_string(b.len - 1)
     for k in 1 ..< b.len: id[k - 1] = char(b[k])
     let done = self.rules_on and (if b[0] == DO_APPLY: self.rules.rt.apply_group(id)
@@ -557,26 +557,26 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
 
 proc confirm_firmware(self: var IoApp) =
   ## This firmware works: no longer on trial.
-  when HasDfu:
+  when HAS_DFU:
     if not self.fw_trial: return
     self.fw_trial = false
     discard confirm(self.hal.running_slot)
     self.hal.watchdog_stop()
 
 proc firmware_error(e: FwError): SysexError =
-  when HasDfu:
+  when HAS_DFU:
     case e
-    of reNone: SE_NONE
-    of reTooBig, reOverrun: SE_SIZE
-    of reWrongSlot: SE_INVALID
-    of reCrc: SE_CRC
-    of reTrial, reVerify: SE_STORE
-    of reState: SE_NO_SESSION
+    of RE_NONE: SE_NONE
+    of RE_TOO_BIG, RE_OVERRUN: SE_SIZE
+    of RE_WRONG_SLOT: SE_INVALID
+    of RE_CRC: SE_CRC
+    of RE_TRIAL, RE_VERIFY: SE_STORE
+    of RE_STATE: SE_NO_SESSION
   else: SE_TARGET
 
 proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: bool] =
   ## A firmware's BEGIN, DATA or COMMIT (target 4): written as it comes.
-  when HasDfu:
+  when HAS_DFU:
     case o.action
     of RA_FW_BEGIN:
       let ok = self.fw_rx.rx_begin(uint32(o.length), o.crc, self.hal.running_slot)
@@ -585,7 +585,7 @@ proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: 
       let ok = self.fw_rx.rx_chunk(o.body)
       result.reply = self.sysex.fw_reply(o, if ok: SE_NONE else: firmware_error(self.fw_rx.err))
     of RA_FW_COMMIT:
-      let ok = self.fw_rx.rx_finish() == rxDone
+      let ok = self.fw_rx.rx_finish() == RX_DONE
       result.reply = self.sysex.fw_reply(o, if ok: SE_NONE else: firmware_error(self.fw_rx.err))
       result.reboot = ok                         # into the new one, on trial
     else: discard
@@ -596,20 +596,20 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
   template sys: untyped = self.engine.config.system
   let (blob_len, blob_crc) = blob_size_crc(self.engine.config)   # (not made: INFO comes often)
   InfoExtra(config_len: blob_len, config_crc: blob_crc,
-            unique_id: self.hal.unique_id, version: FirmwareVersion,
-            program_format: FormatVersion,
+            unique_id: self.hal.unique_id, version: FIRMWARE_VERSION,
+            program_format: FORMAT_VERSION,
             mode: (if self.remote.editing: MODE_EDITING else: MODE_PLAYING),
             subscribed: self.stream.on, locked: self.remote.show != SHOW_RELEASE,
             rig_edited: sys.rig_edited, busy: self.ui.busy, rules_broken: self.rules_broken,
             rig_fingerprint: self.rig_fp,
             rig_version: sys.rig_version, rig_id: sys.rig_id,
-            build_id: self.hal.build_id, can_update: HasDfu and self.hal.can_update,
+            build_id: self.hal.build_id, can_update: HAS_DFU and self.hal.can_update,
             trial: self.fw_trial, slot: self.hal.running_slot,
             foreign: defined(esp32),            # (ESP32-S3.md: the editor connects, its build aside)
             # Over USB a host blocked by a busy pedal waits at the USB level (TinyUSB
             # only re-arms its endpoint with room), so several frames may be on their
             # way; the radio has no such flow control: one at a time.
-            window: (if port == PORT_USB: UploadWindow else: 1))
+            window: (if port == PORT_USB: UPLOAD_WINDOW else: 1))
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
@@ -672,7 +672,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   else:
     when defined(rules_demo):
       var demo = defaults
-      if load_config_blob(DemoConfig, demo):    # its controls and source, on `defaults`
+      if load_config_blob(DEMO_CONFIG, demo):   # its controls and source, on `defaults`
         cfg.switches = demo.switches
         cfg.encoder = demo.encoder
         cfg.push = demo.push
@@ -690,7 +690,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.hal.usb_start(self.usb_gear)
   # Core0's log only holds entries until they're forwarded to core1 (every
   # pass), which keeps the full history.
-  self.engine = Engine.init(cfg, board, log_capacity = LogForwardCap)
+  self.engine = Engine.init(cfg, board, log_capacity = LOG_FORWARD_CAP)
   self.prev_switches = new_seq[bool](board.switch_count)
   self.ui = UiState(screen: SC_MAIN, led_one: -1)
   self.bl_last = -1          # force the first frame to apply the backlight
@@ -702,12 +702,12 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.charge_last = (if cfg.system.battery_charging: 1 else: 0)
   self.engine.send_ready_ping()
   self.apply_radio()
-  self.sysex.max_len[TARGET_RULES] = RulesMax
-  self.sysex.max_len[TARGET_CONFIG] = ConfigMax
-  self.sysex.firmware = FirmwareName
-  when HasDfu:
+  self.sysex.max_len[TARGET_RULES] = RULES_MAX
+  self.sysex.max_len[TARGET_CONFIG] = CONFIG_MAX
+  self.sysex.firmware = FIRMWARE_NAME
+  when HAS_DFU:
     if self.hal.can_update:
-      self.sysex.max_len[TARGET_FIRMWARE] = int(SlotLen)
+      self.sysex.max_len[TARGET_FIRMWARE] = int(SLOT_LEN)
       self.fw_trial = on_trial(self.hal.running_slot)
       self.fw_boot_ms = self.hal.ticks_ms
   self.rig_fp = rig_fingerprint(cfg)
@@ -717,9 +717,9 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
     self.prev_hw[i] = held[i]
   self.acted_sw = new_seq[bool](board.switch_count)
   self.drive_sw = new_seq[bool](board.switch_count)
-  self.drive_jack = new_seq[int](MaxPedals)
-  self.drive_jack_hw = new_seq[int](MaxPedals)
-  self.jack_editing = new_seq[bool](MaxPedals)
+  self.drive_jack = new_seq[int](MAX_PEDALS)
+  self.drive_jack_hw = new_seq[int](MAX_PEDALS)
+  self.jack_editing = new_seq[bool](MAX_PEDALS)
   for j in self.drive_jack.mitems: j = -1
   send_remote(self.remote)   # nothing asked yet
   if chosen == ord(UR_COMPUTER): self.log_usb(UE_SET_COMPUTER)
@@ -761,7 +761,7 @@ proc push_pixels(self: var IoApp) =
         else: self.engine.config.palette.led_of(self.engine.shade_of(i))
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
-      of LB_EACH: (if i < MaxSwitches: self.ui.led_each[i] else: off)
+      of LB_EACH: (if i < MAX_SWITCHES: self.ui.led_each[i] else: off)
     var col = if self.ui.led_base == LB_ENGINE: own.scale_brightness(self.engine.brightness) else: own
     if i == self.ui.led_one:
       col = self.ui.led_one_color
@@ -812,7 +812,7 @@ proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
     var name = self.knob_name(int(m.channel), int(m.data1))
     if name == "": name = "CC" & $m.data1
     self.knob_text = name & " " & $m.data2
-    self.knob_until = now + KnobStatusMs
+    self.knob_until = now + KNOB_STATUS_MS
   if self.rules_on:
     for k in rules_from ..< self.rules.rt.sent.len:
       let o = self.rules.rt.sent[k]
@@ -820,7 +820,7 @@ proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
       let name = self.knob_name(o.channel, o.number)
       if name == "": continue           # only knobs the rig names
       self.knob_text = name & " " & $o.value
-      self.knob_until = now + KnobStatusMs
+      self.knob_until = now + KNOB_STATUS_MS
 
 proc track_page(self: var IoApp, now: uint32) =
   ## A page change shows its name for a moment.
@@ -829,7 +829,7 @@ proc track_page(self: var IoApp, now: uint32) =
   if pg != self.last_page:
     if self.last_page != -2 and pg >= 0:
       self.page_text = self.rules.rt.page_name(pg)
-      self.page_until = now + PageStatusMs
+      self.page_until = now + PAGE_STATUS_MS
     self.last_page = pg
 
 proc status_line*(self: var IoApp, now: uint32): tuple[text: string, transient: bool] =
@@ -853,17 +853,17 @@ proc publish_status(self: var IoApp): bool =
   ## Publish the status block if anything in it changed. True if it did.
   var s: Status
   template eng: untyped = self.engine   # an alias: a `let` copies the engine
-  for i in 0 ..< min(eng.sw.len, MaxSwitches):
+  for i in 0 ..< min(eng.sw.len, MAX_SWITCHES):
     s.sw_on[i] = eng.sw[i].is_on
     s.sw_led[i] = int16(eng.sw[i].led)
-  for j in 0 ..< min(eng.exp.len, MaxPedals):
+  for j in 0 ..< min(eng.exp.len, MAX_PEDALS):
     s.exp_latched[j] = eng.exp[j].latched_on
     s.exp_toggle[j] = eng.exp[j].toggle_on
     s.exp_sent[j] = int16(eng.exp[j].last_sent)
   if self.ui.screen == SC_CONTROLS:
     # Raw pedal readings only matter to Controls' sweep detection; elsewhere
     # their noise would republish the status every pass.
-    for j in 0 ..< min(eng.config.expression.len, MaxPedals):
+    for j in 0 ..< min(eng.config.expression.len, MAX_PEDALS):
       s.exp_raw[j] = int16(self.hal.read_adc(j))
     s.exp_raw_valid = true
   s.enc_value = int32(eng.enc_value)
@@ -877,7 +877,7 @@ proc publish_status(self: var IoApp): bool =
   if self.rules_on:
     s.bridge_mask = self.rules.rt.prog.bridge_mask
     s.links = self.links
-  for i in 0 ..< min(eng.sw.len, MaxSwitches):
+  for i in 0 ..< min(eng.sw.len, MAX_SWITCHES):
     if self.rules_on and self.sw_advanced(i):
       s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
       self.rules.copy_label(i, s.sw_label[i])
@@ -888,17 +888,17 @@ proc publish_status(self: var IoApp): bool =
   if self.rules_on and self.rules.knob_editing:
     template pl: untyped = self.rules
     s.edit_on = true
-    for i in 0 ..< min(eng.sw.len, MaxSwitches):
+    for i in 0 ..< min(eng.sw.len, MAX_SWITCHES):
       let (r, k) = pl.edit_role(i)
       s.edit_role[i] = int8(if r == KR_KNOB: 4 + k else: ord(r))
     let sel = pl.rt.edit_knob
     s.edit_sel = int8(sel)
-    for k in 0 ..< min(pl.rt.edit_count, EditKnobsMax):
+    for k in 0 ..< min(pl.rt.edit_count, EDIT_KNOBS_MAX):
       let info = pl.rt.edit_info(k)
-      for c in 0 ..< min(info.name.len, EditNameLen - 1): s.edit_names[k][c] = info.name[c]
+      for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_names[k][c] = info.name[c]
       if k == sel:
         s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
-        for c in 0 ..< min(info.gear.len, EditNameLen - 1): s.edit_gear[c] = info.gear[c]
+        for c in 0 ..< min(info.gear.len, EDIT_NAME_LEN - 1): s.edit_gear[c] = info.gear[c]
   # A switch held toward knob editing: its ring, as the encoder's for setup
   # (hidden for HOLD_SHOW_DELAY so a tap never flashes it, then filling as the
   # hold comes).
@@ -915,9 +915,9 @@ proc publish_status(self: var IoApp): bool =
   s.usb_gear = self.usb_gear
   s.gear_on = self.gear.attached
   s.gear_midi = self.gear.midi
-  for k in 0 ..< min(self.gear.name.len, GearNameLen - 1): s.gear_name[k] = self.gear.name[k]
+  for k in 0 ..< min(self.gear.name.len, GEAR_NAME_LEN - 1): s.gear_name[k] = self.gear.name[k]
   let (text, transient) = self.status_line(self.engine.ticks_ms)
-  for k in 0 ..< min(text.len, StatusLen - 1): s.status_text[k] = text[k]
+  for k in 0 ..< min(text.len, STATUS_LEN - 1): s.status_text[k] = text[k]
   s.status_transient = transient
   if s != self.last_status:
     send_status s
@@ -939,7 +939,7 @@ proc take_drive(self: var IoApp, now: uint32): bool =
   self.drive_queue.delete(0)
   case uint8(d[0])
   of INPUT_SWITCH: self.drive_sw[d[1]] = d[2] != 0
-  of INPUT_TURN: self.drive_turn += d[2] - TurnBias
+  of INPUT_TURN: self.drive_turn += d[2] - TURN_BIAS
   of INPUT_PUSH: self.drive_push = d[2] != 0
   of INPUT_HOLD:                                  # core1's: what a hold does, at once
     self.forward(now, IN_ENC_HOLD)
@@ -964,7 +964,7 @@ proc tick*(self: var IoApp): bool =
   if self.usb_gear: self.track_gear()
   if self.fw_trial:
     self.hal.watchdog_feed()
-    if now - self.fw_boot_ms >= TrialConfirmMs: self.confirm_firmware()
+    if now - self.fw_boot_ms >= TRIAL_CONFIRM_MS: self.confirm_firmware()
   self.engine.ticks_ms = now
   var sent = false
 
@@ -1001,7 +1001,7 @@ proc tick*(self: var IoApp): bool =
   while take_command(cmd):
     case cmd
     of CMD_RESTART:
-      if self.restart_at == 0: self.restart_at = max(1'u32, now + RestartDelayMs)
+      if self.restart_at == 0: self.restart_at = max(1'u32, now + RESTART_DELAY_MS)
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
       elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()

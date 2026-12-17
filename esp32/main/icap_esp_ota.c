@@ -10,7 +10,7 @@
 //     checksum and SHA-256), then esp_ota_set_boot_partition;
 //   - the restart boots it as PENDING_VERIFY (CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE).
 //     The firmware confirms itself (esp_ota_mark_app_valid_cancel_rollback) once
-//     something talks to it, or after 30 s (io_core's TrialConfirmMs). If it
+//     something talks to it, or after 30 s (io_core's TRIAL_CONFIRM_MS). If it
 //     restarts first (a crash, or the task watchdog fed only while on trial),
 //     the bootloader goes back to the one it had.
 //

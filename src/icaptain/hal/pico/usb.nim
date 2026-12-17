@@ -69,13 +69,13 @@ proc pump() =
 # MIDI in comes from another. Only turned on in the simulator, which tags its
 # flash (flash.in_simulator), never on a device.
 
-const SimRing = 512
+const SIM_RING = 512
 
 type
   SimMidi = object
     tag: array[8, uint8]        ## "ICAPMIDI", written when the tap is turned on
-    head: uint32                ## bytes written so far (the ring wraps at SimRing)
-    ring: array[SimRing, uint8]
+    head: uint32                ## bytes written so far (the ring wraps at SIM_RING)
+    ring: array[SIM_RING, uint8]
     tail: uint32                ## bytes the simulator has read, if it says (`midi_try_write`)
 
   SimMidiIn = object
@@ -85,7 +85,7 @@ type
     tag: array[8, uint8]        ## "ICAPMIIN"
     head: uint32                ## bytes the simulator has written
     tail: uint32                ## bytes the firmware has read
-    ring: array[SimRing, uint8]
+    ring: array[SIM_RING, uint8]
 
 var sim_midi {.exportc: "icap_sim_midi".}: SimMidi
 var sim_midi_in {.exportc: "icap_sim_midi_in".}: SimMidiIn
@@ -117,16 +117,16 @@ proc flush_rest(): bool =
   tx_rest_at = 0
   true
 
-proc midi_try_write*(data: openArray[uint8]): bool =
+proc midi_try_write*(data: open_array[uint8]): bool =
   ## A whole SysEx frame (F0..F7), if it can start now without waiting; false
   ## and nothing written if not. For streams that must never hold up core0.
   if sim_tap:
     # The simulator reads the ring when it likes: a frame goes only into room
     # it has said it has read.
     let tail = volatile_load(addr sim_midi.tail)
-    if sim_midi.head - tail + uint32(data.len) > SimRing: return false
+    if sim_midi.head - tail + uint32(data.len) > SIM_RING: return false
     for b in data:
-      sim_midi.ring[sim_midi.head mod SimRing] = b
+      sim_midi.ring[sim_midi.head mod SIM_RING] = b
       sim_midi.head += 1
     return true
   if data.len == 0 or not usb_mounted() or gear_mode: return false   # (no editor on gear)
@@ -138,7 +138,7 @@ proc midi_try_write*(data: openArray[uint8]): bool =
     tx_rest_at = 0
   true
 
-proc midi_write*(data: openArray[uint8]) =
+proc midi_write*(data: open_array[uint8]) =
   ## The TX FIFO is small (CFG_TUD_MIDI_TX_BUFSIZE) and a write takes only
   ## what fits, so pump the stack until a long SysEx reply is all out (or the
   ## host stops reading). (What's left of a started frame goes first.)
@@ -150,7 +150,7 @@ proc midi_write*(data: openArray[uint8]) =
       tx_rest_at = 0
   if sim_tap:
     for b in data:
-      sim_midi.ring[sim_midi.head mod SimRing] = b
+      sim_midi.ring[sim_midi.head mod SIM_RING] = b
       sim_midi.head += 1
   if data.len == 0 or not usb_mounted(): return
   var sent = 0
@@ -162,14 +162,14 @@ proc midi_write*(data: openArray[uint8]) =
       if time_reached(deadline): break
       pump()
 
-proc midi_read*(buf: var openArray[uint8]): int =
+proc midi_read*(buf: var open_array[uint8]): int =
   ## Drain up to buf.len bytes of incoming USB-MIDI stream; returns the count.
   ## In the simulator, from its ring (it has no USB).
   if sim_tap:
     let head = volatile_load(addr sim_midi_in.head)
-    if head - sim_midi_in.tail > SimRing: sim_midi_in.tail = head - SimRing   # overrun: keep the newest
+    if head - sim_midi_in.tail > SIM_RING: sim_midi_in.tail = head - SIM_RING # overrun: keep the newest
     while result < buf.len and sim_midi_in.tail != head:
-      buf[result] = sim_midi_in.ring[sim_midi_in.tail mod SimRing]
+      buf[result] = sim_midi_in.ring[sim_midi_in.tail mod SIM_RING]
       sim_midi_in.tail += 1
       result += 1
     return

@@ -18,7 +18,7 @@ let only = (if param_count() >= 2: param_str(2) else: "")
 for name, prog in spec["programs"].pairs:
   if only.len > 0 and name != only: continue
   let e = new_emu()
-  var i = int(base - FlashStart)
+  var i = int(base - FLASH_START)
   for b in prog.elems:
     e.flash[i] = uint8(b.get_int)
     inc i

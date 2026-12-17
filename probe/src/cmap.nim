@@ -30,10 +30,10 @@ const
   RED    = 0x0000A000'u32    ## red marker for pixel 0 (GG RR BB)
   DOT_MS = 550'u32
 
-proc frame(litIdx: int, color: uint32) =
+proc frame(lit_idx: int, color: uint32) =
   ## Push a full SCAN-length frame with only `litIdx` lit (litIdx<0 => all off).
   for j in 0 ..< SCAN:
-    led_scan_put(if j == litIdx: color else: 0'u32)
+    led_scan_put(if j == lit_idx: color else: 0'u32)
 
 proc main() =
   stdio_init_all()

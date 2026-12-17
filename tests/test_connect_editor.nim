@@ -5,25 +5,25 @@
 
 import std/[json, os, unittest, strutils]
 import ../web/editor/app/[model, check, connect]
-from ../src/icaptain/rules/document import blob_parts, build_blob, SourceJson
+from ../src/icaptain/rules/document import blob_parts, build_blob, SOURCE_JSON
 from ../src/icaptain/models/config import default_config, Config
-from ../src/icaptain/config_io import load_config_blob, config_blob, config_blob_valid, ConfigFormat
+from ../src/icaptain/config_io import load_config_blob, config_blob, config_blob_valid, CONFIG_FORMAT
 from ../src/icaptain/config_json import load_system, load_controls, load_palette, system_to_json,
   controls_to_json, palette_to_json
 from ../src/icaptain/models/config import advanced_src, `advanced_src=`
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/models/config import SS_CHANGES
 
-const Root = current_source_path.parent_dir.parent_dir
+const ROOT = current_source_path.parent_dir.parent_dir
 
-proc example(name: string): JsonNode = parse_file(Root / "dsl/examples" / name & ".json")
+proc example(name: string): JsonNode = parse_file(ROOT / "dsl/examples" / name & ".json")
 
 proc pedal(id, version, fp: string, edited = false): PedalRig =
   PedalRig(id: id, version: version, fingerprint: fp, edited: edited)
 
 proc fp_of(d: JsonNode): string =
   let up = pedal_upload(d)
-  doAssert up.error == "", up.error
+  do_assert up.error == "", up.error
   fp_hex(up.fingerprint)
 
 proc labels(d: SyncDialog): seq[string] =
@@ -81,7 +81,7 @@ suite "fingerprints: the editor's way and the pedal's":
       own.expression[0].cal_min = 12
       own.expression[0].cal_max = 101
     var n = 0
-    for f in walk_files(Root / "dsl/examples/*.json"):
+    for f in walk_files(ROOT / "dsl/examples/*.json"):
       let up = pedal_upload(parse_file(f))
       if up.error != "": continue
       check pedal_fingerprint(up.config) == fp_hex(up.fingerprint)
@@ -91,7 +91,7 @@ suite "fingerprints: the editor's way and the pedal's":
   test "a pedal that held another rig computes the same":
     var held = default_config()
     load_config_blob(pedal_upload(example("snapshot-groups")).config, held)
-    for f in walk_files(Root / "dsl/examples/*.json"):
+    for f in walk_files(ROOT / "dsl/examples/*.json"):
       let up = pedal_upload(parse_file(f))
       if up.error == "": check pedal_fingerprint(up.config, held) == fp_hex(up.fingerprint)
   test "the rig's id isn't in the fingerprint; the name is":
@@ -109,9 +109,9 @@ suite "the history":
     check d.synced == @["22222222", "11111111"]
   test "capped":
     let d = %*{"icapn": 1, "editor": {"id": "r"}}
-    for i in 1 .. SyncedCap + 5: d.record_sync to_hex(i, 8).to_lower_ascii
-    check d.synced.len == SyncedCap
-    check d.synced[^1] == to_hex(SyncedCap + 5, 8).to_lower_ascii
+    for i in 1 .. SYNCED_CAP + 5: d.record_sync to_hex(i, 8).to_lower_ascii
+    check d.synced.len == SYNCED_CAP
+    check d.synced[^1] == to_hex(SYNCED_CAP + 5, 8).to_lower_ascii
     check d.synced[0] == to_hex(6, 8).to_lower_ascii
     check d.rig_id == "r"
   test "it stays out of the pedal: the same program, config and fingerprint":
@@ -213,7 +213,7 @@ suite "a pedal's config as a document":
     # standard switches as gear, in the advanced source): a take sends the rig
     # straight back (`plan`), and from then on the two agree.
     var n = 0
-    for f in walk_files(Root / "dsl/examples/*.json"):
+    for f in walk_files(ROOT / "dsl/examples/*.json"):
       let d = parse_file(f)
       d.set_rig_id "r-" & f.split_file.name
       let up = pedal_upload(d)
@@ -259,18 +259,18 @@ suite "a pedal's config as a document":
     let parts = blob_parts(pedal_upload(new_doc("Plain")).config)
     let old = %*{"icapn": 1, "name": "Old", "gear": {"drive": {"name": "Drive", "channel": 1, "on_off": {"cc": 20}}},
                  "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive"}]}}]}
-    let r = doc_from_pedal(build_blob(parts[0], parts[1], parts[2], SourceJson & $old))
+    let r = doc_from_pedal(build_blob(parts[0], parts[1], parts[2], SOURCE_JSON & $old))
     check r.doc == nil
-    check OldFormat in r.error
+    check OLD_FORMAT in r.error
 
 suite "the config's binary form (config_io)":
   test "every example: JSON to binary and back to the same JSON, and the same binary again":
     var n = 0
-    for f in walk_files(Root / "dsl/examples/*.json"):
+    for f in walk_files(ROOT / "dsl/examples/*.json"):
       let up = pedal_upload(parse_file(f))
       check up.error == ""
       check config_blob_valid(up.config)
-      check up.config[0 .. 2] == "ICB" and uint8(ord(up.config[3])) == ConfigFormat
+      check up.config[0 .. 2] == "ICB" and uint8(ord(up.config[3])) == CONFIG_FORMAT
       let parts = blob_parts(up.config)            # binary -> JSON
       var c = default_config()                     # JSON -> a config, as the editor reads it
       c.system = load_system(parts[0])
@@ -345,7 +345,7 @@ suite "the pedal's own settings":
 
 suite "kept in step: both sides changed it":
   test "a rig read back is the same rig in another form: its key and what it holds":
-    let d = parse_file(Root / "dsl/examples/band-rig.json")
+    let d = parse_file(ROOT / "dsl/examples/band-rig.json")
     d.set_rig_id "r-band"
     let up = pedal_upload(d)
     let back = doc_from_pedal(up.config).doc
@@ -355,7 +355,7 @@ suite "kept in step: both sides changed it":
     e.record_sync "aaaaaaaa"
     check rig_key(e) == rig_key(d)                    # its history isn't the rig
   test "merged setting by setting; one both changed is the pedal's":
-    let d = parse_file(Root / "dsl/examples/band-rig.json")
+    let d = parse_file(ROOT / "dsl/examples/band-rig.json")
     d.set_rig_id "r-band"
     let base = pedal_upload(d).config
     let mine_doc = d.copy
@@ -379,7 +379,7 @@ suite "kept in step: both sides changed it":
     check m.system.rig_id == "r-band"
     check m.advanced_src == source_of(mine)            # (the source is the editor's to change)
   test "a rig taken from a pedal knows what the pedal holds for it, till it's changed here":
-    let d = parse_file(Root / "dsl/examples/band-rig.json")
+    let d = parse_file(ROOT / "dsl/examples/band-rig.json")
     d.set_rig_id "r-band"
     let blob = pedal_upload(d).config
     let t = taken_rig(doc_from_pedal(blob).doc, d, "11111111", "r-band")
@@ -402,8 +402,8 @@ suite "kept in step: both sides changed it":
 suite "a click on the drawing's switches (one mode)":
   test "a plain click: Play (the hand) presses, Edit selects":
     for mac in [true, false]:
-      check click_does(ClickPlay, false, false, false, mac) == (true, false)
-      check click_does(ClickEdit, false, false, false, mac) == (false, true)
+      check click_does(CLICK_PLAY, false, false, false, mac) == (true, false)
+      check click_does(CLICK_EDIT, false, false, false, mac) == (false, true)
 
   test "⌘-click (Ctrl off a Mac) selects only, ⌥-click presses only, in every setting":
     for use in ClickUse:
@@ -415,4 +415,4 @@ suite "a click on the drawing's switches (one mode)":
       check click_does(use, true, false, false, false) == click_does(use, false, false, false, false)   # (⊞ off a Mac: nothing)
 
   test "a press on the pedal itself selects its switch only when clicks select":
-    check not press_selects(ClickPlay) and press_selects(ClickEdit)
+    check not press_selects(CLICK_PLAY) and press_selects(CLICK_EDIT)

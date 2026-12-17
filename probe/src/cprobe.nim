@@ -36,12 +36,12 @@ const
   SETTLE_US = 1500'u64
   HEARTBEAT = 60
 
-proc isCol(p: int): bool =
+proc is_col(p: int): bool =
   for c in COLS:
     if c == p: return true
   false
 
-proc idleRow(p: int) =
+proc idle_row(p: int) =
   gpio_set_dir(cuint(p), false)
   gpio_pull_up(cuint(p))
 
@@ -54,15 +54,15 @@ proc main() =
 
   for p in ROW_LO .. ROW_HI:
     gpio_init(cuint(p))
-    idleRow(p)
+    idle_row(p)
   sleep_ms(5)
 
   # --- startup safety self-test: can each column be driven HIGH? ---
-  var canDrive: array[2, bool]
+  var can_drive: array[2, bool]
   printf("--- column self-test ---\n")
   for i in 0 ..< COLS.len:
     let c = COLS[i]
-    idleRow(c)
+    idle_row(c)
     sleep_us(SETTLE_US)
     let idle = gpio_get(cuint(c))                      # expected LOW
     gpio_set_dir(cuint(c), true)
@@ -70,8 +70,8 @@ proc main() =
     gpio_put(cuint(c), true)                           # try to drive HIGH (2 mA)
     sleep_us(SETTLE_US)
     let hi = gpio_get(cuint(c))
-    gpio_set_dir(cuint(c), false); idleRow(c)          # back to safe input
-    canDrive[i] = hi
+    gpio_set_dir(cuint(c), false); idle_row(c)         # back to safe input
+    can_drive[i] = hi
     printf("GP%d: idle=%s, driven-high reads %s -> %s\n",
            cint(c),
            (if idle: "HIGH".cstring else: "LOW".cstring),
@@ -80,7 +80,7 @@ proc main() =
             else: "stays LOW (hard-GND?) -> will NOT drive high".cstring))
   printf("--- ready: press one footswitch at a time ---\n")
 
-  var prevA, prevB: uint32
+  var prev_a, prev_b: uint32
   var tick = 0
   while true:
     # Scan each column as the active-LOW one, the other driven HIGH (if safe).
@@ -94,26 +94,26 @@ proc main() =
       # the other columns: drive HIGH if safe, else leave as input (can't separate)
       for j in 0 ..< COLS.len:
         if j == i: continue
-        if canDrive[j]:
+        if can_drive[j]:
           gpio_set_dir(cuint(COLS[j]), true)
           gpio_set_drive_strength(cuint(COLS[j]), DRIVE_2MA)
           gpio_put(cuint(COLS[j]), true)
         else:
-          idleRow(COLS[j])
+          idle_row(COLS[j])
       sleep_us(SETTLE_US)
       # read rows (every non-column pin)
       var m: uint32 = 0
       for p in ROW_LO .. ROW_HI:
-        if isCol(p): continue
+        if is_col(p): continue
         if not gpio_get(cuint(p)):
           m = m or (1'u32 shl p)
       hit[i] = m
       # restore
       for j in 0 ..< COLS.len:
-        idleRow(COLS[j])
+        idle_row(COLS[j])
       sleep_us(SETTLE_US)
 
-    if hit[0] != prevA or hit[1] != prevB:
+    if hit[0] != prev_a or hit[1] != prev_b:
       printf("--- COLS ---\n")
       for i in 0 ..< COLS.len:
         printf("COL GP%d low pulls rows:", cint(COLS[i]))
@@ -123,11 +123,11 @@ proc main() =
             printf(" GP%d", cint(p)); any = true
         if not any: printf(" (none)")
         printf("\n")
-      prevA = hit[0]; prevB = hit[1]
+      prev_a = hit[0]; prev_b = hit[1]
 
     if tick mod HEARTBEAT == 0 and tick > 0:
       printf("[column probe] GP6 drivable-high=%d  GP8 drivable-high=%d\n",
-             cint(if canDrive[0]: 1 else: 0), cint(if canDrive[1]: 1 else: 0))
+             cint(if can_drive[0]: 1 else: 0), cint(if can_drive[1]: 1 else: 0))
     inc tick
     sleep_ms(10)
 

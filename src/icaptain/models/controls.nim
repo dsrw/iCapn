@@ -46,7 +46,7 @@ type
   MidiOutput* = enum
     ## Where a message goes. Controls and gear send everywhere (FIRMWARE-CHANGES
     ## 42); the program and SEND_MIDI still carry it. Ordinals match the
-    ## program's OutBoth / OutUsb / OutDin.
+    ## program's OUT_BOTH / OUT_USB / OUT_DIN.
     OUT_BOTH     ## everywhere: USB and DIN
     OUT_USB      ## the pedal's USB only (a computer, an iPad)
     OUT_DIN      ## 5-pin MIDI only: the board's DIN jack, and the Mate over the radio

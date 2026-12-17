@@ -22,9 +22,9 @@
 # same inputs at the same emulated times give the same results.
 
 const
-  LongRunNs = 2_000_000.0           # run_steps: a run this long between parks is real work
-  SioIrqProc0 = 15                  # SIO_IRQ_PROC0; core1's is the next
-  DefaultQuantumCycles* = 1000
+  LONG_RUN_NS = 2_000_000.0         # run_steps: a run this long between parks is real work
+  SIO_IRQ_PROC0 = 15                # SIO_IRQ_PROC0; core1's is the next
+  DEFAULT_QUANTUM_CYCLES* = 1000
 
 proc execute_batch*(e: var Emu, max_n: int, cycle_nanos: float64, stop_nanos: float64): int
 
@@ -50,7 +50,7 @@ proc reset_cpu(e: var Emu, c: var Cpu) {.noinline.} =
 
 proc fifo_irq(e: var Emu, k: int32) {.noinline.} =
   let f = addr e.fifo[k]
-  e.set_core_interrupt(k, SioIrqProc0 + k, f.used > 0 or f.wof or f.roe)
+  e.set_core_interrupt(k, SIO_IRQ_PROC0 + k, f.used > 0 or f.wof or f.roe)
 
 # SIO registers only a second core has (CPUID is periph_sio's), for the
 # running core: FIFO_ST (0x050) and FIFO_RD (0x058).
@@ -109,7 +109,7 @@ proc core1_power(e: var Emu, off: bool) {.noinline.} =
 
 # Turn the second core on (before the firmware runs; once the bootrom is
 # loaded). `quantum_cycles`: the length of a turn, in core clock cycles.
-proc set_dual*(e: var Emu, on: bool, quantum_cycles = DefaultQuantumCycles, cycle_nanos = 8.0) {.noinline.} =
+proc set_dual*(e: var Emu, on: bool, quantum_cycles = DEFAULT_QUANTUM_CYCLES, cycle_nanos = 8.0) {.noinline.} =
   e.quantum_ns = float64(max(quantum_cycles, 1)) * cycle_nanos
   if on == e.dual: return
   e.dual = on
@@ -150,7 +150,7 @@ template note_parked(e: var Emu) =
   if e.running:
     e.running = false
     e.ever_parked = true
-    if e.nanos - e.run_start_ns > LongRunNs: e.last_busy_ns = e.nanos
+    if e.nanos - e.run_start_ns > LONG_RUN_NS: e.last_busy_ns = e.nanos
 
 # Run the core in `cpu` alone (the other is parked) until `stop` or until it
 # parks. If it does something that could wake the other (`yield_now`), it
@@ -161,7 +161,7 @@ proc run_alone(e: var Emu, left: var int, stop0, cycle_nanos: float64): float64 
   var stop = stop0
   e.yield_now = false
   while left > 0 and e.nanos < stop and not e.cpu.waiting:
-    if e.lcd_n >= LogHigh or e.led_n >= LogHigh: break
+    if e.lcd_n >= LOG_HIGH or e.led_n >= LOG_HIGH: break
     e.note_running()
     let n = e.execute_batch(left, cycle_nanos, stop)
     left -= n
@@ -181,7 +181,7 @@ proc run_steps_dual(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float
   let stop = min(until_ns, enc_ns)
   while left > 0:
     if e.reset_pending: e.warm_reset()       # (core0's in `cpu` here)
-    if e.lcd_n >= LogHigh or e.led_n >= LogHigh: break
+    if e.lcd_n >= LOG_HIGH or e.led_n >= LOG_HIGH: break
     if e.turn == 1:
       # core1's part of a lockstep window: through it, from where it was
       if e.core1_off:
@@ -190,7 +190,7 @@ proc run_steps_dual(e: var Emu, left0: int, until_ns, enc_ns, cycle_nanos: float
       e.swap_core()
       e.wake_check()
       while left > 0 and e.nanos < e.win_end and not e.cpu.waiting:
-        if e.lcd_n >= LogHigh or e.led_n >= LogHigh: break
+        if e.lcd_n >= LOG_HIGH or e.led_n >= LOG_HIGH: break
         e.note_running()
         e.yield_now = false             # (only run_alone stops for it)
         let n = e.execute_batch(left, cycle_nanos, e.win_end)

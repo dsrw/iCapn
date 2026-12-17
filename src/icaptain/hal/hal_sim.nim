@@ -82,7 +82,7 @@ proc usb_powered*(self: Hal): bool = self.on_usb
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   self.midi_out.add bytes
 
-proc midi_try_send*(self: var Hal, bytes: openArray[uint8], port: MidiPort): bool =
+proc midi_try_send*(self: var Hal, bytes: open_array[uint8], port: MidiPort): bool =
   self.midi_out.add @bytes
   true
 
@@ -99,9 +99,9 @@ proc reboot*(self: var Hal) = self.rebooted = true
 proc unique_id*(self: Hal): array[8, uint8] =
   for i, c in "ICAPTEST": result[i] = uint8(ord(c))
 
-const SimBuildId* = 0x7E57B11D'u32   ## the tests' firmware build
+const SIM_BUILD_ID* = 0x7E57B11D'u32 ## the tests' firmware build
 
-proc build_id*(self: Hal): uint32 = SimBuildId
+proc build_id*(self: Hal): uint32 = SIM_BUILD_ID
 
 var sim_slot*: uint8   ## the firmware slot the tests' firmware "runs" from
 
@@ -145,6 +145,6 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   if sim_rules.len == 0: (nil, 0)
   else: (cast[ptr UncheckedArray[uint8]](sim_rules[0].addr), sim_rules.len)
 
-proc rules_save*(self: Hal, program: openArray[uint8]): bool =
+proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   sim_rules = @program
   true

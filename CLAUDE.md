@@ -16,8 +16,8 @@ correctness one, and it applies to calls into other people's code too:
 - Spelling only matters where a Nim name leaves Nim: a bare `importc`/`exportc` (the C or wasm
   symbol is the name as written), `$` or `parse_enum` on an enum without explicit strings (the
   text is the value as declared), and JS property names. Name those explicitly when renaming.
-- Don't drift into camelCase. (Older code still has PascalCase constants and some camelCase:
-  being renamed.)
+- Don't drift into camelCase. `tests/test_style.nim` (in `test_all`) checks our Nim sources
+  (not vendored code); its allowlist names each exception and why.
 
 ## LVGL binding layers
 

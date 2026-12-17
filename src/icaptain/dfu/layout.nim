@@ -13,23 +13,23 @@
 ## twice), so a slot is never moved, only written.
 
 const
-  XipBase*        = 0x10000000'u32
-  BootRegionLen*  = 0x010000'u32   ## boot2 + bootloader
-  SlotAOffset*    = 0x010000'u32
-  SlotBOffset*    = 0x100000'u32
-  SlotLen*        = 0x0F0000'u32   ## 960 KB a slot (the app is ~650 KB)
-  MetaOffset*     = 0x1F0000'u32
-  MetaLen*        = 0x001000'u32   ## one 4 KB sector
-  RecordLen*      = 0x100'u32      ## 256 B = one flash page
-  RecordsPerMeta* = MetaLen div RecordLen   ## 16
-  TrialLimit*     = 3'u32          ## boots a new firmware gets to confirm itself before it's reverted
-  TrialWatchdogMs* = 8000'u32      ## a trial boot's watchdog (the RP2040's longest is ~8.3 s)
+  XIP_BASE*       = 0x10000000'u32
+  BOOT_REGION_LEN* = 0x010000'u32  ## boot2 + bootloader
+  SLOT_A_OFFSET*  = 0x010000'u32
+  SLOT_B_OFFSET*  = 0x100000'u32
+  SLOT_LEN*       = 0x0F0000'u32   ## 960 KB a slot (the app is ~650 KB)
+  META_OFFSET*    = 0x1F0000'u32
+  META_LEN*       = 0x001000'u32   ## one 4 KB sector
+  RECORD_LEN*     = 0x100'u32      ## 256 B = one flash page
+  RECORDS_PER_META* = META_LEN div RECORD_LEN ## 16
+  TRIAL_LIMIT*    = 3'u32          ## boots a new firmware gets to confirm itself before it's reverted
+  TRIAL_WATCHDOG_MS* = 8000'u32    ## a trial boot's watchdog (the RP2040's longest is ~8.3 s)
 
-  SectorLen*      = 0x1000'u32     ## 4 KB erase granularity
-  PageLen*        = 0x100'u32      ## 256 B program granularity (== RecordLen)
+  SECTOR_LEN*     = 0x1000'u32     ## 4 KB erase granularity
+  PAGE_LEN*       = 0x100'u32      ## 256 B program granularity (== RECORD_LEN)
 
-  SramStart* = 0x20000000'u32
-  SramEnd*   = 0x20042000'u32
+  SRAM_START* = 0x20000000'u32
+  SRAM_END*  = 0x20042000'u32
 
 proc slot_offset*(slot: uint8): uint32 =
-  if slot == 0'u8: SlotAOffset else: SlotBOffset
+  if slot == 0'u8: SLOT_A_OFFSET else: SLOT_B_OFFSET

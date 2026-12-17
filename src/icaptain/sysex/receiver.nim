@@ -11,10 +11,10 @@ import ../dfu/crc32
 export codec
 
 const
-  SessionTimeoutMs* = 10_000  ## an upload idle this long is dropped
-  RepeatMs* = 3_000           ## a command sent again this soon (same seq and check) is answered
+  SESSION_TIMEOUT_MS* = 10_000 ## an upload idle this long is dropped
+  REPEAT_MS* = 3_000          ## a command sent again this soon (same seq and check) is answered
                               ## again, not done again: its answer was lost
-  Repeats = 8
+  REPEATS = 8
 
 type
   RxAction* = enum
@@ -72,7 +72,7 @@ type
     slot*: uint8               ## the firmware slot it runs from (0 A, 1 B)
     foreign*: bool             ## a firmware for another chip (the ESP32-S3's): not the
                                ## RP2040 image the editor carries, so its build isn't compared
-    window*: int               ## DATA frames the asker may send ahead of their ACKs (UploadWindow over
+    window*: int               ## DATA frames the asker may send ahead of their ACKs (UPLOAD_WINDOW over
                                ## USB, 1 over the radio); 0 is taken as 1
 
   Receiver* = object
@@ -92,7 +92,7 @@ type
     taken: int                 ## the length of the item take_data() moved out
     last_ms: int64
     pending_seq: uint8         ## seq of the COMMIT/CLEAR awaiting finish
-    answered: array[Repeats, Answered]   ## the last commands' answers, for resends
+    answered: array[REPEATS, Answered]   ## the last commands' answers, for resends
     next_answer: int
 
 proc reply*(cmd, sq: uint8, body: seq[uint8]): seq[uint8] =
@@ -127,30 +127,30 @@ proc drop(self: var Receiver) =
   self.taken = 0
 
 proc tick*(self: var Receiver, now: int64) =
-  if self.active and now - self.last_ms > SessionTimeoutMs: self.drop()
+  if self.active and now - self.last_ms > SESSION_TIMEOUT_MS: self.drop()
 
 const
-  InfoUniqueId* = 25           ## INFO's body offsets past the uploads' part
-  InfoVersion* = 35
-  InfoFormat* = 38
-  InfoMode* = 39
-  InfoFlags* = 40              ## bit 0 subscribed, 1 screen locked, 2 rig edited, 3 busy (its menus
+  INFO_UNIQUE_ID* = 25         ## INFO's body offsets past the uploads' part
+  INFO_VERSION* = 35
+  INFO_FORMAT* = 38
+  INFO_MODE* = 39
+  INFO_FLAGS* = 40             ## bit 0 subscribed, 1 screen locked, 2 rig edited, 3 busy (its menus
                                ## in use: uploads wait), 4 its advanced controls need their program
-  InfoRigFingerprint* = 41
-  InfoRigVersion* = 46
-  InfoBuild* = 51              ## the firmware's build id
-  InfoFirmware* = 56           ## bit 0 it can update, 1 an unconfirmed new firmware, 2 it runs from slot B,
+  INFO_RIG_FINGERPRINT* = 41
+  INFO_RIG_VERSION* = 46
+  INFO_BUILD* = 51             ## the firmware's build id
+  INFO_FIRMWARE* = 56          ## bit 0 it can update, 1 an unconfirmed new firmware, 2 it runs from slot B,
                                ## 3 it's another chip's firmware (ESP32-S3.md)
-  InfoWindow* = 57             ## DATA frames a host may send ahead of their ACKs (protocol 7)
-  InfoRigId* = 58              ## length, then the id's characters, then the firmware name (57 before protocol 7)
-  RigIdMax* = 63
+  INFO_WINDOW* = 57            ## DATA frames a host may send ahead of their ACKs (protocol 7)
+  INFO_RIG_ID* = 58            ## length, then the id's characters, then the firmware name (57 before protocol 7)
+  RIG_ID_MAX* = 63
 
 proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   ## INFO: who the pedal is and what it holds. The config's length and CRC
   ## are passed in: it's the live one, which the caller serializes.
   var b: seq[uint8]
-  b.add ProtocolVersion
-  b.put_num(ChunkBytes, 2)
+  b.add PROTOCOL_VERSION
+  b.put_num(CHUNK_BYTES, 2)
   b.put_num(uint32(self.max_len[TARGET_RULES]), 3)
   b.put_num(uint32(self.max_len[TARGET_CONFIG]), 3)
   b.put_num(uint32(self.stored_len), 3)
@@ -169,19 +169,19 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   b.add uint8(ord(x.can_update) or (ord(x.trial) shl 1) or (int(x.slot and 1) shl 2) or
               (ord(x.foreign) shl 3))
   b.add uint8(clamp(x.window, 1, 127))
-  let n = min(x.rig_id.len, RigIdMax)
+  let n = min(x.rig_id.len, RIG_ID_MAX)
   b.add uint8(n)
   for k in 0 ..< n: b.add(uint8(ord(x.rig_id[k])) and 0x7F)
   for c in self.firmware: b.add(uint8(ord(c)) and 0x7F)
   reply(CMD_INFO, sq, b)
 
-proc read_reply*(sq: uint8, item: openArray[uint8], offset: int): seq[uint8] =
-  ## DATA_OUT: up to ReadBytes of `item` from `offset` (none at the end).
+proc read_reply*(sq: uint8, item: open_array[uint8], offset: int): seq[uint8] =
+  ## DATA_OUT: up to READ_BYTES of `item` from `offset` (none at the end).
   if offset < 0 or offset > item.len: return nak(sq, SE_SIZE, item.len)
   var b: seq[uint8]
   b.put_num(uint32(offset), 3)
   b.put_num(uint32(item.len), 3)
-  let n = min(ReadBytes, item.len - offset)
+  let n = min(READ_BYTES, item.len - offset)
   if n > 0: b.add pack7(item.to_open_array(offset, offset + n - 1))
   reply(CMD_DATA_OUT, sq, b)
 
@@ -190,9 +190,9 @@ proc remember*(self: var Receiver, o: RxOut, reply: seq[uint8], now: int64) =
   ## again rather than done twice.
   if not o.remember or reply.len == 0: return
   self.answered[self.next_answer] = Answered(cmd: o.rcmd, seq: o.seq, check: o.check, at: now, reply: reply)
-  self.next_answer = (self.next_answer + 1) mod Repeats
+  self.next_answer = (self.next_answer + 1) mod REPEATS
 
-proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
+proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
   ## One complete SysEx message from the host. Messages that aren't ours are
   ## ignored (no reply); ours but garbled get NAK SE_CHECK, to be sent again.
   self.tick(now)
@@ -205,14 +205,14 @@ proc handle*(self: var Receiver, msg: openArray[uint8], now: int64): RxOut =
   of DC_OK: discard
   let sq = f.seq
   let body = f.body
-  let check = get_num(msg, msg.len - 1 - CheckLen, CheckLen)
+  let check = get_num(msg, msg.len - 1 - CHECK_LEN, CHECK_LEN)
   if f.cmd == CMD_BEGIN:                                # a new upload: no COMMIT before it is resent
     for a in self.answered.mitems:
       if a.cmd in [CMD_COMMIT, CMD_CLEAR]: a.reply = @[]
   if f.cmd notin [CMD_HELLO, CMD_READ, CMD_SETTINGS_READ, CMD_DATA, CMD_BEGIN, CMD_ABORT]:
     for a in self.answered.mitems:
       if a.reply.len == 0 or a.seq != sq: continue
-      if a.check == check and now - a.at <= RepeatMs:
+      if a.check == check and now - a.at <= REPEAT_MS:
         return RxOut(reply: a.reply)                    # a resend: its answer again
       a.reply = @[]                                     # the seq is used again: a new request
     result.remember = true
@@ -343,7 +343,7 @@ proc finish*(self: var Receiver, err: SysexError): seq[uint8] =
 
 # --- the host side (tests, tools; the web editor has the same in JS) -------------
 
-proc host_frames*(target: uint8, item: openArray[uint8], chunk = ChunkBytes): seq[seq[uint8]] =
+proc host_frames*(target: uint8, item: open_array[uint8], chunk = CHUNK_BYTES): seq[seq[uint8]] =
   ## The frames that upload `item`: BEGIN, DATA... (`chunk` bytes each), COMMIT
   ## (seq numbers 0..).
   var sq = 0'u8
@@ -388,27 +388,27 @@ type
     slot*: uint8
     foreign*: bool
 
-proc decode_info*(body: openArray[uint8]): Info =
+proc decode_info*(body: open_array[uint8]): Info =
   result.protocol = int(body[0])
   result.chunk = int(get_num(body, 1, 2))
-  result.window = if result.protocol >= 7: max(1, int(body[InfoWindow])) else: 1
-  let rig_at = if result.protocol >= 7: InfoRigId else: InfoWindow
+  result.window = if result.protocol >= 7: max(1, int(body[INFO_WINDOW])) else: 1
+  let rig_at = if result.protocol >= 7: INFO_RIG_ID else: INFO_WINDOW
   result.rules_len = int(get_num(body, 9, 3))
   result.rules_crc = get_num(body, 12, 5)
   result.config_len = int(get_num(body, 17, 3))
   result.config_crc = get_num(body, 20, 5)
-  result.unique_id = unpack7(body.to_open_array(InfoUniqueId, InfoVersion - 1))
-  for k in 0 .. 2: result.version[k] = int(body[InfoVersion + k])
-  result.program_format = int(body[InfoFormat])
-  result.mode = body[InfoMode]
-  let fl = body[InfoFlags]
+  result.unique_id = unpack7(body.to_open_array(INFO_UNIQUE_ID, INFO_VERSION - 1))
+  for k in 0 .. 2: result.version[k] = int(body[INFO_VERSION + k])
+  result.program_format = int(body[INFO_FORMAT])
+  result.mode = body[INFO_MODE]
+  let fl = body[INFO_FLAGS]
   result.subscribed = (fl and 1) != 0
   result.locked = (fl and 2) != 0
   result.rig_edited = (fl and 4) != 0
-  result.rig_fingerprint = get_num(body, InfoRigFingerprint, 5)
-  result.rig_version = get_num(body, InfoRigVersion, 5)
-  result.build_id = get_num(body, InfoBuild, 5)
-  let ff = body[InfoFirmware]
+  result.rig_fingerprint = get_num(body, INFO_RIG_FINGERPRINT, 5)
+  result.rig_version = get_num(body, INFO_RIG_VERSION, 5)
+  result.build_id = get_num(body, INFO_BUILD, 5)
+  let ff = body[INFO_FIRMWARE]
   result.can_update = (ff and 1) != 0
   result.trial = (ff and 2) != 0
   result.slot = (ff shr 2) and 1

@@ -23,7 +23,7 @@ F0 7D 49 43 <cmd> <seq> <body...> <check> F7
 
 - `7D` is MIDI's non-commercial manufacturer ID. That's fine for development.
   **A shipping product needs its own ID** (MMA/AMEI), and changing it means
-  changing `SysexId` in `sysex/codec.nim` and the web editor.
+  changing `SYSEX_ID` in `sysex/codec.nim` and the web editor.
 - `49 43` ("IC") separates our frames from other people's `7D` traffic.
 - `seq` is 0..127, chosen by the host: a new one for each request (the same
   one only to send a request again). Replies echo it.

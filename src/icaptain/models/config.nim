@@ -88,7 +88,7 @@ proc default_system*(): SystemConfig =
   SystemConfig(
     name: "iCap'n",
     switches: true,
-    unlit_level: DefaultUnlitLevel,
+    unlit_level: DEFAULT_UNLIT_LEVEL,
     status: SS_ALWAYS,
     show_battery: true,
     log_midi: LM_BOTH,
@@ -112,7 +112,7 @@ proc default_switch*(cc: uint8): Switch =
     off_value: 0,
     feedback_mode: FB_MIDI,
     color: 1,
-    lit_level: FullLevel,
+    lit_level: FULL_LEVEL,
     unlit_level: -1,
     pad: pad_addr(false, 1))
 
@@ -138,12 +138,12 @@ proc default_expression*(cc: uint8, mode: ExpressionMode): Expression =
     mode: mode, channel: 1, cc: cc,
     cal_min: 0, cal_max: 127, min: 0, max: 127, feedback_mode: FB_DISABLED)
 
-const DefaultPaletteHex* = ["FF2B2B", "FF7A00", "FFD400", "1FE04A",
+const DEFAULT_PALETTE_HEX* = ["FF2B2B", "FF7A00", "FFD400", "1FE04A",
                             "00E0C0", "2F81FF", "9B3CFF", "F2F4FF"]
   ## red, orange, yellow, green, teal, blue, purple, white
 
 proc default_palette*(): Palette =
-  for hex in DefaultPaletteHex: result.colors.add parse_hex(hex)
+  for hex in DEFAULT_PALETTE_HEX: result.colors.add parse_hex(hex)
 
 proc default_config*(switch_count = 10): Config =
   ## A blank-slate config sized to the board: the "Palette (host-driven)"
@@ -165,13 +165,13 @@ when defined(js):   # (the JS backend's `lent` can't return a global's)
   proc text*(t: SharedText): string =
     if t == nil: "" else: t.s
 else:
-  var NoText = ""   ## (never changed: what a config without a source reads)
-  var NoTextCt {.compileTime.} = ""   ## (the same, for a config made at compile time)
+  var no_text = ""  ## (never changed: what a config without a source reads)
+  var no_text_ct {.compile_time.} = "" ## (the same, for a config made at compile time)
 
   proc text*(t: SharedText): lent string =
     if t == nil:
-      when nimvm: return NoTextCt
-      else: return NoText
+      when nimvm: return no_text_ct
+      else: return no_text
     t.s
 
 proc is_withheld(t: SharedText): bool = t != nil and t.withheld

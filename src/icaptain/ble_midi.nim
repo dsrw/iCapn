@@ -27,19 +27,19 @@ type
     packets*: seq[seq[uint8]]  ## full packets, waiting to go
 
 const
-  BleMidiMinPayload* = 20      ## the default ATT MTU (23) less 3
-  BleMidiMaxPayload* = 512     ## the most a characteristic value may be
+  BLE_MIDI_MIN_PAYLOAD* = 20   ## the default ATT MTU (23) less 3
+  BLE_MIDI_MAX_PAYLOAD* = 512  ## the most a characteristic value may be
 
 proc header_byte(t: uint32): uint8 = 0x80'u8 or uint8((t shr 7) and 0x3F)
 proc ts_byte(t: uint32): uint8 = 0x80'u8 or uint8(t and 0x7F)
 
-proc init*(_: typedesc[BleMidiTx], payload = BleMidiMinPayload): BleMidiTx =
-  result.payload = clamp(payload, BleMidiMinPayload, BleMidiMaxPayload)
+proc init*(_: typedesc[BleMidiTx], payload = BLE_MIDI_MIN_PAYLOAD): BleMidiTx =
+  result.payload = clamp(payload, BLE_MIDI_MIN_PAYLOAD, BLE_MIDI_MAX_PAYLOAD)
 
 proc set_payload*(tx: var BleMidiTx, payload: int) =
   ## The link's MTU changed (after its exchange). Packets already made keep
   ## their size.
-  tx.payload = clamp(payload, BleMidiMinPayload, BleMidiMaxPayload)
+  tx.payload = clamp(payload, BLE_MIDI_MIN_PAYLOAD, BLE_MIDI_MAX_PAYLOAD)
 
 proc flush*(tx: var BleMidiTx) =
   ## Close the packet being filled (if it has a message in it).
@@ -51,7 +51,7 @@ proc room(tx: BleMidiTx): int = tx.payload - tx.cur.len
 proc start(tx: var BleMidiTx, t: uint32) =
   if tx.cur.len == 0: tx.cur.add header_byte(t)
 
-proc put_message(tx: var BleMidiTx, msg: openArray[uint8], t: uint32) =
+proc put_message(tx: var BleMidiTx, msg: open_array[uint8], t: uint32) =
   ## One whole non-SysEx message (status first): timestamp + message, in this
   ## packet if it fits, else the next.
   if msg.len == 0: return
@@ -60,7 +60,7 @@ proc put_message(tx: var BleMidiTx, msg: openArray[uint8], t: uint32) =
   tx.cur.add ts_byte(t)
   for b in msg: tx.cur.add b
 
-proc put_sysex(tx: var BleMidiTx, msg: openArray[uint8], t: uint32) =
+proc put_sysex(tx: var BleMidiTx, msg: open_array[uint8], t: uint32) =
   ## A SysEx message F0 .. F7: spread over as many packets as it takes.
   ## `msg` ends in F7 (an unterminated one is sent without it).
   let ended = msg.len > 1 and msg[^1] == 0xF7
@@ -93,7 +93,7 @@ proc data_len(status: uint8): int =
     of 0xF2: 2
     else: 0
 
-proc add*(tx: var BleMidiTx, bytes: openArray[uint8], now_ms: uint32) =
+proc add*(tx: var BleMidiTx, bytes: open_array[uint8], now_ms: uint32) =
   ## MIDI bytes to send: whole messages, each with its status byte (as the
   ## firmware sends them), SysEx frames whole.
   let t = now_ms and 0x1FFF'u32
@@ -121,7 +121,7 @@ type
     ## Incoming: packets back to plain MIDI bytes.
     in_sysex: bool               ## a SysEx goes on into the next packet
 
-proc decode*(rx: var BleMidiRx, packet: openArray[uint8], output: var seq[uint8]) =
+proc decode*(rx: var BleMidiRx, packet: open_array[uint8], output: var seq[uint8]) =
   ## Append the MIDI bytes in one packet to `output`. A byte with its top bit
   ## set is a timestamp, unless it follows one (then it's a status byte); data
   ## bytes pass as they are (running status is the MIDI parser's).

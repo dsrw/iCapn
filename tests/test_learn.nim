@@ -46,10 +46,10 @@ suite "MIDI learn: the list":
     let l = learn_list(c)
     check l[0].gear == "Drive"
     check l.len == 1 + c.switches.len - 1                   # switch 3's is the Drive's
-    check l[1].gear == PedalGroup and l[1].part.starts_with("Switch 1")
+    check l[1].gear == PEDAL_GROUP and l[1].part.starts_with("Switch 1")
     check l[1].msgs == @[cc(1, 1, 127)]
     for e in l: check e.part != "Switch 3"
-    check groups(l) == @[("Drive", 1), (PedalGroup, c.switches.len - 1)]
+    check groups(l) == @[("Drive", 1), (PEDAL_GROUP, c.switches.len - 1)]
 
   test "a switch with a label says it; one in the program or sending nothing isn't offered":
     var c = default_config()
@@ -86,9 +86,9 @@ suite "MIDI learn: the walkthrough":
     s.start(list, "")
     let sent = s.send(1000)
     check sent == @[(cc(1, 50, 0), OUT_BOTH)]
-    check s.sending(1000) and s.sending(1000 + SentMs - 1)
-    check not s.tick(1000 + SentMs - 1) and s.pos == 0
-    check s.tick(1000 + SentMs) and s.pos == 1 and not s.sending(1000 + SentMs)
+    check s.sending(1000) and s.sending(1000 + SENT_MS - 1)
+    check not s.tick(1000 + SENT_MS - 1) and s.pos == 0
+    check s.tick(1000 + SENT_MS) and s.pos == 1 and not s.sending(1000 + SENT_MS)
 
   test "turning skips on or goes back (to send again), and clears Sent":
     var s: LearnState
@@ -96,7 +96,7 @@ suite "MIDI learn: the walkthrough":
     discard s.send(10)
     s.move(1)
     check s.pos == 1 and not s.sending(11)
-    check not s.tick(10 + SentMs)                  # moved on already: no second step
+    check not s.tick(10 + SENT_MS)                 # moved on already: no second step
     s.move(-1); s.move(-1)
     check s.pos == 0                               # stops at the first
     s.move(1); s.move(1); s.move(1); s.move(1)
@@ -105,10 +105,10 @@ suite "MIDI learn: the walkthrough":
   test "past the last: done; push starts again, back is the last one":
     var s: LearnState
     s.start(list, "Delay")
-    discard s.send(0); discard s.tick(SentMs)
-    discard s.send(SentMs); discard s.tick(2 * SentMs)
+    discard s.send(0); discard s.tick(SENT_MS)
+    discard s.send(SENT_MS); discard s.tick(2 * SENT_MS)
     check s.done
-    check s.send(3 * SentMs).len == 0 and not s.done and s.pos == 0
+    check s.send(3 * SENT_MS).len == 0 and not s.done and s.pos == 0
     s.done = true
     s.move(-1)
     check not s.done and s.pos == 1
@@ -169,7 +169,7 @@ suite "MIDI learn on the pedal (core0 and core1)":
     ui.ui.click(ui.view.config)
     check ui.ui.screen == SC_LEARN_GEAR
     let rows = ui.ui.items(ui.view.config)
-    check rows[0].label == "All gear" and rows[1].label == "Tremolo" and rows[2].label == PedalGroup
+    check rows[0].label == "All gear" and rows[1].label == "Tremolo" and rows[2].label == PEDAL_GROUP
     ui.ui.rotate(ui.view.config, 1)
     ui.ui.click(ui.view.config)
     check ui.ui.screen == SC_LEARN and ui.ui.learn.count == 2 and ui.ui.learn.scope == "Tremolo"
@@ -181,7 +181,7 @@ suite "MIDI learn on the pedal (core0 and core1)":
     app.both(ui)
     check app.midi_of() == @[@[0xB1'u8, 25, 127]]
     check ui.ui.learn.sending(app.hal.ticks_ms)
-    app.both(ui, SentMs + 10)
+    app.both(ui, SENT_MS + 10)
     check ui.ui.learn.pos == 1 and not ui.ui.learn.sending(app.hal.ticks_ms)
 
   test "its footswitches: back, next, send, done; they don't play":

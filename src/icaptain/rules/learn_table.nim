@@ -16,12 +16,12 @@ import std/[json, strutils, tables]
 import ./parts
 
 const
-  LearnMax* = 120             ## entries (the pedal's SHOW index is 7 bits)
-  LearnNameMax = 24
-  LearnMsgsMax = 4
+  LEARN_MAX* = 120            ## entries (the pedal's SHOW index is 7 bits)
+  LEARN_NAME_MAX = 24
+  LEARN_MSGS_MAX = 4
 
 proc cut(s: string): string =
-  if s.len <= LearnNameMax: s else: s[0 ..< LearnNameMax]
+  if s.len <= LEARN_NAME_MAX: s else: s[0 ..< LEARN_NAME_MAX]
 
 proc raw(m: JsonNode, ch: int): JsonNode =
   ## A gear message as its bytes, `[status, data1(, data2)]`, or nil.
@@ -55,7 +55,7 @@ proc learn_table*(doc: JsonNode): JsonNode =
       for x in list.get_elems:
         let r = raw(x, ch)
         if r != nil: result.add r
-    let toggles = g.parts(Toggles)
+    let toggles = g.parts(TOGGLES)
     for t in toggles:
       var msgs: seq[JsonNode]
       if t{"cc"} != nil: msgs.add raw(%*{"cc": t["cc"].get_int, "value": t{"on"}.get_int(127)}, ch)
@@ -63,7 +63,7 @@ proc learn_table*(doc: JsonNode): JsonNode =
         if a.is_send_midi: msgs.add gather(a["midi"], a.send_channel(ch))
       let name = t{"name"}.get_str("")
       found.add(if name != "": name elif toggles.len == 1: "On/off" else: "On/off " & t.part_id, msgs, t.part_id)
-    for l in g.parts(Lists):
+    for l in g.parts(LISTS):
       let send = l{"send"}
       let lname = l{"name"}.get_str("")
       for o in l.options:
@@ -74,12 +74,12 @@ proc learn_table*(doc: JsonNode): JsonNode =
           if not r.is_pc: msgs.add r
         let oname = o{"name"}.get_str(o{"id"}.get_str(""))
         found.add(if lname != "": lname & ": " & oname else: oname, msgs)
-    for k in g.parts(Knobs):
+    for k in g.parts(KNOBS):
       if k{"cc"} == nil: continue
       let mid = (k.knob_lo + k.knob_hi) div 2
       let r = raw(%*{"cc": k["cc"].get_int, "value": clamp(mid, 0, 127)}, k{"channel"}.get_int(ch))
       found.add(k{"name"}.get_str(k.part_id), @[r], k.part_id)
-    for a in g.parts(Actions):
+    for a in g.parts(ACTIONS):
       var msgs = gather(a{"send"}, ch)
       var all_pc = true
       for r in msgs:
@@ -102,16 +102,16 @@ proc learn_table*(doc: JsonNode): JsonNode =
       if uses[f.name] > 1:
         nth.inc f.name
         name = f.name & " " & $nth[f.name]
-      if result.len >= LearnMax: return
+      if result.len >= LEARN_MAX: return
       var m = new_j_array()
       for x in f.msgs:
-        if m.len < LearnMsgsMax: m.add x
+        if m.len < LEARN_MSGS_MAX: m.add x
       result.add %*{"g": gname, "p": cut(name), "m": m}
 
 proc learn_text*(table: JsonNode): string =
   ## The table packed, as the pedal keeps it (`models/learn`'s `pack_learn`):
   ## a line per entry, `gear TAB part TAB messages` in hex.
-  const Hex = "0123456789abcdef"
+  const HEX = "0123456789abcdef"
   proc name(s: string): string =
     for c in s: result.add(if c in {'\t', '\n', '\r'}: ' ' else: c)
   for e in table:
@@ -120,7 +120,7 @@ proc learn_text*(table: JsonNode): string =
       if k > 0: result.add ' '
       for b in m.get_elems:
         let v = b.get_int and 0xFF
-        result.add Hex[v shr 4]
-        result.add Hex[v and 0x0F]
+        result.add HEX[v shr 4]
+        result.add HEX[v and 0x0F]
     result.add '\n'
 

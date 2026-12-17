@@ -99,7 +99,7 @@ proc run_step(e: Engine, eval_name: string, idx: int, step: JsonNode) =
   # --- check state ---
   if step.has_key("check_state"):
     for sid, want in step["check_state"].pairs:
-      let got = val_str(e.state.get_or_default(sid, Value(kind: vk_str, s: "<unset>")))
+      let got = val_str(e.state.get_or_default(sid, Value(kind: VK_STR, s: "<unset>")))
       if got == json_to_str(want): ok()
       else: fail(eval_name, label, "state " & sid & " want " &
                  json_to_str(want) & " got " & got)

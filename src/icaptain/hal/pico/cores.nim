@@ -49,11 +49,11 @@ proc core1_present(): bool =
   ##
   ## The timeouts are generous against a sub-microsecond silicon response, and a
   ## false negative would only select the (fully working) single-core path.
-  const probe = 0'u32
-  if not multicore_fifo_push_timeout_us(probe, 20_000): return false
+  const PROBE = 0'u32
+  if not multicore_fifo_push_timeout_us(PROBE, 20_000): return false
   var resp = 0xFFFF_FFFF'u32
   if not multicore_fifo_pop_timeout_us(20_000, addr resp): return false
-  resp == probe
+  resp == PROBE
 
 proc core1_try_launch*(main: proc () {.nimcall.}): bool =
   ## Run `main` on core1 if there is one. True = dual-core (silicon); false =
@@ -152,7 +152,7 @@ var wake_mask: uint32
 proc wake_irq() {.cdecl.} =
   var m = wake_mask
   while m != 0:
-    let pin = cuint(countTrailingZeroBits(m))
+    let pin = cuint(count_trailing_zero_bits(m))
     let ev = gpio_get_irq_event_mask(pin)
     if ev != 0: gpio_acknowledge_irq(pin, ev)
     m = m and (m - 1)
@@ -165,7 +165,7 @@ proc idle_wake_on_pins*(mask: uint32) =
   gpio_add_raw_irq_handler_masked(mask, wake_irq)
   var m = mask
   while m != 0:
-    gpio_set_irq_enabled(cuint(countTrailingZeroBits(m)),
+    gpio_set_irq_enabled(cuint(count_trailing_zero_bits(m)),
       GPIO_IRQ_EDGE_RISE or GPIO_IRQ_EDGE_FALL, true)
     m = m and (m - 1)
   irq_set_enabled(IO_IRQ_BANK0, true)

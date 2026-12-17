@@ -5,7 +5,7 @@
 import emu
 
 when defined(wasm):
-  {.pragma: api, exportc, codegenDecl: "__attribute__((used, export_name(\"$2\"))) $1 $2$3".}
+  {.pragma: api, exportc, codegen_decl: "__attribute__((used, export_name(\"$2\"))) $1 $2$3".}
 else:
   {.pragma: api, exportc, cdecl.}
 
@@ -94,7 +94,7 @@ proc nemu_clear_logs*(e: EmuRef) {.api.} =
   e.lcd_n = 0
   e.led_n = 0
   e.uart_n = 0
-proc nemu_log_size*(): int32 {.api.} = LogSize
+proc nemu_log_size*(): int32 {.api.} = LOG_SIZE
 
 # RP2040.reset() (loadBootrom calls it): the core from the vector table, the PWM
 proc nemu_reset*(e: EmuRef) {.api.} =
@@ -105,7 +105,7 @@ proc nemu_reset*(e: EmuRef) {.api.} =
 # loaded); `quantum_cycles` 0 = the default. Off, the emulator is single-core
 # as upstream.
 proc nemu_set_dual*(e: EmuRef, on: int32, quantum_cycles: int32) {.api.} =
-  e[].set_dual(on != 0, if quantum_cycles > 0: int(quantum_cycles) else: DefaultQuantumCycles)
+  e[].set_dual(on != 0, if quantum_cycles > 0: int(quantum_cycles) else: DEFAULT_QUANTUM_CYCLES)
 proc nemu_dual*(e: EmuRef): int32 {.api.} = int32(e.dual)
 # As silicon (emu.nim set_flash_writes): the firmware's flash writes land and
 # the watchdog restarts the chip. Off, as upstream (the benches' hashes).

@@ -29,7 +29,7 @@ const
   OFF_MS = 500'u32
   GAP_MS = 3000'u32          ## dark gap between candidates (groups the blinks)
 
-proc driveOne(idx: int, c: int) =
+proc drive_one(idx: int, c: int) =
   printf(">>> GP%d : blink %d time(s)\n", cint(c), cint(idx))
   gpio_init(cuint(c))
   gpio_set_dir(cuint(c), true)
@@ -55,6 +55,6 @@ proc main() =
     var idx = 0
     for c in CANDIDATES:
       inc idx
-      driveOne(idx, c)
+      drive_one(idx, c)
 
 main()

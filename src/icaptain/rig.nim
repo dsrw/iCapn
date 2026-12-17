@@ -31,7 +31,7 @@ type
     PS_THRU_DIN = 9            ## 0/1
     PS_USB_ROLE = 10           ## 0 computer, 1 gear (from the next power-on)
 
-const PedalSettings* = {PS_BRIGHTNESS .. PS_USB_ROLE}
+const PEDAL_SETTINGS* = {PS_BRIGHTNESS .. PS_USB_ROLE}
 
 proc setting_key*(k: PedalSetting): string =
   ## The setting's `system.json` key.
@@ -90,7 +90,7 @@ proc set_setting*(s: var SystemConfig, k: PedalSetting, v: int): bool =
   true
 
 proc same_pedal_settings*(a, b: SystemConfig): bool =
-  for k in PedalSettings:
+  for k in PEDAL_SETTINGS:
     if a.setting(k) != b.setting(k): return false
   true
 
@@ -103,7 +103,7 @@ proc keep_sync_fields*(into: var SystemConfig, src: SystemConfig) =
 proc keep_pedal_own*(into: var Config, src: Config) =
   ## An uploaded config keeps the pedal's own settings and each jack's
   ## calibration (`src`'s): a rig never resets them.
-  for k in PedalSettings: discard into.system.set_setting(k, src.system.setting(k))
+  for k in PEDAL_SETTINGS: discard into.system.set_setting(k, src.system.setting(k))
   for j in 0 ..< min(into.expression.len, src.expression.len):
     into.expression[j].cal_min = src.expression[j].cal_min
     into.expression[j].cal_max = src.expression[j].cal_max

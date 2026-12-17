@@ -6,34 +6,34 @@
 ## time, and a one-shot `crc32` for buffers. Compiled into both the app and the
 ## bootloader (Piece C).
 
-const Crc32Poly = 0xEDB88320'u32
+const CRC32_POLY = 0xEDB88320'u32
 
 proc build_table(): array[256, uint32] =
   for n in 0'u32 ..< 256'u32:
     var c = n
     for _ in 0 ..< 8:
       if (c and 1'u32) != 0'u32:
-        c = Crc32Poly xor (c shr 1)
+        c = CRC32_POLY xor (c shr 1)
       else:
         c = c shr 1
     result[int(n)] = c
 
-const Crc32Table = build_table()
+const CRC32_TABLE = build_table()
 
-proc crc32_update*(crc: uint32, data: openArray[uint8]): uint32 =
+proc crc32_update*(crc: uint32, data: open_array[uint8]): uint32 =
   ## Fold `data` into a running CRC. `crc` is the internal (already-inverted)
   ## accumulator, so start a stream with `0xFFFFFFFF` and finish by XORing the
   ## result with `0xFFFFFFFF` (or use `crc32_begin`/`crc32_finish`).
   result = crc
   for b in data:
-    result = Crc32Table[int((result xor uint32(b)) and 0xFF'u32)] xor (result shr 8)
+    result = CRC32_TABLE[int((result xor uint32(b)) and 0xFF'u32)] xor (result shr 8)
 
-const Crc32Init* = 0xFFFFFFFF'u32
+const CRC32_INIT* = 0xFFFFFFFF'u32
 
 proc crc32_finish*(crc: uint32): uint32 =
   ## Apply the final XOR to a running accumulator.
   crc xor 0xFFFFFFFF'u32
 
-proc crc32*(data: openArray[uint8]): uint32 =
+proc crc32*(data: open_array[uint8]): uint32 =
   ## One-shot CRC-32/ISO-HDLC over `data`.
-  crc32_finish(crc32_update(Crc32Init, data))
+  crc32_finish(crc32_update(CRC32_INIT, data))

@@ -11,13 +11,13 @@ import ./core
 import ./models/[config, controls, palette, midi, board]
 
 const
-  LedLit* = -1       ## a switch showing its colour lit
-  LedUnlit* = -2     ## ...or unlit
+  LED_LIT* = -1      ## a switch showing its colour lit
+  LED_UNLIT* = -2    ## ...or unlit
 
 type
   SwitchRuntime* = object
     is_on*: bool
-    led*: int        ## what it shows: LedLit, LedUnlit or 0 (dark); `shade_of` the colour
+    led*: int        ## what it shows: LED_LIT, LED_UNLIT or 0 (dark); `shade_of` the colour
     rgb*: int        ## a rules program's colour, 0xRRGGBB (-1: none, use `led`)
     label*: string   ## ...and its label for the switch
 
@@ -67,7 +67,7 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   # Seed LEDs from each switch's off-state (SPEC §9a init).
   for i in 0 ..< config.switches.len:
     result.sw[i].led = (if config.switches[i].advanced or config.switches[i].feedback_mode == FB_DISABLED: 0
-                        else: LedUnlit)
+                        else: LED_UNLIT)
     result.sw[i].rgb = -1
 
 proc same_switch(a, b: Switch): bool =
@@ -96,10 +96,10 @@ proc reconfigure*(self: var Engine, config: Config) =
         self.sw[i].led =
           if s.feedback_mode == FB_DISABLED: 0
           elif old.switches[i] == s: old_sw[i].led       # (a lit LED stays: MIDI may have lit it)
-          elif self.sw[i].is_on: LedLit
-          else: LedUnlit
+          elif self.sw[i].is_on: LED_LIT
+          else: LED_UNLIT
     else:
-      self.sw[i].led = (if s.advanced or s.feedback_mode == FB_DISABLED: 0 else: LedUnlit)
+      self.sw[i].led = (if s.advanced or s.feedback_mode == FB_DISABLED: 0 else: LED_UNLIT)
       self.sw[i].rgb = -1
   for j in 0 ..< config.expression.len:
     let e = config.expression[j]
@@ -153,8 +153,8 @@ proc shade_of*(self: Engine, i: int): Shade =
   if i < 0 or i >= self.sw.len or i >= self.config.switches.len: return Shade()
   let s = self.config.switches[i]
   case self.sw[i].led
-  of LedLit: s.lit_shade
-  of LedUnlit: s.unlit_shade(self.config.system.unlit_level)
+  of LED_LIT: s.lit_shade
+  of LED_UNLIT: s.unlit_shade(self.config.system.unlit_level)
   else: Shade()
 
 # --- outgoing: switches (SPEC §4a) -----------------------------------------
@@ -172,7 +172,7 @@ proc apply_feedback_local(self: var Engine, i: int) =
   let s = self.config.switches[i]
   case s.feedback_mode
   of FB_AUTO:
-    self.set_led(i, if self.sw[i].is_on: LedLit else: LedUnlit)
+    self.set_led(i, if self.sw[i].is_on: LED_LIT else: LED_UNLIT)
   of FB_DISABLED:
     self.set_led(i, 0)
   of FB_MIDI:
@@ -351,10 +351,10 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false
     # Its on and off values set the state and LED; any other value is ignored.
     if v == int(s.off_value):
       self.sw[i].is_on = false
-      self.set_led(i, LedUnlit)
+      self.set_led(i, LED_UNLIT)
     elif v == int(s.on_value):
       self.sw[i].is_on = true
-      self.set_led(i, LedLit)
+      self.set_led(i, LED_LIT)
   # Absolute encoder tracking the host.
   let e = self.config.encoder
   if not e.advanced and e.mode == ENC_ABSOLUTE and e.feedback_mode == FB_MIDI and

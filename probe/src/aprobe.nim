@@ -44,7 +44,7 @@ const
   SETTLE_US = 1200'u64
   HEARTBEAT = 120
 
-proc isCol(p: int): bool =
+proc is_col(p: int): bool =
   for c in COLS:
     if c == p: return true
   false
@@ -59,7 +59,7 @@ proc main() =
 
   # digital rows: input + pull-up
   for p in ROW_LO .. ROW_HI:
-    if isCol(p): continue
+    if is_col(p): continue
     gpio_init(cuint(p))
     gpio_set_dir(cuint(p), false)
     gpio_pull_up(cuint(p))
@@ -77,9 +77,9 @@ proc main() =
 
   printf("--- ready ---\n")
 
-  var prevMask: uint32 = 0xFFFFFFFF'u32
-  var prevAdc: array[NADC, int]
-  for k in 0 ..< NADC: prevAdc[k] = -9999
+  var prev_mask: uint32 = 0xFFFFFFFF'u32
+  var prev_adc: array[NADC, int]
+  for k in 0 ..< NADC: prev_adc[k] = -9999
   var tick = 0
 
   while true:
@@ -87,7 +87,7 @@ proc main() =
     # digital rows
     var m: uint32 = 0
     for p in ROW_LO .. ROW_HI:
-      if isCol(p): continue
+      if is_col(p): continue
       if not gpio_get(cuint(p)):
         m = m or (1'u32 shl p)
     # adc channels 0..3
@@ -97,11 +97,11 @@ proc main() =
       sleep_us(20)
       a[k] = int(adc_read())
 
-    var adcChanged = false
+    var adc_changed = false
     for k in 0 ..< NADC:
-      if iabs(a[k] - prevAdc[k]) > ADC_THRESH: adcChanged = true
+      if iabs(a[k] - prev_adc[k]) > ADC_THRESH: adc_changed = true
 
-    if m != prevMask or adcChanged:
+    if m != prev_mask or adc_changed:
       printf("DIG lows:")
       var any = false
       for p in ROW_LO .. ROW_HI:
@@ -110,8 +110,8 @@ proc main() =
       if not any: printf(" (none)")
       printf("   ADC0=%d ADC1=%d ADC2=%d ADC3(GP29)=%d\n",
              cint(a[0]), cint(a[1]), cint(a[2]), cint(a[3]))
-      prevMask = m
-      for k in 0 ..< NADC: prevAdc[k] = a[k]
+      prev_mask = m
+      for k in 0 ..< NADC: prev_adc[k] = a[k]
 
     if tick mod HEARTBEAT == 0 and tick > 0:
       printf("[adc probe] ADC0=%d ADC1=%d ADC2=%d ADC3=%d\n",

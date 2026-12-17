@@ -55,19 +55,19 @@ proc main() =
   printf("\n=== iCap'n GP6 charge-enable confirmation probe ===\n")
   printf("legend: 2 flashes = GP6 HIGH (expect charging ON)  1 flash = GP6 LOW (off)\n")
   drive(CE, false)
-  var gS = 0
+  var gs = 0
   # (flash count, GP6 high?)
-  const states = [(2, true), (1, false)]
+  const STATES = [(2, true), (1, false)]
   while true:
-    for (cnt, high) in states:
+    for (cnt, high) in STATES:
       announce(cnt)
       drive(CE, high)
       printf(">>> STATE: GP6=%s  (%d flashes)  -- read meter --\n",
              (if high: "HIGH".cstring else: "LOW".cstring), cint(cnt))
       for _ in 0 ..< 15:
         printf("    t=%ds  GP6=%s\n",
-               cint(gS), (if high: "HIGH".cstring else: "LOW".cstring))
+               cint(gs), (if high: "HIGH".cstring else: "LOW".cstring))
         sleep_ms(1000)
-        inc gS
+        inc gs
 
 main()

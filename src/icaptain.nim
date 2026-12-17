@@ -152,5 +152,5 @@ proc main() =
     stdout.write "iCap'n host build booted; board=" & io.hal.board.name & "\n"
     stdout.write "events logged: " & $ui.view.log.len & "\n"
 
-when isMainModule:
+when is_main_module:
   main()

@@ -44,7 +44,7 @@ const
   # (the RP2040 PHY's VBUS_DETECTED bit is force-enabled by the SDK and useless).
   VBUS_PRESENT_MV* = 1000
   LED_REFRESH_MS = 500'u32     ## re-stream unchanged WS2812 pixels this often (noise guard)
-  MidiInBytes = 512            ## MIDI in taken a pass: TinyUSB's whole RX FIFO (CFG_TUD_MIDI_RX_BUFSIZE:
+  MIDI_IN_BYTES = 512          ## MIDI in taken a pass: TinyUSB's whole RX FIFO (CFG_TUD_MIDI_RX_BUFSIZE:
                                ## 128 packets, 384 bytes of stream), or the simulator's whole ring
 
 type
@@ -296,7 +296,7 @@ proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   of PORT_DIN:
     discard # TODO(P2): 5-pin DIN UART at 31250 baud, if the board has it
 
-proc midi_try_send*(self: var Hal, bytes: openArray[uint8], port: MidiPort): bool =
+proc midi_try_send*(self: var Hal, bytes: open_array[uint8], port: MidiPort): bool =
   ## A whole SysEx frame, only if it can go at once (`usb.midi_try_write`):
   ## for streams that must never hold core0 up. USB only.
   port == PORT_USB and midi_try_write(bytes)
@@ -367,8 +367,8 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
 
 var
   usb_sysex, air_sysex: SysexAssembler
-    ## Static, not in the Hal: MaxFrame each, kept off the heap and off core0's stack.
-  midi_in_buf: array[MidiInBytes, uint8]
+    ## Static, not in the Hal: MAX_FRAME each, kept off the heap and off core0's stack.
+  midi_in_buf: array[MIDI_IN_BYTES, uint8]
 
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =
   # USB-MIDI in: what TinyUSB holds (or the simulator's ring), up to a buffer's
@@ -437,8 +437,8 @@ proc watchdog_feed*(self: var Hal) =
   ## confirms itself. Its load is written here: the SDK's watchdog_update()
   ## writes what watchdog_enable() set in this image, and the bootloader
   ## enabled it (here that's 0: the chip would restart at once).
-  const WatchdogLoad = 0x40058004'u32
-  volatile_store(cast[ptr uint32](WatchdogLoad), TrialWatchdogMs * 1000 * 2)   # it counts twice a tick (RP2040)
+  const WATCHDOG_LOAD = 0x40058004'u32
+  volatile_store(cast[ptr uint32](WATCHDOG_LOAD), TRIAL_WATCHDOG_MS * 1000 * 2) # it counts twice a tick (RP2040)
 
 proc watchdog_stop*(self: var Hal) = watchdog_disable()
 
@@ -556,7 +556,7 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   if fnv1a_bytes(body, n) != h: return (nil, 0)
   (body, n)
 
-proc rules_save*(self: Hal, program: openArray[uint8]): bool =
+proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   ## Store a program (empty: remove it). False if it doesn't fit.
   if in_simulator():
     if 12 + program.len > RULES_REGION: return false

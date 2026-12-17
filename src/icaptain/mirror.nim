@@ -40,7 +40,7 @@ import ./[core, xcore, config_io, presets]
 import ./models/[config, board]
 
 const
-  OpEmptyMax = 0x3F'u8   ## 0..this: an empty pass, dt = the opcode
+  OP_EMPTY_MAX = 0x3F'u8 ## 0..this: an empty pass, dt = the opcode
   OP_PASS = 0x40'u8
   OP_END = 0x41'u8
   OP_EMPTY = 0x42'u8
@@ -56,14 +56,14 @@ const
   OP_CHECK = 0x4C'u8
   OP_CFGFILL = 0x4D'u8
 
-  KnownConfigs = 8       ## configs a stream remembers sending (by fingerprint)
-  BlobMax = 16 * 1024    ## the biggest config blob (its flash sector)
+  KNOWN_CONFIGS = 8      ## configs a stream remembers sending (by fingerprint)
+  BLOB_MAX = 16 * 1024   ## the biggest config blob (its flash sector)
   STREAM_FORMAT = 3'u32   ## the stream's own version (in the layout hash; 3: INPUT's kind in 3 bits)
-  CheckEveryMs* = 1000'u32  ## a CHECK this often
-  FillRoom = 1024        ## a preload leaves this much of the ring free
-  FillMax = 64           ## entries a LOGFILL carries at most
-  FillChunk = 1024       ## a config's bytes a CFGFILL carries at most
-  InlineMax* = 2048      ## a config this big at most goes in the pass that takes it; a
+  CHECK_EVERY_MS* = 1000'u32 ## a CHECK this often
+  FILL_ROOM = 1024       ## a preload leaves this much of the ring free
+  FILL_MAX = 64          ## entries a LOGFILL carries at most
+  FILL_CHUNK = 1024      ## a config's bytes a CFGFILL carries at most
+  INLINE_MAX* = 2048     ## a config this big at most goes in the pass that takes it; a
                          ## bigger one starts the stream over (preloaded, with a SYNC)
 
 type
@@ -86,7 +86,7 @@ type
     pass_open: bool                           ## ...and its PASS has been written (it took something)
     status_base: Status
     remote_base: Remote
-    sent: array[KnownConfigs, uint32]         ## configs sent with their blob
+    sent: array[KNOWN_CONFIGS, uint32]        ## configs sent with their blob
     sent_n: int
     group: array[7, uint8]                    ## a config's bytes being packed 7 to 8
     group_n: int
@@ -113,7 +113,7 @@ type
     last_t: uint32
     status_base: Status
     remote_base: Remote
-    known: array[KnownConfigs, tuple[fnv: uint32, blob: string]]
+    known: array[KNOWN_CONFIGS, tuple[fnv: uint32, blob: string]]
     known_n: int
     errors*: int          ## configs whose fingerprint didn't match once rebuilt
     why*: string          ## PI_ERROR: what didn't make sense
@@ -135,8 +135,8 @@ proc layout_into[T](h: var uint32, x: var T) =
   ## Its fields' names (hashed at compile time), and each one's offset and
   ## size as this build lays them out (STATUS and REMOTE go as raw bytes: both
   ## ends must agree).
-  const names = names_hash(default(T))
-  h = (h xor names) * 16777619'u32
+  const NAMES = names_hash(default(T))
+  h = (h xor NAMES) * 16777619'u32
   let base = cast[uint](addr x)
   for f in fields(x):
     h = (h xor (uint32(cast[uint](addr f) - base) or (uint32(sizeof(f)) shl 16))) * 16777619'u32
@@ -147,7 +147,7 @@ proc stream_layout*(): uint32 =
   ## must agree: MIRROR.md); the player refuses a stream from another.
   result = 2166136261'u32
   result = (result xor STREAM_FORMAT) * 16777619'u32
-  result = (result xor ConfigLayout) * 16777619'u32
+  result = (result xor CONFIG_LAYOUT) * 16777619'u32
   var s: Status
   var r: Remote
   result.layout_into(s)
@@ -203,7 +203,7 @@ proc put_uv(o: var Recorder, v: uint64) =
 proc put_sv(o: var Recorder, v: int64) =
   o.put_uv(if v < 0: (uint64(not v) shl 1) or 1 else: uint64(v) shl 1)
 
-proc put_packed(o: var Recorder, data: openArray[uint8]) =
+proc put_packed(o: var Recorder, data: open_array[uint8]) =
   var i = 0
   while i < data.len:
     let n = min(7, data.len - i)
@@ -257,7 +257,7 @@ proc pack_group(o: var Recorder) =
   for k in 0 ..< o.group_n: o.put(o.group[k] and 0x7F'u8)
   o.group_n = 0
 
-proc blob_piece(ctx: pointer, s: openArray[char]) {.nimcall.} =
+proc blob_piece(ctx: pointer, s: open_array[char]) {.nimcall.} =
   let o = cast[ptr Recorder](ctx)
   for ch in s:
     o.group[o.group_n] = uint8(ord(ch))
@@ -265,10 +265,10 @@ proc blob_piece(ctx: pointer, s: openArray[char]) {.nimcall.} =
     if o.group_n == 7: o[].pack_group()
 
 proc known(r: Recorder, fnv: uint32): bool =
-  for k in 0 ..< min(r.sent_n, KnownConfigs):
+  for k in 0 ..< min(r.sent_n, KNOWN_CONFIGS):
     if r.sent[k] == fnv: return true
 
-proc put_config(r: var Recorder, cfg: Config, always_blob: bool, inline_max = BlobMax) =
+proc put_config(r: var Recorder, cfg: Config, always_blob: bool, inline_max = BLOB_MAX) =
   ## Core1's copies have no advanced source (a stand-in: `withhold`), so its
   ## blob is the config's records; it's written as it's made (no copy). A blob
   ## not sent before and bigger than `inline_max` doesn't go (in a ring: no room).
@@ -294,7 +294,7 @@ proc put_config(r: var Recorder, cfg: Config, always_blob: bool, inline_max = Bl
     config_blob_to(cfg, addr r, blob_piece)
     r.pack_group()
     if not known:
-      r.sent[r.sent_n mod KnownConfigs] = fnv
+      r.sent[r.sent_n mod KNOWN_CONFIGS] = fnv
       inc r.sent_n
 
 # --- the recorder -----------------------------------------------------------------
@@ -313,7 +313,7 @@ proc unit_end(r: var Recorder, since: int) =
   if r.over:
     r.written = since
     r.w = r.start
-    r.ring[].ring_stage(r.w, RingGap)   # (room kept for it)
+    r.ring[].ring_stage(r.w, RING_GAP)  # (room kept for it)
     inc r.w
     r.gapped = true
   r.ring[].ring_publish(r.w)
@@ -326,7 +326,7 @@ proc record_boot*(r: var Recorder, cfg: Config, t: uint32, epoch = 1'u8) =
   r.unit_begin()
   let at = r.written
   if r.ring != nil:
-    r.put RingSegment
+    r.put RING_SEGMENT
     r.put epoch
   r.put OP_BOOT
   r.put_uv(t)
@@ -355,7 +355,7 @@ proc rec_config*(r: var Recorder, cfg: Config) =
   r.open_pass()
   let at = r.written
   r.put OP_CONFIG
-  r.put_config(cfg, always_blob = false, InlineMax)   # (bigger: the stream starts over)
+  r.put_config(cfg, always_blob = false, INLINE_MAX)  # (bigger: the stream starts over)
   r.count(RK_CONFIG, at)
 
 proc rec_remote*(r: var Recorder, rm: Remote) =
@@ -405,7 +405,7 @@ proc rec_end*(r: var Recorder) =
   let dt = uint64(r.pass_t - r.last_t)
   if r.pass_open:
     r.put OP_END
-  elif dt <= OpEmptyMax:
+  elif dt <= OP_EMPTY_MAX:
     r.put uint8(dt)
   else:
     r.put OP_EMPTY
@@ -437,7 +437,7 @@ proc put_model[T](r: var Recorder, x: T) =
     if r.hashing:
       r.put_uv(blob_len_fnv(x).fnv)
       r.put uint8(ord(x.source_withheld))
-    else: r.put_config(x, always_blob = false, InlineMax)
+    else: r.put_config(x, always_blob = false, INLINE_MAX)
   elif T is Board: discard
   elif T is EventLog:
     r.put_uv(uint64(x.entries.len))
@@ -473,10 +473,10 @@ proc put_model[T](r: var Recorder, x: T) =
     r.put_packed(cast[ptr UncheckedArray[uint8]](addr c).to_open_array(0, sizeof(T) - 1))
   else: {.error: "a snapshot has no form for " & $T.}
 
-proc configs_into[T](x: T, into: var array[KnownConfigs, ptr Config], n: var int) =
-  ## The configs in a model (pointers to them), up to KnownConfigs.
+proc configs_into[T](x: T, into: var array[KNOWN_CONFIGS, ptr Config], n: var int) =
+  ## The configs in a model (pointers to them), up to KNOWN_CONFIGS.
   when T is Config:
-    if n < KnownConfigs:
+    if n < KNOWN_CONFIGS:
       into[n] = unsafe_addr x
       inc n
   elif T is Board or T is EventLog or T is string: discard
@@ -505,7 +505,7 @@ proc begin_segment*(r: var Recorder, epoch: uint8): bool =
                fills: r.fills, checks: r.checks)
   r.unit_begin()
   if r.ring != nil:
-    r.put RingSegment
+    r.put RING_SEGMENT
     r.put epoch
   r.mark(0)
 
@@ -513,7 +513,7 @@ type BlobWindow = object
   r: ptr Recorder
   skip, take: int
 
-proc blob_window(ctx: pointer, s: openArray[char]) {.nimcall.} =
+proc blob_window(ctx: pointer, s: open_array[char]) {.nimcall.} =
   let w = cast[ptr BlobWindow](ctx)
   for ch in s:
     if w.skip > 0: dec w.skip
@@ -527,7 +527,7 @@ proc blob_window(ctx: pointer, s: openArray[char]) {.nimcall.} =
 proc preload_step*[M](r: var Recorder, model: M): bool =
   ## Before a SYNC, the model's configs (CFGFILL) and its log's entries
   ## (LOGFILL) a run at a time, as room allows: true once all are sent.
-  var cfgs: array[KnownConfigs, ptr Config]
+  var cfgs: array[KNOWN_CONFIGS, ptr Config]
   var n = 0
   configs_into(model, cfgs, n)
   for k in 0 ..< n:
@@ -537,9 +537,9 @@ proc preload_step*[M](r: var Recorder, model: M): bool =
       r.pre_fnv = fnv
       r.pre_n = len
       r.pre_off = 0
-    if r.ring != nil and r.ring[].ring_room(r.ring[].ring_head) < FillRoom + FillChunk * 9 div 7 + 16:
+    if r.ring != nil and r.ring[].ring_room(r.ring[].ring_head) < FILL_ROOM + FILL_CHUNK * 9 div 7 + 16:
       return false
-    let take = min(FillChunk, len - r.pre_off)
+    let take = min(FILL_CHUNK, len - r.pre_off)
     r.unit_begin()
     let at = r.written
     r.put OP_CFGFILL
@@ -556,7 +556,7 @@ proc preload_step*[M](r: var Recorder, model: M): bool =
     inc r.fills
     r.pre_off += take
     if r.pre_off >= len:
-      r.sent[r.sent_n mod KnownConfigs] = fnv
+      r.sent[r.sent_n mod KNOWN_CONFIGS] = fnv
       inc r.sent_n
       r.pre_fnv = 0
     return false
@@ -570,9 +570,9 @@ proc preload_step*[M](r: var Recorder, model: M): bool =
     r.log_next = oldest
   if r.log_next < oldest: r.log_next = oldest    # (pushed out meanwhile)
   if r.log_next > r.log_end: return true
-  if r.ring != nil and r.ring[].ring_room(r.ring[].ring_head) < FillRoom + FillMax * 12:
+  if r.ring != nil and r.ring[].ring_room(r.ring[].ring_head) < FILL_ROOM + FILL_MAX * 12:
     return false
-  let take = min(uint32(FillMax), r.log_end - r.log_next + 1)
+  let take = min(uint32(FILL_MAX), r.log_end - r.log_next + 1)
   r.unit_begin()
   let at = r.written
   r.put OP_LOGFILL
@@ -602,7 +602,7 @@ proc record_sync*[M](r: var Recorder, model: M, board_name: string, t: uint32): 
   if not r.mark(at): return false
   r.count(RK_SYNC, at)
   r.last_t = t
-  r.check_at = t + CheckEveryMs
+  r.check_at = t + CHECK_EVERY_MS
   inc r.syncs
   true
 
@@ -617,7 +617,7 @@ proc snapshot_hash*[M](model: M): uint32 =
   hasher.h
 
 proc record_check*(r: var Recorder, t: uint32, sig: uint32, hash: uint32): bool =
-  ## Now and then (`CheckEveryMs`: from `check_at`), before a pass: the last
+  ## Now and then (`CHECK_EVERY_MS`: from `check_at`), before a pass: the last
   ## pass's frame signature and the model's hash. True if it went.
   r.unit_begin()
   let at = r.written
@@ -625,7 +625,7 @@ proc record_check*(r: var Recorder, t: uint32, sig: uint32, hash: uint32): bool 
   r.put_uv(sig)
   r.put_uv(hash)
   if not r.mark(at): return false
-  r.check_at = t + CheckEveryMs
+  r.check_at = t + CHECK_EVERY_MS
   r.count(RK_CHECK, at)
   inc r.checks
   true
@@ -660,7 +660,7 @@ proc get_sv(p: Player, r: var Reader): int64 =
   let u = p.get_uv(r)
   if (u and 1) != 0: cast[int64](not (u shr 1)) else: cast[int64](u shr 1)
 
-proc get_packed(p: Player, r: var Reader, into: var openArray[uint8]) =
+proc get_packed(p: Player, r: var Reader, into: var open_array[uint8]) =
   var i = 0
   while i < into.len and r.ok:
     let n = min(7, into.len - i)
@@ -696,9 +696,9 @@ proc get_entry(p: Player, r: var Reader, t: uint32): LogEntry =
   result.ticks_ms = cast[uint32](int64(t) + p.get_sv(r))
 
 proc remember(p: var Player, fnv: uint32, blob: string) =
-  for k in 0 ..< min(p.known_n, KnownConfigs):
+  for k in 0 ..< min(p.known_n, KNOWN_CONFIGS):
     if p.known[k].fnv == fnv: return
-  p.known[p.known_n mod KnownConfigs] = (fnv, blob)
+  p.known[p.known_n mod KNOWN_CONFIGS] = (fnv, blob)
   inc p.known_n
 
 proc get_config(p: var Player, r: var Reader, cfg: var Config): bool =
@@ -709,7 +709,7 @@ proc get_config(p: var Player, r: var Reader, cfg: var Config): bool =
   var blob = ""
   if has_blob:
     let n = int(p.get_uv(r))
-    if not r.ok or n > BlobMax: return false
+    if not r.ok or n > BLOB_MAX: return false
     var bytes = new_seq[uint8](n)
     p.get_packed(r, bytes)
     if not r.ok: return false
@@ -718,7 +718,7 @@ proc get_config(p: var Player, r: var Reader, cfg: var Config): bool =
   if not r.ok: return false
   if not has_blob:
     var found = false
-    for k in 0 ..< min(p.known_n, KnownConfigs):
+    for k in 0 ..< min(p.known_n, KNOWN_CONFIGS):
       if p.known[k].fnv == fnv:
         blob = p.known[k].blob
         found = true
@@ -735,7 +735,7 @@ proc get_config(p: var Player, r: var Reader, cfg: var Config): bool =
   if blob_fnv(plain) != fnv: inc p.errors
   true
 
-proc feed*(p: var Player, bytes: openArray[uint8]) =
+proc feed*(p: var Player, bytes: open_array[uint8]) =
   if p.pos > 4096 and p.pos * 2 > p.buf.len:
     let keep = p.buf.len - p.pos
     for i in 0 ..< keep: p.buf[i] = p.buf[p.pos + i]
@@ -749,7 +749,7 @@ proc next*(p: var Player, boot_cfg: var Config): PlayItem =
   var r = Reader(ok: true, at: p.pos)
   let op = p.get(r)
   if not r.ok: return PI_ERROR
-  if op <= OpEmptyMax or op == OP_EMPTY:
+  if op <= OP_EMPTY_MAX or op == OP_EMPTY:
     let dt = if op == OP_EMPTY: uint32(p.get_uv(r)) else: uint32(op)
     if not r.ok: return PI_NONE
     pass_take.t = p.last_t + dt
@@ -779,7 +779,7 @@ proc next*(p: var Player, boot_cfg: var Config): PlayItem =
     let off = int(p.get_uv(r))
     let k = int(p.get_uv(r))
     if not r.ok: return PI_NONE
-    if n > BlobMax or off + k > n:
+    if n > BLOB_MAX or off + k > n:
       p.why = "a config's piece"
       return PI_ERROR
     var piece = new_seq[uint8](k)
@@ -1048,11 +1048,11 @@ proc read_ring*(r: var ByteRing, into: var seq[uint8]): uint8 {.discardable.} =
   let n = r.ring_avail
   while k < n:
     let b = r.ring_peek(k)
-    if b == RingSegment:
+    if b == RING_SEGMENT:
       if k > 0: break
       result = r.ring_peek(k + 1)
       k += 2
-    elif b == RingGap:
+    elif b == RING_GAP:
       into.add OP_GAP
       inc k
     else:

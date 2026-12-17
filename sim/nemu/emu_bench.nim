@@ -5,7 +5,7 @@
 import std/[os, monotimes, times, strutils, strformat]
 import emu, pedal
 
-let here = currentSourcePath().parent_dir
+let here = current_source_path().parent_dir
 var uf2 = here / ".." / "icaptain-sim.uf2"
 var dual = get_env("ICAP_SIM_DUAL") == "1"
 var quantum = 0
@@ -64,7 +64,7 @@ proc busy() =
   p.switch_down(3); p.run_ms(1200); p.switch_up(3); p.run_ms(400)
 
 phase("boot", proc () =
-  p.run_for(stop = proc (p: var Pedal): bool = p.lcd.pixels_written >= LcdW * LcdH * 3 div 2))
+  p.run_for(stop = proc (p: var Pedal): bool = p.lcd.pixels_written >= LCD_W * LCD_H * 3 div 2))
 phase("busy", busy)
 phase("idle", proc () = p.run_ms(10_000))
 phase("busy2", busy)

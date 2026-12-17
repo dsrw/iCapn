@@ -40,7 +40,7 @@ proc fill(grb: uint32) =
   for i in 0 ..< NPIX:
     led_scan_put(grb)
 
-proc driveOne(idx: int, c: int) =
+proc drive_one(idx: int, c: int) =
   ## idx = 1-based position; blink the chain `idx` times on candidate `c`.
   printf(">>> GP%d : blink %d time(s)\n", cint(c), cint(idx))
   led_scan_use_pin(cuint(c))
@@ -67,6 +67,6 @@ proc main() =
     var idx = 0
     for c in CANDIDATES:
       inc idx
-      driveOne(idx, c)
+      drive_one(idx, c)
 
 main()

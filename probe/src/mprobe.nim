@@ -41,7 +41,7 @@ const
   GROUND_THRESH = N - 3    ## LOW in nearly every drive phase => switch-to-ground
   HEARTBEAT = 120          ## "still running" line cadence (full scans)
 
-proc idlePin(p: int) =
+proc idle_pin(p: int) =
   ## Return a pin to the safe idle state: input with pull-up.
   gpio_set_dir(cuint(p), false)
   gpio_pull_up(cuint(p))
@@ -58,13 +58,13 @@ proc main() =
 
   for p in LO .. HI:
     gpio_init(cuint(p))
-    idlePin(p)
+    idle_pin(p)
   sleep_ms(5)
 
   # mask[ri] = bitmask over drive pins di that pulled read pin ri LOW this scan.
   # Raw & bidirectional, so diode'd matrix switches (one-way) are NOT hidden.
-  var prevMask: array[N, uint32]
-  for i in 0 ..< N: prevMask[i] = 0
+  var prev_mask: array[N, uint32]
+  for i in 0 ..< N: prev_mask[i] = 0
 
   printf("--- scanning (raw connectivity) ---\n")
   var tick = 0
@@ -81,19 +81,19 @@ proc main() =
         if ri == di: continue
         if not gpio_get(cuint(LO + ri)):
           mask[ri] = mask[ri] or (1'u32 shl di)
-      idlePin(d)                     # restore to input + pull-up
+      idle_pin(d)                    # restore to input + pull-up
       sleep_us(SETTLE_US)            # let it rise before next phase
 
     # Reprint the whole active connectivity map whenever it changes.
     var changed = false
     for ri in 0 ..< N:
-      if mask[ri] != prevMask[ri]: changed = true
+      if mask[ri] != prev_mask[ri]: changed = true
     if changed:
-      var anyHot = false
+      var any_hot = false
       printf("--- CONN ---\n")
       for ri in 0 ..< N:
         if mask[ri] == 0: continue
-        anyHot = true
+        any_hot = true
         var cnt = 0
         for di in 0 ..< N:
           if (mask[ri] and (1'u32 shl di)) != 0: inc cnt
@@ -105,9 +105,9 @@ proc main() =
             if (mask[ri] and (1'u32 shl di)) != 0:
               printf(" GP%d", cint(LO + di))
           printf("\n")
-      if not anyHot:
+      if not any_hot:
         printf("(all clear)\n")
-      for ri in 0 ..< N: prevMask[ri] = mask[ri]
+      for ri in 0 ..< N: prev_mask[ri] = mask[ri]
 
     if tick mod HEARTBEAT == 0 and tick > 0:
       printf("[matrix probe running]\n")

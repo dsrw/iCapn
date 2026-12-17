@@ -9,7 +9,7 @@
 ##     cleared on clean completion, so a normal picotool reboot (which itself
 ##     resets via the watchdog) does NOT trigger a false bail.
 ##
-## HarnessMode (NIM_EXTRA="-d:HarnessMode=N"):
+## HARNESS_MODE (NIM_EXTRA="-d:HARNESS_MODE=N"):
 ##   0 = OK   : init, print, voluntarily return to BOOTSEL after 2s (no token)
 ##   1 = CRASH: set token, HardFault; expect handler -> BOOTSEL
 ##   2 = HANG : arm 4s watchdog, set token, infinite loop; expect reset -> re-run
@@ -41,7 +41,7 @@ proc icap_tok_get(): uint32 {.importc, nodecl.}
 proc icap_tok_set(v: uint32) {.importc, nodecl.}
 
 const
-  HarnessMode {.intdefine.} = 0
+  HARNESS_MODE {.intdefine.} = 0
   ARM_TOKEN = 0xB0073E1'u32
 
 proc main() =
@@ -54,14 +54,14 @@ proc main() =
 
   stdio_init_all()
   sleep_ms(2500)  # allow USB-CDC to enumerate so messages are visible
-  printf("\n=== iCap'n recovery harness (mode %d) ===\n", cint(HarnessMode))
+  printf("\n=== iCap'n recovery harness (mode %d) ===\n", cint(HARNESS_MODE))
 
-  when HarnessMode == 1:
+  when HARNESS_MODE == 1:
     printf("CRASH TEST: forcing a HardFault; expect handler -> BOOTSEL...\n")
     sleep_ms(300)
     icap_tok_set(ARM_TOKEN)
     {.emit: "((void(*)(void))0x1)();".}   # call through a bad pointer -> HardFault
-  elif HarnessMode == 2:
+  elif HARNESS_MODE == 2:
     printf("HANG TEST: arming 4s watchdog + token, then infinite loop;\n")
     printf("expect watchdog reset ~4s -> re-run sees token -> BOOTSEL...\n")
     sleep_ms(300)

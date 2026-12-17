@@ -3,11 +3,11 @@
 # an enabled controller) is not, and sets `e.unsupported`.
 
 const
-  IrqI2c0 = 23
-  UnsupI2c* = 4'u32
+  IRQ_I2C0 = 23
+  UNSUP_I2C* = 4'u32
 
 proc i2c_check_interrupts(e: var Emu, k: int) =
-  e.set_interrupt(IrqI2c0 + k, (e.i2c[k].int_raw and e.i2c[k].int_enable) != 0)
+  e.set_interrupt(IRQ_I2C0 + k, (e.i2c[k].int_raw and e.i2c[k].int_enable) != 0)
 
 proc i2c_clear(e: var Emu, k: int, mask: uint32): uint32 =
   if (e.i2c[k].int_raw and mask) != 0:
@@ -24,11 +24,11 @@ proc i2c_set(e: var Emu, k: int, mask: uint32) =
 proc i2c_next_command(e: var Emu, k: int) =
   let c = addr e.i2c[k]
   if c.tx.f_empty or (c.enable and 4) != 0 or (c.enable and 1) == 0: return
-  e.unsupported = e.unsupported or UnsupI2c
+  e.unsupported = e.unsupported or UNSUP_I2C
 
 proc i2c_read(e: var Emu, k: int, offset: uint32): uint32 =
   let c = addr e.i2c[k]
-  const Sbyte = 1'u32 shl 9
+  const SBYTE = 1'u32 shl 9
   case offset
   of 0x00: c.control
   of 0x04: c.target
@@ -50,14 +50,14 @@ proc i2c_read(e: var Emu, k: int, offset: uint32): uint32 =
   of 0x38: c.rx_tl
   of 0x3c: c.tx_tl
   of 0x40:
-    c.abort_source = c.abort_source and Sbyte
+    c.abort_source = c.abort_source and SBYTE
     e.i2c_clear(k, 1 or 2 or 8 or 0x20 or 0x40 or 0x80 or 0x100 or 0x200 or 0x400 or 0x800)
   of 0x44: e.i2c_clear(k, 1)
   of 0x48: e.i2c_clear(k, 2)
   of 0x4c: e.i2c_clear(k, 8)
   of 0x50: e.i2c_clear(k, 0x20)
   of 0x54:
-    c.abort_source = c.abort_source and Sbyte
+    c.abort_source = c.abort_source and SBYTE
     e.i2c_clear(k, 0x40)
   of 0x58: e.i2c_clear(k, 0x80)
   of 0x5c: e.i2c_clear(k, 0x100)
@@ -74,7 +74,7 @@ proc i2c_read(e: var Emu, k: int, offset: uint32): uint32 =
   of 0x7c: 1
   of 0x80:
     let v = c.abort_source
-    c.abort_source = c.abort_source and Sbyte
+    c.abort_source = c.abort_source and SBYTE
     v
   of 0x9c: c.enable and 1
   of 0xa0: c.spikelen and 0xff

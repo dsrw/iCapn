@@ -172,7 +172,7 @@ const S3_SUPERMINI* = Board(
   radio: RadioSpec(present: true, kind: RK_BLE_MIDI,
     uart_tx: NO_PIN, uart_rx: NO_PIN, cs: NO_PIN, set_pin: NO_PIN))
 
-const Boards* = [STD10, DIY_DEMO, S3_DEVKITC, S3_SUPERMINI]
+const BOARDS* = [STD10, DIY_DEMO, S3_DEVKITC, S3_SUPERMINI]
 
 proc board_by_key*(key: string): Board =
   ## A shipped descriptor by its short name ("std10", "diy", "s3_devkitc",
@@ -184,7 +184,7 @@ proc board_by_key*(key: string): Board =
   of "s3", "s3_devkitc", "esp32s3_devkitc": S3_DEVKITC
   of "s3_supermini", "esp32s3_supermini": S3_SUPERMINI
   else:
-    for b in Boards:
+    for b in BOARDS:
       if b.name == key: return b
     STD10
 
@@ -192,11 +192,11 @@ proc board_by_name*(name: string): Board =
   ## Look up a shipped descriptor by name; defaults to the STD10.
   board_by_key(name)
 
-const icap_board* {.strdefine.} = ""
+const ICAP_BOARD* {.strdefine.} = ""
   ## The device build's board, by key (`board_by_key`): `-d:icap_board=s3_supermini`.
   ## Empty: the chip's own default (the STD10 on the RP2040, the DevKitC on the ESP32-S3).
 
 const DEFAULT_BOARD* =
-  when icap_board.len > 0: board_by_key(icap_board)
+  when ICAP_BOARD.len > 0: board_by_key(ICAP_BOARD)
   elif defined(esp32): S3_DEVKITC
   else: STD10

@@ -44,7 +44,7 @@ proc apply_simple_local*(c: var Config) =
     s.send_mode = SEND_TOGGLE
     s.feedback_mode = FB_AUTO
 
-proc default_pad_for*(index, count: int, assigned: openArray[bool]): PadAddr =
+proc default_pad_for*(index, count: int, assigned: open_array[bool]): PadAddr =
   ## Pad auto-assign (SPEC §4a CALL): sw 1-4 -> pads 1-4, sw 6-9 -> pads 5-8,
   ## sw 5 & 10 -> first unassigned bank-A pad, else physically-closest (4/8).
   if index in 0 .. 3: return pad_addr(false, index + 1)
@@ -102,12 +102,12 @@ proc clovis_comet*(): Config =
   result.palette = clovis_palette()
   result.system.unlit_level = 1        # the faint effect-off tell-tales
   # label, cc, colour (into clovis_palette above)
-  const specs = [
+  const SPECS = [
     ("VERB", 1'u8, 3), ("TREM", 2'u8, 4), ("ECHO", 3'u8, 5),
     ("BST", 4'u8, 6), ("SEL", 5'u8, 1),
     ("MUFF", 20'u8, 7), ("BMUF", 21'u8, 8), ("GTR", 22'u8, 9),
     ("BASS", 23'u8, 10), ("NUT", 24'u8, 11)]
-  for i, (label, cc, colour) in specs:
+  for i, (label, cc, colour) in SPECS:
     result.switches[i].label = label
     result.switches[i].cc = cc
     # Local toggle so the device is self-contained and shows the real on/off
@@ -117,7 +117,7 @@ proc clovis_comet*(): Config =
     result.switches[i].feedback_mode = FB_AUTO
     result.switches[i].color = colour
   result.switches[4].unlit_color = 2     # SEL: orange one way, blue the other
-  result.switches[4].unlit_level = FullLevel
+  result.switches[4].unlit_level = FULL_LEVEL
 
 proc apply_preset*(c: var Config, id: PresetId) =
   case id

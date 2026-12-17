@@ -43,7 +43,7 @@ const
   BLUE  = 0x001F'u16
   HOLD_MS = 1100'u32
 
-proc tryDc(dc: int, rst: int) =
+proc try_dc(dc: int, rst: int) =
   let rtxt = (if rst < 0: "none".cstring else: "GP?".cstring)
   printf(">>> DC=GP%d  (SCK=GP14 MOSI=GP15 CS=GP13 RST=%s) — watch for R/G/B\n",
          cint(dc), rtxt)
@@ -67,7 +67,7 @@ proc main() =
     inc loop
     printf("--- pass %d (no RST, SWRESET only) ---\n", cint(loop))
     for dc in DC_CANDS:
-      tryDc(dc, -1)
+      try_dc(dc, -1)
       sleep_ms(400)
 
 main()

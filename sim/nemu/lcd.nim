@@ -3,12 +3,12 @@
 # display decodes here, inside the emulator, so no byte crosses to JS.
 
 const
-  LcdW* = 240
-  LcdH* = 240
+  LCD_W* = 240
+  LCD_H* = 240
 
 type
   Lcd* = object
-    fb*: array[LcdW * LcdH * 4, uint8]   # RGBA
+    fb*: array[LCD_W * LCD_H * 4, uint8] # RGBA
     cmd: int
     args: array[4, uint8]
     nargs: int
@@ -18,7 +18,7 @@ type
     dirty*: bool                         # a pixel changed since the host last looked
 
 proc init_lcd*(l: var Lcd) =
-  for i in 0 ..< LcdW * LcdH:
+  for i in 0 ..< LCD_W * LCD_H:
     l.fb[i * 4] = 0
     l.fb[i * 4 + 1] = 0
     l.fb[i * 4 + 2] = 0
@@ -27,8 +27,8 @@ proc init_lcd*(l: var Lcd) =
   l.nargs = 0
   l.xs = 0
   l.ys = 0
-  l.xe = LcdW - 1
-  l.ye = LcdH - 1
+  l.xe = LCD_W - 1
+  l.ye = LCD_H - 1
   l.x = 0
   l.y = 0
   l.pix_hi = -1
@@ -41,11 +41,11 @@ proc pix(l: var Lcd, b: int) {.inline.} =
     return
   let c = ((l.pix_hi shl 8) or b) and 0xffff
   l.pix_hi = -1
-  if l.x >= 0 and l.x < LcdW and l.y >= 0 and l.y < LcdH:
+  if l.x >= 0 and l.x < LCD_W and l.y >= 0 and l.y < LCD_H:
     let r5 = (c shr 11) and 0x1f
     let g6 = (c shr 5) and 0x3f
     let b5 = c and 0x1f
-    let o = (l.y * LcdW + l.x) * 4
+    let o = (l.y * LCD_W + l.x) * 4
     l.fb[o] = uint8((r5 * 527 + 23) shr 6)
     l.fb[o + 1] = uint8((g6 * 259 + 33) shr 6)
     l.fb[o + 2] = uint8((b5 * 527 + 23) shr 6)

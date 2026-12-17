@@ -31,7 +31,7 @@ proc gpio_pull_up(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
 proc gpio_pull_down(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
 proc gpio_disable_pulls(gpio: cuint) {.importc, cdecl, header: "hardware/gpio.h".}
 
-const Candidates = [21'u32, 22, 26]
+const CANDIDATES = [21'u32, 22, 26]
 
 proc release(pin: cuint) =
   gpio_init(pin)
@@ -52,7 +52,7 @@ proc externally_driven(pin: cuint): bool =
 proc main() =
   stdio_init_all()
   sleep_ms(1500)
-  for p in Candidates: release(cuint(p))
+  for p in CANDIDATES: release(cuint(p))
   printf("\n=== iCap'n DIN-OUT pin probe ===\n1=GP21 2=GP22 3=GP26 0=stop\n")
   var active = -1
   var level = false
@@ -64,7 +64,7 @@ proc main() =
       if c == int('0'):
         printf("stopped\n")
       else:
-        let pin = cuint(Candidates[c - int('1')])
+        let pin = cuint(CANDIDATES[c - int('1')])
         if externally_driven(pin):
           printf("GP%u is driven by something else: not touching it\n", pin)
         else:
