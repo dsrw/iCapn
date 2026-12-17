@@ -2,17 +2,22 @@
 
 ## Code style
 
-- **snake_case for all identifiers written in this project**: procs, variables,
-  parameters, and object fields — e.g. `build_overlay`, `g_built_screen`,
-  `c_bg`, `has_preview`. This is the owner's stated preference. Nim is
-  style-insensitive, so this is a *source-text* convention, not a correctness
-  one; keep to it even when calling into code written in another style (the LVGL
-  `lv_*` bindings are already snake, which is incidental).
-- **Types and consts stay PascalCase**: `ListView`, `Widget`, `HeaderGrey`,
-  `AccentC` — matching existing code.
-- When editing, match the surrounding file; the whole codebase is snake_case for
-  identifiers (`draw_list`, `set_text`, `hold_ring_visible`, …). Don't drift into
-  camelCase.
+Ruby-style casing (as in github.com/getenu/enu; when in doubt, do what it does). Nim is
+style-insensitive past the first letter, so this is a *source-text* convention, not a
+correctness one, and it applies to calls into other people's code too:
+
+- **Types**: PascalCase (`ListView`, `Widget`).
+- **Constants and enum values**: SCREAMING_SNAKE_CASE (`MAX_DEPTH`, `PEDAL_ID`, `SC_MAIN`).
+- **Everything else** (procs, macros, templates, variables, parameters, fields): snake_case,
+  including third-party names that start with a lowercase letter: `build_html` (Karax's
+  `buildHtml`), `open_array`, `do_assert`, `new_seq`, `get_str`.
+- **Third-party enum values** keep their own spelling (`JObject`, `nkIntLit`): they don't fit
+  either way.
+- Spelling only matters where a Nim name leaves Nim: a bare `importc`/`exportc` (the C or wasm
+  symbol is the name as written), `$` or `parse_enum` on an enum without explicit strings (the
+  text is the value as declared), and JS property names. Name those explicitly when renaming.
+- Don't drift into camelCase. (Older code still has PascalCase constants and some camelCase:
+  being renamed.)
 
 ## LVGL binding layers
 
