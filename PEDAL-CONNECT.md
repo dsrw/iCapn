@@ -4,7 +4,7 @@ The plan for driving a real pedal from the editor the way it drives the
 simulator. The pedal's side is built (`FIRMWARE-CHANGES.md` 1, 20–24; the
 protocol is `SYSEX.md`), and so is a client for it, `sim/pedal-link.mjs`,
 which the simulators have as `core.link`. The editor's side is built and
-hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
+hooked up: Connect in the editor's Pedal bar (Chrome, Edge; USB only for now).
 - `web/editor/app/connect.nim` decides which rig is newer and what the dialog
   says. It also keeps the rig's sync history and turns a pedal's config back
   into a document. It's pure Nim, tested natively by
@@ -20,14 +20,14 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
 - `sim/editor_connect_selftest.mjs` runs the editor itself in headless Chrome
   with a fake Web MIDI piped to a second simulated pedal on the page: Connect,
   a new pedal taking the rig, an edit going over ("Sending…"), a press on the
-  pedal opening its switch (clicks set to Both or Edit, not Play), the page
+  pedal opening its switch (the hand off: Edit, not Play), the page
   tabs moving the pedal (SysEx PAGE) and its page the tabs, the pedal's own
   settings, an edit in the pedal's menus coming back, unplugging and back, the
   rigs while connected (a new one, or the pedal's deleted, going without a
   dialog), a rig this editor doesn't have (Send and keep, then Open), and
   Disconnect, after which a reload doesn't connect.
 - `sim/editor_onemode_selftest.mjs` runs the same one mode on the editor's own
-  simulator: each click setting and modifier, a press on the simulator
+  simulator: the hand on and off and each modifier, a press on the simulator
   selecting its switch, the tabs and the simulator's page, Undo keeping
   what's been played, a rig that can't run leaving the last one running, Play
   showing only what's live and its clicks (and taps) applying groups and
@@ -39,10 +39,10 @@ hooked up: Connect in the editor's header (Chrome, Edge; USB only for now).
   it lights it in the editor; gear in the editor follows what the pedal sends
   **and what it hears**, from any source: USB, DIN, or the radio (a pedal
   plugged into a real rig through a Mate). Clicking a switch in the editor
-  presses it on the pedal, selects it, or both (the click setting:
+  presses it on the pedal or selects it (the hand, Play, on or off:
   `ADVANCED-EDITOR.md`, "The pedal"). Edits go to it as they're made.
 - **A press on the pedal** opens its switch in the editor when clicks select
-  (Both, Edit), unless something's being typed, picked or chosen. Only the
+  (Edit: the hand off), unless something's being typed, picked or chosen. Only the
   switches. The pedal acts on it as ever.
 - **Its page** is the editor's: the tabs follow it, and a tab moves it (PAGE).
 - **Groups and gear, in Play:** a click applies a group on it, or turns gear
@@ -96,7 +96,7 @@ works only with a pedal running that build:
   when the pedal can take a firmware over SysEx (INFO's firmware flags,
   `SYSEX-DFU.md`), and always **Download the firmware** (the carried uf2) with
   the usual steps: hold BOOTSEL while plugging it in, copy the file onto the
-  RPI-RP2 drive. The header shows "Needs an update" until it's done or let go.
+  RPI-RP2 drive. The Pedal bar shows "Needs an update" until it's done or let go.
 - A pedal that doesn't answer protocol 5's HELLO at all (older firmware, or
   not a pedal) gets the same steps and the download ("The pedal didn't
   answer").
@@ -391,9 +391,9 @@ setting.
 
 ## In the editor (`main.nim`)
 
-- **Connect** (the header) is enabled where `IcapPedal.available()` is; else
+- **Connect** (the Pedal bar, over the drawing) is enabled where `IcapPedal.available()` is; else
   disabled, saying why ("Connecting needs Chrome or Edge"). Connected, the
-  header shows a green dot and Disconnect; lost, "Looking…" and "Use the
+  bar shows a green dot and Disconnect; lost, "Looking…" and "Use the
   simulator". A failed connect says why in a line (MIDI not allowed, no pedal
   found, no answer). On load the editor goes back to the last pedal by
   itself, but only if MIDI is already allowed (it never prompts unasked)
@@ -419,14 +419,14 @@ setting.
   without an undo step (undo and redo keep the history). An edit in the
   pedal's menus is read back and taken as an undo step; in the simulator's
   menus, the same. A rig the pedal can't run (a problem to fix) isn't sent:
-  it keeps the last one that could. "Sending…" shows in the header while an
+  it keeps the last one that could. "Sending…" shows in the Pedal bar while an
   upload's on its way (after a quarter of a second), "Waiting for the pedal's
   menus…" while they hold one off.
 - **One mode.** A real pedal is put in playing mode when it connects and stays
   there (the firmware still has editing mode, MODE 1; the editor doesn't use
   it), and its screen is never taken over (no SHOW, but MIDI Teach's and ⌂'s
   release). Its switches pressed on it select them here (`follow_press`: with
-  the click setting at Both or Edit, not while a text field has focus, gear's
+  the hand off (Edit), not while a text field has focus, gear's
   being picked, a group's gear chosen, or a dialog or menu is open; a press
   the stream marks as driven by an editor, or one the editor made in the last
   second, doesn't). The same for the simulator's.
@@ -436,7 +436,7 @@ setting.
   have yet (just added) is refused; after the upload that brings it
   (`page_in_step`, after every upload) the editor sends it again. A pedal not
   yet synced (another rig on it) is left on its page.
-- **Play on the rig.** With the click setting at Play (or ⌥-click in any),
+- **Play on the rig.** With the hand on (Play; or ⌥-click either way),
   a group clicked is applied on the pedal and gear with one on/off part
   flipped (DO, `link.applyGroup` / `link.toggleGear`, the simulator's too),
   as a step would. Gear a standard switch turns on and off isn't the

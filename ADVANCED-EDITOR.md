@@ -38,9 +38,11 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 
 ## Layout
 
-- **Header:** pedal name, the click setting (Play | Both | Edit: what a click
-  on a switch, a group or gear does, "The pedal" below), Connect. There's no Edit/Play mode:
-  the pedal is always live. Pages are tabs under the pedal.
+- **No header over the panel:** the panel's own title says what's selected (with
+  "‹ <where it was>" above it to go back). The hand (Play: what a click on a
+  switch, a group or gear does, "The pedal" below), "Sending…" and Connect sit in
+  the Pedal section's own bar, beside ⚙ Settings. The pedal is always live
+  either way. Pages are tabs under the pedal.
 - **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
   and the groups as boxes, snapshots groups holding their effects, groups and
   snapshots. Each opens a form.
@@ -394,12 +396,10 @@ Undo is an edit like any other, so undoing while playing keeps what's been
 played. Its screen and LEDs are the pedal's; the MIDI it sends is listed under
 its screen and lights the gear's chips. **Built.**
 
-- **A click on a switch** does what the click setting says, kept per device
-  (`localStorage` `icapn-click`): **Play** presses it (the selection stays),
-  **Both** presses and selects it, **Edit** selects it without pressing.
-  Both is the default with a mouse; Play on a touch screen (`(pointer:
-  coarse)` or no hover), where a tap is a press (an iOS app keeps the same
-  Play/Edit choice for taps). For one click, ⌘-click (Ctrl-click off a Mac;
+- **A click on a switch** does what the hand says: on (**Play**, as at every
+  load, the pointer a hand over the left's switches, groups and gear) it presses it
+  (the selection stays); off (**Edit**) it selects it without pressing. For one
+  click, ⌘-click (Ctrl-click off a Mac;
   on a Mac Ctrl-click is a right-click) only selects and ⌥-click (Alt) only
   presses, in every setting. Shift and the right button are kept free (several
   selected; a context menu). While gear is being picked for a step, or a
@@ -407,21 +407,21 @@ its screen and lights the gear's chips. **Built.**
   The keys 1–0 press the switches.
 - **In Play, the left shows only what's live:** lit switches, gear's state
   (LEDs, options, knobs), the groups the rig is in, the screen. What's related
-  to the selection and the lines to it don't show (they do in Both and Edit);
+  to the selection and the lines to it don't show (they do in Edit);
   what a ⌘-click selected is still marked, while the panel shows it. A click
   on a **group** applies it on the pedal, and on **gear** with one on/off part
   turns that on or off, exactly as a step would (its MIDI, the memory, the
   lights, the log; SysEx DO, `SYSEX.md`). Gear with no on/off part, or
   several, does nothing (which one?). Gear a standard footswitch runs is the
   pedal's own, so that switch is pressed instead. ⌘-click selects either; in
-  Both and Edit a click selects as ever, and ⌥-click (Alt) applies or flips,
+  Edit a click selects as ever, and ⌥-click (Alt) applies or flips,
   in every setting. A tap on a touch screen is a click.
 - **The expression pedals** are always playable (the slider, a jack's
   switch); their names select them (as the setting says). **The encoder**:
   scrolling over it, or over the pedal's screen, turns it; a click selects it
   (as the setting says).
 - **A press on the pedal itself** (a real one, or the simulator's own input)
-  selects that switch here when the setting is Both or Edit, unless a text
+  selects that switch here in Edit (the hand off), unless a text
   field has focus, gear is being picked, a group's gear chosen, or a dialog
   or menu is open. Only the switches: not the jacks or the encoder. A press
   the editor made (a click, a key) streams back too, and is let be.
@@ -435,7 +435,7 @@ its screen and lights the gear's chips. **Built.**
   flash: `check.nim`, the same on either engine) isn't sent: the pedal keeps
   running the last one that could ("Runs the last version that could" under
   its screen), and the next edit that fixes it goes.
-- **Sending:** "Sending…" in the header while an upload is on its way (after a
+- **Sending:** "Sending…" in the Pedal bar while an upload is on its way (after a
   quarter of a second, so the simulator's quick ones don't flicker), or
   "Waiting for the pedal's menus…" while someone's using them
   (`PEDAL-CONNECT.md`, "Kept in step"). On the Nim emulator an edit of the band

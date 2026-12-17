@@ -360,18 +360,10 @@ proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
 
 type
   ClickUse* = enum
-    ## What a click (a tap) on one of the drawing's switches does; the pedal
-    ## is live either way. Kept per device (main.nim's `ClickKey`).
-    ClickPlay = "play"    ## presses it; the selection stays
-    ClickBoth = "both"    ## presses it and selects it
+    ## What a click (a tap) on the drawing does; the pedal is live either
+    ## way. The hand (Play) on or off: on at every load.
+    ClickPlay = "play"    ## the hand: presses it; the selection stays
     ClickEdit = "edit"    ## selects it; it isn't pressed
-
-proc click_use_of*(stored: string, touch: bool): ClickUse =
-  ## This device's setting, as stored; none yet: Both with a mouse, Play on a
-  ## touch screen (a tap is a press there).
-  for c in ClickUse:
-    if stored == $c: return c
-  if touch: ClickPlay else: ClickBoth
 
 proc click_does*(use: ClickUse, meta, ctrl, alt, mac: bool): tuple[press, select: bool] =
   ## One click, with its modifiers: ⌘-click (Ctrl-click off a Mac) only
@@ -383,9 +375,8 @@ proc click_does*(use: ClickUse, meta, ctrl, alt, mac: bool): tuple[press, select
   if alt: return (true, false)
   case use
   of ClickPlay: (true, false)
-  of ClickBoth: (true, true)
   of ClickEdit: (false, true)
 
 proc press_selects*(use: ClickUse): bool =
   ## A switch pressed on the pedal itself selects it here (when clicks select).
-  use != ClickPlay
+  use == ClickEdit

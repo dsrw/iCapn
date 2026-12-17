@@ -5,9 +5,9 @@
 ## one it goes to the pedal (the simulator, the real firmware in
 ## sim/web/sim.bundle.js, or a real one connected) as an upload, which keeps
 ## its state: the pedal is always live, always playing. A click on one of the
-## drawing's switches presses it, selects it, or both (`click_use`); in Play
-## a click on a group applies it and on gear flips it, and the left shows only
-## what's live (`quiet`).
+## drawing's switches selects it, or with the hand on (Play, `click_use`)
+## presses it; in Play a click on a group applies it and on gear flips it,
+## and the left shows only what's live (`quiet`).
 ##
 ##   nim js -d:release --path:web/vendor/karax -o:web/editor/app/app.js web/editor/app/main.nim
 
@@ -30,7 +30,6 @@ const
     ("demo-pedal", "Helix demo", static_read("../../../dsl/examples/demo-pedal.json")),
     ("snapshot-groups", "Songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
     ("loop-modes", "Loop modes: if and depending", static_read("../../../dsl/examples/loop-modes.json"))]
-  ClickKey = "icapn-click"          ## this device's click setting: "play" | "both" | "edit"
   PedalOffKey = "icapn-pedal-off"   ## "1": Disconnect was pressed, so loading doesn't connect
   OwnPressMs = 1000.0
     ## A switch the editor pressed (a click, a key) streams back as a press:
@@ -40,6 +39,7 @@ const
 
 const
   UndoIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>"""
+  HandIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg>"""   ## the hand (Play): a pointing hand, as the pointer it makes
   RedoIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>"""
   TurnDownIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5.0 12.5A7 7 0 1 0 10.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.4 10.1L5.2 7.3L9.7 2.2Z" fill="currentColor"/></svg>"""   ## ↺: knob editing's arrow that turns the value down, drawn as the pedal's
   TurnUpIcon = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M19.0 12.5A7 7 0 1 1 13.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.6 10.1L18.8 7.3L14.3 2.2Z" fill="currentColor"/></svg>"""     ## ↻: ... and up
@@ -63,7 +63,6 @@ proc ctrl_key(ev: Event): bool {.importjs: "!!#.ctrlKey".}
 proc alt_key(ev: Event): bool {.importjs: "!!#.altKey".}
 proc on_mac(): bool {.importjs: "(() => { const n = navigator; return /mac|iphone|ipad|ipod/i.test((n.userAgentData && n.userAgentData.platform) || n.platform || ''); })()".}
   ## (On a Mac, Ctrl-click is a right-click: ⌘ selects there; Ctrl elsewhere.)
-proc touch_first(): bool {.importjs: "(() => { try { return matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches; } catch (e) { return false; } })()".}
   ## A phone or tablet (no mouse to hover with): taps play there, by default.
 proc text_focused(): bool {.importjs: "(() => { const e = document.activeElement; return !!(e && e.matches && e.matches('textarea, select, [contenteditable], input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button])')); })()".}
 proc in_field(ev: Event): bool {.importjs: "((e) => !!(e.target && e.target.closest && e.target.closest('input, select, textarea')))(#)".}
@@ -236,7 +235,7 @@ var
   back_scroll = -1              ## going back: where to scroll the panel to (else the top)
   page = ""                 ## the page shown: the pedal's
   page_going = ""           ## a page the pedal was asked to go to, not yet answered ("": none)
-  click_use = ClickBoth     ## what a click on a switch does (this device's: `ClickKey`)
+  click_use = ClickPlay     ## what a click on a switch does: the hand on (Play) at every load
   mac = false               ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
   own_down_at: array[Switches, float]   ## when the editor last pressed each switch (ms)
   picking: Pick
@@ -607,7 +606,7 @@ proc select(t, id: string, push_history = false)
 
 proc follow_press(i: int, driven: bool) =
   ## Switch `i` (0-based) pressed on the pedal itself (or the simulated one's
-  ## own input): selected here, when clicks select (Both, Edit), unless
+  ## own input): selected here, when clicks select (Edit: the hand off), unless
   ## something's being typed, picked or chosen. (One the editor pressed
   ## comes back too: not the pedal's own.)
   if driven or i notin 0 ..< Switches or now_ms() - own_down_at[i] < OwnPressMs: return
@@ -1759,6 +1758,9 @@ proc add_gear_clicked() =
   else:
     select("gear", id)
 
+proc hand_button(): VNode
+proc pedal_controls(): VNode
+
 proc left(): VNode =
   let rel = links(sel)
   let n_probs = probs.len + (if up.error != "": 1 else: 0)
@@ -1812,8 +1814,15 @@ proc left(): VNode =
         for id in doc.gear_ids: gear_chip(id, rel)       # the Pedal first
         if doc.own_gear_ids.len == 0: span(class = "empty"): text "No gear yet"
     tdiv(class = "sec"):
-      tdiv(class = "sechead"):
+      tdiv(class = "sechead pedalhead"):
         h6: text "Pedal"
+        span(class = "grow")
+        let going = sending()
+        if going != "":
+          span(class = "sending", role = "status", title = "The rig's last change, on its way to the pedal"):
+            text going
+        hand_button()
+        pedal_controls()
         button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
                title = "The pedal's own settings: palette, screen, wireless, MIDI"):
           text "⚙ Settings"
@@ -1843,22 +1852,12 @@ proc go_back(k: int) =
   sel.scroll = 0
   hist.set_len(k)
 
-proc crumb(k: int): VNode =
-  buildHtml(a):
-    text sel_label(hist[k])
+proc back_link(): VNode =
+  ## Back to where it was before (the panel's own title says where it is).
+  let k = hist.len - 1
+  buildHtml(a(class = "back", title = "Back")):
+    text "‹ " & sel_label(hist[k])
     proc onclick(ev: Event, n: VNode) = go_back(k)
-
-proc crumbs(): VNode =
-  buildHtml(tdiv(class = "crumbs")):
-    if hist.len > 0:
-      button(class = "btn link", title = "Back"):
-        text "‹"
-        proc onclick(ev: Event, n: VNode) = go_back(hist.len - 1)
-    let first = max(0, hist.len - 2)
-    for k in first ..< hist.len:
-      crumb(k)
-      text " › "
-    bold: text(if sel.t == "": "Nothing selected" else: sel_label(sel))
 
 proc banner(): VNode =
   if picking != nil:
@@ -4696,40 +4695,27 @@ proc detail_panel(): VNode =
   of "rig": rig_panel()
   else: settings_panel()
 
-proc click_use_button(c: ClickUse): VNode =
-  ## One of the click setting's three (its own proc: a closure in a loop).
-  let (words, tip) = case c
-    of ClickPlay: ("Play", "A click on a switch presses it, on a group applies it, on gear with one " &
-                           "on/off part turns it on or off. " & select_words() & "-click selects. " &
-                           "Only what's live shows.")
-    of ClickBoth: ("Both", "A click on a switch presses it and selects it. " & select_words() &
-                           "-click only selects, " & alt_words() & "-click only presses (or applies a group, " &
-                           "turns gear on or off).")
-    of ClickEdit: ("Edit", "A click on a switch selects it; it isn't pressed. " & alt_words() &
-                           "-click presses it (or applies a group, turns gear on or off).")
-  buildHtml(button(class = if click_use == c: "on" else: "", `data-click` = $c, title = tip,
-                   `aria-pressed` = (if click_use == c: "true" else: "false"))):
-    text words
+proc hand_button(): VNode =
+  ## The hand: on, a click plays (presses a switch, applies a group, flips
+  ## gear) and the pointer's a hand; off, a click selects. On at every load.
+  let on = click_use == ClickPlay
+  let tip = if on: "Play: a click on a switch presses it, on a group applies it, on gear with one on/off part " &
+                   "turns it on or off. " & select_words() & "-click selects. Only what's live shows. Click to stop playing."
+            else: "Play: a click presses switches, applies groups and flips gear (now a click selects; " &
+                  alt_words() & "-click presses)"
+  buildHtml(button(class = "btn icon hand" & (if on: " on" else: ""), title = tip, `aria-label` = "Play",
+                   `aria-pressed` = (if on: "true" else: "false"))):
+    verbatim(HandIcon)
     proc onclick(ev: Event, v: VNode) =
-      click_use = c
-      storage_set(ClickKey, cstring($c))
+      click_use = if on: ClickEdit else: ClickPlay
 
 proc right(): VNode =
   buildHtml(aside(class = "right")):
-    tdiv(class = "rhead"):
-      crumbs()
-      span(class = "grow")
-      let going = sending()
-      if going != "":
-        span(class = "sending", role = "status", title = "The rig's last change, on its way to the pedal"):
-          text going
-      tdiv(class = "seg clickuse", role = "group", `aria-label` = "A click on a switch"):
-        for c in ClickUse: click_use_button(c)
-      pedal_controls()
     banner()
     if sim_closed: sim_bar()
     sim_strip()
-    tdiv(class = "rbody"):
+    tdiv(class = "rbody", `data-sel` = (if sel.t == "": "" else: sel_label(sel))):
+      if hist.len > 0: back_link()
       fieldset:
         detail_panel()
 
@@ -4737,7 +4723,7 @@ proc render(): VNode =
   steppers.set_len 0
   drag_lists.set_len 0
   valid_sel()
-  buildHtml(tdiv(class = "app")):
+  buildHtml(tdiv(class = "app" & (if click_use == ClickPlay: " play" else: ""))):
     left()
     right()
     if sync_open: sync_view()
@@ -4781,7 +4767,6 @@ proc after_render() =
 proc start() =
   sim_closed = $storage_get(SimHiddenKey) != "0"
   mac = on_mac()
-  click_use = click_use_of($storage_get(ClickKey), touch_first())
   dev = dev_flag()
   start_rigs()
   if have_pedal_js() and $pedal_unavailable() == "" and $storage_get("icapn-pedal-id") != "" and
