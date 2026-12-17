@@ -259,7 +259,7 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     c.system.thru_usb = true
     let s = system_to_json(c.system)
     let back = load_system(s)
-    check back.name == "Clovis"
+    check back.name == FACTORY_RIG_NAME and back.name == "iCap'n"
     check back.thru_usb
     check "default_channel" notin s                 # every control has its own channel
 
@@ -408,17 +408,15 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     let before = cfg.system.switches
     ui.click(cfg)
     check cfg.system.switches != before
-    ui.sel = st                              # Status: always, on change, off
-    check its[st].value == "always"
+    ui.sel = st                              # Status: always, on change (the default), off
+    check its[st].value == "on change"
     ui.click(cfg)
-    ui.rotate(cfg, 1)
-    check cfg.system.status == SS_CHANGES
-    check ui.items(cfg)[st].value == "on change"
     ui.rotate(cfg, 1)
     check cfg.system.status == SS_OFF
     check ui.items(cfg)[st].value == "off"
     ui.rotate(cfg, 1)
     check cfg.system.status == SS_ALWAYS
+    check ui.items(cfg)[st].value == "always"
     ui.rotate(cfg, -1)
     check cfg.system.status == SS_OFF
     ui.rotate(cfg, 2)
@@ -885,18 +883,20 @@ suite "event log scroll":
     check ui.log_follow
 
 suite "radio settings":
-  test "default on, ID 8; round-trip; out-of-range clamps":
+  test "default off, ID 8; round-trip; out-of-range clamps":
     var s = default_system()
-    check s.radio_on and s.radio_id == 8
-    s.radio_on = false
+    check not s.radio_on and s.radio_id == 8
+    s.radio_on = true
     s.radio_id = 42
     let back = load_system(system_to_json(s))
-    check not back.radio_on and back.radio_id == 42
+    check back.radio_on and back.radio_id == 42
     check load_system("""{"radio_id": 999}""").radio_id == 255
-    check load_system("{}").radio_on
+    check not load_system("{}").radio_on
 
   test "applied at boot and logged":
-    var app = IoApp.init(STD10, default_config())
+    var on = default_config()
+    on.system.radio_on = true                  # (off by default)
+    var app = IoApp.init(STD10, on)
     check app.hal.radio_on and app.hal.radio_id == 8
     var found = false
     for e in app.engine.log:
@@ -1101,11 +1101,11 @@ suite "New rig is the factory rig; the pedal's own settings stay":
     cfg.system.switches = false
     new_rig(cfg)
     check cfg.switches[0].label == "VERB"                # the rig changed
-    check cfg.system.name == "Clovis"
+    check cfg.system.name == FACTORY_RIG_NAME
     check cfg.system.boot_message.len == 1
     check cfg.system.unlit_level == 1                    # the Clovis's own, all of it
     check cfg.system.encoder_use == default_system().encoder_use
-    check cfg.system.log_midi == LM_BOTH and cfg.system.status == SS_ALWAYS and cfg.system.switches
+    check cfg.system.log_midi == LM_BOTH and cfg.system.status == default_system().status and cfg.system.switches
     check same_rig(cfg, clovis_comet())
     check cfg.system.brightness == 35                    # the pedal's own kept
     check cfg.system.battery_charging
@@ -1406,7 +1406,9 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     case it.kind
     of II_VALUE:
       if ui.editing:
+        let was = cfg.system
         ui.rotate(cfg, 1)
+        if cfg.system == was: ui.rotate(cfg, -1)    # at the top already (brightness: 100)
         ui.click(cfg)
       elif ui.screen == SC_CUSTOM:                    # the boot message
         ui.sel = 0; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)
@@ -1426,7 +1428,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
                               "Unlit switches", "Encoder", "Boot message", "New rig"]   # (no saved rigs here)
     ui.saved_slots = 18                                # a pedal that keeps rigs
     check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]
-    check screen_title(ui, cfg) == "Clovis"           # the rig's name is its title
+    check screen_title(ui, cfg) == FACTORY_RIG_NAME   # the rig's name is its title
     var nameless = cfg
     nameless.system.name = ""
     check screen_title(ui, nameless) == "Rig"

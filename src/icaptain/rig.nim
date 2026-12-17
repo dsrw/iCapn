@@ -131,11 +131,12 @@ proc same_rig*(a, b: Config): bool =
   true
 
 proc rig_part*(c: Config): Config =
-  ## Only the rig: the pedal's own settings, calibration and the sync
-  ## bookkeeping at their defaults, and no trailing default switches (a
-  ## pedal pads the list to its board's count).
+  ## Only the rig: the pedal's own settings and the sync bookkeeping zeroed
+  ## (not at their defaults: a new default would change every rig's
+  ## fingerprint), calibration at its full range, and no trailing default
+  ## switches (a pedal pads the list to its board's count).
   result = c
-  var sys = default_system()
+  var sys: SystemConfig
   sys.name = c.system.name
   sys.switches = c.system.switches
   sys.unlit_level = c.system.unlit_level

@@ -89,17 +89,17 @@ proc default_system*(): SystemConfig =
     name: "iCap'n",
     switches: true,
     unlit_level: DEFAULT_UNLIT_LEVEL,
-    status: SS_ALWAYS,
+    status: SS_CHANGES,
     show_battery: true,
     log_midi: LM_BOTH,
     battery_charging: false,
     encoder_use: EU_LOG,
-    brightness: 70,
+    brightness: 100,
     max_brightness: 100,
     min_brightness: 10,
     thru_usb: false,
     thru_din: false,
-    radio_on: true,
+    radio_on: false,
     radio_id: 8)
 
 proc default_switch*(cc: uint8): Switch =

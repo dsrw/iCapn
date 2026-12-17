@@ -12,7 +12,7 @@ import ./models/[config, controls, palette, midi]
 import ./core
 import ./rig
 
-const FACTORY_RIG_NAME* = "Clovis"   ## its name (New rig's question says it)
+const FACTORY_RIG_NAME* = "iCap'n"   ## its name (New rig's question says it)
 
 proc clovis_palette(): Palette =
   ## The user's REAL Clovis page-0 colours (from the MAX host-palette JSON):

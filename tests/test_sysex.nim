@@ -414,9 +414,9 @@ suite "sysex uploads on core0 (host HAL)":
     check app.replies()[^1].cmd == CMD_ACK
     var back = default_config()
     load_config_blob(app.hal.flash_load(), back)
-    check back.system.name == "Uploaded" and back.system.brightness == 70
+    check back.system.name == "Uploaded" and back.system.brightness == default_system().brightness
     check app.engine.config.system.name == "Uploaded"
-    check app.engine.config.system.brightness == 70
+    check app.engine.config.system.brightness == default_system().brightness
     app.send_all(host_frames(TARGET_CONFIG, @[0x30'u8, 0x30, 0x30, 0x31, 0x7B]))
     check app.replies()[^1].body[0] == uint8(ord(SE_INVALID))
     app.send_all(@[encode(Frame(cmd: CMD_REBOOT))])
@@ -581,7 +581,8 @@ suite "sysex uploads on core0 (host HAL)":
         {"kind": "encoder", "turn": "page"},
         {"kind": "expression", "index": 1, "on": {"change": [
           {"op": "knob", "gear": "dly", "part": "mix", "value": {"input": "position"}}]}}]}""")
-    let base = default_config()
+    var base = default_config()
+    base.system.status = SS_ALWAYS                 # (the default's "on change")
     let sp = document.split(doc, std_json.parse_json(controls_to_json(base)))
     let sys = system_for(std_json.parse_json(system_to_json(base.system)), doc, sp)
     (sp.program, build_blob($sys, sp.controls, palette_to_json(base.palette), sp.source).to_bytes)

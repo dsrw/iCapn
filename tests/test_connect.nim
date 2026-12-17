@@ -350,7 +350,7 @@ suite "connecting the editor (core0)":
   test "the pedal's own settings, on their own":
     let f = app.send(connect_frame(CMD_SETTINGS_READ)).reply_of
     check f.cmd == CMD_SETTINGS and f.body.len == 10 * 3
-    check f.body[0] == uint8(ord(PS_BRIGHTNESS)) and get_num(f.body, 1, 2) == 70
+    check f.body[0] == uint8(ord(PS_BRIGHTNESS)) and int(get_num(f.body, 1, 2)) == default_system().brightness
     let fp = app.rig_fp
     var b: seq[uint8]
     b.add uint8(ord(PS_BRIGHTNESS)); b.put_num(30, 2)
@@ -397,7 +397,7 @@ suite "connecting the editor (core0)":
     discard app.pass()
     for fr in host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes): discard app.send(fr)
     let sys = app.engine.config.system
-    check sys.name == "Gig" and sys.rig_id == "rig-1" and sys.brightness == 70
+    check sys.name == "Gig" and sys.rig_id == "rig-1" and sys.brightness == default_system().brightness
     check app.engine.config.expression[0].cal_max == 100
     check sys.rig_version == blob_fingerprint(config_blob(cfg)) and not sys.rig_edited
     check app.rig_fp == sys.rig_version

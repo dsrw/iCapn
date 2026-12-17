@@ -993,3 +993,18 @@ toe (11) and the boot message (31).
      gear mode too. Off by default.
    - Formats and the protocol are unchanged.
 
+
+61. **New defaults.** Done.
+   - A new pedal (and Factory reset): brightness 100 % (was 70), the radio off
+     (was on: DIN still works, it's the radio's UART but not the radio),
+     Status "on change" (was "always"); the switches' labels and the MIDI log
+     stay on.
+   - The factory rig (New rig, first boot) is called "iCap'n" (was "Clovis");
+     its switches and palette are as they were.
+   - A rig's fingerprint no longer counts the defaults: it hashed the rig
+     with the pedal's own settings set to their defaults, so changing a
+     default changed every rig's fingerprint; now they're zeroed. Every
+     fingerprint changes once (an editor sees a pedal on older firmware as
+     holding another rig until it's updated).
+   - Formats and the protocol are unchanged; a pedal's stored settings are
+     kept (only what isn't stored takes these).

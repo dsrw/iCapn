@@ -357,8 +357,8 @@ async function oldLayout() {
         JSON.stringify(begin));
   await l.writeSettings({ brightness: 40 });       // (its own settings, kept through it all)
   await waitNs(4000);                              // (saved 2.5 s after)
-  const fp = p.info.rig.fingerprint;
-  const old = core._flash().slice();
+  const before = Buffer.from(await l.readConfig()).toString('hex');   // (the rig as it holds it: a
+  const old = core._flash().slice();                                  // fingerprint is this build's sum)
   await p.close();
   // By hand (picotool load, or BOOTSEL and copy): what the uf2 holds is
   // written, the rest of the flash stays.
@@ -375,8 +375,9 @@ async function oldLayout() {
         p.info.savedRigs && p.firmware.pedal.canUpdate && !p.firmware.pedal.layoutChanged,
         JSON.stringify({ state: p.state, fw: p.info.firmware }));
   const set = await p.link.readSettings();
-  check('...its rig and settings kept', p.info.rig.fingerprint === fp && set.brightness === 40,
-        JSON.stringify({ fp, now: p.info.rig.fingerprint, set }));
+  const after = Buffer.from(await p._raw.readConfig()).toString('hex');
+  check('...its rig and settings kept', after === before && set.brightness === 40,
+        JSON.stringify({ before: before.length, after: after.length, set }));
   const saved = await p.link.savedRigs();
   check('...no saved rigs (what was in their place isn\'t one)', saved.slots === 18 && saved.free === 18 &&
         saved.rigs.length === 0, JSON.stringify(saved));

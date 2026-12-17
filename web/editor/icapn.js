@@ -31044,7 +31044,7 @@ function js_next_due_u0__bridge() {
 function default_system_u0__OOZOOZsrcZicaptainZmodelsZconfig() {
   var result_1627390020 = ({name: [], switches: false, unlit_level: 0, status: 0, show_battery: false, log_midi: 0, battery_charging: false, encoder_use: 0, brightness: 0, max_brightness: 0, min_brightness: 0, thru_usb: false, thru_din: false, radio_on: false, radio_id: 0, usb_role: 0, boot_message: [], rig_id: [], rig_version: 0, rig_edited: false});
 
-    result_1627390020 = nimCopy(result_1627390020, {name: [105,67,97,112,39,110], switches: true, unlit_level: 10, status: 0, show_battery: true, log_midi: 2, battery_charging: false, encoder_use: 1, brightness: 70, max_brightness: 100, min_brightness: 10, thru_usb: false, thru_din: false, radio_on: true, radio_id: 8, usb_role: 0, boot_message: [], rig_id: [], rig_version: 0, rig_edited: false}, NTI1627389960);
+    result_1627390020 = nimCopy(result_1627390020, {name: [105,67,97,112,39,110], switches: true, unlit_level: 10, status: 1, show_battery: true, log_midi: 2, battery_charging: false, encoder_use: 1, brightness: 100, max_brightness: 100, min_brightness: 10, thru_usb: false, thru_din: false, radio_on: false, radio_id: 8, usb_role: 0, boot_message: [], rig_id: [], rig_version: 0, rig_edited: false}, NTI1627389960);
 
   return result_1627390020;
 
