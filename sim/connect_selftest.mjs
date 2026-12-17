@@ -239,11 +239,11 @@ async function scenario(engine) {
   check(`...and again: back home (${msHome} ms)`, backHome && msHome < 800 && events.some((e) => e.type === 'screen' && e.home));
 
   // An edit in the pedal's menus (driven from here: hold the encoder for
-  // setup, then into the controls and change a setting): the pedal's is newer.
+  // setup, then Rig, its controls, and change a setting): the pedal's is newer.
   events.length = 0;
   const pushes = async (n) => { for (let k = 0; k < n; k++) { pedal.encoderDown(); await wait(100); pedal.encoderUp(); await wait(300); } };
   pedal.encoderDown(); await wait(1700); pedal.encoderUp(); await wait(400);
-  await pushes(2);
+  await pushes(3);                                      // Rig, Controls, the push's settings
   pedal.encoderTurn(1, 1); await wait(300);
   await pushes(1);
   pedal.encoderTurn(1, 1); await wait(300);

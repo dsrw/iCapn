@@ -258,15 +258,15 @@ async function scenario(engine, base) {
     const P = '__pedal.sim';
     const run = async (js, ms) => { await ev(`${js}; 1`); await sleep(ms); };
     await run(`${P}.encoderDown()`, 1700); await run(`${P}.encoderUp()`, 400);
-    // Setup, turn to Display, open it, toggle its Switches (a rig setting).
-    for (const [act, ms] of [['turn', 0], ['turn', 0], ['push', 0], ['push', 0]]) {
+    // Setup, open Rig, turn to its Switches and toggle it (a rig setting).
+    for (const [act, ms] of [['push', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['push', 0]]) {
       if (act === 'push') { await run(`${P}.encoderDown()`, 100); await run(`${P}.encoderUp()`, 300); }
       else await run(`${P}.encoderTurn(1, 1)`, 300);
     }
     const taken = await until(`/Changed on the pedal/.test(__t.text('.notice'))`);
     if (!taken) console.log('  events:', JSON.stringify(await ev(`(window.__ev || []).filter((e) => e.type !== 'led' && e.type !== 'midi').slice(-12)`)));
     check('an edit on the pedal comes back here', taken && nUndo >= 0, await ev(`__t.text('.notice')`));
-    for (let k = 0; k < 2; k++) {                     // out of its menus
+    for (let k = 0; k < 2; k++) {                     // out of its menus (Rig, Setup)
       await ev(`${P}.encoderDown(); setTimeout(() => ${P}.encoderUp(), 1700); 1`);
       await sleep(2200);
     }
