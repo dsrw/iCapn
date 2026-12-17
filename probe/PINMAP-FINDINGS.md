@@ -90,6 +90,17 @@ on every toggle, and 256 bytes at 31250 baud (every value, one at a time) all ca
 radio asleep (CS high) or awake. GP21/GP22 (pulled high on the board) don't reach the jack. The
 earlier `dinout` probe's "GP16 doesn't reach the jack" was wrong. Baked into `boards.nim` (`din`).
 
+## LC12S radio ↔ a Mate — NO LINK YET (2026-12-17)
+`probe/src/radiokeep.nim` wakes the module without configuring it, sends a CC over the air each
+second and prints what comes in; a digit configures Wireless ID 0..9, `x` tries every ID 0..255
+(byte 2 of the frame; 500 ms each, sending and listening). The module answers the config frame
+(`AA 5B` + the frame echoed), but with a Mate plugged into the Mac (sent to 10 times a second)
+nothing crossed either way, unconfigured, on ID 8, or on any ID. Per the datasheets (lchstar,
+jjgurley's translation) bytes 2–3 are the module's 2-byte ID and 4–5 the network ID ("must be the
+same"), byte 9 the serial baud code (5 = 19200 in that table, though we run the UART at 31250),
+byte 11 the channel (100). Neither datasheet says whether settings survive power-off, and the
+query command (V1.05) isn't documented there. Still to find: the Mate's ID and frame.
+
 ## STD10 map — COMPLETE. Remaining leftovers (minor/optional)
 - Recalibrate the battery divider with fresh cells (one reading).
 - Identify GP26 (steady ~1.67 V rail) and GP6 (idle-low, likely display TE) — neither needed for v1.
