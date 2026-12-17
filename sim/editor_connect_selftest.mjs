@@ -3,7 +3,7 @@
 // pipe to a second simulated pedal on the page (the "real" one), and drives
 // it as a person would: Connect, the sync dialog and a choice, an edit made in
 // the editor reaching the pedal (and "Sending…" meanwhile), the pedal's switch
-// selecting it (the hand off: Edit, not Play), the page tabs moving
+// selecting it (the picker on: Select, not Play), the page tabs moving
 // the pedal and its page the tabs, an edit in the pedal's own menus coming
 // back, the pedal's own settings,
 // unplugging (and back), then Disconnect and the simulator back. And a pedal
@@ -169,25 +169,25 @@ async function scenario(engine, base) {
     await b.shot(`${engine}-connected`);
 
     // The pedal plays, always: its switch 4 pressed there opens switch 4 here
-    // with the hand off (Edit); in Play (the hand on, at every load) it doesn't.
+    // with the picker on (Select); in Play (the picker off, at every load) it doesn't.
     const pedalPress = async (i) => { await ev(`__pedal.sim.switchDown(${i - 1}); setTimeout(() => __pedal.sim.switchUp(${i - 1}), 80); 1`); await sleep(400); };
     check('playing, never editing (MODE)', (await ev(`__editorPedal.link.readInfo().then((i) => i.mode)`)) === 'playing' && !(await ev(`__editorPedal.link.readInfo().then((i) => i.locked)`)));
     const sel = `document.querySelector('.rbody')?.dataset.sel ?? ''`;
-    const hand = (on) => ev(`(() => { const b = document.querySelector('.bar .btn.hand');
+    const pick = (on) => ev(`(() => { const b = document.querySelector('.bar .btn.pick');
       if ((b.getAttribute('aria-pressed') === 'true') !== ${on}) b.click(); return 1; })()`);
     await pedalPress(5);
     await sleep(600);
-    check('Play (the hand on, at first): a press there leaves the selection', !/Footswitch/.test(await ev(sel)), await ev(sel));
-    await hand(false);
+    check('Play (the picker off, at first): a press there leaves the selection', !/Footswitch/.test(await ev(sel)), await ev(sel));
+    await pick(true);
     await pedalPress(4);
-    check('the hand off (Edit): a press on the pedal opens its switch', await until(`/Footswitch 4/.test(${sel})`), await ev(sel));
+    check('the picker on (Select): a press on the pedal opens its switch', await until(`/Footswitch 4/.test(${sel})`), await ev(sel));
     check('...and it played there (its stream says so, not driven from here)',
           await ev(`__ev.some((e) => e.type === 'switch' && e.index === 3 && e.down && !e.driven)`));
-    await hand(true);
+    await pick(false);
     await pedalPress(5);
     await sleep(600);
-    check('...the hand on again: a press there leaves the selection', /Footswitch 4/.test(await ev(sel)), await ev(sel));
-    await hand(false);
+    check('...the picker off again: a press there leaves the selection', /Footswitch 4/.test(await ev(sel)), await ev(sel));
+    await pick(true);
     await pedalPress(5);
     check('...off: it opens its switch', await until(`/Footswitch 5/.test(${sel})`), await ev(sel));
 
@@ -203,7 +203,7 @@ async function scenario(engine, base) {
     check('...and back to the first from here', await until(`${lastPage} === 0`, 5000));
 
     // Play: a click on a group applies it on the pedal, on gear flips it (SysEx DO).
-    await hand(true);
+    await pick(false);
     const selBefore = await ev(sel);
     const midiOut = `__ev.filter((e) => e.type === 'midi').length`;
     let m0 = await ev(midiOut);
@@ -215,7 +215,7 @@ async function scenario(engine, base) {
     await ev(`document.querySelector('#left .chip[data-id="drive"]').click(); 1`);
     check('...gear clicked: flipped on it', await until(`${midiOut} > ${m0} && !!document.querySelector('.chip[data-id="drive"] .led.on') === ${!drv}`, 5000));
     check('...nothing selected by either', (await ev(sel)) === selBefore, await ev(sel));
-    await hand(false);
+    await pick(true);
 
     // The pedal's own settings, at the top of Settings, from its board.
     await ev(`__t.click('.sechead .btn', 'Settings')`);

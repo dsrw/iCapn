@@ -39,7 +39,7 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 ## Layout
 
 - **No header over the panel:** the panel's own title says what's selected (with
-  "‹ <where it was>" above it to go back). The hand (Play: what a click on a
+  "‹ <where it was>" above it to go back). The picker (Select: what a click on a
   switch, a group or gear does, "The pedal" below) sits in the top bar over the
   pedal, left of + Group, and Connect right of Redo; "Sending…" sits in the
   Pedal section's own bar, beside ⚙ Settings. The pedal is always live
@@ -470,9 +470,11 @@ Undo is an edit like any other, so undoing while playing keeps what's been
 played. Its screen and LEDs are the pedal's; the MIDI it sends is listed under
 its screen and lights the gear's chips. **Built.**
 
-- **A click on a switch** does what the hand says: on (**Play**, as at every
-  load, the pointer a hand over the left's switches, groups and gear) it presses it
-  (the selection stays); off (**Edit**) it selects it without pressing. For one
+- **A click on a switch** does what the picker (an arrow) says: off (**Play**,
+  as at every load, the pointer a hand over the left's switches, groups and gear)
+  it presses it (the selection stays); on (**Select**, the pointer an arrow) it
+  selects it without pressing. The picker stays on until it's clicked again or
+  Esc (when nothing else is open for Esc to close, and no text field has focus). For one
   click, ⌘-click (Ctrl-click off a Mac;
   on a Mac Ctrl-click is a right-click) only selects and ⌥-click (Alt) only
   presses, in every setting. Shift and the right button are kept free (several
@@ -481,21 +483,21 @@ its screen and lights the gear's chips. **Built.**
   The keys 1–0 press the switches.
 - **In Play, the left shows only what's live:** lit switches, gear's state
   (LEDs, options, knobs), the groups the rig is in, the screen. What's related
-  to the selection and the lines to it don't show (they do in Edit);
+  to the selection and the lines to it don't show (they do in Select);
   what a ⌘-click selected is still marked, while the panel shows it. A click
   on a **group** applies it on the pedal, and on **gear** with one on/off part
   turns that on or off, exactly as a step would (its MIDI, the memory, the
   lights, the log; SysEx DO, `SYSEX.md`). Gear with no on/off part, or
   several, does nothing (which one?). Gear a standard footswitch runs is the
   pedal's own, so that switch is pressed instead. ⌘-click selects either; in
-  Edit a click selects as ever, and ⌥-click (Alt) applies or flips,
+  Select a click selects as ever, and ⌥-click (Alt) applies or flips,
   in every setting. A tap on a touch screen is a click.
 - **The expression pedals** are always playable (the slider, a jack's
   switch); their names select them (as the setting says). **The encoder**:
   scrolling over it, or over the pedal's screen, turns it; a click selects it
   (as the setting says).
 - **A press on the pedal itself** (a real one, or the simulator's own input)
-  selects that switch here in Edit (the hand off), unless a text
+  selects that switch here in Select (the picker on), unless a text
   field has focus, gear is being picked, a group's gear chosen, or a dialog
   or menu is open. Only the switches: not the jacks or the encoder. A press
   the editor made (a click, a key) streams back too, and is let be.

@@ -361,9 +361,9 @@ proc pedal_setting_rows*(board: JsonNode): seq[PedalSettingRow] =
 type
   ClickUse* = enum
     ## What a click (a tap) on the drawing does; the pedal is live either
-    ## way. The hand (Play) on or off: on at every load.
-    CLICK_PLAY = "play"   ## the hand: presses it; the selection stays
-    CLICK_EDIT = "edit"   ## selects it; it isn't pressed
+    ## way. The picker off (Play, at every load) or on (Select).
+    CLICK_PLAY = "play"   ## presses it; the selection stays
+    CLICK_EDIT = "edit"   ## the picker on: selects it; it isn't pressed
 
 proc click_does*(use: ClickUse, meta, ctrl, alt, mac: bool): tuple[press, select: bool] =
   ## One click, with its modifiers: ⌘-click (Ctrl-click off a Mac) only

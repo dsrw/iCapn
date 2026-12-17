@@ -1,8 +1,8 @@
 // One mode (PEDAL-CONNECT.md, "One mode"; ADVANCED-EDITOR.md, "The pedal"),
 // end to end in a real browser on the editor's own simulator: the pedal is
-// always live and the panel always editable; the hand (Play, on at every
-// load; off: Edit) and the modifiers decide what a click on a switch does; a
-// press made on the pedal itself selects its switch only in Edit; the page tabs
+// always live and the panel always editable; the picker (off: Play, at every
+// load; on: Select) and the modifiers decide what a click on a switch does; a
+// press made on the pedal itself selects its switch only in Select; the page tabs
 // move the pedal (and its page moves the tabs); Undo keeps what's been played;
 // a rig that can't run leaves the last one that could running; a touch
 // screen starts in Play too. It prints how long the simulator's uploads take.
@@ -101,8 +101,8 @@ const H = `
     sw(i, m = '') { return __t.hit(document.querySelector('#left .sw[data-id="' + i + '"]'), m); },
     tab(words, m = '') { return __t.hit([...document.querySelectorAll('.ptab')].find((e) => e.textContent.includes(words)), m); },
     sel: () => document.querySelector('.rbody')?.dataset.sel ?? '',
-    hand: () => document.querySelector('.bar .btn.hand')?.getAttribute('aria-pressed') === 'true',
-    setting(v) { if (__t.hand() !== (v === 'play')) document.querySelector('.bar .btn.hand').click(); return 1; },
+    play: () => document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'false',
+    setting(v) { if (__t.play() !== (v === 'play')) document.querySelector('.bar .btn.pick').click(); return 1; },
     on: () => __t.text('.ptab.on'),
     drive: () => !!document.querySelector('.chip[data-id="drive"] .led.on'),
     item: (t, id) => document.querySelector('#left [data-t="' + t + '"][data-id="' + id + '"]'),
@@ -138,7 +138,7 @@ async function scenario(engine, base) {
       __esim.upload = (x) => { const t = performance.now(); return u(x).then((r) => { __simUps.push(Math.round(performance.now() - t)); return r; }); }; 1`);
     await sleep(1500);                                          // booted, on its first page
     check('no Edit/Play: the panel is a plain fieldset, never disabled', await ev(`!document.querySelector('fieldset:disabled') && !document.querySelector('.ro')`));
-    check('a mouse: the hand on (Play), at first', await ev(`__t.hand()`));
+    check('a mouse: the picker off (Play), at first', await ev(`__t.play()`));
     check('...the pointer a hand over the drawing\'s switches', await ev(`getComputedStyle(document.querySelector('#left .sw')).cursor === 'pointer'`));
 
     // A click, each setting, each modifier: [setting, modifiers, pressed?, selected?]
@@ -161,20 +161,23 @@ async function scenario(engine, base) {
       sw = sw === 5 ? 2 : sw + 1;
     }
 
-    // The hand off: the pointer isn't a hand; after a reload it's on again.
+    // The picker on: the pointer isn't a hand; Esc turns it off; after a reload it's off.
     await ev(`__t.setting('edit')`);
-    check('Edit: the pointer over a switch isn\'t a hand', await ev(`getComputedStyle(document.querySelector('#left .sw')).cursor !== 'pointer'`));
+    check('Select: the pointer over a switch isn\'t a hand', await ev(`getComputedStyle(document.querySelector('#left .sw')).cursor !== 'pointer'`));
+    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
+    check('Esc: the picker off (Play)', await until(`__t.play()`));
+    await ev(`__t.setting('edit')`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
-    check('a reload: the hand on again', await ev(`__t.hand()`));
+    check('a reload: the picker off again', await ev(`__t.play()`));
     await ev(`window.__esim = __sims.at(-1); window.__simUps = []; const u = __esim.upload.bind(__esim);
       window.__midi = []; const tm = __esim.takeMidi.bind(__esim);
       __esim.takeMidi = () => { const m = tm(); if (m && m.length) __midi.push(...m); return m; };
       __esim.upload = (x) => { const t = performance.now(); return u(x).then((r) => { __simUps.push(Math.round(performance.now() - t)); return r; }); }; 1`);
     await sleep(1500);
 
-    // A press on the pedal itself (the simulator's own input): its switch selected, in Edit.
+    // A press on the pedal itself (the simulator's own input): its switch selected, in Select.
     const pedalPress = async (i) => { await ev(`__esim.switchDown(${i - 1}); setTimeout(() => __esim.switchUp(${i - 1}), 80); 1`); await sleep(700); };
     for (const [use, follows] of [['edit', true], ['play', false]]) {
       await ev(`__t.setting('${use}')`);
@@ -285,7 +288,7 @@ async function scenario(engine, base) {
     await ev(`__t.pick('drive')`);
     await sleep(300);
     const edit = await ev(`__t.marks()`);
-    check('Edit: the selection, what it\'s related to and the lines show', edit.sel === 1 && edit.rel > 0 && edit.lines > 0, JSON.stringify(edit));
+    check('Select: the selection, what it\'s related to and the lines show', edit.sel === 1 && edit.rel > 0 && edit.lines > 0, JSON.stringify(edit));
     await b.shot(`${engine}-edit`);
     await ev(`__t.setting('play')`);
     await sleep(300);
@@ -389,7 +392,7 @@ async function touch(base) {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/` });
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
-    check('a touch screen: Play (the hand on), at first', await ev(`document.querySelector('.bar .btn.hand')?.getAttribute('aria-pressed') === 'true'`));
+    check('a touch screen: Play (the picker off), at first', await ev(`document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'false'`));
     check('...no sideways scrolling', await ev(`document.documentElement.scrollWidth <= innerWidth + 1`),
           await ev(`document.documentElement.scrollWidth + ' > ' + innerWidth`));
     await sleep(1500);

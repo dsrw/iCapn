@@ -282,7 +282,7 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sechead h6{margin:0}
 .pedalhead{flex-wrap:wrap;justify-content:flex-start;gap:6px 8px;max-width:480px;box-sizing:border-box}
-.btn.icon.hand.on{background:var(--accent);border-color:var(--accent);color:#1a0f04}
+.btn.icon.pick.on{background:var(--accent);border-color:var(--accent);color:#1a0f04}
 #left [data-t]{cursor:default}
 .app.play #left [data-t]{cursor:pointer}
 .btn.small{font-size:12px;padding:2px 8px;min-height:24px}

@@ -5,8 +5,8 @@
 ## one it goes to the pedal (the simulator, the real firmware in
 ## sim/web/sim.bundle.js, or a real one connected) as an upload, which keeps
 ## its state: the pedal is always live, always playing. A click on one of the
-## drawing's switches selects it, or with the hand on (Play, `click_use`)
-## presses it; in Play a click on a group applies it and on gear flips it,
+## drawing's switches presses it (Play, `click_use`), or with the picker on
+## (Select) selects it; in Play a click on a group applies it and on gear flips it,
 ## and the left shows only what's live (`quiet`).
 ##
 ##   nim js -d:release --path:web/vendor/karax -o:web/editor/app/app.js web/editor/app/main.nim
@@ -41,7 +41,7 @@ const
 
 const
   UNDO_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>"""
-  HAND_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg>"""  ## the hand (Play): a pointing hand, as the pointer it makes
+  PICK_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></svg>"""  ## the picker (Select): an arrow, as the pointer it makes
   REDO_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>"""
   TURN_DOWN_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5.0 12.5A7 7 0 1 0 10.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.4 10.1L5.2 7.3L9.7 2.2Z" fill="currentColor"/></svg>""" ## ↺: knob editing's arrow that turns the value down, drawn as the pedal's
   SETTINGS_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19.2 10.2L21.9 10.5L21.9 13.5L19.2 13.8L18.3 15.8L20 17.9L17.9 20L15.8 18.3L13.8 19.2L13.5 21.9L10.5 21.9L10.2 19.2L8.2 18.3L6.1 20L4 17.9L5.7 15.8L4.8 13.8L2.1 13.5L2.1 10.5L4.8 10.2L5.7 8.2L4 6.1L6.1 4L8.2 5.7L10.2 4.8L10.5 2.1L13.5 2.1L13.8 4.8L15.8 5.7L17.9 4L20 6.1L18.3 8.2Z"/><circle cx="12" cy="12" r="3"/></svg>"""   ## the pedal's setup: a gear
@@ -246,7 +246,7 @@ var
   back_scroll = -1              ## going back: where to scroll the panel to (else the top)
   page = ""                 ## the page shown: the pedal's
   page_going = ""           ## a page the pedal was asked to go to, not yet answered ("": none)
-  click_use = CLICK_PLAY    ## what a click on a switch does: the hand on (Play) at every load
+  click_use = CLICK_PLAY    ## what a click on a switch does: Play (the picker off) at every load
   mac = false               ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
   own_down_at: array[SWITCHES, float]   ## when the editor last pressed each switch (ms)
   picking: Pick
@@ -621,7 +621,7 @@ proc select(t, id: string, push_history = false)
 
 proc follow_press(i: int, driven: bool) =
   ## Switch `i` (0-based) pressed on the pedal itself (or the simulated one's
-  ## own input): selected here, when clicks select (Edit: the hand off), unless
+  ## own input): selected here, when clicks select (the picker on), unless
   ## something's being typed, picked or chosen. (One the editor pressed
   ## comes back too: not the pedal's own.)
   if driven or i notin 0 ..< SWITCHES or now_ms() - own_down_at[i] < OWN_PRESS_MS: return
@@ -1896,7 +1896,7 @@ proc add_gear_clicked() =
   else:
     select("gear", id)
 
-proc hand_button(): VNode
+proc pick_button(): VNode
 proc pedal_controls(): VNode
 
 proc body_class(rel: seq[(string, string)]): string =
@@ -1935,7 +1935,7 @@ proc left(): VNode =
       span(class = "grow")
       if dev:
         a(class = "btn link", href = "../index.html", title = "The document as text (for development)"): text "Text"
-      hand_button()
+      pick_button()
       button_to("+ Group", proc () =
         if group_edit != "": say("Finish choosing the group's gear first (Done).")
         elif picking != nil and picking.want != W_GROUP: say("This step needs gear, not a group.")
@@ -5044,19 +5044,21 @@ proc detail_panel(): VNode =
   of "rig": rig_panel()
   else: settings_panel()
 
-proc hand_button(): VNode =
-  ## The hand: on, a click plays (presses a switch, applies a group, flips
-  ## gear) and the pointer's a hand; off, a click selects. On at every load.
-  let on = click_use == CLICK_PLAY
-  let tip = if on: "Play: a click on a switch presses it, on a group applies it, on gear with one on/off part " &
-                   "turns it on or off. " & select_words() & "-click selects. Only what's live shows. Click to stop playing."
-            else: "Play: a click presses switches, applies groups and flips gear (now a click selects; " &
-                  alt_words() & "-click presses)"
-  build_html(button(class = "btn icon hand" & (if on: " on" else: ""), title = tip, `aria-label` = "Play",
+proc pick_button(): VNode =
+  ## The picker: on (Select), a click on a switch, a group or gear selects it
+  ## and the pointer's an arrow; off (Play, at every load), a click plays it
+  ## (presses a switch, applies a group, flips gear). Esc turns it off.
+  let on = click_use == CLICK_EDIT
+  let tip = if on: "Select: a click on a switch, a group or gear selects it to edit; " & alt_words() &
+                   "-click plays it. Click, or Esc, to go back to playing."
+            else: "Select: click, then a click on a switch, a group or gear selects it to edit " &
+                  "(now a click plays it: presses a switch, applies a group, turns gear on or off; " &
+                  select_words() & "-click selects)"
+  build_html(button(class = "btn icon pick" & (if on: " on" else: ""), title = tip, `aria-label` = "Select",
                    `aria-pressed` = (if on: "true" else: "false"))):
-    verbatim(HAND_ICON)
+    verbatim(PICK_ICON)
     proc onclick(ev: Event, v: VNode) =
-      click_use = if on: CLICK_EDIT else: CLICK_PLAY
+      click_use = if on: CLICK_PLAY else: CLICK_EDIT
 
 proc right(): VNode =
   build_html(aside(class = "right")):
@@ -5163,6 +5165,7 @@ proc start() =
       elif picking != nil: picking = nil
       elif group_edit != "": group_edit = ""
       elif open_menu != "": open_menu = ""
+      elif click_use == CLICK_EDIT and not ev.in_field: click_use = CLICK_PLAY   # the picker off
       else: return
       redraw()
       return
