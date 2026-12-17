@@ -194,6 +194,7 @@
         {"id": "bridge", "name": "Bridge", "do": [{"op": "apply", "group": "bridge"}]},
         {"id": "solo", "name": "Solo", "do": [{"op": "apply", "group": "solo"}]}
       ],
+      "start": "solo",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw9_main"}]},
       "light": {
         "when": {"or": [{"group": "verse"}, {"group": "bridge"}, {"group": "solo"}]},

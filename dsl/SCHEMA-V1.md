@@ -22,7 +22,7 @@ that set gear. v1 makes the document say what the editor says, so that:
 
 **What stays.** The rules language: event handlers (`press`, `release`,
 `hold`, `doubletap`, `change`, `rotate`, `click`), ordered action lists, `if`,
-`match`, timers, snapshots, reactive `color` / `label` / `blink`, the
+timers, snapshots, reactive `color` / `label` / `blink`, the
 execution rules (v0.2 §5), and the no-loops guarantee. v1 changes what actions
 and expressions refer to, not how they run.
 
@@ -123,17 +123,19 @@ name and needs none.
 
 - **`toggles`**: turning one on sends `cc` = `on` (127 if left out), off
   sends `cc` = `off` (0). The pedal remembers whether it's on. It may also
-  send messages of its own, after the CC: `send_on` when it turns on,
-  `send_off` when it turns off (`{"id": "on", "cc": 23, "send_on": [{"pc": 4}],
-  "send_off": [{"pc": 5}]}`). Without a `cc` it sends only those (a looper's
-  note on and off), or nothing at all. However it's turned (a step, a group,
-  an option's steps, a snapshot recalled) it sends the same. A
+  have steps of its own, run after the CC: `do_on` when it turns on,
+  `do_off` when it turns off (`"do_on": [{"op": "turn", "gear": "thu",
+  "part": "muff", "on": false}]`), however it's turned (a step, a group, an
+  option's steps, a snapshot recalled); not when the pedal only remembers it
+  (the gear reporting its own change, power-on). Messages of its own are
+  Send MIDI steps there, on the gear's channel unless they say
+  (`{"id": "on", "cc": 23, "do_on": [{"op": "send", "midi": [{"pc": 4}]}],
+  "do_off": [{"op": "send", "midi": [{"pc": 5}]}]}`). Without a `cc` it
+  sends only those (a looper's note on and off), or nothing at all. A
   gear's first toggle is `on` by convention (`<gear>.on`, as before parts).
-  It may also have steps of its own, run after its messages: `do_on` when
-  it turns on, `do_off` when it turns off (`"do_on": [{"op": "turn", "gear":
-  "thu", "part": "muff", "on": false}]`), however it's turned, as its
-  messages are; not when the pedal only remembers it (the gear reporting
-  its own change, power-on).
+  (`send_on` / `send_off`, its messages before 2026-12-17, are refused: the
+  editor and a merge write them as Send MIDI steps first in `do_on` /
+  `do_off`, `parts.upgrade`.)
 - Gear has no `output`: everything goes everywhere the pedal sends (USB,
   and the radio to a Mate when it's on). An `output` key is ignored.
 - **`follows`**: the gear tells the pedal when it changes, and the pedal
@@ -165,7 +167,7 @@ name and needs none.
 - **Steps that run steps** (an option's `do`, a toggle's `do_on` /
   `do_off`, a page's `do`) can't loop: an option whose steps choose
   another whose steps choose the first again is refused, as is a toggle
-  whose steps turn it on again, through any If or Depending on branch (a
+  whose steps turn it on again, through any If's branch (a
   loop a condition happens to stop is still refused); a timer's or
   `after`'s steps run later on their own, so they're no loop. On the pedal a
   chain of steps running steps stops 8 deep, and after 256 in one event.
@@ -176,8 +178,8 @@ name and needs none.
 - **Gear's parts send.** A list on gear has a `send` or options with
   messages, and a knob has a `cc`; either without is refused: what the rig
   only remembers is the Pedal's (§4: a list, a number). A toggle with no
-  `cc` stays (the pedal's CC "disabled", a looper's notes): with no `send_on`
-  / `send_off` either, it's only remembered.
+  `cc` stays (the pedal's CC "disabled", a looper's notes): with no steps
+  either, it's only remembered.
 - **`actions`**: named messages with nothing remembered. `release` is sent when
   the control that did the action is let go (looper "record while held",
   note on/off).
@@ -240,7 +242,7 @@ scene or snapshot.
 Gear `pedal`, the **Pedal**, is always there: it needn't be in `gear`, it has
 no channel, `follows`, actions or messages, and nothing deletes it. Its parts
 are named like any gear's (`{"gear": "pedal", "part": ...}`), and work
-wherever gear's do: steps, conditions, Depending on, lights, values and
+wherever gear's do: steps, conditions, lights, values and
 groups.
 
 **Built in** (never written in the document; their ids are the Pedal's):
@@ -312,9 +314,16 @@ has the names (the pedal says "Reverb on").
   chosen steps, and a group it names. The switch's press steps through them
   as any list's: `{"op": "next", "gear": "pedal", "part": "sw5"}` (round to
   the first); momentary, `press` picks the second and `release` the first.
-  Anything can read and set it as it does any list (If, Depending on, a
+  Anything can read and set it as it does any list (If, a
   light, a group, another switch's steps), and a state's steps run however
-  it's chosen. The first state is where it starts. A switch with states and
+  it's chosen. **`start`** (on the control, a state's id; 2026-12-17) is
+  where it starts at power-on, shown in its colour without running its
+  steps; left out: the one state shown unlit (dark, `dim`, or below full
+  brightness), else the first; two states that turn a toggle off and on
+  start where the toggle starts. (A cycle through groups, converted to
+  states, starts on its last state, so its first press applies its first
+  group.) Only a switch starting on its first state is the pedal's own
+  record. A switch with states and
   no `light` is lit in its current state's colour. Two states that turn one
   toggle off and on (each just that one `turn` step) are the toggle switch:
   they follow the toggle, moving with it however it's turned (a step, a
@@ -416,7 +425,7 @@ What the pedal's menus set, in the document's terms:
 |---|---|
 | a switch's CC channel and CC | its gear's `channel` and its toggle's `cc`; CC "disabled" is a toggle with no `cc` |
 | a switch's on and off values | its toggle's `on` and `off` |
-| a switch's extra (custom) message | its toggle's `send_on` and `send_off` |
+| a switch's extra (custom) messages | Send MIDI steps, all its toggle's `do_on` / `do_off` holds (a step per run of messages on one channel; the gear's needn't say). Anything more there (another step, an If) and the switch is the program's |
 | feedback auto | the switch's states with colours |
 | feedback MIDI | that, and the gear `follows` |
 | feedback off | states with no colours |
@@ -501,14 +510,20 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `light` | `{"op":"light","switch":n,"colour":c,"level":l}` | show colour `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
 | `clear_lights` | `{"op":"clear_lights","switch":n}` | switch `n` back to its own light; without `switch`, every switch |
 | `start` / `stop` | `{"op":"start","timer":id}` | start (or restart) one of the document's `timers`, at its `ms` (`"ms"` overrides); `stop` stops it |
-| `if`, `match`, `after`, `cancel`, `store`, `recall` | as v0.2 | |
+| `if` | `{"op":"if","cond":expr,"then":[...],"else":[...]}` | as v0.2. An `else` holding one `if` and nothing else is an **Else if** (the editor's): `{"op":"if","cond":{"eq":[{"option":"amp","part":"ch"},"clean"]},"then":[...],"else":[{"op":"if","cond":{"eq":[{"option":"amp","part":"ch"},"lead"]},"then":[...],"else":[...]}]}`; the last one's `else` is the chain's Otherwise |
+| `after`, `cancel`, `store`, `recall` | as v0.2 | |
+
+`match` (Depending on: a list of steps per option) is gone (2026-12-17): an
+If with an Else if per option does it, and lowering refuses it (the editor
+and a merge rewrite a stored one so, `parts.upgrade`). A chain of Ifs on one
+list's options compiles no bigger than the `match` did.
 
 The document's `start` steps run once when the pedal powers on (not when a
 rig is uploaded: that keeps the rig as it is), after its parts take their
 `start` values. Steps that only send messages (`trigger`s of actions without
 a `release`) are the pedal's boot message, which its System menu edits;
 anything else runs in the program.
-| `send` | `{"op":"send","midi":{...,"channel":c}}` | a raw message. Kept for the compiler's own use and internal tests; `expand()` and the editor never write it |
+| `send` | `{"op":"send","midi":[messages],"channel":c}` | **Send MIDI**: messages as gear's (`{"cc": n, "value": v}`, `{"pc": n}`, `{"note": n, "velocity": v}`, `{"note_off": n}`, no `channel` of their own) on channel `c`. In a gear's part's own steps (an option's `do`, a toggle's `do_on` / `do_off`) `channel` may be left out: the gear's; anywhere else it's needed. `"midi"` an object (`{"op":"send","midi":{...,"channel":c}}`) is a raw message, kept for the compiler's own use and internal tests |
 
 Gone: `effect`, `select`, `apply_scene`, `clear_scene`, `set_switch` (the
 compiler bridges to standard switches itself), `script`, memories as
@@ -625,8 +640,8 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
 - `light` is `set_light`, `{"palette": x}` a `pick` from the palette's
   colours;
 - every toggle of gear that sends is a binding (its CC as `bypass` if it
-  has one, its `send_on` / `send_off` and then its `do_on` / `do_off` as the
-  binding's code), and `turn` / `toggle` is an `effect` of it, so a snapshot
+  has one, its `do_on` / `do_off` as the binding's `send_on` / `send_off`
+  code), and `turn` / `toggle` is an `effect` of it, so a snapshot
   recalled sends the same; the Pedal's toggles are plain bools, but for one
   with steps, a binding with no messages;
 - gear that `follows` adds `on_midi` handlers (before the document's own)
@@ -658,7 +673,7 @@ it's used again.) A device named like one of the reserved ids gets `_gear` after
 | send_on_press | same, an action (with `release` if asked) |
 | choose | the group becomes gear with options (a PC each, or `turns_on` the member); `pick` on press; light when that option is current |
 | cycle | gear with options (one CC with a value each, or each option its own message); `next` on press; light `by` option with each step's colour and label |
-| looper | gear `looper` with options empty / recording / playing / overdubbing / stopped and an action per message (with `release` if the device wants one); press is a `match` on `{"option": "looper"}` that picks the next option and `trigger`s its message; light `by` option |
+| looper | gear `looper` with options empty / recording / playing / overdubbing / stopped and an action per message (with `release` if the device wants one); press is an If with an Else if per option of `{"option": "looper"}` (`eq`), each picking the next option and `trigger`ing its message; light `by` option |
 | state_machine | the same shape as the looper, from the transitions |
 | set_value | `pick` on that gear (stop, clear); `"send": false` plus a `trigger` when its message isn't the option's own, or there's none |
 | scene_switch | one group per scene; the selector is a list on the Pedal (which scene); press toggles `apply` / `clear` of the chosen group |
@@ -672,10 +687,11 @@ it's used again.) A device named like one of the reserved ids gets `_gear` after
 
 Only `scene_switch`'s selector needs a memory. Everything else is gear and
 groups, so it opens in the editor. `toggle_with_override`, the looper and the
-state machine need conditions (`if` / `match`). The editor shows them as If
-and Depending steps: an If checks one condition (gear on or off, an option, a
-group, a page), a Depending step has a list per option of one gear, nested
-two deep; a light can be lit while one condition holds.
+state machine need conditions (`if`, with Else ifs). The editor shows them as
+If steps: an If checks one condition (gear on or off, an option, a group, a
+page), with any number of Else ifs, each its own condition, then an
+Otherwise; nested two deep (an Else if is no deeper than its If); a light
+can be lit while one condition holds.
 
 ## 10. Decisions
 

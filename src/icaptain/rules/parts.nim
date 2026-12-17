@@ -101,6 +101,35 @@ proc is_states_id*(id: string): bool =
 proc has_states*(c: JsonNode): bool = c{"states"}.get_elems.len > 0
   ## A control with states: a list on the Pedal its press steps through.
 
+proc state_unlit*(x: JsonNode): bool =
+  ## A state its switch shows unlit: dark, dim, or below full brightness.
+  x{"colour"}.get_int(0) <= 0 or x{"dim"}.get_bool(false) or x{"level"}.get_int(100) < 100
+
+proc unlit_state*(c: JsonNode): int =
+  ## The one state of a control shown unlit (-1: none, or more than one).
+  ## Of two states both lit at their own brightness, the dimmer.
+  result = -1
+  let st = c{"states"}.get_elems
+  for k, x in st:
+    if x.state_unlit:
+      if result >= 0: return -1
+      result = k
+  if result < 0 and st.len == 2 and st[0]{"colour"}.get_int(0) > 0 and st[1]{"colour"}.get_int(0) > 0:
+    let (a, b) = (st[0]{"level"}.get_int(100), st[1]{"level"}.get_int(100))
+    if a != b: result = (if a < b: 0 else: 1)
+
+proc start_state*(c: JsonNode): string =
+  ## The state a control starts in at power-on (shown, its steps not run):
+  ## its `start`, else the one state shown unlit, else the first.
+  let st = c{"states"}.get_elems
+  if st.len == 0: return ""
+  let s = c{"start"}
+  if s != nil and s.kind == JString:
+    for x in st:
+      if x{"id"}.get_str == s.get_str: return s.get_str
+  let u = c.unlit_state
+  st[if u >= 0: u else: 0]{"id"}.get_str
+
 proc states_list_name*(doc, c: JsonNode): string =
   ## What a control's states list is called: its label, else "Switch 5"
   ## ("Exp 1", "Encoder push"), on a page of its own "Switch 5 on FX".
@@ -234,6 +263,75 @@ proc part_name*(g: JsonNode, gid: string, p: JsonNode): string =
   ## kind usually has no name of its own).
   let n = p{"name"}.get_str("")
   if n != "": n else: g{"name"}.get_str(gid)
+
+proc is_send_midi*(a: JsonNode): bool =
+  ## A Send MIDI step: `{"op": "send", "midi": [messages], "channel"?: c}`,
+  ## the messages as gear's (`{"cc": n, "value": v}`, `{"pc": n}`, …) on the
+  ## step's channel (in a gear's part's own steps, the gear's when it says
+  ## none). (`"midi"` an object is the compiler's own raw message.)
+  a != nil and a.kind == JObject and a{"op"}.get_str("") == "send" and a{"midi"} != nil and a["midi"].kind == JArray
+
+proc send_channel*(a: JsonNode, own: int): int =
+  ## The channel a Send MIDI step goes on (`own`: its part's gear's, 0 for none).
+  a{"channel"}.get_int(own)
+
+proc upgrade_steps(n: JsonNode)
+
+proc upgrade*(doc: JsonNode) =
+  ## A document saved before forms that went on 2026-12-17, written as they
+  ## are now, in place (a rig the editor kept, a pedal's stored source): a
+  ## toggle's own messages (`send_on`, `send_off`) are Send MIDI steps first
+  ## in its When it turns on / off (`do_on`, `do_off`); a Depending on step
+  ## (`match`) is an If with an Else if per option.
+  if doc == nil or doc.kind != JObject: return
+  for _, g in doc{"gear"}.get_fields:
+    for t in g.parts(Toggles):
+      for (k, d) in [("send_on", "do_on"), ("send_off", "do_off")]:
+        if t{k} == nil: continue
+        let ms = t[k]
+        t.delete k
+        if ms.kind != JArray or ms.len == 0: continue
+        var steps = new_j_array()
+        var at = -2
+        for m in ms:
+          let c = if m.kind == JObject: m{"channel"}.get_int(-1) else: -1
+          if steps.len == 0 or c != at:
+            var x = %*{"op": "send", "midi": []}
+            if c >= 0: x["channel"] = %c
+            steps.add x
+            at = c
+          var y = m.copy
+          if y.kind == JObject and y{"channel"} != nil: y.delete "channel"
+          steps[^1]["midi"].add y
+        for a in t{d}.get_elems: steps.add a
+        t[d] = steps
+  upgrade_steps(doc)
+
+proc upgrade_steps(n: JsonNode) =
+  ## Every Depending on step in `n` as an If with Else ifs.
+  if n == nil: return
+  case n.kind
+  of JObject:
+    for _, v in n.pairs: upgrade_steps(v)
+    if n{"op"}.get_str("") == "match" and n{"value"} != nil and n{"cases"} != nil and n["cases"].kind == JObject:
+      let v = n["value"]
+      var rest = n{"else"}
+      var keys: seq[string]
+      for k, _ in n["cases"].pairs: keys.add k
+      var chain: JsonNode = nil
+      for i in countdown(keys.high, 0):
+        var x = %*{"op": "if", "cond": {"eq": [v.copy, keys[i]]}, "then": n["cases"][keys[i]]}
+        if chain != nil: x["else"] = %[chain]
+        elif rest != nil and rest.len > 0: x["else"] = rest
+        chain = x
+      var keep: seq[string]
+      for k, _ in n.pairs: keep.add k
+      for k in keep: n.delete k
+      if chain == nil: chain = %*{"op": "if", "cond": {"eq": [v, ""]}, "then": [], "else": (if rest != nil: rest else: %[])}
+      for k, x in chain.pairs: n[k] = x
+  of JArray:
+    for v in n: upgrade_steps(v)
+  else: discard
 
 const PartSteps = ["toggle", "turn", "pick", "next", "prev", "knob", "trigger"]
   ## Steps that name a gear's part.

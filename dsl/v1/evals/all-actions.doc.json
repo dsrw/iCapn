@@ -83,6 +83,7 @@
         {"id": "verse", "name": "Verse", "do": [{"op": "apply", "group": "verse"}]},
         {"id": "solo", "name": "Solo", "do": [{"op": "apply", "group": "solo"}]}
       ],
+      "start": "solo",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw4"}]},
       "light": {"when": {"or": [{"group": "verse"}, {"group": "solo"}]}, "colour": 2, "unlit": "off"}
     },

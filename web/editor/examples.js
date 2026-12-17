@@ -544,6 +544,7 @@ window.ICAPN_EXAMPLES = {
       ]
      }
     ],
+    "start": "solo",
     "on": {
      "press": [
       {
@@ -1418,6 +1419,7 @@ window.ICAPN_EXAMPLES = {
       ]
      }
     ],
+    "start": "white",
     "on": {
      "press": [
       {
@@ -1817,53 +1819,70 @@ window.ICAPN_EXAMPLES = {
     "on": {
      "press": [
       {
-       "op": "match",
-       "value": {
-        "option": "pedal",
-        "part": "loop_mode"
-       },
-       "cases": {
-        "orange": [
+       "op": "if",
+       "cond": {
+        "eq": [
          {
-          "op": "if",
-          "cond": {
-           "group": "orange_on"
-          },
-          "then": [
-           {
-            "op": "apply",
-            "group": "orange_off"
-           }
-          ],
-          "else": [
-           {
-            "op": "apply",
-            "group": "orange_on"
-           }
-          ]
-         }
-        ],
-        "blue": [
-         {
-          "op": "if",
-          "cond": {
-           "group": "blue_on"
-          },
-          "then": [
-           {
-            "op": "apply",
-            "group": "blue_off"
-           }
-          ],
-          "else": [
-           {
-            "op": "apply",
-            "group": "blue_on"
-           }
-          ]
-         }
+          "option": "pedal",
+          "part": "loop_mode"
+         },
+         "orange"
         ]
-       }
+       },
+       "then": [
+        {
+         "op": "if",
+         "cond": {
+          "group": "orange_on"
+         },
+         "then": [
+          {
+           "op": "apply",
+           "group": "orange_off"
+          }
+         ],
+         "else": [
+          {
+           "op": "apply",
+           "group": "orange_on"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "op": "if",
+         "cond": {
+          "eq": [
+           {
+            "option": "pedal",
+            "part": "loop_mode"
+           },
+           "blue"
+          ]
+         },
+         "then": [
+          {
+           "op": "if",
+           "cond": {
+            "group": "blue_on"
+           },
+           "then": [
+            {
+             "op": "apply",
+             "group": "blue_off"
+            }
+           ],
+           "else": [
+            {
+             "op": "apply",
+             "group": "blue_on"
+            }
+           ]
+          }
+         ]
+        }
+       ]
       }
      ]
     },
@@ -2088,6 +2107,7 @@ window.ICAPN_EXAMPLES = {
       ]
      }
     ],
+    "start": "chorus",
     "on": {
      "press": [
       {

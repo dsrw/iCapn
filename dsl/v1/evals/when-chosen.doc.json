@@ -21,12 +21,15 @@
      "id": "muff",
      "name": "Muff",
      "cc": 12,
-     "send_on": [
-      {
-       "pc": 5
-      }
-     ],
      "do_on": [
+      {
+       "op": "send",
+       "midi": [
+        {
+         "pc": 5
+        }
+       ]
+      },
       {
        "op": "turn",
        "gear": "fx",

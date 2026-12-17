@@ -316,7 +316,7 @@ just sent a rig with a new page sends PAGE after that upload's COMMIT.
 group with that id (the document's `groups` key) as an `apply` step does,
 sending everything it lists; what 1 flips the on/off memory with that id
 (`<gear>.<part>`, a toggle) as a step flipping it does: gear that sends sends
-its message and its `send_on` / `send_off`. Either way the memory, the lights,
+its message and runs its `do_on` / `do_off`. Either way the memory, the lights,
 the status and the stream follow, as for a step, and it's not a touch. The
 program holds each group's steps by its id (program format 11, `applies`).
 NAK 8 with no program, or an id it doesn't have (a group that couldn't be

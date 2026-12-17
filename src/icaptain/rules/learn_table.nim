@@ -3,10 +3,11 @@
 ## it. The split puts it in controls.json ("learn"), so the pedal offers it;
 ## the editor shows the same list, so the two agree on each entry's place.
 ##
-## Per part: a toggle's "on" (its CC at its on value, then its own
-## messages); each option a list chooses by CC (or by messages of its own;
-## options chosen by program change need no learning, gear recalls those by
-## number); a knob's CC at the middle of its range; an action's messages.
+## Per part: a toggle's "on" (its CC at its on value, then what the Send
+## MIDI steps of its When it turns on send, those not inside an If); each
+## option a list chooses by CC (or by messages of its own; options chosen by
+## program change need no learning, gear recalls those by number); a
+## knob's CC at the middle of its range; an action's messages.
 ## A Memory sends nothing, so it has none.
 ##
 ## std/json only: the editor builds it for the browser too.
@@ -58,7 +59,8 @@ proc learn_table*(doc: JsonNode): JsonNode =
     for t in toggles:
       var msgs: seq[JsonNode]
       if t{"cc"} != nil: msgs.add raw(%*{"cc": t["cc"].get_int, "value": t{"on"}.get_int(127)}, ch)
-      msgs.add gather(t{"send_on"}, ch)
+      for a in t{"do_on"}.get_elems:       # what it sends when it turns on: its Send MIDI steps
+        if a.is_send_midi: msgs.add gather(a["midi"], a.send_channel(ch))
       let name = t{"name"}.get_str("")
       found.add(if name != "": name elif toggles.len == 1: "On/off" else: "On/off " & t.part_id, msgs, t.part_id)
     for l in g.parts(Lists):

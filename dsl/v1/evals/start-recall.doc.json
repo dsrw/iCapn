@@ -5,12 +5,14 @@
     "looper": {
       "name": "Looper",
       "channel": 3,
-      "toggles": [{"id": "on", "send_on": [{"note": 60}], "send_off": [{"note_off": 60}]}]
+      "toggles": [{"id": "on", "do_on": [{"op": "send", "midi": [{"note": 60}]}],
+                    "do_off": [{"op": "send", "midi": [{"note_off": 60}]}]}]
     },
     "chorus": {
       "name": "Chorus",
       "channel": 1,
-      "toggles": [{"id": "on", "cc": 30, "send_on": [{"pc": 4}], "send_off": [{"pc": 5}]}]
+      "toggles": [{"id": "on", "cc": 30, "do_on": [{"op": "send", "midi": [{"pc": 4}]}],
+                    "do_off": [{"op": "send", "midi": [{"pc": 5}]}]}]
     },
     "wah": {"name": "Wah", "channel": 7, "toggles": [{"id": "on", "cc": 40}]},
     "pedal": {

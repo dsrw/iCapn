@@ -179,6 +179,7 @@
         {"id": "purple", "name": "Purple", "do": [{"op": "apply", "group": "purple"}]},
         {"id": "white", "name": "White", "do": [{"op": "apply", "group": "white"}]}
       ],
+      "start": "white",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw5"}]},
       "light": {"when": {"or": [{"group": "blue"}, {"group": "purple"}, {"group": "white"}]}, "colour": 6}
     },

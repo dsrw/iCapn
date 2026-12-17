@@ -63,6 +63,7 @@
         {"id": "verse", "name": "Verse", "do": [{"op": "apply", "group": "verse"}]},
         {"id": "chorus", "name": "Chorus", "do": [{"op": "apply", "group": "chorus"}]}
       ],
+      "start": "chorus",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw3"}]},
       "light": 3
     },

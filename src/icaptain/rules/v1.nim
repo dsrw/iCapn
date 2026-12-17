@@ -41,6 +41,8 @@ type
     follow_sync: Table[string, seq[(string, string, string)]]
                                    ## a toggle's memory: states that follow it (their
                                    ## memory, the state for on, for off)
+    own_channel: int               ## a gear's part's own steps: the gear's channel, which
+                                   ## a Send MIDI step without one goes on (0: none)
 
 proc fail(msg: string) {.noreturn.} =
   raise new_exception(LowerError, msg)
@@ -330,8 +332,10 @@ proc option_steps(l: var Lowering, gid: string, list, o: JsonNode): seq[JsonNode
   result.add option_sends(g, list, o)
   if o{"do"} != nil:
     l.place = "gear '" & gid & "': option '" & o{"id"}.get_str & "' when chosen"
+    l.own_channel = g{"channel"}.get_int(0)
     for x in l.lower_actions(o["do"]): result.add x
     l.place = ""
+    l.own_channel = 0
 
 proc do_action(l: var Lowering, gid, aid: string, where: string, track_release: bool): seq[JsonNode] =
   let g = l.gear_of(gid, where)
@@ -444,11 +448,7 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     if a{"else"} != nil: x["else"] = l.lower_actions(a["else"])
     result.add x
   of "match":
-    var cases = new_jobject()
-    for k, v in a["cases"].pairs: cases[k] = l.lower_actions(v)
-    var x = %*{"op": "match", "value": l.lower_expr(a["value"]), "cases": cases}
-    if a{"else"} != nil: x["else"] = l.lower_actions(a["else"])
-    result.add x
+    fail(where & ": Depending on (`match`) is gone: an If with an Else if per option does it")
   of "after":
     var x = a.copy
     x["do"] = l.lower_actions(a["do"])
@@ -482,7 +482,20 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     let id = a{"timer"}.get_str
     if id notin l.timers: fail(where & ": no timer '" & id & "'")
     result.add %*{"op": "cancel", "timer": id}
-  of "send", "cancel", "store", "recall":
+  of "send":
+    let ms = a{"midi"}
+    if ms != nil and ms.kind == JArray:
+      # Send MIDI: messages as gear's, on the step's channel (in a gear's
+      # part's own steps, the gear's when it says none)
+      let ch = a{"channel"}.get_int(l.own_channel)
+      if ch notin 1 .. 16: fail(where & ": Send MIDI needs a channel (only a gear's own steps go on its channel)")
+      if ms.len == 0: fail(where & ": Send MIDI sends nothing")
+      for m in ms:
+        if m.kind != JObject or m{"channel"} != nil: fail(where & ": a Send MIDI message is cc, pc, note or note_off (the step has the channel)")
+      result.add sends(%*{"channel": ch}, ms)
+    else:
+      result.add a.copy                 # a raw v0.2 message (the compiler's own use)
+  of "cancel", "store", "recall":
     var x = a.copy
     for k in ["value", "slot"]:
       if x{k} != nil: x[k] = l.lower_expr(x[k])
@@ -766,7 +779,7 @@ proc check_pedal(g: JsonNode) =
   if g{"follows"} != nil: fail(P & ": it has no follows")
   if g.has_part(Actions): fail(P & ": it has no actions")
   for t in g.parts(Toggles):
-    for k in ["cc", "on", "off", "send_on", "send_off"]:
+    for k in ["cc", "on", "off"]:
       if t{k} != nil: fail(P & ": its yes/no '" & t.part_id & "' has no " & k)
   for li in g.parts(Lists):
     if li{"send"} != nil: fail(P & ": its list '" & li.part_id & "' sends nothing")
@@ -800,6 +813,10 @@ proc lower_gear(l: var Lowering) =
         seen.incl pid
     for t in g.parts(Toggles):
       let m = memory_name(gid, t.part_id)
+      for k in ["send_on", "send_off"]:
+        if t{k} != nil:
+          fail("gear '" & gid & "': '" & t.part_id & "' has `" & k & "`, which is gone: Send MIDI steps in its " &
+               (if k == "send_on": "When it turns on (`do_on`)" else: "When it turns off (`do_off`)") & " send its messages")
       let start = t{"start"}
       if start != nil and start.kind != JBool: fail("gear '" & gid & "': " & t.part_id & " starts true or false")
       l.states.add %*{"id": m, "type": "bool", "default": start.get_bool(false)}
@@ -810,14 +827,10 @@ proc lower_gear(l: var Lowering) =
         continue
       # A binding for every toggle of gear: turning it, however it's turned
       # (a step, a group, a snapshot recalled), sends its CC if it has one
-      # and its own messages.
+      # (then runs its own steps: `lower_toggle_steps`).
       var b = %*{"on_value": t{"on"}.get_int(127), "off_value": t{"off"}.get_int(0), "state": m}
       if t.has_cc:
         b["bypass"] = routed(g, %*{"type": "cc", "channel": g["channel"].get_int, "cc": t["cc"].get_int})
-      let son = sends(g, t{"send_on"})
-      let soff = sends(g, t{"send_off"})
-      if son.len > 0: b["send_on"] = %son
-      if soff.len > 0: b["send_off"] = %soff
       l.bindings[m] = b
     var pcs = 0
     for li in g.parts(Lists):
@@ -879,13 +892,16 @@ proc lower_states(l: var Lowering) =
       if g != "" and g notin l.groups: fail(id & ": state '" & o & "' names no group '" & g & "'")
       ids.add o
     let m = memory_name(PedalId, sid)
-    var def = ids[0]
+    let st = c{"start"}
+    if st != nil and (st.kind != JString or st.get_str notin ids):
+      fail(id & ": it starts at a state it hasn't (`start`: one of its states' ids)")
+    var def = c.start_state                 # its `start`, else the one state unlit, else the first
     let (tg, tp) = c.toggle_form
     if tg != "":
       let gd = l.gear_of(tg, id)
       let t = gd.find_in(Toggles, tp)
       if t == nil: fail(id & ": gear '" & tg & "' has no on/off '" & tp & "'")
-      if t{"start"}.get_bool(false): def = ids[1]
+      if st == nil: def = (if t{"start"}.get_bool(false): ids[1] else: ids[0])   # where the toggle starts
       let tm = memory_name(tg, tp)
       if tm notin l.bindings: l.bindings[tm] = %*{"on_value": 127, "off_value": 0, "state": tm}
       for (code, v) in [("send_on", ids[1]), ("send_off", ids[0])]:
@@ -931,11 +947,13 @@ proc lower_toggle_steps(l: var Lowering) =
       for (k, code) in [("do_on", "send_on"), ("do_off", "send_off")]:
         if t{k}.get_elems.len == 0: continue
         l.place = "gear '" & gid & "': '" & t.part_id & "' " & (if k == "do_on": "when it turns on" else: "when it turns off")
+        l.own_channel = (if gid == PedalId: 0 else: g{"channel"}.get_int(0))
         var xs = l.bindings[m]{code}
         if xs == nil: xs = new_jarray()
         for x in l.lower_actions(t[k]): xs.add x
         l.bindings[m][code] = xs
         l.place = ""
+        l.own_channel = 0
 
 proc chooses(n: JsonNode, into: var Table[string, HashSet[string]]) =
   ## Every `choose` in lowered steps: which options of which memory it can
