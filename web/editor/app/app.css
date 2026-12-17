@@ -155,7 +155,7 @@ svg.lines circle{fill:var(--accent)}
 .sim canvas#screen{cursor:pointer;touch-action:none;overscroll-behavior:contain}
 .sim canvas#screen:hover{box-shadow:0 0 0 2px var(--accent)}
 .enc{display:flex;justify-content:center;gap:6px;margin-top:6px}
-.enc button{width:36px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.enc button{width:36px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;padding:0}   /* an icon centred, not on the text's baseline */
 .log{font:11px/1.5 "JetBrains Mono",monospace;color:var(--dim);overflow:auto;max-height:212px;display:flex;flex-direction:column;gap:1px}
 .log h6{margin:0 0 3px;font:600 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .log div:first-of-type{color:var(--ink)}
