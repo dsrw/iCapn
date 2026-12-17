@@ -249,6 +249,7 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 /* the editor's own additions */
 #root{min-height:100vh}
 .btn.icon{min-width:32px;padding:3px 6px;display:inline-flex;align-items:center;justify-content:center}
+button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) its own size, not a line of text */
 .btn.icon svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn:disabled{opacity:.4}
 .btn.probs{color:var(--bad);border-color:var(--bad);background:none}
