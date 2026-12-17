@@ -209,7 +209,7 @@ ordinary steps, which can then be seen and edited like any others.
   list. It writes reverse steps into When let go, last first:
   - turning on and off flip back;
   - an option, a knob, the page or a group's settings are kept just before
-    the step in a part of the "Kept" Memory (made and named for it, e.g.
+    the step in a part of the Pedal (made and named for it, e.g.
     "Amp before pressed"), then put back;
   - for a When held list, the undo steps go inside "if it's been held at
     least N".
@@ -218,38 +218,41 @@ ordinary steps, which can then be seen and edited like any others.
 - **Steps:**
   - "Pick an option";
   - "Set a knob or number" sets from a number, "step by ±n", another knob or
-    a Memory's number, or (in a When it hears list) the note, velocity or channel
+    the Pedal's number (its brightness, battery, memories), or (in a When it hears list) the note, velocity or channel
     heard, each optionally "scaled to lo–hi";
   - "Set a light": which switch, a palette colour (swatches at the step's
     brightness, ringed at full), off, or a colour by number, and how bright;
   - "Clear lights": all, or one switch's;
   - "Start a timer" / "Stop a timer", with "+ New timer" in the list.
 
-  Turn on and off, Pick an option, Next / Previous and Set all take gear (a
-  Memory too), picked on the left, then which of its parts when it has two
-  or more of the kind (knobs and actions: always).
+  Turn on and off, Pick an option, Next / Previous and Set all take gear (the
+  Pedal too), picked on the left, then which of its parts when it has two
+  or more of the kind (knobs and actions, and the Pedal's: always). A step
+  is offered only the parts it can set: not the Pedal's battery or power.
 - **Conditions:**
-  - gear or a Memory is on or off (a Memory: yes or no);
-  - an option is… (a Memory's list too);
-  - a knob or a Memory's number is at least…;
+  - gear is on or off (the Pedal's: yes or no, on power, has a battery);
+  - an option is… (the Pedal's lists too: the page is one);
+  - a knob or a number is at least… (the Pedal's brightness and battery too);
   - a group;
-  - a page;
   - in a switch's own lists, "it's been held at least" (the hold time, or a
     time of its own: the `{"held"}` condition, timer-based).
 
-  Depending on takes a list (gear's or a Memory's), or the page.
-- **Memories** are gear that sends nothing (no MIDI channel, SCHEMA-V1 §4),
-  among the gear with a dashed outline. "+ Gear" just adds gear; its MIDI
-  channel menu has "None (memory)" at the top, which makes it a Memory (its
-  MIDI, Follows and actions go; undo brings them back), and a channel makes
-  it gear again; "Memory" in "What is it?" does the same. A Memory keeps any
-  number of "Yes or no", "One of a list" (named options) and "A number"
-  (from–to), each with a start. Groups set them as they set gear.
+  Depending on takes a list, gear's or the Pedal's (its page among them).
+- **The Pedal** (SCHEMA-V1 §4) is the pedal itself as gear: always first in
+  the rig, with a dashed outline, never deleted, no channel, MIDI, Follows or
+  actions. Its panel lists its built-in parts (the page, with two pages or
+  more; the brightness; the battery, on power and has a battery, marked
+  "Only read") and its memories: any number of "Yes or no", "One of a list"
+  (named options) and "A number" (from–to), each with a start, added there.
+  Its chip shows the page and the memories. Going to a page is a step on
+  the Pedal's page (Pick an option, Next, Previous); setting the brightness
+  a step on its brightness (Set a knob or number). Groups set its memories,
+  page and brightness as they set gear.
 
 **Built (2026-12-15): gear's parts.** A gear has any number of toggles ("On
 and off"), lists ("Options"), knobs and actions; a part has a name of its
 own once there are two of its kind. The chip shows an LED per toggle, a
-display per list (named with two or more), the knobs; a Memory's numbers as
+display per list (named with two or more), the knobs; the Pedal's numbers as
 values. The panel has a section per kind, each part in a box with its name
 and ✕ when there are two or more; one toggle or one list looks as it always
 did. Knobs have a range (From, To; 0..127 on gear), which the encoder and an
@@ -377,7 +380,7 @@ its screen and lights the gear's chips. **Built.**
   or menu is open. Only the switches: not the jacks or the encoder. A press
   the editor made (a click, a key) streams back too, and is let be.
 - **Pages:** the editor's page is the pedal's. Its page changing (a switch's
-  "Go to page", the encoder) moves the tabs; a tab moves the pedal (SysEx
+  step on the Pedal's page, the encoder) moves the tabs; a tab moves the pedal (SysEx
   PAGE, `SYSEX.md`, for a real pedal and the simulator alike). A page just
   added goes on the pedal once the upload that brings it is in. A page's
   own settings: the ✎ on the current tab (any tab, hovered), or ⌘-click on a

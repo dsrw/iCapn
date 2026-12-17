@@ -3,10 +3,12 @@
 ## of several options), `knobs` (a number) and `actions` (messages with
 ## nothing remembered). Part ids are unique within a gear across all four
 ## kinds, so a group's settings and the pedal's memory names (`<gear>.<part>`)
-## need nothing more. A Memory is gear with no MIDI channel: it sends
-## nothing, and its toggles, lists and knobs are only remembered. On any
-## gear, a part with no message is only remembered, and a knob with no CC is
-## a plain number (`is_number`).
+## need nothing more. The Pedal (`pedal`) is gear too, with no MIDI channel:
+## its built-in parts are the pedal's own values (the page, the brightness,
+## the battery, power), and the owner's own memories are its other toggles,
+## lists and knobs, which send nothing and are only remembered. Every other
+## gear has a channel. On any gear, a part with no message is only
+## remembered, and a knob with no CC is a plain number (`is_number`).
 ##
 ## Shared by the lowering (v1.nim), split / merge (document.nim) and the
 ## editor (std/json only, so it builds for the browser too).
@@ -24,21 +26,70 @@ const
   ReservedGearIds* = ["pedal", "doc", "sw1", "sw2", "sw3", "sw4", "sw5", "sw6", "sw7", "sw8",
                       "sw9", "sw10", "exp1", "exp2", "enc", "push"]
     ## Gear ids the pedal's own memories start with (`pedal.page`,
-    ## `<control>.pressed_on`), so no gear can have them.
+    ## `<control>.pressed_on`), so no gear can have them (`pedal` is the Pedal's).
   KnobLo* = 0
   KnobHi* = 127
-  MemoryLo* = -32767           ## a Memory number's widest range
+  MemoryLo* = -32767           ## a number's widest range (a knob with no CC)
   MemoryHi* = 32767
+  PedalId* = "pedal"           ## the Pedal: the pedal itself as gear
+  PedalName* = "Pedal"
+  PedalPage* = "page"          ## its built-in parts: the page (a list of the pages),
+  PedalBrightness* = "brightness"  ## the brightness it shows (a knob, 0..100),
+  PedalBattery* = "battery"    ## the battery's charge (0..100, read only),
+  PedalPower* = "power"        ## on power (read only),
+  PedalHasBattery* = "has_battery" ## it has a battery (read only)
+  BuiltinParts* = [PedalPage, PedalBrightness, PedalBattery, PedalPower, PedalHasBattery]
+  ReadOnlyParts* = [PedalBattery, PedalPower, PedalHasBattery]
 
 proc is_memory*(g: JsonNode): bool =
-  ## Gear with no MIDI channel: it sends nothing, only remembers.
+  ## Gear with no MIDI channel: the Pedal (no other gear may lack one). It
+  ## sends nothing; its own parts are only remembered.
   g != nil and g.kind == JObject and g{"channel"} == nil
 
 proc is_number*(g, k: JsonNode): bool =
-  ## A knob that's only a number: on a Memory, or with no CC. Its range can be
+  ## A knob that's only a number: the Pedal's, or with no CC. Its range can be
   ## any int16 and it always has a value (its start, else its min); a knob
   ## with a CC stays within 0..127 and is unknown until it's sent or heard.
   g.is_memory or k{"cc"} == nil
+
+proc is_builtin*(p: JsonNode): bool = p != nil and p{"builtin"}.get_bool(false)
+  ## One of the Pedal's built-in parts (only in `pedal_gear`'s, never stored).
+
+proc is_read_only*(p: JsonNode): bool = p != nil and p{"read_only"}.get_bool(false)
+  ## A built-in part nothing sets: the battery, power.
+
+proc is_builtin_part*(gid, pid: string): bool = gid == PedalId and pid in BuiltinParts
+
+proc is_read_only_part*(gid, pid: string): bool = gid == PedalId and pid in ReadOnlyParts
+
+proc page_options*(doc: JsonNode): JsonNode =
+  ## The document's pages as a list's options.
+  result = new_j_array()
+  for p in doc{"pages"}.get_elems:
+    if p.kind == JObject and p{"id"} != nil:
+      var o = %*{"id": p["id"]}
+      if p{"name"} != nil: o["name"] = p["name"]
+      result.add o
+
+proc pedal_gear*(doc: JsonNode): JsonNode =
+  ## The Pedal as gear: its built-in parts first (marked `builtin`, and
+  ## `read_only` the ones nothing sets; the page only with two pages or
+  ## more), then the owner's own (the document's `gear.pedal`, the same
+  ## nodes). A fresh object each time: change the owner's parts through
+  ## `doc.gear.pedal`.
+  let own = doc{"gear"}{PedalId}
+  result = %*{"name": PedalName}
+  var toggles = %*[{"id": PedalPower, "name": "On power", "builtin": true, "read_only": true},
+                   {"id": PedalHasBattery, "name": "Has a battery", "builtin": true, "read_only": true}]
+  var lists = new_j_array()
+  let pages = page_options(doc)
+  if pages.len >= 2:
+    lists.add %*{"id": PedalPage, "name": "Page", "builtin": true, "options": pages}
+  var knobs = %*[{"id": PedalBrightness, "name": "Brightness", "min": 0, "max": 100, "builtin": true},
+                 {"id": PedalBattery, "name": "Battery", "min": 0, "max": 100, "builtin": true, "read_only": true}]
+  for (kind, xs) in [(Toggles, toggles), (Lists, lists), (Knobs, knobs)]:
+    for p in own{kind}.get_elems: xs.add p
+    result[kind] = xs
 
 proc parts*(g: JsonNode, kind: string): seq[JsonNode] =
   if g == nil or g.kind != JObject: return
@@ -118,14 +169,18 @@ const PartSteps = ["toggle", "turn", "pick", "next", "prev", "knob", "trigger"]
   ## Steps that name a gear's part.
 
 proc old_keys*(doc: JsonNode): string =
-  ## What makes `doc` a document from before gear had parts ("" if nothing):
-  ## `state`, a gear's `on_off`, `options` or `start`, memory steps and reads
-  ## (`get`, `target`), and steps or reads naming gear without a `part`.
+  ## What makes `doc` a document in an older format ("" if nothing): from
+  ## before gear had parts, `state`, a gear's `on_off`, `options` or
+  ## `start`, memory steps and reads (`get`, `target`), and steps or reads
+  ## naming gear without a `part`; from before the Pedal was gear, a Memory
+  ## (other gear with no channel), `page` and `set` steps, and the pedal's
+  ## values read as `{"pedal": ...}`, `on_page` or `{"page": true}`.
   if doc == nil or doc.kind != JObject: return ""
   if doc{"state"} != nil: return "it has memories as `state`"
   for gid, g in doc{"gear"}.get_fields:
     for k in ["on_off", "options", "start"]:
       if g{k} != nil: return "gear '" & gid & "' has `" & k & "`"
+    if gid != PedalId and g.is_memory: return "gear '" & gid & "' is a Memory (no channel)"
   for _, gr in doc{"groups"}.get_fields:
     for _, s in gr{"sets"}.get_fields:
       if s{"knobs"} != nil and s["knobs"].kind == JObject: return "a group sets knobs as `knobs`"
@@ -141,8 +196,13 @@ proc old_keys*(doc: JsonNode): string =
         if n{"target"} != nil: return "a step sets a memory with `target`"
         if n["op"].get_str in PartSteps and n{"gear"} != nil and n{"part"} == nil:
           return "a step names gear without its part"
+        if n["op"].get_str == "page": return "a step goes to a page with `page`"
+        if n["op"].get_str == "set" and n{"pedal"} != nil: return "a step sets the brightness with `set`"
       else:
         if n.len == 1 and n{"get"} != nil: return "a step reads a memory with `get`"
+        if n.len == 1 and n{"pedal"} != nil and n["pedal"].kind == JString: return "a read of the pedal's `" & n["pedal"].get_str & "`"
+        if n.len == 1 and n{"on_page"} != nil: return "a read of the page as `on_page`"
+        if n.len == 1 and n{"page"} != nil and n["page"].kind == JBool: return "a read of the page as `page`"
         for k in ["on", "option", "knob"]:
           if n{k} != nil and n[k].kind == JString and n{"part"} == nil and
              (n.len == 1 or (k == "knob" and n{"id"} != nil)):

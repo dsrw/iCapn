@@ -52,17 +52,17 @@
       "kind": "switch",
       "index": 3,
       "label": "FX",
-      "on": {"press": [{"op": "page", "to": "fx"}]},
-      "light": {"when": {"on_page": "fx"}, "colour": 5, "unlit": "off"}
+      "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "fx"}]},
+      "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "colour": 5, "unlit": "off"}
     },
     {
       "kind": "switch",
       "index": 10,
       "label": "PAGE",
-      "on": {"press": [{"op": "page", "to": "next"}]},
+      "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]},
       "light": 8
     },
-    {"kind": "encoder", "turn": "page", "on": {"press": [{"op": "page", "to": "prev"}]}},
+    {"kind": "encoder", "turn": "page", "on": {"press": [{"op": "prev", "gear": "pedal", "part": "page"}]}},
     {
       "kind": "expression",
       "index": 1,

@@ -849,8 +849,9 @@ window.ICAPN_EXAMPLES = {
     "on": {
      "press": [
       {
-       "op": "page",
-       "to": "next"
+       "op": "next",
+       "gear": "pedal",
+       "part": "page"
       }
      ]
     },
@@ -1545,11 +1546,11 @@ window.ICAPN_EXAMPLES = {
   "icapn": 1,
   "name": "Loop modes",
   "gear": {
-   "mode": {
-    "name": "Loop mode",
+   "pedal": {
     "lists": [
      {
-      "id": "option",
+      "id": "loop_mode",
+      "name": "Loop mode",
       "options": [
        {
         "id": "off",
@@ -1695,15 +1696,15 @@ window.ICAPN_EXAMPLES = {
      "press": [
       {
        "op": "next",
-       "gear": "mode",
-       "part": "option"
+       "gear": "pedal",
+       "part": "loop_mode"
       }
      ]
     },
     "light": {
      "by": {
-      "option": "mode",
-      "part": "option"
+      "option": "pedal",
+      "part": "loop_mode"
      },
      "colours": {
       "off": "off",
@@ -1721,8 +1722,8 @@ window.ICAPN_EXAMPLES = {
       {
        "op": "match",
        "value": {
-        "option": "mode",
-        "part": "option"
+        "option": "pedal",
+        "part": "loop_mode"
        },
        "cases": {
         "orange": [
@@ -1771,8 +1772,8 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "by": {
-      "option": "mode",
-      "part": "option"
+      "option": "pedal",
+      "part": "loop_mode"
      },
      "colours": {
       "orange": {
