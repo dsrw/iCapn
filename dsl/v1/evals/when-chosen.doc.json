@@ -1,0 +1,284 @@
+{
+ "icapn": 1,
+ "name": "When chosen",
+ "gear": {
+  "fx": {
+   "name": "FX",
+   "channel": 1,
+   "follows": true,
+   "toggles": [
+    {
+     "id": "phaser",
+     "name": "Phaser",
+     "cc": 10
+    },
+    {
+     "id": "octave",
+     "name": "Octave",
+     "cc": 11
+    },
+    {
+     "id": "muff",
+     "name": "Muff",
+     "cc": 12,
+     "send_on": [
+      {
+       "pc": 5
+      }
+     ],
+     "do_on": [
+      {
+       "op": "turn",
+       "gear": "fx",
+       "part": "ts",
+       "on": false
+      }
+     ],
+     "do_off": [
+      {
+       "op": "knob",
+       "gear": "fx",
+       "part": "mix",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "id": "ts",
+     "name": "TS",
+     "cc": 13
+    }
+   ],
+   "knobs": [
+    {
+     "id": "mix",
+     "name": "Mix",
+     "cc": 20
+    }
+   ]
+  },
+  "amp": {
+   "name": "Amp",
+   "channel": 2,
+   "follows": true,
+   "lists": [
+    {
+     "id": "option",
+     "send": "pc",
+     "options": [
+      {
+       "id": "clean",
+       "name": "Clean",
+       "value": 0,
+       "do": [
+        {
+         "op": "turn",
+         "gear": "fx",
+         "part": "phaser",
+         "on": false
+        }
+       ]
+      },
+      {
+       "id": "lead",
+       "name": "Lead",
+       "value": 1,
+       "do": [
+        {
+         "op": "turn",
+         "gear": "fx",
+         "part": "phaser",
+         "on": true
+        },
+        {
+         "op": "knob",
+         "gear": "fx",
+         "part": "mix",
+         "value": 80
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "pedal": {
+   "lists": [
+    {
+     "id": "colr",
+     "name": "Colour",
+     "options": [
+      {
+       "id": "clear",
+       "name": "Clear"
+      },
+      {
+       "id": "blue",
+       "name": "Blue",
+       "do": [
+        {
+         "op": "turn",
+         "gear": "fx",
+         "part": "octave",
+         "on": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "toggles": [
+    {
+     "id": "armed",
+     "name": "Armed",
+     "do_on": [
+      {
+       "op": "turn",
+       "gear": "fx",
+       "part": "octave",
+       "on": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "groups": {
+  "solo": {
+   "name": "Solo",
+   "sets": {
+    "amp": {
+     "option": "lead"
+    },
+    "pedal": {
+     "colr": "blue"
+    }
+   }
+  }
+ },
+ "pages": [
+  {
+   "id": "main",
+   "name": "Main"
+  },
+  {
+   "id": "fx",
+   "name": "FX",
+   "do": [
+    {
+     "op": "turn",
+     "gear": "fx",
+     "part": "ts",
+     "on": true
+    }
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "kind": "switch",
+   "index": 1,
+   "on": {
+    "press": [
+     {
+      "op": "pick",
+      "gear": "amp",
+      "part": "option",
+      "option": "lead"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 2,
+   "on": {
+    "press": [
+     {
+      "op": "apply",
+      "group": "solo"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 3,
+   "on": {
+    "press": [
+     {
+      "op": "toggle",
+      "gear": "fx",
+      "part": "muff"
+     }
+    ]
+   },
+   "light": {
+    "when": {
+     "on": "fx",
+     "part": "muff"
+    },
+    "colour": 2
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 4,
+   "on": {
+    "press": [
+     {
+      "op": "turn",
+      "gear": "pedal",
+      "part": "armed",
+      "on": true
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 5,
+   "on": {
+    "press": [
+     {
+      "op": "next",
+      "gear": "pedal",
+      "part": "page"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 6,
+   "on": {
+    "press": [
+     {
+      "op": "pick",
+      "gear": "amp",
+      "part": "option",
+      "option": "lead",
+      "send": false
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 7,
+   "on": {
+    "press": [
+     {
+      "op": "next",
+      "gear": "amp",
+      "part": "option"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "encoder",
+   "turn": "page"
+  }
+ ]
+}

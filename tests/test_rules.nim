@@ -11,7 +11,8 @@
 
 import std/[json, os, strutils, algorithm, unittest, strformat, tables, sequtils]
 import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1, program]
-import ../src/icaptain/models/[midi, palette]
+import ../src/icaptain/models/[midi, palette, config]
+import ../src/icaptain/config_json
 import ../dsl/engine/icapn_engine
 
 const EvalDir = current_source_path().parent_dir / ".." / "dsl" / "engine" / "evals"
@@ -189,6 +190,15 @@ suite "v1 documents, lowered, vs the reference engine":
       for p in problems: echo "    ", p
       check problems.len == 0
 
+suite "every document splits":
+  test "each example and eval document goes through split (what an upload is)":
+    for path in to_seq(walk_files(V1EvalDir / "*.doc.json")) & to_seq(walk_files(V1EvalDir / ".." / ".." / "examples" / "*.json")):
+      let base = default_config()
+      try: discard split(parse_file(path), parse_json(controls_to_json(base)))
+      except CatchableError as e:
+        echo "    ", path.extract_filename, ": ", e.msg
+        check false
+
 suite "program verification":
   test "every eval tree verifies; corrupting it is caught":
     let tree = parse_file(EvalDir / ".." / "trees" / "demo-pedal.json")
@@ -311,11 +321,31 @@ suite "player":
     let m = pl.take_midi()
     check m.len == 2 and m[0].data2 == 127 and m[1].data2 == 0
 
+suite "gone: turns_on, cycle, lists and knobs that send nothing on gear":
+  test "each is refused, saying what does it now":
+    proc refused(doc: JsonNode): string =
+      try: discard lower(doc)
+      except LowerError as e: return e.msg
+    var d = parse_file(V1EvalDir / "gear-follows.doc.json")
+    d["gear"]["amp"]["lists"][0]["options"][0]["turns_on"] = %*{"gear": "chorus", "part": "on"}
+    check "When chosen" in refused(d)
+    d = %*{"icapn": 1, "gear": {"a": {"channel": 1, "lists": [{"id": "l", "options": [{"id": "x"}, {"id": "y"}]}]}}}
+    check "goes on the Pedal" in refused(d)
+    d = %*{"icapn": 1, "gear": {"a": {"channel": 1, "knobs": [{"id": "k"}]}}}
+    check "goes on the Pedal" in refused(d)
+    d = %*{"icapn": 1, "groups": {"g": {"sets": {}}},
+           "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "cycle", "groups": ["g"]}]}}]}
+    check refused(d) != ""
+    # a toggle with no CC stays (the pedal's CC "disabled"), and so does a list sending a CC each
+    d = %*{"icapn": 1, "gear": {"a": {"channel": 1, "toggles": [{"id": "on"}],
+                                      "lists": [{"id": "l", "options": [{"id": "x", "send": [{"cc": 1}]}, {"id": "y", "send": [{"cc": 2}]}]}]}}}
+    check refused(d) == ""
+
 suite "gear on and off":
   test "a radio's gear may send messages of its own, or have no CC":
     var doc = parse_file(V1EvalDir / "gear-follows.doc.json")
-    doc["gear"]["amp"]["lists"][0]["options"][0]["turns_on"] = %*{"gear": "chorus", "part": "on"}  # sends messages too
-    doc["gear"]["amp"]["lists"][0]["options"][1]["turns_on"] = %*{"gear": "looper", "part": "on"}  # no CC
+    doc["gear"]["amp"]["lists"][0]["options"][0]["do"] = %*[{"op": "turn", "gear": "chorus", "part": "on", "on": true}]  # sends messages too
+    doc["gear"]["amp"]["lists"][0]["options"][1]["do"] = %*[{"op": "turn", "gear": "looper", "part": "on", "on": true}]  # no CC
     let tree = lower(doc)
     check tree["bindings"]["looper.on"]{"bypass"} == nil
     check tree["bindings"]["looper.on"]["send_on"].len == 1
@@ -470,7 +500,7 @@ suite "the status: pages, groups that show, knob names":
                  "display": {"unlit": 25},
                  "gear": {"a": {"channel": 1, "toggles": [{"id": "on", "cc": 20}]},
                           "b": {"channel": 1, "toggles": [{"id": "on", "cc": 21}]},
-                          "m": {"channel": 1, "lists": [{"id": "option", "options": [{"id": "x", "value": 0}, {"id": "y", "value": 1},
+                          "m": {"channel": 1, "lists": [{"id": "option", "send": "pc", "options": [{"id": "x", "value": 0}, {"id": "y", "value": 1},
                                                                    {"id": "z", "value": 2}]}]}},
                  "controls": [
                    {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}, {"op": "toggle", "gear": "b", "part": "on"}]},
@@ -506,18 +536,59 @@ suite "the status: pages, groups that show, knob names":
 
   test "a standard switch's light goes to its record and comes back":
     let base = %*{"switches": [{"send_mode": "toggle", "cc": 1}]}
-    for light in [%*{"when": {"on": "g", "part": "on"}, "colour": 2},
-                  %*{"when": {"on": "g", "part": "on"}, "colour": 2, "level": 70, "unlit": "off"},
-                  %*{"when": {"on": "g", "part": "on"}, "colour": 2, "unlit": {"level": 30}},
-                  %*{"when": {"on": "g", "part": "on"}, "colour": 2, "unlit": {"colour": 5}},
-                  %*{"when": {"on": "g", "part": "on"}, "colour": 2, "unlit": {"colour": 5, "level": 100}}]:
+    for (off, on) in [(%*{"colour": 2, "dim": true}, %*{"colour": 2}),
+                      (%*{}, %*{"colour": 2, "level": 70}),
+                      (%*{"colour": 2, "level": 30}, %*{"colour": 2}),
+                      (%*{"colour": 5, "dim": true}, %*{"colour": 2}),
+                      (%*{"colour": 5}, %*{"colour": 2}),
+                      (%*{}, %*{})]:
+      var s0 = %*{"id": "off", "name": "Off"}
+      var s1 = %*{"id": "on", "name": "On"}
+      for k, v in off.pairs: s0[k] = v
+      for k, v in on.pairs: s1[k] = v
+      s0["do"] = %*[{"op": "turn", "gear": "g", "part": "on", "on": false}]
+      s1["do"] = %*[{"op": "turn", "gear": "g", "part": "on", "on": true}]
       let doc = %*{"icapn": 1, "gear": {"g": {"name": "G", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}},
-                   "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "g", "part": "on"}]},
-                                 "light": light}]}
+                   "controls": [{"kind": "switch", "index": 1, "states": [s0, s1],
+                                 "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}}]}
       let sp = split(doc, base)
       check sp.advanced.len == 0
       let back = merge(sp.controls, source_json(sp.source)).doc
-      check back["controls"][0]["light"] == light
+      check back["controls"][0] == doc["controls"][0]
+      check back["gear"] == doc["gear"]
+
+  test "the old toggle switch (a press turning gear on and off, a light following it) is still standard":
+    let doc = %*{"icapn": 1, "gear": {"g": {"name": "G", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}},
+                 "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "g", "part": "on"}]},
+                               "light": {"when": {"on": "g", "part": "on"}, "colour": 2, "unlit": {"colour": 5}}}]}
+    let sp = split(doc, nil)
+    check sp.advanced.len == 0
+    let back = merge(sp.controls, source_json(sp.source)).doc
+    check back["controls"][0]["states"] == %*[
+      {"id": "off", "name": "Off", "colour": 5, "dim": true, "do": [{"op": "turn", "gear": "g", "part": "on", "on": false}]},
+      {"id": "on", "name": "On", "colour": 2, "do": [{"op": "turn", "gear": "g", "part": "on", "on": true}]}]
+
+  test "two states are standard only while nothing else names them, and with no steps of their own":
+    proc doc_of(extra: JsonNode): JsonNode =
+      result = %*{"icapn": 1, "gear": {"g": {"name": "G", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}},
+        "controls": [{"kind": "switch", "index": 1, "states": [
+          {"id": "off", "name": "Off", "do": [{"op": "turn", "gear": "g", "part": "on", "on": false}]},
+          {"id": "on", "name": "On", "colour": 3, "do": [{"op": "turn", "gear": "g", "part": "on", "on": true}]}],
+          "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}}]}
+      if extra != nil: result["controls"].add extra
+    check split(doc_of(nil), nil).advanced.len == 0
+    let reads = %*{"kind": "switch", "index": 2, "on": {"press": [{"op": "match", "value": {"option": "pedal", "part": "sw1"},
+                                                                    "cases": {"on": [{"op": "light", "switch": 3, "colour": 1}]}}]}}
+    check split(doc_of(reads), nil).advanced == @["switch 1", "switch 2"]
+    var more = doc_of(nil)
+    more["controls"][0]["states"][1]["do"].add %*{"op": "turn", "gear": "g", "part": "on", "on": true}
+    check split(more, nil).advanced == @["switch 1"]
+    var mom = doc_of(nil)
+    mom["controls"][0]["on"] = %*{"press": [{"op": "pick", "gear": "pedal", "part": "sw1", "option": "on"}],
+                                  "release": [{"op": "pick", "gear": "pedal", "part": "sw1", "option": "off"}]}
+    let sp = split(mom, nil)
+    check sp.advanced.len == 0 and parse_json(sp.controls)["switches"][0]["send_mode"].get_str == "momentary"
+    check merge(sp.controls, source_json(sp.source)).doc["controls"][0] == mom["controls"][0]
 
 suite "the bridge":
   test "a program reads, sets and hears a standard switch":
@@ -583,7 +654,7 @@ suite "the bridge":
         {"op": "send", "midi": {"type": "cc", "channel": 9, "cc": 8, "value": 127}}]}}]}
     let (bytes, _) = compile(tree)
     let prog = load(bytes)
-    check prog.hdr(H_CHANNEL) == 1                                  # unused: the pedal has no default
+    check prog.hdr(H_CHOSEN) == 0                                   # (once the unused default channel)
     var pl = Player.init(prog, switches = 10, pedals = 2)
     pl.switch_edge(0, true, 0)
     let m = pl.take_midi()
@@ -887,9 +958,10 @@ suite "documents":
     check by_index["expression1"]["on"] == rig()["controls"][2]["on"]   # found the wah's knob
     check by_index["expression1"]{"pedal"} == nil     # calibration is the pedal's, not the rig's
     check by_index["encoder0"]{"pedal"} == nil
-    let pg = by_index["encoder0"]["on"]["press"][0]["gear"].get_str      # momentary: on, then off
+    let pg = by_index["encoder0"]["states"][1]["do"][0]["gear"].get_str   # momentary: on, then off
     check back["gear"][pg]["toggles"][0]["cc"].get_int == 4
-    check by_index["encoder0"]["on"]["release"] == %*[{"op": "turn", "gear": pg, "part": "on", "on": false}]
+    check by_index["encoder0"]["on"]["release"] == %*[{"op": "pick", "gear": "pedal", "part": "push", "option": "off"}]
+    check by_index["encoder0"]["states"][0]["do"] == %*[{"op": "turn", "gear": pg, "part": "on", "on": false}]
     # and it splits to the same program (the new label changes only the hash)
     let sp2 = split(back, base_controls())
     check parse_json(sp2.controls)["switches"][1] == %*{"send_mode": "disabled", "cc": 2}
@@ -960,19 +1032,34 @@ suite "documents":
     doc["controls"].elems.delete 1
     let sp = split(doc, base_controls())
     let (back, _) = merge(sp.controls, source_json(sp.source))
-    check back["controls"][0]["on"] == %*{"press": [{"op": "toggle", "gear": "drive", "part": "on"}]}
-    check back["controls"][0]["light"] == %*{"when": {"on": "drive", "part": "on"}, "colour": 3}
+    check back["controls"][0]["on"] == %*{"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}
+    check back["controls"][0]["states"] == %*[
+      {"id": "off", "name": "Off", "colour": 3, "dim": true, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": false}]},
+      {"id": "on", "name": "On", "colour": 3, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": true}]}]
     check back["controls"][0]{"pedal"} == nil      # MIDI feedback is the drive's `follows`
     var ctl = parse_json(sp.controls)
     ctl["switches"][0]["cc"] = %22                          # changed on the pedal
     let (b2, _) = merge($ctl, source_json(sp.source))
-    let g = b2["controls"][0]["on"]["press"][0]["gear"].get_str
+    let g = b2["controls"][0]["states"][0]["do"][0]["gear"].get_str
     check g == "drv" and b2["gear"][g]["toggles"][0]["cc"].get_int == 22   # named after its label
     check b2["gear"][g]["name"].get_str == "DRV"
     ctl["switches"][0].delete "label"
     let (b3, _) = merge($ctl, source_json(sp.source))
-    let g3 = b3["controls"][0]["on"]["press"][0]["gear"].get_str
+    let g3 = b3["controls"][0]["states"][0]["do"][0]["gear"].get_str
     check g3 == "cc_22" and b3["gear"][g3]["name"].get_str == "CC 22"     # no label: after its CC
+
+  test "a switch with its CC disabled on the pedal: a toggle with no CC, and back the same":
+    var doc = rig()
+    doc["controls"].elems.delete 1
+    var ctl = parse_json(split(doc, base_controls()).controls)
+    ctl["switches"][0]["cc_enabled"] = %false                # turned off on the pedal
+    let (back, _) = merge($ctl, nil)
+    let g = back["controls"][0]["states"][0]["do"][0]["gear"].get_str
+    check back["gear"][g]["toggles"][0]{"cc"} == nil
+    let again = parse_json(split(back, ctl).controls)["switches"][0]   # against the pedal's config
+    check not again["cc_enabled"].get_bool and again["send_mode"].get_str == "toggle"
+    check again["cc"] == ctl["switches"][0]["cc"]          # the number it has, kept
+    discard lower(back)                                     # (a toggle with no CC is fine)
 
   test "gear's on/off values, messages and following go to the pedal's own records, and back":
     let doc = parse_file(V1EvalDir / "gear-follows.doc.json")
@@ -995,7 +1082,7 @@ suite "documents":
     for c in back["controls"]:
       check c{"pedal"} == nil
       if c["kind"].get_str == "switch" and c["index"].get_int in 1 .. 3:
-        let g = c["on"]["press"][0]["gear"].get_str
+        let g = c["states"][1]["do"][0]["gear"].get_str
         check back["gear"][g]["toggles"] == doc["gear"][g]["toggles"]       # found, not made
     check parse_json(split(back, parse_json(sp.controls)).controls) == ctl
 
@@ -1053,7 +1140,9 @@ suite "documents":
     check ctl["switches"][0]["cc"].get_int == 20 and ctl["switches"][1]["cc"].get_int == 21
     let back = merge(sp.controls, source_json(sp.source)).doc
     check back["gear"]["fx"] == doc["gear"]["fx"]                # found, not made
-    check back["controls"][0]["on"] == doc["controls"][0]["on"] and back["controls"][1]["on"] == doc["controls"][1]["on"]
+    for k, t in ["chorus", "delay"]:
+      check back["controls"][k]["states"][1]["do"] == %*[{"op": "turn", "gear": "fx", "part": t, "on": true}]
+      check back["controls"][k]["on"] == %*{"press": [{"op": "next", "gear": "pedal", "part": "sw" & $(k + 1)}]}
 
   test "a switch on the Pedal's memory is advanced: the pedal's own records send":
     let doc = %*{"icapn": 1, "name": "Rig",
@@ -1093,7 +1182,7 @@ suite "documents":
     let ctl = %*{"switches": [{"send_mode": "toggle", "channel": 5, "cc": 20}]}
     let doc = merge($ctl, nil, %*{"name": "Rig"}).doc
     for _, g in doc["gear"].pairs: check g["toggles"][0]["id"].get_str == "on"
-    check doc["controls"][0]["on"]["press"][0]["part"].get_str == "on"
+    check doc["controls"][0]["states"][1]["do"][0]["part"].get_str == "on"
 
   test "old documents and the pedal's own names are refused, saying why":
     let old = %*{"icapn": 1, "gear": {"drive": {"channel": 1, "on_off": {"cc": 20}}},
@@ -1745,3 +1834,317 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
         discard lower(d)
         check false
       except LowerError as e: check OldFormat in e.msg
+
+suite "chosen steps: what choosing an option does, stored once":
+  proc runtime_of(doc: JsonNode): (Runtime, Symbols, seq[uint8]) =
+    let (bytes, syms) = compile(if doc{"icapn"} != nil: lower(doc) else: doc)
+    var buf = bytes
+    var rt = Runtime.init(load(buf))
+    check rt.prog.verify == ""
+    (rt, syms, bytes)
+
+  proc amp(): JsonNode =
+    %*{"icapn": 1, "gear": {"amp": {"channel": 2, "follows": true, "lists": [{"id": "option", "send": "pc", "options": [
+         {"id": "clean", "value": 0}, {"id": "crunch", "value": 1}, {"id": "lead", "value": 2, "send": [{"cc": 9, "value": 1}]}]}]}},
+       "groups": {"solo": {"sets": {"amp": {"option": "lead"}}}},
+       "snapshots": [{"id": "snap", "gear": ["amp"]}],
+       "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}]}},
+                    {"kind": "switch", "index": 2, "on": {"press": [{"op": "next", "gear": "amp", "part": "option"}]}},
+                    {"kind": "switch", "index": 3, "on": {"press": [{"op": "apply", "group": "solo"}]}},
+                    {"kind": "switch", "index": 4, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead", "send": false}]}},
+                    {"kind": "switch", "index": 5, "on": {"press": [{"op": "store", "snapshot": "snap"}]}},
+                    {"kind": "switch", "index": 6, "on": {"press": [{"op": "recall", "snapshot": "snap"}]}}]}
+
+  proc press(rt: var Runtime, i: int): seq[string] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    for m in rt.sent: result.add m.midi_str
+    rt.sent.set_len(0)
+
+  proc option_of(rt: Runtime, syms: Symbols, id = "amp.option"): string =
+    let s = syms.states.find(id)
+    syms.enum_values[s][rt.value(s)]
+
+  test "an option's messages are stored once, with its list, not at every step that picks it":
+    let t = lower(amp())
+    var st: JsonNode
+    for s in t["state"]:
+      if s["id"].get_str == "amp.option": st = s
+    check st{"chosen"}{"lead"} != nil and st["chosen"].len == 3     # (next reaches every option)
+    check not ($t["controls"]).contains("\"program\"")             # no PC at the steps
+    # more switches stepping through it add a control and a step each (its
+    # record, a 3-word step, its label), not the options' messages again
+    var d = amp()
+    for i in 7 .. 10:
+      d["controls"].add %*{"kind": "switch", "index": i, "on": {"press": [{"op": "next", "gear": "amp", "part": "option"}]}}
+    let (_, _, bytes1) = runtime_of(amp())
+    let (_, _, bytes2) = runtime_of(d)
+    check bytes2.len - bytes1.len == 4 * (ControlWords + 7) * 2
+
+  test "a list picked by one step keeps only that option's steps":
+    var d = amp()
+    d["controls"] = %*[{"kind": "switch", "index": 1, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "crunch"}]}}]
+    d.delete "groups"
+    let t = lower(d)
+    for s in t["state"]:
+      if s["id"].get_str == "amp.option": check s["chosen"].len == 1 and s["chosen"]{"crunch"} != nil
+
+  test "choosing runs the option's steps, even when it's already chosen":
+    var (rt, syms, _) = runtime_of(amp())
+    check rt.press(1) == @["pc ch2 prog2", "cc ch2 cc9 1"]
+    check rt.press(1) == @["pc ch2 prog2", "cc ch2 cc9 1"]       # again: chosen again
+    check rt.press(3) == @["pc ch2 prog2", "cc ch2 cc9 1"]       # a group re-sends it too
+    check rt.press(2) == @["pc ch2 prog0"]                       # next, wrapping
+    check rt.option_of(syms) == "clean"
+
+  test "quiet writes run nothing: the gear reporting itself, send false, a snapshot, power-on":
+    var (rt, syms, _) = runtime_of(amp())
+    rt.power_on()
+    check rt.sent.len == 0 and rt.option_of(syms) == "clean"   # starts on its first, quietly
+    rt.inbound(IE_PC, 2, 2, 0)                                   # the amp says it's on lead
+    check rt.sent.len == 0 and rt.option_of(syms) == "lead"
+    discard rt.press(2)                                          # (clean)
+    check rt.press(4).len == 0 and rt.option_of(syms) == "lead"  # "send": false
+    check rt.press(5).len == 0                                   # stored
+    discard rt.press(2)
+    check rt.press(6).len == 0 and rt.option_of(syms) == "lead"  # recalled: remembered, not sent
+    # a program replacing this one live keeps the option, quietly
+    let kept = rt.keep()
+    var (rt2, syms2, _) = runtime_of(amp())
+    rt2.restore(kept)
+    check rt2.sent.len == 0 and rt2.option_of(syms2) == "lead"
+
+  test "steps that choose in a loop are cut off, the same on the runtime and the reference engine":
+    # a's chosen steps choose b, whose choose a: forever, but for the cap
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "state": [{"id": "x", "type": "enum", "values": ["a", "b"], "default": "a",
+                 "chosen": {"a": [{"op": "send", "midi": {"type": "cc", "cc": 1, "value": 1}},
+                                  {"op": "choose", "target": "x", "value": "b"}],
+                            "b": [{"op": "send", "midi": {"type": "cc", "cc": 2, "value": 2}},
+                                  {"op": "choose", "target": "x", "value": "a"}]}}],
+      "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "choose", "target": "x", "value": "a"}]}}]}
+    var (rt, syms, _) = runtime_of(tree)
+    let e = new_engine(tree)
+    rt.switch_event(0, EV_PRESS)
+    e.switch_event("s1", "press")
+    check rt.sent.len == MaxNesting                  # one message per level, then it stops
+    check rt.cut == 1 and e.cut == 1
+    var got: seq[string]
+    for m in rt.sent: got.add m.midi_str
+    check got == e.take_midi()
+    check rt.state_str(syms, 0) == val_str(e.state["x"])
+    # pressing again works the same: the count starts over each event
+    rt.sent.set_len(0)
+    rt.switch_event(0, EV_PRESS)
+    check rt.sent.len == MaxNesting and rt.cut == 2
+
+  test "steps that fan out are cut off after MaxChained in one event":
+    # each level chooses itself twice: 2^depth runs, capped
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "state": [{"id": "x", "type": "enum", "values": ["a"], "default": "a",
+                 "chosen": {"a": [{"op": "send", "midi": {"type": "cc", "cc": 1, "value": 1}},
+                                  {"op": "choose", "target": "x", "value": "a"},
+                                  {"op": "choose", "target": "x", "value": "a"}]}}],
+      "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "choose", "target": "x", "value": "a"}]}}]}
+    var (rt, _, _) = runtime_of(tree)
+    let e = new_engine(tree)
+    rt.switch_event(0, EV_PRESS)
+    e.switch_event("s1", "press")
+    check rt.sent.len == min(MaxChained, (1 shl MaxNesting) - 1)
+    check e.take_midi().len == rt.sent.len and rt.cut > 0 and e.cut == rt.cut
+
+  test "a chosen table that points nowhere fails verification":
+    let tree = %*{"icapn_dsl": "0.2", "device": {"default_channel": 1},
+      "state": [{"id": "x", "type": "enum", "values": ["a", "b"], "default": "a",
+                 "chosen": {"b": [{"op": "send", "midi": {"type": "cc", "cc": 2, "value": 2}}]}}],
+      "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "choose", "target": "x", "by": 1}]}}]}
+    var (bytes, _) = compile(tree)
+    let prog = load(bytes)
+    check prog.verify == "" and prog.chosen_count == 1
+    let t = prog.chosen_table(0)
+    check prog.w(t) == -1 and prog.w(t + 1) >= 0
+    bytes[2 * (t + 1)] = 0xFF; bytes[2 * (t + 1) + 1] = 0x7F       # past the code
+    check load(bytes).verify == "chosen code"
+
+suite "When chosen steps, and a toggle's own steps":
+  proc runtime_of(doc: JsonNode): (Runtime, Symbols) =
+    let (bytes, syms) = compile(lower(doc))
+    var buf = bytes
+    var rt = Runtime.init(load(buf))
+    check rt.prog.verify == ""
+    (rt, syms)
+
+  proc press(rt: var Runtime, i: int): seq[string] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    for m in rt.sent: result.add m.midi_str
+    rt.sent.set_len(0)
+
+  proc rig(): JsonNode =
+    %*{"icapn": 1, "gear": {
+         "fx": {"channel": 1, "follows": true, "toggles": [
+           {"id": "phaser", "name": "Phaser", "cc": 10}, {"id": "octave", "name": "Octave", "cc": 11},
+           {"id": "muff", "name": "Muff", "cc": 12, "send_on": [{"pc": 5}],
+            "do_on": [{"op": "turn", "gear": "fx", "part": "ts", "on": false}],
+            "do_off": [{"op": "knob", "gear": "fx", "part": "mix", "value": 3}]},
+           {"id": "ts", "name": "TS", "cc": 13}],
+           "knobs": [{"id": "mix", "cc": 20}]},
+         "amp": {"channel": 2, "follows": true, "lists": [{"id": "option", "send": "pc", "options": [
+           {"id": "clean", "value": 0, "do": [{"op": "turn", "gear": "fx", "part": "phaser", "on": false}]},
+           {"id": "lead", "value": 1, "do": [{"op": "turn", "gear": "fx", "part": "phaser", "on": true},
+                                             {"op": "knob", "gear": "fx", "part": "mix", "value": 80}]}]}]},
+         "pedal": {"lists": [{"id": "colr", "name": "Colour", "options": [
+           {"id": "clear"}, {"id": "blue", "do": [{"op": "turn", "gear": "fx", "part": "octave", "on": true}]}]}],
+                   "toggles": [{"id": "armed", "do_on": [{"op": "turn", "gear": "fx", "part": "octave", "on": false}]}]}},
+       "groups": {"solo": {"sets": {"amp": {"option": "lead"}, "pedal": {"colr": "blue"}}}},
+       "pages": [{"id": "main"}, {"id": "fx", "do": [{"op": "turn", "gear": "fx", "part": "ts", "on": true}]}],
+       "controls": [
+         {"kind": "switch", "index": 1, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}]}},
+         {"kind": "switch", "index": 2, "on": {"press": [{"op": "apply", "group": "solo"}]}},
+         {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "fx", "part": "muff"}]}},
+         {"kind": "switch", "index": 4, "on": {"press": [{"op": "turn", "gear": "pedal", "part": "armed", "on": true}]}},
+         {"kind": "switch", "index": 5, "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]}},
+         {"kind": "switch", "index": 6, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead", "send": false}]}},
+         {"kind": "encoder", "turn": "page"}]}
+
+  test "an option's steps run after its messages, when a step or a group chooses it, again and again":
+    var (rt, _) = runtime_of(rig())
+    check rt.press(1) == @["pc ch2 prog1", "cc ch1 cc10 127", "cc ch1 cc20 80"]
+    check rt.press(1) == @["pc ch2 prog1", "cc ch1 cc10 127", "cc ch1 cc20 80"]
+    check rt.press(2) == @["pc ch2 prog1", "cc ch1 cc10 127", "cc ch1 cc20 80", "cc ch1 cc11 127"]  # the Pedal's list too
+
+  test "nothing runs when it's only remembered: the gear's report, send false, the start":
+    var (rt, syms) = runtime_of(rig())
+    rt.power_on()
+    check rt.sent.len == 0
+    rt.inbound(IE_PC, 2, 1, 0)
+    check rt.sent.len == 0 and rt.state_str(syms, syms.states.find("amp.option")) == "lead"
+    check rt.press(6).len == 0
+
+  test "a toggle's own steps run after its messages, however it's turned":
+    var (rt, _) = runtime_of(rig())
+    check rt.press(3) == @["cc ch1 cc12 127", "pc ch1 prog5", "cc ch1 cc13 0"]
+    check rt.press(3) == @["cc ch1 cc12 0", "cc ch1 cc20 3"]
+    check rt.press(4) == @["cc ch1 cc11 0"]                 # the Pedal's yes or no
+    rt.inbound(IE_CC, 1, 12, 127)                           # reported: remembered only
+    check rt.sent.len == 0
+
+  test "going to a page runs its steps: a step, the encoder, the editor's tab":
+    var (rt, _) = runtime_of(rig())
+    check rt.press(5) == @["cc ch1 cc13 127"]
+    check rt.press(5).len == 0                              # back to main: nothing
+    rt.encoder_event(rt.control_at(CK_ENCODER, 0), EV_ROTATE, 1)
+    check rt.sent.len == 1
+    rt.sent.set_len(0)
+    check rt.set_page(1) and rt.sent.len == 0               # already there: nothing
+    check rt.set_page(0) and rt.set_page(1) and rt.sent.len == 1
+
+  test "steps that choose in a loop are refused, saying where":
+    var d = rig()
+    d["gear"]["pedal"]["lists"][0]["options"][1]["do"].add %*{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}
+    d["gear"]["amp"]["lists"][0]["options"][1]["do"].add %*{"op": "apply", "group": "solo"}
+    try:
+      discard lower(d)
+      check false
+    except LowerError as e:
+      check "a loop" in e.msg and "lead" in e.msg
+    # a toggle turning itself on again
+    d = rig()
+    d["gear"]["fx"]["toggles"][0]["do_on"] = %*[{"op": "if", "cond": true, "then": [{"op": "toggle", "gear": "fx", "part": "phaser"}]}]
+    expect LowerError: discard lower(d)
+    # steps after a delay aren't a loop: they run later, on their own
+    d = rig()
+    d["timers"] = %*[{"id": "t", "ms": 100, "do": [{"op": "turn", "gear": "fx", "part": "phaser", "on": true}]}]
+    d["gear"]["fx"]["toggles"][0]["do_on"] = %*[{"op": "start", "timer": "t"}]
+    discard lower(d)
+
+suite "switch states":
+  proc runtime_of(doc: JsonNode): (Runtime, Symbols) =
+    let (bytes, syms) = compile(lower(doc))
+    var buf = bytes
+    var rt = Runtime.init(load(buf))
+    check rt.prog.verify == ""
+    (rt, syms)
+
+  proc press(rt: var Runtime, i: int): seq[string] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    for m in rt.sent: result.add m.midi_str
+    rt.sent.set_len(0)
+
+  proc state(rt: Runtime, syms: Symbols, m: string): string =
+    rt.state_str(syms, syms.states.find(m))
+
+  test "the owner's: switch 5 picks a group, switch 10 applies it and clears whichever 5 names":
+    let d = %*{"icapn": 1, "gear": {"fx": {"channel": 1, "toggles": [
+        {"id": "rotary", "name": "Rotary", "cc": 22}, {"id": "shimmer", "name": "Shimmer", "cc": 23}]}},
+      "groups": {"orange": {"sets": {"fx": {"rotary": true}}}, "blue": {"sets": {"fx": {"shimmer": true}}}},
+      "controls": [
+        {"kind": "switch", "index": 5, "label": "COLR",
+         "states": [{"id": "clear", "name": "Clear"}, {"id": "orange", "name": "Orange", "colour": 2, "group": "orange"},
+                    {"id": "blue", "name": "Blue", "colour": 3, "group": "blue"}],
+         "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw5"}]}},
+        {"kind": "switch", "index": 10,
+         "states": [{"id": "off", "name": "Off", "do": [{"op": "clear", "group": {"option": "pedal", "part": "sw5"}}]},
+                    {"id": "on", "name": "On", "colour": 1,
+                     "do": [{"op": "apply", "group": {"option": "pedal", "part": "sw5"}}]}],
+         "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw10"}]}}]}
+    var (rt, syms) = runtime_of(d)
+    check rt.led(rt.control_at(CK_SWITCH, 5)).color == 0
+    check rt.press(5).len == 0 and rt.state(syms, "pedal.sw5") == "orange"
+    check rt.led(rt.control_at(CK_SWITCH, 5)).color != 0
+    check rt.press(10) == @["cc ch1 cc22 127"]                   # on: Orange's group
+    check rt.press(5).len == 0 and rt.state(syms, "pedal.sw5") == "blue"   # nothing changes
+    check rt.state(syms, "pedal.sw10") == "on"
+    check rt.press(10) == @["cc ch1 cc23 0"]                     # off: clears Blue's
+    check rt.press(5).len == 0                                   # clear: names none
+    check rt.press(10).len == 0 and rt.press(10).len == 0        # nothing to apply or clear
+
+  test "two states turning a toggle off and on follow it, however it's turned":
+    let d = %*{"icapn": 1, "gear": {"drive": {"channel": 2, "follows": true, "toggles": [{"id": "on", "cc": 20}]}},
+      "groups": {"loud": {"sets": {"drive": {"on": true}}}},
+      "controls": [
+        {"kind": "switch", "index": 3,
+         "states": [{"id": "off", "name": "Off", "colour": 5, "dim": true, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": false}]},
+                    {"id": "on", "name": "On", "colour": 5, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": true}]}],
+         "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw3"}]}},
+        {"kind": "switch", "index": 4, "on": {"press": [{"op": "apply", "group": "loud"}]}}]}
+    var (rt, syms) = runtime_of(d)
+    check rt.press(3) == @["cc ch2 cc20 127"] and rt.state(syms, "pedal.sw3") == "on"
+    check rt.press(3) == @["cc ch2 cc20 0"] and rt.state(syms, "pedal.sw3") == "off"
+    let dim = rt.led(rt.control_at(CK_SWITCH, 3)).color
+    check rt.press(4) == @["cc ch2 cc20 127"] and rt.state(syms, "pedal.sw3") == "on"
+    check rt.led(rt.control_at(CK_SWITCH, 3)).color != dim
+    rt.inbound(IE_CC, 2, 20, 0)                                  # the drive reports itself off
+    check rt.sent.len == 0 and rt.state(syms, "pedal.sw3") == "off"
+    check rt.press(3) == @["cc ch2 cc20 127"]                    # so the next press turns it on
+
+  test "a state's steps run when anything chooses it; momentary is two states, back when let go":
+    let d = %*{"icapn": 1, "gear": {"fx": {"channel": 1, "toggles": [{"id": "a", "cc": 1}, {"id": "b", "cc": 2}]}},
+      "controls": [
+        {"kind": "switch", "index": 1,
+         "states": [{"id": "up", "name": "Up", "do": [{"op": "turn", "gear": "fx", "part": "a", "on": false}]},
+                    {"id": "down", "name": "Down", "do": [{"op": "turn", "gear": "fx", "part": "a", "on": true},
+                                                          {"op": "turn", "gear": "fx", "part": "b", "on": true}]}],
+         "on": {"press": [{"op": "pick", "gear": "pedal", "part": "sw1", "option": "down"}],
+                "release": [{"op": "pick", "gear": "pedal", "part": "sw1", "option": "up"}]}},
+        {"kind": "switch", "index": 2, "on": {"press": [{"op": "pick", "gear": "pedal", "part": "sw1", "option": "down"}]}}]}
+    var (rt, _) = runtime_of(d)
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.sent.map_it(it.midi_str) == @["cc ch1 cc1 127", "cc ch1 cc2 127"]
+    rt.sent.set_len 0
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_RELEASE)
+    check rt.sent.map_it(it.midi_str) == @["cc ch1 cc1 0"]
+    rt.sent.set_len 0
+    check rt.press(2) == @["cc ch1 cc1 127", "cc ch1 cc2 127"]   # another switch choosing it
+
+  test "states are checked: ids, a group that's there, the Pedal's own ids":
+    var d = %*{"icapn": 1, "controls": [{"kind": "switch", "index": 1,
+      "states": [{"id": "a"}, {"id": "a"}], "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}}]}
+    expect LowerError: discard lower(d)
+    d["controls"][0]["states"].elems[1] = %*{"id": "b", "group": "none"}
+    expect LowerError: discard lower(d)
+    d["controls"][0]["states"].elems[1] = %*{"id": "b"}
+    discard lower(d)
+    d["gear"] = %*{"pedal": {"toggles": [{"id": "sw2"}]}}
+    expect LowerError: discard lower(d)

@@ -79,6 +79,10 @@ type
     sent*: seq[OutMsg]
     dirty*: bool                ## something an LED reads may have changed
     faults*: int                ## handlers stopped by a stack fault
+    depth: int                  ## nested steps running now (`nested`)
+    chained: int                ## nested steps run in this event
+    cut*: int                   ## nested steps skipped: past `MaxNesting` deep or
+                                ## `MaxChained` in one event (a loop)
 
 proc init*(_: type Runtime, prog: Program): Runtime =
   ## A fresh runtime with every state at its default. `prog` must have passed
@@ -241,6 +245,28 @@ proc set_value(self: var Runtime, s, v: int) =
 
 proc run(self: var Runtime, entry: int): int
 
+proc nested(self: var Runtime, code: int) =
+  ## Steps that steps run (an option's chosen steps, a toggle's on / off
+  ## code): at most `MaxNesting` deep and `MaxChained` in one event, so a
+  ## loop stops (the rest of that chain is skipped) instead of running away.
+  if code < 0: return
+  if self.depth >= MaxNesting or self.chained >= MaxChained:
+    inc self.cut
+    return
+  inc self.depth
+  inc self.chained
+  discard self.run(code)
+  dec self.depth
+
+proc choose(self: var Runtime, s, v: int) =
+  ## State s to value v, then v's chosen steps, even if it was already v (as
+  ## applying a group sends everything again). A value s doesn't have is
+  ## ignored, steps and all.
+  let p = self.prog
+  if p.state_type(s) == ST_ENUM and (v < 0 or v > p.state_max(s)): return
+  self.set_value(s, v)
+  self.nested(p.chosen_code(s, v))
+
 proc send_effect(self: var Runtime, b: int, on: bool) =
   ## Turn a binding's gear on or off: its message (if it has one), its
   ## memory, then its own messages (`send_on` / `send_off`), however it's
@@ -254,8 +280,7 @@ proc send_effect(self: var Runtime, b: int, on: bool) =
   of MK_NONE: discard
   let s = p.bind_state(b)
   if s >= 0: self.set_value(s, ord(on))
-  let code = if on: p.bind_on_code(b) else: p.bind_off_code(b)
-  if code >= 0: discard self.run(code)
+  self.nested(if on: p.bind_on_code(b) else: p.bind_off_code(b))
 
 proc apply_scene(self: var Runtime, sc: int, touch_amp: bool)
 
@@ -448,6 +473,10 @@ proc run(self: var Runtime, entry: int): int =
     of OP_CYCLE:
       self.set_value(a, (int(self.values[a]) + 1) mod (p.state_max(a) + 1))
     of OP_SELECT: self.select_group(a, self.pop())
+    of OP_CHOOSE: self.choose(a, self.pop())
+    of OP_CHOOSE_STEP:
+      let n = p.state_max(a) + 1
+      if n > 0: self.choose(a, (((int(self.values[a]) + p.code(pc + 2)) mod n) + n) mod n)
     of OP_SEND_CC: self.emit(MK_CC, a, p.code(pc + 2), self.pop())
     of OP_SEND_PC:
       self.emit(MK_PC, a, p.code(pc + 2), 0, p.code(pc + 3), p.code(pc + 4))
@@ -482,6 +511,7 @@ proc run(self: var Runtime, entry: int): int =
   self.sp = base_sp
 
 proc handler(self: var Runtime, code: int) =
+  self.chained = 0
   self.scratch.set_len(0)
   discard self.run(code)
   self.scratch.set_len(0)
@@ -804,23 +834,29 @@ proc page_name*(self: Runtime, i: int): string =
 
 proc step_page*(self: var Runtime, dir: int): bool =
   ## The next (dir > 0) or previous page, stopping at the ends (the encoder's
-  ## "page" use). True if the page changed.
+  ## "page" use), and what going to it does. True if the page changed.
   let s = self.prog.page_state
   if s < 0 or dir == 0: return false
   let v = (int(self.values[s]) + (if dir > 0: 1 else: -1)).clamp(0, self.prog.page_count - 1)
   if v == int(self.values[s]): return false
   self.values[s] = int32(v)
   self.dirty = true
+  self.chained = 0
+  self.nested(self.prog.chosen_code(s, v))     # what going to the page does
   true
 
 proc set_page*(self: var Runtime, k: int): bool =
-  ## Straight to page `k` (0-based): the editor's page tabs (SysEx PAGE).
-  ## False if there's no such page; true if it's there (moved or already on it).
+  ## Straight to page `k` (0-based): the editor's page tabs (SysEx PAGE),
+  ## and what going to it does (nothing when it's already there). False if
+  ## there's no such page; true if it's there (moved or already on it).
   let s = self.prog.page_state
   if s < 0 or k < 0 or k >= self.prog.page_count: return false
   if int(self.values[s]) != k:
     self.values[s] = int32(k)
     self.dirty = true
+    self.chained = 0
+    self.scratch.set_len(0)
+    self.nested(self.prog.chosen_code(s, k))   # what going to the page does
   true
 
 proc apply_group*(self: var Runtime, id: string): bool =
@@ -843,6 +879,7 @@ proc toggle_memory*(self: var Runtime, id: string): bool =
       if p.state_type(s) != ST_BOOL: return false
       let on = self.values[s] == 0
       let b = p.state_mirror(s)
+      self.chained = 0
       if b >= 0: self.send_effect(b, on)
       else: self.set_value(s, ord(on))
       return true

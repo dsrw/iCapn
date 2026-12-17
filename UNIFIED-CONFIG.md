@@ -41,15 +41,24 @@ the gear again, or makes it.
                 "send_on": [{ "pc": 4 }] }],       "on_value": 100,
   "follows": true } },                             "on_messages": [{ "type": "pc", "channel": 2, "data1": 4 }],
 { "kind": "switch", "index": 1, "label": "DRV",    "feedback_mode": "midi",
-  "on": { "press": [{ "op": "toggle", "gear": "drive", "part": "on" }] },   "color": 4, "unlit_level": 0 }
-  "light": { "when": { "on": "drive", "part": "on" }, "colour": 4, "unlit": "off" } }
+  "states": [                                        "color": 4, "unlit_level": 0 }
+    { "id": "off", "name": "Off",
+      "do": [{ "op": "turn", "gear": "drive", "part": "on", "on": false }] },
+    { "id": "on", "name": "On", "colour": 4,
+      "do": [{ "op": "turn", "gear": "drive", "part": "on", "on": true }] } ],
+  "on": { "press": [{ "op": "next", "gear": "pedal", "part": "sw1" }] } }
 ```
 
 A switch's record has one `color` (a palette number), lit at `lit_level`%
 (100 when left out) and unlit as `unlit_color` (0 or left out: `color`) at
 `unlit_level`% (-1 or left out: the rig's, `system.json`'s `unlit_level`,
-the document's `display.unlit`; 0: dark). The light's `level` and `unlit`
-say the same (SCHEMA-V1.md).
+the document's `display.unlit`; 0: dark). The two states say the same: the
+second's `colour` and `level` lit, the first's unlit (`dim`: the rig's; no
+colour: dark). The editor's toggle and momentary switches are these two
+states (a press stepping through them; momentary, pressed into the second and
+let go into the first), and `merge` writes every standard switch, the push
+and an expression switch so. The older form (a press toggling the gear, a
+light following it) still splits as standard.
 
 **Advanced control:** today's DSL control, with `id`, `on` handlers, and the
 reactive `color` / `label` / `blink` expressions.
@@ -142,6 +151,15 @@ config and program load, and never on an upload. Start steps that only send
 messages (`trigger`s of actions with no `release`) are system.json's
 `boot_message` instead, which the pedal's System menu edits; `merge` reads it
 back as those steps, on the channel's gear (`midi<n>`).
+
+Format 12 stores what choosing each option of a list does once (header slot
+3, the chosen block: a table of code offsets per enum memory), run by a
+"choose" write (`OP_CHOOSE`, `OP_CHOOSE_STEP`) wherever the option is chosen,
+instead of a copy at every step and group that picks it; quiet writes (the
+gear reporting itself, power-on, a snapshot) run none of it. Steps that run
+steps (chosen steps, a binding's on/off code) nest at most 8 deep and 256
+times in one event. Older firmware refuses a format 12 program ("unsupported
+version"), and the editor offers it the update (PEDAL-CONNECT.md).
 
 Which controls the program drives is already in its controls table. At load
 the pedal compares the hash with section 4, and checks that the program has a

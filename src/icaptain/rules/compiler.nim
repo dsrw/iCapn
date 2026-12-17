@@ -9,7 +9,7 @@
 ## the reference engine would only get right by comparing text (an enum
 ## against a different enum, say) is a compile error instead.
 
-import std/[json, tables, strutils]
+import std/[json, tables, strutils, sequtils]
 import ./program
 from ../models/palette import pack_look
 
@@ -36,9 +36,14 @@ type
     ## Who uses what, for the pedal's prompts: per control, the states its
     ## code reads or sets, the states it sets, the other controls it reads
     ## (bit per control) and the standard switches it reaches (bit per switch).
+    ## Steps that steps run (a state's chosen steps, a binding's on / off
+    ## code) are owners of their own after the controls (`hook_of_state`,
+    ## `hook_of_binding`), and count for every control that runs them (`runs`).
     owner: int                    ## the control being compiled, -1: none
     reads, writes: seq[seq[int]]
     ctls, uses: seq[int]
+    runs: seq[seq[int]]           ## the hook owners each owner's code runs
+    nctl, nstates: int
 
   Compiler = object
     tree: JsonNode
@@ -114,6 +119,14 @@ proc wrote(c: Compiler, s: int) =
   if s >= 0 and t.owner >= 0:
     if s notin t.writes[t.owner]: t.writes[t.owner].add s
     if s notin t.reads[t.owner]: t.reads[t.owner].add s
+
+proc hook_of_state(t: Track, s: int): int = t.nctl + s
+proc hook_of_binding(t: Track, b: int): int = t.nctl + t.nstates + b
+
+proc runs_hook(c: Compiler, h: int) =
+  ## The code being compiled runs hook owner h's steps.
+  let t = c.track
+  if t.owner >= 0 and h notin t.runs[t.owner]: t.runs[t.owner].add h
 
 proc binding_state(c: Compiler, b: int): int =
   let id = c.syms.bindings[b]
@@ -500,6 +513,19 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
         if eff.get_str in c.binding_ix: c.wrote(c.binding_state(c.binding_ix[eff.get_str]))
     c.into_enum(a["value"], s, at)
     c.emit_op(OP_SELECT, g)
+  of "choose":
+    # an enum state's value, then that value's chosen steps (even if it was
+    # already so): {"value": v}, or {"by": n} for the neighbour n on, wrapping
+    let s = c.state_of(a["target"].get_str, at)
+    if c.state_ty(s).kind != T_ENUM: fail(at & ": choose needs an enum")
+    c.wrote(s)
+    c.runs_hook(c.track.hook_of_state(s))
+    if a.has_key("by"):
+      if a["by"].kind != JInt: fail(at & ": choose's `by` is a number")
+      c.emit_op(OP_CHOOSE_STEP, s, a["by"].get_int)
+    else:
+      c.into_enum(a["value"], s, at)
+      c.emit_op(OP_CHOOSE, s)
   of "send":
     if a{"ref"} != nil:
       # A thing's action: an effect's built-in "on" / "off", or a named one.
@@ -511,6 +537,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
         c.push_int(ord(act == "on"))
         c.emit_op(OP_EFFECT, c.binding_ix[id])
         c.wrote(c.binding_state(c.binding_ix[id]))
+        c.runs_hook(c.track.hook_of_binding(c.binding_ix[id]))
         return
       var m: JsonNode = nil
       for x in b{"actions"}.get_elems:
@@ -540,6 +567,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     discard c.cexpr(a["on"], ty(T_BOOL), at)
     c.emit_op(OP_EFFECT, c.binding_ix[id])
     c.wrote(c.binding_state(c.binding_ix[id]))
+    c.runs_hook(c.track.hook_of_binding(c.binding_ix[id]))
   of "apply_scene":
     for s in c.scene_states: c.wrote(s)
     c.scene_expr(a["scene"], at)
@@ -614,7 +642,10 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     else: c.push_int(0)
     for x in c.tree["snapshots"][c.snap_ix[id]]["states"]:
       let s = c.state_of(x.get_str, at)
-      if op == "recall": c.wrote(s)
+      if op == "recall":
+        c.wrote(s)
+        for b in 0 ..< c.syms.bindings.len:
+          if c.binding_state(b) == s: c.runs_hook(c.track.hook_of_binding(b))
     c.emit_op(if op == "store": OP_STORE else: OP_RECALL, c.snap_ix[id])
   of "set_switch":
     let i = c.bridged(a["switch"], at)
@@ -729,10 +760,14 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       if k in 1 .. 255: c.advanced_switches.incl k
   if c.syms.controls.len > MaxControls: fail("more than " & $MaxControls & " controls")
   let nctl = c.syms.controls.len
-  c.track.reads = new_seq[seq[int]](nctl)
-  c.track.writes = new_seq[seq[int]](nctl)
-  c.track.ctls = new_seq[int](nctl)
-  c.track.uses = new_seq[int](nctl)
+  let owners = nctl + c.state_decl.len + c.syms.bindings.len   # controls, then hooks
+  c.track.nctl = nctl
+  c.track.nstates = c.state_decl.len
+  c.track.reads = new_seq[seq[int]](owners)
+  c.track.writes = new_seq[seq[int]](owners)
+  c.track.ctls = new_seq[int](owners)
+  c.track.uses = new_seq[int](owners)
+  c.track.runs = new_seq[seq[int]](owners)
   for t in tree{"timers"}.get_elems: c.add_timer(t["id"].get_str)
   c.collect_timers(tree)
 
@@ -759,6 +794,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   var lists: seq[int]
   var state_recs, binding_recs, group_recs, scene_recs, snap_recs: seq[int]
   var control_recs, inbound_recs, param_recs: seq[int]
+  var chosen_recs: seq[int]          ## (state, table) pairs: each enum's chosen steps
 
   for s, d in c.state_decl:
     let st = c.syms.state_types[s]
@@ -777,6 +813,20 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     for id, b in bindings.pairs:
       if mirror < 0 and b{"state"}.get_str("") == c.syms.states[s]:
         mirror = c.binding_ix[id]
+    # what choosing each value runs (`chosen`: {value: steps}), however it's chosen
+    let ch = d{"chosen"}
+    if ch != nil and ch.len > 0:
+      if st != ST_ENUM: fail("state '" & c.syms.states[s] & "': only an enum has chosen steps")
+      var table: seq[int]
+      c.track.owner = c.track.hook_of_state(s)
+      for v in d["values"]:
+        table.add c.chandler(ch{v.get_str}, "state/" & c.syms.states[s] & "/chosen/" & v.get_str)
+      for k, _ in ch.pairs:
+        if c.enum_index(s, k) < 0: fail("state '" & c.syms.states[s] & "': chosen '" & k & "' isn't one of its values")
+      c.track.owner = -1
+      if table.any_it(it >= 0):
+        chosen_recs.add [s, lists.len]
+        lists.add table
     state_recs.add [ord(st), lo, hi, def, ord(d{"persist"}.get_bool(false)),
                     c.enum_names[s], mirror, c.intern(c.syms.states[s])]
 
@@ -787,8 +837,10 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
     var st = -1
     if b{"state"} != nil: st = c.state_of(b["state"].get_str, "bindings/" & id)
     # Its own messages, run after it turns on or off, however it's turned.
+    c.track.owner = c.track.hook_of_binding(c.binding_ix[id])
     let on_code = c.chandler(b{"send_on"}, "bindings/" & id & "/send_on")
     let off_code = c.chandler(b{"send_off"}, "bindings/" & id & "/send_off")
+    c.track.owner = -1
     binding_recs.add [r[0], r[1], r[2], r[3], r[4], b{"on_value"}.get_int(127),
                       b{"off_value"}.get_int(0), st, on_code, off_code]
 
@@ -1029,6 +1081,22 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       status_recs.add [k["channel"].get_int.clamp(1, 16), k["cc"].get_int.clamp(0, 127),
                        c.intern(k{"name"}.get_str)]
   c.flush_pending()
+  # A control does what the steps its own steps run do (chosen steps, a
+  # binding's code), and what those run in turn.
+  for x in 0 ..< nctl:
+    var todo = c.track.runs[x]
+    var seen: seq[int]
+    while todo.len > 0:
+      let h = todo.pop
+      if h in seen: continue
+      seen.add h
+      for s in c.track.reads[h]:
+        if s notin c.track.reads[x]: c.track.reads[x].add s
+      for s in c.track.writes[h]:
+        if s notin c.track.writes[x]: c.track.writes[x].add s
+      c.track.ctls[x] = c.track.ctls[x] or c.track.ctls[h]
+      c.track.uses[x] = c.track.uses[x] or c.track.uses[h]
+      for h2 in c.track.runs[h]: todo.add h2
   # Who depends on whom: a control depends on another whose states it reads
   # or sets, or that it reads directly (its "Make standard" prompt names them).
   for x in 0 ..< nctl:
@@ -1062,6 +1130,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   let lists_off = place(lists)
   let status_off = if status_recs.len > 0: place(status_recs) else: 0
   let applies_off = if apply_recs.len > 0: place(apply_recs) else: 0
+  let chosen_off = if chosen_recs.len > 0: place(@[chosen_recs.len div 2] & chosen_recs) else: 0
   let code_off = place(c.code)
   let strings_off = off
   # list indices -> word offsets
@@ -1073,12 +1142,15 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
       if scene_recs[sc * SceneWords + f] >= 0: scene_recs[sc * SceneWords + f] += lists_off
   for sn in 0 ..< snap_recs.len div SnapshotWords:
     snap_recs[sn * SnapshotWords] += lists_off
+  for k in 0 ..< chosen_recs.len div 2: chosen_recs[2 * k + 1] += lists_off
 
   var words = new_seq[int](HeaderWords)
   words.add state_recs; words.add binding_recs; words.add group_recs
   words.add scene_recs; words.add snap_recs; words.add control_recs
   words.add inbound_recs; words.add param_recs
-  words.add lists; words.add status_recs; words.add apply_recs; words.add c.code
+  words.add lists; words.add status_recs; words.add apply_recs
+  if chosen_recs.len > 0: words.add chosen_recs.len div 2; words.add chosen_recs
+  words.add c.code
   words.add c.strings.len
   for s in c.strings:
     words.add s.len
@@ -1092,7 +1164,7 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
   words[H_MAGIC] = Magic
   words[H_VERSION] = FormatVersion
   words[H_WORDS] = words.len
-  words[H_CHANNEL] = 1                     # unused: channels are settled when compiling
+  words[H_CHOSEN] = chosen_off
   words[H_STATES] = c.state_decl.len; words[H_STATES_OFF] = states_off
   words[H_BINDINGS] = c.syms.bindings.len; words[H_BINDINGS_OFF] = bindings_off
   words[H_GROUPS] = c.group_decl.len; words[H_GROUPS_OFF] = groups_off

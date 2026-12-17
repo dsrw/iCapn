@@ -13,7 +13,7 @@
 ## Shared by the lowering (v1.nim), split / merge (document.nim) and the
 ## editor (std/json only, so it builds for the browser too).
 
-import std/[json, tables]
+import std/[json, tables, strutils]
 
 const
   Toggles* = "toggles"
@@ -56,6 +56,9 @@ proc is_builtin*(p: JsonNode): bool = p != nil and p{"builtin"}.get_bool(false)
   ## One of the Pedal's built-in parts (only in `pedal_gear`'s, never stored).
 
 proc is_read_only*(p: JsonNode): bool = p != nil and p{"read_only"}.get_bool(false)
+
+proc is_states*(p: JsonNode): bool = p != nil and p{"control"}.get_bool(false)
+  ## A control's states, as the Pedal's list (only in `pedal_gear`'s).
   ## A built-in part nothing sets: the battery, power.
 
 proc is_builtin_part*(gid, pid: string): bool = gid == PedalId and pid in BuiltinParts
@@ -69,14 +72,77 @@ proc page_options*(doc: JsonNode): JsonNode =
     if p.kind == JObject and p{"id"} != nil:
       var o = %*{"id": p["id"]}
       if p{"name"} != nil: o["name"] = p["name"]
+      if p{"do"} != nil: o["do"] = p["do"]          # what going to it does (the same node)
       result.add o
+
+proc states_list_id*(c: JsonNode): string =
+  ## The Pedal's list a control's `states` are: `sw5`, `exp1`, `push` (the
+  ## encoder's); one per page for a control on a page of its own: `sw5_fx`.
+  result = case c{"kind"}.get_str
+    of "switch": "sw" & $c{"index"}.get_int(0)
+    of "expression": "exp" & $c{"index"}.get_int(0)
+    else: "push"
+  if c{"page"} != nil and c["page"].kind == JString: result &= "_" & c["page"].get_str
+
+proc is_states_id*(id: string): bool =
+  ## An id a control's states list could have (none of the owner's own may).
+  var head = id
+  let u = id.find('_')
+  if u >= 0: head = id[0 ..< u]
+  if head == "push": return true
+  for pre in ["sw", "exp"]:
+    if head.len > pre.len and head[0 ..< pre.len] == pre:
+      var digits = true
+      for ch in head[pre.len .. ^1]:
+        if ch notin {'0'..'9'}: digits = false
+      if digits: return true
+  false
+
+proc has_states*(c: JsonNode): bool = c{"states"}.get_elems.len > 0
+  ## A control with states: a list on the Pedal its press steps through.
+
+proc states_list_name*(doc, c: JsonNode): string =
+  ## What a control's states list is called: its label, else "Switch 5"
+  ## ("Exp 1", "Encoder push"), on a page of its own "Switch 5 on FX".
+  let lab = c{"label"}
+  if lab != nil and lab.kind == JString and lab.get_str != "": return lab.get_str
+  result = case c{"kind"}.get_str
+    of "switch": "Switch " & $c{"index"}.get_int(0)
+    of "expression": "Exp " & $c{"index"}.get_int(0)
+    else: "Encoder push"
+  let pg = c{"page"}.get_str("")
+  if pg != "":
+    var name = pg
+    for p in doc{"pages"}.get_elems:
+      if p{"id"}.get_str == pg: name = p{"name"}.get_str(pg)
+    result &= " on " & name
+
+proc toggle_form*(c: JsonNode): tuple[gear, part: string] =
+  ## A control whose two states turn one toggle off and on (in that order,
+  ## and nothing else): the old toggle switch. Its states follow the toggle
+  ## ("", "" for any other).
+  let st = c{"states"}.get_elems
+  if st.len != 2: return
+  var gp: array[2, (string, string)]
+  for k, x in st:
+    let d = x{"do"}
+    if d == nil or d.kind != JArray or d.len != 1 or x{"group"} != nil: return
+    let a = d[0]
+    if a{"op"}.get_str != "turn" or a{"on"} == nil or a["on"].kind != JBool or
+       a["on"].get_bool != (k == 1) or a{"gear"}.get_str == "" or a{"part"}.get_str == "": return
+    for key, _ in a.pairs:
+      if key notin ["op", "gear", "part", "on"]: return
+    gp[k] = (a["gear"].get_str, a["part"].get_str)
+  if gp[0] != gp[1]: return
+  gp[0]
 
 proc pedal_gear*(doc: JsonNode): JsonNode =
   ## The Pedal as gear: its built-in parts first (marked `builtin`, and
   ## `read_only` the ones nothing sets; the page only with two pages or
   ## more), then the owner's own (the document's `gear.pedal`, the same
-  ## nodes). A fresh object each time: change the owner's parts through
-  ## `doc.gear.pedal`.
+  ## nodes), then each control's `states` as a list (marked `control`, its
+  ## options the same nodes). A fresh object each time: change the owner's
+  ## parts through `doc.gear.pedal`, a control's states on the control.
   let own = doc{"gear"}{PedalId}
   result = %*{"name": PedalName}
   var toggles = %*[{"id": PedalPower, "name": "On power", "builtin": true, "read_only": true},
@@ -90,6 +156,10 @@ proc pedal_gear*(doc: JsonNode): JsonNode =
   for (kind, xs) in [(Toggles, toggles), (Lists, lists), (Knobs, knobs)]:
     for p in own{kind}.get_elems: xs.add p
     result[kind] = xs
+  for c in doc{"controls"}.get_elems:
+    if c.kind == JObject and c.has_states:
+      lists.add %*{"id": states_list_id(c), "name": states_list_name(doc, c), "control": true,
+                   "options": c["states"]}
 
 proc parts*(g: JsonNode, kind: string): seq[JsonNode] =
   if g == nil or g.kind != JObject: return

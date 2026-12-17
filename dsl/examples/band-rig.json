@@ -189,7 +189,12 @@
       "index": 9,
       "page": "main",
       "label": "NEXT",
-      "on": {"press": [{"op": "cycle", "groups": ["verse", "bridge", "solo"]}]},
+      "states": [
+        {"id": "verse", "name": "Verse", "do": [{"op": "apply", "group": "verse"}]},
+        {"id": "bridge", "name": "Bridge", "do": [{"op": "apply", "group": "bridge"}]},
+        {"id": "solo", "name": "Solo", "do": [{"op": "apply", "group": "solo"}]}
+      ],
+      "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw9_main"}]},
       "light": {
         "when": {"or": [{"group": "verse"}, {"group": "bridge"}, {"group": "solo"}]},
         "colour": 3,

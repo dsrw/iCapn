@@ -93,6 +93,13 @@ The resolution of a device-DB lookup. Keeps *facts* (which CC) out of the logic 
 Any control may read/write any named state → this is how buttons share state (cross-reference).
 `persist:true` (optional) saves across power-cycle.
 
+An enum may have **chosen** steps, `"chosen": {value: [actions]}`: what choosing that value
+does (a v1 list's option: its messages, the toggles it turns on, its own steps), stored once.
+`choose` runs them, even when the value was already current; `set` (and a snapshot recalled,
+the default at power-on) only remembers. Steps that run steps of their own (chosen steps, a
+binding's `send_on` / `send_off`) nest at most 8 deep and 256 times in one event: past that,
+that chain is skipped (a loop stops instead of running away).
+
 ### 2.3 `groups[]` — radio / exactly-one-of
 ```jsonc
 { "id":"amp_select", "kind":"radio", "state":"amp", "min_active":1, "max_active":1,
@@ -235,6 +242,7 @@ stored recalls nothing. Up to 8 slots and 32 states per snapshot.
 | `toggle` | `{"op":"toggle","target":stateId}` | flip a bool |
 | `cycle` | `{"op":"cycle","target":enumStateId}` | advance enum to next value (wraps) |
 | `select` | `{"op":"select","group":groupId,"value":expr}` | set a radio group's active member |
+| `choose` | `{"op":"choose","target":enumStateId,"value":expr}`, or `"by": n` | set the enum (`by`: n values on, wrapping), then run that value's `chosen` steps, even if it was already so |
 | `send` | `{"op":"send","midi":midi}` or `{"op":"send","ref":bindingId,"action":actionId}` | emit a MIDI message, or a binding's action (`"on"` / `"off"` work as `effect`) |
 | `effect` | `{"op":"effect","ref":effectId,"on":expr}` | send `bindings[ref].bypass` with on/off |
 | `apply_scene` | `{"op":"apply_scene","scene":expr,"touch_amp":true}` | turn scene's effects on, others (scene-managed) off; set amp if `touch_amp` |

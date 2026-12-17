@@ -1,0 +1,224 @@
+{
+ "icapn": 1,
+ "name": "Switch states",
+ "gear": {
+  "fx": {
+   "name": "FX",
+   "channel": 1,
+   "toggles": [
+    {
+     "id": "rotary",
+     "name": "Rotary",
+     "cc": 22
+    },
+    {
+     "id": "shimmer",
+     "name": "Shimmer",
+     "cc": 23
+    }
+   ]
+  },
+  "drive": {
+   "name": "Drive",
+   "channel": 2,
+   "follows": true,
+   "toggles": [
+    {
+     "id": "on",
+     "cc": 20
+    }
+   ]
+  }
+ },
+ "groups": {
+  "orange": {
+   "name": "Orange",
+   "sets": {
+    "fx": {
+     "rotary": true
+    }
+   }
+  },
+  "blue": {
+   "name": "Blue",
+   "sets": {
+    "fx": {
+     "shimmer": true
+    }
+   }
+  }
+ },
+ "controls": [
+  {
+   "kind": "switch",
+   "index": 3,
+   "label": "DRV",
+   "states": [
+    {
+     "id": "off",
+     "name": "Off",
+     "colour": 5,
+     "dim": true,
+     "do": [
+      {
+       "op": "turn",
+       "gear": "drive",
+       "part": "on",
+       "on": false
+      }
+     ]
+    },
+    {
+     "id": "on",
+     "name": "On",
+     "colour": 5,
+     "do": [
+      {
+       "op": "turn",
+       "gear": "drive",
+       "part": "on",
+       "on": true
+      }
+     ]
+    }
+   ],
+   "on": {
+    "press": [
+     {
+      "op": "next",
+      "gear": "pedal",
+      "part": "sw3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 4,
+   "on": {
+    "press": [
+     {
+      "op": "turn",
+      "gear": "drive",
+      "part": "on",
+      "on": true
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 5,
+   "label": "COLR",
+   "states": [
+    {
+     "id": "clear",
+     "name": "Clear"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "colour": 2,
+     "group": "orange"
+    },
+    {
+     "id": "blue",
+     "name": "Blue",
+     "colour": 3,
+     "group": "blue"
+    }
+   ],
+   "on": {
+    "press": [
+     {
+      "op": "next",
+      "gear": "pedal",
+      "part": "sw5"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 10,
+   "states": [
+    {
+     "id": "off",
+     "name": "Off",
+     "do": [
+      {
+       "op": "clear",
+       "group": {
+        "option": "pedal",
+        "part": "sw5"
+       }
+      }
+     ]
+    },
+    {
+     "id": "on",
+     "name": "On",
+     "colour": 1,
+     "do": [
+      {
+       "op": "apply",
+       "group": {
+        "option": "pedal",
+        "part": "sw5"
+       }
+      }
+     ]
+    }
+   ],
+   "on": {
+    "press": [
+     {
+      "op": "next",
+      "gear": "pedal",
+      "part": "sw10"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "switch",
+   "index": 6,
+   "states": [
+    {
+     "id": "up",
+     "name": "Up"
+    },
+    {
+     "id": "down",
+     "name": "Down",
+     "do": [
+      {
+       "op": "turn",
+       "gear": "fx",
+       "part": "rotary",
+       "on": true
+      }
+     ]
+    }
+   ],
+   "on": {
+    "press": [
+     {
+      "op": "pick",
+      "gear": "pedal",
+      "part": "sw6",
+      "option": "down"
+     }
+    ],
+    "release": [
+     {
+      "op": "pick",
+      "gear": "pedal",
+      "part": "sw6",
+      "option": "up"
+     }
+    ]
+   }
+  }
+ ]
+}

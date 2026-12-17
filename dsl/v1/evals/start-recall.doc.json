@@ -13,15 +13,22 @@
       "toggles": [{"id": "on", "cc": 30, "send_on": [{"pc": 4}], "send_off": [{"pc": 5}]}]
     },
     "wah": {"name": "Wah", "channel": 7, "toggles": [{"id": "on", "cc": 40}]},
-    "amp": {
-      "name": "Amp",
-      "channel": 4,
+    "pedal": {
       "lists": [
         {
-          "id": "option",
+          "id": "amp",
+          "name": "Amp",
           "options": [
-            {"id": "a", "name": "A", "turns_on": {"gear": "chorus", "part": "on"}},
-            {"id": "b", "name": "B", "turns_on": {"gear": "wah", "part": "on"}}
+            {
+              "id": "a",
+              "name": "A",
+              "do": [{"op": "turn", "gear": "chorus", "part": "on", "on": true}, {"op": "turn", "gear": "wah", "part": "on", "on": false}]
+            },
+            {
+              "id": "b",
+              "name": "B",
+              "do": [{"op": "turn", "gear": "wah", "part": "on", "on": true}, {"op": "turn", "gear": "chorus", "part": "on", "on": false}]
+            }
           ]
         }
       ]
@@ -47,7 +54,7 @@
     {
       "kind": "switch",
       "index": 5,
-      "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "a"}]}
+      "on": {"press": [{"op": "pick", "gear": "pedal", "part": "amp", "option": "a"}]}
     },
     {
       "kind": "expression",

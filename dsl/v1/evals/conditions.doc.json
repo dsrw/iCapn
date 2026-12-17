@@ -2,12 +2,11 @@
   "icapn": 1,
   "name": "Conditions: a three-state switch picks which set of effects another switch toggles",
   "gear": {
-    "mode": {
-      "name": "Loop mode",
-      "channel": 1,
+    "pedal": {
       "lists": [
         {
-          "id": "option",
+          "id": "mode",
+          "name": "Loop mode",
           "options": [{"id": "off", "name": "Off"}, {"id": "orange", "name": "Orange"}, {"id": "blue", "name": "Blue"}]
         }
       ]
@@ -36,8 +35,8 @@
       "kind": "switch",
       "index": 5,
       "label": "LOOP",
-      "on": {"press": [{"op": "next", "gear": "mode", "part": "option"}]},
-      "light": {"by": {"option": "mode", "part": "option"}, "colours": {"off": "off", "orange": 2, "blue": 6}}
+      "on": {"press": [{"op": "next", "gear": "pedal", "part": "mode"}]},
+      "light": {"by": {"option": "pedal", "part": "mode"}, "colours": {"off": "off", "orange": 2, "blue": 6}}
     },
     {
       "kind": "switch",
@@ -47,7 +46,7 @@
         "press": [
           {
             "op": "match",
-            "value": {"option": "mode", "part": "option"},
+            "value": {"option": "pedal", "part": "mode"},
             "cases": {
               "orange": [
                 {
@@ -70,7 +69,7 @@
         ]
       },
       "light": {
-        "by": {"option": "mode", "part": "option"},
+        "by": {"option": "pedal", "part": "mode"},
         "colours": {
           "orange": {"when": {"group": "orange_on"}, "colour": 2},
           "blue": {"when": {"group": "blue_on"}, "colour": 6}

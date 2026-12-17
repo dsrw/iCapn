@@ -41,6 +41,10 @@
 ##                 index, by the page state's value), shown group count m,
 ##                 m x (name string, expr offset: true while the rig is in
 ##                 it), knob count k, k x (channel, cc, name string)
+##   chosen      what choosing a value runs (`H_CHOSEN`; 0: nothing anywhere):
+##                 count n, n x (enum state, table offset) -> the table: a code
+##                 offset (or -1) per value of the state. `OP_CHOOSE` runs it,
+##                 however the value is chosen; a quiet write (`OP_SET`) doesn't
 ##   applies     the document's groups, each as steps that apply it (`H_APPLIES`;
 ##                 0: none): count n, n x (id string, code offset (-1: nothing
 ##                 to do)), for the editor's Play (SysEx DO)
@@ -53,7 +57,9 @@
 
 const
   Magic* = 0x5249            ## "IR"
-  FormatVersion* = 11           ## 11: the groups' own steps (`H_APPLIES`)
+  FormatVersion* = 12           ## 12: a list's "chosen" steps, stored once (the state's chosen
+                                ## table, OP_CHOOSE, OP_CHOOSE_STEP); nested steps capped (MaxNesting)
+                                ## 11: the groups' own steps (`H_APPLIES`)
                                 ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
                                 ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
   HeaderWords* = 35
@@ -69,13 +75,17 @@ const
   MaxStack* = 32
   MaxBridged* = 16           ## standard switches a program can reach (bridge)
   MaxLights* = 32            ## switches (1..MaxLights) a step can light (`OP_SET_LIGHT`)
+  MaxNesting* = 8            ## steps running steps of their own (an option's chosen steps, a
+                             ## toggle's on / off code) nest this deep at most: one deeper is
+                             ## skipped, so a loop the compiler couldn't see stops safely
+  MaxChained* = 256          ## and run at most this many times in one event, all told
 
   # header slots
   H_MAGIC* = 0
   H_VERSION* = 1
   H_WORDS* = 2             ## total length in words
-  H_CHANNEL* = 3           ## unused (was a default channel; every message now has
-                           ## its own): written as 1, never read
+  H_CHOSEN* = 3            ## the chosen block (each enum state's chosen steps); 0: none
+                           ## (until format 12 an unused default channel)
   H_STATES* = 4
   H_STATES_OFF* = 5
   H_BINDINGS* = 6
@@ -178,6 +188,9 @@ type
     OP_PEDAL         ## k: push the pedal's value k (PedalValue)
     OP_SET_BRIGHTNESS  ## pop 0..100: the brightness the pedal shows, until its own setting
                        ## changes, a step sets it again, or the rig is replaced
+    OP_CHOOSE        ## s: pop a value into enum state s, then run that value's chosen
+                     ## steps (the state's chosen table), even if it was already so
+    OP_CHOOSE_STEP   ## s, by: state s's value `by` on (wrapping), chosen as OP_CHOOSE
 
 const OpOperands*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -190,7 +203,7 @@ const OpOperands*: array[Op, int] = [
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_STORE: 1, OP_RECALL: 1, OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
   OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1,
-  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0]
+  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2]
   ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n)
 
 # handler slots, per control kind
@@ -247,6 +260,17 @@ proc state_persist*(p: Program, s: int): bool = p.rec(H_STATES_OFF, StateWords, 
 proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 5)
 proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 6)
 proc state_id*(p: Program, s: int): int = p.rec(H_STATES_OFF, StateWords, s, 7)
+proc chosen_count*(p: Program): int =
+  let o = p.hdr(H_CHOSEN)
+  if o <= 0: 0 else: p.w(o)
+proc chosen_state*(p: Program, k: int): int = p.w(p.hdr(H_CHOSEN) + 1 + 2 * k)
+proc chosen_table*(p: Program, k: int): int = p.w(p.hdr(H_CHOSEN) + 2 + 2 * k)
+proc chosen_code*(p: Program, s, v: int): int =
+  ## What choosing value v of state s runs (-1: nothing).
+  if v < 0 or v > p.state_max(s): return -1
+  for k in 0 ..< p.chosen_count:
+    if p.chosen_state(k) == s: return p.w(p.chosen_table(k) + v)
+  -1
 
 # A message's channel word: the channel (1..16) in the low bits, and where it
 # goes (its gear's `output`) above them: OutBoth (0) everywhere, OutUsb the
@@ -450,7 +474,7 @@ proc verify*(p: Program): string =
     let op = Op(p.code(pc))
     let a = p.code(pc + 1)
     case op
-    of OP_GET, OP_SET, OP_TOGGLE, OP_CYCLE, OP_STR_ENUM:
+    of OP_GET, OP_SET, OP_TOGGLE, OP_CYCLE, OP_STR_ENUM, OP_CHOOSE, OP_CHOOSE_STEP:
       if a < 0 or a >= ns: return "state index at " & $pc
     of OP_CTL_DOWN, OP_CTL_HELD:
       if a < 0 or a >= nc: return "control index at " & $pc
@@ -586,6 +610,18 @@ proc verify*(p: Program): string =
     for k in 0 ..< nk:
       if p.knob_channel(k) notin 1 .. 16 or p.knob_cc(k) notin 0 .. 127: return "knob message"
       if p.knob_name(k) < 0 or p.knob_name(k) >= p.string_count: return "knob name"
+  let cb = p.hdr(H_CHOSEN)
+  if cb != 0:
+    if cb < HeaderWords or cb + 1 > p.words: return "chosen offset"
+    let n = p.chosen_count
+    if n < 0 or cb + 1 + 2 * n > p.words: return "chosen range"
+    for k in 0 ..< n:
+      let s = p.chosen_state(k)
+      if s < 0 or s >= ns or p.state_type(s) != ST_ENUM: return "chosen state"
+      let t = p.chosen_table(k)
+      if t < HeaderWords or t + p.state_max(s) + 1 > p.words: return "chosen table"
+      for v in 0 .. p.state_max(s):
+        if not entry_ok(p.w(t + v)): return "chosen code"
   let ap = p.hdr(H_APPLIES)
   if ap != 0:
     if ap < HeaderWords or ap + 1 > p.words: return "applies offset"

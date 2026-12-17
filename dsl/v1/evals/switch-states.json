@@ -1,0 +1,140 @@
+{
+ "tree": "switch-states.doc.json",
+ "steps": [
+  {
+   "switch": "sw5",
+   "action": "press",
+   "comment": "switch 5 to Orange: it names a group, applies nothing",
+   "expect_midi": [],
+   "check_state": {
+    "pedal.sw5": "orange"
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "switch": "sw10",
+   "action": "press",
+   "comment": "switch 10 on: the group 5 names",
+   "expect_midi": [
+    "cc ch1 cc22 127"
+   ],
+   "check_state": {
+    "pedal.sw10": "on"
+   }
+  },
+  {
+   "switch": "sw10",
+   "action": "release"
+  },
+  {
+   "switch": "sw5",
+   "action": "press",
+   "comment": "5 to Blue: nothing changes",
+   "expect_midi": [],
+   "check_state": {
+    "pedal.sw5": "blue"
+   }
+  },
+  {
+   "switch": "sw5",
+   "action": "release"
+  },
+  {
+   "switch": "sw10",
+   "action": "press",
+   "comment": "10 off: clears Blue's group",
+   "expect_midi": [
+    "cc ch1 cc23 0"
+   ],
+   "check_state": {
+    "pedal.sw10": "off"
+   }
+  },
+  {
+   "switch": "sw10",
+   "action": "release"
+  },
+  {
+   "switch": "sw3",
+   "action": "press",
+   "comment": "two states turning the drive: on",
+   "expect_midi": [
+    "cc ch2 cc20 127"
+   ],
+   "check_state": {
+    "pedal.sw3": "on",
+    "drive.on": true
+   }
+  },
+  {
+   "switch": "sw3",
+   "action": "release"
+  },
+  {
+   "switch": "sw3",
+   "action": "press",
+   "expect_midi": [
+    "cc ch2 cc20 0"
+   ],
+   "check_state": {
+    "pedal.sw3": "off"
+   }
+  },
+  {
+   "switch": "sw3",
+   "action": "release"
+  },
+  {
+   "switch": "sw4",
+   "action": "press",
+   "comment": "another switch turns the drive on: the states follow",
+   "expect_midi": [
+    "cc ch2 cc20 127"
+   ],
+   "check_state": {
+    "pedal.sw3": "on"
+   }
+  },
+  {
+   "switch": "sw4",
+   "action": "release"
+  },
+  {
+   "comment": "the drive reports itself off: the states follow, nothing sent",
+   "inbound": {
+    "event": "cc",
+    "channel": 2,
+    "number": 20,
+    "value": 0
+   },
+   "expect_midi": [],
+   "check_state": {
+    "pedal.sw3": "off",
+    "drive.on": false
+   }
+  },
+  {
+   "switch": "sw6",
+   "action": "press",
+   "comment": "momentary: pressed, the second state",
+   "expect_midi": [
+    "cc ch1 cc22 127"
+   ],
+   "check_state": {
+    "pedal.sw6": "down"
+   }
+  },
+  {
+   "switch": "sw6",
+   "action": "release",
+   "comment": "let go: the first",
+   "expect_midi": [],
+   "check_state": {
+    "pedal.sw6": "up"
+   }
+  }
+ ]
+}
