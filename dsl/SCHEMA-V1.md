@@ -96,10 +96,11 @@ Anything the pedal sends MIDI to. What it can do decides how the editor draws
 it; there are no gear kinds. Everything is optional except `channel` (the
 pedal itself is gear too, the Pedal, with no channel: §4).
 
-A gear's abilities are its **parts**, in four lists: `toggles` (on and off),
-`lists` (one of several options), `knobs` (a number) and `actions` (messages,
-nothing remembered). A gear has any number of each; most have one toggle, or
-one list. Every part has an `id`, unique within its gear across all four
+A gear's abilities are its **parts**, in five lists: `toggles` (on and off),
+`lists` (one of several options), `knobs` (a number), `actions` (messages,
+nothing remembered) and `pads` (Akai-style pads the computer colours,
+PADS.md). A gear has any number of each; most have one toggle, or
+one list. Every part has an `id`, unique within its gear across all five
 lists, so `"part": "delay"` names one thing whatever its kind. A part's
 `name` is what the editor shows; one toggle or one list goes by its gear's
 name and needs none.
@@ -183,6 +184,18 @@ name and needs none.
 - **`actions`**: named messages with nothing remembered. `release` is sent when
   the control that did the action is let go (looper "record while held",
   note on/off).
+- **`pads`** (PADS.md): `{"id": "a1", "name": "A1", "note": 36, "do": [...]}`.
+  Pressed (`press`), Note On `note` velocity 127 on the gear's channel; let
+  go, Note Off. The computer colours it with a Note On on that note (any
+  channel: the channel says solid, pulsing or blinking, the velocity the
+  colour in Akai's palette); the pedal remembers the last. `do`: its own
+  steps, When its colour changes (a colour message that changes it; Send
+  MIDI goes on the gear's channel). `{"pad": g, "part": p}` reads its colour
+  number (0..127, 0 dark) in a condition, and is a light showing its colour.
+  A switch whose one step presses a pad, its light that pad's, the pad read
+  nowhere else and with no `do`, is the pedal's own Pad record; anything else
+  is the program's (its memory `<gear>.<pad>`: the channel's behaviour times
+  128 plus the velocity).
 - **`start`**, per part: what the pedal assumes at power-on. A toggle's is
   `true` or `false` (off when left out), a list's an option id (the first
   when left out), a knob's a value in its range (unknown when left out; the
@@ -369,6 +382,10 @@ has the names (the pedal says "Reverb on").
     (switch 10 of `examples/loop-modes.json`: lit while the current mode's
     set is on). Options it doesn't list are `else` (dark when left out).
   - `s`: always that colour.
+  - `{"pad": g, "part": p}`: the colour the computer last gave pad `p`
+    (pulsing or blinking as it said; dark till then), at the pedal's
+    brightness, not the rig's unlit one (PADS.md). A `by` light's option can
+    be one too.
 
   A colour `s` on its own is a palette number (1..126, at full brightness),
   `"off"`, or `{"colour": n, "level": l}`. The reactive `color` / `label` /
@@ -506,6 +523,7 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `next` / `prev` | `{"op":"next","gear":g,"part":l}` | the list's next / previous option, wrapping (the Pedal's `page`: the next or previous page) |
 | `knob` | `{"op":"knob","gear":g,"part":k,"value":expr}` | set a knob (sends it; the Pedal's number: remembered; its `brightness`: shown, for now, §6a), clamped to its range. The value from anything: a number, `{"knob": g, "part": k}` (`{"knob": "pedal", "part": "battery"}` too), `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"knob": g, "part": k}, 1]}` to step |
 | `trigger` | `{"op":"trigger","gear":g,"part":a}` | an action's `send`; its `release` when the control is let go (only if this press did it) |
+| `press` | `{"op":"press","gear":g,"part":p}` | a pad: Note On, and Note Off when the control is let go (only if this press did it; outside a control, at once) (PADS.md) |
 | `apply` / `clear` | `{"op":"apply","group":id}` | §3 |
 | `light` | `{"op":"light","switch":n,"colour":c,"level":l}` | show colour `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
 | `clear_lights` | `{"op":"clear_lights","switch":n}` | switch `n` back to its own light; without `switch`, every switch |
@@ -578,6 +596,7 @@ battery, brightness and memories, §4):
 | `{"on": g, "part": t}` | bool: the toggle is on |
 | `{"option": g, "part": l}` | the list's current option id (for `match` and `eq`) |
 | `{"knob": g, "part": k}` | its last value; gear's is -1 while unknown |
+| `{"pad": g, "part": p}` | the pad's colour number, 0..127 (0: dark), however it shows (PADS.md) |
 | `{"group": id}` | bool: the rig matches the group |
 | `{"held": ms}` | bool, in a switch's own steps: held at least `ms` (`true`: the rig's `hold_ms`) |
 | `{"palette": x}` | a colour, where colours go: palette colour `x`, wrapping round |

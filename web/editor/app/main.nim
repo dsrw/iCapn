@@ -18,6 +18,8 @@ from ../../../src/icaptain/rules/document import standard_switch
 from ../../../src/icaptain/rules/knob_edit import KnobRole, role, knob_rgb
 from ../../../src/icaptain/models/palette import FULL_LEVEL, rgb_color, to_hex
 from ../../../src/icaptain/rig import blob_fingerprint
+from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLINK_FIRST, pad_colour, pad_index,
+  pad_behaviour
 
 const
   OLD_DRAFT = "icapn-draft"         ## the one document, before there were rigs
@@ -159,7 +161,7 @@ proc link_full_brightness(s: JsSim) {.
   importjs: "((s) => s.link && s.link.writeSettings({brightness: 100}).catch(() => {}))(#)".}
 proc link_mode(s: JsSim, mode: cstring) {.importjs: "((s, m) => s.link && s.link.setMode(m).catch((e) => s.onError && s.onError(e)))(#, #)".}
 proc link_subscribe(s: JsSim, cb: proc (kind: cstring, index, value: int)) {.
-  importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.type === 'switch' || e.type === 'push' ? +!!e.down + (e.driven ? 2 : 0) : e.type === 'config' ? (e.rig ? 1 : 0) + (e.settings ? 2 : 0) : e.type === 'jack' ? (e.position ?? 0) : (e.value ?? 0))).catch(() => {}))(#, #)".}
+  importjs: "((s, cb) => s.link && s.link.subscribe((e) => cb(e.type, e.type === 'page' ? (e.page ?? -1) : (e.index ?? -1), e.type === 'switch' || e.type === 'push' ? +!!e.down + (e.driven ? 2 : 0) : e.type === 'config' ? (e.rig ? 1 : 0) + (e.settings ? 2 : 0) : e.type === 'jack' ? (e.position ?? 0) : e.type === 'midi' ? (e.dir === 'in' ? (e.bytes[0] << 16) | (e.bytes[1] << 8) | (e.bytes[2] ?? 0) : -1) : (e.value ?? 0))).catch(() => {}))(#, #)".}
   ## (A switch's or the push's value: bit 0 down, bit 1 driven by an editor.)
 proc upload(s: JsSim, program: seq[int], config: seq[int], done: proc (status: int)) {.
   importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new Uint8Array(c)}).then((r) => d(r.ok ? 1 : r.busy ? 2 : 0), () => d(0)))(#, #, #, #)".}
@@ -274,6 +276,7 @@ var
   g_on: Table[string, bool]       ## what the pedal last sent, per part: "gear.part"
   g_opt: Table[string, string]
   g_knob: Table[string, int]
+  g_pad: Table[string, int]       ## a pad's colour as the computer last sent it (PADS.md: `PadColour`)
   sim_states: seq[tuple[id: string, names: seq[string]]]   ## the running program's memories, by number
   midi_log: seq[string]           ## newest last
   pedal: JsSim                    ## a real pedal, connected or coming back (nil: the simulator)
@@ -573,6 +576,7 @@ proc reset_state() =
   g_on.clear
   g_opt.clear
   g_knob.clear
+  g_pad.clear
   starting_parts()
 
 type Live = ref object
@@ -650,6 +654,7 @@ proc pedal_event(kind: cstring, index, value: int) =
     of KNOBS:
       if value < 0 and not g.is_memory: return  # gear's knob not yet known
       g_knob[id] = value
+    of PADS: g_pad[id] = value                  # the computer's colour for it (PADS.md)
     else: return
   of "page":
     # The editor's page is the pedal's (a pedal with another rig on it: not yet).
@@ -660,6 +665,18 @@ proc pedal_event(kind: cstring, index, value: int) =
     page = ids[index]
   of "screen":                    # home, or not: the hold button's setup or back
     pedal_home = value == 0
+  of "midi":                      # heard by the pedal: a pad's colour (PADS.md), on any channel
+    if value < 0: return
+    let (st, n, v) = (value shr 16, (value shr 8) and 127, value and 127)
+    if (st and 0xE0) != 0x80: return
+    let c = if (st and 0xF0) == 0x90: pad_colour((st and 15) + 1, v) else: 0
+    var any = false
+    for id, g in doc{"gear"}.get_fields:
+      for p in g.pads:
+        if p.pad_note == n:
+          g_pad[memory_name(id, p.part_id)] = c
+          any = true
+    if not any: return
   of "config":                    # the simulator's menus changed the rig: as a real pedal's
     if (value and 1) == 0 or sim_live == nil or sim != sim_live.to: return
     sim_live.moved = true
@@ -938,6 +955,9 @@ proc gear_heard(ch, kind, n, v: int): string =
       for a in g.actions:
         if a.action_kind == "note" and a.action_number == n:
           return g.name_of(id) & ": " & a.name_of("?") & (if kind == 0x80 or v == 0: " (let go)" else: "")
+      for p in g.pads:
+        if p.pad_note == n:
+          return doc.ref_text(id, p.part_id) & (if kind == 0x80 or v == 0: " (let go)" else: " pressed")
     else: discard
   ""
 
@@ -1492,6 +1512,21 @@ proc knob_shown(g: JsonNode, id: string, kn: JsonNode, named: bool): VNode =
       text $g_knob.get_or_default(memory_name(id, kn.part_id), part_start(g, kn).get_int)
   else: knob_icon(g_knob.get_or_default(memory_name(id, kn.part_id), -1), kn.name_of("?"))
 
+proc pad_dot(id: string, p: JsonNode): VNode =
+  ## A pad as its chip shows it: the colour the computer last gave it (dark
+  ## till then), pulsing or blinking as it says (PADS.md).
+  let c = g_pad.get_or_default(memory_name(id, p.part_id))
+  let name = p.name_of("?")
+  let b = pad_behaviour(c)
+  let cls = if c == 0: "pad" elif b >= BLINK_FIRST: "pad blink" elif b >= PULSE_FIRST: "pad pulse" else: "pad"
+  let level = if b < PULSE_FIRST: PAD_LEVELS[b] else: 100
+  let rgb = PAD_PALETTE[pad_index(c)]
+  let scale = proc (x: int): int = x * level div 100
+  let hex = "#" & to_hex((scale(rgb shr 16) shl 16) or (scale((rgb shr 8) and 255) shl 8) or scale(rgb and 255), 6).to_lower_ascii
+  result = build_html(italic(class = cls, title = name & (if c == 0: ": dark" else: ": colour " & $pad_index(c) &
+                      " on channel " & $(b + 1))))
+  if c != 0: discard result.styled("background:" & hex)
+
 proc chip_gear(id: string): JsonNode =
   ## Gear as its chip shows it: the Pedal with its page and its own parts
   ## (its brightness, battery and power aren't the rig's to show).
@@ -1534,6 +1569,9 @@ proc gear_chip_open(id: string, cls: string): VNode =
             let v = g_knob.get_or_default(memory_name(id, kn.part_id), -1)
             knob_icon(v, kn.name_of("?"))
             text kn.name_of("?") & (if v < 0: "" else: " " & $v)
+      if g.pads.len > 0:
+        span(class = "pads"):
+          for p in g.pads: pad_dot(id, p)
     proc onclick(ev: Event, n: VNode) = rig_item_click(ev, "gear", id)
 
 proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
@@ -1595,7 +1633,10 @@ proc gear_chip(id: string, rel: seq[(string, string)]): VNode =
             inc k
         if dials > 4:
           em: text "+" & $(dials - 4)
-    if ts.len == 0 and ls.len == 0 and ks.len == 0:
+    if g.pads.len > 0:
+      span(class = "pads"):
+        for p in g.pads: pad_dot(id, p)
+    if ts.len == 0 and ls.len == 0 and ks.len == 0 and (g.actions.len > 0 or g.pads.len == 0):
       small: text $g.actions.len & (if g.actions.len == 1: " action" else: " actions")
     proc onclick(ev: Event, n: VNode) = rig_item_click(ev, "gear", id)
 
@@ -1625,7 +1666,7 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(sw_slot(i), cur_page())
   let shared = doc.shared(sw_slot(i))
   var colour = led_hex(leds[i - 1])                       # the simulator's LED, as it looks
-  if colour == "" and c != nil and c{"light"} != nil:     # unlit (an always-lit one: lit)
+  if colour == "" and c != nil and c{"light"} != nil and c["light"]{"pad"} == nil:   # unlit (an always-lit one: lit; a pad's: dark)
     let k = light_colours(c)
     if doc.light_mode(c) == "always": colour = doc.shade_hex(k.colour, k.level)
     else:
@@ -2562,6 +2603,7 @@ proc target_button(key, prompt: string, w: Want, t, id: string, done: proc (t, i
         of W_ACTION: "gear with actions"
         of W_KNOB: "gear with a knob" & too
         of W_STATE: "gear" & too
+        of W_PAD: "gear with pads"
         else: "a group"
       start_pick(key, prompt & ": pick " & words & ".", w, (if id == "": @[] else: @[(t, id)]), false,
                  done, no_memory, use, part_done)
@@ -2569,7 +2611,7 @@ proc target_button(key, prompt: string, w: Want, t, id: string, done: proc (t, i
 proc part_choice_shown(g: JsonNode, kind: string, use: PartUse): bool =
   ## Which of its parts, beside the gear: the Pedal's, gear's knobs and
   ## actions always, other parts when it has two or more of the kind.
-  g != nil and (g.is_memory or g.use_parts(kind, use).len >= 2 or kind in [KNOBS, ACTIONS])
+  g != nil and (g.is_memory or g.use_parts(kind, use).len >= 2 or kind in [KNOBS, ACTIONS, PADS])
 
 proc part_picker(key, prompt: string, w: Want, gid, pid: string, gear_done: proc (gid: string),
                  part_done: proc (pid: string), no_memory = false, use = PU_READ,
@@ -2848,14 +2890,29 @@ proc order_buttons(i, n: int, move: proc (to: int)): VNode =
 
 proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
   ## What a switch's light can follow.
-  if doc.derived_light(c, light_colours(c)) != nil: result.add ("first", "Following its first step")
+  let derived = doc.derived_light(c, light_colours(c))
+  if derived != nil:
+    result.add ("first", if derived{"pad"} != nil: "The pad's colour" else: "Following its first step")
   result.add ("down", "While pressed")
   result.add ("cond", "While…")
   var options = now == "by"
   for id in doc.gear_ids:
     if doc.gear(id).lists.len > 0: options = true
   if options: result.add ("by", "Depending on…")
+  if now == "pad" or doc.first_pad[0] != "":
+    result.add ("pad", if derived != nil and derived{"pad"} != nil: "Another pad's colour" else: "A pad's colour")
   result.add ("always", "Always")
+
+proc pad_cond_choices(k: string, n: int): (string, seq[(string, string)]) =
+  ## What a pad's condition can be (lit, dark, a named colour, a colour
+  ## number), and which it is.
+  var shown = if k == "pad_lit": "lit" elif n == 0: "dark" else: "number"
+  var opts = @[("lit", "is lit"), ("dark", "is dark")]
+  for (_, name, c) in PAD_COLOUR_NAMES:
+    opts.add ($c, "is " & name)
+    if k == "pad_eq" and n == c: shown = $c
+  opts.add ("number", "has colour number…")
+  (shown, opts)
 
 type CondEdit = proc (f: proc (d, x: JsonNode): JsonNode)
   ## Changes a condition: `f` gets it and gives the new one.
@@ -2922,6 +2979,19 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
           num_in(x.cond_number, prompt & ": the number", proc (n: int) =
             upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value(x.cond_kind, %n)), kn.knob_lo, kn.knob_hi)
           if is_builtin_part(gid, pid): text "%"
+        of PADS:
+          let n = x.cond_number
+          let (shown, opts) = pad_cond_choices(k, n)
+          choice(shown, opts, prompt & ": is", proc (v: string) =
+            upd(proc (d, x: JsonNode): JsonNode =
+              case v
+              of "lit": x.set_cond_value("pad_lit")
+              of "dark": x.set_cond_value("pad_eq", %0)
+              of "number": x.set_cond_value("pad_eq", %(if x.cond_kind == "pad_eq" and x.cond_number > 0: x.cond_number else: 1))
+              else: x.set_cond_value("pad_eq", %parse_int(v))))
+          if shown == "number":
+            num_in(n, prompt & ": the colour number", proc (v: int) =
+              upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value("pad_eq", %v)), 0, 127)
         else: discard
 
 proc steps_editor(at: StepList, owner: string): VNode
@@ -3298,11 +3368,14 @@ proc by_row(s: Slot, i: int, o: JsonNode, e: JsonNode): VNode =
   let name = o.name_of(oid)
   let kind = if e == nil or (e.kind == JString and e.get_str == "off"): "dark"
              elif e.kind == JObject and e{"when"} != nil: "cond"
+             elif e.is_read("pad"): "pad"
              else: "colour"
+  var kinds = @[("dark", "Dark"), ("colour", "A colour"), ("cond", "While…")]
+  if kind == "pad" or doc.first_pad[0] != "": kinds.add ("pad", "A pad's colour")
   build_html(tdiv(class = "branch")):
     tdiv(class = "bname"): text name
     tdiv(class = "lit-when"):
-      choice(kind, @[("dark", "Dark"), ("colour", "A colour"), ("cond", "While…")], "Its light on " & name,
+      choice(kind, kinds, "Its light on " & name,
         proc (v: string) =
           picking = nil
           edit_ctl(s, proc (d, c: JsonNode) = d.set_by_entry(c, oid, v)))
@@ -3312,7 +3385,14 @@ proc by_row(s: Slot, i: int, o: JsonNode, e: JsonNode): VNode =
             edit_ctl(s, proc (d, c: JsonNode) =
               let x = c["light"]["colours"][oid]
               x["when"] = f(d, x{"when"})))
-    if kind != "dark":
+      if kind == "pad":
+        part_picker("light-by-pad:sw" & $i & ":" & oid, "Its light on " & name, W_PAD, e["pad"].get_str,
+          e["part"].get_str,
+          proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) =
+            c["light"]["colours"][oid] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
+          proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["colours"][oid]["part"] = %v),
+          no_memory = true)
+    if kind notin ["dark", "pad"]:
       look_editor(look_of(e), "Its light on " & name, proc (k: Look) =
         edit_ctl(s, proc (d, c: JsonNode) = d.set_by_look(c, oid, k)), unlit = kind == "cond")
 
@@ -3681,9 +3761,16 @@ proc switch_panel(i: int): VNode =
         if lmode == "cond":
           cond_editor("light:sw" & $i, c["light"]["when"], "Its light", proc (f: proc (d, x: JsonNode): JsonNode) =
             edit_ctl(s, proc (d, c: JsonNode) = c["light"]["when"] = f(d, c["light"]{"when"})))
+        if lmode == "pad":
+          let l = c["light"]
+          part_picker("light-pad:sw" & $i, "Its light", W_PAD, l["pad"].get_str, l["part"].get_str,
+            proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) =
+              c["light"] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
+            proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["part"] = %v), no_memory = true)
     if stated: discard
     elif lmode == "by":
       by_light_editor(s, i, c)
+    elif c != nil and c{"light"}{"pad"} != nil: discard    # (the computer's colours: nothing to pick)
     else:
       look_editor(if c != nil: light_colours(c) else: look_of(nil), "Its light", proc (k: Look) =
         edit_ctl(s, proc (d, c: JsonNode) = d.recolour(c, k)), unlit = lmode != "always")
@@ -4085,6 +4172,28 @@ proc action_row(id: string, n: int): VNode =
             proc onchange(ev: Event, v: VNode) = message(kind, num, value, ev.checked_of)
     td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, aid)))
 
+proc pad_row(id: string, p: JsonNode): VNode =
+  ## A pad: its name and its note (pressed: Note On, let go: Note Off, on the
+  ## gear's channel; the computer colours it with a Note On on that note:
+  ## PADS.md); behind ⋯, its When its colour changes steps.
+  let pid = p.part_id
+  let root = "pad:" & id & "/" & pid
+  let has = has_part_steps(root)
+  build_html(tbody(class = "kindrow")):
+   tr:
+    td: text_in(p.name_of(""), "Pad name", proc (v: string) =
+      upd_part(id, pid, proc (x: JsonNode) = x["name"] = %v))
+    td(class = "n"): num_in(p.pad_note, "Note", proc (v: int) =
+      upd_part(id, pid, proc (x: JsonNode) = x["note"] = %v))
+    td(class = "c"): pad_dot(id, p)
+    td(class = "c"): more_button(id, pid, has)
+    td: remove_button(proc () = edit(proc (d: JsonNode) = d.delete_part(id, pid)))
+   if has or (id & "/" & pid) in open_rows:
+    tr(class = "more"):
+      td(colspan = "5"):
+        if has: part_steps_block(root, "When its colour changes")
+        else: tdiv(class = "adds"): part_steps_add(root, "+ When its colour changes")
+
 # --- the Pedal: its own values, and the rig's memories (its parts that are only remembered) ------
 
 proc mem_toggle_row(id, pid: string): VNode =
@@ -4362,6 +4471,18 @@ proc gear_panel(id: string): VNode =
             th(title = "Sends again when you let go (CC 0, or note off)"): text "Held"
             th()
           for n in 0 ..< g.actions.len: action_row(id, n)
+      if g.pads.len > 0:
+        sec_head("Pads", "")
+        hint("A switch that presses a pad lights in the colour the computer gives it: Loopy Pro with this " &
+             "pedal's Device Type set to an Akai APC, or a DAW that colours Akai pads.")
+        table(class = "t"):
+          tr:
+            th: text "Pad"
+            th(title = "Note On when pressed, Note Off when let go"): text "Note"
+            th(title = "The colour the computer last gave it"): text "Now"
+            th()
+            th()
+          for p in g.pads: pad_row(id, p)
       h4: text "It can also"
       tdiv(class = "adds"):
         button_to(if ts.len == 0: "+ On and off" else: "+ Another on and off", proc () =
@@ -4370,6 +4491,7 @@ proc gear_panel(id: string): VNode =
           edit(proc (d: JsonNode) = discard d.add_capability(id, W_OPTIONS)))
         button_to("+ Knob", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, W_KNOB)))
         button_to("+ Action", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, W_ACTION)))
+        button_to("+ Pad", proc () = edit(proc (d: JsonNode) = discard d.add_capability(id, W_PAD)))
       if not g.does_nothing:
         h4: text "MIDI Teach"
         hint("Gear that learns MIDI can take these messages as its own, so nothing needs setting up on it.")

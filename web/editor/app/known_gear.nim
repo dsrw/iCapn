@@ -6,6 +6,7 @@
 ## Pure JSON, no browser (tests/test_editor_model.nim runs it natively).
 
 import std/[json, strutils]
+from ../../../src/icaptain/rules/parts import akai_pads
 
 proc pc_list*(id, name: string, opts: open_array[(string, string)]): JsonNode =
   ## A list whose options are program changes 0, 1, 2, … in order.
@@ -144,10 +145,17 @@ type KnownDevice* = tuple
   channel: int          ## the MIDI channel it listens on by default (0: leave the gear's)
   fill: proc (g: JsonNode) {.nimcall.}
 
-const KNOWN_GEAR*: array[3, KnownDevice] = [
+proc pads_gear(g: JsonNode) =
+  ## Akai-style pads (PADS.md): 16, A1–A8 and B1–B8 on notes 36–51, coloured
+  ## by the computer (Loopy Pro set to an Akai APC device type, a DAW).
+  g.akai_pads
+  g.drop_follows
+
+const KNOWN_GEAR*: array[4, KnownDevice] = [
   (id: "helix", name: "Helix", title: "Line 6 Helix", channel: 1, fill: helix_gear),
   (id: "thu", name: "TH-U", title: "Overloud TH-U", channel: 0, fill: thu_gear),
-  (id: "pocket_master", name: "Pocket Master", title: "Sonicake Pocket Master", channel: 1, fill: pocket_master_gear)]
+  (id: "pocket_master", name: "Pocket Master", title: "Sonicake Pocket Master", channel: 1, fill: pocket_master_gear),
+  (id: "akai_pads", name: "Akai pads", title: "Akai pads (MPK / APC colours)", channel: 10, fill: pads_gear)]
 
 proc known_device*(id: string): int =
   ## Its index in KNOWN_GEAR, or -1.

@@ -7,8 +7,10 @@
 ## keeps the whole engine host-testable with no hardware.
 
 
-import ./core
+import ./[core, pad]
 import ./models/[config, controls, palette, midi, board]
+
+export pad
 
 const
   LED_LIT* = -1      ## a switch showing its colour lit
@@ -20,6 +22,7 @@ type
     led*: int        ## what it shows: LED_LIT, LED_UNLIT or 0 (dark); `shade_of` the colour
     rgb*: int        ## a rules program's colour, 0xRRGGBB (-1: none, use `led`)
     label*: string   ## ...and its label for the switch
+    pad*: PadColour  ## a pad switch's colour, as the host last sent it (0: dark, PADS.md)
 
   ExpRuntime* = object
     latched_on*: bool  ## de-chunk hysteresis latch
@@ -47,6 +50,7 @@ type
     brightness_override*: int  ## a rig's step set the brightness to this, for now
                                ## (-1: none): never saved, gone when the pedal's own
                                ## brightness changes or the rig is replaced
+    pad_clock*: PadClock     ## the beat pads pulse and blink to (core1's copy: only its `beat`)
 
 const ALL_OUT = {PORT_USB, PORT_AIR} ## SPEC §5: USB + air merged both ways
 const EXP_DEADBAND = 2 ## continuous expression: ignore sub-this jitter (0..127)
@@ -58,6 +62,7 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   result.log.init(log_capacity)
   result.battery_pct = 100
   result.brightness_override = -1
+  result.pad_clock = PadClock.init
   # Start "absent" (grey) until the first presence probe decides — a cold boot
   # with no pack should not flash the charging bolt for the first ~8 s.
   result.battery_present = false
@@ -152,6 +157,7 @@ proc shade_of*(self: Engine, i: int): Shade =
   ## its colours (and the rig's unlit brightness).
   if i < 0 or i >= self.sw.len or i >= self.config.switches.len: return Shade()
   let s = self.config.switches[i]
+  if s.send_mode == SEND_PAD and not s.advanced: return Shade()   # the host's colours (`pad_look`)
   case self.sw[i].led
   of LED_LIT: s.lit_shade
   of LED_UNLIT: s.unlit_shade(self.config.system.unlit_level)
@@ -188,13 +194,14 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
   of SEND_DISABLED:
     discard
   of SEND_PAD:
-    # Basic pad trigger; the full MPK color handshake lives in pad.nim (M5).
-    if pressed:
-      self.sw[i].is_on = not self.sw[i].is_on
-      let ch = self.channel_of(s.channel)
-      let note = uint8(36 + s.pad.linear) # placeholder GM pad note range
-      if self.sw[i].is_on: self.emit(note_on(ch, note, 127))
-      else: self.emit(note_off(ch, note))
+    # A pad (PADS.md): its note on while it's down, off when let go. Its light
+    # is the host's (`on_midi_in`), never the press's.
+    if pressed == self.sw[i].is_on: return
+    self.sw[i].is_on = pressed
+    let ch = self.channel_of(s.channel)
+    let note = uint8(pad_note(s.pad))
+    if pressed: self.emit(note_on(ch, note, 127))
+    else: self.emit(note_off(ch, note))
   of SEND_TOGGLE:
     if pressed:
       self.sw[i].is_on = not self.sw[i].is_on
@@ -330,8 +337,36 @@ proc expression_input*(self: var Engine, jack, raw: int) =
 
 # --- incoming MIDI feedback ---------------------------------------------------
 
+proc runs_rules*(self: Engine, i: int): bool =
+  ## Core1's view: switch i's colour and label are the rules program's (its
+  ## colour a pad's too, below -1: PADS.md), as core0's status says.
+  i in 0 ..< self.sw.len and (self.sw[i].rgb >= 0 or
+    (self.sw[i].rgb < -1 and i < self.config.switches.len and self.config.switches[i].advanced))
+
+proc is_pad*(self: Engine, i: int): bool =
+  ## Switch i is a standard pad switch (PADS.md).
+  i >= 0 and i < self.config.switches.len and i < self.sw.len and
+    not self.config.switches[i].advanced and self.config.switches[i].send_mode == SEND_PAD
+
+proc pad_heard(self: var Engine, m: MidiMsg) =
+  ## A colour message (PADS.md): a note on, on any channel (the channel is how
+  ## it shows), colours every pad switch on that note; velocity 0 or a note
+  ## off darkens it.
+  for i in 0 ..< self.config.switches.len:
+    if not self.is_pad(i) or pad_note(self.config.switches[i].pad) != int(m.data1): continue
+    self.sw[i].pad = if m.kind == MIDI_NOTE_ON: pad_colour(m.channel, int(m.data2)) else: 0
+
+proc on_realtime*(self: var Engine, b: uint8, now: uint32) =
+  ## A MIDI real-time byte heard: the clock pads pulse and blink to.
+  self.pad_clock.realtime(b, now)
+
+proc pad_look*(self: Engine, i: int, now: uint32): int =
+  ## Pad switch i's colour at `now` (RGB and brightness, `pack_look`; 0 dark).
+  if not self.is_pad(i): return 0
+  pad_look(self.sw[i].pad, self.pad_clock.beat, now)
+
 proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false) =
-  ## Apply incoming MIDI to control feedback. Only CC drives feedback in v1.
+  ## Apply incoming MIDI to control feedback: CCs, and a pad's colour (notes).
   ## `usb_gear`: USB is a device's host (USB-HOST.md), so USB thru would send
   ## the device its own MIDI back (a loop, with one that echoes): no thru.
   if self.config.system.log_midi in {LM_IN, LM_BOTH}:
@@ -339,6 +374,7 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false
   if self.config.system.thru_usb and port == PORT_USB and not usb_gear:
     # Echo only: not logged and not a player action (it mustn't snap the log).
     self.pending.add OutMsg(msg: m, ports: {PORT_USB})
+  if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: self.pad_heard(m)
   if m.kind != MIDI_CC: return
   let v = int(m.data2)
   # Switches with midi feedback on this cc+channel.

@@ -292,7 +292,10 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add note_item("Used by " & (if by.len > 0: by else: "a MIDI rule"))
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
   if s.send_mode == SEND_PAD:
+    # A pad (PADS.md): which pad (its note), and the channel it sends on. Its
+    # light is the host's, so there are no colours.
     result.add value_item(AC_SW_PAD, "Pad", s.pad.label, editable = false, openable = true)
+    result.add value_item(AC_SW_CHANNEL, "Channel", chan_str(s.channel))
     return
   if s.send_mode != SEND_DISABLED:
     result.add value_item(AC_SW_CHANNEL, "CC Channel",

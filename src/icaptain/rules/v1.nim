@@ -6,7 +6,9 @@
 ## option does, a knob is an int (-1 until sent, on gear that sends). Actions and expressions that name a gear's part become
 ## the v0.2 actions on those, and groups become the action lists that apply
 ## them. The Pedal's built-in parts are the pedal's own values: its page
-## (`pedal.page`), `set_brightness` and `{"pedal": ...}` reads. Nothing here
+## (`pedal.page`), `set_brightness` and `{"pedal": ...}` reads. A pad that's
+## read or has steps of its own is an int, the colour the computer last sent
+## it (PADS.md: `pad.PadColour`, 0 dark), set by a note handler. Nothing here
 ## sends MIDI by itself; it only rewrites the tree.
 
 import std/[json, tables, sets, sequtils]
@@ -43,6 +45,9 @@ type
                                    ## memory, the state for on, for off)
     own_channel: int               ## a gear's part's own steps: the gear's channel, which
                                    ## a Send MIDI step without one goes on (0: none)
+    pads: OrderedTable[string, (string, JsonNode)]
+                                   ## pads with a memory (read, or with steps of their
+                                   ## own), by memory name: their gear and the pad
 
 proc fail(msg: string) {.noreturn.} =
   raise new_exception(LowerError, msg)
@@ -70,7 +75,13 @@ proc rig_unlit(doc: JsonNode): int =
 const PAGE_STATE = "pedal.page"
 const DEFAULT_HOLD_MS* = 500 ## the rig's hold time when it doesn't say
 
-const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action"}.to_table
+const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action", PADS: "pad"}.to_table
+const PAD_CODE_BASE = -2
+  ## A light showing a pad: its colour as `pad.pad_code` (-2 - the colour),
+  ## which the pedal draws in time (FORMAT_VERSION 13).
+const PAD_CHANNEL_SPAN = 127 * 128
+  ## `scale` (x * span / 127) by this turns a channel (0..15) into its
+  ## behaviour's part of a pad colour (x * 128): there's no multiply.
 
 proc gear_of(l: Lowering, id, where: string): JsonNode =
   if id notin l.gear: fail(where & ": no gear '" & id & "'")
@@ -201,6 +212,10 @@ proc lower_expr(l: var Lowering, n: JsonNode): JsonNode =
         return (if pr != nil: pr else: %*{"get": memory_name(gid, p.part_id)})
       if n.len == 1 and n{key} != nil and n[key].kind == JString:
         fail("a {\"" & key & "\"} read of gear '" & n[key].get_str & "' needs which part (`part`)")
+    if n.len == 2 and n{"pad"} != nil and n["pad"].kind == JString and n{"part"} != nil:
+      # a pad's colour number, 0..127 (0: dark), whatever way it shows
+      let (gid, _, p) = l.part_of(n, "pad", PADS, "a {\"pad\"} read")
+      return %*{"mod": [{"get": memory_name(gid, p.part_id)}, 128]}
     if n.len == 1 and n{"get"} != nil:
       fail("reading a memory with `get` is gone: a memory is a Memory's part")
     if n.len == 1 and n{"group"} != nil and n["group"].kind == JString:
@@ -354,6 +369,30 @@ proc do_action(l: var Lowering, gid, aid: string, where: string, track_release: 
     else:
       result.add sends(g, a["release"])
 
+proc press_pad(l: var Lowering, gid: string, p: JsonNode, where: string): seq[JsonNode] =
+  ## Press a pad: Note On (127) on its note, on its gear's channel; Note Off
+  ## when the control that pressed it is let go (only if this press did it),
+  ## or at once outside a control (an event's steps, a timer's).
+  let g = l.gear_of(gid, where)
+  let n = p.pad_note
+  result = sends(g, %*[{"note": n, "velocity": 127}])
+  let off = sends(g, %*[{"note_off": n}])
+  if l.ctl != "":
+    let s = l.hidden_state("did_" & gid & "_" & p.part_id, %*{"type": "bool", "default": false})
+    result.add %*{"op": "set", "target": s, "value": true}
+    var then = off
+    then.add %*{"op": "set", "target": s, "value": false}
+    l.release_extra.add %*{"op": "if", "cond": {"get": s}, "then": then}
+  else:
+    result.add off
+
+proc pad_light(l: var Lowering, n: JsonNode, where: string): JsonNode =
+  ## A light showing a pad's colour: its code (`PAD_CODE_BASE` - the colour),
+  ## pulsing or blinking as the computer said, drawn in time by the pedal.
+  if n.len != 2 or n{"part"} == nil: fail(where & ": a pad's light is {\"pad\": gear, \"part\": pad}")
+  let (gid, _, p) = l.part_of(n, "pad", PADS, where)
+  %*{"sub": [PAD_CODE_BASE, {"get": memory_name(gid, p.part_id)}]}
+
 proc set_knob(l: Lowering, gid: string, k: JsonNode, value: JsonNode): seq[JsonNode] =
   ## A knob takes a value, within its range, and gear sends it (a number, a
   ## knob with no CC or the Pedal's, is only remembered; its memory's range
@@ -429,6 +468,9 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
   of "trigger":
     let (gid, _, p) = l.part_of(a, "gear", ACTIONS, where)
     result.add l.do_action(gid, p.part_id, where, true)
+  of "press":
+    let (gid, _, p) = l.part_of(a, "gear", PADS, where)
+    result.add l.press_pad(gid, p, where)
   of "apply", "clear":
     let gr = a{"group"}
     if gr != nil and gr.kind == JObject:
@@ -541,8 +583,9 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
     let (gid, _, list) = l.part_of(light["by"], "option", LISTS, id & "/light")
     let m = memory_name(gid, list.part_id)
     var cs = new_jobject()
-    for k, v in light{"colours"}.get_fields:    # a colour, or lit while a condition holds
+    for k, v in light{"colours"}.get_fields:    # a colour, lit while a condition holds, a pad's
       cs[k] = if v.kind == JObject and v{"when"} != nil: l.lit_unlit(l.lower_expr(v["when"]), v, id)
+              elif v.kind == JObject and v{"pad"} != nil: l.pad_light(v, id & "/light")
               else: %l.shade_text(v, 0, FULL_LEVEL)
     let other = if light{"else"} == nil: %"000000" else: %l.shade_text(light["else"], 0, FULL_LEVEL)
     var col = %*{"match": {"get": m}, "cases": cs, "else": other}
@@ -552,9 +595,11 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
       for k, v in light["labels"].pairs: ls[k] = v
       lab = %*{"match": {"get": m}, "cases": ls, "else": ""}
     return (col, lab)
+  if light{"pad"} != nil:
+    return (l.pad_light(light, id & "/light"), nil)
   if light{"colour"} != nil:                  # always this colour, at its level
     return (%l.shade_text(light, 0, FULL_LEVEL), nil)
-  fail(id & ": a light needs when, by, while or a colour")
+  fail(id & ": a light needs when, by, while, pad or a colour")
 
 proc states_light(l: Lowering, c: JsonNode): JsonNode =
   ## A switch's light from its states' colours: each state's colour while
@@ -770,6 +815,19 @@ proc lower_slot(l: var Lowering, cs: seq[JsonNode]): JsonNode =
 
 # --- the document ---------------------------------------------------------------
 
+proc pad_refs(n: JsonNode, into: var seq[(string, string)]) =
+  ## Every pad read anywhere ({"pad": gear, "part": pad}: a light, a condition).
+  if n == nil: return
+  case n.kind
+  of JObject:
+    if n{"pad"} != nil and n["pad"].kind == JString and n{"part"} != nil and n["part"].kind == JString:
+      let r = (n["pad"].get_str, n["part"].get_str)
+      if r notin into: into.add r
+    for _, v in n.pairs: pad_refs(v, into)
+  of JArray:
+    for v in n: pad_refs(v, into)
+  else: discard
+
 proc check_pedal(g: JsonNode) =
   ## The Pedal's own parts (memories) send nothing: no channel, no messages,
   ## no actions, nothing to follow; and they aren't its built-in ones.
@@ -778,6 +836,7 @@ proc check_pedal(g: JsonNode) =
   if g{"channel"} != nil: fail(P & ": it has no channel")
   if g{"follows"} != nil: fail(P & ": it has no follows")
   if g.has_part(ACTIONS): fail(P & ": it has no actions")
+  if g.has_part(PADS): fail(P & ": it has no pads")
   for t in g.parts(TOGGLES):
     for k in ["cc", "on", "off"]:
       if t{k} != nil: fail(P & ": its yes/no '" & t.part_id & "' has no " & k)
@@ -853,6 +912,19 @@ proc lower_gear(l: var Lowering) =
       if pcs > 1 and g{"follows"}.get_bool(false):
         fail("gear '" & gid & "' follows, and two of its lists are program changes: it can't tell them apart")
       l.states.add %*{"id": memory_name(gid, lid), "type": "enum", "values": ids, "default": def}
+    var read: seq[(string, string)]
+    if g.parts(PADS).len > 0: pad_refs(l.doc, read)
+    for p in g.parts(PADS):
+      let n = p{"note"}
+      if n == nil or n.kind != JInt or n.get_int notin 0 .. 127:
+        fail("gear '" & gid & "': pad '" & p.part_id & "' needs a note, 0..127")
+      for k, _ in p.pairs:
+        if k notin ["id", "name", "note", "do"]: fail("gear '" & gid & "': a pad has no " & k)
+      if (gid, p.part_id) in read or p{"do"}.get_elems.len > 0:
+        # its colour, as the computer last sent it (0: dark)
+        let m = memory_name(gid, p.part_id)
+        l.states.add %*{"id": m, "type": "int", "min": 0, "max": 2047, "default": 0}
+        l.pads[m] = (gid, p)
     for k in g.parts(KNOBS):
       let kid = k.part_id
       if not memory and k{"cc"} == nil:
@@ -1052,6 +1124,27 @@ proc follows_handlers(l: Lowering): seq[JsonNode] =
         cc_cases.add %*{"match": how["cc"].get_int, "do": picks}
     if cc_cases.len > 0: result.add %*{"event": "cc", "channel": ch, "cases": cc_cases}
 
+proc pad_handlers(l: var Lowering): seq[JsonNode] =
+  ## A pad's colour message (a Note On on its note, any channel: PADS.md)
+  ## sets its memory, the channel's behaviour (0-based) times 128 plus the
+  ## velocity; velocity 0 or a Note Off: 0. When that changes it, the pad's
+  ## own steps run (When its colour changes).
+  let heard = %*{"cond": [{"when": {"eq": [{"input": "value"}, 0]}, "then": 0}],
+                 "else": {"add": [{"scale": [{"sub": [{"input": "channel"}, 1]}, 0, PAD_CHANNEL_SPAN]},
+                                  {"input": "value"}]}}
+  l.ctl = ""
+  for m, (gid, p) in l.pads:
+    var then = @[%*{"op": "set", "target": m, "value": heard}]
+    if p{"do"}.get_elems.len > 0:
+      l.place = "gear '" & gid & "': pad '" & p.part_id & "' when its colour changes"
+      l.own_channel = l.gear[gid]{"channel"}.get_int(0)
+      l.release_extra = @[]
+      for x in l.lower_actions(p["do"]): then.add x
+      l.place = ""
+      l.own_channel = 0
+    result.add %*{"event": "note", "cases": [{"match": p.pad_note, "do": [
+      {"op": "if", "cond": {"ne": [{"get": m}, heard]}, "then": then}]}]}
+
 proc status_of(l: var Lowering, doc: JsonNode): JsonNode =
   ## What the pedal's status says (FIRMWARE-CHANGES 16, 18): the page and its
   ## name, the groups marked `show` with when the rig is in each, and every
@@ -1137,6 +1230,7 @@ proc lower*(doc: JsonNode): JsonNode =
       controls.add l.lower_slot(cs)
   var on_midi = new_jarray()
   for h in l.follows_handlers: on_midi.add h        # what gear says about itself comes first
+  for h in l.pad_handlers: on_midi.add h            # (a pad's colour too)
   for h in doc{"on_midi"}.get_elems:
     var x = h.copy
     var cases = new_jarray()

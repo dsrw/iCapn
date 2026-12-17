@@ -1,8 +1,9 @@
 ## Gear's parts (dsl/SCHEMA-V1.md §2): what a gear can do, each with an id.
 ## A gear has any number of each kind: `toggles` (on and off), `lists` (one
-## of several options), `knobs` (a number) and `actions` (messages with
-## nothing remembered). Part ids are unique within a gear across all four
-## kinds, so a group's settings and the pedal's memory names (`<gear>.<part>`)
+## of several options), `knobs` (a number), `actions` (messages with
+## nothing remembered) and `pads` (Akai-style pads: a note pressed and let
+## go, coloured by the host, PADS.md). Part ids are unique within a gear
+## across all five kinds, so a group's settings and the pedal's memory names (`<gear>.<part>`)
 ## need nothing more. The Pedal (`pedal`) is gear too, with no MIDI channel:
 ## its built-in parts are the pedal's own values (the page, the brightness,
 ## the battery, power), and the owner's own memories are its other toggles,
@@ -20,7 +21,18 @@ const
   LISTS* = "lists"
   KNOBS* = "knobs"
   ACTIONS* = "actions"
-  PART_KINDS* = [TOGGLES, LISTS, KNOBS, ACTIONS]
+  PADS* = "pads"               ## a pad: {id, name, note}; pressed it sends its note on (127),
+                               ## let go its note off, on the gear's channel; the host colours
+                               ## it with a note on its note (PADS.md)
+  PART_KINDS* = [TOGGLES, LISTS, KNOBS, ACTIONS, PADS]
+  AKAI_PADS_NAME* = "Akai pads"  ## the gear `merge` makes for a pad record, and Known gear's
+  AKAI_PADS_CHANNEL* = 10      ## the MPK's pads' channel
+  AKAI_FIRST_NOTE* = 36        ## A1 (bank A 36..43, bank B 44..51)
+  PAD_COLOUR_NAMES* = [("red", "Red", 5), ("orange", "Orange", 9), ("yellow", "Yellow", 13),
+                       ("green", "Green", 21), ("teal", "Teal", 33), ("blue", "Blue", 45),
+                       ("purple", "Purple", 49), ("pink", "Pink", 53), ("white", "White", 3)]
+    ## Akai palette entries a condition names (PADS.md): each the palette's
+    ## pure hue at full brightness.
   DEFAULT_TOGGLE* = "on"       ## the first toggle's id: `<gear>.on`, as it always was
   DEFAULT_LIST* = "option"     ## a first list's id when nothing better fits
   RESERVED_GEAR_IDS* = ["pedal", "doc", "sw1", "sw2", "sw3", "sw4", "sw5", "sw6", "sw7", "sw8",
@@ -231,6 +243,20 @@ proc unique_part_id*(g: JsonNode, base: string): string =
     result = base & "_" & $n
     inc n
 
+proc pad_label*(n: int): string =
+  ## A1..A8, B1..B8: the Akai pads' names, by 0..15.
+  (if n >= 8: "B" else: "A") & $(n mod 8 + 1)
+
+proc akai_pads*(g: JsonNode) =
+  ## Sixteen pads, A1–A8 and B1–B8 on notes 36–51 (the MPK's banks A and B).
+  g[PADS] = new_j_array()
+  for n in 0 ..< 16:
+    let lab = pad_label(n)
+    g[PADS].add %*{"id": lab.to_lower_ascii, "name": lab, "note": AKAI_FIRST_NOTE + n}
+
+proc pad_note*(p: JsonNode): int = p{"note"}.get_int(AKAI_FIRST_NOTE)
+  ## A pad part's note.
+
 proc options*(list: JsonNode): seq[JsonNode] =
   ## A list's options, in order.
   if list == nil: return
@@ -333,7 +359,7 @@ proc upgrade_steps(n: JsonNode) =
     for v in n: upgrade_steps(v)
   else: discard
 
-const PART_STEPS = ["toggle", "turn", "pick", "next", "prev", "knob", "trigger"]
+const PART_STEPS = ["toggle", "turn", "pick", "next", "prev", "knob", "trigger", "press"]
   ## Steps that name a gear's part.
 
 proc old_keys*(doc: JsonNode): string =

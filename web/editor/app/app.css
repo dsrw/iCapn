@@ -53,6 +53,12 @@ a:hover{text-decoration:underline}
 .kn{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--dim);position:relative;transform:rotate(var(--a));flex:none}
 .kn::after{content:"";position:absolute;left:50%;top:1px;width:2px;height:5px;margin-left:-1px;background:var(--ink);border-radius:1px}
 .kn.unk{border-style:dashed;opacity:.7}.kn.unk::after{display:none}
+.pads{display:grid;grid-template-columns:repeat(8,9px);gap:3px}
+.pads .pad{width:9px;height:9px;border-radius:2px;background:#1c1c1c;box-shadow:inset 0 0 0 1px #333}
+.pads .pad.pulse{animation:pad-pulse 1s ease-in-out infinite}
+.pads .pad.blink{animation:pad-blink .5s steps(1) infinite}
+@keyframes pad-pulse{50%{opacity:.15}}
+@keyframes pad-blink{50%{opacity:0}}
 .target.current .lcd{box-shadow:none}
 .empty{color:var(--dim);font-size:13px}
 

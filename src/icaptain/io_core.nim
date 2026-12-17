@@ -754,10 +754,12 @@ proc push_pixels(self: var IoApp) =
         if self.rules_on and self.rules.knob_editing:
           self.rules.edit_led(i, int64(self.engine.ticks_ms))
         elif self.sw_advanced(i):
-          if self.rules_on: self.rules.switch_led(i, int64(self.engine.ticks_ms))
+          if self.rules_on: self.rules.switch_led(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
           else: off               # out of date: inert
         elif self.rules_on and self.rules.light(i) >= 0:   # a step lit it
           led_of_look(self.rules.light(i))
+        elif self.engine.is_pad(i):       # the host's colour (PADS.md)
+          led_of_look(self.engine.pad_look(i, self.engine.ticks_ms))
         else: self.engine.config.palette.led_of(self.engine.shade_of(i))
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
@@ -883,8 +885,11 @@ proc publish_status(self: var IoApp): bool =
       self.rules.copy_label(i, s.sw_label[i])
     elif self.rules_on and self.rules.light(i) >= 0:   # a standard switch a step lit
       s.sw_rgb[i] = int32(self.rules.light(i))
+    elif eng.is_pad(i):                 # a pad: the host's colour, drawn in time (PADS.md)
+      s.sw_rgb[i] = int32(pad_code(eng.sw[i].pad))
     else:
       s.sw_rgb[i] = -1
+  s.pad_beat = eng.pad_clock.beat
   if self.rules_on and self.rules.knob_editing:
     template pl: untyped = self.rules
     s.edit_on = true
@@ -966,6 +971,7 @@ proc tick*(self: var IoApp): bool =
     self.hal.watchdog_feed()
     if now - self.fw_boot_ms >= TRIAL_CONFIRM_MS: self.confirm_firmware()
   self.engine.ticks_ms = now
+  self.engine.pad_clock.idle(now)
   var sent = false
 
   # Core1's side: the UI state, and a new config if one was sent.
@@ -1120,6 +1126,9 @@ proc tick*(self: var IoApp): bool =
 
   # Incoming MIDI -> feedback.
   for m in self.hal.midi_poll():
+    if m.realtime != 0:                 # the clock (pads pulse and blink to it)
+      self.engine.on_realtime(m.realtime, now)
+      continue
     self.stream.add_midi(false, route_of(m.port), m.msg.to_bytes)
     self.engine.on_midi_in(m.msg, m.port, self.usb_gear)   # (log, thru)
     if self.rules_on: self.rules.midi_in(m.msg)

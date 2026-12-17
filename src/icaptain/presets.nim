@@ -14,6 +14,7 @@
 import ./models/[config, controls, palette, midi]
 import ./core
 import ./rig
+from ./pad import PAD_CHANNEL
 
 type PresetId* = enum
   PRESET_PALETTE_HOST   ## first-run "Palette (host-driven)" default
@@ -62,6 +63,7 @@ proc apply_pad_mpk*(c: var Config) =
   for i in [0, 1, 2, 3, 5, 6, 7, 8, 4, 9]:
     if i >= c.switches.len: continue
     c.switches[i].send_mode = SEND_PAD
+    c.switches[i].channel = PAD_CHANNEL         # the MPK's pads' channel (PADS.md)
     let pad = default_pad_for(i, c.switches.len, used)
     c.switches[i].pad = pad
     if not pad.bank_b: used[pad.index - 1] = true

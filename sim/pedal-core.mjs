@@ -64,6 +64,15 @@ function fnv1a(bytes) {
   return h;
 }
 
+// The tags the firmware's MIDI rings start with (hal/pico/usb.nim). A ring is
+// found by its tag, and dropped when its tag is gone: after a restart SRAM
+// still holds what the chip had, and a tag found before the firmware sets its
+// ring up again can be a stale copy (the bytes of a firmware image an update
+// left in a buffer), which the firmware's stack then overwrites.
+const MIDI_TAG = [73, 67, 65, 80, 77, 73, 68, 73];      // ICAPMIDI
+const MIDI_IN_TAG = [73, 67, 65, 80, 77, 73, 73, 78];   // ICAPMIIN
+const hasTag = (ram, at, tag) => tag.every((c, k) => ram[at + k] === c);
+
 export function storeToFlash(flash, offset, magic, bytes) {
   if (12 + bytes.length > REGION) throw new Error('too big for its flash region');
   const head = new Uint8Array(12);
@@ -256,8 +265,9 @@ export class PedalCore {
 
   _readMidi() {
     const ram = this._sram();
+    if (this._midiAt >= 0 && !hasTag(ram, this._midiAt, MIDI_TAG)) { this._midiAt = -1; this._midiRead = 0; }
     if (this._midiAt < 0) {
-      const tag = [73, 67, 65, 80, 77, 73, 68, 73];   // ICAPMIDI
+      const tag = MIDI_TAG;
       outer: for (let i = 0; i + 8 <= ram.length; i += 4) {
         for (let k = 0; k < 8; k++) if (ram[i + k] !== tag[k]) continue outer;
         this._midiAt = i;
@@ -330,8 +340,9 @@ export class PedalCore {
   // no ring (before boot, or an older image, which can't hear MIDI).
   sendMidi(bytes = []) {
     const ram = this._sram();
+    if (this._midiInAt >= 0 && !hasTag(ram, this._midiInAt, MIDI_IN_TAG)) this._midiInAt = -1;
     if (this._midiInAt < 0) {
-      const tag = [73, 67, 65, 80, 77, 73, 73, 78];   // ICAPMIIN
+      const tag = MIDI_IN_TAG;
       outer: for (let i = 0; i + 8 <= ram.length; i += 4) {
         for (let k = 0; k < 8; k++) if (ram[i + k] !== tag[k]) continue outer;
         this._midiInAt = i;
