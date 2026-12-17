@@ -1748,7 +1748,7 @@ proc add_gear_clicked() =
     say("This step needs a group, not gear.")
     return
   var w = if picking != nil: picking.want else: w_none
-  if w == w_state: w = w_onoff                 # (something with a value: on and off, to start)
+  if w == W_STATE: w = w_onoff                 # (something with a value: on and off, to start)
   var id = ""
   edit(proc (d: JsonNode) =
     id = d.add_gear("")
@@ -2449,7 +2449,7 @@ proc target_button(key, prompt: string, w: Want, t, id: string, done: proc (t, i
         of w_options: "gear with options" & too
         of w_action: "gear with actions"
         of w_knob: "gear with a knob" & too
-        of w_state: "gear" & too
+        of W_STATE: "gear" & too
         else: "a group"
       start_pick(key, prompt & ": pick " & words & ".", w, (if id == "": @[] else: @[(t, id)]), false,
                  done, no_memory, use)
@@ -2534,7 +2534,7 @@ proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard:
 
 proc step_kinds(kind: string, depth: int): seq[(string, string)] =
   for (v, t) in StepKinds:
-    if v == kind or v != "if" or depth < MaxDepth: result.add (v, t)
+    if v == kind or v != "if" or depth < MAX_DEPTH: result.add (v, t)
 
 proc steps_changed(d, c: JsonNode, fresh = false, was = true) =
   ## After a step changed: the light follows (`was`: it followed the first
@@ -2775,7 +2775,7 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
     else:
       let (gid, pid) = x.cond_subject
       let g = doc.gear(gid)
-      target_button(key & ":cond", prompt, w_state, "gear", gid, proc (t, id: string) =
+      target_button(key & ":cond", prompt, W_STATE, "gear", gid, proc (t, id: string) =
         upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, id)))
       let parts = doc.cond_parts(gid)
       if g != nil and (parts.len >= 2 or g.is_memory or g.find_part(pid) == nil):

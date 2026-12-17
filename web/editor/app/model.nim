@@ -39,19 +39,19 @@ const
   CondKinds* = [("is", "Something is…"), ("group", "The rig matches a group"),
                 ("held", "It's been held at least")]
     ## What a condition checks, as the editor offers it. "Something is…"
-    ## is any part with a value (`IsKinds`: a toggle on or off, a list's
+    ## is any part with a value (`IS_KINDS`: a toggle on or off, a list's
     ## option, a knob or number at least or below a number).
-  IsKinds* = ["on", "off", "option", "at_least", "below"]
+  IS_KINDS* = ["on", "off", "option", "at_least", "below"]
     ## The conditions "Something is…" writes, by what they compare.
   DefaultHoldMs* = 500    ## the rig's hold time when it doesn't say
   DoubletapMs* = 300      ## how long a double-tap switch's press waits
-  MaxDepth* = 2   ## how deep the editor nests If steps (an Else if is no deeper)
+  MAX_DEPTH* = 2   ## how deep the editor nests If steps (an Else if is no deeper)
 
 type
   Want* = enum
     ## What a step needs to act on: a kind of part, or a group.
     w_none, w_onoff, w_options, w_action, w_knob, w_group,
-    w_state  ## a part with a value: a toggle, a list or a knob (a condition's "Something is…")
+    W_STATE  ## a part with a value: a toggle, a list or a knob (a condition's "Something is…")
 
   PartUse* = enum
     ## Which parts a picker offers: any (`pu_read`: a condition, a value),
@@ -298,14 +298,14 @@ proc want_of*(kind: string): Want =
   of Actions: w_action
   else: w_none
 
-const StateKinds* = [Toggles, Lists, Knobs]
+const STATE_KINDS* = [Toggles, Lists, Knobs]
   ## The kinds of part with a value (what "Something is…" reads).
 
 proc can*(g: JsonNode, w: Want): bool =
   if g == nil: return false
   case w
   of w_none, w_group: true
-  of w_state: StateKinds.any_it(g.has_part(it))
+  of W_STATE: STATE_KINDS.any_it(g.has_part(it))
   else: g.has_part(kind_of(w))
 
 proc part_ok*(p: JsonNode, use: PartUse): bool =
@@ -324,7 +324,7 @@ proc can_use*(g: JsonNode, w: Want, use: PartUse): bool =
   if g == nil: return false
   case w
   of w_none, w_group: true
-  of w_state: StateKinds.any_it(g.use_parts(it, use).len > 0)
+  of W_STATE: STATE_KINDS.any_it(g.use_parts(it, use).len > 0)
   else: g.use_parts(kind_of(w), use).len > 0
 
 proc first_use*(g: JsonNode, kind: string, use: PartUse): string =
@@ -988,7 +988,7 @@ proc is_ge(g: JsonNode): bool =
 
 proc cond_kind*(x: JsonNode): string =
   ## The editor's kind for a condition ("" for one it doesn't show): one of
-  ## `IsKinds`, "group" or "held".
+  ## `IS_KINDS`, "group" or "held".
   if x == nil or x.kind != JObject: return ""
   if x.is_read("on"): return "on"
   if x.len != 1: return ""
@@ -1003,7 +1003,7 @@ proc cond_kind*(x: JsonNode): string =
 
 proc cond_choice*(kind: string): string =
   ## Which of `CondKinds` a condition is ("is" for any part's value).
-  if kind in IsKinds: "is" else: kind
+  if kind in IS_KINDS: "is" else: kind
 
 proc cond_read(x: JsonNode): JsonNode =
   ## What a condition reads ({"on" | "option" | "knob": g, "part": p}).
@@ -1038,7 +1038,7 @@ proc cond_want*(kind: string): Want =
   of "on", "off": w_onoff
   of "option": w_options
   of "at_least", "below": w_knob
-  of "is": w_state
+  of "is": W_STATE
   else: w_none
 
 proc kind_cond(kind: string): string =
@@ -1072,7 +1072,7 @@ proc new_cond*(kind: string, prev: JsonNode = nil): JsonNode =
   case kind
   of "group": %*{"group": ""}
   of "held": %*{"held": true}
-  of "is": (if pk in IsKinds: prev.copy else: read_of("", "", "on"))
+  of "is": (if pk in IS_KINDS: prev.copy else: read_of("", "", "on"))
   else:
     if prev == nil or cond_want(kind) != cond_want(pk): (g, p) = ("", "")
     case kind
@@ -1092,7 +1092,7 @@ proc cond_on_part*(d: JsonNode, x: JsonNode, gid, pid: string): JsonNode =
   let k = x.cond_kind
   let g = d.gear(gid)
   let kind = if g == nil: "" else: g.part_kind(pid)
-  let want = if kind != "": kind_cond(kind) elif k in IsKinds: k else: "on"
+  let want = if kind != "": kind_cond(kind) elif k in IS_KINDS: k else: "on"
   let same = cond_want(want) == cond_want(k)
   case want
   of "option":
@@ -1107,7 +1107,7 @@ proc cond_on_part*(d: JsonNode, x: JsonNode, gid, pid: string): JsonNode =
 
 proc state_kind_of(g: JsonNode, use = pu_read): string =
   ## The first kind of part with a value a gear has (toggles, lists, knobs).
-  for kind in StateKinds:
+  for kind in STATE_KINDS:
     if g.use_parts(kind, use).len > 0: return kind
 
 proc set_cond_target*(d: JsonNode, x: JsonNode, id: string): JsonNode =
@@ -1133,7 +1133,7 @@ proc set_cond_value*(x: JsonNode, how: string, value: JsonNode = nil): JsonNode 
   if v == nil and how in ["at_least", "below"]: v = %x.cond_number
   cond_of(how, g, p, v)
 
-const KindWords = {Toggles: "on/off", Lists: "options", Knobs: "knob"}.to_table
+const KIND_WORDS = {Toggles: "on/off", Lists: "options", Knobs: "knob"}.to_table
 
 proc cond_parts*(d: JsonNode, gid: string): seq[(string, string)] =
   ## (id, words) of each part a condition can read, its kind in brackets:
@@ -1142,13 +1142,13 @@ proc cond_parts*(d: JsonNode, gid: string): seq[(string, string)] =
   let g = d.gear(gid)
   if g == nil: return
   let mem = g.is_memory
-  for kind in StateKinds:
+  for kind in STATE_KINDS:
     for p in g.parts(kind):
       let words = if mem: (case kind
                             of Toggles: "yes or no"
                             of Lists: "list"
                             else: "number")
-                  else: KindWords[kind]
+                  else: KIND_WORDS[kind]
       let name = if mem: p.name_of(p.part_id) else: g.part_name(gid, p)
       result.add (p.part_id, name & " (" & words & ")")
 
