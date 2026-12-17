@@ -8,7 +8,7 @@
 //   fw.version      '0.1.0'
 //   fw.slots        [{offset, length, crc}] (A, B), or [] for an image without slots
 //   fw.layout       the flash map it's for (`FLASH_LAYOUT`), or 0 for one without slots
-//   fw.image(slot)  that slot's bytes (Uint8Array), to send as target 4
+//   fw.image(slot)  that slot's bytes (Uint8Array), to send as target 6
 //   fw.uf2          the uf2 itself (for flashing the usual way)
 //
 // The editor doesn't carry the uf2 itself but its parts (`remoteFirmware`, below):

@@ -300,6 +300,12 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 .menu .item.on{font-weight:600}
 .menu .item.danger{color:var(--bad, #c0392b)}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.menu .itemrow{display:flex;align-items:stretch;gap:2px}
+.menu .itemrow .item:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .item.x{flex:none;width:30px;text-align:center;color:var(--dim)}
+.menu .item.x:hover{color:var(--bad, #c0392b)}
+.menu .menupart{display:flex;flex-direction:column;gap:2px}
+.menu .menunote{margin:2px 8px;font-size:12.5px;color:var(--dim)}
 .msgs{display:flex;flex-direction:column;gap:4px;margin:6px 0}
 .msgs .btn.small{align-self:flex-start}
 .kl{display:flex;flex-direction:column;gap:4px;margin:10px 0 6px;max-width:300px}

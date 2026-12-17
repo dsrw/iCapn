@@ -19,6 +19,10 @@
 //   await link.hold()              what holding the push does, at once (protocol 10)
 //   await link.readSettings() / writeSettings({ brightness: 40 })
 //   await link.upload({ program, config })
+//   await link.savedRigs()         the rigs it keeps (protocol 11): {slots, free, rigs: [{slot, name, id, ...}]}
+//   await link.readSavedRig(slot)  one of them: {config, program}
+//   await link.saveRig({ config, program }, { replace })   kept under its config's name: its slot
+//   await link.deleteSavedRig(slot)
 //   link.close()                   done with it: nothing more sent, everything waiting stops
 //
 // Requests resolve with the pedal's answer; a NAK rejects with a PedalError.
@@ -29,10 +33,14 @@ export const CMD = {
   HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
   READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
   SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27, MIRROR_SUB: 0x28, PAGE: 0x29,
-  DO: 0x2a,
+  DO: 0x2a, RIGS: 0x2b,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
+  RIG_LIST: 0x47,
 };
-export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_FIRMWARE = 4;
+// Targets (SYSEX.md). The firmware was 4 on the first flash layout; 6 is the
+// second's (SYSEX-DFU.md), so neither firmware is ever written into the other's map.
+export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_SAVED_RIG = 5, TARGET_FIRMWARE = 6;
+export const TARGET_SAVED_FIRST = 32;   // READ and CLEAR of 32 + k: saved rig k (protocol 11)
 const CHUNK = 256;                   // DATA's bytes every protocol takes (protocol 7's INFO says more: 1024)
 const TURN_BIAS = 8192;
 const SCREENS = { release: 0, home: 1, setup: 2, controls: 3, control: 4, display: 5, system: 6, palette: 7, learn: 8 };
@@ -42,10 +50,12 @@ const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_ba
   'battery_charging', 'radio_on', 'radio_id', 'thru_usb', 'thru_din', 'usb_role'];
 const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din', 'usb_role']);
 const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too large', 'no upload',
-  'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way', 'busy in its menus'];
+  'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way', 'busy in its menus',
+  'no room for another rig'];
 export const SE_ORDER = 3;           // NAK: DATA at the wrong offset; its value is the one the pedal wants
 export const SE_CHECK = 10;          // NAK: the frame's check didn't match; send it again
 export const SE_BUSY = 11;           // NAK: someone's using its menus; send the upload again once they're done
+export const SE_FULL = 12;           // NAK: every saved-rig slot is taken (protocol 11)
 const LOST = "The pedal didn't get that. Check the cable.";
 const CLOSED = 'The connection to the pedal was closed.';
 // What a request (or DATA) waiting on a link that's closed fails with.
@@ -147,7 +157,10 @@ export function decodeInfo(b) {
       build: v5 ? hex(getNum(b, 51, 5), 8) : null,      // '00000000': not a firmware image (the host engine)
       canUpdate: !!(ff & 1), trial: !!(ff & 2), slot: (ff >> 2) & 1,
       foreign: !!(ff & 8),             // another chip's firmware (the ESP32-S3's): its build isn't the editor's to compare
+      // The flash map its slots are in (SYSEX-DFU.md): 2 since protocol 11 (bit 4), 1 before; 0 if it can't update.
+      layout: ff & 16 ? 2 : ff & 1 ? 1 : 0,
     },
+    savedRigs: !!(ff & 32),            // it keeps rigs (protocol 11): RIGS, target 5
     programFormat: b[38],
     mode: b[39] ? 'editing' : 'playing',
     subscribed: !!(b[40] & 1), locked: !!(b[40] & 2),
@@ -195,6 +208,21 @@ export function decodeEvents(b) {
     i += n;
   }
   return out;
+}
+
+// A saved rig's bytes (its *bundle*): the config's length (4 bytes, LE), the
+// config's blob, the program.
+export function joinRig(config, program = []) {
+  const out = new Uint8Array(4 + config.length + program.length);
+  new DataView(out.buffer).setUint32(0, config.length, true);
+  out.set(config, 4);
+  out.set(program, 4 + config.length);
+  return out;
+}
+export function splitRig(bytes) {
+  const n = bytes.length >= 4 ? new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true) : 0;
+  if (n < 1 || 4 + n > bytes.length) throw new Error('not a saved rig');
+  return { config: bytes.slice(4, 4 + n), program: bytes.slice(4 + n) };
 }
 
 export class PedalError extends Error {
@@ -361,6 +389,47 @@ export class PedalLink {
     }
   }
   async readBoard() { return JSON.parse(new TextDecoder().decode(await this.read(TARGET_BOARD))); }
+
+  // ---- saved rigs (protocol 11; SYSEX.md, "Saved rigs") ------------------------
+  // The rigs it keeps, one of each name: {slots (how many it can), free, rigs:
+  // [{slot, name, id, fingerprint, version ('xxxxxxxx'), edited, length}]}.
+  async savedRigs() {
+    const rigs = [];
+    let slots = 0, free = 0;
+    for (let from = 0; from !== 0x7f;) {
+      const r = await this.request(CMD.RIGS, [from]);
+      if (r.cmd === CMD.NAK) throw new PedalError(r.body[0], getNum(r.body, 1, 5));
+      const b = r.body;
+      [slots, free, from] = b;
+      for (let i = 3; i < b.length;) {
+        const e = { slot: b[i], fingerprint: hex(getNum(b, i + 1, 5), 8), version: hex(getNum(b, i + 6, 5), 8),
+                    edited: b[i + 11] === 1, length: getNum(b, i + 12, 3) };
+        i += 15;
+        const texts = [];
+        for (let t = 0; t < 2; t++) {
+          const n = b[i], packed = n + Math.ceil(n / 7);
+          texts.push(new TextDecoder().decode(Uint8Array.from(unpack7(b.slice(i + 1, i + 1 + packed)))));
+          i += 1 + packed;
+        }
+        [e.name, e.id] = texts;
+        rigs.push(e);
+      }
+    }
+    return { slots, free, rigs };
+  }
+  // One: {config (its blob, bytes), program (bytes; empty: none)}.
+  async readSavedRig(slot) { return splitRig(await this.read(TARGET_SAVED_FIRST + slot)); }
+  // Kept on the pedal under its config's name (a saved rig of that name is
+  // replaced); `replace`: the slot it may go over when none is free. Its slot.
+  async saveRig({ config, program = new Uint8Array(0) }, { replace = -1 } = {}) {
+    const bytes = joinRig(config, program);
+    const crc = crc32(bytes);
+    await this.command(CMD.BEGIN, [TARGET_SAVED_RIG, ...num(bytes.length, 5), ...num(crc, 5),
+                                   replace >= 0 ? replace : 0x7f]);
+    await this.sendData(bytes, { chunk: this.chunk });
+    return this.command(CMD.COMMIT);
+  }
+  deleteSavedRig(slot) { return this.command(CMD.CLEAR, [TARGET_SAVED_FIRST + slot]); }
   readConfig() { return this.read(TARGET_CONFIG); }
   readRules() { return this.read(TARGET_RULES); }
 

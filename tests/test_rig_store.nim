@@ -351,7 +351,11 @@ suite "saved rigs over SysEx (SYSEX.md, protocol 11)":
     check r[^1].cmd == CMD_ACK
     let slot = int(get_num(r[^1].body, 1, 5))
     check app.slot_of("From editor") == slot and app.all_whole
-    check app.saved[0].id == "ed-1"
+    check app.saved[0].id == "ed-1" and not app.saved[0].edited
+    check app.saved[0].version == app.saved[0].fingerprint     # (as an upload: the version the editor sent)
+    check app.load_rig(slot) == RN_LOADED
+    check app.engine.config.system.rig_id == "ed-1" and not app.engine.config.system.rig_edited
+    check app.engine.config.system.rig_version == app.rig_fp
     c.switches[0].cc = 55                               # again, changed: replaced
     check app.send_all(rig_frames(bundle_of(c)))[^1].cmd == CMD_ACK
     check app.names == @["From editor"]

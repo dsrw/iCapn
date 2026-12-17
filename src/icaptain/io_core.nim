@@ -495,6 +495,8 @@ proc load_rig*(self: var IoApp, slot: int): RigNote =
   var cfg = self.engine.config
   take_config_blob(move blob, cfg)         # (its source is kept, not copied)
   cfg.keep_pedal_own(self.engine.config)
+  cfg.system.rig_version = r.version       # (its header says where it stands with the editor)
+  cfg.system.rig_edited = r.edited
   self.rig_taken(cfg)
   self.load_rules(quiet = true)
   self.log_rules(3)
@@ -571,10 +573,11 @@ proc rig_step(self: var IoApp, o: RxOut): seq[uint8] =
     copy_mem(addr blob[0], p[4].addr, n)
     discard take_config_blob(move blob, c)
     let name = stored_name(sys.name)
+    let fp = rig_fingerprint(c)
+    # As an upload's: the version the editor sent, not edited since.
     let ok = self.hal.commit(SavedRig(slot: w.slot, seq: next_seq(self.saved), name: name, id: sys.rig_id,
                                       len: w.len, crc: self.rig_rx_crc, config_len: n,
-                                      fingerprint: rig_fingerprint(c), version: sys.rig_version,
-                                      edited: sys.rig_edited))
+                                      fingerprint: fp, version: fp, edited: false))
     if ok:
       self.hal.remove_named(self.saved, name, but = w.slot)
       if self.rig_rx_replace >= 0 and self.rig_rx_replace != w.slot: self.hal.remove(self.rig_rx_replace)
