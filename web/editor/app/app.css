@@ -73,6 +73,11 @@ a:hover{text-decoration:underline}
 /* the pedal, without its screen */
 .pedal{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;container-type:inline-size;background:var(--metal);border:1px solid var(--metal-line);border-radius:14px;padding:12px 14px;color:var(--metal-ink)}
 .pedal.picked{box-shadow:0 0 0 2px var(--accent)}
+.pedal.target{border:1px dashed var(--accent)!important;background:var(--metal)!important;box-shadow:0 0 0 3px var(--accent-soft);cursor:pointer}
+.pedal.target:hover{box-shadow:0 0 0 3px var(--accent)}
+.pedal.member{box-shadow:0 0 0 2px var(--accent)}
+.pedal.rel{box-shadow:0 0 0 1px var(--accent)}
+.chip.live{max-width:none;margin:4px 0 8px}
 /* pages: editor tabs below the pedal (not hardware) */
 .pages{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 0;max-width:480px}
 .plabel{font-size:11px;color:var(--dim);margin-right:4px}
@@ -103,7 +108,8 @@ a:hover{text-decoration:underline}
 .enct b{font:600 10.5px "JetBrains Mono",monospace}
 .enct small{opacity:.7;max-width:9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .enct em.midi{font:600 9.5px Archivo,sans-serif;font-style:normal;background:var(--accent);color:#1a0f04;border-radius:4px;padding:0 4px;align-self:flex-start}
-.encctl.dimmed,.encctl.target{opacity:.28}
+.encctl.dimmed{opacity:.28}
+.encctl.target,.exp.target{border:1px dashed var(--accent)!important;background:var(--accent-soft)!important}
 .exp{display:grid;grid-template-columns:minmax(64px,112px) minmax(40px,1fr) 24px;align-items:center;gap:8px;border:1px solid transparent;border-radius:7px;padding:2px 6px;font-size:11.5px}
 .exp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exp input{width:100%;accent-color:var(--accent)}

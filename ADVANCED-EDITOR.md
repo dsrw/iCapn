@@ -261,16 +261,36 @@ ordinary steps, which can then be seen and edited like any others.
   unfinished Else if (no condition picked, or what it checks gone) is a
   problem, "Step 1, Else if 2 has no gear picked.", and is left out of
   what the pedal gets (what's after it in the chain stays).
-- **The Pedal** (SCHEMA-V1 §4) is the pedal itself as gear: always first in
-  the rig, with a dashed outline, never deleted, no channel, MIDI, Follows or
-  actions. Its panel lists its built-in parts (the page, with two pages or
-  more; the brightness; the battery, on power and has a battery, marked
-  "Only read") and its memories: any number of "Yes or no", "One of a list"
-  (named options) and "A number" (from–to), each with a start, added there.
-  Its chip shows the page and the memories. Going to a page is a step on
-  the Pedal's page (Pick an option, Next, Previous); setting the brightness
-  a step on its brightness (Set a knob or number). Groups set its memories,
-  page and brightness as they set gear.
+- **The Pedal** (SCHEMA-V1 §4) is the pedal itself as gear: never deleted,
+  no channel, MIDI, Follows or actions. It has no chip (2026-12-17): it's the
+  pedal drawing. Clicking the drawing around the switches opens **The
+  pedal**: the rig's own steps, then its parts: its built-in parts (the
+  page, with two pages or more; the brightness; the battery, on power and
+  has a battery, marked "Only read"), its switches with states, and its
+  memories: any number of "Yes or no", "One of a list" (named options) and
+  "A number" (from–to), each with a start, added there; in Play, what it
+  holds now at the top. Going to a page is a step on the Pedal's page (Pick
+  an option, Next, Previous); setting the brightness a step on its
+  brightness (Set a knob or number). Groups set its memories, page and
+  brightness as they set gear.
+- **Picking on the drawing** (2026-12-17). A picker wanting something the
+  Pedal offers marks the drawing in the picking style, as gear's chips:
+  - a switch (an expression jack's switch, the encoder's push) with states
+    is its list, picked by itself: Pick (a state by name), Next, Previous,
+    "Something is…", a light by its list;
+  - a switch acting on exactly one part of gear that fits picks that part
+    (switch 6 "Turn on and off Big Muff": Big Muff's on and off);
+  - around the switches, the Pedal, then which of its parts as for any gear;
+  - the page tabs still change the page, to reach a page's switches.
+  A two-state switch (one state lit, one not) is something to turn on and
+  off too: Turn on picks its lit state, Turn off its unlit one, Turn on and
+  off is Next, and those steps show so (written as `pick` / `next` on its
+  list). Choosing a state runs its steps. Choosing a group's gear, a switch
+  with states adds its list to the group, the body the Pedal's other parts.
+  What a control's lines pointed at on the Pedal's chip they point at on the
+  drawing: the switch whose states it names (or the body, highlighted).
+  A switch's states' steps count as what it acts on (its lines, its knobs
+  to edit when held).
 
 **Built (2026-12-15): gear's parts.** A gear has any number of toggles ("On
 and off"), lists ("Options"), knobs and actions; a part has a name of its
@@ -357,7 +377,7 @@ by itself (UNIFIED-CONFIG.md). Back to Steps, the two become the toggle step
 and its light again; other states' second state's steps become the press's.
 - The expression jacks (as switches) and the encoder's push have Steps,
   States and Momentary too, without colours.
-- The Pedal's panel lists **Switches with states** (the list, its states,
+- The pedal's panel lists **Switches with states** (the list, its states,
   "open" to the switch). Anything reads and sets them as it does any list:
   Pick, Next, If, lights, groups.
 - **Apply group** and **Clear group** take "a group" or "the group a list

@@ -2023,9 +2023,13 @@ proc set_member_part*(d: JsonNode, gid, gear_id, pid: string, v: JsonNode) =
 
 proc control_targets*(c: JsonNode): seq[(string, string)] =
   ## ("gear" | "group" | "timer", id) a control acts on: its steps (every
-  ## list), the knob it moves.
+  ## list, its states' too), the knob it moves.
   for ev in c.event_keys:
     for a in c.read_steps(ev).get_elems:
+      for t in a.step_targets:
+        if t notin result: result.add t
+  for x in c{"states"}.get_elems:
+    for a in x{"do"}.get_elems:
       for t in a.step_targets:
         if t notin result: result.add t
   for a in c{"on"}{"change"}.get_elems:
@@ -2042,6 +2046,152 @@ proc controls_using*(d: JsonNode, what, id: string): seq[JsonNode] =
   ## Controls (on every page) acting on gear or a group.
   for c in d{"controls"}.get_elems:
     if (what, id) in c.control_targets: result.add c
+
+# --- the pedal drawing as a picker ----------------------------------------------------------------
+# The Pedal has no chip: a picker wanting something it can offer takes it on
+# the drawing. A switch (an expression jack's, the encoder's push) with
+# states is its list; a switch whose steps act on one part of gear is that
+# part; the pedal's body is the Pedal, its part then picked as any gear's.
+
+proc pedal_refs*(n: JsonNode): seq[string] =
+  ## The Pedal's parts named anywhere in `n` (steps, conditions, values).
+  if n == nil: return
+  case n.kind
+  of JObject:
+    let p = n{"part"}
+    if p != nil and p.kind == JString:
+      for k in ["gear", "on", "option", "knob"]:
+        if n{k}.get_str("") == PedalId and p.get_str notin result: result.add p.get_str
+    for _, v in n.pairs:
+      for r in pedal_refs(v):
+        if r notin result: result.add r
+  of JArray:
+    for v in n:
+      for r in pedal_refs(v):
+        if r notin result: result.add r
+  else: discard
+
+proc state_lit*(x: JsonNode): bool = x{"colour"}.get_int(0) > 0 and not x{"dim"}.get_bool(false)
+  ## A state its switch shows lit (not dark, nor dim).
+
+proc states_control*(d: JsonNode, pid: string): JsonNode =
+  ## The control whose states are the Pedal's list `pid`, or nil.
+  for c in d.states_with:
+    if states_list_id(c) == pid: return c
+
+proc two_states*(d: JsonNode, pid: string): tuple[lit, unlit: string] =
+  ## A switch with two states, one lit and one not: their ids (the Pedal's
+  ## list `pid`); ("", "") for any other.
+  let c = d.states_control(pid)
+  if c == nil or c["states"].len != 2: return
+  let (a, b) = (c["states"][0], c["states"][1])
+  if a.state_lit == b.state_lit: return
+  if a.state_lit: (a["id"].get_str, b["id"].get_str) else: (b["id"].get_str, a["id"].get_str)
+
+proc switch_toggle*(d: JsonNode, kind, pid: string): JsonNode =
+  ## Turn on / Turn off / Turn on and off a two-state switch (one lit, one
+  ## not): pick its lit state, its unlit one, the next one. Nil if `pid`
+  ## isn't such a switch's.
+  let (lit, unlit) = d.two_states(pid)
+  if lit == "": return nil
+  case kind
+  of "on": %*{"op": "pick", "gear": PedalId, "part": pid, "option": lit}
+  of "off": %*{"op": "pick", "gear": PedalId, "part": pid, "option": unlit}
+  of "toggle": %*{"op": "next", "gear": PedalId, "part": pid}
+  else: nil
+
+proc shown_kind*(d: JsonNode, a: JsonNode): string =
+  ## The kind the editor shows a step as: a pick or a next on a two-state
+  ## switch is its Turn on, Turn off, Turn on and off.
+  result = a.step_kind
+  if result notin ["pick", "next"]: return
+  let (g, p) = a.subject
+  if g != PedalId: return
+  let (lit, unlit) = d.two_states(p)
+  if lit == "": return
+  if result == "next": return "toggle"
+  let o = a{"option"}
+  if o != nil and o.kind == JString:
+    if o.get_str == lit: return "on"
+    if o.get_str == unlit: return "off"
+
+proc is_switch_toggle*(d: JsonNode, a: JsonNode): bool =
+  ## A step shown as turning a two-state switch on or off.
+  d.shown_kind(a) != a.step_kind
+
+proc new_step_from*(d: JsonNode, kind: string, prev: JsonNode): JsonNode =
+  ## A step of another kind in place of `prev`, keeping what it acts on where
+  ## it fits: a two-state switch turned on and off stays that switch.
+  let (g, p) = if prev != nil: prev.subject else: ("", "")
+  if g == PedalId and kind in ["toggle", "on", "off"]:
+    let x = d.switch_toggle(kind, p)
+    if x != nil: return x
+  if prev != nil and d.is_switch_toggle(prev) and kind in ["pick", "next", "prev"]:
+    result = new_step(kind)
+    result["gear"] = %PedalId
+    result["part"] = %p
+    if kind == "pick": result["option"] = %d.first_option(PedalId, p)
+    return
+  new_step(kind, prev)
+
+proc set_step_on*(d: JsonNode, a: JsonNode, gid, pid: string) =
+  ## Point a step at gear's part at once (picked on the drawing): a switch
+  ## with two states turned on and off by Turn on / off / on and off.
+  let k = d.shown_kind(a)
+  if gid == PedalId and k in ["toggle", "on", "off"]:
+    let x = d.switch_toggle(k, pid)
+    if x != nil:
+      a.replace_with(x)
+      return
+  if d.is_switch_toggle(a): a.replace_with(new_step(k))
+  d.set_step_target(a, gid)
+  if pid != "": d.set_step_part(a, pid)
+
+proc subjects_of(c: JsonNode): seq[(string, string)] =
+  ## The parts a control's steps act on (each once; its states' too).
+  var lists: seq[JsonNode]
+  for ev in c.event_keys: lists.add c.read_steps(ev)
+  for x in c{"states"}.get_elems: lists.add x{"do"}
+  for l in lists:
+    for a in l.all_steps:
+      let s = a.subject
+      if s[0] != "" and s notin result: result.add s
+
+proc part_fits*(d: JsonNode, gid, pid: string, w: Want, use: PartUse): bool =
+  ## Gear's part a picker wanting `w` (and parts it can `use`) takes.
+  let g = d.gear(gid)
+  if g == nil: return false
+  let p = g.find_part(pid)
+  if p == nil or not p.part_ok(use): return false
+  let kind = g.part_kind(pid)
+  case w
+  of W_STATE: kind in STATE_KINDS
+  of w_none, w_group: false
+  else: kind == kind_of(w)
+
+proc control_pick*(d: JsonNode, c: JsonNode, w: Want, use: PartUse): (string, string) =
+  ## What clicking a control on the drawing picks for a picker: its states
+  ## (the Pedal's list; for a switch's on and off, a two-state one too), or
+  ## the one part of gear its steps act on; ("", "") when it offers nothing.
+  if c == nil: return
+  if c.has_states:
+    let pid = states_list_id(c)
+    if d.part_fits(PedalId, pid, w, use): return (PedalId, pid)
+    if w == w_onoff and use != pu_own and d.two_states(pid).lit != "": return (PedalId, pid)
+    return
+  let ss = c.subjects_of
+  if ss.len == 1 and d.part_fits(ss[0][0], ss[0][1], w, use): return ss[0]
+
+proc toggle_member_part*(d: JsonNode, gid, gear_id, pid: string) =
+  ## One part of gear in a group or out (the gear goes with its last part).
+  let s = d.group(gid).obj("sets")
+  if s{gear_id}{pid} != nil:
+    s[gear_id].delete pid
+    if s[gear_id].len == 0: s.delete gear_id
+  else:
+    let g = d.gear(gear_id)
+    let v = part_start(g, g.find_part(pid))
+    if v != nil: s.obj(gear_id)[pid] = v
 
 proc matches*(d: JsonNode, gid: string, on: Table[string, bool], option: Table[string, string],
               knob: Table[string, int]): bool =

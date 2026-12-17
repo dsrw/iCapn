@@ -1557,3 +1557,106 @@ suite "If with Else ifs":
     two.steps[0].add_else_if
     two.steps[0].elifs[0]["cond"] = %*{"group": "g"}
     check ("group", "g") in two.steps[0].step_targets
+
+suite "picking on the pedal drawing":
+  proc fx(): JsonNode =
+    result = new_doc()
+    result["gear"]["fx"] = %*{"name": "Big Muff", "channel": 1,
+      "toggles": [{"id": "on", "name": "On", "cc": 21}, {"id": "boost", "name": "Boost", "cc": 22}],
+      "lists": [{"id": "amp", "name": "Amp", "send": "pc", "options": [
+        {"id": "clean", "name": "Clean", "value": 0}, {"id": "lead", "name": "Lead", "value": 1}]}],
+      "knobs": [{"id": "mix", "name": "Mix", "cc": 30}]}
+
+  proc press(rt: var Runtime, i: int): seq[(int, int)] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    result = rt.sent.map_it((int(it.number), int(it.value)))
+    rt.sent.set_len 0
+
+  proc runtime_of(d: JsonNode): Runtime =
+    let up = pedal_upload(d)
+    check up.error == ""
+    if up.error != "": echo "  ", up.error
+    Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+
+  test "a switch with states is its list; a switch acting on one part is that part; others offer nothing":
+    var d = fx()
+    let five = d.ensure_control(sw(5))
+    d.to_states(five, false)                          # Off (dark), On (lit)
+    let six = d.ensure_control(sw(6))
+    six.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    let seven = d.ensure_control(sw(7))
+    seven.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    seven.steps.add %*{"op": "toggle", "gear": "fx", "part": "boost"}
+    check d.control_pick(five, w_options, pu_set) == (PedalId, "sw5")
+    check d.control_pick(five, W_STATE, pu_read) == (PedalId, "sw5")
+    check d.control_pick(five, w_knob, pu_set) == ("", "")
+    check d.control_pick(six, w_onoff, pu_set) == ("fx", "on")
+    check d.control_pick(six, W_STATE, pu_read) == ("fx", "on")
+    check d.control_pick(six, w_options, pu_set) == ("", "")     # it turns something on, not a list
+    check d.control_pick(seven, w_onoff, pu_set) == ("", "")     # two parts: which?
+    check d.control_pick(nil, w_onoff, pu_set) == ("", "")
+    # a two-state switch (one lit, one not) is something to turn on and off
+    check d.control_pick(five, w_onoff, pu_set) == (PedalId, "sw5")
+    check d.two_states("sw5") == ("on", "off")
+    # a condition picked on it reads its list
+    let x = d.set_cond_part(d.set_cond_target(new_cond("is"), PedalId), "sw5")
+    check x == %*{"eq": [{"option": "pedal", "part": "sw5"}, "off"]}
+    # links: what reads or sets a switch's states, and the switches whose states a control names
+    check pedal_refs(x) == @["sw5"]
+
+  test "Turn on / off / on and off a two-state switch: its lit state, its unlit one, the next; shown so":
+    var d = fx()
+    let five = d.ensure_control(sw(5))
+    d.to_states(five, false)
+    five["states"][1]["do"] = %*[{"op": "turn", "gear": "fx", "part": "boost", "on": true}]
+    five["states"][0]["do"] = %*[{"op": "turn", "gear": "fx", "part": "boost", "on": false}]
+    let one = d.ensure_control(sw(1))
+    var a = new_step("on")
+    one.steps.add a
+    d.set_step_on(a, PedalId, "sw5")
+    check a == %*{"op": "pick", "gear": "pedal", "part": "sw5", "option": "on"}
+    check d.shown_kind(a) == "on" and d.is_switch_toggle(a)
+    let b = d.new_step_from("off", a)
+    check b == %*{"op": "pick", "gear": "pedal", "part": "sw5", "option": "off"} and d.shown_kind(b) == "off"
+    let c = d.new_step_from("toggle", a)
+    check c == %*{"op": "next", "gear": "pedal", "part": "sw5"} and d.shown_kind(c) == "toggle"
+    check d.new_step_from("pick", a) == %*{"op": "pick", "gear": "pedal", "part": "sw5", "option": "off"}
+    check d.shown_kind(d.new_step_from("pick", a)) == "off"      # (a pick of a two-state switch shows as Turn off)
+    let other = d.new_step_from("on", %*{"op": "toggle", "gear": "fx", "part": "on"})
+    check other == %*{"op": "turn", "gear": "fx", "part": "on", "on": true}
+    d.set_step_on(a, "fx", "boost")                   # back to gear: a plain turn
+    check a == %*{"op": "turn", "gear": "fx", "part": "boost", "on": true}
+    d.set_step_on(a, PedalId, "sw5")
+    check d.problems.len == 0
+    var rt = runtime_of(d)
+    check rt.press(1) == @[(22, 127)]                 # choosing On runs its steps
+    check rt.press(1) == @[(22, 127)]                 # again (choosing a state runs its steps, as an option sends)
+    one.steps.elems[0] = d.new_step_from("toggle", one.steps[0])
+    rt = runtime_of(d)
+    check rt.press(1) == @[(22, 127)]
+    check rt.press(1) == @[(22, 0)]
+    # three states: not a two-state switch
+    d.add_state(five)
+    check d.two_states("sw5") == ("", "") and d.shown_kind(one.steps[0]) == "next"
+
+  test "a group takes a switch's states one by one, the pedal's other parts with its body":
+    var d = fx()
+    let five = d.ensure_control(sw(5))
+    d.to_states(five, false)
+    discard d.add_capability(PedalId, w_onoff)
+    let g = d.add_group()
+    d.toggle_member_part(g, PedalId, "sw5")
+    check d.group(g)["sets"][PedalId] == %*{"sw5": "off"}
+    d.toggle_member_part(g, PedalId, "sw5")
+    check d.group(g)["sets"]{PedalId} == nil
+    d.toggle_member(g, PedalId)
+    check d.group(g)["sets"][PedalId].len == 1 and d.group(g)["sets"][PedalId]{"sw5"} == nil
+
+  test "a switch's states' steps are what it acts on (lines, its knobs to edit)":
+    var d = fx()
+    let five = d.ensure_control(sw(5))
+    five.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    d.to_states(five, false)
+    check ("gear", "fx") in five.control_targets and ("gear", PedalId) in five.control_targets
+    check d.default_edit_knobs(five) == %*[{"gear": "fx", "part": "mix"}]
