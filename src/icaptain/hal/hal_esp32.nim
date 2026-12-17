@@ -400,3 +400,12 @@ proc rules_save*(self: Hal, program: open_array[uint8]): bool =
     return false
   rules_ram = @program
   true
+
+# --- saved rigs (rig_store.nim): none here (ESP32-S3.md) ----------------------------
+
+proc rigs_slots*(self: Hal): int = 0
+proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
+  for b in dst.mitems: b = 0xFF
+proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] = nil
+proc rigs_erase*(self: var Hal, offset, len: uint32) = discard
+proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) = discard

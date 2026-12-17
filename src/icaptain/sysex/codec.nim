@@ -15,9 +15,11 @@ import ../dfu/crc32
 
 const
   SYSEX_ID* = [0x7D'u8, 0x49, 0x43]
-  PROTOCOL_VERSION* = 10         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  PROTOCOL_VERSION* = 11         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
                                  ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
+                                 ## 11: saved rigs (RIGS, target 5, READ and CLEAR of 32 + slot), and the
+                                 ## firmware is target 6, for the flash's second layout (dfu/layout.nim)
   CHUNK_BYTES* = 1024          ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UPLOAD_WINDOW* = 4           ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -46,6 +48,7 @@ const
   CMD_MIRROR_SUB* = 0x28'u8    ## on (1) / off (0), lease seconds(2) -> ACK epoch; MIRROR frames follow (MIRROR.md)
   CMD_PAGE* = 0x29'u8          ## page(2), 0-based -> ACK page / NAK 8: the pedal goes to that page (protocol 8)
   CMD_DO* = 0x2A'u8            ## what (DO_*), id (ASCII) -> ACK / NAK 8: apply a group, flip gear (protocol 9)
+  CMD_RIGS* = 0x2B'u8          ## from slot -> RIG_LIST: the saved rigs (protocol 11)
   # device -> host
   CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
   CMD_INFO* = 0x41'u8
@@ -55,11 +58,15 @@ const
   CMD_SETTINGS* = 0x45'u8      ## (setting, value(2))...: the pedal's own settings
   CMD_MIRROR* = 0x46'u8        ## offset(5), data: the mirror's stream (seq: its epoch, 1..127), or
                                ## MIRROR_TEST's (seq 0; offset = its length: the end, and its counts)
+  CMD_RIG_LIST* = 0x47'u8      ## slots, free, next slot (0x7F: none), then a saved rig each (SYSEX.md)
 
   TARGET_RULES* = 1'u8         ## a compiled rules program (rules/program)
   TARGET_CONFIG* = 2'u8        ## the config blob (config_io); applies at once
   TARGET_BOARD* = 3'u8         ## the board descriptor (board.json); read only
-  TARGET_FIRMWARE* = 4'u8      ## a new firmware, into the slot not running (SYSEX-DFU.md); write only
+  TARGET_SAVED_RIG* = 5'u8     ## a saved rig to keep (rig_store.nim): written to flash as it comes; write only
+  TARGET_FIRMWARE* = 6'u8      ## a new firmware, into the slot not running (SYSEX-DFU.md); write only.
+                               ## (4 was the flash's first layout's: refused, NAK 8)
+  TARGET_SAVED_FIRST* = 32'u8  ## READ / CLEAR of 32 + k: saved rig slot k (RIG_LIST's slots)
 
   # CMD_INPUT's kinds
   INPUT_SWITCH* = 1'u8         ## index, value 1 down / 0 up
@@ -119,6 +126,7 @@ type
     SE_CHECK = 10              ## the frame's check didn't match: garbled on the way, send it again
     SE_BUSY = 11               ## someone's using the pedal's menus: an upload waits; send it again
                                ## once they're done (PEDAL-CONNECT.md, "Both at once")
+    SE_FULL = 12               ## no room: every saved rig slot is taken (target 5)
 
   Decoded* = enum
     DC_OK                      ## ours, and whole

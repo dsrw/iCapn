@@ -200,3 +200,31 @@ proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   if 12 + program.len > 16 * 1024: return false   # the device's flash region
   host_io.rules = @program
   true
+
+# --- saved rigs (rig_store.nim): held by the host, in RAM ------------------------
+
+const HOST_RIG_SLOTS = 18          ## (dfu/layout.nim's RIG_SLOTS and RIG_SLOT_LEN)
+const HOST_RIG_SLOT_LEN = 0x9000
+
+proc rigs_ready() =
+  if host_io.rigs.len == 0:
+    host_io.rigs = new_seq[uint8](HOST_RIG_SLOTS * HOST_RIG_SLOT_LEN)
+    for b in host_io.rigs.mitems: b = 0xFF
+
+proc rigs_slots*(self: Hal): int = HOST_RIG_SLOTS
+
+proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
+  rigs_ready()
+  for k in 0 ..< dst.len: dst[k] = host_io.rigs[int(offset) + k]
+
+proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
+  rigs_ready()
+  cast[ptr UncheckedArray[uint8]](host_io.rigs[int(offset)].addr)
+
+proc rigs_erase*(self: var Hal, offset, len: uint32) =
+  rigs_ready()
+  for k in int(offset) ..< int(offset + len): host_io.rigs[k] = 0xFF
+
+proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
+  rigs_ready()
+  for k in 0 ..< page.len: host_io.rigs[int(offset) + k] = host_io.rigs[int(offset) + k] and page[k]

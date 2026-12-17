@@ -11,7 +11,7 @@ import ../src/icaptain/dfu/meta
 import ../src/icaptain/dfu/decide
 import ../src/icaptain/dfu/receive
 import ../src/icaptain/dfu/boot_flow
-import ../src/icaptain/[io_core, config_json, boards, presets]
+import ../src/icaptain/[io_core, config_json, boards, factory]
 import ../src/icaptain/hal/hal
 import ../src/icaptain/sysex/receiver
 

@@ -120,7 +120,7 @@ if(EXISTS "../${Imports}")
     pico_enable_stdio_usb(${name} 0)
     pico_enable_stdio_uart(${name} 0)
 
-    icap_linker_script(${name} ${origin} 960k TRUE)
+    icap_linker_script(${name} ${origin} 640k TRUE)   # a slot: the link fails if the app outgrows it
 
     # Emit .bin / .dis / map (the .uf2 build_pico.sh makes from all three).
     pico_add_extra_outputs(${name})
@@ -128,7 +128,7 @@ if(EXISTS "../${Imports}")
   endfunction()
 
   icap_app(icaptain_a 0x10010000)
-  icap_app(icaptain_b 0x10100000)
+  icap_app(icaptain_b 0x100B0000)
 
   # The bootloader (src/icap_boot.nim, Nim-generated into build/nimcache_boot).
   file(GLOB BootSources build/nimcache_boot/*.c)

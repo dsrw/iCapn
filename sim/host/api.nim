@@ -23,7 +23,7 @@
 ## `icap_mirror_boot` instead runs core1 alone, on a recorded stream fed to it
 ## (`icap_mirror_feed`), pass by pass, with no core0 at all.
 
-import ../../src/icaptain/[boards, presets, io_core, ui_core, xcore, ui_mirror]
+import ../../src/icaptain/[boards, factory, io_core, ui_core, xcore, ui_mirror]
 import ../../src/icaptain/models/[board, config]
 import ../../src/icaptain/ui/[render, lvgl]
 import ../../src/icaptain/hal/host/state

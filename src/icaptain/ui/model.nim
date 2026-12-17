@@ -16,7 +16,6 @@ import std/strutils
 import ../core
 
 import ../models/[config, controls, palette, midi]
-import ../presets
 import ./learn
 
 export learn
@@ -32,13 +31,14 @@ type
   Screen* = enum
     SC_MAIN, SC_SETUP, SC_CONTROLS, SC_EDIT, SC_PAD, SC_MIDI, SC_DISPLAY,
     SC_PALETTE, SC_SYSTEM,
-    SC_NEW_RIG       ## a new rig: a profile or a gear preset (Rig > New rig)
     SC_KEYBOARD, SC_COLOR_DETAIL,
-    SC_COLOR_PICK, SC_CONFIRM, SC_PROBE, SC_CUSTOM, SC_GEAR,
+    SC_COLOR_PICK, SC_CONFIRM, SC_PROBE, SC_CUSTOM,
     SC_CONTROL_LIST  ## scrollable list of every control (double-click on SC_CONTROLS)
     SC_LEARN_GEAR    ## MIDI learn: which gear (or all of it)
     SC_LEARN         ## MIDI learn: its messages, one at a time
     SC_RIG           ## the rig's settings (`rig.nim`); Setup's others are the pedal's own
+    SC_SAVED_RIGS    ## Rig > Load rig: the saved rigs, by name (rig_store.nim)
+    SC_SAVED_RIG     ## ...one of them: load it, or delete it
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -51,7 +51,9 @@ type
     # the rig
     AC_NAV_CONTROLS, AC_NAV_LEARN, AC_NAV_PALETTE,
     AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_UNLIT, AC_RIG_ENC_USE,
-    AC_RIG_BOOTMSG, AC_RIG_NEW
+    AC_RIG_BOOTMSG, AC_RIG_NEW, AC_RIG_SAVE, AC_RIG_LOAD
+    # a saved rig (Load rig's list, then one)
+    AC_SAVED_OPEN, AC_SAVED_LOAD, AC_SAVED_DELETE
     # midi
     AC_MIDI_THRU_USB, AC_MIDI_THRU_DIN, AC_MIDI_RADIO,
     AC_MIDI_RADIO_ID, AC_MIDI_USB_ROLE, AC_MIDI_RESTART
@@ -74,10 +76,6 @@ type
     AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK, AC_PU_NOTE
     # expression editor
     AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK
-    # a new rig: the profiles, and the gear presets' submenu
-    AC_NEW_PALETTE, AC_NEW_SIMPLE, AC_NEW_PAD, AC_NEW_GEAR
-    # gear-preset submenu
-    AC_GEAR_LOOPY, AC_GEAR_CLOVIS
     # color detail
     AC_CD_HEX, AC_CD_INSERT, AC_CD_DELETE
     # confirm outcomes / nested ops (not shown as list items)
@@ -85,6 +83,8 @@ type
     AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET,
     AC_DO_MAKE_STANDARD
     AC_DO_UNDO_MODE
+    AC_DO_NEW_RIG, AC_DO_SAVE_RIG, AC_DO_LOAD_RIG, AC_DO_DELETE_RIG,
+    AC_DO_OPEN_SAVED     ## no room to save: Load rig's list, to delete one
 
   ItemKind* = enum II_NAV, II_TOGGLE, II_VALUE, II_COLOR, II_ACTION, II_NOTE
 
@@ -116,6 +116,15 @@ type
   MsgTarget* = enum
     MT_SWITCH   ## the message editor is editing a switch's extra/custom message
     MT_BOOT     ## ... the system boot message
+
+  RigRequest* = enum
+    ## What the menus ask core0 to do with saved rigs (`ui_core` sends it).
+    RQ_NONE, RQ_SAVE, RQ_LOAD, RQ_DELETE
+
+  SavedEntry* = object
+    ## A saved rig as Load rig lists it (core0's, through the status).
+    slot*: int
+    name*: string
 
   KnobEditView* = object
     ## Core0's knob editing (FIRMWARE-CHANGES 32), as the home screen shows it.
@@ -178,6 +187,14 @@ type
     mode_before*: SendMode     ## a switch's mode when its Mode edit began
     knob_edit*: KnobEditView   ## a switch's knobs being edited from the footswitches
     learn*: LearnState         ## MIDI learn's walkthrough (SC_LEARN)
+    saved_slots*: int          ## rigs the pedal can keep (0: none; no Save rig or Load rig)
+    saved*: seq[SavedEntry]    ## the saved rigs, by name (core0's)
+    saved_as*: int             ## the slot of the saved rig with this rig's name (-1: none)
+    saved_room*: bool          ## a slot's free
+    saved_pick*: SavedEntry    ## the one picked in Load rig (SC_SAVED_RIG)
+    rig_note_seen*: uint8      ## core0's last saved-rig outcome, said
+    rig_request*: RigRequest   ## a Save, Load or Delete for core0 (`ui_core` sends it, after the config)
+    rig_request_slot*: int     ## ...the saved rig's slot
 
 proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).
@@ -230,6 +247,10 @@ proc note_item(label: string, value = ""): MenuItem =
   MenuItem(label: label, kind: II_NOTE, act: AC_NONE, value: value)
 
 proc chan_str(c: MidiChannel): string = $int(c)
+
+proc saved_label*(name: string): string =
+  ## A saved rig's name as the menus show it.
+  if name.len > 0: name else: "No name"
 
 proc log_midi_str*(l: LogMidi): string =
   case l
@@ -469,6 +490,18 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
       (if s.boot_message.len > 0: s.boot_message[0].short_token else: "disabled"),
       editable = false, openable = true)
     result.add action_item(AC_RIG_NEW, "New rig")
+    if self.saved_slots > 0:                # (rig_store.nim: a pedal that keeps rigs)
+      result.add action_item(AC_RIG_SAVE, "Save rig")
+      result.add nav_item(AC_RIG_LOAD, "Load rig")
+  of SC_SAVED_RIGS:
+    # Row k is saved rig k (`saved`); none: how to keep one.
+    if self.saved.len == 0:
+      result.add note_item("No saved rigs yet:")
+      result.add note_item("Save rig keeps this one")
+    for r in self.saved: result.add nav_item(AC_SAVED_OPEN, saved_label(r.name))
+  of SC_SAVED_RIG:
+    result.add action_item(AC_SAVED_LOAD, "Load")
+    result.add action_item(AC_SAVED_DELETE, "Delete")
   of SC_DISPLAY:
     let s = cfg.system
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
@@ -485,11 +518,6 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     of EK_ENCODER: result = self.encoder_items(cfg)
     of EK_PUSH: result = self.push_items(cfg)
     of EK_EXP: result = self.exp_items(cfg)
-  of SC_NEW_RIG:
-    result.add action_item(AC_NEW_PALETTE, PRESET_NAMES[PRESET_PALETTE_HOST])
-    result.add action_item(AC_NEW_SIMPLE, PRESET_NAMES[PRESET_SIMPLE_LOCAL])
-    result.add action_item(AC_NEW_PAD, PRESET_NAMES[PRESET_PAD_MPK])
-    result.add action_item(AC_NEW_GEAR, "Gear preset")
   of SC_COLOR_DETAIL:
     # A colour is a hue at full brightness: where it's used sets how bright.
     let base = cfg.palette.hue(self.color_detail_index)
@@ -498,11 +526,6 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add action_item(AC_CD_DELETE, "Delete color")
   of SC_CUSTOM:
     result = self.custom_items(cfg)
-  of SC_GEAR:
-    result.add action_item(AC_GEAR_LOOPY, PRESET_NAMES[PRESET_LOOPY_GENERIC])
-    result.add action_item(AC_GEAR_CLOVIS, PRESET_NAMES[PRESET_CLOVIS_COMET])
-    for nm in UNVERIFIED_PRESETS:       # roadmap, not yet applyable
-      result.add note_item(nm, "soon")
   of SC_LEARN_GEAR:
     # "All gear", then each gear, with how many messages each offers. (Row k
     # is gear k - 1: `learn_scope`.)

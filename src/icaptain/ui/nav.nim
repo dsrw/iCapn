@@ -7,7 +7,7 @@
 
 import ../core
 import ../models/[config, controls, palette, midi]
-import ../presets
+import ../factory
 from ../pad import PAD_CHANNEL
 import ./model
 
@@ -44,11 +44,6 @@ proc bump_channel(self: var Ui, c: var MidiChannel, dir: int) =
 
 # --- confirm ---------------------------------------------------------------
 
-const NEW_RIG_PRESETS = [AC_NEW_PALETTE: PRESET_PALETTE_HOST, AC_NEW_SIMPLE: PRESET_SIMPLE_LOCAL,
-                         AC_NEW_PAD: PRESET_PAD_MPK, AC_NEW_GEAR: PRESET_PALETTE_HOST,
-                         AC_GEAR_LOOPY: PRESET_LOOPY_GENERIC, AC_GEAR_CLOVIS: PRESET_CLOVIS_COMET]
-  ## New rig's choices and what each applies (AC_NEW_GEAR: a submenu, unused).
-
 proc ask_confirm(self: var Ui, msg, detail: string, on_yes: ItemAct,
     on_no = AC_NONE) =
   self.confirm = Confirm(msg: msg, detail: detail, on_yes: on_yes, on_no: on_no)
@@ -65,10 +60,22 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     # reset survives the next power cycle too.
     cfg = clovis_comet()
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
-  of AC_NEW_PALETTE, AC_NEW_SIMPLE, AC_NEW_PAD, AC_GEAR_LOOPY, AC_GEAR_CLOVIS:
+  of AC_DO_NEW_RIG:
     # New rig, said yes to: it's on, and home shows it.
-    apply_preset(cfg, NEW_RIG_PRESETS[op])
+    new_rig(cfg)
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_DO_SAVE_RIG, AC_DO_LOAD_RIG:
+    # Core0 saves it (the config goes first) or loads it, and home says how it went.
+    self.rig_request = if op == AC_DO_SAVE_RIG: RQ_SAVE else: RQ_LOAD
+    self.rig_request_slot = self.saved_pick.slot
+    self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  of AC_DO_DELETE_RIG:
+    # Back to the list, which core0's next status shows without it.
+    self.rig_request = RQ_DELETE
+    self.rig_request_slot = self.saved_pick.slot
+    if self.screen == SC_SAVED_RIG: self.pop()
+  of AC_DO_OPEN_SAVED:
+    self.stack.add NavEntry(screen: SC_SAVED_RIGS, sel: 0)
   of AC_DO_INSERT_COLOR:
     let shift = cfg.palette.insert_after(self.color_detail_index)
     if shift.delta != 0:
@@ -324,7 +331,32 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     else: self.ask_confirm("Charge battery?",
       "Enable ONLY with NiMH rechargeable cells. Charging non-rechargeable can leak or rupture.",
       AC_DO_CHARGE_ON)
-  of AC_RIG_NEW: self.stack.add NavEntry(screen: SC_NEW_RIG, sel: 0)
+  of AC_RIG_NEW:
+    self.ask_confirm("Start a new rig?",
+      "The factory rig (" & clovis_comet().system.name & ") takes this one's place: " &
+      (if self.saved_slots > 0: "Save rig first to keep it. " else: "") &
+      "This pedal's own settings stay.", AC_DO_NEW_RIG)
+  of AC_RIG_SAVE:
+    if self.saved_as >= 0:
+      self.saved_pick = SavedEntry(slot: self.saved_as, name: cfg.system.name)
+      self.ask_confirm("Replace the saved rig?",
+        "\"" & saved_label(cfg.system.name) & "\" is saved already: this rig takes its place.",
+        AC_DO_SAVE_RIG)
+    elif not self.saved_room:
+      self.ask_confirm("No room: delete one?",
+        "All " & $self.saved_slots & " saved rigs are taken. Load rig lists them: pick one to delete it.",
+        AC_DO_OPEN_SAVED)
+    else:
+      self.saved_pick = SavedEntry(slot: -1, name: cfg.system.name)
+      self.run_confirm_op(cfg, AC_DO_SAVE_RIG)          # a new one: nothing to ask
+  of AC_RIG_LOAD: self.stack.add NavEntry(screen: SC_SAVED_RIGS, sel: 0)
+  of AC_SAVED_LOAD:
+    self.ask_confirm("Load this rig?",
+      "\"" & saved_label(self.saved_pick.name) & "\" takes this rig's place: Save rig first to keep it. " &
+      "This pedal's own settings stay.", AC_DO_LOAD_RIG)
+  of AC_SAVED_DELETE:
+    self.ask_confirm("Delete this rig?",
+      "\"" & saved_label(self.saved_pick.name) & "\" is gone from this pedal for good.", AC_DO_DELETE_RIG)
   of AC_SYS_PROBE: self.stack.add NavEntry(screen: SC_PROBE, sel: 0)
   of AC_SYS_FACTORY:
     self.ask_confirm("Factory reset?",
@@ -359,19 +391,6 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SW_UNLIT_COLOR:
     let s = cfg.switches[self.edit_index]
     self.open_color_pick(cfg, it.act, if s.unlit_color > 0: s.unlit_color else: s.color)
-  of AC_NEW_PALETTE, AC_NEW_SIMPLE, AC_NEW_PAD:
-    # A profile sets every switch up one way; the rest of the rig stays.
-    self.ask_confirm("Change every switch?",
-      (case it.act
-       of AC_NEW_PALETTE: "Each sends while held, lit by MIDI from your computer."
-       of AC_NEW_SIMPLE: "Each turns on and off, and lights itself."
-       else: "Each becomes a pad.") & " The rest of the rig stays.",
-      it.act)
-  of AC_NEW_GEAR: self.stack.add NavEntry(screen: SC_GEAR, sel: 0)
-  of AC_GEAR_LOOPY, AC_GEAR_CLOVIS:
-    self.ask_confirm("Replace this rig?",
-      PRESET_NAMES[NEW_RIG_PRESETS[it.act]] & "'s controls, palette and screen take its place. " &
-      "This pedal's own settings stay.", it.act)
   of AC_CD_HEX:
     self.open_keyboard(true, cfg.palette.hue(self.color_detail_index).to_hex)
   of AC_CD_INSERT:
@@ -470,6 +489,10 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_LEARN_GEAR:
     let (ok, scope) = learn_scope(cfg, self.sel)
     if ok: self.open_learn(cfg, scope)
+  of SC_SAVED_RIGS:
+    if self.sel < self.saved.len:
+      self.saved_pick = self.saved[self.sel]
+      self.stack.add NavEntry(screen: SC_SAVED_RIG, sel: 0)
   of SC_LEARN: discard                  # (ui_core sends: it needs the time)
   else:
     if self.editing:

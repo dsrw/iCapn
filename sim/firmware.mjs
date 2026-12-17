@@ -7,6 +7,7 @@
 //   fw.build        '1a2b3c4d' (the id a pedal reports in INFO), or null
 //   fw.version      '0.1.0'
 //   fw.slots        [{offset, length, crc}] (A, B), or [] for an image without slots
+//   fw.layout       the flash map it's for (`FLASH_LAYOUT`), or 0 for one without slots
 //   fw.image(slot)  that slot's bytes (Uint8Array), to send as target 4
 //   fw.uf2          the uf2 itself (for flashing the usual way)
 //
@@ -15,7 +16,8 @@
 
 const FLASH_START = 0x10000000;
 export const FLASH_SPAN = 0x200000;          // what the image and its slots fit in (2 MB)
-export const META_OFFSET = 0x1F0000;         // the slot record (src/icaptain/dfu/layout.nim)
+export const META_OFFSET = 0x1F6000;         // the slot record (src/icaptain/dfu/layout.nim)
+export const FLASH_LAYOUT = 2;               // that map (INFO's firmware flags, bit 4: SYSEX.md)
 const META_MAGIC = 0x49434644;               // 'ICFD'
 const TAG = [0x49, 0x43, 0x41, 0x50, 0x42, 0x4c, 0x44, 0x31];   // ICAPBLD1
 
@@ -58,7 +60,7 @@ export function metaRecord(flash) {
   return best;
 }
 
-export const SLOT_OFFSETS = [0x010000, 0x100000];
+export const SLOT_OFFSETS = [0x010000, 0x0B0000];
 
 export function readFirmware(uf2) {
   const flash = uf2Flash(uf2);
@@ -71,6 +73,7 @@ export function readFirmware(uf2) {
     build: at >= 0 ? hex(u32(flash, at + 8)) : null,
     version: at >= 0 ? `${flash[at + 12]}.${flash[at + 13]}.${flash[at + 14]}` : '',
     slots,
+    layout: slots.length ? FLASH_LAYOUT : 0,
     image(slot) {
       const s = slots[slot];
       return s && s.length ? flash.slice(s.offset, s.offset + s.length) : null;
@@ -96,7 +99,7 @@ export function crc32(bytes) {
 // ---- the firmware as the editor fetches it (sim/web/build.sh) ----------------------------
 // Not the uf2 (a block is 512 bytes for 256 of flash): its runs of flash, each a
 // gzipped file of its own, and a small description (`packFirmware`'s `meta`):
-//   {version, build, slots: [{offset, length, crc}], active (the slot it runs),
+//   {version, build, layout, slots: [{offset, length, crc}], active (the slot it runs),
 //    uf2: {familyId, flags}, parts: [{offset, length, file}]}
 // so the editor fetches the description on Connect and only the part a slot's
 // image is in when it updates a pedal (`remoteFirmware`); a download takes them
@@ -157,7 +160,7 @@ export function packFirmware(uf2) {
   const fw = readFirmware(uf2);
   const { familyId, flags, runs } = uf2Runs(uf2);
   return {
-    meta: { version: fw.version, build: fw.build, slots: fw.slots, active: metaRecord(uf2Flash(uf2))?.active ?? 0,
+    meta: { version: fw.version, build: fw.build, layout: fw.layout, slots: fw.slots, active: metaRecord(uf2Flash(uf2))?.active ?? 0,
             uf2: { familyId, flags },
             parts: runs.map((r) => ({ offset: r.offset, length: r.bytes.length })) },
     parts: runs.map((r) => r.bytes),
@@ -195,7 +198,7 @@ export function remoteFirmware(meta, fetchPart) {
     return toUf2(parts.map((p, k) => ({ offset: p.offset, bytes: bytes[k] })), meta.uf2);
   };
   return {
-    version: meta.version, build: meta.build, slots: meta.slots, meta,
+    version: meta.version, build: meta.build, layout: meta.layout ?? 0, slots: meta.slots, meta,
     async image(slot) {
       const s = meta.slots[slot];
       if (!s?.length) return null;

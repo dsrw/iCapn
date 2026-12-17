@@ -447,3 +447,16 @@ proc take_config_blob*(blob: sink string, into: var Config): bool {.discardable.
     text.set_len(n)
     into.advanced_src = move text
   true
+
+proc blob_system*(s: open_array[char], into: var SystemConfig): bool =
+  ## A blob's system settings (its name, which rig it is), read in place
+  ## (a saved rig's, in flash): false if the blob isn't one this build reads.
+  if not config_blob_valid(s): return false
+  let (recs, _) = records(s)
+  for (tag, at, n) in recs:
+    if tag == REC_SYSTEM:
+      var r = Reader(i: at, stop: at + n)
+      var x: SystemConfig
+      r.get(s, x)
+      into = normal(x)
+      return true

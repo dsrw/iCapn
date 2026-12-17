@@ -128,7 +128,7 @@ suite "mirror stream":
     check take_status(s) and not take_status(s)
     send_command CMD_ENCODER_PUSH
     link_mode = LM_LIVE
-    var c: Command
+    var c: CommandReq
     check not take_command(c)
 
 type TxHal = object
