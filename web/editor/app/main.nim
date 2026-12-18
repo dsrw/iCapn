@@ -2035,7 +2035,7 @@ proc problems_menu(): VNode =
 
 proc add_gear_clicked() =
   ## New gear: picked for the step asking, if one is, with a part of the kind
-  ## it wants; else shown.
+  ## it wants; else selected, with Select on (adding is editing: in Play too).
   open_menu = ""
   if group_edit != "":
     say("Finish choosing the group's gear first (Done).")
@@ -2054,6 +2054,7 @@ proc add_gear_clicked() =
     picking = nil
     p.done("gear", id)
   else:
+    click_use = CLICK_EDIT
     select("gear", id)
 
 proc pick_button(): VNode
@@ -2110,6 +2111,7 @@ proc left(): VNode =
             picking = nil
             p.done("group", id)
           else:
+            click_use = CLICK_EDIT                 # (adding is editing: in Play too)
             select("group", id)
             group_edit = id)
       button(class = "btn", title = "Something you send MIDI to"):

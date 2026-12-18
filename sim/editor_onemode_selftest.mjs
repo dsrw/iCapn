@@ -166,6 +166,20 @@ async function scenario(engine, base) {
     check('Select: the pointer over a switch isn\'t a hand', await ev(`getComputedStyle(document.querySelector('#left .sw')).cursor !== 'pointer'`));
     await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
     check('Esc: the picker off (Play)', await until(`__t.play()`));
+    // Adding is editing: + Gear and + Group from Play turn Select on, the new one selected.
+    for (const [words, key, name] of [['+ Gear', 'gear', 'Gear'], ['+ Group', 'groups', 'Group']]) {
+      const count = `Object.keys(__t.doc().${key} || {}).length`;
+      const n = await ev(count);
+      await ev(`__t.click('.bar .btn', '${words}')`);
+      check(`${words} in Play: Select on, the new one selected`,
+            await until(`!__t.play() && /^${name}/.test(__t.sel()) && ${count} === ${n + 1}`, 3000),
+            await ev(`JSON.stringify({ play: __t.play(), sel: __t.sel() })`));
+      if (key === 'groups') await ev(`__t.click('.btn', 'Done')`);
+      await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: !__t.mac, bubbles: true })); 1`);
+      check('...Undo: it goes', await until(`${count} === ${n}`, 3000));
+      await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
+      await until(`__t.play()`, 2000);
+    }
     await ev(`__t.setting('edit')`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
