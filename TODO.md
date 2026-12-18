@@ -94,6 +94,26 @@ song switches and the song's name on the screen. Options discussed 2026-12-18:
 songs as a Pedal list (what works today, without the screen), as pages (up to 8), or
 as rigs (needs a Load rig step). Market survey item 4.
 
+## A tuner, and modellers that report their state
+
+From the market survey (item 1), and a tuner the owner wanted anyway. The pedal
+has no audio in: it draws what another device sends it over MIDI.
+
+- **A tuner screen:** note, cents (a needle or a strip), in tune lit green; the
+  switches' LEDs can show flat / in tune / sharp too. Shown while the source says
+  it's tuning (or a switch holds it up); muting is the source's business.
+- **Tuner sources:** iOS tuners or audio-to-MIDI apps (AUv3 in AUM / Loopy Pro
+  ideally) that send the note and cents as MIDI; modellers that send their tuner
+  (Fractal, Kemper, others with published protocols). Research running 2026-12-18:
+  which apps send what, and how Helix (hardware, Native, Stadium Native) reports.
+- **Modeller profiles:** gear whose own protocol (usually SysEx) the pedal speaks:
+  preset and scene names on the screen, block on / off on the LEDs when presets
+  change, the tuner, the tempo. A profile is gear whose toggles and lists a driver in
+  the firmware fills in. New: SysEx to and from gear, text (names) parts can carry
+  and the screen shows, a two-way connection (DIN, or USB gear mode). Only devices
+  with published protocols to start; Helix as far as it reports anything (it's
+  already in Known gear).
+
 ## Clock, tap tempo and a tempo blink
 
 From the market survey (`MARKET-SURVEY-2026-12-18.md`, item 3): nearly every
@@ -125,3 +145,16 @@ won't reach 0 or 127), curves and sweeps are asked for now and then.
 - **Sweeps:** a step that moves a knob from where it is to a value over a time
   (and back), so a switch can ramp a wah or a volume without a pedal; built on
   timers. With the tempo above: a sweep in beats.
+
+## The gear library (restart)
+
+Started 2026-12-09 in `db/` (`SCHEMA.md`, `SOURCING.md`: the crawl's brief and
+priority list, one record: `devices/hotone-ampero.json`), against the v0.2 DSL's
+bindings. The editor's own table is `web/editor/app/known_gear.nim` (Helix, TH-U,
+Pocket Master, Akai pads), in today's gear. To restart:
+
+1. The record's shape as today's gear (toggles, lists, knobs, actions, with each
+   fact's source kept), so a library entry is what "Known gear" adds.
+2. The Ampero's record converted; "Known gear" reading the library, not a table in code.
+3. The crawl, from `SOURCING.md`'s list, with the owner's logged-in Chrome for what
+   needs a login (its §6 table).
