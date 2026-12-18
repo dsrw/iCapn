@@ -1,0 +1,530 @@
+{
+  "icapn_gear": 1,
+  "id": "kemper_player",
+  "title": "Kemper Profiler Player",
+  "maker": "Kemper",
+  "model": "PROFILER Player",
+  "kind": "modeller",
+  "covers": "PROFILER Player OS 14.2; the modules C, D, X, MOD and the looper need upgrade Level III, the pitch pedal Level II",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "KEMPER PROFILER Player Main Manual 14.2 (English), \"MIDI\"",
+      "url": "https://www.kemper-amps.com/download/693/Main-Manual-for-PROFILER-Player-14.2",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "mmp",
+      "ref": "the PROFILER Main Manual 14.2's CCs for modules C, D, X and MOD, which the Player manual says Level III adds without listing their numbers",
+      "url": "https://www.kemper-amps.com/download/692/Main-Manual-14.2",
+      "kind": "official",
+      "confidence": "medium"
+    }
+  ],
+  "source": "manual",
+  "notes": "50 rigs in ten banks of five by program change 1-50 (sent as 0-49; Level III's 625 slots add bank select LSB CC 32): banks 1 and 2 listed. Or the relative way: Bank (CC 47, 0-9) preselects and Rig (CC 50-54) loads. Modules and tuner: on with 1-127, off with 0. C, D, X and MOD, and the looper's start and stop, need upgrade Level III; the pitch pedal (CC 4) Level II; Reverse and Half Speed only by NRPN. Tap sends CC 30 at 0, which taps without the Beat Scanner. MIDI is over USB (as a device, or as a host to a USB MIDI interface). Omni by default (channel 1 here). What it sends back: MIDI clock (not as a USB MIDI client). The KEMPER bi-directional MIDI protocol (rig and performance names, module states, tuner, for controllers that support it, such as Kemper's own Remote and some third-party ones) and NRPN / SysEx for its 400-odd parameters are in Kemper's MIDI Parameter Documentation, a download at https://www.kemper-amps.com/downloads (not read here: the page lists it by script).",
+  "gear": {
+    "name": "Player",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "rig",
+        "name": "Rig",
+        "send": "pc",
+        "options": [
+          {
+            "id": "b1r1",
+            "name": "Bank 1 rig 1",
+            "value": 0
+          },
+          {
+            "id": "b1r2",
+            "name": "Bank 1 rig 2",
+            "value": 1
+          },
+          {
+            "id": "b1r3",
+            "name": "Bank 1 rig 3",
+            "value": 2
+          },
+          {
+            "id": "b1r4",
+            "name": "Bank 1 rig 4",
+            "value": 3
+          },
+          {
+            "id": "b1r5",
+            "name": "Bank 1 rig 5",
+            "value": 4
+          },
+          {
+            "id": "b2r1",
+            "name": "Bank 2 rig 1",
+            "value": 5
+          },
+          {
+            "id": "b2r2",
+            "name": "Bank 2 rig 2",
+            "value": 6
+          },
+          {
+            "id": "b2r3",
+            "name": "Bank 2 rig 3",
+            "value": 7
+          },
+          {
+            "id": "b2r4",
+            "name": "Bank 2 rig 4",
+            "value": 8
+          },
+          {
+            "id": "b2r5",
+            "name": "Bank 2 rig 5",
+            "value": 9
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "Bank",
+        "send": {
+          "cc": 47
+        },
+        "options": [
+          {
+            "id": "bank1",
+            "name": "Bank 1",
+            "value": 0
+          },
+          {
+            "id": "bank2",
+            "name": "Bank 2",
+            "value": 1
+          },
+          {
+            "id": "bank3",
+            "name": "Bank 3",
+            "value": 2
+          },
+          {
+            "id": "bank4",
+            "name": "Bank 4",
+            "value": 3
+          },
+          {
+            "id": "bank5",
+            "name": "Bank 5",
+            "value": 4
+          },
+          {
+            "id": "bank6",
+            "name": "Bank 6",
+            "value": 5
+          },
+          {
+            "id": "bank7",
+            "name": "Bank 7",
+            "value": 6
+          },
+          {
+            "id": "bank8",
+            "name": "Bank 8",
+            "value": 7
+          },
+          {
+            "id": "bank9",
+            "name": "Bank 9",
+            "value": 8
+          },
+          {
+            "id": "bank10",
+            "name": "Bank 10",
+            "value": 9
+          }
+        ]
+      },
+      {
+        "id": "load",
+        "name": "Load rig",
+        "options": [
+          {
+            "id": "rig1",
+            "name": "Rig 1",
+            "send": [
+              {
+                "cc": 50,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "rig2",
+            "name": "Rig 2",
+            "send": [
+              {
+                "cc": 51,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "rig3",
+            "name": "Rig 3",
+            "send": [
+              {
+                "cc": 52,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "rig4",
+            "name": "Rig 4",
+            "send": [
+              {
+                "cc": 53,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "rig5",
+            "name": "Rig 5",
+            "send": [
+              {
+                "cc": 54,
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "all_fx",
+        "name": "All modules invert",
+        "cc": 16,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "a",
+        "name": "Stomp A",
+        "cc": 17,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b",
+        "name": "Stomp B",
+        "cc": 18,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "c",
+        "name": "Stomp C",
+        "cc": 19,
+        "on": 127,
+        "off": 0,
+        "source": "mmp",
+        "confidence": "medium"
+      },
+      {
+        "id": "d",
+        "name": "Stomp D",
+        "cc": 20,
+        "on": 127,
+        "off": 0,
+        "source": "mmp",
+        "confidence": "medium"
+      },
+      {
+        "id": "x",
+        "name": "Effect X",
+        "cc": 22,
+        "on": 127,
+        "off": 0,
+        "source": "mmp",
+        "confidence": "medium"
+      },
+      {
+        "id": "mod",
+        "name": "MOD",
+        "cc": 24,
+        "on": 127,
+        "off": 0,
+        "source": "mmp",
+        "confidence": "medium"
+      },
+      {
+        "id": "dly",
+        "name": "DLY",
+        "cc": 27,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dly_cut",
+        "name": "DLY (no spillover)",
+        "cc": 26,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "rev",
+        "name": "REV",
+        "cc": 29,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "rev_cut",
+        "name": "REV (no spillover)",
+        "cc": 28,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 31,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "wah",
+        "name": "Wah pedal",
+        "cc": 1
+      },
+      {
+        "id": "pitch",
+        "name": "Pitch pedal",
+        "cc": 4
+      },
+      {
+        "id": "volume",
+        "name": "Volume pedal",
+        "cc": 7
+      },
+      {
+        "id": "pan",
+        "name": "Panorama",
+        "cc": 10
+      },
+      {
+        "id": "morph",
+        "name": "Morph pedal",
+        "cc": 11
+      },
+      {
+        "id": "dly_mix",
+        "name": "Delay mix",
+        "cc": 68
+      },
+      {
+        "id": "dly_fb",
+        "name": "Delay feedback",
+        "cc": 69
+      },
+      {
+        "id": "rev_mix",
+        "name": "Reverb mix",
+        "cc": 70
+      },
+      {
+        "id": "rev_time",
+        "name": "Reverb time",
+        "cc": 71
+      },
+      {
+        "id": "gain",
+        "name": "Gain",
+        "cc": 72
+      },
+      {
+        "id": "monitor",
+        "name": "Monitor volume",
+        "cc": 73
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 30,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "next_bank",
+        "name": "Next bank",
+        "send": [
+          {
+            "cc": 48,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "prev_bank",
+        "name": "Previous bank",
+        "send": [
+          {
+            "cc": 49,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fx1",
+        "name": "Effect button I",
+        "send": [
+          {
+            "cc": 75,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 75,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fx2",
+        "name": "Effect button II",
+        "send": [
+          {
+            "cc": 76,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 76,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fx3",
+        "name": "Effect button III",
+        "send": [
+          {
+            "cc": 77,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 77,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fx4",
+        "name": "Effect button IIII",
+        "send": [
+          {
+            "cc": 78,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 78,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "morph_button",
+        "name": "Morph",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "rotary",
+        "name": "Rotary speed",
+        "send": [
+          {
+            "cc": 33,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "infinity",
+        "name": "Delay infinity",
+        "send": [
+          {
+            "cc": 34,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "freeze",
+        "name": "Freeze",
+        "send": [
+          {
+            "cc": 35,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_start",
+        "name": "Looper start",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "loop_stop",
+        "name": "Looper stop",
+        "send": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 82,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}
