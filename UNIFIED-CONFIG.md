@@ -102,6 +102,14 @@ moves the LED, colours from the palette, other controls that read its memory
 rewritten to use the bridge). Where none matches, the switch stays advanced.
 That's acceptable, just less tidy.
 
+A standard switch is exactly what the pedal's menus edit: besides its CC, one
+extra message when it's turned on and one when it's turned off (its gear's
+`do_on` and `do_off`, a Send MIDI step of one message each; `on_messages` and
+`off_messages` in the record, `MAX_EXTRA_MESSAGES`). A toggle sending more
+either way is advanced, its messages in the program, and comes back from the
+pedal as it went (`split`, then `merge`). The pedal refuses a config whose
+record holds more (`config_blob_valid`).
+
 A switch that opens and closes the tuner (`TUNER.md`) is standard too: its press
 is `toggle` on `pedal.tuner` and nothing else, lit while the tuner's up (`light`:
 `{"when": {"on": "pedal", "part": "tuner"}, "colour", "level", "unlit"}`) or in

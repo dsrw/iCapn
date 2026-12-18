@@ -458,3 +458,24 @@ suite "the kept state: each rig its own":
     for k in 0 ..< 3: app.both_cores(ui)
     check app.rig_fp == rig_fingerprint(factory_rig())
     check not app.engine.sw[t].is_on
+    # Already on the factory rig, unedited, played and its state kept: Factory
+    # reset changes no setting there, and still starts it afresh (CMD_AFRESH).
+    app.tap(t)
+    check app.engine.sw[t].is_on
+    app.settle()
+    check boot().engine.sw[t].is_on                    # (kept)
+    discard app.drained()
+    ui.ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP)]
+    ui.ui.push(SC_SYSTEM)
+    ui.ui.sel = ui.ui.item_row(ui.view.config, AC_SYS_FACTORY)
+    ui.ui.click(ui.view.config)
+    ui.ui.click(ui.view.config)                         # Yes
+    for k in 0 ..< 3: app.both_cores(ui)
+    check app.rig_fp == rig_fingerprint(factory_rig())
+    check not app.engine.sw[t].is_on and app.resync_left > 0
+    let fresh = app.drained()
+    let cc = app.engine.config.switches[t].cc
+    check fresh.count(@[0xB0'u8 or uint8(app.engine.config.switches[t].channel - 1), cc,
+                        app.engine.config.switches[t].off_value]) == 1   # (its fresh state, sent)
+    app.settle()
+    check not boot().engine.sw[t].is_on                # (what was kept went)

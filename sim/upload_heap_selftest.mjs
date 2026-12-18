@@ -1,16 +1,20 @@
-// Rigs as big as the pedal takes (three ways: the most gear, the most program,
-// the most pages), each uploaded again and again by the editor's Pedal
+// Rigs as big as the pedal takes (the most gear, the most program, the most
+// pages, the most working memory, the most standard switches), each uploaded
+// again and again by the editor's Pedal
 // (web/editor/app/pedal.js) to the emulated pedal, as an editor session does on
 // every change, and each then booted from flash: each upload must go through,
 // and the pedal's heap and core0's stack must keep their room (the pedal's heap
 // is the hardware's). The editor's host engine has no such limits, so this is
 // what says a rig the editor takes (check.nim: within the flash regions) runs.
+// The emulator writes its flash (`flashWrites`), as the pedal does: a config's
+// advanced source is read there once it's saved, not held in RAM.
 // The heap is read from the firmware's own malloc state (its symbols from
 // csource/build/icaptain_a.elf), core0's stack by painting it. Then a
-// firmware's DATA (the first 128 KB of one, then ABORT; this emulator doesn't
-// write flash), in 1 KB frames as many in flight as INFO says, the same.
+// firmware's DATA (the first 128 KB of one, then ABORT), in 1 KB frames as
+// many in flight as INFO says, the same.
 //   node upload_heap_selftest.mjs            (N=4 uploads each; PEAK=1 also finds
 //                                             the most in use at once: slow)
+//   SHAPE=std_pages STD_MSGS=1 node ...      (one shape; std_pages' extra messages)
 // Needs nim, the firmware build (build_pico.sh), ../build/nemu.wasm (web/build.sh).
 import { readFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -132,17 +136,18 @@ let pumping = true, fine = false, peakUsed = 0;
 
 // ---- the run ------------------------------------------------------------------------------
 const UF2 = readFileSync(join(HERE, 'icaptain-sim.uf2'));
-core = newCore({ uf2: UF2, lcd: { push() {} } }, 'nemu');
+core = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: true }, 'nemu');
 core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
 const pedal = await Pedal.connect({ env: plugIn(core), IcapLink, leaseS: 0, timeoutMs: 20_000, onLeds: () => {} });
 pedal.link.subscribe(() => {});               // as the editor: the stream on, as well
 check('connected', !!pedal.info);
 
 // Rigs as big as the pedal takes (the editor refuses bigger: web/editor/app/check.nim),
-// three ways: the band rig with gear added (the config's settings), with switch 1's
+// the band rig four ways: with gear added (the config's settings), with switch 1's
 // press made of more and more steps (the program as big as a rig can make it:
-// the config holds their source too, so it fills first), and with pages of
-// switches doing several things (both).
+// the config holds their source too, so it fills first), with pages of
+// switches doing several things (both), and with the most working memory a
+// program may have; and the biggest standard config.
 const MAX = pedal.info.configMax ?? 16 * 1024 - 12, RULES_MAX = pedal.info.rulesMax ?? 16 * 1024 - 12;
 const base = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/band-rig.json'), 'utf8'));
 base.editor = { id: 'rig-1' };
@@ -170,13 +175,29 @@ const SHAPES = {
     }
     return d;
   },
+  // A program needing as much working memory as the pedal gives one
+  // (WORKING_MEMORY_MAX, rules/program.nim; the editor refuses more): the
+  // Pedal's own memories in a snapshot of 8 slots, switch 1 holding to store
+  // it, switch 2 to recall it. (Not on std_pages' records: a rig with a
+  // program stores its source, which names their gear, and 80 of them with
+  // that are more than the config holds.)
+  memory: (k) => {
+    const d = structuredClone(base);
+    d.gear.pedal = { toggles: Array.from({ length: k }, (_, i) => ({ id: 'm' + i })) };
+    d.snapshots = [{ id: 'big', gear: ['pedal'], slots: 8 }];
+    for (const [i, op] of [[1, 'store'], [2, 'recall']]) {
+      const c = d.controls.find((c) => c.kind === 'switch' && c.index === i && c.page === 'main');
+      c.on.hold = [{ op, snapshot: 'big' }];
+    }
+    return d;
+  },
   // The pedal's own pages: its most pages (8), every switch its own on each, a
   // standard toggle sending k program changes on and off besides its CC: all the
   // config's records, the gear named as the pedal's records name it (so no
-  // source, no program). Not as big as the config takes: k is 4 (STD_MSGS=).
-  // Thousands of extra messages (k 21 here, or 199 on each of 10 switches with no
-  // pages) fill the heap and the pedal stops answering: nothing limits a rig's
-  // extra messages yet but the config's 16 KB.
+  // source, no program). The biggest standard rig: a standard switch has one
+  // extra message each way at most (what the pedal's menus edit), so k is 1
+  // (STD_MSGS=). More makes every switch advanced (the program's: a source and
+  // a program, and records of only a label), which is the other shapes' size.
   std_pages: (k) => {
     const d = { icapn: 1, name: 'Standard pages', editor: { id: 'rig-2' }, gear: {}, pages: [],
                 controls: [{ kind: 'encoder', turn: 'page' }] };
@@ -196,6 +217,11 @@ const SHAPES = {
   },
 };
 const takes = (u) => !u.error && u.config.length <= MAX && u.program.length <= RULES_MAX;
+const workingMemory = (prog) => {     // (rules/program.nim's `working_memory`, from the header)
+  const h = (k) => (prog[2 * k] | prog[2 * k + 1] << 8) << 16 >> 16;
+  return 4 * h(4) + 2 * h(19) + 16 * h(14) + 4 * h(28) + h(12) + 5 * 8;
+};
+const WORKING_MEMORY_MAX = 8 * 1024;
 const changed = (d, i) => Object.assign(d, { display: Object.assign({}, d.display, { switches: i % 2 === 0 }) });
 const biggest = (make) => {      // (as big as the pedal takes, with the change each upload makes)
   let lo = 0, hi = 4000;
@@ -213,14 +239,27 @@ const used = [], rigs = {};
 for (const [shape, make] of Object.entries(SHAPES)) {
   if (process.env.SHAPE && shape !== process.env.SHAPE) continue;      // (one of them)
   const std = shape === 'std_pages';
-  const { k, doc } = std ? { k: +(process.env.STD_MSGS ?? 4), doc: make(+(process.env.STD_MSGS ?? 4)) } : biggest(make);
+  const { k, doc } = std ? { k: +(process.env.STD_MSGS ?? 1), doc: make(+(process.env.STD_MSGS ?? 1)) } : biggest(make);
   const u0 = upload(doc);
   rigs[shape] = u0;
-  if (std)
+  if (std && k <= 1)
     check('std_pages: 80 records, the pedal\'s own switches, every one: no program', !u0.error && takes(u0) &&
           (u0.advanced ?? []).length === 0 && u0.program.length === 0,
           `(${k} messages each way: ${u0.config.length} bytes of config; ${(u0.advanced ?? []).join(', ')} ${u0.error ?? ''})`);
-  else
+  else if (std) {
+    // Every switch the program's: as big as the advanced shapes, or (k 3 and
+    // more, with its 80 switches) too big for the pedal: the editor refuses it.
+    check('std_pages: more than one extra message each way: every switch the program\'s',
+          (u0.advanced ?? []).length === 10 && u0.program.length > 0 && (takes(u0) || /too big/.test(u0.error ?? '')),
+          `(${k} messages each way: ${u0.config.length} bytes of config, ${u0.program.length} of program; ${u0.error ?? ''})`);
+    if (!takes(u0)) { delete rigs[shape]; continue; }
+  }
+  else if (shape === 'memory') {
+    const wm = workingMemory(u0.program);
+    check('memory: a program needing as much working memory as the pedal gives one', takes(u0) &&
+          wm > WORKING_MEMORY_MAX - 64 && wm <= WORKING_MEMORY_MAX && /too much memory/.test(upload(make(k + 1)).error ?? ''),
+          `(${k} memories: ${wm} of ${WORKING_MEMORY_MAX} bytes; ${u0.config.length} of config, ${u0.program.length} of program)`);
+  } else
     check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
           `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
   let ok = true;
@@ -261,7 +300,7 @@ check("core0's stack stays in its 8 KB", deepest > 0 && deepest <= STACK_TOP - S
 // Each of them stored, as a pedal powered on with it (and as the editor boots its
 // simulator): loaded from flash, the same room.
 for (const [shape, u] of Object.entries(rigs)) {
-  const c = newCore({ uf2: UF2, lcd: { push() {} },
+  const c = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: true,
                       store: { program: Uint8Array.from(u.program), config: Uint8Array.from(u.config) } }, 'nemu');
   c.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
   const hb = heapOf(c);

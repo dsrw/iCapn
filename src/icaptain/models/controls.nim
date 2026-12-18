@@ -73,7 +73,8 @@ type
     cc_enabled*: bool             ## false = suppress the standard CC ("CC: disabled")
     on_value*: uint8              ## what the CC sends for on (127) ...
     off_value*: uint8             ## ... and for off (0)
-    on_messages*: seq[MidiMsg]    ## optional extra message(s) sent alongside the CC
+    on_messages*: seq[MidiMsg]    ## an optional extra message sent alongside the CC (at most
+                                  ## MAX_EXTRA_MESSAGES: what the pedal's menus edit)
     off_messages*: seq[MidiMsg]
     feedback_mode*: FeedbackMode  ## auto|midi|disabled (LED control)
     color*: int                   ## palette index lit, and unlit unless `unlit_color` (0 = none: dark)
@@ -117,6 +118,13 @@ type
 
 const MAX_SWITCH_GROUPS* = 8
   ## Exclusive groups a rig's switches can be in (Switch.group).
+
+const MAX_EXTRA_MESSAGES* = 1
+  ## A standard switch's extra messages each way (`on_messages`, `off_messages`):
+  ## what the pedal's menus edit ("Extra message"). A switch sending more is
+  ## advanced (`split` compiles it into the program), and a config with more is
+  ## refused (`config_io`): every copy of the config holds every record, on both
+  ## cores, so a record's size is bounded by what the menus can make of it.
 
 const PAGE_MODES* = {SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE}
   ## A switch that changes the page (sends nothing).

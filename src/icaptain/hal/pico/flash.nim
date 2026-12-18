@@ -24,6 +24,18 @@ proc flash_ptr*(offset: uint32): ptr UncheckedArray[uint8] =
   ## Memory-mapped (XIP) view of flash at `offset`: read in place, no copy.
   cast[ptr UncheckedArray[uint8]](XIP_BASE + offset)
 
+proc config_ptr*(): ptr UncheckedArray[uint8] = flash_ptr(FLASH_OFFSET)
+  ## The config region, in place.
+
+proc staged*(): ptr UncheckedArray[uint8] = cast[ptr UncheckedArray[uint8]](addr staging[0])
+  ## The buffer a region is programmed from (`config_write_staged`, `rules_write_staged`):
+  ## a config or a program is put straight in it, not into a copy on the heap first.
+
+proc stage*(): ptr UncheckedArray[uint8] =
+  ## The same, emptied (erased flash's 0xFF).
+  for b in staging.mitems: b = 0xFF
+  staged()
+
 proc in_simulator*(): bool =
   ## Running in the simulator (its flash carries the tag), not on a device.
   let p = flash_ptr(SIM_MARK_OFFSET)
@@ -52,6 +64,14 @@ proc flash_write_framed*(head: open_array[uint8], body: string) =
   let n = min(body.len, FLASH_REGION - h)
   if n > 0: copy_mem(addr staging[h], unsafe_addr body[0], n)
   program_staged(FLASH_OFFSET, FLASH_REGION, h + n)
+
+proc config_write_staged*(n: int) =
+  ## The config region, from the first `n` bytes staged (`stage`).
+  program_staged(FLASH_OFFSET, FLASH_REGION, min(n, FLASH_REGION))
+
+proc rules_write_staged*(n: int) =
+  ## The rules region, the same.
+  program_staged(RULES_OFFSET, RULES_REGION, min(n, RULES_REGION))
 
 proc flash_write_at(offset: uint32, region: int, src: open_array[uint8]) =
   let n = min(src.len, region)

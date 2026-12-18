@@ -210,6 +210,8 @@ type
     page*: int                 ## the page the pedal's on (core0's): Controls edits its switches
     page_pick*: int            ## the page Pages opened (SC_PAGE)
     go_page_request*: int      ## a page for core0 to go to (`ui_core` sends it, after the config; -1: none)
+    fresh_request*: bool       ## Factory reset, New rig: core0 starts the rig afresh, what it kept of
+                               ## its state dropped (`ui_core` sends it, after the config)
     tuner_request*: bool       ## Setup's Tuner: core0 opens it (`ui_core` sends it); its screen comes
                                ## with core0's status, as from a switch
     strobe*: int               ## the tuner's strobe: where its pattern is (thousandths of a pixel),

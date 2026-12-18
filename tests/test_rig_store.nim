@@ -210,7 +210,8 @@ suite "saved rigs: Load (and its program)":
     app.engine.config.system.name = "Demo"
     app.engine.config.system.rig_id = "demo-id"
     app.rig_fp = rig_fingerprint(app.engine.config)
-    let saved_rig = app.engine.config
+    var saved_rig = app.engine.config
+    saved_rig.advanced_src = app.engine.config.advanced_src   # (its own: the one in flash is written over)
     check app.save_rig() == RN_SAVED
     let slot = app.slot_of("Demo")
     var r: SavedRig

@@ -1260,3 +1260,50 @@ toe (11) and the boot message (31).
      and run (`upload_heap_selftest`: 114.5 KB at most of 142.5).
    - Checked by `test_live_store` (in `test_all`) and `node sim/live_state_selftest.mjs`
      (both engines; the restart on nemu).
+
+74. **The heap cut and bounded.** Done.
+   - A standard switch is what the pedal's menus edit: one extra message when it's
+     turned on and one when it's turned off (`MAX_EXTRA_MESSAGES`). A toggle sending
+     more either way splits as advanced (its messages in the program) and merges back
+     as it went; the pedal refuses a config whose record holds more
+     (`config_blob_valid`). The biggest standard config (8 pages of 10 switches),
+     powered on, took the heap to 102.5 KB (69.7 in use) with 4 messages each way;
+     with 1 it's 70.5 KB (51.7 in use).
+   - The advanced source is read in flash (XIP), in place in the config's blob, not
+     kept in RAM: after an upload it's in RAM until the config's saved, then every
+     copy reads it in flash (`SharedText`: `source_now_at`). A save that moves it
+     (the blob's records before it changed) reads it from where it's written. Core1's
+     copies still get the stand-in (`withhold`), and READ, Save rig, the mirror and
+     the program's check read it as before. A READ of the config sends flash's bytes
+     when they're the live config's, so no copy is made for it either. The config and
+     program are written into the 16 KB buffer flash is programmed from (the blob
+     streamed into it, no copy on the heap).
+   - A program's working memory (its memories, knobs' values, snapshot slots and
+     timers: `working_memory`, from its header) is at most 8 KB
+     (`WORKING_MEMORY_MAX`, chosen by the heap test, `rules/program.nim` says how).
+     The editor refuses a rig needing more ("The rig needs too much memory on the
+     pedal: … N over the 8192 the pedal gives them"), and the pedal such a program
+     (`verify`: "needs too much memory"; a negative count is "bad counts"). The demo
+     rigs need 68-220 bytes. A program replaced live gives its working memory back
+     before the new one takes its own, and what's kept of it is allocated at its size.
+   - The config's fingerprint is FNV-1a over `config_io`'s encoding, streamed into a
+     hashing sink (no blob made), not `std/hashes` over the object: about 5 KB of
+     hashing code gone, 2 KB of encoding into the sink added.
+   - Factory reset and New rig always start afresh: even on the unedited factory rig,
+     the rig's kept state is dropped and the fresh state sent (`CMD_AFRESH` from core1,
+     acted on the next pass, after core1's config). It replaces 73's "changes nothing".
+   - Core1 still keeps the whole config (a light view while no edit menu is open was
+     measured and left out: core1's copy of the biggest standard config is about 13 KB
+     and a light one would be 3-4 KB, but the heap's peak is an advanced rig's upload,
+     which it wouldn't lower, and it'd change render, nav, the model and the mirror).
+   - Heap (`upload_heap_selftest`, 2 uploads each, `flashWrites` on; before → after):
+     at most 114.5 → 110.5 KB of 142.5 (with the new working-memory rig, which needs
+     106.5 KB alone); in use after each upload of the gear, steps and pages rigs
+     about 53-54 → 28-29 KB; powered on with them 44.5/41.1/42.1 → 28.6/25.1/26.3 KB
+     in use (break 50.5 → 38.5/34.5/30.5 KB). The standard pages rig (1 message
+     each way): at most 74.5 KB both; in use 51.7 KB powered on.
+   - App: slot A 622164 → 618948 bytes.
+   - Checked by `test_rules` (a toggle with 2+ messages is advanced and round-trips;
+     working memory and its refusal), `test_all` (the source read in flash through
+     READ, an edit, a save and a restart; Factory reset on the factory rig), and
+     `test_editor_model` (the editor's message).

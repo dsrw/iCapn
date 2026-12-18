@@ -4,8 +4,8 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data, live_store, factory]
-import std/[strutils, algorithm, hashes]
+import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data, live_store]
+import std/[strutils, algorithm]
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
 import ./ui/model
@@ -110,7 +110,7 @@ type IoApp* = object
   batt_late_at: uint32
   batt_v_early: int
   sense_at: uint32         ## next battery % + USB-power refresh
-  saved_fp: Hash           ## what's in flash (`fingerprint`: no second copy)
+  saved_fp: uint32         ## what's in flash (`fingerprint`: no second copy)
   cfg_save_at: uint32      ## save deadline (0 = nothing pending)
   probe_sent: bool         ## hardware-probe report written this visit
   radio_on: bool           ## the radio settings last applied
@@ -132,7 +132,8 @@ type IoApp* = object
   page_text: string
   knob_until: uint32       ## a knob moving shows until then
   knob_text: string
-  read_cache: string       ## the config blob being read back over SysEx (until it's read)
+  read_cache: string       ## the config blob being read back over SysEx (until it's read)...
+  read_flash: bool         ## ...or it's read where it is, in flash (it's the live config)
   fw_trial: bool           ## a new firmware not yet confirmed: feeding the watchdog
   fw_boot_ms: uint32       ## when this firmware started
   fw_rx: FwSession         ## a firmware coming in
@@ -181,6 +182,8 @@ type IoApp* = object
   resync_next: uint32      ## when the next of it goes
   resync_skip: int         ## `engine.pending` that was there before it was queued
   resync_at*: uint32       ## an upload's: queue it then (0: none)
+  afresh: bool             ## core1 asked for the rig afresh (CMD_AFRESH): done the next pass,
+                           ## once the config it sent first is surely in
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -235,7 +238,7 @@ proc adv_signature(c: Config): uint32 =
   for s in c.switches: result.fnv_add([char(ord(s.advanced))])
   result.fnv_add([char(ord(c.encoder.advanced))])
   for e in c.expression: result.fnv_add([char(ord(e.advanced))])
-  result.fnv_add(c.advanced_src)
+  result.fnv_add(c.source_bytes)
 
 proc any_advanced(c: Config): bool =
   for s in c.switches:
@@ -253,7 +256,7 @@ proc check_rules(self: var IoApp, quiet = false) =
   self.rules_on = false
   self.links = default(array[LINK_COUNT, uint32])
   if not self.rules_loaded: return
-  var ok = self.rules.rt.prog.source_hash == fnv1a(cfg.advanced_src)
+  var ok = self.rules.rt.prog.source_hash == fnv1a(cfg.source_bytes)
   for i, s in cfg.switches:
     if s.advanced and not self.rules.runs(CK_SWITCH, i + 1): ok = false
   if cfg.encoder.advanced and not self.rules.runs(CK_ENCODER, 1): ok = false
@@ -487,6 +490,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
     if prog.verify == "":
       self.sysex.stored_len = n
       self.sysex.stored_crc = crc32(data.to_open_array(0, n - 1))
+      self.rules = default(Player)   # (the old one's working memory back before the new's is taken)
       self.rules = Player.init(prog, self.hal.board.switch_count,
                                self.engine.config.expression.len,
                                self.hal.board.switch_rows)
@@ -524,6 +528,50 @@ proc start_rig(self: var IoApp) =
 const
   RULES_MAX = 16 * 1024 - 12  ## each flash region less its header
   CONFIG_MAX = 16 * 1024 - 12
+
+type Staging = object
+  ## A config blob being written into the HAL's staging buffer (`config_staging`).
+  at: ptr UncheckedArray[char]
+  n, room: int
+
+proc staged_piece(ctx: pointer, s: open_array[char]) {.nimcall.} =
+  let w = cast[ptr Staging](ctx)
+  let k = min(s.len, w.room - w.n)
+  if k > 0: copy_mem(addr w.at[w.n], unsafe_addr s[0], k)
+  w.n += s.len
+
+proc save_config(self: var IoApp) =
+  ## The config into flash, made straight into the buffer flash is programmed
+  ## from where the HAL has one (no copy of it on the heap: a big rig's is
+  ## 16 KB, and an upload's source is still in RAM then). Its advanced source
+  ## (most of a big rig's config) is read in flash from now on: the RAM it was
+  ## in (an upload's) is given back. If flash didn't take it (the emulator
+  ## without its flash written, a HAL with no flash to read in place), a
+  ## source read from flash comes into RAM: it may have been where flash was
+  ## written (a saved rig's, a demo rig's).
+  template cfg: untyped = self.engine.config
+  if self.read_flash:                     # (a SysEx READ of what's there: it keeps it)
+    self.read_cache = self.hal.flash_load()
+    self.read_flash = false
+  let (len, _) = blob_len_fnv(cfg)
+  var blob: string
+  var w = Staging(at: self.hal.config_staging(len), room: len)
+  if w.at != nil:
+    config_blob_to(cfg, addr w, staged_piece)
+    self.hal.flash_save_staged(len)
+  else:
+    blob = config_blob(cfg)
+    self.hal.flash_save(blob)
+    if blob.len > 0: w.at = cast[ptr UncheckedArray[char]](addr blob[0])
+  self.saved_fp = cfg.fingerprint
+  if cfg.source_len == 0 or cfg.source_withheld or w.at == nil: return
+  let (at, n) = source_span(w.at.to_open_array(0, len - 1))
+  if n != cfg.source_len: return
+  let (p, held) = self.hal.config_in_place()
+  if held == len and cmp_mem(p, w.at, len) == 0:
+    cfg.source_now_at(cast[ptr UncheckedArray[char]](addr p[at]))
+  elif cfg.source_in_flash:
+    cfg.source_to_ram(w.at.to_open_array(at, at + n - 1))
 
 template bytes(s: string): untyped = s.to_open_array_byte(0, s.high)
   ## A string's bytes (an upload's, a config blob's), in place.
@@ -588,11 +636,11 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     cfg.system.rig_version = self.rig_fp
     cfg.system.rig_edited = false
     # Replace the old config before saving the new one: that frees the old one
-    # (its advanced source can be 16 KB) before the save's copy is made.
+    # (its advanced source can be 16 KB) before the save's copy is made. Once
+    # saved, its source is read from flash (the upload's RAM given back).
     self.engine.reconfigure(cfg)
-    self.saved_fp = cfg.fingerprint
-    self.hal.flash_save(config_blob(cfg))
-    send_uploaded_config(cfg)
+    self.save_config()
+    send_uploaded_config(self.engine.config)
     self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
     self.log_rules(3)
     self.check_rules(quiet = true)
@@ -624,7 +672,7 @@ proc rescan(self: var IoApp) =
 proc rig_program(self: IoApp): tuple[data: ptr UncheckedArray[uint8], len: int] =
   ## The program that goes with the rig: the stored one, if it's this rig's
   ## (made from its advanced source); none otherwise.
-  if not self.rules_loaded or self.rules.rt.prog.source_hash != fnv1a(self.engine.config.advanced_src):
+  if not self.rules_loaded or self.rules.rt.prog.source_hash != fnv1a(self.engine.config.source_bytes):
     return (nil, 0)
   self.hal.rules_load()
 
@@ -684,9 +732,8 @@ proc rig_taken(self: var IoApp, cfg: var Config) =
   cfg.fit_pages()
   self.rig_fp = rig_fingerprint(cfg)
   self.engine.reconfigure(cfg)
-  self.saved_fp = cfg.fingerprint
-  self.hal.flash_save(config_blob(cfg))
-  send_uploaded_config(cfg)
+  self.save_config()
+  send_uploaded_config(self.engine.config)
   self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
   self.stream.add_config(true, false, self.rig_fp)
 
@@ -703,10 +750,8 @@ proc take_bundle(self: var IoApp, text: ptr UncheckedArray[char], n: int,
   self.rules_loaded = false
   let stored = if pn > 0: self.hal.rules_save(prog.to_open_array(0, pn - 1))
                else: self.hal.rules_save([])
-  var blob = new_string(n)
-  copy_mem(addr blob[0], text, n)
   var cfg = self.engine.config
-  take_config_blob(move blob, cfg)         # (its source is kept, not copied)
+  discard load_config_in_place(text, n, cfg)   # (its source read where it is till it's saved: no copy)
   cfg.keep_pedal_own(self.engine.config)
   cfg.system.rig_version = version
   cfg.system.rig_edited = edited
@@ -809,9 +854,7 @@ proc rig_step(self: var IoApp, o: RxOut): seq[uint8] =
     if pn > 0 and Program.init(cast[ptr UncheckedArray[uint8]](p[4 + n].addr), pn).verify != "":
       return self.sysex.fw_reply(o, SE_INVALID)
     var c = default_config(self.hal.board.switch_count)
-    var blob = new_string(n)
-    copy_mem(addr blob[0], p[4].addr, n)
-    discard take_config_blob(move blob, c)
+    discard load_config_in_place(cast[ptr UncheckedArray[char]](p[4].addr), n, c)   # (read in place)
     let name = stored_name(sys.name)
     let fp = rig_fingerprint(c)
     # As an upload's: the version the editor sent, not edited since.
@@ -1100,10 +1143,21 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     of RA_READ:
       case o.target
       of TARGET_CONFIG:
-        if o.offset == 0 or self.read_cache.len == 0:
-          self.read_cache = config_blob(self.engine.config)    # the live config
-        reply = read_reply(o.seq, self.read_cache.bytes, o.offset)
-        if o.offset >= self.read_cache.len: self.read_cache = ""   # read: give it back
+        if o.offset == 0 or (self.read_cache.len == 0 and not self.read_flash):
+          # The live config: read where it is when flash holds it (its source
+          # can be most of 16 KB), else made (its changes not saved yet).
+          self.read_cache = ""
+          let (p, n) = self.hal.config_in_place()
+          let (len, fnv) = blob_len_fnv(self.engine.config)
+          self.read_flash = n == len and n > 0 and fnv1a(p.to_open_array(0, n - 1)) == fnv
+          if not self.read_flash: self.read_cache = config_blob(self.engine.config)
+        if self.read_flash:
+          let (p, n) = self.hal.config_in_place()
+          reply = read_reply(o.seq, cast[ptr UncheckedArray[uint8]](p).to_open_array(0, n - 1), o.offset)
+          if o.offset >= n: self.read_flash = false
+        else:
+          reply = read_reply(o.seq, self.read_cache.bytes, o.offset)
+          if o.offset >= self.read_cache.len: self.read_cache = ""   # read: give it back
       of TARGET_SAVED_FIRST .. 0x7F'u8:
         var r: SavedRig
         if not self.saved_at(int(o.target - TARGET_SAVED_FIRST), r): reply = nak(o.seq, SE_TARGET)
@@ -1134,8 +1188,11 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   ## flash, over `defaults`; core1 starts from `engine.config`.
   self.hal = Hal.init(board)
   var cfg = defaults
-  var blob = self.hal.flash_load()
-  if blob.len > 0:
+  let (at, n) = self.hal.config_in_place()
+  var blob = (if n > 0: "" else: self.hal.flash_load())
+  if n > 0:
+    discard load_config_in_place(at, n, cfg)   # (its source read in flash, where it is: no copy)
+  elif blob.len > 0:
     take_config_blob(move blob, cfg)   # (its source is kept, not copied)
   else:
     when defined(rules_demo):
@@ -1511,12 +1568,10 @@ proc tick*(self: var IoApp): bool =
     from_ui.restore_withheld(self.engine.config)
     let rig_changed = not same_rig(from_ui, self.engine.config)
     let settings_changed = not same_pedal_settings(from_ui.system, self.engine.config.system)
-    var factory_loaded = false
     if rig_changed:
       from_ui.system.rig_edited = true
       self.flush_live()                         # (the rig it was: its state kept as its own)
       self.rig_fp = rig_fingerprint(from_ui)
-      factory_loaded = self.rig_fp == rig_fingerprint(factory_rig())   # New rig, Factory reset
     if same_pages(from_ui, self.engine.config): self.engine.config = move from_ui
     else: self.engine.reconfigure(from_ui)     # pages added, moved, gone: each keeps its states
     if rig_changed or settings_changed:
@@ -1530,9 +1585,10 @@ proc tick*(self: var IoApp): bool =
       self.cfg_save_at = 0                      # back to what's in flash
     if adv_signature(self.engine.config) != self.adv_sig:
       self.check_rules()                        # a control was made standard
-    if factory_loaded:                          # (afresh: what was kept of it goes)
-      discard self.live.put(self.hal, self.rig_fp, KIND_DROP, [], self.wanted_keys)
-      self.start_rig()
+  if self.afresh:                               # Factory reset, New rig (CMD_AFRESH, the pass before):
+    self.afresh = false                         # what was kept of the rig goes, even if it's the
+    discard self.live.put(self.hal, self.rig_fp, KIND_DROP, [], self.wanted_keys)   # rig it was
+    self.start_rig()
   var req: OutRequest
   while take_out_request(req):              # MIDI learn on the pedal: send it
     self.engine.send(req.msg, req.output)
@@ -1549,6 +1605,7 @@ proc tick*(self: var IoApp): bool =
       if self.rules_on and self.rules.knob_editing: self.rules.end_edit()
     of CMD_GO_PAGE: discard self.go_page(int(cmd.arg))
     of CMD_TUNER: self.engine.tuner.set_open(cmd.arg != 0)
+    of CMD_AFRESH: self.afresh = true           # (next pass: core1's config may land after this)
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
       elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()
@@ -1790,8 +1847,7 @@ proc tick*(self: var IoApp): bool =
     self.apply_radio()
   if self.cfg_save_at != 0 and now >= self.cfg_save_at or
      self.restart_at != 0 and now >= self.restart_at and self.engine.config.fingerprint != self.saved_fp:
-    self.hal.flash_save(config_blob(self.engine.config))
-    self.saved_fp = self.engine.config.fingerprint
+    self.save_config()
     self.cfg_save_at = 0
   # The rig's state: saved a while after it last changed (`live_store`).
   if cast[int32](now - self.live_check_at) >= 0:

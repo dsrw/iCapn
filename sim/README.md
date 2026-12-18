@@ -209,13 +209,24 @@ couldn't run on the pedal isn't left for the engine to find out:
   too big for the pedal"), as one it can't run, on either engine
   (`editor_onemode_selftest.mjs` checks it on both), and `HostCore` refuses
   such a store as the emulator's flash does;
+- and one whose program needs more working memory (its memories, snapshot
+  slots and timers, known from its header: `rules/program.nim`'s
+  `working_memory`) than the pedal gives one (`WORKING_MEMORY_MAX`, 8 KB: "The
+  rig needs too much memory on the pedal"); the pedal refuses such a program
+  too (`verify`);
 - within those, a rig fits the pedal's RAM: `upload_heap_selftest.mjs` makes
-  rigs as big as the pedal takes three ways (the most gear, the most program:
+  rigs as big as the pedal takes five ways (the most gear, the most program:
   a program is at most about 9 KB by then, since the config holds its source;
-  the most pages), uploads each again and again and boots each from flash on
+  the most pages; a program needing all of its working memory; and the most
+  standard switches, `std_pages`: 8 pages of 10 with their one extra message
+  each way), uploads each again and again and boots each from flash on
   the emulator (the pedal's own SRAM layout, read from the firmware's malloc
-  state), and the heap keeps 16 KB to spare (at most about 121 of 145 KB) and
-  core0's stack its 8 KB.
+  state; `flashWrites` on, so the config and program are read in flash as on
+  the pedal), and the heap keeps 16 KB to spare (at most 126.5 of 142.5 KB;
+  about 111 KB at most now) and core0's stack its 8 KB. `SHAPE=` runs one
+  shape, `N=` uploads each that many times, `STD_MSGS=` gives `std_pages`'s
+  switches more messages (more than one makes them advanced: the rig's then
+  refused as too big).
 
 A rig change that makes the firmware itself use more heap (a bigger model per
 gear, say) shows up there, not in the editor: run it after such a change.

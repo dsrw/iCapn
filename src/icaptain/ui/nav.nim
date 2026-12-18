@@ -67,10 +67,12 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     # settings; the app's debounced auto-save then rewrites flash, so the
     # reset survives the next power cycle too.
     cfg = factory_rig()
+    self.fresh_request = true      # (afresh, even if it was the factory rig already)
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_DO_NEW_RIG:
     # New rig, said yes to: it's on, and home shows it.
     new_rig(cfg)
+    self.fresh_request = true
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_DO_SAVE_RIG, AC_DO_LOAD_RIG:
     # Core0 saves it (the config goes first) or loads it, and home says how it went.
@@ -176,9 +178,8 @@ proc msg_on_seq(cfg: var Config, self: Ui): var seq[MidiMsg] =
 
 proc cu_derive_off(self: Ui, cfg: var Config) =
   ## Re-derive a switch's off-message from its on-message type (SPEC §4a).
-  ## The boot message is one-shot, so it has no off-message. The menu edits
-  ## the first message; a rig's longer lists (its toggle's Send MIDI steps,
-  ## `do_on` and `do_off`) keep the rest.
+  ## The boot message is one-shot, so it has no off-message. A switch has one
+  ## extra message each way at most (MAX_EXTRA_MESSAGES): more is the program's.
   if self.msg_target != MT_SWITCH: return
   let ei = self.edit_index
   if cfg.on_page_var(self.page, ei).on_messages.len == 0: return
@@ -188,10 +189,7 @@ proc cu_derive_off(self: Ui, cfg: var Config) =
     of MIDI_CC: @[cc(m.channel, m.data1, 0)]
     of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
     of MIDI_PROGRAM_CHANGE: @[]
-  template off: untyped = cfg.on_page_var(self.page, ei).off_messages
-  if off.len <= 1: off = derived
-  elif derived.len > 0: off[0] = derived[0]
-  else: off.delete 0
+  cfg.on_page_var(self.page, ei).off_messages = derived
 
 proc cu_clear(self: Ui, cfg: var Config) =
   ## Remove the targeted message (Type = Disabled), and so the switch's others.

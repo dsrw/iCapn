@@ -190,11 +190,34 @@ proc charge_enable*(self: var Hal, on: bool) =
 # one process (lets the persistence round-trip be unit-tested). Stores the bare
 # payload; the device backend adds a magic/hash header on real flash.
 
-var sim_flash = ""
+var sim_flash: array[16 * 1024 - 12, char]   ## the config region (less its header)
+var sim_flash_len = 0
 
-proc flash_save*(self: Hal, payload: string) = sim_flash = payload
-proc flash_load*(self: Hal): string = sim_flash
-proc flash_clear*(self: Hal) = sim_flash = ""
+proc flash_save*(self: Hal, payload: string) =
+  ## Into a region that stays where it is, as flash does (the config reads its
+  ## advanced source there in place: `config_in_place`).
+  if payload.len > sim_flash.len: return       # (as the device: too big, refused)
+  for i, c in payload: sim_flash[i] = c
+  sim_flash_len = payload.len
+proc flash_load*(self: Hal): string =
+  result = new_string(sim_flash_len)
+  for i in 0 ..< sim_flash_len: result[i] = sim_flash[i]
+proc flash_clear*(self: Hal) = sim_flash_len = 0
+proc config_in_place*(self: Hal): tuple[data: ptr UncheckedArray[char], len: int] =
+  ## The stored config where it is (nil, 0: none).
+  if sim_flash_len == 0: (nil, 0)
+  else: (cast[ptr UncheckedArray[char]](addr sim_flash[0]), sim_flash_len)
+
+var sim_stage: array[16 * 1024 - 12, char]   ## (the device's staging buffer: `config_staging`)
+
+proc config_staging*(self: Hal, n: int): ptr UncheckedArray[char] =
+  ## Where a config of `n` bytes is put to be saved (`flash_save_staged`).
+  if n <= 0 or n > sim_stage.len: nil else: cast[ptr UncheckedArray[char]](addr sim_stage[0])
+
+proc flash_save_staged*(self: Hal, n: int) =
+  if n <= 0 or n > sim_stage.len: return
+  for i in 0 ..< n: sim_flash[i] = sim_stage[i]
+  sim_flash_len = n
 
 var sim_rules: seq[uint8]
 

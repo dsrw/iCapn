@@ -377,6 +377,12 @@ proc flash_load*(self: Hal): string =
 proc flash_clear*(self: Hal) =
   discard icap_esp_store_put(KEY_CONFIG, nil, 0)
 
+proc config_in_place*(self: Hal): tuple[data: ptr UncheckedArray[char], len: int] = (nil, 0)
+proc config_staging*(self: Hal, n: int): ptr UncheckedArray[char] = nil
+  ## None: `flash_save` takes the config as a string.
+proc flash_save_staged*(self: Hal, n: int) = discard
+  ## None: NVS isn't read in place (the config's read into RAM, of which there's plenty).
+
 var
   rules_ram: seq[uint8]      ## the program, read once from NVS (it runs from RAM)
   rules_read = false

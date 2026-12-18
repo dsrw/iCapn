@@ -518,21 +518,25 @@ proc flash_save*(self: Hal, payload: string) =
   head[10] = uint8(h shr 16); head[11] = uint8(h shr 24)
   flash_write_framed(head, payload)
 
-proc flash_load*(self: Hal): string =
-  let region = FLASH_REGION
-  var buf = new_seq[uint8](region)
-  flash_read(buf)
+proc config_in_place*(self: Hal): tuple[data: ptr UncheckedArray[char], len: int] =
+  ## The stored config, in place in flash (XIP: read there, no copy), or
+  ## (nil, 0). It stays there until the next `flash_save`.
+  let f = config_ptr()
   for i in 0 .. 3:
-    if buf[i] != uint8(FLASH_MAGIC[i]): return ""
-  let n = int(buf[4]) or (int(buf[5]) shl 8) or
-          (int(buf[6]) shl 16) or (int(buf[7]) shl 24)
-  if n <= 0 or 12 + n > region: return ""
-  let h = uint32(buf[8]) or (uint32(buf[9]) shl 8) or
-          (uint32(buf[10]) shl 16) or (uint32(buf[11]) shl 24)
-  var payload = new_string(n)
-  for i in 0 ..< n: payload[i] = char(buf[12 + i])
-  if fnv1a(payload) != h: return ""
-  payload
+    if f[i] != uint8(FLASH_MAGIC[i]): return (nil, 0)
+  let n = int(f[4]) or (int(f[5]) shl 8) or (int(f[6]) shl 16) or (int(f[7]) shl 24)
+  if n <= 0 or 12 + n > FLASH_REGION: return (nil, 0)
+  let h = uint32(f[8]) or (uint32(f[9]) shl 8) or (uint32(f[10]) shl 16) or (uint32(f[11]) shl 24)
+  var x = 2166136261'u32
+  for i in 0 ..< n: x = (x xor uint32(f[12 + i])) * 16777619'u32
+  if x != h: return (nil, 0)
+  (cast[ptr UncheckedArray[char]](f[12].addr), n)
+
+proc flash_load*(self: Hal): string =
+  ## The stored config, copied ("" if none).
+  let (p, n) = self.config_in_place()
+  result = new_string(n)
+  if n > 0: copy_mem(addr result[0], p, n)
 
 proc flash_clear*(self: Hal) =
   flash_write([uint8(0)])               # break the magic => next load returns ""
@@ -552,6 +556,14 @@ var sim_rules_saved = false
   ## The simulator can't erase or program flash, so an upload there is kept
   ## in RAM instead (until it restarts, which boots from the flash it was given).
 
+proc frame_head(buf: ptr UncheckedArray[uint8], magic: string, n: int) =
+  ## A framed region's 12-byte header, at `buf`: its magic, the length and
+  ## FNV-1a of the `n` bytes after it.
+  for i in 0 .. 3: buf[i] = uint8(magic[i])
+  for k in 0 .. 3: buf[4 + k] = uint8((uint32(n) shr (8 * k)) and 0xFF)
+  let h = fnv1a_bytes(cast[ptr UncheckedArray[uint8]](buf[12].addr), n)
+  for k in 0 .. 3: buf[8 + k] = uint8((h shr (8 * k)) and 0xFF)
+
 proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   ## The stored program, in place in flash, or (nil, 0).
   if sim_rules_saved:
@@ -569,25 +581,39 @@ proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
 
 proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   ## Store a program (empty: remove it). False if it doesn't fit.
-  if in_simulator():
-    if 12 + program.len > RULES_REGION: return false
-    sim_rules = @[]             # the old one's RAM back first: a pedal keeps its program in
-    sim_rules = @program        # flash, so the old and the new needn't both fit in RAM here
-    sim_rules_saved = true
-    return true
+  if 12 + program.len > RULES_REGION: return false
+  let sim = in_simulator()
+  if sim:
+    sim_rules = @[]             # (the old one's RAM back first: a pedal keeps its program in
+    sim_rules_saved = false     # flash, so the old and the new needn't both fit in RAM here)
   if program.len == 0:
     rules_write([uint8(0)])
-    return true
-  if 12 + program.len > RULES_REGION: return false
-  var buf = new_seq[uint8](12 + program.len)
-  for i in 0 .. 3: buf[i] = uint8(RULES_MAGIC[i])
-  let n = uint32(program.len)
-  for k in 0 .. 3: buf[4 + k] = uint8(n shr (8 * k))
-  for i in 0 ..< program.len: buf[12 + i] = program[i]
-  let h = fnv1a_bytes(cast[ptr UncheckedArray[uint8]](buf[12].addr), program.len)
-  for k in 0 .. 3: buf[8 + k] = uint8(h shr (8 * k))
-  rules_write(buf)
+  else:
+    let buf = stage()           # (straight into the buffer flash is programmed from: no copy)
+    copy_mem(buf[12].addr, unsafe_addr program[0], program.len)
+    frame_head(buf, RULES_MAGIC, program.len)
+    rules_write_staged(12 + program.len)
+  if sim:
+    # An emulator that writes its flash (nemu's `flashWrites`) has it there now,
+    # read in place as on a pedal; one that doesn't keeps it in RAM.
+    let (d, n) = self.rules_load()
+    if n != program.len or (n > 0 and cmp_mem(d, unsafe_addr program[0], n) != 0):
+      sim_rules = @program
+      sim_rules_saved = true
   true
+
+proc config_staging*(self: Hal, n: int): ptr UncheckedArray[char] =
+  ## Where a config of `n` bytes is put to be saved (`flash_save_staged`):
+  ## straight into the buffer flash is programmed from, not a copy on the
+  ## heap. Nil if it's too big (`flash_save` refuses it too).
+  if n <= 0 or 12 + n > FLASH_REGION: return nil
+  cast[ptr UncheckedArray[char]](stage()[12].addr)
+
+proc flash_save_staged*(self: Hal, n: int) =
+  ## Save the config put at `config_staging(n)`, as `flash_save` would.
+  if n <= 0 or 12 + n > FLASH_REGION: return
+  frame_head(staged(), FLASH_MAGIC, n)
+  config_write_staged(12 + n)
 
 # --- saved rigs (rig_store.nim): their flash region, read in place ---------------
 # (Erased and programmed as the firmware update is: dfu/flash_region, core1

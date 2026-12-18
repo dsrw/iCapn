@@ -566,8 +566,11 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   switch turned on turns the others in its group off (UNIFIED-CONFIG.md,
   "Exclusive groups"); only a switch the pedal runs itself can be in one, so
   one with steps the pedal can't run is a problem (the ⚠).
-- **A rig it can't run** (a problem the ⚠ lists, or too big for the pedal's
-  flash: `check.nim`, the same on either engine) isn't sent: the pedal keeps
+- **A rig it can't run** (a problem the ⚠ lists, too big for the pedal's
+  flash, or a program needing more working memory than the pedal gives one:
+  "The rig needs too much memory on the pedal: its memories, snapshots and
+  timers take N bytes, X over the 8192 the pedal gives them": `check.nim`, the
+  same on either engine) isn't sent: the pedal keeps
   running the last one that could ("Runs the last version that could" under
   its screen), and the next edit that fixes it goes.
 - **Sending:** "Sending…" in the Pedal bar while an upload is on its way (after a
@@ -606,7 +609,8 @@ What it costs, today:
   gzipped together). The editor's own app.js is the biggest part (3.3 MB, 0.44
   MB gzipped; minified on the published site, 0.3 MB).
 - The host engine has none of the pedal's memory limits: the editor refuses a
-  rig past the pedal's flash regions, and `sim/upload_heap_selftest.mjs`
+  rig past the pedal's flash regions or its program's working-memory budget
+  (`rules/program.nim`, `WORKING_MEMORY_MAX`), and `sim/upload_heap_selftest.mjs`
   checks on the emulator that rigs that size fit its heap (`sim/README.md`,
   "Memory").
 - It starts from the default config, not the connected pedal's.
@@ -658,7 +662,9 @@ What it costs, today:
    advanced one says which features make it advanced ("so it can't be
    changed on the pedal"). A switch or expression pedal the document doesn't
    mention, or gives nothing to do, is disabled on the pedal: it sends
-   nothing, as the editor shows it (what it would send stays on the pedal). A standard switch's extra messages are edited there too.
+   nothing, as the editor shows it (what it would send stays on the pedal). A standard switch's extra messages are edited there too:
+   one each way, as on the pedal (more either way makes the switch advanced,
+   UNIFIED-CONFIG.md, "Which switches are standard").
    The knob (the encoder, and its push) and the expression pedals open the
    same panel when clicked: standard ones are edited as on the pedal (what
    it sends, on which CC, its range, whether it follows its CC coming in);

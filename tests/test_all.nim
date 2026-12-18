@@ -1313,8 +1313,8 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     ui.pop()
     ui.set_row(cfg, AC_SW_CHANNEL, 17)                   # all the way round: off
     check round_trips(cfg)
-    cfg.switches[2].on_messages.add program_change(3, 9)  # a rig's longer list
-    check round_trips(cfg)
+    cfg.switches[2].on_messages.add program_change(3, 9)  # more than the menus make: the program's,
+    check not config_blob_valid(config_blob(cfg))        # and a config with it is refused
 
   test "the encoder: mode, channel, CC, range, start, feedback":
     cfg.system.encoder_use = EU_MIDI           # turning it sends its CC (on channel 1, as a jack's does)

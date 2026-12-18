@@ -146,7 +146,7 @@ proc same_rig*(a, b: Config): bool =
       return false
   if not same_page_records(a, b): return false
   if a.encoder != b.encoder or a.push != b.push or
-     a.palette != b.palette or a.advanced_src != b.advanced_src or a.learn != b.learn or
+     a.palette != b.palette or not same_source(a, b) or a.learn != b.learn or
      a.expression.len != b.expression.len: return false
   for j in 0 ..< a.expression.len:
     var x = a.expression[j]
@@ -196,7 +196,7 @@ proc take_edits[T](was, now: T, into: var T) =
   ## What `now` changed from `was`, put into `into` (which has the other
   ## side's changes), field by field; a field both changed keeps `into`'s.
   when T is SharedText:
-    if now.text != was.text and into.text == was.text: into = now
+    if now != was and into == was: into = now
   elif T is object:
     for n1, f_now, f_into in field_pairs(now, into):
       for n2, f_was in field_pairs(was):

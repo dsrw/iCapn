@@ -25,7 +25,7 @@ import ../config_json
 from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src,
                             MAX_PAGES
 from ../models/palette import FULL_LEVEL, DEFAULT_UNLIT_LEVEL
-from ../models/controls import MAX_SWITCH_GROUPS
+from ../models/controls import MAX_SWITCH_GROUPS, MAX_EXTRA_MESSAGES
 
 const DEFAULT_STATUS = "changes"
   ## `display.status` left out (`default_system`'s: FIRMWARE-CHANGES, e5f8eb7)
@@ -241,13 +241,15 @@ proc sent_messages(steps: JsonNode, ch: int): tuple[ok: bool, msgs: seq[JsonNode
 
 proc toggle_of(doc: JsonNode, g, p: string): JsonNode =
   ## Gear's toggle the pedal's own records can run: on gear that sends (not
-  ## a Memory), starting off, its own steps only sending messages. Nil otherwise.
+  ## a Memory), starting off, its own steps only sending messages, one each
+  ## way at most (MAX_EXTRA_MESSAGES: what the pedal's menus edit). Nil otherwise.
   let gd = doc{"gear"}{g}
   if gd == nil or gd.is_memory: return nil
   let t = gd.find_in(TOGGLES, p)
   if t == nil or t{"start"}.get_bool(false): return nil
-  for k in ["do_on", "do_off"]:                # other steps: the program's
-    if not sent_messages(t{k}, gd{"channel"}.get_int(1)).ok: return nil
+  for k in ["do_on", "do_off"]:                # other steps, or more messages: the program's
+    let (ok, msgs) = sent_messages(t{k}, gd{"channel"}.get_int(1))
+    if not ok or msgs.len > MAX_EXTRA_MESSAGES: return nil
   t
 
 proc plain_on_off(doc: JsonNode, g, p: string): bool =

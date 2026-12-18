@@ -68,6 +68,8 @@ type
     CMD_END_EDIT      ## stop editing knobs (the push held while they were)
     CMD_GO_PAGE       ## go to page `arg` (the menus' Pages, once the config's gone)
     CMD_TUNER         ## the tuner (TUNER.md): `arg` 1 open it, 0 close it
+    CMD_AFRESH        ## start the rig afresh (Factory reset, New rig; the config core1 sent first):
+                      ## what was kept of its state goes, and the fresh state's sent
 
   CommandReq* = object
     ## core1 -> core0: a command, and what it's about.

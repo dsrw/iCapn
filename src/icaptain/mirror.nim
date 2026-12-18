@@ -272,7 +272,7 @@ proc put_config(r: var Recorder, cfg: Config, always_blob: bool, inline_max = BL
   ## Core1's copies have no advanced source (a stand-in: `withhold`), so its
   ## blob is the config's records; it's written as it's made (no copy). A blob
   ## not sent before and bigger than `inline_max` doesn't go (in a ring: no room).
-  if cfg.advanced_src.len > 0:           # (a config with its source: a test's)
+  if cfg.source_len > 0:                 # (a config with its source: a test's)
     var c = cfg
     c.advanced_src = ""
     if cfg.source_withheld: c.withhold_source()

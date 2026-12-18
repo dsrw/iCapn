@@ -286,6 +286,54 @@ suite "sysex uploads on core0 (host HAL)":
     check app.replies()[0].cmd == CMD_ACK
     check not app.rules_on
 
+  test "the advanced source is read in flash once it's saved, and still goes everywhere it went":
+    # Uploaded, it's in RAM till the config's saved; then flash holds it, read
+    # there in place (no copy on the heap), for a READ, a save, the program's check.
+    discard app_rules_reset()
+    var app = booted(STD10, default_config())
+    let (prog, cfg) = demo_upload()
+    var blob = ""
+    for b in cfg: blob.add char(b)
+    var want = default_config()
+    check load_config_blob(blob, want) and want.source_len > 1000
+    app.send_all(host_frames(TARGET_RULES, prog))
+    app.send_all(host_frames(TARGET_CONFIG, cfg))
+    check app.rules_on
+    discard app.replies()
+    template live: untyped = app.engine.config
+    check live.source_in_flash and live.advanced_src == want.advanced_src
+    let (at, n) = app.hal.config_in_place()
+    let sp = source_span(at.to_open_array(0, n - 1))
+    check n > 0 and sp.len == live.source_len and live.source_matches(at.to_open_array(sp.at, sp.at + sp.len - 1))
+    # READ: the live config, as flash has it (read in place) ...
+    var back = ""
+    for b in app.read_all(TARGET_CONFIG): back.add char(b)
+    check back == app.hal.flash_load()
+    var again = default_config()
+    check load_config_blob(back, again) and again.advanced_src == want.advanced_src
+    # ... and as it is when a change isn't saved yet (made, then: the source from flash)
+    var edited = live
+    edited.withhold()                           # (core1's: a stand-in for the source)
+    edited.switches[0].label = "LONGER"
+    send_config(edited)
+    discard app.tick()
+    check live.switches[0].label == "LONGER" and live.source_in_flash
+    discard app.replies()
+    back = ""
+    for b in app.read_all(TARGET_CONFIG): back.add char(b)
+    check back == config_blob(live) and back != app.hal.flash_load()
+    check load_config_blob(back, again) and again.advanced_src == want.advanced_src
+    # Saved, 2.5 s on: its place in the blob moved with the label, and it's read there.
+    app.hal.start = app.hal.start - init_duration(milliseconds = 3000)
+    discard app.tick()
+    check live.source_in_flash and live.advanced_src == want.advanced_src
+    check app.hal.flash_load() == config_blob(live)
+    check app.rules_on
+    # A restart reads it in place too.
+    var boot = booted(STD10, default_config())
+    check boot.engine.config.source_in_flash and boot.engine.config.advanced_src == want.advanced_src
+    check boot.rules_on
+
   test "a program with someone else's source doesn't run":
     discard app_rules_reset()
     var app = booted(STD10, default_config())

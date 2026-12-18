@@ -36,6 +36,12 @@ proc too_big*(n, most: int, what: string): string =
   "The rig is too big for the pedal: its " & what & (if what == "program": " is " else: " are ") & $(n - most) & " byte" &
     (if n - most == 1: "" else: "s") & " over what it holds (" & $most & " bytes, about 16 KB)."
 
+proc too_much_memory*(need: int): string =
+  ## The program needs more working memory than the pedal gives one, by how much.
+  "The rig needs too much memory on the pedal: its memories, snapshots and timers take " & $need &
+    " bytes, " & $(need - WORKING_MEMORY_MAX) & " over the " & $WORKING_MEMORY_MAX &
+    " the pedal gives them (fewer memories in a snapshot, or fewer slots, would fit)."
+
 proc pedal_upload*(doc: JsonNode): Upload =
   try:
     let d = playable(doc)
@@ -58,6 +64,9 @@ proc pedal_upload*(doc: JsonNode): Upload =
       let prog =
         when defined(js): Program.init(bytes)
         else: Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
+      if prog.working_memory > WORKING_MEMORY_MAX:     # (the pedal refuses it: `verify`)
+        result.error = too_much_memory(prog.working_memory)
+        return
       let bad = prog.verify
       if bad != "": result.error = "internal: the program failed verification: " & bad
   except CatchableError as e:

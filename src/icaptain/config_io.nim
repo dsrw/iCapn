@@ -22,8 +22,9 @@
 ## no compatibility across formats (before v1).
 ##
 ## Decoding is total and bounded: a blob that's broken (its CRC, a record
-## running past its length, a count larger than what's left) changes nothing
-## and says so; values out of range are brought in range, as a hand-edited
+## running past its length, a count larger than what's left) or a switch with
+## more than MAX_EXTRA_MESSAGES extra messages either way (what the pedal's
+## menus edit: more is the program's) changes nothing and says so; values out of range are brought in range, as a hand-edited
 ## JSON file's were.
 
 import ./core
@@ -177,14 +178,25 @@ proc normal(p: Palette): Palette =
 
 # --- writing -------------------------------------------------------------------
 
-proc put_u(o: var string, v: uint32) =
+type FnvSink = object
+  ## Where `put` writes to make a hash (FNV-1a) instead of bytes: no buffer.
+  h: uint32
+
+proc add(o: var FnvSink, c: char) {.inline.} =
+  o.h = (o.h xor uint32(ord(c))) * 16777619'u32
+
+proc add(o: var FnvSink, s: open_array[char]) =
+  for c in s: o.add c
+
+proc put_u[O](o: var O, v: uint32) =
   var v = v
   while v >= 0x80'u32:
     o.add char((v and 0x7F'u32) or 0x80'u32)
     v = v shr 7
   o.add char(v)
 
-proc put[T](o: var string, x: T) =
+proc put[O, T](o: var O, x: T) =
+  ## `x` in its binary form, onto `o`: a string, or a hash (`FnvSink`).
   when T is bool: o.add char(ord(x))
   elif T is enum: o.put_u(uint32(ord(x)))
   elif T is SomeUnsignedInt: o.put_u(uint32(x))
@@ -224,7 +236,7 @@ proc emit(o: var BlobSink, s: open_array[char]) =
     for ch in s: o.data.add ch
   if o.to != nil: o.to(o.ctx, s)
 
-proc record(o: var BlobSink, tag: RecordTag, body: string) =
+proc record(o: var BlobSink, tag: RecordTag, body: open_array[char]) =
   var head = ""
   head.add char(ord(tag))
   head.put_u(uint32(body.len))
@@ -258,8 +270,9 @@ proc write_blob(c: Config, o: var BlobSink) =
         rec(REC_PAGE_SWITCH, PageSwitch(index: i, sw: x))
   if c.learn.len > 0 and c.learn.len <= LEARN_TEXT_MAX:
     o.record(REC_LEARN, c.learn)
-  if c.advanced_src.len > 0:
-    o.record(REC_SOURCE, c.advanced_src)     # (emitted from where it is: no copy)
+  if c.source_len > 0:
+    when nimvm: o.record(REC_SOURCE, c.advanced_src)   # (a config made at compile time)
+    else: o.record(REC_SOURCE, c.source_bytes)        # (from where it is, RAM or flash: no copy)
   let crc = crc32_finish(o.crc)
   var trail = ""
   for k in 0 .. 3: trail.add char((crc shr (8 * k)) and 0xFF'u32)
@@ -300,6 +313,26 @@ proc blob_fnv*(c: Config): uint32 =
   var o = BlobSink.init(keep = false)
   write_blob(c, o)
   o.fnv
+
+proc fingerprint*(c: Config): uint32 =
+  ## What `==` compares, as a hash: a config's "has it changed?" without a
+  ## second copy of it (a rig with pages can be tens of KB; the heap is
+  ## small). FNV-1a over its fields in their binary form (`put`, as a blob's
+  ## records are written, but as they are: not normalized, nothing framed),
+  ## hashed as they're written: no buffer, and no code of its own.
+  var o = FnvSink(h: FNV_BASIS)
+  o.put(c.system)
+  o.put(c.switches)
+  o.put(c.pages)
+  o.put(c.encoder)
+  o.put(c.push)
+  o.put(c.expression)
+  o.put(c.palette)
+  o.put(c.learn)
+  o.put(c.source_withheld)              # (a stand-in isn't the text)
+  o.put_u(uint32(c.source_len))
+  o.add(c.source_bytes)
+  o.h
 
 # --- reading -------------------------------------------------------------------
 
@@ -395,6 +428,9 @@ proc config_blob_valid*(s: open_array[char]): bool =
   if not ok: return false
   var seen: set[RecordTag]
   var pages, switches = 0
+  proc standard(x: Switch): bool =
+    ## What the pedal's menus can edit: one extra message each way at most.
+    x.on_messages.len <= MAX_EXTRA_MESSAGES and x.off_messages.len <= MAX_EXTRA_MESSAGES
   for (tag, at, n) in recs:
     var r = Reader(i: at, stop: at + n)
     if tag == REC_SWITCH: inc switches
@@ -403,7 +439,10 @@ proc config_blob_valid*(s: open_array[char]): bool =
       r.get(s, x)
     case tag
     of REC_SYSTEM: check(SystemConfig)
-    of REC_SWITCH: check(Switch)
+    of REC_SWITCH:
+      var x: Switch
+      r.get(s, x)
+      if not x.standard: return false
     of REC_ENCODER: check(Encoder)
     of REC_PUSH: check(Push)
     of REC_EXPRESSION: check(Expression)
@@ -415,7 +454,8 @@ proc config_blob_valid*(s: open_array[char]): bool =
     of REC_PAGE_SWITCH:
       var x: PageSwitch
       r.get(s, x)
-      if pages < 2 or x.index notin 0 ..< switches or x.index >= MAX_SWITCH_RECORDS: return false
+      if pages < 2 or x.index notin 0 ..< switches or x.index >= MAX_SWITCH_RECORDS or
+         not x.sw.standard: return false
     of REC_LEARN:
       if n > LEARN_TEXT_MAX: return false
       r.i = r.stop
@@ -513,6 +553,32 @@ proc take_config_blob*(blob: sink string, into: var Config): bool {.discardable.
     text.set_len(n)
     into.advanced_src = move text
   true
+
+when not defined(js):
+  proc load_view(s: open_array[char], base: ptr UncheckedArray[char], into: var Config): bool =
+    if not config_blob_valid(s): return false
+    let (recs, _) = records(s)
+    read_records(s, recs, into)
+    let k = source_record(recs)
+    if k < 0: into.set_source_at(nil, 0)
+    else: into.set_source_at(cast[ptr UncheckedArray[char]](addr base[recs[k].at]), recs[k].len)
+    true
+
+  proc load_config_in_place*(at: ptr UncheckedArray[char], n: int, into: var Config): bool =
+    ## `load_config_blob` for a blob that stays where it is (in flash: the
+    ## config's region, a saved rig, a demo rig): nothing's copied, and its
+    ## advanced source is read there from now on (`source_in_flash`). It must
+    ## stay there, unchanged, while the config holds it: core0 moves it before
+    ## flash is written over (`io_core.save_config`).
+    n > 0 and load_view(at.to_open_array(0, n - 1), at, into)
+
+  proc source_span*(s: open_array[char]): tuple[at, len: int] =
+    ## Where a blob's advanced source is in it ((0, 0): it has none, or it
+    ## isn't a blob this build reads).
+    let (recs, ok) = records(s)
+    if not ok: return
+    let k = source_record(recs)
+    if k >= 0: result = (recs[k].at, recs[k].len)
 
 proc blob_system*(s: open_array[char], into: var SystemConfig): bool =
   ## A blob's system settings (its name, which rig it is), read in place

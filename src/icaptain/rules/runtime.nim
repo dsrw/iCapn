@@ -86,9 +86,12 @@ type
     cut*: int                   ## nested steps skipped: past `MAX_NESTING` deep or
                                 ## `MAX_CHAINED` in one event (a loop)
 
+when sizeof(int) == 4:   # (the pedal's: what `working_memory` counts a timer as)
+  static: do_assert sizeof(Timer) <= TIMER_RAM
+
 proc init*(_: type Runtime, prog: Program): Runtime =
   ## A fresh runtime with every state at its default. `prog` must have passed
-  ## `verify`.
+  ## `verify`, which bounds what this allocates (`working_memory`).
   result.prog = prog
   let ns = prog.count(H_STATES)
   result.values = new_seq[int32](ns)
@@ -151,6 +154,10 @@ proc keep*(self: Runtime, changed = false): Kept =
   ## program starts (a memory or knob off its start value, a snapshot with a
   ## slot stored): what the pedal keeps of a rig, the rest being the rig's own.
   let p = self.prog
+  if not changed:                 # (each list its size at once: grown, it'd be copied as it went)
+    result.memories = new_seq_of_cap[KeptMemory](p.count(H_STATES))
+    result.params = new_seq_of_cap[KeptParam](self.params.len)
+    result.snapshots = new_seq_of_cap[KeptSnapshot](p.count(H_SNAPSHOTS))
   for s in 0 ..< p.count(H_STATES):
     if changed and self.values[s] == int32(p.state_default(s)): continue
     result.memories.add KeptMemory(id: p.str_hash(p.state_id(s)), v: kept_value(p, s, self.values[s]))
@@ -162,10 +169,11 @@ proc keep*(self: Runtime, changed = false): Kept =
     let n = p.snap_count(sn)
     let slots = p.snap_slots(sn)
     if not changed or self.snap_stored[sn] != 0:
-      var k = KeptSnapshot(slots: slots, stored: self.snap_stored[sn])
-      for j in 0 ..< n: k.ids.add p.str_hash(p.state_id(p.w(p.snap_states(sn) + j)))
+      var k = KeptSnapshot(slots: slots, stored: self.snap_stored[sn],
+                           ids: new_seq[uint32](n), values: new_seq[KeptValue](n * slots))
+      for j in 0 ..< n: k.ids[j] = p.str_hash(p.state_id(p.w(p.snap_states(sn) + j)))
       for x in 0 ..< n * slots:
-        k.values.add kept_value(p, p.w(p.snap_states(sn) + x mod n), self.snap_values[base + x])
+        k.values[x] = kept_value(p, p.w(p.snap_states(sn) + x mod n), self.snap_values[base + x])
       result.snapshots.add k
     base += n * slots
 

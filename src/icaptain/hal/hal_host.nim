@@ -195,6 +195,12 @@ proc charge_enable*(self: var Hal, on: bool) = host_io.charging = on
 proc flash_save*(self: Hal, payload: string) = host_io.config = payload
 proc flash_load*(self: Hal): string = host_io.config
 proc flash_clear*(self: Hal) = host_io.config = ""
+proc config_in_place*(self: Hal): tuple[data: ptr UncheckedArray[char], len: int] = (nil, 0)
+proc config_staging*(self: Hal, n: int): ptr UncheckedArray[char] = nil
+  ## None: `flash_save` takes the config as a string.
+proc flash_save_staged*(self: Hal, n: int) = discard
+  ## None: the host's store is the page's, which can replace it (its config is
+  ## read into RAM; the host engine has none of the pedal's limits).
 
 proc rules_load*(self: Hal): tuple[data: ptr UncheckedArray[uint8], len: int] =
   if host_io.rules.len == 0: (nil, 0)

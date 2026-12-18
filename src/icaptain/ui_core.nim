@@ -6,8 +6,8 @@
 ## config is core1's own, and the rest (switch/pedal state, battery, the log) is
 ## filled in from what core0 sends. Nothing in it runs engine logic.
 
-import std/[hashes, sequtils]
-import ./[core, engine, xcore, rig]
+import std/sequtils
+import ./[core, engine, xcore, rig, config_io]
 import ./models/[board, config, palette]
 import ./ui/[model, nav, render]
 import ./sysex/codec
@@ -37,7 +37,7 @@ type UiApp* = object
   hold_fired: bool         ## a hold already fired in this press (no click)
   ctrl_active: bool        ## sweep detection is tracking (on Controls)
   exp_lo, exp_hi: seq[int] ## per-pedal raw swing since entering Controls
-  sent_fp: Hash            ## the config core0 last got (`fingerprint`: no second copy)
+  sent_fp: uint32          ## the config core0 last got (`fingerprint`: no second copy)
   cfg_check_at: uint32
   last_ui_state: UiState
   sig: uint32              ## last drawn frame's content signature
@@ -598,6 +598,13 @@ proc tick*(self: var UiApp, now: uint32): bool =
   if self.ui.screen == SC_TUNER and self.view.tuner.pc != NO_NOTE:
     self.ui.strobe = strobe_step(self.ui.strobe, self.view.tuner.tenths, now - self.strobe_at)
   self.strobe_at = now
+  if self.ui.fresh_request:                     # Factory reset, New rig: afresh, once the config's gone
+    self.ui.fresh_request = false
+    let fp = self.view.config.fingerprint
+    if fp != self.sent_fp:
+      send_config(self.view.config)
+      self.sent_fp = fp
+    send_command CMD_AFRESH
   if self.ui.go_page_request >= 0:              # Pages' Go to it, once the config's gone
     let fp = self.view.config.fingerprint
     if fp != self.sent_fp:

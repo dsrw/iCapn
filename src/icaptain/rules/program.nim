@@ -447,6 +447,40 @@ proc str*(p: Program, idx: int): string =
     let word = uint16(p.w(at + 1 + k div 2))
     result[k] = char(if k mod 2 == 0: word and 0xFF else: word shr 8)
 
+# --- the program's working memory -----------------------------------------------
+
+const
+  STATE_RAM = 4          ## a memory's value (int32)
+  PARAM_RAM = 2          ## a param's (int16)
+  TIMER_RAM* = 16        ## a timer (`runtime.Timer`: when it's due, its order, its code)
+  SNAP_VALUE_RAM = 4     ## a snapshot slot's value of one memory (int32)
+  SNAPSHOT_RAM = 1       ## a snapshot's stored slots (a bit each)
+  LIST_RAM = 8           ## each of those lists' own (the heap's header)
+  WORKING_MEMORY_MAX* = 8 * 1024
+    ## The most working memory a program may need on the pedal (`working_memory`):
+    ## the editor refuses a rig needing more (web/editor/app/check.nim), and the
+    ## pedal such a program (`verify`), rather than run out of heap. Chosen by
+    ## sim/upload_heap_selftest.mjs, which keeps 16 KB of the pedal's 142.5 KB
+    ## free: a program replaced live (an upload) has the old one's working
+    ## memory, what's kept of it (`Runtime.keep`: about three times a
+    ## snapshot's slots) and then the new one's, so its `memory` rig, a program
+    ## needing all of this, peaks at about 107 KB, and with the other big rigs
+    ## uploaded before it (the heap fragmented) about 111 KB: within the 126.5
+    ## the test allows, with 16 KB more to spare. The biggest standard config
+    ## (`std_pages`, about 75 KB at most) comes with no program: with one, the
+    ## source names its gear, and that's more than the config holds. The demo
+    ## rigs need 100-220 bytes; this is 2000 memories, or 220 in a snapshot of
+    ## 8 slots.
+
+proc working_memory*(p: Program): int =
+  ## The RAM `Runtime.init` gives the program, in bytes, as the pedal
+  ## (32-bit) holds it: each memory's value, each param's, each timer, each
+  ## snapshot's slots of its memories and which are stored. From the header
+  ## alone, so it's known before anything's allocated.
+  STATE_RAM * max(0, p.count(H_STATES)) + PARAM_RAM * max(0, p.count(H_PARAMS)) +
+    TIMER_RAM * max(0, p.count(H_TIMERS)) + SNAP_VALUE_RAM * max(0, p.hdr(H_SNAP_VALUES)) +
+    SNAPSHOT_RAM * max(0, p.count(H_SNAPSHOTS)) + 5 * LIST_RAM
+
 # --- verification ------------------------------------------------------------
 
 proc op_len(p: Program, pc: int): int =
@@ -467,6 +501,8 @@ proc verify*(p: Program): string =
   if p.hdr(H_VERSION) != FORMAT_VERSION: return "unsupported version"
   if p.hdr(H_WORDS) != p.words: return "length mismatch"
   if p.count(H_CONTROLS) > MAX_CONTROLS: return "too many controls"
+  if p.count(H_TIMERS) < 0 or p.hdr(H_SNAP_VALUES) < 0: return "bad counts"
+  if p.working_memory > WORKING_MEMORY_MAX: return "needs too much memory"
   let code_off = p.hdr(H_CODE_OFF)
   let code_len = p.hdr(H_CODE_LEN)
   if code_off < HEADER_WORDS or code_off + code_len > p.words: return "code out of range"

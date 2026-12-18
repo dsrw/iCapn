@@ -6,7 +6,6 @@
 ## (switch on/off, LED color, live encoder value, de-chunk latches) is NOT here
 ## — that belongs to the engine, so config stays a clean, serializable snapshot.
 
-import std/hashes
 import ./controls, ./palette, ./midi
 
 type
@@ -14,7 +13,13 @@ type
     ## Text that's set once and then only read, shared by every copy of the
     ## object holding it (a `Config` is copied for the engine, the saved copy,
     ## the UI...; a string would be copied each time, and the heap is small).
-    s: string
+    ## It's in RAM (`s`) or, once flash holds it, read there in place (`at`):
+    ## the advanced source is most of a big rig's config, and core0 needs it
+    ## only to save the rig or send it back.
+    s: string        ## the text, while it's in RAM
+    when not defined(js):
+      at: ptr UncheckedArray[char]  ## ...or where it is in flash (XIP; `s` is "")
+    n: int           ## its length, in flash
     withheld: bool   ## a stand-in: the text stays on the other core (`withhold`)
 
   EncoderUse* = enum
@@ -95,8 +100,9 @@ type
     adv: SharedText
       ## The advanced editor's source for the advanced controls
       ## (UNIFIED-CONFIG.md): stored and handed back, never read here. Shared
-      ## by the config's copies (`advanced_src` reads and sets it), on core0
-      ## only: core1's copy has a stand-in (`withhold`).
+      ## by the config's copies (`source_bytes` reads it, `advanced_src=` sets
+      ## it), on core0 only: core1's copy has a stand-in (`withhold`). Read in
+      ## place from flash once it's there (`source_in_flash`).
 
 const MAX_PAGES* = 8
   ## The most pages a rig has: each paged switch has a record a page, and the
@@ -341,39 +347,57 @@ proc set_paged*(c: var Config, i, page: int, on: bool) =
 
 # --- the advanced source, shared by a config's copies ------------------------------
 
-when defined(js):   # (the JS backend's `lent` can't return a global's)
-  proc text*(t: SharedText): string =
-    if t == nil: "" else: t.s
-else:
-  var no_text = ""  ## (never changed: what a config without a source reads)
-  var no_text_ct {.compile_time.} = "" ## (the same, for a config made at compile time)
-
-  proc text*(t: SharedText): lent string =
-    if t == nil:
-      when nimvm: return no_text_ct
-      else: return no_text
-    t.s
-
 proc is_withheld(t: SharedText): bool = t != nil and t.withheld
+
+when defined(js):   # (no flash: always in RAM)
+  proc source_len*(c: Config): int = (if c.adv == nil: 0 else: c.adv.s.len)
+  template source_bytes*(c: Config): untyped =
+    ## The source's bytes, where they are (no copy).
+    (if c.adv == nil: "" else: c.adv.s)
+  proc same_text(a, b: SharedText): bool =
+    (if a == nil: "" else: a.s) == (if b == nil: "" else: b.s)
+else:
+  var no_text: array[1, char]   ## (what a config without a source reads: nothing)
+
+  proc source_len*(c: Config): int =
+    if c.adv == nil: 0 elif c.adv.at != nil: c.adv.n else: c.adv.s.len
+
+  proc text_ptr(t: SharedText): ptr UncheckedArray[char] =
+    if t == nil: cast[ptr UncheckedArray[char]](addr no_text)
+    elif t.at != nil: t.at
+    elif t.s.len > 0: cast[ptr UncheckedArray[char]](addr t.s[0])
+    else: cast[ptr UncheckedArray[char]](addr no_text)
+
+  template source_bytes*(c: Config): untyped =
+    ## The source's bytes, where they are (RAM or flash: no copy).
+    text_ptr(c.adv).to_open_array(0, c.source_len - 1)
+
+  proc same_text(a, b: SharedText): bool =
+    let n = (if a == nil: 0 elif a.at != nil: a.n else: a.s.len)
+    let m = (if b == nil: 0 elif b.at != nil: b.n else: b.s.len)
+    if n != m: return false
+    if n == 0 or a == b: return true
+    cmp_mem(text_ptr(a), text_ptr(b), n) == 0
 
 proc `==`*(a, b: SharedText): bool =
   ## The same text (not necessarily the same copy); a stand-in is only the
   ## same as a stand-in.
-  a.is_withheld == b.is_withheld and a.text == b.text
+  if system.`==`(a, b): return true
+  a.is_withheld == b.is_withheld and same_text(a, b)
 
-proc hash*(t: SharedText): Hash =
-  ## As `==` has it: the text (not the copy), a stand-in its own.
-  !$(hash(t.is_withheld) !& hash(t.text))
+proc same_source*(a, b: Config): bool = a.adv == b.adv
+  ## The same advanced source (a stand-in only as a stand-in).
 
-proc fingerprint*(c: Config): Hash =
-  ## What `==` compares, as a hash: a config's "has it changed?" without a
-  ## second copy of it (a rig with pages can be tens of KB; the heap is small).
-  hash(c)
-
-when defined(js):
-  proc advanced_src*(c: Config): string = c.adv.text
-else:
-  proc advanced_src*(c: Config): lent string = c.adv.text
+proc advanced_src*(c: Config): string =
+  ## The source, as a string of its own (a copy: the host's and the editor's;
+  ## the firmware reads `source_bytes` where it is).
+  if c.adv == nil: return ""
+  when not defined(js):
+    if c.adv.at != nil:
+      result = new_string(c.adv.n)
+      for i in 0 ..< c.adv.n: result[i] = c.adv.at[i]
+      return
+  c.adv.s
 
 proc withhold*(c: var Config) =
   ## For a copy going to the other core: the advanced source is replaced by a
@@ -397,5 +421,39 @@ proc restore_withheld*(c: var Config, src: Config) =
   if c.adv.is_withheld: c.adv = src.adv
 
 proc `advanced_src=`*(c: var Config, src: sink string) =
-  ## A new source (never changes the one other copies share).
+  ## A new source, in RAM (never changes the one other copies share).
   c.adv = if src.len == 0: nil else: SharedText(s: src)
+
+when not defined(js):
+  proc source_in_flash*(c: Config): bool = c.adv != nil and c.adv.at != nil
+    ## Its source is read from flash in place.
+
+  proc set_source_at*(c: var Config, at: ptr UncheckedArray[char], n: int) =
+    ## A new source that's in flash at `at` (`n` bytes), read there in place.
+    c.adv = if n == 0: nil else: SharedText(at: at, n: n)
+
+  proc source_now_at*(c: Config, at: ptr UncheckedArray[char]) =
+    ## Flash holds the source now, at `at` (the same text: a config just
+    ## saved): every copy sharing it reads it there from now on, and the RAM
+    ## it was in is given back.
+    let t = c.adv
+    if t == nil or t.withheld: return
+    t.n = c.source_len
+    t.at = at
+    t.s = ""
+
+  proc source_matches*(c: Config, text: open_array[char]): bool =
+    ## Its source is `text`, byte for byte.
+    if c.source_len != text.len: return false
+    if text.len == 0: return true
+    cmp_mem(text_ptr(c.adv), unsafe_addr text[0], text.len) == 0
+
+  proc source_to_ram*(c: Config, text: open_array[char]) =
+    ## The same source, but in RAM, from `text` (flash no longer holds it where
+    ## it was read: every copy sharing it follows).
+    let t = c.adv
+    if t == nil or t.withheld or t.at == nil: return
+    t.s = new_string(text.len)
+    for i, ch in text: t.s[i] = ch
+    t.at = nil
+    t.n = 0

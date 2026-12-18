@@ -13,6 +13,8 @@ import std/[json, os, strutils, algorithm, unittest, strformat, tables, sequtils
 import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1, program]
 import ../src/icaptain/models/[midi, palette, config]
 import ../src/icaptain/config_json
+from ../src/icaptain/config_io import load_config_blob, config_blob_valid, config_blob
+from ../src/icaptain/models/controls import SEND_TOGGLE
 import ../dsl/engine/icapn_engine
 from ../src/icaptain/pad import pad_code, is_pad_code
 
@@ -1173,7 +1175,7 @@ suite "documents":
   test "gear's on/off values, messages and following go to the pedal's own records, and back":
     let doc = parse_file(V1_EVAL_DIR / "gear-follows.doc.json")
     let sp = split(doc, base_controls())
-    check sp.advanced == @["switch 4"]                       # choosing an option is the program's
+    check sp.advanced == @["switch 3", "switch 4"]           # two messages on, choosing an option: the program's
     let ctl = parse_json(sp.controls)
     let s1 = ctl["switches"][0]
     check s1["on_value"].get_int == 100 and s1["off_value"].get_int == 10
@@ -1184,30 +1186,27 @@ suite "documents":
     check s2["on_messages"] == %*[{"type": "note_on", "channel": 3, "data1": 60, "data2": 127}]
     check s2["off_messages"] == %*[{"type": "note_off", "channel": 3, "data1": 60, "data2": 0}]
     check s2["feedback_mode"].get_str == "disabled"         # no light
-    check ctl["switches"][2]["on_messages"][1]["channel"].get_int == 5
+    check ctl["switches"][2]["advanced"].get_bool and ctl["switches"][2]{"on_messages"} == nil
     check ctl["push"]["send_mode"].get_str == "momentary" and ctl["push"]["cc"].get_int == 40
     check ctl["push"]["channel"].get_int == 7
     let back = merge(sp.controls, source_json(sp.source)).doc
     for c in back["controls"]:
       check c{"pedal"} == nil
-      if c["kind"].get_str == "switch" and c["index"].get_int in 1 .. 3:
+      if c["kind"].get_str == "switch" and c["index"].get_int in 1 .. 2:
         let g = c["states"][1]["do"][0]["gear"].get_str
         check back["gear"][g]["toggles"] == doc["gear"][g]["toggles"]       # found, not made
     check parse_json(split(back, parse_json(sp.controls)).controls) == ctl
 
   test "a toggle's Send MIDI steps are its record's messages, and a record's messages Send MIDI steps":
-    # the pedal's own: messages on the switch's channel and another
+    # the pedal's own: a message each way (what its menus edit), on another channel
     var ctl = base_controls()
     ctl["switches"].elems[0] = %*{"send_mode": "toggle", "channel": 2, "cc": 20, "label": "Amp",
-      "on_messages": [{"type": "pc", "channel": 2, "data1": 5},
-                      {"type": "cc", "channel": 2, "data1": 7, "data2": 90},
-                      {"type": "cc", "channel": 5, "data1": 8, "data2": 1}],
+      "on_messages": [{"type": "cc", "channel": 5, "data1": 8, "data2": 1}],
       "off_messages": [{"type": "pc", "channel": 2, "data1": 6}]}
     let back = merge($ctl, nil).doc
     let t = back["gear"]["amp"]["toggles"][0]
     check t{"send_on"} == nil and t{"send_off"} == nil
-    check t["do_on"] == %*[{"op": "send", "midi": [{"pc": 5}, {"cc": 7, "value": 90}]},
-                           {"op": "send", "midi": [{"cc": 8, "value": 1}], "channel": 5}]
+    check t["do_on"] == %*[{"op": "send", "midi": [{"cc": 8, "value": 1}], "channel": 5}]
     check t["do_off"] == %*[{"op": "send", "midi": [{"pc": 6}]}]
     let sp = split(back, base_controls())
     check sp.advanced.len == 0
@@ -1222,6 +1221,77 @@ suite "documents":
     more["gear"]["amp"]["toggles"][0]["do_off"] = %*[{"op": "if", "cond": {"on": "amp", "part": "on"},
       "then": [{"op": "send", "midi": [{"pc": 6}]}]}]
     check "switch 1" in split(more, base_controls()).advanced
+
+  test "a program's working memory is known from its header, and more than the pedal gives one is refused":
+    proc rig(n: int): JsonNode =
+      var t = new_j_array()
+      for i in 0 ..< n: t.add %*{"id": "m" & $i}
+      %*{"icapn": 1, "gear": {"pedal": {"toggles": t}},
+         "snapshots": [{"id": "big", "gear": ["pedal"], "slots": 8}],
+         "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "store", "snapshot": "big"}]}}]}
+    var b = split(rig(100), base_controls()).program
+    var p = Program.init(cast[ptr UncheckedArray[uint8]](b[0].addr), b.len)
+    check p.verify == ""
+    # each memory's value, its 8 slots, the snapshot's stored bits, the lists' own
+    check p.working_memory == 4 * p.count(H_STATES) + 4 * 8 * 100 + 1 + 5 * 8
+    b = split(rig(240), base_controls()).program
+    p = Program.init(cast[ptr UncheckedArray[uint8]](b[0].addr), b.len)
+    check p.working_memory > WORKING_MEMORY_MAX and p.verify == "needs too much memory"
+    # A header asking for more than anything allocates is refused before anything is.
+    b = split(rig(1), base_controls()).program
+    for (slot, v) in [(H_TIMERS, 30000), (H_TIMERS, -1), (H_SNAP_VALUES, -5)]:
+      var x = b
+      x[2 * slot] = uint8(v and 0xFF)
+      x[2 * slot + 1] = uint8((v shr 8) and 0xFF)
+      let q = Program.init(cast[ptr UncheckedArray[uint8]](x[0].addr), x.len)
+      check q.verify in ["needs too much memory", "bad counts"]
+
+  test "a toggle sending more than one extra message either way is advanced, and comes back as it went":
+    # A standard switch is what the pedal's menus edit: one extra message on and
+    # one off (MAX_EXTRA_MESSAGES). More is the program's, and the config refuses it.
+    let one = %*{"icapn": 1, "name": "Rig",
+      "gear": {"amp": {"name": "Amp", "channel": 2, "toggles": [{"id": "on", "cc": 20,
+                 "do_on": [{"op": "send", "midi": [{"pc": 5}]}], "do_off": [{"op": "send", "midi": [{"pc": 6}]}]}]}},
+      "controls": [{"kind": "switch", "index": 1, "label": "Amp",
+                    "on": {"press": [{"op": "toggle", "gear": "amp", "part": "on"}]},
+                    "light": {"when": {"on": "amp", "part": "on"}, "colour": 3}}]}
+    check split(one, base_controls()).advanced.len == 0
+    for (k, msgs) in [("do_on", %*[{"pc": 5}, {"cc": 7, "value": 90}]),
+                      ("do_off", %*[{"pc": 6}, {"pc": 7}]),
+                      ("do_on", %*[{"pc": 5}, {"note": 60}, {"cc": 1, "value": 2}])]:
+      var doc = one.copy
+      doc["gear"]["amp"]["toggles"][0][k] = %*[{"op": "send", "midi": msgs}]
+      let sp = split(doc, base_controls())
+      check sp.advanced == @["switch 1"]
+      check sp.program.len > 0 and sp.source.len > 0
+      let rec = parse_json(sp.controls)["switches"][0]
+      check rec["advanced"].get_bool and rec{"on_messages"} == nil and rec{"off_messages"} == nil
+      # what the pedal stores reads back (a blob holds only the record's label: no messages)
+      var c = default_config()
+      check load_config_blob(build_blob("{}", sp.controls, "{}", sp.source), c)
+      check c.switches[0].advanced and c.switches[0].on_messages.len == 0
+      # the editor reads the pedal back: the same document, and split again the same
+      let back = merge(sp.controls, source_json(sp.source)).doc
+      check back["gear"]["amp"] == doc["gear"]["amp"]
+      check back["controls"][0] == doc["controls"][0]
+      let again = split(back, base_controls())
+      check again.advanced == @["switch 1"] and again.source == sp.source and again.program == sp.program
+    # A config with a record sending more is refused whole (none can be made by
+    # `split`, the pedal's menus or the editor), as are a page's records.
+    var c = default_config()
+    c.switches[0].send_mode = SEND_TOGGLE
+    c.switches[0].on_messages = @[program_change(1, 5)]
+    c.switches[0].off_messages = @[program_change(1, 6)]
+    check config_blob_valid(config_blob(c))
+    c.switches[0].on_messages.add program_change(1, 7)
+    check not config_blob_valid(config_blob(c))
+    var d = default_config()
+    check load_config_blob(config_blob(c), d) == false and d.switches[0].on_messages.len == 0
+    c.switches[0].on_messages.set_len 1
+    discard c.add_page("Two")
+    c.pages[1].switches[0].send_mode = SEND_TOGGLE
+    c.pages[1].switches[0].off_messages = @[program_change(1, 6), program_change(1, 8)]
+    check c.switches[0].paged and not config_blob_valid(config_blob(c))
 
   test "Send MIDI goes on the step's channel; only a gear's own steps may leave it to the gear":
     var doc = %*{"icapn": 1,
