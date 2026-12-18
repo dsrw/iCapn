@@ -1240,7 +1240,7 @@ var g_pad_view: PadView
 var g_keyboard_view: KeyboardView
 var g_palette_view: PaletteView
 var g_overlay: OverlayView
-var g_tuner_view: TunerView
+var g_tuner_view: ref TunerView   ## (only while it's up: its widgets cost nothing otherwise)
 var g_built_screen = -1   ## ord(screen) built as persistent; -1 => immediate/none
 
 proc fresh_screen() =
@@ -1249,6 +1249,7 @@ proc fresh_screen() =
   ## reset to a true black background.
   clear_screen()
   g_header = Header()
+  g_tuner_view = nil
   lv_scr_act().set_bg(Color())
 
 proc render_reset*() =
@@ -1345,12 +1346,12 @@ proc draw*(ui: Ui, eng: Engine) =
   elif ui.screen == SC_TUNER:
     if g_built_screen != ord(SC_TUNER):
       fresh_screen()
-      g_tuner_view = TunerView()
-      build_tuner(g_tuner_view)
+      g_tuner_view = new TunerView
+      build_tuner(g_tuner_view[])
       g_overlay = OverlayView()
       build_overlay(g_overlay, 1)   # back arrow: hold to close it
       g_built_screen = ord(SC_TUNER)
-    update_tuner(g_tuner_view, ui, eng)
+    update_tuner(g_tuner_view[], ui, eng)
     update_overlay(g_overlay, ui, eng)
   elif ui.screen == SC_CONFIRM:
     if g_built_screen != ord(SC_CONFIRM):
