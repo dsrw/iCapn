@@ -201,8 +201,8 @@ suite "gear":
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
-    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "boss_gt1000", "boss_gx100", "boss_katana_gen3", "boss_katana_mk2", "fractal_axe_fx3", "fractal_vp4", "kemper_profiler", "kemper_player", "helix", "neural_nano_cortex", "neural_quad_cortex", "thu", "pocket_master"]   # by title
-    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "GT-1000", "GX-100", "Katana", "Katana", "Axe-Fx", "VP4", "Profiler", "Player", "Helix", "Nano Cortex", "Quad Cortex", "TH-U", "Pocket Master"]
+    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "boss_gt1000", "boss_gx100", "boss_katana_gen3", "boss_katana_mk2", "fractal_axe_fx3", "fractal_vp4", "kemper_profiler", "kemper_player", "helix", "line6_hx_stomp", "line6_hx_stomp_xl", "line6_pod_go", "neural_nano_cortex", "neural_quad_cortex", "thu", "pocket_master"]   # by title
+    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "GT-1000", "GX-100", "Katana", "Katana", "Axe-Fx", "VP4", "Profiler", "Player", "Helix", "HX Stomp", "HX Stomp XL", "POD Go", "Nano Cortex", "Quad Cortex", "TH-U", "Pocket Master"]
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")

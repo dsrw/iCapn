@@ -1,0 +1,331 @@
+{
+  "icapn_gear": 1,
+  "id": "line6_pod_go",
+  "title": "Line 6 POD Go",
+  "maker": "Line 6",
+  "model": "POD Go, POD Go Wireless",
+  "kind": "modeller",
+  "covers": "firmware 2.50",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "POD Go 2.50 owner's manual, \"Setlist and Preset Recall via MIDI\", \"Snapshot Recall via MIDI\", \"MIDI CC\"",
+      "url": "https://line6.com/data/6/0a000f7108016a9ad09ab9f54/application/pdf/POD%20Go%202.50%20Owner's%20Manual%20-%20English%20.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "notes": "MIDI is over USB only (no MIDI jacks). 128 presets per setlist, 32 banks of four (01A-32D), by program change 0-127: 01A-02D listed; the setlist is CC 32 (0 Factory, 1 User), taken with the next program change. Snapshots 1-4 on CC 69. No block bypass or parameter CCs beyond these: CC 49-56 press FS1-8 as the footswitch mode has them. The tuner CC acts on any value. It listens on channel 1 by default (Global Settings > MIDI/Tempo). What it sends back: a program change when a preset is chosen (MIDI PC Tx), CC 69 when a snapshot is (with Snapshot CC on), its Command Center messages, and MIDI clock (Tx off by default). No published two-way protocol: HX Edit's USB protocol is Line 6's own and undocumented.",
+  "gear": {
+    "name": "POD Go",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p01a",
+            "name": "01A",
+            "value": 0
+          },
+          {
+            "id": "p01b",
+            "name": "01B",
+            "value": 1
+          },
+          {
+            "id": "p01c",
+            "name": "01C",
+            "value": 2
+          },
+          {
+            "id": "p01d",
+            "name": "01D",
+            "value": 3
+          },
+          {
+            "id": "p02a",
+            "name": "02A",
+            "value": 4
+          },
+          {
+            "id": "p02b",
+            "name": "02B",
+            "value": 5
+          },
+          {
+            "id": "p02c",
+            "name": "02C",
+            "value": 6
+          },
+          {
+            "id": "p02d",
+            "name": "02D",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "setlist",
+        "name": "Setlist",
+        "send": {
+          "cc": 32
+        },
+        "options": [
+          {
+            "id": "factory",
+            "name": "Factory",
+            "value": 0
+          },
+          {
+            "id": "user",
+            "name": "User",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "snapshot",
+        "name": "Snapshot",
+        "send": {
+          "cc": 69
+        },
+        "options": [
+          {
+            "id": "s1",
+            "name": "Snapshot 1",
+            "value": 0
+          },
+          {
+            "id": "s2",
+            "name": "Snapshot 2",
+            "value": 1
+          },
+          {
+            "id": "s3",
+            "name": "Snapshot 3",
+            "value": 2
+          },
+          {
+            "id": "s4",
+            "name": "Snapshot 4",
+            "value": 3
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "loop_reverse",
+        "name": "Looper reverse",
+        "cc": 65,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop_half",
+        "name": "Looper half speed",
+        "cc": 66,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "exp1",
+        "name": "EXP 1",
+        "cc": 1
+      },
+      {
+        "id": "exp2",
+        "name": "EXP 2",
+        "cc": 2
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 64,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "send": [
+          {
+            "cc": 68,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_snapshot",
+        "name": "Next snapshot",
+        "send": [
+          {
+            "cc": 69,
+            "value": 8
+          }
+        ]
+      },
+      {
+        "id": "prev_snapshot",
+        "name": "Previous snapshot",
+        "send": [
+          {
+            "cc": 69,
+            "value": 9
+          }
+        ]
+      },
+      {
+        "id": "fs1",
+        "name": "FS1",
+        "send": [
+          {
+            "cc": 49,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs2",
+        "name": "FS2",
+        "send": [
+          {
+            "cc": 50,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs3",
+        "name": "FS3",
+        "send": [
+          {
+            "cc": 51,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs4",
+        "name": "FS4",
+        "send": [
+          {
+            "cc": 52,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs5",
+        "name": "FS5",
+        "send": [
+          {
+            "cc": 53,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs6",
+        "name": "FS6",
+        "send": [
+          {
+            "cc": 54,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs7",
+        "name": "FS7",
+        "send": [
+          {
+            "cc": 55,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs8",
+        "name": "FS8",
+        "send": [
+          {
+            "cc": 56,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_record",
+        "name": "Looper record",
+        "send": [
+          {
+            "cc": 60,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_overdub",
+        "name": "Looper overdub",
+        "send": [
+          {
+            "cc": 60,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "loop_play",
+        "name": "Looper play",
+        "send": [
+          {
+            "cc": 61,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_stop",
+        "name": "Looper stop",
+        "send": [
+          {
+            "cc": 61,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "loop_once",
+        "name": "Looper play once",
+        "send": [
+          {
+            "cc": 62,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_undo",
+        "name": "Looper undo / redo",
+        "send": [
+          {
+            "cc": 63,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "icapn_gear": 1,
+  "id": "line6_hx_stomp_xl",
+  "title": "Line 6 HX Stomp XL",
+  "maker": "Line 6",
+  "model": "HX Stomp XL",
+  "kind": "modeller",
+  "covers": "firmware 3.80",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "HX Stomp XL 3.80 owner's manual, \"MIDI\" (preset and snapshot recall, MIDI CC)",
+      "url": "https://line6.com/data/6/0a000f7104c06a8f76c6746a1/application/pdf/HX%20Stomp%20XL%203.80%20Owner's%20Manual%20-%20English%20.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "notes": "128 presets, 32 banks of four (01A-32D; or 000-127, a Global setting), by program change 0-127: 01A-02D listed. Snapshots 1-4 on CC 69. Block bypass has no fixed CC: Bypass Assign in the menu learns one (0-63 off, 64-127 on), as Controller Assign does a parameter's. CC 49-56 press FS1-8 as the footswitch mode has them. The tuner, Mode and view CCs act on any value. Bank select CC 0 / 32 are reserved, unused. It listens on channel 1 by default (Global Settings > MIDI/Tempo). What it sends back: a program change when a preset is chosen (MIDI PC Tx), CC 69 when a snapshot is (with Snapshot CC on), its Command Center messages, and MIDI clock (Tx off by default). No published two-way protocol: HX Edit's USB protocol is Line 6's own and undocumented.",
+  "gear": {
+    "name": "HX Stomp XL",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p01a",
+            "name": "01A",
+            "value": 0
+          },
+          {
+            "id": "p01b",
+            "name": "01B",
+            "value": 1
+          },
+          {
+            "id": "p01c",
+            "name": "01C",
+            "value": 2
+          },
+          {
+            "id": "p01d",
+            "name": "01D",
+            "value": 3
+          },
+          {
+            "id": "p02a",
+            "name": "02A",
+            "value": 4
+          },
+          {
+            "id": "p02b",
+            "name": "02B",
+            "value": 5
+          },
+          {
+            "id": "p02c",
+            "name": "02C",
+            "value": 6
+          },
+          {
+            "id": "p02d",
+            "name": "02D",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "snapshot",
+        "name": "Snapshot",
+        "send": {
+          "cc": 69
+        },
+        "options": [
+          {
+            "id": "s1",
+            "name": "Snapshot 1",
+            "value": 0
+          },
+          {
+            "id": "s2",
+            "name": "Snapshot 2",
+            "value": 1
+          },
+          {
+            "id": "s3",
+            "name": "Snapshot 3",
+            "value": 2
+          },
+          {
+            "id": "s4",
+            "name": "Snapshot 4",
+            "value": 3
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "all_on",
+        "name": "All blocks on",
+        "cc": 70,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop_reverse",
+        "name": "Looper reverse",
+        "cc": 65,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop_half",
+        "name": "Looper half speed",
+        "cc": 66,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "exp1",
+        "name": "EXP 1",
+        "cc": 1
+      },
+      {
+        "id": "exp2",
+        "name": "EXP 2",
+        "cc": 2
+      },
+      {
+        "id": "knob1",
+        "name": "Knob 1",
+        "cc": 75
+      },
+      {
+        "id": "knob2",
+        "name": "Knob 2",
+        "cc": 76
+      },
+      {
+        "id": "knob3",
+        "name": "Knob 3",
+        "cc": 77
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 64,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "send": [
+          {
+            "cc": 68,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_snapshot",
+        "name": "Next snapshot",
+        "send": [
+          {
+            "cc": 69,
+            "value": 8
+          }
+        ]
+      },
+      {
+        "id": "prev_snapshot",
+        "name": "Previous snapshot",
+        "send": [
+          {
+            "cc": 69,
+            "value": 9
+          }
+        ]
+      },
+      {
+        "id": "fs1",
+        "name": "FS1",
+        "send": [
+          {
+            "cc": 49,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs2",
+        "name": "FS2",
+        "send": [
+          {
+            "cc": 50,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs3",
+        "name": "FS3",
+        "send": [
+          {
+            "cc": 51,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs4",
+        "name": "FS4",
+        "send": [
+          {
+            "cc": 52,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs5",
+        "name": "FS5",
+        "send": [
+          {
+            "cc": 53,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs6",
+        "name": "FS6",
+        "send": [
+          {
+            "cc": 54,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs7",
+        "name": "FS7",
+        "send": [
+          {
+            "cc": 55,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs8",
+        "name": "FS8",
+        "send": [
+          {
+            "cc": 56,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_record",
+        "name": "Looper record",
+        "send": [
+          {
+            "cc": 60,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_overdub",
+        "name": "Looper overdub",
+        "send": [
+          {
+            "cc": 60,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "loop_play",
+        "name": "Looper play",
+        "send": [
+          {
+            "cc": 61,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_stop",
+        "name": "Looper stop",
+        "send": [
+          {
+            "cc": 61,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "loop_once",
+        "name": "Looper play once",
+        "send": [
+          {
+            "cc": 62,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_undo",
+        "name": "Looper undo / redo",
+        "send": [
+          {
+            "cc": 63,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "mode",
+        "name": "Mode",
+        "send": [
+          {
+            "cc": 71,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_preset",
+        "name": "Previous preset",
+        "send": [
+          {
+            "cc": 72,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Next preset",
+        "send": [
+          {
+            "cc": 72,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "view",
+        "name": "Play / Edit view",
+        "send": [
+          {
+            "cc": 73,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "page_left",
+        "name": "Page left",
+        "send": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "page_right",
+        "name": "Page right",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}
