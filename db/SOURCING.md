@@ -83,7 +83,8 @@ paste a manual's prose; keep names short, as the maker writes them.
 Within a tier: most common first.
 
 **Known dead ends** (don't re-derive): the Donner Pocket X has no published MIDI on
-stock firmware. manuals.plus blocks robots: Sonicake's own download pages
+stock firmware. The Valeton GP-100 has no MIDI (no MIDI jack; its V2.0 manual's USB is
+audio and the editor; Thomann lists no MIDI interface). manuals.plus blocks robots: Sonicake's own download pages
 (sonicake.com/pages/download) have the same manuals, as text. Hotone's manuals and MIDI
 lists (Ampero, Ampero II, II Stomp, II Stage) are on hotone.com/support (its page lists
 res.hotoneaudio.com PDFs: slow, but public); Valeton's on valeton.net/user-manual (a WP

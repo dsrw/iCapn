@@ -1,0 +1,509 @@
+{
+  "icapn_gear": 1,
+  "id": "valeton_gp200",
+  "title": "Valeton GP-200",
+  "maker": "Valeton",
+  "model": "GP-200",
+  "kind": "modeller",
+  "covers": "firmware V1.7.4 (its manual's MIDI Control Information List)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Valeton GP-200 user's manual for firmware V1.7.4, \"MIDI Control Information List\" (pp. 73-75) and \"Global Settings > MIDI\"",
+      "url": "https://www.valeton.net/download/117/gp-200/18328/gp-200_online-manual_en_firmware-v1-7-4-pdf.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "from valeton.net/user-manual"
+    }
+  ],
+  "source": "manual",
+  "notes": "Patches by bank select CC 0 then program change 0-127: the list prints CC 0 = 1 for 01-A to 32-D and 0 for 33-A to 64-D (as here, though it reads reversed); 01-A to 02-D listed (01-A is 0). Modules, tuner, looper and drums with 0-63 off and 64-127 on (127 and 0 sent; half speed and reverse are on at 0-63). The quick access knobs: CC 16/18/20 set the value (0-100), CC 17/19/21 step it down (0-63) or up (64-127): left out to fit, with the EXP 1 range 0-100 as listed. CTRL 1-8 (CC 69-72, 76-79) are listed as 0-127 with no meaning for the value (127 sent). Left out: tempo by CC 73 (0: 40-127 BPM, 1: 128-250 BPM) with CC 74, two messages for one value. MIDI channel: Omni by default, DIN and USB set apart (1 here; Global Settings > MIDI). It can send MIDI clock (off by default) and its MIDI mode's messages; nothing about echoing its state.",
+  "gear": {
+    "name": "GP-200",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Patch",
+        "send": "pc",
+        "options": [
+          {
+            "id": "01a",
+            "name": "01-A",
+            "value": 0
+          },
+          {
+            "id": "01b",
+            "name": "01-B",
+            "value": 1
+          },
+          {
+            "id": "01c",
+            "name": "01-C",
+            "value": 2
+          },
+          {
+            "id": "01d",
+            "name": "01-D",
+            "value": 3
+          },
+          {
+            "id": "02a",
+            "name": "02-A",
+            "value": 4
+          },
+          {
+            "id": "02b",
+            "name": "02-B",
+            "value": 5
+          },
+          {
+            "id": "02c",
+            "name": "02-C",
+            "value": 6
+          },
+          {
+            "id": "02d",
+            "name": "02-D",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "Patches",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "p01_32",
+            "name": "01-A to 32-D",
+            "value": 1
+          },
+          {
+            "id": "p33_64",
+            "name": "33-A to 64-D",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "exp1_ab",
+        "name": "EXP 1 A/B",
+        "send": {
+          "cc": 13
+        },
+        "options": [
+          {
+            "id": "a",
+            "name": "A",
+            "value": 0
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "placement",
+        "name": "Looper placement",
+        "send": {
+          "cc": 68
+        },
+        "options": [
+          {
+            "id": "rear",
+            "name": "Rear",
+            "value": 0
+          },
+          {
+            "id": "front",
+            "name": "Front",
+            "value": 127
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "pre",
+        "name": "PRE",
+        "cc": 48,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dst",
+        "name": "DST",
+        "cc": 49,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "amp",
+        "name": "AMP",
+        "cc": 50,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "nr",
+        "name": "NR",
+        "cc": 51,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "cab",
+        "name": "CAB",
+        "cc": 52,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "eq",
+        "name": "EQ",
+        "cc": 53,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "mod",
+        "name": "MOD",
+        "cc": 54,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dly",
+        "name": "DLY",
+        "cc": 55,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "rvb",
+        "name": "RVB",
+        "cc": 56,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "wah",
+        "name": "WAH",
+        "cc": 57,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 58,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "looper",
+        "name": "Looper",
+        "cc": 59,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop_play",
+        "name": "Looper play",
+        "cc": 62,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "half_speed",
+        "name": "Looper half speed",
+        "cc": 63,
+        "on": 0,
+        "off": 127
+      },
+      {
+        "id": "reverse",
+        "name": "Looper reverse",
+        "cc": 64,
+        "on": 0,
+        "off": 127
+      },
+      {
+        "id": "drums",
+        "name": "Drum menu",
+        "cc": 92,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drum_play",
+        "name": "Drum play",
+        "cc": 93,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "volume",
+        "name": "Patch volume",
+        "cc": 7,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "exp1",
+        "name": "EXP 1",
+        "cc": 11,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "qa1",
+        "name": "Quick para 1",
+        "cc": 16,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "qa2",
+        "name": "Quick para 2",
+        "cc": 18,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "qa3",
+        "name": "Quick para 3",
+        "cc": 20,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "rec_volume",
+        "name": "Looper record volume",
+        "cc": 66,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "play_volume",
+        "name": "Looper playback volume",
+        "cc": 67,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "rhythm",
+        "name": "Drum type",
+        "cc": 94,
+        "min": 0,
+        "max": 99
+      },
+      {
+        "id": "drum_volume",
+        "name": "Drum volume",
+        "cc": 95,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "prev_bank",
+        "name": "Bank -",
+        "send": [
+          {
+            "cc": 22,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_bank",
+        "name": "Bank +",
+        "send": [
+          {
+            "cc": 23,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_preset",
+        "name": "Patch -",
+        "send": [
+          {
+            "cc": 24,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Patch +",
+        "send": [
+          {
+            "cc": 25,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_bank_wait",
+        "name": "Bank - (wait)",
+        "send": [
+          {
+            "cc": 26,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_bank_wait",
+        "name": "Bank + (wait)",
+        "send": [
+          {
+            "cc": 27,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "bank_wait",
+        "name": "Bank (wait)",
+        "send": [
+          {
+            "cc": 28,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "name": "Looper record",
+        "send": [
+          {
+            "cc": 60,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "auto_record",
+        "name": "Looper auto record",
+        "send": [
+          {
+            "cc": 61,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "delete_loop",
+        "name": "Delete loop",
+        "send": [
+          {
+            "cc": 65,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 75,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl1",
+        "name": "CTRL 1",
+        "send": [
+          {
+            "cc": 69,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl2",
+        "name": "CTRL 2",
+        "send": [
+          {
+            "cc": 70,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl3",
+        "name": "CTRL 3",
+        "send": [
+          {
+            "cc": 71,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl4",
+        "name": "CTRL 4",
+        "send": [
+          {
+            "cc": 72,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl5",
+        "name": "CTRL 5",
+        "send": [
+          {
+            "cc": 76,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl6",
+        "name": "CTRL 6",
+        "send": [
+          {
+            "cc": 77,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl7",
+        "name": "CTRL 7",
+        "send": [
+          {
+            "cc": 78,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl8",
+        "name": "CTRL 8",
+        "send": [
+          {
+            "cc": 79,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

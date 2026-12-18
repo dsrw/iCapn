@@ -203,8 +203,8 @@ suite "gear":
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
-    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "ampero", "helix", "helix_stadium", "thu", "pocket_master"]   # by title
-    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "Ampero", "Helix", "Stadium", "TH-U", "Pocket Master"]
+    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "ampero", "helix", "helix_stadium", "thu", "pocket_master", "valeton_gp200"]   # by title
+    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "Ampero", "Helix", "Stadium", "TH-U", "Pocket Master", "GP-200"]
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")
