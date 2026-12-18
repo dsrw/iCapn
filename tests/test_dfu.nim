@@ -393,7 +393,7 @@ suite "dfu over SysEx (io_core, host HAL)":
     decode_info(app.fw_replies()[^1].body)
 
   test "a firmware, written as it comes, checked, restarted into on trial; a HELLO confirms it":
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var i = app.hello()
     check i.can_update and i.slot == 0 and not i.trial
     let img = image_for(1, IMG_LEN + 77, salt = 11)
@@ -407,7 +407,7 @@ suite "dfu over SysEx (io_core, host HAL)":
     # The restart: the bootloader, then this firmware from B.
     check boot_plan() == BootPlan(slot: 1, watchdog: true, wrote: true)
     sim_slot = 1
-    var after = IoApp.init(STD10, default_config())
+    var after = booted(STD10, default_config())
     discard after.tick()
     check after.hal.watchdog_feeds > 0                       # on trial: feeding it
     i = after.hello()
@@ -419,7 +419,7 @@ suite "dfu over SysEx (io_core, host HAL)":
   test "nobody asks: it confirms itself after 30 s of running":
     check update(0, image_for(1, IMG_LEN, salt = 12)) == RX_DONE
     sim_slot = 1
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     discard app.tick()
     check meta_scan().get.is_trial
     app.hal.start = app.hal.start - init_duration(seconds = 31)
@@ -427,7 +427,7 @@ suite "dfu over SysEx (io_core, host HAL)":
     check not meta_scan().get.is_trial and app.hal.watchdog_stopped
 
   test "a firmware that isn't what BEGIN said: NAK at COMMIT, no restart, A still the one":
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let img = image_for(1, IMG_LEN, salt = 13)
     var frames = host_frames(TARGET_FIRMWARE, img)
     var bad = img
@@ -443,14 +443,14 @@ suite "dfu over SysEx (io_core, host HAL)":
     check boot_plan() == BootPlan(slot: 0)
 
   test "an image for the other slot: NAK at the first DATA":
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let frames = host_frames(TARGET_FIRMWARE, image_for(0, IMG_LEN))
     app.fw_send(frames[0 .. 1])
     let r = app.fw_replies()
     check r[0].cmd == CMD_ACK and r[1].cmd == CMD_NAK and r[1].body[0] == uint8(ord(SE_INVALID))
 
   test "several frames in flight, some lost and garbled: resent from the gap, each byte written once":
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     check app.hello().window == UPLOAD_WINDOW and app.hello().chunk == CHUNK_BYTES
     let img = image_for(1, IMG_LEN + 333, salt = 15)
     let frames = host_frames(TARGET_FIRMWARE, img)           # 1 KB chunks
@@ -476,7 +476,7 @@ suite "dfu over SysEx (io_core, host HAL)":
     check meta_scan().get.active_slot == 1
 
   test "protocol 6's editor (256-byte chunks, one at a time) still updates it":
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let img = image_for(1, IMG_LEN, salt = 16)
     app.fw_send(host_frames(TARGET_FIRMWARE, img, 256))
     let r = app.fw_replies()
@@ -485,7 +485,7 @@ suite "dfu over SysEx (io_core, host HAL)":
     check app.hal.rebooted and flash_sim_peek(SLOT_B_OFFSET, img.len) == img
 
   test "cut off part way: the session lapses, nothing switched; it can start again":
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let img = image_for(1, IMG_LEN, salt = 14)
     let frames = host_frames(TARGET_FIRMWARE, img)
     app.fw_send(frames[0 .. 40])

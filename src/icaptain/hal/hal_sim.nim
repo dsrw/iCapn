@@ -102,7 +102,9 @@ proc unique_id*(self: Hal): array[8, uint8] =
 
 const SIM_BUILD_ID* = 0x7E57B11D'u32 ## the tests' firmware build
 
-proc build_id*(self: Hal): uint32 = SIM_BUILD_ID
+var sim_build_id* = SIM_BUILD_ID  ## (a test can make it another build: an update)
+
+proc build_id*(self: Hal): uint32 = sim_build_id
 
 var sim_slot*: uint8   ## the firmware slot the tests' firmware "runs" from
 
@@ -124,6 +126,60 @@ proc radio_set*(self: var Hal, on: bool, id, power: int): bool =
   self.radio_on = on
   self.radio_id = id
   on and self.board.radio.present
+
+# --- the kept state (live_store.nim): the same NOR model, its own power cut ----
+
+const SIM_LIVE_LEN = 0x4000       ## (dfu/layout.nim's LIVE_LEN)
+
+var
+  sim_live_on* = false            ## the region's there (off: none, as on the ESP32-S3, so
+                                  ## the tests of other things don't share a pedal's state)
+  sim_live*: seq[uint8]
+  sim_live_ops_left* = -1         ## erases and programs before the power's cut (-1: never)
+  sim_live_ops* = 0               ## erases and programs done (to cut at each in turn)
+
+proc sim_live_ready() =
+  if sim_live.len == 0:
+    sim_live = new_seq[uint8](SIM_LIVE_LEN)
+    for b in sim_live.mitems: b = 0xFF
+
+proc sim_live_reset*() =
+  ## A blank region (tests).
+  sim_live = @[]
+  sim_live_ops_left = -1
+  sim_live_ops = 0
+
+proc sim_live_power_on*() = sim_live_ops_left = -1
+
+proc sim_live_powered(): bool =
+  inc sim_live_ops
+  if sim_live_ops_left == 0: return false
+  if sim_live_ops_left > 0: dec sim_live_ops_left
+  true
+
+proc live_len*(self: Hal): int = (if sim_live_on: SIM_LIVE_LEN else: 0)
+
+proc live_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
+  sim_live_ready()
+  cast[ptr UncheckedArray[uint8]](sim_live[int(offset)].addr)
+
+proc live_erase*(self: var Hal, offset, len: uint32) =
+  sim_live_ready()
+  do_assert offset mod 0x1000 == 0 and len mod 0x1000 == 0
+  do_assert int(offset + len) <= sim_live.len
+  if not sim_live_powered(): return
+  for k in int(offset) ..< int(offset + len): sim_live[k] = 0xFF
+
+proc live_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
+  sim_live_ready()
+  do_assert offset mod 256 == 0 and page.len mod 256 == 0
+  do_assert int(offset) + page.len <= sim_live.len
+  if not sim_live_powered(): return
+  for k in 0 ..< page.len:
+    let o = int(offset) + k
+    do_assert page[k] == 0xFF or (page[k] and not sim_live[o]) == 0,
+      "program needs a 0->1 (no erase) at " & $o
+    sim_live[o] = sim_live[o] and page[k]
 
 proc charge_enable*(self: var Hal, on: bool) =
   ## Host sim: the real STD10 drives GP6 (active-high); here we just record it.

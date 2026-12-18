@@ -136,7 +136,7 @@ suite "pages on the pedal: core0":
   test "uploaded with no program; the editor's page tab and the encoder move it":
     discard app_rules_reset()
     Hal.init(STD10).flash_clear()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let (prog, blob) = default_upload(paged_config().merged)   # (as the editor has it)
     check prog.len == 0
     discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
@@ -157,7 +157,7 @@ suite "pages on the pedal: core0":
     # Switch 3 runs in the program on Effects (a group); Next page is the pedal's own.
     discard app_rules_reset()
     Hal.init(STD10).flash_clear()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var d = std_json.parse_json(PAGED_RIG)
     d["groups"] = std_json.`%*`({"quiet": {"name": "Quiet", "sets": {"rev": {"on": false}}}})
     d["pages"][1]["do"] = std_json.`%*`([{"op": "send", "midi": [{"cc": 99, "value": 1}], "channel": 3}])

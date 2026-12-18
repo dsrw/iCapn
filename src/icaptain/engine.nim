@@ -592,3 +592,169 @@ proc send_ready_ping*(self: var Engine) =
   self.log.push(EV_READY, ticks_ms = self.ticks_ms)  # always first
   for m in self.config.system.boot_message:
     self.emit(m)
+
+# --- the state the pedal keeps across a restart (`live_store`) -----------------
+
+type
+  SwitchLive* = object
+    page*: uint32         ## its page's id, hashed (0: the same on every page)
+    index*: int           ## the switch (0-based)
+    sig*: uint32          ## what it sends (`switch_sig`): restored only onto the same
+    on*: bool
+    led*: int
+  EngineLive* = object
+    ## A standard control's state, as the pedal keeps it: the page, the
+    ## switches that aren't as they start (on, or lit by the gear), the
+    ## encoder's value, the push's and each toggle pedal's on/off. Each with
+    ## what it sends, so it's only put back onto a control sending the same.
+    page*: uint32         ## the page's id, hashed (0: no pages)
+    enc_sig*: uint32
+    enc*: int
+    push_sig*: uint32
+    push_on*: bool
+    exps*: seq[tuple[sig: uint32, on: bool]]
+    switches*: seq[SwitchLive]
+
+proc hash_ints(xs: open_array[int]): uint32 =
+  result = 2166136261'u32
+  for x in xs:
+    for k in 0 .. 3:
+      result = (result xor ((uint32(cast[uint32](int32(x))) shr (8 * k)) and 0xFF)) * 16777619'u32
+
+proc id_hash*(s: string): uint32 =
+  ## A page's id as the kept state has it (FNV-1a; never 0, which is "none").
+  result = 2166136261'u32
+  for c in s: result = (result xor uint32(ord(c))) * 16777619'u32
+  if result == 0: result = 1
+
+proc switch_sig*(s: Switch): uint32 =
+  ## What a standard switch sends (`same_switch`'s fields).
+  hash_ints([ord(s.advanced), ord(s.send_mode), s.channel, int(s.cc), ord(s.cc_enabled),
+             int(s.on_value), int(s.off_value), s.pad.linear, ord(s.paged)])
+
+proc encoder_sig(e: Encoder): uint32 =
+  hash_ints([ord(e.advanced), ord(e.mode), e.channel, int(e.cc), e.min, e.max])
+
+proc push_sig(p: Push): uint32 = hash_ints([ord(p.send_mode), p.channel, int(p.cc)])
+
+proc exp_sig(e: Expression): uint32 = hash_ints([ord(e.advanced), ord(e.mode), e.channel, int(e.cc)])
+
+proc start_led(s: Switch): int =
+  if s.advanced or s.feedback_mode == FB_DISABLED: 0 else: LED_UNLIT
+
+proc state_on(self: Engine, p, i: int): Parked =
+  ## Switch i's state on page p (the page showing: its live one).
+  let paged = self.config.paged_rig and self.config.switches[i].paged
+  if paged and p != self.page and p < self.parked.len and i < self.parked[p].len: self.parked[p][i]
+  else: Parked(is_on: self.sw[i].is_on, led: self.sw[i].led)
+
+proc live*(self: Engine): EngineLive =
+  ## The standard controls' state as it is now (what's as it starts is left out).
+  let c = self.config
+  if c.paged_rig and self.page < c.pages.len: result.page = id_hash(c.pages[self.page].id)
+  result.enc_sig = encoder_sig(c.encoder)
+  result.enc = self.enc_value
+  result.push_sig = push_sig(c.push)
+  result.push_on = self.push_on
+  for j, e in c.expression:
+    if j < self.exp.len: result.exps.add (exp_sig(e), self.exp[j].toggle_on)
+  for i in 0 ..< min(self.sw.len, c.switches.len):
+    if c.switches[i].advanced: continue
+    let paged = c.paged_rig and c.switches[i].paged
+    for p in 0 ..< (if paged: c.pages.len else: 1):
+      let s = c.on_page(p, i)
+      let st = self.state_on(p, i)
+      if not st.is_on and st.led == start_led(s): continue
+      result.switches.add SwitchLive(page: (if paged: id_hash(c.pages[p].id) else: 0), index: i,
+                                     sig: switch_sig(s), on: st.is_on, led: st.led)
+
+proc reset_live*(self: var Engine) =
+  ## Every standard control as it starts (a rig loaded with nothing kept of it).
+  let c = self.config
+  for i in 0 ..< min(self.sw.len, c.switches.len):
+    self.sw[i].is_on = false
+    self.sw[i].led = start_led(c.switches[i])
+    self.sw[i].rgb = -1
+  for p in 0 ..< self.parked.len:
+    for i in 0 ..< self.parked[p].len: self.parked[p][i] = Parked(led: start_led(c.on_page(p, i)))
+  self.enc_value = c.encoder.init
+  self.push_on = false
+  for x in self.exp.mitems: x = ExpRuntime()
+  if self.page != 0 and c.paged_rig:
+    self.page = 0
+    inc self.page_moves
+
+proc restore_live*(self: var Engine, l: EngineLive) =
+  ## Put back what the pedal kept (`live`), onto controls that still send the
+  ## same. Nothing is sent: the gear's told after (`resync`).
+  let c = self.config
+  if c.paged_rig and l.page != 0:
+    for k, pg in c.pages:
+      if id_hash(pg.id) == l.page and k != self.page:
+        self.page = k
+        inc self.page_moves
+        for i in 0 ..< min(self.sw.len, c.switches.len):       # the page's own switch states show
+          if c.switches[i].paged and not c.switches[i].advanced and k < self.parked.len:
+            self.sw[i].is_on = self.parked[k][i].is_on
+            self.sw[i].led = self.parked[k][i].led
+  if l.enc_sig == encoder_sig(c.encoder): self.enc_value = l.enc.clamp(c.encoder.min, c.encoder.max)
+  if l.push_sig == push_sig(c.push): self.push_on = l.push_on
+  for j in 0 ..< min(l.exps.len, min(self.exp.len, c.expression.len)):
+    if l.exps[j].sig == exp_sig(c.expression[j]): self.exp[j].toggle_on = l.exps[j].on
+  for x in l.switches:
+    let i = x.index
+    if i < 0 or i >= min(self.sw.len, c.switches.len) or c.switches[i].advanced: continue
+    let paged = c.paged_rig and c.switches[i].paged
+    var p = 0
+    if paged:
+      p = -1
+      for k, pg in c.pages:
+        if id_hash(pg.id) == x.page: p = k
+      if p < 0: continue
+    elif x.page != 0: continue
+    if switch_sig(c.on_page(p, i)) != x.sig: continue
+    if paged and p != self.page:
+      if p < self.parked.len and i < self.parked[p].len:
+        self.parked[p][i] = Parked(is_on: x.on, led: x.led)
+    else:
+      self.sw[i].is_on = x.on
+      self.sw[i].led = x.led
+
+proc live_hash*(self: Engine, h: var uint32) =
+  ## Hash the standard controls' state into `h` (FNV-1a): what tells core0 it
+  ## changed (`io_core`, the state's save).
+  template add(x: int) =
+    let v = cast[uint32](int32(x))
+    for k in 0 .. 3: h = (h xor ((v shr (8 * k)) and 0xFF)) * 16777619'u32
+  add(self.page); add(self.enc_value); add(ord(self.push_on))
+  for s in self.sw:
+    add(ord(s.is_on)); add(s.led)
+  for pg in self.parked:
+    for s in pg:
+      add(ord(s.is_on)); add(s.led)
+  for e in self.exp: add(ord(e.toggle_on))
+
+proc resync*(self: var Engine) =
+  ## Send the standard controls' state as it stands, changing none of it: each
+  ## toggle switch's message for on or off (on every page), the encoder's
+  ## value (absolute), the push's and each toggle pedal's on or off. After a
+  ## boot or a rig loaded, so the gear ends up where the pedal shows.
+  let c = self.config
+  for i in 0 ..< min(self.sw.len, c.switches.len):
+    if c.switches[i].advanced: continue
+    let paged = c.paged_rig and c.switches[i].paged
+    for p in 0 ..< (if paged: c.pages.len else: 1):
+      let s = c.on_page(p, i)
+      if s.send_mode == SEND_TOGGLE: self.send_record(s, self.state_on(p, i).is_on)
+  let e = c.encoder
+  if not e.advanced and e.mode == ENC_ABSOLUTE:
+    self.emit(cc(self.channel_of(e.channel), e.cc, uint8(self.enc_value.clamp(0, 127))))
+  if not e.advanced and c.push.send_mode == PUSH_TOGGLE:
+    self.emit(cc(self.channel_of(c.push.channel), c.push.cc, if self.push_on: 127'u8 else: 0'u8))
+  for j, x in c.expression:
+    if not x.advanced and x.mode == EXP_TOGGLE and j < self.exp.len:
+      self.emit(cc(self.channel_of(x.channel), x.cc, if self.exp[j].toggle_on: 127'u8 else: 0'u8))
+
+proc send_to*(self: var Engine, m: MidiMsg, ports: set[MidiPort]) =
+  ## Send (and log) a message to these ports (the resync's, paced by core0).
+  self.emit(m, ports)

@@ -4,7 +4,7 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data]
+import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data, live_store, factory]
 import std/[strutils, algorithm, hashes]
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
@@ -64,6 +64,21 @@ const
   BACKLIGHT_CUT = 40
     ## Below this brightness the display goes fully dark (MAX parity) so the
     ## user can kill the screen while the footswitch LEDs stay usably lit.
+
+const
+  LIVE_CHECK_MS = 250'u32
+    ## How often core0 looks whether the rig's state changed (a hash of it).
+  LIVE_SAVE_MS = 5000'u32
+    ## The rig's state is saved this long after it last changed (`live_store`):
+    ## a knob turned through its range is one write, not one a step...
+  LIVE_SAVE_MAX_MS = 30_000'u32
+    ## ...and a state that never settles (a timer's steps) is saved this often at most.
+  RESYNC_GAP_MS = 3'u32
+    ## The rig's state, sent after a boot or a rig loaded (`queue_resync`): one
+    ## message this often, so gear that drops dense MIDI keeps up (about 1 ms a
+    ## message on DIN).
+  UPLOAD_RESYNC_MS = 300'u32
+    ## An editor's upload: its state's sent this long after its last half came.
 
 const
   KNOB_STATUS_MS = 1500'u32
@@ -153,6 +168,19 @@ type IoApp* = object
   rig_rx_replace: int      ## ...the slot it replaces (-1: none)
   bright_own: int          ## the pedal's own brightness when last seen (its change ends a rig's)
   tuner_said: bool         ## the tuner's open as the outputs were last told (TUNER)
+  # The state the pedal keeps of each rig (`live_store`).
+  live*: LiveStore         ## the kept-state log, as flash has it
+  live_key: uint32         ## the rig the state in RAM is (its fingerprint), as last looked at
+  live_seen: uint32        ## the state's hash, as last looked at...
+  live_saved: uint32       ## ...and as saved under `live_key` (if `live_known`)
+  live_known: bool
+  live_check_at: uint32    ## when to look next
+  live_save_at: uint32     ## when to save it (0: nothing to save)
+  live_since: uint32       ## when it first changed since it was saved
+  resync_q: seq[tuple[msg: MidiMsg, ports: set[MidiPort]]]  ## the state being sent, paced
+  resync_next: uint32      ## when the next of it goes
+  resync_skip: int         ## `engine.pending` that was there before it was queued
+  resync_at*: uint32       ## an upload's: queue it then (0: none)
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -336,6 +364,111 @@ proc go_page*(self: var IoApp, k: int): bool =
     true
   else: self.rules_on and self.rules.rt.set_page(k)
 
+# --- the rig's state: kept across a restart, sent after one (`live_store`) -----
+
+proc live_hash(self: IoApp): uint32 =
+  ## The rig's state, hashed: the standard controls', and the program's when it runs.
+  result = FNV_BASIS
+  self.engine.live_hash(result)
+  if self.rules_on: self.rules.rt.live_hash(result)
+
+proc live_state(self: IoApp): LiveState =
+  result.engine = self.engine.live
+  if self.rules_on: result.kept = self.rules.keep(changed = true)
+
+proc wanted_keys(self: IoApp): seq[uint32] =
+  ## The rigs whose state the log keeps when it moves to its other half, most
+  ## wanted first: the live rig, the saved rigs, then the rest (demo rigs, a
+  ## rig edited since), newest first.
+  result.add self.rig_fp
+  for r in self.saved:
+    if r.fingerprint notin result: result.add r.fingerprint
+  var rest = self.live.entries
+  rest.sort(proc (a, b: LiveEntry): int = cmp(b.seq, a.seq))
+  for e in rest:
+    if e.key notin result: result.add e.key
+
+proc save_live(self: var IoApp) =
+  ## The state in RAM, saved now as `live_key`'s (if it's changed since it was).
+  self.live_save_at = 0
+  self.live_since = 0
+  if self.hal.live_len == 0: return
+  let h = self.live_hash
+  self.live_seen = h
+  if self.live_known and h == self.live_saved: return
+  let body = encode(self.live_state)
+  discard self.live.put(self.hal, self.live_key, KIND_STATE, body, self.wanted_keys)
+  self.live_saved = h
+  self.live_known = true
+
+proc flush_live(self: var IoApp) =
+  ## Before the rig changes: its state, saved under its own key.
+  if self.live_key != self.rig_fp: return      # (a change not looked at yet: it's already the new one's)
+  self.save_live()
+
+proc kept_live(self: IoApp, key: uint32, st: var LiveState): bool =
+  ## Rig `key`'s kept state, if the pedal has one.
+  let k = self.live.entry(key)
+  k >= 0 and decode(self.live.body(self.hal, k), st)
+
+proc forget_rigs(self: var IoApp, fps: seq[uint32]) =
+  ## Saved rigs deleted or written over: their state goes, unless the rig's
+  ## still here (playing, or saved again).
+  for fp in fps:
+    if fp == self.rig_fp: continue
+    var still = false
+    for r in self.saved:
+      if r.fingerprint == fp: still = true
+    if not still: discard self.live.put(self.hal, fp, KIND_DROP, [], self.wanted_keys)
+
+proc queue_resync(self: var IoApp) =
+  ## The rig's state as it stands, to be sent, a message every RESYNC_GAP_MS
+  ## (`tick`): the standard controls', then the program's (`Runtime.resync`).
+  ## What the pedal sends meanwhile of the same (a CC, a note, a program change
+  ## on its channel) takes the queued one's place.
+  if self.rules_on:
+    for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))   # (what was due: as it was)
+  let before = self.engine.pending.len
+  self.engine.resync()
+  if self.rules_on:
+    self.rules.resync()
+    for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
+  self.resync_q.set_len(0)
+  for k in before ..< self.engine.pending.len:
+    self.resync_q.add (self.engine.pending[k].msg, self.engine.pending[k].ports)
+  self.engine.pending.set_len(before)
+  self.resync_skip = before
+  self.resync_next = self.hal.ticks_ms
+  self.resync_at = 0
+
+proc resync_left*(self: IoApp): int = self.resync_q.len
+  ## Messages of the rig's state still to send.
+
+proc drop_resync*(self: var IoApp) = self.resync_q.set_len(0)
+  ## Send no more of it (tests of other things start from a quiet pedal).
+
+proc same_target(a, b: MidiMsg): bool =
+  a.kind == b.kind and a.channel == b.channel and
+    (a.kind == MIDI_PROGRAM_CHANGE or a.data1 == b.data1)
+
+proc pace_resync(self: var IoApp, now: uint32) =
+  ## The queued state: what the pedal sent itself this pass replaces its own
+  ## (it's newer), then the next message, if it's time.
+  if self.resync_q.len == 0:
+    self.resync_skip = 0
+    return
+  for k in self.resync_skip ..< self.engine.pending.len:
+    let m = self.engine.pending[k].msg
+    var j = 0
+    while j < self.resync_q.len:
+      if same_target(self.resync_q[j].msg, m): self.resync_q.delete(j) else: inc j
+  self.resync_skip = 0
+  if self.resync_q.len > 0 and cast[int32](now - self.resync_next) >= 0:
+    let x = self.resync_q[0]
+    self.resync_q.delete(0)
+    self.engine.send_to(x.msg, x.ports)
+    self.resync_next = now + RESYNC_GAP_MS
+
 proc load_rules*(self: var IoApp, quiet = false) =
   ## Load the program stored in flash, if there's a valid one, and run it if
   ## it fits the config.
@@ -364,6 +497,30 @@ proc load_rules*(self: var IoApp, quiet = false) =
   self.rt_page_seen = -2       # ...and it starts on the pedal's
   self.check_rules(quiet)
 
+proc start_rig(self: var IoApp) =
+  ## A rig loaded (Load rig, a demo rig, New rig, Factory reset): its state as
+  ## this pedal kept it, else as the rig starts; its start steps; then all of
+  ## it sent, so the gear ends up where the pedal shows. (Its config and its
+  ## program are in already.)
+  self.engine.reset_live()
+  var st: LiveState
+  let have = self.kept_live(self.rig_fp, st)
+  if have:
+    self.engine.restore_live(st.engine)
+    if self.rules_on: self.rules.restore(st.kept)
+  self.last_page = -2          # (where it starts isn't a change to show)
+  self.rt_page_seen = -2
+  if self.rules_on:
+    self.rules.power_on()
+    for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
+  self.queue_resync()
+  self.live_key = self.rig_fp
+  self.live_seen = self.live_hash
+  self.live_saved = self.live_seen
+  self.live_known = true
+  self.live_save_at = 0
+  self.live_since = 0
+
 const
   RULES_MAX = 16 * 1024 - 12  ## each flash region less its header
   CONFIG_MAX = 16 * 1024 - 12
@@ -387,6 +544,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     # values, snapshots) is copied out first, since the old program's flash is
     # about to be rewritten.
     let had = self.rules_loaded
+    self.flush_live()
     let kept = if had: self.rules.keep() else: Kept()
     let positions = if had: self.rules.exp_positions else: @[]
     self.rules_on = false
@@ -399,6 +557,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
       self.rules.set_exp_positions(positions)
     self.log_rules(1)
     self.await_rest()                           # (its config's still to come)
+    self.resync_at = max(1'u32, self.hal.ticks_ms + UPLOAD_RESYNC_MS)   # (its state's sent once it's all in)
   of TARGET_CONFIG:
     var text = move data
     if not config_blob_valid(text): return SE_INVALID
@@ -424,6 +583,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
         self.cfg_save_at = self.hal.ticks_ms + CONFIG_SAVE_MS
       return SE_NONE
     self.cfg_save_at = 0     # don't let a pending save overwrite it
+    self.flush_live()        # (the rig it was: its state kept as its own)
     self.rig_fp = rig_fingerprint(cfg)
     cfg.system.rig_version = self.rig_fp
     cfg.system.rig_edited = false
@@ -437,6 +597,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     self.log_rules(3)
     self.check_rules(quiet = true)
     self.await_rest()                        # (its program's still to come)
+    self.resync_at = max(1'u32, self.hal.ticks_ms + UPLOAD_RESYNC_MS)
   else: return SE_TARGET
   SE_NONE
 
@@ -479,6 +640,7 @@ proc save_rig*(self: var IoApp): RigNote =
   ## a saved rig of that name is replaced (written over in place only when no
   ## slot's free). The pedal's own settings aren't part of it.
   if self.hal.slots == 0: return RN_NOT_SAVED
+  self.flush_live()          # its state, kept on this pedal by its fingerprint (never in the rig)
   template cfg: untyped = self.engine.config
   var c = rig_part(cfg)
   c.system.keep_sync_fields(cfg.system)
@@ -505,8 +667,12 @@ proc save_rig*(self: var IoApp): RigNote =
                                   id: cfg.system.rig_id, len: total, crc: crc, config_len: blob.len,
                                   fingerprint: self.rig_fp, version: cfg.system.rig_version,
                                   edited: cfg.system.rig_edited))
+  var gone: seq[uint32]
+  for r in self.saved:
+    if r.slot == slot or ok and r.name == name: gone.add r.fingerprint
   if ok: self.hal.remove_named(self.saved, name, but = slot)
   self.rescan()
+  self.forget_rigs(gone)
   if ok: RN_SAVED else: RN_NOT_SAVED
 
 proc rig_taken(self: var IoApp, cfg: var Config) =
@@ -530,6 +696,7 @@ proc take_bundle(self: var IoApp, text: ptr UncheckedArray[char], n: int,
   ## this one's place, keeping the pedal's own settings and each jack's calibration.
   if not config_blob_valid(text.to_open_array(0, n - 1)): return RN_NOT_LOADED   # another format
   if pn > 0 and Program.init(prog, pn).verify != "": return RN_NOT_LOADED
+  self.flush_live()          # (the rig it was: its state kept as its own)
   # The program first: the old one's flash is rewritten (nothing of it kept:
   # another rig's memories aren't this one's).
   self.rules_on = false
@@ -546,6 +713,7 @@ proc take_bundle(self: var IoApp, text: ptr UncheckedArray[char], n: int,
   self.rig_taken(cfg)
   self.load_rules(quiet = true)
   self.log_rules(3)
+  self.start_rig()
   if stored: RN_LOADED else: RN_NOT_LOADED
 
 proc load_demo(self: var IoApp, k: int): RigNote =
@@ -574,8 +742,12 @@ proc delete_rig*(self: var IoApp, slot: int): bool =
   ## The saved rig in `slot` (and any older copy of its name) is deleted.
   var r: SavedRig
   if not self.saved_at(slot, r): return false
+  var gone: seq[uint32]
+  for x in self.saved:
+    if x.name == r.name: gone.add x.fingerprint
   self.hal.remove_named(self.saved, r.name)
   self.rescan()
+  self.forget_rigs(gone)
   true
 
 proc note_rig(self: var IoApp, n: RigNote) =
@@ -646,10 +818,14 @@ proc rig_step(self: var IoApp, o: RxOut): seq[uint8] =
     let ok = self.hal.commit(SavedRig(slot: w.slot, seq: next_seq(self.saved), name: name, id: sys.rig_id,
                                       len: w.len, crc: self.rig_rx_crc, config_len: n,
                                       fingerprint: fp, version: fp, edited: false))
+    var gone: seq[uint32]
+    for x in self.saved:
+      if x.slot == self.rig_rx_replace or ok and x.name == name: gone.add x.fingerprint
     if ok:
       self.hal.remove_named(self.saved, name, but = w.slot)
       if self.rig_rx_replace >= 0 and self.rig_rx_replace != w.slot: self.hal.remove(self.rig_rx_replace)
     self.rescan()
+    self.forget_rigs(gone)
     var o2 = o
     o2.value = w.slot
     self.sysex.fw_reply(o2, if ok: SE_NONE else: SE_STORE)
@@ -983,6 +1159,13 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   # Core0's log only holds entries until they're forwarded to core1 (every
   # pass), which keeps the full history.
   self.engine = Engine.init(cfg, board, log_capacity = LOG_FORWARD_CAP)
+  # The rig's state as this pedal kept it (`live_store`): the standard controls'
+  # now, the program's once it's loaded. Nothing's sent for it yet.
+  self.rig_fp = rig_fingerprint(cfg)
+  self.live = scan_live(self.hal)
+  var kept: LiveState
+  let have_kept = self.kept_live(self.rig_fp, kept)
+  if have_kept: self.engine.restore_live(kept.engine)
   self.prev_switches = new_seq[bool](board.switch_count)
   self.ui = UiState(screen: SC_MAIN, led_one: -1)
   self.bl_last = -1          # force the first frame to apply the backlight
@@ -1004,7 +1187,6 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
       self.sysex.max_len[TARGET_FIRMWARE] = int(SLOT_LEN)
       self.fw_trial = on_trial(self.hal.running_slot)
       self.fw_boot_ms = self.hal.ticks_ms
-  self.rig_fp = rig_fingerprint(cfg)
   self.prev_hw = new_seq[bool](board.switch_count)
   for i in 0 ..< min(held.len, board.switch_count):   # down already: its release plays nothing
     self.prev_switches[i] = held[i]
@@ -1020,7 +1202,18 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   elif chosen == ord(UR_GEAR): self.log_usb(UE_SET_GEAR)
   if self.usb_gear: self.log_usb(UE_GEAR_MODE)
   self.load_rules()
-  if self.rules_on: self.rules.power_on()   # the rig's start steps (the boot message's sent above)
+  if have_kept and self.rules_on: self.rules.restore(kept.kept)
+  if self.rules_on:
+    self.rules.power_on()   # the rig's start steps (the boot message's sent above)
+    for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
+  # Then the rig's state as it stands, sent (paced, `tick`): the gear ends up
+  # where the pedal shows, whatever the start steps did.
+  self.queue_resync()
+  self.live_key = self.rig_fp
+  self.live_seen = self.live_hash
+  self.live_saved = self.live_seen
+  self.live_known = true
+  self.live_check_at = self.hal.ticks_ms + LIVE_CHECK_MS
 
 proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   ## (The global's is built in place, `init(var IoApp)`: a IoApp is several
@@ -1318,9 +1511,12 @@ proc tick*(self: var IoApp): bool =
     from_ui.restore_withheld(self.engine.config)
     let rig_changed = not same_rig(from_ui, self.engine.config)
     let settings_changed = not same_pedal_settings(from_ui.system, self.engine.config.system)
+    var factory_loaded = false
     if rig_changed:
       from_ui.system.rig_edited = true
+      self.flush_live()                         # (the rig it was: its state kept as its own)
       self.rig_fp = rig_fingerprint(from_ui)
+      factory_loaded = self.rig_fp == rig_fingerprint(factory_rig())   # New rig, Factory reset
     if same_pages(from_ui, self.engine.config): self.engine.config = move from_ui
     else: self.engine.reconfigure(from_ui)     # pages added, moved, gone: each keeps its states
     if rig_changed or settings_changed:
@@ -1334,6 +1530,7 @@ proc tick*(self: var IoApp): bool =
       self.cfg_save_at = 0                      # back to what's in flash
     if adv_signature(self.engine.config) != self.adv_sig:
       self.check_rules()                        # a control was made standard
+    if factory_loaded: self.start_rig()
   var req: OutRequest
   while take_out_request(req):              # MIDI learn on the pedal: send it
     self.engine.send(req.msg, req.output)
@@ -1510,6 +1707,11 @@ proc tick*(self: var IoApp): bool =
     let t = self.rules.take_tuner()
     if t >= 0: self.engine.tuner.set_open(t != 0)
   self.tell_tuner(now)
+  if self.resync_at != 0 and cast[int32](now - self.resync_at) >= 0:
+    # An upload's state, once it's all in (or its other half's not coming).
+    if self.rest_until != 0 and not self.rules_on and not self.rules_broken: self.resync_at = now + 50
+    else: self.queue_resync()
+  self.pace_resync(now)
   self.flush_midi()
   for ev in self.inputs: send_input ev
   self.inputs.set_len(0)
@@ -1589,8 +1791,27 @@ proc tick*(self: var IoApp): bool =
     self.hal.flash_save(config_blob(self.engine.config))
     self.saved_fp = self.engine.config.fingerprint
     self.cfg_save_at = 0
+  # The rig's state: saved a while after it last changed (`live_store`).
+  if cast[int32](now - self.live_check_at) >= 0:
+    self.live_check_at = now + LIVE_CHECK_MS
+    if self.rig_fp != self.live_key:
+      # Another rig (edited, uploaded): the state in RAM is its now.
+      self.live_key = self.rig_fp
+      self.live_known = false
+      if self.live_save_at == 0:
+        self.live_since = now
+        self.live_save_at = max(1'u32, now + LIVE_SAVE_MS)
+    let h = self.live_hash
+    if h != self.live_seen:
+      self.live_seen = h
+      if self.live_save_at == 0: self.live_since = now
+      self.live_save_at = max(1'u32, now + LIVE_SAVE_MS)
+    if self.live_save_at != 0 and (cast[int32](now - self.live_save_at) >= 0 or
+                                   now - self.live_since >= LIVE_SAVE_MAX_MS):
+      self.save_live()
   if self.restart_at != 0 and now >= self.restart_at:
     self.restart_at = 0
+    if self.live_save_at != 0: self.save_live()   # (what's not saved yet, before it goes)
     self.hal.reboot()                            # (a new USB role takes effect)
   sent
 

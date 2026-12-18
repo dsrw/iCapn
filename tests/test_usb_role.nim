@@ -10,7 +10,7 @@ proc usb_lines(app: IoApp): seq[UsbEvent] =
 proc boot_holding(held: seq[int]): IoApp =
   ## A power-on with these switches held (0-based), on what flash holds.
   sim_held_at_power_on = held
-  result = IoApp.init(STD10, default_config())
+  result = booted(STD10, default_config())
   sim_held_at_power_on = @[]
 
 proc saved_role(app: IoApp): UsbRole =

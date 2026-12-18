@@ -106,7 +106,7 @@ suite "the tuner on the pedal":
     discard app_rules_reset()
     var h = Hal.init(STD10)
     h.flash_clear()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
 
   test "closed: notes, bends and Fractal's message change nothing, and bends aren't even queued":
     app.note_in(1, E_FLAT_2)
@@ -216,7 +216,7 @@ suite "the tuner's screen (core1)":
     discard app_rules_reset()
     var h = Hal.init(STD10)
     h.flash_clear()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var ui = UiApp.init(STD10, app.engine.config)
     block:                       # what earlier tests left between the cores
       var ev: InputEvent

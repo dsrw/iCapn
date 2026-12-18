@@ -7,7 +7,7 @@
 ##   0x010000  slot A (640 KB)
 ##   0x0B0000  slot B (640 KB)
 ##   0x150000  saved rigs (18 of 36 KB: `rig_store.nim`)
-##   0x1F2000  (16 KB free)
+##   0x1F2000  the kept state (16 KB: two halves of a log, `live_store.nim`)
 ##   0x1F6000  the slot record (4 KB: a log of 256 B records)
 ##   0x1F7000  the simulator's mark
 ##   0x1F8000  the rules program (16 KB)
@@ -33,6 +33,8 @@ const
                                    ## of up to 16 KB each (their regions' most, less their headers)
   RIG_SLOTS*      = 18
   RIGS_LEN*       = RIG_SLOT_LEN * uint32(RIG_SLOTS)
+  LIVE_OFFSET*    = 0x1F2000'u32   ## what the pedal keeps of each rig's state (`live_store.nim`)
+  LIVE_LEN*       = 0x004000'u32   ## two halves of 8 KB, each two sectors
   META_OFFSET*    = 0x1F6000'u32
   META_LEN*       = 0x001000'u32   ## one 4 KB sector
   SIM_MARK_OFFSET* = 0x1F7000'u32
@@ -58,11 +60,12 @@ static:
   # Everything in its place, sector-aligned, in order, inside 2 MB.
   do_assert SLOT_A_OFFSET == BOOT_REGION_LEN and SLOT_B_OFFSET == SLOT_A_OFFSET + SLOT_LEN
   do_assert RIGS_OFFSET == SLOT_B_OFFSET + SLOT_LEN
-  do_assert RIGS_OFFSET + RIGS_LEN <= META_OFFSET and META_OFFSET + META_LEN <= SIM_MARK_OFFSET
+  do_assert RIGS_OFFSET + RIGS_LEN <= LIVE_OFFSET and LIVE_OFFSET + LIVE_LEN <= META_OFFSET
+  do_assert META_OFFSET + META_LEN <= SIM_MARK_OFFSET
   do_assert SIM_MARK_OFFSET + SECTOR_LEN <= RULES_OFFSET
   do_assert RULES_OFFSET + uint32(RULES_REGION) <= CONFIG_OFFSET
   do_assert CONFIG_OFFSET + uint32(CONFIG_REGION) <= 0x200000'u32
-  for o in [SLOT_A_OFFSET, SLOT_B_OFFSET, SLOT_LEN, RIGS_OFFSET, RIG_SLOT_LEN, META_OFFSET,
+  for o in [SLOT_A_OFFSET, SLOT_B_OFFSET, SLOT_LEN, RIGS_OFFSET, RIG_SLOT_LEN, LIVE_OFFSET, LIVE_LEN, META_OFFSET,
             SIM_MARK_OFFSET, RULES_OFFSET, CONFIG_OFFSET]:
     do_assert o mod SECTOR_LEN == 0'u32
   # A saved rig holds the most the pedal holds: a page of header, the config's

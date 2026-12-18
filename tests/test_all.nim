@@ -15,6 +15,18 @@ from ../src/icaptain/ui/render import status_lines, fit_status, screen_title
 import ../src/icaptain/hal/hal
 import ../src/icaptain/io_core
 
+proc booted(board: Board, cfg: Config): IoApp =
+  ## A pedal just started, without the state it sends after a boot
+  ## (`queue_resync`: its own suite, test_live_store, has that): the tests of
+  ## everything else start from a quiet pedal.
+  result = IoApp.init(board, cfg)
+  result.drop_resync()
+
+proc quiet(app: var IoApp) =
+  ## What an upload or a rig loaded would send of its state, not sent.
+  app.resync_at = 0
+  app.drop_resync()
+
 include ./test_dfu   # DFU (M1 self-flash) suites; included so its suites run
 include ./test_sysex # SysEx upload protocol
 include ./test_connect # connecting the editor
@@ -27,6 +39,7 @@ include ./test_pads    # pads (PADS.md)
 include ./test_rig_store # saved rigs (rig_store.nim)
 include ./test_pages     # pages on the pedal (UNIFIED-CONFIG.md, "Pages")
 include ./test_tuner     # the tuner (TUNER.md)
+include ./test_live_store # the state the pedal keeps of each rig (live_store.nim)
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":
@@ -913,7 +926,7 @@ suite "radio settings":
   test "applied at boot and logged":
     var on = default_config()
     on.system.radio_on = true                  # (off by default)
-    var app = IoApp.init(STD10, on)
+    var app = booted(STD10, on)
     check app.hal.radio_on and app.hal.radio_id == 8
     var found = false
     for e in app.engine.log:

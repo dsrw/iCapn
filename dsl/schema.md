@@ -39,7 +39,9 @@ Expressions are pure (side-effect free). Genuine computation is quarantined in t
   "controls": [ /* switches, encoder, expression inputs */ ],
   "on_midi":  [ /* optional: global inbound feedback handlers */ ],
   "snapshots": [ /* optional: user scenes, see §2.8 */ ],
-  "start":    [ /* optional: actions run once at power-on (not on an upload) */ ],
+  "start":    [ /* optional: actions run once at power-on and on a rig loaded on the pedal (not on an upload) */ ],
+  "resync":   [ /* optional: sends only: the rig's state as it stands, sent after the start steps
+                   and after an upload (v1 lowering writes it: each toggle, list, knob) */ ],
   "touched":  [ /* optional: actions run when anything is touched, before what it does */ ],
   "power_changed": [ /* optional: actions run when the pedal goes onto or off power (USB) */ ],
   "timers":   [ /* optional: {"id", "do": [action...]}: steps an `after` without `do` runs */ ],
@@ -91,7 +93,9 @@ The resolution of a device-DB lookup. Keeps *facts* (which CC) out of the logic 
 { "id":"n",    "type":"int",  "min":0, "max":127, "default":64 }
 ```
 Any control may read/write any named state → this is how buttons share state (cross-reference).
-`persist:true` (optional) saves across power-cycle.
+Every state survives a power cycle: the pedal keeps each rig's states and snapshots itself
+(`live_store.nim`, kept on the pedal, never in the rig). `persist` (format 14 and before) is
+ignored.
 
 An enum may have **chosen** steps, `"chosen": {value: [actions]}`: what choosing that value
 does (a v1 list's option: its messages, the toggles it turns on, its own steps), stored once.
@@ -226,7 +230,7 @@ has no `output` since FIRMWARE-CHANGES 42), so their messages go everywhere.
 
 ### 2.8 `snapshots[]` — user scenes (capture live state)
 ```jsonc
-{ "id":"user", "states":["s1_on","s2_on","s3_on","s4_on"], "slots":1, "persist":true }
+{ "id":"user", "states":["s1_on","s2_on","s3_on","s4_on"], "slots":1 }
 ```
 `store` copies the listed states into a slot; `recall` restores them. Recalling a state that a
 binding's `state` mirrors **sends that binding's bypass**, so the device follows. A slot never
@@ -331,7 +335,7 @@ stores hex.
   press; a second press fires `doubletap` instead, never `press`. Switches without `doubletap`
   get `press` immediately.
 - **Timers** fire in deadline order (ties: the one started first). Re-starting a running timer
-  moves its deadline. Timers don't survive a power cycle; snapshots with `persist:true` do.
+  moves its deadline. Timers don't survive a power cycle; states and snapshots do (the pedal keeps them).
 
 ---
 

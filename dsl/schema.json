@@ -78,7 +78,7 @@
         "min": { "type": "integer" },
         "max": { "type": "integer" },
         "default": {},
-        "persist": { "type": "boolean", "default": false }
+        "persist": { "type": "boolean", "default": false, "description": "ignored: the pedal keeps every state" }
       }
     },
 
@@ -90,7 +90,7 @@
         "id": { "type": "string" },
         "states": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 32 },
         "slots": { "type": "integer", "minimum": 1, "maximum": 8, "default": 1 },
-        "persist": { "type": "boolean", "default": false }
+        "persist": { "type": "boolean", "default": false, "description": "ignored: the pedal keeps every state" }
       }
     },
 

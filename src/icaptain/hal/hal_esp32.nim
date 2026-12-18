@@ -413,3 +413,10 @@ proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
 proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] = nil
 proc rigs_erase*(self: var Hal, offset, len: uint32) = discard
 proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) = discard
+
+# --- the kept state (live_store.nim): none here either (ESP32-S3.md) ---------------
+
+proc live_len*(self: Hal): int = 0
+proc live_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] = nil
+proc live_erase*(self: var Hal, offset, len: uint32) = discard
+proc live_program*(self: var Hal, offset: uint32, page: open_array[uint8]) = discard

@@ -112,50 +112,62 @@ proc init*(_: type Runtime, prog: Program): Runtime =
 proc value*(self: Runtime, s: int): int = int(self.values[s])
 proc state_values*(self: Runtime): lent seq[int32] = self.values   ## every memory, by number
 
-# --- replacing a program live ----------------------------------------------------
+# --- replacing a program live, and the state the pedal keeps (`live_store`) -----
 
 type
-  KeptValue = object
-    ty: StateType
-    n: int32
-    option: string               ## an option's name (enums): what's matched
-  KeptMemory = object
-    id: string
-    v: KeptValue
-  KeptSnapshot = object
-    ids: seq[string]             ## the memories it holds, in order
-    slots: int
-    values: seq[KeptValue]       ## slot by slot
-    stored: uint8
+  KeptValue* = object
+    ty*: StateType
+    n*: int32                     ## a bool's or an amount's value
+    option*: uint32               ## an option's name, hashed (`fnv1a`): what's matched (enums)
+  KeptMemory* = object
+    id*: uint32                   ## the memory's id, hashed (`fnv1a`)
+    v*: KeptValue
+  KeptSnapshot* = object
+    ids*: seq[uint32]             ## the memories it holds, in order (ids hashed)
+    slots*: int
+    values*: seq[KeptValue]       ## slot by slot
+    stored*: uint8                ## bit per slot
+  KeptParam* = object
+    channel*, cc*, value*: int    ## a knob's channel word and CC, and its value
   Kept* = object
-    ## What a running program hands the one replacing it (an upload, live).
+    ## What a running program hands the one replacing it (an upload, live),
+    ## and what the pedal keeps of a rig across a restart (`live_store`).
     ## Plain copies: nothing points into the old program, whose flash is
-    ## rewritten before the new one starts.
-    memories: seq[KeptMemory]
-    params: seq[tuple[channel, cc, value: int]]
-    snapshots: seq[KeptSnapshot]
+    ## rewritten before the new one starts. Ids and options are hashed, so a
+    ## memory costs a few bytes whatever its name.
+    memories*: seq[KeptMemory]
+    params*: seq[KeptParam]
+    snapshots*: seq[KeptSnapshot]
+
+proc str_hash(p: Program, idx: int): uint32 = fnv1a(p.str(idx))
 
 proc kept_value(p: Program, s: int, v: int32): KeptValue =
   result = KeptValue(ty: p.state_type(s), n: v)
-  if result.ty == ST_ENUM: result.option = p.str(p.state_names(s) + int(v))
+  if result.ty == ST_ENUM: result.option = p.str_hash(p.state_names(s) + int(v))
 
-proc keep*(self: Runtime): Kept =
+proc keep*(self: Runtime, changed = false): Kept =
   ## Everything a replacement could keep: each memory with its id, each
-  ## knob's value, each snapshot's slots.
+  ## knob's value, each snapshot's slots. `changed`: only what isn't as the
+  ## program starts (a memory or knob off its start value, a snapshot with a
+  ## slot stored): what the pedal keeps of a rig, the rest being the rig's own.
   let p = self.prog
   for s in 0 ..< p.count(H_STATES):
-    result.memories.add KeptMemory(id: p.str(p.state_id(s)), v: kept_value(p, s, self.values[s]))
+    if changed and self.values[s] == int32(p.state_default(s)): continue
+    result.memories.add KeptMemory(id: p.str_hash(p.state_id(s)), v: kept_value(p, s, self.values[s]))
   for i in 0 ..< self.params.len:
-    result.params.add (p.param_channel(i), p.param_cc(i), int(self.params[i]))
+    if changed and int(self.params[i]) == p.param_default(i): continue
+    result.params.add KeptParam(channel: p.param_channel(i), cc: p.param_cc(i), value: int(self.params[i]))
   var base = 0
   for sn in 0 ..< p.count(H_SNAPSHOTS):
     let n = p.snap_count(sn)
-    var k = KeptSnapshot(slots: p.snap_slots(sn), stored: self.snap_stored[sn])
-    for j in 0 ..< n: k.ids.add p.str(p.state_id(p.w(p.snap_states(sn) + j)))
-    for x in 0 ..< n * k.slots:
-      k.values.add kept_value(p, p.w(p.snap_states(sn) + x mod n), self.snap_values[base + x])
-    base += n * k.slots
-    result.snapshots.add k
+    let slots = p.snap_slots(sn)
+    if not changed or self.snap_stored[sn] != 0:
+      var k = KeptSnapshot(slots: slots, stored: self.snap_stored[sn])
+      for j in 0 ..< n: k.ids.add p.str_hash(p.state_id(p.w(p.snap_states(sn) + j)))
+      for x in 0 ..< n * slots:
+        k.values.add kept_value(p, p.w(p.snap_states(sn) + x mod n), self.snap_values[base + x])
+      result.snapshots.add k
+    base += n * slots
 
 proc carried(p: Program, s: int, v: KeptValue): tuple[ok: bool, n: int] =
   ## A kept value as state s's: the same type, an amount clamped to its
@@ -166,7 +178,7 @@ proc carried(p: Program, s: int, v: KeptValue): tuple[ok: bool, n: int] =
   of ST_INT: (true, int(v.n).clamp(p.state_min(s), p.state_max(s)))
   of ST_ENUM:
     for k in 0 .. p.state_max(s):
-      if p.str(p.state_names(s) + k) == v.option: return (true, k)
+      if p.str_hash(p.state_names(s) + k) == v.option: return (true, k)
     (false, 0)
 
 proc restore*(self: var Runtime, kept: Kept) =
@@ -176,26 +188,26 @@ proc restore*(self: var Runtime, kept: Kept) =
   ## start value. Nothing is sent: the gear is already where it was.
   let p = self.prog
   for s in 0 ..< p.count(H_STATES):
-    let id = p.str(p.state_id(s))
+    let id = p.str_hash(p.state_id(s))
     for m in kept.memories:
       if m.id == id:
         let (ok, v) = carried(p, s, m.v)
         if ok: self.values[s] = int32(v)
         break
   for i in 0 ..< self.params.len:
-    for (ch, cc, v) in kept.params:
-      if ch == p.param_channel(i) and cc == p.param_cc(i):
-        self.params[i] = int16(v.clamp(p.param_min(i), p.param_max(i)))
+    for k in kept.params:
+      if k.channel == p.param_channel(i) and k.cc == p.param_cc(i):
+        self.params[i] = int16(k.value.clamp(p.param_min(i), p.param_max(i)))
         break
   var used = new_seq[bool](kept.snapshots.len)
   var base = 0
   for sn in 0 ..< p.count(H_SNAPSHOTS):
     let n = p.snap_count(sn)
     let slots = p.snap_slots(sn)
-    var ids: seq[string]
-    for j in 0 ..< n: ids.add p.str(p.state_id(p.w(p.snap_states(sn) + j)))
+    var ids: seq[uint32]
+    for j in 0 ..< n: ids.add p.str_hash(p.state_id(p.w(p.snap_states(sn) + j)))
     for k, ks in kept.snapshots:
-      if used[k] or ks.slots != slots or ks.ids != ids: continue
+      if used[k] or ks.slots != slots or ks.ids != ids or ks.values.len != n * slots: continue
       var vals = new_seq[int32](n * slots)
       var ok = true
       for x in 0 ..< vals.len:
@@ -211,6 +223,18 @@ proc restore*(self: var Runtime, kept: Kept) =
       break
     base += n * slots
   self.dirty = true
+
+proc live_hash*(self: Runtime, h: var uint32) =
+  ## Hash the state the pedal keeps (memories, knobs, snapshots) into `h`:
+  ## what tells core0 it changed (`io_core`, the state's save).
+  template add(x: untyped) =
+    let v = cast[uint32](int32(x))
+    let b = [char(v and 0xFF), char((v shr 8) and 0xFF), char((v shr 16) and 0xFF), char(v shr 24)]
+    h.fnv_add(b)
+  for v in self.values: add(v)
+  for v in self.params: add(v)
+  for v in self.snap_values: add(v)
+  for v in self.snap_stored: add(v)
 
 # --- the stack -----------------------------------------------------------------
 
@@ -528,6 +552,21 @@ proc power_on*(self: var Runtime) =
   ## The document's `start` steps: once, when the pedal starts (not when a
   ## program arrives over SysEx: that keeps the rig as it is).
   self.handler(self.prog.hdr(H_START))
+
+proc resync*(self: var Runtime) =
+  ## Send the rig's state as it stands, changing none of it (after a boot or
+  ## a rig loaded: the gear ends up where the pedal shows): each knob's value
+  ## (once per channel and CC), then the program's resync steps, each toggle's
+  ## message, each list's option's, each knob's value it knows (`v1`: they
+  ## come after, so a knob's own value is the one the gear's left at).
+  let p = self.prog
+  var seen: seq[(int, int)]
+  for i in 0 ..< self.params.len:
+    let k = (p.param_word(i), p.param_cc(i))
+    if k in seen: continue
+    seen.add k
+    self.emit(MK_CC, p.param_word(i), p.param_cc(i), int(self.params[i]))
+  self.handler(p.hdr(H_RESYNC))
 
 # --- events --------------------------------------------------------------------
 

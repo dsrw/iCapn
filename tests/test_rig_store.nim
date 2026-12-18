@@ -11,7 +11,7 @@ proc fresh_app(): IoApp =
   discard app_rules_reset()
   var h = Hal.init(STD10)
   h.flash_save("")                       # (the host HAL's config "flash" is a global too)
-  IoApp.init(STD10, clovis_comet())
+  booted(STD10, clovis_comet())
 
 proc named_rig(app: var IoApp, name: string, cc = 7) =
   ## The rig on the pedal becomes another (as the menus would make it).
@@ -103,7 +103,7 @@ suite "saved rigs: the store (rig_store.nim)":
     check app.save_rig() == RN_SAVED                   # replaced: a free slot, the old one deleted
     check app.names == @["Acoustic", "Band", "band"] and app.saved.len == 3
     check app.slot_of("Band") != was and app.all_whole
-    check IoApp.init(STD10, clovis_comet()).names == app.names   # (as flash has them, after a restart)
+    check booted(STD10, clovis_comet()).names == app.names   # (as flash has them, after a restart)
 
   test "full: a new name has no room; one of a saved name goes over it in place":
     var app = fresh_app()
@@ -126,7 +126,7 @@ suite "saved rigs: the store (rig_store.nim)":
     check app.delete_rig(app.slot_of("B"))
     check app.names == @["A", "C"] and app.all_whole
     check not app.delete_rig(app.slot_of("B"))         # (not there)
-    check IoApp.init(STD10, clovis_comet()).names == @["A", "C"]
+    check booted(STD10, clovis_comet()).names == @["A", "C"]
 
   test "a power cut at any point of a save leaves the old rig or the new, whole":
     var app = fresh_app()
@@ -152,7 +152,7 @@ suite "saved rigs: the store (rig_store.nim)":
       sim_rigs_ops_left = cut
       discard app.save_rig()                           # (cut part way)
       sim_rigs_power_on()
-      var after = IoApp.init(STD10, clovis_comet())
+      var after = booted(STD10, clovis_comet())
       check after.all_whole                            # nothing half there is listed
       check after.names == @["Keep", "Live"]
       var live: SavedRig
@@ -178,7 +178,7 @@ suite "saved rigs: the store (rig_store.nim)":
       sim_rigs_ops_left = cut
       discard app.save_rig()
       sim_rigs_power_on()
-      let after = IoApp.init(STD10, clovis_comet())
+      let after = booted(STD10, clovis_comet())
       check after.all_whole and after.saved.len in RIG_SLOTS - 1 .. RIG_SLOTS
       for k in 0 ..< RIG_SLOTS:
         if k != 3: check after.slot_of("Rig " & $k) >= 0
@@ -189,7 +189,7 @@ suite "saved rigs: the store (rig_store.nim)":
     check app.save_rig() == RN_SAVED
     let slot = app.slot_of("Torn")
     sim_rigs[slot * int(RIG_SLOT_LEN) + 33] = 0x00     # a byte of its header (its name) gone
-    check IoApp.init(STD10, clovis_comet()).saved.len == 0
+    check booted(STD10, clovis_comet()).saved.len == 0
     app = fresh_app()
     app.named_rig("Damaged")
     check app.save_rig() == RN_SAVED

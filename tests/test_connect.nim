@@ -165,7 +165,7 @@ suite "connecting the editor (core0)":
     discard app_rules_reset()
     var h = Hal.init(STD10)
     h.flash_clear()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
 
   test "who's there: INFO and the board":
     let f = app.send(encode(Frame(cmd: CMD_HELLO, seq: 3))).reply_of
@@ -424,7 +424,7 @@ suite "connecting the editor (core0)":
     # it's kept in flash
     app.later(3000)
     discard app.tick()
-    var app2 = IoApp.init(STD10, default_config())
+    var app2 = booted(STD10, default_config())
     check app2.engine.config.system.rig_edited and app2.engine.config.system.rig_id == "rig-1"
     check app2.rig_fp == app.rig_fp
 
@@ -440,14 +440,14 @@ suite "the rig's fingerprint: the editor's and the pedal's agree":
     discard app_rules_reset()
     var h = Hal.init(STD10)
     h.flash_clear()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var r: seq[Frame]
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       r.add app.send(fr)
     for f in r: check f.cmd == CMD_ACK
     check app.rules_on
     check app.rig_fp == editor_fp and app.engine.config.system.rig_id == "rig-demo"
-    var app2 = IoApp.init(STD10, default_config())             # after a restart
+    var app2 = booted(STD10, default_config())             # after a restart
     check rig_fingerprint(app2.engine.config) == editor_fp
     # read back into a document, it's the same rig
     let parts = blob_parts(config_blob(app2.engine.config))
@@ -481,7 +481,7 @@ suite "an editor's screen on the pedal (core1)":
     discard app_rules_reset()
     var h = Hal.init(STD10)
     h.flash_clear()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var ui = UiApp.init(STD10, app.engine.config)
     block:                       # what earlier tests left between the cores
       var ev: InputEvent
@@ -688,7 +688,7 @@ suite "editing knobs on the pedal (core0)":
     discard app_rules_reset()
     var h = Hal.init(STD10)
     h.flash_clear()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let doc = sj("""{"icapn": 1,
       "gear": {"dly": {"name": "Delay", "channel": 2, "toggles": [{"id": "on", "cc": 20}],
                        "knobs": [{"id": "mix", "name": "Mix", "cc": 30}, {"id": "time", "name": "Time", "cc": 31}]},
@@ -705,6 +705,7 @@ suite "editing knobs on the pedal (core0)":
     let up = default_upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
+    app.quiet()
     discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     discard app.pass()
     discard app.midi_of()
@@ -820,7 +821,7 @@ suite "a rig's steps: the pedal's power, battery and brightness (FIRMWARE-CHANGE
   discard app_rules_reset()
   var h = Hal.init(STD10)
   h.flash_clear()
-  var app = IoApp.init(STD10, default_config())
+  var app = booted(STD10, default_config())
   let doc = sj("""{"icapn": 1, "name": "Sleep",
     "gear": {"drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 21}]},
              "pedal": {"knobs": [{"id": "asleep", "name": "Asleep", "min": -1, "max": 100, "start": -1}]}},

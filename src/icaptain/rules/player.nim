@@ -76,13 +76,16 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
   result.blinks = new_seq[bool](switches)
   result.labels = new_seq[string](switches)
 
-proc keep*(self: Player): Kept = self.rt.keep
+proc keep*(self: Player, changed = false): Kept = self.rt.keep(changed)
   ## What a program replacing this one live keeps (`Runtime.restore`).
 
 proc restore*(self: var Player, kept: Kept) = self.rt.restore(kept)
 
 proc power_on*(self: var Player) = self.rt.power_on
   ## The program's start steps, once at power-on (`take_midi` has what they sent).
+
+proc resync*(self: var Player) = self.rt.resync
+  ## The rig's state as it stands, sent (`take_midi` has it): after a boot or a rig loaded.
 
 proc exp_positions*(self: Player): seq[int] = self.exp_last
   ## Where each jack was last: a program replacing this one starts from

@@ -256,7 +256,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "a program runs only with the config it belongs to":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     check not app.rules_on
     let (prog, cfg) = demo_upload()
     app.send_all(host_frames(TARGET_RULES, prog))
@@ -288,7 +288,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "a program with someone else's source doesn't run":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var (prog, cfg) = demo_upload()
     stamp(prog, "\0{}")                      # points at a different source
     app.send_all(host_frames(TARGET_RULES, prog))
@@ -302,7 +302,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "a switch made standard on the pedal leaves the program; the rest keep running":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let (prog, cfg) = demo_upload()
     app.send_all(host_frames(TARGET_RULES, prog))
     app.send_all(host_frames(TARGET_CONFIG, cfg))
@@ -329,7 +329,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "the pedal knows who uses whom, follows its default channel, and says when it can't run":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     # A program reading standard switches (the firmware's bridge). v1
     # documents don't make one (a standard switch's gear is its own), so the
     # upload is put together by hand from the engine's v0.2 fixture.
@@ -391,7 +391,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "a program that fails verification is refused; the old one stays":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let (prog, cfg) = demo_upload()
     app.send_all(host_frames(TARGET_RULES, prog))
     app.send_all(host_frames(TARGET_CONFIG, cfg))
@@ -406,7 +406,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "a config upload is checked, stored and applied; REBOOT restarts":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var cfg = default_config()
     cfg.system.name = "Uploaded"
     cfg.system.brightness = 42              # the pedal's own: it keeps its own
@@ -424,7 +424,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "a config uploaded again applies live: switches that send the same keep their state":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var cfg = default_config()
     for i in 0 .. 2:
       cfg.switches[i].send_mode = SEND_TOGGLE
@@ -454,7 +454,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "a program uploaded again applies live and keeps its memories":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let (prog, cfg) = demo_upload()
     app.send_all(host_frames(TARGET_RULES, prog))
     app.send_all(host_frames(TARGET_CONFIG, cfg))
@@ -485,7 +485,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "someone in the menus: a rig upload waits (SE_BUSY), and goes once they're done":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var cfg = default_config()
     cfg.system.name = "Busy"
     let frames = host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes)
@@ -518,7 +518,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "the rig it has, sent again: nothing changes but which version it's synced to":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var cfg = default_config()
     cfg.system.name = "Same"
     app.send_all(host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes))
@@ -538,7 +538,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "an upload's config and program: no \"connect the editor\" while the other's on its way":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let (prog, cfg) = demo_upload()
     var st: Status
     app.send_all(host_frames(TARGET_CONFIG, cfg))      # the config first (the editor's order)
@@ -589,7 +589,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "at rest: the page and the group the rig is in; a page change and a knob show a moment":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let (prog, cfg) = status_upload()
     app.send_all(host_frames(TARGET_RULES, prog))
     app.send_all(host_frames(TARGET_CONFIG, cfg))
@@ -619,7 +619,7 @@ suite "sysex uploads on core0 (host HAL)":
   test "PAGE: the editor's page tab takes the pedal to a page (protocol 8)":
     discard app_rules_reset()
     Hal.init(STD10).flash_clear()                  # (no rig with pages from the test before)
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let page_frame = proc (k: int): seq[uint8] =
       var b: seq[uint8]
       b.put_num(uint32(k), 2)
@@ -648,7 +648,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "DO: the editor's Play applies a group and flips gear, as a step would (protocol 9)":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     let do_frame = proc (what: uint8, id: string, sq = -1): seq[uint8] =
       var b = @[what]
       for ch in id: b.add uint8(ord(ch))

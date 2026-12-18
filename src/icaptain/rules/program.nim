@@ -9,7 +9,7 @@
 ## Layout (word offsets; every `off_*` is a word offset from the start):
 ##
 ##   header      HEADER_WORDS words, see `H_*`
-##   states      STATE_WORDS each:   type, min, max, default, persist,
+##   states      STATE_WORDS each:   type, min, max, default,
 ##                                  first enum name (string index), mirror binding,
 ##                                  id (string index: what a new program's memory
 ##                                  is matched by when it replaces this one live)
@@ -25,7 +25,7 @@
 ##                                  group (-1: none), its value in the group
 ##                                  -> picks: (group, value) word pairs
 ##                                  -> effects: (binding, on) word pairs
-##   snapshots   SNAPSHOT_WORDS each: states offset, count, slots, persist
+##   snapshots   SNAPSHOT_WORDS each: states offset, count, slots
 ##   controls    CONTROL_WORDS each: kind, index, 4 handler offsets,
 ##                                  color, label, blink expr offsets,
 ##                                  first param, param count,
@@ -63,7 +63,9 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 14          ## 14: a param's short name, switch and colour, a control's arrows (editing knobs)
+  FORMAT_VERSION* = 15          ## 15: no `persist` bits (the pedal keeps every state: `live_store`),
+                                ## the resync steps (`H_RESYNC`)
+                                ## 14: a param's short name, switch and colour, a control's arrows (editing knobs)
                                 ## 13: a colour below -1 is a pad's, `pad.pad_code` (PADS.md), drawn
                                 ## in time by the pedal
                                 ## 12: a list's "chosen" steps, stored once (the state's chosen
@@ -71,12 +73,12 @@ const
                                 ## 11: the groups' own steps (`H_APPLIES`)
                                 ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
                                 ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
-  HEADER_WORDS* = 35
-  STATE_WORDS* = 8
+  HEADER_WORDS* = 36
+  STATE_WORDS* = 7
   BINDING_WORDS* = 10
   GROUP_WORDS* = 3
   SCENE_WORDS* = 6
-  SNAPSHOT_WORDS* = 4
+  SNAPSHOT_WORDS* = 3
   CONTROL_WORDS* = 15
   INBOUND_WORDS* = 5
   PARAM_WORDS* = 11
@@ -127,6 +129,9 @@ const
                            ## encoder turned or pushed, a pedal moved); -1: none
   H_POWER* = 33            ## code run when the pedal goes onto or off power (USB); -1: none
   H_APPLIES* = 34          ## the applies block (each group's steps, by its id); 0: none
+  H_RESYNC* = 35           ## code that sends the rig's state as it stands (each toggle's
+                           ## message, each list's option's, each knob's value), without
+                           ## changing it: after a boot or a rig loaded (`Runtime.resync`); -1: none
 
 type
   StateType* = enum ST_BOOL, ST_INT, ST_ENUM
@@ -267,10 +272,9 @@ proc state_type*(p: Program, s: int): StateType = StateType(p.rec(H_STATES_OFF, 
 proc state_min*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 1)
 proc state_max*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 2)
 proc state_default*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 3)
-proc state_persist*(p: Program, s: int): bool = p.rec(H_STATES_OFF, STATE_WORDS, s, 4) != 0
-proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 5)
-proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 6)
-proc state_id*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 7)
+proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 4)
+proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 5)
+proc state_id*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 6)
 proc chosen_count*(p: Program): int =
   let o = p.hdr(H_CHOSEN)
   if o <= 0: 0 else: p.w(o)
@@ -323,7 +327,6 @@ proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, s
 proc snap_states*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 0)
 proc snap_count*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 1)
 proc snap_slots*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 2)
-proc snap_persist*(p: Program, sn: int): bool = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 3) != 0
 
 proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 0))
 proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 1)
@@ -550,6 +553,7 @@ proc verify*(p: Program): string =
   if not entry_ok(p.hdr(H_START)): return "start offset"
   if not entry_ok(p.hdr(H_TOUCHED)): return "touched offset"
   if not entry_ok(p.hdr(H_POWER)): return "power offset"
+  if not entry_ok(p.hdr(H_RESYNC)): return "resync offset"
   for g in 0 ..< ng:
     let s = p.group_state(g)
     if s < 0 or s >= ns: return "group state"

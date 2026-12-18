@@ -1,0 +1,436 @@
+## The state the pedal keeps of each rig across a restart (live_store.nim,
+## FIRMWARE-CHANGES 73): saved a while after it changes, put back at boot, the
+## whole of it sent once after the start steps; a power cut at any flash
+## operation; the log moving to its other half; each rig its own; none of it
+## in a rig read back. Included by test_all.nim (after test_connect,
+## test_sysex and test_rig_store, whose helpers it uses).
+
+import ../src/icaptain/live_store
+from ../src/icaptain/rules/runtime import Kept, KeptMemory, KeptValue, keep, restore, state_values
+from ../src/icaptain/rules/program import H_STATES, H_PARAMS, count, state_id, str, fnv1a
+
+const LIVE_DOC = """{"icapn": 1, "name": "Kept",
+  "gear": {"amp": {"name": "Amp", "channel": 1,
+                   "toggles": [{"id": "boost", "cc": 20}],
+                   "lists": [{"id": "chan", "send": {"cc": 30},
+                              "options": [{"id": "clean", "value": 0}, {"id": "crunch", "value": 64},
+                                          {"id": "lead", "value": 127}]}],
+                   "knobs": [{"id": "gain", "name": "Gain", "cc": 40}]}},
+  "start": [{"op": "send", "channel": 5, "midi": [{"pc": 3}]}],
+  "controls": [
+    {"kind": "switch", "index": 1, "label": "BST", "on": {"press": [{"op": "toggle", "gear": "amp", "part": "boost"}],
+                                                       "hold": [{"op": "pick", "gear": "amp", "part": "chan", "option": "lead"}]},
+     "light": {"when": {"on": "amp", "part": "boost"}, "colour": 1}},
+    {"kind": "switch", "index": 2, "label": "CH", "on": {"press": [{"op": "next", "gear": "amp", "part": "chan"}]}},
+    {"kind": "switch", "index": 3, "label": "GAIN", "edit_knobs": [{"gear": "amp", "part": "gain"}]}]}"""
+
+proc live_rig(name = "Kept", toggle_sw = 4): tuple[config: string, program: seq[uint8]] =
+  ## The rig above, its switch 5 a standard toggle (CC 5), named `name`.
+  var doc = sj(LIVE_DOC)
+  std_json.`[]=`(doc, "name", std_json.`%`(name))
+  let up = default_upload(doc)
+  var c = default_config()
+  do_assert load_config_blob(up.config, c)
+  c.switches[toggle_sw].send_mode = SEND_TOGGLE
+  c.system.encoder_use = EU_MIDI                        # (the encoder sends its CC)
+  (config_blob(c), up.program)
+
+proc live_reset() =
+  ## A blank pedal: no config, no program, no saved rigs, no kept state.
+  sim_live_on = true
+  sim_live_reset()
+  sim_rigs_reset()
+  sim_build_id = SIM_BUILD_ID
+  discard app_rules_reset()
+  var h = Hal.init(STD10)
+  h.flash_save("")
+
+proc flashed(rig = live_rig()) =
+  ## The rig in flash, as an upload would have left it.
+  var h = Hal.init(STD10)
+  h.flash_save(rig.config)
+  discard h.rules_save(rig.program)
+
+proc boot(): IoApp = IoApp.init(STD10, default_config())
+
+proc drained(app: var IoApp, step = 1): seq[seq[uint8]] =
+  ## Passes until the state's all sent (and a few more): the MIDI that went out.
+  for k in 0 ..< 400:
+    result.add app.midi_of()
+    discard app.pass(step)
+    if app.resync_left == 0 and app.resync_at == 0 and k > 3: break
+  for k in 0 ..< 3:
+    discard app.pass(step)
+  result.add app.midi_of()
+
+proc settle(app: var IoApp) =
+  ## Long enough for a change to be seen (a quarter second) and saved (5 s after).
+  discard app.pass(300)
+  discard app.pass(5200)
+
+proc tap(app: var IoApp, i: int) =
+  app.hal.sw_down[i] = true; discard app.pass()
+  app.hal.sw_down[i] = false; discard app.pass()
+
+proc mem(app: IoApp, id: string): int =
+  let p = app.rules.rt.prog
+  for s in 0 ..< p.count(H_STATES):
+    if p.str(p.state_id(s)) == id: return int(app.rules.rt.state_values[s])
+  -100
+
+proc gain(app: IoApp): int = app.rules.rt.keep().params[0].value
+
+proc play(app: var IoApp) =
+  ## Switch 5 on, the encoder up 3, boost on, the channel on to crunch, the
+  ## gain up 5 (holding switch 3, then its up arrow).
+  app.tap(4)
+  app.hal.enc_delta = 3
+  discard app.pass()
+  app.tap(0)
+  app.tap(1)
+  app.hal.sw_down[2] = true
+  discard app.pass()
+  discard app.pass(int(app.rules.rt.prog.hdr(H_HOLD_MS)) + 50)
+  app.hal.sw_down[2] = false
+  discard app.pass()
+  check app.rules.knob_editing
+  for k in 0 ..< 5: app.tap(9)
+  app.tap(2)                                            # done editing
+  check not app.rules.knob_editing
+
+proc played_state_ok(app: IoApp) =
+  check app.mem("amp.boost") == 1 and app.mem("amp.chan") == 1
+  check app.gain == 64 + 5
+  check app.engine.sw[4].is_on and app.engine.enc_value == 64 + 3
+
+suite "the kept state: saved, and back at boot (live_store.nim)":
+  test "saved 5 s after the last change, not before; a restart puts it all back":
+    live_reset()
+    flashed()
+    var app = boot()
+    discard app.drained()
+    check app.rules_on and app.gain == 64 and app.mem("amp.boost") == 0
+    app.play()
+    app.played_state_ok()
+    discard app.pass(3000)
+    check app.live.saves == 0                         # still settling
+    discard app.pass(2500)
+    discard app.pass(300)
+    check app.live.saves == 1                         # one write for all of it
+    discard app.pass(10_000)
+    check app.live.saves == 1                         # nothing changed since
+    var again = boot()
+    again.played_state_ok()
+    check again.live.saves == 0                       # (booting writes nothing)
+
+  test "at boot: nothing for the restore; the start steps, then the whole state once, paced":
+    live_reset()
+    flashed()
+    var app = boot()
+    discard app.drained()
+    app.play()
+    app.settle()
+    discard app.midi_of()
+    var b = boot()
+    check b.resync_left > 0
+    var times: seq[int]
+    var sent: seq[seq[uint8]]
+    for k in 0 ..< 400:
+      let m = b.midi_of()
+      for x in m:
+        sent.add x
+        times.add k
+      discard b.pass(1)
+      if b.resync_left == 0 and k > 3: break
+    for x in b.midi_of(): sent.add x                    # (the last one)
+    for k in 0 ..< 5: discard b.pass(1)
+    check b.midi_of().len == 0                          # once, and nothing after
+    # The start step's program change first, then the state.
+    check sent[0] == @[0xC4'u8, 3]
+    let state = sent[1 .. ^1]
+    check @[0xB0'u8, 20, 127] in state                  # the boost, on
+    check @[0xB0'u8, 30, 64] in state                   # the channel's option, crunch
+    check @[0xB0'u8, 40, 69] in state                   # the gain, as it was left
+    check @[0xB0'u8, 5, 127] in state                   # switch 5, on
+    check @[0xB0'u8, 43, 67] in state                   # the encoder's value
+    for k in 0 ..< state.len:
+      check state.count(state[k]) == 1
+    for k in 2 ..< times.len:                           # a few ms apart (1 ms passes here)
+      check times[k] - times[k - 1] >= 3
+    # Every standard toggle and nothing that isn't state: switch 5's is the only
+    # one, the rest momentary.
+    var ccs: seq[int]
+    for x in state:
+      if x[0] == 0xB0'u8: ccs.add int(x[1])
+    check ccs.len == state.len and 1 notin ccs and 6 notin ccs
+
+  test "a rig with nothing kept starts as it is, and still sends its state":
+    live_reset()
+    flashed()
+    var app = boot()
+    let got = app.drained()
+    check got[0] == @[0xC4'u8, 3]
+    check @[0xB0'u8, 20, 0] in got and @[0xB0'u8, 30, 0] in got and @[0xB0'u8, 40, 64] in got
+    check @[0xB0'u8, 5, 0] in got and @[0xB0'u8, 43, 64] in got
+
+  test "a start step changing a memory wins over what was kept, and what's sent is where it ended":
+    live_reset()
+    var doc = sj(LIVE_DOC)
+    std_json.`[]=`(doc, "start", sj("""[{"op": "pick", "gear": "amp", "part": "chan", "option": "lead"}]"""))
+    let up = default_upload(doc)
+    flashed((up.config, up.program))
+    var app = boot()
+    discard app.drained()
+    app.tap(1)                                           # lead -> clean
+    check app.mem("amp.chan") == 0
+    app.settle()
+    var b = boot()
+    check b.mem("amp.chan") == 2                        # the start step chose lead again
+    let got = b.drained()
+    check got.count(@[0xB0'u8, 30, 127]) == 2           # its own message, then the state's
+
+  test "a power cut at any flash operation of a save: the old state or the new, and a boot":
+    live_reset()
+    flashed()
+    var app = boot()
+    discard app.drained()
+    app.tap(0)                                          # boost on: saved
+    app.settle()
+    check app.live.saves == 1
+    sim_live_ops = 0
+    app.tap(0)                                          # off: saved
+    app.settle()
+    let ops = sim_live_ops
+    check ops >= 1
+    let good = sim_live
+    for cut in 0 ..< ops:
+      live_reset()
+      flashed()
+      var a = boot()
+      discard a.drained()
+      a.tap(0)
+      a.settle()
+      sim_live_ops_left = cut
+      a.tap(0)
+      a.settle()
+      sim_live_power_on()
+      var b = boot()
+      check b.rules_on and b.mem("amp.boost") == 1      # the old (the new one never finished)
+    discard good
+
+  test "the log fills its half, moves to the other (erasing it), and carries on; a cut there too":
+    live_reset()
+    flashed()
+    var app = boot()
+    discard app.drained()
+    var moved = -1
+    var erased = 0
+    for k in 0 ..< 400:
+      let h0 = app.live.half
+      app.tap(0)
+      app.settle()
+      check app.live.half >= 0 and not app.live.failed
+      if h0 >= 0 and app.live.half != h0:
+        moved = k
+        for b in sim_live[(1 - app.live.half) * 0x2000 ..< (2 - app.live.half) * 0x2000]:   # (the old half, whole)
+          if b != 0xFF: inc erased
+        break
+    check moved > 10 and erased > 0                     # many saves to a half; the old one kept till next time
+    let on = app.mem("amp.boost")
+    check boot().mem("amp.boost") == on
+    for k in 0 ..< 5:
+      app.tap(0)
+      app.settle()
+    check boot().mem("amp.boost") == app.mem("amp.boost")
+    # A cut at each operation of a save that moves the log: the old state or the new.
+    live_reset()
+    flashed()
+    app = boot()
+    discard app.drained()
+    var found = false
+    for k in 0 ..< 400:
+      let before = sim_live
+      let h0 = app.live.half
+      let was = app.mem("amp.boost")
+      sim_live_ops = 0
+      app.tap(0)
+      app.settle()
+      if h0 >= 0 and app.live.half != h0:               # this one moved it
+        found = true
+        let ops = sim_live_ops
+        check ops >= 4                                  # two erases, the record, the seal
+        let body = encode(LiveState(engine: app.engine.live, kept: app.rules.rt.keep(changed = true)))
+        for cut in 0 ..< ops + 1:
+          sim_live = before
+          sim_live_ops_left = cut
+          var s = scan_live(app.hal)
+          discard s.put(app.hal, app.rig_fp, KIND_STATE, body, [app.rig_fp])
+          sim_live_power_on()
+          let b = boot()
+          check b.live.half >= 0
+          if cut < ops: check b.mem("amp.boost") in [was, 1 - was]
+          else: check b.mem("amp.boost") == 1 - was
+        break
+    check found
+  test "another rig's state is never put back on this one; what's kept goes by id":
+    live_reset()
+    flashed(live_rig("A"))
+    var a = boot()
+    discard a.drained()
+    a.play()
+    a.settle()
+    check a.live.saves == 1
+    flashed(live_rig("B"))                               # another rig, by hand
+    var b = boot()
+    check b.gain == 64 and b.mem("amp.boost") == 0 and not b.engine.sw[4].is_on
+    # A's record onto B's program: what matches by id (all of it here) comes back.
+    var st: LiveState
+    let k = b.live.entry(a.rig_fp)
+    check k >= 0 and decode(b.live.body(b.hal, k), st)
+    b.rules.rt.restore(st.kept)
+    check b.gain == 69 and b.mem("amp.boost") == 1
+    # ...and an id it doesn't have, or a type that isn't the memory's, is left.
+    var odd = Kept(memories: @[KeptMemory(id: fnv1a("amp.nothing"), v: KeptValue(ty: ST_INT, n: 5)),
+                               KeptMemory(id: fnv1a("amp.chan"), v: KeptValue(ty: ST_BOOL, n: 1))])
+    b.rules.rt.restore(odd)
+    check b.mem("amp.chan") == 1                        # (crunch, from A's)
+
+  test "a firmware updated (another build): every rig starts as it is":
+    live_reset()
+    flashed()
+    var app = boot()
+    discard app.drained()
+    app.tap(0)
+    app.settle()
+    check boot().mem("amp.boost") == 1
+    sim_build_id = SIM_BUILD_ID + 1
+    var b = boot()
+    check b.mem("amp.boost") == 0 and b.live.half < 0
+    b.tap(0); b.tap(0); b.tap(0)
+    b.settle()
+    check boot().mem("amp.boost") == 1                  # kept from here on
+    sim_build_id = SIM_BUILD_ID
+
+suite "the kept state: each rig its own":
+  test "Save rig, Load rig: each rig comes back as it was left, then sends it":
+    live_reset()
+    flashed(live_rig("A"))
+    var app = boot()
+    discard app.drained()
+    app.play()
+    check app.save_rig() == RN_SAVED
+    let a_slot = app.slot_of("A")
+    let a_fp = app.rig_fp
+    # Rig B: in by hand as a saved rig, loaded; nothing kept of it: as it starts.
+    let rb = live_rig("B")
+    var cb = default_config()
+    do_assert load_config_blob(rb.config, cb)
+    check app.send_all(rig_frames(bundle_of(cb, rb.program)))[^1].cmd == CMD_ACK
+    discard app.midi_of()
+    check app.load_rig(app.slot_of("B")) == RN_LOADED
+    check app.rig_fp != a_fp
+    check app.gain == 64 and app.mem("amp.boost") == 0 and not app.engine.sw[4].is_on
+    var got = app.drained()
+    check got[0] == @[0xC4'u8, 3]                       # its start steps, then its state
+    check @[0xB0'u8, 40, 64] in got and @[0xB0'u8, 20, 0] in got
+    app.tap(1); app.tap(1)                              # B: lead
+    check app.mem("amp.chan") == 2
+    # A again: as it was left (kept as it was loaded away from), and sent.
+    check app.load_rig(a_slot) == RN_LOADED
+    app.played_state_ok()
+    got = app.drained()
+    check @[0xB0'u8, 40, 69] in got and @[0xB0'u8, 20, 127] in got and @[0xB0'u8, 5, 127] in got
+    # B again: lead, though nothing saved it but loading A over it.
+    check app.load_rig(app.slot_of("B")) == RN_LOADED
+    check app.mem("amp.chan") == 2 and app.gain == 64
+    # And through a restart: B's what's playing.
+    app.settle()
+    check boot().mem("amp.chan") == 2
+
+  test "deleting a saved rig drops its state; saved again, it starts as it is":
+    live_reset()
+    flashed(live_rig("A"))
+    var app = boot()
+    discard app.drained()
+    app.play()
+    check app.save_rig() == RN_SAVED
+    let a_fp = app.rig_fp
+    let ra = live_rig("A")
+    # Another rig playing (New rig: the factory one), then A deleted.
+    app.named_rig("Other", 9)
+    app.settle()
+    check app.live.entry(a_fp) >= 0
+    check app.delete_rig(app.slot_of("A"))
+    check app.live.entry(a_fp) < 0
+    var ca = default_config()
+    do_assert load_config_blob(ra.config, ca)
+    check app.send_all(rig_frames(bundle_of(ca, ra.program)))[^1].cmd == CMD_ACK
+    check app.load_rig(app.slot_of("A")) == RN_LOADED
+    check app.gain == 64 and app.mem("amp.boost") == 0
+
+  test "a rig read back (SysEx READ, the editor's Load) has no trace of the state":
+    live_reset()
+    flashed(live_rig("A"))
+    var app = boot()
+    discard app.drained()
+    let before_cfg = app.read_all(TARGET_CONFIG).bytes
+    let before_prog = app.read_all(TARGET_RULES).bytes
+    app.play()
+    app.settle()
+    check app.live.saves >= 1
+    check app.read_all(TARGET_CONFIG).bytes == before_cfg    # the config, as it was
+    check app.read_all(TARGET_RULES).bytes == before_prog    # the program, as it was
+    check app.save_rig() == RN_SAVED
+    let got = app.read_all(TARGET_SAVED_FIRST + uint8(app.slot_of("A"))).bytes
+    var c = default_config()
+    do_assert load_config_blob(live_rig("A").config, c)
+    var want = rig_part(c)
+    want.system.keep_sync_fields(app.engine.config.system)
+    check got == bundle_of(want, before_prog)              # exactly the rig
+    for k in 0 .. got.len - 4:
+      check not (got[k] == uint8('I') and got[k + 1] == uint8('C') and got[k + 2] == uint8('S') and
+                 got[k + 3] == uint8('1'))
+
+  test "the editor's upload keeps what fits by id, and sends the state once it's all in":
+    live_reset()
+    flashed()
+    var app = boot()
+    discard app.drained()
+    app.play()
+    discard app.drained()
+    var doc = sj(LIVE_DOC)
+    std_json.`[]=`(doc, "name", std_json.`%`("Kept 2"))
+    let up = default_upload(doc)
+    for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
+      discard app.send(fr)
+    check app.gain == 69 and app.mem("amp.boost") == 1
+    let got = app.drained()
+    check got.count(@[0xB0'u8, 40, 69]) == 1 and got.count(@[0xB0'u8, 20, 127]) == 1
+    check @[0xC4'u8, 3] notin got                       # (an upload runs no start steps)
+    app.settle()
+    check boot().gain == 69                             # kept as the new rig's
+
+  test "Factory reset loads the factory rig: as it starts (or as it was left), sent":
+    live_reset()
+    flashed()
+    var app = boot()
+    var ui = UiApp.init(STD10, app.engine.config)
+    block:                       # what earlier tests left between the cores
+      var ev: InputEvent
+      while take_input(ev): discard
+      var e: LogEntry
+      while take_log(e): discard
+      var c: Config
+      discard take_uploaded_config(c)
+    discard app.drained()
+    app.tap(4)
+    check app.engine.sw[4].is_on
+    ui.ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP)]
+    ui.ui.push(SC_SYSTEM)
+    ui.ui.sel = ui.ui.item_row(ui.view.config, AC_SYS_FACTORY)
+    ui.ui.click(ui.view.config)
+    ui.ui.click(ui.view.config)                         # Yes
+    for k in 0 ..< 3: app.both_cores(ui)
+    check app.rig_fp == rig_fingerprint(factory_rig())
+    check not app.engine.sw[4].is_on
+    check app.resync_left > 0

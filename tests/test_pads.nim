@@ -122,7 +122,7 @@ suite "pads: the pedal (core0 and core1)":
     discard app_rules_reset()
     var h = Hal.init(STD10)
     h.flash_clear()
-    var app = IoApp.init(STD10, pad_config())
+    var app = booted(STD10, pad_config())
 
   test "pressed it sends its note; the host's colour shows on its LED, in the stream and the status":
     discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))

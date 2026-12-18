@@ -232,3 +232,26 @@ proc rigs_erase*(self: var Hal, offset, len: uint32) =
 proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
   rigs_ready()
   for k in 0 ..< page.len: host_io.rigs[int(offset) + k] = host_io.rigs[int(offset) + k] and page[k]
+
+# --- the kept state (live_store.nim): held by the host, in RAM -------------------
+
+const HOST_LIVE_LEN = 0x4000       ## (dfu/layout.nim's LIVE_LEN)
+
+proc live_ready() =
+  if host_io.live.len == 0:
+    host_io.live = new_seq[uint8](HOST_LIVE_LEN)
+    for b in host_io.live.mitems: b = 0xFF
+
+proc live_len*(self: Hal): int = HOST_LIVE_LEN
+
+proc live_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
+  live_ready()
+  cast[ptr UncheckedArray[uint8]](host_io.live[int(offset)].addr)
+
+proc live_erase*(self: var Hal, offset, len: uint32) =
+  live_ready()
+  for k in int(offset) ..< int(offset + len): host_io.live[k] = 0xFF
+
+proc live_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
+  live_ready()
+  for k in 0 ..< page.len: host_io.live[int(offset) + k] = host_io.live[int(offset) + k] and page[k]

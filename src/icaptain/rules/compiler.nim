@@ -859,8 +859,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       if table.any_it(it >= 0):
         chosen_recs.add [s, lists.len]
         lists.add table
-    state_recs.add [ord(st), lo, hi, def, ord(d{"persist"}.get_bool(false)),
-                    c.enum_names[s], mirror, c.intern(c.syms.states[s])]
+    state_recs.add [ord(st), lo, hi, def, c.enum_names[s], mirror, c.intern(c.syms.states[s])]
 
   for id, b in bindings.pairs:
     var m = b{"bypass"}
@@ -1001,7 +1000,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       var ss: seq[int]
       for x in sn["states"]: ss.add c.state_of(x.get_str, "snapshots/" & sn["id"].get_str)
       let slots = sn{"slots"}.get_int(1)
-      snap_recs.add [lists.len, ss.len, slots, ord(sn{"persist"}.get_bool(false))]
+      snap_recs.add [lists.len, ss.len, slots]
       lists.add ss
       snap_total += ss.len * slots
 
@@ -1036,6 +1035,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   let start_code = c.chandler(tree{"start"}, "start")
   let touched_code = c.chandler(tree{"touched"}, "touched")
   let power_code = c.chandler(tree{"power_changed"}, "power_changed")
+  let resync_code = c.chandler(tree{"resync"}, "resync")
   # Each group's steps, by its id: what the editor's Play runs on a click (SysEx DO).
   var apply_recs: seq[int]
   let applies = tree{"applies"}.get_elems
@@ -1227,6 +1227,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   words[H_TOUCHED] = touched_code
   words[H_POWER] = power_code
   words[H_APPLIES] = applies_off
+  words[H_RESYNC] = resync_code
   var bytes = new_seq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)

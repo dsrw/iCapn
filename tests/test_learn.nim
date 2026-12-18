@@ -136,7 +136,7 @@ suite "MIDI learn on the pedal (core0 and core1)":
     var cfg = default_config()
     cfg.learn = pack_learn(@[entry("Tremolo", "On/off", cc(2, 25, 127)),
                              entry("Tremolo", "Rate", cc(2, 26, 63))])
-    var app = IoApp.init(STD10, cfg)
+    var app = booted(STD10, cfg)
     var ui = UiApp.init(STD10, app.engine.config)
     block:
       var ev: InputEvent

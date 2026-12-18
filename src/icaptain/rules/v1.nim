@@ -1080,6 +1080,80 @@ proc lower_toggle_steps(l: var Lowering) =
         l.place = ""
         l.own_channel = 0
 
+proc send_steps(l: var Lowering, gid: string, xs: JsonNode): seq[JsonNode] =
+  ## The Send MIDI steps among a part's own steps (`do`, `do_on`, `do_off`):
+  ## only those, on the gear's channel; the rest change things.
+  var only = new_jarray()
+  for x in xs.get_elems:
+    if x{"op"}.get_str == "send": only.add x
+  if only.len == 0: return
+  l.own_channel = l.gear[gid]{"channel"}.get_int(0)
+  for x in l.lower_actions(only): result.add x
+  l.own_channel = 0
+
+proc memory_refs(n: JsonNode, into: var HashSet[string]) =
+  ## The memories a lowered tree reads or writes (`get`, `target`, `ref`, a
+  ## snapshot's `states`).
+  if n == nil: return
+  case n.kind
+  of JObject:
+    for k, v in n.pairs:
+      if k in ["get", "target", "ref"] and v.kind == JString: into.incl v.get_str
+      elif k == "states" and v.kind == JArray:
+        for x in v:
+          if x.kind == JString: into.incl x.get_str
+      memory_refs(v, into)
+  of JArray:
+    for x in n: memory_refs(x, into)
+  else: discard
+
+proc lower_resync(l: var Lowering, tree: JsonNode): seq[JsonNode] =
+  ## The rig's state as it stands, sent (`H_RESYNC`, after a boot or a rig
+  ## loaded): each toggle's message for on or off (its CC, its own Send MIDI
+  ## steps), each list's chosen option's (its `send`, its Send MIDI steps),
+  ## each knob's value once it's known. Nothing is changed and nothing else
+  ## runs; actions and pads carry no state, and the Pedal's parts send nothing.
+  ## Only parts the program uses (`tree`, lowered): a toggle a standard switch
+  ## runs (`split`) is the switch's, sent with the pedal's own.
+  var used: HashSet[string]
+  for k, v in tree.pairs:
+    if k != "state": memory_refs(v, used)
+  for st in tree{"state"}.get_elems: memory_refs(st{"chosen"}, used)
+  l.ctl = ""
+  for gid, g in l.gear.pairs:
+    if gid == PEDAL_ID: continue
+    l.place = "gear '" & gid & "' (its state, sent)"
+    for t in g.parts(TOGGLES):
+      let m = memory_name(gid, t.part_id)
+      if m notin used: continue
+      var on_xs, off_xs: seq[JsonNode]
+      if t.has_cc:
+        let ch = g["channel"].get_int
+        let cc = t["cc"].get_int
+        on_xs.add %*{"op": "send", "midi": routed(g, %*{"type": "cc", "channel": ch, "cc": cc,
+                                                        "value": t{"on"}.get_int(127)})}
+        off_xs.add %*{"op": "send", "midi": routed(g, %*{"type": "cc", "channel": ch, "cc": cc,
+                                                         "value": t{"off"}.get_int(0)})}
+      on_xs.add l.send_steps(gid, t{"do_on"})
+      off_xs.add l.send_steps(gid, t{"do_off"})
+      if on_xs.len + off_xs.len > 0:
+        result.add %*{"op": "if", "cond": {"get": m}, "then": on_xs, "else": off_xs}
+    for li in g.parts(LISTS):
+      if memory_name(gid, li.part_id) notin used: continue
+      var cases = new_jobject()
+      for o in li.options:
+        var xs = option_sends(g, li, o)
+        xs.add l.send_steps(gid, o{"do"})
+        if xs.len > 0: cases[o["id"].get_str] = %xs
+      if cases.len > 0:
+        result.add %*{"op": "match", "value": {"get": memory_name(gid, li.part_id)}, "cases": cases}
+    for k in g.parts(KNOBS):
+      let m = memory_name(gid, k.part_id)
+      if g.is_number(k) or k{"cc"} == nil or m notin used: continue
+      result.add %*{"op": "if", "cond": {"gt": [{"get": m}, -1]},
+                    "then": [{"op": "send", "midi": knob_message(g, k, %*{"get": m})}]}
+  l.place = ""
+
 proc chooses(n: JsonNode, into: var Table[string, HashSet[string]]) =
   ## Every `choose` in lowered steps: which options of which memory it can
   ## choose ("*": any, from a value or a step through).
@@ -1362,7 +1436,8 @@ proc lower_doc(doc: JsonNode): JsonNode =
           if not t.is_builtin: ss.add %memory_name(gid, t.part_id)
         for li in gd.parts(LISTS):
           if not li.is_builtin: ss.add %memory_name(gid, li.part_id)   # (the page isn't a snapshot's)
-      snaps.add %*{"id": sn["id"], "states": ss, "slots": sn{"slots"}.get_int(1),
-                   "persist": sn{"persist"}.get_bool(false)}
+      snaps.add %*{"id": sn["id"], "states": ss, "slots": sn{"slots"}.get_int(1)}
     result["snapshots"] = snaps
   l.prune_chosen(result)
+  let resync = l.lower_resync(result)
+  if resync.len > 0: result["resync"] = %resync

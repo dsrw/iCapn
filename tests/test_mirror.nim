@@ -263,7 +263,7 @@ suite "mirror: the pedal's ring and sender":
   test "MIRROR_SUB: core1 asked for a stream, its frames, a new start, and off":
     fresh_ring()
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var r = Recorder(ring: addr mirror_ring)
     r.record_boot(boot_cfg(), 0, epoch = 2)  # (left from before: dropped)
     proc ask(app: var IoApp, on: uint8, lease: int, sq: uint8): Frame =
@@ -409,7 +409,7 @@ suite "mirror: a stream's start (SYNC) and CHECK":
 suite "MIRROR_TEST":
   test "N bytes in whole frames of the pattern, then the end with the pedal's counts":
     discard app_rules_reset()
-    var app = IoApp.init(STD10, default_config())
+    var app = booted(STD10, default_config())
     var req: seq[uint8]
     req.put_num(1000, 5)
     req.put_num(96, 2)

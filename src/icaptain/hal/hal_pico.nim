@@ -609,3 +609,21 @@ proc rigs_erase*(self: var Hal, offset, len: uint32) =
 proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
   do_assert offset + uint32(page.len) <= RIGS_LEN
   region_program(RIGS_OFFSET + offset, page)
+
+# --- the kept state (live_store.nim): its flash region, read in place ------------
+# (As the saved rigs': erased and programmed through dfu/flash_region; in the
+# simulator without nemu's `flashWrites` nothing's written, and the store's
+# read-back says so.)
+
+proc live_len*(self: Hal): int = int(LIVE_LEN)
+
+proc live_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
+  flash_ptr(LIVE_OFFSET + offset)
+
+proc live_erase*(self: var Hal, offset, len: uint32) =
+  do_assert offset + len <= LIVE_LEN
+  region_erase(LIVE_OFFSET + offset, len)
+
+proc live_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
+  do_assert offset + uint32(page.len) <= LIVE_LEN
+  region_program(LIVE_OFFSET + offset, page)
