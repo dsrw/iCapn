@@ -155,7 +155,7 @@ The second layout (firmware from protocol 11; INFO's firmware flags, bit 4):
 0x010000  slot A                           640 KB  the app, linked to run here
 0x0B0000  slot B                           640 KB  the app, linked to run here
 0x150000  saved rigs                       648 KB  18 slots of 36 KB (rig_store.nim)
-0x1F2000  (free)                           16 KB
+0x1F2000  the kept state                   16 KB   two halves of a log (live_store.nim)
 0x1F6000  the slot record                  4 KB    a log of 256 B records
 0x1F7000  the simulator's mark             4 KB    (hal/pico/flash.nim)
 0x1F8000  rules program                    16 KB   (as before)
@@ -171,6 +171,20 @@ pedal keeps its rig and settings through updates, and through the change of
 layout. A saved rig is a header page and its bundle (the config's length, a
 config and a program, each up to 16 KB less their region's header): 36 KB
 holds the biggest rig the pedal takes.
+
+The kept state is what the pedal remembers of each rig as it was left (its
+toggles, lists, knobs, snapshots, page, the standard switches' and encoder's
+values: FIRMWARE-CHANGES 73), keyed by the rig's fingerprint: never part of a
+rig, never read over SysEx, never in the uf2 (`tools/mkimage.py` writes only
+the bootloader, the slots and the slot record, and fails if anything would
+land in the pedal's own regions). It's an append-only log of checksummed
+records (24 B header: `ICS1`, sequence, key, length, kind, body CRC-32, header
+CRC-32) in one 8 KB half at a time; when one fills, the other half is erased,
+each rig still kept copied over, and a seal record written last (with the
+firmware's build id): until the seal's there, the old half is the one that
+counts, so a power cut at any point leaves the old state or the new. A seal
+from another build counts for nothing, so an updated pedal (or one flashed by
+hand with another build) starts every rig from its initial values.
 
 The first layout (protocol 10 and before) had two 960 KB slots (A at
 0x010000, B at 0x100000) and the slot record at 0x1F0000. Its firmware is
