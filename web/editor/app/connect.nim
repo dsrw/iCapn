@@ -381,6 +381,3 @@ proc click_does*(use: ClickUse, meta, ctrl, alt, mac: bool): tuple[press, select
   of CLICK_PLAY: (true, false)
   of CLICK_EDIT: (false, true)
 
-proc press_selects*(use: ClickUse): bool =
-  ## A switch pressed on the pedal itself selects it here (when clicks select).
-  use == CLICK_EDIT

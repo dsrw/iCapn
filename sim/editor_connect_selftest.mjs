@@ -168,8 +168,8 @@ async function scenario(engine, base) {
           JSON.stringify(await ev(`__editorPedal.link.readInfo().then((i) => ({ rig: i.rig, synced: __t.doc().editor.synced }))`)));
     await b.shot(`${engine}-connected`);
 
-    // The pedal plays, always: its switch 4 pressed there opens switch 4 here
-    // with the picker on (Select); in Play (the picker off, at every load) it doesn't.
+    // The pedal plays, always: a switch pressed there never selects here, in Select or Play
+    // (so a rig can be tried on the pedal without losing one's place).
     const pedalPress = async (i) => { await ev(`__pedal.sim.switchDown(${i - 1}); setTimeout(() => __pedal.sim.switchUp(${i - 1}), 80); 1`); await sleep(400); };
     check('playing, never editing (MODE)', (await ev(`__editorPedal.link.readInfo().then((i) => i.mode)`)) === 'playing' && !(await ev(`__editorPedal.link.readInfo().then((i) => i.locked)`)));
     const sel = `document.querySelector('.rbody')?.dataset.sel ?? ''`;
@@ -181,7 +181,8 @@ async function scenario(engine, base) {
     check('Play: a press there leaves the selection', !/Footswitch/.test(await ev(sel)), await ev(sel));
     await pick(true);
     await pedalPress(4);
-    check('the picker on (Select): a press on the pedal opens its switch', await until(`/Footswitch 4/.test(${sel})`), await ev(sel));
+    await sleep(600);
+    check('the picker on (Select): a press on the pedal leaves the selection', !/Footswitch 4/.test(await ev(sel)), await ev(sel));
     check('...and it played there (its stream says so, not driven from here)',
           await ev(`__ev.some((e) => e.type === 'switch' && e.index === 3 && e.down && !e.driven)`));
     await pick(false);
@@ -204,7 +205,8 @@ async function scenario(engine, base) {
     }
     await pick(true);
     await pedalPress(5);
-    check('...off: it opens its switch', await until(`/Footswitch 5/.test(${sel})`), await ev(sel));
+    await sleep(600);
+    check('...nor with the log open', !/Footswitch 5/.test(await ev(sel)), await ev(sel));
 
     // The page tabs move the pedal (SysEx PAGE); its page moves the tabs.
     const lastPage = `(__ev.filter((e) => e.type === 'page').at(-1) || {}).page`;

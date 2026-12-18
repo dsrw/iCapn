@@ -3,7 +3,7 @@
 ## config back as a document. Native:
 ##   nim c -r --hints:off tests/test_connect_editor.nim
 
-import std/[json, os, unittest, strutils]
+import std/[json, os, unittest, strutils, algorithm]
 import ../web/editor/app/[model, check, connect]
 from ../src/icaptain/rules/document import blob_parts, build_blob, SOURCE_JSON
 from ../src/icaptain/models/config import default_config, Config
@@ -225,7 +225,7 @@ suite "a pedal's config as a document":
       check back.doc.rig_name == d.rig_name
       let again = pedal_upload(back.doc)
       check again.error == ""
-      check again.advanced == up.advanced
+      check again.advanced.sorted == up.advanced.sorted   # (read back in the pedal's order)
       let twice = pedal_upload(doc_from_pedal(again.config).doc)
       check twice.fingerprint == again.fingerprint
       check twice.config == again.config
@@ -235,8 +235,7 @@ suite "a pedal's config as a document":
     # Its standard switches come back as gear, which `split` leaves out again
     # (the records say it all): taking it needn't send it back.
     var c = default_config()
-    let blob = pedal_upload(new_doc("Plain")).config
-    load_config_blob(blob, c)
+    let blob = config_blob(c)                           # the factory's: switches on CCs, no source
     let parts = blob_parts(blob)
     check parts.len == 3                                # no source
     let back = doc_from_pedal(blob)
@@ -245,10 +244,11 @@ suite "a pedal's config as a document":
     let again = pedal_upload(back.doc)
     check again.error == ""
     check blob_parts(again.config).len == 3
-    check again.fingerprint == pedal_upload(new_doc("Plain")).fingerprint
     check fp_hex(again.fingerprint) == pedal_fingerprint(blob)
   test "a rig with more than the records say keeps its source":
-    let d = new_doc("Named")
+    var d = new_doc("Named")
+    d["gear"] = %*{"drive": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}}
+    d["controls"] = %*[{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]}}]
     let back = doc_from_pedal(pedal_upload(d).config).doc
     for id in back["gear"].keys: back["gear"][id]["name"] = %"Renamed"
     check blob_parts(pedal_upload(back).config).len == 4
@@ -416,5 +416,3 @@ suite "a click on the drawing's switches (one mode)":
       check click_does(use, false, true, false, true) == (false, false)    # Ctrl on a Mac: a right-click
       check click_does(use, true, false, false, false) == click_does(use, false, false, false, false)   # (⊞ off a Mac: nothing)
 
-  test "a press on the pedal itself selects its switch only when clicks select":
-    check not press_selects(CLICK_PLAY) and press_selects(CLICK_EDIT)

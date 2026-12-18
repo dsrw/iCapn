@@ -734,6 +734,14 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   let boot = records != nil
   if boot and records.len > 0: result.boot_message = $records
 
+  # Nothing advanced, no gear and no steps of the rig's own (start, on_midi, timers,
+  # touched, a page's): the records say it all.
+  var rig_steps = false
+  for k in ["start", "on_midi", "timers", "touched"]:
+    if doc{k}.get_elems.len > 0: rig_steps = true
+  for p in doc{"pages"}.get_elems:
+    if p{"do"}.get_elems.len > 0: rig_steps = true
+  if adv.len == 0 and (doc{"gear"} == nil or doc["gear"].len == 0) and not rig_steps: return
   if adv.len == 0 and records_say_it_all(doc, result.controls, result.encoder_use,
                                          result.boot_message, boot): return
   # What MIDI learn offers: the rig's gear, as the editor names it. (A rig
@@ -1034,6 +1042,8 @@ proc merge*(controls_json: string, source: JsonNode,
       let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""))
       if g notin source_gear and g notin made: made.add g
       c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
+      # a record edits no knobs; a switch with states edits its gear's unless it says
+      if mode == "toggle" and doc["gear"][g].parts(KNOBS).len > 0: c["edit_knobs"] = new_j_array()
       keep_pedal(rec, c, KNOWN)
     elif mode == "pad":
       # a pad (PADS.md): pressing it, its light the host's colour for it

@@ -33,9 +33,6 @@ const
     ("snapshot-groups", "Songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
     ("loop-modes", "Loop modes: if and else if", static_read("../../../dsl/examples/loop-modes.json"))]
   PEDAL_OFF_KEY = "icapn-pedal-off" ## "1": Disconnect was pressed, so loading doesn't connect
-  OWN_PRESS_MS = 1000.0
-    ## A switch the editor pressed (a click, a key) streams back as a press:
-    ## not the pedal's own, so it doesn't move the selection.
 
 # --- browser bits ------------------------------------------------------------------------
 
@@ -270,7 +267,6 @@ var
   page_going = ""           ## a page the pedal was asked to go to, not yet answered ("": none)
   click_use = CLICK_EDIT    ## what a click on a switch does: Select at every load
   mac = false               ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
-  own_down_at: array[SWITCHES, float]   ## when the editor last pressed each switch (ms)
   picking: Pick
   group_edit = ""           ## a group while choosing its gear
   notice = ""
@@ -650,16 +646,6 @@ var
 proc pedal_input(kind: string, index, value: int)
 proc select(t, id: string, push_history = false)
 
-proc follow_press(i: int, driven: bool) =
-  ## Switch `i` (0-based) pressed on the pedal itself (or the simulated one's
-  ## own input): selected here, when clicks select (the picker on), unless
-  ## something's being typed, picked or chosen. (One the editor pressed
-  ## comes back too: not the pedal's own.)
-  if driven or i notin 0 ..< SWITCHES or now_ms() - own_down_at[i] < OWN_PRESS_MS: return
-  if not press_selects(click_use) or picking != nil or group_edit != "" or open_menu != "" or
-     sync_open or fw_dlg != nil or learn_gear != "" or text_focused(): return
-  select("switch", $(i + 1))
-
 proc pedal_event(kind: cstring, index, value: int) =
   ## The pedal's stream (the simulator's, or a real one's): its memories
   ## (gear on, options, knobs) and its page, as the pedal has them; a switch
@@ -668,9 +654,7 @@ proc pedal_event(kind: cstring, index, value: int) =
     pedal_input($kind, index, value)
     return
   case $kind
-  of "switch":
-    if (value and 1) == 0: return
-    follow_press(index, (value and 2) != 0)
+  of "switch": discard     # (a press on the pedal plays, whatever clicks do here: never selects)
   of "state":
     if index < 0 or index >= sim_states.len: return
     let (id, names) = sim_states[index]
@@ -1104,7 +1088,6 @@ proc press(i: int, down: bool) =
   if sim == nil or sw_down[i - 1] == down: return
   sw_down[i - 1] = down
   if down:
-    own_down_at[i - 1] = now_ms()
     let c = doc.control(sw_slot(i), cur_page())
     if c != nil: follow_page(c{"on"}{"press"})
     sim.switch_down(i - 1)

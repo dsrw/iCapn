@@ -41,9 +41,8 @@ hooked up: Connect in the editor's top bar, after Undo and Redo (Chrome, Edge; U
   plugged into a real rig through a Mate). Clicking a switch in the editor
   presses it on the pedal or selects it (Play or Select, at load:
   `ADVANCED-EDITOR.md`, "The pedal"). Edits go to it as they're made.
-- **A press on the pedal** opens its switch in the editor when clicks select
-  (Select), unless something's being typed, picked or chosen. Only the
-  switches. The pedal acts on it as ever.
+- **A press on the pedal** plays, whatever the editor's setting: it never
+  selects there (the pedal is always in Play).
 - **Its page** is the editor's: the tabs follow it, and a tab moves it (PAGE).
 - **Groups and gear, in Play:** a click applies a group on it, or turns gear
   with one on/off part on or off, as a step would (DO).

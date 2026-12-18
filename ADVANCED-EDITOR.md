@@ -547,10 +547,9 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   scrolling over it, or over the pedal's screen, turns it; a click selects it
   (as the setting says).
 - **A press on the pedal itself** (a real one, or the simulator's own input)
-  selects that switch here in Select (the picker on), unless a text
-  field has focus, gear is being picked, a group's gear chosen, or a dialog
-  or menu is open. Only the switches: not the jacks or the encoder. A press
-  the editor made (a click, a key) streams back too, and is let be.
+  only plays, whatever the setting: it never selects (2026-12-18; it selected
+  in Select before), so a rig edited here can be tried on the pedal without
+  losing one's place.
 - **Pages:** the editor's page is the pedal's. Its page changing (a switch's
   step on the Pedal's page, the encoder) moves the tabs; a tab moves the pedal (SysEx
   PAGE, `SYSEX.md`, for a real pedal and the simulator alike). A page just

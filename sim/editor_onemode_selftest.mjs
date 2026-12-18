@@ -202,30 +202,18 @@ async function scenario(engine, base) {
       __esim.upload = (x) => { const t = performance.now(); return u(x).then((r) => { __simUps.push(Math.round(performance.now() - t)); return r; }); }; 1`);
     await sleep(1500);
 
-    // A press on the pedal itself (the simulator's own input): its switch selected, in Select.
+    // A press on the pedal itself (the simulator's own input) plays, whatever the setting: the
+    // selection stays, so the pedal can be tried without losing one's place.
     const pedalPress = async (i) => { await ev(`__esim.switchDown(${i - 1}); setTimeout(() => __esim.switchUp(${i - 1}), 80); 1`); await sleep(700); };
-    for (const [use, follows] of [['edit', true], ['play', false]]) {
+    for (const use of ['edit', 'play']) {
       await ev(`__t.setting('${use}')`);
       await ev(`__t.pick('drive')`);
       await sleep(150);
       await pedalPress(3);
       const s = await ev(`__t.sel()`);
-      check(`${use}: a press on the pedal ${follows ? 'selects its switch' : 'leaves the selection'}`, s.includes('Footswitch 3') === follows, s);
+      check(`${use}: a press on the pedal leaves the selection`, !s.includes('Footswitch 3'), s);
     }
     await ev(`__t.setting('edit')`);
-    await ev(`__t.pick('drive')`);
-    await sleep(200);
-    await ev(`document.querySelector('.rbody input.in')?.focus(); 1`);
-    await pedalPress(4);
-    check('...not while a text field has focus', !(await ev(`__t.sel()`)).includes('Footswitch'), await ev(`__t.sel()`));
-    await ev(`document.activeElement?.blur(); __t.click('.docname'); 1`);
-    await sleep(200);
-    await pedalPress(4);
-    check('...nor with a menu open', !(await ev(`__t.sel()`)).includes('Footswitch') && await ev(`!!document.querySelector('.menu')`), await ev(`__t.sel()`));
-    await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
-    await sleep(200);
-    await pedalPress(4);
-    check('...and does once they\'re gone', (await ev(`__t.sel()`)).includes('Footswitch 4'), await ev(`__t.sel()`));
 
     // The button under the screen where ⌂ was: what holding the push does, at
     // once (no ring, no second's wait): at home it opens setup (a gear), else
