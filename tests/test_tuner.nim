@@ -142,6 +142,12 @@ suite "the tuner on the pedal":
     app.note_in(3, E_FLAT_2, on = false)
     discard app.pass()
     check app.last_status.tuner_pc == -1                             # let go: "Play a note"
+    app.note_in(3, E_FLAT_2)
+    discard app.pass()
+    check app.last_status.tuner_pc == 3
+    app.hal.midi_in_queue.add HalMidiIn(msg: note_on(3, uint8(E_FLAT_2), 0), port: PORT_USB)
+    discard app.pass()
+    check app.last_status.tuner_pc == -1                             # (a note on at velocity 0: let go)
     app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x00, 0x01, 0x74, 0x10, 0x11, 6, 0, 66, 0xF7], port: PORT_AIR)
     discard app.pass()
     check app.last_status.tuner_pc == 3 and app.last_status.tuner_octave == -1 and app.last_status.tuner_tenths == 30

@@ -1482,8 +1482,10 @@ proc tick*(self: var IoApp): bool =
         self.engine.tuner.pitch_bend(m.msg.channel, int(m.msg.data1) or (int(m.msg.data2) shl 7), now)
       continue
     if self.engine.tuner.open:
-      if m.msg.kind == MIDI_NOTE_ON: self.engine.tuner.note_on(m.msg.channel, int(m.msg.data1), now)
-      elif m.msg.kind == MIDI_NOTE_OFF: self.engine.tuner.note_off(m.msg.channel, int(m.msg.data1), now)
+      if m.msg.kind == MIDI_NOTE_ON and m.msg.data2 > 0:
+        self.engine.tuner.note_on(m.msg.channel, int(m.msg.data1), now)
+      elif m.msg.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}:          # (a note on at velocity 0 is an off)
+        self.engine.tuner.note_off(m.msg.channel, int(m.msg.data1), now)
     var heard = route_of(m.port)
     if m.port == PORT_AIR and self.hal.board.din_shares_radio: heard = heard or ROUTE_DIN   # (one wire: either)
     self.stream.add_midi(false, heard, m.msg.to_bytes)
