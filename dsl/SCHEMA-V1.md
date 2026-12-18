@@ -359,7 +359,8 @@ has the names (the pedal says "Reverb on").
 - **`on`**: event handlers, as v0.2: switch `press`, `release` (let go),
   `hold` (v0.2's, at `edit_knobs.hold_ms`: the pipeline's), `doubletap` (its
   `press` waits 0.3 s for a second tap), and `held`; encoder `rotate` (turning), `press` (its push) and `release`
-  (`hold` on the push always opens the pedal's setup, so a press is known
+  (`hold` on the push always opens the pedal's setup (or, while a switch's knobs are
+  being edited, ends that), so a press is known
   when the push is let go, and its `release` follows at once); expression
   `change`, and `press` / `release` when a switch is plugged into the jack.
 - **`held`** (switches): `[{"ms": 2000, "do": [...]}, {"do": [...]}]`, each
@@ -374,7 +375,9 @@ has the names (the pedal says "Reverb on").
     true, in palette colour `n` at `l`% (100 when left out). Unlit, `u` is
     `"off"` (dark), or `{"colour": m, "level": k}` (either left out: the
     lit colour, the rig's `display.unlit`); without `unlit`, the same colour
-    at the rig's unlit brightness.
+    at the rig's unlit brightness. `"elif": [{"when": expr, "colour": n, "level": l}, ...]`:
+    else, the first of these whose `expr` is true, in its colour; unlit only when none is
+    (the editor's If… / Else if / Otherwise).
   - `{"while": "down", "colour": n, ...}`: the same, lit while pressed.
   - `{"by": {"option": "looper", "part": "mode"}, "colours": {"recording": s, ...}, "labels": {...}, "else": s}`:
     one colour (and label) per option of a gear's list (the Pedal's too: its page). An option's colour can

@@ -560,6 +560,42 @@ suite "conditions":
     check d.lit_text(c) == "while Delay is on"
     check pedal_upload(d).error == ""
 
+  test "a light's If…: Else ifs, each its own colour; Otherwise unlit; Depending on… becomes one":
+    var d = example("band-rig")
+    let c = d.sw(1)                                   # the drive's: following its toggle
+    check d.light_mode(c) == "first"
+    d.set_light_mode(c, "cond")                       # starts as what it follows ("Drive is on")
+    check c["light"]["when"] == %*{"on": "drive", "part": "on"}
+    c["light"]["when"] = %*{"not": {"on": "drive", "part": "on"}}   # the other way round
+    check d.light_mode(c) == "cond" and d.lit_text(c) == "while Drive is off"
+    d.add_light_elif(c)
+    check c.light_elifs.len == 1 and c.light_elifs[0]["when"] == %*{"on": "", "part": ""}
+    check d.problems.any_it(it.text == "Its light, Else if 1, has no gear picked.")
+    check playable(d).sw(1)["light"]{"elif"} == nil           # unfinished: left out; the If stays
+    check playable(d).sw(1)["light"]["when"] == %*{"not": {"on": "drive", "part": "on"}}
+    check pedal_upload(d).error == ""
+    c["light"]["elif"][0]["when"] = %*{"on": "boost", "part": "on"}
+    c.set_elif_look(0, Look(colour: 5, level: 40))
+    check c.light_elifs[0]["colour"].get_int == 5 and c.light_elifs[0]["level"].get_int == 40
+    check d.problems.len == 0 and playable(d).sw(1)["light"]["elif"].len == 1
+    check d.lit_text(c) == "while Drive is off, else in another colour while Boost is on"
+    check pedal_upload(d).error == ""
+    c.remove_light_elif(0)
+    check c["light"]{"elif"} == nil
+    var e = example("loop-modes")                     # Depending on…: each option a colour, an If… chain
+    let l = e.sw(10)
+    l["light"] = %*{"by": {"option": "pedal", "part": "loop_mode"},
+                    "colours": {"orange": 2, "blue": {"colour": 6, "level": 50}}, "else": 4}
+    e.set_light_mode(l, "cond")
+    check l["light"] == %*{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]}, "colour": 2,
+                           "unlit": {"colour": 4, "level": 100},
+                           "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "colour": 6, "level": 50}]}
+    check e.light_mode(l) == "cond" and e.problems.len == 0 and pedal_upload(e).error == ""
+    var f = example("loop-modes")                     # an option lit while a condition holds: no If… says that,
+    let m = f.sw(10)                                  # so If… starts afresh (as any other choice would)
+    f.set_light_mode(m, "cond")
+    check m["light"]{"by"} == nil and f.light_mode(m) == "cond"
+
   test "a light depending on an option: dark, a colour, or lit while a condition holds":
     var d = example("loop-modes")
     let c = d.sw(10)

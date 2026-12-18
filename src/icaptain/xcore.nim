@@ -65,6 +65,7 @@ type
     CMD_SAVE_RIG      ## keep the rig (the config core1 sent first) as a saved rig, by its name
     CMD_LOAD_RIG      ## play the saved rig in slot `arg` instead of this one
     CMD_DELETE_RIG    ## delete the saved rig in slot `arg`
+    CMD_END_EDIT      ## stop editing knobs (the push held while they were)
 
   CommandReq* = object
     ## core1 -> core0: a command, and what it's about.

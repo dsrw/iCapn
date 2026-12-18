@@ -48,7 +48,11 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   Esc): the panel is the pedal's screen and the MIDI log, with a line on how to
   select something. In Play a click on the pedal's body does nothing (⌘-click
   selects it, as anything). The MIDI log is Play's only: with Select on it's
-  nowhere (a ⌘-click selection in Play keeps it, beside the screen).
+  nowhere (a ⌘-click selection in Play keeps it, beside the screen). As on the pedal, the newest
+  is at the bottom, and whatever the pedal sends (the simulator, or a connected pedal, a press
+  made on it too) brings it back there; scrolled up, it stays put till then.
+- **The button under the pedal's screen** is what holding the push does: ⚙ (setup) at home,
+  back elsewhere, and back while a switch's knobs are being edited (it ends that).
 - **+ Gear and + Group** work in either: adding is editing, so Select comes on
   with the new one selected (on a phone the panel opens).
 - **The panel's width** is the same in Play and Select: a third of the window,
@@ -367,7 +371,7 @@ each pad in the colour the computer last sent (heard in the pedal's stream),
 pulsing or blinking as it said; the drawing and Play show the pedal's LEDs.
 Anything more runs in the rig's program: "Press a pad" in any steps (Note
 Off when the switch is let go; at once from a rig event), "A pad's colour"
-as any switch's light (or one option's, in Depending on…), "Something is…"
+as any switch's light, "Something is…"
 on a pad (is lit, is dark, is Red … White, has colour number…), and a pad's
 own steps, "+ When its colour changes" behind its row's ⋯.
 
@@ -495,7 +499,9 @@ are always there too. Every edit goes to the pedal as an upload, which keeps
 its state (what's switched on, the memories, the page): nothing restarts.
 Undo is an edit like any other, so undoing while playing keeps what's been
 played. Its screen and LEDs are the pedal's; the MIDI it sends is listed under
-its screen and lights the gear's chips. **Built.**
+its screen and lights the gear's chips. **↻ Restart**, beside ⚙ Settings over the
+pedal, restarts the simulator: a fresh pedal with this rig, on its first page (a
+real pedal restarts itself, so it isn't there when one's connected). **Built.**
 
 - **A click on a switch** does what the toolbar says: **Select** (the arrow, at
   every load, the pointer an arrow) selects it without pressing; **Play** (the
@@ -649,9 +655,14 @@ What it costs, today:
      tapped" (let go before it's held: a release whose one step is "if it
      wasn't held", shown as its own list), so a tap and a hold can do
      different things.
-   - The light is a form when it's a common rule: lit while the switch, an
-     effect or a memory is on, a colour for each mode of a memory, one
-     colour, or off. Colours come from the palette; others are kept and
+   - The light is a form when it's a common rule: following its first step,
+     while pressed, **If…** (a condition and its colour; each **Else if**, its
+     condition and its colour; **Otherwise**: dim, off, or another colour), a
+     pad's colour, one colour, or off. (2026-12-18: If… took "While…" and
+     "Depending on…": a colour per option is an Else if per option. One from a
+     file still shows as Depending on…; If… turns it into Else ifs when each
+     option's light is a colour, else starts afresh. Chosen, If… stays up for
+     a condition the first step would give too, so "is off" is one pick away.) Colours come from the palette; others are kept and
      shown as they are. What the screen shows is a form too: its short
      name, some text, or a word for each mode.
    - Memories of their own (not an effect's or a group's) are listed under

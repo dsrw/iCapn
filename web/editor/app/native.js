@@ -33,6 +33,21 @@
   window.icapNarrow = () => (window.icapNative ? !!window.icapNative.compact
     : window.matchMedia('(max-width: 760px)').matches);
 
+  // A MIDI log (`.log .lines`, newest at the bottom) at its bottom stays there; scrolled up,
+  // it stays put till `snap` (the pedal sent something, as on the pedal) brings it back down.
+  window.icapLogsFollow = (snap) => {
+    for (const el of window.icapQAll('.log .lines')) {
+      if (!el.icapFollow) {
+        el.icapFollow = { stuck: true };
+        el.addEventListener('scroll', () => {
+          el.icapFollow.stuck = el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+        }, { passive: true });
+      }
+      if (snap) el.icapFollow.stuck = true;
+      if (el.icapFollow.stuck && el.scrollTop + el.clientHeight < el.scrollHeight) el.scrollTop = el.scrollHeight;
+    }
+  };
+
   // ---- the panel's window ----------------------------------------------------------
   let opening = false;
   // Karax finds the page's children by their place among their siblings (a removal, an

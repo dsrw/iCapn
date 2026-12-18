@@ -525,13 +525,15 @@ proc hold_ring_visible*(self: Ui, now_ms: uint32): bool =
 
 proc fire_hold*(self: var Ui, cfg: var Config) =
   ## What holding the push does, done now: the keyboard or a confirm cancels;
-  ## a value being changed stops changing (as it is); home enters setup;
-  ## anywhere else goes back. (A hold that ran its time, and the editor's
+  ## a value being changed stops changing (as it is); home enters setup, or
+  ## while knobs are being edited there, ends that (back); anywhere else goes back. (A hold that ran its time, and the editor's
   ## button for it: SysEx INPUT 5, `IN_ENC_HOLD`.)
   self.hold_active = false
   case self.screen
   of SC_KEYBOARD, SC_CONFIRM: self.pop()
-  of SC_MAIN: self.stack.add NavEntry(screen: SC_SETUP, sel: 0)
+  of SC_MAIN:
+    if self.knob_edit.on: self.end_knob_edit = true
+    else: self.stack.add NavEntry(screen: SC_SETUP, sel: 0)
   else:
     if self.editing: self.finish_edit(cfg)
     else: self.pop()

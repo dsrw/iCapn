@@ -1053,3 +1053,13 @@ toe (11) and the boot message (31).
      shows, at full brightness, white with neither: its LED as before (which
      took the colour it showed, so a switch that was off blinked its unlit
      colour's hue) and now its cell on the screen too (white before).
+
+65. **Holding the push backs out of knob editing.** Done.
+   - While a switch's knobs are being edited, holding the push (1 s, its ring
+     as ever) ends the editing and stays home, as a back would, instead of
+     opening setup; held again, setup. Core1 sees the hold and asks core0
+     (`CMD_END_EDIT`); the editor's button for a hold (SysEx INPUT 5) does the
+     same.
+   - EVENT 13 (the screen) says "elsewhere" while knobs are edited (what a
+     hold does there: back), so the editor's button under the screen shows
+     back then, and setup again after.

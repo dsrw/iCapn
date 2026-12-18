@@ -157,7 +157,8 @@ check('a CC in lights the switch that follows it, and puts it out', lit !== off 
 
 // Editing a switch's knobs from the footswitches (FIRMWARE-CHANGES 32): hold
 // switch 3, and switches 9 and 10 step the selected knob down and up; a minute
-// without a press and it's over.
+// without a press and it's over; holding the push (or the editor's button for it) backs
+// out of it, staying home (the stream says "not home" while it lasts: a hold goes back).
 const doc3 = join(dirname(out), 'knobs.json');
 writeFileSync(doc3, JSON.stringify({ icapn: 1, name: 'Knobs',
   gear: { delay: { name: 'Delay', channel: 2, toggles: [{ id: 'on', cc: 20 }],
@@ -170,8 +171,11 @@ const core3 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: 
                         store: { program: readFileSync(out + '3.rules'), config: readFileSync(out + '3.cfg') } });
 const run3 = (ms) => core3.runFor({ untilNs: core3.clock.nanos + ms * 1e6, maxWallMs: 60_000 });
 run3(2000);
-const knobEvents = [];
-await settle(core3.link.subscribe((e) => { if (e.type === 'knobEdit') knobEvents.push(e); }), 3000, run3);
+const knobEvents = [], screens = [];
+await settle(core3.link.subscribe((e) => {
+  if (e.type === 'knobEdit') knobEvents.push(e);
+  if (e.type === 'screen') screens.push(e.home);
+}), 3000, run3);
 core3.takeMidi();
 core3.switchDown(2); run3(2300); core3.switchUp(2); run3(100);
 check('holding a switch with knobs edits them', knobEvents.at(-1)?.switch === 2 && knobEvents.at(-1)?.knob === 0,
@@ -193,6 +197,17 @@ run3(30_500);
 check('a minute without a press: editing ends', knobEvents.at(-1)?.switch === null, JSON.stringify(knobEvents));
 core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
 check('...and switch 10 is the rig\'s again', !core3.takeMidi().some((b, k) => k % 3 === 1 && b === 30));
+core3.switchDown(2); run3(2300); core3.switchUp(2); run3(200);
+check('editing again: the pedal says a hold goes back', knobEvents.at(-1)?.switch === 2 && screens.at(-1) === false,
+      JSON.stringify({ knobEvents: knobEvents.slice(-2), screens }));
+core3.holdEncoder(1500); run3(2000);
+check('...holding the push ends it, and it stays home (no setup)', knobEvents.at(-1)?.switch === null && screens.at(-1) === true,
+      JSON.stringify({ knobEvents: knobEvents.slice(-2), screens }));
+core3.switchDown(2); run3(2300); core3.switchUp(2); run3(200);
+await settle(core3.link.hold(), 3000, run3);
+run3(300);
+check('...the editor\'s hold button too', knobEvents.at(-1)?.switch === null && screens.at(-1) === true,
+      JSON.stringify({ knobEvents: knobEvents.slice(-2), screens }));
 
 // Rig patterns (FIRMWARE-CHANGES 35): the example rigs in dsl/v1/evals, on the firmware.
 function boot(name, change = (d) => d) {

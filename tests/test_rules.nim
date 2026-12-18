@@ -540,6 +540,28 @@ suite "the status: pages, groups that show, knob names":
     bad["controls"][0]["light"] = %*{"when": {"on": "a", "part": "on"}, "lit": 2, "unlit": 1}  # the old form
     expect LowerError: discard split(bad, nil)
 
+  test "lights: If, Else if, Otherwise (the first that holds, in its colour; else unlit)":
+    let doc = %*{"icapn": 1, "palette": ["112233", "FF0000", "00FF00"],
+                 "gear": {"a": {"channel": 1, "toggles": [{"id": "on", "cc": 20}]},
+                          "b": {"channel": 1, "toggles": [{"id": "on", "cc": 21}]}},
+                 "controls": [
+                   {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}]},
+                    "light": {"when": {"on": "a", "part": "on"}, "colour": 2,
+                              "elif": [{"when": {"on": "b", "part": "on"}, "colour": 3, "level": 50}], "unlit": "off"}},
+                   {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "b", "part": "on"}]},
+                    "light": {"when": {"not": {"on": "b", "part": "on"}}, "colour": 1}}]}   # lit while it's off
+    var rt = Runtime.init(load(split(doc, nil).program))
+    proc look(rt: var Runtime, i: int): string = rt.led(rt.control_at(CK_SWITCH, i)).color.look_text
+    check rt.look(1) == "000000"                          # neither: Otherwise (dark)
+    check rt.look(2) == "112233"                          # b off: lit
+    rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)     # b on
+    check rt.look(1) == "00FF00/50" and rt.look(2) == "112233/10"
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # a on too: the If's
+    check rt.look(1) == "FF0000"
+    var bad = doc.copy
+    bad["controls"][0]["light"]["elif"] = %*[{"colour": 3}]
+    expect LowerError: discard split(bad, nil)
+
   test "a standard switch's light goes to its record and comes back":
     let base = %*{"switches": [{"send_mode": "toggle", "cc": 1}]}
     for (off, on) in [(%*{"colour": 2, "dim": true}, %*{"colour": 2}),

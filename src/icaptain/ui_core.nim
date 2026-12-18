@@ -538,6 +538,9 @@ proc tick*(self: var UiApp, now: uint32): bool =
     if self.view.config != self.sent_cfg:
       send_config(self.view.config)
       self.sent_cfg = self.view.config
+  if self.ui.end_knob_edit:
+    send_command CMD_END_EDIT
+    self.ui.end_knob_edit = false
   if self.ui.rig_request != RQ_NONE:            # Save, Load or Delete a rig, once the config's gone
     if self.view.config != self.sent_cfg:
       send_config(self.view.config)

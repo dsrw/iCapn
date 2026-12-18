@@ -580,7 +580,11 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
   if light{"while"}.get_str == "down":
     return (l.lit_unlit(%*{"ctl": id, "prop": "down"}, light, id), nil)
   if light{"when"} != nil:
-    return (l.lit_unlit(l.lower_expr(light["when"]), light, id), nil)
+    var x = l.lit_unlit(l.lower_expr(light["when"]), light, id)
+    for e in light{"elif"}.get_elems:          # Else if: each its own colour, in turn; else unlit
+      if e.kind != JObject or e{"when"} == nil: fail(id & ": each of a light's elif has a when")
+      x["cond"].add %*{"when": l.lower_expr(e["when"]), "then": l.shade_text(e, 0, FULL_LEVEL)}
+    return (x, nil)
   if light{"by"} != nil:
     let (gid, _, list) = l.part_of(light["by"], "option", LISTS, id & "/light")
     let m = memory_name(gid, list.part_id)

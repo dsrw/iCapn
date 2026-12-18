@@ -188,6 +188,7 @@ type
     knob_hold_look*: int       ## ...its colour lit (`pack_look`), -1: none (the accent)
     mode_before*: SendMode     ## a switch's mode when its Mode edit began
     knob_edit*: KnobEditView   ## a switch's knobs being edited from the footswitches
+    end_knob_edit*: bool       ## a hold on home while they are: back out of it (`ui_core` tells core0)
     learn*: LearnState         ## MIDI learn's walkthrough (SC_LEARN)
     saved_slots*: int          ## rigs the pedal can keep (0: none; no Save rig or Load rig)
     saved*: seq[SavedEntry]    ## the saved rigs, by name (core0's)

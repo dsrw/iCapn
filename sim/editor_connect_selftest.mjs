@@ -188,6 +188,20 @@ async function scenario(engine, base) {
     await pedalPress(5);
     await sleep(600);
     check('...the picker off again: nothing selected, and a press there selects nothing', (await ev(sel)) === '', await ev(sel));
+    { // The MIDI log follows what the pedal sends, a press made there too (as its own log does).
+      const LOG = `document.querySelector('.rbody .intro .log .lines')`;
+      const log = () => ev(`(() => { const l = ${LOG}; return l ? { top: Math.round(l.scrollTop), max: l.scrollHeight - l.clientHeight, n: l.children.length } : null; })()`);
+      for (let k = 0; k < 40 && ((await log())?.max ?? 0) <= 60; k++) await pedalPress(1);
+      await ev(`(() => { const e = ${LOG}; e.scrollTop = 0; e.dispatchEvent(new Event('scroll')); return 1; })()`);
+      await sleep(300);
+      const up = await log();
+      await pedalPress(1);
+      await sleep(600);
+      const l = await log();
+      check('the MIDI log, scrolled up: a press on the pedal brings it back to the newest',
+            up && up.top === 0 && up.max > 60 && l.top >= l.max - 2, JSON.stringify({ up, l }));
+      if ((await log()).n % 2) await pedalPress(1);     // (the drive as it was: an even number of presses)
+    }
     await pick(true);
     await pedalPress(5);
     check('...off: it opens its switch', await until(`/Footswitch 5/.test(${sel})`), await ev(sel));

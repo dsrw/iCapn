@@ -297,6 +297,8 @@ var
   toe_down: array[PEDALS, bool]
   push_down = false
   pedal_home = true               ## the pedal's screen is home (its stream says; till then, home)
+  log_snap = false                ## the pedal sent something: the MIDI log goes to its newest
+  if_lights: seq[string]          ## switches ("page:index") whose light was made If…: its form stays up
   g_on: Table[string, bool]       ## what the pedal last sent, per part: "gear.part"
   g_opt: Table[string, string]
   g_knob: Table[string, int]
@@ -1067,6 +1069,7 @@ proc heard(bytes: seq[int]) =
       k += 1
       continue
     midi_log.add line
+    log_snap = true             # (as on the pedal: what it sent brings its log back to the newest)
   follow_one_at_a_time()
   if midi_log.len > 80: midi_log = midi_log[^80 .. ^1]
 
@@ -2150,6 +2153,10 @@ proc left(): VNode =
         if going != "":
           span(class = "sending", role = "status", title = "The rig's last change, on its way to the pedal"):
             text going
+        if pedal == nil and fw_pedal == nil and up.error == "":     # (the simulator: a real one restarts itself)
+          button(class = "btn small", title = "Restart the pedal: a fresh one with this rig, on its first page"):
+            text "↻ Restart"
+            proc onclick(ev: Event, n: VNode) = restart_sim()
         button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
                title = "The rig's settings (screen, lights, palette) and, connected, the pedal's own (brightness, wireless, MIDI)"):
           text "⚙ Settings"
@@ -2713,11 +2720,15 @@ proc pedal_setting(r: PedalSettingRow): VNode =
       redraw(), r.lo, r.hi)
 
 proc midi_log_view(): VNode =
+  ## Oldest at the top, the newest at the bottom, as on the pedal; and as there, what the
+  ## pedal sends (the simulator's, or a connected one's) brings it back to the newest; scrolled
+  ## up, it stays till then (`logs_follow`).
   build_html(tdiv(class = "log")):
     h6: text "MIDI out"
-    if midi_log.len == 0: tdiv: text "Nothing sent yet"
-    for k in countdown(midi_log.len - 1, max(0, midi_log.len - 60)):
-      tdiv: text midi_log[k]
+    tdiv(class = "lines"):
+      if midi_log.len == 0: tdiv: text "Nothing sent yet"
+      for k in max(0, midi_log.len - 60) ..< midi_log.len:
+        tdiv: text midi_log[k]
 
 proc sim_strip(): VNode =
   ## The pedal's screen, and beside it the MIDI log: in Play with something selected (⌘-click;
@@ -2729,12 +2740,12 @@ proc sim_strip(): VNode =
         tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
       else:
         canvas(id = "screen", width = "240", height = "240",
-               title = "The pedal's screen: scroll to turn, click to push, hold for setup")
+               title = "The pedal's screen: scroll to turn, click to push, hold " & (if pedal_home: "for setup" else: "to go back"))
       tdiv(class = "enc"):
         button(title = (if pedal_home: "Settings" else: "Back"), `data-hold` = "1"):
           verbatim(if pedal_home: SETTINGS_ICON else: BACK_ICON)
         button(title = "Turn left", `data-turn` = "-1"): text "↺"
-        button(title = "Push (hold for setup)", `data-push` = "1"): text "●"
+        button(title = "Push (hold " & (if pedal_home: "for setup)" else: "to go back)"), `data-push` = "1"): text "●"
         button(title = "Turn right", `data-turn` = "1"): text "↻"
       tdiv(class = "simnote"):
         if up.error != "" and sim == nil: text "Can't run this yet"
@@ -2745,11 +2756,6 @@ proc sim_strip(): VNode =
             proc onclick(ev: Event, n: VNode) = restart_sim()
         elif sim == nil and pedal == nil and sim_loading: text "Loading the pedal…"
         elif up.error != "": text "Runs the last version that could (fix the problems: ⚠)"
-        else:
-          text(if pedal != nil: "The pedal · " else: "Keeps its state as you edit · ")
-          a(class = "go", title = "A fresh pedal with this rig, on its first page"):
-            text "Restart"
-            proc onclick(ev: Event, n: VNode) = restart_sim()
     if side_log: midi_log_view()
     button(class = "simclose", title = "Hide the pedal's screen"):
       text "▾ Hide"
@@ -3093,11 +3099,8 @@ proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
   if derived != nil:
     result.add ("first", if derived{"pad"} != nil: "The pad's colour" else: "Following its first step")
   result.add ("down", "While pressed")
-  result.add ("cond", "While…")
-  var options = now == "by"
-  for id in doc.gear_ids:
-    if doc.gear(id).lists.len > 0: options = true
-  if options: result.add ("by", "Depending on…")
+  result.add ("cond", "If…")
+  if now == "by": result.add ("by", "Depending on…")    # (one from a file: If… turns it into one)
   if now == "pad" or doc.first_pad[0] != "":
     result.add ("pad", if derived != nil and derived{"pad"} != nil: "Another pad's colour" else: "A pad's colour")
   result.add ("always", "Always")
@@ -3514,25 +3517,27 @@ proc percent_in(value: int, aria: string, commit_to: proc (v: int), lo = 1): VNo
 
 const UNLIT_CHOICES = ["rig", "off", "level", "other"]
 
-proc look_editor(k: Look, what: string, commit: proc (k: Look), unlit = true): VNode =
-  ## A light's colour, how bright it is lit, and (with `unlit`) unlit: dim
-  ## (at the rig's brightness, or its own), off, or another colour.
+proc look_editor(k: Look, what: string, commit: proc (k: Look), unlit = true, lit = true,
+                 unlit_label = "Unlit"): VNode =
+  ## A light's colour, how bright it is lit (without `lit`, neither), and (with `unlit`)
+  ## unlit: dim (at the rig's brightness, or its own), off, or another colour.
   let rig = doc.rig_unlit
   let (uc, ul) = doc.unlit_shade(k)
   build_html(tdiv(class = "light")):
-    span: text "Colour"
-    swatches(k.colour, FULL_LEVEL, "Colour ", proc (n: int) =
-      var x = k
-      x.colour = n
-      commit(x))
-    span: text "Brightness"
-    tdiv(class = "lit-when"):
-      percent_in(k.level, what & " lit brightness", proc (v: int) =
+    if lit:
+      span: text "Colour"
+      swatches(k.colour, FULL_LEVEL, "Colour ", proc (n: int) =
         var x = k
-        x.level = v
+        x.colour = n
         commit(x))
+      span: text "Brightness"
+      tdiv(class = "lit-when"):
+        percent_in(k.level, what & " lit brightness", proc (v: int) =
+          var x = k
+          x.level = v
+          commit(x))
     if unlit:
-      span: text "Unlit"
+      span: text unlit_label
       tdiv(class = "lit-when"):
         let sw = build_html(italic(class = "pswatch", title = "Unlit"))
         discard sw.styled("background:" & doc.shade_hex(uc, ul) &
@@ -3594,6 +3599,38 @@ proc by_row(s: Slot, i: int, o: JsonNode, e: JsonNode): VNode =
     if kind notin ["dark", "pad"]:
       look_editor(look_of(e), "Its light on " & name, proc (k: Look) =
         edit_ctl(s, proc (d, c: JsonNode) = d.set_by_look(c, oid, k)), unlit = kind == "cond")
+
+proc light_if_editor(s: Slot, i: int, c: JsonNode): VNode =
+  ## If… (a condition, its colour), each Else if (its condition, its colour), Otherwise (unlit).
+  let l = c["light"]
+  let k = look_of(l)
+  build_html(tdiv(class = "iflight")):
+    tdiv(class = "branch"):
+      tdiv(class = "bname"): text "If"
+      tdiv(class = "lit-when"):
+        cond_editor("light:sw" & $i, l["when"], "Its light", proc (f: proc (d, x: JsonNode): JsonNode) =
+          edit_ctl(s, proc (d, c: JsonNode) = c["light"]["when"] = f(d, c["light"]{"when"})))
+      look_editor(k, "Its light", proc (k: Look) =
+        edit_ctl(s, proc (d, c: JsonNode) = c["light"].put_look(k)), unlit = false)
+    for n, e in c.light_elifs:
+      tdiv(class = "branch"):
+        tdiv(class = "bname"): text "Else if"
+        tdiv(class = "lit-when"):
+          cond_editor("light:sw" & $i & ":elif" & $n, e{"when"}, "Its light, Else if " & $(n + 1),
+            proc (f: proc (d, x: JsonNode): JsonNode) =
+              edit_ctl(s, proc (d, c: JsonNode) =
+                let x = c["light"]["elif"][n]
+                x["when"] = f(d, x{"when"})))
+          button(class = "x", title = "Remove this Else if"):
+            text "✕"
+            proc onclick(ev: Event, v: VNode) =
+              picking = nil
+              edit_ctl(s, proc (d, c: JsonNode) = c.remove_light_elif(n))
+        look_editor(look_of(e), "Its light, Else if " & $(n + 1), proc (k: Look) =
+          edit_ctl(s, proc (d, c: JsonNode) = c.set_elif_look(n, k)), unlit = false)
+    tdiv: button_to("+ Else if", proc () = edit_ctl(s, proc (d, c: JsonNode) = d.add_light_elif(c)), "btn small")
+    look_editor(k, "Its light", proc (k: Look) =
+      edit_ctl(s, proc (d, c: JsonNode) = c["light"].put_look(k)), lit = false, unlit_label = "Otherwise")
 
 proc by_light_editor(s: Slot, i: int, c: JsonNode): VNode =
   ## Which list the light depends on (gear's, or the Pedal's), and each of its options' light.
@@ -4034,7 +4071,9 @@ proc switch_panel(i: int): VNode =
       for ev in c.event_keys:
         if ev.starts_with("held:"): event_block(s, i, c, ev)
     h4: text "Light"
-    let lmode = if c != nil: doc.light_mode(c) else: "none"
+    let if_key = cur_page() & ":" & $i
+    var lmode = if c != nil: doc.light_mode(c) else: "none"
+    if lmode == "first" and if_key in if_lights: lmode = "cond"     # (chosen: its If stays up)
     if stated:
       hint("Each state's colour is its light: click a state's dot to change it.")
     elif c != nil and c{"light"} == nil and c.steps_any:
@@ -4045,10 +4084,9 @@ proc switch_panel(i: int): VNode =
         text "Lit"
         choice(lmode, light_modes(c, lmode), "Lit", proc (v: string) =
           picking = nil
+          if v == "cond": (if if_key notin if_lights: if_lights.add if_key)
+          else: if_lights.keep_it_if(it != if_key)
           edit_ctl(s, proc (d, c: JsonNode) = d.set_light_mode(c, v)))
-        if lmode == "cond":
-          cond_editor("light:sw" & $i, c["light"]["when"], "Its light", proc (f: proc (d, x: JsonNode): JsonNode) =
-            edit_ctl(s, proc (d, c: JsonNode) = c["light"]["when"] = f(d, c["light"]{"when"})))
         if lmode == "pad":
           let l = c["light"]
           part_picker("light-pad:sw" & $i, "Its light", W_PAD, l["pad"].get_str, l["part"].get_str,
@@ -4056,6 +4094,8 @@ proc switch_panel(i: int): VNode =
               c["light"] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
             proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["part"] = %v), no_memory = true)
     if stated: discard
+    elif lmode == "cond":
+      light_if_editor(s, i, c)
     elif lmode == "by":
       by_light_editor(s, i, c)
     elif c != nil and c{"light"}{"pad"} != nil: discard    # (the computer's colours: nothing to pick)
@@ -5475,6 +5515,8 @@ proc icap_app_do(action, arg: cstring) {.exportc.} =
 
 proc icap_app_redraw() {.exportc.} = redraw()
 
+proc logs_follow(snap: bool) {.importjs: "icapLogsFollow(#)".}
+
 proc after_render() =
   if sim_repaint and sim != nil and has_element("screen"):   # shown again: a new, blank canvas
     paint(sim_image, "screen")
@@ -5497,6 +5539,8 @@ proc after_render() =
         pairs.add cstring(other)
         pairs.add cstring(me)
   draw_lines(pairs)
+  logs_follow(log_snap)
+  log_snap = false
   if native_app(): native_after_render()
 
 # --- start ------------------------------------------------------------------------------------------

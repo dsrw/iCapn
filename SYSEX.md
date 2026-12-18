@@ -327,7 +327,7 @@ Each event is a type byte and a fixed length:
 | 10 | knob editing (FIRMWARE-CHANGES 32) | the switch editing its knobs (0x7F: it ended), the selected knob; sent when either changes |
 | 11 | one of the program's memories | its number `num2`, value + 2^20 `num3`; all at first (and after a program upload), then when one changes; at most 12 a frame, the rest in the next. The program names them (each part of gear and Memories as `<gear>.<part>`: `drive.on`, `amp.option` with its options' names, `amp.volume`), so an editor that uploaded it knows what each is |
 | 12 | the screen's backlight | 0..100 % (0: dark); at first, then when it changes (FIRMWARE-CHANGES 50) |
-| 13 | the screen (protocol 10) | 0 home, 1 elsewhere (what a hold does there: setup from home, else back); at first, then when it changes |
+| 13 | the screen (protocol 10) | 0 home, 1 elsewhere or editing knobs on home (what a hold does there: setup from home, else back); at first, then when it changes |
 
 ### Driving
 

@@ -140,6 +140,7 @@ proc light_numbers(n: JsonNode, acc: var seq[int]) =
       elif k in ["unlit", "else"] and v.kind == JObject: light_numbers(v, acc)
       elif k == "colours":
         for _, e in v.pairs: light_numbers(e, acc)
+      elif k == "elif": light_numbers(v, acc)
   of JArray:
     for v in n: light_numbers(v, acc)
   else: discard
@@ -1736,7 +1737,7 @@ proc light_sound(d: JsonNode, n: JsonNode): bool =
         if r.is_read("option") and v{1}.kind == JString:
           let l = d.read_part(r, "option")
           if l == nil or l.option(v[1].get_str) == nil: return false
-      of "colours": continue           # each option's own: `by_entry_sound`
+      of "colours", "elif": continue   # each option's own, each Else if's: `by_entry_sound`, `playable`
       else: discard
       if not d.light_sound(v): return false
   of JArray:
@@ -1776,6 +1777,65 @@ proc recolour*(d: JsonNode, c: JsonNode, k: Look) =
   else:
     let x = d.derived_light(c, k)
     c["light"] = if x != nil: x else: lit_while(%"down", k)
+
+# An If… light: lit (its colour) while its `when`; else if (`elif`, each its own colour)
+# while each in turn; Otherwise its `unlit`.
+
+proc light_elifs*(c: JsonNode): seq[JsonNode] =
+  ## An If… light's Else ifs.
+  c{"light"}{"elif"}.get_elems
+
+proc add_light_elif*(d: JsonNode, c: JsonNode) =
+  ## A new Else if, at the end: it asks what it watches; the next colour after the last.
+  let l = c["light"]
+  let xs = c.light_elifs
+  let last = if xs.len > 0: xs[^1]{"colour"}.get_int(1) else: look_of(l).colour
+  let n = if d.colours > 0: last mod d.colours + 1 else: 1
+  if l{"elif"} == nil or l["elif"].kind != JArray: l["elif"] = new_j_array()
+  l["elif"].add %*{"when": {"on": "", "part": ""}, "colour": n}
+
+proc remove_light_elif*(c: JsonNode, n: int) =
+  let l = c{"light"}
+  if l{"elif"} == nil or n notin 0 ..< l["elif"].len: return
+  l["elif"].elems.delete n
+  if l["elif"].len == 0: l.delete "elif"
+
+proc set_elif_look*(c: JsonNode, n: int, k: Look) =
+  ## An Else if's colour and brightness (it has no unlit: that's the Otherwise).
+  let e = c{"light"}{"elif"}{n}
+  if e == nil: return
+  for key in ["colour", "level"]: e.drop key
+  e["colour"] = %k.colour
+  if k.level != FULL_LEVEL: e["level"] = %k.level
+
+proc light_if_of_by*(d: JsonNode, c: JsonNode): bool =
+  ## A light Depending on an option, as an If…: If it's the first option with a colour,
+  ## Else if each other one, Otherwise its `else` (dark when it has none). False (as it
+  ## was) when an option's light is more than a colour (a condition, a pad's).
+  let l = c["light"]
+  let (g, p) = (l["by"]{"option"}.get_str, l["by"]{"part"}.get_str)
+  let lst = d.gear(g).list_part(p)
+  if lst == nil: return false
+  var branches: seq[JsonNode]
+  for o in lst.options:
+    let e = l{"colours"}{o{"id"}.get_str}
+    if e == nil or (e.kind == JString and e.get_str == "off"): continue
+    if e.kind == JObject and (e{"when"} != nil or e{"pad"} != nil): return false
+    let k = look_of(e)
+    var b = %*{"when": {"eq": [{"option": g, "part": p}, o{"id"}]}, "colour": k.colour}
+    if k.level != FULL_LEVEL: b["level"] = %k.level
+    branches.add b
+  if branches.len == 0: return false
+  var x = branches[0]
+  let els = l{"else"}
+  if els == nil or (els.kind == JString and els.get_str == "off"): x["unlit"] = %"off"
+  else:
+    let k = look_of(els)
+    x["unlit"] = %*{"colour": k.colour}
+    x["unlit"]["level"] = %k.level
+  if branches.len > 1: x["elif"] = %branches[1 .. ^1]
+  c["light"] = x
+  true
 
 proc light_mode*(d: JsonNode, c: JsonNode): string =
   ## "none", "first" (following its first step), "down", "cond", "by", "always",
@@ -1855,6 +1915,8 @@ proc set_light_mode*(d: JsonNode, c: JsonNode, mode: string) =
   of "down": c["light"] = lit_while(%"down", k)
   of "always": c["light"] = shade_json(k)
   of "cond":
+    let was = c{"light"}
+    if was != nil and was.kind == JObject and was{"by"} != nil and d.light_if_of_by(c): return
     var w = d.light_when(c{"on"}{"press"}{0})
     if w == nil or w.kind != JObject or w.cond_kind == "": w = %*{"on": "", "part": ""}
     c["light"] = lit_while(w, k)
@@ -1885,6 +1947,11 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
   if l.is_read("pad"):
     return "in the colour the computer gives " & d.ref_text(l["pad"].get_str, l["part"].get_str) & " (dark till it does)"
   let w = l{"when"}
+  if w.cond_kind != "" and l{"elif"} != nil:
+    result = "while " & d.cond_text(w)
+    for e in l["elif"].get_elems:
+      if e{"when"}.cond_kind != "": result &= ", else in another colour while " & d.cond_text(e["when"])
+    return
   if w.cond_kind != "": return "while " & d.cond_text(w)
   if w{"or"} != nil and w["or"].get_elems.all_it(it.cond_kind == "group"):
     return "while the rig matches any of its groups"
@@ -2788,6 +2855,11 @@ proc playable*(doc: JsonNode): JsonNode =
       if following: d.auto_light(c)   # a light following a step left out: lit while pressed
       elif c{"light"} != nil and not d.light_sound(c["light"]):  # one reading what isn't there yet
         c["light"] = lit_while(%"down", light_colours(c))
+      elif c{"light"}{"elif"} != nil:          # an Else if not finished: left out
+        var keep = new_j_array()
+        for e in c["light"]["elif"]:
+          if e{"when"} != nil and d.light_sound(e["when"]): keep.add e
+        if keep.len > 0: c["light"]["elif"] = keep else: c["light"].delete "elif"
       elif c{"light"}{"colours"} != nil:       # an option whose condition isn't finished: dark
         var gone: seq[string]
         for o, e in c["light"]["colours"].pairs:
@@ -2944,6 +3016,10 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
     if l{"when"} != nil and l["when"].cond_kind != "":
       let m = d.cond_missing(l["when"])
       if m != "": result.add Problem(what: d.describe(c), text: "Its light " & m & ".")
+    for n, e in l{"elif"}.get_elems:
+      if e{"when"}.cond_kind != "":
+        let m = d.cond_missing(e["when"])
+        if m != "": result.add Problem(what: d.describe(c), text: "Its light, Else if " & $(n + 1) & ", " & m & ".")
     if l{"by"} != nil:
       let lst = d.read_part(l["by"], "option")
       if lst == nil: result.add Problem(what: d.describe(c), text: "Its light depends on no gear with options.")

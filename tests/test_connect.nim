@@ -755,7 +755,7 @@ suite "editing knobs on the pedal (core0)":
     discard app.pass()
     check StreamEvent(kind: EV_STATE, index: on, value: 1) in ev
 
-  test "going into setup finishes it":
+  test "holding the push finishes it (back), staying home; held again, setup":
     var ui = UiApp.init(STD10, app.engine.config)
     proc both(app: var IoApp, ui: var UiApp, ms = 25) =
       app.later(ms)
@@ -769,8 +769,15 @@ suite "editing knobs on the pedal (core0)":
     both(app, ui)
     both(app, ui, 1500)
     both(app, ui)
-    check ui.ui.screen == SC_SETUP
+    check ui.ui.screen == SC_MAIN
     check not app.rules.knob_editing and not app.last_status.edit_on
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
+    both(app, ui)
+    discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 1)))   # held again: setup
+    both(app, ui)
+    both(app, ui, 1500)
+    both(app, ui)
+    check ui.ui.screen == SC_SETUP
     discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
     both(app, ui)
 

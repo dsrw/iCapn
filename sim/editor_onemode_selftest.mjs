@@ -321,6 +321,27 @@ async function scenario(engine, base) {
     check('Select off (Play): nothing selected, nothing related, no lines; the panel the screen and the MIDI log',
           none.sel === 0 && none.rel === 0 && none.lines === 0 && (await ev(`__t.sel()`)) === '' && !!(await ev(`!!document.querySelector('.rbody .intro .log')`)),
           JSON.stringify(none));
+    // The MIDI log, as on the pedal: the newest at the bottom; what the pedal sends brings it
+    // back there; scrolled up, it stays till then.
+    const LOG = `document.querySelector('.rbody .intro .log .lines')`;
+    const log = () => ev(`(() => { const l = ${LOG}; return { top: Math.round(l.scrollTop), max: l.scrollHeight - l.clientHeight,
+      last: l.lastElementChild.textContent, n: l.children.length }; })()`);
+    for (let k = 0; k < 60 && (await log()).max <= 60; k++) { await ev(`__t.sw(1)`); await sleep(60); }
+    await sleep(400);
+    let l = await log();
+    check('the MIDI log: the newest at the bottom, and it follows', l.max > 0 && l.top >= l.max - 2 && /CC/.test(l.last), JSON.stringify(l));
+    await ev(`(() => { const e = ${LOG}; e.scrollTop = 0; e.dispatchEvent(new Event('scroll')); return 1; })()`);
+    await ev(`window.dispatchEvent(new Event('resize')); 1`);
+    await ev(`__t.setting('play')`);
+    await sleep(400);
+    l = await log();
+    check('...scrolled up, it stays there (a redraw, nothing sent)', l.top === 0, JSON.stringify(l));
+    await ev(`__t.sw(1)`);
+    await sleep(600);
+    l = await log();
+    check('...a press that sends brings it back to the newest', l.max > 0 && l.top >= l.max - 2, JSON.stringify(l));
+    await ev(`__t.sw(1)`);                       // (the drive as it was)
+    await sleep(300);
     await ev(`__t.hit(__t.item('gear', 'drive'), 'sel')`);
     await sleep(300);
     const play = await ev(`__t.marks()`);

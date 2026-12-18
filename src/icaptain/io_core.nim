@@ -1257,6 +1257,8 @@ proc tick*(self: var IoApp): bool =
       if self.delete_rig(int(cmd.arg)): self.note_rig(RN_DELETED)
     of CMD_RESTART:
       if self.restart_at == 0: self.restart_at = max(1'u32, now + RESTART_DELAY_MS)
+    of CMD_END_EDIT:
+      if self.rules_on and self.rules.knob_editing: self.rules.end_edit()
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
       elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()
@@ -1453,7 +1455,8 @@ proc tick*(self: var IoApp): bool =
       self.stream.set_knob_edit(self.rules.edit_sw, self.rules.rt.edit_knob)
     else: self.stream.set_knob_edit(-1, -1)
     self.stream.set_backlight(display_backlight(self.engine.brightness))
-    self.stream.set_home(self.ui.screen == SC_MAIN)
+    # (Editing knobs, a hold backs out of that: the editor's button shows back.)
+    self.stream.set_home(self.ui.screen == SC_MAIN and not (self.rules_on and self.rules.knob_editing))
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   if self.mirror_test.on: self.mirror_test.pump(self.hal, now)   # (last: only what fits)
