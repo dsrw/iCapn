@@ -154,23 +154,34 @@ The second layout (firmware from protocol 11; INFO's firmware flags, bit 4):
 0x000000  boot2 + the bootloader           64 KB   never updated over SysEx
 0x010000  slot A                           640 KB  the app, linked to run here
 0x0B0000  slot B                           640 KB  the app, linked to run here
-0x150000  saved rigs                       648 KB  18 slots of 36 KB (rig_store.nim)
+0x150000  saved rigs                       648 KB  162 sectors of 4 KB (rig_store.nim)
 0x1F2000  the kept state                   16 KB   two halves of a log (live_store.nim)
 0x1F6000  the slot record                  4 KB    a log of 256 B records
 0x1F7000  the simulator's mark             4 KB    (hal/pico/flash.nim)
 0x1F8000  rules program                    16 KB   (as before)
 0x1FC000  config                           16 KB   (as before)
+0x200000  saved rigs, on a bigger chip     to its end (flash_chip.nim)
 ```
 
-Everything sits in the first 2 MB: the build declares a 2 MB part
-(`PICO_BOARD=pico`), and boards with 2 MB stay supported; a write past what
-the chip has would wrap round onto the bootloader. The app is ~510 KB of a
+Everything but more saved rigs sits in the first 2 MB, and boards with 2 MB
+stay supported. A write past what the chip has would wrap round onto the
+bootloader, so the pedal uses flash past 2 MB only when both its chip (its
+JEDEC ID, read at boot: command 9F, capacity 2^byte 3) and its board (`Board.flash_size`:
+the STD10's is 8 MB) say it's there: the smaller of the two, and 2 MB when the
+chip's answer isn't sensible (not 2-16 MB) or the board doesn't say
+(`flash_chip.flash_size`, unit-tested in `test_rig_store`). The emulator's chip
+answers as a 2 MB one (`flashLog2` with `flashWrites` says otherwise; without
+`flashWrites` it doesn't answer, as stock rp2040js, and the pedal takes 2 MB).
+The build declares a 16 MB part to the SDK (`PICO_FLASH_SIZE_BYTES`, whose erase
+and program refuse anything past it) and links the app to its slot. The app is ~510 KB of a
 640 KB slot (the build says how much is to spare, and the link fails if it
 outgrows one: `csource/CMakeLists.txt`). Rules and config don't move, so a
 pedal keeps its rig and settings through updates, and through the change of
-layout. A saved rig is a header page and its bundle (the config's length, a
-config and a program, each up to 16 KB less their region's header): 36 KB
-holds the biggest rig the pedal takes.
+layout. Saved rigs are kept deflated in 4 KB sectors, any free one (from the
+top down), each a part of one rig with a 16-byte header, and a commit record
+written last (`rig_store.nim`; SYSEX.md, "Saved rigs"): a rig made in the
+editor usually takes one sector, so 162 on 2 MB (255 at most, which an 8 MB
+chip reaches).
 
 The kept state is what the pedal remembers of each rig as it was left (its
 toggles, lists, knobs, snapshots, page, the standard switches' and encoder's
@@ -195,9 +206,10 @@ editor, carrying a second-layout firmware (`layout` in its description,
 (`pedal.js`: `firmware.pedal.layoutChanged`): it says to update it by hand,
 once, and offers the file. Flashing the uf2 by hand writes the bootloader,
 both slots and a record at the new place; the rules and the config are where
-they were, so the rig and settings stay. The old record left at 0x1F0000 is
-inside a saved-rig slot's data, and what the old slot B left where the
-saved rigs are now is never taken for one (no header with its CRC).
+they were, so the rig and settings stay. What the old layout left where the
+saved rigs are now (its record, its slot B) is never taken for one (no part
+or commit with its CRC), and a sector with anything but a part in it is
+erased before it's used.
 
 ### Flashing by hand, once (a pedal on the first layout)
 

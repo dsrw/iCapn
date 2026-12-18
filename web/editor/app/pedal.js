@@ -15,8 +15,8 @@
 //   pedal.link.subscribe(fn)   the stream's events, as the simulator's link gives them
 //   await pedal.upload({program, config})      {ok, replies, error}; paced by the pedal's ACKs (its window)
 //   await pedal.readRig()   {config (the blob, as text), program (bytes)}
-//   pedal.savedRigs ...     the rigs it keeps (protocol 11; `info.savedRigs`): savedRigs(),
-//                           readSavedRig(slot), saveRig({config, program}, {replace}), deleteSavedRig(slot)
+//   pedal.savedRigs ...     the rigs it keeps (protocol 14; `info.savedRigs`): savedRigs(),
+//                           readSavedRig(serial), saveRig({config, program}, {replace}), deleteSavedRig(serial)
 //   pedal.stop()            let the pedal go: playing, unlocked, unsubscribed; no reconnecting
 //
 // Firmware: a pedal must run the firmware the editor carries (`firmware`, else
@@ -227,9 +227,9 @@
         move(j, f) { return self._call((l) => l.move(j, f)); },
         upload(items) { return self.upload(items); },
         savedRigs() { return self._call((l) => l.savedRigs()); },
-        readSavedRig(slot) { return self._call((l) => l.readSavedRig(slot)); },
+        readSavedRig(serial) { return self._call((l) => l.readSavedRig(serial)); },
         saveRig(rig, opts) { return self._call((l) => l.saveRig(rig, opts)); },
-        deleteSavedRig(slot) { return self._call((l) => l.deleteSavedRig(slot)); },
+        deleteSavedRig(serial) { return self._call((l) => l.deleteSavedRig(serial)); },
       };
     }
 

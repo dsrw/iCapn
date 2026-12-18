@@ -9,7 +9,7 @@ import ./models/board
 
 const STD10* = Board(
   ## PaintAudio MIDI Captain STD10. Confirmed (SPEC §12c): a stock Raspberry Pi
-  ## Pico (RP2040), 2 MB flash, standard Pico pinout baseline, 10 switches,
+  ## Pico (RP2040), standard Pico pinout baseline, 10 switches,
   ## 3 NeoPixels/switch, a 240x240 ST7789, and the LC12S radio to the Mate.
   ##
   ## FACTS (SPEC §0): radio CS=GP4, SET=GP5, UART GP16(TX)/GP17(RX), config
@@ -102,7 +102,9 @@ const STD10* = Board(
   radio: RadioSpec(
     present: true,
     uart_tx: 16, uart_rx: 17, cs: 4, set_pin: 5,  # FACT (SPEC §0)
-    config_baud: 9600, midi_baud: 31250))
+    config_baud: 9600, midi_baud: 31250),
+  flash_size: 8 * 1024 * 1024)  # an 8 MB chip (the owner's; the build declares a 2 MB part,
+                                # and the pedal checks the chip's own ID before using more)
 
 const DIY_DEMO* = Board(
   ## The reference DIY controller (SPEC §13b): a bare RP2040 + a 2x4 of
@@ -119,7 +121,8 @@ const DIY_DEMO* = Board(
   battery_charge_en: NO_PIN,
   usb_vbus_en: NO_PIN,
   din: DinSpec(present: false),
-  radio: RadioSpec(present: false))
+  radio: RadioSpec(present: false),
+  flash_size: 2 * 1024 * 1024)  # a Pico's
 
 const S3_DEVKITC* = Board(
   ## A DIY pedal on an ESP32-S3-DevKitC-1 N16R8 (or a clone): 16 MB flash, 8 MB

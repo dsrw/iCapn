@@ -307,7 +307,8 @@ proc ssi_write(e: var Emu, offset: uint32, value: uint32) =
   of 0xf8: e.ssi_txddriveedge = value and 0xff
   of 0xf4: e.ssi_spictlr0 = value
   of 0x60:
-    if value == 0x05: e.ssi_dr0 = 0
+    if e.ssi_id_byte(value): discard   # (with set_flash_writes: emu.nim)
+    elif value == 0x05: e.ssi_dr0 = 0
   else: discard
 
 proc init_sys(e: var Emu) =

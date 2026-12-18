@@ -23,7 +23,6 @@ export EDIT_KNOBS_MAX
 import ./core
 import ./models/[config, palette, midi, controls]
 from ./pad import PadBeat
-from ./dfu/layout import RIG_SLOTS
 import ./ui/model
 
 when defined(pico):
@@ -37,7 +36,7 @@ const
   STATUS_LEN* = 40       ## the home screen's status line, in characters
   EDIT_NAME_LEN* = 24    ## a knob's or gear's name while editing knobs
   GEAR_NAME_LEN* = 24    ## the USB device's name core1 gets (gear mode)
-  SAVED_MAX* = RIG_SLOTS ## saved rigs core1 lists (rig_store.nim)
+  SAVED_MAX* = 32        ## saved rigs core1 lists, at most (rig_store.nim): the first, by name
   SAVED_NAME_LEN* = 24   ## ...and each one's name, as far as it shows
 
 # --- what crosses ---------------------------------------------------------------
@@ -63,8 +62,8 @@ type
     CMD_ENCODER_PUSH  ## fire the encoder's push control (a click on main)
     CMD_RESTART       ## save the config and restart (a new USB role takes effect)
     CMD_SAVE_RIG      ## keep the rig (the config core1 sent first) as a saved rig, by its name
-    CMD_LOAD_RIG      ## play the saved rig in slot `arg` instead of this one
-    CMD_DELETE_RIG    ## delete the saved rig in slot `arg`
+    CMD_LOAD_RIG      ## play the saved rig `arg` (its serial) instead of this one
+    CMD_DELETE_RIG    ## delete the saved rig `arg` (its serial)
     CMD_END_EDIT      ## stop editing knobs (the push held while they were)
     CMD_GO_PAGE       ## go to page `arg` (the menus' Pages, once the config's gone)
     CMD_TUNER         ## the tuner (TUNER.md): `arg` 1 open it, 0 close it
@@ -72,7 +71,7 @@ type
   CommandReq* = object
     ## core1 -> core0: a command, and what it's about.
     cmd*: Command
-    arg*: int32       ## CMD_LOAD_RIG, CMD_DELETE_RIG: the slot (Load: DEMO_SLOT + k, demo rig k)
+    arg*: int32       ## CMD_LOAD_RIG, CMD_DELETE_RIG: the rig's serial (Load: DEMO_SERIAL + k, demo rig k)
 
   OutRequest* = object
     ## core1 -> core0: a message to send (MIDI learn), and where.
@@ -118,12 +117,13 @@ type
     usb_gear*: bool          ## USB is the host of a MIDI device (gear mode) since power-on
     gear_on*, gear_midi*: bool  ## ...a device is attached; it has MIDI
     gear_name*: array[GEAR_NAME_LEN, char] ## ...its name (NUL-padded; empty till read)
-    saved_slots*: int8       ## how many rigs the pedal keeps (0: none here; rig_store.nim)
-    saved_count*: int8       ## the saved rigs, by name (one of each)...
-    saved_slot*: array[SAVED_MAX, int8]           ## ...each one's slot
+    keeps_rigs*: bool        ## the pedal keeps saved rigs (rig_store.nim; none on the ESP32-S3)
+    saved_count*: int8       ## the saved rigs, by name (one of each; the first SAVED_MAX)...
+    saved_serial*: array[SAVED_MAX, int32]        ## ...each one's serial
     saved_name*: array[SAVED_MAX, array[SAVED_NAME_LEN, char]] ## ...and name (NUL-padded)
-    saved_as*: int8          ## the slot of the saved rig with this rig's name (-1: none)
-    saved_room*: bool        ## a slot is free
+    saved_more*: int16       ## ...and how many more it keeps, past those
+    saved_as*: int32         ## the serial of the saved rig with this rig's name (-1: none)
+    saved_room*: bool        ## there's room for another (a sector free, and fewer than the most)
     rig_note*: RigNote       ## how the last Save, Load or Delete went...
     rig_note_seq*: uint8     ## ...counted, so each shows once
     tuner_on*: bool          ## the tuner's up (TUNER.md): its screen shows
@@ -134,7 +134,7 @@ type
   RigNote* = enum
     ## How a saved rig's Save, Load or Delete went (core0 -> core1: what to say).
     RN_NONE, RN_SAVED, RN_LOADED, RN_DELETED,
-    RN_FULL        ## no slot free to save it in
+    RN_FULL        ## no room to save it in
     RN_NOT_SAVED   ## the flash didn't take it (or it's too big)
     RN_NOT_LOADED  ## damaged, or from a firmware with another format
 

@@ -110,6 +110,8 @@ proc nemu_dual*(e: EmuRef): int32 {.api.} = int32(e.dual)
 # As silicon (emu.nim set_flash_writes): the firmware's flash writes land and
 # the watchdog restarts the chip. Off, as upstream (the benches' hashes).
 proc nemu_set_flash_writes*(e: EmuRef) {.api.} = e[].set_flash_writes()
+# ...and its flash chip says (JEDEC ID) it's 2^log2 bytes (default 21: 2 MB).
+proc nemu_set_flash_size*(e: EmuRef, log2: int32) {.api.} = e[].set_flash_size(int(log2))
 proc nemu_resets*(e: EmuRef): int32 {.api.} = e.resets
 # instructions each core has run since dual-core was turned on
 proc nemu_core_instrs*(e: EmuRef, k: int32): float64 {.api.} = e.core_instrs[k and 1]

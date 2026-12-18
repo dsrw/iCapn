@@ -59,9 +59,9 @@ Host → device:
 | 11 | DATA | offset `num3`, packed bytes (≤ INFO's chunk before packing: 1024; fewer is fine) | ACK next offset / NAK |
 | 12 | COMMIT | — | ACK length (stored and applied, live) / NAK |
 | 13 | ABORT | — | ACK |
-| 14 | CLEAR | target | ACK / NAK |
+| 14 | CLEAR | target (5: then a saved rig's serial `num5`) | ACK / NAK |
 | 15 | REBOOT | — | ACK, then the pedal restarts |
-| 16 | READ | target, offset `num3` | DATA_OUT / NAK |
+| 16 | READ | target, offset `num3` (5: then a saved rig's serial `num5`) | DATA_OUT / NAK |
 | 20 | SUBSCRIBE | on (1) or off (0), lease seconds `num2` | ACK; EVENT frames follow |
 | 21 | INPUT | kind, index, value `num2` | ACK / NAK |
 | 22 | MODE | 0 playing, 1 editing | ACK / NAK |
@@ -73,7 +73,7 @@ Host → device:
 | 28 | MIRROR_SUB | 0 off, 1 on, 2 on from a new start; lease seconds `num2` | ACK 0 / NAK; MIRROR frames follow (below) |
 | 29 | PAGE | page `num2` (0-based) | ACK page / NAK 8 (protocol 8) |
 | 2A | DO | what (0 apply a group, 1 flip on/off memory), id (ASCII, 1..64) | ACK 0 / NAK 8 (protocol 9) |
-| 2B | RIGS | from slot | RIG_LIST (protocol 11; "Saved rigs") |
+| 2B | RIGS | from serial `num5` | RIG_LIST (protocol 14; "Saved rigs") |
 | 2C | PITCH | note, cents `num2` (hundredths, 8192 = 0); none: no pitch | — (never answered; protocol 13; "The tuner") |
 
 Device → host:
@@ -87,14 +87,14 @@ Device → host:
 | 44 | EVENT | events (below); seq counts frames, so a gap shows |
 | 45 | SETTINGS | (setting, value `num2`)… |
 | 46 | MIRROR | offset `num5`, data; seq: the stream's epoch (MIRROR_SUB), 0 for MIRROR_TEST (both below) |
-| 47 | RIG_LIST | slots, free, next slot to ask from (7F: no more), then a saved rig after another (protocol 11; "Saved rigs") |
+| 47 | RIG_LIST | how many `num2`, free and total bytes `num5` each, next serial to ask from `num5` (0: no more), then a saved rig after another (protocol 14; "Saved rigs") |
 | 48 | TUNER | 1 the pedal's tuner opened, 0 it closed; seq 0, never an answer (protocol 12; "The tuner") |
 
 ### INFO: who's there
 
 | offset | what |
 |---|---|
-| 0 | protocol version (13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -127,9 +127,8 @@ time, of at most its chunk size (256).
 | 1 | rules program (`rules/program` format) | 16 KB flash region at 0x1F8000 | at once |
 | 2 | config: the `config_blob`, binary (`config_io.nim`, below) | the config region at 0x1FC000 | at once |
 | 3 | the board descriptor (`board.json`, read only): pins, display size and label length, the switches by row (`rows`, furthest from the player first), plus `din` and `radio` | firmware | — |
-| 5 | a saved rig (write only; protocol 11): config length (4 bytes, LE), the config blob, the program ("Saved rigs") | a saved-rig slot, written as it comes | — (kept: Load rig, on the pedal) |
+| 5 | a saved rig: its bundle deflated (protocol 14; "Saved rigs"). Written; READ and CLEAR name one by its serial | free 4 KB sectors of the saved-rig store, written as it comes | — (kept: Load rig, on the pedal) |
 | 6 | a firmware (write only): the slot image for the slot it isn't running (INFO's firmware flags say which) | that slot, written as it comes | after COMMIT's ACK, it restarts into it |
-| 32 + k | saved rig k (READ and CLEAR; protocol 11): as target 5 sends it | saved-rig slot k | — |
 
 Target 4 was a firmware on the first flash layout (960 KB slots, protocol 10
 and before); from protocol 11 a firmware is target 6. Neither firmware takes
@@ -179,30 +178,53 @@ another: a pedal on the first layout is updated by hand, once (`SYSEX-DFU.md`).
 
 A pedal (INFO's firmware flags, bit 5) keeps rigs besides the one it plays:
 Setup > Rig > Save rig keeps the rig under its name, and Load rig puts one
-back (keeping the pedal's own settings and each jack's calibration). There's
-room for 18 on a pedal (`src/icaptain/dfu/layout.nim`), each up to a whole
-config and a whole program (16 KB each); none on the ESP32-S3. A saved rig is
-its *bundle*: the config's length (4 bytes, LE), its config blob (the rig's
-part, with which rig it is: `rig_id`), then its program (none: no bytes).
+back (keeping the pedal's own settings and each jack's calibration). None on
+the ESP32-S3. A saved rig is its *bundle*: the config's length (4 bytes, LE),
+its config blob (the rig's part, with which rig it is: `rig_id`), then its
+program (none: no bytes), kept **deflated** (raw deflate, RFC 1951: the
+browser's `CompressionStream('deflate-raw')`, zlib's with window bits -15, or
+the pedal's own `deflate.nim`), each up to a whole config and a whole program
+(16 KB each) before deflating.
 
-- **RIGS** (from slot) answers RIG_LIST: how many slots it has, how many are
-  free, the slot to ask from next for the rest (7F: that's all), then for each
-  saved rig from that slot on, in slot order: slot, fingerprint `num5`, the
-  version it was synced to `num5`, edited (1) or not (0), the bundle's length
-  `num3`, its name (length, then packed bytes), its id (length, then packed
-  bytes). One of each name: the newest.
-- **READ of 32 + k** gives slot k's bundle (NAK 8: nothing there; NAK 6: it's
-  damaged). **CLEAR of 32 + k** deletes it (NAK 8: nothing there).
-- **BEGIN of target 5** takes one more byte: the slot it may replace (7F:
-  none). It goes into a free slot, or with none free into the one it
-  replaces; neither: NAK 12. DATA is written to flash as it comes, and COMMIT
-  checks it (2: not what BEGIN said; 6: a config this firmware can't read, or
-  a program that doesn't verify), then keeps it under its config's name, its
-  version that config's fingerprint (as an upload), and deletes any other of
-  that name. COMMIT's ACK value is its slot.
+They're kept in 4 KB sectors (`rig_store.nim`, which has the format): the
+Band rig demo (14 KB) deflates to 3.9 KB sent from the editor, one sector, or
+4.6 KB saved on the pedal (its own deflate is simpler), two; a rig that
+doesn't deflate at all takes up to 9. On a 2 MB
+chip the store is the 648 KB below the kept state (162 sectors, at 0x150000);
+on a bigger one, also everything from 2 MB to the chip's end
+(`flash_chip.nim`), filled from the top down; at most 255 rigs. Each rig has
+a **serial**, counting up: saved again (from the pedal or the editor), it's a
+new rig with a new serial, so a serial never names another rig.
 
-A saved rig survives a power cut at any point: its header is written last,
-with its own CRC, so one not finished is never listed (`rig_store.nim`).
+- **RIGS** (from serial `num5`: 1 to start) answers RIG_LIST: how many it keeps
+  (`num2`, one of each name), its store's free and total bytes (`num5` each),
+  the serial to ask from next for the rest (`num5`; 0: that's all), then for
+  each saved rig from that serial on, by serial, as many as fit in a frame:
+  serial `num5`, fingerprint `num5`, the version it was synced to `num5`,
+  edited (1) or not (0), its length as kept (deflated) `num3`, its name
+  (length, then packed bytes), its id (length, then packed bytes).
+- **READ of 5** with a serial (after the offset) gives that rig's bundle as
+  kept: deflated (NAK 8: no such rig; NAK 6: it's damaged). **CLEAR of 5** with
+  a serial deletes it (NAK 8: no such rig).
+- **BEGIN of target 5** takes one more `num5`: the serial of a rig it may
+  replace (0: none). The length and CRC are of the deflated bundle. It goes
+  into free sectors; when there are too few, the rig it may replace is
+  deleted first; still too few: NAK 12. DATA is written to flash as it comes,
+  and COMMIT checks it (2: not what BEGIN said; 6: it doesn't inflate, a
+  config this firmware can't read, or a program that doesn't verify), then
+  keeps it under its config's name, its version that config's fingerprint (as
+  an upload), and deletes any other of that name and the rig it replaces.
+  COMMIT's ACK value is its serial.
+
+A saved rig survives a power cut at any point: its parts are written and read
+back, then its commit record (with its own CRC) last; one not finished is never
+listed, and saving one over another deletes the old one only once the new one
+is committed (`test_rig_store` cuts the power at every flash operation of a
+save, an overwrite and a delete).
+
+Protocol 11 and 12 named saved rigs by slot (READ and CLEAR of 32 + slot, RIGS
+from a slot) and sent bundles as they are; from 13 there are no slots. A pedal
+updated to 13 starts with no saved rigs (FIRMWARE-CHANGES 74).
 
 ## Reading
 
@@ -231,7 +253,7 @@ same blob, so an editor can tell whether the pedal changed since it read it.
 | 9 | COMMIT before all the bytes arrived | bytes received |
 | 10 | the frame came garbled (its check didn't match): send it again | |
 | 11 | someone's using the pedal's menus: a rig upload waits; send it again once they're done | |
-| 12 | no room: every saved-rig slot is taken (BEGIN of target 5 without a slot it replaces) | |
+| 12 | no room for another saved rig (BEGIN of target 5, even with the rig it may replace deleted) | |
 
 ### A link that loses or garbles frames
 

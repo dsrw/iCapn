@@ -75,12 +75,12 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
   of AC_DO_SAVE_RIG, AC_DO_LOAD_RIG:
     # Core0 saves it (the config goes first) or loads it, and home says how it went.
     self.rig_request = if op == AC_DO_SAVE_RIG: RQ_SAVE else: RQ_LOAD
-    self.rig_request_slot = self.saved_pick.slot
+    self.rig_request_serial = self.saved_pick.serial
     self.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
   of AC_DO_DELETE_RIG:
     # Back to the list, which core0's next status shows without it.
     self.rig_request = RQ_DELETE
-    self.rig_request_slot = self.saved_pick.slot
+    self.rig_request_serial = self.saved_pick.serial
     if self.screen == SC_SAVED_RIG: self.pop()
   of AC_DO_OPEN_SAVED:
     self.stack.add NavEntry(screen: SC_SAVED_RIGS, sel: 0)
@@ -383,20 +383,20 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_RIG_NEW:
     self.ask_confirm("Start a new rig?",
       "The factory rig (" & FACTORY_RIG_NAME & ") takes this one's place: " &
-      (if self.saved_slots > 0: "Save rig first to keep it. " else: "") &
+      (if self.keeps_rigs: "Save rig first to keep it. " else: "") &
       "This pedal's own settings stay.", AC_DO_NEW_RIG)
   of AC_RIG_SAVE:
     if self.saved_as >= 0:
-      self.saved_pick = SavedEntry(slot: self.saved_as, name: cfg.system.name)
+      self.saved_pick = SavedEntry(serial: self.saved_as, name: cfg.system.name)
       self.ask_confirm("Replace the saved rig?",
         "\"" & saved_label(cfg.system.name) & "\" is saved already: this rig takes its place.",
         AC_DO_SAVE_RIG)
     elif not self.saved_room:
       self.ask_confirm("No room: delete one?",
-        "All " & $self.saved_slots & " saved rigs are taken. Load rig lists them: pick one to delete it.",
+        "The pedal has no room for another saved rig. Load rig lists them: pick one to delete it.",
         AC_DO_OPEN_SAVED)
     else:
-      self.saved_pick = SavedEntry(slot: -1, name: cfg.system.name)
+      self.saved_pick = SavedEntry(serial: -1, name: cfg.system.name)
       self.run_confirm_op(cfg, AC_DO_SAVE_RIG)          # a new one: nothing to ask
   of AC_RIG_LOAD:
     self.stack.add NavEntry(screen: SC_SAVED_RIGS, sel: 0)
@@ -546,7 +546,7 @@ proc click*(self: var Ui, cfg: var Config) =
       self.saved_pick = self.saved[self.sel]
       self.stack.add NavEntry(screen: SC_SAVED_RIG, sel: 0)
     elif demo >= 0 and demo < DEMO_NAMES.len:
-      self.saved_pick = SavedEntry(slot: DEMO_SLOT + demo, name: DEMO_NAMES[demo])
+      self.saved_pick = SavedEntry(serial: DEMO_SERIAL + demo, name: DEMO_NAMES[demo])
       self.stack.add NavEntry(screen: SC_SAVED_RIG, sel: 0)
   of SC_LEARN: discard                  # (ui_core sends: it needs the time)
   else:
