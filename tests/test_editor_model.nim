@@ -133,8 +133,9 @@ suite "gear":
     d.set_step_part(c.steps[0], t2)
     check c.steps[0]["part"].get_str == t2
     uploads(d)
-    d.delete_part(id, t2)                                         # the step moves to the one left
-    check c.steps[0]["part"].get_str == "on" and not g.two_or_more(TOGGLES)
+    d.delete_part(id, t2)                                         # the step's part: to pick again
+    check c.steps[0] == %*{"op": "toggle", "gear": id, "part": ""} and not g.two_or_more(TOGGLES)
+    check d.problems.any_it(it.text == "Step 1 has nothing picked to turn on and off.")
     d.delete_part(id, "on")
     check c.steps[0] == %*{"op": "toggle"} and g{"toggles"} == nil
     uploads(d)
@@ -294,8 +295,11 @@ suite "gear":
     check d.control(Slot(kind: "encoder")){"knob"} == nil
     var at: seq[string]
     for p in problems(d):
-      if "no gear" in p.text: at.add p.what
+      if "no gear" in p.text and "light" notin p.text: at.add p.what
     check at == @["switch 4@main", "switch 1@fx", "switch 2@fx", "switch 3@fx", "switch 6@fx", "encoder"]
+    # a light of its own reading it (by the delay's option) keeps its colours, its list to pick again
+    check d.control(sw(2), "fx")["light"]["by"] == %*{"option": "", "part": ""}
+    check d.problems.any_it(it.what == "switch 2@fx" and it.text == "Its light depends on no gear with options.")
     uploads(d)                                                  # unfinished steps stay out
 
   test "gear that stops turning on and off loses the steps that need it":
@@ -365,9 +369,12 @@ suite "switches":
     check c["light"] == %*{"while": "down", "colour": 1}   # next: lit while pressed
     let six = d.control(sw(6), "fx")                            # Mix half: follows its knob
     check d.follows(six)
-    d.gear("delay")["knobs"][0]["id"] = %"wet"                  # the knob it read is gone
+    d.gear("delay")["knobs"][0]["id"] = %"wet"                  # the knob it read is gone: to pick again
     d.prune
-    check six["on"]["press"][0]["part"].get_str == "wet"
+    check six["on"]["press"][0]["part"].get_str == ""
+    check six["light"] == %*{"while": "down", "colour": 3}        # still following: lit while pressed
+    d.set_step_part(six["on"]["press"][0], "wet")
+    d.auto_light(six)
     check six["light"]["when"] == %*{"eq": [{"knob": "delay", "part": "wet"}, 64]}
 
 suite "groups":
@@ -426,12 +433,25 @@ suite "pages":
     check d.control(sw(1), "fx")["label"].get_str == "DLY"
     check d{"editor"} == nil
 
-  test "deleting pages: steps to it go to the first; down to one, it's the only page":
+  test "deleting pages: what went to it has its page to pick again; down to one, it's the only page":
     var d = example("band-rig")
     d.control(sw(3), "main").steps.add %*{"op": "pick", "gear": "pedal", "part": "page", "option": "keys"}
+    let lit = d.ensure_control(sw(4), "fx")
+    lit["light"] = %*{"when": {"eq": [{"option": "pedal", "part": "page"}, "keys"]}, "colour": 5,
+                      "elif": [{"when": {"on": "drive", "part": "on"}, "colour": 6}]}
+    d.toggle_member("verse", PEDAL_ID)
+    d.set_member_part("verse", PEDAL_ID, "page", %"keys")
     d.delete_page("keys")
     check d.page_ids == @["main", "fx"]
-    check d.control(sw(3), "main")["on"]["press"][1]["option"].get_str == "main"
+    check d.control(sw(3), "main")["on"]["press"][1]["option"].get_str == ""      # not Main
+    check d.problems.any_it(it.what == "switch 3@main" and it.text == "Step 2 has no option picked.")
+    check lit["light"]["when"] == %*{"eq": [{"option": "pedal", "part": "page"}, ""]}   # its Else if kept
+    check lit["light"]["elif"][0]["when"] == %*{"on": "drive", "part": "on"}
+    check d.problems.any_it(it.what == "switch 4@fx" and it.text == "Its light has no option picked.")
+    check d.group("verse")["sets"]["pedal"]["page"].get_str == ""
+    check d.problems.any_it(it.what == "group verse" and "sets the page to an option that's gone" in it.text)
+    check playable(d)["groups"]["verse"]["sets"]["pedal"]{"page"} == nil
+    uploads(d)
     d.delete_page("fx")
     check not d.paged and d.page_ids == @["main"]               # its name stays
     check d.control(sw(1))["label"].get_str == "DRV" and d.control(sw(1)){"page"} == nil
@@ -1052,8 +1072,8 @@ suite "the Pedal, the rig's events, and patterns":
     var bad = %*{"op": "knob", "gear": "pedal", "part": "battery", "value": 3}
     check d.step_missing(bad) == "sets the battery, which is only read"
     c["on"]["press"].add bad
-    d.prune
-    check c["on"]["press"][1] == %*{"op": "knob", "gear": "pedal", "part": "brightness", "value": 3}
+    d.prune                                                   # (never the brightness instead)
+    check c["on"]["press"][1] == %*{"op": "knob", "gear": "pedal", "part": "", "value": 3}
     c["on"]["press"].add t
     d.prune
     check c["on"]["press"][2] == %*{"op": "turn", "on": true}   # no yes/no of its own to set
@@ -1188,16 +1208,19 @@ suite "the Pedal, the rig's events, and patterns":
     d.set_member_part("verse", mem, scene, %"two")
     d.remove_option(mem, scene, 1)
     check d.gear(mem).list_part(scene).option_ids == @["one"]
-    check c["on"]["press"][0]["option"].get_str == "one" and d.group("verse")["sets"][mem][scene].get_str == "one"
+    check c["on"]["press"][0]["option"].get_str == "" and d.group("verse")["sets"][mem][scene].get_str == ""
+    check d.problems.any_it(it.text == "Step 1 has no option picked.")
+    d.set_member_part("verse", mem, scene, %"one")
+    c["on"]["press"][0]["option"] = %"one"
     d.remove_option(mem, scene, 0)                              # the Pedal's list keeps one
     check d.gear(mem).list_part(scene).option_ids == @["one"]
     d.delete_timer(t)
     check d{"timers"} == nil and c["on"]["press"][1]["timer"].get_str == ""
     check d.problems.any_it(it.text == "Step 2 has no timer picked.")
-    d.delete_part(mem, scene)
-    check d{"gear"}{mem} == nil and c["on"]["press"][0] == %*{"op": "pick"}
+    d.delete_part(mem, scene)                                    # (its other lists: switches' states)
+    check d{"gear"}{mem} == nil and c["on"]["press"][0] == %*{"op": "pick", "gear": mem, "part": "", "option": ""}
     check d.group("verse")["sets"][mem]{scene} == nil
-    check d.problems.any_it(it.text == "Step 1 has no gear picked.")
+    check d.problems.any_it(it.text == "Step 1 has no list picked.")
     check playable(d).control(sw(5)){"on"} == nil
     uploads(d)
 
@@ -1354,8 +1377,8 @@ suite "When chosen steps, and a toggle's own steps":
     check d.problems.any_it("When TH-U: TS is chosen, step 2" in it.text)
     let p = playable(d)
     check p["gear"]["thu"]["lists"][0]["options"][0]["do"].len == 1
-    d.delete_part("thu", "rot")                          # the toggle goes: the step moves to another
-    check l["options"][0]["do"][0]["part"].get_str in ["ts", "muff"]
+    d.delete_part("thu", "rot")                          # the toggle goes: the step's to pick again
+    check l["options"][0]["do"][0]["part"].get_str == ""
 
   test "a loop of steps is a problem, and the rig doesn't upload":
     var d = drives()
@@ -1887,13 +1910,14 @@ suite "pads (PADS.md)":
     check two["light"] == %*{"pad": id, "part": "b3"}
     check back["gear"][id]["pads"] == d.gear(id)["pads"]
 
-  test "a pad gone: the step takes the gear's first, the light follows":
+  test "a pad gone: the step's pad to pick again, the light follows (lit while pressed)":
     let (d, id) = pads_doc()
     let c = d.ensure_control(sw(1))
     c.steps.add %*{"op": "press", "gear": id, "part": "a4"}
     d.auto_light(c)
     d.delete_part(id, "a4")
-    check c.steps[0]["part"].get_str == "a1" and c["light"] == %*{"pad": id, "part": "a1"}
+    check c.steps[0]["part"].get_str == "" and c["light"]{"while"}.get_str == "down"
+    check d.problems.any_it(it.text == "Step 1 has no pad picked.")
 
   proc runs(d: JsonNode): Runtime =
     let up = pedal_upload(d)
@@ -1949,8 +1973,11 @@ suite "pads (PADS.md)":
     d.set_light_mode(c, "pad")
     check c["light"] == %*{"pad": id, "part": "a1"} and d.light_mode(c) == "pad"
     check "colour the computer gives Akai pads A1" in d.lit_text(c)
-    d.delete_part(id, "a1")                            # gone: the light lets go of it
-    check c{"light"}{"pad"} == nil
+    d.delete_part(id, "a1")                            # gone: its pad to pick again
+    check c["light"] == %*{"pad": id, "part": ""}
+    check d.problems.any_it(it.what == "switch 3" and it.text == "Its light shows a pad's colour, and has no pad picked.")
+    check playable(d).control(sw(3))["light"] == %*{"while": "down", "colour": DEFAULT_LIT}
+    c["light"]["part"] = %"b1"
     let m = d.add_capability(PEDAL_ID, W_OPTIONS)
     let e = d.ensure_control(sw(4))
     e.steps.add %*{"op": "next", "gear": PEDAL_ID, "part": m}
@@ -1978,3 +2005,192 @@ suite "pads (PADS.md)":
     d.doc_steps(root).elems.set_len 0
     d.tidy_part_steps(root)
     check d.gear(id).pad_part("a1"){"do"} == nil
+
+suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
+  proc fx_doc(): JsonNode =
+    result = new_doc()
+    result["gear"]["fx"] = %*{"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 22}],
+      "knobs": [{"id": "mix", "name": "Mix", "cc": 30}, {"id": "time", "name": "Time", "cc": 31}]}
+
+  test "a gear's part: never another of its kind (Undo would trigger Record)":
+    var d = new_doc()
+    let g = d.add_gear()
+    d.apply_template(g, "looper")
+    let c = d.ensure_control(sw(3))
+    c.steps.add %*{"op": "trigger", "gear": g, "part": "undo"}
+    d.delete_part(g, "undo")
+    check c.steps[0] == %*{"op": "trigger", "gear": g, "part": ""}
+    check d.problems.any_it(it.what == "switch 3" and it.text == "Step 1 has no action picked.")
+    check playable(d).control(sw(3)){"on"} == nil
+    uploads(d)
+
+  test "the Pedal's number or list: never its built-ins (the brightness, the page)":
+    var d = fx_doc()
+    discard d.add_page()
+    let n = d.add_capability(PEDAL_ID, W_KNOB)
+    let l = d.add_capability(PEDAL_ID, W_OPTIONS)
+    let a = d.ensure_control(sw(1), "main")
+    a.steps.add %*{"op": "knob", "gear": "pedal", "part": n, "value": 5}
+    a.steps.add %*{"op": "pick", "gear": "pedal", "part": l, "option": "two"}
+    a.steps.add %*{"op": "knob", "gear": "fx", "part": "mix", "value": {"knob": "pedal", "part": n}}
+    let e = d.ensure_control(Slot(kind: "expression", index: 1))
+    e["on"] = %*{"change": [{"op": "knob", "gear": "pedal", "part": n}]}
+    let enc = d.ensure_control(Slot(kind: "encoder"))
+    enc["turn"] = %"midi"
+    enc["knob"] = %*{"gear": "fx", "part": "time"}
+    d.delete_part(PEDAL_ID, n)
+    d.delete_part(PEDAL_ID, l)
+    d.delete_part("fx", "time")
+    check a["on"]["press"] == %*[{"op": "knob", "gear": "pedal", "part": "", "value": 5},
+                                 {"op": "pick", "gear": "pedal", "part": "", "option": ""},
+                                 {"op": "knob", "gear": "fx", "part": "mix", "value": {"knob": "pedal", "part": ""}}]
+    check e["on"]["change"] == %*[{"op": "knob", "gear": "pedal", "part": ""}]
+    check enc["knob"] == %*{"gear": "fx", "part": ""}
+    let ps = d.problems.map_it(it.what & ": " & it.text)
+    check "switch 1@main: Step 1 has no knob picked." in ps
+    check "switch 1@main: Step 2 has no list picked." in ps
+    check "switch 1@main: Step 3 has no knob or number picked to read." in ps
+    check "exp 1: Moving it has no knob to turn." in ps
+    check "encoder: Turning it has no knob to turn." in ps
+    check playable(d).control(Slot(kind: "encoder")){"turn"} == nil
+    uploads(d)
+
+  test "a switch's states: turned back to steps, what picked them has them to pick again":
+    var d = fx_doc()
+    discard d.add_page()
+    let five = d.ensure_control(sw(5), "main")
+    five.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    d.to_states(five, false)
+    let six = d.ensure_control(sw(6), "main")
+    six.steps.add %*{"op": "pick", "gear": "pedal", "part": "sw5_main", "option": "on"}
+    d.from_states(five)
+    check six["on"]["press"][0] == %*{"op": "pick", "gear": "pedal", "part": "", "option": ""}   # not the page
+
+  test "a group a light reads: its other conditions stay, the group to pick again":
+    var d = fx_doc()
+    let g = d.add_group()
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    c["light"] = %*{"when": {"group": g}, "colour": 3, "elif": [{"when": {"on": "fx", "part": "on"}, "colour": 5}]}
+    let two = d.ensure_control(sw(2))
+    two.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    two["light"] = %*{"when": {"or": [{"group": g}, {"on": "fx", "part": "on"}]}, "colour": 6}
+    d.delete_group(g)
+    check c["light"] == %*{"when": {"group": ""}, "colour": 3, "elif": [{"when": {"on": "fx", "part": "on"}, "colour": 5}]}
+    check two["light"]["when"] == %*{"or": [{"group": ""}, {"on": "fx", "part": "on"}]}
+    let ps = d.problems.map_it(it.what & ": " & it.text)
+    check "switch 1: Its light has no group picked." in ps
+    check "switch 2: Its light reads something that's gone: pick what it's lit by again." in ps
+    uploads(d)
+
+  test "an Else if reading gear that's gone is cleared, and new gear with its id doesn't revive it":
+    var d = fx_doc()
+    let g = d.add_gear()
+    d["gear"][g]["toggles"] = %*[{"id": "on", "cc": 50}]
+    let t2 = d.add_capability("fx", W_ONOFF)
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    c["light"] = %*{"when": {"on": "fx", "part": "on"}, "colour": 4,
+                    "elif": [{"when": {"on": g, "part": "on"}, "colour": 5}, {"when": {"on": "fx", "part": t2}, "colour": 6}]}
+    d.delete_gear(g)
+    d.delete_part("fx", t2)
+    check c["light"]["elif"] == %*[{"when": {"on": "", "part": ""}, "colour": 5}, {"when": {"on": "fx", "part": ""}, "colour": 6}]
+    let g2 = d.add_gear()
+    d.apply_template(g2, "effect")
+    check g2 == g and d.add_capability("fx", W_ONOFF) == t2   # the same ids again
+    check c["light"]["elif"][0]["when"] == %*{"on": "", "part": ""} and c["light"]["elif"][1]["when"]["part"].get_str == ""
+    check d.problems.any_it(it.text == "Its light, Else if 1, has no gear picked.")
+    check d.problems.any_it(it.text == "Its light, Else if 2, has nothing picked to turn on and off.")
+
+  test "a page's own switches kept under a shared one are left alone, and come back sound":
+    var d = fx_doc()
+    let p2 = d.add_page()
+    let b = d.ensure_control(sw(5), p2)
+    b.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    d.to_states(b, false)
+    let six = d.ensure_control(sw(6), p2)
+    six.steps.add %*{"op": "pick", "gear": "pedal", "part": "sw5_" & p2, "option": "on"}
+    let kept_before = b.copy
+    d.set_shared(sw(5), "main", true)
+    check d.problems.any_it(it.what == "switch 6@" & p2 and "put aside while switch 5 is the same on every page" in it.text)
+    d.delete_gear(d.add_gear("Tmp"))                        # any edit that prunes
+    check d["editor"]["kept"][0] == kept_before             # its press still steps through its own states
+    check six["on"]["press"][0]["part"].get_str == "sw5_" & p2
+    uploads(d)
+    d.set_shared(sw(5), "main", false)
+    check d.control(sw(5), p2) == kept_before and six["on"]["press"][0]["part"].get_str == "sw5_" & p2
+
+  test "clearing a shared switch clears it on every page; sharing never makes two of a slot":
+    var d = fx_doc()
+    let p2 = d.add_page()
+    d.ensure_control(sw(1), p2).steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    d.set_shared(sw(1), "main", true)
+    d.clear_control(d.control(sw(1), "main"))
+    check not d.shared(sw(1)) and d.control(sw(1), p2) == nil and d{"editor"} == nil
+    # a page's own kept twice over (an older rig): one comes back
+    let n = d.ensure_control(sw(1), p2)
+    n.steps.add %*{"op": "knob", "gear": "fx", "part": "mix", "value": 1}
+    d.set_shared(sw(1), "main", true)
+    d["editor"]["kept"].add %*{"kind": "switch", "index": 1, "page": p2}
+    d.set_shared(sw(1), "main", false)
+    check d["controls"].get_elems.count_it(it.slot_of == sw(1) and it{"page"}.get_str == p2) == 1
+    check d.control(sw(1), p2)["on"]["press"][0]["op"].get_str == "knob"
+    uploads(d)
+
+  test "a list's option: what picked it has it to pick again":
+    var d = fx_doc()
+    d["gear"]["fx"]["lists"] = %*[{"id": "preset", "send": "pc", "options": [{"id": "x", "value": 0}, {"id": "y", "value": 1}]}]
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "pick", "gear": "fx", "part": "preset", "option": "y"}
+    let two = d.ensure_control(sw(2))
+    two.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    two["light"] = %*{"when": {"eq": [{"option": "fx", "part": "preset"}, "y"]}, "colour": 2}
+    d.remove_option("fx", "preset", 1)
+    check c.steps[0]["option"].get_str == "" and two["light"]["when"] == %*{"eq": [{"option": "fx", "part": "preset"}, ""]}
+    check c{"light"} == nil                                 # (no light stays none)
+    check two["light"]["colour"].get_int == 2
+    check d.problems.any_it(it.text == "Step 1 has no option picked.")
+    check d.problems.any_it(it.text == "Its light has no option picked.")
+
+  test "knobs to edit: only of gear it acts on; a list that loses its last knob is the default again":
+    var d = fx_doc()
+    d["gear"]["amp"] = %*{"name": "Amp", "channel": 2, "knobs": [{"id": "vol", "name": "Vol", "cc": 7}]}
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    c["edit_knobs"] = %*[{"gear": "fx", "part": "mix", "colour": 3}]
+    d.delete_part("fx", "mix")                              # its only knob goes: the default, not none
+    check c{"edit_knobs"} == nil and d.edit_knobs(c) == %*[{"gear": "fx", "part": "time"}]
+    c["edit_knobs"] = %*[{"gear": "fx", "part": "time"}]
+    c["on"]["press"].elems[0] = %*{"op": "knob", "gear": "amp", "part": "vol", "value": 1}
+    check d.edit_knobs(c) == %*[{"gear": "amp", "part": "vol"}]   # the fx's aren't shown or held any more
+    check playable(d).control(sw(1))["edit_knobs"] == %*[{"gear": "amp", "part": "vol"}]
+    d.prune
+    check c{"edit_knobs"} == nil
+    c["edit_knobs"] = %*[]                                  # none ticked: none
+    d.prune
+    check c["edit_knobs"] == %*[] and d.edit_knobs(c).len == 0
+
+suite "the palette: what uses a colour":
+  test "a state's colour, a knob's colour while editing, a Set a light step: all count":
+    var d = new_doc()
+    d["gear"]["fx"] = %*{"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 30}],
+      "knobs": [{"id": "a", "name": "A", "cc": 7}, {"id": "b", "name": "B", "cc": 8}]}
+    let n = d.colours
+    check d.add_colour() == n + 1 and d.add_colour() == n + 2 and d.add_colour() == n + 3
+    let one = d.ensure_control(sw(1))
+    one.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    d.to_states(one, false)
+    one["states"][1]["colour"] = %(n + 1)
+    let two = d.ensure_control(sw(2))
+    two.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    two["edit_knobs"] = %*[{"gear": "fx", "part": "a", "colour": n + 2}]
+    d["start"] = %*[{"op": "light", "switch": 3, "colour": n + 3}]
+    check d.colour_uses(n + 1) == @["switch 1"] and d.colour_uses(n + 2) == @["switch 2"]
+    check d.colour_uses(n + 3) == @["the rig's own steps"]
+    check not d.remove_last_colour() and d.colours == n + 3       # all three in use: none goes
+    d.drop "start"
+    check d.remove_last_colour() and not d.remove_last_colour() and d.colours == n + 2
+    d.reset_palette                                     # back to the default: the problems say so
+    let ps = d.problems.map_it(it.text)
+    check ps.any_it(it == "Its state On uses colour " & $(n + 1) & ", which the palette doesn't have.")
+    check ps.any_it(it == "Holding it, FX A is colour " & $(n + 2) & ", which the palette doesn't have.")

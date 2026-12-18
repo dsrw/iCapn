@@ -2015,6 +2015,13 @@ proc name_menu(): VNode =
       open_menu = ""
       download(cstring(slug_file(doc.rig_name) & ".json"), cstring(doc.pretty)), "item")
 
+proc deleted(what: string, f: proc (d: JsonNode)) =
+  ## Something deleted (Undo brings it back): what used it has its pick
+  ## empty, and the toast says so when that made problems.
+  let before = probs.len
+  edit(f)
+  say(what & (if probs.len > before: " What used it has that to pick again: see ⚠." else: ""), undo)
+
 proc problem_sel(p: Problem): (Sel, string) =
   ## Where a problem is: what to select, and the page.
   var what = p.what
@@ -2030,6 +2037,7 @@ proc problem_sel(p: Problem): (Sel, string) =
   of "encoder": (Sel(t: "enc", id: "0"), pg)
   of "page": (Sel(t: "page", id: parts[1]), parts[1])
   of "gear": (Sel(t: "gear", id: parts[1]), pg)
+  of "group": (Sel(t: "group", id: parts[1]), pg)
   of "start", "touched", "power_changed", "timer", "hears": (Sel(t: "rig", id: "0"), pg)
   else: (Sel(), pg)
 
@@ -2816,6 +2824,10 @@ proc part_choice_shown(g: JsonNode, kind: string, use: PartUse): bool =
   ## actions always, other parts when it has two or more of the kind.
   g != nil and (g.is_memory or g.use_parts(kind, use).len >= 2 or kind in [KNOBS, ACTIONS, PADS])
 
+proc part_choice_shown(g: JsonNode, kind: string, use: PartUse, pid: string): bool =
+  ## The same, and whenever the part it had is gone (to pick again).
+  part_choice_shown(g, kind, use) or (g != nil and g.find_in(kind, pid) == nil and g.use_parts(kind, use).len > 0)
+
 proc part_picker(key, prompt: string, w: Want, gid, pid: string, gear_done: proc (gid: string),
                  part_done: proc (pid: string), no_memory = false, use = PU_READ,
                  both_done: proc (gid, pid: string) = nil): VNode =
@@ -2831,7 +2843,7 @@ proc part_picker(key, prompt: string, w: Want, gid, pid: string, gear_done: proc
       part_done(pid)
   build_html(span(class = "parts")):
     target_button(key, prompt, w, "gear", gid, proc (t, id: string) = gear_done(id), no_memory, use, both, part = pid)
-    if part_choice_shown(g, kind, use):
+    if part_choice_shown(g, kind, use, pid):
       let here = g.find_in(kind, pid)
       let none = if here == nil or not here.part_ok(use): @[("", "Pick one…")] else: @[]
       choice(pid, none & g.part_pairs(kind, use), prompt & ": which", part_done)
@@ -4145,8 +4157,8 @@ proc switch_panel(i: int): VNode =
             say("One of them is the same on every page and the other isn't: make them both one or the other first."))
       tdiv(class = "danger-zone"):
         button_to("Clear this switch", proc () =
-          edit(proc (d: JsonNode) = d.clear_control(d.control(s, pg)))
-          say("Cleared switch " & $i & ".", undo), "btn danger")
+          deleted("Cleared switch " & $i & (if shared: " on every page" else: "") & ".",
+                  proc (d: JsonNode) = d.clear_control(d.control(s, pg))), "btn danger")
 
 proc elsewhere_item(pg: string, i: int, c: JsonNode): VNode =
   ## A switch on another page.
@@ -4274,6 +4286,11 @@ proc toggle_block(id, pid: string, many: bool): VNode =
             if on: t["start"] = %true else: t.drop "start")
       text "On when the pedal starts"
 
+proc remove_option_clicked(id, lid: string, k: int) =
+  ## A list's option goes, with Undo.
+  let o = doc.gear(id).list_part(lid).options[k]
+  deleted("Took out " & o.name_of(o{"id"}.get_str) & ".", proc (d: JsonNode) = d.remove_option(id, lid, k))
+
 proc option_row(id, lid: string, n: int): VNode =
   let l = doc.gear(id).list_part(lid)
   let o = l.options[n]
@@ -4294,7 +4311,7 @@ proc option_row(id, lid: string, n: int): VNode =
       edit(proc (d: JsonNode) = d.set_one_at_a_time(id, lid, n, v)))
     td(class = "c"):
       if not has_part_steps(root): part_steps_add(root, "+ When chosen")
-    td: remove_button(proc () = edit(proc (d: JsonNode) = d.remove_option(id, lid, n)))
+    td: remove_button(proc () = remove_option_clicked(id, lid, n))
    if has_part_steps(root):
     tr(class = "more"):
       td(colspan = "5"): part_steps_block(root, "When " & o.name_of(o{"id"}.get_str) & " is chosen")
@@ -4575,7 +4592,7 @@ proc mem_option(id, lid: string, k: int): VNode =
     if l.options.len > 1:
       button(class = "x", title = "Take it out"):
         text "✕"
-        proc onclick(ev: Event, n: VNode) = edit(proc (d: JsonNode) = d.remove_option(id, lid, k))
+        proc onclick(ev: Event, n: VNode) = remove_option_clicked(id, lid, k)
 
 proc mem_option_steps(id, lid: string): VNode =
   ## A memory's options' When chosen steps, those that have some.
@@ -4857,8 +4874,7 @@ proc gear_panel(id: string): VNode =
     tdiv(class = "danger-zone"):
       button_to("Delete " & g.name_of(id), proc () =
         let name = g.name_of(id)
-        edit(proc (d: JsonNode) = d.delete_gear(id))
-        say("Deleted " & name & ".", undo), "btn danger")
+        deleted("Deleted " & name & ".", proc (d: JsonNode) = d.delete_gear(id)), "btn danger")
 
 # --- what a group sets: each part, or leaves it ----------------------------------------------
 
@@ -4890,7 +4906,10 @@ proc member_list(grp, gid, lid: string): VNode =
   let v = doc.group(grp)["sets"][gid]{lid}
   build_html(span(class = "mset")):
     member_label(g, l, LISTS)
-    choice(v.get_str(""), @[("", "Leave")] & option_pairs(l), l.name_of(g.name_of("?")), proc (x: string) =
+    let gone = v != nil and v.kind == JString and l.option(v.get_str) == nil   # (its option went)
+    choice((if gone: "\u0001" else: v.get_str("")),
+           (if gone: @[("\u0001", "Pick one…")] else: @[]) & @[("", "Leave")] & option_pairs(l),
+           l.name_of(g.name_of("?")), proc (x: string) =
       edit(proc (d: JsonNode) = d.set_member_part(grp, gid, lid, (if x == "": nil else: %x))))
 
 proc member_knob(grp, gid, kid: string): VNode =
@@ -4969,8 +4988,7 @@ proc group_panel(id: string): VNode =
       button_to("Delete " & gr.name_of(id), proc () =
         let name = gr.name_of(id)
         group_edit = ""
-        edit(proc (d: JsonNode) = d.delete_group(id))
-        say("Deleted " & name & ".", undo), "btn danger")
+        deleted("Deleted " & name & ".", proc (d: JsonNode) = d.delete_group(id)), "btn danger")
 
 proc moves_knob(gid, kid: string): JsonNode =
   %*{"op": "knob", "gear": gid, "part": kid, "value": {"input": "position"}}
@@ -5187,14 +5205,14 @@ proc page_panel(id: string): VNode =
       tdiv(class = "danger-zone"):
         button_to("Delete this page", proc () =
           let name = pg.name_of(id)
-          edit(proc (d: JsonNode) = d.delete_page(id))
+          deleted("Deleted the page " & name & ".", proc (d: JsonNode) = d.delete_page(id))
           page = doc.page_ids[0]
-          sel = Sel(t: "page", id: page)
-          say("Deleted the page " & name & ".", undo), "btn danger")
+          sel = Sel(t: "page", id: page), "btn danger")
 
 proc colour_row(n: int): VNode =
   ## One palette colour.
-  let used = doc.colour_used(n)
+  let uses = doc.colour_uses(n)
+  let used = uses.len > 0
   let sw = build_html(italic(class = "pswatch"))
   discard sw.styled("background:" & doc.hex_of(n))
   build_html(tdiv(class = "prow")):
@@ -5204,7 +5222,7 @@ proc colour_row(n: int): VNode =
       proc onchange(ev: Event, v: VNode) =
         let hex = $ev.value_of
         edit(proc (d: JsonNode) = d.set_colour(n, hex))
-    if used: span(class = "hint"): text "in use"
+    if used: span(class = "hint", title = "Used by " & uses.join(", ")): text "in use"
 
 proc display_of(d: JsonNode): JsonNode =
   if d{"display"} == nil: d["display"] = %*{"switches": true, "status": "always", "log_midi": "both"}
@@ -5263,8 +5281,7 @@ proc timer_block(id: string): VNode =
         text "✕"
         proc onclick(ev: Event, n: VNode) =
           let name = t.name_of(id)
-          edit(proc (d: JsonNode) = d.delete_timer(id))
-          say("Deleted " & name & ".", undo)
+          deleted("Deleted " & name & ".", proc (d: JsonNode) = d.delete_timer(id))
     steps_editor(doc_steps_of("timer:" & id), "timer:" & id)
 
 proc rig_steps_count(): string =
@@ -5373,6 +5390,9 @@ proc settings_panel(): VNode =
       if doc{"palette"} != nil:
         button_to("Back to the default", proc () =
           edit(proc (d: JsonNode) = d.reset_palette))
+    let last_uses = doc.colour_uses(doc.colours)
+    if doc.colours > 1 and last_uses.len > 0:
+      hint("Colour " & $doc.colours & " can't go while it's used: by " & last_uses.join(", ") & ".")
 
 proc detail_panel(): VNode =
   if sel.t == "":
