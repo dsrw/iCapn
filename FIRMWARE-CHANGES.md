@@ -1139,7 +1139,8 @@ toe (11) and the boot message (31).
      back (a control per page; a page's `do` from the source by id; controls on
      pages deleted on the pedal dropped and listed). MIDI learn offers every
      page's switches.
-   - About 23 KB of app (558604 to 581860 bytes for slot A).
+   - With 69, about 25 KB of app (slot A 558740 bytes before, 583908 after), most of it
+     pages'.
 
 69. **Exclusive switch groups.** Done.
    - A switch has an exclusive group (`Switch.group`, 1..8; 0 none), a toggle's or a

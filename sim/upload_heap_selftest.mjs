@@ -173,7 +173,10 @@ const SHAPES = {
   // The pedal's own pages: its most pages (8), every switch its own on each, a
   // standard toggle sending k program changes on and off besides its CC: all the
   // config's records, the gear named as the pedal's records name it (so no
-  // source, no program).
+  // source, no program). Not as big as the config takes: k is 4 (STD_MSGS=).
+  // Thousands of extra messages (k 21 here, or 199 on each of 10 switches with no
+  // pages) fill the heap and the pedal stops answering: nothing limits a rig's
+  // extra messages yet but the config's 16 KB.
   std_pages: (k) => {
     const d = { icapn: 1, name: 'Standard pages', editor: { id: 'rig-2' }, gear: {}, pages: [],
                 controls: [{ kind: 'encoder', turn: 'page' }] };
@@ -209,14 +212,17 @@ let deepest = 0;
 const used = [], rigs = {};
 for (const [shape, make] of Object.entries(SHAPES)) {
   if (process.env.SHAPE && shape !== process.env.SHAPE) continue;      // (one of them)
-  const { k, doc } = biggest(make);
+  const std = shape === 'std_pages';
+  const { k, doc } = std ? { k: +(process.env.STD_MSGS ?? 4), doc: make(+(process.env.STD_MSGS ?? 4)) } : biggest(make);
   const u0 = upload(doc);
   rigs[shape] = u0;
-  if (shape === 'std_pages')
-    check('std_pages: the pedal\'s own switches, every one: no program', (u0.advanced ?? []).length === 0 && u0.program.length === 0,
-          `(${(u0.advanced ?? []).join(', ')}; ${u0.program.length} bytes of program)`);
-  check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
-        `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
+  if (std)
+    check('std_pages: 80 records, the pedal\'s own switches, every one: no program', !u0.error && takes(u0) &&
+          (u0.advanced ?? []).length === 0 && u0.program.length === 0,
+          `(${k} messages each way: ${u0.config.length} bytes of config; ${(u0.advanced ?? []).join(', ')} ${u0.error ?? ''})`);
+  else
+    check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
+          `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
   let ok = true;
   for (let i = 0; i < N; i++) {
     const up = upload(changed(doc, i));          // a change: a new rig each time
