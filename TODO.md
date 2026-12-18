@@ -104,8 +104,11 @@ has no audio in: it draws what another device sends it over MIDI.
   it's tuning (or a switch holds it up); muting is the source's business.
 - **Tuner sources:** iOS tuners or audio-to-MIDI apps (AUv3 in AUM / Loopy Pro
   ideally) that send the note and cents as MIDI; modellers that send their tuner
-  (Fractal, Kemper, others with published protocols). Research running 2026-12-18:
-  which apps send what, and how Helix (hardware, Native, Stadium Native) reports.
+  (Fractal, Kemper, others with published protocols). Researched 2026-12-18
+  (`research/tuner-and-modeller-state.md`): TH-U sends nothing, no iOS tuner sends
+  MIDI, Helix only program change and CC 69; Fractal publishes a tuner message (DIN).
+  Plan: the screen on Fractal's message and on note + pitch bend (pitch trackers),
+  and our own AUv3 tuner in the app sending to the pedal.
 - **Modeller profiles:** gear whose own protocol (usually SysEx) the pedal speaks:
   preset and scene names on the screen, block on / off on the LEDs when presets
   change, the tuner, the tempo. A profile is gear whose toggles and lists a driver in
