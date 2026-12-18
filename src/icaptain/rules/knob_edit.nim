@@ -1,7 +1,8 @@
 ## Editing a switch's knobs from the footswitches (FIRMWARE-CHANGES 32): while
 ## a held switch edits its knobs, two switches step the selected knob down and
-## up, and with two or three knobs, one switch each picks a knob. Pure, so the
-## pedal, the host tests and the editor (which shows the layout) agree.
+## up, and with two or more knobs (up to `EDIT_KNOBS_MAX`), one switch each
+## picks a knob. Pure, so the pedal, the host tests and the editor (which shows
+## the layout) agree.
 ##
 ## Where they go (`knob_layout`): the arrows are the two switches at the right
 ## end of the row nearest the player (down, then up), or at its left end when
@@ -16,7 +17,9 @@
 ## picks the knob).
 
 const
-  EDIT_TIMEOUT_MS* = 10_000 ## editing ends this long after the last input
+  EDIT_KNOBS_MAX* = 7       ## knobs a switch edits: a ten-switch pedal's every switch but the
+                            ## held one and the arrows
+  EDIT_TIMEOUT_MS* = 60_000 ## editing ends this long after the last input
   REPEAT_DELAY_MS* = 400    ## a held arrow starts repeating after this...
   REPEAT_SLOW_MS* = 100     ## ...a step this often...
   REPEAT_FAST_AFTER_MS* = 1200 ## ...and from this long after the press...

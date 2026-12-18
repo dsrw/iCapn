@@ -774,7 +774,7 @@ suite "editing knobs on the pedal (core0)":
     discard app.send(connect_frame(CMD_INPUT, input(INPUT_PUSH, 0, 0)))
     both(app, ui)
 
-  test "10 s without a press finishes, and the switches are the rig's again":
+  test "a minute without a press finishes, and the switches are the rig's again":
     discard app.hold_switch_3()
     check app.rules.knob_editing
     var ev = app.pass(EDIT_TIMEOUT_MS - 500)

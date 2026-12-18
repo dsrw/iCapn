@@ -15,7 +15,7 @@ import std/[json, strutils, tables, sequtils, math]
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check, connect]
 from ../../../src/icaptain/rules/document import standard_switch
-from ../../../src/icaptain/rules/knob_edit import KnobRole, role, knob_rgb
+from ../../../src/icaptain/rules/knob_edit import KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
 from ../../../src/icaptain/models/palette import FULL_LEVEL, rgb_color, to_hex
 from ../../../src/icaptain/rig import blob_fingerprint
 from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLINK_FIRST, pad_colour, pad_index,
@@ -3647,11 +3647,10 @@ proc knob_layout_view(s: Slot, c: JsonNode): VNode =
     else:
       hint("Hold it for two seconds: ↺ ↻ turn the value down and up (hold one to go faster)" &
            (if lay.knobs.len > 0: ", the switches with knob names pick the knob" elif names.len > 1: "; push the encoder for the next knob (no room for a switch each)" else: "") &
-           ". Tap it again to finish; 10 s without a press finishes too. The encoder works as well.")
+           ". Tap it again to finish; a minute without a press finishes too. The encoder works as well.")
 
 proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
-  ## Which knobs holding the switch edits with the encoder: up to three, of
-  ## the gear it acts on.
+  ## Which knobs holding the switch edits: up to `EDIT_KNOBS_MAX`, of the gear it acts on.
   var options: seq[(string, string, string)]      # gear, knob, words
   var gear = 0
   for (t, id) in c.control_targets:
@@ -3672,7 +3671,7 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
            else: "None of the gear it acts on has knobs.")
     else:
       tdiv(class = "adds"):
-        for (g, k, words) in options: edit_knob_box(s, g, k, words, chosen(g, k), now.len >= 3)
+        for (g, k, words) in options: edit_knob_box(s, g, k, words, chosen(g, k), now.len >= EDIT_KNOBS_MAX)
       if now.len > 0: knob_layout_view(s, c)
 
 proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =

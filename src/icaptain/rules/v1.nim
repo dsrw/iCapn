@@ -14,6 +14,7 @@
 import std/[json, tables, sets, sequtils]
 import ../models/palette
 import ./[parts, loops]
+from ./knob_edit import EDIT_KNOBS_MAX
 from ../models/config import default_palette
 
 export parts
@@ -742,6 +743,8 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   if c["kind"].get_str == "expression":
     result["exp_mode"] = %(if on{"change"} == nil and on{"press"} != nil: "toggle" else: "continuous")
   if c{"edit_knobs"} != nil:
+    if c["edit_knobs"].len > EDIT_KNOBS_MAX:
+      fail(id & "/edit_knobs: " & $c["edit_knobs"].len & " knobs; a switch edits up to " & $EDIT_KNOBS_MAX)
     var ps = new_jarray()
     for e in c["edit_knobs"]:
       let (gid, g, kn) = l.part_of(e, "gear", KNOBS, id & "/edit_knobs")

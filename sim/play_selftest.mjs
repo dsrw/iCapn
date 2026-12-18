@@ -156,7 +156,7 @@ check('a CC in lights the switch that follows it, and puts it out', lit !== off 
       `${off} -> ${lit} -> ${core2.getLeds()[0]}`);
 
 // Editing a switch's knobs from the footswitches (FIRMWARE-CHANGES 32): hold
-// switch 3, and switches 9 and 10 step the selected knob down and up; 10 s
+// switch 3, and switches 9 and 10 step the selected knob down and up; a minute
 // without a press and it's over.
 const doc3 = join(dirname(out), 'knobs.json');
 writeFileSync(doc3, JSON.stringify({ icapn: 1, name: 'Knobs',
@@ -187,8 +187,10 @@ check('...the arrows light, the rest are dark', leds3[8] === leds3[9] && leds3[9
 core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
 const up = core3.takeMidi();
 check('switch 10 steps the knob up', up.length === 3 && up[0] === 0xb1 && up[1] === 30 && up[2] === 65, JSON.stringify(up));
-run3(10_500);
-check('10 s without a press: editing ends', knobEvents.at(-1)?.switch === null, JSON.stringify(knobEvents));
+run3(30_000);
+check('half a minute without a press: still editing', knobEvents.at(-1)?.switch === 2, JSON.stringify(knobEvents));
+run3(30_500);
+check('a minute without a press: editing ends', knobEvents.at(-1)?.switch === null, JSON.stringify(knobEvents));
 core3.switchDown(9); run3(60); core3.switchUp(9); run3(100);
 check('...and switch 10 is the rig\'s again', !core3.takeMidi().some((b, k) => k % 3 === 1 && b === 30));
 

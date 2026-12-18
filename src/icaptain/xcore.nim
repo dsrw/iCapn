@@ -18,6 +18,8 @@
 ## turn; the same primitives carry the same data.
 
 import std/[sysatomics, volatile]  # fence(): a full barrier (dmb on the M0+)
+from ./rules/knob_edit import EDIT_KNOBS_MAX  # knobs a switch edits
+export EDIT_KNOBS_MAX
 import ./core
 import ./models/[config, palette, midi, controls]
 from ./pad import PadBeat
@@ -34,7 +36,6 @@ const
                          ## (the board's `label_chars` cuts them on screen)
   STATUS_LEN* = 40       ## the home screen's status line, in characters
   EDIT_NAME_LEN* = 24    ## a knob's or gear's name while editing knobs
-  EDIT_KNOBS_MAX* = 3    ## knobs a switch edits
   GEAR_NAME_LEN* = 24    ## the USB device's name core1 gets (gear mode)
   SAVED_MAX* = RIG_SLOTS ## saved rigs core1 lists (rig_store.nim)
   SAVED_NAME_LEN* = 24   ## ...and each one's name, as far as it shows

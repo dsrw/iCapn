@@ -248,11 +248,11 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    and edits them. The Clovis preset keeps its Loopy resync this way.
 
 32. **Editing knobs from the footswitches.** Done. Holding a switch with
-   knobs to edit (`edit_knobs`, up to 3) still starts it; then two switches
+   knobs to edit (`edit_knobs`, up to 7 since 62; 3 before) still starts it; then two switches
    step the selected knob down and up (one step a press; held, it repeats
-   after 400 ms, then faster: 0 to 127 in about 5 s), and with two or three
+   after 400 ms, then faster: 0 to 127 in about 5 s), and with two or more
    knobs one switch each picks a knob. Tapping the blinking held switch
-   finishes, and so do 10 s without a press, turn or click. Every other
+   finishes, and so does a minute without a press (10 s before 62), turn or click. Every other
    switch does nothing meanwhile (a release whose press came first still
    goes out). The encoder still works: a turn steps, a click picks the next
    knob.
@@ -285,7 +285,7 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    takes the pedal's position, but only once the pedal actually moves during
    this editing (past the jack's usual deadband); starting to edit, or
    picking another knob, never applies where the pedal rests, so an
-   untouched pedal doesn't matter. Moving it counts as input for the 10 s
+   untouched pedal doesn't matter. Moving it counts as input for the
    timeout. When editing ends the jack's job picks up from where the pedal
    is then: it sends again on the next move, not at once, so a pedal left
    somewhere else after setting a knob doesn't jump its own CC there.
@@ -1008,3 +1008,16 @@ toe (11) and the boot message (31).
      holding another rig until it's updated).
    - Formats and the protocol are unchanged; a pedal's stored settings are
      kept (only what isn't stored takes these).
+
+62. **Editing more knobs, for longer.** Done.
+   - A switch edits up to 7 knobs from the footswitches (was 3): on the STD10
+     that's every switch but the held one and the two arrows, so 7 always get
+     a switch each (split over both rows when one hasn't room). On a board
+     with fewer free switches than knobs, the encoder's click picks the knob,
+     as before. The compiler refuses an 8th; the editor stops offering more
+     at 7. A new switch still edits its gear's first three by default.
+   - Each knob keeps its own colour (`KNOB_RGBS`, eight of them).
+   - Editing ends a minute after the last press, turn or click (was 10 s).
+   - The status core0 gives core1 holds 7 knob names (was 3): both cores are
+     the same build, so no format changes; the mirror's event carries the
+     knob's number in 7 bits, as before.

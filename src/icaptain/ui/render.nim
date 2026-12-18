@@ -17,7 +17,7 @@ import ../core
 import ../models/[config, board, palette]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
-from ../rules/knob_edit import EDIT_BLINK_MS, fit_name, knob_rgb, knob_screen_level
+from ../rules/knob_edit import EDIT_BLINK_MS, EDIT_KNOBS_MAX, fit_name, knob_rgb, knob_screen_level
 when defined(use_lvgl):
   when defined(sim_host): import ../hal/host/display   # the simulator's host build
   else: import ../hal/pico/display
@@ -663,7 +663,7 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
       c.label.text("")                    # turning down ↺, up ↻
       c.turn.image(turn_arrow(clockwise = r == 3))
       c.turn.image_color(WHITE_C)
-    of 4 .. 6:
+    of 4 .. 3 + EDIT_KNOBS_MAX:
       let k = r - 4
       let name = if k < ke.names.len: ke.names[k] else: ""
       let w = int(cell_width(v.n_sw, i)) - 6

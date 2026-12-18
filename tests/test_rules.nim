@@ -1375,7 +1375,7 @@ suite "editing knobs from the footswitches":
 
   test "the arrows are the nearest row's right end, or its left end when the held switch is there":
     for held in 0 .. 9:
-      for n in 1 .. 3: sane(STD10, held, n)
+      for n in 1 .. EDIT_KNOBS_MAX: sane(STD10, held, n)   # all seven: every switch but it and the arrows
     check knob_layout(STD10, 2, 1) == KnobLayout(down: 8, up: 9)
     check knob_layout(STD10, 2, 3) == KnobLayout(down: 8, up: 9, knobs: @[5, 6, 7])
     check knob_layout(STD10, 7, 2) == KnobLayout(down: 8, up: 9, knobs: @[5, 6])  # beside the arrows, skipping the held one
@@ -1385,7 +1385,9 @@ suite "editing knobs from the footswitches":
     check knob_layout(STD10, 8, 3) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2])
     check knob_layout(STD10, 9, 2) == KnobLayout(down: 5, up: 6, knobs: @[7, 8])   # room beside the arrows
     for held in 0 .. 7:
-      for n in 1 .. 3: sane(DIY8, held, n)
+      for n in 1 .. 5: sane(DIY8, held, n)
+    check knob_layout(STD10, 2, 7) == KnobLayout(down: 8, up: 9, knobs: @[0, 1, 3, 4, 5, 6, 7])  # split over both rows
+    check knob_layout(STD10, 9, 7) == KnobLayout(down: 5, up: 6, knobs: @[0, 1, 2, 3, 4, 7, 8])
     check knob_layout(DIY8, 0, 2) == KnobLayout(down: 6, up: 7, knobs: @[4, 5])
     check knob_layout(DIY8, 7, 3) == KnobLayout(down: 4, up: 5, knobs: @[0, 1, 2])
     check knob_layout(@[@[0, 1], @[2, 3, 4, 5]], 5, 3) == KnobLayout(down: 2, up: 3, knobs: @[0, 1, 4])  # no one row fits: split
@@ -1450,6 +1452,35 @@ suite "editing knobs from the footswitches":
     pl.switch_edge(8, false, t + 350)
     check pl.ccs == @[(31, pl.rt.edit_info(1).value)]
     check pl.rt.edit_info(0).gear == "Delay" and pl.rt.edit_info(2).name == "Feedback"
+
+  test "seven knobs: a switch each, all of them picked and stepped":
+    var d = knobs_doc()
+    for i in 4 .. 7: d["gear"]["dly"]["knobs"].add %*{"id": "k" & $i, "name": "Knob " & $i, "cc": 30 + i - 1}
+    var ek = new_jarray()
+    for k in d["gear"]["dly"]["knobs"]: ek.add %*{"gear": "dly", "part": k["id"]}
+    d["controls"][1]["edit_knobs"] = ek
+    check ek.len == EDIT_KNOBS_MAX
+    var pl = Player.init(load(split(d, nil).program), switches = 10, pedals = 2, rows = STD10)
+    pl.switch_edge(2, true, 0)
+    let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10
+    pl.tick(t)
+    pl.switch_edge(2, false, t + 10)
+    discard pl.take_midi()
+    check pl.knob_editing and pl.layout.knobs == @[0, 1, 3, 4, 5, 6, 7]
+    for k, sw in pl.layout.knobs:
+      check pl.edit_role(sw) == (KR_KNOB, k)
+      let at = t + 100 + 200 * k
+      pl.switch_edge(sw, true, at); pl.switch_edge(sw, false, at + 50)
+      check pl.rt.edit_knob == k
+      pl.switch_edge(9, true, at + 100); pl.switch_edge(9, false, at + 150)   # up
+      check pl.ccs == @[(30 + k, pl.rt.edit_info(k).value)]
+    d["gear"]["dly"]["knobs"].add %*{"id": "k8", "name": "Knob 8", "cc": 37}
+    d["controls"][1]["edit_knobs"].add %*{"gear": "dly", "part": "k8"}
+    try:
+      discard split(d, nil)
+      check false                                            # an eighth: refused
+    except LowerError as e:
+      check "up to 7" in e.msg
 
   test "each knob's switch has its knob's colour: the selected one full, the others dim":
     for k in 0 ..< KNOB_RGBS.len: check knob_rgb(k) == KNOB_RGBS[k]     # in order from the first knob
@@ -1549,7 +1580,7 @@ suite "editing knobs from the footswitches":
     pl.switch_edge(0, true, t + 40); pl.switch_edge(0, false, t + 50)   # drive: inert while editing
     check pl.take_midi().len == 0
 
-  test "tapping the blinking switch finishes; so do 10 s without input":
+  test "tapping the blinking switch finishes; so does a minute without input":
     var (pl, t) = editing_player()
     pl.switch_edge(2, true, t + 100)
     check not pl.knob_editing
