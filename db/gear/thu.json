@@ -5,25 +5,40 @@
   "maker": "Overloud",
   "model": "TH-U (desktop, iOS, AUv3)",
   "kind": "plugin",
-  "covers": "its default MIDI mappings",
+  "covers": "THU v2 (manual 2024; v2.2 current), its predefined MIDI bindings, Program Changes on in its MIDI preferences",
   "sources": [
     {
-      "id": "defaults",
-      "ref": "TH-U's default MIDI map (its MIDI Learn page as installed)",
-      "url": "",
+      "id": "manual",
+      "ref": "Overloud THU v2 user manual (2024), \"MIDI\": the predefined binding list",
+      "url": "https://s3.us-east-1.amazonaws.com/Overloud/TH-U/THU+v2+User+Manual.pdf",
       "kind": "official",
-      "confidence": "medium"
+      "confidence": "high"
     },
     {
-      "id": "slate",
-      "ref": "Slate Digital support: using MIDI CC to control TH-U Slate Edition parameters",
-      "url": "https://support.slatedigital.com/hc/en-us/articles/360035899354-How-to-use-MIDI-CC-to-control-TH-U-Slate-Edition-parameters",
-      "kind": "official",
-      "confidence": "medium"
+      "id": "manual14",
+      "ref": "Overloud TH-U user manual v1.4 (2021), \"MIDI\": Program Changes, MIDI input channel",
+      "url": "https://r2.gear4music.com/media/82/828984/download_828984.pdf",
+      "kind": "mirror",
+      "confidence": "medium",
+      "note": "a retailer's copy of Overloud's manual; it has no default binding list"
+    },
+    {
+      "id": "kvr",
+      "ref": "KVR forum, \"TH-U and FCB1010\" (2021): TH-U for iOS answering CC but not a pedal's program changes",
+      "url": "https://www.kvraudio.com/forum/viewtopic.php?p=7999527",
+      "kind": "forum",
+      "confidence": "low"
+    },
+    {
+      "id": "bank",
+      "ref": "the manual's \"standard MIDI bank change messages\" read as bank select CC 0",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
     }
   ],
-  "source": "defaults",
-  "notes": "Presets by program change (the first is 1, sent as 0; no bank select, so the first bank's). Nothing to set up in TH-U. It sends nothing back. The default map's source wasn't recorded when it was first written: confirm against TH-U's manual.",
+  "source": "manual",
+  "notes": "The CCs are THU's predefined global MIDI bindings (manual v2, \"MIDI\"): nothing to set up, but they can be relearned or cleared in its MIDI preferences. Presets by program change within the current bank (128 a bank; Preset 1 sent as 0; the first 8 listed): Program Changes must be on in its MIDI preferences (the manual doesn't say whether it is by default; a forum user found TH-U for iOS ignoring program changes). The predefined list also has \"PC 7: Toggle Direct Preset Recall\", the same message as Preset 8: it's the Direct recall action here, and Preset 8 may toggle that instead on an unchanged THU. Banks: THU takes \"standard MIDI bank change messages\" (v2); which CC isn't said, so the Bank list's CC 0 is inferred (low). The manual doesn't give the values that turn an effect on and off (127 on, 0 off here) or how the scene and looper CCs read their value (127 sent). MIDI input on all channels by default (standalone; settable). The manual describes no MIDI output: it sends nothing back.",
   "gear": {
     "name": "TH-U",
     "lists": [
@@ -117,6 +132,36 @@
                 "value": 127
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "Bank",
+        "send": {
+          "cc": 0
+        },
+        "source": "bank",
+        "options": [
+          {
+            "id": "b1",
+            "name": "Bank 1",
+            "value": 0
+          },
+          {
+            "id": "b2",
+            "name": "Bank 2",
+            "value": 1
+          },
+          {
+            "id": "b3",
+            "name": "Bank 3",
+            "value": 2
+          },
+          {
+            "id": "b4",
+            "name": "Bank 4",
+            "value": 3
           }
         ]
       }
@@ -323,6 +368,15 @@
           {
             "cc": 58,
             "value": 127
+          }
+        ]
+      },
+      {
+        "id": "direct_recall",
+        "name": "Direct recall",
+        "send": [
+          {
+            "pc": 7
           }
         ]
       }

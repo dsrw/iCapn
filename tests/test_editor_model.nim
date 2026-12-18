@@ -165,7 +165,7 @@ suite "gear":
     d.apply_template(id, "thu")
     let g = d.gear(id)
     check g["name"].get_str == "TH-U" and g{"follows"} == nil and not g.is_memory
-    check g.lists.map_it(it.part_id) == @["preset", "scene"]
+    check g.lists.map_it(it.part_id) == @["preset", "scene", "bank"]
     let pre = g.list_part("preset")
     check pre["send"].get_str == "pc" and pre.options[0]["name"].get_str == "Preset 1" and pre.options[0]["value"].get_int == 0
     check g.list_part("scene").options.map_it(it["send"][0]["cc"].get_int) == @[20, 21, 22, 23]
@@ -173,8 +173,10 @@ suite "gear":
     check g.toggles.map_it(it["cc"].get_int) == @[33, 34, 35, 36, 37, 38, 39, 40]
     check g.toggles.map_it(it["name"].get_str) == @["Amp", "Distortion", "Overdrive", "Chorus", "Delay", "Wah", "Reverb", "Flanger"]
     check g.knob("volume")["cc"].get_int == 11 and g.knob("output")["cc"].get_int == 7
-    check g.actions.len == 15 and g.action("next_preset")["send"] == %*[{"cc": 17, "value": 127}]
+    check g.actions.len == 16 and g.action("next_preset")["send"] == %*[{"cc": 17, "value": 127}]
     check g.action("clear_all")["send"] == %*[{"cc": 58, "value": 127}]
+    check g.action("direct_recall")["send"] == %*[{"pc": 7}]        # the manual's "PC 7: Toggle Direct Preset Recall"
+    check g.list_part("bank")["send"] == %*{"cc": 0} and g.list_part("bank").options.map_it(it["value"].get_int) == @[0, 1, 2, 3]
     # a scene, an effect and the looper on switches: the pedal plays them
     let s1 = d.ensure_control(sw(1))
     s1.steps.add new_step("pick")
