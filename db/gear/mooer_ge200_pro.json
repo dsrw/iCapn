@@ -1,0 +1,72 @@
+{
+  "icapn_gear": 1,
+  "id": "mooer_ge200_pro",
+  "openmidi": {"brand": "mooer", "model": "", "why": "missing upstream: OpenMIDI's Mooer devices are the GE300, GE300 Lite and Ocean Machine"},
+  "title": "Mooer GE200 Pro",
+  "maker": "Mooer",
+  "model": "GE200 Pro, GE200 Pro Li",
+  "kind": "modeller",
+  "covers": "the GE200 Pro owner's manual as on mooeraudio.com (2026); MIDI SETTING as Slave, CC and PC mapping left at their defaults",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Mooer GE200 Pro / Pro Li owner's manual, \"MIDI Setting\": MIDI channel, CC Mapping, PC Mapping, other settings (text)",
+      "url": "https://omo-oss-file110.thefastfile.com/portal-saas/new2022113010221252588/cms/file/ge200%20pro_manual_en.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "linked from https://www.mooeraudio.com/products/205.html; the text says the CC and PC maps are set on the device and prints no table"
+    },
+    {
+      "id": "screens",
+      "ref": "the same manual's screenshots of SYSTEM > MIDI SETTING > Slave, page 1 of CC MAPPING (CC 0 and 10-14) and of PC MAPPING (bank 0, PC 000-005 to 1A-2C), read from manualslib's copy",
+      "url": "https://www.manualslib.com/manual/4526774/Mooer-Ge200-Pro.html?page=30",
+      "kind": "official",
+      "confidence": "medium",
+      "note": "only each map's first page is shown, taken here as the shipped defaults; the rest of both maps isn't in the manual"
+    },
+    {
+      "id": "values",
+      "ref": "the screenshot's 0-127 range for each ON/OFF function read as 127 on, 0 off (as the GE300's map is taken)",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "screens",
+  "notes": "Presets by program change with MIDI bank CC 0 (0-1): the manual's PC MAPPING screen shows bank 0's PC 000-005 loading 1A, 1B, 1C, 2A, 2B, 2C (banks of three, A-C), listed here; the pattern presumably continues, and the map can be changed on the GE200 Pro (SYSTEM > MIDI SETTING > Slave > PC MAPPING). The CC MAPPING screen's first page gives CC 0 (bank select, 0-1) and the block switches FX A, DS/OD, AMP, PWRAMP and CAB on CC 10-14, each 0-127 without saying how the value is read (sent 127 on, 0 off here); the map's other pages (the other blocks, tuner, tap, looper, if any) aren't in the manual, and every CC's function can be reassigned on the device. Channel: 1 by default (or OMNI; settable). MIDI is a 5-pin DIN in or out (the port is set as Slave to receive, Controller to send), and USB MIDI when it's turned on in MIDI SETTING > OTHERS. As a Controller it sends a bank and program change per preset by its own PC mapping, and MIDI clock if on; nothing about echoing state. The GE200 Plus (USB MIDI only) has the same MIDI SETTING pages in its manual; whether its default maps are the same isn't shown (its screenshots weren't readable here).",
+  "gear": {
+    "name": "GE200 Pro",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {"id": "1a", "name": "1A", "value": 0},
+          {"id": "1b", "name": "1B", "value": 1},
+          {"id": "1c", "name": "1C", "value": 2},
+          {"id": "2a", "name": "2A", "value": 3},
+          {"id": "2b", "name": "2B", "value": 4},
+          {"id": "2c", "name": "2C", "value": 5}
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {"cc": 0},
+        "options": [
+          {"id": "bank0", "name": "Bank 0", "value": 0},
+          {"id": "bank1", "name": "Bank 1", "value": 1}
+        ]
+      }
+    ],
+    "toggles": [
+      {"id": "fxa", "name": "FX A", "cc": 10, "on": 127, "off": 0},
+      {"id": "dsod", "name": "DS/OD", "cc": 11, "on": 127, "off": 0},
+      {"id": "amp", "name": "AMP", "cc": 12, "on": 127, "off": 0},
+      {"id": "pwramp", "name": "PWRAMP", "cc": 13, "on": 127, "off": 0},
+      {"id": "cab", "name": "CAB", "cc": 14, "on": 127, "off": 0}
+    ]
+  }
+}
