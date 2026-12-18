@@ -137,8 +137,8 @@ check('the clock gone: back to 120 BPM', near(r.lit, 250, 30) && near(r.dark, 25
 // Pulsing (channel 10: 1/2 note): brightness goes down and back up, never dark.
 core.sendMidi([0x99, 36, 5]); run(20);
 let lo = 255, hi = 0;
-for (let t = 0; t < 2000; t += 20) { run(20); lo = Math.min(lo, led(0)[0]); hi = Math.max(hi, led(0)[0]); }
-check('pulsing 1/2 note: fades and comes back, never dark', lo > 0 && hi >= full * 0.97 && lo < hi / 2, `${lo}..${hi} (full ${full})`);   // (sampled every 20 ms: near its top)
+for (let t = 0; t < 2000; t += 5) { run(5); lo = Math.min(lo, led(0)[0]); hi = Math.max(hi, led(0)[0]); }
+check('pulsing 1/2 note: fades and comes back, never dark', lo > 0 && hi >= full * 0.97 && lo < hi / 2, `${lo}..${hi} (full ${full})`);   // (sampled every 5 ms: near its top whatever the phase; gamma makes 20 ms too coarse)
 core.sendMidi([0x80, 36, 0]); run(50);
 
 // Pressing: Note On 127 on the pad's note and channel (10), Note Off when let go.
