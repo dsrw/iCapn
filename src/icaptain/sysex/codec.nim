@@ -15,12 +15,13 @@ import ../dfu/crc32
 
 const
   SYSEX_ID* = [0x7D'u8, 0x49, 0x43]
-  PROTOCOL_VERSION* = 12         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  PROTOCOL_VERSION* = 13         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
                                  ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
                                  ## 11: saved rigs (RIGS, target 5, READ and CLEAR of 32 + slot), and the
                                  ## firmware is target 6, for the flash's second layout (dfu/layout.nim)
                                  ## 12: TUNER, the pedal's tuner opening and closing (TUNER.md)
+                                 ## 13: PITCH, a tuner reading (the app's AUv3) as SysEx, not note + bend
   CHUNK_BYTES* = 1024          ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UPLOAD_WINDOW* = 4           ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -50,6 +51,8 @@ const
   CMD_PAGE* = 0x29'u8          ## page(2), 0-based -> ACK page / NAK 8: the pedal goes to that page (protocol 8)
   CMD_DO* = 0x2A'u8            ## what (DO_*), id (ASCII) -> ACK / NAK 8: apply a group, flip gear (protocol 9)
   CMD_RIGS* = 0x2B'u8          ## from slot -> RIG_LIST: the saved rigs (protocol 11)
+  CMD_PITCH* = 0x2C'u8         ## note, cents(2) (hundredths, offset binary), or nothing (no pitch): a tuner
+                               ## reading, read only while the tuner's up; never answered (TUNER.md, protocol 13)
   # device -> host
   CMD_ACK* = 0x40'u8           ## status 0, value(5): next offset / length
   CMD_INFO* = 0x41'u8
@@ -190,6 +193,20 @@ proc tuner_frame*(open: bool): seq[uint8] =
   ## TUNER: the pedal's tuner opened (or closed), for whoever listens (the
   ## app's AUv3 detects pitch only while it's open: TUNER.md).
   encode(Frame(cmd: CMD_TUNER_STATE, seq: 0, body: @[uint8(ord(open))]))
+
+const
+  PITCH_CENTRE* = 8192         ## PITCH's cents: 14-bit hundredths of a cent, offset binary (8192: in tune)
+  PITCH_LEN* = 15              ## PITCH with a note, F0..F7
+  NO_PITCH_LEN* = 12           ## ...with none
+
+proc pitch_frame*(note = -1, hundredths = 0): seq[uint8] =
+  ## PITCH: `note` (MIDI, 0..127) `hundredths` of a cent off (+ sharp); no
+  ## note (-1): no pitch. What the app's AUv3 sends (apple/TunerKit).
+  var b: seq[uint8]
+  if note >= 0:
+    b.add uint8(note)
+    b.put_num(uint32(clamp(hundredths, -PITCH_CENTRE, PITCH_CENTRE - 1) + PITCH_CENTRE), 2)
+  encode(Frame(cmd: CMD_PITCH, seq: 0, body: b))
 
 proc decode_frame*(msg: open_array[uint8], f: var Frame): Decoded =
   ## A whole F0..F7 message -> frame, its check checked.

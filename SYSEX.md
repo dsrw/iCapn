@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v12)
+# iCap'n SysEx protocol (v13)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -74,6 +74,7 @@ Host → device:
 | 29 | PAGE | page `num2` (0-based) | ACK page / NAK 8 (protocol 8) |
 | 2A | DO | what (0 apply a group, 1 flip on/off memory), id (ASCII, 1..64) | ACK 0 / NAK 8 (protocol 9) |
 | 2B | RIGS | from slot | RIG_LIST (protocol 11; "Saved rigs") |
+| 2C | PITCH | note, cents `num2` (hundredths, 8192 = 0); none: no pitch | — (never answered; protocol 13; "The tuner") |
 
 Device → host:
 
@@ -93,7 +94,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -463,11 +464,27 @@ on the Pedal's `tuner`, Setup > Tuner, leaving its screen), it sends TUNER, body
 1 (open) or 0 (closed), seq 0, on every output: USB, the radio, and DIN where
 it has its own wire. Nothing need be subscribed; nothing answers it. It's for
 the app's tuner (the AUv3 in `apple/`), which detects pitch only while it's
-open and sends the pedal a note and 14-bit pitch bend, and it's harmless to
-anything else (gear ignores SysEx that isn't its own). For example, open is
+open and sends the pedal PITCH (below), and it's harmless to anything else
+(gear ignores SysEx that isn't its own). For example, open is
 `F0 7D 49 43 48 00 01 7C 6B 3C 36 0F F7` and closed
 `F0 7D 49 43 48 00 00 6A 0A 20 0E 08 F7`. A host's `PedalLink` gives it to
 `onTuner(open)` (the editor's Pedal: `onTuner(open, pedal)`).
+
+**PITCH** (protocol 13) is a tuner reading, to the pedal: what the app's tuner
+sends about 25 times a second while the pedal's tuner is up. Body: the note, a
+MIDI number (0..127, A4 = 69), then the cents as `num2`, hundredths of a cent
+offset by 8192 (8192 in tune; 7792 four cents flat; ±81.91 cents, so a note
+and its cents can be split either way within that). No body: no pitch
+(nothing sounding; also sent once when the tuner closes). Seq 0 (any is
+taken). The pedal reads it only while its tuner is up and never answers it,
+not even garbled (no NAK: the next reading's along in 40 ms); closed, it drops
+it after comparing its first five bytes. It's a whole reading: once one (or
+Fractal's tuner message) has come, the pedal ignores note + pitch bend until
+its tuner closes, so other notes on the same cable (pads' colours, a keyboard)
+can't throw it off (`TUNER.md`). E♭2 four cents flat is
+`F0 7D 49 43 2C 00 27 70 3C 0C 40 05 7A 0F F7`, and no pitch
+`F0 7D 49 43 2C 00 51 72 21 47 07 F7`; the firmware's `pitch_frame` makes it,
+the app's `PedalSysEx.withPitch` (`apple/TunerKit`).
 
 ### A throughput test
 

@@ -1260,3 +1260,26 @@ toe (11) and the boot message (31).
      and run (`upload_heap_selftest`: 114.5 KB at most of 142.5).
    - Checked by `test_live_store` (in `test_all`) and `node sim/live_state_selftest.mjs`
      (both engines; the restart on nemu).
+
+74. **The tuner reads our own SysEx; stray notes can't throw it off.** Done (`TUNER.md`).
+   - The problem: with the tuner up, a note-on from anything else on the cable (Loopy
+     Pro's pad colours use every channel; a keyboard) changed the tuner's note, and every
+     later bend from the app's tuner was added to the wrong note until its note changed.
+     Ports and channels can't separate them: Loopy and the AUv3 share the iPhone's USB.
+   - PITCH (`0x2C`, SysEx protocol 13): `F0 7D 49 43 2C <seq> <note> <cents lo> <cents hi>
+     <check> F7`, the note a MIDI number (so the octave's in it), the cents in hundredths,
+     14-bit offset binary (8192 = 0); with no note and cents, no pitch. Read only while
+     the tuner's up (`Tuner.sysex_in`, before the SysEx receiver: never answered, not
+     even NAK'd when garbled; closed, dropped after five byte compares).
+   - Once a SysEx reading (PITCH, or Fractal's message) has come in a tuner session,
+     notes and bends are ignored until it closes. Note + bend stays for third-party
+     trackers, a little harder to fool: once any channel has bent, a note on a channel
+     that never has is held, not shown.
+   - The app's AUv3 sends PITCH instead of note + bend, every reading (about 25 a
+     second), no pitch after 0.3 s of nothing and each reading while nothing sounds, and
+     once more when the pedal's tuner closes.
+   - About 0.6 KB of app (slot A 622164 bytes before, 622780 after) and 16 bytes of static
+     RAM (`.bss` 112564 before, 112580 after).
+   - Checked by `test_tuner` (in `test_all`), `node sim/tuner_selftest.mjs` (both engines:
+     PITCH for E♭2 a few cents flat with stray note-ons on every channel between the
+     readings) and `swift test` in `apple/TunerKit`.

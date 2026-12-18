@@ -1079,7 +1079,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
   if self.ui.busy and self.stream.on and self.rest_until != 0:
     self.await_rest()                          # (the rest of an upload is held off: still waiting)
   for sx in self.hal.sysex_poll():
-    if self.engine.tuner.open and self.engine.tuner.fractal(sx.bytes, now): continue   # (TUNER.md)
+    if self.engine.tuner.sysex_in(sx.bytes, now): continue   # a tuner reading (TUNER.md)
     if self.usb_gear and sx.port == PORT_USB: continue   # the gear's own: no editor in gear mode
     var f: Frame
     if self.stream.on and sx.port == self.sub_port and decode(sx.bytes, f):
