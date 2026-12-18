@@ -126,7 +126,7 @@ async function scenario(engine) {
   core = newCore({ uf2: UF2, lcd }, engine);
   core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
   const p = await connect();
-  check('connected, on protocol 13', p.connected && p.info.protocol === 13, JSON.stringify(p.info?.protocol));
+  check('connected, on protocol 13 or later (PITCH)', p.connected && p.info.protocol >= 13, JSON.stringify(p.info?.protocol));
   const said = [];
   p.onTuner = (open) => said.push(open);
   const naks = [];                                // what the pedal answered with a NAK (PITCH never is)
