@@ -1,0 +1,519 @@
+{
+  "icapn_gear": 1,
+  "id": "neural_quad_cortex",
+  "title": "Neural DSP Quad Cortex / QC mini",
+  "maker": "Neural DSP",
+  "model": "Quad Cortex, Quad Cortex mini",
+  "kind": "modeller",
+  "covers": "CorOS 4.2.0",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Neural DSP Quad Cortex user manual (CorOS 4.2.0), \"MIDI Support\": Incoming MIDI Messages and the Incoming MIDI CC List",
+      "url": "https://neuraldsp.com/manual/quad-cortex",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "mini",
+      "ref": "Neural DSP Quad Cortex mini user manual (CorOS 4.2.0), Incoming MIDI CC List (CC 64 page swap; CC 39-42 footswitches A-D on page II)",
+      "url": "https://neuraldsp.com/manual/quad-cortex-mini",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "names",
+      "ref": "presets named by bank and footswitch (1A-1H), as the manual's banks of eight on footswitches A-H",
+      "url": "https://neuraldsp.com/manual/quad-cortex",
+      "kind": "inferred",
+      "confidence": "medium"
+    }
+  ],
+  "source": "manual",
+  "notes": "Presets by program change within the preset group (CC 0: 0 for presets 0-127, 1 for 128-255) of the setlist (CC 32: 0 Factory, 1 My Presets, 2-12 the user setlists; the first three listed), each taken with the next program change: the first bank (1A-1H, 0-7) listed. Block bypass is by row (CC 65-68) and a value saying the slot and on or off: row 1 listed (rows 2-4 are the same on CC 66-68; values 90-109 mute and solo the row's output). Footswitch CCs press the switch in whatever mode is on. On the QC mini, CC 39-42 are footswitches A-D of page II and CC 64 swaps the pages. Looper X's other settings (duplicate mode, MIDI clock start, perform / parameters, routing: CC 57, 59-61) are left out. Its MIDI input channel is set in Settings > Device > MIDI (Omni receives all; channel 1 here). What it sends back: only what a preset's Preset MIDI Out assigns (on preset load, on its footswitches and expression pedals) and MIDI clock out; there is no published two-way protocol (no SysEx for names or state).",
+  "gear": {
+    "name": "Quad Cortex",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1a",
+            "name": "1A",
+            "value": 0,
+            "source": "names"
+          },
+          {
+            "id": "p1b",
+            "name": "1B",
+            "value": 1,
+            "source": "names"
+          },
+          {
+            "id": "p1c",
+            "name": "1C",
+            "value": 2,
+            "source": "names"
+          },
+          {
+            "id": "p1d",
+            "name": "1D",
+            "value": 3,
+            "source": "names"
+          },
+          {
+            "id": "p1e",
+            "name": "1E",
+            "value": 4,
+            "source": "names"
+          },
+          {
+            "id": "p1f",
+            "name": "1F",
+            "value": 5,
+            "source": "names"
+          },
+          {
+            "id": "p1g",
+            "name": "1G",
+            "value": 6,
+            "source": "names"
+          },
+          {
+            "id": "p1h",
+            "name": "1H",
+            "value": 7,
+            "source": "names"
+          }
+        ]
+      },
+      {
+        "id": "setlist",
+        "name": "Setlist",
+        "send": {
+          "cc": 32
+        },
+        "options": [
+          {
+            "id": "factory",
+            "name": "Factory Presets",
+            "value": 0
+          },
+          {
+            "id": "my_presets",
+            "name": "My Presets",
+            "value": 1
+          },
+          {
+            "id": "user1",
+            "name": "User 1",
+            "value": 2
+          },
+          {
+            "id": "user2",
+            "name": "User 2",
+            "value": 3
+          },
+          {
+            "id": "user3",
+            "name": "User 3",
+            "value": 4
+          }
+        ]
+      },
+      {
+        "id": "group",
+        "name": "Preset group",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "g0",
+            "name": "Presets 0-127",
+            "value": 0
+          },
+          {
+            "id": "g1",
+            "name": "Presets 128-255",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "scene",
+        "name": "Scene",
+        "send": {
+          "cc": 43
+        },
+        "options": [
+          {
+            "id": "sa",
+            "name": "Scene A",
+            "value": 0
+          },
+          {
+            "id": "sb",
+            "name": "Scene B",
+            "value": 1
+          },
+          {
+            "id": "sc",
+            "name": "Scene C",
+            "value": 2
+          },
+          {
+            "id": "sd",
+            "name": "Scene D",
+            "value": 3
+          },
+          {
+            "id": "se",
+            "name": "Scene E",
+            "value": 4
+          },
+          {
+            "id": "sf",
+            "name": "Scene F",
+            "value": 5
+          },
+          {
+            "id": "sg",
+            "name": "Scene G",
+            "value": 6
+          },
+          {
+            "id": "sh",
+            "name": "Scene H",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "mode",
+        "name": "Mode",
+        "send": {
+          "cc": 47
+        },
+        "options": [
+          {
+            "id": "preset",
+            "name": "Preset",
+            "value": 0
+          },
+          {
+            "id": "scene",
+            "name": "Scene",
+            "value": 1
+          },
+          {
+            "id": "stomp",
+            "name": "Stomp",
+            "value": 2
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 45,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "gig_view",
+        "name": "Gig View",
+        "cc": 46,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "looper",
+        "name": "Looper X",
+        "cc": 48,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "r1_gate",
+        "name": "Row 1 gate",
+        "cc": 65,
+        "on": 5,
+        "off": 0
+      },
+      {
+        "id": "r1s1",
+        "name": "Row 1 slot 1",
+        "cc": 65,
+        "on": 15,
+        "off": 10
+      },
+      {
+        "id": "r1s2",
+        "name": "Row 1 slot 2",
+        "cc": 65,
+        "on": 25,
+        "off": 20
+      },
+      {
+        "id": "r1s3",
+        "name": "Row 1 slot 3",
+        "cc": 65,
+        "on": 35,
+        "off": 30
+      },
+      {
+        "id": "r1s4",
+        "name": "Row 1 slot 4",
+        "cc": 65,
+        "on": 45,
+        "off": 40
+      },
+      {
+        "id": "r1s5",
+        "name": "Row 1 slot 5",
+        "cc": 65,
+        "on": 55,
+        "off": 50
+      },
+      {
+        "id": "r1s6",
+        "name": "Row 1 slot 6",
+        "cc": 65,
+        "on": 65,
+        "off": 60
+      },
+      {
+        "id": "r1s7",
+        "name": "Row 1 slot 7",
+        "cc": 65,
+        "on": 75,
+        "off": 70
+      },
+      {
+        "id": "r1s8",
+        "name": "Row 1 slot 8",
+        "cc": 65,
+        "on": 85,
+        "off": 80
+      },
+      {
+        "id": "page2",
+        "name": "Page II (QC mini)",
+        "cc": 64,
+        "on": 127,
+        "off": 0,
+        "source": "mini"
+      }
+    ],
+    "knobs": [
+      {
+        "id": "exp1",
+        "name": "Expression 1",
+        "cc": 1
+      },
+      {
+        "id": "exp2",
+        "name": "Expression 2",
+        "cc": 2
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 44,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_preset",
+        "name": "Previous preset",
+        "send": [
+          {
+            "cc": 63,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Next preset",
+        "send": [
+          {
+            "cc": 63,
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "fs_a",
+        "name": "Footswitch A",
+        "send": [
+          {
+            "cc": 35,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_b",
+        "name": "Footswitch B",
+        "send": [
+          {
+            "cc": 36,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_c",
+        "name": "Footswitch C",
+        "send": [
+          {
+            "cc": 37,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_d",
+        "name": "Footswitch D",
+        "send": [
+          {
+            "cc": 38,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_e",
+        "name": "Footswitch E",
+        "send": [
+          {
+            "cc": 39,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_f",
+        "name": "Footswitch F",
+        "send": [
+          {
+            "cc": 40,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_g",
+        "name": "Footswitch G",
+        "send": [
+          {
+            "cc": 41,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs_h",
+        "name": "Footswitch H",
+        "send": [
+          {
+            "cc": 42,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_record",
+        "name": "Looper record / overdub",
+        "send": [
+          {
+            "cc": 53,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_play",
+        "name": "Looper play / stop",
+        "send": [
+          {
+            "cc": 54,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_undo",
+        "name": "Looper undo / redo",
+        "send": [
+          {
+            "cc": 56,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_reverse",
+        "name": "Looper reverse",
+        "send": [
+          {
+            "cc": 55,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_half",
+        "name": "Looper half speed",
+        "send": [
+          {
+            "cc": 51,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_once",
+        "name": "Looper one shot",
+        "send": [
+          {
+            "cc": 50,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_duplicate",
+        "name": "Looper duplicate",
+        "send": [
+          {
+            "cc": 49,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_punch",
+        "name": "Looper punch in / out",
+        "send": [
+          {
+            "cc": 52,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}
