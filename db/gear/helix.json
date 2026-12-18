@@ -5,18 +5,26 @@
   "maker": "Line 6",
   "model": "Helix (Floor, LT, Rack)",
   "kind": "modeller",
-  "covers": "firmware 3.80",
+  "covers": "firmware 3.80 (Floor, LT, Rack with Control), MIDI PC Receive on (Global Settings > MIDI/Tempo)",
   "sources": [
     {
       "id": "manual",
-      "ref": "Line 6 Helix 3.80 owner's manual, \"MIDI\" (Base Channel, reserved CCs)",
-      "url": "https://line6.com/support/manuals/",
+      "ref": "Line 6 Helix 3.80 owner's manual (rev G), \"MIDI\" (the reserved CC table) and \"Global Settings > MIDI/Tempo\"",
+      "url": "https://line6.com/data/6/0a00051afda2673ccc1cc8e68/application/pdf/Helix%203.80%20Owner's%20Manual%20-%20English%20.pdf",
       "kind": "official",
       "confidence": "high"
+    },
+    {
+      "id": "helixhelp",
+      "ref": "helixhelp.netlify.app, MIDI reference (Helix, HX Stomp, HX Effects)",
+      "url": "https://helixhelp.netlify.app/tips-and-guides/universal/midi",
+      "kind": "community",
+      "confidence": "medium",
+      "note": "agrees with the 3.80 manual on CCs 0-69 and 72; it predates CC 71 (Mode) and 75-81 (knobs, pages), listing 70-76 as reserved"
     }
   ],
   "source": "manual",
-  "notes": "Presets are program changes within the current setlist (01A-32D as 0-127): 01A-02D listed, as all 128 would take most of the pedal's settings. The setlist is bank select CC 32 (0-7), taken with the next preset's program change. It sends nothing back of its own (state isn't reported).",
+  "notes": "Presets are program changes within the current setlist (01A-32D as 0-127; 02B is 5, the manual's example): 01A-02D listed, as all 128 would take most of the pedal's settings. The setlist is bank select CC 32 (0-7), taken with the next preset's program change; a snapshot CC 69 sent right after a program change is held until the preset has loaded, so a preset can open on another snapshot. CC 0 (Bank MSB, 0-7) is listed without more; the setlist is CC 32. CC 49-58 press FS1-FS5 and FS7-FS11 in whichever footswitch mode is on (FS6 has none; CC 71 is the Mode switch). The manual's \"CC 128, Talent Boost\" is a joke (there's no CC 128), left out. Blocks and parameters have no fixed CCs: learn them in Helix (Controller Assign, 0-63 off, 64-127 on) and add them as toggles and knobs. Program changes must be on: Global Settings > MIDI/Tempo, MIDI PC Receive. MIDI channel: the base channel (1 here; settable). What it sends back: a program change when a preset is chosen on it (MIDI PC Send), CC 69 when a snapshot is chosen if Snapshot CC Send is on (off by default), MIDI clock if Send MIDI Clock is on, and its Command Center messages.",
   "gear": {
     "name": "Helix",
     "channel": 1,
@@ -212,6 +220,36 @@
         "id": "exp3",
         "name": "EXP 3",
         "cc": 3
+      },
+      {
+        "id": "knob1",
+        "name": "Knob 1",
+        "cc": 75
+      },
+      {
+        "id": "knob2",
+        "name": "Knob 2",
+        "cc": 76
+      },
+      {
+        "id": "knob3",
+        "name": "Knob 3",
+        "cc": 77
+      },
+      {
+        "id": "knob4",
+        "name": "Knob 4",
+        "cc": 78
+      },
+      {
+        "id": "knob5",
+        "name": "Knob 5",
+        "cc": 79
+      },
+      {
+        "id": "knob6",
+        "name": "Knob 6",
+        "cc": 80
       }
     ],
     "actions": [
@@ -431,6 +469,26 @@
         "send": [
           {
             "cc": 72,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "page_left",
+        "name": "Page left",
+        "send": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "page_right",
+        "name": "Page right",
+        "send": [
+          {
+            "cc": 81,
             "value": 127
           }
         ]

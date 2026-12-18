@@ -285,7 +285,8 @@ suite "gear":
     pre["options"].elems.set_len 8
     check g.list_part("snapshot")["send"] == %*{"cc": 69} and g.list_part("snapshot").options.map_it(it["value"].get_int) == to_seq(0 .. 7)
     check g.list_part("setlist")["send"] == %*{"cc": 32} and g.list_part("setlist").options[0]["name"].get_str == "Factory 1"
-    check g.knobs.map_it(it["cc"].get_int) == @[1, 2, 3]
+    check g.knobs.map_it(it["cc"].get_int) == @[1, 2, 3, 75, 76, 77, 78, 79, 80]   # the EXP pedals, then knobs 1-6
+    check g.action("page_left")["send"] == %*[{"cc": 81, "value": 0}] and g.action("page_right")["send"] == %*[{"cc": 81, "value": 127}]
     check g.toggles.map_it(it["cc"].get_int) == @[67, 61, 65, 66]
     check g.action("fs7")["send"] == %*[{"cc": 54, "value": 127}] and g.action("fs11")["send"] == %*[{"cc": 58, "value": 127}]
     let sent = d.plays(id, @[%*{"op": "pick", "part": "preset", "option": "02b"},
