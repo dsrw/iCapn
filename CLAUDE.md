@@ -122,6 +122,11 @@ Two layers (see memory `icaptain-binding-layers`):
   rp2040js can't update. `build/icapn-upload icap info` asks a real pedal what it runs (the
   port is a MIDI name, not a `/dev` path). Node tools end with `exitWhenIdle`
   (`sim/exit-when-idle.mjs`), never `process.exit()`: node 24 can deadlock in it.
+- The iPhone / iPad / Mac app (`apple/README.md`): the editor in WKWebViews with a UIKit toolbar and
+  panel (Mac Catalyst for the Mac), CoreMIDI given to the page as Web MIDI. `cd apple && xcodegen`
+  makes the project (not in git); build the editor first (the app copies it in). The page's half
+  (`web/editor/app/native.js`, `native_state` / `icap_app_do` in `main.nim`: the right side drawn
+  into the panel's own document) is checked by `node sim/editor_app_selftest.mjs` (Chrome).
 - ESP32-S3 (`ESP32-S3.md`: DIY boards `s3_devkitc`, `s3_supermini`, headless, BLE MIDI as the
   wireless port): `./build_esp32.sh` (ESP-IDF 5.5 in `~/esp/esp-idf-v5.5`; `ICAP_BOARD=`,
   extra args go to `idf.py`, e.g. `-p PORT flash monitor`). Its real binary on Espressif's QEMU:

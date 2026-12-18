@@ -53,17 +53,20 @@ const
 proc storage_get(key: cstring): cstring {.importjs: "((k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } })(#)".}
 proc storage_set(key, value: cstring) {.importjs: "((k, v) => { try { localStorage.setItem(k, v); } catch (e) {} })(#, #)".}
 proc listen_storage(cb: proc (key: cstring)) {.importjs: "window.addEventListener('storage', (e) => #(e.key || ''))".}
-proc panel_scroll(): int {.importjs: "((e) => e ? Math.round(e.scrollTop) : 0)(document.querySelector('.rbody'))".}
-proc set_panel_scroll(y: int) {.importjs: "((y) => { const e = document.querySelector('.rbody'); if (e) e.scrollTop = y; })(#)".}
+proc panel_scroll(): int {.importjs: "((e) => e ? Math.round(e.scrollTop) : 0)(icapQ('.rbody'))".}
+proc set_panel_scroll(y: int) {.importjs: "((y) => { const e = icapQ('.rbody'); if (e) e.scrollTop = y; })(#)".}
 proc storage_drop(key: cstring) {.importjs: "((k) => { try { localStorage.removeItem(k); } catch (e) {} })(#)".}
 proc fresh_id(): cstring {.importjs: "(() => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now().toString(36)).replace(/-/g, '').slice(0, 16))()".}
 proc set_timeout(cb: proc (), ms: int): int {.importjs: "setTimeout(#, #)".}
 proc clear_timeout(t: int) {.importjs: "clearTimeout(#)".}
-proc listen(kind: cstring, cb: proc (ev: Event)) {.importjs: "window.addEventListener(#, #, {passive: false})".}
-proc mouse_focus(on: bool) {.importjs: "document.documentElement.classList.toggle('mouse', #)".}
+proc listen(kind: cstring, cb: proc (ev: Event)) {.importjs: "icapListen(#, #, {passive: false})".}
+  ## (On this window, and the panel's in the app: native.js.)
+proc mouse_focus(on: bool) {.importjs: "((on) => icapForDocs((d) => d.documentElement.classList.toggle('mouse', on)))(#)".}
   ## Focus a click left (a switch is a button) gets no ring, though a key pressed after it
   ## (V, a digit) makes it keyboard focus to the browser; Tab brings the rings back.
-proc narrow(): bool {.importjs: "window.matchMedia('(max-width: 760px)').matches".}
+proc narrow(): bool {.importjs: "icapNarrow()".}
+proc native_app(): bool {.importjs: "(!!window.icapNative)".}
+  ## The panel's over the pedal (a narrow window; in the app, a sheet: native.js).
   ## A window too narrow for the panel beside the pedal (app.css): it opens over it.
 proc key_of(ev: Event): cstring {.importjs: "#.key".}
 proc repeated(ev: Event): bool {.importjs: "#.repeat".}
@@ -75,7 +78,7 @@ proc alt_key(ev: Event): bool {.importjs: "!!#.altKey".}
 proc on_mac(): bool {.importjs: "(() => { const n = navigator; return /mac|iphone|ipad|ipod/i.test((n.userAgentData && n.userAgentData.platform) || n.platform || ''); })()".}
   ## (On a Mac, Ctrl-click is a right-click: ⌘ selects there; Ctrl elsewhere.)
   ## A phone or tablet (no mouse to hover with): taps play there, by default.
-proc text_focused(): bool {.importjs: "(() => { const e = document.activeElement; return !!(e && e.matches && e.matches('textarea, select, [contenteditable], input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button])')); })()".}
+proc text_focused(): bool {.importjs: "(() => { const e = icapActive(); return !!(e && e.matches && e.matches('textarea, select, [contenteditable], input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button])')); })()".}
 proc in_field(ev: Event): bool {.importjs: "((e) => !!(e.target && e.target.closest && e.target.closest('input, select, textarea')))(#)".}
 proc blur_target(ev: Event) {.importjs: "#.target.blur()".}
 proc checked_of(ev: Event): bool {.importjs: "#.target.checked".}
@@ -174,12 +177,12 @@ proc upload(s: JsSim, program: seq[int], config: seq[int], done: proc (status: i
   importjs: "((s, p, c, d) => s.upload({program: new Uint8Array(p), config: new Uint8Array(c)}).then((r) => d(r.ok ? 1 : r.busy ? 2 : 0), () => d(0)))(#, #, #, #)".}
   ## `status`: 1 taken, 2 someone's using its menus (send it again later), 0 failed
 proc image_data(id: cstring): JsImage {.
-  importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(document.getElementById(#))".}
-proc has_element(id: cstring): bool {.importjs: "(document.getElementById(#) != null)".}
+  importjs: "((c) => c ? c.getContext('2d').createImageData(240, 240) : null)(icapById(#))".}
+proc has_element(id: cstring): bool {.importjs: "(icapById(#) != null)".}
 proc paint(img: JsImage, id: cstring) {.
-  importjs: "((i, c) => c && i && c.getContext('2d').putImageData(i, 0, 0))(#, document.getElementById(#))".}
+  importjs: "((i, c) => c && i && c.getContext('2d').putImageData(i, 0, 0))(#, icapById(#))".}
 proc clear_screen(id: cstring) {.
-  importjs: "((c) => c && c.getContext('2d').clearRect(0, 0, 240, 240))(document.getElementById(#))".}
+  importjs: "((c) => c && c.getContext('2d').clearRect(0, 0, 240, 240))(icapById(#))".}
 proc raf(cb: proc (t: float)) {.importjs: "requestAnimationFrame(#)".}
 
 # --- a real pedal (pedal.js, PEDAL-CONNECT.md): the simulator's calls, over Web MIDI -------------------
@@ -574,7 +577,7 @@ proc start_rigs() =
 
 # --- the simulator -----------------------------------------------------------------------------
 
-proc reset_sliders(sel: cstring) {.importjs: "document.querySelectorAll(#).forEach((e) => { e.value = 0; })".}
+proc reset_sliders(sel: cstring) {.importjs: "icapQAll(#).forEach((e) => { e.value = 0; })".}
 
 proc starting_parts() =
   ## Parts not yet heard of, as the pedal starts them (the Pedal's own, and
@@ -2068,6 +2071,23 @@ proc pick_button(): VNode
 proc panel_button(): VNode
 proc pedal_controls(): VNode
 
+proc add_group_clicked() =
+  ## A new group: picked for the step asking, if one is; else selected, with Select on
+  ## (adding is editing: in Play too), choosing its gear.
+  if group_edit != "": say("Finish choosing the group's gear first (Done).")
+  elif picking != nil and picking.want != W_GROUP: say("This step needs gear, not a group.")
+  else:
+    var id = ""
+    edit(proc (d: JsonNode) = id = d.add_group())
+    if picking != nil:
+      let p = picking
+      picking = nil
+      p.done("group", id)
+    else:
+      click_use = CLICK_EDIT
+      select("group", id)
+      group_edit = id
+
 proc body_class(rel: seq[(string, string)]): string =
   ## The pedal's body: picked, pickable (the Pedal), in a group being chosen.
   if picking != nil: return (if pedal_pickable(): " target" else: "")
@@ -2107,20 +2127,7 @@ proc left(): VNode =
       if dev:
         a(class = "btn link", href = "../index.html", title = "The document as text (for development)"): text "Text"
       pick_button()
-      button_to("+ Group", proc () =
-        if group_edit != "": say("Finish choosing the group's gear first (Done).")
-        elif picking != nil and picking.want != W_GROUP: say("This step needs gear, not a group.")
-        else:
-          var id = ""
-          edit(proc (d: JsonNode) = id = d.add_group())
-          if picking != nil:
-            let p = picking
-            picking = nil
-            p.done("group", id)
-          else:
-            click_use = CLICK_EDIT                 # (adding is editing: in Play too)
-            select("group", id)
-            group_edit = id)
+      button_to("+ Group", add_group_clicked)
       button(class = "btn", title = "Something you send MIDI to"):
         text "+ Gear"
         proc onclick(ev: Event, n: VNode) = add_gear_clicked()
@@ -2968,7 +2975,7 @@ proc client_y(ev: Event): float {.importjs: "#.clientY".}
 proc button_of(ev: Event): int {.importjs: "#.button".}
 proc pointer_type(ev: Event): cstring {.importjs: "#.pointerType".}
 proc swallow(ev: Event) {.importjs: "((e) => { e.stopPropagation(); e.preventDefault(); })(#)".}
-proc listen_capture(kind: cstring, cb: proc (ev: Event)) {.importjs: "window.addEventListener(#, #, {capture: true, passive: false})".}
+proc listen_capture(kind: cstring, cb: proc (ev: Event)) {.importjs: "icapListen(#, #, {capture: true, passive: false})".}
 proc drag_begin(el: Element, x, y: float): int {.importjs: "window.icapDrag.begin(#, #, #)".}
 proc drag_move(x, y: float): int {.importjs: "window.icapDrag.move(#, #)".}
 proc drag_finish(): int {.importjs: "window.icapDrag.end()".}
@@ -5370,7 +5377,7 @@ proc render(): VNode =
   steppers.set_len 0
   drag_lists.set_len 0
   valid_sel()
-  build_html(tdiv(class = "app" & (if click_use == CLICK_PLAY: " play" else: ""))):
+  build_html(tdiv(class = "app" & (if click_use == CLICK_PLAY: " play" else: "") & (if native_app(): " native" else: ""))):
     left()
     right()
     if sync_open: sync_view()
@@ -5385,6 +5392,88 @@ proc render(): VNode =
             notice = ""
             notice_act = nil
             act(), "btn link")
+
+# --- the app (apple/: native.js) --------------------------------------------------------------------
+# Its toolbar does what the top bar does here, and its panel holds the right side: after each
+# draw the right side goes into the panel's window (the first time, opening it), and what
+# the toolbar shows goes to the app when it changes. The app's buttons call `icap_app_do`.
+
+proc panel_attach() {.importjs: "icapPanelAttach(icapQ('aside.right'))".}
+proc native_post(state: cstring) {.importjs: "icapNativePost(#)".}
+
+proc native_state(): string =
+  var rigs = new_j_array()
+  for id in rig_order:
+    let d = stored_rig(id)
+    rigs.add %*{"id": id, "name": (if id == doc.rig_id: doc.rig_name elif d != nil: d.rig_name else: "(unreadable)")}
+  var examples = new_j_array()
+  for e in EXAMPLE_DOCS: examples.add %e[1]
+  var problems = new_j_array()
+  if up.error != "": problems.add %*{"label": "The pedal can't run this yet", "text": up.error}
+  for pr in probs:
+    let (s, _) = problem_sel(pr)
+    problems.add %*{"label": (if s.t != "": sel_label(s) else: pr.what), "text": pr.text}
+  let why = if have_pedal_js(): $pedal_unavailable() else: "Connecting isn't available here"
+  let ped = if pedal == nil and fw_pedal == nil: (if pedal_state == "connecting": "connecting" else: "none")
+            elif pedal_state == "": "connected" else: pedal_state
+  $(%*{"type": "state", "rig": doc.rig_name, "rigId": doc.rig_id, "rigs": rigs, "examples": examples,
+       "canUndo": past.len > 0, "canRedo": future.len > 0,
+       "mode": (if click_use == CLICK_PLAY: "play" else: "select"), "panelOpen": panel_open,
+       "title": (if sel.t == "": "" else: sel_label(sel)), "problems": problems,
+       "pedal": ped, "unavailable": why,
+       "busy": picking != nil or group_edit != "" or sync_open or fw_dlg != nil or learn_gear != ""})
+
+proc native_after_render() =
+  panel_attach()
+  native_post(cstring(native_state()))
+
+proc open_text(t: string) =
+  ## A rig from a file's text, as a new rig (Open a file).
+  try:
+    let d = parse_json(t)
+    if d{"icapn"}.get_int(0) != 1: say("That file isn't an iCap'n document.")
+    elif old_keys(d) != "": say("That rig was saved in an older format, which this editor can't open.")
+    else: add_rig(d)
+  except: say("That file isn't JSON.")
+
+proc icap_app_do(action, arg: cstring) {.exportc.} =
+  ## What the app's toolbar and menus ask for.
+  let a = $arg
+  case $action
+  of "undo": undo()
+  of "redo": redo()
+  of "select_mode": click_use = CLICK_EDIT
+  of "play_mode": to_play()
+  of "add_group": add_group_clicked()
+  of "add_gear": add_gear_clicked()
+  of "panel": panel_open = a == "1"
+  of "rig": (if a != doc.rig_id: open_rig(a))
+  of "new_rig": add_rig(new_doc(), "My rig")
+  of "duplicate": add_rig(doc, doc.rig_name & " copy")
+  of "delete_rig": delete_rig()
+  of "rename": edit(proc (d: JsonNode) = d["name"] = %(if a.strip == "": "My rig" else: a.strip))
+  of "example":
+    let k = try: parse_int(a) except ValueError: -1
+    if k in 0 ..< EXAMPLE_DOCS.len: add_rig(parse_json(EXAMPLE_DOCS[k][2]))
+  of "open_text": open_text(a)
+  of "open_file": choose_file(proc (t: cstring) = (open_text($t); redraw()))
+  of "export":
+    native_post(cstring($(%*{"type": "export", "name": slug_file(doc.rig_name) & ".json", "text": doc.pretty})))
+  of "problem":
+    let k = (try: parse_int(a) except ValueError: -1) - (if up.error != "": 1 else: 0)
+    if k in 0 ..< probs.len:
+      let (s, pg) = problem_sel(probs[k])
+      if pg != "": page = pg
+      if s.t != "": select(s.t, s.id)
+  of "connect": connect_now(true)
+  of "disconnect": disconnect()
+  of "update":
+    if fw_pedal != nil:
+      fw_dlg = %*{"kind": "other", "firmware": parse_json($fw_pedal.pedal_firmware)}
+  else: discard
+  redraw()
+
+proc icap_app_redraw() {.exportc.} = redraw()
 
 proc after_render() =
   if sim_repaint and sim != nil and has_element("screen"):   # shown again: a new, blank canvas
@@ -5408,6 +5497,7 @@ proc after_render() =
         pairs.add cstring(other)
         pairs.add cstring(me)
   draw_lines(pairs)
+  if native_app(): native_after_render()
 
 # --- start ------------------------------------------------------------------------------------------
 

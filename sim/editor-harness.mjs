@@ -43,9 +43,10 @@ export function server(root) {
 }
 
 // Chrome, headless, with its own `profile` (deleted when Chrome exits); the WebSocket of its one page.
-export async function chrome(path, profile) {
+// `extra`: more of Chrome's flags.
+export async function chrome(path, profile, extra = []) {
   const proc = spawn(path, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+    '--no-first-run', '--no-default-browser-check', ...extra, 'about:blank'], { stdio: 'ignore' });
   // The profile goes with Chrome: ~170 MB each, and the tests run often.
   // Its helpers can still be writing as it exits (ENOTEMPTY): retry, and never fail a test over it.
   proc.on('exit', () => { try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} });

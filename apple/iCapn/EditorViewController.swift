@@ -1,0 +1,508 @@
+import UIKit
+import UniformTypeIdentifiers
+import WebKit
+
+/// The editor: its page in a web view (what you have: groups, gear, the pedal), with a native
+/// toolbar for what the page's own top bar did (the rig menu, Undo, Redo, Connect, Select or
+/// Play, + Group / + Gear, the panel), and its right side (the pedal's screen and what's
+/// selected) in a web view of its own in a native panel: a column that slides in beside it on
+/// an iPad or a Mac, a sheet on an iPhone. The page opens that second web view itself
+/// (`window.open`) and draws the panel into it, so it's still one editor (native.js).
+final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDelegate,
+                                  WKScriptMessageHandler, UIDocumentPickerDelegate,
+                                  UIAdaptivePresentationControllerDelegate {
+    static let appHandlerName = "icapApp"
+
+    private var webView: WKWebView!
+    private let midi = MIDIBridge()
+    private let panel = PanelViewController()
+    private var state = EditorState()
+    private var panelShown = true                        // (a wide window's column)
+    private var panelTrailing: NSLayoutConstraint!
+    private var panelWidth: NSLayoutConstraint!
+    private var sheet: UINavigationController?
+    private let modeControl = UISegmentedControl(items: [
+        UIImage(systemName: "cursorarrow")!, UIImage(systemName: "hand.raised")!,
+    ])
+
+    private var compact: Bool { traitCollection.horizontalSizeClass == .compact }
+
+    // MARK: setup
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 0.067, green: 0.071, blue: 0.082, alpha: 1)   // the editor's --bg
+        overrideUserInterfaceStyle = .dark
+
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(SiteSchemeHandler.bundled, forURLScheme: SiteSchemeHandler.scheme)
+        config.preferences.javaScriptCanOpenWindowsAutomatically = true
+        let content = config.userContentController
+        content.add(WeakHandler(self), name: Self.appHandlerName)
+        content.add(WeakHandler(midi), name: MIDIBridge.handlerName)
+        content.addUserScript(WKUserScript(source: Self.nativeFlag, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if let url = Bundle.main.url(forResource: "midi-shim", withExtension: "js"),
+           let shim = try? String(contentsOf: url, encoding: .utf8) {
+            content.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+
+        webView = WKWebView(frame: .zero, configuration: config)
+        webView.uiDelegate = self
+        webView.navigationDelegate = self
+        webView.isOpaque = false
+        webView.backgroundColor = view.backgroundColor
+        webView.scrollView.backgroundColor = view.backgroundColor
+        webView.allowsLinkPreview = false
+        #if DEBUG
+        if #available(iOS 16.4, macCatalyst 16.4, *) { webView.isInspectable = true }
+        #endif
+        midi.webView = webView
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(webView)
+
+        addChild(panel)
+        panel.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(panel.view)
+        panel.didMove(toParent: self)
+        panel.onClose = { [weak self] in self?.setPanel(shown: false) }
+
+        let guide = view.safeAreaLayoutGuide
+        panelWidth = panel.view.widthAnchor.constraint(equalToConstant: Self.panelWidth)
+        panelTrailing = panel.view.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        NSLayoutConstraint.activate([
+            webView.topAnchor.constraint(equalTo: guide.topAnchor),
+            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: panel.view.leadingAnchor),
+            panel.view.topAnchor.constraint(equalTo: guide.topAnchor),
+            panel.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            panelWidth, panelTrailing,
+        ])
+        let alone = webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)   // (the panel in a sheet)
+        alone.priority = .defaultLow
+        alone.isActive = true
+
+        modeControl.selectedSegmentIndex = 0
+        modeControl.addTarget(self, action: #selector(modeChanged), for: .valueChanged)
+        modeControl.setContentHuggingPriority(.required, for: .horizontal)
+
+        layOutPanel(animated: false)
+        updateBars()
+        webView.load(URLRequest(url: Self.startURL))
+    }
+
+    static var panelWidth: CGFloat {
+        #if targetEnvironment(macCatalyst)
+        return 420
+        #else
+        return 380
+        #endif
+    }
+
+    /// The page's URL: the bundled editor, or (a debug build) a server's, from the
+    /// `ICAPN_EDITOR_URL` environment variable (e.g. https://host:8767/web/editor/app/).
+    static var startURL: URL {
+        #if DEBUG
+        if let s = ProcessInfo.processInfo.environment["ICAPN_EDITOR_URL"], let u = URL(string: s) { return u }
+        #endif
+        return SiteSchemeHandler.start
+    }
+
+    /// What tells the page it's in the app (native.js): the panel goes into a window of its own,
+    /// and the page's top bar gives way to the app's.
+    private static let nativeFlag = """
+    window.icapNative = { platform: \(platformName.debugDescription), compact: false, post: (m) => window.webkit.messageHandlers.icapApp.postMessage(m) };
+    """
+
+    private static var platformName: String {
+        #if targetEnvironment(macCatalyst)
+        return "mac"
+        #else
+        return UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
+        #endif
+    }
+
+    // MARK: the page's messages
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let text = message.body as? String, let data = text.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let type = obj["type"] as? String else { return }
+        switch type {
+        case "state":
+            guard let s = try? JSONDecoder().decode(EditorState.self, from: data) else { return }
+            let was = state
+            state = s
+            if s != was { stateChanged(from: was) }
+        case "log":
+            #if DEBUG
+            FileHandle.standardError.write(Data("[page] \(obj["text"] as? String ?? "")\n".utf8))
+            #endif
+        case "export":
+            export(name: obj["name"] as? String ?? "rig.json", text: obj["text"] as? String ?? "")
+        default:
+            break
+        }
+    }
+
+    private func stateChanged(from was: EditorState) {
+        updateBars()
+        panel.title = state.title.isEmpty ? "Panel" : state.title
+        if compact {
+            if state.panelOpen && sheet == nil { presentSheet() }
+            if !state.panelOpen && sheet != nil { dismissSheet() }
+        }
+    }
+
+    /// Something for the page to do (main.nim `icap_app_do`).
+    private func perform(_ action: String, _ arg: String = "") {
+        let js = "window.icap_app_do && icap_app_do(\(action.debugDescription), \(Self.jsString(arg)))"
+        webView.evaluateJavaScript(js)
+    }
+
+    private static func jsString(_ s: String) -> String {
+        guard let data = try? JSONSerialization.data(withJSONObject: [s]),
+              let text = String(data: data, encoding: .utf8) else { return "\"\"" }
+        return String(text.dropFirst().dropLast())
+    }
+
+    // MARK: the panel
+
+    /// The page's `window.open`: the panel's own web view, into the native panel.
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        let panelView = WKWebView(frame: .zero, configuration: configuration)
+        panelView.uiDelegate = self
+        panelView.isOpaque = false
+        panelView.backgroundColor = view.backgroundColor
+        panelView.scrollView.backgroundColor = view.backgroundColor
+        panelView.allowsLinkPreview = false
+        #if DEBUG
+        if #available(iOS 16.4, macCatalyst 16.4, *) { panelView.isInspectable = true }
+        #endif
+        panel.setWebView(panelView)
+        return panelView
+    }
+
+    func webViewDidClose(_ webView: WKWebView) {
+        if webView !== self.webView { panel.setWebView(nil) }
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        if previous?.horizontalSizeClass != traitCollection.horizontalSizeClass {
+            layOutPanel(animated: false)
+            updateBars()
+            tellCompact()
+        }
+    }
+
+    /// Whether the panel's a sheet (the page opens it at a selection, as its own did over the
+    /// pedal in a narrow window).
+    private func tellCompact() {
+        webView.evaluateJavaScript("window.icapNative && (icapNative.compact = \(compact)); window.icap_app_redraw && icap_app_redraw()")
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard webView === self.webView else { return }
+        tellCompact()
+        #if DEBUG
+        // A script to run in the page once it's up (testing on a simulator:
+        // SIMCTL_CHILD_ICAPN_TEST_SCRIPT=... xcrun simctl launch ...).
+        if let js = ProcessInfo.processInfo.environment["ICAPN_TEST_SCRIPT"] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { webView.evaluateJavaScript(js) }
+        }
+        // ...and a picture of the window a few seconds later (ICAPN_SNAPSHOT=file.png).
+        if let path = ProcessInfo.processInfo.environment["ICAPN_SNAPSHOT"] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+                guard let window = self?.view.window else { return }
+                let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                try? image.pngData()?.write(to: URL(fileURLWithPath: path))
+            }
+        }
+        #endif
+    }
+
+    /// A wide window: the panel's a column at the right (in or out); a narrow one: a sheet,
+    /// up while the page says it's open.
+    private func layOutPanel(animated: Bool) {
+        if compact {
+            if panel.parent === self || panel.parent == nil {
+                panelWidth.constant = 0
+                panelTrailing.constant = 0
+            }
+            if state.panelOpen && sheet == nil { presentSheet() }
+        } else {
+            if sheet != nil { dismissSheet(keepPanel: true) }
+            if panel.parent !== self { reattachPanel() }
+            panelWidth.constant = Self.panelWidth
+            panelTrailing.constant = panelShown ? 0 : Self.panelWidth
+            panel.closeShown = false
+        }
+        if animated {
+            UIView.animate(withDuration: 0.42, delay: 0, usingSpringWithDamping: 0.86, initialSpringVelocity: 0.4,
+                           options: [.beginFromCurrentState, .allowUserInteraction]) {
+                self.view.layoutIfNeeded()
+            }
+        } else {
+            view.layoutIfNeeded()
+        }
+    }
+
+    private func reattachPanel() {
+        panel.willMove(toParent: nil)
+        panel.view.removeFromSuperview()
+        panel.removeFromParent()
+        addChild(panel)
+        panel.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(panel.view)
+        panel.didMove(toParent: self)
+        let guide = view.safeAreaLayoutGuide
+        panelWidth = panel.view.widthAnchor.constraint(equalToConstant: Self.panelWidth)
+        panelTrailing = panel.view.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        NSLayoutConstraint.activate([
+            webView.trailingAnchor.constraint(equalTo: panel.view.leadingAnchor),
+            panel.view.topAnchor.constraint(equalTo: guide.topAnchor),
+            panel.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            panelWidth, panelTrailing,
+        ])
+    }
+
+    private func setPanel(shown: Bool) {
+        if compact {
+            perform("panel", shown ? "1" : "0")
+            return
+        }
+        panelShown = shown
+        layOutPanel(animated: true)
+        updateBars()
+    }
+
+    private func presentSheet() {
+        panel.willMove(toParent: nil)
+        panel.view.removeFromSuperview()
+        panel.removeFromParent()
+        panel.view.translatesAutoresizingMaskIntoConstraints = true
+        panel.closeShown = true
+        let nav = UINavigationController(rootViewController: panel)
+        nav.overrideUserInterfaceStyle = .dark
+        nav.presentationController?.delegate = self
+        if let s = nav.sheetPresentationController {
+            s.detents = [.medium(), .large()]
+            s.prefersGrabberVisible = true
+            s.largestUndimmedDetentIdentifier = .medium     // the pedal stays usable under it
+            s.prefersScrollingExpandsWhenScrolledToEdge = false
+        }
+        sheet = nav
+        present(nav, animated: true)
+    }
+
+    private func dismissSheet(keepPanel: Bool = false) {
+        guard let nav = sheet else { return }
+        sheet = nil
+        nav.dismiss(animated: !keepPanel)
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        // Swiped down: the page's panel closes too.
+        sheet = nil
+        perform("panel", "0")
+    }
+
+    // MARK: the bars
+
+    private func updateBars() {
+        navigationItem.titleView = rigButton()
+        modeControl.selectedSegmentIndex = state.mode == "play" ? 1 : 0
+        modeControl.isEnabled = true
+
+        let undo = UIBarButtonItem(image: UIImage(systemName: "arrow.uturn.backward"), style: .plain,
+                                   target: self, action: #selector(undoTapped))
+        undo.isEnabled = state.canUndo
+        undo.accessibilityLabel = "Undo"
+        let redo = UIBarButtonItem(image: UIImage(systemName: "arrow.uturn.forward"), style: .plain,
+                                   target: self, action: #selector(redoTapped))
+        redo.isEnabled = state.canRedo
+        redo.accessibilityLabel = "Redo"
+        let mode = UIBarButtonItem(customView: modeControl)
+        let add = UIBarButtonItem(systemItem: .add, primaryAction: nil, menu: UIMenu(children: [
+            UIAction(title: "Group", image: UIImage(systemName: "square.stack")) { [weak self] _ in self?.perform("add_group") },
+            UIAction(title: "Gear", image: UIImage(systemName: "pianokeys")) { [weak self] _ in self?.perform("add_gear") },
+        ]))
+        add.accessibilityLabel = "Add"
+        add.isEnabled = !state.busy
+        let panelButton = UIBarButtonItem(image: UIImage(systemName: "sidebar.right"), style: .plain,
+                                          target: self, action: #selector(panelTapped))
+        panelButton.accessibilityLabel = "Panel"
+        let connect = connectItem()
+        var problems: UIBarButtonItem? = nil
+        if !state.problems.isEmpty {
+            let item = UIBarButtonItem(title: "⚠ \(state.problems.count)", image: nil, primaryAction: nil, menu: problemsMenu())
+            item.tintColor = .systemYellow
+            problems = item
+        }
+
+        if compact {
+            navigationItem.leftBarButtonItems = [connect]
+            navigationItem.rightBarButtonItems = [panelButton] + (problems.map { [$0] } ?? [])
+            let flex = UIBarButtonItem(systemItem: .flexibleSpace)
+            toolbarItems = [undo, redo, flex, mode, flex, add]
+            navigationController?.setToolbarHidden(false, animated: false)
+        } else {
+            navigationItem.leftBarButtonItems = [undo, redo]
+            navigationItem.rightBarButtonItems = [panelButton, add, mode, connect] + (problems.map { [$0] } ?? [])
+            toolbarItems = nil
+            navigationController?.setToolbarHidden(true, animated: false)
+        }
+    }
+
+    private func rigButton() -> UIButton {
+        var config = UIButton.Configuration.plain()
+        config.title = state.rig.isEmpty ? "iCap'n" : state.rig
+        config.image = UIImage(systemName: "chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold))
+        config.imagePlacement = .trailing
+        config.imagePadding = 5
+        config.baseForegroundColor = .label
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
+            var a = a
+            a.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
+            return a
+        }
+        let button = UIButton(configuration: config)
+        button.menu = rigMenu()
+        button.showsMenuAsPrimaryAction = true
+        button.accessibilityLabel = "Rig: \(state.rig)"
+        return button
+    }
+
+    private func rigMenu() -> UIMenu {
+        let rigs = state.rigs.map { r in
+            UIAction(title: r.name, state: r.id == state.rigId ? .on : .off) { [weak self] _ in self?.perform("rig", r.id) }
+        }
+        let examples = state.examples.enumerated().map { k, name in
+            UIAction(title: name) { [weak self] _ in self?.perform("example", String(k)) }
+        }
+        return UIMenu(children: [
+            UIMenu(title: "Your rigs", options: .displayInline, children: rigs),
+            UIMenu(options: .displayInline, children: [
+                UIAction(title: "Rename…", image: UIImage(systemName: "pencil")) { [weak self] _ in self?.rename() },
+                UIAction(title: "New rig", image: UIImage(systemName: "plus")) { [weak self] _ in self?.perform("new_rig") },
+                UIAction(title: "Duplicate", image: UIImage(systemName: "plus.square.on.square")) { [weak self] _ in self?.perform("duplicate") },
+                UIAction(title: "Delete this rig", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in self?.confirmDelete() },
+            ]),
+            UIMenu(title: "Examples", image: UIImage(systemName: "doc.on.doc"), children: examples),
+            UIMenu(options: .displayInline, children: [
+                UIAction(title: "Open a file…", image: UIImage(systemName: "folder")) { [weak self] _ in self?.perform("open_file") },
+                UIAction(title: "Save as a file…", image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in self?.perform("export") },
+            ]),
+        ])
+    }
+
+    private func problemsMenu() -> UIMenu {
+        UIMenu(title: "What keeps parts of this from reaching the pedal", children: state.problems.enumerated().map { k, p in
+            UIAction(title: p.label, subtitle: p.text) { [weak self] _ in self?.perform("problem", String(k)) }
+        })
+    }
+
+    private func connectItem() -> UIBarButtonItem {
+        switch state.pedal {
+        case "connected", "lost", "firmware":
+            let title = state.pedal == "lost" ? "Looking…" : state.pedal == "firmware" ? "Needs an update" : "Connected"
+            var actions: [UIMenuElement] = []
+            if state.pedal == "firmware" {
+                actions.append(UIAction(title: "Update the pedal…", image: UIImage(systemName: "arrow.down.circle")) { [weak self] _ in
+                    self?.perform("update")
+                })
+            }
+            actions.append(UIAction(title: state.pedal == "lost" ? "Use the simulator" : "Disconnect",
+                                    image: UIImage(systemName: "cable.connector.slash")) { [weak self] _ in
+                self?.perform("disconnect")
+            })
+            let item = UIBarButtonItem(title: title, image: nil, primaryAction: nil, menu: UIMenu(children: actions))
+            item.tintColor = state.pedal == "connected" ? .systemGreen : .systemYellow
+            return item
+        default:
+            let item = UIBarButtonItem(title: state.pedal == "connecting" ? "Connecting…" : "Connect", style: .plain,
+                                       target: self, action: #selector(connectTapped))
+            item.isEnabled = state.pedal != "connecting" && state.unavailable.isEmpty
+            return item
+        }
+    }
+
+    // MARK: actions
+
+    @objc private func undoTapped() { perform("undo") }
+    @objc private func redoTapped() { perform("redo") }
+    @objc private func connectTapped() { perform("connect") }
+    @objc private func modeChanged() { perform(modeControl.selectedSegmentIndex == 0 ? "select_mode" : "play_mode") }
+
+    @objc private func panelTapped() {
+        if compact { perform("panel", state.panelOpen ? "0" : "1") }
+        else { setPanel(shown: !panelShown) }
+    }
+
+    private func rename() {
+        let alert = UIAlertController(title: "Rename the rig", message: nil, preferredStyle: .alert)
+        alert.addTextField { [state] f in
+            f.text = state.rig
+            f.clearButtonMode = .whileEditing
+            f.autocapitalizationType = .sentences
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Rename", style: .default) { [weak self, weak alert] _ in
+            self?.perform("rename", alert?.textFields?.first?.text ?? "")
+        })
+        present(alert, animated: true)
+    }
+
+    private func confirmDelete() {
+        let alert = UIAlertController(title: "Delete \u{201C}\(state.rig)\u{201D}?",
+                                      message: "It goes from this device; Undo brings it back while the editor's open.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in self?.perform("delete_rig") })
+        present(alert, animated: true)
+    }
+
+    private func export(name: String, text: String) {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        do { try text.write(to: url, atomically: true, encoding: .utf8) } catch { return }
+        let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        picker.delegate = self
+        (presentedViewController ?? self).present(picker, animated: true)
+    }
+
+    // MARK: navigation
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        // Links out of the editor (help, the shop) open in the browser.
+        if let url = action.request.url, let scheme = url.scheme, scheme == "http" || scheme == "https",
+           action.navigationType == .linkActivated, webView.url?.scheme == SiteSchemeHandler.scheme {
+            UIApplication.shared.open(url)
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
+    }
+}
+
+/// A script message handler that doesn't keep its target alive (WKUserContentController
+/// holds its handlers strongly).
+final class WeakHandler: NSObject, WKScriptMessageHandler {
+    private weak var target: WKScriptMessageHandler?
+
+    init(_ target: WKScriptMessageHandler) {
+        self.target = target
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(controller, didReceive: message)
+    }
+}

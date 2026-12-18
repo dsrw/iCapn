@@ -435,3 +435,13 @@ h4.sech .btn.link{margin-left:auto;margin-right:4px;font-weight:500}
 .klsw.drag-ghost{transform:none}
 .krow .pswatch{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;flex:none}
 .kcolour{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px 26px}
+
+/* ---- the app (apple/, native.js): its toolbar does the top bar's work, and its panel (a window
+   of its own) holds the right side ---- */
+.app.native{grid-template-columns:minmax(0,1fr)}
+.app.native>.left>.bar{display:none}
+.app.native>.right{display:none}   /* (until it's in the panel's window) */
+html.panel-doc,html.panel-doc body{height:100%;margin:0;background:var(--panel);overflow:hidden}
+html.panel-doc .right{position:static;display:flex;width:auto;height:100vh;height:100dvh;transform:none;visibility:visible;
+                      border-left:0;box-shadow:none;transition:none}
+html.panel-doc .panelhead{display:none}

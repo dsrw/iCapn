@@ -1,0 +1,85 @@
+// The editor in the app (apple/, `window.icapNative` set by it), and what lets one editor draw
+// into two documents: its own, and (in the app) the panel's, a window it opens whose web view
+// the app puts in a native panel. main.nim moves its right side (`aside.right`) into that
+// window after it draws, and Karax goes on updating it there: it's the same element. What the
+// page looks up by selector, and listens for on `window`, it does in both (icapQ, icapById,
+// icapListen); elsewhere (a browser) there's one document and these are the usual calls.
+(() => {
+  const docs = () => (window.icapPanelDoc ? [document, window.icapPanelDoc] : [document]);
+  const listeners = [];
+
+  window.icapQ = (sel) => {
+    for (const d of docs()) { const e = d.querySelector(sel); if (e) return e; }
+    return null;
+  };
+  window.icapQAll = (sel) => docs().flatMap((d) => [...d.querySelectorAll(sel)]);
+  window.icapById = (id) => {
+    for (const d of docs()) { const e = d.getElementById(id); if (e) return e; }
+    return null;
+  };
+  // The focused element: the panel's when it has the focus.
+  window.icapActive = () => {
+    const p = window.icapPanelDoc;
+    if (p && p.hasFocus && p.hasFocus()) return p.activeElement;
+    return document.activeElement;
+  };
+  window.icapListen = (kind, fn, opts) => {
+    listeners.push([kind, fn, opts]);
+    window.addEventListener(kind, fn, opts);
+    if (window.icapPanelWin) window.icapPanelWin.addEventListener(kind, fn, opts);
+  };
+  window.icapForDocs = (fn) => docs().forEach(fn);
+  // The panel's over the pedal: a narrow window, or in the app, a sheet (the app says).
+  window.icapNarrow = () => (window.icapNative ? !!window.icapNative.compact
+    : window.matchMedia('(max-width: 760px)').matches);
+
+  // ---- the panel's window ----------------------------------------------------------
+  let opening = false;
+  // Karax finds the page's children by their place among their siblings (a removal, an
+  // insertion): a hidden stand-in keeps the right side's place in the page.
+  const move = (aside) => {
+    if (aside.parentNode && aside.ownerDocument === document) {
+      const stand = document.createElement('aside');
+      stand.className = 'right-stand-in';
+      stand.hidden = true;
+      aside.parentNode.replaceChild(stand, aside);
+    }
+    window.icapPanelDoc.body.appendChild(aside);
+  };
+  // The right side into the panel's window (opened the first time), and back if it's gone.
+  window.icapPanelAttach = (aside) => {
+    if (!window.icapNative || !aside) return;
+    const w = window.icapPanelWin;
+    if (w && !w.closed && window.icapPanelDoc && w.document.readyState === 'complete') {
+      if (aside.ownerDocument !== window.icapPanelDoc || aside.parentNode !== window.icapPanelDoc.body) move(aside);
+      return;
+    }
+    if (opening) return;
+    opening = true;
+    const win = window.open(new URL('panel.html', location.href).href, 'icapn-panel');
+    if (!win) { opening = false; return; }
+    const ready = () => {
+      // (A new window has an about:blank first, already complete: wait for panel.html's.)
+      let here = false;
+      try { here = win.document.URL.endsWith('panel.html') && win.document.readyState === 'complete' && !!win.document.body; } catch {}
+      if (!here) { setTimeout(ready, 20); return; }
+      window.icapPanelWin = win;
+      window.icapPanelDoc = win.document;
+      win.document.documentElement.className = document.documentElement.className + ' panel-doc';
+      for (const [kind, fn, opts] of listeners) win.addEventListener(kind, fn, opts);
+      win.addEventListener('pagehide', () => { window.icapPanelWin = null; window.icapPanelDoc = null; });
+      opening = false;
+      move(aside);
+      if (window.icap_app_redraw) window.icap_app_redraw();
+    };
+    ready();
+  };
+
+  // What the app's told, when it changes.
+  let last = '';
+  window.icapNativePost = (state) => {
+    if (!window.icapNative || state === last) return;
+    last = state;
+    window.icapNative.post(state);
+  };
+})();

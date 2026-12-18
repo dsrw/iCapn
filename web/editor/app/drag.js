@@ -16,6 +16,7 @@ window.icapDrag = (() => {
 
   function begin(el, x, y) {
     const all = siblings(el);
+    const doc = el.ownerDocument;          // (the app's panel is a document of its own)
     const r = el.getBoundingClientRect();
     const ghost = el.cloneNode(true);
     ghost.classList.add('drag-ghost');
@@ -24,14 +25,14 @@ window.icapDrag = (() => {
       width: `${r.width}px`, height: `${r.height}px`, margin: '0',
       pointerEvents: 'none', zIndex: '1000',
     });
-    document.body.appendChild(ghost);
-    const line = document.createElement('div');
+    doc.body.appendChild(ghost);
+    const line = doc.createElement('div');
     line.className = 'drop-line';
-    document.body.appendChild(line);
+    doc.body.appendChild(line);
     el.classList.add('drag-from');
-    document.documentElement.classList.add('dragging');
+    doc.documentElement.classList.add('dragging');
     s = {
-      el, ghost, line, from: all.indexOf(el), to: all.indexOf(el),
+      el, doc, ghost, line, from: all.indexOf(el), to: all.indexOf(el),
       others: all.filter((e) => e !== el), dx: x - r.left, dy: y - r.top,
       vertical: el.dataset.drag === 'step', swap: el.dataset.drag === 'kl', over: null,
     };
@@ -88,7 +89,7 @@ window.icapDrag = (() => {
     s.line.remove();
     if (s.over) s.over.classList.remove('drop-to');
     s.el.classList.remove('drag-from');
-    document.documentElement.classList.remove('dragging');
+    s.doc.documentElement.classList.remove('dragging');
     s = null;
     return to;
   }

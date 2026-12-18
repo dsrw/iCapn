@@ -1,99 +1,43 @@
-# Overnight: rules on the pedal, SysEx uploads, web editor
+# Overnight: the iPhone / iPad / Mac app (first version)
 
-Branch `v2/rules-runtime`, five commits on top of `main`. All four parts got
-done; nothing was blocked. Everything was tested on the host and in the sim,
-and the SysEx upload was also proven on the real Captain.
+`apple/` (see its README): the editor in a native app, one target for iOS, iPadOS and the Mac
+(Mac Catalyst). As asked, the hard parts stay web and what's around them is native:
 
-## What works now
+- **Toolbar**: the rig menu (your rigs, Rename, New, Duplicate, Delete, Examples, Open, Save as
+  a file to the system's exporter), Undo / Redo, Connect, Select / Play as a segmented control,
+  + Group / Gear, a ⚠ menu of what keeps the rig from the pedal, and the panel button. The page's
+  top bar is hidden in the app. iPhone: Undo, Redo, Select/Play and + move to a bottom toolbar.
+- **Panel**: a web view of its own in a native container. iPad and Mac: a column that springs
+  in and out at the right. iPhone: a sheet (half height with the pedal usable above it, or full)
+  that comes up when you select something, titled with what's selected, with Done.
+  The editor still draws it: the page `window.open`s the panel, and its right side moves into
+  that document (`web/editor/app/native.js`). No editor UI was rewritten.
+- **MIDI**: CoreMIDI, handed to the page as Web MIDI, so `pedal.js` is unchanged.
 
-1. **DSL gaps closed** (`52a8a68`). This covers match, timers (`after`/`cancel`),
-   snapshots (`store`/`recall`), add/sub, the gesture rules and all 15 evals
-   encoded. The reference engine passes 257/257 assertions, and the validator
-   and grammar are updated.
-2. **On-device engine** (`5384619`, `aba1731`).
-   - A host compiler (`rules/compiler`) turns a tree into a compact program:
-     16-bit words, tables, forward-jump-only bytecode and a string table. The
-     demo pedal is 2.3 KB.
-   - The runtime (`rules/runtime`) reads the program in place from flash, and
-     `verify()` checks every index and jump first.
-   - `tests/test_rules.nim` runs all 15 evals through the runtime and the
-     reference engine side by side. Every MIDI message, LED (colour, label,
-     blink) and state must match, and they do. A mutation check (breaking
-     `toggle`) fails 9 evals.
-   - Gestures (hold, double-tap with the press held back) and a `Player` tie
-     it to the hardware. Core0 runs the program when one is stored; otherwise
-     nothing changes. Core1's main screen shows the program's colours and
-     labels.
-   - Sim bench, demo pedal vs none:
+## Checked
 
-     | measure | none | demo pedal |
-     |---|---|---|
-     | text | — | +2.4 KB |
-     | heap peak | — | +4 KB |
-     | idle pass | 17.0k instr | 18.6k (core0 busy 3.4% → 3.7%) |
-     | switch → MIDI | 131 µs | 176 µs |
+- Built for the iPad and iPhone simulators (iOS 18.6) and for the Mac (Catalyst), and run on
+  all three. Selecting a switch or gear shows it in the native panel, the link lines draw, and
+  the iPhone sheet comes up with its title.
+- `node sim/editor_app_selftest.mjs` (new): the page's half in Chrome with the app faked —
+  the panel in its own window, a selection and an edit there, Undo, keys typed in the panel,
+  the pedal's screen drawing there, the toolbar's calls, the sheet opening at a selection.
+- The browser editor is unchanged: editor_onemode, editor_sync and play selftests pass;
+  test_all 296 OK.
+- On this Mac the app's MIDI bridge sees the pedal's ports and the Mate's. **Nothing was sent
+  to the pedal** (you were asleep): Connect, uploads and updates through the app are untried.
 
-3. **SysEx protocol** (`00b8694`).
-   - `SYSEX.md` is the spec: `F0 7D 49 43 cmd seq … F7`, HELLO/INFO, then
-     BEGIN/DATA/COMMIT with 8→7 packing, per-frame ACK/NAK with resume
-     offsets, and a whole-item CRC. Nothing reaches flash before COMMIT
-     validates.
-   - Targets are a rules program (applies at once, in its own 16 KB region at
-     0x1F8000) or a config blob (applies on REBOOT).
-   - The HAL now assembles SysEx on USB and on the radio.
-   - Host tests cover the codec, the receiver and full uploads into an
-     `IoApp`.
-   - **On the real pedal:** `build/icapn-upload "icap'n" rules build/demo.rules`
-     uploaded 2326 bytes in 0.24 s. The program survived a REBOOT. A tiny
-     echo program answered CC20=5 with CC21=6, which proves the runtime runs
-     on silicon. I then cleared it.
-4. **Web editor** (`26db006`).
-   - `web/editor/` is the firmware's own compiler, runtime, gestures and
-     player, compiled to JS. Its programs are byte-identical to the native
-     compiler's.
-   - It has a JSON editor with live compile errors and the 15 bundled
-     examples. You can play a simulated 10-switch pedal (pointer or keys 1–0)
-     with the encoder, the pedals and inbound MIDI, and watch the state and
-     the MIDI sent.
-   - Upload is over Web MIDI SysEx (Chrome/Edge).
-   - Run `web/editor/build.sh`, then open `web/editor/index.html`. It's also
-     published as a private artifact, "iCap'n rules editor".
+## For you to try
 
-## State of the pedal
+1. `brew install xcodegen` (if needed), `web/editor/build.sh`, `cd apple && xcodegen && open iCapn.xcodeproj`.
+2. Run on "My Mac" and on an iPad / iPhone simulator. On a phone, set a team under Signing.
+3. Connect to the pedal from the Mac app; try an upload.
+4. Look at the Mac's toolbar in the title bar. My window captures don't include it, so I
+   haven't seen it.
 
-It runs this branch's firmware (plain build, no demo) with **no rules program
-stored**, so the switches behave from the config exactly as on `main`. The one
-difference is that it now answers SysEx. To go back:
-`git checkout main && ./build_pico.sh` and flash as usual.
+## Also tonight (pushed before the app)
 
-## Known gaps and decisions for you
-
-- **Manufacturer ID:** `0x7D` is the non-commercial ID. Shipping needs a real
-  one (MMA), which is the same question as the USB VID/PID.
-- **Persistence:** state `persist` and snapshot `persist` aren't kept across
-  power cycles yet. The runtime holds them in RAM. They'd want a small flash
-  record next to the config.
-- **Labels on the main screen** show only 4 characters. Short names and a
-  feedback area are in `TODO.md`.
-- **Not in the program format:** the `script` escape hatch is refused at
-  compile time. Comparing two different enums is a compile error (the
-  reference engine compares their text). Int states are limited to 16-bit.
-- **Web MIDI inside the artifact** may be blocked by the viewer's sandbox.
-  The repo copy, opened locally in Chrome, is the one to upload from.
-- **Browser validation** is the compiler's own checks (refs, types, enum
-  values). The Python schema validator isn't ported.
-- **Config upload** is tested on the host only, not on the device.
-- **Expression pedals:** a rules program gets the pedal position once at
-  startup (it sends its CC), which the config engine doesn't. It's arguably
-  right, but worth knowing.
-
-## Commands
-
-```
-nim c -r --hints:off tests/test_all.nim      # host tests (incl. SysEx)
-nim c -r --hints:off tests/test_rules.nim    # runtime vs reference engine, 15 evals
-nim c -o:build/rulesc tools/rulesc.nim && build/rulesc tree.json out.bin
-swiftc -O tools/icapn-upload.swift -o build/icapn-upload
-build/icapn-upload "icap'n" [rules file | clear | config file | reboot]
-NIM_EXTRA=-d:rules_demo ./build_pico.sh && node sim/bench.mjs   # sim with the demo
-```
+Knob editing (782fd74): names on the knobs' switches (shared words dropped, or your own), the
+knob switches and arrows placed where you drag them, a colour per knob, and the held switch
+blinking its lit colour on the screen too. Program format 14: the pedal needs the new firmware
+(the editor offers it on Connect).
