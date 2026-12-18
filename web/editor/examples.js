@@ -930,6 +930,19 @@ window.ICAPN_EXAMPLES = {
  "clovis-comet": {
   "icapn": 1,
   "name": "Clovis Comet",
+  "palette": [
+   "C0C0C0",
+   "FFD000",
+   "00FF6B",
+   "FF0000",
+   "FF2000",
+   "0030FF",
+   "20FF00",
+   "FF6400",
+   "9E2CFF",
+   "002BFF",
+   "FFFFFF"
+  ],
   "gear": {
    "gear": {
     "name": "TH-U Guitar",
@@ -1140,7 +1153,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear",
       "part": "on"
      },
-     "colour": 8
+     "colour": 1
     },
     "label": "VERB",
     "edit_knobs": []
@@ -1162,7 +1175,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear",
       "part": "toggle_2"
      },
-     "colour": 3
+     "colour": 2
     },
     "label": "TREM",
     "edit_knobs": []
@@ -1175,7 +1188,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear_3",
       "part": "on"
      },
-     "colour": 5
+     "colour": 3
     },
     "on": {
      "press": [
@@ -1199,7 +1212,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "on",
       "name": "Orange",
-      "colour": 2
+      "colour": 5
      },
      {
       "id": "state_3",
@@ -1236,7 +1249,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "off",
       "name": "Off",
-      "colour": 8,
+      "colour": 11,
       "dim": true,
       "do": [
        {
@@ -1326,7 +1339,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "on",
       "name": "On",
-      "colour": 8,
+      "colour": 11,
       "do": [
        {
         "op": "if",
@@ -1454,7 +1467,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear",
       "part": "toggle_4"
      },
-     "colour": 4
+     "colour": 7
     },
     "label": "MUFF",
     "edit_arrows": [
@@ -1490,7 +1503,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear_2",
       "part": "toggle_2"
      },
-     "colour": 3
+     "colour": 8
     },
     "on": {
      "press": [
@@ -1535,7 +1548,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear_2",
       "part": "toggle_3"
      },
-     "colour": 6
+     "colour": 10
     },
     "on": {
      "press": [
@@ -1571,7 +1584,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear",
       "part": "toggle_5"
      },
-     "colour": 7
+     "colour": 9
     },
     "on": {
      "press": [
@@ -1622,7 +1635,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear_4",
       "part": "on"
      },
-     "colour": 1
+     "colour": 4
     },
     "label": "BST"
    }
@@ -1630,7 +1643,8 @@ window.ICAPN_EXAMPLES = {
   "display": {
    "switches": true,
    "status": "always",
-   "log_midi": "both"
+   "log_midi": "both",
+   "unlit": 4
   }
  },
  "demo-pedal": {
