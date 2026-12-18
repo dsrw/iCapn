@@ -461,12 +461,12 @@ proc read_records(s: open_array[char], recs: seq[BlobRecord], into: var Config) 
       var x: PageHead
       r.get(s, x)
       into.pages.add Page(id: x.id, name: x.name)
-      if into.pages.len >= 2:
-        for i in 0 ..< into.switches.len: into.pages[^1].switches.add default_switch(uint8(i + 1))
     of REC_PAGE_SWITCH:
       var x: PageSwitch
       r.get(s, x)
-      if into.pages.len >= 2 and x.index < into.pages[^1].switches.len:
+      if into.pages.len >= 2 and x.index < into.switches.len:
+        while into.pages[^1].switches.len <= x.index:
+          into.pages[^1].switches.add default_switch(uint8(into.pages[^1].switches.len + 1))
         into.pages[^1].switches[x.index] = normal(x.sw, x.index)
         into.pages[^1].switches[x.index].paged = true
     of REC_LEARN:
@@ -476,6 +476,7 @@ proc read_records(s: open_array[char], recs: seq[BlobRecord], into: var Config) 
     of REC_SOURCE, REC_NONE: discard
   if into.pages.len >= 2:
     into.pages[0].switches = @[]     # (the first page's records are the switches')
+    into.fit_pages()
   else:
     for s in into.switches.mitems: s.paged = false   # (one page: no pages)
 

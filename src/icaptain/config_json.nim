@@ -411,6 +411,7 @@ proc load_controls*(text: open_array[char], into: var Config) =
       into.pages.add pg
   if into.pages.len < 2:
     for s in into.switches.mitems: s.paged = false
+  else: into.fit_pages()
   into.learn = ""                      # the rig's: never kept from another one
   let l = root.get("learn")
   if l != nil and l.kind == JString and l.sval.len <= LEARN_TEXT_MAX: into.learn = l.sval

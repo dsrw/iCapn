@@ -171,18 +171,21 @@ const SHAPES = {
     return d;
   },
   // The pedal's own pages: its most pages (8), every switch its own on each, a
-  // standard toggle sending k program changes on and off besides its CC (all
-  // the config's records: no controls in a program).
+  // standard toggle sending k program changes on and off besides its CC: all the
+  // config's records, the gear named as the pedal's records name it (so no
+  // source, no program).
   std_pages: (k) => {
-    const d = { icapn: 1, name: 'Standard pages', editor: { id: 'rig-2' }, gear: {}, pages: [], controls: [] };
-    for (let p = 0; p < 8; p++) {
-      d.pages.push({ id: 'p' + p, name: 'Page ' + (p + 1) });
-      for (let i = 1; i <= 10; i++) {
-        const g = `g${p}_${i}`, msgs = Array.from({ length: k }, (_, j) => ({ pc: (p * 10 + i + j) % 128 }));
+    const d = { icapn: 1, name: 'Standard pages', editor: { id: 'rig-2' }, gear: {}, pages: [],
+                controls: [{ kind: 'encoder', turn: 'page' }] };
+    for (let p = 0; p < 8; p++) d.pages.push({ id: 'p' + p, name: 'Page ' + (p + 1) });
+    for (let i = 1; i <= 10; i++) {
+      for (let p = 0; p < 8; p++) {
+        const label = `P${p + 1}S${i}`, g = label.toLowerCase();
+        const msgs = Array.from({ length: k }, (_, j) => ({ pc: (p * 10 + i + j) % 128 }));
         const t = { id: 'on', cc: (p * 10 + i) % 120 };
         if (k) Object.assign(t, { do_on: [{ op: 'send', midi: msgs }], do_off: [{ op: 'send', midi: msgs }] });
-        d.gear[g] = { name: `P${p + 1}S${i}`, channel: 1 + p, toggles: [t] };
-        d.controls.push({ kind: 'switch', index: i, page: 'p' + p, label: `P${p + 1}S${i}`,
+        d.gear[g] = { name: label, channel: 1 + p, toggles: [t] };
+        d.controls.push({ kind: 'switch', index: i, page: 'p' + p, label,
           on: { press: [{ op: 'toggle', gear: g, part: 'on' }] }, light: { when: { on: g, part: 'on' }, colour: 1 + i } });
       }
     }
@@ -205,11 +208,13 @@ const kb = (n) => (n / 1024).toFixed(1) + ' KB';
 let deepest = 0;
 const used = [], rigs = {};
 for (const [shape, make] of Object.entries(SHAPES)) {
+  if (process.env.SHAPE && shape !== process.env.SHAPE) continue;      // (one of them)
   const { k, doc } = biggest(make);
   const u0 = upload(doc);
   rigs[shape] = u0;
   if (shape === 'std_pages')
-    check('std_pages: the pedal\'s own switches, every one', (u0.advanced ?? []).length === 0, `(${(u0.advanced ?? []).join(', ')})`);
+    check('std_pages: the pedal\'s own switches, every one: no program', (u0.advanced ?? []).length === 0 && u0.program.length === 0,
+          `(${(u0.advanced ?? []).join(', ')}; ${u0.program.length} bytes of program)`);
   check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
         `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
   let ok = true;
@@ -221,7 +226,7 @@ for (const [shape, make] of Object.entries(SHAPES)) {
     fine = false;
     deepest = Math.max(deepest, stackDepth());
     const went = r.ok && pedal.info?.rig?.fingerprint === up.fingerprint;
-    if (!went) { ok = false; console.log('  upload', i, r.error ?? '', JSON.stringify(pedal.info?.rig)); break; }
+    if (!went) { ok = false; console.log('  upload', i, r.error ?? '', JSON.stringify(pedal.info?.rig), core.faulted ?? '', JSON.stringify(heap())); break; }
     used.push(heap().used);
   }
   check(`${shape}: ${N} uploads, each taken`, ok);

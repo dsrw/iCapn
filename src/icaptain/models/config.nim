@@ -212,8 +212,15 @@ iterator records*(c: var Config): var Switch =
 
 proc fit_pages*(c: var Config) =
   ## Each page past the first has a record for every switch (a new switch's,
-  ## the default).
+  ## the default), when any switch is paged; else none (a rig whose paged
+  ## switches are all the program's keeps no records: RAM, a config's copies).
+  var any = false
+  for s in c.switches:
+    if s.paged and not s.advanced: any = true
   for p in 1 ..< c.pages.len:
+    if not any:
+      c.pages[p].switches = @[]
+      continue
     while c.pages[p].switches.len < c.switches.len:
       c.pages[p].switches.add default_switch(uint8(c.pages[p].switches.len + 1))
     if c.pages[p].switches.len > c.switches.len: c.pages[p].switches.set_len(c.switches.len)
@@ -247,6 +254,7 @@ proc add_page*(c: var Config, name: string): int =
   var pg = Page(id: c.unique_page_id, name: name)
   for i in 0 ..< c.switches.len: pg.switches.add disabled_switch(i)
   c.pages.add pg
+  c.fit_pages()
   c.pages.len - 1
 
 proc renumber_pages(c: var Config, f: proc (k: int): int) =
@@ -317,17 +325,18 @@ proc set_paged*(c: var Config, i, page: int, on: bool) =
   ## has), or the same on every page (the one it has on `page`).
   if not c.paged_rig or i notin 0 ..< c.switches.len or c.switches[i].advanced: return
   if c.switches[i].paged == on: return
-  c.fit_pages()
   if on:
-    var s = c.switches[i]
-    s.paged = true
-    c.switches[i] = s
+    c.switches[i].paged = true
+    c.fit_pages()
+    let s = c.switches[i]
     for p in 1 ..< c.pages.len: c.pages[p].switches[i] = s
   else:
     var s = c.on_page(page, i)
     s.paged = false
     c.switches[i] = s
-    for p in 1 ..< c.pages.len: c.pages[p].switches[i] = default_switch(uint8(i + 1))
+    for p in 1 ..< c.pages.len:
+      if i < c.pages[p].switches.len: c.pages[p].switches[i] = default_switch(uint8(i + 1))
+    c.fit_pages()
 
 # --- the advanced source, shared by a config's copies ------------------------------
 
