@@ -68,6 +68,7 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_SAVED_RIGS: "Load rig"
   of SC_SAVED_RIG: saved_label(ui.saved_pick.name)
   of SC_LEARN_GEAR, SC_LEARN: "MIDI Teach"
+  of SC_TUNER: "Tuner"
 
 const LOG_CHAN_X = 104'i16
   ## Channel column offset from the log's left edge: just past the widest
@@ -753,7 +754,7 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
         let pal = eng.config.palette
         fill = pal.screen_of(eng.shade_of(i))
         label = swc.label
-        let unlit = if swc.send_mode in PAGE_MODES: swc.send_mode == SEND_GO_PAGE and swc.to_page != eng.page
+        let unlit = if swc.send_mode in QUIET_MODES: not eng.quiet_lit(swc)
                     else: eng.sw[i].led == LED_UNLIT
         if unlit and pal.valid_index(swc.color):
           ink = pal.screen_of(swc.lit_shade)
@@ -859,6 +860,87 @@ proc build_probe() =
   var bh = mk_label(root)
   bh.text("Hold to go back")
   bh.align(LV_ALIGN_BOTTOM_MID, 0, -2); bh.text_color(DIM_C)
+
+# --- the tuner (retained; TUNER.md) ----------------------------------------
+#
+# The nearest note (and its octave, when the source says), how far off in
+# cents, a needle on a strip (-50 .. +50 cents), and a strobe: stripes drifting
+# at a speed proportional to the cents (right sharp, left flat), standing still
+# in tune. Green within ±2 cents. Nothing heard: "Play a note".
+
+const
+  STROBE_PERIOD* = 24      ## the strobe's stripes repeat every this many pixels
+  STROBE_STRIPES = 11      ## (enough to fill the band at any offset)
+  T_STRIP_X = 12'i16       ## the needle's strip and the strobe's band: their left edge...
+  T_STRIP_W = 216'i16      ## ...and width
+  T_MARKER_W = 8'i16
+  T_GREEN = Color(r: 0x3d, g: 0xd6, b: 0x7a)  # in tune
+  T_OFF = Color(r: 0xff, g: 0xb0, b: 0x20)    # off
+  T_BAND = Color(r: 0x10, g: 0x14, b: 0x1c)
+
+proc strobe_step*(at, tenths: int, dt: uint32): int =
+  ## Where the strobe's stripes are (thousandths of a pixel, within a period)
+  ## `dt` ms later: they move 0.4 px a second per tenth of a cent (4 px a
+  ## second a cent off, 200 at half a semitone), right when sharp.
+  let ms = int(min(dt, 200'u32))         # (a stalled pass doesn't jump)
+  let p = STROBE_PERIOD * 1000
+  ((at + tenths * ms * 2 div 5) mod p + p) mod p
+
+type
+  TunerView = object
+    note, cents, idle, track, centre, marker, band, hint: Widget
+    stripes: array[STROBE_STRIPES, Widget]
+
+proc build_tuner(v: var TunerView) =
+  var root = screen_root()
+  build_header(g_header, root)
+  v.note = mk_label(root)
+  v.note.font(40, bold = true); v.note.align(LV_ALIGN_TOP_MID, 0, 38)
+  v.cents = mk_label(root)
+  v.cents.font(18); v.cents.align(LV_ALIGN_TOP_MID, 0, 92)
+  v.idle = mk_label(root)
+  v.idle.font(18); v.idle.text("Play a note"); v.idle.text_color(MUTED_C)
+  v.idle.align(LV_ALIGN_TOP_MID, 0, 62)
+  v.track = mk_obj(root)
+  v.track.pos(T_STRIP_X, 138); v.track.size(T_STRIP_W, 4); v.track.radius(2); v.track.bg(SEP_C)
+  v.centre = mk_obj(root)
+  v.centre.pos(W div 2 - 1, 124); v.centre.size(2, 32); v.centre.bg(MUTED_C)
+  v.marker = mk_obj(root)
+  v.marker.size(T_MARKER_W, 28); v.marker.radius(3); v.marker.no_scroll()
+  v.band = mk_obj(root)
+  v.band.pos(T_STRIP_X, 170); v.band.size(T_STRIP_W, 26); v.band.radius(4)
+  v.band.bg(T_BAND); v.band.no_scroll()
+  for k in 0 ..< STROBE_STRIPES:
+    v.stripes[k] = mk_obj(v.band)
+    v.stripes[k].size(STROBE_PERIOD div 2, 26); v.stripes[k].no_scroll()
+  v.hint = mk_label(root)
+  v.hint.text("Press to close")
+  v.hint.align(LV_ALIGN_BOTTOM_MID, 0, -2); v.hint.text_color(DIM_C)
+
+proc update_tuner(v: var TunerView, ui: Ui, eng: Engine) =
+  let t = eng.tuner
+  let heard = t.pc != NO_NOTE
+  let c = if t.in_tune: T_GREEN else: T_OFF
+  v.idle.hidden(heard)
+  v.note.hidden(not heard)
+  v.cents.hidden(not heard)
+  v.marker.hidden(not heard)
+  if heard:
+    v.note.text(t.note_text)
+    v.note.text_color(if t.in_tune: T_GREEN else: INK_C)
+    let ct = cents_text(t.tenths)
+    v.cents.text(ct & (if ct in ["+1", "-1"]: " cent" else: " cents"))
+    v.cents.text_color(c)
+    let half = int(T_STRIP_W) div 2
+    let x = int(T_STRIP_X) + half + clamp(t.tenths, -500, 500) * half div 500 - int(T_MARKER_W) div 2
+    v.marker.pos(int16(x), 126)
+    v.marker.bg(c)
+  let offset = ui.strobe div 1000
+  for k in 0 ..< STROBE_STRIPES:
+    v.stripes[k].hidden(not heard)
+    if heard:
+      v.stripes[k].pos(int16(k * STROBE_PERIOD + offset - STROBE_PERIOD), 0)
+      v.stripes[k].bg(if t.in_tune: T_GREEN else: MUTED_C)
 
 # --- confirm dialog (retained) ---------------------------------------------
 
@@ -1158,6 +1240,7 @@ var g_pad_view: PadView
 var g_keyboard_view: KeyboardView
 var g_palette_view: PaletteView
 var g_overlay: OverlayView
+var g_tuner_view: TunerView
 var g_built_screen = -1   ## ord(screen) built as persistent; -1 => immediate/none
 
 proc fresh_screen() =
@@ -1258,6 +1341,16 @@ proc draw*(ui: Ui, eng: Engine) =
       g_overlay = OverlayView()
       build_overlay(g_overlay, 1)   # back arrow: hold to go back
       g_built_screen = ord(SC_PROBE)
+    update_overlay(g_overlay, ui, eng)
+  elif ui.screen == SC_TUNER:
+    if g_built_screen != ord(SC_TUNER):
+      fresh_screen()
+      g_tuner_view = TunerView()
+      build_tuner(g_tuner_view)
+      g_overlay = OverlayView()
+      build_overlay(g_overlay, 1)   # back arrow: hold to close it
+      g_built_screen = ord(SC_TUNER)
+    update_tuner(g_tuner_view, ui, eng)
     update_overlay(g_overlay, ui, eng)
   elif ui.screen == SC_CONFIRM:
     if g_built_screen != ord(SC_CONFIRM):

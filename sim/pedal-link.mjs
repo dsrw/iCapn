@@ -23,6 +23,7 @@
 //   await link.readSavedRig(slot)  one of them: {config, program}
 //   await link.saveRig({ config, program }, { replace })   kept under its config's name: its slot
 //   await link.deleteSavedRig(slot)
+//   link.onTuner = (open) => ...   the pedal's tuner opened or closed (protocol 12; TUNER.md): unasked
 //   link.close()                   done with it: nothing more sent, everything waiting stops
 //
 // Requests resolve with the pedal's answer; a NAK rejects with a PedalError.
@@ -35,7 +36,7 @@ export const CMD = {
   SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27, MIRROR_SUB: 0x28, PAGE: 0x29,
   DO: 0x2a, RIGS: 0x2b,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
-  RIG_LIST: 0x47,
+  RIG_LIST: 0x47, TUNER: 0x48,
 };
 // Targets (SYSEX.md). The firmware was 4 on the first flash layout; 6 is the
 // second's (SYSEX-DFU.md), so neither firmware is ever written into the other's map.
@@ -295,6 +296,10 @@ export class PedalLink {
     if (cmd === CMD.MIRROR) {
       if (seq === 0) this.onMirror?.(body, msg);
       else this.onMirrorStream?.({ epoch: seq, offset: getNum(body, 0, 5), data: body.slice(5) });
+      return true;
+    }
+    if (cmd === CMD.TUNER) {             // unasked (seq 0): never an answer
+      this.onTuner?.(body[0] === 1);
       return true;
     }
     if (cmd === CMD.EVENT) {

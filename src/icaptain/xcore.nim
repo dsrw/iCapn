@@ -67,6 +67,7 @@ type
     CMD_DELETE_RIG    ## delete the saved rig in slot `arg`
     CMD_END_EDIT      ## stop editing knobs (the push held while they were)
     CMD_GO_PAGE       ## go to page `arg` (the menus' Pages, once the config's gone)
+    CMD_TUNER         ## the tuner (TUNER.md): `arg` 1 open it, 0 close it
 
   CommandReq* = object
     ## core1 -> core0: a command, and what it's about.
@@ -125,6 +126,10 @@ type
     saved_room*: bool        ## a slot is free
     rig_note*: RigNote       ## how the last Save, Load or Delete went...
     rig_note_seq*: uint8     ## ...counted, so each shows once
+    tuner_on*: bool          ## the tuner's up (TUNER.md): its screen shows
+    tuner_pc*: int8          ## ...the nearest note, 0 = C .. 11 = B (-1: nothing heard)
+    tuner_octave*: int8      ## ...its octave (-1: the source doesn't say)
+    tuner_tenths*: int16     ## ...how far off, in tenths of a cent (+ sharp)
 
   RigNote* = enum
     ## How a saved rig's Save, Load or Delete went (core0 -> core1: what to say).

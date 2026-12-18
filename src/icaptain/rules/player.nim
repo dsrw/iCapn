@@ -129,12 +129,15 @@ proc touched*(self: var Player) =
   ## What the program runs calls them itself.
   self.rt.touched()
 
-proc set_pedal*(self: var Player, battery: int, has_battery: bool, brightness: int) =
+proc set_pedal*(self: var Player, battery: int, has_battery: bool, brightness: int, tuner = false) =
   ## The pedal as it is now, for the program to read (`{"pedal": ...}`).
   ## Power comes through `power_changed`.
   self.rt.battery = battery
   self.rt.has_battery = has_battery
   self.rt.brightness = brightness
+  if self.rt.tuner != tuner:
+    self.rt.tuner = tuner
+    self.rt.dirty = true          # (a light may say whether it's up)
 
 proc power_changed*(self: var Player, power: bool) =
   ## On power (USB) or off it: the document's `power_changed` steps, if it changed.
@@ -148,6 +151,11 @@ proc take_brightness*(self: var Player): int =
   ## The brightness a step set since the last call (0..100), or -1.
   result = self.rt.brightness_set
   self.rt.brightness_set = -1
+
+proc take_tuner*(self: var Player): int =
+  ## The tuner a step opened (1) or closed (0) since the last call, or -1.
+  result = self.rt.tuner_set
+  self.rt.tuner_set = -1
 
 proc pedal_touched*(self: var Player, j, position: int) =
   ## A standard pedal's position, every pass: a real move is a touch (the

@@ -6,7 +6,7 @@
 ## config is core1's own, and the rest (switch/pedal state, battery, the log) is
 ## filled in from what core0 sends. Nothing in it runs engine logic.
 
-import std/hashes
+import std/[hashes, sequtils]
 import ./[core, engine, xcore, rig]
 import ./models/[board, config, palette]
 import ./ui/[model, nav, render]
@@ -44,6 +44,9 @@ type UiApp* = object
   remote: Remote           ## what a connected editor asked (core0's copy)
   shown_seq: uint32        ## the editor's last SHOW, gone to
   input_at: uint32         ## the last input, for `busy`
+  tuner_said: bool         ## core0's status says the tuner's up (TUNER.md)...
+  tuner_closing: bool      ## ...and its screen's been left: core0's been asked to close it
+  strobe_at: uint32        ## the pass the tuner's strobe last moved
 
 proc init*(self: var UiApp, board: Board, cfg: Config) =
   ## Built on core0 before core1 starts; core1 owns it from then on.
@@ -140,6 +143,24 @@ proc apply_status(self: var UiApp, s: Status) =
     if say.len > 0:
       self.ui.notice = say
       self.ui.notice_until = v.ticks_ms + RIG_NOTICE_MS
+  # The tuner (TUNER.md): its screen comes up over whatever was, as core0
+  # opens it, and goes as it closes (back to what was).
+  v.tuner.open = s.tuner_on
+  v.tuner.pc = int(s.tuner_pc)
+  v.tuner.octave = int(s.tuner_octave)
+  v.tuner.tenths = int(s.tuner_tenths)
+  if s.tuner_on != self.tuner_said:
+    self.tuner_said = s.tuner_on
+    self.tuner_closing = false
+    let shown = self.ui.stack.any_it(it.screen == SC_TUNER)
+    if s.tuner_on and not shown:
+      self.ui.editing = false
+      self.ui.cancel_hold()
+      self.hold_fired = false
+      self.ui.push(SC_TUNER)
+      self.ui.strobe = 0
+    elif not s.tuner_on and shown:
+      self.ui.stack.keep_it_if(it.screen != SC_TUNER)
   v.page = int(s.page)
   if v.page >= v.config.page_count: v.page = 0
   self.ui.page = v.page
@@ -190,7 +211,7 @@ proc busy(self: UiApp, now: uint32): bool =
   if self.ui.editing or self.ui.screen in {SC_KEYBOARD, SC_CONFIRM, SC_COLOR_PICK, SC_COLOR_DETAIL,
                                            SC_CUSTOM, SC_PAD, SC_LEARN}:
     return true
-  self.ui.screen != SC_MAIN and now - self.input_at < MENU_QUIET_MS
+  self.ui.screen notin {SC_MAIN, SC_TUNER} and now - self.input_at < MENU_QUIET_MS
 
 proc learn_send(self: var UiApp, now: uint32) =
   ## MIDI learn: push sends the message up (core0 sends it).
@@ -320,8 +341,8 @@ proc on_input(self: var UiApp, ev: InputEvent) =
       # still opens the editor, and double-click still reaches all controls.)
       if cfg.system.encoder_use == EU_MIDI:
         self.ui.open_encoder_editor()
-    of SC_PROBE:
-      discard   # core0 echoes it
+    of SC_PROBE, SC_TUNER:
+      discard   # core0 echoes it; the tuner has nothing to turn
     else:
       self.ui.rotate(cfg, delta)
   of IN_ENC_DOWN:
@@ -347,6 +368,8 @@ proc on_input(self: var UiApp, ev: InputEvent) =
         if not ring_shown: self.ui.controls_click(at)
       of SC_LEARN:
         if not ring_shown: self.learn_send(at)
+      of SC_TUNER:
+        if not ring_shown: self.ui.pop()        # (core0's told to close it: `tick`)
       else:
         if not ring_shown: self.ui.click(cfg)
     self.enc_pushed = false
@@ -364,7 +387,7 @@ proc led_preview(self: UiApp): UiState =
   template cfg: untyped = self.view.config
   result.screen = self.ui.screen
   result.led_one = -1
-  result.led_base = (if self.ui.screen == SC_MAIN: LB_ENGINE else: LB_OFF)
+  result.led_base = (if self.ui.screen in {SC_MAIN, SC_TUNER}: LB_ENGINE else: LB_OFF)
   if self.remote.show != SHOW_RELEASE:
     result.led_base = LB_ENGINE       # an editor's screen: the switches show the rig
     return
@@ -461,6 +484,12 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
     for r in ui.saved:
       mix(uint32(r.slot))
       for ch in r.name: mix(uint32(ord(ch)))
+  if ui.screen == SC_TUNER:
+    # The tuner: the note, how far off, and where its strobe is (in pixels).
+    let t = eng.tuner
+    mix(0x0200_0000'u32 or uint32(t.pc + 1) or (uint32(t.octave + 1) shl 4))
+    mix(cast[uint32](int32(t.tenths)))
+    mix(uint32(ui.strobe div 1000))
   if now < ui.brightness_popup_until:
     mix(0x8000_0000'u32)
   if ui.notice_shown(now):
@@ -558,6 +587,17 @@ proc tick*(self: var UiApp, now: uint32): bool =
       else: CMD_DELETE_RIG
     send_command(cmd, int32(self.ui.rig_request_slot))
     self.ui.rig_request = RQ_NONE
+  # The tuner: Setup's Tuner opens it; its screen left (a click, a hold, an
+  # editor's SHOW) closes it. Its strobe drifts by how far off the note is.
+  if self.ui.tuner_request:
+    self.ui.tuner_request = false
+    send_command(CMD_TUNER, 1)
+  if self.tuner_said and not self.tuner_closing and not self.ui.stack.any_it(it.screen == SC_TUNER):
+    self.tuner_closing = true
+    send_command(CMD_TUNER, 0)
+  if self.ui.screen == SC_TUNER and self.view.tuner.pc != NO_NOTE:
+    self.ui.strobe = strobe_step(self.ui.strobe, self.view.tuner.tenths, now - self.strobe_at)
+  self.strobe_at = now
   if self.ui.go_page_request >= 0:              # Pages' Go to it, once the config's gone
     let fp = self.view.config.fingerprint
     if fp != self.sent_fp:

@@ -7,10 +7,10 @@
 ## keeps the whole engine host-testable with no hardware.
 
 
-import ./[core, pad]
+import ./[core, pad, tuner]
 import ./models/[config, controls, palette, midi, board]
 
-export pad
+export pad, tuner
 
 const
   LED_LIT* = -1      ## a switch showing its colour lit
@@ -61,6 +61,7 @@ type
     parked*: seq[seq[Parked]] ## per page, each paged switch's state there (the shown page's
                               ## is in `sw`)
     down_page: seq[int]      ## per switch: the page its press went to (its release goes there too)
+    tuner*: Tuner            ## the tuner (TUNER.md): up or not, and what it shows
 
 const ALL_OUT = {PORT_USB, PORT_AIR} ## SPEC §5: USB + air merged both ways
 const EXP_DEADBAND = 2 ## continuous expression: ignore sub-this jitter (0..127)
@@ -73,6 +74,7 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   result.battery_pct = 100
   result.brightness_override = -1
   result.pad_clock = PadClock.init
+  result.tuner = Tuner.init
   # Start "absent" (grey) until the first presence probe decides — a cold boot
   # with no pack should not flash the charging bolt for the first ~8 s.
   result.battery_present = false
@@ -203,6 +205,14 @@ proc send*(self: var Engine, m: MidiMsg, output = OUT_BOTH) =
 proc set_led(self: var Engine, i: int, led: int) =
   self.sw[i].led = led
 
+proc quiet_lit*(self: Engine, s: Switch): bool =
+  ## A page or tuner switch lit: Next and Previous always, Go to page on its
+  ## page, the tuner's while it's up.
+  case s.send_mode
+  of SEND_GO_PAGE: s.to_page == self.page
+  of SEND_TUNER: self.tuner.open
+  else: true
+
 proc shade_of*(self: Engine, i: int): Shade =
   ## The colour standard switch `i` shows now, from what it shows (`led`) and
   ## its colours (and the rig's unlit brightness).
@@ -210,10 +220,10 @@ proc shade_of*(self: Engine, i: int): Shade =
   let s = self.rec(i)
   if s.send_mode == SEND_PAD and not s.advanced: return Shade()   # the host's colours (`pad_look`)
   if s.send_mode == SEND_DISABLED and not s.advanced: return Shade()   # unused: dark
-  if s.send_mode in PAGE_MODES and not s.advanced:
-    # A page switch: lit (Next and Previous always; Go to page on its page), else unlit.
-    return (if s.send_mode != SEND_GO_PAGE or s.to_page == self.page: s.lit_shade
-            else: s.unlit_shade(self.config.system.unlit_level))
+  if s.send_mode in QUIET_MODES and not s.advanced:
+    # A page switch: lit (Next and Previous always; Go to page on its page), else
+    # unlit; a tuner switch lit while the tuner's up.
+    return (if self.quiet_lit(s): s.lit_shade else: s.unlit_shade(self.config.system.unlit_level))
   case self.sw[i].led
   of LED_LIT: s.lit_shade
   of LED_UNLIT: s.unlit_shade(self.config.system.unlit_level)
@@ -323,6 +333,8 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
     if pressed: discard self.step_page(if s.send_mode == SEND_NEXT_PAGE: 1 else: -1, wrap = true)
   of SEND_GO_PAGE:
     if pressed: discard self.go_page(s.to_page)
+  of SEND_TUNER:
+    if pressed: self.tuner.set_open(not self.tuner.open)
   of SEND_DISABLED:
     discard
   of SEND_PAD:

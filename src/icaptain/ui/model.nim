@@ -42,6 +42,7 @@ type
     SC_SAVED_RIG     ## ...one of them: load it, or delete it
     SC_PAGES         ## Rig > Pages: the rig's pages, and Add page
     SC_PAGE          ## ...one of them: its name, go to it, move it, delete it
+    SC_TUNER         ## the tuner (TUNER.md): over whatever was up; closing it goes back there
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -50,7 +51,7 @@ type
     ## closures. Grouped by screen.
     AC_NONE
     # setup top level: the rig, then the pedal's own
-    AC_NAV_RIG, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_SYSTEM
+    AC_NAV_RIG, AC_NAV_MIDI, AC_NAV_DISPLAY, AC_NAV_SYSTEM, AC_NAV_TUNER
     # the rig
     AC_NAV_CONTROLS, AC_NAV_LEARN, AC_NAV_PALETTE,
     AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_UNLIT, AC_RIG_ENC_USE,
@@ -209,6 +210,10 @@ type
     page*: int                 ## the page the pedal's on (core0's): Controls edits its switches
     page_pick*: int            ## the page Pages opened (SC_PAGE)
     go_page_request*: int      ## a page for core0 to go to (`ui_core` sends it, after the config; -1: none)
+    tuner_request*: bool       ## Setup's Tuner: core0 opens it (`ui_core` sends it); its screen comes
+                               ## with core0's status, as from a switch
+    strobe*: int               ## the tuner's strobe: where its pattern is (thousandths of a pixel),
+                               ## moved each pass by how far off the note is (`ui_core`)
 
 proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).
@@ -238,7 +243,7 @@ const SETUP_ITEMS* = [
   # The rig (`rig.nim`: what goes with it to the editor and to another pedal),
   # then the pedal's own settings (`PEDAL_SETTINGS`), which stay with it.
   (AC_NAV_RIG, "Rig"), (AC_NAV_MIDI, "MIDI"),
-  (AC_NAV_DISPLAY, "Display"), (AC_NAV_SYSTEM, "System")]
+  (AC_NAV_DISPLAY, "Display"), (AC_NAV_SYSTEM, "System"), (AC_NAV_TUNER, "Tuner")]
 
 proc nav_item(act: ItemAct, label: string): MenuItem =
   MenuItem(label: label, kind: II_NAV, act: act, openable: true)
@@ -351,14 +356,14 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   if cfg.paged_rig:
     result.add toggle_item(AC_SW_SHARED, "Same on every page", not cfg.switches[self.edit_index].paged)
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
-  if s.send_mode in PAGE_MODES:
-    # A page switch sends nothing: which page, and its colours (Go to page:
-    # lit on its page, unlit elsewhere).
+  if s.send_mode in QUIET_MODES:
+    # A page or tuner switch sends nothing: which page, and its colours (Go to
+    # page: lit on its page, unlit elsewhere; the tuner's lit while it's up).
     if s.send_mode == SEND_GO_PAGE:
       result.add value_item(AC_SW_TO_PAGE, "Page", cfg.page_str(s.to_page))
     result.add color_item(AC_SW_COLOR, "Color", s.color)
     result.add value_item(AC_SW_LIT, "Lit", level_str(s.lit_level))
-    if s.send_mode == SEND_GO_PAGE:
+    if s.send_mode in {SEND_GO_PAGE, SEND_TUNER}:
       result.add value_item(AC_SW_UNLIT, "Unlit", unlit_str(s.unlit_level, cfg.system.unlit_level))
       if s.unlit_level != 0:
         result.add color_item(AC_SW_UNLIT_COLOR, "Unlit color",

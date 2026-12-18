@@ -28,6 +28,7 @@ type
     watchdog_stopped*: bool       ## ...and stopped (confirmed)
     serial*: string               ## captured serial (probe output)
     gear*: bool                   ## gear mode (`usb_start`)
+    bends*: bool                  ## the tuner's up: pitch bends are queued (TUNER.md); else dropped
     gear_attached*, gear_midi*: bool   ## the device on the port, in gear mode (tests set it)
     gear_name*: string
     gear_change_count*: uint32    ## bumped by the tests with each change

@@ -363,6 +363,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       (if cfg.pages.len == 2: " With one page left, the rig has no pages." else: ""), AC_DO_DELETE_PAGE)
   of AC_SW_SHARED:
     cfg.set_paged(self.edit_index, self.page, not cfg.switches[self.edit_index].paged)
+  of AC_NAV_TUNER: self.tuner_request = true
   of AC_NAV_SYSTEM:
     self.stack.add NavEntry(screen: SC_SYSTEM, sel: 0)
     self.skip_leading_notes(cfg)   # About note sits at the top; land on first real row

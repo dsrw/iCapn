@@ -49,8 +49,9 @@ const
   PEDAL_BRIGHTNESS* = "brightness" ## the brightness it shows (a knob, 0..100),
   PEDAL_BATTERY* = "battery"   ## the battery's charge (0..100, read only),
   PEDAL_POWER* = "power"       ## on power (read only),
-  PEDAL_HAS_BATTERY* = "has_battery" ## it has a battery (read only)
-  BUILTIN_PARTS* = [PEDAL_PAGE, PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY]
+  PEDAL_HAS_BATTERY* = "has_battery" ## it has a battery (read only),
+  PEDAL_TUNER* = "tuner"       ## its tuner's up (a toggle: TUNER.md)
+  BUILTIN_PARTS* = [PEDAL_PAGE, PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY, PEDAL_TUNER]
   READ_ONLY_PARTS* = [PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY]
 
 proc is_memory*(g: JsonNode): bool =
@@ -186,7 +187,8 @@ proc pedal_gear*(doc: JsonNode): JsonNode =
   ## parts through `doc.gear.pedal`, a control's states on the control.
   let own = doc{"gear"}{PEDAL_ID}
   result = %*{"name": PEDAL_NAME}
-  var toggles = %*[{"id": PEDAL_POWER, "name": "On power", "builtin": true, "read_only": true},
+  var toggles = %*[{"id": PEDAL_TUNER, "name": "Tuner", "builtin": true},
+                   {"id": PEDAL_POWER, "name": "On power", "builtin": true, "read_only": true},
                    {"id": PEDAL_HAS_BATTERY, "name": "Has a battery", "builtin": true, "read_only": true}]
   var lists = new_j_array()
   let pages = page_options(doc)

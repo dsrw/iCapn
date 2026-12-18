@@ -39,6 +39,7 @@ type
     usb_sysex: SysexAssembler
     sysex_in_queue: seq[HalSysex]
     gear*: bool                   ## gear mode (`usb_start`): USB MIDI as ever, no SysEx for an editor
+    bends*: bool                  ## the tuner's up: pitch bends are queued (TUNER.md); else dropped
 
 proc init*(_: typedesc[Hal], board: Board): Hal =
   ## The host sizes `host_io` for the board (`host_io_reset`) before this.
@@ -146,7 +147,10 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
         let m = (if d2 == 0: note_off(ch, d1) else: note_on(ch, d1, d2))
         self.midi_in_queue.add HalMidiIn(msg: m, port: port)
       of 0x80'u8: self.midi_in_queue.add HalMidiIn(msg: note_off(ch, d1, d2), port: port)
-      else: discard
+      of 0xE0'u8:   # pitch bend: only the tuner's (TUNER.md), only while it's up
+        if self.bends:
+          self.midi_in_queue.add HalMidiIn(msg: MidiMsg(channel: ch, data1: d1, data2: d2), bend: true, port: port)
+      else: discard # poly aftertouch
   else: discard
 
 proc midi_poll*(self: var Hal): seq[HalMidiIn] =

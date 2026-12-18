@@ -111,7 +111,7 @@ async function scenario(engine) {
   console.log(`-- ${engine}`);
   core = boot(engine);
   let p = await connect();
-  check('connected: it keeps rigs, none yet', p.connected && p.info.savedRigs && p.info.protocol === 11,
+  check('connected: it keeps rigs, none yet', p.connected && p.info.savedRigs && p.info.protocol >= 11,
         JSON.stringify(p.info.firmware));
   let list = await p.link.savedRigs();
   check('RIGS: 18 slots, all free', list.slots === 18 && list.free === 18 && list.rigs.length === 0, JSON.stringify(list));

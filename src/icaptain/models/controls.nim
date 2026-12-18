@@ -17,6 +17,7 @@ type
     SEND_NEXT_PAGE  ## goes to the next page (round to the first); sends nothing
     SEND_PREV_PAGE  ## goes to the previous page (round to the last)
     SEND_GO_PAGE    ## goes to page `to_page`; lit while the pedal's on it
+    SEND_TUNER      ## opens the tuner, or closes it (TUNER.md); lit while it's up
 
   PushMode* = enum
     ## Encoder push (SPEC §4c). Hold is reserved for setup, so no hold action.
@@ -119,6 +120,9 @@ const MAX_SWITCH_GROUPS* = 8
 
 const PAGE_MODES* = {SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE}
   ## A switch that changes the page (sends nothing).
+const QUIET_MODES* = PAGE_MODES + {SEND_TUNER}
+  ## A switch that moves the pedal itself (its page, its tuner): it sends
+  ## nothing, and has only its label and colours.
 
 # --- pad helpers -----------------------------------------------------------
 

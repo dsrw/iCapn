@@ -436,6 +436,34 @@ proc page_switch_record(doc, ct, base: JsonNode): JsonNode =
   else: return nil
   pedal_fields(ct, result)
 
+proc tuner_switch_record(ct, base: JsonNode): JsonNode =
+  ## A switch opening and closing the tuner (TUNER.md) as the pedal's record,
+  ## or nil: lit in a colour of its own (or dark), or while the tuner's up.
+  let on = ct{"on"}
+  if ct.has_states or on == nil or not on.only_keys(["press"]) or on["press"].kind != JArray or
+     on["press"].len != 1 or on["press"][0] != %*{"op": "toggle", "gear": PEDAL_ID, "part": PEDAL_TUNER}:
+    return nil
+  result = from_base(base)
+  for k in ["channel", "cc", "cc_enabled", "on_value", "off_value", "on_messages", "off_messages",
+            "feedback_mode", "pad", "page", "group"]: result.drop k
+  if ct{"label"} != nil: result["label"] = ct["label"]
+  result["send_mode"] = %"tuner"
+  let light = ct{"light"}
+  let (ok, colour, level) = constant_light(light)
+  if ok:                                    # always the one colour: unlit as lit
+    result["color"] = %colour
+    result.set_or_drop("lit_level", %level, %FULL_LEVEL)
+    result.drop "unlit_color"
+    result["unlit_level"] = %level
+  else:
+    let (lok, colours) = light_colours(light, PEDAL_ID, PEDAL_TUNER, false)
+    if not lok or colours == nil: return nil
+    result["color"] = colours["color"]
+    result.set_or_drop("lit_level", colours["lit_level"], %FULL_LEVEL)
+    result.set_or_drop("unlit_color", colours["unlit_color"], %0)
+    result.set_or_drop("unlit_level", colours["unlit_level"], %(-1))
+  pedal_fields(ct, result)
+
 proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
   let paged = ct{"page"} != nil and ct["page"].kind == JString and ct["page"].get_str in page_ids(doc)
   if (ct{"page"} != nil and not paged) or
@@ -444,6 +472,9 @@ proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
   if not ct.has_states and ct{"on"}{"press"}{0}{"gear"}.get_str == PEDAL_ID and
      ct{"on"}{"press"}{0}{"part"}.get_str == PEDAL_PAGE:
     return page_switch_record(doc, ct, base)
+  if not ct.has_states and ct{"on"}{"press"}{0}{"gear"}.get_str == PEDAL_ID and
+     ct{"on"}{"press"}{0}{"part"}.get_str == PEDAL_TUNER:
+    return tuner_switch_record(ct, base)
   if not ct.has_states and ct{"on"}{"press"}{0}{"op"}.get_str == "press":
     return pad_record(doc, ct, base)
   if ct.has_states:
@@ -1241,6 +1272,12 @@ proc merge*(controls_json: string, source: JsonNode,
         c["on"] = %*{"press": [step]}
         let light = page_light(rec, if mode == "go_page": %*{"eq": [{"option": PEDAL_ID, "part": PEDAL_PAGE}, ids[to]]}
                                     else: nil)
+        if light != nil: c["light"] = light
+        keep_pedal(rec, c, KNOWN)
+      elif mode == "tuner":
+        # the tuner (TUNER.md): opened and closed, lit while it's up
+        c["on"] = %*{"press": [{"op": "toggle", "gear": PEDAL_ID, "part": PEDAL_TUNER}]}
+        let light = page_light(rec, %*{"on": PEDAL_ID, "part": PEDAL_TUNER})
         if light != nil: c["light"] = light
         keep_pedal(rec, c, KNOWN)
       elif mode in ["toggle", "momentary"]:

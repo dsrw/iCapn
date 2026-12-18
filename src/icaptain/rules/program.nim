@@ -145,6 +145,7 @@ type
     PV_BATTERY       ## the battery's charge, 0..100 (100 without a battery)
     PV_HAS_BATTERY   ## 1: a battery is in
     PV_BRIGHTNESS    ## the brightness it shows now, 0..100 (a step's, or its own setting)
+    PV_TUNER         ## 1: its tuner's up (TUNER.md)
 
   Op* = enum
     ## Bytecode. Operands follow the opcode word. Expressions leave one value
@@ -200,6 +201,7 @@ type
     OP_CHOOSE        ## s: pop a value into enum state s, then run that value's chosen
                      ## steps (the state's chosen table), even if it was already so
     OP_CHOOSE_STEP   ## s, by: state s's value `by` on (wrapping), chosen as OP_CHOOSE
+    OP_SET_TUNER     ## pop 0 / 1: the pedal's tuner closed or open (TUNER.md)
 
 const OP_OPERANDS*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -212,7 +214,7 @@ const OP_OPERANDS*: array[Op, int] = [
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_STORE: 1, OP_RECALL: 1, OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
   OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1,
-  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2]
+  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0]
   ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n)
 
 # handler slots, per control kind
