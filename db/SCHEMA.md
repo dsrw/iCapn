@@ -108,10 +108,10 @@ only where the file says it plainly, everything else a range:
 
 | kind | when | gear |
 |---|---|---|
-| toggle | a description naming two values off and on (`Off = 0, On = 127`, `0-63: off, 64-127: on`, bypass / engage, disabled / enabled), or two entries on one CC that each send one value, named ... On / ... Off | a toggle with those values (the ends of two ranges) |
+| toggle | a description naming two values off and on (`Off = 0, On = 127`, `0-63: off, 64-127: on`, bypass / engage, disabled / enabled), or two entries on one CC whose values never meet (one value each, or ranges such as 0-63 and 64-127), named ... On / ... Off (Bypass / Enable, ...) | a toggle with those values (the ends of two ranges) |
 | momentary | the same, release and press | an action: press sent, release when let go |
 | trigger | an entry sending one value (`min` = `max`) | an action |
-| choice | a description that is only `value = name` pairs (or a few words before them in brackets), or entries on one CC each sending one value with a name in common (`Mic B: Dynamic 57`, `Mic B: Ribbon 121`) | a list on the CC |
+| choice | a description that is only `value = name` pairs (or a few words before them in brackets), or entries on one CC whose values never meet, with a name in common (`Mic B: Dynamic 57`, `Mic B: Ribbon 121`) | a list on the CC |
 | range | anything else (no description, prose, a scale such as `0 = 0%`, a list ending "etc.") | a knob over `min`..`max` |
 
 Program change: a list of presets (`PC 0` to `PC 7`) when its PC description says it takes
