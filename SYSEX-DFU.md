@@ -148,13 +148,15 @@ ultimate backstop throughout.
 
 ## The flash map (2 MB, `dfu/layout.nim`)
 
-The second layout (firmware from protocol 11; INFO's firmware flags, bit 4):
+The second layout (firmware from protocol 11; INFO's firmware flags, bit 4),
+with the slots where the slot record says (protocol 15; "Growing the slots"):
 
 ```
 0x000000  boot2 + the bootloader           64 KB   never updated over SysEx
-0x010000  slot A                           640 KB  the app, linked to run here
-0x0B0000  slot B                           640 KB  the app, linked to run here
-0x150000  saved rigs                       648 KB  162 sectors of 4 KB (rig_store.nim)
+0x010000  slot A                           S       the app (or the updater), linked to run here
+A + S     slot B                           S       the app, linked to run here
+0x150000  saved rigs                       648 KB  162 sectors of 4 KB (rig_store.nim), from
+                                                   the floor (the record's) up
 0x1F2000  the kept state                   16 KB   two halves of a log (live_store.nim)
 0x1F6000  the slot record                  4 KB    a log of 256 B records
 0x1F7000  the simulator's mark             4 KB    (hal/pico/flash.nim)
@@ -163,6 +165,11 @@ The second layout (firmware from protocol 11; INFO's firmware flags, bit 4):
 0x200000  saved rigs, on a bigger chip     to its end (flash_chip.nim)
 ```
 
+S, the slot size, is one build setting (`ICAP_SLOT_KB` in `dfu/layout.nim`,
+640 by default; `ICAP_SLOT_KB=704 ./build_pico.sh` builds bigger slots): 640
+KB puts B at 0x0B0000, as protocol 14's firmware and its bootloader had them
+fixed, and the saved rigs start at 0x150000; with bigger slots B ends past
+0x150000 and the rigs start above it (their floor, raised as the slots grow).
 Everything but more saved rigs sits in the first 2 MB, and boards with 2 MB
 stay supported. A write past what the chip has would wrap round onto the
 bootloader, so the pedal uses flash past 2 MB only when both its chip (its
@@ -173,7 +180,7 @@ chip's answer isn't sensible (not 2-16 MB) or the board doesn't say
 answers as a 2 MB one (`flashLog2` with `flashWrites` says otherwise; without
 `flashWrites` it doesn't answer, as stock rp2040js, and the pedal takes 2 MB).
 The build declares a 16 MB part to the SDK (`PICO_FLASH_SIZE_BYTES`, whose erase
-and program refuse anything past it) and links the app to its slot. The app is ~510 KB of a
+and program refuse anything past it) and links the app to its slot. The app is ~604 KB of a
 640 KB slot (the build says how much is to spare, and the link fails if it
 outgrows one: `csource/CMakeLists.txt`). Rules and config don't move, so a
 pedal keeps its rig and settings through updates, and through the change of
@@ -211,35 +218,78 @@ saved rigs are now (its record, its slot B) is never taken for one (no part
 or commit with its CRC), and a sector with anything but a part in it is
 erased before it's used.
 
-### Flashing by hand, once (a pedal on the first layout)
+### Flashing by hand, once (a pedal on the first layout, or with the bootloader before)
 
 1. Unplug the pedal; hold BOOTSEL while plugging it back in (or, from a
    computer, a 1200-baud touch on its serial port: `ls /dev/cu.usbmodem*`).
 2. `picotool load -x csource/build/icaptain.uf2`, or copy that file onto the
    RPI-RP2 drive. (The editor's **Download the firmware** gives the same file.)
-3. It starts on this firmware from slot A, its rig and settings as they were.
-   From then on the editor updates it over USB as before.
+3. It starts on this firmware from slot A with this bootloader, its rig,
+   settings and saved rigs as they were. From then on the editor updates it
+   over USB, growing its slots when a firmware needs it.
 
 ## The build (`build_pico.sh`)
 
-- The app is linked twice, once per slot (`icaptain_a`, `icaptain_b`;
-  `csource/CMakeLists.txt` derives their linker scripts from the SDK's, without
-  boot2), and the bootloader (`src/icap_boot.nim`, `icap_boot`) once at the
-  start of flash with boot2.
+- The app is linked twice, once per slot (`icaptain_a` at 0x010000,
+  `icaptain_b` at 0x010000 + S; `csource/CMakeLists.txt` derives their linker
+  scripts from the SDK's, without boot2), the updater (`src/icap_updater.nim`,
+  `icap_updater`) once for slot A, and the bootloader (`src/icap_boot.nim`,
+  `icap_boot`) once at the start of flash with boot2. `ICAP_SLOT_KB` (env, else
+  `layout.nim`'s) sets S for all of them; `ICAP_BUILD_DIR` builds elsewhere than
+  `csource/build` (`csource/build-704`: the 704 KB build the tests use).
 - `tools/mkimage.py` puts them together: `csource/build/icaptain.uf2` holds
-  the bootloader, both slots and a first slot record (A runs, both valid, their
-  lengths and CRCs), covering the record's whole sector. That's what a pedal is
-  flashed with by hand, what the simulator boots, and where the editor finds
-  the slot image it sends (`sim/firmware.mjs`). Flashing it by hand always
-  starts over: A, nothing on trial, rules and config kept.
-- The bootloader is ~27 KB of its 64 KB (Nim, the SDK's runtime).
+  the bootloader, slot A and a first slot record (format 2: A runs, valid, in a
+  slot of S; B not placed; the rigs' floor 0x150000 or A's end), covering the
+  record's whole sector. Slot B's image (`icaptain_b.bin`) and the updater's
+  (`icap_updater.bin`) come besides it, never flashed by hand: where B goes
+  depends on the rigs (moved up for bigger slots, or not), so only an update
+  places it. The uf2 is what a pedal is flashed with by hand and what the
+  simulator boots; the editor carries it and the two images
+  (`sim/firmware.mjs`; `sim/icaptain-sim-b.bin`, `sim/icap-updater.bin`,
+  packed by `sim/web/pack.mjs`). Flashing it by hand always starts over: A,
+  nothing on trial, rules, config, saved rigs and kept state as they were.
+  mkimage fails if A would reach the saved rigs, an image isn't linked for its
+  slot or outgrows it, or the updater outgrows 160 KB, and prints each size.
+- Sizes (640 KB slots): the app 618,580 bytes (94%, 35 KB to spare), the
+  updater 65,120 (63 KB of its 160), the bootloader 29,308 (28 KB of 64). With
+  704 KB slots the app has 99 KB to spare.
+
+## The slot record (`dfu/meta.nim`)
+
+A log of 256-byte records in the sector at 0x1F6000, the newest good one
+counting. Its first 40 bytes are the first format's (magic `ICFD`, sequence,
+the active slot, flags (bit 0 TRIAL), each slot's valid flag, length and CRC,
+the trial boots, then a CRC of bytes 0..35 at 36), which the bootloader before
+this one reads and writes (its records say 0xFF at 29). The second format
+says 2 at byte 29 and goes on at 40: the extension's length (24 for format
+2), each slot's place (address and size, u32 each, at 44, 48, 52, 56), the
+saved rigs' floor (60), whatever later formats add, and a CRC of the
+extension after it. A record torn as it was written (its extension's CRC
+wrong) doesn't count: the one before does. A record of the first format is
+read as the fixed places (A at 0x010000, B at 0x0B0000, 640 KB each; floor
+0x150000), and the next written is of the second. Fields a later format
+adds are carried through every record this one writes (the bootloader's
+trial counts included), so an older bootloader or firmware never drops them.
 
 ## The bootloader (`dfu/boot_flow.nim`, `src/icap_boot.nim`, `csource/icap_boot.c`)
 
-Each boot: read the newest good slot record; check the slots (valid in the
-record and a vector table pointing into the slot; the CRC too on a trial boot,
-or when a fallback might be needed); decide (`dfu/decide.nim`); write what the
-decision says; jump (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
+Each boot: read the newest good slot record; take each slot's place from it;
+check the slots (valid in the record, a sane place, and a vector table
+pointing into it; the CRC too on a trial boot, or when a fallback might be
+needed); decide (`dfu/decide.nim`); write what the decision says; jump to the
+place (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
+
+- **A place is sane** (`decide.place_ok`, `usable_places`) when its size isn't
+  0, it's 4 KB-aligned, it starts past the boot region and inside the 16 MB
+  XIP window, it doesn't touch the record's sector, and it doesn't overlap
+  the other slot's (if they overlap, only the active slot's counts). A slot
+  whose place isn't sane is bad, and the other slot is booted.
+- **Nothing good in the record** (none, or neither slot usable): slot A at
+  0x010000 if its vectors look right, else B at 0x0B0000 (the fixed places),
+  else BOOTSEL.
+- Its tag (`ICAPBOOT`, then its version, 2: `csource/icap_boot.c`) is in the
+  boot region: the firmware finds it (`meta.boot_version`) and says it in INFO
+  (1: a bootloader without one, from before; it boots only the fixed places).
 
 - **A trial boot** (a new firmware not yet confirmed) counts itself in the
   record before it starts, so a power cut counts as a failed boot too (the
@@ -247,7 +297,7 @@ decision says; jump (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
 - **After three trial boots without confirming**, or if the active slot is bad,
   it goes back to the other slot and marks the failed one invalid.
 - **No record** (an image without one, or the sector torn mid-erase): A if its
-  vectors look right, else B, else BOOTSEL.
+  vectors look right, else B, else BOOTSEL (the fixed places, as above).
 
 ## The running firmware (`io_core`, `dfu/receive.nim`)
 
@@ -280,19 +330,94 @@ decision says; jump (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
   (a record clearing TRIAL, the watchdog off) on the first HELLO, or after 30 s
   of running if nothing asks. A crash on trial restarts through the watchdog
   (`recovery.nim`) instead of dropping to BOOTSEL, so the bootloader counts it.
+- **Deflated** (protocol 15: BEGIN's flags bit 0, with the image's length and
+  CRC, and a segment's size, 4-16 KB): the image in segments of that size, each
+  a raw deflate stream of its own (the browser's `CompressionStream
+  ('deflate-raw')`) after its length (2 bytes, low first). The pedal keeps a
+  segment's bytes as they come (16 KB at most, on the heap while it updates)
+  and inflates each whole one straight into the slot a page at a time
+  (`inflate.nim`'s page sink), the window read back from the flash it just
+  wrote, so nothing like an image's RAM is needed. COMMIT checks the stream's
+  CRC, that every segment inflated to its whole length and the image to
+  BEGIN's, and the image's CRC (as it was written, then read back from flash).
+- **Where it goes:** into the slot it isn't running, at the place the
+  firmware's slot size (BEGIN, protocol 15) gives it: A always at 0x010000, up
+  to B; B at 0x010000 + S. When that isn't where B is now, BEGIN writes the
+  record's new places (B marked invalid) before any byte is written.
 - **Refused:** BEGIN while the running firmware is still on trial (its fallback
-  is the slot it would overwrite), a firmware too big for a slot, one linked for
-  the other slot, one whose CRC doesn't match (twice checked). Each leaves the
-  running firmware and its record as they were.
-- **INFO** says the build, that it can update, whether it's on trial, and the
-  slot it runs from (`SYSEX.md`).
+  is the slot it would overwrite; the updater's the exception, below), a
+  firmware too big for its slot, one linked for the other slot, one whose CRC
+  doesn't match (twice checked), slots that reach the saved rigs (NAK 13: ROOM
+  first), slots that move with a bootloader before version 2 (NAK 14), and
+  slots that leave the running A no room (NAK 15). Each leaves the running
+  firmware and its record as they were.
+- **INFO** says the build, that it can update, whether it's on trial, the slot
+  it runs from, and (protocol 15) the bootloader's version, B's place, A's
+  size, the rigs' floor and the lowest saved rig (`SYSEX.md`).
+
+## Growing the slots
+
+A firmware built for bigger slots (or smaller) changes where B goes. The
+editor knows the slot size of the firmware it carries (the record in its
+uf2) and the pedal's places (INFO), and:
+
+1. **Room.** If the new B would reach past the rigs' floor, it sends ROOM
+   (protocol 15) with the new B's end. The pedal moves the saved rigs below
+   it up, a few a request (`rig_store.make_room`: each copied whole above,
+   under a new serial, committed with the same name, id and fingerprint, then
+   the old one deleted), answering how many are still in the way; at 0 it
+   raises the floor in the slot record, and no rig goes below it again. If
+   there's no room above for them all it refuses (NAK 13) before moving
+   anything, and the editor says to delete a few saved rigs. A power cut at
+   any flash operation of it leaves each rig there once and whole (the copy
+   without its commit isn't one; both committed, the newer counts and the
+   older's cleared next time); ROOM again finishes it.
+2. **From slot A:** the new firmware into B at its new place, as an ordinary
+   update (A's place becomes 0x010000 up to the new B), restarted into on
+   trial and confirmed.
+3. **From slot B:** B can't be written while it runs, and the new B overlaps
+   it. So the updater goes into A first, as an ordinary update; the pedal
+   restarts into it on trial; the editor finds it (INFO's firmware flags, bit
+   6) and sends it the firmware, which goes into B at its new place; the
+   pedal restarts into that on trial, and the editor's HELLO confirms it. A
+   keeps the updater until the next update replaces it.
+
+The updater (`src/icap_updater.nim`, 64 KB, slot A only: USB MIDI, the SysEx
+receiver, `receive.nim`, flash; nothing else) answers HELLO (INFO says it's
+the updater, the same build id as the app it came with), BEGIN, DATA, COMMIT,
+ABORT and REBOOT; anything else NAK 8. On trial with no editor, it lets the
+watchdog restart it after 30 s, so after its three trial boots (~1.5 min) the
+bootloader goes back to the firmware in B. Its BEGIN confirms it (the record
+it writes clears TRIAL and marks B invalid: the old firmware's being
+overwritten); from then on it waits for an editor however long, through power
+cuts too, until a firmware's in B. An editor that connects to a pedal running
+the updater finishes the update (`firmware.pedal.updater`).
+
+At every step something boots: before the updater's in A, the old firmware in
+B; the updater on trial, it or (after three boots) B; once it's confirmed, the
+updater, until the new B is whole; the new B on trial, it or (after three
+boots) the updater, which takes the firmware again. `sim/dfu_selftest.mjs`
+cuts the power at each of them (and part way through the rigs' move and each
+image) and finishes the update from wherever it starts.
+
+A pedal whose bootloader came before this (version 1: protocol 14's firmware,
+or this firmware updated over SysEx onto one) can't boot from moved slots, so
+the firmware refuses them (NAK 14) and the editor never tries
+(`firmware.pedal.bootOld`): a firmware with the slots it has (640 KB) still
+updates over SysEx as ever; one with other slots says to flash it by hand,
+once. That writes the new bootloader, slot A and a record of the second
+format, never the rigs, the kept state, the program or the config, so
+everything the pedal keeps stays; after it, the editor grows the slots over
+USB.
 
 ## The editor (`web/editor/app/pedal.js` `update()`, `main.nim`)
 
-It carries both slots' images in the uf2 it boots its simulator with. A pedal
-on another build gets the firmware dialog (`PEDAL-CONNECT.md`); **Update the
-pedal** sends the image for the slot it isn't running, at the pace its INFO
-says (`PedalLink.sendData`: protocol 7's 1 KB chunks, four in flight; a pedal
+It carries the uf2 it boots its simulator with, slot B's image and the
+updater's. A pedal on another build gets the firmware dialog
+(`PEDAL-CONNECT.md`); **Update the pedal** makes room and goes through the
+updater when the slots change ("Growing the slots"), and sends the image for
+the slot it isn't running, deflated to a pedal on protocol 15 (8 KB segments),
+at the pace its INFO says (`PedalLink.sendData`: protocol 7's 1 KB chunks, four in flight; a pedal
 on protocol 6, the firmware before, 256 bytes one at a time, as it always
 took them), with a progress bar, then waits for it to come back: the new
 build answering is
@@ -320,32 +445,44 @@ included). `update()` returns the same numbers as its `stats`.
 ## How long it takes
 
 `node sim/dfu_selftest.mjs --bench` updates the emulated pedal at each pace,
-the same 667 KB image (683,020 bytes):
+the same 604 KB image (618,580 bytes; 410 KB deflated in 8 KB segments by
+node's `CompressionStream`, 68%):
 
 | DATA | frames | sending, emulated |
 |---|---|---|
-| 256 B, one at a time (protocol 6) | 2,669 | 53.4 s |
-| 1 KB, one at a time | 668 | 13.4 s |
-| 1 KB, two in flight | 668 | 6.7 s |
-| 1 KB, four in flight (protocol 7) | 668 | 6.2 s |
-| 1 KB, eight in flight | 668 | 6.2 s |
+| 256 B, one at a time (protocol 6) | 2,417 | 48.3 s |
+| 1 KB, one at a time | 605 | 12.1 s |
+| 1 KB, four in flight (protocol 7) | 605 | 5.6 s |
+| 1 KB, eight in flight | 605 | 5.6 s |
+| 1 KB, four in flight, deflated (protocol 15) | 410 | 6.0 s |
+| 1 KB, eight in flight, deflated | 410 | 6.0 s |
 
 The emulator's MIDI isn't USB (a 512-byte ring in RAM, read once a 4 ms pass,
-answers picked up every 20 ms of emulated time), so these show the mechanism:
-one at a time, each frame costs a round trip (here 20 ms); with two or more in
-flight the round trip is hidden and the ring's rate is the limit. A whole
-update there, restart and reconnect included, went from ~61 s to ~14 s.
+answers picked up every 20 ms of emulated time), and its flash erases and
+programs take no time, so these show the mechanism: one at a time, each frame
+costs a round trip (here 20 ms); with two or more in flight the round trip is
+hidden and the ring's rate (~108 KB/s) is the limit. Deflated, a third fewer
+bytes cross, but core0 inflates them (the emulator counts the firmware's
+cycles: ~2.2 s of CPU for 604 KB, ~450 cycles a byte, with `inflate.nim`
+decoding a bit at a time; 4.2 s before it kept the bits in locals), and it
+can't take DATA meanwhile: on the emulator's fast ring that's a wash.
 
-A real pedal is (frames waited on) × (the round trip: Chrome, CoreMIDI, USB's
-polling, ~3-10 ms, unmeasured) + (the bytes) / (USB-MIDI's rate, ~40 KB/s of
-data, unmeasured) + the flash's own time (167 sector erases at ~45 ms, ~7.5 s,
-and 2,669 page programs, ~1.3 s; core0 does nothing else meanwhile, and nor
-does USB). Before: 2,669 × 3-10 ms + ~17 s + ~9 s, ~34-53 s. Now: the round
-trips hidden, ~17 s + ~9 s, ~26 s, and the bytes and the erases are what's
-left. The erases are the next lever: 64 KB block erases (the ROM's
-`flash_range_erase` uses one for an aligned 64 KB, ~150 ms each, up to 2 s)
-would make them ~1.6 s instead of ~7.5 s, at the price of a longer stall
-each. Not done: measure first.
+A real pedal is (the bytes) / (USB-MIDI's rate, ~40 KB/s of data,
+unmeasured) + the flash's own time (152 sector erases at ~45 ms, ~6.8 s, and
+2,417 page programs at ~0.7 ms, ~1.7 s; core0 does nothing else meanwhile,
+and nor does USB) + inflating, deflated (~2.2 s, more if XIP's cache misses
+cost what the emulator doesn't charge: say up to ~3.3 s), all one after
+another; the round trips are hidden by the window. Raw: ~15 s + ~8.5 s,
+~24 s. Deflated: ~10 s + ~8.5 s + ~2-3 s, ~21-22 s. The flash dominates
+either way, then the link; deflating wins only while the link is slower than
+~70 KB/s (USB-MIDI probably is; the radio certainly is, by far), and costs
+time past that. Not measured on a pedal: the console says, as above. Levers
+left: 64 KB block erases (the ROM's `flash_range_erase` uses one for an
+aligned 64 KB, ~150 ms each) would make the erases ~1.5 s instead of ~6.8 s;
+a table-driven Huffman decode (~1.5 KB more RAM while inflating) would cut the
+inflating by perhaps half. Growing the slots adds the updater (48 KB
+deflated, ~2 s) and a restart when it runs from B, and ROOM's moves (a few
+sectors erased and programmed a rig).
 
 ## What's verified where
 
@@ -355,7 +492,24 @@ each. Not done: measure first.
   trial counted, confirmed, three boots then back, a damaged trial image, bad
   vectors, the record sector filling), and io_core taking a firmware over SysEx
   (ACKs, the restart, INFO's trial and slot, confirm on HELLO and after 30 s,
-  NAKs).
+  NAKs). The second format: a first-format record read as the fixed places and
+  written on as the second, its first 40 bytes the first's, a later format's
+  fields carried through the bootloader's records, a torn extension ignored,
+  the bootloader's version from its tag; the bootloader at B's new place, and
+  back to the other slot for each kind of place that isn't sane (unaligned,
+  in the boot region, over the record, past 16 MB, not placed, overlapping),
+  an image linked elsewhere or bigger than its place, the fixed places as a
+  last resort; growing the slots from A (refused until the floor's raised,
+  nothing changed), with the bootloader before (refused, 640 KB still fine),
+  the refusals (A left no room, past the kept state, linked elsewhere), the
+  updater's steps from B with each cut point bootable, the updater left alone
+  going back to B; a deflated image in pieces of every size, a damaged or short
+  stream and the wrong image refused, a segment size out of range, and over
+  SysEx through io_core. `tests/test_rig_store.nim`: rigs moved out of the
+  way (each whole and loadable, the rest left), refused with no room above
+  (nothing moved), a power cut at every flash operation of a move (each rig
+  there once and whole, then finished), ROOM over SysEx raising the floor
+  (kept through a restart, INFO saying it).
 - **The emulator** (`sim/dfu_selftest.mjs`: nemu with `flashWrites`, the real
   image): an older pedal updated from the editor's `Pedal`, restarted into B on
   trial, found again on the new build and confirmed; again back into A; a
@@ -371,7 +525,17 @@ each. Not done: measure first.
   watchdog three times, then back on the old one, and a good one going in after;
   updates that stop (let go part way, the cable pulled and put straight back,
   refused at BEGIN, gone quiet, let go while it restarts) with nothing of them
-  left running (`sim/timer-watch.mjs`) and no DATA sent after.
+  left running (`sim/timer-watch.mjs`) and no DATA sent after. Growing the
+  slots: protocol 14's firmware (`build/old-firmware.uf2`, `sim/old_firmware.sh`)
+  with five saved rigs updated over SysEx (raw), running from B on its old
+  bootloader with its rigs; a 704 KB firmware not offered to it (by hand,
+  nothing sent); flashed by hand (the new bootloader, rigs kept, moved low as
+  a full store has them), then the 704 KB firmware from A (rigs moved up, each
+  read back as it was; B at 0x0C0000); from B through the updater (two
+  restarts); refused with no room (nothing in flash changed); a power cut
+  before, during and after the rigs' move, half way through each image, and
+  at each restart, each starting and finishing the update from there; the
+  updater left alone going back to B after three boots.
   nemu emulates the ROM's flash erase/program (`flashWrites`: the ROM's
   `flash_range_erase`/`flash_range_program` entries patched to `BKPT`s that do
   the work) and the watchdog's restart (timer or trigger: everything restarts
@@ -382,8 +546,9 @@ each. Not done: measure first.
   timing, or XIP's cache); the watchdog on silicon (the 8 s trial window, the
   SDK runtime's clock setup run a second time after the bootloader's); the
   jump with real peripherals left running; a real USB port vanishing and
-  coming back; power cuts mid-erase; how long an update takes (668 frames,
-  four in flight: the console says, above); that Chrome and CoreMIDI hold the
+  coming back; power cuts mid-erase; how long an update takes (605 frames, or
+  410 deflated, four in flight: the console says, above); the updater on
+  silicon (its USB, its watchdog); the bootloader's jump to a moved B; that Chrome and CoreMIDI hold the
   frames on their way while the pedal's USB NAKs them through an erase (if
   they didn't, frames would be lost and sent again: slower, never wrong). The **host engine** can't update at all (it isn't a firmware
   image: no flash, no bootloader; INFO says it can't), and stock rp2040js

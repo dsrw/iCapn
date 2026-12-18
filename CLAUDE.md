@@ -133,20 +133,30 @@ Two layers (see memory `icaptain-binding-layers`):
   Mirror mode (`MIRROR.md`: core1 alone, replaying a recorded pedal) is checked by
   `node sim/host/mirror_selftest.mjs`. It doesn't model
   real timing, the second core's concurrency, flash/XIP, or the exact ARM binary.
-- Flash: `csource/build/icaptain.uf2` is the whole flash image (`tools/mkimage.py`):
-  boot2 and the bootloader (`src/icap_boot.nim`), the app linked for slot A and for slot B
-  (`csource/build/icaptain_{a,b}.bin`), and a slot record saying A runs (`SYSEX-DFU.md`,
-  `dfu/layout.nim`). The first time, and whenever the editor can't (a pedal that doesn't
-  answer, or flashed before the bootloader), by hand: 1200-baud touch on
+- Flash: `csource/build/icaptain.uf2` is what a pedal is flashed with (`tools/mkimage.py`):
+  boot2 and the bootloader (`src/icap_boot.nim`), the app linked for slot A
+  (`csource/build/icaptain_a.bin`), and a slot record saying A runs, B not placed
+  (`SYSEX-DFU.md`, `dfu/layout.nim`); slot B's image (`icaptain_b.bin`, linked at 0x010000 +
+  the slot size) and the updater's (`icap_updater.bin`, `src/icap_updater.nim`) come besides it,
+  sent by the editor, never flashed by hand. The slot size is one build setting (`ICAP_SLOT_KB`,
+  640 KB; `ICAP_SLOT_KB=704 ICAP_BUILD_DIR=csource/build-704 ./build_pico.sh` builds the bigger
+  slots the tests grow to). The first time, and whenever the editor can't (a pedal that doesn't
+  answer, flashed before the bootloader, or on the bootloader before version 2 when the slots
+  change), by hand: 1200-baud touch on
   the pedal's serial port (`ls /dev/cu.usbmodem*`; e.g. `usbmodem24301`, the number follows the
   USB socket), then `picotool load -x csource/build/icaptain.uf2` (or BOOTSEL and
-  copy it onto RPI-RP2); that starts over in slot A and keeps the rig and settings. After
-  that, the editor updates the pedal to the firmware it carries (the same uf2, split into
-  `sim/web/assets/`): its Connect offers it when the pedal's build id differs
-  (`PEDAL-CONNECT.md`). `node sim/dfu_selftest.mjs` runs updates end to end on the emulator
+  copy it onto RPI-RP2); that starts over in slot A and keeps the rig, settings, saved rigs and
+  kept state. After
+  that, the editor updates the pedal to the firmware it carries (the same uf2 and the images
+  besides it, split into `sim/web/assets/`): its Connect offers it when the pedal's build id
+  differs (`PEDAL-CONNECT.md`), moving saved rigs and going through the updater when the
+  slots change size. `node sim/dfu_selftest.mjs` runs updates end to end on the emulator
   with `flashWrites` (nemu's flash erase/program and watchdog restart, off by default so the
   benches match stock rp2040js), including an update from the previous protocol's firmware
-  (`build/old-firmware.uf2`, built by `sim/old_firmware.sh [rev]`); the host engine and stock
+  (`build/old-firmware.uf2`, built by `sim/old_firmware.sh [rev]`), the 704 KB build's slots
+  grown from A and from B with power cuts at each step, and a pedal on the first flash layout
+  (`build/first-layout.uf2`: `sim/old_firmware.sh d64af7e first-layout`); `--only=update,cuts,...`
+  runs some, `--bench` times them raw and deflated. The host engine and stock
   rp2040js can't update. `build/icapn-upload icap info` asks a real pedal what it runs (the
   port is a MIDI name, not a `/dev` path). Node tools end with `exitWhenIdle`
   (`sim/exit-when-idle.mjs`), never `process.exit()`: node 24 can deadlock in it.
