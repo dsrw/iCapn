@@ -12,6 +12,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 #left button{-webkit-tap-highlight-color:transparent}  /* a tap plays (Play): no flash like a selection */
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+html.mouse :focus-visible:not(input,textarea,select,[contenteditable]){outline:none}  /* see mouse_focus */
 a{color:var(--accent);text-decoration:none;cursor:pointer}
 a:hover{text-decoration:underline}
 .mono{font-family:"JetBrains Mono",monospace}

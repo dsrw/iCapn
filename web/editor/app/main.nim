@@ -60,6 +60,9 @@ proc fresh_id(): cstring {.importjs: "(() => (crypto.randomUUID ? crypto.randomU
 proc set_timeout(cb: proc (), ms: int): int {.importjs: "setTimeout(#, #)".}
 proc clear_timeout(t: int) {.importjs: "clearTimeout(#)".}
 proc listen(kind: cstring, cb: proc (ev: Event)) {.importjs: "window.addEventListener(#, #, {passive: false})".}
+proc mouse_focus(on: bool) {.importjs: "document.documentElement.classList.toggle('mouse', #)".}
+  ## Focus a click left (a switch is a button) gets no ring, though a key pressed after it
+  ## (V, a digit) makes it keyboard focus to the browser; Tab brings the rings back.
 proc narrow(): bool {.importjs: "window.matchMedia('(max-width: 760px)').matches".}
   ## A window too narrow for the panel beside the pedal (app.css): it opens over it.
 proc key_of(ev: Event): cstring {.importjs: "#.key".}
@@ -5326,6 +5329,7 @@ proc start() =
   # before it's let go. (A click that selects: the switch's onclick.)
   listen("pointerdown", proc (ev: Event) =
     selects_at_down = selects
+    mouse_focus(true)
     if ev.button_of != 0: return              # (the right button's kept for a menu)
     let sw = ev.closest_data("#left .sw", "id")
     if sw != "" and ev.click_of.press and not choosing(): press(parse_int($sw), true)
@@ -5365,6 +5369,7 @@ proc start() =
       screen_scrolled(ev.delta_y))
   listen("keydown", proc (ev: Event) =
     let k = $ev.key_of
+    if k == "Tab": mouse_focus(false)
     if k == "Escape":
       if learn_gear != "": learn_close()
       elif drag.on: drag_cancel()
