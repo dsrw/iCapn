@@ -128,13 +128,13 @@ const H = `
   }; 1`;
 
 // The pedal's menus, from home: hold for Setup, then Rig (Setup's first),
-// then "Unlit switches" (Rig's seventh): turned into, a value being changed.
+// then "Unlit switches" (Rig's eighth): turned into, a value being changed.
 async function toUnlit(ev, P) {
   const run = async (js, ms) => { await ev(`${js}; 1`); await sleep(ms); };
   const push = async () => { await run(`${P}.encoderDown()`, 120); await run(`${P}.encoderUp()`, 350); };
   await run(`${P}.encoderDown()`, 1800); await run(`${P}.encoderUp()`, 500);    // Setup
   await push();                                                                // Rig
-  await run(`${P}.encoderTurn(1, 6)`, 350);                                    // Unlit switches
+  await run(`${P}.encoderTurn(1, 7)`, 350);                                    // Unlit switches
   return { push, run };
 }
 
