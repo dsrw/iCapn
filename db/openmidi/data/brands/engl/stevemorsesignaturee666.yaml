@@ -1,0 +1,17 @@
+brand: ENGL
+cc:
+- description: ''
+  max: 0
+  min: 0
+  name: 'Hi Mid: Off'
+  value: 27
+  type: variable
+device_name: Steve Morse Signature E666
+midi_channel:
+  instructions: ''
+midi_clock: ''
+midi_in: ''
+midi_thru: ''
+pc:
+  description: ''
+phantom_power: ''

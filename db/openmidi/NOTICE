@@ -1,0 +1,16 @@
+OpenMIDI (the MIDI Dictionary)
+Copyright Morningstar Engineering and the OpenMIDI contributors
+https://github.com/Morningstar-Engineering/openmidi (https://www.openmidi.com)
+
+Licensed under the Apache License, Version 2.0 (LICENSE, in this folder). This folder is an
+unmodified copy of that repository's data/ folder (less macOS .DS_Store files) at the commit
+named in UPSTREAM; its other files (scripts, the dev/ drafts, the template) aren't copied.
+
+iCap'n converts these devices into the gear its editor offers (Known gear):
+tools/gear_library.nim reads data/all.json and data/mapping.json and writes
+web/editor/app/gear_library_data.nim, so the editor's copy is a derived work of this data, with
+iCap'n's own records (db/gear/*.json, db/SCHEMA.md) used in place of or alongside some
+devices. Every converted device names its OpenMIDI file as its source.
+
+Refresh with tools/openmidi_refresh.sh. Corrections and missing devices go upstream
+(db/SOURCING.md).

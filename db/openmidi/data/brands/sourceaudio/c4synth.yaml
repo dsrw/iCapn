@@ -1,0 +1,57 @@
+midi_in: USB
+midi_thru: No
+phantom_power: None
+midi_clock: Yes
+
+instructions:
+
+midi_channel:
+  instructions: |+
+    MIDI Channel is set via the Neuro Editor
+pc:
+  description:
+
+cc:
+  - name: External Tap Tempo
+    value: 93
+    description: 'Externally control the LFO rate'
+    type: variable
+    min: 0
+    max: 127
+  - name: External Expression Control
+    value: 100
+    description: 'Assign parameters with Neuro Editor'
+    type: variable
+    min: 0
+    max: 127
+  - name: Engage device
+    value: 102
+    description: ''
+    type: variable
+    min: 64
+    max: 127
+  - name: Bypass device
+    value: 102
+    description: ''
+    type: variable
+    min: 0
+    max: 63
+  - name: Preset Recall Off
+    value: 103
+    description: 'Recalls any preset in bypass'
+    type: variable
+    min: 0
+    max: 127
+  - name: Preset Recall On
+    value: 104
+    description: 'Recalls any preset engaged'
+    type: variable
+    min: 0
+    max: 127
+  - name: Engage/Bypass Toggle
+    value: 105
+    description: ''
+    type: variable
+    min: 0
+    max: 127
+
