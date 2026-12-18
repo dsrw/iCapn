@@ -131,7 +131,8 @@
     // Find a pedal and connect to it: the one with `uniqueId`, else the last
     // one (`lastId`, remembered), else the first that answers. Options:
     // onLeds(colours '#rrggbb'[]), onState('connected' | 'firmware' | 'lost' | 'closed', pedal),
-    // onError(e) (an input or a setting the pedal refused), transport (else
+    // onError(e) (an input or a setting the pedal refused), onTuner(open, pedal) (its
+    // tuner opened or closed: TUNER.md), transport (else
     // Web MIDI), leaseS (the subscription's lease: 10), timeoutMs (a request's:
     // 1500), reconnect (true), IcapLink (else the page's).
     static async connect(options = {}) {
@@ -155,6 +156,7 @@
       this.L = IcapLink;
       this.onLeds = options.onLeds ?? null;
       this.onState = options.onState ?? null;
+      this.onTuner = options.onTuner ?? null;
       this.onError = options.onError ?? ((e) => console.warn('pedal:', e.message));
       this.leaseS = options.leaseS ?? 10;
       this.timeoutMs = options.timeoutMs ?? 1500;
@@ -602,6 +604,7 @@
       this.leds = new Array(this.board?.switches?.length ?? 10).fill('#000000');
       this._midiOut = [];
       this._startMirror(conn.link);
+      conn.link.onTuner = (open) => this.onTuner?.(open, this);   // its tuner opened or closed (TUNER.md)
       // The lease: the pedal lets go of an editor that goes quiet. Our own
       // keep-alive (HELLO, every third of it) also notices a pedal gone quiet.
       await conn.link.subscribe((e) => this._event(e), { leaseS: this.leaseS });
