@@ -275,6 +275,8 @@ var
   open_rows: seq[string]    ## gear's compact rows opened with ⋯: "gear/part"
   open_all: seq[string]     ## a gear's kinds opened with Open all: "gear/toggles"
   panel_open = false        ## a narrow window (a phone): the panel shown, over the pedal
+  selects = 0               ## `select` calls: a click on the pedal's side that made none closes the panel
+  selects_at_down = 0
   sim_closed = true         ## the pedal's screen hidden (kept across reloads; hidden at first)
   sim_repaint = false       ## paint the screen next frame, though the pedal hasn't drawn
   sim_loading = false       ## its engine being fetched: it starts when that's done
@@ -1189,6 +1191,7 @@ proc page_in_step() =
 proc same(a, b: Sel): bool = a.t == b.t and a.id == b.id
 
 proc select(t, id: string, push_history: bool) =
+  inc selects
   let s = if t == "gear" and id == PEDAL_ID: Sel(t: "rig", id: "0")   # the Pedal: the pedal's own panel
           else: Sel(t: t, id: id)
   if same(sel, s): return
@@ -1511,7 +1514,7 @@ proc stop_click(ev: Event) {.importjs: "((e) => { e.stopPropagation(); e.prevent
 proc rig_click(ev: Event): tuple[press, select: bool] =
   ## What a click on a group or gear does: in Play it applies the group or
   ## flips the gear (⌘-click, Ctrl elsewhere: selects it instead); otherwise
-  ## it selects it (⌥-click, Alt: applies or flips instead).
+  ## it selects it (⌘-click, or ⌥-click (Alt): applies or flips instead).
   click_does(if quiet(): CLICK_PLAY else: CLICK_EDIT, ev.meta_key, ev.ctrl_key, ev.alt_key, mac)
 
 proc flips(g: JsonNode): bool = g.toggles.len == 1
@@ -5228,7 +5231,7 @@ proc pick_button(): VNode =
   ## and the pointer's an arrow; off (Play, at every load), a click plays it
   ## (presses a switch, applies a group, flips gear). Esc turns it off.
   let on = click_use == CLICK_EDIT
-  let tip = if on: "Select: a click on a switch, a group or gear selects it to edit; " & alt_words() &
+  let tip = if on: "Select: a click on a switch, a group or gear selects it to edit; " & select_words() &
                    "-click plays it. Click, or Esc, to go back to playing (and select nothing)."
             else: "Select: click, then a click on a switch, a group or gear selects it to edit " &
                   "(now a click plays it: presses a switch, applies a group, turns gear on or off; " &
@@ -5249,7 +5252,10 @@ proc panel_button(): VNode =
 
 proc right(): VNode =
   build_html(aside(class = "right" & (if panel_open: " open" else: ""))):
-    tdiv(class = "panelhead"):        # (a narrow window: the panel over the pedal, and its button)
+    tdiv(class = "panelhead"):        # (a narrow window: the panel over the pedal: ✕ and its button close it)
+      button(class = "btn icon panelx", title = "Close the panel", `aria-label` = "Close the panel"):
+        text "✕"
+        proc onclick(ev: Event, v: VNode) = panel_open = false
       span(class = "grow")
       panel_button()
     banner()
@@ -5318,6 +5324,7 @@ proc start() =
   # and the encoder's buttons are pressed while held, wherever the pointer goes
   # before it's let go. (A click that selects: the switch's onclick.)
   listen("pointerdown", proc (ev: Event) =
+    selects_at_down = selects
     if ev.button_of != 0: return              # (the right button's kept for a menu)
     let sw = ev.closest_data("#left .sw", "id")
     if sw != "" and ev.click_of.press and not choosing(): press(parse_int($sw), true)
@@ -5327,6 +5334,14 @@ proc start() =
     if ev.closest_data("[data-hold]", "hold") != "": sim_hold()
     let dir = ev.closest_data("[data-turn]", "turn")
     if dir != "": turn(parse_int($dir)))
+  # Over the pedal (a narrow window), the panel closes at a click on the pedal's side that
+  # selects nothing (in Play, a press; in Select, something that can't be): not the top
+  # bar, a menu or a field.
+  listen("click", proc (ev: Event) =
+    if panel_open and selects == selects_at_down and narrow() and ev.inside("#left") and
+       not ev.inside("#left .bar, .menu") and not ev.in_field:
+      panel_open = false
+      redraw())
   listen("pointerup", proc (ev: Event) =
     for i in 1 .. SWITCHES:
       if sw_down[i - 1]: press(i, false)

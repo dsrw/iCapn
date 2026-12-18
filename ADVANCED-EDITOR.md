@@ -55,7 +55,8 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   300–440 px. Below 760 px (a phone, a narrow window) the pedal has the window
   and the panel opens over it, from the right: by its button (a sidebar icon, at
   the end of the top bar and on the panel), or by selecting something; its
-  button, Esc, or turning Select off closes it. On a phone (Chrome on Android,
+  button, the ✕ at the left of its header, Esc, turning Select off, or a click
+  on the pedal's side that selects nothing closes it. On a phone (Chrome on Android,
   which has Web MIDI) the top bar takes two rows: the rig, Undo, Redo and
   Connect over the picker, + Group, + Gear and the panel's button.
 - **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
@@ -490,8 +491,9 @@ its screen and lights the gear's chips. **Built.**
   selects it without pressing. The picker stays on until it's clicked again or
   Esc (when nothing else is open for Esc to close, and no text field has focus). For one
   click, ⌘-click (Ctrl-click off a Mac;
-  on a Mac Ctrl-click is a right-click) only selects and ⌥-click (Alt) only
-  presses, in every setting. Shift and the right button are kept free (several
+  on a Mac Ctrl-click is a right-click) does what the other setting's click
+  does (in Play it selects, in Select it presses), and ⌥-click (Alt) only
+  presses, in either. Shift and the right button are kept free (several
   selected; a context menu). While gear is being picked for a step, or a
   group's gear chosen, a click that selects goes to that, as on the left.
   The keys 1–0 press the switches.
@@ -504,8 +506,8 @@ its screen and lights the gear's chips. **Built.**
   lights, the log; SysEx DO, `SYSEX.md`). Gear with no on/off part, or
   several, does nothing (which one?). Gear a standard footswitch runs is the
   pedal's own, so that switch is pressed instead. ⌘-click selects either; in
-  Select a click selects as ever, and ⌥-click (Alt) applies or flips,
-  in every setting. A tap on a touch screen is a click.
+  Select a click selects as ever, and ⌘-click or ⌥-click (Alt) applies or
+  flips. A tap on a touch screen is a click.
 - **The expression pedals** are always playable (the slider, a jack's
   switch); their names select them (as the setting says). **The encoder**:
   scrolling over it, or over the pedal's screen, turns it; a click selects it

@@ -106,7 +106,8 @@ const H = `
     on: () => __t.text('.ptab.on'),
     drive: () => !!document.querySelector('.chip[data-id="drive"] .led.on'),
     item: (t, id) => document.querySelector('#left [data-t="' + t + '"][data-id="' + id + '"]'),
-    pick: (id) => __t.hit(__t.item('gear', id), 'sel'),           // gear selected, in any setting
+    pick: (id) => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() =>   // (after a redraw: the picker's state)
+      r(__t.hit(__t.item('gear', id), __t.play() ? 'sel' : ''))))),   // gear selected, in any setting
     lit: (id) => !!document.querySelector('.pill[data-id="' + id + '"] .dot.lit'),
     marks: () => ({ sel: document.querySelectorAll('#left .sel').length, rel: document.querySelectorAll('#left .rel').length,
                     lines: document.querySelectorAll('#lines path').length }),
@@ -143,7 +144,7 @@ async function scenario(engine, base) {
 
     // A click, each setting, each modifier: [setting, modifiers, pressed?, selected?]
     const CASES = [['play', '', true, false], ['play', 'sel', false, true], ['play', 'alt', true, false],
-      ['edit', '', false, true], ['edit', 'sel', false, true], ['edit', 'alt', true, false]];
+      ['edit', '', false, true], ['edit', 'sel', true, false], ['edit', 'alt', true, false]];
     if (await ev(`__t.mac`)) CASES.push(['play', 'ctrl', false, false], ['edit', 'ctrl', false, false]);   // (a right-click there)
     CASES.push(['edit', 'right', false, false]);
     let sw = 2;
@@ -431,6 +432,20 @@ async function touch(base) {
     await ev(`__t.item('gear', 'drive').scrollIntoView(); 1`);
     await tap(`__t.item('gear', 'drive')`);
     check('a tap on gear: flipped', await until(`__t.drive() === ${!drv}`, 4000));
+    // The panel over the pedal: a click on the pedal's side that selects nothing closes it.
+    const open = `document.querySelector('.right').classList.contains('open')`;
+    await ev(`__t.click('.bar .btn.panelbtn')`);
+    check('the panel button: the panel over the pedal', await until(open, 2000));
+    await ev(`__t.hit(__t.item('group', 'solo'))`);
+    check('...a group applied in Play (nothing selected): the panel closes', await until(`!${open}`, 2000));
+    await ev(`__t.setting('edit')`);
+    await ev(`__t.hit(__t.item('gear', 'drive'))`);
+    check('Select: gear selected, the panel opens', await until(`${open} && __t.sel() !== ''`, 2000));
+    await ev(`__t.hit(__t.item('gear', 'drive'))`);
+    check('...clicked again: it stays', await ev(open));
+    await ev(`__t.click('.panelhead .panelx')`);
+    check('...its ✕: it closes', await until(`!${open}`, 2000));
+    await ev(`__t.setting('play')`);
     await b.shot('touch');
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));
   } finally {

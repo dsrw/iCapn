@@ -366,12 +366,16 @@ type
     CLICK_EDIT = "edit"   ## the picker on: selects it; it isn't pressed
 
 proc click_does*(use: ClickUse, meta, ctrl, alt, mac: bool): tuple[press, select: bool] =
-  ## One click, with its modifiers: ⌘-click (Ctrl-click off a Mac) only
-  ## selects, ⌥-click (Alt) only presses, whatever the setting. On a Mac
+  ## One click, with its modifiers: ⌘-click (Ctrl-click off a Mac) does what
+  ## the other setting's click does (in Play it selects, in Select it
+  ## presses); ⌥-click (Alt) only presses, whatever the setting. On a Mac
   ## Ctrl-click is a right-click: nothing (the context menu's, one day). Shift
   ## does nothing of its own (kept for selecting several).
   if mac and ctrl: return (false, false)
-  if (if mac: meta else: ctrl): return (false, true)
+  if (if mac: meta else: ctrl):
+    return (case use
+            of CLICK_PLAY: (false, true)
+            of CLICK_EDIT: (true, false))
   if alt: return (true, false)
   case use
   of CLICK_PLAY: (true, false)

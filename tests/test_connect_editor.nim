@@ -405,10 +405,12 @@ suite "a click on the drawing's switches (one mode)":
       check click_does(CLICK_PLAY, false, false, false, mac) == (true, false)
       check click_does(CLICK_EDIT, false, false, false, mac) == (false, true)
 
-  test "⌘-click (Ctrl off a Mac) selects only, ⌥-click presses only, in every setting":
+  test "⌘-click (Ctrl off a Mac) does the other setting's click, ⌥-click presses only, in every setting":
+    check click_does(CLICK_PLAY, true, false, false, true) == (false, true)    # ⌘ on a Mac, in Play: selects
+    check click_does(CLICK_EDIT, true, false, false, true) == (true, false)    # ...in Select: presses
+    check click_does(CLICK_PLAY, false, true, false, false) == (false, true)   # Ctrl elsewhere
+    check click_does(CLICK_EDIT, false, true, false, false) == (true, false)
     for use in ClickUse:
-      check click_does(use, true, false, false, true) == (false, true)     # ⌘ on a Mac: Play too
-      check click_does(use, false, true, false, false) == (false, true)    # Ctrl elsewhere
       check click_does(use, false, false, true, true) == (true, false)     # ⌥
       check click_does(use, false, false, true, false) == (true, false)    # Alt
       check click_does(use, false, true, false, true) == (false, false)    # Ctrl on a Mac: a right-click
