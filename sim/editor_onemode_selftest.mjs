@@ -289,6 +289,7 @@ async function scenario(engine, base) {
     await sleep(300);
     const edit = await ev(`__t.marks()`);
     check('Select: the selection, what it\'s related to and the lines show', edit.sel === 1 && edit.rel > 0 && edit.lines > 0, JSON.stringify(edit));
+    check('...and no MIDI log, beside the screen or anywhere', !(await ev(`!!document.querySelector('.right .log')`)));
     await b.shot(`${engine}-edit`);
     await ev(`__t.setting('play')`);
     await sleep(300);

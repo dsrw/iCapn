@@ -2704,8 +2704,10 @@ proc midi_log_view(): VNode =
       tdiv: text midi_log[k]
 
 proc sim_strip(): VNode =
-  ## The pedal's screen, and beside it the MIDI log (with nothing selected, the log's the panel's).
-  result = build_html(tdiv(class = (if sim_closed: "sim closed" else: "sim") & (if sel.t == "": " alone" else: ""))):
+  ## The pedal's screen, and beside it the MIDI log: in Play with something selected (⌘-click;
+  ## with nothing selected, the log's the panel's). Select hides it.
+  let side_log = sel.t != "" and click_use != CLICK_EDIT
+  result = build_html(tdiv(class = (if sim_closed: "sim closed" else: "sim") & (if side_log: "" else: " alone"))):
     tdiv:
       if pedal != nil and not pedal.has_mirror:
         tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
@@ -2732,7 +2734,7 @@ proc sim_strip(): VNode =
           a(class = "go", title = "A fresh pedal with this rig, on its first page"):
             text "Restart"
             proc onclick(ev: Event, n: VNode) = restart_sim()
-    if sel.t != "": midi_log_view()
+    if side_log: midi_log_view()
     button(class = "simclose", title = "Hide the pedal's screen"):
       text "▾ Hide"
       proc onclick(ev: Event, n: VNode) = set_sim_closed(true)
@@ -5204,8 +5206,11 @@ proc settings_panel(): VNode =
 proc detail_panel(): VNode =
   if sel.t == "":
     return build_html(tdiv(class = "intro")):
-      p(class = "small"): text "To change something, turn on Select (the arrow) and click it: a switch, a group, gear or the pedal."
-      midi_log_view()
+      if click_use == CLICK_EDIT:
+        p(class = "small"): text "Click something to change it: a switch, a group, gear or the pedal."
+      else:
+        p(class = "small"): text "To change something, turn on Select (the arrow) and click it: a switch, a group, gear or the pedal."
+        midi_log_view()
   case sel.t
   of "switch": switch_panel(parse_int(sel.id))
   of "gear": gear_panel(sel.id)

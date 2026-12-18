@@ -47,7 +47,8 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 - **Nothing selected** (at load, and whenever Select is turned off: its button or
   Esc): the panel is the pedal's screen and the MIDI log, with a line on how to
   select something. In Play a click on the pedal's body does nothing (⌘-click
-  selects it, as anything).
+  selects it, as anything). The MIDI log is Play's only: with Select on it's
+  nowhere (a ⌘-click selection in Play keeps it, beside the screen).
 - **The panel's width** is the same in Play and Select: a third of the window,
   300–440 px. Below 760 px (a phone, a narrow window) the pedal has the window
   and the panel opens over it, from the right: by its button (a sidebar icon, at
