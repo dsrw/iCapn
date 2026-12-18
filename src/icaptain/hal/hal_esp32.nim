@@ -44,6 +44,7 @@ type
     sysex_in_queue: seq[HalSysex]
     enc_accum: int
     gear*: bool                   ## USB is the host of a MIDI device (gear mode)
+    bends*: bool                  ## the tuner's up: pitch bends are queued (TUNER.md); else dropped
     usb_up: bool                  ## the USB stack's started
     ble_up: bool                  ## the BLE stack's started
     ble_on: bool                  ## ...and advertising / connectable (Wireless on)
@@ -272,7 +273,10 @@ proc feed(self: var Hal, parser: var MidiParser, b: uint8, port: MidiPort) =
         let m = (if d2 == 0: note_off(ch, d1) else: note_on(ch, d1, d2))
         self.midi_in_queue.add HalMidiIn(msg: m, port: port)
       of 0x80'u8: self.midi_in_queue.add HalMidiIn(msg: note_off(ch, d1, d2), port: port)
-      else: discard
+      of 0xE0'u8:   # pitch bend: only the tuner's (TUNER.md), only while it's up
+        if self.bends:
+          self.midi_in_queue.add HalMidiIn(msg: MidiMsg(channel: ch, data1: d1, data2: d2), bend: true, port: port)
+      else: discard # poly aftertouch
   else: discard
 
 var

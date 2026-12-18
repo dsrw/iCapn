@@ -15,11 +15,12 @@ import ../dfu/crc32
 
 const
   SYSEX_ID* = [0x7D'u8, 0x49, 0x43]
-  PROTOCOL_VERSION* = 11         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  PROTOCOL_VERSION* = 12         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
                                  ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
                                  ## 11: saved rigs (RIGS, target 5, READ and CLEAR of 32 + slot), and the
                                  ## firmware is target 6, for the flash's second layout (dfu/layout.nim)
+                                 ## 12: TUNER, the pedal's tuner opening and closing (TUNER.md)
   CHUNK_BYTES* = 1024          ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UPLOAD_WINDOW* = 4           ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -59,6 +60,8 @@ const
   CMD_MIRROR* = 0x46'u8        ## offset(5), data: the mirror's stream (seq: its epoch, 1..127), or
                                ## MIRROR_TEST's (seq 0; offset = its length: the end, and its counts)
   CMD_RIG_LIST* = 0x47'u8      ## slots, free, next slot (0x7F: none), then a saved rig each (SYSEX.md)
+  CMD_TUNER_STATE* = 0x48'u8   ## open (1) or closed (0): the pedal's tuner, unasked, seq 0, on every
+                               ## output (TUNER.md: what the app's tuner listens for, protocol 12)
 
   TARGET_RULES* = 1'u8         ## a compiled rules program (rules/program)
   TARGET_CONFIG* = 2'u8        ## the config blob (config_io); applies at once
@@ -182,6 +185,11 @@ proc encode*(f: Frame): seq[uint8] =
   for b in f.body: result.add(b and 0x7F)
   result.put_num(frame_check(result, 4, result.len - 1), CHECK_LEN)
   result.add 0xF7
+
+proc tuner_frame*(open: bool): seq[uint8] =
+  ## TUNER: the pedal's tuner opened (or closed), for whoever listens (the
+  ## app's AUv3 detects pitch only while it's open: TUNER.md).
+  encode(Frame(cmd: CMD_TUNER_STATE, seq: 0, body: @[uint8(ord(open))]))
 
 proc decode_frame*(msg: open_array[uint8], f: var Frame): Decoded =
   ## A whole F0..F7 message -> frame, its check checked.

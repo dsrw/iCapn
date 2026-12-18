@@ -49,8 +49,9 @@ const
   PEDAL_BRIGHTNESS* = "brightness" ## the brightness it shows (a knob, 0..100),
   PEDAL_BATTERY* = "battery"   ## the battery's charge (0..100, read only),
   PEDAL_POWER* = "power"       ## on power (read only),
-  PEDAL_HAS_BATTERY* = "has_battery" ## it has a battery (read only)
-  BUILTIN_PARTS* = [PEDAL_PAGE, PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY]
+  PEDAL_HAS_BATTERY* = "has_battery" ## it has a battery (read only),
+  PEDAL_TUNER* = "tuner"       ## its tuner's up (a toggle: TUNER.md)
+  BUILTIN_PARTS* = [PEDAL_PAGE, PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY, PEDAL_TUNER]
   READ_ONLY_PARTS* = [PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY]
 
 proc is_memory*(g: JsonNode): bool =
@@ -180,7 +181,7 @@ proc toggle_form*(c: JsonNode): tuple[gear, part: string] =
 proc pedal_gear*(doc: JsonNode): JsonNode =
   ## The Pedal as gear: its built-in parts first (marked `builtin`, and
   ## `read_only` the ones nothing sets; the page only with two pages or
-  ## more), then the owner's own (the document's `gear.pedal`, the same
+  ## more; the tuner after the owner's toggles), then the owner's own (the document's `gear.pedal`, the same
   ## nodes), then each control's `states` as a list (marked `control`, its
   ## options the same nodes). A fresh object each time: change the owner's
   ## parts through `doc.gear.pedal`, a control's states on the control.
@@ -197,6 +198,7 @@ proc pedal_gear*(doc: JsonNode): JsonNode =
   for (kind, xs) in [(TOGGLES, toggles), (LISTS, lists), (KNOBS, knobs)]:
     for p in own{kind}.get_elems: xs.add p
     result[kind] = xs
+  toggles.add %*{"id": PEDAL_TUNER, "name": "Tuner", "builtin": true}   # (after the owner's: theirs first in a picker)
   for c in doc{"controls"}.get_elems:
     if c.kind == JObject and c.has_states:
       lists.add %*{"id": states_list_id(c), "name": states_list_name(doc, c), "control": true,

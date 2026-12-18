@@ -4731,6 +4731,7 @@ proc pedal_parts(): VNode =
       if doc.paged:
         builtin_row("Page", "One of its pages: Pick, Next and Previous option change it (Next and Previous go round)", false)
       builtin_row("Brightness", "0–100%, its lights and screen, for now: its own setting changing, or a restart, ends it", false)
+      builtin_row("Tuner", "Its tuner, on its screen while on: the app's tuner, or gear, sends it the pitch", false)
       builtin_row("Battery", "Its charge, 0–100% (100 with no battery)", true)
       builtin_row("On power", "Yes on power (USB), no on its battery", true)
       builtin_row("Has a battery", "Yes when it has one", true)

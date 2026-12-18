@@ -58,3 +58,6 @@ tests/test_learn
 tests/test_pads
 tests/test_connect
 tools/gear_library
+# SwiftPM builds (apple/TunerKit: swift test)
+.build/
+.swiftpm/

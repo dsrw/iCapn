@@ -1175,3 +1175,26 @@ toe (11) and the boot message (31).
      what `==` compares; the advanced source by its text). A rig with pages of standard
      switches (8 pages of 10, 4 messages each way) held 86 KB of heap powered on, 54 KB
      now; uploads peaked at 130.5 KB of the 126.5 the heap test allows, 110.8 KB now.
+
+72. **The tuner.** Done (`TUNER.md`).
+   - Its own screen (`SC_TUNER`): the nearest note in sharps (D#2; no octave from
+     Fractal's message), the cents, a needle (amber, green within ±2 cents) and a
+     strobe band whose stripes drift at 4 px a second per cent (still when in tune),
+     "Play a note" while nothing's heard. Its widgets are on the heap only while it's up.
+   - Fed by note + 14-bit pitch bend (±2 semitones, any channel; each channel keeps its
+     own note and bend, ready for a channel per string) or Fractal's tuner message
+     (`F0 00 01 74 <model> 11 nn ss cc F7`, received only). A note off, or 1.5 s with
+     nothing, is idle. All of it read only while the tuner's up: closed, a bool says no
+     per message, and the HALs don't even queue pitch bends (`Hal.bends`).
+   - Core0 owns it (`Engine.tuner`, `Status.tuner_*`): a switch mode Tuner (`SEND_TUNER`,
+     lit while it's up, its record `"tuner"`), the Pedal's toggle `tuner` in programs
+     (`PV_TUNER`, `OP_SET_TUNER` at the end of the ops: the program format stays 14),
+     Setup > Tuner (`CMD_TUNER` from core1). Leaving its screen (a click, the hold, the
+     switch again) closes it; the switches play while it's up.
+   - TUNER (`0x48`, SysEx protocol 12) on every output each time it opens or closes, so
+     the app's AUv3 detects pitch only then.
+   - The config's layout changes (a new switch mode): a pedal with an older config, and
+     older saved rigs, start on the factory rig. The demo rigs are regenerated.
+   - About 5.9 KB of app (slot A 589148 bytes before, 595044 after) and 196 bytes of
+     static RAM (`.bss` 112280 before, 112476 after), plus about 1.7 KB of heap while the
+     tuner's screen is up.

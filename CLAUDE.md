@@ -94,6 +94,9 @@ Two layers (see memory `icaptain-binding-layers`):
   Pages on the pedal (UNIFIED-CONFIG.md, "Pages": the config's, standard switches per page, the
   menus' Setup > Rig > Pages): `tests/test_pages.nim` (in `test_all`) and `node sim/pages_selftest.mjs`
   (both engines).
+  The tuner (`TUNER.md`: its screen fed note + pitch bend or Fractal's message, the Pedal's `tuner`,
+  TUNER on every output): `tests/test_tuner.nim` (in `test_all`) and `node sim/tuner_selftest.mjs`
+  (both engines); the app's AUv3 (`apple/iCapnTuner`, its code `apple/TunerKit`): `swift test` there.
   Connecting to a real pedal (`PEDAL-CONNECT.md`: `web/editor/app/connect.nim`, `pedal.js`) is
   tested by `nim c -r --hints:off tests/test_connect_editor.nim` and, end to end over a fake
   cable to the simulated pedal, `node sim/connect_selftest.mjs` (needs `nim`). The sim

@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v11)
+# iCap'n SysEx protocol (v12)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -87,12 +87,13 @@ Device → host:
 | 45 | SETTINGS | (setting, value `num2`)… |
 | 46 | MIRROR | offset `num5`, data; seq: the stream's epoch (MIRROR_SUB), 0 for MIRROR_TEST (both below) |
 | 47 | RIG_LIST | slots, free, next slot to ask from (7F: no more), then a saved rig after another (protocol 11; "Saved rigs") |
+| 48 | TUNER | 1 the pedal's tuner opened, 0 it closed; seq 0, never an answer (protocol 12; "The tuner") |
 
 ### INFO: who's there
 
 | offset | what |
 |---|---|
-| 0 | protocol version (11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -452,6 +453,20 @@ disagrees with). The pedal starts a new one by itself after a gap (its 4 KB
 ring had no room: the stream's GAP record is the last of that one). Frames go
 at the lowest priority, as MIRROR_TEST's: one a pass, and only when USB takes
 it at once; the stream's format is in MIRROR.md and `src/icaptain/mirror.nim`.
+
+### The tuner
+
+**TUNER** (`TUNER.md`, FIRMWARE-CHANGES 72) is the one frame the pedal sends
+unasked to anyone: whenever its tuner opens or closes (a Tuner switch, a step
+on the Pedal's `tuner`, Setup > Tuner, leaving its screen), it sends TUNER, body
+1 (open) or 0 (closed), seq 0, on every output: USB, the radio, and DIN where
+it has its own wire. Nothing need be subscribed; nothing answers it. It's for
+the app's tuner (the AUv3 in `apple/`), which detects pitch only while it's
+open and sends the pedal a note and 14-bit pitch bend, and it's harmless to
+anything else (gear ignores SysEx that isn't its own). For example, open is
+`F0 7D 49 43 48 00 01 7C 6B 3C 36 0F F7` and closed
+`F0 7D 49 43 48 00 00 6A 0A 20 0E 08 F7`. A host's `PedalLink` gives it to
+`onTuner(open)` (the editor's Pedal: `onTuner(open, pedal)`).
 
 ### A throughput test
 

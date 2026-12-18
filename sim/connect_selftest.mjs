@@ -202,7 +202,7 @@ async function scenario(engine) {
   // PAGE (protocol 8; the editor's page tabs, which editor_connect_selftest
   // runs on a rig with pages): this rig has one page, so nowhere to go.
   check('PAGE: a rig with one page refuses it (NAK 8)', await pedal.link.setPage(1).then(() => false, (e) => e.code === 8));
-  check('...on protocol 11', pedal.info.protocol === 11, String(pedal.info.protocol));
+  check('...on protocol 12', pedal.info.protocol === 12, String(pedal.info.protocol));
 
   // DO (protocol 9; the editor's Play: a click on a group or on gear): as a
   // step would, its MIDI and its lights (switch 2 is lit in the chorus).

@@ -152,6 +152,7 @@ type IoApp* = object
   rig_rx_crc: uint32       ## ...its CRC (BEGIN's)
   rig_rx_replace: int      ## ...the slot it replaces (-1: none)
   bright_own: int          ## the pedal's own brightness when last seen (its change ends a rig's)
+  tuner_said: bool         ## the tuner's open as the outputs were last told (TUNER)
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -902,6 +903,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
   if self.ui.busy and self.stream.on and self.rest_until != 0:
     self.await_rest()                          # (the rest of an upload is held off: still waiting)
   for sx in self.hal.sysex_poll():
+    if self.engine.tuner.open and self.engine.tuner.fractal(sx.bytes, now): continue   # (TUNER.md)
     if self.usb_gear and sx.port == PORT_USB: continue   # the gear's own: no editor in gear mode
     var f: Frame
     if self.stream.on and sx.port == self.sub_port and decode(sx.bytes, f):
@@ -1064,6 +1066,20 @@ proc push_pixels(self: var IoApp) =
     for p in 0 ..< per:
       self.hal.set_pixel(i * per + p, col)
   self.hal.show_pixels()
+
+proc tell_tuner(self: var IoApp, now: uint32) =
+  ## The tuner opened or closed (a switch, a step, the menus): every output is
+  ## told (SYSEX.md, TUNER), so the app's tuner listens only while it's up.
+  ## While it's up, pitch bends are read, and nothing heard a while is idle.
+  template tu: untyped = self.engine.tuner
+  if tu.open: tu.tick(now)
+  if tu.open == self.tuner_said: return
+  self.tuner_said = tu.open
+  self.hal.bends = tu.open
+  let frame = tuner_frame(tu.open)
+  self.hal.midi_send(frame, PORT_USB)
+  self.hal.midi_send(frame, PORT_AIR)     # (the radio and, on one wire with it, DIN)
+  if not self.hal.board.din_shares_radio: self.hal.midi_send(frame, PORT_DIN)
 
 proc flush_midi(self: var IoApp) =
   let shared = self.hal.board.din_shares_radio
@@ -1232,6 +1248,12 @@ proc publish_status(self: var IoApp): bool =
   s.saved_count = int8(n)
   s.rig_note = self.rig_note
   s.rig_note_seq = self.rig_note_seq
+  template tu: untyped = eng.tuner
+  s.tuner_on = tu.open
+  if tu.open:
+    s.tuner_pc = int8(tu.pc)
+    s.tuner_octave = int8(tu.octave)
+    s.tuner_tenths = int16(tu.tenths)
   let (text, transient) = self.status_line(self.engine.ticks_ms)
   for k in 0 ..< min(text.len, STATUS_LEN - 1): s.status_text[k] = text[k]
   s.status_transient = transient
@@ -1245,7 +1267,7 @@ proc plays_home(self: IoApp): bool =
   ## screen while playing (SHOW in play mode: the encoder does what it's set
   ## to, the switches play). Editing, they're only reported.
   not self.remote.editing and self.remote.show != SHOW_LEARN and
-    (self.ui.screen == SC_MAIN or self.remote.show != SHOW_RELEASE)
+    (self.ui.screen in {SC_MAIN, SC_TUNER} or self.remote.show != SHOW_RELEASE)
 
 proc take_drive(self: var IoApp, now: uint32): bool =
   ## The next input the editor sent (one a pass, so a press and its release
@@ -1327,6 +1349,7 @@ proc tick*(self: var IoApp): bool =
     of CMD_END_EDIT:
       if self.rules_on and self.rules.knob_editing: self.rules.end_edit()
     of CMD_GO_PAGE: discard self.go_page(int(cmd.arg))
+    of CMD_TUNER: self.engine.tuner.set_open(cmd.arg != 0)
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
       elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()
@@ -1341,7 +1364,7 @@ proc tick*(self: var IoApp): bool =
     self.engine.brightness_override = -1
   if self.rules_on:
     self.rules.set_pedal((if self.engine.battery_present: self.engine.battery_pct else: 100),
-                         self.engine.battery_present, self.engine.brightness)
+                         self.engine.battery_present, self.engine.brightness, self.engine.tuner.open)
     self.rules.power_changed(self.engine.on_power)   # its steps, if it changed
   if self.rules_on: self.rules.tick(int64(now))   # held-back presses, holds, timers
 
@@ -1448,11 +1471,21 @@ proc tick*(self: var IoApp): bool =
       self.engine.expression_input(j, pos)
   self.knobs_moved(eng_sent, rules_sent, now)
 
-  # Incoming MIDI -> feedback.
+  # Incoming MIDI -> feedback. (The tuner, while it's up, reads notes and pitch
+  # bends: TUNER.md. The HAL queues bends only then.)
   for m in self.hal.midi_poll():
     if m.realtime != 0:                 # the clock (pads pulse and blink to it)
       self.engine.on_realtime(m.realtime, now)
       continue
+    if m.bend:
+      if self.engine.tuner.open:
+        self.engine.tuner.pitch_bend(m.msg.channel, int(m.msg.data1) or (int(m.msg.data2) shl 7), now)
+      continue
+    if self.engine.tuner.open:
+      if m.msg.kind == MIDI_NOTE_ON and m.msg.data2 > 0:
+        self.engine.tuner.note_on(m.msg.channel, int(m.msg.data1), now)
+      elif m.msg.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}:          # (a note on at velocity 0 is an off)
+        self.engine.tuner.note_off(m.msg.channel, int(m.msg.data1), now)
     var heard = route_of(m.port)
     if m.port == PORT_AIR and self.hal.board.din_shares_radio: heard = heard or ROUTE_DIN   # (one wire: either)
     self.stream.add_midi(false, heard, m.msg.to_bytes)
@@ -1474,6 +1507,9 @@ proc tick*(self: var IoApp): bool =
     for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
     let b = self.rules.take_brightness()
     if b >= 0: self.engine.brightness_override = b
+    let t = self.rules.take_tuner()
+    if t >= 0: self.engine.tuner.set_open(t != 0)
+  self.tell_tuner(now)
   self.flush_midi()
   for ev in self.inputs: send_input ev
   self.inputs.set_len(0)

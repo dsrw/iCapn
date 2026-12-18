@@ -305,7 +305,7 @@ suite "saved rigs over SysEx (SYSEX.md, protocol 11)":
     var app = fresh_app()
     let r = app.send(encode(Frame(cmd: CMD_HELLO, seq: 3))).reply_of
     let i = decode_info(r.body)
-    check i.protocol == 11 and i.layout == 2 and i.saved_rigs and i.can_update
+    check i.protocol >= 11 and i.layout == 2 and i.saved_rigs and i.can_update
     var b = @[4'u8]
     b.put_num(1000, 5)
     b.put_num(0, 5)

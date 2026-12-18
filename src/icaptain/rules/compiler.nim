@@ -183,7 +183,7 @@ proc infer(c: Compiler, n: JsonNode): Ty =
       if s in c.state_ix: return ty(T_ENUM, c.state_ix[s])
     return ty(T_ANY)
   if n.has_key("pedal"):
-    return (if n["pedal"].get_str in ["power", "has_battery"]: ty(T_BOOL) else: ty(T_INT))
+    return (if n["pedal"].get_str in ["power", "has_battery", "tuner"]: ty(T_BOOL) else: ty(T_INT))
   if n.has_key("input") or n.has_key("add") or n.has_key("sub") or n.has_key("scale") or
      n.has_key("mod"): return ty(T_INT)
   if n.has_key("pick") and n.has_key("from"): return ty(T_COLOR)
@@ -325,15 +325,16 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
     c.emit_op(OP_INPUT, ord(k))
     return ty(T_INT)
   if n.has_key("pedal"):
-    # the pedal itself: on power, its battery, whether it has one, its brightness
+    # the pedal itself: on power, its battery, whether it has one, its brightness, its tuner
     let k = case n["pedal"].get_str
       of "power": PV_POWER
       of "battery": PV_BATTERY
       of "has_battery": PV_HAS_BATTERY
       of "brightness": PV_BRIGHTNESS
-      else: fail(where & ": the pedal's values are power, battery, has_battery and brightness")
+      of "tuner": PV_TUNER
+      else: fail(where & ": the pedal's values are power, battery, has_battery, brightness and tuner")
     c.emit_op(OP_PEDAL, ord(k))
-    return (if k in {PV_POWER, PV_HAS_BATTERY}: ty(T_BOOL) else: ty(T_INT))
+    return (if k in {PV_POWER, PV_HAS_BATTERY, PV_TUNER}: ty(T_BOOL) else: ty(T_INT))
   for (key, op) in [("eq", OP_EQ), ("ne", OP_NE)]:
     if n.has_key(key):
       let a = n[key][0]
@@ -644,6 +645,11 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     if not a.has_key("value"): fail(at & ": set_brightness needs a value")
     discard c.cexpr(a["value"], ty(T_INT), at)
     c.emit_op(OP_SET_BRIGHTNESS)
+  of "set_tuner":
+    # {"value": on}: the pedal's tuner open (true) or closed (TUNER.md)
+    if not a.has_key("value"): fail(at & ": set_tuner needs a value")
+    discard c.cexpr(a["value"], ty(T_BOOL), at)
+    c.emit_op(OP_SET_TUNER)
   of "clear_lights":
     # {"switch"?: n}: one switch, or (without) every switch, back to its own light
     if a.has_key("switch"): discard c.cexpr(a["switch"], ty(T_INT), at)

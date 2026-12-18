@@ -172,6 +172,7 @@ proc send_mode_key*(m: SendMode): string =
   of SEND_NEXT_PAGE: "next_page"
   of SEND_PREV_PAGE: "prev_page"
   of SEND_GO_PAGE: "go_page"
+  of SEND_TUNER: "tuner"
 
 proc switch_to_j(s: Switch): JVal =
   result = jobj()
@@ -181,7 +182,7 @@ proc switch_to_j(s: Switch): JVal =
     return
   if s.paged: result["paged"] = jbool(true)
   result["send_mode"] = jstr(send_mode_key(s.send_mode))
-  if s.send_mode in PAGE_MODES:
+  if s.send_mode in QUIET_MODES:
     if s.send_mode == SEND_GO_PAGE: result["page"] = jint(s.to_page)
     result["color"] = jint(s.color)
     if s.lit_level != FULL_LEVEL: result["lit_level"] = jint(s.lit_level)
@@ -232,7 +233,7 @@ proc switch_from_j(v: JVal, idx: int): Switch =
     return
   result.paged = v.get_bool("paged", false)
   result.send_mode = parse_send_mode(v.get_str("send_mode", "momentary"))
-  if result.send_mode in PAGE_MODES:
+  if result.send_mode in QUIET_MODES:
     result.to_page = v.get_int("page", 0).clamp(0, MAX_PAGES - 1)
     result.color = v.get_int("color", 0).clamp(0, PALETTE_MAX_INDEX)
     result.lit_level = v.get_int("lit_level", FULL_LEVEL).clamp(0, 100)

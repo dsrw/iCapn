@@ -251,7 +251,7 @@ proc add_page*(c: var Config, name: string): int =
   if c.pages.len == 0: c.pages.add Page(id: "main", name: "Main")
   if c.pages.len == 1:
     for s in c.switches.mitems:
-      if not s.advanced and s.send_mode notin PAGE_MODES: s.paged = true
+      if not s.advanced and s.send_mode notin QUIET_MODES: s.paged = true
   var pg = Page(id: c.unique_page_id, name: name)
   for i in 0 ..< c.switches.len: pg.switches.add disabled_switch(i)
   c.pages.add pg

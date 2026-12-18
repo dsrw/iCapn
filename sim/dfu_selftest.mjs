@@ -153,7 +153,7 @@ async function update() {
   const old = p.info.firmware.build;
   check('an older build: held, and it can be updated', p.state === 'firmware' && p.firmware.pedal.canUpdate &&
         old !== carried.build && p.info.firmware.slot === 0, JSON.stringify(p.firmware));
-  check('...on protocol 11: 1 KB chunks, several in flight', p.info.protocol === 11 && p.info.chunk === 1024 && p.info.window > 1,
+  check('...on protocol 11 or later: 1 KB chunks, several in flight', p.info.protocol >= 11 && p.info.chunk === 1024 && p.info.window > 1,
         JSON.stringify({ protocol: p.info.protocol, chunk: p.info.chunk, window: p.info.window }));
   const seen = [];
   const r = await timedUpdate(p, { onProgress: (a, b) => seen.push([a, b]) });

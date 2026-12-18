@@ -1,0 +1,176 @@
+// The tuner (TUNER.md), end to end with no hardware: the editor's Pedal
+// (web/editor/app/pedal.js) over a fake Web MIDI cable to a simulated pedal, the
+// rig made by the editor's own code (connect_bridge.nim). A switch whose step
+// toggles the Pedal's tuner goes up as the pedal's own Tuner switch (no
+// program); pressed, the tuner's screen opens and the pedal says TUNER (open)
+// to the editor's link; note + pitch bend for E♭2 four cents flat shows amber
+// left of centre, in tune shows green at the centre, Fractal's tuner message
+// shows too; pressed again, it closes (TUNER, closed) and home is back.
+//   node sim/tuner_selftest.mjs            both engines (the emulator, then the host engine)
+//   ICAP_SIM_ENGINE=host node sim/tuner_selftest.mjs     one
+//   PNG=/some/dir node sim/tuner_selftest.mjs            the screens as pictures too
+// Needs nim, icaptain-sim.uf2, ../build/nemu.wasm and ../build/host.wasm (web/build.sh).
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as IcapLink from './pedal-link.mjs';
+import { newCore } from './engine.mjs';
+import { ST7789 } from './st7789.mjs';
+import { exitWhenIdle } from './exit-when-idle.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const require = createRequire(import.meta.url);
+mkdirSync(join(ROOT, 'build'), { recursive: true });
+const BRIDGE = join(ROOT, 'build/connect_bridge.js');
+execFileSync('nim', ['js', '-d:nodejs', '-d:release', '--hints:off', '--warnings:off', `-o:${BRIDGE}`,
+                     join(HERE, 'connect_bridge.nim')], { stdio: ['ignore', 'ignore', 'inherit'] });
+require(BRIDGE);
+const C = { upload: (doc) => JSON.parse(globalThis.icapConnect.upload(JSON.stringify(doc))) };
+const Pedal = require('../web/editor/app/pedal.js');
+const UF2 = readFileSync(join(HERE, 'icaptain-sim.uf2'));
+const PNG = process.env.PNG;
+
+let failed = 0;
+const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name); };
+
+// ---- a fake cable (as pages_selftest.mjs's) ------------------------------------------------
+const PORT = "iCap'n MIDI Controller";
+class FakePort {
+  constructor(type, name, n) { this.type = type; this.name = name; this.id = `${type}-${n}`; this.state = 'connected'; this.onmidimessage = null; }
+  send(bytes) { if (this.state === 'connected') this.to(Array.from(bytes)); }
+}
+let portCount = 0;
+const fakeAccess = () => ({ inputs: new Map(), outputs: new Map(), onstatechange: null });
+function plugIn(access, core) {
+  const n = portCount++;
+  const inp = new FakePort('input', PORT, n), out = new FakePort('output', PORT, n);
+  out.to = (bytes) => {
+    for (let i = 0; i < bytes.length;) {
+      let j = bytes.indexOf(0xf7, i);
+      j = j < 0 ? bytes.length : j + 1;
+      core.sendMidi(bytes.slice(i, j));
+      i = j;
+    }
+  };
+  core._reply = (m) => { if (inp.state === 'connected') inp.onmidimessage?.({ data: Uint8Array.from(m) }); };
+  access.inputs.set(inp.id, inp);
+  access.outputs.set(out.id, out);
+}
+const envFor = (access) => ({ navigator: { requestMIDIAccess: async () => access }, isSecureContext: true });
+
+// ---- the pedal, run between awaits --------------------------------------------------------
+let core = null, lcd = null, pumping = true;
+(function pump() {
+  if (core) { core.runFor({ untilNs: core.clock.nanos + 10e6, maxWallMs: 2000 }); core._readMidi(); }
+  if (pumping) setTimeout(pump, 0);
+})();
+const tick = () => new Promise((r) => setImmediate(r));
+async function until(cond, ms = 3000) {
+  const end = core.clock.nanos + ms * 1e6;
+  while (!cond() && core.clock.nanos < end) await tick();
+  return cond();
+}
+const wait = (ms) => until(() => false, ms);
+async function connect() {
+  const access = fakeAccess();
+  plugIn(access, core);
+  return Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 20_000 });
+}
+async function press(i) {
+  core.takeMidi();
+  core.switchDown(i); await wait(80); core.switchUp(i); await wait(250);
+  return core.takeMidi();
+}
+const snap = (name) => { if (PNG) writeFileSync(join(PNG, `tuner-${name}.png`), lcd.toPNG()); };
+
+// The needle's marker (render.nim's tuner: 8 px wide, y 126..153): how many of
+// its pixels are in this colour, in x0..x1.
+function marker(rgb, x0, x1) {
+  const fb = lcd.fb;
+  let n = 0;
+  for (let y = 128; y < 152; y++) {
+    for (let x = x0; x < x1; x++) {
+      const o = (y * 240 + x) * 4;
+      if (Math.abs(fb[o] - rgb[0]) < 24 && Math.abs(fb[o + 1] - rgb[1]) < 24 && Math.abs(fb[o + 2] - rgb[2]) < 24) n++;
+    }
+  }
+  return n;
+}
+const AMBER = [0xff, 0xb0, 0x20], GREEN = [0x3d, 0xd6, 0x7a];
+const anyMarker = () => marker(AMBER, 12, 228) + marker(GREEN, 12, 228);
+
+// E♭2 (MIDI 39) four cents flat: the bend at ±2 semitones, then the note.
+const bend = (cents) => { const v = 8192 + Math.round(cents / 200 * 8192); return [0xe0, v & 0x7f, v >> 7]; };
+
+const RIG = {
+  icapn: 1, name: 'Tune', editor: { id: 'rig-tune' }, gear: {},
+  controls: [
+    { kind: 'switch', index: 10, label: 'TUNE', on: { press: [{ op: 'toggle', gear: 'pedal', part: 'tuner' }] },
+      light: { when: { on: 'pedal', part: 'tuner' }, colour: 3 } }],
+};
+
+async function scenario(engine) {
+  console.log(`-- ${engine}`);
+  lcd = new ST7789();
+  core = newCore({ uf2: UF2, lcd }, engine);
+  core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  const p = await connect();
+  check('connected, on protocol 12', p.connected && p.info.protocol === 12, JSON.stringify(p.info?.protocol));
+  const said = [];
+  p.onTuner = (open) => said.push(open);
+
+  const up = C.upload(RIG);
+  check('a switch toggling the Pedal\'s tuner: the pedal\'s own Tuner switch, no program',
+        !up.error && up.program.length === 0 && up.advanced.length === 0, JSON.stringify({ e: up.error, a: up.advanced }));
+  const r = await p.upload({ program: Uint8Array.from(up.program), config: up.config });
+  check('...uploaded', r.ok, JSON.stringify(r));
+  await wait(300);
+
+  core.sendMidi([0x90, 39, 100]); core.sendMidi(bend(-4)); await wait(200);
+  check('closed: a note and a bend show nothing', anyMarker() === 0 && said.length === 0);
+  core.sendMidi([0x80, 39, 0]);
+  const unlit = core.getLeds()[9];
+
+  let m = await press(9);
+  check('switch 10: the tuner opens, sending no MIDI; the pedal says TUNER (open)',
+        m.length === 0 && said.join() === 'true', JSON.stringify({ m, said }));
+  check('...its light lit', core.getLeds()[9] !== unlit, JSON.stringify([unlit, core.getLeds()[9]]));
+  check('...idle: no needle yet', anyMarker() === 0);
+  snap(`${engine}-idle`);
+
+  core.sendMidi(bend(-4)); core.sendMidi([0x90, 39, 100]); await wait(250);
+  // x = 12 + 108 - 4 * 108 / 50 - 4 = 107 (the marker 8 wide, left of the centre at 120)
+  check('E♭2 4 cents flat: an amber needle just left of centre', marker(AMBER, 104, 116) > 100 && marker(AMBER, 120, 228) === 0,
+        JSON.stringify({ left: marker(AMBER, 104, 116), right: marker(AMBER, 120, 228) }));
+  snap(`${engine}-flat`);
+  core.sendMidi(bend(1)); await wait(250);
+  check('...a cent sharp: in tune, green at the centre', marker(GREEN, 114, 128) > 100 && marker(AMBER, 12, 228) === 0,
+        JSON.stringify({ green: marker(GREEN, 114, 128), amber: marker(AMBER, 12, 228) }));
+  snap(`${engine}-in-tune`);
+  core.sendMidi([0x80, 39, 0]); await wait(250);
+  check('...let go: idle again', anyMarker() === 0);
+  core.sendMidi([0xf0, 0x00, 0x01, 0x74, 0x10, 0x11, 6, 0, 73, 0xf7]); await wait(250);   // D#, 10 cents sharp
+  // x = 12 + 108 + 10 * 108 / 50 - 4 = 137
+  check('Fractal\'s tuner message: 10 cents sharp, amber right of centre', marker(AMBER, 132, 146) > 100,
+        JSON.stringify({ right: marker(AMBER, 132, 146) }));
+
+  m = await press(9);
+  check('switch 10 again: closed, the pedal says TUNER (closed)', said.join() === 'true,false', JSON.stringify(said));
+  check('...home again: no needle, its light unlit', anyMarker() === 0 && core.getLeds()[9] === unlit);
+  snap(`${engine}-closed`);
+  await p.close();
+}
+
+try {
+  const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
+  for (const e of engines) await scenario(e);
+} catch (e) {
+  failed++;
+  console.log('FAIL', e.stack);
+}
+pumping = false;
+console.log(failed ? `${failed} failed` : 'all passed');
+exitWhenIdle(failed ? 1 : 0);

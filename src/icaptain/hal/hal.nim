@@ -21,6 +21,8 @@ type
     msg*: MidiMsg
     port*: MidiPort
     realtime*: uint8  ## a real-time byte instead of `msg` (the clock, Start: PADS.md); 0: none
+    bend*: bool       ## a pitch bend instead: its channel, and its value's low and high
+                      ## 7 bits as `msg`'s data1 and data2 (only while the tuner's up, TUNER.md)
 
   HalSysex* = object
     ## A whole incoming SysEx message, F0..F7.

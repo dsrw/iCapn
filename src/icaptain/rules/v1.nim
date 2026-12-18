@@ -110,7 +110,7 @@ proc settable(gid: string, p: JsonNode, where: string) =
 proc pedal_read(gid, pid: string): JsonNode =
   ## A read of one of the Pedal's values the program has of its own (nil
   ## for a memory: the page, the owner's parts).
-  if gid == PEDAL_ID and pid in [PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY]:
+  if gid == PEDAL_ID and pid in [PEDAL_BRIGHTNESS, PEDAL_BATTERY, PEDAL_POWER, PEDAL_HAS_BATTERY, PEDAL_TUNER]:
     %*{"pedal": pid}
   else: nil
 
@@ -314,12 +314,15 @@ proc turn(l: Lowering, gid, pid: string, on: JsonNode): seq[JsonNode] =
   ## Turn a toggle on or off: its binding sends its CC (with the on/off
   ## value, if it has one) and its own messages, runs its own steps, and
   ## remembers it (`lower_gear`); the Pedal's, without steps, is only
-  ## remembered.
+  ## remembered. The Pedal's tuner opens and closes the tuner (TUNER.md).
+  if gid == PEDAL_ID and pid == PEDAL_TUNER: return @[%*{"op": "set_tuner", "value": on}]
   let m = memory_name(gid, pid)
   if m notin l.bindings: @[%*{"op": "set", "target": m, "value": on}]
   else: @[%*{"op": "effect", "ref": m, "on": on}]
 
 proc toggle_part(l: Lowering, gid, pid: string): seq[JsonNode] =
+  if gid == PEDAL_ID and pid == PEDAL_TUNER:
+    return @[%*{"op": "set_tuner", "value": {"not": {"pedal": PEDAL_TUNER}}}]
   let m = memory_name(gid, pid)
   result.add %*{"op": "toggle", "target": m}
   if m in l.bindings: result.add l.turn(gid, pid, %*{"get": m})

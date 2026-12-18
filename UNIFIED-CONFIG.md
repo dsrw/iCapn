@@ -102,6 +102,12 @@ moves the LED, colours from the palette, other controls that read its memory
 rewritten to use the bridge). Where none matches, the switch stays advanced.
 That's acceptable, just less tidy.
 
+A switch that opens and closes the tuner (`TUNER.md`) is standard too: its press
+is `toggle` on `pedal.tuner` and nothing else, lit while the tuner's up (`light`:
+`{"when": {"on": "pedal", "part": "tuner"}, "colour", "level", "unlit"}`) or in
+one colour (a palette number, `{colour, level}`, or none: dark). Its record's
+`send_mode` is `"tuner"`; it sends no MIDI.
+
 The editor shows a Standard/Advanced badge on every control as you edit. An
 edit that turns a switch advanced says why, e.g. "double-tap can't be edited on
 the pedal".

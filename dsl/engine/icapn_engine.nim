@@ -62,6 +62,7 @@ type
     battery*: int                ## 0..100 (100 without a battery)
     has_battery*: bool
     brightness*: int             ## what it shows now, 0..100
+    tuner*: bool                 ## its tuner's up (TUNER.md)
     depth: int                   ## nested steps running now (`nested`)
     chained: int                 ## nested steps run in this event
     cut*: int                    ## nested steps skipped (too deep, or too many: a loop)
@@ -295,6 +296,7 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
     of "battery": return vi(e.battery)
     of "has_battery": return vb(e.has_battery)
     of "brightness": return vi(e.brightness)
+    of "tuner": return vb(e.tuner)
     else: return vi(0)
   if n.has_key("eq"): return vb(val_eq(e.eval_expr(n["eq"][0]), e.eval_expr(n["eq"][1])))
   if n.has_key("ne"): return vb(not val_eq(e.eval_expr(n["ne"][0]), e.eval_expr(n["ne"][1])))
@@ -593,6 +595,8 @@ proc run_action(e: Engine, a: JsonNode) =
     if sw >= 1 and sw <= 32: e.lights[sw] = shown
   of "set_brightness":
     e.brightness = max(0, min(100, val_int(e.eval_expr(a["value"]))))
+  of "set_tuner":
+    e.tuner = val_bool(e.eval_expr(a["value"]))
   of "clear_lights":
     let sw = if a.has_key("switch"): val_int(e.eval_expr(a["switch"])) else: 0
     if sw == 0: e.lights.clear()

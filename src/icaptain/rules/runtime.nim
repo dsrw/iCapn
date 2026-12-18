@@ -70,6 +70,8 @@ type
     has_battery*: bool
     brightness*: int            ## the brightness it shows now, 0..100
     brightness_set*: int        ## a step set the brightness to this, for the caller (-1: no)
+    tuner*: bool                ## the tuner's up (TUNER.md)
+    tuner_set*: int             ## a step opened (1) or closed (0) it, for the caller (-1: no)
     bridge_on: uint32           ## standard switches' state, as last reported
     bridge_value: array[MAX_BRIDGED, int32]
     switch_sets*: seq[SwitchSet]  ## bridge requests for the caller
@@ -102,6 +104,7 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.battery = 100
   result.brightness = 100
   result.brightness_set = -1
+  result.tuner_set = -1
   for x in result.lights.mitems: x = -1
   result.enabled = not 0'u32
   result.dirty = true
@@ -432,7 +435,12 @@ proc run(self: var Runtime, entry: int): int =
                 of PV_POWER: ord(self.power)
                 of PV_BATTERY: self.battery
                 of PV_HAS_BATTERY: ord(self.has_battery)
-                of PV_BRIGHTNESS: self.brightness)
+                of PV_BRIGHTNESS: self.brightness
+                of PV_TUNER: ord(self.tuner))
+    of OP_SET_TUNER:
+      let on = self.pop() != 0
+      self.tuner = on
+      self.tuner_set = ord(on)
     of OP_SET_BRIGHTNESS:
       let v = clamp(self.pop(), 0, 100)
       self.brightness = v

@@ -26,6 +26,7 @@ include ./test_style   # the naming convention (CLAUDE.md, "Code style")
 include ./test_pads    # pads (PADS.md)
 include ./test_rig_store # saved rigs (rig_store.nim)
 include ./test_pages     # pages on the pedal (UNIFIED-CONFIG.md, "Pages")
+include ./test_tuner     # the tuner (TUNER.md)
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":
@@ -1197,7 +1198,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
 
   test "a switch: mode, CC channel, CC, on and off values":
     ui.open_switch_editor(0)
-    for _ in 1 .. 3:                                     # toggle, momentary, ... (pad: its own)
+    for _ in 1 .. 4:                                     # pad (its own), disabled, tuner, momentary
       ui.set_row(cfg, AC_SW_MODE, 1)
       if cfg.switches[0].send_mode != SEND_PAD:
         check round_trips(cfg)
@@ -1438,7 +1439,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
 
   test "each screen's rows":
     ui.on(SC_SETUP)
-    check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System"]
+    check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System", "Tuner"]
     ui.on(SC_RIG)
     check ui.labels(cfg) == @["Controls", "Pages", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
                               "Unlit switches", "Encoder", "Boot message", "New rig", "Load rig"]   # (no saved rigs here: the demos)

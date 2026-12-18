@@ -6,6 +6,9 @@ options:
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
+packages:
+  TunerKit:
+    path: TunerKit
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -30,8 +33,32 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    dependencies:
+      - target: iCapnTuner       # (embedded: its PlugIns)
     preBuildScripts:
       - name: Copy the editor
         script: |
           "${SRCROOT}/copy_site.sh" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/site"
         basedOnDependencyAnalysis: false
+  # The tuner's AUv3 (TUNER.md): an audio effect with MIDI in and out, for AUM and Loopy Pro.
+  iCapnTuner:
+    type: app-extension
+    platform: iOS
+    supportedDestinations: [iOS, macCatalyst]
+    sources:
+      - path: iCapnTuner
+        excludes: ["Info.plist"]
+    dependencies:
+      - package: TunerKit
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.icapn.editor.tuner
+        PRODUCT_NAME: iCapnTuner
+        INFOPLIST_FILE: iCapnTuner/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2,6"
+        SUPPORTS_MACCATALYST: YES
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
+        CODE_SIGN_STYLE: Automatic
+        APPLICATION_EXTENSION_API_ONLY: YES
