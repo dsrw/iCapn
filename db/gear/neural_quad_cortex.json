@@ -14,7 +14,8 @@
       "ref": "Neural DSP Quad Cortex user manual (CorOS 4.2.0), \"MIDI Support\": Incoming MIDI Messages and the Incoming MIDI CC List",
       "url": "https://neuraldsp.com/manual/quad-cortex",
       "kind": "official",
-      "confidence": "high"
+      "confidence": "high",
+      "note": "still the 4.2.0 manual on 2026-12-18 (checked in a browser), every CC here matching its list; the support site's incoming-MIDI article (https://support.neuraldsp.com/help/incoming-midi) is gone (404)"
     },
     {
       "id": "mini",
