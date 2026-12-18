@@ -1,0 +1,526 @@
+# Converted from db/gear/helix_stadium.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: Line 6
+device_name: 'Helix Stadium, Stadium XL (and Helix Stadium Native: snapshots only)'
+device_type: guitar_processor
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'Presets are program changes within the current setlist (1A-32D as 0-127; 2D is 7, the manual''s
+  example): 1A-2D listed, as all would take most of the pedal''s settings. The setlist is CC 32, sent
+  before the preset''s program change: 0 Factory, 1-4 the User Presets folder''s four groups of 128 (1A-32D,
+  33A-64D, 65A-96D, 97A-128D), 5 on your own setlists (Setlist 1 is 5); Factory, User 1A-32D and Setlist
+  1 listed. Empty user presets can''t be recalled. Channels: global functions (all of these) on 1, the
+  Matrix Mixer''s 1/4", XLR and Phones layers on 3, 4 and 5 (the three Home levels, CC 11, here; each
+  layer''s paths, song tracks, click, USB, Bluetooth and aux inputs have level CC 11-29, pan 34-52, mute
+  57-75 and solo 80-98, and CC 103 clears solo: left out to fit), all settable in Global Settings > MIDI.
+  Blocks and parameters have no fixed CCs: learn them in Stadium (Bypass/Control, saved per preset, on
+  channel 2 by default, 0-63 off, 64-127 on) and add them on gear of their own on that channel. CC 9 presses
+  a screen button by value (0 Home, 1 Song view, 2 Amp, 3 Save, 4 XY, 5/6 page, 7-9 Matrix layers, 10
+  Undo, 11 Redo, 12/13 preset down/up, 14 Preset list, 15-19 info, 20 Preset clip, 21/22 stopwatch, 23
+  Click, 24 Mute all, 25 Focus, 26 Song list, 27 Flag list, 33 Song settings, 34 Tuner): Home, Preset
+  down/up and Tuner here. Song view: CC 10 cues song n-1 in the current playlist, CC 63 picks a playlist
+  (0 the song library) and CC 46 cues a marker (0 the start): left out to fit; play/pause, previous/next
+  song and marker, and return to zero are here. CC 48 clears (0-63) or sets (64-127) a cycle. The manual''s
+  CC 128 is a joke (there''s no CC 128). Differences from Helix: the looper CCs moved (52-62, not 60-67),
+  FS1-FS11 have no CCs, Mode is a footswitch mode list (CC 37), knobs are CC 38-45 (8), the toe switch
+  CC 36, the XY controller CC 7/8, and transport and the Matrix Mixer are new; presets, snapshots (CC
+  69, 8 and 9 next/previous), the setlist (CC 32) and tap (CC 64) are the same. Helix Stadium Native:
+  only CC 69 is fixed (snapshots 1-8, next, previous), on any channel; everything else is learned. Pick
+  this device and use its Snapshot list for Native. What it sends back: a program change on a preset change
+  (Send MIDI PC), CC 69 on a snapshot change if Send Snapshot CC is on, MIDI clock if Send MIDI Clock
+  is on, and Command Center and Song View messages.'
+cc:
+- name: Looper
+  value: 62
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Looper
+  role: block_toggle
+  slot: looper
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Looper play
+  value: 59
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: looper_play
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Looper half speed
+  value: 54
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: looper_half_speed
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Looper reverse
+  value: 55
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: looper_reverse
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: EXP 1
+  value: 1
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: EXP 1
+  role: expression
+  slot: 1
+  kind: range
+- name: EXP 2
+  value: 2
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: EXP 2
+  role: expression
+  slot: 2
+  kind: range
+- name: XY X
+  value: 7
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: XY X
+  kind: range
+- name: XY Y
+  value: 8
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: XY Y
+  kind: range
+- name: Knob 1
+  value: 38
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 1
+  role: parameter
+  slot: 1
+  kind: range
+- name: Knob 2
+  value: 39
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 2
+  role: parameter
+  slot: 2
+  kind: range
+- name: Knob 3
+  value: 40
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 3
+  role: parameter
+  slot: 3
+  kind: range
+- name: Knob 4
+  value: 41
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 4
+  role: parameter
+  slot: 4
+  kind: range
+- name: Knob 5
+  value: 42
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 5
+  role: parameter
+  slot: 5
+  kind: range
+- name: Knob 6
+  value: 43
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 6
+  role: parameter
+  slot: 6
+  kind: range
+- name: Knob 7
+  value: 44
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 7
+  role: parameter
+  slot: 7
+  kind: range
+- name: Knob 8
+  value: 45
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 8
+  role: parameter
+  slot: 8
+  kind: range
+- name: 1/4" out level
+  value: 11
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: volume
+  slot: 1/4" out level
+  kind: range
+  channel: 3
+- name: XLR out level
+  value: 11
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: volume
+  slot: XLR out level
+  kind: range
+  channel: 4
+- name: Phones level
+  value: 11
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: volume
+  slot: Phones level
+  kind: range
+  channel: 5
+- name: Snapshot
+  value: 69
+  description: ''
+  type: group
+  min: 0
+  max: 7
+  label: Snapshot
+  role: scene_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Snapshot 1
+    slot: 1
+  - value: 1
+    name: Snapshot 2
+    slot: 2
+  - value: 2
+    name: Snapshot 3
+    slot: 3
+  - value: 3
+    name: Snapshot 4
+    slot: 4
+  - value: 4
+    name: Snapshot 5
+    slot: 5
+  - value: 5
+    name: Snapshot 6
+    slot: 6
+  - value: 6
+    name: Snapshot 7
+    slot: 7
+  - value: 7
+    name: Snapshot 8
+    slot: 8
+- name: Setlist
+  value: 32
+  description: ''
+  type: group
+  min: 0
+  max: 5
+  label: Setlist
+  role: setlist_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Factory
+    label: Factory
+  - value: 1
+    name: User 1A-32D
+  - value: 5
+    name: Setlist 1
+- name: Footswitch mode
+  value: 37
+  description: ''
+  type: group
+  min: 0
+  max: 6
+  kind: choice
+  choices:
+  - value: 0
+    name: Stomp A
+    label: Stomp A
+  - value: 1
+    name: Stomp B
+    label: Stomp B
+  - value: 2
+    name: Preset
+    label: Preset
+  - value: 3
+    name: Snapshot
+    label: Snapshot
+  - value: 4
+    name: Combo
+    label: Combo
+  - value: 5
+    name: Unassigned
+  - value: 6
+    name: Transport
+- name: Next snapshot
+  value: 69
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: scene_up
+  kind: trigger
+  send: 8
+- name: Previous snapshot
+  value: 69
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: scene_down
+  kind: trigger
+  send: 9
+- name: Tap tempo
+  value: 64
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: tap_tempo
+  kind: trigger
+  send: 127
+- name: EXP toe switch
+  value: 36
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: EXP toe switch
+  kind: trigger
+  send: 127
+- name: Looper record
+  value: 58
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_record
+  kind: trigger
+  send: 127
+- name: Looper overdub
+  value: 58
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_overdub
+  kind: trigger
+  send: 0
+- name: Looper play once
+  value: 60
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_once
+  kind: trigger
+  send: 127
+- name: Looper undo
+  value: 53
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_undo
+  kind: trigger
+  send: 127
+- name: Looper clear
+  value: 52
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_clear
+  kind: trigger
+  send: 127
+- name: Preset down
+  value: 9
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_down
+  kind: trigger
+  send: 12
+- name: Preset up
+  value: 9
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_up
+  kind: trigger
+  send: 13
+- name: Tuner
+  value: 9
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: Tuner
+  role: tuner
+  kind: trigger
+  send: 34
+- name: Home
+  value: 9
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: Home
+  role: view
+  kind: trigger
+  send: 0
+- name: Play/Pause
+  value: 51
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+- name: Previous song
+  value: 49
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 0
+- name: Next song
+  value: 49
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+- name: Previous marker
+  value: 50
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 0
+- name: Next marker
+  value: 50
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+- name: Return to zero
+  value: 47
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+firmware: Stadium firmware 1.5 (the online manual's v1.5), default MIDI channels (global 1, bypass/control
+  2, matrix 3-5), Receive MIDI PC on
+covers:
+- helixstadium
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: 1A
+    label: 1A
+    role: preset_select
+  - pc: 1
+    name: 1B
+    label: 1B
+    role: preset_select
+  - pc: 2
+    name: 1C
+    label: 1C
+    role: preset_select
+  - pc: 3
+    name: 1D
+    label: 1D
+    role: preset_select
+  - pc: 4
+    name: 2A
+    label: 2A
+    role: preset_select
+  - pc: 5
+    name: 2B
+    label: 2B
+    role: preset_select
+  - pc: 6
+    name: 2C
+    label: 2C
+    role: preset_select
+  - pc: 7
+    name: 2D
+    label: 2D
+    role: preset_select
+sources:
+- id: manual
+  kind: official
+  title: 'Helix Stadium owner''s manual v1.5 (online), "MIDI": Global CCs, transport, looper, Matrix Mixer
+    CCs, bank and program change'
+  url: https://manuals.line6.com/en/helix-stadium/v1.5/midi
+- id: settings
+  kind: official
+  title: Helix Stadium owner's manual v1.5, "Global Settings > MIDI"
+  url: https://manuals.line6.com/en/helix-stadium/v1.5/global-settings
+- id: native
+  kind: official
+  title: 'Helix Stadium Native owner''s manual v1.5, "MIDI Control": CC 69 the one reserved CC'
+  url: https://manuals.line6.com/helix-stadium-native/v1.5/midi-control
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

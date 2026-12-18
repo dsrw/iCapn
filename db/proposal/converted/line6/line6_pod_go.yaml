@@ -1,0 +1,323 @@
+# Converted from db/gear/line6_pod_go.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: Line 6
+device_name: POD Go, POD Go Wireless
+device_type: guitar_processor
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'MIDI is over USB only (no MIDI jacks). 128 presets per setlist, 32 banks of four (01A-32D),
+  by program change 0-127: 01A-02D listed; the setlist is CC 32 (0 Factory, 1 User), taken with the next
+  program change. Snapshots 1-4 on CC 69. No block bypass or parameter CCs beyond these: CC 49-56 press
+  FS1-8 as the footswitch mode has them. The tuner CC acts on any value. It listens on channel 1 by default
+  (Global Settings > MIDI/Tempo). What it sends back: a program change when a preset is chosen (MIDI PC
+  Tx), CC 69 when a snapshot is (with Snapshot CC on), its Command Center messages, and MIDI clock (Tx
+  off by default). No published two-way protocol: HX Edit''s USB protocol is Line 6''s own and undocumented.'
+cc:
+- name: Looper reverse
+  value: 65
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: looper_reverse
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Looper half speed
+  value: 66
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: looper_half_speed
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: EXP 1
+  value: 1
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: EXP 1
+  role: expression
+  slot: 1
+  kind: range
+- name: EXP 2
+  value: 2
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: EXP 2
+  role: expression
+  slot: 2
+  kind: range
+- name: Setlist
+  value: 32
+  description: ''
+  type: group
+  min: 0
+  max: 1
+  label: Setlist
+  role: setlist_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Factory
+    label: Factory
+  - value: 1
+    name: User
+    label: User
+- name: Snapshot
+  value: 69
+  description: ''
+  type: group
+  min: 0
+  max: 3
+  label: Snapshot
+  role: scene_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Snapshot 1
+    slot: 1
+  - value: 1
+    name: Snapshot 2
+    slot: 2
+  - value: 2
+    name: Snapshot 3
+    slot: 3
+  - value: 3
+    name: Snapshot 4
+    slot: 4
+- name: Tap tempo
+  value: 64
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: tap_tempo
+  kind: trigger
+  send: 127
+- name: Tuner
+  value: 68
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: Tuner
+  role: tuner
+  kind: trigger
+  send: 127
+- name: Next snapshot
+  value: 69
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: scene_up
+  kind: trigger
+  send: 8
+- name: Previous snapshot
+  value: 69
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: scene_down
+  kind: trigger
+  send: 9
+- name: FS1
+  value: 49
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS1
+  role: footswitch
+  slot: FS1
+  kind: trigger
+  send: 127
+- name: FS2
+  value: 50
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS2
+  role: footswitch
+  slot: FS2
+  kind: trigger
+  send: 127
+- name: FS3
+  value: 51
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS3
+  role: footswitch
+  slot: FS3
+  kind: trigger
+  send: 127
+- name: FS4
+  value: 52
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS4
+  role: footswitch
+  slot: FS4
+  kind: trigger
+  send: 127
+- name: FS5
+  value: 53
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS5
+  role: footswitch
+  slot: FS5
+  kind: trigger
+  send: 127
+- name: FS6
+  value: 54
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS6
+  role: footswitch
+  slot: FS6
+  kind: trigger
+  send: 127
+- name: FS7
+  value: 55
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS7
+  role: footswitch
+  slot: FS7
+  kind: trigger
+  send: 127
+- name: FS8
+  value: 56
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS8
+  role: footswitch
+  slot: FS8
+  kind: trigger
+  send: 127
+- name: Looper record
+  value: 60
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_record
+  kind: trigger
+  send: 127
+- name: Looper overdub
+  value: 60
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_overdub
+  kind: trigger
+  send: 0
+- name: Looper play
+  value: 61
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_play
+  kind: trigger
+  send: 127
+- name: Looper stop
+  value: 61
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_stop
+  kind: trigger
+  send: 0
+- name: Looper play once
+  value: 62
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_once
+  kind: trigger
+  send: 127
+- name: Looper undo / redo
+  value: 63
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_undo
+  kind: trigger
+  send: 127
+firmware: firmware 2.50
+covers:
+- podgo
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: 01A
+    label: 01A
+    role: preset_select
+  - pc: 1
+    name: 01B
+    label: 01B
+    role: preset_select
+  - pc: 2
+    name: 01C
+    label: 01C
+    role: preset_select
+  - pc: 3
+    name: 01D
+    label: 01D
+    role: preset_select
+  - pc: 4
+    name: 02A
+    label: 02A
+    role: preset_select
+  - pc: 5
+    name: 02B
+    label: 02B
+    role: preset_select
+  - pc: 6
+    name: 02C
+    label: 02C
+    role: preset_select
+  - pc: 7
+    name: 02D
+    label: 02D
+    role: preset_select
+sources:
+- id: manual
+  kind: official
+  title: POD Go 2.50 owner's manual, "Setlist and Preset Recall via MIDI", "Snapshot Recall via MIDI",
+    "MIDI CC"
+  url: https://line6.com/data/6/0a000f7108016a9ad09ab9f54/application/pdf/POD%20Go%202.50%20Owner's%20Manual%20-%20English%20.pdf
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

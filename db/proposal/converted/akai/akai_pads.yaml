@@ -1,0 +1,152 @@
+# Converted from db/gear/akai_pads.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: Akai
+device_name: APC mini mk2 / MPK pads
+device_type: midi_controller
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'Not gear the pedal drives but pads it plays: 16 (A1-A8, B1-B8) on notes 36-51, coloured
+  by the computer (Loopy Pro set to an Akai APC device type, a DAW). PADS.md.'
+cc: []
+notes:
+- name: A1
+  number: 36
+  min: 0
+  max: 127
+  label: A1
+  kind: momentary
+  press: 127
+  release: 0
+- name: A2
+  number: 37
+  min: 0
+  max: 127
+  label: A2
+  kind: momentary
+  press: 127
+  release: 0
+- name: A3
+  number: 38
+  min: 0
+  max: 127
+  label: A3
+  kind: momentary
+  press: 127
+  release: 0
+- name: A4
+  number: 39
+  min: 0
+  max: 127
+  label: A4
+  kind: momentary
+  press: 127
+  release: 0
+- name: A5
+  number: 40
+  min: 0
+  max: 127
+  label: A5
+  kind: momentary
+  press: 127
+  release: 0
+- name: A6
+  number: 41
+  min: 0
+  max: 127
+  label: A6
+  kind: momentary
+  press: 127
+  release: 0
+- name: A7
+  number: 42
+  min: 0
+  max: 127
+  label: A7
+  kind: momentary
+  press: 127
+  release: 0
+- name: A8
+  number: 43
+  min: 0
+  max: 127
+  label: A8
+  kind: momentary
+  press: 127
+  release: 0
+- name: B1
+  number: 44
+  min: 0
+  max: 127
+  label: B1
+  kind: momentary
+  press: 127
+  release: 0
+- name: B2
+  number: 45
+  min: 0
+  max: 127
+  label: B2
+  kind: momentary
+  press: 127
+  release: 0
+- name: B3
+  number: 46
+  min: 0
+  max: 127
+  label: B3
+  kind: momentary
+  press: 127
+  release: 0
+- name: B4
+  number: 47
+  min: 0
+  max: 127
+  label: B4
+  kind: momentary
+  press: 127
+  release: 0
+- name: B5
+  number: 48
+  min: 0
+  max: 127
+  label: B5
+  kind: momentary
+  press: 127
+  release: 0
+- name: B6
+  number: 49
+  min: 0
+  max: 127
+  label: B6
+  kind: momentary
+  press: 127
+  release: 0
+- name: B7
+  number: 50
+  min: 0
+  max: 127
+  label: B7
+  kind: momentary
+  press: 127
+  release: 0
+- name: B8
+  number: 51
+  min: 0
+  max: 127
+  label: B8
+  kind: momentary
+  press: 127
+  release: 0
+firmware: the APC mini mk2 communication protocol v1.0
+channel:
+  default: 10
+sources:
+- id: protocol
+  kind: official
+  title: Akai APC mini mk2 Communication Protocol v1.0
+  url: https://cdn.inmusicbrands.com/akai/attachments/APC%20mini%20mk2%20-%20Communication%20Protocol%20-%20v1.0.pdf
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

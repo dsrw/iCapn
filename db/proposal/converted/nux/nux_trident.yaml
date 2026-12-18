@@ -1,0 +1,72 @@
+# Converted from db/gear/nux_trident.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: NUX
+device_name: Trident (NME-5)
+device_type: guitar_processor
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'Presets by program change, on with PC IN (Global Setting > MIDI; the screen shows it off,
+  and channel 01). The manual names 96 presets, banks 01-32 of A, B and C, but doesn''t say which program
+  change recalls which: 01-A as 0, in order, is inferred (low); 01-A to 03-C listed. It documents no CCs
+  (block switching, the looper and tap have no MIDI map), so there''s nothing else to map. PC OUT sends
+  a program change when a preset is chosen on it (off by default). MIDI is on 1/8" TRS jacks (adaptors
+  in the box).'
+cc: []
+firmware: its English user manual (firmware V1 and later); PC IN on (Global Setting > MIDI)
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: 01-A
+    label: 01-A
+    role: preset_select
+  - pc: 1
+    name: 01-B
+    label: 01-B
+    role: preset_select
+  - pc: 2
+    name: 01-C
+    label: 01-C
+    role: preset_select
+  - pc: 3
+    name: 02-A
+    label: 02-A
+    role: preset_select
+  - pc: 4
+    name: 02-B
+    label: 02-B
+    role: preset_select
+  - pc: 5
+    name: 02-C
+    label: 02-C
+    role: preset_select
+  - pc: 6
+    name: 03-A
+    label: 03-A
+    role: preset_select
+  - pc: 7
+    name: 03-B
+    label: 03-B
+    role: preset_select
+  - pc: 8
+    name: 03-C
+    label: 03-C
+    role: preset_select
+sources:
+- id: manual
+  kind: official
+  title: 'NUX Trident user manual (English), "Rear Panel: 1/8" MIDI IN / OUT Jack" and "Global Setting
+    > 6. MIDI" (channel, PC IN, PC OUT), presets 01-A to 32-C'
+  url: https://nux.cherubtechnology.com/download/Manual/Effects/Integrated_Effects/Trident(NME-5)/NUX_Trident_UserManual_English.pdf
+  note: 'the PDF''s text is drawn as outlines: read from the page images'
+- id: order
+  kind: inferred
+  title: 'program change 0 is 01-A, counting A-C then the next bank: the usual order, not stated in the
+    manual'
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

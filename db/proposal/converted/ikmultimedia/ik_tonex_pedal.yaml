@@ -1,0 +1,373 @@
+# Converted from db/gear/ik_tonex_pedal.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: IK Multimedia
+device_name: TONEX Pedal
+device_type: guitar_processor
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: '150 presets, banks 00-49 of three (00A-49C), by program change: 00A-02C listed. Presets
+  past 42B (the 128th) need bank select CC 0 at 1 before the program change (the manual also writes CC#001
+  there, a typo); it powers up in bank 0. Effects on with 127, off with 0; the TONEX app''s other parameters
+  (each effect type''s own, EQ frequencies, positions, the VIR cab) have CCs too in the manual''s table,
+  left out to fit. Bank up and down are CC 89 / 90. Tuner, tap and preset up / down are "Toggle" CCs:
+  any value acts. Its channel is set in the global MIDI CH (1 here). What it sends back: MIDI clock as
+  master, and MIDI thru / merge; no published two-way protocol (the TONEX app and editor talk to it over
+  USB in IK''s own undocumented protocol, which the community has reverse-engineered for the TONEX ONE:
+  https://github.com/Builty/TonexOneController).'
+cc:
+- name: Preset on
+  value: 12
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: bypass
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Noise gate
+  value: 14
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: noise gate
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Compressor
+  value: 18
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: compressor
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Modulation
+  value: 32
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: modulation
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Delay
+  value: 2
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Delay
+  role: block_toggle
+  slot: delay
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Reverb
+  value: 75
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Reverb
+  role: block_toggle
+  slot: reverb
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Expression
+  value: 11
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: expression
+  kind: range
+- name: Gain
+  value: 102
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Gain
+  role: gain
+  kind: range
+- name: Bass
+  value: 23
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Bass
+  kind: range
+- name: Mid
+  value: 25
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Mid
+  kind: range
+- name: Treble
+  value: 28
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Treble
+  kind: range
+- name: Presence
+  value: 106
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Presence
+  kind: range
+- name: Depth
+  value: 107
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Depth
+  kind: range
+- name: Model volume
+  value: 103
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: volume
+  slot: Model volume
+  kind: range
+- name: Model mix
+  value: 104
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: mix
+  kind: range
+- name: BPM
+  value: 88
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: BPM
+  kind: range
+- name: Gate threshold
+  value: 15
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  kind: range
+- name: Comp threshold
+  value: 19
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  kind: range
+- name: MIDI bank
+  value: 0
+  description: ''
+  type: group
+  min: 0
+  max: 1
+  role: bank_select
+  kind: choice
+  choices:
+  - value: 0
+    name: 00A-42B
+    label: 00A-42B
+  - value: 1
+    name: 42C-49C
+    label: 42C-49C
+- name: Mod type
+  value: 33
+  description: ''
+  type: group
+  min: 0
+  max: 4
+  label: Mod type
+  kind: choice
+  choices:
+  - value: 0
+    name: Chorus
+    label: Chorus
+  - value: 1
+    name: Tremolo
+    label: Tremolo
+  - value: 2
+    name: Phaser
+    label: Phaser
+  - value: 3
+    name: Flanger
+    label: Flanger
+  - value: 4
+    name: Rotary
+    label: Rotary
+- name: Delay type
+  value: 3
+  description: ''
+  type: group
+  min: 0
+  max: 1
+  kind: choice
+  choices:
+  - value: 0
+    name: Digital
+    label: Digital
+  - value: 1
+    name: Tape
+    label: Tape
+- name: Reverb type
+  value: 85
+  description: ''
+  type: group
+  min: 0
+  max: 5
+  kind: choice
+  choices:
+  - value: 0
+    name: Spring 1
+    label: Spring 1
+  - value: 1
+    name: Spring 2
+    label: Spring 2
+  - value: 2
+    name: Spring 3
+    label: Spring 3
+  - value: 3
+    name: Spring 4
+    label: Spring 4
+  - value: 4
+    name: Room
+    label: Room
+  - value: 5
+    name: Plate
+    label: Plate
+- name: Tuner
+  value: 9
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: Tuner
+  role: tuner
+  kind: trigger
+  send: 127
+- name: Tap tempo
+  value: 10
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: tap_tempo
+  kind: trigger
+  send: 127
+- name: Previous preset
+  value: 86
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_down
+  kind: trigger
+  send: 127
+- name: Next preset
+  value: 87
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_up
+  kind: trigger
+  send: 127
+- name: Bank down
+  value: 89
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: bank_down
+  kind: trigger
+  send: 127
+- name: Bank up
+  value: 90
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: Bank up
+  role: bank_up
+  kind: trigger
+  send: 127
+firmware: the TONEX Pedal user manual, document version 1.6.0
+covers:
+- tonex
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: 00A
+    label: 00A
+    role: preset_select
+  - pc: 1
+    name: 00B
+    label: 00B
+    role: preset_select
+  - pc: 2
+    name: 00C
+    label: 00C
+    role: preset_select
+  - pc: 3
+    name: 01A
+    label: 01A
+    role: preset_select
+  - pc: 4
+    name: 01B
+    label: 01B
+    role: preset_select
+  - pc: 5
+    name: 01C
+    label: 01C
+    role: preset_select
+  - pc: 6
+    name: 02A
+    label: 02A
+    role: preset_select
+  - pc: 7
+    name: 02B
+    label: 02B
+    role: preset_select
+  - pc: 8
+    name: 02C
+    label: 02C
+    role: preset_select
+sources:
+- id: manual
+  kind: mirror
+  title: IK Multimedia TONEX Pedal user manual (document version 1.6.0), "MIDI specifications", a retailer's
+    copy
+  url: https://www.bax-shop.nl/downloads/products/9000-0147-0278/tonex_pedal_user_manual_english.pdf
+  confidence: high
+  note: IK's own site answered robots with HTTP 429; the 1.0.4 edition (https://www.adorama.com/col/productManuals/IKMXGPTXIN.pdf)
+    has only the first CCs and different EQ numbers
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py
