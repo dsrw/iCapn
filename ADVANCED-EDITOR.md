@@ -218,6 +218,18 @@ ordinary steps, which can then be seen and edited like any others.
 
   When held isn't offered while holding the switch edits its knobs, and the
   panel says why. A switch with When held steps edits no knobs by default.
+  **Hold to edit knobs** is one list, a row per knob of the gear it acts on:
+  `[x] (colour) Gear - Knob [name]`. It ticks up to 7 (the first three by
+  default); a ticked knob's colour dot opens the palette (and Automatic: the
+  colour its place gets, `knob_rgb`);
+  with a switch for each, a ticked knob's box names its switch (up to the
+  board's label characters, in capitals); empty, it's the knob's name less
+  the words all of them start or end with ("Muff - Tone", "Muff - Level":
+  TONE, LEVE), shown as the box's placeholder. Two knobs that would read the
+  same are a problem. The pedal below shows the switches while it edits; any
+  but the held one moves: dragged onto another, or clicked and then another,
+  the two swap (the rig then places the arrows, `edit_arrows`, and every
+  knob's switch, `switch`), and "Back to the board's places" undoes that.
 - **Modes:** Steps, States, Momentary and **Tap or hold** (2026-12-17; Toggle
   and Momentary were modes of their own before, Momentary writing its press
   steps undone into When let go). Tap or hold is a pattern, not a mode of its own. It writes When pressed: turn on and off; When let go:

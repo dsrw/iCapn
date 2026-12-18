@@ -1,11 +1,14 @@
 // Drag to reorder: the DOM half. main.nim decides when a drag starts and what
 // a drop does; this draws it. A copy of the item follows the pointer, the item
 // itself dims, and a line shows where it will land among the items that share
-// its parent and its data-drag (and data-list, for steps).
+// its parent and its data-drag (and data-list, for steps). Swapping (the knob
+// layout's switches, data-drag="kl", anywhere in their .kl): the one it would
+// swap with is lit instead, and the result is that one's data-id.
 window.icapDrag = (() => {
   let s = null;
 
   function siblings(el) {
+    if (el.dataset.drag === 'kl') return [...el.closest('.kl').querySelectorAll('[data-drag="kl"]')];
     const sel = `:scope > [data-drag="${el.dataset.drag}"]` +
       (el.dataset.list ? `[data-list="${el.dataset.list}"]` : '');
     return [...el.parentNode.querySelectorAll(sel)];
@@ -30,7 +33,7 @@ window.icapDrag = (() => {
     s = {
       el, ghost, line, from: all.indexOf(el), to: all.indexOf(el),
       others: all.filter((e) => e !== el), dx: x - r.left, dy: y - r.top,
-      vertical: el.dataset.drag === 'step',
+      vertical: el.dataset.drag === 'step', swap: el.dataset.drag === 'kl', over: null,
     };
     return move(x, y);
   }
@@ -41,6 +44,19 @@ window.icapDrag = (() => {
     if (!s) return -1;
     s.ghost.style.left = `${x - s.dx}px`;
     s.ghost.style.top = `${y - s.dy}px`;
+    if (s.swap) {
+      const over = s.others.find((e) => {
+        const r = e.getBoundingClientRect();
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      }) || null;
+      if (over !== s.over) {
+        if (s.over) s.over.classList.remove('drop-to');
+        if (over) over.classList.add('drop-to');
+        s.over = over;
+      }
+      s.to = over ? Number(over.dataset.id) : -1;
+      return s.to;
+    }
     const rs = s.others.map((e) => e.getBoundingClientRect());
     let to = 0;
     for (const r of rs) {
@@ -70,6 +86,7 @@ window.icapDrag = (() => {
     const to = s.to;
     s.ghost.remove();
     s.line.remove();
+    if (s.over) s.over.classList.remove('drop-to');
     s.el.classList.remove('drag-from');
     document.documentElement.classList.remove('dragging');
     s = null;

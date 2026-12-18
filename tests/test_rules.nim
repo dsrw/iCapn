@@ -1482,6 +1482,43 @@ suite "editing knobs from the footswitches":
     except LowerError as e:
       check "up to 7" in e.msg
 
+  test "the rig can place the arrows and the knobs' switches; the board's places fill the rest":
+    check arranged(STD10, 2, 3, (-1, -1), @[-1, -1, -1]) == knob_layout(STD10, 2, 3)   # nothing given
+    check arranged(STD10, 2, 3, (0, 1), @[9, 8, 7]) == KnobLayout(down: 0, up: 1, knobs: @[9, 8, 7])
+    check arranged(STD10, 2, 3, (-1, -1), @[9, -1, -1]) == KnobLayout(down: 8, up: 0, knobs: @[9, 6, 7])  # 9 taken: up the first free
+    check arranged(STD10, 2, 2, (2, 3), @[-1, -1]) == KnobLayout(down: 8, up: 3, knobs: @[6, 7])  # the held switch isn't a place
+    check arranged(STD10, 2, 2, (30, 9), @[-1, -1]).up == 9 and arranged(STD10, 2, 2, (30, 9), @[-1, -1]).down == 8  # not on the board
+    check arranged(@[@[0, 1, 2]], 0, 2, (1, 2), @[-1, -1]) == KnobLayout(down: 1, up: 2)   # no room for both knobs: none
+    var d = knobs_doc()
+    d["controls"][1]["edit_arrows"] = %*[1, 2]
+    d["controls"][1]["edit_knobs"][0]["switch"] = %10
+    var pl = Player.init(load(split(d, nil).program), switches = 10, pedals = 2, rows = STD10)
+    pl.switch_edge(2, true, 0)
+    pl.tick(int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10)
+    check pl.knob_editing and pl.layout.down == 0 and pl.layout.up == 1 and pl.layout.knobs[0] == 9
+    check pl.edit_role(9) == (KR_KNOB, 0) and pl.edit_role(0) == (KR_DOWN, -1)
+    d["controls"][1]["edit_arrows"] = %*[1]
+    expect LowerError: discard split(d, nil)
+
+  test "a knob's switch: its name less the words they all share, or its own; its colour, or its own":
+    var d = knobs_doc()
+    d["gear"]["dly"]["knobs"][0]["name"] = %"Muff - Tone"
+    d["gear"]["dly"]["knobs"][1]["name"] = %"Muff - Level"
+    d["gear"]["dly"]["knobs"][2]["name"] = %"Muff - Gain"
+    d["controls"][1]["edit_knobs"][2]["label"] = %"DIRT"
+    d["controls"][1]["edit_knobs"][1]["colour"] = %1            # a colour of its own (palette 1)
+    var pl = Player.init(load(split(d, nil).program), switches = 10, pedals = 2, rows = STD10)
+    pl.switch_edge(2, true, 0)
+    pl.tick(int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10)
+    check pl.knob_editing
+    check [pl.rt.edit_info(0).short, pl.rt.edit_info(1).short, pl.rt.edit_info(2).short] == ["Tone", "Level", "DIRT"]
+    check pl.rt.edit_info(0).name == "Muff - Tone" and pl.rt.edit_info(2).name == "Muff - Gain"  # the panel's: whole
+    check pl.knob_colour(1) == 0xFF2B2B and pl.knob_colour(0) == knob_rgb(0) and pl.knob_colour(2) == knob_rgb(2)
+    check pl.edit_rgb(pl.layout.knobs[1], 0) == 0xFF2B2B
+    check knob_shorts(@["Level - TS", "Level - Muff"]) == @["TS", "Muff"]
+    check knob_shorts(@["Mix", "Time"]) == @["Mix", "Time"] and knob_shorts(@["Muff Tone"]) == @["Muff Tone"]
+    check knob_shorts(@["Delay Mix", "Delay"]) == @["Delay Mix", "Delay"]   # each keeps a word
+
   test "each knob's switch has its knob's colour: the selected one full, the others dim":
     for k in 0 ..< KNOB_RGBS.len: check knob_rgb(k) == KNOB_RGBS[k]     # in order from the first knob
     check knob_rgb(KNOB_RGBS.len) == KNOB_RGBS[0] and knob_rgb(KNOB_RGBS.len + 2) == KNOB_RGBS[2] # then cycled
@@ -1637,6 +1674,7 @@ suite "editing knobs from the footswitches":
     let own = pl.edit_rgb(2, on)
     check own != 0 and pl.edit_rgb(2, on + EDIT_BLINK_MS) == 0
     check max([(own shr 16) and 0xFF, (own shr 8) and 0xFF, own and 0xFF]) == 255   # its hue, full
+    check own == pl.held_rgb and own == 0xFF2B2B             # its colour lit (colour 1), though the delay's off
     check pl.edit_rgb(5, on) == knob_rgb(0) and pl.edit_rgb(6, on) == knob_rgb(1)  # (the test before)
     check pl.edit_rgb(0, on) == 0 and pl.edit_rgb(4, on) == 0
 

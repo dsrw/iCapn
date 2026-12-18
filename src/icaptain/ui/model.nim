@@ -132,9 +132,11 @@ type
     roles*: seq[int]     ## per switch: 0 nothing, 1 the held switch, 2 down, 3 up, 4 + k knob k
     sel*: int            ## the selected knob
     value*, lo*, hi*: int
+    held_rgb*: int       ## the held switch's colour (its LED's), 0xRRGGBB
     gear*: string        ## the selected knob's gear ("" if unknown) and name
     name*: string
-    names*: seq[string]  ## every knob's name, for the knob switches' labels
+    names*: seq[string]  ## every knob's short name, for the knob switches' labels
+    rgbs*: seq[int]      ## ...and colour, 0xRRGGBB
 
   Ui* = object
     stack*: seq[NavEntry]

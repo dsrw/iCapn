@@ -129,6 +129,8 @@
       "properties": {
         "id": { "type": "string" },
         "label": { "type": "string" },
+        "short": { "type": "string", "description": "its switch's label while editing knobs (else the label)" },
+        "switch": { "type": "integer", "minimum": 0, "description": "the footswitch that picks it while editing knobs (0: the board's)" },
         "midi": { "$ref": "#/$defs/midi" },
         "min": { "type": "integer", "default": 0 },
         "max": { "type": "integer", "default": 127 },
@@ -188,6 +190,8 @@
         "id": { "type": "string" },
         "kind": { "const": "switch" },
         "index": { "type": "integer", "minimum": 1 },
+        "edit_arrows": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2,
+                         "description": "the footswitches that step a knob down and up while it edits its params (else the board's)" },
         "mode": { "enum": ["momentary", "latch", "custom"], "default": "custom" },
         "on": {
           "type": "object",

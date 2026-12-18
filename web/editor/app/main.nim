@@ -15,7 +15,7 @@ import std/[json, strutils, tables, sequtils, math]
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check, connect]
 from ../../../src/icaptain/rules/document import standard_switch
-from ../../../src/icaptain/rules/knob_edit import KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
+from ../../../src/icaptain/rules/knob_edit import KnobLayout, KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
 from ../../../src/icaptain/models/palette import FULL_LEVEL, rgb_color, to_hex
 from ../../../src/icaptain/rig import blob_fingerprint
 from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLINK_FIRST, pad_colour, pad_index,
@@ -2981,6 +2981,8 @@ var
   drag: tuple[armed, on, touch, ready: bool, el: Element, kind, id: string, at: StepList,
               k: int, x0, y0: float, timer: int]
   drag_swallow = false        ## the click that ends a drag isn't a click
+  kl_pick = (-1, -1)          ## the knob layout's switch picked to swap (the slot's index, the switch)
+  kl_swap: proc (a, b: int)   ## swaps two of the knob layout's switches (the slot it shows)
 
 proc drag_reset() =
   if drag.timer >= 0: clear_timeout(drag.timer)
@@ -3044,6 +3046,11 @@ proc drag_drop() =
   of "step":
     let k = drag.k
     if to != k: edit_steps(drag.at, proc (d, xs: JsonNode) = xs.move_item(k, to))
+  of "kl":                       # the knob layout's switches: swapped
+    let src = parse_int(id)
+    if to >= 0 and to != src and kl_swap != nil:
+      kl_pick = (-1, -1)
+      kl_swap(src, to)
   else: discard
 
 proc drag_up(ev: Event) =
@@ -3594,36 +3601,104 @@ proc by_light_editor(s: Slot, i: int, c: JsonNode): VNode =
         proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = d.set_light_by(c, gid, v)))
     for o in doc.gear(gid).list_part(pid).options: by_row(s, i, o, l{"colours"}{o{"id"}.get_str})
 
-proc edit_knob_box(s: Slot, gid, kid, words: string, on, full: bool): VNode =
-  build_html(label(class = "field")):
-    input(`type` = "checkbox", checked = on, disabled = not on and full):
-      proc onchange(ev: Event, v: VNode) =
-        let want_it = ev.checked_of
-        edit_ctl(s, proc (d, c: JsonNode) =
-          var xs = new_j_array()
-          for e in d.edit_knobs(c):
-            if not (e{"gear"}.get_str == gid and e{"part"}.get_str == kid): xs.add e
-          if want_it: xs.add %*{"gear": gid, "part": kid}
-          c["edit_knobs"] = xs)
-    text words
+proc rgb_hex(rgb: int): string = "#" & rgb_color(rgb).to_hex
 
-proc knob_cell(sw, k: int, name: string): VNode =
+proc flip(s: var seq[string], key: string) =
+  let k = s.find(key)
+  if k >= 0: s.delete k else: s.add key
+
+proc edit_knob_row(s: Slot, gid, kid, words: string, on, full: bool, named: bool,
+                   own, auto: string, colour, rgb: int): VNode =
+  ## A knob holding the switch can edit: ticked, it does; its colour then (its own palette
+  ## `colour`, else its place's; `rgb` as shown), and while each knob gets a switch, the
+  ## name its switch shows (`own`; empty: `auto`, the box's placeholder).
+  let key = "kcol:" & $s.index & "/" & gid & "/" & kid
+  proc set_entry(f: proc (x: JsonNode)) =
+    edit_ctl(s, proc (d, c: JsonNode) =
+      var xs = d.edit_knobs(c).copy
+      for x in xs:
+        if x{"gear"}.get_str == gid and x{"part"}.get_str == kid: f(x)
+      c["edit_knobs"] = xs)
+  build_html(tdiv):
+    tdiv(class = "krow"):
+      label(class = "field"):
+        input(`type` = "checkbox", checked = on, disabled = not on and full):
+          proc onchange(ev: Event, v: VNode) =
+            let want_it = ev.checked_of
+            edit_ctl(s, proc (d, c: JsonNode) =
+              var xs = new_j_array()
+              for e in d.edit_knobs(c):
+                if not (e{"gear"}.get_str == gid and e{"part"}.get_str == kid): xs.add e
+              if want_it: xs.add %*{"gear": gid, "part": kid}
+              c["edit_knobs"] = xs)
+      if on:
+        let dot = build_html(button(class = "pswatch", title = "Its colour while editing",
+                                    `aria-label` = words & ": its colour")):
+          proc onclick(ev: Event, v: VNode) = open_rows.flip(key)
+        discard dot.styled("background:" & rgb_hex(rgb))
+        dot
+      span(class = "grow"): text words
+      if on and named:
+        text_in(own, words & ": its switch's name", proc (v: string) =
+          set_entry(proc (x: JsonNode) =
+            if v == "": x.drop "label" else: x["label"] = %v.to_upper_ascii),
+          "in short", auto, label_chars())
+    if on and key in open_rows:
+      tdiv(class = "kcolour"):
+        swatches(colour, FULL_LEVEL, "Colour ", proc (n: int) =
+          set_entry(proc (x: JsonNode) = x["colour"] = %n))
+        button(class = "btn small" & (if colour <= 0: " on" else: "")):
+          text "Automatic"
+          proc onclick(ev: Event, v: VNode) = set_entry(proc (x: JsonNode) = x.drop "colour")
+
+proc knob_cell(sw, k: int, name, full: string, rgb: int): VNode =
   ## A knob's switch in the layout, in its knob's colour as the pedal shows it.
-  let rgb = knob_rgb(k)
   let hex = "#" & rgb_color(rgb).to_hex
   let ink = if ((rgb shr 16) and 0xFF) * 3 + ((rgb shr 8) and 0xFF) * 6 + (rgb and 0xFF) < 1300: "#fff" else: "#000"
-  result = build_html(span(class = "klsw knob", title = "Footswitch " & $(sw + 1) & ": " & name)):
+  result = build_html(span(class = "klsw knob", title = "Footswitch " & $(sw + 1) & ": " & full)):
     text knob_label(name, label_chars())
   discard result.styled("background:" & hex & ";border-color:" & hex & ";color:" & ink)
 
+proc doc_knob_layout(s: Slot, c: JsonNode): KnobLayout =
+  ## Where the arrows and knob switches are while this switch edits its knobs: the rig's
+  ## places, else the board's.
+  let (arrows, places) = doc.edit_places(c)
+  knob_layout_for(s.index, doc.edit_knobs(c).len, arrows, places)
+
+proc swap_knob_places(s: Slot, a, b: int) =
+  ## Swaps what switches `a` and `b` (0-based) do while `s` edits its knobs; the rig then
+  ## places all of them (the arrows and every knob's switch).
+  edit_ctl(s, proc (d, c: JsonNode) =
+    let (arrows, places) = d.edit_places(c)
+    let lay = knob_layout_for(s.index, d.edit_knobs(c).len, arrows, places)
+    if lay.down < 0: return
+    proc moved(x: int): int = (if x == a: b elif x == b: a else: x)
+    c["edit_arrows"] = %*[moved(lay.down) + 1, moved(lay.up) + 1]
+    var xs = d.edit_knobs(c).copy
+    for k, e in xs.get_elems:
+      if k < lay.knobs.len: e["switch"] = %(moved(lay.knobs[k]) + 1) else: e.drop "switch"
+    c["edit_knobs"] = xs)
+
 proc knob_layout_view(s: Slot, c: JsonNode): VNode =
   ## The pedal's switches while this one edits its knobs: the arrows, a
-  ## switch per knob (with the name it shows), and itself.
-  let names = doc.edit_knob_names(c)
-  let lay = knob_layout_for(s.index, names.len)
+  ## switch per knob (with the name it shows), and itself. Any but itself
+  ## moves: pressed and let go on another, or clicked and then another, the two swap.
+  let names = doc.edit_knob_shorts(c)
+  let full = doc.edit_knob_names(c)
+  let rgbs = doc.edit_knob_rgbs(c)
+  let lay = doc_knob_layout(s, c)
   let held = s.index - 1
+  let idx = s.index
+  kl_swap = proc (a, b: int) = swap_knob_places(s, a, b)
+  proc movable(n: VNode, sw: int): VNode =
+    n.set_attr("data-kl", $sw)
+    n.set_attr("data-drag", "kl")
+    n.set_attr("data-id", $sw)
+    if kl_pick == (idx, sw): n.class = cstring($n.class & " picked")
+    n
+  let custom = c{"edit_arrows"} != nil or doc.edit_knobs(c).get_elems.any_it(it{"switch"} != nil)
   build_html(tdiv):
-    tdiv(class = "kl"):
+    tdiv(class = "kl" & (if lay.down >= 0: " moves" else: "")):
       for row in board_rows():
         tdiv(class = "klrow"):
           for sw in row:
@@ -3633,24 +3708,37 @@ proc knob_layout_view(s: Slot, c: JsonNode): VNode =
               span(class = "klsw held", title = "Footswitch " & $(sw + 1) & ": tap to finish"):
                 text(if label_text(c) != "": label_text(c) else: $(sw + 1))
             of KR_DOWN:
-              span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": turns it down"):
-                verbatim(TURN_DOWN_ICON)
+              movable(build_html(span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": turns it down")) do:
+                verbatim(TURN_DOWN_ICON), sw)
             of KR_UP:
-              span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": turns it up"):
-                verbatim(TURN_UP_ICON)
+              movable(build_html(span(class = "klsw arrow", title = "Footswitch " & $(sw + 1) & ": turns it up")) do:
+                verbatim(TURN_UP_ICON), sw)
             of KR_KNOB:
-              knob_cell(sw, k, names[k])
+              movable(knob_cell(sw, k, names[k], full[k], rgbs[k]), sw)
             else:
-              span(class = "klsw")
+              movable(build_html(span(class = "klsw", title = "Footswitch " & $(sw + 1))), sw)
     if lay.down < 0:
       hint("Hold it for two seconds, then turn the encoder; push it for the next knob. This board has no two switches free at the end of a row for arrows.")
     else:
       hint("Hold it for two seconds: ↺ ↻ turn the value down and up (hold one to go faster)" &
            (if lay.knobs.len > 0: ", the switches with knob names pick the knob" elif names.len > 1: "; push the encoder for the next knob (no room for a switch each)" else: "") &
            ". Tap it again to finish; a minute without a press finishes too. The encoder works as well.")
+      tdiv(class = "hint"):
+        text "Drag one onto another to swap them, or click one and then the other."
+        if custom:
+          text " "
+          a:
+            text "Back to the board's places"
+            proc onclick(ev: Event, v: VNode) =
+              kl_pick = (-1, -1)
+              edit_ctl(s, proc (d, c: JsonNode) =
+                c.drop "edit_arrows"
+                if c{"edit_knobs"} != nil:
+                  for e in c["edit_knobs"]: e.drop "switch")
 
 proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
-  ## Which knobs holding the switch edits: up to `EDIT_KNOBS_MAX`, of the gear it acts on.
+  ## Which knobs holding the switch edits: up to `EDIT_KNOBS_MAX`, of the gear it acts on,
+  ## each with its switch's name when each gets a switch.
   var options: seq[(string, string, string)]      # gear, knob, words
   var gear = 0
   for (t, id) in c.control_targets:
@@ -3661,17 +3749,30 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
     for k in g.knobs:
       if not g.is_number(k): options.add (id, k.part_id, doc.ref_text(id, k.part_id))
   let now = doc.edit_knobs(c)
-  proc chosen(g, k: string): bool =
-    for e in now:
-      if e{"gear"}.get_str == g and e{"part"}.get_str == k: return true
+  let auto = doc.auto_knob_shorts(c)
+  let rgbs = doc.edit_knob_rgbs(c)
+  let named = now.len >= 2 and doc_knob_layout(s, c).knobs.len > 0
+  proc at(g, k: string): int =
+    for i, e in now.get_elems:
+      if e{"gear"}.get_str == g and e{"part"}.get_str == k: return i
+    -1
   build_html(tdiv):
     if options.len == 0:
       hint(if gear == 0: "Holding it edits knobs of the gear its steps act on, and they act on no gear yet."
            elif gear == 1: "The gear it acts on has no knobs."
            else: "None of the gear it acts on has knobs.")
     else:
-      tdiv(class = "adds"):
-        for (g, k, words) in options: edit_knob_box(s, g, k, words, chosen(g, k), now.len >= EDIT_KNOBS_MAX)
+      tdiv(class = "knames"):
+        for (g, k, words) in options:
+          let i = at(g, k)
+          edit_knob_row(s, g, k, words, i >= 0, now.len >= EDIT_KNOBS_MAX, named,
+                        (if i >= 0: now[i]{"label"}.get_str else: ""),
+                        (if i >= 0: knob_label(auto[i], label_chars()) else: ""),
+                        (if i >= 0: now[i]{"colour"}.get_int(0) else: 0),
+                        (if i >= 0: rgbs[i] else: 0))
+      if named:
+        hint("The boxes: what each knob's switch shows, up to " & $label_chars() &
+             " characters; empty, the knob's name less the words they all share.")
       if now.len > 0: knob_layout_view(s, c)
 
 proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
@@ -3750,10 +3851,6 @@ proc event_block(s: Slot, i: int, c: JsonNode, ev: string): VNode =
     if ev.starts_with("held:") and c{"on"}{"held"}{parse_int(ev[5 .. ^1])}{"ms"} == nil:
       hint("The rig's hold time (Settings).")
     steps_editor(StepList(s: s, evn: ev), "sw" & $i)
-
-proc flip(s: var seq[string], key: string) =
-  let k = s.find(key)
-  if k >= 0: s.delete k else: s.add key
 
 proc part_steps_block(root, title: string): VNode =
   ## A part's own steps: what giving it this value does, wherever that's
@@ -5346,6 +5443,20 @@ proc start() =
        not ev.inside("#left .bar, .menu") and not ev.in_field:
       panel_open = false
       redraw())
+  # The knob layout preview: a click picks a switch, and a click on another swaps them
+  # (dragging one onto another swaps too: `drag_drop`).
+  listen("click", proc (ev: Event) =
+    let k = ev.closest_data("[data-kl]", "kl")
+    if drag_swallow or k == "" or sel.t != "switch" or kl_swap == nil: return
+    let idx = parse_int(sel.id)
+    let a = parse_int($k)
+    if kl_pick == (idx, a): kl_pick = (-1, -1)
+    elif kl_pick[0] == idx and kl_pick[1] >= 0:
+      let p = kl_pick[1]
+      kl_pick = (-1, -1)
+      kl_swap(p, a)
+    else: kl_pick = (idx, a)
+    redraw())
   listen("pointerup", proc (ev: Event) =
     for i in 1 .. SWITCHES:
       if sw_down[i - 1]: press(i, false)

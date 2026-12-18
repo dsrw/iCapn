@@ -12,9 +12,10 @@
 ## sends MIDI by itself; it only rewrites the tree.
 
 import std/[json, tables, sets, sequtils]
+from std/strutils import strip
 import ../models/palette
 import ./[parts, loops]
-from ./knob_edit import EDIT_KNOBS_MAX
+from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
 from ../models/config import default_palette
 
 export parts
@@ -746,15 +747,35 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     if c["edit_knobs"].len > EDIT_KNOBS_MAX:
       fail(id & "/edit_knobs: " & $c["edit_knobs"].len & " knobs; a switch edits up to " & $EDIT_KNOBS_MAX)
     var ps = new_jarray()
+    var names: seq[string]
     for e in c["edit_knobs"]:
+      let (_, _, kn) = l.part_of(e, "gear", KNOBS, id & "/edit_knobs")
+      names.add kn{"name"}.get_str(kn["id"].get_str)
+    let shorts = knob_shorts(names)
+    for k, e in c["edit_knobs"].elems:
       let (gid, g, kn) = l.part_of(e, "gear", KNOBS, id & "/edit_knobs")
       if g.is_number(kn): fail(id & "/edit_knobs: '" & gid & "." & kn.part_id & "' has no CC; editing knobs sends them")
       let (lo, hi) = (kn.knob_lo, kn.knob_hi)
-      ps.add %*{"id": kn["id"], "label": kn{"name"}.get_str(kn["id"].get_str),
+      let own = e{"label"}.get_str.strip
+      let place = e{"switch"}.get_int(0)
+      if e{"switch"} != nil and (place < 1 or place > 16):
+        fail(id & "/edit_knobs: switch " & $e["switch"] & " isn't a footswitch")
+      if e{"colour"} != nil and e["colour"].get_int(0) < 1:
+        fail(id & "/edit_knobs: colour " & $e["colour"] & " isn't one of the palette's")
+      ps.add %*{"id": kn["id"], "label": names[k], "short": (if own != "": own else: shorts[k]), "switch": place,
                 "midi": routed(g, %*{"type": "cc", "channel": kn{"channel"}.get_int(g{"channel"}.get_int(1)),
                                      "cc": kn["cc"].get_int}),
                 "min": lo, "max": hi, "default": kn{"start"}.get_int(middle(lo, hi))}
+    for k, e in c["edit_knobs"].elems:      # a colour of its own: the palette's, as RGB
+      if e{"colour"} != nil:
+        let h = l.palette.hue(e["colour"].get_int)
+        ps[k]["rgb"] = %((int(h.r) shl 16) or (int(h.g) shl 8) or int(h.b))
     result["params"] = ps
+    let arrows = c{"edit_arrows"}
+    if arrows != nil:
+      if arrows.get_elems.len != 2 or arrows.get_elems.any_it(it.get_int(0) < 1 or it.get_int(0) > 16):
+        fail(id & "/edit_arrows: two footswitches (down, up)")
+      result["edit_arrows"] = arrows.copy
   l.sweep = false
   l.ctl = ""
 

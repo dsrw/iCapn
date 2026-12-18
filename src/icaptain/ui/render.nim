@@ -655,9 +655,10 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
     case r
     of 1:
       let lab = if eng.runs_rules(i): eng.sw[i].label else: eng.config.switches[i].label
-      c.box.bg(if lit: INK_C else: HEADER_GREY)
+      let own = screen_of(rgb_color(ke.held_rgb), 100)   # its LED's colour
+      c.box.bg(if lit: own else: HEADER_GREY)
       c.label.text(if lit: cell_label(lab, i, eng) else: "")
-      c.label.text_color(Color(r: 0, g: 0, b: 0))
+      c.label.text_color(if own.dark_ink: WHITE_C else: Color(r: 0, g: 0, b: 0))
     of 2, 3:
       c.box.bg(ACCENT_C)
       c.label.text("")                    # turning down ↺, up ↻
@@ -669,7 +670,8 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
       let w = int(cell_width(v.n_sw, i)) - 6
       c.label.text(fit_name(name, w, proc (s: string): int = text_width(s, 14)))
       # Its knob's colour, as its LED: full when selected, dim otherwise.
-      let fill = screen_of(rgb_color(knob_rgb(k)), knob_screen_level(k, ke.sel))
+      let rgb = if k < ke.rgbs.len: ke.rgbs[k] else: knob_rgb(k)
+      let fill = screen_of(rgb_color(rgb), knob_screen_level(k, ke.sel))
       c.box.bg(fill)
       c.label.text_color(if fill.dark_ink: WHITE_C else: Color(r: 0, g: 0, b: 0))
     else:
@@ -693,7 +695,8 @@ proc update_edit_panel(v: var MainView, ui: Ui) =
   let span = max(1, ke.hi - ke.lo)
   let w = ((W - 40) * (clamp(ke.value, ke.lo, ke.hi) - ke.lo)) div span
   v.edit_fill.size(int16(w), 10)
-  v.edit_fill.bg(screen_of(rgb_color(knob_rgb(ke.sel)), 100))   # the selected knob's colour
+  let rgb = if ke.sel >= 0 and ke.sel < ke.rgbs.len: ke.rgbs[ke.sel] else: knob_rgb(ke.sel)
+  v.edit_fill.bg(screen_of(rgb_color(rgb), 100))   # the selected knob's colour
 
 proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system

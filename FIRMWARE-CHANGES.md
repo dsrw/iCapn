@@ -1021,3 +1021,35 @@ toe (11) and the boot message (31).
    - The status core0 gives core1 holds 7 knob names (was 3): both cores are
      the same build, so no format changes; the mirror's event carries the
      knob's number in 7 bits, as before.
+
+63. **Knob names on their switches.** Done.
+   - While a switch edits its knobs, each knob's switch says the name the
+     rig gives it there (`edit_knobs` entry's `label`), else the knob's name
+     less the words all of that switch's knobs start or end with ("Muff -
+     Tone", "Muff - Level", "Muff - Gain": TONE, LEVE, GAIN; "Level - TS",
+     "Level - Muff": TS, MUFF). The panel above the bar says the whole name.
+   - The program: a param has a short name (`PARAM_WORDS` 8, FORMAT_VERSION
+     14); the lowered tree's param `short`. The status core0 gives core1
+     carries the short names and the selected knob's whole name.
+   - The editor: a box per knob under Hold to edit knobs, the automatic name
+     its placeholder.
+
+64. **Knob editing: the rig places the switches; the held one's colour.** Done.
+   - A rig can say which footswitches are the arrows (a switch's
+     `edit_arrows`) and which picks each knob (an `edit_knobs` entry's
+     `switch`). What it doesn't say, or names a switch the board hasn't or
+     the held one, the board's places fill (`knob_edit.arranged`); knobs that
+     don't all get a switch get none, as before. The program: a param's
+     switch and a control's arrows (`PARAM_WORDS` 9, `CONTROL_WORDS` 15;
+     still FORMAT_VERSION 14, unreleased).
+   - A knob's colour of its own (an `edit_knobs` entry's `colour`, a palette
+     number; the program has it as RGB, `PARAM_WORDS` 11), else its place's
+     (`knob_rgb`); the status carries each knob's to core1 (`edit_rgbs`).
+   - The editor: one list, `[x] (colour) Gear - Knob [name]`; in the pedal
+     under it, drag one switch onto another (a copy follows the pointer, the
+     one it lands on lit, as gear and groups do) or click one, then the
+     other, to swap them; the held one stays.
+   - The held switch blinks in its colour lit (`lit_look`), else the one it
+     shows, at full brightness, white with neither: its LED as before (which
+     took the colour it showed, so a switch that was off blinked its unlit
+     colour's hue) and now its cell on the screen too (white before).

@@ -8,7 +8,7 @@ import ../../../src/icaptain/[config_json, boards, rig]
 import ../../../src/icaptain/models/config
 import ./model
 from ../../../src/icaptain/models/board import switch_rows
-from ../../../src/icaptain/rules/knob_edit import KnobLayout, knob_layout
+from ../../../src/icaptain/rules/knob_edit import KnobLayout, knob_layout, arranged
 import ../../../src/icaptain/ui/learn
 from ../../../src/icaptain/models/midi import to_bytes
 from ../../../src/icaptain/models/controls import MidiOutput
@@ -83,10 +83,10 @@ proc board_rows*(): seq[seq[int]] =
   ## The board's switches by row (0-based), the furthest row first.
   DEFAULT_BOARD.switch_rows
 
-proc knob_layout_for*(sw, knobs: int): KnobLayout =
+proc knob_layout_for*(sw, knobs: int, arrows = (-1, -1), places: seq[int] = @[]): KnobLayout =
   ## Which switches step and pick knobs while switch `sw` (1-based) edits
-  ## `knobs` knobs (`rules/knob_edit`).
-  knob_layout(board_rows(), sw - 1, knobs)
+  ## `knobs` knobs (`rules/knob_edit`), with the places the rig gives (0-based).
+  arranged(board_rows(), sw - 1, knobs, arrows, places)
 
 proc has_screen*(): bool =
   ## The board has a screen (a home-built pedal may have only LEDs).

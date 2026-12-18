@@ -426,3 +426,12 @@ h4.sech .btn.link{margin-left:auto;margin-right:4px;font-weight:500}
 .chip.open .all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px 14px;width:100%;align-items:center}
 .chip.open .tg,.chip.open .knp{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.open .lcd{justify-self:start}
+.knames{display:flex;flex-direction:column;gap:2px}
+.krow{display:flex;align-items:center;gap:8px;min-height:32px}
+.krow>.field{margin:0}
+.kl.moves .klsw[data-kl]{cursor:grab;user-select:none;-webkit-user-select:none}
+.klsw.picked{outline:2px solid var(--accent);outline-offset:2px}
+.klsw.drop-to{outline:2px solid var(--accent);outline-offset:2px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.klsw.drag-ghost{transform:none}
+.krow .pswatch{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;flex:none}
+.kcolour{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px 26px}

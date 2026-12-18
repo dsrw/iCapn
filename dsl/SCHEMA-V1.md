@@ -412,10 +412,18 @@ has the names (the pedal says "Reverb on").
   `release`, momentary) instead; that sets the pedal's exp mode to toggle or
   momentary.
 - **`edit_knobs`** on a switch: `[{"gear": "delay", "part": "mix"}, ...]`, up
-  to 3 (gear's knobs, not the Pedal's numbers): holding the switch edits those knobs (v0.2 `params`). Two switches
-  then step the selected knob down and up, and with two or three knobs one
-  switch each picks one; tapping the held switch, or 10 s without input,
-  finishes. Which switches is the board's (FIRMWARE-CHANGES 32,
+  to 7 (gear's knobs, not the Pedal's numbers): holding the switch edits those knobs (v0.2 `params`). Two switches
+  then step the selected knob down and up, and with two or more knobs one
+  switch each picks one; tapping the held switch, or a minute without input,
+  finishes. An entry's `label` is what its knob's switch says meanwhile
+  (`{"gear": "muff", "part": "level", "label": "LVL"}`); without one it's
+  the knob's name less the words every one of the switch's knobs starts or
+  ends with (`knob_shorts`); the screen's panel says the knob's whole name.
+  An entry's `switch` (1-based) is the footswitch that picks it, and the
+  switch's `edit_arrows` (`[down, up]`, 1-based) the arrows'; what isn't
+  given, or isn't on the board, the board's places fill (`arranged`). An
+  entry's `colour` (a palette number) is its switch's colour meanwhile,
+  else the one its place gets (`knob_rgb`: orange, teal, magenta, ...). Which switches is the board's (FIRMWARE-CHANGES 32,
   `rules/knob_edit.nim`); the encoder edits too (a turn steps, a click picks
   the next knob), and alone on a board without two free switches at a row's
   end.

@@ -31,10 +31,16 @@
 ##                                  first param, param count,
 ##                                  the controls that depend on it (2 words,
 ##                                  bit per control), the standard switches
-##                                  it reaches (bit per switch)
+##                                  it reaches (bit per switch), its arrows'
+##                                  switches while editing knobs (down + 1 |
+##                                  (up + 1) shl 8; 0: the board's)
 ##   inbound     INBOUND_WORDS each: event, channel (0 = any), number (-1 = any), code offset,
 ##                                  owning control (-1: global)
-##   params      PARAM_WORDS each:   channel (a `channel_word`), cc, min, max, default, step, label
+##   params      PARAM_WORDS each:   channel (a `channel_word`), cc, min, max, default, step, label,
+##                                  short (its switch's label while editing knobs),
+##                                  its switch while editing knobs (+ 1; 0: the board's),
+##                                  its colour then (2 words: 0x100 or red, green shl 8 or
+##                                  blue; 0, 0: its place's, `knob_rgb`)
 ##   lists       the arrays the offsets above point at
 ##   status      what the pedal's status says (`H_STATUS_OFF`; 0: none):
 ##                 page state (-1: none), page count n, n page names (string
@@ -57,7 +63,8 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 13          ## 13: a colour below -1 is a pad's, `pad.pad_code` (PADS.md), drawn
+  FORMAT_VERSION* = 14          ## 14: a param's short name, switch and colour, a control's arrows (editing knobs)
+                                ## 13: a colour below -1 is a pad's, `pad.pad_code` (PADS.md), drawn
                                 ## in time by the pedal
                                 ## 12: a list's "chosen" steps, stored once (the state's chosen
                                 ## table, OP_CHOOSE, OP_CHOOSE_STEP); nested steps capped (MAX_NESTING)
@@ -70,9 +77,9 @@ const
   GROUP_WORDS* = 3
   SCENE_WORDS* = 6
   SNAPSHOT_WORDS* = 4
-  CONTROL_WORDS* = 14
+  CONTROL_WORDS* = 15
   INBOUND_WORDS* = 5
-  PARAM_WORDS* = 7
+  PARAM_WORDS* = 11
   MAX_CONTROLS* = 32
   MAX_STACK* = 32
   MAX_BRIDGED* = 16          ## standard switches a program can reach (bridge)
@@ -332,6 +339,10 @@ proc ctl_dependents*(p: Program, c: int): uint32 =
 proc ctl_reaches*(p: Program, c: int): uint32 =
   ## The standard switches (bit per switch, 0-based) this control reads or sets.
   uint32(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 13)) and 0xFFFF
+proc ctl_arrows*(p: Program, c: int): (int, int) =
+  ## Control c's arrows while it edits knobs (0-based down, up; -1: the board's).
+  let w = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 14) and 0xFFFF
+  ((w and 0xFF) - 1, ((w shr 8) and 0xFF) - 1)
 
 proc in_event*(p: Program, i: int): InboundEvent = InboundEvent(p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 0))
 proc in_channel*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 1)
@@ -347,6 +358,15 @@ proc param_max*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 3
 proc param_default*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 4)
 proc param_step*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 5)
 proc param_label*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 6)
+proc param_short*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 7)
+proc param_switch*(p: Program, i: int): int =
+  ## The switch (0-based) that picks param i while editing knobs; -1: the board's.
+  p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 8) - 1
+proc param_rgb*(p: Program, i: int): int =
+  ## Param i's colour while editing knobs, 0xRRGGBB; -1: its place's (`knob_rgb`).
+  let hi = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 9) and 0xFFFF
+  if (hi and 0x100) == 0: -1
+  else: ((hi and 0xFF) shl 16) or (p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 10) and 0xFFFF)
 
 proc count*(p: Program, h: int): int {.inline.} = p.hdr(h)
 

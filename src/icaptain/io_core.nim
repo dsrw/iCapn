@@ -1126,10 +1126,13 @@ proc publish_status(self: var IoApp): bool =
       s.edit_role[i] = int8(if r == KR_KNOB: 4 + k else: ord(r))
     let sel = pl.rt.edit_knob
     s.edit_sel = int8(sel)
+    s.edit_held_rgb = int32(pl.held_rgb)
     for k in 0 ..< min(pl.rt.edit_count, EDIT_KNOBS_MAX):
       let info = pl.rt.edit_info(k)
-      for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_names[k][c] = info.name[c]
+      for c in 0 ..< min(info.short.len, EDIT_NAME_LEN - 1): s.edit_names[k][c] = info.short[c]
+      s.edit_rgbs[k] = int32(pl.knob_colour(k))
       if k == sel:
+        for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_name[c] = info.name[c]
         s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
         for c in 0 ..< min(info.gear.len, EDIT_NAME_LEN - 1): s.edit_gear[c] = info.gear[c]
   # A switch held toward knob editing: its ring, as the encoder's for setup

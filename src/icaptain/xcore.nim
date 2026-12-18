@@ -103,8 +103,11 @@ type
     edit_role*: array[MAX_SWITCHES, int8] ## `KnobEditView.roles`
     edit_sel*: int8
     edit_value*, edit_lo*, edit_hi*: int16
+    edit_held_rgb*: int32  ## the held switch's colour, 0xRRGGBB (`Player.held_rgb`)
     edit_gear*: array[EDIT_NAME_LEN, char]
-    edit_names*: array[EDIT_KNOBS_MAX, array[EDIT_NAME_LEN, char]]
+    edit_names*: array[EDIT_KNOBS_MAX, array[EDIT_NAME_LEN, char]] ## each knob's short name, for its switch
+    edit_name*: array[EDIT_NAME_LEN, char]                         ## the selected knob's whole name
+    edit_rgbs*: array[EDIT_KNOBS_MAX, int32]                       ## each knob's colour, 0xRRGGBB
     knob_hold_sw*: int8      ## a switch held toward knob editing, shown (-1: none)
     knob_hold_pct*: int8     ## ...how far, 0..100 over the ring's visible part
     knob_hold_look*: int32   ## ...its colour lit (`pack_look`), -1: none

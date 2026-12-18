@@ -601,10 +601,53 @@ suite "editing knobs from the footswitches":
     var d = example("band-rig")
     let delay = d["gear"]["delay"]
     check d.problems(4).len == d.problems(0).len             # Mix and Time: told apart
-    delay["knobs"][0]["name"] = %"Mid low"
-    delay["knobs"][1]["name"] = %"Mid high"
-    check d.problems(4).any_it(it.text == "Holding it, Mid low and Mid high both show as MID on the pedal: rename one of the knobs.")
+    delay["knobs"][0]["name"] = %"Presence"
+    delay["knobs"][1]["name"] = %"Preset"
+    check d.problems(4).any_it(it.text == "Holding it, Presence and Preset both show as PRES on the pedal: give one a name of its own under Hold to edit knobs.")
     check not d.problems(0).any_it("both show as" in it.text)  # (no board: nothing to check)
+    for c in d["controls"]:                                    # a name of its own on the switch: told apart
+      if d.edit_knobs(c).len >= 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay":
+        c["edit_knobs"] = d.edit_knobs(c).copy
+        c["edit_knobs"][1]["label"] = %"PSET"
+    check not d.problems(4).any_it("both show as" in it.text)
+
+  test "a knob's switch drops the words its switch's knobs all share; a name of its own wins":
+    var d = example("band-rig")
+    let delay = d["gear"]["delay"]
+    delay["knobs"][0]["name"] = %"Muff - Tone"
+    delay["knobs"][1]["name"] = %"Muff - Level"
+    var ctl: JsonNode
+    for c in d["controls"]:
+      if d.edit_knobs(c).len == 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay": ctl = c
+    check ctl != nil
+    check d.edit_knob_shorts(ctl) == @["Tone", "Level"]
+    ctl["edit_knobs"] = d.edit_knobs(ctl).copy
+    ctl["edit_knobs"][1]["label"] = %"LVL"
+    check d.edit_knob_shorts(ctl) == @["Tone", "LVL"] and d.auto_knob_shorts(ctl) == @["Tone", "Level"]
+    var kept = false                                         # kept to the pedal
+    for c in playable(d)["controls"]:
+      for e in c{"edit_knobs"}.get_elems: kept = kept or e{"label"}.get_str == "LVL"
+    check kept
+
+  test "the rig's places for the arrows and the knobs' switches go to the pedal":
+    var d = example("band-rig")
+    var ctl: JsonNode
+    for c in d["controls"]:
+      if d.edit_knobs(c).len == 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay": ctl = c
+    check ctl != nil
+    ctl["edit_knobs"] = d.edit_knobs(ctl).copy
+    ctl["edit_knobs"][0]["switch"] = %3
+    ctl["edit_arrows"] = %*[1, 10]
+    check d.edit_places(ctl) == ((0, 9), @[2, -1])
+    let l = knob_layout_for(ctl["index"].get_int, 2, (0, 9), @[2, -1])
+    check l.down == 0 and l.up == 9 and l.knobs[0] == 2
+    var kept = 0
+    for c in playable(d)["controls"]:
+      if c{"edit_arrows"} == %*[1, 10]: inc kept
+      for e in c{"edit_knobs"}.get_elems:
+        if e{"switch"}.get_int == 3: inc kept
+    check kept == 2
+    uploads(d)
 
   test "where the arrows and knob switches are on the board":
     let l = knob_layout_for(10, 3)

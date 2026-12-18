@@ -86,13 +86,16 @@ proc apply_status(self: var UiApp, s: Status) =
     for i in 0 ..< min(v.sw.len, MAX_SWITCHES): ke.roles[i] = int(s.edit_role[i])
     ke.sel = int(s.edit_sel)
     ke.value = int(s.edit_value); ke.lo = int(s.edit_lo); ke.hi = int(s.edit_hi)
+    ke.held_rgb = int(s.edit_held_rgb)
     ke.gear = str_of(s.edit_gear)
     ke.names.set_len(0)
+    ke.rgbs.set_len(0)
     for k in 0 ..< EDIT_KNOBS_MAX:
       let n = str_of(s.edit_names[k])
       if n.len == 0: break
       ke.names.add n
-    ke.name = if ke.sel >= 0 and ke.sel < ke.names.len: ke.names[ke.sel] else: ""
+      ke.rgbs.add int(s.edit_rgbs[k])
+    ke.name = str_of(s.edit_name)
   # Gear mode (USB-HOST.md): said over the home screen at power-on, with the
   # way back; a device attached says its name.
   let was_gear = self.ui.usb_gear
@@ -440,10 +443,13 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
     # Editing knobs: what the switches do, the value, and the blink's phase.
     mix(0x2000_0000'u32 or uint32(ui.knob_edit.sel) or (uint32((now div EDIT_BLINK_MS) mod 2) shl 4))
     mix(uint32(ui.knob_edit.value))
+    mix(uint32(ui.knob_edit.held_rgb))
+    for ch in ui.knob_edit.name: mix(uint32(ord(ch)))
     for r in ui.knob_edit.roles: mix(uint32(r))
     for ch in ui.knob_edit.gear: mix(uint32(ord(ch)))
     for n in ui.knob_edit.names:
       for ch in n: mix(uint32(ord(ch)))
+    for c in ui.knob_edit.rgbs: mix(uint32(c))
   if ui.screen in {SC_RIG, SC_SAVED_RIGS}:
     # Saved rigs: Rig's rows, and Load rig's list (core0's, as it changes).
     mix(0x0400_0000'u32 or uint32(ui.saved_slots) or (uint32(ui.saved.len) shl 8))

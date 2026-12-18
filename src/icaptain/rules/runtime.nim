@@ -669,6 +669,7 @@ proc knob_text*(self: Runtime, channel, cc: int): string
 
 type EditKnob* = object
   gear*, name*: string   ## "Delay", "Mix" (gear "" when the program has no knob name)
+  short*: string         ## what its switch shows ("Mix"; "Tone" for "Muff - Tone")
   value*, lo*, hi*: int
 
 proc edit_info*(self: Runtime, k: int): EditKnob =
@@ -677,6 +678,7 @@ proc edit_info*(self: Runtime, k: int): EditKnob =
   let p = self.prog
   let i = p.ctl_first_param(self.editing) + k
   result.name = p.str(p.param_label(i))
+  result.short = p.str(p.param_short(i))
   result.value = int(self.params[i])
   result.lo = p.param_min(i)
   result.hi = p.param_max(i)

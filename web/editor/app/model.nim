@@ -20,7 +20,7 @@ import std/[json, strutils, sets, tables, sequtils]
 import ../../../src/icaptain/models/palette
 import ../../../src/icaptain/rules/[parts, loops]
 from ../../../src/icaptain/models/config import default_palette
-from ../../../src/icaptain/rules/knob_edit import fit_name
+from ../../../src/icaptain/rules/knob_edit import fit_name, knob_shorts, knob_rgb
 import known_gear
 
 export parts, known_gear
@@ -2835,6 +2835,36 @@ proc edit_knob_names*(d: JsonNode, c: JsonNode): seq[string] =
     let g = d.gear(e{"gear"}.get_str)
     result.add g.knob(e{"part"}.get_str).name_of(e{"part"}.get_str("?"))
 
+proc edit_places*(d: JsonNode, c: JsonNode): ((int, int), seq[int]) =
+  ## Where the rig puts the arrows and each knob's switch while holding the
+  ## switch edits them (0-based; -1: the board's place, `arranged`).
+  let a = c{"edit_arrows"}
+  result[0] = if a.get_elems.len == 2: (a[0].get_int(0) - 1, a[1].get_int(0) - 1) else: (-1, -1)
+  for e in d.edit_knobs(c).get_elems: result[1].add e{"switch"}.get_int(0) - 1
+
+proc edit_knob_rgbs*(d: JsonNode, c: JsonNode): seq[int] =
+  ## Each knob's colour while holding the switch edits them, 0xRRGGBB: its own (a
+  ## palette colour), else its place's (`knob_rgb`), as the pedal has it.
+  for k, e in d.edit_knobs(c).get_elems:
+    let n = e{"colour"}.get_int(0)
+    if n > 0:
+      let h = d.palette_of.hue(n)
+      result.add (int(h.r) shl 16) or (int(h.g) shl 8) or int(h.b)
+    else: result.add knob_rgb(k)
+
+proc auto_knob_shorts*(d: JsonNode, c: JsonNode): seq[string] =
+  ## What each knob's switch says while holding the switch edits them, unless it's
+  ## named: the knob's name without the words they all start or end with (`knob_shorts`).
+  knob_shorts(d.edit_knob_names(c))
+
+proc edit_knob_shorts*(d: JsonNode, c: JsonNode): seq[string] =
+  ## What each knob's switch says: the name the switch gives it ("label"), else
+  ## the automatic one.
+  let auto = d.auto_knob_shorts(c)
+  for k, e in d.edit_knobs(c).get_elems:
+    let own = e{"label"}.get_str.strip
+    result.add (if own != "": own else: auto[k])
+
 proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
   ## What keeps parts of the document from reaching the pedal (and, given
   ## how much of a label the pedal shows, labels it would cut short).
@@ -2868,14 +2898,15 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
       result.add Problem(what: what, text: "Its label is longer than the pedal shows (" & $label_chars & " characters).")
     if label_chars > 0 and c{"kind"}.get_str == "switch":
       let names = d.edit_knob_names(c)
+      let shorts = d.edit_knob_shorts(c)
       if names.len >= 2:                       # a switch per knob, labelled with its name
         block same:
           for a in 0 ..< names.len:
             for b in a + 1 ..< names.len:
-              let la = knob_label(names[a], label_chars)
-              if la == knob_label(names[b], label_chars):
+              let la = knob_label(shorts[a], label_chars)
+              if la == knob_label(shorts[b], label_chars):
                 result.add Problem(what: what, text: "Holding it, " & names[a] & " and " & names[b] &
-                  " both show as " & la & " on the pedal: rename one of the knobs.")
+                  " both show as " & la & " on the pedal: give one a name of its own under Hold to edit knobs.")
                 break same
     d.step_problems(c{"on"}{"press"}, what, "", result)
     d.step_problems(c{"on"}{"release"}, what, "When let go,", result)

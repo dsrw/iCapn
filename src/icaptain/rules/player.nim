@@ -192,7 +192,11 @@ proc sync_edit(self: var Player, now: int64) =
   if self.edit_ctl < 0: return
   for i, c in self.switch_ctl:
     if c == self.edit_ctl: self.edit_sw = i
-  self.layout = knob_layout(self.rows, self.edit_sw, self.rt.edit_count)
+  let n = self.rt.edit_count
+  var places: seq[int]
+  let first = self.rt.prog.ctl_first_param(self.edit_ctl)
+  for k in 0 ..< n: places.add self.rt.prog.param_switch(first + k)
+  self.layout = arranged(self.rows, self.edit_sw, n, self.rt.prog.ctl_arrows(self.edit_ctl), places)
   self.last_input = now
 
 proc end_edit*(self: var Player) =
@@ -401,30 +405,47 @@ proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Col
 const
   ARROW_RGB* = 0x2F81FF    ## the arrows' LEDs while editing: blue, as on the screen
 
-proc edit_rgb*(self: var Player, i: int, now: int64): int =
-  ## Switch i's colour while editing, as 0xRRGGBB: the arrows blue, each knob's
-  ## switch its knob's (`knob_rgb`; its LED's brightness: `edit_led`), the held
-  ## switch blinking its own hue at full brightness, the rest dark. A dark held
-  ## switch has no hue: white.
+proc held_rgb*(self: var Player): int =
+  ## The held switch's colour while it edits, as 0xRRGGBB (its LED and its cell
+  ## on the screen): its colour lit (`lit_look`), else the one it shows now, at
+  ## full brightness; white when it has neither.
   self.refresh()
-  var own = if self.edit_sw >= 0 and self.colors[self.edit_sw] >= 0: look_rgb(self.colors[self.edit_sw]) else: 0
+  if self.edit_sw < 0: return 0
+  let c = if self.edit_sw < self.switch_ctl.len: self.switch_ctl[self.edit_sw] else: -1
+  let lit = if c >= 0: self.rt.prog.lit_look(c) else: -1
+  var own = if lit >= 0: look_rgb(lit)
+            elif self.colors[self.edit_sw] >= 0: look_rgb(self.colors[self.edit_sw])
+            else: 0
   let top = max((own shr 16) and 0xFF, max((own shr 8) and 0xFF, own and 0xFF))
   if top == 0: own = 0xFFFFFF
   elif top < 255:                     # the same hue, as bright as it goes
     own = ((((own shr 16) and 0xFF) * 255 div top) shl 16) or
           ((((own shr 8) and 0xFF) * 255 div top) shl 8) or ((own and 0xFF) * 255 div top)
+  own
+
+proc knob_colour*(self: Player, k: int): int =
+  ## Knob k's colour while editing, 0xRRGGBB: the rig's, else its place's (`knob_rgb`).
+  if self.rt.editing >= 0 and k >= 0 and k < self.rt.edit_count:
+    let own = self.rt.prog.param_rgb(self.rt.prog.ctl_first_param(self.rt.editing) + k)
+    if own >= 0: return own
+  knob_rgb(k)
+
+proc edit_rgb*(self: var Player, i: int, now: int64): int =
+  ## Switch i's colour while editing, as 0xRRGGBB: the arrows blue, each knob's
+  ## switch its knob's (`knob_colour`; its LED's brightness: `edit_led`), the held
+  ## switch blinking its colour (`held_rgb`), the rest dark.
   let (r, k) = self.edit_role(i)
   case r
-  of KR_HELD: (if (now div EDIT_BLINK_MS) mod 2 == 1: 0 else: own)
+  of KR_HELD: (if (now div EDIT_BLINK_MS) mod 2 == 1: 0 else: self.held_rgb)
   of KR_DOWN, KR_UP: ARROW_RGB
-  of KR_KNOB: knob_rgb(k)
+  of KR_KNOB: self.knob_colour(k)
   of KR_NONE: 0
 
 proc edit_led*(self: var Player, i: int, now: int64): Color =
   ## The same as an LED colour (gamma-corrected), before the global brightness:
   ## a knob's switch at `knob_level` as every light's brightness is (`led_of`).
   let (r, k) = self.edit_role(i)
-  if r == KR_KNOB: led_of(rgb_color(knob_rgb(k)), knob_level(k, self.rt.edit_knob))
+  if r == KR_KNOB: led_of(rgb_color(self.knob_colour(k)), knob_level(k, self.rt.edit_knob))
   else: self.edit_rgb(i, now).rgb_color.led_correct
 
 proc switch_rgb*(self: var Player, i: int): int =

@@ -146,3 +146,87 @@ proc fit_name*(name: string, width: int, measure: proc (s: string): int): string
     while sp > 0 and s[sp] != ' ': dec sp
     if sp > 0: s.set_len(sp)
   s.strip_spaces
+
+proc name_words(name: string): seq[string] =
+  ## A knob's name in words: letters and digits, split at anything else
+  ## ("Muff - Tone": Muff, Tone).
+  var w = ""
+  for ch in name:
+    if ch in {'a'..'z', 'A'..'Z', '0'..'9'} or ord(ch) >= 0x80: w.add ch
+    elif w.len > 0: (result.add w; w = "")
+  if w.len > 0: result.add w
+
+proc same_word(a, b: string): bool =
+  if a.len != b.len: return false
+  for i in 0 ..< a.len:
+    var x = a[i]
+    var y = b[i]
+    if x in {'A'..'Z'}: x = chr(ord(x) + 32)
+    if y in {'A'..'Z'}: y = chr(ord(y) + 32)
+    if x != y: return false
+  true
+
+proc knob_shorts*(names: seq[string]): seq[string] =
+  ## What each of a switch's knobs is called on its switch, unless the rig
+  ## names it: its name without the words every one of them starts or ends
+  ## with ("Muff - Tone", "Muff - Level": Tone, Level; "Level - TS",
+  ## "Level - Muff": TS, Muff), each keeping a word at least. One knob: its
+  ## name.
+  var words: seq[seq[string]]
+  for n in names: words.add name_words(n)
+  if names.len >= 2:
+    var fewest = high(int)
+    for w in words: fewest = min(fewest, w.len)
+    proc all_same(at: proc (w: seq[string]): string): bool =
+      for w in words:
+        if not same_word(at(w), at(words[0])): return false
+      true
+    var head = 0
+    while head < fewest - 1 and all_same(proc (w: seq[string]): string = w[head]): inc head
+    var tail = 0
+    while head + tail < fewest - 1 and all_same(proc (w: seq[string]): string = w[w.high - tail]): inc tail
+    for w in words.mitems: w = w[head ..< w.len - tail]
+  for k, n in names:
+    var s = ""
+    for w in words[k]: s.add (if s.len > 0: " " else: "") & w
+    result.add (if s.len > 0: s else: n)
+
+proc arranged*(rows: seq[seq[int]], held, knobs: int, arrows: (int, int),
+               places: seq[int]): KnobLayout =
+  ## `knob_layout`, with the places the rig gives (0-based; -1: its own): the
+  ## arrows (`arrows`: down, up) and each knob's switch (`places`, in knob
+  ## order). A place that isn't one of the board's switches, is the held one or
+  ## is taken already is the automatic one's instead, else the first free
+  ## switch in reading order; knobs that don't all get one get none (the
+  ## encoder's click picks).
+  let auto = knob_layout(rows, held, knobs)
+  var given = arrows[0] >= 0 or arrows[1] >= 0
+  for p in places: given = given or p >= 0
+  if not given: return auto
+  var all: seq[int]
+  for r in rows: all.add r
+  var used = @[held]
+  proc take(want: int, fallback: seq[int]): int =
+    if want in all and want notin used:
+      used.add want
+      return want
+    for f in fallback:
+      if f in all and f notin used:
+        used.add f
+        return f
+    -1
+  # The places given first, so an automatic one never takes a given one's switch.
+  result = KnobLayout(down: -1, up: -1)
+  result.down = take(arrows[0], @[])
+  result.up = take(arrows[1], @[])
+  var chosen = new_seq[int](knobs)
+  for k in 0 ..< knobs:
+    chosen[k] = take(if k < places.len: places[k] else: -1, @[])
+  if result.down < 0: result.down = take(auto.down, all)
+  if result.up < 0: result.up = take(auto.up, all)
+  if result.down < 0 or result.up < 0: return KnobLayout(down: -1, up: -1)
+  if knobs < 2: return
+  for k in 0 ..< knobs:
+    if chosen[k] < 0: chosen[k] = take(if k < auto.knobs.len: auto.knobs[k] else: -1, auto.knobs & all)
+    if chosen[k] < 0: return                # no room for every knob: none
+  result.knobs = chosen

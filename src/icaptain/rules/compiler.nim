@@ -1049,10 +1049,18 @@ proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], sym
         let m = p["midi"]
         params.add [c.channel_of(m), m{"cc"}.get_int(0), p{"min"}.get_int(0),
                     p{"max"}.get_int(127), p{"default"}.get_int(64), p{"step"}.get_int(1),
-                    c.intern(p{"label"}.get_str(p["id"].get_str))]
+                    c.intern(p{"label"}.get_str(p["id"].get_str)),
+                    c.intern(p{"short"}.get_str(p{"label"}.get_str(p["id"].get_str))),
+                    p{"switch"}.get_int(0).clamp(0, 0x7F),
+                    (if p{"rgb"} != nil: 0x100 or ((p["rgb"].get_int shr 16) and 0xFF) else: 0),
+                    (if p{"rgb"} != nil: p["rgb"].get_int and 0xFFFF else: 0)]
+    let arrows = ct{"edit_arrows"}
+    let arrow_word = if arrows.get_elems.len == 2:
+                       arrows[0].get_int(0).clamp(0, 0x7F) or (arrows[1].get_int(0).clamp(0, 0x7F) shl 8)
+                     else: 0
     control_recs.add [ord(kind), ct{"index"}.get_int(0), handlers[0], handlers[1],
                       handlers[2], handlers[3], color, label, blink, first_param,
-                      params.len - first_param, 0, 0, 0]
+                      params.len - first_param, 0, 0, 0, arrow_word]
   c.track.owner = -1
   # What the pedal's status says: the page, the groups that show, knob names.
   var status_recs: seq[int]
