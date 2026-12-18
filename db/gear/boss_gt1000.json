@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "boss_gt1000",
+  "openmidi": {"brand": "boss", "model": "gt1000core"},
   "title": "BOSS GT-1000 / GT-1000CORE",
   "maker": "BOSS",
   "model": "GT-1000, GT-1000CORE",

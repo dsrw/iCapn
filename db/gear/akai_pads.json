@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "akai_pads",
+  "openmidi": {"brand": "", "model": "", "why": "not a device OpenMIDI holds: the pads the pedal plays, coloured by Akai's APC mini mk2 protocol (PADS.md)"},
+  "featured": true,
   "title": "Akai pads (MPK / APC colours)",
   "maker": "Akai",
   "model": "APC mini mk2 / MPK pads",

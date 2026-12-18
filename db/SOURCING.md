@@ -6,7 +6,22 @@ owner for what only a person can get). **Goal:** one record per device
 down. Restarted 2026-12-18 (the v0.1 crawl of 2026-12-09 mapped one device, the
 Ampero, in an older shape, since converted: `gear/ampero.json`).
 
-## 0. The rule (the owner's, 2026-12-18)
+## 0. OpenMIDI first (the owner's, 2026-12-18)
+
+"Ideally our known gear list will just be OpenMIDI." Known gear is OpenMIDI's devices
+(`db/openmidi/`, converted: SCHEMA.md), and a record here only enriches one (more structure,
+a source per fact) or holds what OpenMIDI can't yet. So, for a device:
+
+- **In OpenMIDI and right:** nothing to do (a record only to feature it or shorten its name).
+- **In OpenMIDI but wrong or thin:** the correction goes upstream (OpenMIDI takes pull
+  requests: a YAML per device plus `data/mapping.json`); a record here meanwhile, when it's
+  worth it, naming the OpenMIDI device (`openmidi`). `db/openmidi-diffs.md` lists where ours
+  and OpenMIDI's disagree.
+- **Not in OpenMIDI:** map it here, and it goes upstream too.
+
+The owner decides what's sent upstream and when; nothing is submitted for them.
+
+## 0a. The rule (the owner's, 2026-12-18)
 
 **Map everything there's any kind of spec for:** an official MIDI chart, a community
 map, or one random forum post. Nothing is left out for being unofficial: it's logged
@@ -98,7 +113,8 @@ the TONEX Plug. The Quad Cortex, Katana and Line 6 devices publish no SysEx.
 ## 5. Output
 
 - `db/gear/<id>.json`, the id lowercase with `_` (`valeton_gp200.json`); variants
-  with different maps get their own.
+  with different maps get their own. `openmidi` names the OpenMIDI device it enriches (or
+  says why there's none: SCHEMA.md).
 - Then `nim c -r --hints:off tools/gear_library.nim` (it checks every record) and
   `nim c -r --hints:off tests/test_editor_model.nim` (each device goes into a rig and
   uploads).

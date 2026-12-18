@@ -1,12 +1,23 @@
 # The gear library: a device's record
 
+The editor's Known gear is **OpenMIDI** (Morningstar's MIDI Dictionary,
+https://github.com/Morningstar-Engineering/openmidi, Apache-2.0), vendored in `db/openmidi/`
+(`NOTICE`, `UPSTREAM`: the commit; `tools/openmidi_refresh.sh` refreshes it), with our own
+records in `db/gear/` over it. `tools/gear_library.nim` converts every OpenMIDI device
+(below, "OpenMIDI's devices"), puts ours in place of the ones they name, checks them all and
+writes the editor's copy (`web/editor/app/gear_library_data.nim`; run it after a change:
+`tests/test_editor_model.nim` fails while it's stale) and `db/openmidi-diffs.md`, where ours
+and OpenMIDI's disagree. Picked in the editor, the gear goes into the rig without the sources.
+
+**Our records only enrich OpenMIDI, or hold what it can't:** a device whose map we've worked
+out with more structure (presets, scenes, toggles with their values, short names) and a
+source per fact; a device OpenMIDI hasn't got yet; something that isn't a device it would
+hold (the Akai pads). A device missing upstream, or a correction to one, goes to OpenMIDI
+(db/SOURCING.md); ours stays until it's there.
+
 One file per device in `db/gear/`, named after its id (`helix.json`). The record is
 the device's gear as a rig holds it (dsl/SCHEMA-V1.md: toggles, lists, knobs,
-actions, pads), plus where each fact came from and how sure we are of it. The
-editor's Known gear offers every device; `tools/gear_library.nim` checks them and
-writes the editor's copy (`web/editor/app/gear_library_data.nim`; run it after a
-change: `tests/test_editor_model.nim` fails while it's stale). Picked in the editor,
-the gear goes into the rig without the sources.
+actions, pads), plus where each fact came from and how sure we are of it.
 
 (v0.1, 2026-12-09, had a shape of its own against the v0.2 DSL's bindings: its one
 record, the Ampero's, is now `gear/ampero.json`.)
@@ -17,6 +28,8 @@ record, the Ampero's, is now `gear/ampero.json`.)
 {
   "icapn_gear": 1,
   "id": "helix",
+  "openmidi": {"brand": "line6", "model": "helix", "also": ["helixfloor", "helixlt", "helixrackandcontrol"]},
+  "featured": true,
   "title": "Line 6 Helix",
   "maker": "Line 6",
   "model": "Helix (Floor, LT, Rack)",
@@ -44,7 +57,10 @@ record, the Ampero's, is now `gear/ampero.json`.)
 |---|---|
 | `icapn_gear` | `1` |
 | `id` | stable (rigs, tests and the editor name the device by it): `a-z`, `0-9`, `_` |
-| `title` | what Known gear's menu shows: maker and model |
+| `openmidi` | the OpenMIDI device it stands for: `brand` and `model` (its keys: `data/brands/<brand>/<model>.yaml`), and `also`, other models of the brand it covers (variants with the same map); those aren't converted, and `db/openmidi-diffs.md` compares each with ours. With none, `model` is `""` and `why` says why (missing upstream, or not a device OpenMIDI holds); `brand` is still OpenMIDI's when it has the maker |
+| `featured` | `true`: first in Known gear's menu (the owner's gear and the popular modellers) |
+| `name` | optional: a shorter name for the gear than OpenMIDI's model name, for a record without `gear` |
+| `title` | what Known gear's menu shows: maker and model (under its brand's group, without the maker) |
 | `maker`, `model` | as the maker writes them; `model` may list the variants it covers |
 | `kind` | `modeller`, `plugin`, `pedal`, `looper`, `amp`, `synth`, `app`, `controller`, `other` |
 | `covers` | the firmware or version the map is for, and anything it assumes (a mode, a setting) |
@@ -78,3 +94,32 @@ The pedal holds a rig's settings in 16 KB: a long list (128 presets) is trimmed 
 what's useful (the first bank, say) and `notes` says so. Names are the maker's,
 short. The gear has to upload (the test adds each device to a rig and uploads it, at
 most 6 KB).
+
+## A record that only changes how a device shows
+
+A record with `openmidi` naming a device and no `gear` (nor `title`, `maker`, `sources`...)
+keeps OpenMIDI's conversion and changes only how it shows: `featured`, `name`, `title`.
+
+## OpenMIDI's devices, converted
+
+Each OpenMIDI file's CCs are read into a plain form first (`ParsedCc` in
+`tools/gear_library.nim`, kept apart from the gear so another format can use it), each kind
+only where the file says it plainly, everything else a range:
+
+| kind | when | gear |
+|---|---|---|
+| toggle | a description naming two values off and on (`Off = 0, On = 127`, `0-63: off, 64-127: on`, bypass / engage, disabled / enabled), or two entries on one CC whose values never meet (one value each, or ranges such as 0-63 and 64-127), named ... On / ... Off (Bypass / Enable, ...) | a toggle with those values (the ends of two ranges) |
+| momentary | the same, release and press | an action: press sent, release when let go |
+| trigger | an entry sending one value (`min` = `max`) | an action |
+| choice | a description that is only `value = name` pairs (or a few words before them in brackets), or entries on one CC whose values never meet, with a name in common (`Mic B: Dynamic 57`, `Mic B: Ribbon 121`) | a list on the CC |
+| range | anything else (no description, prose, a scale such as `0 = 0%`, a list ending "etc.") | a knob over `min`..`max` |
+
+Program change: a list of presets (`PC 0` to `PC 7`) when its PC description says it takes
+them. Parts past what fits the pedal (about 3 KB of gear: the tests add each device to a rig,
+under 6 KB of settings) are left out (presets, toggles, actions, lists, knobs, in that
+order), and its `notes` say how many. Its one source is its OpenMIDI file (`community`,
+`medium`), so every fact still has one. The editor holds a converted device's gear in a
+compact form (`web/editor/app/gear_compact.nim`) and expands it when it's picked.
+
+**Ids:** a converted device is `<brand>_<model>` from its OpenMIDI keys (`line6_hxeffects`);
+ours keep theirs.

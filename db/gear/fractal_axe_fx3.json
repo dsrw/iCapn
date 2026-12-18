@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "fractal_axe_fx3",
+  "openmidi": {"brand": "fractalaudiosystems", "model": "", "why": "missing upstream: OpenMIDI has the Axe-Fx II, AX8 and FX8, not the Axe-Fx III, FM3 or FM9"},
+  "featured": true,
   "title": "Fractal Audio Axe-Fx III / FM3 / FM9",
   "maker": "Fractal Audio",
   "model": "Axe-Fx III (Mark I, Mark II, Turbo), FM3, FM9",

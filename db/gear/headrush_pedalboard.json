@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "headrush_pedalboard",
+  "openmidi": {"brand": "headrush", "model": "pedalbaord"},
   "title": "HeadRush Pedalboard",
   "maker": "HeadRush",
   "model": "Pedalboard",

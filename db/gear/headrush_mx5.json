@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "headrush_mx5",
+  "openmidi": {"brand": "headrush", "model": "mx5"},
   "title": "HeadRush MX5",
   "maker": "HeadRush",
   "model": "MX5",

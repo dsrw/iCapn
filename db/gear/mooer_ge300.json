@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "mooer_ge300",
+  "openmidi": {"brand": "mooer", "model": "ge300"},
   "title": "Mooer GE300",
   "maker": "Mooer",
   "model": "GE300",

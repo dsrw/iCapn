@@ -1,0 +1,37 @@
+brand: Boss
+model: Slicer SL-2
+midi_channel:
+  instructions: ''
+midi_clock: unknown
+midi_in: unknown
+midi_thru: unknown
+pc:
+  description: ''
+phantom_power: unknown
+midi_mapping: not applicable
+cc:
+  - name: EXP
+    value: '16'
+    description: >-
+      Controls the output level of the effect sound.
+
+      This gives the same effect as when you’re operating an
+      externally-connected expression pedal.
+    min: 0
+    max: 127
+    type: variable
+  - name: EFFECTS ON/OFF
+    value: '80'
+    description: Turns the effects of the SL-2 on/off
+    min: 0
+    max: 127
+    type: variable
+  - name: TAP TEMPO
+    value: '81'
+    description: >+
+      Sets the tempo of the SL-2 in time with the interval in which control
+      change messages are received.
+
+    min: 0
+    max: 127
+    type: variable

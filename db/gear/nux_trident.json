@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "nux_trident",
+  "openmidi": {"brand": "nux", "model": "", "why": "missing upstream"},
   "title": "NUX Trident",
   "maker": "NUX",
   "model": "Trident (NME-5)",

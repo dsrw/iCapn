@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "pocket_master",
+  "openmidi": {"brand": "", "model": "", "why": "missing upstream (its brand too)"},
+  "featured": true,
   "title": "Sonicake Pocket Master",
   "maker": "Sonicake",
   "model": "Pocket Master",

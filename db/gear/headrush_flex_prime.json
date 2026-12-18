@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "headrush_flex_prime",
+  "openmidi": {"brand": "headrush", "model": "flexprime"},
   "title": "HeadRush Flex Prime",
   "maker": "HeadRush",
   "model": "Flex Prime",

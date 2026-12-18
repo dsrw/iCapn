@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "thu",
+  "openmidi": {"brand": "", "model": "", "why": "missing upstream (its brand too)"},
+  "featured": true,
   "title": "Overloud TH-U",
   "maker": "Overloud",
   "model": "TH-U (desktop, iOS, AUv3)",

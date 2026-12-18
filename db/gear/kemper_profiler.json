@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "kemper_profiler",
+  "openmidi": {"brand": "kemper", "model": "profiler"},
+  "featured": true,
   "title": "Kemper Profiler",
   "maker": "Kemper",
   "model": "PROFILER (Head, Rack, Stage, PowerHead, PowerRack, MK 2)",

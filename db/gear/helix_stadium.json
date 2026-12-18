@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "helix_stadium",
+  "openmidi": {"brand": "line6", "model": "helixstadium"},
+  "featured": true,
   "title": "Line 6 Helix Stadium",
   "maker": "Line 6",
   "model": "Helix Stadium, Stadium XL (and Helix Stadium Native: snapshots only)",

@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "ampero",
+  "openmidi": {"brand": "hotone", "model": "ampero"},
   "title": "Hotone Ampero",
   "maker": "Hotone",
   "model": "Ampero MP-100 (and Silver, Pink, 2020 Limited editions)",

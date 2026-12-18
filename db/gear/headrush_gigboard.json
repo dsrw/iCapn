@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "headrush_gigboard",
+  "openmidi": {"brand": "headrush", "model": "gigboard"},
   "title": "HeadRush Gigboard",
   "maker": "HeadRush",
   "model": "Gigboard",

@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "boss_katana_gen3",
+  "openmidi": {"brand": "boss", "model": "", "why": "OpenMIDI's katana, katanaartist and katanahead don't say which generation they are, and their CC 16-19 (FX1-FX3, loop) and 80-82 match neither this manual nor the MkII's in full: kept beside them"},
   "title": "BOSS Katana Gen 3",
   "maker": "BOSS",
   "model": "KATANA-HEAD Gen 3, KATANA-Artist Gen 3, KATANA-Artist HEAD Gen 3 (the models with MIDI IN)",

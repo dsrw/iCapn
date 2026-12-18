@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "valeton_gp50",
+  "openmidi": {"brand": "valeton", "model": "", "why": "missing upstream"},
   "title": "Valeton GP-50",
   "maker": "Valeton",
   "model": "GP-50",

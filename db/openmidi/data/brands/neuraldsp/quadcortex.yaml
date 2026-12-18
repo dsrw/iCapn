@@ -1,0 +1,303 @@
+midi_in: DIN5/USB
+midi_thru: No
+phantom_power: None
+midi_clock: Yes
+
+instructions:
+
+midi_channel:
+  instructions: |-
+    Tap the Grid's Contextual Menu in the top-right corner and select Settings > Device > MIDI.
+    Set MIDI CHANNEL to the channel Quad Cortex should respond to, or select OMNI to receive on all channels.
+
+pc:
+  description: |-
+    Program Change 0-127 recalls a preset within the preset group selected by CC 0 (Bank MSB: 0 = presets 0-127, 1 = presets 128-256) and the setlist selected by CC 32 (Bank LSB).
+
+
+cc:
+  - description: Preset Group 0 - 127
+    max: 0
+    min: 0
+    name: Bank (MSB) - Preset Group 0 - 127
+    value: 0
+    type: variable
+  - description: Preset Group 128 - 256
+    max: 1
+    min: 1
+    name: Bank (MSB) - Preset Group 128 - 256
+    value: 0
+    type: variable
+  - description: null
+    max: 127
+    min: 0
+    name: Expression Pedal 1
+    value: 1
+    type: variable
+  - description: null
+    max: 127
+    min: 0
+    name: Expression Pedal 2
+    value: 2
+    type: variable
+  - description: Selects the Factory Presets setlist
+    max: 0
+    min: 0
+    name: Bank (LSB) - Setlist - Factory Presets
+    value: 32
+    type: variable
+  - description: Selects the My Presets setlist
+    max: 1
+    min: 1
+    name: Bank (LSB) - Setlist - My Presets
+    value: 32
+    type: variable
+  - description: Selects User folder 2-12
+    max: 12
+    min: 2
+    name: Bank (LSB) - Setlist - User folders
+    value: 32
+    type: variable
+  - description: Preset/Stomp/Scene Mode, and Gig View
+    max: 127
+    min: 0
+    name: Enable/Bypass Footswitch A
+    value: 35
+    type: variable
+  - description: Preset/Stomp/Scene Mode, and Gig View
+    max: 127
+    min: 0
+    name: Enable/Bypass Footswitch B
+    value: 36
+    type: variable
+  - description: Preset/Stomp/Scene Mode, and Gig View
+    max: 127
+    min: 0
+    name: Enable/Bypass Footswitch C
+    value: 37
+    type: variable
+  - description: Preset/Stomp/Scene Mode, and Gig View
+    max: 127
+    min: 0
+    name: Enable/Bypass Footswitch D
+    value: 38
+    type: variable
+  - description: Preset/Stomp/Scene Mode, and Gig View
+    max: 127
+    min: 0
+    name: Enable/Bypass Footswitch E
+    value: 39
+    type: variable
+  - description: Preset/Stomp/Scene Mode, and Gig View
+    max: 127
+    min: 0
+    name: Enable/Bypass Footswitch F
+    value: 40
+    type: variable
+  - description: Preset/Stomp/Scene Mode, and Gig View
+    max: 127
+    min: 0
+    name: Enable/Bypass Footswitch G
+    value: 41
+    type: variable
+  - description: Preset/Stomp/Scene Mode, and Gig View
+    max: 127
+    min: 0
+    name: Enable/Bypass Footswitch H
+    value: 42
+    type: variable
+  - description: Scene select (A-H)
+    max: 7
+    min: 0
+    name: Scene Select
+    value: 43
+    type: variable
+  - description: Emulates a Tap Tempo press. Any value 0-127 counts as one tap; the value does not set a BPM.
+    max: 127
+    min: 0
+    name: Tap Tempo
+    value: 44
+    type: variable
+  - description: null
+    max: 127
+    min: 0
+    name: Tuner On/Off (< CorOS 2.1.0)
+    value: 45
+    type: variable
+  - description: null
+    max: 63
+    min: 0
+    name: Tuner Off (>= CorOS 2.1.0)
+    value: 45
+    type: variable
+  - description: null
+    max: 127
+    min: 64
+    name: Tuner On (>= CorOS 2.1.0)
+    value: 45
+    type: variable
+  - description: null
+    max: 127
+    min: 0
+    name: Open/Close Gig View (< CorOS 2.1.0)
+    value: 46
+    type: variable
+  - description: null
+    max: 63
+    min: 0
+    name: Close Gig View (>= CorOS 2.1.0)
+    value: 46
+    type: variable
+  - description: null
+    max: 127
+    min: 64
+    name: Open Gig View (>= CorOS 2.1.0)
+    value: 46
+    type: variable
+  - description: null
+    max: 0
+    min: 0
+    name: Change Mode - Preset
+    value: 47
+    type: variable
+  - description: null
+    max: 1
+    min: 1
+    name: Change Mode - Scene
+    value: 47
+    type: variable
+  - description: null
+    max: 2
+    min: 2
+    name: Change Mode - Stomp
+    value: 47
+    type: variable
+  - name: Open / Close Looper UI (< CorOS 2.1.0)
+    value: 48
+    description: ''
+    min: 64
+    max: 127
+    type: variable
+  - name: Open Looper X Editor (>= CorOS 2.1.0)
+    value: 48
+    description: Opens the Looper X parameter editor in Perform mode. A Looper X block must be on the grid.
+    min: 0
+    max: 63
+    type: variable
+  - name: Close Looper X Editor (>= CorOS 2.1.0)
+    value: 48
+    description: Closes the Looper X parameter editor.
+    min: 64
+    max: 127
+    type: variable
+  - name: Duplicate / Stop Duplicate
+    value: 49
+    description: ''
+    min: 64
+    max: 127
+    type: variable
+  - name: Enable / Disable One Shot
+    value: 50
+    description: ''
+    min: 64
+    max: 127
+    type: variable
+  - name: Enable / Disable Half Speed
+    value: 51
+    description: ''
+    min: 64
+    max: 127
+    type: variable
+  - name: Punch Feature
+    value: 52
+    description: |-
+      Value 0-63 = Punch Out
+      Value 64-127 = Punch In/Punch Out
+      Value 0-63 works as long as the parameter is set to momentary and value
+      0-63 is sent on MIDI controller footswitch release
+    min: 0
+    max: 127
+    type: variable
+  - name: Record / Stop
+    value: 53
+    description: |-
+      • Value 0-63 = Stop recording
+      • Value 64-127 = Record/Overdub/Stop
+      *Value 0-63 works as long as the parameter is set to momentary and value
+      0-63 is sent on MIDI controller footswitch release
+    min: 0
+    max: 127
+    type: variable
+  - name: Play / Stop
+    value: 54
+    description: ''
+    min: 64
+    max: 127
+    type: variable
+  - name: Enable / Disable Reverse
+    value: 55
+    description: ''
+    min: 64
+    max: 127
+    type: variable
+  - name: Undo / Redo
+    value: 56
+    description: ''
+    min: 64
+    max: 127
+    type: variable
+  - name: Duplicate Mode Parameter - Free
+    value: 57
+    description: ''
+    min: 0
+    max: 0
+    type: variable
+  - name: Duplicate Mode Parameter - Sync
+    value: 57
+    description: ''
+    min: 1
+    max: 1
+    type: variable
+  - name: Quantize Parameter
+    value: 58
+    description: |-
+      • Value 0 = OFF
+      • Value 1-8 = 1-8 Beats
+      • Value 9 = 16 Beats
+    min: 0
+    max: 9
+    type: variable
+  - name: MIDI Clock Start
+    value: 59
+    description: |-
+      • Value 0 = OFF
+      • Value 1 = ON
+    min: 0
+    max: 1
+    type: variable
+  - name: Perform / Params mode
+    value: 60
+    description: |-
+      • Value 0 = Perform Mode
+      • Value 1 = Params Mode
+    min: 0
+    max: 1
+    type: variable
+  - name: Routing Mode parameter
+    value: 61
+    description: Value 0-13 = Grid > I/Os > Multi Out
+    min: 0
+    max: 13
+    type: variable
+  - name: Ignore Duplicate PC - Off
+    value: 62
+    description: Presets reload each time the same PC arrives.
+    min: 0
+    max: 63
+    type: variable
+  - name: Ignore Duplicate PC - On
+    value: 62
+    description: Repeated identical PC messages do not reload the preset, and the related CC 0 and CC 32 messages are ignored too. The device keeps this setting until another value is received.
+    min: 64
+    max: 127
+    type: variable
