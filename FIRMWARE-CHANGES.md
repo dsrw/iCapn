@@ -1260,3 +1260,63 @@ toe (11) and the boot message (31).
      and run (`upload_heap_selftest`: 114.5 KB at most of 142.5).
    - Checked by `test_live_store` (in `test_all`) and `node sim/live_state_selftest.mjs`
      (both engines; the restart on nemu).
+74. **Saved rigs deflated in 4 KB sectors, past 2 MB on a bigger chip; demo rigs
+   deflated (SysEx protocol 13).** Done, verified in host tests and on both
+   simulator engines (nemu with `flashWrites`, and as an 8 MB chip); not yet on a
+   real pedal.
+   - **No saved rigs carry over**: a pedal updated to this firmware starts with none
+     (what the 18 slots held isn't in the new format, and nothing converts it).
+   - **Deflate** (RFC 1951, raw): `inflate.nim` (written for the project, MIT; about
+     2.6 KB of code, its state 1.3 KB that the caller gives it, nothing allocated; it
+     reads its input from several pieces and writes to RAM or, a 256-byte page at a
+     time, to flash, reading its window back from what it wrote) and `deflate.nim`
+     (LZ77 with a short hash chain, one fixed-Huffman block or stored ones: about 2 KB
+     of code, 12 KB of tables on the heap while it runs). The editor deflates with
+     the browser's `CompressionStream('deflate-raw')`, the tools with zlib
+     (`tools/zlib_raw.nim`); `test_rig_store` inflates zlib's and its own.
+   - **The store** (`rig_store.nim`, which has the format): 4 KB sectors, any free
+     one, taken from the top down. Each holds a part of one rig: a 16-byte header
+     ("ICR2", the rig's serial, part n of m, its length, a CRC-32 of the header) and up
+     to 4080 bytes of the deflated bundle. After the last part (in its sector if it
+     fits, else one of its own) comes the commit, written last: "ICC2", the serial, the
+     stream's length and CRC, the bundle's length and its config's, the fingerprint,
+     version, edited, name and id, and its own CRC; then a word that's programmed to
+     0 to delete it. The pedal lists the rigs by scanning the headers (at boot, and
+     after each change); it keeps nothing per rig but its serial, where its commit
+     is, its parts and its fingerprint, and Load rig's list (the first 32 by name).
+   - **A serial** names each rig: one more than any in flash (or being written). A rig
+     saved again is a new one with a new serial; the old one of its name is deleted
+     only once the new one's committed. With no room for both (the pedal's own Save
+     rig of a name it has; an upload naming the rig it replaces), the old one goes
+     first. A power cut at any point leaves the old rig or the new one, whole
+     (`test_rig_store` cuts at every flash operation of a save, an overwrite, a save
+     over one when full, and a delete).
+   - **Where**: on 2 MB, the 648 KB below the kept state (0x150000, 162 sectors);
+     on a bigger chip also from 2 MB to its end. How big: the chip's JEDEC ID (9F,
+     read at boot before core1 starts), the board's `flash_size` (the STD10 8 MB),
+     the smaller; 2 MB if the chip's answer isn't 2-16 MB or the board doesn't say
+     (`flash_chip.nim`). The build tells the SDK the part is 16 MB
+     (`PICO_FLASH_SIZE_BYTES`: its erase and program refuse anything past what it's
+     told). At most 255 rigs.
+   - **How many**: a rig sent from the editor (the browser's deflate) of the Band
+     rig demo's size (14.2 KB: 3.9 KB deflated) takes one sector: 162 on 2 MB, 255 (the
+     most) on 8 MB, which would hold 1,698. The pedal's own Save rig deflates less
+     well (4.6 KB: two sectors): 81 on 2 MB.
+   - **Load rig** lists the first 32 by name, then "And N more:" / "the editor lists
+     them" when there are more (the editor's Pedal lists them all), then the demos.
+     With no room: "The pedal has no room for another saved rig. Load rig lists
+     them: pick one to delete it."
+   - **Demo rigs** are kept deflated in the firmware (zlib's best: 34.9 KB to 9.8 KB)
+     and inflated only when one's loaded: its config into RAM, its program into the
+     rules region's staging buffer, then kept. `tools/demo_rigs.nim` makes them;
+     `test_editor_model` inflates each with the pedal's decoder to check it's current.
+   - **SysEx (protocol 13)**: target 5 is a deflated bundle; BEGIN of 5 ends with
+     the serial of a rig it may replace (`num5`, 0: none) and COMMIT's ACK is the new
+     serial; READ and CLEAR of 5 name a rig by its serial (READ gives the deflated
+     bundle); RIGS asks from a serial and RIG_LIST says how many, free and total
+     bytes, and the serial to ask from next. The targets 32 + slot are gone. The
+     editor (`pedal-link.mjs`) deflates and inflates; it uses a pedal's saved rigs
+     only from protocol 13.
+   - The emulator's flash chip answers its JEDEC ID with `flashWrites` (a 2 MB
+     Winbond part; `flashLog2` says another size); without it, it doesn't, as stock
+     rp2040js, and the firmware takes 2 MB.

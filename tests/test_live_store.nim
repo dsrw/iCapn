@@ -319,7 +319,7 @@ suite "the kept state: each rig its own":
     discard app.drained()
     app.play()
     check app.save_rig() == RN_SAVED
-    let a_slot = app.slot_of("A")
+    let a_serial = app.serial_of("A")
     let a_fp = app.rig_fp
     # Rig B: in by hand as a saved rig, loaded; nothing kept of it: as it starts.
     let rb = live_rig("B")
@@ -327,7 +327,7 @@ suite "the kept state: each rig its own":
     do_assert load_config_blob(rb.config, cb)
     check app.send_all(rig_frames(bundle_of(cb, rb.program)))[^1].cmd == CMD_ACK
     discard app.midi_of()
-    check app.load_rig(app.slot_of("B")) == RN_LOADED
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
     check app.rig_fp != a_fp
     check app.gain == 64 and app.mem("amp.boost") == 0 and not app.engine.sw[4].is_on
     var got = app.drained()
@@ -336,12 +336,12 @@ suite "the kept state: each rig its own":
     app.tap(1); app.tap(1)                              # B: lead
     check app.mem("amp.chan") == 2
     # A again: as it was left (kept as it was loaded away from), and sent.
-    check app.load_rig(a_slot) == RN_LOADED
+    check app.load_rig(a_serial) == RN_LOADED
     app.played_state_ok()
     got = app.drained()
     check @[0xB0'u8, 40, 69] in got and @[0xB0'u8, 20, 127] in got and @[0xB0'u8, 5, 127] in got
     # B again: lead, though nothing saved it but loading A over it.
-    check app.load_rig(app.slot_of("B")) == RN_LOADED
+    check app.load_rig(app.serial_of("B")) == RN_LOADED
     check app.mem("amp.chan") == 2 and app.gain == 64
     # And through a restart: B's what's playing.
     app.settle()
@@ -360,12 +360,12 @@ suite "the kept state: each rig its own":
     app.named_rig("Other", 9)
     app.settle()
     check app.live.entry(a_fp) >= 0
-    check app.delete_rig(app.slot_of("A"))
+    check app.delete_rig(app.serial_of("A"))
     check app.live.entry(a_fp) < 0
     var ca = default_config()
     do_assert load_config_blob(ra.config, ca)
     check app.send_all(rig_frames(bundle_of(ca, ra.program)))[^1].cmd == CMD_ACK
-    check app.load_rig(app.slot_of("A")) == RN_LOADED
+    check app.load_rig(app.serial_of("A")) == RN_LOADED
     check app.gain == 64 and app.mem("amp.boost") == 0
 
   test "a rig read back (SysEx READ, the editor's Load) has no trace of the state":
@@ -381,7 +381,7 @@ suite "the kept state: each rig its own":
     check app.read_all(TARGET_CONFIG).bytes == before_cfg    # the config, as it was
     check app.read_all(TARGET_RULES).bytes == before_prog    # the program, as it was
     check app.save_rig() == RN_SAVED
-    let got = app.read_all(TARGET_SAVED_FIRST + uint8(app.slot_of("A"))).bytes
+    let got = app.read_rig(app.serial_of("A")).bytes
     var c = default_config()
     do_assert load_config_blob(live_rig("A").config, c)
     var want = rig_part(c)

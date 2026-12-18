@@ -386,7 +386,7 @@ async function oldLayout() {
     check('...its config\'s layout older than this build\'s: the factory rig', set.brightness === 100 &&
           after.startsWith(before.slice(0, 8)), JSON.stringify({ before: layout(before), after: layout(after), set }));
   const saved = await p.link.savedRigs();
-  check('...no saved rigs (what was in their place isn\'t one)', saved.slots === 18 && saved.free === 18 &&
+  check('...no saved rigs (what was in their place isn\'t one)', saved.count === 0 && saved.free === saved.total && saved.total > 0 &&
         saved.rigs.length === 0, JSON.stringify(saved));
   const four = await p._raw.request(L.CMD.BEGIN, [4, ...L.num(img.length, 5), ...L.num(crc32(img), 5)]);
   check('...an older editor\'s firmware target (4) is unknown to it (NAK 8)', four.cmd === L.CMD.NAK && four.body[0] === 8,

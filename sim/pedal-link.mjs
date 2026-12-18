@@ -19,10 +19,10 @@
 //   await link.hold()              what holding the push does, at once (protocol 10)
 //   await link.readSettings() / writeSettings({ brightness: 40 })
 //   await link.upload({ program, config })
-//   await link.savedRigs()         the rigs it keeps (protocol 11): {slots, free, rigs: [{slot, name, id, ...}]}
-//   await link.readSavedRig(slot)  one of them: {config, program}
-//   await link.saveRig({ config, program }, { replace })   kept under its config's name: its slot
-//   await link.deleteSavedRig(slot)
+//   await link.savedRigs()         the rigs it keeps (protocol 13): {count, free, total, rigs: [{serial, name, id, ...}]}
+//   await link.readSavedRig(serial)  one of them: {config, program}
+//   await link.saveRig({ config, program }, { replace })   kept under its config's name: its serial
+//   await link.deleteSavedRig(serial)
 //   link.onTuner = (open) => ...   the pedal's tuner opened or closed (protocol 12; TUNER.md): unasked
 //   link.close()                   done with it: nothing more sent, everything waiting stops
 //
@@ -41,7 +41,6 @@ export const CMD = {
 // Targets (SYSEX.md). The firmware was 4 on the first flash layout; 6 is the
 // second's (SYSEX-DFU.md), so neither firmware is ever written into the other's map.
 export const TARGET_RULES = 1, TARGET_CONFIG = 2, TARGET_BOARD = 3, TARGET_SAVED_RIG = 5, TARGET_FIRMWARE = 6;
-export const TARGET_SAVED_FIRST = 32;   // READ and CLEAR of 32 + k: saved rig k (protocol 11)
 const CHUNK = 256;                   // DATA's bytes every protocol takes (protocol 7's INFO says more: 1024)
 const TURN_BIAS = 8192;
 const SCREENS = { release: 0, home: 1, setup: 2, controls: 3, control: 4, display: 5, system: 6, palette: 7, learn: 8 };
@@ -56,7 +55,7 @@ const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too larg
 export const SE_ORDER = 3;           // NAK: DATA at the wrong offset; its value is the one the pedal wants
 export const SE_CHECK = 10;          // NAK: the frame's check didn't match; send it again
 export const SE_BUSY = 11;           // NAK: someone's using its menus; send the upload again once they're done
-export const SE_FULL = 12;           // NAK: every saved-rig slot is taken (protocol 11)
+export const SE_FULL = 12;           // NAK: no room for another saved rig (protocol 11)
 const LOST = "The pedal didn't get that. Check the cable.";
 const CLOSED = 'The connection to the pedal was closed.';
 // What a request (or DATA) waiting on a link that's closed fails with.
@@ -161,7 +160,9 @@ export function decodeInfo(b) {
       // The flash map its slots are in (SYSEX-DFU.md): 2 since protocol 11 (bit 4), 1 before; 0 if it can't update.
       layout: ff & 16 ? 2 : ff & 1 ? 1 : 0,
     },
-    savedRigs: !!(ff & 32),            // it keeps rigs (protocol 11): RIGS, target 5
+    // It keeps rigs (protocol 11): RIGS, target 5; as this speaks to it since
+    // protocol 13 (by serial, deflated); an older one's are left alone.
+    savedRigs: !!(ff & 32) && b[0] >= 13,
     programFormat: b[38],
     mode: b[39] ? 'editing' : 'playing',
     subscribed: !!(b[40] & 1), locked: !!(b[40] & 2),
@@ -225,6 +226,15 @@ export function splitRig(bytes) {
   if (n < 1 || 4 + n > bytes.length) throw new Error('not a saved rig');
   return { config: bytes.slice(4, 4 + n), program: bytes.slice(4 + n) };
 }
+
+// A saved rig goes to and comes from the pedal deflated (raw deflate, RFC 1951:
+// protocol 13), as it keeps it.
+async function throughStream(bytes, stream) {
+  const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+  return new Uint8Array(await out.arrayBuffer());
+}
+export const deflateRaw = (bytes) => throughStream(bytes, new CompressionStream('deflate-raw'));
+export const inflateRaw = (bytes) => throughStream(bytes, new DecompressionStream('deflate-raw'));
 
 export class PedalError extends Error {
   constructor(code, value) {
@@ -383,10 +393,10 @@ export class PedalLink {
     return info;
   }
 
-  async read(target) {
+  async read(target, rest = []) {
     const out = [];
     for (;;) {
-      const r = await this.request(CMD.READ, [target, ...num(out.length, 3)]);
+      const r = await this.request(CMD.READ, [target, ...num(out.length, 3), ...rest]);
       if (r.cmd === CMD.NAK) throw new PedalError(r.body[0], getNum(r.body, 1, 5));
       const chunk = unpack7(r.body.slice(6));
       if (!chunk.length) return Uint8Array.from(out);
@@ -395,21 +405,23 @@ export class PedalLink {
   }
   async readBoard() { return JSON.parse(new TextDecoder().decode(await this.read(TARGET_BOARD))); }
 
-  // ---- saved rigs (protocol 11; SYSEX.md, "Saved rigs") ------------------------
-  // The rigs it keeps, one of each name: {slots (how many it can), free, rigs:
-  // [{slot, name, id, fingerprint, version ('xxxxxxxx'), edited, length}]}.
+  // ---- saved rigs (protocol 13; SYSEX.md, "Saved rigs") ------------------------
+  // The rigs it keeps, one of each name: {count, free and total (bytes of its
+  // store), rigs: [{serial, name, id, fingerprint, version ('xxxxxxxx'), edited,
+  // length (as kept: deflated)}]}, by name. A serial names one rig for good:
+  // saved again, a rig gets a new one.
   async savedRigs() {
     const rigs = [];
-    let slots = 0, free = 0;
-    for (let from = 0; from !== 0x7f;) {
-      const r = await this.request(CMD.RIGS, [from]);
+    let count = 0, free = 0, total = 0;
+    for (let from = 1; from;) {
+      const r = await this.request(CMD.RIGS, num(from, 5));
       if (r.cmd === CMD.NAK) throw new PedalError(r.body[0], getNum(r.body, 1, 5));
       const b = r.body;
-      [slots, free, from] = b;
-      for (let i = 3; i < b.length;) {
-        const e = { slot: b[i], fingerprint: hex(getNum(b, i + 1, 5), 8), version: hex(getNum(b, i + 6, 5), 8),
-                    edited: b[i + 11] === 1, length: getNum(b, i + 12, 3) };
-        i += 15;
+      count = getNum(b, 0, 2); free = getNum(b, 2, 5); total = getNum(b, 7, 5); from = getNum(b, 12, 5);
+      for (let i = 17; i < b.length;) {
+        const e = { serial: getNum(b, i, 5), fingerprint: hex(getNum(b, i + 5, 5), 8), version: hex(getNum(b, i + 10, 5), 8),
+                    edited: b[i + 15] === 1, length: getNum(b, i + 16, 3) };
+        i += 19;
         const texts = [];
         for (let t = 0; t < 2; t++) {
           const n = b[i], packed = n + Math.ceil(n / 7);
@@ -420,21 +432,25 @@ export class PedalLink {
         rigs.push(e);
       }
     }
-    return { slots, free, rigs };
+    rigs.sort((x, y) => x.name.localeCompare(y.name) || x.serial - y.serial);   // (by name, as its menu lists them)
+    return { count, free, total, rigs };
   }
   // One: {config (its blob, bytes), program (bytes; empty: none)}.
-  async readSavedRig(slot) { return splitRig(await this.read(TARGET_SAVED_FIRST + slot)); }
+  async readSavedRig(serial) {
+    return splitRig(await inflateRaw(await this.read(TARGET_SAVED_RIG, num(serial, 5))));
+  }
   // Kept on the pedal under its config's name (a saved rig of that name is
-  // replaced); `replace`: the slot it may go over when none is free. Its slot.
-  async saveRig({ config, program = new Uint8Array(0) }, { replace = -1 } = {}) {
-    const bytes = joinRig(config, program);
+  // replaced once it's in); `replace`: the rig it may delete first when there's
+  // no room for both. Its serial.
+  async saveRig({ config, program = new Uint8Array(0) }, { replace = 0 } = {}) {
+    const bytes = await deflateRaw(joinRig(config, program));
     const crc = crc32(bytes);
     await this.command(CMD.BEGIN, [TARGET_SAVED_RIG, ...num(bytes.length, 5), ...num(crc, 5),
-                                   replace >= 0 ? replace : 0x7f]);
+                                   ...num(replace > 0 ? replace : 0, 5)]);
     await this.sendData(bytes, { chunk: this.chunk });
     return this.command(CMD.COMMIT);
   }
-  deleteSavedRig(slot) { return this.command(CMD.CLEAR, [TARGET_SAVED_FIRST + slot]); }
+  deleteSavedRig(serial) { return this.command(CMD.CLEAR, [TARGET_SAVED_RIG, ...num(serial, 5)]); }
   readConfig() { return this.read(TARGET_CONFIG); }
   readRules() { return this.read(TARGET_RULES); }
 

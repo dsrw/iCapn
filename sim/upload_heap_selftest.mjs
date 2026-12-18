@@ -9,6 +9,8 @@
 // csource/build/icaptain_a.elf), core0's stack by painting it. Then a
 // firmware's DATA (the first 128 KB of one, then ABORT; this emulator doesn't
 // write flash), in 1 KB frames as many in flight as INFO says, the same.
+// Then each kept as a saved rig on a pedal that writes its flash: saved in its
+// menus, sent from the editor, loaded in its menus (deflate and inflate), the same.
 //   node upload_heap_selftest.mjs            (N=4 uploads each; PEAK=1 also finds
 //                                             the most in use at once: slow)
 // Needs nim, the firmware build (build_pico.sh), ../build/nemu.wasm (web/build.sh).
@@ -258,6 +260,48 @@ check('the heap keeps its room', h.peak <= LIMIT - HEAP0 - 16 * 1024,
       `(break at most ${kb(h.peak)} of ${kb(LIMIT - HEAP0)}; in use after each: ${used.map(kb).join(', ')}` +
       (process.env.PEAK ? `; most at once ${kb(peakUsed)}` : '') + ')');
 check("core0's stack stays in its 8 KB", deepest > 0 && deepest <= STACK_TOP - STACK_LIMIT, `(${deepest} bytes at most)`);
+// Each of them kept as a saved rig, on a pedal whose flash is written
+// (`flashWrites`): Save rig in its menus (deflated on the pedal: its tables on
+// the heap), sent again from the editor (target 5: inflated to check it), then
+// Load rig in its menus after another rig (inflated: its program straight into
+// the rules region's staging buffer), the heap and core0's stack keeping their room.
+{
+  const quiet = core;
+  core = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: true }, 'nemu');
+  core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  const p2 = await Pedal.connect({ env: plugIn(core), IcapLink, leaseS: 0, timeoutMs: 20_000, onLeds: () => {} });
+  const tick = () => new Promise((r) => setImmediate(r));
+  const wait = async (ms) => { const end = core.clock.nanos + ms * 1e6; while (core.clock.nanos < end) await tick(); };
+  const click = async () => { await p2.link.push(true); await wait(60); await p2.link.push(false); await wait(200); };
+  const turn = async (n) => { if (n) { await p2.link.turn(n); await wait(200); } };
+  const toRig = async () => { await p2.link.hold(); await wait(300); await click(); };   // home > Setup > Rig
+  const other = upload({ icapn: 1, name: 'Other', editor: { id: 'rig-other' }, gear: {}, controls: [] });
+  let deepest2 = 0;
+  const watch = async (f) => { paintStack(); const r = await f(); deepest2 = Math.max(deepest2, stackDepth()); return r; };
+  for (const [shape, u] of Object.entries(rigs)) {
+    for (const r of (await p2.link.savedRigs()).rigs) await p2.link.deleteSavedRig(r.serial);
+    const up = await p2.upload({ program: Uint8Array.from(u.program), config: u.config });
+    await wait(3000);
+    await watch(async () => { await toRig(); await turn(-2); await click(); await wait(1500); });   // Save rig
+    let list = await p2.link.savedRigs();
+    const kept = list.rigs.length === 1 && list.rigs[0].fingerprint === u.fingerprint;
+    const serial = await watch(() => p2.link.saveRig({ config: Uint8Array.from(u.config), program: Uint8Array.from(u.program) }));
+    list = await p2.link.savedRigs();
+    const sent = list.rigs.length === 1 && list.rigs[0].serial === serial;
+    await p2.upload({ program: Uint8Array.from(other.program), config: other.config });
+    await wait(3000);
+    await watch(async () => { await toRig(); await turn(-1); await click(); await click(); await click(); await click(); await wait(1500); });
+    const info = await p2.link.readInfo();
+    const hb = heap();
+    check(`${shape}: saved on the pedal, sent as a saved rig, loaded: the heap keeps its room`,
+          up.ok && kept && sent && info.rig.fingerprint === u.fingerprint && !core.faulted && hb.peak <= LIMIT - HEAP0 - 16 * 1024,
+          `(${list.rigs[0]?.length} bytes deflated of ${u.config.length + u.program.length + 4}; break at most ${kb(hb.peak)}; in use ${kb(hb.used)})` +
+          (kept && sent ? '' : JSON.stringify(list)));
+  }
+  check("...core0's stack stays in its 8 KB", deepest2 > 0 && deepest2 <= STACK_TOP - STACK_LIMIT, `(${deepest2} bytes at most)`);
+  await p2.close();
+  core = quiet;
+}
 // Each of them stored, as a pedal powered on with it (and as the editor boots its
 // simulator): loaded from flash, the same room.
 for (const [shape, u] of Object.entries(rigs)) {

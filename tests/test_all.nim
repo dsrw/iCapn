@@ -1456,7 +1456,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.on(SC_RIG)
     check ui.labels(cfg) == @["Controls", "Pages", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
                               "Unlit switches", "Encoder", "Boot message", "New rig", "Load rig"]   # (no saved rigs here: the demos)
-    ui.saved_slots = 18                                # a pedal that keeps rigs
+    ui.keeps_rigs = true                               # a pedal that keeps rigs
     check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]
     check screen_title(ui, cfg) == FACTORY_RIG_NAME   # the rig's name is its title
     var nameless = cfg
@@ -1474,7 +1474,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check demos.len >= 3 and "Demo: Band rig" in demos
     check ui.labels(cfg) == @["No saved rigs yet:", "Save rig keeps this one"] & demos
     check screen_title(ui, cfg) == "Load rig"
-    ui.saved = @[SavedEntry(slot: 3, name: "Band"), SavedEntry(slot: 0, name: "")]
+    ui.saved = @[SavedEntry(serial: 3, name: "Band"), SavedEntry(serial: 1, name: "")]
     check ui.labels(cfg) == @["Band", "No name"] & demos
     ui.saved_pick = ui.saved[0]
     ui.on(SC_SAVED_RIG)
@@ -1482,7 +1482,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.on(SC_SAVED_RIGS)
     ui.sel = 3                                         # the second demo: Load only (it can't go)
     ui.click(cfg)
-    check ui.screen == SC_SAVED_RIG and ui.saved_pick == SavedEntry(slot: DEMO_SLOT + 1, name: DEMO_NAMES[1])
+    check ui.screen == SC_SAVED_RIG and ui.saved_pick == SavedEntry(serial: DEMO_SERIAL + 1, name: DEMO_NAMES[1])
     check ui.labels(cfg) == @["Load"]
     ui.saved = @[]
 
@@ -1571,7 +1571,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check same_rig(cfg, factory_rig()) and cfg.system.brightness == 25   # the pedal's own kept
 
   test "Save rig: a new one at once; one of its name, or no room, asks first":
-    ui.saved_slots = 18
+    ui.keeps_rigs = true
     ui.saved_room = true
     ui.saved_as = -1
     ui.on(SC_RIG)
@@ -1588,10 +1588,10 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.confirm_sel = 1; ui.click(cfg)                  # No
     check ui.screen == SC_RIG and ui.rig_request == RQ_NONE
     ui.click(cfg); ui.click(cfg)                       # Yes
-    check ui.screen == SC_MAIN and ui.rig_request == RQ_SAVE and ui.rig_request_slot == 4
+    check ui.screen == SC_MAIN and ui.rig_request == RQ_SAVE and ui.rig_request_serial == 4
     ui.rig_request = RQ_NONE
     ui.saved_as = -1
-    ui.saved_room = false                              # every slot taken
+    ui.saved_room = false                              # no room
     ui.on(SC_RIG)
     ui.sel = ui.item_row(cfg, AC_RIG_SAVE)
     ui.click(cfg)
@@ -1600,20 +1600,20 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.screen == SC_SAVED_RIGS and ui.rig_request == RQ_NONE
 
   test "Load rig: a saved rig, then Load or Delete, each asked first":
-    ui.saved_slots = 18
-    ui.saved = @[SavedEntry(slot: 5, name: "Band"), SavedEntry(slot: 2, name: "Solo")]
+    ui.keeps_rigs = true
+    ui.saved = @[SavedEntry(serial: 5, name: "Band"), SavedEntry(serial: 2, name: "Solo")]
     ui.on(SC_RIG)
     ui.sel = ui.item_row(cfg, AC_RIG_LOAD)
     ui.click(cfg)
     check ui.screen == SC_SAVED_RIGS
     ui.rotate(cfg, 1)
     ui.click(cfg)                                      # Solo
-    check ui.screen == SC_SAVED_RIG and ui.saved_pick.slot == 2
+    check ui.screen == SC_SAVED_RIG and ui.saved_pick.serial == 2
     ui.sel = ui.item_row(cfg, AC_SAVED_DELETE)
     ui.click(cfg)
     check ui.screen == SC_CONFIRM and ui.confirm.msg == "Delete this rig?" and "Solo" in ui.confirm.detail
     ui.click(cfg)                                      # Yes: back to the list
-    check ui.screen == SC_SAVED_RIGS and ui.rig_request == RQ_DELETE and ui.rig_request_slot == 2
+    check ui.screen == SC_SAVED_RIGS and ui.rig_request == RQ_DELETE and ui.rig_request_serial == 2
     ui.rig_request = RQ_NONE
     ui.sel = 0
     ui.click(cfg)                                      # Band
@@ -1623,7 +1623,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.confirm_sel = 1; ui.click(cfg)                  # No
     check ui.screen == SC_SAVED_RIG and ui.rig_request == RQ_NONE
     ui.click(cfg); ui.click(cfg)                       # Yes: home, and core0 loads it
-    check ui.screen == SC_MAIN and ui.rig_request == RQ_LOAD and ui.rig_request_slot == 5
+    check ui.screen == SC_MAIN and ui.rig_request == RQ_LOAD and ui.rig_request_serial == 5
 
   test "Factory reset (System) still resets everything":
     cfg.system.brightness = 5

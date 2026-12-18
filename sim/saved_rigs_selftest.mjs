@@ -4,11 +4,11 @@
 // code (connect_bridge.nim, as connect_selftest.mjs). A rig uploaded, then
 // kept with the pedal's own menus (Setup > Rig > Save rig, driven with its
 // encoder over INPUT); another kept from the editor (target 5); both listed
-// (RIGS) and read back (READ 32 + slot) as they went; one loaded with the
-// pedal's menus (Load rig > it > Load > Yes): the pedal plays it, in step with
-// the editor (its id, the version it was saved at, not edited); one deleted
-// (CLEAR 32 + slot). On the emulator, with its flash written (`flashWrites`),
-// they're still there after a restart.
+// (RIGS) and read back (READ 5 and its serial: deflated, as kept) as they went;
+// one loaded with the pedal's menus (Load rig > it > Load > Yes): the pedal
+// plays it, in step with the editor (its id, the version it was saved at, not
+// edited); one deleted (CLEAR 5 and its serial). On the emulator, with its flash
+// written (`flashWrites`), they're still there after a restart.
 //   node sim/saved_rigs_selftest.mjs            both engines (the emulator, then the host engine)
 //   ICAP_SIM_ENGINE=host node sim/saved_rigs_selftest.mjs     one
 // Needs nim, icaptain-sim.uf2, ../build/nemu.wasm and ../build/host.wasm (web/build.sh).
@@ -80,8 +80,8 @@ async function until(cond, ms = 3000) {
 }
 const wait = (ms) => until(() => false, ms);
 
-function boot(engine, flash = null) {
-  const c = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: engine === 'nemu' }, engine);
+function boot(engine, flash = null, flashLog2 = 21) {
+  const c = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: engine === 'nemu', flashLog2 }, engine);
   if (flash) c._flash().set(flash);
   c.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
   return c;
@@ -111,10 +111,11 @@ async function scenario(engine) {
   console.log(`-- ${engine}`);
   core = boot(engine);
   let p = await connect();
-  check('connected: it keeps rigs, none yet', p.connected && p.info.savedRigs && p.info.protocol >= 11,
+  check('connected: it keeps rigs, none yet', p.connected && p.info.savedRigs && p.info.protocol >= 13,
         JSON.stringify(p.info.firmware));
   let list = await p.link.savedRigs();
-  check('RIGS: 18 slots, all free', list.slots === 18 && list.free === 18 && list.rigs.length === 0, JSON.stringify(list));
+  check('RIGS: none, its store (162 sectors of 4 KB on 2 MB) all free', list.count === 0 && list.total === 162 * 4096 &&
+        list.free === list.total && list.rigs.length === 0, JSON.stringify(list));
 
   // The firmware's demo rigs, after the saved ones in Load rig (none yet: two notes, then
   // the demos): Band rig loaded, its program too (its switch 1 sends).
@@ -137,7 +138,7 @@ async function scenario(engine) {
   const sent = core.takeMidi();
   check('...its program too: switch 1 (Drive) sends', sent.length >= 3, JSON.stringify(sent));
   list = await p.link.savedRigs();
-  check('...and no saved rig slot used', list.free === 18, JSON.stringify(list));
+  check('...and none of its store used', list.free === list.total, JSON.stringify(list));
 
   // A rig from the editor, then Save rig in the pedal's menus.
   const band = doc('Band', 'rig-band', 'snapshot-groups');
@@ -153,26 +154,29 @@ async function scenario(engine) {
   const kept = list.rigs.find((x) => x.name === 'Band');
   check('Save rig, in its menus: kept under its name, which rig it is, in step', list.rigs.length === 1 && !!kept &&
         kept.id === 'rig-band' && kept.fingerprint === upBand.fingerprint && kept.version === upBand.fingerprint &&
-        !kept.edited && list.free === 17, JSON.stringify(list));
-  let back = await p.link.readSavedRig(kept.slot);
-  check('READ 32 + slot: its config (which rig) and its program', same(Array.from(back.program), upBand.program) &&
+        !kept.edited && list.free < list.total && kept.serial > 0, JSON.stringify(list));
+  const freeOne = list.free;
+  let back = await p.link.readSavedRig(kept.serial);
+  check('READ 5 and its serial: its config (which rig) and its program', same(Array.from(back.program), upBand.program) &&
         C.fromPedal(back.config).doc?.editor?.id === 'rig-band', JSON.stringify({ prog: back.program.length, want: upBand.program.length }));
 
   // Another, kept from the editor (target 5): not played, kept.
   const solo = doc('Solo set', 'rig-solo', 'band-rig');
   const upSolo = C.upload(solo);
-  const slot = await p.link.saveRig({ config: Uint8Array.from(upSolo.config), program: Uint8Array.from(upSolo.program) });
+  const serial = await p.link.saveRig({ config: Uint8Array.from(upSolo.config), program: Uint8Array.from(upSolo.program) });
   list = await p.link.savedRigs();
   const s2 = list.rigs.find((x) => x.name === 'Solo set');
-  check('kept from the editor (target 5): its slot, listed, in step; the pedal still plays its rig', !!s2 && s2.slot === slot &&
+  check('kept from the editor (target 5, deflated): its serial, listed, in step; the pedal still plays its rig', !!s2 && s2.serial === serial &&
         s2.id === 'rig-solo' && s2.fingerprint === upSolo.fingerprint && s2.version === upSolo.fingerprint && !s2.edited &&
         (await p.link.readInfo()).rig.id === 'rig-band', JSON.stringify(list));
-  back = await p.link.readSavedRig(slot);
+  back = await p.link.readSavedRig(serial);
   check('...read back as it went', same(Array.from(back.config), upSolo.config) && same(Array.from(back.program), upSolo.program));
   const again = await p.link.saveRig({ config: Uint8Array.from(upSolo.config), program: Uint8Array.from(upSolo.program) });
   list = await p.link.savedRigs();
-  check('...again: the one of its name replaced', list.rigs.length === 2 && list.rigs.filter((x) => x.name === 'Solo set').length === 1 &&
-        list.rigs.find((x) => x.name === 'Solo set').slot === again, JSON.stringify(list));
+  check('...again: the one of its name replaced (a new serial)', list.rigs.length === 2 &&
+        list.rigs.filter((x) => x.name === 'Solo set').length === 1 && again > serial &&
+        list.rigs.find((x) => x.name === 'Solo set').serial === again, JSON.stringify(list));
+  check('...the old one gone: READ of its serial, NAK 8', await p.link.readSavedRig(serial).then(() => false, (e) => e.code === 8));
 
   // Load rig in its menus: Solo set (the list by name), Load, Yes.
   const order = [...list.rigs].sort(byName);
@@ -196,12 +200,14 @@ async function scenario(engine) {
   check('...its program with it', same(Array.from(now.program), upSolo.program) && info.rules.length === upSolo.program.length,
         JSON.stringify({ got: now.program.length, want: upSolo.program.length }));
 
-  // Deleted from the editor (CLEAR 32 + slot); a slot with nothing: NAK 8.
-  await p.link.deleteSavedRig(kept.slot);
+  // Deleted from the editor (CLEAR 5 and its serial); a serial with nothing: NAK 8.
+  const freeTwo = list.free;
+  await p.link.deleteSavedRig(kept.serial);
   list = await p.link.savedRigs();
-  check('CLEAR 32 + slot: deleted', list.rigs.length === 1 && list.rigs[0].name === 'Solo set' && list.free === 17, JSON.stringify(list));
-  check('...nothing there: NAK 8', await p.link.readSavedRig(kept.slot).then(() => false, (e) => e.code === 8) &&
-        await p.link.deleteSavedRig(kept.slot).then(() => false, (e) => e.code === 8));
+  check('CLEAR 5 and its serial: deleted', list.rigs.length === 1 && list.rigs[0].name === 'Solo set' &&
+        list.free === freeTwo + (list.total - freeOne), JSON.stringify(list));
+  check('...nothing there: NAK 8', await p.link.readSavedRig(kept.serial).then(() => false, (e) => e.code === 8) &&
+        await p.link.deleteSavedRig(kept.serial).then(() => false, (e) => e.code === 8));
 
   if (engine === 'nemu') {
     // Restarted (its flash as it is): still there.
@@ -212,6 +218,25 @@ async function scenario(engine) {
     list = await p.link.savedRigs();
     check('restarted: still kept, and it plays the rig it loaded', list.rigs.length === 1 && list.rigs[0].name === 'Solo set' &&
           p.info.rig.id === 'rig-solo', JSON.stringify({ list, rig: p.info.rig }));
+  }
+  if (engine === 'nemu') {
+    // On a bigger chip (its JEDEC ID says 8 MB, as the STD10's board does): rigs
+    // past 2 MB too, the top first; the rig kept below 2 MB still there.
+    const flash = core._flash().slice();
+    await p.close();
+    core = boot(engine, flash, 23);
+    p = await connect();
+    list = await p.link.savedRigs();
+    const before = list.free;
+    check('an 8 MB chip: its store is 2 MB to the end too', list.total === (162 + 1536) * 4096 && list.rigs.length === 1,
+          JSON.stringify({ total: list.total, free: list.free }));
+    const top = await p.link.saveRig({ config: Uint8Array.from(upBand.config), program: Uint8Array.from(upBand.program) });
+    const f = core._flash();
+    const at = 8 * 1024 * 1024 - 4096;
+    const magic = String.fromCharCode(...f.slice(at, at + 4));
+    list = await p.link.savedRigs();
+    check('...a rig saved there goes in its top sector', top > 0 && magic === 'ICR2' && list.free < before && list.rigs.length === 2,
+          JSON.stringify({ magic, free: list.free }));
   }
   await p.close();
   const t = timers.pending();

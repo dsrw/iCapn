@@ -27,7 +27,7 @@ type
     RA_READ      ## answer with read_reply(), given `target`'s bytes
     RA_CONNECT   ## a command for the editor's connection (`cmd`, `body`): the caller answers
     RA_FW_BEGIN  ## a firmware or a saved rig (`target`) is coming (`length`, `crc`; a saved
-                 ## rig: `replace`): get ready, then fw_reply()
+                 ## rig: `rig`, the one it may replace): get ready, then fw_reply()
     RA_FW_DATA   ## its next bytes, in order (`body`): write them, then fw_reply()
     RA_FW_COMMIT ## all of it's here: check it and keep it (a firmware: the one to boot),
                  ## then fw_reply()
@@ -37,13 +37,14 @@ type
     action*: RxAction
     target*: uint8
     offset*: int               ## RA_READ: where from
+    rig*: uint32               ## RA_READ, RA_CLEAR of a saved rig: its serial; RA_FW_BEGIN of
+                               ## one: the rig it may replace if there's no room (0: none)
     seq*: uint8                ## RA_INFO / RA_READ / RA_CONNECT: the request's seq
     cmd*: uint8                ## RA_CONNECT: which command
     body*: seq[uint8]          ## ...and its body; RA_FW_DATA: the bytes
     length*: int               ## RA_FW_BEGIN: the image's length...
     crc*: uint32               ## ...and CRC
-    replace*: int              ## ...a saved rig: the slot it replaces (-1: none), if there's no room
-    value*: int                ## RA_FW_COMMIT: what its ACK says (a saved rig: the slot it went to)
+    value*: int                ## RA_FW_COMMIT: what its ACK says (a saved rig: its serial)
     check*: uint32             ## the request's check, to `remember` its answer by
     rcmd: uint8                ## the request's command
     remember*: bool            ## a command that does something: keep its answer for a resend
@@ -184,6 +185,15 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   for c in self.firmware: b.add(uint8(ord(c)) and 0x7F)
   reply(CMD_INFO, sq, b)
 
+proc read_reply_part*(sq: uint8, total, offset: int, part: open_array[uint8]): seq[uint8] =
+  ## DATA_OUT: `part` (up to READ_BYTES of an item of `total` bytes) from `offset`.
+  if offset < 0 or offset > total: return nak(sq, SE_SIZE, total)
+  var b: seq[uint8]
+  b.put_num(uint32(offset), 3)
+  b.put_num(uint32(total), 3)
+  if part.len > 0: b.add pack7(part)
+  reply(CMD_DATA_OUT, sq, b)
+
 proc read_reply*(sq: uint8, item: open_array[uint8], offset: int): seq[uint8] =
   ## DATA_OUT: up to READ_BYTES of `item` from `offset` (none at the end).
   if offset < 0 or offset > item.len: return nak(sq, SE_SIZE, item.len)
@@ -233,12 +243,13 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     result.action = RA_INFO
     result.seq = sq
   of CMD_READ:
-    if body.len < 4 or (body[0] notin [TARGET_RULES, TARGET_CONFIG, TARGET_BOARD] and
-                        body[0] < TARGET_SAVED_FIRST):
+    if body.len < 4 or body[0] notin [TARGET_RULES, TARGET_CONFIG, TARGET_BOARD, TARGET_SAVED_RIG]:
       return RxOut(reply: nak(sq, SE_TARGET))
+    if body[0] == TARGET_SAVED_RIG and body.len < 9: return RxOut(reply: nak(sq, SE_FRAME))
     result.action = RA_READ
     result.target = body[0]
     result.offset = int(get_num(body, 1, 3))
+    if body[0] == TARGET_SAVED_RIG: result.rig = get_num(body, 4, 5)
     result.seq = sq
   of CMD_BEGIN:
     if body.len < 11: return RxOut(reply: nak(sq, SE_FRAME))
@@ -264,7 +275,7 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
       result.target = target
       result.length = length
       result.crc = self.crc
-      result.replace = (if body.len >= 12 and body[11] < 0x7F: int(body[11]) else: -1)
+      if target == TARGET_SAVED_RIG and body.len >= 16: result.rig = get_num(body, 11, 5)
     else:
       self.data = new_string_of_cap(length)
       result.reply = ack(sq, 0)
@@ -317,11 +328,13 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     self.drop()
     result.reply = ack(sq, 0)
   of CMD_CLEAR:
-    if body.len < 1 or (body[0] notin [TARGET_RULES, TARGET_CONFIG] and body[0] < TARGET_SAVED_FIRST):
+    if body.len < 1 or body[0] notin [TARGET_RULES, TARGET_CONFIG, TARGET_SAVED_RIG]:
       return RxOut(reply: nak(sq, SE_TARGET))
+    if body[0] == TARGET_SAVED_RIG and body.len < 6: return RxOut(reply: nak(sq, SE_FRAME))
     self.pending_seq = sq
     result.action = RA_CLEAR
     result.target = body[0]
+    if body[0] == TARGET_SAVED_RIG: result.rig = get_num(body, 1, 5)
   of CMD_REBOOT:
     result.reply = ack(sq, 0)
     result.action = RA_REBOOT
@@ -377,10 +390,11 @@ proc host_frames*(target: uint8, item: open_array[uint8], chunk = CHUNK_BYTES): 
   sq = (sq + 1) and 0x7F
   result.add encode(Frame(cmd: CMD_COMMIT, seq: sq))
 
-proc read_frame*(target: uint8, offset: int, sq = 0'u8): seq[uint8] =
-  ## READ: ask for `target` from `offset`.
+proc read_frame*(target: uint8, offset: int, sq = 0'u8, rig = 0'u32): seq[uint8] =
+  ## READ: ask for `target` from `offset` (a saved rig: the one with serial `rig`).
   var b = @[target]
   b.put_num(uint32(offset), 3)
+  if target == TARGET_SAVED_RIG: b.put_num(rig, 5)
   encode(Frame(cmd: CMD_READ, seq: sq, body: b))
 
 type
