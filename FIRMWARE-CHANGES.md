@@ -1239,7 +1239,7 @@ toe (11) and the boot message (31).
      out once as it stands: each toggle's on or off message, each list's chosen
      option's messages, each knob's value once known (with their Send MIDI steps, no
      other steps; actions send nothing), the standard toggles' CCs, the encoder's
-     value, the expression pedals' toggles. After an upload the same, 300 ms after its
+     value (when it sends MIDI), the push's and the expression pedals' toggles. After an upload the same, 300 ms after its
      last part, without the start steps. One message every 3 ms (about 50 a rig: 150
      ms), a message the rig sends meanwhile to the same CC or program replacing the
      queued one.
@@ -1255,7 +1255,7 @@ toe (11) and the boot message (31).
      the host engine in RAM (lost with the page); the ESP32-S3 keeps none (as with
      saved rigs: every rig starts from its start values) but still sends the state at
      boot.
-   - About 26.5 KB of app (slot A 595044 bytes before, 622148 after) and 88 bytes of
+   - About 26.5 KB of app (slot A 595044 bytes before, 622164 after) and 88 bytes of
      static RAM (`.bss` 112476 before, 112564 after); the heap test's rigs still boot
      and run (`upload_heap_selftest`: 114.5 KB at most of 142.5).
    - Checked by `test_live_store` (in `test_all`) and `node sim/live_state_selftest.mjs`

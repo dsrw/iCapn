@@ -737,8 +737,9 @@ proc live_hash*(self: Engine, h: var uint32) =
 proc resync*(self: var Engine) =
   ## Send the standard controls' state as it stands, changing none of it: each
   ## toggle switch's message for on or off (on every page), the encoder's
-  ## value (absolute), the push's and each toggle pedal's on or off. After a
-  ## boot or a rig loaded, so the gear ends up where the pedal shows.
+  ## value (absolute, when it sends MIDI), the push's and each toggle pedal's
+  ## on or off. After a boot or a rig loaded, so the gear ends up where the
+  ## pedal shows.
   let c = self.config
   for i in 0 ..< min(self.sw.len, c.switches.len):
     if c.switches[i].advanced: continue
@@ -747,7 +748,7 @@ proc resync*(self: var Engine) =
       let s = c.on_page(p, i)
       if s.send_mode == SEND_TOGGLE: self.send_record(s, self.state_on(p, i).is_on)
   let e = c.encoder
-  if not e.advanced and e.mode == ENC_ABSOLUTE:
+  if not e.advanced and e.mode == ENC_ABSOLUTE and c.system.encoder_use == EU_MIDI:
     self.emit(cc(self.channel_of(e.channel), e.cc, uint8(self.enc_value.clamp(0, 127))))
   if not e.advanced and c.push.send_mode == PUSH_TOGGLE:
     self.emit(cc(self.channel_of(c.push.channel), c.push.cc, if self.push_on: 127'u8 else: 0'u8))
