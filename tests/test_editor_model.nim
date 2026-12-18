@@ -1060,12 +1060,14 @@ suite "the Pedal, the rig's events, and patterns":
     var d = example("snapshot-groups").bare_pedal
     check d.gear_ids[0] == PEDAL_ID and PEDAL_ID notin d.own_gear_ids
     let g = d.gear(PEDAL_ID)
-    check g.is_memory and g.toggles.map_it(it.part_id) == @["power", "has_battery"]
+    check g.is_memory and g.toggles.map_it(it.part_id) == @["power", "has_battery", "tuner"]
     check g.lists.map_it(it.part_id) == @["sw3"] and g.lists[0].is_states       # (switch 3's states)
     check g.knobs.map_it(it.part_id) == @["brightness", "battery"]
-    check g.toggles.all_it(it.is_read_only) and g.knob("battery").is_read_only and not g.knob("brightness").is_read_only
+    check g.toggles[0 .. 1].all_it(it.is_read_only) and g.knob("battery").is_read_only and not g.knob("brightness").is_read_only
+    check not g.toggle_part("tuner").is_read_only and g.toggle_part("tuner").is_builtin
     check g.knob("brightness").knob_lo == 0 and g.knob("brightness").knob_hi == 100
-    check not g.can_use(W_ONOFF, PU_SET) and g.can_use(W_ONOFF, PU_READ) and g.can_use(W_KNOB, PU_SET)
+    check g.can_use(W_ONOFF, PU_READ) and g.can_use(W_KNOB, PU_SET)
+    check g.part_pairs(TOGGLES, PU_SET) == @[("tuner", "Tuner")]  # the one yes/no a step sets: the tuner
     check not g.can_use(W_KNOB, PU_OWN) and g.first_use(KNOBS, PU_SET) == "brightness"
     check g.part_pairs(KNOBS, PU_SET) == @[("brightness", "Brightness")]
     d.delete_gear(PEDAL_ID)
@@ -1107,7 +1109,7 @@ suite "the Pedal, the rig's events, and patterns":
     check c["on"]["press"][1] == %*{"op": "knob", "gear": "pedal", "part": "", "value": 3}
     c["on"]["press"].add t
     d.prune
-    check c["on"]["press"][2] == %*{"op": "turn", "on": true}   # no yes/no of its own to set
+    check c["on"]["press"][2] == %*{"op": "turn", "gear": "pedal", "part": "", "on": true}   # (never the tuner instead)
     check new_step("off", %*{"op": "turn", "gear": "pedal", "part": "power", "on": true}) == %*{"op": "turn", "on": false}
     # conditions on them, as the pedal says them
     check d.cond_text(%*{"on": "pedal", "part": "power"}) == "the pedal is on power"
@@ -1124,6 +1126,25 @@ suite "the Pedal, the rig's events, and patterns":
     d.group("verse")["sets"]["pedal"]["power"] = %true
     d.prune
     check d.group("verse")["sets"]["pedal"] == %*{"page": "fx"}
+    uploads(d)
+
+  test "the tuner: a yes/no on the Pedal steps turn on, off or flip, conditions read, and groups set (TUNER.md)":
+    var d = example("band-rig")
+    let c = d.control(sw(3), "main")
+    var a = new_step("toggle")
+    d.set_step_target(a, PEDAL_ID)
+    check a == %*{"op": "toggle", "gear": "pedal", "part": "tuner"}
+    check d.step_missing(a) == "" and d.ref_text(PEDAL_ID, "tuner") == "the tuner"
+    check new_step("on", a) == %*{"op": "turn", "gear": "pedal", "part": "tuner", "on": true}
+    c["on"] = %*{"press": [a]}
+    d.auto_light(c)
+    check c["light"]["when"] == %*{"on": "pedal", "part": "tuner"}
+    check d.cond_text(%*{"on": "pedal", "part": "tuner"}) == "the tuner is up"
+    check d.cond_text(%*{"not": {"on": "pedal", "part": "tuner"}}) == "the tuner is closed"
+    d.set_member_part("verse", PEDAL_ID, "tuner", %true)
+    d.prune
+    check d.group("verse")["sets"]["pedal"]["tuner"] == %true
+    check d.problems.len == 0
     uploads(d)
 
   test "values a step sets from: a number, stepping, a knob or number, what came in, scaled":
@@ -1581,7 +1602,7 @@ suite "conditions: Something is…":
     check new_cond("group", x) == %*{"group": ""} and new_cond("is", %*{"group": "a"}) == %*{"on": "", "part": ""}
     # the Pedal: its yes or no, lists and numbers, the built-in ones too
     check d.cond_parts(PEDAL_ID).map_it(it[1]) == @["On power (yes or no)", "Has a battery (yes or no)",
-                                                   "Brightness (number)", "Battery (number)"]
+                                                   "Tuner (yes or no)", "Brightness (number)", "Battery (number)"]
     let low = d.set_cond_part(d.set_cond_target(new_cond("is"), PEDAL_ID), "battery").set_cond_value("below", %20)
     check low == %*{"not": {"ge": [{"knob": "pedal", "part": "battery"}, 20]}} and d.cond_text(low) == "the battery is below 20%"
 

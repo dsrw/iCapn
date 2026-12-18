@@ -355,7 +355,7 @@ proc part_pairs*(g: JsonNode, kind: string, use = PU_READ): seq[(string, string)
   for p in g.use_parts(kind, use): result.add (p.part_id, p.name_of(p.part_id))
 
 const BUILTIN_WORDS = {PEDAL_PAGE: "the page", PEDAL_BRIGHTNESS: "the brightness", PEDAL_BATTERY: "the battery",
-                      PEDAL_POWER: "power", PEDAL_HAS_BATTERY: "a battery"}.to_table
+                      PEDAL_POWER: "power", PEDAL_HAS_BATTERY: "a battery", PEDAL_TUNER: "the tuner"}.to_table
   ## What steps and conditions call the Pedal's built-in parts.
 
 proc ref_text*(d: JsonNode, gid, pid: string): string =
@@ -1279,6 +1279,9 @@ proc cond_text*(d: JsonNode, x: JsonNode): string =
               else: "its condition holds")
     of PEDAL_HAS_BATTERY:
       return (if k == "on": "the pedal has a battery" elif k == "off": "the pedal has no battery"
+              else: "its condition holds")
+    of PEDAL_TUNER:
+      return (if k == "on": "the tuner is up" elif k == "off": "the tuner is closed"
               else: "its condition holds")
     of PEDAL_PAGE:
       if k == "option":
