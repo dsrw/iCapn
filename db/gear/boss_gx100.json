@@ -1,0 +1,90 @@
+{
+  "icapn_gear": 1,
+  "id": "boss_gx100",
+  "title": "BOSS GX-100",
+  "maker": "BOSS",
+  "model": "GX-100",
+  "kind": "modeller",
+  "covers": "GX-100 ver.2.00; MAP SELECT on FIX (the default map)",
+  "sources": [
+    {
+      "id": "mi",
+      "ref": "BOSS GX-100 / GX-10 MIDI Implementation (recognized data: bank select MSB 0-2, program change through PROGRAM MAP, CC#1-31 and 64-95 for ASSIGN); read in its ver.1.10 edition (March 2022), as the current file refused this fetch",
+      "url": "https://static.roland.com/assets/media/pdf/GX-100_GX-10_MIDI_Imple_eng01_W.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "pg",
+      "ref": "BOSS GX-100 Parameter Guide (ver.2.00), MENU > MIDI: MIDI SETTING and PROGRAM MAP BANK1-BANK3 (U01-1 to U50-4, P01-1 to P25-4)",
+      "url": "https://static.roland.com/manuals/gx-100_parameter_v200/en-US/9173965996100107.html",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "gt100",
+      "ref": "the GT-100's fixed program map (MAP SELECT FIX: bank 0, program 1 is U01-1 and the patches follow in order), taken as the GT-1000's and GX-100's for their first patches",
+      "url": "https://static.roland.com/assets/media/pdf/GT-100_MI.pdf",
+      "kind": "inferred",
+      "confidence": "low",
+      "note": "neither the GT-1000's nor the GX-100's documents list the FIX map"
+    }
+  ],
+  "source": "mi",
+  "notes": "Memories by program change, as the program map says (FIX the default map; PROG the three PROGRAM MAP banks of 128, chosen by bank select CC 0, 0-2). The FIX map isn't listed; the first memories are taken as the GT-100's fixed map has them (program 1, sent as 0, is U01-1, in order): U01-1 to U02-4 listed, low confidence. Nothing else has a fixed CC: effects, tuner, tap, looper and parameters take a CC only through ASSIGN, its SOURCE one of CC#1-31 or 64-95. It receives on RX CHANNEL (channel 1 here). What it sends back: a program change on memory change (MEMORY MIDI), its switches and pedals as CCs, MIDI clock. Its SysEx (Roland RQ1 / DT1 on the published address map: every memory and system parameter, names included) is a two-way protocol: https://static.roland.com/assets/media/pdf/GX-100_GX-10_MIDI_Imple_eng01_W.pdf",
+  "gear": {
+    "name": "GX-100",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "memory",
+        "name": "Memory",
+        "send": "pc",
+        "options": [
+          {
+            "id": "u01_1",
+            "name": "U01-1",
+            "value": 0
+          },
+          {
+            "id": "u01_2",
+            "name": "U01-2",
+            "value": 1
+          },
+          {
+            "id": "u01_3",
+            "name": "U01-3",
+            "value": 2
+          },
+          {
+            "id": "u01_4",
+            "name": "U01-4",
+            "value": 3
+          },
+          {
+            "id": "u02_1",
+            "name": "U02-1",
+            "value": 4
+          },
+          {
+            "id": "u02_2",
+            "name": "U02-2",
+            "value": 5
+          },
+          {
+            "id": "u02_3",
+            "name": "U02-3",
+            "value": 6
+          },
+          {
+            "id": "u02_4",
+            "name": "U02-4",
+            "value": 7
+          }
+        ],
+        "source": "gt100",
+        "confidence": "low"
+      }
+    ]
+  }
+}

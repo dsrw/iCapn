@@ -1,0 +1,163 @@
+{
+  "icapn_gear": 1,
+  "id": "boss_katana_mk2",
+  "title": "BOSS Katana MkII",
+  "maker": "BOSS",
+  "model": "KATANA-HEAD MkII, KATANA-Artist MkII, KATANA-Artist MkII HEAD (the models with MIDI IN)",
+  "kind": "amp",
+  "covers": "the KATANA MkII owner's manual (Version 2 edition)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "BOSS KATANA MkII owner's manual, MIDI IN jack: how the receive channel is set, RECOGNIZED RECEIVE DATA (PC 1-9, CC)",
+      "url": "https://img.audiomania.ru/data/boss_katana-50mk2_ex.pdf",
+      "kind": "mirror",
+      "confidence": "high",
+      "note": "a retailer's copy of BOSS's manual covering the 50 EX and Artist HEAD (Version 2); the same table as BOSS's own https://static.roland.com/assets/media/pdf/KTN-Mk2_eng01_W.pdf"
+    },
+    {
+      "id": "gen3",
+      "ref": "BOSS KATANA Gen 3 Reference Manual's table, which names CC #84 GA-FC (FS2) where the MkII manuals print FS1 twice",
+      "url": "https://static.roland.com/assets/media/pdf/KTN3_reference_eng02_W.pdf",
+      "kind": "official",
+      "confidence": "medium"
+    }
+  ],
+  "source": "manual",
+  "notes": "Channels by program change 1-9 (sent as 0-8): bank A CH1-4, the panel, bank B CH1-4. Effects on with 64-127, off with 0-63; turning an EFFECTS knob overrides them. Only the HEAD and Artist models have MIDI IN (not the 50, 100 or 100/212). The receive channel is 1-4, chosen by holding CH1-CH4 while powering on (1 from the factory); no Omni. The MkII manual labels both CC 83 and 84 GA-FC (FS1); 84 is taken as FS2, as the Gen 3 manual has it. What it sends back: nothing over MIDI IN (a receive-only jack). BOSS TONE STUDIO talks to it over USB in Roland SysEx that BOSS hasn't published; the community reverse-engineered much of it (katana-midi-bridge, https://github.com/snhirsch/katana-midi-bridge).",
+  "gear": {
+    "name": "Katana",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "channel",
+        "name": "Channel",
+        "send": "pc",
+        "options": [
+          {
+            "id": "a1",
+            "name": "A: CH1",
+            "value": 0
+          },
+          {
+            "id": "a2",
+            "name": "A: CH2",
+            "value": 1
+          },
+          {
+            "id": "a3",
+            "name": "A: CH3",
+            "value": 2
+          },
+          {
+            "id": "a4",
+            "name": "A: CH4",
+            "value": 3
+          },
+          {
+            "id": "panel",
+            "name": "Panel",
+            "value": 4
+          },
+          {
+            "id": "b1",
+            "name": "B: CH1",
+            "value": 5
+          },
+          {
+            "id": "b2",
+            "name": "B: CH2",
+            "value": 6
+          },
+          {
+            "id": "b3",
+            "name": "B: CH3",
+            "value": 7
+          },
+          {
+            "id": "b4",
+            "name": "B: CH4",
+            "value": 8
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "booster",
+        "name": "Booster",
+        "cc": 16,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "mod",
+        "name": "Mod",
+        "cc": 17,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx",
+        "name": "FX",
+        "cc": 18,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "delay",
+        "name": "Delay",
+        "cc": 19,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "reverb",
+        "name": "Reverb",
+        "cc": 20,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop",
+        "name": "Effect loop",
+        "cc": 21,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "gafc_fs1",
+        "name": "GA-FC FS1",
+        "cc": 83,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "gafc_fs2",
+        "name": "GA-FC FS2",
+        "cc": 84,
+        "on": 127,
+        "off": 0,
+        "source": "gen3",
+        "confidence": "medium"
+      }
+    ],
+    "knobs": [
+      {
+        "id": "gafc_exp1",
+        "name": "GA-FC EXP 1 (FX)",
+        "cc": 80
+      },
+      {
+        "id": "gafc_exp2",
+        "name": "GA-FC EXP 2 (volume)",
+        "cc": 81
+      },
+      {
+        "id": "exp",
+        "name": "EXP pedal",
+        "cc": 82
+      }
+    ]
+  }
+}
