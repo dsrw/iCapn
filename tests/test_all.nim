@@ -26,6 +26,7 @@ include ./test_style   # the naming convention (CLAUDE.md, "Code style")
 include ./test_pads    # pads (PADS.md)
 include ./test_rig_store # saved rigs (rig_store.nim)
 include ./test_pages     # pages on the pedal (UNIFIED-CONFIG.md, "Pages")
+include ./test_tuner     # the tuner (TUNER.md)
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":

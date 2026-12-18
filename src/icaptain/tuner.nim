@@ -35,6 +35,7 @@ type
     octave*: int         ## ...its octave (scientific: A4 = 440 Hz, MIDI 69), or NO_OCTAVE
     tenths*: int         ## how far off, in tenths of a cent (-500 .. 500; + sharp)
     heard_at*: uint32    ## when the reading came
+    shown: int           ## the channel it came from (-1: Fractal's, or none)
     held: array[16, int8]   ## per channel: the note it holds (-1: none)
     bend: array[16, int16]  ## per channel: its last pitch bend (0 .. 16383)
 
@@ -52,6 +53,7 @@ proc clear(t: var Tuner) =
   t.pc = NO_NOTE
   t.octave = NO_OCTAVE
   t.tenths = 0
+  t.shown = -1
   for c in 0 ..< 16:
     t.held[c] = -1
     t.bend[c] = int16(BEND_CENTRE)
@@ -75,7 +77,9 @@ proc show(t: var Tuner, note, tenths: int, now: uint32) =
 
 proc show_channel(t: var Tuner, c: int, now: uint32) =
   let (n, tenths) = reading(int(t.held[c]), int(t.bend[c]))
-  if n in 0 .. 127: t.show(n, tenths, now)
+  if n in 0 .. 127:
+    t.show(n, tenths, now)
+    t.shown = c
 
 proc note_on*(t: var Tuner, channel, note: int, now: uint32) =
   ## A note on (channel 1..16): the reading, with the channel's bend.
@@ -87,8 +91,9 @@ proc note_off*(t: var Tuner, channel, note: int, now: uint32) =
   ## The channel's note let go: nothing heard (if it was the one showing).
   if not t.open or channel notin 1 .. 16 or t.held[channel - 1] != note: return
   t.held[channel - 1] = -1
-  t.pc = NO_NOTE
-  t.tenths = 0
+  if t.shown == channel - 1:
+    t.pc = NO_NOTE
+    t.tenths = 0
 
 proc pitch_bend*(t: var Tuner, channel, value: int, now: uint32) =
   ## A pitch bend (0 .. 16383): the reading moves, with a note held.
@@ -109,6 +114,7 @@ proc fractal*(t: var Tuner, msg: open_array[uint8], now: uint32): bool =
   t.octave = NO_OCTAVE
   t.tenths = clamp(int(msg[8]) - 63, -50, 50) * 10
   t.heard_at = now
+  t.shown = -1
   true
 
 proc tick*(t: var Tuner, now: uint32) =

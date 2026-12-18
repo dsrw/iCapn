@@ -2020,6 +2020,32 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
     rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)
     check rt.brightness == 30
 
+  test "the tuner is a toggle steps turn on, off or flip, and groups set; conditions read it (TUNER.md)":
+    var d = paged()
+    d["groups"] = %*{"tune": {"sets": {"pedal": {"tuner": true}}}}
+    d["controls"][0]["on"] = %*{"press": [{"op": "toggle", "gear": "pedal", "part": "tuner"}]}
+    d["controls"][1]["on"] = %*{"press": [
+      {"op": "if", "cond": {"on": "pedal", "part": "tuner"},
+       "then": [{"op": "turn", "gear": "pedal", "part": "tuner", "on": false}],
+       "else": [{"op": "apply", "group": "tune"}]}]}
+    var (rt, _) = runtime_of(d)
+    let flip = rt.control_at(CK_SWITCH, 1)
+    let other = rt.control_at(CK_SWITCH, 2)
+    rt.switch_event(flip, EV_PRESS)
+    check rt.tuner and rt.tuner_set == 1
+    rt.tuner_set = -1
+    rt.switch_event(flip, EV_PRESS)
+    check not rt.tuner and rt.tuner_set == 0
+    rt.switch_event(other, EV_PRESS)                             # closed: the group opens it
+    check rt.tuner and rt.tuner_set == 1
+    rt.switch_event(other, EV_PRESS)                             # open: closed
+    check not rt.tuner and rt.tuner_set == 0
+    rt.tuner = true                                              # (the pedal opened it: set_pedal)
+    rt.tuner_set = -1
+    rt.switch_event(flip, EV_PRESS)
+    check not rt.tuner and rt.tuner_set == 0
+    check "\"tuner\"" in $pedal_gear(d)                           # the editor's Pedal has it
+
   test "a group sets the brightness; nothing sets the battery, power or a battery":
     var d = paged()
     d["groups"] = %*{"dim": {"sets": {"pedal": {"brightness": 20}}}}
