@@ -107,8 +107,12 @@ has no audio in: it draws what another device sends it over MIDI.
   (Fractal, Kemper, others with published protocols). Researched 2026-12-18
   (`research/tuner-and-modeller-state.md`): TH-U sends nothing, no iOS tuner sends
   MIDI, Helix only program change and CC 69; Fractal publishes a tuner message (DIN).
-  Plan: the screen on Fractal's message and on note + pitch bend (pitch trackers),
-  and our own AUv3 tuner in the app sending to the pedal.
+  Plan (agreed 2026-12-18, building): the pedal's own tuner screen (chromatic: no
+  tuning to set, so D# standard just works; a needle and a strobe-style view) fed by
+  note + pitch bend (a channel per string later: poly) and Fractal's tuner message;
+  our own AUv3 in the app detecting pitch with a published method (YIN / McLeod) under
+  MIT-compatible licences only (MIT, BSD, Apache 2.0), doing nothing at all unless the
+  pedal's tuner is up. TUNER.md once built.
 - **Modeller profiles:** gear whose own protocol (usually SysEx) the pedal speaks:
   preset and scene names on the screen, block on / off on the LEDs when presets
   change, the tuner, the tempo. A profile is gear whose toggles and lists a driver in
