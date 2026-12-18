@@ -2570,6 +2570,16 @@ proc firmware_view(): VNode =
         if f{"pedal"}{"layoutChanged"}.get_bool(false):
           p: text "This update keeps the pedal's memory another way (room for saved rigs), so it can't be sent " &
                   "over USB: update it by hand, once. Its rig and settings stay."
+        elif f{"pedal"}{"bootOld"}.get_bool(false):
+          p: text "This firmware needs more room on the pedal than its bootloader can make, so it can't be sent " &
+                  "over USB: update it by hand, once. Its rig, settings and saved rigs stay; after that, updates " &
+                  "go over USB again."
+        elif f{"pedal"}{"updater"}.get_bool(false):
+          p: text "The pedal is part way through an update. Update it to finish; left alone, it goes back to the " &
+                  "firmware it had in a minute or two."
+        elif f{"pedal"}{"resize"}.get_bool(false) and can:
+          p: text "This firmware takes more room on the pedal (saved rigs in its way are moved first, and stay). " &
+                  "From slot B it restarts twice on the way: the updater first."
         if not can: p: text FLASH_BY_HAND
         button(class = "btn link"):
           text "Disconnect"

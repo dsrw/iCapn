@@ -1,4 +1,4 @@
-# iCap'n SysEx protocol (v13)
+# iCap'n SysEx protocol (v15)
 
 How a computer talks to the pedal over MIDI: upload a rules program (the
 compiled DSL, `src/icaptain/rules/`) or a whole config, and read either back;
@@ -55,7 +55,7 @@ Host → device:
 | cmd | name | body | reply |
 |---|---|---|---|
 | 01 | HELLO | — | INFO |
-| 10 | BEGIN | target, length `num5`, crc `num5` | ACK 0 / NAK |
+| 10 | BEGIN | target, length `num5`, crc `num5` (6: then the firmware's slot size `num5`, flags (bit 0 deflated), the image's length `num5` and crc `num5`, a segment's KB: protocol 15; target 5: the rig it may replace) | ACK 0 / NAK |
 | 11 | DATA | offset `num3`, packed bytes (≤ INFO's chunk before packing: 1024; fewer is fine) | ACK next offset / NAK |
 | 12 | COMMIT | — | ACK length (stored and applied, live) / NAK |
 | 13 | ABORT | — | ACK |
@@ -75,6 +75,7 @@ Host → device:
 | 2A | DO | what (0 apply a group, 1 flip on/off memory), id (ASCII, 1..64) | ACK 0 / NAK 8 (protocol 9) |
 | 2B | RIGS | from serial `num5` | RIG_LIST (protocol 14; "Saved rigs") |
 | 2C | PITCH | note, cents `num2` (hundredths, 8192 = 0); none: no pitch | — (never answered; protocol 13; "The tuner") |
+| 2D | ROOM | below `num5`: a flash address | ACK saved rigs still below it (0: done, and none goes there again) / NAK 13 (no room above for them, nothing moved), 8 (it can't) (protocol 15; `SYSEX-DFU.md`, "Growing the slots") |
 
 Device → host:
 
@@ -94,7 +95,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (15: a firmware's slots where the slot record says, ROOM, deflated firmware; 14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -107,14 +108,20 @@ Device → host:
 | 41 | the rig's fingerprint now `num5` |
 | 46 | the fingerprint it was last synced to `num5` |
 | 51 | the firmware's build id `num5`: a hash of what it was built from (`build_pico.sh`); 0 from the host engine, which isn't a firmware image |
-| 56 | firmware flags: bit 0 it takes a new firmware over SysEx (`SYSEX-DFU.md`), 1 it runs a new one not yet confirmed, 2 it runs from slot B, 3 it's another chip's firmware (the ESP32-S3's, `ESP32-S3.md`: the editor doesn't carry it, so it doesn't compare the build), 4 its slots are on the second flash layout (640 KB slots: protocol 11; without it, one that takes a firmware is on the first), 5 it keeps saved rigs ("Saved rigs") |
+| 56 | firmware flags: bit 0 it takes a new firmware over SysEx (`SYSEX-DFU.md`), 1 it runs a new one not yet confirmed, 2 it runs from slot B, 3 it's another chip's firmware (the ESP32-S3's, `ESP32-S3.md`: the editor doesn't carry it, so it doesn't compare the build), 4 its slots are on the second flash layout (protocol 11; without it, one that takes a firmware is on the first), 5 it keeps saved rigs ("Saved rigs"), 6 it's the updater (protocol 15: it takes a firmware into slot B, and answers nothing else) |
 | 57 | the window: how many DATA frames a host may send ahead of their ACKs ("An upload"): 4 to a HELLO over USB, 1 over the radio |
-| 58 | the rig's id: length (≤ 63), then its characters |
+| 58 | the bootloader's version (protocol 15): 2 moves the slots where the slot record says; 1 one from before (its slots fixed: A at 0x010000, B at 0x0B0000, 640 KB each); 0 none (the host engine, the ESP32-S3) |
+| 59, 64 | slot B's place: its address and size `num5` each (0, 0: not placed yet) |
+| 69 | slot A's size `num5` (it starts at 0x010000) |
+| 74 | the lowest flash the saved rigs may use `num5` (raised by ROOM) |
+| 79 | the lowest a saved rig is at `num5` (0: none) |
+| 84 | the rig's id: length (≤ 63), then its characters |
 | after | the firmware's name (ASCII, to the end): "iCap'n", or "iCap'n ESP32-S3" |
 
 An editor works only with a pedal on the firmware it carries: the same build
 id (`PEDAL-CONNECT.md`, "The pedal's firmware"). Protocol 5 moved the rig's id
-from 51 to 57, and protocol 7 to 58 (the window before it); a host reading an
+from 51 to 57, protocol 7 to 58 (the window before it), and protocol 15 to 84
+(the slots' places before it); a host reading an
 older pedal reads the protocol and version (offsets 0 and 35, unchanged) to
 say what it runs, and from protocol 5 its build and firmware flags (51, 56),
 enough to update it. A pedal before protocol 7 has no window: one DATA at a
@@ -128,7 +135,7 @@ time, of at most its chunk size (256).
 | 2 | config: the `config_blob`, binary (`config_io.nim`, below) | the config region at 0x1FC000 | at once |
 | 3 | the board descriptor (`board.json`, read only): pins, display size and label length, the switches by row (`rows`, furthest from the player first), plus `din` and `radio` | firmware | — |
 | 5 | a saved rig: its bundle deflated (protocol 14; "Saved rigs"). Written; READ and CLEAR name one by its serial | free 4 KB sectors of the saved-rig store, written as it comes | — (kept: Load rig, on the pedal) |
-| 6 | a firmware (write only): the slot image for the slot it isn't running (INFO's firmware flags say which) | that slot, written as it comes | after COMMIT's ACK, it restarts into it |
+| 6 | a firmware (write only): the slot image for the slot it isn't running (INFO's firmware flags say which), as it is or deflated (protocol 15: `SYSEX-DFU.md`) | that slot, written (inflated) as it comes | after COMMIT's ACK, it restarts into it |
 
 Target 4 was a firmware on the first flash layout (960 KB slots, protocol 10
 and before); from protocol 11 a firmware is target 6. Neither firmware takes
@@ -254,6 +261,9 @@ same blob, so an editor can tell whether the pedal changed since it read it.
 | 10 | the frame came garbled (its check didn't match): send it again | |
 | 11 | someone's using the pedal's menus: a rig upload waits; send it again once they're done | |
 | 12 | no room for another saved rig (BEGIN of target 5, even with the rig it may replace deleted) | |
+| 13 | no room for the firmware's slots: saved rigs in the way (BEGIN of target 6: ROOM first), or no room above for them (ROOM) | rigs in the way |
+| 14 | its bootloader can't move the slots (one from before protocol 15): flash it by hand, once | |
+| 15 | the firmware it runs wouldn't fit the slots asked for | |
 
 ### A link that loses or garbles frames
 

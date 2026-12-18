@@ -20,7 +20,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
-import { readFirmware } from './firmware.mjs';
+import { carriedFirmware } from './carried.mjs';
 import { exitWhenIdle } from './exit-when-idle.mjs';
 import { watchTimers } from './timer-watch.mjs';
 
@@ -333,8 +333,7 @@ async function scenario(engine) {
 async function firmware() {
   console.log('-- firmware');
   cores.clear();
-  const uf2 = readFileSync(join(HERE, 'icaptain-sim.uf2'));
-  const carried = readFirmware(uf2);
+  const carried = carriedFirmware().firmware;
   check('the carried firmware says its build and version', /^[0-9a-f]{8}$/.test(carried.build ?? '') && carried.version !== '',
         JSON.stringify({ build: carried.build, version: carried.version }));
   const core = boot('nemu');

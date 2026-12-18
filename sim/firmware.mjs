@@ -2,22 +2,30 @@
 // with (the same image a pedal is flashed with): its build and version (the
 // "ICAPBLD1" tag, csource/icap_build.c), and, for an update over SysEx
 // (SYSEX-DFU.md), each slot's image as the pedal would run it from there.
+// The uf2 holds the bootloader, slot A and the slot record; slot B's image
+// (linked at 0x010000 + the slot size) and the updater's (for slot A) come
+// besides it (build_pico.sh: sim/icaptain-sim-b.bin, sim/icap-updater.bin),
+// given as `extra` (a uf2 from before them has B in it).
 //
-//   const fw = readFirmware(uf2Bytes);
+//   const fw = readFirmware(uf2Bytes, { b: bBytes, updater: updaterBytes });
 //   fw.build        '1a2b3c4d' (the id a pedal reports in INFO), or null
 //   fw.version      '0.1.0'
 //   fw.slots        [{offset, length, crc}] (A, B), or [] for an image without slots
+//   fw.slotSize     the bytes each slot has, as it's built (the record's A: 640 KB unless said)
+//   fw.updater      {length, crc} of the updater, or null
 //   fw.layout       the flash map it's for (`FLASH_LAYOUT`), or 0 for one without slots
 //   fw.image(slot)  that slot's bytes (Uint8Array), to send as target 6
+//   fw.updaterImage()  the updater's
 //   fw.uf2          the uf2 itself (for flashing the usual way)
 //
 // The editor doesn't carry the uf2 itself but its parts (`remoteFirmware`, below):
-// the same fields, with `image(slot)` and `uf2()` resolving.
+// the same fields, with `image(slot)`, `updaterImage()` and `uf2()` resolving.
 
 const FLASH_START = 0x10000000;
 export const FLASH_SPAN = 0x200000;          // what the image and its slots fit in (2 MB)
 export const META_OFFSET = 0x1F6000;         // the slot record (src/icaptain/dfu/layout.nim)
 export const FLASH_LAYOUT = 2;               // that map (INFO's firmware flags, bit 4: SYSEX.md)
+export const SLOT_A = 0x010000, V1_SLOT_LEN = 0x0A0000;   // slot A's place; slots of the first format
 const META_MAGIC = 0x49434644;               // 'ICFD'
 const TAG = [0x49, 0x43, 0x41, 0x50, 0x42, 0x4c, 0x44, 0x31];   // ICAPBLD1
 
@@ -51,33 +59,50 @@ export function metaRecord(flash) {
     if (u32(flash, o) !== META_MAGIC) continue;
     if (u32(flash, o + 36) !== crc32(flash.subarray(o, o + 36))) continue;
     const r = {
-      seq: u32(flash, o + 4), active: flash[o + 8], trial: !!(flash[o + 9] & 1),
+      seq: u32(flash, o + 4), active: flash[o + 8], trial: !!(flash[o + 9] & 1), trialBoots: flash[o + 28],
       slots: [{ valid: !!flash[o + 10], length: u32(flash, o + 12), crc: u32(flash, o + 16) },
               { valid: !!flash[o + 11], length: u32(flash, o + 20), crc: u32(flash, o + 24) }],
+      // The second format (dfu/meta.nim): each slot's place, the saved rigs' floor.
+      format: 1, places: [{ at: SLOT_A, size: V1_SLOT_LEN }, { at: SLOT_A + V1_SLOT_LEN, size: V1_SLOT_LEN }],
+      floor: 0x150000,
     };
+    if (flash[o + 29] !== 0xff) {
+      const ext = flash[o + 40];
+      if (ext < 24 || ext > 212 || u32(flash, o + 40 + ext) !== crc32(flash.subarray(o + 40, o + 40 + ext))) continue;
+      r.format = flash[o + 29];
+      r.places = [{ at: u32(flash, o + 44), size: u32(flash, o + 48) }, { at: u32(flash, o + 52), size: u32(flash, o + 56) }];
+      r.floor = u32(flash, o + 60);
+    }
     if (!best || r.seq >= best.seq) best = r;
   }
   return best;
 }
 
-export const SLOT_OFFSETS = [0x010000, 0x0B0000];
+// The slots of the first format (protocol 14's firmware and before).
+export const SLOT_OFFSETS = [SLOT_A, SLOT_A + V1_SLOT_LEN];
 
-export function readFirmware(uf2) {
+export function readFirmware(uf2, extra = {}) {
   const flash = uf2Flash(uf2);
   const at = findTag(flash);
   const hex = (n) => n.toString(16).padStart(8, '0');
   const meta = metaRecord(flash);
-  const slots = meta ? meta.slots.map((s, k) => ({ offset: SLOT_OFFSETS[k], length: s.valid ? s.length : 0, crc: s.crc })) : [];
+  const slotSize = meta ? meta.places[0].size : 0;
+  const slots = meta ? meta.slots.map((s, k) => ({ offset: SLOT_A + k * slotSize, length: s.valid ? s.length : 0, crc: s.crc })) : [];
+  const b = extra.b ? new Uint8Array(extra.b) : null, upd = extra.updater ? new Uint8Array(extra.updater) : null;
+  if (slots.length && b) slots[1] = { offset: SLOT_A + slotSize, length: b.length, crc: crc32(b) };
   return {
     uf2,
     build: at >= 0 ? hex(u32(flash, at + 8)) : null,
     version: at >= 0 ? `${flash[at + 12]}.${flash[at + 13]}.${flash[at + 14]}` : '',
-    slots,
+    slots, slotSize,
+    updater: upd ? { length: upd.length, crc: crc32(upd) } : null,
     layout: slots.length ? FLASH_LAYOUT : 0,
     image(slot) {
       const s = slots[slot];
-      return s && s.length ? flash.slice(s.offset, s.offset + s.length) : null;
+      if (!s?.length) return null;
+      return slot === 1 && b ? b.slice() : flash.slice(s.offset, s.offset + s.length);
     },
+    updaterImage: () => upd?.slice() ?? null,
   };
 }
 
@@ -98,9 +123,11 @@ export function crc32(bytes) {
 
 // ---- the firmware as the editor fetches it (sim/web/build.sh) ----------------------------
 // Not the uf2 (a block is 512 bytes for 256 of flash): its runs of flash, each a
-// gzipped file of its own, and a small description (`packFirmware`'s `meta`):
-//   {version, build, layout, slots: [{offset, length, crc}], active (the slot it runs),
-//    uf2: {familyId, flags}, parts: [{offset, length, file}]}
+// gzipped file of its own, the images that come besides it (slot B's, the
+// updater's) the same, and a small description (`packFirmware`'s `meta`):
+//   {version, build, layout, slots: [{offset, length, crc}], slotSize, active (the slot it runs),
+//    uf2: {familyId, flags}, parts: [{offset, length, file}],
+//    images: {b, updater: {length, crc, file}}}
 // so the editor fetches the description on Connect and only the part a slot's
 // image is in when it updates a pedal (`remoteFirmware`); a download takes them
 // all, made back into the uf2 byte for byte (`toUf2`), and the emulator all but
@@ -156,14 +183,20 @@ export function toUf2(runs, { familyId, flags }) {
 
 // The uf2 as the editor ships it: `meta` (without the parts' file names, which
 // the build gives them) and each part's bytes.
-export function packFirmware(uf2) {
-  const fw = readFirmware(uf2);
+// `extra` as readFirmware's; `images` their bytes, by name.
+export function packFirmware(uf2, extra = {}) {
+  const fw = readFirmware(uf2, extra);
   const { familyId, flags, runs } = uf2Runs(uf2);
+  const images = {};
+  for (const [name, bytes] of Object.entries(extra)) if (bytes) images[name] = new Uint8Array(bytes);
   return {
-    meta: { version: fw.version, build: fw.build, layout: fw.layout, slots: fw.slots, active: metaRecord(uf2Flash(uf2))?.active ?? 0,
+    meta: { version: fw.version, build: fw.build, layout: fw.layout, slots: fw.slots, slotSize: fw.slotSize,
+            active: metaRecord(uf2Flash(uf2))?.active ?? 0,
             uf2: { familyId, flags },
-            parts: runs.map((r) => ({ offset: r.offset, length: r.bytes.length })) },
+            parts: runs.map((r) => ({ offset: r.offset, length: r.bytes.length })),
+            images: Object.fromEntries(Object.entries(images).map(([k, b]) => [k, { length: b.length, crc: crc32(b) }])) },
     parts: runs.map((r) => r.bytes),
+    images,
   };
 }
 
@@ -197,17 +230,28 @@ export function remoteFirmware(meta, fetchPart) {
     const bytes = await Promise.all(parts.map(part));
     return toUf2(parts.map((p, k) => ({ offset: p.offset, bytes: bytes[k] })), meta.uf2);
   };
+  const besides = async (name) => {
+    const d = meta.images?.[name];
+    if (!d) return null;
+    const img = (await part(d)).slice();
+    if (crc32(img) !== d.crc) throw new Error('The firmware arrived damaged: try again.');
+    return img;
+  };
+  const updater = meta.images?.updater;
   return {
     version: meta.version, build: meta.build, layout: meta.layout ?? 0, slots: meta.slots, meta,
+    slotSize: meta.slotSize ?? V1_SLOT_LEN, updater: updater ? { length: updater.length, crc: updater.crc } : null,
     async image(slot) {
       const s = meta.slots[slot];
       if (!s?.length) return null;
+      if (slot === 1 && meta.images?.b) return besides('b');
       const p = meta.parts.find((q) => holds(q, s));
       if (!p) throw new Error(`firmware: no part holds slot ${slot}`);
       const img = (await part(p)).slice(s.offset - p.offset, s.offset - p.offset + s.length);
       if (crc32(img) !== s.crc) throw new Error('The firmware arrived damaged: try again.');
       return img;
     },
+    updaterImage: () => besides('updater'),
     // The whole uf2 (to flash by hand).
     uf2: () => asUf2(meta.parts),
     // What the emulator boots: the uf2 without the slot that isn't running.

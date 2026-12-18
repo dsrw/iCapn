@@ -3,11 +3,11 @@
 // MIDI cable to a simulated pedal on the Nim emulator with `flashWrites` on,
 // so its flash erase/program land and the watchdog restarts it, as silicon.
 // The image is the real one build_pico.sh makes (tools/mkimage.py): the
-// bootloader, both slots, the slot record. The pedal starts on an "older"
-// build (the same image, its build id changed in slot A), and the editor
-// carries the real one:
-//   - update: the slot not running written over SysEx, the restart into it on
-//     trial, found again on the new build, confirmed by the editor's HELLO;
+// bootloader, slot A and the slot record, with slot B's image and the
+// updater's besides. The pedal starts on an "older" build (the same image, its
+// build id changed in slot A), and the editor carries the real one:
+//   - update: the slot not running written over SysEx (deflated), the restart
+//     into it on trial, found again on the new build, confirmed by the editor's HELLO;
 //   - a firmware that isn't what BEGIN said (and one for the wrong slot):
 //     refused, the pedal keeps running the one it had;
 //   - the cable pulled part way: a clear error, the old firmware still runs,
@@ -18,26 +18,40 @@
 //     back, a refused BEGIN, a pedal gone quiet, let go while it restarts):
 //     nothing of it left running (no timer: sim/timer-watch.mjs), nothing more
 //     sent, and a pedal that was connected keeps its keep-alive.
-//   - a pedal on the first flash layout (`../build/old-firmware.uf2`, made by
-//     sim/old_firmware.sh: the last build before saved rigs, or ICAP_OLD_UF2):
-//     its slots aren't where this firmware's are, so the editor never updates
-//     it over SysEx (it says to, by hand, once), and neither firmware's target
-//     is the other's (4 there, 6 here: NAK 8). Flashed by hand with this uf2
-//     it runs this build, its rig and settings kept, and then updates as usual.
+//   - the previous protocol's firmware (`../build/old-firmware.uf2`, made by
+//     sim/old_firmware.sh: protocol 14, its bootloader from before the slots
+//     could move): updated over SysEx as ever (raw), saved rigs kept; a firmware
+//     with bigger slots isn't sent to it (by hand, once); by hand it gets the
+//     new bootloader, its rigs and settings kept;
+//   - bigger slots (the 704 KB build, `../csource/build-704`: ICAP_SLOT_KB=704
+//     ICAP_BUILD_DIR=csource/build-704 ./build_pico.sh): from slot A, saved rigs
+//     in the way moved up first (each still there, read back as it was), the
+//     firmware into B at its new place; from slot B, the updater into A, then
+//     the firmware into B from it; refused with nothing changed when the rigs
+//     have no room; a power cut at each step of it leaves a pedal that starts,
+//     and the update finishes from there;
+//   - a pedal on the first flash layout (`../build/first-layout.uf2`,
+//     `sim/old_firmware.sh d64af7e first-layout`: before saved rigs): its slots
+//     aren't where this firmware's are, so the editor never updates it over
+//     SysEx (it says to, by hand, once), and neither firmware's target is the
+//     other's (4 there, 6 here: NAK 8). Flashed by hand with this uf2 it runs
+//     this build, its rig and settings kept, and then updates as usual.
 // Each update says how many DATA frames it took and how long, emulated (the
 // emulator's MIDI is a ring in RAM read once a pass, not USB: its times are
 // the mechanism's, not a real pedal's).
 // The host engine can't do any of this: it isn't a firmware image (no flash,
 // no bootloader); stock rp2040js doesn't write flash or restart either.
-//   node sim/dfu_selftest.mjs       (needs icaptain-sim.uf2 and ../build/nemu.wasm)
-//   node sim/dfu_selftest.mjs --bench    this build updated at each pace (chunk, window): frames, emulated time
-import { readFileSync, existsSync } from 'node:fs';
+//   node sim/dfu_selftest.mjs       (needs icaptain-sim.uf2, its -b.bin and the updater, ../build/nemu.wasm)
+//   node sim/dfu_selftest.mjs --bench    this build updated at each pace (chunk, window), raw and deflated
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
-import { readFirmware, metaRecord, SLOT_OFFSETS, META_OFFSET, crc32, packFirmware, remoteFirmware } from './firmware.mjs';
+import { readFirmware, metaRecord, META_OFFSET, crc32, packFirmware, remoteFirmware } from './firmware.mjs';
+import { carriedFirmware } from './carried.mjs';
 import { gzipSync } from 'node:zlib';
 import { exitWhenIdle } from './exit-when-idle.mjs';
 import { watchTimers } from './timer-watch.mjs';
@@ -45,13 +59,44 @@ import { watchTimers } from './timer-watch.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const Pedal = require('../web/editor/app/pedal.js');
-const UF2 = readFileSync(join(HERE, 'icaptain-sim.uf2'));
-const carried = readFirmware(UF2);
-// What the editor carries is the uf2's parts, gzipped, fetched as needed (sim/web/pack.mjs):
-// the editor's Pedal gets that, and fetches the slot it sends.
-const packed = packFirmware(new Uint8Array(UF2));
-packed.meta.parts.forEach((p, k) => { p.file = k; });
-const shipped = remoteFirmware(packed.meta, async (k) => gzipSync(packed.parts[k]));
+const ROOT = join(HERE, '..');
+const { uf2: UF2, extra: EXTRA, firmware: carried } = carriedFirmware();
+// What the editor carries is the uf2's parts and the images besides, gzipped,
+// fetched as needed (sim/web/pack.mjs): the editor's Pedal gets that, and
+// fetches what it sends.
+const ship = (uf2, extra) => {
+  const packed = packFirmware(new Uint8Array(uf2), extra);
+  packed.meta.parts.forEach((p, k) => { p.file = k; });
+  for (const k of Object.keys(packed.meta.images)) packed.meta.images[k].file = k;
+  return { packed, fw: remoteFirmware(packed.meta, async (k) => gzipSync(typeof k === 'number' ? packed.parts[k] : packed.images[k])) };
+};
+const { packed, fw: shipped } = ship(UF2, EXTRA);
+// The 704 KB build (bigger slots), carried the same way.
+const BIG_DIR = process.env.ICAP_BIG_BUILD ?? join(ROOT, 'csource/build-704');
+const bigFiles = existsSync(join(BIG_DIR, 'icaptain.uf2')) ? {
+  uf2: readFileSync(join(BIG_DIR, 'icaptain.uf2')),
+  extra: { b: readFileSync(join(BIG_DIR, 'icaptain_b.bin')), updater: readFileSync(join(BIG_DIR, 'icap_updater.bin')) },
+} : null;
+const big = bigFiles && ship(bigFiles.uf2, bigFiles.extra).fw;
+const bigImage = bigFiles && readFirmware(bigFiles.uf2, bigFiles.extra);
+const SLOT_A = 0x10000;
+// Rigs to save (sim/connect_bridge.nim: a document as the editor uploads it).
+let C = null;
+function bridge() {
+  if (C) return C;
+  mkdirSync(join(ROOT, 'build'), { recursive: true });
+  const out = join(ROOT, 'build/connect_bridge.js');
+  execFileSync('nim', ['js', '-d:nodejs', '-d:release', '--hints:off', '--warnings:off', `-o:${out}`,
+                       join(HERE, 'connect_bridge.nim')], { stdio: ['ignore', 'ignore', 'inherit'] });
+  require(out);
+  return C = { upload: (doc) => JSON.parse(globalThis.icapConnect.upload(JSON.stringify(doc))) };
+}
+const rigDoc = (name, id, example) => {
+  const d = JSON.parse(readFileSync(join(ROOT, `dsl/examples/${example}.json`), 'utf8'));
+  d.name = name;
+  d.editor = { id };
+  return d;
+};
 
 const timers = watchTimers();
 let failed = 0;
@@ -90,9 +135,9 @@ function plugIn(access, core) {
 const envFor = (access) => ({ navigator: { requestMIDIAccess: async () => access }, isSecureContext: true });
 
 // ---- the pedal, run between awaits ------------------------------------------------------
-let core = null, pumping = true;
+let core = null, pumping = true, pumpHook = null;
 (function pump() {
-  if (core) { core.runFor({ untilNs: core.clock.nanos + 20e6, maxWallMs: 2000 }); core._readMidi(); }
+  if (core) { core.runFor({ untilNs: core.clock.nanos + 20e6, maxWallMs: 2000 }); core._readMidi(); pumpHook?.(); }
   if (pumping) setTimeout(pump, 0);
 })();
 const tick = () => new Promise((r) => setImmediate(r));
@@ -103,12 +148,12 @@ async function waitNs(ms) { const end = core.clock.nanos + ms * 1e6; while (core
 function oldPedal() {
   const c = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: true }, 'nemu');
   const f = c._flash();
-  const at = findTag(f, SLOT_OFFSETS[0], SLOT_OFFSETS[1]);
+  const at = findTag(f, SLOT_A, SLOT_A + carried.slotSize);
   f[at + 8] ^= 0x5a;
   // ...and the slot record says so (A's CRC), as one flashed with that build would.
   const rec = META_OFFSET, len = new DataView(f.buffer, f.byteOffset).getUint32(rec + 12, true);
   const dv = new DataView(f.buffer, f.byteOffset);
-  dv.setUint32(rec + 16, crc32(f.subarray(SLOT_OFFSETS[0], SLOT_OFFSETS[0] + len)), true);
+  dv.setUint32(rec + 16, crc32(f.subarray(SLOT_A, SLOT_A + len)), true);
   dv.setUint32(rec + 36, crc32(f.subarray(rec, rec + 36)), true);
   c.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
   return c;
@@ -134,7 +179,7 @@ async function timedUpdate(p, opts = {}) {
   let first = 0, last = 0;
   const lines = [];
   const n0 = core.clock.nanos, t0 = Date.now();
-  const r = await p.update({ ...opts, log: (m) => lines.push(m),
+  const r = await p.update({ ...opts, log: (m) => { lines.push(m); opts.log?.(m); },
     onProgress: (a, b) => { const t = core.clock.nanos; if (!first) first = t; last = t; opts.onProgress?.(a, b); } });
   const s = r.stats ?? {};
   console.log(`  ${s.frames} DATA frames of ${s.chunk} B, ${s.window} in flight (${s.resent} sent again); ` +
@@ -160,14 +205,18 @@ async function update() {
   check('updated: connected, on the new build', r.ok && p.state === 'connected' && p.info.firmware.build === carried.build,
         JSON.stringify({ r, state: p.state, fw: p.info.firmware }));
   check('...from slot B, after one restart', p.info.firmware.slot === 1 && core.resets === 1, `resets ${core.resets}`);
-  check('...with progress all the way', seen.length > 100 && seen.at(-1)[0] === seen.at(-1)[1] &&
-        seen.at(-1)[1] === carried.slots[1].length, JSON.stringify(seen.at(-1)));
-  check('...in 1 KB frames, none sent twice', r.stats.chunk === 1024 && r.stats.resent === 0 &&
-        r.stats.frames === Math.ceil(carried.slots[1].length / 1024), JSON.stringify(r.stats));
+  check('...with progress all the way', seen.length > 50 && seen.at(-1)[0] === seen.at(-1)[1] &&
+        seen.at(-1)[1] === r.stats.sent, JSON.stringify(seen.at(-1)));
+  check('...deflated, in 1 KB frames, none sent twice', r.stats.deflated && r.stats.sent < carried.slots[1].length * 0.8 &&
+        r.stats.bytes === carried.slots[1].length && r.stats.chunk === 1024 && r.stats.resent === 0 &&
+        r.stats.frames === Math.ceil(r.stats.sent / 1024), JSON.stringify(r.stats));
   const info = await p.link.readInfo();
   const rec = flashRecord();
   check('...confirmed by the editor\'s HELLO: not on trial', !info.firmware.trial && !rec.trial && rec.active === 1 &&
         rec.slots[1].valid && rec.slots[1].crc === carried.slots[1].crc, JSON.stringify({ fw: info.firmware, rec }));
+  check('...B placed where this build has it (the record\'s second format), the bootloader version 2',
+        rec.format === 2 && rec.places[1].at === carried.slots[1].offset && rec.places[1].size === carried.slotSize &&
+        info.firmware.bootVersion === 2 && info.firmware.b.at === carried.slots[1].offset, JSON.stringify({ rec, fw: info.firmware }));
   // Again: it runs from B now, so A's image goes to A.
   const again = await p.update({ image: carried.image(0), log: quiet });
   const rec2 = flashRecord();
@@ -332,10 +381,10 @@ async function stops() {
 // once, it keeps its rig and settings, and runs this build.
 async function oldLayout() {
   console.log('-- a pedal on the first flash layout');
-  const path = process.env.ICAP_OLD_UF2 ?? join(HERE, '../build/old-firmware.uf2');
+  const path = process.env.ICAP_FIRST_UF2 ?? join(HERE, '../build/first-layout.uf2');
   if (!existsSync(path)) {
     failed++;
-    console.log(`FAIL no ${path}: build it with sim/old_firmware.sh (the last build on the first layout), or set ICAP_OLD_UF2`);
+    console.log(`FAIL no ${path}: build it with sim/old_firmware.sh d64af7e first-layout, or set ICAP_FIRST_UF2`);
     return;
   }
   const L = IcapLink;
@@ -409,7 +458,7 @@ async function hangs() {
   // watchdog's the only way out).
   const bad = Uint8Array.from(carried.image(1));
   const dv = new DataView(bad.buffer);
-  const reset = (dv.getUint32(4, true) & ~1) - (0x10000000 + SLOT_OFFSETS[1]);
+  const reset = (dv.getUint32(4, true) & ~1) - (0x10000000 + carried.slots[1].offset);
   dv.setUint16(reset, 0xbf30, true);        // wfi
   dv.setUint16(reset + 2, 0xe7fd, true);    // b <the wfi>
   const t0 = Date.now(), n0 = core.clock.nanos;
@@ -425,16 +474,254 @@ async function hangs() {
   leftOver('...and let go: nothing left running');
 }
 
+// ---- slots that move (SYSEX-DFU.md, "Growing the slots") ------------------------------
+
+const RIGS_LOW = 0x150000, LIVE = 0x1F2000, SECTOR = 4096;
+
+// A pedal booted from `flash` (a power cut: whatever was in it then).
+function bootFlash(flash, uf2 = UF2) {
+  const c = newCore({ uf2, lcd: { push() {} }, flashWrites: true }, 'nemu');
+  c._flash().set(flash);
+  c.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  return c;
+}
+
+// The saved rigs' sectors moved down to the lowest the store goes (as they'd
+// be on a pedal whose rigs filled it from the top): any sector is any part.
+function rigsLow(flash) {
+  const used = [];
+  for (let at = LIVE - SECTOR; at >= RIGS_LOW; at -= SECTOR) {
+    if (flash.subarray(at, at + SECTOR).some((b) => b !== 0xff)) used.push(at);
+  }
+  const out = flash.slice();
+  used.forEach((at, k) => { out.fill(0xff, at, at + SECTOR); });
+  used.forEach((at, k) => { out.set(flash.subarray(at, at + SECTOR), RIGS_LOW + k * SECTOR); });
+  return out;
+}
+
+// Rigs saved over SysEx, and what each reads back as.
+async function saveRigs(p) {
+  const B = bridge();
+  const rigs = [['Band', 'rig-band', 'snapshot-groups'], ['Solo set', 'rig-solo', 'band-rig'], ['Loops', 'rig-loops', 'loop-modes'],
+                ['Band 2', 'rig-band-2', 'snapshot-groups'], ['Solo 2', 'rig-solo-2', 'band-rig']];
+  for (const [name, id, ex] of rigs) {
+    const up = B.upload(rigDoc(name, id, ex));
+    await p._raw.saveRig({ config: Uint8Array.from(up.config), program: Uint8Array.from(up.program) });
+  }
+  return rigsNow(p);
+}
+async function rigsNow(p) {
+  const list = await p._raw.savedRigs();
+  const out = [];
+  for (const r of list.rigs) {
+    const back = await p._raw.readSavedRig(r.serial);
+    out.push({ name: r.name, id: r.id, config: Buffer.from(back.config).toString('hex'), program: Buffer.from(back.program).toString('hex') });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+const sameRigs = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Protocol 14's firmware (its bootloader from before): updated over SysEx as
+// ever; bigger slots only by hand; by hand, the new bootloader, rigs kept; then
+// the slots grow from A over SysEx, the rigs in the way moved first.
+async function fromPrevious() {
+  console.log('-- the previous protocol\'s firmware, then bigger slots from A');
+  const path = process.env.ICAP_OLD_UF2 ?? join(HERE, '../build/old-firmware.uf2');
+  if (!existsSync(path)) {
+    failed++;
+    console.log(`FAIL no ${path}: build it with sim/old_firmware.sh (protocol 14's firmware), or set ICAP_OLD_UF2`);
+    return;
+  }
+  if (!big) { failed++; console.log(`FAIL no ${BIG_DIR}: ICAP_SLOT_KB=704 ICAP_BUILD_DIR=csource/build-704 ./build_pico.sh`); return; }
+  const OLD = readFileSync(path);
+  core = newCore({ uf2: OLD, lcd: { push() {} }, flashWrites: true }, 'nemu');
+  core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  let access = fakeAccess();
+  let usb = plugIn(access, core);
+  let p = await connect(access);
+  check('protocol 14\'s firmware: held, it can be updated, its slots as they were', p.state === 'firmware' &&
+        p.info.protocol === 14 && p.firmware.pedal.canUpdate && !p.firmware.pedal.resize && p.info.firmware.bootVersion === 1,
+        JSON.stringify({ state: p.state, fw: p.info.firmware, firmware: p.firmware }));
+  const kept = await saveRigs(p);
+  check('...five rigs saved on it', kept.length === 5, JSON.stringify(kept.map((r) => r.name)));
+  const r = await timedUpdate(p);
+  check('...updated over SysEx (raw: it can\'t inflate), into B, connected', r.ok && !r.stats.deflated && p.state === 'connected' &&
+        p.info.firmware.slot === 1 && p.info.firmware.build === carried.build, JSON.stringify({ r, fw: p.info.firmware }));
+  check('...its bootloader still the one before (no version), B where it was', p.info.firmware.bootVersion === 1 &&
+        p.info.firmware.b.at === 0xB0000 && p.info.protocol >= 15, JSON.stringify(p.info.firmware));
+  check('...its saved rigs kept', sameRigs(await rigsNow(p), kept));
+  await p.close();
+  // An editor with bigger slots: not over SysEx (the bootloader can't), by hand, once.
+  access = fakeAccess();
+  usb = plugIn(access, core);
+  p = await connect(access, { firmware: big });
+  check('bigger slots, an old bootloader: by hand, once', p.state === 'firmware' && p.firmware.pedal.bootOld &&
+        !p.firmware.pedal.canUpdate, JSON.stringify(p.firmware));
+  let no = await p.update({ log: quiet });
+  check('...an update says so; nothing sent', !no.ok && /by hand, once/.test(no.error) && usb.data === 0, JSON.stringify(no));
+  await p.close();
+  // By hand (picotool load, or BOOTSEL and copy): what the uf2 holds is
+  // written, the rest of the flash stays. The rigs as a full store has them
+  // (low: in the way of bigger slots).
+  const old = rigsLow(core._flash().slice());
+  core = newCore({ uf2: UF2, lcd: { push() {} }, flashWrites: true }, 'nemu');
+  const f = core._flash(), runs = packed.meta.parts;
+  const ours = (i) => runs.some((q) => i >= q.offset && i < q.offset + q.length);
+  for (let i = 0; i < Math.min(f.length, old.length); i += 256) if (!ours(i)) f.set(old.subarray(i, i + 256), i);
+  core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
+  access = fakeAccess();
+  usb = plugIn(access, core);
+  p = await connect(access, { firmware: big });
+  check('flashed by hand: the new bootloader, from A, B not placed', p.state === 'firmware' && p.info.firmware.slot === 0 &&
+        p.info.firmware.bootVersion === 2 && p.info.firmware.b.size === 0 && p.firmware.pedal.canUpdate,
+        JSON.stringify({ state: p.state, fw: p.info.firmware }));
+  check('...its rigs kept (low, in the way of bigger slots)', sameRigs(await rigsNow(p), kept) &&
+        p.info.firmware.rigsLowest < 0x170000, JSON.stringify(p.info.firmware));
+  const resized = await timedUpdate(p);
+  check('bigger slots from A: updated, B at its new place', resized.ok && p.state === 'connected' && p.info.firmware.slot === 1 &&
+        p.info.firmware.build === big.build && p.info.firmware.b.at === 0xC0000 && p.info.firmware.b.size === 0xB0000,
+        JSON.stringify({ resized, fw: p.info.firmware }));
+  check('...the rigs in the way moved up, each read back as it was', sameRigs(await rigsNow(p), kept) &&
+        p.info.firmware.rigsLowest >= 0x170000 && p.info.firmware.floor >= 0x170000, JSON.stringify(p.info.firmware));
+  const rec = flashRecord();
+  check('...the record: A up to B, B at 0x0C0000, confirmed', rec.format === 2 && rec.places[0].size === 0xB0000 &&
+        rec.places[1].at === 0xC0000 && rec.active === 1 && !rec.trial, JSON.stringify(rec));
+  const again = await p.update({ log: quiet, image: bigImage.image(0) });
+  check('...and an ordinary update after, into A', again.ok && p.info.firmware.slot === 0 && p.state === 'connected', JSON.stringify(again));
+  await p.close();
+  leftOver('...and let go: nothing left running');
+}
+
+// From slot B: the updater into A, then the firmware into B from it. Its
+// steps' flash kept (`snaps`) for power cuts.
+async function resizeFromB(snaps = null) {
+  console.log('-- bigger slots from B: the updater');
+  if (!big) { failed++; console.log(`FAIL no ${BIG_DIR}`); return; }
+  core = freshPedal();
+  let access = fakeAccess();
+  plugIn(access, core);
+  let p = await connect(access);
+  const kept = await saveRigs(p);
+  await p.close();
+  core = bootFlash(rigsLow(core._flash().slice()));
+  access = fakeAccess();
+  plugIn(access, core);
+  p = await connect(access);
+  const first = await p.update({ log: quiet, image: carried.image(1) });
+  check('a pedal running from B (this build\'s 640 KB slots), its rigs low', first.ok && p.info.firmware.slot === 1 &&
+        p.info.firmware.rigsLowest < 0x170000, JSON.stringify({ first, fw: p.info.firmware }));
+  await p.close();
+  access = fakeAccess();
+  const usb = plugIn(access, core);
+  p = await connect(access, { firmware: big });
+  check('...an editor with bigger slots: it can, moving them', p.state === 'firmware' && p.firmware.pedal.resize &&
+        p.firmware.pedal.canUpdate, JSON.stringify(p.firmware));
+  const lines = [];
+  let updaterSeen = false;
+  const snap = (what) => snaps?.push({ what, flash: core._flash().slice() });
+  const resets0 = core.resets;
+  let phase = 0, resets = core.resets;
+  if (snaps) {
+    // Each restart (into the updater, into the new firmware: on trial), and the rigs part way moved.
+    pumpHook = () => { if (core.resets !== resets) { resets = core.resets; snap(`restarted (${resets - resets0})`); } };
+    const l = p._raw, room = l.makeRoom.bind(l);
+    l.makeRoom = (below) => room(below, (left) => { if (left && !snaps.some((x) => /rigs part way/.test(x.what))) snap(`the rigs part way moved (${left} left)`); });
+  }
+  const r = await timedUpdate(p, {
+    log: (m) => { lines.push(m); if (/moving saved rigs/.test(m)) snap('before the rigs move'); },
+    onProgress: (a, b) => {
+      if (p.info.firmware.updater) updaterSeen = true;
+      if (a === 0) { phase++; snap(phase === 1 ? 'the rigs moved, before the updater\'s BEGIN' : 'the updater running, before the firmware\'s BEGIN'); }
+      if (a > b / 2 && !snaps?.some((x) => x.what === `half of step ${phase}`)) snap(`half of step ${phase}`);
+    },
+  });
+  snap('done');
+  pumpHook = null;
+  check('updated through the updater: two restarts, on the new build from B', r.ok && p.state === 'connected' &&
+        p.info.firmware.slot === 1 && p.info.firmware.build === big.build && core.resets === resets0 + 2 && updaterSeen &&
+        r.stats.steps.length === 2 && r.stats.steps[0].bytes === bigImage.updater.length, JSON.stringify({ r, fw: p.info.firmware }));
+  check('...B at its new place, the rigs moved up and read back as they were', p.info.firmware.b.at === 0xC0000 &&
+        p.info.firmware.rigsLowest >= 0x170000 && sameRigs(await rigsNow(p), kept), JSON.stringify(p.info.firmware));
+  const rec = flashRecord();
+  check('...A holds the updater until the next update', rec.slots[0].valid && rec.slots[0].length === bigImage.updater.length &&
+        !rec.trial, JSON.stringify(rec));
+  const again = await p.update({ log: quiet, image: bigImage.image(0) });
+  check('...then an ordinary update into A', again.ok && p.info.firmware.slot === 0 && p.info.firmware.build === big.build,
+        JSON.stringify(again));
+  await p.close();
+  leftOver('...and let go: nothing left running');
+  return kept;
+}
+
+// Not enough room for the rigs above the new slot B: refused before anything changes.
+async function noRoom() {
+  console.log('-- no room for the rigs');
+  core = freshPedal();
+  const access = fakeAccess();
+  plugIn(access, core);
+  const huge = { ...shipped, slotSize: 0xF0000, image: shipped.image, updaterImage: shipped.updaterImage, build: 'ffffffff' };
+  let p = await connect(access, { firmware: huge });
+  const kept = await saveRigs(p);
+  const before = core._flash().slice();
+  const r = await p.update({ log: quiet });
+  check('slots that leave the rigs no room: refused, saying what to do', !r.ok && /delete a few saved rigs/.test(r.error),
+        JSON.stringify(r));
+  const after = core._flash();
+  let same = true;
+  for (let i = 0; i < 0x1F7000; i++) if (before[i] !== after[i]) { same = false; break; }
+  check('...nothing in flash changed, the rigs as they were', same && sameRigs(await rigsNow(p), kept));
+  await p.close();
+}
+
+// A power cut at each step of a resize from B: the pedal starts (the old
+// firmware, or the updater), and the update finishes from there.
+async function powerCuts() {
+  console.log('-- power cuts while the slots grow');
+  const snaps = [];
+  const kept = await resizeFromB(snaps);
+  for (const { what, flash } of snaps) {
+    core = bootFlash(flash);
+    const access = fakeAccess();
+    plugIn(access, core);
+    let p = null;
+    try { p = await connect(access, { firmware: big, timeoutMs: 20_000 }); } catch (e) { p = null; }
+    const fw = p?.info?.firmware;
+    check(`cut ${what}: it starts (${fw?.updater ? 'the updater' : fw ? `slot ${fw.slot}` : 'nothing'})`, !!fw, '');
+    if (!p) continue;
+    let r = { ok: true };
+    if (p.state !== 'connected') r = await p.update({ log: quiet, timeoutMs: 200_000 });
+    check(`...and the update finishes from there`, r.ok && p.state === 'connected' && p.info.firmware.build === big.build &&
+          p.info.firmware.b.at === 0xC0000, JSON.stringify({ r, state: p.state, fw: p.info.firmware }));
+    check('...every rig there, as it was', sameRigs(await rigsNow(p), kept));
+    await p.close();
+  }
+  // The updater left on its own (no editor comes back): after its trial's
+  // boots, the bootloader goes back to the firmware in B.
+  const alone = snaps.find((x) => x.what === 'restarted (1)');
+  core = bootFlash(alone.flash);
+  const t0 = Date.now();
+  for (let i = 0; i < 1500 && core.resets < 3; i++) await waitNs(100);
+  await waitNs(4000);
+  const access = fakeAccess();
+  plugIn(access, core);
+  const p = await connect(access, { timeoutMs: 20_000 });
+  check(`the updater left alone: back to the firmware it had, in B (${core.resets} restarts, ${((Date.now() - t0) / 1000).toFixed(0)} s here)`,
+        core.resets === 3 && p.state === 'connected' && p.info.firmware.slot === 1 && !p.info.firmware.updater &&
+        p.info.firmware.build === carried.build && sameRigs(await rigsNow(p), kept), JSON.stringify(p.info.firmware));
+  await p.close();
+}
+
 // This build, updated at each pace: what the chunk and the window each do.
 async function bench() {
   core = oldPedal();
   const access = fakeAccess();
   plugIn(access, core);
   const p = await connect(access);
-  for (const [chunk, window] of [[256, 1], [1024, 1], [1024, 2], [1024, 4], [1024, 8]]) {
-    console.log(`-- chunk ${chunk}, window ${window}`);
+  for (const [chunk, window, deflate] of [[256, 1, false], [1024, 1, false], [1024, 4, false], [1024, 8, false],
+                                         [1024, 4, true], [1024, 8, true]]) {
+    console.log(`-- chunk ${chunk}, window ${window}, ${deflate ? 'deflated' : 'raw'}`);
     const slot = 1 - p.info.firmware.slot;
-    const r = await timedUpdate(p, { image: carried.image(slot), pace: { chunk, window } });
+    const r = await timedUpdate(p, { image: carried.image(slot), pace: { chunk, window }, deflate });
     check(`updated at chunk ${chunk}, window ${window}`, r.ok && p.info.firmware.slot === slot, JSON.stringify(r));
   }
   await p.close();
@@ -451,12 +738,20 @@ if (process.argv.includes('--bench')) {
     const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
     check('...as it ships them: each slot\'s part, and the whole uf2 again', same(await shipped.image(0), carried.image(0)) &&
           same(await shipped.image(1), carried.image(1)) && same(await shipped.uf2(), UF2) && shipped.build === carried.build);
-    await update();
-    await oldLayout();
-    await refused();
-    await pulled();
-    await stops();
-    await hangs();
+    check('...and the updater, and slot B\'s image linked where this build has B', !!carried.updater && carried.slotSize > 0 &&
+          carried.slots[1].offset === 0x10000 + carried.slotSize);
+    const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
+    const run = async (name, fn) => { if (!only || only.split(',').includes(name)) await fn(); };
+    await run('update', update);
+    await run('previous', fromPrevious);
+    await run('fromB', () => resizeFromB());
+    await run('noroom', noRoom);
+    await run('cuts', powerCuts);
+    await run('firstLayout', oldLayout);
+    await run('refused', refused);
+    await run('pulled', pulled);
+    await run('stops', stops);
+    await run('hangs', hangs);
   } catch (e) {
     failed++;
     console.log('FAIL', e.stack);

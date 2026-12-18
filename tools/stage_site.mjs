@@ -112,7 +112,8 @@ async function keep(base) {
       for (const [name] of b.toString('utf8').matchAll(/\b(?:host|nemu|firmware)\.[0-9a-f]{8}\.(?:wasm|json)\b/g)) {
         const f = await add(posix.join(dir, name));
         if (f && name.endsWith('.json')) {
-          for (const p of JSON.parse(f.toString('utf8')).parts ?? []) await add(posix.join(dir, p.file));
+          const fw = JSON.parse(f.toString('utf8'));
+          for (const p of [...(fw.parts ?? []), ...Object.values(fw.images ?? {})]) await add(posix.join(dir, p.file));
         }
       }
     }

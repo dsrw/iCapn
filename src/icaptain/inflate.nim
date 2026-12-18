@@ -57,6 +57,7 @@ type
     in_count*: int
     outs*: array[OUT_SPANS_MAX, Span] ## the output, in pieces (with `sink`: read back from)
     out_count*: int
+    out_room: int                   ## the outs' bytes, all told (as `inflate` starts)
     sink*: PageSink                 ## nil: the output's written into `outs`
     sink_ctx*: pointer
     total*: int                     ## bytes output so far
@@ -118,8 +119,7 @@ proc take(z: var Inflater, n: int): int =
 
 # --- bytes out ---------------------------------------------------------------------
 
-proc room(z: Inflater): int =
-  for k in 0 ..< z.out_count: result += z.outs[k].len
+proc room(z: Inflater): int = z.out_room
 
 proc read_out(z: Inflater, pos: int): uint8 =
   ## Output byte `pos`, written already.
@@ -177,18 +177,31 @@ proc build(t: var Tree, lengths: open_array[uint8]): bool =
   true
 
 proc decode(z: var Inflater, t: Tree): int =
-  ## The next symbol in code `t` (-1: no such code).
+  ## The next symbol in code `t` (-1: no such code). A bit at a time, as
+  ## `take(1)` would (a byte read when none's left), kept in locals: the
+  ## firmware's inflate is mostly this.
   var code = 0
   var first = 0
   var index = 0
+  var bits = z.bits
+  var nbits = z.nbits
+  result = -1
   for l in 1 .. 15:
-    code = code or z.take(1)
+    if nbits == 0:
+      bits = uint32(z.next_byte())
+      nbits = 8
+    code = code or int(bits and 1)
+    bits = bits shr 1
+    dec nbits
     let count = int(t.counts[l])
-    if code - count < first: return int(t.symbols[index + code - first])
+    if code - count < first:
+      result = int(t.symbols[index + code - first])
+      break
     index += count
     first = (first + count) shl 1
     code = code shl 1
-  -1
+  z.bits = bits
+  z.nbits = nbits
 
 proc fixed_trees(z: var Inflater) =
   for s in 0 ..< 288:
@@ -276,6 +289,8 @@ proc inflate*(z: var Inflater): InflateStatus =
   z.out_at = 0
   z.total = 0
   z.page_at = 0
+  z.out_room = 0
+  for k in 0 ..< z.out_count: z.out_room += z.outs[k].len
   while true:
     let last = z.take(1)
     let kind = z.take(2)
