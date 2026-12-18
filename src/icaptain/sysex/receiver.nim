@@ -44,6 +44,11 @@ type
     body*: seq[uint8]          ## ...and its body; RA_FW_DATA: the bytes
     length*: int               ## RA_FW_BEGIN: the image's length...
     crc*: uint32               ## ...and CRC
+    fw_slot_size*: uint32      ## RA_FW_BEGIN of a firmware (protocol 15): its slot size (0: not said)...
+    fw_deflated*: bool         ## ...whether it comes deflated (segments: SYSEX-DFU.md)...
+    fw_raw_len*: uint32        ## ...the image's length and CRC, inflated...
+    fw_raw_crc*: uint32
+    fw_segment*: uint32        ## ...and its bytes a segment
     value*: int                ## RA_FW_COMMIT: what its ACK says (a saved rig: its serial)
     check*: uint32             ## the request's check, to `remember` its answer by
     rcmd: uint8                ## the request's command
@@ -82,6 +87,12 @@ type
                                ## RP2040 image the editor carries, so its build isn't compared
     window*: int               ## DATA frames the asker may send ahead of their ACKs (UPLOAD_WINDOW over
                                ## USB, 1 over the radio); 0 is taken as 1
+    updater*: bool             ## it runs the updater (SYSEX-DFU.md): it takes a firmware, nothing else
+    boot_version*: uint8       ## its bootloader's (0: none; 1: the one before protocol 15)
+    b_at*, b_size*: uint32     ## where its slot B is (size 0: not placed)...
+    a_size*: uint32            ## ...and slot A's size (A starts at 0x010000)
+    floor*: uint32             ## the lowest flash its saved rigs may use
+    rigs_lowest*: uint32       ## the lowest its saved rigs do use (0: none)
 
   Receiver* = object
     max_len*: array[7, int]    ## per target (index 1 rules, 2 config, 5 a saved rig, 6 firmware); 0 = none
@@ -152,7 +163,10 @@ const
                                ## the second way (dfu/layout.nim: 640 KB slots; protocol 11), 5 it
                                ## keeps saved rigs
   INFO_WINDOW* = 57            ## DATA frames a host may send ahead of their ACKs (protocol 7)
-  INFO_RIG_ID* = 58            ## length, then the id's characters, then the firmware name (57 before protocol 7)
+  INFO_FLASH* = 58             ## (protocol 15) the bootloader's version, B's start and size, A's size, the
+                               ## saved rigs' floor and the lowest they use (5 each): SYSEX-DFU.md
+  INFO_RIG_ID* = 84            ## length, then the id's characters, then the firmware name (58 before
+                               ## protocol 15, 57 before 7)
   RIG_ID_MAX* = 63
 
 proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
@@ -177,8 +191,11 @@ proc info*(self: Receiver, sq: uint8, x: InfoExtra): seq[uint8] =
   b.put_num(x.rig_version, 5)
   b.put_num(x.build_id, 5)
   b.add uint8(ord(x.can_update) or (ord(x.trial) shl 1) or (int(x.slot and 1) shl 2) or
-              (ord(x.foreign) shl 3) or (ord(x.layout == 2) shl 4) or (ord(x.saved_rigs) shl 5))
+              (ord(x.foreign) shl 3) or (ord(x.layout == 2) shl 4) or (ord(x.saved_rigs) shl 5) or
+              (ord(x.updater) shl 6))
   b.add uint8(clamp(x.window, 1, 127))
+  b.add(x.boot_version and 0x7F)
+  for v in [x.b_at, x.b_size, x.a_size, x.floor, x.rigs_lowest]: b.put_num(v, 5)
   let n = min(x.rig_id.len, RIG_ID_MAX)
   b.add uint8(n)
   for k in 0 ..< n: b.add(uint8(ord(x.rig_id[k])) and 0x7F)
@@ -276,6 +293,12 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
       result.length = length
       result.crc = self.crc
       if target == TARGET_SAVED_RIG and body.len >= 16: result.rig = get_num(body, 11, 5)
+      if target == TARGET_FIRMWARE and body.len >= 28:   # (protocol 15)
+        result.fw_slot_size = get_num(body, 11, 5)
+        result.fw_deflated = (body[16] and 1) != 0
+        result.fw_raw_len = get_num(body, 17, 5)
+        result.fw_raw_crc = get_num(body, 22, 5)
+        result.fw_segment = uint32(body[27]) * 1024
     else:
       self.data = new_string_of_cap(length)
       result.reply = ack(sq, 0)
@@ -339,7 +362,7 @@ proc handle*(self: var Receiver, msg: open_array[uint8], now: int64): RxOut =
     result.reply = ack(sq, 0)
     result.action = RA_REBOOT
   of CMD_SUBSCRIBE, CMD_INPUT, CMD_MODE, CMD_SHOW, CMD_SETTINGS_READ, CMD_SETTINGS_WRITE,
-     CMD_SEND_MIDI, CMD_MIRROR_TEST, CMD_MIRROR_SUB, CMD_PAGE, CMD_DO, CMD_RIGS:
+     CMD_SEND_MIDI, CMD_MIRROR_TEST, CMD_MIRROR_SUB, CMD_PAGE, CMD_DO, CMD_RIGS, CMD_ROOM:
     result.action = RA_CONNECT
     result.cmd = f.cmd
     result.seq = sq
@@ -370,13 +393,25 @@ proc finish*(self: var Receiver, err: SysexError): seq[uint8] =
 
 # --- the host side (tests, tools; the web editor has the same in JS) -------------
 
-proc host_frames*(target: uint8, item: open_array[uint8], chunk = CHUNK_BYTES): seq[seq[uint8]] =
-  ## The frames that upload `item`: BEGIN, DATA... (`chunk` bytes each), COMMIT
-  ## (seq numbers 0..).
+proc firmware_begin*(slot_size: uint32, deflated = false, raw: open_array[uint8] = [],
+                     segment = 8192): seq[uint8] =
+  ## BEGIN's body past target, length and CRC for a firmware (protocol 15):
+  ## its slot size, whether it's deflated, the image's length and CRC, a segment's KB.
+  result.put_num(slot_size, 5)
+  result.add uint8(ord(deflated))
+  result.put_num(uint32(raw.len), 5)
+  result.put_num(crc32(raw), 5)
+  result.add uint8(segment div 1024)
+
+proc host_frames*(target: uint8, item: open_array[uint8], chunk = CHUNK_BYTES,
+                  begin: seq[uint8] = @[]): seq[seq[uint8]] =
+  ## The frames that upload `item`: BEGIN (then `begin`), DATA... (`chunk`
+  ## bytes each), COMMIT (seq numbers 0..).
   var sq = 0'u8
   var b = @[target]
   b.put_num(uint32(item.len), 5)
   b.put_num(crc32(item), 5)
+  b.add begin
   result.add encode(Frame(cmd: CMD_BEGIN, seq: sq, body: b))
   var off = 0
   while off < item.len:
@@ -417,12 +452,15 @@ type
     foreign*: bool
     layout*: uint8             ## 2: the second layout (bit 4); 1: the first, before protocol 11
     saved_rigs*: bool
+    updater*: bool             ## (protocol 15) the updater runs
+    boot_version*: int         ## (protocol 15; 1 before: the bootloader then)
+    b_at*, b_size*, a_size*, floor*, rigs_lowest*: uint32
 
 proc decode_info*(body: open_array[uint8]): Info =
   result.protocol = int(body[0])
   result.chunk = int(get_num(body, 1, 2))
   result.window = if result.protocol >= 7: max(1, int(body[INFO_WINDOW])) else: 1
-  let rig_at = if result.protocol >= 7: INFO_RIG_ID else: INFO_WINDOW
+  let rig_at = if result.protocol >= 15: INFO_RIG_ID elif result.protocol >= 7: INFO_FLASH else: INFO_WINDOW
   result.rules_len = int(get_num(body, 9, 3))
   result.rules_crc = get_num(body, 12, 5)
   result.config_len = int(get_num(body, 17, 3))
@@ -445,6 +483,15 @@ proc decode_info*(body: open_array[uint8]): Info =
   result.foreign = (ff and 8) != 0
   result.layout = if (ff and 16) != 0: 2 elif result.can_update: 1 else: 0
   result.saved_rigs = (ff and 32) != 0
+  result.updater = (ff and 64) != 0
+  result.boot_version = 1
+  if result.protocol >= 15:
+    result.boot_version = int(body[INFO_FLASH])
+    result.b_at = get_num(body, INFO_FLASH + 1, 5)
+    result.b_size = get_num(body, INFO_FLASH + 6, 5)
+    result.a_size = get_num(body, INFO_FLASH + 11, 5)
+    result.floor = get_num(body, INFO_FLASH + 16, 5)
+    result.rigs_lowest = get_num(body, INFO_FLASH + 21, 5)
   let n = int(body[rig_at])
   for k in 0 ..< n: result.rig_id.add char(body[rig_at + 1 + k])
   for k in rig_at + 1 + n ..< body.len: result.firmware.add char(body[k])

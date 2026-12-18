@@ -57,6 +57,11 @@ proc region_read*(offset: uint32, dst: var open_array[uint8]) =
   do_assert o + dst.len <= g_flash.len, "read out of range"
   for i in 0 ..< dst.len: dst[i] = g_flash[o + i]
 
+proc region_ptr*(offset: uint32): pointer =
+  ## The model's bytes at `offset`, read in place.
+  ready()
+  addr g_flash[int(offset)]
+
 # --- test-only helpers -------------------------------------------------------
 
 proc flash_sim_seed*(offset: uint32, bytes: open_array[uint8]) =

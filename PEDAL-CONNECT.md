@@ -73,12 +73,15 @@ The editor ships with its firmware: the uf2 `build_pico.sh` built
 (`sim/icaptain-sim.uf2`), which `sim/web/build.sh` (`sim/web/pack.mjs`) splits
 into files beside `sim.bundle.js` (`sim/web/assets/`, each named by its
 content): a small description (`firmware.<hash>.json`: version, build, the
-slots and their CRCs) and the flash's runs, each gzipped (`fw-<offset>.<hash>.gz`:
-the bootloader, slot A, slot B, the slot record). `window.IcapFirmware`
-(`sim/firmware.mjs`'s `remoteFirmware`) fetches the description when a pedal
-connects (`load()`; `get()` after), one slot's image only when an update sends
-it (`image(slot)`, CRC-checked), and all of them, made back into the uf2 byte
-for byte, for **Download the firmware** (`uf2()`). CI builds the editor, the
+slots and their CRCs, the slot size) and the flash's runs, each gzipped
+(`fw-<offset>.<hash>.gz`: the bootloader, slot A, the slot record), with slot
+B's image and the updater's beside them (`fw-b.<hash>.gz`,
+`fw-updater.<hash>.gz`: `sim/icaptain-sim-b.bin`, `sim/icap-updater.bin`).
+`window.IcapFirmware` (`sim/firmware.mjs`'s `remoteFirmware`) fetches the
+description when a pedal connects (`load()`; `get()` after), one slot's image
+(or the updater's) only when an update sends it (`image(slot)`,
+`updaterImage()`, CRC-checked), and the uf2's runs, made back into it byte for
+byte, for **Download the firmware** (`uf2()`). CI builds the editor, the
 host engine and the firmware from the same commit, and a local
 `sim/web/build.sh` ships whatever `build_pico.sh` built last. So the editor
 works only with a pedal running that build:
@@ -103,7 +106,24 @@ works only with a pedal running that build:
   image for the slot it isn't running, with a progress bar ("Keep it plugged
   in"), at the pace the pedal's INFO says: 1 KB chunks, four in flight, from
   protocol 7; a pedal on protocol 6 (the firmware before) gets 256 bytes one
-  at a time, as it always did, so the editor still updates it. The browser's
+  at a time, as it always did, so the editor still updates it. To a pedal on
+  protocol 15 it goes deflated (8 KB segments, the browser's
+  `CompressionStream`), a third smaller.
+- **Slots of another size** (the carried firmware's slot size isn't the
+  pedal's: INFO's B place, protocol 15; SYSEX-DFU.md, "Growing the slots"):
+  saved rigs in the way of the new slot B are moved up first (ROOM); if they
+  don't fit, nothing is changed and the dialog says to delete a few saved
+  rigs. From slot A the firmware goes into B at its new place; from slot B the
+  updater goes into A first, the pedal restarts into it, and the firmware
+  goes into B from it (`firmware.pedal.resize`; the dialog says it restarts
+  twice). A pedal running the updater (an update cut short) is held and
+  offered **Update the pedal**, which finishes it (`firmware.pedal.updater`);
+  left alone, it goes back to the firmware it had in a minute or two. A pedal
+  on the bootloader before (INFO's bootloader version 1: protocol 14's
+  firmware, or this one updated onto it) isn't offered the update when the
+  slots would change (`firmware.pedal.bootOld`): by hand, once, which gives it
+  the new bootloader and keeps everything it has; the same slots update over
+  USB as ever. The browser's
   console says how long it took and how fast (every 10%, then the total). It
   waits for the pedal to come back on the new build: then it's connected,
   synced as usual, and the dialog closes ("The pedal's firmware is updated.").

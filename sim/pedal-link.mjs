@@ -23,6 +23,7 @@
 //   await link.readSavedRig(serial)  one of them: {config, program}
 //   await link.saveRig({ config, program }, { replace })   kept under its config's name: its serial
 //   await link.deleteSavedRig(serial)
+//   await link.makeRoom(below)     saved rigs moved up out of [.., below) for bigger firmware slots (protocol 15)
 //   link.onTuner = (open) => ...   the pedal's tuner opened or closed (protocol 12; TUNER.md): unasked
 //   link.close()                   done with it: nothing more sent, everything waiting stops
 //
@@ -34,7 +35,7 @@ export const CMD = {
   HELLO: 0x01, BEGIN: 0x10, DATA: 0x11, COMMIT: 0x12, ABORT: 0x13, CLEAR: 0x14, REBOOT: 0x15,
   READ: 0x16, SUBSCRIBE: 0x20, INPUT: 0x21, MODE: 0x22, SHOW: 0x23, SETTINGS_READ: 0x24,
   SETTINGS_WRITE: 0x25, SEND_MIDI: 0x26, MIRROR_TEST: 0x27, MIRROR_SUB: 0x28, PAGE: 0x29,
-  DO: 0x2a, RIGS: 0x2b,
+  DO: 0x2a, RIGS: 0x2b, ROOM: 0x2d,
   ACK: 0x40, INFO: 0x41, NAK: 0x42, DATA_OUT: 0x43, EVENT: 0x44, SETTINGS: 0x45, MIRROR: 0x46,
   RIG_LIST: 0x47, TUNER: 0x48,
 };
@@ -51,11 +52,14 @@ const SETTINGS = ['', 'brightness', 'min_brightness', 'max_brightness', 'show_ba
 const BOOL_SETTINGS = new Set(['show_battery', 'battery_charging', 'radio_on', 'thru_usb', 'thru_din', 'usb_role']);
 const ERRORS = ['', 'malformed frame', 'CRC mismatch', 'out of order', 'too large', 'no upload',
   'invalid', 'could not store', 'unknown target', 'short', 'garbled on the way', 'busy in its menus',
-  'no room for another rig'];
+  'no room for another rig', 'no room for the firmware', 'its bootloader is too old', 'not this layout'];
 export const SE_ORDER = 3;           // NAK: DATA at the wrong offset; its value is the one the pedal wants
 export const SE_CHECK = 10;          // NAK: the frame's check didn't match; send it again
 export const SE_BUSY = 11;           // NAK: someone's using its menus; send the upload again once they're done
 export const SE_FULL = 12;           // NAK: no room for another saved rig (protocol 11)
+export const SE_ROOM = 13;           // NAK: no room for the slots the firmware wants, its saved rigs moved (protocol 15)
+export const SE_BOOT = 14;           // NAK: its bootloader can't move the slots (one from before protocol 15)
+export const SE_LAYOUT = 15;         // NAK: the firmware it runs wouldn't fit the slots asked for
 const LOST = "The pedal didn't get that. Check the cable.";
 const CLOSED = 'The connection to the pedal was closed.';
 // What a request (or DATA) waiting on a link that's closed fails with.
@@ -140,10 +144,45 @@ const idBytes = (s) => [...String(s)].map((c) => c.charCodeAt(0) & 0x7f);
 // build id, the rig's id at 51) still says who it is, and `firmware.build` is
 // null: the editor can't work with it until it's updated. Before protocol 7
 // there's no window (the rig's id at 57): DATA goes one frame at a time.
+// Since protocol 15 it says where its slots are (SYSEX-DFU.md, "Growing the
+// slots"): the bootloader's version, slot B's place, slot A's size, the
+// lowest the saved rigs may use and the lowest they do (the rig's id at 84).
+// A firmware's BEGIN body (target 6, SYSEX-DFU.md): its length and CRC as sent;
+// from protocol 15 also the slot size it's built for, and whether it's deflated
+// (then the image's length and CRC, and a segment's bytes).
+export function firmwareBegin({ length, crc, slotSize = 0, deflated = false, rawLength = 0, rawCrc = 0, segment = 0 }, protocol = 15) {
+  const b = [TARGET_FIRMWARE, ...num(length, 5), ...num(crc, 5)];
+  if (protocol >= 15) b.push(...num(slotSize, 5), deflated ? 1 : 0, ...num(rawLength, 5), ...num(rawCrc, 5), segment >> 10);
+  return b;
+}
+
+// A firmware deflated as the pedal inflates it (SYSEX-DFU.md): each `segment`
+// bytes of it a raw deflate stream of its own, after its length (2 bytes, low
+// first). The browser's CompressionStream does it; null where there's none.
+export async function deflateSegments(bytes, segment = 8192) {
+  if (typeof CompressionStream === 'undefined') return null;
+  try { new CompressionStream('deflate-raw'); } catch { return null; }
+  const parts = [];
+  for (let at = 0; at < bytes.length; at += segment) {
+    const s = new Blob([bytes.subarray(at, Math.min(bytes.length, at + segment))]).stream()
+      .pipeThrough(new CompressionStream('deflate-raw'));
+    const z = new Uint8Array(await new Response(s).arrayBuffer());
+    parts.push(Uint8Array.of(z.length & 0xff, z.length >> 8), z);
+  }
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
 export function decodeInfo(b) {
-  const v5 = b[0] >= 5, v7 = b[0] >= 7;
-  const rid = v7 ? 58 : v5 ? 57 : 51, ridLen = b[rid];
+  const v5 = b[0] >= 5, v7 = b[0] >= 7, v15 = b[0] >= 15;
+  const rid = v15 ? 84 : v7 ? 58 : v5 ? 57 : 51, ridLen = b[rid];
   const ff = v5 ? b[56] : 0;
+  const V1 = 0xa0000;
+  const flash = v15 ? { bootVersion: b[58], b: { at: getNum(b, 59, 5), size: getNum(b, 64, 5) }, aSize: getNum(b, 69, 5),
+                        floor: getNum(b, 74, 5), rigsLowest: getNum(b, 79, 5) }
+    : { bootVersion: ff & 1 ? 1 : 0, b: { at: 0x10000 + V1, size: V1 }, aSize: V1, floor: 0x150000, rigsLowest: 0 };
   return {
     protocol: b[0],
     chunk: getNum(b, 1, 2) || CHUNK,   // the most bytes a DATA may carry
@@ -159,6 +198,8 @@ export function decodeInfo(b) {
       foreign: !!(ff & 8),             // another chip's firmware (the ESP32-S3's): its build isn't the editor's to compare
       // The flash map its slots are in (SYSEX-DFU.md): 2 since protocol 11 (bit 4), 1 before; 0 if it can't update.
       layout: ff & 16 ? 2 : ff & 1 ? 1 : 0,
+      updater: !!(ff & 64),            // the updater (protocol 15): it takes a firmware into slot B, nothing else
+      ...flash,
     },
     // It keeps rigs (protocol 11): RIGS, target 5; as this speaks to it since
     // protocol 14 (by serial, deflated); an older one's are left alone.
@@ -451,6 +492,18 @@ export class PedalLink {
     return this.command(CMD.COMMIT);
   }
   deleteSavedRig(serial) { return this.command(CMD.CLEAR, [TARGET_SAVED_RIG, ...num(serial, 5)]); }
+
+  // Saved rigs moved up, out of flash below `below`, a few at a time (ROOM,
+  // protocol 15: SYSEX-DFU.md); then it never puts one there again. Resolves
+  // when none is left there; a NAK 13 (no room above for them all) rejects
+  // with nothing moved. `onStep(left)` after each go.
+  async makeRoom(below, onStep = null) {
+    for (;;) {
+      const left = await this.command(CMD.ROOM, num(below, 5));
+      onStep?.(left);
+      if (!left) return;
+    }
+  }
   readConfig() { return this.read(TARGET_CONFIG); }
   readRules() { return this.read(TARGET_RULES); }
 

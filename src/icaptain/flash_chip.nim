@@ -35,15 +35,18 @@ proc flash_size*(id: open_array[uint8], board: uint32): uint32 =
   let b = if board < FLASH_MIN: FLASH_MIN elif board > FLASH_MAX: FLASH_MAX else: board
   min(chip, b)
 
-proc rig_areas*(size: uint32): seq[FlashArea] =
+proc rig_areas*(size: uint32, floor = RIGS_OFFSET): seq[FlashArea] =
   ## Where saved rigs may go on a pedal with `size` bytes of flash (0: none):
-  ## the region below the kept state, and past 2 MB everything to the end.
+  ## the region below the kept state from `floor` (the slot record's: above
+  ## the firmware's slots, `meta.store_floor`), and past 2 MB everything to the end.
   if size < FLASH_MIN: return
-  result.add FlashArea(at: RIGS_OFFSET, len: RIGS_LEN)
+  let f = min(max(floor, RIGS_OFFSET), LIVE_OFFSET)
+  if f < LIVE_OFFSET: result.add FlashArea(at: f, len: LIVE_OFFSET - f)
   if size > FLASH_MIN: result.add FlashArea(at: FLASH_MIN, len: size - FLASH_MIN)
 
 proc in_rig_areas*(offset, len, size: uint32): bool =
-  ## [offset, offset + len) lies inside one of `rig_areas(size)`.
+  ## [offset, offset + len) lies inside one of `rig_areas(size)` at the lowest
+  ## floor (the HAL's guard: the store keeps above its own floor).
   if size < FLASH_MIN or len == 0 or offset + len < offset: return false
   (offset >= RIGS_OFFSET and offset + len <= RIGS_OFFSET + RIGS_LEN) or
     (offset >= FLASH_MIN and offset + len <= min(size, FLASH_MAX))

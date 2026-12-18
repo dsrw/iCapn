@@ -15,7 +15,7 @@ import ../dfu/crc32
 
 const
   SYSEX_ID* = [0x7D'u8, 0x49, 0x43]
-  PROTOCOL_VERSION* = 14         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  PROTOCOL_VERSION* = 15         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
                                  ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
                                  ## 11: saved rigs (RIGS, target 5, READ and CLEAR of 32 + slot), and the
@@ -24,6 +24,9 @@ const
                                  ## 13: PITCH, a tuner reading (the app's AUv3) as SysEx, not note + bend
                                  ## 14: saved rigs by their serial (RIGS from one, READ and CLEAR of
                                  ## target 5 name one), sent and read deflated (rig_store.nim)
+                                 ## 15: firmware slots that grow (SYSEX-DFU.md): BEGIN of target 6 says the
+                                 ## firmware's slot size and whether it's deflated; INFO the bootloader's
+                                 ## version, where the slots are and the saved rigs' floor; ROOM
   CHUNK_BYTES* = 1024          ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UPLOAD_WINDOW* = 4           ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;
@@ -53,6 +56,8 @@ const
   CMD_PAGE* = 0x29'u8          ## page(2), 0-based -> ACK page / NAK 8: the pedal goes to that page (protocol 8)
   CMD_DO* = 0x2A'u8            ## what (DO_*), id (ASCII) -> ACK / NAK 8: apply a group, flip gear (protocol 9)
   CMD_RIGS* = 0x2B'u8          ## from serial(5) -> RIG_LIST: the saved rigs (protocol 11; 14: by serial)
+  CMD_ROOM* = 0x2D'u8          ## below(5) -> ACK rigs left (0: done) / NAK 13: the saved rigs moved up
+                               ## out of the way of bigger firmware slots, a few a call (protocol 15)
   CMD_PITCH* = 0x2C'u8         ## note, cents(2) (hundredths, offset binary), or nothing (no pitch): a tuner
                                ## reading, read only while the tuner's up; never answered (TUNER.md, protocol 13)
   # device -> host
@@ -135,6 +140,11 @@ type
     SE_BUSY = 11               ## someone's using the pedal's menus: an upload waits; send it again
                                ## once they're done (PEDAL-CONNECT.md, "Both at once")
     SE_FULL = 12               ## no room for another saved rig (target 5)
+    SE_ROOM = 13               ## the firmware's slots would reach the saved rigs (ROOM first), or
+                               ## ROOM: not enough free above for those below (protocol 15)
+    SE_BOOT = 14               ## its bootloader can't boot from slots there (the one before 15:
+                               ## flashed by hand, once)
+    SE_LAYOUT = 15             ## those slots would overwrite the running firmware (the updater first)
 
   Decoded* = enum
     DC_OK                      ## ours, and whole

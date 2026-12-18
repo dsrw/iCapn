@@ -41,6 +41,18 @@ type
     RE_CRC          ## what arrived doesn't match BEGIN's CRC
     RE_VERIFY       ## ESP-IDF's check of the image in flash failed, or a write did
     RE_STATE        ## no session
+    RE_ROOM         ## (the RP2040's: its slots and the saved rigs)
+    RE_BOOT
+    RE_LAYOUT
+    RE_STREAM       ## a deflated image: not taken here
+
+  FwBegin* = object
+    ## What BEGIN says of a firmware (receive.nim's).
+    length*, crc*: uint32
+    raw_len*, raw_crc*: uint32
+    deflated*: bool
+    segment*: uint32
+    slot_size*: uint32
 
   RxSession* = object
     expected_len*: uint32
@@ -81,6 +93,14 @@ proc rx_begin*(s: var RxSession, image_len, image_crc: uint32, running_slot: uin
   s.crc = CRC32_INIT
   s.status = RX_RECEIVING
   true
+
+proc rx_begin*(s: var RxSession, b: FwBegin, running_slot: uint8, boot_version: uint8,
+               updater = false): bool =
+  ## (receive.nim's): the image as it's sent; ESP-IDF's slots are its own.
+  if b.deflated:
+    s = RxSession()
+    return s.fail(RE_STREAM)
+  s.rx_begin(b.length, b.crc, running_slot)
 
 proc write(s: var RxSession, data: open_array[uint8]): bool =
   data.len == 0 or icap_esp_ota_write(unsafe_addr data[0], uint32(data.len))

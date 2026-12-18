@@ -1404,3 +1404,41 @@ toe (11) and the boot message (31).
      Save rig's pieces, READ, an edit, a save and a restart; Factory reset on the
      factory rig; a kept snapshot's record), `test_editor_model` (the editor's
      message) and `upload_heap_selftest` (`SHAPE=` takes a list: `gear,memory`).
+
+77. **Firmware slots where the slot record says; the editor grows them (SysEx
+   protocol 15).** Done, verified in host tests and on the emulator (nemu with
+   `flashWrites`: `sim/dfu_selftest.mjs`); not yet on a real pedal. `SYSEX-DFU.md`,
+   "Growing the slots".
+   - **The slot record's second format** (`dfu/meta.nim`): the first's 40 bytes, then
+     each slot's place (address, size), the saved rigs' floor, room for later fields
+     (carried through every record written), its own CRC. A first-format record reads
+     as the fixed places (A 0x010000, B 0x0B0000, 640 KB each).
+   - **The bootloader** (version 2, tagged `ICAPBOOT` in the boot region) boots from
+     the record's places, checks each is sane (aligned, past the boot region, inside
+     16 MB, clear of the record, not overlapping), falls back to the other slot, then
+     the fixed places, then BOOTSEL. It needs flashing by hand once (below); until
+     then the firmware runs on the bootloader before, with the slots it has.
+   - **The slot size is one build setting** (`ICAP_SLOT_KB`, 640 KB): B is linked at
+     0x010000 + it. `ICAP_SLOT_KB=704 ICAP_BUILD_DIR=csource/build-704 ./build_pico.sh`
+     builds the bigger one the tests grow to. The uf2 holds the bootloader, slot A and a
+     record with B not placed; slot B's image and the updater come besides it.
+   - **The updater** (`src/icap_updater.nim`, 65 KB, slot A only): takes a firmware
+     into B and nothing else; a pedal running from B gets it first when its slots
+     change. Left alone on trial it goes back to B after three boots.
+   - **SysEx (protocol 15)**: BEGIN of target 6 says the firmware's slot size and
+     whether it's deflated (8 KB segments, each its own raw deflate stream, inflated
+     straight into the slot); ROOM (`0x2D`) moves saved rigs up out of the new B's way
+     a few at a time (`rig_store.make_room`, power-cut safe) and raises the floor;
+     INFO says the bootloader's version, B's place, A's size, the floor, the lowest
+     rig, and whether it's the updater (the rig's id moves to 84); NAK 13 (no room),
+     14 (the bootloader can't), 15 (the running A wouldn't fit).
+   - **The editor** makes room, goes through the updater from B, deflates to a pedal
+     on protocol 15, and says a pedal on the bootloader before needs flashing by hand
+     once for other slots (a 640 KB firmware still updates over USB).
+   - **Flash by hand once** (to get the new bootloader): 1200-baud touch on the
+     pedal's serial port (or BOOTSEL), then `picotool load -x csource/build/icaptain.uf2`.
+     It writes the bootloader, slot A and the record only: the rig, settings, saved
+     rigs and kept state stay.
+   - Sizes: the app 618,580 bytes of 640 KB (94%); the updater 65,120; the
+     bootloader 29,308 (27,220 before). `inflate.nim` decodes a bit at a time in
+     locals: a deflated update's inflating, 4.2 s of the emulator's CPU before, 2.2 s.

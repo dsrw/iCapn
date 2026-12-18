@@ -384,46 +384,109 @@
 
     // ---- updating its firmware (SYSEX-DFU.md) ----------------------------------------
     // To the firmware the editor carries: the image for the slot it isn't
-    // running, over SysEx (target 4), in INFO's chunks and window (a pedal on
-    // protocol 6, as the one before this: 256 bytes, one at a time); then it
-    // restarts into it on trial and is found again, now connected. Resolves
-    // {ok, error, stats}; a failure leaves the pedal on the firmware it had.
-    // `onProgress(sent, total)`; `image` (tests): send this instead of the
-    // carried firmware's slot image; `pace` (benches): {chunk, window} instead
-    // of INFO's. The console gets how long it took and how fast (`log`:
-    // console.log), to time a real pedal by.
-    // stats: {bytes, chunk, window, frames, resent, sendMs, totalMs}.
-    async update({ onProgress, image, pace, timeoutMs = 120_000, log = (m) => console.log(m) } = {}) {
-      const L = this.L;
+    // running, over SysEx (target 6), in INFO's chunks and window (a pedal on
+    // protocol 6, as the one before this: 256 bytes, one at a time), deflated
+    // to a pedal on protocol 15 or later; then it restarts into it on trial and
+    // is found again, now connected. Resolves {ok, error, stats}; a failure
+    // leaves the pedal on the firmware it had (or on the updater, which then
+    // goes back to it by itself unless an update finishes).
+    // Slots of another size than the pedal's ("Growing the slots"): saved rigs
+    // in the way of the new slot B are moved up first (ROOM: refused with
+    // nothing moved if they don't fit); from slot A the new firmware goes to B
+    // at its new place; from slot B the updater goes to A first, and the
+    // firmware to B from it. A pedal whose bootloader came before this (or
+    // protocol 14's firmware) never has its slots moved: by hand, once.
+    // `onProgress(sent, total)` (each step its own: the updater, then the
+    // firmware); `image` (tests): send this instead of the carried firmware's
+    // slot image; `pace` (benches): {chunk, window} instead of INFO's;
+    // `deflate`: false sends it as it is. The console gets how long it took
+    // and how fast (`log`: console.log), to time a real pedal by.
+    // stats: {bytes, sent, deflated, chunk, window, frames, resent, sendMs, totalMs, steps}.
+    async update({ onProgress, image, pace, deflate = true, timeoutMs = 120_000, log = (m) => console.log(m) } = {}) {
       const fw = this.info?.firmware;
       const no = (error) => ({ ok: false, error });
       if (!this._raw || (this.state !== 'firmware' && this.state !== 'connected')) return no("The pedal isn't connected.");
       if (!fw?.canUpdate) return no("This pedal's firmware can't be updated over USB: update it by hand.");
+      const of = this._firmwareOf(this.info).pedal;
       // Never into another flash map: the slots aren't where this firmware is linked for.
-      if (this._firmwareOf(this.info).pedal.layoutChanged) return no(LAYOUT_CHANGED);
+      if (of.layoutChanged) return no(LAYOUT_CHANGED);
       // Another chip's (ESP32-S3.md): the firmware this editor carries isn't for it.
       if (fw.foreign && !image) return no('This editor has no firmware for this pedal.');
-      const slot = 1 - fw.slot;
-      let bytes;
-      try { bytes = image ?? await this.carried?.image?.(slot); } catch (e) { return no(`Couldn't load the firmware: ${e.message}`); }
-      if (!bytes?.length) return no('This editor has no firmware to send.');
+      if (of.bootOld && !image) return no(BOOT_OLD);
+      const t0 = Date.now();
+      const steps = [];
+      const total = (r) => ({ ...r, stats: { ...(steps.at(-1) ?? {}), steps, totalMs: Date.now() - t0 } });
+      const load = async (what) => {
+        try { return await what(); } catch (e) { throw Object.assign(new Error(`Couldn't load the firmware: ${e.message}`), { refused: true }); }
+      };
+      const slotSize = this.carried?.slotSize ?? 0;
+      try {
+        // Room made for slot B where this firmware has it: saved rigs in the way moved up.
+        const l = this._raw, newB = 0x10000 + slotSize;
+        if (!fw.updater && !image && this.info.protocol >= 15 && fw.bootVersion >= 2 && newB + slotSize > fw.floor) {
+          log(`pedal: moving saved rigs up from below 0x${(newB + slotSize).toString(16)} to make room for the firmware`);
+          clearInterval(this._keepAlive);
+          this._keepAlive = null;
+          try {
+            await l.makeRoom(newB + slotSize);
+          } catch (e) {
+            if (e instanceof this.L.PedalError && e.code === this.L.SE_ROOM) return total(no(NO_ROOM));
+            if (e instanceof this.L.PedalError) return total(no(`${UPDATE_REFUSED[e.code] ?? e.message} It still runs the firmware it had.`));
+            return total(no(this._stopped ? STOPPED : STOPPED_QUIET));
+          } finally {
+            if (this.state === 'connected' && this._raw === l && !this._keepAlive) this._startKeepAlive();
+          }
+        }
+        // The slot it isn't running; or the updater, part way through (an update
+        // cut short, or the editor's own last step): the firmware into B, from it.
+        if (fw.updater || image || !of.resize || fw.slot === 0) {
+          const slot = fw.updater ? 1 : 1 - fw.slot;
+          const bytes = image ?? await load(() => this.carried?.image?.(slot));
+          if (!bytes?.length) return no('This editor has no firmware to send.');
+          return total(await this._send(bytes, slot, { slotSize, deflate, pace, onProgress, timeoutMs, log, steps, want: this.carried?.build }));
+        }
+        // Slots of another size, from B: the updater into A, then the firmware into B from it.
+        const updater = await load(() => this.carried.updaterImage());
+        if (!updater?.length) return no('This editor has no firmware to send.');
+        log('pedal: the slots change size: the updater first, into slot A');
+        const first = await this._send(updater, 0, { slotSize, deflate, pace, onProgress, timeoutMs, log, steps, want: null });
+        if (!first.ok) return total(first);
+        if (!this.info?.firmware?.updater) return total(no("The pedal restarted on firmware this editor didn't send."));
+        const bytes = await load(() => this.carried.image(1));
+        return total(await this._send(bytes, 1, { slotSize, deflate, pace, onProgress, timeoutMs, log, steps, want: this.carried.build }));
+      } catch (e) {
+        return total(no(e.message));
+      }
+    }
+
+    // One image into `slot`: BEGIN, DATA, COMMIT, then found again after its
+    // restart (from `slot`, running `want`: else not ok).
+    async _send(bytes, slot, { slotSize, deflate, pace, onProgress, timeoutMs, log, steps, want }) {
+      const L = this.L;
+      const no = (error) => ({ ok: false, error });
       const l = this._raw;
-      const { CMD, num, crc32 } = L;
+      const { CMD, crc32 } = L;
       const refusal = (code) => Object.assign(new Error(UPDATE_REFUSED[code] ?? `The pedal refused the firmware (${code}).`),
                                               { refused: true });
       const refused = (r) => refusal(r.body[0]);
+      const protocol = this.info.protocol;
+      const SEGMENT = 8192;
+      const z = deflate && protocol >= 15 ? await L.deflateSegments(bytes, SEGMENT) : null;
+      const sending = z ?? bytes;
       clearInterval(this._keepAlive);
       this._keepAlive = null;
       this._updating = true;
       pace = { ...this._pace(), ...pace };
-      const stats = { bytes: bytes.length, ...pace, frames: 0, resent: 0, sendMs: 0, totalMs: 0 };
+      const stats = { bytes: bytes.length, sent: sending.length, deflated: !!z, ...pace, frames: 0, resent: 0, sendMs: 0, totalMs: 0 };
+      steps.push(stats);
       const t0 = Date.now();
       const kb = (n) => (n / 1024).toFixed(0);
       try {
-        const crc = crc32(bytes);
-        const begin = await this._ask(l, CMD.BEGIN, [L.TARGET_FIRMWARE, ...num(bytes.length, 5), ...num(crc, 5)]);
+        const begin = await this._ask(l, CMD.BEGIN, L.firmwareBegin({
+          length: sending.length, crc: crc32(sending), slotSize, deflated: !!z,
+          rawLength: bytes.length, rawCrc: crc32(bytes), segment: z ? SEGMENT : 0 }, protocol));
         if (begin.cmd !== CMD.ACK) throw refused(begin);
-        onProgress?.(0, bytes.length);
+        onProgress?.(0, sending.length);
         let sent, tenth = 1;
         const progress = (has, total) => {
           onProgress?.(has, total);
@@ -433,14 +496,14 @@
           log(`pedal: firmware ${Math.floor(has * 100 / total)}%, ${kb(has)} KB in ${s.toFixed(1)} s (${(has / 1024 / Math.max(s, 0.001)).toFixed(1)} KB/s)`);
         };
         try {
-          sent = await l.sendData(bytes, { ...pace, onProgress: progress });
+          sent = await l.sendData(sending, { ...pace, onProgress: progress });
         } catch (e) {
           if (e instanceof L.PedalError) throw refusal(e.code);
           throw e;
         }
         Object.assign(stats, { frames: sent.frames, resent: sent.resent, sendMs: Date.now() - t0 });
-        log(`pedal: firmware sent, ${kb(bytes.length)} KB in ${(stats.sendMs / 1000).toFixed(1)} s ` +
-            `(${(bytes.length / 1024 / Math.max(stats.sendMs / 1000, 0.001)).toFixed(1)} KB/s): ` +
+        log(`pedal: firmware sent, ${kb(sending.length)} KB${z ? ` deflated (${kb(bytes.length)} KB)` : ''} in ` +
+            `${(stats.sendMs / 1000).toFixed(1)} s (${(sending.length / 1024 / Math.max(stats.sendMs / 1000, 0.001)).toFixed(1)} KB/s): ` +
             `${sent.frames} DATA frames of ${pace.chunk} B, ${pace.window} in flight, ${sent.resent} sent again`);
         try {
           const c = await this._ask(l, CMD.COMMIT, [], 1);
@@ -448,18 +511,17 @@
         } catch (e) {
           if (e.refused) throw e;      // else its answer's lost: it may be restarting already
         }
-        const done = await this._restarting(slot, this.carried?.build, timeoutMs);
+        const done = await this._restarting(slot, want, timeoutMs);
         stats.totalMs = Date.now() - t0;
         log(`pedal: firmware update ${done.ok ? 'done' : 'ended'} in ${(stats.totalMs / 1000).toFixed(1)} s ` +
             `(sending ${(stats.sendMs / 1000).toFixed(1)} s, then the check, the restart and finding it again)`);
-        return { ...done, stats };
+        return done;
       } catch (e) {
         stats.totalMs = Date.now() - t0;
         log(`pedal: firmware update stopped after ${(stats.totalMs / 1000).toFixed(1)} s: ${e.message}`);
         if (e.refused) return no(`${e.message} It still runs the firmware it had.`);
         if (this._stopped) return no(STOPPED);
-        return no('The update stopped: the pedal stopped answering. Was it unplugged? ' +
-                  'It still runs the firmware it had; connect it and update again.');
+        return no(STOPPED_QUIET);
       } finally {
         this._updating = false;
         // Still connected over the same link (it didn't restart): keep it alive again.
@@ -577,10 +639,17 @@
       const ok = !editor || !editor.build || fw.build === editor.build || fw.build === '00000000' || !!fw.foreign;
       // Its slots where the carried firmware's are (SYSEX-DFU.md): else by hand, once.
       const layoutChanged = !!fw.canUpdate && !fw.foreign && !!this.carried?.layout && (fw.layout ?? 0) !== this.carried.layout;
+      // Slots of another size (SYSEX-DFU.md, "Growing the slots"): moved over
+      // USB by a bootloader that can (version 2), else by hand, once.
+      const size = this.carried?.slotSize ?? 0;
+      const resize = !!fw.canUpdate && !fw.foreign && !fw.updater && !!size && !!fw.b?.size &&
+        (fw.b.at !== 0x10000 + size || fw.b.size !== size);
+      const bootOld = resize && (fw.bootVersion ?? 0) < 2;
       return {
-        ok, editor,
-        pedal: { version: fw.version, build: fw.build, protocol: info.protocol, layoutChanged,
-                 canUpdate: !!fw.canUpdate && !fw.foreign && !!this.carried?.slots?.length && !layoutChanged },
+        ok: ok && !fw.updater, editor,
+        pedal: { version: fw.version, build: fw.build, protocol: info.protocol, layoutChanged, resize, bootOld,
+                 updater: !!fw.updater,
+                 canUpdate: !!fw.canUpdate && !fw.foreign && !!this.carried?.slots?.length && !layoutChanged && !bootOld },
       };
     }
 
@@ -753,6 +822,12 @@
   const LAYOUT_CHANGED = "This firmware keeps the pedal's memory another way (room for saved rigs), so it can't be " +
     "sent over USB: update the pedal by hand, once. Its rig and settings stay.";
   const STOPPED = 'The update stopped: the pedal was disconnected. It still runs the firmware it had; connect it and update again.';
+  const STOPPED_QUIET = 'The update stopped: the pedal stopped answering. Was it unplugged? ' +
+    'It still runs the firmware it had; connect it and update again.';
+  const BOOT_OLD = "This firmware needs more room on the pedal than its bootloader can make, so it can't be sent over USB: " +
+    'update the pedal by hand, once (its rig, settings and saved rigs stay). After that, updates go over USB again.';
+  const NO_ROOM = 'This firmware needs more room on the pedal: delete a few saved rigs (Load rig), then update again. ' +
+    'Nothing was changed.';
   const STOPPED_RESTARTING = 'The pedal was disconnected while it restarted with the new firmware: connect it again to see how it went.';
 
   // NAK codes (SYSEX.md) as they apply to a firmware.
@@ -762,6 +837,9 @@
     6: "That firmware isn't for this pedal's other slot.",
     7: "The pedal couldn't store the firmware (or it's still checking the last one: try again in a minute).",
     8: "This pedal can't be updated over USB.",
+    13: NO_ROOM,
+    14: BOOT_OLD,
+    15: "The firmware the pedal runs wouldn't fit the new slots: update it to the one before this first.",
   };
 
   Pedal.available = available;

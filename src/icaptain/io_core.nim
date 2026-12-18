@@ -23,7 +23,8 @@ const HAS_DFU = not defined(sim_host)
 when HAS_DFU and defined(esp32):
   import ./dfu/receive_esp32
 elif HAS_DFU:
-  import ./dfu/[receive, layout]
+  import std/options
+  import ./dfu/[receive, layout, meta]
 else:
   type
     FwSession = object
@@ -138,6 +139,7 @@ type IoApp* = object
   fw_trial: bool           ## a new firmware not yet confirmed: feeding the watchdog
   fw_boot_ms: uint32       ## when this firmware started
   fw_rx: FwSession         ## a firmware coming in
+  boot_version: uint8      ## the bootloader's (`meta.boot_version`: 1 the one before, fixed slots)
   # The editor's connection (SYSEX.md: the stream, driving, the mode, SHOW).
   stream*: EventStream     ## what a subscribed editor is sent
   sub_port: MidiPort       ## ...where it's sent
@@ -669,7 +671,10 @@ proc saved*(self: IoApp): seq[SavedRig] = self.store.rigs
 proc rescan(self: var IoApp) =
   ## What flash's saved rigs are now.
   let next = self.store.next_serial
-  self.store = scan(self.hal)
+  when HAS_DFU and not defined(esp32):      # (above the slots: the slot record says where)
+    self.store = scan(self.hal, if self.hal.can_update: store_floor() else: RIGS_OFFSET)
+  else:
+    self.store = scan(self.hal)
   self.store.next_serial = max(self.store.next_serial, next)   # (one being written has its own)
   self.saved_list = listed(self.hal, self.store)
   self.saved_menu.set_len(0)
@@ -1138,6 +1143,21 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     ack(sq, 0)
   of CMD_RIGS:
     self.rig_list(sq, b)
+  of CMD_ROOM:
+    # The saved rigs moved up from below `below`, a few at a time; then the
+    # floor's raised there (SYSEX-DFU.md, "Growing the slots").
+    when HAS_DFU and not defined(esp32):
+      if b.len < 5 or self.store.size == 0 or not self.hal.can_update: return nak(sq, SE_TARGET)
+      let below = get_num(b, 0, 5)
+      let (st, left) = make_room(self.hal, self.store, below)
+      if st == RS_DONE: discard raise_floor(below)
+      self.rescan()
+      case st
+      of RS_DONE, RS_MORE: ack(sq, left)
+      of RS_NO_ROOM: nak(sq, SE_ROOM, max(left, 0))
+      of RS_FAILED: nak(sq, SE_STORE, left)
+    else:
+      nak(sq, SE_TARGET)
   of CMD_MIRROR_TEST:
     # Stream N bytes back, at the lowest priority (sysex/mirror_test). N = 0 stops one.
     if b.len < 8: return nak(sq, SE_FRAME)
@@ -1162,6 +1182,10 @@ proc firmware_error(e: FwError): SysexError =
     of RE_CRC: SE_CRC
     of RE_TRIAL, RE_VERIFY: SE_STORE
     of RE_STATE: SE_NO_SESSION
+    of RE_ROOM: SE_ROOM
+    of RE_BOOT: SE_BOOT
+    of RE_LAYOUT: SE_LAYOUT
+    of RE_STREAM: SE_INVALID
   else: SE_TARGET
 
 proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: bool] =
@@ -1173,8 +1197,12 @@ proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: 
   when HAS_DFU:
     case o.action
     of RA_FW_BEGIN:
-      let ok = self.fw_rx.rx_begin(uint32(o.length), o.crc, self.hal.running_slot)
+      let b = FwBegin(length: uint32(o.length), crc: o.crc, slot_size: o.fw_slot_size,
+                      deflated: o.fw_deflated, raw_len: o.fw_raw_len, raw_crc: o.fw_raw_crc,
+                      segment: o.fw_segment)
+      let ok = self.fw_rx.rx_begin(b, self.hal.running_slot, self.boot_version)
       result.reply = self.sysex.fw_reply(o, if ok: SE_NONE else: firmware_error(self.fw_rx.err))
+      if ok: self.rescan()                       # (the slots may reach higher now: the floor's above them)
     of RA_FW_DATA:
       let ok = self.fw_rx.rx_chunk(o.body)
       result.reply = self.sysex.fw_reply(o, if ok: SE_NONE else: firmware_error(self.fw_rx.err))
@@ -1185,6 +1213,14 @@ proc firmware_step(self: var IoApp, o: RxOut): tuple[reply: seq[uint8], reboot: 
     else: discard
   else:
     result.reply = self.sysex.fw_reply(o, SE_TARGET)
+
+proc slot_place(self: IoApp, slot: uint8): tuple[at, size: uint32] =
+  ## Where the slot record has a slot (INFO; nothing: no slots here).
+  when HAS_DFU and not defined(esp32):
+    if self.hal.can_update:
+      let m = meta_scan()
+      let p = if m.is_some: m.get.place(slot) else: v1_places()[slot]
+      return (p.at, p.size)
 
 proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
   template sys: untyped = self.engine.config.system
@@ -1205,7 +1241,10 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
             # Over USB a host blocked by a busy pedal waits at the USB level (TinyUSB
             # only re-arms its endpoint with room), so several frames may be on their
             # way; the radio has no such flow control: one at a time.
-            window: (if port == PORT_USB: UPLOAD_WINDOW else: 1))
+            window: (if port == PORT_USB: UPLOAD_WINDOW else: 1),
+            boot_version: self.boot_version, floor: self.store.floor,
+            rigs_lowest: (if self.store.size > 0: lowest_used(self.hal, self.store) else: 0'u32),
+            b_at: self.slot_place(1).at, b_size: self.slot_place(1).size, a_size: self.slot_place(0).size)
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
@@ -1329,8 +1368,9 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   if self.store.size > 0: self.sysex.max_len[TARGET_SAVED_RIG] = STORED_MAX
   when HAS_DFU:
     if self.hal.can_update:
-      self.sysex.max_len[TARGET_FIRMWARE] = int(SLOT_LEN)
+      self.sysex.max_len[TARGET_FIRMWARE] = (when defined(esp32): int(SLOT_LEN) else: int(SLOTS_END))
       self.fw_trial = on_trial(self.hal.running_slot)
+      when not defined(esp32): self.boot_version = boot_version()
       self.fw_boot_ms = self.hal.ticks_ms
   self.prev_hw = new_seq[bool](board.switch_count)
   for i in 0 ..< min(held.len, board.switch_count):   # down already: its release plays nothing

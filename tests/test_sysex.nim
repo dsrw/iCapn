@@ -83,7 +83,9 @@ suite "sysex receiver":
                       version: [1'u8, 2, 3], program_format: 7, mode: MODE_EDITING,
                       subscribed: true, rig_edited: true, rig_fingerprint: 0x89ABCDEF'u32,
                       rig_version: 0x01234567'u32, rig_id: "rig-k3x9",
-                      build_id: 0xC0FFEE42'u32, can_update: true, slot: 1, window: 4)
+                      build_id: 0xC0FFEE42'u32, can_update: true, slot: 1, window: 4,
+                      boot_version: 2, b_at: 0xC0000, b_size: 0xB0000, a_size: 0xB0000,
+                      floor: 0x170000, rigs_lowest: 0x1F0000)
     let f = reply_frame(rx.info(o.seq, x))
     check f.cmd == CMD_INFO and f.seq == 9
     check f.body[0] == PROTOCOL_VERSION
@@ -99,10 +101,13 @@ suite "sysex receiver":
     check i.rig_id == "rig-k3x9" and i.firmware == "iCap'n test"
     check i.build_id == 0xC0FFEE42'u32 and i.can_update and not i.trial and i.slot == 1
     check i.chunk == CHUNK_BYTES and i.window == 4
+    check i.boot_version == 2 and i.b_at == 0xC0000 and i.b_size == 0xB0000 and i.a_size == 0xB0000
+    check i.floor == 0x170000 and i.rigs_lowest == 0x1F0000 and not i.updater
     # A pedal on protocol 6 (no window: the rig's id at 57) still reads right:
     # one frame at a time.
     var old = f.body
     old[0] = 6
+    old.delete(INFO_FLASH ..< INFO_RIG_ID)
     old.delete(INFO_WINDOW)
     let j = decode_info(old)
     check j.protocol == 6 and j.window == 1 and j.rig_id == "rig-k3x9" and j.firmware == "iCap'n test"

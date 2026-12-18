@@ -102,6 +102,7 @@ type
 
   RigStore* = object
     size*: uint32                   ## the flash (`flash_chip.flash_size`; 0: no store here)
+    floor*: uint32                  ## the lowest it uses (the slot record's: `meta.store_floor`)
     rigs*: seq[SavedRig]            ## every whole rig, by serial
     next_serial*: uint32            ## past every serial a sector holds
     sectors*: int                   ## all the store's sectors...
@@ -132,9 +133,9 @@ proc put_u32(b: var open_array[uint8], at: int, v: uint32) =
 
 proc align4(n: int): int = (n + 3) and not 3
 
-iterator sectors_down(size: uint32): uint32 =
+iterator sectors_down(size, floor: uint32): uint32 =
   ## The store's sectors, from the top down.
-  let areas = rig_areas(size)
+  let areas = rig_areas(size, floor)
   for k in countdown(areas.high, 0):
     var s = areas[k].at + areas[k].len
     while s > areas[k].at:
@@ -203,13 +204,15 @@ proc used(s: RigStore, sector: uint32, h: PartInfo): bool =
   k >= 0 and (h.part < s.rigs[k].parts or
               h.part == s.rigs[k].parts and s.rigs[k].at div SECTOR_LEN == sector div SECTOR_LEN)
 
-proc scan*(hal: Hal): RigStore =
+proc scan*(hal: Hal, floor = RIGS_OFFSET): RigStore =
   ## The store as flash has it: every whole rig (a commit, not deleted, and all
-  ## its parts there), by serial.
+  ## its parts there), by serial. `floor`: the lowest flash it may use (the
+  ## slot record's).
   result.size = hal.flash_size
+  result.floor = max(floor, RIGS_OFFSET)
   result.next_serial = 1
   var found: seq[SavedRig]
-  for sector in sectors_down(result.size):
+  for sector in sectors_down(result.size, result.floor):
     inc result.sectors
     var h: PartInfo
     if not hal.part_head(sector, h): continue
@@ -225,7 +228,7 @@ proc scan*(hal: Hal): RigStore =
   # Each one's parts, all there (and the same serial committed twice: once).
   var have = new_seq[uint32](found.len)
   var probe = RigStore(rigs: found)
-  for sector in sectors_down(result.size):
+  for sector in sectors_down(result.size, result.floor):
     var h: PartInfo
     if not hal.part_head(sector, h): continue
     let k = probe.find(h.serial)
@@ -235,7 +238,7 @@ proc scan*(hal: Hal): RigStore =
     if have[k] == (1'u32 shl r.parts) - 1 and (result.rigs.len == 0 or result.rigs[^1].serial != r.serial):
       result.rigs.add r
   var free = 0
-  for sector in sectors_down(result.size):
+  for sector in sectors_down(result.size, result.floor):
     var h: PartInfo
     if not hal.part_head(sector, h) or not result.used(sector, h): inc free
   result.free = free
@@ -293,7 +296,7 @@ proc named*(hal: Hal, s: RigStore, name: string): int =
 proc part_sectors*(hal: Hal, s: RigStore, r: SavedRig): seq[uint32] =
   ## Each of its parts' sectors, in order.
   result = new_seq[uint32](r.parts)
-  for sector in sectors_down(s.size):
+  for sector in sectors_down(s.size, s.floor):
     var h: PartInfo
     if hal.part_head(sector, h) and h.serial == r.serial and h.part < r.parts and h.parts == r.parts:
       result[h.part] = sector
@@ -371,17 +374,18 @@ proc room_for*(s: RigStore, len: int): bool =
   s.size > 0 and len in 1 .. STORED_MAX and needs(len) <= s.free and s.rigs.len < RIGS_MAX
 
 proc start*(w: var RigWriter, hal: var Hal, s: RigStore, serial: uint32, len: int,
-            avoid: open_array[uint32] = []): bool =
+            avoid: open_array[uint32] = [], above = 0'u32): bool =
   ## Get `len` bytes of stream ready to go in, as rig `serial`: free sectors
-  ## taken from the top down (none of `avoid`). Nothing's written yet.
+  ## taken from the top down (none of `avoid`, none below `above`). Nothing's
+  ## written yet.
   w = RigWriter(serial: serial, len: len, crc: CRC32_INIT, parts: parts_for(len))
   if not s.room_for(len):
     w.failed = true
     return false
   let want = needs(len)
-  for sector in sectors_down(s.size):
+  for sector in sectors_down(s.size, s.floor):
     if w.count == want: break
-    if sector in avoid: continue
+    if sector in avoid or sector < above: continue
     var h: PartInfo
     if hal.part_head(sector, h) and s.used(sector, h): continue
     w.sectors[w.count] = sector
@@ -520,3 +524,87 @@ proc remove_named*(hal: var Hal, s: RigStore, name: string, but = 0'u32) =
   ## Delete every rig of that name, but the one with serial `but`.
   for r in s.rigs:
     if r.serial != but and hal.name_is(r, name): hal.remove(r)
+
+# --- making room for bigger firmware slots (SYSEX-DFU.md, "Growing the slots") -------
+
+type
+  RoomStatus* = enum
+    RS_DONE       ## nothing's below it now
+    RS_MORE       ## some moved, more to move: again
+    RS_NO_ROOM    ## not enough free above it for what's below (nothing changed)
+    RS_FAILED     ## a write didn't take (what was there still is)
+
+proc lowest*(hal: Hal, s: RigStore, r: SavedRig): uint32 =
+  ## The lowest of its sectors (its parts', its commit's).
+  result = r.at - r.at mod SECTOR_LEN
+  for sector in hal.part_sectors(s, r): result = min(result, sector)
+
+proc lowest_used*(hal: Hal, s: RigStore): uint32 =
+  ## The lowest sector any rig uses (0: none).
+  for r in s.rigs:
+    let l = hal.lowest(s, r)
+    if result == 0'u32 or l < result: result = l
+
+proc superseded(hal: Hal, s: RigStore, r: SavedRig): bool =
+  ## A newer rig of its name is kept (it's what's listed: this one goes at the
+  ## next save or delete of that name).
+  for x in s.rigs:
+    if x.serial > r.serial and hal.name_is(x, hal.name_of(r)): return true
+  false
+
+proc in_the_way*(hal: Hal, s: RigStore, below: uint32): seq[SavedRig] =
+  ## The rigs with a sector below `below`.
+  for r in s.rigs:
+    if hal.lowest(s, r) < below: result.add r
+
+proc room_needed*(hal: Hal, s: RigStore, below: uint32): tuple[need, free: int] =
+  ## Sectors the rigs below `below` take moved (those a newer of their name
+  ## supersedes are just deleted), and the free ones at or above it.
+  for r in hal.in_the_way(s, below):
+    if not hal.superseded(s, r): result.need += needs(hal.info(r).stored_len)
+  for sector in sectors_down(s.size, s.floor):
+    if sector < below: continue
+    var h: PartInfo
+    if not hal.part_head(sector, h) or not s.used(sector, h): inc result.free
+
+proc move_rig(hal: var Hal, s: var RigStore, r: SavedRig, below: uint32): bool =
+  ## A copy of it in sectors at or above `below`, committed (a new serial: the
+  ## newer of its name), then it deleted. Cut part way: the copy's sectors are
+  ## free again, or both are kept and the copy's the one listed.
+  let i = hal.info(r)
+  var w: RigWriter
+  let serial = max(1'u32, s.next_serial)
+  s.next_serial = serial + 1
+  if not w.start(hal, s, serial, i.stored_len, above = below): return false
+  for sector in hal.part_sectors(s, r):
+    let n = u16_at(hal.rigs_ptr(sector), 10)
+    if n > 0 and not w.put(hal, hal.rigs_ptr(sector + uint32(PART_HEAD)).to_open_array(0, n - 1)): return false
+  if not w.finish(hal, i.stored_crc): return false
+  if w.commit(hal, i).serial == 0'u32: return false
+  hal.remove(r)
+  true
+
+proc make_room*(hal: var Hal, s: var RigStore, below: uint32, most = 4): tuple[status: RoomStatus, left: int] =
+  ## Move the saved rigs out from below `below`, up to `most` of them a call
+  ## (each is a few flash erases and programs: the caller answers in between).
+  ## Checked first: if those below don't all fit above, nothing's changed.
+  ## A rig whose stream is damaged (it can't load) is deleted, not moved.
+  ## `s` is scanned again after each.
+  if below > LIVE_OFFSET: return (RS_NO_ROOM, -1)
+  var way = hal.in_the_way(s, below)
+  if way.len == 0: return (RS_DONE, 0)
+  let (need, free) = hal.room_needed(s, below)
+  if need > free: return (RS_NO_ROOM, way.len)
+  var done = 0
+  while way.len > 0 and done < most:
+    let r = way[0]
+    if hal.superseded(s, r) or not hal.stream_whole(s, r):
+      hal.remove(r)
+    elif not hal.move_rig(s, r, below):
+      return (RS_FAILED, way.len)
+    inc done
+    let next = s.next_serial
+    s = scan(hal, s.floor)
+    s.next_serial = max(s.next_serial, next)
+    way = hal.in_the_way(s, below)
+  ((if way.len == 0: RS_DONE else: RS_MORE), way.len)

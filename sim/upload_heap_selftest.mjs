@@ -25,7 +25,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as IcapLink from './pedal-link.mjs';
 import { newCore } from './engine.mjs';
-import { readFirmware } from './firmware.mjs';
+import { carriedFirmware } from './carried.mjs';
 import { exitWhenIdle } from './exit-when-idle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -281,7 +281,7 @@ for (const [shape, make] of Object.entries(SHAPES)) {
 // A firmware's DATA, as an update sends it: 1 KB frames, INFO's window of them in flight.
 {
   const L = IcapLink, l = pedal._raw;
-  const img = readFirmware(readFileSync(join(HERE, 'icaptain-sim.uf2'))).image(1).subarray(0, 128 * 1024);
+  const img = carriedFirmware().firmware.image(1).subarray(0, 128 * 1024);
   paintStack();
   fine = !!process.env.PEAK;
   const begin = await l.request(L.CMD.BEGIN, [L.TARGET_FIRMWARE, ...L.num(img.length, 5), ...L.num(L.crc32(img), 5)]);

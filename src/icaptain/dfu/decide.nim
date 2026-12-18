@@ -50,3 +50,31 @@ proc decide_boot*(active_slot: uint8, trial: bool, trial_count: uint32,
       # neither slot is good -> last resort BOOTSEL (needs physical access)
       BootDecision(action: BA_BOOTSEL, slot: 0'u8,
                    bump_trial: false, write_revert: false)
+
+# --- where the slots are (SYSEX-DFU.md, "The bootloader's rules") ----------------------
+
+proc place_ok*(at, size: uint32): bool =
+  ## A slot's place as a record says it, sane: 4 KB-aligned, past the boot
+  ## region, inside the 16 MB the RP2040 can run from, and clear of the slot
+  ## record's sector (the one thing besides the boot region the bootloader
+  ## itself depends on: anything else may move in a later layout).
+  size > 0'u32 and at mod SECTOR_LEN == 0'u32 and size mod SECTOR_LEN == 0'u32 and
+    at >= BOOT_REGION_LEN and at < FLASH_MAX and size <= FLASH_MAX - at and
+    (at + size <= META_OFFSET or at >= META_OFFSET + META_LEN)
+
+proc overlap*(a_at, a_size, b_at, b_size: uint32): bool =
+  a_at < b_at + b_size and b_at < a_at + a_size
+
+proc usable_places*(a_at, a_size, b_at, b_size: uint32, active: uint8): array[2, bool] =
+  ## Which slots' places the bootloader may boot from: each sane, and if the
+  ## two overlap, only the active one's (the other's record is then wrong).
+  result = [place_ok(a_at, a_size), place_ok(b_at, b_size)]
+  if result[0] and result[1] and overlap(a_at, a_size, b_at, b_size):
+    result[1 - int(active and 1'u8)] = false
+
+proc image_vectors_ok*(sp, reset, at, size: uint32): bool =
+  ## An image's first two words: an initial stack pointer in SRAM and a Thumb
+  ## reset handler inside the slot it's at (`at`, `size`: a flash offset).
+  let base = XIP_BASE + at
+  sp > SRAM_START and sp <= SRAM_END and (sp and 3'u32) == 0'u32 and
+    (reset and 1'u32) == 1'u32 and reset > base and reset < base + size
