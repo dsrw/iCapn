@@ -1,0 +1,157 @@
+{
+  "icapn_gear": 1,
+  "id": "neural_nano_cortex",
+  "title": "Neural DSP Nano Cortex",
+  "maker": "Neural DSP",
+  "model": "Nano Cortex",
+  "kind": "modeller",
+  "covers": "NanOS 2.3.0; MIDI over TRS needs the EXP/MIDI jack set to MIDI (TRS type A)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Neural DSP Nano Cortex user manual (NanOS 2.3.0), \"Incoming MIDI Support\" and the Incoming MIDI CC List",
+      "url": "https://neuraldsp.com/manual/nano-cortex",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "notes": "64 preset slots by program change 0-63 (as listed under ALL PRESETS): the first eight listed. Slots on with 64-127, off with 0-63. MIDI in over USB-C, or the EXP/MIDI jack set to MIDI in Settings (a TRS type A cable); the manual gives no receive channel setting (channel 1 here). What it sends back: only the USB MIDI Out messages a preset or footswitch is given (CC or PC), over USB; no published two-way protocol.",
+  "gear": {
+    "name": "Nano Cortex",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 0
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 1
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 2
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 3
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 4
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 5
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 6
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "gate",
+        "name": "Input gate",
+        "cc": 34,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "capture",
+        "name": "Capture",
+        "cc": 35,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "cab",
+        "name": "Cab / IR",
+        "cc": 36,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx1",
+        "name": "FX 1",
+        "cc": 37,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx2",
+        "name": "FX 2",
+        "cc": 38,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx3",
+        "name": "FX 3",
+        "cc": 39,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx4",
+        "name": "FX 4",
+        "cc": 40,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx5",
+        "name": "FX 5",
+        "cc": 41,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 43,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 1
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 42,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,514 @@
+{
+  "icapn_gear": 1,
+  "id": "kemper_profiler",
+  "title": "Kemper Profiler",
+  "maker": "Kemper",
+  "model": "PROFILER (Head, Rack, Stage, PowerHead, PowerRack, MK 2)",
+  "kind": "modeller",
+  "covers": "PROFILER OS 14.2; Performance Mode for rigs by program change",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "KEMPER PROFILER Main Manual 14.2, \"MIDI\" (continuous controllers, effect switches, rig change in Performance and Browser Mode)",
+      "url": "https://www.kemper-amps.com/download/692/Main-Manual-14.2",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "ref51",
+      "ref": "KEMPER PROFILER Referenzhandbuch 5.1 (German, 2016), MIDI: bank select LSB and program change from 0 (Performance 1 Slot 1 is LSB 0, PC 0), a retailer's copy",
+      "url": "https://klangfarbe.com/files/Shop/Artikel/40347/A-G40347_2.pdf",
+      "kind": "mirror",
+      "confidence": "medium",
+      "note": "the 14.2 manual counts program changes and banks from 1; this one gives the values sent"
+    }
+  ],
+  "source": "manual",
+  "notes": "Rigs in Performance Mode by program change, Performance 1 Slot 1 being 0 (the manual counts from 1): Performances 1 and 2's slots listed (the first 128 reach Performance 26 Slot 3; beyond that bank select LSB CC 32, 0-4, before the program change: add them as options' own messages). Or the relative way: Performance (CC 47, 0-124 for 1-125) preselects and Slot (CC 50-54) loads; Performances 1-8 listed. In Browser Mode program changes go to the rigs assigned on the System page Browser Mode PrgChg (none fixed), and CC 48 / 49 and 50-54 step and load rigs of the bank of five. Modules and tuner: on with 1-127, off with 0. Tap sends CC 30 at 0, which taps without starting the Beat Scanner. The effect buttons, morph and looper send 127 pressed and 0 let go. It listens on every channel by default (Omni; channel 1 here). What it sends back: MIDI clock (not as a USB MIDI client). The KEMPER bi-directional MIDI protocol (rig and performance names, module states, tuner, for controllers that support it, such as Kemper's own Remote and some third-party ones) and NRPN / SysEx for its 400-odd parameters are in Kemper's MIDI Parameter Documentation, a download at https://www.kemper-amps.com/downloads (not read here: the page lists it by script).",
+  "gear": {
+    "name": "Profiler",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "rig",
+        "name": "Rig",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1s1",
+            "name": "P1 slot 1",
+            "value": 0
+          },
+          {
+            "id": "p1s2",
+            "name": "P1 slot 2",
+            "value": 1
+          },
+          {
+            "id": "p1s3",
+            "name": "P1 slot 3",
+            "value": 2
+          },
+          {
+            "id": "p1s4",
+            "name": "P1 slot 4",
+            "value": 3
+          },
+          {
+            "id": "p1s5",
+            "name": "P1 slot 5",
+            "value": 4
+          },
+          {
+            "id": "p2s1",
+            "name": "P2 slot 1",
+            "value": 5
+          },
+          {
+            "id": "p2s2",
+            "name": "P2 slot 2",
+            "value": 6
+          },
+          {
+            "id": "p2s3",
+            "name": "P2 slot 3",
+            "value": 7
+          },
+          {
+            "id": "p2s4",
+            "name": "P2 slot 4",
+            "value": 8
+          },
+          {
+            "id": "p2s5",
+            "name": "P2 slot 5",
+            "value": 9
+          }
+        ],
+        "source": "ref51"
+      },
+      {
+        "id": "perf",
+        "name": "Performance",
+        "send": {
+          "cc": 47
+        },
+        "options": [
+          {
+            "id": "perf1",
+            "name": "Performance 1",
+            "value": 0
+          },
+          {
+            "id": "perf2",
+            "name": "Performance 2",
+            "value": 1
+          },
+          {
+            "id": "perf3",
+            "name": "Performance 3",
+            "value": 2
+          },
+          {
+            "id": "perf4",
+            "name": "Performance 4",
+            "value": 3
+          },
+          {
+            "id": "perf5",
+            "name": "Performance 5",
+            "value": 4
+          },
+          {
+            "id": "perf6",
+            "name": "Performance 6",
+            "value": 5
+          },
+          {
+            "id": "perf7",
+            "name": "Performance 7",
+            "value": 6
+          },
+          {
+            "id": "perf8",
+            "name": "Performance 8",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "slot",
+        "name": "Slot",
+        "options": [
+          {
+            "id": "slot1",
+            "name": "Slot 1",
+            "send": [
+              {
+                "cc": 50,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "slot2",
+            "name": "Slot 2",
+            "send": [
+              {
+                "cc": 51,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "slot3",
+            "name": "Slot 3",
+            "send": [
+              {
+                "cc": 52,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "slot4",
+            "name": "Slot 4",
+            "send": [
+              {
+                "cc": 53,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "slot5",
+            "name": "Slot 5",
+            "send": [
+              {
+                "cc": 54,
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "all_fx",
+        "name": "All modules invert",
+        "cc": 16,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "a",
+        "name": "Stomp A",
+        "cc": 17,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b",
+        "name": "Stomp B",
+        "cc": 18,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "c",
+        "name": "Stomp C",
+        "cc": 19,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "d",
+        "name": "Stomp D",
+        "cc": 20,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "x",
+        "name": "Effect X",
+        "cc": 22,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "mod",
+        "name": "MOD",
+        "cc": 24,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dly",
+        "name": "DLY",
+        "cc": 27,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dly_cut",
+        "name": "DLY (no spillover)",
+        "cc": 26,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "rev",
+        "name": "REV",
+        "cc": 29,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "rev_cut",
+        "name": "REV (no spillover)",
+        "cc": 28,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 31,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "wah",
+        "name": "Wah pedal",
+        "cc": 1
+      },
+      {
+        "id": "pitch",
+        "name": "Pitch pedal",
+        "cc": 4
+      },
+      {
+        "id": "volume",
+        "name": "Volume pedal",
+        "cc": 7
+      },
+      {
+        "id": "pan",
+        "name": "Panorama",
+        "cc": 10
+      },
+      {
+        "id": "morph",
+        "name": "Morph pedal",
+        "cc": 11
+      },
+      {
+        "id": "dly_mix",
+        "name": "Delay mix",
+        "cc": 68
+      },
+      {
+        "id": "dly_fb",
+        "name": "Delay feedback",
+        "cc": 69
+      },
+      {
+        "id": "rev_mix",
+        "name": "Reverb mix",
+        "cc": 70
+      },
+      {
+        "id": "rev_time",
+        "name": "Reverb time",
+        "cc": 71
+      },
+      {
+        "id": "gain",
+        "name": "Gain",
+        "cc": 72
+      },
+      {
+        "id": "monitor",
+        "name": "Monitor volume",
+        "cc": 73
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 30,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "next_perf",
+        "name": "Next performance",
+        "send": [
+          {
+            "cc": 48,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "prev_perf",
+        "name": "Previous performance",
+        "send": [
+          {
+            "cc": 49,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fx1",
+        "name": "Effect button I",
+        "send": [
+          {
+            "cc": 75,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 75,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fx2",
+        "name": "Effect button II",
+        "send": [
+          {
+            "cc": 76,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 76,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fx3",
+        "name": "Effect button III",
+        "send": [
+          {
+            "cc": 77,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 77,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "fx4",
+        "name": "Effect button IIII",
+        "send": [
+          {
+            "cc": 78,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 78,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "morph_button",
+        "name": "Morph",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 80,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "rotary",
+        "name": "Rotary speed",
+        "send": [
+          {
+            "cc": 33,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "infinity",
+        "name": "Delay infinity",
+        "send": [
+          {
+            "cc": 34,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "freeze",
+        "name": "Freeze",
+        "send": [
+          {
+            "cc": 35,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_start",
+        "name": "Looper start",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 81,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "loop_stop",
+        "name": "Looper stop",
+        "send": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ],
+        "release": [
+          {
+            "cc": 82,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}

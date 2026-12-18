@@ -1,0 +1,358 @@
+{
+  "icapn_gear": 1,
+  "id": "ik_tonex_pedal",
+  "title": "IK Multimedia TONEX Pedal",
+  "maker": "IK Multimedia",
+  "model": "TONEX Pedal",
+  "kind": "modeller",
+  "covers": "the TONEX Pedal user manual, document version 1.6.0",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "IK Multimedia TONEX Pedal user manual (document version 1.6.0), \"MIDI specifications\", a retailer's copy",
+      "url": "https://www.bax-shop.nl/downloads/products/9000-0147-0278/tonex_pedal_user_manual_english.pdf",
+      "kind": "mirror",
+      "confidence": "high",
+      "note": "IK's own site answered robots with HTTP 429; the 1.0.4 edition (https://www.adorama.com/col/productManuals/IKMXGPTXIN.pdf) has only the first CCs and different EQ numbers"
+    }
+  ],
+  "source": "manual",
+  "notes": "150 presets, banks 00-49 of three (00A-49C), by program change: 00A-02C listed. Presets past 42B (the 128th) need bank select CC 0 at 1 before the program change (the manual also writes CC#001 there, a typo); it powers up in bank 0. Effects on with 127, off with 0; the TONEX app's other parameters (each effect type's own, EQ frequencies, positions, the VIR cab) have CCs too in the manual's table, left out to fit. Bank up and down are CC 89 / 90. Tuner, tap and preset up / down are \"Toggle\" CCs: any value acts. Its channel is set in the global MIDI CH (1 here). What it sends back: MIDI clock as master, and MIDI thru / merge; no published two-way protocol (the TONEX app and editor talk to it over USB in IK's own undocumented protocol, which the community has reverse-engineered for the TONEX ONE: https://github.com/Builty/TonexOneController).",
+  "gear": {
+    "name": "TONEX",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p00a",
+            "name": "00A",
+            "value": 0
+          },
+          {
+            "id": "p00b",
+            "name": "00B",
+            "value": 1
+          },
+          {
+            "id": "p00c",
+            "name": "00C",
+            "value": 2
+          },
+          {
+            "id": "p01a",
+            "name": "01A",
+            "value": 3
+          },
+          {
+            "id": "p01b",
+            "name": "01B",
+            "value": 4
+          },
+          {
+            "id": "p01c",
+            "name": "01C",
+            "value": 5
+          },
+          {
+            "id": "p02a",
+            "name": "02A",
+            "value": 6
+          },
+          {
+            "id": "p02b",
+            "name": "02B",
+            "value": 7
+          },
+          {
+            "id": "p02c",
+            "name": "02C",
+            "value": 8
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "bank0",
+            "name": "00A-42B",
+            "value": 0
+          },
+          {
+            "id": "bank1",
+            "name": "42C-49C",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "mod_type",
+        "name": "Mod type",
+        "send": {
+          "cc": 33
+        },
+        "options": [
+          {
+            "id": "chorus",
+            "name": "Chorus",
+            "value": 0
+          },
+          {
+            "id": "tremolo",
+            "name": "Tremolo",
+            "value": 1
+          },
+          {
+            "id": "phaser",
+            "name": "Phaser",
+            "value": 2
+          },
+          {
+            "id": "flanger",
+            "name": "Flanger",
+            "value": 3
+          },
+          {
+            "id": "rotary",
+            "name": "Rotary",
+            "value": 4
+          }
+        ]
+      },
+      {
+        "id": "delay_type",
+        "name": "Delay type",
+        "send": {
+          "cc": 3
+        },
+        "options": [
+          {
+            "id": "digital",
+            "name": "Digital",
+            "value": 0
+          },
+          {
+            "id": "tape",
+            "name": "Tape",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "reverb_type",
+        "name": "Reverb type",
+        "send": {
+          "cc": 85
+        },
+        "options": [
+          {
+            "id": "spring1",
+            "name": "Spring 1",
+            "value": 0
+          },
+          {
+            "id": "spring2",
+            "name": "Spring 2",
+            "value": 1
+          },
+          {
+            "id": "spring3",
+            "name": "Spring 3",
+            "value": 2
+          },
+          {
+            "id": "spring4",
+            "name": "Spring 4",
+            "value": 3
+          },
+          {
+            "id": "room",
+            "name": "Room",
+            "value": 4
+          },
+          {
+            "id": "plate",
+            "name": "Plate",
+            "value": 5
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "on",
+        "name": "Preset on",
+        "cc": 12,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "gate",
+        "name": "Noise gate",
+        "cc": 14,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "comp",
+        "name": "Compressor",
+        "cc": 18,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "mod",
+        "name": "Modulation",
+        "cc": 32,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "delay",
+        "name": "Delay",
+        "cc": 2,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "reverb",
+        "name": "Reverb",
+        "cc": 75,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "exp",
+        "name": "Expression",
+        "cc": 11
+      },
+      {
+        "id": "gain",
+        "name": "Gain",
+        "cc": 102
+      },
+      {
+        "id": "bass",
+        "name": "Bass",
+        "cc": 23
+      },
+      {
+        "id": "mid",
+        "name": "Mid",
+        "cc": 25
+      },
+      {
+        "id": "treble",
+        "name": "Treble",
+        "cc": 28
+      },
+      {
+        "id": "presence",
+        "name": "Presence",
+        "cc": 106
+      },
+      {
+        "id": "depth",
+        "name": "Depth",
+        "cc": 107
+      },
+      {
+        "id": "model_volume",
+        "name": "Model volume",
+        "cc": 103
+      },
+      {
+        "id": "model_mix",
+        "name": "Model mix",
+        "cc": 104
+      },
+      {
+        "id": "bpm",
+        "name": "BPM",
+        "cc": 88
+      },
+      {
+        "id": "gate_threshold",
+        "name": "Gate threshold",
+        "cc": 15
+      },
+      {
+        "id": "comp_threshold",
+        "name": "Comp threshold",
+        "cc": 19
+      }
+    ],
+    "actions": [
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "send": [
+          {
+            "cc": 9,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 10,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_preset",
+        "name": "Previous preset",
+        "send": [
+          {
+            "cc": 86,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Next preset",
+        "send": [
+          {
+            "cc": 87,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_bank",
+        "name": "Bank down",
+        "send": [
+          {
+            "cc": 89,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_bank",
+        "name": "Bank up",
+        "send": [
+          {
+            "cc": 90,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

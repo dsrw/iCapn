@@ -1,0 +1,157 @@
+{
+  "icapn_gear": 1,
+  "id": "fractal_vp4",
+  "title": "Fractal Audio VP4",
+  "maker": "Fractal Audio",
+  "model": "VP4 Virtual Pedalboard",
+  "kind": "pedal",
+  "covers": "the VP4 owner's manual as published (2025)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Fractal Audio VP4 owner's manual, SETUP > MIDI/Remote and MIDI Implementation (104 presets, 4 scenes, Scene Select example CC 17)",
+      "url": "https://www.fractalaudio.com/downloads/manuals/VP4/VP4-Owners-Manual.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "family",
+      "ref": "preset A1 taken as program change 0, as the Axe-Fx III's preset 000 is (the VP4 manual doesn't number its program changes)",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    },
+    {
+      "id": "axe2",
+      "ref": "the Axe-Fx II's fixed CCs (Fractal wiki, \"MIDI\", Legacy devices), proposed here for the same functions, which the Axe-Fx III, FM3 and FM9 leave unassigned",
+      "url": "https://wiki.fractalaudio.com/wiki/index.php?title=MIDI",
+      "kind": "inferred",
+      "confidence": "low",
+      "note": "a scheme to set up in SETUP > MIDI/Remote (or with its Learn mode), not a default"
+    },
+    {
+      "id": "sysex",
+      "ref": "Axe-Fx III MIDI for Third-Party Devices, rev 1.4 (SysEx: bypass, channel, scene, names, looper, tap, tuner, status dump)",
+      "url": "https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "manual",
+  "notes": "104 presets in banks A-Z of four, by program change (A1 taken as 0, so the bank's letter and number count up from it): A1-B4 listed. Scenes 1-4 by CC value 0-3, wrapping. The VP4 has no fixed CCs: Scene Select, Scene +1/-1, Preset +1/-1, FX 1-4 bypass and channel, tap tempo, tuner and External 1-4 are each assigned in SETUP > MIDI/Remote. The CCs here are a proposal to set up there: Scene Select on CC 17 and External 1 on CC 11 (the manual's own examples), tap tempo and tuner the Axe-Fx II's fixed CCs. FX bypass and the rest have nothing to propose; assign them and add them here. Its MIDI in and out are 3.5 mm TRS jacks (MIDI over USB too). What it sends back: a program change on preset load (Send MIDI PC) and MIDI thru when on. Whether it answers the Axe-Fx III's third-party SysEx isn't documented (https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf).",
+  "gear": {
+    "name": "VP4",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "a1",
+            "name": "A1",
+            "value": 0
+          },
+          {
+            "id": "a2",
+            "name": "A2",
+            "value": 1
+          },
+          {
+            "id": "a3",
+            "name": "A3",
+            "value": 2
+          },
+          {
+            "id": "a4",
+            "name": "A4",
+            "value": 3
+          },
+          {
+            "id": "b1",
+            "name": "B1",
+            "value": 4
+          },
+          {
+            "id": "b2",
+            "name": "B2",
+            "value": 5
+          },
+          {
+            "id": "b3",
+            "name": "B3",
+            "value": 6
+          },
+          {
+            "id": "b4",
+            "name": "B4",
+            "value": 7
+          }
+        ],
+        "source": "family"
+      },
+      {
+        "id": "scene",
+        "name": "Scene",
+        "send": {
+          "cc": 17
+        },
+        "options": [
+          {
+            "id": "s1",
+            "name": "Scene 1",
+            "value": 0
+          },
+          {
+            "id": "s2",
+            "name": "Scene 2",
+            "value": 1
+          },
+          {
+            "id": "s3",
+            "name": "Scene 3",
+            "value": 2
+          },
+          {
+            "id": "s4",
+            "name": "Scene 4",
+            "value": 3
+          }
+        ],
+        "confidence": "low"
+      }
+    ],
+    "toggles": [
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 15,
+        "on": 127,
+        "off": 0,
+        "source": "axe2"
+      }
+    ],
+    "knobs": [
+      {
+        "id": "ext1",
+        "name": "External 1",
+        "cc": 11,
+        "confidence": "low"
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 14,
+            "value": 127
+          }
+        ],
+        "source": "axe2"
+      }
+    ]
+  }
+}

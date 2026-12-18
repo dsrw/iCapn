@@ -1,0 +1,100 @@
+{
+  "icapn_gear": 1,
+  "id": "boss_gt1000",
+  "title": "BOSS GT-1000 / GT-1000CORE",
+  "maker": "BOSS",
+  "model": "GT-1000, GT-1000CORE",
+  "kind": "modeller",
+  "covers": "GT-1000 ver.4.02, GT-1000CORE ver.2.02; MAP SELECT on FIX (the default map)",
+  "sources": [
+    {
+      "id": "mi",
+      "ref": "BOSS GT-1000 / GT-1000CORE MIDI Implementation (GT-1000 ver.4.02 / CORE ver.2.02, July 2026): recognized data, SysEx address map",
+      "url": "https://static.roland.com/assets/media/pdf/GT-1000_GT-1000CORE_MIDI_Imple_eng13_W.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "pg",
+      "ref": "BOSS GT-1000 Parameter Guide (rev 13), MENU > MIDI: MIDI SETTING, MAP SELECT, PROGRAM MAP BANK1-BANK4, CONTROL ASSIGN sources CC#1-31, 64-95",
+      "url": "https://static.roland.com/assets/media/pdf/GT-1000_parameter_eng13_W.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "gt100",
+      "ref": "the GT-100's fixed program map (MAP SELECT FIX: bank 0, program 1 is U01-1 and the patches follow in order), taken as the GT-1000's and GX-100's for their first patches",
+      "url": "https://static.roland.com/assets/media/pdf/GT-100_MI.pdf",
+      "kind": "inferred",
+      "confidence": "low",
+      "note": "neither the GT-1000's nor the GX-100's documents list the FIX map"
+    }
+  ],
+  "source": "mi",
+  "notes": "Patches by program change, as the program map says (MAP SELECT: FIX is the default map, PROG the four PROGRAM MAP banks of 128, chosen by bank select CC 0). Neither the manual nor the MIDI implementation lists the FIX map; the first patches are taken as the GT-100's fixed map has them (program 1, sent as 0, is U01-1, in order): U01-1 to U02-5 listed, low confidence (the GT-1000CORE numbers them U001 on). Nothing else has a fixed CC: an effect, tuner, tap, looper or a parameter is driven by a CC only through CONTROL ASSIGN, its SOURCE set to one of CC#1-31 or 64-95 (Parameter Guide, CONTROL ASSIGN). It receives on RX CHANNEL (OMNI MODE off by default; channel 1 here). What it sends back: a program change and bank select on patch change (PATCH MIDI), its switches and pedals as CCs (NUM1-EXP3 CC#), MIDI clock. Its SysEx (Roland RQ1 / DT1 on the published address map: every patch and system parameter, names included, readable and writable) is a two-way protocol: https://static.roland.com/assets/media/pdf/GT-1000_GT-1000CORE_MIDI_Imple_eng13_W.pdf",
+  "gear": {
+    "name": "GT-1000",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "patch",
+        "name": "Patch",
+        "send": "pc",
+        "options": [
+          {
+            "id": "u01_1",
+            "name": "U01-1",
+            "value": 0
+          },
+          {
+            "id": "u01_2",
+            "name": "U01-2",
+            "value": 1
+          },
+          {
+            "id": "u01_3",
+            "name": "U01-3",
+            "value": 2
+          },
+          {
+            "id": "u01_4",
+            "name": "U01-4",
+            "value": 3
+          },
+          {
+            "id": "u01_5",
+            "name": "U01-5",
+            "value": 4
+          },
+          {
+            "id": "u02_1",
+            "name": "U02-1",
+            "value": 5
+          },
+          {
+            "id": "u02_2",
+            "name": "U02-2",
+            "value": 6
+          },
+          {
+            "id": "u02_3",
+            "name": "U02-3",
+            "value": 7
+          },
+          {
+            "id": "u02_4",
+            "name": "U02-4",
+            "value": 8
+          },
+          {
+            "id": "u02_5",
+            "name": "U02-5",
+            "value": 9
+          }
+        ],
+        "source": "gt100",
+        "confidence": "low"
+      }
+    ]
+  }
+}
