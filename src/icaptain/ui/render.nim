@@ -14,7 +14,7 @@
 
 import std/strutils
 import ../core
-import ../models/[config, board, palette]
+import ../models/[config, board, palette, controls]
 import ../engine
 import ./model, ./nav, ./lvgl, ./scene
 from ../rules/knob_edit import EDIT_BLINK_MS, EDIT_KNOBS_MAX, fit_name, knob_rgb, knob_screen_level
@@ -36,18 +36,25 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   case ui.screen
   of SC_MAIN: cfg.system.name
   of SC_SETUP: "Setup"
-  of SC_CONTROLS, SC_CONTROL_LIST: "Controls"
+  of SC_CONTROLS, SC_CONTROL_LIST:
+    "Controls" & (if cfg.paged_rig: " . " & cfg.page_str(ui.page) else: "")   # (the page's switches)
   of SC_EDIT:
     # Static control name (e.g. "Footswitch 3"), not the assigned name — so you
-    # always know which physical control you're editing (UI punch-list R3).
-    control_label(ui.edit_kind, ui.edit_index)
+    # always know which physical control you're editing (UI punch-list R3); on a
+    # page of its own, the page too.
+    control_label(ui.edit_kind, ui.edit_index) &
+      (if ui.edit_kind == EK_SWITCH and cfg.paged_rig and ui.edit_index < cfg.switches.len and
+          cfg.switches[ui.edit_index].paged and not cfg.switches[ui.edit_index].advanced:
+         " . " & cfg.page_str(ui.page) else: "")
   of SC_PAD: control_label(EK_SWITCH, ui.edit_index) & " . pad"
   of SC_MIDI: "MIDI"
   of SC_DISPLAY: "Display"
   of SC_PALETTE: "Palette"
   of SC_SYSTEM: "System"
   of SC_RIG: (if cfg.system.name.len > 0: cfg.system.name else: "Rig")   # the rig's name
-  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" else: "Label")
+  of SC_KEYBOARD: (if ui.kbd.hex: "Edit color" elif ui.kbd.page_name: "Page name" else: "Label")
+  of SC_PAGES: "Pages"
+  of SC_PAGE: cfg.page_str(ui.page_pick)
   of SC_COLOR_DETAIL: "Color #" & $ui.color_detail_index
   of SC_COLOR_PICK: "Pick color"
   of SC_CONFIRM: "Confirm"
@@ -56,7 +63,7 @@ proc screen_title*(ui: Ui, cfg: Config): string =
     (case ui.msg_target
      of MT_BOOT: "Boot message"
      of MT_SWITCH:
-       (if ui.edit_index < cfg.switches.len and cfg.switches[ui.edit_index].cc_enabled:
+       (if ui.edit_index < cfg.switches.len and cfg.on_page(ui.page, ui.edit_index).cc_enabled:
          "Extra message" else: "Custom message"))
   of SC_SAVED_RIGS: "Load rig"
   of SC_SAVED_RIG: saved_label(ui.saved_pick.name)
@@ -284,6 +291,7 @@ proc list_screen(s: Screen): bool =
   ## Screens whose body is a scrollable menu (everything items() builds a list
   ## for). Must match model.items(): omitting one renders it blank.
   s in {SC_SETUP, SC_RIG, SC_MIDI, SC_DISPLAY, SC_SYSTEM, SC_EDIT, SC_SAVED_RIGS, SC_SAVED_RIG,
+        SC_PAGES, SC_PAGE,
         SC_COLOR_DETAIL, SC_CUSTOM, SC_CONTROL_LIST, SC_LEARN_GEAR}
 
 proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
@@ -667,7 +675,7 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
     c.turn.hidden(r notin {2, 3})        # the arrows steady: only the held switch blinks
     case r
     of 1:
-      let lab = if eng.runs_rules(i): eng.sw[i].label else: eng.config.switches[i].label
+      let lab = if eng.runs_rules(i): eng.sw[i].label else: eng.rec(i).label
       let own = screen_of(rgb_color(ke.held_rgb), 100)   # its LED's colour
       c.box.bg(if lit: own else: HEADER_GREY)
       c.label.text(if lit: cell_label(lab, i, eng) else: "")
@@ -739,13 +747,15 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
         # a rules program's colour, or a pad's (the host's, now: PADS.md); a
         # rules program's label
         fill = screen_of_look(look_now(eng.sw[i].rgb, eng.pad_clock.beat, eng.ticks_ms))
-        label = if eng.runs_rules(i): eng.sw[i].label else: eng.config.switches[i].label
+        label = if eng.runs_rules(i): eng.sw[i].label else: eng.rec(i).label
       else:
-        let swc = eng.config.switches[i]
+        let swc = eng.rec(i)
         let pal = eng.config.palette
         fill = pal.screen_of(eng.shade_of(i))
         label = swc.label
-        if eng.sw[i].led == LED_UNLIT and pal.valid_index(swc.color):
+        let unlit = if swc.send_mode in PAGE_MODES: swc.send_mode == SEND_GO_PAGE and swc.to_page != eng.page
+                    else: eng.sw[i].led == LED_UNLIT
+        if unlit and pal.valid_index(swc.color):
           ink = pal.screen_of(swc.lit_shade)
           lit_ink = not ink.dark_ink
       let grey = max(fill.r, max(fill.g, fill.b)) < max(HEADER_GREY.r, max(HEADER_GREY.g, HEADER_GREY.b))

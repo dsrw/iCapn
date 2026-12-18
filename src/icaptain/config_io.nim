@@ -8,8 +8,10 @@
 ##
 ## and each record is a tag (1 byte), its length (a varint) and its body: the
 ## system settings, each switch in order, the encoder, the push, each pedal in
-## order, the palette, the MIDI learn list (if any) and the advanced source
-## (if any, UNIFIED-CONFIG.md: kept as bytes, only hashed here). It's read
+## order, the palette, the rig's pages (if any: each page's id and name, then
+## the records its paged switches have there, by switch, page 0's being the
+## switches'), the MIDI learn list (if any) and the advanced source (if any,
+## UNIFIED-CONFIG.md: kept as bytes, only hashed here). It's read
 ## straight into a `Config` a record at a time: no text or tree in between.
 ##
 ## A record's body is its object's fields in declaration order (`fieldPairs`):
@@ -30,6 +32,7 @@ import ./dfu/crc32
 from ./rules/program import fnv_add, FNV_BASIS
 
 const
+  MAX_SWITCH_RECORDS = 64  ## the most switches a page's records name
   CONFIG_FORMAT* = 1'u8   ## the blob's format; `layout` says the rest
   CONFIG_MAGIC = "ICB"
   HEAD_LEN = 8            ## magic, format, layout
@@ -38,7 +41,16 @@ const
 type
   RecordTag = enum
     REC_NONE, REC_SYSTEM, REC_SWITCH, REC_ENCODER, REC_PUSH, REC_EXPRESSION,
-    REC_PALETTE, REC_LEARN, REC_SOURCE
+    REC_PALETTE, REC_LEARN, REC_SOURCE,
+    REC_PAGE,          ## a page: its id and name
+    REC_PAGE_SWITCH    ## a paged switch's record on the page before it (not page 0)
+
+  PageHead = object
+    id, name: string
+
+  PageSwitch = object
+    index: int
+    sw: Switch
 
 # --- the types' layout -------------------------------------------------------------
 
@@ -63,6 +75,8 @@ const CONFIG_LAYOUT* = block:
   h.fnv_add(layout_of(default(Push)))
   h.fnv_add(layout_of(default(Expression)))
   h.fnv_add(layout_of(default(Palette)))
+  h.fnv_add(layout_of(default(PageHead)))
+  h.fnv_add(layout_of(default(PageSwitch)))
   h.fnv_add("learn:string,source:bytes")
   h
 
@@ -84,15 +98,30 @@ proc normal(s: Switch, i: int): Switch =
     result.label = s.label
     result.advanced = true
     return
+  if s.send_mode in PAGE_MODES:
+    # What a page switch has: its label, colours and (Go to page) its page.
+    result = d
+    result.label = s.label
+    result.paged = s.paged
+    result.send_mode = s.send_mode
+    result.to_page = (if s.send_mode == SEND_GO_PAGE: clamp(s.to_page, 0, MAX_PAGES - 1) else: 0)
+    result.color = clamp(s.color, 0, PALETTE_MAX_INDEX)
+    result.lit_level = clamp(s.lit_level, 0, 100)
+    result.unlit_color = clamp(s.unlit_color, 0, PALETTE_MAX_INDEX)
+    result.unlit_level = clamp(s.unlit_level, -1, 100)
+    return
   if s.send_mode == SEND_PAD:
     result = d
     result.label = s.label
+    result.paged = s.paged
     result.send_mode = SEND_PAD
     result.channel = clamp(s.channel, 1, 16)
     result.pad = pad_addr(s.pad.bank_b, s.pad.index)
     return
   result = s
   result.pad = d.pad
+  result.to_page = 0
+  result.group = (if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}: clamp(s.group, 0, MAX_SWITCH_GROUPS) else: 0)
   result.channel = clamp(s.channel, 1, 16)
   result.cc = min(s.cc, 127)
   result.on_value = min(s.on_value, 127)
@@ -218,6 +247,15 @@ proc write_blob(c: Config, o: var BlobSink) =
   rec(REC_PUSH, normal(c.push))
   for j, e in c.expression: rec(REC_EXPRESSION, normal(e, j))
   rec(REC_PALETTE, normal(c.palette))
+  for p, pg in c.pages:
+    if p >= MAX_PAGES: break
+    rec(REC_PAGE, PageHead(id: pg.id, name: pg.name))
+    if p == 0 or c.pages.len < 2: continue
+    for i in 0 ..< min(c.switches.len, pg.switches.len):
+      if c.switches[i].paged and not c.switches[i].advanced:
+        var x = normal(pg.switches[i], i)
+        x.paged = true
+        rec(REC_PAGE_SWITCH, PageSwitch(index: i, sw: x))
   if c.learn.len > 0 and c.learn.len <= LEARN_TEXT_MAX:
     o.record(REC_LEARN, c.learn)
   if c.advanced_src.len > 0:
@@ -356,8 +394,10 @@ proc config_blob_valid*(s: open_array[char]): bool =
   let (recs, ok) = records(s)
   if not ok: return false
   var seen: set[RecordTag]
+  var pages, switches = 0
   for (tag, at, n) in recs:
     var r = Reader(i: at, stop: at + n)
+    if tag == REC_SWITCH: inc switches
     template check(T: typedesc) =
       var x: T
       r.get(s, x)
@@ -368,6 +408,14 @@ proc config_blob_valid*(s: open_array[char]): bool =
     of REC_PUSH: check(Push)
     of REC_EXPRESSION: check(Expression)
     of REC_PALETTE: check(Palette)
+    of REC_PAGE:
+      check(PageHead)
+      inc pages
+      if pages > MAX_PAGES: return false
+    of REC_PAGE_SWITCH:
+      var x: PageSwitch
+      r.get(s, x)
+      if pages < 2 or x.index notin 0 ..< switches or x.index >= MAX_SWITCH_RECORDS: return false
     of REC_LEARN:
       if n > LEARN_TEXT_MAX: return false
       r.i = r.stop
@@ -381,6 +429,7 @@ proc read_records(s: open_array[char], recs: seq[BlobRecord], into: var Config) 
   ## The records into `into` (all of it: a blob is a whole config).
   into.switches = @[]
   into.expression = @[]
+  into.pages = @[]
   into.learn = ""
   for (tag, at, n) in recs:
     var r = Reader(i: at, stop: at + n)
@@ -409,11 +458,28 @@ proc read_records(s: open_array[char], recs: seq[BlobRecord], into: var Config) 
       var x: Palette
       r.get(s, x)
       into.palette = normal(x)
+    of REC_PAGE:
+      var x: PageHead
+      r.get(s, x)
+      into.pages.add Page(id: x.id, name: x.name)
+    of REC_PAGE_SWITCH:
+      var x: PageSwitch
+      r.get(s, x)
+      if into.pages.len >= 2 and x.index < into.switches.len:
+        while into.pages[^1].switches.len <= x.index:
+          into.pages[^1].switches.add default_switch(uint8(into.pages[^1].switches.len + 1))
+        into.pages[^1].switches[x.index] = normal(x.sw, x.index)
+        into.pages[^1].switches[x.index].paged = true
     of REC_LEARN:
       if n <= LEARN_TEXT_MAX:
         into.learn = new_string(n)
         for k in 0 ..< n: into.learn[k] = s[at + k]
     of REC_SOURCE, REC_NONE: discard
+  if into.pages.len >= 2:
+    into.pages[0].switches = @[]     # (the first page's records are the switches')
+    into.fit_pages()
+  else:
+    for s in into.switches.mitems: s.paged = false   # (one page: no pages)
 
 proc source_record(recs: seq[BlobRecord]): int =
   result = -1

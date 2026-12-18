@@ -113,6 +113,30 @@ proc same_rig_system(a, b: SystemConfig): bool =
     a.log_midi == b.log_midi and a.encoder_use == b.encoder_use and
     a.boot_message == b.boot_message
 
+proc same_pages*(a, b: Config): bool =
+  ## The same pages (by id, in order), and the same switches on each page of
+  ## their own: what a page's states are kept by.
+  if a.pages.len != b.pages.len or a.switches.len != b.switches.len: return false
+  for p in 0 ..< a.pages.len:
+    if a.pages[p].id != b.pages[p].id: return false
+  for i in 0 ..< a.switches.len:
+    if a.switches[i].paged != b.switches[i].paged: return false
+  true
+
+proc same_page_records(a, b: Config): bool =
+  ## The pages' names and their switches' records (what the blob holds of them).
+  if a.pages.len != b.pages.len: return false
+  for p in 0 ..< a.pages.len:
+    if a.pages[p].id != b.pages[p].id or a.pages[p].name != b.pages[p].name: return false
+    if p == 0 or a.pages.len < 2: continue
+    for i in 0 ..< max(a.switches.len, b.switches.len):
+      let pa = i < a.switches.len and a.switches[i].paged and not a.switches[i].advanced
+      let pb = i < b.switches.len and b.switches[i].paged and not b.switches[i].advanced
+      if pa != pb: return false
+      if pa and (i >= a.pages[p].switches.len or i >= b.pages[p].switches.len or
+                 a.pages[p].switches[i] != b.pages[p].switches[i]): return false
+  true
+
 proc same_rig*(a, b: Config): bool =
   ## The same rig, whatever the pedal's own settings (cheap: no copies).
   if not same_rig_system(a.system, b.system): return false
@@ -120,6 +144,7 @@ proc same_rig*(a, b: Config): bool =
     let d = default_switch(uint8(i + 1))
     if (if i < a.switches.len: a.switches[i] else: d) != (if i < b.switches.len: b.switches[i] else: d):
       return false
+  if not same_page_records(a, b): return false
   if a.encoder != b.encoder or a.push != b.push or
      a.palette != b.palette or a.advanced_src != b.advanced_src or a.learn != b.learn or
      a.expression.len != b.expression.len: return false

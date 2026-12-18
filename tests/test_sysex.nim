@@ -618,6 +618,7 @@ suite "sysex uploads on core0 (host HAL)":
 
   test "PAGE: the editor's page tab takes the pedal to a page (protocol 8)":
     discard app_rules_reset()
+    Hal.init(STD10).flash_clear()                  # (no rig with pages from the test before)
     var app = IoApp.init(STD10, default_config())
     let page_frame = proc (k: int): seq[uint8] =
       var b: seq[uint8]

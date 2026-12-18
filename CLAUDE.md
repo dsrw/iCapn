@@ -87,6 +87,9 @@ Two layers (see memory `icaptain-binding-layers`):
   `tests/test_rig_store.nim` (in `test_all`: power cuts at every flash operation, full,
   names, the menus, the SysEx) and `node sim/saved_rigs_selftest.mjs` (the pedal's menus and
   the editor's Pedal, on both engines; nemu with `flashWrites`, kept through a restart).
+  Pages on the pedal (UNIFIED-CONFIG.md, "Pages": the config's, standard switches per page, the
+  menus' Setup > Rig > Pages): `tests/test_pages.nim` (in `test_all`) and `node sim/pages_selftest.mjs`
+  (both engines).
   Connecting to a real pedal (`PEDAL-CONNECT.md`: `web/editor/app/connect.nim`, `pedal.js`) is
   tested by `nim c -r --hints:off tests/test_connect_editor.nim` and, end to end over a fake
   cable to the simulated pedal, `node sim/connect_selftest.mjs` (needs `nim`). The sim

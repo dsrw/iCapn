@@ -111,6 +111,8 @@ type IoApp* = object
   links: array[LINK_COUNT, uint32]  ## who uses whom, for the pedal's prompts
   sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
   last_page: int           ## the page last seen (-2: none yet; a change shows)
+  rt_page_seen: int        ## the program's page last seen (-2: none yet: `sync_pages`)
+  eng_moves_seen: uint32   ## the engine's page changes last seen
   page_until: uint32       ## a page change shows until then
   page_text: string
   knob_until: uint32       ## a knob moving shows until then
@@ -285,6 +287,54 @@ proc rules_owns_encoder(self: IoApp): bool =
   ## The encoder is advanced, or a switch is borrowing it for param edit.
   self.rules_on and (self.engine.config.encoder.advanced or self.rules.rt.editing >= 0)
 
+proc sync_pages(self: var IoApp) =
+  ## One page system (UNIFIED-CONFIG.md, "Pages"): the config's pages are the
+  ## pedal's. A program with pages keeps its page memory on the same page (by
+  ## its id), and moves the pedal when its steps go to another.
+  template eng: untyped = self.engine
+  if not self.rules_on or self.rules.rt.page_count == 0 or not eng.config.paged_rig:
+    self.eng_moves_seen = eng.page_moves
+    self.rt_page_seen = -2
+    return
+  let rp = self.rules.rt.page
+  if self.rt_page_seen == -2:
+    # A program just loaded: it starts where the pedal is.
+    discard self.rules.rt.set_page(self.rules.rt.page_of(eng.config.pages[eng.page].id), quiet = true)
+  elif rp != self.rt_page_seen:
+    # The program went to a page (a step, a group): the pedal goes there.
+    let id = self.rules.rt.page_id(rp)
+    for k, pg in eng.config.pages:
+      if pg.id == id: discard eng.go_page(k)
+  elif eng.page_moves != self.eng_moves_seen:
+    # The pedal went to a page (a switch, the encoder, the editor): so does
+    # the program, and what going there does runs.
+    let k = self.rules.rt.page_of(eng.config.pages[eng.page].id)
+    if k >= 0: discard self.rules.rt.set_page(k)
+  self.rt_page_seen = self.rules.rt.page
+  self.eng_moves_seen = eng.page_moves
+
+proc page_now(self: IoApp): int =
+  ## The page the pedal's on (-1: the rig has none): the config's, else a
+  ## program's own.
+  if self.engine.config.paged_rig: self.engine.page
+  elif self.rules_on: self.rules.rt.page
+  else: -1
+
+proc page_label(self: IoApp, pg: int): string =
+  if self.engine.config.paged_rig: self.engine.config.page_name(pg)
+  elif self.rules_on: self.rules.rt.page_name(pg)
+  else: ""
+
+proc go_page*(self: var IoApp, k: int): bool =
+  ## The pedal goes to page k (the editor's page tabs, the menus): the
+  ## config's, else a program's own. False: no such page.
+  if self.engine.config.paged_rig:
+    if k notin 0 ..< self.engine.config.pages.len: return false
+    discard self.engine.go_page(k)
+    self.sync_pages()
+    true
+  else: self.rules_on and self.rules.rt.set_page(k)
+
 proc load_rules*(self: var IoApp, quiet = false) =
   ## Load the program stored in flash, if there's a valid one, and run it if
   ## it fits the config.
@@ -310,6 +360,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
       self.engine.brightness_override = -1   # a step's brightness was the old rig's
       self.stream.resend_states()   # its memories are numbered its own way
   self.last_page = -2          # a new program's page isn't a change to show
+  self.rt_page_seen = -2       # ...and it starts on the pedal's
   self.check_rules(quiet)
 
 const
@@ -359,6 +410,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     cfg.keep_pedal_own(self.engine.config)
     for i in cfg.switches.len ..< self.hal.board.switch_count:   # never fewer than the board has
       cfg.switches.add default_switch(uint8(i + 1))
+    cfg.fit_pages()
     if same_rig(cfg, self.engine.config):
       # The rig it has (the editor syncing, or sending back what it took):
       # nothing changes but which version it's synced to. The menus, the
@@ -462,6 +514,7 @@ proc rig_taken(self: var IoApp, cfg: var Config) =
   self.cfg_save_at = 0     # don't let a pending save overwrite it
   for i in cfg.switches.len ..< self.hal.board.switch_count:   # never fewer than the board has
     cfg.switches.add default_switch(uint8(i + 1))
+  cfg.fit_pages()
   self.rig_fp = rig_fingerprint(cfg)
   self.engine.reconfigure(cfg)
   self.saved_cfg = cfg
@@ -759,7 +812,7 @@ proc connect_command(self: var IoApp, cmd, sq: uint8, b: seq[uint8], port: MidiP
     # or the rig has one page). Not a touch: the rig's "touched" steps don't run.
     if b.len < 2: return nak(sq, SE_FRAME)
     let k = int(get_num(b, 0, 2))
-    if not self.rules_on or not self.rules.rt.set_page(k): return nak(sq, SE_TARGET)
+    if not self.go_page(k): return nak(sq, SE_TARGET)
     ack(sq, k)
   of CMD_DO:
     # The editor's Play: a click on a group applies it, on gear flips it, as
@@ -1068,11 +1121,10 @@ proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
 
 proc track_page(self: var IoApp, now: uint32) =
   ## A page change shows its name for a moment.
-  if not self.rules_on: return
-  let pg = self.rules.rt.page
+  let pg = self.page_now
   if pg != self.last_page:
     if self.last_page != -2 and pg >= 0:
-      self.page_text = self.rules.rt.page_name(pg)
+      self.page_text = self.page_label(pg)
       self.page_until = now + PAGE_STATUS_MS
     self.last_page = pg
 
@@ -1086,11 +1138,10 @@ proc status_line*(self: var IoApp, now: uint32): tuple[text: string, transient: 
   if self.knob_until != 0 and now < self.knob_until: return (self.knob_text, true)
   if self.engine.config.system.status == SS_CHANGES and self.page_until != 0 and
      now < self.page_until: return (self.page_text, true)
-  if not self.rules_on: return ("", false)
-  let pg = self.rules.rt.page
-  let groups = self.rules.rt.shown_groups.join(" / ")
+  let pg = self.page_now
+  let groups = if self.rules_on: self.rules.rt.shown_groups.join(" / ") else: ""
   if pg < 0: return (groups, false)
-  result = (self.rules.rt.page_name(pg), false)
+  result = (self.page_label(pg), false)
   if groups.len > 0: result.text.add "\n" & groups
 
 proc publish_status(self: var IoApp): bool =
@@ -1100,6 +1151,7 @@ proc publish_status(self: var IoApp): bool =
   for i in 0 ..< min(eng.sw.len, MAX_SWITCHES):
     s.sw_on[i] = eng.sw[i].is_on
     s.sw_led[i] = int16(eng.sw[i].led)
+  s.page = int8(eng.page)
   for j in 0 ..< min(eng.exp.len, MAX_PEDALS):
     s.exp_latched[j] = eng.exp[j].latched_on
     s.exp_toggle[j] = eng.exp[j].toggle_on
@@ -1247,7 +1299,8 @@ proc tick*(self: var IoApp): bool =
     if rig_changed:
       from_ui.system.rig_edited = true
       self.rig_fp = rig_fingerprint(from_ui)
-    self.engine.config = move from_ui
+    if same_pages(from_ui, self.engine.config): self.engine.config = move from_ui
+    else: self.engine.reconfigure(from_ui)     # pages added, moved, gone: each keeps its states
     if rig_changed or settings_changed:
       self.stream.add_config(rig_changed, settings_changed, self.rig_fp)
     let sys = self.engine.config.system
@@ -1273,6 +1326,7 @@ proc tick*(self: var IoApp): bool =
       if self.restart_at == 0: self.restart_at = max(1'u32, now + RESTART_DELAY_MS)
     of CMD_END_EDIT:
       if self.rules_on and self.rules.knob_editing: self.rules.end_edit()
+    of CMD_GO_PAGE: discard self.go_page(int(cmd.arg))
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
       elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()
@@ -1346,6 +1400,11 @@ proc tick*(self: var IoApp): bool =
       elif not self.engine.config.encoder.advanced:
         if self.rules_on: self.rules.touched()
         self.engine.encoder_rotate(turned)
+    elif home and use == EU_PAGE and not self.engine.config.encoder.advanced and
+         self.engine.config.paged_rig:
+      if self.rules_on: self.rules.touched()
+      for _ in 1 .. abs(turned): discard self.engine.step_page(turned, wrap = false)
+      self.sync_pages()
     elif home and use == EU_PAGE and self.rules_on and
          not self.engine.config.encoder.advanced:
       self.rules.touched()
@@ -1401,6 +1460,7 @@ proc tick*(self: var IoApp): bool =
     if self.rules_on: self.rules.midi_in(m.msg)
   self.handle_sysex(now)
 
+  self.sync_pages()
   if self.rules_on:
     # The bridge: the program's requests to standard switches, then every
     # standard switch's state back to it (its `switch` handlers run on a change).
@@ -1462,7 +1522,7 @@ proc tick*(self: var IoApp): bool =
 
   self.track_page(now)
   if self.stream.on:
-    self.stream.set_page(if self.rules_on: self.rules.rt.page else: -1)
+    self.stream.set_page(self.page_now)
     if self.rules_on: self.stream.set_states(self.rules.rt.state_values)
     else: self.stream.set_states([])
     if self.rules_on and self.rules.knob_editing:

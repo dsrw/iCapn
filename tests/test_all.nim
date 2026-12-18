@@ -25,6 +25,7 @@ include ./test_esp32   # the ESP32-S3 port: its boards, BLE MIDI
 include ./test_style   # the naming convention (CLAUDE.md, "Code style")
 include ./test_pads    # pads (PADS.md)
 include ./test_rig_store # saved rigs (rig_store.nim)
+include ./test_pages     # pages on the pedal (UNIFIED-CONFIG.md, "Pages")
 
 suite "palette and shades":
   test "the palette is colours only, 1-based, no black":
@@ -1425,7 +1426,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.on(SC_SETUP)
     check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System"]
     ui.on(SC_RIG)
-    check ui.labels(cfg) == @["Controls", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
+    check ui.labels(cfg) == @["Controls", "Pages", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
                               "Unlit switches", "Encoder", "Boot message", "New rig", "Load rig"]   # (no saved rigs here: the demos)
     ui.saved_slots = 18                                # a pedal that keeps rigs
     check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]

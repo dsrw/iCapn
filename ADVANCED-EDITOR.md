@@ -555,7 +555,16 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   PAGE, `SYSEX.md`, for a real pedal and the simulator alike). A page just
   added goes on the pedal once the upload that brings it is in. A page's
   own settings: the ✎ on the current tab (any tab, hovered), or ⌘-click on a
-  tab, which leaves the pedal where it is.
+  tab, which leaves the pedal where it is. The pages are the pedal's own
+  (UNIFIED-CONFIG.md, "Pages"): a switch with a plain job on each page, and a
+  switch whose only step goes to the next, the previous or a page, is
+  standard, so a rig of those has no program; pages the pedal's menus add,
+  rename, move or delete come back with the rig. The pedal has at most 8
+  pages: a rig with more can't go (the ⚠ says so).
+- **Exclusive group** (a switch's panel, under its label): none or 1..8. A
+  switch turned on turns the others in its group off (UNIFIED-CONFIG.md,
+  "Exclusive groups"); only a switch the pedal runs itself can be in one, so
+  one with steps the pedal can't run is a problem (the ⚠).
 - **A rig it can't run** (a problem the ⚠ lists, or too big for the pedal's
   flash: `check.nim`, the same on either engine) isn't sent: the pedal keeps
   running the last one that could ("Runs the last version that could" under

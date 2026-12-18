@@ -273,7 +273,10 @@ document).
 A record is a tag byte, its length (a varint) and its body: 1 the system
 settings, 2 a switch (one each, in order), 3 the encoder, 4 the push, 5 a
 pedal (one each), 6 the palette, 7 the MIDI Teach list, 8 the advanced
-source (bytes, never parsed by the pedal). A body is its object's fields in
+source (bytes, never parsed by the pedal), 9 a page (its id and name, in
+order; none, or two to eight), 10 a paged switch's record on the page before
+it (its index, then the switch; page 1's are the switch records, and a paged
+switch a page leaves out does nothing there). A body is its object's fields in
 declaration order: a bool a byte, numbers and enums varints (signed ones
 zigzagged), strings and lists a count and then their items. `layout` is a
 hash of those types, so a blob from a build with other types is refused (its

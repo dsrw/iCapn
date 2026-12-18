@@ -40,6 +40,8 @@ type
     SC_RIG           ## the rig's settings (`rig.nim`); Setup's others are the pedal's own
     SC_SAVED_RIGS    ## Rig > Load rig: the saved rigs, by name (rig_store.nim)
     SC_SAVED_RIG     ## ...one of them: load it, or delete it
+    SC_PAGES         ## Rig > Pages: the rig's pages, and Add page
+    SC_PAGE          ## ...one of them: its name, go to it, move it, delete it
 
   EditKind* = enum EK_SWITCH, EK_ENCODER, EK_PUSH, EK_EXP
 
@@ -52,7 +54,9 @@ type
     # the rig
     AC_NAV_CONTROLS, AC_NAV_LEARN, AC_NAV_PALETTE,
     AC_RIG_SWITCHES, AC_RIG_STATUS, AC_RIG_LOG, AC_RIG_UNLIT, AC_RIG_ENC_USE,
-    AC_RIG_BOOTMSG, AC_RIG_NEW, AC_RIG_SAVE, AC_RIG_LOAD
+    AC_RIG_BOOTMSG, AC_RIG_NEW, AC_RIG_SAVE, AC_RIG_LOAD, AC_NAV_PAGES
+    # pages (Rig > Pages, then one)
+    AC_PAGE_OPEN, AC_PAGE_ADD, AC_PAGE_NAME, AC_PAGE_GO, AC_PAGE_UP, AC_PAGE_DOWN, AC_PAGE_DELETE
     # a saved rig (Load rig's list, then one)
     AC_SAVED_OPEN, AC_SAVED_LOAD, AC_SAVED_DELETE
     # midi
@@ -65,7 +69,8 @@ type
     # switch editor
     AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
     AC_SW_OFF_VALUE, AC_SW_CUSTOM,
-    AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_LIT, AC_SW_UNLIT, AC_SW_UNLIT_COLOR
+    AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_LIT, AC_SW_UNLIT, AC_SW_UNLIT_COLOR,
+    AC_SW_SHARED, AC_SW_TO_PAGE, AC_SW_GROUP
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
     # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
@@ -86,6 +91,7 @@ type
     AC_DO_UNDO_MODE
     AC_DO_NEW_RIG, AC_DO_SAVE_RIG, AC_DO_LOAD_RIG, AC_DO_DELETE_RIG,
     AC_DO_OPEN_SAVED     ## no room to save: Load rig's list, to delete one
+    AC_DO_DELETE_PAGE
 
   ItemKind* = enum II_NAV, II_TOGGLE, II_VALUE, II_COLOR, II_ACTION, II_NOTE
 
@@ -111,6 +117,7 @@ type
     hex*: bool
     label*: bool             ## editing a switch's label (up to the board's
                              ## `label_chars`, may be empty)
+    page_name*: bool         ## editing a page's name (`PAGE_NAME_CHARS`)
     buffer*: string
     sel*: int
 
@@ -199,6 +206,9 @@ type
     rig_note_seen*: uint8      ## core0's last saved-rig outcome, said
     rig_request*: RigRequest   ## a Save, Load or Delete for core0 (`ui_core` sends it, after the config)
     rig_request_slot*: int     ## ...the saved rig's slot
+    page*: int                 ## the page the pedal's on (core0's): Controls edits its switches
+    page_pick*: int            ## the page Pages opened (SC_PAGE)
+    go_page_request*: int      ## a page for core0 to go to (`ui_core` sends it, after the config; -1: none)
 
 proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).
@@ -207,6 +217,7 @@ proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   result.label_chars = max(1, label_chars)
   result.knob_hold_sw = -1
   result.knob_hold_look = -1
+  result.go_page_request = -1
 
 proc notice_shown*(self: Ui, now: uint32): bool =
   ## The home screen's notice is up (gear mode at power-on, a device attached).
@@ -252,6 +263,9 @@ proc note_item(label: string, value = ""): MenuItem =
 
 proc chan_str(c: MidiChannel): string = $int(c)
 
+const PAGE_NAME_CHARS* = 12
+  ## The longest page name the keyboard makes.
+
 const DEMO_SLOT* = 1000
   ## Load rig's slot for the firmware's demo rig k (`demo_rigs_data`): DEMO_SLOT + k
   ## (CMD_LOAD_RIG's `arg`).
@@ -292,7 +306,17 @@ proc level_str*(level: int): string = (if level <= 0: "off" else: $level & "%")
 proc unlit_str*(level, rig: int): string =
   ## A switch's unlit brightness: the rig's, off, or its own.
   if level < 0: "rig (" & level_str(rig) & ")" else: level_str(level)
-proc send_str*(s: SendMode): string = ($s)[5 .. ^1].to_lower_ascii
+proc send_str*(s: SendMode): string =
+  case s
+  of SEND_NEXT_PAGE: "next page"
+  of SEND_PREV_PAGE: "prev page"
+  of SEND_GO_PAGE: "go to page"
+  else: ($s)[5 .. ^1].to_lower_ascii
+
+proc page_str*(cfg: Config, p: int): string =
+  ## A page as the menus name it.
+  let n = cfg.page_name(p)
+  if n.len > 0: n else: "Page " & $(p + 1)
 
 proc link_names*(cfg: Config, mask: uint32): string =
   ## "DRV, Footswitch 4": the controls in a `links` mask, a switch by its
@@ -315,7 +339,7 @@ proc advanced_items(result: var seq[MenuItem]) =
   result.add action_item(AC_MAKE_STANDARD, "Make standard...")
 
 proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
-  let s = cfg.switches[self.edit_index]
+  let s = cfg.on_page(self.page, self.edit_index)
   result.add value_item(AC_SW_LABEL, "Label",
     (if s.label.len > 0: s.label else: "none"), editable = false, openable = true)
   if s.advanced:
@@ -324,7 +348,22 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   if ((self.bridged shr self.edit_index) and 1) != 0:
     let by = link_names(cfg, self.links[self.edit_index])
     result.add note_item("Used by " & (if by.len > 0: by else: "a MIDI rule"))
+  if cfg.paged_rig:
+    result.add toggle_item(AC_SW_SHARED, "Same on every page", not cfg.switches[self.edit_index].paged)
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
+  if s.send_mode in PAGE_MODES:
+    # A page switch sends nothing: which page, and its colours (Go to page:
+    # lit on its page, unlit elsewhere).
+    if s.send_mode == SEND_GO_PAGE:
+      result.add value_item(AC_SW_TO_PAGE, "Page", cfg.page_str(s.to_page))
+    result.add color_item(AC_SW_COLOR, "Color", s.color)
+    result.add value_item(AC_SW_LIT, "Lit", level_str(s.lit_level))
+    if s.send_mode == SEND_GO_PAGE:
+      result.add value_item(AC_SW_UNLIT, "Unlit", unlit_str(s.unlit_level, cfg.system.unlit_level))
+      if s.unlit_level != 0:
+        result.add color_item(AC_SW_UNLIT_COLOR, "Unlit color",
+                              if s.unlit_color > 0: s.unlit_color else: s.color)
+    return
   if s.send_mode == SEND_PAD:
     # A pad (PADS.md): which pad (its note), and the channel it sends on. Its
     # light is the host's, so there are no colours.
@@ -344,6 +383,9 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_SW_CUSTOM, msg_label,
       (if s.on_messages.len > 0: s.on_messages[0].short_token else: "disabled"),
       editable = false, openable = true)
+  if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}:
+    # An exclusive group: turned on, it turns the others in it off.
+    result.add value_item(AC_SW_GROUP, "Group", (if s.group > 0: $s.group else: "none"))
   result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
   if s.feedback_mode != FB_DISABLED:
     result.add color_item(AC_SW_COLOR, "Color", s.color)
@@ -362,7 +404,7 @@ proc cu_type_str(k: MidiKind): string =
 proc cur_on_msgs*(self: Ui, cfg: Config): seq[MidiMsg] =
   ## The message seq SC_CUSTOM is currently editing (switch extra msg or boot).
   case self.msg_target
-  of MT_SWITCH: cfg.switches[self.edit_index].on_messages
+  of MT_SWITCH: cfg.on_page(self.page, self.edit_index).on_messages
   of MT_BOOT: cfg.system.boot_message
 
 proc custom_items(self: Ui, cfg: Config): seq[MenuItem] =
@@ -492,6 +534,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     # screen and encoder, its boot message; its name is the screen's title.
     let s = cfg.system
     result.add nav_item(AC_NAV_CONTROLS, "Controls")
+    result.add nav_item(AC_NAV_PAGES, "Pages")
     result.add nav_item(AC_NAV_LEARN, "MIDI Teach")
     result.add nav_item(AC_NAV_PALETTE, "Palette")
     result.add toggle_item(AC_RIG_SWITCHES, "Switches", s.switches)
@@ -514,6 +557,23 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
       result.add note_item("Save rig keeps this one")
     for r in self.saved: result.add nav_item(AC_SAVED_OPEN, saved_label(r.name))
     for name in DEMO_NAMES: result.add nav_item(AC_SAVED_OPEN, "Demo: " & name)
+  of SC_PAGES:
+    # Row k is page k (the one the pedal's on says so); then Add page.
+    if not cfg.paged_rig:
+      result.add note_item("One page: add one and")
+      result.add note_item("each switch is per page")
+    else:
+      for p in 0 ..< cfg.pages.len:
+        result.add value_item(AC_PAGE_OPEN, cfg.page_str(p), (if p == self.page: "on it" else: ""),
+                              editable = false, openable = true)
+    if cfg.pages.len < MAX_PAGES: result.add action_item(AC_PAGE_ADD, "Add page")
+  of SC_PAGE:
+    let p = self.page_pick
+    result.add value_item(AC_PAGE_NAME, "Name", cfg.page_str(p), editable = false, openable = true)
+    if p != self.page: result.add action_item(AC_PAGE_GO, "Go to it")
+    if p > 0: result.add action_item(AC_PAGE_UP, "Move up")
+    if p < cfg.pages.len - 1: result.add action_item(AC_PAGE_DOWN, "Move down")
+    result.add action_item(AC_PAGE_DELETE, "Delete page")
   of SC_SAVED_RIG:
     result.add action_item(AC_SAVED_LOAD, "Load")
     if self.saved_pick.slot < DEMO_SLOT: result.add action_item(AC_SAVED_DELETE, "Delete")

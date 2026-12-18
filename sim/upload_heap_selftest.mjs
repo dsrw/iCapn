@@ -170,6 +170,30 @@ const SHAPES = {
     }
     return d;
   },
+  // The pedal's own pages: its most pages (8), every switch its own on each, a
+  // standard toggle sending k program changes on and off besides its CC: all the
+  // config's records, the gear named as the pedal's records name it (so no
+  // source, no program). Not as big as the config takes: k is 4 (STD_MSGS=).
+  // Thousands of extra messages (k 21 here, or 199 on each of 10 switches with no
+  // pages) fill the heap and the pedal stops answering: nothing limits a rig's
+  // extra messages yet but the config's 16 KB.
+  std_pages: (k) => {
+    const d = { icapn: 1, name: 'Standard pages', editor: { id: 'rig-2' }, gear: {}, pages: [],
+                controls: [{ kind: 'encoder', turn: 'page' }] };
+    for (let p = 0; p < 8; p++) d.pages.push({ id: 'p' + p, name: 'Page ' + (p + 1) });
+    for (let i = 1; i <= 10; i++) {
+      for (let p = 0; p < 8; p++) {
+        const label = `P${p + 1}S${i}`, g = label.toLowerCase();
+        const msgs = Array.from({ length: k }, (_, j) => ({ pc: (p * 10 + i + j) % 128 }));
+        const t = { id: 'on', cc: (p * 10 + i) % 120 };
+        if (k) Object.assign(t, { do_on: [{ op: 'send', midi: msgs }], do_off: [{ op: 'send', midi: msgs }] });
+        d.gear[g] = { name: label, channel: 1 + p, toggles: [t] };
+        d.controls.push({ kind: 'switch', index: i, page: 'p' + p, label,
+          on: { press: [{ op: 'toggle', gear: g, part: 'on' }] }, light: { when: { on: g, part: 'on' }, colour: 1 + i } });
+      }
+    }
+    return d;
+  },
 };
 const takes = (u) => !u.error && u.config.length <= MAX && u.program.length <= RULES_MAX;
 const changed = (d, i) => Object.assign(d, { display: Object.assign({}, d.display, { switches: i % 2 === 0 }) });
@@ -187,11 +211,18 @@ const kb = (n) => (n / 1024).toFixed(1) + ' KB';
 let deepest = 0;
 const used = [], rigs = {};
 for (const [shape, make] of Object.entries(SHAPES)) {
-  const { k, doc } = biggest(make);
+  if (process.env.SHAPE && shape !== process.env.SHAPE) continue;      // (one of them)
+  const std = shape === 'std_pages';
+  const { k, doc } = std ? { k: +(process.env.STD_MSGS ?? 4), doc: make(+(process.env.STD_MSGS ?? 4)) } : biggest(make);
   const u0 = upload(doc);
   rigs[shape] = u0;
-  check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
-        `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
+  if (std)
+    check('std_pages: 80 records, the pedal\'s own switches, every one: no program', !u0.error && takes(u0) &&
+          (u0.advanced ?? []).length === 0 && u0.program.length === 0,
+          `(${k} messages each way: ${u0.config.length} bytes of config; ${(u0.advanced ?? []).join(', ')} ${u0.error ?? ''})`);
+  else
+    check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
+          `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
   let ok = true;
   for (let i = 0; i < N; i++) {
     const up = upload(changed(doc, i));          // a change: a new rig each time
@@ -201,7 +232,7 @@ for (const [shape, make] of Object.entries(SHAPES)) {
     fine = false;
     deepest = Math.max(deepest, stackDepth());
     const went = r.ok && pedal.info?.rig?.fingerprint === up.fingerprint;
-    if (!went) { ok = false; console.log('  upload', i, r.error ?? '', JSON.stringify(pedal.info?.rig)); break; }
+    if (!went) { ok = false; console.log('  upload', i, r.error ?? '', JSON.stringify(pedal.info?.rig), core.faulted ?? '', JSON.stringify(heap())); break; }
     used.push(heap().used);
   }
   check(`${shape}: ${N} uploads, each taken`, ok);

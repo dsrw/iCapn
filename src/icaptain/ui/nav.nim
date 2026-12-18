@@ -5,6 +5,7 @@
 ## tag — no closures, so this compiles small for the MCU and is fully testable.
 
 
+import std/strutils
 import ../core
 import ../models/[config, controls, palette, midi]
 import ../factory
@@ -26,8 +27,14 @@ proc palette_count(cfg: Config): int =
 
 # --- helpers to mutate the current edit target -----------------------------
 
-proc cycle_send(s: var SendMode, dir: int) =
-  s = SendMode((int(s) + dir + 4) mod 4)
+proc cycle_send(s: var SendMode, dir: int, pages: bool) =
+  ## Through the modes; the page ones only when the rig has pages.
+  let n = ord(high(SendMode)) + 1
+  var m = s
+  for _ in 0 ..< n:
+    m = SendMode((ord(m) + (if dir < 0: -1 else: 1) + n) mod n)
+    if pages or m notin PAGE_MODES: break
+  s = m
 proc cycle_fb_led(f: var FeedbackMode, dir: int) =
   f = FeedbackMode((int(f) + dir + 3) mod 3)
 proc cycle_fb_noled(f: var FeedbackMode, dir: int) =
@@ -80,7 +87,7 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
   of AC_DO_INSERT_COLOR:
     let shift = cfg.palette.insert_after(self.color_detail_index)
     if shift.delta != 0:
-      for s in cfg.switches.mitems:
+      for s in cfg.records:
         if s.color > shift.pivot: s.color += shift.delta
         if s.unlit_color > shift.pivot: s.unlit_color += shift.delta
       self.color_detail_index = shift.pivot + 1
@@ -91,7 +98,7 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     return
   of AC_DO_DELETE_RENUMBER:
     let shift = cfg.palette.delete_renumber(self.color_detail_index)
-    for s in cfg.switches.mitems:
+    for s in cfg.records:
       for ref_field in [addr s.color, addr s.unlit_color]:
         if ref_field[] == shift.clear_at: ref_field[] = shift.cleared
         elif ref_field[] > shift.pivot: ref_field[] += shift.delta
@@ -99,8 +106,12 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
   of AC_DO_DELETE_REPLACE:
     cfg.palette.delete_replace(self.color_detail_index)
     self.pop()
+  of AC_DO_DELETE_PAGE:
+    cfg.delete_page(self.page_pick)
+    if self.screen == SC_PAGE: self.pop()
+    if self.screen == SC_PAGES: self.sel = 0
   of AC_DO_UNDO_MODE:
-    cfg.switches[self.edit_index].send_mode = self.mode_before
+    cfg.on_page_var(self.page, self.edit_index).send_mode = self.mode_before
   of AC_DO_MAKE_STANDARD:
     # One way: a default standard control with the same names. The rules
     # program's part for it is ignored from now on (core0 sees the flag go).
@@ -136,8 +147,10 @@ proc kbd_commit(self: var Ui, cfg: var Config) =
   let buf = self.kbd.buffer
   if self.kbd.hex:
     cfg.palette.set_hue(self.color_detail_index, parse_hex(buf))
+  elif self.kbd.page_name:
+    if self.page_pick < cfg.pages.len: cfg.pages[self.page_pick].name = buf.strip
   elif self.kbd.label:
-    cfg.switches[self.edit_index].label = buf           # empty: the switch's number
+    cfg.on_page_var(self.page, self.edit_index).label = buf           # empty: the switch's number
 
 proc kbd_activate(self: var Ui, cfg: var Config) =
   let keys = self.kbd_keys()
@@ -147,7 +160,7 @@ proc kbd_activate(self: var Ui, cfg: var Config) =
   elif k == "BKSP":
     if self.kbd.buffer.len > 0: self.kbd.buffer.set_len(self.kbd.buffer.len - 1)
   else:
-    let maxlen = if self.kbd.hex: 6 else: self.label_chars
+    let maxlen = if self.kbd.hex: 6 elif self.kbd.page_name: PAGE_NAME_CHARS else: self.label_chars
     if self.kbd.buffer.len < maxlen: self.kbd.buffer.add k
 
 proc open_color_pick(self: var Ui, cfg: Config, for_act: ItemAct, cur: int) =
@@ -159,7 +172,7 @@ proc open_color_pick(self: var Ui, cfg: Config, for_act: ItemAct, cur: int) =
 proc msg_on_seq(cfg: var Config, self: Ui): var seq[MidiMsg] =
   ## The on-message seq the editor is targeting (lvalue into cfg).
   if self.msg_target == MT_BOOT: return cfg.system.boot_message
-  return cfg.switches[self.edit_index].on_messages
+  return cfg.on_page_var(self.page, self.edit_index).on_messages
 
 proc cu_derive_off(self: Ui, cfg: var Config) =
   ## Re-derive a switch's off-message from its on-message type (SPEC §4a).
@@ -168,14 +181,14 @@ proc cu_derive_off(self: Ui, cfg: var Config) =
   ## `do_on` and `do_off`) keep the rest.
   if self.msg_target != MT_SWITCH: return
   let ei = self.edit_index
-  if cfg.switches[ei].on_messages.len == 0: return
-  let m = cfg.switches[ei].on_messages[0]
+  if cfg.on_page_var(self.page, ei).on_messages.len == 0: return
+  let m = cfg.on_page_var(self.page, ei).on_messages[0]
   let derived =
     case m.kind
     of MIDI_CC: @[cc(m.channel, m.data1, 0)]
     of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
     of MIDI_PROGRAM_CHANGE: @[]
-  template off: untyped = cfg.switches[ei].off_messages
+  template off: untyped = cfg.on_page_var(self.page, ei).off_messages
   if off.len <= 1: off = derived
   elif derived.len > 0: off[0] = derived[0]
   else: off.delete 0
@@ -183,7 +196,7 @@ proc cu_derive_off(self: Ui, cfg: var Config) =
 proc cu_clear(self: Ui, cfg: var Config) =
   ## Remove the targeted message (Type = Disabled), and so the switch's others.
   cfg.msg_on_seq(self) = @[]
-  if self.msg_target == MT_SWITCH: cfg.switches[self.edit_index].off_messages = @[]
+  if self.msg_target == MT_SWITCH: cfg.on_page_var(self.page, self.edit_index).off_messages = @[]
 
 proc cu_ensure(self: Ui, cfg: var Config) =
   ## Guarantee one on-message to edit. A switch seeds from its CC; the boot
@@ -191,8 +204,8 @@ proc cu_ensure(self: Ui, cfg: var Config) =
   if cfg.msg_on_seq(self).len == 0:
     let seed =
       case self.msg_target
-      of MT_SWITCH: cc(cfg.switches[self.edit_index].channel,
-                       cfg.switches[self.edit_index].cc, 127)
+      of MT_SWITCH: cc(cfg.on_page_var(self.page, self.edit_index).channel,
+                       cfg.on_page_var(self.page, self.edit_index).cc, 127)
       of MT_BOOT: cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)
     cfg.msg_on_seq(self) = @[seed]
     self.cu_derive_off(cfg)
@@ -209,11 +222,11 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_RIG_UNLIT:
     cfg.system.unlit_level = step_level(cfg.system.unlit_level, dir, lo = 0)
   of AC_SW_LIT:
-    template s: untyped = cfg.switches[self.edit_index]
+    template s: untyped = cfg.on_page_var(self.page, self.edit_index)
     s.lit_level = step_level(s.lit_level, dir)
   of AC_SW_UNLIT:
     # The rig's, then off, then its own brightness.
-    template s: untyped = cfg.switches[self.edit_index]
+    template s: untyped = cfg.on_page_var(self.page, self.edit_index)
     s.unlit_level =
       if dir > 0: (if s.unlit_level < 0: 0 else: step_level(s.unlit_level, dir, lo = 0))
       elif s.unlit_level <= 0: -1
@@ -227,11 +240,18 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
   of AC_RIG_ENC_USE:
     let n = ord(high(EncoderUse)) + 1
     cfg.system.encoder_use = EncoderUse((ord(cfg.system.encoder_use) + dir + n) mod n)
-  of AC_SW_MODE: cycle_send(cfg.switches[self.edit_index].send_mode, dir)
+  of AC_SW_MODE: cycle_send(cfg.on_page_var(self.page, self.edit_index).send_mode, dir, cfg.paged_rig)
+  of AC_SW_GROUP:
+    template s: untyped = cfg.on_page_var(self.page, self.edit_index)
+    s.group = (s.group + (if dir < 0: -1 else: 1) + MAX_SWITCH_GROUPS + 1) mod (MAX_SWITCH_GROUPS + 1)
+  of AC_SW_TO_PAGE:
+    let n = cfg.page_count
+    template s: untyped = cfg.on_page_var(self.page, self.edit_index)
+    s.to_page = (s.to_page + (if dir < 0: -1 else: 1) + n) mod n
   of AC_SW_CHANNEL:
     # CC Channel cycle: 1..16, disabled. Wraps; leaving disabled goes back to
     # the channel the switch had. A pad's: 1..16 (it always sends its note).
-    let sw = addr cfg.switches[self.edit_index]
+    let sw = addr cfg.on_page_var(self.page, self.edit_index)
     if sw.send_mode == SEND_PAD:
       sw.channel = (int(sw.channel) - 1 + dir + 16) mod 16 + 1
     elif not sw.cc_enabled:
@@ -241,10 +261,10 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
       if nxt == 16: sw.cc_enabled = false
       else: sw.channel = nxt + 1
     if sw.cc_enabled: self.last_channel = sw.channel
-  of AC_SW_CC: clampcc(cfg.switches[self.edit_index].cc)
-  of AC_SW_ON_VALUE: clampcc(cfg.switches[self.edit_index].on_value)
-  of AC_SW_OFF_VALUE: clampcc(cfg.switches[self.edit_index].off_value)
-  of AC_SW_FEEDBACK: cycle_fb_led(cfg.switches[self.edit_index].feedback_mode, dir)
+  of AC_SW_CC: clampcc(cfg.on_page_var(self.page, self.edit_index).cc)
+  of AC_SW_ON_VALUE: clampcc(cfg.on_page_var(self.page, self.edit_index).on_value)
+  of AC_SW_OFF_VALUE: clampcc(cfg.on_page_var(self.page, self.edit_index).off_value)
+  of AC_SW_FEEDBACK: cycle_fb_led(cfg.on_page_var(self.page, self.edit_index).feedback_mode, dir)
   of AC_EN_MODE:
     cfg.encoder.mode = if cfg.encoder.mode == ENC_ABSOLUTE: ENC_RELATIVE else: ENC_ABSOLUTE
   of AC_EN_CHANNEL: self.bump_channel(cfg.encoder.channel, dir)
@@ -316,6 +336,33 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_NAV_DISPLAY: self.stack.add NavEntry(screen: SC_DISPLAY, sel: 0)
   of AC_NAV_PALETTE: self.stack.add NavEntry(screen: SC_PALETTE, sel: 0)
   of AC_NAV_LEARN: self.stack.add NavEntry(screen: SC_LEARN_GEAR, sel: 0)
+  of AC_NAV_PAGES:
+    self.stack.add NavEntry(screen: SC_PAGES, sel: 0)
+    self.skip_leading_notes(cfg)
+  of AC_PAGE_OPEN:
+    self.page_pick = self.sel
+    self.stack.add NavEntry(screen: SC_PAGE, sel: 0)
+  of AC_PAGE_ADD:
+    let k = cfg.add_page("Page " & $(cfg.pages.len + (if cfg.pages.len == 0: 2 else: 1)))
+    if k >= 0: self.sel = k
+  of AC_PAGE_NAME:
+    self.open_keyboard(false, cfg.page_str(self.page_pick))
+    self.kbd.page_name = true
+  of AC_PAGE_GO:
+    self.go_page_request = self.page_pick       # (ui_core: CMD_GO_PAGE, after the config)
+    self.page = self.page_pick                  # (as core0 will say)
+  of AC_PAGE_UP, AC_PAGE_DOWN:
+    let to = self.page_pick + (if it.act == AC_PAGE_UP: -1 else: 1)
+    cfg.move_page(self.page_pick, to)
+    self.page_pick = to
+    if self.stack.len >= 2: self.stack[^2].sel = to   # (back lands on it)
+    self.sel = max(0, self.item_row(cfg, it.act))
+  of AC_PAGE_DELETE:
+    self.ask_confirm("Delete this page?",
+      "\"" & cfg.page_str(self.page_pick) & "\" and its switches' settings go." &
+      (if cfg.pages.len == 2: " With one page left, the rig has no pages." else: ""), AC_DO_DELETE_PAGE)
+  of AC_SW_SHARED:
+    cfg.set_paged(self.edit_index, self.page, not cfg.switches[self.edit_index].paged)
   of AC_NAV_SYSTEM:
     self.stack.add NavEntry(screen: SC_SYSTEM, sel: 0)
     self.skip_leading_notes(cfg)   # About note sits at the top; land on first real row
@@ -366,7 +413,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       "Everything back to the defaults: the rig (the Clovis Comet) and this pedal's own settings.",
       AC_DO_FACTORY_RESET)
   of AC_SW_LABEL:
-    let cur = cfg.switches[self.edit_index].label
+    let cur = cfg.on_page_var(self.page, self.edit_index).label
     self.open_keyboard(false, if cur.len > self.label_chars: cur[0 ..< self.label_chars] else: cur)
     self.kbd.label = true
   of AC_MAKE_STANDARD:
@@ -382,7 +429,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
        else: " It becomes a plain control you can set up here."),
       AC_DO_MAKE_STANDARD)
   of AC_SW_PAD: self.stack.add NavEntry(screen: SC_PAD,
-      sel: cfg.switches[self.edit_index].pad.linear)
+      sel: cfg.on_page_var(self.page, self.edit_index).pad.linear)
   of AC_SW_CUSTOM:
     self.msg_target = MT_SWITCH
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
@@ -390,9 +437,9 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.msg_target = MT_BOOT
     self.stack.add NavEntry(screen: SC_CUSTOM, sel: 0)
   of AC_SW_COLOR:
-    self.open_color_pick(cfg, it.act, cfg.switches[self.edit_index].color)
+    self.open_color_pick(cfg, it.act, cfg.on_page_var(self.page, self.edit_index).color)
   of AC_SW_UNLIT_COLOR:
-    let s = cfg.switches[self.edit_index]
+    let s = cfg.on_page_var(self.page, self.edit_index)
     self.open_color_pick(cfg, it.act, if s.unlit_color > 0: s.unlit_color else: s.color)
   of AC_CD_HEX:
     self.open_keyboard(true, cfg.palette.hue(self.color_detail_index).to_hex)
@@ -407,9 +454,9 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_LIT, AC_SW_UNLIT,
      AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_RIG_UNLIT, AC_RIG_ENC_USE,
-     AC_RIG_LOG, AC_RIG_STATUS:
+     AC_RIG_LOG, AC_RIG_STATUS, AC_SW_TO_PAGE, AC_SW_GROUP:
     self.editing = true  # enter value-edit
-    if it.act == AC_SW_MODE: self.mode_before = cfg.switches[self.edit_index].send_mode
+    if it.act == AC_SW_MODE: self.mode_before = cfg.on_page_var(self.page, self.edit_index).send_mode
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items
 
 proc finish_edit(self: var Ui, cfg: var Config) =
@@ -418,10 +465,10 @@ proc finish_edit(self: var Ui, cfg: var Config) =
   self.editing = false
   if self.edit_kind != EK_SWITCH or self.screen != SC_EDIT: return
   let i = self.edit_index
-  let m = cfg.switches[i].send_mode
+  let m = cfg.on_page(self.page, i).send_mode
   let its = self.items(cfg)
   if m == SEND_PAD and self.mode_before != SEND_PAD and self.sel < its.len and its[self.sel].act == AC_SW_MODE:
-    cfg.switches[i].channel = PAD_CHANNEL      # a pad starts on the MPK's pads' channel (PADS.md)
+    cfg.on_page_var(self.page, i).channel = PAD_CHANNEL      # a pad starts on the MPK's pads' channel (PADS.md)
   if m in {SEND_DISABLED, SEND_PAD} and m != self.mode_before and
      ((self.bridged shr i) and 1) != 0:
     let by = link_names(cfg, self.links[i])
@@ -477,14 +524,14 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_COLOR_PICK:
     let picked = self.sel + 1
     case self.color_pick_for
-    of AC_SW_COLOR: cfg.switches[self.edit_index].color = picked
+    of AC_SW_COLOR: cfg.on_page_var(self.page, self.edit_index).color = picked
     of AC_SW_UNLIT_COLOR:     # its own colour: unlit follows it
-      template s: untyped = cfg.switches[self.edit_index]
+      template s: untyped = cfg.on_page_var(self.page, self.edit_index)
       s.unlit_color = (if picked == s.color: 0 else: picked)
     else: discard
     self.pop()
   of SC_PAD:
-    cfg.switches[self.edit_index].pad = PadAddr.from_linear(self.sel)
+    cfg.on_page_var(self.page, self.edit_index).pad = PadAddr.from_linear(self.sel)
     self.pop()
   of SC_CONTROL_LIST:
     if self.sel < controls_count(cfg):

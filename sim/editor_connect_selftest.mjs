@@ -275,7 +275,7 @@ async function scenario(engine, base) {
     const run = async (js, ms) => { await ev(`${js}; 1`); await sleep(ms); };
     await run(`${P}.encoderDown()`, 1700); await run(`${P}.encoderUp()`, 400);
     // Setup, open Rig, turn to its Switches and toggle it (a rig setting).
-    for (const [act, ms] of [['push', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['push', 0]]) {
+    for (const [act, ms] of [['push', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['turn', 0], ['push', 0]]) {
       if (act === 'push') { await run(`${P}.encoderDown()`, 100); await run(`${P}.encoderUp()`, 300); }
       else await run(`${P}.encoderTurn(1, 1)`, 300);
     }

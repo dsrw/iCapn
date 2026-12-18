@@ -54,10 +54,10 @@ async function scenario(engine) {
   run(3000);
   check('boots', !core.faulted, core.faulted || '');
   core.takeMidi();
-  // Setup (hold the push), Rig (its first row), then MIDI Teach (Rig's second).
+  // Setup (hold the push), Rig (its first row), then MIDI Teach (Rig's third).
   core.encoderDown(); run(1500); core.encoderUp(); run(300);
   click();                                     // Rig
-  turn(1);                                     // MIDI Teach
+  turn(2);                                     // MIDI Teach (past Pages)
   const rig = screen();
   click();
   check('Setup > Rig > MIDI Teach: the gear', screen() !== rig);

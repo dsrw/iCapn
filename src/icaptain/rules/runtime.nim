@@ -834,6 +834,19 @@ proc page_count*(self: Runtime): int = self.prog.page_count
 proc page_name*(self: Runtime, i: int): string =
   if i < 0 or i >= self.prog.page_count: "" else: self.prog.str(self.prog.page_name(i))
 
+proc page_of*(self: Runtime, id: string): int =
+  ## The program's page with this id (its page memory's option), -1: none.
+  let s = self.prog.page_state
+  if s < 0: return -1
+  for k in 0 ..< self.prog.page_count:
+    if self.prog.str(self.prog.state_names(s) + k) == id: return k
+  -1
+
+proc page_id*(self: Runtime, k: int): string =
+  ## The id of the program's page k ("" if none).
+  let s = self.prog.page_state
+  if s < 0 or k notin 0 ..< self.prog.page_count: "" else: self.prog.str(self.prog.state_names(s) + k)
+
 proc step_page*(self: var Runtime, dir: int): bool =
   ## The next (dir > 0) or previous page, stopping at the ends (the encoder's
   ## "page" use), and what going to it does. True if the page changed.
@@ -847,15 +860,17 @@ proc step_page*(self: var Runtime, dir: int): bool =
   self.nested(self.prog.chosen_code(s, v))     # what going to the page does
   true
 
-proc set_page*(self: var Runtime, k: int): bool =
+proc set_page*(self: var Runtime, k: int, quiet = false): bool =
   ## Straight to page `k` (0-based): the editor's page tabs (SysEx PAGE),
-  ## and what going to it does (nothing when it's already there). False if
-  ## there's no such page; true if it's there (moved or already on it).
+  ## and what going to it does (nothing when it's already there, or `quiet`:
+  ## the pedal starting there). False if there's no such page; true if it's
+  ## there (moved or already on it).
   let s = self.prog.page_state
   if s < 0 or k < 0 or k >= self.prog.page_count: return false
   if int(self.values[s]) != k:
     self.values[s] = int32(k)
     self.dirty = true
+    if quiet: return true
     self.chained = 0
     self.scratch.set_len(0)
     self.nested(self.prog.chosen_code(s, k))   # what going to the page does
