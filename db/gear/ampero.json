@@ -1,0 +1,435 @@
+{
+  "icapn_gear": 1,
+  "id": "ampero",
+  "title": "Hotone Ampero",
+  "maker": "Hotone",
+  "model": "Ampero MP-100 (and Silver, Pink, 2020 Limited editions)",
+  "kind": "modeller",
+  "covers": "firmware V5.2 (V5.2A for Pink and 2020 Limited); the list is the same in V4.1 but for CTRL 1-4",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Hotone Ampero user's manual for firmware V5.2 / V5.2A, \"MIDI Control Information List\" (p. 46) and \"MIDI Channel\"",
+      "url": "https://res.hotoneaudio.com/prod/support/Ampero%2C%20Pink%2C%202020Limited_Online%C2%A0Manual_EN_Firmware%20V5.2.1773038718495.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "from hotone.com/support"
+    },
+    {
+      "id": "v41",
+      "ref": "Hotone Ampero user's manual for firmware V4.1 (all versions), \"MIDI Control Information List\" (p. 44)",
+      "url": "https://res.hotoneaudio.com/prod/support/Ampero%20Online%20Manual%20for%20All%20Versions%20EN_Firmware%20V4.1.1691575334424.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "read from Thomann's copy (images.static-thomann.de/.../454964_en.pdf); the same list as V5.2 but CC 72 CTRL footswitch where V5.2 has CC 85-88 CTRL 1-4"
+    },
+    {
+      "id": "old",
+      "ref": "an older Ampero manual (firmware 3.x era), a retailer's copy: the v0.1 record's source",
+      "url": "https://www.musicalstore2005.com/strumenti_accessori/hotone-ampero.pdf",
+      "kind": "mirror",
+      "confidence": "medium",
+      "note": "has CC 0 0 user / 1 factory, CC 22/23 bank forward/back and CC 24/25 patch forward/back: the reverse of V4.1 and V5.2, and no CC 26/27"
+    }
+  ],
+  "source": "manual",
+  "notes": "Patches by bank select CC 0 (1 user, 0 factory; the Patches list) then program change 0-98 (Patch 1 is 0; patches come in banks of 3, 33 user and 33 factory): Patches 1-6 listed. An older manual has CC 0 the other way round (0 user, 1 factory), and bank and patch back and forward swapped (CC 22/23, 24/25): V4.1 and V5.2 agree on what's here. Modules, tuner, drums, looper, EXP 1 and the lock switch with 0-63 and 64-127 (127 on, 0 off sent; half speed and reverse are on at 0-63). The quick access knobs are 14-bit (MSB CC 16/18/20, LSB CC 17/19/21): only the MSB is sent here, so steps are coarse; what each one moves is set per patch on the Ampero. CTRL 1-4 (CC 85-88, new since V4.1's CC 72 CTRL footswitch) are listed as 0-127 with no meaning for the value (127 sent). Left out: tempo by CC 73 (0: 40-127 BPM, 1: 128-250 BPM) with CC 74, two messages for one value. MIDI channel: Omni by default (1 here; settable 1-16 in GLOBAL). It has a 5-pin MIDI input only (no MIDI out, and the manual says nothing of MIDI over USB): it sends nothing back.",
+  "gear": {
+    "name": "Ampero",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Patch",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Patch 1",
+            "value": 0
+          },
+          {
+            "id": "p2",
+            "name": "Patch 2",
+            "value": 1
+          },
+          {
+            "id": "p3",
+            "name": "Patch 3",
+            "value": 2
+          },
+          {
+            "id": "p4",
+            "name": "Patch 4",
+            "value": 3
+          },
+          {
+            "id": "p5",
+            "name": "Patch 5",
+            "value": 4
+          },
+          {
+            "id": "p6",
+            "name": "Patch 6",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "Patches",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "user",
+            "name": "User",
+            "value": 1
+          },
+          {
+            "id": "factory",
+            "name": "Factory",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "placement",
+        "name": "Looper placement",
+        "send": {
+          "cc": 71
+        },
+        "options": [
+          {
+            "id": "rear",
+            "name": "Rear",
+            "value": 0
+          },
+          {
+            "id": "front",
+            "name": "Front",
+            "value": 127
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "fx1",
+        "name": "FX1",
+        "cc": 48,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx2",
+        "name": "FX2",
+        "cc": 49,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "amp",
+        "name": "AMP",
+        "cc": 50,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "nr",
+        "name": "NR",
+        "cc": 51,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "cab",
+        "name": "CAB",
+        "cc": 52,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "eq",
+        "name": "EQ",
+        "cc": 53,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx3",
+        "name": "FX3",
+        "cc": 54,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dly",
+        "name": "DLY",
+        "cc": 55,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "rvb",
+        "name": "RVB",
+        "cc": 56,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 57,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drums",
+        "name": "Drum menu",
+        "cc": 58,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drum_play",
+        "name": "Drum play",
+        "cc": 59,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "looper",
+        "name": "Looper",
+        "cc": 62,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop_play",
+        "name": "Looper play",
+        "cc": 64,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "half_speed",
+        "name": "Looper half speed",
+        "cc": 65,
+        "on": 0,
+        "off": 127
+      },
+      {
+        "id": "reverse",
+        "name": "Looper reverse",
+        "cc": 66,
+        "on": 0,
+        "off": 127
+      },
+      {
+        "id": "exp1_on",
+        "name": "EXP 1 on",
+        "cc": 13,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "unlock",
+        "name": "Unlocked",
+        "cc": 76,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "volume",
+        "name": "Patch volume",
+        "cc": 7,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "exp1",
+        "name": "EXP 1",
+        "cc": 11
+      },
+      {
+        "id": "qa1",
+        "name": "Quick knob 1",
+        "cc": 16
+      },
+      {
+        "id": "qa2",
+        "name": "Quick knob 2",
+        "cc": 18
+      },
+      {
+        "id": "qa3",
+        "name": "Quick knob 3",
+        "cc": 20
+      },
+      {
+        "id": "rhythm",
+        "name": "Drum rhythm",
+        "cc": 60,
+        "min": 0,
+        "max": 99
+      },
+      {
+        "id": "drum_volume",
+        "name": "Drum volume",
+        "cc": 61,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "rec_volume",
+        "name": "Looper record volume",
+        "cc": 69,
+        "min": 0,
+        "max": 99
+      },
+      {
+        "id": "play_volume",
+        "name": "Looper playback volume",
+        "cc": 70,
+        "min": 0,
+        "max": 99
+      }
+    ],
+    "actions": [
+      {
+        "id": "prev_bank",
+        "name": "Bank back",
+        "send": [
+          {
+            "cc": 22,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_bank",
+        "name": "Bank forward",
+        "send": [
+          {
+            "cc": 23,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_preset",
+        "name": "Patch back",
+        "send": [
+          {
+            "cc": 24,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Patch forward",
+        "send": [
+          {
+            "cc": 25,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_bank_wait",
+        "name": "Bank back (wait)",
+        "send": [
+          {
+            "cc": 26,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_bank_wait",
+        "name": "Bank forward (wait)",
+        "send": [
+          {
+            "cc": 27,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "name": "Looper record",
+        "send": [
+          {
+            "cc": 63,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "delete_loop",
+        "name": "Delete loop",
+        "send": [
+          {
+            "cc": 68,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 75,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl1",
+        "name": "CTRL 1",
+        "send": [
+          {
+            "cc": 85,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl2",
+        "name": "CTRL 2",
+        "send": [
+          {
+            "cc": 86,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl3",
+        "name": "CTRL 3",
+        "send": [
+          {
+            "cc": 87,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl4",
+        "name": "CTRL 4",
+        "send": [
+          {
+            "cc": 88,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

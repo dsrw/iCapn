@@ -4,7 +4,7 @@
 owner for what only a person can get). **Goal:** one record per device
 (`SCHEMA.md`), every fact with its source and a confidence, every dead end written
 down. Restarted 2026-12-18 (the v0.1 crawl of 2026-12-09 mapped one device, the
-Ampero, in an older shape: `devices/hotone-ampero.json`, to convert).
+Ampero, in an older shape, since converted: `gear/ampero.json`).
 
 ## 0. The rule (the owner's, 2026-12-18)
 
@@ -84,7 +84,10 @@ Within a tier: most common first.
 
 **Known dead ends** (don't re-derive): the Donner Pocket X has no published MIDI on
 stock firmware. manuals.plus blocks robots: Sonicake's own download pages
-(sonicake.com/pages/download) have the same manuals, as text.
+(sonicake.com/pages/download) have the same manuals, as text. Hotone's manuals and MIDI
+lists (Ampero, Ampero II, II Stomp, II Stage) are on hotone.com/support (its page lists
+res.hotoneaudio.com PDFs: slow, but public); Valeton's on valeton.net/user-manual (a WP
+File Download plugin: its admin-ajax `files.display` lists each folder's PDFs).
 
 ## 5. Output
 
@@ -104,8 +107,6 @@ is meanwhile.
 
 | device | resource | why | wanted |
 |---|---|---|---|
-| Hotone Ampero | hotoneaudio.com official manual | not fetched (a mirror was used) | the CC chart verbatim, and its firmware |
-| Hotone Ampero II Stage | allaccess.co.jp MIDI list | now a distribution-ended notice (Jan 2026) | the II series' CC map |
 
 ## 7. Done, for a record
 
