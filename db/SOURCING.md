@@ -84,7 +84,8 @@ Within a tier: most common first.
 
 **Known dead ends** (don't re-derive): the Donner Pocket X has no published MIDI on
 stock firmware. The Valeton GP-100 has no MIDI (no MIDI jack; its V2.0 manual's USB is
-audio and the editor; Thomann lists no MIDI interface). manuals.plus blocks robots: Sonicake's own download pages
+audio and the editor; Thomann lists no MIDI interface). NUX's manuals are drawn as outlines (no text): read
+them from page images (`pdftoppm -r 70`); the Trident's documents only program change. manuals.plus blocks robots: Sonicake's own download pages
 (sonicake.com/pages/download) have the same manuals, as text. Hotone's manuals and MIDI
 lists (Ampero, Ampero II, II Stomp, II Stage) are on hotone.com/support (its page lists
 res.hotoneaudio.com PDFs: slow, but public); Valeton's on valeton.net/user-manual (a WP
@@ -108,6 +109,7 @@ is meanwhile.
 
 | device | resource | why | wanted |
 |---|---|---|---|
+| NUX MG-30, MG-400 | the MG-30 manual's manuals.plus copy: https://manuals.plus/nux/mg-30-versatile-modeler-multi-effect-pedal-manual.pdf | blocks robots | any fixed CC list: NUX's own manuals (MG-30 V2, MG-400; nuxaudio.com/product/mg30/, /mg400/) have none, and its MIDI CCs are set in QuickTone (CTRL settings); a QuickTone screenshot of the defaults would do |
 
 ## 7. Done, for a record
 

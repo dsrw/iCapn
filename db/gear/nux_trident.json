@@ -1,0 +1,87 @@
+{
+  "icapn_gear": 1,
+  "id": "nux_trident",
+  "title": "NUX Trident",
+  "maker": "NUX",
+  "model": "Trident (NME-5)",
+  "kind": "modeller",
+  "covers": "its English user manual (firmware V1 and later); PC IN on (Global Setting > MIDI)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "NUX Trident user manual (English), \"Rear Panel: 1/8\" MIDI IN / OUT Jack\" and \"Global Setting > 6. MIDI\" (channel, PC IN, PC OUT), presets 01-A to 32-C",
+      "url": "https://nux.cherubtechnology.com/download/Manual/Effects/Integrated_Effects/Trident(NME-5)/NUX_Trident_UserManual_English.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "the PDF's text is drawn as outlines: read from the page images"
+    },
+    {
+      "id": "order",
+      "ref": "program change 0 is 01-A, counting A-C then the next bank: the usual order, not stated in the manual",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "manual",
+  "notes": "Presets by program change, on with PC IN (Global Setting > MIDI; the screen shows it off, and channel 01). The manual names 96 presets, banks 01-32 of A, B and C, but doesn't say which program change recalls which: 01-A as 0, in order, is inferred (low); 01-A to 03-C listed. It documents no CCs (block switching, the looper and tap have no MIDI map), so there's nothing else to map. PC OUT sends a program change when a preset is chosen on it (off by default). MIDI is on 1/8\" TRS jacks (adaptors in the box).",
+  "gear": {
+    "name": "Trident",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "source": "order",
+        "options": [
+          {
+            "id": "01a",
+            "name": "01-A",
+            "value": 0
+          },
+          {
+            "id": "01b",
+            "name": "01-B",
+            "value": 1
+          },
+          {
+            "id": "01c",
+            "name": "01-C",
+            "value": 2
+          },
+          {
+            "id": "02a",
+            "name": "02-A",
+            "value": 3
+          },
+          {
+            "id": "02b",
+            "name": "02-B",
+            "value": 4
+          },
+          {
+            "id": "02c",
+            "name": "02-C",
+            "value": 5
+          },
+          {
+            "id": "03a",
+            "name": "03-A",
+            "value": 6
+          },
+          {
+            "id": "03b",
+            "name": "03-B",
+            "value": 7
+          },
+          {
+            "id": "03c",
+            "name": "03-C",
+            "value": 8
+          }
+        ]
+      }
+    ]
+  }
+}
