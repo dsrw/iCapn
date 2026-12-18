@@ -1301,7 +1301,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   if self.store.size > 0: self.sysex.max_len[TARGET_SAVED_RIG] = STORED_MAX
   when HAS_DFU:
     if self.hal.can_update:
-      self.sysex.max_len[TARGET_FIRMWARE] = int(SLOTS_END)
+      self.sysex.max_len[TARGET_FIRMWARE] = (when defined(esp32): int(SLOT_LEN) else: int(SLOTS_END))
       self.fw_trial = on_trial(self.hal.running_slot)
       when not defined(esp32): self.boot_version = boot_version()
       self.fw_boot_ms = self.hal.ticks_ms
