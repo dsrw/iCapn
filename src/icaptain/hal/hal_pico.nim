@@ -451,7 +451,8 @@ var flash_binary_start {.importc: "__flash_binary_start".}: uint8
   ## start of flash for an image without the bootloader.
 
 proc running_slot*(self: Hal): uint8 =
-  if cast[uint32](addr flash_binary_start) >= 0x10000000'u32 + SLOT_B_OFFSET: 1 else: 0
+  ## A is at 0x010000 always; B wherever the slot record has it (`dfu/meta`).
+  if cast[uint32](addr flash_binary_start) > 0x10000000'u32 + SLOT_A_OFFSET: 1 else: 0
 
 proc can_update*(self: Hal): bool =
   ## Running from a slot, behind the bootloader: a new firmware can go in the other.

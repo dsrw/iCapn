@@ -87,7 +87,9 @@ suite "dfu meta (record log)":
     flash_sim_reset()
 
   proc sample(seq_no: uint32): MetaRecord =
-    MetaRecord(seq: seq_no, active_slot: 1'u8, flags: FLAG_TRIAL,
+    MetaRecord(seq: seq_no, active_slot: 1'u8, flags: FLAG_TRIAL, format: FORMAT,
+               places: [SlotPlace(at: 0x10000, size: 0xB0000), SlotPlace(at: 0xC0000, size: 0xB0000)],
+               floor: 0x170000,
                slot_a_valid: 1'u8, slot_b_valid: 1'u8,
                slot_a_len: 1234'u32, slot_a_crc: 0xDEADBEEF'u32,
                slot_b_len: 5678'u32, slot_b_crc: 0x0BADF00D'u32, trial_boots: 2'u8)
@@ -204,12 +206,17 @@ proc flash_slot(slot: uint8, img: seq[uint8]) =
   region_erase(slot_offset(slot), SLOT_LEN)
   region_program(slot_offset(slot), padded)
 
-proc flashed_by_hand(a, b: seq[uint8]) =
-  ## As tools/mkimage.py's image: both slots, A active, both valid.
+proc plan(slot: uint8, watchdog = false, wrote = false): BootPlan =
+  BootPlan(slot: slot, at: slot_offset(slot), watchdog: watchdog, wrote: wrote)
+
+proc flashed_by_hand(a, b: seq[uint8], format = 1'u8) =
+  ## Both slots, A active, both valid: as the image before protocol 15 had it
+  ## (a record of the first format), or (`format` 2) with the record's places.
   flash_sim_reset()
   flash_slot(0, a)
   flash_slot(1, b)
-  meta_append(MetaRecord(seq: 1'u32, active_slot: 0'u8,
+  meta_append(MetaRecord(seq: 1'u32, active_slot: 0'u8, format: format,
+                         places: v1_places(), floor: RIGS_OFFSET,
                          slot_a_valid: 1'u8, slot_a_len: uint32(a.len), slot_a_crc: crc32(a),
                          slot_b_valid: 1'u8, slot_b_len: uint32(b.len), slot_b_crc: crc32(b)))
 
@@ -277,7 +284,7 @@ suite "dfu receive: into the slot not running, as it comes":
     check s.rx_finish() == RX_FAILED and s.err == RE_CRC
     let m = meta_scan().get
     check m.active_slot == 0 and not m.is_trial
-    check boot_plan() == BootPlan(slot: 0)
+    check boot_plan() == plan(0)
 
   test "a bad write: what's in flash is checked too":
     flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
@@ -313,51 +320,51 @@ suite "dfu receive: into the slot not running, as it comes":
 suite "dfu bootloader: which slot, and the trial":
   test "flashed by hand: A, no watchdog, nothing written":
     flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
-    check boot_plan() == BootPlan(slot: 0)
+    check boot_plan() == plan(0)
 
   test "no record at all: A if it looks like an image, else B, else BOOTSEL":
     flash_sim_reset()
     check boot_plan() == BootPlan(bootsel: true)
     flash_slot(1, image_for(1, 1000))
-    check boot_plan() == BootPlan(slot: 1)
+    check boot_plan() == plan(1)
     flash_slot(0, image_for(0, 1000))
-    check boot_plan() == BootPlan(slot: 0)
+    check boot_plan() == plan(0)
 
   test "a new firmware: started under the watchdog, each boot counted; confirmed, normal again":
     flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
     check update(0, image_for(1, IMG_LEN, salt = 4)) == RX_DONE
-    check boot_plan() == BootPlan(slot: 1, watchdog: true, wrote: true)
+    check boot_plan() == plan(1, watchdog = true, wrote = true)
     check meta_scan().get.trial_boots == 1
     check on_trial(1) and not on_trial(0)
     check confirm(1)
     check not on_trial(1) and not confirm(1)
     let m = meta_scan().get
     check m.active_slot == 1 and not m.is_trial and m.trial_boots == 0
-    check boot_plan() == BootPlan(slot: 1)
+    check boot_plan() == plan(1)
 
   test "never confirmed: after the trial's boots it goes back, and the new one isn't a fallback":
     flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
     check update(0, image_for(1, IMG_LEN, salt = 6)) == RX_DONE
     for i in 1 .. int(TRIAL_LIMIT):
-      check boot_plan() == BootPlan(slot: 1, watchdog: true, wrote: true)   # hangs: the watchdog restarts it
-    check boot_plan() == BootPlan(slot: 0, wrote: true)
+      check boot_plan() == plan(1, watchdog = true, wrote = true)   # hangs: the watchdog restarts it
+    check boot_plan() == plan(0, wrote = true)
     let m = meta_scan().get
     check m.active_slot == 0 and not m.is_trial and not m.slot_valid(1)
-    check boot_plan() == BootPlan(slot: 0)
+    check boot_plan() == plan(0)
     check update(0, image_for(1, IMG_LEN, salt = 7)) == RX_DONE        # and it can be updated again
 
   test "a trial image gone bad in flash: back at once":
     flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
     check update(0, image_for(1, IMG_LEN, salt = 8)) == RX_DONE
     flash_sim_seed(SLOT_B_OFFSET + 30_000, [0x00'u8])
-    check boot_plan() == BootPlan(slot: 0, wrote: true)
+    check boot_plan() == plan(0, wrote = true)
     check meta_scan().get.active_slot == 0
 
   test "the active slot's vectors bad and the other good: back to it":
     flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
     var m = meta_next(meta_scan()); m.active_slot = 1; meta_append(m)
     flash_sim_seed(SLOT_B_OFFSET, [0x00'u8, 0, 0, 0])          # B's stack pointer gone
-    check boot_plan() == BootPlan(slot: 0, wrote: true)
+    check boot_plan() == plan(0, wrote = true)
 
   test "the record sector filling up as the boots are counted":
     flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
@@ -365,7 +372,7 @@ suite "dfu bootloader: which slot, and the trial":
       check update(uint8((round + 1) mod 2), image_for(uint8(round mod 2), IMG_LEN, salt = round)) == RX_DONE
       discard boot_plan()
       check confirm(uint8(round mod 2))
-    check meta_scan().get.active_slot == 0 and boot_plan() == BootPlan(slot: 0)
+    check meta_scan().get.active_slot == 0 and boot_plan() == plan(0)
 
 suite "dfu over SysEx (io_core, host HAL)":
   # The pedal's side, as SYSEX.md has it: target 4 into the slot not running,
@@ -405,7 +412,7 @@ suite "dfu over SysEx (io_core, host HAL)":
     check app.hal.rebooted                                   # after COMMIT's ACK
     check flash_sim_peek(SLOT_B_OFFSET, img.len) == img
     # The restart: the bootloader, then this firmware from B.
-    check boot_plan() == BootPlan(slot: 1, watchdog: true, wrote: true)
+    check boot_plan() == plan(1, watchdog = true, wrote = true)
     sim_slot = 1
     var after = booted(STD10, default_config())
     discard after.tick()
@@ -414,7 +421,7 @@ suite "dfu over SysEx (io_core, host HAL)":
     check i.trial and i.slot == 1                            # the first INFO says so...
     check after.hal.watchdog_stopped and not meta_scan().get.is_trial   # ...and it's confirmed
     check not after.hello().trial
-    check boot_plan() == BootPlan(slot: 1)
+    check boot_plan() == plan(1)
 
   test "nobody asks: it confirms itself after 30 s of running":
     check update(0, image_for(1, IMG_LEN, salt = 12)) == RX_DONE
@@ -440,7 +447,7 @@ suite "dfu over SysEx (io_core, host HAL)":
     check not app.hal.rebooted
     let m = meta_scan().get
     check m.active_slot == 0 and not m.is_trial and not m.slot_valid(1)
-    check boot_plan() == BootPlan(slot: 0)
+    check boot_plan() == plan(0)
 
   test "an image for the other slot: NAK at the first DATA":
     var app = booted(STD10, default_config())

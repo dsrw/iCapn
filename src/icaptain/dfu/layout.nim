@@ -1,12 +1,12 @@
 ## The flash map (SYSEX-DFU.md, "The flash map"). Offsets from the start of
-## flash (XIP 0x10000000), all inside the first 2 MB: the build declares a 2 MB
-## part (`PICO_BOARD=pico`), a pedal's chip may be no bigger, and a write past
-## what the chip really has would wrap round onto the bootloader.
+## flash (XIP 0x10000000), all inside the first 2 MB: a pedal's chip may be no
+## bigger, and a write past what the chip really has would wrap round onto the
+## bootloader.
 ##
 ##   0x000000  boot2 + the bootloader (64 KB, never updated over SysEx)
-##   0x010000  slot A (640 KB)
-##   0x0B0000  slot B (640 KB)
-##   0x150000  saved rigs (648 KB of 4 KB sectors: `rig_store.nim`)
+##   0x010000  slot A (SLOT_LEN: this build's, 640 KB)
+##   0x0B0000  slot B (at A + SLOT_LEN, for this build)
+##   0x150000  saved rigs, from the slot record's floor (`rig_store.nim`)
 ##   0x1F2000  the kept state (16 KB: two halves of a log, `live_store.nim`)
 ##   0x1F6000  the slot record (4 KB: a log of 256 B records)
 ##   0x1F7000  the simulator's mark
@@ -19,25 +19,44 @@
 ## rig store fills from the top down, so its free space gathers just above
 ## slot B.
 ##
-## Each slot holds the app linked to run from there (build_pico.sh links it
-## twice), so a slot is never moved, only written. This is the flash's second
-## layout (`FLASH_LAYOUT`): the first had 960 KB slots (B at 0x100000) and the
-## slot record at 0x1F0000, and no saved rigs. A firmware for one can't go
-## into a pedal laid out the other way over SysEx (it would land in the wrong
-## place): it's target 6 now, not 4, and INFO says the layout (SYSEX.md); a
-## pedal on the first one is updated by hand, once.
+## Where the slots are is the slot record's to say (`meta.nim`, record format
+## 2: each slot's start and size, and the floor below which the saved rigs
+## don't go): the bootloader boots from there, so a firmware that needs
+## bigger slots moves them with an ordinary update (SYSEX-DFU.md, "Growing
+## the slots"). Each image is linked to run from its slot (build_pico.sh links
+## the app twice: A at 0x010000, B at 0x010000 + SLOT_LEN), so a slot is never
+## moved, only written somewhere else. A record of the first format (protocol
+## 14 and before, the bootloader before) has the slots at the fixed places
+## below (`V1_*`), which is also where the bootloader looks last of all.
+##
+## The flash's first layout (protocol 10 and before) had 960 KB slots (B at
+## 0x100000) and the slot record at 0x1F0000; its firmware is target 4, never
+## taken here.
+
+const
+  ICAP_SLOT_KB {.intdefine: "icap_slot_kb".} = 640
+    ## THE build setting: a slot's size, in KB, for this build (a multiple of
+    ## 4). The firmware's slots are where this says: A at 0x010000, B right
+    ## after; a bigger one moves them on the next update (SYSEX-DFU.md).
+    ## build_pico.sh reads it from here (ICAP_SLOT_KB=... overrides it).
 
 const
   FLASH_LAYOUT*   = 2'u8           ## this map (INFO's firmware flags, bit 4)
+  BOOT_VERSION*   = 2'u8
+    ## The bootloader's version (its tag, "ICAPBOOT": `meta.boot_version`).
+    ## 1: the one before (fixed slots); 2: the slots where the record says.
   XIP_BASE*       = 0x10000000'u32
   BOOT_REGION_LEN* = 0x010000'u32  ## boot2 + bootloader
-  SLOT_A_OFFSET*  = 0x010000'u32
-  SLOT_B_OFFSET*  = 0x0B0000'u32
-  SLOT_LEN*       = 0x0A0000'u32   ## 640 KB a slot (the app is ~505 KB; the link fails past it)
-  RIGS_OFFSET*    = 0x150000'u32   ## the saved rigs' sectors (`rig_store.nim`)...
+  SLOT_A_OFFSET*  = 0x010000'u32   ## slot A, always
+  SLOT_LEN*       = uint32(ICAP_SLOT_KB) * 1024  ## this build's slots (the link fails past it)
+  SLOT_B_OFFSET*  = SLOT_A_OFFSET + SLOT_LEN     ## this build's slot B
+  V1_SLOT_B_OFFSET* = 0x0B0000'u32 ## where the first record format has slot B...
+  V1_SLOT_LEN*    = 0x0A0000'u32   ## ...and each slot's size (640 KB)
+  RIGS_OFFSET*    = 0x150000'u32   ## the lowest the saved rigs' sectors start (`rig_store.nim`; the record's floor)...
   RIGS_LEN*       = 0x0A2000'u32   ## ...162 of them, up to the kept state
   LIVE_OFFSET*    = 0x1F2000'u32   ## what the pedal keeps of each rig's state (`live_store.nim`)
   LIVE_LEN*       = 0x004000'u32   ## two halves of 8 KB, each two sectors
+  SLOTS_END*      = LIVE_OFFSET    ## a slot ends here at the latest
   META_OFFSET*    = 0x1F6000'u32
   META_LEN*       = 0x001000'u32   ## one 4 KB sector
   SIM_MARK_OFFSET* = 0x1F7000'u32
@@ -52,6 +71,7 @@ const
   RECORDS_PER_META* = META_LEN div RECORD_LEN ## 16
   TRIAL_LIMIT*    = 3'u32          ## boots a new firmware gets to confirm itself before it's reverted
   TRIAL_WATCHDOG_MS* = 8000'u32    ## a trial boot's watchdog (the RP2040's longest is ~8.3 s)
+  UPDATER_MAX*    = 160 * 1024     ## the updater's most (build_pico.sh fails past it): far below any slot
 
   SECTOR_LEN*     = 0x1000'u32     ## 4 KB erase granularity
   PAGE_LEN*       = 0x100'u32      ## 256 B program granularity (== RECORD_LEN)
@@ -64,8 +84,9 @@ const
 
 static:
   # Everything in its place, sector-aligned, in order, inside 2 MB.
-  do_assert SLOT_A_OFFSET == BOOT_REGION_LEN and SLOT_B_OFFSET == SLOT_A_OFFSET + SLOT_LEN
-  do_assert RIGS_OFFSET == SLOT_B_OFFSET + SLOT_LEN
+  do_assert SLOT_A_OFFSET == BOOT_REGION_LEN and SLOT_LEN mod SECTOR_LEN == 0'u32
+  do_assert SLOT_LEN >= uint32(UPDATER_MAX) and SLOT_B_OFFSET + SLOT_LEN <= SLOTS_END
+  do_assert V1_SLOT_B_OFFSET == SLOT_A_OFFSET + V1_SLOT_LEN and RIGS_OFFSET == V1_SLOT_B_OFFSET + V1_SLOT_LEN
   do_assert RIGS_OFFSET + RIGS_LEN == LIVE_OFFSET and LIVE_OFFSET + LIVE_LEN <= META_OFFSET
   do_assert META_OFFSET + META_LEN <= SIM_MARK_OFFSET
   do_assert SIM_MARK_OFFSET + SECTOR_LEN <= RULES_OFFSET
@@ -76,4 +97,5 @@ static:
     do_assert o mod SECTOR_LEN == 0'u32
 
 proc slot_offset*(slot: uint8): uint32 =
+  ## Where this build's layout has the slot (the record says where a pedal's are: `meta.place`).
   if slot == 0'u8: SLOT_A_OFFSET else: SLOT_B_OFFSET

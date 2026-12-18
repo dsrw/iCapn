@@ -8,8 +8,18 @@
 #include "hardware/structs/nvic.h"
 #include "hardware/sync.h"
 
+// The bootloader's tag: "ICAPBOOT" and its version (BOOT_VERSION,
+// src/icaptain/dfu/layout.nim), found by the firmware in the boot region
+// (meta.boot_version): 2 boots the slots where the slot record says. The one
+// before had none (version 1: the slots fixed).
+__attribute__((used, aligned(4)))
+const unsigned char icap_boot_tag[12] = {
+  'I', 'C', 'A', 'P', 'B', 'O', 'O', 'T', 2, 0, 0, 0,
+};
+
 void __attribute__((noreturn)) icap_boot_jump(uint32_t base) {
     const uint32_t *vt = (const uint32_t *)base;
+    (void)*(volatile const unsigned char *)icap_boot_tag;   // (kept by the link: it's read)
     disable_interrupts();
     systick_hw->csr = 0;
     nvic_hw->icer = 0xffffffffu;
