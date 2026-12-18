@@ -66,6 +66,7 @@ type
     CMD_LOAD_RIG      ## play the saved rig in slot `arg` instead of this one
     CMD_DELETE_RIG    ## delete the saved rig in slot `arg`
     CMD_END_EDIT      ## stop editing knobs (the push held while they were)
+    CMD_GO_PAGE       ## go to page `arg` (the menus' Pages, once the config's gone)
 
   CommandReq* = object
     ## core1 -> core0: a command, and what it's about.
@@ -100,6 +101,7 @@ type
     sw_label*: array[MAX_SWITCHES, array[RULES_LABEL_LEN, char]] ## NUL-padded (rules)
     status_text*: array[STATUS_LEN, char] ## what the status says now (NUL-padded)
     status_transient*: bool  ## ...something changing (a knob, a page), not the rig at rest
+    page*: int8              ## the page the pedal's on (`Engine.page`: 0 with no pages)
     edit_on*: bool           ## a switch's knobs are being edited (`knob_edit`)
     edit_role*: array[MAX_SWITCHES, int8] ## `KnobEditView.roles`
     edit_sel*: int8

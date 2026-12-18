@@ -14,6 +14,9 @@ type
     SEND_TOGGLE     ## each press flips on<->off; release ignored
     SEND_PAD        ## emulate a pad (MPK); CC/color suppressed
     SEND_DISABLED   ## sends nothing
+    SEND_NEXT_PAGE  ## goes to the next page (round to the first); sends nothing
+    SEND_PREV_PAGE  ## goes to the previous page (round to the last)
+    SEND_GO_PAGE    ## goes to page `to_page`; lit while the pedal's on it
 
   PushMode* = enum
     ## Encoder push (SPEC §4c). Hold is reserved for setup, so no hold action.
@@ -61,6 +64,8 @@ type
     label*: string                ## what the home screen shows under it, up to the
                                   ## board's `label_chars` ("" = its number)
     advanced*: bool               ## run by the rules program; the rest is unused
+    paged*: bool                  ## a record of its own on each page (`Config.pages`);
+                                  ## false: the same on every page
     send_mode*: SendMode
     channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8
@@ -75,6 +80,7 @@ type
     unlit_color*: int             ## palette index unlit (0 = `color`)
     unlit_level*: int             ## brightness unlit, 0..100 (-1 = the rig's; 0 = dark; CC value 0 shows this)
     pad*: PadAddr                 ## valid when send_mode == SEND_PAD
+    to_page*: int                 ## SEND_GO_PAGE: the page it goes to (0-based)
 
   Encoder* = object
     ## Rotary encoder (SPEC §4b).
@@ -105,6 +111,9 @@ type
     min*, max*: int               ## continuous: what heel and toe send (0, 127 by default;
                                   ## either way round), the knob's range
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
+
+const PAGE_MODES* = {SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE}
+  ## A switch that changes the page (sends nothing).
 
 # --- pad helpers -----------------------------------------------------------
 

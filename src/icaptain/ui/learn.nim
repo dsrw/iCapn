@@ -41,11 +41,14 @@ proc standard_entries(cfg: Config, have: seq[LearnEntry]): seq[LearnEntry] =
       into.add e
       seen.add e
   template offer(what: string, m: MidiMsg) = offer(result, seen, what, m)
-  for i, s in cfg.switches:
-    if s.advanced or s.send_mode in {SEND_DISABLED, SEND_PAD}: continue
-    let name = "Switch " & $(i + 1) & (if s.label.len > 0: " " & s.label else: "")
-    if s.cc_enabled: offer(name, cc(s.channel, s.cc, s.on_value))
-    elif s.on_messages.len > 0: offer(name, s.on_messages[0])
+  for p in 0 ..< cfg.page_count:          # (each page's, with pages)
+    for i, s0 in cfg.switches:
+      if s0.advanced or (p > 0 and not s0.paged): continue
+      let s = cfg.on_page(p, i)
+      if s.send_mode notin {SEND_MOMENTARY, SEND_TOGGLE}: continue
+      let name = "Switch " & $(i + 1) & (if s.label.len > 0: " " & s.label else: "")
+      if s.cc_enabled: offer(name, cc(s.channel, s.cc, s.on_value))
+      elif s.on_messages.len > 0: offer(name, s.on_messages[0])
   let e = cfg.encoder
   if not e.advanced and cfg.system.encoder_use == EU_MIDI:
     let mid = uint8(clamp((e.min + e.max) div 2, 0, 127))

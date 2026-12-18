@@ -21,7 +21,7 @@ type
     EU_BRIGHTNESS  ## screen/LED brightness
     EU_LOG         ## scroll back through the event log (default)
     EU_MIDI        ## send the encoder's MIDI CC
-    EU_PAGE        ## step through the rig's pages (its program's)
+    EU_PAGE        ## step through the rig's pages
 
   StatusShow* = enum
     ## When the home screen shows the status (Rig: "Status").
@@ -68,9 +68,22 @@ type
     rig_version*: uint32       ## the rig's fingerprint (`rig.nim`) when it was last synced
     rig_edited*: bool          ## the pedal's menus changed the rig since
 
+  Page* = object
+    ## One of the rig's pages (`Config.pages`; dsl/SCHEMA-V1.md §5a).
+    id*: string              ## the document's id for it (kept for the editor)
+    name*: string            ## what the pedal shows ("" = its id)
+    switches*: seq[Switch]   ## page 1 on: each paged switch's record, by switch
+                             ## (a shared switch's entry is unused); page 0's are
+                             ## `Config.switches`
+
   Config* = object
     system*: SystemConfig
     switches*: seq[Switch]
+      ## Each footswitch's record: on the first page, and the one a switch
+      ## that's the same on every page has (`paged` false).
+    pages*: seq[Page]
+      ## The rig's pages, in order: none, or two or more (one is left when the
+      ## pedal's menus delete the others: it's no pages, its id kept).
     encoder*: Encoder
     push*: Push
     expression*: seq[Expression]
@@ -83,6 +96,10 @@ type
       ## (UNIFIED-CONFIG.md): stored and handed back, never read here. Shared
       ## by the config's copies (`advanced_src` reads and sets it), on core0
       ## only: core1's copy has a stand-in (`withhold`).
+
+const MAX_PAGES* = 8
+  ## The most pages a rig has: each paged switch has a record a page, and the
+  ## config is copied a few times (the engine, the saved copy, the menus).
 
 proc default_system*(): SystemConfig =
   SystemConfig(
@@ -158,6 +175,159 @@ proc default_config*(switch_count = 10): Config =
   for i in 0 ..< switch_count:
     result.switches.add default_switch(uint8(i + 1))
 
+
+# --- pages ---------------------------------------------------------------------------
+
+proc paged_rig*(c: Config): bool = c.pages.len >= 2
+  ## The rig has pages (two or more).
+
+proc page_count*(c: Config): int = (if c.paged_rig: c.pages.len else: 1)
+
+proc page_name*(c: Config, p: int): string =
+  ## Page p's name as the pedal shows it ("" with no pages).
+  if not c.paged_rig or p notin 0 ..< c.pages.len: ""
+  elif c.pages[p].name.len > 0: c.pages[p].name
+  else: c.pages[p].id
+
+proc paged_at(c: Config, p, i: int): bool {.inline.} =
+  p > 0 and p < c.pages.len and c.pages.len >= 2 and i < c.switches.len and
+    c.switches[i].paged and not c.switches[i].advanced and i < c.pages[p].switches.len
+
+proc on_page*(c: Config, p, i: int): lent Switch =
+  ## Switch i's record on page p: its own there (a paged switch), else the one
+  ## it has on every page.
+  if c.paged_at(p, i): return c.pages[p].switches[i]
+  c.switches[i]
+
+proc on_page_var*(c: var Config, p, i: int): var Switch =
+  ## The same, to change it.
+  if c.paged_at(p, i): return c.pages[p].switches[i]
+  c.switches[i]
+
+iterator records*(c: var Config): var Switch =
+  ## Every switch record: each switch's, then each page's own.
+  for s in c.switches.mitems: yield s
+  for pg in c.pages.mitems:
+    for s in pg.switches.mitems: yield s
+
+proc fit_pages*(c: var Config) =
+  ## Each page past the first has a record for every switch (a new switch's,
+  ## the default).
+  for p in 1 ..< c.pages.len:
+    while c.pages[p].switches.len < c.switches.len:
+      c.pages[p].switches.add default_switch(uint8(c.pages[p].switches.len + 1))
+    if c.pages[p].switches.len > c.switches.len: c.pages[p].switches.set_len(c.switches.len)
+
+proc disabled_switch*(i: int): Switch =
+  ## A switch that does nothing (on a page that doesn't use it).
+  result = default_switch(uint8(i + 1))
+  result.send_mode = SEND_DISABLED
+  result.paged = true
+
+proc unique_page_id*(c: Config): string =
+  ## An id no page has ("page2", "page3", ...).
+  var n = c.pages.len + 1
+  while true:
+    result = "page" & $n
+    var taken = false
+    for pg in c.pages:
+      if pg.id == result: taken = true
+    if not taken: return
+    inc n
+
+proc add_page*(c: var Config, name: string): int =
+  ## Another page at the end, its paged switches doing nothing; the first
+  ## time, every switch becomes the first page's own. Its index, -1 if
+  ## there are MAX_PAGES already.
+  if c.pages.len >= MAX_PAGES: return -1
+  if c.pages.len == 0: c.pages.add Page(id: "main", name: "Main")
+  if c.pages.len == 1:
+    for s in c.switches.mitems:
+      if not s.advanced and s.send_mode notin PAGE_MODES: s.paged = true
+  var pg = Page(id: c.unique_page_id, name: name)
+  for i in 0 ..< c.switches.len: pg.switches.add disabled_switch(i)
+  c.pages.add pg
+  c.pages.len - 1
+
+proc renumber_pages(c: var Config, f: proc (k: int): int) =
+  ## Every Go to page switch's page, through `f` (-1: the page went: it does nothing).
+  template fix(s: var Switch) =
+    if s.send_mode == SEND_GO_PAGE:
+      let k = f(s.to_page)
+      if k < 0: s.send_mode = SEND_DISABLED
+      else: s.to_page = k
+  for s in c.switches.mitems: fix(s)
+  for pg in c.pages.mitems:
+    for s in pg.switches.mitems: fix(s)
+
+proc move_page*(c: var Config, k, to: int) =
+  ## Page k to place `to`; Go to page switches keep going to the same page. (Page 0's
+  ## records are `switches`: a page moving there swaps with them.)
+  if k notin 0 ..< c.pages.len or to notin 0 ..< c.pages.len or k == to: return
+  # Every page's records in a list, page 0's from `switches`, moved, then back.
+  var recs: seq[seq[Switch]]
+  for p in 0 ..< c.pages.len:
+    if p == 0:
+      var r: seq[Switch]
+      for i, s in c.switches:
+        r.add(if s.paged and not s.advanced: s else: default_switch(uint8(i + 1)))
+      recs.add r
+    else: recs.add move(c.pages[p].switches)
+  let pg = c.pages[k]
+  c.pages.delete k
+  c.pages.insert(pg, to)
+  let r = recs[k]
+  recs.delete k
+  recs.insert(r, to)
+  for i in 0 ..< c.switches.len:
+    if c.switches[i].paged and not c.switches[i].advanced and i < recs[0].len: c.switches[i] = recs[0][i]
+  c.pages[0].switches = @[]
+  for p in 1 ..< c.pages.len:
+    c.pages[p].switches = move(recs[p])
+    for i in 0 ..< c.pages[p].switches.len:
+      c.pages[p].switches[i].paged = true
+  c.fit_pages()
+  c.renumber_pages(proc (p: int): int =
+    if p == k: to
+    elif k < to and p > k and p <= to: p - 1
+    elif k > to and p >= to and p < k: p + 1
+    else: p)
+
+proc delete_page*(c: var Config, k: int) =
+  ## Page k and its switches' records go (its Go to page switches do nothing
+  ## now). Down to one page, the rig has none: that one's id is kept.
+  if c.pages.len < 2 or k notin 0 ..< c.pages.len: return
+  if k == 0:
+    for i in 0 ..< c.switches.len:
+      if c.switches[i].paged and not c.switches[i].advanced and i < c.pages[1].switches.len:
+        c.switches[i] = c.pages[1].switches[i]
+        c.switches[i].paged = true
+    c.pages[1].switches = @[]
+  c.pages.delete k
+  c.renumber_pages(proc (p: int): int =
+    if p == k: -1 elif p > k: p - 1 else: p)
+  if c.pages.len < 2:
+    c.pages[0].switches = @[]
+    for s in c.switches.mitems:
+      s.paged = false
+      if s.send_mode in PAGE_MODES: s.send_mode = SEND_DISABLED
+
+proc set_paged*(c: var Config, i, page: int, on: bool) =
+  ## Switch i gets a record of its own on each page (each a copy of the one it
+  ## has), or the same on every page (the one it has on `page`).
+  if not c.paged_rig or i notin 0 ..< c.switches.len or c.switches[i].advanced: return
+  if c.switches[i].paged == on: return
+  c.fit_pages()
+  if on:
+    var s = c.switches[i]
+    s.paged = true
+    c.switches[i] = s
+    for p in 1 ..< c.pages.len: c.pages[p].switches[i] = s
+  else:
+    var s = c.on_page(page, i)
+    s.paged = false
+    c.switches[i] = s
+    for p in 1 ..< c.pages.len: c.pages[p].switches[i] = default_switch(uint8(i + 1))
 
 # --- the advanced source, shared by a config's copies ------------------------------
 

@@ -173,7 +173,9 @@ what the pages are called, so it can show and step them.
    state in the engine, a bridge indexed by page, page-aware menus (the
    Controls list, home) kept in step with the program's page, and split and
    merge per page. All of that buys only editing paged plain toggles on the
-   pedal itself. A paged control stays advanced.
+   pedal itself. A paged control stays advanced. (Built after all, 68: pages
+   are the config's now, a paged rig of standard switches has no program, and
+   the pedal's menus make and edit pages.)
 
 ## Connecting to the editor
 
@@ -1105,3 +1107,36 @@ toe (11) and the boot message (31).
      MIDI numbers out of range (channel 1..16; CC, program, note, value 0..127), a switch
      past 16 or a jack past 2, two controls for one slot on one page.
 
+68. **Pages on the pedal.** Done.
+   - The config has the pages (UNIFIED-CONFIG.md, "Pages"): their ids and names
+     (none, or two to eight: `MAX_PAGES`), and a record per page for each switch
+     that is its own on each (`paged`); page 1's are the switch records. The
+     binary form adds two records (SYSEX.md: 9 a page, 10 a paged switch's record
+     on it); its layout changes, so a pedal with an older config starts on the
+     factory rig (no compatibility before a release).
+   - Core0 has the page (`Engine.page`, `Status.page`); each page's switches keep
+     their own on/off (`parked`), the LEDs, labels and screen follow a change, and
+     the status shows the page's name. A press let go on another page lets go of
+     what it pressed (a momentary's off, a pad's note off). Feedback from gear
+     reaches the record it's for on any page.
+   - Three switch modes: Next page, Previous page (both round), Go to page N (lit
+     on its page, unlit elsewhere); the encoder's "page" use steps the config's
+     pages and stops at the ends.
+   - One page system: with a program that has pages too, its page memory follows
+     the pedal's by id (the pedal moving runs the page's `do`), and a step going to
+     a page moves the pedal (`io_core.sync_pages`). The editor's page tab (PAGE)
+     and the menus' "Go to it" (`CMD_GO_PAGE`) move the config's pages. The
+     compiler keeps every page's When chosen steps (the pedal can go to any).
+   - Setup > Rig > Pages: the pages (the one the pedal is on marked), Add page
+     (the first makes each standard switch its own on each page, the new page's
+     disabled), and for a page: Name (the keyboard), Go to it, Move up, Move down,
+     Delete page (asked). Controls edits the switches of the page the pedal is on
+     ("Controls . Effects"); a switch has "Same on every page" and the page modes
+     ("Page" for Go to page).
+   - `split` writes the pages and each page's records; a switch whose control on
+     every page is standard is standard (a page without one: disabled there), and
+     a document of those with plain pages needs no program. `merge` reads them
+     back (a control per page; a page's `do` from the source by id; controls on
+     pages deleted on the pedal dropped and listed). MIDI learn offers every
+     page's switches.
+   - About 23 KB of app (558604 to 581860 bytes for slot A).

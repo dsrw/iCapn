@@ -170,6 +170,24 @@ const SHAPES = {
     }
     return d;
   },
+  // The pedal's own pages: its most pages (8), every switch its own on each, a
+  // standard toggle sending k program changes on and off besides its CC (all
+  // the config's records: no controls in a program).
+  std_pages: (k) => {
+    const d = { icapn: 1, name: 'Standard pages', editor: { id: 'rig-2' }, gear: {}, pages: [], controls: [] };
+    for (let p = 0; p < 8; p++) {
+      d.pages.push({ id: 'p' + p, name: 'Page ' + (p + 1) });
+      for (let i = 1; i <= 10; i++) {
+        const g = `g${p}_${i}`, msgs = Array.from({ length: k }, (_, j) => ({ pc: (p * 10 + i + j) % 128 }));
+        const t = { id: 'on', cc: (p * 10 + i) % 120 };
+        if (k) Object.assign(t, { do_on: [{ op: 'send', midi: msgs }], do_off: [{ op: 'send', midi: msgs }] });
+        d.gear[g] = { name: `P${p + 1}S${i}`, channel: 1 + p, toggles: [t] };
+        d.controls.push({ kind: 'switch', index: i, page: 'p' + p, label: `P${p + 1}S${i}`,
+          on: { press: [{ op: 'toggle', gear: g, part: 'on' }] }, light: { when: { on: g, part: 'on' }, colour: 1 + i } });
+      }
+    }
+    return d;
+  },
 };
 const takes = (u) => !u.error && u.config.length <= MAX && u.program.length <= RULES_MAX;
 const changed = (d, i) => Object.assign(d, { display: Object.assign({}, d.display, { switches: i % 2 === 0 }) });
@@ -190,6 +208,8 @@ for (const [shape, make] of Object.entries(SHAPES)) {
   const { k, doc } = biggest(make);
   const u0 = upload(doc);
   rigs[shape] = u0;
+  if (shape === 'std_pages')
+    check('std_pages: the pedal\'s own switches, every one', (u0.advanced ?? []).length === 0, `(${(u0.advanced ?? []).join(', ')})`);
   check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
         `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
   let ok = true;

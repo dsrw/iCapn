@@ -22,7 +22,8 @@
 import std/[json, strutils, sets, tables, sequtils]
 import ./[compiler, program, v1, learn_table]
 import ../config_json
-from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src
+from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src,
+                            MAX_PAGES
 from ../models/palette import FULL_LEVEL, DEFAULT_UNLIT_LEVEL
 
 const DEFAULT_STATUS = "changes"
@@ -320,7 +321,7 @@ proc from_base(base: JsonNode): JsonNode =
   ## doesn't say (a CC turned off, the colours of a switch with no light, a
   ## jack's calibration) stays as the pedal has it.
   result = if base != nil and base.kind == JObject: base.copy else: new_j_object()
-  for k in ["advanced", "name", "label"]: result.drop k
+  for k in ["advanced", "name", "label", "paged", "page"]: result.drop k
 
 proc set_or_drop(rec: JsonNode, k: string, v: JsonNode, default: JsonNode) =
   if v == nil or v == default: rec.drop k
@@ -363,10 +364,87 @@ proc pad_record(doc, ct, base: JsonNode): JsonNode =
   result["channel"] = %gd{"channel"}.get_int(1)
   result["pad"] = %*{"bank": (if n >= 8: "B" else: "A"), "index": n mod 8 + 1}
 
+proc page_ids(doc: JsonNode): seq[string] =
+  ## The document's pages' ids, with two or more (none: one page).
+  let ps = doc{"pages"}.get_elems
+  if ps.len >= 2:
+    for p in ps: result.add p{"id"}.get_str
+
+proc constant_light(light: JsonNode): tuple[ok: bool, colour, level: int] =
+  ## A light that's always the one colour (a palette number, or
+  ## {"colour": n, "level": l}); none, or "off": dark (colour 0).
+  if light == nil: return (true, 0, FULL_LEVEL)
+  case light.kind
+  of JInt: (true, light.get_int, FULL_LEVEL)
+  of JString: (light.get_str == "off", 0, FULL_LEVEL)
+  of JObject:
+    if not light.only_keys(["colour", "level"]) or light{"colour"}.kind != JInt: return
+    (true, light["colour"].get_int, light{"level"}.get_int(FULL_LEVEL))
+  else: (false, 0, 0)
+
+proc page_switch_record(doc, ct, base: JsonNode): JsonNode =
+  ## A switch going to the next or previous page, or to one, as the pedal's
+  ## record (UNIFIED-CONFIG.md, "Pages"), or nil. Next and Previous are lit
+  ## in a colour of their own (or dark); Go to page lit on its page (as
+  ## Switch's lights are: its unlit colour elsewhere).
+  let on = ct{"on"}
+  if ct.has_states or on == nil or not on.only_keys(["press"]) or on["press"].kind != JArray or
+     on["press"].len != 1: return nil
+  let a = on["press"][0]
+  let ids = page_ids(doc)
+  if ids.len < 2 or a{"gear"}.get_str != PEDAL_ID or a{"part"}.get_str != PEDAL_PAGE: return nil
+  result = from_base(base)
+  for k in ["channel", "cc", "cc_enabled", "on_value", "off_value", "on_messages", "off_messages",
+            "feedback_mode", "pad", "page"]: result.drop k
+  if ct{"label"} != nil: result["label"] = ct["label"]
+  let light = ct{"light"}
+  case a{"op"}.get_str
+  of "next", "prev":
+    if not a.only_keys(["op", "gear", "part"]): return nil
+    result["send_mode"] = %(if a["op"].get_str == "next": "next_page" else: "prev_page")
+    let (ok, colour, level) = constant_light(light)
+    if not ok: return nil
+    result["color"] = %colour
+    result.set_or_drop("lit_level", %level, %FULL_LEVEL)
+    result.drop "unlit_color"
+    result.drop "unlit_level"
+  of "pick":
+    if not a.only_keys(["op", "gear", "part", "option"]): return nil
+    let k = ids.find(a{"option"}.get_str)
+    if k < 0: return nil
+    result["send_mode"] = %"go_page"
+    result["page"] = %k
+    let (ok, colour, level) = constant_light(light)
+    if ok:                                  # always the one colour: unlit as lit
+      result["color"] = %colour
+      result.set_or_drop("lit_level", %level, %FULL_LEVEL)
+      result.drop "unlit_color"
+      result["unlit_level"] = %level
+    else:
+      let on_it = %*{"eq": [{"option": PEDAL_ID, "part": PEDAL_PAGE}, ids[k]]}
+      if light.kind != JObject or light{"when"} != on_it: return nil
+      var l = light.copy
+      l.drop "when"
+      l["when"] = %*{"on": "x", "part": "y"}
+      let (lok, colours) = light_colours(l, "x", "y", false)
+      if not lok or colours == nil: return nil
+      result["color"] = colours["color"]
+      result.set_or_drop("lit_level", colours["lit_level"], %FULL_LEVEL)
+      result.set_or_drop("unlit_color", colours["unlit_color"], %0)
+      result.set_or_drop("unlit_level", colours["unlit_level"], %(-1))
+  else: return nil
+  pedal_fields(ct, result)
+
 proc switch_record(doc, ct, base: JsonNode): JsonNode =
-  ## The pedal's record for a switch it can run itself, or nil.
-  if ct{"page"} != nil or not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states"]) or
+  ## The pedal's record for a switch it can run itself, or nil. On a page of
+  ## its own (a rig with pages), the record it has there.
+  let paged = ct{"page"} != nil and ct["page"].kind == JString and ct["page"].get_str in page_ids(doc)
+  if (ct{"page"} != nil and not paged) or
+     not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states", "page"]) or
      not ct.plain_label: return nil
+  if not ct.has_states and ct{"on"}{"press"}{0}{"gear"}.get_str == PEDAL_ID and
+     ct{"on"}{"press"}{0}{"part"}.get_str == PEDAL_PAGE:
+    return page_switch_record(doc, ct, base)
   if not ct.has_states and ct{"on"}{"press"}{0}{"op"}.get_str == "press":
     return pad_record(doc, ct, base)
   if ct.has_states:
@@ -619,6 +697,10 @@ proc records_say_it_all(doc: JsonNode, controls_json, encoder_use, boot_message:
   ## source's (the name and the palette have their own places). Then there's
   ## no source, so a rig read off a pedal goes back as it came.
   for k, v in doc.pairs:
+    if k == "pages":                    # the config's, when they're only names
+      for p in v.get_elems:
+        if not p.only_keys(["id", "name"]): return false
+      continue
     if k notin ["icapn", "name", "gear", "controls", "editor", "palette", "display"] and
        not (k == "start" and boot): return false
   var system = %*{"encoder_use": if encoder_use != "": encoder_use else: "midi"}
@@ -654,8 +736,23 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
         ctl[key].elems[i] = rec
   if ctl{"encoder"}{"advanced"}.get_bool(false):
     ctl["encoder"] = new_j_object()
+  # The rig's pages (with two or more): the config's, each switch on one of
+  # its own having a record there (UNIFIED-CONFIG.md, "Pages").
+  let ids = page_ids(doc)
+  if doc{"pages"}.get_elems.len > MAX_PAGES: fail("the pedal has at most " & $MAX_PAGES & " pages")
+  let base_pages = ctl{"pages"}.get_elems
+  ctl.drop "pages"
+  proc base_on(base_pages: seq[JsonNode], id: string, i: int): JsonNode =
+    ## The pedal's record for switch i on the page `id` (nil: none).
+    for bp in base_pages:
+      if bp{"id"}.get_str == id: return bp{"switches"}{i}
+  if ids.len >= 2:
+    var pages = new_j_array()
+    for p in doc["pages"]:
+      pages.add %*{"id": p["id"], "name": p{"name"}.get_str(p["id"].get_str)}
+    ctl["pages"] = pages
 
-  # each slot is one control, or one per page (always advanced)
+  # each slot is one control, or one per page
   var slots: OrderedTable[string, seq[JsonNode]]
   for ct in doc{"controls"}.get_elems:
     let kind = ct{"kind"}.get_str
@@ -682,7 +779,32 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
       let index = ct["index"].get_int
       while ctl[list].len < index: ctl[list].add new_j_object()
       let base = ctl[list][index - 1]
-      if cts.len == 1:
+      if kind == "switch" and ids.len >= 2 and ct{"page"} != nil:
+        # A switch with a control on each page that has it: standard if each
+        # one is (a page without one: it does nothing there).
+        var recs: seq[JsonNode]
+        for k, id in ids:
+          var on_page: JsonNode = nil
+          for c in cts:
+            if c{"page"}.get_str == id: on_page = c
+          let b = if k == 0: base else: base_on(base_pages, id, index - 1)
+          let rec = if on_page == nil: disabled_record("switch", b) else: switch_record(doc, on_page, b)
+          if rec == nil:
+            recs.set_len(0)
+            break
+          rec["paged"] = %true
+          recs.add rec
+        var all_paged = true
+        for c in cts:
+          if c{"page"}.get_str notin ids: all_paged = false
+        if recs.len == ids.len and all_paged:
+          std = recs[0]
+          for k in 1 ..< ids.len:
+            let ps = ctl["pages"][k]
+            if ps{"switches"} == nil: ps["switches"] = new_j_array()
+            while ps["switches"].len < index: ps["switches"].add new_j_object()
+            ps["switches"].elems[index - 1] = recs[k]
+      elif cts.len == 1:
         std = if kind == "switch": switch_record(doc, ct, base) else: expression_record(doc, ct, base)
       if std != nil: ctl[list].elems[index - 1] = std
       else:
@@ -814,14 +936,18 @@ proc record_on_off(rec: JsonNode, ch: int): JsonNode =
     if steps.len > 0: result[k] = steps
 
 proc gear_for_switch(doc: JsonNode, ch: int, on_off: JsonNode, follows: bool,
-                     name: string): tuple[gear, part: string] =
+                     name: string, used: var HashSet[string]): tuple[gear, part: string] =
   ## The toggle turned on and off this way, on any gear sending on this
-  ## channel (and so on); else new gear with it as its toggle `on`, named
-  ## after the switch's label (`name`), or its CC ("CC n"), or "Switch".
+  ## channel (and so on), that no other switch has (`used`: two switches on
+  ## one toggle would be the program's); else new gear with it as its toggle
+  ## `on`, named after the switch's label (`name`), or its CC ("CC n"), or "Switch".
   for id, g in doc["gear"].pairs:
     if g.is_memory or g{"channel"}.get_int != ch or g{"follows"}.get_bool(false) != follows: continue
     for t in g.parts(TOGGLES):
-      if same_on_off(t, on_off) and not t{"start"}.get_bool(false): return (id, t.part_id)
+      if same_on_off(t, on_off) and not t{"start"}.get_bool(false) and
+         part_key(id, t.part_id) notin used:
+        used.incl part_key(id, t.part_id)
+        return (id, t.part_id)
   var taken: HashSet[string]
   for id, _ in doc["gear"].pairs: taken.incl id
   let fallback = if on_off{"cc"} != nil: "CC " & $on_off["cc"].get_int else: "Switch"
@@ -842,6 +968,7 @@ proc gear_for_switch(doc: JsonNode, ch: int, on_off: JsonNode, follows: bool,
   for k, v in on_off.pairs: t[k] = v
   doc["gear"][id] = %*{"name": words, "channel": ch, TOGGLES: [t]}
   if follows: doc["gear"][id]["follows"] = %true
+  used.incl part_key(id, DEFAULT_TOGGLE)
   (id, DEFAULT_TOGGLE)
 
 proc parts_in_use(doc: JsonNode): tuple[parts: HashSet[(string, string)], whole: HashSet[string]] =
@@ -905,9 +1032,9 @@ proc reuse_edited_gear(doc: JsonNode, made: seq[string]) =
       if k != "gear": repoint(v, fid, gid, t.part_id)
     doc["gear"].delete fid
 
-proc plain_gear(doc: JsonNode, ch, cc: int, follows: bool): tuple[gear, part: string] =
+proc plain_gear(doc: JsonNode, ch, cc: int, follows: bool, used: var HashSet[string]): tuple[gear, part: string] =
   ## A toggle for an expression pedal or the push: a CC sending 127 / 0.
-  gear_for_switch(doc, ch, %*{"cc": cc}, follows, "")
+  gear_for_switch(doc, ch, %*{"cc": cc}, follows, "", used)
 
 proc knob_for(doc: JsonNode, ch, cc: int, follows = -1): tuple[gear, knob: string] =
   ## The knob on this channel and CC, made on the channel's own gear if there's
@@ -1000,54 +1127,118 @@ proc merge*(controls_json: string, source: JsonNode,
     if palette["colors"] == default_palette_colors(): doc.drop "palette"
     else: doc["palette"] = palette["colors"]
   var controls = new_j_array()
+  var used: HashSet[string]       # toggles a switch has (each its own)
+  # The pages: the config's (its order, names, and what's gone), with what
+  # else the source says of each (what going to it does). Down to one page
+  # (deleted on the pedal), none: that page's controls are the switches'.
+  let cfg_pages = ctl{"pages"}.get_elems
+  var ids: seq[string]
+  var only_page = ""
+  if cfg_pages.len >= 2:
+    var pages = new_j_array()
+    for cp in cfg_pages:
+      var pg = %*{"id": cp{"id"}.get_str, "name": cp{"name"}.get_str(cp{"id"}.get_str)}
+      for sp in source{"pages"}.get_elems:
+        if sp{"id"}.get_str == pg["id"].get_str:
+          for k, v in sp.pairs:
+            if k notin ["id", "name"]: pg[k] = v.copy
+      pages.add pg
+      ids.add pg["id"].get_str
+    doc["pages"] = pages
+  elif cfg_pages.len == 1:
+    only_page = cfg_pages[0]{"id"}.get_str
+    doc.drop "pages"
   proc advanced_for(kind: string, index: int): seq[JsonNode] =
     for ct in source{"controls"}.get_elems:
       if ct{"kind"}.get_str == kind and (kind == "encoder" or ct{"index"}.get_int(0) == index):
-        result.add ct
+        let pg = ct{"page"}.get_str("")
+        if pg == "" or ids.len == 0 and only_page == "": result.add ct
+        elif pg in ids: result.add ct
+        elif pg == only_page:              # the one page left: the same on every page
+          var c = ct.copy
+          c.drop "page"
+          result.add c
   proc keep_pedal(rec, c: JsonNode, known: open_array[string]) =
     var p = new_j_object()
     for k, v in rec.pairs:
       if k notin known and k != "output": p[k] = v   # (where a record sent, before FIRMWARE-CHANGES 42)
     if p.len > 0: c["pedal"] = p
-  for i, rec in ctl{"switches"}.get_elems:
+  proc page_light(rec: JsonNode, on_it: JsonNode): JsonNode =
+    ## A page switch's light (nil: dark): its colour (Go to page: lit on its
+    ## page, `on_it`, unlit elsewhere).
+    let colour = rec{"color"}.get_int(0)
+    if colour <= 0: return nil
+    let lit = rec{"lit_level"}.get_int(FULL_LEVEL)
+    let uc = rec{"unlit_color"}.get_int(0)
+    let ul = rec{"unlit_level"}.get_int(-1)
+    if on_it == nil or (ul == lit and uc in [0, colour]):     # always the one colour
+      return (if lit == FULL_LEVEL: %colour else: %*{"colour": colour, "level": lit})
+    result = %*{"when": on_it, "colour": colour}
+    if lit != FULL_LEVEL: result["level"] = %lit
+    if ul == 0: result["unlit"] = %"off"
+    elif ul >= 0 or (uc > 0 and uc != colour):
+      var u = new_j_object()
+      if uc > 0 and uc != colour: u["colour"] = %uc
+      if ul >= 0: u["level"] = %ul
+      result["unlit"] = u
+  for i, rec0 in ctl{"switches"}.get_elems:
     let index = i + 1
-    if rec{"advanced"}.get_bool(false):
+    if rec0{"advanced"}.get_bool(false):
       let ads = advanced_for("switch", index)
       for k, a in ads:
         var c = a.copy
         # Relabelled on the pedal: its record holds the label (of the first page's, a slot
         # with pages: the others keep theirs).
-        if rec{"label"}.get_str != "" and c.plain_label and
-           (ads.len == 1 or (k == 0 and c{"label"}.get_str != rec["label"].get_str)):
-          c["label"] = rec["label"]
+        if rec0{"label"}.get_str != "" and c.plain_label and
+           (ads.len == 1 or (k == 0 and c{"label"}.get_str != rec0["label"].get_str)):
+          c["label"] = rec0["label"]
         controls.add c
       continue
-    var c = %*{"kind": "switch", "index": index}
-    if rec{"label"}.get_str != "": c["label"] = rec["label"]
-    let mode = rec{"send_mode"}.get_str("toggle")
-    const KNOWN = ["name", "label", "send_mode", "channel", "cc", "cc_enabled", "on_value", "off_value",
-                   "on_messages", "off_messages", "feedback_mode", "color", "lit_level", "unlit_color",
-                   "unlit_level"]
-    if mode in ["toggle", "momentary"]:
-      let ch = record_channel(rec)
-      let fb = rec{"feedback_mode"}.get_str("midi")
-      let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""))
-      if g notin source_gear and g notin made: made.add g
-      c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
-      keep_pedal(rec, c, KNOWN)
-    elif mode == "pad":
-      # a pad (PADS.md): pressing it, its light the host's colour for it
-      let pa = rec{"pad"}
-      let n = (if pa{"bank"}.get_str("A") == "B": 8 else: 0) + pa{"index"}.get_int(1).clamp(1, 8) - 1
-      let (g, p) = pad_for(doc, record_channel(rec), AKAI_FIRST_NOTE + n)
-      c["on"] = %*{"press": [{"op": "press", "gear": g, "part": p}]}
-      c["light"] = %*{"pad": g, "part": p}
-      keep_pedal(rec, c, ["name", "label", "send_mode", "channel", "pad"])
-    elif mode == "disabled":
-      keep_pedal(rec, c, KNOWN)        # what it would send stays on the pedal
-    else:
-      keep_pedal(rec, c, ["name", "label"])
-    controls.add c
+    let paged = ids.len >= 2 and rec0{"paged"}.get_bool(false)
+    for k in 0 ..< (if paged: ids.len else: 1):
+      let rec = if k == 0: rec0 else: cfg_pages[k]{"switches"}{i}
+      if rec == nil: continue
+      var c = %*{"kind": "switch", "index": index}
+      if paged: c["page"] = %ids[k]
+      if rec{"label"}.get_str != "": c["label"] = rec["label"]
+      let mode = rec{"send_mode"}.get_str("toggle")
+      const KNOWN = ["name", "label", "send_mode", "channel", "cc", "cc_enabled", "on_value", "off_value",
+                     "on_messages", "off_messages", "feedback_mode", "color", "lit_level", "unlit_color",
+                     "unlit_level", "paged", "page"]
+      if paged and mode == "disabled":
+        continue                        # nothing on this page: no control there
+      if mode in ["next_page", "prev_page", "go_page"] and ids.len >= 2:
+        let to = rec{"page"}.get_int(0)
+        if mode == "go_page" and to notin 0 ..< ids.len: continue
+        let step = case mode
+          of "next_page": %*{"op": "next", "gear": PEDAL_ID, "part": PEDAL_PAGE}
+          of "prev_page": %*{"op": "prev", "gear": PEDAL_ID, "part": PEDAL_PAGE}
+          else: %*{"op": "pick", "gear": PEDAL_ID, "part": PEDAL_PAGE, "option": ids[to]}
+        c["on"] = %*{"press": [step]}
+        let light = page_light(rec, if mode == "go_page": %*{"eq": [{"option": PEDAL_ID, "part": PEDAL_PAGE}, ids[to]]}
+                                    else: nil)
+        if light != nil: c["light"] = light
+        keep_pedal(rec, c, KNOWN)
+      elif mode in ["toggle", "momentary"]:
+        let ch = record_channel(rec)
+        let fb = rec{"feedback_mode"}.get_str("midi")
+        let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""), used)
+        if g notin source_gear and g notin made: made.add g
+        c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
+        keep_pedal(rec, c, KNOWN)
+      elif mode == "pad":
+        # a pad (PADS.md): pressing it, its light the host's colour for it
+        let pa = rec{"pad"}
+        let n = (if pa{"bank"}.get_str("A") == "B": 8 else: 0) + pa{"index"}.get_int(1).clamp(1, 8) - 1
+        let (g, p) = pad_for(doc, record_channel(rec), AKAI_FIRST_NOTE + n)
+        c["on"] = %*{"press": [{"op": "press", "gear": g, "part": p}]}
+        c["light"] = %*{"pad": g, "part": p}
+        keep_pedal(rec, c, ["name", "label", "send_mode", "channel", "pad", "paged"])
+      elif mode == "disabled":
+        keep_pedal(rec, c, KNOWN)        # what it would send stays on the pedal
+      else:
+        keep_pedal(rec, c, ["name", "label", "paged", "page"])
+      controls.add c
   block encoder:
     let rec = ctl{"encoder"}
     if rec == nil: break encoder
@@ -1082,7 +1273,7 @@ proc merge*(controls_json: string, source: JsonNode,
     let pm = push{"send_mode"}.get_str("momentary")
     if push != nil and push{"cc"} != nil and pm != "disabled":   # a disabled one's CC stays on the pedal
       let (g, p) = plain_gear(doc, record_channel(push), push["cc"].get_int,
-                              push{"feedback_mode"}.get_str == "midi")
+                              push{"feedback_mode"}.get_str == "midi", used)
       c.on_off_states(g, p, pm == "momentary", nil)
     controls.add c
   for j, rec in ctl{"expression"}.get_elems:
@@ -1102,7 +1293,7 @@ proc merge*(controls_json: string, source: JsonNode,
         let kn = doc["gear"][g].find_in(KNOBS, k)
         if (lo, hi) != (kn.knob_lo, kn.knob_hi): c["range"] = %*[lo, hi]   # the knob's own needs no writing down
       else:
-        let (g, p) = plain_gear(doc, ch, rec["cc"].get_int, rec{"feedback_mode"}.get_str == "midi")
+        let (g, p) = plain_gear(doc, ch, rec["cc"].get_int, rec{"feedback_mode"}.get_str == "midi", used)
         c.on_off_states(g, p, rec{"mode"}.get_str == "momentary", nil)
     keep_pedal(rec, c, ["name", "mode", "channel", "cc", "cal_min", "cal_max", "min", "max", "feedback_mode"])
     controls.add c
@@ -1115,6 +1306,9 @@ proc merge*(controls_json: string, source: JsonNode,
       else: ctl{"encoder"}
     if (rec == nil or not rec{"advanced"}.get_bool(false)) and describe(ct) notin result.dropped:
       result.dropped.add describe(ct)
+    let pg = ct{"page"}.get_str("")
+    if pg != "" and (ids.len > 0 or only_page != "") and pg notin ids and pg != only_page:
+      result.dropped.add describe(ct) & " on page " & pg     # its page was deleted on the pedal
   # the boot message is the first of the start steps: an action sending it
   var boot = new_j_array()
   for m in system{"boot_message"}.get_elems:

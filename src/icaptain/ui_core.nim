@@ -139,6 +139,9 @@ proc apply_status(self: var UiApp, s: Status) =
     if say.len > 0:
       self.ui.notice = say
       self.ui.notice_until = v.ticks_ms + RIG_NOTICE_MS
+  v.page = int(s.page)
+  if v.page >= v.config.page_count: v.page = 0
+  self.ui.page = v.page
   for i in 0 ..< min(v.sw.len, MAX_SWITCHES):
     v.sw[i].is_on = s.sw_on[i]
     v.sw[i].led = int(s.sw_led[i])
@@ -374,7 +377,7 @@ proc led_preview(self: UiApp): UiState =
   if self.ui.screen == SC_COLOR_PICK and
      self.ui.color_pick_for in {AC_SW_COLOR, AC_SW_UNLIT_COLOR} and
      self.ui.edit_index < cfg.switches.len:
-    let s = cfg.switches[self.ui.edit_index]
+    let s = cfg.on_page(self.ui.page, self.ui.edit_index)
     let level = if self.ui.color_pick_for == AC_SW_COLOR: s.lit_level
                 else: s.unlit_shade(cfg.system.unlit_level).level
     result.led_one = int16(self.ui.edit_index)
@@ -401,6 +404,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   template s: untyped = self.view.config.system
   mix(uint32(ord(ui.screen)))
   mix(uint32(ui.sel))
+  mix(uint32(ui.page) or (uint32(ui.page_pick) shl 8))
   mix(uint32(ord(ui.editing)) or (uint32(ui.edit_index) shl 1))
   mix(uint32(ord(ui.edit_kind)))
   mix(uint32(ui.color_detail_index))
@@ -551,6 +555,12 @@ proc tick*(self: var UiApp, now: uint32): bool =
       else: CMD_DELETE_RIG
     send_command(cmd, int32(self.ui.rig_request_slot))
     self.ui.rig_request = RQ_NONE
+  if self.ui.go_page_request >= 0:              # Pages' Go to it, once the config's gone
+    if self.view.config != self.sent_cfg:
+      send_config(self.view.config)
+      self.sent_cfg = self.view.config
+    send_command(CMD_GO_PAGE, int32(self.ui.go_page_request))
+    self.ui.go_page_request = -1
   if self.ui.restart_asked:                     # "Restart now", once the config's gone
     self.ui.restart_asked = false
     if self.view.config != self.sent_cfg:

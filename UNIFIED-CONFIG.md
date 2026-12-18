@@ -280,9 +280,49 @@ knob's.
 
 ## Pages
 
-Pages are the program's (`FIRMWARE-CHANGES.md` 16), and a control on a page
-is always advanced. Standard records per page were weighed and left out
-(`FIRMWARE-CHANGES.md` 19).
+Pages are the config's (`FIRMWARE-CHANGES.md` 68; before that they were the
+program's alone, 16 and 19). The config holds the page list (each page's id
+and name, at most 8 pages) and, for each switch that is its own on each page
+(`paged`), a record per page: page 1's in `switches`, the others' in each
+page's `switches`. A switch that isn't paged is the same on every page. Core0
+has the current page; each page's switches keep their own on/off, and the
+LEDs, labels and screen follow a page change. The home screen's status shows
+the page's name.
+
+- **Standard, per switch.** A paged switch is standard when its control on
+  every page that has one is standard; a page without one gets a disabled
+  record there. Otherwise the whole switch is advanced and runs in the
+  program on every page. Only switches are paged: an encoder or expression
+  pedal that differs by page is advanced.
+- **Page switches without a program.** Three switch modes: Next page (round
+  to the first), Previous page (round to the last) and Go to page N. In the
+  document they're a switch whose press is `next` / `prev` / `pick` on
+  `pedal.page` and nothing else. Next and Previous show one colour (`light`: a
+  palette number, `{colour, level}`, or none: dark). Go to page is lit on its
+  page and unlit elsewhere (`light`: `{"when": {"eq": [{"option": "pedal",
+  "part": "page"}, id]}, "colour", "level", "unlit"}`). The encoder's "page"
+  use steps the config's pages and stops at the ends.
+- **One page system.** When the rig also has a program (advanced controls,
+  a page's `do` steps), the program's page memory follows the config's page by
+  id: the pedal going to a page (a switch, the encoder, the editor's page tab)
+  sets the program's page and runs that page's `do`; the program going to a
+  page (a step) takes the pedal there. A page added on the pedal that the
+  program doesn't know leaves the program where it was.
+- **The document.** `split` writes the pages into controls.json (`"pages":
+  [{"id", "name", "switches": [...]}]`), and a document whose pages are only
+  ids and names, and whose controls are all standard, splits to the config
+  alone: no source, no program. `merge` writes the pages back in the config's
+  order with their names, adding what the source says of each (its `do`); a
+  paged record becomes a control per page (none where it's disabled). A
+  control on a page deleted on the pedal is dropped and listed.
+- **The pedal's menus.** Setup > Rig > Pages lists the pages: open one to
+  rename it (the keyboard), go to it, move it up or down, or delete it (with a
+  question). Add page adds one; the first makes every standard switch its own
+  on each page (the new page's switches start disabled). Controls edits the
+  switches of the page the pedal is on (its title says which), and a switch
+  has "Same on every page" (on: every page takes this page's record; off: each
+  page starts with a copy). Deleting down to one page leaves a rig with no
+  pages.
 
 ## Work, roughly in order
 

@@ -34,6 +34,11 @@ type
     msg*: MidiMsg
     ports*: set[MidiPort]
 
+  Parked* = object
+    ## A paged switch's state on a page that isn't showing.
+    is_on*: bool
+    led*: int
+
   Engine* = object
     config*: Config
     board*: Board
@@ -51,6 +56,11 @@ type
                                ## (-1: none): never saved, gone when the pedal's own
                                ## brightness changes or the rig is replaced
     pad_clock*: PadClock     ## the beat pads pulse and blink to (core1's copy: only its `beat`)
+    page*: int               ## the page the pedal is on (0 with no pages)
+    page_moves*: uint32      ## counts page changes (core0 tells the program of them)
+    parked*: seq[seq[Parked]] ## per page, each paged switch's state there (the shown page's
+                              ## is in `sw`)
+    down_page: seq[int]      ## per switch: the page its press went to (its release goes there too)
 
 const ALL_OUT = {PORT_USB, PORT_AIR} ## SPEC §5: USB + air merged both ways
 const EXP_DEADBAND = 2 ## continuous expression: ignore sub-this jitter (0..127)
@@ -74,13 +84,23 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
     result.sw[i].led = (if config.switches[i].advanced or config.switches[i].feedback_mode == FB_DISABLED: 0
                         else: LED_UNLIT)
     result.sw[i].rgb = -1
+  result.down_page = new_seq[int](config.switches.len)
+  result.parked = new_seq[seq[Parked]](config.page_count)
+  for p in 0 ..< result.parked.len:
+    for i in 0 ..< config.switches.len:
+      let s = config.on_page(p, i)
+      result.parked[p].add Parked(led: (if s.advanced or s.feedback_mode == FB_DISABLED: 0 else: LED_UNLIT))
+
+proc rec*(self: Engine, i: int): lent Switch =
+  ## Switch i's record on the page the pedal's on.
+  self.config.on_page(self.page, i)
 
 proc same_switch(a, b: Switch): bool =
   ## The same thing to a reload: run by the program, or sending the same.
   a.advanced == b.advanced and (a.advanced or
     (a.send_mode == b.send_mode and a.channel == b.channel and a.cc == b.cc and
      a.cc_enabled == b.cc_enabled and a.on_value == b.on_value and a.off_value == b.off_value and
-     a.pad == b.pad))
+     a.pad == b.pad and a.paged == b.paged))
 
 proc reconfigure*(self: var Engine, config: Config) =
   ## Swap in a whole new config (an upload) without a restart. A control that
@@ -112,6 +132,37 @@ proc reconfigure*(self: var Engine, config: Config) =
       let o = old.expression[j]
       if o.advanced == e.advanced and o.mode == e.mode and o.channel == e.channel and o.cc == e.cc:
         self.exp[j] = old_exp[j]
+  # Pages: the same page (by its id) if the new rig has it, else the first;
+  # each paged switch's state on each page kept where it still sends the same.
+  let old_page = self.page
+  var old_parked = self.parked
+  if old_page < old_parked.len:            # (the page showing: its states are in `sw`)
+    for i in 0 ..< min(old_sw.len, old_parked[old_page].len):
+      old_parked[old_page][i] = Parked(is_on: old_sw[i].is_on, led: old_sw[i].led)
+  self.page = 0
+  if config.paged_rig and old.paged_rig and old_page < old.pages.len:
+    for p, pg in config.pages:
+      if pg.id == old.pages[old_page].id: self.page = p
+  self.down_page = new_seq[int](config.switches.len)
+  self.parked = new_seq[seq[Parked]](config.page_count)
+  for p in 0 ..< self.parked.len:
+    var op = -1                       # the page it was, in the old rig
+    if config.paged_rig and old.paged_rig:
+      for q, pg in old.pages:
+        if pg.id == config.pages[p].id: op = q
+    elif not config.paged_rig and not old.paged_rig: op = 0
+    for i in 0 ..< config.switches.len:
+      let s = config.on_page(p, i)
+      var k = Parked(led: (if s.advanced or s.feedback_mode == FB_DISABLED: 0 else: LED_UNLIT))
+      if op >= 0 and op < old_parked.len and i < old_parked[op].len and i < old.switches.len and
+         same_switch(old.on_page(op, i), s):
+        k = old_parked[op][i]
+      self.parked[p].add k
+  if config.paged_rig:
+    for i in 0 ..< config.switches.len:
+      if config.switches[i].paged and not config.switches[i].advanced:
+        self.sw[i].is_on = self.parked[self.page][i].is_on
+        self.sw[i].led = self.parked[self.page][i].led
   let e = config.encoder
   let oe = old.encoder
   self.enc_value =
@@ -156,9 +207,13 @@ proc shade_of*(self: Engine, i: int): Shade =
   ## The colour standard switch `i` shows now, from what it shows (`led`) and
   ## its colours (and the rig's unlit brightness).
   if i < 0 or i >= self.sw.len or i >= self.config.switches.len: return Shade()
-  let s = self.config.switches[i]
+  let s = self.rec(i)
   if s.send_mode == SEND_PAD and not s.advanced: return Shade()   # the host's colours (`pad_look`)
   if s.send_mode == SEND_DISABLED and not s.advanced: return Shade()   # unused: dark
+  if s.send_mode in PAGE_MODES and not s.advanced:
+    # A page switch: lit (Next and Previous always; Go to page on its page), else unlit.
+    return (if s.send_mode != SEND_GO_PAGE or s.to_page == self.page: s.lit_shade
+            else: s.unlit_shade(self.config.system.unlit_level))
   case self.sw[i].led
   of LED_LIT: s.lit_shade
   of LED_UNLIT: s.unlit_shade(self.config.system.unlit_level)
@@ -167,7 +222,7 @@ proc shade_of*(self: Engine, i: int): Shade =
 # --- outgoing: switches (SPEC §4a) -----------------------------------------
 
 proc send_switch(self: var Engine, i: int, on: bool) =
-  let s = self.config.switches[i]
+  let s = self.rec(i)
   let ch = self.channel_of(s.channel)
   if s.cc_enabled:
     self.emit(cc(ch, s.cc, if on: s.on_value else: s.off_value))
@@ -176,7 +231,7 @@ proc send_switch(self: var Engine, i: int, on: bool) =
 
 proc apply_feedback_local(self: var Engine, i: int) =
   ## LED from feedback mode after a local state change (SPEC §4a).
-  let s = self.config.switches[i]
+  let s = self.rec(i)
   case s.feedback_mode
   of FB_AUTO:
     self.set_led(i, if self.sw[i].is_on: LED_LIT else: LED_UNLIT)
@@ -186,13 +241,62 @@ proc apply_feedback_local(self: var Engine, i: int) =
     # As it was turned, at once; what the gear sends back corrects it (on_midi_in).
     self.set_led(i, if self.sw[i].is_on: LED_LIT else: LED_UNLIT)
 
+proc go_page*(self: var Engine, k: int): bool =
+  ## The pedal goes to page k: each paged switch shows its state there (its
+  ## state here kept for when it's back). Nothing is sent. True if it moved.
+  if not self.config.paged_rig or k notin 0 ..< self.config.pages.len or k == self.page: return false
+  if self.parked.len != self.config.pages.len: return false
+  for i in 0 ..< min(self.sw.len, self.config.switches.len):
+    let s = self.config.switches[i]
+    if not s.paged or s.advanced: continue
+    self.parked[self.page][i] = Parked(is_on: self.sw[i].is_on, led: self.sw[i].led)
+    self.sw[i].is_on = self.parked[k][i].is_on
+    self.sw[i].led = self.parked[k][i].led
+  self.page = k
+  inc self.page_moves
+  true
+
+proc step_page*(self: var Engine, dir: int, wrap: bool): bool =
+  ## The next (dir > 0) or previous page: round from the last to the first
+  ## (`wrap`: a switch's Next page) or stopping at the ends (the encoder).
+  let n = self.config.page_count
+  if n < 2: return false
+  var k = self.page + (if dir > 0: 1 else: -1)
+  if wrap: k = (k + n) mod n
+  else: k = k.clamp(0, n - 1)
+  self.go_page(k)
+
 proc switch_edge*(self: var Engine, i: int, pressed: bool) =
   ## A physical switch edge on the main screen. Returns nothing; inspect
-  ## `pending`/`sw` for results.
+  ## `pending`/`sw` for results. A release goes to the page its press did
+  ## (a press that changed the page still gets its own release).
   if i < 0 or i >= self.config.switches.len: return
-  let s = self.config.switches[i]
+  if pressed: self.down_page[i] = self.page
+  elif self.down_page[i] != self.page and self.config.paged_rig and self.config.switches[i].paged and
+       not self.config.switches[i].advanced:
+    # Let go on another page than it was pressed on: the release is that page's.
+    let p = self.down_page[i]
+    let s = self.config.on_page(p, i)
+    if p >= self.parked.len or i >= self.parked[p].len or not self.parked[p][i].is_on: return
+    let ch = self.channel_of(s.channel)
+    case s.send_mode
+    of SEND_MOMENTARY:
+      self.parked[p][i].is_on = false
+      if s.cc_enabled: self.emit(cc(ch, s.cc, s.off_value))
+      for m in s.off_messages: self.emit(m)
+      if s.feedback_mode == FB_AUTO: self.parked[p][i].led = LED_UNLIT
+    of SEND_PAD:
+      self.parked[p][i].is_on = false
+      self.emit(note_off(ch, uint8(pad_note(s.pad))))
+    else: discard
+    return
+  let s = self.rec(i)
   if s.advanced: return             # the rules program's, if it's running
   case s.send_mode
+  of SEND_NEXT_PAGE, SEND_PREV_PAGE:
+    if pressed: discard self.step_page(if s.send_mode == SEND_NEXT_PAGE: 1 else: -1, wrap = true)
+  of SEND_GO_PAGE:
+    if pressed: discard self.go_page(s.to_page)
   of SEND_DISABLED:
     discard
   of SEND_PAD:
@@ -228,7 +332,7 @@ proc set_switch*(self: var Engine, i: int, on: bool) =
   ## sends its own messages and shows its own colours. Nothing if it's
   ## already there, disabled, a pad or advanced.
   if i < 0 or i >= self.config.switches.len: return
-  let s = self.config.switches[i]
+  let s = self.rec(i)
   if s.advanced or s.send_mode notin {SEND_TOGGLE, SEND_MOMENTARY}: return
   if self.sw[i].is_on == on: return
   self.sw[i].is_on = on
@@ -346,16 +450,16 @@ proc runs_rules*(self: Engine, i: int): bool =
     (self.sw[i].rgb < -1 and i < self.config.switches.len and self.config.switches[i].advanced))
 
 proc is_pad*(self: Engine, i: int): bool =
-  ## Switch i is a standard pad switch (PADS.md).
+  ## Switch i is a standard pad switch (PADS.md), on the page shown.
   i >= 0 and i < self.config.switches.len and i < self.sw.len and
-    not self.config.switches[i].advanced and self.config.switches[i].send_mode == SEND_PAD
+    not self.rec(i).advanced and self.rec(i).send_mode == SEND_PAD
 
 proc pad_heard(self: var Engine, m: MidiMsg) =
   ## A colour message (PADS.md): a note on, on any channel (the channel is how
   ## it shows), colours every pad switch on that note; velocity 0 or a note
   ## off darkens it.
   for i in 0 ..< self.config.switches.len:
-    if not self.is_pad(i) or pad_note(self.config.switches[i].pad) != int(m.data1): continue
+    if not self.is_pad(i) or pad_note(self.rec(i).pad) != int(m.data1): continue
     self.sw[i].pad = if m.kind == MIDI_NOTE_ON: pad_colour(m.channel, int(m.data2)) else: 0
 
 proc on_realtime*(self: var Engine, b: uint8, now: uint32) =
@@ -385,20 +489,25 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false
   if m.kind in {MIDI_NOTE_ON, MIDI_NOTE_OFF}: self.pad_heard(m)
   if m.kind != MIDI_CC: return
   let v = int(m.data2)
-  # Switches with midi feedback on this cc+channel.
-  for i in 0 ..< self.config.switches.len:
-    let s = self.config.switches[i]
-    if s.advanced or s.feedback_mode != FB_MIDI or s.send_mode in {SEND_PAD, SEND_DISABLED}: continue
-    if not s.cc_enabled: continue   # no standard CC to echo
-    if int(s.cc) != int(m.data1): continue
-    if self.channel_of(s.channel) != m.channel: continue
-    # Its on and off values set the state and LED; any other value is ignored.
-    if v == int(s.off_value):
-      self.sw[i].is_on = false
-      self.set_led(i, LED_UNLIT)
-    elif v == int(s.on_value):
-      self.sw[i].is_on = true
-      self.set_led(i, LED_LIT)
+  # Switches with midi feedback on this cc+channel (a paged switch's on every
+  # page: the gear's state is its, whichever page shows).
+  for p in 0 ..< self.config.page_count:
+    for i in 0 ..< self.config.switches.len:
+      if p > 0 and not (self.config.switches[i].paged and self.config.paged_rig): continue
+      let s = self.config.on_page(p, i)
+      if s.advanced or s.feedback_mode != FB_MIDI or s.send_mode notin {SEND_TOGGLE, SEND_MOMENTARY}: continue
+      if not s.cc_enabled: continue   # no standard CC to echo
+      if int(s.cc) != int(m.data1): continue
+      if self.channel_of(s.channel) != m.channel: continue
+      # Its on and off values set the state and LED; any other value is ignored.
+      if v != int(s.off_value) and v != int(s.on_value): continue
+      let on = v != int(s.off_value)
+      let shown = p == self.page or not (self.config.switches[i].paged and self.config.paged_rig)
+      if shown:
+        self.sw[i].is_on = on
+        self.set_led(i, if on: LED_LIT else: LED_UNLIT)
+      elif p < self.parked.len and i < self.parked[p].len:
+        self.parked[p][i] = Parked(is_on: on, led: if on: LED_LIT else: LED_UNLIT)
   # Absolute encoder tracking the host.
   let e = self.config.encoder
   if not e.advanced and e.mode == ENC_ABSOLUTE and e.feedback_mode == FB_MIDI and

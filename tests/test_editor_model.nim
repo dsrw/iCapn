@@ -17,7 +17,7 @@ from ../tools/demo_rigs import DEMOS, demo_doc
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
 from ../src/icaptain/rules/player import Player, init, switch_edge, tick, knob_editing
 from ../src/icaptain/rules/program import H_HOLD_MS, hdr
-from ../src/icaptain/rules/runtime import Runtime, led, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
+from ../src/icaptain/rules/runtime import Runtime, led, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed, set_page
 
 const ROOT = current_source_path.parent_dir.parent_dir
 
@@ -1418,9 +1418,9 @@ suite "When chosen steps, and a toggle's own steps":
     let up = pedal_upload(d)
     check up.error == ""
     var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
-    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
+    check rt.set_page(1)                                      # the pedal goes there (core0 tells the program)
     check rt.sent.map_it((it.number, it.value)) == @[(22, 127)]
-    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)    # back to main: nothing
+    check rt.set_page(0)                                      # back to main: nothing
     check rt.sent.len == 1
     rt.sent.set_len 0
     rt.switch_event(rt.control_at(CK_SWITCH, 2), EV_PRESS)

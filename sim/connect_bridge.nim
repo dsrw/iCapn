@@ -8,14 +8,15 @@ import std/[json, jsffi]
 import ../web/editor/app/[check, connect]
 
 proc js_upload(doc: cstring): cstring =
-  ## {error, program: [bytes], config: [bytes] (binary), fingerprint (hex)}
+  ## {error, program: [bytes], config: [bytes] (binary), fingerprint (hex),
+  ## advanced: the controls that run in the program}
   let up = pedal_upload(parse_json($doc))
   var program = new_j_array()
   for b in up.program: program.add %int(b)
   var config = new_j_array()
   for ch in up.config: config.add %ord(ch)
   cstring($(%*{"error": up.error, "program": program, "config": config,
-               "fingerprint": fp_hex(up.fingerprint)}))
+               "fingerprint": fp_hex(up.fingerprint), "advanced": up.advanced}))
 
 proc js_decide(doc, editor_fp, rig: cstring): cstring =
   ## The sync case and the dialog against the pedal's INFO `rig` ({id, version,

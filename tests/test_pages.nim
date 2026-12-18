@@ -1,0 +1,257 @@
+## Pages on the pedal (UNIFIED-CONFIG.md, "Pages"): the config's pages and the
+## records a switch has on each, the page switches, the engine's page and each
+## page's states, the menus, the binary form, `split` and `merge`, and a
+## program following the config's page. Included by test_all.nim (after
+## test_connect, test_sysex and test_rig_store, whose helpers it uses).
+
+const PAGED_RIG = """{"icapn": 1, "name": "Paged",
+  "gear": {"drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 20}]},
+           "dly": {"name": "Delay", "channel": 1, "follows": true, "toggles": [{"id": "on", "cc": 21}]},
+           "rev": {"name": "Reverb", "channel": 2, "toggles": [{"id": "on", "cc": 22}]}},
+  "pages": [{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}, {"id": "keys", "name": "Keys"}],
+  "controls": [
+    {"kind": "switch", "index": 1, "page": "main", "label": "DRV",
+     "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
+     "light": {"when": {"on": "drv", "part": "on"}, "colour": 2}},
+    {"kind": "switch", "index": 1, "page": "fx", "label": "DLY",
+     "on": {"press": [{"op": "toggle", "gear": "dly", "part": "on"}]},
+     "light": {"when": {"on": "dly", "part": "on"}, "colour": 3}},
+    {"kind": "switch", "index": 2, "label": "REV",
+     "on": {"press": [{"op": "toggle", "gear": "rev", "part": "on"}]},
+     "light": {"when": {"on": "rev", "part": "on"}, "colour": 4}},
+    {"kind": "switch", "index": 9, "label": "FX",
+     "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "fx"}]},
+     "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "colour": 5, "unlit": "off"}},
+    {"kind": "switch", "index": 10, "label": "PAGE",
+     "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]}, "light": 8}]}"""
+
+proc page_labels(ui: Ui, cfg: Config): seq[string] =
+  for it in ui.items(cfg): result.add it.label
+
+proc paged_split(text = PAGED_RIG): Split =
+  document.split(std_json.parse_json(text), std_json.parse_json(controls_to_json(default_config())))
+
+proc paged_config(text = PAGED_RIG): Config =
+  let (_, blob) = default_upload(std_json.parse_json(text))
+  result = default_config()
+  check load_config_blob(blob, result)
+
+proc merged(cfg: Config): JsonNode =
+  document.merge(controls_to_json(cfg), nil, std_json.parse_json(system_to_json(cfg.system))).doc
+
+proc splits_back(cfg: Config): bool =
+  ## The pedal's config, read into a document and sent back: the same controls,
+  ## nothing advanced, no program.
+  var cfg = cfg
+  cfg.learn = ""                        # (the source's gear's: a rig read back has its records' own)
+  let ctl = controls_to_json(cfg)
+  let doc = cfg.merged
+  let sp = document.split(doc, std_json.parse_json(ctl))
+  var back = cfg
+  load_controls(sp.controls, back)
+  result = controls_to_json(back) == ctl and sp.advanced.len == 0 and sp.program.len == 0
+  if not result: echo "  ", ctl, "\n  ", controls_to_json(back), "\n  ", sp.advanced, "\n  ", doc
+
+suite "pages on the pedal: the config":
+  test "an all-standard paged rig is the pedal's own: nothing advanced; as the editor has it, no program":
+    let sp = paged_split()
+    check sp.advanced.len == 0
+    let c = paged_config()
+    let again = document.split(c.merged, std_json.parse_json(controls_to_json(c)))
+    check again.program.len == 0 and again.source == "" and again.advanced.len == 0
+    check c.pages.len == 3 and c.page_name(1) == "Effects" and c.pages[2].id == "keys"
+    check c.switches[0].paged and c.switches[0].cc == 20 and c.switches[0].label == "DRV"
+    check c.on_page(1, 0).cc == 21 and c.on_page(1, 0).feedback_mode == FB_MIDI
+    check c.on_page(2, 0).send_mode == SEND_DISABLED           # no control on that page: inert
+    check not c.switches[1].paged and c.on_page(2, 1).cc == 22  # the same on every page
+    check c.switches[8].send_mode == SEND_GO_PAGE and c.switches[8].to_page == 1 and
+          c.switches[8].color == 5 and c.switches[8].unlit_level == 0
+    check c.switches[9].send_mode == SEND_NEXT_PAGE and c.switches[9].color == 8
+
+  test "merge brings the pages back, and they split the same again":
+    let c = paged_config()
+    let d = c.merged
+    check std_json.len(d["pages"]) == 3 and std_json.get_str(d["pages"][1]["name"]) == "Effects"
+    var on_pages: seq[string]
+    for ct in std_json.items(d["controls"]):
+      if std_json.get_int(std_json.`{}`(ct, "index")) == 1 and std_json.get_str(ct["kind"]) == "switch": on_pages.add std_json.get_str(std_json.`{}`(ct, "page"))
+    check on_pages == @["main", "fx"]                          # none on keys: it does nothing there
+    check splits_back(c)
+
+  test "the binary form keeps them, compactly":
+    let c = paged_config()
+    var back = default_config()
+    check load_config_blob(config_blob(c), back)
+    check controls_to_json(back) == controls_to_json(c) and same_rig(back, c)
+    check rig_fingerprint(back) == rig_fingerprint(c)
+    var flat = c
+    flat.pages = @[]
+    check config_blob(c).len - config_blob(flat).len < 200    # three pages, one paged switch
+
+  test "more pages than the pedal holds are refused":
+    var d = std_json.parse_json(PAGED_RIG)
+    for k in 0 ..< MAX_PAGES:
+      std_json.add(d["pages"], std_json.`%*`({"id": "x" & $k, "name": "X"}))
+    expect DocumentError: discard document.split(d, std_json.parse_json(controls_to_json(default_config())))
+
+suite "pages on the pedal: the engine":
+  test "page switches, each page's own states, a release where its press went":
+    var e = Engine.init(paged_config(), STD10)
+    e.switch_edge(0, true); e.switch_edge(0, false)            # Drive on (main)
+    check e.pending[^1].msg == cc(1, 20, 127) and e.sw[0].is_on
+    e.pending.set_len 0
+    e.switch_edge(9, true); e.switch_edge(9, false)            # Next page: Effects
+    check e.page == 1 and e.pending.len == 0 and not e.sw[0].is_on
+    e.switch_edge(0, true); e.switch_edge(0, false)            # Delay on (fx)
+    check e.pending[^1].msg == cc(1, 21, 127)
+    e.switch_edge(9, true); e.switch_edge(9, false)
+    e.switch_edge(9, true); e.switch_edge(9, false)            # round to Main
+    check e.page == 0 and e.sw[0].is_on                        # Drive's still on
+    check e.shade_of(8).level == 0                             # FX dark off its page...
+    e.switch_edge(8, true); e.switch_edge(8, false)
+    check e.page == 1 and e.shade_of(8) == shade(5)            # ...lit on it
+    check e.step_page(1, wrap = false) and e.page == 2
+    check not e.step_page(1, wrap = false) and e.page == 2     # the encoder stops at the ends
+    e.pending.set_len 0
+    e.switch_edge(0, true); e.switch_edge(0, false)            # nothing on Keys
+    check e.pending.len == 0
+
+  test "the gear's feedback reaches a page that isn't showing":
+    var e = Engine.init(paged_config(), STD10)
+    check e.page == 0
+    e.on_midi_in(cc(1, 21, 127))                               # the delay says it's on
+    check not e.sw[0].is_on                                    # (Drive's showing)
+    check e.go_page(1) and e.sw[0].is_on and e.sw[0].led == LED_LIT
+
+  test "a reload keeps the page and each page's states":
+    var e = Engine.init(paged_config(), STD10)
+    discard e.go_page(1)
+    e.switch_edge(0, true); e.switch_edge(0, false)
+    var c = e.config
+    c.switches[1].color = 6                                    # a change elsewhere
+    e.reconfigure(c)
+    check e.page == 1 and e.sw[0].is_on
+
+suite "pages on the pedal: core0":
+  test "uploaded with no program; the editor's page tab and the encoder move it":
+    discard app_rules_reset()
+    Hal.init(STD10).flash_clear()
+    var app = IoApp.init(STD10, default_config())
+    let (prog, blob) = default_upload(paged_config().merged)   # (as the editor has it)
+    check prog.len == 0
+    discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
+    discard app.out_frames()
+    check app.engine.config.paged_rig and not app.rules_on
+    var b: seq[uint8]
+    b.put_num(2, 2)
+    check app.send(connect_frame(CMD_PAGE, b)).reply_of.cmd == CMD_ACK and app.engine.page == 2
+    check app.status_line(app.hal.ticks_ms).text == "Keys"
+    app.engine.config.system.encoder_use = EU_PAGE
+    app.hal.enc_delta = -5; discard app.tick()
+    check app.engine.page == 0
+    app.hal.sw_down[9] = true; discard app.tick()
+    app.hal.sw_down[9] = false; discard app.tick()
+    check app.engine.page == 1 and app.last_status.page == 1
+
+  test "a program with pages follows the pedal's, and moves it":
+    # Switch 3 runs in the program on Effects (a group); Next page is the pedal's own.
+    discard app_rules_reset()
+    Hal.init(STD10).flash_clear()
+    var app = IoApp.init(STD10, default_config())
+    var d = std_json.parse_json(PAGED_RIG)
+    d["groups"] = std_json.`%*`({"quiet": {"name": "Quiet", "sets": {"rev": {"on": false}}}})
+    d["pages"][1]["do"] = std_json.`%*`([{"op": "send", "midi": [{"cc": 99, "value": 1}], "channel": 3}])
+    std_json.add(d["controls"], std_json.`%*`({"kind": "switch", "index": 3, "page": "fx", "label": "MAIN",
+      "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "main"}]},
+      "light": {"while": "down", "colour": 2}}))
+    let (prog, blob) = default_upload(d)
+    check prog.len > 0
+    discard app.send_all(host_frames(TARGET_RULES, prog))
+    discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
+    discard app.out_frames()
+    check app.rules_on and app.engine.config.paged_rig and app.engine.config.switches[2].advanced
+    discard app.midi_of()
+    app.hal.sw_down[9] = true; discard app.tick()             # the pedal's Next page...
+    app.hal.sw_down[9] = false; discard app.tick()
+    check app.engine.page == 1 and app.rules.rt.page == 1     # ...and the program's page with it
+    for _ in 0 ..< 4: discard app.pass()
+    check cc(3, 99, 1).to_bytes in app.midi_of()              # what going to Effects does
+    app.hal.sw_down[2] = true; discard app.tick()             # the program's switch: to Main
+    app.hal.sw_down[2] = false; discard app.tick()
+    check app.rules.rt.page == 0 and app.engine.page == 0
+
+suite "pages on the pedal: the menus":
+  proc pick(ui: var Ui, cfg: var Config, act: ItemAct) =
+    ui.sel = ui.item_row(cfg, act)
+    check ui.sel >= 0
+    ui.click(cfg)
+
+  test "Pages: add, name, move, delete; each edit reads back into the editor the same":
+    var cfg = factory_rig()
+    var ui = Ui.init()
+    ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP), NavEntry(screen: SC_RIG)]
+    ui.pick(cfg, AC_NAV_PAGES)
+    check ui.screen == SC_PAGES and ui.page_labels(cfg)[^1] == "Add page"
+    ui.pick(cfg, AC_PAGE_ADD)                                  # two pages: every switch its own on each
+    check cfg.pages.len == 2 and cfg.switches[0].paged and cfg.on_page(1, 0).send_mode == SEND_DISABLED
+    check ui.page_labels(cfg) == @["Main", "Page 2", "Add page"]
+    check splits_back(cfg)
+    ui.pick(cfg, AC_PAGE_ADD)
+    check cfg.pages.len == 3 and cfg.pages[2].id != cfg.pages[1].id
+    ui.sel = 1; ui.click(cfg)                                  # Page 2...
+    check ui.screen == SC_PAGE and screen_title(ui, cfg) == "Page 2"
+    ui.pick(cfg, AC_PAGE_NAME)                                 # ...named FX
+    check ui.screen == SC_KEYBOARD
+    ui.kbd.buffer = "FX"
+    ui.kbd.sel = ui.kbd_keys.find("DONE"); ui.click(cfg)
+    check cfg.pages[1].name == "FX"
+    let fx = cfg.pages[1].id
+    ui.pick(cfg, AC_PAGE_UP)                                   # first now
+    check cfg.pages[0].id == fx and ui.page_pick == 0
+    check cfg.switches[0].send_mode == SEND_DISABLED and cfg.on_page(1, 0).send_mode == SEND_TOGGLE
+    check splits_back(cfg)
+    ui.pick(cfg, AC_PAGE_DOWN)
+    check cfg.pages[1].id == fx and cfg.switches[0].send_mode == SEND_TOGGLE
+    ui.pick(cfg, AC_PAGE_DELETE)
+    check ui.screen == SC_CONFIRM
+    ui.click(cfg)                                              # Yes
+    check cfg.pages.len == 2 and ui.screen == SC_PAGES
+    check splits_back(cfg)
+
+  test "a switch on a page: its page's record, Same on every page, the page modes":
+    var cfg = paged_config()
+    var ui = Ui.init()
+    ui.page = 1                                                # (core0 says: on Effects)
+    ui.open_switch_editor(0)
+    check "Same on every page" in ui.page_labels(cfg)
+    check screen_title(ui, cfg) == "Footswitch 1 . Effects"
+    ui.pick(cfg, AC_SW_CC)
+    ui.rotate(cfg, 1); ui.rotate(cfg, 1); ui.click(cfg)
+    check cfg.on_page(1, 0).cc == 23 and cfg.switches[0].cc == 20   # only Effects' changed
+    check splits_back(cfg)
+    ui.open_switch_editor(1)
+    ui.pick(cfg, AC_SW_SHARED)                                 # REV its own on each page (each a copy)
+    check cfg.switches[1].paged and cfg.on_page(2, 1) == cfg.on_page(0, 1)
+    check splits_back(cfg)                                     # (each page's its own gear)
+    ui.pick(cfg, AC_SW_MODE)
+    while cfg.on_page(1, 1).send_mode != SEND_GO_PAGE: ui.rotate(cfg, 1)
+    ui.click(cfg)
+    check "Page" in ui.page_labels(cfg) and "CC" notin ui.page_labels(cfg)
+    ui.pick(cfg, AC_SW_TO_PAGE)
+    ui.rotate(cfg, 1); ui.rotate(cfg, 1); ui.click(cfg)
+    check cfg.on_page(1, 1).to_page == 2 and cfg.on_page(0, 1).send_mode == SEND_TOGGLE
+    check splits_back(cfg)
+    ui.pick(cfg, AC_SW_SHARED)                                 # the same on every page again: this page's
+    check not cfg.switches[1].paged and cfg.switches[1].send_mode == SEND_GO_PAGE
+    check splits_back(cfg)
+
+  test "without pages the menus offer no page modes":
+    var cfg = factory_rig()
+    var ui = Ui.init()
+    ui.open_switch_editor(0)
+    check "Same on every page" notin ui.page_labels(cfg)
+    ui.pick(cfg, AC_SW_MODE)
+    for _ in 0 ..< 8:
+      ui.rotate(cfg, 1)
+      check cfg.switches[0].send_mode notin PAGE_MODES
+    ui.click(cfg)

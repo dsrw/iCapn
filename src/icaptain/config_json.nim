@@ -162,13 +162,32 @@ proc load_system*(text: open_array[char]): SystemConfig =
 
 # --- controls --------------------------------------------------------------
 
+proc send_mode_key*(m: SendMode): string =
+  ## A switch's mode as controls.json says it.
+  case m
+  of SEND_MOMENTARY: "momentary"
+  of SEND_TOGGLE: "toggle"
+  of SEND_PAD: "pad"
+  of SEND_DISABLED: "disabled"
+  of SEND_NEXT_PAGE: "next_page"
+  of SEND_PREV_PAGE: "prev_page"
+  of SEND_GO_PAGE: "go_page"
+
 proc switch_to_j(s: Switch): JVal =
   result = jobj()
   if s.label.len > 0: result["label"] = jstr(s.label)
   if s.advanced:
     result["advanced"] = jbool(true)   # the rest is in the advanced source
     return
-  result["send_mode"] = jstr(($s.send_mode)[5 .. ^1].to_lower_ascii)
+  if s.paged: result["paged"] = jbool(true)
+  result["send_mode"] = jstr(send_mode_key(s.send_mode))
+  if s.send_mode in PAGE_MODES:
+    if s.send_mode == SEND_GO_PAGE: result["page"] = jint(s.to_page)
+    result["color"] = jint(s.color)
+    if s.lit_level != FULL_LEVEL: result["lit_level"] = jint(s.lit_level)
+    if s.unlit_color != 0: result["unlit_color"] = jint(s.unlit_color)
+    if s.unlit_level >= 0: result["unlit_level"] = jint(s.unlit_level)
+    return
   result["channel"] = chan_to_j(s.channel)
   if s.send_mode == SEND_PAD:
     let pad = jobj()
@@ -194,11 +213,9 @@ proc switch_to_j(s: Switch): JVal =
     if s.unlit_level >= 0: result["unlit_level"] = jint(s.unlit_level)
 
 proc parse_send_mode(s: string): SendMode =
-  case s
-  of "toggle": SEND_TOGGLE
-  of "pad": SEND_PAD
-  of "disabled": SEND_DISABLED
-  else: SEND_MOMENTARY
+  result = SEND_MOMENTARY
+  for m in SendMode:
+    if s == send_mode_key(m): return m
 
 proc parse_feedback(s: string): FeedbackMode =
   case s
@@ -212,7 +229,15 @@ proc switch_from_j(v: JVal, idx: int): Switch =
   if v.get_bool("advanced", false):
     result.advanced = true
     return
+  result.paged = v.get_bool("paged", false)
   result.send_mode = parse_send_mode(v.get_str("send_mode", "momentary"))
+  if result.send_mode in PAGE_MODES:
+    result.to_page = v.get_int("page", 0).clamp(0, MAX_PAGES - 1)
+    result.color = v.get_int("color", 0).clamp(0, PALETTE_MAX_INDEX)
+    result.lit_level = v.get_int("lit_level", FULL_LEVEL).clamp(0, 100)
+    result.unlit_color = v.get_int("unlit_color", 0).clamp(0, PALETTE_MAX_INDEX)
+    result.unlit_level = v.get_int("unlit_level", -1).clamp(-1, 100)
+    return
   result.channel = chan_from_j(v.get("channel"))
   if result.send_mode == SEND_PAD:
     let pad = v.get("pad")
@@ -330,6 +355,26 @@ proc controls_to_json*(c: Config): string =
   let ex = jarr()
   for e in c.expression: ex.add exp_to_j(e)
   root["expression"] = ex
+  if c.pages.len > 0:
+    # The rig's pages: each one's id and name, and past the first, the records
+    # its paged switches have there (by switch; {} for one that's the same on
+    # every page).
+    let pages = jarr()
+    for p, pg in c.pages:
+      let o = jobj()
+      o["id"] = jstr(pg.id)
+      o["name"] = jstr(pg.name)
+      if p > 0 and c.pages.len >= 2:
+        let recs = jarr()
+        for i in 0 ..< c.switches.len:
+          if c.switches[i].paged and not c.switches[i].advanced and i < pg.switches.len:
+            var s = pg.switches[i]
+            s.paged = true
+            recs.add switch_to_j(s)
+          else: recs.add jobj()
+        o["switches"] = recs
+      pages.add o
+    root["pages"] = pages
   if c.learn.len > 0: root["learn"] = jstr(c.learn)   # packed (`models/learn`)
   root.to_json_string
 
@@ -349,6 +394,23 @@ proc load_controls*(text: open_array[char], into: var Config) =
   if ex != nil and ex.kind == JArray:
     into.expression = @[]
     for i, e in ex.items: into.expression.add exp_from_j(e, i)
+  into.pages = @[]
+  let pages = root.get("pages")
+  if pages != nil and pages.kind == JArray:
+    for p, o in pages.items:
+      if p >= MAX_PAGES: break
+      var pg = Page(id: o.get_str("id", ""), name: o.get_str("name", ""))
+      if p > 0:
+        let recs = o.get("switches")
+        for i in 0 ..< into.switches.len:
+          let r = if recs != nil and recs.kind == JArray and i < recs.items.len: recs.items[i] else: nil
+          if r != nil and r.kind == JObject and r.get("send_mode") != nil:
+            pg.switches.add switch_from_j(r, i)
+            pg.switches[^1].paged = true
+          else: pg.switches.add default_switch(uint8(i + 1))
+      into.pages.add pg
+  if into.pages.len < 2:
+    for s in into.switches.mitems: s.paged = false
   into.learn = ""                      # the rig's: never kept from another one
   let l = root.get("learn")
   if l != nil and l.kind == JString and l.sval.len <= LEARN_TEXT_MAX: into.learn = l.sval
