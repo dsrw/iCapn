@@ -203,8 +203,8 @@ suite "gear":
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
-    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "headrush_core", "headrush_flex_prime", "headrush_gigboard", "headrush_mx5", "headrush_pedalboard", "headrush_prime", "ampero", "ampero2_stage", "ampero2_stomp", "helix", "helix_stadium", "mooer_ge300", "nux_trident", "thu", "pocket_master", "valeton_gp200"]   # by title
-    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "HeadRush Core", "HeadRush Flex Prime", "HeadRush Gigboard", "HeadRush MX5", "HeadRush Pedalboard", "HeadRush Prime", "Ampero", "Ampero II Stage", "Ampero II Stomp", "Helix", "Stadium", "GE300", "Trident", "TH-U", "Pocket Master", "GP-200"]
+    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "headrush_core", "headrush_flex_prime", "headrush_gigboard", "headrush_mx5", "headrush_pedalboard", "headrush_prime", "ampero", "ampero2_stage", "ampero2_stomp", "helix", "helix_stadium", "mooer_ge300", "nux_trident", "thu", "pocket_master", "valeton_gp150", "valeton_gp180", "valeton_gp200", "valeton_gp50"]   # by title
+    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "HeadRush Core", "HeadRush Flex Prime", "HeadRush Gigboard", "HeadRush MX5", "HeadRush Pedalboard", "HeadRush Prime", "Ampero", "Ampero II Stage", "Ampero II Stomp", "Helix", "Stadium", "GE300", "Trident", "TH-U", "Pocket Master", "GP-150", "GP-180", "GP-200", "GP-50"]
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")

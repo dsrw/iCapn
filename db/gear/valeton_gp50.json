@@ -1,0 +1,342 @@
+{
+  "icapn_gear": 1,
+  "id": "valeton_gp50",
+  "title": "Valeton GP-50",
+  "maker": "Valeton",
+  "model": "GP-50",
+  "kind": "modeller",
+  "covers": "firmware V1.1.0 (its MIDI list)",
+  "sources": [
+    {
+      "id": "list",
+      "ref": "Valeton GP-50 MIDI List, firmware V1.1.0 (MIDI Control Information List)",
+      "url": "https://www.valeton.net/download/313/midi-list/24253/gp-50_midi-list_en_firmware-v1-1-0-pdf.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "from valeton.net/user-manual"
+    }
+  ],
+  "source": "list",
+  "notes": "A patch is chosen by CC 0 (00-99), not program change: 00-07 listed. Modules, EXP, looper play and drum sync on at 64-127, off at 0-63 (127 and 0 sent); the tuner, looper and drum play's values aren't given (127 on, 0 off sent). The drum menu, tap (listed as \"Tap Tempo on/off\") and CTRL 1-2 are listed as 0-127 (127 sent). Left out: master volume, patch BPM and patch volume steps (CC 17/19/21: 0-63 down, 64-127 up) and tempo (CC 73 with CC 74). Its MIDI channel and what it sends back aren't in the list (1 here).",
+  "gear": {
+    "name": "GP-50",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Patch",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "p00",
+            "name": "00",
+            "value": 0
+          },
+          {
+            "id": "p01",
+            "name": "01",
+            "value": 1
+          },
+          {
+            "id": "p02",
+            "name": "02",
+            "value": 2
+          },
+          {
+            "id": "p03",
+            "name": "03",
+            "value": 3
+          },
+          {
+            "id": "p04",
+            "name": "04",
+            "value": 4
+          },
+          {
+            "id": "p05",
+            "name": "05",
+            "value": 5
+          },
+          {
+            "id": "p06",
+            "name": "06",
+            "value": 6
+          },
+          {
+            "id": "p07",
+            "name": "07",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "mode",
+        "name": "Unit mode",
+        "send": {
+          "cc": 28
+        },
+        "options": [
+          {
+            "id": "patch",
+            "name": "Patch",
+            "value": 0
+          },
+          {
+            "id": "stomp",
+            "name": "Stomp",
+            "value": 127
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "exp_on",
+        "name": "EXP on",
+        "cc": 13,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "nr",
+        "name": "NR",
+        "cc": 48,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "pre",
+        "name": "PRE",
+        "cc": 49,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dst",
+        "name": "DST",
+        "cc": 50,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "ns",
+        "name": "N-S",
+        "cc": 51,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "amp",
+        "name": "AMP",
+        "cc": 52,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "cab",
+        "name": "CAB",
+        "cc": 53,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "eq",
+        "name": "EQ",
+        "cc": 54,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "mod",
+        "name": "MOD",
+        "cc": 55,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dly",
+        "name": "DLY",
+        "cc": 56,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "rvb",
+        "name": "RVB",
+        "cc": 57,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 58,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "looper",
+        "name": "Looper",
+        "cc": 59,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop_play",
+        "name": "Looper play",
+        "cc": 62,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drum_play",
+        "name": "Drum play",
+        "cc": 93,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drum_sync",
+        "name": "Drum sync",
+        "cc": 96,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "master",
+        "name": "Master volume",
+        "cc": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "volume",
+        "name": "Patch volume",
+        "cc": 7,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "exp",
+        "name": "EXP",
+        "cc": 11,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "rec_volume",
+        "name": "Looper record volume",
+        "cc": 66,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "play_volume",
+        "name": "Looper playback volume",
+        "cc": 67,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "rhythm",
+        "name": "Drum type",
+        "cc": 94,
+        "min": 0,
+        "max": 9
+      },
+      {
+        "id": "drum_volume",
+        "name": "Drum volume",
+        "cc": 95,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "prev_preset",
+        "name": "Patch -",
+        "send": [
+          {
+            "cc": 24,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Patch +",
+        "send": [
+          {
+            "cc": 25,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "name": "Looper record",
+        "send": [
+          {
+            "cc": 60,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "delete_loop",
+        "name": "Delete loop",
+        "send": [
+          {
+            "cc": 65,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 75,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "drums",
+        "name": "Drum menu",
+        "send": [
+          {
+            "cc": 92,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl1",
+        "name": "CTRL 1",
+        "send": [
+          {
+            "cc": 69,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl2",
+        "name": "CTRL 2",
+        "send": [
+          {
+            "cc": 70,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}
