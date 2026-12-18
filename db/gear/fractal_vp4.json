@@ -35,11 +35,36 @@
       "ref": "Axe-Fx III MIDI for Third-Party Devices, rev 1.4 (SysEx: bypass, channel, scene, names, looper, tap, tuner, status dump)",
       "url": "https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf",
       "kind": "official",
-      "confidence": "high"
+      "confidence": "high",
+      "note": "written for the Axe-Fx III, FM3 and FM9; not for the VP4 (thread, below)"
+    },
+    {
+      "id": "manual106",
+      "ref": "Fractal Audio VP4 owner's manual v1.06 (2024-10-23), SETUP > MIDI/Remote: no Send Realtime Sysex setting (MIDI Channel, MIDI Thru, Receive / Send MIDI PC, Ignore Redundant PC, the controller assignments)",
+      "url": "https://www.fractalaudio.com/downloads/manuals/VP4/VP4-Owners-Manual.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "read in a browser 2026-12-18"
+    },
+    {
+      "id": "wiki",
+      "ref": "Fractal Audio wiki, \"MIDI\" (VP4 and AM4: MIDI clock received only; MIDI over USB not echoed to MIDI out) and \"MIDI SysEx\" (model 0x14; \"Mode Via CC Value\" on current firmware, footswitch-mode SysEx on older)",
+      "url": "https://wiki.fractalaudio.com/wiki/index.php?title=MIDI_SysEx",
+      "kind": "community",
+      "confidence": "medium",
+      "note": "read in a browser 2026-12-18"
+    },
+    {
+      "id": "thread",
+      "ref": "Fractal Audio forum, \"Third-Party MIDI Spec\": a staff post of 2025-04-07 says Fractal aims to produce a version of the third-party spec for VP4 support when time permits",
+      "url": "https://forum.fractalaudio.com/threads/third-party-midi-spec.140602/page-13",
+      "kind": "official",
+      "confidence": "high",
+      "note": "a Fractal staff post (Admin), read with the owner's login"
     }
   ],
   "source": "manual",
-  "notes": "104 presets in banks A-Z of four, by program change (A1 taken as 0, so the bank's letter and number count up from it): A1-B4 listed. Scenes 1-4 by CC value 0-3, wrapping. The VP4 has no fixed CCs: Scene Select, Scene +1/-1, Preset +1/-1, FX 1-4 bypass and channel, tap tempo, tuner and External 1-4 are each assigned in SETUP > MIDI/Remote. The CCs here are a proposal to set up there: Scene Select on CC 17 and External 1 on CC 11 (the manual's own examples), tap tempo and tuner the Axe-Fx II's fixed CCs. FX bypass and the rest have nothing to propose; assign them and add them here. Its MIDI in and out are 3.5 mm TRS jacks (MIDI over USB too). What it sends back: a program change on preset load (Send MIDI PC) and MIDI thru when on. Whether it answers the Axe-Fx III's third-party SysEx isn't documented (https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf).",
+  "notes": "104 presets in banks A-Z of four, by program change (A1 taken as 0, so the bank's letter and number count up from it): A1-B4 listed. Scenes 1-4 by CC value 0-3, wrapping. The VP4 has no fixed CCs: Scene Select, Scene +1/-1, Preset +1/-1, FX 1-4 bypass and channel, tap tempo, tuner and External 1-4 are each assigned in SETUP > MIDI/Remote. The CCs here are a proposal to set up there: Scene Select on CC 17 and External 1 on CC 11 (the manual's own examples), tap tempo and tuner the Axe-Fx II's fixed CCs. FX bypass and the rest have nothing to propose; assign them and add them here. Its MIDI in and out are 3.5 mm TRS jacks (MIDI over USB too). What it sends back: a program change on preset load (Send MIDI PC) and MIDI thru when on (MIDI over USB isn't passed to the MIDI out, nor the other way). It has no Send Realtime Sysex (no tuner or tempo push), it takes MIDI clock but doesn't send it, and it doesn't answer the Axe-Fx III's third-party SysEx: Fractal said in 2025 that a VP4 edition of that guide is still to come (correcting this record's earlier \"isn't documented\"). Its SysEx model number is 0x14. On current firmware a CC can be given \"Mode Via CC Value\" in SETUP (value 0 Mode Select, 1 Preset, 2 Scene, 3 FX, 4 Tuner/Tap Tempo); there's no fixed CC to propose for it.",
   "gear": {
     "name": "VP4",
     "channel": 1,
