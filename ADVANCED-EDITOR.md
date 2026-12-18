@@ -431,6 +431,16 @@ by itself (UNIFIED-CONFIG.md). Back to Steps, the two become the toggle step
 and its light again; other states' second state's steps become the press's.
 - The expression jacks (as switches) and the encoder's push have Steps,
   States and Momentary too, without colours.
+- **What a change keeps, and what goes** (2026-12-18, after the review):
+  changing a switch's mode keeps its steps where they fit (into Remembers its
+  own state: a toggle's other steps in both states, When let go kept; into Tap
+  or hold: its other steps and When let go stay) and says, with Undo, what went
+  when they don't. **Tap or hold turns knob editing off** for that switch (both
+  want the hold); the panel says why. A switch that remembers its state edits
+  the knobs of the gear its states act on (momentary doesn't). Deleting a
+  part, an option, a page, a group or a Pedal number leaves what used it with
+  an empty pick (a problem to fix), never something else in its place.
+  **Clearing a shared switch clears it on every page** (Undo brings it back).
 - **Switch modes, smaller** (2026-12-17): **Acts on gear** (Steps: each press
   does its steps, its light following what they turn on), **Remembers its
   own state** (States) and **Tap or hold**. Momentary went into Remembers its

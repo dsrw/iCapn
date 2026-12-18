@@ -994,6 +994,10 @@ suite "documents":
       d["controls"][0]["on"]["press"].add %*{"op": "send", "channel": 1, "midi": [{"pc": 200}]})
     check "at most" in refused(proc (d: JsonNode) = d["controls"].elems[0]["index"] = %99)
     check "twice" in refused(proc (d: JsonNode) = d["controls"].add d["controls"][0].copy)
+    check "true or false" in refused(proc (d: JsonNode) = d["groups"] = %*{"g": {"sets": {"d": {"on": "true"}}}})
+    check "one of its options" in refused(proc (d: JsonNode) =
+      d["gear"]["d"]["lists"] = %*[{"id": "ch", "send": "pc", "options": [{"id": "a", "value": 1}]}]
+      d["groups"] = %*{"g": {"sets": {"d": {"ch": "b"}}}})
 
   test "a page's own steps stay though only the encoder (or the editor's tabs) changes pages":
     let doc = %*{"icapn": 1, "pages": [{"id": "main"}, {"id": "fx", "do": [{"op": "turn", "gear": "d", "part": "on", "on": true}]}],

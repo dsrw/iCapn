@@ -1259,6 +1259,20 @@ proc lower_doc(doc: JsonNode): JsonNode =
   for id, gr in l.groups:                  # no group sets what's only read (the battery, power)
     for pid, _ in gr{"sets"}{PEDAL_ID}.get_fields:
       if is_read_only_part(PEDAL_ID, pid): fail("group '" & id & "': the Pedal's '" & pid & "' is only read, never set")
+    # what it sets, each the right kind of value (used or not: a group is checked as written)
+    for gid, ps in gr{"sets"}.get_fields:
+      if gid notin l.gear: continue        # (gear that's gone: the group is left out)
+      for pid, v in ps.get_fields:
+        let g = l.gear[gid]
+        case g.part_kind(pid)
+        of TOGGLES:
+          if v.kind != JBool: fail("group '" & id & "': " & gid & "." & pid & " is true or false (not " & $v & ")")
+        of LISTS:
+          if v.kind != JString or v.get_str notin g.find_part(pid).option_ids:
+            fail("group '" & id & "': " & gid & "." & pid & " is one of its options' ids (not " & $v & ")")
+        of KNOBS:
+          if v.kind != JInt: fail("group '" & id & "': " & gid & "." & pid & " is a number (not " & $v & ")")
+        else: discard
   for t in doc{"timers"}.get_elems:
     let id = t{"id"}.get_str
     if id == "" or '.' in id: fail("timer '" & id & "': an id without '.'")
