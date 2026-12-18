@@ -1993,16 +1993,26 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
   if l{"by"} != nil:
     let (g, p) = c.light_by
     return "depending on " & d.ref_text(g, p) & (if d.gear(g).is_memory: "" else: "'s option")
-  if l{"while"} != nil: return "while pressed"
+  if l{"while"} != nil:
+    if d.light_mode(c) == "first":            # following a first step with nothing on or off to show yet
+      let first = c{"on"}{"press"}{0}
+      return (if first != nil and d.step_missing(first) != "": "while pressed, till its first step is finished"
+              else: "while pressed (its first step has nothing on or off to follow)")
+    return "while pressed"
   if l.is_read("pad"):
     return "in the colour the computer gives " & d.ref_text(l["pad"].get_str, l["part"].get_str) & " (dark till it does)"
   let w = l{"when"}
+  proc while_text(x: JsonNode): string =
+    if d.cond_missing(x) != "": "by a condition still to pick" else: "while " & d.cond_text(x)
   if w.cond_kind != "" and l{"elif"} != nil:
-    result = "while " & d.cond_text(w)
+    result = while_text(w)
+    var open = 0
     for e in l["elif"].get_elems:
-      if e{"when"}.cond_kind != "": result &= ", else in another colour while " & d.cond_text(e["when"])
+      if e{"when"}.cond_kind == "" or d.cond_missing(e["when"]) != "": inc open
+      else: result &= ", else in another colour while " & d.cond_text(e["when"])
+    if open > 0: result &= (if open == 1: " (an Else if still to pick)" else: " (" & $open & " Else ifs still to pick)")
     return
-  if w.cond_kind != "": return "while " & d.cond_text(w)
+  if w.cond_kind != "": return while_text(w)
   if w{"or"} != nil and w["or"].get_elems.all_it(it.cond_kind == "group"):
     return "while the rig matches any of its groups"
   if w{"eq"} != nil:
@@ -3109,7 +3119,12 @@ proc colour_uses*(d: JsonNode, index: int): seq[string] =
     var xs = c.control_colours
     for ev in c.event_keys: xs.add step_colours(c.read_steps(ev))
     for x in c{"states"}.get_elems: xs.add step_colours(x{"do"})
-    if index in xs: result.note d.describe(c)
+    if index in xs:
+      var w = d.describe(c).split('@')[0]
+      if d.paged and c{"page"} != nil:
+        let pg = c["page"].get_str
+        w &= " on " & (let k = d.page_index(pg); if k >= 0: d.pages[k].name_of(pg) else: pg)
+      result.note w
   for (key, xs) in d.doc_lists:
     if index in step_colours(xs):
       result.note(if key.starts_with("timer:"): "timer " & d.timer(key[6 .. ^1]).name_of(key[6 .. ^1])

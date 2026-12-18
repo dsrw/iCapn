@@ -594,7 +594,7 @@ suite "conditions":
     check c["light"]["colour"].get_int == 3 and c["light"]{"when"}{"or"} != nil
     d.set_light_mode(c, "cond")
     check c["light"]["when"] == %*{"on": "", "part": ""}
-    check d.lit_text(c) == "while ? is on"
+    check d.lit_text(c) == "by a condition still to pick"           # (not "while ? is on")
     c["light"]["when"] = %*{"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}
     check d.lit_text(c) == "while Loop mode is Blue"                # the Pedal's list
     c["light"]["when"] = %*{"on": "delay", "part": "on"}
@@ -2331,3 +2331,22 @@ suite "the examples are what the editor makes":
     check "helix" in d.edit_knobs_targets(c)
     check d.edit_knobs(c) == c["edit_knobs"]
     check playable(d).control(sw(3))["edit_knobs"] == c["edit_knobs"]
+
+suite "the panel's words":
+  test "a light's summary says what the dropdown says: following an unfinished first step, an Else if to pick":
+    var d = new_doc()
+    d["gear"]["fx"] = %*{"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 22}], "actions": [{"id": "tap", "send": [{"cc": 40, "value": 127}]}]}
+    let c = d.ensure_control(sw(1))
+    c.steps.add new_step("toggle")                          # no gear yet
+    d.auto_light(c)
+    check d.light_mode(c) == "first" and d.lit_text(c) == "while pressed, till its first step is finished"
+    c["on"]["press"].elems[0] = %*{"op": "trigger", "gear": "fx", "part": "tap"}
+    d.auto_light(c)
+    check d.light_mode(c) == "first" and d.lit_text(c) == "while pressed (its first step has nothing on or off to follow)"
+    c["light"] = %*{"when": {"on": "fx", "part": "on"}, "colour": 4}
+    d.add_light_elif(c)
+    check d.lit_text(c) == "while FX is on (an Else if still to pick)"
+
+  test "too big for the pedal: in bytes, never \"16 KB; it holds 16\"":
+    check too_big(16380, 16 * 1024 - 12, "settings") ==
+      "The rig is too big for the pedal: its settings are 8 bytes over what it holds (16372 bytes, about 16 KB)."

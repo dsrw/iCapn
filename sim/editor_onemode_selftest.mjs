@@ -9,6 +9,7 @@
 // (The same over a fake cable to a "real" pedal: editor_connect_selftest.)
 //   node sim/editor_onemode_selftest.mjs            both engines
 //   ICAP_SIM_ENGINE=host node sim/editor_onemode_selftest.mjs     one
+//   ICAP_WORDS_ONLY=1 node sim/editor_onemode_selftest.mjs        only the panel's words
 // Needs Google Chrome (CHROME=path to override) and the built
 // editor and simulator (web/editor/build.sh, sim/web/build.sh).
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -496,11 +497,118 @@ async function touch(base) {
   }
 }
 
+// The panel's words: what it says matches what the rig does (one engine: nothing here
+// depends on it). A rig with a loop of steps, Tap or hold, an Else if, a step to pick.
+const WORDS_RIG = {
+  icapn: 1, name: 'Words',
+  gear: { thu: { name: 'TH-U', channel: 1,
+    toggles: [{ id: 'rot', name: 'Rot', cc: 20, do_on: [{ op: 'next', gear: 'thu', part: 'drive' }] }, { id: 'ts', name: 'TS', cc: 21 }],
+    lists: [{ id: 'drive', name: 'Drive', send: 'pc', options: [
+      { id: 'ts', name: 'TS', value: 0, do: [{ op: 'turn', gear: 'thu', part: 'rot', on: true }] }, { id: 'muff', name: 'Muff', value: 1 }] }],
+    knobs: [{ id: 'mix', name: 'Mix', cc: 30 }] } },
+  controls: [
+    { kind: 'switch', index: 1, on: { press: [{ op: 'pick', gear: 'thu', part: 'drive', option: 'muff' }] } },
+    { kind: 'switch', index: 2, on: { press: [{ op: 'toggle', gear: 'thu', part: 'ts' }],
+      release: [{ op: 'if', cond: { held: true }, then: [{ op: 'toggle', gear: 'thu', part: 'ts' }] }] } },
+    { kind: 'switch', index: 3, on: { press: [{ op: 'if', cond: { on: 'thu', part: 'ts' }, then: [],
+      else: [{ op: 'if', cond: { on: 'thu', part: 'rot' }, then: [] }] }] } },
+    { kind: 'switch', index: 4, on: { press: [{ op: 'toggle' }] } }],
+};
+
+async function words(base) {
+  console.log('-- the panel\'s words');
+  const b = await browser();
+  const { evaluate: ev } = b;
+  const until = async (js, ms = 8000) => {
+    const end = Date.now() + ms;
+    for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
+  };
+  const frame = () => ev(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))`);
+  const panel = () => ev(`document.querySelector('.rbody')?.textContent ?? ''`);
+  try {
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=host` });
+    await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
+    await ev(H);
+    await ev(`__t.setting('edit')`);
+    // the band rig: its Settings (nothing before "These go"), its palette's last colour in use
+    await ev(`__t.click('.btn', '⚙ Settings')`);
+    await frame();
+    check('Settings, no pedal connected: "These go with this rig", not "The rest"',
+          /These go with this rig/.test(await panel()) && !/The rest goes/.test(await panel()));
+    check('...Remove colour 8 says why it can\'t (switch 10 uses it)',
+          /Colour 8 can't go while it's used: by switch 5 on Main, switch 5 on Effects, switch 10\./.test(await panel()), (await panel()).slice(-300));
+    // its encoder: no Momentary any more
+    await ev(`__t.hit(__t.item('enc', '0'))`);
+    await frame();
+    check('the encoder\'s panel: no "momentary push"', /Encoder/.test(await ev(`__t.sel()`)) && !/momentary/i.test(await panel()),
+          await ev(`__t.sel()`));
+    // a page's steps: the hint reads
+    await ev(`__t.tab('Effects', 'sel')`);
+    await frame();
+    const pg = await panel();
+    check('a page\'s panel: "Steps that run whenever the pedal goes to this page"',
+          /Steps that run whenever the pedal goes to this page/.test(pg) && !/Steps going to this page does/.test(pg), await ev(`__t.sel()`));
+
+    // the words rig
+    await ev(`icap_app_do('open_text', ${JSON.stringify(JSON.stringify(WORDS_RIG))}); 1`);
+    await until(`__t.doc().name === 'Words'`, 4000);
+    await frame();
+    await ev(`__t.click('.btn.probs')`);
+    await frame();
+    const items = await ev(`[...document.querySelectorAll('.menu .item')].map((e) => e.textContent)`);
+    const loops = items.filter((t) => /a loop/.test(t));
+    check('a loop of steps: one entry, named by its gear, no raw error beside it',
+          loops.length === 1 && /^TH-U /.test(loops[0]) && !(await ev(`!!document.querySelector('.menu .warn-box')`)), JSON.stringify(items));
+    await ev(`[...document.querySelectorAll('.menu .item')].find((e) => /a loop/.test(e.textContent)).click(); 1`);
+    await frame();
+    check('...clicked: the gear is selected', (await ev(`__t.sel()`)) === 'TH-U', await ev(`__t.sel()`));
+    // taking out an option: a toast with Undo; what picked it has it to pick again
+    const x = (name) => `[...document.querySelectorAll('.rbody input')].find((i) => i.value === '${name}')?.closest('tr')?.querySelector('button.x')`;
+    await ev(`${x('Muff')}.click(); 1`);
+    await frame();
+    check('taking out an option: Undo offered, and what picked it is said',
+          /Took out Muff\. What used it has that to pick again/.test(await ev(`__t.text('.notice')`)) &&
+          (await ev(`__t.text('.notice button')`)) === 'Undo', await ev(`__t.text('.notice')`));
+    await ev(`__t.click('.notice button', 'Undo')`);
+    check('...Undo: it\'s back', await until(`__t.doc().gear.thu.lists[0].options.length === 2`, 3000));
+    // Tap or hold: Hold to edit knobs says why it doesn't
+    await ev(`__t.sw(2)`);
+    await frame();
+    check('Tap or hold: Hold to edit knobs says holding turns it on or off instead',
+          /Holding it turns it on or off for as long as it's held \(Tap or hold\), so it doesn't edit knobs\./.test(await panel()));
+    // an Else if: its condition as big as an If's, its ✕ on the same line
+    await ev(`__t.sw(3)`);
+    await frame();
+    const el = await ev(`(() => {
+      const b = document.querySelector('.branch.elif > .bname'); const c = b.querySelector('.cond'); const x = b.querySelector('.x');
+      const top = document.querySelector('.step > .cond') || document.querySelector('.step .cond');
+      const cr = c.getBoundingClientRect(), xr = x.getBoundingClientRect();
+      return { elif: getComputedStyle(c).fontSize, iff: getComputedStyle(top).fontSize, same_line: xr.top < cr.bottom && xr.bottom > cr.top };
+    })()`);
+    check('an Else if: its condition the If\'s size, its ✕ on its line', el.elif === el.iff && el.same_line, JSON.stringify(el));
+    // a step to pick gear that turns on and off: the Pedal has none, the drawing nothing to offer
+    await ev(`__t.sw(4)`);
+    await frame();
+    await ev(`document.querySelector('.rbody .step .pickbtn').click(); 1`);
+    await frame();
+    const banner = await ev(`__t.text('.banner')`);
+    check('picking gear to turn on and off: the Pedal has none, so the banner offers a switch on the drawing, not the pedal',
+          /until you give it a Yes or no/.test(banner) && /or a switch on the pedal's drawing/.test(banner) && !/around the switches/.test(banner), banner);
+    check('no page errors', b.errors.length === 0, b.errors.join(' | '));
+  } finally {
+    b.close();
+  }
+}
+
 const srv = await server();
 try {
   const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
+  if (process.env.ICAP_WORDS_ONLY) { await words(`http://127.0.0.1:${srv.port}`); engines.length = 0; }
   for (const e of engines) await scenario(e === 'js' ? 'nemu' : e, `http://127.0.0.1:${srv.port}`);
-  await touch(`http://127.0.0.1:${srv.port}`);
+  if (!process.env.ICAP_WORDS_ONLY) {
+    await touch(`http://127.0.0.1:${srv.port}`);
+    await words(`http://127.0.0.1:${srv.port}`);
+  }
 } finally {
   srv.stop();
 }

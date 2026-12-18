@@ -217,6 +217,9 @@ h4{margin:8px 0 -4px;font-size:13px}
 .step select.in{max-width:13em}
 .step .branches{flex-basis:100%;display:flex;flex-direction:column;gap:8px;margin:2px 0 0 6px;padding-left:10px;border-left:2px solid var(--line)}
 .branch .bname{font-size:12px;font-weight:600;color:var(--dim);margin-bottom:4px}
+.branch.elif>.bname{display:flex;align-items:center;gap:6px}   /* "Else if", its condition as an If's, its ✕ on the line */
+.branch.elif>.bname .cond{flex:1 1 auto;min-width:0;font-size:14px;font-weight:400;color:var(--ink)}
+.branch.elif>.bname .x{flex:none}
 .branch .step{background:var(--panel)}
 .cond{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .lit-when{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}

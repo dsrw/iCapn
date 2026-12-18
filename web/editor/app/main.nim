@@ -1321,6 +1321,15 @@ proc pedal_pickable(): bool =
   ## The pedal's body picks the Pedal (then which of its parts).
   picking != nil and pick_ok("gear", PEDAL_ID)
 
+proc drawing_offers(): bool =
+  ## The pedal drawing has something the picker takes: the Pedal, or a switch.
+  if picking == nil or picking.want == W_GROUP: return false
+  if pedal_pickable(): return true
+  for c in doc{"controls"}.get_elems:
+    if c{"page"} != nil and c["page"].get_str != cur_page(): continue
+    let (t, id) = drawn_at(c)
+    if control_pick(t, id)[0] != "": return true
+
 proc control_member(t, id: string): string =
   ## Choosing a group's gear: the Pedal's list a control's states are ("": none).
   let c = control_at(t, id)
@@ -2220,7 +2229,9 @@ proc banner(): VNode =
         text picking.prompt
         br()
         small: text now & "Click one on the left" &
-                    (if picking.want == W_GROUP: "" else: " (the pedal's own on its drawing: a switch, or around the switches)") &
+                    (if not drawing_offers(): ""
+                     elif pedal_pickable(): " (the pedal's own on its drawing: a switch, or around the switches)"
+                     else: " (or a switch on the pedal's drawing)") &
                     ", or + " & (if picking.want == W_GROUP: "Group" else: "Gear") &
                     " to make a new one. Esc cancels."
       button_to("Cancel", proc () = picking = nil)
@@ -5183,7 +5194,7 @@ proc enc_panel(): VNode =
       states_options(ENC_SLOT, c, pm == "momentary")
       states_editor(ENC_SLOT, pm == "momentary", false)
     else: steps_editor(ctl_steps(ENC_SLOT), "enc")
-    hint("Holding it always opens the pedal's settings, so a momentary push is for short presses.")
+    hint("Holding it always opens the pedal's settings, so pushing it is for short presses.")
 
 proc page_switch_item(id: string, i: int, c: JsonNode): VNode =
   build_html(li):
@@ -5220,7 +5231,7 @@ proc page_panel(id: string): VNode =
       let root = "page:" & id
       if has_part_steps(root): steps_editor(doc_steps_of(root), root)
       else:
-        hint("Steps going to this page does (a switch's step, the encoder, a group; not the pedal starting on it).")
+        hint("Steps that run whenever the pedal goes to this page: by a switch's step, the encoder or a group (not when it starts on it).")
         tdiv: part_steps_add(root, "+ Add a step")
       h4: text "Order"
       order_buttons(k, doc.pages.len, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to)))
@@ -5358,11 +5369,12 @@ proc settings_panel(): VNode =
   let log_what = d{"log_midi"}.get_str("both")
   build_html(tdiv(class = "form")):
     tdiv(class = "title"): text "Settings"
-    if pedal_state == "connected" and pedal_rows.len > 0 and pedal_settings != nil:
+    let own = pedal_state == "connected" and pedal_rows.len > 0 and pedal_settings != nil
+    if own:
       h4: text "On this pedal"
       hint("The pedal’s own: they stay with it whatever rig it has (on the pedal: MIDI, Display, System).")
       for r in pedal_rows: pedal_setting(r)
-    hint("The rest goes with this rig (on the pedal: Rig).")
+    hint((if own: "The rest goes" else: "These go") & " with this rig (on the pedal: Rig).")
     if has_screen():
       h4: text "Screen"
       label(class = "field"):
