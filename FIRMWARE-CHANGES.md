@@ -1195,6 +1195,6 @@ toe (11) and the boot message (31).
      the app's AUv3 detects pitch only then.
    - The config's layout changes (a new switch mode): a pedal with an older config, and
      older saved rigs, start on the factory rig. The demo rigs are regenerated.
-   - About 5.9 KB of app (slot A 589148 bytes before, 595036 after) and 196 bytes of
+   - About 5.9 KB of app (slot A 589148 bytes before, 595044 after) and 196 bytes of
      static RAM (`.bss` 112280 before, 112476 after), plus about 1.7 KB of heap while the
      tuner's screen is up.
