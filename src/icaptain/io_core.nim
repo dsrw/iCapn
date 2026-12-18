@@ -1530,7 +1530,9 @@ proc tick*(self: var IoApp): bool =
       self.cfg_save_at = 0                      # back to what's in flash
     if adv_signature(self.engine.config) != self.adv_sig:
       self.check_rules()                        # a control was made standard
-    if factory_loaded: self.start_rig()
+    if factory_loaded:                          # (afresh: what was kept of it goes)
+      discard self.live.put(self.hal, self.rig_fp, KIND_DROP, [], self.wanted_keys)
+      self.start_rig()
   var req: OutRequest
   while take_out_request(req):              # MIDI learn on the pedal: send it
     self.engine.send(req.msg, req.output)

@@ -95,6 +95,12 @@ Two layers (see memory `icaptain-binding-layers`):
   `tests/test_rig_store.nim` (in `test_all`: power cuts at every flash operation, full,
   names, the menus, the SysEx) and `node sim/saved_rigs_selftest.mjs` (the pedal's menus and
   the editor's Pedal, on both engines; nemu with `flashWrites`, kept through a restart).
+  The kept state (each rig as it was left, across a power cycle, sent at boot and on a rig
+  loaded: `live_store.nim`, FIRMWARE-CHANGES 73; 0x1F2000 in flash, never part of a rig; RAM on
+  the host engine; none on the ESP32-S3): `tests/test_live_store.nim` (in `test_all`: the 5 s
+  debounce, power cuts at every flash operation, a full half moved, per rig, read back with no
+  trace) and `node sim/live_state_selftest.mjs` (a knob and a toggle played, the emulator
+  restarted with its flash: back, and the state sent once after the start steps; both engines).
   Pages on the pedal (UNIFIED-CONFIG.md, "Pages": the config's, standard switches per page, the
   menus' Setup > Rig > Pages): `tests/test_pages.nim` (in `test_all`) and `node sim/pages_selftest.mjs`
   (both engines).

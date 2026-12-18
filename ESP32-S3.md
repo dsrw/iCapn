@@ -285,6 +285,7 @@ None needs hardware.
 | Editor connects (foreign firmware, no mirror, no Wireless ID for BLE) | yes | QEMU test, `test_connect_editor`, the editor selftests |
 | Firmware updates over SysEx (OTA, trial, rollback) | yes, but the editor doesn't send ESP32-S3 images yet | QEMU: refused images, an update booted on trial and confirmed, kept across a restart |
 | Saved rigs (Rig > Save rig, Load rig) | no: none kept (`rigs_slots` 0; INFO says so, and Rig has neither) | `test_all` (the Pico's) |
+| The rig's state kept across a power cycle (FIRMWARE-CHANGES 73) | no: none kept (`live_len` 0), every boot starts the rig from its start values; its state is still sent at boot | `test_all` (the Pico's) |
 | Display | no (pins reserved) | |
 
 ## First test on hardware

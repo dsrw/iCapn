@@ -54,7 +54,15 @@ const sent = core.upload({ program: readFileSync(out + '1.rules'), config: readF
 run(1500);
 const result = await sent;
 check('an upload is taken while it runs', result.ok, JSON.stringify(result.replies.filter((r) => r.cmd !== 0x40)));
-check('it sends nothing, and its replies stay out of the MIDI', core.takeMidi().length === 0);
+{ // once it's all in, the rig's state as it stands (FIRMWARE-CHANGES 73), each message once
+  // (the new flanger's nowhere in the rig yet: nothing of it)
+  const after = core.takeMidi(), ccs = [];
+  for (let k = 0; k + 2 < after.length; k += 3) if ((after[k] & 0xf0) === 0xb0) ccs.push(after[k + 1]);
+  const got = cc(after);
+  check('it sends the rig\'s state, once, and its replies stay out of the MIDI', !after.includes(0xf0) &&
+        ccs.length === new Set(ccs).size && got[72] === 127 && !(73 in got) && got[71] === 127 && got[70] === 0,
+        JSON.stringify(after));
+}
 check('the reverb light shows its new colour at once', core.getLeds()[3] !== ledBefore,
       `${ledBefore} -> ${core.getLeds()[3]}`);
 m = cc(press(3));           // the reverb was on: kept, so this turns it off

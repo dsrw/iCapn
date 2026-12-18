@@ -400,8 +400,9 @@ to the value they give, not only to the press that gives it:
   gear's list, or one of the Pedal's lists) opens a box of steps under it.
   They run after its messages whenever anything chooses it: a step on any
   control or rig event, a group; again when it's already chosen. Not when
-  the pedal only remembers it: the gear reporting its own change, power-on,
-  "Pick… without sending".
+  the pedal only remembers it: the gear reporting its own change, power-on
+  (only its messages and Send MIDI steps go out then, with the rest of the
+  rig's state), "Pick… without sending".
 - **"Turns on", one at a time:** a list's column (on the Pedal's lists, beside
   each option), each option a toggle. It
   writes When chosen steps, first in each option's: turn its own on, every

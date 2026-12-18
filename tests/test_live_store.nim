@@ -410,7 +410,7 @@ suite "the kept state: each rig its own":
     app.settle()
     check boot().gain == 69                             # kept as the new rig's
 
-  test "Factory reset loads the factory rig: as it starts (or as it was left), sent":
+  test "Factory reset loads the factory rig as it starts (what was kept of it goes), sent":
     live_reset()
     flashed()
     var app = boot()
@@ -434,3 +434,27 @@ suite "the kept state: each rig its own":
     check app.rig_fp == rig_fingerprint(factory_rig())
     check not app.engine.sw[4].is_on
     check app.resync_left > 0
+    # The factory rig played, then another rig, then Factory reset again: it
+    # starts afresh, not as it was left.
+    discard app.drained()
+    var t = -1
+    for i, sw in app.engine.config.switches:
+      if t < 0 and sw.send_mode == SEND_TOGGLE: t = i
+    check t >= 0
+    app.tap(t)
+    check app.engine.sw[t].is_on
+    app.settle()
+    let up = default_upload(sj(LIVE_DOC))
+    for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
+      discard app.send(fr)
+    for k in 0 ..< 3: app.both_cores(ui)                # (core1 has it too)
+    discard app.drained()
+    check app.rig_fp != rig_fingerprint(factory_rig())
+    ui.ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP)]
+    ui.ui.push(SC_SYSTEM)
+    ui.ui.sel = ui.ui.item_row(ui.view.config, AC_SYS_FACTORY)
+    ui.ui.click(ui.view.config)
+    ui.ui.click(ui.view.config)                         # Yes
+    for k in 0 ..< 3: app.both_cores(ui)
+    check app.rig_fp == rig_fingerprint(factory_rig())
+    check not app.engine.sw[t].is_on

@@ -128,7 +128,8 @@ name and needs none.
   `do_off` when it turns off (`"do_on": [{"op": "turn", "gear": "thu",
   "part": "muff", "on": false}]`), however it's turned (a step, a group, an
   option's steps, a snapshot recalled); not when the pedal only remembers it
-  (the gear reporting its own change, power-on). Messages of its own are
+  (the gear reporting its own change, power-on: then only its CC and its
+  Send MIDI steps go out, with the rest of the rig's state). Messages of its own are
   Send MIDI steps there, on the gear's channel unless they say
   (`{"id": "on", "cc": 23, "do_on": [{"op": "send", "midi": [{"pc": 4}]}],
   "do_off": [{"op": "send", "midi": [{"pc": 5}]}]}`). Without a `cc` it
@@ -152,8 +153,9 @@ name and needs none.
   step on any control, a rig event, a group) sends it, even when it's already
   the current option, as applying a group sends everything; what only sets
   the pedal's memory of it sends nothing: the gear reporting its own change
-  (`follows`), power-on and `start` values, a `pick` with `"send": false`, a
-  snapshot recalled. A list on gear sends: a list the rig only remembers is
+  (`follows`), `start` values, a `pick` with `"send": false`, a snapshot
+  recalled. (At power-on and when the pedal loads a rig, the rig's state is
+  sent as it stands: each list's current option's messages, once.) A list on gear sends: a list the rig only remembers is
   the Pedal's (§4). An option may instead or also:
   - `send`: its own messages (a looper whose record and play are different
     CCs; a modeler that needs PC then CC);
@@ -196,11 +198,16 @@ name and needs none.
   nowhere else and with no `do`, is the pedal's own Pad record; anything else
   is the program's (its memory `<gear>.<pad>`: the channel's behaviour times
   128 plus the velocity).
-- **`start`**, per part: what the pedal assumes at power-on. A toggle's is
-  `true` or `false` (off when left out), a list's an option id (the first
-  when left out), a knob's a value in its range (unknown when left out; the
-  encoder moving that knob starts there). Nothing is sent at start unless
-  the document's `start` steps say so.
+- **`start`**, per part: where the rig starts the first time a pedal plays
+  it. A toggle's is `true` or `false` (off when left out), a list's an option
+  id (the first when left out), a knob's a value in its range (unknown when
+  left out; the encoder moving that knob starts there). After that the pedal
+  remembers where each rig was left, across a power cycle (FIRMWARE-CHANGES
+  73: kept on the pedal, never in the rig or the document). At power-on and
+  when the pedal loads a rig, the document's `start` steps run, then the
+  rig's state is sent as it stands: each toggle's on or off message, each
+  list's current option's, each knob's value once it's known, with their Send
+  MIDI steps (no other steps, and nothing for actions).
 
 A message inside gear is `{"cc": n, "value": v}`, `{"pc": n}`,
 `{"note": n, "velocity": v}` or `{"note_off": n}`; `"channel": c` overrides the

@@ -131,7 +131,7 @@ async function scenario(engine) {
         JSON.stringify({ r, rig: p.info.rig }));
   const pages = [];
   p.link.subscribe((e) => { if (e.type === 'page') pages.push(e.page); });
-  await wait(300);
+  await wait(800);                                   // (the rig's state, sent once it's in)
 
   let m = await press(0);
   check('switch 1 on Main: Drive on', same(m, [0xb0, 20, 127]), JSON.stringify(m));
@@ -188,7 +188,7 @@ async function scenario(engine) {
   check('Save rig: kept', list.rigs.some((x) => x.name === 'Paged'), JSON.stringify(list));
   const flat = C.upload({ icapn: 1, name: 'Flat', editor: { id: 'rig-flat' }, gear: {}, controls: [] });
   await p.upload({ program: Uint8Array.from(flat.program), config: flat.config });
-  await wait(300);
+  await wait(800);
   const n = pages.length;
   m = await press(9);
   check('another rig: no pages', pages.length === n || pages.at(-1) === null, JSON.stringify(pages.slice(n)));
@@ -202,9 +202,10 @@ async function scenario(engine) {
   await wait(1000);
   back = C.fromPedal((await p.readRig()).config);
   check('Load rig: its four pages again', back.doc?.pages?.length === 4, JSON.stringify(back.doc?.pages));
-  m = await press(9);
+  check('...on the page it was left on (Effects: the pedal keeps each rig\'s state)', pages.at(-1) === 1,
+        JSON.stringify(pages.slice(-3)));
   m = await press(0);
-  check('...and they work: Next page, then switch 1 on Effects', same(m, [0xb0, 21, 127]) || same(m, [0xb0, 21, 0]),
+  check('...and they work: switch 1 on Effects', same(m, [0xb0, 21, 127]) || same(m, [0xb0, 21, 0]),
         JSON.stringify({ m, pages: pages.slice(-3) }));
 
   // Exclusive groups (UNIFIED-CONFIG.md, "Exclusive groups"): switches 1-3 in group 1.
@@ -215,7 +216,7 @@ async function scenario(engine) {
   const ug = C.upload(grouped);
   check('an exclusive group: the pedal\'s own switches', !ug.error && ug.advanced.length === 0, JSON.stringify(ug.error));
   await p.upload({ program: Uint8Array.from(ug.program), config: ug.config });
-  await wait(300);
+  await wait(800);
   m = await press(0);
   check('switch 1 on', same(m, [0xb0, 41, 127]), JSON.stringify(m));
   m = await press(1);

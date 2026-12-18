@@ -179,6 +179,23 @@ control for every control the config marks advanced:
 Every combination of a stored program and a stored config therefore has safe
 behaviour. That's what makes it fine to write the two regions in two steps.
 
+Format 15 drops the `persist` bits (a state record is 7 words, a snapshot's 3)
+and adds the resync steps (slot 35): sends only, each toggle's, list's and
+known knob's message as it stands, which the v1 lowering writes for the parts
+a control uses.
+
+### What the pedal remembers
+
+Where each rig was left: its memories (by id), knob values (by channel and CC),
+snapshots' slots, page, and its standard switches', encoder's and expression
+pedals' values, across a power cycle (FIRMWARE-CHANGES 73). It's the pedal's
+own, kept apart from the rig (0x1F2000, `live_store.nim`, keyed by the rig's
+fingerprint): never in the document, the config, the program or a saved rig,
+and never sent to the editor. A rig a pedal has never played, or one played
+since a firmware update, starts from its `start` values. At power-on and when
+the pedal loads a rig, the start steps run, then the rig's state is sent as it
+stands, once.
+
 ## The bridge to standard switches
 
 New DSL nodes, referring to a standard switch by its number:

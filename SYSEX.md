@@ -138,7 +138,8 @@ another: a pedal on the first layout is updated by hand, once (`SYSEX-DFU.md`).
 - **Applied live, keeping state.** No restart: a program keeps the memories,
   knob values and snapshots it still has (matched by memory id and type), a
   config the state of every control that still sends the same thing, and the
-  screen redraws. Nothing is sent when an upload applies.
+  screen redraws. Once it's all in (300 ms after its last part), the rig's
+  state is sent as it stands (FIRMWARE-CHANGES 73), with no start steps.
 - **A program runs only with its config.** It runs the controls the config
   marks advanced, and only if its source hash matches the config's advanced
   source. Between the two uploads, or if they don't match, the advanced

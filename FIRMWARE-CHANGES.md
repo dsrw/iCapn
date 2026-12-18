@@ -1198,3 +1198,65 @@ toe (11) and the boot message (31).
    - About 5.9 KB of app (slot A 589148 bytes before, 595044 after) and 196 bytes of
      static RAM (`.bss` 112280 before, 112476 after), plus about 1.7 KB of heap while the
      tuner's screen is up.
+
+73. **The pedal remembers each rig as it was left, and sends it.** Done
+   (`live_store.nim`).
+   - What's kept, per rig: every memory (toggles, lists, numbers, the Pedal's own) by
+     its id, each knob's value by its channel and CC, the snapshots' slots, the page
+     it's on, and the standard switches' and encoder's and expression pedals' values
+     (by what they send, so a changed control starts afresh). Not timers, not a
+     momentary press, not the config or program: the state is never part of a rig
+     (not in the document, the config, the program, a saved rig's bundle, or anything
+     read over SysEx; `test_live_store` reads a saved rig back to check).
+   - When: core0 looks every 250 ms; a change is written 5 s after the last one (30 s
+     at most while it keeps changing), only if it differs from what's kept. Before the
+     rig changes (Save rig, Load rig, an upload, Factory reset, a restart for an
+     update) what's pending is written first, under the rig it belongs to.
+   - Where: 0x1F2000, 16 KB (`dfu/layout.nim`, SYSEX-DFU.md's flash map): two 8 KB
+     halves of an append-only log of checksummed records keyed by the rig's
+     fingerprint. A half fills, the other is erased, the rigs still kept copied over
+     (the rig playing, the saved rigs', then the rest by how recent) and a seal
+     written last with the firmware's build id. A power cut at any write leaves the
+     old state or the new, and the pedal boots (`test_live_store` cuts at every
+     flash operation of a save and of a half's move). A record holds at most 3 KB of
+     state: past that (a very big rig with every memory changed) the rest isn't kept,
+     in the body's order (the page and standard controls first, then knobs,
+     memories, snapshots). A typical rig's record is 100-400 bytes.
+   - Wear: one record per settled change, at most one each 30 s; a half takes 20-80
+     of them before a move erases the other half (8 KB). Played hard (a save every
+     30 s, all hour), that's a move every 10-40 minutes, each sector erased every
+     20-80 minutes: 30,000 hours or more of that to its 100,000 cycles. Normal playing
+     (a few changes a song, quiet between) is a fraction of it.
+   - Each rig its own: Save rig keeps the state with it (by fingerprint), Load rig
+     (a saved one, a demo) puts its state back, or its start values when none's kept,
+     and deleting or overwriting a saved rig drops its state. An upload keeps what
+     still fits by id, as it did, and it's kept as the new rig's. Nothing ships with any: the uf2
+     (`tools/mkimage.py` refuses to write the pedal's own regions), the demo rigs and
+     the examples carry no state. A fresh pedal, or one on another build (its seal's
+     build id differs), starts every rig from its start values.
+   - Sent: at power-on and on a rig loaded on the pedal (Load rig, a demo, Factory
+     reset), the state is put back, the start steps run, then the whole state goes
+     out once as it stands: each toggle's on or off message, each list's chosen
+     option's messages, each knob's value once known (with their Send MIDI steps, no
+     other steps; actions send nothing), the standard toggles' CCs, the encoder's
+     value, the expression pedals' toggles. After an upload the same, 300 ms after its
+     last part, without the start steps. One message every 3 ms (about 50 a rig: 150
+     ms), a message the rig sends meanwhile to the same CC or program replacing the
+     queued one.
+   - The program format is 15: no `persist` bits (every state's kept; a document's
+     `persist` is ignored), a state record of 7 words and a snapshot's of 3, and
+     header slot 35 the resync steps (`H_RESYNC`: the v1 lowering writes them for
+     each toggle, list and knob a control uses). Older firmware refuses it, and the
+     editor offers the update. The demo rigs are regenerated.
+   - Factory reset and New rig drop what was kept of the factory rig, so it starts
+     afresh (on a pedal already on the unedited factory rig with factory settings,
+     Factory reset changes nothing, the switches included).
+   - Engines: the Pico in flash; nemu with `flashWrites` (kept through a restart);
+     the host engine in RAM (lost with the page); the ESP32-S3 keeps none (as with
+     saved rigs: every rig starts from its start values) but still sends the state at
+     boot.
+   - About 26.5 KB of app (slot A 595044 bytes before, 622148 after) and 88 bytes of
+     static RAM (`.bss` 112476 before, 112564 after); the heap test's rigs still boot
+     and run (`upload_heap_selftest`: 114.5 KB at most of 142.5).
+   - Checked by `test_live_store` (in `test_all`) and `node sim/live_state_selftest.mjs`
+     (both engines; the restart on nemu).
