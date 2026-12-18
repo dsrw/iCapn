@@ -140,6 +140,7 @@ suite "how much flash the pedal uses (flash_chip.nim)":
 proc fresh_app(size = 0x200000'u32): IoApp =
   ## A pedal with no saved rigs, no program, the factory rig.
   sim_rigs_reset(size)
+  flash_sim_reset()                      # (no slot record: the floor's the lowest)
   discard app_rules_reset()
   var h = Hal.init(STD10)
   h.flash_save("")                       # (the host HAL's config "flash" is a global too)
@@ -656,3 +657,90 @@ suite "saved rigs over SysEx (SYSEX.md, protocol 14)":
     check r[^1].cmd == CMD_ACK
     check app.rig_of("Top").at div SECTOR_LEN == (0x800000'u32 - SECTOR_LEN) div SECTOR_LEN
     check app.read_rig(app.serial_of("Top")).bytes == bundle_of(c, up.program)
+
+suite "saved rigs: room made for bigger firmware slots (SYSEX-DFU.md, \"Growing the slots\")":
+  const BELOW = 0x170000'u32         # B's end with 704 KB slots
+
+  proc rigs_low(app: var IoApp): int =
+    ## The store filled from the top, then rigs deleted from the top: those left
+    ## reach down to the floor. How many are kept.
+    let n = app.fill()
+    for k in 0 ..< 20:                               # (the first saved are the highest)
+      discard app.delete_rig(app.serial_of("Fill " & $k))
+    n - 20
+
+  proc fingerprints(app: IoApp): seq[uint32] =
+    for r in listed(app.hal, app.store): result.add r.fingerprint
+
+  proc make_all_room(app: var IoApp, below = BELOW): RoomStatus =
+    for _ in 0 .. 100:
+      result = make_room(app.hal, app.store, below).status
+      if result != RS_MORE: return
+
+  test "rigs below a point moved up, each still whole and loadable, the rest left":
+    var app = fresh_app()
+    let kept = app.rigs_low()
+    let fps = app.fingerprints
+    check lowest_used(app.hal, app.store) < BELOW and in_the_way(app.hal, app.store, BELOW).len > 4
+    let (need, free) = room_needed(app.hal, app.store, BELOW)
+    check need <= free
+    let first = make_room(app.hal, app.store, BELOW)
+    check first.status == RS_MORE and first.left > 0          # (four a call)
+    check app.make_all_room() == RS_DONE
+    check lowest_used(app.hal, app.store) >= BELOW and in_the_way(app.hal, app.store, BELOW).len == 0
+    check app.saved.len == kept and app.fingerprints == fps and app.all_whole
+    for r in app.saved: check app.load_rig(int(r.serial)) == RN_LOADED
+    check make_room(app.hal, app.store, BELOW) == (RS_DONE, 0)   # (again: nothing to do)
+
+  test "not enough room above: refused before anything moves":
+    var app = fresh_app()
+    discard app.fill()                                         # (no sector free)
+    let before = sim_rigs
+    let r = make_room(app.hal, app.store, BELOW)
+    check r.status == RS_NO_ROOM and r.left > 0 and sim_rigs == before
+    check make_room(app.hal, app.store, LIVE_OFFSET + SECTOR_LEN).status == RS_NO_ROOM
+
+  test "a power cut at each flash operation: every rig whole, there once, and made room for after":
+    var app = fresh_app()
+    let kept = app.rigs_low()
+    let names = app.names
+    let fps = app.fingerprints
+    const LOW = RIGS_OFFSET + 6 * SECTOR_LEN                 # (three rigs in the way: each cut is a whole run)
+    let snap = sim_rigs                                       # (the same store each time)
+    sim_rigs_ops = 0
+    check app.make_all_room(LOW) == RS_DONE
+    let ops = sim_rigs_ops
+    check ops > 30
+    for cut in 0 .. ops:
+      sim_rigs = snap
+      var a = booted(STD10, clovis_comet())
+      sim_rigs_ops_left = cut
+      discard a.make_all_room(LOW)
+      sim_rigs_power_on()
+      var b = booted(STD10, clovis_comet())
+      check b.all_whole and b.names == names                  # each there, whole (a copy cut short isn't)
+      check b.make_all_room(LOW) == RS_DONE                      # ...and the rest done after
+      check b.names == names and b.fingerprints == fps and b.saved.len == kept and b.all_whole
+      check lowest_used(b.hal, b.store) >= LOW
+
+  test "ROOM over SysEx: a few at a time, then the floor raised; INFO says it":
+    var app = fresh_app()
+    discard app.rigs_low()
+    var q: seq[uint8]
+    q.put_num(BELOW, 5)
+    var left = -1
+    for _ in 0 .. 50:
+      let r = app.send(connect_frame(CMD_ROOM, q)).reply_of
+      check r.cmd == CMD_ACK
+      left = int(get_num(r.body, 1, 5))
+      if left == 0: break
+    check left == 0 and app.store.floor == BELOW and store_floor() == BELOW
+    let i = decode_info(app.send(encode(Frame(cmd: CMD_HELLO, seq: 3))).reply_of.body)
+    check i.floor == BELOW and i.rigs_lowest >= BELOW
+    check booted(STD10, clovis_comet()).store.floor == BELOW   # (kept: the slot record says)
+    discard app.fill()
+    var none: seq[uint8]
+    none.put_num(0x190000'u32, 5)
+    let r = app.send(connect_frame(CMD_ROOM, none)).reply_of
+    check r.cmd == CMD_NAK and r.body[0] == uint8(ord(SE_ROOM))
+    flash_sim_reset()
