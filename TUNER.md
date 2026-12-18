@@ -63,6 +63,9 @@ this: one check per message, pitch bends aren't even queued, and PITCH is droppe
   pedal only ever receives it. Fractal's document ("Axe-Fx III MIDI for 3rd Party
   Devices", rev 1.4) doesn't say which note 0 is; the pedal takes it as A (then A#, B,
   C, ...), as the community AxeFxControl library does: a fact taken from it, no code.
+  **Unconfirmed:** that "0 = A" traces to the Fractal wiki's page on the older Axe-Fx
+  II tuner message (a different message, its strings the other way round), so it
+  needs checking on a real Axe-Fx III / FM3 / FM9 (`db/BROWSER-PASS-2026-12-18.md`).
   It has no octave, so the note shows alone ("D#").
 
 **Telling the app.** Each time the tuner opens or closes, however it happened, the
