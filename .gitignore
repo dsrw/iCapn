@@ -52,3 +52,8 @@ web/editor/app/app.js
 esp32/managed_components/
 esp32/sdkconfig
 esp32/sdkconfig.old
+tests/test_style
+tests/test_rig_store
+tests/test_learn
+tests/test_pads
+tests/test_connect
