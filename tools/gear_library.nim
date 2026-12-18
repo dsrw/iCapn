@@ -197,7 +197,7 @@ type
   CcFrom* = enum
     FROM_RANGE     ## only its min and max (CC_RANGE)
     FROM_PROSE     ## its description, read as "value = name" pairs and nothing else
-    FROM_ENTRIES   ## several entries on one CC, each sending one value ("Loop 1 On", "Loop 1 Off")
+    FROM_ENTRIES   ## entries on one CC whose values never meet ("Loop 1 On" 127, "Loop 1 Off" 0)
     FROM_ENTRY     ## one entry sending one value (min = max)
   NamedValue* = object
     name*: string
@@ -273,20 +273,27 @@ proc parse_ranged*(cc: int, name, desc: string, lo, hi: int): ParsedCc =
     return ParsedCc(kind: CC_CHOICE, via: FROM_PROSE, cc: cc, name: name,
                     choices: m.map_it(NamedValue(name: it.label, value: it.lo)))
 
-proc parse_fixed(fs: seq[CcEntry]): seq[ParsedCc] =
-  ## The entries that each send one value on the same CC: one is a trigger; two named off
-  ## and on (or release and press) a toggle (a button held); more with a name in common
-  ## ("Delay Mode - Tape", "Delay Mode - Digital") a choice; the rest triggers, one each.
+proc parse_entries(fs: seq[CcEntry]): seq[ParsedCc] =
+  ## Entries on the same CC with values apart (each one value, or ranges that don't meet:
+  ## "FX Bypass" 0-63, "FX Enable" 64-127): one sending one value is a trigger; two named
+  ## off and on (or release and press) a toggle (a button held); more with a name in common
+  ## ("Delay Mode - Tape", "Delay Mode - Digital") a choice; the rest each on its own.
   let cc = fs[0].cc
   let ats = fs.map_it(it.at)
-  if fs.len == 1:
-    return @[ParsedCc(kind: CC_TRIGGER, via: FROM_ENTRY, cc: cc, name: fs[0].name, value: fs[0].lo, entries: ats)]
+  proc alone(f: CcEntry): ParsedCc =
+    if f.lo == f.hi: ParsedCc(kind: CC_TRIGGER, via: FROM_ENTRY, cc: cc, name: f.name, value: f.lo, entries: @[f.at])
+    else:
+      var p = parse_ranged(cc, f.name, f.desc, f.lo, f.hi)
+      p.entries = @[f.at]
+      p
+  if fs.len == 1: return @[alone(fs[0])]
   let prefix = common_prefix(fs.map_it(it.name))
   let rest = fs.map_it(it.name[prefix.len .. ^1].trim_sep)
   let name = prefix.trim_sep
   if fs.len == 2 and name != "":
     let (pk, first_on) = pair_kind(rest[0], rest[1])
-    let (off, on) = if first_on: (fs[1].lo, fs[0].lo) else: (fs[0].lo, fs[1].lo)
+    let (a, b) = (Meaning(lo: fs[0].lo, hi: fs[0].hi), Meaning(lo: fs[1].lo, hi: fs[1].hi))
+    let (off, on) = if first_on: apart(b, a) else: apart(a, b)
     case pk
     of PK_ON_OFF: return @[ParsedCc(kind: CC_TOGGLE, via: FROM_ENTRIES, cc: cc, name: name, off: off, on: on, entries: ats)]
     of PK_PRESS: return @[ParsedCc(kind: CC_MOMENTARY, via: FROM_ENTRIES, cc: cc, name: name, off: off, on: on, entries: ats)]
@@ -295,8 +302,7 @@ proc parse_fixed(fs: seq[CcEntry]): seq[ParsedCc] =
     var cs: seq[NamedValue]
     for k, f in fs: cs.add NamedValue(name: rest[k], value: f.lo)
     return @[ParsedCc(kind: CC_CHOICE, via: FROM_ENTRIES, cc: cc, name: name, choices: cs, entries: ats)]
-  for f in fs:
-    result.add ParsedCc(kind: CC_TRIGGER, via: FROM_ENTRY, cc: cc, name: f.name, value: f.lo, entries: @[f.at])
+  fs.map_it(alone(it))
 
 proc pc_usable*(dv: OpenMidiDevice): bool =
   ## Whether its PC description says it takes program changes (anything but blank,
@@ -309,29 +315,39 @@ proc pc_usable*(dv: OpenMidiDevice): bool =
   true
 
 proc parse_device*(om: OpenMidi, dv: OpenMidiDevice): ParsedDevice =
-  ## Everything usable in a device's file: its CCs (an entry twice once; entries sending
-  ## one value each on a CC taken together) and whether it takes program changes.
+  ## Everything usable in a device's file: its CCs (an entry twice once; entries on a CC
+  ## whose values never meet, or that each send one value, taken together: parse_entries)
+  ## and whether it takes program changes.
   result = ParsedDevice(brand: dv.brand, model: dv.model, brand_name: dv.brand_name, model_name: dv.model_name,
                         file: dv.file_of, url: om.url_of(dv), device_type: dv.data{"device_type"}.get_str,
                         presets: dv.pc_usable)
-  var fixed: OrderedTable[int, seq[CcEntry]]
+  var by_cc: OrderedTable[int, seq[CcEntry]]
   var seen: HashSet[(int, string)]
   var firsts: seq[(int, ParsedCc)]
   for e in dv.entries_of:
     if (e.cc, e.name.to_lower_ascii) in seen: continue
     seen.incl (e.cc, e.name.to_lower_ascii)
-    if e.lo == e.hi: fixed.mget_or_put(e.cc, @[]).add e
-    else:
-      var p = parse_ranged(e.cc, e.name, e.desc, e.lo, e.hi)
-      p.entries = @[e.at]
-      firsts.add (e.at, p)
-  for cc, fs in fixed:
-    var vals: HashSet[int]
-    var keep: seq[CcEntry]
-    for f in fs:
-      if f.lo notin vals: keep.add f
-      vals.incl f.lo
-    for p in parse_fixed(keep): firsts.add (p.entries[0], p)
+    by_cc.mget_or_put(e.cc, @[]).add e
+  for cc, es in by_cc:
+    var disjoint = es.len >= 2                 # values that never meet: taken together
+    for k, e in es:
+      for o in es[0 ..< k]:
+        if e.lo <= o.hi and o.lo <= e.hi: disjoint = false
+    if disjoint:
+      for p in parse_entries(es): firsts.add (p.entries[0], p)
+      continue
+    var vals: HashSet[int]                     # else those sending one value (each once)
+    var fixed: seq[CcEntry]
+    for e in es:
+      if e.lo == e.hi:
+        if e.lo notin vals: fixed.add e
+        vals.incl e.lo
+      else:
+        var p = parse_ranged(e.cc, e.name, e.desc, e.lo, e.hi)
+        p.entries = @[e.at]
+        firsts.add (e.at, p)
+    if fixed.len > 0:
+      for p in parse_entries(fixed): firsts.add (p.entries[0], p)
   firsts.sort(proc (a, b: (int, ParsedCc)): int = cmp(a[0], b[0]))
   result.ccs = firsts.map_it(it[1])
 

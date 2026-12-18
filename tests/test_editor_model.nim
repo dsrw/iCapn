@@ -109,6 +109,8 @@ suite "the gear library (db/openmidi, db/gear)":
     let helix = parsed("line6", "helix")
     let flange = parsed("strymon", "deco").cc_named("Auto-Flange")      # "Auto-Flange: On" 127, "…: Off" 0
     check flange.kind == CC_TOGGLE and flange.via == FROM_ENTRIES and (flange.off, flange.on) == (0, 127)
+    let fx = parsed("meris", "mercury7").cc_named("FX")                  # "FX Bypass" 0-63, "FX Enable" 64-127
+    check fx.kind == CC_TOGGLE and fx.via == FROM_ENTRIES and (fx.off, fx.on) == (0, 127) and fx.cc == 14
     let fs1 = helix.cc_named("Stomp Switch 1")                          # min = max = 127
     check fs1.kind == CC_TRIGGER and fs1.via == FROM_ENTRY and fs1.value == 127
     let exp = helix.cc_named("Expression Pedal 1")
