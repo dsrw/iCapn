@@ -36,7 +36,23 @@
       "url": "https://wiki.fractalaudio.com/wiki/index.php?title=MIDI",
       "kind": "community",
       "confidence": "medium",
-      "note": "read through the Wayback Machine (the wiki answers robots with a Cloudflare challenge)"
+      "note": "read in a browser 2026-12-18 (robots get a Cloudflare challenge); it also says the push of tempo and tuner (Send Realtime Sysex) is the only data these units send unasked"
+    },
+    {
+      "id": "wiki_sysex",
+      "ref": "Fractal Audio wiki, \"MIDI SysEx\": SysEx model numbers (0x10 Axe-Fx III, 0x11 FM3, 0x12 FM9, 0x14 VP4, 0x15 AM4), the third-party guide covering the Axe-Fx III, FM9 and FM3, the Axe-Fx II's own TUNER_INFO message (function 0x0D: note 0 = A, string 0 = high E)",
+      "url": "https://wiki.fractalaudio.com/wiki/index.php?title=MIDI_SysEx",
+      "kind": "community",
+      "confidence": "medium",
+      "note": "read in a browser 2026-12-18"
+    },
+    {
+      "id": "thread",
+      "ref": "Fractal Audio forum, \"Third-Party MIDI Spec\" (2018-2025, 248 posts): Fractal's posts announce rev 1.3 (Sept 2018) and an update (Nov 2018, the rev 1.4 still published) and no later one; the III doesn't push block states (clients poll, ~10 Hz); a staff post of 2025-04-07 says a VP4 edition is still to come",
+      "url": "https://forum.fractalaudio.com/threads/third-party-midi-spec.140602/",
+      "kind": "community",
+      "confidence": "medium",
+      "note": "read with the owner's login 2026-12-18; no FM3 or FM9 differences are posted beyond the model byte"
     },
     {
       "id": "axe2",
@@ -48,14 +64,15 @@
     },
     {
       "id": "sysex",
-      "ref": "Axe-Fx III MIDI for Third-Party Devices, rev 1.4 (SysEx: bypass, channel, scene, names, looper, tap, tuner, status dump)",
+      "ref": "Axe-Fx III MIDI for Third-Party Devices, rev 1.4 (SysEx: bypass, channel, scene, names, looper, tap, tuner, status dump; \"push data\": tempo and tuner, MIDI Out jack only, not MIDI over USB)",
       "url": "https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf",
       "kind": "official",
-      "confidence": "high"
+      "confidence": "high",
+      "note": "still rev 1.4 on 2026-12-18 (read in a browser); it numbers the tuner's note 0-11 without saying which note 0 is"
     }
   ],
   "source": "manual",
-  "notes": "Presets are bank select CC 0 (0-7; the FM3 and FM9 have 512 presets, banks 0-3; the Axe-Fx III Mark I 512) plus program change, preset 000 being 0, 0 (a Display Offset of 1 shows it as 001): 000-007 listed, as all of them would take most of the pedal's settings; the bank is taken with the next preset's program change. Scenes 1-8 by CC value 0-7. None of the three has fixed CCs (the wiki): Scene Select, the blocks, tap tempo, tuner, looper and external controllers are each assigned in SETUP > MIDI/Remote. The CCs here are a proposal to set up there: Scene Select on CC 34 (the FM manuals' own example) and the rest the Axe-Fx II's fixed CCs, with Effect Bypass Mode on Value (0-63 off, 64-127 on). Block channels (CC value 0-3 = A-D), Preset Inc/Dec and volumes are assignable too, with nothing to propose. The FM3 has no MIDI over USB: use its 5-pin MIDI in. What it sends back: a program change on preset load (Send MIDI PC), Scene MIDI block messages, and with Send Realtime Sysex on, tempo and tuner SysEx on MIDI out (not USB). Its published SysEx (Axe-Fx III MIDI for Third-Party Devices, firmware 1.13 on) sets and queries bypass, channel and scene, gives preset and scene names, looper state, tap and tuner, and a status dump of every block: two-way, https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf",
+  "notes": "Presets are bank select CC 0 (0-7; the FM3 and FM9 have 512 presets, banks 0-3; the Axe-Fx III Mark I 512) plus program change, preset 000 being 0, 0 (a Display Offset of 1 shows it as 001): 000-007 listed, as all of them would take most of the pedal's settings; the bank is taken with the next preset's program change. Scenes 1-8 by CC value 0-7. None of the three has fixed CCs (the wiki): Scene Select, the blocks, tap tempo, tuner, looper and external controllers are each assigned in SETUP > MIDI/Remote. The CCs here are a proposal to set up there: Scene Select on CC 34 (the FM manuals' own example) and the rest the Axe-Fx II's fixed CCs, with Effect Bypass Mode on Value (0-63 off, 64-127 on). Block channels (CC value 0-3 = A-D), Preset Inc/Dec and volumes are assignable too, with nothing to propose. The FM3 has no MIDI over USB: use its 5-pin MIDI in. What it sends back: a program change on preset load (Send MIDI PC), Scene MIDI block messages, and with Send Realtime Sysex on, tempo and tuner SysEx on MIDI out (not USB). Its published SysEx (Axe-Fx III MIDI for Third-Party Devices, firmware 1.13 on) sets and queries bypass, channel and scene, gives preset and scene names, looper state, tap and tuner, and a status dump of every block: two-way, https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf (rev 1.4, still current). Its messages carry the model byte: 0x10 Axe-Fx III, 0x11 FM3, 0x12 FM9 (the wiki); the guide is written for the III and the wiki says it covers the FM3 and FM9, with no other differences posted. Only tempo and tuner are pushed (and only on the 5-pin MIDI Out, never over USB: the guide); everything else, block states included, has to be polled. The tuner message gives the note 0-11 without saying which note 0 is: the pedal takes 0 as A, which the wiki documents only for the Axe-Fx II's own tuner message (a different function, whose string 0 is the high E where the III's is the low E), so it's to confirm on a unit.",
   "gear": {
     "name": "Axe-Fx",
     "channel": 1,

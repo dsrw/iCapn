@@ -14,11 +14,18 @@
       "url": "https://brain.com.ua/static/prod_files/3/U1012143/5567/user_manual_hitarnyy_protsesor_Mooer_GE300.pdf",
       "kind": "mirror",
       "confidence": "medium",
-      "note": "a retailer's copy of Mooer's manual; mooeraudio.com's GE300 downloads page has the software guide but not the manual"
+      "note": "a retailer's copy of Mooer's manual; mooeraudio.com's GE300 downloads page (checked in a browser 2026-12-18) has the editor software, the firmware notes and the MOOER Studio software guide, but not the owner's manual, and the guide says nothing about MIDI"
+    },
+    {
+      "id": "firmware",
+      "ref": "Mooer's GE300 downloads page: firmware release notes, V5.1.0 (2025-10-15: redesigned UI on the device and in the software, a factory reset on update) to V5.1.4 (2026-08-04)",
+      "url": "https://www.mooeraudio.com/companyfile/GE300-Downloads-145.html",
+      "kind": "official",
+      "confidence": "high"
     }
   ],
   "source": "manual",
-  "notes": "Presets by program change with MIDI bank CC 0 (0-1): by default bank 0's PC 0-127 are 1A to 32D, counting A-D (1A-2D listed); the PC mapping can be changed on the GE300 (MIDI > MIDI IN > PC MAPPING), so this assumes it's as shipped. Every CC's range is printed 0-127 without saying how the value is read: blocks are sent 127 on, 0 off, and the rest 127 (the looper, tuner and CTRL controls as presses). Channel: MIDI IN's (1 here; settable). What it sends: a program change by its MIDI OUT PC mapping when a preset is chosen, MIDI clock if Send MIDI Clock is on, and its CTRL switches' messages; nothing about echoing state. The GE300 Lite's manual wasn't found, so it isn't covered.",
+  "notes": "Presets by program change with MIDI bank CC 0 (0-1): by default bank 0's PC 0-127 are 1A to 32D, counting A-D (1A-2D listed); the PC mapping can be changed on the GE300 (MIDI > MIDI IN > PC MAPPING), so this assumes it's as shipped. Every CC's range is printed 0-127 without saying how the value is read: blocks are sent 127 on, 0 off, and the rest 127 (the looper, tuner and CTRL controls as presses). Channel: MIDI IN's (1 here; settable). What it sends: a program change by its MIDI OUT PC mapping when a preset is chosen, MIDI clock if Send MIDI Clock is on, and its CTRL switches' messages; nothing about echoing state. The GE300 Lite's manual wasn't found, so it isn't covered. Firmware: the map is from the V1.1.0 manual; the GE300 is now on V5.1.4, and V5.1.0 redesigned the UI and resets the unit to factory settings, so the MIDI menus (and perhaps the default maps) may have moved: no newer manual is published to check against.",
   "gear": {
     "name": "GE300",
     "channel": 1,

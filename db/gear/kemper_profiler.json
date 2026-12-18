@@ -10,6 +10,14 @@
   "covers": "PROFILER OS 14.2; Performance Mode for rigs by program change",
   "sources": [
     {
+      "id": "midi_doc",
+      "ref": "KEMPER PROFILER MIDI Parameter Documentation 14.2 (Kemper's downloads, 2026-07-23): MIDI commands, NRPN, SysEx (function codes, string parameters, Appendix C tags: rig name is page 0 string 1)",
+      "url": "https://www.kemper-amps.com/download/696/MIDI-Parameter-Documentation-14.2",
+      "kind": "official",
+      "confidence": "high",
+      "note": "read in a browser 2026-12-18 (the downloads page lists it by script); it covers the PROFILER Player too (marked)"
+    },
+    {
       "id": "manual",
       "ref": "KEMPER PROFILER Main Manual 14.2, \"MIDI\" (continuous controllers, effect switches, rig change in Performance and Browser Mode)",
       "url": "https://www.kemper-amps.com/download/692/Main-Manual-14.2",
@@ -26,7 +34,7 @@
     }
   ],
   "source": "manual",
-  "notes": "Rigs in Performance Mode by program change, Performance 1 Slot 1 being 0 (the manual counts from 1): Performances 1 and 2's slots listed (the first 128 reach Performance 26 Slot 3; beyond that bank select LSB CC 32, 0-4, before the program change: add them as options' own messages). Or the relative way: Performance (CC 47, 0-124 for 1-125) preselects and Slot (CC 50-54) loads; Performances 1-8 listed. In Browser Mode program changes go to the rigs assigned on the System page Browser Mode PrgChg (none fixed), and CC 48 / 49 and 50-54 step and load rigs of the bank of five. Modules and tuner: on with 1-127, off with 0. Tap sends CC 30 at 0, which taps without starting the Beat Scanner. The effect buttons, morph and looper send 127 pressed and 0 let go. It listens on every channel by default (Omni; channel 1 here). What it sends back: MIDI clock (not as a USB MIDI client). The KEMPER bi-directional MIDI protocol (rig and performance names, module states, tuner, for controllers that support it, such as Kemper's own Remote and some third-party ones) and NRPN / SysEx for its 400-odd parameters are in Kemper's MIDI Parameter Documentation, a download at https://www.kemper-amps.com/downloads (not read here: the page lists it by script).",
+  "notes": "Rigs in Performance Mode by program change, Performance 1 Slot 1 being 0 (the manual counts from 1): Performances 1 and 2's slots listed (the first 128 reach Performance 26 Slot 3; beyond that bank select LSB CC 32, 0-4, before the program change: add them as options' own messages). Or the relative way: Performance (CC 47, 0-124 for 1-125) preselects and Slot (CC 50-54) loads; Performances 1-8 listed. In Browser Mode program changes go to the rigs assigned on the System page Browser Mode PrgChg (none fixed), and CC 48 / 49 and 50-54 step and load rigs of the bank of five. Modules and tuner: on with 1-127, off with 0. Tap sends CC 30 at 0, which taps without starting the Beat Scanner. The effect buttons, morph and looper send 127 pressed and 0 let go. It listens on every channel by default (Omni; channel 1 here). What it sends back: MIDI clock (not as a USB MIDI client). Kemper's MIDI Parameter Documentation 14.2 (2026-07-23; https://www.kemper-amps.com/download/696/MIDI-Parameter-Documentation-14.2) documents NRPN and SysEx (F0 00 20 33, product type, device id 7F = omni) for its 800-odd parameters: set and request numeric, string and extended parameters, and a value rendered as text. The rig name is string parameter 1 of address page 0 (also rig author, comment, amp and cabinet names): request F0 00 20 33 02 7F 43 00 00 01 F7, answered with function 03; the document's layout table gives the product type as 00 while its examples send 02. What it doesn't document (a correction: this record said it did): the bi-directional mode that Kemper's Remote and some third-party controllers use (the beacon, function 7E, is listed only as reserved), and the tuner's note and deviance NRPNs (page 7D lists only the looper and effect freezes; page 7C isn't listed): those come from community code (PySwitch), not from Kemper.",
   "gear": {
     "name": "Profiler",
     "channel": 1,

@@ -9,6 +9,14 @@
   "covers": "PROFILER Player OS 14.2; the modules C, D, X, MOD and the looper need upgrade Level III, the pitch pedal Level II",
   "sources": [
     {
+      "id": "midi_doc",
+      "ref": "KEMPER PROFILER MIDI Parameter Documentation 14.2 (Kemper's downloads, 2026-07-23): MIDI commands, NRPN, SysEx (function codes, string parameters, Appendix C tags: rig name is page 0 string 1)",
+      "url": "https://www.kemper-amps.com/download/696/MIDI-Parameter-Documentation-14.2",
+      "kind": "official",
+      "confidence": "high",
+      "note": "read in a browser 2026-12-18 (the downloads page lists it by script); it covers the PROFILER Player too (marked)"
+    },
+    {
       "id": "manual",
       "ref": "KEMPER PROFILER Player Main Manual 14.2 (English), \"MIDI\"",
       "url": "https://www.kemper-amps.com/download/693/Main-Manual-for-PROFILER-Player-14.2",
@@ -24,7 +32,7 @@
     }
   ],
   "source": "manual",
-  "notes": "50 rigs in ten banks of five by program change 1-50 (sent as 0-49; Level III's 625 slots add bank select LSB CC 32): banks 1 and 2 listed. Or the relative way: Bank (CC 47, 0-9) preselects and Rig (CC 50-54) loads. Modules and tuner: on with 1-127, off with 0. C, D, X and MOD, and the looper's start and stop, need upgrade Level III; the pitch pedal (CC 4) Level II; Reverse and Half Speed only by NRPN. Tap sends CC 30 at 0, which taps without the Beat Scanner. MIDI is over USB (as a device, or as a host to a USB MIDI interface). Omni by default (channel 1 here). What it sends back: MIDI clock (not as a USB MIDI client). The KEMPER bi-directional MIDI protocol (rig and performance names, module states, tuner, for controllers that support it, such as Kemper's own Remote and some third-party ones) and NRPN / SysEx for its 400-odd parameters are in Kemper's MIDI Parameter Documentation, a download at https://www.kemper-amps.com/downloads (not read here: the page lists it by script).",
+  "notes": "50 rigs in ten banks of five by program change 1-50 (sent as 0-49; Level III's 625 slots add bank select LSB CC 32): banks 1 and 2 listed. Or the relative way: Bank (CC 47, 0-9) preselects and Rig (CC 50-54) loads. Modules and tuner: on with 1-127, off with 0. C, D, X and MOD, and the looper's start and stop, need upgrade Level III; the pitch pedal (CC 4) Level II; Reverse and Half Speed only by NRPN. Tap sends CC 30 at 0, which taps without the Beat Scanner. MIDI is over USB (as a device, or as a host to a USB MIDI interface). Omni by default (channel 1 here). What it sends back: MIDI clock (not as a USB MIDI client). Kemper's MIDI Parameter Documentation 14.2 (2026-07-23; https://www.kemper-amps.com/download/696/MIDI-Parameter-Documentation-14.2) documents NRPN and SysEx (F0 00 20 33, product type, device id 7F = omni) for its 800-odd parameters: set and request numeric, string and extended parameters, and a value rendered as text. The rig name is string parameter 1 of address page 0 (also rig author, comment, amp and cabinet names): request F0 00 20 33 02 7F 43 00 00 01 F7, answered with function 03; the document's layout table gives the product type as 00 while its examples send 02. What it doesn't document (a correction: this record said it did): the bi-directional mode that Kemper's Remote and some third-party controllers use (the beacon, function 7E, is listed only as reserved), and the tuner's note and deviance NRPNs (page 7D lists only the looper and effect freezes; page 7C isn't listed): those come from community code (PySwitch), not from Kemper.",
   "gear": {
     "name": "Player",
     "channel": 1,

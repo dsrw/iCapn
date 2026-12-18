@@ -6,14 +6,23 @@
   "maker": "IK Multimedia",
   "model": "TONEX ONE+",
   "kind": "modeller",
-  "covers": "the TONEX ONE+ user manual, document version 1.0.0",
+  "covers": "the TONEX ONE+ user manual, document version 1.0.0 (2026-05-05)",
   "sources": [
     {
       "id": "manual",
-      "ref": "IK Multimedia TONEX ONE+ user manual (document version 1.0.0), \"MIDI\": program changes and control changes, a distributor's copy",
-      "url": "https://www.dlxmusic.fi/storage/603D510E7BDEA178751106E13ED9B440A31F1C0C97F817C04347D7BCFB6C58DB/cad7c72bf3eb4a06aba8c775b3544cf2/pdf/media/494f465d8f774a888a85f5ff2cbc86ec/TONEX_ONE_Plus_User_Manual_English.pdf",
-      "kind": "mirror",
-      "confidence": "high"
+      "ref": "IK Multimedia TONEX ONE+ user manual (document version 1.0.0, 2026-05-05), \"MIDI\": program changes and control changes",
+      "url": "https://g1.ikmultimedia.com/html/Manuals/TONEXONEPLUS/TONEX_ONE_Plus_User_Manual_English.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "IK's own copy, linked from https://ikmultimedia.com/en-us/pages/downloads?product=tonexoneplus (read in a browser 2026-12-18); the same edition as the distributor's copy this record was first made from (https://www.dlxmusic.fi/storage/603D510E7BDEA178751106E13ED9B440A31F1C0C97F817C04347D7BCFB6C58DB/cad7c72bf3eb4a06aba8c775b3544cf2/pdf/media/494f465d8f774a888a85f5ff2cbc86ec/TONEX_ONE_Plus_User_Manual_English.pdf), and every CC and value here matches it"
+    },
+    {
+      "id": "plug",
+      "ref": "IK Multimedia TONEX Plug user manual (document version 1.0.1, 2025-11-20): no mention of MIDI anywhere",
+      "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/TONEX_Plug_User_Manual_English.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "read in a browser 2026-12-18"
     },
     {
       "id": "one",
@@ -24,7 +33,7 @@
     }
   ],
   "source": "manual",
-  "notes": "The 20 memory slots by program change 0-19 (presets 1-20); a repeated program change can bypass the preset or be ignored (Repeated Program Changes, in the TONEX app). MIDI in and out are 1/8-inch TRS type A jacks. Effects on with 127, off with 0; the TONEX app's other parameters (each effect type's own, EQ frequencies, positions, the VIR cab) have CCs too in the manual's table, left out to fit. Tuner, tap and preset up / down are \"Toggle\" CCs: any value acts. Its channel is set in the TONEX app or editor (1 here). The original TONEX ONE has no MIDI (only through a third-party USB bridge), and no MIDI is documented for the TONEX Plug: neither has a record. What it sends back: MIDI clock as master, and MIDI thru / merge; no published two-way protocol (the TONEX app and editor talk to it over USB in IK's own undocumented protocol, which the community has reverse-engineered for the TONEX ONE: https://github.com/Builty/TonexOneController).",
+  "notes": "The 20 memory slots by program change 0-19 (presets 1-20); a repeated program change can bypass the preset or be ignored (Repeated Program Changes, in the TONEX app). MIDI in and out are 1/8-inch TRS type A jacks. Effects on with 127, off with 0; the TONEX app's other parameters (each effect type's own, EQ frequencies, positions, the VIR cab) have CCs too in the manual's table, left out to fit. Tuner, tap and preset up / down are \"Toggle\" CCs: any value acts. Its channel is set in the TONEX app or editor (1 here). The original TONEX ONE has no MIDI (only through a third-party USB bridge), and the TONEX Plug has none (IK's Plug manual 1.0.1 never mentions MIDI): neither has a record. What it sends back: MIDI clock as master, and MIDI thru / merge; no published two-way protocol (the TONEX app and editor talk to it over USB in IK's own undocumented protocol, which the community has reverse-engineered for the TONEX ONE: https://github.com/Builty/TonexOneController).",
   "gear": {
     "name": "TONEX ONE+",
     "channel": 1,

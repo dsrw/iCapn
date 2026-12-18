@@ -14,7 +14,7 @@
       "url": "https://static.roland.com/assets/media/pdf/GX-100_MIDI_Implementation.pdf",
       "kind": "official",
       "confidence": "high",
-      "note": "the current GX-100 / GX-10 edition (ver.2.00), https://static.roland.com/assets/media/pdf/GX-100_GX-10_MIDI_Imple_eng01_W.pdf, refused this fetch"
+      "note": "the current GX-100 / GX-10 edition is on BOSS's GX-100 support page (https://www.boss.info/global/support/by_product/gx-100/owners_manuals/01392982-0325-4782-830a-f670d604cb47/) behind a license agreement to accept before the download, so it wasn't read; the static.roland.com URL once noted for it (GX-100_GX-10_MIDI_Imple_eng01_W.pdf) answers Access Denied even in a browser"
     },
     {
       "id": "pg",
@@ -29,7 +29,7 @@
       "url": "https://static.roland.com/assets/media/pdf/GT-100_MI.pdf",
       "kind": "inferred",
       "confidence": "low",
-      "note": "neither the GT-1000's nor the GX-100's documents list the FIX map"
+      "note": "neither the GT-1000's nor the GX-100's documents list the FIX map: checked 2026-12-18 in BOSS's GX-100 Parameter Guide ver.2.00 (FIX: \"switches to the memories according to the default settings\") and manualslib's GT-1000 Parameter Manual and GX-100 Reference Manual"
     }
   ],
   "source": "mi",

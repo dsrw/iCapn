@@ -108,7 +108,7 @@ File Download plugin: its admin-ajax `files.display` lists each folder's PDFs). 
 assigned in MIDI/Remote; their records propose the Axe-Fx II's). The BOSS GT-1000 and
 GX-100 take CCs only through CONTROL ASSIGN, and neither documents its FIX program
 map. The original TONEX ONE has no MIDI (only the ONE+), and none is documented for
-the TONEX Plug. The Quad Cortex, Katana and Line 6 devices publish no SysEx.
+the TONEX Plug (its manual 1.0.1 never mentions MIDI). The Quad Cortex, Katana and Line 6 devices publish no SysEx. Mooer's GE150 Pro, Plus and Max manuals have no MIDI; the Prime P2's CCs are all set by MIDI Learn (no map). Mooer's manuals are now linked from its product pages (mooeraudio.com/products/<n>.html) on an OSS host (omo-oss-file110.thefastfile.com/portal-saas/…/cms/file/), not the old v1.cecdn.yun300.cn. Kemper's downloads are attachments (`/download/<id>/<name>`): read in the page, not by navigating. Neural DSP's support article on incoming MIDI is gone: the manual's list is the source.
 
 ## 5. Output
 
@@ -129,20 +129,25 @@ is meanwhile.
 
 | device | resource | why | wanted |
 |---|---|---|---|
-| Fractal Axe-Fx III / FM3 / FM9 / VP4 | wiki.fractalaudio.com, "MIDI" and "MIDI SysEx" | a Cloudflare challenge for robots (read through the Wayback Machine instead) | the current pages, and whether the VP4 answers the third-party SysEx |
-| Fractal Axe-Fx III / FM3 / FM9 | forum.fractalaudio.com, "Third-Party MIDI Spec" thread (https://forum.fractalaudio.com/goto/post?id=2105369) | needs a login | revisions after the PDF's 1.4, the FM3 / FM9 differences |
-| Kemper Profiler / Player | "MIDI Parameter Documentation" at https://www.kemper-amps.com/downloads | the page lists files by script and its filter didn't return it (the main manuals came through) | NRPN and SysEx, the bi-directional protocol |
-| BOSS GT-1000 / GX-100 | the FIX program map (bank and program to patch) | in no BOSS document found; vguitarforums.com (login) or manualslib (robots) may have it | the default map past the first patches, and the GT-1000's bank select range (its MIDI implementation says MSB 0-2, its PROGRAM MAP has four banks) |
-| BOSS GX-100 | https://static.roland.com/assets/media/pdf/GX-100_GX-10_MIDI_Imple_eng01_W.pdf | HTTP 403 to this fetch (ver1.10, https://static.roland.com/assets/media/pdf/GX-100_MIDI_Implementation.pdf, was read) | the current (ver.2.00) MIDI implementation |
-| IK TONEX Pedal / ONE+ | ikmultimedia.com manuals | HTTP 429 to robots (retailers' copies were read) | IK's own current manuals, and whether the TONEX Plug has any MIDI |
-| Mooer GE200 (Pro, Plus) | rockboard.de copies: https://cdn.rockboard.de/nos/Artikell_PDF/Manual_PDF/Mooer/EN/ME_GE200_Pro_Manual_EN.pdf, .../GE200_Plus_Manual_EN.pdf | HTTP 403 to scripts; mooeraudio.com's GE200 page has no manual | the "CC Mapping" section (GE200 Plus p. 26) |
-| Mooer GE150 | Mooer's own copy: https://v1.cecdn.yun300.cn/fsite_1804040320/GE150_Manual_EN.pdf (linked from mooeraudio.com/companyfile/GE150-Downloads-146.html) | the CDN answers scripts with HTTP 567 | its MIDI section, if any |
-| Mooer GE300 | Mooer's own manual (the record uses a retailer's copy) | mooeraudio.com's GE300 page links only the software guide | the official copy, to confirm the CC map and its firmware |
-| Mooer Prime P2 | manuals.plus copy of the P2 owner's manual (https://manuals.plus/m/cf9989c8f66e3263a8a62903b0f180f428d853ad786400f9921e4b3cb47d8d83) | blocks robots | whether the P2 has any MIDI control |
-| NUX MG-30, MG-400 | the MG-30 manual's manuals.plus copy: https://manuals.plus/nux/mg-30-versatile-modeler-multi-effect-pedal-manual.pdf | blocks robots | any fixed CC list: NUX's own manuals (MG-30 V2, MG-400; nuxaudio.com/product/mg30/, /mg400/) have none, and its MIDI CCs are set in QuickTone (CTRL settings); a QuickTone screenshot of the defaults would do |
+| BOSS GT-1000 / GX-100 | the FIX program map (bank and program to patch) | in no BOSS document found (the GX-100 Parameter Guide ver.2.00 and manualslib's GT-1000 Parameter Manual and GX-100 Reference Manual checked in a browser, 2026-12-18); vguitarforums.com needs the owner's account, still awaiting approval | the default map past the first patches, and the GT-1000's bank select range (its MIDI implementation says MSB 0-2, its PROGRAM MAP has four banks) |
+| BOSS GX-100 | the current GX-100/GX-10 MIDI Implementation on BOSS's support page (https://www.boss.info/global/support/by_product/gx-100/owners_manuals/01392982-0325-4782-830a-f670d604cb47/) | a license to accept before the download (the owner's to accept); the static.roland.com eng01 URL is Access Denied even in a browser | the current (ver.2.00) MIDI implementation |
+| Mooer GE300 | Mooer's own owner's manual | still not published: mooeraudio.com's GE300 downloads page has the software and its guide (no MIDI), and the firmware is now V5.1.4 (a redesigned UI since V5.1.0) | a current manual or a capture of the unit's CC and PC maps |
+| Mooer GE200 Plus | the "CC Mapping" screens of its manual (https://omo-oss-file110.thefastfile.com/portal-saas/new2022113010221252588/cms/file/ge200_plus&plus_li_manual_en.pdf) | the text is read, but the map is only in screenshots that wouldn't display, and manualslib has no copy | whether its default map is the GE200 Pro's (USB MIDI only) |
+| NUX MG-30, MG-400 | a QuickTone screenshot of the default CTRL / MIDI CC settings | no NUX manual (nor manuals.plus's or manualslib's copies) lists any fixed CC: they're set in QuickTone | the defaults, if any |
 
 ## 7. Done, for a record
 
 It checks (`tools/gear_library.nim`), uploads in a rig, has its presets (or why
 not), its documented toggles, lists, knobs and actions, every fact sourced, and
 `notes` saying what's trimmed, what it sends back and anything to set up on it.
+
+### Resolved from §6 (the browser pass, 2026-12-18: `db/BROWSER-PASS-2026-12-18.md`)
+
+- **Fractal wiki, "MIDI" and "MIDI SysEx"**: read live. Model bytes 0x10 III, 0x11 FM3, 0x12 FM9, 0x14 VP4, 0x15 AM4; the VP4 and AM4 take only "Mode Via CC Value" (and older footswitch-mode SysEx), no realtime SysEx. In `fractal_axe_fx3`, `fractal_vp4`.
+- **Fractal forum, "Third-Party MIDI Spec"**: read with the owner's login. No revision after 1.4; the III doesn't push block state (poll); no FM3 / FM9 differences posted; the VP4 isn't covered (a staff post, 2025-04-07). The PDF itself, still rev 1.4, says the push is MIDI Out only, never USB.
+- **Kemper MIDI Parameter Documentation**: 14.2 (2026-07-23), https://www.kemper-amps.com/download/696/MIDI-Parameter-Documentation-14.2. NRPN and SysEx, the rig name at page 0 string 1; the bi-directional mode and the tuner NRPNs are *not* in it (records corrected). In `kemper_profiler`, `kemper_player`.
+- **IK TONEX Pedal / ONE+**: IK's own manuals (Pedal 1.6.22, ONE+ 1.0.0) match the records; the TONEX Plug's manual (1.0.1) has no MIDI.
+- **Mooer GE200 Pro**: Mooer's manual, with the first page of its default CC and PC maps (screens read on manualslib): new record `mooer_ge200_pro`. The rockboard.de copies weren't needed.
+- **Mooer GE150 (Pro, Plus, Max)**: Mooer's current manuals for all three mention no MIDI (the original GE150's v1.cecdn copy is dead); no record.
+- **Mooer Prime P2**: Mooer's manual: a 3.5 mm MIDI in whose CCs (presets, looper, drum machine) are set by MIDI Learn in the Prime app, no fixed map and no program change; no record.
+- **NUX MG-30 manuals.plus copy**: read; no MIDI in it (moved above as the QuickTone item).
