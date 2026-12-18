@@ -57,3 +57,7 @@ tests/test_rig_store
 tests/test_learn
 tests/test_pads
 tests/test_connect
+
+# SwiftPM builds (apple/TunerKit: swift test)
+.build/
+.swiftpm/

@@ -574,14 +574,14 @@ async function words(base) {
       return { elif: getComputedStyle(c).fontSize, iff: getComputedStyle(top).fontSize, same_line: xr.top < cr.bottom && xr.bottom > cr.top };
     })()`);
     check('an Else if: its condition the If\'s size, its ✕ on its line', el.elif === el.iff && el.same_line, JSON.stringify(el));
-    // a step to pick gear that turns on and off: the Pedal has none, the drawing nothing to offer
+    // a step to pick gear that turns on and off: the Pedal has one (its tuner), so the drawing offers it
     await ev(`__t.sw(4)`);
     await frame();
     await ev(`document.querySelector('.rbody .step .pickbtn').click(); 1`);
     await frame();
     const banner = await ev(`__t.text('.banner')`);
-    check('picking gear to turn on and off: the Pedal has none, so the banner offers a switch on the drawing, not the pedal',
-          /until you give it a Yes or no/.test(banner) && /or a switch on the pedal's drawing/.test(banner) && !/around the switches/.test(banner), banner);
+    check('picking gear to turn on and off: the Pedal has its tuner, so the banner offers the pedal itself too',
+          /or the pedal itself, on the drawing/.test(banner) && /around the switches/.test(banner), banner);
     check('no page errors', b.errors.length === 0, b.errors.join(' | '));
   } finally {
     b.close();
