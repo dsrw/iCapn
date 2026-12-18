@@ -5,6 +5,9 @@ pedal to the firmware it carries. Verified on the emulator and in host tests;
 **not yet run on a real pedal** (see "What's verified where"). The scoping
 below is kept for the why; "As built" is what the code does, and supersedes
 the Milestone 1 notes after it (and `SYSEX-DFU-M1-SPEC.md`).
+Since protocol 15 (2026-12-18) the slots are where the slot record says, and
+the editor grows them ("Growing the slots"), with the same caveat: emulator
+and host tests only.
 
 The ESP32-S3 boards take the same protocol into their OTA slots, with ESP-IDF's
 rollback for the trial (`ESP32-S3.md`); the image there is the ESP-IDF app, and
