@@ -165,7 +165,7 @@ suite "gear":
     d.apply_template(id, "thu")
     let g = d.gear(id)
     check g["name"].get_str == "TH-U" and g{"follows"} == nil and not g.is_memory
-    check g.lists.map_it(it.part_id) == @["preset", "scene"]
+    check g.lists.map_it(it.part_id) == @["preset", "scene", "bank"]
     let pre = g.list_part("preset")
     check pre["send"].get_str == "pc" and pre.options[0]["name"].get_str == "Preset 1" and pre.options[0]["value"].get_int == 0
     check g.list_part("scene").options.map_it(it["send"][0]["cc"].get_int) == @[20, 21, 22, 23]
@@ -173,8 +173,10 @@ suite "gear":
     check g.toggles.map_it(it["cc"].get_int) == @[33, 34, 35, 36, 37, 38, 39, 40]
     check g.toggles.map_it(it["name"].get_str) == @["Amp", "Distortion", "Overdrive", "Chorus", "Delay", "Wah", "Reverb", "Flanger"]
     check g.knob("volume")["cc"].get_int == 11 and g.knob("output")["cc"].get_int == 7
-    check g.actions.len == 15 and g.action("next_preset")["send"] == %*[{"cc": 17, "value": 127}]
+    check g.actions.len == 16 and g.action("next_preset")["send"] == %*[{"cc": 17, "value": 127}]
     check g.action("clear_all")["send"] == %*[{"cc": 58, "value": 127}]
+    check g.action("direct_recall")["send"] == %*[{"pc": 7}]        # the manual's "PC 7: Toggle Direct Preset Recall"
+    check g.list_part("bank")["send"] == %*{"cc": 0} and g.list_part("bank").options.map_it(it["value"].get_int) == @[0, 1, 2, 3]
     # a scene, an effect and the looper on switches: the pedal plays them
     let s1 = d.ensure_control(sw(1))
     s1.steps.add new_step("pick")
@@ -201,8 +203,8 @@ suite "gear":
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
-    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "boss_gt1000", "boss_gx100", "boss_katana_gen3", "boss_katana_mk2", "fractal_axe_fx3", "fractal_vp4", "ik_tonex_one_plus", "ik_tonex_pedal", "kemper_profiler", "kemper_player", "helix", "line6_hx_stomp", "line6_hx_stomp_xl", "line6_pod_go", "neural_nano_cortex", "neural_quad_cortex", "thu", "pocket_master"]   # by title
-    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "GT-1000", "GX-100", "Katana", "Katana", "Axe-Fx", "VP4", "TONEX ONE+", "TONEX", "Profiler", "Player", "Helix", "HX Stomp", "HX Stomp XL", "POD Go", "Nano Cortex", "Quad Cortex", "TH-U", "Pocket Master"]
+    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "boss_gt1000", "boss_gx100", "boss_katana_gen3", "boss_katana_mk2", "fractal_axe_fx3", "fractal_vp4", "headrush_core", "headrush_flex_prime", "headrush_gigboard", "headrush_mx5", "headrush_pedalboard", "headrush_prime", "ampero", "ampero2", "ampero2_stage", "ampero2_stomp", "ik_tonex_one_plus", "ik_tonex_pedal", "kemper_profiler", "kemper_player", "helix", "helix_stadium", "line6_hx_stomp", "line6_hx_stomp_xl", "line6_pod_go", "mooer_ge300", "neural_nano_cortex", "neural_quad_cortex", "nux_trident", "thu", "pocket_master", "valeton_gp150", "valeton_gp180", "valeton_gp200", "valeton_gp50"]   # by title
+    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "GT-1000", "GX-100", "Katana", "Katana", "Axe-Fx", "VP4", "HeadRush Core", "HeadRush Flex Prime", "HeadRush Gigboard", "HeadRush MX5", "HeadRush Pedalboard", "HeadRush Prime", "Ampero", "Ampero II", "Ampero II Stage", "Ampero II Stomp", "TONEX ONE+", "TONEX", "Profiler", "Player", "Helix", "Stadium", "HX Stomp", "HX Stomp XL", "POD Go", "GE300", "Nano Cortex", "Quad Cortex", "Trident", "TH-U", "Pocket Master", "GP-150", "GP-180", "GP-200", "GP-50"]
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")
@@ -283,7 +285,8 @@ suite "gear":
     pre["options"].elems.set_len 8
     check g.list_part("snapshot")["send"] == %*{"cc": 69} and g.list_part("snapshot").options.map_it(it["value"].get_int) == to_seq(0 .. 7)
     check g.list_part("setlist")["send"] == %*{"cc": 32} and g.list_part("setlist").options[0]["name"].get_str == "Factory 1"
-    check g.knobs.map_it(it["cc"].get_int) == @[1, 2, 3]
+    check g.knobs.map_it(it["cc"].get_int) == @[1, 2, 3, 75, 76, 77, 78, 79, 80]   # the EXP pedals, then knobs 1-6
+    check g.action("page_left")["send"] == %*[{"cc": 81, "value": 0}] and g.action("page_right")["send"] == %*[{"cc": 81, "value": 127}]
     check g.toggles.map_it(it["cc"].get_int) == @[67, 61, 65, 66]
     check g.action("fs7")["send"] == %*[{"cc": 54, "value": 127}] and g.action("fs11")["send"] == %*[{"cc": 58, "value": 127}]
     let sent = d.plays(id, @[%*{"op": "pick", "part": "preset", "option": "02b"},
@@ -294,6 +297,25 @@ suite "gear":
                              %*{"op": "trigger", "part": "prev_preset"}])
     check sent == @[(MK_PC, 1, 5, 0), (MK_CC, 1, 69, 2), (MK_CC, 1, 64, 127), (MK_CC, 1, 69, 8),
                     (MK_CC, 1, 67, 127), (MK_CC, 1, 72, 0)]
+
+  test "Known gear: Line 6 Helix Stadium, as its 1.5 manual's MIDI page says":
+    var d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "helix_stadium")
+    let g = d.gear(id)
+    check g["channel"].get_int == 1
+    check g.list_part("preset").options[7]["name"].get_str == "2D" and g.list_part("preset").options[7]["value"].get_int == 7   # the manual's example
+    check g.list_part("setlist")["send"] == %*{"cc": 32} and g.list_part("setlist").options.map_it(it["value"].get_int) == @[0, 1, 5]
+    check g.list_part("fs_mode")["send"] == %*{"cc": 37} and g.list_part("fs_mode").options.len == 7
+    check g.toggles.map_it(it["cc"].get_int) == @[62, 59, 54, 55]
+    check g.knob("knob1")["cc"].get_int == 38 and g.knob("knob8")["cc"].get_int == 45
+    check g.knob("level_phones")["channel"].get_int == 5
+    let sent = d.plays(id, @[%*{"op": "pick", "part": "preset", "option": "2d"},
+                             %*{"op": "pick", "part": "snapshot", "option": "s3"},
+                             %*{"op": "trigger", "part": "record"},
+                             %*{"op": "trigger", "part": "tuner"},
+                             %*{"op": "toggle", "part": "looper"}])
+    check sent == @[(MK_PC, 1, 7, 0), (MK_CC, 1, 69, 2), (MK_CC, 1, 58, 127), (MK_CC, 1, 9, 34), (MK_CC, 1, 62, 127)]
 
   test "an action's message: CC, PC or note, held or not":
     var a = %*{"id": "x", "name": "X", "send": [{"cc": 64, "value": 127}]}

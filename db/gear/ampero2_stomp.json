@@ -1,0 +1,452 @@
+{
+  "icapn_gear": 1,
+  "id": "ampero2_stomp",
+  "title": "Hotone Ampero II Stomp",
+  "maker": "Hotone",
+  "model": "Ampero II Stomp (MP-300)",
+  "kind": "modeller",
+  "covers": "firmware V2.0.0's MIDI list (the V2.5.0 manual points to it)",
+  "sources": [
+    {
+      "id": "list",
+      "ref": "Hotone Ampero II Stomp MIDI Control Information List, firmware V2.0.0",
+      "url": "https://res.hotoneaudio.com/prod/support/Ampero%20II%20Stomp_MIDI%20Control%20Information%20List_EN_Firmware%20V2.0.0.1713949735878.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "from hotone.com/support"
+    },
+    {
+      "id": "manual",
+      "ref": "Hotone Ampero II Stomp online manual, firmware V2.5.0: banks, scenes, \"MIDI Settings\"",
+      "url": "https://res.hotoneaudio.com/prod/support/Ampero%20II%20Stomp_Online%20Manual_EN_Firmware%20V2.5.0.1785405982280.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "list",
+  "notes": "Patches by bank select CC 0 (0-2, the Patches list) then program change: patch P00-1 is 0, counting 3 patches a bank from bank P00; P00-1 to P01-3 listed. Scenes 1-3 by CC 25 (values 1-3). Slots A1-A6 and B1-B6, tuner, looper and drums with 0-63 off and 64-127 on (127 and 0 sent; half speed and reverse are on at 0-63). FS 1-3 slot (CC 79-81) switch the effect slot on that footswitch (0-127, 127 sent). Left out to fit: the unit mode (CC 28: 0-63 patch, 64-127 stomp), engage or bypass (CC 78: 0 analog bypass, 1 DSP bypass, 2 engage), the quick access parameters' steps (CC 17/19/21: 0-63 down, 64-127 up), the main display mode (CC 29: 0-63 mode 1 / footswitch, 64-127 mode 2 / FX chain), the lock switch (CC 77: 0-63 lock), the looper's pre/post (CC 71: 0-63 post) and A/B chain (CC 72: 0-63 A), and tempo by CC 74 (0: 40-127, 1: 128-255, 2: 256-300 BPM) with CC 75. MIDI: 5-pin MIDI in and out/thru, and USB; input channel Omni by default (1 here; GLOBAL > MIDI Settings). It sends its Patch MIDI and footswitch MIDI messages and MIDI clock if set; nothing about echoing its state.",
+  "gear": {
+    "name": "Ampero II Stomp",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Patch",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p00_1",
+            "name": "P00-1",
+            "value": 0
+          },
+          {
+            "id": "p00_2",
+            "name": "P00-2",
+            "value": 1
+          },
+          {
+            "id": "p00_3",
+            "name": "P00-3",
+            "value": 2
+          },
+          {
+            "id": "p01_1",
+            "name": "P01-1",
+            "value": 3
+          },
+          {
+            "id": "p01_2",
+            "name": "P01-2",
+            "value": 4
+          },
+          {
+            "id": "p01_3",
+            "name": "P01-3",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "Patches",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "b0",
+            "name": "P00-1 to P42-2",
+            "value": 0
+          },
+          {
+            "id": "b1",
+            "name": "P42-3 to P85-1",
+            "value": 1
+          },
+          {
+            "id": "b2",
+            "name": "P85-2 to P99-3",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "scene",
+        "name": "Scene",
+        "send": {
+          "cc": 25
+        },
+        "options": [
+          {
+            "id": "s1",
+            "name": "Scene 1",
+            "value": 1
+          },
+          {
+            "id": "s2",
+            "name": "Scene 2",
+            "value": 2
+          },
+          {
+            "id": "s3",
+            "name": "Scene 3",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "exp_switch",
+        "name": "EXP 1/2",
+        "send": {
+          "cc": 13
+        },
+        "options": [
+          {
+            "id": "exp1",
+            "name": "EXP 1",
+            "value": 0
+          },
+          {
+            "id": "exp2",
+            "name": "EXP 2",
+            "value": 127
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "a1",
+        "name": "A1",
+        "cc": 48,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "a2",
+        "name": "A2",
+        "cc": 49,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "a3",
+        "name": "A3",
+        "cc": 50,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "a4",
+        "name": "A4",
+        "cc": 51,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "a5",
+        "name": "A5",
+        "cc": 52,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "a6",
+        "name": "A6",
+        "cc": 53,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b1",
+        "name": "B1",
+        "cc": 54,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b2",
+        "name": "B2",
+        "cc": 55,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b3",
+        "name": "B3",
+        "cc": 56,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b4",
+        "name": "B4",
+        "cc": 57,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b5",
+        "name": "B5",
+        "cc": 58,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "b6",
+        "name": "B6",
+        "cc": 59,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 60,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "looper",
+        "name": "Looper",
+        "cc": 62,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop_play",
+        "name": "Looper play",
+        "cc": 64,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "half_speed",
+        "name": "Looper half speed",
+        "cc": 65,
+        "on": 0,
+        "off": 127
+      },
+      {
+        "id": "reverse",
+        "name": "Looper reverse",
+        "cc": 66,
+        "on": 0,
+        "off": 127
+      },
+      {
+        "id": "drums",
+        "name": "Drum menu",
+        "cc": 36,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drum_play",
+        "name": "Drum play",
+        "cc": 37,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "volume",
+        "name": "Patch volume",
+        "cc": 7,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "exp",
+        "name": "EXP",
+        "cc": 11
+      },
+      {
+        "id": "qa1",
+        "name": "Quick para 1",
+        "cc": 16
+      },
+      {
+        "id": "qa2",
+        "name": "Quick para 2",
+        "cc": 18
+      },
+      {
+        "id": "qa3",
+        "name": "Quick para 3",
+        "cc": 20
+      },
+      {
+        "id": "rhythm",
+        "name": "Drum rhythm",
+        "cc": 38,
+        "min": 1,
+        "max": 100
+      },
+      {
+        "id": "drum_volume",
+        "name": "Drum volume",
+        "cc": 39,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "rec_volume",
+        "name": "Looper record level",
+        "cc": 69,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "play_volume",
+        "name": "Looper loop level",
+        "cc": 70,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "prev_bank",
+        "name": "Bank -",
+        "send": [
+          {
+            "cc": 22,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_bank",
+        "name": "Bank +",
+        "send": [
+          {
+            "cc": 23,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "preselect",
+        "name": "Pre-select",
+        "send": [
+          {
+            "cc": 24,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_preset",
+        "name": "Patch -",
+        "send": [
+          {
+            "cc": 26,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Patch +",
+        "send": [
+          {
+            "cc": 27,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "name": "Looper rec/overdub",
+        "send": [
+          {
+            "cc": 63,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "undo",
+        "name": "Looper undo",
+        "send": [
+          {
+            "cc": 67,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "clear",
+        "name": "Looper clear",
+        "send": [
+          {
+            "cc": 68,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 76,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs1",
+        "name": "FS 1 slot",
+        "send": [
+          {
+            "cc": 79,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs2",
+        "name": "FS 2 slot",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs3",
+        "name": "FS 3 slot",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -8,8 +8,8 @@ writes the editor's copy (`web/editor/app/gear_library_data.nim`; run it after a
 change: `tests/test_editor_model.nim` fails while it's stale). Picked in the editor,
 the gear goes into the rig without the sources.
 
-(v0.1, 2026-12-09, had a shape of its own against the v0.2 DSL's bindings:
-`devices/hotone-ampero.json` is the one record made in it, to convert.)
+(v0.1, 2026-12-09, had a shape of its own against the v0.2 DSL's bindings: its one
+record, the Ampero's, is now `gear/ampero.json`.)
 
 ## The record
 

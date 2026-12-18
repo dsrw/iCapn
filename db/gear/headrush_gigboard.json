@@ -1,0 +1,343 @@
+{
+  "icapn_gear": 1,
+  "id": "headrush_gigboard",
+  "title": "HeadRush Gigboard",
+  "maker": "HeadRush",
+  "model": "Gigboard",
+  "kind": "modeller",
+  "covers": "its user guide v2.1.2's \"External MIDI Control\"",
+  "sources": [
+    {
+      "id": "guide",
+      "ref": "HeadRush Gigboard user guide v2.1.2, \"External MIDI Control\", rig MIDI program change, Global Settings > MIDI",
+      "url": "https://cdn.inmusicbrands.com/HeadRush/gigboard/v2_1_2-0520/Gigboard-User-Guide-v2_1_2.pdf",
+      "kind": "official",
+      "confidence": "high"
+    },
+    {
+      "id": "pc",
+      "ref": "a rig's MIDI program change number n recalled by program change n-1, as the Prime's v5 guide says; this guide doesn't say how it's numbered",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low"
+    }
+  ],
+  "source": "guide",
+  "notes": "Rigs by program change: each rig's MIDI program change setting, with Global Settings > MIDI Prog Change Recv on; Rig n as program change n-1 is inferred (low) from the Prime's guide. Every CC is an action (127 sent; the guide gives no values): footswitches FS1-FS4 (CC 50-53), tap, the looper, and blocks 1-11 toggling (CC 75-85). No scenes, rig or bank up/down, or knobs over MIDI in this version. MIDI in: 5-pin only. MIDI channel: Global Settings > MIDI (1 here). It can send program changes when rigs load (Prog Change Send); nothing about echoing state.",
+  "gear": {
+    "name": "HeadRush Gigboard",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Rig",
+        "send": "pc",
+        "source": "pc",
+        "options": [
+          {
+            "id": "rig1",
+            "name": "Rig 1",
+            "value": 0
+          },
+          {
+            "id": "rig2",
+            "name": "Rig 2",
+            "value": 1
+          },
+          {
+            "id": "rig3",
+            "name": "Rig 3",
+            "value": 2
+          },
+          {
+            "id": "rig4",
+            "name": "Rig 4",
+            "value": 3
+          },
+          {
+            "id": "rig5",
+            "name": "Rig 5",
+            "value": 4
+          },
+          {
+            "id": "rig6",
+            "name": "Rig 6",
+            "value": 5
+          },
+          {
+            "id": "rig7",
+            "name": "Rig 7",
+            "value": 6
+          },
+          {
+            "id": "rig8",
+            "name": "Rig 8",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 64,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "half_speed",
+        "name": "Looper 1/2 speed",
+        "send": [
+          {
+            "cc": 65,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "double_speed",
+        "name": "Looper 2X speed",
+        "send": [
+          {
+            "cc": 66,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "half_loop",
+        "name": "Looper 1/2 loop",
+        "send": [
+          {
+            "cc": 67,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "double_loop",
+        "name": "Looper 2X loop",
+        "send": [
+          {
+            "cc": 68,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "loop_start",
+        "name": "Looper start/stop",
+        "send": [
+          {
+            "cc": 69,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "name": "Looper record",
+        "send": [
+          {
+            "cc": 70,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "insert",
+        "name": "Looper insert",
+        "send": [
+          {
+            "cc": 71,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "peel",
+        "name": "Looper peel",
+        "send": [
+          {
+            "cc": 72,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "mute",
+        "name": "Looper mute",
+        "send": [
+          {
+            "cc": 73,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "reverse",
+        "name": "Looper reverse",
+        "send": [
+          {
+            "cc": 74,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block1",
+        "name": "Block 1",
+        "send": [
+          {
+            "cc": 75,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block2",
+        "name": "Block 2",
+        "send": [
+          {
+            "cc": 76,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block3",
+        "name": "Block 3",
+        "send": [
+          {
+            "cc": 77,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block4",
+        "name": "Block 4",
+        "send": [
+          {
+            "cc": 78,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block5",
+        "name": "Block 5",
+        "send": [
+          {
+            "cc": 79,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block6",
+        "name": "Block 6",
+        "send": [
+          {
+            "cc": 80,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block7",
+        "name": "Block 7",
+        "send": [
+          {
+            "cc": 81,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block8",
+        "name": "Block 8",
+        "send": [
+          {
+            "cc": 82,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block9",
+        "name": "Block 9",
+        "send": [
+          {
+            "cc": 83,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block10",
+        "name": "Block 10",
+        "send": [
+          {
+            "cc": 84,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "block11",
+        "name": "Block 11",
+        "send": [
+          {
+            "cc": 85,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs1",
+        "name": "FS1",
+        "send": [
+          {
+            "cc": 50,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs2",
+        "name": "FS2",
+        "send": [
+          {
+            "cc": 51,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs3",
+        "name": "FS3",
+        "send": [
+          {
+            "cc": 52,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "fs4",
+        "name": "FS4",
+        "send": [
+          {
+            "cc": 53,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}
