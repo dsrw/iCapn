@@ -99,20 +99,22 @@ as rigs (needs a Load rig step). Market survey item 4.
 From the market survey (item 1), and a tuner the owner wanted anyway. The pedal
 has no audio in: it draws what another device sends it over MIDI.
 
-- **A tuner screen:** note, cents (a needle or a strip), in tune lit green; the
-  switches' LEDs can show flat / in tune / sharp too. Shown while the source says
-  it's tuning (or a switch holds it up); muting is the source's business.
-- **Tuner sources:** iOS tuners or audio-to-MIDI apps (AUv3 in AUM / Loopy Pro
-  ideally) that send the note and cents as MIDI; modellers that send their tuner
-  (Fractal, Kemper, others with published protocols). Researched 2026-12-18
-  (`research/tuner-and-modeller-state.md`): TH-U sends nothing, no iOS tuner sends
-  MIDI, Helix only program change and CC 69; Fractal publishes a tuner message (DIN).
-  Plan (agreed 2026-12-18, building): the pedal's own tuner screen (chromatic: no
-  tuning to set, so D# standard just works; a needle and a strobe-style view) fed by
-  note + pitch bend (a channel per string later: poly) and Fractal's tuner message;
-  our own AUv3 in the app detecting pitch with a published method (YIN / McLeod) under
-  MIT-compatible licences only (MIT, BSD, Apache 2.0), doing nothing at all unless the
-  pedal's tuner is up. TUNER.md once built.
+- **The tuner: built** (`TUNER.md`, FIRMWARE-CHANGES 72). The pedal's tuner screen
+  (chromatic, sharps: the nearest note and cents, a needle and a strobe, green within
+  ±2 cents), opened by a Tuner switch, a step on the Pedal's `tuner`, or Setup > Tuner;
+  fed note + 14-bit pitch bend or Fractal's tuner message, read only while it's up;
+  TUNER (SysEx protocol 12) tells every output when it opens and closes. The app's
+  AUv3 (`apple/iCapnTuner`, YIN from the paper) detects pitch only while the pedal says
+  the tuner's up. Still to do:
+  - try it for real: the AUv3 in AUM and in Loopy Pro on an iPad with the pedal, and
+    with a Fractal unit (its message's note 0 = A is from a community library, not
+    Fractal's document);
+  - the switches' LEDs as flat / in tune / sharp (left out: the switches stay live, so
+    the Tuner switch can close it);
+  - poly: a channel per string (the tuner keeps each channel's note and bend already);
+  - the AUv3 has no view of its own (a host shows its name only); a small one showing
+    the note would help when setting it up;
+  - Kemper's and others' tuner messages, where published.
 - **Modeller profiles:** gear whose own protocol (usually SysEx) the pedal speaks:
   preset and scene names on the screen, block on / off on the LEDs when presets
   change, the tuner, the tempo. A profile is gear whose toggles and lists a driver in

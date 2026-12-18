@@ -267,10 +267,15 @@ groups.
 | `battery` | knob, 0..100, read only | its battery's charge (100 with no battery) |
 | `power` | toggle, read only | on power (USB), or a pedal with no battery |
 | `has_battery` | toggle, read only | it has a battery |
+| `tuner` | toggle | its tuner is up: its own screen, fed the pitch over MIDI (`TUNER.md`) |
 
-Steps and groups set the page (`pick`, and `next` / `prev`, which wrap) and
-the brightness (`knob`); nothing sets the read-only ones: a step or a group
-that tries is refused.
+Steps and groups set the page (`pick`, and `next` / `prev`, which wrap), the
+brightness (`knob`) and the tuner (`turn`, `toggle`: on opens its screen, off
+closes it); nothing sets the read-only ones: a step or a group that tries is
+refused. The tuner is on however it opened (a step, a Tuner switch, Setup >
+Tuner) until it closes (leaving its screen closes it too), and a condition or
+a light reads it. A switch whose only step toggles it, lit while it's up or in
+one colour, is standard: the pedal's own Tuner switch (`UNIFIED-CONFIG.md`).
 
 **Memories**: logic the rig can't hold (a mode selector, which song you're
 on, a modifier flag, a counter) goes on the Pedal as parts of its own:
