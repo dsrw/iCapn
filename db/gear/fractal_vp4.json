@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "fractal_vp4",
+  "openmidi": {"brand": "fractalaudiosystems", "model": "", "why": "missing upstream"},
   "title": "Fractal Audio VP4",
   "maker": "Fractal Audio",
   "model": "VP4 Virtual Pedalboard",

@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "ampero2_stomp",
+  "openmidi": {"brand": "hotone", "model": "ampero2stomp"},
   "title": "Hotone Ampero II Stomp",
   "maker": "Hotone",
   "model": "Ampero II Stomp (MP-300)",

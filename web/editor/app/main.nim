@@ -4237,15 +4237,23 @@ proc template_button(id: string, k: int): VNode =
       else: edit(proc (d: JsonNode) = d.apply_template(id, tpl))
 
 proc known_menu(id: string): VNode =
-  ## "Known gear" chosen: which device (its MIDI and its name).
-  var opts = @[("", "Pick one")]
-  for dv in KNOWN_GEAR: opts.add (dv.id, dv.title)
+  ## "Known gear" chosen: which device (its MIDI and its name). Hundreds of them:
+  ## the featured first, then a group per brand (known_devices's order).
   build_html(label(class = "field known")):
     text "Which gear"
-    choice("", opts, "Which gear", proc (v: string) =
-      if v != "":
-        known_for = ""
-        edit(proc (d: JsonNode) = d.apply_template(id, v)))
+    select(class = "in", `aria-label` = "Which gear"):
+      option(value = "", selected = true): text "Pick one"
+      optgroup(label = "Featured"):
+        for dv in known_devices:
+          if dv.featured: option(value = dv.id): text dv.title
+      for (brand, ks) in known_brands:
+        optgroup(label = brand):
+          for k in ks: option(value = known_devices[k].id): text known_devices[k].model
+      proc onchange(ev: Event, n: VNode) =
+        let v = $ev.value_of
+        if v != "":
+          known_for = ""
+          edit(proc (d: JsonNode) = d.apply_template(id, v))
 
 proc remove_button(f: proc ()): VNode =
   build_html(button(class = "x", title = "Remove")):

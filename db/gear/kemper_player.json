@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "kemper_player",
+  "openmidi": {"brand": "kemper", "model": "profiler_player"},
   "title": "Kemper Profiler Player",
   "maker": "Kemper",
   "model": "PROFILER Player",

@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "ik_tonex_pedal",
+  "openmidi": {"brand": "ikmultimedia", "model": "tonex"},
+  "featured": true,
   "title": "IK Multimedia TONEX Pedal",
   "maker": "IK Multimedia",
   "model": "TONEX Pedal",

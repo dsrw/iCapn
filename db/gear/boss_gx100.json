@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "boss_gx100",
+  "openmidi": {"brand": "boss", "model": "", "why": "missing upstream"},
   "title": "BOSS GX-100",
   "maker": "BOSS",
   "model": "GX-100",

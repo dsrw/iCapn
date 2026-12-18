@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "ampero2_stage",
+  "openmidi": {"brand": "hotone", "model": "", "why": "missing upstream"},
   "title": "Hotone Ampero II Stage",
   "maker": "Hotone",
   "model": "Ampero II Stage (MP-500)",

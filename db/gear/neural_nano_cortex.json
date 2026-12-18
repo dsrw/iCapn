@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "neural_nano_cortex",
+  "openmidi": {"brand": "neuraldsp", "model": "nanocortex"},
   "title": "Neural DSP Nano Cortex",
   "maker": "Neural DSP",
   "model": "Nano Cortex",

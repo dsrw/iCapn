@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "neural_quad_cortex",
+  "openmidi": {"brand": "neuraldsp", "model": "quadcortex", "also": ["quadcortexmini"]},
+  "featured": true,
   "title": "Neural DSP Quad Cortex / QC mini",
   "maker": "Neural DSP",
   "model": "Quad Cortex, Quad Cortex mini",

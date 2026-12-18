@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "headrush_core",
+  "openmidi": {"brand": "headrush", "model": "core"},
   "title": "HeadRush Core",
   "maker": "HeadRush",
   "model": "Core",

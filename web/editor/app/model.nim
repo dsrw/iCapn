@@ -438,7 +438,7 @@ proc cc_action(d: JsonNode, ch: int, name: string, held: bool, also: open_array[
 
 proc apply_template*(d: JsonNode, id, tpl: string) =
   ## Fill in new gear's starting setup (and its name, if it has the default
-  ## one). `tpl` is a Templates key, or a KNOWN_GEAR id: that device's MIDI and
+  ## one). `tpl` is a Templates key, or a known_devices id: that device's MIDI and
   ## name ("known" alone does nothing: the editor asks which first).
   let g = d.gear(id)
   if g == nil: return
@@ -469,9 +469,9 @@ proc apply_template*(d: JsonNode, id, tpl: string) =
   else:
     let dv = known_device(tpl)
     if dv < 0: return
-    title = KNOWN_GEAR[dv].name
+    title = known_devices[dv].name
     g.fill_known(dv)
-    if KNOWN_GEAR[dv].channel > 0: g["channel"] = %KNOWN_GEAR[dv].channel
+    if known_devices[dv].channel > 0: g["channel"] = %known_devices[dv].channel
   let name = g{"name"}.get_str
   if name == "Gear" or (name.starts_with("Gear ") and name[5 .. ^1].all_it(it in Digits)):
     var names: seq[string]

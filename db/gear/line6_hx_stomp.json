@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "line6_hx_stomp",
+  "openmidi": {"brand": "line6", "model": "hxstomp"},
+  "featured": true,
   "title": "Line 6 HX Stomp",
   "maker": "Line 6",
   "model": "HX Stomp",

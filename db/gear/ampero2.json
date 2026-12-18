@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "ampero2",
+  "openmidi": {"brand": "hotone", "model": "", "why": "missing upstream"},
+  "featured": true,
   "title": "Hotone Ampero II",
   "maker": "Hotone",
   "model": "Ampero II (MP-400)",

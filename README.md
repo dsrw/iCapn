@@ -14,6 +14,9 @@ hold the encoder, and sweep the expression pedals.
 
 iCap'n is an independent implementation; no proprietary firmware source was used.
 
+The editor's Known gear comes from [OpenMIDI](https://github.com/Morningstar-Engineering/openmidi),
+Morningstar's MIDI Dictionary (Apache-2.0: [`db/openmidi/NOTICE`](db/openmidi/NOTICE)).
+
 ## What it does
 
 - Footswitches send USB-MIDI (CC, PC, notes or custom messages), momentary or

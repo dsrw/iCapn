@@ -1,6 +1,8 @@
 {
   "icapn_gear": 1,
   "id": "helix",
+  "openmidi": {"brand": "line6", "model": "helix", "also": ["helixfloor", "helixlt", "helixrackandcontrol"]},
+  "featured": true,
   "title": "Line 6 Helix",
   "maker": "Line 6",
   "model": "Helix (Floor, LT, Rack)",

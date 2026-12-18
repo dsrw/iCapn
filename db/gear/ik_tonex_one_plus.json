@@ -1,6 +1,7 @@
 {
   "icapn_gear": 1,
   "id": "ik_tonex_one_plus",
+  "openmidi": {"brand": "ikmultimedia", "model": "tonexoneplus"},
   "title": "IK Multimedia TONEX ONE+",
   "maker": "IK Multimedia",
   "model": "TONEX ONE+",

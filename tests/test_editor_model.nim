@@ -14,7 +14,9 @@ from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
 from ../tools/demo_rigs import DEMOS, demo_doc
-from ../tools/gear_library import OUT_FILE, library_source, records, check_record
+from ../tools/gear_library import OUT_FILE, library_source, records, check_record, load_openmidi, load_sidecars, assemble,
+  parse_device, parse_meanings, find, convert, without_sources, CcKind, CcFrom, ParsedCc, ParsedDevice, OpenMidi, CC_RANGE, CC_TOGGLE,
+  CC_MOMENTARY, CC_TRIGGER, CC_CHOICE, FROM_PROSE, FROM_ENTRIES, FROM_ENTRY, FROM_RANGE
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
 from ../src/icaptain/rules/player import Player, init, switch_edge, tick, knob_editing
 from ../src/icaptain/rules/program import H_HOLD_MS, hdr
@@ -39,21 +41,98 @@ template uploads(d: JsonNode) =
 
 proc sw(i: int): Slot = Slot(kind: "switch", index: i)
 
-suite "the gear library (db/gear)":
+suite "the gear library (db/openmidi, db/gear)":
+  let om = load_openmidi()
+  let sidecars = load_sidecars()
+  let lib = assemble(om, sidecars)
+  proc parsed(brand, model: string): ParsedDevice = om.parse_device(om.devices[om.find(brand, model)])
+  proc cc_named(pd: ParsedDevice, name: string): ParsedCc =
+    for p in pd.ccs:
+      if p.name == name: return p
+    check false                              # no such CC
+
   test "the editor's copy is the library's (else: nim c -r tools/gear_library.nim)":
-    check read_file(OUT_FILE) == library_source()
+    check read_file(OUT_FILE) == library_source(lib)
   test "every record checks: sources with a kind and a confidence, every part's source one of them":
     for rec in records(): check check_record(rec, rec["id"].get_str).len == 0
-    var bad = parse_json(KNOWN_GEAR[0].record)
+    var bad = lib.entries[0].record.copy
     bad["gear"]["pads"][0]["source"] = %"nowhere"
     bad["sources"][0]["confidence"] = %"certain"
     let errs = check_record(bad, "x")
     check errs.len == 2 and errs.any_it("nowhere" in it) and errs.any_it("confidence" in it)
+  test "a converted device names its OpenMIDI file as its source (community, medium)":
+    let rec = lib.entries[known_device("strymon_timeline")].record
+    check rec["source"].get_str == "openmidi" and rec["sources"].len == 1
+    check rec["sources"][0]["kind"].get_str == "community" and rec["sources"][0]["confidence"].get_str == "medium"
+    check rec["sources"][0]["url"].get_str.ends_with("/data/brands/strymon/timeline.yaml")
   test "a device's gear goes in without the library's sources":
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "helix")
     check "source" notin $d.gear(id) and "confidence" notin $d.gear(id)
+  test "our records win over OpenMIDI's for the devices they name, the variants they cover too":
+    check known_device("helix") >= 0 and known_device("line6_helix") < 0 and known_device("line6_helixfloor") < 0
+    check parse_json(known_gear_json(known_device("helix"))) == without_sources(sidecars.filter_it(it["id"].get_str == "helix")[0]["gear"])
+    check lib.enriched.len == 27 and "line6/helixlt" in lib.enriched
+    check known_device("line6_hxeffects") >= 0                     # no record of ours: OpenMIDI's
+    var sc = %*{"icapn_gear": 1, "id": "hx_fx", "openmidi": {"brand": "line6", "model": "hxeffects"},
+                "featured": true, "name": "HX FX", "file": "hx_fx.json"}      # only how it shows
+    let l2 = assemble(om, sidecars & @[sc])
+    let e = l2.entries.filter_it(it.id == "hx_fx")
+    check e.len == 1 and e[0].featured and e[0].name == "HX FX" and e[0].record["gear"]["name"].get_str == "HX FX"
+    check e[0].record["gear"]["toggles"] == om.convert(om.devices[om.find("line6", "hxeffects")])["gear"]["toggles"]
+    check not l2.entries.any_it(it.id == "line6_hxeffects")
+    sc["openmidi"]["model"] = %"nonesuch"
+    expect ValueError: discard assemble(om, sidecars & @[sc])
+
+  test "a CC's values, read from its description only when it says nothing else":
+    check parse_meanings("Values 0 = Off, 127 = On\nDefault 0 / Off").len == 2
+    check parse_meanings("0=Home, 1=Song View, 2=Amp, 34=Tuner Open/Close, etc.").len == 0    # not all of them
+    check parse_meanings("0 = 0% ; 64 = 50% ; 127 = 100%").len == 0                            # a scale
+    check parse_meanings("0-63 = off, 64-127 = on. Toggle trails on or off.").len == 0         # prose
+    check parse_meanings("(Full counter-clockwise is 0, Full clockwise is 127)").len == 0
+    let m = parse_meanings("Free: 0-63, Quantize: 64-127")
+    check m.len == 2 and m[1].label == "Quantize" and (m[1].lo, m[1].hi) == (64, 127)
+  test "OpenMIDI's CCs parsed: toggles, held buttons, triggers and choices from real files":
+    let bigsky = parsed("strymon", "bigskymx")
+    let inf = bigsky.cc_named("Infinite Off/On")                       # "0 = Off; 1-127 = On"
+    check inf.kind == CC_TOGGLE and inf.via == FROM_PROSE and (inf.off, inf.on) == (0, 127)
+    let a = bigsky.cc_named("A Footswitch")                             # "0 = Press; 127 = Release"
+    check a.kind == CC_MOMENTARY and (a.on, a.off) == (0, 127)
+    let itw = parsed("nativeaudio", "inthewater").cc_named("Reflections On")   # "Release = 0, Press = 1 to 127"
+    check itw.kind == CC_MOMENTARY and (itw.on, itw.off) == (127, 0)
+    let st = parsed("line6", "helixstadium")
+    let fs = st.cc_named("Footswitch Mode")                             # "(0=Stomp A, 1=Stomp B, …, 6=Transport)"
+    check fs.kind == CC_CHOICE and fs.choices.len == 7 and fs.choices[6].name == "Transport" and fs.choices[6].value == 6
+    let ui = st.cc_named("Top Panel / UI Control")                      # "e.g. 0=Home, … etc.": not all of them
+    check ui.kind == CC_RANGE and ui.prose and (ui.lo, ui.hi) == (0, 34)
+    let helix = parsed("line6", "helix")
+    let flange = parsed("strymon", "deco").cc_named("Auto-Flange")      # "Auto-Flange: On" 127, "…: Off" 0
+    check flange.kind == CC_TOGGLE and flange.via == FROM_ENTRIES and (flange.off, flange.on) == (0, 127)
+    let fs1 = helix.cc_named("Stomp Switch 1")                          # min = max = 127
+    check fs1.kind == CC_TRIGGER and fs1.via == FROM_ENTRY and fs1.value == 127
+    let exp = helix.cc_named("Expression Pedal 1")
+    check exp.kind == CC_RANGE and not exp.prose and (exp.lo, exp.hi) == (0, 127)
+    let tl = parsed("strymon", "timelinemx").cc_named("Dual Delay Mode")
+    check tl.kind == CC_CHOICE and tl.choices.map_it(it.value) == @[0, 1, 2, 3, 4, 5]
+    let mic = parsed("twonotesaudioengineering", "torpedostudio").cc_named("Mic B")   # "Mic B: Dynamic 57", …
+    check mic.kind == CC_CHOICE and mic.via == FROM_ENTRIES and mic.choices[0].name == "Dynamic 57"
+  test "converted: a toggle, a held action, a list, a knob; presets by program change only when it says so":
+    var d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "strymon_bigskymx")
+    let g = d.gear(id)
+    check g.toggles.any_it(it["name"].get_str == "Infinite Off/On" and it["cc"].get_int == 97)
+    check g.actions.any_it(it["name"].get_str == "A Footswitch" and it["send"] == %*[{"cc": 80, "value": 0}] and
+                           it["release"] == %*[{"cc": 80, "value": 127}])
+    check g.list_part("preset") == nil                                   # no PC description
+    let syn = parse_json(known_gear_json(known_device("dreadbox_typhon")))
+    check syn{"knobs"}.len > 0
+    var d2 = new_doc()
+    let id2 = d2.add_gear()
+    d2.apply_template(id2, "line6_hxone")                                # "PC 000-127 load presets 000-127"
+    let pre = d2.gear(id2).list_part("preset")
+    check pre["send"].get_str == "pc" and pre.options.len == 8 and pre.options[0]["name"].get_str == "PC 0"
 
 suite "the firmware's demo rigs":
   test "each is what the editor would send now (else: nim c -r tools/demo_rigs.nim)":
@@ -203,13 +282,27 @@ suite "gear":
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
-    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "boss_gt1000", "boss_gx100", "boss_katana_gen3", "boss_katana_mk2", "fractal_axe_fx3", "fractal_vp4", "headrush_core", "headrush_flex_prime", "headrush_gigboard", "headrush_mx5", "headrush_pedalboard", "headrush_prime", "ampero", "ampero2", "ampero2_stage", "ampero2_stomp", "ik_tonex_one_plus", "ik_tonex_pedal", "kemper_profiler", "kemper_player", "helix", "helix_stadium", "line6_hx_stomp", "line6_hx_stomp_xl", "line6_pod_go", "mooer_ge300", "neural_nano_cortex", "neural_quad_cortex", "nux_trident", "thu", "pocket_master", "valeton_gp150", "valeton_gp180", "valeton_gp200", "valeton_gp50"]   # by title
-    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "GT-1000", "GX-100", "Katana", "Katana", "Axe-Fx", "VP4", "HeadRush Core", "HeadRush Flex Prime", "HeadRush Gigboard", "HeadRush MX5", "HeadRush Pedalboard", "HeadRush Prime", "Ampero", "Ampero II", "Ampero II Stage", "Ampero II Stomp", "TONEX ONE+", "TONEX", "Profiler", "Player", "Helix", "Stadium", "HX Stomp", "HX Stomp XL", "POD Go", "GE300", "Nano Cortex", "Quad Cortex", "Trident", "TH-U", "Pocket Master", "GP-150", "GP-180", "GP-200", "GP-50"]
+    let feat = known_devices.filter_it(it.featured).map_it(it.id)          # featured first, then by brand
+    check feat.len == 12 and known_devices[0 ..< feat.len].all_it(it.featured)
+    for id in ["helix", "helix_stadium", "thu", "pocket_master", "akai_pads", "neural_quad_cortex", "fractal_axe_fx3",
+               "kemper_profiler", "line6_hx_stomp", "ik_tonex_pedal", "ampero2", "valeton_gp200"]: check id in feat
+    let rest = known_devices[feat.len .. ^1]
+    check rest.len > 500 and not rest.any_it(it.featured)
+    for k in 1 ..< rest.len: check cmp(rest[k - 1].brand.to_lower_ascii, rest[k].brand.to_lower_ascii) <= 0
+    let st = known_devices[known_device("strymon_timeline")]
+    check st.brand == "Strymon" and st.title == "Strymon Timeline" and st.model == "Timeline" and not st.featured
+    check known_devices[known_device("helix")].name == "Helix" and known_devices[known_device("helix")].brand == "Line 6"
+    check known_devices[known_device("pocket_master")].brand == "Sonicake"
+    let groups = known_brands.map_it(it[0])                              # the menu's groups after Featured
+    check groups.deduplicate.len == groups.len and "Line 6" in groups and "Strymon" in groups
+    let l6 = known_brands[groups.find("Line 6")][1].map_it(known_devices[it].id)
+    check "helix" in l6 and "line6_hxeffects" in l6                       # featured ones in their brand too
+    check known_brands.map_it(it[1].len).foldl(a + b) == known_devices.len
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")
     check d.gear(id)["name"].get_str == "Gear" and d.gear(id).does_nothing
-    for dv in KNOWN_GEAR:                    # every device: its name, parts with unique ids, and it plays
+    for dv in known_devices:                    # every device: its name, parts with unique ids, and it plays
       var d = new_doc()
       let id = d.add_gear()
       d.apply_template(id, dv.id)
