@@ -4,7 +4,7 @@ import XCTest
 @testable import TunerKit
 
 /// The audio unit in-process (no host, nothing registered): audio through it,
-/// the pedal's TUNER message into it, its MIDI out.
+/// the pedal's TUNER message into it, its MIDI out (PITCH).
 final class TunerAudioUnitTests: XCTestCase {
   private func fourCC(_ s: String) -> OSType { s.utf8.reduce(0) { $0 << 8 | OSType($1) } }
 
@@ -73,13 +73,18 @@ final class TunerAudioUnitTests: XCTestCase {
     OPEN.withUnsafeBufferPointer { _ = schedule(AUEventSampleTimeImmediate, 0, $0.count, $0.baseAddress!) }
     run(seconds: 1)
     let sent = taken()
-    XCTAssertTrue(sent.contains([0x90, 39, 100]), "open: E♭2 held \(sent.prefix(4))")
-    let bends = sent.filter { $0[0] == 0xE0 }.map { Int($0[1]) | Int($0[2]) << 7 }
-    XCTAssertGreaterThan(bends.count, 15, "about 25 readings a second")
-    for b in bends { XCTAssertEqual(b, 8192 - 164, accuracy: 25, "4 cents flat: \(b)") }
+    let readings = sent.map { PedalSysEx.pitchReading($0) }
+    XCTAssertFalse(readings.contains(nil), "open: nothing but PITCH \(sent.prefix(4))")
+    var notes = 0
+    for case let .note(n, h)? in readings {
+      notes += 1
+      XCTAssertEqual(n, 39, "E♭2")
+      XCTAssertEqual(h, -400, accuracy: 60, "4 cents flat: \(h)")
+    }
+    XCTAssertGreaterThan(notes, 15, "about 25 readings a second")
     CLOSED.withUnsafeBufferPointer { _ = schedule(AUEventSampleTimeImmediate, 0, $0.count, $0.baseAddress!) }
     run(seconds: 0.1)
-    XCTAssertEqual(taken(), [[0x80, 39, 0], [0xE0, 0, 64]], "closed: let go")
+    XCTAssertEqual(taken().map { PedalSysEx.pitchReading($0) }, [PitchReading.none], "closed: no pitch")
     run(seconds: 0.5)
     XCTAssertEqual(taken(), [], "closed again: nothing")
     XCTAssertEqual(changed, 0, "the audio through untouched")

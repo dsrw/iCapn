@@ -22,7 +22,7 @@ simulator); what's around them is UIKit:
 `iCapnTuner` is an Audio Unit extension embedded in the app: **iCap'n: Tuner** (`aumf`,
 `tunr`, `ICap`), for AUM, Loopy Pro and other hosts. Bypassed (the audio through, nothing
 analysed) until the pedal says its tuner is open; then it detects the pitch (YIN) and
-sends it to the pedal as a note and 14-bit pitch bend (`TUNER.md`). Its code is the Swift
+sends it to the pedal as PITCH, a SysEx frame of ours (`TUNER.md`, `SYSEX.md`). Its code is the Swift
 package `TunerKit` (the detector, the MIDI, the audio unit); the extension only makes the
 unit (`TunerFactory`). `cd TunerKit && swift test` runs its tests on a Mac, the audio unit
 rendered in-process. It has no view of its own yet.
