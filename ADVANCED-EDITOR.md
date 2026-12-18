@@ -39,12 +39,12 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 ## Layout
 
 - **No header over the panel:** the panel's own title says what's selected (with
-  "‹ <where it was>" above it to go back). The picker (Select: what a click on a
-  switch, a group or gear does, "The pedal" below) sits in the top bar over the
-  pedal, left of + Group, and Connect right of Redo; "Sending…" sits in the
+  "‹ <where it was>" above it to go back). Select and Play (what a click on a
+  switch, a group or gear does, "The pedal" below: an arrow and a hand, side by
+  side) sit in the top bar over the pedal, left of + Group, and Connect right of Redo; "Sending…" sits in the
   Pedal section's own bar, beside ⚙ Settings. The pedal is always live
   either way. Pages are tabs under the pedal.
-- **Nothing selected** (at load, and whenever Select is turned off: its button or
+- **Nothing selected** (at load, and whenever Play is chosen: its button, H or
   Esc): the panel is the pedal's screen and the MIDI log, with a line on how to
   select something. In Play a click on the pedal's body does nothing (⌘-click
   selects it, as anything). The MIDI log is Play's only: with Select on it's
@@ -485,11 +485,11 @@ Undo is an edit like any other, so undoing while playing keeps what's been
 played. Its screen and LEDs are the pedal's; the MIDI it sends is listed under
 its screen and lights the gear's chips. **Built.**
 
-- **A click on a switch** does what the picker (an arrow) says: off (**Play**,
-  as at every load, the pointer a hand over the left's switches, groups and gear)
-  it presses it (the selection stays); on (**Select**, the pointer an arrow) it
-  selects it without pressing. The picker stays on until it's clicked again or
-  Esc (when nothing else is open for Esc to close, and no text field has focus). For one
+- **A click on a switch** does what the toolbar says: **Select** (the arrow, at
+  every load, the pointer an arrow) selects it without pressing; **Play** (the
+  hand, the pointer a hand over the left's switches, groups and gear) presses it.
+  V picks Select, H Play, and so does Esc (when nothing else is open for Esc to
+  close); none of them while a text field has focus. For one
   click, ⌘-click (Ctrl-click off a Mac;
   on a Mac Ctrl-click is a right-click) does what the other setting's click
   does (in Play it selects, in Select it presses), and ⌥-click (Alt) only

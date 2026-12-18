@@ -20,14 +20,14 @@ hooked up: Connect in the editor's top bar, after Undo and Redo (Chrome, Edge; U
 - `sim/editor_connect_selftest.mjs` runs the editor itself in headless Chrome
   with a fake Web MIDI piped to a second simulated pedal on the page: Connect,
   a new pedal taking the rig, an edit going over ("Sending…"), a press on the
-  pedal opening its switch (the picker on: Select, not Play), the page
+  pedal opening its switch (in Select, not Play), the page
   tabs moving the pedal (SysEx PAGE) and its page the tabs, the pedal's own
   settings, an edit in the pedal's menus coming back, unplugging and back, the
   rigs while connected (a new one, or the pedal's deleted, going without a
   dialog), a rig this editor doesn't have (Send and keep, then Open), and
   Disconnect, after which a reload doesn't connect.
 - `sim/editor_onemode_selftest.mjs` runs the same one mode on the editor's own
-  simulator: the picker on and off (and Esc) and each modifier, a press on the simulator
+  simulator: Select and Play (their buttons, V, H, Esc) and each modifier, a press on the simulator
   selecting its switch, the tabs and the simulator's page, Undo keeping
   what's been played, a rig that can't run leaving the last one running, Play
   showing only what's live and its clicks (and taps) applying groups and
@@ -39,10 +39,10 @@ hooked up: Connect in the editor's top bar, after Undo and Redo (Chrome, Edge; U
   it lights it in the editor; gear in the editor follows what the pedal sends
   **and what it hears**, from any source: USB, DIN, or the radio (a pedal
   plugged into a real rig through a Mate). Clicking a switch in the editor
-  presses it on the pedal or selects it (the picker off, Play, or on, Select:
+  presses it on the pedal or selects it (Play or Select, at load:
   `ADVANCED-EDITOR.md`, "The pedal"). Edits go to it as they're made.
 - **A press on the pedal** opens its switch in the editor when clicks select
-  (Select: the picker on), unless something's being typed, picked or chosen. Only the
+  (Select), unless something's being typed, picked or chosen. Only the
   switches. The pedal acts on it as ever.
 - **Its page** is the editor's: the tabs follow it, and a tab moves it (PAGE).
 - **Groups and gear, in Play:** a click applies a group on it, or turns gear
@@ -447,7 +447,7 @@ setting.
   release). The button under its screen does what holding its push does, at
   once (INPUT 5: setup from home, else back), and shows which (EVENT 13: a
   gear at home, else an arrow; a gear until the stream says). Its switches pressed on it select them here (`follow_press`: with
-  the picker on (Select), not while a text field has focus, gear's
+  Select on, not while a text field has focus, gear's
   being picked, a group's gear chosen, or a dialog or menu is open; a press
   the stream marks as driven by an editor, or one the editor made in the last
   second, doesn't). The same for the simulator's.
@@ -457,7 +457,7 @@ setting.
   have yet (just added) is refused; after the upload that brings it
   (`page_in_step`, after every upload) the editor sends it again. A pedal not
   yet synced (another rig on it) is left on its page.
-- **Play on the rig.** With the picker off (Play; or ⌥-click either way),
+- **Play on the rig.** In Play (or ⌘-click in Select, or ⌥-click either way),
   a group clicked is applied on the pedal and gear with one on/off part
   flipped (DO, `link.applyGroup` / `link.toggleGear`, the simulator's too),
   as a step would. Gear a standard switch turns on and off isn't the

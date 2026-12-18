@@ -42,6 +42,7 @@ const
 const
   UNDO_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>"""
   PICK_ICON = """<svg viewBox="-1.5 1.5 24 24" width="16" height="16" overflow="visible" aria-hidden="true"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></svg>"""  ## the picker (Select): an arrow, as the pointer it makes (a little right, and up a pixel: where it looks centred)
+  HAND_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg>"""  ## Play: a hand, as the pointer it makes
   PANEL_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>"""   ## the panel (a narrow window: over the pedal), shown or hidden
   REDO_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>"""
   TURN_DOWN_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5.0 12.5A7 7 0 1 0 10.5 6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.4 10.1L5.2 7.3L9.7 2.2Z" fill="currentColor"/></svg>""" ## ↺: knob editing's arrow that turns the value down, drawn as the pedal's
@@ -260,7 +261,7 @@ var
   back_scroll = -1              ## going back: where to scroll the panel to (else the top)
   page = ""                 ## the page shown: the pedal's
   page_going = ""           ## a page the pedal was asked to go to, not yet answered ("": none)
-  click_use = CLICK_PLAY    ## what a click on a switch does: Play (the picker off) at every load
+  click_use = CLICK_EDIT    ## what a click on a switch does: Select at every load
   mac = false               ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
   own_down_at: array[SWITCHES, float]   ## when the editor last pressed each switch (ms)
   picking: Pick
@@ -5227,20 +5228,20 @@ proc detail_panel(): VNode =
   else: settings_panel()
 
 proc pick_button(): VNode =
-  ## The picker: on (Select), a click on a switch, a group or gear selects it
-  ## and the pointer's an arrow; off (Play, at every load), a click plays it
-  ## (presses a switch, applies a group, flips gear). Esc turns it off.
+  ## Select (the arrow, at every load: a click on a switch, a group or gear
+  ## selects it) or Play (the hand: a click plays it: presses a switch,
+  ## applies a group, flips gear), side by side, one of them on. V and H pick
+  ## them; Esc goes to Play.
   let on = click_use == CLICK_EDIT
-  let tip = if on: "Select: a click on a switch, a group or gear selects it to edit; " & select_words() &
-                   "-click plays it. Click, or Esc, to go back to playing (and select nothing)."
-            else: "Select: click, then a click on a switch, a group or gear selects it to edit " &
-                  "(now a click plays it: presses a switch, applies a group, turns gear on or off; " &
-                  select_words() & "-click selects)"
-  build_html(button(class = "btn icon pick" & (if on: " on" else: ""), title = tip, `aria-label` = "Select",
-                   `aria-pressed` = (if on: "true" else: "false"))):
-    verbatim(PICK_ICON)
-    proc onclick(ev: Event, v: VNode) =
-      if on: to_play() else: click_use = CLICK_EDIT
+  build_html(tdiv(class = "seg", role = "group", `aria-label` = "What a click does")):
+    button(class = "btn icon pick" & (if on: " on" else: ""), `aria-label` = "Select", `aria-pressed` = (if on: "true" else: "false"),
+           title = "Select (V): a click on a switch, a group or gear selects it to edit; " & select_words() & "-click plays it"):
+      verbatim(PICK_ICON)
+      proc onclick(ev: Event, v: VNode) = click_use = CLICK_EDIT
+    button(class = "btn icon play" & (if on: "" else: " on"), `aria-label` = "Play", `aria-pressed` = (if on: "false" else: "true"),
+           title = "Play (H, or Esc): a click presses a switch, applies a group or turns gear on or off; " & select_words() & "-click selects it"):
+      verbatim(HAND_ICON)
+      proc onclick(ev: Event, v: VNode) = (if on: to_play())
 
 proc panel_button(): VNode =
   ## A narrow window's panel (over the pedal) shown or hidden; a wide one has no such button (app.css).
@@ -5382,7 +5383,11 @@ proc start() =
       redraw()
       return
     if k.len == 1 and k[0] in Digits and not ev.repeated:
-      press((parse_int(k) + 9) mod 10 + 1, true))
+      press((parse_int(k) + 9) mod 10 + 1, true)
+    elif k in ["v", "V", "h", "H"] and not (ev.meta_key or ev.ctrl_key or ev.alt_key):   # Select, Play
+      if k in ["v", "V"]: click_use = CLICK_EDIT
+      elif click_use == CLICK_EDIT: to_play()
+      redraw())
   listen("keyup", proc (ev: Event) =
     let k = $ev.key_of
     if k.len == 1 and k[0] in Digits and not ev.in_field: press((parse_int(k) + 9) mod 10 + 1, false))

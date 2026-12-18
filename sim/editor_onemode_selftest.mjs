@@ -102,7 +102,7 @@ const H = `
     tab(words, m = '') { return __t.hit([...document.querySelectorAll('.ptab')].find((e) => e.textContent.includes(words)), m); },
     sel: () => document.querySelector('.rbody')?.dataset.sel ?? '',
     play: () => document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'false',
-    setting(v) { if (__t.play() !== (v === 'play')) document.querySelector('.bar .btn.pick').click(); return 1; },
+    setting(v) { document.querySelector('.bar .seg .btn.' + (v === 'play' ? 'play' : 'pick')).click(); return 1; },
     on: () => __t.text('.ptab.on'),
     drive: () => !!document.querySelector('.chip[data-id="drive"] .led.on'),
     item: (t, id) => document.querySelector('#left [data-t="' + t + '"][data-id="' + id + '"]'),
@@ -139,8 +139,9 @@ async function scenario(engine, base) {
       __esim.upload = (x) => { const t = performance.now(); return u(x).then((r) => { __simUps.push(Math.round(performance.now() - t)); return r; }); }; 1`);
     await sleep(1500);                                          // booted, on its first page
     check('no Edit/Play: the panel is a plain fieldset, never disabled', await ev(`!document.querySelector('fieldset:disabled') && !document.querySelector('.ro')`));
-    check('a mouse: the picker off (Play), at first', await ev(`__t.play()`));
-    check('...the pointer a hand over the drawing\'s switches', await ev(`getComputedStyle(document.querySelector('#left .sw')).cursor === 'pointer'`));
+    check('a mouse: Select, at first', !(await ev(`__t.play()`)));
+    await ev(`__t.setting('play')`);
+    check('Play: the pointer a hand over the drawing\'s switches', await until(`getComputedStyle(document.querySelector('#left .sw')).cursor === 'pointer'`, 2000));
 
     // A click, each setting, each modifier: [setting, modifiers, pressed?, selected?]
     const CASES = [['play', '', true, false], ['play', 'sel', false, true], ['play', 'alt', true, false],
@@ -166,7 +167,14 @@ async function scenario(engine, base) {
     await ev(`__t.setting('edit')`);
     check('Select: the pointer over a switch isn\'t a hand', await ev(`getComputedStyle(document.querySelector('#left .sw')).cursor !== 'pointer'`));
     await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
-    check('Esc: the picker off (Play)', await until(`__t.play()`));
+    check('Esc: Play', await until(`__t.play()`));
+    const key = (k, more = '') => ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', bubbles: true${more} })); 1`);
+    await key('v');
+    check('V: Select', await until(`!__t.play()`, 2000));
+    await key('h');
+    check('H: Play', await until(`__t.play()`, 2000));
+    await key('v', ', metaKey: true');
+    check('...⌘V: not', await ev(`__t.play()`));
     // Adding is editing: + Gear and + Group from Play turn Select on, the new one selected.
     for (const [words, key, name] of [['+ Gear', 'gear', 'Gear'], ['+ Group', 'groups', 'Group']]) {
       const count = `Object.keys(__t.doc().${key} || {}).length`;
@@ -181,11 +189,12 @@ async function scenario(engine, base) {
       await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
       await until(`__t.play()`, 2000);
     }
-    await ev(`__t.setting('edit')`);
+    await ev(`__t.setting('play')`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
-    check('a reload: the picker off again', await ev(`__t.play()`));
+    check('a reload: Select again', !(await ev(`__t.play()`)));
+    await ev(`__t.setting('play')`);
     await ev(`window.__esim = __sims.at(-1); window.__simUps = []; const u = __esim.upload.bind(__esim);
       window.__midi = []; const tm = __esim.takeMidi.bind(__esim);
       __esim.takeMidi = () => { const m = tm(); if (m && m.length) __midi.push(...m); return m; };
@@ -414,7 +423,8 @@ async function touch(base) {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/` });
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
-    check('a touch screen: Play (the picker off), at first', await ev(`document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'false'`));
+    check('a touch screen: Select, at first', await ev(`document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'true'`));
+    await ev(`__t.setting('play')`);
     check('...no sideways scrolling', await ev(`document.documentElement.scrollWidth <= innerWidth + 1`),
           await ev(`document.documentElement.scrollWidth + ' > ' + innerWidth`));
     await sleep(1500);

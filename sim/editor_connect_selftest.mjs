@@ -173,11 +173,12 @@ async function scenario(engine, base) {
     const pedalPress = async (i) => { await ev(`__pedal.sim.switchDown(${i - 1}); setTimeout(() => __pedal.sim.switchUp(${i - 1}), 80); 1`); await sleep(400); };
     check('playing, never editing (MODE)', (await ev(`__editorPedal.link.readInfo().then((i) => i.mode)`)) === 'playing' && !(await ev(`__editorPedal.link.readInfo().then((i) => i.locked)`)));
     const sel = `document.querySelector('.rbody')?.dataset.sel ?? ''`;
-    const pick = (on) => ev(`(() => { const b = document.querySelector('.bar .btn.pick');
-      if ((b.getAttribute('aria-pressed') === 'true') !== ${on}) b.click(); return 1; })()`);
+    const pick = (on) => ev(`(() => { document.querySelector('.bar .seg .btn.' + (${on} ? 'pick' : 'play')).click(); return 1; })()`);
+    await pick(false);                             // (Select at every load)
+    await sleep(300);
     await pedalPress(5);
     await sleep(600);
-    check('Play (the picker off, at first): a press there leaves the selection', !/Footswitch/.test(await ev(sel)), await ev(sel));
+    check('Play: a press there leaves the selection', !/Footswitch/.test(await ev(sel)), await ev(sel));
     await pick(true);
     await pedalPress(4);
     check('the picker on (Select): a press on the pedal opens its switch', await until(`/Footswitch 4/.test(${sel})`), await ev(sel));
