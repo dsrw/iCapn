@@ -447,11 +447,27 @@ proc value_expr(c: var Compiler, n: JsonNode, where: string) =
   if n == nil: c.push_int(0)
   else: discard c.cexpr(n, ty(T_INT), where)
 
+proc midi_num(m: JsonNode, key: string): int =
+  ## A message's CC, program or note number: 0..127 (a program change too: what
+  ## the gear's manual calls program 1 is often 0).
+  let v = m{key}
+  if v == nil or v.kind != JInt: fail("a MIDI message's " & key & " is a number 0..127 (not " & $v & ")")
+  result = v.get_int
+  if result notin 0 .. 127: fail("a MIDI message's " & key & " is 0..127 (not " & $result & ")")
+
+proc literal_ok(m: JsonNode, key: string) =
+  ## A value given as a plain number is 0..127 (an expression's is clamped where it's sent).
+  let v = m{key}
+  if v != nil and v.kind == JInt and v.get_int notin 0 .. 127:
+    fail("a MIDI message's " & key & " is 0..127 (not " & $v.get_int & ")")
+
 proc channel_of(c: Compiler, m: JsonNode): int =
   ## A message's channel word: its channel (without one, the tree's
   ## `device.default_channel`, settled here: the program always says the
   ## channel; the pedal has no default of its own) and its `output`.
   let ch = m{"channel"}
+  if ch != nil and ch.kind != JNull and (ch.kind != JInt or ch.get_int notin 1 .. 16):
+    fail("a MIDI channel is 1..16 (not " & $ch & ")")
   let channel = if ch == nil or ch.kind == JNull: c.channel else: ch.get_int
   let output = case m{"output"}.get_str("")
     of "usb": OUT_USB
@@ -549,17 +565,19 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     let ch = c.channel_of(m)
     case m["type"].get_str
     of "cc":
+      m.literal_ok("value")
       c.value_expr(m{"value"}, at)
-      c.emit_op(OP_SEND_CC, ch, m["cc"].get_int)
+      c.emit_op(OP_SEND_CC, ch, m.midi_num("cc"))
     of "pc":
       let bank = m{"bank"}
       if bank != nil and bank.kind == JObject:
-        c.emit_op(OP_SEND_PC, ch, m["program"].get_int, bank{"msb"}.get_int(0), bank{"lsb"}.get_int(0))
+        c.emit_op(OP_SEND_PC, ch, m.midi_num("program"), bank{"msb"}.get_int(0), bank{"lsb"}.get_int(0))
       else:
-        c.emit_op(OP_SEND_PC, ch, m["program"].get_int, -1, -1)
+        c.emit_op(OP_SEND_PC, ch, m.midi_num("program"), -1, -1)
     of "note":
+      m.literal_ok("velocity")
       c.value_expr(m{"velocity"}, at)
-      c.emit_op(OP_SEND_NOTE, ch, m["note"].get_int)
+      c.emit_op(OP_SEND_NOTE, ch, m.midi_num("note"))
     else: fail(at & ": unknown message type")
   of "effect":
     let id = a["ref"].get_str
@@ -712,16 +730,24 @@ proc msg_record(c: Compiler, m: JsonNode): array[5, int] =
   if m == nil: return [ord(MK_NONE), 0, 0, -1, -1]
   let ch = c.channel_of(m)
   case m["type"].get_str
-  of "cc": [ord(MK_CC), ch, m["cc"].get_int, -1, -1]
+  of "cc": [ord(MK_CC), ch, m.midi_num("cc"), -1, -1]
   of "pc":
     let bank = m{"bank"}
     if bank != nil and bank.kind == JObject:
-      [ord(MK_PC), ch, m["program"].get_int, bank{"msb"}.get_int(0), bank{"lsb"}.get_int(0)]
-    else: [ord(MK_PC), ch, m["program"].get_int, -1, -1]
-  of "note": [ord(MK_NOTE), ch, m["note"].get_int, -1, -1]
+      [ord(MK_PC), ch, m.midi_num("program"), bank{"msb"}.get_int(0), bank{"lsb"}.get_int(0)]
+    else: [ord(MK_PC), ch, m.midi_num("program"), -1, -1]
+  of "note": [ord(MK_NOTE), ch, m.midi_num("note"), -1, -1]
   else: fail("unknown message type")
 
+proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8], syms: Symbols]
+
 proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], syms: Symbols] =
+  ## (`compile_tree`, a missing key or one of the wrong kind said as a CompileError, never a crash.)
+  try: compile_tree(tree, source_hash)
+  except KeyError as e: fail("something needed is missing (" & e.msg & ")")
+  except JsonKindError as e: fail("a value of the wrong kind (" & e.msg & ")")
+
+proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8], syms: Symbols] =
   ## Compile a DSL tree. Raises CompileError with a path on anything it can't
   ## represent; the tree should already have passed the schema validator.
   ## `source_hash` is the FNV-1a of the stored advanced source the program

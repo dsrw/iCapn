@@ -60,8 +60,8 @@ compiled and run on the pedal's rules runtime, still passes it (§11).
 `display` is the pedal's own Display settings, carried in the document so a
 rig brings its screen with it:
 - `switches`: each switch's label in its colour (on by default);
-- `status`: `"always"` (the default) shows the page and the shown group the
-  rig is in at rest; `"changes"` only shows the status while something
+- `status`: `"always"` shows the page and the shown group the rig is in at
+  rest; `"changes"` (the default) only shows the status while something
   changes; `"off"` never shows it, not even then. A knob moving shows for
   about 1.5 s, a page change for about 2 s;
 - `log_midi`: which MIDI the log shows (`"both"`, the default, `"out"`,

@@ -338,6 +338,9 @@ proc encoder_click*(self: var Player) =
 proc expression_input*(self: var Player, j, position: int) =
   ## A pedal's 0..127 position, every pass: only real moves reach the program.
   if j < 0 or j >= self.exp_ctl.len or self.exp_ctl[j] < 0: return
+  if self.exp_last[j] == -100:          # the first reading: where it is, not a move (nothing
+    self.exp_last[j] = position         # sent at power-on or a rig loaded, as a standard pedal)
+    return
   if abs(position - self.exp_last[j]) < EXP_DEADBAND and
       not (position in [0, 127] and position != self.exp_last[j]):
     return

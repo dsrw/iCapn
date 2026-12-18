@@ -127,7 +127,20 @@ proc message(g: JsonNode, m: JsonNode): JsonNode =
   ## A gear message ({"cc": n, "value": v} …) as a v0.2 MIDI node.
   routed(g, message_node(g, m))
 
+proc check_message*(m: JsonNode) =
+  ## A gear message's numbers: its channel 1..16, the rest 0..127 (a program change's
+  ## too: program 1 in a manual is often 0 here).
+  if m == nil or m.kind != JObject: fail("a MIDI message is an object like {\"cc\": 20, \"value\": 127} (not " & $m & ")")
+  for key in ["channel", "cc", "value", "pc", "note", "note_off", "velocity"]:
+    let v = m{key}
+    if v == nil: continue
+    let hi = if key == "channel": 16 else: 127
+    let lo = if key == "channel": 1 else: 0
+    if v.kind != JInt or v.get_int notin lo .. hi:
+      fail("a MIDI message's " & key & " is a number " & $lo & ".." & $hi & " (not " & $v & ")")
+
 proc message_node(g: JsonNode, m: JsonNode): JsonNode =
+  check_message(m)
   let ch = m{"channel"}.get_int(g{"channel"}.get_int(1))
   if m{"cc"} != nil:
     %*{"type": "cc", "channel": ch, "cc": m["cc"].get_int, "value": m{"value"}.get_int(127)}
@@ -887,6 +900,15 @@ proc lower_gear(l: var Lowering) =
     let memory = gid == PEDAL_ID
     if not memory and vg{"channel"} == nil:
       fail("gear '" & gid & "' has no MIDI channel: every gear has one (what the rig only remembers goes on the Pedal, `pedal`)")
+    if not memory and (vg["channel"].kind != JInt or vg["channel"].get_int notin 1 .. 16):
+      fail("gear '" & gid & "': its channel is a number 1..16 (not " & $vg["channel"] & ")")
+    if not memory:
+      for kind in [TOGGLES, KNOBS]:
+        for p in vg.parts(kind):
+          for key in ["cc", "on", "off"]:
+            let v = p{key}
+            if v != nil and (v.kind != JInt or v.get_int notin 0 .. 127):
+              fail("gear '" & gid & "', '" & p.part_id & "': its " & key & " is a number 0..127 (not " & $v & ")")
     # the Pedal: its own parts, as the document has them (its built-in ones are the pedal's)
     let g = if memory: l.doc{"gear"}{PEDAL_ID} else: vg
     if g == nil: continue
@@ -1077,6 +1099,9 @@ proc prune_chosen(l: var Lowering, tree: JsonNode) =
   ## stores only that option's.
   var reach: Table[string, HashSet[string]]
   chooses(tree, reach)                  # (a memory's own chosen steps aren't walked)
+  # Pages change from outside the program too (the encoder's Page use, the editor's page
+  # tabs): every page's steps are kept.
+  reach.mget_or_put(PAGE_STATE, init_hash_set[string]()).incl "*"
   var by_id: Table[string, JsonNode]
   for st in l.states:
     if st{"chosen"} != nil: by_id[st["id"].get_str] = st
@@ -1199,9 +1224,19 @@ proc status_of(l: var Lowering, doc: JsonNode): JsonNode =
   if knobs.len > 0: result["knobs"] = knobs
   if result.len == 0: result = nil
 
+proc lower_doc(doc: JsonNode): JsonNode
+
 proc lower*(doc: JsonNode): JsonNode =
   ## A v1 document as a v0.2 tree. Raises LowerError on anything that names
-  ## what isn't there.
+  ## what isn't there, or leaves out what's needed (a missing key, or one of the
+  ## wrong kind, says so: never a crash).
+  try: lower_doc(doc)
+  except KeyError as e:
+    fail("something needed is missing (" & e.msg & "): see SCHEMA-V1 for what each part takes")
+  except JsonKindError as e:
+    fail("a value of the wrong kind (" & e.msg & "): a list where a list goes, an object where an object goes")
+
+proc lower_doc(doc: JsonNode): JsonNode =
   if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
   let old = old_keys(doc)
   if old != "": fail(OLD_FORMAT & " (" & old & ")")

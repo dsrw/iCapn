@@ -46,7 +46,7 @@ type
     name*: string
     switches*: bool            ## the switches' labels in their colours on main (def on)
     unlit_level*: int          ## how bright a switch's colour is unlit, 0..100 (def 10): the rig's
-    status*: StatusShow        ## the home screen's status (def always)
+    status*: StatusShow        ## the home screen's status (def on change)
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
     battery_charging*: bool    ## "Charge battery" (System) (def off, TBD-HW)

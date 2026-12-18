@@ -5207,7 +5207,7 @@ proc colour_row(n: int): VNode =
     if used: span(class = "hint"): text "in use"
 
 proc display_of(d: JsonNode): JsonNode =
-  if d{"display"} == nil: d["display"] = %*{"switches": true, "status": "always", "log_midi": "both"}
+  if d{"display"} == nil: d["display"] = %*{"switches": true, "status": "changes", "log_midi": "both"}
   d["display"]
 
 proc hears_block(k: int, h: JsonNode): VNode =
@@ -5314,7 +5314,7 @@ proc rig_panel(): VNode =
 proc settings_panel(): VNode =
   let d = doc{"display"}
   let switches = d{"switches"}.get_bool(true)
-  let status = d{"status"}.get_str("always")
+  let status = d{"status"}.get_str("changes")
   let log_what = d{"log_midi"}.get_str("both")
   build_html(tdiv(class = "form")):
     tdiv(class = "title"): text "Settings"

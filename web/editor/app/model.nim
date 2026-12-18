@@ -189,7 +189,7 @@ proc slug(name: string): string =
 
 proc new_doc*(name = "My rig"): JsonNode =
   %*{"icapn": 1, "name": name, "gear": {}, "groups": {}, "controls": [],
-     "display": {"switches": true, "status": "always", "log_midi": "both"}}
+     "display": {"switches": true, "status": "changes", "log_midi": "both"}}
 
 # --- rigs: the editor keeps several; each has an id of its own, made when it's created ----
 

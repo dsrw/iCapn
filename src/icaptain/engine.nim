@@ -158,6 +158,7 @@ proc shade_of*(self: Engine, i: int): Shade =
   if i < 0 or i >= self.sw.len or i >= self.config.switches.len: return Shade()
   let s = self.config.switches[i]
   if s.send_mode == SEND_PAD and not s.advanced: return Shade()   # the host's colours (`pad_look`)
+  if s.send_mode == SEND_DISABLED and not s.advanced: return Shade()   # unused: dark
   case self.sw[i].led
   of LED_LIT: s.lit_shade
   of LED_UNLIT: s.unlit_shade(self.config.system.unlit_level)
@@ -182,7 +183,8 @@ proc apply_feedback_local(self: var Engine, i: int) =
   of FB_DISABLED:
     self.set_led(i, 0)
   of FB_MIDI:
-    discard ## LED waits for the gear's (the host's) echo (on_midi_in)
+    # As it was turned, at once; what the gear sends back corrects it (on_midi_in).
+    self.set_led(i, if self.sw[i].is_on: LED_LIT else: LED_UNLIT)
 
 proc switch_edge*(self: var Engine, i: int, pressed: bool) =
   ## A physical switch edge on the main screen. Returns nothing; inspect
@@ -386,7 +388,7 @@ proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false
   # Switches with midi feedback on this cc+channel.
   for i in 0 ..< self.config.switches.len:
     let s = self.config.switches[i]
-    if s.advanced or s.feedback_mode != FB_MIDI or s.send_mode == SEND_PAD: continue
+    if s.advanced or s.feedback_mode != FB_MIDI or s.send_mode in {SEND_PAD, SEND_DISABLED}: continue
     if not s.cc_enabled: continue   # no standard CC to echo
     if int(s.cc) != int(m.data1): continue
     if self.channel_of(s.channel) != m.channel: continue

@@ -380,6 +380,7 @@ suite "gear on and off":
     var got: seq[(int, int)]
     for (m, o) in pl.take_routed(): got.add (int(m.channel), o)
     check got == @[(1, OUT_BOTH), (2, OUT_BOTH), (2, OUT_BOTH), (3, OUT_BOTH)]
+    pl.expression_input(0, 0)             # (the first reading: where it is, not a move)
     pl.expression_input(0, 100)
     let r = pl.take_routed()
     check r.len == 1 and r[0].output == OUT_BOTH
@@ -963,6 +964,82 @@ suite "documents":
       @[(MIDI_CC, 3, 1'u8, 127'u8), (MIDI_PROGRAM_CHANGE, 4, 2'u8, 0'u8),
         (MIDI_PROGRAM_CHANGE, 4, 1'u8, 0'u8), (MIDI_CC, 3, 1'u8, 0'u8)]   # its release steps, then the action's release
 
+  test "a document with no gear keeps its rig steps (start, on_midi, timers): a program":
+    let doc = %*{"icapn": 1, "gear": {}, "controls": [],
+                 "start": [{"op": "light", "switch": 1, "colour": 3}]}
+    let sp = split(doc, base_controls())
+    check sp.program.len > 0 and sp.source != ""
+
+  test "the encoder not in it: its push sends nothing; an advanced one's turns reach the program":
+    let sp = split(%*{"icapn": 1, "controls": [{"kind": "switch", "index": 1}]}, base_controls())
+    check parse_json(sp.controls)["push"]["send_mode"].get_str == "disabled" and sp.encoder_use == "log"
+    let doc = %*{"icapn": 1, "gear": {"dly": {"channel": 1, "knobs": [{"id": "time", "cc": 31}]}},
+                 "controls": [{"kind": "encoder", "turn": "midi", "knob": {"gear": "dly", "part": "time"}},
+                              {"kind": "switch", "index": 1, "on": {"press": [{"op": "knob", "gear": "dly", "part": "time", "value": 10}]}}]}
+    let sp2 = split(doc, base_controls())
+    check "encoder" in sp2.advanced and sp2.encoder_use == "midi"
+
+  test "what a model gets wrong is said, never a crash or silence: missing keys, numbers out of range, a slot twice":
+    let base = %*{"icapn": 1, "gear": {"d": {"channel": 1, "toggles": [{"id": "on", "cc": 20}]}},
+                  "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "d", "part": "on"}]}}]}
+    proc refused(f: proc (d: JsonNode)): string =
+      let d = base.copy
+      f(d)
+      try: discard split(d, base_controls())
+      except CatchableError as e: return e.msg
+    check "missing" in refused(proc (d: JsonNode) = d["controls"][0]["on"]["press"].elems[0] = %*{"op": "turn", "gear": "d", "part": "on"})
+    check "1..16" in refused(proc (d: JsonNode) = d["gear"]["d"]["channel"] = %17)
+    check "0..127" in refused(proc (d: JsonNode) = d["gear"]["d"]["toggles"].elems[0]["cc"] = %200)
+    check "0..127" in refused(proc (d: JsonNode) =
+      d["controls"][0]["on"]["press"].add %*{"op": "send", "channel": 1, "midi": [{"pc": 200}]})
+    check "at most" in refused(proc (d: JsonNode) = d["controls"].elems[0]["index"] = %99)
+    check "twice" in refused(proc (d: JsonNode) = d["controls"].add d["controls"][0].copy)
+
+  test "a page's own steps stay though only the encoder (or the editor's tabs) changes pages":
+    let doc = %*{"icapn": 1, "pages": [{"id": "main"}, {"id": "fx", "do": [{"op": "turn", "gear": "d", "part": "on", "on": true}]}],
+                 "gear": {"d": {"channel": 1, "toggles": [{"id": "on", "cc": 20}]}},
+                 "controls": [{"kind": "switch", "index": 1, "page": "main", "on": {"press": [{"op": "toggle", "gear": "d", "part": "on"}]}},
+                              {"kind": "switch", "index": 1, "page": "fx", "on": {"press": [{"op": "toggle", "gear": "d", "part": "on"}]}},
+                              {"kind": "encoder", "turn": "page"}]}
+    var chosen = false
+    for st in lower(doc)["state"]:
+      if st{"id"}.get_str == "pedal.page" and st{"chosen"}{"fx"} != nil: chosen = true
+    check chosen
+
+  test "a standard switch given another CC on the pedal reads back on its own gear":
+    let doc = %*{"icapn": 1, "gear": {"amp": {"name": "Amp", "channel": 2, "toggles": [
+                   {"id": "drive", "cc": 20}, {"id": "boost", "cc": 21}]}},
+                 "controls": [
+                   {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "amp", "part": "drive"}]}},
+                   {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "amp", "part": "boost"}]}}]}
+    let sp = split(doc, base_controls())
+    var ctl = parse_json(sp.controls)
+    check ctl["switches"][1]["cc"].get_int == 21
+    ctl["switches"][1]["cc"] = %25                     # set on the pedal
+    let back = merge($ctl, source_json(sp.source)).doc
+    check back["gear"].len == 1                        # no new gear: the boost sends CC 25 now
+    var ccs: seq[int]
+    for t in back["gear"]["amp"]["toggles"]: ccs.add t["cc"].get_int
+    check ccs == @[20, 25]
+    check "\"boost\"" in $back["controls"][1]
+
+  test "a slot with pages, relabelled on the pedal: only its first page's label changes":
+    let doc = %*{"icapn": 1, "pages": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}],
+                 "gear": {"x": {"channel": 1, "toggles": [{"id": "on", "cc": 20}, {"id": "t2", "cc": 21}]}},
+                 "controls": [{"kind": "switch", "index": 1, "page": "a", "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "x", "part": "on"}]}},
+                              {"kind": "switch", "index": 1, "page": "b", "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "x", "part": "t2"}]}}]}
+    let sp = split(doc, base_controls())
+    var labels: seq[string]
+    for c in merge(sp.controls, source_json(sp.source)).doc["controls"]:
+      if c{"kind"}.get_str == "switch" and c{"index"}.get_int == 1: labels.add c{"label"}.get_str
+    check labels == @["DRV", "DLY"]                    # read back: each page's own
+    var ctl = parse_json(sp.controls)
+    ctl["switches"][0]["label"] = %"OD"                # relabelled on the pedal
+    labels = @[]
+    for c in merge($ctl, source_json(sp.source)).doc["controls"]:
+      if c{"kind"}.get_str == "switch" and c{"index"}.get_int == 1: labels.add c{"label"}.get_str
+    check labels == @["OD", "DLY"]
+
   test "a document with nothing advanced and no gear has no source or program":
     let doc = %*{"icapn": 1, "controls": [{"kind": "switch", "index": 2}]}
     let sp = split(doc, base_controls())
@@ -977,7 +1054,7 @@ suite "documents":
     ctl["switches"][2]["label"] = %"SCN"                    # relabelled on the pedal
     let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig"})
     check dropped.len == 0
-    check back["gear"].len == 4                             # drive, boost, wah, the push's CC 4
+    check back["gear"].len == 3                             # drive, boost, wah (the push isn't in it: it sends nothing)
     var by_index: Table[string, JsonNode]
     for c in back["controls"]: by_index[c["kind"].get_str & $c{"index"}.get_int] = c
     check by_index["switch3"]["label"].get_str == "SCN" and by_index["switch3"].has_key("on")
@@ -985,11 +1062,7 @@ suite "documents":
     check by_index["switch2"] == %*{"kind": "switch", "index": 2}   # not in the rig: disabled, nothing to do
     check by_index["expression1"]["on"] == rig()["controls"][2]["on"]   # found the wah's knob
     check by_index["expression1"]{"pedal"} == nil     # calibration is the pedal's, not the rig's
-    check by_index["encoder0"]{"pedal"} == nil
-    let pg = by_index["encoder0"]["states"][1]["do"][0]["gear"].get_str   # momentary: on, then off
-    check back["gear"][pg]["toggles"][0]["cc"].get_int == 4
-    check by_index["encoder0"]["on"]["release"] == %*[{"op": "pick", "gear": "pedal", "part": "push", "option": "off"}]
-    check by_index["encoder0"]["states"][0]["do"] == %*[{"op": "turn", "gear": pg, "part": "on", "on": false}]
+    check by_index.get_or_default("encoder0"){"states"} == nil   # the push isn't in the rig: it sends nothing
     # and it splits to the same program (the new label changes only the hash)
     let sp2 = split(back, base_controls())
     check parse_json(sp2.controls)["switches"][1] == %*{"send_mode": "disabled", "cc": 2}
@@ -1069,10 +1142,14 @@ suite "documents":
     ctl["switches"][0]["cc"] = %22                          # changed on the pedal
     let (b2, _) = merge($ctl, source_json(sp.source))
     let g = b2["controls"][0]["states"][0]["do"][0]["gear"].get_str
-    check g == "drv" and b2["gear"][g]["toggles"][0]["cc"].get_int == 22   # named after its label
-    check b2["gear"][g]["name"].get_str == "DRV"
+    check g == "drive" and b2["gear"][g]["toggles"][0]["cc"].get_int == 22  # the drive's, sending 22 now
+    # with no rig to say whose it was: new gear, named after its label
+    let (b4, _) = merge($ctl, nil)
+    let g4 = b4["controls"][0]["states"][0]["do"][0]["gear"].get_str
+    check g4 == "drv" and b4["gear"][g4]["toggles"][0]["cc"].get_int == 22
+    check b4["gear"][g4]["name"].get_str == "DRV"
     ctl["switches"][0].delete "label"
-    let (b3, _) = merge($ctl, source_json(sp.source))
+    let (b3, _) = merge($ctl, nil)
     let g3 = b3["controls"][0]["states"][0]["do"][0]["gear"].get_str
     check g3 == "cc_22" and b3["gear"][g3]["name"].get_str == "CC 22"     # no label: after its CC
 
@@ -1279,6 +1356,7 @@ suite "documents":
     doc["controls"][1]["on"]["change"].add %*{"op": "knob", "gear": "amp", "part": "wah", "value": 5}
     var (bytes, _) = compile(lower(doc))
     var pl = Player.init(load(bytes), switches = 10, pedals = 2)
+    pl.expression_input(0, 0)                                    # (the first reading: no move)
     pl.expression_input(0, 127)
     check pl.take_midi().map_it(it.data2) == @[90'u8, 10]        # toe: the top, then 5 clamped up
 

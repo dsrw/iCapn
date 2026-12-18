@@ -1080,3 +1080,28 @@ toe (11) and the boot message (31).
      of the app.
    - Load rig opens on its first rig (past the "No saved rigs yet" notes).
 
+67. **What the rig says, and nothing else (fixes from the 2026-12-18 review).** Done.
+   - A rig that doesn't mention the encoder: its push sends nothing (it sent CC 40) and
+     its turns scroll the log. An advanced encoder's turns reach the program (the
+     encoder's use follows its `turn`: a knob's are MIDI's, `page` steps the pages;
+     they were dropped as "scroll log").
+   - The home screen's settings (`display`) a rig leaves out are the defaults (status on
+     change, switches on, log both), never what the pedal had before.
+   - Unused switches are dark and ignore incoming CCs (they lit dim red, and CC n lit
+     switch n).
+   - A standard switch on gear that follows lights as it's pressed; what the gear sends
+     back corrects it (it waited for the echo, so it never lit with gear that doesn't).
+   - An advanced expression pedal's first reading is where it is, not a move: nothing is
+     sent at power-on or when a rig loads (it sent heel: volume to 0).
+   - A rig with no gear keeps its rig steps (start, on_midi, timers…): they were left
+     out with no program at all.
+   - Read back from the pedal, a switch with pages keeps each page's label (every page
+     took the first page's); relabelled on the pedal, only the first page's changes.
+   - A page's own steps run however the page changes (the encoder's Page use, the
+     editor's tabs): they were left out when no step chose the page.
+   - A standard switch given another CC (or values, messages) on the pedal reads back on
+     its own gear (the rig's one toggle on that channel nothing uses now), not new gear.
+   - The compiler says what's wrong instead of crashing on a missing key, and refuses:
+     MIDI numbers out of range (channel 1..16; CC, program, note, value 0..127), a switch
+     past 16 or a jack past 2, two controls for one slot on one page.
+

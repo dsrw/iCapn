@@ -25,6 +25,9 @@ import ../config_json
 from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src
 from ../models/palette import FULL_LEVEL, DEFAULT_UNLIT_LEVEL
 
+const DEFAULT_STATUS = "changes"
+  ## `display.status` left out (`default_system`'s: FIRMWARE-CHANGES, e5f8eb7)
+
 export compiler, v1
 
 type
@@ -254,6 +257,7 @@ proc plain_on_off(doc: JsonNode, g, p: string): bool =
 
 proc record_message(m: JsonNode, ch: int): JsonNode =
   ## A gear message ({"cc": n, "value": v} …) as a switch record's, or nil.
+  check_message(m)
   let c = m{"channel"}.get_int(ch)
   if m{"cc"} != nil: %*{"type": "cc", "channel": c, "data1": m["cc"].get_int, "data2": m{"value"}.get_int(127)}
   elif m{"pc"} != nil: %*{"type": "pc", "channel": c, "data1": m["pc"].get_int}
@@ -657,7 +661,14 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
     let kind = ct{"kind"}.get_str
     if kind notin ["switch", "expression", "encoder"]: fail("unknown control kind '" & kind & "'")
     if kind != "encoder" and ct{"index"}.get_int(0) < 1: fail(describe(ct) & ": index starts at 1")
+    let most = if kind == "switch": 16 elif kind == "expression": 2 else: 1
+    if kind != "encoder" and ct["index"].get_int > most:
+      fail(describe(ct) & ": there are " & $most & " at most" & (if kind == "switch": " (the STD10 has 10)" else: ""))
     let key = if kind == "encoder": "encoder" else: kind & ":" & $ct["index"].get_int
+    for other in slots.get_or_default(key):
+      if other{"page"}.get_str == ct{"page"}.get_str:
+        fail(describe(ct) & ": twice" & (if ct{"page"} != nil: " on page '" & ct["page"].get_str & "'" else: "") &
+             " (one control a slot, a page)")
     slots.mget_or_put(key, @[]).add ct
 
   var adv = new_j_array()
@@ -700,11 +711,21 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
         ctl["encoder"] = placeholder(ct)
         result.advanced.add "encoder"
         for c in cts: adv.add c
-  # What the document doesn't mention sends nothing.
+        # The pedal gives the program its turns only with this use (io_core): a knob's
+        # turns are MIDI's; pages step the program's pages.
+        let turn = ct{"turn"}.get_str("")
+        result.encoder_use = if turn == "page": "page" elif turn == "midi" or ct{"knob"} != nil: "midi"
+                             else: "log"
+  # What the document doesn't mention sends nothing: switches and jacks, and the
+  # encoder (its push, and its turns scroll the log).
   for (kind, list) in [("switch", "switches"), ("expression", "expression")]:
     for i in 0 ..< ctl[list].len:
       if kind & ":" & $(i + 1) notin slots:
         ctl[list].elems[i] = disabled_record(kind, ctl[list][i])
+  if "encoder" notin slots:
+    if ctl{"push"} == nil: ctl["push"] = new_j_object()
+    ctl["push"]["send_mode"] = %"disabled"
+    result.encoder_use = "log"
   ctl.drop "learn"                    # (the pedal's old rig's: see below)
   result.controls = $ctl
   # Start steps that only send messages are the pedal's boot message (which
@@ -713,7 +734,6 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   let boot = records != nil
   if boot and records.len > 0: result.boot_message = $records
 
-  if adv.len == 0 and (doc{"gear"} == nil or doc["gear"].len == 0): return
   if adv.len == 0 and records_say_it_all(doc, result.controls, result.encoder_use,
                                          result.boot_message, boot): return
   # What MIDI learn offers: the rig's gear, as the editor names it. (A rig
@@ -749,12 +769,14 @@ proc system_for*(system, doc: JsonNode, sp: Split): JsonNode =
   let id = doc{"editor"}{"id"}.get_str("")
   if id != "": result["rig_id"] = %id
   if sp.encoder_use != "": result["encoder_use"] = %sp.encoder_use
+  # The home screen: what the document says, else the defaults (never what the pedal had).
   let d = doc{"display"}
-  if d{"switches"} != nil: result["switches"] = %d["switches"].get_bool
+  result["switches"] = %d{"switches"}.get_bool(true)
   result["unlit_level"] = %d{"unlit"}.get_int(DEFAULT_UNLIT_LEVEL).clamp(0, 100)
-  if d{"status"}.get_str("") in ["always", "changes", "off"]: result["status"] = d["status"]
+  let st = d{"status"}.get_str("")
+  result["status"] = %(if st in ["always", "changes", "off"]: st else: DEFAULT_STATUS)
   let lm = d{"log_midi"}.get_str("")
-  if lm in ["both", "in", "out", "none"]: result["log_midi"] = %lm
+  result["log_midi"] = %(if lm in ["both", "in", "out", "none"]: lm else: "both")
   result.drop "boot_message"
   if sp.boot_message != "": result["boot_message"] = parse_json(sp.boot_message)
 
@@ -821,6 +843,67 @@ proc gear_for_switch(doc: JsonNode, ch: int, on_off: JsonNode, follows: bool,
   doc["gear"][id] = %*{"name": words, "channel": ch, TOGGLES: [t]}
   if follows: doc["gear"][id]["follows"] = %true
   (id, DEFAULT_TOGGLE)
+
+proc parts_in_use(doc: JsonNode): tuple[parts: HashSet[(string, string)], whole: HashSet[string]] =
+  ## What the document names, outside its gear: parts by {"gear", "part"}, and
+  ## gear named any other way (taken as wholly in use).
+  proc walk(n: JsonNode, r: var tuple[parts: HashSet[(string, string)], whole: HashSet[string]]) =
+    case n.kind
+    of JObject:
+      let g = n{"gear"}
+      if g != nil and g.kind == JString and n{"part"} != nil and n["part"].kind == JString:
+        r.parts.incl (g.get_str, n["part"].get_str)
+      for k, v in n.pairs:
+        if k == "gear" and v.kind == JString and n{"part"} != nil: continue
+        if v.kind == JString: r.whole.incl v.get_str
+        else: walk(v, r)
+    of JArray:
+      for v in n.elems: walk(v, r)
+    of JString: r.whole.incl n.get_str
+    else: discard
+  for k, v in doc.pairs:
+    if k != "gear": walk(v, result)
+
+proc reuse_edited_gear(doc: JsonNode, made: seq[string]) =
+  ## A standard switch given another CC (or values, or messages) on the pedal
+  ## matched no toggle, so `gear_for_switch` made gear for it (`made`). When the
+  ## rig's own gear has exactly one toggle on that channel nothing uses now, that
+  ## was the switch's: it takes what the switch sends, and the made gear goes.
+  if made.len == 0: return
+  for fid in made:
+    let f = doc["gear"]{fid}
+    if f == nil or f.parts(TOGGLES).len != 1: continue
+    let (used, whole) = parts_in_use(doc)
+    var users = 0
+    for (g, _) in used:
+      if g == fid: inc users
+    if users == 0 or fid in whole: continue
+    var found: seq[(string, JsonNode)]
+    for gid, g in doc["gear"].pairs:
+      if gid in made or g.is_memory or gid in whole: continue
+      if g{"channel"}.get_int != f["channel"].get_int or
+         g{"follows"}.get_bool(false) != f{"follows"}.get_bool(false): continue
+      for t in g.parts(TOGGLES):
+        if (gid, t.part_id) notin used: found.add (gid, t)
+    if found.len != 1: continue
+    let (gid, t) = found[0]
+    let nt = f.parts(TOGGLES)[0]
+    for k in ["cc", "on", "off", "do_on", "do_off"]:
+      if t{k} != nil: t.delete k
+      if nt{k} != nil: t[k] = nt[k]
+    proc repoint(n: JsonNode, fid, gid, part: string) =
+      case n.kind
+      of JObject:
+        if n{"gear"}.get_str == fid and n{"part"} != nil:
+          n["gear"] = %gid
+          n["part"] = %part
+        for _, v in n.pairs: repoint(v, fid, gid, part)
+      of JArray:
+        for v in n.elems: repoint(v, fid, gid, part)
+      else: discard
+    for k, v in doc.pairs:
+      if k != "gear": repoint(v, fid, gid, t.part_id)
+    doc["gear"].delete fid
 
 proc plain_gear(doc: JsonNode, ch, cc: int, follows: bool): tuple[gear, part: string] =
   ## A toggle for an expression pedal or the push: a CC sending 127 / 0.
@@ -907,6 +990,9 @@ proc merge*(controls_json: string, source: JsonNode,
     for k, v in source.pairs:
       if k != "controls": doc[k] = v.copy
   if doc{"gear"} == nil: doc["gear"] = new_j_object()
+  var source_gear: HashSet[string]       # (the rig's own gear: what a pedal edit may have changed)
+  for gid, _ in doc["gear"].pairs: source_gear.incl gid
+  var made: seq[string]
   doc.drop "editor"                       # which rig it is: the pedal's own record of it
   if system{"rig_id"}.get_str("") != "": doc["editor"] = %*{"id": system["rig_id"]}
   # the pedal's palette is the rig's (the default needs no writing down)
@@ -926,9 +1012,14 @@ proc merge*(controls_json: string, source: JsonNode,
   for i, rec in ctl{"switches"}.get_elems:
     let index = i + 1
     if rec{"advanced"}.get_bool(false):
-      for a in advanced_for("switch", index):
+      let ads = advanced_for("switch", index)
+      for k, a in ads:
         var c = a.copy
-        if rec{"label"}.get_str != "" and c.plain_label: c["label"] = rec["label"]   # relabelled on the pedal
+        # Relabelled on the pedal: its record holds the label (of the first page's, a slot
+        # with pages: the others keep theirs).
+        if rec{"label"}.get_str != "" and c.plain_label and
+           (ads.len == 1 or (k == 0 and c{"label"}.get_str != rec["label"].get_str)):
+          c["label"] = rec["label"]
         controls.add c
       continue
     var c = %*{"kind": "switch", "index": index}
@@ -941,6 +1032,7 @@ proc merge*(controls_json: string, source: JsonNode,
       let ch = record_channel(rec)
       let fb = rec{"feedback_mode"}.get_str("midi")
       let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""))
+      if g notin source_gear and g notin made: made.add g
       c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
       keep_pedal(rec, c, KNOWN)
     elif mode == "pad":
@@ -1033,11 +1125,12 @@ proc merge*(controls_json: string, source: JsonNode,
     doc["start"] = boot
   if system != nil:
     doc["display"] = %*{"switches": system{"switches"}.get_bool(true),
-                        "status": system{"status"}.get_str("always"),
+                        "status": system{"status"}.get_str(DEFAULT_STATUS),
                         "log_midi": system{"log_midi"}.get_str("both")}
     let ul = system{"unlit_level"}.get_int(DEFAULT_UNLIT_LEVEL)
     if ul != DEFAULT_UNLIT_LEVEL: doc["display"]["unlit"] = %ul
   doc["controls"] = controls
+  reuse_edited_gear(doc, made)
   result.doc = doc
 
 # --- the config blob ------------------------------------------------------------------

@@ -570,7 +570,7 @@ suite "sysex uploads on core0 (host HAL)":
   proc status_upload(): tuple[program, config: seq[uint8]] =
     ## A rig with two pages (the encoder steps them), two groups that show, a
     ## standard switch for the drive and a delay mix on expression pedal 1.
-    let doc = std_json.parse_json("""{"icapn": 1,
+    let doc = std_json.parse_json("""{"icapn": 1, "display": {"status": "always"},
       "gear": {"dly": {"name": "Delay", "channel": 2, "knobs": [{"id": "mix", "name": "Mix", "cc": 30}]},
                "drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 21}]}},
       "groups": {"verse": {"name": "Verse", "show": true, "sets": {"drv": {"on": false}}},
@@ -582,7 +582,7 @@ suite "sysex uploads on core0 (host HAL)":
         {"kind": "expression", "index": 1, "on": {"change": [
           {"op": "knob", "gear": "dly", "part": "mix", "value": {"input": "position"}}]}}]}""")
     var base = default_config()
-    base.system.status = SS_ALWAYS                 # (the default's "on change")
+    base.system.status = SS_ALWAYS                 # (the rig says it too: a rig that doesn't gets "on change")
     let sp = document.split(doc, std_json.parse_json(controls_to_json(base)))
     let sys = system_for(std_json.parse_json(system_to_json(base.system)), doc, sp)
     (sp.program, build_blob($sys, sp.controls, palette_to_json(base.palette), sp.source).to_bytes)
