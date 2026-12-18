@@ -1063,3 +1063,5 @@ toe (11) and the boot message (31).
    - EVENT 13 (the screen) says "elsewhere" while knobs are edited (what a
      hold does there: back), so the editor's button under the screen shows
      back then, and setup again after.
+   - The ring for that hold is back's (the arrow, filling counter-clockwise),
+     not setup's gear: home builds both rings and shows the one a hold does.

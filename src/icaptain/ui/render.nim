@@ -115,14 +115,15 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
   # Full translucent progress ring with the action icon in the centre (matches the
   # prototype's holdring, not an 8-to-4 gauge). Icon: gear = enter setup on the
   # main screen; left arrow = back/up elsewhere.
+  let back = ui.screen != SC_MAIN or ui.knob_edit.on     # (editing knobs, home's hold goes back)
   let arc = lv_arc_create(scr)
   lv_obj_set_size(arc, 108, 108)
   lv_obj_align(arc, LV_ALIGN_CENTER, 0, 0)
-  if ui.screen != SC_MAIN: lv_arc_set_mode(arc, LV_ARC_MODE_REVERSE)  # back: counter-clockwise
+  if back: lv_arc_set_mode(arc, LV_ARC_MODE_REVERSE)  # back: counter-clockwise
   arc.style_hold_ring()
   lv_arc_set_value(arc, int16(ui.hold_percent(eng.ticks_ms)))
   let ic = lv_label_create(arc)
-  ic.set_symbol(if ui.screen == SC_MAIN: 0 else: 1)
+  ic.set_symbol(if back: 1 else: 0)
   ic.set_font(28)                             # large gear / ← arrow (punch-list #2)
   lv_obj_align(ic, LV_ALIGN_CENTER, 0, 0)
 
@@ -182,6 +183,7 @@ type
   OverlayView = object
     ring, ring_icon, popup, popup_label: Widget
     knob_ring, knob_icon: Widget   ## a switch held toward knob editing (home only)
+    back_ring, back_icon: Widget   ## home while knobs are edited: a hold goes back (home only)
     has_knob_ring: bool
 
 # --- title bar (one look on every screen that has one) ----------------------
@@ -415,6 +417,14 @@ proc build_overlay(v: var OverlayView, icon: int) =
     v.knob_icon.image(knob_icon())
     v.knob_icon.image_color(INK_C)
     v.knob_icon.align(LV_ALIGN_CENTER, 0, 0)
+    # Home while knobs are edited: holding the push ends it (back), so the ring is back's.
+    v.back_ring = mk_arc(root)
+    v.back_ring.size(108, 108); v.back_ring.align(LV_ALIGN_CENTER, 0, 0)
+    v.back_ring.hold_ring_style(); v.back_ring.hidden(true)
+    v.back_ring.arc_reverse()
+    v.back_icon = mk_label(v.back_ring)
+    v.back_icon.font(28); v.back_icon.align(LV_ALIGN_CENTER, 0, 0)
+    v.back_icon.symbol(1)
     v.has_knob_ring = true
 
   v.popup = mk_obj(root)
@@ -427,9 +437,12 @@ proc build_overlay(v: var OverlayView, icon: int) =
 
 proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
   let ring_visible = ui.hold_ring_visible(eng.ticks_ms)
-  v.ring.hidden(not ring_visible)
+  let back = v.has_knob_ring and ui.knob_edit.on        # home, editing knobs: back's ring
+  v.ring.hidden(not ring_visible or back)
+  if v.has_knob_ring: v.back_ring.hidden(not ring_visible or not back)
   if ring_visible:
-    v.ring.arc_value(ui.hold_percent(eng.ticks_ms))
+    if back: v.back_ring.arc_value(ui.hold_percent(eng.ticks_ms))
+    else: v.ring.arc_value(ui.hold_percent(eng.ticks_ms))
   if v.has_knob_ring:
     let shown = ui.knob_hold_sw >= 0 and not ui.knob_edit.on
     v.knob_ring.hidden(not shown)

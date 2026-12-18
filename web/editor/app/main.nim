@@ -2739,8 +2739,10 @@ proc sim_strip(): VNode =
       if pedal != nil and not pedal.has_mirror:
         tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
       else:
+        # (Its attributes never change: Karax sets a changed node's attributes afresh, and
+        # a canvas's width set again clears it, blank till the pedal draws again.)
         canvas(id = "screen", width = "240", height = "240",
-               title = "The pedal's screen: scroll to turn, click to push, hold " & (if pedal_home: "for setup" else: "to go back"))
+               title = "The pedal's screen: scroll to turn, click to push, hold for setup (or to go back)")
       tdiv(class = "enc"):
         button(title = (if pedal_home: "Settings" else: "Back"), `data-hold` = "1"):
           verbatim(if pedal_home: SETTINGS_ICON else: BACK_ICON)

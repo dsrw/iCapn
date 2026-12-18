@@ -258,6 +258,18 @@ async function scenario(engine, base) {
     await ev(pressHold);
     check('...and back home from here', await until(`${holdBtn}.title === 'Settings'`, 3000));
     await sleep(300);
+    // Knobs edited (switch 1 held): the button goes back, and the screen's drawn after (a canvas
+    // whose attributes change is cleared: it stayed blank till the pedal drew again).
+    const drawn = `(() => { const d = document.getElementById('screen').getContext('2d').getImageData(0, 0, 240, 240).data;
+      let n = 0; for (let k = 3; k < d.length; k += 4) if (d[k]) n++; return n; })()`;
+    await ev(`__esim.switchDown(0); setTimeout(() => __esim.switchUp(0), 2400); 1`);
+    check('knobs edited (switch 1 held): the button goes back', await until(`${holdBtn}.title === 'Back'`, 5000));
+    await sleep(500);
+    await ev(pressHold);
+    check('...pressed: home, the button a gear again', await until(`${holdBtn}.title === 'Settings'`, 3000));
+    await sleep(800);
+    const px = await ev(drawn);
+    check('...and the screen drawn (not blank till the pedal draws again)', px === 240 * 240, `${px} pixels drawn`);
 
     // Pages: the tabs move the pedal; the pedal moves the tabs.
     check('on the first page', /Main/.test(await ev(`__t.on()`)), await ev(`__t.on()`));
