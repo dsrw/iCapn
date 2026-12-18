@@ -109,6 +109,10 @@ is meanwhile.
 
 | device | resource | why | wanted |
 |---|---|---|---|
+| Mooer GE200 (Pro, Plus) | rockboard.de copies: https://cdn.rockboard.de/nos/Artikell_PDF/Manual_PDF/Mooer/EN/ME_GE200_Pro_Manual_EN.pdf, .../GE200_Plus_Manual_EN.pdf | HTTP 403 to scripts; mooeraudio.com's GE200 page has no manual | the "CC Mapping" section (GE200 Plus p. 26) |
+| Mooer GE150 | Mooer's own copy: https://v1.cecdn.yun300.cn/fsite_1804040320/GE150_Manual_EN.pdf (linked from mooeraudio.com/companyfile/GE150-Downloads-146.html) | the CDN answers scripts with HTTP 567 | its MIDI section, if any |
+| Mooer GE300 | Mooer's own manual (the record uses a retailer's copy) | mooeraudio.com's GE300 page links only the software guide | the official copy, to confirm the CC map and its firmware |
+| Mooer Prime P2 | manuals.plus copy of the P2 owner's manual (https://manuals.plus/m/cf9989c8f66e3263a8a62903b0f180f428d853ad786400f9921e4b3cb47d8d83) | blocks robots | whether the P2 has any MIDI control |
 | NUX MG-30, MG-400 | the MG-30 manual's manuals.plus copy: https://manuals.plus/nux/mg-30-versatile-modeler-multi-effect-pedal-manual.pdf | blocks robots | any fixed CC list: NUX's own manuals (MG-30 V2, MG-400; nuxaudio.com/product/mg30/, /mg400/) have none, and its MIDI CCs are set in QuickTone (CTRL settings); a QuickTone screenshot of the defaults would do |
 
 ## 7. Done, for a record
