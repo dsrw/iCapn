@@ -29,6 +29,7 @@ const
   CHIPS_KEY = "icapn-chips:"        ## & rig id: its gear whose chips are opened, "id,id"
   EXAMPLE_DOCS = [
     ("band-rig", "Band rig: three pages", static_read("../../../dsl/examples/band-rig.json")),
+    ("clovis-comet", "Clovis Comet", static_read("../../../dsl/examples/clovis-comet.json")),
     ("demo-pedal", "Helix demo", static_read("../../../dsl/examples/demo-pedal.json")),
     ("snapshot-groups", "Songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
     ("loop-modes", "Loop modes: if and else if", static_read("../../../dsl/examples/loop-modes.json"))]

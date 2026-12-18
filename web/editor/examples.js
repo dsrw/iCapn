@@ -1243,7 +1243,7 @@ window.ICAPN_EXAMPLES = {
       }
      ]
     },
-    "label": "NUT",
+    "label": "AYE",
     "edit_knobs": [],
     "states": [
      {

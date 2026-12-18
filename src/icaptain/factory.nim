@@ -34,7 +34,7 @@ proc clovis_palette(): Palette =
               "FF6400",                         # 8  BMUF (orange)
               "9E2CFF",                         # 9  GTR  (purple)
               "002BFF",                         # 10 BASS (blue)
-              "FFFFFF"]:                        # 11 NUT  (white)
+              "FFFFFF"]:                        # 11 AYE  (white)
     result.colors.add parse_hex(hex)
 
 proc clovis_comet*(): Config =
@@ -50,7 +50,7 @@ proc clovis_comet*(): Config =
     ("VERB", 1'u8, 3), ("TREM", 2'u8, 4), ("ECHO", 3'u8, 5),
     ("BST", 4'u8, 6), ("SEL", 5'u8, 1),
     ("MUFF", 20'u8, 7), ("BMUF", 21'u8, 8), ("GTR", 22'u8, 9),
-    ("BASS", 23'u8, 10), ("NUT", 24'u8, 11)]
+    ("BASS", 23'u8, 10), ("AYE", 24'u8, 11)]
   for i, (label, cc, colour) in SPECS:
     result.switches[i].label = label
     result.switches[i].cc = cc
