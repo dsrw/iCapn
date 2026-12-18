@@ -4069,6 +4069,8 @@ proc switch_panel(i: int): VNode =
   let c = doc.control(s, cur_page())
   let pg = cur_page()
   let shared = doc.shared(s)
+  var groups = @[("", "None")]                 # its exclusive group (UNIFIED-CONFIG.md)
+  for n in 1 .. 8: groups.add ($n, "Group " & $n)
   build_html(tdiv(class = "form")):
     tdiv(class = "kind"):
       text(if not doc.paged: "Switch" elif shared: "Every page" else: doc.pages[doc.page_index(pg)].name_of("?"))
@@ -4090,6 +4092,15 @@ proc switch_panel(i: int): VNode =
             edit(proc (d: JsonNode) = d.set_shared(s, pg, on))
         text "The same on every page"
       if shared: hint("Each page’s own switch " & $i & " is kept, and comes back if you turn this off.")
+    if c != nil:
+      label(class = "field"):
+        text "Exclusive group"
+        choice((if c{"exclusive"} != nil: $c["exclusive"].get_int else: ""), groups, "Exclusive group",
+          proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) =
+            if v == "": c.drop "exclusive" else: c["exclusive"] = %v.parse_int))
+      if c{"exclusive"} != nil:
+        hint("Turned on, it turns the other switches in its group off (they send what they send for off). " &
+             "Only a switch turning gear on and off, the pedal's own, can be in one.")
     let mode = mode_of(c, false)
     let stated = mode in ["states", "momentary"]
     let shown_mode = if mode == "momentary": "states" else: mode

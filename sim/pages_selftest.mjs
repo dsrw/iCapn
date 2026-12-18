@@ -6,7 +6,8 @@
 // page's switches keep their own on/off; the stream says the page; a page added
 // in the pedal's menus (Setup > Rig > Pages > Add page) reads back into the
 // editor and goes back the same (the same rig, still no program); kept with
-// Save rig and loaded again with Load rig, its pages come with it.
+// Save rig and loaded again with Load rig, its pages come with it. Then an
+// exclusive group: a switch turned on turns the others in it off.
 //   node sim/pages_selftest.mjs            both engines (the emulator, then the host engine)
 //   ICAP_SIM_ENGINE=host node sim/pages_selftest.mjs     one
 // Needs nim, icaptain-sim.uf2, ../build/nemu.wasm and ../build/host.wasm (web/build.sh).
@@ -205,6 +206,23 @@ async function scenario(engine) {
   m = await press(0);
   check('...and they work: Next page, then switch 1 on Effects', same(m, [0xb0, 21, 127]) || same(m, [0xb0, 21, 0]),
         JSON.stringify({ m, pages: pages.slice(-3) }));
+
+  // Exclusive groups (UNIFIED-CONFIG.md, "Exclusive groups"): switches 1-3 in group 1.
+  const amp = (i, cc) => ({ kind: 'switch', index: i, label: 'AMP' + i, exclusive: 1,
+    on: { press: [{ op: 'toggle', gear: 'amp' + i, part: 'on' }] }, light: { when: { on: 'amp' + i, part: 'on' }, colour: 2 + i } });
+  const grouped = { icapn: 1, name: 'Amps', editor: { id: 'rig-amps' }, gear: {}, controls: [amp(1), amp(2), amp(3)] };
+  for (let i = 1; i <= 3; i++) grouped.gear['amp' + i] = { name: 'AMP' + i, channel: 1, toggles: [{ id: 'on', cc: 40 + i }] };
+  const ug = C.upload(grouped);
+  check('an exclusive group: the pedal\'s own switches', !ug.error && ug.advanced.length === 0, JSON.stringify(ug.error));
+  await p.upload({ program: Uint8Array.from(ug.program), config: ug.config });
+  await wait(300);
+  m = await press(0);
+  check('switch 1 on', same(m, [0xb0, 41, 127]), JSON.stringify(m));
+  m = await press(1);
+  check('switch 2 on: switch 1 off first, its light unlit', same(m, [0xb0, 41, 0, 0xb0, 42, 127]) && core.getLeds()[0] !== core.getLeds()[1],
+        JSON.stringify({ m, leds: core.getLeds().slice(0, 3) }));
+  m = await press(1);
+  check('switch 2 off: nothing else', same(m, [0xb0, 42, 0]), JSON.stringify(m));
   await p.close();
 }
 

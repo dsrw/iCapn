@@ -2350,3 +2350,22 @@ suite "the panel's words":
   test "too big for the pedal: in bytes, never \"16 KB; it holds 16\"":
     check too_big(16380, 16 * 1024 - 12, "settings") ==
       "The rig is too big for the pedal: its settings are 8 bytes over what it holds (16372 bytes, about 16 KB)."
+
+suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
+  test "a switch's Exclusive group: the pedal's own, kept through the pedal and back":
+    var d = new_doc()
+    d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
+      "toggles": [{"id": "clean", "cc": 20}, {"id": "crunch", "cc": 21}, {"id": "lead", "cc": 22}]}
+    for i, p in ["clean", "crunch", "lead"]:
+      let c = d.ensure_control(sw(i + 1))
+      c.steps.add %*{"op": "toggle", "gear": "amp", "part": p}
+      d.auto_light(c)
+      c["exclusive"] = %1
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == "" and up.advanced.len == 0
+    let c4 = d.ensure_control(sw(4))                       # a switch the program runs can't be in one
+    c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "clean"}
+    c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "lead"}
+    c4["exclusive"] = %1
+    check "exclusive group" in pedal_upload(d).error

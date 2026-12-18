@@ -121,6 +121,7 @@ proc normal(s: Switch, i: int): Switch =
   result = s
   result.pad = d.pad
   result.to_page = 0
+  result.group = (if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}: clamp(s.group, 0, MAX_SWITCH_GROUPS) else: 0)
   result.channel = clamp(s.channel, 1, 16)
   result.cc = min(s.cc, 127)
   result.on_value = min(s.on_value, 127)

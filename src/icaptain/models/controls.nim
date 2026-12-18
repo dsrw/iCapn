@@ -81,6 +81,8 @@ type
     unlit_level*: int             ## brightness unlit, 0..100 (-1 = the rig's; 0 = dark; CC value 0 shows this)
     pad*: PadAddr                 ## valid when send_mode == SEND_PAD
     to_page*: int                 ## SEND_GO_PAGE: the page it goes to (0-based)
+    group*: int                   ## an exclusive group (1..MAX_SWITCH_GROUPS; 0: none): turned
+                                  ## on, it turns the others in it off (toggles and momentaries)
 
   Encoder* = object
     ## Rotary encoder (SPEC §4b).
@@ -111,6 +113,9 @@ type
     min*, max*: int               ## continuous: what heel and toe send (0, 127 by default;
                                   ## either way round), the knob's range
     feedback_mode*: FeedbackMode  ## midi|disabled, toggle only
+
+const MAX_SWITCH_GROUPS* = 8
+  ## Exclusive groups a rig's switches can be in (Switch.group).
 
 const PAGE_MODES* = {SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE}
   ## A switch that changes the page (sends nothing).

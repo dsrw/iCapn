@@ -318,6 +318,10 @@ has the names (the pedal says "Reverb on").
   "light": { "when": { "on": "drive", "part": "on" }, "colour": 2 } }
 ```
 
+- **`exclusive`** (a switch): its exclusive group, 1..8. Turned on, it turns
+  the other switches in its group off (on every page), each sending what it
+  sends for off. Only a switch the pedal runs itself, turning gear on and off
+  (a toggle or a momentary: the standard table below), can be in one.
 - **`states`**: the control is a list of its own on the Pedal (§4),
   `pedal.sw5` (`exp1`, `push`; one per page for a switch on a page of its own:
   `sw5_<page>`), named by its label, else "Switch 5". Each state is an
@@ -445,6 +449,7 @@ otherwise:
 | switch, next / previous page | `press` only `next` / `prev` on `pedal.page`; `light` none, a palette number, or `{colour, level}` (one colour always) |
 | switch, go to page | `press` only `pick` of a page on `pedal.page`; `light` as above, or `{"when": {"eq": [{"option": "pedal", "part": "page"}, that page]}, colour, level, unlit}` (lit on its page) |
 | a switch on a page of its own | its control on each page that has one is standard (a page without one: disabled there); else the switch is advanced on every page |
+| a switch with `exclusive` | standard as a toggle or momentary above (its exclusive group, 1..8: turned on, it turns the others in the group off); `split` refuses one that isn't |
 | an encoder or expression pedal on a page, on the Pedal, anything else | advanced |
 
 Standard is decided per part: two switches toggling two toggles of one gear
@@ -468,6 +473,7 @@ What the pedal's menus set, in the document's terms:
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range` (left out when it's the knob's), and its knob's `start` (left out at the range's middle) |
 | an expression pedal's heel and toe | its `range` (left out when it's the knob's) |
+| a switch's Group | its `exclusive` (1..8; none: no key) |
 | Rig's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 
 A standard control's gear must not appear anywhere else in the document (another

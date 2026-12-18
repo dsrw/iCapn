@@ -70,7 +70,7 @@ type
     AC_SW_LABEL, AC_SW_MODE, AC_SW_PAD, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE,
     AC_SW_OFF_VALUE, AC_SW_CUSTOM,
     AC_SW_FEEDBACK, AC_SW_COLOR, AC_SW_LIT, AC_SW_UNLIT, AC_SW_UNLIT_COLOR,
-    AC_SW_SHARED, AC_SW_TO_PAGE
+    AC_SW_SHARED, AC_SW_TO_PAGE, AC_SW_GROUP
     # an advanced control (set up in the advanced editor): it can only be made standard
     AC_MAKE_STANDARD
     # extra-message editor: one optional CC/PC/Note message, OFF auto-derived
@@ -383,6 +383,9 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add value_item(AC_SW_CUSTOM, msg_label,
       (if s.on_messages.len > 0: s.on_messages[0].short_token else: "disabled"),
       editable = false, openable = true)
+  if s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}:
+    # An exclusive group: turned on, it turns the others in it off.
+    result.add value_item(AC_SW_GROUP, "Group", (if s.group > 0: $s.group else: "none"))
   result.add value_item(AC_SW_FEEDBACK, "Feedback", fb_str(s.feedback_mode))
   if s.feedback_mode != FB_DISABLED:
     result.add color_item(AC_SW_COLOR, "Color", s.color)

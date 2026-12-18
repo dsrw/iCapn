@@ -1140,3 +1140,18 @@ toe (11) and the boot message (31).
      pages deleted on the pedal dropped and listed). MIDI learn offers every
      page's switches.
    - About 23 KB of app (558604 to 581860 bytes for slot A).
+
+69. **Exclusive switch groups.** Done.
+   - A switch has an exclusive group (`Switch.group`, 1..8; 0 none), a toggle's or a
+     momentary's. Turned on (pressed, or a program setting it through the bridge), it
+     turns the others in its group off, on every page: their off messages go, their
+     LEDs follow (a member on a page that isn't showing turns off there). A momentary
+     its group turned off sends nothing more when let go. Gear reporting a member on
+     doesn't turn the others off.
+   - Controls > a switch > Group (none, 1..8). The document's `exclusive` on a switch
+     (SCHEMA-V1.md §5); `split` and `merge` carry it as the record's `group`. A switch
+     the program runs can't be in one: `split` says which (UNIFIED-CONFIG.md,
+     "Exclusive groups"; lowering a group into steps is left for later).
+   - The editor: "Exclusive group" in a switch's panel.
+   - The config's layout changes again (a pedal with an older config starts on the
+     factory rig).

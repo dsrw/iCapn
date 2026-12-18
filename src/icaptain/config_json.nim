@@ -211,6 +211,7 @@ proc switch_to_j(s: Switch): JVal =
     if s.lit_level != FULL_LEVEL: result["lit_level"] = jint(s.lit_level)
     if s.unlit_color != 0: result["unlit_color"] = jint(s.unlit_color)
     if s.unlit_level >= 0: result["unlit_level"] = jint(s.unlit_level)
+    if s.group > 0 and s.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}: result["group"] = jint(s.group)
 
 proc parse_send_mode(s: string): SendMode =
   result = SEND_MOMENTARY
@@ -260,6 +261,8 @@ proc switch_from_j(v: JVal, idx: int): Switch =
     result.lit_level = v.get_int("lit_level", FULL_LEVEL).clamp(0, 100)
     result.unlit_color = v.get_int("unlit_color", 0).clamp(0, PALETTE_MAX_INDEX)
     result.unlit_level = v.get_int("unlit_level", -1).clamp(-1, 100)
+    if result.send_mode in {SEND_TOGGLE, SEND_MOMENTARY}:
+      result.group = v.get_int("group", 0).clamp(0, MAX_SWITCH_GROUPS)
 
 proc encoder_to_j(e: Encoder): JVal =
   result = jobj()

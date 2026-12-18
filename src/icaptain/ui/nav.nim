@@ -241,6 +241,9 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
     let n = ord(high(EncoderUse)) + 1
     cfg.system.encoder_use = EncoderUse((ord(cfg.system.encoder_use) + dir + n) mod n)
   of AC_SW_MODE: cycle_send(cfg.on_page_var(self.page, self.edit_index).send_mode, dir, cfg.paged_rig)
+  of AC_SW_GROUP:
+    template s: untyped = cfg.on_page_var(self.page, self.edit_index)
+    s.group = (s.group + (if dir < 0: -1 else: 1) + MAX_SWITCH_GROUPS + 1) mod (MAX_SWITCH_GROUPS + 1)
   of AC_SW_TO_PAGE:
     let n = cfg.page_count
     template s: untyped = cfg.on_page_var(self.page, self.edit_index)
@@ -451,7 +454,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
      AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK,
      AC_CU_TYPE, AC_CU_CHANNEL, AC_CU_NUM, AC_CU_VAL, AC_SW_LIT, AC_SW_UNLIT,
      AC_MIDI_RADIO_ID, AC_DISP_BRIGHT, AC_RIG_UNLIT, AC_RIG_ENC_USE,
-     AC_RIG_LOG, AC_RIG_STATUS, AC_SW_TO_PAGE:
+     AC_RIG_LOG, AC_RIG_STATUS, AC_SW_TO_PAGE, AC_SW_GROUP:
     self.editing = true  # enter value-edit
     if it.act == AC_SW_MODE: self.mode_before = cfg.on_page_var(self.page, self.edit_index).send_mode
   else: discard ## AC_SYS_ABOUT / note rows / non-actionable items

@@ -562,6 +562,10 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   standard, so a rig of those has no program; pages the pedal's menus add,
   rename, move or delete come back with the rig. The pedal has at most 8
   pages: a rig with more can't go (the ⚠ says so).
+- **Exclusive group** (a switch's panel, under its label): none or 1..8. A
+  switch turned on turns the others in its group off (UNIFIED-CONFIG.md,
+  "Exclusive groups"); only a switch the pedal runs itself can be in one, so
+  one with steps the pedal can't run is a problem (the ⚠).
 - **A rig it can't run** (a problem the ⚠ lists, or too big for the pedal's
   flash: `check.nim`, the same on either engine) isn't sent: the pedal keeps
   running the last one that could ("Runs the last version that could" under

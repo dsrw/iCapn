@@ -25,6 +25,7 @@ import ../config_json
 from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src,
                             MAX_PAGES
 from ../models/palette import FULL_LEVEL, DEFAULT_UNLIT_LEVEL
+from ../models/controls import MAX_SWITCH_GROUPS
 
 const DEFAULT_STATUS = "changes"
   ## `display.status` left out (`default_system`'s: FIRMWARE-CHANGES, e5f8eb7)
@@ -435,12 +436,10 @@ proc page_switch_record(doc, ct, base: JsonNode): JsonNode =
   else: return nil
   pedal_fields(ct, result)
 
-proc switch_record(doc, ct, base: JsonNode): JsonNode =
-  ## The pedal's record for a switch it can run itself, or nil. On a page of
-  ## its own (a rig with pages), the record it has there.
+proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
   let paged = ct{"page"} != nil and ct["page"].kind == JString and ct["page"].get_str in page_ids(doc)
   if (ct{"page"} != nil and not paged) or
-     not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states", "page"]) or
+     not ct.only_keys(["kind", "index", "label", "on", "light", "pedal", "states", "page", "exclusive"]) or
      not ct.plain_label: return nil
   if not ct.has_states and ct{"on"}{"press"}{0}{"gear"}.get_str == PEDAL_ID and
      ct{"on"}{"press"}{0}{"part"}.get_str == PEDAL_PAGE:
@@ -473,11 +472,24 @@ proc switch_record(doc, ct, base: JsonNode): JsonNode =
   if not ok: return nil
   return switch_record_for(doc, ct, base, g, p, momentary, colours)
 
+proc switch_record(doc, ct, base: JsonNode): JsonNode =
+  ## The pedal's record for a switch it can run itself, or nil. On a page of
+  ## its own (a rig with pages), the record it has there. In an exclusive
+  ## group (`exclusive`, 1..MAX_SWITCH_GROUPS), only a switch turning gear on
+  ## and off (a toggle or a momentary).
+  result = switch_record_of(doc, ct, base)
+  let ex = ct{"exclusive"}
+  if result == nil or ex == nil: return
+  if ex.kind != JInt or ex.get_int notin 1 .. MAX_SWITCH_GROUPS or
+     result{"send_mode"}.get_str notin ["toggle", "momentary"]: return nil
+  result["group"] = ex
+
 proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, colours: JsonNode): JsonNode =
   ## The record of a switch turning `g`'s `p` on and off (`colours`: its
   ## light's, nil for none), or nil when the pedal can't run it by itself.
   if not switch_on_off(doc, g, p) or refs_outside(doc, ct)[part_key(g, p)] > 0: return nil
   result = from_base(base)
+  result.drop "group"                              # (the document's, if any: `switch_record`)
   if ct{"label"} != nil: result["label"] = ct["label"]
   let gd = doc["gear"][g]
   let oo = gd.find_in(TOGGLES, p)
@@ -812,7 +824,11 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
         for k in CALIBRATION:
           if base{k} != nil: ctl[list][index - 1][k] = base[k]
         result.advanced.add describe(ct)
-        for c in cts: adv.add c
+        for c in cts:
+          if c{"exclusive"} != nil:
+            fail(describe(c) & ": a switch in an exclusive group is the pedal's own (turning gear on and off); " &
+                 "this one can't be")
+          adv.add c
       if std == nil and kind == "expression" and cts.len == 1 and
          (ct{"on"} == nil or ct["on"].len == 0) and ct.only_keys(["kind", "index", "pedal"]):
         # nothing to do: it sends nothing
@@ -1204,7 +1220,7 @@ proc merge*(controls_json: string, source: JsonNode,
       let mode = rec{"send_mode"}.get_str("toggle")
       const KNOWN = ["name", "label", "send_mode", "channel", "cc", "cc_enabled", "on_value", "off_value",
                      "on_messages", "off_messages", "feedback_mode", "color", "lit_level", "unlit_color",
-                     "unlit_level", "paged", "page"]
+                     "unlit_level", "paged", "page", "group"]
       if paged and mode == "disabled":
         continue                        # nothing on this page: no control there
       if mode in ["next_page", "prev_page", "go_page"] and ids.len >= 2:
@@ -1225,6 +1241,7 @@ proc merge*(controls_json: string, source: JsonNode,
         let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""), used)
         if g notin source_gear and g notin made: made.add g
         c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
+        if rec{"group"}.get_int(0) > 0: c["exclusive"] = rec["group"]
         keep_pedal(rec, c, KNOWN)
       elif mode == "pad":
         # a pad (PADS.md): pressing it, its light the host's colour for it

@@ -180,12 +180,12 @@ suite "pages on the pedal: core0":
     app.hal.sw_down[2] = false; discard app.tick()
     check app.rules.rt.page == 0 and app.engine.page == 0
 
-suite "pages on the pedal: the menus":
-  proc pick(ui: var Ui, cfg: var Config, act: ItemAct) =
-    ui.sel = ui.item_row(cfg, act)
-    check ui.sel >= 0
-    ui.click(cfg)
+proc pick(ui: var Ui, cfg: var Config, act: ItemAct) =
+  ui.sel = ui.item_row(cfg, act)
+  check ui.sel >= 0
+  ui.click(cfg)
 
+suite "pages on the pedal: the menus":
   test "Pages: add, name, move, delete; each edit reads back into the editor the same":
     var cfg = factory_rig()
     var ui = Ui.init()
@@ -255,3 +255,91 @@ suite "pages on the pedal: the menus":
       ui.rotate(cfg, 1)
       check cfg.switches[0].send_mode notin PAGE_MODES
     ui.click(cfg)
+
+# ---- exclusive groups (UNIFIED-CONFIG.md, "Exclusive groups") ----------------------------
+
+const GROUPED_RIG = """{"icapn": 1, "name": "Amps",
+  "gear": {"a": {"name": "A", "channel": 1, "toggles": [{"id": "on", "cc": 30}]},
+           "b": {"name": "B", "channel": 1, "toggles": [{"id": "on", "cc": 31}]},
+           "c": {"name": "C", "channel": 1, "toggles": [{"id": "on", "cc": 32}]},
+           "d": {"name": "D", "channel": 1, "toggles": [{"id": "on", "cc": 33}]}},
+  "controls": [
+    {"kind": "switch", "index": 1, "exclusive": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}]},
+     "light": {"when": {"on": "a", "part": "on"}, "colour": 2}},
+    {"kind": "switch", "index": 2, "exclusive": 1, "on": {"press": [{"op": "toggle", "gear": "b", "part": "on"}]},
+     "light": {"when": {"on": "b", "part": "on"}, "colour": 3}},
+    {"kind": "switch", "index": 3, "exclusive": 1,
+     "on": {"press": [{"op": "turn", "gear": "c", "part": "on", "on": true}],
+            "release": [{"op": "turn", "gear": "c", "part": "on", "on": false}]},
+     "light": {"when": {"on": "c", "part": "on"}, "colour": 4}},
+    {"kind": "switch", "index": 4, "exclusive": 2, "on": {"press": [{"op": "toggle", "gear": "d", "part": "on"}]},
+     "light": {"when": {"on": "d", "part": "on"}, "colour": 5}}]}"""
+
+suite "exclusive groups":
+  test "the document's `exclusive` is the records' group, and back":
+    let sp = paged_split(GROUPED_RIG)
+    check sp.advanced.len == 0
+    let c = paged_config(GROUPED_RIG)
+    check c.switches[0].group == 1 and c.switches[1].group == 1 and c.switches[2].group == 1 and
+          c.switches[2].send_mode == SEND_MOMENTARY and c.switches[3].group == 2 and c.switches[4].group == 0
+    var ex: seq[int]
+    for ct in std_json.items(c.merged["controls"]):
+      ex.add std_json.get_int(std_json.`{}`(ct, "exclusive"))
+    check ex[0 .. 4] == @[1, 1, 1, 2, 0]
+    check splits_back(c)
+
+  test "a switch the program runs can't be in one":
+    var d = std_json.parse_json(GROUPED_RIG)
+    std_json.add(d["controls"][0]["on"]["press"], std_json.`%*`({"op": "toggle", "gear": "d", "part": "on"}))
+    expect DocumentError: discard document.split(d, std_json.parse_json(controls_to_json(default_config())))
+
+  test "turned on, the others in its group turn off: their off messages, their lights":
+    var e = Engine.init(paged_config(GROUPED_RIG), STD10)
+    e.switch_edge(0, true); e.switch_edge(0, false)
+    e.switch_edge(3, true); e.switch_edge(3, false)            # group 2: its own
+    e.pending.set_len 0
+    e.switch_edge(1, true); e.switch_edge(1, false)
+    check e.pending.map_it(it.msg) == @[cc(1, 30, 0), cc(1, 31, 127)]
+    check not e.sw[0].is_on and e.sw[0].led == LED_UNLIT and e.sw[1].is_on and e.sw[3].is_on
+    e.pending.set_len 0
+    e.switch_edge(1, true); e.switch_edge(1, false)            # turned off: nothing else
+    check e.pending.map_it(it.msg) == @[cc(1, 31, 0)]
+    e.switch_edge(0, true); e.switch_edge(0, false)
+    e.pending.set_len 0
+    e.switch_edge(2, true)                                     # a momentary in it, held
+    check e.pending.map_it(it.msg) == @[cc(1, 30, 0), cc(1, 32, 127)]
+    e.switch_edge(1, true); e.switch_edge(1, false)            # another turned on meanwhile
+    e.pending.set_len 0
+    e.switch_edge(2, false)                                    # let go: already off
+    check e.pending.len == 0
+    e.set_switch(0, true)                                      # the bridge (a program) too
+    check not e.sw[1].is_on and e.sw[0].is_on
+
+  test "on every page: a member on a page that isn't showing turns off too":
+    var c = paged_config()
+    c.switches[1].group = 3                                    # REV (every page)
+    c.pages[1].switches[0].group = 3                           # DLY (Effects)
+    var e = Engine.init(c, STD10)
+    discard e.go_page(1)
+    e.switch_edge(0, true); e.switch_edge(0, false)            # Delay on
+    discard e.go_page(0)
+    e.pending.set_len 0
+    e.switch_edge(1, true); e.switch_edge(1, false)            # Reverb on: Delay off
+    check e.pending.map_it(it.msg) == @[cc(1, 21, 0), cc(2, 22, 127)]
+    discard e.go_page(1)
+    check not e.sw[0].is_on
+
+  test "Group in a switch's menu: none, 1..8; read back the same":
+    var cfg = paged_config(GROUPED_RIG)
+    var ui = Ui.init()
+    ui.open_switch_editor(4)
+    ui.pick(cfg, AC_SW_MODE)
+    while cfg.switches[4].send_mode != SEND_TOGGLE: ui.rotate(cfg, 1)
+    ui.click(cfg)
+    ui.pick(cfg, AC_SW_GROUP)
+    ui.rotate(cfg, 1); ui.rotate(cfg, 1); ui.click(cfg)
+    check cfg.switches[4].group == 2
+    ui.pick(cfg, AC_SW_GROUP)
+    ui.rotate(cfg, -1); ui.rotate(cfg, -1); ui.rotate(cfg, -1); ui.click(cfg)
+    check cfg.switches[4].group == MAX_SWITCH_GROUPS
+    check splits_back(cfg)

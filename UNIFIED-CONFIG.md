@@ -324,6 +324,23 @@ the page's name.
   page starts with a copy). Deleting down to one page leaves a rig with no
   pages.
 
+## Exclusive groups
+
+A switch can be in an exclusive group (`Switch.group`, 1..8; 0: none): turned
+on (a press, or a program setting it through the bridge), it turns the others
+in its group off, each sending its off messages and its LED following, on
+every page (a member on a page that isn't showing turns off there). Only
+toggles and momentaries are in groups; a momentary turned off by its group
+sends nothing more when it's let go. Gear reporting a member on (feedback)
+doesn't turn the others off: the gear says what it is.
+
+In the document a switch says `"exclusive": n`. Only a switch the pedal runs
+itself can be in one (§5 of SCHEMA-V1.md's standard table); `split` refuses an
+advanced switch with `exclusive`, and the editor's ⚠ says why. Lowering a
+group into a program's steps for advanced switches is left for later: an
+advanced switch has no single "on" to turn off. On the pedal: Controls > a
+switch > Group (none, 1..8).
+
 ## Work, roughly in order
 
 Steps 1–5 are built (`v2/rules-runtime`); 6 is partly built. What's done:
@@ -363,9 +380,9 @@ standard modes exist.
 
 ## Settled
 
-1. **Exclusive groups with an advanced member:** the whole group becomes
-   advanced. A standard group that includes an advanced switch through the
-   bridge can come later if it's missed.
+1. **Exclusive groups with an advanced member:** not allowed (`split` says
+   which switch); a group is the pedal's own switches ("Exclusive groups"
+   above). Lowering one into the program can come later if it's missed.
 2. **The bridge's `value` for a toggle** is the CC value it last sent (e.g.
    127 / 0), so "send what switch 1 sends" is easy.
 3. **A config upload applies at once,** not at the next boot. `SYSEX.md`

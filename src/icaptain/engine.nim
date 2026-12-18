@@ -221,13 +221,15 @@ proc shade_of*(self: Engine, i: int): Shade =
 
 # --- outgoing: switches (SPEC §4a) -----------------------------------------
 
-proc send_switch(self: var Engine, i: int, on: bool) =
-  let s = self.rec(i)
+proc send_record(self: var Engine, s: Switch, on: bool) =
   let ch = self.channel_of(s.channel)
   if s.cc_enabled:
     self.emit(cc(ch, s.cc, if on: s.on_value else: s.off_value))
   for m in (if on: s.on_messages else: s.off_messages):  # optional extra message(s)
     self.emit(m)
+
+proc send_switch(self: var Engine, i: int, on: bool) =
+  self.send_record(self.rec(i), on)
 
 proc apply_feedback_local(self: var Engine, i: int) =
   ## LED from feedback mode after a local state change (SPEC §4a).
@@ -240,6 +242,30 @@ proc apply_feedback_local(self: var Engine, i: int) =
   of FB_MIDI:
     # As it was turned, at once; what the gear sends back corrects it (on_midi_in).
     self.set_led(i, if self.sw[i].is_on: LED_LIT else: LED_UNLIT)
+
+proc others_off(self: var Engine, i: int) =
+  ## Switch i just turned on: the others in its exclusive group (on any page)
+  ## that are on turn off, sending their off messages, their LEDs following.
+  let g = self.rec(i).group
+  if g <= 0: return
+  let paged = self.config.paged_rig
+  for p in 0 ..< self.config.page_count:
+    for j in 0 ..< min(self.sw.len, self.config.switches.len):
+      let top = self.config.switches[j]
+      if top.advanced or (p > 0 and not (paged and top.paged)): continue
+      let shown = not (paged and top.paged) or p == self.page
+      if j == i and shown: continue
+      let s = self.config.on_page(p, j)
+      if s.group != g or s.send_mode notin {SEND_TOGGLE, SEND_MOMENTARY}: continue
+      if shown:
+        if not self.sw[j].is_on: continue
+        self.sw[j].is_on = false
+        self.send_record(s, false)
+        self.apply_feedback_local(j)
+      elif p < self.parked.len and j < self.parked[p].len and self.parked[p][j].is_on:
+        self.parked[p][j].is_on = false
+        self.send_record(s, false)
+        if s.feedback_mode == FB_AUTO: self.parked[p][j].led = LED_UNLIT
 
 proc go_page*(self: var Engine, k: int): bool =
   ## The pedal goes to page k: each paged switch shows its state there (its
@@ -311,10 +337,13 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
   of SEND_TOGGLE:
     if pressed:
       self.sw[i].is_on = not self.sw[i].is_on
+      if self.sw[i].is_on: self.others_off(i)
       self.send_switch(i, self.sw[i].is_on)
       self.apply_feedback_local(i)
   of SEND_MOMENTARY:
+    if not pressed and not self.sw[i].is_on and s.group > 0: return   # (its group turned it off meanwhile)
     self.sw[i].is_on = pressed
+    if pressed: self.others_off(i)
     self.send_switch(i, pressed)
     self.apply_feedback_local(i)
 
@@ -336,6 +365,7 @@ proc set_switch*(self: var Engine, i: int, on: bool) =
   if s.advanced or s.send_mode notin {SEND_TOGGLE, SEND_MOMENTARY}: return
   if self.sw[i].is_on == on: return
   self.sw[i].is_on = on
+  if on: self.others_off(i)
   self.send_switch(i, on)
   self.apply_feedback_local(i)
 
