@@ -86,7 +86,42 @@ Agreed, all without rules:
 - Maybe tap tempo as a built-in mode.
 - Pages and bank up/down, after the pages discussion below.
 
-## Pages and preset switching (discuss first)
+## Setlists (discuss first)
 
-Pages of switch assignments, or at least switching between whole presets on
-the fly. Needs a design discussion before any work.
+Pages are built (FIRMWARE-CHANGES 68), and whole rigs switch from Load rig (18
+saved, plus the demos). Still to decide: setlists, songs in order with Next / Previous
+song switches and the song's name on the screen. Options discussed 2026-12-18:
+songs as a Pedal list (what works today, without the screen), as pages (up to 8), or
+as rigs (needs a Load rig step). Market survey item 4.
+
+## Clock, tap tempo and a tempo blink
+
+From the market survey (`MARKET-SURVEY-2026-12-18.md`, item 3): nearly every
+mid- and high-end controller has these, and users ask for a clear blink.
+
+- **Tap tempo:** a step (and a standard switch mode) that sets the rig's tempo
+  from the time between presses, averaged over the last few taps, and sends it on:
+  a CC or a message gear takes as a tap.
+- **MIDI clock:** the pedal sends clock (24 per beat) at the rig's tempo, per
+  port, and can follow clock it hears instead (priority settled: one master).
+  Start / Stop with it.
+- **The blink:** a switch (the tap switch, or any) flashes its colour in time,
+  as the RGB LEDs can do far better than other pedals' small screen dot.
+- **Tempo-synced timers:** a timer's length in beats as well as ms, so steps,
+  LFO-like sweeps and the looper can follow the tempo.
+- Where the tempo lives: a Pedal number (a knob, BPM), so the editor, steps and
+  conditions see it like any other.
+
+## Expression pedals: calibration, curves and sweeps
+
+From the market survey (item 5): calibration is a real pain point (pedals that
+won't reach 0 or 127), curves and sweeps are asked for now and then.
+
+- **Calibration:** heel and toe learnt on the pedal (Setup: rock it end to end),
+  kept with the pedal, not the rig. Check what `Expression` calibration does today
+  first: it may only need a friendlier way in.
+- **Curves:** linear, log, exponential, reversed, per expression pedal (and per
+  knob it drives), applied before the knob's range.
+- **Sweeps:** a step that moves a knob from where it is to a value over a time
+  (and back), so a switch can ramp a wah or a volume without a pedal; built on
+  timers. With the tempo above: a sweep in beats.
