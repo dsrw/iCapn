@@ -12,6 +12,8 @@ from ../src/icaptain/config_json import load_config_blob, controls_to_json, syst
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/models/controls import SEND_PAD
+from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
+from ../tools/demo_rigs import DEMOS, demo_doc
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
 from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
 
@@ -33,6 +35,19 @@ template uploads(d: JsonNode) =
   if up.error != "": echo "  ", up.error
 
 proc sw(i: int): Slot = Slot(kind: "switch", index: i)
+
+suite "the firmware's demo rigs":
+  test "each is what the editor would send now (else: nim c -r tools/demo_rigs.nim)":
+    check DEMOS.len == DEMO_RIGS.len and DEMO_NAMES.len == DEMO_RIGS.len
+    for k, name in DEMOS:
+      let up = pedal_upload(demo_doc(name))
+      var prog = new_string(up.program.len)
+      for j, b in up.program: prog[j] = char(b)
+      check up.error == ""
+      check DEMO_RIGS[k].name == DEMO_NAMES[k] and DEMO_RIGS[k].name == demo_doc(name)["name"].get_str
+      check DEMO_RIGS[k].config == up.config     # stale: run tools/demo_rigs.nim
+      check DEMO_RIGS[k].program == prog
+      check demo_doc(name){"editor"} == nil      # a rig of its own when loaded
 
 suite "examples":
   test "every example uploads, and has no problems":

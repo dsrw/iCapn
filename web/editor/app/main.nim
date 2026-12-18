@@ -253,6 +253,7 @@ type
     many: bool
     no_memory: bool   ## gear that sends: not the Pedal
     use: PartUse      ## which of its parts: any, those a step sets, or its own
+    part: string      ## the part it has now ("": any of the gear's): a switch acting on it is "now"
     done: proc (t, id: string)
     part_done: proc (gid, pid: string)
       ## gear's part at once, picked on the pedal drawing (nil: the picker
@@ -1327,13 +1328,13 @@ proc control_member(t, id: string): string =
 
 proc start_pick(key, prompt: string, want: Want, current: seq[(string, string)], many: bool,
                 done: proc (t, id: string), no_memory = false, use = PU_READ,
-                part_done: proc (gid, pid: string) = nil) =
+                part_done: proc (gid, pid: string) = nil, part = "") =
   if picking != nil and picking.key == key:
     picking = nil
     return
   group_edit = ""
   picking = Pick(key: key, prompt: prompt, want: want, current: current, many: many, done: done,
-                 no_memory: no_memory, use: use, part_done: part_done)
+                 no_memory: no_memory, use: use, part_done: part_done, part: part)
 
 proc click_item(t, id: string) =
   if picking != nil:
@@ -1382,7 +1383,9 @@ proc item_class(t, id: string, rel: seq[(string, string)]): string =
     if is_control(t):
       let (g, p) = control_pick(t, id)
       if g == "": return "dimmed"
-      return if ("gear", g) in picking.current and g != PEDAL_ID: "target current" else: "target"
+      # "now": what it acts on is what the picker has (that gear, and that part when it has one)
+      let now = ("gear", g) in picking.current and g != PEDAL_ID and (picking.part == "" or p == picking.part)
+      return if now: "target current" else: "target"
     if not pick_ok(t, id): return "dimmed"
     return if (t, id) in picking.current: "target current" else: "target"
   if group_edit != "":
@@ -2781,7 +2784,7 @@ proc action_pairs(g: JsonNode, prefix = ""): seq[(string, string)] =
 
 proc target_button(key, prompt: string, w: Want, t, id: string, done: proc (t, id: string),
                    no_memory = false, use = PU_READ, part_done: proc (gid, pid: string) = nil,
-                   shown = ""): VNode =
+                   shown = "", part = ""): VNode =
   ## Click, then pick gear (the Pedal too, unless `no_memory`: on the pedal
   ## drawing) or a group on the left. `part_done`: a part at once, picked on
   ## the drawing (a switch's states, or the one part a switch acts on).
@@ -2806,7 +2809,7 @@ proc target_button(key, prompt: string, w: Want, t, id: string, done: proc (t, i
         of W_PAD: "gear with pads"
         else: "a group"
       start_pick(key, prompt & ": pick " & words & ".", w, (if id == "": @[] else: @[(t, id)]), false,
-                 done, no_memory, use, part_done)
+                 done, no_memory, use, part_done, part)
 
 proc part_choice_shown(g: JsonNode, kind: string, use: PartUse): bool =
   ## Which of its parts, beside the gear: the Pedal's, gear's knobs and
@@ -2827,7 +2830,7 @@ proc part_picker(key, prompt: string, w: Want, gid, pid: string, gear_done: proc
       gear_done(gid)
       part_done(pid)
   build_html(span(class = "parts")):
-    target_button(key, prompt, w, "gear", gid, proc (t, id: string) = gear_done(id), no_memory, use, both)
+    target_button(key, prompt, w, "gear", gid, proc (t, id: string) = gear_done(id), no_memory, use, both, part = pid)
     if part_choice_shown(g, kind, use):
       let here = g.find_in(kind, pid)
       let none = if here == nil or not here.part_ok(use): @[("", "Pick one…")] else: @[]
@@ -3159,7 +3162,7 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
       target_button(key & ":cond", prompt, W_STATE, "gear", gid, proc (t, id: string) =
         upd(proc (d, x: JsonNode): JsonNode = d.set_cond_target(x, id)),
         part_done = proc (g, p: string) =
-          upd(proc (d, x: JsonNode): JsonNode = d.set_cond_part(d.set_cond_target(x, g), p)))
+          upd(proc (d, x: JsonNode): JsonNode = d.set_cond_part(d.set_cond_target(x, g), p)), part = pid)
       let parts = doc.cond_parts(gid)
       if g != nil and (parts.len >= 2 or g.is_memory or g.find_part(pid) == nil):
         choice(pid, (if g.find_part(pid) == nil: @[("", "Pick one…")] else: @[]) & parts, prompt & ": which",
@@ -3497,6 +3500,20 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
     if kind == "if":
       if_branches(at, k, a, owner, switch_own)
 
+proc first_step_kind(root: string): string =
+  ## A new step's kind: in a switch's state, Turn off in its first state (typically
+  ## its off one) and Turn on in the others (each state's steps set what it is);
+  ## Toggle elsewhere (a switch acting on gear flips it, press by press).
+  let pre = "do:" & PEDAL_ID & "/"
+  if root.starts_with(pre):
+    let rest = root[pre.len .. ^1]
+    let k = rest.find('/')
+    let c = if k > 0: doc.states_control(rest[0 ..< k]) else: nil
+    if c != nil:
+      for n, x in c["states"].get_elems:
+        if x{"id"}.get_str == rest[k + 1 .. ^1]: return if n == 0: "off" else: "on"
+  "toggle"
+
 proc steps_editor(at: StepList, owner: string): VNode =
   let c = if at.root != "": nil else: doc.control(at.s, cur_page())
   let root = if at.root != "": doc.read_doc_steps(at.root) else: c.read_steps(at.evn)
@@ -3510,7 +3527,7 @@ proc steps_editor(at: StepList, owner: string): VNode =
     tdiv:
       button_to("+ Add a step", proc () =
         edit_steps(at, proc (d, xs: JsonNode) =
-          xs.add new_step("toggle")), if at.path.len > 0: "btn small" else: "btn")
+          xs.add new_step(first_step_kind(at.root))), if at.path.len > 0: "btn small" else: "btn")
 
 proc percent_in(value: int, aria: string, commit_to: proc (v: int), lo = 1): VNode =
   build_html(span(class = "pct")):
@@ -3907,7 +3924,7 @@ proc part_steps_block(root, title: string): VNode =
 
 proc part_steps_add(root, words: string): VNode =
   ## "+ When chosen": the part's first step.
-  button_to(words, proc () = edit(proc (d: JsonNode) = d.doc_steps(root).add new_step("toggle")), "btn small")
+  button_to(words, proc () = edit(proc (d: JsonNode) = d.doc_steps(root).add new_step(first_step_kind(root))), "btn small")
 
 proc has_part_steps(root: string): bool = doc.read_doc_steps(root).get_elems.len > 0
 

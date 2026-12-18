@@ -263,7 +263,13 @@ ordinary steps, which can then be seen and edited like any others.
     itself: they're the switch record's messages, and the pedal's menus'
     come back as them, a step per run on one channel.
 
-  Turn on and off, Pick an option, Next / Previous and Set all take gear (the
+  The step list starts Turn on, Turn off, Toggle (2026-12-18: "Turn on and off" became
+  Toggle, third). A new step is a Toggle where a switch acts on gear (each press flips
+  it), and in a switch's states Turn off in its first state (usually its off one) and
+  Turn on in the others: a state's steps say what it is, so it can't drift from what
+  other switches or groups did.
+
+  Turn on, Turn off, Toggle, Pick an option, Next / Previous and Set all take gear (the
   Pedal too), picked on the left, then which of its parts when it has two
   or more of the kind (knobs and actions, and the Pedal's: always). A step
   is offered only the parts it can set: not the Pedal's battery or power.
@@ -311,7 +317,7 @@ ordinary steps, which can then be seen and edited like any others.
     is its list, picked by itself: Pick (a state by name), Next, Previous,
     "Something is…", a light by its list;
   - a switch acting on exactly one part of gear that fits picks that part
-    (switch 6 "Turn on and off Big Muff": Big Muff's on and off);
+    (switch 6 "Toggle Big Muff": Big Muff's on and off);
   - around the switches, the Pedal, then which of its parts as for any gear;
   - the page tabs still change the page, to reach a page's switches.
   A two-state switch (one state lit, one not) is something to turn on and

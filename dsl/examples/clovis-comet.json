@@ -1,0 +1,705 @@
+{
+  "icapn": 1,
+  "name": "Clovis Comet",
+  "gear": {
+    "gear": {
+      "name": "TH-U Guitar",
+      "channel": 1,
+      "toggles": [
+        {
+          "id": "on",
+          "cc": 1,
+          "name": "Reverb"
+        },
+        {
+          "id": "toggle_2",
+          "name": "Tremolo",
+          "cc": 2
+        },
+        {
+          "id": "toggle_3",
+          "name": "TS",
+          "cc": 3,
+          "start": true
+        },
+        {
+          "id": "toggle_4",
+          "name": "Muff",
+          "cc": 4,
+          "do_on": [
+            {
+              "op": "turn",
+              "gear": "gear",
+              "part": "toggle_3",
+              "on": false
+            }
+          ],
+          "do_off": [
+            {
+              "op": "turn",
+              "gear": "gear",
+              "part": "toggle_3",
+              "on": true
+            }
+          ],
+          "start": true
+        },
+        {
+          "id": "toggle_5",
+          "name": "Power",
+          "cc": 5,
+          "do_off": [
+            {
+              "op": "turn",
+              "gear": "gear_2",
+              "part": "toggle_3",
+              "on": true
+            }
+          ],
+          "start": true
+        }
+      ],
+      "knobs": [
+        {
+          "id": "knob_1",
+          "name": "TS Level",
+          "cc": 10
+        },
+        {
+          "id": "knob_2",
+          "name": "TS Gain",
+          "cc": 11
+        },
+        {
+          "id": "knob_3",
+          "name": "TS Tone",
+          "cc": 12
+        },
+        {
+          "id": "knob_4",
+          "name": "Muff Level",
+          "cc": 13
+        },
+        {
+          "id": "knob_5",
+          "name": "Muff Gain",
+          "cc": 14
+        },
+        {
+          "id": "knob_6",
+          "name": "Muff Tone",
+          "cc": 15
+        }
+      ]
+    },
+    "gear_2": {
+      "name": "TH-U Bass",
+      "channel": 1,
+      "toggles": [
+        {
+          "id": "on",
+          "cc": 20,
+          "name": "TS",
+          "start": true
+        },
+        {
+          "id": "toggle_2",
+          "name": "Muff",
+          "cc": 21,
+          "do_on": [
+            {
+              "op": "turn",
+              "gear": "gear_2",
+              "part": "on",
+              "on": false
+            }
+          ],
+          "do_off": [
+            {
+              "op": "turn",
+              "gear": "gear_2",
+              "part": "on",
+              "on": true
+            }
+          ]
+        },
+        {
+          "id": "toggle_3",
+          "name": "Power",
+          "cc": 22,
+          "do_off": [
+            {
+              "op": "turn",
+              "gear": "gear",
+              "part": "toggle_5",
+              "on": true
+            }
+          ],
+          "start": true
+        }
+      ],
+      "knobs": [
+        {
+          "id": "level",
+          "name": "TS Level",
+          "cc": 30
+        },
+        {
+          "id": "knob_2",
+          "name": "TS Gain",
+          "cc": 31
+        },
+        {
+          "id": "knob_3",
+          "name": "TS Tone",
+          "cc": 32
+        },
+        {
+          "id": "knob_4",
+          "name": "Muff Level",
+          "cc": 33
+        },
+        {
+          "id": "knob_5",
+          "name": "Muff Gain",
+          "cc": 34
+        },
+        {
+          "id": "knob_6",
+          "name": "Muff Tone",
+          "cc": 35
+        }
+      ]
+    },
+    "gear_3": {
+      "name": "Space Echo",
+      "channel": 1,
+      "toggles": [
+        {
+          "id": "on",
+          "cc": 40
+        }
+      ]
+    },
+    "gear_4": {
+      "name": "Bass Boost",
+      "channel": 1,
+      "toggles": [
+        {
+          "id": "on",
+          "cc": 50
+        }
+      ]
+    }
+  },
+  "groups": {},
+  "controls": [
+    {
+      "kind": "switch",
+      "index": 1,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear",
+            "part": "on"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "gear",
+          "part": "on"
+        },
+        "colour": 8
+      },
+      "label": "VERB",
+      "edit_knobs": []
+    },
+    {
+      "kind": "switch",
+      "index": 2,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear",
+            "part": "toggle_2"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "gear",
+          "part": "toggle_2"
+        },
+        "colour": 3
+      },
+      "label": "TREM",
+      "edit_knobs": []
+    },
+    {
+      "kind": "switch",
+      "index": 3,
+      "light": {
+        "when": {
+          "on": "gear_3",
+          "part": "on"
+        },
+        "colour": 5
+      },
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear_3",
+            "part": "on"
+          }
+        ]
+      },
+      "label": "ECHO"
+    },
+    {
+      "kind": "switch",
+      "index": 5,
+      "states": [
+        {
+          "id": "off",
+          "name": "Clear"
+        },
+        {
+          "id": "on",
+          "name": "Orange",
+          "colour": 2
+        },
+        {
+          "id": "state_3",
+          "name": "Blue",
+          "colour": 6
+        }
+      ],
+      "on": {
+        "press": [
+          {
+            "op": "next",
+            "gear": "pedal",
+            "part": "sw5"
+          }
+        ]
+      },
+      "label": "SEL"
+    },
+    {
+      "kind": "switch",
+      "index": 10,
+      "on": {
+        "press": [
+          {
+            "op": "next",
+            "gear": "pedal",
+            "part": "sw10"
+          }
+        ]
+      },
+      "label": "NUT",
+      "states": [
+        {
+          "id": "off",
+          "name": "Off",
+          "colour": 8,
+          "dim": true,
+          "do": [
+            {
+              "op": "if",
+              "cond": {
+                "eq": [
+                  {
+                    "option": "pedal",
+                    "part": "sw5"
+                  },
+                  "off"
+                ]
+              },
+              "then": [
+                {
+                  "op": "turn",
+                  "gear": "gear_3",
+                  "part": "on",
+                  "on": false
+                }
+              ],
+              "else": [
+                {
+                  "op": "if",
+                  "cond": {
+                    "eq": [
+                      {
+                        "option": "pedal",
+                        "part": "sw5"
+                      },
+                      "on"
+                    ]
+                  },
+                  "then": [
+                    {
+                      "op": "turn",
+                      "gear": "gear",
+                      "part": "toggle_4",
+                      "on": false
+                    },
+                    {
+                      "op": "turn",
+                      "gear": "gear_2",
+                      "part": "toggle_2",
+                      "on": false
+                    }
+                  ],
+                  "else": [
+                    {
+                      "op": "if",
+                      "cond": {
+                        "eq": [
+                          {
+                            "option": "pedal",
+                            "part": "sw5"
+                          },
+                          "state_3"
+                        ]
+                      },
+                      "then": [
+                        {
+                          "op": "turn",
+                          "gear": "gear_3",
+                          "part": "on",
+                          "on": false
+                        },
+                        {
+                          "op": "turn",
+                          "gear": "gear",
+                          "part": "toggle_4",
+                          "on": false
+                        },
+                        {
+                          "op": "turn",
+                          "gear": "gear_2",
+                          "part": "toggle_2",
+                          "on": false
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "on",
+          "name": "On",
+          "colour": 8,
+          "do": [
+            {
+              "op": "if",
+              "cond": {
+                "eq": [
+                  {
+                    "option": "pedal",
+                    "part": "sw5"
+                  },
+                  "off"
+                ]
+              },
+              "then": [
+                {
+                  "op": "turn",
+                  "gear": "gear_3",
+                  "part": "on",
+                  "on": true
+                }
+              ],
+              "else": [
+                {
+                  "op": "if",
+                  "cond": {
+                    "eq": [
+                      {
+                        "option": "pedal",
+                        "part": "sw5"
+                      },
+                      "on"
+                    ]
+                  },
+                  "then": [
+                    {
+                      "op": "turn",
+                      "gear": "gear",
+                      "part": "toggle_5",
+                      "on": true
+                    },
+                    {
+                      "op": "turn",
+                      "gear": "gear",
+                      "part": "toggle_4",
+                      "on": true
+                    },
+                    {
+                      "op": "turn",
+                      "gear": "gear_2",
+                      "part": "toggle_3",
+                      "on": true
+                    },
+                    {
+                      "op": "toggle",
+                      "gear": "gear_2",
+                      "part": "toggle_2"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "op": "if",
+                      "cond": {
+                        "eq": [
+                          {
+                            "option": "pedal",
+                            "part": "sw5"
+                          },
+                          "state_3"
+                        ]
+                      },
+                      "then": [
+                        {
+                          "op": "turn",
+                          "gear": "gear_3",
+                          "part": "on",
+                          "on": true
+                        },
+                        {
+                          "op": "turn",
+                          "gear": "gear",
+                          "part": "toggle_5",
+                          "on": true
+                        },
+                        {
+                          "op": "turn",
+                          "gear": "gear",
+                          "part": "toggle_4",
+                          "on": true
+                        },
+                        {
+                          "op": "turn",
+                          "gear": "gear_2",
+                          "part": "toggle_3",
+                          "on": true
+                        },
+                        {
+                          "op": "turn",
+                          "gear": "gear_2",
+                          "part": "toggle_2",
+                          "on": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 6,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear",
+            "part": "toggle_4"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "gear",
+          "part": "toggle_4"
+        },
+        "colour": 4
+      },
+      "label": "MUFF",
+      "edit_arrows": [
+        9,
+        10
+      ],
+      "edit_knobs": [
+        {
+          "gear": "gear",
+          "part": "knob_4",
+          "label": "LVL",
+          "switch": 1
+        },
+        {
+          "gear": "gear",
+          "part": "knob_5",
+          "label": "GAIN",
+          "switch": 2
+        },
+        {
+          "gear": "gear",
+          "part": "knob_6",
+          "label": "TONE",
+          "switch": 3
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 7,
+      "light": {
+        "when": {
+          "on": "gear_2",
+          "part": "toggle_2"
+        },
+        "colour": 3
+      },
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear_2",
+            "part": "toggle_2"
+          }
+        ]
+      },
+      "label": "BMUF",
+      "edit_knobs": [
+        {
+          "gear": "gear_2",
+          "part": "knob_4",
+          "label": "LVL",
+          "switch": 1
+        },
+        {
+          "gear": "gear_2",
+          "part": "knob_6",
+          "label": "TONE",
+          "switch": 3
+        },
+        {
+          "gear": "gear_2",
+          "part": "knob_5",
+          "switch": 2
+        }
+      ],
+      "edit_arrows": [
+        9,
+        10
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 9,
+      "label": "BASS",
+      "light": {
+        "when": {
+          "on": "gear_2",
+          "part": "toggle_3"
+        },
+        "colour": 6
+      },
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear_2",
+            "part": "toggle_3"
+          }
+        ]
+      },
+      "edit_knobs": [
+        {
+          "gear": "gear_2",
+          "part": "level",
+          "label": "LVL"
+        },
+        {
+          "gear": "gear_2",
+          "part": "knob_2"
+        },
+        {
+          "gear": "gear_2",
+          "part": "knob_3"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 8,
+      "label": "GTR",
+      "light": {
+        "when": {
+          "on": "gear",
+          "part": "toggle_5"
+        },
+        "colour": 7
+      },
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear",
+            "part": "toggle_5"
+          }
+        ]
+      },
+      "edit_knobs": [
+        {
+          "gear": "gear",
+          "part": "knob_1",
+          "switch": 1,
+          "label": "LVL"
+        },
+        {
+          "gear": "gear",
+          "part": "knob_2",
+          "switch": 2
+        },
+        {
+          "gear": "gear",
+          "part": "knob_3",
+          "switch": 3
+        }
+      ],
+      "edit_arrows": [
+        9,
+        10
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 4,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear_4",
+            "part": "on"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "gear_4",
+          "part": "on"
+        },
+        "colour": 1
+      },
+      "label": "BST"
+    }
+  ],
+  "display": {
+    "switches": true,
+    "status": "always",
+    "log_midi": "both"
+  }
+}

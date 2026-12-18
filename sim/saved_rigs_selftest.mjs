@@ -116,6 +116,29 @@ async function scenario(engine) {
   let list = await p.link.savedRigs();
   check('RIGS: 18 slots, all free', list.slots === 18 && list.free === 18 && list.rigs.length === 0, JSON.stringify(list));
 
+  // The firmware's demo rigs, after the saved ones in Load rig (none yet: two notes, then
+  // the demos): Band rig loaded, its program too (its switch 1 sends).
+  await wait(3000);
+  await toRig(p);
+  await turn(p, -1);                                 // up from Controls: Load rig
+  await click(p);                                    // the list: on the first demo (past the notes)
+  await turn(p, 1);                                  // Demo: Band rig
+  await click(p);                                    // Load (only: a demo can't go)
+  await click(p);                                    // Load this rig? ...
+  await click(p);                                    // Yes
+  await wait(800);
+  const demoCfg = new TextDecoder('latin1').decode((await p.readRig()).config);
+  const demoInfo = await p.link.readInfo();
+  check('Load rig > Demo: Band rig: it plays it (a rig of its own: no id)', demoCfg.includes('Band rig') && demoInfo.rig.id === '',
+        JSON.stringify(demoInfo.rig));
+  core.takeMidi();
+  core.switchDown(0); core.runFor({ untilNs: core.clock.nanos + 100e6, maxWallMs: 10_000 }); core.switchUp(0);
+  core.runFor({ untilNs: core.clock.nanos + 200e6, maxWallMs: 10_000 });
+  const sent = core.takeMidi();
+  check('...its program too: switch 1 (Drive) sends', sent.length >= 3, JSON.stringify(sent));
+  list = await p.link.savedRigs();
+  check('...and no saved rig slot used', list.free === 18, JSON.stringify(list));
+
   // A rig from the editor, then Save rig in the pedal's menus.
   const band = doc('Band', 'rig-band', 'snapshot-groups');
   const upBand = C.upload(band);

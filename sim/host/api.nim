@@ -131,7 +131,7 @@ proc icap_boot*(n: int32): int32 {.api.} =
                 (if d.width > 0: d.width else: 240), (if d.height > 0: d.height else: 240))
   try:
     # As the device's main: the first-run rig unless a config is stored.
-    g_io = IoApp.init(g_board, clovis_comet())
+    g_io = IoApp.init(g_board, factory_rig())
     g_ui = UiApp.init(g_board, g_io.engine.config)
     xcore_init(g_io.engine.config)
     start_mirroring(addr g_ui)    # (as the device's main: MIRROR.md)

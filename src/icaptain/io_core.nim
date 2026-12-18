@@ -4,7 +4,7 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, board_io, xcore, rig, rig_store]
+import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data]
 import std/[strutils, algorithm]
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
@@ -470,37 +470,51 @@ proc rig_taken(self: var IoApp, cfg: var Config) =
   self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
   self.stream.add_config(true, false, self.rig_fp)
 
-proc load_rig*(self: var IoApp, slot: int): RigNote =
-  ## Setup > Rig > Load rig: the saved rig in `slot` takes this one's place,
-  ## its program too (or none), keeping the pedal's own settings and each
-  ## jack's calibration. It's that rig again: its id, the version it was
-  ## synced to, and whether it was edited on the pedal come with it.
-  var r: SavedRig
-  if not self.saved_at(slot, r) or not self.hal.bundle_whole(r): return RN_NOT_LOADED
-  let p = self.hal.bundle_ptr(slot)
-  let n = r.config_len
-  let pn = r.len - 4 - n
-  let text = cast[ptr UncheckedArray[char]](p[4].addr)
+proc take_bundle(self: var IoApp, text: ptr UncheckedArray[char], n: int,
+                 prog: ptr UncheckedArray[uint8], pn: int, version: uint32, edited: bool): RigNote =
+  ## A rig's config (`n` bytes of its binary form) and its program (`pn`, or none) take
+  ## this one's place, keeping the pedal's own settings and each jack's calibration.
   if not config_blob_valid(text.to_open_array(0, n - 1)): return RN_NOT_LOADED   # another format
-  if pn > 0 and Program.init(cast[ptr UncheckedArray[uint8]](p[4 + n].addr), pn).verify != "":
-    return RN_NOT_LOADED
+  if pn > 0 and Program.init(prog, pn).verify != "": return RN_NOT_LOADED
   # The program first: the old one's flash is rewritten (nothing of it kept:
   # another rig's memories aren't this one's).
   self.rules_on = false
   self.rules_loaded = false
-  let stored = if pn > 0: self.hal.rules_save(p.to_open_array(4 + n, 4 + n + pn - 1))
+  let stored = if pn > 0: self.hal.rules_save(prog.to_open_array(0, pn - 1))
                else: self.hal.rules_save([])
   var blob = new_string(n)
   copy_mem(addr blob[0], text, n)
   var cfg = self.engine.config
   take_config_blob(move blob, cfg)         # (its source is kept, not copied)
   cfg.keep_pedal_own(self.engine.config)
-  cfg.system.rig_version = r.version       # (its header says where it stands with the editor)
-  cfg.system.rig_edited = r.edited
+  cfg.system.rig_version = version
+  cfg.system.rig_edited = edited
   self.rig_taken(cfg)
   self.load_rules(quiet = true)
   self.log_rules(3)
   if stored: RN_LOADED else: RN_NOT_LOADED
+
+proc load_demo(self: var IoApp, k: int): RigNote =
+  ## Load rig's demo rig k (`demo_rigs_data`, in the firmware): a rig of its own (no
+  ## editor's id: the config it was made from has none), as a saved one loads.
+  if k < 0 or k >= DEMO_RIGS.len: return RN_NOT_LOADED
+  let config = DEMO_RIGS[k].config
+  let program = DEMO_RIGS[k].program
+  self.take_bundle(cast[ptr UncheckedArray[char]](config.cstring), config.len,
+                   cast[ptr UncheckedArray[uint8]](program.cstring), program.len, 0, false)
+
+proc load_rig*(self: var IoApp, slot: int): RigNote =
+  ## Setup > Rig > Load rig: the saved rig in `slot` (or demo rig `slot - DEMO_SLOT`)
+  ## takes this one's place, its program too (or none), keeping the pedal's own
+  ## settings and each jack's calibration. A saved rig is that rig again: its id,
+  ## the version it was synced to, and whether it was edited on the pedal come with it.
+  if slot >= DEMO_SLOT: return self.load_demo(slot - DEMO_SLOT)
+  var r: SavedRig
+  if not self.saved_at(slot, r) or not self.hal.bundle_whole(r): return RN_NOT_LOADED
+  let p = self.hal.bundle_ptr(slot)
+  let n = r.config_len
+  self.take_bundle(cast[ptr UncheckedArray[char]](p[4].addr), n,
+                   cast[ptr UncheckedArray[uint8]](p[4 + n].addr), r.len - 4 - n, r.version, r.edited)
 
 proc delete_rig*(self: var IoApp, slot: int): bool =
   ## The saved rig in `slot` (and any older copy of its name) is deleted.

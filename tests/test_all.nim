@@ -3,6 +3,7 @@
 
 import std/[unittest, strutils, sequtils]
 import ../src/icaptain/core
+from ../src/icaptain/demo_rigs_data import DEMO_NAMES
 import ../src/icaptain/json_min
 import ../src/icaptain/[config_json, board_io]
 import ../src/icaptain/engine
@@ -497,8 +498,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     ui.click(cfg)                      # default sel = Yes
-    check cfg.system.brightness == clovis_comet().system.brightness
-    check cfg.switches[0].cc == clovis_comet().switches[0].cc
+    check cfg.system.brightness == factory_rig().system.brightness
+    check cfg.switches[0].cc == factory_rig().switches[0].cc
     check ui.screen == SC_MAIN
 
   test "extra-message editor: disabled by default, type cycle creates/clears":
@@ -1100,13 +1101,13 @@ suite "New rig is the factory rig; the pedal's own settings stay":
     cfg.system.status = SS_OFF
     cfg.system.switches = false
     new_rig(cfg)
-    check cfg.switches[0].label == "VERB"                # the rig changed
+    check cfg.switches[0].label == "" and cfg.switches[0].cc == 20    # the rig changed: the plain one
     check cfg.system.name == FACTORY_RIG_NAME
-    check cfg.system.boot_message.len == 1
-    check cfg.system.unlit_level == 1                    # the Clovis's own, all of it
+    check cfg.system.boot_message.len == 0
+    check cfg.system.unlit_level == default_system().unlit_level
     check cfg.system.encoder_use == default_system().encoder_use
     check cfg.system.log_midi == LM_BOTH and cfg.system.status == default_system().status and cfg.system.switches
-    check same_rig(cfg, clovis_comet())
+    check same_rig(cfg, factory_rig())
     check cfg.system.brightness == 35                    # the pedal's own kept
     check cfg.system.battery_charging
     check cfg.system.thru_usb and cfg.system.radio_id == 3 and cfg.system.usb_role == UR_GEAR
@@ -1425,7 +1426,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.labels(cfg) == @["Rig", "MIDI", "Display", "System"]
     ui.on(SC_RIG)
     check ui.labels(cfg) == @["Controls", "MIDI Teach", "Palette", "Switches", "Status", "MIDI log",
-                              "Unlit switches", "Encoder", "Boot message", "New rig"]   # (no saved rigs here)
+                              "Unlit switches", "Encoder", "Boot message", "New rig", "Load rig"]   # (no saved rigs here: the demos)
     ui.saved_slots = 18                                # a pedal that keeps rigs
     check ui.labels(cfg)[^3 .. ^1] == @["New rig", "Save rig", "Load rig"]
     check screen_title(ui, cfg) == FACTORY_RIG_NAME   # the rig's name is its title
@@ -1439,13 +1440,22 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.on(SC_SYSTEM)
     check ui.labels(cfg) == @["About iCap'n", "Charge battery", "Factory reset", "Hardware probe"]
     ui.on(SC_SAVED_RIGS)
-    check ui.labels(cfg) == @["No saved rigs yet:", "Save rig keeps this one"]
+    var demos: seq[string]
+    for n in DEMO_NAMES: demos.add "Demo: " & n
+    check demos.len >= 3 and "Demo: Band rig" in demos
+    check ui.labels(cfg) == @["No saved rigs yet:", "Save rig keeps this one"] & demos
     check screen_title(ui, cfg) == "Load rig"
     ui.saved = @[SavedEntry(slot: 3, name: "Band"), SavedEntry(slot: 0, name: "")]
-    check ui.labels(cfg) == @["Band", "No name"]
+    check ui.labels(cfg) == @["Band", "No name"] & demos
     ui.saved_pick = ui.saved[0]
     ui.on(SC_SAVED_RIG)
     check ui.labels(cfg) == @["Load", "Delete"] and screen_title(ui, cfg) == "Band"
+    ui.on(SC_SAVED_RIGS)
+    ui.sel = 3                                         # the second demo: Load only (it can't go)
+    ui.click(cfg)
+    check ui.screen == SC_SAVED_RIG and ui.saved_pick == SavedEntry(slot: DEMO_SLOT + 1, name: DEMO_NAMES[1])
+    check ui.labels(cfg) == @["Load"]
+    ui.saved = @[]
 
   test "the rig's part of system.json is what the fingerprint counts":
     let base = default_config()
@@ -1502,7 +1512,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.screen == SC_SETUP and ui.sel == setup_row(AC_NAV_RIG)
     ui.click(cfg)
     check ui.screen == SC_RIG and ui.sel == 0          # on Controls
-    ui.rotate(cfg, -1)                                 # up from the top: the last row
+    ui.rotate(cfg, -2)                                 # up from the top: the last row (Load rig), then New rig
     check ui.items(cfg)[ui.sel].act == AC_RIG_NEW
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
@@ -1529,7 +1539,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.screen == SC_RIG and cfg == was
     ui.click(cfg); ui.click(cfg)                       # Yes
     check ui.screen == SC_MAIN and ui.stack.len == 1
-    check same_rig(cfg, clovis_comet()) and cfg.system.brightness == 25   # the pedal's own kept
+    check same_rig(cfg, factory_rig()) and cfg.system.brightness == 25   # the pedal's own kept
 
   test "Save rig: a new one at once; one of its name, or no room, asks first":
     ui.saved_slots = 18
@@ -1597,7 +1607,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     ui.click(cfg)
-    check cfg == clovis_comet() and ui.screen == SC_MAIN
+    check cfg == factory_rig() and ui.screen == SC_MAIN
 
 suite "an advanced encoder's push":
   test "holding it still opens setup":

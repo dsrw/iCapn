@@ -29,7 +29,7 @@ const
   DEFAULT_LIT* = 4     ## green
   SWITCHES* = 10
   PEDALS* = 2
-  STEP_KINDS* = [("toggle", "Turn on and off"), ("on", "Turn on"), ("off", "Turn off"),
+  STEP_KINDS* = [("on", "Turn on"), ("off", "Turn off"), ("toggle", "Toggle"),
                 ("pick", "Pick an option"), ("next", "Next option"), ("prev", "Previous option"),
                 ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),
                 ("trigger", "Trigger"), ("press", "Press a pad"), ("send", "Send MIDI"),
@@ -2258,7 +2258,7 @@ proc two_states*(d: JsonNode, pid: string): tuple[lit, unlit: string] =
   (c["states"][1 - u]["id"].get_str, c["states"][u]["id"].get_str)
 
 proc switch_toggle*(d: JsonNode, kind, pid: string): JsonNode =
-  ## Turn on / Turn off / Turn on and off a two-state switch (one lit, one
+  ## Turn on / Turn off / Toggle a two-state switch (one lit, one
   ## not): pick its lit state, its unlit one, the next one. Nil if `pid`
   ## isn't such a switch's.
   let (lit, unlit) = d.two_states(pid)
@@ -2271,7 +2271,7 @@ proc switch_toggle*(d: JsonNode, kind, pid: string): JsonNode =
 
 proc shown_kind*(d: JsonNode, a: JsonNode): string =
   ## The kind the editor shows a step as: a pick or a next on a two-state
-  ## switch is its Turn on, Turn off, Turn on and off.
+  ## switch is its Turn on, Turn off, Toggle.
   result = a.step_kind
   if result notin ["pick", "next"]: return
   let (g, p) = a.subject

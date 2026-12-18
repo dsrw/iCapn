@@ -75,7 +75,7 @@ when defined(pico):
     ## overflows it.)
     # The Clovis Comet rig is the first-run default; a config saved in flash
     # replaces it.
-    g_io.init(board, clovis_comet())
+    g_io.init(board, factory_rig())
     g_ui.init(board, g_io.engine.config)
     xcore_init(g_io.engine.config)
     # Mirror mode (MIRROR.md): core1's passes are recorded while an editor
@@ -98,7 +98,7 @@ elif defined(esp32):
     g_ui: UiApp
 
   proc setup(board: Board) {.noinline.} =
-    g_io.init(board, clovis_comet())
+    g_io.init(board, factory_rig())
     g_ui.init(board, g_io.engine.config)
     xcore_init(g_io.engine.config)
     start_mirroring(addr g_ui)     # (a headless board's mirror records nothing to show)
@@ -139,7 +139,7 @@ proc main() =
       idle_wait()                         # park until the next pace tick or IRQ
   else:
     # Host smoke run: boot both sides, pass a few events through, exit.
-    var io = IoApp.init(board, clovis_comet())
+    var io = IoApp.init(board, factory_rig())
     var ui = UiApp.init(board, io.engine.config)
     xcore_init(io.engine.config)
     for t in [0'u32, 10]:

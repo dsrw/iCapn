@@ -1,6 +1,12 @@
-## The factory rig: what a pedal starts with, what Factory reset brings back,
-## and what Setup > Rig > New rig starts from (its rig part: the pedal's own
-## settings stay). It's the owner's Clovis Comet rig (SPEC §3c).
+## The factory rig (`factory_rig`): what a pedal starts with, what Factory reset
+## brings back, and what Setup > Rig > New rig starts from (its rig part: the
+## pedal's own settings stay). Plain, and all the pedal's own: each switch turns
+## a CC on and off, in its own colour; nothing runs in a program. (Rigs to start
+## from are the demo rigs, `demo_rigs_data`, in Load rig.)
+##
+## `clovis_comet` is the owner's live rig as it was first built in (SPEC §3c),
+## kept as the tests' rig: a boot message, a palette of its own, a two-colour
+## switch. (The demo rig of that name is the document the editor made since.)
 ##
 ## Note (resolved ambiguity): the Clovis rig uses a distinct **feedback channel
 ## (ch16)** while sending on ch1 (SPEC §3c). v1's frozen control model (§4a)
@@ -57,12 +63,24 @@ proc clovis_comet*(): Config =
   result.switches[4].unlit_color = 2     # SEL: orange one way, blue the other
   result.switches[4].unlit_level = FULL_LEVEL
 
+proc factory_rig*(): Config =
+  ## The plain rig: switch n toggles CC 19 + n (20..29: undefined in MIDI, so free
+  ## for anything) on channel 1, lit in the palette's colours in turn, its number
+  ## for a label.
+  result = default_config(10)
+  result.system.name = FACTORY_RIG_NAME
+  for i in 0 ..< result.switches.len:
+    result.switches[i].cc = uint8(20 + i)
+    result.switches[i].send_mode = SEND_TOGGLE
+    result.switches[i].feedback_mode = FB_AUTO
+    result.switches[i].color = 1 + i mod result.palette.colors.len
+
 proc new_rig*(c: var Config) =
   ## Setup > Rig > New rig: the factory rig takes this one's place: its
   ## controls, palette, name, home screen, encoder use and boot message. The
   ## pedal's own settings (brightness, battery, charging, the radio, thru,
   ## USB), each jack's calibration and which rig the editor last synced stay.
   let was = c
-  c = clovis_comet()
+  c = factory_rig()
   c.keep_pedal_own(was)
   c.system.keep_sync_fields(was.system)

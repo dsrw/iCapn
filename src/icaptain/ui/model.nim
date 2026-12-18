@@ -17,6 +17,7 @@ import ../core
 
 import ../models/[config, controls, palette, midi]
 import ./learn
+from ../demo_rigs_data import DEMO_NAMES
 
 export learn
 
@@ -250,6 +251,15 @@ proc note_item(label: string, value = ""): MenuItem =
   MenuItem(label: label, kind: II_NOTE, act: AC_NONE, value: value)
 
 proc chan_str(c: MidiChannel): string = $int(c)
+
+const DEMO_SLOT* = 1000
+  ## Load rig's slot for the firmware's demo rig k (`demo_rigs_data`): DEMO_SLOT + k
+  ## (CMD_LOAD_RIG's `arg`).
+
+proc demo_row_base*(self: Ui): int =
+  ## Load rig's row of the first demo rig: after the saved rigs (or the note that there
+  ## are none yet).
+  if self.saved.len == 0 and self.saved_slots > 0: 2 else: self.saved.len
 
 proc saved_label*(name: string): string =
   ## A saved rig's name as the menus show it.
@@ -495,16 +505,18 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     result.add action_item(AC_RIG_NEW, "New rig")
     if self.saved_slots > 0:                # (rig_store.nim: a pedal that keeps rigs)
       result.add action_item(AC_RIG_SAVE, "Save rig")
-      result.add nav_item(AC_RIG_LOAD, "Load rig")
+    result.add nav_item(AC_RIG_LOAD, "Load rig")   # (the demo rigs, on any pedal)
   of SC_SAVED_RIGS:
-    # Row k is saved rig k (`saved`); none: how to keep one.
-    if self.saved.len == 0:
+    # Row k is saved rig k (`saved`); none: how to keep one. Then the demo rigs
+    # (`demo_row_base` on).
+    if self.saved.len == 0 and self.saved_slots > 0:
       result.add note_item("No saved rigs yet:")
       result.add note_item("Save rig keeps this one")
     for r in self.saved: result.add nav_item(AC_SAVED_OPEN, saved_label(r.name))
+    for name in DEMO_NAMES: result.add nav_item(AC_SAVED_OPEN, "Demo: " & name)
   of SC_SAVED_RIG:
     result.add action_item(AC_SAVED_LOAD, "Load")
-    result.add action_item(AC_SAVED_DELETE, "Delete")
+    if self.saved_pick.slot < DEMO_SLOT: result.add action_item(AC_SAVED_DELETE, "Delete")
   of SC_DISPLAY:
     let s = cfg.system
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)

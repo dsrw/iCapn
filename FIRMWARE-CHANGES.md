@@ -1065,3 +1065,18 @@ toe (11) and the boot message (31).
      back then, and setup again after.
    - The ring for that hold is back's (the arrow, filling counter-clockwise),
      not setup's gear: home builds both rings and shows the one a hold does.
+
+66. **A plain factory rig; demo rigs in Load rig.** Done.
+   - The factory rig (first power-on, New rig, Factory reset; `factory.factory_rig`) is
+     plain and all the pedal's own: switch n toggles CC 19 + n (20..29) on channel 1,
+     lit in the palette's colours in turn, its number for a label; no program. (It was
+     the owner's Clovis rig, built in; `clovis_comet` stays as the tests' rig.)
+   - Setup > Rig > Load rig lists the firmware's demo rigs after the saved ones ("Demo:
+     Clovis Comet", "Demo: Band rig" with three pages, "Demo: Helix demo"): documents in
+     dsl/examples made by `tools/demo_rigs.nim` into `demo_rigs_data.nim` (what the editor
+     would send; `test_editor_model` says when one's stale). A demo loads as a saved rig
+     does (CMD_LOAD_RIG, slot DEMO_SLOT + k), offers Load only, and takes no slot: Load
+     rig is there on every pedal (on one with no saved rigs, only the demos). About 34 KB
+     of the app.
+   - Load rig opens on its first rig (past the "No saved rigs yet" notes).
+

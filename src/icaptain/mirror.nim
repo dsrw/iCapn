@@ -727,7 +727,7 @@ proc get_config(p: var Player, r: var Reader, cfg: var Config): bool =
     p.remember(fnv, blob)
   # As core0 would have it after a boot on this blob: the first-run rig, the
   # blob over it.
-  cfg = clovis_comet()
+  cfg = factory_rig()
   if not load_config_blob(blob, cfg): return false
   if withheld: cfg.withhold_source()
   var plain = cfg

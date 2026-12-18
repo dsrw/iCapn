@@ -92,6 +92,8 @@ a:hover{text-decoration:underline}
 .target.current small,.target.current .ic{color:#1a0f04}
 .target.current::after{content:"now";position:absolute;top:-8px;right:8px;font:600 10px Archivo,sans-serif;background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px;line-height:15px}
 .sw.target{border:1px dashed var(--accent)}.sw.target.current{background:var(--accent)!important}
+.sw.target,.encctl.target,.exp.target{color:light-dark(#1a0f04,var(--metal-ink))}   /* on the light orange (light mode), the pedal's light grey vanishes */
+.sw.target .all,.encctl.target small,.exp.target small{color:inherit}
 .out{opacity:.5}
 .out:hover{opacity:.85}
 
