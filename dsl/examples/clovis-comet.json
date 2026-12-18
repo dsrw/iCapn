@@ -302,6 +302,7 @@
         ]
       },
       "label": "NUT",
+      "edit_knobs": [],
       "states": [
         {
           "id": "off",

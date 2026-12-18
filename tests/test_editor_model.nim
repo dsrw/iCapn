@@ -17,7 +17,7 @@ from ../tools/demo_rigs import DEMOS, demo_doc
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
 from ../src/icaptain/rules/player import Player, init, switch_edge, tick, knob_editing
 from ../src/icaptain/rules/program import H_HOLD_MS, hdr
-from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
+from ../src/icaptain/rules/runtime import Runtime, led, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
 
 const ROOT = current_source_path.parent_dir.parent_dir
 
@@ -601,6 +601,12 @@ suite "conditions":
     check d.lit_text(c) == "while Delay is on"
     check pedal_upload(d).error == ""
 
+  proc by_while(): JsonNode =
+    ## A light Depending on… with an option lit While… (the editor makes neither now).
+    %*{"by": {"option": "pedal", "part": "loop_mode"},
+       "colours": {"orange": {"when": {"group": "orange_on"}, "colour": 2},
+                   "blue": {"when": {"group": "blue_on"}, "colour": 6}}}
+
   test "a light's If…: Else ifs, each its own colour; Otherwise unlit; Depending on… becomes one":
     var d = example("band-rig")
     let c = d.sw(1)                                   # the drive's: following its toggle
@@ -634,12 +640,14 @@ suite "conditions":
     check e.light_mode(l) == "cond" and e.problems.len == 0 and pedal_upload(e).error == ""
     var f = example("loop-modes")                     # an option lit while a condition holds: no If… says that,
     let m = f.sw(10)                                  # so If… starts afresh (as any other choice would)
+    m["light"] = by_while()
     f.set_light_mode(m, "cond")
     check m["light"]{"by"} == nil and f.light_mode(m) == "cond"
 
-  test "a light depending on an option: dark, a colour, or lit while a condition holds":
+  test "a light depending on an option (from a file): dark, a colour, or lit while a condition holds":
     var d = example("loop-modes")
     let c = d.sw(10)
+    c["light"] = by_while()
     check d.light_mode(c) == "by" and d.lit_text(c) == "depending on Loop mode"
     check d.problems.len == 0 and pedal_upload(d).error == ""
     check d.colour_used(6) and d.colour_used(2) and not d.colour_used(3)   # inside an option's condition too
@@ -1391,7 +1399,8 @@ suite "When chosen steps, and a toggle's own steps":
     let l = d.gear("thu").list_part("drive")
     l["options"][0]["do"] = %*[{"op": "turn", "gear": "thu", "part": "rot", "on": true}]
     d.gear("thu").toggle_part("rot")["do_on"] = %*[{"op": "next", "gear": "thu", "part": "drive"}]
-    check d.problems.any_it(it.what == "loop" and "a loop" in it.text)
+    check d.problems.any_it(it.what == "gear thu" and "a loop" in it.text and it.blocks)   # once, where it starts
+    check d.problems.count_it("a loop" in it.text) == 1
     check pedal_upload(d).error != ""
 
   test "a page's steps run going to it, the Pedal's lists' and yes/nos' too":
@@ -2266,3 +2275,59 @@ suite "changing a switch's mode keeps its steps":
     let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10
     pl.tick(t)
     check pl.knob_editing
+
+suite "gear that follows":
+  test "a second list on gear that follows picks by CC; two by program change are a problem by name":
+    var d = new_doc()
+    let id = d.add_gear("Amp")
+    d.apply_template(id, "amp")
+    d.gear(id)["follows"] = %true
+    let l2 = d.add_capability(id, W_OPTIONS)
+    check d.gear(id).list_part(l2).option_send == "cc"
+    check d.problems.len == 0
+    uploads(d)
+    d.gear(id).list_part(l2)["send"] = %"pc"
+    let ps = d.problems.filter_it(it.blocks)
+    check ps.len == 1 and ps[0].what == "gear " & id and
+      ps[0].text == "Amp follows what it sends, and Channel and List 2 both pick by program change, so it can't tell them apart: make all but one pick by CC."
+    check pedal_upload(d).error != ""
+
+suite "the examples are what the editor makes":
+  test "loop modes: If… lights (switch 5 the loop mode's colour, FX the colour of the loop whose effects are on)":
+    let d = example("loop-modes")
+    check d.light_mode(d.control(sw(5))) == "cond" and d.light_mode(d.control(sw(10))) == "cond"
+    check d.lit_text(d.control(sw(5))) == "while Loop mode is Orange, else in another colour while Loop mode is Blue"
+    let up = pedal_upload(d)
+    check up.error == ""
+    kept_programs.add up.program
+    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](kept_programs[^1][0].addr), kept_programs[^1].len))
+    let five = rt.control_at(CK_SWITCH, 5)
+    let fx = rt.control_at(CK_SWITCH, 10)
+    proc tap(rt: var Runtime, c: int) =
+      rt.switch_event(c, EV_PRESS)
+      rt.switch_event(c, EV_RELEASE)
+    check rt.led(five).color == 0 and rt.led(fx).color == 0          # Off: both dark
+    rt.tap(five)                                                     # Orange
+    let orange = rt.led(five).color
+    check orange != 0 and rt.led(fx).color == 0
+    rt.tap(fx)                                                       # its effects on
+    check rt.led(fx).color == orange
+    rt.tap(five)                                                     # Blue: Orange's still on
+    let blue = rt.led(five).color
+    check blue != 0 and blue != orange and rt.led(fx).color == orange
+    rt.tap(fx)                                                       # Blue's on, Orange's off
+    check rt.led(fx).color == blue
+
+  test "the band rig's NEXT: its states' colours are its light":
+    let d = example("band-rig")
+    let c = d.control(sw(9), "main")
+    check c{"light"} == nil and c["states"].get_elems.all_it(it{"colour"}.get_int(0) > 0)
+    check d.lit_text(c) == "in its state's colour"
+
+  test "the Helix demo's amp switches edit the amp's knobs: the gear their option turns on counts":
+    let d = example("demo-pedal")
+    let c = d.control(sw(3))
+    check c["on"]["press"][0]["gear"].get_str == PEDAL_ID
+    check "helix" in d.edit_knobs_targets(c)
+    check d.edit_knobs(c) == c["edit_knobs"]
+    check playable(d).control(sw(3))["edit_knobs"] == c["edit_knobs"]

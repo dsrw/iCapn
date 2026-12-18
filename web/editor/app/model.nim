@@ -68,8 +68,10 @@ type
     index*: int
 
   Problem* = object
-    what*: string      ## "switch 3", "exp 1@fx", "page fx" …
+    what*: string      ## "switch 3", "exp 1@fx", "page fx", "group verse", "gear thu", "rig" …
     text*: string
+    blocks*: bool      ## the rig can't go to the pedal till it's fixed (the compiler's
+                       ## error says the same, less plainly: the editor shows this)
 
 # --- the palette: the rig's (`palette`, as palette.json's "colors"), or the default --------
 # Colours only (hues at full brightness); a light says how bright.
@@ -509,7 +511,10 @@ proc add_capability*(d: JsonNode, id: string, w: Want): string =
     else:
       p = %*{"id": g.unique_part_id(if n == 1: DEFAULT_LIST else: "list_" & $n)}
       if n > 1: p["name"] = %("List " & $n)
-      p["send"] = %"pc"
+      # gear that follows can't tell two program-change lists apart: another picks by a CC
+      if g{"follows"}.get_bool(false) and g.lists.any_it(it{"send"}.get_str("") == "pc"):
+        p["send"] = %*{"cc": d.free_cc(ch)}
+      else: p["send"] = %"pc"
       p["options"] = %*[{"id": "a", "name": "A", "value": 0}, {"id": "b", "name": "B", "value": 1}]
   of W_KNOB:
     let name = if mem: "Number" & (if n > 1: " " & $n else: "") else: "Knob " & $n
@@ -2558,7 +2563,7 @@ proc fix_light(d: JsonNode, c: JsonNode) =
       if e.kind == JObject and e{"when"} != nil: e["when"] = d.fix_expr(e["when"])
       elif e.is_read("pad"): d.fix_read(e, "pad")
 
-proc edit_knobs_targets(d: JsonNode, c: JsonNode): seq[string]
+proc edit_knobs_targets*(d: JsonNode, c: JsonNode): seq[string]
 
 proc fix_edit_knobs(d: JsonNode, c: JsonNode) =
   ## Knobs to edit that are gone, or whose gear the switch no longer acts on,
@@ -2849,11 +2854,28 @@ proc goes_elsewhere*(d: JsonNode, page: string): bool =
 
 # --- hold to edit ------------------------------------------------------------------------------
 
-proc edit_knobs_targets(d: JsonNode, c: JsonNode): seq[string] =
+proc edit_knobs_targets*(d: JsonNode, c: JsonNode): seq[string] =
   ## The gear whose knobs holding a switch can edit: what its steps (its
-  ## states' too) act on, but the Pedal.
+  ## states' too) act on, but the Pedal; then what the parts they set do in
+  ## their own steps (an option's When chosen, a toggle's When it turns on
+  ## or off: picking the Pedal's amp list turns on an amp block).
+  proc note(r: var seq[string], id: string) =
+    if d.gear(id) != nil and not d.gear(id).is_memory and id notin r: r.add id
   for (what, id) in c.control_targets:
-    if what == "gear" and d.gear(id) != nil and not d.gear(id).is_memory and id notin result: result.add id
+    if what == "gear": result.note id
+  for (gid, pid) in c.subjects_of:
+    let g = d.gear(gid)
+    var lists: seq[JsonNode]
+    let l = g.list_part(pid)
+    if l != nil:
+      for o in l.options: lists.add o{"do"}
+    let t = g.toggle_part(pid)
+    if t != nil:
+      for k in ["do_on", "do_off"]: lists.add t{k}
+    for xs in lists:
+      for a in xs.get_elems:
+        for (what, id) in a.step_targets:
+          if what == "gear": result.note id
 
 proc checks_held*(c: JsonNode): bool =
   ## Its steps check how long it's been held ("It's been held at least": Tap or hold's).
@@ -3109,9 +3131,19 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
     let (what, words) = d.part_steps_words(root)
     d.step_problems(xs, what, words & ",", result, d.own_channel(root) > 0)
   let loop = find_loop(d)
-  if loop.len > 0: result.add Problem(what: "loop", text: loop_text(d, loop))
+  if loop.len > 0:                        # where it starts: its gear, the switch whose states, the Pedal
+    let n = loop[0]
+    var what = if n.gear == PEDAL_ID: "rig" else: "gear " & n.gear
+    let sc = if n.gear == PEDAL_ID: d.states_control(n.part) else: nil
+    if sc != nil: what = d.describe(sc)
+    result.add Problem(what: what, text: loop_text(d, loop), blocks: true)
   for gid in d.own_gear_ids:              # gear's lists and knobs send (what's only remembered is the Pedal's)
     let g = d.gear(gid)
+    let pcs = g.lists.filter_it(it.option_send == "pc")
+    if pcs.len > 1 and g{"follows"}.get_bool(false):
+      result.add Problem(what: "gear " & gid, blocks: true, text: g.name_of(gid) & " follows what it sends, and " &
+        pcs.map_it(it.name_of(it.part_id)).join(" and ") & " both pick by program change, so it can't tell them " &
+        "apart: make all but one pick by CC.")
     for l in g.lists:
       if l{"send"} == nil and l.options.all_it(it{"send"}.get_elems.len == 0):
         result.add Problem(what: "gear " & gid, text: g.name_of(gid) & "'s " & l.name_of(l.part_id) &

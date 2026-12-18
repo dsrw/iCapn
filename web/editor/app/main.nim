@@ -2015,6 +2015,10 @@ proc name_menu(): VNode =
       open_menu = ""
       download(cstring(slug_file(doc.rig_name) & ".json"), cstring(doc.pretty)), "item")
 
+proc err_shown(): bool =
+  ## The compiler's reason the rig can't run, unless a problem says it plainly.
+  up.error != "" and not probs.any_it(it.blocks)
+
 proc deleted(what: string, f: proc (d: JsonNode)) =
   ## Something deleted (Undo brings it back): what used it has its pick
   ## empty, and the toast says so when that made problems.
@@ -2038,7 +2042,7 @@ proc problem_sel(p: Problem): (Sel, string) =
   of "page": (Sel(t: "page", id: parts[1]), parts[1])
   of "gear": (Sel(t: "gear", id: parts[1]), pg)
   of "group": (Sel(t: "group", id: parts[1]), pg)
-  of "start", "touched", "power_changed", "timer", "hears": (Sel(t: "rig", id: "0"), pg)
+  of "rig", "start", "touched", "power_changed", "timer", "hears": (Sel(t: "rig", id: "0"), pg)
   else: (Sel(), pg)
 
 proc problem_item(pr: Problem): VNode =
@@ -2053,7 +2057,7 @@ proc problem_item(pr: Problem): VNode =
 
 proc problems_menu(): VNode =
   build_html(tdiv(class = "menu wide")):
-    if up.error != "":
+    if err_shown():
       p(class = "warn-box"): text "The pedal can't run this yet: " & up.error
     for pr in probs: problem_item(pr)
 
@@ -2113,7 +2117,7 @@ proc body_class(rel: seq[(string, string)]): string =
 
 proc left(): VNode =
   let rel = links(sel)
-  let n_probs = probs.len + (if up.error != "": 1 else: 0)
+  let n_probs = probs.len + (if err_shown(): 1 else: 0)
   result = build_html(section(class = "left", id = "left")):
     tdiv(class = "bar"):
       span(class = "brand"): text "iCap'n"
@@ -3816,10 +3820,8 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
   ## each with its switch's name when each gets a switch.
   var options: seq[(string, string, string)]      # gear, knob, words
   var gear = 0
-  for (t, id) in c.control_targets:
-    if t != "gear": continue
+  for id in doc.edit_knobs_targets(c):             # (the Pedal's aren't edited from a switch)
     let g = doc.gear(id)
-    if g.is_memory: continue                       # (the Pedal's aren't edited from a switch)
     inc gear
     for k in g.knobs:
       if not g.is_number(k): options.add (id, k.part_id, doc.ref_text(id, k.part_id))
@@ -5509,7 +5511,7 @@ proc native_state(): string =
   var examples = new_j_array()
   for e in EXAMPLE_DOCS: examples.add %e[1]
   var problems = new_j_array()
-  if up.error != "": problems.add %*{"label": "The pedal can't run this yet", "text": up.error}
+  if err_shown(): problems.add %*{"label": "The pedal can't run this yet", "text": up.error}
   for pr in probs:
     let (s, _) = problem_sel(pr)
     problems.add %*{"label": (if s.t != "": sel_label(s) else: pr.what), "text": pr.text}
@@ -5560,7 +5562,7 @@ proc icap_app_do(action, arg: cstring) {.exportc.} =
   of "export":
     native_post(cstring($(%*{"type": "export", "name": slug_file(doc.rig_name) & ".json", "text": doc.pretty})))
   of "problem":
-    let k = (try: parse_int(a) except ValueError: -1) - (if up.error != "": 1 else: 0)
+    let k = (try: parse_int(a) except ValueError: -1) - (if err_shown(): 1 else: 0)
     if k in 0 ..< probs.len:
       let (s, pg) = problem_sel(probs[k])
       if pg != "": page = pg

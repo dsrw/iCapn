@@ -516,6 +516,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "verse",
       "name": "Verse",
+      "colour": 4,
       "do": [
        {
         "op": "apply",
@@ -526,6 +527,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "bridge",
       "name": "Bridge",
+      "colour": 3,
       "do": [
        {
         "op": "apply",
@@ -536,6 +538,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "solo",
       "name": "Solo",
+      "colour": 1,
       "do": [
        {
         "op": "apply",
@@ -553,23 +556,6 @@ window.ICAPN_EXAMPLES = {
        "part": "sw9_main"
       }
      ]
-    },
-    "light": {
-     "when": {
-      "or": [
-       {
-        "group": "verse"
-       },
-       {
-        "group": "bridge"
-       },
-       {
-        "group": "solo"
-       }
-      ]
-     },
-     "colour": 3,
-     "unlit": "off"
     }
    },
    {
@@ -1245,6 +1231,7 @@ window.ICAPN_EXAMPLES = {
      ]
     },
     "label": "NUT",
+    "edit_knobs": [],
     "states": [
      {
       "id": "off",
@@ -2443,6 +2430,12 @@ window.ICAPN_EXAMPLES = {
      "reverb": {
       "on": true
      },
+     "chorus": {
+      "on": false
+     },
+     "drive": {
+      "on": false
+     },
      "freeze": {
       "on": true
      },
@@ -2470,6 +2463,12 @@ window.ICAPN_EXAMPLES = {
      },
      "drive": {
       "on": true
+     },
+     "delay": {
+      "on": false
+     },
+     "reverb": {
+      "on": false
      },
      "freeze": {
       "on": true
@@ -2506,15 +2505,31 @@ window.ICAPN_EXAMPLES = {
      ]
     },
     "light": {
-     "by": {
-      "option": "pedal",
-      "part": "loop_mode"
+     "when": {
+      "eq": [
+       {
+        "option": "pedal",
+        "part": "loop_mode"
+       },
+       "orange"
+      ]
      },
-     "colours": {
-      "off": "off",
-      "orange": 2,
-      "blue": 6
-     }
+     "colour": 2,
+     "elif": [
+      {
+       "when": {
+        "eq": [
+         {
+          "option": "pedal",
+          "part": "loop_mode"
+         },
+         "blue"
+        ]
+       },
+       "colour": 6
+      }
+     ],
+     "unlit": "off"
     }
    },
    {
@@ -2592,24 +2607,19 @@ window.ICAPN_EXAMPLES = {
      ]
     },
     "light": {
-     "by": {
-      "option": "pedal",
-      "part": "loop_mode"
+     "when": {
+      "group": "orange_on"
      },
-     "colours": {
-      "orange": {
-       "when": {
-        "group": "orange_on"
-       },
-       "colour": 2
-      },
-      "blue": {
+     "colour": 2,
+     "elif": [
+      {
        "when": {
         "group": "blue_on"
        },
        "colour": 6
       }
-     }
+     ],
+     "unlit": "off"
     }
    }
   ]
