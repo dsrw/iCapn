@@ -24,7 +24,8 @@
 ## Records go one after another into the active half; a rig's latest record
 ## is its state. A half is active once it's sealed (a seal record in it), the
 ## half with the newest seal, and only while that seal is this firmware's: a
-## pedal flashed or updated starts every rig from its initial values. When the
+## pedal on another build (updated, or flashed with another) starts every rig
+## from its initial values. When the
 ## active half is full the log moves to the other: erased, the new record
 ## first, then the latest of each rig still worth keeping (`wanted`, the live
 ## rig first, as many as fill half of it), then the seal. Until that seal is
