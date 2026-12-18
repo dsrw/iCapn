@@ -1,0 +1,551 @@
+# Converted from db/gear/fractal_axe_fx3.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: Fractal Audio
+device_name: Axe-Fx III (Mark I, Mark II, Turbo), FM3, FM9
+device_type: guitar_processor
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'Presets are bank select CC 0 (0-7; the FM3 and FM9 have 512 presets, banks 0-3; the Axe-Fx
+  III Mark I 512) plus program change, preset 000 being 0, 0 (a Display Offset of 1 shows it as 001):
+  000-007 listed, as all of them would take most of the pedal''s settings; the bank is taken with the
+  next preset''s program change. Scenes 1-8 by CC value 0-7. None of the three has fixed CCs (the wiki):
+  Scene Select, the blocks, tap tempo, tuner, looper and external controllers are each assigned in SETUP
+  > MIDI/Remote. The CCs here are a proposal to set up there: Scene Select on CC 34 (the FM manuals''
+  own example) and the rest the Axe-Fx II''s fixed CCs, with Effect Bypass Mode on Value (0-63 off, 64-127
+  on). Block channels (CC value 0-3 = A-D), Preset Inc/Dec and volumes are assignable too, with nothing
+  to propose. The FM3 has no MIDI over USB: use its 5-pin MIDI in. What it sends back: a program change
+  on preset load (Send MIDI PC), Scene MIDI block messages, and with Send Realtime Sysex on, tempo and
+  tuner SysEx on MIDI out (not USB). Its published SysEx (Axe-Fx III MIDI for Third-Party Devices, firmware
+  1.13 on) sets and queries bypass, channel and scene, gives preset and scene names, looper state, tap
+  and tuner, and a status dump of every block: two-way, https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf'
+cc:
+- name: Amp 1
+  value: 37
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Amp 1
+  role: block_toggle
+  slot: amp 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Amp 2
+  value: 38
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Amp 2
+  role: block_toggle
+  slot: amp 2
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Cab 1
+  value: 39
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Cab 1
+  role: block_toggle
+  slot: cab 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Chorus 1
+  value: 41
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Chorus 1
+  role: block_toggle
+  slot: chorus 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Compressor 1
+  value: 43
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: compressor 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Delay 1
+  value: 47
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Delay 1
+  role: block_toggle
+  slot: delay 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Delay 2
+  value: 48
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Delay 2
+  role: block_toggle
+  slot: delay 2
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Drive 1
+  value: 49
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Drive 1
+  role: block_toggle
+  slot: drive 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Drive 2
+  value: 50
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Drive 2
+  role: block_toggle
+  slot: drive 2
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Flanger 1
+  value: 56
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: flanger 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Phaser 1
+  value: 75
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Phaser 1
+  role: block_toggle
+  slot: phaser 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Pitch 1
+  value: 77
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Pitch 1
+  role: block_toggle
+  slot: pitch 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Reverb 1
+  value: 83
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Reverb 1
+  role: block_toggle
+  slot: reverb 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Reverb 2
+  value: 84
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Reverb 2
+  role: block_toggle
+  slot: reverb 2
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Tremolo 1
+  value: 90
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: tremolo 1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Wah 1
+  value: 97
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Wah 1
+  role: wah
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Tuner
+  value: 15
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Tuner
+  role: tuner
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: Input 1 volume
+  value: 10
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: volume
+  slot: Input 1 volume
+  kind: range
+  source: axe2
+- name: Output 1 volume
+  value: 11
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: volume
+  slot: Output 1 volume
+  kind: range
+  source: axe2
+- name: External 1
+  value: 16
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: parameter
+  slot: external 1
+  kind: range
+  source: axe2
+- name: External 2
+  value: 17
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: parameter
+  slot: external 2
+  kind: range
+  source: axe2
+- name: External 3
+  value: 18
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: parameter
+  slot: external 3
+  kind: range
+  source: axe2
+- name: External 4
+  value: 19
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: parameter
+  slot: external 4
+  kind: range
+  source: axe2
+- name: Bank
+  value: 0
+  description: ''
+  type: group
+  min: 0
+  max: 7
+  label: Bank
+  role: bank_select
+  kind: choice
+  choices:
+  - value: 0
+    name: 000-127
+    label: 000-127
+  - value: 1
+    name: 128-255
+    label: 128-255
+  - value: 2
+    name: 256-383
+    label: 256-383
+  - value: 3
+    name: 384-511
+    label: 384-511
+  - value: 4
+    name: 512-639
+    label: 512-639
+  - value: 5
+    name: 640-767
+    label: 640-767
+  - value: 6
+    name: 768-895
+    label: 768-895
+  - value: 7
+    name: 896-1023
+    label: 896-1023
+- name: Scene
+  value: 34
+  description: ''
+  type: group
+  min: 0
+  max: 7
+  label: Scene
+  role: scene_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Scene 1
+    label: Scene 1
+    slot: 1
+  - value: 1
+    name: Scene 2
+    label: Scene 2
+    slot: 2
+  - value: 2
+    name: Scene 3
+    label: Scene 3
+    slot: 3
+  - value: 3
+    name: Scene 4
+    label: Scene 4
+    slot: 4
+  - value: 4
+    name: Scene 5
+    label: Scene 5
+    slot: 5
+  - value: 5
+    name: Scene 6
+    label: Scene 6
+    slot: 6
+  - value: 6
+    name: Scene 7
+    label: Scene 7
+    slot: 7
+  - value: 7
+    name: Scene 8
+    label: Scene 8
+    slot: 8
+  source: fm3
+  confidence: low
+- name: Tap tempo
+  value: 14
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: tap_tempo
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Next scene
+  value: 123
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: scene_up
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Previous scene
+  value: 124
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: scene_down
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Looper record
+  value: 28
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_record
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Looper play
+  value: 29
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_play
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Looper once
+  value: 30
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_once
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Looper overdub
+  value: 31
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_overdub
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Looper reverse
+  value: 32
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_reverse
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Looper half speed
+  value: 120
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_half_speed
+  kind: trigger
+  send: 127
+  source: axe2
+- name: Looper undo
+  value: 121
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_undo
+  kind: trigger
+  send: 127
+  source: axe2
+firmware: firmware of 2025-26 (owner's manuals as published); presets by bank select CC 0 plus program
+  change, PC Mapping off
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: '000'
+    label: '000'
+    role: preset_select
+  - pc: 1
+    name: '001'
+    label: '001'
+    role: preset_select
+  - pc: 2
+    name: '002'
+    label: '002'
+    role: preset_select
+  - pc: 3
+    name: '003'
+    label: '003'
+    role: preset_select
+  - pc: 4
+    name: '004'
+    label: '004'
+    role: preset_select
+  - pc: 5
+    name: '005'
+    label: '005'
+    role: preset_select
+  - pc: 6
+    name: '006'
+    label: '006'
+    role: preset_select
+  - pc: 7
+    name: '007'
+    label: '007'
+    role: preset_select
+sources:
+- id: manual
+  kind: official
+  title: Fractal Audio Axe-Fx III owner's manual, "The MIDI/Remote Menu" and "MIDI Reference Tables" (bank
+    and PC, CC value to scene); the FM3 and FM9 manuals' are the same
+  url: https://www.fractalaudio.com/downloads/manuals/axe-fx-3/Axe-Fx-III-Owners-Manual.pdf
+- id: fm3
+  kind: official
+  title: Fractal Audio FM3 owner's manual, MIDI/Remote and MIDI Reference Tables (512 presets, banks 0-3;
+    Scene Select example CC 34)
+  url: https://www.fractalaudio.com/downloads/manuals/FM3/FM3-Owners-Manual.pdf
+- id: fm9
+  kind: official
+  title: Fractal Audio FM9 owner's manual, MIDI/Remote and MIDI Reference Tables (512 presets, banks 0-3)
+  url: https://www.fractalaudio.com/downloads/manuals/FM9/FM9-Owners-Manual.pdf
+- id: wiki
+  kind: community
+  title: 'Fractal Audio wiki, "MIDI": the Axe-Fx III, FM3 and FM9 have no fixed CCs; the Axe-Fx II''s
+    fixed CC list'
+  url: https://wiki.fractalaudio.com/wiki/index.php?title=MIDI
+  note: read through the Wayback Machine (the wiki answers robots with a Cloudflare challenge)
+- id: axe2
+  kind: inferred
+  title: the Axe-Fx II's fixed CCs (Fractal wiki, "MIDI", Legacy devices), proposed here for the same
+    functions, which the Axe-Fx III, FM3 and FM9 leave unassigned
+  url: https://wiki.fractalaudio.com/wiki/index.php?title=MIDI
+  note: a scheme to set up in SETUP > MIDI/Remote (or with its Learn mode), not a default
+- id: sysex
+  kind: official
+  title: 'Axe-Fx III MIDI for Third-Party Devices, rev 1.4 (SysEx: bypass, channel, scene, names, looper,
+    tap, tuner, status dump)'
+  url: https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

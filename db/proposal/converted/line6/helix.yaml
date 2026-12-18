@@ -1,0 +1,515 @@
+# Converted from db/gear/helix.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: Line 6
+device_name: Helix (Floor, LT, Rack)
+device_type: guitar_processor
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'Presets are program changes within the current setlist (01A-32D as 0-127; 02B is 5, the
+  manual''s example): 01A-02D listed, as all 128 would take most of the pedal''s settings. The setlist
+  is bank select CC 32 (0-7), taken with the next preset''s program change; a snapshot CC 69 sent right
+  after a program change is held until the preset has loaded, so a preset can open on another snapshot.
+  CC 0 (Bank MSB, 0-7) is listed without more; the setlist is CC 32. CC 49-58 press FS1-FS5 and FS7-FS11
+  in whichever footswitch mode is on (FS6 has none; CC 71 is the Mode switch). The manual''s "CC 128,
+  Talent Boost" is a joke (there''s no CC 128), left out. Blocks and parameters have no fixed CCs: learn
+  them in Helix (Controller Assign, 0-63 off, 64-127 on) and add them as toggles and knobs. Program changes
+  must be on: Global Settings > MIDI/Tempo, MIDI PC Receive. MIDI channel: the base channel (1 here; settable).
+  What it sends back: a program change when a preset is chosen on it (MIDI PC Send), CC 69 when a snapshot
+  is chosen if Snapshot CC Send is on (off by default), MIDI clock if Send MIDI Clock is on, and its Command
+  Center messages.'
+cc:
+- name: Looper
+  value: 67
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Looper
+  role: block_toggle
+  slot: looper
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Looper play
+  value: 61
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: looper_play
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Looper reverse
+  value: 65
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: looper_reverse
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Looper half speed
+  value: 66
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: looper_half_speed
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: EXP 1
+  value: 1
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: EXP 1
+  role: expression
+  slot: 1
+  kind: range
+- name: EXP 2
+  value: 2
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: EXP 2
+  role: expression
+  slot: 2
+  kind: range
+- name: EXP 3
+  value: 3
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: EXP 3
+  role: expression
+  slot: 3
+  kind: range
+- name: Knob 1
+  value: 75
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 1
+  role: parameter
+  slot: 1
+  kind: range
+- name: Knob 2
+  value: 76
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 2
+  role: parameter
+  slot: 2
+  kind: range
+- name: Knob 3
+  value: 77
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 3
+  role: parameter
+  slot: 3
+  kind: range
+- name: Knob 4
+  value: 78
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 4
+  role: parameter
+  slot: 4
+  kind: range
+- name: Knob 5
+  value: 79
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 5
+  role: parameter
+  slot: 5
+  kind: range
+- name: Knob 6
+  value: 80
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  label: Knob 6
+  role: parameter
+  slot: 6
+  kind: range
+- name: Snapshot
+  value: 69
+  description: ''
+  type: group
+  min: 0
+  max: 7
+  label: Snapshot
+  role: scene_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Snapshot 1
+    slot: 1
+  - value: 1
+    name: Snapshot 2
+    slot: 2
+  - value: 2
+    name: Snapshot 3
+    slot: 3
+  - value: 3
+    name: Snapshot 4
+    slot: 4
+  - value: 4
+    name: Snapshot 5
+    slot: 5
+  - value: 5
+    name: Snapshot 6
+    slot: 6
+  - value: 6
+    name: Snapshot 7
+    slot: 7
+  - value: 7
+    name: Snapshot 8
+    slot: 8
+- name: Setlist
+  value: 32
+  description: ''
+  type: group
+  min: 0
+  max: 7
+  label: Setlist
+  role: setlist_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Factory 1
+  - value: 1
+    name: Factory 2
+  - value: 2
+    name: User 1
+    label: User 1
+  - value: 3
+    name: User 2
+    label: User 2
+  - value: 4
+    name: User 3
+    label: User 3
+  - value: 5
+    name: User 4
+    label: User 4
+  - value: 6
+    name: User 5
+    label: User 5
+  - value: 7
+    name: Templates
+- name: FS1
+  value: 49
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS1
+  role: footswitch
+  slot: FS1
+  kind: trigger
+  send: 127
+- name: FS2
+  value: 50
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS2
+  role: footswitch
+  slot: FS2
+  kind: trigger
+  send: 127
+- name: FS3
+  value: 51
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS3
+  role: footswitch
+  slot: FS3
+  kind: trigger
+  send: 127
+- name: FS4
+  value: 52
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS4
+  role: footswitch
+  slot: FS4
+  kind: trigger
+  send: 127
+- name: FS5
+  value: 53
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS5
+  role: footswitch
+  slot: FS5
+  kind: trigger
+  send: 127
+- name: FS7
+  value: 54
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS7
+  role: footswitch
+  slot: FS7
+  kind: trigger
+  send: 127
+- name: FS8
+  value: 55
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS8
+  role: footswitch
+  slot: FS8
+  kind: trigger
+  send: 127
+- name: FS9
+  value: 56
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS9
+  role: footswitch
+  slot: FS9
+  kind: trigger
+  send: 127
+- name: FS10
+  value: 57
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS10
+  role: footswitch
+  slot: FS10
+  kind: trigger
+  send: 127
+- name: FS11
+  value: 58
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: FS11
+  role: footswitch
+  slot: FS11
+  kind: trigger
+  send: 127
+- name: EXP toe switch
+  value: 59
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: EXP toe switch
+  kind: trigger
+  send: 127
+- name: Looper record
+  value: 60
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_record
+  kind: trigger
+  send: 127
+- name: Looper overdub
+  value: 60
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_overdub
+  kind: trigger
+  send: 0
+- name: Looper play once
+  value: 62
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_once
+  kind: trigger
+  send: 127
+- name: Looper undo
+  value: 63
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_undo
+  kind: trigger
+  send: 127
+- name: Tap tempo
+  value: 64
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: tap_tempo
+  kind: trigger
+  send: 127
+- name: Tuner
+  value: 68
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: Tuner
+  role: tuner
+  kind: trigger
+  send: 127
+- name: Next snapshot
+  value: 69
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: scene_up
+  kind: trigger
+  send: 8
+- name: Previous snapshot
+  value: 69
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: scene_down
+  kind: trigger
+  send: 9
+- name: Mode
+  value: 71
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  label: Mode
+  kind: trigger
+  send: 127
+- name: Previous preset
+  value: 72
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_down
+  kind: trigger
+  send: 0
+- name: Next preset
+  value: 72
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_up
+  kind: trigger
+  send: 127
+- name: Page left
+  value: 81
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: page_prev
+  kind: trigger
+  send: 0
+- name: Page right
+  value: 81
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: page_next
+  kind: trigger
+  send: 127
+firmware: firmware 3.80 (Floor, LT, Rack with Control), MIDI PC Receive on (Global Settings > MIDI/Tempo)
+covers:
+- helix
+- helixfloor
+- helixlt
+- helixrackandcontrol
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: 01A
+    label: 01A
+    role: preset_select
+  - pc: 1
+    name: 01B
+    label: 01B
+    role: preset_select
+  - pc: 2
+    name: 01C
+    label: 01C
+    role: preset_select
+  - pc: 3
+    name: 01D
+    label: 01D
+    role: preset_select
+  - pc: 4
+    name: 02A
+    label: 02A
+    role: preset_select
+  - pc: 5
+    name: 02B
+    label: 02B
+    role: preset_select
+  - pc: 6
+    name: 02C
+    label: 02C
+    role: preset_select
+  - pc: 7
+    name: 02D
+    label: 02D
+    role: preset_select
+sources:
+- id: manual
+  kind: official
+  title: Line 6 Helix 3.80 owner's manual (rev G), "MIDI" (the reserved CC table) and "Global Settings
+    > MIDI/Tempo"
+  url: https://line6.com/data/6/0a00051afda2673ccc1cc8e68/application/pdf/Helix%203.80%20Owner's%20Manual%20-%20English%20.pdf
+- id: helixhelp
+  kind: community
+  title: helixhelp.netlify.app, MIDI reference (Helix, HX Stomp, HX Effects)
+  url: https://helixhelp.netlify.app/tips-and-guides/universal/midi
+  note: agrees with the 3.80 manual on CCs 0-69 and 72; it predates CC 71 (Mode) and 75-81 (knobs, pages),
+    listing 70-76 as reserved
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

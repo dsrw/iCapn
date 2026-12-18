@@ -1,0 +1,397 @@
+# Converted from db/gear/thu.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: Overloud
+device_name: TH-U (desktop, iOS, AUv3)
+device_type: plugin
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'The CCs are THU''s predefined global MIDI bindings (manual v2, "MIDI"): nothing to set
+  up, but they can be relearned or cleared in its MIDI preferences. Presets by program change within the
+  current bank (128 a bank; Preset 1 sent as 0; the first 8 listed): Program Changes must be on in its
+  MIDI preferences (the manual doesn''t say whether it is by default; a forum user found TH-U for iOS
+  ignoring program changes). The predefined list also has "PC 7: Toggle Direct Preset Recall", the same
+  message as Preset 8: it''s the Direct recall action here, and Preset 8 may toggle that instead on an
+  unchanged THU. Banks: THU takes "standard MIDI bank change messages" (v2); which CC isn''t said, so
+  the Bank list''s CC 0 is inferred (low). The manual doesn''t give the values that turn an effect on
+  and off (127 on, 0 off here) or how the scene and looper CCs read their value (127 sent). MIDI input
+  on all channels by default (standalone; settable). The manual describes no MIDI output: it sends nothing
+  back.'
+cc:
+- name: Amp
+  value: 33
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Amp
+  role: block_toggle
+  slot: amp
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Distortion
+  value: 34
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: distortion
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Overdrive
+  value: 35
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: overdrive
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Chorus
+  value: 36
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Chorus
+  role: block_toggle
+  slot: chorus
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Delay
+  value: 37
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Delay
+  role: block_toggle
+  slot: delay
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Wah
+  value: 38
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Wah
+  role: wah
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Reverb
+  value: 39
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Reverb
+  role: block_toggle
+  slot: reverb
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Flanger
+  value: 40
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Flanger
+  role: block_toggle
+  slot: flanger
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Volume pedal
+  value: 11
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: expression
+  kind: range
+- name: Output level
+  value: 7
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: volume
+  slot: Output level
+  kind: range
+- name: 'Scene: A'
+  value: 20
+  description: ''
+  type: fixed
+  min: 127
+  max: 127
+  label: A
+  role: scene_select
+  slot: 1
+  kind: trigger
+  send: 127
+- name: 'Scene: B'
+  value: 21
+  description: ''
+  type: fixed
+  min: 127
+  max: 127
+  label: B
+  role: scene_select
+  slot: 2
+  kind: trigger
+  send: 127
+- name: 'Scene: C'
+  value: 22
+  description: ''
+  type: fixed
+  min: 127
+  max: 127
+  label: C
+  role: scene_select
+  slot: 3
+  kind: trigger
+  send: 127
+- name: 'Scene: D'
+  value: 23
+  description: ''
+  type: fixed
+  min: 127
+  max: 127
+  label: D
+  role: scene_select
+  slot: 4
+  kind: trigger
+  send: 127
+- name: Bank
+  value: 0
+  description: ''
+  type: group
+  min: 0
+  max: 3
+  label: Bank
+  role: bank_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Bank 1
+    label: Bank 1
+  - value: 1
+    name: Bank 2
+    label: Bank 2
+  - value: 2
+    name: Bank 3
+    label: Bank 3
+  - value: 3
+    name: Bank 4
+    label: Bank 4
+  source: bank
+- name: Previous preset
+  value: 16
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_down
+  kind: trigger
+  send: 127
+- name: Next preset
+  value: 17
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_up
+  kind: trigger
+  send: 127
+- name: Previous bank
+  value: 18
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: bank_down
+  kind: trigger
+  send: 127
+- name: Next bank
+  value: 19
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: bank_up
+  kind: trigger
+  send: 127
+- name: Open looper
+  value: 48
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+- name: Track 1 start
+  value: 49
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_play
+  slot: track 1
+  kind: trigger
+  send: 127
+- name: Track 2 start
+  value: 50
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_play
+  slot: track 2
+  kind: trigger
+  send: 127
+- name: Track 1 stop
+  value: 51
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_stop
+  slot: track 1
+  kind: trigger
+  send: 127
+- name: Track 2 stop
+  value: 52
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_stop
+  slot: track 2
+  kind: trigger
+  send: 127
+- name: Start/Stop
+  value: 53
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+- name: Track 1 undo
+  value: 54
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_undo
+  slot: track 1
+  kind: trigger
+  send: 127
+- name: Track 2 undo
+  value: 55
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_undo
+  slot: track 2
+  kind: trigger
+  send: 127
+- name: Track 1 clear
+  value: 56
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_clear
+  slot: track 1
+  kind: trigger
+  send: 127
+- name: Track 2 clear
+  value: 57
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_clear
+  slot: track 2
+  kind: trigger
+  send: 127
+- name: Clear all
+  value: 58
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+firmware: THU v2 (manual 2024; v2.2 current), its predefined MIDI bindings, Program Changes on in its
+  MIDI preferences
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: Preset 1
+    label: Preset 1
+    role: preset_select
+  - pc: 1
+    name: Preset 2
+    label: Preset 2
+    role: preset_select
+  - pc: 2
+    name: Preset 3
+    label: Preset 3
+    role: preset_select
+  - pc: 3
+    name: Preset 4
+    label: Preset 4
+    role: preset_select
+  - pc: 4
+    name: Preset 5
+    label: Preset 5
+    role: preset_select
+  - pc: 5
+    name: Preset 6
+    label: Preset 6
+    role: preset_select
+  - pc: 6
+    name: Preset 7
+    label: Preset 7
+    role: preset_select
+  - pc: 7
+    name: Preset 8
+    label: Preset 8
+    role: preset_select
+  - pc: 7
+    name: Direct recall
+sources:
+- id: manual
+  kind: official
+  title: 'Overloud THU v2 user manual (2024), "MIDI": the predefined binding list'
+  url: https://s3.us-east-1.amazonaws.com/Overloud/TH-U/THU+v2+User+Manual.pdf
+- id: manual14
+  kind: mirror
+  title: 'Overloud TH-U user manual v1.4 (2021), "MIDI": Program Changes, MIDI input channel'
+  url: https://r2.gear4music.com/media/82/828984/download_828984.pdf
+  note: a retailer's copy of Overloud's manual; it has no default binding list
+- id: kvr
+  kind: forum
+  title: 'KVR forum, "TH-U and FCB1010" (2021): TH-U for iOS answering CC but not a pedal''s program changes'
+  url: https://www.kvraudio.com/forum/viewtopic.php?p=7999527
+- id: bank
+  kind: inferred
+  title: the manual's "standard MIDI bank change messages" read as bank select CC 0
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

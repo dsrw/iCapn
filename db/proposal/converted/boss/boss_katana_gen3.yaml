@@ -1,0 +1,184 @@
+# Converted from db/gear/boss_katana_gen3.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: BOSS
+device_name: KATANA-HEAD Gen 3, KATANA-Artist Gen 3, KATANA-Artist HEAD Gen 3 (the models with MIDI IN)
+device_type: amp
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'Channels by program change 1-9 (sent as 0-8): bank A CH1-4, the panel, bank B CH1-4. Effects
+  on with 64-127, off with 0-63; turning an EFFECTS knob overrides them. Only the HEAD, Artist and Artist
+  HEAD have MIDI IN. The receive channel is 1-4, chosen by holding CH1-CH4 while powering on (1 from the
+  factory); no Omni. The pedal CCs differ from the MkII''s (80 is the EXP pedal here). What it sends back:
+  nothing over MIDI IN (a receive-only jack). BOSS TONE STUDIO talks to it over USB in Roland SysEx that
+  BOSS hasn''t published; the community reverse-engineered much of it (katana-midi-bridge, https://github.com/snhirsch/katana-midi-bridge).'
+cc:
+- name: Booster
+  value: 16
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Booster
+  role: block_toggle
+  slot: booster
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Mod
+  value: 17
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Mod
+  role: block_toggle
+  slot: mod
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: FX
+  value: 18
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: FX
+  role: block_toggle
+  slot: fx
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Delay
+  value: 19
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Delay
+  role: block_toggle
+  slot: delay
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Reverb
+  value: 20
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Reverb
+  role: block_toggle
+  slot: reverb
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Effect loop
+  value: 21
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: effect loop
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: GA-FC FS1
+  value: 83
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: ga-fc fs1
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: GA-FC FS2
+  value: 84
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: ga-fc fs2
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: EXP pedal
+  value: 80
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: expression
+  kind: range
+- name: GA-FC EXP 1 (FX)
+  value: 81
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: expression
+  kind: range
+- name: GA-FC EXP 2 (volume)
+  value: 82
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: expression
+  kind: range
+firmware: the KATANA Gen 3 Reference Manual (rev 02)
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: 'A: CH1'
+    label: 'A: CH1'
+    role: preset_select
+  - pc: 1
+    name: 'A: CH2'
+    label: 'A: CH2'
+    role: preset_select
+  - pc: 2
+    name: 'A: CH3'
+    label: 'A: CH3'
+    role: preset_select
+  - pc: 3
+    name: 'A: CH4'
+    label: 'A: CH4'
+    role: preset_select
+  - pc: 4
+    name: Panel
+    label: Panel
+    role: preset_select
+  - pc: 5
+    name: 'B: CH1'
+    label: 'B: CH1'
+    role: preset_select
+  - pc: 6
+    name: 'B: CH2'
+    label: 'B: CH2'
+    role: preset_select
+  - pc: 7
+    name: 'B: CH3'
+    label: 'B: CH3'
+    role: preset_select
+  - pc: 8
+    name: 'B: CH4'
+    label: 'B: CH4'
+    role: preset_select
+sources:
+- id: manual
+  kind: official
+  title: 'BOSS KATANA Gen 3 Reference Manual, MIDI IN connector: receive channel and received data (PC
+    1-9, CC)'
+  url: https://static.roland.com/assets/media/pdf/KTN3_reference_eng02_W.pdf
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py
