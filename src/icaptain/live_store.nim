@@ -368,7 +368,7 @@ proc encode*(st: LiveState): seq[uint8] =
     for id in sn.ids: result.put_u32(id)
     result.add uint8(sn.slots)
     result.add sn.stored
-    for v in sn.values: result.put_value(v)
+    for x in 0 ..< sn.values.len: result.put_value(sn.value(x))   # (each with its type, as it was)
     inc n
   result[at] = uint8(n)
 
@@ -452,8 +452,12 @@ proc decode*(b: open_array[uint8], st: var LiveState): bool =
     for x in 0 ..< c: sn.ids.add r.u32()
     sn.slots = r.u8()
     sn.stored = uint8(r.u8())
+    sn.types = new_seq[StateType](c)
     for x in 0 ..< c * sn.slots:
       if not r.ok: break
-      sn.values.add r.value()
+      let v = r.value()
+      if x < c: sn.types[x] = v.ty
+      elif v.ty != sn.types[x mod c]: r.ok = false      # (a memory's type is its own in every slot)
+      sn.values.add v.raw
     st.kept.snapshots.add sn
   r.ok and r.i == b.len

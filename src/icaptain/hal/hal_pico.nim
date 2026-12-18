@@ -13,6 +13,7 @@
 import ./pico/[sdk, backlight, ws2812, radio, encoder, flash, usb, display]
 import std/volatile
 import ../dfu/[layout, flash_region]
+import ../flash_chip
 
 const
   ADC_BASE_GPIO = 26   ## GP26..29 are ADC inputs 0..3
@@ -67,6 +68,7 @@ type
     enc_accum: int                ## accumulated quarter-steps
     gear*: bool                   ## USB is the host of a MIDI device (gear mode, `usb_start`)
     bends*: bool                  ## the tuner's up: pitch bends are queued (TUNER.md); else dropped
+    flash_bytes: uint32           ## the flash the pedal uses (`flash_chip.flash_size`: the chip's and the board's)
 
 # --- helpers ---------------------------------------------------------------
 
@@ -81,12 +83,26 @@ proc adc_input_of(gpio: Pin): int =
 
 # --- lifecycle -------------------------------------------------------------
 
+proc sdk_flash_do_cmd(tx: ptr uint8, rx: ptr uint8, count: csize_t) {.
+  importc: "flash_do_cmd", header: "hardware/flash.h".}
+
+proc read_jedec_id(): array[3, uint8] =
+  ## The flash chip's JEDEC ID (command 0x9F): maker, type, capacity. At boot,
+  ## before core1 runs; interrupts off meanwhile (XIP is off while it's asked).
+  var tx = [0x9F'u8, 0, 0, 0]
+  var rx: array[4, uint8]
+  let saved = save_and_disable_interrupts()
+  sdk_flash_do_cmd(addr tx[0], addr rx[0], 4)
+  restore_interrupts(saved)
+  [rx[1], rx[2], rx[3]]
+
 proc init*(_: typedesc[Hal], board: Board): Hal =
   result.board = board
   result.pixels = new_seq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
   result.pixels_dirty = true            # stream the first frame even if all-off
 
   stdio_init_all()
+  result.flash_bytes = flash_size(read_jedec_id(), uint32(board.flash_size))
 
   # Backlight FIRST (STD10: GP8, active-high — confirmed by probe). backlight_init
   # starts it at 0 (off), so the panel's power-on RAM is never lit during ST7789
@@ -615,26 +631,60 @@ proc flash_save_staged*(self: Hal, n: int) =
   frame_head(staged(), FLASH_MAGIC, n)
   config_write_staged(12 + n)
 
-# --- saved rigs (rig_store.nim): their flash region, read in place ---------------
+# --- saved rigs (rig_store.nim): their sectors, read in place --------------------
 # (Erased and programmed as the firmware update is: dfu/flash_region, core1
 # parked and interrupts off for each. In the simulator without nemu's
-# `flashWrites` nothing's written, and the store's read-back says so.)
+# `flashWrites` nothing's written, and the store's read-back says so.) Never
+# outside `flash_chip.rig_areas`: past the chip's end a write lands on the
+# bootloader.
 
-proc rigs_slots*(self: Hal): int = RIG_SLOTS
-
-proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
-  if dst.len > 0: copy_mem(addr dst[0], flash_ptr(RIGS_OFFSET + offset), dst.len)
+proc flash_size*(self: Hal): uint32 = self.flash_bytes
+  ## The flash the pedal uses (the chip's and the board's smaller: `flash_chip`).
 
 proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
-  flash_ptr(RIGS_OFFSET + offset)
+  flash_ptr(offset)
 
-proc rigs_erase*(self: var Hal, offset, len: uint32) =
-  do_assert offset + len <= RIGS_LEN
-  region_erase(RIGS_OFFSET + offset, len)
+proc rigs_erase*(self: var Hal, sector: uint32) =
+  do_assert sector mod SECTOR_LEN == 0 and in_rig_areas(sector, SECTOR_LEN, self.flash_bytes)
+  region_erase(sector, SECTOR_LEN)
 
 proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
-  do_assert offset + uint32(page.len) <= RIGS_LEN
-  region_program(RIGS_OFFSET + offset, page)
+  do_assert offset mod PAGE_LEN == 0 and in_rig_areas(offset, uint32(page.len), self.flash_bytes)
+  region_program(offset, page)
+
+# --- the rules program, made in place (a saved or demo rig's, inflated) ------------
+
+proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
+  ## Where a program of up to RULES_REGION - 12 bytes is made, to be kept
+  ## (`rules_save_staged`) or only looked at (the config's staging area: no heap).
+  rules_staging()
+
+proc rules_save_staged*(self: var Hal, n: int): bool =
+  ## Keep the program made at `rules_stage` (`n` bytes: 0 removes it).
+  if n <= 0 or 12 + n > RULES_REGION: return self.rules_save([])
+  let p = rules_staging()
+  let sim = in_simulator()
+  if sim:
+    sim_rules = @[]             # (as `rules_save`: the old one's RAM back first)
+    sim_rules_saved = false
+  let h = fnv1a_bytes(p, n)
+  var head: array[12, uint8]
+  for i in 0 .. 3: head[i] = uint8(RULES_MAGIC[i])
+  for k in 0 .. 3: head[4 + k] = uint8(uint32(n) shr (8 * k))
+  for k in 0 .. 3: head[8 + k] = uint8(h shr (8 * k))
+  rules_write_staged(head, n)
+  if sim:
+    # In flash now with nemu's `flashWrites` (read in place, as on a pedal);
+    # otherwise kept in RAM (still in the staging area: programming doesn't change it).
+    let (d, k) = self.rules_load()
+    if k != n or cmp_mem(d, p, n) != 0:
+      sim_rules = new_seq[uint8](n)
+      copy_mem(addr sim_rules[0], p, n)
+      sim_rules_saved = true
+  true
+
+proc rules_unstage*(self: var Hal) = discard
+  ## Done with `rules_stage` without keeping it.
 
 # --- the kept state (live_store.nim): its flash region, read in place ------------
 # (As the saved rigs': erased and programmed through dfu/flash_region; in the

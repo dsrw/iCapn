@@ -72,6 +72,9 @@ type
                               ## pedal is the USB host (gear mode, USB-HOST.md); active-high
     din*: DinSpec
     radio*: RadioSpec
+    flash_size*: int          ## the flash chip it's built with, in bytes (0: 2 MB, what
+                              ## every RP2040 pedal has); the pedal uses the smaller of
+                              ## this and what the chip says (`flash_chip`)
 
 const
   TBD_PIN* = -1 ## a hardware pin the probe has yet to confirm (SPEC §12)

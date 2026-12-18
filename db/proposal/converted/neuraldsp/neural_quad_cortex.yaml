@@ -1,0 +1,522 @@
+# Converted from db/gear/neural_quad_cortex.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: Neural DSP
+device_name: Quad Cortex, Quad Cortex mini
+device_type: guitar_processor
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: 'Presets by program change within the preset group (CC 0: 0 for presets 0-127, 1 for 128-255)
+  of the setlist (CC 32: 0 Factory, 1 My Presets, 2-12 the user setlists; the first three listed), each
+  taken with the next program change: the first bank (1A-1H, 0-7) listed. Block bypass is by row (CC 65-68)
+  and a value saying the slot and on or off: row 1 listed (rows 2-4 are the same on CC 66-68; values 90-109
+  mute and solo the row''s output). Footswitch CCs press the switch in whatever mode is on. On the QC
+  mini, CC 39-42 are footswitches A-D of page II and CC 64 swaps the pages. Looper X''s other settings
+  (duplicate mode, MIDI clock start, perform / parameters, routing: CC 57, 59-61) are left out. Its MIDI
+  input channel is set in Settings > Device > MIDI (Omni receives all; channel 1 here). What it sends
+  back: only what a preset''s Preset MIDI Out assigns (on preset load, on its footswitches and expression
+  pedals) and MIDI clock out; there is no published two-way protocol (no SysEx for names or state).'
+cc:
+- name: Tuner
+  value: 45
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Tuner
+  role: tuner
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Gig View
+  value: 46
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Gig View
+  role: view
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Looper X
+  value: 48
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Looper X
+  role: block_toggle
+  slot: looper x
+  kind: toggle
+  off_value: 0
+  on_value: 127
+- name: Row 1 gate
+  value: 65
+  description: 0 off, 5 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 gate
+  kind: toggle
+  off_value: 0
+  on_value: 5
+- name: Row 1 slot 1
+  value: 65
+  description: 10 off, 15 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 slot 1
+  kind: toggle
+  off_value: 10
+  on_value: 15
+- name: Row 1 slot 2
+  value: 65
+  description: 20 off, 25 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 slot 2
+  kind: toggle
+  off_value: 20
+  on_value: 25
+- name: Row 1 slot 3
+  value: 65
+  description: 30 off, 35 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 slot 3
+  kind: toggle
+  off_value: 30
+  on_value: 35
+- name: Row 1 slot 4
+  value: 65
+  description: 40 off, 45 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 slot 4
+  kind: toggle
+  off_value: 40
+  on_value: 45
+- name: Row 1 slot 5
+  value: 65
+  description: 50 off, 55 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 slot 5
+  kind: toggle
+  off_value: 50
+  on_value: 55
+- name: Row 1 slot 6
+  value: 65
+  description: 60 off, 65 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 slot 6
+  kind: toggle
+  off_value: 60
+  on_value: 65
+- name: Row 1 slot 7
+  value: 65
+  description: 70 off, 75 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 slot 7
+  kind: toggle
+  off_value: 70
+  on_value: 75
+- name: Row 1 slot 8
+  value: 65
+  description: 80 off, 85 on.
+  type: group
+  min: 0
+  max: 127
+  role: block_toggle
+  slot: row 1 slot 8
+  kind: toggle
+  off_value: 80
+  on_value: 85
+- name: Page II (QC mini)
+  value: 64
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: mini
+- name: Expression 1
+  value: 1
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: expression
+  slot: 1
+  kind: range
+- name: Expression 2
+  value: 2
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: expression
+  slot: 2
+  kind: range
+- name: Setlist
+  value: 32
+  description: ''
+  type: group
+  min: 0
+  max: 4
+  label: Setlist
+  role: setlist_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Factory Presets
+  - value: 1
+    name: My Presets
+  - value: 2
+    name: User 1
+    label: User 1
+  - value: 3
+    name: User 2
+    label: User 2
+  - value: 4
+    name: User 3
+    label: User 3
+- name: Preset group
+  value: 0
+  description: ''
+  type: group
+  min: 0
+  max: 1
+  kind: choice
+  choices:
+  - value: 0
+    name: Presets 0-127
+  - value: 1
+    name: Presets 128-255
+- name: Scene
+  value: 43
+  description: ''
+  type: group
+  min: 0
+  max: 7
+  label: Scene
+  role: scene_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Scene A
+    label: Scene A
+    slot: 1
+  - value: 1
+    name: Scene B
+    label: Scene B
+    slot: 2
+  - value: 2
+    name: Scene C
+    label: Scene C
+    slot: 3
+  - value: 3
+    name: Scene D
+    label: Scene D
+    slot: 4
+  - value: 4
+    name: Scene E
+    label: Scene E
+    slot: 5
+  - value: 5
+    name: Scene F
+    label: Scene F
+    slot: 6
+  - value: 6
+    name: Scene G
+    label: Scene G
+    slot: 7
+  - value: 7
+    name: Scene H
+    label: Scene H
+    slot: 8
+- name: Mode
+  value: 47
+  description: ''
+  type: group
+  min: 0
+  max: 2
+  label: Mode
+  kind: choice
+  choices:
+  - value: 0
+    name: Preset
+    label: Preset
+  - value: 1
+    name: Scene
+    label: Scene
+  - value: 2
+    name: Stomp
+    label: Stomp
+- name: Tap tempo
+  value: 44
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: tap_tempo
+  kind: trigger
+  send: 127
+- name: Previous preset
+  value: 63
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_down
+  kind: trigger
+  send: 0
+- name: Next preset
+  value: 63
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: preset_up
+  kind: trigger
+  send: 1
+- name: Footswitch A
+  value: 35
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: Footswitch A
+  kind: trigger
+  send: 127
+- name: Footswitch B
+  value: 36
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: Footswitch B
+  kind: trigger
+  send: 127
+- name: Footswitch C
+  value: 37
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: Footswitch C
+  kind: trigger
+  send: 127
+- name: Footswitch D
+  value: 38
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: Footswitch D
+  kind: trigger
+  send: 127
+- name: Footswitch E
+  value: 39
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: Footswitch E
+  kind: trigger
+  send: 127
+- name: Footswitch F
+  value: 40
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: Footswitch F
+  kind: trigger
+  send: 127
+- name: Footswitch G
+  value: 41
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: Footswitch G
+  kind: trigger
+  send: 127
+- name: Footswitch H
+  value: 42
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: footswitch
+  slot: Footswitch H
+  kind: trigger
+  send: 127
+- name: Looper record / overdub
+  value: 53
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_record
+  kind: trigger
+  send: 127
+- name: Looper play / stop
+  value: 54
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_play
+  kind: trigger
+  send: 127
+- name: Looper undo / redo
+  value: 56
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_undo
+  kind: trigger
+  send: 127
+- name: Looper reverse
+  value: 55
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_reverse
+  kind: trigger
+  send: 127
+- name: Looper half speed
+  value: 51
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_half_speed
+  kind: trigger
+  send: 127
+- name: Looper one shot
+  value: 50
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: looper_once
+  kind: trigger
+  send: 127
+- name: Looper duplicate
+  value: 49
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+- name: Looper punch in / out
+  value: 52
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  kind: trigger
+  send: 127
+firmware: CorOS 4.2.0
+covers:
+- quadcortex
+- quadcortexmini
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: 1A
+    label: 1A
+    role: preset_select
+    source: names
+  - pc: 1
+    name: 1B
+    label: 1B
+    role: preset_select
+    source: names
+  - pc: 2
+    name: 1C
+    label: 1C
+    role: preset_select
+    source: names
+  - pc: 3
+    name: 1D
+    label: 1D
+    role: preset_select
+    source: names
+  - pc: 4
+    name: 1E
+    label: 1E
+    role: preset_select
+    source: names
+  - pc: 5
+    name: 1F
+    label: 1F
+    role: preset_select
+    source: names
+  - pc: 6
+    name: 1G
+    label: 1G
+    role: preset_select
+    source: names
+  - pc: 7
+    name: 1H
+    label: 1H
+    role: preset_select
+    source: names
+sources:
+- id: manual
+  kind: official
+  title: 'Neural DSP Quad Cortex user manual (CorOS 4.2.0), "MIDI Support": Incoming MIDI Messages and
+    the Incoming MIDI CC List'
+  url: https://neuraldsp.com/manual/quad-cortex
+- id: mini
+  kind: official
+  title: Neural DSP Quad Cortex mini user manual (CorOS 4.2.0), Incoming MIDI CC List (CC 64 page swap;
+    CC 39-42 footswitches A-D on page II)
+  url: https://neuraldsp.com/manual/quad-cortex-mini
+- id: names
+  kind: inferred
+  title: presets named by bank and footswitch (1A-1H), as the manual's banks of eight on footswitches
+    A-H
+  url: https://neuraldsp.com/manual/quad-cortex
+  confidence: medium
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

@@ -208,15 +208,15 @@ proc config_in_place*(self: Hal): tuple[data: ptr UncheckedArray[char], len: int
   if sim_flash_len == 0: (nil, 0)
   else: (cast[ptr UncheckedArray[char]](addr sim_flash[0]), sim_flash_len)
 
-var sim_stage: array[16 * 1024 - 12, char]   ## (the device's staging buffer: `config_staging`)
+var sim_cfg_stage: array[16 * 1024 - 12, char]   ## (the device's staging buffer: `config_staging`)
 
 proc config_staging*(self: Hal, n: int): ptr UncheckedArray[char] =
   ## Where a config of `n` bytes is put to be saved (`flash_save_staged`).
-  if n <= 0 or n > sim_stage.len: nil else: cast[ptr UncheckedArray[char]](addr sim_stage[0])
+  if n <= 0 or n > sim_cfg_stage.len: nil else: cast[ptr UncheckedArray[char]](addr sim_cfg_stage[0])
 
 proc flash_save_staged*(self: Hal, n: int) =
-  if n <= 0 or n > sim_stage.len: return
-  for i in 0 ..< n: sim_flash[i] = sim_stage[i]
+  if n <= 0 or n > sim_cfg_stage.len: return
+  for i in 0 ..< n: sim_flash[i] = sim_cfg_stage[i]
   sim_flash_len = n
 
 var sim_rules: seq[uint8]
@@ -233,23 +233,27 @@ proc rules_save*(self: Hal, program: open_array[uint8]): bool =
 # Like dfu/flash_region_sim: erase sets a 4 KB sector to 0xFF, programming only
 # clears bits (a program needing a 0->1 trips an assert), and the tests can cut
 # the power: after `sim_rigs_ops_left` more erases or programs, nothing more is
-# written (as if it went dark there), until `sim_rigs_power_on`.
-
-const SIM_RIG_SLOTS = 18          ## (dfu/layout.nim's RIG_SLOTS)
-const SIM_RIG_SLOT_LEN = 0x9000   ## (and RIG_SLOT_LEN)
+# written (as if it went dark there), until `sim_rigs_power_on`. It holds the
+# flash from the saved rigs' region to `sim_flash_size` (2 MB unless a test
+# says more), and refuses an erase or program outside the store's areas.
 
 var
-  sim_rigs*: seq[uint8]
+  sim_rigs*: seq[uint8]           ## flash from RIGS_OFFSET on
+  sim_flash_size* = 0x200000'u32  ## the flash the pedal's said to use (`flash_chip.flash_size`)
   sim_rigs_ops_left* = -1         ## erases and programs before the power's cut (-1: never)
   sim_rigs_ops* = 0               ## erases and programs done (to cut at each in turn)
 
+const SIM_RIGS_AT* = 0x150000'u32 ## (dfu/layout.nim's RIGS_OFFSET)
+
 proc sim_rigs_ready() =
-  if sim_rigs.len == 0:
-    sim_rigs = new_seq[uint8](SIM_RIG_SLOTS * SIM_RIG_SLOT_LEN)
+  let want = int(sim_flash_size - SIM_RIGS_AT)
+  if sim_rigs.len != want:
+    sim_rigs = new_seq[uint8](want)
     for b in sim_rigs.mitems: b = 0xFF
 
-proc sim_rigs_reset*() =
-  ## A blank region (tests).
+proc sim_rigs_reset*(size = 0x200000'u32) =
+  ## A blank flash of `size` (tests).
+  sim_flash_size = size
   sim_rigs = @[]
   sim_rigs_ops_left = -1
   sim_rigs_ops = 0
@@ -262,31 +266,47 @@ proc sim_rigs_powered(): bool =
   if sim_rigs_ops_left > 0: dec sim_rigs_ops_left
   true
 
-proc rigs_slots*(self: Hal): int = SIM_RIG_SLOTS
+proc sim_in_areas(offset, len: uint32): bool =
+  ## (flash_chip.in_rig_areas)
+  (offset >= SIM_RIGS_AT and offset + len <= 0x1F2000'u32) or
+    (offset >= 0x200000'u32 and offset + len <= sim_flash_size)
 
-proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
-  sim_rigs_ready()
-  for k in 0 ..< dst.len: dst[k] = sim_rigs[int(offset) + k]
+proc flash_size*(self: Hal): uint32 = sim_flash_size
 
 proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
   sim_rigs_ready()
-  cast[ptr UncheckedArray[uint8]](sim_rigs[int(offset)].addr)
+  do_assert offset >= SIM_RIGS_AT and offset < sim_flash_size
+  cast[ptr UncheckedArray[uint8]](sim_rigs[int(offset - SIM_RIGS_AT)].addr)
 
-proc rigs_erase*(self: var Hal, offset, len: uint32) =
+proc rigs_erase*(self: var Hal, sector: uint32) =
   sim_rigs_ready()
-  do_assert offset mod 0x1000 == 0 and len mod 0x1000 == 0
-  do_assert int(offset + len) <= sim_rigs.len
+  do_assert sector mod 0x1000 == 0 and sim_in_areas(sector, 0x1000)
   if not sim_rigs_powered(): return
-  for k in int(offset) ..< int(offset + len): sim_rigs[k] = 0xFF
+  let o = int(sector - SIM_RIGS_AT)
+  for k in o ..< o + 0x1000: sim_rigs[k] = 0xFF
 
 proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
   sim_rigs_ready()
-  do_assert offset mod 256 == 0 and page.len mod 256 == 0
-  do_assert int(offset) + page.len <= sim_rigs.len
+  do_assert offset mod 256 == 0 and page.len mod 256 == 0 and sim_in_areas(offset, uint32(page.len))
   if not sim_rigs_powered(): return
   for k in 0 ..< page.len:
-    let o = int(offset) + k
-    # (0xFF leaves a byte as it is: how a delete programs one word of a header)
+    let o = int(offset - SIM_RIGS_AT) + k
+    # (0xFF leaves a byte as it is: how a commit or a delete programs part of a page)
     do_assert page[k] == 0xFF or (page[k] and not sim_rigs[o]) == 0,
       "program needs a 0->1 (no erase) at " & $o
     sim_rigs[o] = sim_rigs[o] and page[k]
+
+# --- the rules program, made in place (a saved or demo rig's, inflated) ------------
+
+var sim_stage: seq[uint8]
+
+proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
+  if sim_stage.len == 0: sim_stage = new_seq[uint8](16 * 1024 - 12)
+  cast[ptr UncheckedArray[uint8]](sim_stage[0].addr)
+
+proc rules_save_staged*(self: var Hal, n: int): bool =
+  if n <= 0: return self.rules_save([])
+  result = self.rules_save(sim_stage.to_open_array(0, n - 1))
+  sim_stage = @[]
+
+proc rules_unstage*(self: var Hal) = sim_stage = @[]

@@ -212,32 +212,47 @@ proc rules_save*(self: Hal, program: open_array[uint8]): bool =
   true
 
 # --- saved rigs (rig_store.nim): held by the host, in RAM ------------------------
+# A 2 MB pedal's (the region below the kept state: no flash past 2 MB here).
 
-const HOST_RIG_SLOTS = 18          ## (dfu/layout.nim's RIG_SLOTS and RIG_SLOT_LEN)
-const HOST_RIG_SLOT_LEN = 0x9000
+const
+  HOST_RIGS_AT = 0x150000'u32      ## (dfu/layout.nim's RIGS_OFFSET and RIGS_LEN)
+  HOST_RIGS_LEN = 0x0A2000
 
 proc rigs_ready() =
   if host_io.rigs.len == 0:
-    host_io.rigs = new_seq[uint8](HOST_RIG_SLOTS * HOST_RIG_SLOT_LEN)
+    host_io.rigs = new_seq[uint8](HOST_RIGS_LEN)
     for b in host_io.rigs.mitems: b = 0xFF
 
-proc rigs_slots*(self: Hal): int = HOST_RIG_SLOTS
-
-proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
-  rigs_ready()
-  for k in 0 ..< dst.len: dst[k] = host_io.rigs[int(offset) + k]
+proc flash_size*(self: Hal): uint32 = 0x200000'u32
 
 proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] =
   rigs_ready()
-  cast[ptr UncheckedArray[uint8]](host_io.rigs[int(offset)].addr)
+  cast[ptr UncheckedArray[uint8]](host_io.rigs[int(offset - HOST_RIGS_AT)].addr)
 
-proc rigs_erase*(self: var Hal, offset, len: uint32) =
+proc rigs_erase*(self: var Hal, sector: uint32) =
   rigs_ready()
-  for k in int(offset) ..< int(offset + len): host_io.rigs[k] = 0xFF
+  let o = int(sector - HOST_RIGS_AT)
+  for k in o ..< o + 0x1000: host_io.rigs[k] = 0xFF
 
 proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) =
   rigs_ready()
-  for k in 0 ..< page.len: host_io.rigs[int(offset) + k] = host_io.rigs[int(offset) + k] and page[k]
+  let o = int(offset - HOST_RIGS_AT)
+  for k in 0 ..< page.len: host_io.rigs[o + k] = host_io.rigs[o + k] and page[k]
+
+# --- the rules program, made in place (a saved or demo rig's, inflated) ------------
+
+var host_stage: seq[uint8]
+
+proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
+  if host_stage.len == 0: host_stage = new_seq[uint8](16 * 1024 - 12)
+  cast[ptr UncheckedArray[uint8]](host_stage[0].addr)
+
+proc rules_save_staged*(self: var Hal, n: int): bool =
+  if n <= 0: return self.rules_save([])
+  result = self.rules_save(host_stage.to_open_array(0, n - 1))
+  host_stage = @[]
+
+proc rules_unstage*(self: var Hal) = host_stage = @[]
 
 # --- the kept state (live_store.nim): held by the host, in RAM -------------------
 

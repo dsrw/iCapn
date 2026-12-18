@@ -13,7 +13,8 @@ from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
-from ../tools/demo_rigs import DEMOS, demo_doc
+from ../tools/demo_rigs import DEMOS, demo_doc, bundle
+from ../src/icaptain/inflate import Inflater, add_in, add_out, inflate, InflateStatus, IS_DONE
 from ../tools/gear_library import OUT_FILE, library_source, records, check_record, load_openmidi, load_sidecars, assemble,
   parse_device, parse_meanings, find, convert, without_sources, CcKind, CcFrom, ParsedCc, ParsedDevice, OpenMidi, CC_RANGE, CC_TOGGLE,
   CC_MOMENTARY, CC_TRIGGER, CC_CHOICE, FROM_PROSE, FROM_ENTRIES, FROM_ENTRY, FROM_RANGE
@@ -141,12 +142,17 @@ suite "the firmware's demo rigs":
     check DEMOS.len == DEMO_RIGS.len and DEMO_NAMES.len == DEMO_RIGS.len
     for k, name in DEMOS:
       let up = pedal_upload(demo_doc(name))
-      var prog = new_string(up.program.len)
-      for j, b in up.program: prog[j] = char(b)
       check up.error == ""
       check DEMO_RIGS[k].name == DEMO_NAMES[k] and DEMO_RIGS[k].name == demo_doc(name)["name"].get_str
-      check DEMO_RIGS[k].config == up.config     # stale: run tools/demo_rigs.nim
-      check DEMO_RIGS[k].program == prog
+      # Deflated by zlib, inflated by the pedal's own decoder: the bundle it is now.
+      let want = bundle(up.config, up.program)
+      let stored = DEMO_RIGS[k].stored
+      var got = new_string(DEMO_RIGS[k].raw)
+      var z: Inflater
+      z.add_in(stored.cstring, stored.len)
+      z.add_out(got.cstring, got.len)
+      check z.inflate() == IS_DONE and z.total == got.len
+      check got == want                          # stale: run tools/demo_rigs.nim
       check demo_doc(name){"editor"} == nil      # a rig of its own when loaded
 
 suite "examples":

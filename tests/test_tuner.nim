@@ -1,5 +1,6 @@
-## The tuner (TUNER.md): note + pitch bend and Fractal's tuner message read
-## into the nearest note and cents; nothing read while it's closed; the
+## The tuner (TUNER.md): PITCH (our SysEx reading), note + pitch bend and
+## Fractal's tuner message read into the nearest note and cents; stray notes
+## changing nothing once a SysEx reading's come; nothing read while it's closed; the
 ## Pedal's tuner toggle, a Tuner switch and Setup's Tuner opening and closing
 ## its screen, and TUNER telling every output. Included by test_all.nim (after
 ## test_connect and test_rig_store, whose helpers it uses).
@@ -63,7 +64,9 @@ suite "the tuner: reading note + bend and Fractal's message":
     check not t.in_tune and cents_text(t.tenths) == "-4"
     t.pitch_bend(7, bend_for(-1.5), 40)
     check t.tenths == -15 and t.in_tune
-    t.note_on(2, 69, 50)                                             # A4 on another channel: the last heard
+    t.note_on(2, 69, 50)                                             # A4 on a channel that's never bent: held, not shown
+    check t.note_text == "D#2" and t.tenths == -15
+    t.pitch_bend(2, BEND_CENTRE, 55)                                 # bent: another tracker's string, the last heard
     check t.note_text == "A4" and t.tenths == 0 and t.in_tune
     t.note_off(7, E_FLAT_2, 60)                                      # not the one showing: no change
     check t.note_text == "A4"
@@ -101,6 +104,89 @@ suite "the tuner: reading note + bend and Fractal's message":
     check not t.fractal(@[0xF0'u8, 0x7D, 0x49, 0x43, 0x10, 0x11, 6, 0, 59, 0xF7], 30)
     check not t.fractal(@[0xF0'u8, 0x00, 0x01, 0x74, 0x10, 0x11, 12, 0, 59, 0xF7], 30)   # no 13th note
 
+  test "a channel that's never bent shows its notes until one has":
+    var t = Tuner.init
+    t.set_open(true)
+    t.note_on(5, 64, 10)                                             # a tracker that sends notes alone
+    check t.note_text == "E4" and t.tenths == 0
+    t.note_on(1, E_FLAT_2, 20)
+    check t.note_text == "D#2"
+    t.pitch_bend(1, bend_for(-4.0), 30)                              # a tracker that bends, on channel 1
+    check t.note_text == "D#2" and t.tenths == -40
+    for ch in 2 .. 16:                                               # pads' colours, a keyboard: not shown
+      t.note_on(ch, 60 + ch, 40)
+      check t.note_text == "D#2" and t.tenths == -40
+    t.pitch_bend(1, bend_for(-2.0), 50)                              # the tracker's bend: its own note
+    check t.note_text == "D#2" and t.tenths == -20
+
+  test "PITCH: F0 7D 49 43 2C 00 <note> <cents: 14-bit hundredths, offset binary> <check> F7, or no pitch":
+    let flat = pitch_frame(E_FLAT_2, -400)                           # E♭2 four cents flat
+    check flat == @[0xF0'u8, 0x7D, 0x49, 0x43, 0x2C, 0x00, 39, 0x70, 0x3C, 0x0C, 0x40, 0x05, 0x7A, 0x0F, 0xF7]
+    check pitch_frame() == @[0xF0'u8, 0x7D, 0x49, 0x43, 0x2C, 0x00, 0x51, 0x72, 0x21, 0x47, 0x07, 0xF7]
+    check flat.len == PITCH_LEN and pitch_frame().len == NO_PITCH_LEN
+    var t = Tuner.init
+    check t.sysex_in(flat, 10) and t.pc == NO_NOTE                   # closed: taken, not read
+    t.set_open(true)
+    check t.sysex_in(flat, 10)
+    check t.note_text == "D#2" and t.tenths == -40 and t.sysex_heard
+    check t.sysex_in(pitch_frame(E_FLAT_2, -437), 20) and t.tenths == -44   # (hundredths to tenths, rounded)
+    check t.sysex_in(pitch_frame(38, 6000), 30) and t.note_text == "D#2" and t.tenths == -400   # past half way: the next note
+    check t.sysex_in(pitch_frame(69, 150), 40) and t.note_text == "A4" and t.tenths == 15 and t.in_tune
+    check t.sysex_in(pitch_frame(), 50) and t.pc == NO_NOTE and t.note_text == ""   # no pitch: "Play a note"
+    check t.sysex_in(flat, 60) and t.note_text == "D#2"
+    var bad = flat
+    bad[7] = 0x10                                                    # garbled: taken, dropped
+    check t.sysex_in(bad, 70) and t.tenths == -40
+    check t.sysex_in(flat[0 .. ^3] & @[0xF7'u8], 80) and t.tenths == -40   # cut short
+    var other = flat
+    other[4] = CMD_TUNER_STATE                                       # not PITCH: not taken
+    check not t.sysex_in(other, 90)
+    check not t.sysex_in(@[0xF0'u8, 0xF7], 90)
+    t.tick(60 + TUNER_IDLE_MS)                                       # nothing more heard: idle
+    check t.pc == NO_NOTE
+
+  test "stray notes on every channel between PITCH readings change nothing":
+    var t = Tuner.init
+    t.set_open(true)
+    check t.sysex_in(pitch_frame(E_FLAT_2, -400), 10)
+    for ch in 1 .. 16:
+      t.note_on(ch, 36 + ch, 100)
+      check t.note_text == "D#2" and t.tenths == -40
+      t.pitch_bend(ch, bend_for(30.0), 20)
+      check t.note_text == "D#2" and t.tenths == -40
+      t.note_off(ch, 36 + ch, 30)
+      t.note_off(ch, E_FLAT_2, 30)
+      check t.note_text == "D#2" and t.tenths == -40
+    check t.sysex_in(pitch_frame(E_FLAT_2, -150), 40) and t.tenths == -15
+    t.note_on(1, 70, 50)
+    check t.note_text == "D#2" and t.tenths == -15
+
+  test "note + bend: read until a SysEx reading (PITCH or Fractal's), then ignored until the tuner closes":
+    for fractal in [false, true]:
+      var t = Tuner.init
+      t.set_open(true)
+      t.note_on(1, E_FLAT_2, 10)
+      t.pitch_bend(1, bend_for(-4.0), 10)
+      check t.note_text == "D#2" and t.tenths == -40 and not t.sysex_heard
+      if fractal:
+        check t.sysex_in(@[0xF0'u8, 0x00, 0x01, 0x74, 0x10, 0x11, 0, 0, 63, 0xF7], 20) and t.note_text == "A"
+      else:
+        check t.sysex_in(pitch_frame(45, 0), 20) and t.note_text == "A2"
+      check t.sysex_heard
+      let shown = t.note_text
+      t.pitch_bend(1, bend_for(-10.0), 30)                           # ignored
+      t.note_on(1, 50, 30)
+      t.note_off(1, E_FLAT_2, 30)
+      check t.note_text == shown and t.tenths == 0
+      check t.sysex_in(pitch_frame(), 40) and t.pc == NO_NOTE
+      t.note_on(2, 50, 50)                                           # ignored in silence too
+      check t.pc == NO_NOTE
+      t.set_open(false)                                              # closed and opened: read again
+      t.set_open(true)
+      check not t.sysex_heard
+      t.note_on(1, 50, 60)
+      check t.note_text == "D3"
+
 suite "the tuner on the pedal":
   setup:
     discard app_rules_reset()
@@ -108,13 +194,41 @@ suite "the tuner on the pedal":
     h.flash_clear()
     var app = booted(STD10, default_config())
 
-  test "closed: notes, bends and Fractal's message change nothing, and bends aren't even queued":
+  test "closed: notes, bends, PITCH and Fractal's message change nothing, and bends aren't even queued":
     app.note_in(1, E_FLAT_2)
     app.bend_in(1, bend_for(-4.0))
     app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x00, 0x01, 0x74, 0x10, 0x11, 6, 0, 59, 0xF7], port: PORT_AIR)
+    app.hal.midi_out = @[]
+    check app.send(pitch_frame(E_FLAT_2, -400)).len == 0              # PITCH: never answered, not even a NAK
+    check app.send(pitch_frame()).len == 0
     discard app.pass()
     check not app.engine.tuner.open and app.engine.tuner.pc == NO_NOTE and not app.hal.bends
     check not app.last_status.tuner_on and app.tuner_frames.len == 0
+
+  test "open: PITCH readings, stray notes on every channel between them, no pitch":
+    app.engine.tuner.set_open(true)
+    discard app.pass()
+    discard app.tuner_frames()
+    check app.send(pitch_frame(E_FLAT_2, -400)).len == 0              # not answered
+    discard app.pass()
+    check app.last_status.tuner_pc == 3 and app.last_status.tuner_octave == 2 and app.last_status.tuner_tenths == -40
+    for ch in 1 .. 16:                                               # pads' colours on every channel, a keyboard
+      let before = app.last_status.tuner_tenths
+      app.note_in(ch, 60 + ch)
+      app.bend_in(ch, bend_for(20.0))
+      discard app.pass()
+      check app.last_status.tuner_pc == 3 and app.last_status.tuner_tenths == before
+      app.note_in(ch, 60 + ch, on = false)
+      app.note_in(ch, E_FLAT_2, on = false)
+      app.hal.sysex_in_queue.add HalSysex(bytes: pitch_frame(E_FLAT_2, -400 + 10 * ch), port: PORT_USB)
+      discard app.pass()
+      check app.last_status.tuner_pc == 3 and app.last_status.tuner_tenths == -40 + ch
+    app.hal.sysex_in_queue.add HalSysex(bytes: pitch_frame(), port: PORT_USB)
+    discard app.pass()
+    check app.last_status.tuner_on and app.last_status.tuner_pc == -1   # no pitch: "Play a note"
+    app.engine.tuner.set_open(false)
+    app.later(25); discard app.tick()
+    check app.tuner_frames == @[false]
 
   test "a Tuner switch opens it (TUNER on every output), reads note + bend, and closes it":
     var cfg = default_config()

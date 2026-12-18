@@ -145,3 +145,41 @@ and one with an off/on pair both have `role: tuner`.
 - One protocol file: Fractal's third-party SysEx.
 - Prepared on a fork under the owner's account; opened only with the owner's
   description.
+
+## Revisions from building the examples (2026-12-18)
+
+Building `db/proposal/` (the schema, the validator, Helix Floor, TimeLine MX, Axe-Fx
+III, Fractal's protocol, our 36 records converted) changed these; the proposal's
+`README-proposal.md` is the current word on field names.
+
+- `on`/`off` keys read as booleans in YAML: a toggle has `on_value`, `off_value`,
+  `on_from`. A choice's list is `choices` (not `values`, too close to OpenMIDI's
+  `value`, the CC). Real-unit points are a list of pairs (`[[0, -3], [30, 0]]`): number
+  keys become strings in `all.json`.
+- **No new device `kind` or `ports`:** OpenMIDI's `device_type` and `midi_inputs` /
+  `midi_outputs` already say it; their vocabularies are extended (`amp`, `looper`,
+  `plugin`, `app`; `ble`, `trs_type_b_*`). (To confirm with the owner.)
+- Several models in one file: a `file` key on a model in `mapping.json` (upstream's two
+  scripts build the path from the model's value: a one-line change each).
+- `part_of` links OpenMIDI's one-entry-per-value lists to the choice or toggle they form.
+- Adding sources to an existing file names the earlier contribution as a source of its
+  own (`openmidi_contrib`), so the unchecked entries aren't claimed by the new source.
+- A note's number is `number` (`note` is a fact's note); `scene_change`, not
+  `snapshot_change`; a source's `read` date.
+- `programs` gained `count`, `first_bank`, `named` (Katana channels, a fixed PC), and
+  `bank_select.meaning` (`setlist` | `more_presets`) and `size`; `sends` gained `default`
+  and `ports`; `assignable` is an object (`note`, `setting`).
+- Firmware ranges are space-separated comparators (`'>=20.0 <21.0'`).
+- The validator needs `jsonschema` beside PyYAML (OpenMIDI's CI installs only PyYAML).
+- Roles added: `looper_once`, `looper_redo`, `freeze`, `drum_play`.
+
+**Gaps the converter found** (the format, not the data): an exclusive group spanning
+several CCs (scenes each on their own CC, Kemper's rig slots); a device's short name
+(a device-level `label`); the settings a map assumes (MIDI PC Receive on, Performance
+Mode); a pad's release as a Note Off; gear with no CCs (OpenMIDI requires a non-empty
+`cc`); roles for advanced looper verbs, transport, morph, capture, tone controls.
+
+**Errors found upstream** (worth reporting with the proposal): Helix Floor's Looper
+Block on/off swapped; TimeLine MX's Looper Full/Half Speed is CC 126 (not 26) and
+Looper Redo CC 99 (not 90); HeadRush Gigboard's footswitches are CC 50–53 (not 49–52,
+`db/openmidi-diffs.md`).

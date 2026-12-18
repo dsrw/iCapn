@@ -54,6 +54,17 @@ proc rules_write*(src: open_array[uint8]) =
   ## The rules region.
   flash_write_at(RULES_OFFSET, RULES_REGION, src)
 
+proc rules_staging*(): ptr UncheckedArray[uint8] =
+  ## Where a program is made before `rules_write_staged` keeps it: the staging
+  ## area, past the region's 12-byte header.
+  cast[ptr UncheckedArray[uint8]](addr staging[12])
+
+proc rules_write_staged*(head: array[12, uint8], n: int) =
+  ## The rules region: `head`, then the `n` bytes made at `rules_staging`.
+  for k in 0 ..< 12: staging[k] = head[k]
+  for k in 12 + n ..< FLASH_REGION: staging[k] = 0xFF
+  program_staged(RULES_OFFSET, RULES_REGION, 12 + n)
+
 proc flash_write_framed*(head: open_array[uint8], body: string) =
   ## The config region: `head`, then `body`, gathered straight into `staging`.
   ## (Not into a copy on the heap first: in the middle of an upload, a whole

@@ -1261,14 +1261,97 @@ toe (11) and the boot message (31).
    - Checked by `test_live_store` (in `test_all`) and `node sim/live_state_selftest.mjs`
      (both engines; the restart on nemu).
 
-74. **The heap cut and bounded.** Done.
+74. **The tuner reads our own SysEx; stray notes can't throw it off.** Done (`TUNER.md`).
+   - The problem: with the tuner up, a note-on from anything else on the cable (Loopy
+     Pro's pad colours use every channel; a keyboard) changed the tuner's note, and every
+     later bend from the app's tuner was added to the wrong note until its note changed.
+     Ports and channels can't separate them: Loopy and the AUv3 share the iPhone's USB.
+   - PITCH (`0x2C`, SysEx protocol 13): `F0 7D 49 43 2C <seq> <note> <cents lo> <cents hi>
+     <check> F7`, the note a MIDI number (so the octave's in it), the cents in hundredths,
+     14-bit offset binary (8192 = 0); with no note and cents, no pitch. Read only while
+     the tuner's up (`Tuner.sysex_in`, before the SysEx receiver: never answered, not
+     even NAK'd when garbled; closed, dropped after five byte compares).
+   - Once a SysEx reading (PITCH, or Fractal's message) has come in a tuner session,
+     notes and bends are ignored until it closes. Note + bend stays for third-party
+     trackers, a little harder to fool: once any channel has bent, a note on a channel
+     that never has is held, not shown.
+   - The app's AUv3 sends PITCH instead of note + bend, every reading (about 25 a
+     second), no pitch after 0.3 s of nothing and each reading while nothing sounds, and
+     once more when the pedal's tuner closes.
+   - About 0.6 KB of app (slot A 622164 bytes before, 622780 after) and 16 bytes of static
+     RAM (`.bss` 112564 before, 112580 after).
+   - Checked by `test_tuner` (in `test_all`), `node sim/tuner_selftest.mjs` (both engines:
+     PITCH for E♭2 a few cents flat with stray note-ons on every channel between the
+     readings) and `swift test` in `apple/TunerKit`.
+
+75. **Saved rigs deflated in 4 KB sectors, past 2 MB on a bigger chip; demo rigs
+   deflated (SysEx protocol 14).** Done, verified in host tests and on both
+   simulator engines (nemu with `flashWrites`, and as an 8 MB chip); not yet on a
+   real pedal.
+   - **No saved rigs carry over**: a pedal updated to this firmware starts with none
+     (what the 18 slots held isn't in the new format, and nothing converts it).
+   - **Deflate** (RFC 1951, raw): `inflate.nim` (written for the project, MIT; about
+     2.6 KB of code, its state 1.3 KB that the caller gives it, nothing allocated; it
+     reads its input from several pieces and writes to RAM or, a 256-byte page at a
+     time, to flash, reading its window back from what it wrote) and `deflate.nim`
+     (LZ77 with a short hash chain, one fixed-Huffman block or stored ones: about 2 KB
+     of code, 12 KB of tables on the heap while it runs). The editor deflates with
+     the browser's `CompressionStream('deflate-raw')`, the tools with zlib
+     (`tools/zlib_raw.nim`); `test_rig_store` inflates zlib's and its own.
+   - **The store** (`rig_store.nim`, which has the format): 4 KB sectors, any free
+     one, taken from the top down. Each holds a part of one rig: a 16-byte header
+     ("ICR2", the rig's serial, part n of m, its length, a CRC-32 of the header) and up
+     to 4080 bytes of the deflated bundle. After the last part (in its sector if it
+     fits, else one of its own) comes the commit, written last: "ICC2", the serial, the
+     stream's length and CRC, the bundle's length and its config's, the fingerprint,
+     version, edited, name and id, and its own CRC; then a word that's programmed to
+     0 to delete it. The pedal lists the rigs by scanning the headers (at boot, and
+     after each change); it keeps nothing per rig but its serial, where its commit
+     is, its parts and its fingerprint, and Load rig's list (the first 32 by name).
+   - **A serial** names each rig: one more than any in flash (or being written). A rig
+     saved again is a new one with a new serial; the old one of its name is deleted
+     only once the new one's committed. With no room for both (the pedal's own Save
+     rig of a name it has; an upload naming the rig it replaces), the old one goes
+     first. A power cut at any point leaves the old rig or the new one, whole
+     (`test_rig_store` cuts at every flash operation of a save, an overwrite, a save
+     over one when full, and a delete).
+   - **Where**: on 2 MB, the 648 KB below the kept state (0x150000, 162 sectors);
+     on a bigger chip also from 2 MB to its end. How big: the chip's JEDEC ID (9F,
+     read at boot before core1 starts), the board's `flash_size` (the STD10 8 MB),
+     the smaller; 2 MB if the chip's answer isn't 2-16 MB or the board doesn't say
+     (`flash_chip.nim`). The build tells the SDK the part is 16 MB
+     (`PICO_FLASH_SIZE_BYTES`: its erase and program refuse anything past what it's
+     told). At most 255 rigs.
+   - **How many**: a rig sent from the editor (the browser's deflate) of the Band
+     rig demo's size (14.2 KB: 3.9 KB deflated) takes one sector: 162 on 2 MB, 255 (the
+     most) on 8 MB, which would hold 1,698. The pedal's own Save rig deflates less
+     well (4.6 KB: two sectors): 81 on 2 MB.
+   - **Load rig** lists the first 32 by name, then "And N more:" / "the editor lists
+     them" when there are more (the editor's Pedal lists them all), then the demos.
+     With no room: "The pedal has no room for another saved rig. Load rig lists
+     them: pick one to delete it."
+   - **Demo rigs** are kept deflated in the firmware (zlib's best: 34.9 KB to 9.8 KB)
+     and inflated only when one's loaded: its config into RAM, its program into the
+     rules region's staging buffer, then kept. `tools/demo_rigs.nim` makes them;
+     `test_editor_model` inflates each with the pedal's decoder to check it's current.
+   - **SysEx (protocol 13)**: target 5 is a deflated bundle; BEGIN of 5 ends with
+     the serial of a rig it may replace (`num5`, 0: none) and COMMIT's ACK is the new
+     serial; READ and CLEAR of 5 name a rig by its serial (READ gives the deflated
+     bundle); RIGS asks from a serial and RIG_LIST says how many, free and total
+     bytes, and the serial to ask from next. The targets 32 + slot are gone. The
+     editor (`pedal-link.mjs`) deflates and inflates; it uses a pedal's saved rigs
+     only from protocol 13.
+   - The emulator's flash chip answers its JEDEC ID with `flashWrites` (a 2 MB
+     Winbond part; `flashLog2` says another size); without it, it doesn't, as stock
+     rp2040js, and the firmware takes 2 MB.
+
+76. **The heap cut and bounded.** Done.
    - A standard switch is what the pedal's menus edit: one extra message when it's
      turned on and one when it's turned off (`MAX_EXTRA_MESSAGES`). A toggle sending
      more either way splits as advanced (its messages in the program) and merges back
      as it went; the pedal refuses a config whose record holds more
-     (`config_blob_valid`). The biggest standard config (8 pages of 10 switches),
-     powered on, took the heap to 102.5 KB (69.7 in use) with 4 messages each way;
-     with 1 it's 70.5 KB (51.7 in use).
+     (`config_blob_valid`). The biggest standard config (8 pages of 10 switches) is
+     smaller for it (the heap's numbers below).
    - The advanced source is read in flash (XIP), in place in the config's blob, not
      kept in RAM: after an upload it's in RAM until the config's saved, then every
      copy reads it in flash (`SharedText`: `source_now_at`). A save that moves it
@@ -1292,18 +1375,32 @@ toe (11) and the boot message (31).
    - Factory reset and New rig always start afresh: even on the unedited factory rig,
      the rig's kept state is dropped and the fresh state sent (`CMD_AFRESH` from core1,
      acted on the next pass, after core1's config). It replaces 73's "changes nothing".
-   - Core1 still keeps the whole config (a light view while no edit menu is open was
+   - Core1 still keeps the whole config. A light view while no edit menu is open was
      measured and left out: core1's copy of the biggest standard config is about 13 KB
-     and a light one would be 3-4 KB, but the heap's peak is an advanced rig's upload,
-     which it wouldn't lower, and it'd change render, nav, the model and the mirror).
-   - Heap (`upload_heap_selftest`, 2 uploads each, `flashWrites` on; before → after):
-     at most 114.5 → 110.5 KB of 142.5 (with the new working-memory rig, which needs
-     106.5 KB alone); in use after each upload of the gear, steps and pages rigs
-     about 53-54 → 28-29 KB; powered on with them 44.5/41.1/42.1 → 28.6/25.1/26.3 KB
-     in use (break 50.5 → 38.5/34.5/30.5 KB). The standard pages rig (1 message
-     each way): at most 74.5 KB both; in use 51.7 KB powered on.
-   - App: slot A 622164 → 618948 bytes.
+     and a light one would be 3-4 KB, so it would save about 9 KB on that rig alone
+     (the heap's most, Save rig on it, 104 KB of the 124.2 allowed, would be about 95)
+     and nothing on the advanced rigs, for a change to render, nav, the model and the
+     mirror.
+   - What a program replaced live keeps of the old one (`Runtime.keep`) holds a
+     snapshot's values 4 bytes each, each memory's type once (12 bytes a value
+     before), and `restore` checks them before taking them, with no copy: a program
+     with the most working memory replaced by another took the heap past 120 KB, 84
+     now. The kept state's record in flash is as it was.
+   - Save rig deflates the bundle from where each part is: the config's records
+     made in RAM, its advanced source and the program read in flash
+     (`config_blob_around_source`), not a copy of the whole config.
+   - Heap (`upload_heap_selftest`, `v2/rules-runtime` with 74 and 75 before → after;
+     the heap is 140.2 KB, the test allows 124.2): uploads at most 116.2 → 88.2 KB
+     (with the new working-memory rig, 80.2 alone); in use after each upload of the
+     gear, steps and pages rigs about 52.5-54 → 28-29 KB; powered on with them
+     44.5/41.1/42.1 → 28.6/25.1/26.3 KB in use (the most 52.2 → 40.2/28.2/36.2 KB).
+     The standard pages rig (8 pages of 10): 4 messages each way before, 96.2 KB
+     powered on (69.7 in use); 1 now, 76.2 (51.8). Saved rigs (Save rig, sent as
+     target 5, Load rig, one rig after another): at most 120.2 → 104.2 KB, the gear
+     rig's 104.2 → 68.2.
+   - App: slot A 613244 → 611164 bytes.
    - Checked by `test_rules` (a toggle with 2+ messages is advanced and round-trips;
      working memory and its refusal), `test_all` (the source read in flash through
-     READ, an edit, a save and a restart; Factory reset on the factory rig), and
-     `test_editor_model` (the editor's message).
+     Save rig's pieces, READ, an edit, a save and a restart; Factory reset on the
+     factory rig; a kept snapshot's record), `test_editor_model` (the editor's
+     message) and `upload_heap_selftest` (`SHAPE=` takes a list: `gear,memory`).

@@ -127,9 +127,10 @@ type
     v*: KeptValue
   KeptSnapshot* = object
     ids*: seq[uint32]             ## the memories it holds, in order (ids hashed)
+    types*: seq[StateType]        ## each one's type, in the same order
     slots*: int
-    values*: seq[KeptValue]       ## slot by slot
-    stored*: uint8                ## bit per slot
+    values*: seq[uint32]          ## slot by slot, each memory's value as `raw`: 4 bytes
+    stored*: uint8                ## bit per slot  (a snapshot can hold 1000s of them)
   KeptParam* = object
     channel*, cc*, value*: int    ## a knob's channel word and CC, and its value
   Kept* = object
@@ -147,6 +148,20 @@ proc str_hash(p: Program, idx: int): uint32 = fnv1a(p.str(idx))
 proc kept_value(p: Program, s: int, v: int32): KeptValue =
   result = KeptValue(ty: p.state_type(s), n: v)
   if result.ty == ST_ENUM: result.option = p.str_hash(p.state_names(s) + int(v))
+
+proc raw*(v: KeptValue): uint32 =
+  ## A kept value without its type (a snapshot's, whose memories say it):
+  ## an option's hash, or the value.
+  if v.ty == ST_ENUM: v.option else: cast[uint32](v.n)
+
+proc kept*(ty: StateType, raw: uint32): KeptValue =
+  ## A value of type `ty` from its `raw`.
+  result.ty = ty
+  if ty == ST_ENUM: result.option = raw else: result.n = cast[int32](raw)
+
+proc value*(k: KeptSnapshot, x: int): KeptValue =
+  ## Its value `x` (slot by slot), with its memory's type.
+  kept(k.types[x mod k.types.len], k.values[x])
 
 proc keep*(self: Runtime, changed = false): Kept =
   ## Everything a replacement could keep: each memory with its id, each
@@ -169,11 +184,14 @@ proc keep*(self: Runtime, changed = false): Kept =
     let n = p.snap_count(sn)
     let slots = p.snap_slots(sn)
     if not changed or self.snap_stored[sn] != 0:
-      var k = KeptSnapshot(slots: slots, stored: self.snap_stored[sn],
-                           ids: new_seq[uint32](n), values: new_seq[KeptValue](n * slots))
-      for j in 0 ..< n: k.ids[j] = p.str_hash(p.state_id(p.w(p.snap_states(sn) + j)))
+      var k = KeptSnapshot(slots: slots, stored: self.snap_stored[sn], ids: new_seq[uint32](n),
+                           types: new_seq[StateType](n), values: new_seq[uint32](n * slots))
+      for j in 0 ..< n:
+        let s = p.w(p.snap_states(sn) + j)
+        k.ids[j] = p.str_hash(p.state_id(s))
+        k.types[j] = p.state_type(s)
       for x in 0 ..< n * slots:
-        k.values[x] = kept_value(p, p.w(p.snap_states(sn) + x mod n), self.snap_values[base + x])
+        k.values[x] = kept_value(p, p.w(p.snap_states(sn) + x mod n), self.snap_values[base + x]).raw
       result.snapshots.add k
     base += n * slots
 
@@ -215,17 +233,16 @@ proc restore*(self: var Runtime, kept: Kept) =
     var ids: seq[uint32]
     for j in 0 ..< n: ids.add p.str_hash(p.state_id(p.w(p.snap_states(sn) + j)))
     for k, ks in kept.snapshots:
-      if used[k] or ks.slots != slots or ks.ids != ids or ks.values.len != n * slots: continue
-      var vals = new_seq[int32](n * slots)
-      var ok = true
-      for x in 0 ..< vals.len:
-        let (good, v) = carried(p, p.w(p.snap_states(sn) + x mod n), ks.values[x])
-        if not good:
+      if used[k] or ks.slots != slots or ks.ids != ids or ks.types.len != n or
+         ks.values.len != n * slots: continue
+      var ok = true                       # (each checked first, then each taken: no copy of them all)
+      for x in 0 ..< n * slots:
+        if not carried(p, p.w(p.snap_states(sn) + x mod n), ks.value(x)).ok:
           ok = false
           break
-        vals[x] = int32(v)
       if not ok: continue
-      for x in 0 ..< vals.len: self.snap_values[base + x] = vals[x]
+      for x in 0 ..< n * slots:
+        self.snap_values[base + x] = int32(carried(p, p.w(p.snap_states(sn) + x mod n), ks.value(x)).n)
       self.snap_stored[sn] = ks.stored
       used[k] = true
       break

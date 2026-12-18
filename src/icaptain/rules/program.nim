@@ -460,17 +460,18 @@ const
     ## The most working memory a program may need on the pedal (`working_memory`):
     ## the editor refuses a rig needing more (web/editor/app/check.nim), and the
     ## pedal such a program (`verify`), rather than run out of heap. Chosen by
-    ## sim/upload_heap_selftest.mjs, which keeps 16 KB of the pedal's 142.5 KB
-    ## free: a program replaced live (an upload) has the old one's working
-    ## memory, what's kept of it (`Runtime.keep`: about three times a
-    ## snapshot's slots) and then the new one's, so its `memory` rig, a program
-    ## needing all of this, peaks at about 107 KB, and with the other big rigs
-    ## uploaded before it (the heap fragmented) about 111 KB: within the 126.5
-    ## the test allows, with 16 KB more to spare. The biggest standard config
-    ## (`std_pages`, about 75 KB at most) comes with no program: with one, the
-    ## source names its gear, and that's more than the config holds. The demo
-    ## rigs need 100-220 bytes; this is 2000 memories, or 220 in a snapshot of
-    ## 8 slots.
+    ## sim/upload_heap_selftest.mjs, which keeps 16 KB of the pedal's 140.2 KB
+    ## free (so 124.2 KB at most). A program replaced live (an upload) has the
+    ## old one's working memory, what's kept of it (`Runtime.keep`: about as
+    ## much again, a snapshot's values 4 bytes each) and then the new one's, so
+    ## its `memory` rig, a program needing all of this, peaks at about 80 KB
+    ## alone, and after an advanced rig of the most config (the heap
+    ## fragmented) about 84 KB: 40 KB under the 124.2. (The most of any of the
+    ## test's rigs, about 104 KB, is Save rig on the biggest standard config,
+    ## which has no program: with one, its source names the gear, and that's
+    ## more than the config holds.)
+    ## The demo rigs need 68-220 bytes; this is 2000 memories, or 220 in a
+    ## snapshot of 8 slots.
 
 proc working_memory*(p: Program): int =
   ## The RAM `Runtime.init` gives the program, in bytes, as the pedal

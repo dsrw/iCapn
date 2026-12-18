@@ -4,7 +4,8 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data, live_store]
+import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data, live_store,
+          inflate, deflate]
 import std/[strutils, algorithm]
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
@@ -13,7 +14,7 @@ import ./rules/player
 from ./rules/program import FORMAT_VERSION, fnv_add, FNV_BASIS
 import ./sysex/[receiver, stream, mirror_test, mirror_tx]
 import ./dfu/crc32
-from ./dfu/layout import FLASH_LAYOUT
+from ./dfu/layout import FLASH_LAYOUT, SECTOR_LEN
 
 const HAS_DFU = not defined(sim_host)
   ## Firmware updates over SysEx (SYSEX-DFU.md): the device and the emulated one,
@@ -160,13 +161,18 @@ type IoApp* = object
   gear_seen: uint32        ## the device's changes last looked at (`hal.gear_changes`)
   gear: tuple[attached, midi: bool, name: string]   ## ...and what it was then
   restart_at: uint32       ## "Restart now": save and restart then (0: not asked)
-  saved*: seq[SavedRig]    ## the saved rigs (rig_store.nim), as flash has them
+  store*: RigStore         ## the saved rigs (rig_store.nim), as flash has them
   saved_list: seq[SavedRig] ## ...as a list shows them (one of each name, by name)
+  saved_menu: seq[tuple[serial: int32, name: array[SAVED_NAME_LEN, char]]]
+    ## ...as Load rig lists them (the first SAVED_MAX), made as they change
+  saved_as: int32          ## the serial of the one with the rig's name (-1: none)...
+  saved_as_for: string     ## ...that name...
+  saved_as_known: bool     ## ...worked out since they changed
   rig_note: RigNote        ## how the menu's last Save, Load or Delete went, for core1...
   rig_note_seq: uint8      ## ...counted
   rig_rx: RigWriter        ## a saved rig coming over SysEx (target 5), written as it comes
   rig_rx_crc: uint32       ## ...its CRC (BEGIN's)
-  rig_rx_replace: int      ## ...the slot it replaces (-1: none)
+  rig_rx_replace: uint32   ## ...the rig it may replace (0: none)
   bright_own: int          ## the pedal's own brightness when last seen (its change ends a rig's)
   tuner_said: bool         ## the tuner's open as the outputs were last told (TUNER)
   # The state the pedal keeps of each rig (`live_store`).
@@ -384,7 +390,7 @@ proc wanted_keys(self: IoApp): seq[uint32] =
   ## wanted first: the live rig, the saved rigs, then the rest (demo rigs, a
   ## rig edited since), newest first.
   result.add self.rig_fp
-  for r in self.saved:
+  for r in self.store.rigs:
     if r.fingerprint notin result: result.add r.fingerprint
   var rest = self.live.entries
   rest.sort(proc (a, b: LiveEntry): int = cmp(b.seq, a.seq))
@@ -420,7 +426,7 @@ proc forget_rigs(self: var IoApp, fps: seq[uint32]) =
   for fp in fps:
     if fp == self.rig_fp: continue
     var still = false
-    for r in self.saved:
+    for r in self.store.rigs:
       if r.fingerprint == fp: still = true
     if not still: discard self.live.put(self.hal, fp, KIND_DROP, [], self.wanted_keys)
 
@@ -655,19 +661,38 @@ const RIG_LIST_BYTES = 900
   ## RIG_LIST's body, at most (a frame's well under the 1200 a pedal takes).
 
 proc stored_name(s: string): string = s[0 ..< min(s.len, RIG_NAME_MAX)]
-  ## A name as a saved rig's header holds it.
+  ## A name as a saved rig's commit holds it.
 
-proc same_name(stored, name: string): bool =
-  ## `name`, as a saved rig's header would hold it, is `stored` (no copy made).
-  if stored.len != min(name.len, RIG_NAME_MAX): return false
-  for k in 0 ..< stored.len:
-    if stored[k] != name[k]: return false
-  true
+proc saved*(self: IoApp): seq[SavedRig] = self.store.rigs
+  ## The saved rigs, as flash has them (by serial).
 
 proc rescan(self: var IoApp) =
   ## What flash's saved rigs are now.
-  self.saved = scan(self.hal)
-  self.saved_list = listed(self.saved)
+  let next = self.store.next_serial
+  self.store = scan(self.hal)
+  self.store.next_serial = max(self.store.next_serial, next)   # (one being written has its own)
+  self.saved_list = listed(self.hal, self.store)
+  self.saved_menu.set_len(0)
+  for r in self.saved_list:
+    if self.saved_menu.len >= SAVED_MAX: break
+    var e: tuple[serial: int32, name: array[SAVED_NAME_LEN, char]]
+    e.serial = int32(r.serial)
+    let name = name_of(self.hal, r)
+    for k in 0 ..< min(name.len, SAVED_NAME_LEN - 1): e.name[k] = name[k]
+    self.saved_menu.add e
+  self.saved_as_known = false
+
+proc next_serial(self: var IoApp): uint32 =
+  ## A new rig's serial: past every one flash holds, and any being written.
+  result = max(1'u32, self.store.next_serial)
+  self.store.next_serial = result + 1
+
+proc saved_at(self: IoApp, serial: int, r: var SavedRig): bool =
+  if serial <= 0: return false
+  let k = self.store.find(uint32(serial))
+  if k < 0: return false
+  r = self.store.rigs[k]
+  true
 
 proc rig_program(self: IoApp): tuple[data: ptr UncheckedArray[uint8], len: int] =
   ## The program that goes with the rig: the stored one, if it's this rig's
@@ -676,49 +701,76 @@ proc rig_program(self: IoApp): tuple[data: ptr UncheckedArray[uint8], len: int] 
     return (nil, 0)
   self.hal.rules_load()
 
-proc saved_at(self: IoApp, slot: int, r: var SavedRig): bool =
-  for x in self.saved:
-    if x.slot == slot:
-      r = x
-      return true
+proc rig_rx_sectors(self: IoApp): seq[uint32] =
+  ## The sectors a rig coming over SysEx has taken (none: none coming).
+  if self.rig_rx.active:
+    for k in 0 ..< self.rig_rx.count: result.add self.rig_rx.sectors[k]
+
+type RigOut = object
+  w: ptr RigWriter
+  hal: ptr Hal
+
+proc rig_emit(ctx: pointer, data: open_array[uint8]): bool {.nimcall.} =
+  let o = cast[ptr RigOut](ctx)
+  o.w[].put(o.hal[], data)
 
 proc save_rig*(self: var IoApp): RigNote =
   ## Setup > Rig > Save rig: the rig as it is (the rig's part of the config,
-  ## with which rig it is, and its program) into a free slot, under its name;
-  ## a saved rig of that name is replaced (written over in place only when no
-  ## slot's free). The pedal's own settings aren't part of it.
-  if self.hal.slots == 0: return RN_NOT_SAVED
+  ## with which rig it is, and its program) kept deflated under its name; a
+  ## saved rig of that name is replaced (after the new one's whole, unless
+  ## there's no room for both). The pedal's own settings aren't part of it.
+  if self.store.size == 0: return RN_NOT_SAVED
   self.flush_live()          # its state, kept on this pedal by its fingerprint (never in the rig)
   template cfg: untyped = self.engine.config
   var c = rig_part(cfg)
   c.system.keep_sync_fields(cfg.system)
-  let blob = config_blob(c)
+  # The bundle: its config's length, the config, the program. Deflated from
+  # where each is: the config's records made here (after the length), its
+  # advanced source (most of a big rig's config) and the program read in flash.
+  var (bundle, at) = config_blob_around_source(c, room = 4)
+  let blob_len = bundle.len - 4 + (if at >= 0: c.source_len else: 0)
   let (pd, pn) = self.rig_program()
-  let total = 4 + blob.len + pn
+  let total = 4 + blob_len + pn
   if total > BUNDLE_MAX: return RN_NOT_SAVED
   let name = stored_name(cfg.system.name)
-  var slot = free_slot(self.hal, self.saved)
-  if slot < 0: slot = named(self.saved, name)
-  if slot < 0: return RN_FULL
-  var head: array[4, uint8]
-  for k in 0 .. 3: head[k] = uint8((uint32(blob.len) shr (8 * k)) and 0xFF)
-  var crc = crc32_update(CRC32_INIT, head)
-  crc = crc32_update(crc, blob.bytes)
-  if pn > 0: crc = crc32_update(crc, pd.to_open_array(0, pn - 1))
-  crc = crc32_finish(crc)
+  for k in 0 .. 3: bundle[k] = char((uint32(blob_len) shr (8 * k)) and 0xFF)
+  var d: Deflater
+  if at < 0: d.add(bundle[0].addr, bundle.len)
+  else:
+    d.add(bundle[0].addr, at)
+    d.add(c.source_at, c.source_len)
+    d.add(bundle[at].addr, bundle.len - at)
+  if pn > 0: d.add(pd, pn)
+  let len = d.deflate()                    # (counted first: the sectors it takes)
+  let avoid = self.rig_rx_sectors
   var w: RigWriter
-  var ok = w.start(self.hal, slot, total) and w.put(self.hal, head) and w.put(self.hal, blob.bytes)
-  if ok and pn > 0: ok = w.put(self.hal, pd.to_open_array(0, pn - 1))
-  ok = ok and w.finish(self.hal, crc)
-  if ok:
-    ok = self.hal.commit(SavedRig(slot: slot, seq: next_seq(self.saved), name: name,
-                                  id: cfg.system.rig_id, len: total, crc: crc, config_len: blob.len,
-                                  fingerprint: self.rig_fp, version: cfg.system.rig_version,
-                                  edited: cfg.system.rig_edited))
   var gone: seq[uint32]
-  for r in self.saved:
-    if r.slot == slot or ok and r.name == name: gone.add r.fingerprint
-  if ok: self.hal.remove_named(self.saved, name, but = slot)
+  if not w.start(self.hal, self.store, self.next_serial, len, avoid):
+    # No room for both: the old one of that name goes first, if there is one.
+    let old = named(self.hal, self.store, name)
+    if old < 0: return RN_FULL
+    for r in self.store.rigs:
+      if name_is(self.hal, r, name): gone.add r.fingerprint
+    remove_named(self.hal, self.store, name)
+    self.rescan()
+    if not w.start(self.hal, self.store, self.next_serial, len, avoid):
+      self.forget_rigs(gone)
+      return RN_FULL
+  var o = RigOut(w: addr w, hal: addr self.hal)
+  d.emit = rig_emit
+  d.ctx = addr o
+  var ok = d.deflate() == len and w.finish(self.hal, w.stream_crc)
+  var made: SavedRig
+  if ok:
+    made = w.commit(self.hal, RigInfo(raw_len: total, config_len: blob_len, name: name,
+                                      id: cfg.system.rig_id, fingerprint: self.rig_fp,
+                                      version: cfg.system.rig_version, edited: cfg.system.rig_edited))
+    ok = made.serial != 0
+  w.give_up()
+  if ok:
+    for r in self.store.rigs:
+      if name_is(self.hal, r, name): gone.add r.fingerprint
+    remove_named(self.hal, self.store, name, but = made.serial)
   self.rescan()
   self.forget_rigs(gone)
   if ok: RN_SAVED else: RN_NOT_SAVED
@@ -737,21 +789,26 @@ proc rig_taken(self: var IoApp, cfg: var Config) =
   self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
   self.stream.add_config(true, false, self.rig_fp)
 
-proc take_bundle(self: var IoApp, text: ptr UncheckedArray[char], n: int,
-                 prog: ptr UncheckedArray[uint8], pn: int, version: uint32, edited: bool): RigNote =
-  ## A rig's config (`n` bytes of its binary form) and its program (`pn`, or none) take
-  ## this one's place, keeping the pedal's own settings and each jack's calibration.
-  if not config_blob_valid(text.to_open_array(0, n - 1)): return RN_NOT_LOADED   # another format
-  if pn > 0 and Program.init(prog, pn).verify != "": return RN_NOT_LOADED
+proc take_bundle(self: var IoApp, z: var Inflater, version: uint32, edited: bool): RigNote =
+  ## A rig's bundle (deflated, `z`'s input) takes this one's place: its config
+  ## and its program (or none), keeping the pedal's own settings and each
+  ## jack's calibration. Its program's inflated where it's kept from
+  ## (`rules_stage`), its config into a string of its own.
+  var blob: string
+  let stage = self.hal.rules_stage()
+  let pn = z.inflate_bundle(blob, stage, PROGRAM_MAX)
+  if pn < 0 or not config_blob_valid(blob.to_open_array(0, blob.high)) or      # (another format)
+     pn > 0 and Program.init(stage, pn).verify != "":
+    self.hal.rules_unstage()
+    return RN_NOT_LOADED
   self.flush_live()          # (the rig it was: its state kept as its own)
   # The program first: the old one's flash is rewritten (nothing of it kept:
   # another rig's memories aren't this one's).
   self.rules_on = false
   self.rules_loaded = false
-  let stored = if pn > 0: self.hal.rules_save(prog.to_open_array(0, pn - 1))
-               else: self.hal.rules_save([])
+  let stored = self.hal.rules_save_staged(pn)
   var cfg = self.engine.config
-  discard load_config_in_place(text, n, cfg)   # (its source read where it is till it's saved: no copy)
+  take_config_blob(move blob, cfg)         # (its source kept, not copied: in flash once it's saved)
   cfg.keep_pedal_own(self.engine.config)
   cfg.system.rig_version = version
   cfg.system.rig_edited = edited
@@ -762,35 +819,37 @@ proc take_bundle(self: var IoApp, text: ptr UncheckedArray[char], n: int,
   if stored: RN_LOADED else: RN_NOT_LOADED
 
 proc load_demo(self: var IoApp, k: int): RigNote =
-  ## Load rig's demo rig k (`demo_rigs_data`, in the firmware): a rig of its own (no
-  ## editor's id: the config it was made from has none), as a saved one loads.
+  ## Load rig's demo rig k (`demo_rigs_data`, deflated in the firmware): a rig of
+  ## its own (no editor's id: the config it was made from has none), as a saved
+  ## one loads.
   if k < 0 or k >= DEMO_RIGS.len: return RN_NOT_LOADED
-  let config = DEMO_RIGS[k].config
-  let program = DEMO_RIGS[k].program
-  self.take_bundle(cast[ptr UncheckedArray[char]](config.cstring), config.len,
-                   cast[ptr UncheckedArray[uint8]](program.cstring), program.len, 0, false)
+  let stored = DEMO_RIGS[k].stored
+  var z = new Inflater
+  z[].add_in(stored.cstring, stored.len)
+  self.take_bundle(z[], 0, false)
 
-proc load_rig*(self: var IoApp, slot: int): RigNote =
-  ## Setup > Rig > Load rig: the saved rig in `slot` (or demo rig `slot - DEMO_SLOT`)
+proc load_rig*(self: var IoApp, serial: int): RigNote =
+  ## Setup > Rig > Load rig: the saved rig `serial` (or demo rig `serial - DEMO_SERIAL`)
   ## takes this one's place, its program too (or none), keeping the pedal's own
   ## settings and each jack's calibration. A saved rig is that rig again: its id,
   ## the version it was synced to, and whether it was edited on the pedal come with it.
-  if slot >= DEMO_SLOT: return self.load_demo(slot - DEMO_SLOT)
+  if serial >= DEMO_SERIAL: return self.load_demo(serial - DEMO_SERIAL)
   var r: SavedRig
-  if not self.saved_at(slot, r) or not self.hal.bundle_whole(r): return RN_NOT_LOADED
-  let p = self.hal.bundle_ptr(slot)
-  let n = r.config_len
-  self.take_bundle(cast[ptr UncheckedArray[char]](p[4].addr), n,
-                   cast[ptr UncheckedArray[uint8]](p[4 + n].addr), r.len - 4 - n, r.version, r.edited)
+  if not self.saved_at(serial, r) or not stream_whole(self.hal, self.store, r): return RN_NOT_LOADED
+  let i = info(self.hal, r)
+  var z = new Inflater
+  stream_in(self.hal, self.store, r, z[])
+  self.take_bundle(z[], i.version, i.edited)
 
-proc delete_rig*(self: var IoApp, slot: int): bool =
-  ## The saved rig in `slot` (and any older copy of its name) is deleted.
+proc delete_rig*(self: var IoApp, serial: int): bool =
+  ## The saved rig `serial` (and any older copy of its name) is deleted.
   var r: SavedRig
-  if not self.saved_at(slot, r): return false
+  if not self.saved_at(serial, r): return false
+  let name = name_of(self.hal, r)
   var gone: seq[uint32]
-  for x in self.saved:
-    if x.name == r.name: gone.add x.fingerprint
-  self.hal.remove_named(self.saved, r.name)
+  for x in self.store.rigs:
+    if name_is(self.hal, x, name): gone.add x.fingerprint
+  remove_named(self.hal, self.store, name)
   self.rescan()
   self.forget_rigs(gone)
   true
@@ -800,84 +859,116 @@ proc note_rig(self: var IoApp, n: RigNote) =
   self.rig_note_seq = self.rig_note_seq + 1
 
 proc rig_list(self: IoApp, sq: uint8, b: seq[uint8]): seq[uint8] =
-  ## RIGS: the saved rigs from a slot on (one of each name), as many as a
-  ## frame holds; the next slot to ask from says whether there are more.
-  if b.len < 1: return nak(sq, SE_FRAME)
-  let start = int(b[0])
+  ## RIGS: the saved rigs from a serial on (one of each name), by serial, as
+  ## many as a frame holds; the next serial to ask from says whether there are more.
+  if b.len < 5: return nak(sq, SE_FRAME)
+  let start = get_num(b, 0, 5)
   var order: seq[SavedRig]
   for r in self.saved_list:
-    if r.slot >= start: order.add r
-  order.sort(proc (a, b: SavedRig): int = cmp(a.slot, b.slot))
-  var body = @[uint8(self.hal.slots), uint8(max(0, self.hal.slots - self.saved.len)), 0x7F'u8]
+    if r.serial >= start: order.add r
+  order.sort(proc (a, b: SavedRig): int = cmp(a.serial, b.serial))
+  var body: seq[uint8]
+  body.put_num(uint32(self.saved_list.len), 2)
+  body.put_num(uint32(self.store.free) * SECTOR_LEN, 5)
+  body.put_num(uint32(self.store.sectors) * SECTOR_LEN, 5)
+  let next_at = body.len
+  body.put_num(0, 5)
   for r in order:
-    var e = @[uint8(r.slot)]
-    e.put_num(r.fingerprint, 5)
-    e.put_num(r.version, 5)
-    e.add uint8(ord(r.edited))
-    e.put_num(uint32(r.len), 3)
-    for t in [r.name, r.id]:
+    let i = info(self.hal, r)
+    var e: seq[uint8]
+    e.put_num(r.serial, 5)
+    e.put_num(i.fingerprint, 5)
+    e.put_num(i.version, 5)
+    e.add uint8(ord(i.edited))
+    e.put_num(uint32(i.stored_len), 3)
+    for t in [i.name, i.id]:
       e.add uint8(t.len)
       e.add pack7(t.to_open_array_byte(0, t.high))
     if body.len + e.len > RIG_LIST_BYTES:
-      body[2] = uint8(r.slot)              # more: ask again from here
+      var more: seq[uint8]
+      more.put_num(r.serial, 5)            # more: ask again from here
+      for k in 0 ..< 5: body[next_at + k] = more[k]
       break
     body.add e
   reply(CMD_RIG_LIST, sq, body)
 
 proc rig_step(self: var IoApp, o: RxOut): seq[uint8] =
-  ## A saved rig coming over SysEx (target 5): into a free slot (or, with
-  ## none, the one it replaces), written as it comes, checked, then its header.
+  ## A saved rig coming over SysEx (target 5, deflated): into free sectors (or,
+  ## with too few, the rig it may replace deleted first), written as it comes,
+  ## checked (inflated, its config read, its program verified), then committed.
   case o.action
   of RA_FW_BEGIN:
-    var slot = free_slot(self.hal, self.saved)
+    self.rig_rx.give_up()
     var r: SavedRig
-    self.rig_rx_replace = (if o.replace >= 0 and self.saved_at(o.replace, r): o.replace else: -1)
-    if slot < 0: slot = self.rig_rx_replace
-    if slot < 0: return self.sysex.fw_reply(o, SE_FULL)
+    self.rig_rx_replace = (if o.rig != 0 and self.saved_at(int(o.rig), r): o.rig else: 0)
+    if not self.store.room_for(o.length) and self.rig_rx_replace != 0:
+      let k = self.store.find(self.rig_rx_replace)
+      let fp = self.store.rigs[k].fingerprint
+      remove(self.hal, self.store.rigs[k])
+      self.rescan()
+      self.forget_rigs(@[fp])
+    if not self.store.room_for(o.length): return self.sysex.fw_reply(o, SE_FULL)
     self.rig_rx_crc = o.crc
-    let ok = self.rig_rx.start(self.hal, slot, o.length)
-    self.rescan()              # (the slot's no longer anyone's)
-    self.sysex.fw_reply(o, if ok: SE_NONE else: SE_STORE)
+    let ok = self.rig_rx.start(self.hal, self.store, self.next_serial, o.length)
+    self.sysex.fw_reply(o, if ok: SE_NONE else: SE_FULL)
   of RA_FW_DATA:
     self.sysex.fw_reply(o, if self.rig_rx.put(self.hal, o.body): SE_NONE else: SE_STORE)
   of RA_FW_COMMIT:
     template w: untyped = self.rig_rx
-    if not w.finish(self.hal, self.rig_rx_crc): return self.sysex.fw_reply(o, SE_CRC)
-    let p = self.hal.bundle_ptr(w.slot)
-    var n = 0
-    for k in 0 .. 3: n = n or (int(p[k]) shl (8 * k))
-    if n <= 0 or 4 + n > w.len: return self.sysex.fw_reply(o, SE_INVALID)
+    if not w.finish(self.hal, self.rig_rx_crc):
+      w.give_up()
+      return self.sysex.fw_reply(o, SE_CRC)
+    # Inflated, to check it and know it (its config's name, id and fingerprint).
+    var z = new Inflater
+    for k in 0 ..< w.parts:
+      let len = if k == w.parts - 1: w.len - (w.parts - 1) * PART_DATA else: PART_DATA
+      z[].add_in(self.hal.rigs_ptr(w.sectors[k] + uint32(PART_HEAD)), len)
+    var blob: string
+    let stage = self.hal.rules_stage()
+    let pn = z[].inflate_bundle(blob, stage, PROGRAM_MAX)
     var sys: SystemConfig
-    if not blob_system(cast[ptr UncheckedArray[char]](p[4].addr).to_open_array(0, n - 1), sys):
+    let valid = pn >= 0 and blob_system(blob.to_open_array(0, blob.high), sys) and
+                (pn == 0 or Program.init(stage, pn).verify == "")
+    self.hal.rules_unstage()
+    if not valid:
+      w.give_up()
       return self.sysex.fw_reply(o, SE_INVALID)
-    let pn = w.len - 4 - n
-    if pn > 0 and Program.init(cast[ptr UncheckedArray[uint8]](p[4 + n].addr), pn).verify != "":
-      return self.sysex.fw_reply(o, SE_INVALID)
+    let n = blob.len
     var c = default_config(self.hal.board.switch_count)
-    discard load_config_in_place(cast[ptr UncheckedArray[char]](p[4].addr), n, c)   # (read in place)
+    discard take_config_blob(move blob, c)
     let name = stored_name(sys.name)
     let fp = rig_fingerprint(c)
     # As an upload's: the version the editor sent, not edited since.
-    let ok = self.hal.commit(SavedRig(slot: w.slot, seq: next_seq(self.saved), name: name, id: sys.rig_id,
-                                      len: w.len, crc: self.rig_rx_crc, config_len: n,
-                                      fingerprint: fp, version: fp, edited: false))
+    let made = w.commit(self.hal, RigInfo(raw_len: 4 + n + pn, config_len: n, name: name,
+                                          id: sys.rig_id, fingerprint: fp, version: fp, edited: false))
+    w.give_up()
     var gone: seq[uint32]
-    for x in self.saved:
-      if x.slot == self.rig_rx_replace or ok and x.name == name: gone.add x.fingerprint
-    if ok:
-      self.hal.remove_named(self.saved, name, but = w.slot)
-      if self.rig_rx_replace >= 0 and self.rig_rx_replace != w.slot: self.hal.remove(self.rig_rx_replace)
+    if made.serial != 0:
+      for x in self.store.rigs:
+        if name_is(self.hal, x, name) or x.serial == self.rig_rx_replace: gone.add x.fingerprint
+      remove_named(self.hal, self.store, name, but = made.serial)
+      var r: SavedRig
+      if self.rig_rx_replace != 0 and self.saved_at(int(self.rig_rx_replace), r): remove(self.hal, r)
     self.rescan()
     self.forget_rigs(gone)
     var o2 = o
-    o2.value = w.slot
-    self.sysex.fw_reply(o2, if ok: SE_NONE else: SE_STORE)
+    o2.value = int(made.serial)
+    self.sysex.fw_reply(o2, if made.serial != 0: SE_NONE else: SE_STORE)
   else: @[]
 
-proc clear_upload(self: var IoApp, target: uint8): SysexError =
-  if target >= TARGET_SAVED_FIRST:                # a saved rig: deleted
-    return (if self.delete_rig(int(target - TARGET_SAVED_FIRST)): SE_NONE else: SE_TARGET)
-  case target
+proc read_rig(self: IoApp, o: RxOut): seq[uint8] =
+  ## READ of target 5: a saved rig's stream, as it was sent (deflated).
+  var r: SavedRig
+  if not self.saved_at(int(o.rig), r): return nak(o.seq, SE_TARGET)
+  if o.offset == 0 and not stream_whole(self.hal, self.store, r): return nak(o.seq, SE_INVALID)
+  let total = info(self.hal, r).stored_len
+  if o.offset > total: return nak(o.seq, SE_SIZE, total)
+  read_reply_part(o.seq, total, o.offset, stream_read(self.hal, self.store, r, o.offset, READ_BYTES))
+
+proc clear_upload(self: var IoApp, o: RxOut): SysexError =
+  case o.target
+  of TARGET_SAVED_RIG:                            # a saved rig: deleted
+    return (if self.delete_rig(int(o.rig)): SE_NONE else: SE_TARGET)
   of TARGET_RULES:
     self.rules_on = false
     self.rules_loaded = false
@@ -1108,7 +1199,7 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
             rig_version: sys.rig_version, rig_id: sys.rig_id,
             build_id: self.hal.build_id, can_update: HAS_DFU and self.hal.can_update,
             layout: (if HAS_DFU and not defined(esp32): FLASH_LAYOUT else: 0'u8),
-            saved_rigs: self.hal.slots > 0,
+            saved_rigs: self.store.size > 0,
             trial: self.fw_trial, slot: self.hal.running_slot,
             foreign: defined(esp32),            # (ESP32-S3.md: the editor connects, its build aside)
             # Over USB a host blocked by a busy pedal waits at the USB level (TinyUSB
@@ -1122,7 +1213,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
   if self.ui.busy and self.stream.on and self.rest_until != 0:
     self.await_rest()                          # (the rest of an upload is held off: still waiting)
   for sx in self.hal.sysex_poll():
-    if self.engine.tuner.open and self.engine.tuner.fractal(sx.bytes, now): continue   # (TUNER.md)
+    if self.engine.tuner.sysex_in(sx.bytes, now): continue   # a tuner reading (TUNER.md)
     if self.usb_gear and sx.port == PORT_USB: continue   # the gear's own: no editor in gear mode
     var f: Frame
     if self.stream.on and sx.port == self.sub_port and decode(sx.bytes, f):
@@ -1134,7 +1225,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     var fw_reboot = false
     case o.action
     of RA_COMMIT: reply = self.sysex.finish(self.store_upload(o.target))
-    of RA_CLEAR: reply = self.sysex.finish(self.clear_upload(o.target))
+    of RA_CLEAR: reply = self.sysex.finish(self.clear_upload(o))
     of RA_INFO:
       reply = self.sysex.info(o.seq, self.info_extra(sx.port))
       self.confirm_firmware()                  # something talks to it: it works
@@ -1158,11 +1249,8 @@ proc handle_sysex(self: var IoApp, now: uint32) =
         else:
           reply = read_reply(o.seq, self.read_cache.bytes, o.offset)
           if o.offset >= self.read_cache.len: self.read_cache = ""   # read: give it back
-      of TARGET_SAVED_FIRST .. 0x7F'u8:
-        var r: SavedRig
-        if not self.saved_at(int(o.target - TARGET_SAVED_FIRST), r): reply = nak(o.seq, SE_TARGET)
-        elif o.offset == 0 and not self.hal.bundle_whole(r): reply = nak(o.seq, SE_INVALID)
-        else: reply = read_reply(o.seq, self.hal.bundle_ptr(r.slot).to_open_array(0, r.len - 1), o.offset)
+      of TARGET_SAVED_RIG:
+        reply = self.read_rig(o)
       of TARGET_BOARD:
         let text = board_to_json(self.hal.board)
         var bytes = new_seq[uint8](text.len)
@@ -1238,7 +1326,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.sysex.max_len[TARGET_CONFIG] = CONFIG_MAX
   self.sysex.firmware = FIRMWARE_NAME
   self.rescan()
-  if self.hal.slots > 0: self.sysex.max_len[TARGET_SAVED_RIG] = BUNDLE_MAX
+  if self.store.size > 0: self.sysex.max_len[TARGET_SAVED_RIG] = STORED_MAX
   when HAS_DFU:
     if self.hal.can_update:
       self.sysex.max_len[TARGET_FIRMWARE] = int(SLOT_LEN)
@@ -1484,18 +1572,20 @@ proc publish_status(self: var IoApp): bool =
   s.gear_on = self.gear.attached
   s.gear_midi = self.gear.midi
   for k in 0 ..< min(self.gear.name.len, GEAR_NAME_LEN - 1): s.gear_name[k] = self.gear.name[k]
-  s.saved_slots = int8(self.hal.slots)
-  s.saved_room = free_slot(self.hal, self.saved) >= 0
-  s.saved_as = -1
-  for r in self.saved_list:
-    if same_name(r.name, self.engine.config.system.name): s.saved_as = int8(r.slot)
-  var n = 0
-  for r in self.saved_list:
-    if n >= SAVED_MAX: break
-    s.saved_slot[n] = int8(r.slot)
-    for k in 0 ..< min(r.name.len, SAVED_NAME_LEN - 1): s.saved_name[n][k] = r.name[k]
-    inc n
-  s.saved_count = int8(n)
+  s.keeps_rigs = self.store.size > 0
+  s.saved_room = self.store.room_for(1)
+  if not self.saved_as_known or self.saved_as_for != self.engine.config.system.name:
+    self.saved_as_for = self.engine.config.system.name
+    self.saved_as_known = true
+    self.saved_as = -1
+    for r in self.saved_list:
+      if name_is(self.hal, r, self.saved_as_for): self.saved_as = int32(r.serial)
+  s.saved_as = self.saved_as
+  for k, r in self.saved_menu:
+    s.saved_serial[k] = r.serial
+    s.saved_name[k] = r.name
+  s.saved_count = int8(self.saved_menu.len)
+  s.saved_more = int16(min(self.saved_list.len - self.saved_menu.len, int(high(int16))))
   s.rig_note = self.rig_note
   s.rig_note_seq = self.rig_note_seq
   template tu: untyped = eng.tuner

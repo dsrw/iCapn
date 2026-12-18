@@ -332,6 +332,9 @@ type
     flash_writes*: bool          # the ROM's flash erase/program write the flash...
     reset_pending: bool          # ...and the watchdog restarts the chip (warm_reset)
     resets*: int32               # restarts so far
+    flash_log2*: uint8           # ...and the chip answers its JEDEC ID (0x9F) as one of
+                                 # 2^flash_log2 bytes (0: 21, 2 MB: set_flash_size)...
+    ssi_id_k: int32              # ...the ID's next byte (0: not being asked)
 
   EmuRef* = ptr Emu
 
@@ -374,6 +377,7 @@ const
   IMM_PROGRAM* = 0xE2'u32
 proc flash_erase(e: var Emu, offs, count: uint32)
 proc flash_program(e: var Emu, offs, data, count: uint32)
+proc ssi_id_byte(e: var Emu, value: uint32): bool
 proc warm_reset*(e: var Emu)
 
 include clock, timer32, periph_timer, periph_sio, periph_ppb, periph_sys, periph_io,
@@ -493,6 +497,28 @@ proc set_flash_writes*(e: var Emu) =
   e.patch_rom(rp, IMM_PROGRAM)
   e.flush_code()
 
+proc set_flash_size*(e: var Emu, log2: int) =
+  ## With set_flash_writes, the chip's JEDEC ID says it's 2^log2 bytes (21..24:
+  ## 2 to 16 MB; others answer as they are, to try a chip that answers nonsense).
+  ## Its array's 16 MB whatever it says.
+  e.flash_log2 = uint8(log2 and 0xff)
+
+proc ssi_id_byte(e: var Emu, value: uint32): bool =
+  ## As silicon (set_flash_writes): READ JEDEC ID (0x9F) answers maker, type and
+  ## capacity, a byte each, one for each byte sent after it (each DR0 write
+  ## clocks one in). Upstream only answers status reads (0x05).
+  if not e.flash_writes: return false
+  if value == 0x9F and e.ssi_id_k == 0:
+    e.ssi_id_k = 1
+    e.ssi_dr0 = 0                    # (clocked in while the command went out)
+    return true
+  if e.ssi_id_k in 1 .. 3:
+    let cap = if e.flash_log2 == 0: 21'u32 else: uint32(e.flash_log2)
+    e.ssi_dr0 = [0xEF'u32, 0x40, cap][e.ssi_id_k - 1]   # a Winbond W25Q-type part
+    e.ssi_id_k = if e.ssi_id_k == 3: 0'i32 else: e.ssi_id_k + 1
+    return true
+  false
+
 proc flash_erase(e: var Emu, offs, count: uint32) =
   ## flash_range_erase(offs, count, ...): whole 4 KB sectors to 0xff.
   let lo = offs and not 0xfff'u32
@@ -562,6 +588,7 @@ proc warm_reset*(e: var Emu) =
   e.unsupported = old.unsupported
   e.core_instrs = old.core_instrs
   e.flash_writes = true
+  e.flash_log2 = old.flash_log2
   e.resets = old.resets + 1
   dealloc(old)
   e.reset_core()

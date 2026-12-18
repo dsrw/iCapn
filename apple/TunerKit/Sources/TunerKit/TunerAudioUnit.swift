@@ -2,8 +2,8 @@
 // "music effect", aumf, so hosts give it MIDI in) for AUM, Loopy Pro and the
 // like. It listens on its MIDI input for the pedal's TUNER message; while the
 // pedal says its tuner is open, it finds the pitch of what it hears and sends
-// it on its MIDI output as a note and a 14-bit pitch bend, which the pedal's
-// tuner shows. While it's closed (the start), it's bypassed: the audio goes
+// it on its MIDI output as PITCH (SysEx: the note and its cents, or no pitch),
+// which the pedal's tuner shows. While it's closed (the start), it's bypassed: the audio goes
 // through untouched and nothing is analysed or sent. The audio always goes
 // through untouched; it never mutes.
 //
@@ -123,7 +123,7 @@ final class TunerKernel {
     if state == open { return }
     open = state
     sinceWake = 0
-    if !state { reporter.release { self.send($0, $1, $2, at: time) } }
+    if !state { reporter.release { self.send($0, at: time) } }
   }
 
   /// What came in (already passed through to the output, untouched): while
@@ -145,7 +145,7 @@ final class TunerKernel {
     let hz = reading
     reportedSeq = readingSeq
     os_unfair_lock_unlock(lock)
-    if fresh { reporter.reading(hz > 0 ? hz : nil) { self.send($0, $1, $2, at: time) } }
+    if fresh { reporter.reading(hz > 0 ? hz : nil) { self.send($0, at: time) } }
     sinceWake += frames
     if sinceWake >= hop {
       sinceWake = 0
@@ -153,12 +153,9 @@ final class TunerKernel {
     }
   }
 
-  private func send(_ a: UInt8, _ b: UInt8, _ c: UInt8, at time: AUEventSampleTime) {
-    guard let out = midiOut else { return }
-    var bytes = (a, b, c)
-    withUnsafePointer(to: &bytes) { p in
-      p.withMemoryRebound(to: UInt8.self, capacity: 3) { _ = out(time, 0, 3, $0) }
-    }
+  private func send(_ frame: UnsafeBufferPointer<UInt8>, at time: AUEventSampleTime) {
+    guard let out = midiOut, let p = frame.baseAddress else { return }
+    _ = out(time, 0, frame.count, p)
   }
 }
 

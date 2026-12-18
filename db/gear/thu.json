@@ -11,10 +11,11 @@
   "sources": [
     {
       "id": "manual",
-      "ref": "Overloud THU v2 user manual (2024), \"MIDI\": the predefined binding list",
+      "ref": "Overloud THU v2 user manual (2024), \"MIDI\" (pp. 64-66: Program Changes, Bank Changes, MIDI input channel, global and per-preset bindings, the predefined binding list) and \"Automation\" (p. 68)",
       "url": "https://s3.us-east-1.amazonaws.com/Overloud/TH-U/THU+v2+User+Manual.pdf",
       "kind": "official",
-      "confidence": "high"
+      "confidence": "high",
+      "note": "the copy on Overloud's storage was last changed 2025-12-12; read in a browser 2026-12-18"
     },
     {
       "id": "manual14",
@@ -40,7 +41,7 @@
     }
   ],
   "source": "manual",
-  "notes": "The CCs are THU's predefined global MIDI bindings (manual v2, \"MIDI\"): nothing to set up, but they can be relearned or cleared in its MIDI preferences. Presets by program change within the current bank (128 a bank; Preset 1 sent as 0; the first 8 listed): Program Changes must be on in its MIDI preferences (the manual doesn't say whether it is by default; a forum user found TH-U for iOS ignoring program changes). The predefined list also has \"PC 7: Toggle Direct Preset Recall\", the same message as Preset 8: it's the Direct recall action here, and Preset 8 may toggle that instead on an unchanged THU. Banks: THU takes \"standard MIDI bank change messages\" (v2); which CC isn't said, so the Bank list's CC 0 is inferred (low). The manual doesn't give the values that turn an effect on and off (127 on, 0 off here) or how the scene and looper CCs read their value (127 sent). MIDI input on all channels by default (standalone; settable). The manual describes no MIDI output: it sends nothing back.",
+  "notes": "The CCs are THU's predefined global MIDI bindings (manual v2, \"MIDI\"): nothing to set up, but they can be relearned or cleared in its MIDI preferences. Presets by program change within the current bank (128 a bank; Preset 1 sent as 0; the first 8 listed): Program Changes must be on in its MIDI preferences (the manual doesn't say whether it is by default; a forum user found TH-U for iOS ignoring program changes). The predefined list also has \"PC 7: Toggle Direct Preset Recall\", the same message as Preset 8: it's the Direct recall action here, and Preset 8 may toggle that instead on an unchanged THU. Banks: THU takes \"standard MIDI bank change messages\" (v2); which CC isn't said, so the Bank list's CC 0 is inferred (low). The manual doesn't give the values that turn an effect on and off (127 on, 0 off here) or how the scene and looper CCs read their value (127 sent). MIDI input on all channels by default (standalone; settable). The manual describes no MIDI output: it sends nothing back (checked again in a browser 2026-12-18: its MIDI chapter has only the input settings and bindings). Its tuner isn't a parameter: the Automation chapter exposes to a host the main parameters of the effect categories (amp gain and the like) and 15 slots the user can assign to any control in the chain, all set per preset, and the Preferences only set the tuner's reference pitch (440 Hz by default), so no tuner note or deviance reaches a host.",
   "gear": {
     "name": "TH-U",
     "lists": [

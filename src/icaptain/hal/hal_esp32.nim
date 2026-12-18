@@ -413,12 +413,25 @@ proc rules_save*(self: Hal, program: open_array[uint8]): bool =
 
 # --- saved rigs (rig_store.nim): none here (ESP32-S3.md) ----------------------------
 
-proc rigs_slots*(self: Hal): int = 0
-proc rigs_read*(self: Hal, offset: uint32, dst: var open_array[uint8]) =
-  for b in dst.mitems: b = 0xFF
+proc flash_size*(self: Hal): uint32 = 0      ## (no saved rigs' store)
 proc rigs_ptr*(self: Hal, offset: uint32): ptr UncheckedArray[uint8] = nil
-proc rigs_erase*(self: var Hal, offset, len: uint32) = discard
+proc rigs_erase*(self: var Hal, sector: uint32) = discard
 proc rigs_program*(self: var Hal, offset: uint32, page: open_array[uint8]) = discard
+
+# --- the rules program, made in place (a demo rig's, inflated) -----------------------
+
+var esp_stage: seq[uint8]
+
+proc rules_stage*(self: var Hal): ptr UncheckedArray[uint8] =
+  if esp_stage.len == 0: esp_stage = new_seq[uint8](16 * 1024 - 12)
+  cast[ptr UncheckedArray[uint8]](esp_stage[0].addr)
+
+proc rules_save_staged*(self: var Hal, n: int): bool =
+  if n <= 0: return self.rules_save([])
+  result = self.rules_save(esp_stage.to_open_array(0, n - 1))
+  esp_stage = @[]
+
+proc rules_unstage*(self: var Hal) = esp_stage = @[]
 
 # --- the kept state (live_store.nim): none here either (ESP32-S3.md) ---------------
 

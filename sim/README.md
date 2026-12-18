@@ -222,11 +222,12 @@ couldn't run on the pedal isn't left for the engine to find out:
   each way), uploads each again and again and boots each from flash on
   the emulator (the pedal's own SRAM layout, read from the firmware's malloc
   state; `flashWrites` on, so the config and program are read in flash as on
-  the pedal), and the heap keeps 16 KB to spare (at most 126.5 of 142.5 KB;
-  about 111 KB at most now) and core0's stack its 8 KB. `SHAPE=` runs one
-  shape, `N=` uploads each that many times, `STD_MSGS=` gives `std_pages`'s
-  switches more messages (more than one makes them advanced: the rig's then
-  refused as too big).
+  the pedal), then keeps each as a saved rig (Save rig in the menus, sent as
+  one, Load rig), and the heap keeps 16 KB to spare (at most 124.2 of 140.2
+  KB; about 104 KB at most now, Save rig on `std_pages`) and core0's stack
+  its 8 KB. `SHAPE=` runs some shapes (`gear,memory`), `N=` uploads each that
+  many times, `STD_MSGS=` gives `std_pages`'s switches more messages (more
+  than one makes them advanced: the rig's then refused as too big).
 
 A rig change that makes the firmware itself use more heap (a bigger model per
 gear, say) shows up there, not in the editor: run it after such a change.

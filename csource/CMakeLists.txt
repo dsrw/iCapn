@@ -106,6 +106,10 @@ if(EXISTS "../${Imports}")
 
     # Config persistence and firmware updates write flash (hal/pico/flash.nim, dfu/).
     target_link_libraries(${name} hardware_flash)
+    # Saved rigs go past 2 MB on a bigger chip (flash_chip.nim: the chip's JEDEC ID and the
+    # board say how far): the SDK's erase and program refuse offsets past this (a hard_assert),
+    # so it's the most any RP2040 chip has. The app's own extent is its linker script's.
+    target_compile_definitions(${name} PUBLIC PICO_FLASH_SIZE_BYTES=0x1000000)
 
     # Dual-core: display render loop on core1 (hal/pico/cores.nim), I/O on core0.
     # pico_malloc provides the --wrap of malloc/free; with pico_multicore present

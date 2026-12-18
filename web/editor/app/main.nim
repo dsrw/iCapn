@@ -226,12 +226,12 @@ proc keeps_rigs(p: JsSim): bool {.importjs: "((p) => !!(p.info && p.info.savedRi
   ## It keeps rigs of its own (Setup > Rig > Save rig; SYSEX.md, "Saved rigs").
 proc saved_rigs_of(p: JsSim, done: proc (json: cstring)) {.
   importjs: "((p, d) => p.link.savedRigs().then((r) => d(JSON.stringify(r)), () => d('')))(#, #)".}
-proc read_saved_rig(p: JsSim, slot: int, done: proc (config, program: seq[int], ok: bool)) {.
+proc read_saved_rig(p: JsSim, serial: int, done: proc (config, program: seq[int], ok: bool)) {.
   importjs: "((p, s, d) => p.link.readSavedRig(s).then((r) => d(Array.from(r.config), Array.from(r.program), true), () => d([], [], false)))(#, #, #)".}
 proc save_rig_on(p: JsSim, program, config: seq[int], done: proc (code: int)) {.
   importjs: "((p, pr, c, d) => p.link.saveRig({config: Uint8Array.from(c), program: Uint8Array.from(pr)}).then(() => d(0), (e) => d((e && e.code) || -1)))(#, #, #, #)".}
   ## Kept on the pedal under its name (0: done; 12: no room; else it failed).
-proc delete_saved_rig(p: JsSim, slot: int, done: proc (ok: bool)) {.
+proc delete_saved_rig(p: JsSim, serial: int, done: proc (ok: bool)) {.
   importjs: "((p, s, d) => p.link.deleteSavedRig(s).then(() => d(true), () => d(false)))(#, #, #)".}
 proc midi_allowed(done: proc (ok: bool)) {.
   importjs: "((d) => { try { navigator.permissions.query({name: 'midi', sysex: true}).then((r) => d(r.state === 'granted'), () => d(false)); } catch (e) { d(false); } })(#)".}
@@ -326,7 +326,7 @@ var
   learn_sent: seq[int]            ## the rows sent since it opened: "Sent" shows by each
   learn_timer = 0
   deleted_rig = ""                ## the rig just deleted while connected: the pedal's, it goes without asking
-  pedal_saved: JsonNode           ## the connected pedal's saved rigs (RIGS: {slots, free, rigs}), as last read; nil: not yet
+  pedal_saved: JsonNode           ## the connected pedal's saved rigs (RIGS: {count, free, total, rigs}), as last read; nil: not yet
 
 proc say(text: string, act: proc () = nil) =
   notice = text
@@ -1891,12 +1891,12 @@ proc load_pedal_saved() =
     pedal_saved = try: parse_json($j) except: new_j_object()
     redraw())
 
-proc open_saved(slot: int, name: string) =
+proc open_saved(serial: int, name: string) =
   ## One the pedal keeps, opened here: as one of yours if it is one (that
   ## version), else as a rig of its own.
   let p = pedal
   open_menu = ""
-  p.read_saved_rig(slot, proc (config, program: seq[int], ok: bool) =
+  p.read_saved_rig(serial, proc (config, program: seq[int], ok: bool) =
     if p != pedal: return
     let blob = blob_of(config)
     let r = if ok: doc_from_pedal(blob) else: FromPedal(error: "unread")
@@ -1939,12 +1939,12 @@ proc save_on_pedal() =
     load_pedal_saved()
     redraw())
 
-proc delete_saved(slot: int, name: string) =
+proc delete_saved(serial: int, name: string) =
   ## Gone from the pedal (Undo saves it there again).
   let p = pedal
-  p.read_saved_rig(slot, proc (config, program: seq[int], ok: bool) =
+  p.read_saved_rig(serial, proc (config, program: seq[int], ok: bool) =
     if p != pedal: return
-    p.delete_saved_rig(slot, proc (gone: bool) =
+    p.delete_saved_rig(serial, proc (gone: bool) =
       if p != pedal: return
       if not gone: say("“" & name & "” couldn't be deleted from the pedal.")
       elif ok:
@@ -1955,16 +1955,16 @@ proc delete_saved(slot: int, name: string) =
       redraw()))
 
 proc saved_item(r: JsonNode): VNode =
-  let slot = r{"slot"}.get_int
+  let serial = r{"serial"}.get_int
   let name = r{"name"}.get_str
   let shown = if name != "": name else: "No name"
   build_html(tdiv(class = "itemrow")):
     button(class = "item", title = "Open it here"):
       text shown
-      proc onclick(ev: Event, n: VNode) = open_saved(slot, shown)
+      proc onclick(ev: Event, n: VNode) = open_saved(serial, shown)
     button(class = "item x", title = "Delete it from the pedal", `aria-label` = "Delete " & shown & " from the pedal"):
       text "×"
-      proc onclick(ev: Event, n: VNode) = delete_saved(slot, shown)
+      proc onclick(ev: Event, n: VNode) = delete_saved(serial, shown)
 
 proc pedal_saved_part(): VNode =
   ## The name menu's "On the pedal": what it keeps, and keeping this one there.

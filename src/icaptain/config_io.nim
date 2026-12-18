@@ -223,9 +223,11 @@ type BlobSink = object
   fnv: uint32
   to: proc (ctx: pointer, s: open_array[char]) {.nimcall.} ## or handed on as it's made
   ctx: pointer
+  hold: bool                     ## kept, but not the advanced source's bytes...
+  held_at: int                   ## ...which go here (-1: none)
 
 proc init(_: type BlobSink, keep: bool): BlobSink =
-  BlobSink(keep: keep, crc: CRC32_INIT, fnv: FNV_BASIS)
+  BlobSink(keep: keep, crc: CRC32_INIT, fnv: FNV_BASIS, held_at: -1)
 
 proc emit(o: var BlobSink, s: open_array[char]) =
   for ch in s:
@@ -241,7 +243,12 @@ proc record(o: var BlobSink, tag: RecordTag, body: open_array[char]) =
   head.add char(ord(tag))
   head.put_u(uint32(body.len))
   o.emit(head)
-  o.emit(body)
+  if o.hold and tag == REC_SOURCE:           # (counted, not kept: `config_blob_around_source`)
+    o.keep = false
+    o.emit(body)
+    o.keep = true
+    o.held_at = o.data.len
+  else: o.emit(body)
 
 proc write_blob(c: Config, o: var BlobSink) =
   var head = CONFIG_MAGIC
@@ -286,6 +293,21 @@ proc config_blob*(c: Config): string =
   o.data = new_string_of_cap(n.len)   # its size first: grown as it's made, a 16 KB
   write_blob(c, o)                    # one would be copied as it went, and could
   move o.data                         # take half as much again (the heap is small)
+
+when not defined(js):
+  proc config_blob_around_source*(c: Config, room = 0): tuple[blob: string, at: int] =
+    ## `config_blob(c)` without its advanced source's bytes, which belong at
+    ## `at` (-1: none), `room` bytes left at its start for the caller: the
+    ## blob in pieces, the source where it is (read in place, as `deflate`
+    ## does: a big rig's source isn't copied).
+    var n = BlobSink.init(keep = false)
+    write_blob(c, n)
+    var o = BlobSink.init(keep = true)
+    o.hold = true
+    o.data = new_string_of_cap(room + n.len - c.source_len)
+    o.data.set_len(room)
+    write_blob(c, o)
+    (move o.data, (if o.held_at < 0: -1 else: o.held_at))
 
 proc blob_size_crc*(c: Config): tuple[len: int, crc: uint32] =
   ## `config_blob(c)`'s length and CRC-32, without making it (INFO).

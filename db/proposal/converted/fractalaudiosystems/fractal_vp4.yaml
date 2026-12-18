@@ -1,0 +1,140 @@
+# Converted from db/gear/fractal_vp4.json (iCap'n) by tools/gear_to_proposal.py: not for upstream as is.
+brand: Fractal Audio
+device_name: VP4 Virtual Pedalboard
+device_type: effect
+midi_channel:
+  instructions: ''
+pc:
+  description: ''
+instructions: '104 presets in banks A-Z of four, by program change (A1 taken as 0, so the bank''s letter
+  and number count up from it): A1-B4 listed. Scenes 1-4 by CC value 0-3, wrapping. The VP4 has no fixed
+  CCs: Scene Select, Scene +1/-1, Preset +1/-1, FX 1-4 bypass and channel, tap tempo, tuner and External
+  1-4 are each assigned in SETUP > MIDI/Remote. The CCs here are a proposal to set up there: Scene Select
+  on CC 17 and External 1 on CC 11 (the manual''s own examples), tap tempo and tuner the Axe-Fx II''s
+  fixed CCs. FX bypass and the rest have nothing to propose; assign them and add them here. Its MIDI in
+  and out are 3.5 mm TRS jacks (MIDI over USB too). What it sends back: a program change on preset load
+  (Send MIDI PC) and MIDI thru when on. Whether it answers the Axe-Fx III''s third-party SysEx isn''t
+  documented (https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf).'
+cc:
+- name: Tuner
+  value: 15
+  description: 0 off, 127 on.
+  type: group
+  min: 0
+  max: 127
+  label: Tuner
+  role: tuner
+  kind: toggle
+  off_value: 0
+  on_value: 127
+  source: axe2
+- name: External 1
+  value: 11
+  description: ''
+  type: variable
+  min: 0
+  max: 127
+  role: parameter
+  slot: external 1
+  kind: range
+  confidence: low
+- name: Scene
+  value: 17
+  description: ''
+  type: group
+  min: 0
+  max: 3
+  label: Scene
+  role: scene_select
+  kind: choice
+  choices:
+  - value: 0
+    name: Scene 1
+    label: Scene 1
+    slot: 1
+  - value: 1
+    name: Scene 2
+    label: Scene 2
+    slot: 2
+  - value: 2
+    name: Scene 3
+    label: Scene 3
+    slot: 3
+  - value: 3
+    name: Scene 4
+    label: Scene 4
+    slot: 4
+  confidence: low
+- name: Tap tempo
+  value: 14
+  description: ''
+  type: fixed
+  min: 0
+  max: 127
+  role: tap_tempo
+  kind: trigger
+  send: 127
+  source: axe2
+firmware: the VP4 owner's manual as published (2025)
+channel:
+  default: 1
+programs:
+  first_pc: 0
+  named:
+  - pc: 0
+    name: A1
+    label: A1
+    role: preset_select
+  - pc: 1
+    name: A2
+    label: A2
+    role: preset_select
+  - pc: 2
+    name: A3
+    label: A3
+    role: preset_select
+  - pc: 3
+    name: A4
+    label: A4
+    role: preset_select
+  - pc: 4
+    name: B1
+    label: B1
+    role: preset_select
+  - pc: 5
+    name: B2
+    label: B2
+    role: preset_select
+  - pc: 6
+    name: B3
+    label: B3
+    role: preset_select
+  - pc: 7
+    name: B4
+    label: B4
+    role: preset_select
+sources:
+- id: manual
+  kind: official
+  title: Fractal Audio VP4 owner's manual, SETUP > MIDI/Remote and MIDI Implementation (104 presets, 4
+    scenes, Scene Select example CC 17)
+  url: https://www.fractalaudio.com/downloads/manuals/VP4/VP4-Owners-Manual.pdf
+- id: family
+  kind: inferred
+  title: preset A1 taken as program change 0, as the Axe-Fx III's preset 000 is (the VP4 manual doesn't
+    number its program changes)
+- id: axe2
+  kind: inferred
+  title: the Axe-Fx II's fixed CCs (Fractal wiki, "MIDI", Legacy devices), proposed here for the same
+    functions, which the Axe-Fx III, FM3 and FM9 leave unassigned
+  url: https://wiki.fractalaudio.com/wiki/index.php?title=MIDI
+  note: a scheme to set up in SETUP > MIDI/Remote (or with its Learn mode), not a default
+- id: sysex
+  kind: official
+  title: 'Axe-Fx III MIDI for Third-Party Devices, rev 1.4 (SysEx: bypass, channel, scene, names, looper,
+    tap, tuner, status dump)'
+  url: https://www.fractalaudio.com/downloads/misc/Axe-Fx%20III%20MIDI%20for%203rd%20Party%20Devices.pdf
+generated:
+  by: agent
+  reviewed: false
+  note: converted from iCap'n's db/gear record by tools/gear_to_proposal.py

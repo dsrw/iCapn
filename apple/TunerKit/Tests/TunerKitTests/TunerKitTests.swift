@@ -50,7 +50,7 @@ final class PitchDetectorTests: XCTestCase {
     var d = PitchDetector(sampleRate: SR)
     let got = d.pitch(sine(440))!
     XCTAssertEqual(got, 440, accuracy: 0.1)
-    let r = TunerMIDI.noteAndBend(hz: got)
+    let r = TunerMIDI.noteAndCents(hz: got)
     XCTAssertEqual(r.note, 69)
     XCTAssertEqual(r.cents, 0, accuracy: 0.5)
   }
@@ -62,7 +62,7 @@ final class PitchDetectorTests: XCTestCase {
       let f = hz(note: 39, cents: off)
       for signal in [sine(f), plucked(f)] {
         guard let got = d.pitch(signal) else { return XCTFail("no reading, E♭2 \(off) cents") }
-        let r = TunerMIDI.noteAndBend(hz: got)
+        let r = TunerMIDI.noteAndCents(hz: got)
         XCTAssertEqual(r.note, 39, "E♭2 \(off) cents read as note \(r.note)")
         XCTAssertEqual(r.cents, off, accuracy: 1, "E♭2 \(off) cents read as \(r.cents)")
       }
@@ -76,7 +76,7 @@ final class PitchDetectorTests: XCTestCase {
         let f = hz(note: note, cents: off)
         for (what, signal) in [("sine", sine(f)), ("plucked", plucked(f)), ("plucked, later", plucked(f, start: 24_000))] {
           guard let got = d.pitch(signal) else { return XCTFail("no reading: \(what) \(note) \(off)") }
-          let r = TunerMIDI.noteAndBend(hz: got)
+          let r = TunerMIDI.noteAndCents(hz: got)
           XCTAssertEqual(r.note, note, "\(what) \(note) \(off) cents read as note \(r.note)")
           XCTAssertEqual(r.cents, off, accuracy: 1.5, "\(what) \(note) \(off) cents read as \(r.cents)")
         }
@@ -94,15 +94,31 @@ final class PitchDetectorTests: XCTestCase {
 }
 
 final class TunerMIDITests: XCTestCase {
-  func testNoteAndBend() {
-    XCTAssertEqual(TunerMIDI.noteAndBend(hz: 440).note, 69)
-    XCTAssertEqual(TunerMIDI.noteAndBend(hz: 440).bend, 8192)
-    let flat = TunerMIDI.noteAndBend(hz: hz(note: 39, cents: -4))
+  func testNoteAndCents() {
+    XCTAssertEqual(TunerMIDI.noteAndCents(hz: 440).note, 69)
+    XCTAssertEqual(TunerMIDI.noteAndCents(hz: 440).cents, 0, accuracy: 1e-9)
+    let flat = TunerMIDI.noteAndCents(hz: hz(note: 39, cents: -4))
     XCTAssertEqual(flat.note, 39)
-    XCTAssertEqual(flat.bend, 8192 - 164)                // -4 / 200 * 8192, as the pedal reads it back
-    let r = TunerMIDI.noteAndBend(hz: hz(note: 69, cents: 49))
-    XCTAssertEqual(r.note, 69)
-    XCTAssertEqual(TunerMIDI.noteAndBend(hz: hz(note: 69, cents: 51)).note, 70)
+    XCTAssertEqual(flat.cents, -4, accuracy: 1e-9)
+    XCTAssertEqual(TunerMIDI.noteAndCents(hz: hz(note: 69, cents: 49)).note, 69)
+    XCTAssertEqual(TunerMIDI.noteAndCents(hz: hz(note: 69, cents: 51)).note, 70)
+  }
+
+  // pitch_frame(39, -400) and pitch_frame() as the firmware makes them (sysex/codec.nim)
+  private let FLAT: [UInt8] = [240, 125, 73, 67, 44, 0, 39, 112, 60, 12, 64, 5, 122, 15, 247]
+  private let NONE: [UInt8] = [240, 125, 73, 67, 44, 0, 81, 114, 33, 71, 7, 247]
+
+  func testThePitchFrame() {
+    XCTAssertEqual(PedalSysEx.pitchFrame((note: 39, cents: -4)), FLAT)   // E♭2 four cents flat
+    XCTAssertEqual(PedalSysEx.pitchFrame(nil), NONE)                     // no pitch
+    XCTAssertEqual(PedalSysEx.pitchReading(FLAT), .note(39, hundredths: -400))
+    XCTAssertEqual(PedalSysEx.pitchReading(NONE), PitchReading.none)
+    XCTAssertEqual(PedalSysEx.pitchReading(PedalSysEx.pitchFrame((note: 69, cents: 49.996))), .note(69, hundredths: 5000))
+    XCTAssertEqual(PedalSysEx.pitchReading(PedalSysEx.pitchFrame((note: 69, cents: -200))), .note(69, hundredths: -8192))   // (clamped)
+    var bad = FLAT
+    bad[7] = 0x10
+    XCTAssertNil(PedalSysEx.pitchReading(bad))                           // its check doesn't match
+    XCTAssertNil(PedalSysEx.pitchReading([240, 125, 73, 67, 72, 0, 1, 124, 107, 60, 54, 15, 247]))   // TUNER
   }
 
   func testThePedalsTunerMessage() {
@@ -132,23 +148,27 @@ final class TunerMIDITests: XCTestCase {
 
   func testTheReporter() {
     var r = TunerReporter()
-    var out: [[UInt8]] = []
-    let send: TunerReporter.Send = { out.append([$0, $1, $2]) }
-    r.reading(hz(note: 39, cents: -4), send)
-    XCTAssertEqual(out, [[0xE0, UInt8((8192 - 164) & 0x7F), UInt8((8192 - 164) >> 7)], [0x90, 39, 100]])
+    var out: [PitchReading?] = []
+    let send: TunerReporter.Send = { out.append(PedalSysEx.pitchReading(Array($0))) }
+    r.reading(nil, send)                                 // nothing sounding: no pitch, each reading
+    r.reading(nil, send)
+    XCTAssertEqual(out, [PitchReading.none, PitchReading.none])
     out = []
-    r.reading(hz(note: 39, cents: 0), send)              // the same note: its bend again
-    XCTAssertEqual(out, [[0xE0, 0, 64]])
+    r.reading(hz(note: 39, cents: -4), send)             // a reading: PITCH, each one
+    r.reading(hz(note: 39, cents: 0), send)
+    r.reading(hz(note: 44), send)
+    XCTAssertEqual(out, [.note(39, hundredths: -400), .note(39, hundredths: 0), .note(44, hundredths: 0)])
     out = []
-    r.reading(hz(note: 44), send)                        // another: the old let go
-    XCTAssertEqual(out, [[0xE0, 0, 64], [0x80, 39, 0], [0x90, 44, 100]])
-    out = []
-    for _ in 0..<7 { r.reading(nil, send) }
+    for _ in 0..<7 { r.reading(nil, send) }              // a gap: quiet, the pedal shows the last
     XCTAssertEqual(out, [])
-    r.reading(nil, send)                                 // a while with nothing: let go
-    XCTAssertEqual(out, [[0x80, 44, 0], [0xE0, 0, 64]])
+    r.reading(nil, send)                                 // a while with nothing: no pitch
+    r.reading(nil, send)
+    XCTAssertEqual(out, [PitchReading.none, PitchReading.none])
+    XCTAssertFalse(r.sounding)
     out = []
-    r.release(send)
-    XCTAssertEqual(out, [])
+    r.reading(hz(note: 44, cents: 2), send)
+    r.release(send)                                      // the tuner closed: no pitch
+    XCTAssertEqual(out, [.note(44, hundredths: 200), PitchReading.none])
+    XCTAssertFalse(r.sounding)
   }
 }

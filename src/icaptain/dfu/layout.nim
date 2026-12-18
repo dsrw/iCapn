@@ -6,12 +6,18 @@
 ##   0x000000  boot2 + the bootloader (64 KB, never updated over SysEx)
 ##   0x010000  slot A (640 KB)
 ##   0x0B0000  slot B (640 KB)
-##   0x150000  saved rigs (18 of 36 KB: `rig_store.nim`)
+##   0x150000  saved rigs (648 KB of 4 KB sectors: `rig_store.nim`)
 ##   0x1F2000  the kept state (16 KB: two halves of a log, `live_store.nim`)
 ##   0x1F6000  the slot record (4 KB: a log of 256 B records)
 ##   0x1F7000  the simulator's mark
 ##   0x1F8000  the rules program (16 KB)
 ##   0x1FC000  the config (16 KB)
+##
+## Past 2 MB, on a chip that has more (the board says what it expects; the
+## pedal reads the chip's own size at boot and takes the smaller: `flash_chip`),
+## everything from 0x200000 to the chip's end is saved rigs' sectors too. The
+## rig store fills from the top down, so its free space gathers just above
+## slot B.
 ##
 ## Each slot holds the app linked to run from there (build_pico.sh links it
 ## twice), so a slot is never moved, only written. This is the flash's second
@@ -28,11 +34,8 @@ const
   SLOT_A_OFFSET*  = 0x010000'u32
   SLOT_B_OFFSET*  = 0x0B0000'u32
   SLOT_LEN*       = 0x0A0000'u32   ## 640 KB a slot (the app is ~505 KB; the link fails past it)
-  RIGS_OFFSET*    = 0x150000'u32   ## the saved rigs (`rig_store.nim`)
-  RIG_SLOT_LEN*   = 0x009000'u32   ## 36 KB each: a page of header, then a config and a program
-                                   ## of up to 16 KB each (their regions' most, less their headers)
-  RIG_SLOTS*      = 18
-  RIGS_LEN*       = RIG_SLOT_LEN * uint32(RIG_SLOTS)
+  RIGS_OFFSET*    = 0x150000'u32   ## the saved rigs' sectors (`rig_store.nim`)...
+  RIGS_LEN*       = 0x0A2000'u32   ## ...162 of them, up to the kept state
   LIVE_OFFSET*    = 0x1F2000'u32   ## what the pedal keeps of each rig's state (`live_store.nim`)
   LIVE_LEN*       = 0x004000'u32   ## two halves of 8 KB, each two sectors
   META_OFFSET*    = 0x1F6000'u32
@@ -53,6 +56,9 @@ const
   SECTOR_LEN*     = 0x1000'u32     ## 4 KB erase granularity
   PAGE_LEN*       = 0x100'u32      ## 256 B program granularity (== RECORD_LEN)
 
+  FLASH_MIN*      = 0x200000'u32   ## 2 MB: what every pedal has, and all this map uses
+  FLASH_MAX*      = 0x1000000'u32  ## 16 MB: the most an RP2040 addresses (XIP)
+
   SRAM_START* = 0x20000000'u32
   SRAM_END*  = 0x20042000'u32
 
@@ -60,17 +66,14 @@ static:
   # Everything in its place, sector-aligned, in order, inside 2 MB.
   do_assert SLOT_A_OFFSET == BOOT_REGION_LEN and SLOT_B_OFFSET == SLOT_A_OFFSET + SLOT_LEN
   do_assert RIGS_OFFSET == SLOT_B_OFFSET + SLOT_LEN
-  do_assert RIGS_OFFSET + RIGS_LEN <= LIVE_OFFSET and LIVE_OFFSET + LIVE_LEN <= META_OFFSET
+  do_assert RIGS_OFFSET + RIGS_LEN == LIVE_OFFSET and LIVE_OFFSET + LIVE_LEN <= META_OFFSET
   do_assert META_OFFSET + META_LEN <= SIM_MARK_OFFSET
   do_assert SIM_MARK_OFFSET + SECTOR_LEN <= RULES_OFFSET
   do_assert RULES_OFFSET + uint32(RULES_REGION) <= CONFIG_OFFSET
-  do_assert CONFIG_OFFSET + uint32(CONFIG_REGION) <= 0x200000'u32
-  for o in [SLOT_A_OFFSET, SLOT_B_OFFSET, SLOT_LEN, RIGS_OFFSET, RIG_SLOT_LEN, LIVE_OFFSET, LIVE_LEN, META_OFFSET,
+  do_assert CONFIG_OFFSET + uint32(CONFIG_REGION) <= FLASH_MIN
+  for o in [SLOT_A_OFFSET, SLOT_B_OFFSET, SLOT_LEN, RIGS_OFFSET, RIGS_LEN, LIVE_OFFSET, LIVE_LEN, META_OFFSET,
             SIM_MARK_OFFSET, RULES_OFFSET, CONFIG_OFFSET]:
     do_assert o mod SECTOR_LEN == 0'u32
-  # A saved rig holds the most the pedal holds: a page of header, the config's
-  # length (4 bytes), the config and the program, each its region less a header.
-  do_assert PAGE_LEN + 4 + 2 * uint32(CONFIG_REGION - 12) <= RIG_SLOT_LEN
 
 proc slot_offset*(slot: uint8): uint32 =
   if slot == 0'u8: SLOT_A_OFFSET else: SLOT_B_OFFSET

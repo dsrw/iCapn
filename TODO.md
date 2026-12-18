@@ -102,10 +102,10 @@ has no audio in: it draws what another device sends it over MIDI.
 - **The tuner: built** (`TUNER.md`, FIRMWARE-CHANGES 72). The pedal's tuner screen
   (chromatic, sharps: the nearest note and cents, a needle and a strobe, green within
   ±2 cents), opened by a Tuner switch, a step on the Pedal's `tuner`, or Setup > Tuner;
-  fed note + 14-bit pitch bend or Fractal's tuner message, read only while it's up;
-  TUNER (SysEx protocol 12) tells every output when it opens and closes. The app's
-  AUv3 (`apple/iCapnTuner`, YIN from the paper) detects pitch only while the pedal says
-  the tuner's up. Still to do:
+  fed PITCH (our SysEx reading, protocol 13), note + 14-bit pitch bend or Fractal's
+  tuner message, read only while it's up; TUNER (SysEx protocol 12) tells every output
+  when it opens and closes. The app's AUv3 (`apple/iCapnTuner`, YIN from the paper)
+  detects pitch only while the pedal says the tuner's up, and sends PITCH (FIRMWARE-CHANGES 74). Still to do:
   - try it for real: the AUv3 in AUM and in Loopy Pro on an iPad with the pedal, and
     with a Fractal unit (its message's note 0 = A is from a community library, not
     Fractal's document);

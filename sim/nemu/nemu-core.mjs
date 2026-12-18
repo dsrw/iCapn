@@ -24,8 +24,10 @@ export class NemuCore extends PedalCore {
   // emulator's default).
   // `flashWrites`: as silicon, the firmware's own flash writes land (its saved
   // config, a firmware update) and the watchdog restarts the chip (REBOOT, a
-  // new firmware's trial); off, as stock rp2040js, which only logs both.
-  _init({ uf2, store, nemu, lcdDirect = false, dual = false, quantum = 0, flashWrites = false }) {
+  // new firmware's trial); off, as stock rp2040js, which only logs both. With
+  // it, the flash chip answers its JEDEC ID as one of `flashLog2` (21: 2 MB, the
+  // default, to 24: 16 MB): how much of it the firmware uses (flash_chip.nim).
+  _init({ uf2, store, nemu, lcdDirect = false, dual = false, quantum = 0, flashWrites = false, flashLog2 = 21 }) {
     if (!(nemu instanceof WebAssembly.Module)) throw new Error('NemuCore: pass nemu: a compiled nemu.wasm module');
     const x = this.x = instantiateNemu(nemu);
     const e = this.e = x.nemu_new();
@@ -36,6 +38,7 @@ export class NemuCore extends PedalCore {
     x.nemu_reset(e);
     this.flashWrites = !!flashWrites;
     if (flashWrites) x.nemu_set_flash_writes(e);
+    if (flashWrites) x.nemu_set_flash_size(e, flashLog2);
     this._resets = 0;
     this.dual = !!dual;
     if (dual) x.nemu_set_dual(e, 1, quantum);

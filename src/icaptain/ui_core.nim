@@ -116,17 +116,18 @@ proc apply_status(self: var UiApp, s: Status) =
     self.ui.notice = (if s.gear_midi: "Gear: " else: "Not MIDI: ") & gear_name
     self.ui.notice_until = v.ticks_ms + GEAR_NAME_NOTICE_MS
   # Saved rigs (rig_store.nim): Load rig's list, and how a Save or Load went.
-  self.ui.saved_slots = int(s.saved_slots)
+  self.ui.keeps_rigs = s.keeps_rigs
+  self.ui.saved_more = int(s.saved_more)
   self.ui.saved_as = int(s.saved_as)
   self.ui.saved_room = s.saved_room
   let count = clamp(int(s.saved_count), 0, SAVED_MAX)
   var same = self.ui.saved.len == count
   for k in 0 ..< count:
     let nm = str_of(s.saved_name[k])
-    if same and (self.ui.saved[k].slot != int(s.saved_slot[k]) or self.ui.saved[k].name != nm): same = false
+    if same and (self.ui.saved[k].serial != int(s.saved_serial[k]) or self.ui.saved[k].name != nm): same = false
     if not same:
       self.ui.saved.set_len(count)
-      self.ui.saved[k] = SavedEntry(slot: int(s.saved_slot[k]), name: nm)
+      self.ui.saved[k] = SavedEntry(serial: int(s.saved_serial[k]), name: nm)
   if not same:
     self.ui.saved.set_len(count)
     if self.ui.screen == SC_SAVED_RIGS: self.ui.sel = clamp(self.ui.sel, 0, max(0, count - 1))
@@ -480,9 +481,10 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
     for c in ui.knob_edit.rgbs: mix(uint32(c))
   if ui.screen in {SC_RIG, SC_SAVED_RIGS}:
     # Saved rigs: Rig's rows, and Load rig's list (core0's, as it changes).
-    mix(0x0400_0000'u32 or uint32(ui.saved_slots) or (uint32(ui.saved.len) shl 8))
+    mix(0x0400_0000'u32 or uint32(ord(ui.keeps_rigs)) or (uint32(ui.saved.len) shl 8) or
+        (uint32(ui.saved_more) shl 16))
     for r in ui.saved:
-      mix(uint32(r.slot))
+      mix(uint32(r.serial))
       for ch in r.name: mix(uint32(ord(ch)))
   if ui.screen == SC_TUNER:
     # The tuner: the note, how far off, and where its strobe is (in pixels).
@@ -585,7 +587,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
       of RQ_SAVE: CMD_SAVE_RIG
       of RQ_LOAD: CMD_LOAD_RIG
       else: CMD_DELETE_RIG
-    send_command(cmd, int32(self.ui.rig_request_slot))
+    send_command(cmd, int32(self.ui.rig_request_serial))
     self.ui.rig_request = RQ_NONE
   # The tuner: Setup's Tuner opens it; its screen left (a click, a hold, an
   # editor's SHOW) closes it. Its strobe drifts by how far off the note is.

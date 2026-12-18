@@ -7,15 +7,23 @@
   "maker": "IK Multimedia",
   "model": "TONEX Pedal",
   "kind": "modeller",
-  "covers": "the TONEX Pedal user manual, document version 1.6.0",
+  "covers": "the TONEX Pedal user manual, document version 1.6.22 (2026-05-07)",
   "sources": [
     {
       "id": "manual",
-      "ref": "IK Multimedia TONEX Pedal user manual (document version 1.6.0), \"MIDI specifications\", a retailer's copy",
+      "ref": "IK Multimedia TONEX Pedal user manual (document version 1.6.22, 2026-05-07), \"MIDI specifications\"",
+      "url": "https://cdn.shopify.com/s/files/1/1052/1303/4828/files/TONEX_Pedal_User_Manual_English.pdf",
+      "kind": "official",
+      "confidence": "high",
+      "note": "IK's own copy, linked from https://ikmultimedia.com/en-us/pages/downloads?product=tonexpedal (read in a browser 2026-12-18): every CC and value here matches it; its text says the first 127 presets are 00A-63B, a slip for 00A-42B (its own bank table)"
+    },
+    {
+      "id": "mirror",
+      "ref": "the same manual, document version 1.6.0, a retailer's copy (the record's first source)",
       "url": "https://www.bax-shop.nl/downloads/products/9000-0147-0278/tonex_pedal_user_manual_english.pdf",
       "kind": "mirror",
       "confidence": "high",
-      "note": "IK's own site answered robots with HTTP 429; the 1.0.4 edition (https://www.adorama.com/col/productManuals/IKMXGPTXIN.pdf) has only the first CCs and different EQ numbers"
+      "note": "the 1.0.4 edition (https://www.adorama.com/col/productManuals/IKMXGPTXIN.pdf) has only the first CCs and different EQ numbers"
     }
   ],
   "source": "manual",

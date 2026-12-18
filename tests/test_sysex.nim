@@ -305,6 +305,12 @@ suite "sysex uploads on core0 (host HAL)":
     let (at, n) = app.hal.config_in_place()
     let sp = source_span(at.to_open_array(0, n - 1))
     check n > 0 and sp.len == live.source_len and live.source_matches(at.to_open_array(sp.at, sp.at + sp.len - 1))
+    # Save rig's pieces (deflated where each is): the records around the source, which stays put.
+    let (parts, src_at) = config_blob_around_source(live, room = 4)
+    check src_at > 4 and parts.len + live.source_len - 4 == config_blob(live).len
+    check parts[4 ..< src_at] & live.advanced_src & parts[src_at .. ^1] == config_blob(live)
+    let (plain, none) = config_blob_around_source(default_config())
+    check none == -1 and plain == config_blob(default_config())
     # READ: the live config, as flash has it (read in place) ...
     var back = ""
     for b in app.read_all(TARGET_CONFIG): back.add char(b)

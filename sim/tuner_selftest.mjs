@@ -5,7 +5,10 @@
 // program); pressed, the tuner's screen opens and the pedal says TUNER (open)
 // to the editor's link; note + pitch bend for E♭2 four cents flat shows amber
 // left of centre, in tune shows green at the centre, Fractal's tuner message
-// shows too; pressed again, it closes (TUNER, closed) and home is back.
+// shows too; pressed again, it closes (TUNER, closed) and home is back. Opened
+// again: PITCH (our SysEx reading, the app's AUv3's) for E♭2 a few cents flat,
+// stray note-ons on every channel between the readings changing nothing, and
+// no pitch going back to "Play a note"; PITCH while it's closed, nothing.
 //   node sim/tuner_selftest.mjs            both engines (the emulator, then the host engine)
 //   ICAP_SIM_ENGINE=host node sim/tuner_selftest.mjs     one
 //   PNG=/some/dir node sim/tuner_selftest.mjs            the screens as pictures too
@@ -104,6 +107,11 @@ const anyMarker = () => marker(AMBER, 12, 228) + marker(GREEN, 12, 228);
 
 // E♭2 (MIDI 39) four cents flat: the bend at ±2 semitones, then the note.
 const bend = (cents) => { const v = 8192 + Math.round(cents / 200 * 8192); return [0xe0, v & 0x7f, v >> 7]; };
+// PITCH (SYSEX.md, protocol 13): the note and its cents (14-bit hundredths,
+// offset binary), or none: no pitch.
+const PITCH = 0x2c;
+const pitch = (note, cents) => IcapLink.frame(PITCH, 0, note == null ? [] :
+  [note, (8192 + Math.round(cents * 100)) & 0x7f, (8192 + Math.round(cents * 100)) >> 7]);
 
 const RIG = {
   icapn: 1, name: 'Tune', editor: { id: 'rig-tune' }, gear: {},
@@ -118,9 +126,12 @@ async function scenario(engine) {
   core = newCore({ uf2: UF2, lcd }, engine);
   core.runFor({ untilNs: 3000e6, maxWallMs: 60_000 });
   const p = await connect();
-  check('connected, on protocol 12', p.connected && p.info.protocol === 12, JSON.stringify(p.info?.protocol));
+  check('connected, on protocol 13 or later (PITCH)', p.connected && p.info.protocol >= 13, JSON.stringify(p.info?.protocol));
   const said = [];
   p.onTuner = (open) => said.push(open);
+  const naks = [];                                // what the pedal answered with a NAK (PITCH never is)
+  const reply = core._reply;
+  core._reply = (m) => { if (IcapLink.parseFrame(m)?.cmd === IcapLink.CMD.NAK) naks.push(m); reply(m); };
 
   const up = C.upload(RIG);
   check('a switch toggling the Pedal\'s tuner: the pedal\'s own Tuner switch, no program',
@@ -161,6 +172,38 @@ async function scenario(engine) {
   check('switch 10 again: closed, the pedal says TUNER (closed)', said.join() === 'true,false', JSON.stringify(said));
   check('...home again: no needle, its light unlit', anyMarker() === 0 && core.getLeds()[9] === unlit);
   snap(`${engine}-closed`);
+
+  // PITCH: closed, nothing (and never an answer); open, the reading, stray notes changing nothing.
+  core.takeMidi();
+  core.sendMidi(pitch(39, -4)); await wait(250);
+  check('closed: PITCH shows nothing, and isn\'t answered', anyMarker() === 0 && core.takeMidi().length === 0 &&
+        naks.length === 0, JSON.stringify(naks));
+  await press(9);
+  check('switch 10: open again', said.join() === 'true,false,true', JSON.stringify(said));
+  core.takeMidi();
+  core.sendMidi(pitch(39, -4.2)); await wait(120);
+  check('PITCH, E♭2 4 cents flat: the amber needle just left of centre', marker(AMBER, 104, 116) > 100 && marker(AMBER, 120, 228) === 0,
+        JSON.stringify({ left: marker(AMBER, 104, 116), right: marker(AMBER, 120, 228) }));
+  snap(`${engine}-pitch-flat`);
+  for (let ch = 0; ch < 16; ch++) {               // pads' colours on every channel, a keyboard
+    core.sendMidi([0x90 | ch, 60 + ch, 5 + ch]);
+    if (ch % 4 === 0) core.sendMidi(bend(30).map((b, i) => i ? b : b | ch));
+    core.sendMidi(pitch(39, -3.8 - (ch % 3) * 0.1));
+  }
+  await wait(250);
+  check('...stray note-ons on every channel between readings change nothing', marker(AMBER, 104, 116) > 100 &&
+        marker(AMBER, 120, 228) === 0 && marker(GREEN, 12, 228) === 0,
+        JSON.stringify({ left: marker(AMBER, 104, 116), right: marker(AMBER, 120, 228), green: marker(GREEN, 12, 228) }));
+  for (let ch = 0; ch < 16; ch++) core.sendMidi([0x90 | ch, 39 + ch, 100]);
+  core.sendMidi(bend(1)); await wait(250);
+  check('...and with no reading between them, still nothing', marker(AMBER, 104, 116) > 100 && marker(GREEN, 12, 228) === 0);
+  core.sendMidi(pitch(39, 0.5)); await wait(250);
+  check('...in tune: green at the centre', marker(GREEN, 114, 128) > 100 && marker(AMBER, 12, 228) === 0);
+  core.sendMidi(pitch(null)); await wait(250);
+  check('no pitch: idle again ("Play a note")', anyMarker() === 0);
+  check('...nothing sent back', core.takeMidi().length === 0 && naks.length === 0, JSON.stringify(naks));
+  await press(9);
+  check('closed again', said.join() === 'true,false,true,false' && anyMarker() === 0, JSON.stringify(said));
   await p.close();
 }
 

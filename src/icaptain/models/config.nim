@@ -372,6 +372,11 @@ else:
     ## The source's bytes, where they are (RAM or flash: no copy).
     text_ptr(c.adv).to_open_array(0, c.source_len - 1)
 
+  proc source_at*(c: Config): ptr UncheckedArray[char] =
+    ## Where the source's bytes are (RAM or flash): they stay there while
+    ## `c` (or a copy of it) does and isn't changed.
+    text_ptr(c.adv)
+
   proc same_text(a, b: SharedText): bool =
     let n = (if a == nil: 0 elif a.at != nil: a.n else: a.s.len)
     let m = (if b == nil: 0 elif b.at != nil: b.n else: b.s.len)

@@ -1,6 +1,6 @@
 // swift-tools-version:5.7
-// The tuner (TUNER.md): pitch detection (YIN, plain Swift), the pitch as note +
-// 14-bit pitch bend, the pedal's TUNER message, and the audio unit itself
+// The tuner (TUNER.md): pitch detection (YIN, plain Swift), the pitch as the
+// pedal's PITCH frame, the pedal's TUNER message, and the audio unit itself
 // (TunerAudioUnit), which the AUv3 extension (../iCapnTuner) makes. `swift test`
 // runs it all on a Mac, the audio unit rendered in-process.
 import PackageDescription
