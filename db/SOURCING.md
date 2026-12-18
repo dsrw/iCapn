@@ -83,7 +83,8 @@ paste a manual's prose; keep names short, as the maker writes them.
 Within a tier: most common first.
 
 **Known dead ends** (don't re-derive): the Donner Pocket X has no published MIDI on
-stock firmware.
+stock firmware. manuals.plus blocks robots: Sonicake's own download pages
+(sonicake.com/pages/download) have the same manuals, as text.
 
 ## 5. Output
 
@@ -103,7 +104,6 @@ is meanwhile.
 
 | device | resource | why | wanted |
 |---|---|---|---|
-| Sonicake Pocket Master | manuals.plus FW V1.3.0 manual (HTTP 403) | blocks robots; the PDF is image-encoded | the official CC table, USB MIDI from 1.3.3 |
 | Hotone Ampero | hotoneaudio.com official manual | not fetched (a mirror was used) | the CC chart verbatim, and its firmware |
 | Hotone Ampero II Stage | allaccess.co.jp MIDI list | now a distribution-ended notice (Jan 2026) | the II series' CC map |
 
