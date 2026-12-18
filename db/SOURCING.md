@@ -83,7 +83,11 @@ paste a manual's prose; keep names short, as the maker writes them.
 Within a tier: most common first.
 
 **Known dead ends** (don't re-derive): the Donner Pocket X has no published MIDI on
-stock firmware.
+stock firmware. The Fractal Axe-Fx III, FM3, FM9 and VP4 have no fixed CCs (all
+assigned in MIDI/Remote; their records propose the Axe-Fx II's). The BOSS GT-1000 and
+GX-100 take CCs only through CONTROL ASSIGN, and neither documents its FIX program
+map. The original TONEX ONE has no MIDI (only the ONE+), and none is documented for
+the TONEX Plug. The Quad Cortex, Katana and Line 6 devices publish no SysEx.
 
 ## 5. Output
 
@@ -106,6 +110,12 @@ is meanwhile.
 | Sonicake Pocket Master | manuals.plus FW V1.3.0 manual (HTTP 403) | blocks robots; the PDF is image-encoded | the official CC table, USB MIDI from 1.3.3 |
 | Hotone Ampero | hotoneaudio.com official manual | not fetched (a mirror was used) | the CC chart verbatim, and its firmware |
 | Hotone Ampero II Stage | allaccess.co.jp MIDI list | now a distribution-ended notice (Jan 2026) | the II series' CC map |
+| Fractal Axe-Fx III / FM3 / FM9 / VP4 | wiki.fractalaudio.com, "MIDI" and "MIDI SysEx" | a Cloudflare challenge for robots (read through the Wayback Machine instead) | the current pages, and whether the VP4 answers the third-party SysEx |
+| Fractal Axe-Fx III / FM3 / FM9 | forum.fractalaudio.com, "Third-Party MIDI Spec" thread (https://forum.fractalaudio.com/goto/post?id=2105369) | needs a login | revisions after the PDF's 1.4, the FM3 / FM9 differences |
+| Kemper Profiler / Player | "MIDI Parameter Documentation" at https://www.kemper-amps.com/downloads | the page lists files by script and its filter didn't return it (the main manuals came through) | NRPN and SysEx, the bi-directional protocol |
+| BOSS GT-1000 / GX-100 | the FIX program map (bank and program to patch) | in no BOSS document found; vguitarforums.com (login) or manualslib (robots) may have it | the default map past the first patches, and the GT-1000's bank select range (its MIDI implementation says MSB 0-2, its PROGRAM MAP has four banks) |
+| BOSS GX-100 | https://static.roland.com/assets/media/pdf/GX-100_GX-10_MIDI_Imple_eng01_W.pdf | HTTP 403 to this fetch (ver1.10, https://static.roland.com/assets/media/pdf/GX-100_MIDI_Implementation.pdf, was read) | the current (ver.2.00) MIDI implementation |
+| IK TONEX Pedal / ONE+ | ikmultimedia.com manuals | HTTP 429 to robots (retailers' copies were read) | IK's own current manuals, and whether the TONEX Plug has any MIDI |
 
 ## 7. Done, for a record
 
