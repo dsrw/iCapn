@@ -203,8 +203,8 @@ suite "gear":
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
-    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "helix", "thu", "pocket_master"]   # by title
-    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "Helix", "TH-U", "Pocket Master"]
+    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "helix", "helix_stadium", "thu", "pocket_master"]   # by title
+    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "Helix", "Stadium", "TH-U", "Pocket Master"]
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")
@@ -297,6 +297,25 @@ suite "gear":
                              %*{"op": "trigger", "part": "prev_preset"}])
     check sent == @[(MK_PC, 1, 5, 0), (MK_CC, 1, 69, 2), (MK_CC, 1, 64, 127), (MK_CC, 1, 69, 8),
                     (MK_CC, 1, 67, 127), (MK_CC, 1, 72, 0)]
+
+  test "Known gear: Line 6 Helix Stadium, as its 1.5 manual's MIDI page says":
+    var d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "helix_stadium")
+    let g = d.gear(id)
+    check g["channel"].get_int == 1
+    check g.list_part("preset").options[7]["name"].get_str == "2D" and g.list_part("preset").options[7]["value"].get_int == 7   # the manual's example
+    check g.list_part("setlist")["send"] == %*{"cc": 32} and g.list_part("setlist").options.map_it(it["value"].get_int) == @[0, 1, 5]
+    check g.list_part("fs_mode")["send"] == %*{"cc": 37} and g.list_part("fs_mode").options.len == 7
+    check g.toggles.map_it(it["cc"].get_int) == @[62, 59, 54, 55]
+    check g.knob("knob1")["cc"].get_int == 38 and g.knob("knob8")["cc"].get_int == 45
+    check g.knob("level_phones")["channel"].get_int == 5
+    let sent = d.plays(id, @[%*{"op": "pick", "part": "preset", "option": "2d"},
+                             %*{"op": "pick", "part": "snapshot", "option": "s3"},
+                             %*{"op": "trigger", "part": "record"},
+                             %*{"op": "trigger", "part": "tuner"},
+                             %*{"op": "toggle", "part": "looper"}])
+    check sent == @[(MK_PC, 1, 7, 0), (MK_CC, 1, 69, 2), (MK_CC, 1, 58, 127), (MK_CC, 1, 9, 34), (MK_CC, 1, 62, 127)]
 
   test "an action's message: CC, PC or note, held or not":
     var a = %*{"id": "x", "name": "X", "send": [{"cc": 64, "value": 127}]}
