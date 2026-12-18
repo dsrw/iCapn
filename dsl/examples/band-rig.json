@@ -190,17 +190,12 @@
       "page": "main",
       "label": "NEXT",
       "states": [
-        {"id": "verse", "name": "Verse", "do": [{"op": "apply", "group": "verse"}]},
-        {"id": "bridge", "name": "Bridge", "do": [{"op": "apply", "group": "bridge"}]},
-        {"id": "solo", "name": "Solo", "do": [{"op": "apply", "group": "solo"}]}
+        {"id": "verse", "name": "Verse", "colour": 4, "do": [{"op": "apply", "group": "verse"}]},
+        {"id": "bridge", "name": "Bridge", "colour": 3, "do": [{"op": "apply", "group": "bridge"}]},
+        {"id": "solo", "name": "Solo", "colour": 1, "do": [{"op": "apply", "group": "solo"}]}
       ],
       "start": "solo",
-      "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw9_main"}]},
-      "light": {
-        "when": {"or": [{"group": "verse"}, {"group": "bridge"}, {"group": "solo"}]},
-        "colour": 3,
-        "unlit": "off"
-      }
+      "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw9_main"}]}
     },
     {
       "kind": "switch",

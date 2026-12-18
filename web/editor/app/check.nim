@@ -30,6 +30,12 @@ const
     ## (sim/upload_heap_selftest.mjs checks it on the emulator, whose RAM is the
     ## pedal's; the host engine has no such limit).
 
+proc too_big*(n, most: int, what: string): string =
+  ## "The rig is too big for the pedal: its settings are 120 bytes over…": in
+  ## bytes, which (unlike KB rounded) never say it's as big as what it holds.
+  "The rig is too big for the pedal: its " & what & (if what == "program": " is " else: " are ") & $(n - most) & " byte" &
+    (if n - most == 1: "" else: "s") & " over what it holds (" & $most & " bytes, about 16 KB)."
+
 proc pedal_upload*(doc: JsonNode): Upload =
   try:
     let d = playable(doc)
@@ -42,12 +48,10 @@ proc pedal_upload*(doc: JsonNode): Upload =
     result.advanced = sp.advanced
     result.fingerprint = blob_fingerprint(result.config)
     if result.config.len > CONFIG_MAX:
-      result.error = "The rig is too big for the pedal (" & $((result.config.len + 1023) div 1024) &
-                     " KB of settings; it holds 16)."
+      result.error = too_big(result.config.len, CONFIG_MAX, "settings")
       return
     if result.program.len > RULES_MAX:
-      result.error = "The rig is too big for the pedal (" & $((result.program.len + 1023) div 1024) &
-                     " KB of program; it holds 16)."
+      result.error = too_big(result.program.len, RULES_MAX, "program")
       return
     if result.program.len > 0:
       var bytes = result.program

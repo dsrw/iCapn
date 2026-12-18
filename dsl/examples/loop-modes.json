@@ -21,12 +21,14 @@
   "groups": {
     "orange_on": {
       "name": "Orange on",
-      "sets": {"delay": {"on": true}, "reverb": {"on": true}, "freeze": {"on": true}, "octave": {"on": true}}
+      "sets": {"delay": {"on": true}, "reverb": {"on": true}, "chorus": {"on": false}, "drive": {"on": false},
+               "freeze": {"on": true}, "octave": {"on": true}}
     },
     "orange_off": {"name": "Orange off", "sets": {"delay": {"on": false}, "reverb": {"on": false}}},
     "blue_on": {
       "name": "Blue on",
-      "sets": {"chorus": {"on": true}, "drive": {"on": true}, "freeze": {"on": true}, "octave": {"on": true}}
+      "sets": {"chorus": {"on": true}, "drive": {"on": true}, "delay": {"on": false}, "reverb": {"on": false},
+               "freeze": {"on": true}, "octave": {"on": true}}
     },
     "blue_off": {"name": "Blue off", "sets": {"chorus": {"on": false}, "drive": {"on": false}}}
   },
@@ -36,7 +38,12 @@
       "index": 5,
       "label": "LOOP",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "loop_mode"}]},
-      "light": {"by": {"option": "pedal", "part": "loop_mode"}, "colours": {"off": "off", "orange": 2, "blue": 6}}
+      "light": {
+        "when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]},
+        "colour": 2,
+        "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "colour": 6}],
+        "unlit": "off"
+      }
     },
     {
       "kind": "switch",
@@ -73,11 +80,10 @@
         ]
       },
       "light": {
-        "by": {"option": "pedal", "part": "loop_mode"},
-        "colours": {
-          "orange": {"when": {"group": "orange_on"}, "colour": 2},
-          "blue": {"when": {"group": "blue_on"}, "colour": 6}
-        }
+        "when": {"group": "orange_on"},
+        "colour": 2,
+        "elif": [{"when": {"group": "blue_on"}, "colour": 6}],
+        "unlit": "off"
       }
     }
   ]

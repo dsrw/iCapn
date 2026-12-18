@@ -68,8 +68,10 @@ type
     index*: int
 
   Problem* = object
-    what*: string      ## "switch 3", "exp 1@fx", "page fx" …
+    what*: string      ## "switch 3", "exp 1@fx", "page fx", "group verse", "gear thu", "rig" …
     text*: string
+    blocks*: bool      ## the rig can't go to the pedal till it's fixed (the compiler's
+                       ## error says the same, less plainly: the editor shows this)
 
 # --- the palette: the rig's (`palette`, as palette.json's "colors"), or the default --------
 # Colours only (hues at full brightness); a light says how bright.
@@ -145,14 +147,13 @@ proc light_numbers(n: JsonNode, acc: var seq[int]) =
     for v in n: light_numbers(v, acc)
   else: discard
 
-proc colour_used*(d: JsonNode, index: int): bool =
-  for c in d{"controls"}.get_elems:
-    var xs: seq[int]
-    light_numbers(c{"light"}, xs)
-    if index in xs: return true
+proc colour_uses*(d: JsonNode, index: int): seq[string]
+  ## What uses a palette colour (defined with the steps, below).
+
+proc colour_used*(d: JsonNode, index: int): bool = d.colour_uses(index).len > 0
 
 proc remove_last_colour*(d: JsonNode): bool =
-  ## The last colour goes, unless a light uses it.
+  ## The last colour goes, unless something uses it (`colour_uses`).
   var p = d.palette_of
   if p.count <= 1 or d.colour_used(p.count): return false
   p.colors.set_len(p.count - 1)
@@ -510,7 +511,10 @@ proc add_capability*(d: JsonNode, id: string, w: Want): string =
     else:
       p = %*{"id": g.unique_part_id(if n == 1: DEFAULT_LIST else: "list_" & $n)}
       if n > 1: p["name"] = %("List " & $n)
-      p["send"] = %"pc"
+      # gear that follows can't tell two program-change lists apart: another picks by a CC
+      if g{"follows"}.get_bool(false) and g.lists.any_it(it{"send"}.get_str("") == "pc"):
+        p["send"] = %*{"cc": d.free_cc(ch)}
+      else: p["send"] = %"pc"
       p["options"] = %*[{"id": "a", "name": "A", "value": 0}, {"id": "b", "name": "B", "value": 1}]
   of W_KNOB:
     let name = if mem: "Number" & (if n > 1: " " & $n else: "") else: "Knob " & $n
@@ -722,13 +726,50 @@ proc all_controls*(d: JsonNode): seq[JsonNode] =
   result = d{"controls"}.get_elems
   for c in d{"editor"}{"kept"}.get_elems: result.add c
 
+proc kept_controls*(d: JsonNode): seq[JsonNode] =
+  ## The pages' own switches put aside while their slot is the same on every
+  ## page (`set_shared`): not on the pedal, and left as they are until they
+  ## come back.
+  d{"editor"}{"kept"}.get_elems
+
+proc kept_states_ids*(d: JsonNode): seq[string] =
+  ## The Pedal's lists that kept switches' states are (back when they are).
+  for c in d.kept_controls:
+    if c.has_states: result.add states_list_id(c)
+
+proc tidy_kept(d: JsonNode) =
+  ## No kept switches: not written down.
+  if d{"editor"}{"kept"} != nil and d["editor"]["kept"].len == 0: d["editor"].drop "kept"
+  if d{"editor"} != nil and d["editor"].len == 0: d.drop "editor"
+
+proc prune*(d: JsonNode)
+
 proc clear_control*(d: JsonNode, c: JsonNode) =
-  ## A switch back to doing nothing (on its page).
+  ## A switch back to doing nothing (on its page; one the same on every page:
+  ## on every page, the pages' own kept under it going too). What named its
+  ## states has them to pick again.
+  if c == nil: return
   var keep = new_j_array()
   for x in d{"controls"}.get_elems:
     if x != c: keep.add x
   d["controls"] = keep
+  if d.paged and c{"page"} == nil and d{"editor"}{"kept"} != nil:
+    var still = new_j_array()
+    for x in d["editor"]["kept"]:
+      if x.slot_of != c.slot_of: still.add x
+    d["editor"]["kept"] = still
+    d.tidy_kept
+  d.prune
 
+
+proc control_colours(c: JsonNode): seq[int] =
+  ## The palette numbers a control's light, its states and the knobs it
+  ## edits use (not its steps': `step_colours`).
+  light_numbers(c{"light"}, result)
+  for x in c{"states"}.get_elems:
+    if x{"colour"} != nil and x["colour"].kind == JInt: result.add x["colour"].get_int
+  for e in c{"edit_knobs"}.get_elems:
+    if e{"colour"} != nil and e["colour"].kind == JInt: result.add e["colour"].get_int
 
 # --- timers: the document's, each with steps of its own ------------------------------------------
 
@@ -1432,6 +1473,11 @@ proc step_missing*(d: JsonNode, a: JsonNode, own = true): string =
     let kind = kind_of(want(k))
     let p = g.find_in(kind, pid)
     if p == nil and is_builtin_part(gid, pid): return "goes to a page, and there's one page"
+    if p == nil and gid == PEDAL_ID:
+      for c in d.kept_controls:
+        if c.has_states and states_list_id(c) == pid:
+          return "uses " & states_list_name(d, c) & "'s states, put aside while switch " &
+                 $c{"index"}.get_int & " is the same on every page"
     if not g.can(want(k)): return "uses gear that can't do that"
     if p == nil: return "has " & PART_WORDS[kind]
     if p.is_read_only: return "sets " & d.ref_text(gid, pid) & ", which is only read"
@@ -1683,20 +1729,23 @@ proc light_colours*(c: JsonNode): Look =
     return look_of(nil)
   look_of(l)
 
-proc light_when*(d: JsonNode, a: JsonNode): JsonNode =
+proc light_when*(d: JsonNode, a: JsonNode, sound = true): JsonNode =
   ## When a switch whose first step is `a` is lit: an expression, or
   ## %"down" (lit while pressed), or nil for a conditional step (it has no
-  ## light of its own to follow).
+  ## light of its own to follow). `sound` false: as the step's written, even
+  ## if what it names has just gone (`prune`, telling what followed it).
   if a.conditional: return nil
-  if a == nil or d.step_missing(a) != "": return %"down"
+  if a == nil or (sound and d.step_missing(a) != ""): return %"down"
   let (g, p) = a.subject
+  if not sound and g == "" and a.step_kind notin ["apply"]: return %"down"
   case a.step_kind
   of "toggle", "on", "off": %*{"on": g, "part": p}
   of "pick":
-    if a["option"].kind != JString: %"down" else: %*{"eq": [{"option": g, "part": p}, a["option"]]}
-  of "apply": (if a["group"].kind == JString: %*{"group": a["group"]} else: %"down")
+    if a{"option"} == nil or a["option"].kind != JString: %"down"
+    else: %*{"eq": [{"option": g, "part": p}, a["option"]]}
+  of "apply": (if a{"group"} != nil and a["group"].kind == JString: %*{"group": a["group"]} else: %"down")
   of "set":
-    if a{"value"}.kind == JInt: %*{"eq": [{"knob": g, "part": p}, a{"value"}]} else: %"down"
+    if a{"value"} != nil and a["value"].kind == JInt: %*{"eq": [{"knob": g, "part": p}, a{"value"}]} else: %"down"
   else: %"down"
 
 proc lit_while(w: JsonNode, k: Look): JsonNode =
@@ -1704,22 +1753,23 @@ proc lit_while(w: JsonNode, k: Look): JsonNode =
   result = if w.kind == JString: %*{"while": "down"} else: %*{"when": w}
   result.put_look(k)
 
-proc derived_light*(d: JsonNode, c: JsonNode, k: Look): JsonNode =
-  ## The light the editor gives a switch: following its first step.
+proc derived_light*(d: JsonNode, c: JsonNode, k: Look, sound = true): JsonNode =
+  ## The light the editor gives a switch: following its first step (`sound`:
+  ## see `light_when`).
   let first = c{"on"}{"press"}{0}
   if first == nil: return nil
-  if first.step_kind == "press" and d.step_missing(first) == "":
+  if first.step_kind == "press" and (if sound: d.step_missing(first) == "" else: first.subject[0] != ""):
     let (g, p) = first.subject
     return %*{"pad": g, "part": p}               # a pad: the host's colour for it (PADS.md)
-  let w = d.light_when(first)
+  let w = d.light_when(first, sound)
   if w == nil: return nil
   lit_while(w, k)
 
-proc follows*(d: JsonNode, c: JsonNode): bool =
+proc follows*(d: JsonNode, c: JsonNode, sound = true): bool =
   ## The switch's light is the one the editor would give it (or there's none).
   let l = c{"light"}
   if l == nil or c.has_states: return true
-  l == d.derived_light(c, light_colours(c))
+  l == d.derived_light(c, light_colours(c), sound)
 
 proc light_sound(d: JsonNode, n: JsonNode): bool =
   ## Everything a light reads is there: gear's toggles, lists and knobs
@@ -1943,16 +1993,26 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
   if l{"by"} != nil:
     let (g, p) = c.light_by
     return "depending on " & d.ref_text(g, p) & (if d.gear(g).is_memory: "" else: "'s option")
-  if l{"while"} != nil: return "while pressed"
+  if l{"while"} != nil:
+    if d.light_mode(c) == "first":            # following a first step with nothing on or off to show yet
+      let first = c{"on"}{"press"}{0}
+      return (if first != nil and d.step_missing(first) != "": "while pressed, till its first step is finished"
+              else: "while pressed (its first step has nothing on or off to follow)")
+    return "while pressed"
   if l.is_read("pad"):
     return "in the colour the computer gives " & d.ref_text(l["pad"].get_str, l["part"].get_str) & " (dark till it does)"
   let w = l{"when"}
+  proc while_text(x: JsonNode): string =
+    if d.cond_missing(x) != "": "by a condition still to pick" else: "while " & d.cond_text(x)
   if w.cond_kind != "" and l{"elif"} != nil:
-    result = "while " & d.cond_text(w)
+    result = while_text(w)
+    var open = 0
     for e in l["elif"].get_elems:
-      if e{"when"}.cond_kind != "": result &= ", else in another colour while " & d.cond_text(e["when"])
+      if e{"when"}.cond_kind == "" or d.cond_missing(e["when"]) != "": inc open
+      else: result &= ", else in another colour while " & d.cond_text(e["when"])
+    if open > 0: result &= (if open == 1: " (an Else if still to pick)" else: " (" & $open & " Else ifs still to pick)")
     return
-  if w.cond_kind != "": return "while " & d.cond_text(w)
+  if w.cond_kind != "": return while_text(w)
   if w{"or"} != nil and w["or"].get_elems.all_it(it.cond_kind == "group"):
     return "while the rig matches any of its groups"
   if w{"eq"} != nil:
@@ -1967,8 +2027,6 @@ proc lit_text*(d: JsonNode, c: JsonNode): string =
 # press goes to the next state ("states"), or, momentary, to the second while
 # held and back to the first when let go. Two states that turn one toggle
 # off and on are the old toggle switch, which the pedal can run by itself.
-
-proc prune*(d: JsonNode)
 
 proc next_own*(c: JsonNode): JsonNode =
   %*{"op": "next", "gear": PEDAL_ID, "part": states_list_id(c)}
@@ -2040,8 +2098,10 @@ proc state_steps_from_press(c: JsonNode): (string, string) =
 proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
   ## A control with states: from steps, two (Off, On). A press turning a
   ## toggle on and off becomes the states turning it off and on, in its
-  ## light's colours (lit: On, unlit: Off); any other press's steps become
-  ## On's. Already with states: just how a press steps through them.
+  ## light's colours (lit: On, unlit: Off), its other steps in both (each
+  ## press still does them); any other press's steps become On's. When let
+  ## go stays (momentary: it's Off's, the state letting go chooses). Already
+  ## with states: just how a press steps through them.
   if not c.has_states:
     let (g, p) = c.state_steps_from_press
     let k = light_colours(c)
@@ -2055,13 +2115,18 @@ proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
     if g != "":
       off["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": false}]
       on["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": true}]
+      for a in c["on"]["press"].get_elems[1 .. ^1]:
+        off["do"].add a.copy
+        on["do"].add a
     elif c{"on"}{"press"}.get_elems.len > 0:
       on["do"] = c["on"]["press"]
     c["states"] = %*[off, on]
     c.drop "light"
-    if c{"on"} != nil: c["on"].drop "release"
   let o = c.obj("on")
   if momentary and c["states"].len >= 2:
+    if c.states_mode != "momentary" and o{"release"}.get_elems.len > 0:   # its When let go: the first state's
+      let first = c["states"][0]
+      for a in o["release"]: first.arr("do").add a
     o["press"] = %*[c.pick_own(1)]
     o["release"] = %*[c.pick_own(0)]
     c.drop "start"                            # let go: back to the first, where it starts
@@ -2389,26 +2454,44 @@ proc matches*(d: JsonNode, gid: string, on: Table[string, bool], option: Table[s
 
 # --- keeping references sound ------------------------------------------------------------------
 
+# A part, an option, a group, a page or a timer that goes away leaves what
+# picked it with its pick empty, a problem to show (`problems`), never
+# another in its place (which would quietly act on something else); `playable`
+# leaves it out of what the pedal gets until it's picked again.
+
 proc fix_read(d: JsonNode, r: JsonNode, key: string) =
-  ## A read of a part that's gone: another of its gear's of the kind, else nothing.
+  ## A read of a part that's gone reads nothing (its gear stays, if it's
+  ## there); the page with one page stays, a problem to show.
   if not r.is_read(key) or d.read_part(r, key) != nil: return
-  let kind = case key
-    of "on": TOGGLES
-    of "option": LISTS
-    of "pad": PADS
-    else: KNOBS
-  let g = d.gear(r[key].get_str)
-  if g.has_part(kind): r["part"] = %g.first_part(kind)
-  else:
-    r[key] = %""
-    r["part"] = %""
+  if is_builtin_part(r[key].get_str, r["part"].get_str): return
+  if d.gear(r[key].get_str) == nil: r[key] = %""
+  r["part"] = %""
+
+proc fix_expr(d: JsonNode, x: JsonNode): JsonNode =
+  ## A light's condition (or any expression of conditions: and, or, not)
+  ## with whatever's gone left blank.
+  if x == nil: return x
+  if x.cond_kind != "": return d.fix_cond(x)
+  case x.kind
+  of JObject:
+    for key in ["on", "option", "knob", "pad"]:
+      if x.is_read(key):
+        d.fix_read(x, key)
+        return x
+    var keys: seq[string]
+    for k, _ in x.pairs: keys.add k
+    for k in keys: x[k] = d.fix_expr(x[k])
+  of JArray:
+    for i in 0 ..< x.len: x.elems[i] = d.fix_expr(x[i])
+  else: discard
+  x
 
 proc fix_step(d: JsonNode, a: JsonNode) =
-  ## A step whose gear lost what it needs loses its gear; a part that's gone
-  ## becomes the gear's first of its kind, a missing option the first one.
+  ## A step whose gear lost what it needs loses its gear; a part or an option
+  ## that's gone leaves the step's part or option to pick again.
   let k = a.step_kind
   proc fix_source(v: JsonNode): JsonNode =
-    ## A value reading what's gone reads something else of the gear's, or nothing.
+    ## A value reading what's gone reads nothing.
     let b = v.source_base
     for key in ["knob", "on", "option"]: d.fix_read(b, key)
     v
@@ -2451,59 +2534,81 @@ proc fix_step(d: JsonNode, a: JsonNode) =
       return
     let p = g.find_in(kind, a{"part"}.get_str)
     if p == nil or not p.part_ok(PU_SET):
-      # another of the gear's, not a switch's states (a control's, not a stand-in)
-      let alts = g.use_parts(kind, PU_SET).filter_it(not it.is_states)
-      if alts.len == 0:
-        for key in ["gear", "part", "option"]: a.drop key
-        return
-      a["part"] = %alts[0].part_id
+      if gid == PEDAL_ID and a{"part"}.get_str in d.kept_states_ids: return   # (put aside, not gone)
+      a["part"] = %""
       if k == "pick" and a{"option"}.kind == JString: a["option"] = %""
-    if k == "pick" and a{"option"}.kind == JString:
-      let l = g.list_part(a["part"].get_str)
-      if l.option(a["option"].get_str) == nil and l.options.len > 0: a["option"] = l.options[0]["id"]
+      return
+    if k == "pick" and a{"option"}.kind == JString and p.option(a["option"].get_str) == nil:
+      a["option"] = %""
 
 proc fix_knob_ref(d: JsonNode, r: JsonNode, use: PartUse): bool =
-  ## A {"gear", "part"} naming a knob: another of its gear's (one `use`
-  ## allows) if it's gone; false if the gear has none.
+  ## A {"gear", "part"} naming a knob: none picked if it's gone (or one `use`
+  ## doesn't allow); false if the gear has none.
   let g = d.gear(r{"gear"}.get_str)
   if g == nil or not g.can_use(W_KNOB, use): return false
   let k = g.knob(r{"part"}.get_str)
-  if k == nil or not k.part_ok(use): r["part"] = %g.first_use(KNOBS, use)
+  if k == nil or not k.part_ok(use): r["part"] = %""
   true
+
+proc fix_light(d: JsonNode, c: JsonNode) =
+  ## A light reading what's gone reads nothing there (its If, each Else if,
+  ## each option's entry, a pad's colour): a problem to show, its other
+  ## conditions and colours kept.
+  let l = c{"light"}
+  if l == nil or l.kind != JObject: return
+  if l.is_read("pad"): d.fix_read(l, "pad")
+  if l{"when"} != nil: l["when"] = d.fix_expr(l["when"])
+  for e in l{"elif"}.get_elems:
+    if e.kind == JObject and e{"when"} != nil: e["when"] = d.fix_expr(e["when"])
+  if l{"by"} != nil:                         # colours and labels of options that are gone
+    d.fix_read(l["by"], "option")
+    let lst = d.read_part(l["by"], "option")
+    if lst != nil:
+      for key in ["colours", "labels"]:
+        var gone: seq[string]
+        for o, _ in l{key}.get_fields:
+          if lst.option(o) == nil: gone.add o
+        for o in gone: l[key].delete o
+    for _, e in l{"colours"}.get_fields:
+      if e.kind == JObject and e{"when"} != nil: e["when"] = d.fix_expr(e["when"])
+      elif e.is_read("pad"): d.fix_read(e, "pad")
+
+proc edit_knobs_targets*(d: JsonNode, c: JsonNode): seq[string]
+
+proc fix_edit_knobs(d: JsonNode, c: JsonNode) =
+  ## Knobs to edit that are gone, or whose gear the switch no longer acts on,
+  ## go; a list left with none goes too (the default again).
+  if c{"edit_knobs"} == nil: return
+  let gears = d.edit_knobs_targets(c)
+  var keep = new_j_array()
+  for e in c["edit_knobs"]:
+    let gid = e{"gear"}.get_str
+    let g = d.gear(gid)
+    let k = g.knob(e{"part"}.get_str)
+    if k != nil and not g.is_number(k) and gid in gears: keep.add e
+  if keep.len == 0 and c["edit_knobs"].len > 0: c.drop "edit_knobs"
+  else: c["edit_knobs"] = keep
 
 proc prune*(d: JsonNode) =
   ## After gear, a part, a group or a page changed or went: every reference
-  ## that no longer fits is dropped or moved to what's there. A light
-  ## following its switch's first step keeps following; one reading
-  ## something that's gone starts to.
+  ## to what's gone is left to pick again (never moved to something else).
+  ## A light following its switch's first step keeps following. The pages'
+  ## own switches kept under a shared one are left as they are (their states
+  ## aren't the Pedal's lists till they're back: `set_shared` prunes then).
   var was: seq[bool]
-  for c in d.all_controls: was.add d.follows(c)
-  for k, c in d.all_controls:
+  let ctls = d{"controls"}.get_elems
+  for c in ctls:                                # (what it follows may have just gone; no light stays none)
+    was.add(c{"light"} != nil and (d.follows(c) or d.follows(c, sound = false)))
+  for k, c in ctls:
     for ev in c.event_keys:
       for a in c.read_steps(ev).get_elems: d.fix_step(a)
     for a in c{"on"}{"change"}.get_elems:
       if a{"op"}.get_str == "knob" and a{"gear"} != nil and not d.fix_knob_ref(a, PU_SET):
         for key in ["gear", "part"]: a.drop key
     if c{"knob"} != nil and not d.fix_knob_ref(c["knob"], PU_OWN): c.drop "knob"
-    if c{"edit_knobs"} != nil:
-      var keep = new_j_array()
-      for e in c["edit_knobs"]:
-        let g = d.gear(e{"gear"}.get_str)
-        let k = g.knob(e{"part"}.get_str)
-        if k != nil and not g.is_number(k): keep.add e
-      c["edit_knobs"] = keep
-    let l = c{"light"}
-    if l{"by"} != nil:                       # colours and labels of options that are gone
-      d.fix_read(l["by"], "option")
-      let lst = d.read_part(l["by"], "option")
-      for key in ["colours", "labels"]:
-        var gone: seq[string]
-        for o, _ in l{key}.get_fields:
-          if lst.option(o) == nil: gone.add o
-        for o in gone: l[key].delete o
-      for _, e in l{"colours"}.get_fields:
-        if e.kind == JObject and e{"when"} != nil: e["when"] = d.fix_cond(e["when"])
-    if was[k] or not d.light_sound(c{"light"}): d.auto_light(c)
+    d.fix_edit_knobs(c)
+    d.fix_light(c)
+    if was[k]: d.auto_light(c)
   for _, gr in d{"groups"}.get_fields:
     let sets = gr.obj("sets")
     var gone: seq[string]
@@ -2520,9 +2625,9 @@ proc prune*(d: JsonNode) =
           continue
         case g.part_kind(pid)
         of TOGGLES: (if v.kind != JBool: s[pid] = %false)
-        of LISTS:
-          if v.kind != JString or p.option(v.get_str) == nil:
-            if p.options.len > 0: s[pid] = p.options[0]["id"] else: drop.add pid
+        of LISTS:                                # an option that's gone: to pick again
+          if v.kind != JString: drop.add pid
+          elif p.option(v.get_str) == nil: s[pid] = %""
         of KNOBS: (if v.kind != JInt: drop.add pid else: s[pid] = %v.get_int.clamp(p.knob_lo, p.knob_hi))
         of ACTIONS: (if v.kind != JBool or not v.get_bool: drop.add pid)
         else: drop.add pid
@@ -2556,7 +2661,7 @@ proc delete_group*(d: JsonNode, id: string) =
 
 proc remove_option*(d: JsonNode, gid, lid: string, k: int) =
   ## A list's option k goes (the Pedal's keeps at least one, and its page
-  ## list is its pages); what used it moves to the first.
+  ## list is its pages); what picked it has its option to pick again.
   let g = d.gear(gid)
   let l = g.list_part(lid)
   if l == nil or l.is_builtin or k < 0 or k >= l.options.len or (g.is_memory and l.options.len <= 1): return
@@ -2716,13 +2821,16 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
   let before = d.control(s, page)
   let old_id = if before != nil and before.has_states: states_list_id(before) else: ""
   let kept = d.obj("editor").arr("kept")
+  proc same_place(a, b: JsonNode): bool = a.slot_of == b.slot_of and a{"page"}.get_str == b{"page"}.get_str
   var ctls = new_j_array()
   if on:
     var mine: JsonNode = nil
     for c in d{"controls"}.get_elems:
       if c.slot_of == s:
         if c{"page"}.get_str == page: mine = c
-        else: kept.add c
+        else:                                   # (one kept for its page already: this one's newer)
+          kept.elems.keep_it_if(not it.same_place(c))
+          kept.add c
       else: ctls.add c
     if mine == nil: mine = %*{"kind": "switch", "index": s.index}
     mine.drop "page"
@@ -2734,12 +2842,13 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
     var still = new_j_array()
     for c in kept:
       if c.slot_of != s: still.add c
-      elif c{"page"}.get_str != page and d.page_index(c{"page"}.get_str) >= 0: ctls.add c
+      elif c{"page"}.get_str != page and d.page_index(c{"page"}.get_str) >= 0 and
+           not ctls.get_elems.any_it(it.same_place(c)): ctls.add c
     d["editor"]["kept"] = still
   d["controls"] = ctls
-  if d["editor"]["kept"].len == 0: d["editor"].drop "kept"
-  if d["editor"].len == 0: d.drop "editor"
+  d.tidy_kept
   if old_id != "": d.rename_list_refs(PEDAL_ID, old_id, states_list_id(before))
+  if not on: d.prune                            # the pages' own, back: what they use that went meanwhile
 
 proc goes_elsewhere*(d: JsonNode, page: string): bool =
   ## Some control on this page leaves it.
@@ -2755,13 +2864,51 @@ proc goes_elsewhere*(d: JsonNode, page: string): bool =
 
 # --- hold to edit ------------------------------------------------------------------------------
 
+proc edit_knobs_targets*(d: JsonNode, c: JsonNode): seq[string] =
+  ## The gear whose knobs holding a switch can edit: what its steps (its
+  ## states' too) act on, but the Pedal; then what the parts they set do in
+  ## their own steps (an option's When chosen, a toggle's When it turns on
+  ## or off: picking the Pedal's amp list turns on an amp block).
+  proc note(r: var seq[string], id: string) =
+    if d.gear(id) != nil and not d.gear(id).is_memory and id notin r: r.add id
+  for (what, id) in c.control_targets:
+    if what == "gear": result.note id
+  for (gid, pid) in c.subjects_of:
+    let g = d.gear(gid)
+    var lists: seq[JsonNode]
+    let l = g.list_part(pid)
+    if l != nil:
+      for o in l.options: lists.add o{"do"}
+    let t = g.toggle_part(pid)
+    if t != nil:
+      for k in ["do_on", "do_off"]: lists.add t{k}
+    for xs in lists:
+      for a in xs.get_elems:
+        for (what, id) in a.step_targets:
+          if what == "gear": result.note id
+
+proc checks_held*(c: JsonNode): bool =
+  ## Its steps check how long it's been held ("It's been held at least": Tap or hold's).
+  for ev in c.event_keys:
+    for a in c.read_steps(ev).all_steps:
+      if a.step_kind == "if" and a{"cond"}.cond_kind == "held": return true
+
+proc hold_used*(c: JsonNode): string =
+  ## What holding the switch does already, so it doesn't edit knobs:
+  ## "held" (When held steps), "momentary" (its second state while held),
+  ## "checks" (steps checking how long it's held: Tap or hold), else "".
+  if c == nil: ""
+  elif c{"on"}{"held"}.get_elems.len > 0: "held"
+  elif c.states_mode == "momentary": "momentary"
+  elif c.checks_held: "checks"
+  else: ""
+
 proc default_edit_knobs*(d: JsonNode, c: JsonNode): JsonNode =
   ## The first three knobs of the first gear the switch acts on that has
-  ## any, and sends (none if holding it does steps of its own).
+  ## any, and sends (none if holding it does something else: `hold_used`).
   result = new_j_array()
-  if c{"on"}{"held"}.get_elems.len > 0: return
-  for (what, id) in c.control_targets:
-    if what != "gear": continue
+  if c.hold_used != "": return
+  for id in d.edit_knobs_targets(c):
     let g = d.gear(id)
     var sent: seq[JsonNode]
     for k in g.knobs:
@@ -2772,7 +2919,17 @@ proc default_edit_knobs*(d: JsonNode, c: JsonNode): JsonNode =
     return
 
 proc edit_knobs*(d: JsonNode, c: JsonNode): JsonNode =
-  if c{"edit_knobs"} != nil: c["edit_knobs"] else: d.default_edit_knobs(c)
+  ## The knobs holding the switch edits: its own list (those of gear it still
+  ## acts on; none of those left: the default), else the default.
+  let own = c{"edit_knobs"}
+  if own == nil or own.kind != JArray: return d.default_edit_knobs(c)
+  if own.len == 0: return own
+  let gears = d.edit_knobs_targets(c)
+  if own.get_elems.all_it(it{"gear"}.get_str in gears): return own
+  result = new_j_array()
+  for e in own:
+    if e{"gear"}.get_str in gears: result.add e
+  if result.len == 0: result = d.default_edit_knobs(c)
 
 # --- what the pedal gets, and what's wrong ------------------------------------------------------
 
@@ -2845,9 +3002,10 @@ proc playable*(doc: JsonNode): JsonNode =
       for ev in empty: c["on"].delete ev
       if c["on"].len == 0: c.drop "on"
     if c{"kind"}.get_str == "encoder" and c{"turn"}.get_str == "midi" and
-       (c{"knob"} == nil or is_builtin_part(c["knob"]{"gear"}.get_str, c["knob"]{"part"}.get_str)): c.drop "turn"
+       (c{"knob"} == nil or d.gear(c["knob"]{"gear"}.get_str).knob(c["knob"]{"part"}.get_str) == nil or
+        is_builtin_part(c["knob"]{"gear"}.get_str, c["knob"]{"part"}.get_str)): c.drop "turn"
     if c{"kind"}.get_str == "switch":
-      let ek = if c.has_states or c{"on"}{"held"} != nil: new_j_array() else: doc.edit_knobs(c)
+      let ek = if c.hold_used != "": new_j_array() else: doc.edit_knobs(c)
       if ek.len > 0:
         c["edit_knobs"] = ek
         hold = true
@@ -2866,6 +3024,14 @@ proc playable*(doc: JsonNode): JsonNode =
           if not d.by_entry_sound(e): gone.add o
         for o in gone: c["light"]["colours"].delete o
   if hold and d{"edit_knobs"} == nil: d["edit_knobs"] = %*{"hold_ms": 2000}
+  for _, gr in d{"groups"}.get_fields:          # an option to pick again: left as it is
+    for gid, s in gr{"sets"}.get_fields:
+      let g = d.gear(gid)
+      var gone: seq[string]
+      for pid, v in s.get_fields:
+        let l = g.list_part(pid)
+        if l != nil and v.kind == JString and l.option(v.get_str) == nil: gone.add pid
+      for pid in gone: s.delete pid
   d
 
 proc describe*(d: JsonNode, c: JsonNode): string =
@@ -2937,6 +3103,35 @@ proc edit_knob_shorts*(d: JsonNode, c: JsonNode): seq[string] =
     let own = e{"label"}.get_str.strip
     result.add (if own != "": own else: auto[k])
 
+proc step_colours(xs: JsonNode): seq[int] =
+  ## The palette numbers Set a light steps use (in branches too).
+  for a in xs.all_steps:
+    if a.step_kind == "light" and a{"colour"} != nil and a["colour"].kind == JInt: result.add a["colour"].get_int
+
+proc colour_uses*(d: JsonNode, index: int): seq[string] =
+  ## What uses a palette colour, as the editor says it: "switch 3" (its
+  ## light, its states' colours, the knobs it edits, its Set a light steps;
+  ## a page's own kept under a shared one too), "the rig's own steps",
+  ## "When Preset: Clean is chosen".
+  proc note(r: var seq[string], w: string) =
+    if w notin r: r.add w
+  for c in d.all_controls:
+    var xs = c.control_colours
+    for ev in c.event_keys: xs.add step_colours(c.read_steps(ev))
+    for x in c{"states"}.get_elems: xs.add step_colours(x{"do"})
+    if index in xs:
+      var w = d.describe(c).split('@')[0]
+      if d.paged and c{"page"} != nil:
+        let pg = c["page"].get_str
+        w &= " on " & (let k = d.page_index(pg); if k >= 0: d.pages[k].name_of(pg) else: pg)
+      result.note w
+  for (key, xs) in d.doc_lists:
+    if index in step_colours(xs):
+      result.note(if key.starts_with("timer:"): "timer " & d.timer(key[6 .. ^1]).name_of(key[6 .. ^1])
+                  else: "the rig's own steps")
+  for (root, xs) in d.part_lists:
+    if index in step_colours(xs): result.note d.part_steps_words(root)[1]
+
 proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
   ## What keeps parts of the document from reaching the pedal (and, given
   ## how much of a label the pedal shows, labels it would cut short).
@@ -2951,9 +3146,19 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
     let (what, words) = d.part_steps_words(root)
     d.step_problems(xs, what, words & ",", result, d.own_channel(root) > 0)
   let loop = find_loop(d)
-  if loop.len > 0: result.add Problem(what: "loop", text: loop_text(d, loop))
+  if loop.len > 0:                        # where it starts: its gear, the switch whose states, the Pedal
+    let n = loop[0]
+    var what = if n.gear == PEDAL_ID: "rig" else: "gear " & n.gear
+    let sc = if n.gear == PEDAL_ID: d.states_control(n.part) else: nil
+    if sc != nil: what = d.describe(sc)
+    result.add Problem(what: what, text: loop_text(d, loop), blocks: true)
   for gid in d.own_gear_ids:              # gear's lists and knobs send (what's only remembered is the Pedal's)
     let g = d.gear(gid)
+    let pcs = g.lists.filter_it(it.option_send == "pc")
+    if pcs.len > 1 and g{"follows"}.get_bool(false):
+      result.add Problem(what: "gear " & gid, blocks: true, text: g.name_of(gid) & " follows what it sends, and " &
+        pcs.map_it(it.name_of(it.part_id)).join(" and ") & " both pick by program change, so it can't tell them " &
+        "apart: make all but one pick by CC.")
     for l in g.lists:
       if l{"send"} == nil and l.options.all_it(it{"send"}.get_elems.len == 0):
         result.add Problem(what: "gear " & gid, text: g.name_of(gid) & "'s " & l.name_of(l.part_id) &
@@ -2985,8 +3190,17 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
     d.step_problems(c{"on"}{"doubletap"}, what, "When double-tapped,", result)
     for k, h in c{"on"}{"held"}.get_elems:
       d.step_problems(h{"do"}, what, "When held for " & secs_text(d.held_ms(c, k)) & ",", result)
-    if c{"on"}{"held"}.get_elems.len > 0 and d.edit_knobs(c).len > 0:
-      result.add Problem(what: what, text: "Holding it edits its knobs, so its When held steps don't fit with that: take out one or the other.")
+    if c{"kind"}.get_str == "switch" and d.edit_knobs(c).len > 0:
+      case c.hold_used
+      of "held":
+        result.add Problem(what: what, text: "Holding it edits its knobs, so its When held steps don't fit with that: take out one or the other.")
+      of "momentary":
+        result.add Problem(what: what, text: "Holding it keeps it in its second state, so it can't edit knobs too: " &
+                           "untick them under Hold to edit knobs, or untick Back to " & c["states"][0].name_of("the first") & " when let go.")
+      of "checks":
+        result.add Problem(what: what, text: "Its steps check how long it's held (Tap or hold), so holding it can't edit knobs too: " &
+                           "untick them under Hold to edit knobs.")
+      else: discard
     for a in c{"on"}{"change"}.get_elems:
       let k = d.gear(a{"gear"}.get_str).knob(a{"part"}.get_str)
       if a{"op"}.get_str == "knob" and k == nil:
@@ -3010,12 +3224,16 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
         if k != nil and c{"range"} != nil and (c["range"]{0}.get_int < k.knob_lo or c["range"]{1}.get_int > k.knob_hi):
           result.add Problem(what: what, text: "Its range goes past " & d.ref_text(a["gear"].get_str, a["part"].get_str) &
                              "'s (" & $k.knob_lo & "–" & $k.knob_hi & ").")
-  for c in d.all_controls:
+  for c in d{"controls"}.get_elems:
     let l = c{"light"}
     if l == nil or l.kind != JObject: continue
     if l{"when"} != nil and l["when"].cond_kind != "":
       let m = d.cond_missing(l["when"])
       if m != "": result.add Problem(what: d.describe(c), text: "Its light " & m & ".")
+    elif l{"when"} != nil and not d.light_sound(l["when"]):
+      result.add Problem(what: d.describe(c), text: "Its light reads something that's gone: pick what it's lit by again.")
+    if l.is_read("pad") and d.read_part(l, "pad") == nil:
+      result.add Problem(what: d.describe(c), text: "Its light shows a pad's colour, and has no pad picked.")
     for n, e in l{"elif"}.get_elems:
       if e{"when"}.cond_kind != "":
         let m = d.cond_missing(e["when"])
@@ -3028,6 +3246,17 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
           let m = d.cond_missing(e{"when"})
           if m != "": result.add Problem(what: d.describe(c),
                                          text: "Its light, on " & lst.option(o).name_of(o) & ", " & m & ".")
+        elif e.is_read("pad") and d.read_part(e, "pad") == nil:
+          result.add Problem(what: d.describe(c), text: "Its light, on " & lst.option(o).name_of(o) & ", has no pad picked.")
+  for id, gr in d{"groups"}.get_fields:
+    for gid, s in gr{"sets"}.get_fields:
+      let g = d.gear(gid)
+      for pid, v in s.get_fields:
+        let l = g.list_part(pid)
+        if l != nil and v.kind == JString and l.option(v.get_str) == nil:
+          let what = if is_builtin_part(gid, pid): "the page" else: d.ref_text(gid, pid)
+          result.add Problem(what: "group " & id, text: gr.name_of(id) & " sets " & what &
+                             " to an option that's gone: pick one, or Leave.")
   let n = d.colours
   for c in d{"controls"}.get_elems:
     var xs: seq[int]
@@ -3036,6 +3265,14 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
       if x > n:
         result.add Problem(what: d.describe(c), text: "Its light uses colour " & $x & ", which the palette doesn't have.")
         break
+    for x in c{"states"}.get_elems:
+      if x{"colour"}.get_int(0) > n:
+        result.add Problem(what: d.describe(c), text: "Its state " & x.name_of(x{"id"}.get_str) & " uses colour " &
+                           $x["colour"].get_int & ", which the palette doesn't have.")
+    for e in c{"edit_knobs"}.get_elems:
+      if e{"colour"}.get_int(0) > n:
+        result.add Problem(what: d.describe(c), text: "Holding it, " & d.ref_text(e{"gear"}.get_str, e{"part"}.get_str) &
+                           " is colour " & $e["colour"].get_int & ", which the palette doesn't have.")
   for p in d.pages:
     if not d.goes_elsewhere(p{"id"}.get_str):
       result.add Problem(what: "page " & p{"id"}.get_str,
@@ -3043,19 +3280,60 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
 
 # --- patterns: conveniences that write ordinary steps --------------------------------------------
 
+proc untap_or_hold*(c: JsonNode) =
+  ## Tap or hold's When let go step goes (its others stay).
+  let r = c{"on"}{"release"}
+  if r == nil or r.len == 0: return
+  let p = c{"on"}{"press"}{0}
+  if p != nil and r[0] == %*{"op": "if", "cond": {"held": true}, "then": [p]}: r.elems.delete 0
+  if r.len == 0: c["on"].drop "release"
+
 proc tap_or_hold*(d: JsonNode, c: JsonNode): bool =
   ## "Tap or hold": a tap turns it on and off; held past the rig's hold
   ## time it's on (or off) only while held. Writes When pressed: turn on
-  ## and off; When let go: if held at least the hold time, turn on and off
-  ## again. Its first step's toggle; false if it has none.
+  ## and off first (its other steps after); When let go: if held at least
+  ## the hold time, turn on and off again, before its own. Its first step's
+  ## toggle; false if it has none. Holding it then doesn't edit knobs
+  ## (`hold_used`): a list of its own goes.
   let a = c{"on"}{"press"}{0}
   if a == nil or a.step_kind notin ["toggle", "on", "off"]: return false
   let (g, p) = a.subject
   if g == "": return false
   let flip = on_part("toggle", g, p)
-  c.obj("on")["press"] = %*[flip]
-  c["on"]["release"] = %*[{"op": "if", "cond": {"held": true}, "then": [flip.copy]}]
+  c.untap_or_hold
+  c.obj("on")["press"].elems[0] = flip
+  var rel = %*[{"op": "if", "cond": {"held": true}, "then": [flip.copy]}]
+  for x in c["on"]{"release"}.get_elems: rel.add x
+  c["on"]["release"] = rel
+  c.drop "edit_knobs"
   true
+
+proc acts_on*(c: JsonNode): seq[(string, string)] =
+  ## The gear's parts a control's steps act on (each once): every list, its
+  ## states' and a jack's moving; not its own states (how a press steps
+  ## through them).
+  if c == nil: return
+  var lists: seq[JsonNode]
+  for ev in c.event_keys: lists.add c.read_steps(ev)
+  for x in c{"states"}.get_elems: lists.add x{"do"}
+  lists.add c{"on"}{"change"}
+  let own = if c.has_states: states_list_id(c) else: ""
+  for l in lists:
+    for a in l.all_steps:
+      let s = a.subject
+      if s[0] != "" and s != (PEDAL_ID, own) and s notin result: result.add s
+
+proc lost_words*(d: JsonNode, before, after: JsonNode): string =
+  ## What a change of mode dropped, for the toast saying so ("" for nothing):
+  ## "FX Mix and Amp".
+  var gone: seq[string]
+  let now = after.acts_on
+  for (g, p) in before.acts_on:
+    if (g, p) notin now:
+      let w = d.ref_text(g, p)
+      if w notin gone: gone.add w
+  if gone.len == 0: return ""
+  if gone.len == 1: gone[0] else: gone[0 ..< ^1].join(", ") & " and " & gone[^1]
 
 proc doc_uses*(d: JsonNode, what, id: string): seq[string] =
   ## The rig's own lists that use gear, a group or a timer: "start",
@@ -3068,8 +3346,8 @@ proc doc_uses*(d: JsonNode, what, id: string): seq[string] =
           break found
 
 proc is_tap_or_hold*(c: JsonNode): bool =
-  ## Its steps are the ones "Tap or hold" writes.
+  ## Its steps start with the ones "Tap or hold" writes.
   let p = c{"on"}{"press"}
   let r = c{"on"}{"release"}
-  if p == nil or r == nil or p.len != 1 or r.len != 1 or p[0].step_kind != "toggle": return false
+  if p == nil or r == nil or p.len < 1 or r.len < 1 or p[0].step_kind != "toggle": return false
   r[0] == %*{"op": "if", "cond": {"held": true}, "then": [p[0]]}
