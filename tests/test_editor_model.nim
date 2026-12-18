@@ -15,6 +15,8 @@ from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
 from ../tools/demo_rigs import DEMOS, demo_doc
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
+from ../src/icaptain/rules/player import Player, init, switch_edge, tick, knob_editing
+from ../src/icaptain/rules/program import H_HOLD_MS, hdr
 from ../src/icaptain/rules/runtime import Runtime, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed
 
 const ROOT = current_source_path.parent_dir.parent_dir
@@ -496,13 +498,17 @@ suite "toggle and momentary":
     check c{"states"} == nil and c["on"]{"release"} == nil and
           c["on"]["press"] == %*[{"op": "toggle", "gear": "boost", "part": "on"}]
 
-  test "a switch with states has no hold to edit":
+  test "a momentary switch has no hold to edit":
     var d = example("band-rig")
     let c = d.control(sw(1), "main")          # Drive, with knobs to edit
     check d.edit_knobs(c).len > 0
     d.to_states(c, true)
+    check c.hold_used == "momentary" and d.edit_knobs(c).len == 0
     check playable(d).control(sw(1), "main"){"edit_knobs"} == nil
     uploads(d)
+    c["edit_knobs"] = %*[{"gear": "drive", "part": "level"}]   # (one of its own: a problem)
+    check d.problems.any_it(it.what == "switch 1@main" and "keeps it in its second state" in it.text)
+    check playable(d).control(sw(1), "main"){"edit_knobs"} == nil
 
   test "an expression jack: several knobs, or a momentary switch":
     var d = example("band-rig")
@@ -2194,3 +2200,69 @@ suite "the palette: what uses a colour":
     let ps = d.problems.map_it(it.text)
     check ps.any_it(it == "Its state On uses colour " & $(n + 1) & ", which the palette doesn't have.")
     check ps.any_it(it == "Holding it, FX A is colour " & $(n + 2) & ", which the palette doesn't have.")
+
+suite "changing a switch's mode keeps its steps":
+  proc two_gear(): JsonNode =
+    result = new_doc()
+    result["gear"]["fx"] = %*{"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 22}],
+      "knobs": [{"id": "mix", "name": "Mix", "cc": 30}, {"id": "time", "name": "Time", "cc": 31}]}
+    result["gear"]["amp"] = %*{"name": "Amp", "channel": 2, "knobs": [{"id": "vol", "name": "Vol", "cc": 7}]}
+
+  test "Remembers its own state: a toggle's other steps in both states, When let go kept":
+    var d = two_gear()
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    c.steps.add %*{"op": "knob", "gear": "amp", "part": "vol", "value": 100}
+    c.steps("release").add %*{"op": "knob", "gear": "amp", "part": "vol", "value": 10}
+    d.to_states(c, false)
+    check c["states"][0]["do"] == %*[{"op": "turn", "gear": "fx", "part": "on", "on": false},
+                                     {"op": "knob", "gear": "amp", "part": "vol", "value": 100}]
+    check c["states"][1]["do"] == %*[{"op": "turn", "gear": "fx", "part": "on", "on": true},
+                                     {"op": "knob", "gear": "amp", "part": "vol", "value": 100}]
+    check c["on"]["release"] == %*[{"op": "knob", "gear": "amp", "part": "vol", "value": 10}]
+    uploads(d)
+    d.to_states(c, true)                                 # Back to Off when let go: letting go chooses Off
+    check c["states"][0]["do"][^1] == %*{"op": "knob", "gear": "amp", "part": "vol", "value": 10}
+    check c.states_mode == "momentary"
+    uploads(d)
+
+  test "Tap or hold: its other steps stay, and holding it no longer edits knobs":
+    var d = two_gear()
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    c.steps.add %*{"op": "knob", "gear": "amp", "part": "vol", "value": 100}
+    c.steps("release").add %*{"op": "knob", "gear": "amp", "part": "vol", "value": 10}
+    c["edit_knobs"] = %*[{"gear": "fx", "part": "mix"}]
+    check d.edit_knobs(c).len == 1
+    check d.tap_or_hold(c) and c.is_tap_or_hold
+    check c["on"]["press"].len == 2 and c["on"]["press"][1]["part"].get_str == "vol"
+    check c["on"]["release"].len == 2 and c["on"]["release"][1]["value"].get_int == 10
+    check c{"edit_knobs"} == nil and c.hold_used == "checks" and d.edit_knobs(c).len == 0
+    check playable(d).control(sw(1)){"edit_knobs"} == nil
+    check d.problems.len == 0
+    uploads(d)
+    c["edit_knobs"] = %*[{"gear": "fx", "part": "mix"}]   # ticked again: the clash is a problem
+    check d.problems.any_it("Tap or hold" in it.text)
+    c.drop "edit_knobs"
+    discard d.tap_or_hold(c)                             # again: no second If
+    check c["on"]["release"].len == 2
+    c.untap_or_hold                                      # back to steps: its own When let go stays
+    check c["on"]["release"] == %*[{"op": "knob", "gear": "amp", "part": "vol", "value": 10}]
+
+  test "a switch that remembers its state edits the knobs of the gear its states act on":
+    var d = two_gear()
+    let c = d.ensure_control(sw(3))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
+    d.to_states(c, false)
+    check c.hold_used == "" and d.edit_knobs(c) == %*[{"gear": "fx", "part": "mix"}, {"gear": "fx", "part": "time"}]
+    let ek = playable(d).control(sw(3))["edit_knobs"]
+    check ek.len == 2
+    let up = pedal_upload(d)
+    check up.error == ""
+    kept_programs.add up.program
+    var pl = Player.init(Program.init(cast[ptr UncheckedArray[uint8]](kept_programs[^1][0].addr), kept_programs[^1].len),
+                         switches = 10, pedals = 2)
+    pl.switch_edge(2, true, 0)                           # held: it edits its knobs
+    let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10
+    pl.tick(t)
+    check pl.knob_editing

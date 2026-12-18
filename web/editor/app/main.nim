@@ -3856,9 +3856,14 @@ proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
     small: text words
     proc onclick(ev: Event, v: VNode) =
       if mode == now: return
+      let before = doc.control(s, cur_page())
+      let was = if before == nil: nil else: before.copy
+      var lost = ""
       edit_ctl(s, proc (d, c: JsonNode) =
         case mode
         of "continuous":
+          if c.has_states: d.from_states(c)
+          c.drop "start"
           if c{"on"} != nil:
             c["on"].drop "press"
             c["on"].drop "release"
@@ -3867,10 +3872,10 @@ proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
           if c{"on"}{"change"} != nil: c["on"].drop "change"
           if c.has_states: d.from_states(c)
           discard c.steps("press")
-          if now == "tap_or_hold": c["on"].drop "release"
+          if now == "tap_or_hold": c.untap_or_hold
         of "states", "momentary":
           if c{"on"}{"change"} != nil: c["on"].drop "change"
-          if now == "tap_or_hold": c["on"].drop "release"
+          if now == "tap_or_hold": c.untap_or_hold
           d.to_states(c, mode == "momentary")
         of "tap_or_hold":
           if c{"on"}{"change"} != nil: c["on"].drop "change"
@@ -3878,7 +3883,13 @@ proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
           if not d.tap_or_hold(c):
             say("Tap or hold needs a first step that turns gear (or the Pedal's yes or no) on and off.")
         else: discard
-        if c{"light"} != nil or c.has_states: d.auto_light(c))
+        if c{"light"} != nil or c.has_states: d.auto_light(c)
+        lost = d.lost_words(was, c))
+      if lost != "":
+        say("What it did on " & lost & " doesn't fit " & title & ", so it went: Undo brings it back.", undo)
+      elif mode == "tap_or_hold" and was != nil and doc.edit_knobs(was).len > 0 and
+           doc.control(s, cur_page()).is_tap_or_hold:
+        say("Holding it turns it on or off for as long as it's held now, so it no longer edits knobs.", undo)
 
 proc mode_of(c: JsonNode, continuous: bool): string =
   ## "continuous" (a jack moving knobs), "states", "momentary" (two states:
@@ -4083,7 +4094,7 @@ proc switch_panel(i: int): VNode =
     else:
       h4: text "When pressed"
       steps_editor(ctl_steps(s), "sw" & $i)
-    let knob_hold = c != nil and not stated and doc.edit_knobs(c).len > 0
+    let knob_hold = c != nil and doc.edit_knobs(c).len > 0
     if c != nil and mode != "momentary":
       for ev in c.event_keys:
         if ev != "press": event_block(s, i, c, ev)
@@ -4136,11 +4147,21 @@ proc switch_panel(i: int): VNode =
     if c != nil and c{"light"} != nil and not stated:
       tdiv: button_to("No light", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
-    if not stated:
-      h4: text "Hold to edit knobs"
-      if c != nil and c{"on"}{"held"} != nil:
-        hint("Holding it does its When held steps, so it doesn't edit knobs.")
-      elif c != nil: edit_knobs_form(s, c) else: hint("Give it a step first.")
+    h4: text "Hold to edit knobs"
+    let hu = if c != nil: c.hold_used else: ""
+    if c == nil: hint("Give it a step first.")
+    elif hu != "":
+      hint(case hu
+        of "held": "Holding it does its When held steps, so it doesn't edit knobs."
+        of "momentary": "Holding it keeps it at " & c["states"][1].name_of("its second state") &
+                        " (Back to " & c["states"][0].name_of("the first") & " when let go), so it doesn't edit knobs."
+        else:
+          if c.is_tap_or_hold: "Holding it turns it on or off for as long as it's held (Tap or hold), so it doesn't edit knobs."
+          else: "Its steps check how long it's held, so holding it doesn't edit knobs.")
+      if c{"edit_knobs"}.get_elems.len > 0:
+        tdiv: button_to("Untick its knobs", proc () =
+          edit_ctl(s, proc (d, c: JsonNode) = c.drop "edit_knobs"), "btn small")
+    else: edit_knobs_form(s, c)
     if c != nil:
       h4: text "Move"
       tdiv(class = "field"):
