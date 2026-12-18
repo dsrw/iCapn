@@ -1156,3 +1156,22 @@ toe (11) and the boot message (31).
    - The editor: "Exclusive group" in a switch's panel.
    - The config's layout changes again (a pedal with an older config starts on the
      factory rig).
+
+70. **Faint colours keep their hue (LED rounding).** Done.
+   - A colour at an unlit level, and any colour at the pedal's brightness, is rounded
+     to the nearest step instead of down, by one rule (`palette.scale_kept`): its main
+     channels (a quarter of the strongest or more) stay at least 1, the rest round. A
+     faint colour's lesser channels, half a step or more, stay in it (the Clovis
+     Comet's mint unlit 0,5,1, not pure green), and a lesser channel is no longer held
+     at 1 by the brightness (which tinted faint colours toward it).
+   - Matching the owner's MAX setup at 100% brightness: its unlit tell-tales (raw
+     ~4/255) are `unlit: 2` here. Where MAX's differ in hue (its mint's 0,4,4) it's MAX
+     sending colours uncorrected (its lit mint looked cyan): ours follow the corrected lit
+     colour. The level curve itself is to revisit with the pedal in hand.
+
+71. **One copy of the config fewer on each core.** Done.
+   - core0 kept a copy of the config as it is in flash, and core1 one as core0 last got
+     it, only to ask "has it changed?". Each keeps its hash now (`Config.fingerprint`:
+     what `==` compares; the advanced source by its text). A rig with pages of standard
+     switches (8 pages of 10, 4 messages each way) held 86 KB of heap powered on, 54 KB
+     now; uploads peaked at 130.5 KB of the 126.5 the heap test allows, 110.8 KB now.

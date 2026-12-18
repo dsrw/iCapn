@@ -6,6 +6,7 @@
 ## config is core1's own, and the rest (switch/pedal state, battery, the log) is
 ## filled in from what core0 sends. Nothing in it runs engine logic.
 
+import std/hashes
 import ./[core, engine, xcore, rig]
 import ./models/[board, config, palette]
 import ./ui/[model, nav, render]
@@ -36,7 +37,7 @@ type UiApp* = object
   hold_fired: bool         ## a hold already fired in this press (no click)
   ctrl_active: bool        ## sweep detection is tracking (on Controls)
   exp_lo, exp_hi: seq[int] ## per-pedal raw swing since entering Controls
-  sent_cfg: Config         ## the config core0 last got
+  sent_fp: Hash            ## the config core0 last got (`fingerprint`: no second copy)
   cfg_check_at: uint32
   last_ui_state: UiState
   sig: uint32              ## last drawn frame's content signature
@@ -52,7 +53,7 @@ proc init*(self: var UiApp, board: Board, cfg: Config) =
   self.view = Engine.init(cfg, board)
   self.exp_lo = new_seq[int](cfg.expression.len)
   self.exp_hi = new_seq[int](cfg.expression.len)
-  self.sent_cfg = cfg
+  self.sent_fp = cfg.fingerprint
   self.last_ui_state = UiState(screen: SC_MAIN, led_one: -1)
   self.sig = not 0'u32   # force the first frame
 
@@ -483,7 +484,7 @@ proc tick*(self: var UiApp, now: uint32): bool =
     # settings (SETTINGS_WRITE) leave the menus as they are.
     let same = same_rig(uploaded, self.view.config)
     self.view.config = uploaded
-    self.sent_cfg = uploaded
+    self.sent_fp = uploaded.fingerprint
     if not same: self.ui.config_replaced(uploaded)
     replaced = true
   if take_remote(self.remote):
@@ -539,16 +540,18 @@ proc tick*(self: var UiApp, now: uint32): bool =
   # should track the knob), otherwise on a slow cadence.
   if got_input or now >= self.cfg_check_at:
     self.cfg_check_at = now + CONFIG_CHECK_MS
-    if self.view.config != self.sent_cfg:
+    let fp = self.view.config.fingerprint
+    if fp != self.sent_fp:
       send_config(self.view.config)
-      self.sent_cfg = self.view.config
+      self.sent_fp = fp
   if self.ui.end_knob_edit:
     send_command CMD_END_EDIT
     self.ui.end_knob_edit = false
   if self.ui.rig_request != RQ_NONE:            # Save, Load or Delete a rig, once the config's gone
-    if self.view.config != self.sent_cfg:
+    let fp = self.view.config.fingerprint
+    if fp != self.sent_fp:
       send_config(self.view.config)
-      self.sent_cfg = self.view.config
+      self.sent_fp = fp
     let cmd = case self.ui.rig_request
       of RQ_SAVE: CMD_SAVE_RIG
       of RQ_LOAD: CMD_LOAD_RIG
@@ -556,16 +559,18 @@ proc tick*(self: var UiApp, now: uint32): bool =
     send_command(cmd, int32(self.ui.rig_request_slot))
     self.ui.rig_request = RQ_NONE
   if self.ui.go_page_request >= 0:              # Pages' Go to it, once the config's gone
-    if self.view.config != self.sent_cfg:
+    let fp = self.view.config.fingerprint
+    if fp != self.sent_fp:
       send_config(self.view.config)
-      self.sent_cfg = self.view.config
+      self.sent_fp = fp
     send_command(CMD_GO_PAGE, int32(self.ui.go_page_request))
     self.ui.go_page_request = -1
   if self.ui.restart_asked:                     # "Restart now", once the config's gone
     self.ui.restart_asked = false
-    if self.view.config != self.sent_cfg:
+    let fp = self.view.config.fingerprint
+    if fp != self.sent_fp:
       send_config(self.view.config)
-      self.sent_cfg = self.view.config
+      self.sent_fp = fp
     send_command CMD_RESTART
 
   var ui_now = self.led_preview

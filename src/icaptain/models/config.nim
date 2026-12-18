@@ -6,6 +6,7 @@
 ## (switch on/off, LED color, live encoder value, de-chunk latches) is NOT here
 ## — that belongs to the engine, so config stays a clean, serializable snapshot.
 
+import std/hashes
 import ./controls, ./palette, ./midi
 
 type
@@ -359,6 +360,15 @@ proc `==`*(a, b: SharedText): bool =
   ## The same text (not necessarily the same copy); a stand-in is only the
   ## same as a stand-in.
   a.is_withheld == b.is_withheld and a.text == b.text
+
+proc hash*(t: SharedText): Hash =
+  ## As `==` has it: the text (not the copy), a stand-in its own.
+  !$(hash(t.is_withheld) !& hash(t.text))
+
+proc fingerprint*(c: Config): Hash =
+  ## What `==` compares, as a hash: a config's "has it changed?" without a
+  ## second copy of it (a rig with pages can be tens of KB; the heap is small).
+  hash(c)
 
 when defined(js):
   proc advanced_src*(c: Config): string = c.adv.text

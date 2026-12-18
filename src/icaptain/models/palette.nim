@@ -85,17 +85,22 @@ proc scale_linear*(c: Color, pct: int): Color =
         g: uint8(int(c.g) * p div 100),
         b: uint8(int(c.b) * p div 100))
 
-proc scale_floored*(c: Color, pct: int): Color =
-  ## Scale by 0..100 keeping each of the colour's main channels (a quarter
-  ## of the strongest or more) at least 1, so a faint colour stays that
-  ## colour instead of going dark or grey (0% is dark).
-  let p = clamp(pct, 0, 100)
-  if p == 0: return Color()
+proc scale_kept(c: Color, num, den: int): Color =
+  ## Each channel times num/den, rounded to the nearest (not down: a faint
+  ## colour's lesser channels, half a step or more, stay in it, so it keeps its
+  ## hue), and the colour's main channels (a quarter of the strongest or more)
+  ## at least 1, so a faint colour stays lit. The one rounding rule for both an
+  ## unlit level and the pedal's brightness: lit and unlit stay alike at any.
+  if num <= 0: return Color()
   let top = max(int(c.r), max(int(c.g), int(c.b)))
   proc one(v: uint8): uint8 =
-    let x = int(v) * p div 100
+    let x = (int(v) * num + den div 2) div den
     if v == 0 or int(v) * 4 < top: uint8(x) else: uint8(max(1, x))
   Color(r: one(c.r), g: one(c.g), b: one(c.b))
+
+proc scale_floored*(c: Color, pct: int): Color =
+  ## Scale by 0..100 (`scale_kept`: rounded, the main channels kept lit; 0% is dark).
+  scale_kept(c, clamp(pct, 0, 100), 100)
 
 proc shade*(color: int, level = FULL_LEVEL): Shade = Shade(color: color, level: clamp(level, 0, 100))
 
@@ -150,15 +155,11 @@ proc gamma8*(percent: int): int =
 
 proc scale_brightness*(self: Color, percent: int): Color =
   ## Scale a color by a 0..100 brightness through the 2.8 gamma curve (SPEC §6/§7,
-  ## MAX parity). Integer math, MCU-friendly. ROUNDS (+127) rather than truncating
-  ## so the user's faint dim tell-tales (~4/255) survive well down the range
-  ## instead of collapsing to 0 — matches CircuitPython's NeoPixel scaling on MAX.
-  ## Above 0% a lit channel stays at least 1, so a faint colour (a switch
-  ## unlit at 1%) keeps its colour at any brightness.
-  let g = gamma8(percent)
-  proc one(v: uint8): uint8 =
-    if v == 0 or g == 0: 0'u8 else: uint8(max(1, (int(v) * g + 127) div 255))
-  Color(r: one(self.r), g: one(self.g), b: one(self.b))
+  ## MAX parity). Integer math, MCU-friendly. Rounded as an unlit level is
+  ## (`scale_kept`): a faint colour (a switch unlit at 1%) stays lit, in its hue
+  ## (its main channels kept, not every channel: a lesser one held at 1 would
+  ## tint it), at any brightness.
+  scale_kept(self, gamma8(percent), 255)
 
 const LED_GAMMA = block:
   ## Per-channel gamma (~2.3, a 7:3 blend of v^2 and v^3) applied to the WS2812

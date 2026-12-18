@@ -682,6 +682,20 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     check ui.screen == SC_COLOR_DETAIL
 
 suite "config persistence (SPEC §3)":
+  test "a config's fingerprint changes as `==` says it does (what's saved, what core1 sent)":
+    var a = factory_rig()
+    a.advanced_src = "{\"icapn\": 1}"
+    var b = a                                       # a copy: the same source, shared
+    var c = factory_rig()
+    c.advanced_src = "{\"icapn\": 1}"            # the same text, another copy of it
+    check a.fingerprint == b.fingerprint and a.fingerprint == c.fingerprint
+    b.switches[2].color = 9
+    check a.fingerprint != b.fingerprint
+    c.advanced_src = "{\"icapn\": 2}"
+    check a.fingerprint != c.fingerprint
+    var w = a
+    w.withhold()                                    # core1's stand-in isn't the text
+    check w.fingerprint != a.fingerprint and (w == a) == (w.fingerprint == a.fingerprint)
   test "blob round-trips system + controls + palette":
     var c = clovis_comet()
     c.system.brightness = 35

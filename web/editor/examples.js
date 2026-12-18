@@ -1644,7 +1644,7 @@ window.ICAPN_EXAMPLES = {
    "switches": true,
    "status": "always",
    "log_midi": "both",
-   "unlit": 4
+   "unlit": 2
   }
  },
  "demo-pedal": {

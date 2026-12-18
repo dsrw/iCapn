@@ -5,7 +5,7 @@
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
 import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data]
-import std/[strutils, algorithm]
+import std/[strutils, algorithm, hashes]
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
 import ./ui/model
@@ -95,7 +95,7 @@ type IoApp* = object
   batt_late_at: uint32
   batt_v_early: int
   sense_at: uint32         ## next battery % + USB-power refresh
-  saved_cfg: Config        ## what's in flash
+  saved_fp: Hash           ## what's in flash (`fingerprint`: no second copy)
   cfg_save_at: uint32      ## save deadline (0 = nothing pending)
   probe_sent: bool         ## hardware-probe report written this visit
   radio_on: bool           ## the radio settings last applied
@@ -429,7 +429,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     # Replace the old config before saving the new one: that frees the old one
     # (its advanced source can be 16 KB) before the save's copy is made.
     self.engine.reconfigure(cfg)
-    self.saved_cfg = cfg
+    self.saved_fp = cfg.fingerprint
     self.hal.flash_save(config_blob(cfg))
     send_uploaded_config(cfg)
     self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
@@ -517,7 +517,7 @@ proc rig_taken(self: var IoApp, cfg: var Config) =
   cfg.fit_pages()
   self.rig_fp = rig_fingerprint(cfg)
   self.engine.reconfigure(cfg)
-  self.saved_cfg = cfg
+  self.saved_fp = cfg.fingerprint
   self.hal.flash_save(config_blob(cfg))
   send_uploaded_config(cfg)
   self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
@@ -984,7 +984,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.prev_switches = new_seq[bool](board.switch_count)
   self.ui = UiState(screen: SC_MAIN, led_one: -1)
   self.bl_last = -1          # force the first frame to apply the backlight
-  self.saved_cfg = from_flash   # mirrors flash: no save until something changes it
+  self.saved_fp = from_flash.fingerprint   # mirrors flash: no save until something changes it
   if cfg != from_flash: self.cfg_save_at = self.hal.ticks_ms + 1   # (a switch held: kept)
   # The backlight stays off (the HAL inits it off) until core1 has drawn its
   # first frame, so boot never shows panel RAM garbage.
@@ -1306,7 +1306,7 @@ proc tick*(self: var IoApp): bool =
     let sys = self.engine.config.system
     if sys.radio_on != self.radio_on or sys.radio_id != self.radio_id:
       self.radio_at = now + RADIO_APPLY_MS
-    if self.engine.config != self.saved_cfg:
+    if self.engine.config.fingerprint != self.saved_fp:
       self.cfg_save_at = now + CONFIG_SAVE_MS   # (re)start the save debounce
     else:
       self.cfg_save_at = 0                      # back to what's in flash
@@ -1549,9 +1549,9 @@ proc tick*(self: var IoApp): bool =
     self.radio_at = 0
     self.apply_radio()
   if self.cfg_save_at != 0 and now >= self.cfg_save_at or
-     self.restart_at != 0 and now >= self.restart_at and self.engine.config != self.saved_cfg:
+     self.restart_at != 0 and now >= self.restart_at and self.engine.config.fingerprint != self.saved_fp:
     self.hal.flash_save(config_blob(self.engine.config))
-    self.saved_cfg = self.engine.config
+    self.saved_fp = self.engine.config.fingerprint
     self.cfg_save_at = 0
   if self.restart_at != 0 and now >= self.restart_at:
     self.restart_at = 0
