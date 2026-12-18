@@ -1,0 +1,369 @@
+{
+  "icapn_gear": 1,
+  "id": "pocket_master",
+  "title": "Sonicake Pocket Master",
+  "maker": "Sonicake",
+  "model": "Pocket Master",
+  "kind": "modeller",
+  "covers": "firmware 1.3.0 and later (USB MIDI from 1.3.3, per the community)",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Sonicake Pocket Master manual, firmware V1.3.0, MIDI list (a third-party mirror)",
+      "url": "https://manuals.plus/",
+      "kind": "mirror",
+      "confidence": "medium"
+    },
+    {
+      "id": "community",
+      "ref": "community CC map (CC1 preset, CC43-51 blocks, CC26 tap, CC80-85 scenes), research/target-device-midi.md",
+      "url": "",
+      "kind": "community",
+      "confidence": "low"
+    }
+  ],
+  "source": "manual",
+  "notes": "A preset is chosen by CC 1, not program change: 1-50 user P01-P50, 51-100 factory F01-F50 (P01-P10 listed). Modules, tuner, looper and drums switch on with 64-127, off with 0-63. Volumes 0-100. The manual gives no MIDI channel (1 here) and says nothing of sending MIDI back. The owner's unit works with it (2026-12).",
+  "gear": {
+    "name": "Pocket Master",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": {
+          "cc": 1
+        },
+        "options": [
+          {
+            "id": "p01",
+            "name": "P01",
+            "value": 1
+          },
+          {
+            "id": "p02",
+            "name": "P02",
+            "value": 2
+          },
+          {
+            "id": "p03",
+            "name": "P03",
+            "value": 3
+          },
+          {
+            "id": "p04",
+            "name": "P04",
+            "value": 4
+          },
+          {
+            "id": "p05",
+            "name": "P05",
+            "value": 5
+          },
+          {
+            "id": "p06",
+            "name": "P06",
+            "value": 6
+          },
+          {
+            "id": "p07",
+            "name": "P07",
+            "value": 7
+          },
+          {
+            "id": "p08",
+            "name": "P08",
+            "value": 8
+          },
+          {
+            "id": "p09",
+            "name": "P09",
+            "value": 9
+          },
+          {
+            "id": "p10",
+            "name": "P10",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "id": "placement",
+        "name": "Looper placement",
+        "send": {
+          "cc": 67
+        },
+        "options": [
+          {
+            "id": "post",
+            "name": "Post",
+            "value": 0
+          },
+          {
+            "id": "pre",
+            "name": "Pre",
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "rhythm",
+        "name": "Drum rhythm",
+        "send": {
+          "cc": 94
+        },
+        "options": [
+          {
+            "id": "r1",
+            "name": "Rhythm 1",
+            "value": 0
+          },
+          {
+            "id": "r2",
+            "name": "Rhythm 2",
+            "value": 1
+          },
+          {
+            "id": "r3",
+            "name": "Rhythm 3",
+            "value": 2
+          },
+          {
+            "id": "r4",
+            "name": "Rhythm 4",
+            "value": 3
+          },
+          {
+            "id": "r5",
+            "name": "Rhythm 5",
+            "value": 4
+          },
+          {
+            "id": "r6",
+            "name": "Rhythm 6",
+            "value": 5
+          },
+          {
+            "id": "r7",
+            "name": "Rhythm 7",
+            "value": 6
+          },
+          {
+            "id": "r8",
+            "name": "Rhythm 8",
+            "value": 7
+          },
+          {
+            "id": "r9",
+            "name": "Rhythm 9",
+            "value": 8
+          },
+          {
+            "id": "r10",
+            "name": "Rhythm 10",
+            "value": 9
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "nr",
+        "name": "NR",
+        "cc": 43,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx1",
+        "name": "FX1",
+        "cc": 44,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drv",
+        "name": "Drive",
+        "cc": 45,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "amp",
+        "name": "Amp",
+        "cc": 46,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "ir",
+        "name": "IR",
+        "cc": 47,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "eq",
+        "name": "EQ",
+        "cc": 48,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx2",
+        "name": "FX2",
+        "cc": 49,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "dly",
+        "name": "Delay",
+        "cc": 50,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "rvb",
+        "name": "Reverb",
+        "cc": 51,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner",
+        "cc": 58,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "looper",
+        "name": "Looper",
+        "cc": 59,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "loop_play",
+        "name": "Looper play",
+        "cc": 62,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drums",
+        "name": "Drum menu",
+        "cc": 92,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "drum_play",
+        "name": "Drum play",
+        "cc": 93,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "master",
+        "name": "Master volume",
+        "cc": 6,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "volume",
+        "name": "Preset volume",
+        "cc": 7,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "rec_volume",
+        "name": "Looper record volume",
+        "cc": 65,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "play_volume",
+        "name": "Looper playback volume",
+        "cc": 66,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "id": "drum_volume",
+        "name": "Drum volume",
+        "cc": 95,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "actions": [
+      {
+        "id": "prev_bank",
+        "name": "Previous bank",
+        "send": [
+          {
+            "cc": 22,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_bank",
+        "name": "Next bank",
+        "send": [
+          {
+            "cc": 23,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_preset",
+        "name": "Previous preset",
+        "send": [
+          {
+            "cc": 24,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Next preset",
+        "send": [
+          {
+            "cc": 25,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "name": "Looper record",
+        "send": [
+          {
+            "cc": 60,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "delete_loop",
+        "name": "Delete loop",
+        "send": [
+          {
+            "cc": 64,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

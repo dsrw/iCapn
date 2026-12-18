@@ -153,8 +153,10 @@ priority list, one record: `devices/hotone-ampero.json`), against the v0.2 DSL's
 bindings. The editor's own table is `web/editor/app/known_gear.nim` (Helix, TH-U,
 Pocket Master, Akai pads), in today's gear. To restart:
 
-1. The record's shape as today's gear (toggles, lists, knobs, actions, with each
-   fact's source kept), so a library entry is what "Known gear" adds.
-2. The Ampero's record converted; "Known gear" reading the library, not a table in code.
-3. The crawl, from `SOURCING.md`'s list, with the owner's logged-in Chrome for what
-   needs a login (its §6 table).
+1. Done (2026-12-18): the record is today's gear with its sources (`db/SCHEMA.md`),
+   `db/gear/` holds the four Known gear devices, and Known gear reads the library
+   (`tools/gear_library.nim` writes the editor's copy).
+2. The Ampero's v0.1 record converted.
+3. The crawl, from `SOURCING.md`'s order (everything with any spec, every fact with
+   its source and confidence), with the owner's logged-in Chrome for what needs a
+   login (its §6 table).

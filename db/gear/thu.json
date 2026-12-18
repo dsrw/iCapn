@@ -1,0 +1,331 @@
+{
+  "icapn_gear": 1,
+  "id": "thu",
+  "title": "Overloud TH-U",
+  "maker": "Overloud",
+  "model": "TH-U (desktop, iOS, AUv3)",
+  "kind": "plugin",
+  "covers": "its default MIDI mappings",
+  "sources": [
+    {
+      "id": "defaults",
+      "ref": "TH-U's default MIDI map (its MIDI Learn page as installed)",
+      "url": "",
+      "kind": "official",
+      "confidence": "medium"
+    },
+    {
+      "id": "slate",
+      "ref": "Slate Digital support: using MIDI CC to control TH-U Slate Edition parameters",
+      "url": "https://support.slatedigital.com/hc/en-us/articles/360035899354-How-to-use-MIDI-CC-to-control-TH-U-Slate-Edition-parameters",
+      "kind": "official",
+      "confidence": "medium"
+    }
+  ],
+  "source": "defaults",
+  "notes": "Presets by program change (the first is 1, sent as 0; no bank select, so the first bank's). Nothing to set up in TH-U. It sends nothing back. The default map's source wasn't recorded when it was first written: confirm against TH-U's manual.",
+  "gear": {
+    "name": "TH-U",
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "p1",
+            "name": "Preset 1",
+            "value": 0
+          },
+          {
+            "id": "p2",
+            "name": "Preset 2",
+            "value": 1
+          },
+          {
+            "id": "p3",
+            "name": "Preset 3",
+            "value": 2
+          },
+          {
+            "id": "p4",
+            "name": "Preset 4",
+            "value": 3
+          },
+          {
+            "id": "p5",
+            "name": "Preset 5",
+            "value": 4
+          },
+          {
+            "id": "p6",
+            "name": "Preset 6",
+            "value": 5
+          },
+          {
+            "id": "p7",
+            "name": "Preset 7",
+            "value": 6
+          },
+          {
+            "id": "p8",
+            "name": "Preset 8",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "scene",
+        "name": "Scene",
+        "options": [
+          {
+            "id": "a",
+            "name": "A",
+            "send": [
+              {
+                "cc": 20,
+                "value": 127
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "name": "B",
+            "send": [
+              {
+                "cc": 21,
+                "value": 127
+              }
+            ]
+          },
+          {
+            "id": "c",
+            "name": "C",
+            "send": [
+              {
+                "cc": 22,
+                "value": 127
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "name": "D",
+            "send": [
+              {
+                "cc": 23,
+                "value": 127
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "amp",
+        "name": "Amp",
+        "cc": 33
+      },
+      {
+        "id": "distortion",
+        "name": "Distortion",
+        "cc": 34
+      },
+      {
+        "id": "overdrive",
+        "name": "Overdrive",
+        "cc": 35
+      },
+      {
+        "id": "chorus",
+        "name": "Chorus",
+        "cc": 36
+      },
+      {
+        "id": "delay",
+        "name": "Delay",
+        "cc": 37
+      },
+      {
+        "id": "wah",
+        "name": "Wah",
+        "cc": 38
+      },
+      {
+        "id": "reverb",
+        "name": "Reverb",
+        "cc": 39
+      },
+      {
+        "id": "flanger",
+        "name": "Flanger",
+        "cc": 40
+      }
+    ],
+    "knobs": [
+      {
+        "id": "volume",
+        "name": "Volume pedal",
+        "cc": 11
+      },
+      {
+        "id": "output",
+        "name": "Output level",
+        "cc": 7
+      }
+    ],
+    "actions": [
+      {
+        "id": "prev_preset",
+        "name": "Previous preset",
+        "send": [
+          {
+            "cc": 16,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_preset",
+        "name": "Next preset",
+        "send": [
+          {
+            "cc": 17,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "prev_bank",
+        "name": "Previous bank",
+        "send": [
+          {
+            "cc": 18,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "next_bank",
+        "name": "Next bank",
+        "send": [
+          {
+            "cc": 19,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "looper",
+        "name": "Open looper",
+        "send": [
+          {
+            "cc": 48,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "t1_start",
+        "name": "Track 1 start",
+        "send": [
+          {
+            "cc": 49,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "t2_start",
+        "name": "Track 2 start",
+        "send": [
+          {
+            "cc": 50,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "t1_stop",
+        "name": "Track 1 stop",
+        "send": [
+          {
+            "cc": 51,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "t2_stop",
+        "name": "Track 2 stop",
+        "send": [
+          {
+            "cc": 52,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "start_stop",
+        "name": "Start/Stop",
+        "send": [
+          {
+            "cc": 53,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "t1_undo",
+        "name": "Track 1 undo",
+        "send": [
+          {
+            "cc": 54,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "t2_undo",
+        "name": "Track 2 undo",
+        "send": [
+          {
+            "cc": 55,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "t1_clear",
+        "name": "Track 1 clear",
+        "send": [
+          {
+            "cc": 56,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "t2_clear",
+        "name": "Track 2 clear",
+        "send": [
+          {
+            "cc": 57,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "clear_all",
+        "name": "Clear all",
+        "send": [
+          {
+            "cc": 58,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}

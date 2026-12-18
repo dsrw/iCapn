@@ -1,0 +1,106 @@
+{
+  "icapn_gear": 1,
+  "id": "akai_pads",
+  "title": "Akai pads (MPK / APC colours)",
+  "maker": "Akai",
+  "model": "APC mini mk2 / MPK pads",
+  "kind": "controller",
+  "covers": "the APC mini mk2 communication protocol v1.0",
+  "sources": [
+    {
+      "id": "protocol",
+      "ref": "Akai APC mini mk2 Communication Protocol v1.0",
+      "url": "https://cdn.inmusicbrands.com/akai/attachments/APC%20mini%20mk2%20-%20Communication%20Protocol%20-%20v1.0.pdf",
+      "kind": "official",
+      "confidence": "high"
+    }
+  ],
+  "source": "protocol",
+  "notes": "Not gear the pedal drives but pads it plays: 16 (A1-A8, B1-B8) on notes 36-51, coloured by the computer (Loopy Pro set to an Akai APC device type, a DAW). PADS.md.",
+  "gear": {
+    "name": "Akai pads",
+    "channel": 10,
+    "pads": [
+      {
+        "id": "a1",
+        "name": "A1",
+        "note": 36
+      },
+      {
+        "id": "a2",
+        "name": "A2",
+        "note": 37
+      },
+      {
+        "id": "a3",
+        "name": "A3",
+        "note": 38
+      },
+      {
+        "id": "a4",
+        "name": "A4",
+        "note": 39
+      },
+      {
+        "id": "a5",
+        "name": "A5",
+        "note": 40
+      },
+      {
+        "id": "a6",
+        "name": "A6",
+        "note": 41
+      },
+      {
+        "id": "a7",
+        "name": "A7",
+        "note": 42
+      },
+      {
+        "id": "a8",
+        "name": "A8",
+        "note": 43
+      },
+      {
+        "id": "b1",
+        "name": "B1",
+        "note": 44
+      },
+      {
+        "id": "b2",
+        "name": "B2",
+        "note": 45
+      },
+      {
+        "id": "b3",
+        "name": "B3",
+        "note": 46
+      },
+      {
+        "id": "b4",
+        "name": "B4",
+        "note": 47
+      },
+      {
+        "id": "b5",
+        "name": "B5",
+        "note": 48
+      },
+      {
+        "id": "b6",
+        "name": "B6",
+        "note": 49
+      },
+      {
+        "id": "b7",
+        "name": "B7",
+        "note": 50
+      },
+      {
+        "id": "b8",
+        "name": "B8",
+        "note": 51
+      }
+    ]
+  }
+}

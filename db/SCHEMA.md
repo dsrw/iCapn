@@ -1,107 +1,80 @@
-# iCap'n Device DB — record schema (v0.1)
+# The gear library: a device's record
 
-**Status:** v0.1 seed (2026-12-09). First fully-mapped device: `devices/hotone-ampero.json`.
-JSON Schema: [`device-record.schema.json`](device-record.schema.json) (draft 2020-12).
+One file per device in `db/gear/`, named after its id (`helix.json`). The record is
+the device's gear as a rig holds it (dsl/SCHEMA-V1.md: toggles, lists, knobs,
+actions, pads), plus where each fact came from and how sure we are of it. The
+editor's Known gear offers every device; `tools/gear_library.nim` checks them and
+writes the editor's copy (`web/editor/app/gear_library_data.nim`; run it after a
+change: `tests/test_editor_model.nim` fails while it's stale). Picked in the editor,
+the gear goes into the rig without the sources.
 
-## What this is
+(v0.1, 2026-12-09, had a shape of its own against the v0.2 DSL's bindings:
+`devices/hotone-ampero.json` is the one record made in it, to convert.)
 
-The device DB is the **product bottleneck** (per `research/ondevice-model.md §5`): a small on-device
-authoring model is good at *structure + semantics* but must look up *facts* — which CC toggles the
-reverb, which PC recalls the JCM patch, what "tube screamer" means on *this* box. The model calls a
-`lookupEffect()` tool against this DB; the DB answers with records shaped so they drop straight into a
-DSL program.
+## The record
 
-A **device record** = everything needed to drive one device over MIDI: its identity, its transport
-(channel + how bypass/preset/params work), its controllable effects with MIDI bindings, a
-canonical-effect taxonomy map, curated "sounds-like" substitutions, and **per-fact provenance**.
-
-## The contract with `dsl/schema.json`
-
-The record's `effects[].binding` objects **mirror `dsl/schema.json#/$defs/binding` exactly**
-(`bypass` / `select` / `position` / `state` / `on_value` / `off_value` / `params[]`). A resolved
-lookup therefore composes directly into a DSL program's top-level `bindings` map:
-
-```
-DB record  effects[id=fx1].binding   ──►   DSL  bindings["tube_screamer"]
-  { bypass:{cc:48}, on_value:127, params:[{id,midi,...}] }
-```
-
-`params[].midi` and all message nodes use the same tagged `midi` union as the DSL (`cc` / `pc` /
-`note`). The DB adds two fields the DSL binding doesn't need but the crawl does: `midi.cc_lsb` (the
-LSB CC of a 14-bit param pair) and, on effects, a `models[]` catalog documenting what each slot can
-load. When resolving to the DSL, drop `cc_lsb` (send 7-bit MSB) or expand to a 2-CC macro.
-
-## Record shape (top level)
-
-| key | required | meaning |
-|---|---|---|
-| `icapn_device_db` | ✓ | `"0.1"` |
-| `identity` | ✓ | make / model / product_code / kind / firmware / **map_type** / **map_status** |
-| `transport` | ✓ | default_channel, bypass_convention, preset, **param_control**, tap_tempo, expression, inbound_feedback, other_cc[] |
-| `effects` | ✓ | the controllable blocks/slots; each has an `id` (the effectId), `category`, a `binding`, and an optional `models[]` catalog |
-| `presets` | | patch/preset list (program/bank/name) |
-| `taxonomy_map` | | canonical effect name → `{effect, model, based_on, match}` |
-| `substitutions` | | **subjective** "sounds-like" swaps; every entry `subjective:true` + a `confidence` |
-| `provenance` | ✓ | `sources[]` (id/url/type/trust) + `blocked[]` (login/paywall/unreadable) |
-| `demo_note` | | how the north-star demo maps to this device + what was tweaked |
-
-### `identity.map_type` / `map_status` — the owner's hard filter
-
-The owner does **not** want to tell the model which patch to use or which CC maps to which effect.
-So records are ranked by how fixed their map is:
-
-- `map_type`: **`static-published`** (fixed factory CC/PC map in official docs — *preferred*) ·
-  `static-community` (fixed map, but only community-sourced) · `midi-learn` (user must assign CCs —
-  *disfavored*) · `mixed`.
-- `map_status`: `verified-doc` · `verified-hardware` · `unverified` · `blocked`.
-
-A device is demo-eligible only if its **bypass + preset** facts are `static-published`/`static-community`
-and `verified`. Param control may be weaker (see below) as long as it's documented.
-
-### `transport.bypass_convention`
-
-Captures the value semantics once: `range-64` (0–63 off / 64–127 on, the Ampero/Helix convention),
-`toggle-0-127`, `range-custom`, or `each-value-toggles`. Canonical `on_value`/`off_value` feed the
-DSL binding.
-
-### `transport.param_control` — be honest here
-
-This is where cheap static-map devices differ most. `method` ∈ `fixed-cc` · `assignable-cc` ·
-`quick-knobs` · `nrpn` · `sysex` · `midi-learn` · `none`, plus `max_live_targets` (how many params can
-be addressed at once) and a `note` that **states plainly any limit bearing on the per-effect
-param-edit demo**. Example: the Ampero exposes only 3 Quick Access Knobs (14-bit) + 1 expression, so
-param-edit is "one headline param per effect," not three. Record the truth; the demo bends to it.
-
-### `effects[]` and `models[]`
-
-`effects[]` are the device's **fixed controllable blocks** (slots, for a modeler). Each `binding` is
-the MIDI fact (which CC/PC, what on/off). `models[]` is a catalog of what can be *loaded* into a
-slot, each with its documented params (`paramDoc`: name/range/desc). Model params are objective
-(from the manual) but are only MIDI-addressable to the extent `param_control` allows.
-
-### `taxonomy_map` vs `substitutions` (fact vs opinion)
-
-- `taxonomy_map` holds **objective** matches: an explicit branded model (`"tube screamer" → Green
-  Drive, based_on TS-808, match:"exact"`) or a clearly-correct category mapping (`match:"close"`).
-- `substitutions` holds **subjective** "sounds-like" swaps for effects the device has no model of
-  (`"fender champ" → Tweed Lux`). Every entry MUST be `subjective:true` with a `confidence`, and the
-  UX MUST present it as a *suggested* substitute, never as fact. Keep opinion out of `taxonomy_map`.
-
-### Provenance (required, per fact)
-
-Every CC/PC/channel/model fact carries a `provenance: ["<sourceId>", ...]` referencing
-`provenance.sources[]`. Sources carry `type` (manufacturer-manual / -midi-chart / -site / github /
-forum / retailer / prior-research / hardware-capture) and `trust` (authoritative / corroborating /
-weak). **MIDI CC/PC maps are facts, not copyrightable** — we store the numbers and cite the source;
-we do **not** paste large verbatim manual prose. Anything paywalled/login-walled/unreadable goes in
-`provenance.blocked[]` with what it would have confirmed, for the owner to log in and fetch later.
-
-## Validation
-
-```
-npx -y ajv-cli@5 validate -c ajv-formats \
-  -s db/device-record.schema.json -d "db/devices/*.json" --spec=draft2020
+```json
+{
+  "icapn_gear": 1,
+  "id": "helix",
+  "title": "Line 6 Helix",
+  "maker": "Line 6",
+  "model": "Helix (Floor, LT, Rack)",
+  "kind": "modeller",
+  "covers": "firmware 3.80",
+  "sources": [
+    {"id": "manual", "ref": "Helix 3.80 owner's manual, \"MIDI\"", "url": "https://…",
+     "kind": "official", "confidence": "high"},
+    {"id": "forum1", "ref": "a Line 6 forum post listing the looper CCs", "url": "https://…",
+     "kind": "forum", "confidence": "low", "note": "one user, not confirmed"}
+  ],
+  "source": "manual",
+  "notes": "What a user should know: what's left out, what it sends back, how to set it up.",
+  "gear": {
+    "name": "Helix", "channel": 1,
+    "lists": [{"id": "snapshot", "name": "Snapshot", "send": {"cc": 69},
+               "options": [{"id": "s1", "name": "Snapshot 1", "value": 0}, …]}],
+    "toggles": [{"id": "looper", "name": "Looper", "cc": 67, "source": "forum1"}],
+    …
+  }
+}
 ```
 
-(`additionalProperties:false` throughout; underscore-prefixed `_comment` keys are allowed anywhere
-at the top level for human notes.)
+| key | |
+|---|---|
+| `icapn_gear` | `1` |
+| `id` | stable (rigs, tests and the editor name the device by it): `a-z`, `0-9`, `_` |
+| `title` | what Known gear's menu shows: maker and model |
+| `maker`, `model` | as the maker writes them; `model` may list the variants it covers |
+| `kind` | `modeller`, `plugin`, `pedal`, `looper`, `amp`, `synth`, `app`, `controller`, `other` |
+| `covers` | the firmware or version the map is for, and anything it assumes (a mode, a setting) |
+| `sources` | every source used, each with `id`, `ref` (what it is), `url` (where; "" when there's none, e.g. a capture), `kind`, `confidence`, and an optional `note` |
+| `source` | the source of every fact that doesn't name its own |
+| `notes` | for the person picking it: what's left out (a list trimmed to fit the pedal), what the device sends back, what to set up on it |
+| `gear` | the gear: dsl/SCHEMA-V1.md, its `name` what the rig calls it, its `channel` the device's default (left out: the rig's) |
+
+**A fact's source:** any part, and any list option, may say `"source": "<id>"` (its
+own, not the record's `source`) and `"confidence"` (overriding its source's, e.g. a
+CC an official chart gives but the forum says is wrong on this firmware).
+
+**Source kinds:**
+
+| kind | |
+|---|---|
+| `official` | the maker's manual, MIDI chart or support page |
+| `mirror` | a copy of the maker's document elsewhere (manualslib, manuals.plus, a retailer) |
+| `community` | a map people keep and confirm: a wiki, a maintained GitHub project, a pinned forum post |
+| `forum` | a single post, a video, a comment |
+| `capture` | what the device was seen to send or do (the pedal's MIDI log, a MIDI monitor) |
+| `inferred` | worked out, not read: a pattern, a sibling model, the default of a MIDI-learn scheme we chose |
+
+**Confidence:** `high` (official, or confirmed on the device), `medium` (a mirror, a
+community map others confirm, an official source for another firmware), `low` (one
+post, an inference, unconfirmed).
+
+## What fits
+
+The pedal holds a rig's settings in 16 KB: a long list (128 presets) is trimmed to
+what's useful (the first bank, say) and `notes` says so. Names are the maker's,
+short. The gear has to upload (the test adds each device to a rig and uploads it, at
+most 6 KB).

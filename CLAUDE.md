@@ -82,6 +82,10 @@ Two layers (see memory `icaptain-binding-layers`):
   `dsl/examples` documents named in `tools/demo_rigs.nim`, which writes `src/icaptain/demo_rigs_data.nim`
   (`nim c -r --hints:off tools/demo_rigs.nim` after a demo or the config's or program's format changes;
   `tests/test_editor_model.nim` fails when one's stale). The factory rig (`factory.factory_rig`) is plain.
+  The gear library (Known gear in the editor): `db/gear/*.json`, one device each with every fact's
+  source and confidence (`db/SCHEMA.md`, the mapping brief `db/SOURCING.md`); `nim c -r --hints:off
+  tools/gear_library.nim` checks them and writes `web/editor/app/gear_library_data.nim`
+  (`tests/test_editor_model.nim` fails when it's stale).
   Saved rigs (Setup > Rig > Save rig / Load rig, `rig_store.nim`, SYSEX.md "Saved rigs": 18
   slots in flash, `dfu/layout.nim`; RAM on the host engine; none on the ESP32-S3):
   `tests/test_rig_store.nim` (in `test_all`: power cuts at every flash operation, full,

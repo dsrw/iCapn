@@ -14,6 +14,7 @@ from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
 from ../tools/demo_rigs import DEMOS, demo_doc
+from ../tools/gear_library import OUT_FILE, library_source, records, check_record
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
 from ../src/icaptain/rules/player import Player, init, switch_edge, tick, knob_editing
 from ../src/icaptain/rules/program import H_HOLD_MS, hdr
@@ -37,6 +38,22 @@ template uploads(d: JsonNode) =
   if up.error != "": echo "  ", up.error
 
 proc sw(i: int): Slot = Slot(kind: "switch", index: i)
+
+suite "the gear library (db/gear)":
+  test "the editor's copy is the library's (else: nim c -r tools/gear_library.nim)":
+    check read_file(OUT_FILE) == library_source()
+  test "every record checks: sources with a kind and a confidence, every part's source one of them":
+    for rec in records(): check check_record(rec, rec["id"].get_str).len == 0
+    var bad = parse_json(KNOWN_GEAR[0].record)
+    bad["gear"]["pads"][0]["source"] = %"nowhere"
+    bad["sources"][0]["confidence"] = %"certain"
+    let errs = check_record(bad, "x")
+    check errs.len == 2 and errs.any_it("nowhere" in it) and errs.any_it("confidence" in it)
+  test "a device's gear goes in without the library's sources":
+    var d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "helix")
+    check "source" notin $d.gear(id) and "confidence" notin $d.gear(id)
 
 suite "the firmware's demo rigs":
   test "each is what the editor would send now (else: nim c -r tools/demo_rigs.nim)":
@@ -184,8 +201,8 @@ suite "gear":
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
-    check KNOWN_GEAR.map_it(it.id) == @["helix", "thu", "pocket_master", "akai_pads"]
-    check KNOWN_GEAR.map_it(it.name) == @["Helix", "TH-U", "Pocket Master", "Akai pads"]
+    check KNOWN_GEAR.map_it(it.id) == @["akai_pads", "helix", "thu", "pocket_master"]   # by title
+    check KNOWN_GEAR.map_it(it.name) == @["Akai pads", "Helix", "TH-U", "Pocket Master"]
     var d = new_doc()
     let id = d.add_gear()
     d.apply_template(id, "known")

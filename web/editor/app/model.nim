@@ -470,7 +470,7 @@ proc apply_template*(d: JsonNode, id, tpl: string) =
     let dv = known_device(tpl)
     if dv < 0: return
     title = KNOWN_GEAR[dv].name
-    KNOWN_GEAR[dv].fill(g)
+    g.fill_known(dv)
     if KNOWN_GEAR[dv].channel > 0: g["channel"] = %KNOWN_GEAR[dv].channel
   let name = g{"name"}.get_str
   if name == "Gear" or (name.starts_with("Gear ") and name[5 .. ^1].all_it(it in Digits)):
