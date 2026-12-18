@@ -1,0 +1,411 @@
+{
+  "icapn_gear": 1,
+  "id": "mooer_ge300",
+  "title": "Mooer GE300",
+  "maker": "Mooer",
+  "model": "GE300",
+  "kind": "modeller",
+  "covers": "the GE300 owner's manual's CC map (screens at firmware V1.1.0); PC mapping left at its defaults",
+  "sources": [
+    {
+      "id": "manual",
+      "ref": "Mooer GE300 owner's manual, \"MIDI\" (pp. 67-72): CC# Control Change Map, PC# Program Change RX Receive Map, MIDI IN / OUT settings",
+      "url": "https://brain.com.ua/static/prod_files/3/U1012143/5567/user_manual_hitarnyy_protsesor_Mooer_GE300.pdf",
+      "kind": "mirror",
+      "confidence": "medium",
+      "note": "a retailer's copy of Mooer's manual; mooeraudio.com's GE300 downloads page has the software guide but not the manual"
+    }
+  ],
+  "source": "manual",
+  "notes": "Presets by program change with MIDI bank CC 0 (0-1): by default bank 0's PC 0-127 are 1A to 32D, counting A-D (1A-2D listed); the PC mapping can be changed on the GE300 (MIDI > MIDI IN > PC MAPPING), so this assumes it's as shipped. Every CC's range is printed 0-127 without saying how the value is read: blocks are sent 127 on, 0 off, and the rest 127 (the looper, tuner and CTRL controls as presses). Channel: MIDI IN's (1 here; settable). What it sends: a program change by its MIDI OUT PC mapping when a preset is chosen, MIDI clock if Send MIDI Clock is on, and its CTRL switches' messages; nothing about echoing state. The GE300 Lite's manual wasn't found, so it isn't covered.",
+  "gear": {
+    "name": "GE300",
+    "channel": 1,
+    "lists": [
+      {
+        "id": "preset",
+        "name": "Preset",
+        "send": "pc",
+        "options": [
+          {
+            "id": "1a",
+            "name": "1A",
+            "value": 0
+          },
+          {
+            "id": "1b",
+            "name": "1B",
+            "value": 1
+          },
+          {
+            "id": "1c",
+            "name": "1C",
+            "value": 2
+          },
+          {
+            "id": "1d",
+            "name": "1D",
+            "value": 3
+          },
+          {
+            "id": "2a",
+            "name": "2A",
+            "value": 4
+          },
+          {
+            "id": "2b",
+            "name": "2B",
+            "value": 5
+          },
+          {
+            "id": "2c",
+            "name": "2C",
+            "value": 6
+          },
+          {
+            "id": "2d",
+            "name": "2D",
+            "value": 7
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "MIDI bank",
+        "send": {
+          "cc": 0
+        },
+        "options": [
+          {
+            "id": "bank0",
+            "name": "Bank 0",
+            "value": 0
+          },
+          {
+            "id": "bank1",
+            "name": "Bank 1",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "toggles": [
+      {
+        "id": "synth",
+        "name": "SYNTH",
+        "cc": 10,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "comp",
+        "name": "COMP",
+        "cc": 11,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "wah",
+        "name": "WAH",
+        "cc": 12,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fxa",
+        "name": "FX A",
+        "cc": 13,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "odds",
+        "name": "OD/DS",
+        "cc": 14,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "amp",
+        "name": "AMP",
+        "cc": 15,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "cab",
+        "name": "CAB",
+        "cc": 16,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "ns",
+        "name": "NS",
+        "cc": 17,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "tone_cap",
+        "name": "TONE CAP",
+        "cc": 18,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "eq",
+        "name": "EQ",
+        "cc": 19,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fxb",
+        "name": "FX B",
+        "cc": 20,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "fx_loop",
+        "name": "FX LOOP",
+        "cc": 21,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "delay",
+        "name": "DELAY",
+        "cc": 22,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "reverb",
+        "name": "REVERB",
+        "cc": 23,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "vol",
+        "name": "VOL",
+        "cc": 24,
+        "on": 127,
+        "off": 0
+      },
+      {
+        "id": "exp1_on",
+        "name": "EXP1 on",
+        "cc": 58,
+        "on": 127,
+        "off": 0
+      }
+    ],
+    "knobs": [
+      {
+        "id": "exp1",
+        "name": "EXP1",
+        "cc": 60
+      },
+      {
+        "id": "exp2",
+        "name": "EXP2",
+        "cc": 61
+      }
+    ],
+    "actions": [
+      {
+        "id": "looper",
+        "name": "Looper enter/exit",
+        "send": [
+          {
+            "cc": 25,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tuner",
+        "name": "Tuner enter/exit",
+        "send": [
+          {
+            "cc": 26,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "tap",
+        "name": "Tap tempo",
+        "send": [
+          {
+            "cc": 30,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "name": "Looper rec/dub",
+        "send": [
+          {
+            "cc": 50,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "play",
+        "name": "Looper play",
+        "send": [
+          {
+            "cc": 51,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "once",
+        "name": "Looper once",
+        "send": [
+          {
+            "cc": 52,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "stop",
+        "name": "Looper stop",
+        "send": [
+          {
+            "cc": 53,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "clear",
+        "name": "Looper clear",
+        "send": [
+          {
+            "cc": 54,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "undo",
+        "name": "Looper undo/redo",
+        "send": [
+          {
+            "cc": 55,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "reverse",
+        "name": "Looper reverse",
+        "send": [
+          {
+            "cc": 56,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "half_speed",
+        "name": "Looper 1/2 speed",
+        "send": [
+          {
+            "cc": 57,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl1",
+        "name": "CTRL 1",
+        "send": [
+          {
+            "cc": 70,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl2",
+        "name": "CTRL 2",
+        "send": [
+          {
+            "cc": 71,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl3",
+        "name": "CTRL 3",
+        "send": [
+          {
+            "cc": 72,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrl4",
+        "name": "CTRL 4",
+        "send": [
+          {
+            "cc": 73,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrla",
+        "name": "CTRL A",
+        "send": [
+          {
+            "cc": 74,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrlb",
+        "name": "CTRL B",
+        "send": [
+          {
+            "cc": 75,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrlc",
+        "name": "CTRL C",
+        "send": [
+          {
+            "cc": 76,
+            "value": 127
+          }
+        ]
+      },
+      {
+        "id": "ctrld",
+        "name": "CTRL D",
+        "send": [
+          {
+            "cc": 77,
+            "value": 127
+          }
+        ]
+      }
+    ]
+  }
+}
