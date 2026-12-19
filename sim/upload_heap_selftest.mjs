@@ -173,7 +173,7 @@ const SHAPES = {
       d.controls.push({ kind: 'switch', index: i, page: 'x' + p, label: 'S' + i,
         on: { press: [{ op: 'toggle', gear: 'drive', part: 'on' }, { op: 'toggle', gear: 'boost', part: 'on' }],
               hold: [{ op: 'knob', gear: 'delay', part: 'mix', value: i }] },
-        light: { when: { on: 'drive', part: 'on' }, color: 1 + i } });
+        light: { when: { on: 'drive', part: 'on' }, color: 1 + (i - 1) % 8 } });
     }
     return d;
   },
@@ -214,7 +214,7 @@ const SHAPES = {
         if (k) Object.assign(t, { do_on: [{ op: 'send', midi: msgs }], do_off: [{ op: 'send', midi: msgs }] });
         d.gear[g] = { name: label, channel: 1 + p, toggles: [t] };
         d.controls.push({ kind: 'switch', index: i, page: 'p' + p, label,
-          on: { press: [{ op: 'toggle', gear: g, part: 'on' }] }, light: { when: { on: g, part: 'on' }, color: 1 + i } });
+          on: { press: [{ op: 'toggle', gear: g, part: 'on' }] }, light: { when: { on: g, part: 'on' }, color: 1 + (i - 1) % 8 } });
       }
     }
     return d;

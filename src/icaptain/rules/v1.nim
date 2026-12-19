@@ -1036,7 +1036,8 @@ proc stored_groups(l: var Lowering, n: JsonNode, into: var seq[string]) =
         for o in (if li == nil: @[] else: li.options):
           let id = o{"group"}.get_str("")
           if id != "" and id notin into: into.add id
-    for _, v in n.pairs: l.stored_groups(v, into)
+    for k, v in n.pairs:
+      if k != "editor": l.stored_groups(v, into)     # (the editor's notes never run)
   of JArray:
     for v in n: l.stored_groups(v, into)
   else: discard
