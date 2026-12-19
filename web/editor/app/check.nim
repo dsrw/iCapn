@@ -38,9 +38,9 @@ proc too_big*(n, most: int, what: string): string =
 
 proc too_much_memory*(need: int): string =
   ## The program needs more working memory than the pedal gives one, by how much.
-  "The rig needs too much memory on the pedal: its memories, snapshots and timers take " & $need &
+  "The rig needs too much memory on the pedal: its memories and timers take " & $need &
     " bytes, " & $(need - WORKING_MEMORY_MAX) & " over the " & $WORKING_MEMORY_MAX &
-    " the pedal gives them (fewer memories in a snapshot, or fewer slots, would fit)."
+    " the pedal gives them (fewer would fit)."
 
 proc pedal_upload*(doc: JsonNode): Upload =
   try:

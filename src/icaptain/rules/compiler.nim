@@ -342,7 +342,8 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
       let t = unify(c.infer(a), c.infer(b))
       let ta = c.cexpr(a, t, where)
       let tb = c.cexpr(b, t, where)
-      if ta.kind == T_ENUM and tb.kind == T_ENUM and ta.state != tb.state:
+      if ta.kind == T_ENUM and tb.kind == T_ENUM and ta.state != tb.state and
+         c.syms.enum_values[ta.state] != c.syms.enum_values[tb.state]:   # (the same values: one's copy)
         fail(where & ": comparing values of two different enums")
       c.emit_op(op)
       return ty(T_BOOL)

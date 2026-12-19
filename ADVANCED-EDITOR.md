@@ -458,8 +458,12 @@ and its light again; other states' second state's steps become the press's.
 - The pedal's panel lists **Switches with states** (the list, its states,
   "open" to the switch). Anything reads and sets them as it does any list:
   Pick, Next, If, lights, groups.
-- **Apply group** and **Clear group** take "a group" or "the group a list
-  names" (a list, typically a switch's states, whose options name groups).
+- **Apply group**, **Clear group** and **Store in group** take "a group" or
+  "the group a list names" (a list, typically a switch's states, whose options
+  name groups). Store in group makes what the group's parts are when it runs
+  what the group sets, kept on the pedal (a user's scene: hold to store, tap
+  to apply); the group's panel says so, and what it lists is where it starts
+  (SCHEMA-V1 §3). It replaced the snapshots the editor never made (2026-12-18).
   The owner's case: switch 5 is Clear / Orange / Blue, Orange and Blue naming
   groups; switch 10 is Off / On, On applying "the group COLR names", Off
   clearing it.
@@ -571,8 +575,8 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   one with steps the pedal can't run is a problem (the ⚠).
 - **A rig it can't run** (a problem the ⚠ lists, too big for the pedal's
   flash, or a program needing more working memory than the pedal gives one:
-  "The rig needs too much memory on the pedal: its memories, snapshots and
-  timers take N bytes, X over the 8192 the pedal gives them": `check.nim`, the
+  "The rig needs too much memory on the pedal: its memories and timers take
+  N bytes, X over the 8192 the pedal gives them": `check.nim`, the
   same on either engine; a document with a key nothing reads, opened from a
   file: the compiler's message naming where, SCHEMA-V1 §1) isn't sent: the pedal keeps
   running the last one that could ("Runs the last version that could" under

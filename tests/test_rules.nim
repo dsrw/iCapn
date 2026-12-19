@@ -1308,22 +1308,27 @@ suite "documents":
     check "switch 1" in split(more, base_controls()).advanced
 
   test "a program's working memory is known from its header, and more than the pedal gives one is refused":
+    # (a v0.2 tree's snapshot of 8 slots: a v1 document has no snapshots, and its
+    # memories alone fill the program's 16 KB long before the 8 KB of memory)
     proc rig(n: int): JsonNode =
-      var t = new_j_array()
-      for i in 0 ..< n: t.add %*{"id": "m" & $i}
-      %*{"icapn": 1, "gear": {"pedal": {"toggles": t}},
-         "snapshots": [{"id": "big", "gear": ["pedal"], "slots": 8}],
-         "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "store", "snapshot": "big"}]}}]}
-    var b = split(rig(100), base_controls()).program
+      var st = new_j_array()
+      var ids = new_j_array()
+      for i in 0 ..< n:
+        st.add %*{"id": "m" & $i, "type": "bool", "default": false}
+        ids.add %("m" & $i)
+      %*{"icapn_dsl": "0.2", "device": {"name": "t"}, "state": st,
+         "snapshots": [{"id": "big", "states": ids, "slots": 8}],
+         "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "store", "snapshot": "big"}]}}]}
+    var b = compile(rig(100)).bytes
     var p = Program.init(cast[ptr UncheckedArray[uint8]](b[0].addr), b.len)
     check p.verify == ""
     # each memory's value, its 8 slots, the snapshot's stored bits, the lists' own
     check p.working_memory == 4 * p.count(H_STATES) + 4 * 8 * 100 + 1 + 5 * 8
-    b = split(rig(240), base_controls()).program
+    b = compile(rig(240)).bytes
     p = Program.init(cast[ptr UncheckedArray[uint8]](b[0].addr), b.len)
     check p.working_memory > WORKING_MEMORY_MAX and p.verify == "needs too much memory"
     # A header asking for more than anything allocates is refused before anything is.
-    b = split(rig(1), base_controls()).program
+    b = compile(rig(1)).bytes
     for (slot, v) in [(H_TIMERS, 30000), (H_TIMERS, -1), (H_SNAP_VALUES, -5)]:
       var x = b
       x[2 * slot] = uint8(v and 0xFF)
@@ -2281,14 +2286,13 @@ suite "chosen steps: what choosing an option does, stored once":
   proc amp(): JsonNode =
     %*{"icapn": 1, "gear": {"amp": {"channel": 2, "follows": true, "lists": [{"id": "option", "send": "pc", "options": [
          {"id": "clean", "value": 0}, {"id": "crunch", "value": 1}, {"id": "lead", "value": 2, "send": [{"cc": 9, "value": 1}]}]}]}},
-       "groups": {"solo": {"sets": {"amp": {"option": "lead"}}}},
-       "snapshots": [{"id": "snap", "gear": ["amp"]}],
+       "groups": {"solo": {"sets": {"amp": {"option": "lead"}}}, "kept": {"sets": {"amp": {"option": "clean"}}}},
        "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead"}]}},
                     {"kind": "switch", "index": 2, "on": {"press": [{"op": "next", "gear": "amp", "part": "option"}]}},
                     {"kind": "switch", "index": 3, "on": {"press": [{"op": "apply", "group": "solo"}]}},
                     {"kind": "switch", "index": 4, "on": {"press": [{"op": "pick", "gear": "amp", "part": "option", "option": "lead", "send": false}]}},
-                    {"kind": "switch", "index": 5, "on": {"press": [{"op": "store", "snapshot": "snap"}]}},
-                    {"kind": "switch", "index": 6, "on": {"press": [{"op": "recall", "snapshot": "snap"}]}}]}
+                    {"kind": "switch", "index": 5, "on": {"press": [{"op": "store", "group": "kept"}]}},
+                    {"kind": "switch", "index": 6, "on": {"press": [{"op": "apply", "group": "kept"}]}}]}
 
   proc press(rt: var Runtime, i: int): seq[string] =
     rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
@@ -2332,7 +2336,7 @@ suite "chosen steps: what choosing an option does, stored once":
     check rt.press(2) == @["pc ch2 prog0"]                       # next, wrapping
     check rt.option_of(syms) == "clean"
 
-  test "quiet writes run nothing: the gear reporting itself, send false, a snapshot, power-on":
+  test "quiet writes run nothing: the gear reporting itself, send false, a store, power-on":
     var (rt, syms, _) = runtime_of(amp())
     rt.power_on()
     check rt.sent.len == 0 and rt.option_of(syms) == "clean"   # starts on its first, quietly
@@ -2340,9 +2344,9 @@ suite "chosen steps: what choosing an option does, stored once":
     check rt.sent.len == 0 and rt.option_of(syms) == "lead"
     discard rt.press(2)                                          # (clean)
     check rt.press(4).len == 0 and rt.option_of(syms) == "lead"  # "send": false
-    check rt.press(5).len == 0                                   # stored
+    check rt.press(5).len == 0                                   # stored in the group: nothing sent
     discard rt.press(2)
-    check rt.press(6).len == 0 and rt.option_of(syms) == "lead"  # recalled: remembered, not sent
+    check rt.press(6) == @["pc ch2 prog2", "cc ch2 cc9 1"] and rt.option_of(syms) == "lead"  # applied: sent
     # a program replacing this one live keeps the option, quietly
     let kept = rt.keep()
     var (rt2, syms2, _) = runtime_of(amp())
@@ -2638,6 +2642,120 @@ suite "switch states":
     discard lower(d)
     d["gear"] = %*{"pedal": {"toggles": [{"id": "sw2"}]}}
     expect LowerError: discard lower(d)
+
+suite "a group keeps what store puts in it (snapshots, folded into groups)":
+  proc runtime_of(doc: JsonNode): (Runtime, Symbols) =
+    let (bytes, syms) = compile(lower(doc))
+    var buf = bytes
+    var rt = Runtime.init(load(buf))
+    check rt.prog.verify == ""
+    (rt, syms)
+
+  proc press(rt: var Runtime, i: int): seq[string] =
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
+    rt.switch_event(rt.control_at(CK_SWITCH, i), EV_RELEASE)
+    for m in rt.sent: result.add m.midi_str
+    rt.sent.set_len(0)
+
+  proc state(rt: Runtime, syms: Symbols, m: string): string =
+    rt.state_str(syms, syms.states.find(m))
+
+  proc rig(): JsonNode =
+    %*{"icapn": 1,
+       "gear": {"drive": {"channel": 1, "toggles": [{"id": "on", "cc": 20}]},
+                "delay": {"channel": 1, "toggles": [{"id": "on", "cc": 21}], "knobs": [{"id": "mix", "cc": 22}]},
+                "amp": {"channel": 2, "lists": [{"id": "ch", "send": "pc", "options": [
+                  {"id": "clean", "value": 0}, {"id": "lead", "value": 1}]}]},
+                "pedal": {"knobs": [{"id": "n", "min": 0, "max": 9}]}},
+       "groups": {"mine": {"name": "Mine", "sets": {"drive": {"on": false}, "delay": {"on": true, "mix": 40},
+                                                    "amp": {"ch": "clean"}, "pedal": {"n": 3}}}},
+       "controls": [
+         {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]}},
+         {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "delay", "part": "on"}]}},
+         {"kind": "switch", "index": 3, "on": {"press": [{"op": "pick", "gear": "amp", "part": "ch", "option": "lead"},
+                                                        {"op": "knob", "gear": "delay", "part": "mix", "value": 90},
+                                                        {"op": "knob", "gear": "pedal", "part": "n", "value": 7}]}},
+         {"kind": "switch", "index": 4, "on": {"press": [{"op": "store", "group": "mine"}]}},
+         {"kind": "switch", "index": 5, "on": {"press": [{"op": "apply", "group": "mine"}]}},
+         {"kind": "switch", "index": 6, "on": {"press": [{"op": "clear", "group": "mine"}]}},
+         {"kind": "switch", "index": 7, "label": "MINE", "light": {"when": {"group": "mine"}, "color": 2}}]}
+
+  test "applied before anything's stored, it sets what it's written with":
+    var (rt, syms) = runtime_of(rig())
+    rt.power_on(); rt.sent.set_len(0)
+    check rt.press(5) == @["pc ch2 prog0", "cc ch1 cc20 0", "cc ch1 cc21 127", "cc ch1 cc22 40"]
+    check rt.state(syms, "pedal.n") == "3"
+
+  test "store keeps what its parts are now, sending nothing; apply sets that, every kind, sent":
+    var (rt, syms) = runtime_of(rig())
+    rt.power_on(); rt.sent.set_len(0)
+    discard rt.press(1)                                    # drive on
+    discard rt.press(3)                                    # lead, mix 90, n 7 (the delay stays off)
+    check rt.press(4).len == 0                             # stored
+    discard rt.press(1); discard rt.press(2)               # drive off, delay on
+    check rt.press(5) == @["pc ch2 prog1", "cc ch1 cc20 127", "cc ch1 cc21 0", "cc ch1 cc22 90"]
+    check rt.state(syms, "pedal.n") == "7" and rt.state(syms, "amp.ch") == "lead"
+
+  test "the rig matches it as last stored; clear turns off what it turns on as stored":
+    var (rt, syms) = runtime_of(rig())
+    rt.power_on(); rt.sent.set_len(0)
+    let unlit = rt.led(rt.control_at(CK_SWITCH, 7)).color
+    discard rt.press(5)                                    # as written: it matches
+    let lit = rt.led(rt.control_at(CK_SWITCH, 7)).color
+    check lit != unlit
+    discard rt.press(1)                                    # drive on: it doesn't
+    check rt.led(rt.control_at(CK_SWITCH, 7)).color == unlit
+    discard rt.press(4)                                    # stored so: it matches again
+    check rt.led(rt.control_at(CK_SWITCH, 7)).color == lit
+    check rt.press(6) == @["cc ch1 cc20 0", "cc ch1 cc21 0"]   # stored on: the drive and the delay
+    check rt.state(syms, "drive.on") == "false"
+
+  test "kept with the rig's state, and through a program replaced live; written anew, it starts again":
+    var (rt, syms) = runtime_of(rig())
+    rt.power_on()
+    discard rt.press(1); discard rt.press(4)               # stored: drive on
+    let kept = rt.keep()
+    var (rt2, _) = runtime_of(rig())
+    rt2.restore(kept)
+    rt2.sent.set_len(0)
+    check rt2.press(5)[1] == "cc ch1 cc20 127"
+    var d = rig()                                          # the editor changes the group
+    d["groups"]["mine"]["sets"]["drive"]["on"] = %true
+    d["groups"]["mine"]["sets"]["delay"]["on"] = %false
+    var (rt3, _) = runtime_of(d)
+    rt3.restore(kept)
+    rt3.sent.set_len(0)
+    let sent = rt3.press(5)
+    check "cc ch1 cc21 0" in sent and "cc ch1 cc20 127" in sent   # as now written
+    discard syms
+
+  test "the group a list's option names: stored and applied as the list says":
+    var d = rig()
+    d["groups"]["other"] = %*{"sets": {"drive": {"on": true}}}
+    d["gear"]["pedal"]["lists"] = %*[{"id": "which", "options": [{"id": "a", "group": "mine"}, {"id": "b", "group": "other"}]}]
+    d["controls"][3]["on"]["press"] = %*[{"op": "store", "group": {"option": "pedal", "part": "which"}}]
+    d["controls"][4]["on"]["press"] = %*[{"op": "apply", "group": {"option": "pedal", "part": "which"}}]
+    var (rt, _) = runtime_of(d)
+    rt.power_on(); rt.sent.set_len(0)
+    discard rt.press(3)                                    # lead, mix 90
+    discard rt.press(4)                                    # into mine (the list's on a)
+    check rt.press(5)[0] == "pc ch2 prog1"
+
+  test "snapshots, recall and a store with no group are refused, saying what does it now":
+    for (d, says) in [
+        (%*{"icapn": 1, "snapshots": [{"id": "s", "gear": []}]}, "`snapshots`, which are gone"),
+        (%*{"icapn": 1, "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "recall", "snapshot": "s"}]}}]},
+         "`recall` is gone"),
+        (%*{"icapn": 1, "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "store", "snapshot": "s"}]}}]},
+         "snapshots are gone"),
+        (%*{"icapn": 1, "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "store", "group": "nope"}]}}]},
+         "no group 'nope'")]:
+      try:
+        discard lower(d)
+        check false
+      except LowerError as e:
+        check says in e.msg
+        if says notin e.msg: echo e.msg
 
 suite "pads (PADS.md)":
   proc pads_doc(): JsonNode =

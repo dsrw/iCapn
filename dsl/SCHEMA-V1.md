@@ -22,7 +22,7 @@ that set gear. v1 makes the document say what the editor says, so that:
 
 **What stays.** The rules language: event handlers (`press`, `release`,
 `hold`, `doubletap`, `change`, `rotate`, `click`), ordered action lists, `if`,
-timers, snapshots, reactive `label` / `blink`, the
+timers, reactive `label` / `blink`, the
 execution rules (v0.2 §5), and the no-loops guarantee. v1 changes what actions
 and expressions refer to, not how they run.
 
@@ -62,7 +62,6 @@ it now. (Before 2026-12-18 unknown keys were ignored.)
   "on_midi":  [ /* what the pedal does when it hears MIDI (§6a) */ ],
   "timers":   [ /* named timers with their own steps (§6a) */ ],
   "hold_ms":  500,  /* the rig's hold time: a switch's "held" without a time of its own (§5) */
-  "snapshots":[ /* user scenes: store / recall (§7) */ ],
   "edit_knobs": { "hold_ms": 2000 },  /* how long a hold starts editing knobs (§5) */
   "display":  { "switches": true, "status": "always", "log_midi": "both", "unlit": 10 }, /* screen, lights */
   "palette":  [ "FF2B2B", ... ],  /* color n is entry n; none: the default */
@@ -140,7 +139,7 @@ name and needs none.
   have steps of its own, run after the CC: `do_on` when it turns on,
   `do_off` when it turns off (`"do_on": [{"op": "turn", "gear": "thu",
   "part": "muff", "on": false}]`), however it's turned (a step, a group, an
-  option's steps, a snapshot recalled); not when the pedal only remembers it
+  option's steps); not when the pedal only remembers it
   (the gear reporting its own change, power-on: then only its CC and its
   Send MIDI steps go out, with the rest of the rig's state). Messages of its own are
   Send MIDI steps there, on the gear's channel unless they say
@@ -167,8 +166,7 @@ name and needs none.
   step on any control, a rig event, a group) sends it, even when it's already
   the current option, as applying a group sends everything; what only sets
   the pedal's memory of it sends nothing: the gear reporting its own change
-  (`follows`), `start` values, a `pick` with `"send": false`, a snapshot
-  recalled. (At power-on and when the pedal loads a rig, the rig's state is
+  (`follows`), `start` values, a `pick` with `"send": false`. (At power-on and when the pedal loads a rig, the rig's state is
   sent as it stands: each list's current option's messages, once.) A list on gear sends: a list the rig only remembers is
   the Pedal's (§4). An option may instead or also:
   - `send`: its own messages (a looper whose record and play are different
@@ -261,15 +259,26 @@ scene or snapshot.
   scenes and all-off, as v0.2 did.
 - `{"op": "clear", "group": "solo"}` turns off the toggles the group turns on
   and leaves the rest (v0.2's `clear_scene`).
-- Either can take **the group a list names** instead of a fixed one:
+- `{"op": "store", "group": "mine"}` makes what the parts the group lists are
+  now what it sets (sending nothing): a user's scene, saved from the pedal.
+  What `sets` says is where it starts; what's stored is kept with the rig's
+  state on the pedal (across a power cycle, through an upload), until the
+  group's `sets` change in the document, which starts it again from them.
+  `apply` then sends what was stored, every kind (a list's option with its
+  messages and steps, a knob's value; a knob stored before the pedal knew it
+  is left alone), `clear` turns off the toggles it turns on as stored, and
+  `{"group": id}` matches what was stored. Its actions are done as written.
+  (It replaces v0.2's snapshots, 2026-12-18: a `store` with nothing more,
+  `recall` and the document's `snapshots` are refused.)
+- Any of them can take **the group a list names** instead of a fixed one:
   `{"op": "apply", "group": {"option": "pedal", "part": "sw5"}}`. A list's
   options may each name a group (`"group": "orange"`); the step applies (or
-  clears) the one its current option names, and does nothing on an option
-  that names none. Switch 5 picks a color, switch 10 applies the color's
-  group and clears it again (§5, states).
+  clears, or stores into) the one its current option names, and does nothing
+  on an option that names none. Switch 5 picks a color, switch 10 applies the
+  color's group and clears it again (§5, states).
 - `{"group": "solo"}` as an expression is true while the rig matches the group
-  (every listed toggle, option and knob is as the group says; actions don't
-  count). A group's switch is lit from that; no memory of its own.
+  (every listed toggle, option and knob is as the group says, or as stored;
+  actions don't count). A group's switch is lit from that.
 
 ## 4. The Pedal: the pedal itself as gear
 
@@ -582,13 +591,13 @@ v0.2's actions, with the MIDI and scene ones replaced by gear ones.
 | `knob` | `{"op":"knob","gear":g,"part":k,"value":expr}` | set a knob (sends it; the Pedal's number: remembered; its `brightness`: shown, for now, §6a), clamped to its range. The value from anything: a number, `{"knob": g, "part": k}` (`{"knob": "pedal", "part": "battery"}` too), `{"input": "number"}`, `{"scale": [x, lo, hi]}`, `{"add": [{"knob": g, "part": k}, 1]}` to step |
 | `trigger` | `{"op":"trigger","gear":g,"part":a}` | an action's `send`; its `release` when the control is let go (only if this press did it) |
 | `press` | `{"op":"press","gear":g,"part":p}` | a pad: Note On, and Note Off when the control is let go (only if this press did it; outside a control, at once) (PADS.md) |
-| `apply` / `clear` | `{"op":"apply","group":id}` | §3 |
+| `apply` / `clear` / `store` | `{"op":"apply","group":id}` | a group's (§3): sets what it lists, turns off the toggles it turns on, or keeps what its parts are now in it |
 | `light` | `{"op":"light","switch":n,"color":c,"level":l}` | show color `c` at `l`% (100 left out) on switch `n`, above its own light, until cleared (§6a) |
 | `clear_lights` | `{"op":"clear_lights","switch":n}` | switch `n` back to its own light; without `switch`, every switch |
 | `start` / `stop` | `{"op":"start","timer":id}` | start (or restart) one of the document's `timers`, at its `ms` (`"ms"` overrides); `stop` stops it |
 | `if` | `{"op":"if","cond":expr,"then":[...],"else":[...]}` | as v0.2. An `else` holding one `if` and nothing else is an **Else if** (the editor's): `{"op":"if","cond":{"eq":[{"option":"amp","part":"ch"},"clean"]},"then":[...],"else":[{"op":"if","cond":{"eq":[{"option":"amp","part":"ch"},"lead"]},"then":[...],"else":[...]}]}`; the last one's `else` is the chain's Otherwise |
 | `send` | `{"op":"send","midi":[messages],"channel":c}` | **Send MIDI**: messages as gear's (`{"cc": n, "value": v}`, `{"pc": n}`, `{"note": n, "velocity": v}`, `{"note_off": n}`, no `channel` of their own) on channel `c`. In a gear's part's own steps (an option's `do`, a toggle's `do_on` / `do_off`) `channel` may be left out: the gear's; anywhere else it's needed. `"midi"` an object (`{"op":"send","midi":{...,"channel":c}}`) is a raw message, kept for the compiler's own use and internal tests |
-| `after`, `cancel`, `store`, `recall` | as v0.2 | |
+| `after`, `cancel` | as v0.2 | |
 
 `match` (Depending on: a list of steps per option) is gone (2026-12-17): an
 If with an Else if per option does it, and lowering refuses it (the editor
@@ -664,10 +673,6 @@ Gone: `{"group": id, "prop": "active"}` (use `{"option": g}`), `{"switch": n}`
 `{"pedal": ...}`, `{"on_page": id}` and `{"page": true}` (they're the
 Pedal's parts, §4).
 
-Snapshots (`store` / `recall`) list `"gear": [ids]`; recalling gear turns
-each toggle on or off as a `turn` does (its CC and its own messages); options
-and knobs are remembered without sending.
-
 ## 8. Compiling
 
 `rules/v1.nim` lowers a document to a v0.2 tree, which the compiler turns
@@ -685,11 +690,14 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
   enum's `chosen` steps, stored once (only the options something can choose);
   `pick`, `next` / `prev` and a group setting the list are a `choose` (`by`
   ±1 for next / prev), which runs them even when the option is already
-  chosen, and `"send": false`, gear that `follows`, a snapshot recalled and
-  power-on only `set` it; an option's `do` follows its messages there (the
+  chosen, and `"send": false`, gear that `follows` and power-on only `set`
+  it; an option's `do` follows its messages there (the
   Pedal's lists and the page too); the encoder stepping the page, and the
   editor's tab, run the page's;
-- `apply` is the group's settings as actions; `{"group": id}` is the `and` of
+- `apply` is the group's settings as actions; a group a `store` keeps values
+  in has a memory for each part it sets (named for the group, the part and
+  the value it's written with), which `store` sets and `apply`, `clear` and
+  `{"group": id}` read; `{"group": id}` is otherwise the `and` of
   its settings (by a list, a `match` on the list over the groups its options
   name); every group's
   `apply` is also the tree's `applies`, by its id, so the editor's Play can
@@ -718,8 +726,8 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
   colors;
 - every toggle of gear that sends is a binding (its CC as `bypass` if it
   has one, its `do_on` / `do_off` as the binding's `send_on` / `send_off`
-  code), and `turn` / `toggle` is an `effect` of it, so a snapshot
-  recalled sends the same; the Pedal's toggles are plain bools, but for one
+  code), and `turn` / `toggle` is an `effect` of it, so a group applied
+  sends the same; the Pedal's toggles are plain bools, but for one
   with steps, a binding with no messages;
 - gear that `follows` adds `on_midi` handlers (before the document's own)
   that `set` its memories from the incoming value, sending nothing;

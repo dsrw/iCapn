@@ -74,7 +74,7 @@ proc part_key(g, p: string): string = g & "/" & p
 proc count_refs(n: JsonNode, gear: JsonNode, into: var CountTable[string]) =
   ## Every mention of a gear's part: steps ({"gear": g, "part": p}), reads
   ## ({"on": g, "part": p} …), lights, a group's settings, each
-  ## counted as "g/p". A whole gear (a snapshot's) counts for every part.
+  ## counted as "g/p".
   if n == nil: return
   case n.kind
   of JObject:
@@ -90,10 +90,6 @@ proc count_refs(n: JsonNode, gear: JsonNode, into: var CountTable[string]) =
         for g, s in v.pairs:
           if gear{g} == nil: continue
           for pid, _ in s.get_fields: into.inc part_key(g, pid)
-      elif k == "gear" and v.kind == JArray:      # a snapshot's gear: all of it
-        for g in v:
-          if gear{g.get_str} != nil:
-            for pid in gear[g.get_str].part_ids: into.inc part_key(g.get_str, pid)
       elif v.kind in {JObject, JArray}: count_refs(v, gear, into)
   of JArray:
     for v in n: count_refs(v, gear, into)

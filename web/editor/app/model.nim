@@ -32,6 +32,7 @@ const
   STEP_KINDS* = [("on", "Turn on"), ("off", "Turn off"), ("toggle", "Toggle"),
                 ("pick", "Pick an option"), ("next", "Next option"), ("prev", "Previous option"),
                 ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),
+                ("store", "Store in group"),
                 ("trigger", "Trigger"), ("press", "Press a pad"), ("send", "Send MIDI"),
                 ("light", "Set a light"), ("clear_lights", "Clear lights"),
                 ("start", "Start a timer"), ("stop", "Stop a timer"),
@@ -229,6 +230,29 @@ proc tidy_pedal(d: JsonNode) =
   if p.len == 0: d["gear"].delete PEDAL_ID
 
 proc group*(d: JsonNode, id: string): JsonNode = d{"groups"}{id}
+
+proc stored_in*(d: JsonNode, id: string): bool =
+  ## A Store in group step keeps values in group `id` (it, or the group a
+  ## list's option names).
+  proc walk(n: JsonNode): bool =
+    case n.kind
+    of JObject:
+      if n{"op"}.get_str == "store":
+        let g = n{"group"}
+        if g != nil and g.kind == JString and g.get_str == id: return true
+        if g != nil and g.kind == JObject:
+          let li = d{"gear"}{g{"option"}.get_str}
+          for part in li{"lists"}.get_elems:
+            if part{"id"}.get_str == g{"part"}.get_str:
+              for o in part{"options"}.get_elems:
+                if o{"group"}.get_str == id: return true
+      for k, v in n.pairs:
+        if k != "editor" and walk(v): return true
+    of JArray:
+      for v in n:
+        if walk(v): return true
+    else: discard
+  walk(d)
 
 
 proc timer*(d: JsonNode, id: string): JsonNode =
@@ -821,7 +845,7 @@ proc step_kind*(a: JsonNode): string =
   of "toggle": "toggle"
   of "turn":
     if a{"on"} != nil and a["on"].kind == JBool: (if a["on"].get_bool: "on" else: "off") else: ""
-  of "pick", "next", "prev", "apply", "clear", "trigger", "press", "light", "clear_lights", "start", "stop":
+  of "pick", "next", "prev", "apply", "clear", "store", "trigger", "press", "light", "clear_lights", "start", "stop":
     a["op"].get_str
   of "knob": "set"
   of "send": (if a.is_send_midi: "send" else: "")
@@ -840,7 +864,7 @@ proc want*(kind: string): Want =
   of "trigger": W_ACTION
   of "press": W_PAD
   of "set": W_KNOB
-  of "apply", "clear": W_GROUP
+  of "apply", "clear", "store": W_GROUP
   else: W_NONE
 
 proc on_part(op: string, g, p: string): JsonNode =
@@ -867,7 +891,7 @@ proc new_step*(kind: string, prev: JsonNode = nil): JsonNode =
         for k, v in result.pairs:
           if k != "op": x[k] = v
         result = x
-  if prev != nil and kind in ["apply", "clear"] and prev{"group"} != nil: result["group"] = prev["group"]
+  if prev != nil and kind in ["apply", "clear", "store"] and prev{"group"} != nil: result["group"] = prev["group"]
   if prev != nil and kind in ["start", "stop"] and prev{"timer"} != nil: result["timer"] = prev["timer"]
 
 proc own_channel*(d: JsonNode, root: string): int =
@@ -914,7 +938,7 @@ proc set_step_target*(d: JsonNode, a: JsonNode, id: string) =
   ## set; a pick: the list's first option), or a group (added to a cycle's list).
   let kind = a.step_kind
   case kind
-  of "apply", "clear": a["group"] = %id
+  of "apply", "clear", "store": a["group"] = %id
   else:
     let p = d.gear(id).first_use(kind_of(want(kind)), step_use(kind))
     var x = on_part(a{"op"}.get_str, id, p)
@@ -1415,7 +1439,7 @@ proc step_targets*(a: JsonNode): seq[(string, string)] =
     of "group": result.note ("group", x.cond_target)
     of "on", "off", "option", "at_least", "below": result.note ("gear", x.cond_gear)
     else: discard
-  of "apply", "clear":
+  of "apply", "clear", "store":
     let g = a{"group"}
     if g != nil and g.kind == JString: result.note ("group", g.get_str)
     elif g.is_read("option"): result.note ("gear", g["option"].get_str)
@@ -1451,7 +1475,7 @@ proc step_missing*(d: JsonNode, a: JsonNode, own = true): string =
   of "send":
     if a["midi"].len == 0: return "sends nothing"
     if not own and a{"channel"} == nil: return "has no channel picked"
-  of "apply", "clear":
+  of "apply", "clear", "store":
     let g = a{"group"}
     if g != nil and g.kind == JObject:
       let l = d.read_part(g, "option")
@@ -2522,7 +2546,7 @@ proc fix_step(d: JsonNode, a: JsonNode) =
   case want(k)
   of W_NONE: discard
   of W_GROUP:
-    if k in ["apply", "clear"] and a{"group"} != nil:
+    if k in ["apply", "clear", "store"] and a{"group"} != nil:
       if a["group"].kind == JObject: d.fix_read(a["group"], "option")
       elif d.group(a["group"].get_str) == nil: a.drop "group"
   else:

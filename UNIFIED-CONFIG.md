@@ -194,8 +194,9 @@ a control uses.
 
 ### What the pedal remembers
 
-Where each rig was left: its memories (by id), knob values (by channel and CC),
-snapshots' slots, page, and its standard switches', encoder's and expression
+Where each rig was left: its memories (by id; what a Store in group step kept
+in a group is memories too), knob values (by channel and CC), snapshots' slots
+(a v0.2 tree's), page, and its standard switches', encoder's and expression
 pedals' values, across a power cycle (FIRMWARE-CHANGES 73). It's the pedal's
 own, kept apart from the rig (0x1F2000, `live_store.nim`, keyed by the rig's
 fingerprint): never in the document, the config, the program or a saved rig,

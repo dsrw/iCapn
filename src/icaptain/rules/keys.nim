@@ -34,7 +34,7 @@ const
     ("document", @[k"icapn", k"name", k("gear", SH_MAP, "gear"), k("groups", SH_MAP, "group"),
                    k("pages", SH_LIST, "page"), k("controls", SH_LIST, "control"), k("start", SH_STEPS),
                    k("touched", SH_STEPS), k("power_changed", SH_STEPS), k("on_midi", SH_LIST, "on_midi"),
-                   k("timers", SH_LIST, "timer"), k"hold_ms", k("snapshots", SH_LIST, "snapshot"),
+                   k("timers", SH_LIST, "timer"), k"hold_ms",
                    k("edit_knobs", SH_OBJ, "edit_knobs"), k("display", SH_OBJ, "display"), k"palette",
                    k"editor"]),     # (the editor's own notes, §5a: never lowered, never read here)
     ("display", @[k"switches", k"status", k"log_midi", k"unlit"]),
@@ -50,13 +50,12 @@ const
     ("pad", @[k"id", k"name", k"note", k("do", SH_STEPS)]),
     ("message", @[k"channel", k"cc", k"value", k"pc", k"note", k"note_off", k"velocity"]),
     ("send message", @[k"cc", k"value", k"pc", k"note", k"note_off", k"velocity"]),
-    # groups (§3), pages (§5a), the rig's events and timers (§6a), snapshots (§7)
+    # groups (§3), pages (§5a), the rig's events and timers (§6a)
     ("group", @[k"name", k"show", k"sets"]),
     ("page", @[k"id", k"name", k("do", SH_STEPS)]),
     ("on_midi", @[k"event", k"channel", k("cases", SH_LIST, "on_midi case")]),
     ("on_midi case", @[k"match", k("do", SH_STEPS)]),
     ("timer", @[k"id", k"name", k"ms", k("do", SH_STEPS)]),
-    ("snapshot", @[k"id", k"gear", k"slots"]),
     # controls (§5), by kind
     ("switch", @[k"kind", k"index", k"id", k"page", k("label", SH_EXPR), k("on", SH_OBJ, "switch on"),
                  k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"exclusive",
@@ -101,8 +100,7 @@ const
     ("step start", @[k"op", k"timer", k"ms"]),
     ("step stop", @[k"op", k"timer"]),
     ("step send", @[k"op", k("midi", SH_SEND_MIDI), k"channel"]),
-    ("step store", @[k"op", k"snapshot", k("slot", SH_EXPR)]),
-    ("step recall", @[k"op", k"snapshot", k("slot", SH_EXPR)]),
+    ("step store", @[k"op", k"group"]),
     # expressions (§7), by their operator
     ("expr on", @[k"on", k"part"]),
     ("expr option", @[k"option", k"part"]),
@@ -130,7 +128,9 @@ const
     ("encoder", "name", "`name`: controls have none"),
     ("expression", "name", "`name`: controls have none"),
     ("switch", "color", "`color`: a switch's color is its `light` (v0.2's raw `color` is gone)"),
-    ("snapshot", "state", "`state`, which is gone: list the Pedal in `gear`"),
+    ("document", "snapshots", "`snapshots`, which are gone: a `store` step keeps what the parts a group sets are now in the group, and `apply` sets them"),
+    ("step store", "snapshot", "`snapshot`: snapshots are gone: `store` keeps values in a `group`"),
+    ("step store", "slot", "`slot`: snapshots are gone: a group for each"),
     ("send message", "channel", "`channel`: a Send MIDI message is cc, pc, note or note_off (the step has the channel)"),
   ]
   GONE_OPS*: seq[tuple[op, why: string]] = @[
@@ -143,6 +143,7 @@ const
     ("apply_scene", "`apply_scene` is gone: `apply` a group"),
     ("clear_scene", "`clear_scene` is gone: `clear` a group"),
     ("set_light", "`set_light` is v0.2's: the step is `light`"),
+    ("recall", "`recall` is gone (snapshots): `apply` the group a `store` step kept values in"),
   ]
   EXPR_OPS = ["on", "option", "knob", "pad", "group", "held", "input", "timer", "ctl", "not", "cond", "match"]
 

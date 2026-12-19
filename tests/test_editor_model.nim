@@ -2533,23 +2533,31 @@ suite "the panel's words":
     check too_big(16380, 16 * 1024 - 12, "settings") ==
       "The rig is too big for the pedal: its settings are 8 bytes over what it holds (16372 bytes, about 16 KB)."
 
-  test "a rig whose program needs more working memory than the pedal gives one is refused, by how much":
-    # The Pedal's own memories in a snapshot of 8 slots: 36 bytes each (rules/program.nim's
-    # `working_memory`), so 220 fit the 8 KB and 230 don't.
-    proc rig(n: int): JsonNode =
-      var t = new_j_array()
-      for i in 0 ..< n: t.add %*{"id": "m" & $i}
-      %*{"icapn": 1, "name": "Memory", "gear": {"pedal": {"toggles": t}},
-         "snapshots": [{"id": "big", "gear": ["pedal"], "slots": 8}],
-         "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "store", "snapshot": "big"}]}},
-                      {"kind": "switch", "index": 2, "on": {"press": [{"op": "recall", "snapshot": "big"}]}}]}
-    let ok = pedal_upload(rig(220))
-    check ok.error == "" and ok.program.len > 0
-    let up = pedal_upload(rig(230))
-    check up.error.starts_with("The rig needs too much memory on the pedal: its memories, snapshots and timers take ")
-    check " over the 8192 the pedal gives them" in up.error
-    let need = parse_int(up.error.split(" take ")[1].split(" bytes")[0])
-    check need > 8192 and (" " & $(need - 8192) & " over") in up.error
+  test "a program needing more working memory than the pedal gives one: refused, by how much":
+    # (Memories alone fill the 16 KB a program has long before the 8 KB of
+    # working memory, now that a rig has no snapshots; the check stays, as the
+    # pedal's own does.)
+    check too_much_memory(8200) == "The rig needs too much memory on the pedal: its memories and timers take " &
+      "8200 bytes, 8 over the 8192 the pedal gives them (fewer would fit)."
+
+  test "Store in group: a step on a group, as Apply and Clear are; the group says it's kept":
+    var d = new_doc()
+    d["gear"] = %*{"fx": {"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}}
+    d["groups"] = %*{"mine": {"name": "Mine", "sets": {"fx": {"on": true}}}}
+    let c = d.ensure_control(sw(1))
+    c.steps.add new_step("store")
+    check c.steps[0].step_kind == "store" and want("store") == W_GROUP
+    check d.step_missing(c.steps[0]) == "has no group picked"
+    d.set_step_target(c.steps[0], "mine")
+    check c.steps[0] == %*{"op": "store", "group": "mine"} and d.step_missing(c.steps[0]) == ""
+    check d.stored_in("mine")
+    let e = d.ensure_control(sw(2))
+    e.steps.add new_step("apply", c.steps[0])                # keeps the group
+    check e.steps[0] == %*{"op": "apply", "group": "mine"}
+    let up = pedal_upload(d)
+    check up.error == "" and up.program.len > 0
+    d.delete_group("mine")
+    check not d.stored_in("mine")
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
   test "a switch's Exclusive group: the pedal's own, kept through the pedal and back":

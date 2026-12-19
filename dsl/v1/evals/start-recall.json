@@ -10,7 +10,7 @@
   {"switch": "sw3", "action": "release"},
   {"comment": "no CC: its messages alone", "switch": "sw4", "action": "press", "expect_midi": ["note ch3 n60 0"]},
   {"switch": "sw4", "action": "release"},
-  {"comment": "a snapshot recalled sends each gear's CC and its own messages",
+  {"comment": "the group sets what was stored in it (not as written): each gear's CC and its own messages",
    "switch": "sw2", "action": "press", "expect_midi": ["note ch3 n60 127", "cc ch1 cc30 0", "pc ch1 prog5"],
    "check_state": {"looper.on": true, "chorus.on": false}},
   {"switch": "sw2", "action": "release"},

@@ -392,8 +392,6 @@ proc old_keys*(doc: JsonNode): string =
       if s{"knobs"} != nil and s["knobs"].kind == JObject: return "a group sets knobs as `knobs`"
       if s{"action"} != nil and s["action"].kind == JString: return "a group does an action as `action`"
       if s{"value"} != nil: return "a group sets a memory's `value`"
-  for sn in doc{"snapshots"}.get_elems:
-    if sn{"state"} != nil: return "a snapshot lists memories as `state`"
   proc walk(n: JsonNode): string =
     if n == nil: return ""
     case n.kind
@@ -423,7 +421,7 @@ proc old_keys*(doc: JsonNode): string =
         if r != "": return r
     else: discard
   for k, v in doc.pairs:
-    if k notin ["gear", "groups", "editor", "snapshots"]:
+    if k notin ["gear", "groups", "editor"]:
       let r = walk(v)
       if r != "": return r
   walk(doc{"editor"}{"kept"})           # the switches a page keeps while one's shared

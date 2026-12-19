@@ -149,7 +149,7 @@ check('connected', !!pedal.info);
 // press made of more and more steps (the program as big as a rig can make it:
 // the config holds their source too, so it fills first), with pages of
 // switches doing several things (both), and with the most working memory a
-// program may have; and the biggest standard config.
+// program can need; and the biggest standard config.
 const MAX = pedal.info.configMax ?? 16 * 1024 - 12, RULES_MAX = pedal.info.rulesMax ?? 16 * 1024 - 12;
 const base = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/band-rig.json'), 'utf8'));
 base.editor = { id: 'rig-1' };
@@ -177,19 +177,21 @@ const SHAPES = {
     }
     return d;
   },
-  // A program needing as much working memory as the pedal gives one
-  // (WORKING_MEMORY_MAX, rules/program.nim; the editor refuses more): the
-  // Pedal's own memories in a snapshot of 8 slots, switch 1 holding to store
-  // it, switch 2 to recall it. (Not on std_pages' records: a rig with a
-  // program stores its source, which names their gear, and 80 of them with
+  // The most working memory a program can need (WORKING_MEMORY_MAX,
+  // rules/program.nim, is more than any fits in a program's 16 KB now that a
+  // rig has no snapshots): the Pedal's own memories, all in a group a Store
+  // in group step keeps values in (a memory more for each), switch 1 holding
+  // to store it, switch 2 to apply it. (Not on std_pages' records: a rig with
+  // a program stores its source, which names their gear, and 80 of them with
   // that are more than the config holds.)
   memory: (k) => {
     const d = structuredClone(base);
     d.gear.pedal = { toggles: Array.from({ length: k }, (_, i) => ({ id: 'm' + i })) };
-    d.snapshots = [{ id: 'big', gear: ['pedal'], slots: 8 }];
-    for (const [i, op] of [[1, 'store'], [2, 'recall']]) {
+    d.groups = Object.assign({}, d.groups, { big: { name: 'Big', sets: { pedal: Object.fromEntries(
+      Array.from({ length: k }, (_, i) => ['m' + i, true])) } } });
+    for (const [i, op] of [[1, 'store'], [2, 'apply']]) {
       const c = d.controls.find((c) => c.kind === 'switch' && c.index === i && c.page === 'main');
-      c.on.hold = [{ op, snapshot: 'big' }];
+      c.on.hold = [{ op, group: 'big' }];
     }
     return d;
   },
@@ -258,8 +260,8 @@ for (const [shape, make] of Object.entries(SHAPES)) {
   }
   else if (shape === 'memory') {
     const wm = workingMemory(u0.program);
-    check('memory: a program needing as much working memory as the pedal gives one', takes(u0) &&
-          wm > WORKING_MEMORY_MAX - 64 && wm <= WORKING_MEMORY_MAX && /too much memory/.test(upload(make(k + 1)).error ?? ''),
+    check('memory: the most working memory a program the pedal takes can need', takes(u0) &&
+          wm <= WORKING_MEMORY_MAX && !takes(upload(make(k + 1))),
           `(${k} memories: ${wm} of ${WORKING_MEMORY_MAX} bytes; ${u0.config.length} of config, ${u0.program.length} of program)`);
   } else
     check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,

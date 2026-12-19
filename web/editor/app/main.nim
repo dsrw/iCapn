@@ -3441,7 +3441,7 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
       of "if":
         cond_editor(key, a{"cond"}, prompt, proc (f: proc (d, x: JsonNode): JsonNode) =
           upd(proc (d, x: JsonNode) = x["cond"] = f(d, x{"cond"})), switch_own)
-      of "apply", "clear":
+      of "apply", "clear", "store":
         let named = a{"group"} != nil and a["group"].kind == JObject
         choice(if named: "named" else: "fixed", @[("fixed", "a group"), ("named", "the group a list names")],
                prompt & ": which group", proc (v: string) =
@@ -4047,7 +4047,7 @@ proc states_editor(s: Slot, momentary, colors: bool): VNode =
           else: "Each press goes to the next state, round to the first; choosing one runs its steps. ") &
          "Others read and set it as the Pedal's " & states_list_name(doc, c) & "." &
          (if c["states"].get_elems.any_it(it{"group"} != nil):
-            " Apply group and Clear group steps can take “the group " & states_list_name(doc, c) & " names”."
+            " Apply group, Clear group and Store in group steps can take “the group " & states_list_name(doc, c) & " names”."
           else: ""))
 
 proc swap_choices(i: int, pg: string): seq[(string, string)] =
@@ -5009,6 +5009,9 @@ proc group_panel(id: string): VNode =
       if v != "": edit(proc (d: JsonNode) = d.group(id)["name"] = %v), "in name")
     h4: text "What it does"
     hint("Applying " & gr.name_of(id) & " sets each of these. Gear that isn't listed is left alone, and so is anything set to Leave or a knob with no value.")
+    if doc.stored_in(id):
+      hint("A Store in group step makes what its parts are when it runs what " & gr.name_of(id) &
+           " sets, kept on the pedal. What's here is where it starts, and where it starts again when you change it.")
     if gr{"sets"}.len == 0: hint("It doesn't set anything yet.")
     else:
       tdiv(class = "members"):

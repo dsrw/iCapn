@@ -47,10 +47,10 @@
     {"op": "trigger", "gear": "synth", "part": "sync"},
     {"op": "turn", "gear": "looper", "part": "on", "on": true}
   ],
-  "snapshots": [{"id": "snap", "gear": ["looper", "chorus"]}],
+  "groups": {"snap": {"name": "Kept", "sets": {"looper": {"on": false}, "chorus": {"on": false}}}},
   "controls": [
-    {"kind": "switch", "index": 1, "on": {"press": [{"op": "store", "snapshot": "snap"}]}},
-    {"kind": "switch", "index": 2, "on": {"press": [{"op": "recall", "snapshot": "snap"}]}},
+    {"kind": "switch", "index": 1, "on": {"press": [{"op": "store", "group": "snap"}]}},
+    {"kind": "switch", "index": 2, "on": {"press": [{"op": "apply", "group": "snap"}]}},
     {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "chorus", "part": "on"}]}},
     {"kind": "switch", "index": 4, "on": {"press": [{"op": "toggle", "gear": "looper", "part": "on"}]}},
     {

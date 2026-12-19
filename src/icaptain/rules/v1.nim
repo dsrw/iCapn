@@ -47,6 +47,9 @@ type
                                    ## memory, the state for on, for off)
     own_channel: int               ## a gear's part's own steps: the gear's channel, which
                                    ## a Send MIDI step without one goes on (0: none)
+    kept: Table[string, seq[tuple[gid, pid, kind, mem: string]]]
+                                   ## groups a `store` step keeps values in: each part they
+                                   ## set (not an action) and the memory its value is kept in
     pads: OrderedTable[string, (string, JsonNode)]
                                    ## pads with a memory (read, or with steps of their
                                    ## own), by memory name: their gear and the pad
@@ -198,6 +201,15 @@ proc group_setting(l: Lowering, group, gid, pid: string): tuple[g, p: JsonNode, 
   settable(gid, p, "group '" & group & "'")
   (g, p, kind)
 
+proc list_state(gid, lid: string): string
+
+proc current(gid, pid, kind: string): JsonNode =
+  ## A read of a part's value now (a toggle's, a list's option, a knob's).
+  let r = pedal_read(gid, pid)
+  if r != nil: r
+  elif kind == LISTS: %*{"get": list_state(gid, pid)}
+  else: %*{"get": memory_name(gid, pid)}
+
 proc group_cond(l: var Lowering, id: string): JsonNode =
   ## True while the rig is as the group says.
   if id notin l.groups: fail("no group '" & id & "'")
@@ -212,6 +224,9 @@ proc group_cond(l: var Lowering, id: string): JsonNode =
       of LISTS: parts.add %*{"eq": [r, v.get_str]}
       of KNOBS: parts.add %*{"eq": [r, v.get_int]}
       else: discard                                   # an action: nothing to match
+  if id in l.kept:                                    # its values kept: the ones last stored
+    parts = new_jarray()
+    for x in l.kept[id]: parts.add %*{"eq": [current(x.gid, x.pid, x.kind), {"get": x.mem}]}
   if parts.len == 0: return %false
   if parts.len == 1: return parts[0]
   %*{"and": parts}
@@ -402,8 +417,27 @@ proc set_knob(l: Lowering, gid: string, k: JsonNode, value: JsonNode): seq[JsonN
 
 proc apply_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
   ## Everything the group lists is sent, even what's already so (gear can
-  ## drift from what the pedal remembers). The Pedal's parts are set.
+  ## drift from what the pedal remembers). The Pedal's parts are set. A
+  ## group a `store` keeps values in sets those (as written till stored).
   if id notin l.groups: fail(where & ": no group '" & id & "'")
+  if id in l.kept:
+    for pass in [LISTS, TOGGLES, KNOBS]:
+      for x in l.kept[id]:
+        if x.kind != pass: continue
+        let v = %*{"get": x.mem}
+        case x.kind
+        of LISTS: result.add l.pick_expr(x.gid, x.pid, v, where)
+        of TOGGLES: result.add l.turn(x.gid, x.pid, v)
+        else:
+          let p = l.gear[x.gid].find_part(x.pid)
+          if l.gear[x.gid].is_number(p) or is_builtin_part(x.gid, x.pid): result.add l.set_knob(x.gid, p, v)
+          else:                                       # (stored before the knob was known: left alone)
+            result.add %*{"op": "if", "cond": {"ge": [v, 0]}, "then": l.set_knob(x.gid, p, v)}
+    for gid, s in l.groups[id]{"sets"}.get_fields:   # its actions, as written
+      for pid, v in s.get_fields:
+        let (_, _, kind) = l.group_setting(id, gid, pid)
+        if kind == ACTIONS and v.get_bool(false): result.add l.do_action(gid, pid, where, false)
+    return
   for gid, s in l.groups[id]{"sets"}.get_fields:
     # lists first: an option's steps settle before the group's own on/offs
     for pass in [LISTS, TOGGLES, KNOBS, ACTIONS]:
@@ -423,10 +457,21 @@ proc apply_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
 proc clear_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
   ## The toggles the group turns on, turned off (the Pedal's yes set back to no).
   if id notin l.groups: fail(where & ": no group '" & id & "'")
+  if id in l.kept:                                    # the ones it turns on as last stored
+    for x in l.kept[id]:
+      if x.kind == TOGGLES: result.add %*{"op": "if", "cond": {"get": x.mem}, "then": l.turn(x.gid, x.pid, %false)}
+    return
   for gid, s in l.groups[id]{"sets"}.get_fields:
     for pid, v in s.get_fields:
       let (_, _, kind) = l.group_setting(id, gid, pid)
       if kind == TOGGLES and v.get_bool(false): result.add l.turn(gid, pid, %false)
+
+proc store_group(l: var Lowering, id: string, where: string): seq[JsonNode] =
+  ## What the parts the group sets are now becomes what it sets (kept with
+  ## the rig's state on the pedal); nothing is sent.
+  if id notin l.groups: fail(where & ": no group '" & id & "'")
+  for x in l.kept.get_or_default(id):
+    result.add %*{"op": "set", "target": x.mem, "value": current(x.gid, x.pid, x.kind)}
 
 proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
   let op = a{"op"}.get_str
@@ -464,8 +509,10 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
   of "press":
     let (gid, _, p) = l.part_of(a, "gear", PADS, where)
     result.add l.press_pad(gid, p, where)
-  of "apply", "clear":
+  of "apply", "clear", "store":
     let gr = a{"group"}
+    if op == "store" and gr == nil:
+      fail(where & ": snapshots are gone: `store` keeps the parts a group sets in the group ({\"op\": \"store\", \"group\": id}), and `apply` sets them")
     if gr != nil and gr.kind == JObject:
       # the group a list's option names: whichever is chosen when it runs
       let (gid, _, li) = l.part_of(gr, "option", LISTS, where)
@@ -473,10 +520,12 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
       for o in li.options:
         let id = o{"group"}.get_str("")
         if id == "": continue
-        cases[o["id"].get_str] = %(if op == "apply": l.apply_group(id, where) else: l.clear_group(id, where))
+        cases[o["id"].get_str] = %(if op == "apply": l.apply_group(id, where)
+                                   elif op == "store": l.store_group(id, where) else: l.clear_group(id, where))
       if cases.len > 0:
         result.add %*{"op": "match", "value": {"get": list_state(gid, li.part_id)}, "cases": cases}
     elif op == "apply": result.add l.apply_group(gr.get_str, where)
+    elif op == "store": result.add l.store_group(gr.get_str, where)
     else: result.add l.clear_group(gr.get_str, where)
   of "if":
     var x = %*{"op": "if", "cond": l.lower_expr(a["cond"]), "then": l.lower_actions(a["then"])}
@@ -530,7 +579,9 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
       result.add sends(%*{"channel": ch}, ms)
     else:
       result.add a.copy                 # a raw v0.2 message (the compiler's own use)
-  of "cancel", "store", "recall":
+  of "recall":
+    fail(where & ": snapshots are gone: `apply` a group sets what `store` kept in it")
+  of "cancel":
     var x = a.copy
     for k in ["value", "slot"]:
       if x{k} != nil: x[k] = l.lower_expr(x[k])
@@ -972,6 +1023,52 @@ proc lower_gear(l: var Lowering) =
         l.states.add %*{"id": memory_name(gid, kid), "type": "int", "min": -1, "max": hi,
                         "default": start.get_int(-1)}
 
+proc stored_groups(l: var Lowering, n: JsonNode, into: var seq[string]) =
+  ## The groups `store` steps keep values in: a group, or each one a list's
+  ## options name.
+  case n.kind
+  of JObject:
+    if n{"op"}.get_str == "store":
+      let gr = n{"group"}
+      if gr != nil and gr.kind == JString and gr.get_str notin into: into.add gr.get_str
+      elif gr != nil and gr.kind == JObject and gr{"option"}.get_str in l.gear:
+        let li = l.gear[gr["option"].get_str].find_in(LISTS, gr{"part"}.get_str)
+        for o in (if li == nil: @[] else: li.options):
+          let id = o{"group"}.get_str("")
+          if id != "" and id notin into: into.add id
+    for _, v in n.pairs: l.stored_groups(v, into)
+  of JArray:
+    for v in n: l.stored_groups(v, into)
+  else: discard
+
+proc lower_kept(l: var Lowering) =
+  ## A group a `store` keeps values in: a memory for each part it sets (an
+  ## action: none), starting at the value it's written with. Its name says
+  ## that value, so a group changed in the editor starts again from it
+  ## rather than from what the pedal last stored.
+  var ids: seq[string]
+  l.stored_groups(l.doc, ids)
+  for id in ids:
+    if id notin l.groups: continue                    # (refused where it's stored)
+    var xs: seq[tuple[gid, pid, kind, mem: string]]
+    for gid, s in l.groups[id]{"sets"}.get_fields:
+      if gid notin l.gear: continue
+      for pid, v in s.get_fields:
+        let (g, p, kind) = l.group_setting(id, gid, pid)
+        if kind notin [TOGGLES, LISTS, KNOBS]: continue
+        let shown = if v.kind == JString: v.get_str else: $v
+        let m = "group." & id & "." & gid & "." & pid & "=" & shown
+        case kind
+        of TOGGLES: l.states.add %*{"id": m, "type": "bool", "default": v.get_bool}
+        of LISTS:
+          let values = if is_builtin_part(gid, pid): l.pages else: p.option_ids
+          l.states.add %*{"id": m, "type": "enum", "values": values, "default": v.get_str}
+        else:
+          let lo = if g.is_number(p) or is_builtin_part(gid, pid): p.knob_lo else: -1
+          l.states.add %*{"id": m, "type": "int", "min": lo, "max": p.knob_hi, "default": v.get_int}
+        xs.add (gid, pid, kind, m)
+    l.kept[id] = xs
+
 proc lower_states(l: var Lowering) =
   ## Each control's states: an enum on the Pedal (`pedal.sw5`), starting on
   ## the first. One that turns a toggle off and on follows it: whatever
@@ -1342,6 +1439,7 @@ proc lower_doc(doc: JsonNode): JsonNode =
   if l.pages.len > 1:
     # the pedal starts on the first page
     l.states.add %*{"id": PAGE_STATE, "type": "enum", "values": l.pages, "default": l.pages[0]}
+  l.lower_kept()
   l.lower_chosen()
   l.lower_toggle_steps()
   # controls by slot (kind and index), in order; a slot is one control, or one per page
@@ -1408,20 +1506,6 @@ proc lower_doc(doc: JsonNode): JsonNode =
   if applies.len > 0: result["applies"] = applies
   let status = l.status_of(doc)
   if status != nil: result["status"] = status
-  if doc{"snapshots"} != nil:
-    var snaps = new_jarray()
-    for sn in doc["snapshots"]:
-      var ss = new_jarray()
-      if sn{"state"} != nil: fail("snapshots/" & sn{"id"}.get_str & ": `state` is gone: list the Pedal in `gear`")
-      for g in sn{"gear"}.get_elems:
-        let gid = g.get_str
-        let gd = l.gear_of(gid, "snapshots/" & sn{"id"}.get_str)
-        for t in gd.parts(TOGGLES):
-          if not t.is_builtin: ss.add %memory_name(gid, t.part_id)
-        for li in gd.parts(LISTS):
-          if not li.is_builtin: ss.add %memory_name(gid, li.part_id)   # (the page isn't a snapshot's)
-      snaps.add %*{"id": sn["id"], "states": ss, "slots": sn{"slots"}.get_int(1)}
-    result["snapshots"] = snaps
   l.prune_chosen(result)
   let resync = l.lower_resync(result)
   if resync.len > 0: result["resync"] = %resync
