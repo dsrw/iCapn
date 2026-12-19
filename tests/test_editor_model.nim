@@ -2035,6 +2035,27 @@ suite "switch modes: remembers its own state, starts at, back when let go":
     e["start"] = %"on"
     check "switch 3" in d.pedal_upload.advanced
 
+  test "two states written On then Off: the same toggle switch, started and shown by which turns it on":
+    var d = fx()
+    let c = d.ensure_control(sw(2))
+    c.steps.add %*{"op": "toggle", "gear": "fx", "part": "rotary"}
+    d.to_states(c, false)
+    let st = c["states"]
+    c["states"] = %*[st[1], st[0]]                        # On, Off (as a file might have them)
+    check c.toggle_states == ("fx", "rotary", 0)
+    check d.starts_at(c) == "off"                         # where the toggle starts: off
+    d.set_starts_at(c, "on")
+    check c{"start"} == nil and d.gear("fx").toggle_part("rotary")["start"].get_bool
+    check d.starts_at(c) == "on"
+    d.set_starts_at(c, "off")
+    check d.gear("fx").toggle_part("rotary"){"start"} == nil
+    check d.pedal_upload.error == ""
+    check "switch 2" in d.pedal_upload.advanced           # the program's: a record is Off, On
+    let on_color = c["states"][0]{"color"}
+    d.from_states(c)                                      # back to plain steps: lit in On's color
+    check c["on"]["press"] == %*[{"op": "toggle", "gear": "fx", "part": "rotary"}]
+    if on_color != nil: check c{"light"}{"color"} == on_color
+
 var kept_programs: seq[seq[uint8]]           ## (programs the runtime reads in place)
 
 suite "pads (PADS.md)":

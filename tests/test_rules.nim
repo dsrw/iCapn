@@ -2572,6 +2572,43 @@ suite "switch states":
     check rt.sent.len == 0 and rt.state(syms, "pedal.sw3") == "off"
     check rt.press(3) == @["cc ch2 cc20 127"]                    # so the next press turns it on
 
+  test "written On then Off, the states follow the toggle too, and start where it starts":
+    proc doc_of(start: bool, on_first: bool): JsonNode =
+      let off = %*{"id": "off", "name": "Off", "color": 5, "level": 40,
+                   "do": [{"op": "turn", "gear": "drive", "part": "on", "on": false}]}
+      let on = %*{"id": "on", "name": "On", "color": 5, "level": 20,     # (the dimmer: it doesn't decide)
+                  "do": [{"op": "turn", "gear": "drive", "part": "on", "on": true}]}
+      result = %*{"icapn": 1, "gear": {"drive": {"channel": 2, "follows": true, "toggles": [{"id": "on", "cc": 20, "start": start}]}},
+        "groups": {"loud": {"sets": {"drive": {"on": true}}}},
+        "controls": [
+          {"kind": "switch", "index": 3, "states": (if on_first: %*[on, off] else: %*[off, on]),
+           "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw3"}]}},
+          {"kind": "switch", "index": 4, "on": {"press": [{"op": "apply", "group": "loud"}]}}]}
+    for on_first in [true, false]:
+      check toggle_states(doc_of(false, on_first)["controls"][0]) == ("drive", "on", (if on_first: 0 else: 1))
+      for start in [false, true]:
+        var (rt, syms) = runtime_of(doc_of(start, on_first))
+        rt.power_on()
+        check rt.state(syms, "pedal.sw3") == (if start: "on" else: "off")   # where the toggle starts
+      var (rt, syms) = runtime_of(doc_of(false, on_first))
+      rt.power_on()
+      rt.sent.set_len(0)
+      check rt.press(4) == @["cc ch2 cc20 127"] and rt.state(syms, "pedal.sw3") == "on"   # a group turned it on
+      rt.inbound(IE_CC, 2, 20, 0)                                # the drive reports itself off
+      check rt.sent.len == 0 and rt.state(syms, "pedal.sw3") == "off"
+      check rt.press(3) == @["cc ch2 cc20 127"] and rt.state(syms, "pedal.sw3") == "on"
+      check rt.press(3) == @["cc ch2 cc20 0"] and rt.state(syms, "pedal.sw3") == "off"
+    # Off then On is the pedal's own switch; On then Off is the program's (a record
+    # has no order: read back it would be Off, On)
+    proc standard(d: JsonNode): bool =
+      var x = d.copy
+      x["groups"] = %*{}
+      x["controls"].elems.set_len(1)
+      x["gear"]["drive"]["toggles"][0].delete "start"
+      split(x, nil).advanced.len == 0
+    check standard(doc_of(false, false))
+    check not standard(doc_of(false, true))
+
   test "a state's steps run when anything chooses it; momentary is two states, back when let go":
     let d = %*{"icapn": 1, "gear": {"fx": {"channel": 1, "toggles": [{"id": "a", "cc": 1}, {"id": "b", "cc": 2}]}},
       "controls": [

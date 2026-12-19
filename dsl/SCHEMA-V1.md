@@ -363,14 +363,16 @@ has the names (the pedal says "Reverb on").
   where it starts at power-on, shown in its color without running its
   steps; left out: the one state shown unlit (dark, `dim`, or below full
   brightness), else the first; two states that turn a toggle off and on
-  start where the toggle starts. (A cycle through groups, converted to
+  (in either order) start where the toggle starts: in the state that turns
+  it on if it starts on, else the other, whichever is dimmer. (A cycle through groups, converted to
   states, starts on its last state, so its first press applies its first
   group.) Only a switch starting on its first state is the pedal's own
   record. A switch with states and
   no `light` is lit in its current state's color. Two states that turn one
-  toggle off and on (each just that one `turn` step) are the toggle switch:
-  they follow the toggle, moving with it however it's turned (a step, a
-  group, the gear reporting it), so the light shows the gear.
+  toggle off and on (each just that one `turn` step, Off then On or On then
+  Off: which is which is read from each state's `turn`; 2026-12-18) are the
+  toggle switch: they follow the toggle, moving with it however it's turned
+  (a step, a group, the gear reporting it), so the light shows the gear.
 
   ```jsonc
   { "kind": "switch", "index": 3, "label": "DRV",
@@ -471,7 +473,7 @@ otherwise:
 
 | control | standard when |
 |---|---|
-| switch, toggle | two `states` turning a gear's toggle that starts off off and on (nothing else in them), `press` the `next` of them, no `light` (the states' colors: the second's lit, the first's unlit; none: then the gear can't `follow`), nothing else naming the states, and the label a plain string (or none). Also the older form: `press` one `toggle` of it with a light following it |
+| switch, toggle | two `states` turning a gear's toggle that starts off off and on, in that order (nothing else in them; written On then Off they're the program's, since a record has no order and reads back Off, On), `press` the `next` of them, no `light` (the states' colors: the second's lit, the first's unlit; none: then the gear can't `follow`), nothing else naming the states, and the label a plain string (or none). Also the older form: `press` one `toggle` of it with a light following it |
 | switch, momentary | those two states, `press` picking the second and `release` the first (or the older form: `press` turning the toggle on, `release` off) |
 | switch, disabled | no handlers and no light |
 | expression | `change` moves one knob with the position (over any `range`), or a switch (two states, no colors, as a switch's) toggling or holding a toggle that is a CC sending 127 / 0 and nothing else |

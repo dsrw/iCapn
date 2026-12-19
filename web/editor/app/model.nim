@@ -2144,10 +2144,10 @@ proc from_states*(d: JsonNode, c: JsonNode) =
   ## with them.
   if not c.has_states: return
   let st = c["states"]
-  let (g, p) = toggle_form(c)
+  let (g, p, on) = toggle_states(c)
   let momentary = c.states_mode == "momentary"
-  let on_look = st[min(1, st.len - 1)]
-  let off_look = st[0]
+  let on_look = if on >= 0: st[on] else: st[min(1, st.len - 1)]
+  let off_look = if on >= 0: st[1 - on] else: st[0]
   var steps = new_j_array()
   if g != "": steps.add on_part("toggle", g, p)
   else:
@@ -2177,22 +2177,22 @@ proc starts_at*(d: JsonNode, c: JsonNode): string =
   ## The state a control starts in at power-on (its `start`, else the one
   ## state shown unlit, else the first; two states turning a toggle off and
   ## on: where the toggle starts).
-  let (g, p) = c.toggle_form
+  let (g, p, on) = c.toggle_states
   if g != "" and c{"start"} == nil:
     let t = d.gear(g).toggle_part(p)
-    return c["states"][if t != nil and t{"start"}.get_bool(false): 1 else: 0]["id"].get_str
+    return c["states"][if t != nil and t{"start"}.get_bool(false): on else: 1 - on]["id"].get_str
   c.start_state
 
 proc set_starts_at*(d: JsonNode, c: JsonNode, id: string) =
   ## Where it starts: two states turning a toggle, where the toggle starts
   ## (its `start`); any other, its `start`, left out when it's where it'd
   ## start anyway.
-  let (g, p) = c.toggle_form
+  let (g, p, on) = c.toggle_states
   if g != "":
     c.drop "start"
     let t = d.gear(g).toggle_part(p)
     if t != nil:
-      if id == c["states"][1]["id"].get_str: t["start"] = %true else: t.drop "start"
+      if id == c["states"][on]["id"].get_str: t["start"] = %true else: t.drop "start"
     return
   c.drop "start"
   if c.start_state != id: c["start"] = %id

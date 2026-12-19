@@ -997,20 +997,21 @@ proc lower_states(l: var Lowering) =
     if st != nil and (st.kind != JString or st.get_str notin ids):
       fail(id & ": it starts at a state it hasn't (`start`: one of its states' ids)")
     var def = c.start_state                 # its `start`, else the one state unlit, else the first
-    let (tg, tp) = c.toggle_form
+    let (tg, tp, on) = c.toggle_states        # (written Off, On or On, Off: either follows)
     if tg != "":
       let gd = l.gear_of(tg, id)
       let t = gd.find_in(TOGGLES, tp)
       if t == nil: fail(id & ": gear '" & tg & "' has no on/off '" & tp & "'")
-      if st == nil: def = (if t{"start"}.get_bool(false): ids[1] else: ids[0])   # where the toggle starts
+      let (on_id, off_id) = (ids[on], ids[1 - on])
+      if st == nil: def = (if t{"start"}.get_bool(false): on_id else: off_id)   # where the toggle starts
       let tm = memory_name(tg, tp)
       if tm notin l.bindings: l.bindings[tm] = %*{"on_value": 127, "off_value": 0, "state": tm}
-      for (code, v) in [("send_on", ids[1]), ("send_off", ids[0])]:
+      for (code, v) in [("send_on", on_id), ("send_off", off_id)]:
         var xs = l.bindings[tm]{code}
         if xs == nil: xs = new_jarray()
         xs.add %*{"op": "set", "target": m, "value": v}
         l.bindings[tm][code] = xs
-      l.follow_sync.mget_or_put(tm, @[]).add (m, ids[1], ids[0])
+      l.follow_sync.mget_or_put(tm, @[]).add (m, on_id, off_id)
     l.states.add %*{"id": m, "type": "enum", "values": ids, "default": def}
 
 proc lower_chosen(l: var Lowering) =

@@ -159,9 +159,12 @@ proc states_toggle(doc, ct: JsonNode): tuple[gear, part: string, momentary: bool
   ## A control whose two states turn one toggle off and on, stepped through
   ## by a press (toggle) or pressed into the second and let go into the
   ## first (momentary), its states named by nothing else: what the pedal's
-  ## own records do. ("", "") for any other.
-  let (g, p) = toggle_form(ct)
-  if g == "": return
+  ## own records do. ("", "") for any other. Only Off then On: a record has no
+  ## order of its own, and `merge` makes its states Off, On (and a momentary
+  ## written On, Off would be on until pressed), so the other order is the
+  ## program's.
+  let (g, p, on_state) = toggle_states(ct)
+  if g == "" or on_state != 1: return
   let st = ct["states"]
   if ct{"start"} != nil and ct["start"] != st[0]["id"]: return     # the pedal's start off
   for x in st:

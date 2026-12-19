@@ -159,24 +159,34 @@ proc states_list_name*(doc, c: JsonNode): string =
       if p{"id"}.get_str == pg: name = p{"name"}.get_str(pg)
     result &= " on " & name
 
-proc toggle_form*(c: JsonNode): tuple[gear, part: string] =
-  ## A control whose two states turn one toggle off and on (in that order,
-  ## and nothing else): the old toggle switch. Its states follow the toggle
-  ## ("", "" for any other).
+proc toggle_states*(c: JsonNode): tuple[gear, part: string, on: int] =
+  ## A control whose two states turn one toggle off and on, each with just
+  ## that one `turn` (in either order): the toggle switch. Its states follow
+  ## the toggle. `on` is the state that turns it on (0 or 1); ("", "", -1)
+  ## for any other control.
+  result.on = -1
   let st = c{"states"}.get_elems
   if st.len != 2: return
   var gp: array[2, (string, string)]
+  var ons: array[2, bool]
   for k, x in st:
     let d = x{"do"}
     if d == nil or d.kind != JArray or d.len != 1 or x{"group"} != nil: return
     let a = d[0]
     if a{"op"}.get_str != "turn" or a{"on"} == nil or a["on"].kind != JBool or
-       a["on"].get_bool != (k == 1) or a{"gear"}.get_str == "" or a{"part"}.get_str == "": return
+       a{"gear"}.get_str == "" or a{"part"}.get_str == "": return
     for key, _ in a.pairs:
       if key notin ["op", "gear", "part", "on"]: return
     gp[k] = (a["gear"].get_str, a["part"].get_str)
-  if gp[0] != gp[1]: return
-  gp[0]
+    ons[k] = a["on"].get_bool
+  if gp[0] != gp[1] or ons[0] == ons[1]: return
+  (gp[0][0], gp[0][1], (if ons[1]: 1 else: 0))
+
+proc toggle_form*(c: JsonNode): tuple[gear, part: string] =
+  ## The toggle a toggle switch's two states turn off and on (`toggle_states`),
+  ## in either order; ("", "") for any other control.
+  let (g, p, _) = c.toggle_states
+  (g, p)
 
 proc pedal_gear*(doc: JsonNode): JsonNode =
   ## The Pedal as gear: its built-in parts first (marked `builtin`, and
