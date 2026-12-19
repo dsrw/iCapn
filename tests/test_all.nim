@@ -1188,7 +1188,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
   proc round_trips(cfg: Config, allowed: open_array[string] = []): bool =
     let ctl = controls_to_json(cfg)
     let sys = std_json.parse_json(system_to_json(cfg.system))
-    let doc = document.merge(ctl, nil, sys).doc
+    let doc = document.merge(ctl, nil, sys, std_json.parse_json(palette_to_json(cfg.palette))).doc   # (its colors are the palette's)
     let sp = document.split(doc, std_json.parse_json(ctl))
     var back = cfg
     load_controls(sp.controls, back)

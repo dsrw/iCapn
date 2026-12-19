@@ -123,7 +123,9 @@ first device-DB entry.
 
 ## Open items needing the user or hardware
 1. **Build the Helix demo preset** and capture the MIDI-Learned CC map (needs the user's Helix). Until
-   then, `dsl/examples/demo-pedal.json` (and its v0.2 original, `dsl/engine/trees/`) use a *plausible placeholder* CC map (clearly marked).
+   then, `dsl/examples/demo-pedal.json` (and its v0.2 original, `dsl/engine/trees/`) use a *plausible placeholder* CC map. (The document has one gear, the Helix on
+   channel 2: a toggle per block, each block's knobs; the amp choice is a list on the Pedal turning one
+   amp block on at a time.)
 2. If Sonicake is wanted: verify firmware ≥ 1.3.3 and the CC43–51 block map on a real unit.
 3. Confirm which effects in the demo map to which Helix block types (e.g. "tube screamer" → which
    drive model; "big muff" → which fuzz) — a curation/"sounds-like" question for the device DB.

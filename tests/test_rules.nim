@@ -10,7 +10,7 @@
 ##   nim c -r --hints:off tests/test_rules.nim
 
 import std/[json, os, strutils, algorithm, unittest, strformat, tables, sequtils]
-import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1, program]
+import ../src/icaptain/rules/[compiler, runtime, gestures, player, document, v1, program, keys]
 import ../src/icaptain/models/[midi, palette, config]
 import ../src/icaptain/config_json
 from ../src/icaptain/config_io import load_config_blob, config_blob_valid, config_blob
@@ -349,6 +349,91 @@ suite "gone: turns_on, cycle, lists and knobs that send nothing on gear":
                                       "lists": [{"id": "l", "options": [{"id": "x", "send": [{"cc": 1}]}, {"id": "y", "send": [{"cc": 2}]}]}]}}}
     check refused(d) == ""
 
+suite "the format refuses what it doesn't know":
+  proc one_switch(sw: JsonNode): JsonNode =
+    result = %*{"icapn": 1, "gear": {"drive": {"channel": 1, "toggles": [{"id": "on", "cc": 20}],
+                                               "knobs": [{"id": "gain", "cc": 21}]}},
+                "controls": [sw]}
+
+  test "a key nothing reads is an error naming where, with what it could have meant":
+    let ok = one_switch(%*{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
+                           "light": {"when": {"on": "drive", "part": "on"}, "color": 2}})
+    check refusal(ok) == ""
+    var d = ok.copy
+    d["control"] = d["controls"]
+    d.delete "controls"
+    check refusal(d) == "the document: no key `control` in the document: did you mean `controls`?"
+    d = ok.copy
+    d["controls"][0]["press"] = d["controls"][0]["on"]["press"]
+    d["controls"][0].delete "on"
+    check refusal(d).starts_with("controls[0]: `press` isn't a key here: a control's steps for an event go under `on`")
+    d = ok.copy
+    d["controls"][0]["light"]["colour"] = d["controls"][0]["light"]["color"]
+    d["controls"][0]["light"].delete "color"
+    check refusal(d) == "controls[0].light: no key `colour` in a light: did you mean `color`?"
+    d = ok.copy
+    d["controls"][0]["on"]["long_press"] = %*[]
+    check refusal(d).starts_with("controls[0].on: no key `long_press` in switch on (it has `press`, `release`")
+    d = ok.copy
+    d["controls"][0]["on"]["press"] = d["controls"][0]["on"]["press"][0]   # a step list given as an object
+    check refusal(d).starts_with("controls[0].on.press: is a list of steps")
+    d = ok.copy
+    d["controls"][0]["on"]["press"][0]["op"] = %"tggle"
+    check refusal(d) == "controls[0].on.press[0]: no step `tggle`: did you mean `toggle`?"
+    d = ok.copy
+    d["controls"][0]["on"]["press"][0]["gaer"] = %"drive"
+    check refusal(d) == "controls[0].on.press[0]: no key `gaer` in a `toggle` step: did you mean `gear`?"
+    d = ok.copy
+    d["controls"][0]["light"]["when"] = %*{"on": "drive", "prat": "on"}
+    check refusal(d) == "controls[0].light.when: no key `prat` in a {\"on\"} expression: did you mean `part`?"
+    d = ok.copy
+    d["gear"]["drive"]["toggles"][0]["ccc"] = %20
+    check refusal(d) == "gear.drive.toggles[0]: no key `ccc` in toggle: did you mean `cc`?"
+    d = ok.copy
+    d["controls"][0]["kind"] = %"swtich"
+    check "did you mean `switch`?" in refusal(d)
+    d = ok.copy
+    d["controls"][0]["color"] = %3                  # v0.2's raw color: gone, it's the light
+    check "a switch's color is its `light`" in refusal(d)
+    d = ok.copy
+    d["controls"][0]["on"]["press"][0]["op"] = %"match"
+    check "an If with an Else if" in refusal(d)
+    # split (an upload, the editor's check) refuses the same, even with nothing to lower
+    d = %*{"icapn": 1, "control": []}
+    expect LowerError: discard split(d, nil)
+
+  test "a color past the rig's palette is an error wherever a color goes":
+    var d = one_switch(%*{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
+                          "light": {"when": {"on": "drive", "part": "on"}, "color": 9}})
+    check refusal(d) == "controls[0].light.color: color 9 isn't one of the rig's palette's (1..8; 0 is none)"
+    d["palette"] = %*["FF0000", "00FF00", "0000FF", "FFFF00", "00FFFF", "FF00FF", "FFFFFF", "808080", "804000"]
+    check refusal(d) == ""                         # its own palette has a 9th
+    for (path, x) in [("states", %*[{"id": "a", "color": 20}, {"id": "b"}]),
+                      ("edit_knobs", %*[{"gear": "drive", "part": "gain", "color": 12}])]:
+      var e = one_switch(%*{"kind": "switch", "index": 1, "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}})
+      e["controls"][0][path] = x
+      check "isn't one of the rig's palette's" in refusal(e)
+    var e = one_switch(%*{"kind": "switch", "index": 1, "on": {"press": [{"op": "light", "switch": 2, "color": 99}]}})
+    check refusal(e) == "controls[0].on.press[0].color: color 99 isn't one of the rig's palette's (1..8; 0 is none)"
+    e = one_switch(%*{"kind": "switch", "index": 1, "light": {"by": {"option": "pedal", "part": "page"},
+                                                              "colors": {"a": 3}, "else": {"color": 40}}})
+    check "light.else.color: color 40" in refusal(e)
+
+  test "a switch with knobs to edit and hold steps is an error: holding it does one or the other":
+    let d = one_switch(%*{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}],
+                                                               "hold": [{"op": "toggle", "gear": "drive", "part": "on"}]},
+                          "edit_knobs": [{"gear": "drive", "part": "gain"}]})
+    check "can't have `hold` steps too" in refusal(d)
+    d["controls"][0]["edit_knobs"] = %*[]
+    check refusal(d) == ""
+
+  test "every allowed key is somewhere in the table; the closest key is a slip, not a guess":
+    check "controls" in allowed_keys("document")
+    check closest("contorls", allowed_keys("document")) == "controls"
+    check closest("colour", allowed_keys("state")) == "color"
+    check closest("xyz", allowed_keys("state")) == ""
+    check closest("on", ["off"]) == ""                 # short words: one letter at most
+
 suite "gear on and off":
   test "a radio's gear may send messages of its own, or have no CC":
     var doc = parse_file(V1_EVAL_DIR / "gear-follows.doc.json")
@@ -360,10 +445,12 @@ suite "gear on and off":
     var bytes = compile(tree).bytes
     check Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len).verify == ""
 
-  test "gear sends everywhere; an old `output` on gear is ignored":
+  test "gear sends everywhere; an old `output` on gear is refused":
+    check "`output`, which is gone" in refusal(%*{"icapn": 1, "gear": {"daw": {"channel": 1, "output": "usb",
+                                                  "toggles": [{"id": "on", "cc": 20}]}}})
     var doc = %*{"icapn": 1,
-      "gear": {"daw": {"channel": 1, "output": "usb", "toggles": [{"id": "on", "cc": 20}]},
-               "amp": {"channel": 2, "output": "din", "toggles": [{"id": "on", "cc": 21, "do_on": [{"op": "send", "midi": [{"pc": 5}]}]}],
+      "gear": {"daw": {"channel": 1, "toggles": [{"id": "on", "cc": 20}]},
+               "amp": {"channel": 2, "toggles": [{"id": "on", "cc": 21, "do_on": [{"op": "send", "midi": [{"pc": 5}]}]}],
                        "knobs": [{"id": "vol", "name": "Volume", "cc": 7}]},
                "fx": {"channel": 3, "toggles": [{"id": "on", "cc": 22}]}},
       "controls": [
@@ -386,8 +473,6 @@ suite "gear on and off":
     pl.expression_input(0, 100)
     let r = pl.take_routed()
     check r.len == 1 and r[0].output == OUT_BOTH
-    doc["gear"]["fx"]["output"] = %"midi"
-    discard lower(doc)
 
   test "gear that follows answers only on its own channel and numbers":
     let tree = lower(parse_file(V1_EVAL_DIR / "gear-follows.doc.json"))
@@ -1343,7 +1428,6 @@ suite "documents":
 
   test "records say nothing of where they send; an old record's `output` is ignored":
     var doc = rig()
-    doc["gear"]["drive"]["output"] = %"usb"                  # an old document's: ignored
     doc["controls"][1]["on"]["press"].elems.set_len(1)     # switch 3 toggles the boost alone
     let sp = split(doc, base_controls())
     check sp.advanced.len == 0
@@ -1358,7 +1442,7 @@ suite "documents":
 
   test "start steps on gear are the boot message when they're plain":
     let doc = %*{"icapn": 1,
-      "gear": {"daw": {"channel": 1, "output": "usb", "actions": [{"id": "go", "send": [{"cc": 9, "value": 1}]}]}},
+      "gear": {"daw": {"channel": 1, "actions": [{"id": "go", "send": [{"cc": 9, "value": 1}]}]}},
       "start": [{"op": "trigger", "gear": "daw", "part": "go"}]}
     let sp = split(doc, base_controls())
     check sp.boot_message != ""
@@ -2656,7 +2740,7 @@ suite "pads (PADS.md)":
     check "has no pad 'z9'" in refusal(doc)
     doc = used_doc()
     doc["controls"][0]["light"] = %*{"pad": "pads", "part": "a1", "color": 3}
-    check "a pad's light is" in refusal(doc)
+    check "controls[0].light: no key `color` in a light" in refusal(doc)
     doc = used_doc()
     doc["gear"]["pads"]["pads"][0]["color"] = %3
-    check "a pad has no color" in refusal(doc)
+    check "gear.pads.pads[0]: no key `color` in pad" in refusal(doc)

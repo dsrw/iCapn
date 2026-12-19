@@ -843,7 +843,7 @@ suite "editing knobs from the footswitches":
     delay["knobs"][1]["name"] = %"Muff - Level"
     var ctl: JsonNode
     for c in d["controls"]:
-      if d.edit_knobs(c).len == 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay": ctl = c
+      if c{"kind"}.get_str == "switch" and d.edit_knobs(c).len == 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay": ctl = c
     check ctl != nil
     check d.edit_knob_shorts(ctl) == @["Tone", "Level"]
     ctl["edit_knobs"] = d.edit_knobs(ctl).copy
@@ -858,7 +858,7 @@ suite "editing knobs from the footswitches":
     var d = example("band-rig")
     var ctl: JsonNode
     for c in d["controls"]:
-      if d.edit_knobs(c).len == 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay": ctl = c
+      if c{"kind"}.get_str == "switch" and d.edit_knobs(c).len == 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay": ctl = c
     check ctl != nil
     ctl["edit_knobs"] = d.edit_knobs(ctl).copy
     ctl["edit_knobs"][0]["switch"] = %3

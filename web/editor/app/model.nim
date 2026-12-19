@@ -2899,9 +2899,11 @@ proc checks_held*(c: JsonNode): bool =
 proc hold_used*(c: JsonNode): string =
   ## What holding the switch does already, so it doesn't edit knobs:
   ## "held" (When held steps), "momentary" (its second state while held),
-  ## "checks" (steps checking how long it's held: Tap or hold), else "".
+  ## "checks" (steps checking how long it's held: Tap or hold), "hold" (hold
+  ## steps, from a file: the editor writes none), else "".
   if c == nil: ""
   elif c{"on"}{"held"}.get_elems.len > 0: "held"
+  elif c{"on"}{"hold"}.get_elems.len > 0: "hold"
   elif c.states_mode == "momentary": "momentary"
   elif c.checks_held: "checks"
   else: ""
@@ -3202,6 +3204,9 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
                            "untick them under Hold to edit knobs, or untick Back to " & c["states"][0].name_of("the first") & " when let go.")
       of "checks":
         result.add Problem(what: what, text: "Its steps check how long it's held (Tap or hold), so holding it can't edit knobs too: " &
+                           "untick them under Hold to edit knobs.")
+      of "hold":
+        result.add Problem(what: what, text: "Holding it does its hold steps, so it can't edit knobs too: " &
                            "untick them under Hold to edit knobs.")
       else: discard
     for a in c{"on"}{"change"}.get_elems:

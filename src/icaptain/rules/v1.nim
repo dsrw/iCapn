@@ -14,7 +14,7 @@
 import std/[json, tables, sets, sequtils]
 from std/strutils import strip
 import ../models/palette
-import ./[parts, loops]
+import ./[parts, loops, keys]
 from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
 from ../models/config import default_palette
 
@@ -269,31 +269,6 @@ proc palette_pick(l: var Lowering, n: JsonNode): JsonNode =
   for k in 1 .. l.palette.count: xs.add %l.palette.look(k, FULL_LEVEL)
   if xs.len == 0: xs.add %"000000"
   %*{"pick": {"sub": [l.lower_expr(n), 1]}, "from": xs}
-
-proc color_expr(l: var Lowering, n: JsonNode): JsonNode =
-  ## A v0.2 color expression whose colors are palette numbers (full
-  ## brightness), "off", {"color", "level"} or {"palette": number}.
-  if n == nil: return nil
-  if n.kind == JObject and n.len == 1 and n{"palette"} != nil: return l.palette_pick(n["palette"])
-  case n.kind
-  of JInt: result = %l.shade_text(n, 0, FULL_LEVEL)
-  of JString: result = (if n.get_str == "off": %"000000" else: n)   # (a hex color, as v0.2)
-  of JObject:
-    if n{"color"} != nil and n{"cond"} == nil and n{"match"} == nil:
-      result = %l.shade_text(n, 0, FULL_LEVEL)
-    elif n{"cond"} != nil:
-      var cs = new_jarray()
-      for c in n["cond"]:
-        cs.add %*{"when": l.lower_expr(c["when"]), "then": l.color_expr(c["then"])}
-      result = %*{"cond": cs}
-      if n{"else"} != nil: result["else"] = l.color_expr(n["else"])
-    elif n{"match"} != nil:
-      var cs = new_jobject()
-      for k, v in n{"cases"}.get_fields: cs[k] = l.color_expr(v)
-      result = %*{"match": l.lower_expr(n["match"]), "cases": cs}
-      if n{"else"} != nil: result["else"] = l.color_expr(n["else"])
-    else: result = l.lower_expr(n)
-  else: result = n
 
 # --- actions --------------------------------------------------------------------
 
@@ -756,13 +731,14 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     let (col, lab) = l.lower_light(c, light, id)
     result["color"] = col
     label = lab
-  if c{"color"} != nil: result["color"] = l.color_expr(c["color"])
   if c{"blink"} != nil: result["blink"] = l.lower_expr(c["blink"])
   if c{"label"} != nil: label = l.lower_expr(c["label"])
   if label == nil and c["kind"].get_str == "switch": label = %""
   if label != nil: result["label"] = label
   if c["kind"].get_str == "expression":
     result["exp_mode"] = %(if on{"change"} == nil and on{"press"} != nil: "toggle" else: "continuous")
+  if c{"edit_knobs"}.get_elems.len > 0 and c{"on"}{"hold"} != nil:
+    fail(id & ": holding it edits its knobs (`edit_knobs`), so it can't have `hold` steps too: pick one")
   if c{"edit_knobs"} != nil:
     if c["edit_knobs"].len > EDIT_KNOBS_MAX:
       fail(id & "/edit_knobs: " & $c["edit_knobs"].len & " knobs; a switch edits up to " & $EDIT_KNOBS_MAX)
@@ -1301,6 +1277,12 @@ proc status_of(l: var Lowering, doc: JsonNode): JsonNode =
   if knobs.len > 0: result["knobs"] = knobs
   if result.len == 0: result = nil
 
+proc check_document*(doc: JsonNode) =
+  ## Refuse a document with a key nothing reads, a list given as an object or
+  ## a color past its palette (`keys.check_keys`), saying where.
+  let bad = check_keys(doc, doc_palette(doc).count)
+  if bad != "": fail(bad)
+
 proc lower_doc(doc: JsonNode): JsonNode
 
 proc lower*(doc: JsonNode): JsonNode =
@@ -1317,6 +1299,7 @@ proc lower_doc(doc: JsonNode): JsonNode =
   if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
   let old = old_keys(doc)
   if old != "": fail(OLD_FORMAT & " (" & old & ")")
+  check_document(doc)
   var l = Lowering(doc: doc, bindings: new_jobject(), palette: doc_palette(doc), unlit: rig_unlit(doc),
                    hold_ms: doc{"hold_ms"}.get_int(DEFAULT_HOLD_MS))
   for p in doc{"pages"}.get_elems:

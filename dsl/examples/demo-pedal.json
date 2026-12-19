@@ -1,7 +1,6 @@
 {
   "icapn": 1,
   "name": "Helix demo",
-  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). One gear, the Helix on ch2: a toggle per block, each block's knobs; the amp choice is a list on the Pedal turning one amp block on at a time. Colors are palette indices.",
   "gear": {
     "pedal": {
       "lists": [

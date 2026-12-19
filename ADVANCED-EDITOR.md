@@ -221,7 +221,10 @@ ordinary steps, which can then be seen and edited like any others.
     now waits 0.3 s.
 
   When held isn't offered while holding the switch edits its knobs, and the
-  panel says why. A switch with When held steps edits no knobs by default.
+  panel says why. A switch with When held steps edits no knobs by default, and
+  nor does one with `hold` steps (the editor writes none, but a file can have
+  them: the format refuses both on one switch, so the editor leaves its knobs
+  out and the panel says why).
   **Hold to edit knobs** is one list, a row per knob of the gear it acts on:
   `[x] (color) Gear - Knob [name]`. It ticks up to 7 (the first three by
   default); a ticked knob's color dot opens the palette (and Automatic: the
@@ -570,7 +573,8 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   flash, or a program needing more working memory than the pedal gives one:
   "The rig needs too much memory on the pedal: its memories, snapshots and
   timers take N bytes, X over the 8192 the pedal gives them": `check.nim`, the
-  same on either engine) isn't sent: the pedal keeps
+  same on either engine; a document with a key nothing reads, opened from a
+  file: the compiler's message naming where, SCHEMA-V1 §1) isn't sent: the pedal keeps
   running the last one that could ("Runs the last version that could" under
   its screen), and the next edit that fixes it goes.
 - **Sending:** "Sending…" in the Pedal bar while an upload is on its way (after a

@@ -4171,6 +4171,7 @@ proc switch_panel(i: int): VNode =
     elif hu != "":
       hint(case hu
         of "held": "Holding it does its When held steps, so it doesn't edit knobs."
+        of "hold": "Holding it does its hold steps (from the file it came in), so it doesn't edit knobs."
         of "momentary": "Holding it keeps it at " & c["states"][1].name_of("its second state") &
                         " (Back to " & c["states"][0].name_of("the first") & " when let go), so it doesn't edit knobs."
         else:

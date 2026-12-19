@@ -770,6 +770,9 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   ## DocumentError, LowerError or CompileError.
   if doc == nil or doc.kind != JObject: fail("the document isn't an object")
   if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
+  let old = old_keys(doc)
+  if old != "": raise new_exception(LowerError, OLD_FORMAT & " (" & old & ")")
+  check_document(doc)               # (a document of standard switches is never lowered)
   var ctl = if base_controls != nil: base_controls.copy else: new_j_object()
   for key in ["switches", "expression"]:
     if ctl{key} == nil: ctl[key] = new_j_array()
