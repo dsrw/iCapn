@@ -2,7 +2,7 @@
 // live_store.nim), end to end on the firmware: a rig with a toggle, a list and
 // a knob (as `rulesc upload` stores it), booted: its start step, then its whole
 // state, once (the knob where it starts). Then played on the pedal: the toggle on (switch 1), the list on
-// (switch 2), the knob up 5 (holding switch 3, then switch 10). Past the 5 s the
+// (switch 2), the knob up 5 (holding switch 3, then switch 10). Past the 1 s the
 // pedal waits after the last change, restarted with its flash as it is: the
 // start step again, then the state as it was left, each message once; and it
 // plays on from there (switch 1 turns the toggle off). On the emulator, with
@@ -86,7 +86,7 @@ async function scenario(engine) {
         played.at(-1) === '176 40 69', JSON.stringify(played));
   if (engine !== 'nemu') return;
 
-  // 5 s after the last change it's kept; restarted with the flash as it is.
+  // 1 s after the last change it's kept; restarted with the flash as it is.
   run(6000);
   const flash = core._flash().slice();
   core = boot(engine, flash);

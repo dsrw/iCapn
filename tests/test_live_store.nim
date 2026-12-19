@@ -65,9 +65,10 @@ proc drained(app: var IoApp, step = 1): seq[seq[uint8]] =
   result.add app.midi_of()
 
 proc settle(app: var IoApp) =
-  ## Long enough for a change to be seen (a quarter second) and saved (5 s after).
+  ## Long enough for a change to be seen (a quarter second) and saved (1 s after),
+  ## and for a config changed with it to be saved too (2.5 s after).
   discard app.pass(300)
-  discard app.pass(5200)
+  discard app.pass(2700)
 
 proc tap(app: var IoApp, i: int) =
   app.hal.sw_down[i] = true; discard app.pass()
@@ -105,7 +106,7 @@ proc played_state_ok(app: IoApp) =
   check app.engine.sw[4].is_on and app.engine.enc_value == 64 + 3
 
 suite "the kept state: saved, and back at boot (live_store.nim)":
-  test "saved 5 s after the last change, not before; a restart puts it all back":
+  test "saved 1 s after the last change, not before; a restart puts it all back":
     live_reset()
     flashed()
     var app = boot()
@@ -113,9 +114,9 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     check app.rules_on and app.gain == 64 and app.mem("amp.boost") == 0
     app.play()
     app.played_state_ok()
-    discard app.pass(3000)
+    discard app.pass(600)
     check app.live.saves == 0                         # still settling
-    discard app.pass(2500)
+    discard app.pass(500)
     discard app.pass(300)
     check app.live.saves == 1                         # one write for all of it
     discard app.pass(10_000)

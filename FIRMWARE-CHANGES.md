@@ -1208,7 +1208,7 @@ toe (11) and the boot message (31).
      momentary press, not the config or program: the state is never part of a rig
      (not in the document, the config, the program, a saved rig's bundle, or anything
      read over SysEx; `test_live_store` reads a saved rig back to check).
-   - When: core0 looks every 250 ms; a change is written 5 s after the last one (30 s
+   - When: core0 looks every 250 ms; a change is written 1 s after the last one (5 s until 2026-12-19; 30 s
      at most while it keeps changing), only if it differs from what's kept. Before the
      rig changes (Save rig, Load rig, an upload, Factory reset, a restart for an
      update) what's pending is written first, under the rig it belongs to.

@@ -104,7 +104,7 @@ Two layers (see memory `icaptain-binding-layers`):
   with `flashLog2`). Demo rigs are kept deflated too (`tools/demo_rigs.nim` uses zlib).
   The kept state (each rig as it was left, across a power cycle, sent at boot and on a rig
   loaded: `live_store.nim`, FIRMWARE-CHANGES 73; 0x1F2000 in flash, never part of a rig; RAM on
-  the host engine; none on the ESP32-S3): `tests/test_live_store.nim` (in `test_all`: the 5 s
+  the host engine; none on the ESP32-S3): `tests/test_live_store.nim` (in `test_all`: the 1 s
   debounce, power cuts at every flash operation, a full half moved, per rig, read back with no
   trace) and `node sim/live_state_selftest.mjs` (a knob and a toggle played, the emulator
   restarted with its flash: back, and the state sent once after the start steps; both engines).

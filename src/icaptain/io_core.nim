@@ -70,9 +70,11 @@ const
 const
   LIVE_CHECK_MS = 250'u32
     ## How often core0 looks whether the rig's state changed (a hash of it).
-  LIVE_SAVE_MS = 5000'u32
+  LIVE_SAVE_MS = 1000'u32
     ## The rig's state is saved this long after it last changed (`live_store`):
-    ## a knob turned through its range is one write, not one a step...
+    ## a knob turned through its range is one write, not one a step. (Short, so
+    ## a pedal switched off soon after a change keeps it; a save is a page or two
+    ## programmed, and the log's halves wear slowly: see FIRMWARE-CHANGES 73)...
   LIVE_SAVE_MAX_MS = 30_000'u32
     ## ...and a state that never settles (a timer's steps) is saved this often at most.
   RESYNC_GAP_MS = 3'u32
