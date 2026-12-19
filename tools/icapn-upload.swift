@@ -197,6 +197,16 @@ func hello() {
   print(n == 0 ? "no rules program stored" :
         String(format: "rules program: %d bytes, crc %08x", n, getNum(b, 12, 5)))
   print(String(format: "config: %d bytes, crc %08x", getNum(b, 17, 3), getNum(b, 20, 5)))
+  if b[0] >= 15 && b.count > 79 {
+    let ff = b[56]
+    print(String(format: "firmware %d.%d.%d, build %08x, running slot %@%@; bootloader version %d",
+                 Int(b[35]), Int(b[36]), Int(b[37]), getNum(b, 51, 5), ff & 4 != 0 ? "B" : "A",
+                 ff & 2 != 0 ? " (on trial)" : "", Int(b[58])))
+    print(String(format: "slot A %d KB; slot B %@; saved rigs from 0x%06x", getNum(b, 69, 5) / 1024,
+                 getNum(b, 64, 5) == 0 ? "not placed" :
+                   String(format: "%d KB at 0x%06x", getNum(b, 64, 5) / 1024, getNum(b, 59, 5)),
+                 getNum(b, 74, 5)))
+  }
 }
 
 func read(_ target: UInt8) -> [UInt8] {
