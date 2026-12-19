@@ -37,7 +37,6 @@
     },
     "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } },
     "on_midi": { "type": "array", "items": { "$ref": "#/$defs/inboundHandler" } },
-    "snapshots": { "type": "array", "items": { "$ref": "#/$defs/snapshot" }, "description": "Named sets of states that `store` copies into a slot and `recall` restores (user scenes)." },
     "start": { "$ref": "#/$defs/actionList", "description": "run once at power-on (not on an upload)" },
     "touched": { "$ref": "#/$defs/actionList", "description": "run when anything on the pedal is touched (a switch pressed, the encoder turned or pushed, a pedal moved), before what it does" },
     "power_changed": { "$ref": "#/$defs/actionList", "description": "run when the pedal goes onto or off power (USB); {\"pedal\": \"power\"} reads which" },
@@ -78,18 +77,6 @@
         "min": { "type": "integer" },
         "max": { "type": "integer" },
         "default": {},
-        "persist": { "type": "boolean", "default": false, "description": "ignored: the pedal keeps every state" }
-      }
-    },
-
-    "snapshot": {
-      "type": "object",
-      "required": ["id", "states"],
-      "additionalProperties": false,
-      "properties": {
-        "id": { "type": "string" },
-        "states": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 32 },
-        "slots": { "type": "integer", "minimum": 1, "maximum": 8, "default": 1 },
         "persist": { "type": "boolean", "default": false, "description": "ignored: the pedal keeps every state" }
       }
     },
@@ -367,8 +354,6 @@
         { "properties": { "op": { "const": "set_light" }, "switch": { "$ref": "#/$defs/expr" }, "color": { "$ref": "#/$defs/expr" }, "level": { "$ref": "#/$defs/expr" } }, "required": ["op", "switch", "color"], "additionalProperties": false, "description": "Show the color (at `level`%, or its own) on switch n (1-based) above its own light, until cleared or a restart." },
         { "properties": { "op": { "const": "clear_lights" }, "switch": { "$ref": "#/$defs/expr" } }, "required": ["op"], "additionalProperties": false, "description": "That switch (every switch without one) back to its own light." },
         { "properties": { "op": { "const": "set_brightness" }, "value": { "$ref": "#/$defs/expr" } }, "required": ["op", "value"], "additionalProperties": false, "description": "The brightness the pedal shows (0..100), for now: never saved; its own brightness changing, another set_brightness or the rig replaced ends it." },
-        { "properties": { "op": { "const": "store" }, "snapshot": { "type": "string" }, "slot": { "$ref": "#/$defs/expr" } }, "required": ["op", "snapshot"], "additionalProperties": false, "description": "Copy the snapshot's states into `slot` (default 0)." },
-        { "properties": { "op": { "const": "recall" }, "snapshot": { "type": "string" }, "slot": { "$ref": "#/$defs/expr" } }, "required": ["op", "snapshot"], "additionalProperties": false, "description": "Restore the snapshot's states from `slot`; a state a binding mirrors also sends that binding's bypass. A never-stored slot does nothing." },
         { "properties": { "op": { "const": "set_switch" }, "switch": { "type": "integer", "minimum": 1, "maximum": 16 }, "on": { "$ref": "#/$defs/expr" }, "value": { "$ref": "#/$defs/expr" } }, "required": ["op", "switch"], "additionalProperties": false, "description": "Put a standard switch in a state as if it were pressed into it: it sends its own messages. `value` is for switches that have one (toggles: on from 64)." },
         { "properties": { "op": { "const": "script" }, "lang": { "type": "string" }, "src": { "type": "string" }, "note": { "type": "string" } }, "required": ["op", "src"], "additionalProperties": false, "description": "ESCAPE HATCH — Turing-complete, OFF the required path. May be unimplemented in v0." }
       ]

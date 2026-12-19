@@ -1,6 +1,6 @@
 # iCap'n DSL v0.2 — bounded reactive-rules typed-node-tree
 
-**Status:** v0.2 (2026-12-11): v0 (2026-12-08) plus `match`, timers, snapshots, `add`/`sub`
+**Status:** v0.2 (2026-12-11): v0 (2026-12-08) plus `match`, timers, `add`/`sub`
 and the execution rules in §5, which close the gaps found while encoding the evals (see
 `evals/README.md`). Trees declaring `"icapn_dsl": "0.1"` stay valid. Canonical serialization = **JSON**
 (`schema.json` is the JSON-Schema). YAML is a human view only (see `examples/*.yaml`).
@@ -38,7 +38,6 @@ Expressions are pure (side-effect free). Genuine computation is quarantined in t
   "param_edit": { "enabled": true, "enter": "hold", "hold_ms": 2000 },
   "controls": [ /* switches, encoder, expression inputs */ ],
   "on_midi":  [ /* optional: global inbound feedback handlers */ ],
-  "snapshots": [ /* optional: user scenes, see §2.8 */ ],
   "start":    [ /* optional: actions run once at power-on and on a rig loaded on the pedal (not on an upload) */ ],
   "resync":   [ /* optional: sends only: the rig's state as it stands, sent after the start steps
                    and after an upload (v1 lowering writes it: each toggle, list, knob) */ ],
@@ -75,7 +74,7 @@ The resolution of a device-DB lookup. Keeps *facts* (which CC) out of the logic 
   and `clear_scene` set it (and individual buttons set it via `toggle`/`set`), so a scene and a
   stomp button that touch the same effect share **one truth** and both LEDs stay correct.
 - `send_on` / `send_off` — optional actions run after the effect turns on / off, however it's
-  turned (`effect`, a radio group, a scene, a snapshot recalled). A binding with these and no
+  turned (`effect`, a radio group, a scene). A binding with these and no
   `bypass` sends only them.
 - `params[]` — editable params for param-edit mode (also referenced by a control's `params`).
 - `position` — CC that carries an expression pedal's continuous position.
@@ -93,14 +92,14 @@ The resolution of a device-DB lookup. Keeps *facts* (which CC) out of the logic 
 { "id":"n",    "type":"int",  "min":0, "max":127, "default":64 }
 ```
 Any control may read/write any named state → this is how buttons share state (cross-reference).
-Every state survives a power cycle: the pedal keeps each rig's states and snapshots itself
+Every state survives a power cycle: the pedal keeps each rig's states itself
 (`live_store.nim`, kept on the pedal, never in the rig). `persist` (format 14 and before) is
 ignored.
 
 An enum may have **chosen** steps, `"chosen": {value: [actions]}`: what choosing that value
 does (a v1 list's option: its messages, the toggles it turns on, its own steps), stored once.
-`choose` runs them, even when the value was already current; `set` (and a snapshot recalled,
-the default at power-on) only remembers. Steps that run steps of their own (chosen steps, a
+`choose` runs them, even when the value was already current; `set` (and the default at
+power-on) only remembers. Steps that run steps of their own (chosen steps, a
 binding's `send_on` / `send_off`) nest at most 8 deep and 256 times in one event: past that,
 that chain is skipped (a loop stops instead of running away).
 
@@ -228,13 +227,10 @@ Any of them may say where it goes: `"output": "usb"` (the pedal's USB only) or `
 only: the DIN jack, and the Mate over the radio); without, both. v1 documents never set it (gear
 has no `output` since FIRMWARE-CHANGES 42), so their messages go everywhere.
 
-### 2.8 `snapshots[]` — user scenes (capture live state)
-```jsonc
-{ "id":"user", "states":["s1_on","s2_on","s3_on","s4_on"], "slots":1 }
-```
-`store` copies the listed states into a slot; `recall` restores them. Recalling a state that a
-binding's `state` mirrors **sends that binding's bypass**, so the device follows. A slot never
-stored recalls nothing. Up to 8 slots and 32 states per snapshot.
+### 2.8 (gone) `snapshots[]`
+v0.2 had user scenes here, `snapshots` with `store` / `recall`; they're gone (program format 16,
+FIRMWARE-CHANGES 79). A v1 document keeps live state in a group instead (`{"op":"store","group":id}`,
+recalled by `apply`: SCHEMA-V1.md), which lowers to ordinary states and `set`s.
 
 ---
 
@@ -259,8 +255,6 @@ stored recalls nothing. Up to 8 slots and 32 states per snapshot.
 | `set_light` | `{"op":"set_light","switch":expr,"color":expr,"level":expr}` | show the color (at `level`%, or its own without) on switch n (1-based) above its own light, until cleared |
 | `clear_lights` | `{"op":"clear_lights","switch":expr}` | that switch back to its own light; without `switch`, every switch |
 | `set_brightness` | `{"op":"set_brightness","value":expr}` | the brightness the pedal shows (0..100: LEDs and screen), for now: never saved; its own brightness changing (the encoder, setup, an editor), another `set_brightness`, or the rig replaced ends it |
-| `store` | `{"op":"store","snapshot":id,"slot":expr}` | copy the snapshot's states into `slot` (default 0) |
-| `recall` | `{"op":"recall","snapshot":id,"slot":expr}` | restore them (see §2.8) |
 | `set_switch` | `{"op":"set_switch","switch":n,"on":expr}` / `…"value":expr` | put standard switch n in that state as if pressed: it sends its own messages (toggles: value ≥ 64 is on) |
 | `script` | `{"op":"script","lang":"nim","src":"...","note":"escape hatch"}` | **STUB, off required path** |
 
@@ -335,7 +329,7 @@ stores hex.
   press; a second press fires `doubletap` instead, never `press`. Switches without `doubletap`
   get `press` immediately.
 - **Timers** fire in deadline order (ties: the one started first). Re-starting a running timer
-  moves its deadline. Timers don't survive a power cycle; states and snapshots do (the pedal keeps them).
+  moves its deadline. Timers don't survive a power cycle; states do (the pedal keeps them).
 
 ---
 
@@ -367,6 +361,6 @@ stores hex.
 | state bool/enum-cycle/shared/live-props/group | `state` + `cycle` + `get`/`ctl`/`group` |
 | state machine, exactly one branch | `match` action |
 | time-based behavior (auto-off, debounce) | `after` / `cancel` + `{"timer":…}` |
-| capture live state into a user scene | `snapshots` + `store` / `recall` |
+| capture live state into a user scene | ordinary states: v1's group `store` lowers to them (§2.8) |
 | counters, next/prev | `add` / `sub` + int `min`/`max` clamping |
 | escape hatch (off required path) | `script` action + script-expr |

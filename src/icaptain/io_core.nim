@@ -597,7 +597,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
       self.log_rules(2)
       return SE_INVALID
     # It replaces the running one live: what it still has (memories, knob
-    # values, snapshots) is copied out first, since the old program's flash is
+    # values) is copied out first, since the old program's flash is
     # about to be rewritten.
     let had = self.rules_loaded
     self.flush_live()

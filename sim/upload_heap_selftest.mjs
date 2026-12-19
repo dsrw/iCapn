@@ -177,11 +177,11 @@ const SHAPES = {
     }
     return d;
   },
-  // The most working memory a program can need (WORKING_MEMORY_MAX,
-  // rules/program.nim, is more than any fits in a program's 16 KB now that a
-  // rig has no snapshots): the Pedal's own memories, all in a group a Store
-  // in group step keeps values in (a memory more for each), switch 1 holding
-  // to store it, switch 2 to apply it. (Not on std_pages' records: a rig with
+  // The most memories a program can have (WORKING_MEMORY_MAX, rules/program.nim,
+  // is more than any rig the editor takes can need, now that there are no
+  // snapshots: about 1 KB here; timers can need the most, about 2.3 KB): the
+  // Pedal's own memories, all in a group a Store in group step keeps values in
+  // (a memory more for each), switch 1 holding to store it, switch 2 to apply it. (Not on std_pages' records: a rig with
   // a program stores its source, which names their gear, and 80 of them with
   // that are more than the config holds.)
   memory: (k) => {
@@ -223,7 +223,7 @@ const SHAPES = {
 const takes = (u) => !u.error && u.config.length <= MAX && u.program.length <= RULES_MAX;
 const workingMemory = (prog) => {     // (rules/program.nim's `working_memory`, from the header)
   const h = (k) => (prog[2 * k] | prog[2 * k + 1] << 8) << 16 >> 16;
-  return 4 * h(4) + 2 * h(19) + 16 * h(14) + 4 * h(28) + h(12) + 5 * 8;
+  return 4 * h(4) + 2 * h(17) + 16 * h(12) + 3 * 8;     // (memories, knobs, timers, the lists' own)
 };
 const WORKING_MEMORY_MAX = 8 * 1024;
 const changed = (d, i) => Object.assign(d, { display: Object.assign({}, d.display, { switches: i % 2 === 0 }) });
@@ -260,7 +260,7 @@ for (const [shape, make] of Object.entries(SHAPES)) {
   }
   else if (shape === 'memory') {
     const wm = workingMemory(u0.program);
-    check('memory: the most working memory a program the pedal takes can need', takes(u0) &&
+    check('memory: the most memories a program the pedal takes can have', takes(u0) &&
           wm <= WORKING_MEMORY_MAX && !takes(upload(make(k + 1))),
           `(${k} memories: ${wm} of ${WORKING_MEMORY_MAX} bytes; ${u0.config.length} of config, ${u0.program.length} of program)`);
   } else

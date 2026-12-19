@@ -499,14 +499,16 @@ function rigsLow(flash) {
   return out;
 }
 
-// Rigs saved over SysEx, and what each reads back as.
-async function saveRigs(p) {
+// Rigs saved over SysEx, and what each reads back as. `programs: false`: their
+// configs alone, for a firmware that takes only programs of an older format
+// (the previous protocol's runs format 15; this one's are 16).
+async function saveRigs(p, { programs = true } = {}) {
   const B = bridge();
   const rigs = [['Band', 'rig-band', 'snapshot-groups'], ['Solo set', 'rig-solo', 'band-rig'], ['Loops', 'rig-loops', 'loop-modes'],
                 ['Band 2', 'rig-band-2', 'snapshot-groups'], ['Solo 2', 'rig-solo-2', 'band-rig']];
   for (const [name, id, ex] of rigs) {
     const up = B.upload(rigDoc(name, id, ex));
-    await p._raw.saveRig({ config: Uint8Array.from(up.config), program: Uint8Array.from(up.program) });
+    await p._raw.saveRig({ config: Uint8Array.from(up.config), program: Uint8Array.from(programs ? up.program : []) });
   }
   return rigsNow(p);
 }
@@ -542,7 +544,7 @@ async function fromPrevious() {
   check('protocol 14\'s firmware: held, it can be updated, its slots as they were', p.state === 'firmware' &&
         p.info.protocol === 14 && p.firmware.pedal.canUpdate && !p.firmware.pedal.resize && p.info.firmware.bootVersion === 1,
         JSON.stringify({ state: p.state, fw: p.info.firmware, firmware: p.firmware }));
-  const kept = await saveRigs(p);
+  const kept = await saveRigs(p, { programs: false });
   check('...five rigs saved on it', kept.length === 5, JSON.stringify(kept.map((r) => r.name)));
   const r = await timedUpdate(p);
   check('...updated over SysEx (raw: it can\'t inflate), into B, connected', r.ok && !r.stats.deflated && p.state === 'connected' &&

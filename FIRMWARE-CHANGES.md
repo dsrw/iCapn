@@ -24,8 +24,8 @@ does. "Verify" means check what the firmware already does before building.
    reboot, but reset everything; now an upload keeps what still fits:
    - a program keeps each memory whose id (now in the program, format 5) and
      type are unchanged: an amount clamped to its new range, an option by its
-     name; a knob's value by its channel and CC; a snapshot's slots when it
-     holds the same memories. New memories start at their start values.
+     name; a knob's value by its channel and CC (and, until 79, a snapshot's
+     slots when it held the same memories). New memories start at their start values.
      Nothing is sent: the gear is where it was.
    - a config keeps a control's state when it still sends the same thing
      (advanced, or the same mode, channel and CC); its colors may change, and
@@ -1459,3 +1459,50 @@ toe (11) and the boot message (31).
    - A rig uploaded in the first millisecond after power-on had its radio settings
      never applied (`radio_at` 0 is "none"); now at least 1. The host test that
      tripped over it now and then waits for them.
+
+79. **v0.2's snapshots gone (program format 16).** Done. No v1 document reached
+   them since snapshots were folded into groups (a group's `store`, recalled by
+   `apply`, lowers to ordinary memories and `set`s: SCHEMA-V1 §3); now the rest
+   is gone too:
+   - the tree's `snapshots` and its `store` / `recall` with a snapshot
+     (`dsl/schema.md` §2.8, `schema.json`, the authoring grammar and validator):
+     the compiler refuses them as unknown actions, as v1's lowering already did;
+   - the program's snapshot table, `OP_STORE` / `OP_RECALL` (the opcodes after
+     them move down) and three header slots (`H_SNAPSHOTS`, `H_SNAPSHOTS_OFF`,
+     `H_SNAP_VALUES`; the header is 33 words, the slots after them move down).
+     `FORMAT_VERSION` 16: older firmware refuses the program ("unsupported
+     version") and the editor offers the update. As with each format before a
+     release, a pedal updated doesn't run its stored format 15 program, nor
+     load a saved rig holding one, until the rig is sent again from the editor;
+   - the runtime's slots (`snap_values`, `snap_stored`, store, recall) and
+     `Runtime.keep`'s `KeptSnapshot`s: what a program replaced live keeps is its
+     memories and knobs;
+   - the kept state's snapshot records (`live_store.nim`, body layout 2: a body
+     of layout 1 isn't read, so a rig's kept state from before starts afresh, as
+     after any update);
+   - the reference engine's `store` / `recall`, and the v0.2 evals made of them
+     (E11 mute-solo, E14 user-scene: `dsl/evals/README.md` says what does them in v1);
+   - **Working memory**: a program's is now its memories, knobs and timers and
+     those three lists' own (`working_memory`: 3 lists, 5 before, so every program
+     16 bytes less: the demo rigs 52-204 bytes). No rig the editor takes comes near
+     `WORKING_MEMORY_MAX` (8 KB, kept): its program and its source fill their 16 KB
+     first, at about 2.3 KB (141 timers, the source filling the config) or 1 KB
+     (116 memories kept by a group's `store`). It bounds only a v0.2 tree sent by
+     `rulesc` (about 2000 memories or 500 timers), whose replacement live needs
+     about 48 KB by its sizes (the old working memory, 16 bytes kept a memory,
+     the new one): not measured, far under the 124.2.
+     The heap selftest's `memory` shape is the most memories, not the most working
+     memory.
+   - App: slot A 618,932 -> 611,796 bytes (7,136 saved; 93% of the 640 KB slot).
+   - Heap (`upload_heap_selftest`, before -> after): no rig the editor makes had
+     snapshots, so nothing is saved there: in use after each upload within 0.2 KB of
+     before (the most 58.2 KB), the uploads' break at most 76.0 -> 80.0 KB (one 4 KB
+     step of the break, the heap laid out a little differently; 44 KB under the
+     124.2), saved rigs and power-on the same (at most 104.0 and 76.0 KB, std_pages),
+     core0's stack 3904 -> 3848 bytes at most.
+   - `dfu_selftest`'s rigs saved on the previous protocol's firmware (format 15)
+     are their configs alone: it refuses a format 16 program.
+   - Checked by `test_rules` (working memory from the header with memories and
+     timers, and its refusal; a program replaced live; a v0.2 `store` / `recall`
+     refused), `test_all` (`test_live_store`: a memory's 9 bytes, a layout-1 body
+     not read) and the node selftests.

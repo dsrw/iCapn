@@ -965,7 +965,7 @@ proc lower_gear(l: var Lowering) =
           l.bindings[m] = %*{"on_value": 127, "off_value": 0, "state": m}
         continue
       # A binding for every toggle of gear: turning it, however it's turned
-      # (a step, a group, a snapshot recalled), sends its CC if it has one
+      # (a step, a group applied), sends its CC if it has one
       # (then runs its own steps: `lower_toggle_steps`).
       var b = %*{"on_value": t{"on"}.get_int(127), "off_value": t{"off"}.get_int(0), "state": m}
       if t.has_cc:
@@ -1117,7 +1117,7 @@ proc lower_chosen(l: var Lowering) =
   ## option does wherever it's chosen (a step, a group): its messages, the
   ## toggles it turns on and off, its own steps (`do`; the Pedal's lists'
   ## and pages' too). Writes that only remember (the gear reporting itself,
-  ## `"send": false`, a snapshot) run none of it.
+  ## `"send": false`) run none of it.
   l.ctl = ""
   for gid, g in l.gear.pairs:
     for li in g.parts(LISTS):
@@ -1167,16 +1167,12 @@ proc send_steps(l: var Lowering, gid: string, xs: JsonNode): seq[JsonNode] =
   l.own_channel = 0
 
 proc memory_refs(n: JsonNode, into: var HashSet[string]) =
-  ## The memories a lowered tree reads or writes (`get`, `target`, `ref`, a
-  ## snapshot's `states`).
+  ## The memories a lowered tree reads or writes (`get`, `target`, `ref`).
   if n == nil: return
   case n.kind
   of JObject:
     for k, v in n.pairs:
       if k in ["get", "target", "ref"] and v.kind == JString: into.incl v.get_str
-      elif k == "states" and v.kind == JArray:
-        for x in v:
-          if x.kind == JString: into.incl x.get_str
       memory_refs(v, into)
   of JArray:
     for x in n: memory_refs(x, into)

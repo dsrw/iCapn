@@ -269,7 +269,9 @@ scene or snapshot.
   is left alone), `clear` turns off the toggles it turns on as stored, and
   `{"group": id}` matches what was stored. Its actions are done as written.
   (It replaces v0.2's snapshots, 2026-12-18: a `store` with nothing more,
-  `recall` and the document's `snapshots` are refused.)
+  `recall` and the document's `snapshots` are refused. It lowers to ordinary
+  memories and `set`s; v0.2's own snapshots are gone from the tree, the
+  program and the pedal too: program format 16, FIRMWARE-CHANGES 79.)
 - Any of them can take **the group a list names** instead of a fixed one:
   `{"op": "apply", "group": {"option": "pedal", "part": "sw5"}}`. A list's
   options may each name a group (`"group": "orange"`); the step applies (or

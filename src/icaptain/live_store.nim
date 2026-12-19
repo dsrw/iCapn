@@ -1,6 +1,6 @@
 ## The state the pedal keeps of each rig across a restart: its knobs' values,
-## its memories (toggles, lists, numbers), its snapshots' slots, the page it's
-## on, and the standard controls' on/off and the encoder's value (FIRMWARE-CHANGES
+## its memories (toggles, lists, numbers; what a group's `store` kept among
+## them), the page it's on, and the standard controls' on/off and the encoder's value (FIRMWARE-CHANGES
 ## 73). Never part of the rig: not in its config, its program, its document or
 ## a saved rig's bundle, so a rig shared, saved or read back is exactly the rig.
 ## It's this pedal's, kept alongside each rig, by the rig's fingerprint
@@ -47,7 +47,7 @@ const
   KIND_STATE* = 1'u8
   KIND_DROP* = 2'u8
   KIND_SEAL* = 3'u8
-  LIVE_FORMAT = 1'u8              ## the body's layout (below)
+  LIVE_FORMAT = 2'u8              ## the body's layout (below); 2: no snapshots
   LIVE_BODY_MAX* = 3072
     ## A rig's state at most: what doesn't fit (a very big rig, every memory
     ## changed) is left out, in the body's order, so the page, the standard
@@ -297,8 +297,6 @@ proc put*(s: var LiveStore, hal: var Hal, key: uint32, kind: uint8, body: open_a
 #     u16 n switches x (u32 page, u8 index, u32 sig, u8 on, i8 led)
 #   the program's knobs: u16 n x (u16 channel, u8 cc, i16 value)
 #   its memories: u16 n x (u32 id, u8 type, i32 value: an option's name hashed)
-#   its snapshots: u8 n x (u8 count, count x u32 id, u8 slots, u8 stored,
-#     count x slots x (u8 type, i32 value))
 #
 # Each list stops where the body would pass LIVE_BODY_MAX (the rest of that
 # rig's state isn't kept: it starts as the rig has it).
@@ -330,7 +328,7 @@ proc encode*(st: LiveState): seq[uint8] =
   result.put_u16(0)
   var n = 0
   for x in e.switches:
-    if not room(11 + 2 + 2 + 1): break
+    if not room(11 + 2 + 2): break
     result.put_u32(x.page)
     result.add uint8(x.index)
     result.put_u32(x.sig)
@@ -343,7 +341,7 @@ proc encode*(st: LiveState): seq[uint8] =
   result.put_u16(0)
   n = 0
   for p in k.params:
-    if not room(5 + 2 + 1): break
+    if not room(5 + 2): break
     result.put_u16(p.channel)
     result.add uint8(p.cc)
     result.put_u16(p.value)
@@ -353,24 +351,11 @@ proc encode*(st: LiveState): seq[uint8] =
   result.put_u16(0)
   n = 0
   for m in k.memories:
-    if not room(9 + 1): break
+    if not room(9): break
     result.put_u32(m.id)
     result.put_value(m.v)
     inc n
   result[at] = uint8(n and 0xFF); result[at + 1] = uint8(n shr 8)
-  at = result.len
-  result.add 0
-  n = 0
-  for sn in k.snapshots:
-    let size = 1 + 4 * sn.ids.len + 2 + 5 * sn.values.len
-    if n == 255 or not room(size) or sn.ids.len > 255: break
-    result.add uint8(sn.ids.len)
-    for id in sn.ids: result.put_u32(id)
-    result.add uint8(sn.slots)
-    result.add sn.stored
-    for x in 0 ..< sn.values.len: result.put_value(sn.value(x))   # (each with its type, as it was)
-    inc n
-  result[at] = uint8(n)
 
 type Reader = object
   b: ptr UncheckedArray[uint8]
@@ -445,19 +430,4 @@ proc decode*(b: open_array[uint8], st: var LiveState): bool =
     m.id = r.u32()
     m.v = r.value()
     st.kept.memories.add m
-  for j in 0 ..< r.u8():
-    if not r.ok: break
-    var sn: KeptSnapshot
-    let c = r.u8()
-    for x in 0 ..< c: sn.ids.add r.u32()
-    sn.slots = r.u8()
-    sn.stored = uint8(r.u8())
-    sn.types = new_seq[StateType](c)
-    for x in 0 ..< c * sn.slots:
-      if not r.ok: break
-      let v = r.value()
-      if x < c: sn.types[x] = v.ty
-      elif v.ty != sn.types[x mod c]: r.ok = false      # (a memory's type is its own in every slot)
-      sn.values.add v.raw
-    st.kept.snapshots.add sn
   r.ok and r.i == b.len
