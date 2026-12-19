@@ -97,12 +97,36 @@
         "$ref": "#/$defs/inboundHandler"
       }
     },
-    "snapshots": {
+    "start": {
+      "$ref": "#/$defs/actionList",
+      "description": "run once at power-on (not on an upload)"
+    },
+    "touched": {
+      "$ref": "#/$defs/actionList",
+      "description": "run when anything on the pedal is touched (a switch pressed, the encoder turned or pushed, a pedal moved), before what it does"
+    },
+    "power_changed": {
+      "$ref": "#/$defs/actionList",
+      "description": "run when the pedal goes onto or off power (USB); {\"pedal\": \"power\"} reads which"
+    },
+    "timers": {
       "type": "array",
+      "description": "Timers with their own steps: an `after` without `do` (re)starts one.",
       "items": {
-        "$ref": "#/$defs/snapshot"
-      },
-      "description": "Named sets of states that `store` copies into a slot and `recall` restores (user scenes)."
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "do": {
+            "$ref": "#/$defs/actionList"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -110,6 +134,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "name": {
+          "type": "string",
+          "description": "shown in the editor; renaming keeps the id"
+        },
         "bypass": {
           "$ref": "#/$defs/midi"
         },
@@ -142,9 +170,13 @@
           },
           "maxItems": 8
         },
-        "name": {
-          "type": "string",
-          "description": "shown in the editor; the id stays the same when it's renamed"
+        "send_on": {
+          "$ref": "#/$defs/actionList",
+          "description": "run after it turns on, however it's turned"
+        },
+        "send_off": {
+          "$ref": "#/$defs/actionList",
+          "description": "run after it turns off, however it's turned"
         }
       }
     },
@@ -188,38 +220,8 @@
         },
         "persist": {
           "type": "boolean",
-          "default": false
-        }
-      }
-    },
-    "snapshot": {
-      "type": "object",
-      "required": [
-        "id",
-        "states"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "states": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "maxItems": 32
-        },
-        "slots": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 8,
-          "default": 1
-        },
-        "persist": {
-          "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "ignored: the pedal keeps every state"
         }
       }
     },
@@ -318,6 +320,15 @@
         "label": {
           "type": "string"
         },
+        "short": {
+          "type": "string",
+          "description": "its switch's label while editing knobs (else the label)"
+        },
+        "switch": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "the footswitch that picks it while editing knobs (0: the board's)"
+        },
         "midi": {
           "$ref": "#/$defs/midi"
         },
@@ -342,6 +353,9 @@
     "control": {
       "oneOf": [
         {
+          "$ref": "#/$defs/standardControl"
+        },
+        {
           "$ref": "#/$defs/switchControl"
         },
         {
@@ -352,6 +366,119 @@
         }
       ]
     },
+    "standardControl": {
+      "description": "A control in the standard shape (UNIFIED-CONFIG.md): a standard mode and the fields of its controls.json record, no handlers and no id. The pedal's own settings can edit it; the rest are advanced.",
+      "type": "object",
+      "required": [
+        "kind",
+        "mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "switch",
+            "encoder",
+            "expression"
+          ]
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "momentary",
+            "toggle",
+            "pad",
+            "disabled",
+            "absolute",
+            "relative",
+            "continuous"
+          ]
+        },
+        "channel": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "cc": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "cc_enabled": {
+          "type": "boolean"
+        },
+        "on_messages": {
+          "type": "array"
+        },
+        "off_messages": {
+          "type": "array"
+        },
+        "feedback_mode": {
+          "enum": [
+            "auto",
+            "midi",
+            "disabled"
+          ]
+        },
+        "output": {
+          "enum": [
+            "usb",
+            "din"
+          ]
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 126
+        },
+        "lit_level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "unlit_color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 126
+        },
+        "unlit_level": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 100
+        },
+        "pad": {
+          "type": "object"
+        },
+        "min": {
+          "type": "integer"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "init": {
+          "type": "integer"
+        },
+        "cal_min": {
+          "type": "integer"
+        },
+        "cal_max": {
+          "type": "integer"
+        },
+        "push": {
+          "type": "object"
+        }
+      }
+    },
     "switchControl": {
       "type": "object",
       "required": [
@@ -360,6 +487,12 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "name": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        },
         "id": {
           "type": "string"
         },
@@ -369,6 +502,16 @@
         "index": {
           "type": "integer",
           "minimum": 1
+        },
+        "edit_arrows": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "the footswitches that step a knob down and up while it edits its params (else the board's)"
         },
         "mode": {
           "enum": [
@@ -411,6 +554,12 @@
               "items": {
                 "$ref": "#/$defs/inboundCase"
               }
+            },
+            "switch": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/switchCase"
+              }
             }
           }
         },
@@ -443,6 +592,12 @@
         "id": {
           "type": "string"
         },
+        "name": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        },
         "kind": {
           "const": "encoder"
         },
@@ -472,6 +627,12 @@
       "additionalProperties": false,
       "properties": {
         "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "short": {
           "type": "string"
         },
         "kind": {
@@ -533,10 +694,28 @@
         }
       }
     },
-    "inboundCase": {
+    "switchCase": {
+      "description": "Runs when standard switch `match` (any, if omitted) changes, however it changed. {\"input\":\"switch\"} is its number, {\"input\":\"value\"} its value.",
       "type": "object",
       "required": [
-        "match",
+        "do"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "do": {
+          "$ref": "#/$defs/actionList"
+        }
+      }
+    },
+    "inboundCase": {
+      "description": "Runs for number `match`, or any number without one; {\"input\":\"number\"}, {\"input\":\"value\"} and {\"input\":\"channel\"} read what came in.",
+      "type": "object",
+      "required": [
         "do"
       ],
       "additionalProperties": false,
@@ -574,6 +753,13 @@
               "minimum": 1,
               "maximum": 16
             },
+            "output": {
+              "enum": [
+                "usb",
+                "din"
+              ],
+              "description": "Where it goes: the pedal's USB only, or 5-pin MIDI only (the DIN jack, the Mate over the radio). Without: both."
+            },
             "cc": {
               "type": "integer",
               "minimum": 0,
@@ -601,6 +787,13 @@
               ],
               "minimum": 1,
               "maximum": 16
+            },
+            "output": {
+              "enum": [
+                "usb",
+                "din"
+              ],
+              "description": "Where it goes: the pedal's USB only, or 5-pin MIDI only (the DIN jack, the Mate over the radio). Without: both."
             },
             "program": {
               "type": "integer",
@@ -642,6 +835,13 @@
               ],
               "minimum": 1,
               "maximum": 16
+            },
+            "output": {
+              "enum": [
+                "usb",
+                "din"
+              ],
+              "description": "Where it goes: the pedal's USB only, or 5-pin MIDI only (the DIN jack, the Mate over the radio). Without: both."
             },
             "note": {
               "type": "integer",
@@ -895,11 +1095,10 @@
           "required": [
             "op",
             "timer",
-            "ms",
-            "do"
+            "ms"
           ],
           "additionalProperties": false,
-          "description": "Start (or restart) the one-shot timer `timer`; after `ms` it runs `do` once."
+          "description": "Start (or restart) the one-shot timer `timer`; after `ms` it runs `do` once. Without `do`: the steps `timers` declares for it."
         },
         {
           "properties": {
@@ -919,40 +1118,80 @@
         {
           "properties": {
             "op": {
-              "const": "store"
+              "const": "set_light"
             },
-            "snapshot": {
-              "type": "string"
+            "switch": {
+              "$ref": "#/$defs/expr"
             },
-            "slot": {
+            "color": {
+              "$ref": "#/$defs/expr"
+            },
+            "level": {
               "$ref": "#/$defs/expr"
             }
           },
           "required": [
             "op",
-            "snapshot"
+            "switch",
+            "color"
           ],
           "additionalProperties": false,
-          "description": "Copy the snapshot's states into `slot` (default 0)."
+          "description": "Show the color (at `level`%, or its own) on switch n (1-based) above its own light, until cleared or a restart."
         },
         {
           "properties": {
             "op": {
-              "const": "recall"
+              "const": "clear_lights"
             },
-            "snapshot": {
-              "type": "string"
+            "switch": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false,
+          "description": "That switch (every switch without one) back to its own light."
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "set_brightness"
             },
-            "slot": {
+            "value": {
               "$ref": "#/$defs/expr"
             }
           },
           "required": [
             "op",
-            "snapshot"
+            "value"
           ],
           "additionalProperties": false,
-          "description": "Restore the snapshot's states from `slot`; a state a binding mirrors also sends that binding's bypass. A never-stored slot does nothing."
+          "description": "The brightness the pedal shows (0..100), for now: never saved; its own brightness changing, another set_brightness or the rig replaced ends it."
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "set_switch"
+            },
+            "switch": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "on": {
+              "$ref": "#/$defs/expr"
+            },
+            "value": {
+              "$ref": "#/$defs/expr"
+            }
+          },
+          "required": [
+            "op",
+            "switch"
+          ],
+          "additionalProperties": false,
+          "description": "Put a standard switch in a state as if it were pressed into it: it sends its own messages. `value` is for switches that have one (toggles: on from 64)."
         },
         {
           "properties": {
@@ -1059,7 +1298,10 @@
               "enum": [
                 "position",
                 "value",
-                "rotate"
+                "rotate",
+                "switch",
+                "number",
+                "channel"
               ]
             }
           },
@@ -1067,6 +1309,45 @@
             "input"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pedal": {
+              "enum": [
+                "power",
+                "battery",
+                "has_battery",
+                "brightness"
+              ]
+            }
+          },
+          "required": [
+            "pedal"
+          ],
+          "additionalProperties": false,
+          "description": "The pedal itself: on power (bool), its battery's charge (0..100), whether it has one (bool), the brightness it shows (0..100)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "switch": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "prop": {
+              "enum": [
+                "on",
+                "value"
+              ]
+            }
+          },
+          "required": [
+            "switch"
+          ],
+          "additionalProperties": false,
+          "description": "A standard switch through the bridge: on (default) or the value it last sent."
         },
         {
           "type": "object",
@@ -1203,6 +1484,56 @@
           },
           "required": [
             "sub"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expr"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "scale"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mod": {
+              "$ref": "#/$defs/exprPair"
+            }
+          },
+          "required": [
+            "mod"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "Color `pick` of `from`, counting from 0, wrapping round.",
+          "properties": {
+            "pick": {
+              "$ref": "#/$defs/expr"
+            },
+            "from": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "pick",
+            "from"
           ],
           "additionalProperties": false
         },

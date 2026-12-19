@@ -142,8 +142,8 @@ and before); from protocol 11 a firmware is target 6. Neither firmware takes
 the other's (NAK 8), so a firmware is never written into slots laid out for
 another: a pedal on the first layout is updated by hand, once (`SYSEX-DFU.md`).
 
-- **Applied live, keeping state.** No restart: a program keeps the memories,
-  knob values and snapshots it still has (matched by memory id and type), a
+- **Applied live, keeping state.** No restart: a program keeps the memories
+  and knob values it still has (matched by memory id and type), a
   config the state of every control that still sends the same thing, and the
   screen redraws. Once it's all in (300 ms after its last part), the rig's
   state is sent as it stands (FIRMWARE-CHANGES 73), with no start steps.

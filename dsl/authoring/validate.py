@@ -95,7 +95,6 @@ def _semantic_errors(tree):
     scene_ids = set(scenes)
     controls = tree.get("controls", []) if isinstance(tree.get("controls"), list) else []
     control_ids = {c.get("id") for c in controls if isinstance(c, dict)}
-    snapshots = {sn.get("id"): sn for sn in tree.get("snapshots", []) if isinstance(sn, dict)}
     # timers are declared by use: every `after` names one
     timer_ids = {n.get("timer") for _, n in _walk(tree)
                  if isinstance(n, dict) and n.get("op") == "after"}
@@ -222,14 +221,6 @@ def _semantic_errors(tree):
                                  f"scene '{sid}' picks '{value}' in group '{gid}', which has no such member.",
                                  f"use one of {sorted((g.get('members') or {}).keys())}."))
 
-    # ---- snapshots: states exist ----
-    for sid, sn in snapshots.items():
-        for i, st in enumerate(sn.get("states", [])):
-            if st not in state_ids:
-                errs.append(_err("error", "state_ref_missing", f"/snapshots/{sid}/states/{i}",
-                                 f"snapshot '{sid}' covers state '{st}' which is not declared.",
-                                 f"declare it in `state` or use one of {sorted(state_ids)}."))
-
     # ---- control indices: duplicates ----
     for kind, keyname in (("switch", "switch"), ("expression", "expression")):
         seen = {}
@@ -312,17 +303,6 @@ def _semantic_errors(tree):
                 errs.append(_err("error", "timer_ref_missing", f"{path}/timer",
                                  f"'cancel' stops timer '{t}', which no `after` starts.",
                                  f"use one of {sorted(x for x in timer_ids if x)}."))
-        elif op in ("store", "recall"):
-            sn = node.get("snapshot")
-            if sn is not None and sn not in snapshots:
-                errs.append(_err("error", "snapshot_ref_missing", f"{path}/snapshot",
-                                 f"action '{op}' references snapshot '{sn}' which is not declared in `snapshots`.",
-                                 f"declare it, or use one of {sorted(snapshots)}."))
-            slot = node.get("slot")
-            if isinstance(slot, int) and sn in snapshots and slot >= snapshots[sn].get("slots", 1):
-                errs.append(_err("error", "snapshot_slot_range", f"{path}/slot",
-                                 f"snapshot '{sn}' has {snapshots[sn].get('slots', 1)} slot(s); slot {slot} is out of range.",
-                                 "use a slot below `slots`, or raise `slots`."))
         elif op == "match":
             v = node.get("value")
             cases = node.get("cases", {})

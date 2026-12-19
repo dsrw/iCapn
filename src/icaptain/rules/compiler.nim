@@ -56,7 +56,6 @@ type
     group_ix: Table[string, int]
     group_decl: seq[JsonNode]
     scene_ix: Table[string, int]
-    snap_ix: Table[string, int]
     timer_ix: Table[string, int]
     control_ix: Table[string, int]
     strings: seq[string]
@@ -660,18 +659,6 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     let id = a["timer"].get_str
     if id notin c.timer_ix: fail(at & ": timer '" & id & "' is never started")
     c.emit_op(OP_CANCEL, c.timer_ix[id])
-  of "store", "recall":
-    let id = a["snapshot"].get_str
-    if id notin c.snap_ix: fail(at & ": unknown snapshot '" & id & "'")
-    if a.has_key("slot"): discard c.cexpr(a["slot"], ty(T_INT), at)
-    else: c.push_int(0)
-    for x in c.tree["snapshots"][c.snap_ix[id]]["states"]:
-      let s = c.state_of(x.get_str, at)
-      if op == "recall":
-        c.wrote(s)
-        for b in 0 ..< c.syms.bindings.len:
-          if c.binding_state(b) == s: c.runs_hook(c.track.hook_of_binding(b))
-    c.emit_op(if op == "store": OP_STORE else: OP_RECALL, c.snap_ix[id])
   of "set_switch":
     let i = c.bridged(a["switch"], at)
     if a.has_key("value"):
@@ -783,8 +770,6 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       c.group_decl.add g
   let scenes = if tree{"scenes"} != nil: tree["scenes"] else: new_j_object()
   for id, _ in scenes.pairs: c.scene_ix[id] = c.scene_ix.len
-  if tree{"snapshots"} != nil:
-    for sn in tree["snapshots"]: c.snap_ix[sn["id"].get_str] = c.snap_ix.len
   for ct in tree["controls"]:
     c.control_ix[ct["id"].get_str] = c.syms.controls.len
     c.syms.controls.add ct["id"].get_str
@@ -825,7 +810,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
 
   # --- records (lists go after the tables; offsets fixed up below) ---
   var lists: seq[int]
-  var state_recs, binding_recs, group_recs, scene_recs, snap_recs: seq[int]
+  var state_recs, binding_recs, group_recs, scene_recs: seq[int]
   var control_recs, inbound_recs, param_recs: seq[int]
   var chosen_recs: seq[int]          ## (state, table) pairs: each enum's chosen steps
 
@@ -995,16 +980,6 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       for s in xs:
         if s >= 0 and s notin c.scene_states: c.scene_states.add s
 
-  var snap_total = 0
-  if tree{"snapshots"} != nil:
-    for sn in tree["snapshots"]:
-      var ss: seq[int]
-      for x in sn["states"]: ss.add c.state_of(x.get_str, "snapshots/" & sn["id"].get_str)
-      let slots = sn{"slots"}.get_int(1)
-      snap_recs.add [lists.len, ss.len, slots]
-      lists.add ss
-      snap_total += ss.len * slots
-
   # Code: inbound handlers (global first), then controls.
   type InRec = tuple[event, channel, number, code, owner: int]
   var inbound: seq[InRec]
@@ -1164,7 +1139,6 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   let bindings_off = place(binding_recs)
   let groups_off = place(group_recs)
   let scenes_off = place(scene_recs)
-  let snaps_off = place(snap_recs)
   let controls_off = place(control_recs)
   let inbound_off = place(inbound_recs)
   let params_off = place(param_recs)
@@ -1181,13 +1155,11 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   for sc in 0 ..< scene_recs.len div SCENE_WORDS:
     for f in [0, 2]:   # picks, effects
       if scene_recs[sc * SCENE_WORDS + f] >= 0: scene_recs[sc * SCENE_WORDS + f] += lists_off
-  for sn in 0 ..< snap_recs.len div SNAPSHOT_WORDS:
-    snap_recs[sn * SNAPSHOT_WORDS] += lists_off
   for k in 0 ..< chosen_recs.len div 2: chosen_recs[2 * k + 1] += lists_off
 
   var words = new_seq[int](HEADER_WORDS)
   words.add state_recs; words.add binding_recs; words.add group_recs
-  words.add scene_recs; words.add snap_recs; words.add control_recs
+  words.add scene_recs; words.add control_recs
   words.add inbound_recs; words.add param_recs
   words.add lists; words.add status_recs; words.add apply_recs
   if chosen_recs.len > 0: words.add chosen_recs.len div 2; words.add chosen_recs
@@ -1210,7 +1182,6 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   words[H_BINDINGS] = c.syms.bindings.len; words[H_BINDINGS_OFF] = bindings_off
   words[H_GROUPS] = c.group_decl.len; words[H_GROUPS_OFF] = groups_off
   words[H_SCENES] = scene_recs.len div SCENE_WORDS; words[H_SCENES_OFF] = scenes_off
-  words[H_SNAPSHOTS] = snap_recs.len div SNAPSHOT_WORDS; words[H_SNAPSHOTS_OFF] = snaps_off
   words[H_TIMERS] = c.syms.timers.len
   words[H_CONTROLS] = c.syms.controls.len; words[H_CONTROLS_OFF] = controls_off
   words[H_INBOUND] = inbound.len; words[H_INBOUND_OFF] = inbound_off
@@ -1219,7 +1190,6 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   words[H_STRINGS_OFF] = strings_off
   words[H_PARAM_EDIT] = ord(tree{"param_edit", "enabled"}.get_bool(true))
   words[H_HOLD_MS] = tree{"param_edit", "hold_ms"}.get_int(2000)
-  words[H_SNAP_VALUES] = snap_total
   words[H_SRC_HASH_LO] = int(source_hash and 0xFFFF)
   words[H_SRC_HASH_HI] = int(source_hash shr 16)
   words[H_BRIDGE] = c.bridge

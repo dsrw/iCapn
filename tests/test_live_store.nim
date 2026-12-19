@@ -6,8 +6,8 @@
 ## test_sysex and test_rig_store, whose helpers it uses).
 
 import ../src/icaptain/live_store
-from ../src/icaptain/rules/runtime import Kept, KeptMemory, KeptValue, KeptSnapshot, keep, restore,
-  state_values, value, raw
+from ../src/icaptain/rules/runtime import Kept, KeptMemory, KeptValue, keep, restore,
+  state_values, value
 from ../src/icaptain/rules/program import H_STATES, H_PARAMS, count, state_id, str, fnv1a
 
 const LIVE_DOC = """{"icapn": 1, "name": "Kept",
@@ -297,23 +297,21 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     b.rules.rt.restore(odd)
     check b.mem("amp.chan") == 1                        # (crunch, from A's)
 
-  test "a snapshot's values are kept 4 bytes each, their memories' types once, and stored as before":
-    # (A big snapshot is most of what a program replaced live hands the new one.)
+  test "a memory is kept in 9 bytes, with its type; a record of another layout isn't read":
     let opt = fnv1a("lead")
-    let sn = KeptSnapshot(ids: @[1'u32, 2, 3], types: @[ST_BOOL, ST_INT, ST_ENUM], slots: 2, stored: 0b10,
-                          values: @[1'u32, cast[uint32](-4'i32), opt, 0, 9, fnv1a("clean")])
-    check sn.value(1) == KeptValue(ty: ST_INT, n: -4) and sn.value(2) == KeptValue(ty: ST_ENUM, option: opt)
-    check sn.value(4) == KeptValue(ty: ST_INT, n: 9) and sn.value(4).raw == 9
-    let body = encode(LiveState(kept: Kept(snapshots: @[sn])))
-    # In the record as it was: each value with its type (1 + 4 bytes).
-    check body.len == encode(LiveState()).len + 1 + 3 * 4 + 2 + 6 * 5   # (its count, ids, slots and stored, values)
+    let ms = @[KeptMemory(id: 1, v: KeptValue(ty: ST_BOOL, n: 1)), KeptMemory(id: 2, v: KeptValue(ty: ST_INT, n: -4)),
+               KeptMemory(id: 3, v: KeptValue(ty: ST_ENUM, option: opt))]
+    let body = encode(LiveState(kept: Kept(memories: ms)))
+    check body.len == encode(LiveState()).len + 3 * 9   # (id, type, value)
     var st: LiveState
-    check decode(body, st) and st.kept.snapshots == @[sn]
-    # A record whose memory changes type from one slot to the next isn't one.
+    check decode(body, st) and st.kept.memories == ms
     var bad = body
-    let at = body.len - 5                                # the last value's type: enum, made int
+    let at = body.len - 5                                # the last value's type, made one there isn't
     check bad[at] == uint8(ord(ST_ENUM))
-    bad[at] = uint8(ord(ST_INT))
+    bad[at] = 7
+    check not decode(bad, st)
+    bad = body
+    bad[0] = 1                                           # the layout before (with snapshots)
     check not decode(bad, st)
 
   test "a firmware updated (another build): every rig starts as it is":

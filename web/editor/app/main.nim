@@ -4286,7 +4286,7 @@ proc part_head(id, pid, words: string, named: bool): VNode =
 
 proc toggle_steps(id, pid: string): VNode =
   ## A toggle's own steps, after its messages: When it turns on, When it
-  ## turns off (however it's turned: a step, a group, a snapshot's recall).
+  ## turns off (however it's turned: a step, a group applied).
   let on_root = "do_on:" & id & "/" & pid
   let off_root = "do_off:" & id & "/" & pid
   build_html(tdiv):

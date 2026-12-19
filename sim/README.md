@@ -209,15 +209,17 @@ couldn't run on the pedal isn't left for the engine to find out:
   too big for the pedal"), as one it can't run, on either engine
   (`editor_onemode_selftest.mjs` checks it on both), and `HostCore` refuses
   such a store as the emulator's flash does;
-- and one whose program needs more working memory (its memories, snapshot
-  slots and timers, known from its header: `rules/program.nim`'s
-  `working_memory`) than the pedal gives one (`WORKING_MEMORY_MAX`, 8 KB: "The
-  rig needs too much memory on the pedal"); the pedal refuses such a program
-  too (`verify`);
+- and one whose program needs more working memory (its memories, knobs and
+  timers, known from its header: `rules/program.nim`'s `working_memory`) than
+  the pedal gives one (`WORKING_MEMORY_MAX`, 8 KB: "The rig needs too much
+  memory on the pedal"); the pedal refuses such a program too (`verify`). With
+  v0.2's snapshots gone (program format 16) no rig the editor takes comes near
+  it: the flash regions fill first, at about 2.3 KB (the most timers) or 1 KB
+  (the most memories); it's there for a v0.2 tree sent by `rulesc`;
 - within those, a rig fits the pedal's RAM: `upload_heap_selftest.mjs` makes
   rigs as big as the pedal takes five ways (the most gear, the most program:
   a program is at most about 9 KB by then, since the config holds its source;
-  the most pages; a program needing all of its working memory; and the most
+  the most pages; the most memories a program can have; and the most
   standard switches, `std_pages`: 8 pages of 10 with their one extra message
   each way), uploads each again and again and boots each from flash on
   the emulator (the pedal's own SRAM layout, read from the firmware's malloc

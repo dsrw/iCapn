@@ -66,8 +66,6 @@ type
     depth: int                   ## nested steps running now (`nested`)
     chained: int                 ## nested steps run in this event
     cut*: int                    ## nested steps skipped (too deep, or too many: a loop)
-    snap_decl: Table[string, JsonNode]
-    snap_slots: Table[string, Table[int, seq[Value]]]  ## snapshot id -> slot -> values
     warnings*: seq[string]
 
 # ---------------------------------------------------------------------------
@@ -191,11 +189,6 @@ proc new_engine*(tree: JsonNode): Engine =
   result.warnings = @[]
   result.timers = init_ordered_table[string, tuple[due: int, actions: JsonNode]]()
   for t in tree{"timers"}.get_elems: result.timer_decl[t["id"].get_str] = t{"do"}
-  result.snap_decl = init_table[string, JsonNode]()
-  result.snap_slots = init_table[string, Table[int, seq[Value]]]()
-  if tree.has_key("snapshots"):
-    for sn in tree["snapshots"]:
-      result.snap_decl[sn["id"].get_str] = sn
 
 proc load_engine_from_file*(path: string): Engine =
   new_engine(parse_file(path))
@@ -493,34 +486,6 @@ proc cycle_enum(e: Engine, id: string) =
     if vals[k].get_str == cur: idx = k; break
   e.set_state(id, vs(vals[(idx + 1) mod vals.len].get_str))
 
-proc binding_mirroring(e: Engine, state_id: string): string =
-  ## The binding whose `state` mirrors this state, or "".
-  for id, b in e.bindings.pairs:
-    if b{"state"}.get_str("") == state_id: return id
-  ""
-
-proc store_snapshot(e: Engine, id: string, slot: int) =
-  let d = e.snap_decl.get_or_default(id, nil)
-  if d == nil:
-    e.warnings.add "store: unknown snapshot '" & id & "'"; return
-  if slot < 0 or slot >= d{"slots"}.get_int(1): return
-  var vals: seq[Value]
-  for st in d["states"]: vals.add e.get_state(st.get_str)
-  if id notin e.snap_slots: e.snap_slots[id] = init_table[int, seq[Value]]()
-  e.snap_slots[id][slot] = vals
-
-proc recall_snapshot(e: Engine, id: string, slot: int) =
-  let d = e.snap_decl.get_or_default(id, nil)
-  if d == nil:
-    e.warnings.add "recall: unknown snapshot '" & id & "'"; return
-  if id notin e.snap_slots or slot notin e.snap_slots[id]: return
-  let vals = e.snap_slots[id][slot]
-  for k, st in d["states"].elems:
-    let sid = st.get_str
-    let b = e.binding_mirroring(sid)
-    if b != "": e.send_effect(b, val_bool(vals[k]))   # sends + sets the state
-    else: e.set_state(sid, vals[k])
-
 proc match_key(v: Value): string = val_str(v)
 
 proc at_level(color: string, level: int): string =
@@ -603,12 +568,6 @@ proc run_action(e: Engine, a: JsonNode) =
     else: e.lights.del(sw)
   of "cancel":
     e.timers.del(a["timer"].get_str)
-  of "store":
-    let slot = if a.has_key("slot"): val_int(e.eval_expr(a["slot"])) else: 0
-    e.store_snapshot(a["snapshot"].get_str, slot)
-  of "recall":
-    let slot = if a.has_key("slot"): val_int(e.eval_expr(a["slot"])) else: 0
-    e.recall_snapshot(a["snapshot"].get_str, slot)
   of "script":
     raise new_exception(ScriptUnimplemented, "script action escape hatch is unimplemented (off required path)")
   else:

@@ -171,7 +171,7 @@ Format 12 stores what choosing each option of a list does once (header slot
 3, the chosen block: a table of code offsets per enum memory), run by a
 "choose" write (`OP_CHOOSE`, `OP_CHOOSE_STEP`) wherever the option is chosen,
 instead of a copy at every step and group that picks it; quiet writes (the
-gear reporting itself, power-on, a snapshot) run none of it. Steps that run
+gear reporting itself, power-on) run none of it. Steps that run
 steps (chosen steps, a binding's on/off code) nest at most 8 deep and 256
 times in one event. Older firmware refuses a format 12 program ("unsupported
 version"), and the editor offers it the update (PEDAL-CONNECT.md).
@@ -187,16 +187,21 @@ control for every control the config marks advanced:
 Every combination of a stored program and a stored config therefore has safe
 behavior. That's what makes it fine to write the two regions in two steps.
 
-Format 15 drops the `persist` bits (a state record is 7 words, a snapshot's 3)
-and adds the resync steps (slot 35): sends only, each toggle's, list's and
+Format 15 drops the `persist` bits (a state record is 7 words)
+and adds the resync steps (then slot 35): sends only, each toggle's, list's and
 known knob's message as it stands, which the v1 lowering writes for the parts
 a control uses.
+
+Format 16 drops v0.2's snapshots: their table, `OP_STORE` / `OP_RECALL`, and
+their three header slots (the header is 33 words; the slots after them move
+down). A v1 group's `store` was ordinary memories already (FIRMWARE-CHANGES 79).
+Older firmware refuses a format 16 program ("unsupported version"), and the
+editor offers it the update.
 
 ### What the pedal remembers
 
 Where each rig was left: its memories (by id; what a Store in group step kept
-in a group is memories too), knob values (by channel and CC), snapshots' slots
-(a v0.2 tree's), page, and its standard switches', encoder's and expression
+in a group is memories too), knob values (by channel and CC), page, and its standard switches', encoder's and expression
 pedals' values, across a power cycle (FIRMWARE-CHANGES 73). It's the pedal's
 own, kept apart from the rig (0x1F2000, `live_store.nim`, keyed by the rig's
 fingerprint): never in the document, the config, the program or a saved rig,

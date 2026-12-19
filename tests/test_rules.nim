@@ -1308,28 +1308,27 @@ suite "documents":
     check "switch 1" in split(more, base_controls()).advanced
 
   test "a program's working memory is known from its header, and more than the pedal gives one is refused":
-    # (a v0.2 tree's snapshot of 8 slots: a v1 document has no snapshots, and its
-    # memories alone fill the program's 16 KB long before the 8 KB of memory)
-    proc rig(n: int): JsonNode =
+    # (A v0.2 tree, to reach the limit: a v1 document's memories alone fill the
+    # program's 16 KB long before the 8 KB of memory; its timers could need more.)
+    proc rig(n: int, timers = 0): JsonNode =
       var st = new_j_array()
-      var ids = new_j_array()
-      for i in 0 ..< n:
-        st.add %*{"id": "m" & $i, "type": "bool", "default": false}
-        ids.add %("m" & $i)
+      for i in 0 ..< n: st.add %*{"id": "m" & $i, "type": "bool", "default": false}
+      var press = new_j_array()
+      for i in 0 ..< timers: press.add %*{"op": "after", "timer": "t" & $i, "ms": 100, "do": []}
       %*{"icapn_dsl": "0.2", "device": {"name": "t"}, "state": st,
-         "snapshots": [{"id": "big", "states": ids, "slots": 8}],
-         "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "store", "snapshot": "big"}]}}]}
-    var b = compile(rig(100)).bytes
+         "controls": [{"id": "s1", "kind": "switch", "index": 1, "on": {"press": press}}]}
+    var b = compile(rig(100, 10)).bytes
     var p = Program.init(cast[ptr UncheckedArray[uint8]](b[0].addr), b.len)
     check p.verify == ""
-    # each memory's value, its 8 slots, the snapshot's stored bits, the lists' own
-    check p.working_memory == 4 * p.count(H_STATES) + 4 * 8 * 100 + 1 + 5 * 8
-    b = compile(rig(240)).bytes
-    p = Program.init(cast[ptr UncheckedArray[uint8]](b[0].addr), b.len)
-    check p.working_memory > WORKING_MEMORY_MAX and p.verify == "needs too much memory"
+    # each memory's value, each timer, the lists' own (memories, knobs, timers)
+    check p.count(H_TIMERS) == 10 and p.working_memory == 4 * p.count(H_STATES) + 16 * 10 + 3 * 8
+    for (n, timers) in [(2100, 0), (0, 600)]:
+      b = compile(rig(n, timers)).bytes
+      p = Program.init(cast[ptr UncheckedArray[uint8]](b[0].addr), b.len)
+      check p.working_memory > WORKING_MEMORY_MAX and p.verify == "needs too much memory"
     # A header asking for more than anything allocates is refused before anything is.
     b = compile(rig(1)).bytes
-    for (slot, v) in [(H_TIMERS, 30000), (H_TIMERS, -1), (H_SNAP_VALUES, -5)]:
+    for (slot, v) in [(H_TIMERS, 30000), (H_TIMERS, -1), (H_PARAMS, 30000)]:
       var x = b
       x[2 * slot] = uint8(v and 0xFF)
       x[2 * slot + 1] = uint8((v shr 8) and 0xFF)
@@ -1563,15 +1562,12 @@ suite "documents":
     check fnv1a("foobar") == 0xBF9CF968'u32
 
 suite "a program replaced live":
-  proc tree(states, snap_states: JsonNode,
+  proc tree(states: JsonNode,
             s2 = %*[{"op": "set", "target": "n", "value": 7}, {"op": "set", "target": "m", "value": "z"}]): JsonNode =
     %*{"icapn_dsl": "0.2", "device": {"name": "t"}, "state": states,
-       "snapshots": [{"id": "snap", "states": snap_states}],
        "controls": [
          {"id": "s1", "kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "target": "a"}]}},
-         {"id": "s2", "kind": "switch", "index": 2, "on": {"press": s2}},
-         {"id": "s3", "kind": "switch", "index": 3, "on": {"press": [{"op": "store", "snapshot": "snap"}]}},
-         {"id": "s4", "kind": "switch", "index": 4, "on": {"press": [{"op": "recall", "snapshot": "snap"}]}}]}
+         {"id": "s2", "kind": "switch", "index": 2, "on": {"press": s2}}]}
 
   proc state_named(rt: Runtime, id: string): int =
     for s in 0 ..< rt.prog.count(H_STATES):
@@ -1582,46 +1578,40 @@ suite "a program replaced live":
     let old_states = %*[{"id": "a", "type": "bool"}, {"id": "n", "type": "int", "min": 0, "max": 10},
                         {"id": "m", "type": "enum", "values": ["x", "y", "z"], "default": "x"},
                         {"id": "gone", "type": "bool"}]
-    var (b1, s1) = compile(tree(old_states, %*["a", "n"]))
+    var (b1, _) = compile(tree(old_states))
     var old = Runtime.init(load(b1))
-    for c in [0, 1, 2]: old.switch_event(c, EV_PRESS)    # a on, n 7, m z, then the snapshot
-    old.switch_event(0, EV_PRESS)                        # a off again (the snapshot holds on)
-    check old.state_named("a") == 0 and old.state_named("n") == 7 and old.state_named("m") == 2
+    for c in [0, 1]: old.switch_event(c, EV_PRESS)       # a on, n 7, m z
+    check old.state_named("a") == 1 and old.state_named("n") == 7 and old.state_named("m") == 2
     let kept = old.keep
+    check kept.memories.len == 4
     # The new program: m's options reordered and one added, n's range narrower,
-    # a memory added and one removed; the snapshot holds the same memories.
+    # a memory added and one removed.
     let new_states = %*[{"id": "fresh", "type": "int", "min": 0, "max": 5, "default": 3},
                         {"id": "m", "type": "enum", "values": ["w", "z", "x"], "default": "w"},
                         {"id": "n", "type": "int", "min": 0, "max": 5},
                         {"id": "a", "type": "bool"}]
-    var (b2, _) = compile(tree(new_states, %*["a", "n"]))
+    var (b2, _) = compile(tree(new_states))
     var rt = Runtime.init(load(b2))
     rt.restore(kept)
-    check rt.state_named("a") == 0
+    check rt.state_named("a") == 1
     check rt.state_named("n") == 5                       # clamped to the new range
     check rt.state_named("m") == 1                       # "z", wherever it is now
     check rt.state_named("fresh") == 3                   # new: its start value
-    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)   # the snapshot came along
-    check rt.state_named("a") == 1 and rt.state_named("n") == 5
-    discard s1
+    check old.keep(changed = true).memories.len == 3     # (what's off its start value)
 
   test "a memory whose type changed, or whose option is gone, starts fresh":
     var (b1, _) = compile(tree(%*[{"id": "a", "type": "bool"}, {"id": "n", "type": "int", "min": 0, "max": 10},
-                                  {"id": "m", "type": "enum", "values": ["x", "y", "z"]}], %*["a"]))
+                                  {"id": "m", "type": "enum", "values": ["x", "y", "z"]}]))
     var old = Runtime.init(load(b1))
     old.switch_event(1, EV_PRESS)                        # n 7, m z
     old.switch_event(0, EV_PRESS)                        # a on
-    old.switch_event(2, EV_PRESS)                        # stored
     var (b2, _) = compile(tree(%*[{"id": "a", "type": "bool"}, {"id": "n", "type": "bool"},
-                                  {"id": "m", "type": "enum", "values": ["x", "y"]}], %*["a", "n"],
+                                  {"id": "m", "type": "enum", "values": ["x", "y"]}],
                                %*[{"op": "toggle", "target": "n"}]))
     var rt = Runtime.init(load(b2))
     rt.restore(old.keep)
     check rt.state_named("n") == 0 and rt.state_named("m") == 0
     check rt.state_named("a") == 1
-    rt.switch_event(0, EV_PRESS)                         # a off
-    rt.switch_event(3, EV_PRESS)                         # a snapshot of other memories: not kept
-    check rt.state_named("a") == 0
 
 suite "editing knobs from the footswitches":
   const STD10 = @[@[0, 1, 2, 3, 4], @[5, 6, 7, 8, 9]]
@@ -2756,6 +2746,12 @@ suite "a group keeps what store puts in it (snapshots, folded into groups)":
       except LowerError as e:
         check says in e.msg
         if says notin e.msg: echo e.msg
+    # Nor does the program have them any more (format 16): a v0.2 tree's are refused too.
+    for op in ["store", "recall"]:
+      expect CompileError:
+        discard compile(%*{"icapn_dsl": "0.2", "device": {"name": "t"}, "state": [{"id": "a", "type": "bool"}],
+                           "controls": [{"id": "s1", "kind": "switch", "index": 1,
+                                         "on": {"press": [{"op": op, "snapshot": "s"}]}}]})
 
 suite "pads (PADS.md)":
   proc pads_doc(): JsonNode =

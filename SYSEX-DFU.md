@@ -194,7 +194,7 @@ editor usually takes one sector, so 162 on 2 MB (255 at most, which an 8 MB
 chip reaches).
 
 The kept state is what the pedal remembers of each rig as it was left (its
-toggles, lists, knobs, snapshots, page, the standard switches' and encoder's
+toggles, lists, knobs, page, the standard switches' and encoder's
 values: FIRMWARE-CHANGES 73), keyed by the rig's fingerprint: never part of a
 rig, never read over SysEx, never in the uf2 (`tools/mkimage.py` writes only
 the bootloader, the slots and the slot record, and fails if anything would

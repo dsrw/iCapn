@@ -25,7 +25,6 @@
 ##                                  group (-1: none), its value in the group
 ##                                  -> picks: (group, value) word pairs
 ##                                  -> effects: (binding, on) word pairs
-##   snapshots   SNAPSHOT_WORDS each: states offset, count, slots
 ##   controls    CONTROL_WORDS each: kind, index, 4 handler offsets,
 ##                                  color, label, blink expr offsets,
 ##                                  first param, param count,
@@ -63,7 +62,9 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 15          ## 15: no `persist` bits (the pedal keeps every state: `live_store`),
+  FORMAT_VERSION* = 16          ## 16: no snapshots (their table, OP_STORE / OP_RECALL, their header
+                                ## slots: a v1 group's `store` is ordinary memories)
+                                ## 15: no `persist` bits (the pedal keeps every state: `live_store`),
                                 ## the resync steps (`H_RESYNC`)
                                 ## 14: a param's short name, switch and color, a control's arrows (editing knobs)
                                 ## 13: a color below -1 is a pad's, `pad.pad_code` (PADS.md), drawn
@@ -73,12 +74,11 @@ const
                                 ## 11: the groups' own steps (`H_APPLIES`)
                                 ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
                                 ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
-  HEADER_WORDS* = 36
+  HEADER_WORDS* = 33
   STATE_WORDS* = 7
   BINDING_WORDS* = 10
   GROUP_WORDS* = 3
   SCENE_WORDS* = 6
-  SNAPSHOT_WORDS* = 3
   CONTROL_WORDS* = 15
   INBOUND_WORDS* = 5
   PARAM_WORDS* = 11
@@ -105,31 +105,28 @@ const
   H_GROUPS_OFF* = 9
   H_SCENES* = 10
   H_SCENES_OFF* = 11
-  H_SNAPSHOTS* = 12
-  H_SNAPSHOTS_OFF* = 13
-  H_TIMERS* = 14
-  H_CONTROLS* = 15
-  H_CONTROLS_OFF* = 16
-  H_INBOUND* = 17
-  H_INBOUND_OFF* = 18
-  H_PARAMS* = 19
-  H_PARAMS_OFF* = 20
-  H_CODE_OFF* = 21
-  H_CODE_LEN* = 22
-  H_STRINGS_OFF* = 23
-  H_STATUS_OFF* = 24       ## the status block (page, shown groups, knob names); 0: none
-  H_START* = 25            ## code run once at power-on (the document's `start`); -1: none
-  H_PARAM_EDIT* = 26       ## 1: hold on a switch with params enters param edit
-  H_HOLD_MS* = 27
-  H_SNAP_VALUES* = 28      ## total snapshot slot values (slots x states, summed)
-  H_SRC_HASH_LO* = 29      ## FNV-1a of the stored advanced source: low 16 bits,
-  H_SRC_HASH_HI* = 30      ## high 16 bits (UNIFIED-CONFIG.md)
-  H_BRIDGE* = 31           ## bit per standard switch (0-based) the program reads or sets
-  H_TOUCHED* = 32          ## code run when anything is touched (a switch pressed, the
+  H_TIMERS* = 12
+  H_CONTROLS* = 13
+  H_CONTROLS_OFF* = 14
+  H_INBOUND* = 15
+  H_INBOUND_OFF* = 16
+  H_PARAMS* = 17
+  H_PARAMS_OFF* = 18
+  H_CODE_OFF* = 19
+  H_CODE_LEN* = 20
+  H_STRINGS_OFF* = 21
+  H_STATUS_OFF* = 22       ## the status block (page, shown groups, knob names); 0: none
+  H_START* = 23            ## code run once at power-on (the document's `start`); -1: none
+  H_PARAM_EDIT* = 24       ## 1: hold on a switch with params enters param edit
+  H_HOLD_MS* = 25
+  H_SRC_HASH_LO* = 26      ## FNV-1a of the stored advanced source: low 16 bits,
+  H_SRC_HASH_HI* = 27      ## high 16 bits (UNIFIED-CONFIG.md)
+  H_BRIDGE* = 28           ## bit per standard switch (0-based) the program reads or sets
+  H_TOUCHED* = 29          ## code run when anything is touched (a switch pressed, the
                            ## encoder turned or pushed, a pedal moved); -1: none
-  H_POWER* = 33            ## code run when the pedal goes onto or off power (USB); -1: none
-  H_APPLIES* = 34          ## the applies block (each group's steps, by its id); 0: none
-  H_RESYNC* = 35           ## code that sends the rig's state as it stands (each toggle's
+  H_POWER* = 30            ## code run when the pedal goes onto or off power (USB); -1: none
+  H_APPLIES* = 31          ## the applies block (each group's steps, by its id); 0: none
+  H_RESYNC* = 32           ## code that sends the rig's state as it stands (each toggle's
                            ## message, each list's option's, each knob's value), without
                            ## changing it: after a boot or a rig loaded (`Runtime.resync`); -1: none
 
@@ -188,8 +185,6 @@ type
     OP_CLEAR_SCENE   ## pop a scene index
     OP_AFTER         ## t, ms hi, ms lo, code offset: (re)start timer t
     OP_CANCEL        ## t
-    OP_STORE         ## snapshot: pop the slot
-    OP_RECALL        ## snapshot: pop the slot
     OP_SW_ON         ## i: push 1 if standard switch i (0-based) is on
     OP_SW_VALUE      ## i: push the value standard switch i last sent
     OP_SET_SW_ON     ## i: pop on/off; put standard switch i in that state
@@ -217,7 +212,7 @@ const OP_OPERANDS*: array[Op, int] = [
   OP_STR_BOOL: 0, OP_CONCAT: 1, OP_SET: 1, OP_TOGGLE: 1, OP_CYCLE: 1,
   OP_SELECT: 1, OP_SEND_CC: 2, OP_SEND_PC: 4, OP_SEND_NOTE: 2, OP_EFFECT: 1,
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
-  OP_STORE: 1, OP_RECALL: 1, OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
+  OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
   OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1,
   OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0]
   ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n)
@@ -323,10 +318,6 @@ proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS,
 proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 3)
 proc scene_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 4)
 proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 5)
-
-proc snap_states*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 0)
-proc snap_count*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 1)
-proc snap_slots*(p: Program, sn: int): int = p.rec(H_SNAPSHOTS_OFF, SNAPSHOT_WORDS, sn, 2)
 
 proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 0))
 proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 1)
@@ -453,34 +444,31 @@ const
   STATE_RAM = 4          ## a memory's value (int32)
   PARAM_RAM = 2          ## a param's (int16)
   TIMER_RAM* = 16        ## a timer (`runtime.Timer`: when it's due, its order, its code)
-  SNAP_VALUE_RAM = 4     ## a snapshot slot's value of one memory (int32)
-  SNAPSHOT_RAM = 1       ## a snapshot's stored slots (a bit each)
   LIST_RAM = 8           ## each of those lists' own (the heap's header)
   WORKING_MEMORY_MAX* = 8 * 1024
     ## The most working memory a program may need on the pedal (`working_memory`):
     ## the editor refuses a rig needing more (web/editor/app/check.nim), and the
     ## pedal such a program (`verify`), rather than run out of heap. Chosen by
-    ## sim/upload_heap_selftest.mjs, which keeps 16 KB of the pedal's 140.2 KB
-    ## free (so 124.2 KB at most). A program replaced live (an upload) has the
-    ## old one's working memory, what's kept of it (`Runtime.keep`: about as
-    ## much again, a snapshot's values 4 bytes each) and then the new one's, so
-    ## its `memory` rig, a program needing all of this, peaks at about 80 KB
-    ## alone, and after an advanced rig of the most config (the heap
-    ## fragmented) about 84 KB: 40 KB under the 124.2. (The most of any of the
-    ## test's rigs, about 104 KB, is Save rig on the biggest standard config,
-    ## which has no program: with one, its source names the gear, and that's
-    ## more than the config holds.)
-    ## The demo rigs need 68-220 bytes; this is 2000 memories, or 220 in a
-    ## snapshot of 8 slots.
+    ## sim/upload_heap_selftest.mjs (FIRMWARE-CHANGES 76), which keeps 16 KB of
+    ## the pedal's 140.2 KB free (so 124.2 KB at most), when a v0.2 snapshot of 8
+    ## slots could need all of it. Snapshots are gone (format 16), and no rig
+    ## the editor takes comes near it now: its program and its source (in the
+    ## config) fill their 16 KB first. The most found is about 2.3 KB (141
+    ## timers, whose source fills the config); the most memories (116, each
+    ## with the one a group's `store` keeps) about 1 KB; the demo rigs 52-204
+    ## bytes. So it bounds only a v0.2 tree sent by `rulesc` (about 2000
+    ## memories, or 500 timers), which, replaced live, has the old program's
+    ## working memory, what's kept of it (`Runtime.keep`: 16 bytes a memory, so
+    ## 32 KB at most) and the new one's: about 48 KB, far under the 124.2. Kept
+    ## at 8 KB: a lower one would save nothing (it's a bound, not an allocation).
 
 proc working_memory*(p: Program): int =
   ## The RAM `Runtime.init` gives the program, in bytes, as the pedal
-  ## (32-bit) holds it: each memory's value, each param's, each timer, each
-  ## snapshot's slots of its memories and which are stored. From the header
-  ## alone, so it's known before anything's allocated.
+  ## (32-bit) holds it: each memory's value, each param's, each timer, and
+  ## those three lists' own. From the header alone, so it's known before
+  ## anything's allocated.
   STATE_RAM * max(0, p.count(H_STATES)) + PARAM_RAM * max(0, p.count(H_PARAMS)) +
-    TIMER_RAM * max(0, p.count(H_TIMERS)) + SNAP_VALUE_RAM * max(0, p.hdr(H_SNAP_VALUES)) +
-    SNAPSHOT_RAM * max(0, p.count(H_SNAPSHOTS)) + 5 * LIST_RAM
+    TIMER_RAM * max(0, p.count(H_TIMERS)) + 3 * LIST_RAM
 
 # --- verification ------------------------------------------------------------
 
@@ -502,7 +490,7 @@ proc verify*(p: Program): string =
   if p.hdr(H_VERSION) != FORMAT_VERSION: return "unsupported version"
   if p.hdr(H_WORDS) != p.words: return "length mismatch"
   if p.count(H_CONTROLS) > MAX_CONTROLS: return "too many controls"
-  if p.count(H_TIMERS) < 0 or p.hdr(H_SNAP_VALUES) < 0: return "bad counts"
+  if p.count(H_TIMERS) < 0: return "bad counts"
   if p.working_memory > WORKING_MEMORY_MAX: return "needs too much memory"
   let code_off = p.hdr(H_CODE_OFF)
   let code_len = p.hdr(H_CODE_LEN)
@@ -511,7 +499,6 @@ proc verify*(p: Program): string =
                            (H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS),
                            (H_GROUPS, H_GROUPS_OFF, GROUP_WORDS),
                            (H_SCENES, H_SCENES_OFF, SCENE_WORDS),
-                           (H_SNAPSHOTS, H_SNAPSHOTS_OFF, SNAPSHOT_WORDS),
                            (H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS),
                            (H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS),
                            (H_PARAMS, H_PARAMS_OFF, PARAM_WORDS)]:
@@ -531,7 +518,6 @@ proc verify*(p: Program): string =
   let nt = p.count(H_TIMERS)
   let nb = p.count(H_BINDINGS)
   let ng = p.count(H_GROUPS)
-  let nsn = p.count(H_SNAPSHOTS)
   proc entry_ok(off: int): bool = off == -1 or (off >= 0 and off < code_len and starts[off])
   pc = 0
   while pc < code_len:
@@ -548,8 +534,6 @@ proc verify*(p: Program): string =
       if a < 0 or a >= nb: return "binding index at " & $pc
     of OP_SELECT:
       if a < 0 or a >= ng: return "group index at " & $pc
-    of OP_STORE, OP_RECALL:
-      if a < 0 or a >= nsn: return "snapshot index at " & $pc
     of OP_INPUT:
       if a < 0 or a > ord(high(RuleInput)): return "input kind at " & $pc
     of OP_PEDAL:
@@ -632,17 +616,6 @@ proc verify*(p: Program): string =
         if p.group_scenes(g) != -1: return "scene picks a scene"
         let v = p.w(pk + 2 * k + 1)
         if v < 0 or v > p.state_max(p.group_state(g)): return "scene pick value"
-  var snap_total = 0
-  for sn in 0 ..< nsn:
-    let o = p.snap_states(sn)
-    let n = p.snap_count(sn)
-    if n < 1 or o < HEADER_WORDS or o + n > p.words: return "snapshot states"
-    for k in 0 ..< n:
-      let s = p.w(o + k)
-      if s < 0 or s >= ns: return "snapshot state"
-    if p.snap_slots(sn) < 1 or p.snap_slots(sn) > 8: return "snapshot slots"
-    snap_total += n * p.snap_slots(sn)
-  if snap_total != p.hdr(H_SNAP_VALUES): return "snapshot total"
   let so = p.hdr(H_STRINGS_OFF)
   if so < HEADER_WORDS or so >= p.words: return "strings offset"
   var at = so + 1

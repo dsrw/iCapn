@@ -3,8 +3,8 @@
 ## `dsl/schema.md` §5); `tests/test_rules.nim` holds the two to the same evals.
 ##
 ## The program is read in place (flash on the device). RAM holds only the live
-## state: values, which controls are down or held, param values, timers and
-## snapshot slots, plus a fixed evaluation stack. Events come in recognized
+## state: values, which controls are down or held, param values and timers,
+## plus a fixed evaluation stack. Events come in recognized
 ## (press, release, hold, double-tap; `rules/gestures` does the timing on the
 ## device). MIDI goes out through `sent`; `led` gives a switch's color, label
 ## and blink, recomputed from state.
@@ -58,8 +58,6 @@ type
     edit_param*: int
     timers: seq[Timer]
     timer_order: int
-    snap_values: seq[int32]     ## all snapshots' slots, flattened
-    snap_stored: seq[uint8]     ## bit per slot, per snapshot
     position, value, rotate, switch_no: int  ## the current event's inputs
     number_in, channel_in: int  ## ...incoming MIDI's number and channel
     lights: array[MAX_LIGHTS, int32] ## per switch: a color set by a step (-1: none)
@@ -100,8 +98,6 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   for i in 0 ..< result.params.len: result.params[i] = int16(prog.param_default(i))
   result.timers = new_seq[Timer](prog.count(H_TIMERS))
   for t in result.timers.mitems: t.code = -1
-  result.snap_values = new_seq[int32](prog.hdr(H_SNAP_VALUES))
-  result.snap_stored = new_seq[uint8](prog.count(H_SNAPSHOTS))
   result.editing = -1
   result.power = true
   result.battery = 100
@@ -125,12 +121,6 @@ type
   KeptMemory* = object
     id*: uint32                   ## the memory's id, hashed (`fnv1a`)
     v*: KeptValue
-  KeptSnapshot* = object
-    ids*: seq[uint32]             ## the memories it holds, in order (ids hashed)
-    types*: seq[StateType]        ## each one's type, in the same order
-    slots*: int
-    values*: seq[uint32]          ## slot by slot, each memory's value as `raw`: 4 bytes
-    stored*: uint8                ## bit per slot  (a snapshot can hold 1000s of them)
   KeptParam* = object
     channel*, cc*, value*: int    ## a knob's channel word and CC, and its value
   Kept* = object
@@ -141,7 +131,6 @@ type
     ## memory costs a few bytes whatever its name.
     memories*: seq[KeptMemory]
     params*: seq[KeptParam]
-    snapshots*: seq[KeptSnapshot]
 
 proc str_hash(p: Program, idx: int): uint32 = fnv1a(p.str(idx))
 
@@ -149,51 +138,21 @@ proc kept_value(p: Program, s: int, v: int32): KeptValue =
   result = KeptValue(ty: p.state_type(s), n: v)
   if result.ty == ST_ENUM: result.option = p.str_hash(p.state_names(s) + int(v))
 
-proc raw*(v: KeptValue): uint32 =
-  ## A kept value without its type (a snapshot's, whose memories say it):
-  ## an option's hash, or the value.
-  if v.ty == ST_ENUM: v.option else: cast[uint32](v.n)
-
-proc kept*(ty: StateType, raw: uint32): KeptValue =
-  ## A value of type `ty` from its `raw`.
-  result.ty = ty
-  if ty == ST_ENUM: result.option = raw else: result.n = cast[int32](raw)
-
-proc value*(k: KeptSnapshot, x: int): KeptValue =
-  ## Its value `x` (slot by slot), with its memory's type.
-  kept(k.types[x mod k.types.len], k.values[x])
-
 proc keep*(self: Runtime, changed = false): Kept =
   ## Everything a replacement could keep: each memory with its id, each
-  ## knob's value, each snapshot's slots. `changed`: only what isn't as the
-  ## program starts (a memory or knob off its start value, a snapshot with a
-  ## slot stored): what the pedal keeps of a rig, the rest being the rig's own.
+  ## knob's value. `changed`: only what isn't as the program starts (a memory
+  ## or knob off its start value): what the pedal keeps of a rig, the rest
+  ## being the rig's own.
   let p = self.prog
   if not changed:                 # (each list its size at once: grown, it'd be copied as it went)
     result.memories = new_seq_of_cap[KeptMemory](p.count(H_STATES))
     result.params = new_seq_of_cap[KeptParam](self.params.len)
-    result.snapshots = new_seq_of_cap[KeptSnapshot](p.count(H_SNAPSHOTS))
   for s in 0 ..< p.count(H_STATES):
     if changed and self.values[s] == int32(p.state_default(s)): continue
     result.memories.add KeptMemory(id: p.str_hash(p.state_id(s)), v: kept_value(p, s, self.values[s]))
   for i in 0 ..< self.params.len:
     if changed and int(self.params[i]) == p.param_default(i): continue
     result.params.add KeptParam(channel: p.param_channel(i), cc: p.param_cc(i), value: int(self.params[i]))
-  var base = 0
-  for sn in 0 ..< p.count(H_SNAPSHOTS):
-    let n = p.snap_count(sn)
-    let slots = p.snap_slots(sn)
-    if not changed or self.snap_stored[sn] != 0:
-      var k = KeptSnapshot(slots: slots, stored: self.snap_stored[sn], ids: new_seq[uint32](n),
-                           types: new_seq[StateType](n), values: new_seq[uint32](n * slots))
-      for j in 0 ..< n:
-        let s = p.w(p.snap_states(sn) + j)
-        k.ids[j] = p.str_hash(p.state_id(s))
-        k.types[j] = p.state_type(s)
-      for x in 0 ..< n * slots:
-        k.values[x] = kept_value(p, p.w(p.snap_states(sn) + x mod n), self.snap_values[base + x]).raw
-      result.snapshots.add k
-    base += n * slots
 
 proc carried(p: Program, s: int, v: KeptValue): tuple[ok: bool, n: int] =
   ## A kept value as state s's: the same type, an amount clamped to its
@@ -209,9 +168,9 @@ proc carried(p: Program, s: int, v: KeptValue): tuple[ok: bool, n: int] =
 
 proc restore*(self: var Runtime, kept: Kept) =
   ## A program replacing another live keeps what it still has: a memory by
-  ## its id, a knob's value by its channel and CC, a snapshot's slots when it
-  ## holds the same memories. Anything new, or that no longer fits, keeps its
-  ## start value. Nothing is sent: the gear is already where it was.
+  ## its id, a knob's value by its channel and CC. Anything new, or that no
+  ## longer fits, keeps its start value. Nothing is sent: the gear is
+  ## already where it was.
   let p = self.prog
   for s in 0 ..< p.count(H_STATES):
     let id = p.str_hash(p.state_id(s))
@@ -225,32 +184,10 @@ proc restore*(self: var Runtime, kept: Kept) =
       if k.channel == p.param_channel(i) and k.cc == p.param_cc(i):
         self.params[i] = int16(k.value.clamp(p.param_min(i), p.param_max(i)))
         break
-  var used = new_seq[bool](kept.snapshots.len)
-  var base = 0
-  for sn in 0 ..< p.count(H_SNAPSHOTS):
-    let n = p.snap_count(sn)
-    let slots = p.snap_slots(sn)
-    var ids: seq[uint32]
-    for j in 0 ..< n: ids.add p.str_hash(p.state_id(p.w(p.snap_states(sn) + j)))
-    for k, ks in kept.snapshots:
-      if used[k] or ks.slots != slots or ks.ids != ids or ks.types.len != n or
-         ks.values.len != n * slots: continue
-      var ok = true                       # (each checked first, then each taken: no copy of them all)
-      for x in 0 ..< n * slots:
-        if not carried(p, p.w(p.snap_states(sn) + x mod n), ks.value(x)).ok:
-          ok = false
-          break
-      if not ok: continue
-      for x in 0 ..< n * slots:
-        self.snap_values[base + x] = int32(carried(p, p.w(p.snap_states(sn) + x mod n), ks.value(x)).n)
-      self.snap_stored[sn] = ks.stored
-      used[k] = true
-      break
-    base += n * slots
   self.dirty = true
 
 proc live_hash*(self: Runtime, h: var uint32) =
-  ## Hash the state the pedal keeps (memories, knobs, snapshots) into `h`:
+  ## Hash the state the pedal keeps (memories, knobs) into `h`:
   ## what tells core0 it changed (`io_core`, the state's save).
   template add(x: untyped) =
     let v = cast[uint32](int32(x))
@@ -258,8 +195,6 @@ proc live_hash*(self: Runtime, h: var uint32) =
     h.fnv_add(b)
   for v in self.values: add(v)
   for v in self.params: add(v)
-  for v in self.snap_values: add(v)
-  for v in self.snap_stored: add(v)
 
 # --- the stack -----------------------------------------------------------------
 
@@ -322,7 +257,7 @@ proc choose(self: var Runtime, s, v: int) =
 proc send_effect(self: var Runtime, b: int, on: bool) =
   ## Turn a binding's gear on or off: its message (if it has one), its
   ## memory, then its own messages (`send_on` / `send_off`), however it's
-  ## turned (a step, a radio group, a snapshot recalled).
+  ## turned (a step, a radio group, a group applied).
   let p = self.prog
   let v = if on: p.bind_on(b) else: p.bind_off(b)
   case p.bind_kind(b)
@@ -370,32 +305,6 @@ proc clear_scene(self: var Runtime, sc: int) =
   let e = p.scene_effects(sc)
   for k in 0 ..< p.scene_effect_count(sc):
     if p.w(e + 2 * k + 1) != 0: self.send_effect(p.w(e + 2 * k), false)
-
-proc snap_base(self: Runtime, sn: int): int =
-  for k in 0 ..< sn:
-    result += self.prog.snap_count(k) * self.prog.snap_slots(k)
-
-proc store(self: var Runtime, sn, slot: int) =
-  let p = self.prog
-  if slot < 0 or slot >= p.snap_slots(sn): return
-  let n = p.snap_count(sn)
-  let base = self.snap_base(sn) + slot * n
-  for k in 0 ..< n:
-    self.snap_values[base + k] = self.values[p.w(p.snap_states(sn) + k)]
-  self.snap_stored[sn] = self.snap_stored[sn] or uint8(1 shl slot)
-
-proc recall(self: var Runtime, sn, slot: int) =
-  let p = self.prog
-  if slot < 0 or slot >= p.snap_slots(sn): return
-  if (self.snap_stored[sn] and uint8(1 shl slot)) == 0: return
-  let n = p.snap_count(sn)
-  let base = self.snap_base(sn) + slot * n
-  for k in 0 ..< n:
-    let s = p.w(p.snap_states(sn) + k)
-    let v = int(self.snap_values[base + k])
-    let b = p.state_mirror(s)
-    if b >= 0: self.send_effect(b, v != 0)
-    else: self.set_value(s, v)
 
 # --- labels --------------------------------------------------------------------
 
@@ -550,8 +459,6 @@ proc run(self: var Runtime, entry: int): int =
     of OP_CANCEL:
       if self.timers[a].code >= 0: self.dirty = true
       self.timers[a].code = -1
-    of OP_STORE: self.store(a, self.pop())
-    of OP_RECALL: self.recall(a, self.pop())
     of OP_SW_ON: self.push(int((self.bridge_on shr a) and 1))
     of OP_SW_VALUE: self.push(int(self.bridge_value[a]))
     of OP_SET_SW_ON:

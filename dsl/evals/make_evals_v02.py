@@ -1,5 +1,6 @@
 """Generate the DSL v0.2 golden trees (dsl/evals/eval-*.json) and their engine
-step specs (dsl/engine/evals/*.json) for E3b, E5-E9 and E11-E14.
+step specs (dsl/engine/evals/*.json) for E3b, E5-E9, E12 and E13. (E11's and
+E14's were on v0.2's snapshots, which are gone: a v1 group's `store` does them.)
 
 Run from anywhere: python3 dsl/evals/make_evals_v02.py
 The JSON files are the artifacts; this script is how they were written.
@@ -200,41 +201,6 @@ emit("momentary-while-held", tree(
    step("MOM up", release("mom"), [], None, {"mom": {"color": "201000"}}),
    step("latching again", press("boost"), ["cc ch2 cc2 127"], {"boost_on": True})])
 
-# --- E11: mute group with hold-to-solo ----------------------------------------------
-stems = ["drums", "bass", "keys", "vox"]
-def solo_press(k):
-    # Mute every other stem; this one plays.
-    return [effect(f"stem_{s}", j != k) for j, s in enumerate(stems)]
-emit("mute-solo", tree(
-    "Backing tracks (Loopy-style note mutes)",
-    "E11: Four buttons mute backing-track stems (tap toggles). Holding one solos it (others mute); releasing restores the previous mutes.",
-    [sw(f"m_{s}", k + 1,
-        {"press": [toggle(f"{s}_muted"), effect(f"stem_{s}", get(f"{s}_muted"))],
-         "hold": [{"op": "store", "snapshot": "mutes"},
-                  # the hold's press already toggled this stem; solo plays it
-                  ] + solo_press(k),
-         "release": [if_(ctl(f"m_{s}", "held"), [{"op": "recall", "snapshot": "mutes"},
-                                                  toggle(f"{s}_muted"),
-                                                  effect(f"stem_{s}", get(f"{s}_muted"))])]},
-        cond([(get(f"{s}_muted"), "300000")], "00FF40"), s.capitalize())
-     for k, s in enumerate(stems)],
-    bindings={f"stem_{s}": {"state": f"{s}_muted", "bypass": note(1, 36 + k)} for k, s in enumerate(stems)},
-    state=[{"id": f"{s}_muted", "type": "bool", "default": False} for s in stems],
-    snapshots=[{"id": "mutes", "states": [f"{s}_muted" for s in stems]}],
-    _note="A hold starts with a press, which toggles the stem; the snapshot is taken after it, so the release recalls that state and toggles it back. Bindings: stem mute = note on (127 muted, 0 playing)."),
-  "E11 mute group: tap toggles, hold solos, release restores",
-  [step("tap keys: muted", press("m_keys"), ["note ch1 n38 127"], {"keys_muted": True}),
-   step("release keys", release("m_keys"), []),
-   step("press bass (start of a hold): bass muted", press("m_bass"), ["note ch1 n37 127"], {"bass_muted": True}),
-   step("hold bass: solo it",
-        hold("m_bass"),
-        ["note ch1 n36 127", "note ch1 n37 0", "note ch1 n38 127", "note ch1 n39 127"],
-        {"drums_muted": True, "bass_muted": False, "keys_muted": True, "vox_muted": True}),
-   step("release bass: previous mutes back",
-        release("m_bass"),
-        ["note ch1 n36 0", "note ch1 n37 127", "note ch1 n38 127", "note ch1 n39 0", "note ch1 n37 0"],
-        {"drums_muted": False, "bass_muted": False, "keys_muted": True, "vox_muted": False})])
-
 # --- E12: encoder mode selector -----------------------------------------------------
 modes = ["stomp", "scene", "looper"]
 def mode_sw(k):
@@ -296,37 +262,6 @@ emit("auto-wah", tree(
    step("2 s later: still on", wait(2000), [], {"wah_on": True}),
    step("heel again", {"expression": "exp1", "action": "change", "position": 0}, []),
    step("1 s at heel: wah off", wait(1000), ["cc ch2 cc48 0"], {"wah_on": False})])
-
-# --- E14: hold to store a user scene ----------------------------------------------
-stomps = [f"s{k+1}" for k in range(4)]
-emit("user-scene", tree(
-    "Line6 Helix",
-    "E14: Stomp toggles plus a SCENE button: holding SCENE 2 s captures the current stomp states into a user slot; tapping SCENE recalls them. (Encoded with 4 stomps; 8 repeat the pattern.)",
-    [sw(s, k + 1, {"press": [toggle(f"{s}_on"), effect(s, get(f"{s}_on"))]},
-        cond([(get(f"{s}_on"), "00FF00")], "002000"), f"Stomp {k+1}")
-     for k, s in enumerate(stomps)]
-    + [sw("scene", 5,
-          {"hold": [{"op": "store", "snapshot": "user"}],
-           "release": [if_({"not": ctl("scene", "held")}, [{"op": "recall", "snapshot": "user"}])]},
-          "FF00FF", "Scene")],
-    bindings={s: {"state": f"{s}_on", "bypass": cc(2, 20 + k)} for k, s in enumerate(stomps)},
-    state=[{"id": f"{s}_on", "type": "bool", "default": False} for s in stomps],
-    snapshots=[{"id": "user", "states": [f"{s}_on" for s in stomps], "persist": True}]),
-  "E14 user scene: hold stores, tap recalls",
-  [step("tap scene before storing: nothing", press("scene"), []),
-   step("release: nothing stored yet", release("scene"), []),
-   step("s1 on", press("s1"), ["cc ch2 cc20 127"]),
-   step("s3 on", press("s3"), ["cc ch2 cc22 127"]),
-   step("hold scene: store", press("scene"), []),
-   step("held", hold("scene"), []),
-   step("release after hold: no recall", release("scene"), []),
-   step("s1 off", press("s1"), ["cc ch2 cc20 0"]),
-   step("s2 on", press("s2"), ["cc ch2 cc21 127"]),
-   step("tap scene", press("scene"), []),
-   step("release: recall s1+s3", release("scene"),
-        ["cc ch2 cc20 127", "cc ch2 cc21 0", "cc ch2 cc22 127", "cc ch2 cc23 0"],
-        {"s1_on": True, "s2_on": False, "s3_on": True, "s4_on": False},
-        {"s2": {"color": "002000"}, "s3": {"color": "00FF00"}})])
 
 for slug, t, title, steps in OUT:
     tp = os.path.join(HERE, f"eval-{slug}.json")
