@@ -291,6 +291,20 @@ proc saved_label*(name: string): string =
   ## A saved rig's name as the menus show it.
   if name.len > 0: name else: "No name"
 
+const QUOTED_NAME_MAX* = 24   ## characters of a rig's name a confirm quotes (it wraps: no room to measure)
+
+proc quoted_label*(name: string): string =
+  ## A rig's name as a confirm's text quotes it: `saved_label`, cut to
+  ## QUOTED_NAME_MAX characters and "..." when longer.
+  let s = saved_label(name)
+  var i, n = 0
+  while i < s.len:
+    if n == QUOTED_NAME_MAX: return s[0 ..< i].strip(leading = false) & "..."
+    let b = s[i].uint8
+    i += (if b < 0xC0: 1 elif b < 0xE0: 2 elif b < 0xF0: 3 else: 4)
+    inc n
+  s
+
 proc log_midi_str*(l: LogMidi): string =
   case l
   of LM_IN: "received"

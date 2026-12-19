@@ -540,6 +540,18 @@ suite "saved rigs: the pedal's menus, end to end":
     app.both_cores(ui); app.both_cores(ui)
     check app.saved.len == 0 and ui.ui.saved.len == 0
 
+  test "a name too long to list whole is cut, and ends in ...":
+    var app = fresh_app()
+    app.named_rig("The Sunday evening worship band rig", 0)
+    check app.save_rig() == RN_SAVED
+    app.named_rig("Exactly twenty-three ch", 1)               # (as much as is listed: whole)
+    check app.save_rig() == RN_SAVED
+    var ui = UiApp.init(STD10, app.engine.config)
+    app.both_cores(ui); app.both_cores(ui)
+    check ui.ui.saved.len == 2
+    check ui.ui.saved[0].name == "Exactly twenty-three ch"
+    check ui.ui.saved[1].name == "The Sunday evening w..."
+
   test "Load rig lists the first SAVED_MAX by name, and says how many more":
     var app = fresh_app()
     for k in 0 ..< SAVED_MAX + 3:

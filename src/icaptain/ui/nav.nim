@@ -387,7 +387,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     if self.saved_as >= 0:
       self.saved_pick = SavedEntry(serial: self.saved_as, name: cfg.system.name)
       self.ask_confirm("Replace the saved rig?",
-        "\"" & saved_label(cfg.system.name) & "\" is saved already: this rig takes its place.",
+        "\"" & quoted_label(cfg.system.name) & "\" is saved already: this rig takes its place.",
         AC_DO_SAVE_RIG)
     elif not self.saved_room:
       self.ask_confirm("No room: delete one?",
@@ -401,11 +401,11 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.skip_leading_notes(cfg)            # (none saved yet: the notes, then the demos)
   of AC_SAVED_LOAD:
     self.ask_confirm("Load this rig?",
-      "\"" & saved_label(self.saved_pick.name) & "\" takes this rig's place: Save rig first to keep it. " &
+      "\"" & quoted_label(self.saved_pick.name) & "\" takes this rig's place: Save rig first to keep it. " &
       "This pedal's own settings stay.", AC_DO_LOAD_RIG)
   of AC_SAVED_DELETE:
     self.ask_confirm("Delete this rig?",
-      "\"" & saved_label(self.saved_pick.name) & "\" is gone from this pedal for good.", AC_DO_DELETE_RIG)
+      "\"" & quoted_label(self.saved_pick.name) & "\" is gone from this pedal for good.", AC_DO_DELETE_RIG)
   of AC_SYS_PROBE: self.stack.add NavEntry(screen: SC_PROBE, sel: 0)
   of AC_SYS_FACTORY:
     self.ask_confirm("Factory reset?",

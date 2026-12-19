@@ -11,7 +11,7 @@ import ../src/icaptain/boards
 import ../src/icaptain/factory
 import ../src/icaptain/models/[config, controls, palette, midi, board]
 import ../src/icaptain/ui/[model, nav]
-from ../src/icaptain/ui/render import status_lines, fit_status, screen_title
+from ../src/icaptain/ui/render import status_lines, fit_status, screen_title, cut_to
 import ../src/icaptain/hal/hal
 import ../src/icaptain/io_core
 
@@ -1159,6 +1159,20 @@ suite "the large status":
     check fit_status("Effects\nVerse / Solo / Outro", 224, 138, m).px == 28  # four at 40
     check fit_status("Effects\nVerse / Solo / Outro", 224, 300, m).px == 28  # three lines at most
     check fit_status("Effects\nVerse", 224, 60, m).px == 28             # two at 40 is too tall
+
+suite "a long rig name":
+  test "on one line: cut between characters, ending in ...":
+    let w = proc (s: string): int = 10 * s.len         # 10 px a character
+    check cut_to("Band rig", 100, w) == "Band rig"
+    check cut_to("A very long rig name indeed", 100, w) == "A very..."   # (the space before the dots goes)
+    check cut_to("Overdrive", 50, w) == "Ov..."
+    check cut_to("Overdrive", 20, w) == "..."
+    check cut_to("Caf\xC3\xA9 du monde", 70, w) == "Caf..."            # never half a character
+    check cut_to("", 10, w) == ""
+  test "a confirm quotes at most QUOTED_NAME_MAX characters of it":
+    check quoted_label("Band rig") == "Band rig" and quoted_label("") == "No name"
+    let long = "A rig whose name runs on and on past the screen"
+    check quoted_label(long) == long[0 ..< QUOTED_NAME_MAX].strip(leading = false) & "..."
 
 suite "set on the pedal, read into the editor, sent back unchanged":
   ## Each menu action, then `merge` (pedal -> document) and `split` (document

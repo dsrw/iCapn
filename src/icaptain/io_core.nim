@@ -649,7 +649,7 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     self.engine.reconfigure(cfg)
     self.save_config()
     send_uploaded_config(self.engine.config)
-    self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
+    self.radio_at = max(1'u32, self.hal.ticks_ms)   # (re)apply the radio settings (0: none)
     self.log_rules(3)
     self.check_rules(quiet = true)
     self.await_rest()                        # (its program's still to come)
@@ -683,7 +683,14 @@ proc rescan(self: var IoApp) =
     var e: tuple[serial: int32, name: array[SAVED_NAME_LEN, char]]
     e.serial = int32(r.serial)
     let name = name_of(self.hal, r)
-    for k in 0 ..< min(name.len, SAVED_NAME_LEN - 1): e.name[k] = name[k]
+    if name.len <= SAVED_NAME_LEN - 1:
+      for k in 0 ..< name.len: e.name[k] = name[k]
+    else:                                   # too long to send whole: cut, and "..." says so
+      var n = SAVED_NAME_LEN - 4
+      while n > 0 and name[n].uint8 in 0x80'u8 .. 0xBF'u8: dec n   # (not inside a character)
+      while n > 0 and name[n - 1] == ' ': dec n
+      for k in 0 ..< n: e.name[k] = name[k]
+      for k in n ..< n + 3: e.name[k] = '.'
     self.saved_menu.add e
   self.saved_as_known = false
 
@@ -791,7 +798,7 @@ proc rig_taken(self: var IoApp, cfg: var Config) =
   self.engine.reconfigure(cfg)
   self.save_config()
   send_uploaded_config(self.engine.config)
-  self.radio_at = self.hal.ticks_ms        # (re)apply the radio settings
+  self.radio_at = max(1'u32, self.hal.ticks_ms)   # (re)apply the radio settings (0: none)
   self.stream.add_config(true, false, self.rig_fp)
 
 proc take_bundle(self: var IoApp, z: var Inflater, version: uint32, edited: bool): RigNote =

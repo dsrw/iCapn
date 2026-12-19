@@ -1442,3 +1442,20 @@ toe (11) and the boot message (31).
    - Sizes: the app 618,580 bytes of 640 KB (94%); the updater 65,120; the
      bootloader 29,308 (27,220 before). `inflate.nim` decodes a bit at a time in
      locals: a deflated update's inflating, 4.2 s of the emulator's CPU before, 2.2 s.
+
+78. **A long rig name stays on one line.** Done, checked on both simulator engines
+   (a 51-character name: home, Setup > Rig, Load rig, a saved rig, Load this rig?,
+   Rig saved).
+   - The title bar (home, Setup > Rig, a saved rig) cuts it before the battery and
+     ends it in "..." (the fonts have no ellipsis): a label `ellipsize`d is now one line
+     high in whatever font it has (`scene.nim`); LVGL only cuts a label to its height,
+     and one as high as its text wrapped onto a second line under the bar.
+   - The rig's name large on home (no log, nothing to say), each line of "Rig saved" /
+     "Rig loaded", and Load rig's rows are cut to their width the same way
+     (`render.cut_to`, measured in the font, never inside a character).
+   - Load rig gets 23 characters of a saved rig's name from core0: one longer is cut
+     to 20 and "..." (it was cut with no sign); a confirm quotes at most 24
+     characters (`quoted_label`).
+   - A rig uploaded in the first millisecond after power-on had its radio settings
+     never applied (`radio_at` 0 is "none"); now at least 1. The host test that
+     tripped over it now and then waits for them.

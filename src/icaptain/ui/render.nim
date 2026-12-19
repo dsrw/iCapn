@@ -70,6 +70,23 @@ proc screen_title*(ui: Ui, cfg: Config): string =
   of SC_LEARN_GEAR, SC_LEARN: "MIDI Teach"
   of SC_TUNER: "Tuner"
 
+proc cut_to*(s: string, width: int, measure: proc (s: string): int): string =
+  ## `s` on one line `width` wide: whole if it fits, else cut (between
+  ## characters) and ending in "..." (the fonts have no ellipsis).
+  if measure(s) <= width: return s
+  var ends: seq[int]                          # where each character ends
+  var i = 0
+  while i < s.len:
+    let b = s[i].uint8
+    i += (if b < 0xC0: 1 elif b < 0xE0: 2 elif b < 0xF0: 3 else: 4)
+    ends.add min(i, s.len)
+  var lo = 0                                  # characters kept: the most that fit
+  var hi = ends.len - 1
+  while lo < hi:
+    let mid = (lo + hi + 1) div 2
+    if measure(s[0 ..< ends[mid - 1]] & "...") <= width: lo = mid else: hi = mid - 1
+  (if lo == 0: "" else: s[0 ..< ends[lo - 1]].strip(leading = false)) & "..."
+
 const LOG_CHAN_X = 104'i16
   ## Channel column offset from the log's left edge: just past the widest
   ## message ("< CC104=104" is ~90 px); the timestamp column starts ~187 px in.
@@ -180,6 +197,9 @@ type
   ListRow = object
     box, label, right, chev, sep: Widget
     r_toggle, r_value, r_color, is_note, has_note_val, has_chev, has_sep, openable: bool
+    room: int16        ## a row whose label is cut to one line: its width (0: as it is)
+    cut_from: string   ## ... the label it was cut from (cut again when it changes)
+    cut_set: bool
 
   ListView = object
     preview, cont, hint: Widget
@@ -344,7 +364,8 @@ proc build_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
       r.right = mk_obj(r.box)
       r.right.size(16, 16); r.right.radius(3); r.right.align(LV_ALIGN_RIGHT_MID, -8, 0)
       r.right.no_scroll()
-    of II_NAV, II_ACTION:
+    of II_NAV, II_ACTION:                   # (a saved rig's name, Load rig's: on one line)
+      r.room = W - 4 - 8 - (if it.openable: 24'i16 else: 8'i16)
       if it.openable:
         r.has_chev = true
         r.chev = mk_label(r.box); r.chev.text(">"); r.chev.align(LV_ALIGN_RIGHT_MID, -8, 0)
@@ -382,7 +403,10 @@ proc update_list(v: var ListView, ui: Ui, eng: Engine, its: seq[MenuItem]) =
     let it = its[i]
     let sel = (i == ui.sel) and not v.rows[i].is_note
     v.rows[i].box.fill(ACCENT_C, sel)
-    v.rows[i].label.text(it.label)
+    if v.rows[i].room == 0: v.rows[i].label.text(it.label)
+    elif not v.rows[i].cut_set or v.rows[i].cut_from != it.label:
+      v.rows[i].cut_set = true; v.rows[i].cut_from = it.label
+      v.rows[i].label.text(cut_to(it.label, v.rows[i].room, proc (s: string): int = text_width(s, 14)))
     v.rows[i].label.text_color(if sel: WHITE_C elif v.rows[i].is_note: DIM_C else: INK_C)
     if v.rows[i].r_toggle:
       v.rows[i].right.switch_state(it.toggle_on)
@@ -467,7 +491,9 @@ proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
     v.popup_label.text("Brightness: " & $eng.config.system.brightness & "%")
   elif notice_visible:
     v.popup.size(224, 64)     # (two lines: gear mode, and the way back)
-    v.popup_label.text(ui.notice)
+    var lines: seq[string]    # (each on one line: "Rig saved" and the rig's name)
+    for line in ui.notice.split('\n'): lines.add cut_to(line, 224 - 16, proc (s: string): int = text_width(s, 14))
+    v.popup_label.text(lines.join("\n"))
 
 # --- main screen (retained): the switches, the status, the MIDI log ---------
 #
@@ -788,8 +814,9 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       v.big.text(fit.text)
       v.big.text_color(INK_C)
     else:
-      v.big.font(BIG_PX)
-      v.big.text(s.name); v.big.text_color(MUTED_C)
+      v.big.font(BIG_PX)                      # the rig's name: on one line
+      v.big.text(cut_to(s.name, v.big_w, proc (x: string): int = text_width(x, BIG_PX)))
+      v.big.text_color(MUTED_C)
   v.hint.text(if ui.rules_broken: BROKEN_HINT else: main_hint(ui, eng))
   v.hint.text_color(if ui.rules_broken: WARN_C else: DIM_C)
 

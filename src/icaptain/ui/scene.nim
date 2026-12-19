@@ -36,6 +36,7 @@ type
     c_text: string
     c_bg, c_fg, c_border, c_border_w, c_radius, c_font: int32
     c_x, c_y, c_w, c_h, c_align, c_ax, c_ay, c_arc, c_hidden, c_switch: int32
+    one_line: bool     ## `ellipsize`d: one line high, in whatever font it has
     c_recolor, c_arc_color: int32
     c_src: pointer       ## an image's source (nil: none set yet)
 
@@ -234,6 +235,7 @@ proc font*(w: var Widget, px: int, bold = false) =
   if w.c_font != key:
     w.c_font = key
     w.obj.set_font(px, bold)
+    if w.one_line: lv_obj_set_height(w.obj, lv_font_get_line_height(font_for(px, bold)))
 
 proc arc_value*(w: var Widget, v: int) =
   # lv_arc_set_value self-skips, but cache too for symmetry / host.
@@ -311,9 +313,16 @@ proc right_text*(w: Widget, width: int16) =
   lv_obj_set_width(w.obj, width)
   lv_obj_set_style_text_align(w.obj, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN)
 
-proc ellipsize*(w: Widget, width: int16) =
-  ## Fix a label's width; text that doesn't fit ends in "...".
+proc ellipsize*(w: var Widget, width: int16) =
+  ## Fix a label's width and keep it to one line: text that doesn't fit ends in
+  ## "..." (the fonts have no ellipsis). LVGL only cuts a label to its height,
+  ## and a label as high as its text just wraps, so it's one line high, in the
+  ## font it has now and any it's given later (`font`).
+  w.one_line = true
   lv_obj_set_width(w.obj, width)
+  let set = w.c_font != UNSET                                   # (none set: the default, 14)
+  lv_obj_set_height(w.obj, lv_font_get_line_height(
+    if set: font_for(abs(w.c_font.int), w.c_font < 0) else: font_for(14, false)))
   lv_label_set_long_mode(w.obj, LV_LABEL_LONG_DOT)
 
 proc switch_on_color*(w: Widget, c: Color) =
