@@ -109,7 +109,7 @@
    "lists": [
     {
      "id": "colr",
-     "name": "Colour",
+     "name": "Color",
      "options": [
       {
        "id": "clear",
@@ -221,7 +221,7 @@
      "on": "fx",
      "part": "muff"
     },
-    "colour": 2
+    "color": 2
    }
   },
   {

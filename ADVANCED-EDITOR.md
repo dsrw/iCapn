@@ -14,7 +14,7 @@ shallow: across all the examples no step list goes deeper than two levels, and
 most of what's written is a handful of patterns (flip an effect, lit while
 something is on, different per mode). Everything else in the document (effects,
 groups, scenes, snapshots) has a fixed shape. So the editor is forms for the
-fixed parts and sentence-like step lists for behaviour. (It replaced the Blocks
+fixed parts and sentence-like step lists for behavior. (It replaced the Blocks
 tab, Blockly, which is gone.)
 
 ## Words
@@ -189,7 +189,7 @@ the thing, to what uses it. **Built** (`app/lines.nim` draws, `links` in
 - Name and short name, and a Standard/Advanced badge that says why ("Advanced:
   double-tap").
 - **A standard control is shown as the standard form**: mode, channel, CC,
-  colours, as on the pedal. Advanced is never a choice up front: it's what
+  colors, as on the pedal. Advanced is never a choice up front: it's what
   happens when you add something the standard form can't do, and removing that
   thing drops it back to standard.
 - **When pressed / released / held / double-tapped / it hears MIDI / switch N
@@ -223,9 +223,9 @@ ordinary steps, which can then be seen and edited like any others.
   When held isn't offered while holding the switch edits its knobs, and the
   panel says why. A switch with When held steps edits no knobs by default.
   **Hold to edit knobs** is one list, a row per knob of the gear it acts on:
-  `[x] (colour) Gear - Knob [name]`. It ticks up to 7 (the first three by
-  default); a ticked knob's colour dot opens the palette (and Automatic: the
-  colour its place gets, `knob_rgb`);
+  `[x] (color) Gear - Knob [name]`. It ticks up to 7 (the first three by
+  default); a ticked knob's color dot opens the palette (and Automatic: the
+  color its place gets, `knob_rgb`);
   with a switch for each, a ticked knob's box names its switch (up to the
   board's label characters, in capitals); empty, it's the knob's name less
   the words all of them start or end with ("Muff - Tone", "Muff - Level":
@@ -248,8 +248,8 @@ ordinary steps, which can then be seen and edited like any others.
   - "Set a knob or number" sets from a number, "step by ±n", another knob or
     the Pedal's number (its brightness, battery, memories), or (in a When it hears list) the note, velocity or channel
     heard, each optionally "scaled to lo–hi";
-  - "Set a light": which switch, a palette colour (swatches at the step's
-    brightness, ringed at full), off, or a colour by number, and how bright;
+  - "Set a light": which switch, a palette color (swatches at the step's
+    brightness, ringed at full), off, or a color by number, and how bright;
   - "Clear lights": all, or one switch's;
   - "Start a timer" / "Stop a timer", with "+ New timer" in the list;
   - **"Send MIDI"** (2026-12-17): one or more messages (CC, program change,
@@ -364,22 +364,22 @@ option's number, so a short preset list is extended in order.
   preset, and MODE (CC 71). Helix LT shares the table (it has no EXP 3); HX
   Stomp and HX Effects (fewer footswitches and snapshots) and Helix Stadium
   (its own numbering) aren't here.
-- **Akai pads (MPK / APC colours)** (PADS.md): sixteen pads, A1–A8 and
+- **Akai pads (MPK / APC colors)** (PADS.md): sixteen pads, A1–A8 and
   B1–B8 on notes 36–51, channel 10.
 
 **Built (2026-12-17): pads (PADS.md).** Gear has a fifth kind of part, pads:
-a row each (name, note, the colour it has now), "+ Pad" (the next note on).
+a row each (name, note, the color it has now), "+ Pad" (the next note on).
 A "Press a pad" step presses one: Note On while held, Note Off when let go.
-A switch whose first step presses a pad takes the pad's colour as its light
-("The pad's colour": nothing to pick, the computer colours it; dark till
+A switch whose first step presses a pad takes the pad's color as its light
+("The pad's color": nothing to pick, the computer colors it; dark till
 then), and with that alone it's the pedal's own Pad record. The chip shows
-each pad in the colour the computer last sent (heard in the pedal's stream),
+each pad in the color the computer last sent (heard in the pedal's stream),
 pulsing or blinking as it said; the drawing and Play show the pedal's LEDs.
 Anything more runs in the rig's program: "Press a pad" in any steps (Note
-Off when the switch is let go; at once from a rig event), "A pad's colour"
+Off when the switch is let go; at once from a rig event), "A pad's color"
 as any switch's light, "Something is…"
-on a pad (is lit, is dark, is Red … White, has colour number…), and a pad's
-own steps, "+ When its colour changes" behind its row's ⋯.
+on a pad (is lit, is dark, is Red … White, has color number…), and a pad's
+own steps, "+ When its color changes" behind its row's ⋯.
 
 **Built (2026-12-15, later): rows and opened chips.** With two or more
 toggles or lists, each is one row (a toggle: name, CC, On, Off, ⋯, ✕; a
@@ -421,17 +421,17 @@ to the value they give, not only to the press that gives it:
 press does its steps, as Toggle was), **States**, **Momentary** and **Tap or
 hold**. With States, the switch is a list of its own on the Pedal (`sw5`,
 named by its label, else "Switch 5"): its panel lists the states, each with a
-colour dot (click: the palette, and Bright / Dim / At… / Dark), a name, its
+color dot (click: the palette, and Bright / Dim / At… / Dark), a name, its
 When chosen steps ("+ step") and, with "+ a group it names", a group; "+
 state" adds one. Each press goes to the next. Momentary is two states:
-pressed into the second, let go back to the first. Each state's colour is
+pressed into the second, let go back to the first. Each state's color is
 the switch's light. Turning a toggle switch (its press turning gear on and
 off, its light following) into States gives Off and On turning the gear off
-and on, in its colours (lit: On, unlit: Off); the pedal still runs that one
+and on, in its colors (lit: On, unlit: Off); the pedal still runs that one
 by itself (UNIFIED-CONFIG.md). Back to Steps, the two become the toggle step
 and its light again; other states' second state's steps become the press's.
 - The expression jacks (as switches) and the encoder's push have Steps,
-  States and Momentary too, without colours.
+  States and Momentary too, without colors.
 - **What a change keeps, and what goes** (2026-12-18, after the review):
   changing a switch's mode keeps its steps where they fit (into Remembers its
   own state: a toggle's other steps in both states, When let go kept; into Tap
@@ -483,7 +483,7 @@ Some jobs take several raw steps; the editor shows them as one.
 | Momentary *effect* | press: turn on; release: turn off |
 | Tap does A, hold does B | release: `if` not held → A; hold → B |
 | Apply / clear the chosen scene | `toggle` + `if` → `apply_scene` / `clear_scene` |
-| Lit while *X* is on | colour `cond` on one bool |
+| Lit while *X* is on | color `cond` on one bool |
 
 - Only exact, canonical matches fold. The same thing written differently stays
   as raw steps, so folding never changes what's written back.
@@ -499,7 +499,7 @@ standard switch rewrites it as steps doing the same job (`model.as_steps`): a
 memory of its own for on/off (`<id>_on`), its CC and extra messages sent from
 that (a toggle's reads "Toggle on and off, sending CC 20 (127 on, 0 off)"), an
 incoming CC on its number setting that memory when its light follows MIDI, and
-a light that follows the memory in its palette colours. After every step edit
+a light that follows the memory in its palette colors. After every step edit
 the switch is checked the other way (`settle`): if its steps rewrite back into
 exactly the same steps, and nothing else uses its memory, it's standard again,
 so taking the extra steps out undoes it.
@@ -658,7 +658,7 @@ What it costs, today:
 2. The pedal picture with the side panel, standard controls first. The
    picture and Play (the simulator) are built, and the switch panel edits
    standard switches (name, short name, mode, CC and channel, light and its
-   colours from the default palette). It's one panel for every switch: an
+   colors from the default palette). It's one panel for every switch: an
    advanced one says which features make it advanced ("so it can't be
    changed on the pedal"). A switch or expression pedal the document doesn't
    mention, or gives nothing to do, is disabled on the pedal: it sends
@@ -687,13 +687,13 @@ What it costs, today:
      wasn't held", shown as its own list), so a tap and a hold can do
      different things.
    - The light is a form when it's a common rule: following its first step,
-     while pressed, **If…** (a condition and its colour; each **Else if**, its
-     condition and its colour; **Otherwise**: dim, off, or another colour), a
-     pad's colour, one colour, or off. (2026-12-18: If… took "While…" and
-     "Depending on…": a colour per option is an Else if per option. One from a
+     while pressed, **If…** (a condition and its color; each **Else if**, its
+     condition and its color; **Otherwise**: dim, off, or another color), a
+     pad's color, one color, or off. (2026-12-18: If… took "While…" and
+     "Depending on…": a color per option is an Else if per option. One from a
      file still shows as Depending on…; If… turns it into Else ifs when each
-     option's light is a colour, else starts afresh. Chosen, If… stays up for
-     a condition the first step would give too, so "is off" is one pick away.) Colours come from the palette; others are kept and
+     option's light is a color, else starts afresh. Chosen, If… stays up for
+     a condition the first step would give too, so "is off" is one pick away.) Colors come from the palette; others are kept and
      shown as they are. What the screen shows is a form too: its short
      name, some text, or a word for each mode.
    - Memories of their own (not an effect's or a group's) are listed under

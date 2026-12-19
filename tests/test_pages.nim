@@ -12,16 +12,16 @@ const PAGED_RIG = """{"icapn": 1, "name": "Paged",
   "controls": [
     {"kind": "switch", "index": 1, "page": "main", "label": "DRV",
      "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
-     "light": {"when": {"on": "drv", "part": "on"}, "colour": 2}},
+     "light": {"when": {"on": "drv", "part": "on"}, "color": 2}},
     {"kind": "switch", "index": 1, "page": "fx", "label": "DLY",
      "on": {"press": [{"op": "toggle", "gear": "dly", "part": "on"}]},
-     "light": {"when": {"on": "dly", "part": "on"}, "colour": 3}},
+     "light": {"when": {"on": "dly", "part": "on"}, "color": 3}},
     {"kind": "switch", "index": 2, "label": "REV",
      "on": {"press": [{"op": "toggle", "gear": "rev", "part": "on"}]},
-     "light": {"when": {"on": "rev", "part": "on"}, "colour": 4}},
+     "light": {"when": {"on": "rev", "part": "on"}, "color": 4}},
     {"kind": "switch", "index": 9, "label": "FX",
      "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "fx"}]},
-     "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "colour": 5, "unlit": "off"}},
+     "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "color": 5, "unlit": "off"}},
     {"kind": "switch", "index": 10, "label": "PAGE",
      "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]}, "light": 8}]}"""
 
@@ -163,7 +163,7 @@ suite "pages on the pedal: core0":
     d["pages"][1]["do"] = std_json.`%*`([{"op": "send", "midi": [{"cc": 99, "value": 1}], "channel": 3}])
     std_json.add(d["controls"], std_json.`%*`({"kind": "switch", "index": 3, "page": "fx", "label": "MAIN",
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "main"}]},
-      "light": {"while": "down", "colour": 2}}))
+      "light": {"while": "down", "color": 2}}))
     let (prog, blob) = default_upload(d)
     check prog.len > 0
     discard app.send_all(host_frames(TARGET_RULES, prog))
@@ -265,15 +265,15 @@ const GROUPED_RIG = """{"icapn": 1, "name": "Amps",
            "d": {"name": "D", "channel": 1, "toggles": [{"id": "on", "cc": 33}]}},
   "controls": [
     {"kind": "switch", "index": 1, "exclusive": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}]},
-     "light": {"when": {"on": "a", "part": "on"}, "colour": 2}},
+     "light": {"when": {"on": "a", "part": "on"}, "color": 2}},
     {"kind": "switch", "index": 2, "exclusive": 1, "on": {"press": [{"op": "toggle", "gear": "b", "part": "on"}]},
-     "light": {"when": {"on": "b", "part": "on"}, "colour": 3}},
+     "light": {"when": {"on": "b", "part": "on"}, "color": 3}},
     {"kind": "switch", "index": 3, "exclusive": 1,
      "on": {"press": [{"op": "turn", "gear": "c", "part": "on", "on": true}],
             "release": [{"op": "turn", "gear": "c", "part": "on", "on": false}]},
-     "light": {"when": {"on": "c", "part": "on"}, "colour": 4}},
+     "light": {"when": {"on": "c", "part": "on"}, "color": 4}},
     {"kind": "switch", "index": 4, "exclusive": 2, "on": {"press": [{"op": "toggle", "gear": "d", "part": "on"}]},
-     "light": {"when": {"on": "d", "part": "on"}, "colour": 5}}]}"""
+     "light": {"when": {"on": "d", "part": "on"}, "color": 5}}]}"""
 
 suite "exclusive groups":
   test "the document's `exclusive` is the records' group, and back":

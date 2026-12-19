@@ -1,5 +1,5 @@
 ## Small icons the fonts don't have, drawn once at compile time as 8-bit alpha
-## masks (LVGL's A8 images, coloured when drawn).
+## masks (LVGL's A8 images, colored when drawn).
 ##
 ## The turning arrows: knob editing's two arrow switches turn the value down
 ## (↺, counter-clockwise) and up (↻, clockwise). The stock symbol font has a
@@ -11,7 +11,7 @@ import std/math
 
 const
   TURN_PX* = 18          ## the arrows are TURN_PX x TURN_PX
-  TURN_RADIUS = 6.0      ## the ring's centre line
+  TURN_RADIUS = 6.0      ## the ring's center line
   TURN_STROKE = 2.2      ## the ring's thickness
   TURN_HEAD = -78.0      ## where the head starts, in degrees (0 = right, clockwise on screen)
   TURN_SPAN = 286.0      ## the ring, from its tail clockwise to the head
@@ -70,7 +70,7 @@ const
   KNOB_PX* = 44          ## the knob is KNOB_PX x KNOB_PX
   KNOB_BODY = 13.0       ## the disc's radius
   KNOB_POINTER = -60.0   ## the pointer, in degrees (0 = right, clockwise on screen)
-  KNOB_POINTER_FROM = 3.0 ## ...from this far out from the centre to the edge
+  KNOB_POINTER_FROM = 3.0 ## ...from this far out from the center to the edge
   KNOB_POINTER_HALF = 1.8 ## ...and half its width
   KNOB_TICK_IN = 16.5    ## the scale's ticks run from here...
   KNOB_TICK_OUT = 20.5   ## ...to here
@@ -80,7 +80,7 @@ const
 type KnobMask* = array[KNOB_PX * KNOB_PX, uint8]
 
 func off_ray(dx, dy, deg: float): tuple[along, side: float] =
-  ## Where (dx, dy) is against a ray from the centre at `deg`.
+  ## Where (dx, dy) is against a ray from the center at `deg`.
   let a = deg.deg_to_rad
   (dx * cos(a) + dy * sin(a), abs(-dx * sin(a) + dy * cos(a)))
 

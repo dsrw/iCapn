@@ -1,7 +1,7 @@
 {
   "icapn": 1,
   "name": "Helix demo",
-  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). One gear, the Helix on ch2: a toggle per block, each block's knobs; the amp choice is a list on the Pedal turning one amp block on at a time. Colours are palette indices.",
+  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). One gear, the Helix on ch2: a toggle per block, each block's knobs; the amp choice is a list on the Pedal turning one amp block on at a time. Colors are palette indices.",
   "gear": {
     "pedal": {
       "lists": [
@@ -134,7 +134,7 @@
       "index": 1,
       "label": "VRB",
       "on": {"press": [{"op": "toggle", "gear": "helix", "part": "reverb"}]},
-      "light": {"when": {"on": "helix", "part": "reverb"}, "colour": 8, "unlit": "off"},
+      "light": {"when": {"on": "helix", "part": "reverb"}, "color": 8, "unlit": "off"},
       "edit_knobs": [
         {"gear": "helix", "part": "reverb_mix"},
         {"gear": "helix", "part": "reverb_decay"},
@@ -146,7 +146,7 @@
       "index": 2,
       "label": "TREM",
       "on": {"press": [{"op": "toggle", "gear": "helix", "part": "tremolo"}]},
-      "light": {"when": {"on": "helix", "part": "tremolo"}, "colour": 3},
+      "light": {"when": {"on": "helix", "part": "tremolo"}, "color": 3},
       "edit_knobs": [{"gear": "helix", "part": "tremolo_rate"}, {"gear": "helix", "part": "tremolo_depth"}]
     },
     {
@@ -154,7 +154,7 @@
       "index": 3,
       "label": "CHMP",
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "amp", "option": "champ"}]},
-      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "champ"]}, "colour": 2},
+      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "champ"]}, "color": 2},
       "edit_knobs": [{"gear": "helix", "part": "amp_champ_gain"}, {"gear": "helix", "part": "amp_champ_volume"}]
     },
     {
@@ -162,7 +162,7 @@
       "index": 4,
       "label": "JCM",
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "amp", "option": "jcm800"}]},
-      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "jcm800"]}, "colour": 3},
+      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "jcm800"]}, "color": 3},
       "edit_knobs": [
         {"gear": "helix", "part": "amp_jcm800_gain"},
         {"gear": "helix", "part": "amp_jcm800_presence"},
@@ -181,14 +181,14 @@
       ],
       "start": "white",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw5"}]},
-      "light": {"when": {"or": [{"group": "blue"}, {"group": "purple"}, {"group": "white"}]}, "colour": 6}
+      "light": {"when": {"or": [{"group": "blue"}, {"group": "purple"}, {"group": "white"}]}, "color": 6}
     },
     {
       "kind": "switch",
       "index": 6,
       "label": "TS",
       "on": {"press": [{"op": "toggle", "gear": "helix", "part": "tube_screamer"}]},
-      "light": {"when": {"on": "helix", "part": "tube_screamer"}, "colour": 4},
+      "light": {"when": {"on": "helix", "part": "tube_screamer"}, "color": 4},
       "edit_knobs": [
         {"gear": "helix", "part": "tube_screamer_drive"},
         {"gear": "helix", "part": "tube_screamer_tone"},
@@ -200,7 +200,7 @@
       "index": 7,
       "label": "MUFF",
       "on": {"press": [{"op": "toggle", "gear": "helix", "part": "big_muff"}]},
-      "light": {"when": {"on": "helix", "part": "big_muff"}, "colour": 8, "unlit": "off"},
+      "light": {"when": {"on": "helix", "part": "big_muff"}, "color": 8, "unlit": "off"},
       "edit_knobs": [
         {"gear": "helix", "part": "big_muff_sustain"},
         {"gear": "helix", "part": "big_muff_tone"},
@@ -212,7 +212,7 @@
       "index": 8,
       "label": "FLNG",
       "on": {"press": [{"op": "toggle", "gear": "helix", "part": "flanger"}]},
-      "light": {"when": {"on": "helix", "part": "flanger"}, "colour": 2},
+      "light": {"when": {"on": "helix", "part": "flanger"}, "color": 2},
       "edit_knobs": [
         {"gear": "helix", "part": "flanger_rate"},
         {"gear": "helix", "part": "flanger_depth"},
@@ -224,7 +224,7 @@
       "index": 9,
       "label": "DLY",
       "on": {"press": [{"op": "toggle", "gear": "helix", "part": "delay"}]},
-      "light": {"when": {"on": "helix", "part": "delay"}, "colour": 6},
+      "light": {"when": {"on": "helix", "part": "delay"}, "color": 6},
       "edit_knobs": [
         {"gear": "helix", "part": "delay_time"},
         {"gear": "helix", "part": "delay_mix"},
@@ -236,7 +236,7 @@
       "index": 10,
       "label": "CLN",
       "on": {"press": [{"op": "apply", "group": "clear"}]},
-      "light": {"when": {"group": "clear"}, "colour": 8, "unlit": "off"}
+      "light": {"when": {"group": "clear"}, "color": 8, "unlit": "off"}
     },
     {"kind": "expression", "index": 1, "on": {"press": [{"op": "toggle", "gear": "helix", "part": "wah"}]}},
     {

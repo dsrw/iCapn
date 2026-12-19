@@ -7,8 +7,8 @@
 ## the v0.2 actions on those, and groups become the action lists that apply
 ## them. The Pedal's built-in parts are the pedal's own values: its page
 ## (`pedal.page`), `set_brightness` and `{"pedal": ...}` reads. A pad that's
-## read or has steps of its own is an int, the colour the computer last sent
-## it (PADS.md: `pad.PadColour`, 0 dark), set by a note handler. Nothing here
+## read or has steps of its own is an int, the color the computer last sent
+## it (PADS.md: `pad.PadColor`, 0 dark), set by a note handler. Nothing here
 ## sends MIDI by itself; it only rewrites the tree.
 
 import std/[json, tables, sets, sequtils]
@@ -54,8 +54,8 @@ type
 proc fail(msg: string) {.noreturn.} =
   raise new_exception(LowerError, msg)
 
-# --- colours --------------------------------------------------------------------
-# A light's colours are palette numbers at a brightness; the program gets
+# --- colors --------------------------------------------------------------------
+# A light's colors are palette numbers at a brightness; the program gets
 # "RRGGBB" (full) or "RRGGBB/NN" from the rig's own palette.
 
 proc doc_palette(doc: JsonNode): Palette =
@@ -64,10 +64,10 @@ proc doc_palette(doc: JsonNode): Palette =
   for x in xs:
     if x.kind == JString: result.colors.add parse_hex(x.get_str)
 
-proc look(p: Palette, colour, level: int): string =
-  ## Palette colour `colour` at `level`% as the program writes it.
-  if colour <= 0 or level <= 0 or not p.valid_index(colour): return "000000"
-  look_text(p.look(shade(colour, level)))
+proc look(p: Palette, color, level: int): string =
+  ## Palette color `color` at `level`% as the program writes it.
+  if color <= 0 or level <= 0 or not p.valid_index(color): return "000000"
+  look_text(p.look(shade(color, level)))
 
 proc rig_unlit(doc: JsonNode): int =
   doc{"display"}{"unlit"}.get_int(DEFAULT_UNLIT_LEVEL).clamp(0, 100)
@@ -79,11 +79,11 @@ const DEFAULT_HOLD_MS* = 500 ## the rig's hold time when it doesn't say
 
 const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action", PADS: "pad"}.to_table
 const PAD_CODE_BASE = -2
-  ## A light showing a pad: its colour as `pad.pad_code` (-2 - the colour),
+  ## A light showing a pad: its color as `pad.pad_code` (-2 - the color),
   ## which the pedal draws in time (FORMAT_VERSION 13).
 const PAD_CHANNEL_SPAN = 127 * 128
   ## `scale` (x * span / 127) by this turns a channel (0..15) into its
-  ## behaviour's part of a pad colour (x * 128): there's no multiply.
+  ## behavior's part of a pad color (x * 128): there's no multiply.
 
 proc gear_of(l: Lowering, id, where: string): JsonNode =
   if id notin l.gear: fail(where & ": no gear '" & id & "'")
@@ -228,7 +228,7 @@ proc lower_expr(l: var Lowering, n: JsonNode): JsonNode =
       if n.len == 1 and n{key} != nil and n[key].kind == JString:
         fail("a {\"" & key & "\"} read of gear '" & n[key].get_str & "' needs which part (`part`)")
     if n.len == 2 and n{"pad"} != nil and n["pad"].kind == JString and n{"part"} != nil:
-      # a pad's colour number, 0..127 (0: dark), whatever way it shows
+      # a pad's color number, 0..127 (0: dark), whatever way it shows
       let (gid, _, p) = l.part_of(n, "pad", PADS, "a {\"pad\"} read")
       return %*{"mod": [{"get": memory_name(gid, p.part_id)}, 128]}
     if n.len == 1 and n{"get"} != nil:
@@ -250,48 +250,48 @@ proc lower_expr(l: var Lowering, n: JsonNode): JsonNode =
   else:
     result = n
 
-proc shade_text(l: Lowering, n: JsonNode, colour, level: int): string =
-  ## A colour as a light writes it, as the program's: a palette number (full
-  ## brightness), "off", or {"colour", "level"} (each defaulting to `colour`
-  ## and `level`); nothing at all: `colour` at `level`.
-  if n == nil: return l.palette.look(colour, level)
+proc shade_text(l: Lowering, n: JsonNode, color, level: int): string =
+  ## A color as a light writes it, as the program's: a palette number (full
+  ## brightness), "off", or {"color", "level"} (each defaulting to `color`
+  ## and `level`); nothing at all: `color` at `level`.
+  if n == nil: return l.palette.look(color, level)
   case n.kind
   of JInt: l.palette.look(n.get_int, FULL_LEVEL)
   of JString:
-    if n.get_str == "off": "000000" else: fail("unknown colour '" & n.get_str & "'")
-  of JObject: l.palette.look(n{"colour"}.get_int(colour), n{"level"}.get_int(level))
-  else: fail("a colour is a palette number, \"off\" or {colour, level}")
+    if n.get_str == "off": "000000" else: fail("unknown color '" & n.get_str & "'")
+  of JObject: l.palette.look(n{"color"}.get_int(color), n{"level"}.get_int(level))
+  else: fail("a color is a palette number, \"off\" or {color, level}")
 
 proc palette_pick(l: var Lowering, n: JsonNode): JsonNode =
-  ## {"palette": x}: palette colour x (1 is the first), wrapping round the
-  ## palette, at full brightness: a colour from a number (a note, a memory).
+  ## {"palette": x}: palette color x (1 is the first), wrapping round the
+  ## palette, at full brightness: a color from a number (a note, a memory).
   var xs = new_jarray()
   for k in 1 .. l.palette.count: xs.add %l.palette.look(k, FULL_LEVEL)
   if xs.len == 0: xs.add %"000000"
   %*{"pick": {"sub": [l.lower_expr(n), 1]}, "from": xs}
 
-proc colour_expr(l: var Lowering, n: JsonNode): JsonNode =
-  ## A v0.2 colour expression whose colours are palette numbers (full
-  ## brightness), "off", {"colour", "level"} or {"palette": number}.
+proc color_expr(l: var Lowering, n: JsonNode): JsonNode =
+  ## A v0.2 color expression whose colors are palette numbers (full
+  ## brightness), "off", {"color", "level"} or {"palette": number}.
   if n == nil: return nil
   if n.kind == JObject and n.len == 1 and n{"palette"} != nil: return l.palette_pick(n["palette"])
   case n.kind
   of JInt: result = %l.shade_text(n, 0, FULL_LEVEL)
-  of JString: result = (if n.get_str == "off": %"000000" else: n)   # (a hex colour, as v0.2)
+  of JString: result = (if n.get_str == "off": %"000000" else: n)   # (a hex color, as v0.2)
   of JObject:
-    if n{"colour"} != nil and n{"cond"} == nil and n{"match"} == nil:
+    if n{"color"} != nil and n{"cond"} == nil and n{"match"} == nil:
       result = %l.shade_text(n, 0, FULL_LEVEL)
     elif n{"cond"} != nil:
       var cs = new_jarray()
       for c in n["cond"]:
-        cs.add %*{"when": l.lower_expr(c["when"]), "then": l.colour_expr(c["then"])}
+        cs.add %*{"when": l.lower_expr(c["when"]), "then": l.color_expr(c["then"])}
       result = %*{"cond": cs}
-      if n{"else"} != nil: result["else"] = l.colour_expr(n["else"])
+      if n{"else"} != nil: result["else"] = l.color_expr(n["else"])
     elif n{"match"} != nil:
       var cs = new_jobject()
-      for k, v in n{"cases"}.get_fields: cs[k] = l.colour_expr(v)
+      for k, v in n{"cases"}.get_fields: cs[k] = l.color_expr(v)
       result = %*{"match": l.lower_expr(n["match"]), "cases": cs}
-      if n{"else"} != nil: result["else"] = l.colour_expr(n["else"])
+      if n{"else"} != nil: result["else"] = l.color_expr(n["else"])
     else: result = l.lower_expr(n)
   else: result = n
 
@@ -352,7 +352,7 @@ proc pick_expr(l: var Lowering, gid, lid: string, value: JsonNode, where: string
   @[%*{"op": (if send: "choose" else: "set"), "target": list_state(gid, lid), "value": value}]
 
 proc step_option(l: var Lowering, gid, lid: string, by: int, where: string): seq[JsonNode] =
-  ## next / prev: whichever option is current, choose its neighbour (wrapping).
+  ## next / prev: whichever option is current, choose its neighbor (wrapping).
   let g = l.gear_of(gid, where)
   let ids = g.find_in(LISTS, lid).option_ids
   if ids.len == 0: fail(where & ": gear '" & gid & "' has no options in '" & lid & "'")
@@ -405,7 +405,7 @@ proc press_pad(l: var Lowering, gid: string, p: JsonNode, where: string): seq[Js
     result.add off
 
 proc pad_light(l: var Lowering, n: JsonNode, where: string): JsonNode =
-  ## A light showing a pad's colour: its code (`PAD_CODE_BASE` - the colour),
+  ## A light showing a pad's color: its code (`PAD_CODE_BASE` - the color),
   ## pulsing or blinking as the computer said, drawn in time by the pedal.
   if n.len != 2 or n{"part"} == nil: fail(where & ": a pad's light is {\"pad\": gear, \"part\": pad}")
   let (gid, _, p) = l.part_of(n, "pad", PADS, where)
@@ -514,16 +514,16 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     x["do"] = l.lower_actions(a["do"])
     result.add x
   of "light":
-    # {"switch": n, "colour": c, "level"?: l}: light a switch so, above its
+    # {"switch": n, "color": c, "level"?: l}: light a switch so, above its
     # own light, until a clear_lights or a restart
     if a{"switch"} == nil: fail(where & ": which switch?")
-    let c = a{"colour"}
+    let c = a{"color"}
     var col: JsonNode
-    if c == nil: fail(where & ": which colour?")
+    if c == nil: fail(where & ": which color?")
     elif c.kind == JInt: col = %l.palette.look(c.get_int, FULL_LEVEL)
     elif c.kind == JString and c.get_str == "off": col = %"000000"
     elif c.kind == JObject and c{"palette"} != nil: col = l.palette_pick(c["palette"])
-    else: fail(where & ": a colour is a palette number, \"off\" or {\"palette\": number}")
+    else: fail(where & ": a color is a palette number, \"off\" or {\"palette\": number}")
     var x = %*{"op": "set_light", "switch": l.lower_expr(a["switch"]), "color": col,
                "level": (if a{"level"} != nil: l.lower_expr(a["level"]) else: %FULL_LEVEL)}
     result.add x
@@ -579,25 +579,25 @@ proc control_id(c: JsonNode): string =
   else: fail("unknown control kind '" & c["kind"].get_str & "'")
 
 proc lit_unlit(l: var Lowering, when_expr, x: JsonNode, id: string): JsonNode =
-  ## Lit while `when_expr`: `x`'s colour at its `level` (full), else unlit
-  ## as its `unlit` says (the same colour at the rig's unlit brightness).
+  ## Lit while `when_expr`: `x`'s color at its `level` (full), else unlit
+  ## as its `unlit` says (the same color at the rig's unlit brightness).
   if x{"lit"} != nil or (x{"unlit"} != nil and x["unlit"].kind == JInt):
-    fail(id & ": a light has a colour (and level, unlit), not lit/unlit numbers")
-  let colour = x{"colour"}.get_int(0)
-  let lit = l.palette.look(colour, x{"level"}.get_int(FULL_LEVEL))
-  let unlit = l.shade_text(x{"unlit"}, colour, l.unlit)
+    fail(id & ": a light has a color (and level, unlit), not lit/unlit numbers")
+  let color = x{"color"}.get_int(0)
+  let lit = l.palette.look(color, x{"level"}.get_int(FULL_LEVEL))
+  let unlit = l.shade_text(x{"unlit"}, color, l.unlit)
   %*{"cond": [{"when": when_expr, "then": lit}], "else": unlit}
 
 proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, JsonNode) =
-  ## The light as a v0.2 colour expression, and a label expression if it has labels.
-  if light.kind == JInt or light.kind == JString:   # always this colour (or "off")
+  ## The light as a v0.2 color expression, and a label expression if it has labels.
+  if light.kind == JInt or light.kind == JString:   # always this color (or "off")
     return (%l.shade_text(light, 0, FULL_LEVEL), nil)
-  if light.kind != JObject: fail(id & ": a light is a colour or an object")
+  if light.kind != JObject: fail(id & ": a light is a color or an object")
   if light{"while"}.get_str == "down":
     return (l.lit_unlit(%*{"ctl": id, "prop": "down"}, light, id), nil)
   if light{"when"} != nil:
     var x = l.lit_unlit(l.lower_expr(light["when"]), light, id)
-    for e in light{"elif"}.get_elems:          # Else if: each its own colour, in turn; else unlit
+    for e in light{"elif"}.get_elems:          # Else if: each its own color, in turn; else unlit
       if e.kind != JObject or e{"when"} == nil: fail(id & ": each of a light's elif has a when")
       x["cond"].add %*{"when": l.lower_expr(e["when"]), "then": l.shade_text(e, 0, FULL_LEVEL)}
     return (x, nil)
@@ -605,7 +605,7 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
     let (gid, _, list) = l.part_of(light["by"], "option", LISTS, id & "/light")
     let m = memory_name(gid, list.part_id)
     var cs = new_jobject()
-    for k, v in light{"colours"}.get_fields:    # a colour, lit while a condition holds, a pad's
+    for k, v in light{"colors"}.get_fields:    # a color, lit while a condition holds, a pad's
       cs[k] = if v.kind == JObject and v{"when"} != nil: l.lit_unlit(l.lower_expr(v["when"]), v, id)
               elif v.kind == JObject and v{"pad"} != nil: l.pad_light(v, id & "/light")
               else: %l.shade_text(v, 0, FULL_LEVEL)
@@ -619,26 +619,26 @@ proc lower_light(l: var Lowering, c, light: JsonNode, id: string): (JsonNode, Js
     return (col, lab)
   if light{"pad"} != nil:
     return (l.pad_light(light, id & "/light"), nil)
-  if light{"colour"} != nil:                  # always this colour, at its level
+  if light{"color"} != nil:                  # always this color, at its level
     return (%l.shade_text(light, 0, FULL_LEVEL), nil)
-  fail(id & ": a light needs when, by, while, pad or a colour")
+  fail(id & ": a light needs when, by, while, pad or a color")
 
 proc states_light(l: Lowering, c: JsonNode): JsonNode =
-  ## A switch's light from its states' colours: each state's colour while
+  ## A switch's light from its states' colors: each state's color while
   ## it's the current one (`dim`: at the rig's unlit brightness); nil when
-  ## none has a colour.
+  ## none has a color.
   var cs = new_jobject()
   var any = false
   for x in c["states"]:
-    let col = x{"colour"}.get_int(0)
+    let col = x{"color"}.get_int(0)
     if col <= 0:
       cs[x["id"].get_str] = %"off"
       continue
     any = true
     let lv = if x{"dim"}.get_bool(false): l.unlit else: x{"level"}.get_int(FULL_LEVEL)
-    cs[x["id"].get_str] = (if lv == FULL_LEVEL: %col else: %*{"colour": col, "level": lv})
+    cs[x["id"].get_str] = (if lv == FULL_LEVEL: %col else: %*{"color": col, "level": lv})
   if not any: return nil
-  %*{"by": {"option": PEDAL_ID, "part": states_list_id(c)}, "colours": cs}
+  %*{"by": {"option": PEDAL_ID, "part": states_list_id(c)}, "colors": cs}
 
 proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   let id = control_id(c)
@@ -756,7 +756,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     let (col, lab) = l.lower_light(c, light, id)
     result["color"] = col
     label = lab
-  if c{"color"} != nil: result["color"] = l.colour_expr(c["color"])
+  if c{"color"} != nil: result["color"] = l.color_expr(c["color"])
   if c{"blink"} != nil: result["blink"] = l.lower_expr(c["blink"])
   if c{"label"} != nil: label = l.lower_expr(c["label"])
   if label == nil and c["kind"].get_str == "switch": label = %""
@@ -780,15 +780,15 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       let place = e{"switch"}.get_int(0)
       if e{"switch"} != nil and (place < 1 or place > 16):
         fail(id & "/edit_knobs: switch " & $e["switch"] & " isn't a footswitch")
-      if e{"colour"} != nil and e["colour"].get_int(0) < 1:
-        fail(id & "/edit_knobs: colour " & $e["colour"] & " isn't one of the palette's")
+      if e{"color"} != nil and e["color"].get_int(0) < 1:
+        fail(id & "/edit_knobs: color " & $e["color"] & " isn't one of the palette's")
       ps.add %*{"id": kn["id"], "label": names[k], "short": (if own != "": own else: shorts[k]), "switch": place,
                 "midi": routed(g, %*{"type": "cc", "channel": kn{"channel"}.get_int(g{"channel"}.get_int(1)),
                                      "cc": kn["cc"].get_int}),
                 "min": lo, "max": hi, "default": kn{"start"}.get_int(middle(lo, hi))}
-    for k, e in c["edit_knobs"].elems:      # a colour of its own: the palette's, as RGB
-      if e{"colour"} != nil:
-        let h = l.palette.hue(e["colour"].get_int)
+    for k, e in c["edit_knobs"].elems:      # a color of its own: the palette's, as RGB
+      if e{"color"} != nil:
+        let h = l.palette.hue(e["color"].get_int)
         ps[k]["rgb"] = %((int(h.r) shl 16) or (int(h.g) shl 8) or int(h.b))
     result["params"] = ps
     let arrows = c{"edit_arrows"}
@@ -974,7 +974,7 @@ proc lower_gear(l: var Lowering) =
       for k, _ in p.pairs:
         if k notin ["id", "name", "note", "do"]: fail("gear '" & gid & "': a pad has no " & k)
       if (gid, p.part_id) in read or p{"do"}.get_elems.len > 0:
-        # its colour, as the computer last sent it (0: dark)
+        # its color, as the computer last sent it (0: dark)
         let m = memory_name(gid, p.part_id)
         l.states.add %*{"id": m, "type": "int", "min": 0, "max": 2047, "default": 0}
         l.pads[m] = (gid, p)
@@ -1012,7 +1012,7 @@ proc lower_states(l: var Lowering) =
       if o == "" or '.' in o: fail(id & ": a state's id is a word without '.'")
       if o in ids: fail(id & ": state '" & o & "' twice")
       for k, _ in x.pairs:
-        if k notin ["id", "name", "colour", "level", "dim", "do", "group"]: fail(id & ": a state has no " & k)
+        if k notin ["id", "name", "color", "level", "dim", "do", "group"]: fail(id & ": a state has no " & k)
       let g = x{"group"}.get_str("")
       if g != "" and g notin l.groups: fail(id & ": state '" & o & "' names no group '" & g & "'")
       ids.add o
@@ -1255,10 +1255,10 @@ proc follows_handlers(l: Lowering): seq[JsonNode] =
     if cc_cases.len > 0: result.add %*{"event": "cc", "channel": ch, "cases": cc_cases}
 
 proc pad_handlers(l: var Lowering): seq[JsonNode] =
-  ## A pad's colour message (a Note On on its note, any channel: PADS.md)
-  ## sets its memory, the channel's behaviour (0-based) times 128 plus the
+  ## A pad's color message (a Note On on its note, any channel: PADS.md)
+  ## sets its memory, the channel's behavior (0-based) times 128 plus the
   ## velocity; velocity 0 or a Note Off: 0. When that changes it, the pad's
-  ## own steps run (When its colour changes).
+  ## own steps run (When its color changes).
   let heard = %*{"cond": [{"when": {"eq": [{"input": "value"}, 0]}, "then": 0}],
                  "else": {"add": [{"scale": [{"sub": [{"input": "channel"}, 1]}, 0, PAD_CHANNEL_SPAN]},
                                   {"input": "value"}]}}
@@ -1266,7 +1266,7 @@ proc pad_handlers(l: var Lowering): seq[JsonNode] =
   for m, (gid, p) in l.pads:
     var then = @[%*{"op": "set", "target": m, "value": heard}]
     if p{"do"}.get_elems.len > 0:
-      l.place = "gear '" & gid & "': pad '" & p.part_id & "' when its colour changes"
+      l.place = "gear '" & gid & "': pad '" & p.part_id & "' when its color changes"
       l.own_channel = l.gear[gid]{"channel"}.get_int(0)
       l.release_extra = @[]
       for x in l.lower_actions(p["do"]): then.add x
@@ -1384,7 +1384,7 @@ proc lower_doc(doc: JsonNode): JsonNode =
       controls.add l.lower_slot(cs)
   var on_midi = new_jarray()
   for h in l.follows_handlers: on_midi.add h        # what gear says about itself comes first
-  for h in l.pad_handlers: on_midi.add h            # (a pad's colour too)
+  for h in l.pad_handlers: on_midi.add h            # (a pad's color too)
   for h in doc{"on_midi"}.get_elems:
     var x = h.copy
     var cases = new_jarray()

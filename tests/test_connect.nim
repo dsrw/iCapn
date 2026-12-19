@@ -227,7 +227,7 @@ suite "connecting the editor (core0)":
     app.hal.sw_down[1] = true
     check app.pass().len == 0                      # unsubscribed: quiet
 
-  test "the streamed lights are the switches' colours before the pedal's brightness":
+  test "the streamed lights are the switches' colors before the pedal's brightness":
     app.engine.config.switches[0].feedback_mode = FB_AUTO
     discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     discard app.pass()
@@ -244,7 +244,7 @@ suite "connecting the editor (core0)":
     app.hal.sw_down[0] = false
     discard app.pass()
     check seen == ((int(own.r) shl 16) or (int(own.g) shl 8) or int(own.b))
-    check seen > 0                                           # the editor still sees its colour
+    check seen > 0                                           # the editor still sees its color
     app.engine.config.system.brightness = was
     check app.send(connect_frame(CMD_SUBSCRIBE, @[0'u8, 0, 0])).reply_of.cmd == CMD_ACK
 
@@ -698,9 +698,9 @@ suite "editing knobs on the pedal (core0)":
         {"kind": "expression", "index": 1,
          "on": {"change": [{"op": "knob", "gear": "vol", "part": "level", "value": {"input": "position"}}]}},
         {"kind": "switch", "index": 1, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
-         "light": {"when": {"on": "drv", "part": "on"}, "colour": 1}},
+         "light": {"when": {"on": "drv", "part": "on"}, "color": 1}},
         {"kind": "switch", "index": 3, "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "dly", "part": "on"}]},
-         "light": {"when": {"on": "dly", "part": "on"}, "colour": 1},
+         "light": {"when": {"on": "dly", "part": "on"}, "color": 1},
          "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"}]}]}""")
     let up = default_upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
@@ -836,7 +836,7 @@ suite "a rig's steps: the pedal's power, battery and brightness (FIRMWARE-CHANGE
                 {"op": "start", "timer": "idle"}],
     "power_changed": [{"op": "start", "timer": "idle"}],
     "controls": [{"kind": "switch", "index": 2, "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
-                  "light": {"colour": 1}}]}""")
+                  "light": {"color": 1}}]}""")
   let up = default_upload(doc)
   for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
     discard app.send(fr)

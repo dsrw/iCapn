@@ -1413,11 +1413,11 @@ proc forward(self: var IoApp, now: uint32, kind: InputKind, index = 0,
                              delta: int16(delta), ticks_ms: now)
 
 proc push_pixels(self: var IoApp) =
-  ## Each switch's LED colour onto its NeoPixels, with core1's preview on top.
+  ## Each switch's LED color onto its NeoPixels, with core1's preview on top.
   let off = Color(r: 0, g: 0, b: 0)
   let per = max(1, self.hal.board.leds.per_switch)
   for i in 0 ..< self.engine.config.switches.len:
-    # The switch's colour at its own level (`own`), then the pedal's overall
+    # The switch's color at its own level (`own`), then the pedal's overall
     # brightness on top for the LEDs. An editor is streamed `own`, so its
     # drawing reads the same in any room, at brightness 0 too (SYSEX.md).
     var own =
@@ -1430,7 +1430,7 @@ proc push_pixels(self: var IoApp) =
           else: off               # out of date: inert
         elif self.rules_on and self.rules.light(i) >= 0:   # a step lit it
           led_of_look(self.rules.light(i))
-        elif self.engine.is_pad(i):       # the host's colour (PADS.md)
+        elif self.engine.is_pad(i):       # the host's color (PADS.md)
           led_of_look(self.engine.pad_look(i, self.engine.ticks_ms))
         else: self.engine.config.palette.led_of(self.engine.shade_of(i))
       of LB_OFF: off
@@ -1573,7 +1573,7 @@ proc publish_status(self: var IoApp): bool =
       self.rules.copy_label(i, s.sw_label[i])
     elif self.rules_on and self.rules.light(i) >= 0:   # a standard switch a step lit
       s.sw_rgb[i] = int32(self.rules.light(i))
-    elif eng.is_pad(i):                 # a pad: the host's colour, drawn in time (PADS.md)
+    elif eng.is_pad(i):                 # a pad: the host's color, drawn in time (PADS.md)
       s.sw_rgb[i] = int32(pad_code(eng.sw[i].pad))
     else:
       s.sw_rgb[i] = -1
@@ -1590,7 +1590,7 @@ proc publish_status(self: var IoApp): bool =
     for k in 0 ..< min(pl.rt.edit_count, EDIT_KNOBS_MAX):
       let info = pl.rt.edit_info(k)
       for c in 0 ..< min(info.short.len, EDIT_NAME_LEN - 1): s.edit_names[k][c] = info.short[c]
-      s.edit_rgbs[k] = int32(pl.knob_colour(k))
+      s.edit_rgbs[k] = int32(pl.knob_color(k))
       if k == sel:
         for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_name[c] = info.name[c]
         s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)

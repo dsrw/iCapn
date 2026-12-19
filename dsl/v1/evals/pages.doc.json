@@ -30,7 +30,7 @@
       "page": "main",
       "label": "DRV",
       "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
-      "light": {"when": {"on": "drive", "part": "on"}, "colour": 1}
+      "light": {"when": {"on": "drive", "part": "on"}, "color": 1}
     },
     {
       "kind": "switch",
@@ -38,7 +38,7 @@
       "page": "fx",
       "label": "DLY",
       "on": {"press": [{"op": "toggle", "gear": "delay", "part": "on"}]},
-      "light": {"when": {"on": "delay", "part": "on"}, "colour": 6}
+      "light": {"when": {"on": "delay", "part": "on"}, "color": 6}
     },
     {
       "kind": "switch",
@@ -46,14 +46,14 @@
       "page": "main",
       "label": "REC",
       "on": {"press": [{"op": "trigger", "gear": "daw", "part": "rec"}]},
-      "light": {"while": "down", "colour": 1, "unlit": "off"}
+      "light": {"while": "down", "color": 1, "unlit": "off"}
     },
     {
       "kind": "switch",
       "index": 3,
       "label": "FX",
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "fx"}]},
-      "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "colour": 5, "unlit": "off"}
+      "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "fx"]}, "color": 5, "unlit": "off"}
     },
     {
       "kind": "switch",

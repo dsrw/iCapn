@@ -33,7 +33,7 @@ record, the Ampero's, is now `gear/ampero.json`.)
   "title": "Line 6 Helix",
   "maker": "Line 6",
   "model": "Helix (Floor, LT, Rack)",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware 3.80",
   "sources": [
     {"id": "manual", "ref": "Helix 3.80 owner's manual, \"MIDI\"", "url": "https://…",
@@ -58,11 +58,11 @@ record, the Ampero's, is now `gear/ampero.json`.)
 | `icapn_gear` | `1` |
 | `id` | stable (rigs, tests and the editor name the device by it): `a-z`, `0-9`, `_` |
 | `openmidi` | the OpenMIDI device it stands for: `brand` and `model` (its keys: `data/brands/<brand>/<model>.yaml`), and `also`, other models of the brand it covers (variants with the same map); those aren't converted, and `db/openmidi-diffs.md` compares each with ours. With none, `model` is `""` and `why` says why (missing upstream, or not a device OpenMIDI holds); `brand` is still OpenMIDI's when it has the maker |
-| `featured` | `true`: first in Known gear's menu (the owner's gear and the popular modellers) |
+| `featured` | `true`: first in Known gear's menu (the owner's gear and the popular modelers) |
 | `name` | optional: a shorter name for the gear than OpenMIDI's model name, for a record without `gear` |
 | `title` | what Known gear's menu shows: maker and model (under its brand's group, without the maker) |
 | `maker`, `model` | as the maker writes them; `model` may list the variants it covers |
-| `kind` | `modeller`, `plugin`, `pedal`, `looper`, `amp`, `synth`, `app`, `controller`, `other` |
+| `kind` | `modeler`, `plugin`, `pedal`, `looper`, `amp`, `synth`, `app`, `controller`, `other` |
 | `covers` | the firmware or version the map is for, and anything it assumes (a mode, a setting) |
 | `sources` | every source used, each with `id`, `ref` (what it is), `url` (where; "" when there's none, e.g. a capture), `kind`, `confidence`, and an optional `note` |
 | `source` | the source of every fact that doesn't name its own |

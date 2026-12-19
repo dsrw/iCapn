@@ -112,7 +112,7 @@ static uint8_t ws_buf[WS_MAX_BYTES];    // what's on its way (the RMT reads it a
 bool icap_esp_ws2812_init(int pin) {
 #ifdef ICAP_QEMU
   (void) pin;
-  return false;     // no RMT in the emulator (the LEDs' colours are in the editor's stream)
+  return false;     // no RMT in the emulator (the LEDs' colors are in the editor's stream)
 #endif
   if (ws_chan || pin < 0) return ws_chan != NULL;
   rmt_tx_channel_config_t c = {

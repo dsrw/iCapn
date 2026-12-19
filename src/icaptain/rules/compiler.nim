@@ -4,7 +4,7 @@
 ##
 ## Every expression gets a static type, so the program only carries ints:
 ## a string literal becomes an enum index where it's compared with or assigned
-## to an enum, a colour where a colour is expected ("00FF00"), a scene index
+## to an enum, a color where a color is expected ("00FF00"), a scene index
 ## where a scene is expected, and 127/0 for "on"/"off" in a MIDI value. A tree
 ## the reference engine would only get right by comparing text (an enum
 ## against a different enum, say) is a compile error instead.
@@ -141,11 +141,11 @@ proc parse_color(s: string, where: string): int =
   let slash = h.find('/')
   if slash >= 0:
     try: level = parse_int(h[slash + 1 .. ^1])
-    except ValueError: fail(where & ": colour '" & s & "' has no brightness after /")
-    if level notin 0 .. 100: fail(where & ": colour '" & s & "': brightness is 0..100")
+    except ValueError: fail(where & ": color '" & s & "' has no brightness after /")
+    if level notin 0 .. 100: fail(where & ": color '" & s & "': brightness is 0..100")
     h = h[0 ..< slash]
-  if h.len != 6: fail(where & ": colour '" & s & "' isn't RRGGBB")
-  let rgb = try: parse_hex_int(h) except ValueError: fail(where & ": colour '" & s & "' isn't hex")
+  if h.len != 6: fail(where & ": color '" & s & "' isn't RRGGBB")
+  let rgb = try: parse_hex_int(h) except ValueError: fail(where & ": color '" & s & "' isn't hex")
   pack_look(rgb, level)
 
 proc bridged(c: var Compiler, n: JsonNode, where: string): int =
@@ -365,15 +365,15 @@ proc cexpr(c: var Compiler, n: JsonNode, want: Ty, where: string): Ty =
     c.emit_op(OP_MOD)
     return ty(T_INT)
   if n.has_key("pick") and n.has_key("from"):
-    # {"pick": i, "from": [colour, ...]}: colour i, counting from 0, wrapping round
+    # {"pick": i, "from": [color, ...]}: color i, counting from 0, wrapping round
     let xs = n["from"]
-    if xs.kind != JArray or xs.len == 0: fail(where & ": pick takes a list of colours to pick from")
+    if xs.kind != JArray or xs.len == 0: fail(where & ": pick takes a list of colors to pick from")
     discard c.cexpr(n["pick"], ty(T_INT), where)
     c.push_int(xs.len)
     c.emit_op(OP_MOD)
     c.emit_op(OP_MAP_WIDE, xs.len)
     for x in xs:
-      if x.kind != JString: fail(where & ": pick's list is colours")
+      if x.kind != JString: fail(where & ": pick's list is colors")
       let v = parse_color(x.get_str, where)
       c.emit((v shr 16) and 0xFFFF, v and 0xFFFF)
     return ty(T_COLOR)
@@ -532,7 +532,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
     c.emit_op(OP_SELECT, g)
   of "choose":
     # an enum state's value, then that value's chosen steps (even if it was
-    # already so): {"value": v}, or {"by": n} for the neighbour n on, wrapping
+    # already so): {"value": v}, or {"by": n} for the neighbor n on, wrapping
     let s = c.state_of(a["target"].get_str, at)
     if c.state_ty(s).kind != T_ENUM: fail(at & ": choose needs an enum")
     c.wrote(s)
@@ -634,7 +634,7 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
       c.restarts.add (patch: pos + 4, timer: id)
   of "set_light":
     # {"switch": n, "color": c, "level"?: l}: light switch n so until cleared
-    if not a.has_key("switch") or not a.has_key("color"): fail(at & ": set_light needs a switch and a colour")
+    if not a.has_key("switch") or not a.has_key("color"): fail(at & ": set_light needs a switch and a color")
     discard c.cexpr(a["switch"], ty(T_INT), at)
     discard c.cexpr(a["color"], ty(T_COLOR), at)
     if a.has_key("level"): discard c.cexpr(a["level"], ty(T_INT), at)

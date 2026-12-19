@@ -39,7 +39,7 @@ function powerOn(before, held = []) {
 }
 const run = (core, ms) => core.runFor({ untilNs: core.clock.nanos + ms * 1e6, maxWallMs: 120_000 });
 
-// The notice over the home screen: its box's colour (render.nim's popup), in the middle.
+// The notice over the home screen: its box's color (render.nim's popup), in the middle.
 function noticeShown(core) {
   const fb = core.lcdDev.fb;
   let n = 0;
@@ -52,7 +52,7 @@ function noticeShown(core) {
   return n > 4000;
 }
 // The USB host mark in the title bar, left of the battery (render.nim's USB_MARK_X):
-// pixels there unlike the bar's own grey.
+// pixels there unlike the bar's own gray.
 function usbMark(core) {
   const fb = core.lcdDev.fb, px = (x, y) => (y * 240 + x) * 4;
   const g = px(150, 4);
@@ -95,7 +95,7 @@ check('...the others play as ever (MIDI to the gear)', a.takeMidi().length > 0);
 run(a, 8000);
 check('...the notice goes after a while', !noticeShown(a));
 check('...the USB mark stays', usbMark(a));
-check('nothing unmodelled reached (no USB host started in the simulator)', a.unsupported === 0, `${a.unsupported}`);
+check('nothing unmodeled reached (no USB host started in the simulator)', a.unsupported === 0, `${a.unsupported}`);
 
 // ---- the next power-on, nothing held: still gear -----------------------------------
 const b = powerOn(a);

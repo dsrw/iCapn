@@ -280,7 +280,7 @@ suite "gear":
     check s3.steps[0]["part"].get_str == "prev_preset"
     d.set_step_part(s3.steps[0], "start_stop")
     for c in [s1, s2, s3]: d.auto_light(c)
-    check s2["light"] == %*{"when": {"on": id, "part": "delay"}, "colour": DEFAULT_LIT}
+    check s2["light"] == %*{"when": {"on": id, "part": "delay"}, "color": DEFAULT_LIT}
     check d.problems.len == 0
     let up = pedal_upload(d)
     check up.error == ""
@@ -431,7 +431,7 @@ suite "gear":
     d.delete_gear("delay")
     let one = d.control(sw(1), "fx")
     check one["on"]["press"][0] == %*{"op": "toggle"}            # waiting for new gear
-    check one["light"] == %*{"while": "down", "colour": 6}
+    check one["light"] == %*{"while": "down", "color": 6}
     check d.group("bridge")["sets"]{"delay"} == nil
     check d.control(Slot(kind: "encoder"))["on"]["press"][0]{"gear"} == nil
     check d.control(Slot(kind: "encoder")){"knob"} == nil
@@ -439,7 +439,7 @@ suite "gear":
     for p in problems(d):
       if "no gear" in p.text and "light" notin p.text: at.add p.what
     check at == @["switch 4@main", "switch 1@fx", "switch 2@fx", "switch 3@fx", "switch 6@fx", "encoder"]
-    # a light of its own reading it (by the delay's option) keeps its colours, its list to pick again
+    # a light of its own reading it (by the delay's option) keeps its colors, its list to pick again
     check d.control(sw(2), "fx")["light"]["by"] == %*{"option": "", "part": ""}
     check d.problems.any_it(it.what == "switch 2@fx" and it.text == "Its light depends on no gear with options.")
     uploads(d)                                                  # unfinished steps stay out
@@ -462,17 +462,17 @@ suite "switches":
     check problems(d).len == 1
     d.set_step_target(c.steps[0], g)
     d.auto_light(c)
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "colour": DEFAULT_LIT}
-    d.recolour(c, Look(colour: 1, level: 100, unlit: UL_RIG))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "colour": 1} and d.lit_text(c) == "while Drive is on"
-    d.recolour(c, Look(colour: 1, level: 70, unlit: UL_OFF))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "colour": 1, "level": 70, "unlit": "off"}
-    d.recolour(c, Look(colour: 1, level: 100, unlit: UL_OTHER, unlit_colour: 6, unlit_level: -1))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "colour": 1, "unlit": {"colour": 6}}
-    check d.unlit_shade(light_colours(c)) == (6, 10)
-    d.recolour(c, Look(colour: 1, level: 100, unlit: UL_LEVEL, unlit_level: 30))
-    check c["light"] == %*{"when": {"on": g, "part": "on"}, "colour": 1, "unlit": {"level": 30}}
-    check light_colours(c) == look_of(c["light"]) and light_colours(c).unlit == UL_LEVEL
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": DEFAULT_LIT}
+    d.recolor(c, Look(color: 1, level: 100, unlit: UL_RIG))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1} and d.lit_text(c) == "while Drive is on"
+    d.recolor(c, Look(color: 1, level: 70, unlit: UL_OFF))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "level": 70, "unlit": "off"}
+    d.recolor(c, Look(color: 1, level: 100, unlit: UL_OTHER, unlit_color: 6, unlit_level: -1))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "unlit": {"color": 6}}
+    check d.unlit_shade(light_colors(c)) == (6, 10)
+    d.recolor(c, Look(color: 1, level: 100, unlit: UL_LEVEL, unlit_level: 30))
+    check c["light"] == %*{"when": {"on": g, "part": "on"}, "color": 1, "unlit": {"level": 30}}
+    check light_colors(c) == look_of(c["light"]) and light_colors(c).unlit == UL_LEVEL
     check d.follows(c)
     check problems(d).len == 0
     uploads(d)
@@ -500,21 +500,21 @@ suite "switches":
     c["edit_knobs"] = %*[]
     check playable(d).control(sw(4), "main"){"edit_knobs"} == nil
 
-  test "a light of its own is kept until the steps or colours change":
+  test "a light of its own is kept until the steps or colors change":
     var d = example("band-rig")
     let c = d.control(sw(2), "fx")                              # by the delay's option
     let before = c["light"].copy
     check not d.follows(c)
     d.prune
     check c["light"] == before
-    d.recolour(c, Look(colour: 1, level: 100))
-    check c["light"] == %*{"while": "down", "colour": 1}   # next: lit while pressed
+    d.recolor(c, Look(color: 1, level: 100))
+    check c["light"] == %*{"while": "down", "color": 1}   # next: lit while pressed
     let six = d.control(sw(6), "fx")                            # Mix half: follows its knob
     check d.follows(six)
     d.gear("delay")["knobs"][0]["id"] = %"wet"                  # the knob it read is gone: to pick again
     d.prune
     check six["on"]["press"][0]["part"].get_str == ""
-    check six["light"] == %*{"while": "down", "colour": 3}        # still following: lit while pressed
+    check six["light"] == %*{"while": "down", "color": 3}        # still following: lit while pressed
     d.set_step_part(six["on"]["press"][0], "wet")
     d.auto_light(six)
     check six["light"]["when"] == %*{"eq": [{"knob": "delay", "part": "wet"}, 64]}
@@ -579,8 +579,8 @@ suite "pages":
     var d = example("band-rig")
     d.control(sw(3), "main").steps.add %*{"op": "pick", "gear": "pedal", "part": "page", "option": "keys"}
     let lit = d.ensure_control(sw(4), "fx")
-    lit["light"] = %*{"when": {"eq": [{"option": "pedal", "part": "page"}, "keys"]}, "colour": 5,
-                      "elif": [{"when": {"on": "drive", "part": "on"}, "colour": 6}]}
+    lit["light"] = %*{"when": {"eq": [{"option": "pedal", "part": "page"}, "keys"]}, "color": 5,
+                      "elif": [{"when": {"on": "drive", "part": "on"}, "color": 6}]}
     d.toggle_member("verse", PEDAL_ID)
     d.set_member_part("verse", PEDAL_ID, "page", %"keys")
     d.delete_page("keys")
@@ -724,14 +724,14 @@ suite "conditions":
     check d.problems.any_it(it.text == "Step 1, Else if 1 has no option picked.")
     check pedal_upload(d).error == ""
 
-  test "a light can be lit while a condition holds, and keeps it through new colours":
+  test "a light can be lit while a condition holds, and keeps it through new colors":
     var d = example("loop-modes")
     let c = d.sw(10)
-    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "colour": 4, "unlit": "off"}
+    c["light"] = %*{"when": {"or": [{"group": "orange_on"}, {"group": "blue_on"}]}, "color": 4, "unlit": "off"}
     check d.light_mode(c) == "cond"
-    check d.derived_light(c, light_colours(c)) == nil   # a conditional switch has no step to follow
-    d.recolour(c, Look(colour: 3, level: 100, unlit: UL_OFF))
-    check c["light"]["colour"].get_int == 3 and c["light"]{"when"}{"or"} != nil
+    check d.derived_light(c, light_colors(c)) == nil   # a conditional switch has no step to follow
+    d.recolor(c, Look(color: 3, level: 100, unlit: UL_OFF))
+    check c["light"]["color"].get_int == 3 and c["light"]{"when"}{"or"} != nil
     d.set_light_mode(c, "cond")
     check c["light"]["when"] == %*{"on": "", "part": ""}
     check d.lit_text(c) == "by a condition still to pick"           # (not "while ? is on")
@@ -744,10 +744,10 @@ suite "conditions":
   proc by_while(): JsonNode =
     ## A light Depending on… with an option lit While… (the editor makes neither now).
     %*{"by": {"option": "pedal", "part": "loop_mode"},
-       "colours": {"orange": {"when": {"group": "orange_on"}, "colour": 2},
-                   "blue": {"when": {"group": "blue_on"}, "colour": 6}}}
+       "colors": {"orange": {"when": {"group": "orange_on"}, "color": 2},
+                   "blue": {"when": {"group": "blue_on"}, "color": 6}}}
 
-  test "a light's If…: Else ifs, each its own colour; Otherwise unlit; Depending on… becomes one":
+  test "a light's If…: Else ifs, each its own color; Otherwise unlit; Depending on… becomes one":
     var d = example("band-rig")
     let c = d.sw(1)                                   # the drive's: following its toggle
     check d.light_mode(c) == "first"
@@ -762,21 +762,21 @@ suite "conditions":
     check playable(d).sw(1)["light"]["when"] == %*{"not": {"on": "drive", "part": "on"}}
     check pedal_upload(d).error == ""
     c["light"]["elif"][0]["when"] = %*{"on": "boost", "part": "on"}
-    c.set_elif_look(0, Look(colour: 5, level: 40))
-    check c.light_elifs[0]["colour"].get_int == 5 and c.light_elifs[0]["level"].get_int == 40
+    c.set_elif_look(0, Look(color: 5, level: 40))
+    check c.light_elifs[0]["color"].get_int == 5 and c.light_elifs[0]["level"].get_int == 40
     check d.problems.len == 0 and playable(d).sw(1)["light"]["elif"].len == 1
-    check d.lit_text(c) == "while Drive is off, else in another colour while Boost is on"
+    check d.lit_text(c) == "while Drive is off, else in another color while Boost is on"
     check pedal_upload(d).error == ""
     c.remove_light_elif(0)
     check c["light"]{"elif"} == nil
-    var e = example("loop-modes")                     # Depending on…: each option a colour, an If… chain
+    var e = example("loop-modes")                     # Depending on…: each option a color, an If… chain
     let l = e.sw(10)
     l["light"] = %*{"by": {"option": "pedal", "part": "loop_mode"},
-                    "colours": {"orange": 2, "blue": {"colour": 6, "level": 50}}, "else": 4}
+                    "colors": {"orange": 2, "blue": {"color": 6, "level": 50}}, "else": 4}
     e.set_light_mode(l, "cond")
-    check l["light"] == %*{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]}, "colour": 2,
-                           "unlit": {"colour": 4, "level": 100},
-                           "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "colour": 6, "level": 50}]}
+    check l["light"] == %*{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]}, "color": 2,
+                           "unlit": {"color": 4, "level": 100},
+                           "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "color": 6, "level": 50}]}
     check e.light_mode(l) == "cond" and e.problems.len == 0 and pedal_upload(e).error == ""
     var f = example("loop-modes")                     # an option lit while a condition holds: no If… says that,
     let m = f.sw(10)                                  # so If… starts afresh (as any other choice would)
@@ -784,32 +784,32 @@ suite "conditions":
     f.set_light_mode(m, "cond")
     check m["light"]{"by"} == nil and f.light_mode(m) == "cond"
 
-  test "a light depending on an option (from a file): dark, a colour, or lit while a condition holds":
+  test "a light depending on an option (from a file): dark, a color, or lit while a condition holds":
     var d = example("loop-modes")
     let c = d.sw(10)
     c["light"] = by_while()
     check d.light_mode(c) == "by" and d.lit_text(c) == "depending on Loop mode"
     check d.problems.len == 0 and pedal_upload(d).error == ""
-    check d.colour_used(6) and d.colour_used(2) and not d.colour_used(3)   # inside an option's condition too
+    check d.color_used(6) and d.color_used(2) and not d.color_used(3)   # inside an option's condition too
     d.set_light_mode(c, "none")
     d.set_light_mode(c, "by")                          # starts on what its step depends on, all dark
-    check c["light"] == %*{"by": {"option": "pedal", "part": "loop_mode"}, "colours": {}}
-    d.set_by_entry(c, "orange", "colour")
-    check c["light"]["colours"]["orange"].kind == JInt
-    d.set_by_look(c, "orange", Look(colour: 2, level: 40))
-    check c["light"]["colours"]["orange"] == %*{"colour": 2, "level": 40}
+    check c["light"] == %*{"by": {"option": "pedal", "part": "loop_mode"}, "colors": {}}
+    d.set_by_entry(c, "orange", "color")
+    check c["light"]["colors"]["orange"].kind == JInt
+    d.set_by_look(c, "orange", Look(color: 2, level: 40))
+    check c["light"]["colors"]["orange"] == %*{"color": 2, "level": 40}
     d.set_by_entry(c, "blue", "cond")
-    check c["light"]["colours"]["blue"]["when"] == %*{"on": "", "part": ""}
+    check c["light"]["colors"]["blue"]["when"] == %*{"on": "", "part": ""}
     check d.problems.any_it(it.text == "Its light, on Blue, has no gear picked.")
-    check playable(d).sw(10)["light"]["colours"]{"blue"} == nil   # unfinished: dark on the pedal
+    check playable(d).sw(10)["light"]["colors"]{"blue"} == nil   # unfinished: dark on the pedal
     check pedal_upload(d).error == ""
-    c["light"]["colours"]["blue"]["when"] = %*{"group": "blue_on"}
+    c["light"]["colors"]["blue"]["when"] = %*{"group": "blue_on"}
     check d.problems.len == 0
     d.delete_group("blue_on")                          # what it reads goes: picked again
-    check c["light"]["colours"]["blue"]["when"] == %*{"group": ""}
+    check c["light"]["colors"]["blue"]["when"] == %*{"group": ""}
     check d.light_mode(c) == "by"
     d.set_by_entry(c, "orange", "dark")
-    check c["light"]["colours"]{"orange"} == nil
+    check c["light"]["colors"]{"orange"} == nil
 
   test "a switch with no light stays dark on the pedal":
     var d = example("band-rig")
@@ -901,18 +901,18 @@ suite "rigs":
     check unused_name("Solo", ["Band rig"]) == "Solo"
 
 suite "the palette goes with the rig":
-  test "a rig's palette is what the pedal gets; a light needs its colour":
+  test "a rig's palette is what the pedal gets; a light needs its color":
     var d = example("snapshot-groups")
-    check d.colours == 8 and d{"palette"} == nil
-    d.set_colour(4, "#00FF00")
-    check d["palette"].len == 8 and d["palette"][3] == %"00FF00"     # colours only
+    check d.colors == 8 and d{"palette"} == nil
+    d.set_color(4, "#00FF00")
+    check d["palette"].len == 8 and d["palette"][3] == %"00FF00"     # colors only
     check "\"00FF00\"" in palette_for(d) and "\"00FF00\"" notin palette_for(example("snapshot-groups"))
     uploads(d)
-    check d.add_colour() == 9 and d.remove_last_colour() and d.colours == 8
-    d.ensure_control(Slot(kind: "switch", index: 9))["light"] = %*{"while": "down", "colour": 40}
-    check problems(d).any_it("colour 40" in it.text)
-    d.control(sw(9))["light"] = %*{"while": "down", "colour": 1, "unlit": {"colour": 30}}
-    check problems(d).any_it("colour 30" in it.text)
+    check d.add_color() == 9 and d.remove_last_color() and d.colors == 8
+    d.ensure_control(Slot(kind: "switch", index: 9))["light"] = %*{"while": "down", "color": 40}
+    check problems(d).any_it("color 40" in it.text)
+    d.control(sw(9))["light"] = %*{"while": "down", "color": 1, "unlit": {"color": 30}}
+    check problems(d).any_it("color 30" in it.text)
     d.reset_palette
     check d{"palette"} == nil
 
@@ -1157,7 +1157,7 @@ suite "the Pedal, the rig's events, and patterns":
     ei["cond"] = ei["cond"].set_cond_value("option", %"two")
     ei["then"].add %*{"op": "turn", "gear": mem, "part": armed, "on": true}
     # a light while it holds
-    c["light"] = %*{"when": {"on": mem, "part": armed}, "colour": 3}
+    c["light"] = %*{"when": {"on": mem, "part": armed}, "color": 3}
     # a group sets its parts as they start (a number too); each can be left
     d.toggle_member("verse", mem)
     let s = d.group("verse")["sets"][mem]
@@ -1292,7 +1292,7 @@ suite "the Pedal, the rig's events, and patterns":
     check d{"hold_ms"} == nil
     check secs_text(500) == "0.5 s" and secs_text(2000) == "2 s" and secs_text(150) == "0.15 s"
     check parse_secs("0.5") == 500 and parse_secs("2 s") == 2000 and parse_secs("150ms") == 150 and parse_secs("x") == -1
-    # a note lights the switch it names, in a colour by its number, as bright as it's played
+    # a note lights the switch it names, in a color by its number, as bright as it's played
     let k = d.add_hears("note")
     check hears_text(d["on_midi"][k]) == "When it hears a note"
     let fade = d.add_timer("Fade")
@@ -1301,7 +1301,7 @@ suite "the Pedal, the rig's events, and patterns":
     var l = new_step("light")
     check l.step_kind == "light"
     l["switch"] = with_scale(%*{"input": "number"}, true, 1, 10)
-    l["colour"] = %*{"palette": {"input": "number"}}
+    l["color"] = %*{"palette": {"input": "number"}}
     l["level"] = with_scale(%*{"input": "value"}, true, 0, 100)
     xs.add l
     xs.add %*{"op": "start", "timer": fade}
@@ -1633,25 +1633,25 @@ suite "switch states":
     check rt.press(5).len == 0                        # Blue: nothing changes
     check rt.press(10) == @[(23, 0)]                  # Off: clears Blue's
 
-  test "a toggle switch becomes two states in its colours, still standard, and back":
+  test "a toggle switch becomes two states in its colors, still standard, and back":
     var d = fx()
     let c = d.ensure_control(sw(3))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "drive"}
     d.auto_light(c)
-    d.recolour(c, Look(colour: 4, level: 100, unlit: UL_RIG, unlit_level: -1))
+    d.recolor(c, Look(color: 4, level: 100, unlit: UL_RIG, unlit_level: -1))
     check d.pedal_upload.advanced.len == 0
     d.to_states(c, false)
     check c{"light"} == nil and c["on"]["press"] == %*[{"op": "next", "gear": "pedal", "part": "sw3"}]
     check c["states"] == %*[
-      {"id": "off", "name": "Off", "colour": 4, "dim": true, "do": [{"op": "turn", "gear": "fx", "part": "drive", "on": false}]},
-      {"id": "on", "name": "On", "colour": 4, "do": [{"op": "turn", "gear": "fx", "part": "drive", "on": true}]}]
+      {"id": "off", "name": "Off", "color": 4, "dim": true, "do": [{"op": "turn", "gear": "fx", "part": "drive", "on": false}]},
+      {"id": "on", "name": "On", "color": 4, "do": [{"op": "turn", "gear": "fx", "part": "drive", "on": true}]}]
     check d.pedal_upload.advanced.len == 0          # the pedal runs it by itself
     d.to_states(c, true)                              # momentary: pressed On, let go Off
     check c.states_mode == "momentary" and d.pedal_upload.advanced.len == 0
     d.to_states(c, false)
     d.from_states(c)
     check c{"states"} == nil and c["on"]["press"] == %*[{"op": "toggle", "gear": "fx", "part": "drive"}]
-    check c["light"]["when"] == %*{"on": "fx", "part": "drive"} and c["light"]["colour"].get_int == 4
+    check c["light"]["when"] == %*{"on": "fx", "part": "drive"} and c["light"]["color"].get_int == 4
 
   test "swapping two switches' jobs, or sharing one over pages, takes what names their states along":
     var d = fx()
@@ -2060,7 +2060,7 @@ suite "pads (PADS.md)":
     check d.gear(id).find_part(a)["note"].get_int == 36 and d.gear(id).find_part(b)["note"].get_int == 37
     check d.add_capability(PEDAL_ID, W_PAD) == ""        # the Pedal has no pads
 
-  test "Press a pad on a switch of its own: the pad's colour its light, the pedal's own pad record":
+  test "Press a pad on a switch of its own: the pad's color its light, the pedal's own pad record":
     let (d, id) = pads_doc()
     let c = d.ensure_control(sw(2))
     c.steps.add new_step("press")
@@ -2070,7 +2070,7 @@ suite "pads (PADS.md)":
     d.set_step_part(c.steps[0], "b3")
     d.auto_light(c)
     check c["light"] == %*{"pad": id, "part": "b3"}
-    check d.light_mode(c) == "first" and "colour the computer gives" in d.lit_text(c)
+    check d.light_mode(c) == "first" and "color the computer gives" in d.lit_text(c)
     check d.problems.len == 0
     let up = pedal_upload(d)
     check up.error == "" and up.advanced.len == 0      # the pedal runs it by itself
@@ -2116,7 +2116,7 @@ suite "pads (PADS.md)":
     rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_RELEASE)
     check rt.sent.map_it((it.number, it.value)) == @[(36, 0), (37, 0)]
 
-  test "Something is…: a pad lit, dark, a colour by name or by number":
+  test "Something is…: a pad lit, dark, a color by name or by number":
     let (d, id) = pads_doc()
     let c = d.ensure_control(sw(1))
     c.steps.add new_step("if")
@@ -2127,7 +2127,7 @@ suite "pads (PADS.md)":
     x = x.set_cond_value("pad_eq", %5)
     check x == %*{"eq": [{"pad": id, "part": "a1"}, 5]} and d.cond_text(x) == "Akai pads A1 is Red"
     check d.cond_text(x.set_cond_value("pad_eq", %0)) == "Akai pads A1 is dark"
-    check d.cond_text(x.set_cond_value("pad_eq", %72)) == "Akai pads A1 is colour 72"
+    check d.cond_text(x.set_cond_value("pad_eq", %72)) == "Akai pads A1 is color 72"
     x = d.set_cond_part(x, "b2")                       # another pad: what it checks stays
     check x == %*{"eq": [{"pad": id, "part": "b2"}, 5]}
     c.steps[0]["cond"] = x
@@ -2141,18 +2141,18 @@ suite "pads (PADS.md)":
     rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)
     check rt.sent.map_it((it.number, it.value)) == @[(30, 127)]
 
-  test "a light can show any pad's colour; an option's entry too":
+  test "a light can show any pad's color; an option's entry too":
     let (d, id) = pads_doc()
     let c = d.ensure_control(sw(3))
     c.steps.add %*{"op": "send", "channel": 1, "midi": [{"cc": 30, "value": 127}]}
     d.auto_light(c)
     d.set_light_mode(c, "pad")
     check c["light"] == %*{"pad": id, "part": "a1"} and d.light_mode(c) == "pad"
-    check "colour the computer gives Akai pads A1" in d.lit_text(c)
+    check "color the computer gives Akai pads A1" in d.lit_text(c)
     d.delete_part(id, "a1")                            # gone: its pad to pick again
     check c["light"] == %*{"pad": id, "part": ""}
-    check d.problems.any_it(it.what == "switch 3" and it.text == "Its light shows a pad's colour, and has no pad picked.")
-    check playable(d).control(sw(3))["light"] == %*{"while": "down", "colour": DEFAULT_LIT}
+    check d.problems.any_it(it.what == "switch 3" and it.text == "Its light shows a pad's color, and has no pad picked.")
+    check playable(d).control(sw(3))["light"] == %*{"while": "down", "color": DEFAULT_LIT}
     c["light"]["part"] = %"b1"
     let m = d.add_capability(PEDAL_ID, W_OPTIONS)
     let e = d.ensure_control(sw(4))
@@ -2161,16 +2161,16 @@ suite "pads (PADS.md)":
     d.set_light_by(e, PEDAL_ID, m)
     let o = d.gear(PEDAL_ID).list_part(m).options[0]["id"].get_str
     d.set_by_entry(e, o, "pad")
-    check e["light"]["colours"][o] == %*{"pad": id, "part": "a2"}
+    check e["light"]["colors"][o] == %*{"pad": id, "part": "a2"}
     check d.problems.len == 0
     uploads(d)
 
-  test "a pad's own steps: When its colour changes, on its gear's channel":
+  test "a pad's own steps: When its color changes, on its gear's channel":
     let (d, id) = pads_doc()
     let root = "pad:" & id & "/a1"
     check root.is_part_steps and d.own_channel(root) == 10
     d.doc_steps(root).add %*{"op": "send", "midi": [{"cc": 20, "value": 1}]}
-    check d.part_lists.any_it(it[0] == root) and d.part_steps_words(root)[1] == "When Akai pads A1's colour changes"
+    check d.part_lists.any_it(it[0] == root) and d.part_steps_words(root)[1] == "When Akai pads A1's color changes"
     check d.problems.len == 0
     var rt = runs(d)
     rt.inbound(IE_NOTE, 7, 36, 5)
@@ -2247,12 +2247,12 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     let g = d.add_group()
     let c = d.ensure_control(sw(1))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
-    c["light"] = %*{"when": {"group": g}, "colour": 3, "elif": [{"when": {"on": "fx", "part": "on"}, "colour": 5}]}
+    c["light"] = %*{"when": {"group": g}, "color": 3, "elif": [{"when": {"on": "fx", "part": "on"}, "color": 5}]}
     let two = d.ensure_control(sw(2))
     two.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
-    two["light"] = %*{"when": {"or": [{"group": g}, {"on": "fx", "part": "on"}]}, "colour": 6}
+    two["light"] = %*{"when": {"or": [{"group": g}, {"on": "fx", "part": "on"}]}, "color": 6}
     d.delete_group(g)
-    check c["light"] == %*{"when": {"group": ""}, "colour": 3, "elif": [{"when": {"on": "fx", "part": "on"}, "colour": 5}]}
+    check c["light"] == %*{"when": {"group": ""}, "color": 3, "elif": [{"when": {"on": "fx", "part": "on"}, "color": 5}]}
     check two["light"]["when"] == %*{"or": [{"group": ""}, {"on": "fx", "part": "on"}]}
     let ps = d.problems.map_it(it.what & ": " & it.text)
     check "switch 1: Its light has no group picked." in ps
@@ -2266,11 +2266,11 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     let t2 = d.add_capability("fx", W_ONOFF)
     let c = d.ensure_control(sw(1))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
-    c["light"] = %*{"when": {"on": "fx", "part": "on"}, "colour": 4,
-                    "elif": [{"when": {"on": g, "part": "on"}, "colour": 5}, {"when": {"on": "fx", "part": t2}, "colour": 6}]}
+    c["light"] = %*{"when": {"on": "fx", "part": "on"}, "color": 4,
+                    "elif": [{"when": {"on": g, "part": "on"}, "color": 5}, {"when": {"on": "fx", "part": t2}, "color": 6}]}
     d.delete_gear(g)
     d.delete_part("fx", t2)
-    check c["light"]["elif"] == %*[{"when": {"on": "", "part": ""}, "colour": 5}, {"when": {"on": "fx", "part": ""}, "colour": 6}]
+    check c["light"]["elif"] == %*[{"when": {"on": "", "part": ""}, "color": 5}, {"when": {"on": "fx", "part": ""}, "color": 6}]
     let g2 = d.add_gear()
     d.apply_template(g2, "effect")
     check g2 == g and d.add_capability("fx", W_ONOFF) == t2   # the same ids again
@@ -2320,11 +2320,11 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     c.steps.add %*{"op": "pick", "gear": "fx", "part": "preset", "option": "y"}
     let two = d.ensure_control(sw(2))
     two.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
-    two["light"] = %*{"when": {"eq": [{"option": "fx", "part": "preset"}, "y"]}, "colour": 2}
+    two["light"] = %*{"when": {"eq": [{"option": "fx", "part": "preset"}, "y"]}, "color": 2}
     d.remove_option("fx", "preset", 1)
     check c.steps[0]["option"].get_str == "" and two["light"]["when"] == %*{"eq": [{"option": "fx", "part": "preset"}, ""]}
     check c{"light"} == nil                                 # (no light stays none)
-    check two["light"]["colour"].get_int == 2
+    check two["light"]["color"].get_int == 2
     check d.problems.any_it(it.text == "Step 1 has no option picked.")
     check d.problems.any_it(it.text == "Its light has no option picked.")
 
@@ -2333,7 +2333,7 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 2, "knobs": [{"id": "vol", "name": "Vol", "cc": 7}]}
     let c = d.ensure_control(sw(1))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
-    c["edit_knobs"] = %*[{"gear": "fx", "part": "mix", "colour": 3}]
+    c["edit_knobs"] = %*[{"gear": "fx", "part": "mix", "color": 3}]
     d.delete_part("fx", "mix")                              # its only knob goes: the default, not none
     check c{"edit_knobs"} == nil and d.edit_knobs(c) == %*[{"gear": "fx", "part": "time"}]
     c["edit_knobs"] = %*[{"gear": "fx", "part": "time"}]
@@ -2346,30 +2346,30 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     d.prune
     check c["edit_knobs"] == %*[] and d.edit_knobs(c).len == 0
 
-suite "the palette: what uses a colour":
-  test "a state's colour, a knob's colour while editing, a Set a light step: all count":
+suite "the palette: what uses a color":
+  test "a state's color, a knob's color while editing, a Set a light step: all count":
     var d = new_doc()
     d["gear"]["fx"] = %*{"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 30}],
       "knobs": [{"id": "a", "name": "A", "cc": 7}, {"id": "b", "name": "B", "cc": 8}]}
-    let n = d.colours
-    check d.add_colour() == n + 1 and d.add_colour() == n + 2 and d.add_colour() == n + 3
+    let n = d.colors
+    check d.add_color() == n + 1 and d.add_color() == n + 2 and d.add_color() == n + 3
     let one = d.ensure_control(sw(1))
     one.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
     d.to_states(one, false)
-    one["states"][1]["colour"] = %(n + 1)
+    one["states"][1]["color"] = %(n + 1)
     let two = d.ensure_control(sw(2))
     two.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
-    two["edit_knobs"] = %*[{"gear": "fx", "part": "a", "colour": n + 2}]
-    d["start"] = %*[{"op": "light", "switch": 3, "colour": n + 3}]
-    check d.colour_uses(n + 1) == @["switch 1"] and d.colour_uses(n + 2) == @["switch 2"]
-    check d.colour_uses(n + 3) == @["the rig's own steps"]
-    check not d.remove_last_colour() and d.colours == n + 3       # all three in use: none goes
+    two["edit_knobs"] = %*[{"gear": "fx", "part": "a", "color": n + 2}]
+    d["start"] = %*[{"op": "light", "switch": 3, "color": n + 3}]
+    check d.color_uses(n + 1) == @["switch 1"] and d.color_uses(n + 2) == @["switch 2"]
+    check d.color_uses(n + 3) == @["the rig's own steps"]
+    check not d.remove_last_color() and d.colors == n + 3       # all three in use: none goes
     d.drop "start"
-    check d.remove_last_colour() and not d.remove_last_colour() and d.colours == n + 2
+    check d.remove_last_color() and not d.remove_last_color() and d.colors == n + 2
     d.reset_palette                                     # back to the default: the problems say so
     let ps = d.problems.map_it(it.text)
-    check ps.any_it(it == "Its state On uses colour " & $(n + 1) & ", which the palette doesn't have.")
-    check ps.any_it(it == "Holding it, FX A is colour " & $(n + 2) & ", which the palette doesn't have.")
+    check ps.any_it(it == "Its state On uses color " & $(n + 1) & ", which the palette doesn't have.")
+    check ps.any_it(it == "Holding it, FX A is color " & $(n + 2) & ", which the palette doesn't have.")
 
 suite "changing a switch's mode keeps its steps":
   proc two_gear(): JsonNode =
@@ -2454,10 +2454,10 @@ suite "gear that follows":
     check pedal_upload(d).error != ""
 
 suite "the examples are what the editor makes":
-  test "loop modes: If… lights (switch 5 the loop mode's colour, FX the colour of the loop whose effects are on)":
+  test "loop modes: If… lights (switch 5 the loop mode's color, FX the color of the loop whose effects are on)":
     let d = example("loop-modes")
     check d.light_mode(d.control(sw(5))) == "cond" and d.light_mode(d.control(sw(10))) == "cond"
-    check d.lit_text(d.control(sw(5))) == "while Loop mode is Orange, else in another colour while Loop mode is Blue"
+    check d.lit_text(d.control(sw(5))) == "while Loop mode is Orange, else in another color while Loop mode is Blue"
     let up = pedal_upload(d)
     check up.error == ""
     kept_programs.add up.program
@@ -2479,11 +2479,11 @@ suite "the examples are what the editor makes":
     rt.tap(fx)                                                       # Blue's on, Orange's off
     check rt.led(fx).color == blue
 
-  test "the band rig's NEXT: its states' colours are its light":
+  test "the band rig's NEXT: its states' colors are its light":
     let d = example("band-rig")
     let c = d.control(sw(9), "main")
-    check c{"light"} == nil and c["states"].get_elems.all_it(it{"colour"}.get_int(0) > 0)
-    check d.lit_text(c) == "in its state's colour"
+    check c{"light"} == nil and c["states"].get_elems.all_it(it{"color"}.get_int(0) > 0)
+    check d.lit_text(c) == "in its state's color"
 
   test "the Helix demo's amp switches edit the amp's knobs: the gear their option turns on counts":
     let d = example("demo-pedal")
@@ -2504,7 +2504,7 @@ suite "the panel's words":
     c["on"]["press"].elems[0] = %*{"op": "trigger", "gear": "fx", "part": "tap"}
     d.auto_light(c)
     check d.light_mode(c) == "first" and d.lit_text(c) == "while pressed (its first step has nothing on or off to follow)"
-    c["light"] = %*{"when": {"on": "fx", "part": "on"}, "colour": 4}
+    c["light"] = %*{"when": {"on": "fx", "part": "on"}, "color": 4}
     d.add_light_elif(c)
     check d.lit_text(c) == "while FX is on (an Else if still to pick)"
 

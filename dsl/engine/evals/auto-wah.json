@@ -41,7 +41,7 @@
       }
     },
     {
-      "comment": "rock forward: timer cancelled",
+      "comment": "rock forward: timer canceled",
       "expression": "exp1",
       "action": "change",
       "position": 40,

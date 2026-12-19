@@ -56,7 +56,7 @@ type
     now_ms*: int                ## the engine clock (advanced by `advance`)
     timers: OrderedTable[string, tuple[due: int, actions: JsonNode]]
     timer_decl: Table[string, JsonNode]  ## declared timers' steps (`timers`)
-    lights: Table[int, string]   ## switch number -> colour a step set ("RRGGBB[/NN]")
+    lights: Table[int, string]   ## switch number -> color a step set ("RRGGBB[/NN]")
     # The pedal itself ({"pedal": ...}): on power, its battery, its brightness.
     power*: bool
     battery*: int                ## 0..100 (100 without a battery)
@@ -327,7 +327,7 @@ proc eval_expr(e: Engine, n: JsonNode): Value =
     let b = val_int(e.eval_expr(n["mod"][1]))
     return vi(if b <= 0: a else: ((a mod b) + b) mod b)
   if n.has_key("pick") and n.has_key("from"):
-    # colour i of the list, counting from 0, wrapping round
+    # color i of the list, counting from 0, wrapping round
     let xs = n["from"]
     let i = val_int(e.eval_expr(n["pick"]))
     return vs(xs[((i mod xs.len) + xs.len) mod xs.len].get_str)
@@ -523,9 +523,9 @@ proc recall_snapshot(e: Engine, id: string, slot: int) =
 
 proc match_key(v: Value): string = val_str(v)
 
-proc at_level(colour: string, level: int): string =
-  ## A colour ("RRGGBB" or "RRGGBB/NN") at a brightness, as the program writes it.
-  var rgb = colour.to_upper_ascii
+proc at_level(color: string, level: int): string =
+  ## A color ("RRGGBB" or "RRGGBB/NN") at a brightness, as the program writes it.
+  var rgb = color.to_upper_ascii
   if rgb.starts_with("#"): rgb = rgb[1 .. ^1]
   let slash = rgb.find('/')
   if slash >= 0: rgb = rgb[0 ..< slash]
@@ -789,7 +789,7 @@ type Led* = object
 proc led*(e: Engine, ctl_id: string): Led =
   let ctl = e.controls.get_or_default(ctl_id, nil)
   if ctl == nil: return Led(color: "000000", label: "", blink: false)
-  # a colour a step set on its switch shows above its own, not blinking
+  # a color a step set on its switch shows above its own, not blinking
   let lit = if ctl{"kind"}.get_str == "switch": e.lights.get_or_default(ctl{"index"}.get_int(0), "") else: ""
   if lit != "": result.color = lit
   elif ctl.has_key("color"):

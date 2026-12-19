@@ -16,7 +16,7 @@ const FLASH_SIM_LEN = int(META_OFFSET + META_LEN) ## sized to cover the whole ma
 var g_flash: seq[uint8]
 
 proc flash_sim_reset*() =
-  ## Reset the whole modelled flash to the erased state (0xFF). Call between tests.
+  ## Reset the whole modeled flash to the erased state (0xFF). Call between tests.
   g_flash = new_seq[uint8](FLASH_SIM_LEN)
   for i in 0 ..< FLASH_SIM_LEN: g_flash[i] = 0xFF'u8
 

@@ -130,7 +130,7 @@
   class Pedal {
     // Find a pedal and connect to it: the one with `uniqueId`, else the last
     // one (`lastId`, remembered), else the first that answers. Options:
-    // onLeds(colours '#rrggbb'[]), onState('connected' | 'firmware' | 'lost' | 'closed', pedal),
+    // onLeds(colors '#rrggbb'[]), onState('connected' | 'firmware' | 'lost' | 'closed', pedal),
     // onError(e) (an input or a setting the pedal refused), onTuner(open, pedal) (its
     // tuner opened or closed: TUNER.md), transport (else
     // Web MIDI), leaseS (the subscription's lease: 10), timeoutMs (a request's:

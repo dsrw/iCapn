@@ -6,7 +6,7 @@
   "title": "Line 6 Helix",
   "maker": "Line 6",
   "model": "Helix (Floor, LT, Rack)",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware 3.80 (Floor, LT, Rack with Control), MIDI PC Receive on (Global Settings > MIDI/Tempo)",
   "sources": [
     {

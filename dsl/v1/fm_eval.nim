@@ -1,12 +1,12 @@
 ## Copied from dsl/fm/fm_eval.nim on spike/fm-authoring, for dsl/v1/gate.py; build with
 ## `nim c -d:release -o:build/fm_eval dsl/v1/fm_eval.nim`.
 ##
-## fm_eval -- id-agnostic behaviour scoring for generated DSL trees.
+## fm_eval -- id-agnostic behavior scoring for generated DSL trees.
 ##
 ## The engine evals (dsl/engine/evals) address the golden tree's ids. A
 ## generated tree names things its own way, so these specs address controls by
 ## *index* (switch number, expression number, "the encoder") and check only what
-## a player would see: emitted MIDI (exact multiset) and LED colour by family.
+## a player would see: emitted MIDI (exact multiset) and LED color by family.
 ##
 ##   fm_eval <spec.json> <tree.json>   -> one JSON line: {"checks","passed","fails","error"}
 ##
@@ -33,9 +33,9 @@ proc check(s: var Scorer, ok: bool, msg: string) =
   if ok: inc s.passed
   else: s.fails.add msg
 
-proc colour_family(look: string): string =
-  ## dark / neutral / hue family of an "RRGGBB" or "RRGGBB/NN" (at NN%) colour:
-  ## as it's seen, so a colour at a low brightness reads dark.
+proc color_family(look: string): string =
+  ## dark / neutral / hue family of an "RRGGBB" or "RRGGBB/NN" (at NN%) color:
+  ## as it's seen, so a color at a low brightness reads dark.
   let slash = look.find('/')
   let hex = if slash >= 0: look[0 ..< slash] else: look
   if hex.len != 6: return "dark"
@@ -135,7 +135,7 @@ proc run_spec(spec, tree: JsonNode): Scorer =
         if not ids.has_key(k):
           s.check(false, label & ": no control " & k)
           continue
-        let fam = colour_family(e.led(ids[k]).color)
+        let fam = color_family(e.led(ids[k]).color)
         let w = want.get_str
         let ok = (w == fam) or (w == "lit" and fam != "dark")
         s.check(ok, label & ": led " & k & " want " & w & " got " & fam & " (" & e.led(ids[k]).color & ")")
@@ -156,7 +156,7 @@ proc run_spec(spec, tree: JsonNode): Scorer =
 
 proc run_trace(spec, tree: JsonNode): JsonNode =
   ## No checks: what each step did. One entry per step: emitted MIDI and every LED's
-  ## colour family. For self-checks, where there is no spec to score against.
+  ## color family. For self-checks, where there is no spec to score against.
   let (ids, enc) = index_map(tree)
   let e = new_engine(tree)
   var steps = new_jarray()
@@ -178,7 +178,7 @@ proc run_trace(spec, tree: JsonNode): JsonNode =
       err = "engine error: " & ex.msg
     var leds = new_jobject()
     for k, id in ids:
-      leds[k] = %colour_family(e.led(id).color)
+      leds[k] = %color_family(e.led(id).color)
     steps.add %*{"midi": e.take_midi(), "leds": leds, "error": err}
   var controls = new_jarray()
   for k in ids.keys: controls.add %k

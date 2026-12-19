@@ -2,7 +2,7 @@
 // plays a fixed session scripted in EMULATED time, timing three phases and
 // hashing everything the firmware puts out, so two builds of the emulator
 // (rp2040js versions, the Nim emulator) can be compared
-// for speed and for bit-identical behaviour.
+// for speed and for bit-identical behavior.
 //
 //   node emu_bench.mjs [--uf2 path] [--json] [--reps n] [--nemu [path]] [--dual [quantum]]
 //
@@ -137,5 +137,5 @@ if (DUAL && !JSON_OUT) {
   const [c0, c1] = lastCore.coreInstrs();
   console.log(`dual-core: core0 ${(c0 / 1e6).toFixed(1)} M instr, core1 ${(c1 / 1e6).toFixed(1)} M instr`);
 }
-if (NEMU && lastCore.unsupported) console.log('nemu: reached unported behaviour, flags', lastCore.unsupported);
+if (NEMU && lastCore.unsupported) console.log('nemu: reached unported behavior, flags', lastCore.unsupported);
 exitWhenIdle(0);

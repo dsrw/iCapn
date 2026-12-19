@@ -1,9 +1,9 @@
 {
   "icapn_gear": 1,
   "id": "akai_pads",
-  "openmidi": {"brand": "", "model": "", "why": "not a device OpenMIDI holds: the pads the pedal plays, coloured by Akai's APC mini mk2 protocol (PADS.md)"},
+  "openmidi": {"brand": "", "model": "", "why": "not a device OpenMIDI holds: the pads the pedal plays, colored by Akai's APC mini mk2 protocol (PADS.md)"},
   "featured": true,
-  "title": "Akai pads (MPK / APC colours)",
+  "title": "Akai pads (MPK / APC colors)",
   "maker": "Akai",
   "model": "APC mini mk2 / MPK pads",
   "kind": "controller",
@@ -18,7 +18,7 @@
     }
   ],
   "source": "protocol",
-  "notes": "Not gear the pedal drives but pads it plays: 16 (A1-A8, B1-B8) on notes 36-51, coloured by the computer (Loopy Pro set to an Akai APC device type, a DAW). PADS.md.",
+  "notes": "Not gear the pedal drives but pads it plays: 16 (A1-A8, B1-B8) on notes 36-51, colored by the computer (Loopy Pro set to an Akai APC device type, a DAW). PADS.md.",
   "gear": {
     "name": "Akai pads",
     "channel": 10,

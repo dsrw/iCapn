@@ -22,7 +22,7 @@
       "default": false
     }
   ],
-  "_gesture_note": "The runtime's gesture layer delays `press` on a switch that has a `doubletap` handler until the double-tap window passes, so a double-tap never also toggles. The engine receives recognised gestures.",
+  "_gesture_note": "The runtime's gesture layer delays `press` on a switch that has a `doubletap` handler until the double-tap window passes, so a double-tap never also toggles. The engine receives recognized gestures.",
   "controls": [
     {
       "id": "dly",

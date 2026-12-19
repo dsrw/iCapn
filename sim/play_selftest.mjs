@@ -42,9 +42,9 @@ check('next snapshot: verse', m[70] === 0 && m[71] === 127 && m[51] === 0 && m[5
 
 // An upload while it runs (core.upload, SysEx as an editor sends it): the pedal
 // changes without a restart and keeps its state. The same rig with the reverb's
-// light another colour and a new piece of gear.
+// light another color and a new piece of gear.
 const doc1 = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
-doc1.controls.find((c) => c.index === 4).light.colour = 1;
+doc1.controls.find((c) => c.index === 4).light.color = 1;
 doc1.gear.flanger = { name: 'Flanger', channel: 1, toggles: [{ id: 'on', cc: 73 }] };
 const doc1Path = join(dirname(out), 'changed.json');
 writeFileSync(doc1Path, JSON.stringify(doc1));
@@ -63,7 +63,7 @@ check('an upload is taken while it runs', result.ok, JSON.stringify(result.repli
         ccs.length === new Set(ccs).size && got[72] === 127 && !(73 in got) && got[71] === 127 && got[70] === 0,
         JSON.stringify(after));
 }
-check('the reverb light shows its new colour at once', core.getLeds()[3] !== ledBefore,
+check('the reverb light shows its new color at once', core.getLeds()[3] !== ledBefore,
       `${ledBefore} -> ${core.getLeds()[3]}`);
 m = cc(press(3));           // the reverb was on: kept, so this turns it off
 check('the reverb stayed on', m[72] === 0, JSON.stringify(m));
@@ -148,7 +148,7 @@ const doc2 = join(dirname(out), 'midi-in.json');
 writeFileSync(doc2, JSON.stringify({ icapn: 1, name: 'MIDI in',
   gear: { drive: { name: 'Drive', channel: 1, toggles: [{ id: 'on', cc: 20 }] } },
   controls: [{ kind: 'switch', index: 1, label: 'DRV', on: { press: [{ op: 'toggle', gear: 'drive', part: 'on' }] },
-    light: { when: { on: 'drive', part: 'on' }, colour: 4 }, pedal: { feedback_mode: 'midi' } }] }));
+    light: { when: { on: 'drive', part: 'on' }, color: 4 }, pedal: { feedback_mode: 'midi' } }] }));
 execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc2, out + '2']);
 const core2 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },
                         store: { config: readFileSync(out + '2.cfg') } });
@@ -172,7 +172,7 @@ writeFileSync(doc3, JSON.stringify({ icapn: 1, name: 'Knobs',
   gear: { delay: { name: 'Delay', channel: 2, toggles: [{ id: 'on', cc: 20 }],
                    knobs: [{ id: 'mix', name: 'Mix', cc: 30 }, { id: 'time', name: 'Time', cc: 31 }] } },
   controls: [{ kind: 'switch', index: 3, label: 'DLY', on: { press: [{ op: 'toggle', gear: 'delay', part: 'on' }] },
-    light: { when: { on: 'delay', part: 'on' }, colour: 1 },
+    light: { when: { on: 'delay', part: 'on' }, color: 1 },
     edit_knobs: [{ gear: 'delay', part: 'mix' }, { gear: 'delay', part: 'time' }] }] }));
 execFileSync(join(ROOT, 'build/rulesc'), ['upload', doc3, out + '3']);
 const core3 = newCore({ uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')), lcd: { push() {} },

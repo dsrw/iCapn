@@ -63,7 +63,7 @@ extern "C" {
 #define CFG_TUH_ENABLED 1
 #define CFG_TUH_DEVICE_MAX 1          // one device, straight on the port: no hub
 #define CFG_TUH_HUB 0
-// A modeller's configuration descriptor (audio interfaces and their alternate
+// A modeler's configuration descriptor (audio interfaces and their alternate
 // settings, then MIDI) can run long: enumeration needs all of it at once.
 #define CFG_TUH_ENUMERATION_BUFSIZE 1024
 #define CFG_TUH_INTERFACE_MAX 16

@@ -145,7 +145,7 @@ proc open_keyboard(self: var Ui, hex: bool, initial: string) =
   self.stack.add NavEntry(screen: SC_KEYBOARD, sel: 0)
 
 proc kbd_commit(self: var Ui, cfg: var Config) =
-  ## Write the keyboard buffer back to whatever opened it (a label or a hex colour).
+  ## Write the keyboard buffer back to whatever opened it (a label or a hex color).
   let buf = self.kbd.buffer
   if self.kbd.hex:
     cfg.palette.set_hue(self.color_detail_index, parse_hex(buf))
@@ -524,7 +524,7 @@ proc click*(self: var Ui, cfg: var Config) =
     let picked = self.sel + 1
     case self.color_pick_for
     of AC_SW_COLOR: cfg.on_page_var(self.page, self.edit_index).color = picked
-    of AC_SW_UNLIT_COLOR:     # its own colour: unlit follows it
+    of AC_SW_UNLIT_COLOR:     # its own color: unlit follows it
       template s: untyped = cfg.on_page_var(self.page, self.edit_index)
       s.unlit_color = (if picked == s.color: 0 else: picked)
     else: discard
@@ -603,7 +603,7 @@ proc poll_hold*(self: var Ui, cfg: var Config, now_ms: uint32): bool =
 
 proc config_replaced*(self: var Ui, cfg: Config) =
   ## A config uploaded over SysEx replaced the one the menus showed: leave
-  ## anything half-made (a value being changed, the keyboard, a colour, a
+  ## anything half-made (a value being changed, the keyboard, a color, a
   ## confirm, a message) and keep the highlight on an item that's still there.
   ## The menus are built from the config, so the rest just shows the new one.
   self.editing = false

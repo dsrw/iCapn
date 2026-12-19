@@ -1,7 +1,7 @@
 ## A rules program on the pedal: runtime + gestures + the physical controls.
 ##
 ## Core0 hands it raw edges, encoder turns, pedal positions, incoming MIDI and
-## the clock; it hands back MIDI to send and each switch's LED colour. No HAL
+## the clock; it hands back MIDI to send and each switch's LED color. No HAL
 ## here, so the host tests drive it exactly as core0 does.
 
 import ./[runtime, gestures, knob_edit]
@@ -170,7 +170,7 @@ proc pedal_touched*(self: var Player, j, position: int) =
     if last != -100: self.rt.touched()
 
 proc light*(self: Player, i: int): int = self.rt.light(i)
-  ## Switch i's (0-based) colour a step set (`pack_look`), or -1: whatever
+  ## Switch i's (0-based) color a step set (`pack_look`), or -1: whatever
   ## it shows otherwise. Standard switches too.
 
 proc take_switch_sets*(self: var Player): seq[SwitchSet] =
@@ -282,7 +282,7 @@ proc edit_tick(self: var Player, now: int64) =
 
 proc edit_hold*(self: Player): tuple[sw: int, since: int64, look: int] =
   ## A switch held toward knob editing (its hold, when it comes, opens its
-  ## knobs): which (-1: none), since when, and its colour lit (`lit_look`,
+  ## knobs): which (-1: none), since when, and its color lit (`lit_look`,
   ## -1: none). Not while editing.
   result = (-1, 0'i64, -1)
   if self.knob_editing: return
@@ -339,7 +339,7 @@ proc encoder_rotate*(self: var Player, delta: int) =
   self.rt.encoder_event(self.encoder_ctl, EV_ROTATE, delta)
 
 proc encoder_click*(self: var Player) =
-  ## A click is recognised when the push is let go (a hold opens setup), so
+  ## A click is recognized when the push is let go (a hold opens setup), so
   ## its release follows at once: what a press asked to undo on release (an
   ## action's release, a momentary push turning gear off) is sent then.
   if self.knob_editing: self.last_input = self.clock
@@ -408,9 +408,9 @@ proc refresh(self: var Player) =
       self.labels[i] = l.label
 
 proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Color =
-  ## Switch i's LED now (blink applied; dark if no control): its colour
+  ## Switch i's LED now (blink applied; dark if no control): its color
   ## gamma-corrected and at its brightness (`led_of`), before the global
-  ## brightness. A pad's colour (PADS.md) is drawn on `beat`.
+  ## brightness. A pad's color (PADS.md) is drawn on `beat`.
   if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
   self.refresh()
   if self.blinks[i] and (now div BLINK_MS) mod 2 == 1: return
@@ -420,8 +420,8 @@ const
   ARROW_RGB* = 0x2F81FF    ## the arrows' LEDs while editing: blue, as on the screen
 
 proc held_rgb*(self: var Player): int =
-  ## The held switch's colour while it edits, as 0xRRGGBB (its LED and its cell
-  ## on the screen): its colour lit (`lit_look`), else the one it shows now, at
+  ## The held switch's color while it edits, as 0xRRGGBB (its LED and its cell
+  ## on the screen): its color lit (`lit_look`), else the one it shows now, at
   ## full brightness; white when it has neither.
   self.refresh()
   if self.edit_sw < 0: return 0
@@ -437,33 +437,33 @@ proc held_rgb*(self: var Player): int =
           ((((own shr 8) and 0xFF) * 255 div top) shl 8) or ((own and 0xFF) * 255 div top)
   own
 
-proc knob_colour*(self: Player, k: int): int =
-  ## Knob k's colour while editing, 0xRRGGBB: the rig's, else its place's (`knob_rgb`).
+proc knob_color*(self: Player, k: int): int =
+  ## Knob k's color while editing, 0xRRGGBB: the rig's, else its place's (`knob_rgb`).
   if self.rt.editing >= 0 and k >= 0 and k < self.rt.edit_count:
     let own = self.rt.prog.param_rgb(self.rt.prog.ctl_first_param(self.rt.editing) + k)
     if own >= 0: return own
   knob_rgb(k)
 
 proc edit_rgb*(self: var Player, i: int, now: int64): int =
-  ## Switch i's colour while editing, as 0xRRGGBB: the arrows blue, each knob's
-  ## switch its knob's (`knob_colour`; its LED's brightness: `edit_led`), the held
-  ## switch blinking its colour (`held_rgb`), the rest dark.
+  ## Switch i's color while editing, as 0xRRGGBB: the arrows blue, each knob's
+  ## switch its knob's (`knob_color`; its LED's brightness: `edit_led`), the held
+  ## switch blinking its color (`held_rgb`), the rest dark.
   let (r, k) = self.edit_role(i)
   case r
   of KR_HELD: (if (now div EDIT_BLINK_MS) mod 2 == 1: 0 else: self.held_rgb)
   of KR_DOWN, KR_UP: ARROW_RGB
-  of KR_KNOB: self.knob_colour(k)
+  of KR_KNOB: self.knob_color(k)
   of KR_NONE: 0
 
 proc edit_led*(self: var Player, i: int, now: int64): Color =
-  ## The same as an LED colour (gamma-corrected), before the global brightness:
+  ## The same as an LED color (gamma-corrected), before the global brightness:
   ## a knob's switch at `knob_level` as every light's brightness is (`led_of`).
   let (r, k) = self.edit_role(i)
-  if r == KR_KNOB: led_of(rgb_color(self.knob_colour(k)), knob_level(k, self.rt.edit_knob))
+  if r == KR_KNOB: led_of(rgb_color(self.knob_color(k)), knob_level(k, self.rt.edit_knob))
   else: self.edit_rgb(i, now).rgb_color.led_correct
 
 proc switch_rgb*(self: var Player, i: int): int =
-  ## Switch i's colour as the program has it (RGB and brightness, `pack_look`),
+  ## Switch i's color as the program has it (RGB and brightness, `pack_look`),
   ## without blink (for the screen).
   if i < 0 or i >= self.switch_ctl.len: return 0
   self.refresh()

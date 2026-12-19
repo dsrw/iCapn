@@ -5,7 +5,7 @@
   "title": "Kemper Profiler Player",
   "maker": "Kemper",
   "model": "PROFILER Player",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "PROFILER Player OS 14.2; the modules C, D, X, MOD and the looper need upgrade Level III, the pitch pedal Level II",
   "sources": [
     {

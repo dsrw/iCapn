@@ -28,10 +28,10 @@ does. "Verify" means check what the firmware already does before building.
      holds the same memories. New memories start at their start values.
      Nothing is sent: the gear is where it was.
    - a config keeps a control's state when it still sends the same thing
-     (advanced, or the same mode, channel and CC); its colours may change, and
+     (advanced, or the same mode, channel and CC); its colors may change, and
      the LED shows the state in the new ones. The rest start off.
    - whatever screen is up redraws with it; a half-made edit (a value, the
-     keyboard, a colour, a confirm) is left.
+     keyboard, a color, a confirm) is left.
    - the simulator takes uploads too (`core.upload({program, config})`, over
      its MIDI-in ring), keeping the program in RAM since it can't program
      flash.
@@ -132,7 +132,7 @@ what the pages are called, so it can show and step them.
    Memory ids are kept as in format 5. One page: no page memory, no page.
 17. **The home screen's parts.** "Show state" goes; the Display menu has the
    three parts the document's `display` has (SCHEMA-V1.md):
-   - **Switches** (on/off): each switch's label in its colour.
+   - **Switches** (on/off): each switch's label in its color.
    - **Status**: "Always" or "When it changes".
    - **MIDI log**: sent and received, sent, received, off.
 
@@ -194,7 +194,7 @@ The plan is `PEDAL-CONNECT.md`; these are the pedal's side of it.
    `rig.nim`'s, shared with the editor (its upload has it). An uploaded config
    keeps the pedal's own settings and calibration.
 22. **A stream for the editor.** Once subscribed: input events (switch,
-   encoder, push, jack), LED colours when they change, every MIDI message the
+   encoder, push, jack), LED colors when they change, every MIDI message the
    pedal sends and hears with its source (USB, DIN, radio), page changes, and
    a note when its config changes. Done: SUBSCRIBE and EVENT frames, at most
    one every 20 ms, with a lease so a vanished editor lets go.
@@ -219,7 +219,7 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    following its gear; MIDI is that and the gear `follows` (7); off is no
    light. The push's, an expression switch's and the encoder's feedback are
    their gear's `follows`. (A switch with MIDI feedback used to show another
-   value, 1..126, as that palette colour; that's gone (34): colour from MIDI
+   value, 1..126, as that palette color; that's gone (34): color from MIDI
    will be a rig pattern, not built in.)
 27. **A CC turned off, and custom on/off messages.** Done. Gear's `on_off`
    has `send_on` and `send_off` lists, sent after the CC, and its `cc` is
@@ -274,7 +274,7 @@ something the editor models (or leave the pedal), until `pedal` is gone:
      blank; between them the
      gear, the knob, its value and a bar. With the strips turned off they
      show while editing anyway. Headless, the LEDs carry it: the arrows
-     white, the knob switches in the held switch's colour (the selected one
+     white, the knob switches in the held switch's color (the selected one
      full, the others half), the held switch blinking, the rest dark.
    - The stream has a KNOB_EDIT event (which switch, which knob), for the
      editor to follow.
@@ -292,20 +292,20 @@ something the editor models (or leave the pedal), until `pedal` is gone:
    is then: it sends again on the next move, not at once, so a pedal left
    somewhere else after setting a knob doesn't jump its own CC there.
    (`Player.edit_pedal`, `Runtime.edit_set`; `io_core` routes the jacks.)
-34. **Colours: the palette is hues; brightness is where a colour is used.**
-   Done. A palette entry is a colour at full brightness (no level), numbered
+34. **Colors: the palette is hues; brightness is where a color is used.**
+   Done. A palette entry is a color at full brightness (no level), numbered
    1..126 as before; there's no black entry (0 is "none", dark is brightness
-   0). A switch has one colour: lit at 100% (or its own lit %), unlit the
-   same colour at the rig's unlit brightness (Display → "Unlit switches",
+   0). A switch has one color: lit at 100% (or its own lit %), unlit the
+   same color at the rig's unlit brightness (Display → "Unlit switches",
    default 10%, part of the rig and its fingerprint), unless the switch says
-   off, its own %, or another colour (at a %). Very low levels keep the
-   floor that stops a faint colour going dark. The switch record is `color`,
+   off, its own %, or another color (at a %). Very low levels keep the
+   floor that stops a faint color going dark. The switch record is `color`,
    `lit_level`, `unlit_color`, `unlit_level` (-1 = the rig's); its menu is
-   Color, Lit, Unlit (rig / off / a %), Unlit color. Program colours carry a
+   Color, Lit, Unlit (rig / off / a %), Unlit color. Program colors carry a
    brightness (format 8: `0xRRGGBB | (100 - level) << 24`, `"RRGGBB/NN"` in a
-   tree); lights take `colour` / `level` / `unlit` (SCHEMA-V1.md). Incoming
+   tree); lights take `color` / `level` / `unlit` (SCHEMA-V1.md). Incoming
    CC values other than a switch's on and off values no longer set its
-   colour: colour from MIDI will be a rig pattern, not a built-in.
+   color: color from MIDI will be a rig pattern, not a built-in.
 35. **Events and lights for rig patterns.** Done (program format 9). What
    a hold pedal, a screensaver and a MIDI lightshow need, as primitives the
    editor writes plain steps with, not features:
@@ -318,7 +318,7 @@ something the editor models (or leave the pedal), until `pedal` is gone:
      pedal is touched: a switch pressed (standard or not), the encoder
      turned or pushed, a pedal moved past its deadband. They run before
      what the touch does. Letting go isn't a touch.
-   - **Lights a step sets.** `light` puts a colour (a palette number, or
+   - **Lights a step sets.** `light` puts a color (a palette number, or
      one from a value, wrapping round the palette) at a brightness (a
      number or from a value) on a switch (a number or from a value), above
      whatever the switch shows, standard switches too; `clear_lights`
@@ -332,7 +332,7 @@ something the editor models (or leave the pedal), until `pedal` is gone:
      `{"held": ms}` ("held at least") are timers the press starts and
      letting go stops: no firmware of their own, and separate from editing
      knobs (2 s, `edit_knobs.hold_ms`).
-   - The program has `OP_MOD`, `OP_MAP_WIDE` (a colour table),
+   - The program has `OP_MOD`, `OP_MAP_WIDE` (a color table),
      `OP_SET_LIGHT`, `OP_CLEAR_LIGHT`, inputs `number` and `channel`, and a
      `touched` entry in its header (`H_TOUCHED`). Setting one memory's list
      from another's value carries it by name.
@@ -363,9 +363,9 @@ something the editor models (or leave the pedal), until `pedal` is gone:
      `setPower`; the sim's MCP has `sim_power`).
 
 Round-trips: labels (14, 15), switches (mode, CC channel and CC, on and off
-values, the extra message, feedback, colour, lit and unlit), the encoder (range, use,
+values, the extra message, feedback, color, lit and unlit), the encoder (range, use,
 feedback), the push, expression pedals, the palette (inserting or deleting a
-colour renumbers the lights, which `merge` reads as they are), Make standard,
+color renumbers the lights, which `merge` reads as they are), Make standard,
 the screen settings (unlit brightness among them). test_all's "set on the pedal, read into the editor,
 sent back unchanged" holds each menu action to it. What `merge` still puts
 in `pedal`: a switch in pad mode (30), nothing else. Round-trips also cover
@@ -373,9 +373,9 @@ the encoder's start and relative mode (28), an expression pedal's heel and
 toe (11) and the boot message (31).
 
 37. **The streamed lights are the rig's, not the room's.** Done. An EVENT
-   frame's LED colour (`EV_LED`, SYSEX.md) is the switch's colour at its own
+   frame's LED color (`EV_LED`, SYSEX.md) is the switch's color at its own
    lit or unlit level, before the pedal's overall brightness: what the LEDs
-   would show at full brightness. An editor draws the rig's colours, the
+   would show at full brightness. An editor draws the rig's colors, the
    same in a dark room as a bright one, at brightness 0 too. The LEDs
    themselves are as before (`io_core.push_pixels`).
 
@@ -531,14 +531,14 @@ toe (11) and the boot message (31).
      at most 85 KB in use at once and a heap break of 118 KB of 158 KB
      (`node sim/upload_heap_selftest.mjs`).
 
-44. **MIDI Teach; its switches lit as labelled; the simulated pedal navigates.** Done.
+44. **MIDI Teach; its switches lit as labeled; the simulated pedal navigates.** Done.
    - MIDI learn is called MIDI Teach wherever it's seen: Setup's row and its
      screens, the editor's gear panel and its dialog. The screen still asks
      to "Start MIDI learn on your gear" (the gear's own mode).
    - Its footswitches' LEDs match their cells on screen: the arrows blue,
-     SEND green, DONE red (DONE's cell was grey), the rest dark. One colour
+     SEND green, DONE red (DONE's cell was gray), the rest dark. One color
      per role (`learn.role_rgb`) for both; core1 hands core0 each switch's
-     colour (`LedBase` LB_EACH). Knob editing's arrow LEDs are blue too, as
+     color (`LedBase` LB_EACH). Knob editing's arrow LEDs are blue too, as
      their cells (they were white).
    - Display's values fit while they're edited (bold 18 between `< >`):
      MIDI log "both" (was "sent and received", 200 px against ~147),
@@ -576,7 +576,7 @@ toe (11) and the boot message (31).
      land after the next: the editor's upload undid it, and replacing the
      config ended the value being edited.
    What changed:
-   - **Someone using the menus** (a value being changed, a name, a colour, a
+   - **Someone using the menus** (a value being changed, a name, a color, a
      question, MIDI Teach, or a menu touched in the last 2.5 s: core1's
      `UiApp.busy`, in `UiState`): a rig upload is refused, NAK 11 (`SE_BUSY`)
      at BEGIN, or at COMMIT if they started meanwhile, and INFO's flag 3 says
@@ -639,31 +639,31 @@ toe (11) and the boot message (31).
      `web/tools/mirror-throughput.html`; `sim/mirror_bench.mjs` on the
      simulators.
 
-48. **Knob editing: each knob in its own colour.** Done.
+48. **Knob editing: each knob in its own color.** Done.
    - A fixed list of eight (`knob_edit.KnobRgbs`: orange, teal, magenta,
      yellow, violet, green, white, lime; cycled past eight), given in order
      from the switch's first knob, so a rig always shows a knob in the same
-     colour. Not assignable. None is the arrows' blue or a Done red, and the
+     color. Not assignable. None is the arrows' blue or a Done red, and the
      first three are far apart.
-   - A knob's switch LED: its colour at 100 when it's the selected knob, 5
+   - A knob's switch LED: its color at 100 when it's the selected knob, 5
      otherwise (`knob_level`; 20 was too close to full on a real pedal, since
      the eye sees an LED's 20% as about half), through `led_of` and then the pedal's
      brightness like every light (the knobs were the held switch's hue,
      the others at half).
-   - On screen its cell is that colour the same way, the others at 20
+   - On screen its cell is that color the same way, the others at 20
      (`knob_screen_level`, `screen_of`, as a
-     switch's cell at that brightness; it was white when selected, grey
-     otherwise), and the value bar is the selected knob's colour (it was
+     switch's cell at that brightness; it was white when selected, gray
+     otherwise), and the value bar is the selected knob's color (it was
      always the accent blue). The editor's knob layout shows each knob's
-     switch in its colour too.
+     switch in its color too.
    - The arrows are steady now, their LEDs and their cells' ↺ ↻ (the icons
      blinked); only the held switch blinks.
    - Holding a switch toward knob editing shows a ring as holding the
      encoder for setup does (the same ring, hidden for the first 400 ms so a
      tap never flashes it, full as the hold comes), with a knob in it
-     (`glyphs.KnobIcon`), filling in the switch's colour lit: the brightest
-     colour its light shows (`runtime.lit_look`, read from its light's
-     constants, so the colour it has lit even while it's dark), the accent
+     (`glyphs.KnobIcon`), filling in the switch's color lit: the brightest
+     color its light shows (`runtime.lit_look`, read from its light's
+     constants, so the color it has lit even while it's dark), the accent
      when it has none. Only for a hold that opens knob editing (a switch with
      knobs to edit, `edits_on_hold`): other holds show nothing. Let go early
      and it's gone. core0 works it out (`Player.edit_hold`) and sends it in
@@ -775,7 +775,7 @@ toe (11) and the boot message (31).
    - A pedal setting, `usb_role` (SETTINGS number 10, `"computer"` /
      `"gear"` in system.json): what the port is from the next power-on. A
      computer: a USB device as before. Gear: the USB host of one USB MIDI
-     class-compliant device (a modeller), its MIDI out to the device and the
+     class-compliant device (a modeler), its MIDI out to the device and the
      device's MIDI in as USB MIDI in (log, rules, thru); no editor, mirror,
      firmware update or CDC serial then (SysEx over USB unanswered).
    - On the pedal: MIDI, "USB connects to" (computer / gear); a change says
@@ -890,14 +890,14 @@ toe (11) and the boot message (31).
      display and system from Setup. The editor's "Pedal settings" panel is
      "Settings" (the rig's, and the pedal's own under "On this pedal").
 
-57. **Pads: Akai's pad colour messages (PADS.md).** Done, verified in host
+57. **Pads: Akai's pad color messages (PADS.md).** Done, verified in host
     tests and on both simulator engines; not yet with Loopy Pro or a real MPK.
    - A pad switch is momentary: Note On (velocity 127) on its pad's note when
      pressed, Note Off when let go, on its own channel (it was a toggle,
      sending velocity 0 on the second press). The pedal's menu for a pad
      switch has Channel under Pad (10 when a switch becomes a pad; the "Pad
      (MPK)" profile sets 10 too). The record is unchanged (`channel`, `pad`).
-   - A Note On on a pad switch's note, on any channel, colours it: Akai's
+   - A Note On on a pad switch's note, on any channel, colors it: Akai's
      palette (`pad.PAD_PALETTE`) by velocity, the channel solid at a
      brightness, pulsing or blinking; velocity 0 or a Note Off: dark. The
      LED, the screen's cell and EVENT's LEDs show it at the pedal's
@@ -906,7 +906,7 @@ toe (11) and the boot message (31).
    - MIDI real-time messages come in now (`HalMidiIn.realtime`: Clock,
      Start, Continue, Stop, on every HAL): core0 keeps the beat
      (`PadClock`, else 120 BPM) and hands it to core1 in the status
-     (`Status.pad_beat`), so both animate a pad alike. A pad's colour crosses
+     (`Status.pad_beat`), so both animate a pad alike. A pad's color crosses
      in `sw_rgb` as a code below -1 (`pad_code`) that each side resolves at
      the moment it draws (`look_now`). The status layout changed, so a mirror
      of an older pedal's stream is refused (its layout hash), as for any
@@ -916,13 +916,13 @@ toe (11) and the boot message (31).
 58. **Pads in a rig's program (program format 13).** Done, verified in host
     tests and on both simulator engines.
    - A pad that's read (a light, a condition) or has steps of its own is a
-     memory (`<gear>.<pad>`, an int: the channel's behaviour times 128 plus
+     memory (`<gear>.<pad>`, an int: the channel's behavior times 128 plus
      the velocity, 0 dark), set by a note handler on any channel; its steps,
-     When its colour changes, run when that changes it. `press` sends Note On
+     When its color changes, run when that changes it. `press` sends Note On
      and, when the control is let go, Note Off (as an action's release).
      Lowering makes all of it from v0.2 nodes (`scale` stands in for the
      multiply).
-   - A colour expression's value below -1 is a pad's colour (`pad.pad_code`):
+   - A color expression's value below -1 is a pad's color (`pad.pad_code`):
      core0 draws the LED on the beat (`Player.switch_led`'s `beat`), core1
      and a mirror the screen's cell (`look_now`), as for a standard pad
      switch; the label is the program's (`Engine.runs_rules`).
@@ -1018,7 +1018,7 @@ toe (11) and the boot message (31).
      with fewer free switches than knobs, the encoder's click picks the knob,
      as before. The compiler refuses an 8th; the editor stops offering more
      at 7. A new switch still edits its gear's first three by default.
-   - Each knob keeps its own colour (`KNOB_RGBS`, eight of them).
+   - Each knob keeps its own color (`KNOB_RGBS`, eight of them).
    - Editing ends a minute after the last press, turn or click (was 10 s).
    - The status core0 gives core1 holds 7 knob names (was 3): both cores are
      the same build, so no format changes; the mirror's event carries the
@@ -1036,7 +1036,7 @@ toe (11) and the boot message (31).
    - The editor: a box per knob under Hold to edit knobs, the automatic name
      its placeholder.
 
-64. **Knob editing: the rig places the switches; the held one's colour.** Done.
+64. **Knob editing: the rig places the switches; the held one's color.** Done.
    - A rig can say which footswitches are the arrows (a switch's
      `edit_arrows`) and which picks each knob (an `edit_knobs` entry's
      `switch`). What it doesn't say, or names a switch the board hasn't or
@@ -1044,17 +1044,17 @@ toe (11) and the boot message (31).
      don't all get a switch get none, as before. The program: a param's
      switch and a control's arrows (`PARAM_WORDS` 9, `CONTROL_WORDS` 15;
      still FORMAT_VERSION 14, unreleased).
-   - A knob's colour of its own (an `edit_knobs` entry's `colour`, a palette
+   - A knob's color of its own (an `edit_knobs` entry's `color`, a palette
      number; the program has it as RGB, `PARAM_WORDS` 11), else its place's
      (`knob_rgb`); the status carries each knob's to core1 (`edit_rgbs`).
-   - The editor: one list, `[x] (colour) Gear - Knob [name]`; in the pedal
+   - The editor: one list, `[x] (color) Gear - Knob [name]`; in the pedal
      under it, drag one switch onto another (a copy follows the pointer, the
      one it lands on lit, as gear and groups do) or click one, then the
      other, to swap them; the held one stays.
-   - The held switch blinks in its colour lit (`lit_look`), else the one it
+   - The held switch blinks in its color lit (`lit_look`), else the one it
      shows, at full brightness, white with neither: its LED as before (which
-     took the colour it showed, so a switch that was off blinked its unlit
-     colour's hue) and now its cell on the screen too (white before).
+     took the color it showed, so a switch that was off blinked its unlit
+     color's hue) and now its cell on the screen too (white before).
 
 65. **Holding the push backs out of knob editing.** Done.
    - While a switch's knobs are being edited, holding the push (1 s, its ring
@@ -1071,7 +1071,7 @@ toe (11) and the boot message (31).
 66. **A plain factory rig; demo rigs in Load rig.** Done.
    - The factory rig (first power-on, New rig, Factory reset; `factory.factory_rig`) is
      plain and all the pedal's own: switch n toggles CC 19 + n (20..29) on channel 1,
-     lit in the palette's colours in turn, its number for a label; no program. (It was
+     lit in the palette's colors in turn, its number for a label; no program. (It was
      the owner's Clovis rig, built in; `clovis_comet` stays as the tests' rig.)
    - Setup > Rig > Load rig lists the firmware's demo rigs after the saved ones ("Demo:
      Clovis Comet", "Demo: Band rig" with three pages, "Demo: Helix demo"): documents in
@@ -1098,7 +1098,7 @@ toe (11) and the boot message (31).
    - A rig with no gear keeps its rig steps (start, on_midi, timers…): they were left
      out with no program at all.
    - Read back from the pedal, a switch with pages keeps each page's label (every page
-     took the first page's); relabelled on the pedal, only the first page's changes.
+     took the first page's); relabeled on the pedal, only the first page's changes.
    - A page's own steps run however the page changes (the encoder's Page use, the
      editor's tabs): they were left out when no step chose the page.
    - A standard switch given another CC (or values, messages) on the pedal reads back on
@@ -1157,17 +1157,17 @@ toe (11) and the boot message (31).
    - The config's layout changes again (a pedal with an older config starts on the
      factory rig).
 
-70. **Faint colours keep their hue (LED rounding).** Done.
-   - A colour at an unlit level, and any colour at the pedal's brightness, is rounded
+70. **Faint colors keep their hue (LED rounding).** Done.
+   - A color at an unlit level, and any color at the pedal's brightness, is rounded
      to the nearest step instead of down, by one rule (`palette.scale_kept`): its main
      channels (a quarter of the strongest or more) stay at least 1, the rest round. A
-     faint colour's lesser channels, half a step or more, stay in it (the Clovis
+     faint color's lesser channels, half a step or more, stay in it (the Clovis
      Comet's mint unlit 0,5,1, not pure green), and a lesser channel is no longer held
-     at 1 by the brightness (which tinted faint colours toward it).
+     at 1 by the brightness (which tinted faint colors toward it).
    - Matching the owner's MAX setup at 100% brightness: its unlit tell-tales (raw
      ~4/255) are `unlit: 2` here. Where MAX's differ in hue (its mint's 0,4,4) it's MAX
-     sending colours uncorrected (its lit mint looked cyan): ours follow the corrected lit
-     colour. The level curve itself is to revisit with the pedal in hand.
+     sending colors uncorrected (its lit mint looked cyan): ours follow the corrected lit
+     color. The level curve itself is to revisit with the pedal in hand.
 
 71. **One copy of the config fewer on each core.** Done.
    - core0 kept a copy of the config as it is in flash, and core1 one as core0 last got
@@ -1179,7 +1179,7 @@ toe (11) and the boot message (31).
 72. **The tuner.** Done (`TUNER.md`).
    - Its own screen (`SC_TUNER`): the nearest note in sharps (D#2; no octave from
      Fractal's message), the cents, a needle (amber, green within ±2 cents) and a
-     strobe band whose stripes drift at 4 px a second per cent (still when in tune),
+     strobe band whose stripes drift at 4 px a second percent (still when in tune),
      "Play a note" while nothing's heard. Its widgets are on the heap only while it's up.
    - Fed by note + 14-bit pitch bend (±2 semitones, any channel; each channel keeps its
      own note and bend, ready for a channel per string) or Fractal's tuner message
@@ -1263,7 +1263,7 @@ toe (11) and the boot message (31).
 
 74. **The tuner reads our own SysEx; stray notes can't throw it off.** Done (`TUNER.md`).
    - The problem: with the tuner up, a note-on from anything else on the cable (Loopy
-     Pro's pad colours use every channel; a keyboard) changed the tuner's note, and every
+     Pro's pad colors use every channel; a keyboard) changed the tuner's note, and every
      later bend from the app's tuner was added to the wrong note until its note changed.
      Ports and channels can't separate them: Loopy and the AUv3 share the iPhone's USB.
    - PITCH (`0x2C`, SysEx protocol 13): `F0 7D 49 43 2C <seq> <note> <cents lo> <cents hi>

@@ -1,6 +1,6 @@
-# Tuner sources and modellers that report their state (2026-12-18)
+# Tuner sources and modelers that report their state (2026-12-18)
 
-Research for TODO.md's "A tuner, and modellers that report their state". The pedal
+Research for TODO.md's "A tuner, and modelers that report their state". The pedal
 has no audio in: a tuner screen draws what something sends it over MIDI.
 
 ## Overloud TH-U (the owner's main plugin): sends nothing
@@ -48,7 +48,7 @@ has no audio in: a tuner screen draws what something sends it over MIDI.
 Manual pages: https://manuals.line6.com/en/helix-stadium/v1.5/midi (the "/live/" URLs 404),
 https://helixhelp.netlify.app/tips-and-guides/universal/midi.
 
-## Modellers with a two-way protocol
+## Modelers with a two-way protocol
 
 | device | tuner out | names out | block state out | how documented |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ https://helixhelp.netlify.app/tips-and-guides/universal/midi.
 
 1. **The tuner screen on Fractal's tuner message** (DIN): the one published tuner-out
    format, simple (note, string, cents), and Fractal's spec also gives names, bypass,
-   scenes and tempo: the best first modeller profile.
+   scenes and tempo: the best first modeler profile.
 2. **Note + pitch bend as a tuner source**, for pitch trackers and our own AUv3.
 3. Then BOSS (names, block state by polling; no tuner) and Kemper (documented names; its
    tuner and two-way mode from community code).

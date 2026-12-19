@@ -90,7 +90,7 @@ const
   LV_OBJ_FLAG_CLICKABLE* = 2'u32
   LV_OBJ_FLAG_SCROLLABLE* = 16'u32
   LV_STATE_CHECKED* = 0x0001'u16  ## lv_state_t: "on" for a switch/checkbox
-  LV_IMG_CF_ALPHA_8BIT* = 14'u8   ## lv_img_cf_t: one colour (the img_recolor style), 8-bit alpha
+  LV_IMG_CF_ALPHA_8BIT* = 14'u8   ## lv_img_cf_t: one color (the img_recolor style), 8-bit alpha
   # Built-in symbol glyphs (UTF-8; in the stock Montserrat fonts, not in our
   # ASCII-only bold ones).
   LV_SYMBOL_LEFT* = "\xEF\x81\x93"

@@ -38,6 +38,6 @@
 ## Also tonight (pushed before the app)
 
 Knob editing (782fd74): names on the knobs' switches (shared words dropped, or your own), the
-knob switches and arrows placed where you drag them, a colour per knob, and the held switch
-blinking its lit colour on the screen too. Program format 14: the pedal needs the new firmware
+knob switches and arrows placed where you drag them, a color per knob, and the held switch
+blinking its lit color on the screen too. Program format 14: the pedal needs the new firmware
 (the editor offers it on Connect).

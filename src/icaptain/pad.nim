@@ -1,18 +1,18 @@
 ## Pads (PADS.md): switches that act as Akai-style pads, so a host (Loopy Pro,
-## a DAW) colours them with Akai's pad colour messages.
+## a DAW) colors them with Akai's pad color messages.
 ##
 ## A pad switch sends Note On (velocity 127) on its pad's note when pressed and
-## Note Off when let go, on its own channel. The host colours it with a Note On
-## on that note: the velocity is an entry in Akai's 128-colour palette and the
+## Note Off when let go, on its own channel. The host colors it with a Note On
+## on that note: the velocity is an entry in Akai's 128-color palette and the
 ## channel (any) is how it shows: solid at a brightness, pulsing or blinking at
 ## a rate in step with the MIDI clock (APC mini mk2 protocol, PADS.md). Velocity
 ## 0, or a Note Off on the note, turns it dark. The pedal never claims to be an
 ## Akai device (no Device Inquiry answer, no USB identity): the host is told
 ## what it is by hand.
 ##
-## A pad's colour, as the pedal keeps it, is one number (`PadColour`): the
-## behaviour (the channel, 0-based) times 128 plus the palette entry; 0 is dark.
-## `pad_look` turns it into a program colour (RGB and brightness,
+## A pad's color, as the pedal keeps it, is one number (`PadColor`): the
+## behavior (the channel, 0-based) times 128 plus the palette entry; 0 is dark.
+## `pad_look` turns it into a program color (RGB and brightness,
 ## `palette.pack_look`) for a moment in time: pulsing and blinking follow the
 ## beat (`PadBeat`), the clock's when one comes in, else 120 BPM.
 
@@ -62,8 +62,8 @@ const
   CLOCK_STOP* = 0xFC'u8
 
 type
-  PadColour* = int
-    ## behaviour (0..15) * 128 + palette entry (0..127); 0: dark.
+  PadColor* = int
+    ## behavior (0..15) * 128 + palette entry (0..127); 0: dark.
 
   PadBeat* = object
     ## Where the beat is: tick 0 at `anchor_ms`, a tick every `tick_us`. Core0
@@ -82,14 +82,14 @@ type
     beat_ms*: uint32   ## the last tick on a beat (count a multiple of 24)
     beat_seen*: bool   ## ...there's been one since the clock started
 
-proc pad_colour*(channel, velocity: int): PadColour =
-  ## A colour message's colour: its channel (1..16) and velocity.
+proc pad_color*(channel, velocity: int): PadColor =
+  ## A color message's color: its channel (1..16) and velocity.
   if velocity <= 0: 0 else: (clamp(channel, 1, 16) - 1) * 128 + (velocity and 127)
 
-proc pad_index*(c: PadColour): int = c and 127
+proc pad_index*(c: PadColor): int = c and 127
   ## Its palette entry (0: dark).
 
-proc pad_behaviour*(c: PadColour): int = (c shr 7) and 15
+proc pad_behavior*(c: PadColor): int = (c shr 7) and 15
   ## How it shows: its channel, 0-based (0..6 solid, 7..10 pulsing, 11..15 blinking).
 
 proc pad_note*(pad: PadAddr): int = PAD_FIRST_NOTE + pad.linear
@@ -169,12 +169,12 @@ proc realtime*(c: var PadClock, b: uint8, now: uint32) =
 
 # --- how it looks -------------------------------------------------------------
 
-proc pad_look*(c: PadColour, b: PadBeat, now: uint32): int =
-  ## A pad's colour at `now`, as a program colour (RGB and brightness; 0: dark).
+proc pad_look*(c: PadColor, b: PadBeat, now: uint32): int =
+  ## A pad's color at `now`, as a program color (RGB and brightness; 0: dark).
   let idx = pad_index(c)
   if idx == 0: return 0
   let rgb = PAD_PALETTE[idx]
-  let ch = pad_behaviour(c)
+  let ch = pad_behavior(c)
   if ch < PULSE_FIRST: return pack_look(rgb, PAD_LEVELS[ch])
   let pos = b.position(now)
   if ch < BLINK_FIRST:
@@ -186,15 +186,15 @@ proc pad_look*(c: PadColour, b: PadBeat, now: uint32): int =
     let period = BLINK_TICKS[ch - BLINK_FIRST] * 256
     if pos mod period < period div 2: rgb else: 0
 
-# --- a pad's colour where a program colour goes (the status, a light) ---------
+# --- a pad's color where a program color goes (the status, a light) ---------
 
-proc pad_code*(c: PadColour): int = -2 - clamp(c, 0, 2047)
-  ## A pad's colour where a program colour (0xRRGGBB and brightness, -1 none)
+proc pad_code*(c: PadColor): int = -2 - clamp(c, 0, 2047)
+  ## A pad's color where a program color (0xRRGGBB and brightness, -1 none)
   ## goes: negative from -2 down, resolved as it's drawn (`look_now`).
 
 proc is_pad_code*(v: int): bool = v <= -2
-proc code_pad*(v: int): PadColour = -2 - v
+proc code_pad*(v: int): PadColor = -2 - v
 
 proc look_now*(v: int, b: PadBeat, now: uint32): int =
-  ## A program colour, a pad's (`pad_code`) as it shows at `now`.
+  ## A program color, a pad's (`pad_code`) as it shows at `now`.
   if v.is_pad_code: pad_look(code_pad(v), b, now) else: v

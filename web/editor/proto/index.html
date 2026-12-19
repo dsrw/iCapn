@@ -831,7 +831,7 @@ function steps_html(steps) {
 
 function switch_html(i) {
   const s = S.switches[i];
-  const sw = (which) => `<div class="swatches">${PAL.map((c, n) => `<button class="swatch ${s[which] === n ? 'on' : ''}" style="background:${c}" data-act="color" data-w="${which}" data-n="${n}" title="Colour ${n + 1}"></button>`).join('')}</div>`;
+  const sw = (which) => `<div class="swatches">${PAL.map((c, n) => `<button class="swatch ${s[which] === n ? 'on' : ''}" style="background:${c}" data-act="color" data-w="${which}" data-n="${n}" title="Color ${n + 1}"></button>`).join('')}</div>`;
   return `
     <div class="kind">Footswitch ${i + 1}${S.pages.length > 1 ? (S.shared[i] ? ' · every page' : ' · ' + esc(S.pages[S.page].name)) : ''}</div>
     <input class="in name" data-act="sw-name" value="${esc(s.name)}" placeholder="Switch ${i + 1}">
@@ -885,7 +885,7 @@ function status_html() {
   return `
     <div class="kind">Pedal screen</div>
     <h4>Home screen</h4>
-    ${tick('state', 'Show state', 'The switches’ names and colours, and a status: the page it’s on, or the group the rig matches.')}
+    ${tick('state', 'Show state', 'The switches’ names and colors, and a status: the page it’s on, or the group the rig matches.')}
     ${tick('log', 'Log MIDI', 'What the pedal sends and hears.')}
     <p class="hint">Now: ${layout}.</p>
     <h4>Always shown</h4>

@@ -1,5 +1,5 @@
 # FIFOs (utils/fifo.ts), the UARTs (uart.ts), the SPIs (spi.ts) and the ADC
-# (adc.ts). DMA requests are not modelled (no DMA channel is ever started).
+# (adc.ts). DMA requests are not modeled (no DMA channel is ever started).
 #
 # The sim's hooks (sim/core.mjs) are built in: SPI1 feeds the display log
 # (each byte with the DC pin and the time) and answers at once; PIO0 SM0's TX

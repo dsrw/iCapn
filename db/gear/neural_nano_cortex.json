@@ -5,7 +5,7 @@
   "title": "Neural DSP Nano Cortex",
   "maker": "Neural DSP",
   "model": "Nano Cortex",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "NanOS 2.3.0; MIDI over TRS needs the EXP/MIDI jack set to MIDI (TRS type A)",
   "sources": [
     {

@@ -47,7 +47,7 @@ if(EXISTS "${Imports}")
     pico_set_linker_script(${name} ${CMAKE_CURRENT_BINARY_DIR}/${name}.ld)
   endfunction()
 
-  # Optimisation: the SDK builds Release (-O3) by default, which costs about a
+  # Optimization: the SDK builds Release (-O3) by default, which costs about a
   # fifth more flash than -Os. The app is built for size (-Os, icap_app below),
   # except the code that runs on every main-loop pass or every frame, which keeps
   # -O3: with it, the pedal runs no more instructions than an all -O3 build
@@ -56,7 +56,7 @@ if(EXISTS "${Imports}")
   set(NC ${CMAKE_BINARY_DIR}/nimcache)
   set(LV ${LVGL_DIR}/src)
   set(SDK ${PICO_SDK_PATH}/src/rp2_common)
-  set(HotNim                       # the Nim runtime, the LED colours, the I/O pass, the UI model
+  set(HotNim                       # the Nim runtime, the LED colors, the I/O pass, the UI model
     ${NC}/@psystem.nim.c ${NC}/@micaptain@smodels@spalette.nim.c ${NC}/@micaptain@sio_core.nim.c
     ${NC}/@micaptain@shal@shal.nim.c ${NC}/@micaptain@sengine.nim.c ${NC}/@micaptain@sui@smodel.nim.c)
   set(HotLvgl                      # drawing: blending, glyphs, masks, styles, the object tree

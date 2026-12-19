@@ -18,7 +18,7 @@ const
   OUT_FILE* = ROOT / "web" / "editor" / "app" / "gear_library_data.nim"
   DIFFS_FILE* = ROOT / "db" / "openmidi-diffs.md"
   OPENMIDI_REPO* = "https://github.com/Morningstar-Engineering/openmidi"
-  KINDS* = ["modeller", "plugin", "pedal", "looper", "amp", "synth", "app", "controller", "other"]
+  KINDS* = ["modeler", "plugin", "pedal", "looper", "amp", "synth", "app", "controller", "other"]
   SOURCE_KINDS* = ["official", "mirror", "community", "forum", "capture", "inferred"]
   CONFIDENCES* = ["high", "medium", "low"]
   PART_LISTS = ["toggles", "lists", "knobs", "actions", "pads"]
@@ -29,7 +29,7 @@ const
   OPTION_COST = 16
   MAX_OPTIONS* = 32        ## a converted list's most options
   PRESETS* = 8             ## a converted device's preset list: program changes 0 to 7
-  DEVICE_KINDS = {"effect": "pedal", "guitar_processor": "modeller", "synth": "synth",
+  DEVICE_KINDS = {"effect": "pedal", "guitar_processor": "modeler", "synth": "synth",
                   "midi_controller": "controller", "daw_control_surface": "controller"}.to_table
     ## OpenMIDI's `device_type`s that say one of our kinds (the rest, and none, are "other")
 

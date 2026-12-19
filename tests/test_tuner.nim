@@ -10,7 +10,7 @@ const E_FLAT_2 = 39            ## MIDI note: E♭2 (D#2), 77.78 Hz: the owner's 
 proc bend_for(cents: float): int =
   ## The 14-bit bend for `cents` at the default ±2 semitones.
   let x = cents / 200.0 * 8192.0
-  clamp(BEND_CENTRE + int(x + (if x >= 0: 0.5 else: -0.5)), 0, 16383)
+  clamp(BEND_CENTER + int(x + (if x >= 0: 0.5 else: -0.5)), 0, 16383)
 
 proc tuner_frames(app: var IoApp): seq[bool] =
   ## The TUNER frames the pedal sent (taken; open or closed), once each
@@ -41,7 +41,7 @@ proc note_in(app: var IoApp, ch, note: int, on = true) =
 
 suite "the tuner: reading note + bend and Fractal's message":
   test "a note and a bend: the nearest note and how far off, in tenths of a cent":
-    check reading(69, BEND_CENTRE) == (69, 0)                       # A4, in tune
+    check reading(69, BEND_CENTER) == (69, 0)                       # A4, in tune
     check reading(E_FLAT_2, bend_for(-4.0)) == (E_FLAT_2, -40)      # E♭2 four cents flat
     check reading(40, bend_for(-104.0)) == (E_FLAT_2, -40)          # ...however the tracker splits it
     check reading(38, bend_for(96.0)) == (E_FLAT_2, -40)
@@ -66,7 +66,7 @@ suite "the tuner: reading note + bend and Fractal's message":
     check t.tenths == -15 and t.in_tune
     t.note_on(2, 69, 50)                                             # A4 on a channel that's never bent: held, not shown
     check t.note_text == "D#2" and t.tenths == -15
-    t.pitch_bend(2, BEND_CENTRE, 55)                                 # bent: another tracker's string, the last heard
+    t.pitch_bend(2, BEND_CENTER, 55)                                 # bent: another tracker's string, the last heard
     check t.note_text == "A4" and t.tenths == 0 and t.in_tune
     t.note_off(7, E_FLAT_2, 60)                                      # not the one showing: no change
     check t.note_text == "A4"
@@ -113,7 +113,7 @@ suite "the tuner: reading note + bend and Fractal's message":
     check t.note_text == "D#2"
     t.pitch_bend(1, bend_for(-4.0), 30)                              # a tracker that bends, on channel 1
     check t.note_text == "D#2" and t.tenths == -40
-    for ch in 2 .. 16:                                               # pads' colours, a keyboard: not shown
+    for ch in 2 .. 16:                                               # pads' colors, a keyboard: not shown
       t.note_on(ch, 60 + ch, 40)
       check t.note_text == "D#2" and t.tenths == -40
     t.pitch_bend(1, bend_for(-2.0), 50)                              # the tracker's bend: its own note
@@ -212,7 +212,7 @@ suite "the tuner on the pedal":
     check app.send(pitch_frame(E_FLAT_2, -400)).len == 0              # not answered
     discard app.pass()
     check app.last_status.tuner_pc == 3 and app.last_status.tuner_octave == 2 and app.last_status.tuner_tenths == -40
-    for ch in 1 .. 16:                                               # pads' colours on every channel, a keyboard
+    for ch in 1 .. 16:                                               # pads' colors on every channel, a keyboard
       let before = app.last_status.tuner_tenths
       app.note_in(ch, 60 + ch)
       app.bend_in(ch, bend_for(20.0))
@@ -276,7 +276,7 @@ suite "the tuner on the pedal":
     let doc = std_json.parse_json("""{"icapn": 1, "name": "Tune", "gear": {},
       "controls": [
         {"kind": "switch", "index": 1, "label": "TUNE", "on": {"press": [{"op": "toggle", "gear": "pedal", "part": "tuner"}]},
-         "light": {"when": {"on": "pedal", "part": "tuner"}, "colour": 3}},
+         "light": {"when": {"on": "pedal", "part": "tuner"}, "color": 3}},
         {"kind": "switch", "index": 2, "label": "ON", "on": {"press": [{"op": "turn", "gear": "pedal", "part": "tuner", "on": true}]}},
         {"kind": "switch", "index": 3, "label": "OFF",
          "on": {"press": [{"op": "if", "cond": {"on": "pedal", "part": "tuner"},
@@ -313,7 +313,7 @@ suite "the tuner on the pedal":
     let doc = std_json.parse_json("""{"icapn": 1, "name": "Tune", "gear": {},
       "controls": [{"kind": "switch", "index": 10, "label": "TUNE",
                     "on": {"press": [{"op": "toggle", "gear": "pedal", "part": "tuner"}]},
-                    "light": {"when": {"on": "pedal", "part": "tuner"}, "colour": 3, "unlit": "off"}}]}""")
+                    "light": {"when": {"on": "pedal", "part": "tuner"}, "color": 3, "unlit": "off"}}]}""")
     let sp = document.split(doc, std_json.parse_json(controls_to_json(default_config())))
     check sp.advanced.len == 0 and sp.program.len == 0              # the pedal's own: a Tuner switch
     var cfg = default_config()
@@ -377,7 +377,7 @@ suite "the tuner's screen (core1)":
     let at = ui.ui.strobe
     app.both(ui, 100)
     check ui.ui.strobe != at                                         # 10 cents flat: it moves (left)
-    app.bend_in(1, BEND_CENTRE)
+    app.bend_in(1, BEND_CENTER)
     app.both(ui)
     let still = ui.ui.strobe
     app.both(ui, 100)

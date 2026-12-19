@@ -5,7 +5,7 @@
   "title": "Valeton GP-180",
   "maker": "Valeton",
   "model": "GP-180",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware V1.1.1 (its MIDI list)",
   "sources": [
     {

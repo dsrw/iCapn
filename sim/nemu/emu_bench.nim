@@ -70,7 +70,7 @@ phase("idle", proc () = p.run_ms(10_000))
 phase("busy2", busy)
 if dual:
   echo &"dual-core: core0 {p.e.core_instrs[0] / 1e6:.1f} M instr, core1 {p.e.core_instrs[1] / 1e6:.1f} M instr"
-if p.e.unsupported != 0: echo "nemu: reached unported behaviour, flags ", p.e.unsupported
+if p.e.unsupported != 0: echo "nemu: reached unported behavior, flags ", p.e.unsupported
 when defined(nemu_stats):
   echo "blocks ", nemu_stats[0], " instrs ", nemu_stats[1], " careful ", nemu_stats[2],
     " exits ", nemu_stats[3], " early ", nemu_stats[4], " link misses ", nemu_stats[5], " entries ", nemu_stats[6]

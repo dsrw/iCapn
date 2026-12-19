@@ -224,7 +224,7 @@
           "on": "gear",
           "part": "on"
         },
-        "colour": 1
+        "color": 1
       },
       "label": "VERB",
       "edit_knobs": []
@@ -246,7 +246,7 @@
           "on": "gear",
           "part": "toggle_2"
         },
-        "colour": 2
+        "color": 2
       },
       "label": "TREM",
       "edit_knobs": []
@@ -259,7 +259,7 @@
           "on": "gear_3",
           "part": "on"
         },
-        "colour": 3
+        "color": 3
       },
       "on": {
         "press": [
@@ -283,12 +283,12 @@
         {
           "id": "on",
           "name": "Orange",
-          "colour": 5
+          "color": 5
         },
         {
           "id": "state_3",
           "name": "Blue",
-          "colour": 6
+          "color": 6
         }
       ],
       "on": {
@@ -320,7 +320,7 @@
         {
           "id": "off",
           "name": "Off",
-          "colour": 11,
+          "color": 11,
           "dim": true,
           "do": [
             {
@@ -410,7 +410,7 @@
         {
           "id": "on",
           "name": "On",
-          "colour": 11,
+          "color": 11,
           "do": [
             {
               "op": "if",
@@ -538,7 +538,7 @@
           "on": "gear",
           "part": "toggle_4"
         },
-        "colour": 7
+        "color": 7
       },
       "label": "MUFF",
       "edit_arrows": [
@@ -574,7 +574,7 @@
           "on": "gear_2",
           "part": "toggle_2"
         },
-        "colour": 8
+        "color": 8
       },
       "on": {
         "press": [
@@ -619,7 +619,7 @@
           "on": "gear_2",
           "part": "toggle_3"
         },
-        "colour": 10
+        "color": 10
       },
       "on": {
         "press": [
@@ -655,7 +655,7 @@
           "on": "gear",
           "part": "toggle_5"
         },
-        "colour": 9
+        "color": 9
       },
       "on": {
         "press": [
@@ -706,7 +706,7 @@
           "on": "gear_4",
           "part": "on"
         },
-        "colour": 4
+        "color": 4
       },
       "label": "BST"
     }

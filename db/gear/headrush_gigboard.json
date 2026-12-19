@@ -5,7 +5,7 @@
   "title": "HeadRush Gigboard",
   "maker": "HeadRush",
   "model": "Gigboard",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "its user guide v2.1.2's \"External MIDI Control\"",
   "sources": [
     {

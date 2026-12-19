@@ -5,7 +5,7 @@
   "title": "HeadRush Prime",
   "maker": "HeadRush",
   "model": "Prime",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "software 5.1.0 (its user guide's \"External MIDI Control\"); Prog Change Recv on",
   "sources": [
     {

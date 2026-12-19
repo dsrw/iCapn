@@ -21,7 +21,7 @@
     { "comment": "release A while B down = momentary solo lift OFF",
       "switch": "swA", "action": "release",
       "expect_midi": [ "cc ch2 cc30 0" ] },
-    { "comment": "release B restores boost behaviour", "switch": "swB", "action": "release",
+    { "comment": "release B restores boost behavior", "switch": "swB", "action": "release",
       "check_led": { "swA": { "color": "002800", "label": "Boost" } } },
     { "comment": "press A = latch boost again (context restored)", "switch": "swA", "action": "press",
       "expect_midi": [ "cc ch2 cc2 127" ],

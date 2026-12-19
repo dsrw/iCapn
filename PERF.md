@@ -84,13 +84,13 @@ Notes on the biggest items:
 
 | Share | What | Notes |
 |---|---|---|
-| ~28% | `read_adc`: 2 pedals x 17 blocking conversions | ~68 µs of spinning per pass on the device. Options: fewer samples (changes noise behaviour), or the ADC's free-running round-robin mode into its FIFO (or DMA) so nothing spins. Not done: it changes pedal filtering and needs a hardware check. |
-| ~35% | LED colour computation (`led_color` → `resolve_led` → `led_correct`/`scale_brightness`, `set_pixel` compare) for 10 switches | Streaming now happens only on change, but the colours are still recomputed every pass. Could be cached behind a small signature (switch LED indices, palette, brightness, screen/preview state), like `render_sig`. Not done: it's more state to keep in sync for a few k instructions. |
+| ~28% | `read_adc`: 2 pedals x 17 blocking conversions | ~68 µs of spinning per pass on the device. Options: fewer samples (changes noise behavior), or the ADC's free-running round-robin mode into its FIFO (or DMA) so nothing spins. Not done: it changes pedal filtering and needs a hardware check. |
+| ~35% | LED color computation (`led_color` → `resolve_led` → `led_correct`/`scale_brightness`, `set_pixel` compare) for 10 switches | Streaming now happens only on change, but the colors are still recomputed every pass. Could be cached behind a small signature (switch LED indices, palette, brightness, screen/preview state), like `render_sig`. Not done: it's more state to keep in sync for a few k instructions. |
 | ~4% | `render_sig` | Needed. |
 | ~2% (+ malloc/free) | `read_switches` allocates a new `seq[bool]` every pass | A `var seq` out-parameter would avoid it. Not done: it's a HAL API change in both backends for a small gain. |
 | — | Emulator ceiling | rp2040js interprets ~25–35 M guest instr/s on an M2 (about 100 host cycles per guest instruction). A real RP2040 at 125 MHz does ~77 M/s at this code's 1.6 CPI. Full-screen redraws therefore run at ~0.4x in the sim; only a faster emulator (JIT, or hot paths patched in rp2040js) changes that. |
 
-## Code size and optimisation (2026-12-17)
+## Code size and optimization (2026-12-17)
 
 The Pico SDK's default build type is Release, so everything was compiled
 `-O3` (Nim's `--opt:size` never reached the C compiler: CMake compiles the
@@ -101,7 +101,7 @@ object file ran in `emu_bench.mjs`'s session on rp2040js (a PC hook, as in
 "Method" above, with bootrom time charged to its caller) for an all `-O3` and
 an all `-Os` build: the files where `-Os` cost the most instructions per byte
 it saved. All `-Os` saved 157 KB but ran 16% more instructions (the Nim runtime,
-the LED colours, memcpy/memset calls in place of inline copies); with the hot
+the LED colors, memcpy/memset calls in place of inline copies); with the hot
 files at `-O3` the session runs 1% fewer instructions than all `-O3`, and
 core1's work in `mirror_perf.mjs` is 1% lower. When a hot path moves to
 another file, rerun that comparison.

@@ -4,7 +4,7 @@
 // toggles the Pedal's tuner goes up as the pedal's own Tuner switch (no
 // program); pressed, the tuner's screen opens and the pedal says TUNER (open)
 // to the editor's link; note + pitch bend for E♭2 four cents flat shows amber
-// left of centre, in tune shows green at the centre, Fractal's tuner message
+// left of center, in tune shows green at the center, Fractal's tuner message
 // shows too; pressed again, it closes (TUNER, closed) and home is back. Opened
 // again: PITCH (our SysEx reading, the app's AUv3's) for E♭2 a few cents flat,
 // stray note-ons on every channel between the readings changing nothing, and
@@ -90,7 +90,7 @@ async function press(i) {
 const snap = (name) => { if (PNG) writeFileSync(join(PNG, `tuner-${name}.png`), lcd.toPNG()); };
 
 // The needle's marker (render.nim's tuner: 8 px wide, y 126..153): how many of
-// its pixels are in this colour, in x0..x1.
+// its pixels are in this color, in x0..x1.
 function marker(rgb, x0, x1) {
   const fb = lcd.fb;
   let n = 0;
@@ -117,7 +117,7 @@ const RIG = {
   icapn: 1, name: 'Tune', editor: { id: 'rig-tune' }, gear: {},
   controls: [
     { kind: 'switch', index: 10, label: 'TUNE', on: { press: [{ op: 'toggle', gear: 'pedal', part: 'tuner' }] },
-      light: { when: { on: 'pedal', part: 'tuner' }, colour: 3 } }],
+      light: { when: { on: 'pedal', part: 'tuner' }, color: 3 } }],
 };
 
 async function scenario(engine) {
@@ -153,19 +153,19 @@ async function scenario(engine) {
   snap(`${engine}-idle`);
 
   core.sendMidi(bend(-4)); core.sendMidi([0x90, 39, 100]); await wait(250);
-  // x = 12 + 108 - 4 * 108 / 50 - 4 = 107 (the marker 8 wide, left of the centre at 120)
-  check('E♭2 4 cents flat: an amber needle just left of centre', marker(AMBER, 104, 116) > 100 && marker(AMBER, 120, 228) === 0,
+  // x = 12 + 108 - 4 * 108 / 50 - 4 = 107 (the marker 8 wide, left of the center at 120)
+  check('E♭2 4 cents flat: an amber needle just left of center', marker(AMBER, 104, 116) > 100 && marker(AMBER, 120, 228) === 0,
         JSON.stringify({ left: marker(AMBER, 104, 116), right: marker(AMBER, 120, 228) }));
   snap(`${engine}-flat`);
   core.sendMidi(bend(1)); await wait(250);
-  check('...a cent sharp: in tune, green at the centre', marker(GREEN, 114, 128) > 100 && marker(AMBER, 12, 228) === 0,
+  check('...a cent sharp: in tune, green at the center', marker(GREEN, 114, 128) > 100 && marker(AMBER, 12, 228) === 0,
         JSON.stringify({ green: marker(GREEN, 114, 128), amber: marker(AMBER, 12, 228) }));
   snap(`${engine}-in-tune`);
   core.sendMidi([0x80, 39, 0]); await wait(250);
   check('...let go: idle again', anyMarker() === 0);
   core.sendMidi([0xf0, 0x00, 0x01, 0x74, 0x10, 0x11, 6, 0, 73, 0xf7]); await wait(250);   // D#, 10 cents sharp
   // x = 12 + 108 + 10 * 108 / 50 - 4 = 137
-  check('Fractal\'s tuner message: 10 cents sharp, amber right of centre', marker(AMBER, 132, 146) > 100,
+  check('Fractal\'s tuner message: 10 cents sharp, amber right of center', marker(AMBER, 132, 146) > 100,
         JSON.stringify({ right: marker(AMBER, 132, 146) }));
 
   m = await press(9);
@@ -182,10 +182,10 @@ async function scenario(engine) {
   check('switch 10: open again', said.join() === 'true,false,true', JSON.stringify(said));
   core.takeMidi();
   core.sendMidi(pitch(39, -4.2)); await wait(120);
-  check('PITCH, E♭2 4 cents flat: the amber needle just left of centre', marker(AMBER, 104, 116) > 100 && marker(AMBER, 120, 228) === 0,
+  check('PITCH, E♭2 4 cents flat: the amber needle just left of center', marker(AMBER, 104, 116) > 100 && marker(AMBER, 120, 228) === 0,
         JSON.stringify({ left: marker(AMBER, 104, 116), right: marker(AMBER, 120, 228) }));
   snap(`${engine}-pitch-flat`);
-  for (let ch = 0; ch < 16; ch++) {               // pads' colours on every channel, a keyboard
+  for (let ch = 0; ch < 16; ch++) {               // pads' colors on every channel, a keyboard
     core.sendMidi([0x90 | ch, 60 + ch, 5 + ch]);
     if (ch % 4 === 0) core.sendMidi(bend(30).map((b, i) => i ? b : b | ch));
     core.sendMidi(pitch(39, -3.8 - (ch % 3) * 0.1));
@@ -198,7 +198,7 @@ async function scenario(engine) {
   core.sendMidi(bend(1)); await wait(250);
   check('...and with no reading between them, still nothing', marker(AMBER, 104, 116) > 100 && marker(GREEN, 12, 228) === 0);
   core.sendMidi(pitch(39, 0.5)); await wait(250);
-  check('...in tune: green at the centre', marker(GREEN, 114, 128) > 100 && marker(AMBER, 12, 228) === 0);
+  check('...in tune: green at the center', marker(GREEN, 114, 128) > 100 && marker(AMBER, 12, 228) === 0);
   core.sendMidi(pitch(null)); await wait(250);
   check('no pitch: idle again ("Play a note")', anyMarker() === 0);
   check('...nothing sent back', core.takeMidi().length === 0 && naks.length === 0, JSON.stringify(naks));

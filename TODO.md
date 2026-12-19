@@ -53,7 +53,7 @@ Decided:
 - If advanced switch B watches or changes switch A, A stays standard. The rules
   program reaches A through a bridge: it reads A's live state (on/off, or the
   value for Cycle/Step) and can set it, which makes the config engine act as
-  if A had been pressed, so A sends its own MIDI and shows its own colours.
+  if A had been pressed, so A sends its own MIDI and shows its own colors.
   The bridge goes by switch number and state only, so editing A's settings on
   the pedal needs no recompile. A's settings show "Used by SW3 (advanced)",
   and a change that breaks B's references (e.g. A disabled) gets a warning.
@@ -76,7 +76,7 @@ Agreed, all without rules:
   editor shows only the first).
 - Custom on/off values instead of 127/0.
 - Short name per switch.
-- Cycle mode: step through 2-4 values, each with its own colour.
+- Cycle mode: step through 2-4 values, each with its own color.
 - Program change mode, with optional bank select; lit while it's the current
   program.
 - Step up/down a CC or PC value, with min, max and wrap.
@@ -94,7 +94,7 @@ song switches and the song's name on the screen. Options discussed 2026-12-18:
 songs as a Pedal list (what works today, without the screen), as pages (up to 8), or
 as rigs (needs a Load rig step). Market survey item 4.
 
-## A tuner, and modellers that report their state
+## A tuner, and modelers that report their state
 
 From the market survey (item 1), and a tuner the owner wanted anyway. The pedal
 has no audio in: it draws what another device sends it over MIDI.
@@ -115,7 +115,7 @@ has no audio in: it draws what another device sends it over MIDI.
   - the AUv3 has no view of its own (a host shows its name only); a small one showing
     the note would help when setting it up;
   - Kemper's and others' tuner messages, where published.
-- **Modeller profiles:** gear whose own protocol (usually SysEx) the pedal speaks:
+- **Modeler profiles:** gear whose own protocol (usually SysEx) the pedal speaks:
   preset and scene names on the screen, block on / off on the LEDs when presets
   change, the tuner, the tempo. A profile is gear whose toggles and lists a driver in
   the firmware fills in. New: SysEx to and from gear, text (names) parts can carry
@@ -134,7 +134,7 @@ mid- and high-end controller has these, and users ask for a clear blink.
 - **MIDI clock:** the pedal sends clock (24 per beat) at the rig's tempo, per
   port, and can follow clock it hears instead (priority settled: one master).
   Start / Stop with it.
-- **The blink:** a switch (the tap switch, or any) flashes its colour in time,
+- **The blink:** a switch (the tap switch, or any) flashes its color in time,
   as the RGB LEDs can do far better than other pedals' small screen dot.
 - **Tempo-synced timers:** a timer's length in beats as well as ms, so steps,
   LFO-like sweeps and the looper can follow the tempo.
@@ -146,7 +146,7 @@ mid- and high-end controller has these, and users ask for a clear blink.
 From the market survey (item 5): calibration is a real pain point (pedals that
 won't reach 0 or 127), curves and sweeps are asked for now and then.
 
-- **Calibration:** heel and toe learnt on the pedal (Setup: rock it end to end),
+- **Calibration:** heel and toe learned on the pedal (Setup: rock it end to end),
   kept with the pedal, not the rig. Check what `Expression` calibration does today
   first: it may only need a friendlier way in.
 - **Curves:** linear, log, exponential, reversed, per expression pedal (and per

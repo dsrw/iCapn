@@ -5,7 +5,7 @@
   "title": "Valeton GP-50",
   "maker": "Valeton",
   "model": "GP-50",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware V1.1.0 (its MIDI list)",
   "sources": [
     {

@@ -45,7 +45,7 @@ the gear again, or makes it.
   "states": [                                        "color": 4, "unlit_level": 0 }
     { "id": "off", "name": "Off",
       "do": [{ "op": "turn", "gear": "drive", "part": "on", "on": false }] },
-    { "id": "on", "name": "On", "colour": 4,
+    { "id": "on", "name": "On", "color": 4,
       "do": [{ "op": "turn", "gear": "drive", "part": "on", "on": true }] } ],
   "on": { "press": [{ "op": "next", "gear": "pedal", "part": "sw1" }] } }
 ```
@@ -54,8 +54,8 @@ A switch's record has one `color` (a palette number), lit at `lit_level`%
 (100 when left out) and unlit as `unlit_color` (0 or left out: `color`) at
 `unlit_level`% (-1 or left out: the rig's, `system.json`'s `unlit_level`,
 the document's `display.unlit`; 0: dark). The two states say the same: the
-second's `colour` and `level` lit, the first's unlit (`dim`: the rig's; no
-colour: dark). The editor's toggle and momentary switches are these two
+second's `color` and `level` lit, the first's unlit (`dim`: the rig's; no
+color: dark). The editor's toggle and momentary switches are these two
 states (a press stepping through them; momentary, pressed into the second and
 let go into the first), and `merge` writes every standard switch, the push
 and an expression switch so. The older form (a press toggling the gear, a
@@ -98,7 +98,7 @@ standard toggle, and a control only becomes advanced when it gets something the
 standard form can't do (`ADVANCED-EDITOR.md`). Recognizers are the cleanup pass
 for documents written by hand as JSON: steps that amount to a standard mode are
 rewritten into it. They match only when it's the same in practice (incoming CC
-moves the LED, colours from the palette, other controls that read its memory
+moves the LED, colors from the palette, other controls that read its memory
 rewritten to use the bridge). Where none matches, the switch stays advanced.
 That's acceptable, just less tidy.
 
@@ -112,8 +112,8 @@ record holds more (`config_blob_valid`).
 
 A switch that opens and closes the tuner (`TUNER.md`) is standard too: its press
 is `toggle` on `pedal.tuner` and nothing else, lit while the tuner's up (`light`:
-`{"when": {"on": "pedal", "part": "tuner"}, "colour", "level", "unlit"}`) or in
-one colour (a palette number, `{colour, level}`, or none: dark). Its record's
+`{"when": {"on": "pedal", "part": "tuner"}, "color", "level", "unlit"}`) or in
+one color (a palette number, `{color, level}`, or none: dark). Its record's
 `send_mode` is `"tuner"`; it sends no MIDI.
 
 The editor shows a Standard/Advanced badge on every control as you edit. An
@@ -133,7 +133,7 @@ editor and the tools convert, and speak of its parts by their JSON names.
 |---|---|---|
 | system (`system.json`) | the system settings | yes |
 | controls (`controls.json`) | standard records; advanced ones are only `advanced` and a switch's `label`; the MIDI Teach list | yes |
-| palette (`palette.json`) | the colours | yes |
+| palette (`palette.json`) | the colors | yes |
 | **advanced source** | a format byte (0 = JSON, 1 = deflate-compressed JSON), then the advanced controls and the rest of the DSL | no, kept as bytes |
 
 - The pedal editor rewrites sections 1–3 as it does now and copies section 4
@@ -185,7 +185,7 @@ control for every control the config marks advanced:
   are unaffected.
 
 Every combination of a stored program and a stored config therefore has safe
-behaviour. That's what makes it fine to write the two regions in two steps.
+behavior. That's what makes it fine to write the two regions in two steps.
 
 Format 15 drops the `persist` bits (a state record is 7 words, a snapshot's 3)
 and adds the resync steps (slot 35): sends only, each toggle's, list's and
@@ -212,12 +212,12 @@ New DSL nodes, referring to a standard switch by its number:
 |---|---|---|
 | read | `{"switch": 1}` (`"prop": "on"`) | bool: the switch is on (lit) |
 | read | `{"switch": 1, "prop": "value"}` | int: the value it last sent (cycle and step: the current value; toggle: 127 / 0) |
-| set | `{"op": "set_switch", "switch": 1, "on": expr}` | puts the switch in that state as if it had been pressed: it sends its own MIDI and shows its own colours |
+| set | `{"op": "set_switch", "switch": 1, "on": expr}` | puts the switch in that state as if it had been pressed: it sends its own MIDI and shows its own colors |
 | set | `{"op": "set_switch", "switch": 1, "value": expr}` | for cycle and step switches; a toggle is on from 64 |
 | event | `"on": {"switch": [{"match": 1, "do": [ … ]}]}` on a control (`match` left out: any), with `{"input": "switch"}` = which one changed and `{"input": "value"}` its value | react when a standard switch changes, whatever changed it |
 
 - These go only by switch number and state, never by the switch's settings.
-  Retuning switch 1 on the pedal (new CC, colours, even toggle → cycle) needs
+  Retuning switch 1 on the pedal (new CC, colors, even toggle → cycle) needs
   no recompile.
 - Reactive `color` / `label` / `blink` expressions that read a standard switch
   are recomputed when it changes, the same as for states now.
@@ -328,10 +328,10 @@ the page's name.
 - **Page switches without a program.** Three switch modes: Next page (round
   to the first), Previous page (round to the last) and Go to page N. In the
   document they're a switch whose press is `next` / `prev` / `pick` on
-  `pedal.page` and nothing else. Next and Previous show one colour (`light`: a
-  palette number, `{colour, level}`, or none: dark). Go to page is lit on its
+  `pedal.page` and nothing else. Next and Previous show one color (`light`: a
+  palette number, `{color, level}`, or none: dark). Go to page is lit on its
   page and unlit elsewhere (`light`: `{"when": {"eq": [{"option": "pedal",
-  "part": "page"}, id]}, "colour", "level", "unlit"}`). The encoder's "page"
+  "part": "page"}, id]}, "color", "level", "unlit"}`). The encoder's "page"
   use steps the config's pages and stops at the ends.
 - **One page system.** When the rig also has a program (advanced controls,
   a page's `do` steps), the program's page memory follows the config's page by

@@ -6,7 +6,7 @@
   "title": "Neural DSP Quad Cortex / QC mini",
   "maker": "Neural DSP",
   "model": "Quad Cortex, Quad Cortex mini",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "CorOS 4.2.0",
   "sources": [
     {

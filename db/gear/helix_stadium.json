@@ -6,7 +6,7 @@
   "title": "Line 6 Helix Stadium",
   "maker": "Line 6",
   "model": "Helix Stadium, Stadium XL (and Helix Stadium Native: snapshots only)",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "Stadium firmware 1.5 (the online manual's v1.5), default MIDI channels (global 1, bypass/control 2, matrix 3-5), Receive MIDI PC on",
   "sources": [
     {

@@ -1,11 +1,11 @@
 ## The factory rig (`factory_rig`): what a pedal starts with, what Factory reset
 ## brings back, and what Setup > Rig > New rig starts from (its rig part: the
 ## pedal's own settings stay). Plain, and all the pedal's own: each switch turns
-## a CC on and off, in its own colour; nothing runs in a program. (Rigs to start
+## a CC on and off, in its own color; nothing runs in a program. (Rigs to start
 ## from are the demo rigs, `demo_rigs_data`, in Load rig.)
 ##
 ## `clovis_comet` is the owner's live rig as it was first built in (SPEC §3c),
-## kept as the tests' rig: a boot message, a palette of its own, a two-colour
+## kept as the tests' rig: a boot message, a palette of its own, a two-color
 ## switch. (The demo rig of that name is the document the editor made since.)
 ##
 ## Note (resolved ambiguity): the Clovis rig uses a distinct **feedback channel
@@ -21,9 +21,9 @@ import ./rig
 const FACTORY_RIG_NAME* = "iCap'n"   ## its name (New rig's question says it)
 
 proc clovis_palette(): Palette =
-  ## The user's REAL Clovis page-0 colours (from the MAX host-palette JSON):
-  ## the orange/blue selector and each effect's colour. Its effect-off
-  ## tell-tales were each effect's colour, very faint: the rig's unlit
+  ## The user's REAL Clovis page-0 colors (from the MAX host-palette JSON):
+  ## the orange/blue selector and each effect's color. Its effect-off
+  ## tell-tales were each effect's color, very faint: the rig's unlit
   ## brightness (1%) below.
   for hex in ["FF2000", "0030FF",               # 1  selector orange, 2 selector blue
               "C0C0C0",                         # 3  VERB (silver)
@@ -45,13 +45,13 @@ proc clovis_comet*(): Config =
   result.system.boot_message = @[cc(RESYNC_CHANNEL, RESYNC_CC, RESYNC_VALUE)]
   result.palette = clovis_palette()
   result.system.unlit_level = 1        # the faint effect-off tell-tales
-  # label, cc, colour (into clovis_palette above)
+  # label, cc, color (into clovis_palette above)
   const SPECS = [
     ("VERB", 1'u8, 3), ("TREM", 2'u8, 4), ("ECHO", 3'u8, 5),
     ("BST", 4'u8, 6), ("SEL", 5'u8, 1),
     ("MUFF", 20'u8, 7), ("BMUF", 21'u8, 8), ("GTR", 22'u8, 9),
     ("BASS", 23'u8, 10), ("AYE", 24'u8, 11)]
-  for i, (label, cc, colour) in SPECS:
+  for i, (label, cc, color) in SPECS:
     result.switches[i].label = label
     result.switches[i].cc = cc
     # Local toggle so the device is self-contained and shows the real on/off
@@ -59,13 +59,13 @@ proc clovis_comet*(): Config =
     # SEND_MOMENTARY + FB_MIDI per switch for Loopy's host-driven feedback.
     result.switches[i].send_mode = SEND_TOGGLE
     result.switches[i].feedback_mode = FB_AUTO
-    result.switches[i].color = colour
+    result.switches[i].color = color
   result.switches[4].unlit_color = 2     # SEL: orange one way, blue the other
   result.switches[4].unlit_level = FULL_LEVEL
 
 proc factory_rig*(): Config =
   ## The plain rig: switch n toggles CC 19 + n (20..29: undefined in MIDI, so free
-  ## for anything) on channel 1, lit in the palette's colours in turn, its number
+  ## for anything) on channel 1, lit in the palette's colors in turn, its number
   ## for a label.
   result = default_config(10)
   result.system.name = FACTORY_RIG_NAME

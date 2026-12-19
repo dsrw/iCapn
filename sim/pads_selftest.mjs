@@ -1,10 +1,10 @@
 // Pads (PADS.md) on the simulated pedal: switches that press Akai-style pads,
-// coloured by the computer with Akai's pad colour messages. Boots a rig whose
+// colored by the computer with Akai's pad color messages. Boots a rig whose
 // switches 1 and 2 press pads A1 and A2 (`rulesc upload`: the pedal's own pad
-// records), sends colour messages in (core.sendMidi), and checks the LEDs, the
+// records), sends color messages in (core.sendMidi), and checks the LEDs, the
 // stream the editor hears, the beat (blinking with and without MIDI clock), and
 // the notes a press sends. Switches 3 and 4 are the program's: 3 shows A3's
-// colour, A3's steps run when its colour changes, and 4 checks whether it's red.
+// color, A3's steps run when its color changes, and 4 checks whether it's red.
 //   node sim/pads_selftest.mjs                     (the emulator: needs build/rulesc, sim/icaptain-sim.uf2)
 //   ICAP_SIM_ENGINE=host node sim/pads_selftest.mjs  (the host engine)
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -24,7 +24,7 @@ for (let n = 0; n < 16; n++) {
   const name = (n < 8 ? 'A' : 'B') + (n % 8 + 1);
   pads.push({ id: name.toLowerCase(), name, note: 36 + n });
 }
-pads[2].do = [{ op: 'send', midi: [{ cc: 20, value: 1 }] }];      // A3: When its colour changes
+pads[2].do = [{ op: 'send', midi: [{ cc: 20, value: 1 }] }];      // A3: When its color changes
 const pad = (k, p) => ({ kind: 'switch', index: k, on: { press: [{ op: 'press', gear: 'pads', part: p }] },
                          light: { pad: 'pads', part: p } });
 writeFileSync(join(dir, 'pads.json'), JSON.stringify({
@@ -63,7 +63,7 @@ async function settle(p, ms = 3000) {
 
 run(3000);
 check('boots', !core.faulted, core.faulted || '');
-check('dark before the computer colours them', dark(led(0)) && dark(led(1)), core.getLeds().slice(0, 2).join());
+check('dark before the computer colors them', dark(led(0)) && dark(led(1)), core.getLeds().slice(0, 2).join());
 
 const events = [];
 await settle(core.link.subscribe((e) => events.push(e)));
@@ -78,7 +78,7 @@ check('A1 red, at full brightness (channel 7; the LED at the pedal\'s brightness
 const full = c[0];
 check('...and the stream says so (the editor\'s pedal drawing, a mirror)',
       events.some((e) => e.type === 'led' && e.index === 0 && e.color === '#ff0000'), JSON.stringify(events));
-check('...and the editor hears the colour message', events.some((e) => e.type === 'midi' && e.dir === 'in' &&
+check('...and the editor hears the color message', events.some((e) => e.type === 'midi' && e.dir === 'in' &&
       e.bytes[0] === 0x96 && e.bytes[1] === 36 && e.bytes[2] === 5));
 // Channel 1 (0-based 0) is 10%: A2 dim blue (45: 0x0000FF).
 core.sendMidi([0x90, 37, 45]); run(100);
@@ -153,20 +153,20 @@ core.switchDown(1); run(60); core.switchUp(1); run(60);
 check('switch 2: note 37', core.takeMidi().join() === [0x99, 37, 127, 0x89, 37, 0].join());
 check('pressing leaves the light to the computer', dark(led(0)) && dark(led(1)));
 
-// The program's (FORMAT_VERSION 13): switch 3 lit in A3's colour, A3's own
+// The program's (FORMAT_VERSION 13): switch 3 lit in A3's color, A3's own
 // steps when it changes, switch 4 checking it.
 core.takeMidi();
-check('switch 3 dark before A3 has a colour', dark(led(2)), core.getLeds()[2]);
+check('switch 3 dark before A3 has a color', dark(led(2)), core.getLeds()[2]);
 core.sendMidi([0x96, 38, 5]); run(100);
 c = led(2);
-check('A3 coloured: switch 3 lights red', c[0] > 40 && c[1] === 0 && c[2] === 0, core.getLeds()[2]);
+check('A3 colored: switch 3 lights red', c[0] > 40 && c[1] === 0 && c[2] === 0, core.getLeds()[2]);
 check('...and A3\'s steps ran (CC 20 on its gear\'s channel)', core.takeMidi().join() === [0xb9, 20, 1].join());
 core.sendMidi([0x96, 38, 5]); run(100);
-check('...the same colour again: they don\'t', core.takeMidi().length === 0);
+check('...the same color again: they don\'t', core.takeMidi().length === 0);
 core.switchDown(3); run(60); core.switchUp(3); run(100);
 check('switch 4: A3 is red', core.takeMidi().join() === [0xb0, 30, 127].join());
 core.sendMidi([0x9e, 38, 45]); run(20);              // blue, blinking 1/4
-check('...a new colour runs them again', core.takeMidi().join() === [0xb9, 20, 1].join());
+check('...a new color runs them again', core.takeMidi().join() === [0xb9, 20, 1].join());
 r = runs(2, 3000);
 check('switch 3 blinks with A3 (120 BPM)', near(r.lit, 250, 30) && near(r.dark, 250, 30), JSON.stringify(r));
 core.switchDown(3); run(60); core.switchUp(3); run(100);

@@ -346,9 +346,9 @@ window.ICAPN_EXAMPLES = {
       "on": "drive",
       "part": "on"
      },
-     "colour": 3,
+     "color": 3,
      "unlit": {
-      "colour": 2
+      "color": 2
      }
     }
    },
@@ -371,9 +371,9 @@ window.ICAPN_EXAMPLES = {
       "on": "boost",
       "part": "on"
      },
-     "colour": 2,
+     "color": 2,
      "unlit": {
-      "colour": 1
+      "color": 1
      }
     }
    },
@@ -396,7 +396,7 @@ window.ICAPN_EXAMPLES = {
       "on": "chorus",
       "part": "on"
      },
-     "colour": 7
+     "color": 7
     }
    },
    {
@@ -418,7 +418,7 @@ window.ICAPN_EXAMPLES = {
       "on": "delay",
       "part": "on"
      },
-     "colour": 6
+     "color": 6
     }
    },
    {
@@ -440,7 +440,7 @@ window.ICAPN_EXAMPLES = {
       "on": "reverb",
       "part": "on"
      },
-     "colour": 8,
+     "color": 8,
      "unlit": "off"
     }
    },
@@ -461,7 +461,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "verse"
      },
-     "colour": 4,
+     "color": 4,
      "unlit": "off"
     }
    },
@@ -482,7 +482,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "bridge"
      },
-     "colour": 4,
+     "color": 4,
      "unlit": "off"
     }
    },
@@ -503,7 +503,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "solo"
      },
-     "colour": 1,
+     "color": 1,
      "unlit": "off"
     }
    },
@@ -516,7 +516,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "verse",
       "name": "Verse",
-      "colour": 4,
+      "color": 4,
       "do": [
        {
         "op": "apply",
@@ -527,7 +527,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "bridge",
       "name": "Bridge",
-      "colour": 3,
+      "color": 3,
       "do": [
        {
         "op": "apply",
@@ -538,7 +538,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "solo",
       "name": "Solo",
-      "colour": 1,
+      "color": 1,
       "do": [
        {
         "op": "apply",
@@ -577,7 +577,7 @@ window.ICAPN_EXAMPLES = {
       "on": "delay",
       "part": "on"
      },
-     "colour": 6
+     "color": 6
     }
    },
    {
@@ -599,7 +599,7 @@ window.ICAPN_EXAMPLES = {
       "option": "delay",
       "part": "option"
      },
-     "colours": {
+     "colors": {
       "digital": 6,
       "tape": 2,
       "analog": 4
@@ -622,7 +622,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "colour": 3
+     "color": 3
     }
    },
    {
@@ -644,7 +644,7 @@ window.ICAPN_EXAMPLES = {
       "on": "chorus",
       "part": "on"
      },
-     "colour": 7
+     "color": 7
     }
    },
    {
@@ -666,7 +666,7 @@ window.ICAPN_EXAMPLES = {
       "on": "reverb",
       "part": "on"
      },
-     "colour": 8,
+     "color": 8,
      "unlit": "off"
     }
    },
@@ -695,7 +695,7 @@ window.ICAPN_EXAMPLES = {
        64
       ]
      },
-     "colour": 3
+     "color": 3
     }
    },
    {
@@ -723,7 +723,7 @@ window.ICAPN_EXAMPLES = {
        "piano"
       ]
      },
-     "colour": 7
+     "color": 7
     }
    },
    {
@@ -751,7 +751,7 @@ window.ICAPN_EXAMPLES = {
        "pad"
       ]
      },
-     "colour": 7
+     "color": 7
     }
    },
    {
@@ -779,7 +779,7 @@ window.ICAPN_EXAMPLES = {
        "strings"
       ]
      },
-     "colour": 7
+     "color": 7
     }
    },
    {
@@ -798,7 +798,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "colour": 4
+     "color": 4
     }
    },
    {
@@ -817,7 +817,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "colour": 1
+     "color": 1
     }
    },
    {
@@ -836,7 +836,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "colour": 1
+     "color": 1
     }
    },
    {
@@ -855,7 +855,7 @@ window.ICAPN_EXAMPLES = {
     },
     "light": {
      "while": "down",
-     "colour": 3
+     "color": 3
     }
    },
    {
@@ -1153,7 +1153,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear",
       "part": "on"
      },
-     "colour": 1
+     "color": 1
     },
     "label": "VERB",
     "edit_knobs": []
@@ -1175,7 +1175,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear",
       "part": "toggle_2"
      },
-     "colour": 2
+     "color": 2
     },
     "label": "TREM",
     "edit_knobs": []
@@ -1188,7 +1188,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear_3",
       "part": "on"
      },
-     "colour": 3
+     "color": 3
     },
     "on": {
      "press": [
@@ -1212,12 +1212,12 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "on",
       "name": "Orange",
-      "colour": 5
+      "color": 5
      },
      {
       "id": "state_3",
       "name": "Blue",
-      "colour": 6
+      "color": 6
      }
     ],
     "on": {
@@ -1249,7 +1249,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "off",
       "name": "Off",
-      "colour": 11,
+      "color": 11,
       "dim": true,
       "do": [
        {
@@ -1339,7 +1339,7 @@ window.ICAPN_EXAMPLES = {
      {
       "id": "on",
       "name": "On",
-      "colour": 11,
+      "color": 11,
       "do": [
        {
         "op": "if",
@@ -1467,7 +1467,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear",
       "part": "toggle_4"
      },
-     "colour": 7
+     "color": 7
     },
     "label": "MUFF",
     "edit_arrows": [
@@ -1503,7 +1503,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear_2",
       "part": "toggle_2"
      },
-     "colour": 8
+     "color": 8
     },
     "on": {
      "press": [
@@ -1548,7 +1548,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear_2",
       "part": "toggle_3"
      },
-     "colour": 10
+     "color": 10
     },
     "on": {
      "press": [
@@ -1584,7 +1584,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear",
       "part": "toggle_5"
      },
-     "colour": 9
+     "color": 9
     },
     "on": {
      "press": [
@@ -1635,7 +1635,7 @@ window.ICAPN_EXAMPLES = {
       "on": "gear_4",
       "part": "on"
      },
-     "colour": 4
+     "color": 4
     },
     "label": "BST"
    }
@@ -1650,7 +1650,7 @@ window.ICAPN_EXAMPLES = {
  "demo-pedal": {
   "icapn": 1,
   "name": "Helix demo",
-  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). One gear, the Helix on ch2: a toggle per block, each block's knobs; the amp choice is a list on the Pedal turning one amp block on at a time. Colours are palette indices.",
+  "_note": "CC MAP IS A PLACEHOLDER. Helix per-block bypass/params are user-assigned via MIDI Learn; these CCs must be set when the demo Helix preset is built (see research/target-device-midi.md). One gear, the Helix on ch2: a toggle per block, each block's knobs; the amp choice is a list on the Pedal turning one amp block on at a time. Colors are palette indices.",
   "gear": {
    "pedal": {
     "lists": [
@@ -1952,7 +1952,7 @@ window.ICAPN_EXAMPLES = {
       "on": "helix",
       "part": "reverb"
      },
-     "colour": 8,
+     "color": 8,
      "unlit": "off"
     },
     "edit_knobs": [
@@ -1988,7 +1988,7 @@ window.ICAPN_EXAMPLES = {
       "on": "helix",
       "part": "tremolo"
      },
-     "colour": 3
+     "color": 3
     },
     "edit_knobs": [
      {
@@ -2025,7 +2025,7 @@ window.ICAPN_EXAMPLES = {
        "champ"
       ]
      },
-     "colour": 2
+     "color": 2
     },
     "edit_knobs": [
      {
@@ -2062,7 +2062,7 @@ window.ICAPN_EXAMPLES = {
        "jcm800"
       ]
      },
-     "colour": 3
+     "color": 3
     },
     "edit_knobs": [
      {
@@ -2149,7 +2149,7 @@ window.ICAPN_EXAMPLES = {
        }
       ]
      },
-     "colour": 6
+     "color": 6
     }
    },
    {
@@ -2170,7 +2170,7 @@ window.ICAPN_EXAMPLES = {
       "on": "helix",
       "part": "tube_screamer"
      },
-     "colour": 4
+     "color": 4
     },
     "edit_knobs": [
      {
@@ -2205,7 +2205,7 @@ window.ICAPN_EXAMPLES = {
       "on": "helix",
       "part": "big_muff"
      },
-     "colour": 8,
+     "color": 8,
      "unlit": "off"
     },
     "edit_knobs": [
@@ -2241,7 +2241,7 @@ window.ICAPN_EXAMPLES = {
       "on": "helix",
       "part": "flanger"
      },
-     "colour": 2
+     "color": 2
     },
     "edit_knobs": [
      {
@@ -2276,7 +2276,7 @@ window.ICAPN_EXAMPLES = {
       "on": "helix",
       "part": "delay"
      },
-     "colour": 6
+     "color": 6
     },
     "edit_knobs": [
      {
@@ -2309,7 +2309,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "clear"
      },
-     "colour": 8,
+     "color": 8,
      "unlit": "off"
     }
    },
@@ -2528,7 +2528,7 @@ window.ICAPN_EXAMPLES = {
        "orange"
       ]
      },
-     "colour": 2,
+     "color": 2,
      "elif": [
       {
        "when": {
@@ -2540,7 +2540,7 @@ window.ICAPN_EXAMPLES = {
          "blue"
         ]
        },
-       "colour": 6
+       "color": 6
       }
      ],
      "unlit": "off"
@@ -2624,13 +2624,13 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "orange_on"
      },
-     "colour": 2,
+     "color": 2,
      "elif": [
       {
        "when": {
         "group": "blue_on"
        },
-       "colour": 6
+       "color": 6
       }
      ],
      "unlit": "off"
@@ -2788,7 +2788,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "verse"
      },
-     "colour": 4
+     "color": 4
     }
    },
    {
@@ -2807,7 +2807,7 @@ window.ICAPN_EXAMPLES = {
      "when": {
       "group": "chorus"
      },
-     "colour": 4
+     "color": 4
     }
    },
    {
@@ -2866,7 +2866,7 @@ window.ICAPN_EXAMPLES = {
       "on": "reverb",
       "part": "on"
      },
-     "colour": 6
+     "color": 6
     }
    }
   ]

@@ -256,7 +256,7 @@ stored recalls nothing. Up to 8 slots and 32 states per snapshot.
 | `after` | `{"op":"after","timer":id,"ms":10..600000,"do":[action...]}` | start or restart the one-shot timer `id`; `do` runs once when it falls due |
 | `after` (declared) | `{"op":"after","timer":id,"ms":n}` | the same for a timer declared in `timers`: its steps are its own (so they can start it again) |
 | `cancel` | `{"op":"cancel","timer":id}` | stop a running timer (no-op if not running) |
-| `set_light` | `{"op":"set_light","switch":expr,"color":expr,"level":expr}` | show the colour (at `level`%, or its own without) on switch n (1-based) above its own light, until cleared |
+| `set_light` | `{"op":"set_light","switch":expr,"color":expr,"level":expr}` | show the color (at `level`%, or its own without) on switch n (1-based) above its own light, until cleared |
 | `clear_lights` | `{"op":"clear_lights","switch":expr}` | that switch back to its own light; without `switch`, every switch |
 | `set_brightness` | `{"op":"set_brightness","value":expr}` | the brightness the pedal shows (0..100: LEDs and screen), for now: never saved; its own brightness changing (the encoder, setup, an editor), another `set_brightness`, or the rig replaced ends it |
 | `store` | `{"op":"store","snapshot":id,"slot":expr}` | copy the snapshot's states into `slot` (default 0) |
@@ -265,7 +265,7 @@ stored recalls nothing. Up to 8 slots and 32 states per snapshot.
 | `script` | `{"op":"script","lang":"nim","src":"...","note":"escape hatch"}` | **STUB, off required path** |
 
 `then`/`else`/handler bodies are ordered action lists executed top-to-bottom. No loops. A timer's
-`do` may start timers (including itself), so periodic behaviour is possible, but each run is
+`do` may start timers (including itself), so periodic behavior is possible, but each run is
 bounded by the tree's size and timers are at least 10 ms apart.
 
 ---
@@ -289,15 +289,15 @@ tagged object below.
 | arithmetic | `{"add":[a,b]}` `{"sub":[a,b]}` | int (`set` clamps to the state's `min`/`max`) |
 | scale | `{"scale":[x,lo,hi]}` | int: `x` (0..127) over `lo`..`hi` (either way round), rounded half away from zero |
 | mod | `{"mod":[a,b]}` | int: `a` mod `b` (0..b-1; `a` when b <= 0) |
-| pick | `{"pick":i,"from":["RRGGBB",...]}` | colour `i` of the list, from 0, wrapping round |
+| pick | `{"pick":i,"from":["RRGGBB",...]}` | color `i` of the list, from 0, wrapping round |
 | timer | `{"timer":id,"prop":"running"}` | bool: the timer is running |
 | cond (ladder) | `{"cond":[{"when":a,"then":b},...],"else":z}` | first matching `then`, else `z` |
 | match (enum) | `{"match":expr,"cases":{"v1":b1,...},"else":z}` | branch for the value |
 | concat | `{"concat":[a,b,...]}` | string (labels) |
 | script-expr | `{"script":{"lang":"...","src":"..."}}` | **STUB, off required path** |
 
-Colors are `"RRGGBB"` strings at full brightness, or `"RRGGBB/NN"` at NN% (the program's colour is
-`0xRRGGBB | (100 - NN) << 24`; the LED gamma-corrects the hue, then dims it, keeping a faint colour
+Colors are `"RRGGBB"` strings at full brightness, or `"RRGGBB/NN"` at NN% (the program's color is
+`0xRRGGBB | (100 - NN) << 24`; the LED gamma-corrects the hue, then dims it, keeping a faint color
 lit). Common color words may be accepted as aliases by the authoring layer but the canonical tree
 stores hex.
 
@@ -366,7 +366,7 @@ stores hex.
 | reactive color (+blink) + label | `color`/`blink`/`label` exprs |
 | state bool/enum-cycle/shared/live-props/group | `state` + `cycle` + `get`/`ctl`/`group` |
 | state machine, exactly one branch | `match` action |
-| time-based behaviour (auto-off, debounce) | `after` / `cancel` + `{"timer":…}` |
+| time-based behavior (auto-off, debounce) | `after` / `cancel` + `{"timer":…}` |
 | capture live state into a user scene | `snapshots` + `store` / `recall` |
 | counters, next/prev | `add` / `sub` + int `min`/`max` clamping |
 | escape hatch (off required path) | `script` action + script-expr |

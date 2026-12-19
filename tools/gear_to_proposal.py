@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GEAR_DIR = ROOT / "db" / "gear"
 
 DEVICE_TYPE = {
-    "modeller": "guitar_processor", "pedal": "effect", "controller": "midi_controller",
+    "modeler": "guitar_processor", "pedal": "effect", "controller": "midi_controller",
     "synth": "synth", "other": "others", "amp": "amp", "looper": "looper", "plugin": "plugin", "app": "app",
 }
 KIND_CONFIDENCE = {"official": "high", "capture": "high", "mirror": "medium", "community": "medium",
@@ -243,7 +243,7 @@ def convert(record: dict) -> tuple[str, dict]:
         name = pad.get("name", pad["id"])
         notes.append({"name": name, "number": pad["note"], "min": 0, "max": 127, **label(name),
                       "kind": "momentary", "press": 127, "release": 0, **fact(pad)})
-        gap("pad: note on to press, note off to release (note off isn't a velocity); its colour feedback "
+        gap("pad: note on to press, note off to release (note off isn't a velocity); its color feedback "
             "(Akai's protocol) has no protocol file yet", f"{rid}: {name}")
 
     doc["cc"] = cc

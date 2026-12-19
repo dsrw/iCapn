@@ -100,7 +100,7 @@ proc set_symbol*(o: LvObj, which: int) =
 
 proc style_hold_ring*(arc: LvObj) =
   ## The hold-countdown ring: a full 360 degree ring starting at the top, filling
-  ## in the accent colour over a translucent white track, on a dark masking disc,
+  ## in the accent color over a translucent white track, on a dark masking disc,
   ## with no draggable knob. Value 0..100 via lv_arc_set_value.
   lv_arc_set_rotation(arc, 270)
   lv_arc_set_bg_angles(arc, 0, 360)
@@ -266,7 +266,7 @@ proc image*(w: var Widget, src: pointer) =
     lv_img_set_src(w.obj, src)
 
 proc image_color*(w: var Widget, c: Color) =
-  ## The colour a one-colour (alpha) image is drawn in.
+  ## The color a one-color (alpha) image is drawn in.
   let p = pack(c)
   if w.c_recolor != p:
     w.c_recolor = p
@@ -274,7 +274,7 @@ proc image_color*(w: var Widget, c: Color) =
     lv_obj_set_style_img_recolor_opa(w.obj, LV_OPA_COVER, LV_PART_MAIN)
 
 proc arc_color*(w: var Widget, c: Color) =
-  ## An arc's filled part's colour (the hold ring's is the accent otherwise).
+  ## An arc's filled part's color (the hold ring's is the accent otherwise).
   let p = pack(c)
   if w.c_arc_color != p:
     w.c_arc_color = p

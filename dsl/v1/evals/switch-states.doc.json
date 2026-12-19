@@ -57,7 +57,7 @@
     {
      "id": "off",
      "name": "Off",
-     "colour": 5,
+     "color": 5,
      "dim": true,
      "do": [
       {
@@ -71,7 +71,7 @@
     {
      "id": "on",
      "name": "On",
-     "colour": 5,
+     "color": 5,
      "do": [
       {
        "op": "turn",
@@ -118,13 +118,13 @@
     {
      "id": "orange",
      "name": "Orange",
-     "colour": 2,
+     "color": 2,
      "group": "orange"
     },
     {
      "id": "blue",
      "name": "Blue",
-     "colour": 3,
+     "color": 3,
      "group": "blue"
     }
    ],
@@ -158,7 +158,7 @@
     {
      "id": "on",
      "name": "On",
-     "colour": 1,
+     "color": 1,
      "do": [
       {
        "op": "apply",

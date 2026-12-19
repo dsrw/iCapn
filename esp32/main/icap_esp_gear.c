@@ -1,7 +1,7 @@
 // iCap'n on the ESP32-S3 as the USB host of one USB-MIDI device (gear mode,
 // USB-HOST.md), on ESP-IDF's USB host library: the ESP32-S3 counterpart of the
 // Pico's csource/icap_midi_host.c (a TinyUSB class driver there), and the same
-// behaviour:
+// behavior:
 //
 //   - the first MIDI Streaming interface (audio class, subclass 3) a device
 //     has, its bulk (or interrupt) IN and OUT endpoints;

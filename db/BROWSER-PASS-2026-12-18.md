@@ -190,7 +190,7 @@ Chrome's viewer wouldn't open them, so they were read inside the page.
 
 - The manuals.plus MG-30 guide (HTML and its 5-page PDF snapshot) has no MIDI.
 - manualslib's MG-30 manuals (4724096, 4263343, 2419701, 4706394 MKII, 4670908):
-  - 4724096 ends with a control-parameter table and says the MIDI CCs are customised in
+  - 4724096 ends with a control-parameter table and says the MIDI CCs are customized in
     QuickTone.
   - **No default CC list** anywhere.
 - The MG-400 isn't on manualslib.

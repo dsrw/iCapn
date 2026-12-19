@@ -7,7 +7,7 @@ until it restarts:
   computer or the editor sees a MIDI port (and a CDC serial); the editor
   connects, mirrors the screen and updates the firmware over it.
 - **Gear**: the pedal is the USB host and drives one USB MIDI class-compliant
-  device straight from its port (a modeller such as the Sonicake Pocket
+  device straight from its port (a modeler such as the Sonicake Pocket
   Master, a synth), with no computer between. Its MIDI out goes to the
   device; the device's MIDI comes in as USB MIDI in always has (the MIDI log,
   a rig's rules "hearing" it, MIDI thru).

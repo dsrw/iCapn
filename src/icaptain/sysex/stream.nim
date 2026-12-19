@@ -22,7 +22,7 @@ const
   EV_TURN* = 2'u8              ## detents + 64, flags
   EV_PUSH* = 3'u8              ## flags
   EV_JACK* = 4'u8              ## index, position 0..127 (before calibration)
-  EV_LED* = 5'u8               ## index, colour 0xRRGGBB (num4)
+  EV_LED* = 5'u8               ## index, color 0xRRGGBB (num4)
   EV_MIDI* = 6'u8              ## route, status & 0x7F, data1, data2 (0 if none)
   EV_PAGE* = 7'u8              ## page (num2; 0x3FFF: none)
   EV_CONFIG* = 8'u8            ## flags (bit 0 the rig, bit 1 the pedal's settings), rig fingerprint (num5)

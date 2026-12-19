@@ -25,7 +25,7 @@ when defined(use_lvgl):
 const
   W = 240'i16
   H = 240'i16
-  HEADER_GREY = Color(r: 0x1c, g: 0x22, b: 0x30)  # one status/header grey, every screen
+  HEADER_GRAY = Color(r: 0x1c, g: 0x22, b: 0x30)  # one status/header gray, every screen
   INK        = Color(r: 0xe7, g: 0xea, b: 0xf1)
 
 # --- small helpers ---------------------------------------------------------
@@ -120,7 +120,7 @@ proc item_text(it: MenuItem, editing = false): string =
 # --- hold-countdown ring overlay (SPEC §9g) --------------------------------
 
 proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
-  # Full translucent progress ring with the action icon in the centre (matches the
+  # Full translucent progress ring with the action icon in the center (matches the
   # prototype's holdring, not an 8-to-4 gauge). Icon: gear = enter setup on the
   # main screen; left arrow = back/up elsewhere.
   let back = ui.screen != SC_MAIN or ui.knob_edit.on     # (editing knobs, home's hold goes back)
@@ -201,7 +201,7 @@ type
     cell, fill, nub, bolt: Widget
 
   Header = object
-    ## The grey title bar every screen shares: full width, HEADER_H tall, rounded
+    ## The gray title bar every screen shares: full width, HEADER_H tall, rounded
     ## top corners, a bold title on the left (ellipsized before the battery) and
     ## the battery meter on the right (Display > Battery meter). Built by each
     ## screen's builder (first, so overlays draw above it) and updated once per
@@ -224,7 +224,7 @@ proc build_battery(b: var Battery, root: Widget, x, y: int16) =
   ## terminal nub + charging bolt.
   b.cell = mk_obj(root)
   b.cell.pos(x, y); b.cell.size(24, 12); b.cell.radius(2)
-  b.cell.border(MUTED_C, 1); b.cell.bg(HEADER_GREY); b.cell.no_scroll()
+  b.cell.border(MUTED_C, 1); b.cell.bg(HEADER_GRAY); b.cell.no_scroll()
   b.fill = mk_obj(b.cell)
   b.fill.size(0, 6); b.fill.align(LV_ALIGN_LEFT_MID, 2, 0)
   b.fill.radius(1); b.fill.no_scroll()
@@ -235,10 +235,10 @@ proc build_battery(b: var Battery, root: Widget, x, y: int16) =
   b.bolt.hidden(true)
 
 proc update_battery(b: var Battery, pct: int, on_usb, present, charging: bool) =
-  # The coloured level means "this is the charge we're running on" — it shows only
+  # The colored level means "this is the charge we're running on" — it shows only
   # on battery power. On USB we're on external power, so the icon reads either
   # CHARGING (bolt, when a pack is present and charging is enabled) or a neutral
-  # GREY otherwise (no pack, or charging disabled) — the sensed voltage on USB
+  # GRAY otherwise (no pack, or charging disabled) — the sensed voltage on USB
   # isn't a trustworthy state-of-charge anyway.
   let charging_now = on_usb and present and charging
   if on_usb and not charging_now:
@@ -256,10 +256,10 @@ proc build_header(h: var Header, root: Widget) =
   const HDR_R = 8'i16
   h.top = mk_obj(root)
   h.top.pos(0, 0); h.top.size(W, HEADER_H); h.top.radius(HDR_R)
-  h.top.bg(HEADER_GREY); h.top.no_scroll()
+  h.top.bg(HEADER_GRAY); h.top.no_scroll()
   h.bot = mk_obj(root)
   h.bot.pos(0, HDR_R); h.bot.size(W, HEADER_H - HDR_R); h.bot.radius(0)
-  h.bot.bg(HEADER_GREY); h.bot.no_scroll()
+  h.bot.bg(HEADER_GRAY); h.bot.no_scroll()
   h.title = mk_label(root)
   h.title.font(14, bold = true); h.title.align(LV_ALIGN_TOP_LEFT, 8, 5)
   h.title.text_color(INK_C)
@@ -418,7 +418,7 @@ proc build_overlay(v: var OverlayView, icon: int) =
   v.ring_icon.symbol(icon)   # 0 = gear (enter setup, main), 1 = back arrow (lists)
   if icon == 0:
     # Home: a switch held toward knob editing gets the same ring with a knob,
-    # filling in the switch's colour lit.
+    # filling in the switch's color lit.
     v.knob_ring = mk_arc(root)
     v.knob_ring.size(108, 108); v.knob_ring.align(LV_ALIGN_CENTER, 0, 0)
     v.knob_ring.hold_ring_style(); v.knob_ring.hidden(true)
@@ -555,7 +555,7 @@ proc fit_status*(status: string, width, height: int,
 proc build_band(v: var MainView, root: Widget, y, h: int16) =
   v.band = mk_obj(root)
   v.band.pos(2, y); v.band.size(W - 4, h); v.band.radius(4)
-  v.band.bg(HEADER_GREY); v.band.no_scroll()
+  v.band.bg(HEADER_GRAY); v.band.no_scroll()
   v.band_label = mk_label(v.band)
   v.band_label.ellipsize(W - 16)
   v.band_label.center_text(W - 16)
@@ -602,7 +602,7 @@ proc build_edit(v: var MainView, root: Widget) =
   v.edit_value.align(LV_ALIGN_TOP_MID, 0, 48)
   v.edit_track = mk_obj(v.edit_box)
   v.edit_track.pos(20, 96); v.edit_track.size(W - 40, 10); v.edit_track.radius(5)
-  v.edit_track.bg(HEADER_GREY); v.edit_track.no_scroll()
+  v.edit_track.bg(HEADER_GRAY); v.edit_track.no_scroll()
   v.edit_fill = mk_obj(v.edit_track)
   v.edit_fill.pos(0, 0); v.edit_fill.size(0, 10); v.edit_fill.radius(5)
   v.edit_fill.bg(ACCENT_C); v.edit_fill.no_scroll()
@@ -677,8 +677,8 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
     case r
     of 1:
       let lab = if eng.runs_rules(i): eng.sw[i].label else: eng.rec(i).label
-      let own = screen_of(rgb_color(ke.held_rgb), 100)   # its LED's colour
-      c.box.bg(if lit: own else: HEADER_GREY)
+      let own = screen_of(rgb_color(ke.held_rgb), 100)   # its LED's color
+      c.box.bg(if lit: own else: HEADER_GRAY)
       c.label.text(if lit: cell_label(lab, i, eng) else: "")
       c.label.text_color(if own.dark_ink: WHITE_C else: Color(r: 0, g: 0, b: 0))
     of 2, 3:
@@ -691,13 +691,13 @@ proc update_edit_cells(v: var MainView, ui: Ui, eng: Engine) =
       let name = if k < ke.names.len: ke.names[k] else: ""
       let w = int(cell_width(v.n_sw, i)) - 6
       c.label.text(fit_name(name, w, proc (s: string): int = text_width(s, 14)))
-      # Its knob's colour, as its LED: full when selected, dim otherwise.
+      # Its knob's color, as its LED: full when selected, dim otherwise.
       let rgb = if k < ke.rgbs.len: ke.rgbs[k] else: knob_rgb(k)
       let fill = screen_of(rgb_color(rgb), knob_screen_level(k, ke.sel))
       c.box.bg(fill)
       c.label.text_color(if fill.dark_ink: WHITE_C else: Color(r: 0, g: 0, b: 0))
     else:
-      c.box.bg(HEADER_GREY)
+      c.box.bg(HEADER_GRAY)
       c.label.text("")
 
 proc update_edit_panel(v: var MainView, ui: Ui) =
@@ -718,7 +718,7 @@ proc update_edit_panel(v: var MainView, ui: Ui) =
   let w = ((W - 40) * (clamp(ke.value, ke.lo, ke.hi) - ke.lo)) div span
   v.edit_fill.size(int16(w), 10)
   let rgb = if ke.sel >= 0 and ke.sel < ke.rgbs.len: ke.rgbs[ke.sel] else: knob_rgb(ke.sel)
-  v.edit_fill.bg(screen_of(rgb_color(rgb), 100))   # the selected knob's colour
+  v.edit_fill.bg(screen_of(rgb_color(rgb), 100))   # the selected knob's color
 
 proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system
@@ -736,16 +736,16 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
     for i in 0 ..< v.cells.len:
       # The cell mirrors the switch's LED, not its on/off flag: a momentary
       # switch's LED follows the host echo.
-      # The fill is the colour as the screen shows a brightness (`screen_of`:
-      # an unlit colour stays visibly coloured); any fill darker than the cell
-      # grey uses the grey, so the cell never vanishes into the black screen.
-      # A standard switch unlit labels itself in its lit colour.
+      # The fill is the color as the screen shows a brightness (`screen_of`:
+      # an unlit color stays visibly colored); any fill darker than the cell
+      # gray uses the gray, so the cell never vanishes into the black screen.
+      # A standard switch unlit labels itself in its lit color.
       var fill: Color
       var label: string
       var ink = Color()
       var lit_ink = false
       if eng.sw[i].rgb >= 0 or eng.sw[i].rgb.is_pad_code:
-        # a rules program's colour, or a pad's (the host's, now: PADS.md); a
+        # a rules program's color, or a pad's (the host's, now: PADS.md); a
         # rules program's label
         fill = screen_of_look(look_now(eng.sw[i].rgb, eng.pad_clock.beat, eng.ticks_ms))
         label = if eng.runs_rules(i): eng.sw[i].label else: eng.rec(i).label
@@ -759,12 +759,12 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
         if unlit and pal.valid_index(swc.color):
           ink = pal.screen_of(swc.lit_shade)
           lit_ink = not ink.dark_ink
-      let grey = max(fill.r, max(fill.g, fill.b)) < max(HEADER_GREY.r, max(HEADER_GREY.g, HEADER_GREY.b))
-      v.cells[i].box.bg(if grey: HEADER_GREY else: fill)
+      let gray = max(fill.r, max(fill.g, fill.b)) < max(HEADER_GRAY.r, max(HEADER_GRAY.g, HEADER_GRAY.b))
+      v.cells[i].box.bg(if gray: HEADER_GRAY else: fill)
       v.cells[i].label.text(cell_label(label, i, eng))
       v.cells[i].label.text_color(
         if lit_ink: ink
-        elif grey or fill.dark_ink: WHITE_C
+        elif gray or fill.dark_ink: WHITE_C
         else: Color(r: 0, g: 0, b: 0))
   if v.has_log:
     let (lines, chans, ages) = main_log_text(ui, eng)
@@ -888,7 +888,7 @@ proc strobe_step*(at, tenths: int, dt: uint32): int =
 
 type
   TunerView = object
-    note, cents, idle, track, centre, marker, band, hint: Widget
+    note, cents, idle, track, center, marker, band, hint: Widget
     stripes: array[STROBE_STRIPES, Widget]
 
 proc build_tuner(v: var TunerView) =
@@ -903,8 +903,8 @@ proc build_tuner(v: var TunerView) =
   v.idle.align(LV_ALIGN_TOP_MID, 0, 62)
   v.track = mk_obj(root)
   v.track.pos(T_STRIP_X, 138); v.track.size(T_STRIP_W, 4); v.track.radius(2); v.track.bg(SEP_C)
-  v.centre = mk_obj(root)
-  v.centre.pos(W div 2 - 1, 124); v.centre.size(2, 32); v.centre.bg(MUTED_C)
+  v.center = mk_obj(root)
+  v.center.pos(W div 2 - 1, 124); v.center.size(2, 32); v.center.bg(MUTED_C)
   v.marker = mk_obj(root)
   v.marker.size(T_MARKER_W, 28); v.marker.radius(3); v.marker.no_scroll()
   v.band = mk_obj(root)
@@ -984,7 +984,7 @@ proc build_learn(v: var LearnView, ui: Ui, eng: Engine) =
       of LR_DONE:
         c.box.bg(rgb_color(learn.role_rgb(r))); c.label.text_color(WHITE_C); c.label.text("DONE")
       of LR_NONE:
-        c.box.bg(HEADER_GREY); c.label.text("")
+        c.box.bg(HEADER_GRAY); c.label.text("")
       v.cells.add c
   let top = if cells: HEADER_H + 32 else: HEADER_H + 6
   v.gear = mk_label(root)
@@ -1042,7 +1042,7 @@ type
     yes, no: ConfirmBtn
 
 proc style_confirm_btn(b: var ConfirmBtn, sel: bool) =
-  b.box.bg(if sel: ACCENT_C else: HEADER_GREY)
+  b.box.bg(if sel: ACCENT_C else: HEADER_GRAY)
   b.box.border(BTN_BORDER_C, if sel: 0 else: 1)
   b.label.text_color(if sel: WHITE_C else: INK_C)
 
@@ -1134,7 +1134,7 @@ proc update_keyboard(v: var KeyboardView, ui: Ui) =
   for i in 0 ..< v.keys.len:
     let selected = i == ui.kbd.sel
     v.keys[i].box.bg(
-      if selected: ACCENT_C elif i >= v.n_char: WIDE_C else: HEADER_GREY)
+      if selected: ACCENT_C elif i >= v.n_char: WIDE_C else: HEADER_GRAY)
     v.keys[i].label.text_color(if selected: WHITE_C else: INK_C)
 
 # --- palette / color picker (retained) -------------------------------------
@@ -1219,7 +1219,7 @@ proc update_palette(v: var PaletteView, ui: Ui, eng: Engine) =
 type PadView = object
 
 proc build_pad(v: var PadView) =
-  ## 2x4 MPK pad grid (SPEC §4a); simplified labelled cells. Static layout.
+  ## 2x4 MPK pad grid (SPEC §4a); simplified labeled cells. Static layout.
   var root = screen_root()
   build_header(g_header, root)
   const COLS = 4

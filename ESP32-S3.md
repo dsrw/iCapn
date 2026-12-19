@@ -56,7 +56,7 @@ needs it.
   per LED lit at the default brightness, 60 mA flat out), data from the GPIO to
   the first LED's DIN. WS2812s at 5 V want a data high of about 3.5 V; the
   ESP32's 3.3 V usually works on a short wire but not always. If the first LED
-  flickers or shows the wrong colour, put a 74AHCT125 (or SN74AHCT1G125) between
+  flickers or shows the wrong color, put a 74AHCT125 (or SN74AHCT1G125) between
   the GPIO and DIN, powered at 5 V, or power the first LED through a diode
   (about 4.3 V) so 3.3 V is high enough for it. A 330 ohm resistor in series
   with the data line and a 470 uF capacitor across the strip's supply are the
@@ -302,7 +302,7 @@ On a DevKitC with nothing wired, then one thing at a time:
    10 switches, and upload a rig.
 3. A footswitch: a wire from GPIO 4 to GND. With the editor connected, switch 1
    should light in the editor's drawing and its MIDI should show in the MIDI log.
-4. WS2812s on GPIO 21: the first-run rig lights them. Wrong colours (red and
+4. WS2812s on GPIO 21: the first-run rig lights them. Wrong colors (red and
    green swapped) would mean the strip isn't GRB; flicker, the data level.
 5. Bluetooth: pair "iCap'n MIDI" in Audio MIDI Setup and connect the editor
    over it (USB unplugged, the board powered from the UART port).
@@ -312,7 +312,7 @@ On a DevKitC with nothing wired, then one thing at a time:
 
 What I'd expect to need fixing first, in order of likelihood: the USB device
 enumerating (the PHY set-up in `icap_esp_usb.c`, which follows Espressif's
-TinyUSB component); the WS2812 timing or colour order; BLE MIDI with macOS
+TinyUSB component); the WS2812 timing or color order; BLE MIDI with macOS
 (connection parameters, MTU, pairing); gear mode with the USB host library.
 
 ## What's left

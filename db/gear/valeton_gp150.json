@@ -5,7 +5,7 @@
   "title": "Valeton GP-150",
   "maker": "Valeton",
   "model": "GP-150",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware V1.1.1 (its MIDI list)",
   "sources": [
     {

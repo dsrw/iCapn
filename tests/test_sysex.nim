@@ -498,7 +498,7 @@ suite "sysex uploads on core0 (host HAL)":
       check app.engine.sw[i].is_on
     app.hal.midi_out = @[]
     var next = cfg
-    next.switches[0].color = 6              # its colours changed: still the same switch
+    next.switches[0].color = 6              # its colors changed: still the same switch
     next.switches[1].cc = 99                # sends something else now: starts off
     next.switches[2].send_mode = SEND_MOMENTARY
     next.system.name = "Next"
@@ -623,7 +623,7 @@ suite "sysex uploads on core0 (host HAL)":
     small.palette.colors.set_len(4)
     ui.config_replaced(small)
     check ui.screen == SC_PALETTE and not ui.editing
-    check ui.sel == 4                       # the last colour's + tile, not colour 16
+    check ui.sel == 4                       # the last color's + tile, not color 16
 
   # The status on core0 (FIRMWARE-CHANGES 18).
   proc status_upload(): tuple[program, config: seq[uint8]] =

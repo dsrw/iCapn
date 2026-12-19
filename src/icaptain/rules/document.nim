@@ -165,7 +165,7 @@ proc states_toggle(doc, ct: JsonNode): tuple[gear, part: string, momentary: bool
   let st = ct["states"]
   if ct{"start"} != nil and ct["start"] != st[0]["id"]: return     # the pedal's start off
   for x in st:
-    if not x.only_keys(["id", "name", "colour", "level", "dim", "do"]): return
+    if not x.only_keys(["id", "name", "color", "level", "dim", "do"]): return
   let sid = states_list_id(ct)
   let on = ct{"on"}
   if on == nil: return
@@ -179,40 +179,40 @@ proc states_toggle(doc, ct: JsonNode): tuple[gear, part: string, momentary: bool
   if mentions_list(doc, PEDAL_ID, sid, ct): return
   (g, p, momentary)
 
-proc states_colours(ct: JsonNode): tuple[ok: bool, rec: JsonNode] =
-  ## Two states' colours as a standard switch's: lit the second's, unlit the
+proc states_colors(ct: JsonNode): tuple[ok: bool, rec: JsonNode] =
+  ## Two states' colors as a standard switch's: lit the second's, unlit the
   ## first's (`dim`: the rig's unlit brightness; none: dark). Nil: no light.
   let st = ct["states"]
   let a = st[0]
   let b = st[1]
-  let colour = b{"colour"}.get_int(0)
-  if colour <= 0:
-    return (a{"colour"}.get_int(0) <= 0, nil)
+  let color = b{"color"}.get_int(0)
+  if color <= 0:
+    return (a{"color"}.get_int(0) <= 0, nil)
   if b{"dim"}.get_bool(false): return (false, nil)
-  var rec = %*{"color": colour, "lit_level": b{"level"}.get_int(FULL_LEVEL), "unlit_color": 0, "unlit_level": -1}
-  let uc = a{"colour"}.get_int(0)
+  var rec = %*{"color": color, "lit_level": b{"level"}.get_int(FULL_LEVEL), "unlit_color": 0, "unlit_level": -1}
+  let uc = a{"color"}.get_int(0)
   if uc <= 0: rec["unlit_level"] = %0
   else:
-    if uc != colour: rec["unlit_color"] = %uc
+    if uc != color: rec["unlit_color"] = %uc
     if not a{"dim"}.get_bool(false): rec["unlit_level"] = %a{"level"}.get_int(FULL_LEVEL)
   (true, rec)
 
 proc on_off_states(c: JsonNode, g, p: string, momentary: bool, rec: JsonNode) =
   ## A control the pedal's records turn a toggle on and off with, as two
   ## states (Off, On) stepped through, or pressed On and let go Off; with
-  ## `rec`'s colours (nil: no light).
+  ## `rec`'s colors (nil: no light).
   let sid = states_list_id(c)
   var off = %*{"id": "off", "name": "Off"}
   var on = %*{"id": "on", "name": "On"}
   if rec != nil:
-    let colour = rec{"color"}.get_int(1)
-    on["colour"] = %colour
+    let color = rec{"color"}.get_int(1)
+    on["color"] = %color
     let lit = rec{"lit_level"}.get_int(FULL_LEVEL)
     if lit != FULL_LEVEL: on["level"] = %lit
     let uc = rec{"unlit_color"}.get_int(0)
     let ul = rec{"unlit_level"}.get_int(-1)
     if ul != 0:
-      off["colour"] = %(if uc > 0: uc else: colour)
+      off["color"] = %(if uc > 0: uc else: color)
       if ul < 0: off["dim"] = %true
       elif ul != FULL_LEVEL: off["level"] = %ul
   off["do"] = %*[{"op": "turn", "gear": g, "part": p, "on": false}]
@@ -288,24 +288,24 @@ proc switch_on_off(doc: JsonNode, g, p: string): bool =
   ## steps, only sending them); starting off.
   toggle_of(doc, g, p) != nil
 
-proc light_colours(light: JsonNode, g, p: string, momentary: bool): tuple[ok: bool, rec: JsonNode] =
+proc light_colors(light: JsonNode, g, p: string, momentary: bool): tuple[ok: bool, rec: JsonNode] =
   ## A light the pedal's switch can show: lit while its gear is on (or, held,
-  ## while down), as the record's colour fields (nil: no light).
+  ## while down), as the record's color fields (nil: no light).
   if light == nil: return (true, nil)
   if light.kind != JObject: return (false, nil)
   let follows = light{"when"} != nil and light["when"] == %*{"on": g, "part": p}
   let held = momentary and light{"while"}.get_str == "down"
-  if not (follows or held) or light{"colour"} == nil or light["colour"].kind != JInt or
-     not light.only_keys(["when", "while", "colour", "level", "unlit"]): return (false, nil)
-  let colour = light["colour"].get_int
-  var rec = %*{"color": colour, "lit_level": light{"level"}.get_int(FULL_LEVEL),
+  if not (follows or held) or light{"color"} == nil or light["color"].kind != JInt or
+     not light.only_keys(["when", "while", "color", "level", "unlit"]): return (false, nil)
+  let color = light["color"].get_int
+  var rec = %*{"color": color, "lit_level": light{"level"}.get_int(FULL_LEVEL),
                "unlit_color": 0, "unlit_level": -1}
   let u = light{"unlit"}
   if u != nil:
     if u.kind == JString and u.get_str == "off": rec["unlit_level"] = %0
-    elif u.kind == JObject and u.only_keys(["colour", "level"]):
-      let uc = u{"colour"}.get_int(colour)
-      if uc != colour: rec["unlit_color"] = %uc
+    elif u.kind == JObject and u.only_keys(["color", "level"]):
+      let uc = u{"color"}.get_int(color)
+      if uc != color: rec["unlit_color"] = %uc
       if u{"level"} != nil: rec["unlit_level"] = %u["level"].get_int
     else: return (false, nil)
   (true, rec)
@@ -321,7 +321,7 @@ proc pedal_fields(ct: JsonNode, rec: JsonNode) =
 
 proc from_base(base: JsonNode): JsonNode =
   ## A record to fill in, starting from the pedal's own: what the document
-  ## doesn't say (a CC turned off, the colours of a switch with no light, a
+  ## doesn't say (a CC turned off, the colors of a switch with no light, a
   ## jack's calibration) stays as the pedal has it.
   result = if base != nil and base.kind == JObject: base.copy else: new_j_object()
   for k in ["advanced", "name", "label", "paged", "page"]: result.drop k
@@ -334,17 +334,17 @@ proc plain_label(ct: JsonNode): bool =
   ## No label, or one that's just words (not one that changes).
   ct{"label"} == nil or ct["label"].kind == JString
 
-proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, colours: JsonNode): JsonNode
+proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, colors: JsonNode): JsonNode
 
 proc plain_states(ct: JsonNode): bool =
-  ## A jack's or the push's states: no colours (they have no light).
+  ## A jack's or the push's states: no colors (they have no light).
   for x in ct["states"]:
     if not x.only_keys(["id", "name", "do"]): return false
   true
 
 proc pad_record(doc, ct, base: JsonNode): JsonNode =
   ## A switch pressing one pad (its note on while down), its light the pad's
-  ## colour: the pedal's pad record (PADS.md), when the pad is one a record
+  ## color: the pedal's pad record (PADS.md), when the pad is one a record
   ## reaches (notes 36..51, A1..B8) and nothing else uses it. Nil otherwise.
   let on = ct{"on"}
   if on == nil or not on.only_keys(["press"]) or on["press"].kind != JArray or on["press"].len != 1:
@@ -373,23 +373,23 @@ proc page_ids(doc: JsonNode): seq[string] =
   if ps.len >= 2:
     for p in ps: result.add p{"id"}.get_str
 
-proc constant_light(light: JsonNode): tuple[ok: bool, colour, level: int] =
-  ## A light that's always the one colour (a palette number, or
-  ## {"colour": n, "level": l}); none, or "off": dark (colour 0).
+proc constant_light(light: JsonNode): tuple[ok: bool, color, level: int] =
+  ## A light that's always the one color (a palette number, or
+  ## {"color": n, "level": l}); none, or "off": dark (color 0).
   if light == nil: return (true, 0, FULL_LEVEL)
   case light.kind
   of JInt: (true, light.get_int, FULL_LEVEL)
   of JString: (light.get_str == "off", 0, FULL_LEVEL)
   of JObject:
-    if not light.only_keys(["colour", "level"]) or light{"colour"}.kind != JInt: return
-    (true, light["colour"].get_int, light{"level"}.get_int(FULL_LEVEL))
+    if not light.only_keys(["color", "level"]) or light{"color"}.kind != JInt: return
+    (true, light["color"].get_int, light{"level"}.get_int(FULL_LEVEL))
   else: (false, 0, 0)
 
 proc page_switch_record(doc, ct, base: JsonNode): JsonNode =
   ## A switch going to the next or previous page, or to one, as the pedal's
   ## record (UNIFIED-CONFIG.md, "Pages"), or nil. Next and Previous are lit
-  ## in a colour of their own (or dark); Go to page lit on its page (as
-  ## Switch's lights are: its unlit colour elsewhere).
+  ## in a color of their own (or dark); Go to page lit on its page (as
+  ## Switch's lights are: its unlit color elsewhere).
   let on = ct{"on"}
   if ct.has_states or on == nil or not on.only_keys(["press"]) or on["press"].kind != JArray or
      on["press"].len != 1: return nil
@@ -405,9 +405,9 @@ proc page_switch_record(doc, ct, base: JsonNode): JsonNode =
   of "next", "prev":
     if not a.only_keys(["op", "gear", "part"]): return nil
     result["send_mode"] = %(if a["op"].get_str == "next": "next_page" else: "prev_page")
-    let (ok, colour, level) = constant_light(light)
+    let (ok, color, level) = constant_light(light)
     if not ok: return nil
-    result["color"] = %colour
+    result["color"] = %color
     result.set_or_drop("lit_level", %level, %FULL_LEVEL)
     result.drop "unlit_color"
     result.drop "unlit_level"
@@ -417,9 +417,9 @@ proc page_switch_record(doc, ct, base: JsonNode): JsonNode =
     if k < 0: return nil
     result["send_mode"] = %"go_page"
     result["page"] = %k
-    let (ok, colour, level) = constant_light(light)
-    if ok:                                  # always the one colour: unlit as lit
-      result["color"] = %colour
+    let (ok, color, level) = constant_light(light)
+    if ok:                                  # always the one color: unlit as lit
+      result["color"] = %color
       result.set_or_drop("lit_level", %level, %FULL_LEVEL)
       result.drop "unlit_color"
       result["unlit_level"] = %level
@@ -429,18 +429,18 @@ proc page_switch_record(doc, ct, base: JsonNode): JsonNode =
       var l = light.copy
       l.drop "when"
       l["when"] = %*{"on": "x", "part": "y"}
-      let (lok, colours) = light_colours(l, "x", "y", false)
-      if not lok or colours == nil: return nil
-      result["color"] = colours["color"]
-      result.set_or_drop("lit_level", colours["lit_level"], %FULL_LEVEL)
-      result.set_or_drop("unlit_color", colours["unlit_color"], %0)
-      result.set_or_drop("unlit_level", colours["unlit_level"], %(-1))
+      let (lok, colors) = light_colors(l, "x", "y", false)
+      if not lok or colors == nil: return nil
+      result["color"] = colors["color"]
+      result.set_or_drop("lit_level", colors["lit_level"], %FULL_LEVEL)
+      result.set_or_drop("unlit_color", colors["unlit_color"], %0)
+      result.set_or_drop("unlit_level", colors["unlit_level"], %(-1))
   else: return nil
   pedal_fields(ct, result)
 
 proc tuner_switch_record(ct, base: JsonNode): JsonNode =
   ## A switch opening and closing the tuner (TUNER.md) as the pedal's record,
-  ## or nil: lit in a colour of its own (or dark), or while the tuner's up.
+  ## or nil: lit in a color of its own (or dark), or while the tuner's up.
   let on = ct{"on"}
   if ct.has_states or on == nil or not on.only_keys(["press"]) or on["press"].kind != JArray or
      on["press"].len != 1 or on["press"][0] != %*{"op": "toggle", "gear": PEDAL_ID, "part": PEDAL_TUNER}:
@@ -451,19 +451,19 @@ proc tuner_switch_record(ct, base: JsonNode): JsonNode =
   if ct{"label"} != nil: result["label"] = ct["label"]
   result["send_mode"] = %"tuner"
   let light = ct{"light"}
-  let (ok, colour, level) = constant_light(light)
-  if ok:                                    # always the one colour: unlit as lit
-    result["color"] = %colour
+  let (ok, color, level) = constant_light(light)
+  if ok:                                    # always the one color: unlit as lit
+    result["color"] = %color
     result.set_or_drop("lit_level", %level, %FULL_LEVEL)
     result.drop "unlit_color"
     result["unlit_level"] = %level
   else:
-    let (lok, colours) = light_colours(light, PEDAL_ID, PEDAL_TUNER, false)
-    if not lok or colours == nil: return nil
-    result["color"] = colours["color"]
-    result.set_or_drop("lit_level", colours["lit_level"], %FULL_LEVEL)
-    result.set_or_drop("unlit_color", colours["unlit_color"], %0)
-    result.set_or_drop("unlit_level", colours["unlit_level"], %(-1))
+    let (lok, colors) = light_colors(light, PEDAL_ID, PEDAL_TUNER, false)
+    if not lok or colors == nil: return nil
+    result["color"] = colors["color"]
+    result.set_or_drop("lit_level", colors["lit_level"], %FULL_LEVEL)
+    result.set_or_drop("unlit_color", colors["unlit_color"], %0)
+    result.set_or_drop("unlit_level", colors["unlit_level"], %(-1))
   pedal_fields(ct, result)
 
 proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
@@ -482,9 +482,9 @@ proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
   if ct.has_states:
     let (g, p, momentary) = states_toggle(doc, ct)
     if g == "" or ct{"light"} != nil: return nil
-    let (ok, colours) = states_colours(ct)
+    let (ok, colors) = states_colors(ct)
     if not ok: return nil
-    return switch_record_for(doc, ct, base, g, p, momentary, colours)
+    return switch_record_for(doc, ct, base, g, p, momentary, colors)
   result = from_base(base)
   if ct{"label"} != nil: result["label"] = ct["label"]
   let on = ct{"on"}
@@ -501,9 +501,9 @@ proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
     if on{"release"} == nil or not is_turn(on{"release"}, false, g2, p2) or g2 != g or p2 != p: return nil
     momentary = true
   else: return nil
-  let (ok, colours) = light_colours(ct{"light"}, g, p, momentary)
+  let (ok, colors) = light_colors(ct{"light"}, g, p, momentary)
   if not ok: return nil
-  return switch_record_for(doc, ct, base, g, p, momentary, colours)
+  return switch_record_for(doc, ct, base, g, p, momentary, colors)
 
 proc switch_record(doc, ct, base: JsonNode): JsonNode =
   ## The pedal's record for a switch it can run itself, or nil. On a page of
@@ -517,8 +517,8 @@ proc switch_record(doc, ct, base: JsonNode): JsonNode =
      result{"send_mode"}.get_str notin ["toggle", "momentary"]: return nil
   result["group"] = ex
 
-proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, colours: JsonNode): JsonNode =
-  ## The record of a switch turning `g`'s `p` on and off (`colours`: its
+proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, colors: JsonNode): JsonNode =
+  ## The record of a switch turning `g`'s `p` on and off (`colors`: its
   ## light's, nil for none), or nil when the pedal can't run it by itself.
   if not switch_on_off(doc, g, p) or refs_outside(doc, ct)[part_key(g, p)] > 0: return nil
   result = from_base(base)
@@ -527,7 +527,7 @@ proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, c
   let gd = doc["gear"][g]
   let oo = gd.find_in(TOGGLES, p)
   let follows = gd{"follows"}.get_bool(false)
-  if follows and colours == nil: return nil   # memory following with no light: the program's
+  if follows and colors == nil: return nil   # memory following with no light: the program's
   let ch = gd{"channel"}.get_int(1)
   result["send_mode"] = %(if momentary: "momentary" else: "toggle")
   result["channel"] = %ch
@@ -540,12 +540,12 @@ proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, c
     var ms = new_j_array()
     for m in sent_messages(oo{k}, ch).msgs: ms.add m
     result.set_or_drop(rk, ms, new_j_array())
-  result["feedback_mode"] = %(if colours == nil: "disabled" elif follows: "midi" else: "auto")
-  if colours != nil:                               # with no light, the pedal keeps its colours
-    result["color"] = colours["color"]
-    result.set_or_drop("lit_level", colours["lit_level"], %FULL_LEVEL)
-    result.set_or_drop("unlit_color", colours["unlit_color"], %0)
-    result.set_or_drop("unlit_level", colours["unlit_level"], %(-1))
+  result["feedback_mode"] = %(if colors == nil: "disabled" elif follows: "midi" else: "auto")
+  if colors != nil:                               # with no light, the pedal keeps its colors
+    result["color"] = colors["color"]
+    result.set_or_drop("lit_level", colors["lit_level"], %FULL_LEVEL)
+    result.set_or_drop("unlit_color", colors["unlit_color"], %0)
+    result.set_or_drop("unlit_level", colors["unlit_level"], %(-1))
   pedal_fields(ct, result)
 
 proc knob_turned(acts: JsonNode, input: string): tuple[gear, knob: string] =
@@ -1221,21 +1221,21 @@ proc merge*(controls_json: string, source: JsonNode,
       if k notin known and k != "output": p[k] = v   # (where a record sent, before FIRMWARE-CHANGES 42)
     if p.len > 0: c["pedal"] = p
   proc page_light(rec: JsonNode, on_it: JsonNode): JsonNode =
-    ## A page switch's light (nil: dark): its colour (Go to page: lit on its
+    ## A page switch's light (nil: dark): its color (Go to page: lit on its
     ## page, `on_it`, unlit elsewhere).
-    let colour = rec{"color"}.get_int(0)
-    if colour <= 0: return nil
+    let color = rec{"color"}.get_int(0)
+    if color <= 0: return nil
     let lit = rec{"lit_level"}.get_int(FULL_LEVEL)
     let uc = rec{"unlit_color"}.get_int(0)
     let ul = rec{"unlit_level"}.get_int(-1)
-    if on_it == nil or (ul == lit and uc in [0, colour]):     # always the one colour
-      return (if lit == FULL_LEVEL: %colour else: %*{"colour": colour, "level": lit})
-    result = %*{"when": on_it, "colour": colour}
+    if on_it == nil or (ul == lit and uc in [0, color]):     # always the one color
+      return (if lit == FULL_LEVEL: %color else: %*{"color": color, "level": lit})
+    result = %*{"when": on_it, "color": color}
     if lit != FULL_LEVEL: result["level"] = %lit
     if ul == 0: result["unlit"] = %"off"
-    elif ul >= 0 or (uc > 0 and uc != colour):
+    elif ul >= 0 or (uc > 0 and uc != color):
       var u = new_j_object()
-      if uc > 0 and uc != colour: u["colour"] = %uc
+      if uc > 0 and uc != color: u["color"] = %uc
       if ul >= 0: u["level"] = %ul
       result["unlit"] = u
   for i, rec0 in ctl{"switches"}.get_elems:
@@ -1244,7 +1244,7 @@ proc merge*(controls_json: string, source: JsonNode,
       let ads = advanced_for("switch", index)
       for k, a in ads:
         var c = a.copy
-        # Relabelled on the pedal: its record holds the label (of the first page's, a slot
+        # Relabeled on the pedal: its record holds the label (of the first page's, a slot
         # with pages: the others keep theirs).
         if rec0{"label"}.get_str != "" and c.plain_label and
            (ads.len == 1 or (k == 0 and c{"label"}.get_str != rec0["label"].get_str)):
@@ -1293,7 +1293,7 @@ proc merge*(controls_json: string, source: JsonNode,
         if rec{"group"}.get_int(0) > 0: c["exclusive"] = rec["group"]
         keep_pedal(rec, c, KNOWN)
       elif mode == "pad":
-        # a pad (PADS.md): pressing it, its light the host's colour for it
+        # a pad (PADS.md): pressing it, its light the host's color for it
         let pa = rec{"pad"}
         let n = (if pa{"bank"}.get_str("A") == "B": 8 else: 0) + pa{"index"}.get_int(1).clamp(1, 8) - 1
         let (g, p) = pad_for(doc, record_channel(rec), AKAI_FIRST_NOTE + n)

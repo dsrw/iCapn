@@ -14,28 +14,29 @@ import re
 
 LOOPER_STATES = ["empty", "recording", "playing", "overdubbing", "stopped"]
 
-# Colour words the model writes -> default palette numbers (models/config.nim default_palette):
-# 1..8 red, orange, yellow, green, teal, blue, purple, white. A palette colour is a hue at full
-# brightness; "dim" is the same colour at the rig's unlit brightness (10% by default).
+# (The model's fills, outside the repo, spell it "colour": read as written.)
+# Color words the model writes -> default palette numbers (models/config.nim default_palette):
+# 1..8 red, orange, yellow, green, teal, blue, purple, white. A palette color is a hue at full
+# brightness; "dim" is the same color at the rig's unlit brightness (10% by default).
 HUES = {"red": 1, "orange": 2, "amber": 2, "brown": 2, "yellow": 3, "dark_yellow": 3,
-        "green": 4, "cyan": 5, "blue": 6, "purple": 7, "pink": 7, "white": 8, "grey": 8}
+        "green": 4, "cyan": 5, "blue": 6, "purple": 7, "pink": 7, "white": 8, "gray": 8, "grey": 8}
 UNLIT = 10
 
 
 def col(name, dim=False):
-    """A colour as a light or colour expression takes it: a palette number (full), "off", or
-    {"colour", "level"} (dim)."""
-    name = str(name or "grey").lower().replace(" ", "_")
+    """A color as a light or color expression takes it: a palette number (full), "off", or
+    {"color", "level"} (dim)."""
+    name = str(name or "gray").lower().replace(" ", "_")
     if name in ("off", "dark", "black", "none"):
         return "off"
     n = HUES.get(name, 8)
-    return {"colour": n, "level": UNLIT} if dim else n
+    return {"color": n, "level": UNLIT} if dim else n
 
 
-def lit(colour, **kw):
-    """A light lit while something holds: the colour, unlit the same at the rig's brightness."""
-    c = col(colour)
-    return "off" if c == "off" else {**kw, "colour": c}
+def lit(color, **kw):
+    """A light lit while something holds: the color, unlit the same at the rig's brightness."""
+    c = col(color)
+    return "off" if c == "off" else {**kw, "color": c}
 
 
 def snake(s):
@@ -129,8 +130,8 @@ class Doc:
         return o
 
 
-def light_when(expr, colour):
-    return lit(colour, when=expr)
+def light_when(expr, color):
+    return lit(color, when=expr)
 
 
 def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
@@ -196,7 +197,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
         gid = sel_gear[p.get("selector")]
         on["press"] = [{"op": "next", "gear": gid}]
         steps = p.get("steps") or []
-        c["light"] = {"by": {"option": gid}, "colours": {s.get("value"): col(s.get("colour")) for s in steps},
+        c["light"] = {"by": {"option": gid}, "colors": {s.get("value"): col(s.get("colour")) for s in steps},
                       "labels": {s.get("value"): s.get("label", "") for s in steps}}
     elif t in ("state_machine", "looper"):
         gid = sel_gear[p.get("selector") or "looper"]
@@ -214,12 +215,12 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
         if t == "looper":
             looks = {"recording": p.get("record_colour") or "red", "playing": p.get("play_colour") or "green",
                      "overdubbing": p.get("overdub_colour") or "yellow", "stopped": p.get("stopped_colour") or "dark"}
-            c["light"] = {"by": {"option": gid}, "colours": {k: col(v) for k, v in looks.items()},
+            c["light"] = {"by": {"option": gid}, "colors": {k: col(v) for k, v in looks.items()},
                           "labels": {"empty": "EMPTY", "recording": "REC", "playing": "PLAY",
                                      "overdubbing": "DUB", "stopped": "STOP"}}
         else:
             lk = p.get("looks") or []
-            c["light"] = {"by": {"option": gid}, "colours": {x.get("value"): col(x.get("colour")) for x in lk},
+            c["light"] = {"by": {"option": gid}, "colors": {x.get("value"): col(x.get("colour")) for x in lk},
                           "labels": {x.get("value"): x.get("label", "") for x in lk}}
     elif t == "set_value":
         gid = sel_gear[p.get("selector")]
@@ -261,7 +262,7 @@ def expand(d, sel_gear, choose_gear, cid, kind, p, flags):
         aid = d.action(gid, [d.msg(gid, ch, n, 127)], [d.msg(gid, ch, n, 0)])
         on["press"] = [{"op": "if", "cond": down, "then": [{"op": "trigger", "gear": gid, "action": aid}],
                         "else": [{"op": "toggle", "gear": e}]}]
-        c["color"] = {"cond": [{"when": down, "then": col(p.get("override_colour"))},
+        c["color"] = {"cond": [{"when": down, "then": col(p.get("override_color"))},
                                {"when": {"on": e}, "then": col(p.get("colour"))}],
                       "else": col(p.get("colour"), True)}
         c["label"] = {"cond": [{"when": down, "then": p.get("override_label", "")}], "else": p.get("label", "")}

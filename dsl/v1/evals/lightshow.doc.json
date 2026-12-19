@@ -12,7 +12,7 @@
             {
               "op": "light",
               "switch": {"scale": [{"input": "number"}, 1, 10]},
-              "colour": {"palette": {"input": "number"}},
+              "color": {"palette": {"input": "number"}},
               "level": {"scale": [{"input": "value"}, 0, 100]}
             },
             {"op": "start", "timer": "fade"}
@@ -27,7 +27,7 @@
       "index": 1,
       "label": "DRV",
       "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
-      "light": {"when": {"on": "drive", "part": "on"}, "colour": 4}
+      "light": {"when": {"on": "drive", "part": "on"}, "color": 4}
     },
     {"kind": "switch", "index": 5},
     {"kind": "switch", "index": 10}

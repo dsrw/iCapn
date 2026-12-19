@@ -13,16 +13,16 @@ import ./models/[config, controls, palette, midi, board]
 export pad, tuner
 
 const
-  LED_LIT* = -1      ## a switch showing its colour lit
+  LED_LIT* = -1      ## a switch showing its color lit
   LED_UNLIT* = -2    ## ...or unlit
 
 type
   SwitchRuntime* = object
     is_on*: bool
-    led*: int        ## what it shows: LED_LIT, LED_UNLIT or 0 (dark); `shade_of` the colour
-    rgb*: int        ## a rules program's colour, 0xRRGGBB (-1: none, use `led`)
+    led*: int        ## what it shows: LED_LIT, LED_UNLIT or 0 (dark); `shade_of` the color
+    rgb*: int        ## a rules program's color, 0xRRGGBB (-1: none, use `led`)
     label*: string   ## ...and its label for the switch
-    pad*: PadColour  ## a pad switch's colour, as the host last sent it (0: dark, PADS.md)
+    pad*: PadColor  ## a pad switch's color, as the host last sent it (0: dark, PADS.md)
 
   ExpRuntime* = object
     latched_on*: bool  ## de-chunk hysteresis latch
@@ -75,7 +75,7 @@ proc init*(_: typedesc[Engine], config: Config, board: Board,
   result.brightness_override = -1
   result.pad_clock = PadClock.init
   result.tuner = Tuner.init
-  # Start "absent" (grey) until the first presence probe decides — a cold boot
+  # Start "absent" (gray) until the first presence probe decides — a cold boot
   # with no pack should not flash the charging bolt for the first ~8 s.
   result.battery_present = false
   result.sw = new_seq[SwitchRuntime](config.switches.len)
@@ -119,7 +119,7 @@ proc reconfigure*(self: var Engine, config: Config) =
     if i < old.switches.len and i < old_sw.len and same_switch(old.switches[i], s):
       self.sw[i] = old_sw[i]
       if not s.advanced:
-        # Its colours may have changed: the LED shows the state in the new ones.
+        # Its colors may have changed: the LED shows the state in the new ones.
         self.sw[i].led =
           if s.feedback_mode == FB_DISABLED: 0
           elif old.switches[i] == s: old_sw[i].led       # (a lit LED stays: MIDI may have lit it)
@@ -214,11 +214,11 @@ proc quiet_lit*(self: Engine, s: Switch): bool =
   else: true
 
 proc shade_of*(self: Engine, i: int): Shade =
-  ## The colour standard switch `i` shows now, from what it shows (`led`) and
-  ## its colours (and the rig's unlit brightness).
+  ## The color standard switch `i` shows now, from what it shows (`led`) and
+  ## its colors (and the rig's unlit brightness).
   if i < 0 or i >= self.sw.len or i >= self.config.switches.len: return Shade()
   let s = self.rec(i)
-  if s.send_mode == SEND_PAD and not s.advanced: return Shade()   # the host's colours (`pad_look`)
+  if s.send_mode == SEND_PAD and not s.advanced: return Shade()   # the host's colors (`pad_look`)
   if s.send_mode == SEND_DISABLED and not s.advanced: return Shade()   # unused: dark
   if s.send_mode in QUIET_MODES and not s.advanced:
     # A page switch: lit (Next and Previous always; Go to page on its page), else
@@ -370,7 +370,7 @@ proc bridge_state*(self: Engine, i: int): tuple[on: bool, value: int] =
 
 proc set_switch*(self: var Engine, i: int, on: bool) =
   ## Put standard switch i in a state as if it had been pressed into it: it
-  ## sends its own messages and shows its own colours. Nothing if it's
+  ## sends its own messages and shows its own colors. Nothing if it's
   ## already there, disabled, a pad or advanced.
   if i < 0 or i >= self.config.switches.len: return
   let s = self.rec(i)
@@ -486,8 +486,8 @@ proc expression_input*(self: var Engine, jack, raw: int) =
 # --- incoming MIDI feedback ---------------------------------------------------
 
 proc runs_rules*(self: Engine, i: int): bool =
-  ## Core1's view: switch i's colour and label are the rules program's (its
-  ## colour a pad's too, below -1: PADS.md), as core0's status says.
+  ## Core1's view: switch i's color and label are the rules program's (its
+  ## color a pad's too, below -1: PADS.md), as core0's status says.
   i in 0 ..< self.sw.len and (self.sw[i].rgb >= 0 or
     (self.sw[i].rgb < -1 and i < self.config.switches.len and self.config.switches[i].advanced))
 
@@ -497,24 +497,24 @@ proc is_pad*(self: Engine, i: int): bool =
     not self.rec(i).advanced and self.rec(i).send_mode == SEND_PAD
 
 proc pad_heard(self: var Engine, m: MidiMsg) =
-  ## A colour message (PADS.md): a note on, on any channel (the channel is how
-  ## it shows), colours every pad switch on that note; velocity 0 or a note
+  ## A color message (PADS.md): a note on, on any channel (the channel is how
+  ## it shows), colors every pad switch on that note; velocity 0 or a note
   ## off darkens it.
   for i in 0 ..< self.config.switches.len:
     if not self.is_pad(i) or pad_note(self.rec(i).pad) != int(m.data1): continue
-    self.sw[i].pad = if m.kind == MIDI_NOTE_ON: pad_colour(m.channel, int(m.data2)) else: 0
+    self.sw[i].pad = if m.kind == MIDI_NOTE_ON: pad_color(m.channel, int(m.data2)) else: 0
 
 proc on_realtime*(self: var Engine, b: uint8, now: uint32) =
   ## A MIDI real-time byte heard: the clock pads pulse and blink to.
   self.pad_clock.realtime(b, now)
 
 proc pad_look*(self: Engine, i: int, now: uint32): int =
-  ## Pad switch i's colour at `now` (RGB and brightness, `pack_look`; 0 dark).
+  ## Pad switch i's color at `now` (RGB and brightness, `pack_look`; 0 dark).
   if not self.is_pad(i): return 0
   pad_look(self.sw[i].pad, self.pad_clock.beat, now)
 
 proc on_midi_in*(self: var Engine, m: MidiMsg, port = PORT_USB, usb_gear = false) =
-  ## Apply incoming MIDI to control feedback: CCs, and a pad's colour (notes).
+  ## Apply incoming MIDI to control feedback: CCs, and a pad's color (notes).
   ## `usb_gear`: USB is a device's host (USB-HOST.md), so USB thru would send
   ## the device its own MIDI back (a loop, with one that echoes): no thru.
   if self.config.system.log_midi in {LM_IN, LM_BOTH}:
@@ -582,7 +582,7 @@ proc on_power*(self: Engine): bool =
 proc led_color*(self: Engine, i: int): Color =
   ## The actual RGB for switch `i`'s current LED: its shade (`led_of`
   ## gamma-corrects the hue, then dims it by the shade's brightness, floored so
-  ## it stays coloured), with the global brightness on top (SPEC §7).
+  ## it stays colored), with the global brightness on top (SPEC §7).
   self.config.palette.led_of(self.shade_of(i))
       .scale_brightness(self.brightness)
 

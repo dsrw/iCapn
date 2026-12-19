@@ -154,7 +154,7 @@ proc run_spec(path: string): seq[string] =
       let mine = rt.led(c)
       let theirs = reference.led(id)
       if mine.color.hex != theirs.color.to_upper_ascii and not (mine.color == 0 and theirs.color == ""):
-        result.add &"{label}: {id} colour {mine.color.hex} vs reference {theirs.color}"
+        result.add &"{label}: {id} color {mine.color.hex} vs reference {theirs.color}"
       if mine.label != theirs.label:
         result.add &"{label}: {id} label '{mine.label}' vs reference '{theirs.label}'"
       if mine.blink != theirs.blink:
@@ -167,7 +167,7 @@ proc run_spec(path: string): seq[string] =
       for id, want in step["check_led"].pairs:
         let l = rt.led(syms.controls.ix(id))
         if want.has_key("color") and l.color.hex != want["color"].get_str.to_upper_ascii:
-          result.add &"{label}: {id} colour {l.color.hex}, want {want[\"color\"].getStr}"
+          result.add &"{label}: {id} color {l.color.hex}, want {want[\"color\"].getStr}"
         if want.has_key("label") and l.label != want["label"].get_str:
           result.add &"{label}: {id} label '{l.label}', want '{want[\"label\"].getStr}'"
         if want.has_key("blink") and l.blink != want["blink"].get_bool:
@@ -285,7 +285,7 @@ suite "player":
   proc demo(): (seq[uint8], Symbols) =
     compile(parse_file(EVAL_DIR / ".." / "trees" / "demo-pedal.json"))
 
-  test "switch edges become MIDI and LED colours":
+  test "switch edges become MIDI and LED colors":
     var (bytes, _) = demo()
     let prog = Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len)
     var pl = Player.init(prog, switches = 10, pedals = 2)
@@ -497,13 +497,13 @@ suite "the status: pages, groups that show, knob names":
   test "no pages, no shown groups, no knobs: no status block":
     let doc = %*{"icapn": 1, "gear": {"drv": {"channel": 1, "toggles": [{"id": "on", "cc": 21}]}},
                  "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]},
-                               "light": {"while": "down", "colour": 4, "unlit": "off"}}]}
+                               "light": {"while": "down", "color": 4, "unlit": "off"}}]}
     let prog = load(split(doc, nil).program)
     check prog.verify == "" and prog.hdr(H_STATUS_OFF) == 0 and prog.page_count == 0
     var rt = Runtime.init(prog)
     check rt.page == -1 and rt.shown_groups.len == 0 and not rt.step_page(1) and not rt.set_page(0)
 
-  test "lights: a colour of the rig's palette at a brightness, unlit at the rig's":
+  test "lights: a color of the rig's palette at a brightness, unlit at the rig's":
     # Each light is advanced (two gear, or an option), so the program runs it.
     let doc = %*{"icapn": 1, "palette": ["112233", "FF0000", "00FF00"],
                  "display": {"unlit": 25},
@@ -513,27 +513,27 @@ suite "the status: pages, groups that show, knob names":
                                                                    {"id": "z", "value": 2}]}]}},
                  "controls": [
                    {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}, {"op": "toggle", "gear": "b", "part": "on"}]},
-                    "light": {"when": {"on": "a", "part": "on"}, "colour": 2}},
+                    "light": {"when": {"on": "a", "part": "on"}, "color": 2}},
                    {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}, {"op": "toggle", "gear": "b", "part": "on"}]},
-                    "light": {"when": {"on": "a", "part": "on"}, "colour": 2, "level": 60, "unlit": {"colour": 3, "level": 5}}},
+                    "light": {"when": {"on": "a", "part": "on"}, "color": 2, "level": 60, "unlit": {"color": 3, "level": 5}}},
                    {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}, {"op": "toggle", "gear": "b", "part": "on"}]},
-                    "light": {"when": {"on": "a", "part": "on"}, "colour": 1, "unlit": "off"}},
+                    "light": {"when": {"on": "a", "part": "on"}, "color": 1, "unlit": "off"}},
                    {"kind": "switch", "index": 4, "on": {"press": [{"op": "next", "gear": "m", "part": "option"}]},
-                    "light": {"by": {"option": "m", "part": "option"}, "colours": {"x": 3, "y": {"colour": 2, "level": 40}}}},
-                   {"kind": "switch", "index": 5, "light": {"colour": 3, "level": 20}},
+                    "light": {"by": {"option": "m", "part": "option"}, "colors": {"x": 3, "y": {"color": 2, "level": 40}}}},
+                   {"kind": "switch", "index": 5, "light": {"color": 3, "level": 20}},
                    {"kind": "switch", "index": 6, "light": 1}]}
     let sp = split(doc, nil)
     check sp.advanced.len == 6
     var rt = Runtime.init(load(sp.program))
     proc look(rt: var Runtime, i: int): string = rt.led(rt.control_at(CK_SWITCH, i)).color.look_text
-    check rt.look(1) == "FF0000/25"                     # unlit: the same colour at the rig's 25%
+    check rt.look(1) == "FF0000/25"                     # unlit: the same color at the rig's 25%
     check rt.look(2) == "00FF00/5" and rt.look(3) == "000000"
     check rt.look(4) == "00FF00" and rt.look(5) == "00FF00/20" and rt.look(6) == "112233"
     rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # a on
     check rt.look(1) == "FF0000" and rt.look(2) == "FF0000/60" and rt.look(3) == "112233"
     rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)     # y
     check rt.look(4) == "FF0000/40"
-    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)     # z: no colour, dark
+    rt.switch_event(rt.control_at(CK_SWITCH, 4), EV_PRESS)     # z: no color, dark
     check rt.look(4) == "000000"
     var plain = doc.copy
     plain.delete "display"
@@ -543,16 +543,16 @@ suite "the status: pages, groups that show, knob names":
     bad["controls"][0]["light"] = %*{"when": {"on": "a", "part": "on"}, "lit": 2, "unlit": 1}  # the old form
     expect LowerError: discard split(bad, nil)
 
-  test "lights: If, Else if, Otherwise (the first that holds, in its colour; else unlit)":
+  test "lights: If, Else if, Otherwise (the first that holds, in its color; else unlit)":
     let doc = %*{"icapn": 1, "palette": ["112233", "FF0000", "00FF00"],
                  "gear": {"a": {"channel": 1, "toggles": [{"id": "on", "cc": 20}]},
                           "b": {"channel": 1, "toggles": [{"id": "on", "cc": 21}]}},
                  "controls": [
                    {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}]},
-                    "light": {"when": {"on": "a", "part": "on"}, "colour": 2,
-                              "elif": [{"when": {"on": "b", "part": "on"}, "colour": 3, "level": 50}], "unlit": "off"}},
+                    "light": {"when": {"on": "a", "part": "on"}, "color": 2,
+                              "elif": [{"when": {"on": "b", "part": "on"}, "color": 3, "level": 50}], "unlit": "off"}},
                    {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "b", "part": "on"}]},
-                    "light": {"when": {"not": {"on": "b", "part": "on"}}, "colour": 1}}]}   # lit while it's off
+                    "light": {"when": {"not": {"on": "b", "part": "on"}}, "color": 1}}]}   # lit while it's off
     var rt = Runtime.init(load(split(doc, nil).program))
     proc look(rt: var Runtime, i: int): string = rt.led(rt.control_at(CK_SWITCH, i)).color.look_text
     check rt.look(1) == "000000"                          # neither: Otherwise (dark)
@@ -562,16 +562,16 @@ suite "the status: pages, groups that show, knob names":
     rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # a on too: the If's
     check rt.look(1) == "FF0000"
     var bad = doc.copy
-    bad["controls"][0]["light"]["elif"] = %*[{"colour": 3}]
+    bad["controls"][0]["light"]["elif"] = %*[{"color": 3}]
     expect LowerError: discard split(bad, nil)
 
   test "a standard switch's light goes to its record and comes back":
     let base = %*{"switches": [{"send_mode": "toggle", "cc": 1}]}
-    for (off, on) in [(%*{"colour": 2, "dim": true}, %*{"colour": 2}),
-                      (%*{}, %*{"colour": 2, "level": 70}),
-                      (%*{"colour": 2, "level": 30}, %*{"colour": 2}),
-                      (%*{"colour": 5, "dim": true}, %*{"colour": 2}),
-                      (%*{"colour": 5}, %*{"colour": 2}),
+    for (off, on) in [(%*{"color": 2, "dim": true}, %*{"color": 2}),
+                      (%*{}, %*{"color": 2, "level": 70}),
+                      (%*{"color": 2, "level": 30}, %*{"color": 2}),
+                      (%*{"color": 5, "dim": true}, %*{"color": 2}),
+                      (%*{"color": 5}, %*{"color": 2}),
                       (%*{}, %*{})]:
       var s0 = %*{"id": "off", "name": "Off"}
       var s1 = %*{"id": "on", "name": "On"}
@@ -591,25 +591,25 @@ suite "the status: pages, groups that show, knob names":
   test "the old toggle switch (a press turning gear on and off, a light following it) is still standard":
     let doc = %*{"icapn": 1, "gear": {"g": {"name": "G", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}},
                  "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "g", "part": "on"}]},
-                               "light": {"when": {"on": "g", "part": "on"}, "colour": 2, "unlit": {"colour": 5}}}]}
+                               "light": {"when": {"on": "g", "part": "on"}, "color": 2, "unlit": {"color": 5}}}]}
     let sp = split(doc, nil)
     check sp.advanced.len == 0
     let back = merge(sp.controls, source_json(sp.source)).doc
     check back["controls"][0]["states"] == %*[
-      {"id": "off", "name": "Off", "colour": 5, "dim": true, "do": [{"op": "turn", "gear": "g", "part": "on", "on": false}]},
-      {"id": "on", "name": "On", "colour": 2, "do": [{"op": "turn", "gear": "g", "part": "on", "on": true}]}]
+      {"id": "off", "name": "Off", "color": 5, "dim": true, "do": [{"op": "turn", "gear": "g", "part": "on", "on": false}]},
+      {"id": "on", "name": "On", "color": 2, "do": [{"op": "turn", "gear": "g", "part": "on", "on": true}]}]
 
   test "two states are standard only while nothing else names them, and with no steps of their own":
     proc doc_of(extra: JsonNode): JsonNode =
       result = %*{"icapn": 1, "gear": {"g": {"name": "G", "channel": 1, "toggles": [{"id": "on", "cc": 20}]}},
         "controls": [{"kind": "switch", "index": 1, "states": [
           {"id": "off", "name": "Off", "do": [{"op": "turn", "gear": "g", "part": "on", "on": false}]},
-          {"id": "on", "name": "On", "colour": 3, "do": [{"op": "turn", "gear": "g", "part": "on", "on": true}]}],
+          {"id": "on", "name": "On", "color": 3, "do": [{"op": "turn", "gear": "g", "part": "on", "on": true}]}],
           "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}}]}
       if extra != nil: result["controls"].add extra
     check split(doc_of(nil), nil).advanced.len == 0
     let reads = %*{"kind": "switch", "index": 2, "on": {"press": [{"op": "if", "cond": {"eq": [{"option": "pedal", "part": "sw1"}, "on"]},
-                                                                    "then": [{"op": "light", "switch": 3, "colour": 1}]}]}}
+                                                                    "then": [{"op": "light", "switch": 3, "color": 1}]}]}}
     check split(doc_of(reads), nil).advanced == @["switch 1", "switch 2"]
     var more = doc_of(nil)
     more["controls"][0]["states"][1]["do"].add %*{"op": "turn", "gear": "g", "part": "on", "on": true}
@@ -782,7 +782,7 @@ suite "documents":
        "controls": [
          {"kind": "switch", "index": 1, "label": "DRV",
           "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
-          "light": {"when": {"on": "drive", "part": "on"}, "colour": 3}},
+          "light": {"when": {"on": "drive", "part": "on"}, "color": 3}},
          {"kind": "switch", "index": 3,
           "on": {"press": [{"op": "toggle", "gear": "boost", "part": "on"}, {"op": "turn", "gear": "drive", "part": "on", "on": {"on": "boost", "part": "on"}}]}},
          {"kind": "expression", "index": 1,
@@ -816,7 +816,7 @@ suite "documents":
                                       "odd": {"channel": 1, "toggles": [{"id": "on", "cc": 31, "on": 100}]}}, "controls": [
       {"kind": "switch", "index": 1, "on": {"press": [{"op": "turn", "gear": "fx", "part": "on", "on": true}],
                                             "release": [{"op": "turn", "gear": "fx", "part": "on", "on": false}]},
-       "light": {"while": "down", "colour": 1, "level": 80, "unlit": {"colour": 6, "level": 30}}},
+       "light": {"while": "down", "color": 1, "level": 80, "unlit": {"color": 6, "level": 30}}},
       {"kind": "switch", "index": 2},
       {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "odd", "part": "on"}]}}]}
     let ctl = parse_json(split(doc, base_controls()).controls)
@@ -968,7 +968,7 @@ suite "documents":
 
   test "a document with no gear keeps its rig steps (start, on_midi, timers): a program":
     let doc = %*{"icapn": 1, "gear": {}, "controls": [],
-                 "start": [{"op": "light", "switch": 1, "colour": 3}]}
+                 "start": [{"op": "light", "switch": 1, "color": 3}]}
     let sp = split(doc, base_controls())
     check sp.program.len > 0 and sp.source != ""
 
@@ -1029,7 +1029,7 @@ suite "documents":
     check ccs == @[20, 25]
     check "\"boost\"" in $back["controls"][1]
 
-  test "a slot with pages, relabelled on the pedal: only its first page's label changes":
+  test "a slot with pages, relabeled on the pedal: only its first page's label changes":
     let doc = %*{"icapn": 1, "pages": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}],
                  "gear": {"x": {"channel": 1, "toggles": [{"id": "on", "cc": 20}, {"id": "t2", "cc": 21}]}},
                  "controls": [{"kind": "switch", "index": 1, "page": "a", "label": "DRV", "on": {"press": [{"op": "toggle", "gear": "x", "part": "on"}]}},
@@ -1040,7 +1040,7 @@ suite "documents":
       if c{"kind"}.get_str == "switch" and c{"index"}.get_int == 1: labels.add c{"label"}.get_str
     check labels == @["DRV", "DLY"]                    # read back: each page's own
     var ctl = parse_json(sp.controls)
-    ctl["switches"][0]["label"] = %"OD"                # relabelled on the pedal
+    ctl["switches"][0]["label"] = %"OD"                # relabeled on the pedal
     labels = @[]
     for c in merge($ctl, source_json(sp.source)).doc["controls"]:
       if c{"kind"}.get_str == "switch" and c{"index"}.get_int == 1: labels.add c{"label"}.get_str
@@ -1057,7 +1057,7 @@ suite "documents":
   test "merge reads a pedal back as one document, finding gear by its numbers":
     let sp = split(rig(), base_controls())
     var ctl = parse_json(sp.controls)
-    ctl["switches"][2]["label"] = %"SCN"                    # relabelled on the pedal
+    ctl["switches"][2]["label"] = %"SCN"                    # relabeled on the pedal
     let (back, dropped) = merge($ctl, source_json(sp.source), %*{"name": "Rig"})
     check dropped.len == 0
     check back["gear"].len == 3                             # drive, boost, wah (the push isn't in it: it sends nothing)
@@ -1141,8 +1141,8 @@ suite "documents":
     let (back, _) = merge(sp.controls, source_json(sp.source))
     check back["controls"][0]["on"] == %*{"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}
     check back["controls"][0]["states"] == %*[
-      {"id": "off", "name": "Off", "colour": 3, "dim": true, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": false}]},
-      {"id": "on", "name": "On", "colour": 3, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": true}]}]
+      {"id": "off", "name": "Off", "color": 3, "dim": true, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": false}]},
+      {"id": "on", "name": "On", "color": 3, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": true}]}]
     check back["controls"][0]{"pedal"} == nil      # MIDI feedback is the drive's `follows`
     var ctl = parse_json(sp.controls)
     ctl["switches"][0]["cc"] = %22                          # changed on the pedal
@@ -1254,7 +1254,7 @@ suite "documents":
                  "do_on": [{"op": "send", "midi": [{"pc": 5}]}], "do_off": [{"op": "send", "midi": [{"pc": 6}]}]}]}},
       "controls": [{"kind": "switch", "index": 1, "label": "Amp",
                     "on": {"press": [{"op": "toggle", "gear": "amp", "part": "on"}]},
-                    "light": {"when": {"on": "amp", "part": "on"}, "colour": 3}}]}
+                    "light": {"when": {"on": "amp", "part": "on"}, "color": 3}}]}
     check split(one, base_controls()).advanced.len == 0
     for (k, msgs) in [("do_on", %*[{"pc": 5}, {"cc": 7, "value": 90}]),
                       ("do_off", %*[{"pc": 6}, {"pc": 7}]),
@@ -1386,9 +1386,9 @@ suite "documents":
                                                              {"id": "delay", "name": "Delay", "cc": 21}]}},
       "controls": [
         {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "fx", "part": "chorus"}]},
-         "light": {"when": {"on": "fx", "part": "chorus"}, "colour": 3}},
+         "light": {"when": {"on": "fx", "part": "chorus"}, "color": 3}},
         {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "fx", "part": "delay"}]},
-         "light": {"when": {"on": "fx", "part": "delay"}, "colour": 4}}]}
+         "light": {"when": {"on": "fx", "part": "delay"}, "color": 4}}]}
     let sp = split(doc, base_controls())
     check sp.advanced.len == 0
     let ctl = parse_json(sp.controls)
@@ -1403,7 +1403,7 @@ suite "documents":
     let doc = %*{"icapn": 1, "name": "Rig",
       "gear": {"pedal": {"toggles": [{"id": "armed"}]}},
       "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "pedal", "part": "armed"}]},
-                    "light": {"when": {"on": "pedal", "part": "armed"}, "colour": 3}}]}
+                    "light": {"when": {"on": "pedal", "part": "armed"}, "color": 3}}]}
     check split(doc, base_controls()).advanced == @["switch 1"]
 
   test "the encoder's and a pedal's ranges: the knob's own unless they say; they go and come back":
@@ -1590,7 +1590,7 @@ suite "editing knobs from the footswitches":
        "controls": [
          {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}},
          {"kind": "switch", "index": 3, "on": {"press": [{"op": "toggle", "gear": "dly", "part": "on"}]},
-          "light": {"when": {"on": "dly", "part": "on"}, "colour": 1},
+          "light": {"when": {"on": "dly", "part": "on"}, "color": 1},
           "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"},
                          {"gear": "dly", "part": "fb"}]},
          {"kind": "switch", "index": 7, "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}}]}
@@ -1674,26 +1674,26 @@ suite "editing knobs from the footswitches":
     d["controls"][1]["edit_arrows"] = %*[1]
     expect LowerError: discard split(d, nil)
 
-  test "a knob's switch: its name less the words they all share, or its own; its colour, or its own":
+  test "a knob's switch: its name less the words they all share, or its own; its color, or its own":
     var d = knobs_doc()
     d["gear"]["dly"]["knobs"][0]["name"] = %"Muff - Tone"
     d["gear"]["dly"]["knobs"][1]["name"] = %"Muff - Level"
     d["gear"]["dly"]["knobs"][2]["name"] = %"Muff - Gain"
     d["controls"][1]["edit_knobs"][2]["label"] = %"DIRT"
-    d["controls"][1]["edit_knobs"][1]["colour"] = %1            # a colour of its own (palette 1)
+    d["controls"][1]["edit_knobs"][1]["color"] = %1            # a color of its own (palette 1)
     var pl = Player.init(load(split(d, nil).program), switches = 10, pedals = 2, rows = STD10)
     pl.switch_edge(2, true, 0)
     pl.tick(int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10)
     check pl.knob_editing
     check [pl.rt.edit_info(0).short, pl.rt.edit_info(1).short, pl.rt.edit_info(2).short] == ["Tone", "Level", "DIRT"]
     check pl.rt.edit_info(0).name == "Muff - Tone" and pl.rt.edit_info(2).name == "Muff - Gain"  # the panel's: whole
-    check pl.knob_colour(1) == 0xFF2B2B and pl.knob_colour(0) == knob_rgb(0) and pl.knob_colour(2) == knob_rgb(2)
+    check pl.knob_color(1) == 0xFF2B2B and pl.knob_color(0) == knob_rgb(0) and pl.knob_color(2) == knob_rgb(2)
     check pl.edit_rgb(pl.layout.knobs[1], 0) == 0xFF2B2B
     check knob_shorts(@["Level - TS", "Level - Muff"]) == @["TS", "Muff"]
     check knob_shorts(@["Mix", "Time"]) == @["Mix", "Time"] and knob_shorts(@["Muff Tone"]) == @["Muff Tone"]
     check knob_shorts(@["Delay Mix", "Delay"]) == @["Delay Mix", "Delay"]   # each keeps a word
 
-  test "each knob's switch has its knob's colour: the selected one full, the others dim":
+  test "each knob's switch has its knob's color: the selected one full, the others dim":
     for k in 0 ..< KNOB_RGBS.len: check knob_rgb(k) == KNOB_RGBS[k]     # in order from the first knob
     check knob_rgb(KNOB_RGBS.len) == KNOB_RGBS[0] and knob_rgb(KNOB_RGBS.len + 2) == KNOB_RGBS[2] # then cycled
     for i in 0 ..< KNOB_RGBS.len:
@@ -1710,8 +1710,8 @@ suite "editing knobs from the footswitches":
     pl.switch_edge(6, false, t + 150)
     check pl.edit_led(6, t + 200) == led_of(rgb_color(knob_rgb(1)), 100)
     check pl.edit_led(5, t + 200) == led_of(rgb_color(knob_rgb(0)), KNOB_DIM_LEVEL)
-    check [pl.edit_rgb(5, t), pl.edit_rgb(6, t), pl.edit_rgb(7, t)] == first   # picking keeps the colours
-    var (again, t2) = editing_player()                                 # the same rig: the same colours
+    check [pl.edit_rgb(5, t), pl.edit_rgb(6, t), pl.edit_rgb(7, t)] == first   # picking keeps the colors
+    var (again, t2) = editing_player()                                 # the same rig: the same colors
     check [again.edit_rgb(5, t2), again.edit_rgb(6, t2), again.edit_rgb(7, t2)] == first
 
   test "the arrows stay steady over the blink; only the held switch blinks":
@@ -1724,7 +1724,7 @@ suite "editing knobs from the footswitches":
       held_seen.add pl.edit_rgb(2, now)
     check 0 in held_seen and held_seen.any_it(it != 0)   # the held switch does blink
 
-  test "a hold toward knob editing shows, in the switch's colour lit; other holds don't":
+  test "a hold toward knob editing shows, in the switch's color lit; other holds don't":
     let sp = split(knobs_doc(), nil)
     var pl = Player.init(load(sp.program), switches = 10, pedals = 2, rows = STD10)
     let hold = int64(pl.hold_ms)
@@ -1841,14 +1841,14 @@ suite "editing knobs from the footswitches":
     pl.edit_pedal(0, 64, t + 310 + EDIT_TIMEOUT_MS + 20) # not editing: nothing
     check pl.ccs.len == 0
 
-  test "the LEDs: arrows blue, the knobs in their colours, the held switch blinking, the rest dark":
+  test "the LEDs: arrows blue, the knobs in their colors, the held switch blinking, the rest dark":
     var (pl, t) = editing_player()
     let on = t - (t mod (2 * EDIT_BLINK_MS))
     check pl.edit_rgb(9, on) == ARROW_RGB and pl.edit_rgb(8, on) == ARROW_RGB
     let own = pl.edit_rgb(2, on)
     check own != 0 and pl.edit_rgb(2, on + EDIT_BLINK_MS) == 0
     check max([(own shr 16) and 0xFF, (own shr 8) and 0xFF, own and 0xFF]) == 255   # its hue, full
-    check own == pl.held_rgb and own == 0xFF2B2B             # its colour lit (colour 1), though the delay's off
+    check own == pl.held_rgb and own == 0xFF2B2B             # its color lit (color 1), though the delay's off
     check pl.edit_rgb(5, on) == knob_rgb(0) and pl.edit_rgb(6, on) == knob_rgb(1)  # (the test before)
     check pl.edit_rgb(0, on) == 0 and pl.edit_rgb(4, on) == 0
 
@@ -1952,7 +1952,7 @@ suite "events, lights and timers":
                           "toggles": [{"id": "flag"}]}
     d["groups"] = %*{"b": {"sets": {"pedal": {"song": "b", "flag": true}, "drive": {"on": true}}}}
     d["controls"][0]["on"] = %*{"press": [{"op": "apply", "group": "b"}], "release": [{"op": "clear", "group": "b"}]}
-    d["controls"][0]["light"] = %*{"when": {"group": "b"}, "colour": 1}
+    d["controls"][0]["light"] = %*{"when": {"group": "b"}, "color": 1}
     var (rt, syms, bytes) = runtime_of(d)
     let sw = rt.control_at(CK_SWITCH, 1)
     rt.switch_event(sw, EV_PRESS)
@@ -1965,9 +1965,9 @@ suite "events, lights and timers":
 
   test "lights a step set: one switch or all cleared; a standard switch's through the player":
     var d = base()
-    d["start"] = %*[{"op": "light", "switch": 1, "colour": 6, "level": 40},
-                    {"op": "light", "switch": 7, "colour": "off"},
-                    {"op": "light", "switch": 40, "colour": 1}]
+    d["start"] = %*[{"op": "light", "switch": 1, "color": 6, "level": 40},
+                    {"op": "light", "switch": 7, "color": "off"},
+                    {"op": "light", "switch": 40, "color": 1}]
     d["controls"][0]["on"] = %*{"press": [{"op": "clear_lights", "switch": 1}], "release": [{"op": "clear_lights"}]}
     var (bytes, _) = compile(lower(d))
     var pl = Player.init(load(bytes), 10, 2)
@@ -2025,7 +2025,7 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
        "controls": [{"kind": "switch", "index": 1, "on": {"press": [{"op": "next", "gear": "pedal", "part": "page"}]}},
                     {"kind": "switch", "index": 2, "on": {"press": [{"op": "prev", "gear": "pedal", "part": "page"}]}},
                     {"kind": "switch", "index": 3, "on": {"press": [{"op": "pick", "gear": "pedal", "part": "page", "option": "c"}]},
-                     "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "c"]}, "colour": 2}}]}
+                     "light": {"when": {"eq": [{"option": "pedal", "part": "page"}, "c"]}, "color": 2}}]}
 
   proc page_of(rt: Runtime, syms: Symbols): string =
     let s = syms.states.find("pedal.page")
@@ -2052,7 +2052,7 @@ suite "the Pedal: the pedal's own values, and the rig's memories, as gear":
     d["controls"][0]["on"] = %*{"press": [{"op": "pick", "gear": "pedal", "part": "was", "option": {"option": "pedal", "part": "page"}},
                                           {"op": "apply", "group": "to_b"}],
                                 "release": [{"op": "pick", "gear": "pedal", "part": "page", "option": {"option": "pedal", "part": "was"}}]}
-    d["controls"][0]["light"] = %*{"when": {"group": "to_b"}, "colour": 1}
+    d["controls"][0]["light"] = %*{"when": {"group": "to_b"}, "color": 1}
     var (rt, syms) = runtime_of(d)
     let sw = rt.control_at(CK_SWITCH, 1)
     rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_PRESS)       # on c
@@ -2344,7 +2344,7 @@ suite "When chosen steps, and a toggle's own steps":
            {"id": "clean", "value": 0, "do": [{"op": "turn", "gear": "fx", "part": "phaser", "on": false}]},
            {"id": "lead", "value": 1, "do": [{"op": "turn", "gear": "fx", "part": "phaser", "on": true},
                                              {"op": "knob", "gear": "fx", "part": "mix", "value": 80}]}]}]},
-         "pedal": {"lists": [{"id": "colr", "name": "Colour", "options": [
+         "pedal": {"lists": [{"id": "colr", "name": "Color", "options": [
            {"id": "clear"}, {"id": "blue", "do": [{"op": "turn", "gear": "fx", "part": "octave", "on": true}]}]}],
                    "toggles": [{"id": "armed", "do_on": [{"op": "turn", "gear": "fx", "part": "octave", "on": false}]}]}},
        "groups": {"solo": {"sets": {"amp": {"option": "lead"}, "pedal": {"colr": "blue"}}}},
@@ -2432,7 +2432,7 @@ suite "switch states":
         "controls": [{"kind": "switch", "index": 1, "states": states,
                       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}]}}]}
       if start != "": result["controls"][0]["start"] = %start
-    let three = %*[{"id": "x", "colour": 2}, {"id": "y", "colour": 3},
+    let three = %*[{"id": "x", "color": 2}, {"id": "y", "color": 3},
                    {"id": "z", "do": [{"op": "turn", "gear": "fx", "part": "a", "on": true}]}]
     var (rt, syms) = runtime_of(doc_of(three))
     check rt.state(syms, "pedal.sw1") == "z" and rt.sent.len == 0       # the one dark state; nothing run
@@ -2450,12 +2450,12 @@ suite "switch states":
       "groups": {"orange": {"sets": {"fx": {"rotary": true}}}, "blue": {"sets": {"fx": {"shimmer": true}}}},
       "controls": [
         {"kind": "switch", "index": 5, "label": "COLR",
-         "states": [{"id": "clear", "name": "Clear"}, {"id": "orange", "name": "Orange", "colour": 2, "group": "orange"},
-                    {"id": "blue", "name": "Blue", "colour": 3, "group": "blue"}],
+         "states": [{"id": "clear", "name": "Clear"}, {"id": "orange", "name": "Orange", "color": 2, "group": "orange"},
+                    {"id": "blue", "name": "Blue", "color": 3, "group": "blue"}],
          "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw5"}]}},
         {"kind": "switch", "index": 10,
          "states": [{"id": "off", "name": "Off", "do": [{"op": "clear", "group": {"option": "pedal", "part": "sw5"}}]},
-                    {"id": "on", "name": "On", "colour": 1,
+                    {"id": "on", "name": "On", "color": 1,
                      "do": [{"op": "apply", "group": {"option": "pedal", "part": "sw5"}}]}],
          "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw10"}]}}]}
     var (rt, syms) = runtime_of(d)
@@ -2474,8 +2474,8 @@ suite "switch states":
       "groups": {"loud": {"sets": {"drive": {"on": true}}}},
       "controls": [
         {"kind": "switch", "index": 3,
-         "states": [{"id": "off", "name": "Off", "colour": 5, "dim": true, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": false}]},
-                    {"id": "on", "name": "On", "colour": 5, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": true}]}],
+         "states": [{"id": "off", "name": "Off", "color": 5, "dim": true, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": false}]},
+                    {"id": "on", "name": "On", "color": 5, "do": [{"op": "turn", "gear": "drive", "part": "on", "on": true}]}],
          "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw3"}]}},
         {"kind": "switch", "index": 4, "on": {"press": [{"op": "apply", "group": "loud"}]}}]}
     var (rt, syms) = runtime_of(d)
@@ -2530,7 +2530,7 @@ suite "pads (PADS.md)":
        "on": {"press": [{"op": "press", "gear": "pads", "part": "b3"}]},
        "light": {"pad": "pads", "part": "b3"}}]}
 
-  test "a switch pressing a pad, its light the pad's colour, is the pedal's pad record":
+  test "a switch pressing a pad, its light the pad's color, is the pedal's pad record":
     let doc = pads_doc()
     let sp = split(doc, nil)
     check sp.advanced.len == 0
@@ -2565,7 +2565,7 @@ suite "pads (PADS.md)":
     doc["gear"]["pads"]["pads"][0]["note"] = %60                    # no record has note 60
     check advanced_switches(doc) == @[1]
     doc = pads_doc()
-    doc["controls"][1]["light"] = %*{"pad": "pads", "part": "a1"}   # switch 2 shows A1's colour
+    doc["controls"][1]["light"] = %*{"pad": "pads", "part": "a1"}   # switch 2 shows A1's color
     check advanced_switches(doc) == @[1, 2]
     doc = pads_doc()
     doc["controls"][0].delete "light"                               # no light: not the pedal's pad
@@ -2599,11 +2599,11 @@ suite "pads (PADS.md)":
                   "then": [{"op": "send", "channel": 1, "midi": [{"cc": 30, "value": 0}]}],
                   "else": [{"op": "send", "channel": 1, "midi": [{"cc": 30, "value": 64}]}]}]}]}},
       {"kind": "switch", "index": 3, "light": {"by": {"option": "pedal", "part": "mode"},
-                                               "colours": {"a": 1, "b": {"pad": "pads", "part": "b2"}}},
+                                               "colors": {"a": 1, "b": {"pad": "pads", "part": "b2"}}},
        "on": {"press": [{"op": "next", "gear": "pedal", "part": "mode"}]}}]
     result["gear"]["pedal"] = %*{"lists": [{"id": "mode", "options": [{"id": "a"}, {"id": "b"}]}]}
 
-  test "a pad the program reads is a memory: the computer's colour, its steps when it changes":
+  test "a pad the program reads is a memory: the computer's color, its steps when it changes":
     var (rt, syms) = pads_runtime(used_doc())
     check "pads.a1" in syms.states and "pads.b2" in syms.states and "pads.a2" notin syms.states
     let a1 = syms.states.find("pads.a1")
@@ -2621,10 +2621,10 @@ suite "pads (PADS.md)":
     rt.inbound(IE_NOTE, 7, 36, 5)
     discard rt.took
     rt.inbound(IE_NOTE, 1, 37, 9)                             # A2's note: nothing reads A2
-    rt.inbound(IE_CC, 7, 36, 0)                               # a CC on A1's number: not a colour
+    rt.inbound(IE_CC, 7, 36, 0)                               # a CC on A1's number: not a color
     check rt.value(a1) == 6 * 128 + 5 and rt.took.len == 0
 
-  test "pressing a pad from a program: Note On, Note Off when let go; its colour in a condition and a light":
+  test "pressing a pad from a program: Note On, Note Off when let go; its color in a condition and a light":
     var (rt, syms) = pads_runtime(used_doc())
     let sw1 = rt.control_at(CK_SWITCH, 1)
     rt.switch_event(sw1, EV_PRESS)
@@ -2642,7 +2642,7 @@ suite "pads (PADS.md)":
     rt.inbound(IE_NOTE, 9, 36, 45)                            # blue, pulsing
     discard rt.took
     check rt.press(2) == @["cc ch1 cc30 64"]
-    let sw3 = rt.control_at(CK_SWITCH, 3)                     # lit by the Pedal's mode: on b, B2's colour
+    let sw3 = rt.control_at(CK_SWITCH, 3)                     # lit by the Pedal's mode: on b, B2's color
     check rt.led(sw3).color >= 0
     discard rt.press(3)
     check rt.led(sw3).color == pad_code(0)
@@ -2655,8 +2655,8 @@ suite "pads (PADS.md)":
     doc["controls"][0]["light"] = %*{"pad": "pads", "part": "z9"}
     check "has no pad 'z9'" in refusal(doc)
     doc = used_doc()
-    doc["controls"][0]["light"] = %*{"pad": "pads", "part": "a1", "colour": 3}
+    doc["controls"][0]["light"] = %*{"pad": "pads", "part": "a1", "color": 3}
     check "a pad's light is" in refusal(doc)
     doc = used_doc()
-    doc["gear"]["pads"]["pads"][0]["colour"] = %3
-    check "a pad has no colour" in refusal(doc)
+    doc["gear"]["pads"]["pads"][0]["color"] = %3
+    check "a pad has no color" in refusal(doc)

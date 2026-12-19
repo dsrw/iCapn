@@ -179,13 +179,13 @@ async function scenario(engine) {
   check('...its light', pedal.getLeds()[3] !== ledsBefore && ledCalls.at(-1)[3] === pedal.getLeds()[3],
         `${ledsBefore} -> ${pedal.getLeds()[3]}`);
   check('...and the MIDI it sent (takeMidi)', sent.length >= 3 && sent.some((b, k) => k % 3 === 1 && b === 72), JSON.stringify(sent));
-  // In a dark room (brightness 0) the LEDs are off, but the stream has the rig's colours.
+  // In a dark room (brightness 0) the LEDs are off, but the stream has the rig's colors.
   await pedal.link.writeSettings({ brightness: 0 });
   events.length = 0;
   pedal.switchDown(3); await wait(80); pedal.switchUp(3);
   await until(() => events.some((e) => e.type === 'led' && e.index === 3), 2000);
   const dark = events.filter((e) => e.type === 'led' && e.index === 3).map((e) => e.color);
-  check('brightness 0: the stream still has the colours', dark.length > 0 && dark.every((c) => c !== '#000000'), JSON.stringify(dark));
+  check('brightness 0: the stream still has the colors', dark.length > 0 && dark.every((c) => c !== '#000000'), JSON.stringify(dark));
   await pedal.link.writeSettings({ brightness: 100 });
   check('the switch on the pedal itself too', (core.switchDown(1), await wait(80), core.switchUp(1), await until(() => events.some((e) => e.type === 'switch' && e.index === 1 && !e.driven))));
 

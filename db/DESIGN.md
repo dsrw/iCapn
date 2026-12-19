@@ -15,8 +15,8 @@ decline, the same format lives in a public repo of ours.
    by pull request.
 3. **Apache-2.0**, as OpenMIDI is. It shuts out only GPLv2-only projects (the FSF
    counts Apache-2.0's patent clause as an extra restriction), and asks anyone who
-   ships the data to include the licence and NOTICE. Facts aren't copyrightable in
-   most places anyway; the licence covers the structure and the prose.
+   ships the data to include the license and NOTICE. Facts aren't copyrightable in
+   most places anyway; the license covers the structure and the prose.
 4. **Protocols are files of their own**, which devices reference with parameters
    (Fractal's third-party SysEx: one file, the Axe-Fx III / FM3 / FM9 each with their
    model byte; Roland's RQ1/DT1: one framing, a different address map per device). A
@@ -35,7 +35,7 @@ description}]`).
 ### Identity
 - `covers`: the models the file describes, when several share it.
 - `firmware`: the range the record is for (`">=3.80"`).
-- `kind`: modeller, pedal, amp, synth, drum, looper, plugin, app, controller, other.
+- `kind`: modeler, pedal, amp, synth, drum, looper, plugin, app, controller, other.
 - `ports`: DIN, TRS (type A / type B), USB device, USB host, BLE.
 - `channel`: the default, and whether it listens on every channel (`omni`).
 

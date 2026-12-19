@@ -1,6 +1,6 @@
 # MIDI foot controller market: software survey and comparison (as of 2026-12-18)
 
-**How this was gathered.** I ran four parallel web sweeps: boutique controllers, modeller foot control, budget and DIY units, and what users value. I also read primary pages directly for Morningstar and RJM.
+**How this was gathered.** I ran four parallel web sweeps: boutique controllers, modeler foot control, budget and DIY units, and what users value. I also read primary pages directly for Morningstar and RJM.
 
 **What couldn't be checked:**
 - Reddit refused our crawler, and The Gear Page was paywalled. User sentiment therefore comes from the Fractal, Kemper, Morningstar, Neural DSP, Loopy Pro, Singular Sound, Line 6 and Elektronauts forums, The Gear Forum, and reviews.
@@ -18,9 +18,9 @@
 
 | Product (status) | Price | Hardware | Editor | Software highlights | Notable gaps |
 |---|---|---|---|---|---|
-| **Morningstar MC6 Pro / MC8 Pro (May 2025) / MC4 Pro (2025–26) / MC6 mkII** | $229–449 | 4/6/8 switches with per-switch screens (MC4 Pro has one large LCD). Pro models have Omniports (exp, aux switch or MIDI), relays, USB device and USB host ports. BLE on MC8 Pro and MC4 Pro. | Web (Chrome/PWA), desktop, iOS app | Largest message catalogue: PC/CC/Note/SysEx/MMC/song position/song select; clock and tap; PC/CC scroll counters; 4 clock-synced CC waveform engines; sequencer generator; engage preset; set toggle; bank jump; delay; preset rename; keystroke (HID); looper mode; channel remap. Conditional (Pro only): compares a scroll counter, toggle, exp, bank or last PC, then runs or skips message slots. Actions: press, release, long press, long-press release, double tap, release all, on first engage, long-press scroll. Fractal and Kemper tuner and Fractal name integration. MIDI Dictionary device CC library (via OpenMIDI). Thru matrix and message converter. Documented incoming CC/PC remote map, plus a SysEx API. Up to 8 profiles × 128 banks. | No setlists. LEDs don't follow gear state beyond the remote CC map. The editor is widely called complex. The tempo blink is a small dot on the screen. |
-| **RJM Mastermind GT/10/16/22, PBC/6X, PBC/10** (active; a "GT+" refresh is rumoured, unconfirmed) | $1–2k | 10/16/22 switches with per-switch LCDs (GT), 4 exp inputs, phantom power | Mac/PC editor plus on-device editing; USB-stick backup | Songs and setlists (PBC/6X: 768 presets, 1,000 songs, 64 setlists). Up to 16 devices from a built-in device list. IA switches, 16 pages. Deepest two-way integration: Axe-Fx block state updates the IA LEDs, and it fetches preset names, tuner and tempo; Kemper integration too. | Expensive and bulky; no scripting; no Bluetooth. |
-| **Pirate MIDI Bridge6 / Bridge4** (sold out), plus Aero, Scribble ($59, Nov 2025), CLiCK v2, Nexus hub | $59–400 | 6/4 switches with colour screens; 2 Flexiports with about 11–13 modes (exp, switch, TRS MIDI, tap or sync pulse out, LFO, Device Link) | Web editor plus on-device menus | Press, release, hold, hold-release, double press, with primary and secondary modes. Up to 176 messages per switch. Sequential and scrolling modes, "smart messages", HID keystrokes. Clock and tap. Device library of default commands. Public device API (GitHub). CLiCK v2 adds USB host, BLE and Wi-Fi RTP-MIDI. | Bridge stock is uncertain. Thru and merge details unconfirmed. |
+| **Morningstar MC6 Pro / MC8 Pro (May 2025) / MC4 Pro (2025–26) / MC6 mkII** | $229–449 | 4/6/8 switches with per-switch screens (MC4 Pro has one large LCD). Pro models have Omniports (exp, aux switch or MIDI), relays, USB device and USB host ports. BLE on MC8 Pro and MC4 Pro. | Web (Chrome/PWA), desktop, iOS app | Largest message catalog: PC/CC/Note/SysEx/MMC/song position/song select; clock and tap; PC/CC scroll counters; 4 clock-synced CC waveform engines; sequencer generator; engage preset; set toggle; bank jump; delay; preset rename; keystroke (HID); looper mode; channel remap. Conditional (Pro only): compares a scroll counter, toggle, exp, bank or last PC, then runs or skips message slots. Actions: press, release, long press, long-press release, double tap, release all, on first engage, long-press scroll. Fractal and Kemper tuner and Fractal name integration. MIDI Dictionary device CC library (via OpenMIDI). Thru matrix and message converter. Documented incoming CC/PC remote map, plus a SysEx API. Up to 8 profiles × 128 banks. | No setlists. LEDs don't follow gear state beyond the remote CC map. The editor is widely called complex. The tempo blink is a small dot on the screen. |
+| **RJM Mastermind GT/10/16/22, PBC/6X, PBC/10** (active; a "GT+" refresh is rumored, unconfirmed) | $1–2k | 10/16/22 switches with per-switch LCDs (GT), 4 exp inputs, phantom power | Mac/PC editor plus on-device editing; USB-stick backup | Songs and setlists (PBC/6X: 768 presets, 1,000 songs, 64 setlists). Up to 16 devices from a built-in device list. IA switches, 16 pages. Deepest two-way integration: Axe-Fx block state updates the IA LEDs, and it fetches preset names, tuner and tempo; Kemper integration too. | Expensive and bulky; no scripting; no Bluetooth. |
+| **Pirate MIDI Bridge6 / Bridge4** (sold out), plus Aero, Scribble ($59, Nov 2025), CLiCK v2, Nexus hub | $59–400 | 6/4 switches with color screens; 2 Flexiports with about 11–13 modes (exp, switch, TRS MIDI, tap or sync pulse out, LFO, Device Link) | Web editor plus on-device menus | Press, release, hold, hold-release, double press, with primary and secondary modes. Up to 176 messages per switch. Sequential and scrolling modes, "smart messages", HID keystrokes. Clock and tap. Device library of default commands. Public device API (GitHub). CLiCK v2 adds USB host, BLE and Wi-Fi RTP-MIDI. | Bridge stock is uncertain. Thru and merge details unconfirmed. |
 | **Fractal FC-6 / FC-12 Mk II** | $550 / $750 | 6/12 switches with mini-displays and LED rings | Inside Axe-Edit / FM-Edit | Tap and hold function per switch; "Reveal Hold" shows every hold function; 8+ layouts and views. Per-preset overrides and "placeholders". Layout links across chained units. Rich LED rules (bright, dim, off). Setlist, song and song-section functions. Control switches with a MIDI payload. Native two-way integration. | Only drives Fractal units, plus a few external messages per scene. |
 | **Line 6 Helix / HX Stomp XL**; **Helix Stadium XL / Floor** (2025–26) | $750–2,200 | Built in; Stadium has capacitive switches and a touchscreen, and Bluetooth/Wi-Fi | HX Edit; Stadium's editor connects over Wi-Fi | Command Center: CC, CC toggle, bank/PC, note, MMC, ext amp, CV; Instant commands on preset load (6, or 16 on Stadium); values recalled per snapshot. Stadium adds 6 footswitch modes and Showcase, a backing-track timeline whose flags fire MIDI and preset/snapshot changes. | Almost no hold or double-tap. Ext amp states don't re-sync. |
 | **Neural DSP Quad Cortex** (CorOS 4.2), **QC mini** (2026), **Nano Cortex** | $570–1,800 | Built in | Cortex Control (desktop) and Cortex Cloud | Up to 12 messages per switch; 12 on preset load; Hybrid modes; hold time 500–1000 ms; clock in and out; 10 setlists; heel/toe calibration. Cortex Cloud preset sharing. | Users keep asking for scene and preset names to reach external controllers. |
@@ -38,7 +38,7 @@
 | **Behringer FCB1010 + UnO2 / EurekaPROM** | $150–200 | 10 switches, 2 pedals | UnO2: text-based ControlCenter, or a web UI via an add-on module; EurekaPROM: on-device | Stomp modes; Axe-Fx II LED feedback (EurekaPROM). | EurekaPROM is discontinued. |
 | **iRig BlueBoard, MeloAudio MIDI Commander, Looptimus, AirTurn** | $100–400 | — | Apps / on-device | Basic PC/CC. AirTurn is the HID page-turning standard: auto-repeat, 7 stored modes. | Old or basic. |
 | **Others noted by users:** Luminite Graviton M2 (configured on its touchscreen, no PC editor; seen as the MC4 Pro's rival), Mortrix, Voes MX, Jamstik MFC1 (2025) | — | — | — | — | Not researched in depth. |
-| **Paint Audio MIDI Captain, stock** | $79–180 (STD10 $159–169) | CircuitPython on an RP2040 | Text files on a USB drive; no official app | Super Mode: short-down, short-up, long and long-up triggers; up to 99 "keytimes" states per switch with LED colours; select and tap LED modes; up to 99 pages; HID; MIDI thru. | No clock. A long press also fires the press. No feedback beyond paging. Users call the text-file setup "a bugger to program". |
+| **Paint Audio MIDI Captain, stock** | $79–180 (STD10 $159–169) | CircuitPython on an RP2040 | Text files on a USB drive; no official app | Super Mode: short-down, short-up, long and long-up triggers; up to 99 "keytimes" states per switch with LED colors; select and tap LED modes; up to 99 pages; HID; MIDI thru. | No clock. A long press also fires the press. No feedback beyond paging. Users call the text-file setup "a bugger to program". |
 | **MIDI Captain community firmwares** | free / early access | — | PySwitch: browser emulator and configurator; MIDI Captain MAX: desktop GUI | **PySwitch** (v2.4.x): bidirectional Kemper (rig names, tuner, tempo), pagers, Python callbacks, exp transfer functions, routing. **MIDI Captain MAX** (v1.18 beta, Dec 2026): JSON config with a GUI editor, host-driven LEDs and display, separate short and long cycles. A private firmware syncs with the Fractal FM3. Talk of a stock "firmware 5.0" on forums is unconfirmed. | — |
 | **DIY: PedalinoMini** (now partly closed-source), **OpenDeck**, **Chocotone** | — | ESP32 / RP2040 boards | Built-in web UI (PedalinoMini); WebMIDI configurator (OpenDeck) | PedalinoMini: 32 sequences, BLE / Wi-Fi / RTP-MIDI / OSC, HID, exp curves and calibration. OpenDeck: LEDs driven by incoming MIDI, 14-bit NRPN, OSC. | — |
 
@@ -106,18 +106,18 @@
   - Morningstar's Conditional is Pro-only, has five sources and skips message slots.
   - Most cheap units have press and long press only, and a long press often also fires the press (Super Mode, Airstep) or sends on release (M-Vave).
 - **Groups/scenes with a "rig matches" light:** comparable only to Fractal's LED rules. Morningstar has toggle groups.
-- **Switch states:** N states per switch, each with colours and steps, plus "back when let go". This is on a par with Super Mode keytimes and Pacer steps, and richer than Morningstar's two toggle positions plus scroll.
+- **Switch states:** N states per switch, each with colors and steps, plus "back when let go". This is on a par with Super Mode keytimes and Pacer steps, and richer than Morningstar's two toggle positions plus scroll.
 - **Distinctive features others lack:**
   - Holding a switch to edit knobs from the footswitches.
-  - Akai-style pad emulation with host-set colours.
+  - Akai-style pad emulation with host-set colors.
   - On-device menu editing alongside a visual editor. RJM and Pacer have on-device editing, but none of them have both.
   - USB host. Among peers, only the Morningstar Pro models, Pirate MIDI CLiCK, Disaster Area DMC.micro Gen4 and Sonicake Pocket Control have it, and none has pad emulation.
   - Firmware updates from the editor.
 - **Platform and price:** a web plus native iOS/Mac editor on a $160 pedal. Morningstar's editor is web, desktop and iOS, at 2–3× the hardware price.
 
 **Where others are stronger (honestly):**
-1. **Modeller integration.** RJM (Axe-Fx block state, preset names, tuner), Fractal FC (native), PySwitch (Kemper), the Morningstar Fractal/Kemper tuner and names, and Airstep (Katana, Spark, ToneX) all have it. Our "state reported back by gear" is generic CC listening; we have no SysEx protocol drivers, name download or tuner display.
-2. **Morningstar's message catalogue and utilities.** It has MMC, song position and song select, waveform and sequencer generators, delays between messages, keystroke HID, channel remap, a message converter, a thru matrix, a documented remote-control CC map plus SysEx API, and 8 profiles × 128 banks. It also has years of polish and a large user base.
+1. **Modeler integration.** RJM (Axe-Fx block state, preset names, tuner), Fractal FC (native), PySwitch (Kemper), the Morningstar Fractal/Kemper tuner and names, and Airstep (Katana, Spark, ToneX) all have it. Our "state reported back by gear" is generic CC listening; we have no SysEx protocol drivers, name download or tuner display.
+2. **Morningstar's message catalog and utilities.** It has MMC, song position and song select, waveform and sequencer generators, delays between messages, keystroke HID, channel remap, a message converter, a thru matrix, a documented remote-control CC map plus SysEx API, and 8 profiles × 128 banks. It also has years of polish and a large user base.
 3. **Setlists and songs.** RJM, Fractal, Quad Cortex and Helix Stadium's Showcase have them.
 4. **Device libraries.** Morningstar's MIDI Dictionary, RJM's device list, Pirate's device library and Airstep's profiles all ship ready-made gear definitions.
 5. **Clock and tempo.** Most of the field has clock generation, tap tempo and clock receive. Morningstar adds clock-synced LFOs, Pirate a tap/sync-pulse output, and Fractal a tap LED that flashes the tempo. None of these is in our feature list.
@@ -129,7 +129,7 @@
 Ranked by user value × fit on a 10-switch pedal with a screen and LEDs. "Not obviously" means it isn't in your feature list; check the code before acting on it.
 
 1. **Device integration profiles (two-way protocols).**
-   - What it is: talking a modeller's own protocol to download preset and scene names, show block on/off state on the LEDs, show the tuner on screen, and follow tempo.
+   - What it is: talking a modeler's own protocol to download preset and scene names, show block on/off state on the LEDs, show the tuner on screen, and follow tempo.
    - Who has it: RJM (Axe-Fx, Kemper), Fractal FC, PySwitch (Kemper), Morningstar (Fractal and Kemper tuner and names), Airstep (Katana, Spark, ToneX), MIDI Captain MAX (generic host-driven).
    - User value: the most-wanted feature, and the main reason people switch controllers. Users say "bidirectional MIDI communication… essential" and that showing block state on a Morningstar "drove me crazy"; Quad Cortex owners have requested names since 2023, again in Aug 2026.
      - https://forum.fractalaudio.com/threads/alternative-customizable-firmware-for-paintaudio-midi-captain-controllers.213891/page-2
@@ -137,7 +137,7 @@ Ranked by user value × fit on a 10-switch pedal with a screen and LEDs. "Not ob
      - https://unity.neuraldsp.com/t/quadcortex-midi-integration/10823
    - Fit: excellent. It is pure software, the screen suits names and tuner, and it slots into the gear model as "gear kinds" with SysEx drivers. Kemper Player and Quad Cortex mini users also need USB host.
 2. **Gear library.**
-   - What it is: ready-made gear definitions (named CCs, option lists, toggles) for popular pedals, modellers and apps, ideally community-contributed.
+   - What it is: ready-made gear definitions (named CCs, option lists, toggles) for popular pedals, modelers and apps, ideally community-contributed.
    - Who has it: Morningstar MIDI Dictionary / OpenMIDI, RJM device list, Pirate device library, Airstep profiles, Hotone templates, MIDI Maestro's shared commands.
    - User value: moderate direct evidence, but it lowers the "steep learning curve" that is the top complaint everywhere.
    - Fit: excellent, since our gear model is exactly the unit to share. OpenMIDI-style data could seed it.
@@ -170,7 +170,7 @@ Ranked by user value × fit on a 10-switch pedal with a screen and LEDs. "Not ob
    - Who has it: Morningstar; Pirate (unconfirmed); PySwitch (merge).
    - User value: low in forums, mostly "turn thru on".
    - Fit: fine as software.
-9. **Wider message catalogue.**
+9. **Wider message catalog.**
    - What it is: MMC, song position and song select, NRPN / 14-bit CC, multi-channel PC, explicit delays between messages for slow gear.
    - Who has it: Morningstar, Line 6, OpenDeck (14-bit).
    - User value: low to moderate. Delays matter for slow receivers.
@@ -189,7 +189,7 @@ Ranked by user value × fit on a 10-switch pedal with a screen and LEDs. "Not ob
     - Fit: excellent on a 240×240 screen.
 13. **Global layouts with per-rig overrides and placeholders** (Fractal). Useful for keeping a standard layout across many rigs. Fit: moderate; a design question for us.
 14. **Dedicated looper integrations and a low-latency looper mode.**
-    - Who has it: Morningstar looper mode, MIDI Maestro's Aeros/BeatBuddy sync, Fractal looper LED colours, Airstep looper.
+    - Who has it: Morningstar looper mode, MIDI Maestro's Aeros/BeatBuddy sync, Fractal looper LED colors, Airstep looper.
     - User value: valued by loopers.
     - Fit: good; we already have pad emulation for Loopy.
 15. **Backing-track or timeline automation** (Helix Stadium Showcase flags firing MIDI). Niche and needs audio. Poor fit.

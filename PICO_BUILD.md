@@ -9,7 +9,7 @@ Nim test firmware on the real MIDI Captain and restoring MAX). Host/sim build is
 - **Arm GNU Toolchain** 15.x (15.3.rel2 locally; CI uses 15.2.rel1), from
   developer.arm.com (Homebrew's `arm-none-eabi-gcc` lacks newlib/`nosys.specs`; this one has it. Brew's arm
   gcc/binutils are `brew unlink`ed to avoid shadowing.)
-- **Pico SDK 2.1.1** (at least the `lib/tinyusb` submodule initialised).
+- **Pico SDK 2.1.1** (at least the `lib/tinyusb` submodule initialized).
 - **picostdlib 0.3.4** + `~/.nimble/bin/piconim` (Nim RP2040 bindings + build tool).
 - **picotool 2.3.1** (`brew install picotool`).
 - Env file: **`local.env`** in the repo root (gitignored), sourced by `build_pico.sh`:

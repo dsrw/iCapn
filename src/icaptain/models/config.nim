@@ -50,8 +50,8 @@ type
     ## `system.json` (SPEC §6). There's no pedal-wide channel: each control
     ## has its own.
     name*: string
-    switches*: bool            ## the switches' labels in their colours on main (def on)
-    unlit_level*: int          ## how bright a switch's colour is unlit, 0..100 (def 10): the rig's
+    switches*: bool            ## the switches' labels in their colors on main (def on)
+    unlit_level*: int          ## how bright a switch's color is unlit, 0..100 (def 10): the rig's
     status*: StatusShow        ## the home screen's status (def on change)
     show_battery*: bool        ## battery meter (Display) (def on)
     log_midi*: LogMidi         ## (def both)
@@ -143,7 +143,7 @@ proc default_switch*(cc: uint8): Switch =
 proc lit_shade*(s: Switch): Shade = shade(s.color, s.lit_level)
 
 proc unlit_shade*(s: Switch, rig_unlit: int): Shade =
-  ## The switch unlit: its unlit colour (or its colour) at its unlit
+  ## The switch unlit: its unlit color (or its color) at its unlit
   ## brightness (or the rig's).
   shade(if s.unlit_color > 0: s.unlit_color else: s.color,
         if s.unlit_level < 0: rig_unlit else: s.unlit_level)

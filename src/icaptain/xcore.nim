@@ -98,7 +98,7 @@ type
     links*: array[LINK_COUNT, uint32] ## who uses whom (`Ui.links`)
     rules_broken*: bool  ## advanced controls, but no program that fits them
     sw_rgb*: array[MAX_SWITCHES, int32]  ## 0xRRGGBB from the rules program, -1: the engine's LED;
-                                         ## a pad's colour (`pad.pad_code`, from -2 down), drawn in time
+                                         ## a pad's color (`pad.pad_code`, from -2 down), drawn in time
     pad_beat*: PadBeat       ## where the beat is: what pads pulse and blink to (PADS.md)
     sw_label*: array[MAX_SWITCHES, array[RULES_LABEL_LEN, char]] ## NUL-padded (rules)
     status_text*: array[STATUS_LEN, char] ## what the status says now (NUL-padded)
@@ -108,14 +108,14 @@ type
     edit_role*: array[MAX_SWITCHES, int8] ## `KnobEditView.roles`
     edit_sel*: int8
     edit_value*, edit_lo*, edit_hi*: int16
-    edit_held_rgb*: int32  ## the held switch's colour, 0xRRGGBB (`Player.held_rgb`)
+    edit_held_rgb*: int32  ## the held switch's color, 0xRRGGBB (`Player.held_rgb`)
     edit_gear*: array[EDIT_NAME_LEN, char]
     edit_names*: array[EDIT_KNOBS_MAX, array[EDIT_NAME_LEN, char]] ## each knob's short name, for its switch
     edit_name*: array[EDIT_NAME_LEN, char]                         ## the selected knob's whole name
-    edit_rgbs*: array[EDIT_KNOBS_MAX, int32]                       ## each knob's colour, 0xRRGGBB
+    edit_rgbs*: array[EDIT_KNOBS_MAX, int32]                       ## each knob's color, 0xRRGGBB
     knob_hold_sw*: int8      ## a switch held toward knob editing, shown (-1: none)
     knob_hold_pct*: int8     ## ...how far, 0..100 over the ring's visible part
-    knob_hold_look*: int32   ## ...its colour lit (`pack_look`), -1: none
+    knob_hold_look*: int32   ## ...its color lit (`pack_look`), -1: none
     usb_gear*: bool          ## USB is the host of a MIDI device (gear mode) since power-on
     gear_on*, gear_midi*: bool  ## ...a device is attached; it has MIDI
     gear_name*: array[GEAR_NAME_LEN, char] ## ...its name (NUL-padded; empty till read)
@@ -141,10 +141,10 @@ type
     RN_NOT_LOADED  ## damaged, or from a firmware with another format
 
   LedBase* = enum
-    LB_ENGINE   ## each switch shows the engine's colour
+    LB_ENGINE   ## each switch shows the engine's color
     LB_OFF      ## all dark (setup screens)
-    LB_ALL      ## all one colour (palette preview)
-    LB_EACH     ## each its own colour, as the UI says (MIDI Teach's footswitches)
+    LB_ALL      ## all one color (palette preview)
+    LB_EACH     ## each its own color, as the UI says (MIDI Teach's footswitches)
 
   Remote* = object
     ## core0 -> core1: what a connected editor asked of the UI (SYSEX.md: MODE,
@@ -163,7 +163,7 @@ type
     screen*: Screen       ## routes switch presses (MIDI only on SC_MAIN)
     led_base*: LedBase
     led_all*: Color
-    led_each*: array[MAX_SWITCHES, Color]  ## LB_EACH: each switch's colour
+    led_each*: array[MAX_SWITCHES, Color]  ## LB_EACH: each switch's color
     led_one*: int16       ## one switch shown in `led_one_color` (-1 = none)
     led_one_color*: Color
     busy*: bool           ## someone's using the menus: an editor's upload waits (`UiApp.busy`)

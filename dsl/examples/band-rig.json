@@ -126,7 +126,7 @@
       "page": "main",
       "label": "DRV",
       "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
-      "light": {"when": {"on": "drive", "part": "on"}, "colour": 3, "unlit": {"colour": 2}}
+      "light": {"when": {"on": "drive", "part": "on"}, "color": 3, "unlit": {"color": 2}}
     },
     {
       "kind": "switch",
@@ -134,7 +134,7 @@
       "page": "main",
       "label": "BST",
       "on": {"press": [{"op": "toggle", "gear": "boost", "part": "on"}]},
-      "light": {"when": {"on": "boost", "part": "on"}, "colour": 2, "unlit": {"colour": 1}}
+      "light": {"when": {"on": "boost", "part": "on"}, "color": 2, "unlit": {"color": 1}}
     },
     {
       "kind": "switch",
@@ -142,7 +142,7 @@
       "page": "main",
       "label": "CHO",
       "on": {"press": [{"op": "toggle", "gear": "chorus", "part": "on"}]},
-      "light": {"when": {"on": "chorus", "part": "on"}, "colour": 7}
+      "light": {"when": {"on": "chorus", "part": "on"}, "color": 7}
     },
     {
       "kind": "switch",
@@ -150,7 +150,7 @@
       "page": "main",
       "label": "DLY",
       "on": {"press": [{"op": "toggle", "gear": "delay", "part": "on"}]},
-      "light": {"when": {"on": "delay", "part": "on"}, "colour": 6}
+      "light": {"when": {"on": "delay", "part": "on"}, "color": 6}
     },
     {
       "kind": "switch",
@@ -158,7 +158,7 @@
       "page": "main",
       "label": "VRB",
       "on": {"press": [{"op": "toggle", "gear": "reverb", "part": "on"}]},
-      "light": {"when": {"on": "reverb", "part": "on"}, "colour": 8, "unlit": "off"}
+      "light": {"when": {"on": "reverb", "part": "on"}, "color": 8, "unlit": "off"}
     },
     {
       "kind": "switch",
@@ -166,7 +166,7 @@
       "page": "main",
       "label": "VRS",
       "on": {"press": [{"op": "apply", "group": "verse"}]},
-      "light": {"when": {"group": "verse"}, "colour": 4, "unlit": "off"}
+      "light": {"when": {"group": "verse"}, "color": 4, "unlit": "off"}
     },
     {
       "kind": "switch",
@@ -174,7 +174,7 @@
       "page": "main",
       "label": "BRG",
       "on": {"press": [{"op": "apply", "group": "bridge"}]},
-      "light": {"when": {"group": "bridge"}, "colour": 4, "unlit": "off"}
+      "light": {"when": {"group": "bridge"}, "color": 4, "unlit": "off"}
     },
     {
       "kind": "switch",
@@ -182,7 +182,7 @@
       "page": "main",
       "label": "SOLO",
       "on": {"press": [{"op": "apply", "group": "solo"}]},
-      "light": {"when": {"group": "solo"}, "colour": 1, "unlit": "off"}
+      "light": {"when": {"group": "solo"}, "color": 1, "unlit": "off"}
     },
     {
       "kind": "switch",
@@ -190,9 +190,9 @@
       "page": "main",
       "label": "NEXT",
       "states": [
-        {"id": "verse", "name": "Verse", "colour": 4, "do": [{"op": "apply", "group": "verse"}]},
-        {"id": "bridge", "name": "Bridge", "colour": 3, "do": [{"op": "apply", "group": "bridge"}]},
-        {"id": "solo", "name": "Solo", "colour": 1, "do": [{"op": "apply", "group": "solo"}]}
+        {"id": "verse", "name": "Verse", "color": 4, "do": [{"op": "apply", "group": "verse"}]},
+        {"id": "bridge", "name": "Bridge", "color": 3, "do": [{"op": "apply", "group": "bridge"}]},
+        {"id": "solo", "name": "Solo", "color": 1, "do": [{"op": "apply", "group": "solo"}]}
       ],
       "start": "solo",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw9_main"}]}
@@ -203,7 +203,7 @@
       "page": "fx",
       "label": "DLY",
       "on": {"press": [{"op": "toggle", "gear": "delay", "part": "on"}]},
-      "light": {"when": {"on": "delay", "part": "on"}, "colour": 6}
+      "light": {"when": {"on": "delay", "part": "on"}, "color": 6}
     },
     {
       "kind": "switch",
@@ -211,7 +211,7 @@
       "page": "fx",
       "label": "TYPE",
       "on": {"press": [{"op": "next", "gear": "delay", "part": "option"}]},
-      "light": {"by": {"option": "delay", "part": "option"}, "colours": {"digital": 6, "tape": 2, "analog": 4}}
+      "light": {"by": {"option": "delay", "part": "option"}, "colors": {"digital": 6, "tape": 2, "analog": 4}}
     },
     {
       "kind": "switch",
@@ -219,7 +219,7 @@
       "page": "fx",
       "label": "TAP",
       "on": {"press": [{"op": "trigger", "gear": "delay", "part": "tap"}]},
-      "light": {"while": "down", "colour": 3}
+      "light": {"while": "down", "color": 3}
     },
     {
       "kind": "switch",
@@ -227,7 +227,7 @@
       "page": "fx",
       "label": "CHO",
       "on": {"press": [{"op": "toggle", "gear": "chorus", "part": "on"}]},
-      "light": {"when": {"on": "chorus", "part": "on"}, "colour": 7}
+      "light": {"when": {"on": "chorus", "part": "on"}, "color": 7}
     },
     {
       "kind": "switch",
@@ -235,7 +235,7 @@
       "page": "fx",
       "label": "VRB",
       "on": {"press": [{"op": "toggle", "gear": "reverb", "part": "on"}]},
-      "light": {"when": {"on": "reverb", "part": "on"}, "colour": 8, "unlit": "off"}
+      "light": {"when": {"on": "reverb", "part": "on"}, "color": 8, "unlit": "off"}
     },
     {
       "kind": "switch",
@@ -243,7 +243,7 @@
       "page": "fx",
       "label": "MIX",
       "on": {"press": [{"op": "knob", "gear": "delay", "part": "mix", "value": 64}]},
-      "light": {"when": {"eq": [{"knob": "delay", "part": "mix"}, 64]}, "colour": 3}
+      "light": {"when": {"eq": [{"knob": "delay", "part": "mix"}, 64]}, "color": 3}
     },
     {
       "kind": "switch",
@@ -251,7 +251,7 @@
       "page": "keys",
       "label": "PNO",
       "on": {"press": [{"op": "pick", "gear": "keys", "part": "option", "option": "piano"}]},
-      "light": {"when": {"eq": [{"option": "keys", "part": "option"}, "piano"]}, "colour": 7}
+      "light": {"when": {"eq": [{"option": "keys", "part": "option"}, "piano"]}, "color": 7}
     },
     {
       "kind": "switch",
@@ -259,7 +259,7 @@
       "page": "keys",
       "label": "PAD",
       "on": {"press": [{"op": "pick", "gear": "keys", "part": "option", "option": "pad"}]},
-      "light": {"when": {"eq": [{"option": "keys", "part": "option"}, "pad"]}, "colour": 7}
+      "light": {"when": {"eq": [{"option": "keys", "part": "option"}, "pad"]}, "color": 7}
     },
     {
       "kind": "switch",
@@ -267,7 +267,7 @@
       "page": "keys",
       "label": "STR",
       "on": {"press": [{"op": "pick", "gear": "keys", "part": "option", "option": "strings"}]},
-      "light": {"when": {"eq": [{"option": "keys", "part": "option"}, "strings"]}, "colour": 7}
+      "light": {"when": {"eq": [{"option": "keys", "part": "option"}, "strings"]}, "color": 7}
     },
     {
       "kind": "switch",
@@ -275,7 +275,7 @@
       "page": "keys",
       "label": "PLAY",
       "on": {"press": [{"op": "trigger", "gear": "daw", "part": "play"}]},
-      "light": {"while": "down", "colour": 4}
+      "light": {"while": "down", "color": 4}
     },
     {
       "kind": "switch",
@@ -283,7 +283,7 @@
       "page": "keys",
       "label": "STOP",
       "on": {"press": [{"op": "trigger", "gear": "daw", "part": "stop"}]},
-      "light": {"while": "down", "colour": 1}
+      "light": {"while": "down", "color": 1}
     },
     {
       "kind": "switch",
@@ -291,7 +291,7 @@
       "page": "keys",
       "label": "REC",
       "on": {"press": [{"op": "trigger", "gear": "daw", "part": "rec"}]},
-      "light": {"while": "down", "colour": 1}
+      "light": {"while": "down", "color": 1}
     },
     {
       "kind": "switch",
@@ -299,7 +299,7 @@
       "page": "keys",
       "label": "MRK",
       "on": {"press": [{"op": "trigger", "gear": "daw", "part": "marker"}]},
-      "light": {"while": "down", "colour": 3}
+      "light": {"while": "down", "color": 3}
     },
     {
       "kind": "switch",

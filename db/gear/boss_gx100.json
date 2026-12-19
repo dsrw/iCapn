@@ -5,7 +5,7 @@
   "title": "BOSS GX-100",
   "maker": "BOSS",
   "model": "GX-100",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "GX-100 ver.2.00; MAP SELECT on FIX (the default map)",
   "sources": [
     {

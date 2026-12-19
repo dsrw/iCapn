@@ -12,7 +12,7 @@ import ./models/midi
 export midi
 
 const
-  # --- Timing & behaviour (SPEC §10) ---------------------------------------
+  # --- Timing & behavior (SPEC §10) ---------------------------------------
   HOLD_MS* = 1000          ## hold to enter setup (main screen) — 1s, matches back
   HOLD_BACK_MS* = 1000     ## hold to go back / up (in setup)
   HOLD_SHOW_DELAY* = 400   ## delay before the countdown ring appears (above a slow click)

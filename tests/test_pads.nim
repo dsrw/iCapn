@@ -1,4 +1,4 @@
-## Pads (PADS.md): a switch as an Akai-style pad, coloured by the host.
+## Pads (PADS.md): a switch as an Akai-style pad, colored by the host.
 ## Included by test_all.nim (after test_connect, whose helpers it uses).
 
 import ../src/icaptain/pad
@@ -28,9 +28,9 @@ suite "pads: the engine (PADS.md)":
     check e.pending.len == 1
     e.switch_edge(1, false)
     check e.pending.len == 2 and e.pending[1].msg == note_off(5, 37)
-    check e.sw[1].pad == 0 and e.pad_look(1, 0) == 0   # dark until the host colours it
+    check e.sw[1].pad == 0 and e.pad_look(1, 0) == 0   # dark until the host colors it
 
-  test "a colour message: velocity is the palette entry, the channel how it shows":
+  test "a color message: velocity is the palette entry, the channel how it shows":
     var e = Engine.init(pad_config(), STD10)
     e.on_midi_in(note_on(7, 36, 5))              # channel 7 (6 0-based): solid 100%, red
     check e.sw[0].pad == 6 * 128 + 5
@@ -41,8 +41,8 @@ suite "pads: the engine (PADS.md)":
     check e.pad_look(1, 0) == pack_look(0x0000FF, 65)
     check e.pad_look(0, 0) == pack_look(0x00FF00, 10)
     e.on_midi_in(note_on(16, 37, 3))             # (any channel: it's how it shows, not which pad)
-    check pad_index(e.sw[1].pad) == 3 and pad_behaviour(e.sw[1].pad) == 15
-    e.on_midi_in(cc(10, 36, 5))                  # a CC on the number: not a colour
+    check pad_index(e.sw[1].pad) == 3 and pad_behavior(e.sw[1].pad) == 15
+    e.on_midi_in(cc(10, 36, 5))                  # a CC on the number: not a color
     check e.pad_look(0, 0) == pack_look(0x00FF00, 10)
 
   test "velocity 0, or a note off on any channel, turns it dark":
@@ -54,7 +54,7 @@ suite "pads: the engine (PADS.md)":
     e.on_midi_in(note_off(12, 36))
     check e.pad_look(0, 0) == 0
 
-  test "only pads take colours; a pad's colour survives an upload that keeps it a pad":
+  test "only pads take colors; a pad's color survives an upload that keeps it a pad":
     var c = pad_config()
     c.switches[2].send_mode = SEND_TOGGLE
     var e = Engine.init(c, STD10)
@@ -71,13 +71,13 @@ suite "pads: the engine (PADS.md)":
 
   test "no clock: pulsing and blinking at 120 BPM":
     var b = PadBeat.init                         # 500 ms a beat, 20.833 ms a tick
-    let blink8 = pad_colour(14, 5)               # channel 13 (0-based): blink every 1/8 (250 ms)
+    let blink8 = pad_color(14, 5)               # channel 13 (0-based): blink every 1/8 (250 ms)
     check pad_look(blink8, b, 0) == 0xFF0000 and pad_look(blink8, b, 124) == 0xFF0000
     check pad_look(blink8, b, 126) == 0 and pad_look(blink8, b, 249) == 0
     check pad_look(blink8, b, 251) == 0xFF0000
-    let blink24 = pad_colour(12, 5)              # 1/24 note: 4 ticks, 83 ms
+    let blink24 = pad_color(12, 5)              # 1/24 note: 4 ticks, 83 ms
     check pad_look(blink24, b, 40) == 0xFF0000 and pad_look(blink24, b, 45) == 0
-    let pulse4 = pad_colour(10, 5)               # channel 9: pulse every 1/4 (500 ms)
+    let pulse4 = pad_color(10, 5)               # channel 9: pulse every 1/4 (500 ms)
     check look_level(pad_look(pulse4, b, 0)) == 100
     check look_level(pad_look(pulse4, b, 250)) == PULSE_FLOOR
     let mid = look_level(pad_look(pulse4, b, 125))
@@ -92,7 +92,7 @@ suite "pads: the engine (PADS.md)":
       c.realtime(CLOCK_TICK, t)
       t += 25
     check c.running and c.beat.tick_us == 25000
-    let blink4 = pad_colour(15, 5)               # blink every 1/4: a beat (24 ticks, 600 ms here)
+    let blink4 = pad_color(15, 5)               # blink every 1/4: a beat (24 ticks, 600 ms here)
     check pad_look(blink4, c.beat, 1000 + 2400) == 0xFF0000   # the 5th beat starts lit
     check pad_look(blink4, c.beat, 1000 + 2400 + 290) == 0xFF0000
     check pad_look(blink4, c.beat, 1000 + 2400 + 310) == 0     # half a beat at 100 BPM is 300 ms
@@ -124,7 +124,7 @@ suite "pads: the pedal (core0 and core1)":
     h.flash_clear()
     var app = booted(STD10, pad_config())
 
-  test "pressed it sends its note; the host's colour shows on its LED, in the stream and the status":
+  test "pressed it sends its note; the host's color shows on its LED, in the stream and the status":
     discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     discard app.pass()
     app.hal.sw_down[0] = true
@@ -153,7 +153,7 @@ suite "pads: the pedal (core0 and core1)":
     check app.engine.pad_clock.running
     check app.midi_of().len == 0                         # (not thru, not a channel message)
 
-  test "core1 draws a pad's colour on its cell (the status carries it and the beat)":
+  test "core1 draws a pad's color on its cell (the status carries it and the beat)":
     var ui = UiApp.init(STD10, app.engine.config)
     block:                       # what earlier tests left between the cores
       var ev: InputEvent
@@ -172,7 +172,7 @@ suite "pads: the pedal's menu for a pad switch":
     var cfg = default_config()
     var ui = Ui.init()
 
-  test "Mode pad: Pad and Channel (starting on 10), no colours":
+  test "Mode pad: Pad and Channel (starting on 10), no colors":
     ui.open_switch_editor(0)
     cfg.switches[0].send_mode = SEND_TOGGLE
     cfg.switches[0].channel = 3

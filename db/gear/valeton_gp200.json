@@ -6,7 +6,7 @@
   "title": "Valeton GP-200",
   "maker": "Valeton",
   "model": "GP-200",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware V1.7.4 (its manual's MIDI Control Information List)",
   "sources": [
     {

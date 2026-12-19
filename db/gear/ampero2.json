@@ -6,7 +6,7 @@
   "title": "Hotone Ampero II",
   "maker": "Hotone",
   "model": "Ampero II (MP-400)",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware V1.0.2's MIDI list (the latest; the manual is at V1.4.0)",
   "sources": [
     {

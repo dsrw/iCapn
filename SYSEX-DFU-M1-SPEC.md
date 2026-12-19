@@ -236,7 +236,7 @@ Build/test with `nim c -r --hints:off tests/test_all.nim`. Clean-room rules appl
    with the existing **dual-core lockout** (`cores.lockout_*`) + interrupt mask.
    Add `erase_at/program_at/read_at` to `hal/pico/flash.nim` as needed.
 2. **`trial_pico.nim`** — RP2040 watchdog SCRATCH register (pick one, e.g.
-   SCRATCH[4]) with a magic tag so an uninitialised/power-on value reads as 0;
+   SCRATCH[4]) with a magic tag so an uninitialized/power-on value reads as 0;
    survives warm reset, cleared on power-on-reset.
 3. **Bootloader** (new small C/Nim program linked at `0x10000100`): on entry XIP is
    already up (boot2). CRC-verify slot A/B → `a_ok/b_ok`; read `trial_count`; call

@@ -24,7 +24,7 @@ cleanly onto our two cores and would, in principle, let us:
   cycle-collection-pause worry in step 4. So `arc` is viable library-and-all,
   not just as a borrowed pattern.)
 - **Delete most of `csource/icap_core.c`** — the render mutex, the snapshot, the
-  epoch/dirty signalling, and the volatiles — replaced by Ed change propagation
+  epoch/dirty signaling, and the volatiles — replaced by Ed change propagation
   over an inter-core channel.
 - **Get a real second consumer** of Ed, which is nice for the library.
 

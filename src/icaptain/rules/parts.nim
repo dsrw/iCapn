@@ -2,7 +2,7 @@
 ## A gear has any number of each kind: `toggles` (on and off), `lists` (one
 ## of several options), `knobs` (a number), `actions` (messages with
 ## nothing remembered) and `pads` (Akai-style pads: a note pressed and let
-## go, coloured by the host, PADS.md). Part ids are unique within a gear
+## go, colored by the host, PADS.md). Part ids are unique within a gear
 ## across all five kinds, so a group's settings and the pedal's memory names (`<gear>.<part>`)
 ## need nothing more. The Pedal (`pedal`) is gear too, with no MIDI channel:
 ## its built-in parts are the pedal's own values (the page, the brightness,
@@ -22,13 +22,13 @@ const
   KNOBS* = "knobs"
   ACTIONS* = "actions"
   PADS* = "pads"               ## a pad: {id, name, note}; pressed it sends its note on (127),
-                               ## let go its note off, on the gear's channel; the host colours
+                               ## let go its note off, on the gear's channel; the host colors
                                ## it with a note on its note (PADS.md)
   PART_KINDS* = [TOGGLES, LISTS, KNOBS, ACTIONS, PADS]
   AKAI_PADS_NAME* = "Akai pads"  ## the gear `merge` makes for a pad record, and Known gear's
   AKAI_PADS_CHANNEL* = 10      ## the MPK's pads' channel
   AKAI_FIRST_NOTE* = 36        ## A1 (bank A 36..43, bank B 44..51)
-  PAD_COLOUR_NAMES* = [("red", "Red", 5), ("orange", "Orange", 9), ("yellow", "Yellow", 13),
+  PAD_COLOR_NAMES* = [("red", "Red", 5), ("orange", "Orange", 9), ("yellow", "Yellow", 13),
                        ("green", "Green", 21), ("teal", "Teal", 33), ("blue", "Blue", 45),
                        ("purple", "Purple", 49), ("pink", "Pink", 53), ("white", "White", 3)]
     ## Akai palette entries a condition names (PADS.md): each the palette's
@@ -116,7 +116,7 @@ proc has_states*(c: JsonNode): bool = c{"states"}.get_elems.len > 0
 
 proc state_unlit*(x: JsonNode): bool =
   ## A state its switch shows unlit: dark, dim, or below full brightness.
-  x{"colour"}.get_int(0) <= 0 or x{"dim"}.get_bool(false) or x{"level"}.get_int(100) < 100
+  x{"color"}.get_int(0) <= 0 or x{"dim"}.get_bool(false) or x{"level"}.get_int(100) < 100
 
 proc unlit_state*(c: JsonNode): int =
   ## The one state of a control shown unlit (-1: none, or more than one).
@@ -127,7 +127,7 @@ proc unlit_state*(c: JsonNode): int =
     if x.state_unlit:
       if result >= 0: return -1
       result = k
-  if result < 0 and st.len == 2 and st[0]{"colour"}.get_int(0) > 0 and st[1]{"colour"}.get_int(0) > 0:
+  if result < 0 and st.len == 2 and st[0]{"color"}.get_int(0) > 0 and st[1]{"color"}.get_int(0) > 0:
     let (a, b) = (st[0]{"level"}.get_int(100), st[1]{"level"}.get_int(100))
     if a != b: result = (if a < b: 0 else: 1)
 

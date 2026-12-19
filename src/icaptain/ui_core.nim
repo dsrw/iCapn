@@ -204,7 +204,7 @@ proc apply_status(self: var UiApp, s: Status) =
 proc locked(self: UiApp): bool = self.remote.show != SHOW_RELEASE
 
 proc busy(self: UiApp, now: uint32): bool =
-  ## Someone's using the menus: a value being changed (or a name, a colour, a
+  ## Someone's using the menus: a value being changed (or a name, a color, a
   ## question, MIDI Teach), or a menu touched lately. An editor's upload
   ## waits till they're done (SYSEX.md, SE_BUSY): it would end what's being
   ## set, or undo it. (An editor's own screens aren't anyone's menus.)
@@ -382,8 +382,8 @@ proc on_input(self: var UiApp, ev: InputEvent) =
 
 proc led_preview(self: UiApp): UiState =
   ## What the footswitch LEDs should show. In setup they're dark, except the
-  ## live previews: the colour under focus on the palette screens (on every
-  ## switch), and the highlighted colour on the switch whose colour is being
+  ## live previews: the color under focus on the palette screens (on every
+  ## switch), and the highlighted color on the switch whose color is being
   ## picked.
   template cfg: untyped = self.view.config
   result.screen = self.ui.screen
@@ -453,7 +453,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   for i in 0 ..< eng.sw.len:
     if eng.sw[i].is_on: swbits = swbits or (1'u32 shl uint32(i and 31))
     mix(uint32(eng.sw[i].led))
-    # its colour as it's drawn now: a pad's pulses and blinks (PADS.md)
+    # its color as it's drawn now: a pad's pulses and blinks (PADS.md)
     mix(cast[uint32](int32(look_now(eng.sw[i].rgb, eng.pad_clock.beat, now))))
   mix(swbits)
   for e in eng.exp:

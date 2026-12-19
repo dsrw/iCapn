@@ -141,11 +141,11 @@ type
     roles*: seq[int]     ## per switch: 0 nothing, 1 the held switch, 2 down, 3 up, 4 + k knob k
     sel*: int            ## the selected knob
     value*, lo*, hi*: int
-    held_rgb*: int       ## the held switch's colour (its LED's), 0xRRGGBB
+    held_rgb*: int       ## the held switch's color (its LED's), 0xRRGGBB
     gear*: string        ## the selected knob's gear ("" if unknown) and name
     name*: string
     names*: seq[string]  ## every knob's short name, for the knob switches' labels
-    rgbs*: seq[int]      ## ...and colour, 0xRRGGBB
+    rgbs*: seq[int]      ## ...and color, 0xRRGGBB
 
   Ui* = object
     stack*: seq[NavEntry]
@@ -194,7 +194,7 @@ type
     status_transient*: bool    ## ...a knob or page changing, not the rig at rest
     knob_hold_sw*: int         ## a switch held toward knob editing, its ring shown (-1: none)
     knob_hold_pct*: int        ## ...how full, 0..100
-    knob_hold_look*: int       ## ...its colour lit (`pack_look`), -1: none (the accent)
+    knob_hold_look*: int       ## ...its color lit (`pack_look`), -1: none (the accent)
     mode_before*: SendMode     ## a switch's mode when its Mode edit began
     knob_edit*: KnobEditView   ## a switch's knobs being edited from the footswitches
     end_knob_edit*: bool       ## a hold on home while they are: back out of it (`ui_core` tells core0)
@@ -364,7 +364,7 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     result.add toggle_item(AC_SW_SHARED, "Same on every page", not cfg.switches[self.edit_index].paged)
   result.add value_item(AC_SW_MODE, "Mode", send_str(s.send_mode))
   if s.send_mode in QUIET_MODES:
-    # A page or tuner switch sends nothing: which page, and its colours (Go to
+    # A page or tuner switch sends nothing: which page, and its colors (Go to
     # page: lit on its page, unlit elsewhere; the tuner's lit while it's up).
     if s.send_mode == SEND_GO_PAGE:
       result.add value_item(AC_SW_TO_PAGE, "Page", cfg.page_str(s.to_page))
@@ -378,7 +378,7 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
     return
   if s.send_mode == SEND_PAD:
     # A pad (PADS.md): which pad (its note), and the channel it sends on. Its
-    # light is the host's, so there are no colours.
+    # light is the host's, so there are no colors.
     result.add value_item(AC_SW_PAD, "Pad", s.pad.label, editable = false, openable = true)
     result.add value_item(AC_SW_CHANNEL, "Channel", chan_str(s.channel))
     return
@@ -609,7 +609,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     of EK_PUSH: result = self.push_items(cfg)
     of EK_EXP: result = self.exp_items(cfg)
   of SC_COLOR_DETAIL:
-    # A colour is a hue at full brightness: where it's used sets how bright.
+    # A color is a hue at full brightness: where it's used sets how bright.
     let base = cfg.palette.hue(self.color_detail_index)
     result.add value_item(AC_CD_HEX, "Hex", "#" & base.to_hex, editable = false, openable = true)
     result.add action_item(AC_CD_INSERT, "Insert color after")
@@ -630,7 +630,7 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
       result.add value_item(AC_NONE, "All gear", $all, editable = false, openable = true)
       for g in gs: result.add value_item(AC_NONE, g.name, $g.count, editable = false, openable = true)
   of SC_CONTROL_LIST:
-    # Every control, in the fixed order control_at() dispatches on, labelled with
+    # Every control, in the fixed order control_at() dispatches on, labeled with
     # the STATIC control name (not the assigned name). Click opens that control's
     # editor (SC_EDIT); the act is unused (click() handles this screen positionally).
     for i in 0 ..< controls_count(cfg):

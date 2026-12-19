@@ -5,7 +5,7 @@
   "title": "Line 6 POD Go",
   "maker": "Line 6",
   "model": "POD Go, POD Go Wireless",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware 2.50",
   "sources": [
     {

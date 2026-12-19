@@ -5,7 +5,7 @@
   "title": "NUX Trident",
   "maker": "NUX",
   "model": "Trident (NME-5)",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "its English user manual (firmware V1 and later); PC IN on (Global Setting > MIDI)",
   "sources": [
     {

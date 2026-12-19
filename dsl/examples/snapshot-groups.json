@@ -46,14 +46,14 @@
       "index": 1,
       "label": "VRS",
       "on": {"press": [{"op": "apply", "group": "verse"}]},
-      "light": {"when": {"group": "verse"}, "colour": 4}
+      "light": {"when": {"group": "verse"}, "color": 4}
     },
     {
       "kind": "switch",
       "index": 2,
       "label": "CHO",
       "on": {"press": [{"op": "apply", "group": "chorus"}]},
-      "light": {"when": {"group": "chorus"}, "colour": 4}
+      "light": {"when": {"group": "chorus"}, "color": 4}
     },
     {
       "kind": "switch",
@@ -72,7 +72,7 @@
       "index": 4,
       "label": "VRB",
       "on": {"press": [{"op": "toggle", "gear": "reverb", "part": "on"}]},
-      "light": {"when": {"on": "reverb", "part": "on"}, "colour": 6}
+      "light": {"when": {"on": "reverb", "part": "on"}, "color": 6}
     }
   ]
 }

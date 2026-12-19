@@ -20,7 +20,7 @@
           {"op": "turn", "gear": "clean", "part": "on", "on": true}
         ]
       },
-      "light": {"when": {"on": "fuzz", "part": "on"}, "colour": 1}
+      "light": {"when": {"on": "fuzz", "part": "on"}, "color": 1}
     }
   ]
 }

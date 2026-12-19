@@ -23,7 +23,7 @@
           }
         ]
       },
-      "light": {"when": {"on": "drive", "part": "on"}, "colour": 2}
+      "light": {"when": {"on": "drive", "part": "on"}, "color": 2}
     }
   ]
 }

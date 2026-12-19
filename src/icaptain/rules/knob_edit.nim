@@ -25,7 +25,7 @@ const
   REPEAT_FAST_AFTER_MS* = 1200 ## ...and from this long after the press...
   REPEAT_FAST_MS* = 31      ## ...this often (0 to 127 held: about 5 s)
   EDIT_BLINK_MS* = 250      ## the held switch blinks at this half-period (the arrows stay steady)
-  KNOB_RGBS* = [            ## each knob's colour, in order from the first (cycled past the last):
+  KNOB_RGBS* = [            ## each knob's color, in order from the first (cycled past the last):
     0xFF7A00,               ## orange   fixed, so a rig always gives a knob the same one; none
     0x00C8B4,               ## teal     is the arrows' blue or a Done red, and the first three
     0xFF2EB4,               ## magenta  (most switches' every knob) are far apart
@@ -54,7 +54,7 @@ proc free_pairs(row: seq[int], held: int, from_right: bool): seq[int] =
   if held notin pair: pair else: @[]
 
 proc knob_rgb*(knob: int): int =
-  ## Knob `knob`'s colour (0-based, in the switch's order), as 0xRRGGBB.
+  ## Knob `knob`'s color (0-based, in the switch's order), as 0xRRGGBB.
   KNOB_RGBS[max(knob, 0) mod KNOB_RGBS.len]
 
 proc knob_level*(knob, selected: int): int =

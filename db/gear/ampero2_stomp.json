@@ -5,7 +5,7 @@
   "title": "Hotone Ampero II Stomp",
   "maker": "Hotone",
   "model": "Ampero II Stomp (MP-300)",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware V2.0.0's MIDI list (the V2.5.0 manual points to it)",
   "sources": [
     {

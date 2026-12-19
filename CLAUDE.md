@@ -16,6 +16,9 @@ correctness one, and it applies to calls into other people's code too:
 - Spelling only matters where a Nim name leaves Nim: a bare `importc`/`exportc` (the C or wasm
   symbol is the name as written), `$` or `parse_enum` on an enum without explicit strings (the
   text is the value as declared), and JS property names. Name those explicitly when renaming.
+- **American spelling** everywhere (code, the rig format, the editor's and the pedal's text, docs):
+  "color", "behavior", "center", "gray", "favorite", -ize. Vendored code and data and quoted
+  names keep theirs.
 - Don't drift into camelCase. `tests/test_style.nim` (in `test_all`) checks our Nim sources
   (not vendored code); its allowlist names each exception and why.
 
@@ -182,12 +185,12 @@ Two layers (see memory `icaptain-binding-layers`):
   interactive UI spec. Both predate much of the implementation: useful for
   intent, but check the code before trusting a detail. Don't cite `SPEC §n` in
   human-facing docs.
-- **Palette:** colours only (hues at full brightness), numbered 1..126 as shown;
-  0 is "none" and there's no black entry. Brightness is where a colour is used:
+- **Palette:** colors only (hues at full brightness), numbered 1..126 as shown;
+  0 is "none" and there's no black entry. Brightness is where a color is used:
   a switch lit at 100%, unlit at the rig's unlit brightness (10% default)
   unless it says (`Shade`, `models/palette.nim`). (The UI prototype used a
   0-based array displaying `i+1`.)
-- **Dim colours:** low brightnesses are floored so they stay visibly coloured
+- **Dim colors:** low brightnesses are floored so they stay visibly colored
   (LED and screen), except brightness 0, a deliberate "LED off".
 - **Board pins:** in a board descriptor, `-1` = `TBD_PIN` (not yet probed, treated
   as unwired) and `-2` = `NO_PIN` (feature absent); the HAL no-ops both.
@@ -198,7 +201,7 @@ Two layers (see memory `icaptain-binding-layers`):
   `hal/pico/flash.nim`); `tick` auto-saves 2.5 s after a change. rp2040js
   doesn't emulate flash erase/program, so saves don't persist in the sim.
 - **Known gaps / TODOs:**
-  - Pads (`PADS.md`, `pad.nim`): the colour messages follow Akai's published
+  - Pads (`PADS.md`, `pad.nim`): the color messages follow Akai's published
     APC mini mk2 protocol; how Loopy Pro and an MPK behave with the pedal is
     still to check on real ones (PADS.md, "To check").
   - `hal/pico/radio.nim`: the LC12S config-frame write is a stub (the stock

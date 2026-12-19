@@ -1,5 +1,5 @@
 # GPIO pins (gpio-pin.ts), IO_BANK0 (io.ts), the pads (pads.ts) and the PWM
-# (pwm.ts). Pin listeners are not modelled: nothing in the sim registers one,
+# (pwm.ts). Pin listeners are not modeled: nothing in the sim registers one,
 # so `checkForUpdates` has no effect.
 
 const

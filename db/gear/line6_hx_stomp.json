@@ -6,7 +6,7 @@
   "title": "Line 6 HX Stomp",
   "maker": "Line 6",
   "model": "HX Stomp",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware 3.80",
   "sources": [
     {

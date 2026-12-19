@@ -557,7 +557,7 @@ Please build me a pedal to control my {device}. Here's the button layout.
 3 and 4. Amp selection. Fender champ (brownish orange) or Marshal JMC800 (dark yellow). Exactly 1 of the 2 must always be active.
 5 - 4 state selector that controls what button 10 does. Cycles between clear/off, blue, purple, and white.
 6 - Tube screamer. Green
-7 - Big muff. Grey
+7 - Big muff. Gray
 8 - Flanger. Orange.
 9 - Delay. Blue.
 10 - activate the state set by button 5. On applies the effects associated with its color. Any effect not mentioned should be turned off. Toggling the switch off turns off the effects mentioned, but doesn't switch the amp. Only on touches the amp.

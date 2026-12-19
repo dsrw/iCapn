@@ -5,7 +5,7 @@
   "title": "BOSS GT-1000 / GT-1000CORE",
   "maker": "BOSS",
   "model": "GT-1000, GT-1000CORE",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "GT-1000 ver.4.02, GT-1000CORE ver.2.02; MAP SELECT on FIX (the default map)",
   "sources": [
     {

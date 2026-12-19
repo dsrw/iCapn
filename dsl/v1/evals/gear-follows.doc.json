@@ -58,7 +58,7 @@
       "kind": "switch",
       "index": 1,
       "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
-      "light": {"when": {"on": "drive", "part": "on"}, "colour": 1}
+      "light": {"when": {"on": "drive", "part": "on"}, "color": 1}
     },
     {
       "kind": "switch",

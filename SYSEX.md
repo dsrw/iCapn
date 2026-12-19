@@ -158,7 +158,7 @@ another: a pedal on the first layout is updated by hand, once (`SYSEX-DFU.md`).
 - **The rig it has, sent again** (a config whose rig, `rig.nim`, is the one
   it holds) changes nothing but which version it's synced to (`rig_id`,
   `rig_version`): the menus and the controls carry on.
-- **Someone using its menus** (a value being changed, a name, a colour, a
+- **Someone using its menus** (a value being changed, a name, a color, a
   question, MIDI Teach, or a menu touched in the last 2.5 s): BEGIN for target
   1 or 2 is refused with NAK 11, and so is a COMMIT if they started meanwhile.
   Send it again once they're done (INFO's flag 3 says when; the editor tries
@@ -357,7 +357,7 @@ Each event is a type byte and a fixed length:
 | 2 | the encoder turned | detents + 64, flags |
 | 3 | the encoder's push | flags |
 | 4 | a jack | index, position 0..127 (as read, before calibration) |
-| 5 | an LED | index, colour 0xRRGGBB `num4`: the switch's colour at its own lit or unlit level, before the pedal's overall brightness (so an editor's drawing reads the same in any room, at brightness 0 too) |
+| 5 | an LED | index, color 0xRRGGBB `num4`: the switch's color at its own lit or unlit level, before the pedal's overall brightness (so an editor's drawing reads the same in any room, at brightness 0 too) |
 | 6 | MIDI | route (bit 3 sent, else heard; bits 0..2 USB, radio, DIN: on a pedal whose DIN jacks are the radio's UART, the STD10, what's heard there is both), status & 0x7F, data1, data2 (0 if none) |
 | 7 | the page | `num2` (0x3FFF none) |
 | 8 | the config changed on the pedal | flags (bit 0 the rig, bit 1 its own settings), the rig's fingerprint `num5` |
@@ -512,7 +512,7 @@ taken). The pedal reads it only while its tuner is up and never answers it,
 not even garbled (no NAK: the next reading's along in 40 ms); closed, it drops
 it after comparing its first five bytes. It's a whole reading: once one (or
 Fractal's tuner message) has come, the pedal ignores note + pitch bend until
-its tuner closes, so other notes on the same cable (pads' colours, a keyboard)
+its tuner closes, so other notes on the same cable (pads' colors, a keyboard)
 can't throw it off (`TUNER.md`). E♭2 four cents flat is
 `F0 7D 49 43 2C 00 27 70 3C 0C 40 05 7A 0F F7`, and no pitch
 `F0 7D 49 43 2C 00 51 72 21 47 07 F7`; the firmware's `pitch_frame` makes it,

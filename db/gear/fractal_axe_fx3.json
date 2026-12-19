@@ -6,7 +6,7 @@
   "title": "Fractal Audio Axe-Fx III / FM3 / FM9",
   "maker": "Fractal Audio",
   "model": "Axe-Fx III (Mark I, Mark II, Turbo), FM3, FM9",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware of 2025-26 (owner's manuals as published); presets by bank select CC 0 plus program change, PC Mapping off",
   "sources": [
     {

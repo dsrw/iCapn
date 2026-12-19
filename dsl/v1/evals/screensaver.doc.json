@@ -37,7 +37,7 @@
         {
           "op": "light",
           "switch": {"add": [{"knob": "pedal", "part": "step"}, 1]},
-          "colour": {"palette": {"add": [{"knob": "pedal", "part": "step"}, 1]}}
+          "color": {"palette": {"add": [{"knob": "pedal", "part": "step"}, 1]}}
         },
         {
           "op": "if",
@@ -97,14 +97,14 @@
       "index": 1,
       "label": "DRV",
       "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
-      "light": {"when": {"on": "drive", "part": "on"}, "colour": 4}
+      "light": {"when": {"on": "drive", "part": "on"}, "color": 4}
     },
     {
       "kind": "switch",
       "index": 2,
       "label": "DLY",
       "on": {"press": [{"op": "toggle", "gear": "delay", "part": "on"}]},
-      "light": {"when": {"on": "delay", "part": "on"}, "colour": 6}
+      "light": {"when": {"on": "delay", "part": "on"}, "color": 6}
     }
   ]
 }

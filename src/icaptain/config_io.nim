@@ -100,7 +100,7 @@ proc normal(s: Switch, i: int): Switch =
     result.advanced = true
     return
   if s.send_mode in QUIET_MODES:
-    # What a page or tuner switch has: its label, colours and (Go to page) its page.
+    # What a page or tuner switch has: its label, colors and (Go to page) its page.
     result = d
     result.label = s.label
     result.paged = s.paged

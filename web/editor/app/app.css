@@ -92,7 +92,7 @@ a:hover{text-decoration:underline}
 .target.current small,.target.current .ic{color:#1a0f04}
 .target.current::after{content:"now";position:absolute;top:-8px;right:8px;font:600 10px Archivo,sans-serif;background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px;line-height:15px}
 .sw.target{border:1px dashed var(--accent)}.sw.target.current{background:var(--accent)!important}
-.sw.target,.encctl.target,.exp.target{color:light-dark(#1a0f04,var(--metal-ink))}   /* on the light orange (light mode), the pedal's light grey vanishes */
+.sw.target,.encctl.target,.exp.target{color:light-dark(#1a0f04,var(--metal-ink))}   /* on the light orange (light mode), the pedal's light gray vanishes */
 .sw.target .all,.encctl.target small,.exp.target small{color:inherit}
 .out{opacity:.5}
 .out:hover{opacity:.85}
@@ -184,7 +184,7 @@ svg.lines circle{fill:var(--accent)}
 .sim canvas#screen{cursor:pointer;touch-action:none;overscroll-behavior:contain}
 .sim canvas#screen:hover{box-shadow:0 0 0 2px var(--accent)}
 .enc{display:flex;justify-content:center;gap:6px;margin-top:6px}
-.enc button{width:36px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;padding:0}   /* an icon centred, not on the text's baseline */
+.enc button{width:36px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;padding:0}   /* an icon centered, not on the text's baseline */
 .log{font:11px/1.5 "JetBrains Mono",monospace;color:var(--dim);max-height:212px;display:flex;flex-direction:column;min-height:0}
 .log h6{margin:0 0 3px;font:600 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;flex:none}
 .log .lines{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:1px}
@@ -310,7 +310,7 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .statehead .pswatch{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;flex:none}
 .statehead .pswatch.dark{background-image:linear-gradient(135deg,transparent 45%,var(--line) 45%,var(--line) 55%,transparent 55%)}
 .statehead .hint{flex:1}
-.statecolour{display:flex;flex-direction:column;gap:6px}
+.statecolor{display:flex;flex-direction:column;gap:6px}
 .warn-chip{color:var(--bad);font-weight:700;padding:0 2px}
 .step .grow{flex:1}
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -444,7 +444,7 @@ h4.sech .btn.link{margin-left:auto;margin-right:4px;font-weight:500}
 .klsw.drop-to{outline:2px solid var(--accent);outline-offset:2px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
 .klsw.drag-ghost{transform:none}
 .krow .pswatch{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;flex:none}
-.kcolour{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px 26px}
+.kcolor{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px 26px}
 
 /* ---- the app (apple/, native.js): its toolbar does the top bar's work, and its panel (a window
    of its own) holds the right side ---- */

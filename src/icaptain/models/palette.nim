@@ -1,13 +1,13 @@
-## The colour palette and how a colour is shown at a brightness.
+## The color palette and how a color is shown at a brightness.
 ##
-## The palette holds colours only: each is a hue at full brightness. A palette
+## The palette holds colors only: each is a hue at full brightness. A palette
 ## index is the number shown in the UI, 1..126
 ## (`PALETTE_MIN_INDEX`..`PALETTE_MAX_INDEX`); 0 is "none". There's no black
-## entry: dark is brightness 0, or no colour.
+## entry: dark is brightness 0, or no color.
 ##
-## Brightness belongs to where a colour is used (`Shade`): a switch lit is its
-## colour at 100%, unlit at the rig's unlit brightness (10% unless the rig or
-## the switch says otherwise). A rules program's colours carry their brightness
+## Brightness belongs to where a color is used (`Shade`): a switch lit is its
+## color at 100%, unlit at the rig's unlit brightness (10% unless the rig or
+## the switch says otherwise). A rules program's colors carry their brightness
 ## the same way (`pack_look`).
 ##
 import ../core
@@ -21,7 +21,7 @@ type
     colors*: seq[Color]  ## hues at full brightness; logical indices 1..len, len <= PALETTE_MAX_INDEX
 
   Shade* = object
-    ## A palette colour as it's shown: at a brightness.
+    ## A palette color as it's shown: at a brightness.
     color*: int   ## palette index 1..; 0 = none (dark)
     level*: int   ## brightness, 0..100 percent; 0 = dark
 
@@ -87,9 +87,9 @@ proc scale_linear*(c: Color, pct: int): Color =
 
 proc scale_kept(c: Color, num, den: int): Color =
   ## Each channel times num/den, rounded to the nearest (not down: a faint
-  ## colour's lesser channels, half a step or more, stay in it, so it keeps its
-  ## hue), and the colour's main channels (a quarter of the strongest or more)
-  ## at least 1, so a faint colour stays lit. The one rounding rule for both an
+  ## color's lesser channels, half a step or more, stay in it, so it keeps its
+  ## hue), and the color's main channels (a quarter of the strongest or more)
+  ## at least 1, so a faint color stays lit. The one rounding rule for both an
   ## unlit level and the pedal's brightness: lit and unlit stay alike at any.
   if num <= 0: return Color()
   let top = max(int(c.r), max(int(c.g), int(c.b)))
@@ -106,8 +106,8 @@ proc shade*(color: int, level = FULL_LEVEL): Shade = Shade(color: color, level: 
 
 proc dark*(s: Shade): bool = s.color <= 0 or s.level <= 0
 
-# --- a rules program's colours: RGB with a brightness ------------------------
-# A program colour is an int: 0xRRGGBB in the low 24 bits and (100 - brightness)
+# --- a rules program's colors: RGB with a brightness ------------------------
+# A program color is an int: 0xRRGGBB in the low 24 bits and (100 - brightness)
 # above them, so a plain RGB is at full brightness ("RRGGBB/40" in a tree).
 
 proc pack_look*(rgb, level: int): int = (rgb and 0xFFFFFF) or ((100 - clamp(level, 0, 100)) shl 24)
@@ -133,14 +133,14 @@ proc valid_index*(self: Palette, index: int): bool =
   index >= PALETTE_MIN_INDEX and index <= self.colors.len
 
 proc hue*(self: Palette, index: int): Color =
-  ## The colour at full brightness; out of range: black.
+  ## The color at full brightness; out of range: black.
   if self.valid_index(index): self.colors[index - 1] else: OFF
 
 proc set_hue*(self: var Palette, index: int, c: Color) =
   if self.valid_index(index): self.colors[index - 1] = c
 
 proc look*(self: Palette, s: Shade): int =
-  ## A shade as a program colour (RGB + brightness).
+  ## A shade as a program color (RGB + brightness).
   if s.dark: 0 else: pack_look(color_rgb(self.hue(s.color)), s.level)
 
 const GAMMA28* = [0'u8, 0, 0, 1, 3, 5, 9, 13, 20, 27, 37,
@@ -156,7 +156,7 @@ proc gamma8*(percent: int): int =
 proc scale_brightness*(self: Color, percent: int): Color =
   ## Scale a color by a 0..100 brightness through the 2.8 gamma curve (SPEC §6/§7,
   ## MAX parity). Integer math, MCU-friendly. Rounded as an unlit level is
-  ## (`scale_kept`): a faint colour (a switch unlit at 1%) stays lit, in its hue
+  ## (`scale_kept`): a faint color (a switch unlit at 1%) stays lit, in its hue
   ## (its main channels kept, not every channel: a lesser one held at 1 would
   ## tint it), at any brightness.
   scale_kept(self, gamma8(percent), 255)
@@ -176,7 +176,7 @@ const LED_GAMMA = block:
   t
 
 const LED_SEEN = block:
-  ## The inverse of LED_GAMMA: an LED's output back to the colour it shows, so a
+  ## The inverse of LED_GAMMA: an LED's output back to the color it shows, so a
   ## picture of the LEDs (the editor's pedal) reads as they look, not as dark as
   ## their duty cycle.
   var t: array[256, uint8]
@@ -188,16 +188,16 @@ const LED_SEEN = block:
 
 proc led_seen*(c: Color): Color =
   ## How an LED output (`led_of`, scaled by the pedal's brightness) looks, as
-  ## a colour to draw: the LED gamma undone. The blue trim is left in.
+  ## a color to draw: the LED gamma undone. The blue trim is left in.
   Color(r: LED_SEEN[int(c.r)], g: LED_SEEN[int(c.g)], b: LED_SEEN[int(c.b)])
 
 const LED_BLUE_TRIM = 3   # 0..10: saturation-aware blue trim strength (3 = 30%)
 
 proc led_correct*(self: Color): Color =
-  ## WS2812 output correction (output-only; stored colours stay sRGB):
+  ## WS2812 output correction (output-only; stored colors stay sRGB):
   ##  1. per-channel gamma (LED_GAMMA) to undo the strip's linear PWM, and
   ##  2. a saturation-aware blue trim — pull blue toward the pixel's MIN channel by
-  ##     LED_BLUE_TRIM. That's zero when blue ~= the other channels (greys, white
+  ##     LED_BLUE_TRIM. That's zero when blue ~= the other channels (grays, white
   ##     stay neutral) but tames blue on blue-forward colors (e.g. the #00FF6B
   ##     teal still read a touch too blue even after gamma). Knob: LED_BLUE_TRIM.
   let r = int(LED_GAMMA[int(self.r)])
@@ -209,7 +209,7 @@ proc led_correct*(self: Color): Color =
 
 proc led_of*(base: Color, level: int): Color =
   ## LED output: gamma-correct the full hue, then dim it linearly by the
-  ## brightness, floored so a faint colour stays lit. Doing it in this order
+  ## brightness, floored so a faint color stays lit. Doing it in this order
   ## keeps low brightnesses proportional (10% of a bright hue stays visible)
   ## instead of the gamma squaring tiny channels to 0. Global display brightness
   ## is applied on top. Output-only; the screen uses `screen_of`.
@@ -222,12 +222,12 @@ proc led_of*(self: Palette, s: Shade): Color =
 proc led_of_look*(v: int): Color = led_of(rgb_color(v), look_level(v))
 
 # --- the screen ----------------------------------------------------------------
-# Swatches show the hue itself. A colour at a brightness below full (a switch
+# Swatches show the hue itself. A color at a brightness below full (a switch
 # unlit) is drawn dimmed only modestly, floored well above black, so it stays
-# clearly coloured on the screen; LED output (led_of) is separate.
+# clearly colored on the screen; LED output (led_of) is separate.
 
 const
-  SCREEN_FLOOR_PCT = 25   # the fill of a faint colour (% of its hue)
+  SCREEN_FLOOR_PCT = 25   # the fill of a faint color (% of its hue)
   SCREEN_TOP_PCT   = 88   # just under full; full jumps to 100 so lit pops
   SWATCH_OFF_BG*   = Color(r: 0x26, g: 0x2c, b: 0x3a)  # an empty slot's fill (a dark slate)
   SWATCH_OFF_EDGE* = Color(r: 0x44, g: 0x4c, b: 0x5c)
@@ -257,7 +257,7 @@ proc lift_blue(c: Color): Color =
   Color(r: c.r, g: c.g, b: BLUE_LIFT[int(c.b)])
 
 proc shown_of*(base: Color, level: int): Color =
-  ## A colour at a brightness as it's drawn: dimmed modestly and floored well
+  ## A color at a brightness as it's drawn: dimmed modestly and floored well
   ## above black. The screen adds its blue lift (`screen_of`); the editor
   ## draws this as it is.
   if base.is_black or level <= 0: return OFF
@@ -268,7 +268,7 @@ proc shown_of*(self: Palette, s: Shade): Color =
   if s.dark: OFF else: shown_of(self.hue(s.color), s.level)
 
 proc screen_of*(base: Color, level: int): Color =
-  ## How the screen draws a colour at a brightness: `shown_of` with the LCD's
+  ## How the screen draws a color at a brightness: `shown_of` with the LCD's
   ## blue lift.
   let c = shown_of(base, level)
   if c.is_black: OFF else: lift_blue(c)
@@ -285,7 +285,7 @@ proc swatch_color*(self: Palette, index: int): Color =
   if c.is_black: OFF else: lift_blue(c)
 
 proc swatch_edge*(self: Palette, index: int): Color =
-  ## The outline: the hue, so a black colour still shows its slot.
+  ## The outline: the hue, so a black color still shows its slot.
   if not self.valid_index(index): return SWATCH_OFF_EDGE
   let c = self.colors[index - 1]
   if c.is_black: SWATCH_OFF_EDGE else: lift_blue(c)
@@ -303,7 +303,7 @@ type RefShift* = object
   cleared*: int
 
 proc append*(self: var Palette, c: Color): bool =
-  ## Append a colour (the "+" tile). Returns false at the 126 cap.
+  ## Append a color (the "+" tile). Returns false at the 126 cap.
   if self.colors.len >= PALETTE_MAX_INDEX: return false
   self.colors.add c
   true

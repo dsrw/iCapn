@@ -2,7 +2,7 @@
 
 The pedal has a chromatic tuner on its own screen. It has no audio input: something
 that hears the instrument tells it the pitch over MIDI, either the app's tuner (an
-AUv3 audio unit for AUM, Loopy Pro and the like) or a modeller that sends its own
+AUv3 audio unit for AUM, Loopy Pro and the like) or a modeler that sends its own
 tuner (Fractal's). There's nothing to set: it shows the nearest note, in sharps, and
 how far off it is, so any tuning just works (E♭ standard reads D#, G#, C#, F#, A#, D#).
 
@@ -28,7 +28,7 @@ sharp).
 **The screen.** The note (D#2: the octave when the source gives it), the cents
 ("-4 cents"), a needle on a strip (±50 cents across it, amber off, green within ±2
 cents), and below it a strobe: stripes that drift right when sharp and left when
-flat, faster the further off (4 pixels a second per cent), and stand still when in
+flat, faster the further off (4 pixels a second percent), and stand still when in
 tune. With nothing heard it says "Play a note".
 
 **What it reads, only while it's up.** While it's closed, the pedal reads none of
@@ -49,7 +49,7 @@ this: one check per message, pitch bends aren't even queued, and PITCH is droppe
   note off for the note showing, or 1.5 seconds with nothing new, is "Play a note".
   Each channel keeps its own note and bend (the one heard last shows), so a channel
   per string can come later; a bend moves only its own channel's note.
-- **Stray notes.** Other notes come in on the same cable: Loopy Pro's pad colours (on
+- **Stray notes.** Other notes come in on the same cable: Loopy Pro's pad colors (on
   every channel: `PADS.md`), a keyboard. Ports and channels can't tell them from a
   tracker's (Loopy and the app's tuner share the iPhone's one USB connection), so:
   - once a SysEx reading (PITCH, or Fractal's) has been heard, notes and bends are
@@ -80,7 +80,7 @@ its own wire. The app's tuner listens for it.
 MIDI in) with a MIDI output named "Tuner". Its code is `apple/TunerKit`.
 
 - **Closed** (the start, and whenever the pedal says TUNER closed): bypassed. The audio
-  goes through untouched and nothing is analysed or sent; its detecting thread sleeps.
+  goes through untouched and nothing is analyzed or sent; its detecting thread sleeps.
   It reads its MIDI input only for TUNER.
 - **Open:** it detects the pitch of the first channel it hears, about 25 times a second
   over a 2048-sample window (43 ms at 48 kHz), off the audio thread, and sends each
@@ -131,7 +131,7 @@ is the reference if it matters.
 
 Neither has been tried on a real iPad with the pedal yet (TODO.md).
 
-## Licences
+## Licenses
 
 Our code is MIT. The tuner uses no library: YIN is implemented from the paper above,
 and the AUv3 uses only Apple's frameworks (AudioToolbox, AVFoundation, Accelerate).

@@ -21,7 +21,7 @@ const LIVE_DOC = """{"icapn": 1, "name": "Kept",
   "controls": [
     {"kind": "switch", "index": 1, "label": "BST", "on": {"press": [{"op": "toggle", "gear": "amp", "part": "boost"}],
                                                        "hold": [{"op": "pick", "gear": "amp", "part": "chan", "option": "lead"}]},
-     "light": {"when": {"on": "amp", "part": "boost"}, "colour": 1}},
+     "light": {"when": {"on": "amp", "part": "boost"}, "color": 1}},
     {"kind": "switch", "index": 2, "label": "CH", "on": {"press": [{"op": "next", "gear": "amp", "part": "chan"}]}},
     {"kind": "switch", "index": 3, "label": "GAIN", "edit_knobs": [{"gear": "amp", "part": "gain"}]}]}"""
 

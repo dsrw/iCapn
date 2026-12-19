@@ -6,7 +6,7 @@
   "title": "Sonicake Pocket Master",
   "maker": "Sonicake",
   "model": "Pocket Master",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "firmware 1.3.3 and later (BT and USB MIDI control from 1.3.3; the MIDI list is the V1.3.0 manual's)",
   "sources": [
     {

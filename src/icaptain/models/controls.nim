@@ -130,7 +130,7 @@ const PAGE_MODES* = {SEND_NEXT_PAGE, SEND_PREV_PAGE, SEND_GO_PAGE}
   ## A switch that changes the page (sends nothing).
 const QUIET_MODES* = PAGE_MODES + {SEND_TUNER}
   ## A switch that moves the pedal itself (its page, its tuner): it sends
-  ## nothing, and has only its label and colours.
+  ## nothing, and has only its label and colors.
 
 # --- pad helpers -----------------------------------------------------------
 

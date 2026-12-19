@@ -132,7 +132,7 @@ proc tick*(s: var LearnState, now: uint32): bool =
   true
 
 proc role_rgb*(r: LearnRole): int =
-  ## A footswitch's colour by its role, on its screen cell and its LED alike:
+  ## A footswitch's color by its role, on its screen cell and its LED alike:
   ## the arrows blue (as knob editing's), SEND green, DONE red; the rest dark.
   case r
   of LR_BACK, LR_NEXT: 0x2F81FF

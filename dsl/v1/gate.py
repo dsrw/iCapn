@@ -5,7 +5,7 @@
 Needs build/rulesc (tools/rulesc.nim), build/fm_eval (dsl/v1/fm_eval.nim) and build/runtime_gate
 (dsl/v1/runtime_gate.nim), each `nim c -d:release -o:build/<name> <source>`.
 <fm-dir> is dsl/fm from spike/fm-authoring (cases/*.jsonl and runs/gen-*/*.json). For each run
-whose behaviour passed every check, the passing round's fills go through expand_v1.assemble, then
+whose behavior passed every check, the passing round's fills go through expand_v1.assemble, then
 `rulesc lower` and `fm_eval` (this branch's reference engine) against the case's steps. The
 recorded v0.2 tree is scored the same way as a baseline, so an engine difference isn't blamed on v1.
 """

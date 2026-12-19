@@ -4,12 +4,12 @@
 ##
 ## The program is read in place (flash on the device). RAM holds only the live
 ## state: values, which controls are down or held, param values, timers and
-## snapshot slots, plus a fixed evaluation stack. Events come in recognised
+## snapshot slots, plus a fixed evaluation stack. Events come in recognized
 ## (press, release, hold, double-tap; `rules/gestures` does the timing on the
-## device). MIDI goes out through `sent`; `led` gives a switch's colour, label
+## device). MIDI goes out through `sent`; `led` gives a switch's color, label
 ## and blink, recomputed from state.
 ##
-## Values are 32-bit ints: bools 0/1, enums their value index, colours
+## Values are 32-bit ints: bools 0/1, enums their value index, colors
 ## 0xRRGGBB with a brightness above (`palette.pack_look`), strings a string-table index (>= 0) or, while a label is being
 ## built, a negative index into a scratch list.
 
@@ -62,7 +62,7 @@ type
     snap_stored: seq[uint8]     ## bit per slot, per snapshot
     position, value, rotate, switch_no: int  ## the current event's inputs
     number_in, channel_in: int  ## ...incoming MIDI's number and channel
-    lights: array[MAX_LIGHTS, int32] ## per switch: a colour set by a step (-1: none)
+    lights: array[MAX_LIGHTS, int32] ## per switch: a color set by a step (-1: none)
     enabled*: uint32            ## bit per control: off = ignored (made standard on the pedal)
     # The pedal itself (`OP_PEDAL`), kept up to date by the caller.
     power*: bool                ## on power (USB), or no battery to be on
@@ -470,12 +470,12 @@ proc run(self: var Runtime, entry: int): int =
       self.push(if b <= 0: x else: ((x mod b) + b) mod b)
     of OP_SET_LIGHT:
       let level = self.pop()
-      let colour = self.pop()
+      let color = self.pop()
       let sw = self.pop()
       if sw >= 1 and sw <= MAX_LIGHTS:
-        let v = if level < 0: colour
-                elif level == 0 or (colour and 0xFFFFFF) == 0: 0
-                else: pack_look(colour, level)
+        let v = if level < 0: color
+                elif level == 0 or (color and 0xFFFFFF) == 0: 0
+                else: pack_look(color, level)
         if self.lights[sw - 1] != int32(v):
           self.lights[sw - 1] = int32(v)
           self.dirty = true
@@ -634,7 +634,7 @@ proc enabled_ctl(self: Runtime, c: int): bool =
   c < 0 or ((self.enabled shr c) and 1) != 0
 
 proc switch_event*(self: var Runtime, c, ev: int) =
-  ## A recognised gesture (EV_PRESS .. EV_DOUBLETAP) on switch control c.
+  ## A recognized gesture (EV_PRESS .. EV_DOUBLETAP) on switch control c.
   if c < 0: return
   let p = self.prog
   self.clear_inputs()
@@ -669,8 +669,8 @@ proc edits_on_hold*(self: Runtime, c: int): bool =
   c >= 0 and self.prog.ctl_params(c) > 0 and self.prog.hdr(H_PARAM_EDIT) != 0
 
 proc lit_look*(p: Program, c: int): int =
-  ## Control c's colour lit: the brightest of the colours its light can show
-  ## (`pack_look`), read from its colour expression's constants; -1 when it has
+  ## Control c's color lit: the brightest of the colors its light can show
+  ## (`pack_look`), read from its color expression's constants; -1 when it has
   ## none (no light, or one only state decides).
   result = -1
   let entry = p.ctl_color(c)
@@ -864,11 +864,11 @@ proc eval_expr(self: var Runtime, code: int): int =
   result = self.run(code)
 
 proc light*(self: Runtime, i: int): int =
-  ## Switch i's (0-based) colour set by a step, or -1: its own light.
+  ## Switch i's (0-based) color set by a step, or -1: its own light.
   if i < 0 or i >= MAX_LIGHTS: -1 else: int(self.lights[i])
 
 proc led*(self: var Runtime, c: int, with_label = true): Led =
-  ## Control c's colour, label and blink, from the current state. A colour
+  ## Control c's color, label and blink, from the current state. A color
   ## a step set on its switch shows above its own (and doesn't blink).
   let p = self.prog
   if c < 0: return

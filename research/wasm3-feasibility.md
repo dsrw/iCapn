@@ -21,7 +21,7 @@ Cortex‑M0+ (ARMv6‑M / Thumb‑1), **neither GCC nor Clang can emit guarantee
 
 - GCC 15: `error: cannot tail-call: machine description does not have a sibcall_epilogue
   instruction pattern`. With tail calls disabled (`-DM3_HAS_TAIL_CALL=0`), GCC compiles the
-  dispatch to `blx` (a **real call**, `push {…,lr}` / `pop {…,pc}`) — it does **not** optimise it
+  dispatch to `blx` (a **real call**, `push {…,lr}` / `pop {…,pc}`) — it does **not** optimize it
   to a jump. Each executed wasm op then pushes a native C‑stack frame that only unwinds at the
   end of the run. A loop of a few hundred ops overflows the RP2040's ~8 KB main stack.
 - Clang/LLVM 22: the backend **crashes** — `fatal error: failed to perform tail call elimination

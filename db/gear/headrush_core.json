@@ -5,7 +5,7 @@
   "title": "HeadRush Core",
   "maker": "HeadRush",
   "model": "Core",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "software 5.2.0 (its user guide's \"External MIDI Control\"); Prog Change Recv on",
   "sources": [
     {

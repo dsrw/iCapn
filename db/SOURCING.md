@@ -46,7 +46,7 @@ In this order (what a switch most often does first):
 7. **Everything else documented:** tap tempo, tuner, looper, next / previous,
    expression: actions, toggles and knobs as fits.
 8. **What it sends back:** whether it echoes state (then the gear `follows`), and
-   anything richer (SysEx, names, tuner): in `notes`; that's for modeller profiles
+   anything richer (SysEx, names, tuner): in `notes`; that's for modeler profiles
    (TODO.md).
 
 ## 2. Sources and confidence
@@ -83,10 +83,10 @@ paste a manual's prose; keep names short, as the maker writes them.
 
 1. **The owner's gear:** Overloud TH-U (desktop, iOS, AUv3), Line 6 Helix and Helix
    Stadium (Native), Sonicake Pocket Master.
-2. **Cheap modellers with published charts:** Hotone Ampero (convert the v0.1
+2. **Cheap modelers with published charts:** Hotone Ampero (convert the v0.1
    record), Ampero II, Valeton GP-200 / GP-100, NUX MG-30 / Trident / MG-400, Mooer
    GE and Prime, Headrush.
-3. **The big modellers:** Fractal (Axe-Fx III, FM3, FM9), Kemper, Neural DSP Quad
+3. **The big modelers:** Fractal (Axe-Fx III, FM3, FM9), Kemper, Neural DSP Quad
    Cortex / Nano Cortex, Boss GT-1000 / GX-100 / Katana, Line 6 HX Stomp / Pod Go,
    IK Tonex.
 4. **Popular pedals and loopers with MIDI:** Strymon, Chase Bliss, Meris, Boss 500

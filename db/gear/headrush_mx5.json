@@ -5,7 +5,7 @@
   "title": "HeadRush MX5",
   "maker": "HeadRush",
   "model": "MX5",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "its user guide v1.5's \"External MIDI Control\"",
   "sources": [
     {

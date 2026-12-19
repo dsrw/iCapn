@@ -359,9 +359,9 @@ NVIC, SCB with VTOR and SCR, SysTick, the SIO divider), CPUID and its receive
 FIFO with its status and IRQ (SIO_IRQ_PROC0/1, core-local); shared: memory,
 peripherals, GPIO, the spinlocks, the clock. Every other IRQ line goes to both
 NVICs; SEV sets both cores' event registers (WFE wakes on an event, WFI on an
-interrupt; SEVONPEND is honoured); PSM `FRCE_OFF.proc1` holds core1 in reset
+interrupt; SEVONPEND is honored); PSM `FRCE_OFF.proc1` holds core1 in reset
 and releasing it restarts it in the bootrom (`multicore_reset_core1`). Not
-modelled: the interpolators (on neither core).
+modeled: the interpolators (on neither core).
 While both cores have work they take turns in lockstep windows of 1000 cycles
 (8 µs; `quantum`), aligned to multiples of it in emulated time: core0 runs to
 the end of a window, then core1 through the same window. While one is parked
@@ -374,7 +374,7 @@ at the same emulated times give the same hashes. `bench_dual.sh` times one core
 against two (dual is not slower: the UI no longer runs inline on core0's
 passes).
 
-**Not modelled** (as in the firmware today, never reached): a USB host, PIO state
+**Not modeled** (as in the firmware today, never reached): a USB host, PIO state
 machines running (forced instructions and the FIFOs are), I2C and DMA transfers
 (their registers are), the RTC. Reaching one sets a flag (`core.unsupported`,
 printed by `emu_bench`) so a run that would differ is known.

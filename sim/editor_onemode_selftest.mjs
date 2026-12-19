@@ -518,13 +518,13 @@ async function words(base) {
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
     await ev(`__t.setting('edit')`);
-    // the band rig: its Settings (nothing before "These go"), its palette's last colour in use
+    // the band rig: its Settings (nothing before "These go"), its palette's last color in use
     await ev(`__t.click('.btn', '⚙ Settings')`);
     await frame();
     check('Settings, no pedal connected: "These go with this rig", not "The rest"',
           /These go with this rig/.test(await panel()) && !/The rest goes/.test(await panel()));
-    check('...Remove colour 8 says why it can\'t (switch 10 uses it)',
-          /Colour 8 can't go while it's used: by switch 5 on Main, switch 5 on Effects, switch 10\./.test(await panel()), (await panel()).slice(-300));
+    check('...Remove color 8 says why it can\'t (switch 10 uses it)',
+          /Color 8 can't go while it's used: by switch 5 on Main, switch 5 on Effects, switch 10\./.test(await panel()), (await panel()).slice(-300));
     // its encoder: no Momentary any more
     await ev(`__t.hit(__t.item('enc', '0'))`);
     await frame();

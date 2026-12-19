@@ -17,19 +17,19 @@
 ## the caller asks `open` first, and the HAL only queues pitch bends then.
 ##
 ## A SysEx reading (PITCH or Fractal's) is whole: nothing else can change what
-## it says. Note + bend can't be told from other notes (pads' colours on every
+## it says. Note + bend can't be told from other notes (pads' colors on every
 ## channel, a keyboard), so once a SysEx reading's been heard, until the tuner
 ## closes, notes and bends are ignored. Before that, each channel keeps its
 ## own note and bend, the reading the channel heard last (a channel per string,
 ## poly, can read them all later); a bend moves only its own channel's note,
 ## and once any channel has bent, a note on a channel that never has (a pad's
-## colour, a key) shows nothing.
+## color, a key) shows nothing.
 
 from std/math import floor_div
 import ./sysex/codec
 
 const
-  BEND_CENTRE* = 8192        ## a 14-bit pitch bend's middle: no bend
+  BEND_CENTER* = 8192        ## a 14-bit pitch bend's middle: no bend
   BEND_RANGE_CENTS* = 200    ## ±2 semitones, MIDI's default (RPN 0)
   IN_TUNE_TENTHS* = 20       ## within ±2 cents (in tenths): in tune
   TUNER_IDLE_MS* = 1500'u32  ## nothing heard this long: no note (the idle state)
@@ -63,7 +63,7 @@ proc nearest(note, tenths: int): tuple[note, tenths: int] =
 proc reading*(note, bend: int, range_cents = BEND_RANGE_CENTS): tuple[note, tenths: int] =
   ## A note and a 14-bit bend as the nearest note (MIDI number) and how far
   ## off it is, in tenths of a cent (-500 .. 499).
-  let off = bend - BEND_CENTRE                  # -8192 .. 8191
+  let off = bend - BEND_CENTER                  # -8192 .. 8191
   let num = off * range_cents * 10              # tenths of a cent, x 8192
   let bent = (if num >= 0: (num + 4096) div 8192 else: -((-num + 4096) div 8192))
   nearest(note, bent)
@@ -77,7 +77,7 @@ proc clear(t: var Tuner) =
   t.bent = 0
   for c in 0 ..< 16:
     t.held[c] = -1
-    t.bend[c] = int16(BEND_CENTRE)
+    t.bend[c] = int16(BEND_CENTER)
 
 proc init*(_: typedesc[Tuner]): Tuner =
   result.clear()
@@ -163,7 +163,7 @@ proc pitch*(t: var Tuner, msg: open_array[uint8], now: uint32): bool =
     t.pc = NO_NOTE
     t.tenths = 0
     return
-  let h = int(get_num(msg, 7, 2)) - PITCH_CENTRE      # hundredths of a cent
+  let h = int(get_num(msg, 7, 2)) - PITCH_CENTER      # hundredths of a cent
   let (n, tenths) = nearest(int(msg[6]), (if h >= 0: (h + 5) div 10 else: -((-h + 5) div 10)))
   if n in 0 .. 127: t.show(n, tenths, now)
 

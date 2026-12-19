@@ -284,7 +284,7 @@ messages, the same tests.
   (`editor.held`: that fingerprint, and a hash of the rig as taken), so
   connecting again, even after a reload, finds them the same while it's
   unchanged here. Undo sends the rig as it was.
-- **The pedal's menus in use**: a value being changed (or a name, a colour, a
+- **The pedal's menus in use**: a value being changed (or a name, a color, a
   question, MIDI Teach), or any menu touched in the last 2.5 s. An upload
   then waits: the pedal refuses it (NAK `SE_BUSY`, at BEGIN, or at COMMIT if
   someone started meanwhile) and the editor sends it again every second till
@@ -359,7 +359,7 @@ procs work on it unchanged.
   port, taken from the stream. Raw MIDI on the port is ignored, so nothing
   counts twice.
 - `sendMidi(bytes)` sends MIDI to the pedal.
-- `onLeds(colours)` gets all of them on any change, batched per stream frame.
+- `onLeds(colors)` gets all of them on any change, batched per stream frame.
 - `getLeds()`, plus `start()` and `bootFast()`, which do nothing.
 - `stop()` lets go of the pedal: back to playing, its screen unlocked, the
   stream off, and no reconnecting.
@@ -422,7 +422,7 @@ Another pedal plugged in meanwhile isn't taken. Each `connected` means:
 decide the sync again, because the pedal may have been edited or reflashed
 meanwhile.
 
-**Colours.** A real pedal's LED colours come from the stream as shown, dimmed
+**Colors.** A real pedal's LED colors come from the stream as shown, dimmed
 by the pedal's own brightness. Don't send the simulator's `brightness: 100`
 (`link_full_brightness`) to a real pedal: brightness is the pedal's own
 setting.
@@ -515,7 +515,7 @@ On top of `SYSEX.md`'s commands (its "Connecting an editor" has the frames):
   count, jacks, encoder, screen, label length. The editor draws the pedal it
   finds and refuses gracefully when the firmware is too old for the rig.
 - **Watching.** The editor subscribes; the pedal then streams input events,
-  its LED colours when they change, every MIDI message it sends and hears
+  its LED colors when they change, every MIDI message it sends and hears
   (with where it came from: USB, DIN, radio), page changes, and a note when
   its config changes. A subscription has a lease: an editor that goes quiet
   is dropped, and the pedal goes back to playing with its screen unlocked.
@@ -548,9 +548,9 @@ On top of `SYSEX.md`'s commands (its "Connecting an editor" has the frames):
   name, not "iCap'n". `connect` only looks at names matching `/icap'?n/i`
   (its `match` option). The Mate's name should match too, or `connect` should
   ask each port with a HELLO (harmless: the ID is non-commercial 0x7D).
-- **LED colours as shown.** The stream's colours are dimmed by the pedal's
+- **LED colors as shown.** The stream's colors are dimmed by the pedal's
   brightness, so the editor draws a dim room's pedal dim. Streaming them
-  before brightness (a firmware change) would show the rig's own colours.
+  before brightness (a firmware change) would show the rig's own colors.
 - **A rig's first trip through a pedal** changes its fingerprint (above). A
   `merge` that left the pedal's untouched default switches out of the source
   would make the round trip exact.

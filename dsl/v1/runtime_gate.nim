@@ -112,7 +112,7 @@ proc run_pair(spec, tree: JsonNode): seq[string] =
       let mine = rt.led(c)
       let theirs = reference.led(id)
       if mine.color.hex != theirs.color.to_upper_ascii and not (mine.color == 0 and theirs.color == ""):
-        result.add &"{label}: {id} colour {mine.color.hex} vs reference {theirs.color}"
+        result.add &"{label}: {id} color {mine.color.hex} vs reference {theirs.color}"
       if mine.label != theirs.label:
         result.add &"{label}: {id} label '{mine.label}' vs reference '{theirs.label}'"
     for s, id in syms.states:

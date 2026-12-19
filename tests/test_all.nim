@@ -42,14 +42,14 @@ include ./test_tuner     # the tuner (TUNER.md)
 include ./test_live_store # the state the pedal keeps of each rig (live_store.nim)
 
 suite "palette and shades":
-  test "the palette is colours only, 1-based, no black":
+  test "the palette is colors only, 1-based, no black":
     var p = default_palette()
     check p.count == 8
     check p.hue(1).to_hex == "FF2B2B" and p.hue(8).to_hex == "F2F4FF"
     check p.hue(0) == OFF and p.hue(9) == OFF            # none / out of range: dark
     for i in 1 .. p.count: check p.hue(i) != OFF
 
-  test "a shade: a colour at a brightness":
+  test "a shade: a color at a brightness":
     let p = default_palette()
     check shade(4).level == 100 and shade(4, 140).level == 100
     check shade(0).dark and shade(4, 0).dark and not shade(4, 1).dark
@@ -59,7 +59,7 @@ suite "palette and shades":
     check int(dim.r) in 20 .. 30                              # 10% of 255
     check dim.r < p.led_of(shade(1, 50)).r
 
-  test "a very low brightness keeps its colour (floor), except dark":
+  test "a very low brightness keeps its color (floor), except dark":
     let teal = parse_hex("00E0C0")
     let f = led_of(teal, 1)
     check f.r == 0 and f.g >= 1 and f.b >= 1                  # 1% of a teal stays teal
@@ -68,9 +68,9 @@ suite "palette and shades":
     check faint.g >= 1 and faint.b >= 1 and faint.r == 0
     check led_of(teal, 1).scale_brightness(0) == OFF
     let purple = led_of(parse_hex("9B3CFF"), 1).scale_brightness(70)
-    check purple.r >= 1 and purple.b >= 1 and purple.g == 0   # its minor green doesn't turn it grey
+    check purple.r >= 1 and purple.b >= 1 and purple.g == 0   # its minor green doesn't turn it gray
 
-  test "a program colour packs RGB and brightness; plain RGB is full":
+  test "a program color packs RGB and brightness; plain RGB is full":
     check pack_look(0xFF2B2B, 100) == 0xFF2B2B
     let v = pack_look(0xFF2B2B, 10)
     check look_rgb(v) == 0xFF2B2B and look_level(v) == 10
@@ -166,7 +166,7 @@ suite "engine: switches -> MIDI + feedback (M2)":
     eng.switch_edge(0, true)
     check not eng.sw[0].is_on
     check eng.sw[0].led == LED_UNLIT
-    # unlit: its colour at the rig's unlit brightness
+    # unlit: its color at the rig's unlit brightness
     check eng.shade_of(0) == shade(eng.config.switches[0].color, eng.config.system.unlit_level)
 
   test "midi feedback: a value other than on/off is ignored":
@@ -296,7 +296,7 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     let p2 = load_palette(txt)
     check p2 == c.palette
 
-  test "a switch unlit: the rig's brightness, off, its own, or another colour":
+  test "a switch unlit: the rig's brightness, off, its own, or another color":
     var s = default_switch(1)
     s.color = 3
     check s.lit_shade == shade(3, 100)
@@ -307,7 +307,7 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     s.unlit_level = 40; s.unlit_color = 6; s.lit_level = 70
     check s.unlit_shade(10) == shade(6, 40) and s.lit_shade == shade(3, 70)
 
-  test "swatches show the hue; the screen keeps a faint colour visibly coloured":
+  test "swatches show the hue; the screen keeps a faint color visibly colored":
     let red = Color(r: 0xff, g: 0, b: 0)
     var p: Palette
     check p.append(red)
@@ -331,9 +331,9 @@ suite "config JSON round-trip (M3, SPEC §3a)":
     check int(c.b) < 0x6B                          # a real cut
     check led_correct(Color(r: 0xFF, g: 0xFF, b: 0xFF)) == Color(r: 0xFF, g: 0xFF, b: 0xFF)
     check led_correct(OFF) == OFF
-    # neutrals stay neutral: grey in -> equal-channel grey out (blue trim is a no-op)
-    let grey = led_correct(Color(r: 0x80, g: 0x80, b: 0x80))
-    check grey.r == grey.g and grey.g == grey.b
+    # neutrals stay neutral: gray in -> equal-channel gray out (blue trim is a no-op)
+    let gray = led_correct(Color(r: 0x80, g: 0x80, b: 0x80))
+    check gray.r == gray.g and gray.g == gray.b
 
   test "a low brightness stays visible on the LED (no gamma crush)":
     let teal = Color(r: 0, g: 0xFF, b: 0x6B)
@@ -397,13 +397,13 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
     let charging = cfg.system.battery_charging
-    ui.fire_hold(cfg)                        # a confirm: cancelled
+    ui.fire_hold(cfg)                        # a confirm: canceled
     check ui.screen == SC_SYSTEM and cfg.system.battery_charging == charging
     ui.open_switch_editor(0)
     ui.sel = 0                               # Label: the keyboard
     ui.click(cfg)
     check ui.screen == SC_KEYBOARD
-    ui.fire_hold(cfg)                        # cancelled
+    ui.fire_hold(cfg)                        # canceled
     check ui.screen == SC_EDIT
     ui.sel = 2
     ui.click(cfg)
@@ -733,7 +733,7 @@ suite "config persistence (SPEC §3)":
     check back.switches[2].label == "ZAP"
     check back.palette == c.palette
     check back.system.unlit_level == 25
-    check back.switches == c.switches               # colours, lit and unlit
+    check back.switches == c.switches               # colors, lit and unlit
 
   test "advanced controls, labels and the advanced source round-trip":
     var c = default_config()
@@ -1242,7 +1242,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     cfg.switches[1].color = 6
     check round_trips(cfg)
 
-  test "a switch's colour, lit and unlit":
+  test "a switch's color, lit and unlit":
     ui.open_switch_editor(0)
     check ui.row_of(cfg, AC_SW_UNLIT_COLOR) >= 0
     ui.sel = ui.row_of(cfg, AC_SW_COLOR)
@@ -1258,7 +1258,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     check cfg.switches[0].unlit_level == -1          # the rig's
     ui.set_row(cfg, AC_SW_UNLIT, 1)
     check cfg.switches[0].unlit_level == 0           # off
-    check ui.row_of(cfg, AC_SW_UNLIT_COLOR) < 0      # (no colour when it's off)
+    check ui.row_of(cfg, AC_SW_UNLIT_COLOR) < 0      # (no color when it's off)
     check round_trips(cfg)
     ui.set_row(cfg, AC_SW_UNLIT, 6)
     check cfg.switches[0].unlit_level == 15
@@ -1269,7 +1269,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     ui.click(cfg)
     check cfg.switches[0].unlit_color == 4
     check round_trips(cfg)
-    ui.sel = ui.row_of(cfg, AC_SW_UNLIT_COLOR)      # picking its own colour: the same again
+    ui.sel = ui.row_of(cfg, AC_SW_UNLIT_COLOR)      # picking its own color: the same again
     ui.click(cfg)
     ui.rotate(cfg, 2)
     ui.click(cfg)
@@ -1564,7 +1564,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.confirm_sel = 1; ui.click(cfg)                  # No
     check ui.screen == SC_RIG and cfg == was
     ui.click(cfg)
-    ui.fire_hold(cfg)                                  # held: cancelled
+    ui.fire_hold(cfg)                                  # held: canceled
     check ui.screen == SC_RIG and cfg == was
     ui.click(cfg); ui.click(cfg)                       # Yes
     check ui.screen == SC_MAIN and ui.stack.len == 1

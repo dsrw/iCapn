@@ -107,7 +107,7 @@ runs correctly under `--mm:arc`**:
 Also important: **ORC already works on the RP2040** — the firmware's own `probe/build_pico.sh` builds
 with `--mm:orc -d:useMalloc --os:any --cpu:arm -d:checks:off`. So baseline **wall #1** (osalloc
 "port memory manager") is *already solved* in your firmware config via `-d:useMalloc`. The real
-blocker was **wall #2**: the front-end reads stdlib **source** and sem-analyses at runtime
+blocker was **wall #2**: the front-end reads stdlib **source** and sem-analyzes at runtime
 (`pathutils.copyFile`, filesystem). The split-VM design (§3–§5) removes the front-end entirely, so
 wall #2 never fires.
 
@@ -143,7 +143,7 @@ old one the baseline assumed:
    → **Fix:** on the host, force-compile the entire reachable call graph ahead of time, serialize
    `procToCodePos`+`code`, and stub `compile()` to a pure table lookup that errors on a miss. Then
    `vmgen` and the typed ASTs are not needed on-device.
-2. **Some opcodes still deref live `PType`/`PSym` at runtime.** Catalogued from `vm.nim`/`vmmem`/
+2. **Some opcodes still deref live `PType`/`PSym` at runtime.** Cataloged from `vm.nim`/`vmmem`/
    `vmlayout`/`vmvalue`:
    - `opcInitObj` (W=type) → `initObj` **walks the PType tree** (fields via `PNode` reclists,
      `baseClass` chain) to set object type-headers and recurse into aggregate fields.
@@ -245,7 +245,7 @@ templates** — these expand on the **host** at bake time. What must *execute on
 expanded, imperative handler bodies:
 
 - **Types:** `int`/`bool`/`char`/`enum`, `string`, `seq[T]`, small **value objects/tuples**
-  (MidiMsg, Color, Pad), `range`/`set` for small bitmasks. **No** generics-at-runtime (monomorphised
+  (MidiMsg, Color, Pad), `range`/`set` for small bitmasks. **No** generics-at-runtime (monomorphized
   on host), **no** closures/first-class procs (keep handlers top-level) if we want `procs` table empty,
   **no** `ref` cycles.
 - **Control flow:** `if`/`case`/`while`/`for`-over-range, proc calls, early return.

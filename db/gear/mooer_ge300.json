@@ -5,7 +5,7 @@
   "title": "Mooer GE300",
   "maker": "Mooer",
   "model": "GE300",
-  "kind": "modeller",
+  "kind": "modeler",
   "covers": "the GE300 owner's manual's CC map (screens at firmware V1.1.0); PC mapping left at its defaults",
   "sources": [
     {

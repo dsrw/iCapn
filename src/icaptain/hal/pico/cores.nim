@@ -73,7 +73,7 @@ proc lockout_start*() =
 proc lockout_end*() =
   if core1_ready: multicore_lockout_end_blocking()
 
-# --- render signalling -----------------------------------------------------------
+# --- render signaling -----------------------------------------------------------
 
 var
   epoch {.volatile.}: uint32          # redraw requests; core0 writes

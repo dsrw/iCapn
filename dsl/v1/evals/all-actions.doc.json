@@ -62,19 +62,19 @@
       "index": 1,
       "label": "DRV",
       "on": {"press": [{"op": "toggle", "gear": "drive", "part": "on"}]},
-      "light": {"when": {"on": "drive", "part": "on"}, "colour": 1}
+      "light": {"when": {"on": "drive", "part": "on"}, "color": 1}
     },
     {
       "kind": "switch",
       "index": 2,
       "on": {"press": [{"op": "pick", "gear": "pedal", "part": "amp", "option": "b"}]},
-      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "b"]}, "colour": 4, "unlit": "off"}
+      "light": {"when": {"eq": [{"option": "pedal", "part": "amp"}, "b"]}, "color": 4, "unlit": "off"}
     },
     {
       "kind": "switch",
       "index": 3,
       "on": {"press": [{"op": "trigger", "gear": "delay", "part": "tap"}]},
-      "light": {"while": "down", "colour": 3, "unlit": "off"}
+      "light": {"while": "down", "color": 3, "unlit": "off"}
     },
     {
       "kind": "switch",
@@ -85,7 +85,7 @@
       ],
       "start": "solo",
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw4"}]},
-      "light": {"when": {"or": [{"group": "verse"}, {"group": "solo"}]}, "colour": 2, "unlit": "off"}
+      "light": {"when": {"or": [{"group": "verse"}, {"group": "solo"}]}, "color": 2, "unlit": "off"}
     },
     {
       "kind": "switch",
@@ -93,7 +93,7 @@
       "on": {"press": [{"op": "next", "gear": "looper", "part": "option"}]},
       "light": {
         "by": {"option": "looper", "part": "option"},
-        "colours": {"recording": 1, "playing": 4},
+        "colors": {"recording": 1, "playing": 4},
         "labels": {"recording": "REC", "playing": "PLAY"}
       }
     },
@@ -101,7 +101,7 @@
       "kind": "switch",
       "index": 6,
       "on": {"press": [{"op": "apply", "group": "solo"}]},
-      "light": {"when": {"group": "solo"}, "colour": 5, "unlit": "off"}
+      "light": {"when": {"group": "solo"}, "color": 5, "unlit": "off"}
     },
     {
       "kind": "expression",
@@ -112,7 +112,7 @@
       "kind": "switch",
       "index": 7,
       "on": {"press": [{"op": "pick", "gear": "looper", "part": "option", "option": "empty", "send": false}]},
-      "light": {"colour": 2, "level": 10}
+      "light": {"color": 2, "level": 10}
     }
   ]
 }

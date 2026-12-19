@@ -39,7 +39,7 @@
 ##   params      PARAM_WORDS each:   channel (a `channel_word`), cc, min, max, default, step, label,
 ##                                  short (its switch's label while editing knobs),
 ##                                  its switch while editing knobs (+ 1; 0: the board's),
-##                                  its colour then (2 words: 0x100 or red, green shl 8 or
+##                                  its color then (2 words: 0x100 or red, green shl 8 or
 ##                                  blue; 0, 0: its place's, `knob_rgb`)
 ##   lists       the arrays the offsets above point at
 ##   status      what the pedal's status says (`H_STATUS_OFF`; 0: none):
@@ -65,8 +65,8 @@ const
   MAGIC* = 0x5249            ## "IR"
   FORMAT_VERSION* = 15          ## 15: no `persist` bits (the pedal keeps every state: `live_store`),
                                 ## the resync steps (`H_RESYNC`)
-                                ## 14: a param's short name, switch and colour, a control's arrows (editing knobs)
-                                ## 13: a colour below -1 is a pad's, `pad.pad_code` (PADS.md), drawn
+                                ## 14: a param's short name, switch and color, a control's arrows (editing knobs)
+                                ## 13: a color below -1 is a pad's, `pad.pad_code` (PADS.md), drawn
                                 ## in time by the pedal
                                 ## 12: a list's "chosen" steps, stored once (the state's chosen
                                 ## table, OP_CHOOSE, OP_CHOOSE_STEP); nested steps capped (MAX_NESTING)
@@ -157,7 +157,7 @@ type
     ## on the stack; actions consume theirs.
     OP_RET           ## end of a handler or expression
     OP_PUSH          ## v: push a 16-bit value
-    OP_PUSH_WIDE     ## hi, lo: push a 32-bit value (colours)
+    OP_PUSH_WIDE     ## hi, lo: push a 32-bit value (colors)
     OP_GET           ## s: push state s
     OP_CTL_DOWN      ## c: push 1 if control c is down
     OP_CTL_HELD      ## c: push 1 if control c is held
@@ -196,7 +196,7 @@ type
     OP_SET_SW_VALUE  ## i: pop a value for standard switch i
     OP_SCALE         ## pop hi, lo, x: push x (0..127) over [lo, hi], rounded
     OP_MOD           ## pop b, a: push a mod b (0..b-1; a itself when b <= 0)
-    OP_SET_LIGHT     ## pop level (-1: the colour's own), colour, switch (1-based):
+    OP_SET_LIGHT     ## pop level (-1: the color's own), color, switch (1-based):
                      ## light it so, above its own light, until cleared
     OP_CLEAR_LIGHT   ## pop a switch (1-based; 0: every switch): back to its own light
     OP_MAP_WIDE      ## n, (hi, lo) x n: pop i, push 32-bit v[i] (or -1 out of range)
@@ -368,7 +368,7 @@ proc param_switch*(p: Program, i: int): int =
   ## The switch (0-based) that picks param i while editing knobs; -1: the board's.
   p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 8) - 1
 proc param_rgb*(p: Program, i: int): int =
-  ## Param i's colour while editing knobs, 0xRRGGBB; -1: its place's (`knob_rgb`).
+  ## Param i's color while editing knobs, 0xRRGGBB; -1: its place's (`knob_rgb`).
   let hi = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 9) and 0xFFFF
   if (hi and 0x100) == 0: -1
   else: ((hi and 0xFF) shl 16) or (p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 10) and 0xFFFF)

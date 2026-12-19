@@ -207,7 +207,7 @@ proc tuner_frame*(open: bool): seq[uint8] =
   encode(Frame(cmd: CMD_TUNER_STATE, seq: 0, body: @[uint8(ord(open))]))
 
 const
-  PITCH_CENTRE* = 8192         ## PITCH's cents: 14-bit hundredths of a cent, offset binary (8192: in tune)
+  PITCH_CENTER* = 8192         ## PITCH's cents: 14-bit hundredths of a cent, offset binary (8192: in tune)
   PITCH_LEN* = 15              ## PITCH with a note, F0..F7
   NO_PITCH_LEN* = 12           ## ...with none
 
@@ -217,7 +217,7 @@ proc pitch_frame*(note = -1, hundredths = 0): seq[uint8] =
   var b: seq[uint8]
   if note >= 0:
     b.add uint8(note)
-    b.put_num(uint32(clamp(hundredths, -PITCH_CENTRE, PITCH_CENTRE - 1) + PITCH_CENTRE), 2)
+    b.put_num(uint32(clamp(hundredths, -PITCH_CENTER, PITCH_CENTER - 1) + PITCH_CENTER), 2)
   encode(Frame(cmd: CMD_PITCH, seq: 0, body: b))
 
 proc decode_frame*(msg: open_array[uint8], f: var Frame): Decoded =

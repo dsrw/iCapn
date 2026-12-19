@@ -18,8 +18,8 @@ from ../../../src/icaptain/rules/document import standard_switch
 from ../../../src/icaptain/rules/knob_edit import KnobLayout, KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
 from ../../../src/icaptain/models/palette import FULL_LEVEL, rgb_color, to_hex
 from ../../../src/icaptain/rig import blob_fingerprint
-from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLINK_FIRST, pad_colour, pad_index,
-  pad_behaviour
+from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLINK_FIRST, pad_color, pad_index,
+  pad_behavior
 
 const
   OLD_DRAFT = "icapn-draft"         ## the one document, before there were rigs
@@ -39,7 +39,7 @@ const
 
 const
   UNDO_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>"""
-  PICK_ICON = """<svg viewBox="-1.5 1.5 24 24" width="16" height="16" overflow="visible" aria-hidden="true"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></svg>"""  ## the picker (Select): an arrow, as the pointer it makes (a little right, and up a pixel: where it looks centred)
+  PICK_ICON = """<svg viewBox="-1.5 1.5 24 24" width="16" height="16" overflow="visible" aria-hidden="true"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></svg>"""  ## the picker (Select): an arrow, as the pointer it makes (a little right, and up a pixel: where it looks centered)
   HAND_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg>"""  ## Play: a hand, as the pointer it makes
   PANEL_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>"""   ## the panel (a narrow window: over the pedal), shown or hidden
   REDO_ICON = """<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>"""
@@ -300,7 +300,7 @@ var
   g_on: Table[string, bool]       ## what the pedal last sent, per part: "gear.part"
   g_opt: Table[string, string]
   g_knob: Table[string, int]
-  g_pad: Table[string, int]       ## a pad's colour as the computer last sent it (PADS.md: `PadColour`)
+  g_pad: Table[string, int]       ## a pad's color as the computer last sent it (PADS.md: `PadColor`)
   sim_states: seq[tuple[id: string, names: seq[string]]]   ## the running program's memories, by number
   midi_log: seq[string]           ## newest last
   pedal: JsSim                    ## a real pedal, connected or coming back (nil: the simulator)
@@ -670,7 +670,7 @@ proc pedal_event(kind: cstring, index, value: int) =
     of KNOBS:
       if value < 0 and not g.is_memory: return  # gear's knob not yet known
       g_knob[id] = value
-    of PADS: g_pad[id] = value                  # the computer's colour for it (PADS.md)
+    of PADS: g_pad[id] = value                  # the computer's color for it (PADS.md)
     else: return
   of "page":
     # The editor's page is the pedal's (a pedal with another rig on it: not yet).
@@ -681,11 +681,11 @@ proc pedal_event(kind: cstring, index, value: int) =
     page = ids[index]
   of "screen":                    # home, or not: the hold button's setup or back
     pedal_home = value == 0
-  of "midi":                      # heard by the pedal: a pad's colour (PADS.md), on any channel
+  of "midi":                      # heard by the pedal: a pad's color (PADS.md), on any channel
     if value < 0: return
     let (st, n, v) = (value shr 16, (value shr 8) and 127, value and 127)
     if (st and 0xE0) != 0x80: return
-    let c = if (st and 0xF0) == 0x90: pad_colour((st and 15) + 1, v) else: 0
+    let c = if (st and 0xF0) == 0x90: pad_color((st and 15) + 1, v) else: 0
     var any = false
     for id, g in doc{"gear"}.get_fields:
       for p in g.pads:
@@ -754,7 +754,7 @@ proc restart_sim() =
     if any: redraw(), bytes, byte_list(up.config))
   sim.boot_fast()
   sim.start()
-  sim.link_full_brightness()      # the pedal's own dimming isn't the rig's: show colours as they are
+  sim.link_full_brightness()      # the pedal's own dimming isn't the rig's: show colors as they are
   sim_states = program_states(up.program)
   sim.link_subscribe(pedal_event)
   sim_live = Live(to: sim, is_sim: true, sent: fp_hex(up.fingerprint), base: up.config)
@@ -1581,17 +1581,17 @@ proc knob_shown(g: JsonNode, id: string, kn: JsonNode, named: bool): VNode =
   else: knob_icon(g_knob.get_or_default(memory_name(id, kn.part_id), -1), kn.name_of("?"))
 
 proc pad_dot(id: string, p: JsonNode): VNode =
-  ## A pad as its chip shows it: the colour the computer last gave it (dark
+  ## A pad as its chip shows it: the color the computer last gave it (dark
   ## till then), pulsing or blinking as it says (PADS.md).
   let c = g_pad.get_or_default(memory_name(id, p.part_id))
   let name = p.name_of("?")
-  let b = pad_behaviour(c)
+  let b = pad_behavior(c)
   let cls = if c == 0: "pad" elif b >= BLINK_FIRST: "pad blink" elif b >= PULSE_FIRST: "pad pulse" else: "pad"
   let level = if b < PULSE_FIRST: PAD_LEVELS[b] else: 100
   let rgb = PAD_PALETTE[pad_index(c)]
   let scale = proc (x: int): int = x * level div 100
   let hex = "#" & to_hex((scale(rgb shr 16) shl 16) or (scale((rgb shr 8) and 255) shl 8) or scale(rgb and 255), 6).to_lower_ascii
-  result = build_html(italic(class = cls, title = name & (if c == 0: ": dark" else: ": colour " & $pad_index(c) &
+  result = build_html(italic(class = cls, title = name & (if c == 0: ": dark" else: ": color " & $pad_index(c) &
                       " on channel " & $(b + 1))))
   if c != 0: discard result.styled("background:" & hex)
 
@@ -1716,7 +1716,7 @@ proc group_pill(id: string, rel: seq[(string, string)]): VNode =
     proc onclick(ev: Event, n: VNode) = rig_item_click(ev, "group", id)
 
 proc led_glow(seen: string): string =
-  ## A ring's colour, "#rrggbb" as it looks, glowing when it's bright.
+  ## A ring's color, "#rrggbb" as it looks, glowing when it's bright.
   if seen.len != 7 or seen == "#000000": return "--c:#111;--g:0"
   let v = parse_hex_int(seen[1 .. ^1])
   let m = max(v shr 16, max((v shr 8) and 255, v and 255))
@@ -1733,13 +1733,13 @@ proc alt_words(): string = (if mac: "⌥" else: "Alt")
 proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(sw_slot(i), cur_page())
   let shared = doc.shared(sw_slot(i))
-  var colour = led_hex(leds[i - 1])                       # the simulator's LED, as it looks
-  if colour == "" and c != nil and c{"light"} != nil and c["light"]{"pad"} == nil:   # unlit (an always-lit one: lit; a pad's: dark)
-    let k = light_colours(c)
-    if doc.light_mode(c) == "always": colour = doc.shade_hex(k.colour, k.level)
+  var color = led_hex(leds[i - 1])                       # the simulator's LED, as it looks
+  if color == "" and c != nil and c{"light"} != nil and c["light"]{"pad"} == nil:   # unlit (an always-lit one: lit; a pad's: dark)
+    let k = light_colors(c)
+    if doc.light_mode(c) == "always": color = doc.shade_hex(k.color, k.level)
     else:
       let (uc, ul) = doc.unlit_shade(k)
-      colour = doc.shade_hex(uc, ul)
+      color = doc.shade_hex(uc, ul)
   let short = label_text(c)
   result = build_html(button(class = "sw " & item_class("switch", $i, rel) & (if sw_down[i - 1]: " down" else: ""),
                             `data-t` = "switch", `data-id` = $i,
@@ -1751,7 +1751,7 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
     proc onclick(ev: Event, n: VNode) =
       # (Pressed on pointerdown, in `start`: held while the pointer's down.)
       if choosing() or ev.click_of.select: click_item("switch", $i)
-  discard result[0].styled(led_glow(colour))
+  discard result[0].styled(led_glow(color))
 
 proc exp_row(j: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(exp_slot(j))
@@ -3121,25 +3121,25 @@ proc order_buttons(i, n: int, move: proc (to: int)): VNode =
 
 proc light_modes(c: JsonNode, now: string): seq[(string, string)] =
   ## What a switch's light can follow.
-  let derived = doc.derived_light(c, light_colours(c))
+  let derived = doc.derived_light(c, light_colors(c))
   if derived != nil:
-    result.add ("first", if derived{"pad"} != nil: "The pad's colour" else: "Following its first step")
+    result.add ("first", if derived{"pad"} != nil: "The pad's color" else: "Following its first step")
   result.add ("down", "While pressed")
   result.add ("cond", "If…")
   if now == "by": result.add ("by", "Depending on…")    # (one from a file: If… turns it into one)
   if now == "pad" or doc.first_pad[0] != "":
-    result.add ("pad", if derived != nil and derived{"pad"} != nil: "Another pad's colour" else: "A pad's colour")
+    result.add ("pad", if derived != nil and derived{"pad"} != nil: "Another pad's color" else: "A pad's color")
   result.add ("always", "Always")
 
 proc pad_cond_choices(k: string, n: int): (string, seq[(string, string)]) =
-  ## What a pad's condition can be (lit, dark, a named colour, a colour
+  ## What a pad's condition can be (lit, dark, a named color, a color
   ## number), and which it is.
   var shown = if k == "pad_lit": "lit" elif n == 0: "dark" else: "number"
   var opts = @[("lit", "is lit"), ("dark", "is dark")]
-  for (_, name, c) in PAD_COLOUR_NAMES:
+  for (_, name, c) in PAD_COLOR_NAMES:
     opts.add ($c, "is " & name)
     if k == "pad_eq" and n == c: shown = $c
-  opts.add ("number", "has colour number…")
+  opts.add ("number", "has color number…")
   (shown, opts)
 
 type CondEdit = proc (f: proc (d, x: JsonNode): JsonNode)
@@ -3218,7 +3218,7 @@ proc cond_editor(key: string, x: JsonNode, prompt: string, upd: CondEdit, switch
               of "number": x.set_cond_value("pad_eq", %(if x.cond_kind == "pad_eq" and x.cond_number > 0: x.cond_number else: 1))
               else: x.set_cond_value("pad_eq", %parse_int(v))))
           if shown == "number":
-            num_in(n, prompt & ": the colour number", proc (v: int) =
+            num_in(n, prompt & ": the color number", proc (v: int) =
               upd(proc (d, x: JsonNode): JsonNode = x.set_cond_value("pad_eq", %v)), 0, 127)
         else: discard
 
@@ -3295,7 +3295,7 @@ proc step_grip(at: StepList, k, n: int, key: string): VNode =
             move_step(at, k, k + 1)
 
 proc swatch(n, cur, level: int, title: string, pick: proc (n: int)): VNode =
-  ## Palette colour n, shown at `level`; dimmed, ringed in the colour at full
+  ## Palette color n, shown at `level`; dimmed, ringed in the color at full
   ## brightness, so you can tell which it is.
   result = build_html(button(class = if n == cur: "swatch on" else: "swatch", title = title & $n)):
     proc onclick(ev: Event, v: VNode) = pick(n)
@@ -3304,7 +3304,7 @@ proc swatch(n, cur, level: int, title: string, pick: proc (n: int)): VNode =
 
 proc swatches(cur, level: int, title: string, pick: proc (n: int)): VNode =
   build_html(tdiv(class = "swatches")):
-    for n in 1 .. doc.colours: swatch(n, cur, level, title, pick)
+    for n in 1 .. doc.colors: swatch(n, cur, level, title, pick)
 
 proc timer_choice(cur, prompt: string, pick: proc (id: string)): VNode =
   var xs = @[("", "Pick a timer…")]
@@ -3319,27 +3319,27 @@ proc timer_choice(cur, prompt: string, pick: proc (id: string)): VNode =
     else: pick(v))
 
 proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: proc (d, x: JsonNode))): VNode =
-  ## Set a light: which switch, its colour (a palette colour, off, or one
+  ## Set a light: which switch, its color (a palette color, off, or one
   ## from a value), how bright.
-  let c = a{"colour"}
-  let ckind = if c.kind == JInt: "colour" elif c.kind == JString: "off" else: "from"
+  let c = a{"color"}
+  let ckind = if c.kind == JInt: "color" elif c.kind == JString: "off" else: "from"
   let level = a{"level"}
   let lv = if level == nil: FULL_LEVEL elif level.kind == JInt: level.get_int else: FULL_LEVEL
   build_html(span(class = "lightstep")):
     text "switch"
     source_editor(key & ":sw", prompt & ": switch", a{"switch"}, nil, heard, 1, SWITCHES,
       proc (f: proc (d, v: JsonNode): JsonNode) = upd(proc (d, x: JsonNode) = x["switch"] = f(d, x{"switch"})))
-    choice(ckind, @[("colour", "a colour"), ("off", "off"), ("from", "a colour by number")], prompt & ": colour",
+    choice(ckind, @[("color", "a color"), ("off", "off"), ("from", "a color by number")], prompt & ": color",
       proc (v: string) =
         upd(proc (d, x: JsonNode) =
           case v
-          of "off": x["colour"] = %"off"
-          of "from": x["colour"] = %*{"palette": 1}
-          else: x["colour"] = %DEFAULT_LIT))
+          of "off": x["color"] = %"off"
+          of "from": x["color"] = %*{"palette": 1}
+          else: x["color"] = %DEFAULT_LIT))
     if ckind == "from":
-      source_editor(key & ":col", prompt & ": colour number", c["palette"], nil, heard, 1, doc.colours,
+      source_editor(key & ":col", prompt & ": color number", c["palette"], nil, heard, 1, doc.colors,
         proc (f: proc (d, v: JsonNode): JsonNode) =
-          upd(proc (d, x: JsonNode) = x["colour"]["palette"] = f(d, x["colour"]["palette"])))
+          upd(proc (d, x: JsonNode) = x["color"]["palette"] = f(d, x["color"]["palette"])))
     if ckind != "off":
       text "brightness"
       source_editor(key & ":lv", prompt & ": brightness", (if level == nil: %FULL_LEVEL else: level), nil, heard,
@@ -3348,9 +3348,9 @@ proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: pro
             let n = f(d, (if x{"level"} == nil: %FULL_LEVEL else: x["level"]))
             if n.kind == JInt and n.get_int == FULL_LEVEL: x.drop "level" else: x["level"] = n))
       if level == nil or level.kind == JInt: text "%"
-    if ckind == "colour":
+    if ckind == "color":
       tdiv(class = "swatches-row"):
-        swatches(c.get_int, lv, "Colour ", proc (n: int) = upd(proc (d, x: JsonNode) = x["colour"] = %n))
+        swatches(c.get_int, lv, "Color ", proc (n: int) = upd(proc (d, x: JsonNode) = x["color"] = %n))
 
 proc value_words(r: JsonNode): string =
   ## Where an option comes from, for "the option Loop mode holds", "the
@@ -3559,16 +3559,16 @@ const UNLIT_CHOICES = ["rig", "off", "level", "other"]
 
 proc look_editor(k: Look, what: string, commit: proc (k: Look), unlit = true, lit = true,
                  unlit_label = "Unlit"): VNode =
-  ## A light's colour, how bright it is lit (without `lit`, neither), and (with `unlit`)
-  ## unlit: dim (at the rig's brightness, or its own), off, or another colour.
+  ## A light's color, how bright it is lit (without `lit`, neither), and (with `unlit`)
+  ## unlit: dim (at the rig's brightness, or its own), off, or another color.
   let rig = doc.rig_unlit
   let (uc, ul) = doc.unlit_shade(k)
   build_html(tdiv(class = "light")):
     if lit:
-      span: text "Colour"
-      swatches(k.colour, FULL_LEVEL, "Colour ", proc (n: int) =
+      span: text "Color"
+      swatches(k.color, FULL_LEVEL, "Color ", proc (n: int) =
         var x = k
-        x.colour = n
+        x.color = n
         commit(x))
       span: text "Brightness"
       tdiv(class = "lit-when"):
@@ -3585,12 +3585,12 @@ proc look_editor(k: Look, what: string, commit: proc (k: Look), unlit = true, li
         sw
         choice(UNLIT_CHOICES[ord(k.unlit)],
                @[("rig", "Dim (" & $rig & "%, the rig's)"), ("off", "Off"), ("level", "Dim to…"),
-                 ("other", "Another colour")], what & " unlit", proc (v: string) =
+                 ("other", "Another color")], what & " unlit", proc (v: string) =
           var x = k
           x.unlit = Unlit(UNLIT_CHOICES.find(v))
           if x.unlit == UL_LEVEL: x.unlit_level = (if k.unlit_level >= 0: k.unlit_level else: rig)
-          if x.unlit == UL_OTHER and x.unlit_colour <= 0:
-            x.unlit_colour = if k.colour == 1: min(2, doc.colours) else: 1
+          if x.unlit == UL_OTHER and x.unlit_color <= 0:
+            x.unlit_color = if k.color == 1: min(2, doc.colors) else: 1
           commit(x))
         if k.unlit in {UL_LEVEL, UL_OTHER}:
           percent_in(ul, what & " unlit brightness", proc (v: int) =
@@ -3599,23 +3599,23 @@ proc look_editor(k: Look, what: string, commit: proc (k: Look), unlit = true, li
             commit(x), lo = 0)
       if k.unlit == UL_OTHER:
         span()
-        swatches(k.unlit_colour, ul, "Unlit colour ", proc (n: int) =
+        swatches(k.unlit_color, ul, "Unlit color ", proc (n: int) =
           var x = k
-          x.unlit_colour = n
+          x.unlit_color = n
           commit(x))
 
 # --- a light depending on an option -----------------------------------------------------
 
 proc by_row(s: Slot, i: int, o: JsonNode, e: JsonNode): VNode =
-  ## One option's light: dark, a colour, or lit while a condition holds.
+  ## One option's light: dark, a color, or lit while a condition holds.
   let oid = o{"id"}.get_str
   let name = o.name_of(oid)
   let kind = if e == nil or (e.kind == JString and e.get_str == "off"): "dark"
              elif e.kind == JObject and e{"when"} != nil: "cond"
              elif e.is_read("pad"): "pad"
-             else: "colour"
-  var kinds = @[("dark", "Dark"), ("colour", "A colour"), ("cond", "While…")]
-  if kind == "pad" or doc.first_pad[0] != "": kinds.add ("pad", "A pad's colour")
+             else: "color"
+  var kinds = @[("dark", "Dark"), ("color", "A color"), ("cond", "While…")]
+  if kind == "pad" or doc.first_pad[0] != "": kinds.add ("pad", "A pad's color")
   build_html(tdiv(class = "branch")):
     tdiv(class = "bname"): text name
     tdiv(class = "lit-when"):
@@ -3627,21 +3627,21 @@ proc by_row(s: Slot, i: int, o: JsonNode, e: JsonNode): VNode =
         cond_editor("light:sw" & $i & ":" & oid, e{"when"}, "Its light on " & name,
           proc (f: proc (d, x: JsonNode): JsonNode) =
             edit_ctl(s, proc (d, c: JsonNode) =
-              let x = c["light"]["colours"][oid]
+              let x = c["light"]["colors"][oid]
               x["when"] = f(d, x{"when"})))
       if kind == "pad":
         part_picker("light-by-pad:sw" & $i & ":" & oid, "Its light on " & name, W_PAD, e["pad"].get_str,
           e["part"].get_str,
           proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) =
-            c["light"]["colours"][oid] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
-          proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["colours"][oid]["part"] = %v),
+            c["light"]["colors"][oid] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
+          proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["colors"][oid]["part"] = %v),
           no_memory = true)
     if kind notin ["dark", "pad"]:
       look_editor(look_of(e), "Its light on " & name, proc (k: Look) =
         edit_ctl(s, proc (d, c: JsonNode) = d.set_by_look(c, oid, k)), unlit = kind == "cond")
 
 proc light_if_editor(s: Slot, i: int, c: JsonNode): VNode =
-  ## If… (a condition, its colour), each Else if (its condition, its colour), Otherwise (unlit).
+  ## If… (a condition, its color), each Else if (its condition, its color), Otherwise (unlit).
   let l = c["light"]
   let k = look_of(l)
   build_html(tdiv(class = "iflight")):
@@ -3683,7 +3683,7 @@ proc by_light_editor(s: Slot, i: int, c: JsonNode): VNode =
       part_picker(key, "Its light", W_OPTIONS, gid, pid,
         proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) = d.set_light_by(c, id)),
         proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = d.set_light_by(c, gid, v)))
-    for o in doc.gear(gid).list_part(pid).options: by_row(s, i, o, l{"colours"}{o{"id"}.get_str})
+    for o in doc.gear(gid).list_part(pid).options: by_row(s, i, o, l{"colors"}{o{"id"}.get_str})
 
 proc rgb_hex(rgb: int): string = "#" & rgb_color(rgb).to_hex
 
@@ -3692,9 +3692,9 @@ proc flip(s: var seq[string], key: string) =
   if k >= 0: s.delete k else: s.add key
 
 proc edit_knob_row(s: Slot, gid, kid, words: string, on, full: bool, named: bool,
-                   own, auto: string, colour, rgb: int): VNode =
-  ## A knob holding the switch can edit: ticked, it does; its colour then (its own palette
-  ## `colour`, else its place's; `rgb` as shown), and while each knob gets a switch, the
+                   own, auto: string, color, rgb: int): VNode =
+  ## A knob holding the switch can edit: ticked, it does; its color then (its own palette
+  ## `color`, else its place's; `rgb` as shown), and while each knob gets a switch, the
   ## name its switch shows (`own`; empty: `auto`, the box's placeholder).
   let key = "kcol:" & $s.index & "/" & gid & "/" & kid
   proc set_entry(f: proc (x: JsonNode)) =
@@ -3716,8 +3716,8 @@ proc edit_knob_row(s: Slot, gid, kid, words: string, on, full: bool, named: bool
               if want_it: xs.add %*{"gear": gid, "part": kid}
               c["edit_knobs"] = xs)
       if on:
-        let dot = build_html(button(class = "pswatch", title = "Its colour while editing",
-                                    `aria-label` = words & ": its colour")):
+        let dot = build_html(button(class = "pswatch", title = "Its color while editing",
+                                    `aria-label` = words & ": its color")):
           proc onclick(ev: Event, v: VNode) = open_rows.flip(key)
         discard dot.styled("background:" & rgb_hex(rgb))
         dot
@@ -3728,15 +3728,15 @@ proc edit_knob_row(s: Slot, gid, kid, words: string, on, full: bool, named: bool
             if v == "": x.drop "label" else: x["label"] = %v.to_upper_ascii),
           "in short", auto, label_chars())
     if on and key in open_rows:
-      tdiv(class = "kcolour"):
-        swatches(colour, FULL_LEVEL, "Colour ", proc (n: int) =
-          set_entry(proc (x: JsonNode) = x["colour"] = %n))
-        button(class = "btn small" & (if colour <= 0: " on" else: "")):
+      tdiv(class = "kcolor"):
+        swatches(color, FULL_LEVEL, "Color ", proc (n: int) =
+          set_entry(proc (x: JsonNode) = x["color"] = %n))
+        button(class = "btn small" & (if color <= 0: " on" else: "")):
           text "Automatic"
-          proc onclick(ev: Event, v: VNode) = set_entry(proc (x: JsonNode) = x.drop "colour")
+          proc onclick(ev: Event, v: VNode) = set_entry(proc (x: JsonNode) = x.drop "color")
 
 proc knob_cell(sw, k: int, name, full: string, rgb: int): VNode =
-  ## A knob's switch in the layout, in its knob's colour as the pedal shows it.
+  ## A knob's switch in the layout, in its knob's color as the pedal shows it.
   let hex = "#" & rgb_color(rgb).to_hex
   let ink = if ((rgb shr 16) and 0xFF) * 3 + ((rgb shr 8) and 0xFF) * 6 + (rgb and 0xFF) < 1300: "#fff" else: "#000"
   result = build_html(span(class = "klsw knob", title = "Footswitch " & $(sw + 1) & ": " & full)):
@@ -3850,7 +3850,7 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
           edit_knob_row(s, g, k, words, i >= 0, now.len >= EDIT_KNOBS_MAX, named,
                         (if i >= 0: now[i]{"label"}.get_str else: ""),
                         (if i >= 0: knob_label(auto[i], label_chars()) else: ""),
-                        (if i >= 0: now[i]{"colour"}.get_int(0) else: 0),
+                        (if i >= 0: now[i]{"color"}.get_int(0) else: 0),
                         (if i >= 0: rgbs[i] else: 0))
       if named:
         hint("The boxes: what each knob's switch shows, up to " & $label_chars() &
@@ -3958,8 +3958,8 @@ proc part_steps_add(root, words: string): VNode =
 
 proc has_part_steps(root: string): bool = doc.read_doc_steps(root).get_elems.len > 0
 
-proc state_row(s: Slot, k: int, momentary, colours: bool): VNode =
-  ## One state: its colour (a switch's), name, and When chosen steps.
+proc state_row(s: Slot, k: int, momentary, colors: bool): VNode =
+  ## One state: its color (a switch's), name, and When chosen steps.
   let c = doc.control(s, cur_page())
   let x = c["states"][k]
   let sid = states_list_id(c)
@@ -3969,8 +3969,8 @@ proc state_row(s: Slot, k: int, momentary, colours: bool): VNode =
   let (sc, sl) = doc.state_shade(x)
   build_html(tdiv(class = "eventbox state")):
     tdiv(class = "evhead statehead"):
-      if colours:
-        let dot = build_html(button(class = "pswatch" & (if sc == 0: " dark" else: ""), title = "Its colour")):
+      if colors:
+        let dot = build_html(button(class = "pswatch" & (if sc == 0: " dark" else: ""), title = "Its color")):
           proc onclick(ev: Event, v: VNode) = open_rows.flip(key)
         discard dot.styled("background:" & (if sc == 0: "transparent" else: doc.shade_hex(sc, sl)))
         dot
@@ -3983,16 +3983,16 @@ proc state_row(s: Slot, k: int, momentary, colours: bool): VNode =
         button(class = "x", title = "Take this state out"):
           text "✕"
           proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = d.remove_state(d.control(s, cur_page()), k))
-    if colours and key in open_rows:
-      tdiv(class = "statecolour"):
-        swatches(x{"colour"}.get_int(0), FULL_LEVEL, "Colour ", proc (n: int) =
+    if colors and key in open_rows:
+      tdiv(class = "statecolor"):
+        swatches(x{"color"}.get_int(0), FULL_LEVEL, "Color ", proc (n: int) =
           upd(proc (x: JsonNode) = x.set_state_look(n, x{"level"}.get_int(FULL_LEVEL), x{"dim"}.get_bool(false))))
         tdiv(class = "lit-when"):
           let how = if sc == 0: "off" elif x{"dim"}.get_bool(false): "dim" elif x{"level"} != nil: "level" else: "full"
           choice(how, @[("full", "Bright"), ("dim", "Dim (" & $doc.rig_unlit & "%, the rig's)"), ("level", "At…"), ("off", "Dark")],
                  "How bright", proc (v: string) =
             upd(proc (x: JsonNode) =
-              let col = if x{"colour"}.get_int(0) > 0: x["colour"].get_int else: DEFAULT_LIT
+              let col = if x{"color"}.get_int(0) > 0: x["color"].get_int else: DEFAULT_LIT
               case v
               of "off": x.set_state_look(0, FULL_LEVEL, false)
               of "dim": x.set_state_look(col, FULL_LEVEL, true)
@@ -4000,7 +4000,7 @@ proc state_row(s: Slot, k: int, momentary, colours: bool): VNode =
               else: x.set_state_look(col, FULL_LEVEL, false)))
           if how == "level":
             percent_in(x{"level"}.get_int(FULL_LEVEL), "Its brightness", proc (v: int) =
-              upd(proc (x: JsonNode) = x.set_state_look(x{"colour"}.get_int(DEFAULT_LIT), v, false)))
+              upd(proc (x: JsonNode) = x.set_state_look(x{"color"}.get_int(DEFAULT_LIT), v, false)))
     if has_part_steps(root): steps_editor(doc_steps_of(root), root)
     else: tdiv: part_steps_add(root, "+ step")
     if k > 0 or not momentary:
@@ -4028,13 +4028,13 @@ proc states_options(s: Slot, c: JsonNode, momentary: bool, let_go = "let go"): V
         text "Starts at"
         choice(doc.starts_at(c), names, "Starts at", proc (v: string) =
           edit_ctl(s, proc (d, c: JsonNode) = d.set_starts_at(c, v)))
-      hint("Where it is when the pedal starts: shown in its colour, its steps not run.")
+      hint("Where it is when the pedal starts: shown in its color, its steps not run.")
 
-proc states_editor(s: Slot, momentary, colours: bool): VNode =
-  ## A control's states, each with its colour, name and steps; + state.
+proc states_editor(s: Slot, momentary, colors: bool): VNode =
+  ## A control's states, each with its color, name and steps; + state.
   let c = doc.control(s, cur_page())
   build_html(tdiv(class = "states")):
-    for k in 0 ..< c{"states"}.get_elems.len: state_row(s, k, momentary, colours)
+    for k in 0 ..< c{"states"}.get_elems.len: state_row(s, k, momentary, colors)
     tdiv(class = "adds"):
       if not momentary:
         button_to("+ state", proc () = edit_ctl(s, proc (d, c: JsonNode) = d.add_state(c)), "btn small")
@@ -4100,7 +4100,7 @@ proc switch_panel(i: int): VNode =
     let shown_mode = if mode == "momentary": "states" else: mode
     tdiv(class = "modes three"):
       mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", shown_mode)
-      mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a colour and steps", shown_mode)
+      mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", shown_mode)
       mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", shown_mode)
     if mode == "tap_or_hold":
       hint("Written as ordinary steps: When pressed turns it on or off; When let go, if it was held at least the hold time (" &
@@ -4135,9 +4135,9 @@ proc switch_panel(i: int): VNode =
     var lmode = if c != nil: doc.light_mode(c) else: "none"
     if lmode == "first" and if_key in if_lights: lmode = "cond"     # (chosen: its If stays up)
     if stated:
-      hint("Each state's colour is its light: click a state's dot to change it.")
+      hint("Each state's color is its light: click a state's dot to change it.")
     elif c != nil and c{"light"} == nil and c.steps_any:
-      hint("No light: it stays dark. Picking a colour gives it one.")
+      hint("No light: it stays dark. Picking a color gives it one.")
     elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
     if c != nil and c{"light"} != nil:
       tdiv(class = "field lit-when"):
@@ -4158,10 +4158,10 @@ proc switch_panel(i: int): VNode =
       light_if_editor(s, i, c)
     elif lmode == "by":
       by_light_editor(s, i, c)
-    elif c != nil and c{"light"}{"pad"} != nil: discard    # (the computer's colours: nothing to pick)
+    elif c != nil and c{"light"}{"pad"} != nil: discard    # (the computer's colors: nothing to pick)
     else:
-      look_editor(if c != nil: light_colours(c) else: look_of(nil), "Its light", proc (k: Look) =
-        edit_ctl(s, proc (d, c: JsonNode) = d.recolour(c, k)), unlit = lmode != "always")
+      look_editor(if c != nil: light_colors(c) else: look_of(nil), "Its light", proc (k: Look) =
+        edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), unlit = lmode != "always")
     if c != nil and c{"light"} != nil and not stated:
       tdiv: button_to("No light", proc () =
         edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
@@ -4585,8 +4585,8 @@ proc action_row(id: string, n: int): VNode =
 
 proc pad_row(id: string, p: JsonNode): VNode =
   ## A pad: its name and its note (pressed: Note On, let go: Note Off, on the
-  ## gear's channel; the computer colours it with a Note On on that note:
-  ## PADS.md); behind ⋯, its When its colour changes steps.
+  ## gear's channel; the computer colors it with a Note On on that note:
+  ## PADS.md); behind ⋯, its When its color changes steps.
   let pid = p.part_id
   let root = "pad:" & id & "/" & pid
   let has = has_part_steps(root)
@@ -4602,8 +4602,8 @@ proc pad_row(id: string, p: JsonNode): VNode =
    if has or (id & "/" & pid) in open_rows:
     tr(class = "more"):
       td(colspan = "5"):
-        if has: part_steps_block(root, "When its colour changes")
-        else: tdiv(class = "adds"): part_steps_add(root, "+ When its colour changes")
+        if has: part_steps_block(root, "When its color changes")
+        else: tdiv(class = "adds"): part_steps_add(root, "+ When its color changes")
 
 # --- the Pedal: its own values, and the rig's memories (its parts that are only remembered) ------
 
@@ -4885,13 +4885,13 @@ proc gear_panel(id: string): VNode =
           for n in 0 ..< g.actions.len: action_row(id, n)
       if g.pads.len > 0:
         sec_head("Pads", "")
-        hint("A switch that presses a pad lights in the colour the computer gives it: Loopy Pro with this " &
-             "pedal's Device Type set to an Akai APC, or a DAW that colours Akai pads.")
+        hint("A switch that presses a pad lights in the color the computer gives it: Loopy Pro with this " &
+             "pedal's Device Type set to an Akai APC, or a DAW that colors Akai pads.")
         table(class = "t"):
           tr:
             th: text "Pad"
             th(title = "Note On when pressed, Note Off when let go"): text "Note"
-            th(title = "The colour the computer last gave it"): text "Now"
+            th(title = "The color the computer last gave it"): text "Now"
             th()
             th()
           for p in g.pads: pad_row(id, p)
@@ -5257,19 +5257,19 @@ proc page_panel(id: string): VNode =
           page = doc.page_ids[0]
           sel = Sel(t: "page", id: page), "btn danger")
 
-proc colour_row(n: int): VNode =
-  ## One palette colour.
-  let uses = doc.colour_uses(n)
+proc color_row(n: int): VNode =
+  ## One palette color.
+  let uses = doc.color_uses(n)
   let used = uses.len > 0
   let sw = build_html(italic(class = "pswatch"))
   discard sw.styled("background:" & doc.hex_of(n))
   build_html(tdiv(class = "prow")):
     span(class = "pnum"): text $n
     sw
-    input(`type` = "color", value = doc.base_hex(n), `aria-label` = "Colour " & $n):
+    input(`type` = "color", value = doc.base_hex(n), `aria-label` = "Color " & $n):
       proc onchange(ev: Event, v: VNode) =
         let hex = $ev.value_of
-        edit(proc (d: JsonNode) = d.set_colour(n, hex))
+        edit(proc (d: JsonNode) = d.set_color(n, hex))
     if used: span(class = "hint", title = "Used by " & uses.join(", ")): text "in use"
 
 proc display_of(d: JsonNode): JsonNode =
@@ -5397,7 +5397,7 @@ proc settings_panel(): VNode =
             let x = ev.checked_of
             edit(proc (d: JsonNode) = d.display_of["switches"] = %x)
         text "Switches"
-      hint("Each switch’s label, in its colour.")
+      hint("Each switch’s label, in its color.")
       label(class = "field"):
         text "Status"
         choice(status, @[("always", "Always"), ("changes", "When something changes"), ("off", "Off")], "Status", proc (v: string) =
@@ -5425,23 +5425,23 @@ proc settings_panel(): VNode =
       text "Unlit brightness"
       percent_in(doc.rig_unlit, "Unlit brightness", proc (v: int) =
         edit(proc (d: JsonNode) = d.set_rig_unlit(v)), lo = 0)
-    hint("How bright a switch's colour is when it's off, unless the switch says.")
+    hint("How bright a switch's color is when it's off, unless the switch says.")
     h4: text "Palette"
-    hint("The colours the lights use, by number. Each light sets how bright.")
+    hint("The colors the lights use, by number. Each light sets how bright.")
     tdiv(class = "palette"):
-      for n in 1 .. doc.colours: colour_row(n)
+      for n in 1 .. doc.colors: color_row(n)
     tdiv(class = "adds"):
-      button_to("+ Colour", proc () =
-        edit(proc (d: JsonNode) = discard d.add_colour()))
-      button(class = "btn", disabled = doc.colours <= 1 or doc.colour_used(doc.colours)):
-        text "Remove colour " & $doc.colours
-        proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = discard d.remove_last_colour())
+      button_to("+ Color", proc () =
+        edit(proc (d: JsonNode) = discard d.add_color()))
+      button(class = "btn", disabled = doc.colors <= 1 or doc.color_used(doc.colors)):
+        text "Remove color " & $doc.colors
+        proc onclick(ev: Event, v: VNode) = edit(proc (d: JsonNode) = discard d.remove_last_color())
       if doc{"palette"} != nil:
         button_to("Back to the default", proc () =
           edit(proc (d: JsonNode) = d.reset_palette))
-    let last_uses = doc.colour_uses(doc.colours)
-    if doc.colours > 1 and last_uses.len > 0:
-      hint("Colour " & $doc.colours & " can't go while it's used: by " & last_uses.join(", ") & ".")
+    let last_uses = doc.color_uses(doc.colors)
+    if doc.colors > 1 and last_uses.len > 0:
+      hint("Color " & $doc.colors & " can't go while it's used: by " & last_uses.join(", ") & ".")
 
 proc detail_panel(): VNode =
   if sel.t == "":

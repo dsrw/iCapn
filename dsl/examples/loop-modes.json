@@ -40,8 +40,8 @@
       "on": {"press": [{"op": "next", "gear": "pedal", "part": "loop_mode"}]},
       "light": {
         "when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "orange"]},
-        "colour": 2,
-        "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "colour": 6}],
+        "color": 2,
+        "elif": [{"when": {"eq": [{"option": "pedal", "part": "loop_mode"}, "blue"]}, "color": 6}],
         "unlit": "off"
       }
     },
@@ -81,8 +81,8 @@
       },
       "light": {
         "when": {"group": "orange_on"},
-        "colour": 2,
-        "elif": [{"when": {"group": "blue_on"}, "colour": 6}],
+        "color": 2,
+        "elif": [{"when": {"group": "blue_on"}, "color": 6}],
         "unlit": "off"
       }
     }

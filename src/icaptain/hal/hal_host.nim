@@ -6,7 +6,7 @@
 ##
 ## What it reads mirrors the RP2040 HAL's arithmetic (ADC averaging and scaling,
 ## the battery divider), so the firmware sees the same numbers it does under the
-## emulator. Not modelled: the radio (no module answers), DIN, real flash.
+## emulator. Not modeled: the radio (no module answers), DIN, real flash.
 
 import ./host/state
 

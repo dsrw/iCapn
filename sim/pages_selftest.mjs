@@ -105,13 +105,13 @@ const RIG = {
   pages: [{ id: 'main', name: 'Main' }, { id: 'fx', name: 'Effects' }, { id: 'keys', name: 'Keys' }],
   controls: [
     { kind: 'switch', index: 1, page: 'main', label: 'DRV', on: { press: [{ op: 'toggle', gear: 'drv', part: 'on' }] },
-      light: { when: { on: 'drv', part: 'on' }, colour: 2 } },
+      light: { when: { on: 'drv', part: 'on' }, color: 2 } },
     { kind: 'switch', index: 1, page: 'fx', label: 'DLY', on: { press: [{ op: 'toggle', gear: 'dly', part: 'on' }] },
-      light: { when: { on: 'dly', part: 'on' }, colour: 3 } },
+      light: { when: { on: 'dly', part: 'on' }, color: 3 } },
     { kind: 'switch', index: 2, label: 'REV', on: { press: [{ op: 'toggle', gear: 'rev', part: 'on' }] },
-      light: { when: { on: 'rev', part: 'on' }, colour: 4 } },
+      light: { when: { on: 'rev', part: 'on' }, color: 4 } },
     { kind: 'switch', index: 9, label: 'FX', on: { press: [{ op: 'pick', gear: 'pedal', part: 'page', option: 'fx' }] },
-      light: { when: { eq: [{ option: 'pedal', part: 'page' }, 'fx'] }, colour: 5, unlit: 'off' } },
+      light: { when: { eq: [{ option: 'pedal', part: 'page' }, 'fx'] }, color: 5, unlit: 'off' } },
     { kind: 'switch', index: 10, label: 'PAGE', on: { press: [{ op: 'next', gear: 'pedal', part: 'page' }] }, light: 8 },
     { kind: 'encoder', turn: 'page' }],
 };
@@ -210,7 +210,7 @@ async function scenario(engine) {
 
   // Exclusive groups (UNIFIED-CONFIG.md, "Exclusive groups"): switches 1-3 in group 1.
   const amp = (i, cc) => ({ kind: 'switch', index: i, label: 'AMP' + i, exclusive: 1,
-    on: { press: [{ op: 'toggle', gear: 'amp' + i, part: 'on' }] }, light: { when: { on: 'amp' + i, part: 'on' }, colour: 2 + i } });
+    on: { press: [{ op: 'toggle', gear: 'amp' + i, part: 'on' }] }, light: { when: { on: 'amp' + i, part: 'on' }, color: 2 + i } });
   const grouped = { icapn: 1, name: 'Amps', editor: { id: 'rig-amps' }, gear: {}, controls: [amp(1), amp(2), amp(3)] };
   for (let i = 1; i <= 3; i++) grouped.gear['amp' + i] = { name: 'AMP' + i, channel: 1, toggles: [{ id: 'on', cc: 40 + i }] };
   const ug = C.upload(grouped);
