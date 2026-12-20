@@ -67,6 +67,17 @@ export class NemuCore extends PedalCore {
   _flash() { return new Uint8Array(this.x.memory.buffer, this.x.nemu_flash(this.e), FLASH_SIZE); }
   // How many times the chip has restarted (flashWrites: the watchdog).
   get resets() { return this._resets; }
+  // flashWrites: the flash erases since the last call, as the ROM does them
+  // ([{ at, len }]: len 4096, a sector, or 65536, a block), and how many fell
+  // out of the emulator's log before they were taken (`lost`).
+  takeErases() {
+    const { x, e } = this, n = x.nemu_erase_n(e), SIZE = 1024;
+    const from = Math.max(this._erasesTaken ?? 0, n - SIZE), lost = from - (this._erasesTaken ?? 0);
+    const log = new Uint32Array(x.memory.buffer, x.nemu_erase_log(e), SIZE), out = [];
+    for (let k = from; k < n; k++) { const v = log[k % SIZE]; out.push({ at: v & ~0xfff, len: 2 ** (v & 0xfff) }); }
+    this._erasesTaken = n;
+    return Object.assign(out, { lost });
+  }
   registers() { return Array.from(this._regs()); }
   // Both cores' registers, [core0, core1] (debugging; one core: core1's are zero).
   coreRegisters() {

@@ -1506,3 +1506,31 @@ toe (11) and the boot message (31).
      timers, and its refusal; a program replaced live; a v0.2 `store` / `recall`
      refused), `test_all` (`test_live_store`: a memory's 9 bytes, a layout-1 body
      not read) and the node selftests.
+
+80. **A firmware update erases in 64 KB blocks.** Done, verified in host tests and on
+   the emulator (`sim/dfu_selftest.mjs`); not yet timed on a pedal. (Numbered after
+   79: may need renumbering at merge.) `SYSEX-DFU.md`, "The running firmware" and
+   "How long it takes".
+   - Receiving a firmware (`dfu/receive.nim`, the app's and the updater's) erased each
+     4 KB sector as the data reached it: ~150 erases at ~45 ms, ~7 s of a ~22 s update.
+     Now, where a 64 KB block starts and the image's sectors cover all of it, the whole
+     block goes in one erase (the SDK's `flash_range_erase` gives an aligned 64 KB to
+     the ROM as a block erase, 0xD8: ~150 ms typical); 4 KB sectors at the edges (a
+     slot that doesn't start on a block, the image's last part). This build's image
+     into either slot: 9 blocks and 6 sectors, ~1.6 s (~3.9 s at 400 ms a block); the
+     updater's 64 KB, one block. About 5 s less: an update should take ~17 s instead of ~22.
+   - Safety as before: the slot's marked invalid at BEGIN, so a block erased up to
+     60 KB ahead of its data loses nothing a power cut didn't already; nothing past the
+     sector the image ends in is erased, so never the saved rigs, the kept state, the
+     record, the program or the config. A block's erase holds up one ACK ~150 ms (2 s
+     at a W25Q16JV's worst), inside the editor's 1.5 s; longer costs a resend.
+   - ROOM's moves (`rig_store`) still erase 4 KB sectors: each saved rig's sectors sit
+     among others' in use.
+   - The emulator logs each flash erase as the ROM does it, block or sector
+     (`nemu_erase_n` / `nemu_erase_log`, `NemuCore.takeErases()`); `dfu_selftest`
+     checks every update's erases against the slot (blocks where they can be, nothing
+     outside it but the slot record's sector), tears a block by a power cut part way
+     through its erase (the old firmware starts, and the update goes through), and
+     prints each update's erases and their time on a pedal (`--bench`). The host
+     model logs its erases too (`flash_sim_erases`): `test_dfu` checks blocks and
+     sectors for an aligned slot, one between blocks, and a torn block.

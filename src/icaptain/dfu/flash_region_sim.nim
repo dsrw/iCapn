@@ -14,6 +14,9 @@
 const FLASH_SIM_LEN = int(META_OFFSET + META_LEN) ## sized to cover the whole map
 
 var g_flash: seq[uint8]
+var flash_sim_erases*: seq[tuple[at, len: uint32]]
+  ## Each erase, as asked (the tests clear it): on the pedal, a call for an
+  ## aligned 64 KB is one block erase.
 
 proc flash_sim_reset*() =
   ## Reset the whole modeled flash to the erased state (0xFF). Call between tests.
@@ -31,6 +34,7 @@ proc region_erase*(offset, len: uint32) =
   let o = int(offset)
   let n = int(len)
   do_assert o + n <= g_flash.len, "erase out of range"
+  flash_sim_erases.add (offset, len)
   for i in 0 ..< n: g_flash[o + i] = 0xFF'u8
 
 proc region_program*(offset: uint32, src: open_array[uint8]) =

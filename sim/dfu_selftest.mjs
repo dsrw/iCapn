@@ -30,6 +30,10 @@
 //     the firmware into B from it; refused with nothing changed when the rigs
 //     have no room; a power cut at each step of it leaves a pedal that starts,
 //     and the update finishes from there;
+//   - a power cut while a 64 KB block's being erased (ahead of its data): the
+//     old firmware starts, and the update goes through from there; each update
+//     erases its slot in 64 KB blocks where they start and the image covers
+//     them, 4 KB sectors at the edges, nothing outside it (the emulator's erase log);
 //   - a pedal on the first flash layout (`../build/first-layout.uf2`,
 //     `sim/old_firmware.sh d64af7e first-layout`: before saved rigs): its slots
 //     aren't where this firmware's are, so the editor never updates it over
@@ -179,6 +183,7 @@ async function timedUpdate(p, opts = {}) {
   let first = 0, last = 0;
   const lines = [];
   const n0 = core.clock.nanos, t0 = Date.now();
+  core.takeErases();
   const r = await p.update({ ...opts, log: (m) => { lines.push(m); opts.log?.(m); },
     onProgress: (a, b) => { const t = core.clock.nanos; if (!first) first = t; last = t; opts.onProgress?.(a, b); } });
   const s = r.stats ?? {};
@@ -186,8 +191,33 @@ async function timedUpdate(p, opts = {}) {
               `sending ${((last - first) / 1e9).toFixed(1)} s emulated (${(s.bytes / 1024 / ((last - first) / 1e9)).toFixed(1)} KB/s), ` +
               `all ${((core.clock.nanos - n0) / 1e9).toFixed(1)} s; ${((Date.now() - t0) / 1000).toFixed(1)} s here`);
   for (const m of lines) if (!/%/.test(m)) console.log(`  [editor] ${m}`);
+  r.erases = core.takeErases();
+  console.log(`  ${eraseSummary(r.erases)}`);
   return r;
 }
+
+// The erases an update did (the emulator's log: nemu doesn't time them), and
+// what they'd take on a pedal's flash (a W25Q16JV's typical: 45 ms a 4 KB
+// sector, 150 ms a 64 KB block; its most: 400 ms and 2 s).
+const SECTOR_MS = 45, BLOCK_MS = 150;
+function eraseSummary(es) {
+  const blocks = es.filter((x) => x.len === 0x10000).length, sectors = es.filter((x) => x.len === 0x1000).length;
+  return `erases: ${blocks} blocks of 64 KB, ${sectors} sectors of 4 KB (${(blocks * 64 + sectors * 4)} KB): ` +
+         `~${((blocks * BLOCK_MS + sectors * SECTOR_MS) / 1000).toFixed(1)} s on a pedal`;
+}
+
+// The erases a firmware of `len` bytes at `at` should take: a 64 KB block
+// where one starts and the image's sectors cover it, else a 4 KB sector,
+// nothing past the sector it ends in.
+const BLOCK = 0x10000;
+function expectedErases(at, len) {
+  const end = at + Math.ceil(len / 4096) * 4096, out = [];
+  for (let a = at; a < end;) { const n = a % BLOCK === 0 && a + BLOCK <= end ? BLOCK : 4096; out.push({ at: a, len: n }); a += n; }
+  return out;
+}
+const sameErases = (a, b) => a.length === b.length && a.every((x, i) => x.at === b[i].at && x.len === b[i].len);
+const within = (es, from, to) => es.filter((x) => x.at >= from && x.at < to);
+const showErases = (es) => es.map((x) => `${x.at.toString(16)}+${x.len / 1024}K`).join(' ');
 
 async function update() {
   console.log('-- update');
@@ -207,6 +237,13 @@ async function update() {
   check('...from slot B, after one restart', p.info.firmware.slot === 1 && core.resets === 1, `resets ${core.resets}`);
   check('...with progress all the way', seen.length > 50 && seen.at(-1)[0] === seen.at(-1)[1] &&
         seen.at(-1)[1] === r.stats.sent, JSON.stringify(seen.at(-1)));
+  {
+    const b = carried.slots[1], es = r.erases, mine = within(es, b.offset, b.offset + carried.slotSize);
+    check('...B erased in 64 KB blocks, 4 KB sectors only for its last part, nothing past its image\'s sectors',
+          !es.lost && sameErases(mine, expectedErases(b.offset, b.length)) && mine.filter((x) => x.len === BLOCK).length ===
+          Math.floor(b.length / BLOCK) && es.every((x) => mine.includes(x) || (x.at === META_OFFSET && x.len === 4096)),
+          showErases(es));
+  }
   check('...deflated, in 1 KB frames, none sent twice', r.stats.deflated && r.stats.sent < carried.slots[1].length * 0.8 &&
         r.stats.bytes === carried.slots[1].length && r.stats.chunk === 1024 && r.stats.resent === 0 &&
         r.stats.frames === Math.ceil(r.stats.sent / 1024), JSON.stringify(r.stats));
@@ -218,8 +255,12 @@ async function update() {
         rec.format === 2 && rec.places[1].at === carried.slots[1].offset && rec.places[1].size === carried.slotSize &&
         info.firmware.bootVersion === 2 && info.firmware.b.at === carried.slots[1].offset, JSON.stringify({ rec, fw: info.firmware }));
   // Again: it runs from B now, so A's image goes to A.
+  core.takeErases();
   const again = await p.update({ image: carried.image(0), log: quiet });
   const rec2 = flashRecord();
+  const es = core.takeErases(), a = carried.slots[0];
+  check('...A erased the same way', sameErases(within(es, a.offset, a.offset + carried.slotSize), expectedErases(a.offset, a.length)) &&
+        es.every((x) => (x.at >= a.offset && x.at < a.offset + carried.slotSize) || x.at === META_OFFSET), showErases(es));
   check('...and again, into A (the slot it now isn\'t running)', again.ok && p.info.firmware.slot === 0 && core.resets === 2 &&
         rec2.active === 0 && !rec2.trial && rec2.slots[0].valid && rec2.slots[1].valid, JSON.stringify({ again, rec2 }));
   await p.close();
@@ -642,6 +683,18 @@ async function resizeFromB(snaps = null) {
   check('updated through the updater: two restarts, on the new build from B', r.ok && p.state === 'connected' &&
         p.info.firmware.slot === 1 && p.info.firmware.build === big.build && core.resets === resets0 + 2 && updaterSeen &&
         r.stats.steps.length === 2 && r.stats.steps[0].bytes === bigImage.updater.length, JSON.stringify({ r, fw: p.info.firmware }));
+  {
+    // The updater into A (up to the new B), then the firmware into B at its new place; the rigs' moves
+    // (4 KB sectors above the new B, before either) and the slot record's sector: nothing else.
+    const es = r.erases, newB = 0xC0000, floor = newB + 0xB0000;
+    const upd = within(es, SLOT_A, newB), fw = within(es, newB, floor);
+    const rest = es.filter((x) => !upd.includes(x) && !fw.includes(x));
+    check('...the updater and the firmware each erased in 64 KB blocks where they can, the rigs\' moves in sectors above B',
+          !es.lost && sameErases(upd, expectedErases(SLOT_A, r.stats.steps[0].bytes)) &&
+          sameErases(fw, expectedErases(newB, r.stats.steps[1].bytes)) &&
+          rest.every((x) => x.len === 4096 && ((x.at >= floor && x.at < LIVE) || x.at === META_OFFSET)),
+          showErases(es));
+  }
   check('...B at its new place, the rigs moved up and read back as they were', p.info.firmware.b.at === 0xC0000 &&
         p.info.firmware.rigsLowest >= 0x170000 && sameRigs(await rigsNow(p), kept), JSON.stringify(p.info.firmware));
   const rec = flashRecord();
@@ -653,6 +706,52 @@ async function resizeFromB(snaps = null) {
   await p.close();
   leftOver('...and let go: nothing left running');
   return kept;
+}
+
+// A power cut while a 64 KB block is being erased, ahead of its data: the
+// block torn (some of it erased, the rest anything). B was marked invalid at
+// BEGIN, so the pedal starts the firmware it had, and the update goes through.
+async function tornBlock() {
+  console.log('-- a power cut in a block erase');
+  core = oldPedal();
+  let access = fakeAccess();
+  plugIn(access, core);
+  let p = await connect(access);
+  const b = carried.slots[1], torn = b.offset + 2 * BLOCK;   // (B's third block)
+  const before = core._flash().slice();
+  let snap = null;
+  const seen = [];
+  core.takeErases();
+  pumpHook = () => {
+    const es = core.takeErases();
+    seen.push(...es);
+    if (!snap && es.some((x) => x.at === torn && x.len === BLOCK)) snap = core._flash().slice();
+  };
+  const r = await p.update({ log: quiet });
+  pumpHook = null;
+  await p.close();
+  check('a block of B erased ahead of its data, in one erase', r.ok && !!snap &&
+        seen.filter((x) => x.at >= torn && x.at < torn + BLOCK).length === 1, showErases(seen));
+  // Torn: its first 20 KB erased, the rest whatever it was (the old B's) with bits gone here and there.
+  for (let i = 20 * 1024; i < BLOCK; i++) snap[torn + i] = before[torn + i] & (i % 7 ? 0xff : 0x5a);
+  snap.fill(0xff, torn, torn + 20 * 1024);
+  let same = true;
+  for (let i = 0; i < 0x200000; i++) {
+    if ((i >= b.offset && i < b.offset + carried.slotSize) || (i >= META_OFFSET && i < META_OFFSET + 4096)) continue;
+    if (snap[i] !== before[i]) { same = false; console.log(`  changed at ${i.toString(16)}`); break; }
+  }
+  check('...nothing outside B and the slot record changed by then', same);
+  core = bootFlash(snap);
+  access = fakeAccess();
+  plugIn(access, core);
+  p = await connect(access, { timeoutMs: 20_000 });
+  const rec = flashRecord();
+  check('...cut then: it starts the firmware it had, from A, B not valid', p.state === 'firmware' && p.info.firmware.slot === 0 &&
+        p.info.firmware.build !== carried.build && rec.active === 0 && !rec.slots[1].valid, JSON.stringify({ state: p.state, rec }));
+  const again = await p.update({ log: quiet });
+  check('...and the update goes through from there', again.ok && p.state === 'connected' && p.info.firmware.slot === 1 &&
+        p.info.firmware.build === carried.build, JSON.stringify(again));
+  await p.close();
 }
 
 // Not enough room for the rigs above the new slot B: refused before anything changes.
@@ -749,6 +848,7 @@ if (process.argv.includes('--bench')) {
     await run('fromB', () => resizeFromB());
     await run('noroom', noRoom);
     await run('cuts', powerCuts);
+    await run('torn', tornBlock);
     await run('firstLayout', oldLayout);
     await run('refused', refused);
     await run('pulled', pulled);

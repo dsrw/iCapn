@@ -74,6 +74,7 @@ const
   UPDATER_MAX*    = 160 * 1024     ## the updater's most (build_pico.sh fails past it): far below any slot
 
   SECTOR_LEN*     = 0x1000'u32     ## 4 KB erase granularity
+  BLOCK_LEN*      = 0x10000'u32    ## 64 KB: one block erase (0xD8) for an aligned span this long
   PAGE_LEN*       = 0x100'u32      ## 256 B program granularity (== RECORD_LEN)
 
   FLASH_MIN*      = 0x200000'u32   ## 2 MB: what every pedal has, and all this map uses

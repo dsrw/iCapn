@@ -319,7 +319,7 @@ proc run_block(e: var Emu, blk: ptr Block, count: int, cn: float64, bound: float
       e.nz(res)
     of OP_BKPT:
       if e.flash_writes:      # the ROM's flash functions, patched (emu.nim set_flash_writes)
-        if o.imm == IMM_ERASE: e.flash_erase(e.cpu.r[0], e.cpu.r[1])
+        if o.imm == IMM_ERASE: e.flash_erase(e.cpu.r[0], e.cpu.r[1], e.cpu.r[2])
         elif o.imm == IMM_PROGRAM: e.flash_program(e.cpu.r[0], e.cpu.r[1], e.cpu.r[2])
       # (else BKPT calls onBreak, which does nothing here)
     of OP_UDF, OP_UDF_W, OP_NOP, OP_YIELD, OP_UNDEFINED:
