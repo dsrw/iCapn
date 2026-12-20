@@ -4,7 +4,7 @@
 // pedal says its tuner is open, it finds the pitch of what it hears and sends
 // it on its MIDI output as PITCH (SysEx: the note and its cents, or no pitch),
 // which the pedal's tuner shows. While it's closed (the start), it's bypassed: the audio goes
-// through untouched and nothing is analysed or sent. The audio always goes
+// through untouched and nothing is analyzed or sent. The audio always goes
 // through untouched; it never mutes.
 //
 // Threads: the render block (the audio thread) passes the audio on, reads the
@@ -36,7 +36,7 @@ final class TunerKernel {
   private var reportedSeq = 0
   private var sinceWake = 0
   private(set) var open = false           // the pedal's tuner is up
-  var bypassed = false                    // the host's bypass: not analysed either
+  var bypassed = false                    // the host's bypass: not analyzed either
   var midiOut: AUMIDIOutputEventBlock?
 
   // The detecting thread's own.

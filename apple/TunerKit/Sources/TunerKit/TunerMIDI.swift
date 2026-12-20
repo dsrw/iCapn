@@ -27,7 +27,7 @@ public enum PedalSysEx {
   public static let id: [UInt8] = [0x7D, 0x49, 0x43]
   public static let cmdTuner: UInt8 = 0x48
   public static let cmdPitch: UInt8 = 0x2C
-  public static let pitchCentre = 8192    // PITCH's cents: 14-bit hundredths of a cent, offset binary
+  public static let pitchCenter = 8192    // PITCH's cents: 14-bit hundredths of a cent, offset binary
   public static let checkLen = 5
   public static let pitchMax = 15         // PITCH with a note; 12 with none
 
@@ -70,7 +70,7 @@ public enum PedalSysEx {
       f[0] = 0xF0; f[1] = id[0]; f[2] = id[1]; f[3] = id[2]; f[4] = cmdPitch; f[5] = 0
       var n = 6
       if let r = reading {
-        let h = min(max(Int((r.cents * 100).rounded()), -pitchCentre), pitchCentre - 1) + pitchCentre
+        let h = min(max(Int((r.cents * 100).rounded()), -pitchCenter), pitchCenter - 1) + pitchCenter
         f[6] = UInt8(min(max(r.note, 0), 127)); f[7] = UInt8(h & 0x7F); f[8] = UInt8(h >> 7)
         n = 9
       }
@@ -93,7 +93,7 @@ public enum PedalSysEx {
       guard m.count == 12 || m.count == pitchMax, m[0] == 0xF0, m[m.count - 1] == 0xF7,
             m[1] == id[0], m[2] == id[1], m[3] == id[2], m[4] == cmdPitch, check(m) else { return nil }
       if m.count == 12 { return PitchReading.none }
-      return .note(Int(m[6]), hundredths: (Int(m[7]) | Int(m[8]) << 7) - pitchCentre)
+      return .note(Int(m[6]), hundredths: (Int(m[7]) | Int(m[8]) << 7) - pitchCenter)
     }
   }
 }

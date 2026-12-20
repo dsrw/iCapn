@@ -70,7 +70,7 @@ public struct PitchDetector {
     while tau < top && d[tau] >= threshold { tau += 1 }
     if tau >= top { return nil }
     while tau + 1 < top && d[tau + 1] < d[tau] { tau += 1 }
-    // Step 5: parabolic interpolation through the dip and its neighbours.
+    // Step 5: parabolic interpolation through the dip and its neighbors.
     var t = Double(tau)
     if tau > 1 && tau + 1 <= top {
       let a = Double(d[tau - 1]), b = Double(d[tau]), c = Double(d[tau + 1])
