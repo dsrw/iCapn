@@ -216,6 +216,12 @@ proc emit(self: var Runtime, kind: MsgKind, word, number, value: int,
   self.sent.add OutMsg(kind: kind, channel: word_channel(word), output: word_output(word),
                       number: number and 0x7F, value: value.clamp(0, 127), msb: msb, lsb: lsb)
 
+proc page_changed(self: var Runtime) =
+  ## The pedal went to another page: editing a switch's knobs ends (the
+  ## switch may not be on this page, and the page's switches are its own).
+  if self.editing >= 0:
+    self.editing = -1; self.edit_param = 0; self.dirty = true
+
 proc set_value(self: var Runtime, s, v: int) =
   ## Assign state s, kept in range: bools 0/1, ints clamped, enums only to
   ## one of their values (anything else is ignored).
@@ -229,6 +235,7 @@ proc set_value(self: var Runtime, s, v: int) =
   if self.values[s] != int32(x):
     self.values[s] = int32(x)
     self.dirty = true
+    if s == p.page_state: self.page_changed()
 
 proc run(self: var Runtime, entry: int): int
 
@@ -835,6 +842,7 @@ proc step_page*(self: var Runtime, dir: int): bool =
   if v == int(self.values[s]): return false
   self.values[s] = int32(v)
   self.dirty = true
+  self.page_changed()
   self.chained = 0
   self.nested(self.prog.chosen_code(s, v))     # what going to the page does
   true
@@ -849,6 +857,7 @@ proc set_page*(self: var Runtime, k: int, quiet = false): bool =
   if int(self.values[s]) != k:
     self.values[s] = int32(k)
     self.dirty = true
+    self.page_changed()
     if quiet: return true
     self.chained = 0
     self.scratch.set_len(0)

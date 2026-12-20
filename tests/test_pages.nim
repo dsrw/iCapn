@@ -180,6 +180,39 @@ suite "pages on the pedal: core0":
     app.hal.sw_down[2] = false; discard app.tick()
     check app.rules.rt.page == 0 and app.engine.page == 0
 
+  test "editing a switch's knobs ends when the pedal goes to another page":
+    # Switch 3 edits the delay's knobs on Main; on Effects it turns the drive on and off.
+    discard app_rules_reset()
+    Hal.init(STD10).flash_clear()
+    var app = booted(STD10, default_config())
+    var d = std_json.parse_json(PAGED_RIG)
+    d["gear"]["dly"]["knobs"] = std_json.`%*`([{"id": "mix", "name": "Mix", "cc": 30}, {"id": "time", "name": "Time", "cc": 31}])
+    std_json.add(d["controls"], std_json.`%*`({"kind": "switch", "index": 3, "page": "main", "label": "DLY",
+      "on": {"press": [{"op": "toggle", "gear": "dly", "part": "on"}]},
+      "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"}]}))
+    std_json.add(d["controls"], std_json.`%*`({"kind": "switch", "index": 3, "page": "fx", "label": "DRV",
+      "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}}))
+    let (prog, blob) = default_upload(d)
+    discard app.send_all(host_frames(TARGET_RULES, prog))
+    discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
+    discard app.out_frames()
+    app.quiet()
+    check app.rules_on and app.engine.config.switches[2].advanced
+    app.hal.sw_down[2] = true; discard app.pass()
+    discard app.pass(int(app.rules.rt.prog.hdr(H_HOLD_MS)) + 50)
+    app.hal.sw_down[2] = false; discard app.pass()
+    check app.rules.knob_editing and app.last_status.edit_on
+    var b: seq[uint8]
+    b.put_num(1, 2)
+    check app.send(connect_frame(CMD_PAGE, b)).reply_of.cmd == CMD_ACK   # the editor's page tab: Effects
+    discard app.pass()
+    check app.engine.page == 1 and app.rules.rt.page == 1
+    check not app.rules.knob_editing and not app.last_status.edit_on
+    discard app.midi_of()
+    app.hal.sw_down[2] = true; discard app.pass()               # switch 3 is Effects' own now
+    app.hal.sw_down[2] = false; discard app.pass()
+    check app.midi_of() == @[@[0xB0'u8, 20, 127]]
+
 proc pick(ui: var Ui, cfg: var Config, act: ItemAct) =
   ui.sel = ui.item_row(cfg, act)
   check ui.sel >= 0

@@ -464,8 +464,8 @@ has the names (the pedal says "Reverb on").
 - **`edit_knobs`** on a switch: `[{"gear": "delay", "part": "mix"}, ...]`, up
   to 7 (gear's knobs, not the Pedal's numbers): holding the switch edits those knobs (v0.2 `params`). Two switches
   then step the selected knob down and up, and with two or more knobs one
-  switch each picks one; tapping the held switch, or a minute without input,
-  finishes. An entry's `label` is what its knob's switch says meanwhile
+  switch each picks one; tapping the held switch, a minute without input,
+  or the pedal going to another page finishes. An entry's `label` is what its knob's switch says meanwhile
   (`{"gear": "muff", "part": "level", "label": "LVL"}`); without one it's
   the knob's name less the words every one of the switch's knobs starts or
   ends with (`knob_shorts`); the screen's panel says the knob's whole name.

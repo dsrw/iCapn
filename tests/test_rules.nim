@@ -1887,6 +1887,40 @@ suite "editing knobs from the footswitches":
     check not p2.knob_editing
     check p2.next_due < 0 or p2.next_due > t2 + 1000 + 2 * EDIT_TIMEOUT_MS
 
+  test "a page change ends the editing: the editor's page tab, or a step going to a page":
+    # Switch 3 edits its knobs on Main; on Effects it does something else.
+    var d = knobs_doc()
+    d["pages"] = %*[{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}]
+    d["controls"][1]["page"] = %"main"
+    d["controls"].add %*{"kind": "switch", "index": 3, "page": "fx",
+                         "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}}
+    d["on_midi"] = %*[{"event": "pc", "cases": [{"do": [{"op": "pick", "gear": "pedal", "part": "page", "option": "fx"}]}]}]
+    proc editing(d: JsonNode): (Player, int64) =
+      var pl = Player.init(load(split(d, nil).program), switches = 10, pedals = 2, rows = STD10)
+      pl.switch_edge(2, true, 0)
+      let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10
+      pl.tick(t)
+      pl.switch_edge(2, false, t + 10)
+      discard pl.take_midi()
+      (pl, t + 10)
+    var (pl, t) = editing(d)
+    check pl.knob_editing and pl.rt.page == 0
+    check pl.rt.set_page(0)                                # already there: still editing
+    pl.tick(t + 10)
+    check pl.knob_editing
+    check pl.rt.set_page(1)                                # the editor's page tab
+    check not pl.knob_editing
+    pl.tick(t + 20)
+    check pl.edit_sw == -1 and pl.edit_role(9) == (KR_NONE, -1)
+    pl.switch_edge(2, true, t + 30); pl.switch_edge(2, false, t + 40)   # switch 3 is Effects' now
+    check pl.ccs == @[(21, 127)]
+    var (p2, t2) = editing(d)
+    p2.midi_in(program_change(1, 5))                       # a step going to a page
+    check not p2.knob_editing and p2.rt.page == 1
+    p2.tick(t2 + 10)
+    p2.switch_edge(9, true, t2 + 20); p2.switch_edge(9, false, t2 + 30)   # the arrow is nothing now
+    check p2.take_midi().len == 0
+
   test "the encoder still edits: turning steps, a click picks the next knob":
     var (pl, t) = editing_player()
     let v = pl.rt.edit_info(0).value
