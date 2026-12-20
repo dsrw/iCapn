@@ -477,6 +477,8 @@ async function touch(base) {
     check('...clicked again: it stays', await ev(open));
     await ev(`__t.click('.panelhead .panelx')`);
     check('...its ✕: it closes', await until(`!${open}`, 2000));
+    await ev(`__t.hit(__t.item('gear', 'drive'))`);
+    check('...the selected gear clicked again: it opens', await until(open, 2000));
     await ev(`__t.setting('play')`);
     await b.shot('touch');
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));

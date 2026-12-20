@@ -1189,6 +1189,7 @@ proc select(t, id: string, push_history: bool) =
   inc selects
   let s = if t == "gear" and id == PEDAL_ID: Sel(t: "rig", id: "0")   # the Pedal: the pedal's own panel
           else: Sel(t: t, id: id)
+  if s.t != "": panel_open = true          # (a narrow window: over the pedal; again when it's selected already)
   if same(sel, s): return
   if push_history and sel.t != "":
     var here = sel
@@ -1197,7 +1198,6 @@ proc select(t, id: string, push_history: bool) =
   elif not push_history: hist = @[]
   if hist.len > 20: hist = hist[^20 .. ^1]
   sel = s
-  if s.t != "": panel_open = true          # (a narrow window: over the pedal)
 
 proc label_text(c: JsonNode): string =
   ## A switch's label as words: "" without one, "…" for one that changes.
