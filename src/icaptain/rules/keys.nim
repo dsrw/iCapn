@@ -41,7 +41,8 @@ const
     ("edit_knobs", @[k"hold_ms"]),
     # gear (§2) and the Pedal (§4)
     ("gear", @[k"name", k"channel", k"follows", k("toggles", SH_LIST, "toggle"), k("lists", SH_LIST, "list"),
-               k("knobs", SH_LIST, "knob"), k("actions", SH_LIST, "action"), k("pads", SH_LIST, "pad")]),
+               k("knobs", SH_LIST, "knob"), k("actions", SH_LIST, "action"), k("pads", SH_LIST, "pad"),
+               k"refresh"]),     # (its pads' lights sent again every so many seconds: PADS.md)
     ("toggle", @[k"id", k"name", k"cc", k"on", k"off", k"start", k("do_on", SH_STEPS), k("do_off", SH_STEPS)]),
     ("list", @[k"id", k"name", k"send", k"start", k("options", SH_LIST, "option")]),
     ("option", @[k"id", k"name", k"value", k("send", SH_MESSAGES), k("do", SH_STEPS), k"group"]),
@@ -64,8 +65,13 @@ const
                   k("on", SH_OBJ, "encoder on"), k("states", SH_LIST, "state"), k"start", k"pedal"]),
     ("expression", @[k"kind", k"index", k"id", k"page", k"range", k("on", SH_OBJ, "expression on"),
                      k("states", SH_LIST, "state"), k"start", k"pedal"]),
+    ("pad control", @[k"kind", k"gear", k"part", k("label", SH_EXPR), k("on", SH_OBJ, "pad control on"),
+              k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k("blink", SH_EXPR)]),
+      # (a pad on a controller the pedal plays, PADS.md: its gear's pad, a switch's steps and light)
     ("switch on", @[k("press", SH_STEPS), k("release", SH_STEPS), k("hold", SH_STEPS), k("doubletap", SH_STEPS),
                     k("held", SH_LIST, "held")]),
+    ("pad control on", @[k("press", SH_STEPS), k("release", SH_STEPS), k("hold", SH_STEPS), k("doubletap", SH_STEPS),
+                 k("held", SH_LIST, "held")]),
     ("encoder on", @[k("press", SH_STEPS), k("release", SH_STEPS), k("rotate", SH_STEPS)]),
     ("expression on", @[k("change", SH_STEPS), k("press", SH_STEPS), k("release", SH_STEPS)]),
     ("held", @[k"ms", k("do", SH_STEPS)]),
@@ -227,7 +233,7 @@ proc unknown_key(path, place, key: string, what: string) {.noreturn.} =
   for g in GONE:
     if g.place == place and g.key == key: problem(path, g.why)
   let keys = allowed_keys(place)
-  if place in ["switch", "encoder", "expression"] and key in events_of(place):
+  if place in ["switch", "encoder", "expression", "pad control"] and key in events_of(place):
     problem(path, "`" & key & "` isn't a key here: a control's steps for an event go under `on` " &
             "(\"on\": {\"" & key & "\": [...]})")
   let near = closest(key, keys)
@@ -356,12 +362,13 @@ proc check_value(c: Check, n: JsonNode, shape: Shape, place, path: string) =
         continue
       if x.kind != JObject: problem(p, "a control is an object, not " & short(x))
       let kind = x{"kind"}.get_str("")
-      if kind notin ["switch", "encoder", "expression"]:
-        let near = closest(kind, ["switch", "encoder", "expression"])
-        problem(p, "a control's `kind` is `switch`, `encoder` or `expression`" &
+      if kind notin ["switch", "encoder", "expression", "pad"]:
+        let near = closest(kind, ["switch", "encoder", "expression", "pad"])
+        problem(p, "a control's `kind` is `switch`, `encoder`, `expression` or `pad`" &
                 (if kind == "": "" elif near != "": " (not `" & kind & "`: did you mean `" & near & "`?)"
                  else: " (not `" & kind & "`)"))
-      c.check_obj(x, kind, p, (if kind == "switch": "a switch" else: "an " & kind))
+      c.check_obj(x, (if kind == "pad": "pad control" else: kind), p,
+                  (if kind == "switch": "a switch" elif kind == "pad": "a pad control" else: "an " & kind))
   of SH_MAP:
     if n.kind != JObject: problem(path, "is an object of ids ({\"id\": {...}}), not " & short(n))
     for id, x in n.pairs: c.check_obj(x, place, path.at(id))

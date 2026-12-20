@@ -187,6 +187,9 @@ proc read_battery_pct*(self: Hal): int = 100
 
 proc usb_powered*(self: Hal): bool = icap_esp_usb_powered()
 
+proc usb_ready*(self: Hal): bool = self.usb_up and icap_esp_usb_ready()
+  ## A computer mounted the pedal, or (gear mode) a MIDI device is ready.
+
 # --- MIDI out --------------------------------------------------------------
 
 proc usb_write_all(self: var Hal, bytes: open_array[uint8]) =

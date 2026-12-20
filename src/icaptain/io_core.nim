@@ -85,6 +85,18 @@ const
     ## An editor's upload: its state's sent this long after its last half came.
 
 const
+  # Pads the pedal plays (a controller's, PADS.md "Pads you play"): finding out
+  # when the controller comes, so its lights go to it again.
+  PAD_PING_MS = 3000'u32
+    ## While the rig has pads, a Device Inquiry goes out over USB this often...
+  PAD_GONE_MS = 7000'u32
+    ## ...and an Akai Identity Reply after none for this long is the
+    ## controller newly there: every pad's light goes again.
+  DEVICE_INQUIRY = [0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
+    ## A Universal Device Inquiry, to every device.
+  AKAI_ID = 0x47'u8          ## Akai's manufacturer ID, in an Identity Reply
+
+const
   KNOB_STATUS_MS = 1500'u32
     ## A knob moving (encoder, expression pedal) shows this long in the status.
   PAGE_STATUS_MS = 2000'u32
@@ -194,6 +206,9 @@ type IoApp* = object
   resync_at*: uint32       ## an upload's: queue it then (0: none)
   afresh: bool             ## core1 asked for the rig afresh (CMD_AFRESH): done the next pass,
                            ## once the config it sent first is surely in
+  usb_was: bool            ## USB was up (`usb_ready`) last pass: coming up sends the rig's state
+  pad_ping_at: uint32      ## when the next Device Inquiry goes (pads, PAD_PING_MS)
+  akai_at: uint32          ## when an Akai Identity Reply last came (0: none since power-on)
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -289,6 +304,7 @@ proc check_rules(self: var IoApp, quiet = false) =
     of CK_SWITCH: (if k in 1 .. LINK_ENCODER: k - 1 else: -1)
     of CK_ENCODER: LINK_ENCODER
     of CK_EXPRESSION: (if k in 1 .. LINK_COUNT - LINK_PEDAL: LINK_PEDAL + k - 1 else: -1)
+    of CK_PAD: -1                       # (a controller's: not on the pedal)
   for c in 0 ..< p.count(H_CONTROLS):
     let me = slot(p, c)
     if me < 0 or ((self.rules.rt.enabled shr c) and 1) == 0: continue
@@ -1255,12 +1271,55 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
             rigs_lowest: (if self.store.size > 0: lowest_used(self.hal, self.store) else: 0'u32),
             b_at: self.slot_place(1).at, b_size: self.slot_place(1).size, a_size: self.slot_place(0).size)
 
+proc resend_pads(self: var IoApp) =
+  ## Every pad's light again (the controller's come; or the refresh), unlogged:
+  ## the pedal's MIDI log isn't filled with it.
+  for m in self.rules.pad_lights(): self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
+
+proc identity_reply(self: var IoApp, bytes: open_array[uint8], now: uint32): bool =
+  ## An Identity Reply (F0 7E id 06 02 mfr ...): Akai's after none for a
+  ## while is the pads' controller newly there, so their lights go again;
+  ## anyone else's is let be. True: it was one (nothing else reads it).
+  if bytes.len < 7 or bytes[0] != 0xF0 or bytes[1] != 0x7E or bytes[3] != 0x06 or bytes[4] != 0x02:
+    return false
+  if bytes[5] == AKAI_ID:
+    let back = self.akai_at == 0 or now - self.akai_at > PAD_GONE_MS
+    self.akai_at = max(now, 1'u32)
+    if back and self.rules_on and self.rules.has_pads: self.resend_pads()
+  true
+
+proc pads_answered(self: IoApp, now: uint32): bool =
+  ## The pads' controller answered the Device Inquiry lately (an Akai Identity
+  ## Reply in the last PAD_GONE_MS).
+  self.akai_at != 0 and now - self.akai_at <= PAD_GONE_MS
+
+proc pads_state*(self: IoApp): int =
+  ## The pads' controller, as the screen and the stream show it: 0 no pad
+  ## controls, 1 not answering (unknown: a host may pass no SysEx), 2 answering.
+  if not (self.rules_on and self.rules.has_pads): 0
+  elif self.pads_answered(self.hal.ticks_ms): 2
+  else: 1
+
+proc pads_tick(self: var IoApp, now: uint32) =
+  ## While the rig has pads: a Device Inquiry every PAD_PING_MS (over USB: the
+  ## controller is plugged into the computer, or into the pedal in gear mode);
+  ## while no Akai reply has come lately (a host that passes no SysEx, or the
+  ## controller gone), their lights again as each gear's `refresh` says, unlogged.
+  if not (self.rules_on and self.rules.has_pads): return
+  if cast[int32](now - self.pad_ping_at) >= 0:
+    self.hal.midi_send(@DEVICE_INQUIRY, PORT_USB)
+    self.pad_ping_at = now + PAD_PING_MS
+  if not self.pads_answered(now):                      # (while it answers, the replies say when)
+    for m in self.rules.pads_due(int64(now)):
+      self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
+
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
   self.sysex.busy = self.ui.busy               # someone's in the menus: rig uploads wait
   if self.ui.busy and self.stream.on and self.rest_until != 0:
     self.await_rest()                          # (the rest of an upload is held off: still waiting)
   for sx in self.hal.sysex_poll():
+    if self.identity_reply(sx.bytes, now): continue          # a controller there (pads)
     if self.engine.tuner.sysex_in(sx.bytes, now): continue   # a tuner reading (TUNER.md)
     if self.usb_gear and sx.port == PORT_USB: continue   # the gear's own: no editor in gear mode
     var f: Frame
@@ -1408,6 +1467,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.live_saved = self.live_seen
   self.live_known = true
   self.live_check_at = self.hal.ticks_ms + LIVE_CHECK_MS
+  self.usb_was = self.hal.usb_ready      # (up already: the state above goes to it)
 
 proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   ## (The global's is built in place, `init(var IoApp)`: a IoApp is several
@@ -1618,6 +1678,7 @@ proc publish_status(self: var IoApp): bool =
       s.knob_hold_pct = int8(clamp((held_for - HOLD_SHOW_DELAY) * 100 div span, 0, 100))
       s.knob_hold_look = int32(h.look)
   s.usb_gear = self.usb_gear
+  s.pads = int8(self.pads_state)
   s.gear_on = self.gear.attached
   s.gear_midi = self.gear.midi
   for k in 0 ..< min(self.gear.name.len, GEAR_NAME_LEN - 1): s.gear_name[k] = self.gear.name[k]
@@ -1885,7 +1946,7 @@ proc tick*(self: var IoApp): bool =
     if m.port == PORT_AIR and self.hal.board.din_shares_radio: heard = heard or ROUTE_DIN   # (one wire: either)
     self.stream.add_midi(false, heard, m.msg.to_bytes)
     self.engine.on_midi_in(m.msg, m.port, self.usb_gear)   # (log, thru)
-    if self.rules_on: self.rules.midi_in(m.msg)
+    if self.rules_on: self.rules.midi_in(m.msg, int64(now))
   self.handle_sysex(now)
 
   self.sync_pages()
@@ -1909,6 +1970,12 @@ proc tick*(self: var IoApp): bool =
     # An upload's state, once it's all in (or its other half's not coming).
     if self.rest_until != 0 and not self.rules_on and not self.rules_broken: self.resync_at = now + 50
     else: self.queue_resync()
+  # USB come up after power-on (on its battery, the cable plugged in later; a
+  # gear-mode device plugged in): the rig's state, as at power-on.
+  let usb = self.hal.usb_ready
+  if usb and not self.usb_was: self.queue_resync()
+  self.usb_was = usb
+  self.pads_tick(now)
   self.pace_resync(now)
   self.flush_midi()
   for ev in self.inputs: send_input ev
@@ -1967,6 +2034,7 @@ proc tick*(self: var IoApp): bool =
     self.stream.set_backlight(display_backlight(self.engine.brightness))
     # (Editing knobs, a hold backs out of that: the editor's button shows back.)
     self.stream.set_home(self.ui.screen == SC_MAIN and not (self.rules_on and self.rules.knob_editing))
+    self.stream.set_pads(self.pads_state)
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   if self.mirror_test.on: self.mirror_test.pump(self.hal, now)   # (last: only what fits)

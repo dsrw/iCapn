@@ -6,7 +6,7 @@
 
 import ./[runtime, gestures, knob_edit]
 import ../models/[midi, palette]
-from ../pad import PadBeat, init, look_now
+from ../pad import PadBeat, PadColor, init, look_now, pad_light, pad_message_of
 
 export runtime, knob_edit
 
@@ -22,6 +22,17 @@ type
     exp_ctl: seq[int]      ## expression jack -> control
     exp_last: seq[int]
     encoder_ctl: int
+    pad_ctl: seq[int]      ## the program's pads (a controller's, PADS.md): their controls,
+                           ## gestures slot `switches + k` each
+    pad_sent: seq[int]     ## ...the color each was last sent (`PadColor`; -1: none yet: the
+                           ## rig's state sends it first, `resync`)
+    pad_out: seq[MidiMsg]  ## ...their color messages, to go out (`take_routed`)
+    pad_next: seq[int64]   ## ...when each light goes again (its gear's `refresh`; -1: not yet sent,
+                           ## or never)
+    pad_echo: seq[tuple[msg: MidiMsg, at: int64]]
+                           ## ...and those sent in the last PAD_ECHO_MS: one coming back
+                           ## (a host routing the pedal's output into it) isn't a press
+    switch_n: int          ## the board's switches
     colors: seq[int]       ## per switch, refreshed when the runtime is dirty
     blinks: seq[bool]
     labels: seq[string]
@@ -56,7 +67,15 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
   result.edit_ctl = -1
   result.edit_sw = -1
   result.edit_down = new_seq[bool](switches)
-  result.gest = Gestures.init(switches, hold_ms = prog.hdr(H_HOLD_MS).clamp(300, 10000))
+  result.switch_n = switches
+  for c in 0 ..< prog.count(H_CONTROLS):
+    if prog.ctl_kind(c) == CK_PAD:
+      result.pad_ctl.add c
+      result.pad_sent.add -1
+      result.pad_next.add -1
+  result.gest = Gestures.init(switches + result.pad_ctl.len, hold_ms = prog.hdr(H_HOLD_MS).clamp(300, 10000))
+  for k, c in result.pad_ctl:
+    result.gest.set_doubletap(switches + k, prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
   result.switch_ctl = new_seq[int](switches)
   for i in 0 ..< switches:
     let c = result.rt.control_at(CK_SWITCH, i + 1)
@@ -84,8 +103,14 @@ proc restore*(self: var Player, kept: Kept) = self.rt.restore(kept)
 proc power_on*(self: var Player) = self.rt.power_on
   ## The program's start steps, once at power-on (`take_midi` has what they sent).
 
-proc resync*(self: var Player) = self.rt.resync
-  ## The rig's state as it stands, sent (`take_midi` has it): after a boot or a rig loaded.
+proc refresh(self: var Player)
+proc send_pads*(self: var Player)
+
+proc resync*(self: var Player) =
+  ## The rig's state as it stands, sent (`take_midi` has it): after a boot or a
+  ## rig loaded. The pads' lights too, each the first time.
+  self.rt.resync
+  self.send_pads()
 
 proc exp_positions*(self: Player): seq[int] = self.exp_last
   ## Where each jack was last: a program replacing this one starts from
@@ -115,6 +140,7 @@ proc restrict*(self: var Player, switches: open_array[bool], encoder: bool,
     if j < self.exp_ctl.len:
       if on and self.exp_ctl[j] >= 0: mask = mask or (1'u32 shl self.exp_ctl[j])
       elif not on: self.exp_ctl[j] = -1
+  for c in self.pad_ctl: mask = mask or (1'u32 shl c)     # (always the program's)
   self.rt.enabled = mask
   self.rt.dirty = true
 
@@ -185,7 +211,8 @@ proc deliver(self: var Player, evs: seq[GestureEvent]) =
       of G_RELEASE: EV_RELEASE
       of G_HOLD: EV_HOLD
       of G_DOUBLETAP: EV_DOUBLETAP
-    self.rt.switch_event(self.switch_ctl[e.switch], ev)
+    let c = if e.switch < self.switch_n: self.switch_ctl[e.switch] else: self.pad_ctl[e.switch - self.switch_n]
+    self.rt.switch_event(c, ev)
 
 # --- editing a switch's knobs from the footswitches -----------------------------
 
@@ -358,6 +385,30 @@ proc expression_input*(self: var Player, j, position: int) =
   self.exp_last[j] = position
   self.rt.expression_event(self.exp_ctl[j], EV_CHANGE, position)
 
+const PAD_ECHO_MS* = 1000
+  ## A pad's color message heard back this soon after it went is its echo.
+
+proc is_echo(self: var Player, m: MidiMsg, now: int64): bool =
+  ## `m` is a color message the pedal sent a pad in the last PAD_ECHO_MS,
+  ## exactly (channel, note, velocity): its own output come back.
+  var k = 0
+  while k < self.pad_echo.len:
+    if now - self.pad_echo[k].at > PAD_ECHO_MS: self.pad_echo.delete(k) else: inc k
+  if m.kind != MIDI_NOTE_ON: return false
+  for e in self.pad_echo:
+    if e.msg.channel == m.channel and e.msg.data1 == m.data1 and e.msg.data2 == m.data2: return true
+
+proc pad_of(self: Player, m: MidiMsg): int =
+  ## The program's pad a note is (-1: none).
+  if m.kind notin {MIDI_NOTE_ON, MIDI_NOTE_OFF}: return -1
+  let key = pad_key(m.channel, int(m.data1))
+  for k, c in self.pad_ctl:
+    if key_pad(self.rt.prog.ctl_index(c)) == key: return k
+  -1
+
+proc has_pads*(self: Player): bool = self.pad_ctl.len > 0
+  ## The program has pads (a controller's) to light.
+
 proc midi_in*(self: var Player, m: MidiMsg) =
   case m.kind
   of MIDI_CC: self.rt.inbound(IE_CC, m.channel, int(m.data1), int(m.data2))
@@ -365,10 +416,26 @@ proc midi_in*(self: var Player, m: MidiMsg) =
   of MIDI_NOTE_ON: self.rt.inbound(IE_NOTE, m.channel, int(m.data1), int(m.data2))
   of MIDI_NOTE_OFF: self.rt.inbound(IE_NOTE, m.channel, int(m.data1), 0)
 
+proc midi_in*(self: var Player, m: MidiMsg, now: int64) =
+  ## Incoming MIDI: a pad's note is it pressed (a Note On, velocity above 0)
+  ## or let go (a Note Off, or velocity 0), timed as a switch is; anything
+  ## else is the program's `on_midi`.
+  if self.pad_ctl.len > 0 and self.is_echo(m, now): return   # (heard back: not a press, nor `on_midi`'s)
+  let k = self.pad_of(m)
+  if k >= 0:
+    self.tick(now)
+    var evs: seq[GestureEvent]
+    self.gest.edge(self.switch_n + k, m.kind == MIDI_NOTE_ON and m.data2 > 0, now, evs)
+    self.deliver(evs)
+    return
+  self.midi_in(m)
+
 proc take_routed*(self: var Player): seq[tuple[msg: MidiMsg, output: int]] =
   ## What the program sent since the last call, as wire messages (a PC with
   ## a bank goes out as CC0, CC32, PC), each with where it goes (`OUT_BOTH`,
-  ## `OUT_USB`, `OUT_DIN`: its gear's `output`).
+  ## `OUT_USB`, `OUT_DIN`: its gear's `output`); then the pads' lights that
+  ## changed.
+  self.refresh()
   for o in self.rt.sent:
     let ch = o.channel.clamp(1, 16)
     case o.kind
@@ -383,6 +450,8 @@ proc take_routed*(self: var Player): seq[tuple[msg: MidiMsg, output: int]] =
       result.add (program_change(ch, uint8(o.number)), o.output)
     of MK_NONE: discard
   self.rt.sent.set_len(0)
+  for m in self.pad_out: result.add (m, OUT_BOTH)
+  self.pad_out.set_len(0)
 
 proc take_midi*(self: var Player): seq[MidiMsg] =
   ## The same, without where each goes.
@@ -397,6 +466,71 @@ proc next_due*(self: Player): int64 =
     b = if b < 0: e else: min(b, e)
   if a < 0: b elif b < 0: a else: min(a, b)
 
+proc pad_color(self: var Player, k: int): PadColor =
+  ## Pad k's light as the color the pedal sends it.
+  let l = self.rt.led(self.pad_ctl[k], with_label = false)
+  pad_light(l.color, l.blink)
+
+proc pad_msg(self: Player, k: int, c: PadColor): MidiMsg =
+  ## Pad k's color message: a Note On on its note, the velocity the color,
+  ## the channel how it shows (PADS.md; velocity 0: dark).
+  let (ch, vel) = pad_message_of(c)
+  note_on(ch, uint8(key_note(self.rt.prog.ctl_index(self.pad_ctl[k]))), uint8(vel))
+
+proc sent_pad(self: var Player, m: MidiMsg) =
+  ## A color message going out: an echo of it is known for a while (`is_echo`).
+  if self.pad_echo.len >= 64: self.pad_echo.delete(0)
+  self.pad_echo.add (m, self.clock)
+
+proc send_pad(self: var Player, k: int, c: PadColor) =
+  let m = self.pad_msg(k, c)
+  self.pad_out.add m
+  self.sent_pad(m)
+  self.pad_sent[k] = c
+
+proc pad_refresh_ms(self: Player, k: int): int64 =
+  ## How often pad k's light goes again (its gear's `refresh`; 0: never).
+  int64(key_refresh(self.rt.prog.ctl_index(self.pad_ctl[k]))) * 1000
+
+proc send_pads*(self: var Player) =
+  ## Every pad's light, to go out with the rig's state (`take_routed`); then
+  ## again as its gear's `refresh` says (`pads_due`).
+  for k in 0 ..< self.pad_ctl.len:
+    self.send_pad(k, self.pad_color(k))
+    let every = self.pad_refresh_ms(k)
+    self.pad_next[k] = if every > 0: self.clock + every else: -1
+
+proc pad_lights*(self: var Player): seq[MidiMsg] =
+  ## Every pad's light as its color message, now, for the caller to send
+  ## again (the controller come back, PADS.md); what's changed since it was
+  ## last sent still goes out with the rest (`take_routed`).
+  self.refresh()
+  for k in 0 ..< self.pad_ctl.len:
+    let c = self.pad_color(k)
+    let m = self.pad_msg(k, c)
+    result.add m
+    self.sent_pad(m)
+    self.pad_sent[k] = c
+
+proc pads_due*(self: var Player, now: int64): seq[MidiMsg] =
+  ## The pads' lights due again (PADS.md: the controller may have come since,
+  ## the pedal can't tell), as color messages for the caller to send; what's
+  ## changed meanwhile still goes out with the rest (`take_routed`).
+  var any = false
+  for k in 0 ..< self.pad_ctl.len:
+    if self.pad_next[k] >= 0 and now >= self.pad_next[k]: any = true
+  if not any: return
+  self.clock = max(self.clock, now)        # (what goes is known as sent now: `is_echo`)
+  self.refresh()
+  for k in 0 ..< self.pad_ctl.len:
+    if self.pad_next[k] < 0 or now < self.pad_next[k]: continue
+    let c = self.pad_color(k)
+    let m = self.pad_msg(k, c)
+    result.add m
+    self.sent_pad(m)
+    self.pad_sent[k] = c
+    self.pad_next[k] = now + self.pad_refresh_ms(k)
+
 proc refresh(self: var Player) =
   if not self.rt.dirty: return
   self.rt.dirty = false
@@ -406,6 +540,10 @@ proc refresh(self: var Player) =
       self.colors[i] = l.color
       self.blinks[i] = l.blink
       self.labels[i] = l.label
+  for k in 0 ..< self.pad_ctl.len:          # a pad's light that changed goes to it
+    if self.pad_sent[k] < 0: continue        # (not yet sent: the rig's state sends it)
+    let c = self.pad_color(k)
+    if c != self.pad_sent[k]: self.send_pad(k, c)
 
 proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Color =
   ## Switch i's LED now (blink applied; dark if no control): its color

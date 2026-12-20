@@ -88,12 +88,18 @@ proc page_options*(doc: JsonNode): JsonNode =
       if p{"do"} != nil: o["do"] = p["do"]          # what going to it does (the same node)
       result.add o
 
+proc pad_control_id*(c: JsonNode): string =
+  ## A pad control's id (PADS.md, "Pads you play"): `pad_<gear>_<pad>`.
+  "pad_" & c{"gear"}.get_str & "_" & c{"part"}.get_str
+
 proc states_list_id*(c: JsonNode): string =
   ## The Pedal's list a control's `states` are: `sw5`, `exp1`, `push` (the
-  ## encoder's); one per page for a control on a page of its own: `sw5_fx`.
+  ## encoder's), `pad_mpk_a1` (a pad's); one per page for a control on a page
+  ## of its own: `sw5_fx`.
   result = case c{"kind"}.get_str
     of "switch": "sw" & $c{"index"}.get_int(0)
     of "expression": "exp" & $c{"index"}.get_int(0)
+    of "pad": pad_control_id(c)
     else: "push"
   if c{"page"} != nil and c["page"].kind == JString: result &= "_" & c["page"].get_str
 
@@ -102,7 +108,7 @@ proc is_states_id*(id: string): bool =
   var head = id
   let u = id.find('_')
   if u >= 0: head = id[0 ..< u]
-  if head == "push": return true
+  if head in ["push", "pad"]: return true
   for pre in ["sw", "exp"]:
     if head.len > pre.len and head[0 ..< pre.len] == pre:
       var digits = true
@@ -151,6 +157,11 @@ proc states_list_name*(doc, c: JsonNode): string =
   result = case c{"kind"}.get_str
     of "switch": "Switch " & $c{"index"}.get_int(0)
     of "expression": "Exp " & $c{"index"}.get_int(0)
+    of "pad":
+      var name = c{"part"}.get_str
+      for p in doc{"gear"}{c{"gear"}.get_str}{"pads"}.get_elems:
+        if p{"id"}.get_str == name: name = p{"name"}.get_str(name)
+      "Pad " & name
     else: "Encoder push"
   let pg = c{"page"}.get_str("")
   if pg != "":

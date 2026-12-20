@@ -2203,6 +2203,77 @@ suite "pads (PADS.md)":
     d.tidy_part_steps(root)
     check d.gear(id).pad_part("a1"){"do"} == nil
 
+suite "pads you play (PADS.md, \"Pads you play\")":
+  proc mpk_doc(): (JsonNode, string) =
+    let d = new_doc()
+    let id = d.add_gear()
+    d.apply_template(id, "akai_pads")
+    d["gear"]["daw"] = %*{"name": "DAW", "channel": 1, "toggles": [{"id": "rec", "cc": 20}]}
+    (d, id)
+
+  test "a pad's control: made in its slot, a switch's steps and light, always the program's":
+    let (d, id) = mpk_doc()
+    let s = pad_slot(id, "a1")
+    check d.control(s) == nil
+    let c = d.ensure_control(s)
+    check c == %*{"kind": "pad", "gear": id, "part": "a1"} and d.control(s) == c and c.slot_of == s
+    check d.control(pad_slot(id, "a2")) == nil
+    c.steps.add %*{"op": "toggle", "gear": "daw", "part": "rec"}
+    d.auto_light(c)
+    check c["light"] == %*{"when": {"on": "daw", "part": "rec"}, "color": DEFAULT_LIT}
+    c["label"] = %"REC"
+    check d.problems.len == 0 and d.describe(c) == "pad " & id & "/a1"
+    let up = pedal_upload(d)
+    check up.error == "" and up.advanced == @["pad " & id & "/a1"]
+    c.steps("hold").add %*{"op": "toggle", "gear": "daw", "part": "rec"}
+    c.steps("doubletap").add %*{"op": "toggle", "gear": "daw", "part": "rec"}
+    uploads(d)
+
+  test "states: the Pedal's list pad_<gear>_<pad>, its press stepping through them":
+    let (d, id) = mpk_doc()
+    let c = d.ensure_control(pad_slot(id, "b2"))
+    c.steps.add %*{"op": "toggle", "gear": "daw", "part": "rec"}
+    d.auto_light(c)
+    d.to_states(c, false)
+    check states_list_id(c) == "pad_" & id & "_b2"
+    check c["on"]["press"] == %*[{"op": "next", "gear": "pedal", "part": "pad_" & id & "_b2"}]
+    check c["states"].len == 2 and c{"light"} == nil
+    uploads(d)
+    d.from_states(c)
+    check c{"states"} == nil and c["light"]{"when"} != nil
+    uploads(d)
+
+  test "how often the pedal sends its pads' lights again: the gear's refresh, 2 s unless set":
+    let (d, id) = mpk_doc()
+    check not d.plays_pads(id)
+    d.ensure_control(pad_slot(id, "a1")).steps.add %*{"op": "toggle", "gear": "daw", "part": "rec"}
+    check d.plays_pads(id) and not d.plays_pads("daw")
+    d.gear(id)["refresh"] = %0
+    uploads(d)
+    d.gear(id)["refresh"] = %5
+    uploads(d)
+    for p in d.gear(id).pads.map_it(it.part_id): d.delete_part(id, p)   # no pads: no refresh
+    check d.gear(id){"refresh"} == nil
+    uploads(d)
+
+  test "the pad going takes its control with it; its gear going too":
+    let (d, id) = mpk_doc()
+    d.ensure_control(pad_slot(id, "a1")).steps.add %*{"op": "toggle", "gear": "daw", "part": "rec"}
+    discard d.ensure_control(pad_slot(id, "a2"))
+    d.delete_part(id, "a1")
+    check d.control(pad_slot(id, "a1")) == nil and d.control(pad_slot(id, "a2")) != nil
+    d.delete_gear(id)
+    check d{"controls"}.get_elems.len == 0
+
+  test "a pad it plays isn't one the pedal presses or reads the color of":
+    let (d, id) = mpk_doc()
+    discard d.ensure_control(pad_slot(id, "a1"))
+    let c = d.ensure_control(sw(1))
+    c.steps.add %*{"op": "press", "gear": id, "part": "a1"}
+    check "is one you play" in pedal_upload(d).error
+    c.steps.elems[0]["part"] = %"a3"
+    uploads(d)
+
 suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
   proc fx_doc(): JsonNode =
     result = new_doc()

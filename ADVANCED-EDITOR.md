@@ -550,6 +550,15 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   pedal's own, so that switch is pressed instead. ⌘-click selects either; in
   Select a click selects as ever, and ⌘-click or ⌥-click (Alt) applies or
   flips. A tap on a touch screen is a click.
+- **A controller's pads** (gear with `pads`: Known gear "Akai pads (MPK / APC
+  colors)") are a row of cells under the pedal, each lit as the pedal lights
+  it (the color message it sends: PADS.md, "Pads you play"). In Select a click
+  opens the panel a footswitch gets (label, its steps and their events, states,
+  light; no pages, exclusive group or knobs to edit), the control made at its
+  first edit; a pad without one is dashed. In Play a click presses it: its
+  Note On to the pedal (the simulator, or a real one), Note Off when let go,
+  as the controller would send it. A pad played this way is always the
+  program's. **Built** (`node sim/editor_pads_selftest.mjs`, Chrome, both engines).
 - **The expression pedals** are always playable (the slider, a jack's
   switch); their names select them (as the setting says). **The encoder**:
   scrolling over it, or over the pedal's screen, turns it; a click selects it

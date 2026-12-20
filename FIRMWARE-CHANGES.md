@@ -1506,3 +1506,54 @@ toe (11) and the boot message (31).
      timers, and its refusal; a program replaced live; a v0.2 `store` / `recall`
      refused), `test_all` (`test_live_store`: a memory's 9 bytes, a layout-1 body
      not read) and the node selftests.
+
+80. **Pads you play (program format 17); the rig's state when USB comes up.**
+   Done.
+   - **A controller's pad as a control** (PADS.md, "Pads you play";
+     `dsl/SCHEMA-V1.md` §5): `{"kind": "pad", "gear": "mpk", "part": "a1",
+     "on": {...}, "light": ...}`. A Note On (velocity above 0) on the pad's note
+     and its gear's channel presses it, a Note Off or velocity 0 lets it go;
+     held and double-tapped as a footswitch (`gestures.nim`, the slots after
+     the switches'). The pedal lights it with Akai's color message (the nearest
+     palette entry; lit on channel 7, unlit on the nearest brightness, channel
+     1 for 10%; blinking on channel 15; dark velocity 0), with the rig's state
+     and then on change, everywhere it sends. `CK_PAD`: its index is the pad's
+     channel, note and refresh (`program.pad_index`); `FORMAT_VERSION` 17 (older firmware
+     refuses the program, the editor offers the update); `verify` checks each
+     control's kind. Always advanced (`split`). A pad with a control can't be
+     pressed, read or given `do` (its color is the pedal's).
+   - **Finding the controller**: while the rig has pad controls, a Device
+     Inquiry every 3 s over USB; the controller answers while an Akai Identity
+     Reply (manufacturer `47`) has come in the last 7 s; one after none for 7 s
+     sends the pads' lights again; while it isn't answering, the lights again as
+     their gear's `refresh` says (whole seconds, 0 never to 31, 2 left out;
+     `io_core.pads_tick`, `identity_reply`, `player.pads_due`). The pedal only
+     reads replies: it never answers as Akai. The refresh rides in the pad
+     control's index, above its channel and note (`program.pad_index`).
+   - **The indicator** (only while the rig has pad controls): `PAD` on the
+     title bar left of the battery while the controller answers, a dim `PAD?`
+     while it doesn't (not known: Cubasis passes no SysEx, and the pads work);
+     the stream's EVENT 14 (protocol 16) says the same to an editor, which shows
+     "connected" or "?" by the controller's pads (`io_core.pads_state`,
+     `CoreStatus.pads`, `render.update_header`).
+   - **INFO's config CRC** (protocol 16): the CRC the config ends with (of the
+     blob before it), not the whole blob's (with its own CRC in: always CRC-32's
+     residue, 0x2144DF1C) (`config_io.blob_size_crc`).
+   - **Its own color messages heard back** (a host routing the pedal's output
+     into it, as Cubasis can): a Note On that is exactly a color message the
+     pedal sent a pad in the last second (`player.PAD_ECHO_MS`) is ignored, so
+     an echo can't press a pad (and run away: light, echo, press, light...).
+   - **USB coming up after power-on** (on its battery, the cable plugged in
+     later; in gear mode, a MIDI device ready): the rig's state is sent as at
+     power-on (`queue_resync`: each toggle's, list's and knob's messages, and the
+     pads' lights; not the start steps). Before, it went only at power-on and a
+     rig loaded, so it was lost when USB wasn't up yet. Each HAL has
+     `usb_ready` (the pico's `usb_mounted`; the emulator: never, so none there;
+     the host engine: always). On the pico this also covers a pedal powered by
+     USB whose computer enumerates it after the power-on state went out.
+   - App: slot A 611,788 -> 618,492 bytes (94% of the 640 KB slot).
+   - Checked by `test_rules` ("pads you play", the echo), `test_all` (`test_live_store`:
+     USB coming up, the Device Inquiry, the refresh, the Akai reply and its
+     stopping, the indicator, the output looped back in; `test_sysex`: INFO's CRC),
+     `test_editor_model`, `node sim/pad_controls_selftest.mjs` (both engines) and
+     `node sim/editor_pads_selftest.mjs` (Chrome).

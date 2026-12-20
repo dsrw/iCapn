@@ -18,7 +18,7 @@
     }
   ],
   "source": "protocol",
-  "notes": "Not gear the pedal drives but pads it plays: 16 (A1-A8, B1-B8) on notes 36-51, colored by the computer (Loopy Pro set to an Akai APC device type, a DAW). PADS.md.",
+  "notes": "Not gear the pedal drives but pads: 16 (A1-A8, B1-B8) on notes 36-51, on channel 10 as an MPK mini sends them. Each pad a control the pedal plays (pressed, its steps; lit by the pedal in Akai's colors), or pressed by the pedal and colored by the computer (a DAW). PADS.md.",
   "gear": {
     "name": "Akai pads",
     "channel": 10,

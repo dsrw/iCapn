@@ -95,7 +95,7 @@ Device → host:
 
 | offset | what |
 |---|---|
-| 0 | protocol version (15: a firmware's slots where the slot record says, ROOM, deflated firmware; 14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
+| 0 | protocol version (16: EVENT 14, the pads' controller, and INFO's config CRC the one the config ends with; 15: a firmware's slots where the slot record says, ROOM, deflated firmware; 14: saved rigs by serial, sent and read deflated, any number; 13: PITCH; 12: TUNER; 11: saved rigs, and a firmware is target 6, for the second flash layout; 10: INPUT 5, a hold at once, and EVENT 13, the screen; 9: DO; 8: PAGE; 7: DATA up to 1 KB, several in flight; 6: the config is binary) |
 | 1 | chunk size `num2`: the most bytes one DATA carries (1024; 256 before protocol 7) |
 | 3, 6 | rules max, config max `num3` |
 | 9, 12 | stored rules length `num3`, crc `num5` |
@@ -244,6 +244,9 @@ READs, so a lost reply is just asked for again.
 Reading target 2 gives the **live** config, as the pedal would save it now
 (it may not have reached flash yet). INFO's config length and CRC are for that
 same blob, so an editor can tell whether the pedal changed since it read it.
+The CRC is the one the blob ends with: CRC-32 of the blob before its last 4
+bytes (protocol 16; before, INFO's was of the whole blob, its own CRC
+included: always CRC-32's residue, 0x2144DF1C, so it told nothing).
 
 ### Errors (NAK)
 
@@ -366,6 +369,7 @@ Each event is a type byte and a fixed length:
 | 11 | one of the program's memories | its number `num2`, value + 2^20 `num3`; all at first (and after a program upload), then when one changes; at most 12 a frame, the rest in the next. The program names them (each part of gear and Memories as `<gear>.<part>`: `drive.on`, `amp.option` with its options' names, `amp.volume`), so an editor that uploaded it knows what each is |
 | 12 | the screen's backlight | 0..100 % (0: dark); at first, then when it changes (FIRMWARE-CHANGES 50) |
 | 13 | the screen (protocol 10) | 0 home, 1 elsewhere or editing knobs on home (what a hold does there: setup from home, else back); at first, then when it changes |
+| 14 | the pads' controller (protocol 16; `PADS.md`, "Finding the controller") | 0 the rig has no pad controls, 1 not answering (an Akai Identity Reply to the pedal's Device Inquiry not in the last 7 s: not known, not gone: a host may pass no SysEx), 2 answering; at first, then when it changes |
 
 ### Driving
 

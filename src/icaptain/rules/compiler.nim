@@ -1030,9 +1030,10 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       of "switch": CK_SWITCH
       of "encoder": CK_ENCODER
       of "expression": CK_EXPRESSION
+      of "pad": CK_PAD
       else: fail("controls/" & id & ": unknown kind")
     let names = case kind
-      of CK_SWITCH: @["press", "release", "hold", "doubletap"]
+      of CK_SWITCH, CK_PAD: @["press", "release", "hold", "doubletap"]
       of CK_ENCODER: @["rotate", "click", "hold", "release"]
       of CK_EXPRESSION: @["change", "press", "release"]
     if on != nil:
@@ -1066,7 +1067,18 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
     let arrow_word = if arrows.get_elems.len == 2:
                        arrows[0].get_int(0).clamp(0, 0x7F) or (arrows[1].get_int(0).clamp(0, 0x7F) shl 8)
                      else: 0
-    control_recs.add [ord(kind), ct{"index"}.get_int(0), handlers[0], handlers[1],
+    var index = ct{"index"}.get_int(0)
+    if kind == CK_PAD:
+      let ch = ct{"channel"}.get_int(0)
+      let note = ct{"note"}.get_int(-1)
+      if ch notin 1 .. 16 or note notin 0 .. 127: fail("controls/" & id & ": a pad has a channel (1..16) and a note (0..127)")
+      let rf = ct{"refresh"}.get_int(PAD_REFRESH_DEFAULT)
+      if rf notin 0 .. MAX_PAD_REFRESH: fail("controls/" & id & ": a pad's refresh is 0.." & $MAX_PAD_REFRESH & " seconds")
+      index = pad_index(ch, note, rf)
+      for other in tree["controls"].elems[0 ..< ci]:
+        if other{"kind"}.get_str == "pad" and other{"channel"}.get_int(0) == ch and other{"note"}.get_int(-1) == note:
+          fail("controls/" & id & ": another pad is on the same channel and note")
+    control_recs.add [ord(kind), index, handlers[0], handlers[1],
                       handlers[2], handlers[3], color, label, blink, first_param,
                       params.len - first_param, 0, 0, 0, arrow_word]
   c.track.owner = -1

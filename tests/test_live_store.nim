@@ -498,3 +498,179 @@ suite "the kept state: each rig its own":
                         app.engine.config.switches[t].off_value]) == 1   # (its fresh state, sent)
     app.settle()
     check not boot().engine.sw[t].is_on                # (what was kept went)
+
+suite "USB come up after power-on (FIRMWARE-CHANGES 80)":
+  test "the rig's state goes again, as at power-on: on its battery, the cable plugged in later":
+    live_reset()
+    flashed()
+    sim_usb_at_power_on = false
+    var app = boot()
+    sim_usb_at_power_on = true
+    let first = app.drained()
+    check first.count(@[0xB0'u8, 20, 0]) == 1                 # (sent at power-on: nowhere yet)
+    discard app.pass(5000)
+    check app.resync_left == 0 and app.midi_of().len == 0
+    app.hal.usb_mounted = true                               # plugged in
+    discard app.pass()
+    check app.resync_left > 0
+    let again = app.drained()
+    check again.count(@[0xB0'u8, 20, 0]) == 1                 # boost off, the channel, as at power-on
+    check again.count(@[0xB0'u8, 30, 0]) == 1
+    check @[0xC4'u8, 3] notin again                           # (not the start steps)
+    app.hal.usb_mounted = false                              # unplugged: nothing
+    discard app.pass()
+    check app.resync_left == 0
+    app.hal.usb_mounted = true                               # and again
+    discard app.pass()
+    check app.drained().count(@[0xB0'u8, 20, 0]) == 1
+    var up = boot()                                          # up from the start: once, at power-on
+    discard up.drained()
+    discard up.pass(1000)
+    check up.resync_left == 0
+
+const PADS_DOC = """{"icapn": 1, "name": "Pads",
+  "gear": {"mpk": {"name": "MPK pads", "channel": 10, "pads": [{"id": "a1", "name": "A1", "note": 36},
+                                                               {"id": "a2", "name": "A2", "note": 37}]},
+           "daw": {"name": "DAW", "channel": 1, "toggles": [{"id": "rec", "cc": 20}]}},
+  "controls": [{"kind": "pad", "gear": "mpk", "part": "a1",
+                "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
+                "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}}]}"""
+
+suite "pads you play, on the pedal (PADS.md, FIRMWARE-CHANGES 80)":
+  proc pads_booted(): IoApp =
+    live_reset()
+    let up = default_upload(sj(PADS_DOC))
+    var h = Hal.init(STD10)
+    h.flash_save(up.config)
+    discard h.rules_save(up.program)
+    result = boot()
+  const INQUIRY = @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
+  const LIT = @[0x96'u8, 36, 4]                 # A1: red (4), 100% (channel 7)
+  const UNLIT = @[0x90'u8, 36, 4]               # ...at 10% (channel 1)
+  proc reply(app: var IoApp, mfr: uint8) =
+    app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x7E, 0x00, 0x06, 0x02, mfr, 0x55, 0x00, 0x19, 0x00,
+                                                1, 0, 0, 0, 0xF7], port: PORT_USB)
+
+  test "its light with the rig's state; pressed by its note; lit as it changes":
+    var app = pads_booted()
+    check app.rules_on
+    let first = app.drained()
+    check first.count(UNLIT) == 1
+    app.hal.midi_in_queue.add HalMidiIn(msg: note_on(10, 36, 100), port: PORT_USB)
+    discard app.pass()
+    let pressed = app.midi_of()
+    check @[0xB0'u8, 20, 127] in pressed and LIT in pressed
+    app.hal.midi_in_queue.add HalMidiIn(msg: note_off(10, 36), port: PORT_USB)
+    discard app.pass()
+    check app.midi_of().len == 0
+
+  test "a Device Inquiry every few seconds; no Akai reply yet: the lights again every 2 s, or its gear's refresh (0: never)":
+    proc heard_in(app: var IoApp, secs: int): (int, int) =
+      var inquiries, lights = 0
+      for k in 0 ..< secs * 4:
+        discard app.pass(250)
+        for m in app.midi_of():
+          if m == INQUIRY: inc inquiries
+          if m == UNLIT: inc lights
+      (inquiries, lights)
+    var app = pads_booted()
+    discard app.drained()
+    let (inquiries, lights) = app.heard_in(10)
+    check inquiries in 3 .. 4 and lights == 5
+    proc with_refresh(r: int): IoApp =
+      var doc = sj(PADS_DOC)
+      std_json.`[]=`(doc["gear"]["mpk"], "refresh", std_json.`%`(r))
+      live_reset()
+      let up = default_upload(doc)
+      var h = Hal.init(STD10)
+      h.flash_save(up.config)
+      discard h.rules_save(up.program)
+      result = boot()
+      discard result.drained()
+    var five = with_refresh(5)
+    check five.heard_in(10)[1] == 2
+    var never = with_refresh(0)
+    let n = never.heard_in(10)
+    check n[1] == 0 and n[0] in 3 .. 4                        # (still asking)
+
+  test "an Akai reply: lights again when it's new; answering, no refresh; stopped, the refresh again; anyone else's: nothing":
+    var app = pads_booted()
+    discard app.drained()
+    discard app.pass(100)
+    discard app.midi_of()
+    check app.pads_state == 1                                # (not answering: unknown)
+    app.reply(0x41)                                          # Roland's: let be
+    discard app.pass()
+    check UNLIT notin app.midi_of() and app.pads_state == 1
+    app.reply(0x47)                                          # Akai's: newly there
+    discard app.pass()
+    check app.midi_of().count(UNLIT) == 1 and app.pads_state == 2
+    for k in 0 ..< 24:                                       # 6 s, answering each inquiry: nothing more
+      discard app.pass(250)
+      for m in app.midi_of():
+        if m == INQUIRY: app.reply(0x47)
+        check m != UNLIT
+    discard app.pass()                                       # (the last reply)
+    check UNLIT notin app.midi_of() and app.pads_state == 2
+    var lights = 0                                           # it stops answering (gone, or the host stopped passing it)
+    for k in 0 ..< 48:                                       # 12 s: answered for 7 s more, then the refresh
+      discard app.pass(250)
+      lights += app.midi_of().count(UNLIT)
+      if k == 20: check app.pads_state == 2
+    check app.pads_state == 1 and lights in 2 .. 3
+    app.reply(0x47)                                          # ...and back
+    discard app.pass()
+    check app.midi_of().count(UNLIT) == 1 and app.pads_state == 2
+
+  test "the controller's state: on the pedal's screen (its header) and in the stream":
+    var app = pads_booted()
+    discard app.drained()
+    var ui = UiApp.init(STD10, app.engine.config)
+    for k in 0 ..< 3: app.both_cores(ui)
+    check ui.ui.pads == 1
+    var first = -1
+    for e in app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0])).events: (if e.kind == EV_PADS: first = e.value)
+    for k in 0 ..< 4:
+      for e in app.pass(): (if e.kind == EV_PADS: first = e.value)
+    check first == 1
+    app.reply(0x47)
+    var seen = -1
+    for k in 0 ..< 4:
+      for e in app.pass(): (if e.kind == EV_PADS: seen = e.value)
+    check seen == 2
+    for k in 0 ..< 3: app.both_cores(ui)
+    check ui.ui.pads == 2
+    live_reset()                                             # a rig without pad controls: no mark
+    flashed()
+    var plain = boot()
+    discard plain.drained()
+    check plain.pads_state == 0
+
+  test "its own output heard back (a host routing it into the pedal): no presses, no runaway":
+    var doc = sj(PADS_DOC)
+    std_json.`[]=`(doc["gear"]["mpk"], "channel", std_json.`%`(7))     # (a lit pad's channel: an echo lands on it)
+    live_reset()
+    let up = default_upload(doc)
+    var h = Hal.init(STD10)
+    h.flash_save(up.config)
+    discard h.rules_save(up.program)
+    var app = boot()
+    var heard: seq[seq[uint8]]
+    proc looped(app: var IoApp, passes: int) =
+      for k in 0 ..< passes:
+        discard app.pass(10)
+        for m in app.midi_of():
+          heard.add m
+          let ch = MidiChannel((m[0] and 15) + 1)
+          case m[0] and 0xF0
+          of 0x90: app.hal.midi_in_queue.add HalMidiIn(msg: note_on(ch, m[1], m[2]), port: PORT_USB)
+          of 0xB0: app.hal.midi_in_queue.add HalMidiIn(msg: cc(ch, m[1], m[2]), port: PORT_USB)
+          else: discard
+    app.looped(300)
+    heard.set_len(0)
+    app.hal.midi_in_queue.add HalMidiIn(msg: note_on(7, 36, 100), port: PORT_USB)
+    discard app.pass()
+    app.hal.midi_in_queue.add HalMidiIn(msg: note_off(7, 36), port: PORT_USB)
+    app.looped(600)                                          # 6 s
+    check heard.count(@[0xB0'u8, 20, 127]) == 1 and heard.count(@[0xB0'u8, 20, 0]) == 0
+    check heard.count(@[0x96'u8, 36, 4]) in 2 .. 5

@@ -204,6 +204,9 @@ proc gear_state*(self: Hal): tuple[attached, midi: bool, name: string] =
   ## The device on the port, in gear mode.
   usb.gear_state()
 
+proc usb_ready*(self: Hal): bool = usb.usb_ready()
+  ## A computer mounted the pedal, or (gear mode) a MIDI device is ready.
+
 proc deinit*(self: var Hal) = discard
 
 proc usb_task*(self: var Hal) =

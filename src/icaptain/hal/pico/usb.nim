@@ -57,6 +57,11 @@ proc usb_mounted(): bool =
   ## Something to send MIDI to (in the simulator: never; it has its ring).
   usb_up and (if gear_mode: icap_gear_ready() else: tud_midi_mounted())
 
+proc usb_ready*(): bool =
+  ## USB is there to send MIDI to: a computer mounted the pedal (a device), or
+  ## a MIDI device is ready (gear mode). Never in the simulator.
+  usb_mounted()
+
 proc stream_write(data: ptr uint8, n: uint32): uint32 =
   if gear_mode: icap_gear_write(data, n) else: tud_midi_stream_write(0, data, n)
 

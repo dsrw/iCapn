@@ -200,8 +200,9 @@ suite "connecting the editor (core0)":
     app.engine.config.switches[0].feedback_mode = FB_AUTO   # its light follows it
     let r = app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     check r.reply_of.cmd == CMD_ACK
-    check r.events.len == 10 + 2 + 1 + 1 + 1       # the LEDs, the jacks, the page, the backlight and the screen as they are
+    check r.events.len == 10 + 2 + 1 + 1 + 1 + 1   # the LEDs, the jacks, the page, the backlight, the screen and the pads as they are
     check StreamEvent(kind: EV_SCREEN, value: 0) in r.events   # home
+    check StreamEvent(kind: EV_PADS, value: 0) in r.events     # (no pad controls)
     var ev = app.pass()
     check ev.len == 0                              # then only what changes
     app.hal.sw_down[0] = true
