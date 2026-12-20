@@ -305,20 +305,30 @@ place (quiet SysTick and the NVIC, VTOR, MSP, the reset handler).
 ## The running firmware (`io_core`, `dfu/receive.nim`)
 
 - **Receiving** (SysEx target 6, `SYSEX.md`; 4 on the first layout): BEGIN marks the slot not running
-  invalid (so a half-written one is never booted), DATA erases each 4 KB sector
-  as the data reaches it and programs whole pages, with a running CRC (the image
+  invalid (so a half-written one is never booted), DATA erases as the data
+  reaches each erase unit and programs whole pages, with a running CRC (the image
   doesn't fit in RAM, and a whole slot's erase would hold up BEGIN's answer for
   ~10 s), and checks the first chunk's vector table points into the slot it's
-  going to. COMMIT checks the running CRC against BEGIN's, then reads the slot
+  going to. The unit is a 64 KB block (one block erase, ~150 ms, against ~45 ms
+  for each of its sixteen 4 KB sectors) where the block starts on a 64 KB
+  boundary and the image's sectors cover all of it, else a 4 KB sector: sectors
+  up to the first block boundary when a slot doesn't start on one, blocks, then
+  sectors for the image's last part, never past the sector it ends in. A block
+  is erased up to 60 KB ahead of its data; that widens nothing a power cut can
+  lose, since the slot was marked invalid at BEGIN and nothing outside the
+  image's sectors is touched. COMMIT checks the running CRC against BEGIN's, then reads the slot
   back from flash and checks it again; only then a TRIAL record makes it the
   active slot, COMMIT is ACKed, and the pedal restarts.
 - **DATA in 1 KB chunks, four in flight** (protocol 7: INFO's chunk and
-  window). A chunk is four pages, so each one programs whole pages, and every
-  fourth starts a sector (its erase). Each DATA is ACKed once it's in flash;
+  window). A chunk is four pages, so each one programs whole pages, and one
+  in 64 starts a block (its erase; one in four, a sector, at the edges). Each DATA is ACKed once it's in flash;
   the editor keeps up to four unanswered, and a lost or garbled one sends
   again from the first the pedal hasn't got (go-back-N). The pedal takes only
   the DATA at the offset it's up to, and ACKs again one it has: nothing is
-  written twice or out of order, whatever arrives. While it erases or programs
+  written twice or out of order, whatever arrives. A block's erase holds up
+  its frame's ACK by ~150 ms (a W25Q16JV's most: 2 s; ~0.4 s is a slow part),
+  inside the editor's 1.5 s a request; one longer costs a go-back-N resend from
+  what the pedal has (the update fails only after four with no progress). While it erases or programs
   (core0 stalled, interrupts off) it reads nothing from USB, and TinyUSB
   doesn't re-arm its OUT endpoint until its FIFO has room: the frames on
   their way wait at the host, NAKed by USB, rather than being dropped. So the
@@ -471,26 +481,32 @@ decoding a bit at a time; 4.2 s before it kept the bits in locals), and it
 can't take DATA meanwhile: on the emulator's fast ring that's a wash.
 
 A real pedal is (the bytes) / (USB-MIDI's rate, ~40 KB/s of data,
-unmeasured) + the flash's own time (152 sector erases at ~45 ms, ~6.8 s, and
-2,417 page programs at ~0.7 ms, ~1.7 s; core0 does nothing else meanwhile,
+unmeasured) + the flash's own time (the erases: 150 sectors at ~45 ms, ~6.8 s,
+before 64 KB blocks; now 9 blocks at ~150 ms and 6 sectors, ~1.6 s, or ~3.9 s
+if a block takes 400 ms; and 2,417 page programs at ~0.7 ms, ~1.7 s; core0 does nothing else meanwhile,
 and nor does USB) + inflating, deflated (~2.2 s, more if XIP's cache misses
 cost what the emulator doesn't charge: say up to ~3.3 s), all one after
-another; the round trips are hidden by the window. Raw: ~15 s + ~8.5 s,
-~24 s. Deflated: ~10 s + ~8.5 s + ~2-3 s, ~21-22 s. The flash dominates
-either way, then the link; deflating wins only while the link is slower than
+another; the round trips are hidden by the window. Raw: ~15 s + ~3.3 s,
+~18 s (~24 s with sector erases). Deflated: ~10 s + ~3.3 s + ~2-3 s, ~15-17 s
+(~21-22 s before, and a pedal took about 22 s). The link dominates now, then
+the flash; deflating wins only while the link is slower than
 ~70 KB/s (USB-MIDI probably is; the radio certainly is, by far), and costs
-time past that. Not measured on a pedal: the console says, as above. Levers
-left: 64 KB block erases (the ROM's `flash_range_erase` uses one for an
-aligned 64 KB, ~150 ms each) would make the erases ~1.5 s instead of ~6.8 s;
-a table-driven Huffman decode (~1.5 KB more RAM while inflating) would cut the
+time past that. Not measured on a pedal: the console says, as above. The
+bench's emulated times don't change with the blocks (nemu's erases take no
+time); it prints each update's erases from the emulator's log and what they'd
+take at a W25Q16JV's typical times. Lever left: a table-driven Huffman decode (~1.5 KB more RAM while inflating) would cut the
 inflating by perhaps half. Growing the slots adds the updater (48 KB
-deflated, ~2 s) and a restart when it runs from B, and ROOM's moves (a few
-sectors erased and programmed a rig).
+deflated, ~2 s; its 64 KB is one block erase) and a restart when it runs
+from B, and ROOM's moves (a few sectors erased and programmed a rig: 4 KB
+each, as each saved rig's sectors are its own, among others' in use).
 
 ## What's verified where
 
 - **Host tests** (`tests/test_dfu.nim`, in `test_all`): the record, the
-  decision's truth table, receiving (lazy erase, invalid-first, wrong slot,
+  decision's truth table, receiving (lazy erase in 64 KB blocks where they
+  start and the image covers them, sectors at the edges, nothing past the
+  image's sectors; a block torn by a power cut, the old firmware booted and the
+  update sent again; invalid-first, wrong slot,
   CRC, a bad write, too big, during a trial), the bootloader's flow (normal,
   trial counted, confirmed, three boots then back, a damaged trial image, bad
   vectors, the record sector filling), and io_core taking a firmware over SysEx
@@ -538,7 +554,11 @@ sectors erased and programmed a rig).
   restarts); refused with no room (nothing in flash changed); a power cut
   before, during and after the rigs' move, half way through each image, and
   at each restart, each starting and finishing the update from there; the
-  updater left alone going back to B after three boots.
+  updater left alone going back to B after three boots. Each update's erases
+  (nemu logs them as the ROM does them, blocks and sectors) are blocks where
+  they can be, nothing outside the slot being written but the slot record's
+  sector; a power cut in a block's erase ahead of its data (the block torn)
+  starts the old firmware, and the update goes through from there.
   nemu emulates the ROM's flash erase/program (`flashWrites`: the ROM's
   `flash_range_erase`/`flash_range_program` entries patched to `BKPT`s that do
   the work) and the watchdog's restart (timer or trigger: everything restarts
@@ -549,7 +569,8 @@ sectors erased and programmed a rig).
   timing, or XIP's cache); the watchdog on silicon (the 8 s trial window, the
   SDK runtime's clock setup run a second time after the bootloader's); the
   jump with real peripherals left running; a real USB port vanishing and
-  coming back; power cuts mid-erase; how long an update takes (605 frames, or
+  coming back; power cuts mid-erase (the emulator's are torn by hand); a block
+  erase's real time and the ACK it holds up; how long an update takes (605 frames, or
   410 deflated, four in flight: the console says, above); the updater on
   silicon (its USB, its watchdog); the bootloader's jump to a moved B; that Chrome and CoreMIDI hold the
   frames on their way while the pedal's USB NAKs them through an erase (if

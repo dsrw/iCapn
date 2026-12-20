@@ -832,3 +832,62 @@ suite "dfu: a deflated firmware":
     check app.hal.rebooted and flash_sim_peek(SLOT_B_OFFSET, img.len) == img
     check meta_scan().get.active_slot == 1 and meta_scan().get.slot_crc(1) == crc32(img)
     flash_sim_reset()
+
+suite "dfu: erased in 64 KB blocks where it can":
+  setup:
+    flashed_by_hand(image_for(0, IMG_LEN), image_for(1, IMG_LEN))
+    boot_tag(BOOT_VERSION)
+    flash_sim_erases.set_len(0)
+
+  proc expected(at: uint32, n: int): seq[tuple[at, len: uint32]] =
+    ## A block where one starts and the image's sectors cover it, else a sector.
+    let ends = at + ((uint32(n) + SECTOR_LEN - 1) and not (SECTOR_LEN - 1))
+    var a = at
+    while a < ends:
+      let len = if a mod BLOCK_LEN == 0 and a + BLOCK_LEN <= ends: BLOCK_LEN else: SECTOR_LEN
+      result.add (a, len)
+      a += len
+
+  test "into B (64 KB-aligned): blocks, then sectors for the last part; nothing past the image's sectors":
+    let img = image_for(1, 200_123, salt = 40)
+    check update(0, img, chunk = 1000) == RX_DONE and flash_sim_peek(SLOT_B_OFFSET, img.len) == img
+    let blocks = 200_123 div int(BLOCK_LEN)
+    check flash_sim_erases == expected(SLOT_B_OFFSET, img.len)
+    check flash_sim_erases.len == blocks + (200_123 - blocks * int(BLOCK_LEN) + 4095) div 4096
+    check flash_sim_erases[0] == (SLOT_B_OFFSET, BLOCK_LEN) and flash_sim_erases[^1].len == SECTOR_LEN
+    check flash_sim_erases[^1].at + SECTOR_LEN == SLOT_B_OFFSET + 49 * SECTOR_LEN   # (200,123 B: 49 sectors)
+    check confirm(1)
+    flash_sim_erases.set_len(0)
+    check send_fw(1, image_for(0, 70_000, salt = 41), deflated = true) == (RX_DONE, RE_NONE)  # (from B, into A)
+    check flash_sim_erases == expected(SLOT_A_OFFSET, 70_000)
+    check flash_sim_erases[0] == (SLOT_A_OFFSET, BLOCK_LEN) and flash_sim_erases.len == 1 + 2
+
+  test "a slot that starts between blocks: sectors up to the first block, then blocks":
+    const SIZE = 0x9F000'u32                    # (B at 0x0AF000)
+    let at = SLOT_A_OFFSET + SIZE
+    let img = image_at(at, 150_000, salt = 42, size = SIZE)
+    check send_fw(0, img, SIZE, deflated = true) == (RX_DONE, RE_NONE)
+    check flash_sim_peek(at, img.len) == img
+    check flash_sim_erases == expected(at, img.len)
+    check flash_sim_erases == @[(0xAF000'u32, SECTOR_LEN), (0xB0000'u32, BLOCK_LEN), (0xC0000'u32, BLOCK_LEN),
+                                (0xD0000'u32, SECTOR_LEN), (0xD1000'u32, SECTOR_LEN), (0xD2000'u32, SECTOR_LEN),
+                                (0xD3000'u32, SECTOR_LEN)]
+    for e in flash_sim_erases: check e.at >= at and e.at + e.len <= at + SIZE
+
+  test "a block erased ahead of its data: a power cut in it (torn) leaves A running, and it's sent again":
+    let img = image_for(1, 200_000, salt = 43)
+    let old_a = flash_sim_peek(SLOT_A_OFFSET, IMG_LEN)
+    let past = flash_sim_peek(SLOT_B_OFFSET + 0x40000, 0x1000)       # (past the image's sectors: kept)
+    var s: RxSession
+    check s.rx_begin(uint32(img.len), crc32(img), 0)
+    check s.stream(img[0 ..< 70_000], 1024)
+    check s.erased == 2 * BLOCK_LEN and flash_sim_erases[^1] == (SLOT_B_OFFSET + BLOCK_LEN, BLOCK_LEN)
+    # The power's cut while the second block's being erased: anything in it.
+    var torn = new_seq[uint8](int(BLOCK_LEN))
+    for i in 0 ..< torn.len: torn[i] = (if i < 30_000: 0xFF'u8 else: uint8((i * 13) and 0xFF))
+    flash_sim_seed(SLOT_B_OFFSET + BLOCK_LEN, torn)
+    check boot_plan() == plan(0)                                     # A, as before
+    check flash_sim_peek(SLOT_A_OFFSET, IMG_LEN) == old_a and not meta_scan().get.slot_valid(1)
+    check flash_sim_peek(SLOT_B_OFFSET + 0x40000, 0x1000) == past
+    check update(0, img, chunk = 1024) == RX_DONE                   # (sent again: erased again)
+    check flash_sim_peek(SLOT_B_OFFSET, img.len) == img and meta_scan().get.active_slot == 1

@@ -53,6 +53,7 @@ const
   LOG_SIZE* = 32768            # capture logs; a batch stops when one is nearly full
   LOG_HIGH = LOG_SIZE - 64
   UART_LOG_SIZE* = 4096
+  ERASE_LOG_SIZE* = 1024       # the latest flash erases (set_flash_writes), a ring
 
 type
   Periph = enum
@@ -335,6 +336,8 @@ type
     flash_log2*: uint8           # ...and the chip answers its JEDEC ID (0x9F) as one of
                                  # 2^flash_log2 bytes (0: 21, 2 MB: set_flash_size)...
     ssi_id_k: int32              # ...the ID's next byte (0: not being asked)
+    erase_n*: int32              # ...and each erase the ROM does is logged: how many so far,
+    erase_log*: array[ERASE_LOG_SIZE, uint32]  # ...the latest (n mod size): offset or log2 of its size
 
   EmuRef* = ptr Emu
 
@@ -375,7 +378,7 @@ template cpu_of(e: var Emu, k: int32): ptr Cpu =
 const
   IMM_ERASE* = 0xE1'u32
   IMM_PROGRAM* = 0xE2'u32
-proc flash_erase(e: var Emu, offs, count: uint32)
+proc flash_erase(e: var Emu, offs, count, block_size: uint32)
 proc flash_program(e: var Emu, offs, data, count: uint32)
 proc ssi_id_byte(e: var Emu, value: uint32): bool
 proc warm_reset*(e: var Emu)
@@ -519,10 +522,22 @@ proc ssi_id_byte(e: var Emu, value: uint32): bool =
     return true
   false
 
-proc flash_erase(e: var Emu, offs, count: uint32) =
-  ## flash_range_erase(offs, count, ...): whole 4 KB sectors to 0xff.
+proc flash_erase(e: var Emu, offs, count, block_size: uint32) =
+  ## flash_range_erase(offs, count, block_size, block_cmd): whole 4 KB sectors
+  ## to 0xff. Logged as the ROM does it: a block erase (the SDK's: 64 KB, 0xD8)
+  ## where one starts and the span covers it, else a 4 KB sector erase.
   let lo = offs and not 0xfff'u32
   let hi = min((offs + count + 0xfff'u32) and not 0xfff'u32, uint32(FLASH_SIZE))
+  let blk = block_size > 0x1000'u32 and (block_size and (block_size - 1)) == 0
+  var at = lo
+  while at < hi:
+    let big = blk and at mod block_size == 0 and hi - at >= block_size
+    let n = if big: block_size else: 0x1000'u32
+    var log2 = 0'u32
+    while (1'u32 shl log2) < n: inc log2
+    e.erase_log[e.erase_n mod ERASE_LOG_SIZE] = at or log2
+    inc e.erase_n
+    at += n
   var a = lo
   while a < hi:
     e.flash[a] = 0xff
@@ -589,6 +604,8 @@ proc warm_reset*(e: var Emu) =
   e.core_instrs = old.core_instrs
   e.flash_writes = true
   e.flash_log2 = old.flash_log2
+  e.erase_n = old.erase_n
+  e.erase_log = old.erase_log
   e.resets = old.resets + 1
   dealloc(old)
   e.reset_core()

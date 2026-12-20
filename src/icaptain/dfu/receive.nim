@@ -9,10 +9,14 @@
 ##   from there), and marks it invalid in a record that says the new places,
 ##   so a half-written slot is never booted, then arms. Nothing is erased yet:
 ##   a whole slot's erase (~10 s) would hold up the answer to BEGIN.
-## - `rx_chunk` erases each 4 KB sector as the data reaches it and programs
-##   whole 256 B pages, keeping a running CRC. The first page's vector table
-##   must point into the slot it's going to (an image linked for another place
-##   would crash). A deflated image (`FwBegin.deflated`) comes as segments,
+## - `rx_chunk` erases as the data reaches each erase unit: a 64 KB block
+##   where one starts on a 64 KB boundary and the image's sectors cover all of
+##   it (one erase of ~150 ms, against ~45 ms for each of its 16 sectors), else
+##   a 4 KB sector, never past the sector the image ends in (the slot's been
+##   marked invalid already: what's erased ahead of the data was lost to a
+##   power cut anyway). It programs whole 256 B pages, keeping a running CRC.
+##   The first page's vector table must point into the slot it's going to (an
+##   image linked for another place would crash). A deflated image (`FwBegin.deflated`) comes as segments,
 ##   each its 2-byte length then a raw deflate stream of `segment` bytes of
 ##   the image (the last: what's left), inflated into flash a page at a time
 ##   (`inflate.nim`, its window read back from what's written) once the
@@ -70,7 +74,7 @@ type
     raw_len*, raw_crc*: uint32 ## ...and the image it makes
     received*: uint32         ## bytes accepted so far
     flushed*: uint32          ## bytes programmed into the slot
-    erased*: uint32           ## bytes of the slot erased so far
+    erased*: uint32           ## bytes of the slot erased so far (from its start)
     crc*: uint32              ## running CRC of what's been received
     image_crc: uint32         ## ...and of the image, as it's written
     page_buf: array[256, uint8]
@@ -171,17 +175,25 @@ proc rx_begin*(s: var RxSession, image_len, image_crc: uint32, running_slot: uin
   ## An image sent as it is, into the slot not running where the pedal has it.
   s.rx_begin(FwBegin(length: image_len, crc: image_crc), running_slot, BOOT_VERSION)
 
+proc erase_next(s: var RxSession) =
+  ## The next erase unit from `erased`: the 64 KB block there if it starts on
+  ## a block boundary and the image's sectors cover all of it, else the sector
+  ## (the SDK's erase takes a whole aligned block as one 0xD8 block erase).
+  let at = s.at + s.erased
+  let ends = min(s.size, (s.raw_len + SECTOR_LEN - 1'u32) and not (SECTOR_LEN - 1'u32))  # the image's sectors
+  let n = if at mod BLOCK_LEN == 0'u32 and s.erased + BLOCK_LEN <= ends: BLOCK_LEN else: SECTOR_LEN
+  region_erase(at, n)
+  s.erased += n
+
 proc write_page(s: var RxSession, page: open_array[uint8]): bool =
-  ## The image's next page (256 bytes), at `flushed`: its sector erased the
-  ## first time it's reached; the first page's vectors checked first.
+  ## The image's next page (256 bytes), at `flushed`: its block or sector
+  ## erased the first time it's reached; the first page's vectors checked first.
   if s.flushed == 0'u32:
     template word(i: int): uint32 =
       uint32(page[i]) or (uint32(page[i + 1]) shl 8) or (uint32(page[i + 2]) shl 16) or (uint32(page[i + 3]) shl 24)
     if not image_vectors_ok(word(0), word(4), s.at, s.size): return s.fail(RE_WRONG_SLOT)
   if s.flushed + PAGE_LEN > s.size: return s.fail(RE_TOO_BIG)
-  while s.erased < s.flushed + PAGE_LEN:             # this page's sector, the first time it's reached
-    region_erase(s.at + s.erased, SECTOR_LEN)
-    s.erased += SECTOR_LEN
+  while s.erased < s.flushed + PAGE_LEN: s.erase_next()  # this page's, the first time it's reached
   region_program(s.at + s.flushed, page)
   let n = int(min(PAGE_LEN, s.raw_len - min(s.raw_len, s.flushed)))
   if n > 0: s.image_crc = crc32_update(s.image_crc, page.to_open_array(0, n - 1))
