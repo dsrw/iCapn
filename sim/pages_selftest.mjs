@@ -129,8 +129,11 @@ async function scenario(engine) {
   const r = await p.upload({ program: Uint8Array.from(up.program), config: up.config });
   check('...uploaded: the pedal plays it', r.ok && p.info.rig.fingerprint === up.fingerprint && !p.info.rules?.length,
         JSON.stringify({ r, rig: p.info.rig }));
-  const pages = [];
-  p.link.subscribe((e) => { if (e.type === 'page') pages.push(e.page); });
+  const pages = [], knobEdits = [];
+  p.link.subscribe((e) => {
+    if (e.type === 'page') pages.push(e.page);
+    if (e.type === 'knobEdit') knobEdits.push(e.switch);
+  });
   await wait(800);                                   // (the rig's state, sent once it's in)
 
   let m = await press(0);
@@ -224,6 +227,29 @@ async function scenario(engine) {
         JSON.stringify({ m, leds: core.getLeds().slice(0, 3) }));
   m = await press(1);
   check('switch 2 off: nothing else', same(m, [0xb0, 42, 0]), JSON.stringify(m));
+
+  // Editing a switch's knobs ends when the pedal goes to another page: switch 3
+  // edits the delay's knobs on Main, and turns the drive on and off on Effects.
+  const knobbed = JSON.parse(JSON.stringify(RIG));
+  knobbed.name = 'Knobs'; knobbed.editor = { id: 'rig-knobs' };
+  knobbed.gear.dly.knobs = [{ id: 'mix', name: 'Mix', cc: 30 }, { id: 'time', name: 'Time', cc: 31 }];
+  knobbed.controls.push(
+    { kind: 'switch', index: 3, page: 'main', label: 'DLY', on: { press: [{ op: 'toggle', gear: 'dly', part: 'on' }] },
+      edit_knobs: [{ gear: 'dly', part: 'mix' }, { gear: 'dly', part: 'time' }] },
+    { kind: 'switch', index: 3, page: 'fx', label: 'DRV', on: { press: [{ op: 'toggle', gear: 'drv', part: 'on' }] } });
+  const uk = C.upload(knobbed);
+  check('a rig with knobs to edit on a page: switch 3 advanced', !uk.error && uk.advanced.includes('switch 3'),
+        JSON.stringify({ e: uk.error, advanced: uk.advanced }));
+  await p.upload({ program: Uint8Array.from(uk.program), config: uk.config });
+  await wait(800);
+  await p.link.setPage(0); await wait(200);
+  core.switchDown(2); await wait(2300); core.switchUp(2); await wait(200);   // (a 2 s hold)
+  check('held on Main: switch 3 edits its knobs', knobEdits.at(-1) === 2, JSON.stringify(knobEdits));
+  await p.link.setPage(1); await wait(200);
+  check('...the editor\'s page tab to Effects: the editing ends', pages.at(-1) === 1 && knobEdits.at(-1) === null,
+        JSON.stringify({ pages: pages.slice(-2), knobEdits }));
+  m = await press(2);
+  check('...and switch 3 is Effects\' own: the drive', m.length === 3 && m[0] === 0xb0 && m[1] === 20, JSON.stringify(m));
   await p.close();
 }
 

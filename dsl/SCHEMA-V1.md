@@ -419,7 +419,10 @@ has the names (the pedal says "Reverb on").
   switch's steps can ask `{"held": ms}` (`true`: the rig's hold time): true
   once it has been held at least that long, so `release` can tell a hold
   from a tap. Both are timers the press starts and letting go stops
-  (`<id>.held.<n>`), separate from editing knobs.
+  (`<id>.held.<n>`), separate from editing knobs. Held counts from the
+  switch going down, with a `doubletap` too (its press waits 0.3 s; its
+  held timers are that much shorter); held steps can't come before the
+  press, so a time under 0.3 s on such a switch comes with it.
 - **`light`** (switches): the editor's form of a reactive color.
   - `{"when": expr, "color": n, "level": l, "unlit": u}`: lit while `expr` is
     true, in palette color `n` at `l`% (100 when left out). Unlit, `u` is
@@ -470,8 +473,8 @@ has the names (the pedal says "Reverb on").
 - **`edit_knobs`** on a switch: `[{"gear": "delay", "part": "mix"}, ...]`, up
   to 7 (gear's knobs, not the Pedal's numbers): holding the switch edits those knobs (v0.2 `params`). Two switches
   then step the selected knob down and up, and with two or more knobs one
-  switch each picks one; tapping the held switch, or a minute without input,
-  finishes. An entry's `label` is what its knob's switch says meanwhile
+  switch each picks one; tapping the held switch, a minute without input,
+  or the pedal going to another page finishes. An entry's `label` is what its knob's switch says meanwhile
   (`{"gear": "muff", "part": "level", "label": "LVL"}`); without one it's
   the knob's name less the words every one of the switch's knobs starts or
   ends with (`knob_shorts`); the screen's panel says the knob's whole name.
@@ -761,7 +764,8 @@ stored once: `choose` and an enum's `chosen` steps, `dsl/schema.md` §2.2):
   `set_brightness`, and reading its brightness, battery and power is v0.2's
   `{"pedal": ...}`;
 - a switch's `held` lists are `after` timers its `press` starts and its
-  `release` cancels (after its own release steps); `{"held": ms}` is
+  `release` cancels (after its own release steps), each `ms` less the
+  double-tap window on a switch with a `doubletap` (any page's); `{"held": ms}` is
   `{"not": {"timer": ...}}` of the timer for that time (one that does
   nothing if no list has it);
 - `light` is `set_light`, `{"palette": x}` a `pick` from the palette's

@@ -308,5 +308,27 @@ function boot(name, change = (d) => d) {
   check('...let go: the drive back on, the boost off', m[30] === 127 && m[31] === 0, JSON.stringify(m));
 }
 
+// The same with a double-tap on the switch: its press waits out the window
+// (300 ms), but held still counts from the switch going down.
+{
+  const [c, r] = boot('staged-hold', (d) => {
+    d.controls[0].on.doubletap = [{ op: 'turn', gear: 'boost', part: 'on', on: true }];
+    return d;
+  });
+  c.switchDown(0); r(1900);
+  let m = cc(c.takeMidi());
+  check('staged hold with a double-tap: the press, after the window', m[30] === 127 && !(31 in m), JSON.stringify(m));
+  r(200);
+  m = cc(c.takeMidi());
+  check('...held 2 s: the boost comes in at 2 s, not 2.3', m[31] === 127, JSON.stringify(m));
+  c.switchUp(0); r(100);
+  m = cc(c.takeMidi());
+  check('...let go: the boost off', m[31] === 0, JSON.stringify(m));
+  c.switchDown(0); r(700); c.switchUp(0); r(100);
+  const b = c.takeMidi();
+  check('...held 0.7 s (its hold is 0.5): momentary, the drive on and off again',
+        b.length === 6 && b[1] === 30 && b[2] === 127 && b[4] === 30 && b[5] === 0, JSON.stringify(b));
+}
+
 console.log(failed ? `${failed} failed` : 'all passed');
 exitWhenIdle(failed ? 1 : 0);

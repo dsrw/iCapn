@@ -1887,6 +1887,40 @@ suite "editing knobs from the footswitches":
     check not p2.knob_editing
     check p2.next_due < 0 or p2.next_due > t2 + 1000 + 2 * EDIT_TIMEOUT_MS
 
+  test "a page change ends the editing: the editor's page tab, or a step going to a page":
+    # Switch 3 edits its knobs on Main; on Effects it does something else.
+    var d = knobs_doc()
+    d["pages"] = %*[{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}]
+    d["controls"][1]["page"] = %"main"
+    d["controls"].add %*{"kind": "switch", "index": 3, "page": "fx",
+                         "on": {"press": [{"op": "toggle", "gear": "drv", "part": "on"}]}}
+    d["on_midi"] = %*[{"event": "pc", "cases": [{"do": [{"op": "pick", "gear": "pedal", "part": "page", "option": "fx"}]}]}]
+    proc editing(d: JsonNode): (Player, int64) =
+      var pl = Player.init(load(split(d, nil).program), switches = 10, pedals = 2, rows = STD10)
+      pl.switch_edge(2, true, 0)
+      let t = int64(pl.rt.prog.hdr(H_HOLD_MS)) + 10
+      pl.tick(t)
+      pl.switch_edge(2, false, t + 10)
+      discard pl.take_midi()
+      (pl, t + 10)
+    var (pl, t) = editing(d)
+    check pl.knob_editing and pl.rt.page == 0
+    check pl.rt.set_page(0)                                # already there: still editing
+    pl.tick(t + 10)
+    check pl.knob_editing
+    check pl.rt.set_page(1)                                # the editor's page tab
+    check not pl.knob_editing
+    pl.tick(t + 20)
+    check pl.edit_sw == -1 and pl.edit_role(9) == (KR_NONE, -1)
+    pl.switch_edge(2, true, t + 30); pl.switch_edge(2, false, t + 40)   # switch 3 is Effects' now
+    check pl.ccs == @[(21, 127)]
+    var (p2, t2) = editing(d)
+    p2.midi_in(program_change(1, 5))                       # a step going to a page
+    check not p2.knob_editing and p2.rt.page == 1
+    p2.tick(t2 + 10)
+    p2.switch_edge(9, true, t2 + 20); p2.switch_edge(9, false, t2 + 30)   # the arrow is nothing now
+    check p2.take_midi().len == 0
+
   test "the encoder still edits: turning steps, a click picks the next knob":
     var (pl, t) = editing_player()
     let v = pl.rt.edit_info(0).value
@@ -1958,6 +1992,42 @@ suite "events, lights and timers":
     d = base()
     d["start"] = %*[{"op": "next", "target": "drive"}]
     expect LowerError: discard lower(d)
+
+  test "held counts from the switch going down, with double-tap too (its press waits out the window; held doesn't)":
+    # The staged hold (dsl/v1/evals): a tap toggles the drive, held (500 ms) it's
+    # momentary, held 2 s the boost comes in. With a double-tap the press waits
+    # 300 ms; its held steps and `held` still come at the same times.
+    proc run(d: JsonNode, up: int64): seq[(int64, int, int)] =
+      ## Switch 1 down at 0 and up at `up`, ticked every ms: each CC and when.
+      var pl = Player.init(load(split(d, nil).program), switches = 10, pedals = 2)
+      pl.switch_edge(0, true, 0)
+      for t in 1'i64 .. up + 400:
+        if t == up: pl.switch_edge(0, false, t) else: pl.tick(t)
+        for m in pl.take_midi():
+          if m.kind == MIDI_CC: result.add (t, int(m.data1), int(m.data2))
+    for paged in [false, true]:
+      for doubletap in [false, true]:
+        var d = parse_file(V1_EVAL_DIR / "staged-hold.doc.json")
+        if paged:      # the double-tap on the switch's other page: its press waits on every page
+          d["pages"] = %*[{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}]
+          d["controls"][0]["page"] = %"main"
+          d["controls"].add %*{"kind": "switch", "index": 1, "page": "fx", "on": {"press": []}}
+        let on = if paged and doubletap: d["controls"][1]["on"] else: d["controls"][0]["on"]
+        if doubletap: on["doubletap"] = %*[{"op": "turn", "gear": "boost", "part": "on", "on": true}]
+        let tag = &"paged {paged}, double-tap {doubletap}"
+        let press_at = if doubletap: 300'i64 else: 0
+        let long = run(d, 2500)
+        check long.len == 4
+        if long.len == 4:
+          check long[0] == (max(1'i64, press_at), 30, 127)                 # the press: drive on
+          check (long[1][1], long[1][2]) == (31, 127) and abs(long[1][0] - 2000) <= 1   # held 2 s: the boost
+          check long[2 .. 3] == @[(2500'i64, 30, 0), (2500'i64, 31, 0)]   # let go: drive back, boost off
+        let mid = run(d, 700)                         # held past hold_ms: momentary
+        check mid == @[(max(1'i64, press_at), 30, 127), (700'i64, 30, 0)]
+        let short = run(d, 400)                       # a tap: stays on
+        check short == @[(max(1'i64, press_at), 30, 127)]
+        if long.len != 4 or abs(long[1][0] - 2000) > 1 or mid.len != 2 or short.len != 1:
+          echo "  ", tag, ": ", long, " ", mid, " ", short
 
   test "an undeclared timer started without steps is a compile error":
     let t = %*{"controls": [{"id": "a", "kind": "switch", "index": 1,
