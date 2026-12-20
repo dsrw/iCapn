@@ -17,11 +17,14 @@ a{color:var(--accent);text-decoration:none;cursor:pointer}
 a:hover{text-decoration:underline}
 .mono{font-family:"JetBrains Mono",monospace}
 
-.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,440px);height:100vh;height:100dvh}
+/* The panel stays 440px wide while the pedal's side has its full width (520px: the pedal's 480 and
+   its padding); narrower, the panel gives way down to 300px; narrower than both (820px), the panel
+   goes over the pedal. (Grid: the panel's fixed max is filled before the flexible side.) */
+.app{display:grid;grid-template-columns:minmax(520px,1fr) minmax(300px,440px);height:100vh;height:100dvh}
 /* A narrow window (a phone): the pedal alone, and the panel over it when shown (its button, or a
-   selection); 760px is `narrow()` in main.nim. */
+   selection); 820px is `narrow()` in main.nim (native.js's `icapNarrow`). */
 .btn.icon.panelbtn,.panelhead{display:none}
-@media(max-width:760px){
+@media(max-width:820px){
   .app{grid-template-columns:minmax(0,1fr)}
   .right{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:40;border-left:1px solid var(--line);
          box-shadow:-10px 0 30px rgba(0,0,0,.4);transform:translateX(100%);visibility:hidden;transition:transform .2s,visibility .2s}

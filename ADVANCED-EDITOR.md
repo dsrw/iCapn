@@ -55,8 +55,8 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   back elsewhere, and back while a switch's knobs are being edited (it ends that).
 - **+ Gear and + Group** work in either: adding is editing, so Select comes on
   with the new one selected (on a phone the panel opens).
-- **The panel's width** is the same in Play and Select: a third of the window,
-  300–440 px. Below 760 px (a phone, a narrow window) the pedal has the window
+- **The panel's width** is the same in Play and Select: 440 px while the
+  pedal's side has its full width (520 px), then narrowing to 300 px. Below 820 px (a phone, a narrow window) the pedal has the window
   and the panel opens over it, from the right: by its button (a sidebar icon, at
   the end of the top bar and on the panel), or by selecting something; its
   button, the ✕ at the left of its header, Esc, turning Select off, or a click

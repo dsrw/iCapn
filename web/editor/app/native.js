@@ -31,7 +31,7 @@
   window.icapForDocs = (fn) => docs().forEach(fn);
   // The panel's over the pedal: a narrow window, or in the app, a sheet (the app says).
   window.icapNarrow = () => (window.icapNative ? !!window.icapNative.compact
-    : window.matchMedia('(max-width: 760px)').matches);
+    : window.matchMedia('(max-width: 820px)').matches);
 
   // A MIDI log (`.log .lines`, newest at the bottom) at its bottom stays there; scrolled up,
   // it stays put till `snap` (the pedal sent something, as on the pedal) brings it back down.

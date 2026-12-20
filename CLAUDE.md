@@ -203,7 +203,12 @@ Two layers (see memory `icaptain-binding-layers`):
 - **Known gaps / TODOs:**
   - Pads (`PADS.md`, `pad.nim`): the color messages follow Akai's published
     APC mini mk2 protocol; how Loopy Pro and an MPK behave with the pedal is
-    still to check on real ones (PADS.md, "To check").
+    still to check on real ones (PADS.md, "To check"). A controller's pads played as controls
+    ("Pads you play": the pedal colors them, pings the controller, refreshes the lights):
+    `node sim/pad_controls_selftest.mjs` (both engines: presses, hold, double-tap, the Device
+    Inquiry, the refresh, the controller answering and not, the output looped back) and
+    `node sim/editor_pads_selftest.mjs` (Chrome: the pads under the pedal, Play's presses, "?" /
+    "connected").
   - `hal/pico/radio.nim`: the LC12S config-frame write is a stub (the stock
     module setup works without it).
   - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never
