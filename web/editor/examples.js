@@ -1392,9 +1392,10 @@ window.ICAPN_EXAMPLES = {
             "on": true
            },
            {
-            "op": "toggle",
+            "op": "turn",
             "gear": "gear_2",
-            "part": "toggle_2"
+            "part": "toggle_2",
+            "on": true
            }
           ],
           "else": [
