@@ -16,6 +16,7 @@ from std/strutils import strip
 import ../models/palette
 import ./[parts, loops, keys]
 from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
+from ./gestures import DOUBLETAP_MS
 from ../models/config import default_palette
 
 export parts
@@ -39,6 +40,8 @@ type
     unlit: int                     ## the rig's unlit brightness
     hold_ms: int                   ## the rig's hold time (`hold_ms`): "held" without a time
     held: seq[tuple[ms: int, timer: string, body: JsonNode]]  ## the control's held timers
+    press_late: int                ## how late the switch's press comes (its double-tap
+                                   ## window, `gestures`): held counts from it going down
     timers: OrderedTable[string, JsonNode]  ## the document's `timers`, by id
     sweep: bool                    ## an expression pedal with no range: a knob it moves
                                    ## by the position sweeps the knob's own range
@@ -770,8 +773,8 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   if l.held.len > 0:
     var press = if on{"press"} != nil: on["press"] else: new_jarray()
     var rel = if on{"release"} != nil: on["release"] else: new_jarray()
-    for h in l.held:
-      press.add %*{"op": "after", "timer": h.timer, "ms": h.ms, "do": h.body}
+    for h in l.held:     # (the press may come late: held is from when the switch went down)
+      press.add %*{"op": "after", "timer": h.timer, "ms": max(0, h.ms - l.press_late), "do": h.body}
       rel.add %*{"op": "cancel", "timer": h.timer}
     on["press"] = press
     on["release"] = rel
@@ -1452,6 +1455,12 @@ proc lower_doc(doc: JsonNode): JsonNode =
   var controls = new_jarray()
   for (k, cs) in slots:
     let paged = cs.filter_it(it{"page"} != nil)
+    # A switch with a double-tap (on any of its pages) has its press held back
+    # for the window, so its held timers, started by the press, start that much
+    # shorter. Held steps shorter than the window come with the press.
+    let doubletap = if paged.len > 0: cs.any_it(it{"on"}{"doubletap"} != nil)
+                    else: cs.any_it(it{"on"}{"doubletap"}.get_elems.len > 0)
+    l.press_late = if doubletap: DOUBLETAP_MS else: 0
     if l.pages.len < 2:
       if cs.len > 1: fail(k & ": more than one control for it, and the pedal has one page")
       controls.add l.lower_control(cs[0])

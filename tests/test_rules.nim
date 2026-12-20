@@ -1993,6 +1993,42 @@ suite "events, lights and timers":
     d["start"] = %*[{"op": "next", "target": "drive"}]
     expect LowerError: discard lower(d)
 
+  test "held counts from the switch going down, with double-tap too (its press waits out the window; held doesn't)":
+    # The staged hold (dsl/v1/evals): a tap toggles the drive, held (500 ms) it's
+    # momentary, held 2 s the boost comes in. With a double-tap the press waits
+    # 300 ms; its held steps and `held` still come at the same times.
+    proc run(d: JsonNode, up: int64): seq[(int64, int, int)] =
+      ## Switch 1 down at 0 and up at `up`, ticked every ms: each CC and when.
+      var pl = Player.init(load(split(d, nil).program), switches = 10, pedals = 2)
+      pl.switch_edge(0, true, 0)
+      for t in 1'i64 .. up + 400:
+        if t == up: pl.switch_edge(0, false, t) else: pl.tick(t)
+        for m in pl.take_midi():
+          if m.kind == MIDI_CC: result.add (t, int(m.data1), int(m.data2))
+    for paged in [false, true]:
+      for doubletap in [false, true]:
+        var d = parse_file(V1_EVAL_DIR / "staged-hold.doc.json")
+        if paged:      # the double-tap on the switch's other page: its press waits on every page
+          d["pages"] = %*[{"id": "main", "name": "Main"}, {"id": "fx", "name": "Effects"}]
+          d["controls"][0]["page"] = %"main"
+          d["controls"].add %*{"kind": "switch", "index": 1, "page": "fx", "on": {"press": []}}
+        let on = if paged and doubletap: d["controls"][1]["on"] else: d["controls"][0]["on"]
+        if doubletap: on["doubletap"] = %*[{"op": "turn", "gear": "boost", "part": "on", "on": true}]
+        let tag = &"paged {paged}, double-tap {doubletap}"
+        let press_at = if doubletap: 300'i64 else: 0
+        let long = run(d, 2500)
+        check long.len == 4
+        if long.len == 4:
+          check long[0] == (max(1'i64, press_at), 30, 127)                 # the press: drive on
+          check (long[1][1], long[1][2]) == (31, 127) and abs(long[1][0] - 2000) <= 1   # held 2 s: the boost
+          check long[2 .. 3] == @[(2500'i64, 30, 0), (2500'i64, 31, 0)]   # let go: drive back, boost off
+        let mid = run(d, 700)                         # held past hold_ms: momentary
+        check mid == @[(max(1'i64, press_at), 30, 127), (700'i64, 30, 0)]
+        let short = run(d, 400)                       # a tap: stays on
+        check short == @[(max(1'i64, press_at), 30, 127)]
+        if long.len != 4 or abs(long[1][0] - 2000) > 1 or mid.len != 2 or short.len != 1:
+          echo "  ", tag, ": ", long, " ", mid, " ", short
+
   test "an undeclared timer started without steps is a compile error":
     let t = %*{"controls": [{"id": "a", "kind": "switch", "index": 1,
                              "on": {"press": [{"op": "after", "timer": "x", "ms": 10}]}}]}
