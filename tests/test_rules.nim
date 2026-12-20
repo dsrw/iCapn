@@ -3022,3 +3022,40 @@ suite "pads you play: a controller's pad as a control (PADS.md)":
     doc = mpk_doc()
     doc["controls"][0]["kind"] = %"pda"
     check "did you mean `pad`" in refusal(doc)
+
+  test "the pedal's own color messages heard back (a host routing its output into it) aren't presses":
+    var doc = mpk_doc()
+    doc["gear"]["mpk"]["channel"] = %7                    # (lit is channel 7: an echo lands on the pad)
+    doc["gear"]["mpk"]["pads"][0]["note"] = %4            # (an MPK mode's A1: its note is what it sends)
+    var pl = player_of(doc)
+    var t = 1000'i64
+    var sent: seq[string]
+    proc loop(pl: var Player, t: var int64, rounds = 6) =
+      for r in 0 ..< rounds:                              # everything it sends, straight back in
+        let got = pl.take_midi()
+        for m in got:
+          sent.add &"{m.kind} ch{m.channel} {m.data1} {m.data2}"
+          t += 5
+          pl.midi_in(m, t)
+        t += 20
+        pl.tick(t)
+    pl.resync()
+    pl.loop(t)
+    check sent == @["MIDI_CC ch1 20 0", "MIDI_NOTE_ON ch1 4 4", "MIDI_NOTE_ON ch1 37 29"]
+    sent.set_len(0)
+    pl.midi_in(note_on(7, 4, 100), t)                     # A1 pressed, once
+    pl.midi_in(note_off(7, 4), t + 50)
+    t += 100
+    pl.loop(t)
+    check sent == @["MIDI_CC ch1 20 127", "MIDI_CC ch2 7 0", "MIDI_NOTE_ON ch7 4 4"]   # (its light came back: no press)
+    sent.set_len(0)
+    for m in pl.pad_lights(): pl.midi_in(m, t + 10)        # the refresh, heard back
+    pl.loop(t)
+    check sent.len == 0
+    t += 2000                                             # long after: a Note On like it is a press
+    pl.midi_in(note_on(7, 4, 4), t)
+    pl.midi_in(note_off(7, 4), t + 50)
+    t += 100
+    sent.set_len(0)
+    pl.loop(t)
+    check sent == @["MIDI_CC ch1 20 0", "MIDI_CC ch2 7 0", "MIDI_NOTE_ON ch1 4 4"]

@@ -598,3 +598,32 @@ suite "pads you play, on the pedal (PADS.md, FIRMWARE-CHANGES 80)":
     app.reply(0x47)                                          # ...and back
     discard app.pass()
     check app.midi_of().count(UNLIT) == 1
+
+  test "its own output heard back (a host routing it into the pedal): no presses, no runaway":
+    var doc = sj(PADS_DOC)
+    std_json.`[]=`(doc["gear"]["mpk"], "channel", std_json.`%`(7))     # (a lit pad's channel: an echo lands on it)
+    live_reset()
+    let up = default_upload(doc)
+    var h = Hal.init(STD10)
+    h.flash_save(up.config)
+    discard h.rules_save(up.program)
+    var app = boot()
+    var heard: seq[seq[uint8]]
+    proc looped(app: var IoApp, passes: int) =
+      for k in 0 ..< passes:
+        discard app.pass(10)
+        for m in app.midi_of():
+          heard.add m
+          let ch = MidiChannel((m[0] and 15) + 1)
+          case m[0] and 0xF0
+          of 0x90: app.hal.midi_in_queue.add HalMidiIn(msg: note_on(ch, m[1], m[2]), port: PORT_USB)
+          of 0xB0: app.hal.midi_in_queue.add HalMidiIn(msg: cc(ch, m[1], m[2]), port: PORT_USB)
+          else: discard
+    app.looped(300)
+    heard.set_len(0)
+    app.hal.midi_in_queue.add HalMidiIn(msg: note_on(7, 36, 100), port: PORT_USB)
+    discard app.pass()
+    app.hal.midi_in_queue.add HalMidiIn(msg: note_off(7, 36), port: PORT_USB)
+    app.looped(600)                                          # 6 s
+    check heard.count(@[0xB0'u8, 20, 127]) == 1 and heard.count(@[0xB0'u8, 20, 0]) == 0
+    check heard.count(@[0x96'u8, 36, 4]) in 2 .. 5

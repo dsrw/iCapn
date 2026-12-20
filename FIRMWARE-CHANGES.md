@@ -1527,6 +1527,10 @@ toe (11) and the boot message (31).
      after none for 7 s sends the pads' lights again; until one has come, the
      lights again every 2 s (`io_core.pads_tick`, `identity_reply`). The pedal
      only reads replies: it never answers as Akai.
+   - **Its own color messages heard back** (a host routing the pedal's output
+     into it, as Cubasis can): a Note On that is exactly a color message the
+     pedal sent a pad in the last second (`player.PAD_ECHO_MS`) is ignored, so
+     an echo can't press a pad (and run away: light, echo, press, light...).
    - **USB coming up after power-on** (on its battery, the cable plugged in
      later; in gear mode, a MIDI device ready): the rig's state is sent as at
      power-on (`queue_resync`: each toggle's, list's and knob's messages, and the
@@ -1535,6 +1539,8 @@ toe (11) and the boot message (31).
      `usb_ready` (the pico's `usb_mounted`; the emulator: never, so none there;
      the host engine: always). On the pico this also covers a pedal powered by
      USB whose computer enumerates it after the power-on state went out.
-   - Checked by `test_rules` ("pads you play"), `test_all` (`test_live_store`:
-     USB coming up, the Device Inquiry, the refresh, the Akai reply),
+   - App: slot A 611,788 -> 616,812 bytes (94% of the 640 KB slot).
+   - Checked by `test_rules` ("pads you play", the echo), `test_all` (`test_live_store`:
+     USB coming up, the Device Inquiry, the refresh, the Akai reply, the output
+     looped back in),
      `test_editor_model` and `node sim/pad_controls_selftest.mjs` (both engines).

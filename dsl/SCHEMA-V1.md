@@ -497,7 +497,10 @@ computer), and the pedal plays it as it plays a footswitch, and lights it.
   Pedal has none.
 - Pressed: a Note On (velocity above 0) on the pad's `note` and its gear's
   channel; let go: a Note Off or velocity 0. Those notes are the pad's: no
-  `on_midi` hears them. `press`, `release`, `held`, `doubletap` and `hold` as
+  `on_midi` hears them. The pad's `note` is whatever the controller sends (an
+  MPK's modes differ). A Note On that is exactly one of the pedal's own color
+  messages, sent in the last second, is its echo (a host routing the pedal's
+  output back in): ignored. `press`, `release`, `held`, `doubletap` and `hold` as
   a switch's, with the rig's hold time; no `edit_knobs`, `exclusive` or
   `page` (a pad is on every page).
 - **`states`** as a switch's: the Pedal's list `pad_<gear>_<pad>`

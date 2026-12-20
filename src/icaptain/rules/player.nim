@@ -27,6 +27,9 @@ type
     pad_sent: seq[int]     ## ...the color each was last sent (`PadColor`; -1: none yet: the
                            ## rig's state sends it first, `resync`)
     pad_out: seq[MidiMsg]  ## ...their color messages, to go out (`take_routed`)
+    pad_echo: seq[tuple[msg: MidiMsg, at: int64]]
+                           ## ...and those sent in the last PAD_ECHO_MS: one coming back
+                           ## (a host routing the pedal's output into it) isn't a press
     switch_n: int          ## the board's switches
     colors: seq[int]       ## per switch, refreshed when the runtime is dirty
     blinks: seq[bool]
@@ -379,6 +382,19 @@ proc expression_input*(self: var Player, j, position: int) =
   self.exp_last[j] = position
   self.rt.expression_event(self.exp_ctl[j], EV_CHANGE, position)
 
+const PAD_ECHO_MS* = 1000
+  ## A pad's color message heard back this soon after it went is its echo.
+
+proc is_echo(self: var Player, m: MidiMsg, now: int64): bool =
+  ## `m` is a color message the pedal sent a pad in the last PAD_ECHO_MS,
+  ## exactly (channel, note, velocity): its own output come back.
+  var k = 0
+  while k < self.pad_echo.len:
+    if now - self.pad_echo[k].at > PAD_ECHO_MS: self.pad_echo.delete(k) else: inc k
+  if m.kind != MIDI_NOTE_ON: return false
+  for e in self.pad_echo:
+    if e.msg.channel == m.channel and e.msg.data1 == m.data1 and e.msg.data2 == m.data2: return true
+
 proc pad_of(self: Player, m: MidiMsg): int =
   ## The program's pad a note is (-1: none).
   if m.kind notin {MIDI_NOTE_ON, MIDI_NOTE_OFF}: return -1
@@ -401,6 +417,7 @@ proc midi_in*(self: var Player, m: MidiMsg, now: int64) =
   ## Incoming MIDI: a pad's note is it pressed (a Note On, velocity above 0)
   ## or let go (a Note Off, or velocity 0), timed as a switch is; anything
   ## else is the program's `on_midi`.
+  if self.pad_ctl.len > 0 and self.is_echo(m, now): return   # (heard back: not a press, nor `on_midi`'s)
   let k = self.pad_of(m)
   if k >= 0:
     self.tick(now)
@@ -457,8 +474,15 @@ proc pad_msg(self: Player, k: int, c: PadColor): MidiMsg =
   let (ch, vel) = pad_message_of(c)
   note_on(ch, uint8(key_note(self.rt.prog.ctl_index(self.pad_ctl[k]))), uint8(vel))
 
+proc sent_pad(self: var Player, m: MidiMsg) =
+  ## A color message going out: an echo of it is known for a while (`is_echo`).
+  if self.pad_echo.len >= 64: self.pad_echo.delete(0)
+  self.pad_echo.add (m, self.clock)
+
 proc send_pad(self: var Player, k: int, c: PadColor) =
-  self.pad_out.add self.pad_msg(k, c)
+  let m = self.pad_msg(k, c)
+  self.pad_out.add m
+  self.sent_pad(m)
   self.pad_sent[k] = c
 
 proc send_pads*(self: var Player) =
@@ -472,7 +496,9 @@ proc pad_lights*(self: var Player): seq[MidiMsg] =
   self.refresh()
   for k in 0 ..< self.pad_ctl.len:
     let c = self.pad_color(k)
-    result.add self.pad_msg(k, c)
+    let m = self.pad_msg(k, c)
+    result.add m
+    self.sent_pad(m)
     self.pad_sent[k] = c
 
 proc refresh(self: var Player) =

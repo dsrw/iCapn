@@ -6,7 +6,8 @@
 // changing a pad's light, a pad held and double-tapped, and finding the
 // controller: a Device Inquiry every few seconds, the lights again every
 // couple of seconds while nothing Akai has answered, and once more when Akai's
-// Identity Reply comes late (then no more of the refresh).
+// Identity Reply comes late (then no more of the refresh). Then its output
+// looped back into it, as a host can route it: no presses, no runaway.
 //   node sim/pad_controls_selftest.mjs                     (the emulator: needs build/rulesc, sim/icaptain-sim.uf2)
 //   ICAP_SIM_ENGINE=host node sim/pad_controls_selftest.mjs  (the host engine)
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -164,6 +165,50 @@ for (let t = 0; t < 9000; t += 100) {
   }
 }
 check('...then, answering each inquiry, no more of the refresh', lights === 0 && asked >= 2, `${lights} lights, ${asked} inquiries`);
+
+// The pedal's output routed straight back into it (as Cubasis can): its color
+// messages heard back aren't presses. The MPK on channel 7 (the channel a lit
+// pad's color goes on, so an echo lands on the pad) and A1 on note 4 (an MPK
+// mode's: a pad's note is what it sends).
+{
+  const d2 = mkdtempSync(join(tmpdir(), 'icap-padecho-'));
+  const mpk = { name: 'MPK pads', channel: 7, pads: [{ id: 'a1', name: 'A1', note: 4 }, { id: 'a2', name: 'A2', note: 5 }] };
+  writeFileSync(join(d2, 'echo.json'), JSON.stringify({
+    icapn: 1, name: 'Echo',
+    gear: { mpk, daw: { name: 'DAW', channel: 1, toggles: [{ id: 'rec', cc: 20 }] } },
+    controls: [
+      { kind: 'pad', gear: 'mpk', part: 'a1', on: { press: [{ op: 'toggle', gear: 'daw', part: 'rec' }] },
+        light: { when: { on: 'daw', part: 'rec' }, color: 1 } },
+      { kind: 'pad', gear: 'mpk', part: 'a2', light: { while: 'down', color: 8, unlit: 'off' } }],
+  }));
+  execFileSync(join(ROOT, 'build/rulesc'), ['upload', join(d2, 'echo.json'), join(d2, 'out')]);
+  const c2 = newCore({
+    uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')),
+    lcd: new ST7789(240, 240),
+    store: { program: readFileSync(join(d2, 'out.rules')), config: readFileSync(join(d2, 'out.cfg')) },
+  });
+  rmSync(d2, { recursive: true, force: true });
+  const run2 = (ms) => c2.runFor({ untilNs: c2.clock.nanos + ms * 1e6, maxWallMs: 60_000 });
+  const heard = [];
+  const looped = (ms) => {                              // everything it sends, back in at once
+    for (let t = 0; t < ms; t += 10) {
+      run2(10);
+      const m = c2.takeMidi();
+      if (m.length) { heard.push(...messages(m)); c2.sendMidi(m); }
+    }
+  };
+  looped(3000);
+  check('looped back: it boots, its lights and state go once', !c2.faulted && count(heard, [0xb0, 20, 0]) === 1, JSON.stringify(heard.slice(0, 10)));
+  heard.length = 0;
+  c2.sendMidi([0x96, 4, 100]); run2(40); c2.sendMidi([0x86, 4, 0]);
+  looped(6000);
+  const lit = [0x96, 4, 4];
+  check('A1 pressed once: Record on once, never off (its light heard back on channel 7: no press)',
+        count(heard, [0xb0, 20, 127]) === 1 && count(heard, [0xb0, 20, 0]) === 0, JSON.stringify(heard.slice(0, 12)));
+  check('...its light, then only the refresh: no runaway (6 s: 2 to 5 times)',
+        count(heard, lit) >= 2 && count(heard, lit) <= 5 && heard.filter((m) => (m[0] & 0xf0) === 0x90).length <= 12,
+        JSON.stringify(heard.filter((m) => (m[0] & 0xf0) === 0x90)));
+}
 
 console.log(failed ? `${failed} FAILED` : 'all passed');
 process.exitCode = failed ? 1 : 0;

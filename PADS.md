@@ -95,7 +95,25 @@ tap). Those notes are the pad's: nothing else hears them.
   computer sent it.
 
 It goes with the rig's state (power-on, a rig loaded, USB coming up), then
-whenever it changes, everywhere the pedal sends MIDI. A pad with a control is
+whenever it changes, everywhere the pedal sends MIDI.
+
+**Its own messages heard back aren't presses.** A host can route the pedal's
+output straight back into it (Cubasis does, as the owner found), and a color
+message lands on a pad's note; on the pad's channel too when the gear's
+channel is one the colors use (1 and 7 unlit and lit, 15 blinking), where
+it would read as a press, change the light, send another color, and so on.
+So a Note On that is exactly (channel, note, velocity) a color message the
+pedal sent a pad in the last second (`PAD_ECHO_MS`) is ignored: not a press,
+and not heard by `on_midi` either. That covers the lights sent with the
+rig's state, on change, and the refresh below. A real press that happens to
+match one within that second is missed (the MPK's velocity would have to be
+the color's palette number); one arriving later is a press as ever.
+
+**A pad's note is whatever the controller sends.** The MPK's modes differ:
+Known gear's 36–51 are its default program's, but in another mode (DAW mode
+on an MPK mini IV, say) A1 may send another note (the owner's sends 4, E-2).
+Each pad's note is editable in the gear (Pads, Note); the pedal's MIDI log
+shows what a pad sends. A pad with a control is
 the pedal's to color: color messages on its note don't change it (they're
 presses). Pads without controls keep the old behavior above.
 
@@ -118,13 +136,14 @@ plugged in after the pedal sent its lights). While the rig has pad controls:
 
 These resends aren't in the pedal's MIDI log or the editor's (only a light
 that changes is). Checked by `node sim/pad_controls_selftest.mjs` (both
-engines: an Akai reply late, a Roland one, and none) and `test_live_store`
-(the timing).
+engines: an Akai reply late, a Roland one, and none; then its output looped
+back into it) and `test_live_store` (the timing, the loop).
 
 ### To check on the real MPK
 
-- The MPK mini IV's pads in the DAW routed to the pedal: notes 36–51 on
-  channel 10 (its default program), velocity 0 or Note Off on release.
+- The MPK mini IV's pads in the DAW routed to the pedal: which notes and
+  channel each mode sends (the owner's A1 sends note 4), velocity 0 or Note
+  Off on release.
 - The MPK's pads take the APC mini mk2's color messages (Bitwig's MPK mk4
   extension says they do): the colors (red, green, blue, white near the
   rig's), channel 1 (10%) visible as unlit, channel 15's blink.
