@@ -17,6 +17,7 @@ import ../models/palette
 import ./[parts, loops, keys]
 from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
 from ../models/config import default_palette
+from ./program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 
 export parts
 
@@ -686,6 +687,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     if gid == PEDAL_ID: fail(id & ": the Pedal has no pads")
     result["channel"] = %g["channel"].get_int
     result["note"] = %p.pad_note
+    result["refresh"] = %g{"refresh"}.get_int(PAD_REFRESH_DEFAULT)
     if c{"label"} != nil and c["label"].kind != JString:
       fail(id & ": a pad's label is a word (the editor's: a pad has no screen)")
   # An expression pedal's range: heel to toe is [lo, hi] (either way round),
@@ -952,6 +954,12 @@ proc lower_gear(l: var Lowering) =
             let v = p{key}
             if v != nil and (v.kind != JInt or v.get_int notin 0 .. 127):
               fail("gear '" & gid & "', '" & p.part_id & "': its " & key & " is a number 0..127 (not " & $v & ")")
+    let rf = vg{"refresh"}
+    if rf != nil:                      # its pads' lights again every so many seconds (PADS.md)
+      if memory or vg{"pads"}.get_elems.len == 0:
+        fail("gear '" & gid & "': `refresh` is how often its pads' lights go again, and it has no pads")
+      if rf.kind != JInt or rf.get_int notin 0 .. MAX_PAD_REFRESH:
+        fail("gear '" & gid & "': its refresh is whole seconds, 0 (never) to " & $MAX_PAD_REFRESH & " (not " & $rf & ")")
     # the Pedal: its own parts, as the document has them (its built-in ones are the pedal's)
     let g = if memory: l.doc{"gear"}{PEDAL_ID} else: vg
     if g == nil: continue

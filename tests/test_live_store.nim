@@ -564,16 +564,34 @@ suite "pads you play, on the pedal (PADS.md, FIRMWARE-CHANGES 80)":
     discard app.pass()
     check app.midi_of().len == 0
 
-  test "a Device Inquiry every few seconds; no Akai reply yet: the lights again every couple of seconds":
+  test "a Device Inquiry every few seconds; no Akai reply yet: the lights again every 2 s, or its gear's refresh (0: never)":
+    proc heard_in(app: var IoApp, secs: int): (int, int) =
+      var inquiries, lights = 0
+      for k in 0 ..< secs * 4:
+        discard app.pass(250)
+        for m in app.midi_of():
+          if m == INQUIRY: inc inquiries
+          if m == UNLIT: inc lights
+      (inquiries, lights)
     var app = pads_booted()
     discard app.drained()
-    var inquiries, lights = 0
-    for k in 0 ..< 40:                                       # 10 s
-      discard app.pass(250)
-      for m in app.midi_of():
-        if m == INQUIRY: inc inquiries
-        if m == UNLIT: inc lights
-    check inquiries in 3 .. 4 and lights in 4 .. 5
+    let (inquiries, lights) = app.heard_in(10)
+    check inquiries in 3 .. 4 and lights == 5
+    proc with_refresh(r: int): IoApp =
+      var doc = sj(PADS_DOC)
+      std_json.`[]=`(doc["gear"]["mpk"], "refresh", std_json.`%`(r))
+      live_reset()
+      let up = default_upload(doc)
+      var h = Hal.init(STD10)
+      h.flash_save(up.config)
+      discard h.rules_save(up.program)
+      result = boot()
+      discard result.drained()
+    var five = with_refresh(5)
+    check five.heard_in(10)[1] == 2
+    var never = with_refresh(0)
+    let n = never.heard_in(10)
+    check n[1] == 0 and n[0] in 3 .. 4                        # (still asking)
 
   test "an Akai reply: lights again when it's new, not while it keeps answering; anyone else's: nothing":
     var app = pads_booted()

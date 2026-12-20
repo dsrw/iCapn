@@ -198,6 +198,10 @@ name and needs none.
 - **`actions`**: named messages with nothing remembered. `release` is sent when
   the control that did the action is let go (looper "record while held",
   note on/off).
+- **`refresh`** (gear with pads): how often, in whole seconds, the pedal sends
+  the lights of the pads it plays again until their controller answers its
+  Device Inquiry (PADS.md, "Finding the controller"): 0 (never) to 31, 2 when
+  left out. Refused on gear without pads.
 - **`pads`** (PADS.md): `{"id": "a1", "name": "A1", "note": 36, "do": [...]}`.
   Pressed (`press`), Note On `note` velocity 127 on the gear's channel; let
   go, Note Off. The computer colors it with a Note On on that note (any

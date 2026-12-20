@@ -1518,15 +1518,17 @@ toe (11) and the boot message (31).
      palette entry; lit on channel 7, unlit on the nearest brightness, channel
      1 for 10%; blinking on channel 15; dark velocity 0), with the rig's state
      and then on change, everywhere it sends. `CK_PAD`: its index is the pad's
-     channel and note (`program.pad_key`); `FORMAT_VERSION` 17 (older firmware
+     channel, note and refresh (`program.pad_index`); `FORMAT_VERSION` 17 (older firmware
      refuses the program, the editor offers the update); `verify` checks each
      control's kind. Always advanced (`split`). A pad with a control can't be
      pressed, read or given `do` (its color is the pedal's).
    - **Finding the controller**: while the rig has pad controls, a Device
      Inquiry every 3 s over USB; an Akai Identity Reply (manufacturer `47`)
      after none for 7 s sends the pads' lights again; until one has come, the
-     lights again every 2 s (`io_core.pads_tick`, `identity_reply`). The pedal
-     only reads replies: it never answers as Akai.
+     lights again as their gear's `refresh` says (whole seconds, 0 never to 31,
+     2 left out; `io_core.pads_tick`, `identity_reply`, `player.pads_due`). The
+     pedal only reads replies: it never answers as Akai. The refresh rides in the
+     pad control's index, above its channel and note (`program.pad_index`).
    - **Its own color messages heard back** (a host routing the pedal's output
      into it, as Cubasis can): a Note On that is exactly a color message the
      pedal sent a pad in the last second (`player.PAD_ECHO_MS`) is ignored, so
@@ -1539,7 +1541,7 @@ toe (11) and the boot message (31).
      `usb_ready` (the pico's `usb_mounted`; the emulator: never, so none there;
      the host engine: always). On the pico this also covers a pedal powered by
      USB whose computer enumerates it after the power-on state went out.
-   - App: slot A 611,788 -> 616,812 bytes (94% of the 640 KB slot).
+   - App: slot A 611,788 -> 617,908 bytes (94% of the 640 KB slot).
    - Checked by `test_rules` ("pads you play", the echo), `test_all` (`test_live_store`:
      USB coming up, the Device Inquiry, the refresh, the Akai reply, the output
      looped back in),

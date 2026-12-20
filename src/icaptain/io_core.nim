@@ -92,9 +92,6 @@ const
   PAD_GONE_MS = 7000'u32
     ## ...and an Akai Identity Reply after none for this long is the
     ## controller newly there: every pad's light goes again.
-  PAD_REFRESH_MS = 2000'u32
-    ## With no Akai reply since power-on (SysEx not passed between devices),
-    ## every pad's light goes again this often instead.
   DEVICE_INQUIRY = [0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
     ## A Universal Device Inquiry, to every device.
   AKAI_ID = 0x47'u8          ## Akai's manufacturer ID, in an Identity Reply
@@ -212,7 +209,6 @@ type IoApp* = object
   usb_was: bool            ## USB was up (`usb_ready`) last pass: coming up sends the rig's state
   pad_ping_at: uint32      ## when the next Device Inquiry goes (pads, PAD_PING_MS)
   akai_at: uint32          ## when an Akai Identity Reply last came (0: none since power-on)
-  pad_refresh_at: uint32   ## with none yet: when the pads' lights go again (PAD_REFRESH_MS)
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -1295,14 +1291,15 @@ proc identity_reply(self: var IoApp, bytes: open_array[uint8], now: uint32): boo
 proc pads_tick(self: var IoApp, now: uint32) =
   ## While the rig has pads: a Device Inquiry every PAD_PING_MS (over USB: the
   ## controller is plugged into the computer, or into the pedal in gear mode);
-  ## with no Akai reply since power-on, their lights again every PAD_REFRESH_MS.
+  ## with no Akai reply since power-on (a host that passes no SysEx), their
+  ## lights again as each gear's `refresh` says, unlogged.
   if not (self.rules_on and self.rules.has_pads): return
   if cast[int32](now - self.pad_ping_at) >= 0:
     self.hal.midi_send(@DEVICE_INQUIRY, PORT_USB)
     self.pad_ping_at = now + PAD_PING_MS
-  if self.akai_at == 0 and cast[int32](now - self.pad_refresh_at) >= 0:
-    if self.pad_refresh_at != 0: self.resend_pads()     # (the first: the rig's state has them)
-    self.pad_refresh_at = max(now + PAD_REFRESH_MS, 1'u32)
+  if self.akai_at == 0:                                # (once it's answered, the replies say when)
+    for m in self.rules.pads_due(int64(now)):
+      self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))

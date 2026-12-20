@@ -2984,8 +2984,32 @@ suite "pads you play: a controller's pad as a control (PADS.md)":
     check pl.took == @["MIDI_CC ch1 20 127", "MIDI_NOTE_ON ch7 36 4"]
     pl.switch_edge(0, false, 2100)
     check pl.took.len == 0                                              # (the same color: nothing)
-    check pl.pad_lights().len == 2                                      # all again, for the caller
     check pl.took.len == 0
+
+  test "its lights again as its gear's refresh says (2 s unless it says; 0: never)":
+    var doc = mpk_doc()
+    var pl = player_of(doc)
+    pl.resync()                                                         # (at 0)
+    discard pl.took
+    check pl.pads_due(1900).len == 0
+    check pl.pads_due(2000).len == 2 and pl.pads_due(2100).len == 0     # every pad of the gear, then not till 4 s
+    check pl.pads_due(4000) == @[note_on(1, 36, 4), note_on(1, 37, 29)]
+    check pl.took.len == 0                                              # (the caller's to send, unlogged)
+    doc["gear"]["mpk"]["refresh"] = %5
+    pl = player_of(doc)
+    pl.resync()
+    check pl.pads_due(4900).len == 0 and pl.pads_due(5000).len == 2
+    doc["gear"]["mpk"]["refresh"] = %0
+    pl = player_of(doc)
+    pl.resync()
+    check pl.pads_due(600_000).len == 0
+    doc["gear"]["mpk"]["refresh"] = %32
+    check "its refresh is whole seconds, 0 (never) to 31" in refusal(doc)
+    doc["gear"]["mpk"]["refresh"] = %1.5
+    check "its refresh is whole seconds" in refusal(doc)
+    doc = mpk_doc()
+    doc["gear"]["daw"]["refresh"] = %2
+    check "it has no pads" in refusal(doc)
 
   test "a pad with a control isn't pressed, read or colored by the computer":
     var doc = mpk_doc()
@@ -3049,7 +3073,10 @@ suite "pads you play: a controller's pad as a control (PADS.md)":
     pl.loop(t)
     check sent == @["MIDI_CC ch1 20 127", "MIDI_CC ch2 7 0", "MIDI_NOTE_ON ch7 4 4"]   # (its light came back: no press)
     sent.set_len(0)
-    for m in pl.pad_lights(): pl.midi_in(m, t + 10)        # the refresh, heard back
+    t += 3000
+    let again = pl.pads_due(t)                            # the refresh, heard back
+    check again.len == 2
+    for m in again: pl.midi_in(m, t + 10)
     pl.loop(t)
     check sent.len == 0
     t += 2000                                             # long after: a Note On like it is a press

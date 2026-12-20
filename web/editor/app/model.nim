@@ -732,6 +732,11 @@ proc pad_slot*(gid, pid: string): Slot = Slot(kind: "pad", pad: gid & "/" & pid)
 proc switch_like*(c: JsonNode): bool = c{"kind"}.get_str in ["switch", "pad"]
   ## A footswitch, or a pad the pedal plays: pressed, let go, held, lit.
 
+proc plays_pads*(d: JsonNode, gid: string): bool =
+  ## Gear with pads the pedal plays (a `pad` control on one).
+  for c in d{"controls"}.get_elems:
+    if c{"kind"}.get_str == "pad" and c{"gear"}.get_str == gid: return true
+
 proc control*(d: JsonNode, s: Slot, page = ""): JsonNode =
   ## The control in a slot as it is on `page` (with one page: the only one).
   ## nil when there's none.
@@ -2640,6 +2645,8 @@ proc prune*(d: JsonNode) =
     for c in d["controls"]:
       if c{"kind"}.get_str != "pad" or d.gear(c{"gear"}.get_str).part_kind(c{"part"}.get_str) == PADS: keep.add c
     d["controls"] = keep
+  for _, g in d{"gear"}.get_fields:              # a refresh for pads that went: gone too
+    if g{"refresh"} != nil and g{"pads"}.get_elems.len == 0: g.drop "refresh"
   var was: seq[bool]
   let ctls = d{"controls"}.get_elems
   for c in ctls:                                # (what it follows may have just gone; no light stays none)

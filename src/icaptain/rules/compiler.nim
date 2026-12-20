@@ -1072,7 +1072,9 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       let ch = ct{"channel"}.get_int(0)
       let note = ct{"note"}.get_int(-1)
       if ch notin 1 .. 16 or note notin 0 .. 127: fail("controls/" & id & ": a pad has a channel (1..16) and a note (0..127)")
-      index = pad_key(ch, note)
+      let rf = ct{"refresh"}.get_int(PAD_REFRESH_DEFAULT)
+      if rf notin 0 .. MAX_PAD_REFRESH: fail("controls/" & id & ": a pad's refresh is 0.." & $MAX_PAD_REFRESH & " seconds")
+      index = pad_index(ch, note, rf)
       for other in tree["controls"].elems[0 ..< ci]:
         if other{"kind"}.get_str == "pad" and other{"channel"}.get_int(0) == ch and other{"note"}.get_int(-1) == note:
           fail("controls/" & id & ": another pad is on the same channel and note")

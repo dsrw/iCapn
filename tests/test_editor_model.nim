@@ -2243,6 +2243,19 @@ suite "pads you play (PADS.md, \"Pads you play\")":
     check c{"states"} == nil and c["light"]{"when"} != nil
     uploads(d)
 
+  test "how often the pedal sends its pads' lights again: the gear's refresh, 2 s unless set":
+    let (d, id) = mpk_doc()
+    check not d.plays_pads(id)
+    d.ensure_control(pad_slot(id, "a1")).steps.add %*{"op": "toggle", "gear": "daw", "part": "rec"}
+    check d.plays_pads(id) and not d.plays_pads("daw")
+    d.gear(id)["refresh"] = %0
+    uploads(d)
+    d.gear(id)["refresh"] = %5
+    uploads(d)
+    for p in d.gear(id).pads.map_it(it.part_id): d.delete_part(id, p)   # no pads: no refresh
+    check d.gear(id){"refresh"} == nil
+    uploads(d)
+
   test "the pad going takes its control with it; its gear going too":
     let (d, id) = mpk_doc()
     d.ensure_control(pad_slot(id, "a1")).steps.add %*{"op": "toggle", "gear": "daw", "part": "rec"}

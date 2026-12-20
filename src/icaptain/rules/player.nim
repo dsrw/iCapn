@@ -27,6 +27,8 @@ type
     pad_sent: seq[int]     ## ...the color each was last sent (`PadColor`; -1: none yet: the
                            ## rig's state sends it first, `resync`)
     pad_out: seq[MidiMsg]  ## ...their color messages, to go out (`take_routed`)
+    pad_next: seq[int64]   ## ...when each light goes again (its gear's `refresh`; -1: not yet sent,
+                           ## or never)
     pad_echo: seq[tuple[msg: MidiMsg, at: int64]]
                            ## ...and those sent in the last PAD_ECHO_MS: one coming back
                            ## (a host routing the pedal's output into it) isn't a press
@@ -70,6 +72,7 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
     if prog.ctl_kind(c) == CK_PAD:
       result.pad_ctl.add c
       result.pad_sent.add -1
+      result.pad_next.add -1
   result.gest = Gestures.init(switches + result.pad_ctl.len, hold_ms = prog.hdr(H_HOLD_MS).clamp(300, 10000))
   for k, c in result.pad_ctl:
     result.gest.set_doubletap(switches + k, prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
@@ -400,7 +403,7 @@ proc pad_of(self: Player, m: MidiMsg): int =
   if m.kind notin {MIDI_NOTE_ON, MIDI_NOTE_OFF}: return -1
   let key = pad_key(m.channel, int(m.data1))
   for k, c in self.pad_ctl:
-    if self.rt.prog.ctl_index(c) == key: return k
+    if key_pad(self.rt.prog.ctl_index(c)) == key: return k
   -1
 
 proc has_pads*(self: Player): bool = self.pad_ctl.len > 0
@@ -485,9 +488,17 @@ proc send_pad(self: var Player, k: int, c: PadColor) =
   self.sent_pad(m)
   self.pad_sent[k] = c
 
+proc pad_refresh_ms(self: Player, k: int): int64 =
+  ## How often pad k's light goes again (its gear's `refresh`; 0: never).
+  int64(key_refresh(self.rt.prog.ctl_index(self.pad_ctl[k]))) * 1000
+
 proc send_pads*(self: var Player) =
-  ## Every pad's light, to go out with the rig's state (`take_routed`).
-  for k in 0 ..< self.pad_ctl.len: self.send_pad(k, self.pad_color(k))
+  ## Every pad's light, to go out with the rig's state (`take_routed`); then
+  ## again as its gear's `refresh` says (`pads_due`).
+  for k in 0 ..< self.pad_ctl.len:
+    self.send_pad(k, self.pad_color(k))
+    let every = self.pad_refresh_ms(k)
+    self.pad_next[k] = if every > 0: self.clock + every else: -1
 
 proc pad_lights*(self: var Player): seq[MidiMsg] =
   ## Every pad's light as its color message, now, for the caller to send
@@ -500,6 +511,25 @@ proc pad_lights*(self: var Player): seq[MidiMsg] =
     result.add m
     self.sent_pad(m)
     self.pad_sent[k] = c
+
+proc pads_due*(self: var Player, now: int64): seq[MidiMsg] =
+  ## The pads' lights due again (PADS.md: the controller may have come since,
+  ## the pedal can't tell), as color messages for the caller to send; what's
+  ## changed meanwhile still goes out with the rest (`take_routed`).
+  var any = false
+  for k in 0 ..< self.pad_ctl.len:
+    if self.pad_next[k] >= 0 and now >= self.pad_next[k]: any = true
+  if not any: return
+  self.clock = max(self.clock, now)        # (what goes is known as sent now: `is_echo`)
+  self.refresh()
+  for k in 0 ..< self.pad_ctl.len:
+    if self.pad_next[k] < 0 or now < self.pad_next[k]: continue
+    let c = self.pad_color(k)
+    let m = self.pad_msg(k, c)
+    result.add m
+    self.sent_pad(m)
+    self.pad_sent[k] = c
+    self.pad_next[k] = now + self.pad_refresh_ms(k)
 
 proc refresh(self: var Player) =
   if not self.rt.dirty: return

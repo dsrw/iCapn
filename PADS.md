@@ -129,10 +129,15 @@ plugged in after the pedal sent its lights). While the rig has pad controls:
   manufacturer ID (`47`) after none for 7 s (the controller newly there)
   sends every pad control's light again. Replies from anything else are
   ignored, and the pedal only reads them: it never answers as Akai;
-- **fallback**: the DAW may not pass SysEx between devices. Until an Akai
-  reply has come (since power-on), the pedal sends every pad control's light
-  again every 2 s instead (only pads with controls). After one has, it relies
-  on the replies.
+- **refresh**: the host may not pass SysEx between devices (Cubasis passes
+  the pedal's notes to the MPK but no SysEx either way, as the owner found).
+  Until an Akai reply has come (since power-on), the pedal sends the lights
+  of each gear's pad controls again every so often: the gear's `refresh`, in
+  whole seconds, 0 (never: the lights go only with the rig's state and when
+  they change) to 31, 2 when it's left out (the editor: the gear's Pads, "Lights
+  again every"). Each gear keeps its own interval, from the rig's state sent.
+  Once a reply has come, the refresh stops and the replies say when (a reply
+  after a gap, above).
 
 These resends aren't in the pedal's MIDI log or the editor's (only a light
 that changes is). Checked by `node sim/pad_controls_selftest.mjs` (both
@@ -144,11 +149,13 @@ back into it) and `test_live_store` (the timing, the loop).
 - The MPK mini IV's pads in the DAW routed to the pedal: which notes and
   channel each mode sends (the owner's A1 sends note 4), velocity 0 or Note
   Off on release.
-- The MPK's pads take the APC mini mk2's color messages (Bitwig's MPK mk4
-  extension says they do): the colors (red, green, blue, white near the
-  rig's), channel 1 (10%) visible as unlit, channel 15's blink.
-- Whether the DAW passes the Device Inquiry to the MPK and its Identity
-  Reply back; if not, the 2 s refresh is what relights it.
+- The MPK's pads take the APC mini mk2's color messages: checked with
+  Cubasis, all eight pads took the colors on channel 7. Still to see: how
+  near the colors are to the rig's, channel 1 (10%) visible as unlit,
+  channel 15's blink.
+- Cubasis passes no SysEx between the pedal and the MPK, so there the
+  refresh is what relights the pads; the Device Inquiry is for hosts and
+  routers that pass it.
 
 ## Loopy Pro
 

@@ -139,7 +139,8 @@ type
     CK_SWITCH, CK_ENCODER, CK_EXPRESSION
     CK_PAD           ## a pad on a controller beside the pedal (PADS.md): pressed by a Note On
                      ## on its note and channel, lit by the color the pedal sends it; its
-                     ## index is `pad_key` (the channel, 1..16, and the note); handlers as a switch's
+                     ## index is `pad_index` (the channel, 1..16, the note, its light's
+                     ## refresh in seconds); handlers as a switch's
   InboundEvent* = enum
     IE_CC, IE_PC, IE_NOTE
     IE_SWITCH       ## a standard switch changed; number = its index + 1 (0: any)
@@ -325,10 +326,20 @@ proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_W
 proc scene_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 4)
 proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 5)
 
+const
+  PAD_REFRESH_DEFAULT* = 2   ## a pad's light again every 2 s, unless its gear says (`refresh`)
+  MAX_PAD_REFRESH* = 31      ## ...at most every 31 s (0: never)
+
 proc pad_key*(channel, note: int): int = (clamp(channel, 1, 16) - 1) * 128 + (note and 127)
-  ## A pad control's index: its channel (1..16) and note.
+  ## Which pad a note is: its channel (1..16) and note.
+proc pad_index*(channel, note, refresh: int): int = pad_key(channel, note) or (clamp(refresh, 0, MAX_PAD_REFRESH) shl 11)
+  ## A pad control's index: `pad_key`, and its light's refresh (seconds, 0: never) above it.
 proc key_channel*(k: int): int = ((k shr 7) and 15) + 1
 proc key_note*(k: int): int = k and 127
+proc key_pad*(k: int): int = k and 0x7FF
+  ## The `pad_key` of a pad control's index.
+proc key_refresh*(k: int): int = (k shr 11) and 31
+  ## Its refresh, in seconds (0: never).
 
 proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 0))
 proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 1)

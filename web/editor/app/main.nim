@@ -15,6 +15,7 @@ import std/[json, strutils, tables, sequtils, math]
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check, connect]
 from ../../../src/icaptain/rules/document import standard_switch
+from ../../../src/icaptain/rules/program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 from ../../../src/icaptain/rules/knob_edit import KnobLayout, KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
 from ../../../src/icaptain/models/palette import FULL_LEVEL, rgb_color, to_hex
 from ../../../src/icaptain/rig import blob_fingerprint
@@ -5078,6 +5079,16 @@ proc gear_panel(id: string): VNode =
         hint("Pads you play: click one under the pedal (Select) to give it steps and a light, as a footswitch " &
              "has; pressing it on the controller does them, and the pedal lights it in Akai's colors. " &
              "Or a footswitch presses a pad, lit in the color the computer gives it (a DAW that colors Akai pads).")
+        if doc.plays_pads(id):
+          tdiv(class = "field"):
+            text "Lights again every"
+            num_in(g{"refresh"}.get_int(PAD_REFRESH_DEFAULT), "Lights again every (seconds)", proc (v: int) =
+              upd_gear(id, proc (g: JsonNode) =
+                if v == PAD_REFRESH_DEFAULT: g.drop "refresh" else: g["refresh"] = %v), 0, MAX_PAD_REFRESH)
+            text " s"
+          hint("Until the controller answers the pedal's Device Inquiry (a host that passes SysEx), the pedal " &
+               "sends its pads' lights again this often, in case it was plugged in after they went. " &
+               $PAD_REFRESH_DEFAULT & " s unless set; 0: never (only with the rig's state and when they change).")
         table(class = "t"):
           tr:
             th: text "Pad"
