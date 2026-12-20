@@ -1506,3 +1506,35 @@ toe (11) and the boot message (31).
      timers, and its refusal; a program replaced live; a v0.2 `store` / `recall`
      refused), `test_all` (`test_live_store`: a memory's 9 bytes, a layout-1 body
      not read) and the node selftests.
+
+80. **Pads you play (program format 17); the rig's state when USB comes up.**
+   Done.
+   - **A controller's pad as a control** (PADS.md, "Pads you play";
+     `dsl/SCHEMA-V1.md` §5): `{"kind": "pad", "gear": "mpk", "part": "a1",
+     "on": {...}, "light": ...}`. A Note On (velocity above 0) on the pad's note
+     and its gear's channel presses it, a Note Off or velocity 0 lets it go;
+     held and double-tapped as a footswitch (`gestures.nim`, the slots after
+     the switches'). The pedal lights it with Akai's color message (the nearest
+     palette entry; lit on channel 7, unlit on the nearest brightness, channel
+     1 for 10%; blinking on channel 15; dark velocity 0), with the rig's state
+     and then on change, everywhere it sends. `CK_PAD`: its index is the pad's
+     channel and note (`program.pad_key`); `FORMAT_VERSION` 17 (older firmware
+     refuses the program, the editor offers the update); `verify` checks each
+     control's kind. Always advanced (`split`). A pad with a control can't be
+     pressed, read or given `do` (its color is the pedal's).
+   - **Finding the controller**: while the rig has pad controls, a Device
+     Inquiry every 3 s over USB; an Akai Identity Reply (manufacturer `47`)
+     after none for 7 s sends the pads' lights again; until one has come, the
+     lights again every 2 s (`io_core.pads_tick`, `identity_reply`). The pedal
+     only reads replies: it never answers as Akai.
+   - **USB coming up after power-on** (on its battery, the cable plugged in
+     later; in gear mode, a MIDI device ready): the rig's state is sent as at
+     power-on (`queue_resync`: each toggle's, list's and knob's messages, and the
+     pads' lights; not the start steps). Before, it went only at power-on and a
+     rig loaded, so it was lost when USB wasn't up yet. Each HAL has
+     `usb_ready` (the pico's `usb_mounted`; the emulator: never, so none there;
+     the host engine: always). On the pico this also covers a pedal powered by
+     USB whose computer enumerates it after the power-on state went out.
+   - Checked by `test_rules` ("pads you play"), `test_all` (`test_live_store`:
+     USB coming up, the Device Inquiry, the refresh, the Akai reply),
+     `test_editor_model` and `node sim/pad_controls_selftest.mjs` (both engines).

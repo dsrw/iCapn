@@ -16,6 +16,7 @@ type
     enc_delta*: int               ## encoder detents turned since the last read (tests)
     battery_pct*: int
     on_usb*: bool                 ## USB power present (tests set it)
+    usb_mounted*: bool            ## a computer mounted it, or gear's ready (tests set it; true at first)
     backlight_pct*: int           ## TBD-HW: recorded only
     charge_on*: bool              ## TBD-HW: recorded only
     radio_on*: bool               ## recorded only
@@ -34,6 +35,9 @@ type
     gear_change_count*: uint32    ## bumped by the tests with each change
     start*: MonoTime
 
+var sim_usb_at_power_on* = true
+  ## USB up as the next Hal starts (tests: plugged in later).
+
 var sim_held_at_power_on*: seq[int]
   ## Switches held down as the next Hal starts (tests: a switch held at power-on).
 
@@ -45,6 +49,7 @@ proc init*(_: typedesc[Hal], board: Board): Hal =
   result.pixels = new_seq[Color](max(1, board.switch_count * max(1, board.leds.per_switch)))
   result.adc = new_seq[int](board.expression.len)
   result.battery_pct = 82
+  result.usb_mounted = sim_usb_at_power_on
   result.backlight_pct = 100
   result.start = get_mono_time()
 
@@ -79,6 +84,7 @@ proc read_adc*(self: Hal, channel: int): int =
 
 proc read_battery_pct*(self: Hal): int = self.battery_pct
 proc usb_powered*(self: Hal): bool = self.on_usb
+proc usb_ready*(self: Hal): bool = self.usb_mounted
 
 proc midi_send*(self: var Hal, bytes: seq[uint8], port: MidiPort) =
   self.midi_out.add bytes

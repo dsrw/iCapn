@@ -16,7 +16,7 @@ import ../src/icaptain/config_json
 from ../src/icaptain/config_io import load_config_blob, config_blob_valid, config_blob
 from ../src/icaptain/models/controls import SEND_TOGGLE
 import ../dsl/engine/icapn_engine
-from ../src/icaptain/pad import pad_code, is_pad_code
+from ../src/icaptain/pad import pad_code, is_pad_code, nearest_pad_index, pad_light, pad_message_of, PAD_BLINK
 
 const EVAL_DIR = current_source_path().parent_dir / ".." / "dsl" / "engine" / "evals"
 const V1_EVAL_DIR = current_source_path().parent_dir / ".." / "dsl" / "v1" / "evals"
@@ -2895,3 +2895,130 @@ suite "pads (PADS.md)":
     doc = used_doc()
     doc["gear"]["pads"]["pads"][0]["color"] = %3
     check "gear.pads.pads[0]: no key `color` in pad" in refusal(doc)
+
+suite "pads you play: a controller's pad as a control (PADS.md)":
+  proc mpk_doc(): JsonNode =
+    %*{"icapn": 1, "name": "MPK",
+       "gear": {"mpk": {"name": "MPK pads", "channel": 10, "pads": [
+                  {"id": "a1", "name": "A1", "note": 36}, {"id": "a2", "name": "A2", "note": 37},
+                  {"id": "a3", "name": "A3", "note": 38}]},
+                "daw": {"name": "DAW", "channel": 1, "toggles": [{"id": "rec", "cc": 20}]}},
+       "controls": [
+         {"kind": "pad", "gear": "mpk", "part": "a1", "label": "REC",
+          "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}],
+                 "release": [{"op": "send", "channel": 2, "midi": [{"cc": 7, "value": 0}]}],
+                 "hold": [{"op": "send", "channel": 2, "midi": [{"cc": 5, "value": 1}]}]},
+          "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
+         {"kind": "pad", "gear": "mpk", "part": "a2",
+          "states": [{"id": "x", "name": "X", "color": 4, "dim": true}, {"id": "y", "name": "Y", "color": 6}],
+          "on": {"press": [{"op": "next", "gear": "pedal", "part": "pad_mpk_a2"}],
+                 "doubletap": [{"op": "send", "channel": 3, "midi": [{"cc": 9, "value": 9}]}]}},
+         {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
+          "light": {"when": {"on": "daw", "part": "rec"}, "color": 2}}]}
+
+  proc player_of(doc: JsonNode): Player =
+    let sp = split(doc, nil)
+    check sp.program.len > 0
+    check "pad mpk/a1" in sp.advanced
+    var prog = load(sp.program)
+    check prog.verify == ""
+    result = Player.init(prog, switches = 10, pedals = 2)
+
+  proc took(pl: var Player): seq[string] =
+    for m in pl.take_midi(): result.add &"{m.kind} ch{m.channel} {m.data1} {m.data2}"
+
+  test "the color a light sends: the nearest of Akai's palette, solid at the nearest brightness, blinking 1/4":
+    check nearest_pad_index(0xFF0000) == 5 and nearest_pad_index(0x0000FF) == 45
+    check nearest_pad_index(0xFFFFFF) == 3 and nearest_pad_index(0) == 0
+    check pad_light(pack_look(0xFF0000, 100), false) == 6 * 128 + 5      # channel 7: 100%
+    check pad_light(pack_look(0xFF0000, 10), false) == 0 * 128 + 5       # channel 1: 10% (the rig's unlit)
+    check pad_light(pack_look(0xFF0000, 72), false) == 4 * 128 + 5       # 75% is nearest
+    check pad_light(pack_look(0xFF0000, 100), true) == PAD_BLINK * 128 + 5   # channel 15
+    check pad_light(pack_look(0xFF0000, 0), false) == 0 and pad_light(0, false) == 0
+    check pad_light(pad_code(9 * 128 + 21), false) == 9 * 128 + 21       # another pad's: as it is
+    check pad_message_of(0) == (1, 0) and pad_message_of(6 * 128 + 5) == (7, 5)
+
+  test "a Note On on its note and channel presses it; Note Off or velocity 0 lets it go":
+    var pl = player_of(mpk_doc())
+    pl.resync()
+    discard pl.took
+    pl.midi_in(note_on(10, 36, 100), 1000)
+    check pl.took == @["MIDI_CC ch1 20 127", "MIDI_NOTE_ON ch7 36 4"]   # REC on; A1 lit (red, 100%)
+    pl.midi_in(note_on(10, 36, 0), 1100)                               # velocity 0: let go
+    check pl.took == @["MIDI_CC ch2 7 0"]
+    pl.midi_in(note_on(10, 36, 100), 1200)
+    pl.midi_in(note_off(10, 36), 1300)
+    check pl.took == @["MIDI_CC ch1 20 0", "MIDI_CC ch2 7 0", "MIDI_NOTE_ON ch1 36 4"]   # REC off: unlit 10%
+    pl.midi_in(note_on(11, 36, 100), 1400)                             # another channel: not it
+    pl.midi_in(note_on(10, 40, 100), 1400)                             # another note
+    check pl.took.len == 0
+
+  test "held and double-tapped as a switch is":
+    var pl = player_of(mpk_doc())
+    pl.resync()
+    discard pl.took
+    pl.midi_in(note_on(10, 36, 100), 1000)
+    discard pl.took
+    pl.tick(1000 + 2100)                                                # hold: at edit_knobs.hold_ms (2 s)
+    check pl.took == @["MIDI_CC ch2 5 1"]
+    pl.midi_in(note_off(10, 36), 3200)
+    discard pl.took
+    pl.midi_in(note_on(10, 37, 90), 4000)                               # A2 double-tapped: its press waits
+    pl.midi_in(note_off(10, 37), 4050)
+    pl.midi_in(note_on(10, 37, 90), 4150)
+    pl.midi_in(note_off(10, 37), 4200)
+    pl.tick(4600)
+    check pl.took == @["MIDI_CC ch3 9 9"]                               # (no press: still on X)
+    pl.midi_in(note_on(10, 37, 90), 5000)
+    pl.tick(5400)
+    check pl.took == @["MIDI_NOTE_ON ch7 37 40"]                        # its press: Y, blue at 100%
+
+  test "its light goes with the rig's state, then whenever it changes; a footswitch's change lights it too":
+    var pl = player_of(mpk_doc())
+    check pl.has_pads
+    pl.power_on()
+    check pl.took.len == 0                                              # (not before the rig's state)
+    pl.resync()
+    check pl.took == @["MIDI_CC ch1 20 0", "MIDI_NOTE_ON ch1 36 4", "MIDI_NOTE_ON ch1 37 29"]   # (A3: no control)
+    pl.switch_edge(0, true, 2000)                                       # switch 1 turns REC on: A1 lit
+    check pl.took == @["MIDI_CC ch1 20 127", "MIDI_NOTE_ON ch7 36 4"]
+    pl.switch_edge(0, false, 2100)
+    check pl.took.len == 0                                              # (the same color: nothing)
+    check pl.pad_lights().len == 2                                      # all again, for the caller
+    check pl.took.len == 0
+
+  test "a pad with a control isn't pressed, read or colored by the computer":
+    var doc = mpk_doc()
+    doc["controls"][2]["on"]["press"] = %*[{"op": "press", "gear": "mpk", "part": "a1"}]
+    check "is one you play" in refusal(doc)
+    doc = mpk_doc()
+    doc["controls"][2]["light"] = %*{"pad": "mpk", "part": "a2"}
+    check "is one you play" in refusal(doc)
+    doc = mpk_doc()
+    doc["gear"]["mpk"]["pads"][0]["do"] = %*[{"op": "send", "midi": [{"cc": 1, "value": 1}]}]
+    check "is one you play" in refusal(doc)
+    doc = mpk_doc()                                                     # one without a control: as before
+    doc["controls"][2]["light"] = %*{"pad": "mpk", "part": "a3"}
+    check refusal(doc) == ""
+    var pl = player_of(doc)
+    pl.resync()
+    discard pl.took
+    pl.midi_in(note_on(7, 38, 5), 100)                                  # A3's color: switch 1 shows it
+    check pl.switch_rgb(0) == pad_code(6 * 128 + 5)
+
+  test "refused: a pad that isn't there, two controls on one pad, a key a pad hasn't, the Pedal's":
+    var doc = mpk_doc()
+    doc["controls"][0]["part"] = %"z9"
+    check "has no pad 'z9'" in refusal(doc)
+    doc = mpk_doc()
+    doc["controls"].add %*{"kind": "pad", "gear": "mpk", "part": "a1"}
+    check "more than one control" in refusal(doc)
+    doc = mpk_doc()
+    doc["controls"][0]["index"] = %3
+    check "no key `index` in a pad control" in refusal(doc)
+    doc = mpk_doc()
+    doc["controls"][0]["on"]["rotate"] = %*[]
+    check "no key `rotate`" in refusal(doc)
+    doc = mpk_doc()
+    doc["controls"][0]["kind"] = %"pda"
+    check "did you mean `pad`" in refusal(doc)

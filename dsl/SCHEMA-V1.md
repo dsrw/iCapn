@@ -209,7 +209,9 @@ name and needs none.
   A switch whose one step presses a pad, its light that pad's, the pad read
   nowhere else and with no `do`, is the pedal's own Pad record; anything else
   is the program's (its memory `<gear>.<pad>`: the channel's behavior times
-  128 plus the velocity).
+  128 plus the velocity). A pad can instead be a control the pedal plays
+  (§5, "Pads you play"); then nothing presses it, reads its color or gives
+  it `do`: the pedal lights it.
 - **`start`**, per part: where the rig starts the first time a pedal plays
   it. A toggle's is `true` or `false` (off when left out), a list's an option
   id (the first when left out), a knob's a value in its range (unknown when
@@ -478,6 +480,36 @@ has the names (the pedal says "Reverb on").
   the next knob), and alone on a board without two free switches at a row's
   end.
 
+### Pads you play
+
+A controller's pad (gear's `pads`, §2) as a control (PADS.md, "Pads you play";
+program format 17): the controller sends its notes to the pedal (through the
+computer), and the pedal plays it as it plays a footswitch, and lights it.
+
+```jsonc
+{ "kind": "pad", "gear": "mpk", "part": "a1", "label": "REC",
+  "on": { "press": [ { "op": "toggle", "gear": "daw", "part": "rec" } ],
+          "hold": [ ... ], "release": [ ... ], "doubletap": [ ... ] },
+  "light": { "when": { "on": "daw", "part": "rec" }, "color": 1 } }
+```
+
+- **`gear`**, **`part`**: the pad (no `index`). One control a pad; the
+  Pedal has none.
+- Pressed: a Note On (velocity above 0) on the pad's `note` and its gear's
+  channel; let go: a Note Off or velocity 0. Those notes are the pad's: no
+  `on_midi` hears them. `press`, `release`, `held`, `doubletap` and `hold` as
+  a switch's, with the rig's hold time; no `edit_knobs`, `exclusive` or
+  `page` (a pad is on every page).
+- **`states`** as a switch's: the Pedal's list `pad_<gear>_<pad>`
+  (`pedal.pad_mpk_a1`), named by its label, else "Pad A1".
+- **`light`** as a switch's (a pad's color too, which passes through as the
+  computer sent it). The pedal sends it as Akai's color message (PADS.md).
+- **`label`**: the editor's name for it, a word (a pad has no screen); not
+  in the program.
+- Always advanced (the program's): the pedal's own records have no pads.
+- That pad can't be pressed (`press`), read (`{"pad": ...}`) or given `do`:
+  the pedal lights it, the computer doesn't.
+
 **Standard or advanced** isn't written down. `split` (UNIFIED-CONFIG.md) makes
 a control standard when it fits the pedal's own settings, and advanced
 otherwise:
@@ -493,7 +525,7 @@ otherwise:
 | switch, go to page | `press` only `pick` of a page on `pedal.page`; `light` as above, or `{"when": {"eq": [{"option": "pedal", "part": "page"}, that page]}, color, level, unlit}` (lit on its page) |
 | a switch on a page of its own | its control on each page that has one is standard (a page without one: disabled there); else the switch is advanced on every page |
 | a switch with `exclusive` | standard as a toggle or momentary above (its exclusive group, 1..8: turned on, it turns the others in the group off); `split` refuses one that isn't |
-| an encoder or expression pedal on a page, on the Pedal, anything else | advanced |
+| an encoder or expression pedal on a page, on the Pedal, a pad, anything else | advanced |
 
 Standard is decided per part: two switches toggling two toggles of one gear
 are both standard.
@@ -627,7 +659,8 @@ page and the brightness are the Pedal's: `pick` / `next` / `prev`, `knob`).
 ```
 
 - `touched`: anything on the pedal touched (a switch pressed, standard or
-  not; the encoder turned or pushed; a pedal moved), before what it does.
+  not; the encoder turned or pushed; a pedal moved; a pad it plays
+  pressed), before what it does.
 - `on_midi`: when the pedal hears a note, CC or PC (`event`), on a channel
   or any (no `channel`), a number (`match`) or any (no `match`). Its steps
   read `{"input": "number"}`, `{"input": "value"}` (the velocity or value;

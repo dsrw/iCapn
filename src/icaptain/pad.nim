@@ -198,3 +198,57 @@ proc code_pad*(v: int): PadColor = -2 - v
 proc look_now*(v: int, b: PadBeat, now: uint32): int =
   ## A program color, a pad's (`pad_code`) as it shows at `now`.
   if v.is_pad_code: pad_look(code_pad(v), b, now) else: v
+
+# --- a pad the pedal plays: its light as Akai's color message ------------------
+# A pad on a controller beside the pedal (an MPK's) that a rig's `pad` control
+# runs: its presses come in as notes, and the pedal sends it its light
+# (PADS.md, "Pads you play").
+
+const
+  PAD_BLINK* = BLINK_FIRST + 3
+    ## A light that blinks: blinking every 1/4 note (channel 15), as the
+    ## pedal's own blink (250 ms lit, 250 ms dark) is at 120 BPM.
+
+proc nearest_pad_index*(rgb: int): int =
+  ## The palette entry (1..127) nearest a color (0xRRGGBB), by its red,
+  ## green and blue; 0 for black.
+  if (rgb and 0xFFFFFF) == 0: return 0
+  let (r, g, b) = ((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255)
+  var best = high(int)
+  for k in 1 ..< PAD_PALETTE.len:
+    let p = PAD_PALETTE[k]
+    let (dr, dg, db) = (((p shr 16) and 255) - r, ((p shr 8) and 255) - g, (p and 255) - b)
+    let d = dr * dr + dg * dg + db * db
+    if d < best:
+      best = d
+      result = k
+
+proc nearest_pad_level*(level: int): int =
+  ## The solid channel (0-based, 0..6) nearest a brightness (%): 100 is
+  ## channel 7, the rig's unlit 10% channel 1.
+  var best = high(int)
+  for k, l in PAD_LEVELS:
+    if abs(l - level) < best:
+      best = abs(l - level)
+      result = k
+
+proc pad_light*(look: int, blink: bool): PadColor =
+  ## A pad control's light (a program color: RGB and brightness,
+  ## `pack_look`, or another pad's, `pad_code`) as the color the pedal sends
+  ## it: the nearest palette entry, solid at the nearest brightness, or
+  ## blinking every 1/4 note when the light blinks; another pad's color as it
+  ## is. 0: dark (no color, or brightness 0).
+  if look.is_pad_code:
+    let c = code_pad(look)
+    if pad_index(c) == 0: return 0
+    return if blink: PAD_BLINK * 128 + pad_index(c) else: c
+  if look < 0 or look_level(look) <= 0: return 0
+  let idx = nearest_pad_index(look_rgb(look))
+  if idx == 0: 0
+  elif blink: PAD_BLINK * 128 + idx
+  else: nearest_pad_level(look_level(look)) * 128 + idx
+
+proc pad_message_of*(c: PadColor): tuple[channel, velocity: int] =
+  ## The Note On that gives a pad color `c`: its channel (1..16) and velocity
+  ## (0: dark, on channel 1).
+  if pad_index(c) == 0: (1, 0) else: (pad_behavior(c) + 1, pad_index(c))

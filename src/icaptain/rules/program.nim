@@ -62,7 +62,9 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 16          ## 16: no snapshots (their table, OP_STORE / OP_RECALL, their header
+  FORMAT_VERSION* = 17          ## 17: a pad control (`CK_PAD`: a pad on a controller the pedal plays,
+                                ## its index the pad's channel and note, PADS.md)
+                                ## 16: no snapshots (their table, OP_STORE / OP_RECALL, their header
                                 ## slots: a v1 group's `store` is ordinary memories)
                                 ## 15: no `persist` bits (the pedal keeps every state: `live_store`),
                                 ## the resync steps (`H_RESYNC`)
@@ -133,7 +135,11 @@ const
 type
   StateType* = enum ST_BOOL, ST_INT, ST_ENUM
   MsgKind* = enum MK_NONE, MK_CC, MK_PC, MK_NOTE
-  ControlKind* = enum CK_SWITCH, CK_ENCODER, CK_EXPRESSION
+  ControlKind* = enum
+    CK_SWITCH, CK_ENCODER, CK_EXPRESSION
+    CK_PAD           ## a pad on a controller beside the pedal (PADS.md): pressed by a Note On
+                     ## on its note and channel, lit by the color the pedal sends it; its
+                     ## index is `pad_key` (the channel, 1..16, and the note); handlers as a switch's
   InboundEvent* = enum
     IE_CC, IE_PC, IE_NOTE
     IE_SWITCH       ## a standard switch changed; number = its index + 1 (0: any)
@@ -318,6 +324,11 @@ proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS,
 proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 3)
 proc scene_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 4)
 proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 5)
+
+proc pad_key*(channel, note: int): int = (clamp(channel, 1, 16) - 1) * 128 + (note and 127)
+  ## A pad control's index: its channel (1..16) and note.
+proc key_channel*(k: int): int = ((k shr 7) and 15) + 1
+proc key_note*(k: int): int = k and 127
 
 proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 0))
 proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 1)
@@ -553,6 +564,8 @@ proc verify*(p: Program): string =
     else: discard
     pc += p.op_len(pc)
   for c in 0 ..< nc:
+    let kind = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 0)
+    if kind < 0 or kind > ord(high(ControlKind)): return "control kind"
     for k in 0 ..< 4:
       if not entry_ok(p.ctl_handler(c, k)): return "handler offset"
     for e in [p.ctl_color(c), p.ctl_label(c), p.ctl_blink(c)]:

@@ -53,6 +53,7 @@ type
     pads: OrderedTable[string, (string, JsonNode)]
                                    ## pads with a memory (read, or with steps of their
                                    ## own), by memory name: their gear and the pad
+    played: HashSet[string]        ## pads the pedal plays (a `pad` control's): "gear/pad"
 
 proc fail(msg: string) {.noreturn.} =
   raise new_exception(LowerError, msg)
@@ -382,6 +383,8 @@ proc press_pad(l: var Lowering, gid: string, p: JsonNode, where: string): seq[Js
   ## when the control that pressed it is let go (only if this press did it),
   ## or at once outside a control (an event's steps, a timer's).
   let g = l.gear_of(gid, where)
+  if gid & "/" & p.part_id in l.played:
+    fail(where & ": pad '" & p.part_id & "' is one you play (a `pad` control): the pedal lights it, it doesn't press it")
   let n = p.pad_note
   result = sends(g, %*[{"note": n, "velocity": 127}])
   let off = sends(g, %*[{"note_off": n}])
@@ -602,6 +605,7 @@ proc control_id(c: JsonNode): string =
   of "switch": "sw" & $c["index"].get_int
   of "expression": "exp" & $c["index"].get_int
   of "encoder": "enc"
+  of "pad": pad_control_id(c)
   else: fail("unknown control kind '" & c["kind"].get_str & "'")
 
 proc lit_unlit(l: var Lowering, when_expr, x: JsonNode, id: string): JsonNode =
@@ -676,6 +680,14 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   if c{"index"} != nil: result["index"] = c["index"]
   var on = new_jobject()
   let kind = c["kind"].get_str
+  if kind == "pad":
+    # a pad on a controller (PADS.md, "Pads you play"): its gear's channel and its note
+    let (gid, g, p) = l.part_of(c, "gear", PADS, id)
+    if gid == PEDAL_ID: fail(id & ": the Pedal has no pads")
+    result["channel"] = %g["channel"].get_int
+    result["note"] = %p.pad_note
+    if c{"label"} != nil and c["label"].kind != JString:
+      fail(id & ": a pad's label is a word (the editor's: a pad has no screen)")
   # An expression pedal's range: heel to toe is [lo, hi] (either way round),
   # its position scaled over it wherever `change` reads it.
   var lo, hi = -1
@@ -702,7 +714,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   # at least" conditions (`{"held": ms}`) in any list find them.
   l.held = @[]
   let held = c{"on"}{"held"}.get_elems
-  if held.len > 0 and kind != "switch": fail(id & ": only a switch has held lists")
+  if held.len > 0 and kind notin ["switch", "pad"]: fail(id & ": only a switch or a pad has held lists")
   for h in held:
     let ms = h{"ms"}.get_int(l.hold_ms)
     if ms < 0: fail(id & ": a hold can't be negative")
@@ -777,15 +789,15 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     on["release"] = rel
   if on.len > 0: result["on"] = on
   var label: JsonNode = nil
-  let light = if c{"light"} == nil and kind == "switch" and c.has_states: l.states_light(c) else: c{"light"}
+  let light = if c{"light"} == nil and kind in ["switch", "pad"] and c.has_states: l.states_light(c) else: c{"light"}
   if light != nil:
     let (col, lab) = l.lower_light(c, light, id)
     result["color"] = col
     label = lab
   if c{"blink"} != nil: result["blink"] = l.lower_expr(c["blink"])
-  if c{"label"} != nil: label = l.lower_expr(c["label"])
+  if c{"label"} != nil and kind != "pad": label = l.lower_expr(c["label"])
   if label == nil and c["kind"].get_str == "switch": label = %""
-  if label != nil: result["label"] = label
+  if label != nil and kind != "pad": result["label"] = label     # (a pad's is the editor's)
   if c["kind"].get_str == "expression":
     result["exp_mode"] = %(if on{"change"} == nil and on{"press"} != nil: "toggle" else: "continuous")
   if c{"edit_knobs"}.get_elems.len > 0 and c{"on"}{"hold"} != nil:
@@ -827,6 +839,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   l.ctl = ""
 
 proc slot_key(c: JsonNode): string =
+  if c{"kind"}.get_str == "pad": return "pad " & c{"gear"}.get_str & "/" & c{"part"}.get_str
   c["kind"].get_str & ":" & $c{"index"}.get_int(0)
 
 proc by_page(cases: seq[(string, JsonNode)], none: JsonNode): JsonNode =
@@ -1000,6 +1013,12 @@ proc lower_gear(l: var Lowering) =
         fail("gear '" & gid & "': pad '" & p.part_id & "' needs a note, 0..127")
       for k, _ in p.pairs:
         if k notin ["id", "name", "note", "do"]: fail("gear '" & gid & "': a pad has no " & k)
+      if gid & "/" & p.part_id in l.played:
+        # the pedal lights it: no color comes to it, so nothing reads one
+        const WHY = " is one you play (a `pad` control): the pedal lights it, so it has no color the computer gives it"
+        if (gid, p.part_id) in read: fail("gear '" & gid & "': pad '" & p.part_id & "'" & WHY & " to read")
+        if p{"do"}.get_elems.len > 0: fail("gear '" & gid & "': pad '" & p.part_id & "'" & WHY & " (no When its color changes)")
+        continue
       if (gid, p.part_id) in read or p{"do"}.get_elems.len > 0:
         # its color, as the computer last sent it (0: dark)
         let m = memory_name(gid, p.part_id)
@@ -1078,7 +1097,7 @@ proc lower_states(l: var Lowering) =
   for c in l.doc{"controls"}.get_elems:
     if not c.has_states: continue
     let id = control_id(c)
-    if c{"kind"}.get_str notin ["switch", "expression", "encoder"]: fail(id & ": only a control has states")
+    if c{"kind"}.get_str notin ["switch", "expression", "encoder", "pad"]: fail(id & ": only a control has states")
     let sid = states_list_id(c)
     var ids: seq[string]
     for x in c["states"]:
@@ -1407,6 +1426,8 @@ proc lower_doc(doc: JsonNode): JsonNode =
   for id, g in doc{"groups"}.get_fields:
     if id in l.gear: fail("'" & id & "' is both gear and a group")
     l.groups[id] = g
+  for c in doc{"controls"}.get_elems:
+    if c{"kind"}.get_str == "pad": l.played.incl c{"gear"}.get_str & "/" & c{"part"}.get_str
   l.lower_gear()
   l.lower_states()
   let loop = find_loop(doc)

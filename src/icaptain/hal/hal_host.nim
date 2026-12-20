@@ -97,6 +97,8 @@ proc read_battery_pct*(self: Hal): int =
   clamp((self.read_battery_mv() - BATT_EMPTY_MV) * 100 div (BATT_FULL_MV - BATT_EMPTY_MV), 0, 100)
 
 proc usb_powered*(self: Hal): bool = host_io.on_usb
+proc usb_ready*(self: Hal): bool = true
+  ## (The host's MIDI goes to the page from the start.)
 
 proc battery_present_slope*(early_mv, late_mv: int): bool =
   (early_mv - late_mv) < BATT_DROP_MV and early_mv > BATT_ABSENT_MV

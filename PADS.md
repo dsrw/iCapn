@@ -60,6 +60,77 @@ plus the velocity, 0 dark, set by a note handler on any channel. A light
 showing it is the pad's code below -1 (`pad.pad_code`), which the pedal
 draws in time (program format 13).
 
+## Pads you play
+
+Pads on a controller beside the pedal (an Akai MPK mini, both plugged into
+an iPhone running a DAW that routes the MPK's notes to the pedal) can be
+controls of the rig: pressing one does its steps, as a footswitch does, and
+the pedal lights it. In a rig, a control of kind `pad` naming gear's pad
+(`dsl/SCHEMA-V1.md` §5, "Pads you play"); in the editor, the gear's pads
+under the pedal, each opened (Select) to the panel a footswitch gets and
+pressed in Play; Known gear "Akai pads (MPK / APC colors)" is the MPK's
+sixteen. Always the rig's program (program format 17: `CK_PAD`, its index
+the pad's channel and note; `rules/player.nim` plays it, `io_core.nim`
+finds the controller).
+
+**In**: a Note On with velocity above 0 on the pad's note and its gear's
+channel presses it; a Note Off, or velocity 0, lets it go. Held and
+double-tapped as a switch is (the rig's hold time; 300 ms to tell a double
+tap). Those notes are the pad's: nothing else hears them.
+
+**Out**: its light as Akai's color message, a Note On on the pad's note:
+
+- the **color**: the rig palette's color's nearest entry in Akai's palette
+  (`pad.nearest_pad_index`, by RGB distance);
+- **lit** (full brightness): channel 7, solid 100%;
+- **unlit** or any lower brightness: the nearest of channels 1–7's
+  brightnesses (10, 25, 50, 65, 75, 90, 100%): the rig's unlit 10% is
+  channel 1, the pad's dimmest solid (Akai's protocol has no off-but-tinted;
+  10% is what the pedal's own LEDs do for unlit, so a pad reads like a
+  footswitch beside it);
+- **blinking**: channel 15, blinking every 1/4 note (at 120 BPM with no
+  clock, 250 ms on and off: as the pedal's own blink);
+- **dark** (no color, brightness 0): velocity 0 (channel 1);
+- a light showing another pad's color (`{"pad": ...}`): that color as the
+  computer sent it.
+
+It goes with the rig's state (power-on, a rig loaded, USB coming up), then
+whenever it changes, everywhere the pedal sends MIDI. A pad with a control is
+the pedal's to color: color messages on its note don't change it (they're
+presses). Pads without controls keep the old behavior above.
+
+### Finding the controller
+
+The controller plugs into the phone, not the pedal: the pedal hears only
+what the DAW routes, and doesn't know when the controller arrives (it may be
+plugged in after the pedal sent its lights). While the rig has pad controls:
+
+- every 3 s the pedal sends a Universal Device Inquiry
+  (`F0 7E 7F 06 01 F7`) over USB;
+- an Identity Reply (`F0 7E <id> 06 02 <manufacturer> ...`) with Akai's
+  manufacturer ID (`47`) after none for 7 s (the controller newly there)
+  sends every pad control's light again. Replies from anything else are
+  ignored, and the pedal only reads them: it never answers as Akai;
+- **fallback**: the DAW may not pass SysEx between devices. Until an Akai
+  reply has come (since power-on), the pedal sends every pad control's light
+  again every 2 s instead (only pads with controls). After one has, it relies
+  on the replies.
+
+These resends aren't in the pedal's MIDI log or the editor's (only a light
+that changes is). Checked by `node sim/pad_controls_selftest.mjs` (both
+engines: an Akai reply late, a Roland one, and none) and `test_live_store`
+(the timing).
+
+### To check on the real MPK
+
+- The MPK mini IV's pads in the DAW routed to the pedal: notes 36–51 on
+  channel 10 (its default program), velocity 0 or Note Off on release.
+- The MPK's pads take the APC mini mk2's color messages (Bitwig's MPK mk4
+  extension says they do): the colors (red, green, blue, white near the
+  rig's), channel 1 (10%) visible as unlit, channel 15's blink.
+- Whether the DAW passes the Device Inquiry to the MPK and its Identity
+  Reply back; if not, the 2 s refresh is what relights it.
+
 ## Loopy Pro
 
 Loopy Pro has no MPK device type. It colors a controller's pads itself for
