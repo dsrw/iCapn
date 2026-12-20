@@ -221,6 +221,7 @@ type BlobSink = object
   len: int
   crc: uint32
   fnv: uint32
+  stored: uint32                 ## the CRC the blob ends with (of all before it)
   to: proc (ctx: pointer, s: open_array[char]) {.nimcall.} ## or handed on as it's made
   ctx: pointer
   hold: bool                     ## kept, but not the advanced source's bytes...
@@ -281,6 +282,7 @@ proc write_blob(c: Config, o: var BlobSink) =
     when nimvm: o.record(REC_SOURCE, c.advanced_src)   # (a config made at compile time)
     else: o.record(REC_SOURCE, c.source_bytes)        # (from where it is, RAM or flash: no copy)
   let crc = crc32_finish(o.crc)
+  o.stored = crc
   var trail = ""
   for k in 0 .. 3: trail.add char((crc shr (8 * k)) and 0xFF'u32)
   o.emit(trail)
@@ -310,10 +312,12 @@ when not defined(js):
     (move o.data, (if o.held_at < 0: -1 else: o.held_at))
 
 proc blob_size_crc*(c: Config): tuple[len: int, crc: uint32] =
-  ## `config_blob(c)`'s length and CRC-32, without making it (INFO).
+  ## `config_blob(c)`'s length and the CRC-32 it ends with (of the blob before
+  ## it), without making it (INFO). (Not the CRC of the whole blob: over its own
+  ## CRC that's always CRC-32's residue, 0x2144DF1C.)
   var o = BlobSink.init(keep = false)
   write_blob(c, o)
-  (o.len, crc32_finish(o.crc))
+  (o.len, o.stored)
 
 proc blob_len_fnv*(c: Config): tuple[len: int, fnv: uint32] =
   ## `config_blob(c)`'s length and FNV-1a, without making it.

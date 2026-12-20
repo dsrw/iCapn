@@ -305,6 +305,8 @@ var
   g_pad: Table[string, int]       ## a pad's color as the computer last sent it (PADS.md: `PadColor`)
   g_pad_out: Table[string, int]   ## a pad the pedal plays: the light it last sent it, by "gear/pad" (`PadColor`)
   pad_down: seq[string]           ## pads pressed here (Play), "gear/pad"
+  pads_link = 0                   ## the pads' controller as the pedal says (its stream, PADS.md): 0 no pad
+                                  ## controls, 1 not answering (unknown), 2 answering
   sim_states: seq[tuple[id: string, names: seq[string]]]   ## the running program's memories, by number
   midi_log: seq[string]           ## newest last
   pedal: JsSim                    ## a real pedal, connected or coming back (nil: the simulator)
@@ -610,6 +612,8 @@ proc reset_state() =
   g_opt.clear
   g_knob.clear
   g_pad.clear
+  g_pad_out.clear
+  pads_link = 0
   starting_parts()
 
 type Live = ref object
@@ -686,6 +690,8 @@ proc pedal_event(kind: cstring, index, value: int) =
     page = ids[index]
   of "screen":                    # home, or not: the hold button's setup or back
     pedal_home = value == 0
+  of "pads":                      # the pads' controller answering the pedal's Device Inquiry, or not
+    pads_link = value
   of "midi":                      # heard by the pedal: a pad's color (PADS.md), on any channel
     if value < 0: return
     let (st, n, v) = (value shr 16, (value shr 8) and 127, value and 127)
@@ -1852,7 +1858,15 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
       let g = doc.gear(gid)
       if g.pads.len == 0: continue
       tdiv(class = "padrow"):
-        h6: text g.name_of(gid)
+        h6:
+          text g.name_of(gid)
+          if pads_link > 0 and doc.plays_pads(gid):
+            if pads_link == 2:
+              span(class = "padlink on", title = "The controller answers the pedal's Device Inquiry"): text "connected"
+            else:
+              span(class = "padlink", title = "Not known: the controller hasn't answered the pedal's Device Inquiry " &
+                   "lately. A host that passes no SysEx (Cubasis) never lets it, while the pads still work: the " &
+                   "pedal then sends their lights again every so often (the gear's Pads)."): text "?"
         tdiv(class = "padcells"):
           for p in g.pads: pad_cell(gid, p, rel)
 
@@ -5086,8 +5100,8 @@ proc gear_panel(id: string): VNode =
               upd_gear(id, proc (g: JsonNode) =
                 if v == PAD_REFRESH_DEFAULT: g.drop "refresh" else: g["refresh"] = %v), 0, MAX_PAD_REFRESH)
             text " s"
-          hint("Until the controller answers the pedal's Device Inquiry (a host that passes SysEx), the pedal " &
-               "sends its pads' lights again this often, in case it was plugged in after they went. " &
+          hint("While the controller isn't answering the pedal's Device Inquiry (a host that passes no SysEx, " &
+               "or it's gone), the pedal sends its pads' lights again this often, in case it came after they went. " &
                $PAD_REFRESH_DEFAULT & " s unless set; 0: never (only with the rig's state and when they change).")
         table(class = "t"):
           tr:

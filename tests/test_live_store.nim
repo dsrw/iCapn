@@ -593,29 +593,58 @@ suite "pads you play, on the pedal (PADS.md, FIRMWARE-CHANGES 80)":
     let n = never.heard_in(10)
     check n[1] == 0 and n[0] in 3 .. 4                        # (still asking)
 
-  test "an Akai reply: lights again when it's new, not while it keeps answering; anyone else's: nothing":
+  test "an Akai reply: lights again when it's new; answering, no refresh; stopped, the refresh again; anyone else's: nothing":
     var app = pads_booted()
     discard app.drained()
     discard app.pass(100)
     discard app.midi_of()
+    check app.pads_state == 1                                # (not answering: unknown)
     app.reply(0x41)                                          # Roland's: let be
     discard app.pass()
-    check UNLIT notin app.midi_of()
+    check UNLIT notin app.midi_of() and app.pads_state == 1
     app.reply(0x47)                                          # Akai's: newly there
     discard app.pass()
-    check app.midi_of().count(UNLIT) == 1
+    check app.midi_of().count(UNLIT) == 1 and app.pads_state == 2
     for k in 0 ..< 24:                                       # 6 s, answering each inquiry: nothing more
       discard app.pass(250)
       for m in app.midi_of():
         if m == INQUIRY: app.reply(0x47)
         check m != UNLIT
     discard app.pass()                                       # (the last reply)
-    check UNLIT notin app.midi_of()
-    discard app.pass(8000)                                   # gone a while (unplugged)...
-    discard app.midi_of()
+    check UNLIT notin app.midi_of() and app.pads_state == 2
+    var lights = 0                                           # it stops answering (gone, or the host stopped passing it)
+    for k in 0 ..< 48:                                       # 12 s: answered for 7 s more, then the refresh
+      discard app.pass(250)
+      lights += app.midi_of().count(UNLIT)
+      if k == 20: check app.pads_state == 2
+    check app.pads_state == 1 and lights in 2 .. 3
     app.reply(0x47)                                          # ...and back
     discard app.pass()
-    check app.midi_of().count(UNLIT) == 1
+    check app.midi_of().count(UNLIT) == 1 and app.pads_state == 2
+
+  test "the controller's state: on the pedal's screen (its header) and in the stream":
+    var app = pads_booted()
+    discard app.drained()
+    var ui = UiApp.init(STD10, app.engine.config)
+    for k in 0 ..< 3: app.both_cores(ui)
+    check ui.ui.pads == 1
+    var first = -1
+    for e in app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0])).events: (if e.kind == EV_PADS: first = e.value)
+    for k in 0 ..< 4:
+      for e in app.pass(): (if e.kind == EV_PADS: first = e.value)
+    check first == 1
+    app.reply(0x47)
+    var seen = -1
+    for k in 0 ..< 4:
+      for e in app.pass(): (if e.kind == EV_PADS: seen = e.value)
+    check seen == 2
+    for k in 0 ..< 3: app.both_cores(ui)
+    check ui.ui.pads == 2
+    live_reset()                                             # a rig without pad controls: no mark
+    flashed()
+    var plain = boot()
+    discard plain.drained()
+    check plain.pads_state == 0
 
   test "its own output heard back (a host routing it into the pedal): no presses, no runaway":
     var doc = sj(PADS_DOC)

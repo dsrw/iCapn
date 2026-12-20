@@ -117,6 +117,7 @@ type
     knob_hold_pct*: int8     ## ...how far, 0..100 over the ring's visible part
     knob_hold_look*: int32   ## ...its color lit (`pack_look`), -1: none
     usb_gear*: bool          ## USB is the host of a MIDI device (gear mode) since power-on
+    pads*: int8              ## the pads' controller (PADS.md): 0 no pad controls, 1 not answering, 2 answering
     gear_on*, gear_midi*: bool  ## ...a device is attached; it has MIDI
     gear_name*: array[GEAR_NAME_LEN, char] ## ...its name (NUL-padded; empty till read)
     keeps_rigs*: bool        ## the pedal keeps saved rigs (rig_store.nim; none on the ESP32-S3)

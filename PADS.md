@@ -125,24 +125,36 @@ plugged in after the pedal sent its lights). While the rig has pad controls:
 
 - every 3 s the pedal sends a Universal Device Inquiry
   (`F0 7E 7F 06 01 F7`) over USB;
-- an Identity Reply (`F0 7E <id> 06 02 <manufacturer> ...`) with Akai's
-  manufacturer ID (`47`) after none for 7 s (the controller newly there)
-  sends every pad control's light again. Replies from anything else are
-  ignored, and the pedal only reads them: it never answers as Akai;
+- the controller is **answering** while an Identity Reply
+  (`F0 7E <id> 06 02 <manufacturer> ...`) with Akai's manufacturer ID (`47`)
+  has come in the last 7 s. One after none for 7 s (the controller newly
+  there, or back) sends every pad control's light again. Replies from anything
+  else are ignored, and the pedal only reads them: it never answers as Akai;
 - **refresh**: the host may not pass SysEx between devices (Cubasis passes
   the pedal's notes to the MPK but no SysEx either way, as the owner found).
-  Until an Akai reply has come (since power-on), the pedal sends the lights
-  of each gear's pad controls again every so often: the gear's `refresh`, in
+  While the controller isn't answering, the pedal sends the lights of each
+  gear's pad controls again every so often: the gear's `refresh`, in
   whole seconds, 0 (never: the lights go only with the rig's state and when
   they change) to 31, 2 when it's left out (the editor: the gear's Pads, "Lights
   again every"). Each gear keeps its own interval, from the rig's state sent.
-  Once a reply has come, the refresh stops and the replies say when (a reply
-  after a gap, above).
+  While it answers, the refresh stops and the replies say when (a reply after
+  a gap, above); when they stop (the controller gone, or the host no longer
+  passing SysEx), the refresh resumes 7 s after the last.
+- **the indicator**: one state for the rig's pad controllers (a reply doesn't
+  say which gear sent it), shown only while the rig has pad controls: on the
+  pedal's title bar, left of the battery, `PAD` (answering) or a dim `PAD?`
+  (not answering); in the editor beside each controller's pads under the
+  pedal, "connected" or "?", from the pedal's stream (EVENT 14, `SYSEX.md`)
+  or the simulator's. "?" means not known, not unplugged: in Cubasis no SysEx
+  passes, so it shows "?" while the pads work (the refresh keeps their lights);
+  the simulator, with nothing to answer, shows "?" too.
 
 These resends aren't in the pedal's MIDI log or the editor's (only a light
 that changes is). Checked by `node sim/pad_controls_selftest.mjs` (both
-engines: an Akai reply late, a Roland one, and none; then its output looped
-back into it) and `test_live_store` (the timing, the loop).
+engines: an Akai reply late, a Roland one, and none; the replies stopping,
+the refresh again and the stream's "?"; then its output looped back into it),
+`node sim/editor_pads_selftest.mjs` (Chrome: the editor's pads, and its "?" and
+"connected") and `test_live_store` (the timing, the indicator, the loop).
 
 ### To check on the real MPK
 

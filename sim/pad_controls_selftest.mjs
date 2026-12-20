@@ -6,10 +6,12 @@
 // changing a pad's light, a pad held and double-tapped, and finding the
 // controller: a Device Inquiry every few seconds, the lights again every
 // couple of seconds while nothing Akai has answered, and once more when Akai's
-// Identity Reply comes late (then no more of the refresh). Then its output
+// Identity Reply comes late (then no more of the refresh, until it stops
+// answering: the refresh again, and the stream says "?"). Then its output
 // looped back into it, as a host can route it: no presses, no runaway.
 //   node sim/pad_controls_selftest.mjs                     (the emulator: needs build/rulesc, sim/icaptain-sim.uf2)
 //   ICAP_SIM_ENGINE=host node sim/pad_controls_selftest.mjs  (the host engine)
+//   PNG=/some/dir node sim/pad_controls_selftest.mjs       the title bar's PAD / PAD? as pictures too
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -48,9 +50,12 @@ writeFileSync(join(dir, 'mpk.json'), JSON.stringify({
 }));
 
 execFileSync(join(ROOT, 'build/rulesc'), ['upload', join(dir, 'mpk.json'), join(dir, 'out')]);
+const lcd = new ST7789(240, 240);
+const PNG = process.env.PNG;
+const snap = (name) => { if (PNG) writeFileSync(join(PNG, `pads-${name}.png`), lcd.toPNG()); };
 const core = newCore({
   uf2: readFileSync(join(HERE, 'icaptain-sim.uf2')),
-  lcd: new ST7789(240, 240),
+  lcd,
   store: { program: readFileSync(join(dir, 'out.rules')), config: readFileSync(join(dir, 'out.cfg')) },
 });
 rmSync(dir, { recursive: true, force: true });
@@ -165,6 +170,27 @@ for (let t = 0; t < 9000; t += 100) {
   }
 }
 check('...then, answering each inquiry, no more of the refresh', lights === 0 && asked >= 2, `${lights} lights, ${asked} inquiries`);
+
+// The controller's state in the pedal's stream (EVENT 14: the editor shows it):
+// answering, 2; it stops answering (gone, or the host stopped passing SysEx):
+// 7 s on, 1 ("?": not known), and the refresh again.
+const padsSaid = [];
+const sub = core.link.subscribe((e) => { if (e.type === 'pads') padsSaid.push(e.value); });
+for (let t = 0; t < 1000; t += 100) {
+  run(100);
+  for (const m of took()) if (m.join() === INQUIRY.join()) core.sendMidi(akaiReply);
+}
+await sub;
+snap('answering');
+check('the stream: the controller answering (2)', padsSaid.at(-1) === 2, JSON.stringify(padsSaid));
+let again = 0;
+for (let t = 0; t < 12000; t += 100) {
+  run(100);
+  for (const m of took()) if ((m[0] & 0xf0) === 0x90 && m[1] === 36) again++;
+}
+snap('not-answering');
+check('...it stops answering: "?" (1) in the stream', padsSaid.at(-1) === 1, JSON.stringify(padsSaid));
+check('...and the refresh again (every 2 s once 7 s from the last reply have gone: 2 to 5 times in 12 s)', again >= 2 && again <= 5, String(again));
 
 // The pedal's output routed straight back into it (as Cubasis can): its color
 // messages heard back aren't presses. The MPK on channel 7 (the channel a lit

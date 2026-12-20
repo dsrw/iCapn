@@ -229,13 +229,15 @@ type
     built: bool
     top, bot, title: Widget
     usb: Widget        ## USB host mode (USB-HOST.md): left of the battery
-    usb_room: bool     ## the title made narrower for it (set only on a change: it redraws)
+    pads: Widget       ## the pads' controller (PADS.md): "PAD" answering, "PAD?" not; left of those
+    room: int          ## the title's room (set only on a change: it redraws)
     bat: Battery
 
 const
   BAT_X = W - 34     ## battery meter position in the title bar
   BAT_Y = 7'i16
   USB_MARK_X = BAT_X - 22 ## the USB host mark, left of the battery
+  PADS_MARK_W = 34         ## the pads' mark, left of the USB mark's place
 
 var g_header: Header
 
@@ -288,18 +290,31 @@ proc build_header(h: var Header, root: Widget) =
   h.usb = mk_label(root)
   h.usb.symbol(3); h.usb.text_color(DIM_C); h.usb.pos(USB_MARK_X, 3)
   h.usb.hidden(true)
+  h.pads = mk_label(root)
+  h.pads.font(14); h.pads.pos(USB_MARK_X - PADS_MARK_W, 5)
+  h.pads.hidden(true)
+  h.room = -1
   h.built = true
 
 proc update_header(h: var Header, title: string, eng: Engine, bold = true, usb_host = false,
-                   gear_ready = false) =
+                   gear_ready = false, pads = 0) =
   ## `usb_host`: gear mode, the USB mark shown: dim until a MIDI device is
-  ## attached (`gear_ready`), then bright.
+  ## attached (`gear_ready`), then bright. `pads` (PADS.md): the rig's pads'
+  ## controller, 0 none (no mark), 1 not answering ("PAD?", dim: unknown, not
+  ## gone), 2 answering ("PAD").
   if not h.built: return
   h.title.font(14, bold = bold)
   h.title.text(title)
-  if h.usb_room != usb_host:
-    h.usb_room = usb_host
-    h.title.ellipsize(if usb_host: USB_MARK_X - 8 - 6 else: BAT_X - 8 - 6)
+  let room = if pads > 0: USB_MARK_X - PADS_MARK_W - 8 - 4
+             elif usb_host: USB_MARK_X - 8 - 6
+             else: BAT_X - 8 - 6
+  if h.room != room:
+    h.room = room
+    h.title.ellipsize(int16(room))
+  h.pads.hidden(pads == 0)
+  if pads > 0:
+    h.pads.text(if pads == 2: "PAD" else: "PAD?")
+    h.pads.text_color(if pads == 2: INK_C else: DIM_C)
   h.usb.hidden(not usb_host)
   h.usb.text_color(if gear_ready: INK_C else: DIM_C)
   let s = eng.config.system
@@ -1437,7 +1452,7 @@ proc draw*(ui: Ui, eng: Engine) =
 
   # The shared title bar (every retained screen that has one built it).
   update_header(g_header, header_title(ui, eng), eng, usb_host = ui.usb_gear,
-                gear_ready = ui.gear_on and ui.gear_midi)
+                gear_ready = ui.gear_on and ui.gear_midi, pads = ui.pads)
 
   when not (defined(pico) or defined(sim_host)):
     # Host/single-core flushes here; on pico core1's loop pumps lv_timer_handler.

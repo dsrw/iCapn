@@ -1288,16 +1288,28 @@ proc identity_reply(self: var IoApp, bytes: open_array[uint8], now: uint32): boo
     if back and self.rules_on and self.rules.has_pads: self.resend_pads()
   true
 
+proc pads_answered(self: IoApp, now: uint32): bool =
+  ## The pads' controller answered the Device Inquiry lately (an Akai Identity
+  ## Reply in the last PAD_GONE_MS).
+  self.akai_at != 0 and now - self.akai_at <= PAD_GONE_MS
+
+proc pads_state*(self: IoApp): int =
+  ## The pads' controller, as the screen and the stream show it: 0 no pad
+  ## controls, 1 not answering (unknown: a host may pass no SysEx), 2 answering.
+  if not (self.rules_on and self.rules.has_pads): 0
+  elif self.pads_answered(self.hal.ticks_ms): 2
+  else: 1
+
 proc pads_tick(self: var IoApp, now: uint32) =
   ## While the rig has pads: a Device Inquiry every PAD_PING_MS (over USB: the
   ## controller is plugged into the computer, or into the pedal in gear mode);
-  ## with no Akai reply since power-on (a host that passes no SysEx), their
-  ## lights again as each gear's `refresh` says, unlogged.
+  ## while no Akai reply has come lately (a host that passes no SysEx, or the
+  ## controller gone), their lights again as each gear's `refresh` says, unlogged.
   if not (self.rules_on and self.rules.has_pads): return
   if cast[int32](now - self.pad_ping_at) >= 0:
     self.hal.midi_send(@DEVICE_INQUIRY, PORT_USB)
     self.pad_ping_at = now + PAD_PING_MS
-  if self.akai_at == 0:                                # (once it's answered, the replies say when)
+  if not self.pads_answered(now):                      # (while it answers, the replies say when)
     for m in self.rules.pads_due(int64(now)):
       self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
 
@@ -1666,6 +1678,7 @@ proc publish_status(self: var IoApp): bool =
       s.knob_hold_pct = int8(clamp((held_for - HOLD_SHOW_DELAY) * 100 div span, 0, 100))
       s.knob_hold_look = int32(h.look)
   s.usb_gear = self.usb_gear
+  s.pads = int8(self.pads_state)
   s.gear_on = self.gear.attached
   s.gear_midi = self.gear.midi
   for k in 0 ..< min(self.gear.name.len, GEAR_NAME_LEN - 1): s.gear_name[k] = self.gear.name[k]
@@ -2021,6 +2034,7 @@ proc tick*(self: var IoApp): bool =
     self.stream.set_backlight(display_backlight(self.engine.brightness))
     # (Editing knobs, a hold backs out of that: the editor's button shows back.)
     self.stream.set_home(self.ui.screen == SC_MAIN and not (self.rules_on and self.rules.knob_editing))
+    self.stream.set_pads(self.pads_state)
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   if self.mirror_test.on: self.mirror_test.pump(self.hal, now)   # (last: only what fits)

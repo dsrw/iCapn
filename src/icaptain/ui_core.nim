@@ -106,6 +106,7 @@ proc apply_status(self: var UiApp, s: Status) =
   let gear_name = str_of(s.gear_name)
   let named = gear_name.len > 0 and gear_name != self.ui.gear_name
   self.ui.usb_gear = s.usb_gear
+  self.ui.pads = int(s.pads)
   self.ui.gear_on = s.gear_on
   self.ui.gear_midi = s.gear_midi
   if gear_name != self.ui.gear_name: self.ui.gear_name = gear_name
@@ -441,6 +442,7 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   mix(uint32(ord(eng.on_usb)))
   mix(uint32(s.brightness))
   mix(uint32(s.unlit_level))
+  mix(uint32(ui.pads) or (uint32(ord(ui.usb_gear)) shl 2) or (uint32(ord(ui.gear_on and ui.gear_midi)) shl 3))
   mix((uint32(ord(s.switches))) or (uint32(ord(s.show_battery)) shl 1) or
       (uint32(ord(s.log_midi)) shl 2) or (uint32(ord(s.battery_charging)) shl 4) or
       (uint32(ord(s.status)) shl 5) or (uint32(ord(ui.status_transient)) shl 7))

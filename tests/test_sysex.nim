@@ -74,6 +74,15 @@ suite "sysex codec":
     check got == @[msg]
 
 suite "sysex receiver":
+  test "INFO's config CRC: the one the blob ends with (protocol 16), not CRC-32's residue":
+    for c in [default_config(), factory_rig()]:
+      let blob = config_blob(c)
+      let (n, crc) = blob_size_crc(c)
+      var stored = 0'u32
+      for k in 0 .. 3: stored = stored or (uint32(ord(blob[blob.len - 4 + k])) shl (8 * k))
+      check n == blob.len and crc == stored and crc != 0x2144DF1C'u32
+      check crc == crc32(blob.to_bytes[0 ..< blob.len - 4])
+
   test "HELLO answers with INFO":
     var rx = rx_for_test()
     let o = rx.handle(encode(Frame(cmd: CMD_HELLO, seq: 9)), 0)
@@ -281,7 +290,7 @@ suite "sysex uploads on core0 (host HAL)":
     check app.read_all(TARGET_RULES) == prog
     let back = app.read_all(TARGET_CONFIG)     # the live config, as the pedal writes it
     check get_num(info.body, 17, 3) == uint32(back.len)
-    check get_num(info.body, 20, 5) == crc32(back)
+    check get_num(info.body, 20, 5) == crc32(back[0 ..< back.len - 4])   # (the CRC it ends with: protocol 16)
     var text = ""
     for b in back: text.add char(b)
     var again = default_config()

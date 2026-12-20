@@ -1523,12 +1523,22 @@ toe (11) and the boot message (31).
      control's kind. Always advanced (`split`). A pad with a control can't be
      pressed, read or given `do` (its color is the pedal's).
    - **Finding the controller**: while the rig has pad controls, a Device
-     Inquiry every 3 s over USB; an Akai Identity Reply (manufacturer `47`)
-     after none for 7 s sends the pads' lights again; until one has come, the
-     lights again as their gear's `refresh` says (whole seconds, 0 never to 31,
-     2 left out; `io_core.pads_tick`, `identity_reply`, `player.pads_due`). The
-     pedal only reads replies: it never answers as Akai. The refresh rides in the
-     pad control's index, above its channel and note (`program.pad_index`).
+     Inquiry every 3 s over USB; the controller answers while an Akai Identity
+     Reply (manufacturer `47`) has come in the last 7 s; one after none for 7 s
+     sends the pads' lights again; while it isn't answering, the lights again as
+     their gear's `refresh` says (whole seconds, 0 never to 31, 2 left out;
+     `io_core.pads_tick`, `identity_reply`, `player.pads_due`). The pedal only
+     reads replies: it never answers as Akai. The refresh rides in the pad
+     control's index, above its channel and note (`program.pad_index`).
+   - **The indicator** (only while the rig has pad controls): `PAD` on the
+     title bar left of the battery while the controller answers, a dim `PAD?`
+     while it doesn't (not known: Cubasis passes no SysEx, and the pads work);
+     the stream's EVENT 14 (protocol 16) says the same to an editor, which shows
+     "connected" or "?" by the controller's pads (`io_core.pads_state`,
+     `CoreStatus.pads`, `render.update_header`).
+   - **INFO's config CRC** (protocol 16): the CRC the config ends with (of the
+     blob before it), not the whole blob's (with its own CRC in: always CRC-32's
+     residue, 0x2144DF1C) (`config_io.blob_size_crc`).
    - **Its own color messages heard back** (a host routing the pedal's output
      into it, as Cubasis can): a Note On that is exactly a color message the
      pedal sent a pad in the last second (`player.PAD_ECHO_MS`) is ignored, so
@@ -1541,8 +1551,9 @@ toe (11) and the boot message (31).
      `usb_ready` (the pico's `usb_mounted`; the emulator: never, so none there;
      the host engine: always). On the pico this also covers a pedal powered by
      USB whose computer enumerates it after the power-on state went out.
-   - App: slot A 611,788 -> 617,908 bytes (94% of the 640 KB slot).
+   - App: slot A 611,788 -> 618,492 bytes (94% of the 640 KB slot).
    - Checked by `test_rules` ("pads you play", the echo), `test_all` (`test_live_store`:
-     USB coming up, the Device Inquiry, the refresh, the Akai reply, the output
-     looped back in),
-     `test_editor_model` and `node sim/pad_controls_selftest.mjs` (both engines).
+     USB coming up, the Device Inquiry, the refresh, the Akai reply and its
+     stopping, the indicator, the output looped back in; `test_sysex`: INFO's CRC),
+     `test_editor_model`, `node sim/pad_controls_selftest.mjs` (both engines) and
+     `node sim/editor_pads_selftest.mjs` (Chrome).

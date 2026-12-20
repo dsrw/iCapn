@@ -31,6 +31,7 @@ const
   EV_STATE* = 11'u8            ## one of the program's memories (gear on, an option, ...): its number (num2), value + STATE_BIAS (num3)
   EV_BACKLIGHT* = 12'u8        ## the screen's backlight, 0..100 % (0: dark)
   EV_SCREEN* = 13'u8           ## the screen: 0 home, 1 elsewhere or editing knobs (what a hold does: setup, or back)
+  EV_PADS* = 14'u8             ## the pads' controller (PADS.md): 0 no pad controls, 1 not answering (unknown), 2 answering
   STATE_BIAS* = 1 shl 20
 
   ROUTE_OUT* = 0x08'u8         ## EV_MIDI's route: set = sent, clear = heard;
@@ -43,7 +44,7 @@ proc event_len*(kind: uint8): int =
   ## An event's length in bytes, its type included (0: unknown).
   case kind
   of EV_SWITCH, EV_TURN, EV_JACK, EV_PAGE, EV_DROPPED, EV_KNOB_EDIT: 3
-  of EV_PUSH, EV_BACKLIGHT, EV_SCREEN: 2
+  of EV_PUSH, EV_BACKLIGHT, EV_SCREEN, EV_PADS: 2
   of EV_LED, EV_STATE: 6
   of EV_MIDI: 5
   of EV_CONFIG: 7
@@ -65,6 +66,7 @@ type
     edit_now, edit_sent: int   ## switch shl 8 or knob (-1: not editing)
     bl_now, bl_sent: int       ## the backlight (%; -1: not yet)
     home_now, home_sent: int   ## the screen: 1 home, 0 elsewhere (-1: not yet)
+    pads_now, pads_sent: int   ## the pads' controller (EV_PADS; -1: not yet)
     states_now, states_sent: seq[int32]
     states_unsent: seq[bool]
 
@@ -85,6 +87,8 @@ proc start*(s: var EventStream, leds, jacks: int) =
   s.bl_sent = -1
   s.home_now = -1
   s.home_sent = -1
+  s.pads_now = -1
+  s.pads_sent = -1
 
 proc stop*(s: var EventStream) =
   s = EventStream(seq_no: s.seq_no)
@@ -134,6 +138,10 @@ proc set_backlight*(s: var EventStream, pct: int) =
 proc set_home*(s: var EventStream, home: bool) =
   ## The pedal's screen is home, or not.
   if s.on: s.home_now = ord(home)
+
+proc set_pads*(s: var EventStream, state: int) =
+  ## The pads' controller: 0 no pad controls, 1 not answering, 2 answering.
+  if s.on: s.pads_now = state
 
 proc set_states*(s: var EventStream, values: open_array[int32]) =
   ## The program's memories as they are (a program with others: all news).
@@ -202,6 +210,9 @@ proc take*(s: var EventStream, now: uint32): seq[uint8] =
   if s.home_now != s.home_sent and s.home_now >= 0:
     s.buf.add [EV_SCREEN, uint8(1 - s.home_now)]
     s.home_sent = s.home_now
+  if s.pads_now != s.pads_sent and s.pads_now >= 0:
+    s.buf.add [EV_PADS, uint8(s.pads_now)]
+    s.pads_sent = s.pads_now
   if s.dropped > 0:
     s.buf.add EV_DROPPED
     s.buf.put_num(uint32(min(s.dropped, 0x3FFF)), 2)
@@ -224,7 +235,7 @@ type
                                ## EV_KNOB_EDIT: the selected knob (index: the switch, -1 none);
                                ## EV_STATE: the memory's value (index: its number);
                                ## EV_LED: 0xRRGGBB; EV_DROPPED: count; EV_CONFIG: fingerprint
-                               ## EV_BACKLIGHT: %; EV_SCREEN: 0 home, 1 elsewhere
+                               ## EV_BACKLIGHT: %; EV_SCREEN: 0 home, 1 elsewhere; EV_PADS: 0..2
     route*: uint8              ## EV_MIDI
     bytes*: seq[uint8]         ## EV_MIDI: the message
     rig*, settings*: bool      ## EV_CONFIG
@@ -266,7 +277,7 @@ proc decode_events*(body: open_array[uint8]): seq[StreamEvent] =
     of EV_STATE:
       e.index = int(get_num(body, i + 1, 2))
       e.value = int(get_num(body, i + 3, 3)) - STATE_BIAS
-    of EV_BACKLIGHT, EV_SCREEN:
+    of EV_BACKLIGHT, EV_SCREEN, EV_PADS:
       e.value = int(body[i + 1])
     else: discard
     result.add e

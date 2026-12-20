@@ -3,7 +3,8 @@
 // control. Its pads are cells under the pedal; the pedal's light for A1 reaches
 // its cell; a click in Play presses it (its Note On to the pedal, its steps run:
 // the light changes); a click in Select opens the pad's panel; one without a
-// control is dashed, and its first edit makes it one.
+// control is dashed, and its first edit makes it one. The controller's state
+// beside the pads ("?", "connected"), as the pedal's stream says it.
 //   node sim/editor_pads_selftest.mjs                  both engines
 //   ICAP_SIM_ENGINE=host node sim/editor_pads_selftest.mjs   one
 // Needs Google Chrome (CHROME=path to override) and the built editor and
@@ -130,6 +131,13 @@ async function scenario(engine, base) {
     await ev(`(() => { const i = [...document.querySelectorAll('.form label.field input')][0];
       i.value = 'loop'; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
     check('its first edit makes it a control', await until(`(__t.doc().controls || []).some((c) => c.kind === 'pad' && c.part === 'a3' && c.label === 'loop')`, 3000));
+    // The controller's state, from the pedal's stream: nothing answers the simulator's
+    // Device Inquiry, so "?"; an Akai Identity Reply, "connected"; none for 7 s, "?" again.
+    const badge = `document.querySelector('#left .padrow .padlink')?.textContent ?? ''`;
+    check('the pads\' controller: "?" (nothing answers the simulator)', await until(`${badge} === '?'`, 5000), await ev(badge));
+    await ev(`__esim.sendMidi([0xf0, 0x7e, 0x00, 0x06, 0x02, 0x47, 0x55, 0x00, 0x19, 0x00, 1, 0, 0, 0, 0xf7]); 1`);
+    check('...an Akai Identity Reply: "connected"', await until(`${badge} === 'connected'`, 5000), await ev(badge));
+    check('...none for 7 s: "?" again', await until(`${badge} === '?'`, 25000), await ev(badge));
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
   } finally { b.close(); }
 }
