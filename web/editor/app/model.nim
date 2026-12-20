@@ -64,9 +64,12 @@ type
 
   Slot* = object
     ## A control's place on the pedal: kind "switch" (index 1..10),
-    ## "expression" (1..2) or "encoder" (index 0).
+    ## "expression" (1..2) or "encoder" (index 0); or a controller's pad the
+    ## pedal plays (kind "pad", PADS.md, "Pads you play"): `pad` its gear and
+    ## pad, "gear/pad".
     kind*: string
     index*: int
+    pad*: string
 
   Problem* = object
     what*: string      ## "switch 3", "exp 1@fx", "page fx", "group verse", "gear thu", "rig" …
@@ -721,7 +724,13 @@ proc page_index*(d: JsonNode, id: string): int = d.page_ids.find(id)
 
 proc slot_of*(c: JsonNode): Slot =
   let k = c{"kind"}.get_str
+  if k == "pad": return Slot(kind: k, pad: c{"gear"}.get_str & "/" & c{"part"}.get_str)
   Slot(kind: k, index: (if k == "encoder": 0 else: c{"index"}.get_int(0)))
+
+proc pad_slot*(gid, pid: string): Slot = Slot(kind: "pad", pad: gid & "/" & pid)
+
+proc switch_like*(c: JsonNode): bool = c{"kind"}.get_str in ["switch", "pad"]
+  ## A footswitch, or a pad the pedal plays: pressed, let go, held, lit.
 
 proc control*(d: JsonNode, s: Slot, page = ""): JsonNode =
   ## The control in a slot as it is on `page` (with one page: the only one).
@@ -741,7 +750,11 @@ proc ensure_control*(d: JsonNode, s: Slot, page = ""): JsonNode =
   result = d.control(s, page)
   if result != nil: return
   result = %*{"kind": s.kind}
-  if s.kind != "encoder": result["index"] = %s.index
+  if s.kind == "pad":
+    let k = s.pad.find('/')
+    result["gear"] = %s.pad[0 ..< k]
+    result["part"] = %s.pad[k + 1 .. ^1]
+  elif s.kind != "encoder": result["index"] = %s.index
   if d.paged and s.kind == "switch": result["page"] = %page
   d.arr("controls").add result
 
@@ -1833,7 +1846,7 @@ proc auto_light*(d: JsonNode, c: JsonNode) =
   ## The switch's light follows its first step from now on, in its colors.
   ## For an edit to its steps: a light of its own (`by` an option, a
   ## condition from a file) gives way.
-  if c == nil or c{"kind"}.get_str != "switch": return
+  if c == nil or not c.switch_like: return
   if c.has_states:                         # its states' colors are its light
     c.drop "light"
     return
@@ -2135,7 +2148,7 @@ proc to_states*(d: JsonNode, c: JsonNode, momentary: bool) =
     let lit = c{"light"} != nil
     var off = %*{"id": "off", "name": "Off"}
     var on = %*{"id": "on", "name": "On"}
-    if lit or c{"kind"}.get_str == "switch":
+    if lit or c.switch_like:
       on.set_state_look(k.color, k.level, false)
       let (uc, ul) = d.unlit_shade(k)
       if ul > 0: off.set_state_look(uc, ul, k.unlit == UL_RIG or (k.unlit == UL_OTHER and k.unlit_level < 0))
@@ -2181,7 +2194,7 @@ proc from_states*(d: JsonNode, c: JsonNode) =
   let o = c.obj("on")
   o["press"] = steps
   if momentary: o.drop "release"
-  if c{"kind"}.get_str == "switch" and on_look{"color"}.get_int(0) > 0:
+  if c.switch_like and on_look{"color"}.get_int(0) > 0:
     var k = look_of(nil)
     k.color = on_look["color"].get_int
     k.level = on_look{"level"}.get_int(FULL_LEVEL)
@@ -2622,6 +2635,11 @@ proc prune*(d: JsonNode) =
   ## A light following its switch's first step keeps following. The pages'
   ## own switches kept under a shared one are left as they are (their states
   ## aren't the Pedal's lists till they're back: `set_shared` prunes then).
+  if d{"controls"} != nil:                       # a pad played that's gone: its control too
+    var keep = new_j_array()
+    for c in d["controls"]:
+      if c{"kind"}.get_str != "pad" or d.gear(c{"gear"}.get_str).part_kind(c{"part"}.get_str) == PADS: keep.add c
+    d["controls"] = keep
   var was: seq[bool]
   let ctls = d{"controls"}.get_elems
   for c in ctls:                                # (what it follows may have just gone; no light stays none)
@@ -3033,12 +3051,13 @@ proc playable*(doc: JsonNode): JsonNode =
     if c{"kind"}.get_str == "encoder" and c{"turn"}.get_str == "midi" and
        (c{"knob"} == nil or d.gear(c["knob"]{"gear"}.get_str).knob(c["knob"]{"part"}.get_str) == nil or
         is_builtin_part(c["knob"]{"gear"}.get_str, c["knob"]{"part"}.get_str)): c.drop "turn"
-    if c{"kind"}.get_str == "switch":
-      let ek = if c.hold_used != "": new_j_array() else: doc.edit_knobs(c)
-      if ek.len > 0:
-        c["edit_knobs"] = ek
-        hold = true
-      else: c.drop "edit_knobs"
+    if c.switch_like:
+      if c{"kind"}.get_str == "switch":
+        let ek = if c.hold_used != "": new_j_array() else: doc.edit_knobs(c)
+        if ek.len > 0:
+          c["edit_knobs"] = ek
+          hold = true
+        else: c.drop "edit_knobs"
       if following: d.auto_light(c)   # a light following a step left out: lit while pressed
       elif c{"light"} != nil and not d.light_sound(c["light"]):  # one reading what isn't there yet
         c["light"] = lit_while(%"down", light_colors(c))
@@ -3069,6 +3088,7 @@ proc describe*(d: JsonNode, c: JsonNode): string =
   result = case s.kind
     of "switch": "switch " & $s.index
     of "expression": "exp " & $s.index
+    of "pad": "pad " & s.pad
     else: "encoder"
   if d.paged and c{"page"} != nil: result &= "@" & c["page"].get_str
 
@@ -3200,7 +3220,7 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
     d.step_problems(h{"cases"}{0}{"do"}, "hears", hears_text(h) & ",", result)
   for c in d{"controls"}.get_elems:
     let what = d.describe(c)
-    if label_chars > 0 and c{"label"}.get_str.len > label_chars:
+    if label_chars > 0 and c{"kind"}.get_str != "pad" and c{"label"}.get_str.len > label_chars:
       result.add Problem(what: what, text: "Its label is longer than the pedal shows (" & $label_chars & " characters).")
     if label_chars > 0 and c{"kind"}.get_str == "switch":
       let names = d.edit_knob_names(c)
