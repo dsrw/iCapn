@@ -2203,7 +2203,7 @@ suite "pads (PADS.md)":
     d.tidy_part_steps(root)
     check d.gear(id).pad_part("a1"){"do"} == nil
 
-suite "pads you play (PADS.md, \"Pads you play\")":
+suite "pads you play (CONTROLLERS.md, \"Pads you play\")":
   proc mpk_doc(): (JsonNode, string) =
     let d = new_doc()
     let id = d.add_gear()

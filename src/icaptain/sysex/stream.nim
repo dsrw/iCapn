@@ -31,7 +31,7 @@ const
   EV_STATE* = 11'u8            ## one of the program's memories (gear on, an option, ...): its number (num2), value + STATE_BIAS (num3)
   EV_BACKLIGHT* = 12'u8        ## the screen's backlight, 0..100 % (0: dark)
   EV_SCREEN* = 13'u8           ## the screen: 0 home, 1 elsewhere or editing knobs (what a hold does: setup, or back)
-  EV_PADS* = 14'u8             ## the pads' controller (PADS.md): 0 no pad controls, 1 not answering (unknown), 2 answering
+  EV_PADS* = 14'u8             ## the rig's controllers (CONTROLLERS.md): 0 none played; else 1, plus 1 while Akai's answer, plus 2 while Arturia's
   STATE_BIAS* = 1 shl 20
 
   ROUTE_OUT* = 0x08'u8         ## EV_MIDI's route: set = sent, clear = heard;

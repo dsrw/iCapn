@@ -229,7 +229,7 @@ type
     built: bool
     top, bot, title: Widget
     usb: Widget        ## USB host mode (USB-HOST.md): left of the battery
-    pads: Widget       ## the pads' controller (PADS.md): "PAD" answering, "PAD?" not; left of those
+    pads: Widget       ## the rig's controllers (CONTROLLERS.md): "PAD" answering, "PAD?" not; left of those
     room: int          ## the title's room (set only on a change: it redraws)
     bat: Battery
 

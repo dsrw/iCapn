@@ -537,7 +537,7 @@ const PADS_DOC = """{"icapn": 1, "name": "Pads",
                 "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
                 "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}}]}"""
 
-suite "pads you play, on the pedal (PADS.md, FIRMWARE-CHANGES 80)":
+suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
   proc pads_booted(): IoApp =
     live_reset()
     let up = default_upload(sj(PADS_DOC))

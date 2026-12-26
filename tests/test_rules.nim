@@ -2966,7 +2966,7 @@ suite "pads (PADS.md)":
     doc["gear"]["pads"]["pads"][0]["color"] = %3
     check "gear.pads.pads[0]: no key `color` in pad" in refusal(doc)
 
-suite "pads you play: a controller's pad as a control (PADS.md)":
+suite "pads you play: a controller's pad as a control (CONTROLLERS.md)":
   proc mpk_doc(): JsonNode =
     %*{"icapn": 1, "name": "MPK",
        "gear": {"mpk": {"name": "MPK pads", "channel": 10, "pads": [
@@ -3234,8 +3234,12 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     pl.resync()
     discard pl.took
     let init = pl.take_sysex()
-    check init.len == 2 and init[0] == minilab_init()                  # the init, then Pad 2's color
+    check init.len == 3 and init[0] == minilab_init()                  # the init, Pad 2's color, a popup
     check init[1] == minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 10)))
+    check init[2] == minilab_popup(PK_KNOB, 64, "Muff Level", "64")     # (the knobs, never shown: the first)
+    pl.resync()                                                         # again (a rig loaded): nothing's changed
+    discard pl.took
+    check pl.take_sysex().len == 2
     pl.midi_in(cc(1, 74, 65), 1000)                                     # +1: from the start (64)
     check pl.took == @["MIDI_CC ch2 20 65"]
     check pl.level == 65

@@ -74,7 +74,7 @@ const
                                 ## moving gear knobs, CONTROLLERS.md), a pad's controller, a
                                 ## param's knob memory (one value: editing it, a dial, a step)
                                 ## 17: a pad control (`CK_PAD`: a pad on a controller the pedal plays,
-                                ## its index the pad's channel and note, PADS.md)
+                                ## its index the pad's channel and note, CONTROLLERS.md)
                                 ## 16: no snapshots (their table, OP_STORE / OP_RECALL, their header
                                 ## slots: a v1 group's `store` is ordinary memories)
                                 ## 15: no `persist` bits (the pedal keeps every state: `live_store`),
@@ -153,7 +153,7 @@ type
   MsgKind* = enum MK_NONE, MK_CC, MK_PC, MK_NOTE
   ControlKind* = enum
     CK_SWITCH, CK_ENCODER, CK_EXPRESSION
-    CK_PAD           ## a pad on a controller beside the pedal (PADS.md): pressed by a Note On
+    CK_PAD           ## a pad on a controller beside the pedal (CONTROLLERS.md): pressed by a Note On
                      ## on its note and channel, lit by the color the pedal sends it; its
                      ## index is `pad_index` (the channel, 1..16, the note, its light's
                      ## refresh in seconds); handlers as a switch's

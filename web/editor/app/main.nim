@@ -1906,7 +1906,7 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
   discard result[0].styled(led_glow(color))
 
 proc pad_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
-  ## One of a controller's pads under the pedal (PADS.md, "Pads you play"):
+  ## One of a controller's pads under the pedal (CONTROLLERS.md, "Pads you play"):
   ## lit as the pedal lights it, its label; one without a control, dashed.
   let key = gid & "/" & p.part_id
   let c = doc.control(pad_slot(gid, p.part_id))
@@ -2264,6 +2264,7 @@ proc problem_sel(p: Problem): (Sel, string) =
   of "exp": (Sel(t: "exp", id: parts[1]), pg)
   of "encoder": (Sel(t: "enc", id: "0"), pg)
   of "pad": (Sel(t: "pad", id: parts[1]), pg)
+  of "dial": (Sel(t: "dial", id: parts[1]), pg)
   of "page": (Sel(t: "page", id: parts[1]), parts[1])
   of "gear": (Sel(t: "gear", id: parts[1]), pg)
   of "group": (Sel(t: "group", id: parts[1]), pg)
@@ -4434,7 +4435,7 @@ proc switch_panel(i: int): VNode =
                   proc (d: JsonNode) = d.clear_control(d.control(s, pg))), "btn danger")
 
 proc pad_panel(key: string): VNode =
-  ## A controller's pad the pedal plays (PADS.md, "Pads you play"): what a
+  ## A controller's pad the pedal plays (CONTROLLERS.md, "Pads you play"): what a
   ## footswitch has, but no screen, pages or knobs to edit. Always the
   ## program's (an advanced control).
   let s = Slot(kind: "pad", pad: key)

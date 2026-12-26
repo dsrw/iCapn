@@ -67,7 +67,7 @@ type
   Slot* = object
     ## A control's place on the pedal: kind "switch" (index 1..10),
     ## "expression" (1..2) or "encoder" (index 0); or a controller's pad the
-    ## pedal plays (kind "pad", PADS.md, "Pads you play"), knob ("dial") or
+    ## pedal plays (kind "pad", CONTROLLERS.md, "Pads you play"), knob ("dial") or
     ## fader ("fader", CONTROLLERS.md): `pad` its gear and part, "gear/part".
     kind*: string
     index*: int
@@ -3160,6 +3160,7 @@ proc describe*(d: JsonNode, c: JsonNode): string =
     of "switch": "switch " & $s.index
     of "expression": "exp " & $s.index
     of "pad": "pad " & s.pad
+    of "dial", "fader": "dial " & s.pad
     else: "encoder"
   if d.paged and c{"page"} != nil: result &= "@" & c["page"].get_str
 

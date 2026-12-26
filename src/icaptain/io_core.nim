@@ -85,7 +85,7 @@ const
     ## An editor's upload: its state's sent this long after its last half came.
 
 const
-  # Pads the pedal plays (a controller's, PADS.md "Pads you play"): finding out
+  # Pads the pedal plays (a controller's, CONTROLLERS.md "Pads you play"): finding out
   # when the controller comes, so its lights go to it again.
   PAD_PING_MS = 3000'u32
     ## While the rig has pads, a Device Inquiry goes out over USB this often...

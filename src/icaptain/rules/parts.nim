@@ -97,7 +97,7 @@ proc page_options*(doc: JsonNode): JsonNode =
       result.add o
 
 proc pad_control_id*(c: JsonNode): string =
-  ## A pad control's id (PADS.md, "Pads you play"): `pad_<gear>_<pad>`.
+  ## A pad control's id (CONTROLLERS.md, "Pads you play"): `pad_<gear>_<pad>`.
   "pad_" & c{"gear"}.get_str & "_" & c{"part"}.get_str
 
 proc dial_control_id*(c: JsonNode): string =

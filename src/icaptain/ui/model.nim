@@ -173,7 +173,7 @@ type
     # transient "Brightness: N%" overlay: shown on the main screen until this ms
     brightness_popup_until*: uint32
     usb_gear*: bool            ## USB is the host of a MIDI device (gear mode) since power-on
-    pads*: int                 ## the pads' controller (PADS.md): 0 no pad controls, 1 not answering, 2 answering
+    pads*: int                 ## the rig's controllers (CONTROLLERS.md): 0 none played, 1 not all answering, 2 all answering
     gear_on*, gear_midi*: bool ## ...a device is attached; it has MIDI
     gear_name*: string         ## ...its name ("" till read)
     notice*: string            ## a message over the home screen (gear mode at power-on,

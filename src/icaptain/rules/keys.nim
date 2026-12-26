@@ -42,7 +42,7 @@ const
     # gear (§2) and the Pedal (§4)
     ("gear", @[k"name", k"channel", k"follows", k("toggles", SH_LIST, "toggle"), k("lists", SH_LIST, "list"),
                k("knobs", SH_LIST, "knob"), k("actions", SH_LIST, "action"), k("pads", SH_LIST, "pad"),
-               k"refresh",       # (its pads' lights sent again every so many seconds: PADS.md)
+               k"refresh",       # (its pads' lights sent again every so many seconds: CONTROLLERS.md)
                k"controller", k"encoding", k("dials", SH_LIST, "dial"), k("faders", SH_LIST, "fader")]),
                                  # (a controller beside the pedal, CONTROLLERS.md: what it speaks, its knobs)
     ("toggle", @[k"id", k"name", k"cc", k"on", k"off", k"start", k("do_on", SH_STEPS), k("do_off", SH_STEPS)]),
@@ -71,7 +71,7 @@ const
                      k("states", SH_LIST, "state"), k"start", k"pedal"]),
     ("pad control", @[k"kind", k"gear", k"part", k("label", SH_EXPR), k("on", SH_OBJ, "pad control on"),
               k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k("blink", SH_EXPR)]),
-      # (a pad on a controller the pedal plays, PADS.md: its gear's pad, a switch's steps and light)
+      # (a pad on a controller the pedal plays, CONTROLLERS.md: its gear's pad, a switch's steps and light)
     ("dial control", @[k"kind", k"gear", k"part", k("knob", SH_OBJ, "knob ref")]),
       # (a controller's dial or fader moving a gear knob, CONTROLLERS.md)
     ("switch on", @[k("press", SH_STEPS), k("release", SH_STEPS), k("hold", SH_STEPS), k("doubletap", SH_STEPS),

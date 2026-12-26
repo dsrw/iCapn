@@ -690,7 +690,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   var on = new_jobject()
   let kind = c["kind"].get_str
   if kind == "pad":
-    # a pad on a controller (PADS.md, "Pads you play"): its gear's channel and its note
+    # a pad on a controller (CONTROLLERS.md, "Pads you play"): its gear's channel and its note
     let (gid, g, p) = l.part_of(c, "gear", PADS, id)
     if gid == PEDAL_ID: fail(id & ": the Pedal has no pads")
     result["channel"] = %g["channel"].get_int

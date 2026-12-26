@@ -1,4 +1,4 @@
-// Pads you play (PADS.md, "Pads you play") on the simulated pedal: a rig whose
+// Pads you play (CONTROLLERS.md, "Pads you play") on the simulated pedal: a rig whose
 // `pad` controls are an MPK's pads (channel 10, notes 36..38). Sends the pads'
 // notes in (core.sendMidi) as Cubasis would route them, and checks the steps
 // ran, the color messages the pedal sends each pad (Akai's: Note On on the

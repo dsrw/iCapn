@@ -126,7 +126,7 @@ function differs(lcd, before) {
         JSON.stringify(out.filter(isMiniLab)));
   check('...only the pad with a control', !out.some((m) => isMiniLab(m) && m[6] === 0x02 && m[9] === 0x34));
   check('...and a Device Inquiry', has(out, INQUIRY));
-  check('...no popups at boot', popups(out).length === 0, JSON.stringify(popups(out)));
+  check('...and a popup, the first knob as it is (never shown)', popups(out).join() === '3 64 Muff Level|64', JSON.stringify(popups(out)));
   run(500); took();
   const rest = shot(lcd);
   if (PNG) writeFileSync(join(PNG, 'minilab-rest.png'), lcd.toPNG());
