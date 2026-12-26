@@ -203,12 +203,20 @@ Two layers (see memory `icaptain-binding-layers`):
 - **Known gaps / TODOs:**
   - Pads (`PADS.md`, `pad.nim`): the color messages follow Akai's published
     APC mini mk2 protocol; how Loopy Pro and an MPK behave with the pedal is
-    still to check on real ones (PADS.md, "To check"). A controller's pads played as controls
-    ("Pads you play": the pedal colors them, pings the controller, refreshes the lights):
-    `node sim/pad_controls_selftest.mjs` (both engines: presses, hold, double-tap, the Device
-    Inquiry, the refresh, the controller answering and not, the output looped back) and
-    `node sim/editor_pads_selftest.mjs` (Chrome: the pads under the pedal, Play's presses, "?" /
-    "connected").
+    still to check on real ones (PADS.md and CONTROLLERS.md, "To check"). A controller's pads
+    played as controls (`CONTROLLERS.md`, "Pads you play": the pedal colors them, pings the
+    controller, refreshes the lights): `node sim/pad_controls_selftest.mjs` (both engines:
+    presses, hold, double-tap, the Device Inquiry, the refresh, the controller answering and
+    not, the output looped back) and `node sim/editor_pads_selftest.mjs` (Chrome: the pads under
+    the pedal, Play's presses, "?" / "connected").
+  - An Arturia MiniLab 3 beside the pedal (`CONTROLLERS.md`, `controllers.nim`: every byte of
+    it in one table, from community reverse engineering, all unverified): its knobs and faders
+    move gear knobs (`dial` / `fader` controls), the pedal pops the knob up on its screen and
+    colors its pads in RGB over SysEx (which Cubasis may not pass). `node sim/minilab_selftest.mjs`
+    (a fake MiniLab, both engines: turns, both encodings, the fader's pickup, popups, the pedal's
+    2 s view per Status, colors, Arturia's reply, the output looped back) and
+    `node sim/editor_minilab_selftest.mjs` (Chrome: its cells under the pedal, Play's turns, the
+    knob picker, the gear's settings, "?" / "connected").
   - `hal/pico/radio.nim`: the LC12S config-frame write is a stub (the stock
     module setup works without it).
   - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never

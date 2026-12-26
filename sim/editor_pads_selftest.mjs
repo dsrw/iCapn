@@ -1,4 +1,4 @@
-// Pads you play in the editor (PADS.md, "Pads you play"; ADVANCED-EDITOR.md, "The
+// Pads you play in the editor (CONTROLLERS.md, "Pads you play"; ADVANCED-EDITOR.md, "The
 // pedal"), in a real browser on its own simulator: a rig with an MPK's pads, A1 a
 // control. Its pads are cells under the pedal; the pedal's light for A1 reaches
 // its cell; a click in Play presses it (its Note On to the pedal, its steps run:

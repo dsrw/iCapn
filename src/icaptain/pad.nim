@@ -202,7 +202,7 @@ proc look_now*(v: int, b: PadBeat, now: uint32): int =
 # --- a pad the pedal plays: its light as Akai's color message ------------------
 # A pad on a controller beside the pedal (an MPK's) that a rig's `pad` control
 # runs: its presses come in as notes, and the pedal sends it its light
-# (PADS.md, "Pads you play").
+# (CONTROLLERS.md, "Pads you play").
 
 const
   PAD_BLINK* = BLINK_FIRST + 3

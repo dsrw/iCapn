@@ -138,6 +138,8 @@ type
   KnobEditView* = object
     ## Core0's knob editing (FIRMWARE-CHANGES 32), as the home screen shows it.
     on*: bool
+    view*: bool          ## ...only shown: a controller turned a knob (CONTROLLERS.md); no roles,
+                         ## and nothing on the pedal changes mode
     roles*: seq[int]     ## per switch: 0 nothing, 1 the held switch, 2 down, 3 up, 4 + k knob k
     sel*: int            ## the selected knob
     value*, lo*, hi*: int
@@ -171,7 +173,7 @@ type
     # transient "Brightness: N%" overlay: shown on the main screen until this ms
     brightness_popup_until*: uint32
     usb_gear*: bool            ## USB is the host of a MIDI device (gear mode) since power-on
-    pads*: int                 ## the pads' controller (PADS.md): 0 no pad controls, 1 not answering, 2 answering
+    pads*: int                 ## the rig's controllers (CONTROLLERS.md): 0 none played, 1 not all answering, 2 all answering
     gear_on*, gear_midi*: bool ## ...a device is attached; it has MIDI
     gear_name*: string         ## ...its name ("" till read)
     notice*: string            ## a message over the home screen (gear mode at power-on,
@@ -218,6 +220,10 @@ type
                                ## with core0's status, as from a switch
     strobe*: int               ## the tuner's strobe: where its pattern is (thousandths of a pixel),
                                ## moved each pass by how far off the note is (`ui_core`)
+
+
+proc edits*(k: KnobEditView): bool = k.on and not k.view
+  ## A switch's knobs are being edited (not a controller's turn only shown).
 
 proc init*(_: typedesc[Ui], label_chars = 4): Ui =
   ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).

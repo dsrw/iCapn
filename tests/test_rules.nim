@@ -2966,7 +2966,7 @@ suite "pads (PADS.md)":
     doc["gear"]["pads"]["pads"][0]["color"] = %3
     check "gear.pads.pads[0]: no key `color` in pad" in refusal(doc)
 
-suite "pads you play: a controller's pad as a control (PADS.md)":
+suite "pads you play: a controller's pad as a control (CONTROLLERS.md)":
   proc mpk_doc(): JsonNode =
     %*{"icapn": 1, "name": "MPK",
        "gear": {"mpk": {"name": "MPK pads", "channel": 10, "pads": [
@@ -3156,3 +3156,234 @@ suite "pads you play: a controller's pad as a control (PADS.md)":
     sent.set_len(0)
     pl.loop(t)
     check sent == @["MIDI_CC ch1 20 0", "MIDI_CC ch2 7 0", "MIDI_NOTE_ON ch1 4 4"]
+
+suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
+  proc lab_doc(encoding = "relative"): JsonNode =
+    %*{"icapn": 1, "name": "Lab",
+       "gear": {
+         "muff": {"name": "Muff", "channel": 2, "knobs": [
+                    {"id": "level", "name": "Level", "cc": 20},
+                    {"id": "tone", "name": "Tone", "cc": 21, "min": 0, "max": 10}]},
+         "lab": {"name": "MiniLab 3", "channel": 1, "controller": "minilab3", "encoding": encoding,
+                 "dials": [{"id": "k1", "name": "Knob 1", "cc": 74}, {"id": "k2", "name": "Knob 2", "cc": 71}],
+                 "faders": [{"id": "f1", "name": "Fader 1", "cc": 82}],
+                 "pads": [{"id": "p1", "name": "Pad 1", "note": 36}, {"id": "p2", "name": "Pad 2", "note": 37}]},
+         "daw": {"name": "DAW", "channel": 3, "toggles": [{"id": "rec", "cc": 30}]}},
+       "controls": [
+         {"kind": "dial", "gear": "lab", "part": "k1", "knob": {"gear": "muff", "part": "level"}},
+         {"kind": "dial", "gear": "lab", "part": "k2", "knob": {"gear": "muff", "part": "tone"}},
+         {"kind": "fader", "gear": "lab", "part": "f1", "knob": {"gear": "muff", "part": "level"}},
+         {"kind": "pad", "gear": "lab", "part": "p2", "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
+          "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
+         {"kind": "switch", "index": 1, "edit_knobs": [{"gear": "muff", "part": "level"}, {"gear": "muff", "part": "tone"}]},
+         {"kind": "switch", "index": 2, "on": {"press": [{"op": "knob", "gear": "muff", "part": "level", "value": 100}]}}]}
+
+  proc player_of(doc: JsonNode): Player =
+    let sp = split(doc, nil)
+    check sp.program.len > 0
+    check "dial lab/k1" in sp.advanced and "fader lab/f1" in sp.advanced and "pad lab/p2" in sp.advanced
+    var prog = load(sp.program)
+    check prog.verify == ""
+    result = Player.init(prog, switches = 10, pedals = 2)
+
+  proc took(pl: var Player): seq[string] =
+    for m in pl.take_midi(): result.add &"{m.kind} ch{m.channel} {m.data1} {m.data2}"
+
+  proc hex(b: seq[uint8]): string =
+    for x in b: result.add to_hex(int(x), 2) & " "
+    result.strip
+
+  proc popups(pl: var Player): seq[string] =
+    ## The popups sent: "<type> <bar> <line 1>|<line 2>".
+    for m in pl.take_sysex():
+      if m.len > 16 and m[6] == 0x04 and m[9] == 0x1F:
+        var k = 16
+        var l1, l2: string
+        while m[k] != 0: (l1.add char(m[k]); inc k)
+        k += 2
+        while m[k] != 0: (l2.add char(m[k]); inc k)
+        result.add &"{m[10]} {m[12]} {l1}|{l2}"
+
+  proc level(pl: Player): int =
+    let p = pl.rt.prog
+    for s in 0 ..< p.count(H_STATES):
+      if p.str(p.state_id(s)) == "muff.level": return pl.rt.value(s)
+    -100
+
+  test "the messages, from the one table (controllers.nim)":
+    check minilab_init().hex == "F0 00 20 6B 7F 42 02 02 40 6A 21 F7"
+    check minilab_color(0, 0x7F0000).hex == "F0 00 20 6B 7F 42 02 02 16 34 7F 00 00 F7"
+    check minilab_color(8, 0x00007F).hex == "F0 00 20 6B 7F 42 02 02 16 44 00 00 7F F7"
+    check minilab_popup(PK_KNOB, 64, "Muff Level", "64").hex ==
+      "F0 00 20 6B 7F 42 04 02 60 1F 03 02 40 00 00 01 4D 75 66 66 20 4C 65 76 65 6C 00 02 36 34 00 F7"
+    check minilab_popup(PK_FADER, 0, "x".repeat(40), "é").len == 9 + 6 + 1 + 31 + 2 + 2 + 1 + 1   # (é: 2 bytes, each '?')
+    # the palette color as 7-bit RGB, at its brightness, floored as the LEDs are
+    check minilab_rgb(pack_look(0xFF0000, 100)) == 0x7F0000
+    check minilab_rgb(pack_look(0xFF8000, 10)) == 0x0D0600
+    check minilab_rgb(pack_look(0x0000FF, 1)) == 0x000001         # (faint, still colored)
+    check minilab_rgb(pack_look(0xFF0000, 0)) == 0 and minilab_rgb(0) == 0
+    check reply_manufacturer([0xF0'u8, 0x7E, 0x7F, 0x06, 0x02, 0x00, 0x20, 0x6B, 0x02, 0x00, 0x04, 0x00, 1, 0, 0, 0, 0xF7]) == ord(DL_MINILAB3)
+    check reply_manufacturer([0xF0'u8, 0x7E, 0x00, 0x06, 0x02, 0x47, 0x55, 0x00, 0xF7]) == ord(DL_AKAI)
+    check reply_manufacturer([0xF0'u8, 0x7E, 0x10, 0x06, 0x02, 0x41, 0x10, 0x01, 0xF7]) == -2
+    check reply_manufacturer([0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]) == -1
+    check turn_of(EN_RELATIVE, 65) == 1 and turn_of(EN_RELATIVE, 61) == -3
+    check turn_of(EN_TWOS, 2) == 2 and turn_of(EN_TWOS, 127) == -1
+
+  test "a relative knob moves its gear knob and sends its CC; a fader of the same knob too":
+    var pl = player_of(lab_doc())
+    pl.resync()
+    discard pl.took
+    let init = pl.take_sysex()
+    check init.len == 3 and init[0] == minilab_init()                  # the init, Pad 2's color, a popup
+    check init[1] == minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 10)))
+    check init[2] == minilab_popup(PK_KNOB, 64, "Muff Level", "64")     # (the knobs, never shown: the first)
+    pl.resync()                                                         # again (a rig loaded): nothing's changed
+    discard pl.took
+    check pl.take_sysex().len == 2
+    pl.midi_in(cc(1, 74, 65), 1000)                                     # +1: from the start (64)
+    check pl.took == @["MIDI_CC ch2 20 65"]
+    check pl.level == 65
+    check pl.popups == @["3 65 Muff Level|65"]
+    pl.midi_in(cc(1, 74, 60), 1100)                                     # -4
+    check pl.took == @["MIDI_CC ch2 20 61"] and pl.level == 61
+    pl.midi_in(cc(1, 74, 64), 1200)                                     # no turn
+    check pl.took.len == 0
+    pl.midi_in(cc(2, 74, 65), 1300)                                     # another channel: not it
+    check pl.took.len == 0
+    for k in 0 ..< 3: pl.midi_in(cc(1, 71, 66), 1400)                   # the 0..10 tone: +2 of 127 a message
+    check pl.took.len == 0                                              # (60 of 127: not a step yet)
+    for k in 0 ..< 4: pl.midi_in(cc(1, 71, 66), 1500)
+    check pl.took == @["MIDI_CC ch2 21 6"]                              # 140 of 127: one step from 5
+
+  test "an absolute knob: the change from the last; the first after connecting is where it is":
+    var pl = player_of(lab_doc("absolute"))
+    pl.resync()
+    discard pl.took
+    discard pl.take_sysex()
+    pl.midi_in(cc(1, 74, 100), 1000)                                    # the baseline: nothing
+    check pl.took.len == 0 and pl.level == -1
+    pl.midi_in(cc(1, 74, 103), 1100)                                    # +3 from the start (64)
+    check pl.took == @["MIDI_CC ch2 20 67"]
+    pl.midi_in(cc(1, 74, 90), 1200)                                     # -13
+    check pl.took == @["MIDI_CC ch2 20 54"]
+    discard pl.pad_lights({DL_MINILAB3})                                # it answers after a gap: afresh
+    discard pl.take_sysex()
+    pl.midi_in(cc(1, 74, 10), 1300)                                     # the baseline again
+    check pl.took.len == 0
+    pl.midi_in(cc(1, 74, 12), 1400)
+    check pl.took == @["MIDI_CC ch2 20 56"]
+
+  test "the pedal's own changes go to the MiniLab as popups: knob editing, a step":
+    var pl = player_of(lab_doc())
+    pl.resync()
+    discard pl.took
+    discard pl.take_sysex()
+    pl.switch_edge(1, true, 1000)                                       # switch 2: level 100
+    pl.switch_edge(1, false, 1050)
+    pl.tick(1600)
+    check pl.took == @["MIDI_CC ch2 20 100"] and pl.level == 100
+    check pl.popups == @["3 100 Muff Level|100"]
+    pl.switch_edge(0, true, 2000)                                       # switch 1 held: editing its knobs
+    pl.tick(4100)
+    check pl.knob_editing
+    discard pl.took
+    discard pl.popups
+    pl.encoder_rotate(-2)                                               # the encoder edits the level
+    check pl.took == @["MIDI_CC ch2 20 98"] and pl.level == 98
+    check pl.popups == @["3 98 Muff Level|98"]
+    pl.midi_in(cc(1, 74, 66), 4300)                                     # the MiniLab, while editing it
+    check pl.took == @["MIDI_CC ch2 20 100"] and pl.rt.edit_info(0).value == 100   # (one value)
+    check pl.viewing(4300) < 0 or pl.knob_editing                       # (editing: its screen, as ever)
+
+  test "a knob turned on the MiniLab is shown on the pedal for 2 s, display only":
+    var pl = player_of(lab_doc())
+    pl.resync()
+    discard pl.took
+    check pl.viewing(1000) == -1
+    pl.midi_in(cc(1, 71, 70), 1000)
+    let i = pl.viewing(1000)
+    check i >= 0 and not pl.knob_editing
+    let info = pl.view_info(i)
+    check info.gear == "Muff" and info.name == "Tone" and info.lo == 0 and info.hi == 10
+    check pl.viewing(2900) == i and pl.viewing(3000) == -1
+    pl.switch_edge(1, true, 3100)                                       # the pedal's own: no view
+    pl.switch_edge(1, false, 3150)
+    pl.tick(3700)
+    check pl.viewing(3700) == -1
+
+  test "a fader: soft takeover, nothing till it crosses the knob; meanwhile its popup says which way":
+    var pl = player_of(lab_doc())
+    pl.resync()
+    discard pl.took
+    discard pl.take_sysex()
+    pl.midi_in(cc(1, 82, 10), 1000)                                     # far below the level (64)
+    check pl.took.len == 0
+    check pl.popups == @["4 64 Muff Level|Move up to 64"]
+    pl.midi_in(cc(1, 82, 40), 1100)
+    check pl.took.len == 0
+    pl.midi_in(cc(1, 82, 70), 1200)                                     # crossed: picked up
+    check pl.took == @["MIDI_CC ch2 20 70"]
+    pl.midi_in(cc(1, 82, 20), 1300)                                     # and follows
+    check pl.took == @["MIDI_CC ch2 20 20"]
+    pl.midi_in(cc(1, 74, 70), 1400)                                     # the knob moved by a dial (+6)
+    check pl.took == @["MIDI_CC ch2 20 26"]
+    pl.midi_in(cc(1, 82, 21), 1500)                                     # the fader's let go of it
+    check pl.took.len == 0
+    pl.midi_in(cc(1, 82, 27), 1600)                                     # till it crosses again
+    check pl.took == @["MIDI_CC ch2 20 27"]
+
+  test "Pad 2: lit as RGB, lit at 100% and unlit at the rig's unlit brightness":
+    var pl = player_of(lab_doc())
+    pl.resync()
+    discard pl.took
+    discard pl.take_sysex()
+    pl.midi_in(note_on(1, 37, 100), 1000)
+    check pl.took == @["MIDI_CC ch3 30 127"]
+    check pl.take_sysex() == @[minilab_color(1, 0x7F1515)]
+    pl.midi_in(note_off(1, 37), 1100)
+    pl.midi_in(note_on(1, 37, 100), 1200)
+    discard pl.took
+    check pl.take_sysex() == @[minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 10)))]
+    check pl.dialects == {DL_MINILAB3}
+
+  test "its own messages heard back aren't turns: a knob's CC on the dial's channel and number":
+    var doc = lab_doc()
+    doc["gear"]["muff"]["channel"] = %1                                 # the Muff's level on the dial's own CC
+    doc["gear"]["muff"]["knobs"][0]["cc"] = %74
+    var pl = player_of(doc)
+    pl.resync()
+    discard pl.took
+    discard pl.take_sysex()
+    pl.midi_in(cc(1, 74, 65), 1000)                                     # +1
+    let sent = pl.take_midi()
+    check sent.len == 1 and sent[0] == cc(1, 74, 65)
+    pl.midi_in(sent[0], 1010)                                            # heard back: not +1 again
+    check pl.took.len == 0 and pl.level == 65
+    pl.midi_in(cc(1, 74, 65), 2100)                                     # a second later: a turn
+    check pl.took == @["MIDI_CC ch1 74 66"]
+
+  test "the format: a dial names a gear knob with a CC; one dial a CC; gear settings checked":
+    proc refused(doc: JsonNode): string =
+      try: discard split(doc, nil)
+      except CatchableError as e: return e.msg
+    var d = lab_doc()
+    d["controls"][0]["knob"] = %*{"gear": "muff", "part": "nope"}
+    check "no knob 'nope'" in refused(d)
+    d = lab_doc()
+    d["controls"][0].delete "knob"
+    check "which knob" in refused(d)
+    d = lab_doc()
+    d["controls"][1]["part"] = %"k1"
+    check "another dial" in refused(d) or "twice" in refused(d)
+    d = lab_doc()
+    d["gear"]["lab"]["encoding"] = %"sideways"
+    check "encoding is one of" in refused(d)
+    d = lab_doc()
+    d["gear"]["lab"]["controller"] = %"launchpad"
+    check "controller is one of" in refused(d)
+    d = lab_doc()
+    d["controls"][0]["kind"] = %"fader"
+    check "no fader 'k1'" in refused(d)
+    d = lab_doc()
+    d["controls"][0]["page"] = %"x"
+    check "no key `page`" in refused(d)

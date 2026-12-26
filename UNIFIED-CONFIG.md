@@ -92,8 +92,11 @@ standard if it has the standard shape.** If you build something in the
 advanced editor that a standard mode can express (a toggle sending CC 20, say),
 the editor rewrites it into the standard shape before upload. The pedal then
 shows it as an ordinary toggle. A controller's pad the pedal plays (a `pad`
-control, PADS.md, "Pads you play") is always advanced: the pedal's own
-records have no pads.
+control, CONTROLLERS.md, "Pads you play") is always advanced: the pedal's own
+records have no pads. So is a controller's knob or fader moving a gear knob
+(a `dial` or `fader` control, CONTROLLERS.md, "Knobs and faders you turn"):
+the program's controllers block (program format 18) holds each, with its
+controller's messages (`controller`) and its knobs' `encoding`.
 
 There is one toggle, not two. In the advanced editor a toggle is made as a
 standard toggle, and a control only becomes advanced when it gets something the

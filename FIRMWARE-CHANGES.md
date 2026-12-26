@@ -1509,7 +1509,7 @@ toe (11) and the boot message (31).
 
 80. **Pads you play (program format 17); the rig's state when USB comes up.**
    Done.
-   - **A controller's pad as a control** (PADS.md, "Pads you play";
+   - **A controller's pad as a control** (CONTROLLERS.md, "Pads you play";
      `dsl/SCHEMA-V1.md` §5): `{"kind": "pad", "gear": "mpk", "part": "a1",
      "on": {...}, "light": ...}`. A Note On (velocity above 0) on the pad's note
      and its gear's channel presses it, a Note Off or velocity 0 lets it go;
@@ -1584,3 +1584,51 @@ toe (11) and the boot message (31).
      prints each update's erases and their time on a pedal (`--bench`). The host
      model logs its erases too (`flash_sim_erases`): `test_dfu` checks blocks and
      sectors for an aligned slot, one between blocks, and a torn block.
+
+82. **A MiniLab 3 beside the pedal: knobs and faders moving gear knobs, its screen, RGB
+   pads (program format 18, protocol 17).** Done, verified in host tests and on both
+   simulator engines with a fake MiniLab; nothing yet on a real one (every MiniLab byte is
+   the community's, unverified: `CONTROLLERS.md`, which now also holds PADS.md's "Pads
+   you play" and "Finding the controller").
+   - **The rig**: a controller's knobs and faders are gear parts (`dials`, `faders`:
+     `{"id", "name", "cc"}`), the gear's `controller` says whose messages it takes
+     (`"akai"`, the default; `"minilab3"`) and `encoding` how its knobs send a turn
+     (`"absolute"`, the default; `"relative"`; `"twos_complement"`). A control
+     `{"kind": "dial" | "fader", "gear", "part", "knob": {"gear", "part"}}` makes one move a
+     gear knob (one with a CC). `dsl/SCHEMA-V1.md` §2, §5.
+   - **The program** (`FORMAT_VERSION` 18; older firmware refuses it, the editor offers
+     the update): a controllers block (header word 33: each controller's dialect, channel
+     and encoding; each dial or fader's kind, controller, CC and the param it moves); a
+     control record's word 15, a pad's controller and its place on it; a param's word 11,
+     the memory it is. A knob a footswitch edits is now linked to its memory: one value,
+     wherever it's changed from (`runtime.knob_set`, `set_value`, `restore`).
+   - **Turning** (`player.dial_in`): relative and two's complement as sent; absolute as the
+     change from the last value heard (the first after the rig's state, or after the
+     controller answers again, only says where it is); a turn of 127 over the knob's whole
+     range, the remainder kept. A fader picks its knob up only when it gets there (soft
+     takeover), and lets go when the knob changes from elsewhere. Its CC heard back within
+     a second, exactly as sent, isn't a turn.
+   - **The MiniLab's screen**: any change to a knob a MiniLab control moves (the MiniLab,
+     the pedal's knob editing, a step, a group, the rig's state) sends it a popup: the gear
+     and knob, the value, its bar scaled from the knob's range; one a pass (at power-on, the
+     first knob's).
+   - **The pedal's screen**: a MiniLab turn shows the knob (the knob-editing panel over the
+     home screen, no hint, the switches playing as ever, the encoder its own) for 2 s after
+     the last turn, with Status on change or always; never off (`Status.view_on`,
+     `KnobEditView.view`, `render.update_main`). Editing that knob already: its edit screen
+     updates.
+   - **Its pads**: lit with the palette color as 7-bit RGB (`controllers.minilab_rgb`), lit at
+     100%, unlit at the rig's unlit brightness, floored as the LEDs are; blinking solid; over
+     USB only.
+   - **Finding it**: the Device Inquiry as for the MPK; an Identity Reply naming Arturia
+     (00 20 6B) after none for 7 s sends the MiniLab its init and its pads' colors again,
+     and resets the knobs' baselines (`io_core.answered_at`, per dialect). The stream's
+     EVENT 14 (protocol 17) is 1 plus a bit for each dialect answering (Akai 1, Arturia 2):
+     an MPK answering is 2 as before. The pedal never answers as Arturia.
+   - The pedal's knob view on a MiniLab turn needs no change to the mirror (it's in the
+     Status core1 takes).
+   - App: slot A 628,940 bytes (96% of the 640 KB slot).
+   - Checked by `test_rules` ("a MiniLab 3's knobs, faders and pads"), `test_all`
+     (`test_live_store`: the init, Arturia's reply, the popup, the 2 s view per Status),
+     `test_editor_model` ("a MiniLab 3"), `node sim/minilab_selftest.mjs` (both engines) and
+     `node sim/editor_minilab_selftest.mjs` (Chrome).

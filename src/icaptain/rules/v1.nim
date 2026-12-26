@@ -12,7 +12,7 @@
 ## sends MIDI by itself; it only rewrites the tree.
 
 import std/[json, tables, sets, sequtils]
-from std/strutils import strip
+from std/strutils import strip, join
 import ../models/palette
 import ./[parts, loops, keys]
 from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
@@ -58,6 +58,9 @@ type
                                    ## pads with a memory (read, or with steps of their
                                    ## own), by memory name: their gear and the pad
     played: HashSet[string]        ## pads the pedal plays (a `pad` control's): "gear/pad"
+    controllers: OrderedTable[string, int]
+                                   ## gear the rig plays pads or dials of (CONTROLLERS.md),
+                                   ## by id: its number in the program's controllers
 
 proc fail(msg: string) {.noreturn.} =
   raise new_exception(LowerError, msg)
@@ -85,7 +88,8 @@ proc rig_unlit(doc: JsonNode): int =
 const PAGE_STATE = "pedal.page"
 const DEFAULT_HOLD_MS* = 500 ## the rig's hold time when it doesn't say
 
-const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action", PADS: "pad"}.to_table
+const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action", PADS: "pad",
+                   DIALS: "dial", FADERS: "fader"}.to_table
 const PAD_CODE_BASE = -2
   ## A light showing a pad: its color as `pad.pad_code` (-2 - the color),
   ## which the pedal draws in time (FORMAT_VERSION 13).
@@ -610,6 +614,7 @@ proc control_id(c: JsonNode): string =
   of "expression": "exp" & $c["index"].get_int
   of "encoder": "enc"
   of "pad": pad_control_id(c)
+  of "dial", "fader": dial_control_id(c)
   else: fail("unknown control kind '" & c["kind"].get_str & "'")
 
 proc lit_unlit(l: var Lowering, when_expr, x: JsonNode, id: string): JsonNode =
@@ -685,12 +690,18 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   var on = new_jobject()
   let kind = c["kind"].get_str
   if kind == "pad":
-    # a pad on a controller (PADS.md, "Pads you play"): its gear's channel and its note
+    # a pad on a controller (CONTROLLERS.md, "Pads you play"): its gear's channel and its note
     let (gid, g, p) = l.part_of(c, "gear", PADS, id)
     if gid == PEDAL_ID: fail(id & ": the Pedal has no pads")
     result["channel"] = %g["channel"].get_int
     result["note"] = %p.pad_note
     result["refresh"] = %g{"refresh"}.get_int(PAD_REFRESH_DEFAULT)
+    if gid in l.controllers:
+      result["controller"] = %l.controllers[gid]
+      var place = 0
+      for k, x in g.parts(PADS):
+        if x.part_id == p.part_id: place = k
+      result["place"] = %place
     if c{"label"} != nil and c["label"].kind != JString:
       fail(id & ": a pad's label is a word (the editor's: a pad has no screen)")
   # An expression pedal's range: heel to toe is [lo, hi] (either way round),
@@ -829,7 +840,8 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       ps.add %*{"id": kn["id"], "label": names[k], "short": (if own != "": own else: shorts[k]), "switch": place,
                 "midi": routed(g, %*{"type": "cc", "channel": kn{"channel"}.get_int(g{"channel"}.get_int(1)),
                                      "cc": kn["cc"].get_int}),
-                "min": lo, "max": hi, "default": kn{"start"}.get_int(middle(lo, hi))}
+                "min": lo, "max": hi, "default": kn{"start"}.get_int(middle(lo, hi)),
+                "state": memory_name(gid, kn.part_id)}   # (one value: CONTROLLERS.md)
     for k, e in c["edit_knobs"].elems:      # a color of its own: the palette's, as RGB
       if e{"color"} != nil:
         let h = l.palette.hue(e["color"].get_int)
@@ -926,6 +938,9 @@ proc check_pedal(g: JsonNode) =
   if g{"follows"} != nil: fail(P & ": it has no follows")
   if g.has_part(ACTIONS): fail(P & ": it has no actions")
   if g.has_part(PADS): fail(P & ": it has no pads")
+  if g.has_part(DIALS) or g.has_part(FADERS): fail(P & ": it has no dials or faders")
+  for k in ["controller", "encoding", "refresh"]:
+    if g{k} != nil: fail(P & ": it has no " & k)
   for t in g.parts(TOGGLES):
     for k in ["cc", "on", "off"]:
       if t{k} != nil: fail(P & ": its yes/no '" & t.part_id & "' has no " & k)
@@ -1035,6 +1050,21 @@ proc lower_gear(l: var Lowering) =
         let m = memory_name(gid, p.part_id)
         l.states.add %*{"id": m, "type": "int", "min": 0, "max": 2047, "default": 0}
         l.pads[m] = (gid, p)
+    # a controller's dials and faders (CONTROLLERS.md): a CC each, its dialect, their encoding
+    for kind in [DIALS, FADERS]:
+      for d in g.parts(kind):
+        let n = d{"cc"}
+        if n == nil or n.kind != JInt or n.get_int notin 0 .. 127:
+          fail("gear '" & gid & "': " & KIND_WORD[kind] & " '" & d.part_id & "' needs a CC, 0..127")
+    for (key, allowed) in [("controller", @DIALECTS), ("encoding", @ENCODINGS)]:
+      let v = g{key}
+      if v == nil: continue
+      if v.kind != JString or v.get_str notin allowed:
+        fail("gear '" & gid & "': its " & key & " is one of " & allowed.join(", ") & " (not " & $v & ")")
+    if g{"encoding"} != nil and not g.has_part(DIALS):
+      fail("gear '" & gid & "': `encoding` is how its dials send a turn, and it has no dials")
+    if g{"controller"} != nil and not (g.has_part(DIALS) or g.has_part(FADERS) or g.has_part(PADS)):
+      fail("gear '" & gid & "': `controller` is what its pads and dials speak, and it has none")
     for k in g.parts(KNOBS):
       let kid = k.part_id
       if not memory and k{"cc"} == nil:
@@ -1408,6 +1438,39 @@ proc check_document*(doc: JsonNode) =
   let bad = check_keys(doc, doc_palette(doc).count)
   if bad != "": fail(bad)
 
+proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: JsonNode] =
+  ## The controllers the rig plays (CONTROLLERS.md): each one's dialect,
+  ## channel and dials' encoding; and each dial or fader with the knob it
+  ## moves, as a knob a switch edits (`params`), one value with the knob's
+  ## memory.
+  result = (new_jarray(), new_jarray())
+  for gid, k in l.controllers:
+    let g = l.gear[gid]
+    result.controllers.add %*{"dialect": g{"controller"}.get_str("akai"), "channel": g["channel"].get_int,
+                              "encoding": g{"encoding"}.get_str("absolute")}
+  var seen: seq[(int, int)]
+  for c in doc{"controls"}.get_elems:
+    let kind = c{"kind"}.get_str
+    if not kind.is_dial_kind: continue
+    let id = dial_control_id(c)
+    let (gid, g, d) = l.part_of(c, "gear", (if kind == "dial": DIALS else: FADERS), id)
+    if gid == PEDAL_ID: fail(id & ": the Pedal has no " & kind & "s")
+    let at = (g["channel"].get_int, d["cc"].get_int)
+    if at in seen: fail(id & ": another dial or fader sends CC " & $at[1] & " on channel " & $at[0])
+    seen.add at
+    if c{"knob"} == nil: fail(id & ": which knob it moves (`knob`: {\"gear\", \"part\"})")
+    let (kgid, kg, kn) = l.part_of(c["knob"], "gear", KNOBS, id & "/knob")
+    if kn.is_builtin or kg.is_number(kn):
+      fail(id & "/knob: '" & kgid & "." & kn.part_id & "' has no CC; a " & kind & " moves a gear's knob, which sends it")
+    let (lo, hi) = (kn.knob_lo, kn.knob_hi)
+    let name = kn{"name"}.get_str(kn.part_id)
+    result.dials.add %*{"kind": kind, "controller": l.controllers[gid], "cc": d["cc"].get_int,
+                        "param": {"id": kn.part_id, "label": name, "short": name,
+                                  "midi": routed(kg, %*{"type": "cc", "channel": kn{"channel"}.get_int(kg{"channel"}.get_int(1)),
+                                                        "cc": kn["cc"].get_int}),
+                                  "min": lo, "max": hi, "default": kn{"start"}.get_int(middle(lo, hi)),
+                                  "state": memory_name(kgid, kn.part_id)}}
+
 proc lower_doc(doc: JsonNode): JsonNode
 
 proc lower*(doc: JsonNode): JsonNode =
@@ -1439,6 +1502,10 @@ proc lower_doc(doc: JsonNode): JsonNode =
     l.groups[id] = g
   for c in doc{"controls"}.get_elems:
     if c{"kind"}.get_str == "pad": l.played.incl c{"gear"}.get_str & "/" & c{"part"}.get_str
+  for gid in doc{"gear"}.get_fields.keys:      # the controllers, in the gear's order (CONTROLLERS.md)
+    for c in doc{"controls"}.get_elems:
+      if c{"kind"}.get_str in ["pad", "dial", "fader"] and c{"gear"}.get_str == gid and gid notin l.controllers:
+        l.controllers[gid] = l.controllers.len
   l.lower_gear()
   l.lower_states()
   let loop = find_loop(doc)
@@ -1474,6 +1541,7 @@ proc lower_doc(doc: JsonNode): JsonNode =
   # controls by slot (kind and index), in order; a slot is one control, or one per page
   var slots: seq[(string, seq[JsonNode])]
   for c in doc{"controls"}.get_elems:
+    if c{"kind"}.get_str.is_dial_kind: continue      # (a controller's dial: `lower_dials`)
     let k = slot_key(c)
     var found = false
     for s in slots.mitems:
@@ -1541,6 +1609,9 @@ proc lower_doc(doc: JsonNode): JsonNode =
   if applies.len > 0: result["applies"] = applies
   let status = l.status_of(doc)
   if status != nil: result["status"] = status
+  let (ctls, dials) = l.lower_dials(doc)
+  if ctls.len > 0: result["controllers"] = ctls
+  if dials.len > 0: result["dials"] = dials
   l.prune_chosen(result)
   let resync = l.lower_resync(result)
   if resync.len > 0: result["resync"] = %resync

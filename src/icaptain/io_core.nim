@@ -85,7 +85,7 @@ const
     ## An editor's upload: its state's sent this long after its last half came.
 
 const
-  # Pads the pedal plays (a controller's, PADS.md "Pads you play"): finding out
+  # Pads the pedal plays (a controller's, CONTROLLERS.md "Pads you play"): finding out
   # when the controller comes, so its lights go to it again.
   PAD_PING_MS = 3000'u32
     ## While the rig has pads, a Device Inquiry goes out over USB this often...
@@ -94,7 +94,6 @@ const
     ## controller newly there: every pad's light goes again.
   DEVICE_INQUIRY = [0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
     ## A Universal Device Inquiry, to every device.
-  AKAI_ID = 0x47'u8          ## Akai's manufacturer ID, in an Identity Reply
 
 const
   KNOB_STATUS_MS = 1500'u32
@@ -208,7 +207,9 @@ type IoApp* = object
                            ## once the config it sent first is surely in
   usb_was: bool            ## USB was up (`usb_ready`) last pass: coming up sends the rig's state
   pad_ping_at: uint32      ## when the next Device Inquiry goes (pads, PAD_PING_MS)
-  akai_at: uint32          ## when an Akai Identity Reply last came (0: none since power-on)
+  answered_at: array[Dialect, uint32]
+                           ## when each controller's maker last sent an Identity Reply (Akai's,
+                           ## Arturia's: CONTROLLERS.md; 0: none since power-on)
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -1271,47 +1272,67 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
             rigs_lowest: (if self.store.size > 0: lowest_used(self.hal, self.store) else: 0'u32),
             b_at: self.slot_place(1).at, b_size: self.slot_place(1).size, a_size: self.slot_place(0).size)
 
-proc resend_pads(self: var IoApp) =
-  ## Every pad's light again (the controller's come; or the refresh), unlogged:
-  ## the pedal's MIDI log isn't filled with it.
-  for m in self.rules.pad_lights(): self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
+proc resend_pads(self: var IoApp, only: set[Dialect]) =
+  ## These controllers' pads' lights again (the controller's come back), unlogged:
+  ## the pedal's MIDI log isn't filled with it. (A MiniLab's go as SysEx, `send_controllers`.)
+  for m in self.rules.pad_lights(only): self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
 
 proc identity_reply(self: var IoApp, bytes: open_array[uint8], now: uint32): bool =
-  ## An Identity Reply (F0 7E id 06 02 mfr ...): Akai's after none for a
-  ## while is the pads' controller newly there, so their lights go again;
-  ## anyone else's is let be. True: it was one (nothing else reads it).
-  if bytes.len < 7 or bytes[0] != 0xF0 or bytes[1] != 0x7E or bytes[3] != 0x06 or bytes[4] != 0x02:
-    return false
-  if bytes[5] == AKAI_ID:
-    let back = self.akai_at == 0 or now - self.akai_at > PAD_GONE_MS
-    self.akai_at = max(now, 1'u32)
-    if back and self.rules_on and self.rules.has_pads: self.resend_pads()
+  ## An Identity Reply (F0 7E id 06 02 mfr ...): a controller's maker's (Akai,
+  ## Arturia: CONTROLLERS.md) after none for a while is that controller newly
+  ## there, so its lights (and a MiniLab's init) go again; anyone else's is let
+  ## be. True: it was one (nothing else reads it).
+  let d = reply_manufacturer(bytes)
+  if d == -1: return false
+  if d >= 0:
+    let dl = dialect_of(d)
+    let back = self.answered_at[dl] == 0 or now - self.answered_at[dl] > PAD_GONE_MS
+    self.answered_at[dl] = max(now, 1'u32)
+    if back and self.rules_on and self.rules.has_controllers and dl in self.rules.dialects:
+      self.resend_pads({dl})
   true
 
-proc pads_answered(self: IoApp, now: uint32): bool =
-  ## The pads' controller answered the Device Inquiry lately (an Akai Identity
-  ## Reply in the last PAD_GONE_MS).
-  self.akai_at != 0 and now - self.akai_at <= PAD_GONE_MS
+proc answering(self: IoApp, now: uint32): set[Dialect] =
+  ## The dialects whose controller answered the Device Inquiry lately (an
+  ## Identity Reply from its maker in the last PAD_GONE_MS).
+  for d in Dialect:
+    if self.answered_at[d] != 0 and now - self.answered_at[d] <= PAD_GONE_MS: result.incl d
 
 proc pads_state*(self: IoApp): int =
-  ## The pads' controller, as the screen and the stream show it: 0 no pad
-  ## controls, 1 not answering (unknown: a host may pass no SysEx), 2 answering.
-  if not (self.rules_on and self.rules.has_pads): 0
-  elif self.pads_answered(self.hal.ticks_ms): 2
+  ## The rig's controllers, as the screen shows them: 0 none, 1 not all
+  ## answering (unknown: a host may pass no SysEx), 2 all answering.
+  if not (self.rules_on and self.rules.has_controllers): 0
+  elif self.rules.dialects <= self.answering(self.hal.ticks_ms): 2
   else: 1
 
+proc controllers_state*(self: IoApp): int =
+  ## ...and as the stream says it (EVENT 14, SYSEX.md): 0 none; else 1 plus a
+  ## bit for each of the rig's dialects answering, 1 Akai's, 2 Arturia's (so
+  ## an MPK answering is 2, as before there were others).
+  if not (self.rules_on and self.rules.has_controllers): return 0
+  result = 1
+  for d in self.answering(self.hal.ticks_ms) * self.rules.dialects: result += 1 shl ord(d)
+
 proc pads_tick(self: var IoApp, now: uint32) =
-  ## While the rig has pads: a Device Inquiry every PAD_PING_MS (over USB: the
-  ## controller is plugged into the computer, or into the pedal in gear mode);
-  ## while no Akai reply has come lately (a host that passes no SysEx, or the
-  ## controller gone), their lights again as each gear's `refresh` says, unlogged.
-  if not (self.rules_on and self.rules.has_pads): return
+  ## While the rig plays a controller's pads or dials: a Device Inquiry every
+  ## PAD_PING_MS (over USB: the controller is plugged into the computer, or
+  ## into the pedal in gear mode); while one hasn't answered lately (a host
+  ## that passes no SysEx, or the controller gone), its pads' lights again as
+  ## each gear's `refresh` says, unlogged.
+  if not (self.rules_on and self.rules.has_controllers): return
   if cast[int32](now - self.pad_ping_at) >= 0:
     self.hal.midi_send(@DEVICE_INQUIRY, PORT_USB)
     self.pad_ping_at = now + PAD_PING_MS
-  if not self.pads_answered(now):                      # (while it answers, the replies say when)
-    for m in self.rules.pads_due(int64(now)):
-      self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
+  self.rules.set_answering(self.answering(now))   # (while one answers, the replies say when)
+  for m in self.rules.pads_due(int64(now)):
+    self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
+
+proc send_controllers(self: var IoApp) =
+  ## What goes to the controllers as SysEx (a MiniLab's pad colors, popups and
+  ## init: CONTROLLERS.md), over USB (where they're plugged in: the computer,
+  ## or the pedal in gear mode), unlogged.
+  if not self.rules_on: return
+  for m in self.rules.take_sysex(): self.hal.midi_send(m, PORT_USB)
 
 proc handle_sysex(self: var IoApp, now: uint32) =
   self.sysex.tick(int64(now))
@@ -1320,6 +1341,7 @@ proc handle_sysex(self: var IoApp, now: uint32) =
     self.await_rest()                          # (the rest of an upload is held off: still waiting)
   for sx in self.hal.sysex_poll():
     if self.identity_reply(sx.bytes, now): continue          # a controller there (pads)
+    if is_minilab_message(sx.bytes): continue                # (the pedal's own to a MiniLab, heard back)
     if self.engine.tuner.sysex_in(sx.bytes, now): continue   # a tuner reading (TUNER.md)
     if self.usb_gear and sx.port == PORT_USB: continue   # the gear's own: no editor in gear mode
     var f: Frame
@@ -1664,6 +1686,18 @@ proc publish_status(self: var IoApp): bool =
         for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_name[c] = info.name[c]
         s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
         for c in 0 ..< min(info.gear.len, EDIT_NAME_LEN - 1): s.edit_gear[c] = info.gear[c]
+  elif self.rules_on and self.engine.config.system.status != SS_OFF:
+    # A knob a controller just turned (CONTROLLERS.md): shown as editing shows
+    # it, without the switches' roles, for a moment; nothing changes mode.
+    let i = self.rules.viewing(int64(eng.ticks_ms))
+    if i >= 0:
+      let info = self.rules.view_info(i)
+      s.view_on = true
+      s.edit_sel = 0
+      s.edit_rgbs[0] = int32(knob_rgb(0))
+      for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_name[c] = info.name[c]
+      s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
+      for c in 0 ..< min(info.gear.len, EDIT_NAME_LEN - 1): s.edit_gear[c] = info.gear[c]
   # A switch held toward knob editing: its ring, as the encoder's for setup
   # (hidden for HOLD_SHOW_DELAY so a tap never flashes it, then filling as the
   # hold comes).
@@ -1976,6 +2010,7 @@ proc tick*(self: var IoApp): bool =
   if usb and not self.usb_was: self.queue_resync()
   self.usb_was = usb
   self.pads_tick(now)
+  self.send_controllers()
   self.pace_resync(now)
   self.flush_midi()
   for ev in self.inputs: send_input ev
@@ -2034,7 +2069,7 @@ proc tick*(self: var IoApp): bool =
     self.stream.set_backlight(display_backlight(self.engine.brightness))
     # (Editing knobs, a hold backs out of that: the editor's button shows back.)
     self.stream.set_home(self.ui.screen == SC_MAIN and not (self.rules_on and self.rules.knob_editing))
-    self.stream.set_pads(self.pads_state)
+    self.stream.set_pads(self.controllers_state)
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)
   if self.mirror_test.on: self.mirror_test.pump(self.hal, now)   # (last: only what fits)

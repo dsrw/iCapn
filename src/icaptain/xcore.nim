@@ -105,6 +105,8 @@ type
     status_transient*: bool  ## ...something changing (a knob, a page), not the rig at rest
     page*: int8              ## the page the pedal's on (`Engine.page`: 0 with no pages)
     edit_on*: bool           ## a switch's knobs are being edited (`knob_edit`)
+    view_on*: bool           ## ...or a controller just turned a knob (CONTROLLERS.md): its name,
+                             ## gear and value in the edit_ fields, shown only (no roles)
     edit_role*: array[MAX_SWITCHES, int8] ## `KnobEditView.roles`
     edit_sel*: int8
     edit_value*, edit_lo*, edit_hi*: int16
@@ -117,7 +119,7 @@ type
     knob_hold_pct*: int8     ## ...how far, 0..100 over the ring's visible part
     knob_hold_look*: int32   ## ...its color lit (`pack_look`), -1: none
     usb_gear*: bool          ## USB is the host of a MIDI device (gear mode) since power-on
-    pads*: int8              ## the pads' controller (PADS.md): 0 no pad controls, 1 not answering, 2 answering
+    pads*: int8              ## the rig's controllers (CONTROLLERS.md): 0 none; 1 + a bit a dialect answering (1 Akai, 2 Arturia)
     gear_on*, gear_midi*: bool  ## ...a device is attached; it has MIDI
     gear_name*: array[GEAR_NAME_LEN, char] ## ...its name (NUL-padded; empty till read)
     keeps_rigs*: bool        ## the pedal keeps saved rigs (rig_store.nim; none on the ESP32-S3)

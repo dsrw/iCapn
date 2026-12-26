@@ -519,8 +519,9 @@ export class PedalLink {
   // or off, an option by number, a knob: the program's memories by number;
   // the program that was uploaded names them), {type: 'backlight', value (%)},
   // {type: 'screen', home, value (0 home, 1 elsewhere)} (protocol 10),
-  // {type: 'pads', value (the pads' controller: 0 no pad controls, 1 not
-  // answering, 2 answering)} (protocol 16),
+  // {type: 'pads', value (the rig's controllers, CONTROLLERS.md: 0 none
+  // played, else 1 plus 1 while Akai's answer, plus 2 while Arturia's; 1 and 2
+  // as protocol 16's: not answering, an MPK answering)} (protocol 16, 17),
   // {type: 'dropped', count}, {type: 'gap', missed}. The first frame has every
   // LED, jack and the page as they are.
   // `leaseS`: the pedal drops the subscription (and goes back to playing,

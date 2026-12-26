@@ -84,7 +84,16 @@ proc apply_status(self: var UiApp, s: Status) =
     for ch in a:
       if ch == '\0': break
       result.add ch
-  ke.on = s.edit_on
+  ke.on = s.edit_on or s.view_on
+  ke.view = s.view_on and not s.edit_on
+  if s.view_on and not s.edit_on:
+    ke.roles.set_len(0)
+    ke.sel = 0
+    ke.value = int(s.edit_value); ke.lo = int(s.edit_lo); ke.hi = int(s.edit_hi)
+    ke.gear = str_of(s.edit_gear)
+    ke.name = str_of(s.edit_name)
+    ke.names.set_len(0)
+    ke.rgbs = @[int(s.edit_rgbs[0])]
   if s.edit_on:
     ke.roles.set_len(v.sw.len)
     for i in 0 ..< min(v.sw.len, MAX_SWITCHES): ke.roles[i] = int(s.edit_role[i])

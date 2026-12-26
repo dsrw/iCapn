@@ -15,7 +15,7 @@ import ../dfu/crc32
 
 const
   SYSEX_ID* = [0x7D'u8, 0x49, 0x43]
-  PROTOCOL_VERSION* = 16         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
+  PROTOCOL_VERSION* = 17         ## 4: every frame carries a check; 5: INFO says the firmware's build, and it updates over SysEx; 6: the config is binary;
                                  ## 7: DATA up to 1 KB, several in flight (INFO's chunk and window); 8: PAGE; 9: DO
                                  ## 10: INPUT 5 (a hold, at once), EVENT 13 (home or not)
                                  ## 11: saved rigs (RIGS, target 5, READ and CLEAR of 32 + slot), and the
@@ -27,8 +27,10 @@ const
                                  ## 15: firmware slots that grow (SYSEX-DFU.md): BEGIN of target 6 says the
                                  ## firmware's slot size and whether it's deflated; INFO the bootloader's
                                  ## version, where the slots are and the saved rigs' floor; ROOM
-                                 ## 16: EVENT 14, the pads' controller answering or not (PADS.md); INFO's
+                                 ## 16: EVENT 14, the pads' controller answering or not (CONTROLLERS.md); INFO's
                                  ## config CRC the one the blob stores (before, always CRC-32's residue)
+                                 ## 17: EVENT 14 is 1 plus a bit for each dialect answering: 1 Akai's, 2
+                                 ## Arturia's (a MiniLab 3: CONTROLLERS.md); an MPK answering is still 2
   CHUNK_BYTES* = 1024          ## the most data bytes a DATA frame carries (before packing): INFO's chunk.
                                ## 4 flash pages, a quarter of a sector; any less is taken too (protocol 6 sent 256)
   UPLOAD_WINDOW* = 4           ## DATA frames a host may send ahead of their ACKs over USB (INFO's window;

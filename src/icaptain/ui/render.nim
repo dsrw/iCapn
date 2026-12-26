@@ -140,7 +140,7 @@ proc draw_hold_ring(ui: Ui, eng: Engine, scr: LvObj) =
   # Full translucent progress ring with the action icon in the center (matches the
   # prototype's holdring, not an 8-to-4 gauge). Icon: gear = enter setup on the
   # main screen; left arrow = back/up elsewhere.
-  let back = ui.screen != SC_MAIN or ui.knob_edit.on     # (editing knobs, home's hold goes back)
+  let back = ui.screen != SC_MAIN or ui.knob_edit.edits  # (editing knobs, home's hold goes back)
   let arc = lv_arc_create(scr)
   lv_obj_set_size(arc, 108, 108)
   lv_obj_align(arc, LV_ALIGN_CENTER, 0, 0)
@@ -229,7 +229,7 @@ type
     built: bool
     top, bot, title: Widget
     usb: Widget        ## USB host mode (USB-HOST.md): left of the battery
-    pads: Widget       ## the pads' controller (PADS.md): "PAD" answering, "PAD?" not; left of those
+    pads: Widget       ## the rig's controllers (CONTROLLERS.md): "PAD" answering, "PAD?" not; left of those
     room: int          ## the title's room (set only on a change: it redraws)
     bat: Battery
 
@@ -485,14 +485,14 @@ proc build_overlay(v: var OverlayView, icon: int) =
 
 proc update_overlay(v: var OverlayView, ui: Ui, eng: Engine) =
   let ring_visible = ui.hold_ring_visible(eng.ticks_ms)
-  let back = v.has_knob_ring and ui.knob_edit.on        # home, editing knobs: back's ring
+  let back = v.has_knob_ring and ui.knob_edit.edits     # home, editing knobs: back's ring
   v.ring.hidden(not ring_visible or back)
   if v.has_knob_ring: v.back_ring.hidden(not ring_visible or not back)
   if ring_visible:
     if back: v.back_ring.arc_value(ui.hold_percent(eng.ticks_ms))
     else: v.ring.arc_value(ui.hold_percent(eng.ticks_ms))
   if v.has_knob_ring:
-    let shown = ui.knob_hold_sw >= 0 and not ui.knob_edit.on
+    let shown = ui.knob_hold_sw >= 0 and not ui.knob_edit.edits
     v.knob_ring.hidden(not shown)
     if shown:
       v.knob_ring.arc_value(ui.knob_hold_pct)
@@ -760,16 +760,20 @@ proc update_edit_panel(v: var MainView, ui: Ui) =
   v.edit_fill.size(int16(w), 10)
   let rgb = if ke.sel >= 0 and ke.sel < ke.rgbs.len: ke.rgbs[ke.sel] else: knob_rgb(ke.sel)
   v.edit_fill.bg(screen_of(rgb_color(rgb), 100))   # the selected knob's color
+  v.edit_hint.hidden(ke.view)                      # (shown only: no switch ends it)
 
 proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system
-  if ui.knob_edit.on:
+  if ui.knob_edit.edits:
     v.update_edit_cells(ui, eng)
     v.update_edit_panel(ui)
     v.hint.hidden(true)
     return
-  v.edit_box.hidden(true)
-  v.hint.hidden(false)
+  # A knob a controller turned (CONTROLLERS.md): its panel over the home
+  # screen, the switches as ever (they still play).
+  if ui.knob_edit.on: v.update_edit_panel(ui)
+  else: v.edit_box.hidden(true)
+  v.hint.hidden(ui.knob_edit.on)
   for c in v.cells.mitems: c.turn.hidden(true)
   if not v.switches:
     for c in v.cells.mitems: c.box.hidden(true)

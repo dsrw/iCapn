@@ -733,6 +733,23 @@ proc msg_record(c: Compiler, m: JsonNode): array[5, int] =
   of "note": [ord(MK_NOTE), ch, m.midi_num("note"), -1, -1]
   else: fail("unknown message type")
 
+proc param_rec(c: var Compiler, p: JsonNode, at: string): array[PARAM_WORDS, int] =
+  ## A knob a switch edits or a controller's dial moves: its message, range,
+  ## start, names, place and color while editing, and its knob's memory
+  ## (`state`: one value with it, CONTROLLERS.md; -1: none).
+  let m = p["midi"]
+  var st = -1                        # (looked up, not tracked: editing it isn't reading it)
+  if p{"state"} != nil:
+    if p["state"].get_str notin c.state_ix: fail(at & ": unknown state '" & p["state"].get_str & "'")
+    st = c.state_ix[p["state"].get_str]
+  [c.channel_of(m), m{"cc"}.get_int(0), p{"min"}.get_int(0),
+   p{"max"}.get_int(127), p{"default"}.get_int(64), p{"step"}.get_int(1),
+   c.intern(p{"label"}.get_str(p["id"].get_str)),
+   c.intern(p{"short"}.get_str(p{"label"}.get_str(p["id"].get_str))),
+   p{"switch"}.get_int(0).clamp(0, 0x7F),
+   (if p{"rgb"} != nil: 0x100 or ((p["rgb"].get_int shr 16) and 0xFF) else: 0),
+   (if p{"rgb"} != nil: p["rgb"].get_int and 0xFFFF else: 0), st]
+
 proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8], syms: Symbols]
 
 proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], syms: Symbols] =
@@ -1054,15 +1071,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
     let blink = c.cexpr_block(ct{"blink"}, ty(T_BOOL), "controls/" & id & "/blink")
     let first_param = params.len
     if ct{"params"} != nil:
-      for p in ct["params"]:
-        let m = p["midi"]
-        params.add [c.channel_of(m), m{"cc"}.get_int(0), p{"min"}.get_int(0),
-                    p{"max"}.get_int(127), p{"default"}.get_int(64), p{"step"}.get_int(1),
-                    c.intern(p{"label"}.get_str(p["id"].get_str)),
-                    c.intern(p{"short"}.get_str(p{"label"}.get_str(p["id"].get_str))),
-                    p{"switch"}.get_int(0).clamp(0, 0x7F),
-                    (if p{"rgb"} != nil: 0x100 or ((p["rgb"].get_int shr 16) and 0xFF) else: 0),
-                    (if p{"rgb"} != nil: p["rgb"].get_int and 0xFFFF else: 0)]
+      for p in ct["params"]: params.add c.param_rec(p, "controls/" & id & "/params")
     let arrows = ct{"edit_arrows"}
     let arrow_word = if arrows.get_elems.len == 2:
                        arrows[0].get_int(0).clamp(0, 0x7F) or (arrows[1].get_int(0).clamp(0, 0x7F) shl 8)
@@ -1078,10 +1087,50 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       for other in tree["controls"].elems[0 ..< ci]:
         if other{"kind"}.get_str == "pad" and other{"channel"}.get_int(0) == ch and other{"note"}.get_int(-1) == note:
           fail("controls/" & id & ": another pad is on the same channel and note")
+    var controller = -1
+    if kind == CK_PAD and ct{"controller"} != nil:
+      let k = ct["controller"].get_int(-1)
+      if k notin 0 ..< tree{"controllers"}.get_elems.len: fail("controls/" & id & ": no controller " & $k)
+      controller = k or (ct{"place"}.get_int(0).clamp(0, 0x7F) shl 8)
     control_recs.add [ord(kind), index, handlers[0], handlers[1],
                       handlers[2], handlers[3], color, label, blink, first_param,
-                      params.len - first_param, 0, 0, 0, arrow_word]
+                      params.len - first_param, 0, 0, 0, arrow_word, controller]
   c.track.owner = -1
+  # The controllers beside the pedal (CONTROLLERS.md): each one's dialect,
+  # channel and how its dials send; then each dial or fader and the knob (a
+  # param, after the controls') it moves.
+  var controller_recs: seq[int]
+  let ctls = tree{"controllers"}.get_elems
+  let dials = tree{"dials"}.get_elems
+  if ctls.len > 0 or dials.len > 0:
+    if ctls.len > MAX_CONTROLLERS: fail("controllers: at most " & $MAX_CONTROLLERS)
+    if dials.len > MAX_DIALS: fail("dials: at most " & $MAX_DIALS)
+    controller_recs.add ctls.len
+    for k, x in ctls:
+      let ch = x{"channel"}.get_int(0)
+      if ch notin 1 .. 16: fail("controllers/" & $k & ": a channel 1..16")
+      let dialect = case x{"dialect"}.get_str("akai")
+        of "akai": 0
+        of "minilab3": 1
+        else: fail("controllers/" & $k & ": no dialect '" & x{"dialect"}.get_str & "'")
+      let encoding = case x{"encoding"}.get_str("absolute")
+        of "absolute": 0
+        of "relative": 1
+        of "twos_complement": 2
+        else: fail("controllers/" & $k & ": no encoding '" & x{"encoding"}.get_str & "'")
+      controller_recs.add [dialect, ch, encoding]
+    controller_recs.add dials.len
+    for d, x in dials:
+      let at = "dials/" & $d
+      let k = x{"controller"}.get_int(-1)
+      if k notin 0 ..< ctls.len: fail(at & ": no controller " & $k)
+      let cc = x{"cc"}.get_int(-1)
+      if cc notin 0 .. 127: fail(at & ": a CC 0..127")
+      for e in dials[0 ..< d]:
+        if e{"controller"}.get_int(-1) == k and e{"cc"}.get_int(-1) == cc: fail(at & ": another dial sends the same CC")
+      if x{"param"} == nil: fail(at & ": which knob it moves (`param`)")
+      controller_recs.add [ord(x{"kind"}.get_str == "fader"), k, cc, params.len]
+      params.add c.param_rec(x["param"], at)
   # What the pedal's status says: the page, the groups that show, knob names.
   var status_recs: seq[int]
   let st = tree{"status"}
@@ -1158,6 +1207,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   let status_off = if status_recs.len > 0: place(status_recs) else: 0
   let applies_off = if apply_recs.len > 0: place(apply_recs) else: 0
   let chosen_off = if chosen_recs.len > 0: place(@[chosen_recs.len div 2] & chosen_recs) else: 0
+  let controllers_off = if controller_recs.len > 0: place(controller_recs) else: 0
   let code_off = place(c.code)
   let strings_off = off
   # list indices -> word offsets
@@ -1175,6 +1225,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   words.add inbound_recs; words.add param_recs
   words.add lists; words.add status_recs; words.add apply_recs
   if chosen_recs.len > 0: words.add chosen_recs.len div 2; words.add chosen_recs
+  words.add controller_recs
   words.add c.code
   words.add c.strings.len
   for s in c.strings:
@@ -1211,6 +1262,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
   words[H_POWER] = power_code
   words[H_APPLIES] = applies_off
   words[H_RESYNC] = resync_code
+  words[H_CONTROLLERS] = controllers_off
   var bytes = new_seq[uint8](words.len * 2)
   for i, x in words:
     bytes[2 * i] = uint8(x and 0xFF)

@@ -291,8 +291,8 @@ suite "gear":
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
     let feat = known_devices.filter_it(it.featured).map_it(it.id)          # featured first, then by brand
-    check feat.len == 12 and known_devices[0 ..< feat.len].all_it(it.featured)
-    for id in ["helix", "helix_stadium", "thu", "pocket_master", "akai_pads", "neural_quad_cortex", "fractal_axe_fx3",
+    check feat.len == 13 and known_devices[0 ..< feat.len].all_it(it.featured)
+    for id in ["helix", "helix_stadium", "thu", "pocket_master", "akai_pads", "arturia_minilab3", "neural_quad_cortex", "fractal_axe_fx3",
                "kemper_profiler", "line6_hx_stomp", "ik_tonex_pedal", "ampero2", "valeton_gp200"]: check id in feat
     let rest = known_devices[feat.len .. ^1]
     check rest.len > 500 and not rest.any_it(it.featured)
@@ -2203,7 +2203,7 @@ suite "pads (PADS.md)":
     d.tidy_part_steps(root)
     check d.gear(id).pad_part("a1"){"do"} == nil
 
-suite "pads you play (PADS.md, \"Pads you play\")":
+suite "pads you play (CONTROLLERS.md, \"Pads you play\")":
   proc mpk_doc(): (JsonNode, string) =
     let d = new_doc()
     let id = d.add_gear()
@@ -2629,6 +2629,48 @@ suite "the panel's words":
     check up.error == "" and up.program.len > 0
     d.delete_group("mine")
     check not d.stored_in("mine")
+
+suite "a MiniLab 3 (CONTROLLERS.md)":
+  proc lab_doc(): (JsonNode, string) =
+    let d = new_doc()
+    d["gear"]["muff"] = %*{"name": "Muff", "channel": 2, "knobs": [{"id": "level", "name": "Level", "cc": 20},
+                                                                  {"id": "tone", "name": "Tone", "cc": 21}]}
+    let id = d.add_gear()
+    d.apply_template(id, "arturia_minilab3")
+    (d, id)
+
+  test "Known gear: its 8 knobs, 4 faders and 8 pads, in DAW mode, relative":
+    let (d, id) = lab_doc()
+    let g = d.gear(id)
+    check g["name"].get_str == "MiniLab 3" and g.dialect == "minilab3" and g.encoding == "relative"
+    check g.dials.len == 8 and g.faders.len == 4 and g.pads.len == 8 and g.is_controller
+    check g.dials[0] == %*{"id": "k1", "name": "Knob 1", "cc": 74}
+    let rec = parse_file(current_source_path().parent_dir / ".." / "db" / "gear" / "arturia_minilab3.json")
+    for s in rec["sources"]: check s["confidence"].get_str == "low"     # (community, unverified)
+
+  test "a knob moves a gear knob: a dial control; the pedal gets it; one that's gone goes":
+    let (d, id) = lab_doc()
+    check d.dial_knob(id, "k1") == ("", "")
+    d.set_dial_knob(id, "k1", "muff", "level")
+    d.set_dial_knob(id, "f1", "muff", "level")
+    check d.dial_knob(id, "k1") == ("muff", "level")
+    check d.dial_control(id, "f1")["kind"].get_str == "fader"
+    check d.dials_moving("muff") == @[("dial", id & "/k1"), ("dial", id & "/f1")]
+    check not d.dial_ok(PEDAL_ID, "level") and d.dial_ok("muff", "tone")
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == ""
+    d.set_dial_knob(id, "k1", "muff", "tone")             # another knob: the one control
+    check d["controls"].get_elems.count_it(it{"part"}.get_str == "k1") == 1
+    d.set_dial_knob(id, "k1", "", "")                     # none
+    check d.dial_control(id, "k1") == nil
+    d.set_dial_knob(id, "k2", "muff", "tone")
+    d.delete_part("muff", "tone")                         # the knob it moved, gone: the control too
+    check d.dial_control(id, "k2") == nil and d.dial_control(id, "f1") != nil
+    d.delete_part(id, "f1")                               # the fader gone
+    check d.dial_control(id, "f1") == nil
+    let k = d.add_capability(id, W_DIAL)
+    check d.gear(id).find_part(k)["cc"].get_int notin [74, 71, 76, 77, 93, 18, 19, 16]
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
   test "a switch's Exclusive group: the pedal's own, kept through the pedal and back":
