@@ -7,13 +7,20 @@
 // through untouched and nothing is analyzed or sent. The audio always goes
 // through untouched; it never mutes.
 //
+// It's also the plugin's SysEx bridge (SysExBridge.swift, BridgeHub.swift): while
+// that's on, what the pedal says about its tuner also comes straight from the
+// pedal (a host that drops SysEx never passes TUNER to the plugin), and PITCH also
+// goes straight to the pedal, besides the plugin's MIDI output (TUNER.md, "The bridge").
+//
 // Threads: the render block (the audio thread) passes the audio on, reads the
 // MIDI coming in, and, while open, copies the first channel into a ring and
 // sends what the reporter says. A thread of its own detects the pitch (YIN,
 // TunerKit) about 25 times a second, woken by the render block when there's a
 // new 40 ms of audio: while closed it's never woken, so it costs nothing. They
 // share the ring and the latest reading under a lock the audio thread only
-// ever tries (never waits on).
+// ever tries (never waits on). PITCH's direct copy goes the same way: the audio
+// thread leaves the latest frame for a sender thread (CoreMIDI's sends aren't for
+// the audio thread), and the bridge leaves the pedal's TUNER for the audio thread.
 
 import AudioToolbox
 import AVFoundation
@@ -38,17 +45,42 @@ final class TunerKernel {
   private(set) var open = false           // the pedal's tuner is up
   var bypassed = false                    // the host's bypass: not analyzed either
   var midiOut: AUMIDIOutputEventBlock?
+  private var directOn = false            // PITCH's direct copy wanted (the bridge's): set by start
+  /// Render cycles so far (the heartbeat reads it; nothing waits on it).
+  let cycles = UnsafeMutablePointer<Int>.allocate(capacity: 1)
+
+  // The bridge's TUNER, for the audio thread (it only tries the lock).
+  private let pendingLock = UnsafeMutablePointer<os_unfair_lock>.allocate(capacity: 1)
+  private var pendingOpen: Int8 = -1      // -1 nothing new, 0 closed, 1 opened
+
+  // PITCH's direct copy, for the sender thread: the latest frame (each is the whole reading).
+  private let outLock = UnsafeMutablePointer<os_unfair_lock>.allocate(capacity: 1)
+  private let outFrame = UnsafeMutablePointer<UInt8>.allocate(capacity: 16)
+  private var outCount = 0
+  private var outSeq = 0
+  private let outWake = DispatchSemaphore(value: 0)
 
   // The detecting thread's own.
   private var detector = PitchDetector(sampleRate: 48_000, window: window)
   private let wake = DispatchSemaphore(value: 0)
-  private var thread: Thread?
-  private var stopping = false
+  // (Each thread holds its run and its semaphore: woken to stop, it touches nothing else.)
+  private final class Run {
+    private let lock = NSLock()
+    private var _stopping = false
+    var stopping: Bool {
+      get { lock.lock(); defer { lock.unlock() }; return _stopping }
+      set { lock.lock(); _stopping = newValue; lock.unlock() }
+    }
+  }
+  private var run: Run?                   // the threads' (each start a new one: a stopped one's never woken again)
   private var hop = 1920                  // samples between readings (40 ms: 25 a second)
   private let snapshot = UnsafeMutablePointer<Float>.allocate(capacity: window)
 
   init() {
     lock.initialize(to: os_unfair_lock())
+    pendingLock.initialize(to: os_unfair_lock())
+    outLock.initialize(to: os_unfair_lock())
+    cycles.initialize(to: 0)
     ring.initialize(repeating: 0, count: Self.ringSize)
     snapshot.initialize(repeating: 0, count: Self.window)
   }
@@ -56,33 +88,70 @@ final class TunerKernel {
   deinit {
     stop()
     lock.deallocate()
+    pendingLock.deallocate()
+    outLock.deallocate()
+    outFrame.deallocate()
+    cycles.deallocate()
     ring.deallocate()
     snapshot.deallocate()
   }
 
-  func start(sampleRate: Double) {
+  /// `direct`: where PITCH's direct copy goes (the bridge), called on the sender thread.
+  func start(sampleRate: Double, direct: (([UInt8]) -> Void)? = nil) {
     stop()
     detector = PitchDetector(sampleRate: sampleRate, window: Self.window)
     hop = max(256, Int(sampleRate / 25))
-    stopping = false
-    let t = Thread { [unowned self] in self.detecting() }
+    let r = Run()
+    run = r
+    let w = wake, o = outWake
+    let t = Thread { [unowned self] in self.detecting(r, w) }
     t.name = "iCap'n tuner"
     t.qualityOfService = .userInteractive
-    thread = t
     t.start()
+    directOn = direct != nil
+    if let direct = direct {
+      let s = Thread { [unowned self] in self.sending(r, o, direct) }
+      s.name = "iCap'n tuner to the pedal"
+      s.qualityOfService = .userInteractive
+      s.start()
+    }
   }
 
   func stop() {
-    guard thread != nil else { return }
-    stopping = true
+    guard let r = run else { return }
+    r.stopping = true
     wake.signal()
-    thread = nil
+    outWake.signal()
+    run = nil
   }
 
-  private func detecting() {
+  /// The bridge heard the pedal's TUNER (any thread): the audio thread takes it next cycle.
+  func pedalSaid(_ open: Bool) {
+    os_unfair_lock_lock(pendingLock)
+    pendingOpen = open ? 1 : 0
+    os_unfair_lock_unlock(pendingLock)
+  }
+
+  private func sending(_ r: Run, _ wake: DispatchSemaphore, _ direct: ([UInt8]) -> Void) {
+    var sent = 0
+    var frame = [UInt8](repeating: 0, count: 16)
     while true {
       wake.wait()
-      if stopping { return }
+      if r.stopping { return }
+      os_unfair_lock_lock(outLock)
+      let seq = outSeq, n = outCount
+      for k in 0..<n { frame[k] = outFrame[k] }
+      os_unfair_lock_unlock(outLock)
+      if seq == sent { continue }
+      sent = seq
+      direct(Array(frame[0..<n]))
+    }
+  }
+
+  private func detecting(_ r: Run, _ wake: DispatchSemaphore) {
+    while true {
+      wake.wait()
+      if r.stopping { return }
       os_unfair_lock_lock(lock)
       let end = written
       for i in 0..<Self.window {
@@ -102,6 +171,13 @@ final class TunerKernel {
   /// The MIDI coming in this render cycle: the pedal's TUNER message opens or
   /// closes the tuner; nothing else is read.
   func events(_ head: UnsafePointer<AURenderEvent>?, at time: AUEventSampleTime) {
+    cycles.pointee &+= 1
+    if os_unfair_lock_trylock(pendingLock) {
+      let p = pendingOpen
+      pendingOpen = -1
+      os_unfair_lock_unlock(pendingLock)
+      if p >= 0 { setOpen(p == 1, at: time) }
+    }
     var ev = head
     while let e = ev {
       let type = e.pointee.head.eventType
@@ -154,12 +230,22 @@ final class TunerKernel {
   }
 
   private func send(_ frame: UnsafeBufferPointer<UInt8>, at time: AUEventSampleTime) {
-    guard let out = midiOut, let p = frame.baseAddress else { return }
-    _ = out(time, 0, frame.count, p)
+    guard let p = frame.baseAddress else { return }
+    if let out = midiOut { _ = out(time, 0, frame.count, p) }
+    if directOn, frame.count <= 16, os_unfair_lock_trylock(outLock) {   // (busy: the next reading's 40 ms off)
+      for k in 0..<frame.count { outFrame[k] = p[k] }
+      outCount = frame.count
+      outSeq += 1
+      os_unfair_lock_unlock(outLock)
+      outWake.signal()
+    }
   }
 }
 
-public final class TunerAudioUnit: AUAudioUnit {
+public final class TunerAudioUnit: AUAudioUnit, BridgeHubClient {
+  /// The bridge new instances use instead of the shared one (the tests': a fake MIDI layer).
+  public static var hubForNewUnits: BridgeHub?
+  public let hub: BridgeHub
   private let kernel = TunerKernel()
   private var inputBus: AUAudioUnitBus!
   private var outputBus: AUAudioUnitBus!
@@ -168,6 +254,7 @@ public final class TunerAudioUnit: AUAudioUnit {
 
   public override init(componentDescription: AudioComponentDescription,
                        options: AudioComponentInstantiationOptions = []) throws {
+    hub = Self.hubForNewUnits ?? .shared
     try super.init(componentDescription: componentDescription, options: options)
     let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
     inputBus = try AUAudioUnitBus(format: format)
@@ -175,7 +262,14 @@ public final class TunerAudioUnit: AUAudioUnit {
     inputs = AUAudioUnitBusArray(audioUnit: self, busType: .input, busses: [inputBus])
     outputs = AUAudioUnitBusArray(audioUnit: self, busType: .output, busses: [outputBus])
     maximumFramesToRender = 4096
+    hub.attach(self)
   }
+
+  deinit { hub.detach(self) }
+
+  // BridgeHubClient
+  public func pedalTuner(_ open: Bool) { kernel.pedalSaid(open) }
+  public var audioCycles: Int { kernel.cycles.pointee }
 
   public override var inputBusses: AUAudioUnitBusArray { inputs }
   public override var outputBusses: AUAudioUnitBusArray { outputs }
@@ -192,7 +286,8 @@ public final class TunerAudioUnit: AUAudioUnit {
     }
     try super.allocateRenderResources()
     kernel.midiOut = midiOutputEventBlock
-    kernel.start(sampleRate: outputBus.format.sampleRate)
+    let hub = self.hub
+    kernel.start(sampleRate: outputBus.format.sampleRate, direct: { [weak hub] in hub?.toPedal($0) })
   }
 
   public override func deallocateRenderResources() {

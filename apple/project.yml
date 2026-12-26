@@ -40,7 +40,8 @@ targets:
         script: |
           "${SRCROOT}/copy_site.sh" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/site"
         basedOnDependencyAnalysis: false
-  # The tuner's AUv3 (TUNER.md): an audio effect with MIDI in and out, for AUM and Loopy Pro.
+  # The plugin's AUv3, "iCap'n" (TUNER.md): the tuner, an audio effect with MIDI in and out, for AUM,
+  # Loopy Pro and Cubasis, and the SysEx bridge between the pedal and other gear.
   iCapnTuner:
     type: app-extension
     platform: iOS
@@ -52,6 +53,8 @@ targets:
       - package: TunerKit
       - sdk: AudioToolbox.framework
       - sdk: AVFoundation.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: CoreMIDI.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.icapn.editor.tuner
