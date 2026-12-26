@@ -1,0 +1,155 @@
+{
+  "icapn_gear": 1,
+  "id": "arturia_minilab3",
+  "openmidi": {
+    "brand": "arturia",
+    "model": "",
+    "why": "not in OpenMIDI's snapshot; and here as a controller the pedal plays (CONTROLLERS.md), in its DAW mode"
+  },
+  "featured": true,
+  "title": "MiniLab 3 (knobs, faders, pads)",
+  "maker": "Arturia",
+  "model": "MiniLab 3",
+  "kind": "controller",
+  "covers": "the MiniLab 3 in its DAW mode, as the community's reverse engineering describes it: nothing here is confirmed on a unit yet",
+  "sources": [
+    {
+      "id": "gist",
+      "ref": "a GitHub gist on the MiniLab 3's DAW-mode SysEx (Janiczek, 04a87c2534b9d1435a1d8159c742d260)",
+      "url": "https://gist.github.com/Janiczek/04a87c2534b9d1435a1d8159c742d260",
+      "kind": "community",
+      "confidence": "low",
+      "note": "community, unverified: the init, the screen's text and popups, the pads' colors"
+    },
+    {
+      "id": "hb785",
+      "ref": "helgobox issue 785 (Arturia's Reason script for the MiniLab 3, as read there)",
+      "url": "https://github.com/helgoboss/helgobox/issues/785",
+      "kind": "forum",
+      "confidence": "low",
+      "note": "community, unverified: the popup block, 31 characters a line"
+    },
+    {
+      "id": "placeholder",
+      "ref": "placeholders: the CCs and notes a DAW-mode MiniLab 3 is reported to send, to check on the unit",
+      "url": "",
+      "kind": "inferred",
+      "confidence": "low",
+      "note": "set each knob's, fader's and pad's number in the gear to what the unit sends (the pedal's MIDI log shows it)"
+    }
+  ],
+  "source": "placeholder",
+  "notes": "Its 8 knobs and 4 faders move gear knobs you pick (a dial or fader control each), its 8 pads (bank A) are pads the pedal plays and colors (RGB). The pedal shows a knob's name and value on the MiniLab's screen whenever it changes. Community, unverified: the CCs, notes, the knobs' encoding (relative here; absolute if they jump) and every SysEx message are to check on a unit. Cubasis on an iPhone may not pass SysEx between devices: then the knobs and pads still work, without the screen's popups or the pads' colors. CONTROLLERS.md.",
+  "gear": {
+    "name": "MiniLab 3",
+    "channel": 1,
+    "controller": "minilab3",
+    "encoding": "relative",
+    "dials": [
+      {
+        "id": "k1",
+        "name": "Knob 1",
+        "cc": 74
+      },
+      {
+        "id": "k2",
+        "name": "Knob 2",
+        "cc": 71
+      },
+      {
+        "id": "k3",
+        "name": "Knob 3",
+        "cc": 76
+      },
+      {
+        "id": "k4",
+        "name": "Knob 4",
+        "cc": 77
+      },
+      {
+        "id": "k5",
+        "name": "Knob 5",
+        "cc": 93
+      },
+      {
+        "id": "k6",
+        "name": "Knob 6",
+        "cc": 18
+      },
+      {
+        "id": "k7",
+        "name": "Knob 7",
+        "cc": 19
+      },
+      {
+        "id": "k8",
+        "name": "Knob 8",
+        "cc": 16
+      }
+    ],
+    "faders": [
+      {
+        "id": "f1",
+        "name": "Fader 1",
+        "cc": 82
+      },
+      {
+        "id": "f2",
+        "name": "Fader 2",
+        "cc": 83
+      },
+      {
+        "id": "f3",
+        "name": "Fader 3",
+        "cc": 85
+      },
+      {
+        "id": "f4",
+        "name": "Fader 4",
+        "cc": 17
+      }
+    ],
+    "pads": [
+      {
+        "id": "p1",
+        "name": "Pad 1",
+        "note": 36
+      },
+      {
+        "id": "p2",
+        "name": "Pad 2",
+        "note": 37
+      },
+      {
+        "id": "p3",
+        "name": "Pad 3",
+        "note": 38
+      },
+      {
+        "id": "p4",
+        "name": "Pad 4",
+        "note": 39
+      },
+      {
+        "id": "p5",
+        "name": "Pad 5",
+        "note": 40
+      },
+      {
+        "id": "p6",
+        "name": "Pad 6",
+        "note": 41
+      },
+      {
+        "id": "p7",
+        "name": "Pad 7",
+        "note": 42
+      },
+      {
+        "id": "p8",
+        "name": "Pad 8",
+        "note": 43
+      }
+    ]
+  }
+}

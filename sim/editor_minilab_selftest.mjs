@@ -1,0 +1,207 @@
+// A MiniLab 3 in the editor (CONTROLLERS.md; ADVANCED-EDITOR.md, "The pedal"), in a
+// real browser on its own simulator: a rig with a Muff and a MiniLab 3 whose knob 1
+// moves the Muff's Level, its pad 2 a control. Its knobs, faders and pads are cells
+// under the pedal; knob 1 shows the Level at the value the pedal says; Play turns it
+// (a drag up, the wheel: relative CCs to the pedal, the Level following); the
+// pedal's popup and Pad 2's RGB color reach the editor; Select opens a knob's panel,
+// where picking another gear knob remaps it; the gear's panel sets the knobs'
+// encoding (absolute: Play sends where the knob is); "?" / "connected" from the
+// stream's Arturia bit.
+//   node sim/editor_minilab_selftest.mjs                  both engines
+//   ICAP_SIM_ENGINE=host node sim/editor_minilab_selftest.mjs   one
+//   PNG=/some/dir node sim/editor_minilab_selftest.mjs        the editor, with the knob's panel open, as a picture too
+// Needs Google Chrome (CHROME=path to override) and the built editor and
+// simulator (web/editor/build.sh, sim/web/build.sh).
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { exitWhenIdle } from './exit-when-idle.mjs';
+import { server as serve, chrome as launch_chrome } from './editor-harness.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let failed = 0;
+const check = (name, ok, extra = '') => {
+  if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name);
+};
+
+const SHIM = `(() => {
+  window.__sims = [];
+  let S = null;
+  Object.defineProperty(window, 'IcapSim', { configurable: true, get: () => S, set(v) {
+    S = function (o) { const s = new v(o); window.__sims.push(s); return s; };
+  } });
+})();`;
+
+async function browser() {
+  const { proc: chrome, ws } = await launch_chrome(CHROME, mkdtempSync(join(tmpdir(), 'icapn-minilab-')));
+  let id = 0;
+  const pending = new Map();
+  const errors = [];
+  ws.addEventListener('message', (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  });
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: SHIM });
+  const evaluate = async (js) => {
+    const r = await send('Runtime.evaluate', { expression: js, returnByValue: true, awaitPromise: true });
+    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? 'error');
+    return r.result?.result?.value;
+  };
+  return { send, evaluate, errors, close: () => { ws.close(); chrome.kill(); } };
+}
+
+const LAB = {
+  name: 'MiniLab 3', channel: 1, controller: 'minilab3', encoding: 'relative',
+  dials: [{ id: 'k1', name: 'Knob 1', cc: 74 }, { id: 'k2', name: 'Knob 2', cc: 71 }],
+  faders: [{ id: 'f1', name: 'Fader 1', cc: 82 }],
+  pads: [{ id: 'p1', name: 'Pad 1', note: 36 }, { id: 'p2', name: 'Pad 2', note: 37 }],
+};
+const MUFF = { name: 'Muff', channel: 2, knobs: [{ id: 'level', name: 'Level', cc: 20 }, { id: 'tone', name: 'Tone', cc: 21 }] };
+const CONTROLS = [
+  { kind: 'dial', gear: 'lab', part: 'k1', knob: { gear: 'muff', part: 'level' } },
+  { kind: 'pad', gear: 'lab', part: 'p2', on: { press: [{ op: 'toggle', gear: 'host', part: 'rec' }] },
+    light: { when: { on: 'host', part: 'rec' }, color: 1 } },
+];
+
+const H = `
+  window.__t = {
+    mac: /mac|iphone|ipad/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform),
+    doc() { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return JSON.parse(localStorage.getItem('icapn-rig:' + r.current)); },
+    hit(el, sel) {
+      const o = { bubbles: true, cancelable: true, button: 0 };
+      if (sel) o[__t.mac ? 'metaKey' : 'ctrlKey'] = true;
+      el.dispatchEvent(new PointerEvent('pointerdown', o));
+      window.dispatchEvent(new PointerEvent('pointerup', o));
+      el.dispatchEvent(new MouseEvent('click', o));
+      return 'ok';
+    },
+    drag(el, dy) {                                   // pressed, moved up dy px, let go
+      const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      const o = (y) => ({ bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y });
+      el.dispatchEvent(new PointerEvent('pointerdown', o(y)));
+      for (let k = 1; k <= 4; k++) window.dispatchEvent(new PointerEvent('pointermove', o(y - dy * k / 4)));
+      window.dispatchEvent(new PointerEvent('pointerup', o(y - dy)));
+      return 'ok';
+    },
+    wheel(el, up) { el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: up ? -100 : 100 })); return 1; },
+    dial: (id) => document.querySelector('#left .dialc[data-id="lab/' + id + '"]'),
+    pad: (id) => document.querySelector('#left .padc[data-id="lab/' + id + '"]'),
+    light: (id) => __t.pad(id)?.querySelector('.padl')?.style.background ?? '',
+    sel: () => document.querySelector('.rbody')?.dataset.sel ?? '',
+    title: () => document.querySelector('.form .title')?.textContent ?? '',
+    play: () => document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'false',
+    setting(v) { document.querySelector('.bar .seg .btn.' + (v === 'play' ? 'play' : 'pick')).click(); return 1; },
+    choose(aria, v) {
+      const s = document.querySelector('.form select[aria-label="' + aria + '"]');
+      if (!s) return 0;
+      s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return 1;
+    },
+  }; 1`;
+
+async function scenario(engine, base) {
+  console.log(`-- ${engine}`);
+  const b = await browser();
+  const { evaluate: ev } = b;
+  const until = async (js, ms = 8000) => {
+    const end = Date.now() + ms;
+    for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
+  };
+  try {
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=${engine}` });
+    await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    await ev(H);
+    const probs = `document.querySelector('.bar .btn.probs')?.textContent ?? ''`;
+    const before = await ev(probs);
+    await ev(`(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); const k = 'icapn-rig:' + r.current;
+      const d = JSON.parse(localStorage.getItem(k));
+      d.gear.muff = ${JSON.stringify(MUFF)};
+      d.gear.lab = ${JSON.stringify(LAB)};
+      d.gear.host = { name: 'Host', channel: 3, toggles: [{ id: 'rec', cc: 30 }] };   // (the rig's DAW kept)
+      d.controls.push(...${JSON.stringify(CONTROLS)});
+      localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('icapn-sim-hidden', '0'); return 1; })()`);
+    await b.send('Page.reload');
+    await until(`__sims.length > 0 && !!document.querySelector('#left .dialc')`, 15000);
+    await ev(H);
+    await ev(`window.__esim = __sims.at(-1); window.__in = [];
+      const s = __esim.sendMidi.bind(__esim); __esim.sendMidi = (m = []) => { __in.push(...m); return s(m); }; 1`);
+    check('the MiniLab adds no problems', (await ev(probs)) === before, `${before} -> ${await ev(probs)}`);
+    check('the MiniLab under the pedal: 2 knobs and a fader, 2 pads',
+          await ev(`document.querySelectorAll('#left .dialc').length === 3 && document.querySelectorAll('#left .padc').length === 2`));
+    check('knob 1 moves the Muff\'s Level, at the pedal\'s value (64); knob 2, dashed (moves nothing)',
+          await until(`/Muff Level 64/.test(__t.dial('k1').textContent) && __t.dial('k2').classList.contains('unset')`, 10000),
+          await ev(`__t.dial('k1').textContent`));
+    check('Pad 2 lit as the pedal lights it: RGB, unlit red (10%)', await until(`/rgb\\(26, 4, 4\\)/.test(__t.light('p2'))`, 10000),
+          await ev(`__t.light('p2')`));
+    await ev(`__t.setting('play')`);
+    await until(`__t.play()`, 2000);
+    await ev(`__in.length = 0; __t.drag(__t.dial('k1'), 9)`);
+    check('Play, knob 1 dragged up 9 px: relative turns to the pedal (CC 74, 65 and up)',
+          await until(`__in.length >= 3 && __in.every((b, k) => k % 3 !== 0 || b === 0xb0) && __in.filter((b, k) => k % 3 === 2).every((v) => v > 64)`, 3000),
+          await ev(`__in.join()`));
+    check('...the Level follows (67), as the pedal says it', await until(`/Muff Level 67/.test(__t.dial('k1').textContent)`, 5000),
+          await ev(`__t.dial('k1').textContent`));
+    check('...the pedal\'s popup on the MiniLab\'s screen, shown by its name', await until(`/Muff Level 67/.test(document.querySelector('#left .labsaid')?.textContent ?? '')`, 5000),
+          await ev(`document.querySelector('#left .labsaid')?.textContent`));
+    await ev(`__in.length = 0; __t.wheel(__t.dial('k1'), false)`);
+    check('...the wheel down: one turn down (63)', await until(`__in.join() === '176,74,63'`, 3000), await ev(`__in.join()`));
+    check('...66', await until(`/Muff Level 66/.test(__t.dial('k1').textContent)`, 5000));
+    await ev(`__in.length = 0; __t.hit(__t.pad('p2'))`);
+    check('Pad 2 pressed: its note to the pedal; lit red at full (RGB)',
+          (await until(`/rgb\\(255, 42, 42\\)/.test(__t.light('p2'))`, 5000)) && (await ev(`__in.slice(0, 3).join()`)) === '144,37,127',
+          await ev(`__t.light('p2') + ' ' + __in.join()`));
+    await ev(`__t.setting('edit')`);
+    await until(`!__t.play()`, 2000);
+    await ev(`__in.length = 0; __t.hit(__t.dial('k2'))`);
+    check('Select, a click on knob 2: its panel', await until(`__t.title() === 'Knob 2'`, 3000), await ev(`__t.title()`));
+    check('...not turned', (await ev(`__in.length`)) === 0);
+    await ev(`(() => { const b = [...document.querySelectorAll('.form .parts button')][0]; b.click(); return 1; })()`);
+    await until(`!!document.querySelector('#left .gear.target, #left [data-t="gear"].target')`, 3000);
+    await ev(`__t.hit(document.querySelector('#left [data-t="gear"][data-id="muff"]'))`);
+    check('...Moves: the Muff picked, then its Tone', (await until(`__t.choose('Knob 2: which', 'tone')`, 3000)) &&
+          (await until(`(__t.doc().controls || []).some((c) => c.kind === 'dial' && c.part === 'k2' && c.knob.part === 'tone')`, 3000)),
+          JSON.stringify(await ev(`__t.doc().controls`)));
+    if (process.env.PNG) {
+      const shot = await b.send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(join(process.env.PNG, `editor-minilab-${engine}.png`), Buffer.from(shot.result.data, 'base64'));
+    }
+    check('...knob 2 shows it', await until(`/Muff Tone/.test(__t.dial('k2').textContent)`, 5000), await ev(`__t.dial('k2').textContent`));
+    await ev(`__t.hit(document.querySelector('#left [data-t="gear"][data-id="lab"]'))`);
+    check('the MiniLab\'s panel: Controller, Knobs turn, its knobs and faders',
+          await until(`!!document.querySelector('.form select[aria-label="Controller"]') && !!document.querySelector('.form select[aria-label="Knobs turn"]')`, 3000));
+    await ev(`__t.choose('Knobs turn', 'absolute')`);
+    check('...Knobs turn: absolute', await until(`!('encoding' in __t.doc().gear.lab)`, 3000), JSON.stringify(await ev(`__t.doc().gear.lab`)));
+    await until(`/Muff Level/.test(__t.dial('k1').textContent) && __sims.length > 0`, 5000);
+    await sleep(1500);                              // (the rig to the simulator)
+    await ev(`window.__in.length = 0; if (__sims.at(-1) !== __esim) { window.__esim = __sims.at(-1);   // (a new simulator: listened to)
+      const s2 = __esim.sendMidi.bind(__esim); __esim.sendMidi = (m = []) => { __in.push(...m); return s2(m); }; } 1`);
+    await ev(`__t.setting('play')`);
+    await until(`__t.play()`, 2000);
+    await ev(`__t.wheel(__t.dial('k1'), true); __t.wheel(__t.dial('k1'), true)`);
+    check('...Play: where the knob is (64 first), then 65, 66', await until(`__in.join() === '176,74,64,176,74,65,176,74,66'`, 3000), await ev(`__in.join()`));
+    const badge = `document.querySelector('#left .padrow .padlink')?.textContent ?? ''`;
+    check('the MiniLab: "?" (nothing answers the simulator)', await until(`${badge} === '?'`, 8000), await ev(badge));
+    await ev(`__esim.sendMidi([0xf0, 0x7e, 0x7f, 0x06, 0x02, 0x00, 0x20, 0x6b, 0x02, 0x00, 0x04, 0x00, 1, 0, 0, 0, 0xf7]); 1`);
+    check('...an Arturia Identity Reply: "connected"', await until(`${badge} === 'connected'`, 5000), await ev(badge));
+    await ev(`__esim.sendMidi([0xf0, 0x7e, 0x00, 0x06, 0x02, 0x47, 0x55, 0x00, 0x19, 0x00, 1, 0, 0, 0, 0xf7]); 1`);
+    check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
+  } finally { b.close(); }
+}
+
+const srv = await serve(ROOT);
+try {
+  const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['host', 'nemu'];
+  for (const e of engines) await scenario(e, `http://127.0.0.1:${srv.port}`);
+} finally { srv.stop(); }
+console.log(failed ? `${failed} FAILED` : 'all passed');
+process.exitCode = failed ? 1 : 0;
+exitWhenIdle();
