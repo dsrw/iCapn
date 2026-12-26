@@ -76,8 +76,9 @@ its own wire. The app's tuner listens for it.
 ## The app's tuner (AUv3)
 
 `apple/iCapnTuner` is an Audio Unit extension in the iCap'n app (iPhone, iPad and Mac):
-**iCap'n: Tuner**, by ICap. It's a music effect (`aumf`: an audio effect that takes
-MIDI in) with a MIDI output named "Tuner". Its code is `apple/TunerKit`.
+**iCap'n**, by ICap (it was "iCap'n: Tuner"; it's the app's one plugin, the tuner and the
+SysEx bridge below). It's a music effect (`aumf`: an audio effect that takes MIDI in) with a
+MIDI output named "Tuner". Its code is `apple/TunerKit`.
 
 - **Closed** (the start, and whenever the pedal says TUNER closed): bypassed. The audio
   goes through untouched and nothing is analyzed or sent; its detecting thread sleeps.
@@ -103,7 +104,8 @@ as sines and as a plucked-string-like tone, within 1 to 1.5 cents, and noise and
 silence give nothing; PITCH as the firmware makes it, both ways; and the audio unit
 rendered in-process: nothing sent while closed, nothing but PITCH once open (note 39,
 -400 ± 60 hundredths for E♭2 four cents flat, more than 15 a second), no pitch on
-closing, the audio unchanged throughout.
+closing, the audio unchanged throughout; and the same with the host's MIDI left out (as
+in Cubasis), TUNER coming over the bridge and PITCH going to the pedal over it.
 
 A real string's upper partials run slightly sharp (inharmonicity), which pulls a
 time-domain method like YIN a little sharp on low wound strings: about a cent at most
@@ -112,24 +114,147 @@ is the reference if it matters.
 
 ### Setting it up in AUM
 
-1. Add the guitar's input channel, and on it, as an effect, **iCap'n: Tuner** (under
+1. Add the guitar's input channel, and on it, as an effect, **iCap'n** (under
    Audio Unit Extensions, ICap). Put it first, before anything that changes the pitch.
 2. In AUM's MIDI routing matrix:
-   - the pedal's output (`iCap'n MIDI Controller`, or the radio's Mate) → iCap'n: Tuner
+   - the pedal's output (`iCap'n MIDI Controller`, or the radio's Mate) → iCap'n
      (so it hears TUNER);
-   - iCap'n: Tuner's MIDI output ("Tuner") → the pedal's input.
+   - iCap'n's MIDI output ("Tuner") → the pedal's input.
+
+   With the bridge on (below) neither is needed: it hears TUNER and sends PITCH itself.
+   AUM passes SysEx, so either way works; both at once is harmless.
 3. Give a switch on the pedal the Tuner mode (or a step on the Pedal's tuner), press it,
    and play a string.
 
 ### Setting it up in Loopy Pro
 
 1. On the input's channel strip (or the bus the guitar goes through), add an effect:
-   **iCap'n: Tuner**.
+   **iCap'n**.
 2. In its MIDI routing (the audio unit's MIDI input and output): the pedal's MIDI
-   into iCap'n: Tuner, and iCap'n: Tuner's MIDI output ("Tuner") to the pedal.
+   into iCap'n, and iCap'n's MIDI output ("Tuner") to the pedal (or neither, with the bridge on).
 3. As in AUM: open the tuner from the pedal and play.
 
 Neither has been tried on a real iPad with the pedal yet (TODO.md).
+
+### Cubasis
+
+Cubasis drops SysEx, so there the plugin works through the bridge: add **iCap'n** as an
+insert effect on the guitar's audio track, leave the bridge on, and nothing needs routing
+for the tuner. Not tried yet: "Testing the bridge" below is the first check.
+
+## The bridge: SysEx past a host that drops it
+
+Cubasis passes notes and CCs between the pedal and other MIDI gear on the iPhone, but drops
+all SysEx (Steinberg's staff said so in 2021; a user found its MIDI Thru dropped it in 2024).
+The pedal needs SysEx both ways with a controller: it sends a MiniLab 3 its screen text,
+popups and pad colors (Arturia's `F0 00 20 6B ...`), and asks controllers who they are with
+a Device Inquiry (`F0 7E 7F 06 01 F7`) whose Identity Replies have to come back (PADS.md);
+and the tuner's TUNER and PITCH are SysEx too. So the plugin carries SysEx itself, with a
+CoreMIDI client of its own (an app extension may have one; it can't make virtual ports, and
+needs none):
+
+- **From the pedal** (a port named like "iCap'n MIDI Controller", or the radio's "Midi
+  Mate"): every SysEx message that isn't ours goes to every other piece of gear. Ours (`F0
+  7D`, our manufacturer ID: SYSEX.md) never go to other gear; the plugin reads them: TUNER
+  opens and closes its tuner, so in Cubasis the tuner works with nothing routed to it.
+- **From any other gear:** every SysEx message goes to the pedal (all of its ports: USB and
+  the Mate).
+- **PITCH** goes to the pedal directly, and on the plugin's MIDI output as before.
+- **Notes, CCs, clock: never.** The host carries those; doubling them would play every note
+  twice.
+
+Gear is hardware: other apps' virtual ports, the network session and the IAC bus are left
+alone, and so is a thru port (a name with "thru": a MiniLab's "DIN THRU" goes out its MIDI
+jack to whatever's plugged in there). A controller's other ports each get the messages (a
+MiniLab has several). SysEx split across packets is put back together before it's passed on,
+and it's sent in runs of at most 252 bytes (hardware has taken 256-byte packets: AUM's note
+on SysEx to hardware). Gear comes and goes (a hub replugged): the bridge follows CoreMIDI's
+setup changes, listening to each new port.
+
+**On by default**, with a switch in the plugin's window ("Pass SysEx between the pedal and
+your other gear"). The switch is the plugin's, not a song's: it stays as you left it, for
+every instance. Every instance in a host shares one bridge, so two tracks with the plugin
+still pass each message once. Off, the plugin uses the host's MIDI alone, as before.
+
+**Twice is harmless.** A host that passes SysEx itself (AUM, with the pedal routed to the
+MiniLab, or the plugin's MIDI output routed to the pedal) delivers those messages twice: a
+Device Inquiry gets two replies, screen text and pad colors are drawn twice the same, TUNER
+twice is the same state. PITCH twice is the same reading twice: each frame is the whole
+reading, and the pedal shows each as it comes (`tuner.pitch`, `src/icaptain/tuner.nim`). If
+the host's path lags by more than a reading (40 ms), an old reading can show for that long;
+both paths end on the same frame, so it settles. The host's path stays because it's what
+works where the bridge can't. There's no loop: the bridge passes only SysEx and only between
+hardware, and the pedal echoes no SysEx (its USB thru is channel messages). Turn the bridge
+off where the host passes SysEx if you'd rather it did it alone.
+
+**What only a phone can tell.** Shipping AUv3s (RouteMIDI, MIDI Tools' Route, Wotja) send
+to hardware from their own CoreMIDI client, so sending should work. Whether a plugin can
+also receive from hardware (`MIDIPortConnectSource` in an app extension), and SysEx that
+way, has no public evidence either way. CoreMIDI also goes quiet while a process is
+suspended: the plugin lives as long as its host has it loaded and is running (Cubasis keeps
+running in the background while it plays audio). The test screen answers both.
+
+**If receiving from hardware doesn't work** (the plan, not built): the sending half still
+does, so the pedal would encode its controller messages (screen text, popups, pad colors,
+the Device Inquiry, TUNER) as CCs on a private channel, which Cubasis does pass to the
+plugin's MIDI input (the pedal routed to the guitar track). The plugin would decode them and
+send the SysEx to the gear itself, and PITCH to the pedal directly. Replies couldn't come
+back that way, so the pedal would take its controller as not answering and keep refreshing
+the pads' lights, as it does with any host that passes no SysEx (PADS.md).
+
+### Testing the bridge
+
+The plugin's window has a **Bridge test ▸** button under the switch. It opens the test: Run
+test lists every MIDI port the plugin sees (and whether it's listening to each), sends a
+Device Inquiry to every piece of gear and HELLO to the pedal (answered INFO: SYSEX.md), and
+lists the answers with when and where they came from. MiniLab text puts "iCap'n bridge" and
+the time on a MiniLab's screen: the sending half alone. From Run test on, a ♥ line every 5
+seconds says what came and went since the last, whether the host was rendering audio ("audio
+N cycles"), and whether it's in front or in the background. Copy log copies all of it.
+"Send with" picks CoreMIDI's way of sending: event lists (the default) or packet lists, in
+case one doesn't reach the gear.
+
+1. Build and install the app on the iPhone (Xcode, a team set under Signing for both
+   targets, iCapn and iCapnTuner: apple/README.md), and open it once, so iOS registers the
+   plugin.
+2. The pedal and the MiniLab 3 on the hub into the iPhone, as usual. Open Cubasis.
+3. On the guitar's audio track, add **iCap'n** as an insert effect (Audio Unit effects,
+   ICap), and open its window. The line under the switch should name the pedal and the
+   MiniLab: "The pedal: iCap'n MIDI Controller. Other gear: Minilab3 MIDI, ...".
+4. **In front:** tap Bridge test ▸, then Run test. Within a second, Answers should show
+   `INFO: "iCap'n", protocol ..., firmware ...` from the pedal and `Identity Reply: Arturia
+   (00 20 6B) ...` from the MiniLab. Tap MiniLab text and look at the MiniLab's screen.
+   Press a few of the pedal's switches and turn a MiniLab knob; wait for two ♥ lines.
+5. **In the background:** start Cubasis playing (with its background audio setting on), and
+   go to the Home Screen for about a minute. Meanwhile, press the pedal's switches (one that
+   changes the MiniLab's screen, if the rig has one), and open the pedal's tuner and play a
+   string. Come back to Cubasis and open the plugin's window.
+6. Copy log, and paste it to us.
+
+What it means:
+
+- **"MIDI client: made (OSStatus 0)"**: the plugin may use CoreMIDI. Any other number (say
+  -10844, kMIDINotPermitted): not in this host, and nothing of the bridge can work there:
+  tell us the number.
+- **Sources "listening"**: connecting to the gear worked. "not listening (OSStatus n)":
+  connecting was refused, so receiving can't work (the fallback above).
+- **INFO and an Identity Reply under Answers**: receiving from hardware works, SysEx both
+  ways. The bridge does the whole job.
+- **Device Inquiry "sent", no answers, and ♥ lines saying "SysEx in 0" and "other MIDI in 0
+  bytes" while you pressed switches**: receiving from hardware doesn't work in a plugin. If
+  MiniLab text showed on the MiniLab's screen, sending does: the fallback above is the plan.
+- **Nothing on the MiniLab's screen either**: try Send with: Packet lists, and MiniLab text
+  again. If that doesn't show either, sending from the plugin doesn't work in this host.
+- **♥ lines every 5 seconds while it was away**, after "the host is in the background", with
+  counts above 0 when you pressed switches: it keeps working with Cubasis in the
+  background. A gap in the ♥ lines from "the host is in the background" to "the host is in
+  front": the plugin was suspended, and the bridge works only with Cubasis in front (or
+  playing: "audio N cycles" says whether it was).
+- **"TUNER opened" in the log, and the pedal's tuner showing the string**: the tuner works in
+  Cubasis through the bridge.
+- **Cubasis doesn't list iCap'n among its insert effects**: it's a music effect (`aumf`, an
+  effect with MIDI in); tell us. A plain audio effect (`aufx`) would do with the bridge on,
+  since TUNER comes over it.
 
 ## Licenses
 
@@ -141,6 +266,11 @@ Csound's ptrack, AudioKit's or Soundpipe's pitch trackers, or any GPL or LGPL co
 
 ## Where it is
 
+- `apple/TunerKit`: the plugin. The detector (`PitchDetector.swift`), PITCH and TUNER
+  (`TunerMIDI.swift`), the audio unit (`TunerAudioUnit.swift`), the bridge
+  (`SysExBridge.swift`: the rules, behind a MIDI layer the tests fake; `CoreMIDILayer.swift`,
+  `UMP.swift`, `BridgeHub.swift`) and its test screen's log (`BridgeMonitor.swift`);
+  `apple/iCapnTuner/PluginViewController.swift` makes the unit and draws its window.
 - `src/icaptain/tuner.nim`: the reading (PITCH, note + bend, Fractal's), idle, the names.
   `sysex/codec.nim`: `CMD_PITCH`, `pitch_frame`.
 - `src/icaptain/engine.nim` (`Engine.tuner`, the Tuner switch), `io_core.nim` (MIDI in
@@ -152,4 +282,8 @@ Csound's ptrack, AudioKit's or Soundpipe's pitch trackers, or any GPL or LGPL co
 - Tests: `tests/test_tuner.nim` (in `test_all`), `tests/test_rules.nim`,
   `tests/test_editor_model.nim`, `node sim/tuner_selftest.mjs` (both engines: a Tuner
   switch, TUNER, the needle, Fractal's message, PITCH with stray notes on every channel
-  between the readings), `swift test` in `apple/TunerKit`.
+  between the readings), `swift test` in `apple/TunerKit` (the bridge too, on a fake MIDI
+  layer: our frames kept from other gear, the Device Inquiry fanned out, replies to the
+  pedal, notes and CCs never passed on, split SysEx put back together, ports coming and
+  going, the test screen's test; `ICAPN_COREMIDI_TEST=1` adds the CoreMIDI layer on this
+  Mac's CoreMIDI, to and from virtual ports the test makes).

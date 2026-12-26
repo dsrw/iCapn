@@ -17,15 +17,42 @@ simulator); what's around them is UIKit:
   `pedal.js` connects as it does in Chrome; WKWebView has no Web MIDI of its own.
 - **Save as a file** goes to the system's file exporter; links out open in the browser.
 
-## The tuner (AUv3)
+## The plugin (AUv3): the tuner and the SysEx bridge
 
-`iCapnTuner` is an Audio Unit extension embedded in the app: **iCap'n: Tuner** (`aumf`,
-`tunr`, `ICap`), for AUM, Loopy Pro and other hosts. Bypassed (the audio through, nothing
-analyzed) until the pedal says its tuner is open; then it detects the pitch (YIN) and
-sends it to the pedal as PITCH, a SysEx frame of ours (`TUNER.md`, `SYSEX.md`). Its code is the Swift
-package `TunerKit` (the detector, the MIDI, the audio unit); the extension only makes the
-unit (`TunerFactory`). `cd TunerKit && swift test` runs its tests on a Mac, the audio unit
-rendered in-process. It has no view of its own yet.
+`iCapnTuner` is an Audio Unit extension embedded in the app: **iCap'n** (`aumf`, `tunr`,
+`ICap`; it was "iCap'n: Tuner"), for AUM, Loopy Pro, Cubasis and other hosts. Two jobs
+(`TUNER.md`):
+
+- **The tuner.** Bypassed (the audio through, nothing analyzed) until the pedal says its
+  tuner is open; then it detects the pitch (YIN) and sends it to the pedal as PITCH, a SysEx
+  frame of ours (`SYSEX.md`).
+- **The bridge** (`TUNER.md`, "The bridge"). Cubasis drops all SysEx, and the pedal needs
+  it both ways with its controllers (a MiniLab 3's screen text and pad colors, the Device
+  Inquiry and its replies), so the plugin passes SysEx itself, with a CoreMIDI client of its
+  own: the pedal's (but never our own frames, `F0 7D`) to every other piece of hardware, the
+  other hardware's to the pedal; never notes or CCs (the host carries those). It also hears
+  TUNER and sends PITCH directly. On by default: the switch in the plugin's window.
+
+Its code is the Swift package `TunerKit`: the detector, the MIDI, the audio unit, and the
+bridge (`SysExBridge.swift`: the rules, over a `BridgeMIDI` layer; `CoreMIDILayer.swift`:
+CoreMIDI, UMP in (`MIDIInputPortCreateWithProtocol`) and `MIDISendEventList` out, `UMP.swift`
+between UMP and bytes; `BridgeHub.swift`: one bridge for every instance in the process;
+`BridgeMonitor.swift`: the test screen's log). The extension makes the unit and its window
+(`PluginViewController`: an `AUViewController`, the extension's principal class).
+`cd TunerKit && swift test` runs the tests on a Mac: the audio unit rendered in-process, and
+the bridge's rules on a fake MIDI layer (nothing reaches CoreMIDI);
+`ICAPN_COREMIDI_TEST=1 swift test` adds the CoreMIDI layer on this Mac's CoreMIDI, to and
+from virtual ports the test makes (no gear).
+
+### The bridge test
+
+Under the switch, **Bridge test ▸** opens a test screen for a five-minute check in Cubasis:
+whether the plugin's MIDI client was made (and its OSStatus), every source and destination
+it sees (and whether it's listening to each), a Device Inquiry to each piece of gear and
+HELLO to the pedal, the answers (INFO, Identity Replies) with when and which port, "MiniLab
+text" (the sending half alone), and a timestamped log with a ♥ line every 5 seconds that
+keeps going while the host is in the background. Copy log puts it all on the clipboard.
+The steps, and what each outcome means: `TUNER.md`, "Testing the bridge".
 
 ## How the panel works
 
@@ -63,8 +90,8 @@ xcodebuild -project iCapn.xcodeproj -scheme iCapn \
 ```
 
 Signing is automatic with no team: fine for the simulator and a Mac build run locally; a phone
-needs a team (Xcode: Signing & Capabilities). The bundle ids `com.icapn.editor` (and the tuner's
-`com.icapn.editor.tuner`) are placeholders. A host finds the tuner once the app has been run.
+needs a team (Xcode: Signing & Capabilities). The bundle ids `com.icapn.editor` (and the plugin's
+`com.icapn.editor.tuner`) are placeholders. A host finds the plugin once the app has been run.
 
 ## Debug builds
 
@@ -77,6 +104,9 @@ needs a team (Xcode: Signing & Capabilities). The bundle ids `com.icapn.editor` 
 - The web views are inspectable (Safari > Develop).
 
 ## Not done yet
+
+- The plugin on a phone: neither the tuner nor the bridge has run in a host on a real iPhone
+  or iPad yet. The bridge test (above) is the first check, in Cubasis.
 
 - A real pedal through the app (the MIDI bridge lists the pedal's ports; connecting, uploads and
   updates aren't tried yet).

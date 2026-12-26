@@ -1,0 +1,233 @@
+// The plugin's AUv3 extension (TUNER.md, apple/README.md): its principal class,
+// which makes the audio unit (TunerKit's TunerAudioUnit) and is its view: the
+// bridge's switch, and behind "Bridge test", the test screen (TunerKit's
+// BridgeMonitor: the log, the ports, the answers).
+
+import AudioToolbox
+import CoreAudioKit
+import TunerKit
+import UIKit
+
+@objc(PluginViewController)
+public final class PluginViewController: AUViewController, AUAudioUnitFactory {
+  private var audioUnit: TunerAudioUnit?
+  private var hub: BridgeHub { audioUnit?.hub ?? .shared }
+
+  private let bridgeSwitch = UISwitch()
+  private let summary = UILabel()
+  private let testToggle = UIButton(type: .system)
+  private let testPanel = UIStackView()
+  private let ports = UILabel()
+  private let logView = UITextView()
+  private let sendAs = UISegmentedControl(items: ["Event lists", "Packet lists"])
+  private var timer: Timer?
+  private var shownChanges = -1
+
+  public func createAudioUnit(with desc: AudioComponentDescription) throws -> AUAudioUnit {
+    let au = try TunerAudioUnit(componentDescription: desc, options: [])
+    audioUnit = au
+    return au
+  }
+
+  public override func loadView() {
+    let root = UIView()
+    root.backgroundColor = .systemBackground
+    view = root
+    preferredContentSize = CGSize(width: 480, height: 360)
+
+    let scroll = UIScrollView()
+    scroll.translatesAutoresizingMaskIntoConstraints = false
+    root.addSubview(scroll)
+    let stack = UIStackView()
+    stack.axis = .vertical
+    stack.spacing = 10
+    stack.translatesAutoresizingMaskIntoConstraints = false
+    scroll.addSubview(stack)
+    NSLayoutConstraint.activate([
+      scroll.leadingAnchor.constraint(equalTo: root.safeAreaLayoutGuide.leadingAnchor),
+      scroll.trailingAnchor.constraint(equalTo: root.safeAreaLayoutGuide.trailingAnchor),
+      scroll.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor),
+      scroll.bottomAnchor.constraint(equalTo: root.safeAreaLayoutGuide.bottomAnchor),
+      stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 16),
+      stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -16),
+      stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 12),
+      stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -12),
+      stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -32),
+    ])
+
+    let title = UILabel()
+    title.text = "iCap'n"
+    title.font = .preferredFont(forTextStyle: .headline)
+    stack.addArrangedSubview(title)
+
+    let switchLabel = UILabel()
+    switchLabel.text = "Pass SysEx between the pedal and your other gear"
+    switchLabel.numberOfLines = 0
+    switchLabel.font = .preferredFont(forTextStyle: .body)
+    bridgeSwitch.addTarget(self, action: #selector(switched), for: .valueChanged)
+    let row = UIStackView(arrangedSubviews: [switchLabel, bridgeSwitch])
+    row.spacing = 12
+    row.alignment = .center
+    stack.addArrangedSubview(row)
+
+    let note = UILabel()
+    note.text = "For hosts that don't pass SysEx (Cubasis): the pedal's messages for your controllers' "
+      + "screens and pads, their answers, and the tuner. Notes and CCs still go through the host. "
+      + "Turn it off if the host passes SysEx itself and you'd rather it did it alone."
+    note.numberOfLines = 0
+    note.font = .preferredFont(forTextStyle: .footnote)
+    note.textColor = .secondaryLabel
+    stack.addArrangedSubview(note)
+
+    summary.numberOfLines = 0
+    summary.font = .preferredFont(forTextStyle: .footnote)
+    stack.addArrangedSubview(summary)
+
+    testToggle.setTitle("Bridge test ▸", for: .normal)
+    testToggle.contentHorizontalAlignment = .leading
+    testToggle.titleLabel?.font = .preferredFont(forTextStyle: .footnote)
+    testToggle.addTarget(self, action: #selector(toggleTest), for: .touchUpInside)
+    stack.addArrangedSubview(testToggle)
+
+    testPanel.axis = .vertical
+    testPanel.spacing = 8
+    testPanel.isHidden = true
+    stack.addArrangedSubview(testPanel)
+
+    let how = UILabel()
+    how.text = "Run test: lists the MIDI ports this plugin sees, asks every device who it is (a Device Inquiry), "
+      + "and asks the pedal (INFO). MiniLab text puts \"iCap'n bridge\" on a MiniLab's screen (sending alone). "
+      + "The log keeps going in the background: a ♥ line every 5 seconds. Copy log, and paste it to us."
+    how.numberOfLines = 0
+    how.font = .preferredFont(forTextStyle: .caption1)
+    how.textColor = .secondaryLabel
+    testPanel.addArrangedSubview(how)
+
+    let run = button("Run test", #selector(runTest))
+    let text = button("MiniLab text", #selector(miniLabText))
+    let copy = button("Copy log", #selector(copyLog))
+    let clear = button("Clear", #selector(clearLog))
+    let buttons = UIStackView(arrangedSubviews: [run, text, copy, clear])
+    buttons.spacing = 16
+    buttons.distribution = .fillEqually
+    testPanel.addArrangedSubview(buttons)
+
+    let sendLabel = UILabel()
+    sendLabel.text = "Send with"
+    sendLabel.font = .preferredFont(forTextStyle: .caption1)
+    sendAs.selectedSegmentIndex = 0
+    sendAs.addTarget(self, action: #selector(sendAsChanged), for: .valueChanged)
+    let sendRow = UIStackView(arrangedSubviews: [sendLabel, sendAs])
+    sendRow.spacing = 8
+    sendRow.alignment = .center
+    testPanel.addArrangedSubview(sendRow)
+
+    ports.numberOfLines = 0
+    ports.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+    testPanel.addArrangedSubview(ports)
+
+    logView.isEditable = false
+    logView.font = .monospacedSystemFont(ofSize: 10, weight: .regular)
+    logView.backgroundColor = .secondarySystemBackground
+    logView.layer.cornerRadius = 6
+    logView.heightAnchor.constraint(equalToConstant: 260).isActive = true
+    testPanel.addArrangedSubview(logView)
+  }
+
+  private func button(_ title: String, _ action: Selector) -> UIButton {
+    let b = UIButton(type: .system)
+    b.setTitle(title, for: .normal)
+    b.addTarget(self, action: action, for: .touchUpInside)
+    return b
+  }
+
+  public override func viewDidLoad() {
+    super.viewDidLoad()
+    startRefreshing()
+  }
+
+  public override func viewWillAppear(_ animated: Bool) {
+    super.viewWillAppear(animated)
+    startRefreshing()
+  }
+
+  private func startRefreshing() {
+    bridgeSwitch.isOn = hub.enabled
+    refresh()
+    if timer == nil {
+      timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refresh() }
+    }
+  }
+
+  public override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    timer?.invalidate()
+    timer = nil
+  }
+
+  @objc private func switched() { hub.enabled = bridgeSwitch.isOn; refresh() }
+
+  @objc private func toggleTest() {
+    testPanel.isHidden.toggle()
+    testToggle.setTitle(testPanel.isHidden ? "Bridge test ▸" : "Bridge test ▾", for: .normal)
+    shownChanges = -1
+    refresh()
+  }
+
+  @objc private func runTest() { hub.runTest(); refresh() }
+  @objc private func miniLabText() { hub.monitor.sayHello(); refresh() }
+  @objc private func copyLog() { UIPasteboard.general.string = hub.monitor.text() }
+  @objc private func clearLog() { hub.monitor.clear(); refresh() }
+
+  @objc private func sendAsChanged() {
+    (hub.bridge.layer as? CoreMIDILayer)?.sendsPacketLists = sendAs.selectedSegmentIndex == 1
+    hub.monitor.log("sending with " + (sendAs.selectedSegmentIndex == 1 ? "packet lists (MIDISend)" : "event lists (MIDISendEventList)"))
+  }
+
+  private func tag(_ e: BridgeEndpoint) -> String {
+    !e.hardware ? " (not bridged)" : e.isPedal ? " (pedal)" : e.isThru ? " (thru: not bridged)" : ""
+  }
+
+  private func refresh() {
+    guard isViewLoaded else { return }
+    let b = hub.bridge
+    var s: String
+    if !b.isRunning {
+      s = hub.enabled ? "Starting…" : "Off."
+    } else if let st = b.status, !st.ok {
+      s = "Couldn't open MIDI (OSStatus \(st.client), \(st.input), \(st.output)): the bridge can't work here."
+    } else if b.status == nil {
+      s = "Opening MIDI…"
+    } else {
+      let pedals = b.pedalDestinations, others = b.otherDestinations
+      s = pedals.isEmpty ? "The pedal isn't connected." : "The pedal: \(pedals.map(\.name).joined(separator: ", "))."
+      s += others.isEmpty ? " No other gear." : " Other gear: \(others.map(\.name).joined(separator: ", "))."
+      if !hub.enabled { s += " (Off: listening for the test only.)" }
+    }
+    summary.text = s
+    guard !testPanel.isHidden else { return }
+    let m = hub.monitor
+    let changes = m.changes
+    guard changes != shownChanges else { return }
+    shownChanges = changes
+    let conns = b.connections
+    var p = "client: " + (b.status.map { $0.ok ? "made (OSStatus 0)" : "client \($0.client), in \($0.input), out \($0.output)" } ?? "not made")
+    p += "\nsources:"
+    for e in b.sources {
+      let c = conns[e.id].map { $0 == 0 ? "listening" : "OSStatus \($0)" } ?? "—"
+      p += "\n  \(e.name)\(tag(e)): \(c)"
+    }
+    p += "\ndestinations:"
+    for e in b.destinations { p += "\n  \(e.name)\(tag(e))" }
+    let replies = m.replies
+    p += "\nanswers:" + (replies.isEmpty ? " none yet" : "")
+    let f = DateFormatter()
+    f.dateFormat = "HH:mm:ss.SSS"
+    for r in replies { p += "\n  \(f.string(from: r.time)) \(r.port): \(r.text)" }
+    ports.text = p
+    logView.text = m.lines.joined(separator: "\n")
+    if !logView.text.isEmpty {
+      logView.scrollRangeToVisible(NSRange(location: (logView.text as NSString).length - 1, length: 1))
+    }
+  }
+}

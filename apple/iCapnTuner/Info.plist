@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>iCap'n Tuner</string>
+	<string>iCap'n</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -28,11 +28,11 @@
 			<array>
 				<dict>
 					<key>description</key>
-					<string>iCap'n Tuner: the pedal's tuner, fed the pitch as note + pitch bend</string>
+					<string>iCap'n: the pedal's tuner, and its SysEx to and from your other gear</string>
 					<key>manufacturer</key>
 					<string>ICap</string>
 					<key>name</key>
-					<string>iCap'n: Tuner</string>
+					<string>iCap'n</string>
 					<key>sandboxSafe</key>
 					<true/>
 					<key>subtype</key>
@@ -51,7 +51,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.AudioUnit</string>
 		<key>NSExtensionPrincipalClass</key>
-		<string>TunerFactory</string>
+		<string>PluginViewController</string>
 	</dict>
 </dict>
 </plist>

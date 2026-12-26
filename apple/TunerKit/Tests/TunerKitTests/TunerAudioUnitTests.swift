@@ -4,7 +4,8 @@ import XCTest
 @testable import TunerKit
 
 /// The audio unit in-process (no host, nothing registered): audio through it,
-/// the pedal's TUNER message into it, its MIDI out (PITCH).
+/// the pedal's TUNER message into it, its MIDI out (PITCH); its bridge on a fake
+/// MIDI layer (no CoreMIDI: nothing reaches real gear).
 final class TunerAudioUnitTests: XCTestCase {
   private func fourCC(_ s: String) -> OSType { s.utf8.reduce(0) { $0 << 8 | OSType($1) } }
 
@@ -12,7 +13,34 @@ final class TunerAudioUnitTests: XCTestCase {
   private let OPEN: [UInt8] = [240, 125, 73, 67, 72, 0, 1, 124, 107, 60, 54, 15, 247]
   private let CLOSED: [UInt8] = [240, 125, 73, 67, 72, 0, 0, 106, 10, 32, 14, 8, 247]
 
+  private var midi: FakeMIDI!
+
+  override func tearDown() { TunerAudioUnit.hubForNewUnits = nil }
+
+  override func setUp() {
+    midi = FakeMIDI()
+    midi.sources = [PEDAL, MINILAB]
+    midi.destinations = [PEDAL, MINILAB]
+    TunerAudioUnit.hubForNewUnits = BridgeHub(layer: midi, defaults: UserDefaults(suiteName: "icapn-au-test-\(UUID())")!)
+  }
+
   func testBypassedUntilThePedalSaysItsTunerIsOpen() throws {
+    try tune(throughTheHost: true)
+  }
+
+  /// A host that drops SysEx (Cubasis): nothing on the plugin's MIDI input; TUNER
+  /// comes over the bridge, and PITCH goes to the pedal over it.
+  func testTheBridgeWhenTheHostDropsSysEx() throws {
+    try tune(throughTheHost: false)
+  }
+
+  /// The bridge off: nothing from it, nothing to it.
+  func testTheBridgeOff() throws {
+    TunerAudioUnit.hubForNewUnits!.enabled = false
+    try tune(throughTheHost: true, bridgeOff: true)
+  }
+
+  private func tune(throughTheHost host: Bool, bridgeOff: Bool = false) throws {
     let desc = AudioComponentDescription(componentType: fourCC("aumf"), componentSubType: fourCC("tunr"),
                                          componentManufacturer: fourCC("ICap"), componentFlags: 0, componentFlagsMask: 0)
     let au = try TunerAudioUnit(componentDescription: desc, options: [])
@@ -66,12 +94,26 @@ final class TunerAudioUnitTests: XCTestCase {
         usleep(1500)                                             // (the detecting thread's turn)
       }
     }
-    func taken() -> [[UInt8]] { lock.lock(); defer { lock.unlock() }; let o = out; out = []; return o }
+    func taken() -> [[UInt8]] {
+      if host { lock.lock(); defer { lock.unlock() }; let o = out; out = []; return o }
+      usleep(20_000)                                             // (the sender thread's turn)
+      let d = midi.taken()
+      XCTAssertTrue(d.allSatisfy { $0.0 == PEDAL.name }, "PITCH only to the pedal")
+      return d.map(\.1)
+    }
+    func tell(_ m: [UInt8]) {
+      if host { m.withUnsafeBufferPointer { _ = schedule(AUEventSampleTimeImmediate, 0, $0.count, $0.baseAddress!) } }
+      else { midi.from(PEDAL, m) }
+    }
+    if !host { lock.lock(); out = []; lock.unlock() }
 
     run(seconds: 0.5)
     XCTAssertEqual(taken(), [], "closed: nothing sent")
-    OPEN.withUnsafeBufferPointer { _ = schedule(AUEventSampleTimeImmediate, 0, $0.count, $0.baseAddress!) }
+    tell(OPEN)
     run(seconds: 1)
+    if bridgeOff {
+      XCTAssertTrue(midi.taken().isEmpty, "the bridge off: nothing sent over it")
+    }
     let sent = taken()
     let readings = sent.map { PedalSysEx.pitchReading($0) }
     XCTAssertFalse(readings.contains(nil), "open: nothing but PITCH \(sent.prefix(4))")
@@ -82,11 +124,16 @@ final class TunerAudioUnitTests: XCTestCase {
       XCTAssertEqual(h, -400, accuracy: 60, "4 cents flat: \(h)")
     }
     XCTAssertGreaterThan(notes, 15, "about 25 readings a second")
-    CLOSED.withUnsafeBufferPointer { _ = schedule(AUEventSampleTimeImmediate, 0, $0.count, $0.baseAddress!) }
+    tell(CLOSED)
     run(seconds: 0.1)
     XCTAssertEqual(taken().map { PedalSysEx.pitchReading($0) }, [PitchReading.none], "closed: no pitch")
     run(seconds: 0.5)
     XCTAssertEqual(taken(), [], "closed again: nothing")
     XCTAssertEqual(changed, 0, "the audio through untouched")
+    if !host {
+      lock.lock(); defer { lock.unlock() }
+      XCTAssertGreaterThan(out.count, 15, "the host path too")
+    }
+    XCTAssertTrue(midi.taken().allSatisfy { $0.0 == PEDAL.name }, "nothing to other gear")
   }
 }
