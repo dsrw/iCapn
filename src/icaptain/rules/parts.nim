@@ -24,7 +24,15 @@ const
   PADS* = "pads"               ## a pad: {id, name, note}; pressed it sends its note on (127),
                                ## let go its note off, on the gear's channel; the host colors
                                ## it with a note on its note (PADS.md)
-  PART_KINDS* = [TOGGLES, LISTS, KNOBS, ACTIONS, PADS]
+  DIALS* = "dials"             ## a controller's endless knob: {id, name, cc}; turned, it moves the
+                               ## gear knob its `dial` control names (CONTROLLERS.md)
+  FADERS* = "faders"           ## a controller's fader: {id, name, cc}, the same with soft takeover
+  PART_KINDS* = [TOGGLES, LISTS, KNOBS, ACTIONS, PADS, DIALS, FADERS]
+  DIALECTS* = ["akai", "minilab3"]
+    ## A controller's `controller`: what it speaks (CONTROLLERS.md). Akai's pad
+    ## colors (the default), or an Arturia MiniLab 3's (DAW mode).
+  ENCODINGS* = ["absolute", "relative", "twos_complement"]
+    ## A controller's `encoding`: how its dials send a turn (CONTROLLERS.md).
   AKAI_PADS_NAME* = "Akai pads"  ## the gear `merge` makes for a pad record, and Known gear's
   AKAI_PADS_CHANNEL* = 10      ## the MPK's pads' channel
   AKAI_FIRST_NOTE* = 36        ## A1 (bank A 36..43, bank B 44..51)
@@ -92,6 +100,13 @@ proc pad_control_id*(c: JsonNode): string =
   ## A pad control's id (PADS.md, "Pads you play"): `pad_<gear>_<pad>`.
   "pad_" & c{"gear"}.get_str & "_" & c{"part"}.get_str
 
+proc dial_control_id*(c: JsonNode): string =
+  ## A dial's or fader's control id (CONTROLLERS.md): `dial_<gear>_<part>`.
+  "dial_" & c{"gear"}.get_str & "_" & c{"part"}.get_str
+
+proc is_dial_kind*(kind: string): bool = kind in ["dial", "fader"]
+  ## A control that's a controller's dial or fader: it moves a knob, no steps.
+
 proc states_list_id*(c: JsonNode): string =
   ## The Pedal's list a control's `states` are: `sw5`, `exp1`, `push` (the
   ## encoder's), `pad_mpk_a1` (a pad's); one per page for a control on a page
@@ -108,7 +123,7 @@ proc is_states_id*(id: string): bool =
   var head = id
   let u = id.find('_')
   if u >= 0: head = id[0 ..< u]
-  if head in ["push", "pad"]: return true
+  if head in ["push", "pad", "dial"]: return true
   for pre in ["sw", "exp"]:
     if head.len > pre.len and head[0 ..< pre.len] == pre:
       var digits = true
@@ -422,7 +437,7 @@ proc old_keys*(doc: JsonNode): string =
           if n{k} != nil and n[k].kind == JString and n{"part"} == nil and
              (n.len == 1 or (k == "knob" and n{"id"} != nil)):
             return "a read names gear without its part"
-        if n{"gear"} != nil and n{"knob"} != nil: return "a knob named as `knob`"
+        if n{"gear"} != nil and n{"knob"} != nil and n["knob"].kind == JString: return "a knob named as `knob`"
       for k, v in n.pairs:
         let r = walk(v)
         if r != "": return r

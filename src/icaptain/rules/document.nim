@@ -56,7 +56,7 @@ proc fail(msg: string) {.noreturn.} = raise new_exception(DocumentError, msg)
 proc describe(ct: JsonNode): string =
   let kind = ct{"kind"}.get_str("control")
   if kind == "encoder": "encoder"
-  elif kind == "pad": "pad " & ct{"gear"}.get_str & "/" & ct{"part"}.get_str
+  elif kind in ["pad", "dial", "fader"]: kind & " " & ct{"gear"}.get_str & "/" & ct{"part"}.get_str
   else: kind & " " & $ct{"index"}.get_int(0)
 
 proc drop(o: JsonNode, k: string) =
@@ -805,8 +805,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   var slots: OrderedTable[string, seq[JsonNode]]
   for ct in doc{"controls"}.get_elems:
     let kind = ct{"kind"}.get_str
-    if kind notin ["switch", "expression", "encoder", "pad"]: fail("unknown control kind '" & kind & "'")
-    if kind == "pad":                 # a controller's pad: always the program's (PADS.md)
+    if kind notin ["switch", "expression", "encoder", "pad", "dial", "fader"]: fail("unknown control kind '" & kind & "'")
+    if kind in ["pad", "dial", "fader"]:   # a controller's pad or dial: always the program's (CONTROLLERS.md)
       let key = describe(ct)
       if key in slots: fail(key & ": twice (one control a pad)")
       slots[key] = @[ct]
@@ -828,7 +828,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
     let kind = ct["kind"].get_str
     var std: JsonNode = nil
     case kind
-    of "pad":
+    of "pad", "dial", "fader":
       result.advanced.add key
       adv.add ct
     of "switch", "expression":

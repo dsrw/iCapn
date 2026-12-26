@@ -585,7 +585,7 @@ proc fire_hold*(self: var Ui, cfg: var Config) =
   case self.screen
   of SC_KEYBOARD, SC_CONFIRM: self.pop()
   of SC_MAIN:
-    if self.knob_edit.on: self.end_knob_edit = true
+    if self.knob_edit.edits: self.end_knob_edit = true
     else: self.stack.add NavEntry(screen: SC_SETUP, sel: 0)
   else:
     if self.editing: self.finish_edit(cfg)

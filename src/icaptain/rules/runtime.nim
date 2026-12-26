@@ -83,6 +83,7 @@ type
     chained: int                ## nested steps run in this event
     cut*: int                   ## nested steps skipped: past `MAX_NESTING` deep or
                                 ## `MAX_CHAINED` in one event (a loop)
+    linked: bool                ## some param is a knob's memory too (`knob_set`)
 
 when sizeof(int) == 4:   # (the pedal's: what `working_memory` counts a timer as)
   static: do_assert sizeof(Timer) <= TIMER_RAM
@@ -95,7 +96,9 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.values = new_seq[int32](ns)
   for s in 0 ..< ns: result.values[s] = int32(prog.state_default(s))
   result.params = new_seq[int16](prog.count(H_PARAMS))
-  for i in 0 ..< result.params.len: result.params[i] = int16(prog.param_default(i))
+  for i in 0 ..< result.params.len:
+    result.params[i] = int16(prog.param_default(i))
+    if prog.param_state(i) >= 0: result.linked = true
   result.timers = new_seq[Timer](prog.count(H_TIMERS))
   for t in result.timers.mitems: t.code = -1
   result.editing = -1
@@ -184,6 +187,9 @@ proc restore*(self: var Runtime, kept: Kept) =
       if k.channel == p.param_channel(i) and k.cc == p.param_cc(i):
         self.params[i] = int16(k.value.clamp(p.param_min(i), p.param_max(i)))
         break
+  for i in 0 ..< self.params.len:        # (a knob's memory, known, is its params' value)
+    let s = p.param_state(i)
+    if s >= 0 and self.values[s] >= 0: self.params[i] = int16(int(self.values[s]).clamp(p.param_min(i), p.param_max(i)))
   self.dirty = true
 
 proc live_hash*(self: Runtime, h: var uint32) =
@@ -236,6 +242,10 @@ proc set_value(self: var Runtime, s, v: int) =
     self.values[s] = int32(x)
     self.dirty = true
     if s == p.page_state: self.page_changed()
+    if self.linked and x >= 0:
+      # a knob a switch edits or a controller turns: the same value (CONTROLLERS.md)
+      for i in 0 ..< self.params.len:
+        if p.param_state(i) == s: self.params[i] = int16(x.clamp(p.param_min(i), p.param_max(i)))
 
 proc run(self: var Runtime, entry: int): int
 
@@ -618,12 +628,33 @@ proc edit_select*(self: var Runtime, k: int) =
     self.edit_param = k
     self.dirty = true
 
+proc knob_set*(self: var Runtime, i, v: int) =
+  ## Param i (a knob a switch edits, or a controller's dial moves:
+  ## CONTROLLERS.md) to v, clamped to its range; sent when it changes. Every
+  ## param on its channel and CC, and its knob's memory, are the same value.
+  let p = self.prog
+  if i < 0 or i >= self.params.len: return
+  let x = v.clamp(min(p.param_min(i), p.param_max(i)), max(p.param_min(i), p.param_max(i)))
+  if x == int(self.params[i]) and (p.param_state(i) < 0 or self.values[p.param_state(i)] == int32(x)): return
+  let (w, cc) = (p.param_word(i), p.param_cc(i))
+  for j in 0 ..< self.params.len:
+    if j == i or (p.param_word(j) == w and p.param_cc(j) == cc):
+      self.params[j] = int16(x.clamp(min(p.param_min(j), p.param_max(j)), max(p.param_min(j), p.param_max(j))))
+  for j in 0 ..< self.params.len:
+    let s = if j == i or (p.param_word(j) == w and p.param_cc(j) == cc): p.param_state(j) else: -1
+    if s >= 0 and self.values[s] != int32(x):
+      self.values[s] = int32(x.clamp(p.state_min(s), p.state_max(s)))
+  self.emit(MK_CC, w, cc, x)
+  self.dirty = true
+
+proc knob_value*(self: Runtime, i: int): int =
+  ## Param i's value now.
+  if i < 0 or i >= self.params.len: 0 else: int(self.params[i])
+
 proc edit_to(self: var Runtime, i, v: int) =
   ## Param i (the selected knob) to v; sent when it changes.
   if v == int(self.params[i]): return
-  self.params[i] = int16(v)
-  self.emit(MK_CC, self.prog.param_word(i), self.prog.param_cc(i), v)
-  self.dirty = true
+  self.knob_set(i, v)
 
 proc edit_step*(self: var Runtime, delta: int) =
   ## The selected knob `delta` steps on (its step each), clamped; sends it.
@@ -658,11 +689,10 @@ type EditKnob* = object
   short*: string         ## what its switch shows ("Mix"; "Tone" for "Muff - Tone")
   value*, lo*, hi*: int
 
-proc edit_info*(self: Runtime, k: int): EditKnob =
-  ## Knob k of the switch being edited, as the screen shows it.
-  if k < 0 or k >= self.edit_count: return
+proc knob_info*(self: Runtime, i: int): EditKnob =
+  ## Param i (a knob a switch edits, or a controller turns) as the screen shows it.
   let p = self.prog
-  let i = p.ctl_first_param(self.editing) + k
+  if i < 0 or i >= self.params.len: return
   result.name = p.str(p.param_label(i))
   result.short = p.str(p.param_short(i))
   result.value = int(self.params[i])
@@ -672,6 +702,16 @@ proc edit_info*(self: Runtime, k: int): EditKnob =
   let tail = " " & result.name
   if full.len > tail.len and full[full.len - tail.len .. ^1] == tail:
     result.gear = full[0 ..< full.len - tail.len]
+
+proc edit_info*(self: Runtime, k: int): EditKnob =
+  ## Knob k of the switch being edited, as the screen shows it.
+  if k < 0 or k >= self.edit_count: return
+  self.knob_info(self.prog.ctl_first_param(self.editing) + k)
+
+proc edit_param_index*(self: Runtime): int =
+  ## The param of the knob being edited (-1: none).
+  let k = self.edit_knob
+  if k < 0: -1 else: self.prog.ctl_first_param(self.editing) + k
 
 proc encoder_event*(self: var Runtime, c, ev: int, delta = 0) =
   ## EV_ROTATE (with delta) / EV_CLICK / EV_ENC_HOLD. While a switch is in
