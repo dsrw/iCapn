@@ -1306,11 +1306,12 @@ proc pads_state*(self: IoApp): int =
   else: 1
 
 proc controllers_state*(self: IoApp): int =
-  ## ...and as the stream says it (EVENT 14, SYSEX.md): 0 none; else 1, with
-  ## bit 1 Akai's answering, bit 2 Arturia's.
+  ## ...and as the stream says it (EVENT 14, SYSEX.md): 0 none; else 1 plus a
+  ## bit for each of the rig's dialects answering, 1 Akai's, 2 Arturia's (so
+  ## an MPK answering is 2, as before there were others).
   if not (self.rules_on and self.rules.has_controllers): return 0
   result = 1
-  for d in self.answering(self.hal.ticks_ms) * self.rules.dialects: result = result or (2 shl ord(d))
+  for d in self.answering(self.hal.ticks_ms) * self.rules.dialects: result += 1 shl ord(d)
 
 proc pads_tick(self: var IoApp, now: uint32) =
   ## While the rig plays a controller's pads or dials: a Device Inquiry every

@@ -760,6 +760,7 @@ proc update_edit_panel(v: var MainView, ui: Ui) =
   v.edit_fill.size(int16(w), 10)
   let rgb = if ke.sel >= 0 and ke.sel < ke.rgbs.len: ke.rgbs[ke.sel] else: knob_rgb(ke.sel)
   v.edit_fill.bg(screen_of(rgb_color(rgb), 100))   # the selected knob's color
+  v.edit_hint.hidden(ke.view)                      # (shown only: no switch ends it)
 
 proc update_main(v: var MainView, ui: Ui, eng: Engine) =
   let s = eng.config.system

@@ -638,7 +638,7 @@ suite "pads you play, on the pedal (PADS.md, FIRMWARE-CHANGES 80)":
     var seen = -1
     for k in 0 ..< 4:
       for e in app.pass(): (if e.kind == EV_PADS: seen = e.value)
-    check seen == 3                                          # (1, and bit 1: Akai's answering)
+    check seen == 2                                          # (1, and Akai's bit)
     for k in 0 ..< 3: app.both_cores(ui)
     check ui.ui.pads == 2
     live_reset()                                             # a rig without pad controls: no mark
@@ -723,7 +723,7 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82)":
     discard app.pass()
     let again = app.midi_of()
     check init in again and unlit in again
-    check app.pads_state == 2 and app.controllers_state == (1 or 4)   # (bit 2: Arturia's answering)
+    check app.pads_state == 2 and app.controllers_state == 1 + 2   # (1, and Arturia's bit)
     app.arturia()
     discard app.pass()
     check init notin app.midi_of()                           # (answering: once)
