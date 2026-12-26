@@ -200,7 +200,7 @@ name and needs none.
   note on/off).
 - **`refresh`** (gear with pads): how often, in whole seconds, the pedal sends
   the lights of the pads it plays again until their controller answers its
-  Device Inquiry (PADS.md, "Finding the controller"): 0 (never) to 31, 2 when
+  Device Inquiry (CONTROLLERS.md, "Finding the controller"): 0 (never) to 31, 2 when
   left out. Refused on gear without pads.
 - **`pads`** (PADS.md): `{"id": "a1", "name": "A1", "note": 36, "do": [...]}`.
   Pressed (`press`), Note On `note` velocity 127 on the gear's channel; let
@@ -216,6 +216,19 @@ name and needs none.
   128 plus the velocity). A pad can instead be a control the pedal plays
   (§5, "Pads you play"); then nothing presses it, reads its color or gives
   it `do`: the pedal lights it.
+- **`dials`**, **`faders`** (CONTROLLERS.md): a controller's knobs and
+  faders, `{"id": "k1", "name": "Knob 1", "cc": 74}`, each the CC it sends on
+  the gear's channel. They move nothing until a control names one (§5,
+  "Knobs and faders you turn"); no two on one channel and CC. Not on the
+  Pedal.
+- **`controller`** (gear with pads, dials or faders): the messages it takes,
+  `"akai"` (left out: Akai's pad color notes) or `"minilab3"` (an Arturia
+  MiniLab 3 in DAW mode: its pads colored in RGB and its screen showing a
+  knob's popup, over SysEx). Refused on other gear.
+- **`encoding`** (gear with dials): how its knobs send a turn: `"absolute"`
+  (left out: where the knob is, 0..127; the pedal takes the change),
+  `"relative"` (64 still, above up, below down) or `"twos_complement"` (1..63
+  up, 127..65 down).
 - **`start`**, per part: where the rig starts the first time a pedal plays
   it. A toggle's is `true` or `false` (off when left out), a list's an option
   id (the first when left out), a knob's a value in its range (unknown when
@@ -489,7 +502,7 @@ has the names (the pedal says "Reverb on").
 
 ### Pads you play
 
-A controller's pad (gear's `pads`, §2) as a control (PADS.md, "Pads you play";
+A controller's pad (gear's `pads`, §2) as a control (CONTROLLERS.md, "Pads you play";
 program format 17): the controller sends its notes to the pedal (through the
 computer), and the pedal plays it as it plays a footswitch, and lights it.
 
@@ -519,6 +532,32 @@ computer), and the pedal plays it as it plays a footswitch, and lights it.
 - Always advanced (the program's): the pedal's own records have no pads.
 - That pad can't be pressed (`press`), read (`{"pad": ...}`) or given `do`:
   the pedal lights it, the computer doesn't.
+- A MiniLab 3's (`"controller": "minilab3"`): lit in RGB, the color itself,
+  lit at 100% and unlit at the rig's unlit brightness (blinking shows solid).
+
+### Knobs and faders you turn
+
+A controller's knob (gear's `dials`, §2) or fader (`faders`) moving one of
+the rig's gear knobs (CONTROLLERS.md, "Knobs and faders you turn"; program
+format 18):
+
+```jsonc
+{ "kind": "dial",  "gear": "lab", "part": "k1", "knob": { "gear": "muff", "part": "level" } }
+{ "kind": "fader", "gear": "lab", "part": "f1", "knob": { "gear": "muff", "part": "level" } }
+```
+
+- **`gear`**, **`part`**: the controller's knob or fader; **`knob`**: the
+  gear knob it moves (one with a CC: not the Pedal's numbers). One control a
+  knob or fader; nothing else (`label`, `page`, `on`, `light`).
+- Its CC on its gear's channel turns it (as the gear's `encoding` says; a
+  fader sends where it is, and picks the knob up only when it gets to it).
+  The knob moves as the pedal's knob editing moves it: its CC to the gear,
+  its value the knob's (`<gear>.<knob>`), whoever changed it. Those CCs are
+  the controller's: no `on_midi` hears them.
+- On a MiniLab 3, any change to the knob shows on its screen (a popup: the
+  gear and knob, the value); turned there, the pedal shows the knob for 2 s
+  (Status on change or always).
+- Always advanced; its id `dial_<gear>_<part>`.
 
 **Standard or advanced** isn't written down. `split` (UNIFIED-CONFIG.md) makes
 a control standard when it fits the pedal's own settings, and advanced

@@ -1,0 +1,268 @@
+# Controllers beside the pedal
+
+Pads, knobs and faders on another device (an Akai MPK mini, an Arturia
+MiniLab 3) that a rig plays: pressing a pad does its steps, as a footswitch
+does, and the pedal lights it; turning a knob moves one of the rig's gear
+knobs, as the pedal's knob editing does. The setup they're for: an iPhone
+running a DAW (Cubasis) as the USB host, the pedal and the controller on a
+hub, the DAW routing the controller's MIDI to the pedal.
+
+A controller is gear with pads (`pads`), knobs (`dials`) or faders
+(`faders`), and its `controller`, the messages it takes: `"akai"` (the
+default: Akai's pad color notes, PADS.md) or `"minilab3"` (a MiniLab 3 in
+its DAW mode: SysEx for its pads' colors and its screen). Every MiniLab 3
+byte is in one table, `src/icaptain/controllers.nim`, with its source.
+Code: `rules/player.nim` (presses, turns, lights, popups), `io_core.nim`
+(finding the controller, sending what the player made), `rules/v1.nim` and
+`rules/compiler.nim` (the rig's controllers block: program format 18).
+
+The pedal never claims another product's identity: it doesn't answer a
+Device Inquiry as Akai or Arturia, and nothing it sends poses as Analog Lab
+or any other Arturia software. It speaks to a controller only as a host
+script would.
+
+## Pads you play
+
+Pads on a controller beside the pedal (an Akai MPK mini, both plugged into
+an iPhone running a DAW that routes the MPK's notes to the pedal) can be
+controls of the rig: pressing one does its steps, as a footswitch does, and
+the pedal lights it. In a rig, a control of kind `pad` naming gear's pad
+(`dsl/SCHEMA-V1.md` §5, "Pads you play"); in the editor, the gear's pads
+under the pedal, each opened (Select) to the panel a footswitch gets and
+pressed in Play; Known gear "Akai pads (MPK / APC colors)" is the MPK's
+sixteen. Always the rig's program (program format 17: `CK_PAD`, its index
+the pad's channel and note; `rules/player.nim` plays it, `io_core.nim`
+finds the controller).
+
+**In**: a Note On with velocity above 0 on the pad's note and its gear's
+channel presses it; a Note Off, or velocity 0, lets it go. Held and
+double-tapped as a switch is (the rig's hold time; 300 ms to tell a double
+tap). Those notes are the pad's: nothing else hears them.
+
+**Out** (an Akai controller, the gear's `controller` left out or `"akai"`;
+a MiniLab 3's pads: "The MiniLab 3" below): its light as Akai's color
+message, a Note On on the pad's note:
+
+- the **color**: the rig palette's color's nearest entry in Akai's palette
+  (`pad.nearest_pad_index`, by RGB distance);
+- **lit** (full brightness): channel 7, solid 100%;
+- **unlit** or any lower brightness: the nearest of channels 1–7's
+  brightnesses (10, 25, 50, 65, 75, 90, 100%): the rig's unlit 10% is
+  channel 1, the pad's dimmest solid (Akai's protocol has no off-but-tinted;
+  10% is what the pedal's own LEDs do for unlit, so a pad reads like a
+  footswitch beside it);
+- **blinking**: channel 15, blinking every 1/4 note (at 120 BPM with no
+  clock, 250 ms on and off: as the pedal's own blink);
+- **dark** (no color, brightness 0): velocity 0 (channel 1);
+- a light showing another pad's color (`{"pad": ...}`): that color as the
+  computer sent it.
+
+It goes with the rig's state (power-on, a rig loaded, USB coming up), then
+whenever it changes, everywhere the pedal sends MIDI.
+
+**Its own messages heard back aren't presses.** A host can route the pedal's
+output straight back into it (Cubasis does, as the owner found), and a color
+message lands on a pad's note; on the pad's channel too when the gear's
+channel is one the colors use (1 and 7 unlit and lit, 15 blinking), where
+it would read as a press, change the light, send another color, and so on.
+So a Note On that is exactly (channel, note, velocity) a color message the
+pedal sent a pad in the last second (`PAD_ECHO_MS`) is ignored: not a press,
+and not heard by `on_midi` either. That covers the lights sent with the
+rig's state, on change, and the refresh below. A real press that happens to
+match one within that second is missed (the MPK's velocity would have to be
+the color's palette number); one arriving later is a press as ever.
+
+**A pad's note is whatever the controller sends.** The MPK's modes differ:
+Known gear's 36–51 are its default program's, but in another mode (DAW mode
+on an MPK mini IV, say) A1 may send another note (the owner's sends 4, E-2).
+Each pad's note is editable in the gear (Pads, Note); the pedal's MIDI log
+shows what a pad sends. A pad with a control is
+the pedal's to color: color messages on its note don't change it (they're
+presses). Pads without controls keep the old behavior above.
+
+## Knobs and faders you turn
+
+A controller's knob (`dials`) or fader (`faders`) moves one of the rig's gear
+knobs: a control of kind `dial` or `fader` naming the controller's part and
+the knob (`dsl/SCHEMA-V1.md` §5). Turning it is the pedal's knob editing
+from outside: the gear knob's value changes (one value, wherever it's
+changed from: the controller, the pedal's knob editing, a step, a group),
+its CC goes to the gear, and the pedal's lights, groups and the editor
+follow. A knob a footswitch edits (`edit_knobs`) and the knob's memory are
+one (program format 18: a knob edited is linked to its memory, `param`'s
+state).
+
+```json
+"gear": {
+  "muff": {"name": "Muff", "channel": 2, "knobs": [{"id": "level", "name": "Level", "cc": 20}]},
+  "lab":  {"name": "MiniLab 3", "channel": 1, "controller": "minilab3", "encoding": "relative",
+           "dials":  [{"id": "k1", "name": "Knob 1", "cc": 74}],
+           "faders": [{"id": "f1", "name": "Fader 1", "cc": 82}],
+           "pads":   [{"id": "p1", "name": "Pad 1", "note": 36}]}
+},
+"controls": [
+  {"kind": "dial",  "gear": "lab", "part": "k1", "knob": {"gear": "muff", "part": "level"}},
+  {"kind": "fader", "gear": "lab", "part": "f1", "knob": {"gear": "muff", "part": "level"}}
+]
+```
+
+- **In**: a CC on the dial's or fader's number and its gear's channel.
+  Those CCs are the controller's: nothing else hears them (no `on_midi`).
+- **A knob's turn**, as the gear's `encoding` says (`controllers.turn_of`):
+  `"absolute"` (the default: the knob sends 0–127 where it is; the pedal
+  takes the change from the last it heard, so the gear knob moves from where
+  it is, not to where the controller's knob is; the first message after the
+  rig's state goes, or after the controller answers again, only says where
+  it is; it can't go further at 0 or 127), `"relative"` (64 is still, 65 and
+  up turn up by the difference, 63 and down turn down) or
+  `"twos_complement"` (1–63 up, 127 down to 65 down). A turn of 127 sweeps
+  the gear knob's whole range (a 0–10 knob: about 13 a step), the remainder
+  kept for the next.
+- **A fader** sends where it is (0–127, over the gear knob's range), but
+  only once it's picked the knob up (soft takeover): when it gets to where
+  the knob is (within a step), or crosses it. Till then nothing changes, and
+  a MiniLab's popup says "Move up to 64" or "Move down to 64". It lets go
+  when the knob is changed from elsewhere, and picks it up again the same way.
+- **Its own messages heard back aren't turns**: a CC exactly as the pedal
+  sent one on the same channel and number in the last second is ignored (a
+  host looping the pedal's output back; only matters when a gear knob sends
+  the dial's own channel and CC).
+
+## The MiniLab 3
+
+Arturia's MiniLab 3 in its DAW mode: 8 knobs, 4 faders, 8 pads (a bank of
+16), a screen. Known gear "Arturia MiniLab 3 (knobs, faders, pads)" is all
+of them (`db/gear/arturia_minilab3.json`), its numbers placeholders.
+
+- **Its screen**: whenever a gear knob a MiniLab's knob or fader moves
+  changes, whatever changed it (the MiniLab, the pedal's knob editing, a
+  switch's step, a group, the rig's state: power-on, a rig loaded), the
+  pedal sends the MiniLab a popup: line 1 the gear and knob ("Muff Level"),
+  line 2 the value, and its bar the value over the knob's range scaled to
+  0–127. One a pass: several changed at once, the one just turned, else the
+  first (they'd cover each other); at power-on, the first knob. Not when the
+  MiniLab answers again (nothing's changed). The screen at rest is the
+  MiniLab's own.
+- **The pedal's screen**: a knob or fader turned on the MiniLab shows the
+  knob on the pedal for 2 s after the last turn (`player.VIEW_MS`): the
+  knob-editing panel (gear, name, value, its bar) over the home screen,
+  display only: no footswitch labels change, the switches play as ever, the
+  encoder is the encoder, nothing to end it. Only with the rig's Status on
+  change or always (never off); not for the pedal's own changes. A knob the
+  pedal is editing just updates its edit screen.
+- **Its pads' colors**: the rig palette's color exactly, as 7-bit RGB
+  (`controllers.minilab_rgb`): lit at 100%, unlit at the rig's unlit
+  brightness, floored as the pedal's LEDs are (a faint color stays colored;
+  brightness 0 dark). Blinking shows solid. Pad n is color id 0x34 + n (pads
+  1–8; 9–16 at 0x44). Sent over USB only.
+- **Its init**: with the rig's state (power-on, a rig loaded, USB coming up)
+  and when Arturia's reply comes after none, while the rig plays a MiniLab's
+  knobs, faders or pads; then each pad's color.
+- **Cubasis**: it may pass no SysEx between the pedal and the MiniLab. Then
+  the knobs, faders and pads still work (their CCs and notes are routed),
+  but the MiniLab's screen shows no popups and its pads no colors, and "?"
+  stays (the Device Inquiry needs SysEx too). The pedal's own 2 s view works
+  either way.
+
+| what | bytes (`F0 00 20 6B 7F 42` first, `F7` last) | source | to check |
+|---|---|---|---|
+| init | `02 02 40 6A 21` | [gist] | the last byte 20 is suggested there too; one report sends `40 6A 10` |
+| the mode | the byte after the command (`02 02`, `04 02`): 02 DAW (`MINILAB_MODE`, one constant) | [gist] | a comment has 01 Arturia, 00 User |
+| a pad's color | `02 02 16 <id> <r> <g> <b>`, each 00–7F | [gist] | ids 34–3B, 44–4B kept across bank changes; 04–0B, 14–1B till the next |
+| its screen | `04 02 60 [1F <type> <autohide> <value> 00 00] 01 <line 1> 00 02 <line 2> 00` | [gist] | the popup block: [hb785] reads Arturia's own as `1F 03 01 VV 00` |
+| a popup's type | 03 knob, 04 fader, 05 pad | [gist] | |
+| autohide | 02 hides after a few seconds, 00 stays | [gist] | |
+| a line | printable ASCII, 31 characters at most (the rest `?`) | [hb785] | |
+| its Identity Reply | `F0 7E <id> 06 02 00 20 6B ...` | Arturia's MIDI manufacturer ID | whether the MiniLab answers a Device Inquiry at all |
+| knobs' CCs | 74 71 76 77 93 18 19 16 | reported for its Arturia/user mode | DAW mode's |
+| faders' CCs, pads' notes, channel | 82 83 85 17; 36–43; 1 | placeholders | all |
+
+[gist]: github.com/Janiczek gist 04a87c2534b9d1435a1d8159c742d260;
+[hb785]: github.com/helgoboss/helgobox issue 785. Community, unverified;
+facts only (no code taken: the gist's license is unknown, helgobox is GPL).
+
+**Not done, or not shown:**
+
+- An editor connected to a real pedal doesn't see what the pedal sends a
+  MiniLab (its stream carries 3-byte channel messages): no pad colors or
+  popups there. On the simulator it does (the editor reads its MIDI out).
+- Putting the MiniLab into DAW mode: the pedal sends DAW-mode messages and
+  assumes it's there.
+- The pedal's title bar says `PAD` / `PAD?` for a MiniLab with knobs only too.
+
+## Finding the controller
+
+The controller plugs into the phone, not the pedal: the pedal hears only
+what the DAW routes, and doesn't know when the controller arrives (it may be
+plugged in after the pedal sent its lights). While the rig plays a
+controller's pads, knobs or faders:
+
+- every 3 s the pedal sends a Universal Device Inquiry
+  (`F0 7E 7F 06 01 F7`) over USB;
+- a controller is **answering** while an Identity Reply
+  (`F0 7E <id> 06 02 <manufacturer> ...`) with its maker's manufacturer ID
+  has come in the last 7 s: Akai's `47` for the rig's Akai gear, Arturia's
+  `00 20 6B` for its MiniLab 3s (`controllers.reply_manufacturer`). One after
+  none for 7 s (the controller newly there, or back) sends that maker's
+  controllers everything again: a MiniLab its init, then every pad control's
+  light (`io_core.identity_reply`, `player.pad_lights`). Replies from anything
+  else are ignored, and the pedal only reads them: it never answers as Akai
+  or Arturia;
+- **refresh**: the host may not pass SysEx between devices (Cubasis passes
+  the pedal's notes to the MPK but no SysEx either way, as the owner found).
+  While the controller isn't answering, the pedal sends the lights of each
+  gear's pad controls again every so often: the gear's `refresh`, in
+  whole seconds, 0 (never: the lights go only with the rig's state and when
+  they change) to 31, 2 when it's left out (the editor: the gear's Pads, "Lights
+  again every"). Each gear keeps its own interval, from the rig's state sent.
+  While it answers, the refresh stops and the replies say when (a reply after
+  a gap, above); when they stop (the controller gone, or the host no longer
+  passing SysEx), the refresh resumes 7 s after the last.
+- **the indicator**: one state for each maker (a reply doesn't say which of
+  its gear sent it), shown only while the rig plays a controller: on the
+  pedal's title bar, left of the battery, `PAD` (all the rig's controllers'
+  makers answering) or a dim `PAD?` (not); in the editor beside each
+  controller's cells under the pedal, "connected" or "?" for its maker, from
+  the pedal's stream (EVENT 14, `SYSEX.md`: 1, plus 1 while Akai answers,
+  plus 2 while Arturia does) or the simulator's. "?" means not known, not unplugged: in Cubasis no SysEx
+  passes, so it shows "?" while the pads work (the refresh keeps their lights);
+  the simulator, with nothing to answer, shows "?" too.
+
+These resends aren't in the pedal's MIDI log or the editor's (only a light
+that changes is). Checked by `node sim/pad_controls_selftest.mjs` (both
+engines: an Akai reply late, a Roland one, and none; the replies stopping,
+the refresh again and the stream's "?"; then its output looped back into it),
+`node sim/editor_pads_selftest.mjs` (Chrome: the editor's pads, and its "?" and
+"connected") and `test_live_store` (the timing, the indicator, the loop).
+
+## To check
+
+On the real MPK:
+
+- The MPK mini IV's pads in the DAW routed to the pedal: which notes and
+  channel each mode sends (the owner's A1 sends note 4), velocity 0 or Note
+  Off on release.
+- The MPK's pads take the APC mini mk2's color messages: checked with
+  Cubasis, all eight pads took the colors on channel 7. Still to see: how
+  near the colors are to the rig's, channel 1 (10%) visible as unlit,
+  channel 15's blink.
+- Cubasis passes no SysEx between the pedal and the MPK, so there the
+  refresh is what relights the pads; the Device Inquiry is for hosts and
+  routers that pass it.
+
+
+On a real MiniLab 3 (the table's "to check" column, and):
+
+- What its knobs, faders and pads send in DAW mode (channel, numbers), and
+  whether the knobs are relative (as Known gear says) or absolute.
+- Whether Cubasis passes the pedal's SysEx to it (the popups and colors);
+  over a plain USB hub with a computer, whether they land.
+- The popup's look: the bar, the autohide, a value's line.
+
+Checked by `test_rules` ("a MiniLab 3's knobs, faders and pads": the
+messages, both encodings, the fader's pickup, the popups, the colors, the
+echo, the format's refusals), `test_all` (`test_live_store`: the init and
+the colors, Arturia's reply, the 2 s view with Status on change, always and
+off), `test_editor_model` ("a MiniLab 3"), `node sim/minilab_selftest.mjs`
+(a fake MiniLab on both engines) and `node sim/editor_minilab_selftest.mjs`
+(Chrome).
