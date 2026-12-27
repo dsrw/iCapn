@@ -1748,3 +1748,22 @@ toe (11) and the boot message (31).
      refusals; read back from the pedal), `test_all` (`test_live_store`: pressed on the pedal,
      the pad's steps), `test_editor_model` and `node sim/editor_minilab_selftest.mjs`
      (Chrome: Same as… on Footswitch 9 picking Pad 2, its press playing the pad's step).
+
+87. **Found on the owner's pedal (85 and 86 tried there, 2026-12-27): the large status's lines
+   counted as they wrap; a jack follower's popup not followed by text.** Done, verified in host
+   tests and on both simulator engines; 85 and 86 on the owner's pedal with its MiniLab bridged
+   on a Mac and turns and presses sent as the MiniLab's (pads the same as SEL, TREM and MUFF:
+   states, toggling, knob editing held and ended; the encoder: Setup held, its menu turned, held
+   back; a knob and a fader the same as jack 1; footswitch 4 the same as a pad).
+   - **The large status** (Status on change, a knob moving) took its font by its width over the
+     room's, but the label wraps at spaces: "TH-U Guitar Muff Level 14" fitted three lines at 40
+     by width and took four, clipped. `render.fit_status` counts the lines as they wrap
+     (`wrapped_lines`).
+   - **A knob the same as a jack** answered its turn with a popup, and another MiniLab knob
+     moving the same gear knob then sent it as text for a change from elsewhere, after each
+     popup: `player.jack_answer` takes the jack's knob as shown for every dial of it.
+   - App: slot A 639,948 bytes (97% of the 640 KB slot).
+   - Checked by `test_all` ("the large status": wrapped at its words) and `node
+     sim/minilab_selftest.mjs` (knob 2 turning the Volume knob 1's jack turns: no text).
+   - Still to check with the owner: a left click of the MiniLab's encoder sends 62, taken as
+     two steps back (value − 64); the owner's capture had 65 right and 62 left, never 63.

@@ -1159,6 +1159,9 @@ suite "the large status":
     check fit_status("Effects\nVerse / Solo / Outro", 224, 138, m).px == 28  # four at 40
     check fit_status("Effects\nVerse / Solo / Outro", 224, 300, m).px == 28  # three lines at most
     check fit_status("Effects\nVerse", 224, 60, m).px == 28             # two at 40 is too tall
+    # wrapped at its words, not its width: at 40 "TH-U Guitar" (264 px) is wider than the room,
+    # so four lines ("TH-U" / "Guitar" / "Muff" / "Level 14"), though 600 px over 224 makes three
+    check fit_status("TH-U Guitar Muff Level 14", 224, 138, m).px == 28
 
 suite "a long rig name":
   test "on one line: cut between characters, ending in ...":

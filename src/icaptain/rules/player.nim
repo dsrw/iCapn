@@ -565,14 +565,21 @@ proc jack_say(self: var Player, d: int, line2 = "") =
   self.lab_popup(d, self.jack_at[j], (if named: self.jack_name[j] else: "Expression " & $(j + 1)),
                  (if line2 != "": line2 elif named: $self.jack_value[j] else: $self.jack_at[j]))
 
-proc jack_answer*(self: var Player, name: string, value: int) =
+proc jack_answer*(self: var Player, name: string, value: int, channel = -1, cc = -1) =
   ## A jack just moved for a dial the same as it (`take_follows`): the first knob
-  ## it turned ("": none), for the dial's popup.
+  ## it turned ("": none; its channel and CC), for the dial's popup. Other dials
+  ## of that knob take it as shown: the popup said it (no text after: `knob_changes`).
   let d = self.jack_turned
   if d < 0: return
   self.jack_turned = -1
   let j = self.jack_of(d)
   if j < 0: return
+  if cc >= 0:
+    let p = self.rt.prog
+    for e in 0 ..< self.dial_last.len:
+      let i = p.dial_param(e)
+      if i >= 0 and self.dial_shown[e] != -2 and p.param_channel(i) == channel and p.param_cc(i) == cc:
+        self.dial_shown[e] = self.rt.knob_value(i)
   if name != "":
     let own = self.rt.prog.dial_name(d)           # (the knob's name as the pedal's knob screen says it)
     self.jack_name[j] = if own >= 0: self.rt.prog.str(own) else: name

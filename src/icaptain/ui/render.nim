@@ -579,17 +579,32 @@ proc status_lines*(status: string, width: int, measure: proc (s: string): int): 
   if line.len > 0: lines.add line
   lines.join("\n")
 
+proc wrapped_lines(line: string, width: int, measure: proc (s: string): int): int =
+  ## The lines `line` takes in `width`, wrapped at its spaces as the label wraps
+  ## it (a word wider than the room on its own takes the lines its width does).
+  result = 1
+  var cur = ""
+  for word in line.split(' '):
+    let tried = if cur.len > 0: cur & " " & word else: word
+    if cur.len > 0 and measure(tried) > width:
+      result += 1
+      cur = word
+    else: cur = tried
+    if measure(cur) > width:
+      result += (measure(cur) - 1) div width
+      cur = ""
+
 proc fit_status*(status: string, width, height: int,
                  measure: proc (s: string, px: int): int): tuple[text: string, px: int] =
   ## The large status in the largest of `STATUS_FONTS` that fits the room in at
-  ## most three lines (a line too wide for the room wraps, and counts as more);
+  ## most three lines (a line too wide for the room wraps at its spaces, and counts as more);
   ## the smallest when none does.
   for f in STATUS_FONTS:
     let px = f.px
     let text = status_lines(status, width, proc (s: string): int = measure(s, px))
     var lines = 0
     for line in text.split('\n'):
-      lines += max(1, (measure(line, px) + width - 1) div width)
+      lines += wrapped_lines(line, width, proc (s: string): int = measure(s, px))
     result = (text, px)
     if lines <= STATUS_MAX_LINES and lines * f.line <= height: return
 

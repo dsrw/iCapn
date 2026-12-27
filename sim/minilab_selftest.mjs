@@ -390,6 +390,7 @@ function differs(lcd, before) {
     { kind: 'pad', gear: 'lab', part: 'p1', same_as: { kind: 'switch', index: 3 } },
     { kind: 'pad', gear: 'lab', part: 'p2', same_as: { kind: 'switch', index: 1 } },
     { kind: 'dial', gear: 'lab', part: 'k1', same_as: { kind: 'expression', index: 1 } },
+    { kind: 'dial', gear: 'lab', part: 'k2', on: { change: [turns('amp', 'vol')] } },   // (the Volume's own too)
     { kind: 'fader', gear: 'lab', part: 'f1', same_as: { kind: 'expression', index: 1 } },
     { kind: 'encoder', gear: 'lab', part: 'enc', same_as: { kind: 'encoder' } }];
   const { core, lcd, lab } = boot(doc);
@@ -427,6 +428,8 @@ function differs(lcd, before) {
   check('knob 1, the same as jack 1: +20 moves the jack from heel (0) to 20, which turns the Amp\'s Volume',
         has(out, cc(4, 7, 20)) && !has(out, cc(4, 7, 30)), JSON.stringify(out.filter((m) => !isMiniLab(m))));
   check('...its popup: the knob the jack turns, as the pedal names it', lab.popups.at(-1) === '3 20 Volume|20', JSON.stringify(lab.popups.slice(-2)));
+  check('...and no text for it after its popup, though knob 2 turns the Volume too (the popup said it)',
+        !lab.texts.some((t) => /^Volume\|/.test(t)), JSON.stringify(lab.texts.slice(-3)));
   core.setExpression(0, 1); lab.run(200);               // the jack itself, rocked to the toe: it wins
   out = lab.took();
   check('...the jack itself rocked (127): it sets the Volume', has(out, cc(4, 7, 127)), JSON.stringify(out.filter((m) => !isMiniLab(m))));

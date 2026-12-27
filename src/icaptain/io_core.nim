@@ -1644,13 +1644,13 @@ proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
 proc jack_answer(self: var IoApp, eng_from, rules_from: int) =
   ## A jack a controller's dial is the same as just moved: the first knob it
   ## turned (its name and value), for the dial's popup (CONTROLLERS.md).
-  var (name, value) = ("", 0)
+  var (name, value, channel, cc) = ("", 0, -1, -1)
   for k in eng_from ..< self.engine.pending.len:
     let m = self.engine.pending[k].msg
     if m.kind == MIDI_CC:
       name = self.knob_name(int(m.channel), int(m.data1))
       if name == "": name = "CC " & $m.data1
-      value = int(m.data2)
+      (value, channel, cc) = (int(m.data2), int(m.channel), int(m.data1))
       break
   if name == "":
     for k in rules_from ..< self.rules.rt.sent.len:
@@ -1658,9 +1658,9 @@ proc jack_answer(self: var IoApp, eng_from, rules_from: int) =
       if o.kind == MK_CC:
         name = self.knob_name(o.channel, o.number)
         if name == "": name = "CC " & $o.number
-        value = o.value
+        (value, channel, cc) = (o.value, o.channel, o.number)
         break
-  self.rules.jack_answer(name, value)
+  self.rules.jack_answer(name, value, channel, cc)
 
 proc track_page(self: var IoApp, now: uint32) =
   ## A page change shows its name for a moment.
