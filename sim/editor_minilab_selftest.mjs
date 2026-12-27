@@ -302,6 +302,26 @@ async function scenario(engine, base) {
     await ev(`__esim.sendMidi([0xf0, 0x7e, 0x7f, 0x06, 0x02, 0x00, 0x20, 0x6b, 0x02, 0x00, 0x04, 0x00, 1, 0, 0, 0, 0xf7]); 1`);
     check('...an Arturia Identity Reply: "connected"', await until(`${badge} === 'connected'`, 5000), await ev(badge));
     await ev(`__esim.sendMidi([0xf0, 0x7e, 0x00, 0x06, 0x02, 0x47, 0x55, 0x00, 0x19, 0x00, 1, 0, 0, 0, 0xf7]); 1`);
+    // Its 16 pads, a bank at a time.
+    await ev(`__t.setting('edit'); (() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); const k = 'icapn-rig:' + r.current;
+      const d = JSON.parse(localStorage.getItem(k));
+      for (let n = 3; n <= 16; n++) d.gear.lab.pads.push({ id: 'p' + n, name: 'Pad ' + n, note: 35 + n });
+      d.controls.push({ kind: 'pad', gear: 'lab', part: 'p10', on: { press: [{ op: 'toggle', gear: 'host', part: 'rec' }] } });
+      localStorage.setItem(k, JSON.stringify(d)); return 1; })()`);
+    await b.send('Page.reload');
+    await until(`!!document.querySelector('#left .padbank')`, 15000);
+    await ev(H);
+    const shown = `[...document.querySelectorAll('#left .padcells > *')].map((x) => x.textContent).join()`;
+    check('16 pads: Bank A shown (Pad 1 to 8)', await until(`${shown}.startsWith('Pad 1') && ${shown}.endsWith('Pad 8') &&
+          document.querySelectorAll('#left .padcells > *').length === 8`, 3000), await ev(shown));
+    await ev(`[...document.querySelectorAll('#left .padbank button')][1].click(); 1`);
+    check('...Bank B: Pad 9 to 16', await until(`${shown}.startsWith('Pad 9,') && ${shown}.endsWith('Pad 16')`, 3000), await ev(shown));
+    await ev(`[...document.querySelectorAll('#left .padbank button')][0].click(); 1`);
+    await ev(`__t.hit(document.querySelector('#left [data-t="gear"][data-id="host"]'))`);
+    await until(`!!document.querySelector('.form ul.uses a')`, 3000);
+    await ev(`[...document.querySelectorAll('.form a')].find((a) => /Pad 10/.test(a.textContent))?.click(); 1`);
+    check('...Pad 10 selected from elsewhere (a link): its bank shown', await until(`${shown}.startsWith('Pad 9,') && __t.title() === 'Pad Pad 10'`, 3000),
+          `${await ev(shown)} / ${await ev('__t.title()')}`);
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
   } finally { b.close(); }
 }

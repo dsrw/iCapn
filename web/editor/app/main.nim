@@ -283,6 +283,7 @@ var
   click_use = CLICK_EDIT    ## what a click on a switch does: Select at every load
   mac = false               ## on a Mac: ⌘ selects (Ctrl-click is a right-click there)
   picking: Pick
+  lab_bank: Table[string, int]  ## per MiniLab: its pads' bank drawn (0: A, pads 1-8; 1: B, 9-16)
   group_edit = ""           ## a group while choosing its gear
   notice = ""
   notice_act: proc ()           ## the notice's button ("Undo"), if any
@@ -364,6 +365,8 @@ proc say(text: string, act: proc () = nil) =
 proc cur_page(): string =
   if not doc.paged: return ""
   if page in doc.page_ids: page else: doc.page_ids[0]
+
+const PADS_A_BANK = 8           ## a MiniLab's pads a bank
 
 proc sw_slot(i: int): Slot = Slot(kind: "switch", index: i)
 proc exp_slot(j: int): Slot = Slot(kind: "expression", index: j)
@@ -1361,6 +1364,12 @@ proc select(t, id: string, push_history: bool) =
   elif not push_history: hist = @[]
   if hist.len > 20: hist = hist[^20 .. ^1]
   sel = s
+  if s.t == "pad":                         # a MiniLab's pad: its bank drawn
+    let k = s.id.find('/')
+    if k > 0:
+      let g = doc.gear(s.id[0 ..< k])
+      for n, p in g.pads:
+        if p.part_id == s.id[k + 1 .. ^1] and g.dialect == "minilab3": lab_bank[s.id[0 ..< k]] = n div PADS_A_BANK
 
 proc pad_name(key: string): string =
   ## A pad's name ("A1"), by "gear/pad".
@@ -2118,6 +2127,12 @@ proc lab_encoder(gid: string, rel: seq[(string, string)]): VNode =
     proc onclick(ev: Event, n: VNode) =
       if choosing() or ev.click_of.select: click_item("dial", key)
 
+proc bank_button(gid: string, b, now: int): VNode =
+  ## Bank A or B of a MiniLab's pads: the one the drawing shows.
+  build_html(button(class = if b == now: "on" else: "", `aria-pressed` = (if b == now: "true" else: "false"))):
+    text "Bank " & (if b == 0: "A" else: "B")
+    proc onclick(ev: Event, v: VNode) = lab_bank[gid] = b
+
 proc pad_rows(rel: seq[(string, string)]): VNode =
   ## Each controller (CONTROLLERS.md) drawn as the pedal is: a panel of its
   ## knobs, faders and pads, a cell each; a MiniLab 3's with its screen and
@@ -2153,8 +2168,15 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
                 tdiv(class = "fadercells"):
                   for p in g.faders: dial_cell(gid, p, rel)
           if g.pads.len > 0:
+            let banked = arturia and g.pads.len > PADS_A_BANK
+            let bank = if banked: lab_bank.get_or_default(gid, 0) else: 0
+            if banked:
+              tdiv(class = "seg padbank", role = "group", `aria-label` = "Pad bank"):
+                bank_button(gid, 0, bank)
+                bank_button(gid, 1, bank)
             tdiv(class = "padcells"):
-              for p in g.pads: pad_cell(gid, p, rel)
+              for k, p in g.pads:
+                if not banked or k div PADS_A_BANK == bank: pad_cell(gid, p, rel)
 
 proc exp_row(j: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(exp_slot(j))

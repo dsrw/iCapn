@@ -582,7 +582,9 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   MiniLab 3's is laid out roughly as it is: its screen and main encoder on
   the left (the encoder a cell of its own when the gear has its `encoders`
   part: selected, it opens the same panel as a knob's), its knobs
-  in rows of four, its faders, its pads in rows of eight; a narrow window
+  in rows of four, its faders, its pads in rows of eight (a MiniLab's 16 a
+  bank at a time, as on it: a **Bank A** / **Bank B** switch over them, B's
+  still Pad 9 to 16; a pad selected from elsewhere shows its bank); a narrow window
   puts the screen and encoder on a row of their own, then the knobs, then
   the faders. In Select
   a click opens its panel: its CC, read only ("From the MiniLab 3: CC 86 on
