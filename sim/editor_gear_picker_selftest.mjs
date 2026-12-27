@@ -123,6 +123,16 @@ async function scenario(base) {
     await ev(`__t.type('minilab'); __t.key('Enter')`);
     check('...the MiniLab 3, into that gear (none added)', await until(`!__t.open() && __t.gear() === ${n1} && !!__t.named('MiniLab 3')`) &&
           await ev(`(__t.named('MiniLab 3').dials || []).length === 8`), JSON.stringify(await ev(`[__t.gear(), Object.values(__t.doc().gear).map((g) => g.name)]`)));
+    await ev(`__t.click('#left .addctl')`);
+    check('+ Controller: Add gear at Controllers, alone', await until(`__t.open() && __t.heads() === 'Controllers'`), await ev(`__t.heads()`));
+    await ev(`__t.click('.picker .prow', 'Akai')`);
+    check('...Akai pads: under the pedal, 16 pads', await until(`!__t.open() && document.querySelectorAll('#left .padc').length >= 16`, 5000),
+          await ev(`document.querySelectorAll('#left .padc').length`));
+    await ev(`__t.click('.bar .btn', '+ Gear')`);
+    await until(`__t.open()`);
+    await ev(`__t.type('icap')`);
+    check('"icap": the iCap\'n boards', await until(`/iCap'n/.test(__t.heads()) && /SuperMini/.test(document.querySelector('.picker .prows').textContent)`), await ev(`__t.heads()`));
+    await ev(`__t.key('Escape'); __t.key('Escape')`);
     await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 1, mobile: true });
     await ev(`__t.click('.bar .btn', '+ Gear')`);
     await until(`__t.open()`);

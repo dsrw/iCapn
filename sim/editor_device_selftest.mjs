@@ -118,6 +118,11 @@ async function scenario(base) {
     await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: true, bubbles: true })); 1`);
     check('...Undo: no device again', await until(`__t.sws() === 0 && __t.doc().editor.board.key === 'none'`, 5000),
           JSON.stringify(await ev(`[__t.sws(), __t.doc().editor.board]`)));
+    await ev(`[...document.querySelectorAll('.bar .btn')].find((b) => /\+ Gear/.test(b.textContent)).click(); 1`);
+    check('no device: Add gear starts with the iCap\'n (Connect one, the boards)', await until(`/^iCap'n/.test(document.querySelector('.picker h6')?.textContent ?? '') &&
+          /Connect one/.test(document.querySelector('.picker .prows')?.textContent ?? '')`, 3000), await ev(`document.querySelector('.picker .prows')?.textContent?.slice(0, 200) ?? ''`));
+    await ev(`[...document.querySelectorAll('.picker .prow')].find((b) => /SuperMini/.test(b.textContent)).click(); 1`);
+    check('...the SuperMini picked: drawn as one', await until(`!document.querySelector('.picker') && __t.sws() === 6 && __t.doc().editor.board.key === 's3_supermini'`, 10000));
     await ev(pick('std10'));
     check('...the STD10 again', await until(`__t.sws() === 10 && __t.jacks() === 2 && /STD10/.test(__t.board())`, 10000));
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));

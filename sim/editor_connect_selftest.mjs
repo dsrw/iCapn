@@ -470,6 +470,18 @@ async function device(base) {
     await ev(`__t.click('.pedalconn button')`);
     await until(`!!document.querySelector('.btn.connect')`, 10000);
     check('disconnected: still drawn as the SuperMini', await until(`${sws} === 6`, 5000), await ev(sws));
+    await ev(`(() => { const m = document.querySelector('#left .devmenu select'); m.value = 'std10'; m.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    await until(`${sws} === 10`, 5000);
+    await ev(`__t.click('.btn.connect')`);
+    await until(`!!document.querySelector('.pedalconn')`, 20000);
+    if (await ev(`!!document.querySelector('.dialog')`)) await ev(`__t.click('.dialog .choice')`);
+    check('a rig drawn for the STD10, the SuperMini connected: said, with a button, the drawing kept',
+          await until(`/drawn for the STD10/.test(__t.text('.notice')) && /Draw it for the ESP32-S3 SuperMini/.test(__t.text('.notice')) && ${sws} === 10`, 20000),
+          await ev(`__t.text('.notice')`));
+    await ev(`__t.click('.notice button')`);
+    check('...the button: drawn for the SuperMini', await until(`${sws} === 6 && ${kept} === 's3_supermini'`, 5000), await ev(sws));
+    await ev(`__t.click('.pedalconn button')`);
+    await until(`!!document.querySelector('.btn.connect')`, 10000);
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));
   } finally {
     b.close();

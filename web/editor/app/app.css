@@ -561,3 +561,5 @@ html.panel-doc .panelhead{display:none}
 .devmenu select.in{font-size:12px;padding:2px 4px;min-height:0;width:auto;max-width:180px}
 .pedalhead .devmenu{margin-left:6px}
 .chip.thisrig{border-style:dashed}
+.padrows .addctl{order:99;align-self:flex-start;background:none;border:1px dashed var(--line);border-radius:8px;padding:6px 12px;color:inherit;opacity:.7;font-size:12px}
+.padrows .addctl:hover{opacity:1;border-color:var(--accent)}

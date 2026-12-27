@@ -287,6 +287,7 @@ var
   group_edit = ""           ## a group while choosing its gear
   notice = ""
   notice_act: proc ()           ## the notice's button ("Undo"), if any
+  notice_label = "Undo"         ## what its button says
   rig_order: seq[string]        ## the rigs' ids, last opened first (the current one first)
   notice_timer = 0
   up: Upload                ## what the simulator boots with, or why it can't
@@ -356,9 +357,10 @@ var
   deleted_rig = ""                ## the rig just deleted while connected: the pedal's, it goes without asking
   pedal_saved: JsonNode           ## the connected pedal's saved rigs (RIGS: {count, free, total, rigs}), as last read; nil: not yet
 
-proc say(text: string, act: proc () = nil) =
+proc say(text: string, act: proc () = nil, label = "Undo") =
   notice = text
   notice_act = act
+  notice_label = label
   clear_timeout(notice_timer)
   notice_timer = set_timeout(proc () = notice = ""; redraw(), 6000)
 
@@ -408,6 +410,7 @@ type Adding = ref object
   query: string
   hi: int
   fill: string                    ## blank gear it says what is ("": new gear)
+  controllers: bool               ## opened for a controller (+ Controller): those first, alone
   focus: bool                     ## its search box to be focused (just opened)
 
 const
@@ -455,10 +458,18 @@ proc changed() =
   valid_sel()
   update_sim()
 
+proc edit(f: proc (d: JsonNode))
+
 proc adopt_device() =
   ## A connected pedal added to the rig open here, if it names none: kept with the rig
   ## (not an edit: nothing to undo, nothing the pedal gets). (One drawn as an STD10 for
   ## naming nothing stays so on an STD10.)
+  if pedal != nil and pedal_device_known and doc.own_device and not doc.device.same_shape(pedal_device):
+    let dv = pedal_device
+    say("This rig is drawn for the " & doc.device.short_name & "; the pedal connected is the " & dv.short_name &
+        ": what it lacks does nothing there.", proc () = edit(proc (d: JsonNode) = d.set_device(dv)),
+        "Draw it for the " & dv.short_name)
+    return
   if pedal == nil or not pedal_device_known or doc.own_device or syncing or
      (doc{"editor"}{"board"} == nil and pedal_device.key == "std10"): return
   doc.set_device(pedal_device)
@@ -2278,8 +2289,13 @@ proc bank_button(gid: string, b, now: int): VNode =
 proc pad_rows(rel: seq[(string, string)]): VNode =
   ## Each controller (CONTROLLERS.md) drawn as the pedal is: a panel of its
   ## knobs, faders and pads, a cell each; a MiniLab 3's with its screen and
-  ## main encoder, laid out roughly as it is.
+  ## main encoder, laid out roughly as it is. Then + Controller (Add gear, at its
+  ## Controllers).
   build_html(tdiv(class = "padrows")):
+    button(class = "addctl", title = "A controller beside the pedal: its knobs, faders and pads played here, lit back"):
+      text "+ Controller"
+      proc onclick(ev: Event, n: VNode) =
+        if picking == nil and group_edit == "": adding = Adding(focus: true, controllers: true)
     for gid in doc.own_gear_ids:
       let g = doc.gear(gid)
       if not g.is_controller: continue
@@ -2708,6 +2724,18 @@ proc picker_sections(): seq[(string, string, seq[PickRow])] =
   for (k, _, _) in TEMPLATES:
     if k != "known": starters.add (-1, k)
   let q = adding.query.strip
+  var devices: seq[PickRow]
+  if picking == nil and not adding.controllers and adding.fill == "" and
+     (q == "" and not drawn.present or q != "" and ("icapn".starts_with(squash_words(q)) or "midicaptain".contains(squash_words(q)) or
+                                                   squash_words(q) == "pedal")):
+    if pedal == nil: devices.add (-1, "dev:connect")
+    for (k, _) in SHIPPED: devices.add (-1, "dev:" & k)
+  if devices.len > 0: result.add ("iCap'n", "Where the rig runs: its switches, jacks and screen drawn", devices)
+  if q == "" and adding.controllers:
+    var cs: seq[PickRow]
+    for k in controllers(): cs.add (k, "")
+    result.add ("Controllers", "The pedal reads them, and lights them back. Or search for another.", cs)
+    return
   if q == "":
     if picking == nil:
       var cs: seq[PickRow]
@@ -2736,8 +2764,18 @@ proc picker_sections(): seq[(string, string, seq[PickRow])] =
 proc picker_rows(): seq[PickRow] =
   for (_, _, rows) in picker_sections(): result.add rows
 
+proc connect_now(asked: bool)
+
 proc pick_row(r: PickRow) =
-  if r.device >= 0: add_listed(r.device) else: add_starter(r.tpl)
+  if r.tpl == "dev:connect":
+    adding = nil
+    connect_now(true)
+  elif r.tpl.starts_with("dev:"):
+    adding = nil
+    let dv = device_of_json(%*{"key": r.tpl[4 .. ^1]})
+    edit(proc (d: JsonNode) = d.set_device(dv))
+  elif r.device >= 0: add_listed(r.device)
+  else: add_starter(r.tpl)
 
 proc picker_row(r: PickRow, at: int): VNode =
   let hi = adding.hi == at
@@ -2745,6 +2783,13 @@ proc picker_row(r: PickRow, at: int): VNode =
     var title, words = ""
     for (k, t, w) in TEMPLATES:
       if k == r.tpl: (title, words) = (t, w)
+    if r.tpl == "dev:connect": (title, words) = ("Connect one…", "Your iCap'n, as it is: its own drawing")
+    elif r.tpl.starts_with("dev:"):
+      let dv = device_of_json(%*{"key": r.tpl[4 .. ^1]})
+      title = "iCap'n · " & dv.short_name
+      words = (if dv.switches > 0: $dv.switches & " switches" else: "no switches") &
+              (if dv.jacks > 0: " · " & $dv.jacks & " jacks" else: "") & (if dv.encoder: " · encoder" else: "") &
+              (if dv.screen: " · screen" else: " · no screen") & " (" & dv.name & ")"
     return build_html(button(class = "prow starter" & (if hi: " hi" else: ""), `data-row` = $at)):
       bold: text title
       small: text words
@@ -6625,7 +6670,7 @@ proc render(): VNode =
       tdiv(class = "notice", role = "status"):
         span: text notice
         if notice_act != nil:
-          button_to("Undo", proc () =
+          button_to(notice_label, proc () =
             let act = notice_act
             notice = ""
             notice_act = nil

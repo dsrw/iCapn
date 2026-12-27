@@ -363,9 +363,10 @@ Enter, or a click, add it: one edit (Undo), the gear selected. For a step's pick
 adds the part it lacks, and goes back to the step. Blank gear's **What is it?**
 has **Find it in the gear list…**, which fills that gear in. Under 820 px it's a
 full sheet. (`node sim/editor_gear_picker_selftest.mjs`, Chrome; the search in
-`tests/test_editor_model.nim`.) Still to come: the iCap'n first in it (the
-device, above), a "+ Controller" cell under the pedal, gear that remembers its
-device (Change…), devices plugged in, Learn.
+`tests/test_editor_model.nim`.) **iCap'n** comes first while the rig has no device
+(above). **+ Controller**, under the pedal's controllers, opens it at Controllers
+alone. Still to come: gear that remembers its device (Change…), devices plugged
+in, Learn, a first launch with no device.
 
 **Built (2026-12-15, later; its menu replaced by Add gear, 2026-12-27): Known gear.** "What is it?" has one "Known gear"
 choice for gear whose MIDI is documented; chosen, a menu asks which device,
@@ -564,16 +565,19 @@ Connecting a pedal (its READ target 3, `board_to_json`): a rig that names none
 (or nothing) is drawn for it and keeps it (`adopt_device`: not an edit, nothing
 to undo; one naming nothing on an STD10 stays so). A rig for another device stays
 drawn for its own (nothing is trimmed: what the connected one lacks does nothing
-there). **Built** (`node sim/editor_device_selftest.mjs`: the STD10, the
+there), and a note says so, with **Draw it for the …**. The pedal's heading has a
+**Device** menu (the shipped boards, a connected one described in full, No
+device: one edit, Undo); with no device there's no drawing, and a **This rig** chip
+heads the Gear row for the rig's own steps and memories (its panel, "This rig").
+Add gear starts with **iCap'n** (Connect one…, the boards) while the rig has none,
+and finds them when searched ("icap", "pedal"). **Built** (`node sim/editor_device_selftest.mjs`: the STD10, the
 SuperMini, a board described in full, none; `node sim/editor_connect_selftest.mjs`'s
 "another board": a SuperMini connected, drawn, kept, still drawn disconnected).
 
-Still to come (the proposal, 2026-12-27): a rig with no device's own steps and
-memories reached from a "This rig" chip (today: around the switches); the first
-launch with no device, a "Start a rig" card; the iCap'n first in the gear
-picker (Add gear, below); a banner when the connected device differs
-from the rig's; a second iCap'n as a controller of the first (its switches pads),
-never a second leader.
+Still to come (the proposal, 2026-12-27): the first launch with no device, a
+"Start a rig" card; the host engine simulating a board described in full (today
+the STD10's code runs under its drawing); a second iCap'n as a controller of the
+first (its switches pads), never a second leader.
 
 ## The pedal
 

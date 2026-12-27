@@ -22,6 +22,9 @@ proc squash(s: string): string =
   for c in s.to_lower_ascii:
     if c in {'a'..'z', '0'..'9'}: result.add c
 
+proc squash_words*(s: string): string = squash(s)
+  ## Its letters and digits only, lowercase.
+
 proc words_of*(s: string): seq[string] =
   ## Its words, lowercase, split at anything not a letter or digit.
   var w = ""
