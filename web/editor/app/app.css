@@ -37,6 +37,12 @@ a:hover{text-decoration:underline}
 /* ---- left: inventory + picker ---- */
 .left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:12px 20px 20px;container-type:inline-size}
 .bar{display:flex;align-items:center;gap:10px}
+/* the left's top bar stays at the top as the rest scrolls (Select / Play, Connect at hand): drawn over
+   the padding above it, so at the top it's as it was; scrolled, a line and a shadow under it */
+.left>.bar{position:sticky;top:-12px;z-index:25;margin:-12px -20px -8px;padding:12px 20px 8px;background:var(--bg)}
+@supports (animation-timeline:scroll()){
+  .left>.bar{animation:bar-stuck linear both;animation-timeline:scroll(nearest);animation-range:0 24px}
+  @keyframes bar-stuck{from{box-shadow:0 1px 0 transparent}to{box-shadow:0 1px 0 var(--line),0 8px 12px -10px rgba(0,0,0,.45)}}}
 .bar>*{flex:none}
 .bar .btn{white-space:nowrap}
 .bar>.menuwrap{flex:0 1 auto;min-width:48px}
@@ -133,8 +139,14 @@ a:hover{text-decoration:underline}
 .exps{display:flex;flex-direction:column;gap:4px}
 .encctl{display:flex;align-items:center;gap:7px;max-width:44cqw;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;color:inherit;text-align:left}
 .encctl.sel,.encctl.rel{background:#2b2f35}
-.encknob{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5b6068,#2a2d31 70%);border:2px solid #4a4f57;position:relative;transform:rotate(var(--a));flex:none}
-.encknob::after{content:"";position:absolute;left:50%;top:2px;width:2px;height:8px;margin-left:-1px;background:var(--metal-ink);border-radius:1px}
+/* an encoder as the simulator draws its own: 16 ridges round the rim, turned 11.25deg a click
+   (--a, animated); the body's light stays put. Pushed (.down): sunk and darker. */
+.encknob{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5b6068,#2a2d31 70%);border:2px solid #4a4f57;position:relative;flex:none;transition:transform .07s,filter .07s}
+.encknob::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-conic-gradient(from -3deg,#0b0d10 0deg 5deg,rgba(255,255,255,.4) 5deg 7deg,rgba(255,255,255,.1) 7deg 10deg,transparent 10deg 22.5deg);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 56%,#000 62%);mask:radial-gradient(circle closest-side,transparent 56%,#000 62%);
+  transform:rotate(var(--a,0deg));transition:transform .16s ease-out}
+.encknob.down{transform:scale(.88);filter:brightness(.7)}
 .enct{display:flex;flex-direction:column;gap:1px;font-size:10.5px;line-height:1.2}
 .enct b{font:600 10.5px "JetBrains Mono",monospace}
 .enct small{opacity:.7;max-width:9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -485,7 +497,7 @@ html.panel-doc .panelhead{display:none}
 .labscr .bar{height:5px;border:1px solid #f4f6f8;border-radius:1px;margin-top:2px;flex:none;padding:1px}
 .labscr .bar i{display:block;height:100%;width:calc(var(--v,0)*100%);background:#f4f6f8}
 .labenc{display:flex;align-items:center;gap:7px;padding:0 2px}
-.labenc .encknob{--a:0deg;width:28px;height:28px}
+.labenc .encknob{width:28px;height:28px}
 /* the encoder as a cell (its part): a row, as the plain drawing */
 .labenc.dialc{flex-direction:row;cursor:ns-resize;padding:3px 4px}
 .labenc.dialc.unset .encknob{opacity:.45;border-style:dashed}

@@ -210,6 +210,8 @@ async function scenario(engine, base) {
     await ev(`__t.hit(__t.pad('p1'))`);
     await until(`__t.title() === 'Pad Pad 1'`, 3000);
     check('Pad 1\'s panel: its modes, Mirrors a pad or switch the fourth', await until(clickBtn('Mirrors a pad or switch'), 3000));
+    const modesOn = `[...document.querySelectorAll('.form .modes button.on b')].map((b) => b.textContent).join()`;
+    check('...picking what it mirrors: that mode alone on', await until(`${modesOn} === 'Mirrors a pad or switch'`, 3000), await ev(modesOn));
     check('...the drawing offers the footswitches; the jacks (not set up as switches) dimmed',
           await until(`document.querySelector('#left .sw[data-id="3"]').classList.contains('target') &&
                        document.querySelector('#left [data-t="exp"][data-id="1"]').classList.contains('dimmed')`, 3000));
@@ -223,6 +225,12 @@ async function scenario(engine, base) {
           await ev(`__t.title() + ' ' + document.querySelector('.form')?.textContent.slice(-300)`));
     await ev(`__t.hit(__t.dial('f1'))`);
     check('Fader 1\'s panel', await until(`__t.title() === 'Fader 1'`, 3000), await ev(`__t.title()`));
+    check('...Turns gear knobs on', await until(`${modesOn} === 'Turns gear knobs'`, 3000), await ev(modesOn));
+    await until(clickBtn('Mirrors a knob or expression pedal'), 3000);
+    check('...picking what it mirrors: that mode alone on', await until(`${modesOn} === 'Mirrors a knob or expression pedal'`, 3000), await ev(modesOn));
+    await until(clickBtn('Turns gear knobs'), 3000);
+    check('...Turns gear knobs clicked: the pick put away, that mode on again', await until(`${modesOn} === 'Turns gear knobs' &&
+          !document.querySelector('#left .target')`, 3000), await ev(modesOn));
     await until(clickBtn('Mirrors a knob or expression pedal'), 3000);
     check('Fader 1\'s Mirrors a knob or expression pedal: a footswitch refused (dimmed), jack 1 offered',
           await until(`document.querySelector('#left .sw[data-id="3"]').classList.contains('dimmed') &&
@@ -303,14 +311,21 @@ async function scenario(engine, base) {
       __esim[m] = (...a) => { __enc.push(m + a.join(':')); return f(...a); }; } 1`);
     const encAt = (t, dy) => `(() => { const e = document.querySelector('#left .encctl'); const r = e.getBoundingClientRect();
       e.dispatchEvent(new PointerEvent('${t}', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 + ${dy}, button: 0, isPrimary: true })); return 1; })()`;
+    const encKnob = `document.querySelector('#left .encctl .encknob')`;
+    const ridges0 = parseFloat(await ev(`${encKnob}.style.getPropertyValue('--a') || '0'`));
     await ev(encAt('pointerdown', 0)); await ev(encAt('pointermove', -12)); await ev(encAt('pointermove', -25)); await ev(encAt('pointerup', -25));
     check('the pedal\'s encoder dragged up 25 px: two clicks clockwise', await until(`__enc.join() === 'encoderTurn1:1,encoderTurn1:1'`, 2000), await ev(`__enc.join()`));
+    check('...its ridges turned with it (11.25deg a click, as the simulator\'s)',
+          await until(`parseFloat(${encKnob}.style.getPropertyValue('--a')) === ${ridges0 + 22.5}`, 2000),
+          `${ridges0} -> ${await ev(`${encKnob}.style.getPropertyValue('--a')`)}`);
     await ev(`__enc.length = 0`); await ev(encAt('pointerdown', 0)); await ev(encAt('pointerup', 0));
     check('...clicked: pushed, let go', await until(`__enc.join() === 'encoderDown,encoderUp'`, 2000), await ev(`__enc.join()`));
     await ev(`__enc.length = 0`); await ev(encAt('pointerdown', 0)); await sleep(500);
     check('...held: pushed while held', await ev(`__enc.join() === 'encoderDown'`), await ev(`__enc.join()`));
+    check('...drawn pushed (sunk) while held', await ev(`${encKnob}.classList.contains('down')`));
     await ev(encAt('pointerup', 0));
     check('...then let go', await until(`__enc.join() === 'encoderDown,encoderUp'`, 2000), await ev(`__enc.join()`));
+    check('...drawn up again a moment after', await until(`!${encKnob}.classList.contains('down')`, 2000));
     await sleep(300);
     const badge = `document.querySelector('#left .padrow .padlink')?.textContent ?? ''`;
     check('the MiniLab: "?" (nothing answers the simulator)', await until(`${badge} === '?'`, 8000), await ev(badge));

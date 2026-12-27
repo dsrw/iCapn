@@ -41,7 +41,8 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 - **No header over the panel:** the panel's own title says what's selected (with
   "‹ <where it was>" above it to go back). Select and Play (what a click on a
   switch, a group or gear does, "The pedal" below: an arrow and a hand, side by
-  side) sit in the top bar over the pedal, left of + Group, and Connect right of Redo; "Sending…" sits in the
+  side) sit in the top bar over the pedal, left of + Group, and Connect right of Redo (the bar stays at the
+  top as the rest scrolls, a line under it once scrolled); "Sending…" sits in the
   Pedal section's own bar, beside ⚙ Settings. The pedal is always live
   either way. Pages are tabs under the pedal.
 - **Nothing selected** (at load, and whenever Play is chosen: its button, H or
@@ -693,7 +694,10 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   the real one: dragged up or down, turned (a click every 10 px), clicked, pushed,
   held, pushed till let go (the pedal times the hold: its setup); in Select a click
   selects it. A MiniLab's encoder on its drawing the same, its turns a message a
-  click (65, 63) and its push its push CC.
+  click (65, 63) and its push its push CC. Both are drawn as the simulator draws
+  its own: 16 ridges round the rim that turn 11.25° a click (animated; one
+  mirroring the pedal's turns it too), and sunk while pushed (a click shows a
+  moment after).
 - **A press on the pedal itself** (a real one, or the simulator's own input)
   only plays, whatever the setting: it never selects (2026-12-18; it selected
   in Select before), so a rig edited here can be tried on the pedal without

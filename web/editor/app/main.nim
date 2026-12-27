@@ -327,6 +327,7 @@ var
   lab_popup_at = 0.0              ## ...when it last sent a popup
   dial_pos: Table[string, int]    ## a controller's fader, or an absolute knob, where Play left it, by "gear/part"
   dial_drag = ""                  ## the knob or fader a drag is turning (Play), "gear/part"
+  enc_angle: Table[string, float] ## an encoder's ridges, as turned here: "pedal", or a controller's ("gear/part")
   dial_drag_y = 0.0               ## ...where the pointer was when it last sent
   pads_link = 0                   ## the rig's controllers as the pedal says (its stream, CONTROLLERS.md): 0
                                   ## none played; else 1, plus 1 while Akai's answer, plus 2 while Arturia's
@@ -1305,6 +1306,31 @@ proc pad_press(key: string, down: bool) =
     discard sim.send_midi(@[0x80 or ch, p.pad_note, 0])
   redraw()
 
+const ENC_DETENT_DEG = 11.25     ## an encoder drawn turns this far a click: 16 ridges, 32 clicks a turn (as the simulator's)
+
+proc spin(key: string, n: int) =
+  ## An encoder drawn turned `n` clicks: its ridges move (animated, app.css).
+  enc_angle[key] = enc_angle.get_or_default(key, 0.0) + float(n) * ENC_DETENT_DEG
+
+proc enc_style(key: string): string = "--a:" & $enc_angle.get_or_default(key, 0.0) & "deg"
+
+const ENC_LIT_MS = 140          ## an encoder drawn pushed stays down at least this long after (a click shows)
+
+var enc_lit: Table[string, int] ## the encoders drawn pushed ("pedal", or a controller's "gear/part"), each by its push's number (its timer's)
+
+proc enc_light(key: string, down: bool) =
+  ## An encoder drawn pushed (sunk, darker: app.css), or let go a moment after.
+  let n = enc_lit.get_or_default(key, 0) + 1
+  if down:
+    enc_lit[key] = n
+    return
+  discard set_timeout(proc () =
+    if enc_lit.get_or_default(key, 0) == n - 1:
+      enc_lit.del key
+      redraw(), ENC_LIT_MS)
+
+proc enc_knob_class(key: string): string = (if key in enc_lit: "encknob down" else: "encknob")
+
 proc dial_turn(key: string, n: int) =
   ## A controller's knob or fader turned here (Play): what it would send, as
   ## its gear's Knobs turn says (a fader, or an absolute knob: where it is).
@@ -1316,6 +1342,10 @@ proc dial_turn(key: string, n: int) =
   let ch = clamp(g{"channel"}.get_int(1), 1, 16) - 1
   let cc = p["cc"].get_int
   if g.part_kind(p.part_id) == ENCODERS:                  # (a message a click, as a MiniLab's sends them)
+    let clicks = clamp(n, -16, 16)
+    spin(key, clicks)
+    if doc.same_of(doc.dial_slot(key[0 ..< k], key[k + 1 .. ^1])).kind == ENC_SLOT.kind:
+      spin("pedal", clicks)                               # (the pedal's, which it turns, turns with it)
     for _ in 1 .. min(abs(n), 16): discard sim.send_midi(@[0xB0 or ch, cc, (if n > 0: 65 else: 63)])
   elif g.part_kind(p.part_id) == FADERS or g.encoding == "absolute":
     let was = dial_pos.get_or_default(key, 64)
@@ -1332,6 +1362,7 @@ proc dial_turn(key: string, n: int) =
 proc push(down: bool) =
   if sim == nil or push_down == down: return
   push_down = down
+  enc_light("pedal", down)
   if down:
     follow_page(doc.control(ENC_SLOT){"on"}{"press"})
     sim.encoder_down()
@@ -1344,6 +1375,7 @@ proc turn(dir: int) =
   if e{"turn"}.get_str == "page" and doc.paged:
     let ids = doc.page_ids
     page = ids[clamp(ids.find(cur_page()) + dir, 0, ids.len - 1)]
+  spin("pedal", dir)
   sim.encoder_turn(dir, 1)
   redraw()
 
@@ -1369,6 +1401,10 @@ proc enc_push(grab: string, down: bool) =
   let g = doc.gear(grab[0 ..< k])
   let p = g.find_part(grab[k + 1 .. ^1])
   if p == nil or p{"push_cc"} == nil: return
+  enc_light(grab, down)
+  if doc.same_of(doc.dial_slot(grab[0 ..< k], grab[k + 1 .. ^1])).kind == ENC_SLOT.kind:
+    enc_light("pedal", down)                              # (the pedal's, which it pushes, sinks with it)
+  redraw()
   discard sim.send_midi(@[0xB0 or (clamp(g{"channel"}.get_int(1), 1, 16) - 1), p["push_cc"].get_int, (if down: 127 else: 0)])
 
 proc enc_turn(grab: string, n: int) =
@@ -2243,13 +2279,14 @@ proc lab_encoder(gid: string, rel: seq[(string, string)]): VNode =
                                      (if same.kind != "": ": mirrors " & slot_name(same) & " (Play: drag it up or down, or scroll; click or hold it to push it)"
                                       elif kg != "": ": turns " & doc.ref_text(kg, kp) & " (Play: drag it up or down, or scroll)"
                                       else: ": select it to make it the pedal's, or pick knobs it turns"))):
-    italic(class = "encknob")
+    italic(class = enc_knob_class(key))
     span(class = "enct"):
       bold: text "ENC"
       if name != "": small: text name
     if same.kind != "": same_mark(ds)
     proc onclick(ev: Event, n: VNode) =
       if choosing() or ev.click_of.select: click_item("dial", key)
+  discard result[0].styled(enc_style(key))
 
 proc device_menu(): VNode =
   ## Which device the rig is for (ADVANCED-EDITOR.md, "The device"): the shipped boards, a
@@ -2369,21 +2406,13 @@ proc exp_row(j: int, rel: seq[(string, string)]): VNode =
 proc enc_button(rel: seq[(string, string)]): VNode =
   let e = doc.control(ENC_SLOT)
   let use = e{"turn"}.get_str("")
-  var v = 64
   var what = "nothing yet"
   if use == "midi" and e{"knob"} != nil:
-    let gid = e["knob"]{"gear"}.get_str
-    let kid = e["knob"]{"part"}.get_str
-    let kn = doc.gear(gid).knob(kid)
-    let lo = kn.knob_lo
-    let hi = kn.knob_hi
-    let x = g_knob.get_or_default(memory_name(gid, kid), (lo + hi) div 2)
-    v = if hi > lo: (x - lo) * 127 div (hi - lo) else: 64
-    what = doc.ref_text(gid, kid)
+    what = doc.ref_text(e["knob"]{"gear"}.get_str, e["knob"]{"part"}.get_str)
   result = build_html(button(class = "encctl " & item_class("enc", "0", rel), `data-t` = "enc", `data-id` = "0",
                             title = "The encoder: scroll over it to turn it; in Play, drag it up or down to turn it, " &
                                     "click it to push it, hold it for the pedal's setup")):
-    italic(class = "encknob")
+    italic(class = enc_knob_class("pedal"))
     span(class = "enct"):
       bold: text "ENC"
       if e.same_as != nil:
@@ -2399,7 +2428,7 @@ proc enc_button(rel: seq[(string, string)]): VNode =
           else: "does nothing")
     proc onclick(ev: Event, n: VNode) =
       if choosing() or ev.click_of.select: click_item("enc", "0")
-  discard result[0].styled("--a:" & knob_angle(v))
+  discard result[0].styled(enc_style("pedal"))
 
 # (A closure made in a loop shares the loop's variables in Nim, so each row
 # with its own handlers is built by a proc of its own.)
@@ -4659,12 +4688,20 @@ proc edit_knobs_form(s: Slot, c: JsonNode): VNode =
              " characters; empty, the knob's name less the words they all share.")
       if now.len > 0: knob_layout_view(s, c)
 
+proc mirror_key(me: Slot): string = "same:" & me.kind & ":" & $me.index & ":" & me.pad
+
+proc picking_mirror(me: Slot): bool =
+  ## What `me` mirrors being picked (Mirrors…, clicked): its mode the one shown on, the others off.
+  picking != nil and picking.key == me.mirror_key
+
 proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
-  build_html(button(class = if mode == now: "on" else: "")):
+  build_html(button(class = if mode == now and not picking_mirror(s): "on" else: "")):
     bold: text title
     small: text words
     proc onclick(ev: Event, v: VNode) =
-      if mode == now: return
+      if mode == now:
+        if picking_mirror(s): picking = nil        # (Mirrors… picked, then not: as it was)
+        return
       let before = doc.control(s, cur_page())
       let was = if before == nil: nil else: before.copy
       var lost = ""
@@ -4951,7 +4988,7 @@ proc mirror_words(me: Slot): string =
 
 proc pick_mirror(me: Slot, what: string) =
   ## What `me` mirrors, picked on the pedal's drawing (one of its shape: `same_refusal`).
-  start_pick("same:" & me.kind & ":" & $me.index & ":" & me.pad,
+  start_pick(me.mirror_key,
              "Pick what " & what & " mirrors on the pedal's drawing: " & mirror_words(me) & ".",
              W_NONE, @[], false, proc (tt, ii: string) =
       let to = slot_of_sel(Sel(t: tt, id: ii))
@@ -4960,9 +4997,7 @@ proc pick_mirror(me: Slot, what: string) =
 
 proc mirror_button(me: Slot, what: string, on: bool): VNode =
   ## The mode beside a control's others: it mirrors another ("Mirrors a pad or switch").
-  let key = "same:" & me.kind & ":" & $me.index & ":" & me.pad
-  let picked = picking != nil and picking.key == key
-  build_html(button(class = if on or picked: "on" else: "")):
+  build_html(button(class = if on or picking_mirror(me): "on" else: "")):
     bold: text(case me.kind
       of "switch", "pad": "Mirrors a pad or switch"
       of "expression": "Mirrors a switch, pad or knob"
@@ -5678,10 +5713,11 @@ proc dial_panel(key: string): VNode =
            (if enc and p{"push_cc"} != nil: " (pushed: CC " & $p["push_cc"].get_int & ")" else: "")
     hint("Set in the gear's " & (if enc: "Encoders" elif fader: "Faders" else: "Knobs") & ", as the controller sends it.")
     tdiv(class = "modes"):
-      button(class = if same.kind == "": "on" else: ""):
+      button(class = if same.kind == "" and not picking_mirror(s): "on" else: ""):
         bold: text "Turns gear knobs"
         small: text(if enc: "Each turn turns the knobs below" else: "Moving it turns the knobs below")
         proc onclick(ev: Event, v: VNode) =
+          if picking_mirror(s): picking = nil
           if same.kind != "": edit(proc (d: JsonNode) = d.set_same(s, Slot()))
       mirror_button(s, "it", same.kind != "")
     if same.kind != "": mirror_block(s, "it")
@@ -6311,7 +6347,7 @@ proc enc_panel(): VNode =
     tdiv(class = "title"): text "Encoder"
     h4: text "Turning it"
     tdiv(class = "modes"):
-      for (u, t, words) in uses: enc_use_button(u, t, words, use == u and not mirrored)
+      for (u, t, words) in uses: enc_use_button(u, t, words, use == u and not mirrored and not picking_mirror(ENC_SLOT))
       mirror_button(ENC_SLOT, "the encoder", mirrored)
     if mirrored:
       mirror_block(ENC_SLOT, "the encoder")
