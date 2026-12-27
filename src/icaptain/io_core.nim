@@ -12,6 +12,8 @@ import ./hal/hal
 import ./ui/model
 import ./rules/player
 from ./rules/program import FORMAT_VERSION, fnv_add, FNV_BASIS
+from ./rules/runtime import EditKnob
+from ./rules/knob_edit import knob_rgb
 import ./sysex/[receiver, stream, mirror_test, mirror_tx]
 import ./dfu/crc32
 from ./dfu/layout import FLASH_LAYOUT, SECTOR_LEN
@@ -98,8 +100,6 @@ const
     ## A MiniLab's resting text (the rig's name and page) is looked at this often.
 
 const
-  KNOB_STATUS_MS = 1500'u32
-    ## A knob moving (encoder, expression pedal) shows this long in the status.
   PAGE_STATUS_MS = 2000'u32
     ## A page change shows this long.
 
@@ -147,8 +147,13 @@ type IoApp* = object
   eng_moves_seen: uint32   ## the engine's page changes last seen
   page_until: uint32       ## a page change shows until then
   page_text: string
-  knob_until: uint32       ## a knob moving shows until then
-  knob_text: string
+  moved_until: uint32      ## a knob the encoder or a jack moved shows until then, as one a
+                           ## controller turns (`knobs_moved`, FIRMWARE-CHANGES 91)...
+  moved_param: int         ## ...the rig's param for it (its name, gear, range, color), or -1:
+  moved_name: string       ## ...its name ("CC 11" when the rig names none)
+  moved_value, moved_lo, moved_hi: int
+  turned_due: int64        ## a controller's knob's, as last seen (`Player.view_due`): changed, it's
+  turned_newer: bool       ## ...newer than the one moved, till one's moved again
   read_cache: string       ## the config blob being read back over SysEx (until it's read)...
   read_flash: bool         ## ...or it's read where it is, in flash (it's the live config)
   fw_trial: bool           ## a new firmware not yet confirmed: feeding the watchdog
@@ -543,6 +548,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
       self.stream.resend_states()   # its memories are numbered its own way
   self.last_page = -2          # a new program's page isn't a change to show
   self.rt_page_seen = -2       # ...and it starts on the pedal's
+  self.moved_until = 0         # (a knob moved was the old program's: its param too)
   self.check_rules(quiet)
 
 proc start_rig(self: var IoApp) =
@@ -1616,9 +1622,15 @@ proc knob_name(self: IoApp, channel, cc: int): string =
   if self.rules_loaded: self.rules.rt.knob_text(channel, cc) else: ""
 
 proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
-  ## The CCs the encoder and expression pedals just sent: the last one shows
-  ## in the status for a moment, by its knob's name ("Delay Mix 64").
+  ## The CCs the encoder and expression pedals just sent: the last one's knob shows on
+  ## the screen for VIEW_MS, as one a controller turns (FIRMWARE-CHANGES 91: they had
+  ## a status line of their own, "Delay Mix 64").
   template cfg: untyped = self.engine.config
+  proc show(self: var IoApp, channel, cc, value, lo, hi: int, name: string) =
+    self.moved_param = if self.rules_loaded: self.rules.param_of(channel, cc) else: -1
+    (self.moved_name, self.moved_value, self.moved_lo, self.moved_hi) = (name, value, lo, hi)
+    self.moved_until = now + uint32(VIEW_MS)
+    self.turned_newer = false
   for k in eng_from ..< self.engine.pending.len:
     let m = self.engine.pending[k].msg
     if m.kind != MIDI_CC: continue
@@ -1631,17 +1643,19 @@ proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
        en.cc == m.data1: switchy = true
     if switchy: continue
     var name = self.knob_name(int(m.channel), int(m.data1))
-    if name == "": name = "CC" & $m.data1
-    self.knob_text = name & " " & $m.data2
-    self.knob_until = now + KNOB_STATUS_MS
+    if name == "": name = "CC " & $m.data1
+    var (lo, hi) = (0, 127)                 # (its range: the jack's or the encoder's record's)
+    for e in cfg.expression:
+      if not e.advanced and e.channel == m.channel and e.cc == m.data1: (lo, hi) = (int(e.min), int(e.max))
+    if not en.advanced and en.channel == m.channel and en.cc == m.data1: (lo, hi) = (int(en.min), int(en.max))
+    self.show(int(m.channel), int(m.data1), int(m.data2), min(lo, hi), max(lo, hi), name)
   if self.rules_on:
     for k in rules_from ..< self.rules.rt.sent.len:
       let o = self.rules.rt.sent[k]
       if o.kind != MK_CC: continue
       let name = self.knob_name(o.channel, o.number)
       if name == "": continue           # only knobs the rig names
-      self.knob_text = name & " " & $o.value
-      self.knob_until = now + KNOB_STATUS_MS
+      self.show(o.channel, o.number, o.value, 0, 127, name)
 
 proc jack_answer(self: var IoApp, eng_from, rules_from: int) =
   ## A jack a controller's dial is the same as just moved: the first knob it
@@ -1680,7 +1694,6 @@ proc status_line*(self: var IoApp, now: uint32): tuple[text: string, transient: 
   ## at rest the page and the shown groups the rig is in. The page and the
   ## groups are apart by a newline, the groups by " / "; the screen puts them
   ## on one line or two (`render.status_lines`).
-  if self.knob_until != 0 and now < self.knob_until: return (self.knob_text, true)
   if self.engine.config.system.status == SS_CHANGES and self.page_until != 0 and
      now < self.page_until: return (self.page_text, true)
   let pg = self.page_now
@@ -1746,15 +1759,29 @@ proc publish_status(self: var IoApp): bool =
         for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_name[c] = info.name[c]
         s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
         for c in 0 ..< min(info.gear.len, EDIT_NAME_LEN - 1): s.edit_gear[c] = info.gear[c]
-  elif self.rules_on and self.engine.config.system.status != SS_OFF:
-    # A knob a controller just turned (CONTROLLERS.md): shown as editing shows
-    # it, without the switches' roles, for a moment; nothing changes mode.
-    let i = self.rules.viewing(int64(eng.ticks_ms))
-    if i >= 0:
-      let info = self.rules.view_info(i)
+  elif self.engine.config.system.status != SS_OFF:
+    # A knob a controller just turned (CONTROLLERS.md), or the encoder or a jack moved
+    # (`knobs_moved`): shown as editing shows it, without the switches' roles, for a
+    # moment; nothing changes mode. Both at once: the newer.
+    let now = eng.ticks_ms
+    let turned = if self.rules_on: self.rules.viewing(int64(now)) else: -1
+    let moved = self.moved_until != 0 and now < self.moved_until
+    if self.rules_on and self.rules.view_due != self.turned_due:   # (turned after: `knobs_moved` comes first)
+      (self.turned_due, self.turned_newer) = (self.rules.view_due, true)
+    var info: EditKnob
+    var rgb = -1
+    if turned >= 0 and (self.turned_newer or not moved):
+      (info, rgb) = (self.rules.view_info(turned), self.rules.view_rgb(turned))
+    elif moved and self.moved_param >= 0 and self.rules_loaded:
+      (info, rgb) = (self.rules.view_info(self.moved_param), self.rules.view_rgb(self.moved_param))
+      info.value = self.moved_value
+    elif moved:
+      info = EditKnob(name: self.moved_name, value: self.moved_value, lo: self.moved_lo, hi: self.moved_hi)
+      rgb = knob_rgb(0)
+    if rgb >= 0:
       s.view_on = true
       s.edit_sel = 0
-      s.edit_rgbs[0] = int32(self.rules.view_rgb(i))
+      s.edit_rgbs[0] = int32(rgb)
       for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_name[c] = info.name[c]
       s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
       for c in 0 ..< min(info.gear.len, EDIT_NAME_LEN - 1): s.edit_gear[c] = info.gear[c]

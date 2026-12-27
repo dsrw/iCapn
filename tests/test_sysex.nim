@@ -657,7 +657,7 @@ suite "sysex uploads on core0 (host HAL)":
     let sys = system_for(std_json.parse_json(system_to_json(base.system)), doc, sp)
     (sp.program, build_blob($sys, sp.controls, palette_to_json(base.palette), sp.source).to_bytes)
 
-  test "at rest: the page and the group the rig is in; a page change and a knob show a moment":
+  test "at rest: the page and the group the rig is in; a page change shows a moment, a knob moved as one a controller turns":
     discard app_rules_reset()
     var app = booted(STD10, default_config())
     let (prog, cfg) = status_upload()
@@ -674,17 +674,72 @@ suite "sysex uploads on core0 (host HAL)":
     app.hal.enc_delta = 1; discard app.tick()                  # the encoder steps the page:
     now = app.hal.ticks_ms                                     # with Status "always", at rest at once
     check app.status_line(now) == ("Effects\nChorus", false)
-    app.hal.adc[0] = 64; discard app.tick()                    # the pedal moves the delay's mix
-    now = app.hal.ticks_ms
-    let (text, transient) = app.status_line(now)
-    check transient and text.starts_with("Delay Mix ")
-    check app.status_line(now + 1600).text == "Effects\nChorus"
+    app.hal.adc[0] = 64; discard app.tick()                    # the pedal moves the delay's mix:
+    now = app.hal.ticks_ms                                     # its knob on the screen (FIRMWARE-CHANGES 91),
+    check app.status_line(now) == ("Effects\nChorus", false)   # not in the status
+    let s = app.last_status
+    check s.view_on and not s.edit_on and cast[string](s.edit_name[0 .. 8]) == "Delay Mix" and
+          s.edit_lo == 0 and s.edit_hi == 127 and s.edit_value in 1 .. 126
     app.engine.config.system.status = SS_CHANGES               # "when it changes": a page change shows
     app.hal.enc_delta = -3; discard app.tick()                 # back to the first page, and it stops there
     now = app.hal.ticks_ms
-    check app.status_line(now).text.starts_with("Delay Mix ")   # the knob, still: it comes first
+    check app.status_line(now) == ("Main", true)
     check app.status_line(now + 1600) == ("Main", true)
     check app.status_line(now + 2100).text == "Main\nChorus"   # (shown only over the log or large)
+
+  test "a jack's knob in the program on the screen as a controller's: its name, gear and value (FIRMWARE-CHANGES 91)":
+    discard app_rules_reset()
+    Hal.init(STD10).flash_clear()
+    var app = booted(STD10, default_config())
+    # (switch 2 edits the mix too, so the jack's in the program, not the config's record)
+    let doc = std_json.parse_json("""{"icapn": 1,
+      "gear": {"dly": {"name": "Delay", "channel": 2, "knobs": [{"id": "mix", "name": "Mix", "cc": 30, "min": 10, "max": 90}]}},
+      "controls": [
+        {"kind": "switch", "index": 2, "edit_knobs": [{"gear": "dly", "part": "mix"}]},
+        {"kind": "expression", "index": 1, "range": [20, 80], "on": {"change": [
+          {"op": "knob", "gear": "dly", "part": "mix", "value": {"input": "position"}}]}}]}""")
+    var base = default_config()
+    let sp = document.split(doc, std_json.parse_json(controls_to_json(base)))
+    let sys = system_for(std_json.parse_json(system_to_json(base.system)), doc, sp)
+    app.send_all(host_frames(TARGET_RULES, sp.program))
+    app.send_all(host_frames(TARGET_CONFIG, build_blob($sys, sp.controls, palette_to_json(base.palette), sp.source).to_bytes))
+    discard app.replies()
+    check app.rules_on and app.engine.config.expression[0].advanced
+    app.hal.adc[0] = 30; discard app.tick()                    # (the first reading: where it is)
+    app.hal.adc[0] = 4000; discard app.tick()                  # rocked to the toe: the range's top
+    let s = app.last_status
+    check s.view_on and cast[string](s.edit_name[0 .. 2]) == "Mix" and s.edit_name[3] == '\0'
+    check cast[string](s.edit_gear[0 .. 4]) == "Delay"
+    check s.edit_lo == 10 and s.edit_hi == 90 and s.edit_value == 80   # (the knob's range, the jack's top)
+
+  test "a controller's knob on the screen, then a jack moved: the jack's at once (the newer)":
+    discard app_rules_reset()
+    Hal.init(STD10).flash_clear()
+    var app = booted(STD10, default_config())
+    let doc = std_json.parse_json("""{"icapn": 1,
+      "gear": {"muff": {"name": "Guitar", "channel": 2, "knobs": [{"id": "level", "name": "Muff Level", "cc": 20},
+                                                                   {"id": "tone", "name": "Muff Tone", "cc": 21}]},
+               "lab": {"name": "MiniLab 3", "channel": 1, "controller": "minilab3", "dials": [{"id": "k1", "name": "Knob 1", "cc": 86}]}},
+      "controls": [
+        {"kind": "dial", "gear": "lab", "part": "k1", "on": {"change": [
+          {"op": "knob", "gear": "muff", "part": "tone", "value": {"input": "position"}}]}},
+        {"kind": "expression", "index": 1, "on": {"change": [
+          {"op": "knob", "gear": "muff", "part": "level", "value": {"input": "position"}}]}}]}""")
+    var base = default_config()
+    let sp = document.split(doc, std_json.parse_json(controls_to_json(base)))
+    let sys = system_for(std_json.parse_json(system_to_json(base.system)), doc, sp)
+    app.send_all(host_frames(TARGET_RULES, sp.program))
+    app.send_all(host_frames(TARGET_CONFIG, build_blob($sys, sp.controls, palette_to_json(base.palette), sp.source).to_bytes))
+    discard app.replies()
+    app.hal.adc[0] = 30                                        # (the jack settled where it is)
+    for _ in 1 .. 30: discard app.tick()
+    app.hal.midi_in_queue.add HalMidiIn(msg: cc(1, 86, 70), port: PORT_USB)   # Knob 1 turned
+    discard app.tick(); discard app.tick()
+    check app.last_status.view_on and cast[string](app.last_status.edit_name[0 .. 8]) == "Muff Tone"
+    app.hal.adc[0] = 4000; discard app.tick()                  # the jack, before the knob's 2 s are up
+                                                               # (the same ms here: the newer by order)
+    let s = app.last_status                                    # (the config's record: the knob as the rig names it)
+    check s.view_on and cast[string](s.edit_name[0 .. 16]) == "Guitar Muff Level" and s.edit_value == 127
 
   test "PAGE: the editor's page tab takes the pedal to a page (protocol 8)":
     discard app_rules_reset()

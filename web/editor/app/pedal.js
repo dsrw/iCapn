@@ -11,7 +11,8 @@
 //   pedal.info              INFO: uniqueId, firmware, programFormat, rig {id, version, fingerprint, edited}
 //   pedal.board             the board descriptor (switches, jacks, display, ...)
 //   pedal.switchDown(i) ... the inputs, pressed on the pedal (INPUT)
-//   pedal.takeMidi()        MIDI the pedal sent since the last call (every port, from the stream)
+//   pedal.takeMidi()        MIDI the pedal sent since the last call (every port, from the stream; what
+//                           it sends a MiniLab 3, as it comes out its USB port)
 //   pedal.link.subscribe(fn)   the stream's events, as the simulator's link gives them
 //   await pedal.upload({program, config})      {ok, replies, error}; paced by the pedal's ACKs (its window)
 //   await pedal.readRig()   {config (the blob, as text), program (bytes)}
@@ -622,7 +623,14 @@
 
     _open(candidate) {
       let link = null;
-      const conn = candidate.open((data) => link && link.receive(data));
+      const conn = candidate.open((data) => {
+        // What the pedal sends a MiniLab 3 (its screen, its pads' colors: CONTROLLERS.md) comes out
+        // its USB port, as the MiniLab gets it: the editor's drawing follows it (the stream carries
+        // no SysEx). Arturia's header: F0 00 20 6B 7F 42.
+        if (data.length > 6 && data[0] === 0xF0 && data[1] === 0x00 && data[2] === 0x20 && data[3] === 0x6B &&
+            data[4] === 0x7F && data[5] === 0x42 && this._conn?.key === candidate.key) this._midiOut.push(...data);
+        if (link) link.receive(data);
+      });
       link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs, tries: this.tries });
       // Closing it closes its link too: whatever was waiting on it stops, nothing more is sent.
       return { key: candidate.key, link, send: (b) => conn.send(b), close: () => { link.close(); conn.close(); },

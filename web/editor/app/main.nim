@@ -248,6 +248,7 @@ type
     sent: bool
     l1, l2: string
     bar: int
+    knob: bool                    ## a knob's popup (a dial beside its lines), not a fader's or a pad's (a gauge)
 
   Sel = object
     t, id: string     ## t: "" | "gear" | "group" | "switch" | "exp" | "enc" | "pad" | "page" | "settings" | "rig"
@@ -1183,7 +1184,8 @@ proc minilab_heard(m: seq[int]): (bool, string) =
     k += 2
     while k < m.len and m[k] notin [0, 0xF7]: (l2.add char(m[k]); inc k)
     let said = (l1 & " " & l2).strip
-    let shown = LabScreen(sent: true, l1: l1, l2: l2, bar: if popup: clamp(m[12], 0, 127) else: -1)
+    let shown = LabScreen(sent: true, l1: l1, l2: l2, bar: (if popup: clamp(m[12], 0, 127) else: -1),
+                          knob: popup and m[10] == 0x03)   # (its type: 03 a knob, 04 a fader, 05 a pad)
     if popup:                                   # (it hides itself: its text again after a moment)
       lab_said = shown
       lab_popup_at = now_ms()
@@ -2207,9 +2209,10 @@ proc dial_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
   ## One of a controller's knobs or faders under the pedal (CONTROLLERS.md):
   ## the first gear knob it turns, named as the pedal's knob screen names it, at
   ## its value as the pedal says; one the same as an expression jack, its link
-  ## mark; one doing nothing, dashed. Drawn where it is: a fader, or an absolute
-  ## knob, where Play left it (till then, at the gear knob's value); a relative
-  ## one at the gear knob's value. Play turns it (a drag up or down, the wheel).
+  ## mark; one doing nothing, dashed. Drawn where it is: a fader where Play left it
+  ## (till then, at the gear knob's value: it takes over from there); a knob at the
+  ## gear knob's value, however that got there (one turning none, as an absolute one
+  ## mirroring, where Play left it). Play turns it (a drag up or down, the wheel).
   let pid = p.part_id
   let key = gid & "/" & pid
   let g = doc.gear(gid)
@@ -2220,7 +2223,7 @@ proc dial_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
   let kn = if kg != "": doc.gear(kg).knob(kp) else: nil
   let v = if kn != nil: g_knob.get_or_default(memory_name(kg, kp), -1) else: -1
   var frac = if kn == nil or v < 0: 0.0 else: (clamp(v, kn.knob_lo, kn.knob_hi) - kn.knob_lo) / max(1, kn.knob_hi - kn.knob_lo)
-  if (fader or g.encoding == "absolute") and key in dial_pos: frac = dial_pos[key] / 127
+  if key in dial_pos and (fader or (g.encoding == "absolute" and v < 0)): frac = dial_pos[key] / 127
   let moves = if kn != nil: kn{"name"}.get_str(kp) else: ""
   let unset = kn == nil and same.kind == ""
   result = build_html(button(class = (if fader: "dialc fader " else: "dialc ") & item_class("dial", key, rel) &
@@ -2243,19 +2246,21 @@ proc drives(gid: string): bool =
 
 proc lab_screen(gid: string): VNode =
   ## A MiniLab 3's screen (CONTROLLERS.md): white on black, as the pedal left
-  ## it: its popup (a title, the value, its bar) for a moment, else its text;
-  ## dark till the pedal sends it something (only when the rig plays it).
+  ## it, two lines: its popup for a moment (the title and the value, beside a knob's
+  ## dial at the value, its pointer from 8 o'clock to 4, or a fader's or a pad's
+  ## gauge filled to it), else its text; dark till the pedal sends it something
+  ## (only when the rig plays it).
   let s = if drives(gid): lab_said else: LabScreen()
   let said = (s.l1 & " " & s.l2).strip
-  result = build_html(tdiv(class = "labscr" & (if s.bar >= 0: " popup" else: ""), `data-said` = said,
+  result = build_html(tdiv(class = "labscr" & (if s.bar >= 0: " popup" else: ""),
+                           `data-said` = said,
                            title = (if not s.sent: "The MiniLab's screen: nothing from the pedal yet"
                                     else: "The MiniLab's screen: what the pedal last sent it"))):
     if s.sent:
+      if s.bar >= 0: italic(class = (if s.knob: "dial" else: "gauge"))
       tdiv(class = "l1"): text s.l1
       tdiv(class = "l2"): text s.l2
-      if s.bar >= 0:
-        tdiv(class = "bar"): italic()
-  if s.bar >= 0: discard result.styled("--v:" & $(s.bar / 127))
+  if s.bar >= 0: discard result.styled("--v:" & $(s.bar / 127) & ";--a:" & $int(-135 + 270 * s.bar / 127) & "deg")
 
 proc lab_encoder(gid: string, rel: seq[(string, string)]): VNode =
   ## A MiniLab 3's main encoder, beside its screen: its encoder part's cell (the
@@ -2403,9 +2408,15 @@ proc exp_row(j: int, rel: seq[(string, string)]): VNode =
       ev.prevent_default()                     # (a label's click would go on to its slider)
       if choosing() or ev.click_of.select: click_item("exp", $j)
 
+proc enc_use(e: JsonNode): string =
+  ## What turning the encoder does: its `turn`; none said, a knob's MIDI if it names one,
+  ## else it scrolls the log (as the pedal takes it: `document.split`).
+  result = e{"turn"}.get_str("")
+  if result == "": result = (if e{"knob"} != nil: "midi" else: "scroll")
+
 proc enc_button(rel: seq[(string, string)]): VNode =
   let e = doc.control(ENC_SLOT)
-  let use = e{"turn"}.get_str("")
+  let use = enc_use(e)
   var what = "nothing yet"
   if use == "midi" and e{"knob"} != nil:
     what = doc.ref_text(e["knob"]{"gear"}.get_str, e["knob"]{"part"}.get_str)
@@ -6337,7 +6348,7 @@ proc enc_use_button(u, title, words: string, on: bool): VNode =
 
 proc enc_panel(): VNode =
   let c = doc.control(ENC_SLOT)
-  let use = c{"turn"}.get_str("")
+  let use = enc_use(c)
   var uses = @[("midi", "Sends MIDI", "Turns a knob on your gear"),
                ("scroll", "Scrolls the log", "Turning scrolls the MIDI log"),
                ("brightness", "Brightness", "Turning sets the screen")]

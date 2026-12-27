@@ -832,6 +832,18 @@ proc viewing*(self: Player, now: int64): int =
 proc view_info*(self: Player, i: int): EditKnob = self.rt.knob_info(i)
   ## That knob as the screen shows it.
 
+proc view_due*(self: Player): int64 = self.view_until
+  ## When the knob a controller turned stops showing (`viewing`): which of it and one
+  ## the encoder or a jack moved is the newer (io_core).
+
+proc param_of*(self: Player, channel, cc: int): int =
+  ## The first param on this channel and CC (a knob a switch edits, a controller or a
+  ## jack turns: `knob_info`), or -1.
+  let p = self.rt.prog
+  for i in 0 ..< p.count(H_PARAMS):
+    if p.param_channel(i) == channel and p.param_cc(i) == cc: return i
+  -1
+
 proc view_rgb*(self: Player, i: int): int =
   ## That knob's color, 0xRRGGBB: as editing it on the pedal shows it (the
   ## first switch whose knobs to edit have it: the rig's color for it, else its

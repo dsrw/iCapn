@@ -168,8 +168,8 @@ async function scenario(engine, base) {
           await ev(said));
     const scr = `(() => { const s = document.querySelector('#left .labscr'); return [...s.children].map((e) => e.className + ':' + e.textContent).join('|') +
       ' ' + s.className + ' ' + s.style.getPropertyValue('--v'); })()`;
-    check('...drawn as its screen: the knob\'s name, its value, a bar at it',
-          /^l1:Muff Level\|l2:67\|bar: labscr popup 0\.\d+$/.test(await ev(scr)), await ev(scr));
+    check('...drawn as its screen, two lines: a knob\'s dial at it, the knob\'s name and its value beside',
+          /^dial:\|l1:Muff Level\|l2:67 labscr popup 0\.\d+$/.test(await ev(scr)), await ev(scr));
     check('...then, its popup gone, its text: the rig\'s name', await until(`${said} === ${rest}`, 5000), await ev(said));
     await ev(`__in.length = 0; __t.wheel(__t.dial('k1'), false)`);
     check('...the wheel down: one turn down (63)', await until(`__in.join() === '176,86,63'`, 3000), await ev(`__in.join()`));

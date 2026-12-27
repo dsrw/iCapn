@@ -1814,3 +1814,20 @@ toe (11) and the boot message (31).
    STD10's (GP6–8, SPI1). It now connects with its build aside, as to an ESP32-S3.
    - Checked by building `-d:icap_board=diy`; the editor's side is the ESP32-S3's, already
      checked (`editor_connect_selftest`).
+
+91. **A knob the encoder or a jack moves shows as one a controller turns.** Done, verified in host
+   tests and on both simulator engines. They had a status line of their own ("TH-U Guitar Muff
+   Level 49", `KNOB_STATUS_MS`, 1.5 s), while a controller's knob got the knob screen (its name,
+   gear, value and a bar, `Player.viewing`, 2 s); with a jack and a MiniLab knob on one knob the
+   two looked different, and the controller's kept the screen for its 2 s after the jack moved.
+   Now `io_core.knobs_moved` (the CCs the encoder's and the jacks' pass sent: what the status line
+   took) shows the knob screen for `VIEW_MS`: the newer of it and a controller's wins (by which
+   came last, not the clock: two in one millisecond). Its name,
+   gear, range and color come from the rig's param for the knob, if there is one; a continuous jack
+   in the program now has one, its first knob over the knob's own range (`v1.lower_control`: the
+   bar is the knob's). A jack in the config's record (the only control on its knob): the knob's
+   name as the rig says it, the record's range. The status line's knob text is gone (nothing
+   else used it); the Status setting still says whether the screen shows.
+   - App: slot A 643,332 bytes (+800).
+   - Checked by `test_sysex` (a standard jack: its knob on the screen, not the status; a jack
+     in the program: "Mix" of "Delay", the knob's range; a MiniLab knob's, then a jack's at once).

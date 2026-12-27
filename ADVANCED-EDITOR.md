@@ -638,10 +638,14 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   its pointer where it is on a scale filled to it (orange, as the expression
   sliders); a fader a track filled to where it is, with its cap; a pad a
   square lit as the pedal's rings are (an LED's look, glowing when bright).
-  Where it is: a fader, or an absolute knob, where Play left it (till then,
-  at the gear knob's value); a relative knob at the gear knob's value. A
+  Where it is: a fader where Play left it (till then, at the gear knob's value:
+  it takes over from there); a knob at the gear knob's value, however that got
+  there (one turning none, where Play left it). A
   MiniLab 3's is laid out roughly as it is: its screen and main encoder on
-  the left (the encoder a cell of its own when the gear has its `encoders`
+  the left (the screen shows what the pedal sends the MiniLab's, two lines as on it, a
+  popup's knob dial or fader gauge beside them: the simulator's,
+  or a connected pedal's as it comes out its USB port, since its stream carries
+  no SysEx; its pads' colors the same) (the encoder a cell of its own when the gear has its `encoders`
   part: selected, it opens the same panel as a knob's), its knobs
   in rows of four, its faders, its pads in rows of eight (a MiniLab's 16 a
   bank at a time, as on it: a **Bank A** / **Bank B** switch over them, B's
@@ -695,7 +699,7 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   held, pushed till let go (the pedal times the hold: its setup); in Select a click
   selects it. A MiniLab's encoder on its drawing the same, its turns a message a
   click (65, 63) and its push its push CC. Both are drawn as the simulator draws
-  its own: 16 ridges round the rim that turn 11.25° a click (animated; one
+  its own: ridges round the rim (8: the simulator's 16 crowd one this small) that turn 11.25° a click (animated; one
   mirroring the pedal's turns it too), and sunk while pushed (a click shows a
   moment after).
 - **A press on the pedal itself** (a real one, or the simulator's own input)

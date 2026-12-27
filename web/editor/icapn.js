@@ -51,7 +51,7 @@ var NTI1677721608 = {size: 0, kind: 18, base: null, node: null, finalizer: null}
 var NTI1845494522 = {size: 0, kind: 16, base: null, node: null, finalizer: null};
 var NTI1862271803 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1895825438 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1845494652 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1845494657 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1895825649 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI587204365 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
 var NTI1912602765 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
@@ -158,94 +158,97 @@ var NTI1459617854 = {size: 0, kind: 18, base: null, node: null, finalizer: null}
 var NTI1459617859 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI587202595 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI587202594 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577090363 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577090359 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577090241 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577090244 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577090237 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577090030 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577090026 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577089802 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577089798 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577089701 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577089697 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577089611 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577089607 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090748 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090744 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090626 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090629 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090622 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090415 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090411 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090187 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090183 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090086 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090082 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577089996 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577089992 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058741 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058738 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
-var NTI1577090535 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577090532 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
-var NTI1577106536 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577106527 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577106477 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577106048 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577106004 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577105955 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577105029 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577104973 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577104909 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577111519 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577111432 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577111428 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577111312 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577111307 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577111260 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577104568 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577104571 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577104564 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577104559 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577104554 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577104356 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577103221 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090920 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577090917 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
+var NTI1577106921 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577106912 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577106862 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577106433 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577106389 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577106340 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577105414 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577105358 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577105294 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577111895 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577111808 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577111804 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577111688 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577111683 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577111636 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577104953 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577104956 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577104949 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577104944 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577104939 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577104741 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103606 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103802 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103609 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103612 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103615 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103409 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103412 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103414 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577103417 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577103224 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577103227 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577103230 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577103024 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577103027 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577103029 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577103032 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102976 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102935 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102884 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102765 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102760 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103361 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103320 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103269 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103150 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103145 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577103015 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102896 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102899 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102892 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102790 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102637 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577102630 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102511 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102514 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102507 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102405 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102252 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102245 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577102240 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101926 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101929 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101922 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101796 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101799 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101792 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101787 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101739 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101692 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101343 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577101298 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075085 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075087 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075427 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075423 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075346 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075340 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075253 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075070 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075192 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577074906 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577074896 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102625 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102311 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102314 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102307 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102181 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102184 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102177 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102172 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102124 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577102077 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577101728 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577101683 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075470 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075472 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075812 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075808 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075731 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075725 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075638 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075455 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075577 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075282 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075272 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1644167611 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1644167559 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
 var NTI1644167553 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
 var NTI1644167515 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1644167514 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI587204160 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
+var NTI1577075089 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075080 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577074862 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577068858 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577068860 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577068775 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
@@ -317,9 +320,9 @@ var NTI1577069970 = {size: 0, kind: 18, base: null, node: null, finalizer: null}
 var NTI1577071874 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
 var NTI1577071873 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
 var NTI587204099 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
-var NTI1577111070 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
-var NTI1577111069 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577089099 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577111446 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
+var NTI1577111445 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577089484 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577063224 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1577068418 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577068234 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
@@ -408,12 +411,12 @@ var NTI1577058362 = {size: 0, kind: 18, base: null, node: null, finalizer: null}
 var NTI1577058359 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1577058350 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058349 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
-var NTI1577082869 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577082817 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577083254 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577083202 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058320 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
-var NTI1577082769 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577083154 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577060325 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577111017 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577111393 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI587204047 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
 var NTI1610617485 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1610612867 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
@@ -424,31 +427,31 @@ var NTI1610612956 = {size: 0, kind: 18, base: null, node: null, finalizer: null}
 var NTI1610612739 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1610613014 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI587204015 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
-var NTI1577088998 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577089383 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058333 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058332 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1577058345 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058342 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
-var NTI1577085859 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577085848 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577085806 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577081890 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577081841 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577081710 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
-var NTI1577081709 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
-var NTI1577081708 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577081523 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577081240 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
+var NTI1577086244 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577086233 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577086191 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577082275 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577082226 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577082095 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
+var NTI1577082094 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
+var NTI1577082093 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577081908 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577081625 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1577058380 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058377 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1577058368 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577077536 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577075537 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577077085 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577076819 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577076770 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577076728 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
-var NTI1577076671 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577077921 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577075922 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577077470 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577077204 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577077155 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577077113 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI1577077056 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058397 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1577058394 = {size: 0, kind: 24, base: null, node: null, finalizer: null};
 var NTI1593837199 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
@@ -1412,27 +1415,27 @@ var NNI1577058397 = {kind: 2, len: 4, offset: 0, typ: null, name: null, sons: [{
 {kind: 1, offset: "Field3", len: 0, typ: NTI33554435, name: "Field3", sons: null}]};
 NTI1577058397.node = NNI1577058397;
 NTI1577058394.base = NTI1577058397;
-var NNI1577076671 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577077056 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577076671.node = NNI1577076671;
-var NNI1577076728 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577077056.node = NNI1577077056;
+var NNI1577077113 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577076728.node = NNI1577076728;
-var NNI1577076770 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577077113.node = NNI1577077113;
+var NNI1577077155 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577076770.node = NNI1577076770;
-var NNI1577076819 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577077155.node = NNI1577077155;
+var NNI1577077204 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577076819.node = NNI1577076819;
-var NNI1577077085 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577077204.node = NNI1577077204;
+var NNI1577077470 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577077085.node = NNI1577077085;
-var NNI1577075537 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577077470.node = NNI1577077470;
+var NNI1577075922 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554449, name: "Field1", sons: null}]};
-NTI1577075537.node = NNI1577075537;
-var NNI1577077536 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075922.node = NNI1577075922;
+var NNI1577077921 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577077536.node = NNI1577077536;
+NTI1577077921.node = NNI1577077921;
 var NNI1577058368 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
 NTI1577058368.node = NNI1577058368;
@@ -1442,28 +1445,28 @@ var NNI1577058380 = {kind: 2, len: 4, offset: 0, typ: null, name: null, sons: [{
 {kind: 1, offset: "Field3", len: 0, typ: NTI1577058368, name: "Field3", sons: null}]};
 NTI1577058380.node = NNI1577058380;
 NTI1577058377.base = NTI1577058380;
-NTI1577081240.base = NTI33554449;
-var NNI1577081523 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI1577081240, name: "Field1", sons: null}]};
-NTI1577081523.node = NNI1577081523;
-var NNI1577081708 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI1577081709, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI1577081710, name: "Field1", sons: null}]};
-NTI1577081708.node = NNI1577081708;
-var NNI1577081841 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577081625.base = NTI33554449;
+var NNI1577081908 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI1577081625, name: "Field1", sons: null}]};
+NTI1577081908.node = NNI1577081908;
+var NNI1577082093 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI1577082094, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI1577082095, name: "Field1", sons: null}]};
+NTI1577082093.node = NNI1577082093;
+var NNI1577082226 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577081841.node = NNI1577081841;
-var NNI1577081890 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577082226.node = NNI1577082226;
+var NNI1577082275 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577081890.node = NNI1577081890;
-var NNI1577085806 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577082275.node = NNI1577082275;
+var NNI1577086191 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577085806.node = NNI1577085806;
-var NNI1577085848 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577086191.node = NNI1577086191;
+var NNI1577086233 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554449, name: "Field1", sons: null}]};
-NTI1577085848.node = NNI1577085848;
-var NNI1577085859 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577086233.node = NNI1577086233;
+var NNI1577086244 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577085859.node = NNI1577085859;
+NTI1577086244.node = NNI1577086244;
 var NNI1577058333 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554449, name: "Field1", sons: null}, 
 {kind: 1, offset: "Field2", len: 0, typ: NTI33554449, name: "Field2", sons: null}]};
@@ -1474,9 +1477,9 @@ var NNI1577058345 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{
 {kind: 1, offset: "Field2", len: 0, typ: NTI1577058332, name: "Field2", sons: null}]};
 NTI1577058345.node = NNI1577058345;
 NTI1577058342.base = NTI1577058345;
-var NNI1577088998 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577089383 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577088998.node = NNI1577088998;
+NTI1577089383.node = NNI1577089383;
 var NNI1610612739 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "gear", len: 0, typ: NTI33554449, name: "gear", sons: null}, 
 {kind: 1, offset: "part", len: 0, typ: NTI33554449, name: "part", sons: null}, 
 {kind: 1, offset: "value", len: 0, typ: NTI33554449, name: "value", sons: null}]};
@@ -1501,23 +1504,23 @@ NTI1610617485.base = NTI1610612739;
 var NNI587204047 = {kind: 1, offset: "doc_0", len: 0, typ: NTI721420292, name: "doc", sons: null};
 NTI587204047.node = NNI587204047;
 NTI587204047.base = NTI33555171;
-var NNI1577111017 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577111393 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577111017.node = NNI1577111017;
+NTI1577111393.node = NNI1577111393;
 var NNI1577060325 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI721420292, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}, 
 {kind: 1, offset: "Field2", len: 0, typ: NTI33554449, name: "Field2", sons: null}]};
 NTI1577060325.node = NNI1577060325;
-var NNI1577082769 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577083154 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577082769.node = NNI1577082769;
+NTI1577083154.node = NNI1577083154;
 NTI1577058320.base = NTI33554449;
-var NNI1577082817 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577083202 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577082817.node = NNI1577082817;
-var NNI1577082869 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577083202.node = NNI1577083202;
+var NNI1577083254 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577082869.node = NNI1577082869;
+NTI1577083254.node = NNI1577083254;
 var NNI1577058350 = {kind: 2, len: 4, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554449, name: "Field1", sons: null}, 
 {kind: 1, offset: "Field2", len: 0, typ: NTI33554449, name: "Field2", sons: null}, 
@@ -1776,13 +1779,13 @@ var NNI1577068418 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
 NTI1577068418.node = NNI1577068418;
 NTI1577063224.base = NTI721420292;
-var NNI1577089099 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577089484 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554449, name: "Field1", sons: null}]};
-NTI1577089099.node = NNI1577089099;
-NTI1577111070.base = NTI721420292;
-var NNI1577111069 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI1577111070, name: "Field1", sons: null}]};
-NTI1577111069.node = NNI1577111069;
+NTI1577089484.node = NNI1577089484;
+NTI1577111446.base = NTI721420292;
+var NNI1577111445 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI1577111446, name: "Field1", sons: null}]};
+NTI1577111445.node = NNI1577111445;
 var NNI587204099 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "lo_0", len: 0, typ: NTI1577071873, name: "lo", sons: null}, 
 {kind: 1, offset: "hi_1", len: 0, typ: NTI1577071874, name: "hi", sons: null}]};
 NTI587204099.node = NNI587204099;
@@ -1991,6 +1994,15 @@ NTI1577068860.node = NNI1577068860;
 var NNI1577068858 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
 NTI1577068858.node = NNI1577068858;
+var NNI1577074862 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577074862.node = NNI1577074862;
+var NNI1577075080 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577075080.node = NNI1577075080;
+var NNI1577075089 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577075089.node = NNI1577075089;
 NTI1644167515.base = NTI33554449;
 NTI1644167514.base = NTI1644167515;
 var NNI587204160 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "words_0", len: 0, typ: NTI1644167514, name: "words", sons: null}, 
@@ -1999,250 +2011,250 @@ var NNI587204160 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{k
 NTI587204160.node = NNI587204160;
 NTI587204160.base = NTI33555171;
 NTI1644167611.base = NTI33554449;
-var NNI1577074896 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577075272 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577074896.node = NNI1577074896;
-var NNI1577074906 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075272.node = NNI1577075272;
+var NNI1577075282 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577074906.node = NNI1577074906;
-var NNI1577075192 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075282.node = NNI1577075282;
+var NNI1577075577 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075192.node = NNI1577075192;
-var NNI1577075070 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075577.node = NNI1577075577;
+var NNI1577075455 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075070.node = NNI1577075070;
-var NNI1577075253 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075455.node = NNI1577075455;
+var NNI1577075638 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075253.node = NNI1577075253;
-var NNI1577075340 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075638.node = NNI1577075638;
+var NNI1577075725 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075340.node = NNI1577075340;
-var NNI1577075346 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075725.node = NNI1577075725;
+var NNI1577075731 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075346.node = NNI1577075346;
-var NNI1577075423 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075731.node = NNI1577075731;
+var NNI1577075808 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075423.node = NNI1577075423;
-var NNI1577075427 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075808.node = NNI1577075808;
+var NNI1577075812 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075427.node = NNI1577075427;
-var NNI1577075087 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075812.node = NNI1577075812;
+var NNI1577075472 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075087.node = NNI1577075087;
-var NNI1577075085 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075472.node = NNI1577075472;
+var NNI1577075470 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577075085.node = NNI1577075085;
-var NNI1577101298 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577075470.node = NNI1577075470;
+var NNI1577101683 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101298.node = NNI1577101298;
-var NNI1577101343 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577101683.node = NNI1577101683;
+var NNI1577101728 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101343.node = NNI1577101343;
-var NNI1577101692 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577101728.node = NNI1577101728;
+var NNI1577102077 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101692.node = NNI1577101692;
-var NNI1577101739 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102077.node = NNI1577102077;
+var NNI1577102124 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101739.node = NNI1577101739;
-var NNI1577101787 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102124.node = NNI1577102124;
+var NNI1577102172 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101787.node = NNI1577101787;
-var NNI1577101792 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102172.node = NNI1577102172;
+var NNI1577102177 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101792.node = NNI1577101792;
-var NNI1577101799 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102177.node = NNI1577102177;
+var NNI1577102184 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101799.node = NNI1577101799;
-var NNI1577101796 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102184.node = NNI1577102184;
+var NNI1577102181 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101796.node = NNI1577101796;
-var NNI1577101922 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102181.node = NNI1577102181;
+var NNI1577102307 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101922.node = NNI1577101922;
-var NNI1577101929 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102307.node = NNI1577102307;
+var NNI1577102314 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101929.node = NNI1577101929;
-var NNI1577101926 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102314.node = NNI1577102314;
+var NNI1577102311 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577101926.node = NNI1577101926;
-var NNI1577102240 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102311.node = NNI1577102311;
+var NNI1577102625 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102240.node = NNI1577102240;
-var NNI1577102245 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102245.node = NNI1577102245;
-var NNI1577102252 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102252.node = NNI1577102252;
-var NNI1577102405 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102405.node = NNI1577102405;
-var NNI1577102507 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102507.node = NNI1577102507;
-var NNI1577102514 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102514.node = NNI1577102514;
-var NNI1577102511 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102511.node = NNI1577102511;
+NTI1577102625.node = NNI1577102625;
 var NNI1577102630 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
 NTI1577102630.node = NNI1577102630;
-var NNI1577102760 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577102637 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102760.node = NNI1577102760;
-var NNI1577102765 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102637.node = NNI1577102637;
+var NNI1577102790 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102765.node = NNI1577102765;
-var NNI1577102884 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102790.node = NNI1577102790;
+var NNI1577102892 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102884.node = NNI1577102884;
-var NNI1577102935 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102892.node = NNI1577102892;
+var NNI1577102899 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102935.node = NNI1577102935;
-var NNI1577102976 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102899.node = NNI1577102899;
+var NNI1577102896 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577102976.node = NNI1577102976;
-var NNI1577103032 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577102896.node = NNI1577102896;
+var NNI1577103015 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577103032.node = NNI1577103032;
-var NNI1577103029 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103015.node = NNI1577103015;
+var NNI1577103145 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577103029.node = NNI1577103029;
-var NNI1577103027 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103145.node = NNI1577103145;
+var NNI1577103150 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577103027.node = NNI1577103027;
-var NNI1577103024 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103150.node = NNI1577103150;
+var NNI1577103269 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577103024.node = NNI1577103024;
-var NNI1577103230 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103269.node = NNI1577103269;
+var NNI1577103320 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577103230.node = NNI1577103230;
-var NNI1577103227 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103320.node = NNI1577103320;
+var NNI1577103361 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577103227.node = NNI1577103227;
-var NNI1577103224 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
-{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577103224.node = NNI1577103224;
+NTI1577103361.node = NNI1577103361;
 var NNI1577103417 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
 NTI1577103417.node = NNI1577103417;
-var NNI1577103221 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577103414 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577103221.node = NNI1577103221;
-var NNI1577104356 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103414.node = NNI1577103414;
+var NNI1577103412 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577104356.node = NNI1577104356;
-var NNI1577104554 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103412.node = NNI1577103412;
+var NNI1577103409 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577104554.node = NNI1577104554;
-var NNI1577104559 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103409.node = NNI1577103409;
+var NNI1577103615 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577104559.node = NNI1577104559;
-var NNI1577104564 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103615.node = NNI1577103615;
+var NNI1577103612 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577104564.node = NNI1577104564;
-var NNI1577104571 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103612.node = NNI1577103612;
+var NNI1577103609 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577104571.node = NNI1577104571;
-var NNI1577104568 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103609.node = NNI1577103609;
+var NNI1577103802 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577104568.node = NNI1577104568;
-var NNI1577111260 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103802.node = NNI1577103802;
+var NNI1577103606 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577111260.node = NNI1577111260;
-var NNI1577111307 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577103606.node = NNI1577103606;
+var NNI1577104741 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577111307.node = NNI1577111307;
-var NNI1577111312 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577104741.node = NNI1577104741;
+var NNI1577104939 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577111312.node = NNI1577111312;
-var NNI1577111428 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577104939.node = NNI1577104939;
+var NNI1577104944 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577111428.node = NNI1577111428;
-var NNI1577111432 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577104944.node = NNI1577104944;
+var NNI1577104949 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577111432.node = NNI1577111432;
-var NNI1577111519 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577104949.node = NNI1577104949;
+var NNI1577104956 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577111519.node = NNI1577111519;
-var NNI1577104909 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577104956.node = NNI1577104956;
+var NNI1577104953 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577104909.node = NNI1577104909;
-var NNI1577104973 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577104953.node = NNI1577104953;
+var NNI1577111636 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577104973.node = NNI1577104973;
-var NNI1577105029 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI721420292, name: "Field0", sons: null}, 
+NTI1577111636.node = NNI1577111636;
+var NNI1577111683 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577105029.node = NNI1577105029;
-var NNI1577105955 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577111683.node = NNI1577111683;
+var NNI1577111688 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577105955.node = NNI1577105955;
-var NNI1577106004 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554435, name: "Field0", sons: null}, 
+NTI1577111688.node = NNI1577111688;
+var NNI1577111804 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577111804.node = NNI1577111804;
+var NNI1577111808 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577111808.node = NNI1577111808;
+var NNI1577111895 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577111895.node = NNI1577111895;
+var NNI1577105294 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577105294.node = NNI1577105294;
+var NNI1577105358 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577105358.node = NNI1577105358;
+var NNI1577105414 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI721420292, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577105414.node = NNI1577105414;
+var NNI1577106340 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+{kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
+NTI1577106340.node = NNI1577106340;
+var NNI1577106389 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554435, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554435, name: "Field1", sons: null}]};
-NTI1577106004.node = NNI1577106004;
-var NNI1577106048 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577106389.node = NNI1577106389;
+var NNI1577106433 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577106048.node = NNI1577106048;
-var NNI1577106477 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577106433.node = NNI1577106433;
+var NNI1577106862 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577106477.node = NNI1577106477;
-var NNI1577106527 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577106862.node = NNI1577106862;
+var NNI1577106912 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577106527.node = NNI1577106527;
-var NNI1577106536 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577106912.node = NNI1577106912;
+var NNI1577106921 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577106536.node = NNI1577106536;
-var NNI1577090535 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI738197507, name: "Field0", sons: null}, 
+NTI1577106921.node = NNI1577106921;
+var NNI1577090920 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI738197507, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554449, name: "Field1", sons: null}, 
 {kind: 1, offset: "Field2", len: 0, typ: NTI1610613007, name: "Field2", sons: null}]};
-NTI1577090535.node = NNI1577090535;
-NTI1577090532.base = NTI1577090535;
+NTI1577090920.node = NNI1577090920;
+NTI1577090917.base = NTI1577090920;
 var NNI1577058741 = {kind: 2, len: 3, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI738197507, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554449, name: "Field1", sons: null}, 
 {kind: 1, offset: "Field2", len: 0, typ: NTI721420292, name: "Field2", sons: null}]};
 NTI1577058741.node = NNI1577058741;
 NTI1577058738.base = NTI1577058741;
-var NNI1577089607 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+var NNI1577089992 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577089607.node = NNI1577089607;
-var NNI1577089611 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577089992.node = NNI1577089992;
+var NNI1577089996 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577089611.node = NNI1577089611;
-var NNI1577089697 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577089996.node = NNI1577089996;
+var NNI1577090082 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577089697.node = NNI1577089697;
-var NNI1577089701 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090082.node = NNI1577090082;
+var NNI1577090086 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577089701.node = NNI1577089701;
-var NNI1577089798 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090086.node = NNI1577090086;
+var NNI1577090183 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577089798.node = NNI1577089798;
-var NNI1577089802 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090183.node = NNI1577090183;
+var NNI1577090187 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577089802.node = NNI1577089802;
-var NNI1577090026 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090187.node = NNI1577090187;
+var NNI1577090411 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577090026.node = NNI1577090026;
-var NNI1577090030 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090411.node = NNI1577090411;
+var NNI1577090415 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577090030.node = NNI1577090030;
-var NNI1577090237 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090415.node = NNI1577090415;
+var NNI1577090622 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577090237.node = NNI1577090237;
-var NNI1577090244 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090622.node = NNI1577090622;
+var NNI1577090629 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577090244.node = NNI1577090244;
-var NNI1577090241 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090629.node = NNI1577090629;
+var NNI1577090626 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577090241.node = NNI1577090241;
-var NNI1577090359 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090626.node = NNI1577090626;
+var NNI1577090744 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577090359.node = NNI1577090359;
-var NNI1577090363 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
+NTI1577090744.node = NNI1577090744;
+var NNI1577090748 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554449, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI721420292, name: "Field1", sons: null}]};
-NTI1577090363.node = NNI1577090363;
+NTI1577090748.node = NNI1577090748;
 NTI587202595.base = NTI33554441;
 var NNI587202594 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI587202595, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI1442840582, name: "Field1", sons: null}]};
@@ -2531,9 +2543,9 @@ NTI587204365.base = NTI33555171;
 var NNI1895825649 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI33554435, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554435, name: "Field1", sons: null}]};
 NTI1895825649.node = NNI1895825649;
-var NNI1845494652 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI1560281093, name: "Field0", sons: null}, 
+var NNI1845494657 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "Field0", len: 0, typ: NTI1560281093, name: "Field0", sons: null}, 
 {kind: 1, offset: "Field1", len: 0, typ: NTI33554435, name: "Field1", sons: null}]};
-NTI1845494652.node = NNI1845494652;
+NTI1845494657.node = NNI1845494657;
 var NNI1895825438 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "anchor_ms", len: 0, typ: NTI33554443, name: "anchor_ms", sons: null}, 
 {kind: 1, offset: "tick_us", len: 0, typ: NTI33554443, name: "tick_us", sons: null}]};
 NTI1895825438.node = NNI1895825438;
@@ -7816,9 +7828,9 @@ function fail_u0__OOZOOZsrcZicaptainZrulesZv1(msg_p0) {
 }
 
 function check_document_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0) {
-    var bad_1577080112 = check_keys_u0__OOZOOZsrcZicaptainZrulesZkeys(doc_p0, count_u0__OOZOOZsrcZicaptainZmodelsZpalette(doc_palette_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0)));
-    if (!(eqStrings(bad_1577080112, []))) {
-    fail_u0__OOZOOZsrcZicaptainZrulesZv1(bad_1577080112);
+    var bad_1577080271 = check_keys_u0__OOZOOZsrcZicaptainZrulesZkeys(doc_p0, count_u0__OOZOOZsrcZicaptainZmodelsZpalette(doc_palette_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0)));
+    if (!(eqStrings(bad_1577080271, []))) {
+    fail_u0__OOZOOZsrcZicaptainZrulesZv1(bad_1577080271);
     }
     
 
@@ -11029,12 +11041,12 @@ function plain_on_off_u0__OOZOOZsrcZicaptainZrulesZdocument(doc_p0, g_p1, p_p2) 
 }
 
 function HEX3DHEX3D_u55__OOZOOZsrcZicaptainZrulesZv1(x_p0, y_p1) {
-  var result_1577080597 = false;
+  var result_1577080756 = false;
 
   BeforeRet: {
     if (true) {
     if (!((x_p0["Field0"] == y_p1["Field0"]))) {
-    result_1577080597 = false;
+    result_1577080756 = false;
     break BeforeRet;
     }
     
@@ -11042,17 +11054,17 @@ function HEX3DHEX3D_u55__OOZOOZsrcZicaptainZrulesZv1(x_p0, y_p1) {
     
     if (true) {
     if (!((x_p0["Field1"] == y_p1["Field1"]))) {
-    result_1577080597 = false;
+    result_1577080756 = false;
     break BeforeRet;
     }
     
     }
     
-    result_1577080597 = true;
+    result_1577080756 = true;
     break BeforeRet;
   };
 
-  return result_1577080597;
+  return result_1577080756;
 
 }
 
@@ -21816,15 +21828,15 @@ function contains_u19__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
 }
 
 function mustRehash_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577081510 = false;
+  var result_1577081653 = false;
 
     if (!((t_p0.counter < (t_p0.data).length))) {
     failedAssertImpl_u0__stdZassertions([104,97,115,104,99,111,109,109,111,110,46,110,105,109,40,51,52,44,32,57,41,32,96,10,116,46,99,111,117,110,116,101,114,32,60,32,116,46,100,97,116,97,76,101,110,96,32]);
     }
     
-    result_1577081510 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
+    result_1577081653 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
 
-  return result_1577081510;
+  return result_1577081653;
 
 }
 
@@ -21850,34 +21862,34 @@ function enlarge_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
           var Temporary5;
           var Temporary6;
 
-    var n_1577081690 = [];
-    n_1577081690 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577081690[i] = {Field0: 0, Field1: 0, Field2: [], Field3: 0}; }    var h_1577081742 = t_p0.first;
+    var n_1577081833 = [];
+    n_1577081833 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577081833[i] = {Field0: 0, Field1: 0, Field2: [], Field3: 0}; }    var h_1577081885 = t_p0.first;
     t_p0.first = (-1);
     t_p0.last = (-1);
     var HEX3Atmp_587206783 = nimCopy(null, t_p0.data, NTI1577058394);
-    t_p0.data = n_1577081690;
-    n_1577081690 = HEX3Atmp_587206783;
+    t_p0.data = n_1577081833;
+    n_1577081833 = HEX3Atmp_587206783;
     Label1: {
         Label2: while (true) {
-        if (!(0 <= h_1577081742)) break Label2;
-          var nxt_1577081800 = n_1577081690[chckIndx(h_1577081742, 0, (n_1577081690).length - 1)].Field1;
-          var eh_1577081854 = n_1577081690[chckIndx(h_1577081742, 0, (n_1577081690).length - 1)].Field0;
-          if (isFilled_u0__pureZcollectionsZtables(eh_1577081854)) {
-          var j_1577081855 = (eh_1577081854 & (t_p0.data).length - 1);
+        if (!(0 <= h_1577081885)) break Label2;
+          var nxt_1577081943 = n_1577081833[chckIndx(h_1577081885, 0, (n_1577081833).length - 1)].Field1;
+          var eh_1577081997 = n_1577081833[chckIndx(h_1577081885, 0, (n_1577081833).length - 1)].Field0;
+          if (isFilled_u0__pureZcollectionsZtables(eh_1577081997)) {
+          var j_1577081998 = (eh_1577081997 & (t_p0.data).length - 1);
           Label3: {
               Label4: while (true) {
-              if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577081855, 0, (t_p0.data).length - 1)].Field0)) break Label4;
-                j_1577081855 = nextTry_u0__pureZcollectionsZtables(j_1577081855, (t_p0.data).length - 1);
+              if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577081998, 0, (t_p0.data).length - 1)].Field0)) break Label4;
+                j_1577081998 = nextTry_u0__pureZcollectionsZtables(j_1577081998, (t_p0.data).length - 1);
               }
           };
-          Temporary5 = n_1577081690[chckIndx(h_1577081742, 0, (n_1577081690).length - 1)].Field2;
-          n_1577081690[chckIndx(h_1577081742, 0, (n_1577081690).length - 1)].Field2 = [];
-          Temporary6 = n_1577081690[chckIndx(h_1577081742, 0, (n_1577081690).length - 1)].Field3;
-          n_1577081690[chckIndx(h_1577081742, 0, (n_1577081690).length - 1)].Field3 = 0;
-          rawInsert_u11__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", Temporary5, Temporary6, n_1577081690[chckIndx(h_1577081742, 0, (n_1577081690).length - 1)].Field0, j_1577081855);
+          Temporary5 = n_1577081833[chckIndx(h_1577081885, 0, (n_1577081833).length - 1)].Field2;
+          n_1577081833[chckIndx(h_1577081885, 0, (n_1577081833).length - 1)].Field2 = [];
+          Temporary6 = n_1577081833[chckIndx(h_1577081885, 0, (n_1577081833).length - 1)].Field3;
+          n_1577081833[chckIndx(h_1577081885, 0, (n_1577081833).length - 1)].Field3 = 0;
+          rawInsert_u11__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", Temporary5, Temporary6, n_1577081833[chckIndx(h_1577081885, 0, (n_1577081833).length - 1)].Field0, j_1577081998);
           }
           
-          h_1577081742 = nxt_1577081800;
+          h_1577081885 = nxt_1577081943;
         }
     };
 
@@ -21885,61 +21897,61 @@ function enlarge_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
 }
 
 function rawGetKnownHC_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2) {
-  var result_1577082377 = 0;
+  var result_1577082520 = 0;
 
   BeforeRet: {
     if (((t_p0.data).length == 0)) {
-    result_1577082377 = (-1);
+    result_1577082520 = (-1);
     break BeforeRet;
     }
     
-    var h_1577082429 = (hc_p2 & (t_p0.data).length - 1);
+    var h_1577082572 = (hc_p2 & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577082429, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577082429, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577082429, 0, (t_p0.data).length - 1)].Field2, key_p1))) {
-          result_1577082377 = h_1577082429;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577082572, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577082572, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577082572, 0, (t_p0.data).length - 1)].Field2, key_p1))) {
+          result_1577082520 = h_1577082572;
           break BeforeRet;
           }
           
-          h_1577082429 = nextTry_u0__pureZcollectionsZtables(h_1577082429, (t_p0.data).length - 1);
+          h_1577082572 = nextTry_u0__pureZcollectionsZtables(h_1577082572, (t_p0.data).length - 1);
         }
     };
-    result_1577082377 = subInt((-1), h_1577082429);
+    result_1577082520 = subInt((-1), h_1577082572);
   };
 
-  return result_1577082377;
+  return result_1577082520;
 
 }
 
 function HEX5BHEX5DHEX3D_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym457_1577081376 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym460_1577081519 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym457_1577081376, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym457_1577081376, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: 0, Field2: [], Field3: 0}; }    t_p0.first = (-1);
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym460_1577081519, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym460_1577081519, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: 0, Field2: [], Field3: 0}; }    t_p0.first = (-1);
     t_p0.last = (-1);
     }
     
-    var hc_1577081385 = [0];
-    var index_1577081400 = rawGet_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577081385, 0);
-    if ((0 <= index_1577081400)) {
-    t_p0.data[chckIndx(index_1577081400, 0, (t_p0.data).length - 1)].Field3 = val_p2;
+    var hc_1577081528 = [0];
+    var index_1577081543 = rawGet_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577081528, 0);
+    if ((0 <= index_1577081543)) {
+    t_p0.data[chckIndx(index_1577081543, 0, (t_p0.data).length - 1)].Field3 = val_p2;
     }
     else {
       if (((t_p0.data).length == 0)) {
-      var correctSizeHEX60gensym460_1577081506 = slotsNeeded_u0__pureZcollectionsZtables(32);
+      var correctSizeHEX60gensym463_1577081649 = slotsNeeded_u0__pureZcollectionsZtables(32);
       t_p0.counter = 0;
-      t_p0.data = new Array(chckRange(correctSizeHEX60gensym460_1577081506, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym460_1577081506, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: 0, Field2: [], Field3: 0}; }      t_p0.first = (-1);
+      t_p0.data = new Array(chckRange(correctSizeHEX60gensym463_1577081649, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym463_1577081649, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: 0, Field2: [], Field3: 0}; }      t_p0.first = (-1);
       t_p0.last = (-1);
       }
       
       if (mustRehash_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0)) {
       enlarge_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0);
-      index_1577081400 = rawGetKnownHC_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577081385[0]);
+      index_1577081543 = rawGetKnownHC_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577081528[0]);
       }
       
-      index_1577081400 = subInt((-1), index_1577081400);
-      rawInsert_u11__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577081385[0], index_1577081400);
+      index_1577081543 = subInt((-1), index_1577081543);
+      rawInsert_u11__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577081528[0], index_1577081543);
       t_p0.counter = addInt(t_p0.counter, 1);
     }
     
@@ -21948,51 +21960,51 @@ function HEX5BHEX5DHEX3D_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
 }
 
 function len_u54__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577080178 = 0;
+  var result_1577080337 = 0;
 
-    result_1577080178 = t_p0.counter;
+    result_1577080337 = t_p0.counter;
 
-  return result_1577080178;
+  return result_1577080337;
 
 }
 
 function find_u1__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1) {
-  var result_1577066840 = 0;
+  var result_1577066999 = 0;
 
   BeforeRet: {
-    result_1577066840 = 0;
+    result_1577066999 = 0;
     Label1: {
-      var i_1577066844 = 0;
+      var i_1577067003 = 0;
       var i_587206879 = 0;
       Label2: {
           Label3: while (true) {
           if (!(i_587206879 < (a_p0).length)) break Label3;
-            i_1577066844 = a_p0[chckIndx(i_587206879, 0, (a_p0).length - 1)];
-            if ((i_1577066844 == item_p1)) {
+            i_1577067003 = a_p0[chckIndx(i_587206879, 0, (a_p0).length - 1)];
+            if ((i_1577067003 == item_p1)) {
             break BeforeRet;
             }
             
-            result_1577066840 = addInt(result_1577066840, 1);
+            result_1577066999 = addInt(result_1577066999, 1);
             i_587206879 += 1;
           }
       };
     };
-    result_1577066840 = (-1);
+    result_1577066999 = (-1);
   };
 
-  return result_1577066840;
+  return result_1577066999;
 
 }
 
 function contains_u30__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1) {
-  var result_1577066834 = false;
+  var result_1577066993 = false;
 
   BeforeRet: {
-    result_1577066834 = (0 <= find_u1__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1));
+    result_1577066993 = (0 <= find_u1__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1));
     break BeforeRet;
   };
 
-  return result_1577066834;
+  return result_1577066993;
 
 }
 
@@ -22105,14 +22117,14 @@ function check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_p0) {
     }
     
     Label1: {
-      var k_1577066733 = [];
+      var k_1577066892 = [];
       var i_587206882 = 0;
       Label2: {
           Label3: while (true) {
           if (!true) break Label3;
-            k_1577066733 = (Temporary4 = [[99,111,110,116,114,111,108,108,101,114], [101,110,99,111,100,105,110,103], [114,101,102,114,101,115,104], [112,97,100,95,99,104,97,110,110,101,108]], Temporary4)[chckIndx(i_587206882, 0, (Temporary4).length - 1)];
-            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(g_p0, k_1577066733), null))) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,32,104,97,115,32,110,111,32]).concat(k_1577066733));
+            k_1577066892 = (Temporary4 = [[99,111,110,116,114,111,108,108,101,114], [101,110,99,111,100,105,110,103], [114,101,102,114,101,115,104], [112,97,100,95,99,104,97,110,110,101,108]], Temporary4)[chckIndx(i_587206882, 0, (Temporary4).length - 1)];
+            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(g_p0, k_1577066892), null))) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,32,104,97,115,32,110,111,32]).concat(k_1577066892));
             }
             
             if ((3 <= i_587206882)) {
@@ -22124,7 +22136,7 @@ function check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_p0) {
       };
     };
     Label5: {
-      var t_1577066737 = null;
+      var t_1577066896 = null;
       var colontmp__587206888 = [];
       colontmp__587206888 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_p0, [116,111,103,103,108,101,115]);
       var i_587206889 = 0;
@@ -22132,16 +22144,16 @@ function check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_p0) {
       Label6: {
           Label7: while (true) {
           if (!(i_587206889 < L_587206890)) break Label7;
-            t_1577066737 = colontmp__587206888[chckIndx(i_587206889, 0, (colontmp__587206888).length - 1)];
+            t_1577066896 = colontmp__587206888[chckIndx(i_587206889, 0, (colontmp__587206888).length - 1)];
             Label8: {
-              var k_1577066742 = [];
+              var k_1577066901 = [];
               var i_587206886 = 0;
               Label9: {
                   Label10: while (true) {
                   if (!true) break Label10;
-                    k_1577066742 = (Temporary11 = [[99,99], [111,110], [111,102,102]], Temporary11)[chckIndx(i_587206886, 0, (Temporary11).length - 1)];
-                    if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577066737, k_1577066742), null))) {
-                    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,115,32,121,101,115,47,110,111,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577066737),[39,32,104,97,115,32,110,111,32],k_1577066742));
+                    k_1577066901 = (Temporary11 = [[99,99], [111,110], [111,102,102]], Temporary11)[chckIndx(i_587206886, 0, (Temporary11).length - 1)];
+                    if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577066896, k_1577066901), null))) {
+                    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,115,32,121,101,115,47,110,111,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577066896),[39,32,104,97,115,32,110,111,32],k_1577066901));
                     }
                     
                     if ((2 <= i_587206886)) {
@@ -22161,7 +22173,7 @@ function check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_p0) {
       };
     };
     Label12: {
-      var li_1577066746 = null;
+      var li_1577066905 = null;
       var colontmp__587206901 = [];
       colontmp__587206901 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_p0, [108,105,115,116,115]);
       var i_587206902 = 0;
@@ -22169,30 +22181,30 @@ function check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_p0) {
       Label13: {
           Label14: while (true) {
           if (!(i_587206902 < L_587206903)) break Label14;
-            li_1577066746 = colontmp__587206901[chckIndx(i_587206902, 0, (colontmp__587206901).length - 1)];
-            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(li_1577066746, [115,101,110,100]), null))) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,115,32,108,105,115,116,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577066746),[39,32,115,101,110,100,115,32,110,111,116,104,105,110,103]));
+            li_1577066905 = colontmp__587206901[chckIndx(i_587206902, 0, (colontmp__587206901).length - 1)];
+            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(li_1577066905, [115,101,110,100]), null))) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,115,32,108,105,115,116,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577066905),[39,32,115,101,110,100,115,32,110,111,116,104,105,110,103]));
             }
             
             Label15: {
-              var o_1577066750 = null;
+              var o_1577066909 = null;
               var colontmp__587206897 = [];
-              colontmp__587206897 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577066746);
+              colontmp__587206897 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577066905);
               var i_587206898 = 0;
               var L_587206899 = (colontmp__587206897).length;
               Label16: {
                   Label17: while (true) {
                   if (!(i_587206898 < L_587206899)) break Label17;
-                    o_1577066750 = colontmp__587206897[chckIndx(i_587206898, 0, (colontmp__587206897).length - 1)];
+                    o_1577066909 = colontmp__587206897[chckIndx(i_587206898, 0, (colontmp__587206897).length - 1)];
                     Label18: {
-                      var k_1577066755 = [];
+                      var k_1577066914 = [];
                       var i_587206895 = 0;
                       Label19: {
                           Label20: while (true) {
                           if (!true) break Label20;
-                            k_1577066755 = (Temporary21 = [[118,97,108,117,101], [115,101,110,100]], Temporary21)[chckIndx(i_587206895, 0, (Temporary21).length - 1)];
-                            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577066750, k_1577066755), null))) {
-                            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,115,32,108,105,115,116,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577066746),[39,32,104,97,115,32,111,112,116,105,111,110,115,32,119,105,116,104,32,110,111,32],k_1577066755));
+                            k_1577066914 = (Temporary21 = [[118,97,108,117,101], [115,101,110,100]], Temporary21)[chckIndx(i_587206895, 0, (Temporary21).length - 1)];
+                            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577066909, k_1577066914), null))) {
+                            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,115,32,108,105,115,116,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577066905),[39,32,104,97,115,32,111,112,116,105,111,110,115,32,119,105,116,104,32,110,111,32],k_1577066914));
                             }
                             
                             if ((1 <= i_587206895)) {
@@ -22220,7 +22232,7 @@ function check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_p0) {
       };
     };
     Label22: {
-      var k_1577066759 = null;
+      var k_1577066918 = null;
       var colontmp__587206906 = [];
       colontmp__587206906 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_p0, [107,110,111,98,115]);
       var i_587206907 = 0;
@@ -22228,9 +22240,9 @@ function check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_p0) {
       Label23: {
           Label24: while (true) {
           if (!(i_587206907 < L_587206908)) break Label24;
-            k_1577066759 = colontmp__587206906[chckIndx(i_587206907, 0, (colontmp__587206906).length - 1)];
-            if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577066759, [99,99]), null)) || !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577066759, [99,104,97,110,110,101,108]), null)))) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,115,32,110,117,109,98,101,114,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577066759),[39,32,104,97,115,32,110,111,32,67,67]));
+            k_1577066918 = colontmp__587206906[chckIndx(i_587206907, 0, (colontmp__587206906).length - 1)];
+            if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577066918, [99,99]), null)) || !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577066918, [99,104,97,110,110,101,108]), null)))) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,105,116,115,32,110,117,109,98,101,114,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577066918),[39,32,104,97,115,32,110,111,32,67,67]));
             }
             
             i_587206907 += 1;
@@ -22242,28 +22254,28 @@ function check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_p0) {
       };
     };
     Label25: {
-      var kind_1577066764 = [];
+      var kind_1577066923 = [];
       var i_587206916 = 0;
       Label26: {
           Label27: while (true) {
           if (!true) break Label27;
-            kind_1577066764 = PART_KINDS_1593835532[chckIndx(i_587206916, 0, (PART_KINDS_1593835532).length - 1)];
+            kind_1577066923 = PART_KINDS_1593835532[chckIndx(i_587206916, 0, (PART_KINDS_1593835532).length - 1)];
             Label28: {
-              var p_1577066768 = null;
+              var p_1577066927 = null;
               var colontmp__587206912 = [];
-              colontmp__587206912 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_p0, kind_1577066764);
+              colontmp__587206912 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_p0, kind_1577066923);
               var i_587206913 = 0;
               var L_587206914 = (colontmp__587206912).length;
               Label29: {
                   Label30: while (true) {
                   if (!(i_587206913 < L_587206914)) break Label30;
-                    p_1577066768 = colontmp__587206912[chckIndx(i_587206913, 0, (colontmp__587206912).length - 1)];
-                    if (contains_u1__stdZenumutils(BUILTIN_PARTS_1593835554, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066768))) {
-                    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,39,115,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066768),[39,32,105,115,32,105,116,115,32,111,119,110,58,32,99,97,108,108,32,121,111,117,114,115,32,115,111,109,101,116,104,105,110,103,32,101,108,115,101]));
+                    p_1577066927 = colontmp__587206912[chckIndx(i_587206913, 0, (colontmp__587206912).length - 1)];
+                    if (contains_u1__stdZenumutils(BUILTIN_PARTS_1593835554, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066927))) {
+                    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,39,115,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066927),[39,32,105,115,32,105,116,115,32,111,119,110,58,32,99,97,108,108,32,121,111,117,114,115,32,115,111,109,101,116,104,105,110,103,32,101,108,115,101]));
                     }
                     
-                    if (is_states_id_u0__OOZOOZsrcZicaptainZrulesZparts(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066768))) {
-                    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,39,115,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066768),[39,32,105,115,32,97,32,99,111,110,116,114,111,108,39,115,32,115,116,97,116,101,115,58,32,99,97,108,108,32,121,111,117,114,115,32,115,111,109,101,116,104,105,110,103,32,101,108,115,101]));
+                    if (is_states_id_u0__OOZOOZsrcZicaptainZrulesZparts(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066927))) {
+                    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,104,101,32,80,101,100,97,108,39,115,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066927),[39,32,105,115,32,97,32,99,111,110,116,114,111,108,39,115,32,115,116,97,116,101,115,58,32,99,97,108,108,32,121,111,117,114,115,32,115,111,109,101,116,104,105,110,103,32,101,108,115,101]));
                     }
                     
                     i_587206913 += 1;
@@ -22340,64 +22352,64 @@ function option_ids_u0__OOZOOZsrcZicaptainZrulesZparts(list_p0) {
 
 }
 
-function HEX25_u41__OOZOOZsrcZicaptainZrulesZv1(elements_p0) {
-  var result_1577066522 = null;
+function HEX25_u42__OOZOOZsrcZicaptainZrulesZv1(elements_p0) {
+  var result_1577066681 = null;
 
-    result_1577066522 = newJArray_u0__pureZjson();
+    result_1577066681 = newJArray_u0__pureZjson();
     Label1: {
-      var elem_1577066526 = [];
+      var elem_1577066685 = [];
       var i_587206932 = 0;
       Label2: {
           Label3: while (true) {
           if (!(i_587206932 < (elements_p0).length)) break Label3;
-            elem_1577066526 = elements_p0[chckIndx(i_587206932, 0, (elements_p0).length - 1)];
-            add_u0__pureZjson(result_1577066522, HEX25_u0__pureZjson(elem_1577066526));
+            elem_1577066685 = elements_p0[chckIndx(i_587206932, 0, (elements_p0).length - 1)];
+            add_u0__pureZjson(result_1577066681, HEX25_u0__pureZjson(elem_1577066685));
             i_587206932 += 1;
           }
       };
     };
 
-  return result_1577066522;
+  return result_1577066681;
 
 }
 
 function find_u0__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1) {
-  var result_1577066686 = 0;
+  var result_1577066845 = 0;
 
   BeforeRet: {
-    result_1577066686 = 0;
+    result_1577066845 = 0;
     Label1: {
-      var i_1577066690 = {Field0: [], Field1: []};
+      var i_1577066849 = {Field0: [], Field1: []};
       var i_587206951 = 0;
       Label2: {
           Label3: while (true) {
           if (!(i_587206951 < (a_p0).length)) break Label3;
-            i_1577066690 = a_p0[chckIndx(i_587206951, 0, (a_p0).length - 1)];
-            if (HEX3DHEX3D_u12__OOZOOZsrcZicaptainZrulesZparts(i_1577066690, item_p1)) {
+            i_1577066849 = a_p0[chckIndx(i_587206951, 0, (a_p0).length - 1)];
+            if (HEX3DHEX3D_u12__OOZOOZsrcZicaptainZrulesZparts(i_1577066849, item_p1)) {
             break BeforeRet;
             }
             
-            result_1577066686 = addInt(result_1577066686, 1);
+            result_1577066845 = addInt(result_1577066845, 1);
             i_587206951 += 1;
           }
       };
     };
-    result_1577066686 = (-1);
+    result_1577066845 = (-1);
   };
 
-  return result_1577066686;
+  return result_1577066845;
 
 }
 
 function contains_u28__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1) {
-  var result_1577066680 = false;
+  var result_1577066839 = false;
 
   BeforeRet: {
-    result_1577066680 = (0 <= find_u0__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1));
+    result_1577066839 = (0 <= find_u0__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1));
     break BeforeRet;
   };
 
-  return result_1577066680;
+  return result_1577066839;
 
 }
 
@@ -22413,17 +22425,17 @@ function pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1, into_p1_Idx) {
     switch (n_p0.kind) {
     case 5:
       if ((((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(n_p0, [112,97,100]), null)) && (HEX5BHEX5D_u1__pureZjson(n_p0, [112,97,100]).kind == 4)) && !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(n_p0, [112,97,114,116]), null))) && (HEX5BHEX5D_u1__pureZjson(n_p0, [112,97,114,116]).kind == 4))) {
-      var r_1577066675 = {Field0: getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(n_p0, [112,97,100]), []), Field1: getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(n_p0, [112,97,114,116]), [])};
-      if (!(contains_u28__OOZOOZsrcZicaptainZrulesZv1(into_p1[into_p1_Idx], r_1577066675))) {
-      var Temporary1 = nimCopy(null, r_1577066675, NTI1577075537);
+      var r_1577066834 = {Field0: getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(n_p0, [112,97,100]), []), Field1: getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(n_p0, [112,97,114,116]), [])};
+      if (!(contains_u28__OOZOOZsrcZicaptainZrulesZv1(into_p1[into_p1_Idx], r_1577066834))) {
+      var Temporary1 = nimCopy(null, r_1577066834, NTI1577075922);
       into_p1[into_p1_Idx].push(Temporary1);;
       }
       
       }
       
       Label2: {
-        var __1577066704 = [];
-        var v_1577066705 = null;
+        var __1577066863 = [];
+        var v_1577066864 = null;
         if (!((n_p0.kind == 5))) {
         failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(n_p0.kind, NTI721420291)));
         }
@@ -22445,9 +22457,9 @@ function pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1, into_p1_Idx) {
                 if (isFilled_u0__pureZcollectionsZtables(colontmp__587206938.data[chckIndx(h_587206940, 0, (colontmp__587206938.data).length - 1)].Field0)) {
                 key_587206936 = colontmp__587206938.data[chckIndx(h_587206940, 0, (colontmp__587206938.data).length - 1)].Field2;
                 val_587206937 = colontmp__587206938.data[chckIndx(h_587206940, 0, (colontmp__587206938.data).length - 1)].Field3;
-                __1577066704 = key_587206936;
-                v_1577066705 = val_587206937;
-                pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577066705, into_p1, into_p1_Idx);
+                __1577066863 = key_587206936;
+                v_1577066864 = val_587206937;
+                pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577066864, into_p1, into_p1_Idx);
                 if (!((len_u4__pureZjson(colontmp__587206938) == L_587206939))) {
                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
                 }
@@ -22464,7 +22476,7 @@ function pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1, into_p1_Idx) {
       break;
     case 6:
       Label7: {
-        var v_1577066706 = null;
+        var v_1577066865 = null;
         if (!((n_p0.kind == 6))) {
         failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(n_p0.kind, NTI721420291)));
         }
@@ -22481,8 +22493,8 @@ function pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1, into_p1_Idx) {
               Label11: while (true) {
               if (!(i_587206947 < L_587206948)) break Label11;
                 i_587206945 = colontmp__587206946[chckIndx(i_587206947, 0, (colontmp__587206946).length - 1)];
-                v_1577066706 = i_587206945;
-                pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577066706, into_p1, into_p1_Idx);
+                v_1577066865 = i_587206945;
+                pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577066865, into_p1, into_p1_Idx);
                 i_587206947 += 1;
                 if (!(((colontmp__587206946).length == L_587206948))) {
                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -22502,7 +22514,7 @@ function pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1, into_p1_Idx) {
 }
 
 function rawGet_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) {
-  var result_1577067835 = 0;
+  var result_1577067994 = 0;
 
   BeforeRet: {
     hc_p2[hc_p2_Idx] = hash_u7__pureZhashes(key_p1);
@@ -22511,39 +22523,39 @@ function rawGet_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) 
     }
     
     if (((t_p0.data).length == 0)) {
-    result_1577067835 = (-1);
+    result_1577067994 = (-1);
     break BeforeRet;
     }
     
-    var h_1577067893 = (hc_p2[hc_p2_Idx] & (t_p0.data).length - 1);
+    var h_1577068052 = (hc_p2[hc_p2_Idx] & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577067893, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577067893, 0, (t_p0.data).length - 1)].Field0 == hc_p2[hc_p2_Idx]) && eqStrings(t_p0.data[chckIndx(h_1577067893, 0, (t_p0.data).length - 1)].Field2, key_p1))) {
-          result_1577067835 = h_1577067893;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577068052, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577068052, 0, (t_p0.data).length - 1)].Field0 == hc_p2[hc_p2_Idx]) && eqStrings(t_p0.data[chckIndx(h_1577068052, 0, (t_p0.data).length - 1)].Field2, key_p1))) {
+          result_1577067994 = h_1577068052;
           break BeforeRet;
           }
           
-          h_1577067893 = nextTry_u0__pureZcollectionsZtables(h_1577067893, (t_p0.data).length - 1);
+          h_1577068052 = nextTry_u0__pureZcollectionsZtables(h_1577068052, (t_p0.data).length - 1);
         }
     };
-    result_1577067835 = subInt((-1), h_1577067893);
+    result_1577067994 = subInt((-1), h_1577068052);
   };
 
-  return result_1577067835;
+  return result_1577067994;
 
 }
 
 function mustRehash_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577068194 = false;
+  var result_1577068353 = false;
 
     if (!((t_p0.counter < (t_p0.data).length))) {
     failedAssertImpl_u0__stdZassertions([104,97,115,104,99,111,109,109,111,110,46,110,105,109,40,51,52,44,32,57,41,32,96,10,116,46,99,111,117,110,116,101,114,32,60,32,116,46,100,97,116,97,76,101,110,96,32]);
     }
     
-    result_1577068194 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
+    result_1577068353 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
 
-  return result_1577068194;
+  return result_1577068353;
 
 }
 
@@ -22569,34 +22581,34 @@ function enlarge_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
           var Temporary5;
           var Temporary6;
 
-    var n_1577068374 = [];
-    n_1577068374 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577068374[i] = {Field0: 0, Field1: 0, Field2: [], Field3: {Field0: [], Field1: null}}; }    var h_1577068426 = t_p0.first;
+    var n_1577068533 = [];
+    n_1577068533 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577068533[i] = {Field0: 0, Field1: 0, Field2: [], Field3: {Field0: [], Field1: null}}; }    var h_1577068585 = t_p0.first;
     t_p0.first = (-1);
     t_p0.last = (-1);
     var HEX3Atmp_587206956 = nimCopy(null, t_p0.data, NTI1577058377);
-    t_p0.data = n_1577068374;
-    n_1577068374 = HEX3Atmp_587206956;
+    t_p0.data = n_1577068533;
+    n_1577068533 = HEX3Atmp_587206956;
     Label1: {
         Label2: while (true) {
-        if (!(0 <= h_1577068426)) break Label2;
-          var nxt_1577068484 = n_1577068374[chckIndx(h_1577068426, 0, (n_1577068374).length - 1)].Field1;
-          var eh_1577068538 = n_1577068374[chckIndx(h_1577068426, 0, (n_1577068374).length - 1)].Field0;
-          if (isFilled_u0__pureZcollectionsZtables(eh_1577068538)) {
-          var j_1577068539 = (eh_1577068538 & (t_p0.data).length - 1);
+        if (!(0 <= h_1577068585)) break Label2;
+          var nxt_1577068643 = n_1577068533[chckIndx(h_1577068585, 0, (n_1577068533).length - 1)].Field1;
+          var eh_1577068697 = n_1577068533[chckIndx(h_1577068585, 0, (n_1577068533).length - 1)].Field0;
+          if (isFilled_u0__pureZcollectionsZtables(eh_1577068697)) {
+          var j_1577068698 = (eh_1577068697 & (t_p0.data).length - 1);
           Label3: {
               Label4: while (true) {
-              if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577068539, 0, (t_p0.data).length - 1)].Field0)) break Label4;
-                j_1577068539 = nextTry_u0__pureZcollectionsZtables(j_1577068539, (t_p0.data).length - 1);
+              if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577068698, 0, (t_p0.data).length - 1)].Field0)) break Label4;
+                j_1577068698 = nextTry_u0__pureZcollectionsZtables(j_1577068698, (t_p0.data).length - 1);
               }
           };
-          Temporary5 = n_1577068374[chckIndx(h_1577068426, 0, (n_1577068374).length - 1)].Field2;
-          n_1577068374[chckIndx(h_1577068426, 0, (n_1577068374).length - 1)].Field2 = [];
-          Temporary6 = n_1577068374[chckIndx(h_1577068426, 0, (n_1577068374).length - 1)].Field3;
-          n_1577068374[chckIndx(h_1577068426, 0, (n_1577068374).length - 1)].Field3 = {Field0: [], Field1: null};
-          rawInsert_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", Temporary5, Temporary6, n_1577068374[chckIndx(h_1577068426, 0, (n_1577068374).length - 1)].Field0, j_1577068539);
+          Temporary5 = n_1577068533[chckIndx(h_1577068585, 0, (n_1577068533).length - 1)].Field2;
+          n_1577068533[chckIndx(h_1577068585, 0, (n_1577068533).length - 1)].Field2 = [];
+          Temporary6 = n_1577068533[chckIndx(h_1577068585, 0, (n_1577068533).length - 1)].Field3;
+          n_1577068533[chckIndx(h_1577068585, 0, (n_1577068533).length - 1)].Field3 = {Field0: [], Field1: null};
+          rawInsert_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", Temporary5, Temporary6, n_1577068533[chckIndx(h_1577068585, 0, (n_1577068533).length - 1)].Field0, j_1577068698);
           }
           
-          h_1577068426 = nxt_1577068484;
+          h_1577068585 = nxt_1577068643;
         }
     };
 
@@ -22604,61 +22616,61 @@ function enlarge_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
 }
 
 function rawGetKnownHC_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2) {
-  var result_1577069061 = 0;
+  var result_1577069220 = 0;
 
   BeforeRet: {
     if (((t_p0.data).length == 0)) {
-    result_1577069061 = (-1);
+    result_1577069220 = (-1);
     break BeforeRet;
     }
     
-    var h_1577069113 = (hc_p2 & (t_p0.data).length - 1);
+    var h_1577069272 = (hc_p2 & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577069113, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577069113, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577069113, 0, (t_p0.data).length - 1)].Field2, key_p1))) {
-          result_1577069061 = h_1577069113;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577069272, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577069272, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577069272, 0, (t_p0.data).length - 1)].Field2, key_p1))) {
+          result_1577069220 = h_1577069272;
           break BeforeRet;
           }
           
-          h_1577069113 = nextTry_u0__pureZcollectionsZtables(h_1577069113, (t_p0.data).length - 1);
+          h_1577069272 = nextTry_u0__pureZcollectionsZtables(h_1577069272, (t_p0.data).length - 1);
         }
     };
-    result_1577069061 = subInt((-1), h_1577069113);
+    result_1577069220 = subInt((-1), h_1577069272);
   };
 
-  return result_1577069061;
+  return result_1577069220;
 
 }
 
 function HEX5BHEX5DHEX3D_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym266_1577067811 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym269_1577067970 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym266_1577067811, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym266_1577067811, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: 0, Field2: [], Field3: {Field0: [], Field1: null}}; }    t_p0.first = (-1);
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym269_1577067970, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym269_1577067970, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: 0, Field2: [], Field3: {Field0: [], Field1: null}}; }    t_p0.first = (-1);
     t_p0.last = (-1);
     }
     
-    var hc_1577067820 = [0];
-    var index_1577068084 = rawGet_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577067820, 0);
-    if ((0 <= index_1577068084)) {
-    t_p0.data[chckIndx(index_1577068084, 0, (t_p0.data).length - 1)].Field3 = nimCopy(t_p0.data[chckIndx(index_1577068084, 0, (t_p0.data).length - 1)].Field3, val_p2, NTI1577058368);
+    var hc_1577067979 = [0];
+    var index_1577068243 = rawGet_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577067979, 0);
+    if ((0 <= index_1577068243)) {
+    t_p0.data[chckIndx(index_1577068243, 0, (t_p0.data).length - 1)].Field3 = nimCopy(t_p0.data[chckIndx(index_1577068243, 0, (t_p0.data).length - 1)].Field3, val_p2, NTI1577058368);
     }
     else {
       if (((t_p0.data).length == 0)) {
-      var correctSizeHEX60gensym271_1577068190 = slotsNeeded_u0__pureZcollectionsZtables(32);
+      var correctSizeHEX60gensym274_1577068349 = slotsNeeded_u0__pureZcollectionsZtables(32);
       t_p0.counter = 0;
-      t_p0.data = new Array(chckRange(correctSizeHEX60gensym271_1577068190, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym271_1577068190, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: 0, Field2: [], Field3: {Field0: [], Field1: null}}; }      t_p0.first = (-1);
+      t_p0.data = new Array(chckRange(correctSizeHEX60gensym274_1577068349, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym274_1577068349, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: 0, Field2: [], Field3: {Field0: [], Field1: null}}; }      t_p0.first = (-1);
       t_p0.last = (-1);
       }
       
       if (mustRehash_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0)) {
       enlarge_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0);
-      index_1577068084 = rawGetKnownHC_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577067820[0]);
+      index_1577068243 = rawGetKnownHC_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577067979[0]);
       }
       
-      index_1577068084 = subInt((-1), index_1577068084);
-      rawInsert_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577067820[0], index_1577068084);
+      index_1577068243 = subInt((-1), index_1577068243);
+      rawInsert_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577067979[0], index_1577068243);
       t_p0.counter = addInt(t_p0.counter, 1);
     }
     
@@ -22740,8 +22752,8 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                       var Temporary74;
 
     Label1: {
-      var gid_1577066828 = [];
-      var vg_1577066829 = null;
+      var gid_1577066987 = [];
+      var vg_1577066988 = null;
       var L_587206874 = len_u4__pureZjson(l_p0.gear);
       if ((0 < l_p0.gear.counter)) {
       var h_587206875 = l_p0.gear.first;
@@ -22750,54 +22762,54 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
           if (!(0 <= h_587206875)) break Label3;
             var nxt_587206877 = l_p0.gear.data[chckIndx(h_587206875, 0, (l_p0.gear.data).length - 1)].Field1;
             if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587206875, 0, (l_p0.gear.data).length - 1)].Field0)) {
-            gid_1577066828 = l_p0.gear.data[chckIndx(h_587206875, 0, (l_p0.gear.data).length - 1)].Field2;
-            vg_1577066829 = l_p0.gear.data[chckIndx(h_587206875, 0, (l_p0.gear.data).length - 1)].Field3;
+            gid_1577066987 = l_p0.gear.data[chckIndx(h_587206875, 0, (l_p0.gear.data).length - 1)].Field2;
+            vg_1577066988 = l_p0.gear.data[chckIndx(h_587206875, 0, (l_p0.gear.data).length - 1)].Field3;
             Label4: {
-              if (contains_u30__OOZOOZsrcZicaptainZrulesZv1(gid_1577066828, 46)) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,105,100,32,39]).concat(gid_1577066828,[39,32,99,97,110,39,116,32,99,111,110,116,97,105,110,32,39,46,39]));
+              if (contains_u30__OOZOOZsrcZicaptainZrulesZv1(gid_1577066987, 46)) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,105,100,32,39]).concat(gid_1577066987,[39,32,99,97,110,39,116,32,99,111,110,116,97,105,110,32,39,46,39]));
               }
               
-              if ((contains_u1__stdZenumutils(RESERVED_GEAR_IDS_1593835541, gid_1577066828) && !(eqStrings(gid_1577066828, [112,101,100,97,108])))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,105,100,32,39]).concat(gid_1577066828,[39,32,105,115,32,116,104,101,32,112,101,100,97,108,39,115,32,111,119,110,58,32,99,97,108,108,32,105,116,32,115,111,109,101,116,104,105,110,103,32,101,108,115,101]));
+              if ((contains_u1__stdZenumutils(RESERVED_GEAR_IDS_1593835541, gid_1577066987) && !(eqStrings(gid_1577066987, [112,101,100,97,108])))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,105,100,32,39]).concat(gid_1577066987,[39,32,105,115,32,116,104,101,32,112,101,100,97,108,39,115,32,111,119,110,58,32,99,97,108,108,32,105,116,32,115,111,109,101,116,104,105,110,103,32,101,108,115,101]));
               }
               
-              var memory_1577066903 = eqStrings(gid_1577066828, [112,101,100,97,108]);
-              if ((!(memory_1577066903) && HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(vg_1577066829, [99,104,97,110,110,101,108]), null))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,makeNimstrLit("\' has no MIDI channel: every gear has one (what the rig only remembers goes on the Pedal, `pedal`)")));
+              var memory_1577067062 = eqStrings(gid_1577066987, [112,101,100,97,108]);
+              if ((!(memory_1577067062) && HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(vg_1577066988, [99,104,97,110,110,101,108]), null))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,makeNimstrLit("\' has no MIDI channel: every gear has one (what the rig only remembers goes on the Pedal, `pedal`)")));
               }
               
-              if ((!(memory_1577066903) && (!((HEX5BHEX5D_u1__pureZjson(vg_1577066829, [99,104,97,110,110,101,108]).kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(1, 16), getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(vg_1577066829, [99,104,97,110,110,101,108]), 0)))))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,105,116,115,32,99,104,97,110,110,101,108,32,105,115,32,97,32,110,117,109,98,101,114,32,49,46,46,49,54,32,40,110,111,116,32],HEX24_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(vg_1577066829, [99,104,97,110,110,101,108])),[41]));
+              if ((!(memory_1577067062) && (!((HEX5BHEX5D_u1__pureZjson(vg_1577066988, [99,104,97,110,110,101,108]).kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(1, 16), getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(vg_1577066988, [99,104,97,110,110,101,108]), 0)))))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,105,116,115,32,99,104,97,110,110,101,108,32,105,115,32,97,32,110,117,109,98,101,114,32,49,46,46,49,54,32,40,110,111,116,32],HEX24_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(vg_1577066988, [99,104,97,110,110,101,108])),[41]));
               }
               
-              if (!(memory_1577066903)) {
+              if (!(memory_1577067062)) {
               Label5: {
-                var kind_1577066972 = [];
+                var kind_1577067131 = [];
                 var i_587206796 = 0;
                 Label6: {
                     Label7: while (true) {
                     if (!true) break Label7;
-                      kind_1577066972 = (Temporary8 = [[116,111,103,103,108,101,115], [107,110,111,98,115]], Temporary8)[chckIndx(i_587206796, 0, (Temporary8).length - 1)];
+                      kind_1577067131 = (Temporary8 = [[116,111,103,103,108,101,115], [107,110,111,98,115]], Temporary8)[chckIndx(i_587206796, 0, (Temporary8).length - 1)];
                       Label9: {
-                        var p_1577066976 = null;
+                        var p_1577067135 = null;
                         var colontmp__587206792 = [];
-                        colontmp__587206792 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(vg_1577066829, kind_1577066972);
+                        colontmp__587206792 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(vg_1577066988, kind_1577067131);
                         var i_587206793 = 0;
                         var L_587206794 = (colontmp__587206792).length;
                         Label10: {
                             Label11: while (true) {
                             if (!(i_587206793 < L_587206794)) break Label11;
-                              p_1577066976 = colontmp__587206792[chckIndx(i_587206793, 0, (colontmp__587206792).length - 1)];
+                              p_1577067135 = colontmp__587206792[chckIndx(i_587206793, 0, (colontmp__587206792).length - 1)];
                               Label12: {
-                                var key_1577066981 = [];
+                                var key_1577067140 = [];
                                 var i_587206790 = 0;
                                 Label13: {
                                     Label14: while (true) {
                                     if (!true) break Label14;
-                                      key_1577066981 = (Temporary15 = [[99,99], [111,110], [111,102,102]], Temporary15)[chckIndx(i_587206790, 0, (Temporary15).length - 1)];
-                                      var v_1577066982 = HEX7BHEX7D_u2__pureZjson(p_1577066976, key_1577066981);
-                                      if ((!(HEX3DHEX3D_u1__pureZjson(v_1577066982, null)) && (!((v_1577066982.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 127), getInt_u0__pureZjson(v_1577066982, 0)))))) {
-                                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,44,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577066976),[39,58,32,105,116,115,32],key_1577066981,[32,105,115,32,97,32,110,117,109,98,101,114,32,48,46,46,49,50,55,32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577066982),[41]));
+                                      key_1577067140 = (Temporary15 = [[99,99], [111,110], [111,102,102]], Temporary15)[chckIndx(i_587206790, 0, (Temporary15).length - 1)];
+                                      var v_1577067141 = HEX7BHEX7D_u2__pureZjson(p_1577067135, key_1577067140);
+                                      if ((!(HEX3DHEX3D_u1__pureZjson(v_1577067141, null)) && (!((v_1577067141.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 127), getInt_u0__pureZjson(v_1577067141, 0)))))) {
+                                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,44,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067135),[39,58,32,105,116,115,32],key_1577067140,[32,105,115,32,97,32,110,117,109,98,101,114,32,48,46,46,49,50,55,32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577067141),[41]));
                                       }
                                       
                                       if ((2 <= i_587206790)) {
@@ -22826,74 +22838,74 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
               };
               }
               
-              var rf_1577067047 = HEX7BHEX7D_u2__pureZjson(vg_1577066829, [114,101,102,114,101,115,104]);
-              if (!(HEX3DHEX3D_u1__pureZjson(rf_1577067047, null))) {
-              if ((memory_1577066903 || ((getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(vg_1577066829, [112,97,100,115]), [])).length == 0))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,makeNimstrLit("\': `refresh` is how often its pads\' lights go again, and it has no pads")));
+              var rf_1577067206 = HEX7BHEX7D_u2__pureZjson(vg_1577066988, [114,101,102,114,101,115,104]);
+              if (!(HEX3DHEX3D_u1__pureZjson(rf_1577067206, null))) {
+              if ((memory_1577067062 || ((getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(vg_1577066988, [112,97,100,115]), [])).length == 0))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,makeNimstrLit("\': `refresh` is how often its pads\' lights go again, and it has no pads")));
               }
               
-              if ((!((rf_1577067047.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 31), getInt_u0__pureZjson(rf_1577067047, 0))))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,105,116,115,32,114,101,102,114,101,115,104,32,105,115,32,119,104,111,108,101,32,115,101,99,111,110,100,115,44,32,48,32,40,110,101,118,101,114,41,32,116,111,32,51,49,32,40,110,111,116,32],HEX24_u1__pureZjson(rf_1577067047),[41]));
-              }
-              
-              }
-              
-              var pc_1577067117 = HEX7BHEX7D_u2__pureZjson(vg_1577066829, [112,97,100,95,99,104,97,110,110,101,108]);
-              if (!(HEX3DHEX3D_u1__pureZjson(pc_1577067117, null))) {
-              if ((memory_1577066903 || ((getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(vg_1577066829, [112,97,100,115]), [])).length == 0))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,makeNimstrLit("\': `pad_channel` is the channel its pads send on, and it has no pads")));
-              }
-              
-              if ((!((pc_1577067117.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(1, 16), getInt_u0__pureZjson(pc_1577067117, 0))))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,105,116,115,32,112,97,100,95,99,104,97,110,110,101,108,32,105,115,32,97,32,110,117,109,98,101,114,32,49,46,46,49,54,32,40,110,111,116,32],HEX24_u1__pureZjson(pc_1577067117),[41]));
+              if ((!((rf_1577067206.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 31), getInt_u0__pureZjson(rf_1577067206, 0))))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,105,116,115,32,114,101,102,114,101,115,104,32,105,115,32,119,104,111,108,101,32,115,101,99,111,110,100,115,44,32,48,32,40,110,101,118,101,114,41,32,116,111,32,51,49,32,40,110,111,116,32],HEX24_u1__pureZjson(rf_1577067206),[41]));
               }
               
               }
               
-              if (memory_1577066903) {
+              var pc_1577067276 = HEX7BHEX7D_u2__pureZjson(vg_1577066988, [112,97,100,95,99,104,97,110,110,101,108]);
+              if (!(HEX3DHEX3D_u1__pureZjson(pc_1577067276, null))) {
+              if ((memory_1577067062 || ((getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(vg_1577066988, [112,97,100,115]), [])).length == 0))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,makeNimstrLit("\': `pad_channel` is the channel its pads send on, and it has no pads")));
+              }
+              
+              if ((!((pc_1577067276.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(1, 16), getInt_u0__pureZjson(pc_1577067276, 0))))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,105,116,115,32,112,97,100,95,99,104,97,110,110,101,108,32,105,115,32,97,32,110,117,109,98,101,114,32,49,46,46,49,54,32,40,110,111,116,32],HEX24_u1__pureZjson(pc_1577067276),[41]));
+              }
+              
+              }
+              
+              if (memory_1577067062) {
               Temporary16 = HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(l_p0.doc, [103,101,97,114]), [112,101,100,97,108]);
               }
               else {
-              Temporary16 = vg_1577066829;
+              Temporary16 = vg_1577066988;
               }
               
-              var g_1577067185 = Temporary16;
-              if (HEX3DHEX3D_u1__pureZjson(g_1577067185, null)) {
+              var g_1577067344 = Temporary16;
+              if (HEX3DHEX3D_u1__pureZjson(g_1577067344, null)) {
               break Label4;
               }
               
-              if (memory_1577066903) {
-              check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577067185);
+              if (memory_1577067062) {
+              check_pedal_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577067344);
               }
               
-              var seen_1577067187 = [({data: [], counter: 0})];
+              var seen_1577067346 = [({data: [], counter: 0})];
               Label17: {
-                var kind_1577067192 = [];
+                var kind_1577067351 = [];
                 var i_587206804 = 0;
                 Label18: {
                     Label19: while (true) {
                     if (!true) break Label19;
-                      kind_1577067192 = PART_KINDS_1593835532[chckIndx(i_587206804, 0, (PART_KINDS_1593835532).length - 1)];
+                      kind_1577067351 = PART_KINDS_1593835532[chckIndx(i_587206804, 0, (PART_KINDS_1593835532).length - 1)];
                       Label20: {
-                        var p_1577067196 = null;
+                        var p_1577067355 = null;
                         var colontmp__587206800 = [];
-                        colontmp__587206800 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, kind_1577067192);
+                        colontmp__587206800 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, kind_1577067351);
                         var i_587206801 = 0;
                         var L_587206802 = (colontmp__587206800).length;
                         Label21: {
                             Label22: while (true) {
                             if (!(i_587206801 < L_587206802)) break Label22;
-                              p_1577067196 = colontmp__587206800[chckIndx(i_587206801, 0, (colontmp__587206800).length - 1)];
-                              var pid_1577067197 = part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067196);
-                              if ((eqStrings(pid_1577067197, []) || contains_u30__OOZOOZsrcZicaptainZrulesZv1(pid_1577067197, 46))) {
-                              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,97,32,112,97,114,116,39,115,32,105,100,32,105,115,32,97,32,119,111,114,100,32,119,105,116,104,111,117,116,32,39,46,39]));
+                              p_1577067355 = colontmp__587206800[chckIndx(i_587206801, 0, (colontmp__587206800).length - 1)];
+                              var pid_1577067356 = part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067355);
+                              if ((eqStrings(pid_1577067356, []) || contains_u30__OOZOOZsrcZicaptainZrulesZv1(pid_1577067356, 46))) {
+                              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,97,32,112,97,114,116,39,115,32,105,100,32,105,115,32,97,32,119,111,114,100,32,119,105,116,104,111,117,116,32,39,46,39]));
                               }
                               
-                              if (contains_u2__OOZOOZsrcZicaptainZrulesZloops(seen_1577067187[0], pid_1577067197)) {
-                              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,39],pid_1577067197,[39,32,116,119,105,99,101,32,40,112,97,114,116,32,105,100,115,32,97,114,101,32,111,110,101,32,112,101,114,32,103,101,97,114,41]));
+                              if (contains_u2__OOZOOZsrcZicaptainZrulesZloops(seen_1577067346[0], pid_1577067356)) {
+                              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,39],pid_1577067356,[39,32,116,119,105,99,101,32,40,112,97,114,116,32,105,100,115,32,97,114,101,32,111,110,101,32,112,101,114,32,103,101,97,114,41]));
                               }
                               
-                              incl_u0__OOZOOZsrcZicaptainZrulesZloops(seen_1577067187[0], pid_1577067197);
+                              incl_u0__OOZOOZsrcZicaptainZrulesZloops(seen_1577067346[0], pid_1577067356);
                               i_587206801 += 1;
                               if (!(((colontmp__587206800).length == L_587206802))) {
                               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -22911,33 +22923,33 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                 };
               };
               Label23: {
-                var t_1577067277 = null;
+                var t_1577067436 = null;
                 var colontmp__587206811 = [];
-                colontmp__587206811 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [116,111,103,103,108,101,115]);
+                colontmp__587206811 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [116,111,103,103,108,101,115]);
                 var i_587206812 = 0;
                 var L_587206813 = (colontmp__587206811).length;
                 Label24: {
                     Label25: while (true) {
                     if (!(i_587206812 < L_587206813)) break Label25;
-                      t_1577067277 = colontmp__587206811[chckIndx(i_587206812, 0, (colontmp__587206811).length - 1)];
+                      t_1577067436 = colontmp__587206811[chckIndx(i_587206812, 0, (colontmp__587206811).length - 1)];
                       Label26: {
-                        var m_1577067278 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066828, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577067277));
+                        var m_1577067437 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066987, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577067436));
                         Label27: {
-                          var k_1577067283 = [];
+                          var k_1577067442 = [];
                           var i_587206809 = 0;
                           Label28: {
                               Label29: while (true) {
                               if (!true) break Label29;
-                                k_1577067283 = (Temporary30 = [[115,101,110,100,95,111,110], [115,101,110,100,95,111,102,102]], Temporary30)[chckIndx(i_587206809, 0, (Temporary30).length - 1)];
-                                if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067277, k_1577067283), null))) {
-                                if (eqStrings(k_1577067283, [115,101,110,100,95,111,110])) {
+                                k_1577067442 = (Temporary30 = [[115,101,110,100,95,111,110], [115,101,110,100,95,111,102,102]], Temporary30)[chckIndx(i_587206809, 0, (Temporary30).length - 1)];
+                                if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067436, k_1577067442), null))) {
+                                if (eqStrings(k_1577067442, [115,101,110,100,95,111,110])) {
                                 Temporary31 = [87,104,101,110,32,105,116,32,116,117,114,110,115,32,111,110,32,40,96,100,111,95,111,110,96,41];
                                 }
                                 else {
                                 Temporary31 = [87,104,101,110,32,105,116,32,116,117,114,110,115,32,111,102,102,32,40,96,100,111,95,111,102,102,96,41];
                                 }
                                 
-                                fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577067277),[39,32,104,97,115,32,96],k_1577067283,[96,44,32,119,104,105,99,104,32,105,115,32,103,111,110,101,58,32,83,101,110,100,32,77,73,68,73,32,115,116,101,112,115,32,105,110,32,105,116,115,32],Temporary31,[32,115,101,110,100,32,105,116,115,32,109,101,115,115,97,103,101,115]));
+                                fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577067436),[39,32,104,97,115,32,96],k_1577067442,[96,44,32,119,104,105,99,104,32,105,115,32,103,111,110,101,58,32,83,101,110,100,32,77,73,68,73,32,115,116,101,112,115,32,105,110,32,105,116,115,32],Temporary31,[32,115,101,110,100,32,105,116,115,32,109,101,115,115,97,103,101,115]));
                                 }
                                 
                                 if ((1 <= i_587206809)) {
@@ -22948,26 +22960,26 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                               }
                           };
                         };
-                        var start_1577067284 = HEX7BHEX7D_u2__pureZjson(t_1577067277, [115,116,97,114,116]);
-                        if ((!(HEX3DHEX3D_u1__pureZjson(start_1577067284, null)) && !((start_1577067284.kind == 1)))) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577067277),[32,115,116,97,114,116,115,32,116,114,117,101,32,111,114,32,102,97,108,115,101]));
+                        var start_1577067443 = HEX7BHEX7D_u2__pureZjson(t_1577067436, [115,116,97,114,116]);
+                        if ((!(HEX3DHEX3D_u1__pureZjson(start_1577067443, null)) && !((start_1577067443.kind == 1)))) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577067436),[32,115,116,97,114,116,115,32,116,114,117,101,32,111,114,32,102,97,108,115,101]));
                         }
                         
-                        l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577067278)}, NTI1577076671), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([98,111,111,108])}, NTI1577076671), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u6__pureZjson(getBool_u0__pureZjson(start_1577067284, false))}, NTI1577076671)]));;
-                        if (memory_1577066903) {
-                        if (((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067277, [100,111,95,111,110]), [])).length) || (0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067277, [100,111,95,111,102,102]), [])).length))) {
-                        HEX5BHEX5DHEX3D_u2__pureZjson(l_p0.bindings, m_1577067278, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,110,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(127)}, NTI1577076728), nimCopy(null, {Field0: [111,102,102,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(0)}, NTI1577076728), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(m_1577067278)}, NTI1577076728)]));
+                        l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577067437)}, NTI1577077056), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([98,111,111,108])}, NTI1577077056), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u6__pureZjson(getBool_u0__pureZjson(start_1577067443, false))}, NTI1577077056)]));;
+                        if (memory_1577067062) {
+                        if (((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067436, [100,111,95,111,110]), [])).length) || (0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067436, [100,111,95,111,102,102]), [])).length))) {
+                        HEX5BHEX5DHEX3D_u2__pureZjson(l_p0.bindings, m_1577067437, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,110,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(127)}, NTI1577077113), nimCopy(null, {Field0: [111,102,102,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(0)}, NTI1577077113), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(m_1577067437)}, NTI1577077113)]));
                         }
                         
                         break Label26;
                         }
                         
-                        var b_1577067347 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,110,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067277, [111,110]), 127))}, NTI1577076770), nimCopy(null, {Field0: [111,102,102,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067277, [111,102,102]), 0))}, NTI1577076770), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(m_1577067278)}, NTI1577076770)]);
-                        if (has_cc_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577067277)) {
-                        HEX5BHEX5DHEX3D_u2__pureZjson(b_1577067347, [98,121,112,97,115,115], routed_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577067185, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577076819), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577067185, [99,104,97,110,110,101,108]), 0))}, NTI1577076819), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(t_1577067277, [99,99]), 0))}, NTI1577076819)])));
+                        var b_1577067506 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,110,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067436, [111,110]), 127))}, NTI1577077155), nimCopy(null, {Field0: [111,102,102,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577067436, [111,102,102]), 0))}, NTI1577077155), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(m_1577067437)}, NTI1577077155)]);
+                        if (has_cc_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577067436)) {
+                        HEX5BHEX5DHEX3D_u2__pureZjson(b_1577067506, [98,121,112,97,115,115], routed_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577067344, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577077204), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577067344, [99,104,97,110,110,101,108]), 0))}, NTI1577077204), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(t_1577067436, [99,99]), 0))}, NTI1577077204)])));
                         }
                         
-                        HEX5BHEX5DHEX3D_u2__pureZjson(l_p0.bindings, m_1577067278, b_1577067347);
+                        HEX5BHEX5DHEX3D_u2__pureZjson(l_p0.bindings, m_1577067437, b_1577067506);
                       };
                       i_587206812 += 1;
                       if (!(((colontmp__587206811).length == L_587206813))) {
@@ -22977,35 +22989,35 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                     }
                 };
               };
-              var pcs_1577067364 = 0;
+              var pcs_1577067523 = 0;
               Label32: {
-                var li_1577067368 = null;
+                var li_1577067527 = null;
                 var colontmp__587206830 = [];
-                colontmp__587206830 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [108,105,115,116,115]);
+                colontmp__587206830 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [108,105,115,116,115]);
                 var i_587206831 = 0;
                 var L_587206832 = (colontmp__587206830).length;
                 Label33: {
                     Label34: while (true) {
                     if (!(i_587206831 < L_587206832)) break Label34;
-                      li_1577067368 = colontmp__587206830[chckIndx(i_587206831, 0, (colontmp__587206830).length - 1)];
-                      var lid_1577067369 = part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577067368);
-                      var ids_1577067370 = option_ids_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577067368);
-                      if (((ids_1577067370).length == 0)) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,108,105,115,116,32,39],lid_1577067369,[39,32,104,97,115,32,110,111,32,111,112,116,105,111,110,115]));
+                      li_1577067527 = colontmp__587206830[chckIndx(i_587206831, 0, (colontmp__587206830).length - 1)];
+                      var lid_1577067528 = part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577067527);
+                      var ids_1577067529 = option_ids_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577067527);
+                      if (((ids_1577067529).length == 0)) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,108,105,115,116,32,39],lid_1577067528,[39,32,104,97,115,32,110,111,32,111,112,116,105,111,110,115]));
                       }
                       
                       Label35: {
-                        var o_1577067377 = null;
+                        var o_1577067536 = null;
                         var colontmp__587206817 = [];
-                        colontmp__587206817 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577067368);
+                        colontmp__587206817 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577067527);
                         var i_587206818 = 0;
                         var L_587206819 = (colontmp__587206817).length;
                         Label36: {
                             Label37: while (true) {
                             if (!(i_587206818 < L_587206819)) break Label37;
-                              o_1577067377 = colontmp__587206817[chckIndx(i_587206818, 0, (colontmp__587206817).length - 1)];
-                              if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577067377, [116,117,114,110,115,95,111,110]), null))) {
-                              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,111,112,116,105,111,110,32,39],getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577067377, [105,100]), []),makeNimstrLit("\' has `turns_on`, which is gone: its When chosen steps (`do`) turn gear on and off")));
+                              o_1577067536 = colontmp__587206817[chckIndx(i_587206818, 0, (colontmp__587206817).length - 1)];
+                              if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577067536, [116,117,114,110,115,95,111,110]), null))) {
+                              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,111,112,116,105,111,110,32,39],getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577067536, [105,100]), []),makeNimstrLit("\' has `turns_on`, which is gone: its When chosen steps (`do`) turn gear on and off")));
                               }
                               
                               i_587206818 += 1;
@@ -23016,47 +23028,47 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                             }
                         };
                       };
-                      var opts_1577067379 = [({data: [], counter: 0})];
+                      var opts_1577067538 = [({data: [], counter: 0})];
                       Label38: {
-                        var id_1577067383 = [];
+                        var id_1577067542 = [];
                         var i_587206822 = 0;
-                        var L_587206823 = (ids_1577067370).length;
+                        var L_587206823 = (ids_1577067529).length;
                         Label39: {
                             Label40: while (true) {
                             if (!(i_587206822 < L_587206823)) break Label40;
-                              id_1577067383 = ids_1577067370[chckIndx(i_587206822, 0, (ids_1577067370).length - 1)];
-                              if (contains_u2__OOZOOZsrcZicaptainZrulesZloops(opts_1577067379[0], id_1577067383)) {
-                              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,111,112,116,105,111,110,32,39],id_1577067383,[39,32,116,119,105,99,101,32,105,110,32,39],lid_1577067369,[39]));
+                              id_1577067542 = ids_1577067529[chckIndx(i_587206822, 0, (ids_1577067529).length - 1)];
+                              if (contains_u2__OOZOOZsrcZicaptainZrulesZloops(opts_1577067538[0], id_1577067542)) {
+                              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,111,112,116,105,111,110,32,39],id_1577067542,[39,32,116,119,105,99,101,32,105,110,32,39],lid_1577067528,[39]));
                               }
                               
-                              incl_u0__OOZOOZsrcZicaptainZrulesZloops(opts_1577067379[0], id_1577067383);
+                              incl_u0__OOZOOZsrcZicaptainZrulesZloops(opts_1577067538[0], id_1577067542);
                               i_587206822 += 1;
-                              if (!(((ids_1577067370).length == L_587206823))) {
+                              if (!(((ids_1577067529).length == L_587206823))) {
                               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                               }
                               
                             }
                         };
                       };
-                      var def_1577067460 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(li_1577067368, [115,116,97,114,116]), ids_1577067370[chckIndx(0, 0, (ids_1577067370).length - 1)]);
-                      if (!(contains_u1__stdZenumutils(ids_1577067370, def_1577067460))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,39],lid_1577067369,[39,32,115,116,97,114,116,115,32,111,110,32,39],def_1577067460,[39,44,32,119,104,105,99,104,32,105,115,110,39,116,32,111,110,101,32,111,102,32,105,116,115,32,111,112,116,105,111,110,115]));
+                      var def_1577067619 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(li_1577067527, [115,116,97,114,116]), ids_1577067529[chckIndx(0, 0, (ids_1577067529).length - 1)]);
+                      if (!(contains_u1__stdZenumutils(ids_1577067529, def_1577067619))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,39],lid_1577067528,[39,32,115,116,97,114,116,115,32,111,110,32,39],def_1577067619,[39,44,32,119,104,105,99,104,32,105,115,110,39,116,32,111,110,101,32,111,102,32,105,116,115,32,111,112,116,105,111,110,115]));
                       }
                       
-                      var how_1577067465 = HEX7BHEX7D_u2__pureZjson(li_1577067368, [115,101,110,100]);
-                        if (!(!(memory_1577066903) && HEX3DHEX3D_u1__pureZjson(how_1577067465, null))) Temporary41 = false; else {                          var resultHEX60gensym253_1577067467 = true;
+                      var how_1577067624 = HEX7BHEX7D_u2__pureZjson(li_1577067527, [115,101,110,100]);
+                        if (!(!(memory_1577067062) && HEX3DHEX3D_u1__pureZjson(how_1577067624, null))) Temporary41 = false; else {                          var resultHEX60gensym256_1577067626 = true;
                           Label42: {
-                            var it_1577067471 = null;
+                            var it_1577067630 = null;
                             var colontmp__587206826 = [];
-                            colontmp__587206826 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577067368);
+                            colontmp__587206826 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577067527);
                             var i_587206827 = 0;
                             var L_587206828 = (colontmp__587206826).length;
                             Label43: {
                                 Label44: while (true) {
                                 if (!(i_587206827 < L_587206828)) break Label44;
-                                  it_1577067471 = colontmp__587206826[chckIndx(i_587206827, 0, (colontmp__587206826).length - 1)];
-                                  if (!(((getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(it_1577067471, [115,101,110,100]), [])).length == 0))) {
-                                  resultHEX60gensym253_1577067467 = false;
+                                  it_1577067630 = colontmp__587206826[chckIndx(i_587206827, 0, (colontmp__587206826).length - 1)];
+                                  if (!(((getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(it_1577067630, [115,101,110,100]), [])).length == 0))) {
+                                  resultHEX60gensym256_1577067626 = false;
                                   break Label42;
                                   }
                                   
@@ -23068,19 +23080,19 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                                 }
                             };
                           };
-                          Temporary41 = resultHEX60gensym253_1577067467;                        }                      if (Temporary41) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,108,105,115,116,32,39],lid_1577067369,[39,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,97,32,108,105,115,116,32,116,104,101,32,114,105,103,32,111,110,108,121,32,114,101,109,101,109,98,101,114,115,32,103,111,101,115,32,111,110,32,116,104,101,32,80,101,100,97,108]));
+                          Temporary41 = resultHEX60gensym256_1577067626;                        }                      if (Temporary41) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,108,105,115,116,32,39],lid_1577067528,[39,32,115,101,110,100,115,32,110,111,116,104,105,110,103,58,32,97,32,108,105,115,116,32,116,104,101,32,114,105,103,32,111,110,108,121,32,114,101,109,101,109,98,101,114,115,32,103,111,101,115,32,111,110,32,116,104,101,32,80,101,100,97,108]));
                       }
                       
-                      if (((!(HEX3DHEX3D_u1__pureZjson(how_1577067465, null)) && (how_1577067465.kind == 4)) && eqStrings(getStr_u0__pureZjson(how_1577067465, []), [112,99]))) {
-                      pcs_1577067364 = addInt(pcs_1577067364, 1);
+                      if (((!(HEX3DHEX3D_u1__pureZjson(how_1577067624, null)) && (how_1577067624.kind == 4)) && eqStrings(getStr_u0__pureZjson(how_1577067624, []), [112,99]))) {
+                      pcs_1577067523 = addInt(pcs_1577067523, 1);
                       }
                       
-                      if (((1 < pcs_1577067364) && getBool_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577067185, [102,111,108,108,111,119,115]), false))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,makeNimstrLit("\' follows, and two of its lists are program changes: it can\'t tell them apart")));
+                      if (((1 < pcs_1577067523) && getBool_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577067344, [102,111,108,108,111,119,115]), false))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,makeNimstrLit("\' follows, and two of its lists are program changes: it can\'t tell them apart")));
                       }
                       
-                      l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066828, lid_1577067369))}, NTI1577077085), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577077085), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u41__OOZOOZsrcZicaptainZrulesZv1(ids_1577067370)}, NTI1577077085), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(def_1577067460)}, NTI1577077085)]));;
+                      l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066987, lid_1577067528))}, NTI1577077470), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577077470), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u42__OOZOOZsrcZicaptainZrulesZv1(ids_1577067529)}, NTI1577077470), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(def_1577067619)}, NTI1577077470)]));;
                       i_587206831 += 1;
                       if (!(((colontmp__587206830).length == L_587206832))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -23089,39 +23101,39 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                     }
                 };
               };
-              var read_1577067504 = [[]];
-              if ((0 < (parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [112,97,100,115])).length)) {
-              pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.doc, read_1577067504, 0);
+              var read_1577067663 = [[]];
+              if ((0 < (parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [112,97,100,115])).length)) {
+              pad_refs_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.doc, read_1577067663, 0);
               }
               
               Label45: {
-                var p_1577067511 = null;
+                var p_1577067670 = null;
                 var colontmp__587206845 = [];
-                colontmp__587206845 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [112,97,100,115]);
+                colontmp__587206845 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [112,97,100,115]);
                 var i_587206846 = 0;
                 var L_587206847 = (colontmp__587206845).length;
                 Label46: {
                     Label47: while (true) {
                     if (!(i_587206846 < L_587206847)) break Label47;
-                      p_1577067511 = colontmp__587206845[chckIndx(i_587206846, 0, (colontmp__587206845).length - 1)];
+                      p_1577067670 = colontmp__587206845[chckIndx(i_587206846, 0, (colontmp__587206845).length - 1)];
                       Label48: {
-                        var n_1577067512 = HEX7BHEX7D_u2__pureZjson(p_1577067511, [110,111,116,101]);
-                        if (((HEX3DHEX3D_u1__pureZjson(n_1577067512, null) || !((n_1577067512.kind == 2))) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 127), getInt_u0__pureZjson(n_1577067512, 0))))) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,112,97,100,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067511),[39,32,110,101,101,100,115,32,97,32,110,111,116,101,44,32,48,46,46,49,50,55]));
+                        var n_1577067671 = HEX7BHEX7D_u2__pureZjson(p_1577067670, [110,111,116,101]);
+                        if (((HEX3DHEX3D_u1__pureZjson(n_1577067671, null) || !((n_1577067671.kind == 2))) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 127), getInt_u0__pureZjson(n_1577067671, 0))))) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,112,97,100,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067670),[39,32,110,101,101,100,115,32,97,32,110,111,116,101,44,32,48,46,46,49,50,55]));
                         }
                         
                         Label49: {
-                          var k_1577067577 = [];
-                          var __1577067578 = null;
-                          if (!((p_1577067511.kind == 5))) {
-                          failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(p_1577067511.kind, NTI721420291)));
+                          var k_1577067736 = [];
+                          var __1577067737 = null;
+                          if (!((p_1577067670.kind == 5))) {
+                          failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(p_1577067670.kind, NTI721420291)));
                           }
                           
                           Label50: {
                             var key_587206838 = [];
                             var val_587206839 = null;
                             var colontmp__587206840 = ({data: [], counter: 0, first: 0, last: 0});
-                            var Temporary51 = p_1577067511;
+                            var Temporary51 = p_1577067670;
                             if (ConstSet187[Temporary51.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary51.kind, NTI721420291)); }
                             colontmp__587206840 = nimCopy(colontmp__587206840, Temporary51.fields, NTI721420302);
                             var L_587206841 = len_u4__pureZjson(colontmp__587206840);
@@ -23134,10 +23146,10 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                                   if (isFilled_u0__pureZcollectionsZtables(colontmp__587206840.data[chckIndx(h_587206842, 0, (colontmp__587206840.data).length - 1)].Field0)) {
                                   key_587206838 = colontmp__587206840.data[chckIndx(h_587206842, 0, (colontmp__587206840.data).length - 1)].Field2;
                                   val_587206839 = colontmp__587206840.data[chckIndx(h_587206842, 0, (colontmp__587206840.data).length - 1)].Field3;
-                                  k_1577067577 = key_587206838;
-                                  __1577067578 = val_587206839;
-                                  if (!(contains_u1__stdZenumutils([[105,100], [110,97,109,101], [110,111,116,101], [100,111]], k_1577067577))) {
-                                  fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,97,32,112,97,100,32,104,97,115,32,110,111,32],k_1577067577));
+                                  k_1577067736 = key_587206838;
+                                  __1577067737 = val_587206839;
+                                  if (!(contains_u1__stdZenumutils([[105,100], [110,97,109,101], [110,111,116,101], [100,111]], k_1577067736))) {
+                                  fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,97,32,112,97,100,32,104,97,115,32,110,111,32],k_1577067736));
                                   }
                                   
                                   if (!((len_u4__pureZjson(colontmp__587206840) == L_587206841))) {
@@ -23153,22 +23165,22 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                             
                           };
                         };
-                        if (contains_u2__OOZOOZsrcZicaptainZrulesZloops(l_p0.played, (gid_1577066828).concat([47],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067511)))) {
-                        if (contains_u28__OOZOOZsrcZicaptainZrulesZv1(read_1577067504[0], {Field0: nimCopy(null, gid_1577066828, NTI33554449), Field1: part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067511)})) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,112,97,100,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067511),makeNimstrLit("\' is one you play (a `pad` control): the pedal lights it, so it has no color the computer gives it to read")));
+                        if (contains_u2__OOZOOZsrcZicaptainZrulesZloops(l_p0.played, (gid_1577066987).concat([47],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067670)))) {
+                        if (contains_u28__OOZOOZsrcZicaptainZrulesZv1(read_1577067663[0], {Field0: nimCopy(null, gid_1577066987, NTI33554449), Field1: part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067670)})) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,112,97,100,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067670),makeNimstrLit("\' is one you play (a `pad` control): the pedal lights it, so it has no color the computer gives it to read")));
                         }
                         
-                        if ((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(p_1577067511, [100,111]), [])).length)) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,112,97,100,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067511),makeNimstrLit("\' is one you play (a `pad` control): the pedal lights it, so it has no color the computer gives it (no When its color changes)")));
+                        if ((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(p_1577067670, [100,111]), [])).length)) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,112,97,100,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067670),makeNimstrLit("\' is one you play (a `pad` control): the pedal lights it, so it has no color the computer gives it (no When its color changes)")));
                         }
                         
                         break Label48;
                         }
                         
-                        if ((contains_u28__OOZOOZsrcZicaptainZrulesZv1(read_1577067504[0], {Field0: nimCopy(null, gid_1577066828, NTI33554449), Field1: part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067511)}) || (0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(p_1577067511, [100,111]), [])).length))) {
-                        var m_1577067692 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066828, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067511));
-                        l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577067692)}, NTI1577077536), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([105,110,116])}, NTI1577077536), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(0)}, NTI1577077536), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(2047)}, NTI1577077536), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(0)}, NTI1577077536)]));;
-                        HEX5BHEX5DHEX3D_u1__OOZOOZsrcZicaptainZrulesZv1(l_p0.pads, m_1577067692, {Field0: nimCopy(null, gid_1577066828, NTI33554449), Field1: p_1577067511});
+                        if ((contains_u28__OOZOOZsrcZicaptainZrulesZv1(read_1577067663[0], {Field0: nimCopy(null, gid_1577066987, NTI33554449), Field1: part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067670)}) || (0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(p_1577067670, [100,111]), [])).length))) {
+                        var m_1577067851 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066987, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577067670));
+                        l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577067851)}, NTI1577077921), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([105,110,116])}, NTI1577077921), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(0)}, NTI1577077921), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(2047)}, NTI1577077921), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(0)}, NTI1577077921)]));;
+                        HEX5BHEX5DHEX3D_u1__OOZOOZsrcZicaptainZrulesZv1(l_p0.pads, m_1577067851, {Field0: nimCopy(null, gid_1577066987, NTI33554449), Field1: p_1577067670});
                         }
                         
                       };
@@ -23181,26 +23193,26 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                 };
               };
               Label54: {
-                var kind_1577069302 = [];
+                var kind_1577069461 = [];
                 var i_587206860 = 0;
                 Label55: {
                     Label56: while (true) {
                     if (!true) break Label56;
-                      kind_1577069302 = (Temporary57 = [[100,105,97,108,115], [102,97,100,101,114,115], [101,110,99,111,100,101,114,115]], Temporary57)[chckIndx(i_587206860, 0, (Temporary57).length - 1)];
+                      kind_1577069461 = (Temporary57 = [[100,105,97,108,115], [102,97,100,101,114,115], [101,110,99,111,100,101,114,115]], Temporary57)[chckIndx(i_587206860, 0, (Temporary57).length - 1)];
                       Label58: {
-                        var d_1577069306 = null;
+                        var d_1577069465 = null;
                         var colontmp__587206856 = [];
-                        colontmp__587206856 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, kind_1577069302);
+                        colontmp__587206856 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, kind_1577069461);
                         var i_587206857 = 0;
                         var L_587206858 = (colontmp__587206856).length;
                         Label59: {
                             Label60: while (true) {
                             if (!(i_587206857 < L_587206858)) break Label60;
-                              d_1577069306 = colontmp__587206856[chckIndx(i_587206857, 0, (colontmp__587206856).length - 1)];
+                              d_1577069465 = colontmp__587206856[chckIndx(i_587206857, 0, (colontmp__587206856).length - 1)];
                               Label61: {
-                                var key_1577069318 = [];
+                                var key_1577069477 = [];
                                 var colontmp__587206852 = [];
-                                if (eqStrings(kind_1577069302, [101,110,99,111,100,101,114,115])) {
+                                if (eqStrings(kind_1577069461, [101,110,99,111,100,101,114,115])) {
                                 Temporary62 = [[99,99], [112,117,115,104,95,99,99]];
                                 }
                                 else {
@@ -23213,17 +23225,17 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                                 Label63: {
                                     Label64: while (true) {
                                     if (!(i_587206853 < L_587206854)) break Label64;
-                                      key_1577069318 = colontmp__587206852[chckIndx(i_587206853, 0, (colontmp__587206852).length - 1)];
-                                      var n_1577069319 = HEX7BHEX7D_u2__pureZjson(d_1577069306, key_1577069318);
-                                      if (((HEX3DHEX3D_u1__pureZjson(n_1577069319, null) && eqStrings(key_1577069318, [99,99])) || (!(HEX3DHEX3D_u1__pureZjson(n_1577069319, null)) && (!((n_1577069319.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 127), getInt_u0__pureZjson(n_1577069319, 0))))))) {
-                                      if (eqStrings(key_1577069318, [99,99])) {
+                                      key_1577069477 = colontmp__587206852[chckIndx(i_587206853, 0, (colontmp__587206852).length - 1)];
+                                      var n_1577069478 = HEX7BHEX7D_u2__pureZjson(d_1577069465, key_1577069477);
+                                      if (((HEX3DHEX3D_u1__pureZjson(n_1577069478, null) && eqStrings(key_1577069477, [99,99])) || (!(HEX3DHEX3D_u1__pureZjson(n_1577069478, null)) && (!((n_1577069478.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 127), getInt_u0__pureZjson(n_1577069478, 0))))))) {
+                                      if (eqStrings(key_1577069477, [99,99])) {
                                       Temporary65 = [97,32,67,67];
                                       }
                                       else {
                                       Temporary65 = [105,116,115,32,112,117,115,104,39,115,32,67,67];
                                       }
                                       
-                                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32],HEX5BHEX5D_u1__OOZOOZsrcZicaptainZrulesZv1(KIND_WORD_1577058564, kind_1577069302),[32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(d_1577069306),[39,32,110,101,101,100,115,32],Temporary65,[44,32,48,46,46,49,50,55]));
+                                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32],HEX5BHEX5D_u1__OOZOOZsrcZicaptainZrulesZv1(KIND_WORD_1577058564, kind_1577069461),[32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(d_1577069465),[39,32,110,101,101,100,115,32],Temporary65,[44,32,48,46,46,49,50,55]));
                                       }
                                       
                                       i_587206853 += 1;
@@ -23251,23 +23263,23 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                 };
               };
               Label66: {
-                var key_1577069536 = [];
-                var allowed_1577069537 = [];
+                var key_1577069695 = [];
+                var allowed_1577069696 = [];
                 var i_587206865 = 0;
                 Label67: {
                     Label68: while (true) {
                     if (!true) break Label68;
-                      var colontmp__587206868 = nimCopy(null, (Temporary69 = [nimCopy(null, {Field0: [99,111,110,116,114,111,108,108,101,114], Field1: nimCopy(null, DIALECTS_1593835533, NTI1577081240)}, NTI1577081523), nimCopy(null, {Field0: [101,110,99,111,100,105,110,103], Field1: nimCopy(null, ENCODINGS_1593835534, NTI1577081240)}, NTI1577081523)], Temporary69)[chckIndx(i_587206865, 0, (Temporary69).length - 1)], NTI1577081523);
-                      key_1577069536 = colontmp__587206868["Field0"];
-                      allowed_1577069537 = colontmp__587206868["Field1"];
+                      var colontmp__587206868 = nimCopy(null, (Temporary69 = [nimCopy(null, {Field0: [99,111,110,116,114,111,108,108,101,114], Field1: nimCopy(null, DIALECTS_1593835533, NTI1577081625)}, NTI1577081908), nimCopy(null, {Field0: [101,110,99,111,100,105,110,103], Field1: nimCopy(null, ENCODINGS_1593835534, NTI1577081625)}, NTI1577081908)], Temporary69)[chckIndx(i_587206865, 0, (Temporary69).length - 1)], NTI1577081908);
+                      key_1577069695 = colontmp__587206868["Field0"];
+                      allowed_1577069696 = colontmp__587206868["Field1"];
                       Label70: {
-                        var v_1577069538 = HEX7BHEX7D_u2__pureZjson(g_1577067185, key_1577069536);
-                        if (HEX3DHEX3D_u1__pureZjson(v_1577069538, null)) {
+                        var v_1577069697 = HEX7BHEX7D_u2__pureZjson(g_1577067344, key_1577069695);
+                        if (HEX3DHEX3D_u1__pureZjson(v_1577069697, null)) {
                         break Label70;
                         }
                         
-                        if ((!((v_1577069538.kind == 4)) || !(contains_u1__stdZenumutils(allowed_1577069537, getStr_u0__pureZjson(v_1577069538, []))))) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,105,116,115,32],key_1577069536,[32,105,115,32,111,110,101,32,111,102,32],nsuJoinSep(allowed_1577069537, [44,32]),[32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577069538),[41]));
+                        if ((!((v_1577069697.kind == 4)) || !(contains_u1__stdZenumutils(allowed_1577069696, getStr_u0__pureZjson(v_1577069697, []))))) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,105,116,115,32],key_1577069695,[32,105,115,32,111,110,101,32,111,102,32],nsuJoinSep(allowed_1577069696, [44,32]),[32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577069697),[41]));
                         }
                         
                       };
@@ -23279,56 +23291,56 @@ function lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                     }
                 };
               };
-              if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577067185, [101,110,99,111,100,105,110,103]), null)) && !(has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [100,105,97,108,115])))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,96,101,110,99,111,100,105,110,103,96,32,105,115,32,104,111,119,32,105,116,115,32,100,105,97,108,115,32,115,101,110,100,32,97,32,116,117,114,110,44,32,97,110,100,32,105,116,32,104,97,115,32,110,111,32,100,105,97,108,115]));
+              if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577067344, [101,110,99,111,100,105,110,103]), null)) && !(has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [100,105,97,108,115])))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,96,101,110,99,111,100,105,110,103,96,32,105,115,32,104,111,119,32,105,116,115,32,100,105,97,108,115,32,115,101,110,100,32,97,32,116,117,114,110,44,32,97,110,100,32,105,116,32,104,97,115,32,110,111,32,100,105,97,108,115]));
               }
               
-              if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577067185, [99,111,110,116,114,111,108,108,101,114]), null)) && !((((has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [100,105,97,108,115]) || has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [102,97,100,101,114,115])) || has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [112,97,100,115])) || has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [101,110,99,111,100,101,114,115]))))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,makeNimstrLit("\': `controller` is what its pads and dials speak, and it has none")));
+              if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577067344, [99,111,110,116,114,111,108,108,101,114]), null)) && !((((has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [100,105,97,108,115]) || has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [102,97,100,101,114,115])) || has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [112,97,100,115])) || has_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [101,110,99,111,100,101,114,115]))))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,makeNimstrLit("\': `controller` is what its pads and dials speak, and it has none")));
               }
               
               Label71: {
-                var k_1577069550 = null;
+                var k_1577069709 = null;
                 var colontmp__587206870 = [];
-                colontmp__587206870 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, [107,110,111,98,115]);
+                colontmp__587206870 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, [107,110,111,98,115]);
                 var i_587206871 = 0;
                 var L_587206872 = (colontmp__587206870).length;
                 Label72: {
                     Label73: while (true) {
                     if (!(i_587206871 < L_587206872)) break Label73;
-                      k_1577069550 = colontmp__587206870[chckIndx(i_587206871, 0, (colontmp__587206870).length - 1)];
-                      var kid_1577069551 = part_id_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577069550);
-                      if ((!(memory_1577066903) && HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577069550, [99,99]), null))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,107,110,111,98,32,39],kid_1577069551,[39,32,104,97,115,32,110,111,32,67,67,58,32,97,32,110,117,109,98,101,114,32,116,104,101,32,114,105,103,32,111,110,108,121,32,114,101,109,101,109,98,101,114,115,32,103,111,101,115,32,111,110,32,116,104,101,32,80,101,100,97,108]));
+                      k_1577069709 = colontmp__587206870[chckIndx(i_587206871, 0, (colontmp__587206870).length - 1)];
+                      var kid_1577069710 = part_id_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577069709);
+                      if ((!(memory_1577067062) && HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577069709, [99,99]), null))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,107,110,111,98,32,39],kid_1577069710,[39,32,104,97,115,32,110,111,32,67,67,58,32,97,32,110,117,109,98,101,114,32,116,104,101,32,114,105,103,32,111,110,108,121,32,114,101,109,101,109,98,101,114,115,32,103,111,101,115,32,111,110,32,116,104,101,32,80,101,100,97,108]));
                       }
                       
-                      var lo_1577069552 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577069550);
-                      var hi_1577069553 = knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577069550);
-                      var number_1577069554 = is_number_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067185, k_1577069550);
-                      if (number_1577069554) {
+                      var lo_1577069711 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577069709);
+                      var hi_1577069712 = knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577069709);
+                      var number_1577069713 = is_number_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577067344, k_1577069709);
+                      if (number_1577069713) {
                       Temporary74 = {Field0: (-32767), Field1: 32767};
                       }
                       else {
                       Temporary74 = {Field0: 0, Field1: 127};
                       }
                       
-                      var tmpTuple_1577069555 = nimCopy(null, Temporary74, NTI1577081708);
-                      var wlo_1577069556 = tmpTuple_1577069555["Field0"];
-                      var whi_1577069557 = tmpTuple_1577069555["Field1"];
-                      if ((((hi_1577069553 < lo_1577069552) || (lo_1577069552 < wlo_1577069556)) || (whi_1577069557 < hi_1577069553))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,107,110,111,98,32,39],kid_1577069551,[39,32,105,115,32,119,105,116,104,105,110,32],HEX24_u1__systemZdollars(wlo_1577069556),[46,46],HEX24_u1__systemZdollars(whi_1577069557)));
+                      var tmpTuple_1577069714 = nimCopy(null, Temporary74, NTI1577082093);
+                      var wlo_1577069715 = tmpTuple_1577069714["Field0"];
+                      var whi_1577069716 = tmpTuple_1577069714["Field1"];
+                      if ((((hi_1577069712 < lo_1577069711) || (lo_1577069711 < wlo_1577069715)) || (whi_1577069716 < hi_1577069712))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,107,110,111,98,32,39],kid_1577069710,[39,32,105,115,32,119,105,116,104,105,110,32],HEX24_u1__systemZdollars(wlo_1577069715),[46,46],HEX24_u1__systemZdollars(whi_1577069716)));
                       }
                       
-                      var start_1577069558 = HEX7BHEX7D_u2__pureZjson(k_1577069550, [115,116,97,114,116]);
-                      if ((!(HEX3DHEX3D_u1__pureZjson(start_1577069558, null)) && (!((start_1577069558.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(lo_1577069552, hi_1577069553), getInt_u0__pureZjson(start_1577069558, 0)))))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066828,[39,58,32,107,110,111,98,32,39],kid_1577069551,[39,32,115,116,97,114,116,115,32,119,105,116,104,105,110,32],HEX24_u1__systemZdollars(lo_1577069552),[46,46],HEX24_u1__systemZdollars(hi_1577069553)));
+                      var start_1577069717 = HEX7BHEX7D_u2__pureZjson(k_1577069709, [115,116,97,114,116]);
+                      if ((!(HEX3DHEX3D_u1__pureZjson(start_1577069717, null)) && (!((start_1577069717.kind == 2)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(lo_1577069711, hi_1577069712), getInt_u0__pureZjson(start_1577069717, 0)))))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,101,97,114,32,39]).concat(gid_1577066987,[39,58,32,107,110,111,98,32,39],kid_1577069710,[39,32,115,116,97,114,116,115,32,119,105,116,104,105,110,32],HEX24_u1__systemZdollars(lo_1577069711),[46,46],HEX24_u1__systemZdollars(hi_1577069712)));
                       }
                       
-                      if (number_1577069554) {
-                      l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066828, kid_1577069551))}, NTI1577081841), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([105,110,116])}, NTI1577081841), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(lo_1577069552)}, NTI1577081841), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(hi_1577069553)}, NTI1577081841), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(start_1577069558, lo_1577069552))}, NTI1577081841)]));;
+                      if (number_1577069713) {
+                      l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066987, kid_1577069710))}, NTI1577082226), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([105,110,116])}, NTI1577082226), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(lo_1577069711)}, NTI1577082226), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(hi_1577069712)}, NTI1577082226), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(start_1577069717, lo_1577069711))}, NTI1577082226)]));;
                       }
                       else {
-                      l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066828, kid_1577069551))}, NTI1577081890), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([105,110,116])}, NTI1577081890), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson((-1))}, NTI1577081890), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(hi_1577069553)}, NTI1577081890), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(start_1577069558, (-1)))}, NTI1577081890)]));;
+                      l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066987, kid_1577069710))}, NTI1577082275), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([105,110,116])}, NTI1577082275), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson((-1))}, NTI1577082275), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(hi_1577069712)}, NTI1577082275), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(start_1577069717, (-1)))}, NTI1577082275)]));;
                       }
                       
                       i_587206871 += 1;
@@ -23578,7 +23590,7 @@ function contains_u0__pureZjson(node_p0, key_p1) {
 }
 
 function rawGet_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) {
-  var result_1577071598 = 0;
+  var result_1577071757 = 0;
 
   BeforeRet: {
     hc_p2[hc_p2_Idx] = hash_u7__pureZhashes(key_p1);
@@ -23587,39 +23599,39 @@ function rawGet_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) 
     }
     
     if (((t_p0.data).length == 0)) {
-    result_1577071598 = (-1);
+    result_1577071757 = (-1);
     break BeforeRet;
     }
     
-    var h_1577071656 = (hc_p2[hc_p2_Idx] & (t_p0.data).length - 1);
+    var h_1577071815 = (hc_p2[hc_p2_Idx] & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577071656, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577071656, 0, (t_p0.data).length - 1)].Field0 == hc_p2[hc_p2_Idx]) && eqStrings(t_p0.data[chckIndx(h_1577071656, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
-          result_1577071598 = h_1577071656;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577071815, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577071815, 0, (t_p0.data).length - 1)].Field0 == hc_p2[hc_p2_Idx]) && eqStrings(t_p0.data[chckIndx(h_1577071815, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
+          result_1577071757 = h_1577071815;
           break BeforeRet;
           }
           
-          h_1577071656 = nextTry_u0__pureZcollectionsZtables(h_1577071656, (t_p0.data).length - 1);
+          h_1577071815 = nextTry_u0__pureZcollectionsZtables(h_1577071815, (t_p0.data).length - 1);
         }
     };
-    result_1577071598 = subInt((-1), h_1577071656);
+    result_1577071757 = subInt((-1), h_1577071815);
   };
 
-  return result_1577071598;
+  return result_1577071757;
 
 }
 
 function mustRehash_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577071904 = false;
+  var result_1577072063 = false;
 
     if (!((t_p0.counter < (t_p0.data).length))) {
     failedAssertImpl_u0__stdZassertions([104,97,115,104,99,111,109,109,111,110,46,110,105,109,40,51,52,44,32,57,41,32,96,10,116,46,99,111,117,110,116,101,114,32,60,32,116,46,100,97,116,97,76,101,110,96,32]);
     }
     
-    result_1577071904 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
+    result_1577072063 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
 
-  return result_1577071904;
+  return result_1577072063;
 
 }
 
@@ -23632,29 +23644,29 @@ function rawInsert_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, data_p1, data_p1_Idx, k
 }
 
 function enlarge_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-    var n_1577072076 = [];
-    n_1577072076 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577072076[i] = {Field0: 0, Field1: [], Field2: []}; }    var HEX3Atmp_587207000 = nimCopy(null, t_p0.data, NTI1577058342);
-    t_p0.data = n_1577072076;
-    n_1577072076 = HEX3Atmp_587207000;
+    var n_1577072235 = [];
+    n_1577072235 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577072235[i] = {Field0: 0, Field1: [], Field2: []}; }    var HEX3Atmp_587207000 = nimCopy(null, t_p0.data, NTI1577058342);
+    t_p0.data = n_1577072235;
+    n_1577072235 = HEX3Atmp_587207000;
     Label1: {
-      var i_1577072137 = 0;
+      var i_1577072296 = 0;
       var colontmp__587206997 = 0;
-      colontmp__587206997 = (n_1577072076).length - 1;
+      colontmp__587206997 = (n_1577072235).length - 1;
       var res_587206998 = 0;
       Label2: {
           Label3: while (true) {
           if (!(res_587206998 <= colontmp__587206997)) break Label3;
-            i_1577072137 = res_587206998;
-            var eh_1577072191 = n_1577072076[chckIndx(i_1577072137, 0, (n_1577072076).length - 1)].Field0;
-            if (isFilled_u0__pureZcollectionsZtables(eh_1577072191)) {
-            var j_1577072192 = (eh_1577072191 & (t_p0.data).length - 1);
+            i_1577072296 = res_587206998;
+            var eh_1577072350 = n_1577072235[chckIndx(i_1577072296, 0, (n_1577072235).length - 1)].Field0;
+            if (isFilled_u0__pureZcollectionsZtables(eh_1577072350)) {
+            var j_1577072351 = (eh_1577072350 & (t_p0.data).length - 1);
             Label4: {
                 Label5: while (true) {
-                if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577072192, 0, (t_p0.data).length - 1)].Field0)) break Label5;
-                  j_1577072192 = nextTry_u0__pureZcollectionsZtables(j_1577072192, (t_p0.data).length - 1);
+                if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577072351, 0, (t_p0.data).length - 1)].Field0)) break Label5;
+                  j_1577072351 = nextTry_u0__pureZcollectionsZtables(j_1577072351, (t_p0.data).length - 1);
                 }
             };
-            rawInsert_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", n_1577072076[chckIndx(i_1577072137, 0, (n_1577072076).length - 1)].Field1, n_1577072076[chckIndx(i_1577072137, 0, (n_1577072076).length - 1)].Field2, eh_1577072191, j_1577072192);
+            rawInsert_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", n_1577072235[chckIndx(i_1577072296, 0, (n_1577072235).length - 1)].Field1, n_1577072235[chckIndx(i_1577072296, 0, (n_1577072235).length - 1)].Field2, eh_1577072350, j_1577072351);
             }
             
             res_587206998 = addInt(res_587206998, 1);
@@ -23666,63 +23678,63 @@ function enlarge_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
 }
 
 function rawGetKnownHC_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2) {
-  var result_1577072530 = 0;
+  var result_1577072689 = 0;
 
   BeforeRet: {
     if (((t_p0.data).length == 0)) {
-    result_1577072530 = (-1);
+    result_1577072689 = (-1);
     break BeforeRet;
     }
     
-    var h_1577072582 = (hc_p2 & (t_p0.data).length - 1);
+    var h_1577072741 = (hc_p2 & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577072582, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577072582, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577072582, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
-          result_1577072530 = h_1577072582;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577072741, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577072741, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577072741, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
+          result_1577072689 = h_1577072741;
           break BeforeRet;
           }
           
-          h_1577072582 = nextTry_u0__pureZcollectionsZtables(h_1577072582, (t_p0.data).length - 1);
+          h_1577072741 = nextTry_u0__pureZcollectionsZtables(h_1577072741, (t_p0.data).length - 1);
         }
     };
-    result_1577072530 = subInt((-1), h_1577072582);
+    result_1577072689 = subInt((-1), h_1577072741);
   };
 
-  return result_1577072530;
+  return result_1577072689;
 
 }
 
 function mgetOrPut_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
-  var result_1577071525 = null;
-  var result_1577071525_Idx = 0;
+  var result_1577071684 = null;
+  var result_1577071684_Idx = 0;
 
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym325_1577071582 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym328_1577071741 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym325_1577071582, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym325_1577071582, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: []}; }    }
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym328_1577071741, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym328_1577071741, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: []}; }    }
     
-    var hc_1577071591 = [0];
-    var index_1577071847 = rawGet_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577071591, 0);
-    if ((index_1577071847 < 0)) {
+    var hc_1577071750 = [0];
+    var index_1577072006 = rawGet_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577071750, 0);
+    if ((index_1577072006 < 0)) {
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym330_1577071900 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym333_1577072059 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym330_1577071900, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym330_1577071900, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: []}; }    }
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym333_1577072059, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym333_1577072059, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: []}; }    }
     
     if (mustRehash_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0)) {
     enlarge_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0);
-    index_1577071847 = rawGetKnownHC_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577071591[0]);
+    index_1577072006 = rawGetKnownHC_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577071750[0]);
     }
     
-    index_1577071847 = subInt((-1), index_1577071847);
-    rawInsert_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577071591[0], index_1577071847);
+    index_1577072006 = subInt((-1), index_1577072006);
+    rawInsert_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577071750[0], index_1577072006);
     t_p0.counter = addInt(t_p0.counter, 1);
     }
     
-    result_1577071525 = t_p0.data[chckIndx(index_1577071847, 0, (t_p0.data).length - 1)]; result_1577071525_Idx = "Field2";
+    result_1577071684 = t_p0.data[chckIndx(index_1577072006, 0, (t_p0.data).length - 1)]; result_1577071684_Idx = "Field2";
 
-  return [result_1577071525, result_1577071525_Idx];
+  return [result_1577071684, result_1577071684_Idx];
 
 }
 
@@ -23734,7 +23746,7 @@ function lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
               var Temporary21;
 
     Label1: {
-      var c_1577071227 = null;
+      var c_1577071386 = null;
       var colontmp__587206982 = [];
       colontmp__587206982 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(l_p0.doc, [99,111,110,116,114,111,108,115]), []);
       var i_587206983 = 0;
@@ -23742,23 +23754,23 @@ function lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
       Label2: {
           Label3: while (true) {
           if (!(i_587206983 < L_587206984)) break Label3;
-            c_1577071227 = colontmp__587206982[chckIndx(i_587206983, 0, (colontmp__587206982).length - 1)];
+            c_1577071386 = colontmp__587206982[chckIndx(i_587206983, 0, (colontmp__587206982).length - 1)];
             Label4: {
-              if (!(has_states_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577071227))) {
+              if (!(has_states_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577071386))) {
               break Label4;
               }
               
-              var id_1577071228 = control_id_u0__OOZOOZsrcZicaptainZrulesZv1(c_1577071227);
-              if (!(contains_u1__stdZenumutils([[115,119,105,116,99,104], [101,120,112,114,101,115,115,105,111,110], [101,110,99,111,100,101,114], [112,97,100]], getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577071227, [107,105,110,100]), [])))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071228).concat([58,32,111,110,108,121,32,97,32,99,111,110,116,114,111,108,32,104,97,115,32,115,116,97,116,101,115]));
+              var id_1577071387 = control_id_u0__OOZOOZsrcZicaptainZrulesZv1(c_1577071386);
+              if (!(contains_u1__stdZenumutils([[115,119,105,116,99,104], [101,120,112,114,101,115,115,105,111,110], [101,110,99,111,100,101,114], [112,97,100]], getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577071386, [107,105,110,100]), [])))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071387).concat([58,32,111,110,108,121,32,97,32,99,111,110,116,114,111,108,32,104,97,115,32,115,116,97,116,101,115]));
               }
               
-              var sid_1577071282 = states_list_id_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577071227);
-              var ids_1577071283 = [];
+              var sid_1577071441 = states_list_id_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577071386);
+              var ids_1577071442 = [];
               Label5: {
-                var x_1577071284 = null;
+                var x_1577071443 = null;
                 var colontmp__587206970 = null;
-                colontmp__587206970 = HEX5BHEX5D_u1__pureZjson(c_1577071227, [115,116,97,116,101,115]);
+                colontmp__587206970 = HEX5BHEX5D_u1__pureZjson(c_1577071386, [115,116,97,116,101,115]);
                 if (!((colontmp__587206970.kind == 6))) {
                 failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587206970.kind, NTI721420291)));
                 }
@@ -23775,28 +23787,28 @@ function lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                       Label9: while (true) {
                       if (!(i_587206974 < L_587206975)) break Label9;
                         i_587206972 = colontmp__587206973[chckIndx(i_587206974, 0, (colontmp__587206973).length - 1)];
-                        x_1577071284 = i_587206972;
-                        var o_1577071285 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577071284, [105,100]), []);
-                        if ((eqStrings(o_1577071285, []) || contains_u30__OOZOOZsrcZicaptainZrulesZv1(o_1577071285, 46))) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071228).concat([58,32,97,32,115,116,97,116,101,39,115,32,105,100,32,105,115,32,97,32,119,111,114,100,32,119,105,116,104,111,117,116,32,39,46,39]));
+                        x_1577071443 = i_587206972;
+                        var o_1577071444 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577071443, [105,100]), []);
+                        if ((eqStrings(o_1577071444, []) || contains_u30__OOZOOZsrcZicaptainZrulesZv1(o_1577071444, 46))) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071387).concat([58,32,97,32,115,116,97,116,101,39,115,32,105,100,32,105,115,32,97,32,119,111,114,100,32,119,105,116,104,111,117,116,32,39,46,39]));
                         }
                         
-                        if (contains_u1__stdZenumutils(ids_1577071283, o_1577071285)) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071228).concat([58,32,115,116,97,116,101,32,39],o_1577071285,[39,32,116,119,105,99,101]));
+                        if (contains_u1__stdZenumutils(ids_1577071442, o_1577071444)) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071387).concat([58,32,115,116,97,116,101,32,39],o_1577071444,[39,32,116,119,105,99,101]));
                         }
                         
                         Label10: {
-                          var k_1577071290 = [];
-                          var __1577071291 = null;
-                          if (!((x_1577071284.kind == 5))) {
-                          failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(x_1577071284.kind, NTI721420291)));
+                          var k_1577071449 = [];
+                          var __1577071450 = null;
+                          if (!((x_1577071443.kind == 5))) {
+                          failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(x_1577071443.kind, NTI721420291)));
                           }
                           
                           Label11: {
                             var key_587206963 = [];
                             var val_587206964 = null;
                             var colontmp__587206965 = ({data: [], counter: 0, first: 0, last: 0});
-                            var Temporary12 = x_1577071284;
+                            var Temporary12 = x_1577071443;
                             if (ConstSet189[Temporary12.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary12.kind, NTI721420291)); }
                             colontmp__587206965 = nimCopy(colontmp__587206965, Temporary12.fields, NTI721420302);
                             var L_587206966 = len_u4__pureZjson(colontmp__587206965);
@@ -23809,10 +23821,10 @@ function lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                                   if (isFilled_u0__pureZcollectionsZtables(colontmp__587206965.data[chckIndx(h_587206967, 0, (colontmp__587206965.data).length - 1)].Field0)) {
                                   key_587206963 = colontmp__587206965.data[chckIndx(h_587206967, 0, (colontmp__587206965.data).length - 1)].Field2;
                                   val_587206964 = colontmp__587206965.data[chckIndx(h_587206967, 0, (colontmp__587206965.data).length - 1)].Field3;
-                                  k_1577071290 = key_587206963;
-                                  __1577071291 = val_587206964;
-                                  if (!(contains_u1__stdZenumutils([[105,100], [110,97,109,101], [99,111,108,111,114], [108,101,118,101,108], [100,105,109], [100,111], [103,114,111,117,112]], k_1577071290))) {
-                                  fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071228).concat([58,32,97,32,115,116,97,116,101,32,104,97,115,32,110,111,32],k_1577071290));
+                                  k_1577071449 = key_587206963;
+                                  __1577071450 = val_587206964;
+                                  if (!(contains_u1__stdZenumutils([[105,100], [110,97,109,101], [99,111,108,111,114], [108,101,118,101,108], [100,105,109], [100,111], [103,114,111,117,112]], k_1577071449))) {
+                                  fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071387).concat([58,32,97,32,115,116,97,116,101,32,104,97,115,32,110,111,32],k_1577071449));
                                   }
                                   
                                   if (!((len_u4__pureZjson(colontmp__587206965) == L_587206966))) {
@@ -23828,13 +23840,13 @@ function lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                             
                           };
                         };
-                        var g_1577071345 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577071284, [103,114,111,117,112]), []);
-                        if ((!(eqStrings(g_1577071345, [])) && !(contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.groups, g_1577071345)))) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071228).concat([58,32,115,116,97,116,101,32,39],o_1577071285,[39,32,110,97,109,101,115,32,110,111,32,103,114,111,117,112,32,39],g_1577071345,[39]));
+                        var g_1577071504 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577071443, [103,114,111,117,112]), []);
+                        if ((!(eqStrings(g_1577071504, [])) && !(contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.groups, g_1577071504)))) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071387).concat([58,32,115,116,97,116,101,32,39],o_1577071444,[39,32,110,97,109,101,115,32,110,111,32,103,114,111,117,112,32,39],g_1577071504,[39]));
                         }
                         
-                        var Temporary15 = nimCopy(null, o_1577071285, NTI33554449);
-                        ids_1577071283.push(Temporary15);;
+                        var Temporary15 = nimCopy(null, o_1577071444, NTI33554449);
+                        ids_1577071442.push(Temporary15);;
                         i_587206974 += 1;
                         if (!(((colontmp__587206973).length == L_587206975))) {
                         failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -23844,59 +23856,59 @@ function lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                   };
                 };
               };
-              var m_1577071404 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts([112,101,100,97,108], sid_1577071282);
-              var st_1577071405 = HEX7BHEX7D_u2__pureZjson(c_1577071227, [115,116,97,114,116]);
-              if ((!(HEX3DHEX3D_u1__pureZjson(st_1577071405, null)) && (!((st_1577071405.kind == 4)) || !(contains_u1__stdZenumutils(ids_1577071283, getStr_u0__pureZjson(st_1577071405, [])))))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071228).concat(makeNimstrLit(": it starts at a state it hasn\'t (`start`: one of its states\' ids)")));
+              var m_1577071563 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts([112,101,100,97,108], sid_1577071441);
+              var st_1577071564 = HEX7BHEX7D_u2__pureZjson(c_1577071386, [115,116,97,114,116]);
+              if ((!(HEX3DHEX3D_u1__pureZjson(st_1577071564, null)) && (!((st_1577071564.kind == 4)) || !(contains_u1__stdZenumutils(ids_1577071442, getStr_u0__pureZjson(st_1577071564, [])))))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071387).concat(makeNimstrLit(": it starts at a state it hasn\'t (`start`: one of its states\' ids)")));
               }
               
-              var def_1577071414 = start_state_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577071227);
-              var tmpTuple_1577071415 = toggle_states_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577071227);
-              var tg_1577071416 = nimCopy(null, tmpTuple_1577071415["Field0"], NTI33554449);
-              var tp_1577071417 = nimCopy(null, tmpTuple_1577071415["Field1"], NTI33554449);
-              var on_1577071418 = tmpTuple_1577071415["Field2"];
-              if (!(eqStrings(tg_1577071416, []))) {
-              var gd_1577071419 = gear_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tg_1577071416, id_1577071228);
-              var t_1577071420 = find_in_u0__OOZOOZsrcZicaptainZrulesZparts(gd_1577071419, [116,111,103,103,108,101,115], tp_1577071417);
-              if (HEX3DHEX3D_u1__pureZjson(t_1577071420, null)) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071228).concat([58,32,103,101,97,114,32,39],tg_1577071416,[39,32,104,97,115,32,110,111,32,111,110,47,111,102,102,32,39],tp_1577071417,[39]));
+              var def_1577071573 = start_state_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577071386);
+              var tmpTuple_1577071574 = toggle_states_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577071386);
+              var tg_1577071575 = nimCopy(null, tmpTuple_1577071574["Field0"], NTI33554449);
+              var tp_1577071576 = nimCopy(null, tmpTuple_1577071574["Field1"], NTI33554449);
+              var on_1577071577 = tmpTuple_1577071574["Field2"];
+              if (!(eqStrings(tg_1577071575, []))) {
+              var gd_1577071578 = gear_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tg_1577071575, id_1577071387);
+              var t_1577071579 = find_in_u0__OOZOOZsrcZicaptainZrulesZparts(gd_1577071578, [116,111,103,103,108,101,115], tp_1577071576);
+              if (HEX3DHEX3D_u1__pureZjson(t_1577071579, null)) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577071387).concat([58,32,103,101,97,114,32,39],tg_1577071575,[39,32,104,97,115,32,110,111,32,111,110,47,111,102,102,32,39],tp_1577071576,[39]));
               }
               
-              var on_id_1577071421 = nimCopy(null, ids_1577071283[chckIndx(on_1577071418, 0, (ids_1577071283).length - 1)], NTI33554449);
-              var off_id_1577071422 = nimCopy(null, ids_1577071283[chckIndx(subInt(1, on_1577071418), 0, (ids_1577071283).length - 1)], NTI33554449);
-              if (HEX3DHEX3D_u1__pureZjson(st_1577071405, null)) {
-              if (getBool_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577071420, [115,116,97,114,116]), false)) {
-              Temporary16 = on_id_1577071421;
+              var on_id_1577071580 = nimCopy(null, ids_1577071442[chckIndx(on_1577071577, 0, (ids_1577071442).length - 1)], NTI33554449);
+              var off_id_1577071581 = nimCopy(null, ids_1577071442[chckIndx(subInt(1, on_1577071577), 0, (ids_1577071442).length - 1)], NTI33554449);
+              if (HEX3DHEX3D_u1__pureZjson(st_1577071564, null)) {
+              if (getBool_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577071579, [115,116,97,114,116]), false)) {
+              Temporary16 = on_id_1577071580;
               }
               else {
-              Temporary16 = off_id_1577071422;
+              Temporary16 = off_id_1577071581;
               }
               
-              def_1577071414 = nimCopy(null, Temporary16, NTI33554449);
+              def_1577071573 = nimCopy(null, Temporary16, NTI33554449);
               }
               
-              var tm_1577071423 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(tg_1577071416, tp_1577071417);
-              if (!(contains_u0__pureZjson(l_p0.bindings, tm_1577071423))) {
-              HEX5BHEX5DHEX3D_u2__pureZjson(l_p0.bindings, tm_1577071423, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,110,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(127)}, NTI1577085806), nimCopy(null, {Field0: [111,102,102,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(0)}, NTI1577085806), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(tm_1577071423)}, NTI1577085806)]));
+              var tm_1577071582 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(tg_1577071575, tp_1577071576);
+              if (!(contains_u0__pureZjson(l_p0.bindings, tm_1577071582))) {
+              HEX5BHEX5DHEX3D_u2__pureZjson(l_p0.bindings, tm_1577071582, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,110,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(127)}, NTI1577086191), nimCopy(null, {Field0: [111,102,102,95,118,97,108,117,101], Field1: HEX25_u2__pureZjson(0)}, NTI1577086191), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(tm_1577071582)}, NTI1577086191)]));
               }
               
               Label17: {
-                var code_1577071444 = [];
-                var v_1577071445 = [];
+                var code_1577071603 = [];
+                var v_1577071604 = [];
                 var i_587206978 = 0;
                 Label18: {
                     Label19: while (true) {
                     if (!true) break Label19;
-                      var colontmp__587206981 = nimCopy(null, (Temporary20 = [nimCopy(null, {Field0: [115,101,110,100,95,111,110], Field1: nimCopy(null, on_id_1577071421, NTI33554449)}, NTI1577085848), nimCopy(null, {Field0: [115,101,110,100,95,111,102,102], Field1: nimCopy(null, off_id_1577071422, NTI33554449)}, NTI1577085848)], Temporary20)[chckIndx(i_587206978, 0, (Temporary20).length - 1)], NTI1593837628);
-                      code_1577071444 = colontmp__587206981["Field0"];
-                      v_1577071445 = colontmp__587206981["Field1"];
-                      var xs_1577071446 = HEX7BHEX7D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(l_p0.bindings, tm_1577071423), code_1577071444);
-                      if (HEX3DHEX3D_u1__pureZjson(xs_1577071446, null)) {
-                      xs_1577071446 = newJArray_u0__pureZjson();
+                      var colontmp__587206981 = nimCopy(null, (Temporary20 = [nimCopy(null, {Field0: [115,101,110,100,95,111,110], Field1: nimCopy(null, on_id_1577071580, NTI33554449)}, NTI1577086233), nimCopy(null, {Field0: [115,101,110,100,95,111,102,102], Field1: nimCopy(null, off_id_1577071581, NTI33554449)}, NTI1577086233)], Temporary20)[chckIndx(i_587206978, 0, (Temporary20).length - 1)], NTI1593837628);
+                      code_1577071603 = colontmp__587206981["Field0"];
+                      v_1577071604 = colontmp__587206981["Field1"];
+                      var xs_1577071605 = HEX7BHEX7D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(l_p0.bindings, tm_1577071582), code_1577071603);
+                      if (HEX3DHEX3D_u1__pureZjson(xs_1577071605, null)) {
+                      xs_1577071605 = newJArray_u0__pureZjson();
                       }
                       
-                      add_u0__pureZjson(xs_1577071446, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577085859), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577071404)}, NTI1577085859), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(v_1577071445)}, NTI1577085859)]));
-                      HEX5BHEX5DHEX3D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(l_p0.bindings, tm_1577071423), code_1577071444, xs_1577071446);
+                      add_u0__pureZjson(xs_1577071605, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577086244), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577071563)}, NTI1577086244), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(v_1577071604)}, NTI1577086244)]));
+                      HEX5BHEX5DHEX3D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(l_p0.bindings, tm_1577071582), code_1577071603, xs_1577071605);
                       if ((1 <= i_587206978)) {
                       break Label18;
                       }
@@ -23905,10 +23917,10 @@ function lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                     }
                 };
               };
-              (Temporary21 = mgetOrPut_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.follow_sync, tm_1577071423, []), Temporary21)[0][Temporary21[1]].push({Field0: nimCopy(null, m_1577071404, NTI33554449), Field1: nimCopy(null, on_id_1577071421, NTI33554449), Field2: nimCopy(null, off_id_1577071422, NTI33554449)});;
+              (Temporary21 = mgetOrPut_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.follow_sync, tm_1577071582, []), Temporary21)[0][Temporary21[1]].push({Field0: nimCopy(null, m_1577071563, NTI33554449), Field1: nimCopy(null, on_id_1577071580, NTI33554449), Field2: nimCopy(null, off_id_1577071581, NTI33554449)});;
               }
               
-              l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577071404)}, NTI1577088998), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577088998), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u41__OOZOOZsrcZicaptainZrulesZv1(ids_1577071283)}, NTI1577088998), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(def_1577071414)}, NTI1577088998)]));;
+              l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577071563)}, NTI1577089383), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577089383), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u42__OOZOOZsrcZicaptainZrulesZv1(ids_1577071442)}, NTI1577089383), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(def_1577071573)}, NTI1577089383)]));;
             };
             i_587206983 += 1;
             if (!(((colontmp__587206982).length == L_587206984))) {
@@ -24883,21 +24895,21 @@ function stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, n_p1, into_p2, into
     switch (n_p1.kind) {
     case 5:
       if (eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(n_p1, [111,112]), []), [115,116,111,114,101])) {
-      var gr_1577069683 = HEX7BHEX7D_u2__pureZjson(n_p1, [103,114,111,117,112]);
-      if (((!(HEX3DHEX3D_u1__pureZjson(gr_1577069683, null)) && (gr_1577069683.kind == 4)) && !(contains_u1__stdZenumutils(into_p2[into_p2_Idx], getStr_u0__pureZjson(gr_1577069683, []))))) {
-      into_p2[into_p2_Idx].push(getStr_u0__pureZjson(gr_1577069683, []));;
+      var gr_1577069842 = HEX7BHEX7D_u2__pureZjson(n_p1, [103,114,111,117,112]);
+      if (((!(HEX3DHEX3D_u1__pureZjson(gr_1577069842, null)) && (gr_1577069842.kind == 4)) && !(contains_u1__stdZenumutils(into_p2[into_p2_Idx], getStr_u0__pureZjson(gr_1577069842, []))))) {
+      into_p2[into_p2_Idx].push(getStr_u0__pureZjson(gr_1577069842, []));;
       }
       else {
-      if (((!(HEX3DHEX3D_u1__pureZjson(gr_1577069683, null)) && (gr_1577069683.kind == 5)) && contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.gear, getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(gr_1577069683, [111,112,116,105,111,110]), [])))) {
-      var li_1577069812 = find_in_u0__OOZOOZsrcZicaptainZrulesZparts((Temporary1 = HEX5BHEX5D_u0__pureZjson(l_p0.gear, getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(gr_1577069683, [111,112,116,105,111,110]), [])), Temporary1)[0][Temporary1[1]], [108,105,115,116,115], getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(gr_1577069683, [112,97,114,116]), []));
+      if (((!(HEX3DHEX3D_u1__pureZjson(gr_1577069842, null)) && (gr_1577069842.kind == 5)) && contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.gear, getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(gr_1577069842, [111,112,116,105,111,110]), [])))) {
+      var li_1577069971 = find_in_u0__OOZOOZsrcZicaptainZrulesZparts((Temporary1 = HEX5BHEX5D_u0__pureZjson(l_p0.gear, getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(gr_1577069842, [111,112,116,105,111,110]), [])), Temporary1)[0][Temporary1[1]], [108,105,115,116,115], getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(gr_1577069842, [112,97,114,116]), []));
       Label2: {
-        var o_1577069820 = null;
+        var o_1577069979 = null;
         var colontmp__587207242 = [];
-        if (HEX3DHEX3D_u1__pureZjson(li_1577069812, null)) {
+        if (HEX3DHEX3D_u1__pureZjson(li_1577069971, null)) {
         Temporary3 = [];
         }
         else {
-        Temporary3 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577069812);
+        Temporary3 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577069971);
         }
         
         colontmp__587207242 = Temporary3;
@@ -24906,10 +24918,10 @@ function stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, n_p1, into_p2, into
         Label4: {
             Label5: while (true) {
             if (!(i_587207243 < L_587207244)) break Label5;
-              o_1577069820 = colontmp__587207242[chckIndx(i_587207243, 0, (colontmp__587207242).length - 1)];
-              var id_1577069821 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577069820, [103,114,111,117,112]), []);
-              if ((!(eqStrings(id_1577069821, [])) && !(contains_u1__stdZenumutils(into_p2[into_p2_Idx], id_1577069821)))) {
-              var Temporary6 = nimCopy(null, id_1577069821, NTI33554449);
+              o_1577069979 = colontmp__587207242[chckIndx(i_587207243, 0, (colontmp__587207242).length - 1)];
+              var id_1577069980 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577069979, [103,114,111,117,112]), []);
+              if ((!(eqStrings(id_1577069980, [])) && !(contains_u1__stdZenumutils(into_p2[into_p2_Idx], id_1577069980)))) {
+              var Temporary6 = nimCopy(null, id_1577069980, NTI33554449);
               into_p2[into_p2_Idx].push(Temporary6);;
               }
               
@@ -24926,8 +24938,8 @@ function stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, n_p1, into_p2, into
       }
       
       Label7: {
-        var k_1577069830 = [];
-        var v_1577069831 = null;
+        var k_1577069989 = [];
+        var v_1577069990 = null;
         if (!((n_p1.kind == 5))) {
         failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(n_p1.kind, NTI721420291)));
         }
@@ -24949,10 +24961,10 @@ function stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, n_p1, into_p2, into
                 if (isFilled_u0__pureZcollectionsZtables(colontmp__587207250.data[chckIndx(h_587207252, 0, (colontmp__587207250.data).length - 1)].Field0)) {
                 key_587207248 = colontmp__587207250.data[chckIndx(h_587207252, 0, (colontmp__587207250.data).length - 1)].Field2;
                 val_587207249 = colontmp__587207250.data[chckIndx(h_587207252, 0, (colontmp__587207250.data).length - 1)].Field3;
-                k_1577069830 = key_587207248;
-                v_1577069831 = val_587207249;
-                if (!(eqStrings(k_1577069830, [101,100,105,116,111,114]))) {
-                stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, v_1577069831, into_p2, into_p2_Idx);
+                k_1577069989 = key_587207248;
+                v_1577069990 = val_587207249;
+                if (!(eqStrings(k_1577069989, [101,100,105,116,111,114]))) {
+                stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, v_1577069990, into_p2, into_p2_Idx);
                 }
                 
                 if (!((len_u4__pureZjson(colontmp__587207250) == L_587207251))) {
@@ -24971,7 +24983,7 @@ function stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, n_p1, into_p2, into
       break;
     case 6:
       Label12: {
-        var v_1577069832 = null;
+        var v_1577069991 = null;
         if (!((n_p1.kind == 6))) {
         failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(n_p1.kind, NTI721420291)));
         }
@@ -24988,8 +25000,8 @@ function stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, n_p1, into_p2, into
               Label16: while (true) {
               if (!(i_587207259 < L_587207260)) break Label16;
                 i_587207257 = colontmp__587207258[chckIndx(i_587207259, 0, (colontmp__587207258).length - 1)];
-                v_1577069832 = i_587207257;
-                stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, v_1577069832, into_p2, into_p2_Idx);
+                v_1577069991 = i_587207257;
+                stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, v_1577069991, into_p2, into_p2_Idx);
                 i_587207259 += 1;
                 if (!(((colontmp__587207258).length == L_587207260))) {
                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -25089,15 +25101,15 @@ function rawGet_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) 
 }
 
 function mustRehash_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577070366 = false;
+  var result_1577070525 = false;
 
     if (!((t_p0.counter < (t_p0.data).length))) {
     failedAssertImpl_u0__stdZassertions([104,97,115,104,99,111,109,109,111,110,46,110,105,109,40,51,52,44,32,57,41,32,96,10,116,46,99,111,117,110,116,101,114,32,60,32,116,46,100,97,116,97,76,101,110,96,32]);
     }
     
-    result_1577070366 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
+    result_1577070525 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
 
-  return result_1577070366;
+  return result_1577070525;
 
 }
 
@@ -25110,29 +25122,29 @@ function rawInsert_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, data_p1, data_p1_Idx, k
 }
 
 function enlarge_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-    var n_1577070538 = [];
-    n_1577070538 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577070538[i] = {Field0: 0, Field1: [], Field2: []}; }    var HEX3Atmp_587207268 = nimCopy(null, t_p0.data, NTI1577058359);
-    t_p0.data = n_1577070538;
-    n_1577070538 = HEX3Atmp_587207268;
+    var n_1577070697 = [];
+    n_1577070697 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577070697[i] = {Field0: 0, Field1: [], Field2: []}; }    var HEX3Atmp_587207268 = nimCopy(null, t_p0.data, NTI1577058359);
+    t_p0.data = n_1577070697;
+    n_1577070697 = HEX3Atmp_587207268;
     Label1: {
-      var i_1577070599 = 0;
+      var i_1577070758 = 0;
       var colontmp__587207265 = 0;
-      colontmp__587207265 = (n_1577070538).length - 1;
+      colontmp__587207265 = (n_1577070697).length - 1;
       var res_587207266 = 0;
       Label2: {
           Label3: while (true) {
           if (!(res_587207266 <= colontmp__587207265)) break Label3;
-            i_1577070599 = res_587207266;
-            var eh_1577070653 = n_1577070538[chckIndx(i_1577070599, 0, (n_1577070538).length - 1)].Field0;
-            if (isFilled_u0__pureZcollectionsZtables(eh_1577070653)) {
-            var j_1577070654 = (eh_1577070653 & (t_p0.data).length - 1);
+            i_1577070758 = res_587207266;
+            var eh_1577070812 = n_1577070697[chckIndx(i_1577070758, 0, (n_1577070697).length - 1)].Field0;
+            if (isFilled_u0__pureZcollectionsZtables(eh_1577070812)) {
+            var j_1577070813 = (eh_1577070812 & (t_p0.data).length - 1);
             Label4: {
                 Label5: while (true) {
-                if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577070654, 0, (t_p0.data).length - 1)].Field0)) break Label5;
-                  j_1577070654 = nextTry_u0__pureZcollectionsZtables(j_1577070654, (t_p0.data).length - 1);
+                if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577070813, 0, (t_p0.data).length - 1)].Field0)) break Label5;
+                  j_1577070813 = nextTry_u0__pureZcollectionsZtables(j_1577070813, (t_p0.data).length - 1);
                 }
             };
-            rawInsert_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", n_1577070538[chckIndx(i_1577070599, 0, (n_1577070538).length - 1)].Field1, n_1577070538[chckIndx(i_1577070599, 0, (n_1577070538).length - 1)].Field2, eh_1577070653, j_1577070654);
+            rawInsert_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", n_1577070697[chckIndx(i_1577070758, 0, (n_1577070697).length - 1)].Field1, n_1577070697[chckIndx(i_1577070758, 0, (n_1577070697).length - 1)].Field2, eh_1577070812, j_1577070813);
             }
             
             res_587207266 = addInt(res_587207266, 1);
@@ -25144,57 +25156,57 @@ function enlarge_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
 }
 
 function rawGetKnownHC_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2) {
-  var result_1577070992 = 0;
+  var result_1577071151 = 0;
 
   BeforeRet: {
     if (((t_p0.data).length == 0)) {
-    result_1577070992 = (-1);
+    result_1577071151 = (-1);
     break BeforeRet;
     }
     
-    var h_1577071044 = (hc_p2 & (t_p0.data).length - 1);
+    var h_1577071203 = (hc_p2 & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577071044, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577071044, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577071044, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
-          result_1577070992 = h_1577071044;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577071203, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577071203, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577071203, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
+          result_1577071151 = h_1577071203;
           break BeforeRet;
           }
           
-          h_1577071044 = nextTry_u0__pureZcollectionsZtables(h_1577071044, (t_p0.data).length - 1);
+          h_1577071203 = nextTry_u0__pureZcollectionsZtables(h_1577071203, (t_p0.data).length - 1);
         }
     };
-    result_1577070992 = subInt((-1), h_1577071044);
+    result_1577071151 = subInt((-1), h_1577071203);
   };
 
-  return result_1577070992;
+  return result_1577071151;
 
 }
 
 function HEX5BHEX5DHEX3D_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym302_1577070246 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym305_1577070405 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym302_1577070246, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym302_1577070246, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: []}; }    }
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym305_1577070405, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym305_1577070405, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: []}; }    }
     
-    var hc_1577070255 = [0];
-    var index_1577070256 = rawGet_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577070255, 0);
-    if ((0 <= index_1577070256)) {
-    t_p0.data[chckIndx(index_1577070256, 0, (t_p0.data).length - 1)].Field2 = nimCopy(null, val_p2, NTI1577058349);
+    var hc_1577070414 = [0];
+    var index_1577070415 = rawGet_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577070414, 0);
+    if ((0 <= index_1577070415)) {
+    t_p0.data[chckIndx(index_1577070415, 0, (t_p0.data).length - 1)].Field2 = nimCopy(null, val_p2, NTI1577058349);
     }
     else {
       if (((t_p0.data).length == 0)) {
-      var correctSizeHEX60gensym305_1577070362 = slotsNeeded_u0__pureZcollectionsZtables(32);
+      var correctSizeHEX60gensym308_1577070521 = slotsNeeded_u0__pureZcollectionsZtables(32);
       t_p0.counter = 0;
-      t_p0.data = new Array(chckRange(correctSizeHEX60gensym305_1577070362, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym305_1577070362, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: []}; }      }
+      t_p0.data = new Array(chckRange(correctSizeHEX60gensym308_1577070521, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym308_1577070521, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: []}; }      }
       
       if (mustRehash_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0)) {
       enlarge_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0);
-      index_1577070256 = rawGetKnownHC_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577070255[0]);
+      index_1577070415 = rawGetKnownHC_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577070414[0]);
       }
       
-      index_1577070256 = subInt((-1), index_1577070256);
-      rawInsert_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577070255[0], index_1577070256);
+      index_1577070415 = subInt((-1), index_1577070415);
+      rawInsert_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577070414[0], index_1577070415);
       t_p0.counter = addInt(t_p0.counter, 1);
     }
     
@@ -25208,27 +25220,27 @@ function lower_kept_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                                     var Temporary15;
                                     var Temporary16;
 
-    var ids_1577069835 = [[]];
-    stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, l_p0.doc, ids_1577069835, 0);
+    var ids_1577069994 = [[]];
+    stored_groups_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, l_p0.doc, ids_1577069994, 0);
     Label1: {
-      var id_1577069839 = [];
+      var id_1577069998 = [];
       var i_587207238 = 0;
-      var L_587207239 = (ids_1577069835[0]).length;
+      var L_587207239 = (ids_1577069994[0]).length;
       Label2: {
           Label3: while (true) {
           if (!(i_587207238 < L_587207239)) break Label3;
-            id_1577069839 = ids_1577069835[0][chckIndx(i_587207238, 0, (ids_1577069835[0]).length - 1)];
+            id_1577069998 = ids_1577069994[0][chckIndx(i_587207238, 0, (ids_1577069994[0]).length - 1)];
             Label4: {
-              if (!(contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.groups, id_1577069839))) {
+              if (!(contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.groups, id_1577069998))) {
               break Label4;
               }
               
-              var xs_1577069898 = [];
+              var xs_1577070057 = [];
               Label5: {
-                var gid_1577069961 = [];
-                var s_1577069962 = null;
+                var gid_1577070120 = [];
+                var s_1577070121 = null;
                 var colontmp__587207233 = ({data: [], counter: 0, first: 0, last: 0});
-                colontmp__587207233 = nimCopy(colontmp__587207233, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson((Temporary6 = HEX5BHEX5D_u0__pureZjson(l_p0.groups, id_1577069839), Temporary6)[0][Temporary6[1]], [115,101,116,115]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
+                colontmp__587207233 = nimCopy(colontmp__587207233, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson((Temporary6 = HEX5BHEX5D_u0__pureZjson(l_p0.groups, id_1577069998), Temporary6)[0][Temporary6[1]], [115,101,116,115]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
                 var L_587207234 = len_u4__pureZjson(colontmp__587207233);
                 if ((0 < colontmp__587207233.counter)) {
                 var h_587207235 = colontmp__587207233.first;
@@ -25237,18 +25249,18 @@ function lower_kept_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                     if (!(0 <= h_587207235)) break Label8;
                       var nxt_587207237 = colontmp__587207233.data[chckIndx(h_587207235, 0, (colontmp__587207233.data).length - 1)].Field1;
                       if (isFilled_u0__pureZcollectionsZtables(colontmp__587207233.data[chckIndx(h_587207235, 0, (colontmp__587207233.data).length - 1)].Field0)) {
-                      gid_1577069961 = colontmp__587207233.data[chckIndx(h_587207235, 0, (colontmp__587207233.data).length - 1)].Field2;
-                      s_1577069962 = colontmp__587207233.data[chckIndx(h_587207235, 0, (colontmp__587207233.data).length - 1)].Field3;
+                      gid_1577070120 = colontmp__587207233.data[chckIndx(h_587207235, 0, (colontmp__587207233.data).length - 1)].Field2;
+                      s_1577070121 = colontmp__587207233.data[chckIndx(h_587207235, 0, (colontmp__587207233.data).length - 1)].Field3;
                       Label9: {
-                        if (!(contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.gear, gid_1577069961))) {
+                        if (!(contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0.gear, gid_1577070120))) {
                         break Label9;
                         }
                         
                         Label10: {
-                          var pid_1577070021 = [];
-                          var v_1577070022 = null;
+                          var pid_1577070180 = [];
+                          var v_1577070181 = null;
                           var colontmp__587207228 = ({data: [], counter: 0, first: 0, last: 0});
-                          colontmp__587207228 = nimCopy(colontmp__587207228, getFields_u0__pureZjson(s_1577069962, initOrderedTable_u3__pureZjson(2)), NTI721420302);
+                          colontmp__587207228 = nimCopy(colontmp__587207228, getFields_u0__pureZjson(s_1577070121, initOrderedTable_u3__pureZjson(2)), NTI721420302);
                           var L_587207229 = len_u4__pureZjson(colontmp__587207228);
                           if ((0 < colontmp__587207228.counter)) {
                           var h_587207230 = colontmp__587207228.first;
@@ -25257,54 +25269,54 @@ function lower_kept_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                               if (!(0 <= h_587207230)) break Label12;
                                 var nxt_587207232 = colontmp__587207228.data[chckIndx(h_587207230, 0, (colontmp__587207228.data).length - 1)].Field1;
                                 if (isFilled_u0__pureZcollectionsZtables(colontmp__587207228.data[chckIndx(h_587207230, 0, (colontmp__587207228.data).length - 1)].Field0)) {
-                                pid_1577070021 = colontmp__587207228.data[chckIndx(h_587207230, 0, (colontmp__587207228.data).length - 1)].Field2;
-                                v_1577070022 = colontmp__587207228.data[chckIndx(h_587207230, 0, (colontmp__587207228.data).length - 1)].Field3;
+                                pid_1577070180 = colontmp__587207228.data[chckIndx(h_587207230, 0, (colontmp__587207228.data).length - 1)].Field2;
+                                v_1577070181 = colontmp__587207228.data[chckIndx(h_587207230, 0, (colontmp__587207228.data).length - 1)].Field3;
                                 Label13: {
-                                  var tmpTuple_1577070023 = group_setting_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, id_1577069839, gid_1577069961, pid_1577070021);
-                                  var g_1577070024 = tmpTuple_1577070023["Field0"];
-                                  var p_1577070025 = tmpTuple_1577070023["Field1"];
-                                  var kind_1577070026 = nimCopy(null, tmpTuple_1577070023["Field2"], NTI33554449);
-                                  if (!(contains_u1__stdZenumutils([[116,111,103,103,108,101,115], [108,105,115,116,115], [107,110,111,98,115]], kind_1577070026))) {
+                                  var tmpTuple_1577070182 = group_setting_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, id_1577069998, gid_1577070120, pid_1577070180);
+                                  var g_1577070183 = tmpTuple_1577070182["Field0"];
+                                  var p_1577070184 = tmpTuple_1577070182["Field1"];
+                                  var kind_1577070185 = nimCopy(null, tmpTuple_1577070182["Field2"], NTI33554449);
+                                  if (!(contains_u1__stdZenumutils([[116,111,103,103,108,101,115], [108,105,115,116,115], [107,110,111,98,115]], kind_1577070185))) {
                                   break Label13;
                                   }
                                   
-                                  if ((v_1577070022.kind == 4)) {
-                                  Temporary14 = getStr_u0__pureZjson(v_1577070022, []);
+                                  if ((v_1577070181.kind == 4)) {
+                                  Temporary14 = getStr_u0__pureZjson(v_1577070181, []);
                                   }
                                   else {
-                                  Temporary14 = HEX24_u1__pureZjson(v_1577070022);
+                                  Temporary14 = HEX24_u1__pureZjson(v_1577070181);
                                   }
                                   
-                                  var shown_1577070084 = nimCopy(null, Temporary14, NTI33554449);
-                                  var m_1577070085 = ([103,114,111,117,112,46]).concat(id_1577069839,[46],gid_1577069961,[46],pid_1577070021,[61],shown_1577070084);
-                                  switch (toJSStr(kind_1577070026)) {
+                                  var shown_1577070243 = nimCopy(null, Temporary14, NTI33554449);
+                                  var m_1577070244 = ([103,114,111,117,112,46]).concat(id_1577069998,[46],gid_1577070120,[46],pid_1577070180,[61],shown_1577070243);
+                                  switch (toJSStr(kind_1577070185)) {
                                   case "toggles":
-                                    l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577070085)}, NTI1577082769), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([98,111,111,108])}, NTI1577082769), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u6__pureZjson(getBool_u0__pureZjson(v_1577070022, false))}, NTI1577082769)]));;
+                                    l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577070244)}, NTI1577083154), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([98,111,111,108])}, NTI1577083154), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u6__pureZjson(getBool_u0__pureZjson(v_1577070181, false))}, NTI1577083154)]));;
                                     break;
                                   case "lists":
-                                    if (is_builtin_part_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577069961, pid_1577070021)) {
+                                    if (is_builtin_part_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577070120, pid_1577070180)) {
                                     Temporary15 = l_p0.pages;
                                     }
                                     else {
-                                    Temporary15 = option_ids_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577070025);
+                                    Temporary15 = option_ids_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577070184);
                                     }
                                     
-                                    var values_1577070106 = nimCopy(null, Temporary15, NTI1577058320);
-                                    l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577070085)}, NTI1577082817), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577082817), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u41__OOZOOZsrcZicaptainZrulesZv1(values_1577070106)}, NTI1577082817), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(v_1577070022, []))}, NTI1577082817)]));;
+                                    var values_1577070265 = nimCopy(null, Temporary15, NTI1577058320);
+                                    l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577070244)}, NTI1577083202), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577083202), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u42__OOZOOZsrcZicaptainZrulesZv1(values_1577070265)}, NTI1577083202), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(v_1577070181, []))}, NTI1577083202)]));;
                                     break;
                                   default: 
-                                    if ((is_number_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577070024, p_1577070025) || is_builtin_part_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577069961, pid_1577070021))) {
-                                    Temporary16 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577070025);
+                                    if ((is_number_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577070183, p_1577070184) || is_builtin_part_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577070120, pid_1577070180))) {
+                                    Temporary16 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577070184);
                                     }
                                     else {
                                     Temporary16 = (-1);
                                     }
                                     
-                                    var lo_1577070127 = Temporary16;
-                                    l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577070085)}, NTI1577082869), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([105,110,116])}, NTI1577082869), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(lo_1577070127)}, NTI1577082869), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577070025))}, NTI1577082869), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(v_1577070022, 0))}, NTI1577082869)]));;
+                                    var lo_1577070286 = Temporary16;
+                                    l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(m_1577070244)}, NTI1577083254), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([105,110,116])}, NTI1577083254), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(lo_1577070286)}, NTI1577083254), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577070184))}, NTI1577083254), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(v_1577070181, 0))}, NTI1577083254)]));;
                                     break;
                                   }
-                                  xs_1577069898.push({Field0: nimCopy(null, gid_1577069961, NTI33554449), Field1: nimCopy(null, pid_1577070021, NTI33554449), Field2: nimCopy(null, kind_1577070026, NTI33554449), Field3: nimCopy(null, m_1577070085, NTI33554449)});;
+                                  xs_1577070057.push({Field0: nimCopy(null, gid_1577070120, NTI33554449), Field1: nimCopy(null, pid_1577070180, NTI33554449), Field2: nimCopy(null, kind_1577070185, NTI33554449), Field3: nimCopy(null, m_1577070244, NTI33554449)});;
                                 };
                                 if (!((len_u4__pureZjson(colontmp__587207228) == L_587207229))) {
                                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
@@ -25331,10 +25343,10 @@ function lower_kept_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                 }
                 
               };
-              HEX5BHEX5DHEX3D_u2__OOZOOZsrcZicaptainZrulesZv1(l_p0.kept, id_1577069839, xs_1577069898);
+              HEX5BHEX5DHEX3D_u2__OOZOOZsrcZicaptainZrulesZv1(l_p0.kept, id_1577069998, xs_1577070057);
             };
             i_587207238 += 1;
-            if (!(((ids_1577069835[0]).length == L_587207239))) {
+            if (!(((ids_1577069994[0]).length == L_587207239))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -27161,8 +27173,8 @@ function lower_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
 
     l_p0.ctl = nimCopy(null, [], NTI33554449);
     Label1: {
-      var gid_1577072859 = [];
-      var g_1577072860 = null;
+      var gid_1577073018 = [];
+      var g_1577073019 = null;
       var L_587207294 = len_u4__pureZjson(l_p0.gear);
       if ((0 < l_p0.gear.counter)) {
       var h_587207295 = l_p0.gear.first;
@@ -27171,48 +27183,48 @@ function lower_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
           if (!(0 <= h_587207295)) break Label3;
             var nxt_587207297 = l_p0.gear.data[chckIndx(h_587207295, 0, (l_p0.gear.data).length - 1)].Field1;
             if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587207295, 0, (l_p0.gear.data).length - 1)].Field0)) {
-            gid_1577072859 = l_p0.gear.data[chckIndx(h_587207295, 0, (l_p0.gear.data).length - 1)].Field2;
-            g_1577072860 = l_p0.gear.data[chckIndx(h_587207295, 0, (l_p0.gear.data).length - 1)].Field3;
+            gid_1577073018 = l_p0.gear.data[chckIndx(h_587207295, 0, (l_p0.gear.data).length - 1)].Field2;
+            g_1577073019 = l_p0.gear.data[chckIndx(h_587207295, 0, (l_p0.gear.data).length - 1)].Field3;
             Label4: {
-              var li_1577072864 = null;
+              var li_1577073023 = null;
               var colontmp__587207290 = [];
-              colontmp__587207290 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577072860, [108,105,115,116,115]);
+              colontmp__587207290 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577073019, [108,105,115,116,115]);
               var i_587207291 = 0;
               var L_587207292 = (colontmp__587207290).length;
               Label5: {
                   Label6: while (true) {
                   if (!(i_587207291 < L_587207292)) break Label6;
-                    li_1577072864 = colontmp__587207290[chckIndx(i_587207291, 0, (colontmp__587207290).length - 1)];
+                    li_1577073023 = colontmp__587207290[chckIndx(i_587207291, 0, (colontmp__587207290).length - 1)];
                     Label7: {
-                      var chosen_1577072865 = newJObject_u0__pureZjson();
+                      var chosen_1577073024 = newJObject_u0__pureZjson();
                       Label8: {
-                        var o_1577072869 = null;
+                        var o_1577073028 = null;
                         var colontmp__587207282 = [];
-                        colontmp__587207282 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577072864);
+                        colontmp__587207282 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073023);
                         var i_587207283 = 0;
                         var L_587207284 = (colontmp__587207282).length;
                         Label9: {
                             Label10: while (true) {
                             if (!(i_587207283 < L_587207284)) break Label10;
-                              o_1577072869 = colontmp__587207282[chckIndx(i_587207283, 0, (colontmp__587207282).length - 1)];
-                              var xs_1577072870 = [];
-                              if (!(eqStrings(gid_1577072859, [112,101,100,97,108]))) {
-                              xs_1577072870 = nimCopy(null, option_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_1577072859, li_1577072864, o_1577072869), NTI1577063224);
+                              o_1577073028 = colontmp__587207282[chckIndx(i_587207283, 0, (colontmp__587207282).length - 1)];
+                              var xs_1577073029 = [];
+                              if (!(eqStrings(gid_1577073018, [112,101,100,97,108]))) {
+                              xs_1577073029 = nimCopy(null, option_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_1577073018, li_1577073023, o_1577073028), NTI1577063224);
                               }
                               else {
-                              if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577072869, [100,111]), null))) {
-                              if (is_builtin_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577072864)) {
+                              if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577073028, [100,111]), null))) {
+                              if (is_builtin_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073023)) {
                               Temporary11 = [112,97,103,101,32,39];
                               }
                               else {
-                              Temporary11 = ([116,104,101,32,80,101,100,97,108,39,115,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577072864),[39,58,32,111,112,116,105,111,110,32,39]);
+                              Temporary11 = ([116,104,101,32,80,101,100,97,108,39,115,32,39]).concat(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073023),[39,58,32,111,112,116,105,111,110,32,39]);
                               }
                               
-                              l_p0.place = nimCopy(null, (Temporary11).concat(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577072869, [105,100]), []),[39,32,119,104,101,110,32,99,104,111,115,101,110]), NTI33554449);
+                              l_p0.place = nimCopy(null, (Temporary11).concat(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577073028, [105,100]), []),[39,32,119,104,101,110,32,99,104,111,115,101,110]), NTI33554449);
                               Label12: {
-                                var x_1577072871 = null;
+                                var x_1577073030 = null;
                                 var colontmp__587207275 = null;
-                                colontmp__587207275 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(o_1577072869, [100,111]));
+                                colontmp__587207275 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(o_1577073028, [100,111]));
                                 if (!((colontmp__587207275.kind == 6))) {
                                 failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207275.kind, NTI721420291)));
                                 }
@@ -27229,8 +27241,8 @@ function lower_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                                       Label16: while (true) {
                                       if (!(i_587207279 < L_587207280)) break Label16;
                                         i_587207277 = colontmp__587207278[chckIndx(i_587207279, 0, (colontmp__587207278).length - 1)];
-                                        x_1577072871 = i_587207277;
-                                        xs_1577072870.push(x_1577072871);;
+                                        x_1577073030 = i_587207277;
+                                        xs_1577073029.push(x_1577073030);;
                                         i_587207279 += 1;
                                         if (!(((colontmp__587207278).length == L_587207280))) {
                                         failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -27243,8 +27255,8 @@ function lower_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                               l_p0.place = nimCopy(null, [], NTI33554449);
                               }
                               }
-                              if ((0 < (xs_1577072870).length)) {
-                              HEX5BHEX5DHEX3D_u2__pureZjson(chosen_1577072865, getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577072869, [105,100]), []), HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(xs_1577072870));
+                              if ((0 < (xs_1577073029).length)) {
+                              HEX5BHEX5DHEX3D_u2__pureZjson(chosen_1577073024, getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577073028, [105,100]), []), HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(xs_1577073029));
                               }
                               
                               i_587207283 += 1;
@@ -27255,21 +27267,21 @@ function lower_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                             }
                         };
                       };
-                      if ((len_u9__pureZjson(chosen_1577072865) == 0)) {
+                      if ((len_u9__pureZjson(chosen_1577073024) == 0)) {
                       break Label7;
                       }
                       
-                      var m_1577072882 = list_state_u0__OOZOOZsrcZicaptainZrulesZv1(gid_1577072859, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577072864));
+                      var m_1577073041 = list_state_u0__OOZOOZsrcZicaptainZrulesZv1(gid_1577073018, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073023));
                       Label17: {
-                        var st_1577072886 = null;
+                        var st_1577073045 = null;
                         var i_587207287 = 0;
                         var L_587207288 = (l_p0.states).length;
                         Label18: {
                             Label19: while (true) {
                             if (!(i_587207287 < L_587207288)) break Label19;
-                              st_1577072886 = l_p0.states[chckIndx(i_587207287, 0, (l_p0.states).length - 1)];
-                              if (eqStrings(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(st_1577072886, [105,100]), []), m_1577072882)) {
-                              HEX5BHEX5DHEX3D_u2__pureZjson(st_1577072886, [99,104,111,115,101,110], chosen_1577072865);
+                              st_1577073045 = l_p0.states[chckIndx(i_587207287, 0, (l_p0.states).length - 1)];
+                              if (eqStrings(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(st_1577073045, [105,100]), []), m_1577073041)) {
+                              HEX5BHEX5DHEX3D_u2__pureZjson(st_1577073045, [99,104,111,115,101,110], chosen_1577073024);
                               }
                               
                               i_587207287 += 1;
@@ -27313,8 +27325,8 @@ function lower_toggle_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
 
     l_p0.ctl = nimCopy(null, [], NTI33554449);
     Label1: {
-      var gid_1577072893 = [];
-      var g_1577072894 = null;
+      var gid_1577073052 = [];
+      var g_1577073053 = null;
       var L_587207469 = len_u4__pureZjson(l_p0.gear);
       if ((0 < l_p0.gear.counter)) {
       var h_587207470 = l_p0.gear.first;
@@ -27323,64 +27335,64 @@ function lower_toggle_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
           if (!(0 <= h_587207470)) break Label3;
             var nxt_587207472 = l_p0.gear.data[chckIndx(h_587207470, 0, (l_p0.gear.data).length - 1)].Field1;
             if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587207470, 0, (l_p0.gear.data).length - 1)].Field0)) {
-            gid_1577072893 = l_p0.gear.data[chckIndx(h_587207470, 0, (l_p0.gear.data).length - 1)].Field2;
-            g_1577072894 = l_p0.gear.data[chckIndx(h_587207470, 0, (l_p0.gear.data).length - 1)].Field3;
+            gid_1577073052 = l_p0.gear.data[chckIndx(h_587207470, 0, (l_p0.gear.data).length - 1)].Field2;
+            g_1577073053 = l_p0.gear.data[chckIndx(h_587207470, 0, (l_p0.gear.data).length - 1)].Field3;
             Label4: {
-              var t_1577072898 = null;
+              var t_1577073057 = null;
               var colontmp__587207465 = [];
-              colontmp__587207465 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577072894, [116,111,103,103,108,101,115]);
+              colontmp__587207465 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577073053, [116,111,103,103,108,101,115]);
               var i_587207466 = 0;
               var L_587207467 = (colontmp__587207465).length;
               Label5: {
                   Label6: while (true) {
                   if (!(i_587207466 < L_587207467)) break Label6;
-                    t_1577072898 = colontmp__587207465[chckIndx(i_587207466, 0, (colontmp__587207465).length - 1)];
+                    t_1577073057 = colontmp__587207465[chckIndx(i_587207466, 0, (colontmp__587207465).length - 1)];
                     Label7: {
-                      var m_1577072899 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577072893, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577072898));
-                      if (!(contains_u0__pureZjson(l_p0.bindings, m_1577072899))) {
+                      var m_1577073058 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073052, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577073057));
+                      if (!(contains_u0__pureZjson(l_p0.bindings, m_1577073058))) {
                       break Label7;
                       }
                       
                       Label8: {
-                        var k_1577072904 = [];
-                        var code_1577072905 = [];
+                        var k_1577073063 = [];
+                        var code_1577073064 = [];
                         var i_587207461 = 0;
                         Label9: {
                             Label10: while (true) {
                             if (!true) break Label10;
-                              var colontmp__587207464 = nimCopy(null, (Temporary11 = [nimCopy(null, {Field0: [100,111,95,111,110], Field1: [115,101,110,100,95,111,110]}, NTI1577089099), nimCopy(null, {Field0: [100,111,95,111,102,102], Field1: [115,101,110,100,95,111,102,102]}, NTI1577089099)], Temporary11)[chckIndx(i_587207461, 0, (Temporary11).length - 1)], NTI1593837628);
-                              k_1577072904 = colontmp__587207464["Field0"];
-                              code_1577072905 = colontmp__587207464["Field1"];
+                              var colontmp__587207464 = nimCopy(null, (Temporary11 = [nimCopy(null, {Field0: [100,111,95,111,110], Field1: [115,101,110,100,95,111,110]}, NTI1577089484), nimCopy(null, {Field0: [100,111,95,111,102,102], Field1: [115,101,110,100,95,111,102,102]}, NTI1577089484)], Temporary11)[chckIndx(i_587207461, 0, (Temporary11).length - 1)], NTI1593837628);
+                              k_1577073063 = colontmp__587207464["Field0"];
+                              code_1577073064 = colontmp__587207464["Field1"];
                               Label12: {
-                                if (((getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577072898, k_1577072904), [])).length == 0)) {
+                                if (((getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577073057, k_1577073063), [])).length == 0)) {
                                 break Label12;
                                 }
                                 
-                                if (eqStrings(k_1577072904, [100,111,95,111,110])) {
+                                if (eqStrings(k_1577073063, [100,111,95,111,110])) {
                                 Temporary13 = [119,104,101,110,32,105,116,32,116,117,114,110,115,32,111,110];
                                 }
                                 else {
                                 Temporary13 = [119,104,101,110,32,105,116,32,116,117,114,110,115,32,111,102,102];
                                 }
                                 
-                                l_p0.place = nimCopy(null, ([103,101,97,114,32,39]).concat(gid_1577072893,[39,58,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577072898),[39,32],Temporary13), NTI33554449);
-                                if (eqStrings(gid_1577072893, [112,101,100,97,108])) {
+                                l_p0.place = nimCopy(null, ([103,101,97,114,32,39]).concat(gid_1577073052,[39,58,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577073057),[39,32],Temporary13), NTI33554449);
+                                if (eqStrings(gid_1577073052, [112,101,100,97,108])) {
                                 Temporary14 = 0;
                                 }
                                 else {
-                                Temporary14 = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577072894, [99,104,97,110,110,101,108]), 0);
+                                Temporary14 = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577073053, [99,104,97,110,110,101,108]), 0);
                                 }
                                 
                                 l_p0.own_channel = Temporary14;
-                                var xs_1577072909 = HEX7BHEX7D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(l_p0.bindings, m_1577072899), code_1577072905);
-                                if (HEX3DHEX3D_u1__pureZjson(xs_1577072909, null)) {
-                                xs_1577072909 = newJArray_u0__pureZjson();
+                                var xs_1577073068 = HEX7BHEX7D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(l_p0.bindings, m_1577073058), code_1577073064);
+                                if (HEX3DHEX3D_u1__pureZjson(xs_1577073068, null)) {
+                                xs_1577073068 = newJArray_u0__pureZjson();
                                 }
                                 
                                 Label15: {
-                                  var x_1577072910 = null;
+                                  var x_1577073069 = null;
                                   var colontmp__587207454 = null;
-                                  colontmp__587207454 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(t_1577072898, k_1577072904));
+                                  colontmp__587207454 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(t_1577073057, k_1577073063));
                                   if (!((colontmp__587207454.kind == 6))) {
                                   failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207454.kind, NTI721420291)));
                                   }
@@ -27397,8 +27409,8 @@ function lower_toggle_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                                         Label19: while (true) {
                                         if (!(i_587207458 < L_587207459)) break Label19;
                                           i_587207456 = colontmp__587207457[chckIndx(i_587207458, 0, (colontmp__587207457).length - 1)];
-                                          x_1577072910 = i_587207456;
-                                          add_u0__pureZjson(xs_1577072909, x_1577072910);
+                                          x_1577073069 = i_587207456;
+                                          add_u0__pureZjson(xs_1577073068, x_1577073069);
                                           i_587207458 += 1;
                                           if (!(((colontmp__587207457).length == L_587207459))) {
                                           failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -27408,7 +27420,7 @@ function lower_toggle_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                                     };
                                   };
                                 };
-                                HEX5BHEX5DHEX3D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(l_p0.bindings, m_1577072899), code_1577072905, xs_1577072909);
+                                HEX5BHEX5DHEX3D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(l_p0.bindings, m_1577073058), code_1577073064, xs_1577073068);
                                 l_p0.place = nimCopy(null, [], NTI33554449);
                                 l_p0.own_channel = 0;
                               };
@@ -27446,26 +27458,26 @@ function lower_toggle_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
 }
 
 function slot_key_u0__OOZOOZsrcZicaptainZrulesZv1(c_p0) {
-  var result_1577066383 = [];
+  var result_1577066542 = [];
 
   BeforeRet: {
     if (eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p0, [107,105,110,100]), []), [112,97,100])) {
-    result_1577066383 = nimCopy(null, ([112,97,100,32]).concat(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p0, [103,101,97,114]), []),[47],getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p0, [112,97,114,116]), [])), NTI33554449);
+    result_1577066542 = nimCopy(null, ([112,97,100,32]).concat(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p0, [103,101,97,114]), []),[47],getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p0, [112,97,114,116]), [])), NTI33554449);
     break BeforeRet;
     }
     
-    result_1577066383 = nimCopy(null, (getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(c_p0, [107,105,110,100]), [])).concat([58],HEX24_u1__systemZdollars(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p0, [105,110,100,101,120]), 0))), NTI33554449);
+    result_1577066542 = nimCopy(null, (getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(c_p0, [107,105,110,100]), [])).concat([58],HEX24_u1__systemZdollars(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p0, [105,110,100,101,120]), 0))), NTI33554449);
   };
 
-  return result_1577066383;
+  return result_1577066542;
 
 }
 
 function newSeq_u11__OOZOOZsrcZicaptainZrulesZv1(len_p0) {
-  var result_1577082990 = [];
+  var result_1577083133 = [];
 
-    result_1577082990 = new Array(len_p0); for (var i = 0 ; i < len_p0 ; ++i) { result_1577082990[i] = null; }
-  return result_1577082990;
+    result_1577083133 = new Array(len_p0); for (var i = 0 ; i < len_p0 ; ++i) { result_1577083133[i] = null; }
+  return result_1577083133;
 
 }
 
@@ -27570,14 +27582,14 @@ function jack_is_switch_u0__OOZOOZsrcZicaptainZrulesZv1(every_p0, j_p1) {
   BeforeRet: {
     Label1: {
       var x_1577063711 = null;
-      var colontmp__587207673 = [];
-      colontmp__587207673 = getElems_u0__pureZjson(every_p0, []);
-      var i_587207674 = 0;
-      var L_587207675 = (colontmp__587207673).length;
+      var colontmp__587207679 = [];
+      colontmp__587207679 = getElems_u0__pureZjson(every_p0, []);
+      var i_587207680 = 0;
+      var L_587207681 = (colontmp__587207679).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207674 < L_587207675)) break Label3;
-            x_1577063711 = colontmp__587207673[chckIndx(i_587207674, 0, (colontmp__587207673).length - 1)];
+          if (!(i_587207680 < L_587207681)) break Label3;
+            x_1577063711 = colontmp__587207679[chckIndx(i_587207680, 0, (colontmp__587207679).length - 1)];
             if ((eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577063711, [107,105,110,100]), []), [101,120,112,114,101,115,115,105,111,110]) && (getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577063711, [105,110,100,101,120]), 0) == j_p1))) {
             if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577063711, [111,110]), [99,104,97,110,103,101]), null))) {
             result_1577063707 = false;
@@ -27590,8 +27602,8 @@ function jack_is_switch_u0__OOZOOZsrcZicaptainZrulesZv1(every_p0, j_p1) {
             
             }
             
-            i_587207674 += 1;
-            if (!(((colontmp__587207673).length == L_587207675))) {
+            i_587207680 += 1;
+            if (!(((colontmp__587207679).length == L_587207681))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -27643,14 +27655,14 @@ function dial_number_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, t_p1) {
     var n_1577063716 = 0;
     Label1: {
       var x_1577063720 = null;
-      var colontmp__587207679 = [];
-      colontmp__587207679 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(l_p0.doc, [99,111,110,116,114,111,108,115]), []);
-      var i_587207680 = 0;
-      var L_587207681 = (colontmp__587207679).length;
+      var colontmp__587207685 = [];
+      colontmp__587207685 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(l_p0.doc, [99,111,110,116,114,111,108,115]), []);
+      var i_587207686 = 0;
+      var L_587207687 = (colontmp__587207685).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207680 < L_587207681)) break Label3;
-            x_1577063720 = colontmp__587207679[chckIndx(i_587207680, 0, (colontmp__587207679).length - 1)];
+          if (!(i_587207686 < L_587207687)) break Label3;
+            x_1577063720 = colontmp__587207685[chckIndx(i_587207686, 0, (colontmp__587207685).length - 1)];
             Label4: {
               if (!(is_dial_control_u0__OOZOOZsrcZicaptainZrulesZparts(x_1577063720))) {
               break Label4;
@@ -27663,8 +27675,8 @@ function dial_number_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, t_p1) {
               
               n_1577063716 = addInt(n_1577063716, 1);
             };
-            i_587207680 += 1;
-            if (!(((colontmp__587207679).length == L_587207681))) {
+            i_587207686 += 1;
+            if (!(((colontmp__587207685).length == L_587207687))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -27693,22 +27705,22 @@ function same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, id_p2) {
 
   var result_1577063735 = null;
 
-    var HEX3Aenv_587207613 = null;
-    HEX3Aenv_587207613 = {m_type: NTI587204131, id_0: [], what_1: []};
-    HEX3Aenv_587207613.id_0 = nimCopy(null, id_p2, NTI33554449);
+    var HEX3Aenv_587207619 = null;
+    HEX3Aenv_587207619 = {m_type: NTI587204131, id_0: [], what_1: []};
+    HEX3Aenv_587207619.id_0 = nimCopy(null, id_p2, NTI33554449);
     var t_1577063736 = same_as_u0__OOZOOZsrcZicaptainZrulesZparts(c_p1);
     if (HEX3DHEX3D_u1__pureZjson(t_1577063736, null)) {
-    fail_u0__OOZOOZsrcZicaptainZrulesZv1((HEX3Aenv_587207613.id_0).concat(makeNimstrLit(": `same_as` is an object naming a control ({\"kind\": \"switch\", \"index\": 1})")));
+    fail_u0__OOZOOZsrcZicaptainZrulesZv1((HEX3Aenv_587207619.id_0).concat(makeNimstrLit(": `same_as` is an object naming a control ({\"kind\": \"switch\", \"index\": 1})")));
     }
     
     var kind_1577063737 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p1, [107,105,110,100]), []);
     var tk_1577063738 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577063736, [107,105,110,100]), []);
-    HEX3Aenv_587207613.what_1 = nimCopy(null, same_text_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577063736), NTI33554449);
+    HEX3Aenv_587207619.what_1 = nimCopy(null, same_text_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577063736), NTI33554449);
     var pressed_1577063742 = false;
     switch (toJSStr(tk_1577063738)) {
     case "switch":
       if (!(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(1, 16), getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577063736, [105,110,100,101,120]), 0)))) {
-      Temporary1 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary1.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary1.ClE_0 = HEX3Aenv_587207613;
+      Temporary1 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary1.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary1.ClE_0 = HEX3Aenv_587207619;
       Temporary1([116,104,101,114,101,39,115,32,110,111,32,115,117,99,104,32,102,111,111,116,115,119,105,116,99,104]);
       }
       
@@ -27718,7 +27730,7 @@ function same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, id_p2) {
     case "expression":
       var j_1577063819 = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577063736, [105,110,100,101,120]), 0);
       if (!(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(1, 2), j_1577063819))) {
-      Temporary2 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary2.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary2.ClE_0 = HEX3Aenv_587207613;
+      Temporary2 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary2.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary2.ClE_0 = HEX3Aenv_587207619;
       Temporary2([116,104,101,114,101,39,115,32,110,111,32,115,117,99,104,32,106,97,99,107]);
       }
       
@@ -27733,20 +27745,20 @@ function same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, id_p2) {
       var found_1577063896 = false;
       Label3: {
         var x_1577063900 = null;
-        var colontmp__587207663 = [];
-        colontmp__587207663 = getElems_u0__pureZjson(l_p0.every, []);
-        var i_587207664 = 0;
-        var L_587207665 = (colontmp__587207663).length;
+        var colontmp__587207669 = [];
+        colontmp__587207669 = getElems_u0__pureZjson(l_p0.every, []);
+        var i_587207670 = 0;
+        var L_587207671 = (colontmp__587207669).length;
         Label4: {
             Label5: while (true) {
-            if (!(i_587207664 < L_587207665)) break Label5;
-              x_1577063900 = colontmp__587207663[chckIndx(i_587207664, 0, (colontmp__587207663).length - 1)];
+            if (!(i_587207670 < L_587207671)) break Label5;
+              x_1577063900 = colontmp__587207669[chckIndx(i_587207670, 0, (colontmp__587207669).length - 1)];
               if ((eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577063900, [107,105,110,100]), []), [112,97,100]) && names_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577063736, x_1577063900))) {
               found_1577063896 = true;
               }
               
-              i_587207664 += 1;
-              if (!(((colontmp__587207663).length == L_587207665))) {
+              i_587207670 += 1;
+              if (!(((colontmp__587207669).length == L_587207671))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -27754,7 +27766,7 @@ function same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, id_p2) {
         };
       };
       if (!(found_1577063896)) {
-      Temporary6 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary6.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary6.ClE_0 = HEX3Aenv_587207613;
+      Temporary6 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary6.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary6.ClE_0 = HEX3Aenv_587207619;
       Temporary6([116,104,101,32,114,105,103,32,100,111,101,115,110,39,116,32,112,108,97,121,32,116,104,97,116,32,112,97,100,32,40,97,32,96,112,97,100,96,32,99,111,110,116,114,111,108,41]);
       }
       
@@ -27766,7 +27778,7 @@ function same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, id_p2) {
     case "fader":
       if ((eqStrings(tk_1577063738, [101,110,99,111,100,101,114]) && HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577063736, [103,101,97,114]), null))) {
       if (!(is_lab_encoder_u0__OOZOOZsrcZicaptainZrulesZparts(c_p1))) {
-      Temporary7 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary7.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary7.ClE_0 = HEX3Aenv_587207613;
+      Temporary7 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary7.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary7.ClE_0 = HEX3Aenv_587207619;
       Temporary7(makeNimstrLit("only a controller\'s encoder mirrors the pedal\'s (turned, pushed and held, the menus too)"));
       }
       
@@ -27775,7 +27787,7 @@ function same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, id_p2) {
       else {
         var d_1577063933 = dial_number_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, t_1577063736);
         if ((d_1577063933 < 0)) {
-        Temporary8 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary8.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary8.ClE_0 = HEX3Aenv_587207613;
+        Temporary8 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary8.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary8.ClE_0 = HEX3Aenv_587207619;
         Temporary8(([116,104,101,32,114,105,103,32,104,97,115,32,110,111,32,115,117,99,104,32]).concat(tk_1577063738,[32,40,97,32,96],tk_1577063738,[96,32,99,111,110,116,114,111,108,32,116,117,114,110,105,110,103,32,107,110,111,98,115,41]));
         }
         
@@ -27784,22 +27796,22 @@ function same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, id_p2) {
       
       break;
     default: 
-      Temporary9 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary9.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary9.ClE_0 = HEX3Aenv_587207613;
+      Temporary9 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary9.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary9.ClE_0 = HEX3Aenv_587207619;
       Temporary9(makeNimstrLit("`same_as` names a footswitch, an expression jack, the encoder, a pad, or a controller\'s knob, fader or encoder"));
       break;
     }
     if (names_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577063736, c_p1)) {
-    Temporary10 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary10.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary10.ClE_0 = HEX3Aenv_587207613;
+    Temporary10 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary10.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary10.ClE_0 = HEX3Aenv_587207619;
     Temporary10([116,104,97,116,39,115,32,105,116,115,101,108,102]);
     }
     
     if ((pressed_1577063742 && !(contains_u1__stdZenumutils([[112,97,100], [115,119,105,116,99,104], [101,120,112,114,101,115,115,105,111,110]], kind_1577063737)))) {
-    Temporary11 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary11.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary11.ClE_0 = HEX3Aenv_587207613;
+    Temporary11 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary11.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary11.ClE_0 = HEX3Aenv_587207619;
     Temporary11(([105,116,39,115,32,112,114,101,115,115,101,100,44,32,97,110,100,32,97,32]).concat(kind_1577063737,[32,105,115,32,116,117,114,110,101,100]));
     }
     
     if ((!(pressed_1577063742) && contains_u1__stdZenumutils([[112,97,100], [115,119,105,116,99,104]], kind_1577063737))) {
-    Temporary12 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary12.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary12.ClE_0 = HEX3Aenv_587207613;
+    Temporary12 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary12.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary12.ClE_0 = HEX3Aenv_587207619;
     if (eqStrings(tk_1577063738, [101,120,112,114,101,115,115,105,111,110])) {
     Temporary13 = [32,40,97,32,106,97,99,107,32,115,101,116,32,117,112,32,97,115,32,97,32,115,119,105,116,99,104,32,105,115,32,111,110,101,32,116,111,32,109,105,114,114,111,114,41];
     }
@@ -27812,21 +27824,21 @@ function same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, id_p2) {
     
     Label14: {
       var x_1577064059 = null;
-      var colontmp__587207668 = [];
-      colontmp__587207668 = getElems_u0__pureZjson(l_p0.every, []);
-      var i_587207669 = 0;
-      var L_587207670 = (colontmp__587207668).length;
+      var colontmp__587207674 = [];
+      colontmp__587207674 = getElems_u0__pureZjson(l_p0.every, []);
+      var i_587207675 = 0;
+      var L_587207676 = (colontmp__587207674).length;
       Label15: {
           Label16: while (true) {
-          if (!(i_587207669 < L_587207670)) break Label16;
-            x_1577064059 = colontmp__587207668[chckIndx(i_587207669, 0, (colontmp__587207668).length - 1)];
+          if (!(i_587207675 < L_587207676)) break Label16;
+            x_1577064059 = colontmp__587207674[chckIndx(i_587207675, 0, (colontmp__587207674).length - 1)];
             if ((names_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577063736, x_1577064059) && !(HEX3DHEX3D_u1__pureZjson(same_as_u0__OOZOOZsrcZicaptainZrulesZparts(x_1577064059), null)))) {
-            Temporary17 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207613); Temporary17.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary17.ClE_0 = HEX3Aenv_587207613;
+            Temporary17 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1.bind(HEX3Aenv_587207619); Temporary17.ClP_0 = refuse_u0__OOZOOZsrcZicaptainZrulesZv1; Temporary17.ClE_0 = HEX3Aenv_587207619;
             Temporary17(([116,104,97,116,32,105,116,115,101,108,102,32,109,105,114,114,111,114,115,32]).concat(same_text_u0__OOZOOZsrcZicaptainZrulesZparts(same_as_u0__OOZOOZsrcZicaptainZrulesZparts(x_1577064059)),[32,40,111,110,101,32,108,101,118,101,108,32,111,110,108,121,41]));
             }
             
-            i_587207669 += 1;
-            if (!(((colontmp__587207668).length == L_587207670))) {
+            i_587207675 += 1;
+            if (!(((colontmp__587207674).length == L_587207676))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -27952,25 +27964,25 @@ function states_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1) {
     var any_1577063650 = false;
     Label1: {
       var x_1577063651 = null;
-      var colontmp__587207685 = null;
-      colontmp__587207685 = HEX5BHEX5D_u1__pureZjson(c_p1, [115,116,97,116,101,115]);
-      if (!((colontmp__587207685.kind == 6))) {
-      failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207685.kind, NTI721420291)));
+      var colontmp__587207691 = null;
+      colontmp__587207691 = HEX5BHEX5D_u1__pureZjson(c_p1, [115,116,97,116,101,115]);
+      if (!((colontmp__587207691.kind == 6))) {
+      failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207691.kind, NTI721420291)));
       }
       
       Label2: {
-        var i_587207687 = null;
-        var colontmp__587207688 = [];
-        var Temporary3 = colontmp__587207685;
+        var i_587207693 = null;
+        var colontmp__587207694 = [];
+        var Temporary3 = colontmp__587207691;
         if (ConstSet201[Temporary3.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary3.kind, NTI721420291)); }
-        colontmp__587207688 = Temporary3.elems;
-        var i_587207689 = 0;
-        var L_587207690 = (colontmp__587207688).length;
+        colontmp__587207694 = Temporary3.elems;
+        var i_587207695 = 0;
+        var L_587207696 = (colontmp__587207694).length;
         Label4: {
             Label5: while (true) {
-            if (!(i_587207689 < L_587207690)) break Label5;
-              i_587207687 = colontmp__587207688[chckIndx(i_587207689, 0, (colontmp__587207688).length - 1)];
-              x_1577063651 = i_587207687;
+            if (!(i_587207695 < L_587207696)) break Label5;
+              i_587207693 = colontmp__587207694[chckIndx(i_587207695, 0, (colontmp__587207694).length - 1)];
+              x_1577063651 = i_587207693;
               Label6: {
                 var col_1577063652 = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577063651, [99,111,108,111,114]), 0);
                 if ((col_1577063652 <= 0)) {
@@ -27996,8 +28008,8 @@ function states_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1) {
                 
                 HEX5BHEX5DHEX3D_u2__pureZjson(cs_1577063649, getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(x_1577063651, [105,100]), []), Temporary8);
               };
-              i_587207689 += 1;
-              if (!(((colontmp__587207688).length == L_587207690))) {
+              i_587207695 += 1;
+              if (!(((colontmp__587207694).length == L_587207696))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -28098,9 +28110,9 @@ function lower_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, light_p2, id_p3
 
   BeforeRet: {
     if (((light_p2.kind == 2) || (light_p2.kind == 4))) {
-    var colontmp__587207692 = HEX25_u0__pureZjson(shade_text_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, light_p2, 0, 100));
-    var colontmp__587207693 = null;
-    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207692, Field1: colontmp__587207693}, NTI1577068642);
+    var colontmp__587207698 = HEX25_u0__pureZjson(shade_text_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, light_p2, 0, 100));
+    var colontmp__587207699 = null;
+    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207698, Field1: colontmp__587207699}, NTI1577068642);
     break BeforeRet;
     }
     
@@ -28109,9 +28121,9 @@ function lower_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, light_p2, id_p3
     }
     
     if (eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(light_p2, [119,104,105,108,101]), []), [100,111,119,110])) {
-    var colontmp__587207694 = lit_unlit_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX25_u7__pureZjson([nimCopy(null, {Field0: [99,116,108], Field1: HEX25_u0__pureZjson(id_p3)}, NTI1577068655), nimCopy(null, {Field0: [112,114,111,112], Field1: HEX25_u0__pureZjson([100,111,119,110])}, NTI1577068655)]), light_p2, id_p3);
-    var colontmp__587207695 = null;
-    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207694, Field1: colontmp__587207695}, NTI1577068642);
+    var colontmp__587207700 = lit_unlit_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX25_u7__pureZjson([nimCopy(null, {Field0: [99,116,108], Field1: HEX25_u0__pureZjson(id_p3)}, NTI1577068655), nimCopy(null, {Field0: [112,114,111,112], Field1: HEX25_u0__pureZjson([100,111,119,110])}, NTI1577068655)]), light_p2, id_p3);
+    var colontmp__587207701 = null;
+    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207700, Field1: colontmp__587207701}, NTI1577068642);
     break BeforeRet;
     }
     
@@ -28119,30 +28131,30 @@ function lower_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, light_p2, id_p3
     var x_1577063514 = lit_unlit_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, lower_expr_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(light_p2, [119,104,101,110])), light_p2, id_p3);
     Label1: {
       var e_1577063518 = null;
-      var colontmp__587207697 = [];
-      colontmp__587207697 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(light_p2, [101,108,105,102]), []);
-      var i_587207698 = 0;
-      var L_587207699 = (colontmp__587207697).length;
+      var colontmp__587207703 = [];
+      colontmp__587207703 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(light_p2, [101,108,105,102]), []);
+      var i_587207704 = 0;
+      var L_587207705 = (colontmp__587207703).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207698 < L_587207699)) break Label3;
-            e_1577063518 = colontmp__587207697[chckIndx(i_587207698, 0, (colontmp__587207697).length - 1)];
+          if (!(i_587207704 < L_587207705)) break Label3;
+            e_1577063518 = colontmp__587207703[chckIndx(i_587207704, 0, (colontmp__587207703).length - 1)];
             if ((!((e_1577063518.kind == 5)) || HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577063518, [119,104,101,110]), null))) {
             fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_p3).concat([58,32,101,97,99,104,32,111,102,32,97,32,108,105,103,104,116,39,115,32,101,108,105,102,32,104,97,115,32,97,32,119,104,101,110]));
             }
             
             add_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(x_1577063514, [99,111,110,100]), HEX25_u7__pureZjson([nimCopy(null, {Field0: [119,104,101,110], Field1: lower_expr_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(e_1577063518, [119,104,101,110]))}, NTI1577068710), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__pureZjson(shade_text_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, e_1577063518, 0, 100))}, NTI1577068710)]));
-            i_587207698 += 1;
-            if (!(((colontmp__587207697).length == L_587207699))) {
+            i_587207704 += 1;
+            if (!(((colontmp__587207703).length == L_587207705))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    var colontmp__587207701 = x_1577063514;
-    var colontmp__587207702 = null;
-    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207701, Field1: colontmp__587207702}, NTI1577068642);
+    var colontmp__587207707 = x_1577063514;
+    var colontmp__587207708 = null;
+    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207707, Field1: colontmp__587207708}, NTI1577068642);
     break BeforeRet;
     }
     
@@ -28155,18 +28167,18 @@ function lower_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, light_p2, id_p3
     Label4: {
       var k_1577063548 = [];
       var v_1577063549 = null;
-      var colontmp__587207704 = ({data: [], counter: 0, first: 0, last: 0});
-      colontmp__587207704 = nimCopy(colontmp__587207704, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(light_p2, [99,111,108,111,114,115]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
-      var L_587207705 = len_u4__pureZjson(colontmp__587207704);
-      if ((0 < colontmp__587207704.counter)) {
-      var h_587207706 = colontmp__587207704.first;
+      var colontmp__587207710 = ({data: [], counter: 0, first: 0, last: 0});
+      colontmp__587207710 = nimCopy(colontmp__587207710, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(light_p2, [99,111,108,111,114,115]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
+      var L_587207711 = len_u4__pureZjson(colontmp__587207710);
+      if ((0 < colontmp__587207710.counter)) {
+      var h_587207712 = colontmp__587207710.first;
       Label5: {
           Label6: while (true) {
-          if (!(0 <= h_587207706)) break Label6;
-            var nxt_587207708 = colontmp__587207704.data[chckIndx(h_587207706, 0, (colontmp__587207704.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(colontmp__587207704.data[chckIndx(h_587207706, 0, (colontmp__587207704.data).length - 1)].Field0)) {
-            k_1577063548 = colontmp__587207704.data[chckIndx(h_587207706, 0, (colontmp__587207704.data).length - 1)].Field2;
-            v_1577063549 = colontmp__587207704.data[chckIndx(h_587207706, 0, (colontmp__587207704.data).length - 1)].Field3;
+          if (!(0 <= h_587207712)) break Label6;
+            var nxt_587207714 = colontmp__587207710.data[chckIndx(h_587207712, 0, (colontmp__587207710.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(colontmp__587207710.data[chckIndx(h_587207712, 0, (colontmp__587207710.data).length - 1)].Field0)) {
+            k_1577063548 = colontmp__587207710.data[chckIndx(h_587207712, 0, (colontmp__587207710.data).length - 1)].Field2;
+            v_1577063549 = colontmp__587207710.data[chckIndx(h_587207712, 0, (colontmp__587207710.data).length - 1)].Field3;
             if (((v_1577063549.kind == 5) && !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(v_1577063549, [119,104,101,110]), null)))) {
             Temporary7 = lit_unlit_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, lower_expr_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(v_1577063549, [119,104,101,110])), v_1577063549, id_p3);
             }
@@ -28179,13 +28191,13 @@ function lower_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, light_p2, id_p3
             }
             }
             HEX5BHEX5DHEX3D_u2__pureZjson(cs_1577063543, k_1577063548, Temporary7);
-            if (!((len_u4__pureZjson(colontmp__587207704) == L_587207705))) {
+            if (!((len_u4__pureZjson(colontmp__587207710) == L_587207711))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
             }
             
-            h_587207706 = nxt_587207708;
+            h_587207712 = nxt_587207714;
           }
       };
       }
@@ -28206,39 +28218,39 @@ function lower_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, light_p2, id_p3
     Label9: {
       var k_1577063594 = [];
       var v_1577063595 = null;
-      var colontmp__587207710 = null;
-      colontmp__587207710 = HEX5BHEX5D_u1__pureZjson(light_p2, [108,97,98,101,108,115]);
-      if (!((colontmp__587207710.kind == 5))) {
-      failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207710.kind, NTI721420291)));
+      var colontmp__587207716 = null;
+      colontmp__587207716 = HEX5BHEX5D_u1__pureZjson(light_p2, [108,97,98,101,108,115]);
+      if (!((colontmp__587207716.kind == 5))) {
+      failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207716.kind, NTI721420291)));
       }
       
       Label10: {
-        var key_587207712 = [];
-        var val_587207713 = null;
-        var colontmp__587207714 = ({data: [], counter: 0, first: 0, last: 0});
-        var Temporary11 = colontmp__587207710;
+        var key_587207718 = [];
+        var val_587207719 = null;
+        var colontmp__587207720 = ({data: [], counter: 0, first: 0, last: 0});
+        var Temporary11 = colontmp__587207716;
         if (ConstSet202[Temporary11.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary11.kind, NTI721420291)); }
-        colontmp__587207714 = nimCopy(colontmp__587207714, Temporary11.fields, NTI721420302);
-        var L_587207715 = len_u4__pureZjson(colontmp__587207714);
-        if ((0 < colontmp__587207714.counter)) {
-        var h_587207716 = colontmp__587207714.first;
+        colontmp__587207720 = nimCopy(colontmp__587207720, Temporary11.fields, NTI721420302);
+        var L_587207721 = len_u4__pureZjson(colontmp__587207720);
+        if ((0 < colontmp__587207720.counter)) {
+        var h_587207722 = colontmp__587207720.first;
         Label12: {
             Label13: while (true) {
-            if (!(0 <= h_587207716)) break Label13;
-              var nxt_587207718 = colontmp__587207714.data[chckIndx(h_587207716, 0, (colontmp__587207714.data).length - 1)].Field1;
-              if (isFilled_u0__pureZcollectionsZtables(colontmp__587207714.data[chckIndx(h_587207716, 0, (colontmp__587207714.data).length - 1)].Field0)) {
-              key_587207712 = colontmp__587207714.data[chckIndx(h_587207716, 0, (colontmp__587207714.data).length - 1)].Field2;
-              val_587207713 = colontmp__587207714.data[chckIndx(h_587207716, 0, (colontmp__587207714.data).length - 1)].Field3;
-              k_1577063594 = key_587207712;
-              v_1577063595 = val_587207713;
+            if (!(0 <= h_587207722)) break Label13;
+              var nxt_587207724 = colontmp__587207720.data[chckIndx(h_587207722, 0, (colontmp__587207720.data).length - 1)].Field1;
+              if (isFilled_u0__pureZcollectionsZtables(colontmp__587207720.data[chckIndx(h_587207722, 0, (colontmp__587207720.data).length - 1)].Field0)) {
+              key_587207718 = colontmp__587207720.data[chckIndx(h_587207722, 0, (colontmp__587207720.data).length - 1)].Field2;
+              val_587207719 = colontmp__587207720.data[chckIndx(h_587207722, 0, (colontmp__587207720.data).length - 1)].Field3;
+              k_1577063594 = key_587207718;
+              v_1577063595 = val_587207719;
               HEX5BHEX5DHEX3D_u2__pureZjson(ls_1577063593, k_1577063594, v_1577063595);
-              if (!((len_u4__pureZjson(colontmp__587207714) == L_587207715))) {
+              if (!((len_u4__pureZjson(colontmp__587207720) == L_587207721))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
               }
               
               }
               
-              h_587207716 = nxt_587207718;
+              h_587207722 = nxt_587207724;
             }
         };
         }
@@ -28248,23 +28260,23 @@ function lower_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1, light_p2, id_p3
     lab_1577063592 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577063542)}, NTI1577068860)])}, NTI1577068858), nimCopy(null, {Field0: [99,97,115,101,115], Field1: ls_1577063593}, NTI1577068858), nimCopy(null, {Field0: [101,108,115,101], Field1: HEX25_u0__pureZjson([])}, NTI1577068858)]);
     }
     
-    var colontmp__587207719 = col_1577063591;
-    var colontmp__587207720 = lab_1577063592;
-    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207719, Field1: colontmp__587207720}, NTI1577068642);
+    var colontmp__587207725 = col_1577063591;
+    var colontmp__587207726 = lab_1577063592;
+    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207725, Field1: colontmp__587207726}, NTI1577068642);
     break BeforeRet;
     }
     
     if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(light_p2, [112,97,100]), null))) {
-    var colontmp__587207721 = pad_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, light_p2, (id_p3).concat([47,108,105,103,104,116]));
-    var colontmp__587207722 = null;
-    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207721, Field1: colontmp__587207722}, NTI1577068642);
+    var colontmp__587207727 = pad_light_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, light_p2, (id_p3).concat([47,108,105,103,104,116]));
+    var colontmp__587207728 = null;
+    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207727, Field1: colontmp__587207728}, NTI1577068642);
     break BeforeRet;
     }
     
     if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(light_p2, [99,111,108,111,114]), null))) {
-    var colontmp__587207723 = HEX25_u0__pureZjson(shade_text_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, light_p2, 0, 100));
-    var colontmp__587207724 = null;
-    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207723, Field1: colontmp__587207724}, NTI1577068642);
+    var colontmp__587207729 = HEX25_u0__pureZjson(shade_text_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, light_p2, 0, 100));
+    var colontmp__587207730 = null;
+    result_1577063485 = nimCopy(result_1577063485, {Field0: colontmp__587207729, Field1: colontmp__587207730}, NTI1577068642);
     break BeforeRet;
     }
     
@@ -28283,12 +28295,12 @@ function name_words_u0__OOZOOZsrcZicaptainZrulesZknob95edit(name_p0) {
     var w_1644167558 = [];
     Label1: {
       var ch_1644167559 = 0;
-      var i_587207827 = 0;
-      var L_587207828 = (name_p0).length;
+      var i_587207833 = 0;
+      var L_587207834 = (name_p0).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207827 < L_587207828)) break Label3;
-            ch_1644167559 = name_p0[chckIndx(i_587207827, 0, (name_p0).length - 1)];
+          if (!(i_587207833 < L_587207834)) break Label3;
+            ch_1644167559 = name_p0[chckIndx(i_587207833, 0, (name_p0).length - 1)];
               if ((ConstSet204[ch_1644167559] != undefined)) Temporary4 = true; else {                Temporary4 = (128 <= ch_1644167559);              }            if (Temporary4) {
             addChar(w_1644167558, ch_1644167559);;
             }
@@ -28299,8 +28311,8 @@ function name_words_u0__OOZOOZsrcZicaptainZrulesZknob95edit(name_p0) {
             w_1644167558 = nimCopy(null, [], NTI33554449);
             }
             }
-            i_587207827 += 1;
-            if (!(((name_p0).length == L_587207828))) {
+            i_587207833 += 1;
+            if (!(((name_p0).length == L_587207834))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(272, 11) `len(a) == L` the length of the string changed while iterating over it"));
             }
             
@@ -28328,13 +28340,13 @@ function same_word_u0__OOZOOZsrcZicaptainZrulesZknob95edit(a_p0, b_p1) {
     
     Label1: {
       var i_1644167583 = 0;
-      var colontmp__587207831 = 0;
-      colontmp__587207831 = (a_p0).length;
-      var i_587207832 = 0;
+      var colontmp__587207837 = 0;
+      colontmp__587207837 = (a_p0).length;
+      var i_587207838 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207832 < colontmp__587207831)) break Label3;
-            i_1644167583 = i_587207832;
+          if (!(i_587207838 < colontmp__587207837)) break Label3;
+            i_1644167583 = i_587207838;
             var x_1644167584 = a_p0[chckIndx(i_1644167583, 0, (a_p0).length - 1)];
             var y_1644167585 = b_p1[chckIndx(i_1644167583, 0, (b_p1).length - 1)];
             if ((ConstSet205[x_1644167584] != undefined)) {
@@ -28350,7 +28362,7 @@ function same_word_u0__OOZOOZsrcZicaptainZrulesZknob95edit(a_p0, b_p1) {
             break BeforeRet;
             }
             
-            i_587207832 = addInt(i_587207832, 1);
+            i_587207838 = addInt(i_587207838, 1);
           }
       };
     };
@@ -28367,19 +28379,19 @@ function all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit(at_p0) {
   BeforeRet: {
     Label1: {
       var w_1644167650 = [];
-      var i_587207729 = 0;
-      var L_587207730 = (this.words_0).length;
+      var i_587207735 = 0;
+      var L_587207736 = (this.words_0).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207729 < L_587207730)) break Label3;
-            w_1644167650 = this.words_0[chckIndx(i_587207729, 0, (this.words_0).length - 1)];
+          if (!(i_587207735 < L_587207736)) break Label3;
+            w_1644167650 = this.words_0[chckIndx(i_587207735, 0, (this.words_0).length - 1)];
             if (!(same_word_u0__OOZOOZsrcZicaptainZrulesZknob95edit(at_p0(w_1644167650), at_p0(this.words_0[chckIndx(0, 0, (this.words_0).length - 1)])))) {
             result_1644167649 = false;
             break BeforeRet;
             }
             
-            i_587207729 += 1;
-            if (!(((this.words_0).length == L_587207730))) {
+            i_587207735 += 1;
+            if (!(((this.words_0).length == L_587207736))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -28418,13 +28430,13 @@ function HEX5BHEX5D_u2__OOZOOZsrcZicaptainZrulesZknob95edit(s_p0, x_p1) {
     var L_1644167737 = addInt(subInt(x_p1.b, a_1644167735), 1);
     result_1644167733 = new Array(chckRange(L_1644167737, 0, 2147483647)); for (var i = 0 ; i < chckRange(L_1644167737, 0, 2147483647) ; ++i) { result_1644167733[i] = []; }    Label1: {
       var i_1644167746 = 0;
-      var i_587207835 = 0;
+      var i_587207841 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207835 < L_1644167737)) break Label3;
-            i_1644167746 = i_587207835;
+          if (!(i_587207841 < L_1644167737)) break Label3;
+            i_1644167746 = i_587207841;
             result_1644167733[chckIndx(i_1644167746, 0, (result_1644167733).length - 1)] = nimCopy(null, s_p0[chckIndx(addInt(i_1644167746, a_1644167735), 0, (s_p0).length - 1)], NTI33554449);
-            i_587207835 = addInt(i_587207835, 1);
+            i_587207841 = addInt(i_587207841, 1);
           }
       };
     };
@@ -28445,20 +28457,20 @@ function knob_shorts_u0__OOZOOZsrcZicaptainZrulesZknob95edit(names_p0) {
 
   var result_1644167602 = [];
 
-    var HEX3Aenv_587207737 = null;
-    HEX3Aenv_587207737 = {m_type: NTI587204160, words_0: [], head_1: 0, tail_2: 0};
-    HEX3Aenv_587207737.words_0 = [];
+    var HEX3Aenv_587207743 = null;
+    HEX3Aenv_587207743 = {m_type: NTI587204160, words_0: [], head_1: 0, tail_2: 0};
+    HEX3Aenv_587207743.words_0 = [];
     Label1: {
       var n_1644167607 = [];
-      var i_587207803 = 0;
-      var L_587207804 = (names_p0).length;
+      var i_587207809 = 0;
+      var L_587207810 = (names_p0).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207803 < L_587207804)) break Label3;
-            n_1644167607 = names_p0[chckIndx(i_587207803, 0, (names_p0).length - 1)];
-            HEX3Aenv_587207737.words_0.push(name_words_u0__OOZOOZsrcZicaptainZrulesZknob95edit(n_1644167607));;
-            i_587207803 += 1;
-            if (!(((names_p0).length == L_587207804))) {
+          if (!(i_587207809 < L_587207810)) break Label3;
+            n_1644167607 = names_p0[chckIndx(i_587207809, 0, (names_p0).length - 1)];
+            HEX3Aenv_587207743.words_0.push(name_words_u0__OOZOOZsrcZicaptainZrulesZknob95edit(n_1644167607));;
+            i_587207809 += 1;
+            if (!(((names_p0).length == L_587207810))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -28469,51 +28481,51 @@ function knob_shorts_u0__OOZOOZsrcZicaptainZrulesZknob95edit(names_p0) {
     var fewest_1644167619 = 2147483647;
     Label4: {
       var w_1644167641 = [];
-      var i_587207807 = 0;
-      var L_587207808 = (HEX3Aenv_587207737.words_0).length;
+      var i_587207813 = 0;
+      var L_587207814 = (HEX3Aenv_587207743.words_0).length;
       Label5: {
           Label6: while (true) {
-          if (!(i_587207807 < L_587207808)) break Label6;
-            w_1644167641 = HEX3Aenv_587207737.words_0[chckIndx(i_587207807, 0, (HEX3Aenv_587207737.words_0).length - 1)];
+          if (!(i_587207813 < L_587207814)) break Label6;
+            w_1644167641 = HEX3Aenv_587207743.words_0[chckIndx(i_587207813, 0, (HEX3Aenv_587207743.words_0).length - 1)];
             fewest_1644167619 = nimMin(fewest_1644167619, (w_1644167641).length);
-            i_587207807 += 1;
-            if (!(((HEX3Aenv_587207737.words_0).length == L_587207808))) {
+            i_587207813 += 1;
+            if (!(((HEX3Aenv_587207743.words_0).length == L_587207814))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    HEX3Aenv_587207737.head_1 = 0;
+    HEX3Aenv_587207743.head_1 = 0;
     Label7: {
         Label8: while (true) {
-          if (!(HEX3Aenv_587207737.head_1 < subInt(fewest_1644167619, 1))) Temporary9 = false; else {            Temporary10 = all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587207737); Temporary10.ClP_0 = all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary10.ClE_0 = HEX3Aenv_587207737;
-            Temporary11 = HEX3Aanonymous_u0__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587207737); Temporary11.ClP_0 = HEX3Aanonymous_u0__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary11.ClE_0 = HEX3Aenv_587207737;
+          if (!(HEX3Aenv_587207743.head_1 < subInt(fewest_1644167619, 1))) Temporary9 = false; else {            Temporary10 = all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587207743); Temporary10.ClP_0 = all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary10.ClE_0 = HEX3Aenv_587207743;
+            Temporary11 = HEX3Aanonymous_u0__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587207743); Temporary11.ClP_0 = HEX3Aanonymous_u0__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary11.ClE_0 = HEX3Aenv_587207743;
             Temporary9 = Temporary10(Temporary11);          }        if (!Temporary9) break Label8;
-          HEX3Aenv_587207737.head_1 = addInt(HEX3Aenv_587207737.head_1, 1);
+          HEX3Aenv_587207743.head_1 = addInt(HEX3Aenv_587207743.head_1, 1);
         }
     };
-    HEX3Aenv_587207737.tail_2 = 0;
+    HEX3Aenv_587207743.tail_2 = 0;
     Label12: {
         Label13: while (true) {
-          if (!(addInt(HEX3Aenv_587207737.head_1, HEX3Aenv_587207737.tail_2) < subInt(fewest_1644167619, 1))) Temporary14 = false; else {            Temporary15 = all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587207737); Temporary15.ClP_0 = all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary15.ClE_0 = HEX3Aenv_587207737;
-            Temporary16 = HEX3Aanonymous_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587207737); Temporary16.ClP_0 = HEX3Aanonymous_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary16.ClE_0 = HEX3Aenv_587207737;
+          if (!(addInt(HEX3Aenv_587207743.head_1, HEX3Aenv_587207743.tail_2) < subInt(fewest_1644167619, 1))) Temporary14 = false; else {            Temporary15 = all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587207743); Temporary15.ClP_0 = all_same_u0__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary15.ClE_0 = HEX3Aenv_587207743;
+            Temporary16 = HEX3Aanonymous_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587207743); Temporary16.ClP_0 = HEX3Aanonymous_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary16.ClE_0 = HEX3Aenv_587207743;
             Temporary14 = Temporary15(Temporary16);          }        if (!Temporary14) break Label13;
-          HEX3Aenv_587207737.tail_2 = addInt(HEX3Aenv_587207737.tail_2, 1);
+          HEX3Aenv_587207743.tail_2 = addInt(HEX3Aenv_587207743.tail_2, 1);
         }
     };
     Label17: {
       var w_1644167705 = null;
       var w_1644167705_Idx = 0;
-      var i_587207814 = 0;
-      var L_587207815 = (HEX3Aenv_587207737.words_0).length;
+      var i_587207820 = 0;
+      var L_587207821 = (HEX3Aenv_587207743.words_0).length;
       Label18: {
           Label19: while (true) {
-          if (!(i_587207814 < L_587207815)) break Label19;
-            w_1644167705 = HEX3Aenv_587207737.words_0; w_1644167705_Idx = chckIndx(i_587207814, 0, (HEX3Aenv_587207737.words_0).length - 1);
-            w_1644167705[w_1644167705_Idx] = nimCopy(null, HEX5BHEX5D_u2__OOZOOZsrcZicaptainZrulesZknob95edit(w_1644167705[w_1644167705_Idx], HEX2EHEX2E_u0__stdZstrbasics(HEX3Aenv_587207737.head_1, subInt(subInt((w_1644167705[w_1644167705_Idx]).length, HEX3Aenv_587207737.tail_2), 1))), NTI1644167611);
-            i_587207814 += 1;
-            if (!(((HEX3Aenv_587207737.words_0).length == L_587207815))) {
+          if (!(i_587207820 < L_587207821)) break Label19;
+            w_1644167705 = HEX3Aenv_587207743.words_0; w_1644167705_Idx = chckIndx(i_587207820, 0, (HEX3Aenv_587207743.words_0).length - 1);
+            w_1644167705[w_1644167705_Idx] = nimCopy(null, HEX5BHEX5D_u2__OOZOOZsrcZicaptainZrulesZknob95edit(w_1644167705[w_1644167705_Idx], HEX2EHEX2E_u0__stdZstrbasics(HEX3Aenv_587207743.head_1, subInt(subInt((w_1644167705[w_1644167705_Idx]).length, HEX3Aenv_587207743.tail_2), 1))), NTI1644167611);
+            i_587207820 += 1;
+            if (!(((HEX3Aenv_587207743.words_0).length == L_587207821))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -28525,25 +28537,25 @@ function knob_shorts_u0__OOZOOZsrcZicaptainZrulesZknob95edit(names_p0) {
     Label20: {
       var k_1644167752 = 0;
       var n_1644167753 = [];
-      var i_587207823 = 0;
-      var L_587207824 = (names_p0).length;
+      var i_587207829 = 0;
+      var L_587207830 = (names_p0).length;
       Label21: {
           Label22: while (true) {
-          if (!(i_587207823 < L_587207824)) break Label22;
-            k_1644167752 = i_587207823;
-            n_1644167753 = names_p0[chckIndx(i_587207823, 0, (names_p0).length - 1)];
+          if (!(i_587207829 < L_587207830)) break Label22;
+            k_1644167752 = i_587207829;
+            n_1644167753 = names_p0[chckIndx(i_587207829, 0, (names_p0).length - 1)];
             var s_1644167754 = [];
             Label23: {
               var w_1644167758 = [];
-              var colontmp__587207819 = null;
-              var colontmp__587207819_Idx = 0;
-              colontmp__587207819 = HEX3Aenv_587207737.words_0; colontmp__587207819_Idx = chckIndx(k_1644167752, 0, (HEX3Aenv_587207737.words_0).length - 1);
-              var i_587207820 = 0;
-              var L_587207821 = (colontmp__587207819[colontmp__587207819_Idx]).length;
+              var colontmp__587207825 = null;
+              var colontmp__587207825_Idx = 0;
+              colontmp__587207825 = HEX3Aenv_587207743.words_0; colontmp__587207825_Idx = chckIndx(k_1644167752, 0, (HEX3Aenv_587207743.words_0).length - 1);
+              var i_587207826 = 0;
+              var L_587207827 = (colontmp__587207825[colontmp__587207825_Idx]).length;
               Label24: {
                   Label25: while (true) {
-                  if (!(i_587207820 < L_587207821)) break Label25;
-                    w_1644167758 = colontmp__587207819[colontmp__587207819_Idx][chckIndx(i_587207820, 0, (colontmp__587207819[colontmp__587207819_Idx]).length - 1)];
+                  if (!(i_587207826 < L_587207827)) break Label25;
+                    w_1644167758 = colontmp__587207825[colontmp__587207825_Idx][chckIndx(i_587207826, 0, (colontmp__587207825[colontmp__587207825_Idx]).length - 1)];
                     if ((0 < (s_1644167754).length)) {
                     Temporary26 = [32];
                     }
@@ -28552,8 +28564,8 @@ function knob_shorts_u0__OOZOOZsrcZicaptainZrulesZknob95edit(names_p0) {
                     }
                     
                     nimAddStrStr(s_1644167754, (Temporary26).concat(w_1644167758));;
-                    i_587207820 += 1;
-                    if (!(((colontmp__587207819[colontmp__587207819_Idx]).length == L_587207821))) {
+                    i_587207826 += 1;
+                    if (!(((colontmp__587207825[colontmp__587207825_Idx]).length == L_587207827))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                     }
                     
@@ -28569,8 +28581,8 @@ function knob_shorts_u0__OOZOOZsrcZicaptainZrulesZknob95edit(names_p0) {
             
             var Temporary28 = nimCopy(null, Temporary27, NTI33554449);
             result_1644167602.push(Temporary28);;
-            i_587207823 += 1;
-            if (!(((names_p0).length == L_587207824))) {
+            i_587207829 += 1;
+            if (!(((names_p0).length == L_587207830))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -28596,11 +28608,11 @@ function lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1) {
     var Temporary39;
     var Temporary43;
     var Temporary44;
-        var Temporary47;
-      var Temporary51;
-            var Temporary54;
-      var Temporary56;
-      var Temporary59;
+        var Temporary51;
+      var Temporary55;
+            var Temporary58;
+      var Temporary60;
+      var Temporary63;
 
   var result_1577064063 = null;
 
@@ -29069,6 +29081,41 @@ function lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1) {
     }
     
     HEX5BHEX5DHEX3D_u2__pureZjson(result_1577064063, [101,120,112,95,109,111,100,101], HEX25_u0__pureZjson(Temporary44));
+    Label45: {
+      var a_1577066257 = null;
+      var colontmp__587207587 = [];
+      colontmp__587207587 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p1, [111,110]), [99,104,97,110,103,101]), []);
+      var i_587207588 = 0;
+      var L_587207589 = (colontmp__587207587).length;
+      Label46: {
+          Label47: while (true) {
+          if (!(i_587207588 < L_587207589)) break Label47;
+            a_1577066257 = colontmp__587207587[chckIndx(i_587207588, 0, (colontmp__587207587).length - 1)];
+            Label48: {
+              if ((!(eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577066257, [111,112]), []), [107,110,111,98])) || !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577066257, [118,97,108,117,101]), HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([112,111,115,105,116,105,111,110])}, NTI1577074862)]))))) {
+              break Label48;
+              }
+              
+              var kg_1577066341 = getOrDefault_u0__pureZjson(l_p0.gear, getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577066257, [103,101,97,114]), []));
+              var kn_1577066342 = find_in_u0__OOZOOZsrcZicaptainZrulesZparts(kg_1577066341, [107,110,111,98,115], getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577066257, [112,97,114,116]), []));
+              if ((((HEX3DHEX3D_u1__pureZjson(kn_1577066342, null) || is_builtin_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066342)) || is_number_u0__OOZOOZsrcZicaptainZrulesZparts(kg_1577066341, kn_1577066342)) || HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066342, [99,99]), null))) {
+              break Label48;
+              }
+              
+              var klo_1577066343 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066342);
+              var khi_1577066344 = knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066342);
+              var name_1577066345 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066342, [110,97,109,101]), part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066342));
+              HEX5BHEX5DHEX3D_u2__pureZjson(result_1577064063, [112,97,114,97,109,115], HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066342))}, NTI1577075080), nimCopy(null, {Field0: [108,97,98,101,108], Field1: HEX25_u0__pureZjson(name_1577066345)}, NTI1577075080), nimCopy(null, {Field0: [115,104,111,114,116], Field1: HEX25_u0__pureZjson(name_1577066345)}, NTI1577075080), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(kg_1577066341, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577075089), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066342, [99,104,97,110,110,101,108]), getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kg_1577066341, [99,104,97,110,110,101,108]), 1)))}, NTI1577075089), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(kn_1577066342, [99,99]), 0))}, NTI1577075089)]))}, NTI1577075080), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(klo_1577066343)}, NTI1577075080), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(khi_1577066344)}, NTI1577075080), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066342, [115,116,97,114,116]), middle_u0__OOZOOZsrcZicaptainZrulesZv1(klo_1577066343, khi_1577066344)))}, NTI1577075080), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577066257, [103,101,97,114]), []), part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066342)))}, NTI1577075080)])]));
+              break Label45;
+            };
+            i_587207588 += 1;
+            if (!(((colontmp__587207587).length == L_587207589))) {
+            failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
+            }
+            
+          }
+      };
+    };
     }
     
     if (((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p1, [101,100,105,116,95,107,110,111,98,115]), [])).length) && !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(c_p1, [111,110]), [104,111,108,100]), null)))) {
@@ -29080,34 +29127,34 @@ function lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1) {
     fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115,58,32],HEX24_u1__systemZdollars(len_u9__pureZjson(HEX5BHEX5D_u1__pureZjson(c_p1, [101,100,105,116,95,107,110,111,98,115]))),[32,107,110,111,98,115,59,32,97,32,115,119,105,116,99,104,32,101,100,105,116,115,32,117,112,32,116,111,32,55]));
     }
     
-    var ps_1577066259 = newJArray_u0__pureZjson();
-    var names_1577066260 = [];
-    Label45: {
-      var e_1577066261 = null;
-      var colontmp__587207586 = null;
-      colontmp__587207586 = HEX5BHEX5D_u1__pureZjson(c_p1, [101,100,105,116,95,107,110,111,98,115]);
-      if (!((colontmp__587207586.kind == 6))) {
-      failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207586.kind, NTI721420291)));
+    var ps_1577066402 = newJArray_u0__pureZjson();
+    var names_1577066403 = [];
+    Label49: {
+      var e_1577066404 = null;
+      var colontmp__587207592 = null;
+      colontmp__587207592 = HEX5BHEX5D_u1__pureZjson(c_p1, [101,100,105,116,95,107,110,111,98,115]);
+      if (!((colontmp__587207592.kind == 6))) {
+      failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207592.kind, NTI721420291)));
       }
       
-      Label46: {
-        var i_587207588 = null;
-        var colontmp__587207589 = [];
-        var Temporary47 = colontmp__587207586;
-        if (ConstSet203[Temporary47.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary47.kind, NTI721420291)); }
-        colontmp__587207589 = Temporary47.elems;
-        var i_587207590 = 0;
-        var L_587207591 = (colontmp__587207589).length;
-        Label48: {
-            Label49: while (true) {
-            if (!(i_587207590 < L_587207591)) break Label49;
-              i_587207588 = colontmp__587207589[chckIndx(i_587207590, 0, (colontmp__587207589).length - 1)];
-              e_1577066261 = i_587207588;
-              var tmpTuple_1577066262 = part_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, e_1577066261, [103,101,97,114], [107,110,111,98,115], (id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115]));
-              var kn_1577066263 = tmpTuple_1577066262["Field2"];
-              names_1577066260.push(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066263, [110,97,109,101]), getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(kn_1577066263, [105,100]), [])));;
-              i_587207590 += 1;
-              if (!(((colontmp__587207589).length == L_587207591))) {
+      Label50: {
+        var i_587207594 = null;
+        var colontmp__587207595 = [];
+        var Temporary51 = colontmp__587207592;
+        if (ConstSet203[Temporary51.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary51.kind, NTI721420291)); }
+        colontmp__587207595 = Temporary51.elems;
+        var i_587207596 = 0;
+        var L_587207597 = (colontmp__587207595).length;
+        Label52: {
+            Label53: while (true) {
+            if (!(i_587207596 < L_587207597)) break Label53;
+              i_587207594 = colontmp__587207595[chckIndx(i_587207596, 0, (colontmp__587207595).length - 1)];
+              e_1577066404 = i_587207594;
+              var tmpTuple_1577066405 = part_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, e_1577066404, [103,101,97,114], [107,110,111,98,115], (id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115]));
+              var kn_1577066406 = tmpTuple_1577066405["Field2"];
+              names_1577066403.push(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066406, [110,97,109,101]), getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(kn_1577066406, [105,100]), [])));;
+              i_587207596 += 1;
+              if (!(((colontmp__587207595).length == L_587207597))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -29115,118 +29162,118 @@ function lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1) {
         };
       };
     };
-    var shorts_1577066268 = knob_shorts_u0__OOZOOZsrcZicaptainZrulesZknob95edit(names_1577066260);
-    Label50: {
-      var k_1577066274 = 0;
-      var e_1577066275 = null;
-      var colontmp__587207594 = [];
-      var Temporary51 = HEX5BHEX5D_u1__pureZjson(c_p1, [101,100,105,116,95,107,110,111,98,115]);
-      if (ConstSet207[Temporary51.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary51.kind, NTI721420291)); }
-      colontmp__587207594 = Temporary51.elems;
-      var i_587207595 = 0;
-      var L_587207596 = (colontmp__587207594).length;
-      Label52: {
-          Label53: while (true) {
-          if (!(i_587207595 < L_587207596)) break Label53;
-            k_1577066274 = i_587207595;
-            e_1577066275 = colontmp__587207594[chckIndx(i_587207595, 0, (colontmp__587207594).length - 1)];
-            var tmpTuple_1577066276 = part_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, e_1577066275, [103,101,97,114], [107,110,111,98,115], (id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115]));
-            var gid_1577066277 = nimCopy(null, tmpTuple_1577066276["Field0"], NTI33554449);
-            var g_1577066278 = tmpTuple_1577066276["Field1"];
-            var kn_1577066279 = tmpTuple_1577066276["Field2"];
-            if (is_number_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577066278, kn_1577066279)) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115,58,32,39],gid_1577066277,[46],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066279),[39,32,104,97,115,32,110,111,32,67,67,59,32,101,100,105,116,105,110,103,32,107,110,111,98,115,32,115,101,110,100,115,32,116,104,101,109]));
+    var shorts_1577066411 = knob_shorts_u0__OOZOOZsrcZicaptainZrulesZknob95edit(names_1577066403);
+    Label54: {
+      var k_1577066417 = 0;
+      var e_1577066418 = null;
+      var colontmp__587207600 = [];
+      var Temporary55 = HEX5BHEX5D_u1__pureZjson(c_p1, [101,100,105,116,95,107,110,111,98,115]);
+      if (ConstSet207[Temporary55.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary55.kind, NTI721420291)); }
+      colontmp__587207600 = Temporary55.elems;
+      var i_587207601 = 0;
+      var L_587207602 = (colontmp__587207600).length;
+      Label56: {
+          Label57: while (true) {
+          if (!(i_587207601 < L_587207602)) break Label57;
+            k_1577066417 = i_587207601;
+            e_1577066418 = colontmp__587207600[chckIndx(i_587207601, 0, (colontmp__587207600).length - 1)];
+            var tmpTuple_1577066419 = part_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, e_1577066418, [103,101,97,114], [107,110,111,98,115], (id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115]));
+            var gid_1577066420 = nimCopy(null, tmpTuple_1577066419["Field0"], NTI33554449);
+            var g_1577066421 = tmpTuple_1577066419["Field1"];
+            var kn_1577066422 = tmpTuple_1577066419["Field2"];
+            if (is_number_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577066421, kn_1577066422)) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115,58,32,39],gid_1577066420,[46],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066422),[39,32,104,97,115,32,110,111,32,67,67,59,32,101,100,105,116,105,110,103,32,107,110,111,98,115,32,115,101,110,100,115,32,116,104,101,109]));
             }
             
-            var lo_1577066280 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066279);
-            var hi_1577066281 = knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066279);
-            var own_1577066282 = nsuStrip(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066275, [108,97,98,101,108]), []), true, true, ConstSet208);
-            var place_1577066283 = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066275, [115,119,105,116,99,104]), 0);
-            if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066275, [115,119,105,116,99,104]), null)) && ((place_1577066283 < 1) || (16 < place_1577066283)))) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115,58,32,115,119,105,116,99,104,32],HEX24_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(e_1577066275, [115,119,105,116,99,104])),[32,105,115,110,39,116,32,97,32,102,111,111,116,115,119,105,116,99,104]));
+            var lo_1577066423 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066422);
+            var hi_1577066424 = knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066422);
+            var own_1577066425 = nsuStrip(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066418, [108,97,98,101,108]), []), true, true, ConstSet208);
+            var place_1577066426 = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066418, [115,119,105,116,99,104]), 0);
+            if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066418, [115,119,105,116,99,104]), null)) && ((place_1577066426 < 1) || (16 < place_1577066426)))) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115,58,32,115,119,105,116,99,104,32],HEX24_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(e_1577066418, [115,119,105,116,99,104])),[32,105,115,110,39,116,32,97,32,102,111,111,116,115,119,105,116,99,104]));
             }
             
-            if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066275, [99,111,108,111,114]), null)) && (getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(e_1577066275, [99,111,108,111,114]), 0) < 1))) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115,58,32,99,111,108,111,114,32],HEX24_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(e_1577066275, [99,111,108,111,114])),[32,105,115,110,39,116,32,111,110,101,32,111,102,32,116,104,101,32,112,97,108,101,116,116,101,39,115]));
+            if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066418, [99,111,108,111,114]), null)) && (getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(e_1577066418, [99,111,108,111,114]), 0) < 1))) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577064064).concat([47,101,100,105,116,95,107,110,111,98,115,58,32,99,111,108,111,114,32],HEX24_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(e_1577066418, [99,111,108,111,114])),[32,105,115,110,39,116,32,111,110,101,32,111,102,32,116,104,101,32,112,97,108,101,116,116,101,39,115]));
             }
             
-            if (!(eqStrings(own_1577066282, []))) {
-            Temporary54 = own_1577066282;
+            if (!(eqStrings(own_1577066425, []))) {
+            Temporary58 = own_1577066425;
             }
             else {
-            Temporary54 = shorts_1577066268[chckIndx(k_1577066274, 0, (shorts_1577066268).length - 1)];
+            Temporary58 = shorts_1577066411[chckIndx(k_1577066417, 0, (shorts_1577066411).length - 1)];
             }
             
-            add_u0__pureZjson(ps_1577066259, HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX5BHEX5D_u1__pureZjson(kn_1577066279, [105,100])}, NTI1577074896), nimCopy(null, {Field0: [108,97,98,101,108], Field1: HEX25_u0__pureZjson(names_1577066260[chckIndx(k_1577066274, 0, (names_1577066260).length - 1)])}, NTI1577074896), nimCopy(null, {Field0: [115,104,111,114,116], Field1: HEX25_u0__pureZjson(Temporary54)}, NTI1577074896), nimCopy(null, {Field0: [115,119,105,116,99,104], Field1: HEX25_u2__pureZjson(place_1577066283)}, NTI1577074896), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577066278, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577074906), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066279, [99,104,97,110,110,101,108]), getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577066278, [99,104,97,110,110,101,108]), 1)))}, NTI1577074906), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(kn_1577066279, [99,99]), 0))}, NTI1577074906)]))}, NTI1577074896), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(lo_1577066280)}, NTI1577074896), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(hi_1577066281)}, NTI1577074896), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066279, [115,116,97,114,116]), middle_u0__OOZOOZsrcZicaptainZrulesZv1(lo_1577066280, hi_1577066281)))}, NTI1577074896), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066277, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066279)))}, NTI1577074896)]));
-            i_587207595 += 1;
-            if (!(((colontmp__587207594).length == L_587207596))) {
+            add_u0__pureZjson(ps_1577066402, HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX5BHEX5D_u1__pureZjson(kn_1577066422, [105,100])}, NTI1577075272), nimCopy(null, {Field0: [108,97,98,101,108], Field1: HEX25_u0__pureZjson(names_1577066403[chckIndx(k_1577066417, 0, (names_1577066403).length - 1)])}, NTI1577075272), nimCopy(null, {Field0: [115,104,111,114,116], Field1: HEX25_u0__pureZjson(Temporary58)}, NTI1577075272), nimCopy(null, {Field0: [115,119,105,116,99,104], Field1: HEX25_u2__pureZjson(place_1577066426)}, NTI1577075272), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577066421, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577075282), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066422, [99,104,97,110,110,101,108]), getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577066421, [99,104,97,110,110,101,108]), 1)))}, NTI1577075282), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(kn_1577066422, [99,99]), 0))}, NTI1577075282)]))}, NTI1577075272), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(lo_1577066423)}, NTI1577075272), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(hi_1577066424)}, NTI1577075272), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577066422, [115,116,97,114,116]), middle_u0__OOZOOZsrcZicaptainZrulesZv1(lo_1577066423, hi_1577066424)))}, NTI1577075272), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577066420, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577066422)))}, NTI1577075272)]));
+            i_587207601 += 1;
+            if (!(((colontmp__587207600).length == L_587207602))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    Label55: {
-      var k_1577066321 = 0;
-      var e_1577066322 = null;
-      var colontmp__587207599 = [];
-      var Temporary56 = HEX5BHEX5D_u1__pureZjson(c_p1, [101,100,105,116,95,107,110,111,98,115]);
-      if (ConstSet209[Temporary56.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary56.kind, NTI721420291)); }
-      colontmp__587207599 = Temporary56.elems;
-      var i_587207600 = 0;
-      var L_587207601 = (colontmp__587207599).length;
-      Label57: {
-          Label58: while (true) {
-          if (!(i_587207600 < L_587207601)) break Label58;
-            k_1577066321 = i_587207600;
-            e_1577066322 = colontmp__587207599[chckIndx(i_587207600, 0, (colontmp__587207599).length - 1)];
-            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066322, [99,111,108,111,114]), null))) {
-            var h_1577066323 = hue_u0__OOZOOZsrcZicaptainZmodelsZpalette(l_p0.palette, getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(e_1577066322, [99,111,108,111,114]), 0));
-            HEX5BHEX5DHEX3D_u2__pureZjson(HEX5BHEX5D_u3__pureZjson(ps_1577066259, k_1577066321), [114,103,98], HEX25_u2__pureZjson(((((((h_1577066323.r) | 0) << (16 & 31)) << 0 >> 0) | ((((h_1577066323.g) | 0) << (8 & 31)) << 0 >> 0)) | ((h_1577066323.b) | 0))));
+    Label59: {
+      var k_1577066464 = 0;
+      var e_1577066465 = null;
+      var colontmp__587207605 = [];
+      var Temporary60 = HEX5BHEX5D_u1__pureZjson(c_p1, [101,100,105,116,95,107,110,111,98,115]);
+      if (ConstSet209[Temporary60.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary60.kind, NTI721420291)); }
+      colontmp__587207605 = Temporary60.elems;
+      var i_587207606 = 0;
+      var L_587207607 = (colontmp__587207605).length;
+      Label61: {
+          Label62: while (true) {
+          if (!(i_587207606 < L_587207607)) break Label62;
+            k_1577066464 = i_587207606;
+            e_1577066465 = colontmp__587207605[chckIndx(i_587207606, 0, (colontmp__587207605).length - 1)];
+            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577066465, [99,111,108,111,114]), null))) {
+            var h_1577066466 = hue_u0__OOZOOZsrcZicaptainZmodelsZpalette(l_p0.palette, getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(e_1577066465, [99,111,108,111,114]), 0));
+            HEX5BHEX5DHEX3D_u2__pureZjson(HEX5BHEX5D_u3__pureZjson(ps_1577066402, k_1577066464), [114,103,98], HEX25_u2__pureZjson(((((((h_1577066466.r) | 0) << (16 & 31)) << 0 >> 0) | ((((h_1577066466.g) | 0) << (8 & 31)) << 0 >> 0)) | ((h_1577066466.b) | 0))));
             }
             
-            i_587207600 += 1;
-            if (!(((colontmp__587207599).length == L_587207601))) {
+            i_587207606 += 1;
+            if (!(((colontmp__587207605).length == L_587207607))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577064063, [112,97,114,97,109,115], ps_1577066259);
-    var arrows_1577066332 = HEX7BHEX7D_u2__pureZjson(c_p1, [101,100,105,116,95,97,114,114,111,119,115]);
-    if (!(HEX3DHEX3D_u1__pureZjson(arrows_1577066332, null))) {
-      if (!(((getElems_u0__pureZjson(arrows_1577066332, [])).length == 2))) Temporary59 = true; else {        var resHEX60gensym191_1577066338 = (-1);
-        var iHEX60gensym191_1577066339 = 0;
-        Label60: {
-          var it_1577066343 = null;
-          var colontmp__587207604 = [];
-          colontmp__587207604 = getElems_u0__pureZjson(arrows_1577066332, []);
-          var i_587207605 = 0;
-          var L_587207606 = (colontmp__587207604).length;
-          Label61: {
-              Label62: while (true) {
-              if (!(i_587207605 < L_587207606)) break Label62;
-                it_1577066343 = colontmp__587207604[chckIndx(i_587207605, 0, (colontmp__587207604).length - 1)];
-                if (((getInt_u0__pureZjson(it_1577066343, 0) < 1) || (16 < getInt_u0__pureZjson(it_1577066343, 0)))) {
-                resHEX60gensym191_1577066338 = iHEX60gensym191_1577066339;
-                break Label60;
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577064063, [112,97,114,97,109,115], ps_1577066402);
+    var arrows_1577066475 = HEX7BHEX7D_u2__pureZjson(c_p1, [101,100,105,116,95,97,114,114,111,119,115]);
+    if (!(HEX3DHEX3D_u1__pureZjson(arrows_1577066475, null))) {
+      if (!(((getElems_u0__pureZjson(arrows_1577066475, [])).length == 2))) Temporary63 = true; else {        var resHEX60gensym194_1577066481 = (-1);
+        var iHEX60gensym194_1577066482 = 0;
+        Label64: {
+          var it_1577066486 = null;
+          var colontmp__587207610 = [];
+          colontmp__587207610 = getElems_u0__pureZjson(arrows_1577066475, []);
+          var i_587207611 = 0;
+          var L_587207612 = (colontmp__587207610).length;
+          Label65: {
+              Label66: while (true) {
+              if (!(i_587207611 < L_587207612)) break Label66;
+                it_1577066486 = colontmp__587207610[chckIndx(i_587207611, 0, (colontmp__587207610).length - 1)];
+                if (((getInt_u0__pureZjson(it_1577066486, 0) < 1) || (16 < getInt_u0__pureZjson(it_1577066486, 0)))) {
+                resHEX60gensym194_1577066481 = iHEX60gensym194_1577066482;
+                break Label64;
                 }
                 
-                iHEX60gensym191_1577066339 += 1;
-                i_587207605 += 1;
-                if (!(((colontmp__587207604).length == L_587207606))) {
+                iHEX60gensym194_1577066482 += 1;
+                i_587207611 += 1;
+                if (!(((colontmp__587207610).length == L_587207612))) {
                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                 }
                 
               }
           };
         };
-        Temporary59 = !((resHEX60gensym191_1577066338 == (-1)));      }    if (Temporary59) {
+        Temporary63 = !((resHEX60gensym194_1577066481 == (-1)));      }    if (Temporary63) {
     fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577064064).concat([47,101,100,105,116,95,97,114,114,111,119,115,58,32,116,119,111,32,102,111,111,116,115,119,105,116,99,104,101,115,32,40,100,111,119,110,44,32,117,112,41]));
     }
     
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577064063, [101,100,105,116,95,97,114,114,111,119,115], copy_u0__pureZjson(arrows_1577066332));
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577064063, [101,100,105,116,95,97,114,114,111,119,115], copy_u0__pureZjson(arrows_1577066475));
     }
     
     }
@@ -29239,50 +29286,50 @@ function lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_p1) {
 }
 
 function insert_u0__OOZOOZsrcZicaptainZrulesZv1(x_p0, x_p0_Idx, item_p1, i_p2) {
-    var it_1577066576 = [];
-    x_p0[x_p0_Idx] = x_p0[x_p0_Idx] || []; x_p0[x_p0_Idx].splice(i_p2, 0, it_1577066576);
+    var it_1577066735 = [];
+    x_p0[x_p0_Idx] = x_p0[x_p0_Idx] || []; x_p0[x_p0_Idx].splice(i_p2, 0, it_1577066735);
     x_p0[x_p0_Idx][chckIndx(i_p2, 0, (x_p0[x_p0_Idx]).length - 1)] = nimCopy(null, item_p1, NTI33554449);
 
   
 }
 
 function by_page_u0__OOZOOZsrcZicaptainZrulesZv1(cases_p0, none_p1) {
-  var result_1577066387 = null;
+  var result_1577066546 = null;
 
   BeforeRet: {
-    var cs_1577066388 = newJObject_u0__pureZjson();
+    var cs_1577066547 = newJObject_u0__pureZjson();
     Label1: {
-      var p_1577066410 = [];
-      var v_1577066411 = null;
-      var i_587207878 = 0;
-      var L_587207879 = (cases_p0).length;
+      var p_1577066569 = [];
+      var v_1577066570 = null;
+      var i_587207884 = 0;
+      var L_587207885 = (cases_p0).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207878 < L_587207879)) break Label3;
-            var colontmp__587207882 = nimCopy(null, cases_p0[chckIndx(i_587207878, 0, (cases_p0).length - 1)], NTI1577075070);
-            p_1577066410 = colontmp__587207882["Field0"];
-            v_1577066411 = colontmp__587207882["Field1"];
-            if (!(HEX3DHEX3D_u1__pureZjson(v_1577066411, null))) {
-            HEX5BHEX5DHEX3D_u2__pureZjson(cs_1577066388, p_1577066410, v_1577066411);
+          if (!(i_587207884 < L_587207885)) break Label3;
+            var colontmp__587207888 = nimCopy(null, cases_p0[chckIndx(i_587207884, 0, (cases_p0).length - 1)], NTI1577075455);
+            p_1577066569 = colontmp__587207888["Field0"];
+            v_1577066570 = colontmp__587207888["Field1"];
+            if (!(HEX3DHEX3D_u1__pureZjson(v_1577066570, null))) {
+            HEX5BHEX5DHEX3D_u2__pureZjson(cs_1577066547, p_1577066569, v_1577066570);
             }
             
-            i_587207878 += 1;
-            if (!(((cases_p0).length == L_587207879))) {
+            i_587207884 += 1;
+            if (!(((cases_p0).length == L_587207885))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    if ((len_u9__pureZjson(cs_1577066388) == 0)) {
-    result_1577066387 = null;
+    if ((len_u9__pureZjson(cs_1577066547) == 0)) {
+    result_1577066546 = null;
     break BeforeRet;
     }
     
-    result_1577066387 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson([112,101,100,97,108,46,112,97,103,101])}, NTI1577075087)])}, NTI1577075085), nimCopy(null, {Field0: [99,97,115,101,115], Field1: cs_1577066388}, NTI1577075085), nimCopy(null, {Field0: [101,108,115,101], Field1: none_p1}, NTI1577075085)]);
+    result_1577066546 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson([112,101,100,97,108,46,112,97,103,101])}, NTI1577075472)])}, NTI1577075470), nimCopy(null, {Field0: [99,97,115,101,115], Field1: cs_1577066547}, NTI1577075470), nimCopy(null, {Field0: [101,108,115,101], Field1: none_p1}, NTI1577075470)]);
   };
 
-  return result_1577066387;
+  return result_1577066546;
 
 }
 
@@ -29290,227 +29337,227 @@ function lower_slot_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, cs_p1) {
             var Temporary17;
     var Temporary21;
 
-  var result_1577066463 = null;
+  var result_1577066622 = null;
 
-    var low_1577066464 = [];
+    var low_1577066623 = [];
     Label1: {
-      var c_1577066468 = null;
-      var i_587207838 = 0;
-      var L_587207839 = (cs_p1).length;
+      var c_1577066627 = null;
+      var i_587207844 = 0;
+      var L_587207845 = (cs_p1).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207838 < L_587207839)) break Label3;
-            c_1577066468 = cs_p1[chckIndx(i_587207838, 0, (cs_p1).length - 1)];
-            var p_1577066469 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(c_1577066468, [112,97,103,101]), []);
-            if (!(contains_u1__stdZenumutils(l_p0.pages, p_1577066469))) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1((control_id_u0__OOZOOZsrcZicaptainZrulesZv1(c_1577066468)).concat([58,32,110,111,32,112,97,103,101,32,39],p_1577066469,[39]));
+          if (!(i_587207844 < L_587207845)) break Label3;
+            c_1577066627 = cs_p1[chckIndx(i_587207844, 0, (cs_p1).length - 1)];
+            var p_1577066628 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(c_1577066627, [112,97,103,101]), []);
+            if (!(contains_u1__stdZenumutils(l_p0.pages, p_1577066628))) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1((control_id_u0__OOZOOZsrcZicaptainZrulesZv1(c_1577066627)).concat([58,32,110,111,32,112,97,103,101,32,39],p_1577066628,[39]));
             }
             
-            low_1577066464.push({Field0: nimCopy(null, p_1577066469, NTI33554449), Field1: lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_1577066468)});;
-            i_587207838 += 1;
-            if (!(((cs_p1).length == L_587207839))) {
+            low_1577066623.push({Field0: nimCopy(null, p_1577066628, NTI33554449), Field1: lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_1577066627)});;
+            i_587207844 += 1;
+            if (!(((cs_p1).length == L_587207845))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    var id_1577066478 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(low_1577066464[chckIndx(0, 0, (low_1577066464).length - 1)]["Field1"], [105,100]), []);
-    result_1577066463 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(id_1577066478)}, NTI1577075192), nimCopy(null, {Field0: [107,105,110,100], Field1: HEX5BHEX5D_u1__pureZjson(low_1577066464[chckIndx(0, 0, (low_1577066464).length - 1)]["Field1"], [107,105,110,100])}, NTI1577075192), nimCopy(null, {Field0: [105,110,100,101,120], Field1: HEX7BHEX7D_u2__pureZjson(low_1577066464[chckIndx(0, 0, (low_1577066464).length - 1)]["Field1"], [105,110,100,101,120])}, NTI1577075192)]);
-    var events_1577066495 = [[]];
+    var id_1577066637 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(low_1577066623[chckIndx(0, 0, (low_1577066623).length - 1)]["Field1"], [105,100]), []);
+    result_1577066622 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(id_1577066637)}, NTI1577075577), nimCopy(null, {Field0: [107,105,110,100], Field1: HEX5BHEX5D_u1__pureZjson(low_1577066623[chckIndx(0, 0, (low_1577066623).length - 1)]["Field1"], [107,105,110,100])}, NTI1577075577), nimCopy(null, {Field0: [105,110,100,101,120], Field1: HEX7BHEX7D_u2__pureZjson(low_1577066623[chckIndx(0, 0, (low_1577066623).length - 1)]["Field1"], [105,110,100,101,120])}, NTI1577075577)]);
+    var events_1577066654 = [[]];
     Label4: {
-      var __1577066496 = [];
-      var x_1577066497 = null;
-      var i_587207849 = 0;
-      var L_587207850 = (low_1577066464).length;
+      var __1577066655 = [];
+      var x_1577066656 = null;
+      var i_587207855 = 0;
+      var L_587207856 = (low_1577066623).length;
       Label5: {
           Label6: while (true) {
-          if (!(i_587207849 < L_587207850)) break Label6;
-            var colontmp__587207853 = nimCopy(null, low_1577066464[chckIndx(i_587207849, 0, (low_1577066464).length - 1)], NTI1577075070);
-            __1577066496 = colontmp__587207853["Field0"];
-            x_1577066497 = colontmp__587207853["Field1"];
+          if (!(i_587207855 < L_587207856)) break Label6;
+            var colontmp__587207859 = nimCopy(null, low_1577066623[chckIndx(i_587207855, 0, (low_1577066623).length - 1)], NTI1577075455);
+            __1577066655 = colontmp__587207859["Field0"];
+            x_1577066656 = colontmp__587207859["Field1"];
             Label7: {
-              var ev_1577066502 = [];
-              var __1577066503 = null;
-              var colontmp__587207843 = ({data: [], counter: 0, first: 0, last: 0});
-              colontmp__587207843 = nimCopy(colontmp__587207843, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577066497, [111,110]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
-              var L_587207844 = len_u4__pureZjson(colontmp__587207843);
-              if ((0 < colontmp__587207843.counter)) {
-              var h_587207845 = colontmp__587207843.first;
+              var ev_1577066661 = [];
+              var __1577066662 = null;
+              var colontmp__587207849 = ({data: [], counter: 0, first: 0, last: 0});
+              colontmp__587207849 = nimCopy(colontmp__587207849, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577066656, [111,110]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
+              var L_587207850 = len_u4__pureZjson(colontmp__587207849);
+              if ((0 < colontmp__587207849.counter)) {
+              var h_587207851 = colontmp__587207849.first;
               Label8: {
                   Label9: while (true) {
-                  if (!(0 <= h_587207845)) break Label9;
-                    var nxt_587207847 = colontmp__587207843.data[chckIndx(h_587207845, 0, (colontmp__587207843.data).length - 1)].Field1;
-                    if (isFilled_u0__pureZcollectionsZtables(colontmp__587207843.data[chckIndx(h_587207845, 0, (colontmp__587207843.data).length - 1)].Field0)) {
-                    ev_1577066502 = colontmp__587207843.data[chckIndx(h_587207845, 0, (colontmp__587207843.data).length - 1)].Field2;
-                    __1577066503 = colontmp__587207843.data[chckIndx(h_587207845, 0, (colontmp__587207843.data).length - 1)].Field3;
-                    if (!(contains_u1__stdZenumutils(events_1577066495[0], ev_1577066502))) {
-                    var Temporary10 = nimCopy(null, ev_1577066502, NTI33554449);
-                    events_1577066495[0].push(Temporary10);;
+                  if (!(0 <= h_587207851)) break Label9;
+                    var nxt_587207853 = colontmp__587207849.data[chckIndx(h_587207851, 0, (colontmp__587207849.data).length - 1)].Field1;
+                    if (isFilled_u0__pureZcollectionsZtables(colontmp__587207849.data[chckIndx(h_587207851, 0, (colontmp__587207849.data).length - 1)].Field0)) {
+                    ev_1577066661 = colontmp__587207849.data[chckIndx(h_587207851, 0, (colontmp__587207849.data).length - 1)].Field2;
+                    __1577066662 = colontmp__587207849.data[chckIndx(h_587207851, 0, (colontmp__587207849.data).length - 1)].Field3;
+                    if (!(contains_u1__stdZenumutils(events_1577066654[0], ev_1577066661))) {
+                    var Temporary10 = nimCopy(null, ev_1577066661, NTI33554449);
+                    events_1577066654[0].push(Temporary10);;
                     }
                     
-                    if (!((len_u4__pureZjson(colontmp__587207843) == L_587207844))) {
+                    if (!((len_u4__pureZjson(colontmp__587207849) == L_587207850))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
                     }
                     
                     }
                     
-                    h_587207845 = nxt_587207847;
+                    h_587207851 = nxt_587207853;
                   }
               };
               }
               
             };
-            i_587207849 += 1;
-            if (!(((low_1577066464).length == L_587207850))) {
+            i_587207855 += 1;
+            if (!(((low_1577066623).length == L_587207856))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    var on_1577066512 = newJObject_u0__pureZjson();
-    var pressed_on_1577066513 = (id_1577066478).concat([46,112,114,101,115,115,101,100,95,111,110]);
-    var needs_press_page_1577066518 = contains_u1__stdZenumutils(events_1577066495[0], [114,101,108,101,97,115,101]);
-    if (needs_press_page_1577066518) {
-    l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(pressed_on_1577066513)}, NTI1577075253), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577075253), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u41__OOZOOZsrcZicaptainZrulesZv1(l_p0.pages)}, NTI1577075253), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(l_p0.pages[chckIndx(0, 0, (l_p0.pages).length - 1)])}, NTI1577075253)]));;
-    if (!(contains_u1__stdZenumutils(events_1577066495[0], [112,114,101,115,115]))) {
-    insert_u0__OOZOOZsrcZicaptainZrulesZv1(events_1577066495, 0, [112,114,101,115,115], 0);
+    var on_1577066671 = newJObject_u0__pureZjson();
+    var pressed_on_1577066672 = (id_1577066637).concat([46,112,114,101,115,115,101,100,95,111,110]);
+    var needs_press_page_1577066677 = contains_u1__stdZenumutils(events_1577066654[0], [114,101,108,101,97,115,101]);
+    if (needs_press_page_1577066677) {
+    l_p0.states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(pressed_on_1577066672)}, NTI1577075638), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577075638), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u42__OOZOOZsrcZicaptainZrulesZv1(l_p0.pages)}, NTI1577075638), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(l_p0.pages[chckIndx(0, 0, (l_p0.pages).length - 1)])}, NTI1577075638)]));;
+    if (!(contains_u1__stdZenumutils(events_1577066654[0], [112,114,101,115,115]))) {
+    insert_u0__OOZOOZsrcZicaptainZrulesZv1(events_1577066654, 0, [112,114,101,115,115], 0);
     }
     
     }
     
     Label11: {
-      var ev_1577066580 = [];
-      var i_587207861 = 0;
-      var L_587207862 = (events_1577066495[0]).length;
+      var ev_1577066739 = [];
+      var i_587207867 = 0;
+      var L_587207868 = (events_1577066654[0]).length;
       Label12: {
           Label13: while (true) {
-          if (!(i_587207861 < L_587207862)) break Label13;
-            ev_1577066580 = events_1577066495[0][chckIndx(i_587207861, 0, (events_1577066495[0]).length - 1)];
-            var cases_1577066581 = newJObject_u0__pureZjson();
+          if (!(i_587207867 < L_587207868)) break Label13;
+            ev_1577066739 = events_1577066654[0][chckIndx(i_587207867, 0, (events_1577066654[0]).length - 1)];
+            var cases_1577066740 = newJObject_u0__pureZjson();
             Label14: {
-              var p_1577066582 = [];
-              var x_1577066583 = null;
-              var i_587207856 = 0;
-              var L_587207857 = (low_1577066464).length;
+              var p_1577066741 = [];
+              var x_1577066742 = null;
+              var i_587207862 = 0;
+              var L_587207863 = (low_1577066623).length;
               Label15: {
                   Label16: while (true) {
-                  if (!(i_587207856 < L_587207857)) break Label16;
-                    var colontmp__587207860 = nimCopy(null, low_1577066464[chckIndx(i_587207856, 0, (low_1577066464).length - 1)], NTI1577075070);
-                    p_1577066582 = colontmp__587207860["Field0"];
-                    x_1577066583 = colontmp__587207860["Field1"];
-                    if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577066583, [111,110]), ev_1577066580), null))) {
-                    HEX5BHEX5DHEX3D_u2__pureZjson(cases_1577066581, p_1577066582, HEX5BHEX5D_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(x_1577066583, [111,110]), ev_1577066580));
+                  if (!(i_587207862 < L_587207863)) break Label16;
+                    var colontmp__587207866 = nimCopy(null, low_1577066623[chckIndx(i_587207862, 0, (low_1577066623).length - 1)], NTI1577075455);
+                    p_1577066741 = colontmp__587207866["Field0"];
+                    x_1577066742 = colontmp__587207866["Field1"];
+                    if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577066742, [111,110]), ev_1577066739), null))) {
+                    HEX5BHEX5DHEX3D_u2__pureZjson(cases_1577066740, p_1577066741, HEX5BHEX5D_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(x_1577066742, [111,110]), ev_1577066739));
                     }
                     
-                    i_587207856 += 1;
-                    if (!(((low_1577066464).length == L_587207857))) {
+                    i_587207862 += 1;
+                    if (!(((low_1577066623).length == L_587207863))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                     }
                     
                   }
               };
             };
-            if (eqStrings(ev_1577066580, [114,101,108,101,97,115,101])) {
-            Temporary17 = pressed_on_1577066513;
+            if (eqStrings(ev_1577066739, [114,101,108,101,97,115,101])) {
+            Temporary17 = pressed_on_1577066672;
             }
             else {
             Temporary17 = [112,101,100,97,108,46,112,97,103,101];
             }
             
-            var on_page_1577066584 = Temporary17;
-            var acts_1577066585 = newJArray_u0__pureZjson();
-            if ((eqStrings(ev_1577066580, [112,114,101,115,115]) && needs_press_page_1577066518)) {
-            add_u0__pureZjson(acts_1577066585, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577075340), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(pressed_on_1577066513)}, NTI1577075340), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson([112,101,100,97,108,46,112,97,103,101])}, NTI1577075346)])}, NTI1577075340)]));
+            var on_page_1577066743 = Temporary17;
+            var acts_1577066744 = newJArray_u0__pureZjson();
+            if ((eqStrings(ev_1577066739, [112,114,101,115,115]) && needs_press_page_1577066677)) {
+            add_u0__pureZjson(acts_1577066744, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577075725), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(pressed_on_1577066672)}, NTI1577075725), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson([112,101,100,97,108,46,112,97,103,101])}, NTI1577075731)])}, NTI1577075725)]));
             }
             
-            if ((0 < len_u9__pureZjson(cases_1577066581))) {
-            add_u0__pureZjson(acts_1577066585, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([109,97,116,99,104])}, NTI1577075423), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(on_page_1577066584)}, NTI1577075427)])}, NTI1577075423), nimCopy(null, {Field0: [99,97,115,101,115], Field1: cases_1577066581}, NTI1577075423)]));
+            if ((0 < len_u9__pureZjson(cases_1577066740))) {
+            add_u0__pureZjson(acts_1577066744, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([109,97,116,99,104])}, NTI1577075808), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(on_page_1577066743)}, NTI1577075812)])}, NTI1577075808), nimCopy(null, {Field0: [99,97,115,101,115], Field1: cases_1577066740}, NTI1577075808)]));
             }
             
-            HEX5BHEX5DHEX3D_u2__pureZjson(on_1577066512, ev_1577066580, acts_1577066585);
-            i_587207861 += 1;
-            if (!(((events_1577066495[0]).length == L_587207862))) {
+            HEX5BHEX5DHEX3D_u2__pureZjson(on_1577066671, ev_1577066739, acts_1577066744);
+            i_587207867 += 1;
+            if (!(((events_1577066654[0]).length == L_587207868))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    if ((0 < len_u9__pureZjson(on_1577066512))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066463, [111,110], on_1577066512);
+    if ((0 < len_u9__pureZjson(on_1577066671))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066622, [111,110], on_1577066671);
     }
     
-    var cols_1577066650 = [];
-    var labels_1577066651 = [];
-    var blinks_1577066652 = [];
+    var cols_1577066809 = [];
+    var labels_1577066810 = [];
+    var blinks_1577066811 = [];
     Label18: {
-      var p_1577066653 = [];
-      var x_1577066654 = null;
-      var i_587207865 = 0;
-      var L_587207866 = (low_1577066464).length;
+      var p_1577066812 = [];
+      var x_1577066813 = null;
+      var i_587207871 = 0;
+      var L_587207872 = (low_1577066623).length;
       Label19: {
           Label20: while (true) {
-          if (!(i_587207865 < L_587207866)) break Label20;
-            var colontmp__587207869 = nimCopy(null, low_1577066464[chckIndx(i_587207865, 0, (low_1577066464).length - 1)], NTI1577075070);
-            p_1577066653 = colontmp__587207869["Field0"];
-            x_1577066654 = colontmp__587207869["Field1"];
-            cols_1577066650.push({Field0: nimCopy(null, p_1577066653, NTI33554449), Field1: HEX7BHEX7D_u2__pureZjson(x_1577066654, [99,111,108,111,114])});;
-            labels_1577066651.push({Field0: nimCopy(null, p_1577066653, NTI33554449), Field1: HEX7BHEX7D_u2__pureZjson(x_1577066654, [108,97,98,101,108])});;
-            blinks_1577066652.push({Field0: nimCopy(null, p_1577066653, NTI33554449), Field1: HEX7BHEX7D_u2__pureZjson(x_1577066654, [98,108,105,110,107])});;
-            i_587207865 += 1;
-            if (!(((low_1577066464).length == L_587207866))) {
+          if (!(i_587207871 < L_587207872)) break Label20;
+            var colontmp__587207875 = nimCopy(null, low_1577066623[chckIndx(i_587207871, 0, (low_1577066623).length - 1)], NTI1577075455);
+            p_1577066812 = colontmp__587207875["Field0"];
+            x_1577066813 = colontmp__587207875["Field1"];
+            cols_1577066809.push({Field0: nimCopy(null, p_1577066812, NTI33554449), Field1: HEX7BHEX7D_u2__pureZjson(x_1577066813, [99,111,108,111,114])});;
+            labels_1577066810.push({Field0: nimCopy(null, p_1577066812, NTI33554449), Field1: HEX7BHEX7D_u2__pureZjson(x_1577066813, [108,97,98,101,108])});;
+            blinks_1577066811.push({Field0: nimCopy(null, p_1577066812, NTI33554449), Field1: HEX7BHEX7D_u2__pureZjson(x_1577066813, [98,108,105,110,107])});;
+            i_587207871 += 1;
+            if (!(((low_1577066623).length == L_587207872))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    var col_1577066655 = by_page_u0__OOZOOZsrcZicaptainZrulesZv1(cols_1577066650, HEX25_u0__pureZjson([48,48,48,48,48,48]));
-    if (!(HEX3DHEX3D_u1__pureZjson(col_1577066655, null))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066463, [99,111,108,111,114], col_1577066655);
+    var col_1577066814 = by_page_u0__OOZOOZsrcZicaptainZrulesZv1(cols_1577066809, HEX25_u0__pureZjson([48,48,48,48,48,48]));
+    if (!(HEX3DHEX3D_u1__pureZjson(col_1577066814, null))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066622, [99,111,108,111,114], col_1577066814);
     }
     
-    var lab_1577066656 = by_page_u0__OOZOOZsrcZicaptainZrulesZv1(labels_1577066651, HEX25_u0__pureZjson([]));
-    if (!(HEX3DHEX3D_u1__pureZjson(lab_1577066656, null))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066463, [108,97,98,101,108], lab_1577066656);
+    var lab_1577066815 = by_page_u0__OOZOOZsrcZicaptainZrulesZv1(labels_1577066810, HEX25_u0__pureZjson([]));
+    if (!(HEX3DHEX3D_u1__pureZjson(lab_1577066815, null))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066622, [108,97,98,101,108], lab_1577066815);
     }
     
-    var bl_1577066657 = by_page_u0__OOZOOZsrcZicaptainZrulesZv1(blinks_1577066652, HEX25_u6__pureZjson(false));
-    if (!(HEX3DHEX3D_u1__pureZjson(bl_1577066657, null))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066463, [98,108,105,110,107], bl_1577066657);
+    var bl_1577066816 = by_page_u0__OOZOOZsrcZicaptainZrulesZv1(blinks_1577066811, HEX25_u6__pureZjson(false));
+    if (!(HEX3DHEX3D_u1__pureZjson(bl_1577066816, null))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066622, [98,108,105,110,107], bl_1577066816);
     }
     
-    if (eqStrings(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(result_1577066463, [107,105,110,100]), []), [101,120,112,114,101,115,115,105,111,110])) {
-    if (contains_u1__stdZenumutils(events_1577066495[0], [99,104,97,110,103,101])) {
+    if (eqStrings(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(result_1577066622, [107,105,110,100]), []), [101,120,112,114,101,115,115,105,111,110])) {
+    if (contains_u1__stdZenumutils(events_1577066654[0], [99,104,97,110,103,101])) {
     Temporary21 = [99,111,110,116,105,110,117,111,117,115];
     }
     else {
     Temporary21 = [116,111,103,103,108,101];
     }
     
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066463, [101,120,112,95,109,111,100,101], HEX25_u0__pureZjson(Temporary21));
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066622, [101,120,112,95,109,111,100,101], HEX25_u0__pureZjson(Temporary21));
     }
     
     Label22: {
-      var __1577066662 = [];
-      var x_1577066663 = null;
-      var i_587207871 = 0;
-      var L_587207872 = (low_1577066464).length;
+      var __1577066821 = [];
+      var x_1577066822 = null;
+      var i_587207877 = 0;
+      var L_587207878 = (low_1577066623).length;
       Label23: {
           Label24: while (true) {
-          if (!(i_587207871 < L_587207872)) break Label24;
-            var colontmp__587207875 = nimCopy(null, low_1577066464[chckIndx(i_587207871, 0, (low_1577066464).length - 1)], NTI1577075070);
-            __1577066662 = colontmp__587207875["Field0"];
-            x_1577066663 = colontmp__587207875["Field1"];
-            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577066663, [112,97,114,97,109,115]), null))) {
-            HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066463, [112,97,114,97,109,115], HEX5BHEX5D_u1__pureZjson(x_1577066663, [112,97,114,97,109,115]));
+          if (!(i_587207877 < L_587207878)) break Label24;
+            var colontmp__587207881 = nimCopy(null, low_1577066623[chckIndx(i_587207877, 0, (low_1577066623).length - 1)], NTI1577075455);
+            __1577066821 = colontmp__587207881["Field0"];
+            x_1577066822 = colontmp__587207881["Field1"];
+            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577066822, [112,97,114,97,109,115]), null))) {
+            HEX5BHEX5DHEX3D_u2__pureZjson(result_1577066622, [112,97,114,97,109,115], HEX5BHEX5D_u1__pureZjson(x_1577066822, [112,97,114,97,109,115]));
             break Label22;
             }
             
-            i_587207871 += 1;
-            if (!(((low_1577066464).length == L_587207872))) {
+            i_587207877 += 1;
+            if (!(((low_1577066623).length == L_587207878))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -29518,124 +29565,92 @@ function lower_slot_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, cs_p1) {
       };
     };
 
-  return result_1577066463;
+  return result_1577066622;
 
 }
 
-function getOrDefault_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
-  var result_1577078530 = [];
+function getOrDefault_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
+  var result_1577078689 = [];
 
-    result_1577078530 = nimCopy(null, [], NTI1577058332);
-    var hcHEX60gensym407_1577078538 = [0];
-    var indexHEX60gensym407_1577078539 = rawGet_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hcHEX60gensym407_1577078538, 0);
-    if ((0 <= indexHEX60gensym407_1577078539)) {
-    result_1577078530 = nimCopy(null, t_p0.data[chckIndx(indexHEX60gensym407_1577078539, 0, (t_p0.data).length - 1)].Field2, NTI1577058332);
+    result_1577078689 = nimCopy(null, [], NTI1577058332);
+    var hcHEX60gensym410_1577078697 = [0];
+    var indexHEX60gensym410_1577078698 = rawGet_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hcHEX60gensym410_1577078697, 0);
+    if ((0 <= indexHEX60gensym410_1577078698)) {
+    result_1577078689 = nimCopy(null, t_p0.data[chckIndx(indexHEX60gensym410_1577078698, 0, (t_p0.data).length - 1)].Field2, NTI1577058332);
     }
     
 
-  return result_1577078530;
+  return result_1577078689;
 
 }
 
 function follows_handlers_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
-  var result_1577078415 = [];
+  var result_1577078574 = [];
 
     Label1: {
-      var gid_1577078420 = [];
-      var g_1577078421 = null;
-      var L_587207922 = len_u4__pureZjson(l_p0.gear);
+      var gid_1577078579 = [];
+      var g_1577078580 = null;
+      var L_587207928 = len_u4__pureZjson(l_p0.gear);
       if ((0 < l_p0.gear.counter)) {
-      var h_587207923 = l_p0.gear.first;
+      var h_587207929 = l_p0.gear.first;
       Label2: {
           Label3: while (true) {
-          if (!(0 <= h_587207923)) break Label3;
-            var nxt_587207925 = l_p0.gear.data[chckIndx(h_587207923, 0, (l_p0.gear.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587207923, 0, (l_p0.gear.data).length - 1)].Field0)) {
-            gid_1577078420 = l_p0.gear.data[chckIndx(h_587207923, 0, (l_p0.gear.data).length - 1)].Field2;
-            g_1577078421 = l_p0.gear.data[chckIndx(h_587207923, 0, (l_p0.gear.data).length - 1)].Field3;
+          if (!(0 <= h_587207929)) break Label3;
+            var nxt_587207931 = l_p0.gear.data[chckIndx(h_587207929, 0, (l_p0.gear.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587207929, 0, (l_p0.gear.data).length - 1)].Field0)) {
+            gid_1577078579 = l_p0.gear.data[chckIndx(h_587207929, 0, (l_p0.gear.data).length - 1)].Field2;
+            g_1577078580 = l_p0.gear.data[chckIndx(h_587207929, 0, (l_p0.gear.data).length - 1)].Field3;
             Label4: {
-              if (!(getBool_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577078421, [102,111,108,108,111,119,115]), false))) {
+              if (!(getBool_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577078580, [102,111,108,108,111,119,115]), false))) {
               break Label4;
               }
               
-              var ch_1577078422 = getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577078421, [99,104,97,110,110,101,108]), 0);
-              var cc_cases_1577078423 = newJArray_u0__pureZjson();
+              var ch_1577078581 = getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577078580, [99,104,97,110,110,101,108]), 0);
+              var cc_cases_1577078582 = newJArray_u0__pureZjson();
               Label5: {
-                var t_1577078427 = null;
-                var colontmp__587207895 = [];
-                colontmp__587207895 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577078421, [116,111,103,103,108,101,115]);
-                var i_587207896 = 0;
-                var L_587207897 = (colontmp__587207895).length;
+                var t_1577078586 = null;
+                var colontmp__587207901 = [];
+                colontmp__587207901 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577078580, [116,111,103,103,108,101,115]);
+                var i_587207902 = 0;
+                var L_587207903 = (colontmp__587207901).length;
                 Label6: {
                     Label7: while (true) {
-                    if (!(i_587207896 < L_587207897)) break Label7;
-                      t_1577078427 = colontmp__587207895[chckIndx(i_587207896, 0, (colontmp__587207895).length - 1)];
+                    if (!(i_587207902 < L_587207903)) break Label7;
+                      t_1577078586 = colontmp__587207901[chckIndx(i_587207902, 0, (colontmp__587207901).length - 1)];
                       Label8: {
-                        if (!(has_cc_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577078427))) {
+                        if (!(has_cc_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577078586))) {
                         break Label8;
                         }
                         
-                        var s_1577078428 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577078420, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577078427));
-                        var on_sets_1577078445 = [HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577101298), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(s_1577078428)}, NTI1577101298), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u6__pureZjson(true)}, NTI1577101298)])];
-                        var off_sets_1577078462 = [HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577101343), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(s_1577078428)}, NTI1577101343), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u6__pureZjson(false)}, NTI1577101343)])];
+                        var s_1577078587 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577078579, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577078586));
+                        var on_sets_1577078604 = [HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577101683), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(s_1577078587)}, NTI1577101683), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u6__pureZjson(true)}, NTI1577101683)])];
+                        var off_sets_1577078621 = [HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577101728), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(s_1577078587)}, NTI1577101728), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u6__pureZjson(false)}, NTI1577101728)])];
                         Label9: {
-                          var m_1577078614 = [];
-                          var on_v_1577078615 = [];
-                          var off_v_1577078616 = [];
-                          var colontmp__587207888 = [];
-                          colontmp__587207888 = getOrDefault_u3__OOZOOZsrcZicaptainZrulesZv1(l_p0.follow_sync, s_1577078428);
-                          var i_587207890 = 0;
-                          var L_587207891 = (colontmp__587207888).length;
+                          var m_1577078773 = [];
+                          var on_v_1577078774 = [];
+                          var off_v_1577078775 = [];
+                          var colontmp__587207894 = [];
+                          colontmp__587207894 = getOrDefault_u4__OOZOOZsrcZicaptainZrulesZv1(l_p0.follow_sync, s_1577078587);
+                          var i_587207896 = 0;
+                          var L_587207897 = (colontmp__587207894).length;
                           Label10: {
                               Label11: while (true) {
-                              if (!(i_587207890 < L_587207891)) break Label11;
-                                var colontmp__587207894 = nimCopy(null, colontmp__587207888[chckIndx(i_587207890, 0, (colontmp__587207888).length - 1)], NTI1577058333);
-                                m_1577078614 = colontmp__587207894["Field0"];
-                                on_v_1577078615 = colontmp__587207894["Field1"];
-                                off_v_1577078616 = colontmp__587207894["Field2"];
-                                on_sets_1577078445.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577101692), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577078614)}, NTI1577101692), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(on_v_1577078615)}, NTI1577101692)]));;
-                                off_sets_1577078462.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577101739), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577078614)}, NTI1577101739), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(off_v_1577078616)}, NTI1577101739)]));;
-                                i_587207890 += 1;
-                                if (!(((colontmp__587207888).length == L_587207891))) {
+                              if (!(i_587207896 < L_587207897)) break Label11;
+                                var colontmp__587207900 = nimCopy(null, colontmp__587207894[chckIndx(i_587207896, 0, (colontmp__587207894).length - 1)], NTI1577058333);
+                                m_1577078773 = colontmp__587207900["Field0"];
+                                on_v_1577078774 = colontmp__587207900["Field1"];
+                                off_v_1577078775 = colontmp__587207900["Field2"];
+                                on_sets_1577078604.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577102077), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577078773)}, NTI1577102077), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(on_v_1577078774)}, NTI1577102077)]));;
+                                off_sets_1577078621.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577102124), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577078773)}, NTI1577102124), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(off_v_1577078775)}, NTI1577102124)]));;
+                                i_587207896 += 1;
+                                if (!(((colontmp__587207894).length == L_587207897))) {
                                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                                 }
                                 
                               }
                           };
                         };
-                        add_u0__pureZjson(cc_cases_1577078423, HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(t_1577078427, [99,99]), 0))}, NTI1577101787), nimCopy(null, {Field0: [100,111], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577101792), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,113], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577101799)]), HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577078427, [111,110]), 127))])}, NTI1577101796)])}, NTI1577101792), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(on_sets_1577078445)}, NTI1577101792), nimCopy(null, {Field0: [101,108,115,101], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577101922), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,113], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577101929)]), HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577078427, [111,102,102]), 0))])}, NTI1577101926)])}, NTI1577101922), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(off_sets_1577078462)}, NTI1577101922)])])}, NTI1577101792)])])}, NTI1577101787)]));
-                      };
-                      i_587207896 += 1;
-                      if (!(((colontmp__587207895).length == L_587207897))) {
-                      failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
-                      }
-                      
-                    }
-                };
-              };
-              Label12: {
-                var k_1577078854 = null;
-                var colontmp__587207901 = [];
-                colontmp__587207901 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577078421, [107,110,111,98,115]);
-                var i_587207902 = 0;
-                var L_587207903 = (colontmp__587207901).length;
-                Label13: {
-                    Label14: while (true) {
-                    if (!(i_587207902 < L_587207903)) break Label14;
-                      k_1577078854 = colontmp__587207901[chckIndx(i_587207902, 0, (colontmp__587207901).length - 1)];
-                      Label15: {
-                        if (HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577078854, [99,99]), null)) {
-                        break Label15;
-                        }
-                        
-                        var c_1577078922 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(k_1577078854, [99,99]), 0))}, NTI1577102240), nimCopy(null, {Field0: [100,111], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577102245), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577078420, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577078854)))}, NTI1577102245), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577102252)])}, NTI1577102245)])])}, NTI1577102240)]);
-                        if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577078854, [99,104,97,110,110,101,108]), null)) && !((getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(k_1577078854, [99,104,97,110,110,101,108]), 0) == ch_1577078422)))) {
-                        result_1577078415.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,118,101,110,116], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577102405), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(k_1577078854, [99,104,97,110,110,101,108]), 0))}, NTI1577102405), nimCopy(null, {Field0: [99,97,115,101,115], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([c_1577078922])}, NTI1577102405)]));;
-                        }
-                        else {
-                        add_u0__pureZjson(cc_cases_1577078423, c_1577078922);
-                        }
-                        
+                        add_u0__pureZjson(cc_cases_1577078582, HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(t_1577078586, [99,99]), 0))}, NTI1577102172), nimCopy(null, {Field0: [100,111], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577102177), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,113], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577102184)]), HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577078586, [111,110]), 127))])}, NTI1577102181)])}, NTI1577102177), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(on_sets_1577078604)}, NTI1577102177), nimCopy(null, {Field0: [101,108,115,101], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577102307), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,113], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577102314)]), HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577078586, [111,102,102]), 0))])}, NTI1577102311)])}, NTI1577102307), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(off_sets_1577078621)}, NTI1577102307)])])}, NTI1577102177)])])}, NTI1577102172)]));
                       };
                       i_587207902 += 1;
                       if (!(((colontmp__587207901).length == L_587207903))) {
@@ -29645,120 +29660,152 @@ function follows_handlers_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
                     }
                 };
               };
-              Label16: {
-                var li_1577078965 = null;
-                var colontmp__587207918 = [];
-                colontmp__587207918 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577078421, [108,105,115,116,115]);
-                var i_587207919 = 0;
-                var L_587207920 = (colontmp__587207918).length;
-                Label17: {
-                    Label18: while (true) {
-                    if (!(i_587207919 < L_587207920)) break Label18;
-                      li_1577078965 = colontmp__587207918[chckIndx(i_587207919, 0, (colontmp__587207918).length - 1)];
-                      Label19: {
-                        var how_1577078966 = HEX7BHEX7D_u2__pureZjson(li_1577078965, [115,101,110,100]);
-                        if (HEX3DHEX3D_u1__pureZjson(how_1577078966, null)) {
-                        break Label19;
+              Label12: {
+                var k_1577079013 = null;
+                var colontmp__587207907 = [];
+                colontmp__587207907 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577078580, [107,110,111,98,115]);
+                var i_587207908 = 0;
+                var L_587207909 = (colontmp__587207907).length;
+                Label13: {
+                    Label14: while (true) {
+                    if (!(i_587207908 < L_587207909)) break Label14;
+                      k_1577079013 = colontmp__587207907[chckIndx(i_587207908, 0, (colontmp__587207907).length - 1)];
+                      Label15: {
+                        if (HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577079013, [99,99]), null)) {
+                        break Label15;
                         }
                         
-                        var m_1577078967 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577078420, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577078965));
-                        var picks_1577078968 = newJArray_u0__pureZjson();
-                        Label20: {
-                          var o_1577078972 = null;
-                          var colontmp__587207909 = [];
-                          colontmp__587207909 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577078965);
-                          var i_587207910 = 0;
-                          var L_587207911 = (colontmp__587207909).length;
-                          Label21: {
-                              Label22: while (true) {
-                              if (!(i_587207910 < L_587207911)) break Label22;
-                                o_1577078972 = colontmp__587207909[chckIndx(i_587207910, 0, (colontmp__587207909).length - 1)];
-                                Label23: {
-                                  if (HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577078972, [118,97,108,117,101]), null)) {
-                                  break Label23;
-                                  }
-                                  
-                                  add_u0__pureZjson(picks_1577078968, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577102507), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,113], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577102514)]), HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577078972, [118,97,108,117,101]), 0))])}, NTI1577102511)])}, NTI1577102507), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577102630), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577078967)}, NTI1577102630), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577078972, [105,100]), []))}, NTI1577102630)])])}, NTI1577102507)]));
-                                };
-                                i_587207910 += 1;
-                                if (!(((colontmp__587207909).length == L_587207911))) {
-                                failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
-                                }
-                                
-                              }
-                          };
-                        };
-                        if (((how_1577078966.kind == 4) && eqStrings(getStr_u0__pureZjson(how_1577078966, []), [112,99]))) {
-                        var pc_cases_1577079079 = newJArray_u0__pureZjson();
-                        Label24: {
-                          var o_1577079083 = null;
-                          var colontmp__587207914 = [];
-                          colontmp__587207914 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577078965);
-                          var i_587207915 = 0;
-                          var L_587207916 = (colontmp__587207914).length;
-                          Label25: {
-                              Label26: while (true) {
-                              if (!(i_587207915 < L_587207916)) break Label26;
-                                o_1577079083 = colontmp__587207914[chckIndx(i_587207915, 0, (colontmp__587207914).length - 1)];
-                                if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577079083, [118,97,108,117,101]), null))) {
-                                add_u0__pureZjson(pc_cases_1577079079, HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577079083, [118,97,108,117,101]), 0))}, NTI1577102760), nimCopy(null, {Field0: [100,111], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577102765), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577078967)}, NTI1577102765), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577079083, [105,100]), []))}, NTI1577102765)])])}, NTI1577102760)]));
-                                }
-                                
-                                i_587207915 += 1;
-                                if (!(((colontmp__587207914).length == L_587207916))) {
-                                failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
-                                }
-                                
-                              }
-                          };
-                        };
-                        if ((0 < len_u9__pureZjson(pc_cases_1577079079))) {
-                        result_1577078415.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,118,101,110,116], Field1: HEX25_u0__pureZjson([112,99])}, NTI1577102884), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(ch_1577078422)}, NTI1577102884), nimCopy(null, {Field0: [99,97,115,101,115], Field1: pc_cases_1577079079}, NTI1577102884)]));;
-                        }
-                        
+                        var c_1577079081 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(k_1577079013, [99,99]), 0))}, NTI1577102625), nimCopy(null, {Field0: [100,111], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577102630), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577078579, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577079013)))}, NTI1577102630), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577102637)])}, NTI1577102630)])])}, NTI1577102625)]);
+                        if ((!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577079013, [99,104,97,110,110,101,108]), null)) && !((getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(k_1577079013, [99,104,97,110,110,101,108]), 0) == ch_1577078581)))) {
+                        result_1577078574.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,118,101,110,116], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577102790), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(k_1577079013, [99,104,97,110,110,101,108]), 0))}, NTI1577102790), nimCopy(null, {Field0: [99,97,115,101,115], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([c_1577079081])}, NTI1577102790)]));;
                         }
                         else {
-                        if ((((how_1577078966.kind == 5) && !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(how_1577078966, [99,99]), null))) && (0 < len_u9__pureZjson(picks_1577078968)))) {
-                        add_u0__pureZjson(cc_cases_1577078423, HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(how_1577078966, [99,99]), 0))}, NTI1577102935), nimCopy(null, {Field0: [100,111], Field1: picks_1577078968}, NTI1577102935)]));
+                        add_u0__pureZjson(cc_cases_1577078582, c_1577079081);
                         }
-                        }
+                        
                       };
-                      i_587207919 += 1;
-                      if (!(((colontmp__587207918).length == L_587207920))) {
+                      i_587207908 += 1;
+                      if (!(((colontmp__587207907).length == L_587207909))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                       }
                       
                     }
                 };
               };
-              if ((0 < len_u9__pureZjson(cc_cases_1577078423))) {
-              result_1577078415.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,118,101,110,116], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577102976), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(ch_1577078422)}, NTI1577102976), nimCopy(null, {Field0: [99,97,115,101,115], Field1: cc_cases_1577078423}, NTI1577102976)]));;
+              Label16: {
+                var li_1577079124 = null;
+                var colontmp__587207924 = [];
+                colontmp__587207924 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577078580, [108,105,115,116,115]);
+                var i_587207925 = 0;
+                var L_587207926 = (colontmp__587207924).length;
+                Label17: {
+                    Label18: while (true) {
+                    if (!(i_587207925 < L_587207926)) break Label18;
+                      li_1577079124 = colontmp__587207924[chckIndx(i_587207925, 0, (colontmp__587207924).length - 1)];
+                      Label19: {
+                        var how_1577079125 = HEX7BHEX7D_u2__pureZjson(li_1577079124, [115,101,110,100]);
+                        if (HEX3DHEX3D_u1__pureZjson(how_1577079125, null)) {
+                        break Label19;
+                        }
+                        
+                        var m_1577079126 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577078579, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577079124));
+                        var picks_1577079127 = newJArray_u0__pureZjson();
+                        Label20: {
+                          var o_1577079131 = null;
+                          var colontmp__587207915 = [];
+                          colontmp__587207915 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577079124);
+                          var i_587207916 = 0;
+                          var L_587207917 = (colontmp__587207915).length;
+                          Label21: {
+                              Label22: while (true) {
+                              if (!(i_587207916 < L_587207917)) break Label22;
+                                o_1577079131 = colontmp__587207915[chckIndx(i_587207916, 0, (colontmp__587207915).length - 1)];
+                                Label23: {
+                                  if (HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577079131, [118,97,108,117,101]), null)) {
+                                  break Label23;
+                                  }
+                                  
+                                  add_u0__pureZjson(picks_1577079127, HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577102892), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,113], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577102899)]), HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577079131, [118,97,108,117,101]), 0))])}, NTI1577102896)])}, NTI1577102892), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577103015), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577079126)}, NTI1577103015), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577079131, [105,100]), []))}, NTI1577103015)])])}, NTI1577102892)]));
+                                };
+                                i_587207916 += 1;
+                                if (!(((colontmp__587207915).length == L_587207917))) {
+                                failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
+                                }
+                                
+                              }
+                          };
+                        };
+                        if (((how_1577079125.kind == 4) && eqStrings(getStr_u0__pureZjson(how_1577079125, []), [112,99]))) {
+                        var pc_cases_1577079238 = newJArray_u0__pureZjson();
+                        Label24: {
+                          var o_1577079242 = null;
+                          var colontmp__587207920 = [];
+                          colontmp__587207920 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577079124);
+                          var i_587207921 = 0;
+                          var L_587207922 = (colontmp__587207920).length;
+                          Label25: {
+                              Label26: while (true) {
+                              if (!(i_587207921 < L_587207922)) break Label26;
+                                o_1577079242 = colontmp__587207920[chckIndx(i_587207921, 0, (colontmp__587207920).length - 1)];
+                                if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(o_1577079242, [118,97,108,117,101]), null))) {
+                                add_u0__pureZjson(pc_cases_1577079238, HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577079242, [118,97,108,117,101]), 0))}, NTI1577103145), nimCopy(null, {Field0: [100,111], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577103150), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577079126)}, NTI1577103150), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577079242, [105,100]), []))}, NTI1577103150)])])}, NTI1577103145)]));
+                                }
+                                
+                                i_587207921 += 1;
+                                if (!(((colontmp__587207920).length == L_587207922))) {
+                                failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
+                                }
+                                
+                              }
+                          };
+                        };
+                        if ((0 < len_u9__pureZjson(pc_cases_1577079238))) {
+                        result_1577078574.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,118,101,110,116], Field1: HEX25_u0__pureZjson([112,99])}, NTI1577103269), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(ch_1577078581)}, NTI1577103269), nimCopy(null, {Field0: [99,97,115,101,115], Field1: pc_cases_1577079238}, NTI1577103269)]));;
+                        }
+                        
+                        }
+                        else {
+                        if ((((how_1577079125.kind == 5) && !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(how_1577079125, [99,99]), null))) && (0 < len_u9__pureZjson(picks_1577079127)))) {
+                        add_u0__pureZjson(cc_cases_1577078582, HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(how_1577079125, [99,99]), 0))}, NTI1577103320), nimCopy(null, {Field0: [100,111], Field1: picks_1577079127}, NTI1577103320)]));
+                        }
+                        }
+                      };
+                      i_587207925 += 1;
+                      if (!(((colontmp__587207924).length == L_587207926))) {
+                      failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
+                      }
+                      
+                    }
+                };
+              };
+              if ((0 < len_u9__pureZjson(cc_cases_1577078582))) {
+              result_1577078574.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,118,101,110,116], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577103361), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(ch_1577078581)}, NTI1577103361), nimCopy(null, {Field0: [99,97,115,101,115], Field1: cc_cases_1577078582}, NTI1577103361)]));;
               }
               
             };
-            if (!((len_u4__pureZjson(l_p0.gear) == L_587207922))) {
+            if (!((len_u4__pureZjson(l_p0.gear) == L_587207928))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
             }
             
-            h_587207923 = nxt_587207925;
+            h_587207929 = nxt_587207931;
           }
       };
       }
       
     };
 
-  return result_1577078415;
+  return result_1577078574;
 
 }
 
 function len_u50__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577079497 = 0;
+  var result_1577079656 = 0;
 
-    result_1577079497 = t_p0.counter;
+    result_1577079656 = t_p0.counter;
 
-  return result_1577079497;
+  return result_1577079656;
 
 }
 
@@ -29766,54 +29813,54 @@ function pad_handlers_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
             var Temporary4;
                 var Temporary7;
 
-  var result_1577079197 = [];
+  var result_1577079356 = [];
 
-    var heard_1577079437 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [119,104,101,110], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,113], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577103032)]), HEX25_u2__pureZjson(0)])}, NTI1577103029)])}, NTI1577103027), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u2__pureZjson(0)}, NTI1577103027)])])}, NTI1577103024), nimCopy(null, {Field0: [101,108,115,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [97,100,100], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [115,99,97,108,101], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [115,117,98], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([99,104,97,110,110,101,108])}, NTI1577103230)]), HEX25_u2__pureZjson(1)])}, NTI1577103227)]), HEX25_u2__pureZjson(0), HEX25_u2__pureZjson(16256)])}, NTI1577103224)]), HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577103417)])])}, NTI1577103221)])}, NTI1577103024)]);
+    var heard_1577079596 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [119,104,101,110], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,113], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577103417)]), HEX25_u2__pureZjson(0)])}, NTI1577103414)])}, NTI1577103412), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u2__pureZjson(0)}, NTI1577103412)])])}, NTI1577103409), nimCopy(null, {Field0: [101,108,115,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [97,100,100], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [115,99,97,108,101], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [115,117,98], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([99,104,97,110,110,101,108])}, NTI1577103615)]), HEX25_u2__pureZjson(1)])}, NTI1577103612)]), HEX25_u2__pureZjson(0), HEX25_u2__pureZjson(16256)])}, NTI1577103609)]), HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([118,97,108,117,101])}, NTI1577103802)])])}, NTI1577103606)])}, NTI1577103409)]);
     l_p0.ctl = nimCopy(null, [], NTI33554449);
     Label1: {
-      var m_1577079793 = [];
-      var gid_1577079794 = [];
-      var p_1577079795 = null;
-      var L_587207936 = len_u50__OOZOOZsrcZicaptainZrulesZv1(l_p0.pads);
+      var m_1577079952 = [];
+      var gid_1577079953 = [];
+      var p_1577079954 = null;
+      var L_587207942 = len_u50__OOZOOZsrcZicaptainZrulesZv1(l_p0.pads);
       if ((0 < l_p0.pads.counter)) {
-      var h_587207937 = l_p0.pads.first;
+      var h_587207943 = l_p0.pads.first;
       Label2: {
           Label3: while (true) {
-          if (!(0 <= h_587207937)) break Label3;
-            var nxt_587207939 = l_p0.pads.data[chckIndx(h_587207937, 0, (l_p0.pads.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_p0.pads.data[chckIndx(h_587207937, 0, (l_p0.pads.data).length - 1)].Field0)) {
-            m_1577079793 = l_p0.pads.data[chckIndx(h_587207937, 0, (l_p0.pads.data).length - 1)].Field2;
-            gid_1577079794 = l_p0.pads.data[chckIndx(h_587207937, 0, (l_p0.pads.data).length - 1)].Field3["Field0"];
-            p_1577079795 = l_p0.pads.data[chckIndx(h_587207937, 0, (l_p0.pads.data).length - 1)].Field3["Field1"];
-            var then_1577079812 = [HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577104356), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577079793)}, NTI1577104356), nimCopy(null, {Field0: [118,97,108,117,101], Field1: heard_1577079437}, NTI1577104356)])];
-            if ((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(p_1577079795, [100,111]), [])).length)) {
-            l_p0.place = nimCopy(null, ([103,101,97,114,32,39]).concat(gid_1577079794,[39,58,32,112,97,100,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577079795),[39,32,119,104,101,110,32,105,116,115,32,99,111,108,111,114,32,99,104,97,110,103,101,115]), NTI33554449);
-            l_p0.own_channel = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson((Temporary4 = HEX5BHEX5D_u0__pureZjson(l_p0.gear, gid_1577079794), Temporary4)[0][Temporary4[1]], [99,104,97,110,110,101,108]), 0);
+          if (!(0 <= h_587207943)) break Label3;
+            var nxt_587207945 = l_p0.pads.data[chckIndx(h_587207943, 0, (l_p0.pads.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_p0.pads.data[chckIndx(h_587207943, 0, (l_p0.pads.data).length - 1)].Field0)) {
+            m_1577079952 = l_p0.pads.data[chckIndx(h_587207943, 0, (l_p0.pads.data).length - 1)].Field2;
+            gid_1577079953 = l_p0.pads.data[chckIndx(h_587207943, 0, (l_p0.pads.data).length - 1)].Field3["Field0"];
+            p_1577079954 = l_p0.pads.data[chckIndx(h_587207943, 0, (l_p0.pads.data).length - 1)].Field3["Field1"];
+            var then_1577079971 = [HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,116])}, NTI1577104741), nimCopy(null, {Field0: [116,97,114,103,101,116], Field1: HEX25_u0__pureZjson(m_1577079952)}, NTI1577104741), nimCopy(null, {Field0: [118,97,108,117,101], Field1: heard_1577079596}, NTI1577104741)])];
+            if ((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(p_1577079954, [100,111]), [])).length)) {
+            l_p0.place = nimCopy(null, ([103,101,97,114,32,39]).concat(gid_1577079953,[39,58,32,112,97,100,32,39],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577079954),[39,32,119,104,101,110,32,105,116,115,32,99,111,108,111,114,32,99,104,97,110,103,101,115]), NTI33554449);
+            l_p0.own_channel = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson((Temporary4 = HEX5BHEX5D_u0__pureZjson(l_p0.gear, gid_1577079953), Temporary4)[0][Temporary4[1]], [99,104,97,110,110,101,108]), 0);
             l_p0.release_extra = nimCopy(null, [], NTI721420394);
             Label5: {
-              var x_1577079878 = null;
-              var colontmp__587207928 = null;
-              colontmp__587207928 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(p_1577079795, [100,111]));
-              if (!((colontmp__587207928.kind == 6))) {
-              failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207928.kind, NTI721420291)));
+              var x_1577080037 = null;
+              var colontmp__587207934 = null;
+              colontmp__587207934 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, HEX5BHEX5D_u1__pureZjson(p_1577079954, [100,111]));
+              if (!((colontmp__587207934.kind == 6))) {
+              failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587207934.kind, NTI721420291)));
               }
               
               Label6: {
-                var i_587207930 = null;
-                var colontmp__587207931 = [];
-                var Temporary7 = colontmp__587207928;
+                var i_587207936 = null;
+                var colontmp__587207937 = [];
+                var Temporary7 = colontmp__587207934;
                 if (ConstSet210[Temporary7.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary7.kind, NTI721420291)); }
-                colontmp__587207931 = Temporary7.elems;
-                var i_587207932 = 0;
-                var L_587207933 = (colontmp__587207931).length;
+                colontmp__587207937 = Temporary7.elems;
+                var i_587207938 = 0;
+                var L_587207939 = (colontmp__587207937).length;
                 Label8: {
                     Label9: while (true) {
-                    if (!(i_587207932 < L_587207933)) break Label9;
-                      i_587207930 = colontmp__587207931[chckIndx(i_587207932, 0, (colontmp__587207931).length - 1)];
-                      x_1577079878 = i_587207930;
-                      then_1577079812.push(x_1577079878);;
-                      i_587207932 += 1;
-                      if (!(((colontmp__587207931).length == L_587207933))) {
+                    if (!(i_587207938 < L_587207939)) break Label9;
+                      i_587207936 = colontmp__587207937[chckIndx(i_587207938, 0, (colontmp__587207937).length - 1)];
+                      x_1577080037 = i_587207936;
+                      then_1577079971.push(x_1577080037);;
+                      i_587207938 += 1;
+                      if (!(((colontmp__587207937).length == L_587207939))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                       }
                       
@@ -29825,199 +29872,199 @@ function pad_handlers_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0) {
             l_p0.own_channel = 0;
             }
             
-            result_1577079197.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,118,101,110,116], Field1: HEX25_u0__pureZjson([110,111,116,101])}, NTI1577104554), nimCopy(null, {Field0: [99,97,115,101,115], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(pad_note_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577079795))}, NTI1577104559), nimCopy(null, {Field0: [100,111], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577104564), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [110,101], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577079793)}, NTI1577104571)]), heard_1577079437])}, NTI1577104568)])}, NTI1577104564), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(then_1577079812)}, NTI1577104564)])])}, NTI1577104559)])])}, NTI1577104554)]));;
-            if (!((len_u50__OOZOOZsrcZicaptainZrulesZv1(l_p0.pads) == L_587207936))) {
+            result_1577079356.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,118,101,110,116], Field1: HEX25_u0__pureZjson([110,111,116,101])}, NTI1577104939), nimCopy(null, {Field0: [99,97,115,101,115], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [109,97,116,99,104], Field1: HEX25_u2__pureZjson(pad_note_u0__OOZOOZsrcZicaptainZrulesZparts(p_1577079954))}, NTI1577104944), nimCopy(null, {Field0: [100,111], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577104949), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [110,101], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577079952)}, NTI1577104956)]), heard_1577079596])}, NTI1577104953)])}, NTI1577104949), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(then_1577079971)}, NTI1577104949)])])}, NTI1577104944)])])}, NTI1577104939)]));;
+            if (!((len_u50__OOZOOZsrcZicaptainZrulesZv1(l_p0.pads) == L_587207942))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
             }
             
-            h_587207937 = nxt_587207939;
+            h_587207943 = nxt_587207945;
           }
       };
       }
       
     };
 
-  return result_1577079197;
+  return result_1577079356;
 
 }
 
 function status_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, doc_p1) {
                       var Temporary14;
 
-  var result_1577080049 = null;
+  var result_1577080208 = null;
 
-    result_1577080049 = newJObject_u0__pureZjson();
+    result_1577080208 = newJObject_u0__pureZjson();
     if ((1 < (l_p0.pages).length)) {
-    var names_1577080053 = newJArray_u0__pureZjson();
+    var names_1577080212 = newJArray_u0__pureZjson();
     Label1: {
-      var p_1577080057 = null;
-      var colontmp__587207941 = [];
-      colontmp__587207941 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p1, [112,97,103,101,115]), []);
-      var i_587207942 = 0;
-      var L_587207943 = (colontmp__587207941).length;
+      var p_1577080216 = null;
+      var colontmp__587207947 = [];
+      colontmp__587207947 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p1, [112,97,103,101,115]), []);
+      var i_587207948 = 0;
+      var L_587207949 = (colontmp__587207947).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587207942 < L_587207943)) break Label3;
-            p_1577080057 = colontmp__587207941[chckIndx(i_587207942, 0, (colontmp__587207941).length - 1)];
-            add_u0__pureZjson(names_1577080053, HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(p_1577080057, [110,97,109,101]), getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(p_1577080057, [105,100]), []))));
-            i_587207942 += 1;
-            if (!(((colontmp__587207941).length == L_587207943))) {
+          if (!(i_587207948 < L_587207949)) break Label3;
+            p_1577080216 = colontmp__587207947[chckIndx(i_587207948, 0, (colontmp__587207947).length - 1)];
+            add_u0__pureZjson(names_1577080212, HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(p_1577080216, [110,97,109,101]), getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(p_1577080216, [105,100]), []))));
+            i_587207948 += 1;
+            if (!(((colontmp__587207947).length == L_587207949))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080049, [112,97,103,101], HEX25_u0__pureZjson([112,101,100,97,108,46,112,97,103,101]));
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080049, [112,97,103,101,95,110,97,109,101,115], names_1577080053);
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080208, [112,97,103,101], HEX25_u0__pureZjson([112,101,100,97,108,46,112,97,103,101]));
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080208, [112,97,103,101,95,110,97,109,101,115], names_1577080212);
     }
     
-    var shown_1577080058 = newJArray_u0__pureZjson();
+    var shown_1577080217 = newJArray_u0__pureZjson();
     Label4: {
-      var id_1577080063 = [];
-      var g_1577080064 = null;
-      var L_587207946 = len_u4__pureZjson(l_p0.groups);
+      var id_1577080222 = [];
+      var g_1577080223 = null;
+      var L_587207952 = len_u4__pureZjson(l_p0.groups);
       if ((0 < l_p0.groups.counter)) {
-      var h_587207947 = l_p0.groups.first;
+      var h_587207953 = l_p0.groups.first;
       Label5: {
           Label6: while (true) {
-          if (!(0 <= h_587207947)) break Label6;
-            var nxt_587207949 = l_p0.groups.data[chckIndx(h_587207947, 0, (l_p0.groups.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_p0.groups.data[chckIndx(h_587207947, 0, (l_p0.groups.data).length - 1)].Field0)) {
-            id_1577080063 = l_p0.groups.data[chckIndx(h_587207947, 0, (l_p0.groups.data).length - 1)].Field2;
-            g_1577080064 = l_p0.groups.data[chckIndx(h_587207947, 0, (l_p0.groups.data).length - 1)].Field3;
-            if (getBool_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080064, [115,104,111,119]), false)) {
-            add_u0__pureZjson(shown_1577080058, HEX25_u7__pureZjson([nimCopy(null, {Field0: [110,97,109,101], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080064, [110,97,109,101]), id_1577080063))}, NTI1577104909), nimCopy(null, {Field0: [119,104,101,110], Field1: group_cond_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, id_1577080063)}, NTI1577104909)]));
+          if (!(0 <= h_587207953)) break Label6;
+            var nxt_587207955 = l_p0.groups.data[chckIndx(h_587207953, 0, (l_p0.groups.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_p0.groups.data[chckIndx(h_587207953, 0, (l_p0.groups.data).length - 1)].Field0)) {
+            id_1577080222 = l_p0.groups.data[chckIndx(h_587207953, 0, (l_p0.groups.data).length - 1)].Field2;
+            g_1577080223 = l_p0.groups.data[chckIndx(h_587207953, 0, (l_p0.groups.data).length - 1)].Field3;
+            if (getBool_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080223, [115,104,111,119]), false)) {
+            add_u0__pureZjson(shown_1577080217, HEX25_u7__pureZjson([nimCopy(null, {Field0: [110,97,109,101], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080223, [110,97,109,101]), id_1577080222))}, NTI1577105294), nimCopy(null, {Field0: [119,104,101,110], Field1: group_cond_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, id_1577080222)}, NTI1577105294)]));
             }
             
-            if (!((len_u4__pureZjson(l_p0.groups) == L_587207946))) {
+            if (!((len_u4__pureZjson(l_p0.groups) == L_587207952))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
             }
             
-            h_587207947 = nxt_587207949;
+            h_587207953 = nxt_587207955;
           }
       };
       }
       
     };
-    if ((0 < len_u9__pureZjson(shown_1577080058))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080049, [103,114,111,117,112,115], shown_1577080058);
+    if ((0 < len_u9__pureZjson(shown_1577080217))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080208, [103,114,111,117,112,115], shown_1577080217);
     }
     
-    var knobs_1577080081 = newJArray_u0__pureZjson();
+    var knobs_1577080240 = newJArray_u0__pureZjson();
     Label7: {
-      var id_1577080086 = [];
-      var g_1577080087 = null;
-      var L_587207957 = len_u4__pureZjson(l_p0.gear);
+      var id_1577080245 = [];
+      var g_1577080246 = null;
+      var L_587207963 = len_u4__pureZjson(l_p0.gear);
       if ((0 < l_p0.gear.counter)) {
-      var h_587207958 = l_p0.gear.first;
+      var h_587207964 = l_p0.gear.first;
       Label8: {
           Label9: while (true) {
-          if (!(0 <= h_587207958)) break Label9;
-            var nxt_587207960 = l_p0.gear.data[chckIndx(h_587207958, 0, (l_p0.gear.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587207958, 0, (l_p0.gear.data).length - 1)].Field0)) {
-            id_1577080086 = l_p0.gear.data[chckIndx(h_587207958, 0, (l_p0.gear.data).length - 1)].Field2;
-            g_1577080087 = l_p0.gear.data[chckIndx(h_587207958, 0, (l_p0.gear.data).length - 1)].Field3;
+          if (!(0 <= h_587207964)) break Label9;
+            var nxt_587207966 = l_p0.gear.data[chckIndx(h_587207964, 0, (l_p0.gear.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587207964, 0, (l_p0.gear.data).length - 1)].Field0)) {
+            id_1577080245 = l_p0.gear.data[chckIndx(h_587207964, 0, (l_p0.gear.data).length - 1)].Field2;
+            g_1577080246 = l_p0.gear.data[chckIndx(h_587207964, 0, (l_p0.gear.data).length - 1)].Field3;
             Label10: {
-              var k_1577080091 = null;
-              var colontmp__587207953 = [];
-              colontmp__587207953 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577080087, [107,110,111,98,115]);
-              var i_587207954 = 0;
-              var L_587207955 = (colontmp__587207953).length;
+              var k_1577080250 = null;
+              var colontmp__587207959 = [];
+              colontmp__587207959 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577080246, [107,110,111,98,115]);
+              var i_587207960 = 0;
+              var L_587207961 = (colontmp__587207959).length;
               Label11: {
                   Label12: while (true) {
-                  if (!(i_587207954 < L_587207955)) break Label12;
-                    k_1577080091 = colontmp__587207953[chckIndx(i_587207954, 0, (colontmp__587207953).length - 1)];
+                  if (!(i_587207960 < L_587207961)) break Label12;
+                    k_1577080250 = colontmp__587207959[chckIndx(i_587207960, 0, (colontmp__587207959).length - 1)];
                     Label13: {
-                      if (HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577080091, [99,99]), null)) {
+                      if (HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577080250, [99,99]), null)) {
                       break Label13;
                       }
                       
-                      var gname_1577080092 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080087, [110,97,109,101]), id_1577080086);
-                      var kname_1577080093 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577080091, [110,97,109,101]), getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577080091, [105,100]), []));
-                      if (eqStrings(kname_1577080093, [])) {
-                      Temporary14 = gname_1577080092;
+                      var gname_1577080251 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080246, [110,97,109,101]), id_1577080245);
+                      var kname_1577080252 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577080250, [110,97,109,101]), getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577080250, [105,100]), []));
+                      if (eqStrings(kname_1577080252, [])) {
+                      Temporary14 = gname_1577080251;
                       }
                       else {
-                      Temporary14 = (gname_1577080092).concat([32],kname_1577080093);
+                      Temporary14 = (gname_1577080251).concat([32],kname_1577080252);
                       }
                       
-                      add_u0__pureZjson(knobs_1577080081, HEX25_u7__pureZjson([nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577080091, [99,104,97,110,110,101,108]), getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080087, [99,104,97,110,110,101,108]), 1)))}, NTI1577104973), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(k_1577080091, [99,99]), 0))}, NTI1577104973), nimCopy(null, {Field0: [110,97,109,101], Field1: HEX25_u0__pureZjson(Temporary14)}, NTI1577104973)]));
+                      add_u0__pureZjson(knobs_1577080240, HEX25_u7__pureZjson([nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577080250, [99,104,97,110,110,101,108]), getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080246, [99,104,97,110,110,101,108]), 1)))}, NTI1577105358), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(k_1577080250, [99,99]), 0))}, NTI1577105358), nimCopy(null, {Field0: [110,97,109,101], Field1: HEX25_u0__pureZjson(Temporary14)}, NTI1577105358)]));
                     };
-                    i_587207954 += 1;
-                    if (!(((colontmp__587207953).length == L_587207955))) {
+                    i_587207960 += 1;
+                    if (!(((colontmp__587207959).length == L_587207961))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                     }
                     
                   }
               };
             };
-            if (!((len_u4__pureZjson(l_p0.gear) == L_587207957))) {
+            if (!((len_u4__pureZjson(l_p0.gear) == L_587207963))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
             }
             
-            h_587207958 = nxt_587207960;
+            h_587207964 = nxt_587207966;
           }
       };
       }
       
     };
-    if ((0 < len_u9__pureZjson(knobs_1577080081))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080049, [107,110,111,98,115], knobs_1577080081);
+    if ((0 < len_u9__pureZjson(knobs_1577080240))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080208, [107,110,111,98,115], knobs_1577080240);
     }
     
-    if ((len_u9__pureZjson(result_1577080049) == 0)) {
-    result_1577080049 = null;
+    if ((len_u9__pureZjson(result_1577080208) == 0)) {
+    result_1577080208 = null;
     }
     
 
-  return result_1577080049;
+  return result_1577080208;
 
 }
 
 function find_u2__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1) {
-  var result_1577080578 = 0;
+  var result_1577080737 = 0;
 
   BeforeRet: {
-    result_1577080578 = 0;
+    result_1577080737 = 0;
     Label1: {
-      var i_1577080592 = {Field0: 0, Field1: 0};
-      var i_587208001 = 0;
+      var i_1577080751 = {Field0: 0, Field1: 0};
+      var i_587208007 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208001 < (a_p0).length)) break Label3;
-            i_1577080592 = a_p0[chckIndx(i_587208001, 0, (a_p0).length - 1)];
-            if (HEX3DHEX3D_u55__OOZOOZsrcZicaptainZrulesZv1(i_1577080592, item_p1)) {
+          if (!(i_587208007 < (a_p0).length)) break Label3;
+            i_1577080751 = a_p0[chckIndx(i_587208007, 0, (a_p0).length - 1)];
+            if (HEX3DHEX3D_u55__OOZOOZsrcZicaptainZrulesZv1(i_1577080751, item_p1)) {
             break BeforeRet;
             }
             
-            result_1577080578 = addInt(result_1577080578, 1);
-            i_587208001 += 1;
+            result_1577080737 = addInt(result_1577080737, 1);
+            i_587208007 += 1;
           }
       };
     };
-    result_1577080578 = (-1);
+    result_1577080737 = (-1);
   };
 
-  return result_1577080578;
+  return result_1577080737;
 
 }
 
 function contains_u66__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1) {
-  var result_1577080572 = false;
+  var result_1577080731 = false;
 
   BeforeRet: {
-    result_1577080572 = (0 <= find_u2__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1));
+    result_1577080731 = (0 <= find_u2__OOZOOZsrcZicaptainZrulesZv1(a_p0, item_p1));
     break BeforeRet;
   };
 
-  return result_1577080572;
+  return result_1577080731;
 
 }
 
@@ -30030,57 +30077,57 @@ function lower_dials_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, doc_p1) {
                       var Temporary31;
                       var Temporary32;
 
-  var result_1577080118 = {Field0: null, Field1: null};
+  var result_1577080277 = {Field0: null, Field1: null};
 
-    var colontmp__587207961 = newJArray_u0__pureZjson();
-    var colontmp__587207962 = newJArray_u0__pureZjson();
-    result_1577080118 = nimCopy(result_1577080118, {Field0: colontmp__587207961, Field1: colontmp__587207962}, NTI1577105029);
+    var colontmp__587207967 = newJArray_u0__pureZjson();
+    var colontmp__587207968 = newJArray_u0__pureZjson();
+    result_1577080277 = nimCopy(result_1577080277, {Field0: colontmp__587207967, Field1: colontmp__587207968}, NTI1577105414);
     Label1: {
-      var gid_1577080473 = [];
-      var k_1577080474 = 0;
-      var L_587207965 = len_u54__OOZOOZsrcZicaptainZrulesZv1(l_p0.controllers);
+      var gid_1577080632 = [];
+      var k_1577080633 = 0;
+      var L_587207971 = len_u54__OOZOOZsrcZicaptainZrulesZv1(l_p0.controllers);
       if ((0 < l_p0.controllers.counter)) {
-      var h_587207966 = l_p0.controllers.first;
+      var h_587207972 = l_p0.controllers.first;
       Label2: {
           Label3: while (true) {
-          if (!(0 <= h_587207966)) break Label3;
-            var nxt_587207968 = l_p0.controllers.data[chckIndx(h_587207966, 0, (l_p0.controllers.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_p0.controllers.data[chckIndx(h_587207966, 0, (l_p0.controllers.data).length - 1)].Field0)) {
-            gid_1577080473 = l_p0.controllers.data[chckIndx(h_587207966, 0, (l_p0.controllers.data).length - 1)].Field2;
-            k_1577080474 = l_p0.controllers.data[chckIndx(h_587207966, 0, (l_p0.controllers.data).length - 1)].Field3;
-            var g_1577080533 = (Temporary4 = HEX5BHEX5D_u0__pureZjson(l_p0.gear, gid_1577080473), Temporary4)[0][Temporary4[1]];
-            add_u0__pureZjson(result_1577080118.Field0, HEX25_u7__pureZjson([nimCopy(null, {Field0: [100,105,97,108,101,99,116], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080533, [99,111,110,116,114,111,108,108,101,114]), [97,107,97,105]))}, NTI1577105955), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577080533, [99,104,97,110,110,101,108]), 0))}, NTI1577105955), nimCopy(null, {Field0: [101,110,99,111,100,105,110,103], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080533, [101,110,99,111,100,105,110,103]), [97,98,115,111,108,117,116,101]))}, NTI1577105955)]));
-            if (!((len_u54__OOZOOZsrcZicaptainZrulesZv1(l_p0.controllers) == L_587207965))) {
+          if (!(0 <= h_587207972)) break Label3;
+            var nxt_587207974 = l_p0.controllers.data[chckIndx(h_587207972, 0, (l_p0.controllers.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_p0.controllers.data[chckIndx(h_587207972, 0, (l_p0.controllers.data).length - 1)].Field0)) {
+            gid_1577080632 = l_p0.controllers.data[chckIndx(h_587207972, 0, (l_p0.controllers.data).length - 1)].Field2;
+            k_1577080633 = l_p0.controllers.data[chckIndx(h_587207972, 0, (l_p0.controllers.data).length - 1)].Field3;
+            var g_1577080692 = (Temporary4 = HEX5BHEX5D_u0__pureZjson(l_p0.gear, gid_1577080632), Temporary4)[0][Temporary4[1]];
+            add_u0__pureZjson(result_1577080277.Field0, HEX25_u7__pureZjson([nimCopy(null, {Field0: [100,105,97,108,101,99,116], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080692, [99,111,110,116,114,111,108,108,101,114]), [97,107,97,105]))}, NTI1577106340), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577080692, [99,104,97,110,110,101,108]), 0))}, NTI1577106340), nimCopy(null, {Field0: [101,110,99,111,100,105,110,103], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(g_1577080692, [101,110,99,111,100,105,110,103]), [97,98,115,111,108,117,116,101]))}, NTI1577106340)]));
+            if (!((len_u54__OOZOOZsrcZicaptainZrulesZv1(l_p0.controllers) == L_587207971))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
             }
             
-            h_587207966 = nxt_587207968;
+            h_587207972 = nxt_587207974;
           }
       };
       }
       
     };
-    var seen_1577080550 = [];
+    var seen_1577080709 = [];
     Label5: {
-      var c_1577080554 = null;
-      var colontmp__587207995 = [];
-      colontmp__587207995 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p1, [99,111,110,116,114,111,108,115]), []);
-      var i_587207996 = 0;
-      var L_587207997 = (colontmp__587207995).length;
+      var c_1577080713 = null;
+      var colontmp__587208001 = [];
+      colontmp__587208001 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p1, [99,111,110,116,114,111,108,115]), []);
+      var i_587208002 = 0;
+      var L_587208003 = (colontmp__587208001).length;
       Label6: {
           Label7: while (true) {
-          if (!(i_587207996 < L_587207997)) break Label7;
-            c_1577080554 = colontmp__587207995[chckIndx(i_587207996, 0, (colontmp__587207995).length - 1)];
+          if (!(i_587208002 < L_587208003)) break Label7;
+            c_1577080713 = colontmp__587208001[chckIndx(i_587208002, 0, (colontmp__587208001).length - 1)];
             Label8: {
-              if (!(is_dial_control_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577080554))) {
+              if (!(is_dial_control_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577080713))) {
               break Label8;
               }
               
-              var kind_1577080555 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(c_1577080554, [107,105,110,100]), []);
-              var id_1577080556 = dial_control_id_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577080554);
-              switch (toJSStr(kind_1577080555)) {
+              var kind_1577080714 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(c_1577080713, [107,105,110,100]), []);
+              var id_1577080715 = dial_control_id_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577080713);
+              switch (toJSStr(kind_1577080714)) {
               case "dial":
                 Temporary9 = [100,105,97,108,115];
                 break;
@@ -30091,99 +30138,99 @@ function lower_dials_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, doc_p1) {
                 Temporary9 = [101,110,99,111,100,101,114,115];
                 break;
               }
-              var pk_1577080557 = Temporary9;
-              var tmpTuple_1577080558 = part_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_1577080554, [103,101,97,114], pk_1577080557, id_1577080556);
-              var gid_1577080559 = nimCopy(null, tmpTuple_1577080558["Field0"], NTI33554449);
-              var g_1577080560 = tmpTuple_1577080558["Field1"];
-              var d_1577080561 = tmpTuple_1577080558["Field2"];
-              if (eqStrings(gid_1577080559, [112,101,100,97,108])) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080556).concat([58,32,116,104,101,32,80,101,100,97,108,32,104,97,115,32,110,111,32],kind_1577080555,[115]));
+              var pk_1577080716 = Temporary9;
+              var tmpTuple_1577080717 = part_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_1577080713, [103,101,97,114], pk_1577080716, id_1577080715);
+              var gid_1577080718 = nimCopy(null, tmpTuple_1577080717["Field0"], NTI33554449);
+              var g_1577080719 = tmpTuple_1577080717["Field1"];
+              var d_1577080720 = tmpTuple_1577080717["Field2"];
+              if (eqStrings(gid_1577080718, [112,101,100,97,108])) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080715).concat([58,32,116,104,101,32,80,101,100,97,108,32,104,97,115,32,110,111,32],kind_1577080714,[115]));
               }
               
               Label10: {
-                var key_1577080566 = [];
-                var i_587207973 = 0;
+                var key_1577080725 = [];
+                var i_587207979 = 0;
                 Label11: {
                     Label12: while (true) {
                     if (!true) break Label12;
-                      key_1577080566 = (Temporary13 = [[99,99], [112,117,115,104,95,99,99]], Temporary13)[chckIndx(i_587207973, 0, (Temporary13).length - 1)];
+                      key_1577080725 = (Temporary13 = [[99,99], [112,117,115,104,95,99,99]], Temporary13)[chckIndx(i_587207979, 0, (Temporary13).length - 1)];
                       Label14: {
-                        if (HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(d_1577080561, key_1577080566), null)) {
+                        if (HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(d_1577080720, key_1577080725), null)) {
                         break Label14;
                         }
                         
-                        var at_1577080567 = {Field0: getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577080560, [99,104,97,110,110,101,108]), 0), Field1: getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(d_1577080561, key_1577080566), 0)};
-                        if (contains_u66__OOZOOZsrcZicaptainZrulesZv1(seen_1577080550, at_1577080567)) {
-                        fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080556).concat([58,32,97,110,111,116,104,101,114,32,107,110,111,98,44,32,102,97,100,101,114,32,111,114,32,101,110,99,111,100,101,114,32,115,101,110,100,115,32,67,67,32],HEX24_u1__systemZdollars(at_1577080567["Field1"]),[32,111,110,32,99,104,97,110,110,101,108,32],HEX24_u1__systemZdollars(at_1577080567["Field0"])));
+                        var at_1577080726 = {Field0: getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577080719, [99,104,97,110,110,101,108]), 0), Field1: getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(d_1577080720, key_1577080725), 0)};
+                        if (contains_u66__OOZOOZsrcZicaptainZrulesZv1(seen_1577080709, at_1577080726)) {
+                        fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080715).concat([58,32,97,110,111,116,104,101,114,32,107,110,111,98,44,32,102,97,100,101,114,32,111,114,32,101,110,99,111,100,101,114,32,115,101,110,100,115,32,67,67,32],HEX24_u1__systemZdollars(at_1577080726["Field1"]),[32,111,110,32,99,104,97,110,110,101,108,32],HEX24_u1__systemZdollars(at_1577080726["Field0"])));
                         }
                         
-                        var Temporary15 = nimCopy(null, at_1577080567, NTI1577106004);
-                        seen_1577080550.push(Temporary15);;
+                        var Temporary15 = nimCopy(null, at_1577080726, NTI1577106389);
+                        seen_1577080709.push(Temporary15);;
                       };
-                      if ((1 <= i_587207973)) {
+                      if ((1 <= i_587207979)) {
                       break Label11;
                       }
                       
-                      i_587207973 += 1;
+                      i_587207979 += 1;
                     }
                 };
               };
-              var x_1577080686 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [107,105,110,100], Field1: HEX25_u0__pureZjson(kind_1577080555)}, NTI1577106048), nimCopy(null, {Field0: [99,111,110,116,114,111,108,108,101,114], Field1: HEX25_u2__pureZjson((Temporary16 = HEX5BHEX5D_u14__OOZOOZsrcZicaptainZrulesZv1(l_p0.controllers, gid_1577080559), Temporary16)[0][Temporary16[1]])}, NTI1577106048), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(d_1577080561, [99,99]), 0))}, NTI1577106048)]);
-              if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(d_1577080561, [112,117,115,104,95,99,99]), null))) {
-              HEX5BHEX5DHEX3D_u2__pureZjson(x_1577080686, [112,117,115,104,95,99,99], HEX5BHEX5D_u1__pureZjson(d_1577080561, [112,117,115,104,95,99,99]));
+              var x_1577080845 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [107,105,110,100], Field1: HEX25_u0__pureZjson(kind_1577080714)}, NTI1577106433), nimCopy(null, {Field0: [99,111,110,116,114,111,108,108,101,114], Field1: HEX25_u2__pureZjson((Temporary16 = HEX5BHEX5D_u14__OOZOOZsrcZicaptainZrulesZv1(l_p0.controllers, gid_1577080718), Temporary16)[0][Temporary16[1]])}, NTI1577106433), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(d_1577080720, [99,99]), 0))}, NTI1577106433)]);
+              if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(d_1577080720, [112,117,115,104,95,99,99]), null))) {
+              HEX5BHEX5DHEX3D_u2__pureZjson(x_1577080845, [112,117,115,104,95,99,99], HEX5BHEX5D_u1__pureZjson(d_1577080720, [112,117,115,104,95,99,99]));
               }
               
-              l_p0.ctl = nimCopy(null, id_1577080556, NTI33554449);
-              if (!(HEX3DHEX3D_u1__pureZjson(same_as_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577080554), null))) {
+              l_p0.ctl = nimCopy(null, id_1577080715, NTI33554449);
+              if (!(HEX3DHEX3D_u1__pureZjson(same_as_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577080713), null))) {
               Label17: {
-                var key_1577080691 = [];
-                var i_587207976 = 0;
+                var key_1577080850 = [];
+                var i_587207982 = 0;
                 Label18: {
                     Label19: while (true) {
                     if (!true) break Label19;
-                      key_1577080691 = (Temporary20 = [[111,110], [114,97,110,103,101]], Temporary20)[chckIndx(i_587207976, 0, (Temporary20).length - 1)];
-                      if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577080554, key_1577080691), null))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080556).concat([58,32,105,116,32,109,105,114,114,111,114,115,32],same_text_u0__OOZOOZsrcZicaptainZrulesZparts(same_as_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577080554)),[44,32,115,111,32,105,116,32,104,97,115,32,110,111,32,96],key_1577080691,[96,32,111,102,32,105,116,115,32,111,119,110]));
+                      key_1577080850 = (Temporary20 = [[111,110], [114,97,110,103,101]], Temporary20)[chckIndx(i_587207982, 0, (Temporary20).length - 1)];
+                      if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577080713, key_1577080850), null))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080715).concat([58,32,105,116,32,109,105,114,114,111,114,115,32],same_text_u0__OOZOOZsrcZicaptainZrulesZparts(same_as_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577080713)),[44,32,115,111,32,105,116,32,104,97,115,32,110,111,32,96],key_1577080850,[96,32,111,102,32,105,116,115,32,111,119,110]));
                       }
                       
-                      if ((1 <= i_587207976)) {
+                      if ((1 <= i_587207982)) {
                       break Label18;
                       }
                       
-                      i_587207976 += 1;
+                      i_587207982 += 1;
                     }
                 };
               };
-              HEX5BHEX5DHEX3D_u2__pureZjson(x_1577080686, [115,97,109,101], same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_1577080554, id_1577080556));
-              if (eqStrings(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(x_1577080686, [115,97,109,101]), [107,105,110,100]), []), [101,120,112,114,101,115,115,105,111,110])) {
+              HEX5BHEX5DHEX3D_u2__pureZjson(x_1577080845, [115,97,109,101], same_target_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, c_1577080713, id_1577080715));
+              if (eqStrings(getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(x_1577080845, [115,97,109,101]), [107,105,110,100]), []), [101,120,112,114,101,115,115,105,111,110])) {
               Label21: {
-                var e_1577080695 = null;
-                var colontmp__587207980 = [];
-                colontmp__587207980 = getElems_u0__pureZjson(l_p0.every, []);
-                var i_587207981 = 0;
-                var L_587207982 = (colontmp__587207980).length;
+                var e_1577080854 = null;
+                var colontmp__587207986 = [];
+                colontmp__587207986 = getElems_u0__pureZjson(l_p0.every, []);
+                var i_587207987 = 0;
+                var L_587207988 = (colontmp__587207986).length;
                 Label22: {
                     Label23: while (true) {
-                    if (!(i_587207981 < L_587207982)) break Label23;
-                      e_1577080695 = colontmp__587207980[chckIndx(i_587207981, 0, (colontmp__587207980).length - 1)];
+                    if (!(i_587207987 < L_587207988)) break Label23;
+                      e_1577080854 = colontmp__587207986[chckIndx(i_587207987, 0, (colontmp__587207986).length - 1)];
                       Label24: {
-                        if ((eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577080695, [107,105,110,100]), []), [101,120,112,114,101,115,115,105,111,110]) && (getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577080695, [105,110,100,101,120]), 0) == getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(x_1577080686, [115,97,109,101]), [105,110,100,101,120]), 0)))) {
-                        var a_1577080696 = HEX7BHEX7D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577080695, [111,110]), [99,104,97,110,103,101]), new Int32Array([0]));
-                        if ((HEX3DHEX3D_u1__pureZjson(a_1577080696, null) || !(eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080696, [111,112]), []), [107,110,111,98])))) {
+                        if ((eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577080854, [107,105,110,100]), []), [101,120,112,114,101,115,115,105,111,110]) && (getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577080854, [105,110,100,101,120]), 0) == getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(HEX5BHEX5D_u1__pureZjson(x_1577080845, [115,97,109,101]), [105,110,100,101,120]), 0)))) {
+                        var a_1577080855 = HEX7BHEX7D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(e_1577080854, [111,110]), [99,104,97,110,103,101]), new Int32Array([0]));
+                        if ((HEX3DHEX3D_u1__pureZjson(a_1577080855, null) || !(eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080855, [111,112]), []), [107,110,111,98])))) {
                         break Label24;
                         }
                         
-                        var kn_1577080764 = find_in_u0__OOZOOZsrcZicaptainZrulesZparts(getOrDefault_u0__pureZjson(l_p0.gear, getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080696, [103,101,97,114]), [])), [107,110,111,98,115], getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080696, [112,97,114,116]), []));
-                        if (!(HEX3DHEX3D_u1__pureZjson(kn_1577080764, null))) {
-                        HEX5BHEX5DHEX3D_u2__pureZjson(x_1577080686, [110,97,109,101], HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577080764, [110,97,109,101]), part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080764))));
+                        var kn_1577080923 = find_in_u0__OOZOOZsrcZicaptainZrulesZparts(getOrDefault_u0__pureZjson(l_p0.gear, getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080855, [103,101,97,114]), [])), [107,110,111,98,115], getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080855, [112,97,114,116]), []));
+                        if (!(HEX3DHEX3D_u1__pureZjson(kn_1577080923, null))) {
+                        HEX5BHEX5DHEX3D_u2__pureZjson(x_1577080845, [110,97,109,101], HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577080923, [110,97,109,101]), part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080923))));
                         break Label21;
                         }
                         
                         }
                         
                       };
-                      i_587207981 += 1;
-                      if (!(((colontmp__587207980).length == L_587207982))) {
+                      i_587207987 += 1;
+                      if (!(((colontmp__587207986).length == L_587207988))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                       }
                       
@@ -30192,108 +30239,108 @@ function lower_dials_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, doc_p1) {
               };
               }
               
-              add_u0__pureZjson(result_1577080118.Field1, x_1577080686);
+              add_u0__pureZjson(result_1577080277.Field1, x_1577080845);
               break Label8;
               }
               
-              var lo_1577080765 = (-1);
-              var hi_1577080766 = (-1);
-              if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577080554, [114,97,110,103,101]), null))) {
-              var r_1577080767 = HEX5BHEX5D_u1__pureZjson(c_1577080554, [114,97,110,103,101]);
-              if ((((!((r_1577080767.kind == 6)) || !((len_u9__pureZjson(r_1577080767) == 2))) || !((HEX5BHEX5D_u3__pureZjson(r_1577080767, 0).kind == 2))) || !((HEX5BHEX5D_u3__pureZjson(r_1577080767, 1).kind == 2)))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080556).concat([58,32,97,32,114,97,110,103,101,32,105,115,32,91,109,105,110,44,32,109,97,120,93]));
+              var lo_1577080924 = (-1);
+              var hi_1577080925 = (-1);
+              if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577080713, [114,97,110,103,101]), null))) {
+              var r_1577080926 = HEX5BHEX5D_u1__pureZjson(c_1577080713, [114,97,110,103,101]);
+              if ((((!((r_1577080926.kind == 6)) || !((len_u9__pureZjson(r_1577080926) == 2))) || !((HEX5BHEX5D_u3__pureZjson(r_1577080926, 0).kind == 2))) || !((HEX5BHEX5D_u3__pureZjson(r_1577080926, 1).kind == 2)))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080715).concat([58,32,97,32,114,97,110,103,101,32,105,115,32,91,109,105,110,44,32,109,97,120,93]));
               }
               
-              var tmpTupleAsgn_1577080790 = {Field0: clamp_u0__pureZstreams(getInt_u0__pureZjson(HEX5BHEX5D_u3__pureZjson(r_1577080767, 0), 0), 0, 127), Field1: clamp_u0__pureZstreams(getInt_u0__pureZjson(HEX5BHEX5D_u3__pureZjson(r_1577080767, 1), 0), 0, 127)};
-              lo_1577080765 = tmpTupleAsgn_1577080790["Field0"];
-              hi_1577080766 = tmpTupleAsgn_1577080790["Field1"];
+              var tmpTupleAsgn_1577080949 = {Field0: clamp_u0__pureZstreams(getInt_u0__pureZjson(HEX5BHEX5D_u3__pureZjson(r_1577080926, 0), 0), 0, 127), Field1: clamp_u0__pureZstreams(getInt_u0__pureZjson(HEX5BHEX5D_u3__pureZjson(r_1577080926, 1), 0), 0, 127)};
+              lo_1577080924 = tmpTupleAsgn_1577080949["Field0"];
+              hi_1577080925 = tmpTupleAsgn_1577080949["Field1"];
               }
               
               Label25: {
-                var ev_1577080795 = [];
-                var __1577080796 = null;
-                var colontmp__587207985 = ({data: [], counter: 0, first: 0, last: 0});
-                colontmp__587207985 = nimCopy(colontmp__587207985, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577080554, [111,110]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
-                var L_587207986 = len_u4__pureZjson(colontmp__587207985);
-                if ((0 < colontmp__587207985.counter)) {
-                var h_587207987 = colontmp__587207985.first;
+                var ev_1577080954 = [];
+                var __1577080955 = null;
+                var colontmp__587207991 = ({data: [], counter: 0, first: 0, last: 0});
+                colontmp__587207991 = nimCopy(colontmp__587207991, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577080713, [111,110]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
+                var L_587207992 = len_u4__pureZjson(colontmp__587207991);
+                if ((0 < colontmp__587207991.counter)) {
+                var h_587207993 = colontmp__587207991.first;
                 Label26: {
                     Label27: while (true) {
-                    if (!(0 <= h_587207987)) break Label27;
-                      var nxt_587207989 = colontmp__587207985.data[chckIndx(h_587207987, 0, (colontmp__587207985.data).length - 1)].Field1;
-                      if (isFilled_u0__pureZcollectionsZtables(colontmp__587207985.data[chckIndx(h_587207987, 0, (colontmp__587207985.data).length - 1)].Field0)) {
-                      ev_1577080795 = colontmp__587207985.data[chckIndx(h_587207987, 0, (colontmp__587207985.data).length - 1)].Field2;
-                      __1577080796 = colontmp__587207985.data[chckIndx(h_587207987, 0, (colontmp__587207985.data).length - 1)].Field3;
-                      if (!(eqStrings(ev_1577080795, [99,104,97,110,103,101]))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080556).concat([58,32,97,32],kind_1577080555,[32,104,97,115,32,111,110,108,121,32,96,99,104,97,110,103,101,96,32,40,116,104,101,32,107,110,111,98,115,32,105,116,32,116,117,114,110,115,41,44,32,110,111,116,32,96],ev_1577080795,[96]));
+                    if (!(0 <= h_587207993)) break Label27;
+                      var nxt_587207995 = colontmp__587207991.data[chckIndx(h_587207993, 0, (colontmp__587207991.data).length - 1)].Field1;
+                      if (isFilled_u0__pureZcollectionsZtables(colontmp__587207991.data[chckIndx(h_587207993, 0, (colontmp__587207991.data).length - 1)].Field0)) {
+                      ev_1577080954 = colontmp__587207991.data[chckIndx(h_587207993, 0, (colontmp__587207991.data).length - 1)].Field2;
+                      __1577080955 = colontmp__587207991.data[chckIndx(h_587207993, 0, (colontmp__587207991.data).length - 1)].Field3;
+                      if (!(eqStrings(ev_1577080954, [99,104,97,110,103,101]))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080715).concat([58,32,97,32],kind_1577080714,[32,104,97,115,32,111,110,108,121,32,96,99,104,97,110,103,101,96,32,40,116,104,101,32,107,110,111,98,115,32,105,116,32,116,117,114,110,115,41,44,32,110,111,116,32,96],ev_1577080954,[96]));
                       }
                       
-                      if (!((len_u4__pureZjson(colontmp__587207985) == L_587207986))) {
+                      if (!((len_u4__pureZjson(colontmp__587207991) == L_587207992))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
                       }
                       
                       }
                       
-                      h_587207987 = nxt_587207989;
+                      h_587207993 = nxt_587207995;
                     }
                 };
                 }
                 
               };
-              var params_1577080797 = newJArray_u0__pureZjson();
+              var params_1577080956 = newJArray_u0__pureZjson();
               Label28: {
-                var a_1577080801 = null;
-                var colontmp__587207991 = [];
-                colontmp__587207991 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577080554, [111,110]), [99,104,97,110,103,101]), []);
-                var i_587207992 = 0;
-                var L_587207993 = (colontmp__587207991).length;
+                var a_1577080960 = null;
+                var colontmp__587207997 = [];
+                colontmp__587207997 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577080713, [111,110]), [99,104,97,110,103,101]), []);
+                var i_587207998 = 0;
+                var L_587207999 = (colontmp__587207997).length;
                 Label29: {
                     Label30: while (true) {
-                    if (!(i_587207992 < L_587207993)) break Label30;
-                      a_1577080801 = colontmp__587207991[chckIndx(i_587207992, 0, (colontmp__587207991).length - 1)];
-                      if ((!(eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080801, [111,112]), []), [107,110,111,98])) || !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080801, [118,97,108,117,101]), HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([112,111,115,105,116,105,111,110])}, NTI1577106477)]))))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080556).concat(makeNimstrLit(": its steps are the knobs it turns ({\"op\": \"knob\", \"gear\", \"part\", \"value\": {\"input\": \"position\"}}), as an expression pedal\'s")));
+                    if (!(i_587207998 < L_587207999)) break Label30;
+                      a_1577080960 = colontmp__587207997[chckIndx(i_587207998, 0, (colontmp__587207997).length - 1)];
+                      if ((!(eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080960, [111,112]), []), [107,110,111,98])) || !(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(a_1577080960, [118,97,108,117,101]), HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,110,112,117,116], Field1: HEX25_u0__pureZjson([112,111,115,105,116,105,111,110])}, NTI1577106862)]))))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080715).concat(makeNimstrLit(": its steps are the knobs it turns ({\"op\": \"knob\", \"gear\", \"part\", \"value\": {\"input\": \"position\"}}), as an expression pedal\'s")));
                       }
                       
-                      var tmpTuple_1577080818 = part_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, a_1577080801, [103,101,97,114], [107,110,111,98,115], (id_1577080556).concat([47,99,104,97,110,103,101]));
-                      var kgid_1577080819 = nimCopy(null, tmpTuple_1577080818["Field0"], NTI33554449);
-                      var kg_1577080820 = tmpTuple_1577080818["Field1"];
-                      var kn_1577080821 = tmpTuple_1577080818["Field2"];
-                      if ((is_builtin_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080821) || is_number_u0__OOZOOZsrcZicaptainZrulesZparts(kg_1577080820, kn_1577080821))) {
-                      fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080556).concat([47,99,104,97,110,103,101,58,32,39],kgid_1577080819,[46],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080821),[39,32,104,97,115,32,110,111,32,67,67,59,32,97,32],kind_1577080555,[32,116,117,114,110,115,32,97,32,103,101,97,114,39,115,32,107,110,111,98,44,32,119,104,105,99,104,32,115,101,110,100,115,32,105,116]));
+                      var tmpTuple_1577080977 = part_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, a_1577080960, [103,101,97,114], [107,110,111,98,115], (id_1577080715).concat([47,99,104,97,110,103,101]));
+                      var kgid_1577080978 = nimCopy(null, tmpTuple_1577080977["Field0"], NTI33554449);
+                      var kg_1577080979 = tmpTuple_1577080977["Field1"];
+                      var kn_1577080980 = tmpTuple_1577080977["Field2"];
+                      if ((is_builtin_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080980) || is_number_u0__OOZOOZsrcZicaptainZrulesZparts(kg_1577080979, kn_1577080980))) {
+                      fail_u0__OOZOOZsrcZicaptainZrulesZv1((id_1577080715).concat([47,99,104,97,110,103,101,58,32,39],kgid_1577080978,[46],part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080980),[39,32,104,97,115,32,110,111,32,67,67,59,32,97,32],kind_1577080714,[32,116,117,114,110,115,32,97,32,103,101,97,114,39,115,32,107,110,111,98,44,32,119,104,105,99,104,32,115,101,110,100,115,32,105,116]));
                       }
                       
-                      var klo_1577080822 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080821);
-                      var khi_1577080823 = knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080821);
-                      var name_1577080824 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577080821, [110,97,109,101]), part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080821));
-                      if ((lo_1577080765 < 0)) {
-                      Temporary31 = klo_1577080822;
+                      var klo_1577080981 = knob_lo_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080980);
+                      var khi_1577080982 = knob_hi_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080980);
+                      var name_1577080983 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577080980, [110,97,109,101]), part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080980));
+                      if ((lo_1577080924 < 0)) {
+                      Temporary31 = klo_1577080981;
                       }
                       else {
-                      Temporary31 = clamp_u0__pureZstreams(lo_1577080765, klo_1577080822, khi_1577080823);
+                      Temporary31 = clamp_u0__pureZstreams(lo_1577080924, klo_1577080981, khi_1577080982);
                       }
                       
-                      if ((lo_1577080765 < 0)) {
-                      Temporary32 = khi_1577080823;
+                      if ((lo_1577080924 < 0)) {
+                      Temporary32 = khi_1577080982;
                       }
                       else {
-                      Temporary32 = clamp_u0__pureZstreams(hi_1577080766, klo_1577080822, khi_1577080823);
+                      Temporary32 = clamp_u0__pureZstreams(hi_1577080925, klo_1577080981, khi_1577080982);
                       }
                       
-                      add_u0__pureZjson(params_1577080797, HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080821))}, NTI1577106527), nimCopy(null, {Field0: [108,97,98,101,108], Field1: HEX25_u0__pureZjson(name_1577080824)}, NTI1577106527), nimCopy(null, {Field0: [115,104,111,114,116], Field1: HEX25_u0__pureZjson(name_1577080824)}, NTI1577106527), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(kg_1577080820, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577106536), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577080821, [99,104,97,110,110,101,108]), getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kg_1577080820, [99,104,97,110,110,101,108]), 1)))}, NTI1577106536), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(kn_1577080821, [99,99]), 0))}, NTI1577106536)]))}, NTI1577106527), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(Temporary31)}, NTI1577106527), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(Temporary32)}, NTI1577106527), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577080821, [115,116,97,114,116]), middle_u0__OOZOOZsrcZicaptainZrulesZv1(klo_1577080822, khi_1577080823)))}, NTI1577106527), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(kgid_1577080819, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080821)))}, NTI1577106527)]));
-                      i_587207992 += 1;
-                      if (!(((colontmp__587207991).length == L_587207993))) {
+                      add_u0__pureZjson(params_1577080956, HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080980))}, NTI1577106912), nimCopy(null, {Field0: [108,97,98,101,108], Field1: HEX25_u0__pureZjson(name_1577080983)}, NTI1577106912), nimCopy(null, {Field0: [115,104,111,114,116], Field1: HEX25_u0__pureZjson(name_1577080983)}, NTI1577106912), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(kg_1577080979, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577106921), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577080980, [99,104,97,110,110,101,108]), getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kg_1577080979, [99,104,97,110,110,101,108]), 1)))}, NTI1577106921), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(kn_1577080980, [99,99]), 0))}, NTI1577106921)]))}, NTI1577106912), nimCopy(null, {Field0: [109,105,110], Field1: HEX25_u2__pureZjson(Temporary31)}, NTI1577106912), nimCopy(null, {Field0: [109,97,120], Field1: HEX25_u2__pureZjson(Temporary32)}, NTI1577106912), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(kn_1577080980, [115,116,97,114,116]), middle_u0__OOZOOZsrcZicaptainZrulesZv1(klo_1577080981, khi_1577080982)))}, NTI1577106912), nimCopy(null, {Field0: [115,116,97,116,101], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(kgid_1577080978, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(kn_1577080980)))}, NTI1577106912)]));
+                      i_587207998 += 1;
+                      if (!(((colontmp__587207997).length == L_587207999))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                       }
                       
                     }
                 };
               };
-              HEX5BHEX5DHEX3D_u2__pureZjson(x_1577080686, [112,97,114,97,109,115], params_1577080797);
-              add_u0__pureZjson(result_1577080118.Field1, x_1577080686);
+              HEX5BHEX5DHEX3D_u2__pureZjson(x_1577080845, [112,97,114,97,109,115], params_1577080956);
+              add_u0__pureZjson(result_1577080277.Field1, x_1577080845);
             };
-            i_587207996 += 1;
-            if (!(((colontmp__587207995).length == L_587207997))) {
+            i_587208002 += 1;
+            if (!(((colontmp__587208001).length == L_587208003))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -30302,12 +30349,12 @@ function lower_dials_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, doc_p1) {
     };
     l_p0.ctl = nimCopy(null, [], NTI33554449);
 
-  return result_1577080118;
+  return result_1577080277;
 
 }
 
 function rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) {
-  var result_1577073717 = 0;
+  var result_1577073876 = 0;
 
   BeforeRet: {
     hc_p2[hc_p2_Idx] = hash_u7__pureZhashes(key_p1);
@@ -30316,39 +30363,39 @@ function rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) 
     }
     
     if (((t_p0.data).length == 0)) {
-    result_1577073717 = (-1);
+    result_1577073876 = (-1);
     break BeforeRet;
     }
     
-    var h_1577073775 = (hc_p2[hc_p2_Idx] & (t_p0.data).length - 1);
+    var h_1577073934 = (hc_p2[hc_p2_Idx] & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577073775, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577073775, 0, (t_p0.data).length - 1)].Field0 == hc_p2[hc_p2_Idx]) && eqStrings(t_p0.data[chckIndx(h_1577073775, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
-          result_1577073717 = h_1577073775;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577073934, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577073934, 0, (t_p0.data).length - 1)].Field0 == hc_p2[hc_p2_Idx]) && eqStrings(t_p0.data[chckIndx(h_1577073934, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
+          result_1577073876 = h_1577073934;
           break BeforeRet;
           }
           
-          h_1577073775 = nextTry_u0__pureZcollectionsZtables(h_1577073775, (t_p0.data).length - 1);
+          h_1577073934 = nextTry_u0__pureZcollectionsZtables(h_1577073934, (t_p0.data).length - 1);
         }
     };
-    result_1577073717 = subInt((-1), h_1577073775);
+    result_1577073876 = subInt((-1), h_1577073934);
   };
 
-  return result_1577073717;
+  return result_1577073876;
 
 }
 
 function mustRehash_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577074023 = false;
+  var result_1577074182 = false;
 
     if (!((t_p0.counter < (t_p0.data).length))) {
     failedAssertImpl_u0__stdZassertions([104,97,115,104,99,111,109,109,111,110,46,110,105,109,40,51,52,44,32,57,41,32,96,10,116,46,99,111,117,110,116,101,114,32,60,32,116,46,100,97,116,97,76,101,110,96,32]);
     }
     
-    result_1577074023 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
+    result_1577074182 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
 
-  return result_1577074023;
+  return result_1577074182;
 
 }
 
@@ -30361,32 +30408,32 @@ function rawInsert_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, data_p1, data_p1_Idx, k
 }
 
 function enlarge_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-    var n_1577074195 = [];
-    n_1577074195 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577074195[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    var HEX3Atmp_587208091 = nimCopy(null, t_p0.data, NTI1577090532);
-    t_p0.data = n_1577074195;
-    n_1577074195 = HEX3Atmp_587208091;
+    var n_1577074354 = [];
+    n_1577074354 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577074354[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    var HEX3Atmp_587208097 = nimCopy(null, t_p0.data, NTI1577090917);
+    t_p0.data = n_1577074354;
+    n_1577074354 = HEX3Atmp_587208097;
     Label1: {
-      var i_1577074256 = 0;
-      var colontmp__587208088 = 0;
-      colontmp__587208088 = (n_1577074195).length - 1;
-      var res_587208089 = 0;
+      var i_1577074415 = 0;
+      var colontmp__587208094 = 0;
+      colontmp__587208094 = (n_1577074354).length - 1;
+      var res_587208095 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(res_587208089 <= colontmp__587208088)) break Label3;
-            i_1577074256 = res_587208089;
-            var eh_1577074310 = n_1577074195[chckIndx(i_1577074256, 0, (n_1577074195).length - 1)].Field0;
-            if (isFilled_u0__pureZcollectionsZtables(eh_1577074310)) {
-            var j_1577074311 = (eh_1577074310 & (t_p0.data).length - 1);
+          if (!(res_587208095 <= colontmp__587208094)) break Label3;
+            i_1577074415 = res_587208095;
+            var eh_1577074469 = n_1577074354[chckIndx(i_1577074415, 0, (n_1577074354).length - 1)].Field0;
+            if (isFilled_u0__pureZcollectionsZtables(eh_1577074469)) {
+            var j_1577074470 = (eh_1577074469 & (t_p0.data).length - 1);
             Label4: {
                 Label5: while (true) {
-                if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577074311, 0, (t_p0.data).length - 1)].Field0)) break Label5;
-                  j_1577074311 = nextTry_u0__pureZcollectionsZtables(j_1577074311, (t_p0.data).length - 1);
+                if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577074470, 0, (t_p0.data).length - 1)].Field0)) break Label5;
+                  j_1577074470 = nextTry_u0__pureZcollectionsZtables(j_1577074470, (t_p0.data).length - 1);
                 }
             };
-            rawInsert_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", n_1577074195[chckIndx(i_1577074256, 0, (n_1577074195).length - 1)].Field1, n_1577074195[chckIndx(i_1577074256, 0, (n_1577074195).length - 1)].Field2, eh_1577074310, j_1577074311);
+            rawInsert_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", n_1577074354[chckIndx(i_1577074415, 0, (n_1577074354).length - 1)].Field1, n_1577074354[chckIndx(i_1577074415, 0, (n_1577074354).length - 1)].Field2, eh_1577074469, j_1577074470);
             }
             
-            res_587208089 = addInt(res_587208089, 1);
+            res_587208095 = addInt(res_587208095, 1);
           }
       };
     };
@@ -30395,99 +30442,99 @@ function enlarge_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
 }
 
 function rawGetKnownHC_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2) {
-  var result_1577074649 = 0;
+  var result_1577074808 = 0;
 
   BeforeRet: {
     if (((t_p0.data).length == 0)) {
-    result_1577074649 = (-1);
+    result_1577074808 = (-1);
     break BeforeRet;
     }
     
-    var h_1577074701 = (hc_p2 & (t_p0.data).length - 1);
+    var h_1577074860 = (hc_p2 & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577074701, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577074701, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577074701, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
-          result_1577074649 = h_1577074701;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577074860, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577074860, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577074860, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
+          result_1577074808 = h_1577074860;
           break BeforeRet;
           }
           
-          h_1577074701 = nextTry_u0__pureZcollectionsZtables(h_1577074701, (t_p0.data).length - 1);
+          h_1577074860 = nextTry_u0__pureZcollectionsZtables(h_1577074860, (t_p0.data).length - 1);
         }
     };
-    result_1577074649 = subInt((-1), h_1577074701);
+    result_1577074808 = subInt((-1), h_1577074860);
   };
 
-  return result_1577074649;
+  return result_1577074808;
 
 }
 
 function hasKeyOrPut_u0__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
-  var result_1577073644 = false;
+  var result_1577073803 = false;
 
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym356_1577073701 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym359_1577073860 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym356_1577073701, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym356_1577073701, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    }
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym359_1577073860, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym359_1577073860, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    }
     
-    var hc_1577073710 = [0];
-    var index_1577073966 = rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577073710, 0);
-    if ((index_1577073966 < 0)) {
-    result_1577073644 = false;
+    var hc_1577073869 = [0];
+    var index_1577074125 = rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577073869, 0);
+    if ((index_1577074125 < 0)) {
+    result_1577073803 = false;
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym361_1577074019 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym364_1577074178 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym361_1577074019, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym361_1577074019, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    }
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym364_1577074178, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym364_1577074178, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    }
     
     if (mustRehash_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0)) {
     enlarge_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0);
-    index_1577073966 = rawGetKnownHC_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577073710[0]);
+    index_1577074125 = rawGetKnownHC_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577073869[0]);
     }
     
-    index_1577073966 = subInt((-1), index_1577073966);
-    rawInsert_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577073710[0], index_1577073966);
+    index_1577074125 = subInt((-1), index_1577074125);
+    rawInsert_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577073869[0], index_1577074125);
     t_p0.counter = addInt(t_p0.counter, 1);
     }
     else {
-      result_1577073644 = true;
+      result_1577073803 = true;
     }
     
 
-  return result_1577073644;
+  return result_1577073803;
 
 }
 
 function init_u0__OOZOOZsrcZicaptainZrulesZv1(s_p0, initialSize_p1) {
-    var correctSizeHEX60gensym354_1577073602 = slotsNeeded_u0__pureZcollectionsZsets(chckRange(initialSize_p1, 0, 2147483647));
+    var correctSizeHEX60gensym357_1577073761 = slotsNeeded_u0__pureZcollectionsZsets(chckRange(initialSize_p1, 0, 2147483647));
     s_p0.counter = 0;
-    s_p0.data = new Array(chckRange(correctSizeHEX60gensym354_1577073602, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym354_1577073602, 0, 2147483647) ; ++i) { s_p0.data[i] = {Field0: 0, Field1: []}; }
+    s_p0.data = new Array(chckRange(correctSizeHEX60gensym357_1577073761, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym357_1577073761, 0, 2147483647) ; ++i) { s_p0.data[i] = {Field0: 0, Field1: []}; }
   
 }
 
 function initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(initialSize_p0) {
-  var result_1577073586 = [({data: [], counter: 0})];
+  var result_1577073745 = [({data: [], counter: 0})];
 
-    result_1577073586[0] = nimCopy(result_1577073586[0], ({data: [], counter: 0}), NTI1610613007);
-    init_u0__OOZOOZsrcZicaptainZrulesZv1(result_1577073586[0], initialSize_p0);
+    result_1577073745[0] = nimCopy(result_1577073745[0], ({data: [], counter: 0}), NTI1610613007);
+    init_u0__OOZOOZsrcZicaptainZrulesZv1(result_1577073745[0], initialSize_p0);
 
-  return result_1577073586[0];
+  return result_1577073745[0];
 
 }
 
 function HEX5BHEX5D_u19__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
-  var result_1577074937 = null;
+  var result_1577075096 = null;
 
-    var hcHEX60gensym22_1577074938 = [0];
-    var indexHEX60gensym22_1577074939 = rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hcHEX60gensym22_1577074938, 0);
-    if ((0 <= indexHEX60gensym22_1577074939)) {
-    result_1577074937 = t_p0.data[chckIndx(indexHEX60gensym22_1577074939, 0, (t_p0.data).length - 1)].Field2;
+    var hcHEX60gensym22_1577075097 = [0];
+    var indexHEX60gensym22_1577075098 = rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hcHEX60gensym22_1577075097, 0);
+    if ((0 <= indexHEX60gensym22_1577075098)) {
+    result_1577075096 = t_p0.data[chckIndx(indexHEX60gensym22_1577075098, 0, (t_p0.data).length - 1)].Field2;
     }
     else {
     raiseKeyError_u0__pureZjson(key_p1);
     }
     
 
-  return result_1577074937;
+  return result_1577075096;
 
 }
 
@@ -30499,56 +30546,56 @@ function chooses_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1) {
     switch (n_p0.kind) {
     case 5:
       if (eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(n_p0, [111,112]), []), [99,104,111,111,115,101])) {
-      var t_1577073567 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(n_p0, [116,97,114,103,101,116]), []);
-      var v_1577073568 = HEX7BHEX7D_u2__pureZjson(n_p0, [118,97,108,117,101]);
-      (hasKeyOrPut_u0__OOZOOZsrcZicaptainZrulesZv1(into_p1, t_1577073567, initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(64)));
-      if ((!(HEX3DHEX3D_u1__pureZjson(v_1577073568, null)) && (v_1577073568.kind == 4))) {
-      Temporary1 = getStr_u0__pureZjson(v_1577073568, []);
+      var t_1577073726 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(n_p0, [116,97,114,103,101,116]), []);
+      var v_1577073727 = HEX7BHEX7D_u2__pureZjson(n_p0, [118,97,108,117,101]);
+      (hasKeyOrPut_u0__OOZOOZsrcZicaptainZrulesZv1(into_p1, t_1577073726, initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(64)));
+      if ((!(HEX3DHEX3D_u1__pureZjson(v_1577073727, null)) && (v_1577073727.kind == 4))) {
+      Temporary1 = getStr_u0__pureZjson(v_1577073727, []);
       }
       else {
       Temporary1 = [42];
       }
       
-      incl_u0__OOZOOZsrcZicaptainZrulesZloops(HEX5BHEX5D_u19__OOZOOZsrcZicaptainZrulesZv1(into_p1, t_1577073567), Temporary1);
+      incl_u0__OOZOOZsrcZicaptainZrulesZloops(HEX5BHEX5D_u19__OOZOOZsrcZicaptainZrulesZv1(into_p1, t_1577073726), Temporary1);
       }
       
       Label2: {
-        var k_1577075039 = [];
-        var v_1577075040 = null;
+        var k_1577075198 = [];
+        var v_1577075199 = null;
         if (!((n_p0.kind == 5))) {
         failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(n_p0.kind, NTI721420291)));
         }
         
         Label3: {
-          var key_587208071 = [];
-          var val_587208072 = null;
-          var colontmp__587208073 = ({data: [], counter: 0, first: 0, last: 0});
+          var key_587208077 = [];
+          var val_587208078 = null;
+          var colontmp__587208079 = ({data: [], counter: 0, first: 0, last: 0});
           var Temporary4 = n_p0;
           if (ConstSet211[Temporary4.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary4.kind, NTI721420291)); }
-          colontmp__587208073 = nimCopy(colontmp__587208073, Temporary4.fields, NTI721420302);
-          var L_587208074 = len_u4__pureZjson(colontmp__587208073);
-          if ((0 < colontmp__587208073.counter)) {
-          var h_587208075 = colontmp__587208073.first;
+          colontmp__587208079 = nimCopy(colontmp__587208079, Temporary4.fields, NTI721420302);
+          var L_587208080 = len_u4__pureZjson(colontmp__587208079);
+          if ((0 < colontmp__587208079.counter)) {
+          var h_587208081 = colontmp__587208079.first;
           Label5: {
               Label6: while (true) {
-              if (!(0 <= h_587208075)) break Label6;
-                var nxt_587208077 = colontmp__587208073.data[chckIndx(h_587208075, 0, (colontmp__587208073.data).length - 1)].Field1;
-                if (isFilled_u0__pureZcollectionsZtables(colontmp__587208073.data[chckIndx(h_587208075, 0, (colontmp__587208073.data).length - 1)].Field0)) {
-                key_587208071 = colontmp__587208073.data[chckIndx(h_587208075, 0, (colontmp__587208073.data).length - 1)].Field2;
-                val_587208072 = colontmp__587208073.data[chckIndx(h_587208075, 0, (colontmp__587208073.data).length - 1)].Field3;
-                k_1577075039 = key_587208071;
-                v_1577075040 = val_587208072;
-                if (!(eqStrings(k_1577075039, [99,104,111,115,101,110]))) {
-                chooses_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577075040, into_p1);
+              if (!(0 <= h_587208081)) break Label6;
+                var nxt_587208083 = colontmp__587208079.data[chckIndx(h_587208081, 0, (colontmp__587208079.data).length - 1)].Field1;
+                if (isFilled_u0__pureZcollectionsZtables(colontmp__587208079.data[chckIndx(h_587208081, 0, (colontmp__587208079.data).length - 1)].Field0)) {
+                key_587208077 = colontmp__587208079.data[chckIndx(h_587208081, 0, (colontmp__587208079.data).length - 1)].Field2;
+                val_587208078 = colontmp__587208079.data[chckIndx(h_587208081, 0, (colontmp__587208079.data).length - 1)].Field3;
+                k_1577075198 = key_587208077;
+                v_1577075199 = val_587208078;
+                if (!(eqStrings(k_1577075198, [99,104,111,115,101,110]))) {
+                chooses_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577075199, into_p1);
                 }
                 
-                if (!((len_u4__pureZjson(colontmp__587208073) == L_587208074))) {
+                if (!((len_u4__pureZjson(colontmp__587208079) == L_587208080))) {
                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
                 }
                 
                 }
                 
-                h_587208075 = nxt_587208077;
+                h_587208081 = nxt_587208083;
               }
           };
           }
@@ -30558,27 +30605,27 @@ function chooses_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1) {
       break;
     case 6:
       Label7: {
-        var v_1577075041 = null;
+        var v_1577075200 = null;
         if (!((n_p0.kind == 6))) {
         failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(n_p0.kind, NTI721420291)));
         }
         
         Label8: {
-          var i_587208080 = null;
-          var colontmp__587208081 = [];
+          var i_587208086 = null;
+          var colontmp__587208087 = [];
           var Temporary9 = n_p0;
           if (ConstSet212[Temporary9.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary9.kind, NTI721420291)); }
-          colontmp__587208081 = Temporary9.elems;
-          var i_587208082 = 0;
-          var L_587208083 = (colontmp__587208081).length;
+          colontmp__587208087 = Temporary9.elems;
+          var i_587208088 = 0;
+          var L_587208089 = (colontmp__587208087).length;
           Label10: {
               Label11: while (true) {
-              if (!(i_587208082 < L_587208083)) break Label11;
-                i_587208080 = colontmp__587208081[chckIndx(i_587208082, 0, (colontmp__587208081).length - 1)];
-                v_1577075041 = i_587208080;
-                chooses_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577075041, into_p1);
-                i_587208082 += 1;
-                if (!(((colontmp__587208081).length == L_587208083))) {
+              if (!(i_587208088 < L_587208089)) break Label11;
+                i_587208086 = colontmp__587208087[chckIndx(i_587208088, 0, (colontmp__587208087).length - 1)];
+                v_1577075200 = i_587208086;
+                chooses_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577075200, into_p1);
+                i_587208088 += 1;
+                if (!(((colontmp__587208087).length == L_587208089))) {
                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                 }
                 
@@ -30595,39 +30642,39 @@ function chooses_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1) {
 }
 
 function mgetOrPut_u1__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
-  var result_1577075116 = null;
+  var result_1577075275 = null;
 
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym372_1577075169 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym375_1577075328 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym372_1577075169, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym372_1577075169, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    }
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym375_1577075328, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym375_1577075328, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    }
     
-    var hc_1577075174 = [0];
-    var index_1577075175 = rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577075174, 0);
-    if ((index_1577075175 < 0)) {
+    var hc_1577075333 = [0];
+    var index_1577075334 = rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577075333, 0);
+    if ((index_1577075334 < 0)) {
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym375_1577075228 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym378_1577075387 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym375_1577075228, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym375_1577075228, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    }
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym378_1577075387, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym378_1577075387, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: ({data: [], counter: 0})}; }    }
     
     if (mustRehash_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0)) {
     enlarge_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0);
-    index_1577075175 = rawGetKnownHC_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577075174[0]);
+    index_1577075334 = rawGetKnownHC_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577075333[0]);
     }
     
-    index_1577075175 = subInt((-1), index_1577075175);
-    rawInsert_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577075174[0], index_1577075175);
+    index_1577075334 = subInt((-1), index_1577075334);
+    rawInsert_u6__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577075333[0], index_1577075334);
     t_p0.counter = addInt(t_p0.counter, 1);
     }
     
-    result_1577075116 = t_p0.data[chckIndx(index_1577075175, 0, (t_p0.data).length - 1)].Field2;
+    result_1577075275 = t_p0.data[chckIndx(index_1577075334, 0, (t_p0.data).length - 1)].Field2;
 
-  return result_1577075116;
+  return result_1577075275;
 
 }
 
 function rawGet_u8__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) {
-  var result_1577075453 = 0;
+  var result_1577075612 = 0;
 
   BeforeRet: {
     hc_p2[hc_p2_Idx] = hash_u7__pureZhashes(key_p1);
@@ -30636,39 +30683,39 @@ function rawGet_u8__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2, hc_p2_Idx) 
     }
     
     if (((t_p0.data).length == 0)) {
-    result_1577075453 = (-1);
+    result_1577075612 = (-1);
     break BeforeRet;
     }
     
-    var h_1577075511 = (hc_p2[hc_p2_Idx] & (t_p0.data).length - 1);
+    var h_1577075670 = (hc_p2[hc_p2_Idx] & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577075511, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577075511, 0, (t_p0.data).length - 1)].Field0 == hc_p2[hc_p2_Idx]) && eqStrings(t_p0.data[chckIndx(h_1577075511, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
-          result_1577075453 = h_1577075511;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577075670, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577075670, 0, (t_p0.data).length - 1)].Field0 == hc_p2[hc_p2_Idx]) && eqStrings(t_p0.data[chckIndx(h_1577075670, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
+          result_1577075612 = h_1577075670;
           break BeforeRet;
           }
           
-          h_1577075511 = nextTry_u0__pureZcollectionsZtables(h_1577075511, (t_p0.data).length - 1);
+          h_1577075670 = nextTry_u0__pureZcollectionsZtables(h_1577075670, (t_p0.data).length - 1);
         }
     };
-    result_1577075453 = subInt((-1), h_1577075511);
+    result_1577075612 = subInt((-1), h_1577075670);
   };
 
-  return result_1577075453;
+  return result_1577075612;
 
 }
 
 function mustRehash_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577075796 = false;
+  var result_1577075955 = false;
 
     if (!((t_p0.counter < (t_p0.data).length))) {
     failedAssertImpl_u0__stdZassertions([104,97,115,104,99,111,109,109,111,110,46,110,105,109,40,51,52,44,32,57,41,32,96,10,116,46,99,111,117,110,116,101,114,32,60,32,116,46,100,97,116,97,76,101,110,96,32]);
     }
     
-    result_1577075796 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
+    result_1577075955 = (((t_p0.data).length < addInt(t_p0.counter, divInt(t_p0.counter, 2))) || (subInt((t_p0.data).length, t_p0.counter) < 4));
 
-  return result_1577075796;
+  return result_1577075955;
 
 }
 
@@ -30681,32 +30728,32 @@ function rawInsert_u9__OOZOOZsrcZicaptainZrulesZv1(t_p0, data_p1, data_p1_Idx, k
 }
 
 function enlarge_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-    var n_1577075968 = [];
-    n_1577075968 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577075968[i] = {Field0: 0, Field1: [], Field2: null}; }    var HEX3Atmp_587208099 = nimCopy(null, t_p0.data, NTI1577058738);
-    t_p0.data = n_1577075968;
-    n_1577075968 = HEX3Atmp_587208099;
+    var n_1577076127 = [];
+    n_1577076127 = new Array(chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647)); for (var i = 0 ; i < chckRange(mulInt((t_p0.data).length, 2), 0, 2147483647) ; ++i) { n_1577076127[i] = {Field0: 0, Field1: [], Field2: null}; }    var HEX3Atmp_587208105 = nimCopy(null, t_p0.data, NTI1577058738);
+    t_p0.data = n_1577076127;
+    n_1577076127 = HEX3Atmp_587208105;
     Label1: {
-      var i_1577076029 = 0;
-      var colontmp__587208096 = 0;
-      colontmp__587208096 = (n_1577075968).length - 1;
-      var res_587208097 = 0;
+      var i_1577076188 = 0;
+      var colontmp__587208102 = 0;
+      colontmp__587208102 = (n_1577076127).length - 1;
+      var res_587208103 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(res_587208097 <= colontmp__587208096)) break Label3;
-            i_1577076029 = res_587208097;
-            var eh_1577076083 = n_1577075968[chckIndx(i_1577076029, 0, (n_1577075968).length - 1)].Field0;
-            if (isFilled_u0__pureZcollectionsZtables(eh_1577076083)) {
-            var j_1577076084 = (eh_1577076083 & (t_p0.data).length - 1);
+          if (!(res_587208103 <= colontmp__587208102)) break Label3;
+            i_1577076188 = res_587208103;
+            var eh_1577076242 = n_1577076127[chckIndx(i_1577076188, 0, (n_1577076127).length - 1)].Field0;
+            if (isFilled_u0__pureZcollectionsZtables(eh_1577076242)) {
+            var j_1577076243 = (eh_1577076242 & (t_p0.data).length - 1);
             Label4: {
                 Label5: while (true) {
-                if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577076084, 0, (t_p0.data).length - 1)].Field0)) break Label5;
-                  j_1577076084 = nextTry_u0__pureZcollectionsZtables(j_1577076084, (t_p0.data).length - 1);
+                if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(j_1577076243, 0, (t_p0.data).length - 1)].Field0)) break Label5;
+                  j_1577076243 = nextTry_u0__pureZcollectionsZtables(j_1577076243, (t_p0.data).length - 1);
                 }
             };
-            rawInsert_u9__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", n_1577075968[chckIndx(i_1577076029, 0, (n_1577075968).length - 1)].Field1, n_1577075968[chckIndx(i_1577076029, 0, (n_1577075968).length - 1)].Field2, eh_1577076083, j_1577076084);
+            rawInsert_u9__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", n_1577076127[chckIndx(i_1577076188, 0, (n_1577076127).length - 1)].Field1, n_1577076127[chckIndx(i_1577076188, 0, (n_1577076127).length - 1)].Field2, eh_1577076242, j_1577076243);
             }
             
-            res_587208097 = addInt(res_587208097, 1);
+            res_587208103 = addInt(res_587208103, 1);
           }
       };
     };
@@ -30715,57 +30762,57 @@ function enlarge_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
 }
 
 function rawGetKnownHC_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_p2) {
-  var result_1577076422 = 0;
+  var result_1577076581 = 0;
 
   BeforeRet: {
     if (((t_p0.data).length == 0)) {
-    result_1577076422 = (-1);
+    result_1577076581 = (-1);
     break BeforeRet;
     }
     
-    var h_1577076474 = (hc_p2 & (t_p0.data).length - 1);
+    var h_1577076633 = (hc_p2 & (t_p0.data).length - 1);
     Label1: {
         Label2: while (true) {
-        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577076474, 0, (t_p0.data).length - 1)].Field0)) break Label2;
-          if (((t_p0.data[chckIndx(h_1577076474, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577076474, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
-          result_1577076422 = h_1577076474;
+        if (!isFilled_u0__pureZcollectionsZtables(t_p0.data[chckIndx(h_1577076633, 0, (t_p0.data).length - 1)].Field0)) break Label2;
+          if (((t_p0.data[chckIndx(h_1577076633, 0, (t_p0.data).length - 1)].Field0 == hc_p2) && eqStrings(t_p0.data[chckIndx(h_1577076633, 0, (t_p0.data).length - 1)].Field1, key_p1))) {
+          result_1577076581 = h_1577076633;
           break BeforeRet;
           }
           
-          h_1577076474 = nextTry_u0__pureZcollectionsZtables(h_1577076474, (t_p0.data).length - 1);
+          h_1577076633 = nextTry_u0__pureZcollectionsZtables(h_1577076633, (t_p0.data).length - 1);
         }
     };
-    result_1577076422 = subInt((-1), h_1577076474);
+    result_1577076581 = subInt((-1), h_1577076633);
   };
 
-  return result_1577076422;
+  return result_1577076581;
 
 }
 
 function HEX5BHEX5DHEX3D_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
     if (((t_p0.data).length == 0)) {
-    var correctSizeHEX60gensym379_1577075437 = slotsNeeded_u0__pureZcollectionsZtables(32);
+    var correctSizeHEX60gensym382_1577075596 = slotsNeeded_u0__pureZcollectionsZtables(32);
     t_p0.counter = 0;
-    t_p0.data = new Array(chckRange(correctSizeHEX60gensym379_1577075437, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym379_1577075437, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: null}; }    }
+    t_p0.data = new Array(chckRange(correctSizeHEX60gensym382_1577075596, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym382_1577075596, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: null}; }    }
     
-    var hc_1577075446 = [0];
-    var index_1577075686 = rawGet_u8__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577075446, 0);
-    if ((0 <= index_1577075686)) {
-    t_p0.data[chckIndx(index_1577075686, 0, (t_p0.data).length - 1)].Field2 = val_p2;
+    var hc_1577075605 = [0];
+    var index_1577075845 = rawGet_u8__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577075605, 0);
+    if ((0 <= index_1577075845)) {
+    t_p0.data[chckIndx(index_1577075845, 0, (t_p0.data).length - 1)].Field2 = val_p2;
     }
     else {
       if (((t_p0.data).length == 0)) {
-      var correctSizeHEX60gensym384_1577075792 = slotsNeeded_u0__pureZcollectionsZtables(32);
+      var correctSizeHEX60gensym387_1577075951 = slotsNeeded_u0__pureZcollectionsZtables(32);
       t_p0.counter = 0;
-      t_p0.data = new Array(chckRange(correctSizeHEX60gensym384_1577075792, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym384_1577075792, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: null}; }      }
+      t_p0.data = new Array(chckRange(correctSizeHEX60gensym387_1577075951, 0, 2147483647)); for (var i = 0 ; i < chckRange(correctSizeHEX60gensym387_1577075951, 0, 2147483647) ; ++i) { t_p0.data[i] = {Field0: 0, Field1: [], Field2: null}; }      }
       
       if (mustRehash_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0)) {
       enlarge_u5__OOZOOZsrcZicaptainZrulesZv1(t_p0);
-      index_1577075686 = rawGetKnownHC_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577075446[0]);
+      index_1577075845 = rawGetKnownHC_u4__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577075605[0]);
       }
       
-      index_1577075686 = subInt((-1), index_1577075686);
-      rawInsert_u9__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577075446[0], index_1577075686);
+      index_1577075845 = subInt((-1), index_1577075845);
+      rawInsert_u9__OOZOOZsrcZicaptainZrulesZv1(t_p0, t_p0, "data", key_p1, val_p2, hc_1577075605[0], index_1577075845);
       t_p0.counter = addInt(t_p0.counter, 1);
     }
     
@@ -30774,84 +30821,84 @@ function HEX5BHEX5DHEX3D_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, val_p2) {
 }
 
 function len_u43__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577076716 = 0;
+  var result_1577076875 = 0;
 
-    result_1577076716 = t_p0.counter;
+    result_1577076875 = t_p0.counter;
 
-  return result_1577076716;
+  return result_1577076875;
 
 }
 
 function hasKey_u21__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
-  var result_1577077039 = false;
+  var result_1577077198 = false;
 
-    var hc_1577077040 = [0];
-    result_1577077039 = (0 <= rawGet_u8__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577077040, 0));
+    var hc_1577077199 = [0];
+    result_1577077198 = (0 <= rawGet_u8__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hc_1577077199, 0));
 
-  return result_1577077039;
+  return result_1577077198;
 
 }
 
 function contains_u60__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
-  var result_1577077018 = false;
+  var result_1577077177 = false;
 
   BeforeRet: {
-    result_1577077018 = hasKey_u21__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1);
+    result_1577077177 = hasKey_u21__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1);
     break BeforeRet;
   };
 
-  return result_1577077018;
+  return result_1577077177;
 
 }
 
 function HEX5BHEX5D_u20__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
-  var result_1577077099 = null;
-  var result_1577077099_Idx = 0;
+  var result_1577077258 = null;
+  var result_1577077258_Idx = 0;
 
-    var hcHEX60gensym22_1577077100 = [0];
-    var indexHEX60gensym22_1577077101 = rawGet_u8__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hcHEX60gensym22_1577077100, 0);
-    if ((0 <= indexHEX60gensym22_1577077101)) {
-    result_1577077099 = t_p0.data[chckIndx(indexHEX60gensym22_1577077101, 0, (t_p0.data).length - 1)]; result_1577077099_Idx = "Field2";
+    var hcHEX60gensym22_1577077259 = [0];
+    var indexHEX60gensym22_1577077260 = rawGet_u8__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hcHEX60gensym22_1577077259, 0);
+    if ((0 <= indexHEX60gensym22_1577077260)) {
+    result_1577077258 = t_p0.data[chckIndx(indexHEX60gensym22_1577077260, 0, (t_p0.data).length - 1)]; result_1577077258_Idx = "Field2";
     }
     else {
     raiseKeyError_u0__pureZjson(key_p1);
     }
     
 
-  return [result_1577077099, result_1577077099_Idx];
+  return [result_1577077258, result_1577077258_Idx];
 
 }
 
 function len_u45__OOZOOZsrcZicaptainZrulesZv1(s_p0) {
-  var result_1577077530 = 0;
+  var result_1577077689 = 0;
 
-    result_1577077530 = s_p0.counter;
+    result_1577077689 = s_p0.counter;
 
-  return result_1577077530;
+  return result_1577077689;
 
 }
 
 function len_u47__OOZOOZsrcZicaptainZrulesZv1(t_p0) {
-  var result_1577077968 = 0;
+  var result_1577078127 = 0;
 
-    result_1577077968 = t_p0.counter;
+    result_1577078127 = t_p0.counter;
 
-  return result_1577077968;
+  return result_1577078127;
 
 }
 
-function getOrDefault_u2__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
-  var result_1577078268 = ({data: [], counter: 0});
+function getOrDefault_u3__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1) {
+  var result_1577078427 = ({data: [], counter: 0});
 
-    result_1577078268 = nimCopy(result_1577078268, ({data: [], counter: 0}), NTI1610613007);
-    var hcHEX60gensym404_1577078271 = [0];
-    var indexHEX60gensym404_1577078272 = rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hcHEX60gensym404_1577078271, 0);
-    if ((0 <= indexHEX60gensym404_1577078272)) {
-    result_1577078268 = nimCopy(result_1577078268, t_p0.data[chckIndx(indexHEX60gensym404_1577078272, 0, (t_p0.data).length - 1)].Field2, NTI1610613007);
+    result_1577078427 = nimCopy(result_1577078427, ({data: [], counter: 0}), NTI1610613007);
+    var hcHEX60gensym407_1577078430 = [0];
+    var indexHEX60gensym407_1577078431 = rawGet_u7__OOZOOZsrcZicaptainZrulesZv1(t_p0, key_p1, hcHEX60gensym407_1577078430, 0);
+    if ((0 <= indexHEX60gensym407_1577078431)) {
+    result_1577078427 = nimCopy(result_1577078427, t_p0.data[chckIndx(indexHEX60gensym407_1577078431, 0, (t_p0.data).length - 1)].Field2, NTI1610613007);
     }
     
 
-  return result_1577078268;
+  return result_1577078427;
 
 }
 
@@ -30860,173 +30907,173 @@ function prune_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tree_p1) {
                           var Temporary14;
                   var Temporary31;
 
-    var reach_1577075048 = [({data: [], counter: 0})];
-    chooses_u0__OOZOOZsrcZicaptainZrulesZv1(tree_p1, reach_1577075048[0]);
-    incl_u0__OOZOOZsrcZicaptainZrulesZloops(mgetOrPut_u1__OOZOOZsrcZicaptainZrulesZv1(reach_1577075048[0], [112,101,100,97,108,46,112,97,103,101], initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(64)), [42]);
-    var by_id_1577075334 = [({data: [], counter: 0})];
+    var reach_1577075207 = [({data: [], counter: 0})];
+    chooses_u0__OOZOOZsrcZicaptainZrulesZv1(tree_p1, reach_1577075207[0]);
+    incl_u0__OOZOOZsrcZicaptainZrulesZloops(mgetOrPut_u1__OOZOOZsrcZicaptainZrulesZv1(reach_1577075207[0], [112,101,100,97,108,46,112,97,103,101], initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(64)), [42]);
+    var by_id_1577075493 = [({data: [], counter: 0})];
     Label1: {
-      var st_1577075338 = null;
-      var i_587208004 = 0;
-      var L_587208005 = (l_p0.states).length;
+      var st_1577075497 = null;
+      var i_587208010 = 0;
+      var L_587208011 = (l_p0.states).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208004 < L_587208005)) break Label3;
-            st_1577075338 = l_p0.states[chckIndx(i_587208004, 0, (l_p0.states).length - 1)];
-            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(st_1577075338, [99,104,111,115,101,110]), null))) {
-            HEX5BHEX5DHEX3D_u3__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075334[0], getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(st_1577075338, [105,100]), []), st_1577075338);
+          if (!(i_587208010 < L_587208011)) break Label3;
+            st_1577075497 = l_p0.states[chckIndx(i_587208010, 0, (l_p0.states).length - 1)];
+            if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(st_1577075497, [99,104,111,115,101,110]), null))) {
+            HEX5BHEX5DHEX3D_u3__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075493[0], getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(st_1577075497, [105,100]), []), st_1577075497);
             }
             
-            i_587208004 += 1;
-            if (!(((l_p0.states).length == L_587208005))) {
+            i_587208010 += 1;
+            if (!(((l_p0.states).length == L_587208011))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    var done_1577076655 = [({data: [], counter: 0})];
-    var changed_1577076656 = true;
+    var done_1577076814 = [({data: [], counter: 0})];
+    var changed_1577076815 = true;
     Label4: {
         Label5: while (true) {
-        if (!changed_1577076656) break Label5;
-          changed_1577076656 = false;
+        if (!changed_1577076815) break Label5;
+          changed_1577076815 = false;
           Label6: {
-            var id_1577076962 = [];
-            var opts_1577076963 = ({data: [], counter: 0});
-            var L_587208042 = len_u43__OOZOOZsrcZicaptainZrulesZv1(reach_1577075048[0]);
+            var id_1577077121 = [];
+            var opts_1577077122 = ({data: [], counter: 0});
+            var L_587208048 = len_u43__OOZOOZsrcZicaptainZrulesZv1(reach_1577075207[0]);
             Label7: {
-              var h_587208044 = 0;
-              var colontmp__587208045 = 0;
-              colontmp__587208045 = (reach_1577075048[0].data).length - 1;
-              var res_587208046 = 0;
+              var h_587208050 = 0;
+              var colontmp__587208051 = 0;
+              colontmp__587208051 = (reach_1577075207[0].data).length - 1;
+              var res_587208052 = 0;
               Label8: {
                   Label9: while (true) {
-                  if (!(res_587208046 <= colontmp__587208045)) break Label9;
-                    h_587208044 = res_587208046;
-                    if (isFilled_u0__pureZcollectionsZtables(reach_1577075048[0].data[chckIndx(h_587208044, 0, (reach_1577075048[0].data).length - 1)].Field0)) {
-                    id_1577076962 = reach_1577075048[0].data[chckIndx(h_587208044, 0, (reach_1577075048[0].data).length - 1)].Field1;
-                    opts_1577076963 = nimCopy(opts_1577076963, reach_1577075048[0].data[chckIndx(h_587208044, 0, (reach_1577075048[0].data).length - 1)].Field2, NTI1610613007);
+                  if (!(res_587208052 <= colontmp__587208051)) break Label9;
+                    h_587208050 = res_587208052;
+                    if (isFilled_u0__pureZcollectionsZtables(reach_1577075207[0].data[chckIndx(h_587208050, 0, (reach_1577075207[0].data).length - 1)].Field0)) {
+                    id_1577077121 = reach_1577075207[0].data[chckIndx(h_587208050, 0, (reach_1577075207[0].data).length - 1)].Field1;
+                    opts_1577077122 = nimCopy(opts_1577077122, reach_1577075207[0].data[chckIndx(h_587208050, 0, (reach_1577075207[0].data).length - 1)].Field2, NTI1610613007);
                     Label10: {
-                      if (!(contains_u60__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075334[0], id_1577076962))) {
+                      if (!(contains_u60__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075493[0], id_1577077121))) {
                       break Label10;
                       }
                       
                       Label11: {
-                        var o_1577077158 = [];
-                        var xs_1577077159 = null;
-                        var colontmp__587208033 = null;
-                        colontmp__587208033 = HEX5BHEX5D_u1__pureZjson((Temporary12 = HEX5BHEX5D_u20__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075334[0], id_1577076962), Temporary12)[0][Temporary12[1]], [99,104,111,115,101,110]);
-                        if (!((colontmp__587208033.kind == 5))) {
-                        failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587208033.kind, NTI721420291)));
+                        var o_1577077317 = [];
+                        var xs_1577077318 = null;
+                        var colontmp__587208039 = null;
+                        colontmp__587208039 = HEX5BHEX5D_u1__pureZjson((Temporary12 = HEX5BHEX5D_u20__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075493[0], id_1577077121), Temporary12)[0][Temporary12[1]], [99,104,111,115,101,110]);
+                        if (!((colontmp__587208039.kind == 5))) {
+                        failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587208039.kind, NTI721420291)));
                         }
                         
                         Label13: {
-                          var key_587208035 = [];
-                          var val_587208036 = null;
-                          var colontmp__587208037 = ({data: [], counter: 0, first: 0, last: 0});
-                          var Temporary14 = colontmp__587208033;
+                          var key_587208041 = [];
+                          var val_587208042 = null;
+                          var colontmp__587208043 = ({data: [], counter: 0, first: 0, last: 0});
+                          var Temporary14 = colontmp__587208039;
                           if (ConstSet213[Temporary14.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary14.kind, NTI721420291)); }
-                          colontmp__587208037 = nimCopy(colontmp__587208037, Temporary14.fields, NTI721420302);
-                          var L_587208038 = len_u4__pureZjson(colontmp__587208037);
-                          if ((0 < colontmp__587208037.counter)) {
-                          var h_587208039 = colontmp__587208037.first;
+                          colontmp__587208043 = nimCopy(colontmp__587208043, Temporary14.fields, NTI721420302);
+                          var L_587208044 = len_u4__pureZjson(colontmp__587208043);
+                          if ((0 < colontmp__587208043.counter)) {
+                          var h_587208045 = colontmp__587208043.first;
                           Label15: {
                               Label16: while (true) {
-                              if (!(0 <= h_587208039)) break Label16;
-                                var nxt_587208041 = colontmp__587208037.data[chckIndx(h_587208039, 0, (colontmp__587208037.data).length - 1)].Field1;
-                                if (isFilled_u0__pureZcollectionsZtables(colontmp__587208037.data[chckIndx(h_587208039, 0, (colontmp__587208037.data).length - 1)].Field0)) {
-                                key_587208035 = colontmp__587208037.data[chckIndx(h_587208039, 0, (colontmp__587208037.data).length - 1)].Field2;
-                                val_587208036 = colontmp__587208037.data[chckIndx(h_587208039, 0, (colontmp__587208037.data).length - 1)].Field3;
-                                o_1577077158 = key_587208035;
-                                xs_1577077159 = val_587208036;
-                                if (((contains_u2__OOZOOZsrcZicaptainZrulesZloops(opts_1577076963, [42]) || contains_u2__OOZOOZsrcZicaptainZrulesZloops(opts_1577076963, o_1577077158)) && !(contains_u2__OOZOOZsrcZicaptainZrulesZloops(mgetOrPut_u1__OOZOOZsrcZicaptainZrulesZv1(done_1577076655[0], id_1577076962, initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(64)), o_1577077158)))) {
-                                incl_u0__OOZOOZsrcZicaptainZrulesZloops(HEX5BHEX5D_u19__OOZOOZsrcZicaptainZrulesZv1(done_1577076655[0], id_1577076962), o_1577077158);
-                                var more_1577077470 = [({data: [], counter: 0})];
-                                chooses_u0__OOZOOZsrcZicaptainZrulesZv1(xs_1577077159, more_1577077470[0]);
+                              if (!(0 <= h_587208045)) break Label16;
+                                var nxt_587208047 = colontmp__587208043.data[chckIndx(h_587208045, 0, (colontmp__587208043.data).length - 1)].Field1;
+                                if (isFilled_u0__pureZcollectionsZtables(colontmp__587208043.data[chckIndx(h_587208045, 0, (colontmp__587208043.data).length - 1)].Field0)) {
+                                key_587208041 = colontmp__587208043.data[chckIndx(h_587208045, 0, (colontmp__587208043.data).length - 1)].Field2;
+                                val_587208042 = colontmp__587208043.data[chckIndx(h_587208045, 0, (colontmp__587208043.data).length - 1)].Field3;
+                                o_1577077317 = key_587208041;
+                                xs_1577077318 = val_587208042;
+                                if (((contains_u2__OOZOOZsrcZicaptainZrulesZloops(opts_1577077122, [42]) || contains_u2__OOZOOZsrcZicaptainZrulesZloops(opts_1577077122, o_1577077317)) && !(contains_u2__OOZOOZsrcZicaptainZrulesZloops(mgetOrPut_u1__OOZOOZsrcZicaptainZrulesZv1(done_1577076814[0], id_1577077121, initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(64)), o_1577077317)))) {
+                                incl_u0__OOZOOZsrcZicaptainZrulesZloops(HEX5BHEX5D_u19__OOZOOZsrcZicaptainZrulesZv1(done_1577076814[0], id_1577077121), o_1577077317);
+                                var more_1577077629 = [({data: [], counter: 0})];
+                                chooses_u0__OOZOOZsrcZicaptainZrulesZv1(xs_1577077318, more_1577077629[0]);
                                 Label17: {
-                                  var t_1577077471 = [];
-                                  var os_1577077472 = ({data: [], counter: 0});
-                                  var L_587208027 = len_u43__OOZOOZsrcZicaptainZrulesZv1(more_1577077470[0]);
+                                  var t_1577077630 = [];
+                                  var os_1577077631 = ({data: [], counter: 0});
+                                  var L_587208033 = len_u43__OOZOOZsrcZicaptainZrulesZv1(more_1577077629[0]);
                                   Label18: {
-                                    var h_587208029 = 0;
-                                    var colontmp__587208030 = 0;
-                                    colontmp__587208030 = (more_1577077470[0].data).length - 1;
-                                    var res_587208031 = 0;
+                                    var h_587208035 = 0;
+                                    var colontmp__587208036 = 0;
+                                    colontmp__587208036 = (more_1577077629[0].data).length - 1;
+                                    var res_587208037 = 0;
                                     Label19: {
                                         Label20: while (true) {
-                                        if (!(res_587208031 <= colontmp__587208030)) break Label20;
-                                          h_587208029 = res_587208031;
-                                          if (isFilled_u0__pureZcollectionsZtables(more_1577077470[0].data[chckIndx(h_587208029, 0, (more_1577077470[0].data).length - 1)].Field0)) {
-                                          t_1577077471 = more_1577077470[0].data[chckIndx(h_587208029, 0, (more_1577077470[0].data).length - 1)].Field1;
-                                          os_1577077472 = nimCopy(os_1577077472, more_1577077470[0].data[chckIndx(h_587208029, 0, (more_1577077470[0].data).length - 1)].Field2, NTI1610613007);
+                                        if (!(res_587208037 <= colontmp__587208036)) break Label20;
+                                          h_587208035 = res_587208037;
+                                          if (isFilled_u0__pureZcollectionsZtables(more_1577077629[0].data[chckIndx(h_587208035, 0, (more_1577077629[0].data).length - 1)].Field0)) {
+                                          t_1577077630 = more_1577077629[0].data[chckIndx(h_587208035, 0, (more_1577077629[0].data).length - 1)].Field1;
+                                          os_1577077631 = nimCopy(os_1577077631, more_1577077629[0].data[chckIndx(h_587208035, 0, (more_1577077629[0].data).length - 1)].Field2, NTI1610613007);
                                           Label21: {
-                                            var x_1577077707 = [];
-                                            var length_587208017 = len_u45__OOZOOZsrcZicaptainZrulesZv1(os_1577077472);
+                                            var x_1577077866 = [];
+                                            var length_587208023 = len_u45__OOZOOZsrcZicaptainZrulesZv1(os_1577077631);
                                             Label22: {
-                                              var h_587208019 = 0;
-                                              var colontmp__587208020 = 0;
-                                              colontmp__587208020 = (os_1577077472.data).length - 1;
-                                              var res_587208021 = 0;
+                                              var h_587208025 = 0;
+                                              var colontmp__587208026 = 0;
+                                              colontmp__587208026 = (os_1577077631.data).length - 1;
+                                              var res_587208027 = 0;
                                               Label23: {
                                                   Label24: while (true) {
-                                                  if (!(res_587208021 <= colontmp__587208020)) break Label24;
-                                                    h_587208019 = res_587208021;
-                                                    if (isFilled_u0__pureZcollectionsZsets(os_1577077472.data[chckIndx(h_587208019, 0, (os_1577077472.data).length - 1)].Field0)) {
-                                                    x_1577077707 = os_1577077472.data[chckIndx(h_587208019, 0, (os_1577077472.data).length - 1)]["Field1"];
-                                                    if (!(contains_u2__OOZOOZsrcZicaptainZrulesZloops(mgetOrPut_u1__OOZOOZsrcZicaptainZrulesZv1(reach_1577075048[0], t_1577077471, initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(64)), x_1577077707))) {
-                                                    incl_u0__OOZOOZsrcZicaptainZrulesZloops(HEX5BHEX5D_u19__OOZOOZsrcZicaptainZrulesZv1(reach_1577075048[0], t_1577077471), x_1577077707);
-                                                    changed_1577076656 = true;
+                                                  if (!(res_587208027 <= colontmp__587208026)) break Label24;
+                                                    h_587208025 = res_587208027;
+                                                    if (isFilled_u0__pureZcollectionsZsets(os_1577077631.data[chckIndx(h_587208025, 0, (os_1577077631.data).length - 1)].Field0)) {
+                                                    x_1577077866 = os_1577077631.data[chckIndx(h_587208025, 0, (os_1577077631.data).length - 1)]["Field1"];
+                                                    if (!(contains_u2__OOZOOZsrcZicaptainZrulesZloops(mgetOrPut_u1__OOZOOZsrcZicaptainZrulesZv1(reach_1577075207[0], t_1577077630, initHashSet_u3__OOZOOZsrcZicaptainZrulesZv1(64)), x_1577077866))) {
+                                                    incl_u0__OOZOOZsrcZicaptainZrulesZloops(HEX5BHEX5D_u19__OOZOOZsrcZicaptainZrulesZv1(reach_1577075207[0], t_1577077630), x_1577077866);
+                                                    changed_1577076815 = true;
                                                     }
                                                     
-                                                    if (!((len_u45__OOZOOZsrcZicaptainZrulesZv1(os_1577077472) == length_587208017))) {
+                                                    if (!((len_u45__OOZOOZsrcZicaptainZrulesZv1(os_1577077631) == length_587208023))) {
                                                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("sets.nim(273, 13) `len(s) == length` the length of the HashSet changed while iterating over it"));
                                                     }
                                                     
                                                     }
                                                     
-                                                    res_587208021 = addInt(res_587208021, 1);
+                                                    res_587208027 = addInt(res_587208027, 1);
                                                   }
                                               };
                                             };
                                           };
-                                          if (!((len_u43__OOZOOZsrcZicaptainZrulesZv1(more_1577077470[0]) == L_587208027))) {
+                                          if (!((len_u43__OOZOOZsrcZicaptainZrulesZv1(more_1577077629[0]) == L_587208033))) {
                                           failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(771, 13) `len(t) == L` the length of the table changed while iterating over it"));
                                           }
                                           
                                           }
                                           
-                                          res_587208031 = addInt(res_587208031, 1);
+                                          res_587208037 = addInt(res_587208037, 1);
                                         }
                                     };
                                   };
                                 };
                                 }
                                 
-                                if (!((len_u4__pureZjson(colontmp__587208037) == L_587208038))) {
+                                if (!((len_u4__pureZjson(colontmp__587208043) == L_587208044))) {
                                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
                                 }
                                 
                                 }
                                 
-                                h_587208039 = nxt_587208041;
+                                h_587208045 = nxt_587208047;
                               }
                           };
                           }
                           
                         };
                       };
-                      if (changed_1577076656) {
+                      if (changed_1577076815) {
                       break Label6;
                       }
                       
                     };
-                    if (!((len_u43__OOZOOZsrcZicaptainZrulesZv1(reach_1577075048[0]) == L_587208042))) {
+                    if (!((len_u43__OOZOOZsrcZicaptainZrulesZv1(reach_1577075207[0]) == L_587208048))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(771, 13) `len(t) == L` the length of the table changed while iterating over it"));
                     }
                     
                     }
                     
-                    res_587208046 = addInt(res_587208046, 1);
+                    res_587208052 = addInt(res_587208052, 1);
                   }
               };
             };
@@ -31034,81 +31081,81 @@ function prune_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tree_p1) {
         }
     };
     Label25: {
-      var id_1577078196 = [];
-      var st_1577078197 = null;
-      var L_587208063 = len_u47__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075334[0]);
+      var id_1577078355 = [];
+      var st_1577078356 = null;
+      var L_587208069 = len_u47__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075493[0]);
       Label26: {
-        var h_587208065 = 0;
-        var colontmp__587208066 = 0;
-        colontmp__587208066 = (by_id_1577075334[0].data).length - 1;
-        var res_587208067 = 0;
+        var h_587208071 = 0;
+        var colontmp__587208072 = 0;
+        colontmp__587208072 = (by_id_1577075493[0].data).length - 1;
+        var res_587208073 = 0;
         Label27: {
             Label28: while (true) {
-            if (!(res_587208067 <= colontmp__587208066)) break Label28;
-              h_587208065 = res_587208067;
-              if (isFilled_u0__pureZcollectionsZtables(by_id_1577075334[0].data[chckIndx(h_587208065, 0, (by_id_1577075334[0].data).length - 1)].Field0)) {
-              id_1577078196 = by_id_1577075334[0].data[chckIndx(h_587208065, 0, (by_id_1577075334[0].data).length - 1)].Field1;
-              st_1577078197 = by_id_1577075334[0].data[chckIndx(h_587208065, 0, (by_id_1577075334[0].data).length - 1)].Field2;
-              var kept_1577078198 = newJObject_u0__pureZjson();
+            if (!(res_587208073 <= colontmp__587208072)) break Label28;
+              h_587208071 = res_587208073;
+              if (isFilled_u0__pureZcollectionsZtables(by_id_1577075493[0].data[chckIndx(h_587208071, 0, (by_id_1577075493[0].data).length - 1)].Field0)) {
+              id_1577078355 = by_id_1577075493[0].data[chckIndx(h_587208071, 0, (by_id_1577075493[0].data).length - 1)].Field1;
+              st_1577078356 = by_id_1577075493[0].data[chckIndx(h_587208071, 0, (by_id_1577075493[0].data).length - 1)].Field2;
+              var kept_1577078357 = newJObject_u0__pureZjson();
               Label29: {
-                var o_1577078199 = [];
-                var xs_1577078200 = null;
-                var colontmp__587208050 = null;
-                colontmp__587208050 = HEX5BHEX5D_u1__pureZjson(st_1577078197, [99,104,111,115,101,110]);
-                if (!((colontmp__587208050.kind == 5))) {
-                failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587208050.kind, NTI721420291)));
+                var o_1577078358 = [];
+                var xs_1577078359 = null;
+                var colontmp__587208056 = null;
+                colontmp__587208056 = HEX5BHEX5D_u1__pureZjson(st_1577078356, [99,104,111,115,101,110]);
+                if (!((colontmp__587208056.kind == 5))) {
+                failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587208056.kind, NTI721420291)));
                 }
                 
                 Label30: {
-                  var key_587208052 = [];
-                  var val_587208053 = null;
-                  var colontmp__587208054 = ({data: [], counter: 0, first: 0, last: 0});
-                  var Temporary31 = colontmp__587208050;
+                  var key_587208058 = [];
+                  var val_587208059 = null;
+                  var colontmp__587208060 = ({data: [], counter: 0, first: 0, last: 0});
+                  var Temporary31 = colontmp__587208056;
                   if (ConstSet214[Temporary31.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary31.kind, NTI721420291)); }
-                  colontmp__587208054 = nimCopy(colontmp__587208054, Temporary31.fields, NTI721420302);
-                  var L_587208055 = len_u4__pureZjson(colontmp__587208054);
-                  if ((0 < colontmp__587208054.counter)) {
-                  var h_587208056 = colontmp__587208054.first;
+                  colontmp__587208060 = nimCopy(colontmp__587208060, Temporary31.fields, NTI721420302);
+                  var L_587208061 = len_u4__pureZjson(colontmp__587208060);
+                  if ((0 < colontmp__587208060.counter)) {
+                  var h_587208062 = colontmp__587208060.first;
                   Label32: {
                       Label33: while (true) {
-                      if (!(0 <= h_587208056)) break Label33;
-                        var nxt_587208058 = colontmp__587208054.data[chckIndx(h_587208056, 0, (colontmp__587208054.data).length - 1)].Field1;
-                        if (isFilled_u0__pureZcollectionsZtables(colontmp__587208054.data[chckIndx(h_587208056, 0, (colontmp__587208054.data).length - 1)].Field0)) {
-                        key_587208052 = colontmp__587208054.data[chckIndx(h_587208056, 0, (colontmp__587208054.data).length - 1)].Field2;
-                        val_587208053 = colontmp__587208054.data[chckIndx(h_587208056, 0, (colontmp__587208054.data).length - 1)].Field3;
-                        o_1577078199 = key_587208052;
-                        xs_1577078200 = val_587208053;
-                        if (contains_u2__OOZOOZsrcZicaptainZrulesZloops(getOrDefault_u2__OOZOOZsrcZicaptainZrulesZv1(done_1577076655[0], id_1577078196), o_1577078199)) {
-                        HEX5BHEX5DHEX3D_u2__pureZjson(kept_1577078198, o_1577078199, xs_1577078200);
+                      if (!(0 <= h_587208062)) break Label33;
+                        var nxt_587208064 = colontmp__587208060.data[chckIndx(h_587208062, 0, (colontmp__587208060.data).length - 1)].Field1;
+                        if (isFilled_u0__pureZcollectionsZtables(colontmp__587208060.data[chckIndx(h_587208062, 0, (colontmp__587208060.data).length - 1)].Field0)) {
+                        key_587208058 = colontmp__587208060.data[chckIndx(h_587208062, 0, (colontmp__587208060.data).length - 1)].Field2;
+                        val_587208059 = colontmp__587208060.data[chckIndx(h_587208062, 0, (colontmp__587208060.data).length - 1)].Field3;
+                        o_1577078358 = key_587208058;
+                        xs_1577078359 = val_587208059;
+                        if (contains_u2__OOZOOZsrcZicaptainZrulesZloops(getOrDefault_u3__OOZOOZsrcZicaptainZrulesZv1(done_1577076814[0], id_1577078355), o_1577078358)) {
+                        HEX5BHEX5DHEX3D_u2__pureZjson(kept_1577078357, o_1577078358, xs_1577078359);
                         }
                         
-                        if (!((len_u4__pureZjson(colontmp__587208054) == L_587208055))) {
+                        if (!((len_u4__pureZjson(colontmp__587208060) == L_587208061))) {
                         failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
                         }
                         
                         }
                         
-                        h_587208056 = nxt_587208058;
+                        h_587208062 = nxt_587208064;
                       }
                   };
                   }
                   
                 };
               };
-              if ((0 < len_u9__pureZjson(kept_1577078198))) {
-              HEX5BHEX5DHEX3D_u2__pureZjson(st_1577078197, [99,104,111,115,101,110], kept_1577078198);
+              if ((0 < len_u9__pureZjson(kept_1577078357))) {
+              HEX5BHEX5DHEX3D_u2__pureZjson(st_1577078356, [99,104,111,115,101,110], kept_1577078357);
               }
               else {
-              delete_u0__pureZjson(st_1577078197, [99,104,111,115,101,110]);
+              delete_u0__pureZjson(st_1577078356, [99,104,111,115,101,110]);
               }
               
-              if (!((len_u47__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075334[0]) == L_587208063))) {
+              if (!((len_u47__OOZOOZsrcZicaptainZrulesZv1(by_id_1577075493[0]) == L_587208069))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(771, 13) `len(t) == L` the length of the table changed while iterating over it"));
               }
               
               }
               
-              res_587208067 = addInt(res_587208067, 1);
+              res_587208073 = addInt(res_587208073, 1);
             }
         };
       };
@@ -31129,43 +31176,43 @@ function memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1) {
     switch (n_p0.kind) {
     case 5:
       Label1: {
-        var k_1577072988 = [];
-        var v_1577072989 = null;
+        var k_1577073147 = [];
+        var v_1577073148 = null;
         if (!((n_p0.kind == 5))) {
         failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(n_p0.kind, NTI721420291)));
         }
         
         Label2: {
-          var key_587208146 = [];
-          var val_587208147 = null;
-          var colontmp__587208148 = ({data: [], counter: 0, first: 0, last: 0});
+          var key_587208152 = [];
+          var val_587208153 = null;
+          var colontmp__587208154 = ({data: [], counter: 0, first: 0, last: 0});
           var Temporary3 = n_p0;
           if (ConstSet216[Temporary3.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary3.kind, NTI721420291)); }
-          colontmp__587208148 = nimCopy(colontmp__587208148, Temporary3.fields, NTI721420302);
-          var L_587208149 = len_u4__pureZjson(colontmp__587208148);
-          if ((0 < colontmp__587208148.counter)) {
-          var h_587208150 = colontmp__587208148.first;
+          colontmp__587208154 = nimCopy(colontmp__587208154, Temporary3.fields, NTI721420302);
+          var L_587208155 = len_u4__pureZjson(colontmp__587208154);
+          if ((0 < colontmp__587208154.counter)) {
+          var h_587208156 = colontmp__587208154.first;
           Label4: {
               Label5: while (true) {
-              if (!(0 <= h_587208150)) break Label5;
-                var nxt_587208152 = colontmp__587208148.data[chckIndx(h_587208150, 0, (colontmp__587208148.data).length - 1)].Field1;
-                if (isFilled_u0__pureZcollectionsZtables(colontmp__587208148.data[chckIndx(h_587208150, 0, (colontmp__587208148.data).length - 1)].Field0)) {
-                key_587208146 = colontmp__587208148.data[chckIndx(h_587208150, 0, (colontmp__587208148.data).length - 1)].Field2;
-                val_587208147 = colontmp__587208148.data[chckIndx(h_587208150, 0, (colontmp__587208148.data).length - 1)].Field3;
-                k_1577072988 = key_587208146;
-                v_1577072989 = val_587208147;
-                if ((contains_u1__stdZenumutils([[103,101,116], [116,97,114,103,101,116], [114,101,102]], k_1577072988) && (v_1577072989.kind == 4))) {
-                incl_u0__OOZOOZsrcZicaptainZrulesZloops(into_p1, getStr_u0__pureZjson(v_1577072989, []));
+              if (!(0 <= h_587208156)) break Label5;
+                var nxt_587208158 = colontmp__587208154.data[chckIndx(h_587208156, 0, (colontmp__587208154.data).length - 1)].Field1;
+                if (isFilled_u0__pureZcollectionsZtables(colontmp__587208154.data[chckIndx(h_587208156, 0, (colontmp__587208154.data).length - 1)].Field0)) {
+                key_587208152 = colontmp__587208154.data[chckIndx(h_587208156, 0, (colontmp__587208154.data).length - 1)].Field2;
+                val_587208153 = colontmp__587208154.data[chckIndx(h_587208156, 0, (colontmp__587208154.data).length - 1)].Field3;
+                k_1577073147 = key_587208152;
+                v_1577073148 = val_587208153;
+                if ((contains_u1__stdZenumutils([[103,101,116], [116,97,114,103,101,116], [114,101,102]], k_1577073147) && (v_1577073148.kind == 4))) {
+                incl_u0__OOZOOZsrcZicaptainZrulesZloops(into_p1, getStr_u0__pureZjson(v_1577073148, []));
                 }
                 
-                memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577072989, into_p1);
-                if (!((len_u4__pureZjson(colontmp__587208148) == L_587208149))) {
+                memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577073148, into_p1);
+                if (!((len_u4__pureZjson(colontmp__587208154) == L_587208155))) {
                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
                 }
                 
                 }
                 
-                h_587208150 = nxt_587208152;
+                h_587208156 = nxt_587208158;
               }
           };
           }
@@ -31175,27 +31222,27 @@ function memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(n_p0, into_p1) {
       break;
     case 6:
       Label6: {
-        var x_1577073070 = null;
+        var x_1577073229 = null;
         if (!((n_p0.kind == 6))) {
         failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(n_p0.kind, NTI721420291)));
         }
         
         Label7: {
-          var i_587208155 = null;
-          var colontmp__587208156 = [];
+          var i_587208161 = null;
+          var colontmp__587208162 = [];
           var Temporary8 = n_p0;
           if (ConstSet217[Temporary8.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary8.kind, NTI721420291)); }
-          colontmp__587208156 = Temporary8.elems;
-          var i_587208157 = 0;
-          var L_587208158 = (colontmp__587208156).length;
+          colontmp__587208162 = Temporary8.elems;
+          var i_587208163 = 0;
+          var L_587208164 = (colontmp__587208162).length;
           Label9: {
               Label10: while (true) {
-              if (!(i_587208157 < L_587208158)) break Label10;
-                i_587208155 = colontmp__587208156[chckIndx(i_587208157, 0, (colontmp__587208156).length - 1)];
-                x_1577073070 = i_587208155;
-                memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(x_1577073070, into_p1);
-                i_587208157 += 1;
-                if (!(((colontmp__587208156).length == L_587208158))) {
+              if (!(i_587208163 < L_587208164)) break Label10;
+                i_587208161 = colontmp__587208162[chckIndx(i_587208163, 0, (colontmp__587208162).length - 1)];
+                x_1577073229 = i_587208161;
+                memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(x_1577073229, into_p1);
+                i_587208163 += 1;
+                if (!(((colontmp__587208162).length == L_587208164))) {
                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                 }
                 
@@ -31216,61 +31263,61 @@ function send_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_p1, xs_p2) {
     var Temporary4;
         var Temporary7;
 
-  var result_1577072915 = [];
+  var result_1577073074 = [];
 
   BeforeRet: {
-    var only_1577072916 = newJArray_u0__pureZjson();
+    var only_1577073075 = newJArray_u0__pureZjson();
     Label1: {
-      var x_1577072920 = null;
-      var colontmp__587208161 = [];
-      colontmp__587208161 = getElems_u0__pureZjson(xs_p2, []);
-      var i_587208162 = 0;
-      var L_587208163 = (colontmp__587208161).length;
+      var x_1577073079 = null;
+      var colontmp__587208167 = [];
+      colontmp__587208167 = getElems_u0__pureZjson(xs_p2, []);
+      var i_587208168 = 0;
+      var L_587208169 = (colontmp__587208167).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208162 < L_587208163)) break Label3;
-            x_1577072920 = colontmp__587208161[chckIndx(i_587208162, 0, (colontmp__587208161).length - 1)];
-            if (eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577072920, [111,112]), []), [115,101,110,100])) {
-            add_u0__pureZjson(only_1577072916, x_1577072920);
+          if (!(i_587208168 < L_587208169)) break Label3;
+            x_1577073079 = colontmp__587208167[chckIndx(i_587208168, 0, (colontmp__587208167).length - 1)];
+            if (eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(x_1577073079, [111,112]), []), [115,101,110,100])) {
+            add_u0__pureZjson(only_1577073075, x_1577073079);
             }
             
-            i_587208162 += 1;
-            if (!(((colontmp__587208161).length == L_587208163))) {
+            i_587208168 += 1;
+            if (!(((colontmp__587208167).length == L_587208169))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    if ((len_u9__pureZjson(only_1577072916) == 0)) {
+    if ((len_u9__pureZjson(only_1577073075) == 0)) {
     break BeforeRet;
     }
     
     l_p0.own_channel = getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson((Temporary4 = HEX5BHEX5D_u0__pureZjson(l_p0.gear, gid_p1), Temporary4)[0][Temporary4[1]], [99,104,97,110,110,101,108]), 0);
     Label5: {
-      var x_1577072979 = null;
-      var colontmp__587208166 = null;
-      colontmp__587208166 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, only_1577072916);
-      if (!((colontmp__587208166.kind == 6))) {
-      failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587208166.kind, NTI721420291)));
+      var x_1577073138 = null;
+      var colontmp__587208172 = null;
+      colontmp__587208172 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, only_1577073075);
+      if (!((colontmp__587208172.kind == 6))) {
+      failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(834, 3) `node.kind == JArray` : items() can not iterate a JsonNode of kind ")).concat(reprEnum(colontmp__587208172.kind, NTI721420291)));
       }
       
       Label6: {
-        var i_587208168 = null;
-        var colontmp__587208169 = [];
-        var Temporary7 = colontmp__587208166;
+        var i_587208174 = null;
+        var colontmp__587208175 = [];
+        var Temporary7 = colontmp__587208172;
         if (ConstSet218[Temporary7.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary7.kind, NTI721420291)); }
-        colontmp__587208169 = Temporary7.elems;
-        var i_587208170 = 0;
-        var L_587208171 = (colontmp__587208169).length;
+        colontmp__587208175 = Temporary7.elems;
+        var i_587208176 = 0;
+        var L_587208177 = (colontmp__587208175).length;
         Label8: {
             Label9: while (true) {
-            if (!(i_587208170 < L_587208171)) break Label9;
-              i_587208168 = colontmp__587208169[chckIndx(i_587208170, 0, (colontmp__587208169).length - 1)];
-              x_1577072979 = i_587208168;
-              result_1577072915.push(x_1577072979);;
-              i_587208170 += 1;
-              if (!(((colontmp__587208169).length == L_587208171))) {
+            if (!(i_587208176 < L_587208177)) break Label9;
+              i_587208174 = colontmp__587208175[chckIndx(i_587208176, 0, (colontmp__587208175).length - 1)];
+              x_1577073138 = i_587208174;
+              result_1577073074.push(x_1577073138);;
+              i_587208176 += 1;
+              if (!(((colontmp__587208175).length == L_587208177))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -31281,53 +31328,53 @@ function send_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_p1, xs_p2) {
     l_p0.own_channel = 0;
   };
 
-  return result_1577072915;
+  return result_1577073074;
 
 }
 
 function lower_resync_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tree_p1) {
         var Temporary3;
 
-  var result_1577073074 = [];
+  var result_1577073233 = [];
 
-    var used_1577073076 = [({data: [], counter: 0})];
+    var used_1577073235 = [({data: [], counter: 0})];
     Label1: {
-      var k_1577073077 = [];
-      var v_1577073078 = null;
+      var k_1577073236 = [];
+      var v_1577073237 = null;
       if (!((tree_p1.kind == 5))) {
       failedAssertImpl_u0__stdZassertions((makeNimstrLit("json.nim(847, 3) `node.kind == JObject` : pairs() can not iterate a JsonNode of kind ")).concat(reprEnum(tree_p1.kind, NTI721420291)));
       }
       
       Label2: {
-        var key_587208103 = [];
-        var val_587208104 = null;
-        var colontmp__587208105 = ({data: [], counter: 0, first: 0, last: 0});
+        var key_587208109 = [];
+        var val_587208110 = null;
+        var colontmp__587208111 = ({data: [], counter: 0, first: 0, last: 0});
         var Temporary3 = tree_p1;
         if (ConstSet215[Temporary3.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary3.kind, NTI721420291)); }
-        colontmp__587208105 = nimCopy(colontmp__587208105, Temporary3.fields, NTI721420302);
-        var L_587208106 = len_u4__pureZjson(colontmp__587208105);
-        if ((0 < colontmp__587208105.counter)) {
-        var h_587208107 = colontmp__587208105.first;
+        colontmp__587208111 = nimCopy(colontmp__587208111, Temporary3.fields, NTI721420302);
+        var L_587208112 = len_u4__pureZjson(colontmp__587208111);
+        if ((0 < colontmp__587208111.counter)) {
+        var h_587208113 = colontmp__587208111.first;
         Label4: {
             Label5: while (true) {
-            if (!(0 <= h_587208107)) break Label5;
-              var nxt_587208109 = colontmp__587208105.data[chckIndx(h_587208107, 0, (colontmp__587208105.data).length - 1)].Field1;
-              if (isFilled_u0__pureZcollectionsZtables(colontmp__587208105.data[chckIndx(h_587208107, 0, (colontmp__587208105.data).length - 1)].Field0)) {
-              key_587208103 = colontmp__587208105.data[chckIndx(h_587208107, 0, (colontmp__587208105.data).length - 1)].Field2;
-              val_587208104 = colontmp__587208105.data[chckIndx(h_587208107, 0, (colontmp__587208105.data).length - 1)].Field3;
-              k_1577073077 = key_587208103;
-              v_1577073078 = val_587208104;
-              if (!(eqStrings(k_1577073077, [115,116,97,116,101]))) {
-              memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577073078, used_1577073076[0]);
+            if (!(0 <= h_587208113)) break Label5;
+              var nxt_587208115 = colontmp__587208111.data[chckIndx(h_587208113, 0, (colontmp__587208111.data).length - 1)].Field1;
+              if (isFilled_u0__pureZcollectionsZtables(colontmp__587208111.data[chckIndx(h_587208113, 0, (colontmp__587208111.data).length - 1)].Field0)) {
+              key_587208109 = colontmp__587208111.data[chckIndx(h_587208113, 0, (colontmp__587208111.data).length - 1)].Field2;
+              val_587208110 = colontmp__587208111.data[chckIndx(h_587208113, 0, (colontmp__587208111.data).length - 1)].Field3;
+              k_1577073236 = key_587208109;
+              v_1577073237 = val_587208110;
+              if (!(eqStrings(k_1577073236, [115,116,97,116,101]))) {
+              memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(v_1577073237, used_1577073235[0]);
               }
               
-              if (!((len_u4__pureZjson(colontmp__587208105) == L_587208106))) {
+              if (!((len_u4__pureZjson(colontmp__587208111) == L_587208112))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
               }
               
               }
               
-              h_587208107 = nxt_587208109;
+              h_587208113 = nxt_587208115;
             }
         };
         }
@@ -31335,18 +31382,18 @@ function lower_resync_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tree_p1) {
       };
     };
     Label6: {
-      var st_1577073082 = null;
-      var colontmp__587208111 = [];
-      colontmp__587208111 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(tree_p1, [115,116,97,116,101]), []);
-      var i_587208112 = 0;
-      var L_587208113 = (colontmp__587208111).length;
+      var st_1577073241 = null;
+      var colontmp__587208117 = [];
+      colontmp__587208117 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(tree_p1, [115,116,97,116,101]), []);
+      var i_587208118 = 0;
+      var L_587208119 = (colontmp__587208117).length;
       Label7: {
           Label8: while (true) {
-          if (!(i_587208112 < L_587208113)) break Label8;
-            st_1577073082 = colontmp__587208111[chckIndx(i_587208112, 0, (colontmp__587208111).length - 1)];
-            memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(HEX7BHEX7D_u2__pureZjson(st_1577073082, [99,104,111,115,101,110]), used_1577073076[0]);
-            i_587208112 += 1;
-            if (!(((colontmp__587208111).length == L_587208113))) {
+          if (!(i_587208118 < L_587208119)) break Label8;
+            st_1577073241 = colontmp__587208117[chckIndx(i_587208118, 0, (colontmp__587208117).length - 1)];
+            memory_refs_u0__OOZOOZsrcZicaptainZrulesZv1(HEX7BHEX7D_u2__pureZjson(st_1577073241, [99,104,111,115,101,110]), used_1577073235[0]);
+            i_587208118 += 1;
+            if (!(((colontmp__587208117).length == L_587208119))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -31355,58 +31402,58 @@ function lower_resync_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tree_p1) {
     };
     l_p0.ctl = nimCopy(null, [], NTI33554449);
     Label9: {
-      var gid_1577073087 = [];
-      var g_1577073088 = null;
-      var L_587208140 = len_u4__pureZjson(l_p0.gear);
+      var gid_1577073246 = [];
+      var g_1577073247 = null;
+      var L_587208146 = len_u4__pureZjson(l_p0.gear);
       if ((0 < l_p0.gear.counter)) {
-      var h_587208141 = l_p0.gear.first;
+      var h_587208147 = l_p0.gear.first;
       Label10: {
           Label11: while (true) {
-          if (!(0 <= h_587208141)) break Label11;
-            var nxt_587208143 = l_p0.gear.data[chckIndx(h_587208141, 0, (l_p0.gear.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587208141, 0, (l_p0.gear.data).length - 1)].Field0)) {
-            gid_1577073087 = l_p0.gear.data[chckIndx(h_587208141, 0, (l_p0.gear.data).length - 1)].Field2;
-            g_1577073088 = l_p0.gear.data[chckIndx(h_587208141, 0, (l_p0.gear.data).length - 1)].Field3;
+          if (!(0 <= h_587208147)) break Label11;
+            var nxt_587208149 = l_p0.gear.data[chckIndx(h_587208147, 0, (l_p0.gear.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_p0.gear.data[chckIndx(h_587208147, 0, (l_p0.gear.data).length - 1)].Field0)) {
+            gid_1577073246 = l_p0.gear.data[chckIndx(h_587208147, 0, (l_p0.gear.data).length - 1)].Field2;
+            g_1577073247 = l_p0.gear.data[chckIndx(h_587208147, 0, (l_p0.gear.data).length - 1)].Field3;
             Label12: {
-              if (eqStrings(gid_1577073087, [112,101,100,97,108])) {
+              if (eqStrings(gid_1577073246, [112,101,100,97,108])) {
               break Label12;
               }
               
-              l_p0.place = nimCopy(null, ([103,101,97,114,32,39]).concat(gid_1577073087,[39,32,40,105,116,115,32,115,116,97,116,101,44,32,115,101,110,116,41]), NTI33554449);
+              l_p0.place = nimCopy(null, ([103,101,97,114,32,39]).concat(gid_1577073246,[39,32,40,105,116,115,32,115,116,97,116,101,44,32,115,101,110,116,41]), NTI33554449);
               Label13: {
-                var t_1577073092 = null;
-                var colontmp__587208119 = [];
-                colontmp__587208119 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577073088, [116,111,103,103,108,101,115]);
-                var i_587208120 = 0;
-                var L_587208121 = (colontmp__587208119).length;
+                var t_1577073251 = null;
+                var colontmp__587208125 = [];
+                colontmp__587208125 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577073247, [116,111,103,103,108,101,115]);
+                var i_587208126 = 0;
+                var L_587208127 = (colontmp__587208125).length;
                 Label14: {
                     Label15: while (true) {
-                    if (!(i_587208120 < L_587208121)) break Label15;
-                      t_1577073092 = colontmp__587208119[chckIndx(i_587208120, 0, (colontmp__587208119).length - 1)];
+                    if (!(i_587208126 < L_587208127)) break Label15;
+                      t_1577073251 = colontmp__587208125[chckIndx(i_587208126, 0, (colontmp__587208125).length - 1)];
                       Label16: {
-                        var m_1577073093 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073087, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577073092));
-                        if (!(contains_u2__OOZOOZsrcZicaptainZrulesZloops(used_1577073076[0], m_1577073093))) {
+                        var m_1577073252 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073246, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(t_1577073251));
+                        if (!(contains_u2__OOZOOZsrcZicaptainZrulesZloops(used_1577073235[0], m_1577073252))) {
                         break Label16;
                         }
                         
-                        var on_xs_1577073147 = [[]];
-                        var off_xs_1577073148 = [[]];
-                        if (has_cc_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577073092)) {
-                        var ch_1577073149 = getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577073088, [99,104,97,110,110,101,108]), 0);
-                        var cc_1577073150 = getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(t_1577073092, [99,99]), 0);
-                        on_xs_1577073147[0].push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,110,100])}, NTI1577089607), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577073088, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577089611), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(ch_1577073149)}, NTI1577089611), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(cc_1577073150)}, NTI1577089611), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577073092, [111,110]), 127))}, NTI1577089611)]))}, NTI1577089607)]));;
-                        off_xs_1577073148[0].push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,110,100])}, NTI1577089697), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577073088, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577089701), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(ch_1577073149)}, NTI1577089701), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(cc_1577073150)}, NTI1577089701), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577073092, [111,102,102]), 0))}, NTI1577089701)]))}, NTI1577089697)]));;
+                        var on_xs_1577073306 = [[]];
+                        var off_xs_1577073307 = [[]];
+                        if (has_cc_u0__OOZOOZsrcZicaptainZrulesZv1(t_1577073251)) {
+                        var ch_1577073308 = getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(g_1577073247, [99,104,97,110,110,101,108]), 0);
+                        var cc_1577073309 = getInt_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(t_1577073251, [99,99]), 0);
+                        on_xs_1577073306[0].push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,110,100])}, NTI1577089992), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577073247, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577089996), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(ch_1577073308)}, NTI1577089996), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(cc_1577073309)}, NTI1577089996), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577073251, [111,110]), 127))}, NTI1577089996)]))}, NTI1577089992)]));;
+                        off_xs_1577073307[0].push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,110,100])}, NTI1577090082), nimCopy(null, {Field0: [109,105,100,105], Field1: routed_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577073247, HEX25_u7__pureZjson([nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([99,99])}, NTI1577090086), nimCopy(null, {Field0: [99,104,97,110,110,101,108], Field1: HEX25_u2__pureZjson(ch_1577073308)}, NTI1577090086), nimCopy(null, {Field0: [99,99], Field1: HEX25_u2__pureZjson(cc_1577073309)}, NTI1577090086), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577073251, [111,102,102]), 0))}, NTI1577090086)]))}, NTI1577090082)]));;
                         }
                         
-                        add_u4__OOZOOZsrcZicaptainZrulesZv1(on_xs_1577073147, 0, send_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_1577073087, HEX7BHEX7D_u2__pureZjson(t_1577073092, [100,111,95,111,110])));
-                        add_u4__OOZOOZsrcZicaptainZrulesZv1(off_xs_1577073148, 0, send_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_1577073087, HEX7BHEX7D_u2__pureZjson(t_1577073092, [100,111,95,111,102,102])));
-                        if ((0 < addInt((on_xs_1577073147[0]).length, (off_xs_1577073148[0]).length))) {
-                        result_1577073074.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577089798), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577073093)}, NTI1577089802)])}, NTI1577089798), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(on_xs_1577073147[0])}, NTI1577089798), nimCopy(null, {Field0: [101,108,115,101], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(off_xs_1577073148[0])}, NTI1577089798)]));;
+                        add_u4__OOZOOZsrcZicaptainZrulesZv1(on_xs_1577073306, 0, send_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_1577073246, HEX7BHEX7D_u2__pureZjson(t_1577073251, [100,111,95,111,110])));
+                        add_u4__OOZOOZsrcZicaptainZrulesZv1(off_xs_1577073307, 0, send_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_1577073246, HEX7BHEX7D_u2__pureZjson(t_1577073251, [100,111,95,111,102,102])));
+                        if ((0 < addInt((on_xs_1577073306[0]).length, (off_xs_1577073307[0]).length))) {
+                        result_1577073233.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577090183), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577073252)}, NTI1577090187)])}, NTI1577090183), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(on_xs_1577073306[0])}, NTI1577090183), nimCopy(null, {Field0: [101,108,115,101], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(off_xs_1577073307[0])}, NTI1577090183)]));;
                         }
                         
                       };
-                      i_587208120 += 1;
-                      if (!(((colontmp__587208119).length == L_587208121))) {
+                      i_587208126 += 1;
+                      if (!(((colontmp__587208125).length == L_587208127))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                       }
                       
@@ -31414,75 +31461,49 @@ function lower_resync_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tree_p1) {
                 };
               };
               Label17: {
-                var li_1577073274 = null;
-                var colontmp__587208130 = [];
-                colontmp__587208130 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577073088, [108,105,115,116,115]);
-                var i_587208131 = 0;
-                var L_587208132 = (colontmp__587208130).length;
+                var li_1577073433 = null;
+                var colontmp__587208136 = [];
+                colontmp__587208136 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577073247, [108,105,115,116,115]);
+                var i_587208137 = 0;
+                var L_587208138 = (colontmp__587208136).length;
                 Label18: {
                     Label19: while (true) {
-                    if (!(i_587208131 < L_587208132)) break Label19;
-                      li_1577073274 = colontmp__587208130[chckIndx(i_587208131, 0, (colontmp__587208130).length - 1)];
+                    if (!(i_587208137 < L_587208138)) break Label19;
+                      li_1577073433 = colontmp__587208136[chckIndx(i_587208137, 0, (colontmp__587208136).length - 1)];
                       Label20: {
-                        if (!(contains_u2__OOZOOZsrcZicaptainZrulesZloops(used_1577073076[0], memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073087, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073274))))) {
+                        if (!(contains_u2__OOZOOZsrcZicaptainZrulesZloops(used_1577073235[0], memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073246, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073433))))) {
                         break Label20;
                         }
                         
-                        var cases_1577073328 = newJObject_u0__pureZjson();
+                        var cases_1577073487 = newJObject_u0__pureZjson();
                         Label21: {
-                          var o_1577073332 = null;
-                          var colontmp__587208126 = [];
-                          colontmp__587208126 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073274);
-                          var i_587208127 = 0;
-                          var L_587208128 = (colontmp__587208126).length;
+                          var o_1577073491 = null;
+                          var colontmp__587208132 = [];
+                          colontmp__587208132 = options_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073433);
+                          var i_587208133 = 0;
+                          var L_587208134 = (colontmp__587208132).length;
                           Label22: {
                               Label23: while (true) {
-                              if (!(i_587208127 < L_587208128)) break Label23;
-                                o_1577073332 = colontmp__587208126[chckIndx(i_587208127, 0, (colontmp__587208126).length - 1)];
-                                var xs_1577073333 = [option_sends_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577073088, li_1577073274, o_1577073332)];
-                                add_u4__OOZOOZsrcZicaptainZrulesZv1(xs_1577073333, 0, send_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_1577073087, HEX7BHEX7D_u2__pureZjson(o_1577073332, [100,111])));
-                                if ((0 < (xs_1577073333[0]).length)) {
-                                HEX5BHEX5DHEX3D_u2__pureZjson(cases_1577073328, getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577073332, [105,100]), []), HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(xs_1577073333[0]));
+                              if (!(i_587208133 < L_587208134)) break Label23;
+                                o_1577073491 = colontmp__587208132[chckIndx(i_587208133, 0, (colontmp__587208132).length - 1)];
+                                var xs_1577073492 = [option_sends_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577073247, li_1577073433, o_1577073491)];
+                                add_u4__OOZOOZsrcZicaptainZrulesZv1(xs_1577073492, 0, send_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, gid_1577073246, HEX7BHEX7D_u2__pureZjson(o_1577073491, [100,111])));
+                                if ((0 < (xs_1577073492[0]).length)) {
+                                HEX5BHEX5DHEX3D_u2__pureZjson(cases_1577073487, getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(o_1577073491, [105,100]), []), HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(xs_1577073492[0]));
                                 }
                                 
-                                i_587208127 += 1;
-                                if (!(((colontmp__587208126).length == L_587208128))) {
+                                i_587208133 += 1;
+                                if (!(((colontmp__587208132).length == L_587208134))) {
                                 failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                                 }
                                 
                               }
                           };
                         };
-                        if ((0 < len_u9__pureZjson(cases_1577073328))) {
-                        result_1577073074.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([109,97,116,99,104])}, NTI1577090026), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073087, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073274)))}, NTI1577090030)])}, NTI1577090026), nimCopy(null, {Field0: [99,97,115,101,115], Field1: cases_1577073328}, NTI1577090026)]));;
+                        if ((0 < len_u9__pureZjson(cases_1577073487))) {
+                        result_1577073233.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([109,97,116,99,104])}, NTI1577090411), nimCopy(null, {Field0: [118,97,108,117,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073246, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(li_1577073433)))}, NTI1577090415)])}, NTI1577090411), nimCopy(null, {Field0: [99,97,115,101,115], Field1: cases_1577073487}, NTI1577090411)]));;
                         }
                         
-                      };
-                      i_587208131 += 1;
-                      if (!(((colontmp__587208130).length == L_587208132))) {
-                      failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
-                      }
-                      
-                    }
-                };
-              };
-              Label24: {
-                var k_1577073379 = null;
-                var colontmp__587208136 = [];
-                colontmp__587208136 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577073088, [107,110,111,98,115]);
-                var i_587208137 = 0;
-                var L_587208138 = (colontmp__587208136).length;
-                Label25: {
-                    Label26: while (true) {
-                    if (!(i_587208137 < L_587208138)) break Label26;
-                      k_1577073379 = colontmp__587208136[chckIndx(i_587208137, 0, (colontmp__587208136).length - 1)];
-                      Label27: {
-                        var m_1577073380 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073087, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577073379));
-                        if (((is_number_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577073088, k_1577073379) || HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577073379, [99,99]), null)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZloops(used_1577073076[0], m_1577073380)))) {
-                        break Label27;
-                        }
-                        
-                        result_1577073074.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577090237), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,116], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577073380)}, NTI1577090244)]), HEX25_u2__pureZjson((-1))])}, NTI1577090241)])}, NTI1577090237), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,110,100])}, NTI1577090359), nimCopy(null, {Field0: [109,105,100,105], Field1: knob_message_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577073088, k_1577073379, HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577073380)}, NTI1577090363)]))}, NTI1577090359)])])}, NTI1577090237)]));;
                       };
                       i_587208137 += 1;
                       if (!(((colontmp__587208136).length == L_587208138))) {
@@ -31492,14 +31513,40 @@ function lower_resync_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tree_p1) {
                     }
                 };
               };
+              Label24: {
+                var k_1577073538 = null;
+                var colontmp__587208142 = [];
+                colontmp__587208142 = parts_u1__OOZOOZsrcZicaptainZrulesZparts(g_1577073247, [107,110,111,98,115]);
+                var i_587208143 = 0;
+                var L_587208144 = (colontmp__587208142).length;
+                Label25: {
+                    Label26: while (true) {
+                    if (!(i_587208143 < L_587208144)) break Label26;
+                      k_1577073538 = colontmp__587208142[chckIndx(i_587208143, 0, (colontmp__587208142).length - 1)];
+                      Label27: {
+                        var m_1577073539 = memory_name_u0__OOZOOZsrcZicaptainZrulesZparts(gid_1577073246, part_id_u0__OOZOOZsrcZicaptainZrulesZparts(k_1577073538));
+                        if (((is_number_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577073247, k_1577073538) || HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(k_1577073538, [99,99]), null)) || !(contains_u2__OOZOOZsrcZicaptainZrulesZloops(used_1577073235[0], m_1577073539)))) {
+                        break Label27;
+                        }
+                        
+                        result_1577073233.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([105,102])}, NTI1577090622), nimCopy(null, {Field0: [99,111,110,100], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,116], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577073539)}, NTI1577090629)]), HEX25_u2__pureZjson((-1))])}, NTI1577090626)])}, NTI1577090622), nimCopy(null, {Field0: [116,104,101,110], Field1: HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([115,101,110,100])}, NTI1577090744), nimCopy(null, {Field0: [109,105,100,105], Field1: knob_message_u0__OOZOOZsrcZicaptainZrulesZv1(g_1577073247, k_1577073538, HEX25_u7__pureZjson([nimCopy(null, {Field0: [103,101,116], Field1: HEX25_u0__pureZjson(m_1577073539)}, NTI1577090748)]))}, NTI1577090744)])])}, NTI1577090622)]));;
+                      };
+                      i_587208143 += 1;
+                      if (!(((colontmp__587208142).length == L_587208144))) {
+                      failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
+                      }
+                      
+                    }
+                };
+              };
             };
-            if (!((len_u4__pureZjson(l_p0.gear) == L_587208140))) {
+            if (!((len_u4__pureZjson(l_p0.gear) == L_587208146))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
             }
             
-            h_587208141 = nxt_587208143;
+            h_587208147 = nxt_587208149;
           }
       };
       }
@@ -31507,7 +31554,7 @@ function lower_resync_u0__OOZOOZsrcZicaptainZrulesZv1(l_p0, tree_p1) {
     };
     l_p0.place = nimCopy(null, [], NTI33554449);
 
-  return result_1577073074;
+  return result_1577073233;
 
 }
 
@@ -31517,21 +31564,21 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
             var Temporary51;
             var Temporary58;
 
-  var result_1577080929 = null;
+  var result_1577081072 = null;
 
     if (!((getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [105,99,97,112,110]), 0) == 1))) {
     fail_u0__OOZOOZsrcZicaptainZrulesZv1([110,111,116,32,97,32,118,49,32,100,111,99,117,109,101,110,116,32,40,34,105,99,97,112,110,34,58,32,49,41]);
     }
     
-    var old_1577080930 = old_keys_u0__OOZOOZsrcZicaptainZrulesZparts(doc_p0);
-    if (!(eqStrings(old_1577080930, []))) {
-    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([115,97,118,101,100,32,105,110,32,97,110,32,111,108,100,101,114,32,102,111,114,109,97,116,32,40]).concat(old_1577080930,[41]));
+    var old_1577081073 = old_keys_u0__OOZOOZsrcZicaptainZrulesZparts(doc_p0);
+    if (!(eqStrings(old_1577081073, []))) {
+    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([115,97,118,101,100,32,105,110,32,97,110,32,111,108,100,101,114,32,102,111,114,109,97,116,32,40]).concat(old_1577081073,[41]));
     }
     
     check_document_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0);
-    var l_1577080931 = [{doc: doc_p0, every: every_p1, bindings: newJObject_u0__pureZjson(), palette: doc_palette_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0), unlit: rig_unlit_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0), hold_ms: getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [104,111,108,100,95,109,115]), 500), gear: ({data: [], counter: 0, first: 0, last: 0}), groups: ({data: [], counter: 0, first: 0, last: 0}), states: [], pages: [], ctl: [], place: [], release_extra: [], hidden: 0, held: [], press_late: 0, timers: ({data: [], counter: 0, first: 0, last: 0}), sweep: false, follow_sync: ({data: [], counter: 0}), own_channel: 0, kept: ({data: [], counter: 0}), pads: ({data: [], counter: 0, first: 0, last: 0}), played: ({data: [], counter: 0}), controllers: ({data: [], counter: 0, first: 0, last: 0})}];
+    var l_1577081074 = [{doc: doc_p0, every: every_p1, bindings: newJObject_u0__pureZjson(), palette: doc_palette_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0), unlit: rig_unlit_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0), hold_ms: getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [104,111,108,100,95,109,115]), 500), gear: ({data: [], counter: 0, first: 0, last: 0}), groups: ({data: [], counter: 0, first: 0, last: 0}), states: [], pages: [], ctl: [], place: [], release_extra: [], hidden: 0, held: [], press_late: 0, timers: ({data: [], counter: 0, first: 0, last: 0}), sweep: false, follow_sync: ({data: [], counter: 0}), own_channel: 0, kept: ({data: [], counter: 0}), pads: ({data: [], counter: 0, first: 0, last: 0}), played: ({data: [], counter: 0}), controllers: ({data: [], counter: 0, first: 0, last: 0})}];
     Label1: {
-      var p_1577080935 = null;
+      var p_1577081078 = null;
       var colontmp__587206627 = [];
       colontmp__587206627 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [112,97,103,101,115]), []);
       var i_587206628 = 0;
@@ -31539,14 +31586,14 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       Label2: {
           Label3: while (true) {
           if (!(i_587206628 < L_587206629)) break Label3;
-            p_1577080935 = colontmp__587206627[chckIndx(i_587206628, 0, (colontmp__587206627).length - 1)];
-            var pid_1577080936 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(p_1577080935, [105,100]), []);
-            if (contains_u1__stdZenumutils(l_1577080931[0].pages, pid_1577080936)) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([112,97,103,101,32,39]).concat(pid_1577080936,[39,32,116,119,105,99,101]));
+            p_1577081078 = colontmp__587206627[chckIndx(i_587206628, 0, (colontmp__587206627).length - 1)];
+            var pid_1577081079 = getStr_u0__pureZjson(HEX5BHEX5D_u1__pureZjson(p_1577081078, [105,100]), []);
+            if (contains_u1__stdZenumutils(l_1577081074[0].pages, pid_1577081079)) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([112,97,103,101,32,39]).concat(pid_1577081079,[39,32,116,119,105,99,101]));
             }
             
-            var Temporary4 = nimCopy(null, pid_1577080936, NTI33554449);
-            l_1577080931[0].pages.push(Temporary4);;
+            var Temporary4 = nimCopy(null, pid_1577081079, NTI33554449);
+            l_1577081074[0].pages.push(Temporary4);;
             i_587206628 += 1;
             if (!(((colontmp__587206627).length == L_587206629))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -31555,10 +31602,10 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
           }
       };
     };
-    HEX5BHEX5DHEX3D_u0__pureZjson(l_1577080931[0].gear, [112,101,100,97,108], pedal_gear_u0__OOZOOZsrcZicaptainZrulesZparts(doc_p0));
+    HEX5BHEX5DHEX3D_u0__pureZjson(l_1577081074[0].gear, [112,101,100,97,108], pedal_gear_u0__OOZOOZsrcZicaptainZrulesZparts(doc_p0));
     Label5: {
-      var id_1577080991 = [];
-      var g_1577080992 = null;
+      var id_1577081134 = [];
+      var g_1577081135 = null;
       var colontmp__587206632 = ({data: [], counter: 0, first: 0, last: 0});
       colontmp__587206632 = getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [103,101,97,114]), initOrderedTable_u3__pureZjson(2));
       var L_587206633 = len_u4__pureZjson(colontmp__587206632);
@@ -31569,10 +31616,10 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
           if (!(0 <= h_587206634)) break Label7;
             var nxt_587206636 = colontmp__587206632.data[chckIndx(h_587206634, 0, (colontmp__587206632.data).length - 1)].Field1;
             if (isFilled_u0__pureZcollectionsZtables(colontmp__587206632.data[chckIndx(h_587206634, 0, (colontmp__587206632.data).length - 1)].Field0)) {
-            id_1577080991 = colontmp__587206632.data[chckIndx(h_587206634, 0, (colontmp__587206632.data).length - 1)].Field2;
-            g_1577080992 = colontmp__587206632.data[chckIndx(h_587206634, 0, (colontmp__587206632.data).length - 1)].Field3;
-            if (!(eqStrings(id_1577080991, [112,101,100,97,108]))) {
-            HEX5BHEX5DHEX3D_u0__pureZjson(l_1577080931[0].gear, id_1577080991, g_1577080992);
+            id_1577081134 = colontmp__587206632.data[chckIndx(h_587206634, 0, (colontmp__587206632.data).length - 1)].Field2;
+            g_1577081135 = colontmp__587206632.data[chckIndx(h_587206634, 0, (colontmp__587206632.data).length - 1)].Field3;
+            if (!(eqStrings(id_1577081134, [112,101,100,97,108]))) {
+            HEX5BHEX5DHEX3D_u0__pureZjson(l_1577081074[0].gear, id_1577081134, g_1577081135);
             }
             
             if (!((len_u4__pureZjson(colontmp__587206632) == L_587206633))) {
@@ -31588,8 +31635,8 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       
     };
     Label8: {
-      var id_1577081039 = [];
-      var g_1577081040 = null;
+      var id_1577081182 = [];
+      var g_1577081183 = null;
       var colontmp__587206638 = ({data: [], counter: 0, first: 0, last: 0});
       colontmp__587206638 = getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [103,114,111,117,112,115]), initOrderedTable_u3__pureZjson(2));
       var L_587206639 = len_u4__pureZjson(colontmp__587206638);
@@ -31600,13 +31647,13 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
           if (!(0 <= h_587206640)) break Label10;
             var nxt_587206642 = colontmp__587206638.data[chckIndx(h_587206640, 0, (colontmp__587206638.data).length - 1)].Field1;
             if (isFilled_u0__pureZcollectionsZtables(colontmp__587206638.data[chckIndx(h_587206640, 0, (colontmp__587206638.data).length - 1)].Field0)) {
-            id_1577081039 = colontmp__587206638.data[chckIndx(h_587206640, 0, (colontmp__587206638.data).length - 1)].Field2;
-            g_1577081040 = colontmp__587206638.data[chckIndx(h_587206640, 0, (colontmp__587206638.data).length - 1)].Field3;
-            if (contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0].gear, id_1577081039)) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([39]).concat(id_1577081039,[39,32,105,115,32,98,111,116,104,32,103,101,97,114,32,97,110,100,32,97,32,103,114,111,117,112]));
+            id_1577081182 = colontmp__587206638.data[chckIndx(h_587206640, 0, (colontmp__587206638.data).length - 1)].Field2;
+            g_1577081183 = colontmp__587206638.data[chckIndx(h_587206640, 0, (colontmp__587206638.data).length - 1)].Field3;
+            if (contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0].gear, id_1577081182)) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([39]).concat(id_1577081182,[39,32,105,115,32,98,111,116,104,32,103,101,97,114,32,97,110,100,32,97,32,103,114,111,117,112]));
             }
             
-            HEX5BHEX5DHEX3D_u0__pureZjson(l_1577080931[0].groups, id_1577081039, g_1577081040);
+            HEX5BHEX5DHEX3D_u0__pureZjson(l_1577081074[0].groups, id_1577081182, g_1577081183);
             if (!((len_u4__pureZjson(colontmp__587206638) == L_587206639))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
@@ -31620,7 +31667,7 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       
     };
     Label11: {
-      var c_1577081140 = null;
+      var c_1577081283 = null;
       var colontmp__587206644 = [];
       colontmp__587206644 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [99,111,110,116,114,111,108,115]), []);
       var i_587206645 = 0;
@@ -31628,9 +31675,9 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       Label12: {
           Label13: while (true) {
           if (!(i_587206645 < L_587206646)) break Label13;
-            c_1577081140 = colontmp__587206644[chckIndx(i_587206645, 0, (colontmp__587206644).length - 1)];
-            if (eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577081140, [107,105,110,100]), []), [112,97,100])) {
-            incl_u0__OOZOOZsrcZicaptainZrulesZloops(l_1577080931[0].played, (getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577081140, [103,101,97,114]), [])).concat([47],getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577081140, [112,97,114,116]), [])));
+            c_1577081283 = colontmp__587206644[chckIndx(i_587206645, 0, (colontmp__587206644).length - 1)];
+            if (eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577081283, [107,105,110,100]), []), [112,97,100])) {
+            incl_u0__OOZOOZsrcZicaptainZrulesZloops(l_1577081074[0].played, (getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577081283, [103,101,97,114]), [])).concat([47],getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577081283, [112,97,114,116]), [])));
             }
             
             i_587206645 += 1;
@@ -31642,7 +31689,7 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       };
     };
     Label14: {
-      var gid_1577081168 = [];
+      var gid_1577081311 = [];
       var colontmp__587206654 = ({data: [], counter: 0, first: 0, last: 0});
       colontmp__587206654 = getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [103,101,97,114]), initOrderedTable_u3__pureZjson(2));
       var L_587206656 = len_u4__pureZjson(colontmp__587206654);
@@ -31653,9 +31700,9 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
           if (!(0 <= h_587206657)) break Label16;
             var nxt_587206659 = colontmp__587206654.data[chckIndx(h_587206657, 0, (colontmp__587206654.data).length - 1)].Field1;
             if (isFilled_u0__pureZcollectionsZtables(colontmp__587206654.data[chckIndx(h_587206657, 0, (colontmp__587206654.data).length - 1)].Field0)) {
-            gid_1577081168 = colontmp__587206654.data[chckIndx(h_587206657, 0, (colontmp__587206654.data).length - 1)]["Field2"];
+            gid_1577081311 = colontmp__587206654.data[chckIndx(h_587206657, 0, (colontmp__587206654.data).length - 1)]["Field2"];
             Label17: {
-              var c_1577081172 = null;
+              var c_1577081315 = null;
               var colontmp__587206650 = [];
               colontmp__587206650 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [99,111,110,116,114,111,108,115]), []);
               var i_587206651 = 0;
@@ -31663,9 +31710,9 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
               Label18: {
                   Label19: while (true) {
                   if (!(i_587206651 < L_587206652)) break Label19;
-                    c_1577081172 = colontmp__587206650[chckIndx(i_587206651, 0, (colontmp__587206650).length - 1)];
-                    if (((is_controller_control_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577081172) && eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577081172, [103,101,97,114]), []), gid_1577081168)) && !(contains_u19__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0].controllers, gid_1577081168)))) {
-                    HEX5BHEX5DHEX3D_u7__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0].controllers, gid_1577081168, len_u54__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0].controllers));
+                    c_1577081315 = colontmp__587206650[chckIndx(i_587206651, 0, (colontmp__587206650).length - 1)];
+                    if (((is_controller_control_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577081315) && eqStrings(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(c_1577081315, [103,101,97,114]), []), gid_1577081311)) && !(contains_u19__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0].controllers, gid_1577081311)))) {
+                    HEX5BHEX5DHEX3D_u7__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0].controllers, gid_1577081311, len_u54__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0].controllers));
                     }
                     
                     i_587206651 += 1;
@@ -31688,31 +31735,31 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       }
       
     };
-    lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0]);
-    lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0]);
-    var loop_1577082614 = find_loop_u0__OOZOOZsrcZicaptainZrulesZloops(doc_p0);
-    if ((0 < (loop_1577082614).length)) {
-    fail_u0__OOZOOZsrcZicaptainZrulesZv1(loop_text_u0__OOZOOZsrcZicaptainZrulesZloops(doc_p0, loop_1577082614));
+    lower_gear_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0]);
+    lower_states_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0]);
+    var loop_1577082757 = find_loop_u0__OOZOOZsrcZicaptainZrulesZloops(doc_p0);
+    if ((0 < (loop_1577082757).length)) {
+    fail_u0__OOZOOZsrcZicaptainZrulesZv1(loop_text_u0__OOZOOZsrcZicaptainZrulesZloops(doc_p0, loop_1577082757));
     }
     
     Label20: {
-      var id_1577082622 = [];
-      var gr_1577082623 = null;
-      var L_587206680 = len_u4__pureZjson(l_1577080931[0].groups);
-      if ((0 < l_1577080931[0].groups.counter)) {
-      var h_587206681 = l_1577080931[0].groups.first;
+      var id_1577082765 = [];
+      var gr_1577082766 = null;
+      var L_587206680 = len_u4__pureZjson(l_1577081074[0].groups);
+      if ((0 < l_1577081074[0].groups.counter)) {
+      var h_587206681 = l_1577081074[0].groups.first;
       Label21: {
           Label22: while (true) {
           if (!(0 <= h_587206681)) break Label22;
-            var nxt_587206683 = l_1577080931[0].groups.data[chckIndx(h_587206681, 0, (l_1577080931[0].groups.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_1577080931[0].groups.data[chckIndx(h_587206681, 0, (l_1577080931[0].groups.data).length - 1)].Field0)) {
-            id_1577082622 = l_1577080931[0].groups.data[chckIndx(h_587206681, 0, (l_1577080931[0].groups.data).length - 1)].Field2;
-            gr_1577082623 = l_1577080931[0].groups.data[chckIndx(h_587206681, 0, (l_1577080931[0].groups.data).length - 1)].Field3;
+            var nxt_587206683 = l_1577081074[0].groups.data[chckIndx(h_587206681, 0, (l_1577081074[0].groups.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_1577081074[0].groups.data[chckIndx(h_587206681, 0, (l_1577081074[0].groups.data).length - 1)].Field0)) {
+            id_1577082765 = l_1577081074[0].groups.data[chckIndx(h_587206681, 0, (l_1577081074[0].groups.data).length - 1)].Field2;
+            gr_1577082766 = l_1577081074[0].groups.data[chckIndx(h_587206681, 0, (l_1577081074[0].groups.data).length - 1)].Field3;
             Label23: {
-              var pid_1577082628 = [];
-              var __1577082629 = null;
+              var pid_1577082771 = [];
+              var __1577082772 = null;
               var colontmp__587206662 = ({data: [], counter: 0, first: 0, last: 0});
-              colontmp__587206662 = nimCopy(colontmp__587206662, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(gr_1577082623, [115,101,116,115]), [112,101,100,97,108]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
+              colontmp__587206662 = nimCopy(colontmp__587206662, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(gr_1577082766, [115,101,116,115]), [112,101,100,97,108]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
               var L_587206663 = len_u4__pureZjson(colontmp__587206662);
               if ((0 < colontmp__587206662.counter)) {
               var h_587206664 = colontmp__587206662.first;
@@ -31721,10 +31768,10 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
                   if (!(0 <= h_587206664)) break Label25;
                     var nxt_587206666 = colontmp__587206662.data[chckIndx(h_587206664, 0, (colontmp__587206662.data).length - 1)].Field1;
                     if (isFilled_u0__pureZcollectionsZtables(colontmp__587206662.data[chckIndx(h_587206664, 0, (colontmp__587206662.data).length - 1)].Field0)) {
-                    pid_1577082628 = colontmp__587206662.data[chckIndx(h_587206664, 0, (colontmp__587206662.data).length - 1)].Field2;
-                    __1577082629 = colontmp__587206662.data[chckIndx(h_587206664, 0, (colontmp__587206662.data).length - 1)].Field3;
-                    if (is_read_only_part_u0__OOZOOZsrcZicaptainZrulesZparts([112,101,100,97,108], pid_1577082628)) {
-                    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,114,111,117,112,32,39]).concat(id_1577082622,[39,58,32,116,104,101,32,80,101,100,97,108,39,115,32,39],pid_1577082628,[39,32,105,115,32,111,110,108,121,32,114,101,97,100,44,32,110,101,118,101,114,32,115,101,116]));
+                    pid_1577082771 = colontmp__587206662.data[chckIndx(h_587206664, 0, (colontmp__587206662.data).length - 1)].Field2;
+                    __1577082772 = colontmp__587206662.data[chckIndx(h_587206664, 0, (colontmp__587206662.data).length - 1)].Field3;
+                    if (is_read_only_part_u0__OOZOOZsrcZicaptainZrulesZparts([112,101,100,97,108], pid_1577082771)) {
+                    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,114,111,117,112,32,39]).concat(id_1577082765,[39,58,32,116,104,101,32,80,101,100,97,108,39,115,32,39],pid_1577082771,[39,32,105,115,32,111,110,108,121,32,114,101,97,100,44,32,110,101,118,101,114,32,115,101,116]));
                     }
                     
                     if (!((len_u4__pureZjson(colontmp__587206662) == L_587206663))) {
@@ -31740,10 +31787,10 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
               
             };
             Label26: {
-              var gid_1577082634 = [];
-              var ps_1577082635 = null;
+              var gid_1577082777 = [];
+              var ps_1577082778 = null;
               var colontmp__587206675 = ({data: [], counter: 0, first: 0, last: 0});
-              colontmp__587206675 = nimCopy(colontmp__587206675, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(gr_1577082623, [115,101,116,115]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
+              colontmp__587206675 = nimCopy(colontmp__587206675, getFields_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(gr_1577082766, [115,101,116,115]), initOrderedTable_u3__pureZjson(2)), NTI721420302);
               var L_587206676 = len_u4__pureZjson(colontmp__587206675);
               if ((0 < colontmp__587206675.counter)) {
               var h_587206677 = colontmp__587206675.first;
@@ -31752,18 +31799,18 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
                   if (!(0 <= h_587206677)) break Label28;
                     var nxt_587206679 = colontmp__587206675.data[chckIndx(h_587206677, 0, (colontmp__587206675.data).length - 1)].Field1;
                     if (isFilled_u0__pureZcollectionsZtables(colontmp__587206675.data[chckIndx(h_587206677, 0, (colontmp__587206675.data).length - 1)].Field0)) {
-                    gid_1577082634 = colontmp__587206675.data[chckIndx(h_587206677, 0, (colontmp__587206675.data).length - 1)].Field2;
-                    ps_1577082635 = colontmp__587206675.data[chckIndx(h_587206677, 0, (colontmp__587206675.data).length - 1)].Field3;
+                    gid_1577082777 = colontmp__587206675.data[chckIndx(h_587206677, 0, (colontmp__587206675.data).length - 1)].Field2;
+                    ps_1577082778 = colontmp__587206675.data[chckIndx(h_587206677, 0, (colontmp__587206675.data).length - 1)].Field3;
                     Label29: {
-                      if (!(contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0].gear, gid_1577082634))) {
+                      if (!(contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0].gear, gid_1577082777))) {
                       break Label29;
                       }
                       
                       Label30: {
-                        var pid_1577082694 = [];
-                        var v_1577082695 = null;
+                        var pid_1577082837 = [];
+                        var v_1577082838 = null;
                         var colontmp__587206670 = ({data: [], counter: 0, first: 0, last: 0});
-                        colontmp__587206670 = nimCopy(colontmp__587206670, getFields_u0__pureZjson(ps_1577082635, initOrderedTable_u3__pureZjson(2)), NTI721420302);
+                        colontmp__587206670 = nimCopy(colontmp__587206670, getFields_u0__pureZjson(ps_1577082778, initOrderedTable_u3__pureZjson(2)), NTI721420302);
                         var L_587206671 = len_u4__pureZjson(colontmp__587206670);
                         if ((0 < colontmp__587206670.counter)) {
                         var h_587206672 = colontmp__587206670.first;
@@ -31772,25 +31819,25 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
                             if (!(0 <= h_587206672)) break Label32;
                               var nxt_587206674 = colontmp__587206670.data[chckIndx(h_587206672, 0, (colontmp__587206670.data).length - 1)].Field1;
                               if (isFilled_u0__pureZcollectionsZtables(colontmp__587206670.data[chckIndx(h_587206672, 0, (colontmp__587206670.data).length - 1)].Field0)) {
-                              pid_1577082694 = colontmp__587206670.data[chckIndx(h_587206672, 0, (colontmp__587206670.data).length - 1)].Field2;
-                              v_1577082695 = colontmp__587206670.data[chckIndx(h_587206672, 0, (colontmp__587206670.data).length - 1)].Field3;
-                              var g_1577082754 = (Temporary33 = HEX5BHEX5D_u0__pureZjson(l_1577080931[0].gear, gid_1577082634), Temporary33)[0][Temporary33[1]];
-                              switch (toJSStr(part_kind_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577082754, pid_1577082694))) {
+                              pid_1577082837 = colontmp__587206670.data[chckIndx(h_587206672, 0, (colontmp__587206670.data).length - 1)].Field2;
+                              v_1577082838 = colontmp__587206670.data[chckIndx(h_587206672, 0, (colontmp__587206670.data).length - 1)].Field3;
+                              var g_1577082897 = (Temporary33 = HEX5BHEX5D_u0__pureZjson(l_1577081074[0].gear, gid_1577082777), Temporary33)[0][Temporary33[1]];
+                              switch (toJSStr(part_kind_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577082897, pid_1577082837))) {
                               case "toggles":
-                                if (!((v_1577082695.kind == 1))) {
-                                fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,114,111,117,112,32,39]).concat(id_1577082622,[39,58,32],gid_1577082634,[46],pid_1577082694,[32,105,115,32,116,114,117,101,32,111,114,32,102,97,108,115,101,32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577082695),[41]));
+                                if (!((v_1577082838.kind == 1))) {
+                                fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,114,111,117,112,32,39]).concat(id_1577082765,[39,58,32],gid_1577082777,[46],pid_1577082837,[32,105,115,32,116,114,117,101,32,111,114,32,102,97,108,115,101,32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577082838),[41]));
                                 }
                                 
                                 break;
                               case "lists":
-                                if ((!((v_1577082695.kind == 4)) || !(contains_u1__stdZenumutils(option_ids_u0__OOZOOZsrcZicaptainZrulesZparts(find_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577082754, pid_1577082694)), getStr_u0__pureZjson(v_1577082695, []))))) {
-                                fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,114,111,117,112,32,39]).concat(id_1577082622,[39,58,32],gid_1577082634,[46],pid_1577082694,[32,105,115,32,111,110,101,32,111,102,32,105,116,115,32,111,112,116,105,111,110,115,39,32,105,100,115,32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577082695),[41]));
+                                if ((!((v_1577082838.kind == 4)) || !(contains_u1__stdZenumutils(option_ids_u0__OOZOOZsrcZicaptainZrulesZparts(find_part_u0__OOZOOZsrcZicaptainZrulesZparts(g_1577082897, pid_1577082837)), getStr_u0__pureZjson(v_1577082838, []))))) {
+                                fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,114,111,117,112,32,39]).concat(id_1577082765,[39,58,32],gid_1577082777,[46],pid_1577082837,[32,105,115,32,111,110,101,32,111,102,32,105,116,115,32,111,112,116,105,111,110,115,39,32,105,100,115,32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577082838),[41]));
                                 }
                                 
                                 break;
                               case "knobs":
-                                if (!((v_1577082695.kind == 2))) {
-                                fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,114,111,117,112,32,39]).concat(id_1577082622,[39,58,32],gid_1577082634,[46],pid_1577082694,[32,105,115,32,97,32,110,117,109,98,101,114,32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577082695),[41]));
+                                if (!((v_1577082838.kind == 2))) {
+                                fail_u0__OOZOOZsrcZicaptainZrulesZv1(([103,114,111,117,112,32,39]).concat(id_1577082765,[39,58,32],gid_1577082777,[46],pid_1577082837,[32,105,115,32,97,32,110,117,109,98,101,114,32,40,110,111,116,32],HEX24_u1__pureZjson(v_1577082838),[41]));
                                 }
                                 
                                 break;
@@ -31822,7 +31869,7 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
               }
               
             };
-            if (!((len_u4__pureZjson(l_1577080931[0].groups) == L_587206680))) {
+            if (!((len_u4__pureZjson(l_1577081074[0].groups) == L_587206680))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
@@ -31835,7 +31882,7 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       
     };
     Label34: {
-      var t_1577082774 = null;
+      var t_1577082917 = null;
       var colontmp__587206685 = [];
       colontmp__587206685 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [116,105,109,101,114,115]), []);
       var i_587206686 = 0;
@@ -31843,17 +31890,17 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       Label35: {
           Label36: while (true) {
           if (!(i_587206686 < L_587206687)) break Label36;
-            t_1577082774 = colontmp__587206685[chckIndx(i_587206686, 0, (colontmp__587206685).length - 1)];
-            var id_1577082775 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577082774, [105,100]), []);
-            if ((eqStrings(id_1577082775, []) || contains_u30__OOZOOZsrcZicaptainZrulesZv1(id_1577082775, 46))) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,105,109,101,114,32,39]).concat(id_1577082775,[39,58,32,97,110,32,105,100,32,119,105,116,104,111,117,116,32,39,46,39]));
+            t_1577082917 = colontmp__587206685[chckIndx(i_587206686, 0, (colontmp__587206685).length - 1)];
+            var id_1577082918 = getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(t_1577082917, [105,100]), []);
+            if ((eqStrings(id_1577082918, []) || contains_u30__OOZOOZsrcZicaptainZrulesZv1(id_1577082918, 46))) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,105,109,101,114,32,39]).concat(id_1577082918,[39,58,32,97,110,32,105,100,32,119,105,116,104,111,117,116,32,39,46,39]));
             }
             
-            if (contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0].timers, id_1577082775)) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,105,109,101,114,32,39]).concat(id_1577082775,[39,32,116,119,105,99,101]));
+            if (contains_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0].timers, id_1577082918)) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1(([116,105,109,101,114,32,39]).concat(id_1577082918,[39,32,116,119,105,99,101]));
             }
             
-            HEX5BHEX5DHEX3D_u0__pureZjson(l_1577080931[0].timers, id_1577082775, t_1577082774);
+            HEX5BHEX5DHEX3D_u0__pureZjson(l_1577081074[0].timers, id_1577082918, t_1577082917);
             i_587206686 += 1;
             if (!(((colontmp__587206685).length == L_587206687))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -31862,16 +31909,16 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
           }
       };
     };
-    if ((1 < (l_1577080931[0].pages).length)) {
-    l_1577080931[0].states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson([112,101,100,97,108,46,112,97,103,101])}, NTI1577111017), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577111017), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u41__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0].pages)}, NTI1577111017), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(l_1577080931[0].pages[chckIndx(0, 0, (l_1577080931[0].pages).length - 1)])}, NTI1577111017)]));;
+    if ((1 < (l_1577081074[0].pages).length)) {
+    l_1577081074[0].states.push(HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson([112,101,100,97,108,46,112,97,103,101])}, NTI1577111393), nimCopy(null, {Field0: [116,121,112,101], Field1: HEX25_u0__pureZjson([101,110,117,109])}, NTI1577111393), nimCopy(null, {Field0: [118,97,108,117,101,115], Field1: HEX25_u42__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0].pages)}, NTI1577111393), nimCopy(null, {Field0: [100,101,102,97,117,108,116], Field1: HEX25_u0__pureZjson(l_1577081074[0].pages[chckIndx(0, 0, (l_1577081074[0].pages).length - 1)])}, NTI1577111393)]));;
     }
     
-    lower_kept_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0]);
-    lower_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0]);
-    lower_toggle_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0]);
-    var slots_1577082895 = [[]];
+    lower_kept_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0]);
+    lower_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0]);
+    lower_toggle_steps_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0]);
+    var slots_1577083038 = [[]];
     Label37: {
-      var c_1577082899 = null;
+      var c_1577083042 = null;
       var colontmp__587206696 = [];
       colontmp__587206696 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [99,111,110,116,114,111,108,115]), []);
       var i_587206697 = 0;
@@ -31879,37 +31926,37 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       Label38: {
           Label39: while (true) {
           if (!(i_587206697 < L_587206698)) break Label39;
-            c_1577082899 = colontmp__587206696[chckIndx(i_587206697, 0, (colontmp__587206696).length - 1)];
+            c_1577083042 = colontmp__587206696[chckIndx(i_587206697, 0, (colontmp__587206696).length - 1)];
             Label40: {
-              if (is_dial_control_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577082899)) {
+              if (is_dial_control_u0__OOZOOZsrcZicaptainZrulesZparts(c_1577083042)) {
               break Label40;
               }
               
-              var k_1577082900 = slot_key_u0__OOZOOZsrcZicaptainZrulesZv1(c_1577082899);
-              var found_1577082901 = false;
+              var k_1577083043 = slot_key_u0__OOZOOZsrcZicaptainZrulesZv1(c_1577083042);
+              var found_1577083044 = false;
               Label41: {
-                var s_1577082923 = null;
+                var s_1577083066 = null;
                 var i_587206693 = 0;
-                var L_587206694 = (slots_1577082895[0]).length;
+                var L_587206694 = (slots_1577083038[0]).length;
                 Label42: {
                     Label43: while (true) {
                     if (!(i_587206693 < L_587206694)) break Label43;
-                      s_1577082923 = slots_1577082895[0][chckIndx(i_587206693, 0, (slots_1577082895[0]).length - 1)];
-                      if (eqStrings(s_1577082923["Field0"], k_1577082900)) {
-                      s_1577082923["Field1"].push(c_1577082899);;
-                      found_1577082901 = true;
+                      s_1577083066 = slots_1577083038[0][chckIndx(i_587206693, 0, (slots_1577083038[0]).length - 1)];
+                      if (eqStrings(s_1577083066["Field0"], k_1577083043)) {
+                      s_1577083066["Field1"].push(c_1577083042);;
+                      found_1577083044 = true;
                       }
                       
                       i_587206693 += 1;
-                      if (!(((slots_1577082895[0]).length == L_587206694))) {
+                      if (!(((slots_1577083038[0]).length == L_587206694))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                       }
                       
                     }
                 };
               };
-              if (!(found_1577082901)) {
-              slots_1577082895[0].push({Field0: nimCopy(null, k_1577082900, NTI33554449), Field1: [c_1577082899]});;
+              if (!(found_1577083044)) {
+              slots_1577083038[0].push({Field0: nimCopy(null, k_1577083043, NTI33554449), Field1: [c_1577083042]});;
               }
               
             };
@@ -31921,149 +31968,149 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
           }
       };
     };
-    var controls_1577082932 = newJArray_u0__pureZjson();
+    var controls_1577083075 = newJArray_u0__pureZjson();
     Label44: {
-      var k_1577082967 = [];
-      var cs_1577082968 = [];
+      var k_1577083110 = [];
+      var cs_1577083111 = [];
       var i_587206714 = 0;
-      var L_587206715 = (slots_1577082895[0]).length;
+      var L_587206715 = (slots_1577083038[0]).length;
       Label45: {
           Label46: while (true) {
           if (!(i_587206714 < L_587206715)) break Label46;
-            var colontmp__587206718 = nimCopy(null, slots_1577082895[0][chckIndx(i_587206714, 0, (slots_1577082895[0]).length - 1)], NTI1577111069);
-            k_1577082967 = colontmp__587206718["Field0"];
-            cs_1577082968 = colontmp__587206718["Field1"];
-            var resultHEX60gensym481_1577082995 = newSeq_u11__OOZOOZsrcZicaptainZrulesZv1(0);
+            var colontmp__587206718 = nimCopy(null, slots_1577083038[0][chckIndx(i_587206714, 0, (slots_1577083038[0]).length - 1)], NTI1577111445);
+            k_1577083110 = colontmp__587206718["Field0"];
+            cs_1577083111 = colontmp__587206718["Field1"];
+            var resultHEX60gensym484_1577083138 = newSeq_u11__OOZOOZsrcZicaptainZrulesZv1(0);
             Label47: {
-              var it_1577082999 = null;
+              var it_1577083142 = null;
               var i_587206702 = 0;
-              var L_587206703 = (cs_1577082968).length;
+              var L_587206703 = (cs_1577083111).length;
               Label48: {
                   Label49: while (true) {
                   if (!(i_587206702 < L_587206703)) break Label49;
-                    it_1577082999 = cs_1577082968[chckIndx(i_587206702, 0, (cs_1577082968).length - 1)];
-                    if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(it_1577082999, [112,97,103,101]), null))) {
-                    resultHEX60gensym481_1577082995.push(it_1577082999);;
+                    it_1577083142 = cs_1577083111[chckIndx(i_587206702, 0, (cs_1577083111).length - 1)];
+                    if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(it_1577083142, [112,97,103,101]), null))) {
+                    resultHEX60gensym484_1577083138.push(it_1577083142);;
                     }
                     
                     i_587206702 += 1;
-                    if (!(((cs_1577082968).length == L_587206703))) {
+                    if (!(((cs_1577083111).length == L_587206703))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                     }
                     
                   }
               };
             };
-            Temporary50 = resultHEX60gensym481_1577082995;
-            resultHEX60gensym481_1577082995 = [];
-            var paged_1577083011 = Temporary50;
-            if ((0 < (paged_1577083011).length)) {
-            var resHEX60gensym486_1577083017 = (-1);
-            var iHEX60gensym486_1577083018 = 0;
+            Temporary50 = resultHEX60gensym484_1577083138;
+            resultHEX60gensym484_1577083138 = [];
+            var paged_1577083154 = Temporary50;
+            if ((0 < (paged_1577083154).length)) {
+            var resHEX60gensym489_1577083160 = (-1);
+            var iHEX60gensym489_1577083161 = 0;
             Label52: {
-              var it_1577083022 = null;
+              var it_1577083165 = null;
               var i_587206706 = 0;
-              var L_587206707 = (cs_1577082968).length;
+              var L_587206707 = (cs_1577083111).length;
               Label53: {
                   Label54: while (true) {
                   if (!(i_587206706 < L_587206707)) break Label54;
-                    it_1577083022 = cs_1577082968[chckIndx(i_587206706, 0, (cs_1577082968).length - 1)];
-                    if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(it_1577083022, [111,110]), [100,111,117,98,108,101,116,97,112]), null))) {
-                    resHEX60gensym486_1577083017 = iHEX60gensym486_1577083018;
+                    it_1577083165 = cs_1577083111[chckIndx(i_587206706, 0, (cs_1577083111).length - 1)];
+                    if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(it_1577083165, [111,110]), [100,111,117,98,108,101,116,97,112]), null))) {
+                    resHEX60gensym489_1577083160 = iHEX60gensym489_1577083161;
                     break Label52;
                     }
                     
-                    iHEX60gensym486_1577083018 += 1;
+                    iHEX60gensym489_1577083161 += 1;
                     i_587206706 += 1;
-                    if (!(((cs_1577082968).length == L_587206707))) {
+                    if (!(((cs_1577083111).length == L_587206707))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                     }
                     
                   }
               };
             };
-            Temporary51 = !((resHEX60gensym486_1577083017 == (-1)));
+            Temporary51 = !((resHEX60gensym489_1577083160 == (-1)));
             }
             else {
-              var resHEX60gensym491_1577083030 = (-1);
-              var iHEX60gensym491_1577083031 = 0;
+              var resHEX60gensym494_1577083173 = (-1);
+              var iHEX60gensym494_1577083174 = 0;
               Label55: {
-                var it_1577083035 = null;
+                var it_1577083178 = null;
                 var i_587206710 = 0;
-                var L_587206711 = (cs_1577082968).length;
+                var L_587206711 = (cs_1577083111).length;
                 Label56: {
                     Label57: while (true) {
                     if (!(i_587206710 < L_587206711)) break Label57;
-                      it_1577083035 = cs_1577082968[chckIndx(i_587206710, 0, (cs_1577082968).length - 1)];
-                      if ((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(it_1577083035, [111,110]), [100,111,117,98,108,101,116,97,112]), [])).length)) {
-                      resHEX60gensym491_1577083030 = iHEX60gensym491_1577083031;
+                      it_1577083178 = cs_1577083111[chckIndx(i_587206710, 0, (cs_1577083111).length - 1)];
+                      if ((0 < (getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX7BHEX7D_u2__pureZjson(it_1577083178, [111,110]), [100,111,117,98,108,101,116,97,112]), [])).length)) {
+                      resHEX60gensym494_1577083173 = iHEX60gensym494_1577083174;
                       break Label55;
                       }
                       
-                      iHEX60gensym491_1577083031 += 1;
+                      iHEX60gensym494_1577083174 += 1;
                       i_587206710 += 1;
-                      if (!(((cs_1577082968).length == L_587206711))) {
+                      if (!(((cs_1577083111).length == L_587206711))) {
                       failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                       }
                       
                     }
                 };
               };
-            Temporary51 = !((resHEX60gensym491_1577083030 == (-1)));
+            Temporary51 = !((resHEX60gensym494_1577083173 == (-1)));
             }
             
-            var doubletap_1577083044 = Temporary51;
-            if (doubletap_1577083044) {
+            var doubletap_1577083187 = Temporary51;
+            if (doubletap_1577083187) {
             Temporary58 = 300;
             }
             else {
             Temporary58 = 0;
             }
             
-            l_1577080931[0].press_late = Temporary58;
-            if (((l_1577080931[0].pages).length < 2)) {
-            if ((1 < (cs_1577082968).length)) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1((k_1577082967).concat([58,32,109,111,114,101,32,116,104,97,110,32,111,110,101,32,99,111,110,116,114,111,108,32,102,111,114,32,105,116,44,32,97,110,100,32,116,104,101,32,112,101,100,97,108,32,104,97,115,32,111,110,101,32,112,97,103,101]));
+            l_1577081074[0].press_late = Temporary58;
+            if (((l_1577081074[0].pages).length < 2)) {
+            if ((1 < (cs_1577083111).length)) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1((k_1577083110).concat([58,32,109,111,114,101,32,116,104,97,110,32,111,110,101,32,99,111,110,116,114,111,108,32,102,111,114,32,105,116,44,32,97,110,100,32,116,104,101,32,112,101,100,97,108,32,104,97,115,32,111,110,101,32,112,97,103,101]));
             }
             
-            add_u0__pureZjson(controls_1577082932, lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], cs_1577082968[chckIndx(0, 0, (cs_1577082968).length - 1)]));
+            add_u0__pureZjson(controls_1577083075, lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], cs_1577083111[chckIndx(0, 0, (cs_1577083111).length - 1)]));
             }
             else {
-            if (((paged_1577083011).length == 0)) {
-            if ((1 < (cs_1577082968).length)) {
-            fail_u0__OOZOOZsrcZicaptainZrulesZv1((k_1577082967).concat([58,32,109,111,114,101,32,116,104,97,110,32,111,110,101,32,99,111,110,116,114,111,108,32,102,111,114,32,105,116]));
+            if (((paged_1577083154).length == 0)) {
+            if ((1 < (cs_1577083111).length)) {
+            fail_u0__OOZOOZsrcZicaptainZrulesZv1((k_1577083110).concat([58,32,109,111,114,101,32,116,104,97,110,32,111,110,101,32,99,111,110,116,114,111,108,32,102,111,114,32,105,116]));
             }
             
-            add_u0__pureZjson(controls_1577082932, lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], cs_1577082968[chckIndx(0, 0, (cs_1577082968).length - 1)]));
+            add_u0__pureZjson(controls_1577083075, lower_control_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], cs_1577083111[chckIndx(0, 0, (cs_1577083111).length - 1)]));
             }
             else {
-              if (!(((paged_1577083011).length == (cs_1577082968).length))) {
-              fail_u0__OOZOOZsrcZicaptainZrulesZv1((k_1577082967).concat([58,32,116,104,101,32,115,97,109,101,32,111,110,32,101,118,101,114,121,32,112,97,103,101,44,32,97,110,100,32,97,108,115,111,32,111,110,32,115,111,109,101,32,112,97,103,101,115]));
+              if (!(((paged_1577083154).length == (cs_1577083111).length))) {
+              fail_u0__OOZOOZsrcZicaptainZrulesZv1((k_1577083110).concat([58,32,116,104,101,32,115,97,109,101,32,111,110,32,101,118,101,114,121,32,112,97,103,101,44,32,97,110,100,32,97,108,115,111,32,111,110,32,115,111,109,101,32,112,97,103,101,115]));
               }
               
-              add_u0__pureZjson(controls_1577082932, lower_slot_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], cs_1577082968));
+              add_u0__pureZjson(controls_1577083075, lower_slot_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], cs_1577083111));
             }
             }
             i_587206714 += 1;
-            if (!(((slots_1577082895[0]).length == L_587206715))) {
+            if (!(((slots_1577083038[0]).length == L_587206715))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    var on_midi_1577083063 = newJArray_u0__pureZjson();
+    var on_midi_1577083206 = newJArray_u0__pureZjson();
     Label59: {
-      var h_1577083067 = null;
+      var h_1577083210 = null;
       var colontmp__587206720 = [];
-      colontmp__587206720 = follows_handlers_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0]);
+      colontmp__587206720 = follows_handlers_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0]);
       var i_587206721 = 0;
       var L_587206722 = (colontmp__587206720).length;
       Label60: {
           Label61: while (true) {
           if (!(i_587206721 < L_587206722)) break Label61;
-            h_1577083067 = colontmp__587206720[chckIndx(i_587206721, 0, (colontmp__587206720).length - 1)];
-            add_u0__pureZjson(on_midi_1577083063, h_1577083067);
+            h_1577083210 = colontmp__587206720[chckIndx(i_587206721, 0, (colontmp__587206720).length - 1)];
+            add_u0__pureZjson(on_midi_1577083206, h_1577083210);
             i_587206721 += 1;
             if (!(((colontmp__587206720).length == L_587206722))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -32073,16 +32120,16 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       };
     };
     Label62: {
-      var h_1577083071 = null;
+      var h_1577083214 = null;
       var colontmp__587206725 = [];
-      colontmp__587206725 = pad_handlers_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0]);
+      colontmp__587206725 = pad_handlers_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0]);
       var i_587206726 = 0;
       var L_587206727 = (colontmp__587206725).length;
       Label63: {
           Label64: while (true) {
           if (!(i_587206726 < L_587206727)) break Label64;
-            h_1577083071 = colontmp__587206725[chckIndx(i_587206726, 0, (colontmp__587206725).length - 1)];
-            add_u0__pureZjson(on_midi_1577083063, h_1577083071);
+            h_1577083214 = colontmp__587206725[chckIndx(i_587206726, 0, (colontmp__587206725).length - 1)];
+            add_u0__pureZjson(on_midi_1577083206, h_1577083214);
             i_587206726 += 1;
             if (!(((colontmp__587206725).length == L_587206727))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -32092,7 +32139,7 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       };
     };
     Label65: {
-      var h_1577083075 = null;
+      var h_1577083218 = null;
       var colontmp__587206735 = [];
       colontmp__587206735 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [111,110,95,109,105,100,105]), []);
       var i_587206736 = 0;
@@ -32100,22 +32147,22 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       Label66: {
           Label67: while (true) {
           if (!(i_587206736 < L_587206737)) break Label67;
-            h_1577083075 = colontmp__587206735[chckIndx(i_587206736, 0, (colontmp__587206735).length - 1)];
-            var x_1577083076 = copy_u0__pureZjson(h_1577083075);
-            var cases_1577083077 = newJArray_u0__pureZjson();
+            h_1577083218 = colontmp__587206735[chckIndx(i_587206736, 0, (colontmp__587206735).length - 1)];
+            var x_1577083219 = copy_u0__pureZjson(h_1577083218);
+            var cases_1577083220 = newJArray_u0__pureZjson();
             Label68: {
-              var cs_1577083081 = null;
+              var cs_1577083224 = null;
               var colontmp__587206731 = [];
-              colontmp__587206731 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(h_1577083075, [99,97,115,101,115]), []);
+              colontmp__587206731 = getElems_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(h_1577083218, [99,97,115,101,115]), []);
               var i_587206732 = 0;
               var L_587206733 = (colontmp__587206731).length;
               Label69: {
                   Label70: while (true) {
                   if (!(i_587206732 < L_587206733)) break Label70;
-                    cs_1577083081 = colontmp__587206731[chckIndx(i_587206732, 0, (colontmp__587206731).length - 1)];
-                    var y_1577083082 = copy_u0__pureZjson(cs_1577083081);
-                    HEX5BHEX5DHEX3D_u2__pureZjson(y_1577083082, [100,111], lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], HEX5BHEX5D_u1__pureZjson(cs_1577083081, [100,111])));
-                    add_u0__pureZjson(cases_1577083077, y_1577083082);
+                    cs_1577083224 = colontmp__587206731[chckIndx(i_587206732, 0, (colontmp__587206731).length - 1)];
+                    var y_1577083225 = copy_u0__pureZjson(cs_1577083224);
+                    HEX5BHEX5DHEX3D_u2__pureZjson(y_1577083225, [100,111], lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], HEX5BHEX5D_u1__pureZjson(cs_1577083224, [100,111])));
+                    add_u0__pureZjson(cases_1577083220, y_1577083225);
                     i_587206732 += 1;
                     if (!(((colontmp__587206731).length == L_587206733))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -32124,8 +32171,8 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
                   }
               };
             };
-            HEX5BHEX5DHEX3D_u2__pureZjson(x_1577083076, [99,97,115,101,115], cases_1577083077);
-            add_u0__pureZjson(on_midi_1577083063, x_1577083076);
+            HEX5BHEX5DHEX3D_u2__pureZjson(x_1577083219, [99,97,115,101,115], cases_1577083220);
+            add_u0__pureZjson(on_midi_1577083206, x_1577083219);
             i_587206736 += 1;
             if (!(((colontmp__587206735).length == L_587206737))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
@@ -32134,27 +32181,27 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
           }
       };
     };
-    l_1577080931[0].ctl = nimCopy(null, [], NTI33554449);
-    l_1577080931[0].release_extra = nimCopy(null, [], NTI721420394);
-    var start_1577083087 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], HEX7BHEX7D_u2__pureZjson(doc_p0, [115,116,97,114,116]));
-    var touched_1577083088 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], HEX7BHEX7D_u2__pureZjson(doc_p0, [116,111,117,99,104,101,100]));
-    var power_changed_1577083089 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], HEX7BHEX7D_u2__pureZjson(doc_p0, [112,111,119,101,114,95,99,104,97,110,103,101,100]));
-    var timers_1577083090 = newJArray_u0__pureZjson();
+    l_1577081074[0].ctl = nimCopy(null, [], NTI33554449);
+    l_1577081074[0].release_extra = nimCopy(null, [], NTI721420394);
+    var start_1577083230 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], HEX7BHEX7D_u2__pureZjson(doc_p0, [115,116,97,114,116]));
+    var touched_1577083231 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], HEX7BHEX7D_u2__pureZjson(doc_p0, [116,111,117,99,104,101,100]));
+    var power_changed_1577083232 = lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], HEX7BHEX7D_u2__pureZjson(doc_p0, [112,111,119,101,114,95,99,104,97,110,103,101,100]));
+    var timers_1577083233 = newJArray_u0__pureZjson();
     Label71: {
-      var id_1577083095 = [];
-      var t_1577083096 = null;
-      var L_587206740 = len_u4__pureZjson(l_1577080931[0].timers);
-      if ((0 < l_1577080931[0].timers.counter)) {
-      var h_587206741 = l_1577080931[0].timers.first;
+      var id_1577083238 = [];
+      var t_1577083239 = null;
+      var L_587206740 = len_u4__pureZjson(l_1577081074[0].timers);
+      if ((0 < l_1577081074[0].timers.counter)) {
+      var h_587206741 = l_1577081074[0].timers.first;
       Label72: {
           Label73: while (true) {
           if (!(0 <= h_587206741)) break Label73;
-            var nxt_587206743 = l_1577080931[0].timers.data[chckIndx(h_587206741, 0, (l_1577080931[0].timers.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_1577080931[0].timers.data[chckIndx(h_587206741, 0, (l_1577080931[0].timers.data).length - 1)].Field0)) {
-            id_1577083095 = l_1577080931[0].timers.data[chckIndx(h_587206741, 0, (l_1577080931[0].timers.data).length - 1)].Field2;
-            t_1577083096 = l_1577080931[0].timers.data[chckIndx(h_587206741, 0, (l_1577080931[0].timers.data).length - 1)].Field3;
-            add_u0__pureZjson(timers_1577083090, HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(id_1577083095)}, NTI1577111260), nimCopy(null, {Field0: [100,111], Field1: lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], HEX7BHEX7D_u2__pureZjson(t_1577083096, [100,111]))}, NTI1577111260)]));
-            if (!((len_u4__pureZjson(l_1577080931[0].timers) == L_587206740))) {
+            var nxt_587206743 = l_1577081074[0].timers.data[chckIndx(h_587206741, 0, (l_1577081074[0].timers.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_1577081074[0].timers.data[chckIndx(h_587206741, 0, (l_1577081074[0].timers.data).length - 1)].Field0)) {
+            id_1577083238 = l_1577081074[0].timers.data[chckIndx(h_587206741, 0, (l_1577081074[0].timers.data).length - 1)].Field2;
+            t_1577083239 = l_1577081074[0].timers.data[chckIndx(h_587206741, 0, (l_1577081074[0].timers.data).length - 1)].Field3;
+            add_u0__pureZjson(timers_1577083233, HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(id_1577083238)}, NTI1577111636), nimCopy(null, {Field0: [100,111], Field1: lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], HEX7BHEX7D_u2__pureZjson(t_1577083239, [100,111]))}, NTI1577111636)]));
+            if (!((len_u4__pureZjson(l_1577081074[0].timers) == L_587206740))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
@@ -32166,21 +32213,21 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       }
       
     };
-    var applies_1577083113 = newJArray_u0__pureZjson();
+    var applies_1577083256 = newJArray_u0__pureZjson();
     Label74: {
-      var id_1577083118 = [];
-      var L_587206745 = len_u4__pureZjson(l_1577080931[0].groups);
-      if ((0 < l_1577080931[0].groups.counter)) {
-      var h_587206746 = l_1577080931[0].groups.first;
+      var id_1577083261 = [];
+      var L_587206745 = len_u4__pureZjson(l_1577081074[0].groups);
+      if ((0 < l_1577081074[0].groups.counter)) {
+      var h_587206746 = l_1577081074[0].groups.first;
       Label75: {
           Label76: while (true) {
           if (!(0 <= h_587206746)) break Label76;
-            var nxt_587206748 = l_1577080931[0].groups.data[chckIndx(h_587206746, 0, (l_1577080931[0].groups.data).length - 1)].Field1;
-            if (isFilled_u0__pureZcollectionsZtables(l_1577080931[0].groups.data[chckIndx(h_587206746, 0, (l_1577080931[0].groups.data).length - 1)].Field0)) {
-            id_1577083118 = l_1577080931[0].groups.data[chckIndx(h_587206746, 0, (l_1577080931[0].groups.data).length - 1)]["Field2"];
+            var nxt_587206748 = l_1577081074[0].groups.data[chckIndx(h_587206746, 0, (l_1577081074[0].groups.data).length - 1)].Field1;
+            if (isFilled_u0__pureZcollectionsZtables(l_1577081074[0].groups.data[chckIndx(h_587206746, 0, (l_1577081074[0].groups.data).length - 1)].Field0)) {
+            id_1577083261 = l_1577081074[0].groups.data[chckIndx(h_587206746, 0, (l_1577081074[0].groups.data).length - 1)]["Field2"];
 ++excHandler;
             try {
-            add_u0__pureZjson(applies_1577083113, HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(id_1577083118)}, NTI1577111307), nimCopy(null, {Field0: [100,111], Field1: lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([97,112,112,108,121])}, NTI1577111312), nimCopy(null, {Field0: [103,114,111,117,112], Field1: HEX25_u0__pureZjson(id_1577083118)}, NTI1577111312)])]))}, NTI1577111307)]));
+            add_u0__pureZjson(applies_1577083256, HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,100], Field1: HEX25_u0__pureZjson(id_1577083261)}, NTI1577111683), nimCopy(null, {Field0: [100,111], Field1: lower_actions_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], HEX25_u0__OOZOOZsrcZicaptainZrulesZparts([HEX25_u7__pureZjson([nimCopy(null, {Field0: [111,112], Field1: HEX25_u0__pureZjson([97,112,112,108,121])}, NTI1577111688), nimCopy(null, {Field0: [103,114,111,117,112], Field1: HEX25_u0__pureZjson(id_1577083261)}, NTI1577111688)])]))}, NTI1577111683)]));
 --excHandler;
 } catch (EXCEPTION) {
  var prevJSError = lastJSError;
@@ -32194,7 +32241,7 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
             lastJSError = prevJSError;
             } finally {
             }
-            if (!((len_u4__pureZjson(l_1577080931[0].groups) == L_587206745))) {
+            if (!((len_u4__pureZjson(l_1577081074[0].groups) == L_587206745))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1865, 11) `len(t) == L` the length of the table changed while iterating over it"));
             }
             
@@ -32206,68 +32253,68 @@ function lower_doc_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
       }
       
     };
-    result_1577080929 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,99,97,112,110,95,100,115,108], Field1: HEX25_u0__pureZjson([48,46,50])}, NTI1577111428), nimCopy(null, {Field0: [100,101,118,105,99,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [110,97,109,101], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [110,97,109,101]), [105,67,97,112,39,110]))}, NTI1577111432)])}, NTI1577111428)]);
-    if ((0 < len_u9__pureZjson(l_1577080931[0].bindings))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [98,105,110,100,105,110,103,115], l_1577080931[0].bindings);
+    result_1577081072 = HEX25_u7__pureZjson([nimCopy(null, {Field0: [105,99,97,112,110,95,100,115,108], Field1: HEX25_u0__pureZjson([48,46,50])}, NTI1577111804), nimCopy(null, {Field0: [100,101,118,105,99,101], Field1: HEX25_u7__pureZjson([nimCopy(null, {Field0: [110,97,109,101], Field1: HEX25_u0__pureZjson(getStr_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [110,97,109,101]), [105,67,97,112,39,110]))}, NTI1577111808)])}, NTI1577111804)]);
+    if ((0 < len_u9__pureZjson(l_1577081074[0].bindings))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [98,105,110,100,105,110,103,115], l_1577081074[0].bindings);
     }
     
-    if ((0 < (l_1577080931[0].states).length)) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [115,116,97,116,101], HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(l_1577080931[0].states));
+    if ((0 < (l_1577081074[0].states).length)) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [115,116,97,116,101], HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(l_1577081074[0].states));
     }
     
     if (!(HEX3DHEX3D_u1__pureZjson(HEX7BHEX7D_u2__pureZjson(doc_p0, [101,100,105,116,95,107,110,111,98,115]), null))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [112,97,114,97,109,95,101,100,105,116], HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,110,97,98,108,101,100], Field1: HEX25_u6__pureZjson(true)}, NTI1577111519), nimCopy(null, {Field0: [101,110,116,101,114], Field1: HEX25_u0__pureZjson([104,111,108,100])}, NTI1577111519), nimCopy(null, {Field0: [104,111,108,100,95,109,115], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(doc_p0, [101,100,105,116,95,107,110,111,98,115]), [104,111,108,100,95,109,115]), 2000))}, NTI1577111519)]));
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [112,97,114,97,109,95,101,100,105,116], HEX25_u7__pureZjson([nimCopy(null, {Field0: [101,110,97,98,108,101,100], Field1: HEX25_u6__pureZjson(true)}, NTI1577111895), nimCopy(null, {Field0: [101,110,116,101,114], Field1: HEX25_u0__pureZjson([104,111,108,100])}, NTI1577111895), nimCopy(null, {Field0: [104,111,108,100,95,109,115], Field1: HEX25_u2__pureZjson(getInt_u0__pureZjson(HEX7BHEX7D_u2__pureZjson(HEX5BHEX5D_u1__pureZjson(doc_p0, [101,100,105,116,95,107,110,111,98,115]), [104,111,108,100,95,109,115]), 2000))}, NTI1577111895)]));
     }
     
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [99,111,110,116,114,111,108,115], controls_1577082932);
-    if ((0 < len_u9__pureZjson(on_midi_1577083063))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [111,110,95,109,105,100,105], on_midi_1577083063);
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [99,111,110,116,114,111,108,115], controls_1577083075);
+    if ((0 < len_u9__pureZjson(on_midi_1577083206))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [111,110,95,109,105,100,105], on_midi_1577083206);
     }
     
-    if ((0 < len_u9__pureZjson(start_1577083087))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [115,116,97,114,116], start_1577083087);
+    if ((0 < len_u9__pureZjson(start_1577083230))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [115,116,97,114,116], start_1577083230);
     }
     
-    if ((0 < len_u9__pureZjson(touched_1577083088))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [116,111,117,99,104,101,100], touched_1577083088);
+    if ((0 < len_u9__pureZjson(touched_1577083231))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [116,111,117,99,104,101,100], touched_1577083231);
     }
     
-    if ((0 < len_u9__pureZjson(power_changed_1577083089))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [112,111,119,101,114,95,99,104,97,110,103,101,100], power_changed_1577083089);
+    if ((0 < len_u9__pureZjson(power_changed_1577083232))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [112,111,119,101,114,95,99,104,97,110,103,101,100], power_changed_1577083232);
     }
     
-    if ((0 < len_u9__pureZjson(timers_1577083090))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [116,105,109,101,114,115], timers_1577083090);
+    if ((0 < len_u9__pureZjson(timers_1577083233))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [116,105,109,101,114,115], timers_1577083233);
     }
     
-    if ((0 < len_u9__pureZjson(applies_1577083113))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [97,112,112,108,105,101,115], applies_1577083113);
+    if ((0 < len_u9__pureZjson(applies_1577083256))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [97,112,112,108,105,101,115], applies_1577083256);
     }
     
-    var status_1577083224 = status_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], doc_p0);
-    if (!(HEX3DHEX3D_u1__pureZjson(status_1577083224, null))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [115,116,97,116,117,115], status_1577083224);
+    var status_1577083367 = status_of_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], doc_p0);
+    if (!(HEX3DHEX3D_u1__pureZjson(status_1577083367, null))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [115,116,97,116,117,115], status_1577083367);
     }
     
-    var tmpTuple_1577083225 = lower_dials_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], doc_p0);
-    var ctls_1577083226 = tmpTuple_1577083225["Field0"];
-    var dials_1577083227 = tmpTuple_1577083225["Field1"];
-    if ((0 < len_u9__pureZjson(ctls_1577083226))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [99,111,110,116,114,111,108,108,101,114,115], ctls_1577083226);
+    var tmpTuple_1577083368 = lower_dials_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], doc_p0);
+    var ctls_1577083369 = tmpTuple_1577083368["Field0"];
+    var dials_1577083370 = tmpTuple_1577083368["Field1"];
+    if ((0 < len_u9__pureZjson(ctls_1577083369))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [99,111,110,116,114,111,108,108,101,114,115], ctls_1577083369);
     }
     
-    if ((0 < len_u9__pureZjson(dials_1577083227))) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [100,105,97,108,115], dials_1577083227);
+    if ((0 < len_u9__pureZjson(dials_1577083370))) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [100,105,97,108,115], dials_1577083370);
     }
     
-    prune_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], result_1577080929);
-    var resync_1577083228 = lower_resync_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577080931[0], result_1577080929);
-    if ((0 < (resync_1577083228).length)) {
-    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577080929, [114,101,115,121,110,99], HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(resync_1577083228));
+    prune_chosen_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], result_1577081072);
+    var resync_1577083371 = lower_resync_u0__OOZOOZsrcZicaptainZrulesZv1(l_1577081074[0], result_1577081072);
+    if ((0 < (resync_1577083371).length)) {
+    HEX5BHEX5DHEX3D_u2__pureZjson(result_1577081072, [114,101,115,121,110,99], HEX25_u0__OOZOOZsrcZicaptainZrulesZparts(resync_1577083371));
     }
     
 
-  return result_1577080929;
+  return result_1577081072;
 
 }
 
@@ -32275,7 +32322,7 @@ function lower_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
     var Temporary1;
     var Temporary3;
 
-  var result_1577080923 = null;
+  var result_1577081066 = null;
 
 ++excHandler;
     try {
@@ -32293,12 +32340,12 @@ function lower_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
  lastJSError = EXCEPTION;
  --excHandler;
     if (lastJSError && (isObj(lastJSError.m_type, NTI251658259))) {
-    var e_1577080924 = getCurrentException();
-    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([115,111,109,101,116,104,105,110,103,32,110,101,101,100,101,100,32,105,115,32,109,105,115,115,105,110,103,32,40]).concat(e_1577080924.message,[41,58,32,115,101,101,32,83,67,72,69,77,65,45,86,49,32,102,111,114,32,119,104,97,116,32,101,97,99,104,32,112,97,114,116,32,116,97,107,101,115]));
+    var e_1577081067 = getCurrentException();
+    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([115,111,109,101,116,104,105,110,103,32,110,101,101,100,101,100,32,105,115,32,109,105,115,115,105,110,103,32,40]).concat(e_1577081067.message,[41,58,32,115,101,101,32,83,67,72,69,77,65,45,86,49,32,102,111,114,32,119,104,97,116,32,101,97,99,104,32,112,97,114,116,32,116,97,107,101,115]));
     }
     else     if (lastJSError && (isObj(lastJSError.m_type, NTI1241513992))) {
-    var e_1577080925 = getCurrentException();
-    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([97,32,118,97,108,117,101,32,111,102,32,116,104,101,32,119,114,111,110,103,32,107,105,110,100,32,40]).concat(e_1577080925.message,[41,58,32,97,32,108,105,115,116,32,119,104,101,114,101,32,97,32,108,105,115,116,32,103,111,101,115,44,32,97,110,32,111,98,106,101,99,116,32,119,104,101,114,101,32,97,110,32,111,98,106,101,99,116,32,103,111,101,115]));
+    var e_1577081068 = getCurrentException();
+    fail_u0__OOZOOZsrcZicaptainZrulesZv1(([97,32,118,97,108,117,101,32,111,102,32,116,104,101,32,119,114,111,110,103,32,107,105,110,100,32,40]).concat(e_1577081068.message,[41,58,32,97,32,108,105,115,116,32,119,104,101,114,101,32,97,32,108,105,115,116,32,103,111,101,115,44,32,97,110,32,111,98,106,101,99,116,32,119,104,101,114,101,32,97,110,32,111,98,106,101,99,116,32,103,111,101,115]));
     }
     else {
     	reraiseException();
@@ -32306,9 +32353,9 @@ function lower_u0__OOZOOZsrcZicaptainZrulesZv1(doc_p0, every_p1) {
     lastJSError = prevJSError;
     } finally {
     }
-    result_1577080923 = Temporary1;
+    result_1577081066 = Temporary1;
 
-  return result_1577080923;
+  return result_1577081066;
 
 }
 
@@ -33085,17 +33132,17 @@ function find_u0__bridge(a_p0, item_p1) {
     result_587202639 = 0;
     Label1: {
       var i_587202653 = null;
-      var i_587208175 = 0;
+      var i_587208181 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208175 < (a_p0).length)) break Label3;
-            i_587202653 = a_p0[chckIndx(i_587208175, 0, (a_p0).length - 1)];
+          if (!(i_587208181 < (a_p0).length)) break Label3;
+            i_587202653 = a_p0[chckIndx(i_587208181, 0, (a_p0).length - 1)];
             if ((i_587202653 == item_p1)) {
             break BeforeRet;
             }
             
             result_587202639 = addInt(result_587202639, 1);
-            i_587208175 += 1;
+            i_587208181 += 1;
           }
       };
     };
@@ -33904,8 +33951,8 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
   var result_1459618709 = [];
 
   BeforeRet: {
-    var HEX3Aenv_587208181 = null;
-    HEX3Aenv_587208181 = {m_type: NTI587204235, code_len_0: 0, starts_1: []};
+    var HEX3Aenv_587208187 = null;
+    HEX3Aenv_587208187 = {m_type: NTI587204235, code_len_0: 0, starts_1: []};
     if ((p_p0.words < 34)) {
     result_1459618709 = nimCopy(null, [116,111,111,32,115,104,111,114,116], NTI33554449);
     break BeforeRet;
@@ -33942,8 +33989,8 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     }
     
     var code_off_1459618710 = hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 19);
-    HEX3Aenv_587208181.code_len_0 = hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 20);
-    if (((code_off_1459618710 < 34) || (p_p0.words < addInt(code_off_1459618710, HEX3Aenv_587208181.code_len_0)))) {
+    HEX3Aenv_587208187.code_len_0 = hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 20);
+    if (((code_off_1459618710 < 34) || (p_p0.words < addInt(code_off_1459618710, HEX3Aenv_587208187.code_len_0)))) {
     result_1459618709 = nimCopy(null, [99,111,100,101,32,111,117,116,32,111,102,32,114,97,110,103,101], NTI33554449);
     break BeforeRet;
     }
@@ -33952,40 +33999,40 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
       var h_1459618756 = 0;
       var h_off_1459618757 = 0;
       var size_1459618758 = 0;
-      var i_587208232 = 0;
+      var i_587208238 = 0;
       Label2: {
           Label3: while (true) {
           if (!true) break Label3;
-            var colontmp__587208235 = (Temporary4 = [nimCopy(null, {Field0: 4, Field1: 5, Field2: 7}, NTI1459618184), nimCopy(null, {Field0: 6, Field1: 7, Field2: 10}, NTI1459618184), nimCopy(null, {Field0: 8, Field1: 9, Field2: 3}, NTI1459618184), nimCopy(null, {Field0: 10, Field1: 11, Field2: 6}, NTI1459618184), nimCopy(null, {Field0: 13, Field1: 14, Field2: 17}, NTI1459618184), nimCopy(null, {Field0: 15, Field1: 16, Field2: 5}, NTI1459618184), nimCopy(null, {Field0: 17, Field1: 18, Field2: 12}, NTI1459618184)], Temporary4)[chckIndx(i_587208232, 0, (Temporary4).length - 1)];
-            h_1459618756 = colontmp__587208235["Field0"];
-            h_off_1459618757 = colontmp__587208235["Field1"];
-            size_1459618758 = colontmp__587208235["Field2"];
+            var colontmp__587208241 = (Temporary4 = [nimCopy(null, {Field0: 4, Field1: 5, Field2: 7}, NTI1459618184), nimCopy(null, {Field0: 6, Field1: 7, Field2: 10}, NTI1459618184), nimCopy(null, {Field0: 8, Field1: 9, Field2: 3}, NTI1459618184), nimCopy(null, {Field0: 10, Field1: 11, Field2: 6}, NTI1459618184), nimCopy(null, {Field0: 13, Field1: 14, Field2: 17}, NTI1459618184), nimCopy(null, {Field0: 15, Field1: 16, Field2: 5}, NTI1459618184), nimCopy(null, {Field0: 17, Field1: 18, Field2: 12}, NTI1459618184)], Temporary4)[chckIndx(i_587208238, 0, (Temporary4).length - 1)];
+            h_1459618756 = colontmp__587208241["Field0"];
+            h_off_1459618757 = colontmp__587208241["Field1"];
+            size_1459618758 = colontmp__587208241["Field2"];
             var n_1459618759 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, h_1459618756);
             if ((((n_1459618759 < 0) || (hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, h_off_1459618757) < 34)) || (p_p0.words < addInt(hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, h_off_1459618757), mulInt(n_1459618759, size_1459618758))))) {
             result_1459618709 = nimCopy(null, [116,97,98,108,101,32,111,117,116,32,111,102,32,114,97,110,103,101], NTI33554449);
             break BeforeRet;
             }
             
-            if ((6 <= i_587208232)) {
+            if ((6 <= i_587208238)) {
             break Label2;
             }
             
-            i_587208232 += 1;
+            i_587208238 += 1;
           }
       };
     };
-    HEX3Aenv_587208181.starts_1 = nimCopy(null, newSeq_u7__OOZOOZsrcZicaptainZrulesZprogram(chckRange(addInt(HEX3Aenv_587208181.code_len_0, 1), 0, 2147483647)), NTI1459618272);
+    HEX3Aenv_587208187.starts_1 = nimCopy(null, newSeq_u7__OOZOOZsrcZicaptainZrulesZprogram(chckRange(addInt(HEX3Aenv_587208187.code_len_0, 1), 0, 2147483647)), NTI1459618272);
     var pc_1459618814 = 0;
     Label5: {
         Label6: while (true) {
-        if (!(pc_1459618814 < HEX3Aenv_587208181.code_len_0)) break Label6;
+        if (!(pc_1459618814 < HEX3Aenv_587208187.code_len_0)) break Label6;
           var n_1459618815 = op_len_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, pc_1459618814);
-          if (((n_1459618815 == 0) || (HEX3Aenv_587208181.code_len_0 < addInt(pc_1459618814, n_1459618815)))) {
+          if (((n_1459618815 == 0) || (HEX3Aenv_587208187.code_len_0 < addInt(pc_1459618814, n_1459618815)))) {
           result_1459618709 = nimCopy(null, ([98,97,100,32,105,110,115,116,114,117,99,116,105,111,110,32,97,116,32]).concat(HEX24_u1__systemZdollars(pc_1459618814)), NTI33554449);
           break BeforeRet;
           }
           
-          HEX3Aenv_587208181.starts_1[chckIndx(pc_1459618814, 0, (HEX3Aenv_587208181.starts_1).length - 1)] = true;
+          HEX3Aenv_587208187.starts_1[chckIndx(pc_1459618814, 0, (HEX3Aenv_587208187.starts_1).length - 1)] = true;
           pc_1459618814 = addInt(pc_1459618814, n_1459618815);
         }
     };
@@ -33997,7 +34044,7 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     pc_1459618814 = 0;
     Label7: {
         Label8: while (true) {
-        if (!(pc_1459618814 < HEX3Aenv_587208181.code_len_0)) break Label8;
+        if (!(pc_1459618814 < HEX3Aenv_587208187.code_len_0)) break Label8;
           var op_1459618828 = chckRange(code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, pc_1459618814), 0, 53);
           var a_1459618829 = code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(pc_1459618814, 1));
           switch (op_1459618828) {
@@ -34070,7 +34117,7 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             break;
           case 19:
           case 20:
-            if ((((a_1459618829 <= pc_1459618814) || (HEX3Aenv_587208181.code_len_0 < a_1459618829)) || ((a_1459618829 < HEX3Aenv_587208181.code_len_0) && !(HEX3Aenv_587208181.starts_1[chckIndx(a_1459618829, 0, (HEX3Aenv_587208181.starts_1).length - 1)])))) {
+            if ((((a_1459618829 <= pc_1459618814) || (HEX3Aenv_587208187.code_len_0 < a_1459618829)) || ((a_1459618829 < HEX3Aenv_587208187.code_len_0) && !(HEX3Aenv_587208187.starts_1[chckIndx(a_1459618829, 0, (HEX3Aenv_587208187.starts_1).length - 1)])))) {
             result_1459618709 = nimCopy(null, ([106,117,109,112,32,97,116,32]).concat(HEX24_u1__systemZdollars(pc_1459618814)), NTI33554449);
             break BeforeRet;
             }
@@ -34082,7 +34129,7 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             break BeforeRet;
             }
             
-              Temporary10 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary10.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary10.ClE_0 = HEX3Aenv_587208181;
+              Temporary10 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary10.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary10.ClE_0 = HEX3Aenv_587208187;
               if (!(Temporary10(code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(pc_1459618814, 4))))) Temporary9 = true; else {                Temporary9 = (code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(pc_1459618814, 4)) == (-1));              }            if (Temporary9) {
             result_1459618709 = nimCopy(null, ([116,105,109,101,114,32,99,111,100,101,32,97,116,32]).concat(HEX24_u1__systemZdollars(pc_1459618814)), NTI33554449);
             break BeforeRet;
@@ -34114,11 +34161,11 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     };
     Label11: {
       var c_1459618854 = 0;
-      var i_587208247 = 0;
+      var i_587208253 = 0;
       Label12: {
           Label13: while (true) {
-          if (!(i_587208247 < nc_1459618821)) break Label13;
-            c_1459618854 = i_587208247;
+          if (!(i_587208253 < nc_1459618821)) break Label13;
+            c_1459618854 = i_587208253;
             var kind_1459618855 = w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(addInt(hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 14), mulInt(c_1459618854, 17)), 0));
             if (((kind_1459618855 < 0) || (3 < kind_1459618855))) {
             result_1459618709 = nimCopy(null, [99,111,110,116,114,111,108,32,107,105,110,100], NTI33554449);
@@ -34127,41 +34174,41 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             
             Label14: {
               var k_1459618864 = 0;
-              var i_587208240 = 0;
+              var i_587208246 = 0;
               Label15: {
                   Label16: while (true) {
-                  if (!(i_587208240 < 4)) break Label16;
-                    k_1459618864 = i_587208240;
-                      Temporary17 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary17.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary17.ClE_0 = HEX3Aenv_587208181;
+                  if (!(i_587208246 < 4)) break Label16;
+                    k_1459618864 = i_587208246;
+                      Temporary17 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary17.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary17.ClE_0 = HEX3Aenv_587208187;
                     if (!(Temporary17(ctl_handler_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, c_1459618854, k_1459618864)))) {
                     result_1459618709 = nimCopy(null, [104,97,110,100,108,101,114,32,111,102,102,115,101,116], NTI33554449);
                     break BeforeRet;
                     }
                     
-                    i_587208240 = addInt(i_587208240, 1);
+                    i_587208246 = addInt(i_587208246, 1);
                   }
               };
             };
             Label18: {
               var e_1459618891 = 0;
-              var colontmp__587208243 = new Int32Array(3);
-              colontmp__587208243 = new Int32Array([ctl_color_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, c_1459618854), ctl_label_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, c_1459618854), ctl_blink_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, c_1459618854)]);
-              var i_587208245 = 0;
+              var colontmp__587208249 = new Int32Array(3);
+              colontmp__587208249 = new Int32Array([ctl_color_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, c_1459618854), ctl_label_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, c_1459618854), ctl_blink_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, c_1459618854)]);
+              var i_587208251 = 0;
               Label19: {
                   Label20: while (true) {
                   if (!true) break Label20;
-                    e_1459618891 = colontmp__587208243[chckIndx(i_587208245, 0, (colontmp__587208243).length - 1)];
-                      Temporary21 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary21.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary21.ClE_0 = HEX3Aenv_587208181;
+                    e_1459618891 = colontmp__587208249[chckIndx(i_587208251, 0, (colontmp__587208249).length - 1)];
+                      Temporary21 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary21.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary21.ClE_0 = HEX3Aenv_587208187;
                     if (!(Temporary21(e_1459618891))) {
                     result_1459618709 = nimCopy(null, [101,120,112,114,32,111,102,102,115,101,116], NTI33554449);
                     break BeforeRet;
                     }
                     
-                    if ((2 <= i_587208245)) {
+                    if ((2 <= i_587208251)) {
                     break Label19;
                     }
                     
-                    i_587208245 += 1;
+                    i_587208251 += 1;
                   }
               };
             };
@@ -34197,25 +34244,25 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             }
             }
             
-            i_587208247 = addInt(i_587208247, 1);
+            i_587208253 = addInt(i_587208253, 1);
           }
       };
     };
     Label23: {
       var i_1459618907 = 0;
-      var colontmp__587208250 = 0;
-      colontmp__587208250 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 17);
-      var i_587208251 = 0;
+      var colontmp__587208256 = 0;
+      colontmp__587208256 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 17);
+      var i_587208257 = 0;
       Label24: {
           Label25: while (true) {
-          if (!(i_587208251 < colontmp__587208250)) break Label25;
-            i_1459618907 = i_587208251;
+          if (!(i_587208257 < colontmp__587208256)) break Label25;
+            i_1459618907 = i_587208257;
             if (((param_state_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, i_1459618907) < (-1)) || (ns_1459618820 <= param_state_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, i_1459618907)))) {
             result_1459618709 = nimCopy(null, [112,97,114,97,109,32,115,116,97,116,101], NTI33554449);
             break BeforeRet;
             }
             
-            i_587208251 = addInt(i_587208251, 1);
+            i_587208257 = addInt(i_587208257, 1);
           }
       };
     };
@@ -34240,11 +34287,11 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label26: {
       var d_1459618915 = 0;
-      var i_587208254 = 0;
+      var i_587208260 = 0;
       Label27: {
           Label28: while (true) {
-          if (!(i_587208254 < m_1459618910)) break Label28;
-            d_1459618915 = i_587208254;
+          if (!(i_587208260 < m_1459618910)) break Label28;
+            d_1459618915 = i_587208260;
             if (((dial_controller_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, d_1459618915) < 0) || (n_1459618909 <= dial_controller_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, d_1459618915)))) {
             result_1459618709 = nimCopy(null, [100,105,97,108,32,99,111,110,116,114,111,108,108,101,114], NTI33554449);
             break BeforeRet;
@@ -34261,7 +34308,7 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             break BeforeRet;
             }
             
-            i_587208254 = addInt(i_587208254, 1);
+            i_587208260 = addInt(i_587208260, 1);
           }
       };
     };
@@ -34269,31 +34316,31 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label29: {
       var c_1459618921 = 0;
-      var i_587208257 = 0;
+      var i_587208263 = 0;
       Label30: {
           Label31: while (true) {
-          if (!(i_587208257 < nc_1459618821)) break Label31;
-            c_1459618921 = i_587208257;
+          if (!(i_587208263 < nc_1459618821)) break Label31;
+            c_1459618921 = i_587208263;
             var d_1459618922 = same_dial_u0__OOZOOZsrcZicaptainZrulesZprogram(ctl_same_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, c_1459618921));
             if (((0 <= d_1459618922) && ((dial_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) <= d_1459618922) || !((dial_same_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, d_1459618922) == (-1)))))) {
             result_1459618709 = nimCopy(null, [99,111,110,116,114,111,108,32,115,97,109,101], NTI33554449);
             break BeforeRet;
             }
             
-            i_587208257 = addInt(i_587208257, 1);
+            i_587208263 = addInt(i_587208263, 1);
           }
       };
     };
     Label32: {
       var i_1459618927 = 0;
-      var colontmp__587208260 = 0;
-      colontmp__587208260 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 15);
-      var i_587208261 = 0;
+      var colontmp__587208266 = 0;
+      colontmp__587208266 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 15);
+      var i_587208267 = 0;
       Label33: {
           Label34: while (true) {
-          if (!(i_587208261 < colontmp__587208260)) break Label34;
-            i_1459618927 = i_587208261;
-              Temporary36 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary36.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary36.ClE_0 = HEX3Aenv_587208181;
+          if (!(i_587208267 < colontmp__587208266)) break Label34;
+            i_1459618927 = i_587208267;
+              Temporary36 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary36.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary36.ClE_0 = HEX3Aenv_587208187;
               if (!(Temporary36(in_code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, i_1459618927)))) Temporary35 = true; else {                Temporary35 = (in_code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, i_1459618927) == (-1));              }            if (Temporary35) {
             result_1459618709 = nimCopy(null, [105,110,98,111,117,110,100,32,111,102,102,115,101,116], NTI33554449);
             break BeforeRet;
@@ -34310,70 +34357,70 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             break BeforeRet;
             }
             
-            i_587208261 = addInt(i_587208261, 1);
+            i_587208267 = addInt(i_587208267, 1);
           }
       };
     };
     Label37: {
       var s_1459618941 = 0;
-      var i_587208264 = 0;
+      var i_587208270 = 0;
       Label38: {
           Label39: while (true) {
-          if (!(i_587208264 < ns_1459618820)) break Label39;
-            s_1459618941 = i_587208264;
+          if (!(i_587208270 < ns_1459618820)) break Label39;
+            s_1459618941 = i_587208270;
             var m_1459618942 = state_mirror_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, s_1459618941);
             if (((m_1459618942 < (-1)) || (nb_1459618823 <= m_1459618942))) {
             result_1459618709 = nimCopy(null, [109,105,114,114,111,114,32,105,110,100,101,120], NTI33554449);
             break BeforeRet;
             }
             
-            i_587208264 = addInt(i_587208264, 1);
+            i_587208270 = addInt(i_587208270, 1);
           }
       };
     };
     Label40: {
       var b_1459618947 = 0;
-      var i_587208267 = 0;
+      var i_587208273 = 0;
       Label41: {
           Label42: while (true) {
-          if (!(i_587208267 < nb_1459618823)) break Label42;
-            b_1459618947 = i_587208267;
+          if (!(i_587208273 < nb_1459618823)) break Label42;
+            b_1459618947 = i_587208273;
             var s_1459618948 = bind_state_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, b_1459618947);
             if (((s_1459618948 < (-1)) || (ns_1459618820 <= s_1459618948))) {
             result_1459618709 = nimCopy(null, [98,105,110,100,105,110,103,32,115,116,97,116,101], NTI33554449);
             break BeforeRet;
             }
             
-              Temporary44 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary44.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary44.ClE_0 = HEX3Aenv_587208181;
-              if (!(Temporary44(bind_on_code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, b_1459618947)))) Temporary43 = true; else {                Temporary45 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary45.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary45.ClE_0 = HEX3Aenv_587208181;
+              Temporary44 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary44.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary44.ClE_0 = HEX3Aenv_587208187;
+              if (!(Temporary44(bind_on_code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, b_1459618947)))) Temporary43 = true; else {                Temporary45 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary45.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary45.ClE_0 = HEX3Aenv_587208187;
                 Temporary43 = !(Temporary45(bind_off_code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, b_1459618947)));              }            if (Temporary43) {
             result_1459618709 = nimCopy(null, [98,105,110,100,105,110,103,32,99,111,100,101], NTI33554449);
             break BeforeRet;
             }
             
-            i_587208267 = addInt(i_587208267, 1);
+            i_587208273 = addInt(i_587208273, 1);
           }
       };
     };
-      Temporary46 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary46.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary46.ClE_0 = HEX3Aenv_587208181;
+      Temporary46 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary46.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary46.ClE_0 = HEX3Aenv_587208187;
     if (!(Temporary46(hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 23)))) {
     result_1459618709 = nimCopy(null, [115,116,97,114,116,32,111,102,102,115,101,116], NTI33554449);
     break BeforeRet;
     }
     
-      Temporary47 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary47.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary47.ClE_0 = HEX3Aenv_587208181;
+      Temporary47 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary47.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary47.ClE_0 = HEX3Aenv_587208187;
     if (!(Temporary47(hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 29)))) {
     result_1459618709 = nimCopy(null, [116,111,117,99,104,101,100,32,111,102,102,115,101,116], NTI33554449);
     break BeforeRet;
     }
     
-      Temporary48 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary48.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary48.ClE_0 = HEX3Aenv_587208181;
+      Temporary48 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary48.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary48.ClE_0 = HEX3Aenv_587208187;
     if (!(Temporary48(hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 30)))) {
     result_1459618709 = nimCopy(null, [112,111,119,101,114,32,111,102,102,115,101,116], NTI33554449);
     break BeforeRet;
     }
     
-      Temporary49 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary49.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary49.ClE_0 = HEX3Aenv_587208181;
+      Temporary49 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary49.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary49.ClE_0 = HEX3Aenv_587208187;
     if (!(Temporary49(hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 32)))) {
     result_1459618709 = nimCopy(null, [114,101,115,121,110,99,32,111,102,102,115,101,116], NTI33554449);
     break BeforeRet;
@@ -34381,11 +34428,11 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label50: {
       var g_1459618953 = 0;
-      var i_587208276 = 0;
+      var i_587208282 = 0;
       Label51: {
           Label52: while (true) {
-          if (!(i_587208276 < ng_1459618824)) break Label52;
-            g_1459618953 = i_587208276;
+          if (!(i_587208282 < ng_1459618824)) break Label52;
+            g_1459618953 = i_587208282;
             var s_1459618954 = group_state_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, g_1459618953);
             if (((s_1459618954 < 0) || (ns_1459618820 <= s_1459618954))) {
             result_1459618709 = nimCopy(null, [103,114,111,117,112,32,115,116,97,116,101], NTI33554449);
@@ -34402,18 +34449,18 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             
             Label53: {
               var k_1459618961 = 0;
-              var i_587208271 = 0;
+              var i_587208277 = 0;
               Label54: {
                   Label55: while (true) {
-                  if (!(i_587208271 < n_1459618956)) break Label55;
-                    k_1459618961 = i_587208271;
+                  if (!(i_587208277 < n_1459618956)) break Label55;
+                    k_1459618961 = i_587208277;
                     var b_1459618962 = w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(m_1459618955, k_1459618961));
                     if (((b_1459618962 < (-1)) || (nb_1459618823 <= b_1459618962))) {
                     result_1459618709 = nimCopy(null, [103,114,111,117,112,32,109,101,109,98,101,114,32,98,105,110,100,105,110,103], NTI33554449);
                     break BeforeRet;
                     }
                     
-                    i_587208271 = addInt(i_587208271, 1);
+                    i_587208277 = addInt(i_587208277, 1);
                   }
               };
             };
@@ -34434,11 +34481,11 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             
             Label56: {
               var k_1459618969 = 0;
-              var i_587208274 = 0;
+              var i_587208280 = 0;
               Label57: {
                   Label58: while (true) {
-                  if (!(i_587208274 < n_1459618964)) break Label58;
-                    k_1459618969 = i_587208274;
+                  if (!(i_587208280 < n_1459618964)) break Label58;
+                    k_1459618969 = i_587208280;
                     var sc_1459618970 = w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(l_1459618963, k_1459618969));
                     if (((sc_1459618970 < 0) || (count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 10) <= sc_1459618970))) {
                     result_1459618709 = nimCopy(null, [103,114,111,117,112,32,115,99,101,110,101], NTI33554449);
@@ -34450,25 +34497,25 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
                     break BeforeRet;
                     }
                     
-                    i_587208274 = addInt(i_587208274, 1);
+                    i_587208280 = addInt(i_587208280, 1);
                   }
               };
             };
             }
             
-            i_587208276 = addInt(i_587208276, 1);
+            i_587208282 = addInt(i_587208282, 1);
           }
       };
     };
     Label59: {
       var sc_1459618975 = 0;
-      var colontmp__587208287 = 0;
-      colontmp__587208287 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 10);
-      var i_587208288 = 0;
+      var colontmp__587208293 = 0;
+      colontmp__587208293 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 10);
+      var i_587208294 = 0;
       Label60: {
           Label61: while (true) {
-          if (!(i_587208288 < colontmp__587208287)) break Label61;
-            sc_1459618975 = i_587208288;
+          if (!(i_587208294 < colontmp__587208293)) break Label61;
+            sc_1459618975 = i_587208294;
             var e_1459618976 = scene_effects_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, sc_1459618975);
             if ((0 < scene_effect_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, sc_1459618975))) {
             if (((e_1459618976 < 34) || (p_p0.words < addInt(e_1459618976, mulInt(2, scene_effect_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, sc_1459618975)))))) {
@@ -34478,13 +34525,13 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             
             Label62: {
               var k_1459618981 = 0;
-              var colontmp__587208280 = 0;
-              colontmp__587208280 = scene_effect_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, sc_1459618975);
-              var i_587208281 = 0;
+              var colontmp__587208286 = 0;
+              colontmp__587208286 = scene_effect_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, sc_1459618975);
+              var i_587208287 = 0;
               Label63: {
                   Label64: while (true) {
-                  if (!(i_587208281 < colontmp__587208280)) break Label64;
-                    k_1459618981 = i_587208281;
+                  if (!(i_587208287 < colontmp__587208286)) break Label64;
+                    k_1459618981 = i_587208287;
                     var b_1459618982 = w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(e_1459618976, mulInt(2, k_1459618981)));
                     if (((b_1459618982 < 0) || (nb_1459618823 <= b_1459618982))) {
                     result_1459618709 = nimCopy(null, [115,99,101,110,101,32,101,102,102,101,99,116,32,98,105,110,100,105,110,103], NTI33554449);
@@ -34496,7 +34543,7 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
                     break BeforeRet;
                     }
                     
-                    i_587208281 = addInt(i_587208281, 1);
+                    i_587208287 = addInt(i_587208287, 1);
                   }
               };
             };
@@ -34522,13 +34569,13 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             
             Label65: {
               var k_1459619011 = 0;
-              var colontmp__587208284 = 0;
-              colontmp__587208284 = scene_pick_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, sc_1459618975);
-              var i_587208285 = 0;
+              var colontmp__587208290 = 0;
+              colontmp__587208290 = scene_pick_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, sc_1459618975);
+              var i_587208291 = 0;
               Label66: {
                   Label67: while (true) {
-                  if (!(i_587208285 < colontmp__587208284)) break Label67;
-                    k_1459619011 = i_587208285;
+                  if (!(i_587208291 < colontmp__587208290)) break Label67;
+                    k_1459619011 = i_587208291;
                     var g_1459619012 = w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(pk_1459619006, mulInt(2, k_1459619011)));
                     if (((g_1459619012 < 0) || (ng_1459618824 <= g_1459619012))) {
                     result_1459618709 = nimCopy(null, [115,99,101,110,101,32,112,105,99,107,32,103,114,111,117,112], NTI33554449);
@@ -34546,13 +34593,13 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
                     break BeforeRet;
                     }
                     
-                    i_587208285 = addInt(i_587208285, 1);
+                    i_587208291 = addInt(i_587208291, 1);
                   }
               };
             };
             }
             
-            i_587208288 = addInt(i_587208288, 1);
+            i_587208294 = addInt(i_587208294, 1);
           }
       };
     };
@@ -34565,13 +34612,13 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     var at_1459619015 = addInt(so_1459619014, 1);
     Label68: {
       var __1459619020 = 0;
-      var colontmp__587208291 = 0;
-      colontmp__587208291 = string_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0);
-      var i_587208292 = 0;
+      var colontmp__587208297 = 0;
+      colontmp__587208297 = string_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0);
+      var i_587208298 = 0;
       Label69: {
           Label70: while (true) {
-          if (!(i_587208292 < colontmp__587208291)) break Label70;
-            __1459619020 = i_587208292;
+          if (!(i_587208298 < colontmp__587208297)) break Label70;
+            __1459619020 = i_587208298;
             if ((p_p0.words <= at_1459619015)) {
             result_1459618709 = nimCopy(null, [115,116,114,105,110,103,115,32,114,97,110,103,101], NTI33554449);
             break BeforeRet;
@@ -34584,7 +34631,7 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             }
             
             at_1459619015 = addInt(at_1459619015, addInt(1, divInt(addInt(n_1459619021, 1), 2)));
-            i_587208292 = addInt(i_587208292, 1);
+            i_587208298 = addInt(i_587208298, 1);
           }
       };
     };
@@ -34595,17 +34642,17 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label71: {
       var s_1459619030 = 0;
-      var i_587208295 = 0;
+      var i_587208301 = 0;
       Label72: {
           Label73: while (true) {
-          if (!(i_587208295 < ns_1459618820)) break Label73;
-            s_1459619030 = i_587208295;
+          if (!(i_587208301 < ns_1459618820)) break Label73;
+            s_1459619030 = i_587208301;
             if (((state_id_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, s_1459619030) < 0) || (string_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) <= state_id_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, s_1459619030)))) {
             result_1459618709 = nimCopy(null, [115,116,97,116,101,32,105,100], NTI33554449);
             break BeforeRet;
             }
             
-            i_587208295 = addInt(i_587208295, 1);
+            i_587208301 = addInt(i_587208301, 1);
           }
       };
     };
@@ -34635,17 +34682,17 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label74: {
       var i_1459619043 = 0;
-      var i_587208298 = 0;
+      var i_587208304 = 0;
       Label75: {
           Label76: while (true) {
-          if (!(i_587208298 < np_1459619033)) break Label76;
-            i_1459619043 = i_587208298;
+          if (!(i_587208304 < np_1459619033)) break Label76;
+            i_1459619043 = i_587208304;
             if (((page_name_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, i_1459619043) < 0) || (string_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) <= page_name_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, i_1459619043)))) {
             result_1459618709 = nimCopy(null, [112,97,103,101,32,110,97,109,101], NTI33554449);
             break BeforeRet;
             }
             
-            i_587208298 = addInt(i_587208298, 1);
+            i_587208304 = addInt(i_587208304, 1);
           }
       };
     };
@@ -34657,23 +34704,23 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label77: {
       var g_1459619049 = 0;
-      var i_587208301 = 0;
+      var i_587208307 = 0;
       Label78: {
           Label79: while (true) {
-          if (!(i_587208301 < ng_1459619044)) break Label79;
-            g_1459619049 = i_587208301;
+          if (!(i_587208307 < ng_1459619044)) break Label79;
+            g_1459619049 = i_587208307;
             if (((shown_name_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, g_1459619049) < 0) || (string_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) <= shown_name_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, g_1459619049)))) {
             result_1459618709 = nimCopy(null, [115,104,111,119,110,32,103,114,111,117,112,32,110,97,109,101], NTI33554449);
             break BeforeRet;
             }
             
-              Temporary81 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary81.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary81.ClE_0 = HEX3Aenv_587208181;
+              Temporary81 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary81.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary81.ClE_0 = HEX3Aenv_587208187;
               if (!(Temporary81(shown_expr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, g_1459619049)))) Temporary80 = true; else {                Temporary80 = (shown_expr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, g_1459619049) == (-1));              }            if (Temporary80) {
             result_1459618709 = nimCopy(null, [115,104,111,119,110,32,103,114,111,117,112,32,101,120,112,114], NTI33554449);
             break BeforeRet;
             }
             
-            i_587208301 = addInt(i_587208301, 1);
+            i_587208307 = addInt(i_587208307, 1);
           }
       };
     };
@@ -34685,11 +34732,11 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label82: {
       var k_1459619055 = 0;
-      var i_587208304 = 0;
+      var i_587208310 = 0;
       Label83: {
           Label84: while (true) {
-          if (!(i_587208304 < nk_1459619050)) break Label84;
-            k_1459619055 = i_587208304;
+          if (!(i_587208310 < nk_1459619050)) break Label84;
+            k_1459619055 = i_587208310;
             if ((!(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(1, 16), knob_channel_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, k_1459619055))) || !(contains_u2__OOZOOZsrcZicaptainZrulesZprogram(HEX2EHEX2E_u0__stdZstrbasics(0, 127), knob_cc_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, k_1459619055))))) {
             result_1459618709 = nimCopy(null, [107,110,111,98,32,109,101,115,115,97,103,101], NTI33554449);
             break BeforeRet;
@@ -34700,7 +34747,7 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             break BeforeRet;
             }
             
-            i_587208304 = addInt(i_587208304, 1);
+            i_587208310 = addInt(i_587208310, 1);
           }
       };
     };
@@ -34721,11 +34768,11 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label85: {
       var k_1459619089 = 0;
-      var i_587208311 = 0;
+      var i_587208317 = 0;
       Label86: {
           Label87: while (true) {
-          if (!(i_587208311 < n_1459619084)) break Label87;
-            k_1459619089 = i_587208311;
+          if (!(i_587208317 < n_1459619084)) break Label87;
+            k_1459619089 = i_587208317;
             var s_1459619090 = chosen_state_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, k_1459619089);
             if ((((s_1459619090 < 0) || (ns_1459618820 <= s_1459619090)) || !((state_type_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, s_1459619090) == 2)))) {
             result_1459618709 = nimCopy(null, [99,104,111,115,101,110,32,115,116,97,116,101], NTI33554449);
@@ -34740,24 +34787,24 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
             
             Label88: {
               var v_1459619096 = 0;
-              var colontmp__587208308 = 0;
-              colontmp__587208308 = state_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, s_1459619090);
-              var res_587208309 = 0;
+              var colontmp__587208314 = 0;
+              colontmp__587208314 = state_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, s_1459619090);
+              var res_587208315 = 0;
               Label89: {
                   Label90: while (true) {
-                  if (!(res_587208309 <= colontmp__587208308)) break Label90;
-                    v_1459619096 = res_587208309;
-                      Temporary91 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary91.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary91.ClE_0 = HEX3Aenv_587208181;
+                  if (!(res_587208315 <= colontmp__587208314)) break Label90;
+                    v_1459619096 = res_587208315;
+                      Temporary91 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary91.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary91.ClE_0 = HEX3Aenv_587208187;
                     if (!(Temporary91(w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(t_1459619091, v_1459619096))))) {
                     result_1459618709 = nimCopy(null, [99,104,111,115,101,110,32,99,111,100,101], NTI33554449);
                     break BeforeRet;
                     }
                     
-                    res_587208309 = addInt(res_587208309, 1);
+                    res_587208315 = addInt(res_587208315, 1);
                   }
               };
             };
-            i_587208311 = addInt(i_587208311, 1);
+            i_587208317 = addInt(i_587208317, 1);
           }
       };
     };
@@ -34778,23 +34825,23 @@ function verify_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) {
     
     Label92: {
       var k_1459619103 = 0;
-      var i_587208314 = 0;
+      var i_587208320 = 0;
       Label93: {
           Label94: while (true) {
-          if (!(i_587208314 < n_1459619098)) break Label94;
-            k_1459619103 = i_587208314;
+          if (!(i_587208320 < n_1459619098)) break Label94;
+            k_1459619103 = i_587208320;
             if (((apply_id_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, k_1459619103) < 0) || (string_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0) <= apply_id_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, k_1459619103)))) {
             result_1459618709 = nimCopy(null, [97,112,112,108,121,32,105,100], NTI33554449);
             break BeforeRet;
             }
             
-              Temporary95 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208181); Temporary95.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary95.ClE_0 = HEX3Aenv_587208181;
+              Temporary95 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram.bind(HEX3Aenv_587208187); Temporary95.ClP_0 = entry_ok_u0__OOZOOZsrcZicaptainZrulesZprogram; Temporary95.ClE_0 = HEX3Aenv_587208187;
             if (!(Temporary95(apply_code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, k_1459619103)))) {
             result_1459618709 = nimCopy(null, [97,112,112,108,121,32,99,111,100,101], NTI33554449);
             break BeforeRet;
             }
             
-            i_587208314 = addInt(i_587208314, 1);
+            i_587208320 = addInt(i_587208320, 1);
           }
       };
     };
@@ -34823,15 +34870,15 @@ function to_js_strings_u0__bridge(xs_p0) {
     var a_587202597 = [];
     Label1: {
       var x_587202601 = [];
-      var i_587208317 = 0;
-      var L_587208318 = (xs_p0).length;
+      var i_587208323 = 0;
+      var L_587208324 = (xs_p0).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208317 < L_587208318)) break Label3;
-            x_587202601 = xs_p0[chckIndx(i_587208317, 0, (xs_p0).length - 1)];
+          if (!(i_587208323 < L_587208324)) break Label3;
+            x_587202601 = xs_p0[chckIndx(i_587208323, 0, (xs_p0).length - 1)];
             a_587202597.push(toJSStr(x_587202601));;
-            i_587208317 += 1;
-            if (!(((xs_p0).length == L_587208318))) {
+            i_587208323 += 1;
+            if (!(((xs_p0).length == L_587208324))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -35032,47 +35079,47 @@ function init_u2__bridge(prog_p1) {
     result_587203034.values = nimCopy(null, newSeq_u7__bridge(chckRange(ns_587203035, 0, 2147483647)), NTI587202826);
     Label1: {
       var s_587203077 = 0;
-      var i_587208351 = 0;
+      var i_587208357 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208351 < ns_587203035)) break Label3;
-            s_587203077 = i_587208351;
+          if (!(i_587208357 < ns_587203035)) break Label3;
+            s_587203077 = i_587208357;
             result_587203034.values[chckIndx(s_587203077, 0, (result_587203034.values).length - 1)] = ((state_default_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, s_587203077)) | 0);
-            i_587208351 = addInt(i_587208351, 1);
+            i_587208357 = addInt(i_587208357, 1);
           }
       };
     };
     result_587203034.params = nimCopy(null, newSeq_u16__bridge(chckRange(count_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, 17), 0, 2147483647)), NTI587202859);
     Label4: {
       var i_587203122 = 0;
-      var colontmp__587208354 = 0;
-      colontmp__587208354 = (result_587203034.params).length;
-      var i_587208355 = 0;
+      var colontmp__587208360 = 0;
+      colontmp__587208360 = (result_587203034.params).length;
+      var i_587208361 = 0;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208355 < colontmp__587208354)) break Label6;
-            i_587203122 = i_587208355;
+          if (!(i_587208361 < colontmp__587208360)) break Label6;
+            i_587203122 = i_587208361;
             result_587203034.params[chckIndx(i_587203122, 0, (result_587203034.params).length - 1)] = chckRange(param_default_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, i_587203122), (-32768), 32767);
             if ((0 <= param_state_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, i_587203122))) {
             result_587203034.linked = true;
             }
             
-            i_587208355 = addInt(i_587208355, 1);
+            i_587208361 = addInt(i_587208361, 1);
           }
       };
     };
     result_587203034.timers = nimCopy(null, newSeq_u25__bridge(chckRange(count_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, 12), 0, 2147483647)), NTI587202894);
     Label7: {
       var t_587203183 = null;
-      var i_587208359 = 0;
-      var L_587208360 = (result_587203034.timers).length;
+      var i_587208365 = 0;
+      var L_587208366 = (result_587203034.timers).length;
       Label8: {
           Label9: while (true) {
-          if (!(i_587208359 < L_587208360)) break Label9;
-            t_587203183 = result_587203034.timers[chckIndx(i_587208359, 0, (result_587203034.timers).length - 1)];
+          if (!(i_587208365 < L_587208366)) break Label9;
+            t_587203183 = result_587203034.timers[chckIndx(i_587208365, 0, (result_587203034.timers).length - 1)];
             t_587203183.code = (-1);
-            i_587208359 += 1;
-            if (!(((result_587203034.timers).length == L_587208360))) {
+            i_587208365 += 1;
+            if (!(((result_587203034.timers).length == L_587208366))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -35088,17 +35135,17 @@ function init_u2__bridge(prog_p1) {
     Label10: {
       var x_587203210 = null;
       var x_587203210_Idx = 0;
-      var i_587208364 = 0;
+      var i_587208370 = 0;
       Label11: {
           Label12: while (true) {
           if (!true) break Label12;
-            x_587203210 = result_587203034.lights; x_587203210_Idx = chckIndx(i_587208364, 0, (result_587203034.lights).length - 1);
+            x_587203210 = result_587203034.lights; x_587203210_Idx = chckIndx(i_587208370, 0, (result_587203034.lights).length - 1);
             x_587203210[x_587203210_Idx] = (-1);
-            if ((31 <= i_587208364)) {
+            if ((31 <= i_587208370)) {
             break Label11;
             }
             
-            i_587208364 += 1;
+            i_587208370 += 1;
           }
       };
     };
@@ -35178,13 +35225,13 @@ function dialects_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
     Label1: {
       var k_1845494582 = 0;
       var c_1845494583 = 0;
-      var i_587208367 = 0;
-      var L_587208368 = (self_p0.pad_ctl).length;
+      var i_587208373 = 0;
+      var L_587208374 = (self_p0.pad_ctl).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208367 < L_587208368)) break Label3;
-            k_1845494582 = i_587208367;
-            c_1845494583 = self_p0.pad_ctl[chckIndx(i_587208367, 0, (self_p0.pad_ctl).length - 1)];
+          if (!(i_587208373 < L_587208374)) break Label3;
+            k_1845494582 = i_587208373;
+            c_1845494583 = self_p0.pad_ctl[chckIndx(i_587208373, 0, (self_p0.pad_ctl).length - 1)];
             var n_1845494584 = ctl_controller_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.rt.prog, c_1845494583);
             if ((n_1845494584 < 0)) {
             Temporary4 = 0;
@@ -35194,8 +35241,8 @@ function dialects_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
             }
             
             result_1845494576[Temporary4] = true;
-            i_587208367 += 1;
-            if (!(((self_p0.pad_ctl).length == L_587208368))) {
+            i_587208373 += 1;
+            if (!(((self_p0.pad_ctl).length == L_587208374))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -35204,15 +35251,15 @@ function dialects_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
     };
     Label5: {
       var d_1845494596 = 0;
-      var colontmp__587208371 = 0;
-      colontmp__587208371 = (self_p0.dial_last).length;
-      var i_587208372 = 0;
+      var colontmp__587208377 = 0;
+      colontmp__587208377 = (self_p0.dial_last).length;
+      var i_587208378 = 0;
       Label6: {
           Label7: while (true) {
-          if (!(i_587208372 < colontmp__587208371)) break Label7;
-            d_1845494596 = i_587208372;
+          if (!(i_587208378 < colontmp__587208377)) break Label7;
+            d_1845494596 = i_587208378;
             result_1845494576[self_p0.ctl_dialect[chckIndx(dial_controller_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.rt.prog, d_1845494596), 0, (self_p0.ctl_dialect).length - 1)]] = true;
-            i_587208372 = addInt(i_587208372, 1);
+            i_587208378 = addInt(i_587208378, 1);
           }
       };
     };
@@ -35236,19 +35283,19 @@ function control_at_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, kind_p1, index
   BeforeRet: {
     Label1: {
       var c_1862271944 = 0;
-      var colontmp__587208375 = 0;
-      colontmp__587208375 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.prog, 13);
-      var i_587208376 = 0;
+      var colontmp__587208381 = 0;
+      colontmp__587208381 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.prog, 13);
+      var i_587208382 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208376 < colontmp__587208375)) break Label3;
-            c_1862271944 = i_587208376;
+          if (!(i_587208382 < colontmp__587208381)) break Label3;
+            c_1862271944 = i_587208382;
             if (((ctl_kind_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.prog, c_1862271944) == kind_p1) && ((kind_p1 == 1) || (ctl_index_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.prog, c_1862271944) == index_p2)))) {
             result_1862271939 = c_1862271944;
             break BeforeRet;
             }
             
-            i_587208376 = addInt(i_587208376, 1);
+            i_587208382 = addInt(i_587208382, 1);
           }
       };
     };
@@ -35272,11 +35319,11 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
     var row_587203278 = [];
     Label1: {
       var i_587203283 = 0;
-      var i_587208321 = 0;
+      var i_587208327 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208321 < switches_p2)) break Label3;
-            i_587203283 = i_587208321;
+          if (!(i_587208327 < switches_p2)) break Label3;
+            i_587203283 = i_587208327;
             row_587203278.push(i_587203283);;
             if (((row_587203278).length == 5)) {
             var Temporary4 = nimCopy(null, row_587203278, NTI587202968);
@@ -35284,7 +35331,7 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
             row_587203278 = nimCopy(null, [], NTI587202968);
             }
             
-            i_587208321 = addInt(i_587208321, 1);
+            i_587208327 = addInt(i_587208327, 1);
           }
       };
     };
@@ -35301,13 +35348,13 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
     result_587203029.switch_n = switches_p2;
     Label6: {
       var c_587203326 = 0;
-      var colontmp__587208324 = 0;
-      colontmp__587208324 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, 13);
-      var i_587208325 = 0;
+      var colontmp__587208330 = 0;
+      colontmp__587208330 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, 13);
+      var i_587208331 = 0;
       Label7: {
           Label8: while (true) {
-          if (!(i_587208325 < colontmp__587208324)) break Label8;
-            c_587203326 = i_587208325;
+          if (!(i_587208331 < colontmp__587208330)) break Label8;
+            c_587203326 = i_587208331;
             if ((ctl_kind_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, c_587203326) == 3)) {
             result_587203029.pad_ctl.push(c_587203326);;
             result_587203029.pad_sent.push((-1));;
@@ -35315,42 +35362,42 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
             result_587203029.pad_same.push(ctl_same_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, c_587203326));;
             }
             
-            i_587208325 = addInt(i_587208325, 1);
+            i_587208331 = addInt(i_587208331, 1);
           }
       };
     };
     result_587203029.gest = nimCopy(result_587203029.gest, init_u3__bridge(addInt(switches_p2, (result_587203029.pad_ctl).length), clamp_u0__pureZstreams(hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, 25), 300, 10000)), NTI1660944391);
     Label9: {
       var k_587203407 = 0;
-      var colontmp__587208328 = 0;
-      colontmp__587208328 = controller_count_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1);
-      var i_587208329 = 0;
+      var colontmp__587208334 = 0;
+      colontmp__587208334 = controller_count_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1);
+      var i_587208335 = 0;
       Label10: {
           Label11: while (true) {
-          if (!(i_587208329 < colontmp__587208328)) break Label11;
-            k_587203407 = i_587208329;
+          if (!(i_587208335 < colontmp__587208334)) break Label11;
+            k_587203407 = i_587208335;
             result_587203029.ctl_dialect.push(dialect_of_u0__OOZOOZsrcZicaptainZcontrollers(controller_dialect_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, k_587203407)));;
             result_587203029.ctl_encoding.push(chckRange(clamp_u0__pureZstreams(controller_encoding_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, k_587203407), 0, 2), 0, 2));;
-            i_587208329 = addInt(i_587208329, 1);
+            i_587208335 = addInt(i_587208335, 1);
           }
       };
     };
     Label12: {
       var d_587203433 = 0;
-      var colontmp__587208332 = 0;
-      colontmp__587208332 = dial_count_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1);
-      var i_587208333 = 0;
+      var colontmp__587208338 = 0;
+      colontmp__587208338 = dial_count_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1);
+      var i_587208339 = 0;
       Label13: {
           Label14: while (true) {
-          if (!(i_587208333 < colontmp__587208332)) break Label14;
-            d_587203433 = i_587208333;
+          if (!(i_587208339 < colontmp__587208338)) break Label14;
+            d_587203433 = i_587208339;
             result_587203029.dial_last.push((-1));;
             result_587203029.dial_acc.push(0);;
             result_587203029.dial_set.push((-1));;
             result_587203029.dial_shown.push((-2));;
             result_587203029.dial_pos.push((-1));;
             result_587203029.dial_val.push((-1));;
-            i_587208333 = addInt(i_587208333, 1);
+            i_587208339 = addInt(i_587208339, 1);
           }
       };
     };
@@ -35365,16 +35412,16 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
     Label15: {
       var k_587203547 = 0;
       var c_587203548 = 0;
-      var i_587208336 = 0;
-      var L_587208337 = (result_587203029.pad_ctl).length;
+      var i_587208342 = 0;
+      var L_587208343 = (result_587203029.pad_ctl).length;
       Label16: {
           Label17: while (true) {
-          if (!(i_587208336 < L_587208337)) break Label17;
-            k_587203547 = i_587208336;
-            c_587203548 = result_587203029.pad_ctl[chckIndx(i_587208336, 0, (result_587203029.pad_ctl).length - 1)];
+          if (!(i_587208342 < L_587208343)) break Label17;
+            k_587203547 = i_587208342;
+            c_587203548 = result_587203029.pad_ctl[chckIndx(i_587208342, 0, (result_587203029.pad_ctl).length - 1)];
             set_doubletap_u0__OOZOOZsrcZicaptainZrulesZgestures(result_587203029.gest, addInt(switches_p2, k_587203547), (0 <= ctl_handler_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, c_587203548, 3)));
-            i_587208336 += 1;
-            if (!(((result_587203029.pad_ctl).length == L_587208337))) {
+            i_587208342 += 1;
+            if (!(((result_587203029.pad_ctl).length == L_587208343))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -35385,11 +35432,11 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
     result_587203029.switch_own = nimCopy(null, newSeq_u24__OOZOOZsrcZicaptainZrulesZcompiler(chckRange(switches_p2, 0, 2147483647)), NTI1442851862);
     Label18: {
       var i_587203593 = 0;
-      var i_587208340 = 0;
+      var i_587208346 = 0;
       Label19: {
           Label20: while (true) {
-          if (!(i_587208340 < switches_p2)) break Label20;
-            i_587203593 = i_587208340;
+          if (!(i_587208346 < switches_p2)) break Label20;
+            i_587203593 = i_587208346;
             var c_587203594 = control_at_u0__OOZOOZsrcZicaptainZrulesZruntime(result_587203029.rt, 0, addInt(i_587203593, 1));
             result_587203029.switch_own[chckIndx(i_587203593, 0, (result_587203029.switch_own).length - 1)] = (-1);
             if ((0 <= c_587203594)) {
@@ -35417,7 +35464,7 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
             }}
             result_587203029.switch_ctl[chckIndx(i_587203593, 0, (result_587203029.switch_ctl).length - 1)] = c_587203594;
             set_doubletap_u0__OOZOOZsrcZicaptainZrulesZgestures(result_587203029.gest, i_587203593, ((0 <= c_587203594) && (0 <= ctl_handler_u0__OOZOOZsrcZicaptainZrulesZprogram(prog_p1, c_587203594, 3))));
-            i_587208340 = addInt(i_587208340, 1);
+            i_587208346 = addInt(i_587208346, 1);
           }
       };
     };
@@ -35425,11 +35472,11 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
     result_587203029.exp_last = nimCopy(null, newSeq_u24__OOZOOZsrcZicaptainZrulesZcompiler(chckRange(pedals_p3, 0, 2147483647)), NTI1442851862);
     Label22: {
       var j_587203656 = 0;
-      var i_587208343 = 0;
+      var i_587208349 = 0;
       Label23: {
           Label24: while (true) {
-          if (!(i_587208343 < pedals_p3)) break Label24;
-            j_587203656 = i_587208343;
+          if (!(i_587208349 < pedals_p3)) break Label24;
+            j_587203656 = i_587208349;
             result_587203029.exp_ctl[chckIndx(j_587203656, 0, (result_587203029.exp_ctl).length - 1)] = control_at_u0__OOZOOZsrcZicaptainZrulesZruntime(result_587203029.rt, 2, addInt(j_587203656, 1));
             result_587203029.exp_last[chckIndx(j_587203656, 0, (result_587203029.exp_last).length - 1)] = (-100);
             if ((0 <= result_587203029.exp_ctl[chckIndx(j_587203656, 0, (result_587203029.exp_ctl).length - 1)])) {
@@ -35440,7 +35487,7 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
             }
             
             result_587203029.exp_same.push(Temporary25);;
-            i_587208343 = addInt(i_587208343, 1);
+            i_587208349 = addInt(i_587208349, 1);
           }
       };
     };
@@ -35458,15 +35505,15 @@ function init_u1__bridge(prog_p1, switches_p2, pedals_p3, rows_p4) {
     Label27: {
       var x_587203704 = null;
       var x_587203704_Idx = 0;
-      var i_587208347 = 0;
-      var L_587208348 = (result_587203029.touch_last).length;
+      var i_587208353 = 0;
+      var L_587208354 = (result_587203029.touch_last).length;
       Label28: {
           Label29: while (true) {
-          if (!(i_587208347 < L_587208348)) break Label29;
-            x_587203704 = result_587203029.touch_last; x_587203704_Idx = chckIndx(i_587208347, 0, (result_587203029.touch_last).length - 1);
+          if (!(i_587208353 < L_587208354)) break Label29;
+            x_587203704 = result_587203029.touch_last; x_587203704_Idx = chckIndx(i_587208353, 0, (result_587203029.touch_last).length - 1);
             x_587203704[x_587203704_Idx] = (-100);
-            i_587208347 += 1;
-            if (!(((result_587203029.touch_last).length == L_587208348))) {
+            i_587208353 += 1;
+            if (!(((result_587203029.touch_last).length == L_587208354))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -35560,13 +35607,13 @@ function str_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, idx_p1) {
     var at_1459618643 = addInt(hdr_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, 21), 1);
     Label1: {
       var __1459618648 = 0;
-      var i_587208394 = 0;
+      var i_587208400 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208394 < idx_p1)) break Label3;
-            __1459618648 = i_587208394;
+          if (!(i_587208400 < idx_p1)) break Label3;
+            __1459618648 = i_587208400;
             at_1459618643 = addInt(at_1459618643, addInt(1, divInt(addInt(w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, at_1459618643), 1), 2)));
-            i_587208394 = addInt(i_587208394, 1);
+            i_587208400 = addInt(i_587208400, 1);
           }
       };
     };
@@ -35574,11 +35621,11 @@ function str_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, idx_p1) {
     result_1459618642 = nimCopy(null, mnewString(chckRange(n_1459618653, 0, 2147483647)), NTI33554449);
     Label4: {
       var k_1459618658 = 0;
-      var i_587208397 = 0;
+      var i_587208403 = 0;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208397 < n_1459618653)) break Label6;
-            k_1459618658 = i_587208397;
+          if (!(i_587208403 < n_1459618653)) break Label6;
+            k_1459618658 = i_587208403;
             var word_1459618659 = Number(BigInt.asUintN(16, BigInt(w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(addInt(at_1459618643, 1), divInt(k_1459618658, 2))))));
             if ((modInt(k_1459618658, 2) == 0)) {
             Temporary7 = (word_1459618659 & 255);
@@ -35588,7 +35635,7 @@ function str_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, idx_p1) {
             }
             
             result_1459618642[chckIndx(k_1459618658, 0, (result_1459618642).length - 1)] = chckRange(Temporary7, 0, 255);
-            i_587208397 = addInt(i_587208397, 1);
+            i_587208403 = addInt(i_587208403, 1);
           }
       };
     };
@@ -35695,18 +35742,18 @@ function set_value_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, s_p1, v_p2) {
     if ((self_p0.linked && (0 <= x_1862271572))) {
     Label2: {
       var i_1862271582 = 0;
-      var colontmp__587208400 = 0;
-      colontmp__587208400 = (self_p0.params).length;
-      var i_587208401 = 0;
+      var colontmp__587208406 = 0;
+      colontmp__587208406 = (self_p0.params).length;
+      var i_587208407 = 0;
       Label3: {
           Label4: while (true) {
-          if (!(i_587208401 < colontmp__587208400)) break Label4;
-            i_1862271582 = i_587208401;
+          if (!(i_587208407 < colontmp__587208406)) break Label4;
+            i_1862271582 = i_587208407;
             if ((param_state_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271571, i_1862271582) == s_p1)) {
             self_p0.params[chckIndx(i_1862271582, 0, (self_p0.params).length - 1)] = chckRange(clamp_u0__pureZstreams(x_1862271572, param_min_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271571, i_1862271582), param_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271571, i_1862271582)), (-32768), 32767);
             }
             
-            i_587208401 = addInt(i_587208401, 1);
+            i_587208407 = addInt(i_587208407, 1);
           }
       };
     };
@@ -35879,15 +35926,15 @@ function apply_scene_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, sc_p1, touch_
     var e_1862271656 = scene_effects_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, sc_p1);
     Label1: {
       var k_1862271661 = 0;
-      var colontmp__587208408 = 0;
-      colontmp__587208408 = scene_effect_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, sc_p1);
-      var i_587208409 = 0;
+      var colontmp__587208414 = 0;
+      colontmp__587208414 = scene_effect_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, sc_p1);
+      var i_587208415 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208409 < colontmp__587208408)) break Label3;
-            k_1862271661 = i_587208409;
+          if (!(i_587208415 < colontmp__587208414)) break Label3;
+            k_1862271661 = i_587208415;
             send_effect_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, addInt(e_1862271656, mulInt(2, k_1862271661))), !((w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, addInt(addInt(e_1862271656, mulInt(2, k_1862271661)), 1)) == 0)));
-            i_587208409 = addInt(i_587208409, 1);
+            i_587208415 = addInt(i_587208415, 1);
           }
       };
     };
@@ -35900,15 +35947,15 @@ function apply_scene_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, sc_p1, touch_
     var pk_1862271663 = scene_picks_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, sc_p1);
     Label4: {
       var k_1862271668 = 0;
-      var colontmp__587208412 = 0;
-      colontmp__587208412 = scene_pick_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, sc_p1);
-      var i_587208413 = 0;
+      var colontmp__587208418 = 0;
+      colontmp__587208418 = scene_pick_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, sc_p1);
+      var i_587208419 = 0;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208413 < colontmp__587208412)) break Label6;
-            k_1862271668 = i_587208413;
+          if (!(i_587208419 < colontmp__587208418)) break Label6;
+            k_1862271668 = i_587208419;
             select_group_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, addInt(pk_1862271663, mulInt(2, k_1862271668))), w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271655, addInt(addInt(pk_1862271663, mulInt(2, k_1862271668)), 1)));
-            i_587208413 = addInt(i_587208413, 1);
+            i_587208419 = addInt(i_587208419, 1);
           }
       };
     };
@@ -35932,19 +35979,19 @@ function select_group_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, g_p1, v_p2) 
     if (!((m_1862271643 == (-1)))) {
     Label1: {
       var k_1862271648 = 0;
-      var colontmp__587208404 = 0;
-      colontmp__587208404 = state_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271641, s_1862271642);
-      var res_587208405 = 0;
+      var colontmp__587208410 = 0;
+      colontmp__587208410 = state_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271641, s_1862271642);
+      var res_587208411 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(res_587208405 <= colontmp__587208404)) break Label3;
-            k_1862271648 = res_587208405;
+          if (!(res_587208411 <= colontmp__587208410)) break Label3;
+            k_1862271648 = res_587208411;
             var b_1862271649 = w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271641, addInt(m_1862271643, k_1862271648));
             if ((0 <= b_1862271649)) {
             send_effect_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, b_1862271649, (k_1862271648 == v_p2));
             }
             
-            res_587208405 = addInt(res_587208405, 1);
+            res_587208411 = addInt(res_587208411, 1);
           }
       };
     };
@@ -35971,19 +36018,19 @@ function chosen_code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, s_p1, v_p2) {
     
     Label1: {
       var k_1459618068 = 0;
-      var colontmp__587208416 = 0;
-      colontmp__587208416 = chosen_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0);
-      var i_587208417 = 0;
+      var colontmp__587208422 = 0;
+      colontmp__587208422 = chosen_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0);
+      var i_587208423 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208417 < colontmp__587208416)) break Label3;
-            k_1459618068 = i_587208417;
+          if (!(i_587208423 < colontmp__587208422)) break Label3;
+            k_1459618068 = i_587208423;
             if ((chosen_state_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, k_1459618068) == s_p1)) {
             result_1459618063 = w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, addInt(chosen_table_u0__OOZOOZsrcZicaptainZrulesZprogram(p_p0, k_1459618068), v_p2));
             break BeforeRet;
             }
             
-            i_587208417 = addInt(i_587208417, 1);
+            i_587208423 = addInt(i_587208423, 1);
           }
       };
     };
@@ -36018,18 +36065,18 @@ function clear_scene_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, sc_p1) {
     var e_1862271673 = scene_effects_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271672, sc_p1);
     Label1: {
       var k_1862271678 = 0;
-      var colontmp__587208420 = 0;
-      colontmp__587208420 = scene_effect_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271672, sc_p1);
-      var i_587208421 = 0;
+      var colontmp__587208426 = 0;
+      colontmp__587208426 = scene_effect_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271672, sc_p1);
+      var i_587208427 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208421 < colontmp__587208420)) break Label3;
-            k_1862271678 = i_587208421;
+          if (!(i_587208427 < colontmp__587208426)) break Label3;
+            k_1862271678 = i_587208427;
             if (!((w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271672, addInt(addInt(e_1862271673, mulInt(2, k_1862271678)), 1)) == 0))) {
             send_effect_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, w_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862271672, addInt(e_1862271673, mulInt(2, k_1862271678))), false);
             }
             
-            i_587208421 = addInt(i_587208421, 1);
+            i_587208427 = addInt(i_587208427, 1);
           }
       };
     };
@@ -36176,11 +36223,11 @@ function run_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, entry_p1) {
             var any_true_1862271751 = false;
             Label6: {
               var __1862271756 = 0;
-              var i_587208380 = 0;
+              var i_587208386 = 0;
               Label7: {
                   Label8: while (true) {
-                  if (!(i_587208380 < a_1862271705)) break Label8;
-                    __1862271756 = i_587208380;
+                  if (!(i_587208386 < a_1862271705)) break Label8;
+                    __1862271756 = i_587208386;
                     if (!((pop_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0) == 0))) {
                     any_true_1862271751 = true;
                     }
@@ -36188,7 +36235,7 @@ function run_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, entry_p1) {
                       all_true_1862271750 = false;
                     }
                     
-                    i_587208380 = addInt(i_587208380, 1);
+                    i_587208386 = addInt(i_587208386, 1);
                   }
               };
             };
@@ -36280,17 +36327,17 @@ function run_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, entry_p1) {
             var sw_1862271794 = pop_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0);
             Label13: {
               var k_1862271799 = 0;
-              var i_587208383 = 0;
+              var i_587208389 = 0;
               Label14: {
                   Label15: while (true) {
-                  if (!(i_587208383 < 32)) break Label15;
-                    k_1862271799 = i_587208383;
+                  if (!(i_587208389 < 32)) break Label15;
+                    k_1862271799 = i_587208389;
                     if ((((sw_1862271794 == 0) || (sw_1862271794 == addInt(k_1862271799, 1))) && (0 <= self_p0.lights[chckIndx(k_1862271799, 0, (self_p0.lights).length - 1)]))) {
                     self_p0.lights[chckIndx(k_1862271799, 0, (self_p0.lights).length - 1)] = (-1);
                     self_p0.dirty = true;
                     }
                     
-                    i_587208383 = addInt(i_587208383, 1);
+                    i_587208389 = addInt(i_587208389, 1);
                   }
               };
             };
@@ -36355,30 +36402,30 @@ function run_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, entry_p1) {
             var parts_1862271828 = newSeq_u24__OOZOOZsrcZicaptainZrulesZcompiler(chckRange(a_1862271705, 0, 2147483647));
             Label19: {
               var k_1862271834 = 0;
-              var colontmp__587208386 = 0;
-              colontmp__587208386 = subInt(a_1862271705, 1);
-              var res_587208387 = colontmp__587208386;
+              var colontmp__587208392 = 0;
+              colontmp__587208392 = subInt(a_1862271705, 1);
+              var res_587208393 = colontmp__587208392;
               Label20: {
                   Label21: while (true) {
-                  if (!(0 <= res_587208387)) break Label21;
-                    k_1862271834 = res_587208387;
+                  if (!(0 <= res_587208393)) break Label21;
+                    k_1862271834 = res_587208393;
                     parts_1862271828[chckIndx(k_1862271834, 0, (parts_1862271828).length - 1)] = pop_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0);
-                    res_587208387 = subInt(res_587208387, 1);
+                    res_587208393 = subInt(res_587208393, 1);
                   }
               };
             };
             var s_1862271835 = [];
             Label22: {
               var v_1862271839 = 0;
-              var i_587208390 = 0;
-              var L_587208391 = (parts_1862271828).length;
+              var i_587208396 = 0;
+              var L_587208397 = (parts_1862271828).length;
               Label23: {
                   Label24: while (true) {
-                  if (!(i_587208390 < L_587208391)) break Label24;
-                    v_1862271839 = parts_1862271828[chckIndx(i_587208390, 0, (parts_1862271828).length - 1)];
+                  if (!(i_587208396 < L_587208397)) break Label24;
+                    v_1862271839 = parts_1862271828[chckIndx(i_587208396, 0, (parts_1862271828).length - 1)];
                     nimAddStrStr(s_1862271835, text_of_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, v_1862271839));;
-                    i_587208390 += 1;
-                    if (!(((parts_1862271828).length == L_587208391))) {
+                    i_587208396 += 1;
+                    if (!(((parts_1862271828).length == L_587208397))) {
                     failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
                     }
                     
@@ -36567,13 +36614,13 @@ function fire_u0__OOZOOZsrcZicaptainZrulesZgestures(out_events_p0, out_events_p0
 function tick_u0__OOZOOZsrcZicaptainZrulesZgestures(self_p0, now_p1, out_events_p2, out_events_p2_Idx) {
     Label1: {
       var i_1660944480 = 0;
-      var colontmp__587208424 = 0;
-      colontmp__587208424 = (self_p0.sw).length;
-      var i_587208425 = 0;
+      var colontmp__587208430 = 0;
+      colontmp__587208430 = (self_p0.sw).length;
+      var i_587208431 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208425 < colontmp__587208424)) break Label3;
-            i_1660944480 = i_587208425;
+          if (!(i_587208431 < colontmp__587208430)) break Label3;
+            i_1660944480 = i_587208431;
             if ((self_p0.sw[chckIndx(i_1660944480, 0, (self_p0.sw).length - 1)].waiting && (300n <= subInt64(now_p1, self_p0.sw[chckIndx(i_1660944480, 0, (self_p0.sw).length - 1)].wait_from)))) {
             self_p0.sw[chckIndx(i_1660944480, 0, (self_p0.sw).length - 1)].waiting = false;
             self_p0.sw[chckIndx(i_1660944480, 0, (self_p0.sw).length - 1)].pressed = true;
@@ -36590,7 +36637,7 @@ function tick_u0__OOZOOZsrcZicaptainZrulesZgestures(self_p0, now_p1, out_events_
             fire_u0__OOZOOZsrcZicaptainZrulesZgestures(out_events_p2, out_events_p2_Idx, i_1660944480, 2);
             }
             
-            i_587208425 = addInt(i_587208425, 1);
+            i_587208431 = addInt(i_587208431, 1);
           }
       };
     };
@@ -36690,12 +36737,12 @@ function deliver_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, evs_p1) {
 
     Label1: {
       var e_1845494106 = ({switch: 0, gesture: 0});
-      var i_587208429 = 0;
-      var L_587208430 = (evs_p1).length;
+      var i_587208435 = 0;
+      var L_587208436 = (evs_p1).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208429 < L_587208430)) break Label3;
-            e_1845494106 = evs_p1[chckIndx(i_587208429, 0, (evs_p1).length - 1)];
+          if (!(i_587208435 < L_587208436)) break Label3;
+            e_1845494106 = evs_p1[chckIndx(i_587208435, 0, (evs_p1).length - 1)];
             switch (e_1845494106.gesture) {
             case 0:
               Temporary4 = 0;
@@ -36720,8 +36767,8 @@ function deliver_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, evs_p1) {
             
             var c_1845494108 = Temporary5;
             switch_event_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, c_1845494108, ev_1845494107);
-            i_587208429 += 1;
-            if (!(((evs_p1).length == L_587208430))) {
+            i_587208435 += 1;
+            if (!(((evs_p1).length == L_587208436))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -36819,20 +36866,20 @@ function knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, k
     Label1: {
       Label2: {
         var r_1644167277 = 0;
-        var colontmp__587208516 = 0;
-        colontmp__587208516 = (rows_p0).length - 1;
-        var res_587208517 = colontmp__587208516;
+        var colontmp__587208522 = 0;
+        colontmp__587208522 = (rows_p0).length - 1;
+        var res_587208523 = colontmp__587208522;
         Label3: {
             Label4: while (true) {
-            if (!(0 <= res_587208517)) break Label4;
-              r_1644167277 = res_587208517;
+            if (!(0 <= res_587208523)) break Label4;
+              r_1644167277 = res_587208523;
               Label5: {
                 var right_1644167304 = false;
-                var i_587208514 = 0;
+                var i_587208520 = 0;
                 Label6: {
                     Label7: while (true) {
                     if (!true) break Label7;
-                      right_1644167304 = (Temporary8 = new Uint8Array([true, false]), Temporary8)[chckIndx(i_587208514, 0, (Temporary8).length - 1)];
+                      right_1644167304 = (Temporary8 = new Uint8Array([true, false]), Temporary8)[chckIndx(i_587208520, 0, (Temporary8).length - 1)];
                       var p_1644167305 = free_pairs_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0[chckIndx(r_1644167277, 0, (rows_p0).length - 1)], held_p1, right_1644167304);
                       if (((p_1644167305).length == 2)) {
                       result_1644167261.down = p_1644167305[chckIndx(0, 0, (p_1644167305).length - 1)];
@@ -36842,15 +36889,15 @@ function knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, k
                       break Label1;
                       }
                       
-                      if ((1 <= i_587208514)) {
+                      if ((1 <= i_587208520)) {
                       break Label6;
                       }
                       
-                      i_587208514 += 1;
+                      i_587208520 += 1;
                     }
                 };
               };
-              res_587208517 = subInt(res_587208517, 1);
+              res_587208523 = subInt(res_587208523, 1);
             }
         };
       };
@@ -36868,23 +36915,23 @@ function knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, k
     var up_1644167313 = result_1644167261.up;
     Label9: {
       var r_1644167325 = 0;
-      var res_587208525 = arrow_row_1644167266;
+      var res_587208531 = arrow_row_1644167266;
       Label10: {
           Label11: while (true) {
-          if (!(0 <= res_587208525)) break Label11;
-            r_1644167325 = res_587208525;
+          if (!(0 <= res_587208531)) break Label11;
+            r_1644167325 = res_587208531;
             if (picked_1644167311.length < 0) { for (var i = picked_1644167311.length ; i < 0 ; ++i) picked_1644167311.push({Field0: 0, Field1: 0}); }
                else { picked_1644167311.length = 0; };
             var rowHEX60gensym3_1644167334 = rows_p0[chckIndx(r_1644167325, 0, (rows_p0).length - 1)];
             Label12: {
               var kHEX60gensym3_1644167342 = 0;
-              var colontmp__587208522 = 0;
-              colontmp__587208522 = (rowHEX60gensym3_1644167334).length;
-              var i_587208523 = 0;
+              var colontmp__587208528 = 0;
+              colontmp__587208528 = (rowHEX60gensym3_1644167334).length;
+              var i_587208529 = 0;
               Label13: {
                   Label14: while (true) {
-                  if (!(i_587208523 < colontmp__587208522)) break Label14;
-                    kHEX60gensym3_1644167342 = i_587208523;
+                  if (!(i_587208529 < colontmp__587208528)) break Label14;
+                    kHEX60gensym3_1644167342 = i_587208529;
                     Label15: {
                       if (from_right_1644167267) {
                       Temporary16 = subInt((rowHEX60gensym3_1644167334).length - 1, kHEX60gensym3_1644167342);
@@ -36904,7 +36951,7 @@ function knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, k
                       }
                       
                     };
-                    i_587208523 = addInt(i_587208523, 1);
+                    i_587208529 = addInt(i_587208529, 1);
                   }
               };
             };
@@ -36912,7 +36959,7 @@ function knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, k
             break Label9;
             }
             
-            res_587208525 = subInt(res_587208525, 1);
+            res_587208531 = subInt(res_587208531, 1);
           }
       };
     };
@@ -36921,21 +36968,21 @@ function knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, k
                else { picked_1644167311.length = 0; };
     Label17: {
       var r_1644167361 = 0;
-      var res_587208533 = arrow_row_1644167266;
+      var res_587208539 = arrow_row_1644167266;
       Label18: {
           Label19: while (true) {
-          if (!(0 <= res_587208533)) break Label19;
-            r_1644167361 = res_587208533;
+          if (!(0 <= res_587208539)) break Label19;
+            r_1644167361 = res_587208539;
             var rowHEX60gensym4_1644167366 = nimCopy(null, rows_p0[chckIndx(r_1644167361, 0, (rows_p0).length - 1)], NTI1644167257);
             Label20: {
               var kHEX60gensym4_1644167374 = 0;
-              var colontmp__587208530 = 0;
-              colontmp__587208530 = (rowHEX60gensym4_1644167366).length;
-              var i_587208531 = 0;
+              var colontmp__587208536 = 0;
+              colontmp__587208536 = (rowHEX60gensym4_1644167366).length;
+              var i_587208537 = 0;
               Label21: {
                   Label22: while (true) {
-                  if (!(i_587208531 < colontmp__587208530)) break Label22;
-                    kHEX60gensym4_1644167374 = i_587208531;
+                  if (!(i_587208537 < colontmp__587208536)) break Label22;
+                    kHEX60gensym4_1644167374 = i_587208537;
                     Label23: {
                       if (from_right_1644167267) {
                       Temporary24 = subInt((rowHEX60gensym4_1644167366).length - 1, kHEX60gensym4_1644167374);
@@ -36955,11 +37002,11 @@ function knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, k
                       }
                       
                     };
-                    i_587208531 = addInt(i_587208531, 1);
+                    i_587208537 = addInt(i_587208537, 1);
                   }
               };
             };
-            res_587208533 = subInt(res_587208533, 1);
+            res_587208539 = subInt(res_587208539, 1);
           }
       };
     };
@@ -36971,49 +37018,49 @@ function knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, k
     
     Label25: {
       var a_1644167384 = 0;
-      var colontmp__587208541 = 0;
-      colontmp__587208541 = (picked_1644167311).length;
-      var i_587208542 = 0;
+      var colontmp__587208547 = 0;
+      colontmp__587208547 = (picked_1644167311).length;
+      var i_587208548 = 0;
       Label26: {
           Label27: while (true) {
-          if (!(i_587208542 < colontmp__587208541)) break Label27;
-            a_1644167384 = i_587208542;
+          if (!(i_587208548 < colontmp__587208547)) break Label27;
+            a_1644167384 = i_587208548;
             Label28: {
               var b_1644167389 = 0;
-              var colontmp__587208537 = 0;
-              var colontmp__587208538 = 0;
-              colontmp__587208537 = addInt(a_1644167384, 1);
-              colontmp__587208538 = (picked_1644167311).length;
-              var i_587208539 = colontmp__587208537;
+              var colontmp__587208543 = 0;
+              var colontmp__587208544 = 0;
+              colontmp__587208543 = addInt(a_1644167384, 1);
+              colontmp__587208544 = (picked_1644167311).length;
+              var i_587208545 = colontmp__587208543;
               Label29: {
                   Label30: while (true) {
-                  if (!(i_587208539 < colontmp__587208538)) break Label30;
-                    b_1644167389 = i_587208539;
+                  if (!(i_587208545 < colontmp__587208544)) break Label30;
+                    b_1644167389 = i_587208545;
                     if (((picked_1644167311[chckIndx(b_1644167389, 0, (picked_1644167311).length - 1)].Field0 < picked_1644167311[chckIndx(a_1644167384, 0, (picked_1644167311).length - 1)].Field0) || ((picked_1644167311[chckIndx(b_1644167389, 0, (picked_1644167311).length - 1)].Field0 == picked_1644167311[chckIndx(a_1644167384, 0, (picked_1644167311).length - 1)].Field0) && (picked_1644167311[chckIndx(b_1644167389, 0, (picked_1644167311).length - 1)].Field1 < picked_1644167311[chckIndx(a_1644167384, 0, (picked_1644167311).length - 1)].Field1)))) {
-                    var HEX3Atmp_587208549 = nimCopy(null, picked_1644167311[chckIndx(a_1644167384, 0, (picked_1644167311).length - 1)], NTI1644167296);
+                    var HEX3Atmp_587208555 = nimCopy(null, picked_1644167311[chckIndx(a_1644167384, 0, (picked_1644167311).length - 1)], NTI1644167296);
                     picked_1644167311[chckIndx(a_1644167384, 0, (picked_1644167311).length - 1)] = nimCopy(picked_1644167311[chckIndx(a_1644167384, 0, (picked_1644167311).length - 1)], picked_1644167311[chckIndx(b_1644167389, 0, (picked_1644167311).length - 1)], NTI1644167296);
-                    picked_1644167311[chckIndx(b_1644167389, 0, (picked_1644167311).length - 1)] = nimCopy(picked_1644167311[chckIndx(b_1644167389, 0, (picked_1644167311).length - 1)], HEX3Atmp_587208549, NTI1644167296);
+                    picked_1644167311[chckIndx(b_1644167389, 0, (picked_1644167311).length - 1)] = nimCopy(picked_1644167311[chckIndx(b_1644167389, 0, (picked_1644167311).length - 1)], HEX3Atmp_587208555, NTI1644167296);
                     }
                     
-                    i_587208539 = addInt(i_587208539, 1);
+                    i_587208545 = addInt(i_587208545, 1);
                   }
               };
             };
-            i_587208542 = addInt(i_587208542, 1);
+            i_587208548 = addInt(i_587208548, 1);
           }
       };
     };
     Label31: {
       var p_1644167411 = {Field0: 0, Field1: 0};
-      var i_587208546 = 0;
-      var L_587208547 = (picked_1644167311).length;
+      var i_587208552 = 0;
+      var L_587208553 = (picked_1644167311).length;
       Label32: {
           Label33: while (true) {
-          if (!(i_587208546 < L_587208547)) break Label33;
-            p_1644167411 = nimCopy(p_1644167411, picked_1644167311[chckIndx(i_587208546, 0, (picked_1644167311).length - 1)], NTI1644167296);
+          if (!(i_587208552 < L_587208553)) break Label33;
+            p_1644167411 = nimCopy(p_1644167411, picked_1644167311[chckIndx(i_587208552, 0, (picked_1644167311).length - 1)], NTI1644167296);
             result_1644167261.knobs.push(rows_p0[chckIndx(p_1644167411.Field0, 0, (rows_p0).length - 1)][chckIndx(p_1644167411.Field1, 0, (rows_p0[chckIndx(p_1644167411.Field0, 0, (rows_p0).length - 1)]).length - 1)]);;
-            i_587208546 += 1;
-            if (!(((picked_1644167311).length == L_587208547))) {
+            i_587208552 += 1;
+            if (!(((picked_1644167311).length == L_587208553))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -37038,20 +37085,20 @@ function take_u1__OOZOOZsrcZicaptainZrulesZknob95edit(want_p0, fallback_p1) {
     
     Label1: {
       var f_1644167855 = 0;
-      var i_587208442 = 0;
-      var L_587208443 = (fallback_p1).length;
+      var i_587208448 = 0;
+      var L_587208449 = (fallback_p1).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208442 < L_587208443)) break Label3;
-            f_1644167855 = fallback_p1[chckIndx(i_587208442, 0, (fallback_p1).length - 1)];
+          if (!(i_587208448 < L_587208449)) break Label3;
+            f_1644167855 = fallback_p1[chckIndx(i_587208448, 0, (fallback_p1).length - 1)];
             if ((contains_u1__OOZOOZsrcZicaptainZrulesZprogram(this.all_0, f_1644167855) && !(contains_u1__OOZOOZsrcZicaptainZrulesZprogram(this.used_1, f_1644167855)))) {
             this.used_1.push(f_1644167855);;
             result_1644167839 = f_1644167855;
             break BeforeRet;
             }
             
-            i_587208442 += 1;
-            if (!(((fallback_p1).length == L_587208443))) {
+            i_587208448 += 1;
+            if (!(((fallback_p1).length == L_587208449))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -37078,21 +37125,21 @@ function arranged_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, knob
   var result_1644167801 = ({down: 0, up: 0, knobs: []});
 
   BeforeRet: {
-    var HEX3Aenv_587208447 = null;
-    HEX3Aenv_587208447 = {m_type: NTI587204301, all_0: [], used_1: []};
+    var HEX3Aenv_587208453 = null;
+    HEX3Aenv_587208453 = {m_type: NTI587204301, all_0: [], used_1: []};
     var auto_1644167802 = knob_layout_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, knobs_p2);
     var given_1644167803 = ((0 <= arrows_p3["Field0"]) || (0 <= arrows_p3["Field1"]));
     Label1: {
       var p_1644167807 = 0;
-      var i_587208497 = 0;
-      var L_587208498 = (places_p4).length;
+      var i_587208503 = 0;
+      var L_587208504 = (places_p4).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208497 < L_587208498)) break Label3;
-            p_1644167807 = places_p4[chckIndx(i_587208497, 0, (places_p4).length - 1)];
+          if (!(i_587208503 < L_587208504)) break Label3;
+            p_1644167807 = places_p4[chckIndx(i_587208503, 0, (places_p4).length - 1)];
             given_1644167803 = (given_1644167803 || (0 <= p_1644167807));
-            i_587208497 += 1;
-            if (!(((places_p4).length == L_587208498))) {
+            i_587208503 += 1;
+            if (!(((places_p4).length == L_587208504))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -37104,39 +37151,39 @@ function arranged_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, knob
     break BeforeRet;
     }
     
-    HEX3Aenv_587208447.all_0 = [];
+    HEX3Aenv_587208453.all_0 = [];
     Label4: {
       var r_1644167826 = [];
-      var i_587208502 = 0;
-      var L_587208503 = (rows_p0).length;
+      var i_587208508 = 0;
+      var L_587208509 = (rows_p0).length;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208502 < L_587208503)) break Label6;
-            r_1644167826 = rows_p0[chckIndx(i_587208502, 0, (rows_p0).length - 1)];
-            add_u14__OOZOOZsrcZicaptainZrulesZcompiler(HEX3Aenv_587208447, "all_0", r_1644167826);
-            i_587208502 += 1;
-            if (!(((rows_p0).length == L_587208503))) {
+          if (!(i_587208508 < L_587208509)) break Label6;
+            r_1644167826 = rows_p0[chckIndx(i_587208508, 0, (rows_p0).length - 1)];
+            add_u14__OOZOOZsrcZicaptainZrulesZcompiler(HEX3Aenv_587208453, "all_0", r_1644167826);
+            i_587208508 += 1;
+            if (!(((rows_p0).length == L_587208509))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    HEX3Aenv_587208447.used_1 = nimCopy(null, [held_p1], NTI1442855351);
+    HEX3Aenv_587208453.used_1 = nimCopy(null, [held_p1], NTI1442855351);
     result_1644167801 = nimCopy(result_1644167801, {down: (-1), up: (-1), knobs: []}, NTI1644167185);
-    Temporary7 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208447); Temporary7.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary7.ClE_0 = HEX3Aenv_587208447;
+    Temporary7 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208453); Temporary7.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary7.ClE_0 = HEX3Aenv_587208453;
     result_1644167801.down = Temporary7(arrows_p3["Field0"], []);
-    Temporary8 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208447); Temporary8.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary8.ClE_0 = HEX3Aenv_587208447;
+    Temporary8 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208453); Temporary8.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary8.ClE_0 = HEX3Aenv_587208453;
     result_1644167801.up = Temporary8(arrows_p3["Field1"], []);
     var chosen_1644167908 = newSeq_u24__OOZOOZsrcZicaptainZrulesZcompiler(chckRange(knobs_p2, 0, 2147483647));
     Label9: {
       var k_1644167913 = 0;
-      var i_587208506 = 0;
+      var i_587208512 = 0;
       Label10: {
           Label11: while (true) {
-          if (!(i_587208506 < knobs_p2)) break Label11;
-            k_1644167913 = i_587208506;
-            Temporary12 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208447); Temporary12.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary12.ClE_0 = HEX3Aenv_587208447;
+          if (!(i_587208512 < knobs_p2)) break Label11;
+            k_1644167913 = i_587208512;
+            Temporary12 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208453); Temporary12.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary12.ClE_0 = HEX3Aenv_587208453;
             if ((k_1644167913 < (places_p4).length)) {
             Temporary13 = places_p4[chckIndx(k_1644167913, 0, (places_p4).length - 1)];
             }
@@ -37145,18 +37192,18 @@ function arranged_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, knob
             }
             
             chosen_1644167908[chckIndx(k_1644167913, 0, (chosen_1644167908).length - 1)] = Temporary12(Temporary13, []);
-            i_587208506 = addInt(i_587208506, 1);
+            i_587208512 = addInt(i_587208512, 1);
           }
       };
     };
     if ((result_1644167801.down < 0)) {
-    Temporary14 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208447); Temporary14.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary14.ClE_0 = HEX3Aenv_587208447;
-    result_1644167801.down = Temporary14(auto_1644167802.down, HEX3Aenv_587208447.all_0);
+    Temporary14 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208453); Temporary14.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary14.ClE_0 = HEX3Aenv_587208453;
+    result_1644167801.down = Temporary14(auto_1644167802.down, HEX3Aenv_587208453.all_0);
     }
     
     if ((result_1644167801.up < 0)) {
-    Temporary15 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208447); Temporary15.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary15.ClE_0 = HEX3Aenv_587208447;
-    result_1644167801.up = Temporary15(auto_1644167802.up, HEX3Aenv_587208447.all_0);
+    Temporary15 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208453); Temporary15.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary15.ClE_0 = HEX3Aenv_587208453;
+    result_1644167801.up = Temporary15(auto_1644167802.up, HEX3Aenv_587208453.all_0);
     }
     
     if (((result_1644167801.down < 0) || (result_1644167801.up < 0))) {
@@ -37170,13 +37217,13 @@ function arranged_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, knob
     
     Label16: {
       var k_1644167925 = 0;
-      var i_587208509 = 0;
+      var i_587208515 = 0;
       Label17: {
           Label18: while (true) {
-          if (!(i_587208509 < knobs_p2)) break Label18;
-            k_1644167925 = i_587208509;
+          if (!(i_587208515 < knobs_p2)) break Label18;
+            k_1644167925 = i_587208515;
             if ((chosen_1644167908[chckIndx(k_1644167925, 0, (chosen_1644167908).length - 1)] < 0)) {
-            Temporary19 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208447); Temporary19.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary19.ClE_0 = HEX3Aenv_587208447;
+            Temporary19 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit.bind(HEX3Aenv_587208453); Temporary19.ClP_0 = take_u1__OOZOOZsrcZicaptainZrulesZknob95edit; Temporary19.ClE_0 = HEX3Aenv_587208453;
             if ((k_1644167925 < (auto_1644167802.knobs).length)) {
             Temporary20 = auto_1644167802.knobs[chckIndx(k_1644167925, 0, (auto_1644167802.knobs).length - 1)];
             }
@@ -37184,14 +37231,14 @@ function arranged_u0__OOZOOZsrcZicaptainZrulesZknob95edit(rows_p0, held_p1, knob
             Temporary20 = (-1);
             }
             
-            chosen_1644167908[chckIndx(k_1644167925, 0, (chosen_1644167908).length - 1)] = Temporary19(Temporary20, HEX26_u0__OOZOOZsrcZicaptainZrulesZcompiler(auto_1644167802.knobs, HEX3Aenv_587208447.all_0));
+            chosen_1644167908[chckIndx(k_1644167925, 0, (chosen_1644167908).length - 1)] = Temporary19(Temporary20, HEX26_u0__OOZOOZsrcZicaptainZrulesZcompiler(auto_1644167802.knobs, HEX3Aenv_587208453.all_0));
             }
             
             if ((chosen_1644167908[chckIndx(k_1644167925, 0, (chosen_1644167908).length - 1)] < 0)) {
             break BeforeRet;
             }
             
-            i_587208509 = addInt(i_587208509, 1);
+            i_587208515 = addInt(i_587208515, 1);
           }
       };
     };
@@ -37230,19 +37277,19 @@ function sync_edit_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, now_p1) {
     Label1: {
       var i_1845494136 = 0;
       var c_1845494137 = 0;
-      var i_587208433 = 0;
-      var L_587208434 = (self_p0.switch_ctl).length;
+      var i_587208439 = 0;
+      var L_587208440 = (self_p0.switch_ctl).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208433 < L_587208434)) break Label3;
-            i_1845494136 = i_587208433;
-            c_1845494137 = self_p0.switch_ctl[chckIndx(i_587208433, 0, (self_p0.switch_ctl).length - 1)];
+          if (!(i_587208439 < L_587208440)) break Label3;
+            i_1845494136 = i_587208439;
+            c_1845494137 = self_p0.switch_ctl[chckIndx(i_587208439, 0, (self_p0.switch_ctl).length - 1)];
             if ((c_1845494137 == self_p0.edit_ctl)) {
             self_p0.edit_sw = i_1845494136;
             }
             
-            i_587208433 += 1;
-            if (!(((self_p0.switch_ctl).length == L_587208434))) {
+            i_587208439 += 1;
+            if (!(((self_p0.switch_ctl).length == L_587208440))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -37254,13 +37301,13 @@ function sync_edit_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, now_p1) {
     var first_1845494140 = ctl_first_param_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.rt.prog, self_p0.edit_ctl);
     Label4: {
       var k_1845494145 = 0;
-      var i_587208437 = 0;
+      var i_587208443 = 0;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208437 < n_1845494138)) break Label6;
-            k_1845494145 = i_587208437;
+          if (!(i_587208443 < n_1845494138)) break Label6;
+            k_1845494145 = i_587208443;
             places_1845494139.push(param_switch_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.rt.prog, addInt(first_1845494140, k_1845494145)));;
-            i_587208437 = addInt(i_587208437, 1);
+            i_587208443 = addInt(i_587208443, 1);
           }
       };
     };
@@ -37326,30 +37373,30 @@ function knob_set_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, i_p1, v_p2) {
     var cc_1862272064 = param_cc_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, i_p1);
     Label1: {
       var j_1862272069 = 0;
-      var colontmp__587208552 = 0;
-      colontmp__587208552 = (self_p0.params).length;
-      var i_587208553 = 0;
+      var colontmp__587208558 = 0;
+      colontmp__587208558 = (self_p0.params).length;
+      var i_587208559 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208553 < colontmp__587208552)) break Label3;
-            j_1862272069 = i_587208553;
+          if (!(i_587208559 < colontmp__587208558)) break Label3;
+            j_1862272069 = i_587208559;
             if (((j_1862272069 == i_p1) || ((param_word_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272069) == w_1862272063) && (param_cc_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272069) == cc_1862272064)))) {
             self_p0.params[chckIndx(j_1862272069, 0, (self_p0.params).length - 1)] = chckRange(clamp_u0__pureZstreams(x_1862272062, nimMin(param_min_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272069), param_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272069)), nimMax(param_min_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272069), param_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272069))), (-32768), 32767);
             }
             
-            i_587208553 = addInt(i_587208553, 1);
+            i_587208559 = addInt(i_587208559, 1);
           }
       };
     };
     Label4: {
       var j_1862272079 = 0;
-      var colontmp__587208556 = 0;
-      colontmp__587208556 = (self_p0.params).length;
-      var i_587208557 = 0;
+      var colontmp__587208562 = 0;
+      colontmp__587208562 = (self_p0.params).length;
+      var i_587208563 = 0;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208557 < colontmp__587208556)) break Label6;
-            j_1862272079 = i_587208557;
+          if (!(i_587208563 < colontmp__587208562)) break Label6;
+            j_1862272079 = i_587208563;
             if (((j_1862272079 == i_p1) || ((param_word_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272079) == w_1862272063) && (param_cc_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272079) == cc_1862272064)))) {
             Temporary7 = param_state_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, j_1862272079);
             }
@@ -37362,7 +37409,7 @@ function knob_set_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, i_p1, v_p2) {
             self_p0.values[chckIndx(s_1862272080, 0, (self_p0.values).length - 1)] = ((clamp_u0__pureZstreams(x_1862272062, state_min_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, s_1862272080), state_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272056, s_1862272080))) | 0);
             }
             
-            i_587208557 = addInt(i_587208557, 1);
+            i_587208563 = addInt(i_587208563, 1);
           }
       };
     };
@@ -37475,13 +37522,13 @@ function advance_to_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, now_ms_p1) {
           var best_1862272290 = (-1);
           Label3: {
             var t_1862272299 = 0;
-            var colontmp__587208561 = 0;
-            colontmp__587208561 = (self_p0.timers).length;
-            var i_587208562 = 0;
+            var colontmp__587208567 = 0;
+            colontmp__587208567 = (self_p0.timers).length;
+            var i_587208568 = 0;
             Label4: {
                 Label5: while (true) {
-                if (!(i_587208562 < colontmp__587208561)) break Label5;
-                  t_1862272299 = i_587208562;
+                if (!(i_587208568 < colontmp__587208567)) break Label5;
+                  t_1862272299 = i_587208568;
                   var x_1862272300 = nimCopy(null, self_p0.timers[chckIndx(t_1862272299, 0, (self_p0.timers).length - 1)], NTI1862270980);
                   if (((0 <= x_1862272300.code) && (x_1862272300.due <= now_ms_p1))) {
                   if ((((best_1862272290 < 0) || (x_1862272300.due < self_p0.timers[chckIndx(best_1862272290, 0, (self_p0.timers).length - 1)].due)) || ((x_1862272300.due == self_p0.timers[chckIndx(best_1862272290, 0, (self_p0.timers).length - 1)].due) && (x_1862272300.order < self_p0.timers[chckIndx(best_1862272290, 0, (self_p0.timers).length - 1)].order)))) {
@@ -37490,7 +37537,7 @@ function advance_to_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, now_ms_p1) {
                   
                   }
                   
-                  i_587208562 = addInt(i_587208562, 1);
+                  i_587208568 = addInt(i_587208568, 1);
                 }
             };
           };
@@ -37528,45 +37575,45 @@ function role_u0__OOZOOZsrcZicaptainZrulesZknob95edit(l_p0, held_p1, sw_p2) {
 
   BeforeRet: {
     if ((sw_p2 == held_p1)) {
-    var colontmp__587208564 = 1;
-    var colontmp__587208565 = (-1);
-    result_1644167455 = nimCopy(result_1644167455, {Field0: colontmp__587208564, Field1: colontmp__587208565}, NTI1644167401);
+    var colontmp__587208570 = 1;
+    var colontmp__587208571 = (-1);
+    result_1644167455 = nimCopy(result_1644167455, {Field0: colontmp__587208570, Field1: colontmp__587208571}, NTI1644167401);
     break BeforeRet;
     }
     
     if ((sw_p2 == l_p0.down)) {
-    var colontmp__587208566 = 2;
-    var colontmp__587208567 = (-1);
-    result_1644167455 = nimCopy(result_1644167455, {Field0: colontmp__587208566, Field1: colontmp__587208567}, NTI1644167401);
+    var colontmp__587208572 = 2;
+    var colontmp__587208573 = (-1);
+    result_1644167455 = nimCopy(result_1644167455, {Field0: colontmp__587208572, Field1: colontmp__587208573}, NTI1644167401);
     break BeforeRet;
     }
     
     if ((sw_p2 == l_p0.up)) {
-    var colontmp__587208568 = 3;
-    var colontmp__587208569 = (-1);
-    result_1644167455 = nimCopy(result_1644167455, {Field0: colontmp__587208568, Field1: colontmp__587208569}, NTI1644167401);
+    var colontmp__587208574 = 3;
+    var colontmp__587208575 = (-1);
+    result_1644167455 = nimCopy(result_1644167455, {Field0: colontmp__587208574, Field1: colontmp__587208575}, NTI1644167401);
     break BeforeRet;
     }
     
     Label1: {
       var k_1644167461 = 0;
       var s_1644167462 = 0;
-      var i_587208573 = 0;
-      var L_587208574 = (l_p0.knobs).length;
+      var i_587208579 = 0;
+      var L_587208580 = (l_p0.knobs).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208573 < L_587208574)) break Label3;
-            k_1644167461 = i_587208573;
-            s_1644167462 = l_p0.knobs[chckIndx(i_587208573, 0, (l_p0.knobs).length - 1)];
+          if (!(i_587208579 < L_587208580)) break Label3;
+            k_1644167461 = i_587208579;
+            s_1644167462 = l_p0.knobs[chckIndx(i_587208579, 0, (l_p0.knobs).length - 1)];
             if ((s_1644167462 == sw_p2)) {
-            var colontmp__587208571 = 4;
-            var colontmp__587208572 = k_1644167461;
-            result_1644167455 = nimCopy(result_1644167455, {Field0: colontmp__587208571, Field1: colontmp__587208572}, NTI1644167401);
+            var colontmp__587208577 = 4;
+            var colontmp__587208578 = k_1644167461;
+            result_1644167455 = nimCopy(result_1644167455, {Field0: colontmp__587208577, Field1: colontmp__587208578}, NTI1644167401);
             break BeforeRet;
             }
             
-            i_587208573 += 1;
-            if (!(((l_p0.knobs).length == L_587208574))) {
+            i_587208579 += 1;
+            if (!(((l_p0.knobs).length == L_587208580))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -37766,15 +37813,15 @@ function add_u0__OOZOOZsrcZicaptainZcontrollers(x_p0, x_p0_Idx, y_p1) {
                else { x_p0[x_p0_Idx].length = Temporary1; };
     Label2: {
       var i_1912602808 = 0;
-      var colontmp__587208581 = 0;
-      colontmp__587208581 = (y_p1).length - 1;
-      var res_587208582 = 0;
+      var colontmp__587208587 = 0;
+      colontmp__587208587 = (y_p1).length - 1;
+      var res_587208588 = 0;
       Label3: {
           Label4: while (true) {
-          if (!(res_587208582 <= colontmp__587208581)) break Label4;
-            i_1912602808 = res_587208582;
+          if (!(res_587208588 <= colontmp__587208587)) break Label4;
+            i_1912602808 = res_587208588;
             x_p0[x_p0_Idx][chckIndx(addInt(xl_1912602793, i_1912602808), 0, (x_p0[x_p0_Idx]).length - 1)] = y_p1[chckIndx(i_1912602808, 0, (y_p1).length - 1)];
-            res_587208582 = addInt(res_587208582, 1);
+            res_587208588 = addInt(res_587208588, 1);
           }
       };
     };
@@ -37789,12 +37836,12 @@ function line_u0__OOZOOZsrcZicaptainZcontrollers(s_p0) {
 
     Label1: {
       var ch_1912602834 = 0;
-      var i_587208585 = 0;
-      var L_587208586 = (s_p0).length;
+      var i_587208591 = 0;
+      var L_587208592 = (s_p0).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208585 < L_587208586)) break Label3;
-            ch_1912602834 = s_p0[chckIndx(i_587208585, 0, (s_p0).length - 1)];
+          if (!(i_587208591 < L_587208592)) break Label3;
+            ch_1912602834 = s_p0[chckIndx(i_587208591, 0, (s_p0).length - 1)];
             if ((31 <= (result_1912602833).length)) {
             break Label1;
             }
@@ -37807,8 +37854,8 @@ function line_u0__OOZOOZsrcZicaptainZcontrollers(s_p0) {
             }
             
             result_1912602833.push(Temporary4);;
-            i_587208585 += 1;
-            if (!(((s_p0).length == L_587208586))) {
+            i_587208591 += 1;
+            if (!(((s_p0).length == L_587208592))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(272, 11) `len(a) == L` the length of the string changed while iterating over it"));
             }
             
@@ -37995,19 +38042,19 @@ function knob_text_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, channel_p1, cc_
     var p_1862272496 = self_p0.prog;
     Label1: {
       var k_1862272501 = 0;
-      var colontmp__587208593 = 0;
-      colontmp__587208593 = knob_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272496);
-      var i_587208594 = 0;
+      var colontmp__587208599 = 0;
+      colontmp__587208599 = knob_count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272496);
+      var i_587208600 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208594 < colontmp__587208593)) break Label3;
-            k_1862272501 = i_587208594;
+          if (!(i_587208600 < colontmp__587208599)) break Label3;
+            k_1862272501 = i_587208600;
             if (((knob_channel_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272496, k_1862272501) == channel_p1) && (knob_cc_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272496, k_1862272501) == cc_p2))) {
             result_1862272495 = nimCopy(null, str_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272496, knob_name_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272496, k_1862272501)), NTI33554449);
             break BeforeRet;
             }
             
-            i_587208594 = addInt(i_587208594, 1);
+            i_587208600 = addInt(i_587208600, 1);
           }
       };
     };
@@ -38092,19 +38139,19 @@ function popup_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, d_p1, line2_p2, targ
     var v_1845494759 = knob_value_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, i_1845494758);
     Label2: {
       var e_1845494767 = 0;
-      var colontmp__587208589 = 0;
-      colontmp__587208589 = (self_p0.dial_last).length;
-      var i_587208590 = 0;
+      var colontmp__587208595 = 0;
+      colontmp__587208595 = (self_p0.dial_last).length;
+      var i_587208596 = 0;
       Label3: {
           Label4: while (true) {
-          if (!(i_587208590 < colontmp__587208589)) break Label4;
-            e_1845494767 = i_587208590;
+          if (!(i_587208596 < colontmp__587208595)) break Label4;
+            e_1845494767 = i_587208596;
             var j_1845494768 = dial_param_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494757, e_1845494767);
             if ((((param_word_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494757, j_1845494768) == param_word_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494757, i_1845494758)) && (param_cc_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494757, j_1845494768) == param_cc_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494757, i_1845494758))) && !((self_p0.dial_shown[chckIndx(e_1845494767, 0, (self_p0.dial_shown).length - 1)] == (-2))))) {
             self_p0.dial_shown[chckIndx(e_1845494767, 0, (self_p0.dial_shown).length - 1)] = v_1845494759;
             }
             
-            i_587208590 = addInt(i_587208590, 1);
+            i_587208596 = addInt(i_587208596, 1);
           }
       };
     };
@@ -38160,16 +38207,16 @@ function dial_move_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, d_p1, j_p2, pos_
     var first_1845494850 = dial_param_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494847, d_1845494849);
     Label2: {
       var k_1845494855 = 0;
-      var colontmp__587208577 = 0;
-      colontmp__587208577 = dial_params_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494847, d_1845494849);
-      var i_587208578 = 0;
+      var colontmp__587208583 = 0;
+      colontmp__587208583 = dial_params_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494847, d_1845494849);
+      var i_587208584 = 0;
       Label3: {
           Label4: while (true) {
-          if (!(i_587208578 < colontmp__587208577)) break Label4;
-            k_1845494855 = i_587208578;
+          if (!(i_587208584 < colontmp__587208583)) break Label4;
+            k_1845494855 = i_587208584;
             var i_1845494856 = addInt(first_1845494850, k_1845494855);
             knob_set_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, i_1845494856, scaled_u0__OOZOOZsrcZicaptainZmodelsZmidi(pos_p3, param_min_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494847, i_1845494856), param_max_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494847, i_1845494856)));
-            i_587208578 = addInt(i_587208578, 1);
+            i_587208584 = addInt(i_587208584, 1);
           }
       };
     };
@@ -38331,9 +38378,9 @@ function expression_event_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, c_p1, ev
 
 function pad_edge_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_p1, down_p2, now_p3) {
     tick_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, now_p3);
-    var evs_1845495021 = [[]];
-    edge_u0__OOZOOZsrcZicaptainZrulesZgestures(self_p0.gest, addInt(self_p0.switch_n, k_p1), down_p2, now_p3, evs_1845495021, 0);
-    deliver_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, evs_1845495021[0]);
+    var evs_1845495035 = [[]];
+    edge_u0__OOZOOZsrcZicaptainZrulesZgestures(self_p0.gest, addInt(self_p0.switch_n, k_p1), down_p2, now_p3, evs_1845495035, 0);
+    deliver_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, evs_1845495035[0]);
 
   
 }
@@ -38402,19 +38449,19 @@ function expression_input_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, j_p1, pos
     Label4: {
       var k_1845494420 = 0;
       var pc_1845494421 = 0;
-      var i_587208597 = 0;
-      var L_587208598 = (self_p0.pad_ctl).length;
+      var i_587208603 = 0;
+      var L_587208604 = (self_p0.pad_ctl).length;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208597 < L_587208598)) break Label6;
-            k_1845494420 = i_587208597;
-            pc_1845494421 = self_p0.pad_ctl[chckIndx(i_587208597, 0, (self_p0.pad_ctl).length - 1)];
+          if (!(i_587208603 < L_587208604)) break Label6;
+            k_1845494420 = i_587208603;
+            pc_1845494421 = self_p0.pad_ctl[chckIndx(i_587208603, 0, (self_p0.pad_ctl).length - 1)];
             if ((pc_1845494421 == same_index_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845494394))) {
             pad_edge_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_1845494420, down_1845494403, self_p0.clock);
             }
             
-            i_587208597 += 1;
-            if (!(((self_p0.pad_ctl).length == L_587208598))) {
+            i_587208603 += 1;
+            if (!(((self_p0.pad_ctl).length == L_587208604))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -38540,13 +38587,13 @@ function inbound_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, event_p1, channel
     
     Label1: {
       var i_1862272251 = 0;
-      var colontmp__587208602 = 0;
-      colontmp__587208602 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272241, 15);
-      var i_587208603 = 0;
+      var colontmp__587208608 = 0;
+      colontmp__587208608 = count_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272241, 15);
+      var i_587208609 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208603 < colontmp__587208602)) break Label3;
-            i_1862272251 = i_587208603;
+          if (!(i_587208609 < colontmp__587208608)) break Label3;
+            i_1862272251 = i_587208609;
             Label4: {
               if ((!((in_event_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272241, i_1862272251) == event_p1)) || !(enabled_ctl_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, in_control_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272241, i_1862272251))))) {
               break Label4;
@@ -38566,7 +38613,7 @@ function inbound_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, event_p1, channel
               self_p0.channel_in = channel_p2;
               handler_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0, in_code_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1862272241, i_1862272251));
             };
-            i_587208603 = addInt(i_587208603, 1);
+            i_587208609 = addInt(i_587208609, 1);
           }
       };
     };
@@ -38799,19 +38846,19 @@ function scale_kept_u0__OOZOOZsrcZicaptainZmodelsZpalette(c_p0, num_p1, den_p2) 
   var result_1476395187 = ({r: 0, g: 0, b: 0});
 
   BeforeRet: {
-    var HEX3Aenv_587208642 = null;
-    HEX3Aenv_587208642 = {m_type: NTI587204365, num_0: 0, den_1: 0, top_2: 0};
-    HEX3Aenv_587208642.num_0 = num_p1;
-    HEX3Aenv_587208642.den_1 = den_p2;
-    if ((HEX3Aenv_587208642.num_0 <= 0)) {
+    var HEX3Aenv_587208648 = null;
+    HEX3Aenv_587208648 = {m_type: NTI587204365, num_0: 0, den_1: 0, top_2: 0};
+    HEX3Aenv_587208648.num_0 = num_p1;
+    HEX3Aenv_587208648.den_1 = den_p2;
+    if ((HEX3Aenv_587208648.num_0 <= 0)) {
     result_1476395187 = nimCopy(result_1476395187, {r: 0, g: 0, b: 0}, NTI1476395011);
     break BeforeRet;
     }
     
-    HEX3Aenv_587208642.top_2 = nimMax(((c_p0.r) | 0), nimMax(((c_p0.g) | 0), ((c_p0.b) | 0)));
-    Temporary1 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette.bind(HEX3Aenv_587208642); Temporary1.ClP_0 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette; Temporary1.ClE_0 = HEX3Aenv_587208642;
-    Temporary2 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette.bind(HEX3Aenv_587208642); Temporary2.ClP_0 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette; Temporary2.ClE_0 = HEX3Aenv_587208642;
-    Temporary3 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette.bind(HEX3Aenv_587208642); Temporary3.ClP_0 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette; Temporary3.ClE_0 = HEX3Aenv_587208642;
+    HEX3Aenv_587208648.top_2 = nimMax(((c_p0.r) | 0), nimMax(((c_p0.g) | 0), ((c_p0.b) | 0)));
+    Temporary1 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette.bind(HEX3Aenv_587208648); Temporary1.ClP_0 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette; Temporary1.ClE_0 = HEX3Aenv_587208648;
+    Temporary2 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette.bind(HEX3Aenv_587208648); Temporary2.ClP_0 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette; Temporary2.ClE_0 = HEX3Aenv_587208648;
+    Temporary3 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette.bind(HEX3Aenv_587208648); Temporary3.ClP_0 = one_u0__OOZOOZsrcZicaptainZmodelsZpalette; Temporary3.ClE_0 = HEX3Aenv_587208648;
     result_1476395187 = nimCopy(result_1476395187, {r: Temporary1(c_p0.r), g: Temporary2(c_p0.g), b: Temporary3(c_p0.b)}, NTI1476395011);
   };
 
@@ -38892,11 +38939,11 @@ function nearest_pad_index_u0__OOZOOZsrcZicaptainZpad(rgb_p0) {
     var best_1895825642 = 2147483647;
     Label1: {
       var k_1895825655 = 0;
-      var i_587208693 = 1;
+      var i_587208699 = 1;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208693 < 128)) break Label3;
-            k_1895825655 = i_587208693;
+          if (!(i_587208699 < 128)) break Label3;
+            k_1895825655 = i_587208699;
             var p_1895825656 = PAD_PALETTE_1895825414[chckIndx(k_1895825655, 0, (PAD_PALETTE_1895825414).length - 1)];
             var dr_1895825665 = subInt(((p_1895825656 >> (16 & 31)) & 255), r_1895825635);
             var dg_1895825666 = subInt(((p_1895825656 >> (8 & 31)) & 255), g_1895825636);
@@ -38907,7 +38954,7 @@ function nearest_pad_index_u0__OOZOOZsrcZicaptainZpad(rgb_p0) {
             result_1895825626 = k_1895825655;
             }
             
-            i_587208693 = addInt(i_587208693, 1);
+            i_587208699 = addInt(i_587208699, 1);
           }
       };
     };
@@ -38924,22 +38971,22 @@ function nearest_pad_level_u0__OOZOOZsrcZicaptainZpad(level_p0) {
     Label1: {
       var k_1895825705 = 0;
       var l_1895825706 = 0;
-      var i_587208697 = 0;
+      var i_587208703 = 0;
       Label2: {
           Label3: while (true) {
           if (!true) break Label3;
-            k_1895825705 = i_587208697;
-            l_1895825706 = PAD_LEVELS_1895825415[chckIndx(i_587208697, 0, (PAD_LEVELS_1895825415).length - 1)];
+            k_1895825705 = i_587208703;
+            l_1895825706 = PAD_LEVELS_1895825415[chckIndx(i_587208703, 0, (PAD_LEVELS_1895825415).length - 1)];
             if ((absInt(subInt(l_1895825706, level_p0)) < best_1895825676)) {
             best_1895825676 = absInt(subInt(l_1895825706, level_p0));
             result_1895825671 = k_1895825705;
             }
             
-            if ((6 <= i_587208697)) {
+            if ((6 <= i_587208703)) {
             break Label2;
             }
             
-            i_587208697 += 1;
+            i_587208703 += 1;
           }
       };
     };
@@ -39001,46 +39048,46 @@ function pad_color_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_p1) {
     var Temporary1;
     var Temporary2;
 
-  var result_1845495164 = 0;
+  var result_1845495178 = 0;
 
-    var look_1845495165 = 0;
-    var blink_1845495166 = false;
-    var w_1845495167 = self_p0.pad_same[chckIndx(k_p1, 0, (self_p0.pad_same).length - 1)];
-    if (((0 <= w_1845495167) && (same_kind_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845495167) == 3))) {
-    var l_1845495172 = led_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, same_index_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845495167), false);
-    var tmpTupleAsgn_1845495173 = {Field0: l_1845495172.color, Field1: l_1845495172.blink};
-    look_1845495165 = tmpTupleAsgn_1845495173["Field0"];
-    blink_1845495166 = tmpTupleAsgn_1845495173["Field1"];
+    var look_1845495179 = 0;
+    var blink_1845495180 = false;
+    var w_1845495181 = self_p0.pad_same[chckIndx(k_p1, 0, (self_p0.pad_same).length - 1)];
+    if (((0 <= w_1845495181) && (same_kind_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845495181) == 3))) {
+    var l_1845495186 = led_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, same_index_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845495181), false);
+    var tmpTupleAsgn_1845495187 = {Field0: l_1845495186.color, Field1: l_1845495186.blink};
+    look_1845495179 = tmpTupleAsgn_1845495187["Field0"];
+    blink_1845495180 = tmpTupleAsgn_1845495187["Field1"];
     }
     else {
-    if ((0 <= w_1845495167)) {
-    var i_1845495174 = subInt(same_index_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845495167), 1);
-    if ((((same_kind_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845495167) == 0) && (0 <= i_1845495174)) && (i_1845495174 < (self_p0.sw_look).length))) {
-    Temporary1 = self_p0.sw_look[chckIndx(i_1845495174, 0, (self_p0.sw_look).length - 1)];
+    if ((0 <= w_1845495181)) {
+    var i_1845495188 = subInt(same_index_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845495181), 1);
+    if ((((same_kind_u0__OOZOOZsrcZicaptainZrulesZprogram(w_1845495181) == 0) && (0 <= i_1845495188)) && (i_1845495188 < (self_p0.sw_look).length))) {
+    Temporary1 = self_p0.sw_look[chckIndx(i_1845495188, 0, (self_p0.sw_look).length - 1)];
     }
     else {
     Temporary1 = 0;
     }
     
-    look_1845495165 = Temporary1;
+    look_1845495179 = Temporary1;
     }
     else {
-      var l_1845495182 = led_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, self_p0.pad_ctl[chckIndx(k_p1, 0, (self_p0.pad_ctl).length - 1)], false);
-      var tmpTupleAsgn_1845495183 = {Field0: l_1845495182.color, Field1: l_1845495182.blink};
-      look_1845495165 = tmpTupleAsgn_1845495183["Field0"];
-      blink_1845495166 = tmpTupleAsgn_1845495183["Field1"];
+      var l_1845495196 = led_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, self_p0.pad_ctl[chckIndx(k_p1, 0, (self_p0.pad_ctl).length - 1)], false);
+      var tmpTupleAsgn_1845495197 = {Field0: l_1845495196.color, Field1: l_1845495196.blink};
+      look_1845495179 = tmpTupleAsgn_1845495197["Field0"];
+      blink_1845495180 = tmpTupleAsgn_1845495197["Field1"];
     }
     }
     if ((pad_dialect_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_p1) == 1)) {
-    Temporary2 = minilab_rgb_u0__OOZOOZsrcZicaptainZcontrollers(look_1845495165);
+    Temporary2 = minilab_rgb_u0__OOZOOZsrcZicaptainZcontrollers(look_1845495179);
     }
     else {
-    Temporary2 = pad_light_u0__OOZOOZsrcZicaptainZpad(look_1845495165, blink_1845495166);
+    Temporary2 = pad_light_u0__OOZOOZsrcZicaptainZpad(look_1845495179, blink_1845495180);
     }
     
-    result_1845495164 = Temporary2;
+    result_1845495178 = Temporary2;
 
-  return result_1845495164;
+  return result_1845495178;
 
 }
 
@@ -39101,14 +39148,14 @@ function key_note_u0__OOZOOZsrcZicaptainZrulesZprogram(k_p0) {
 }
 
 function pad_msg_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_p1, c_p2) {
-  var result_1845495206 = ({kind: 0, channel: 0, data1: 0, data2: 0});
+  var result_1845495220 = ({kind: 0, channel: 0, data1: 0, data2: 0});
 
-    var tmpTuple_1845495207 = pad_message_of_u0__OOZOOZsrcZicaptainZpad(c_p2);
-    var ch_1845495208 = tmpTuple_1845495207["Field0"];
-    var vel_1845495209 = tmpTuple_1845495207["Field1"];
-    result_1845495206 = nimCopy(result_1845495206, note_on_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495208, Number(BigInt.asUintN(8, BigInt(key_note_u0__OOZOOZsrcZicaptainZrulesZprogram(ctl_index_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.rt.prog, self_p0.pad_ctl[chckIndx(k_p1, 0, (self_p0.pad_ctl).length - 1)]))))), Number(BigInt.asUintN(8, BigInt(vel_1845495209)))), NTI1560281093);
+    var tmpTuple_1845495221 = pad_message_of_u0__OOZOOZsrcZicaptainZpad(c_p2);
+    var ch_1845495222 = tmpTuple_1845495221["Field0"];
+    var vel_1845495223 = tmpTuple_1845495221["Field1"];
+    result_1845495220 = nimCopy(result_1845495220, note_on_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495222, Number(BigInt.asUintN(8, BigInt(key_note_u0__OOZOOZsrcZicaptainZrulesZprogram(ctl_index_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.rt.prog, self_p0.pad_ctl[chckIndx(k_p1, 0, (self_p0.pad_ctl).length - 1)]))))), Number(BigInt.asUintN(8, BigInt(vel_1845495223)))), NTI1560281093);
 
-  return result_1845495206;
+  return result_1845495220;
 
 }
 
@@ -39137,10 +39184,10 @@ function send_pad_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_p1, c_p2) {
     self_p0.sysex_out.push(minilab_color_u0__OOZOOZsrcZicaptainZcontrollers(ctl_place_u0__OOZOOZsrcZicaptainZrulesZprogram(self_p0.rt.prog, self_p0.pad_ctl[chckIndx(k_p1, 0, (self_p0.pad_ctl).length - 1)]), c_p2));;
     }
     else {
-      var m_1845495221 = pad_msg_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_p1, c_p2);
-      var Temporary1 = nimCopy(null, m_1845495221, NTI1560281093);
+      var m_1845495235 = pad_msg_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_p1, c_p2);
+      var Temporary1 = nimCopy(null, m_1845495235, NTI1560281093);
       self_p0.pad_out.push(Temporary1);;
-      sent_pad_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, m_1845495221);
+      sent_pad_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, m_1845495235);
     }
     
     self_p0.pad_sent[chckIndx(k_p1, 0, (self_p0.pad_sent).length - 1)] = c_p2;
@@ -39153,13 +39200,13 @@ function knob_changes_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
     var one_1845494772 = (-1);
     Label1: {
       var d_1845494780 = 0;
-      var colontmp__587208705 = 0;
-      colontmp__587208705 = (self_p0.dial_last).length;
-      var i_587208706 = 0;
+      var colontmp__587208711 = 0;
+      colontmp__587208711 = (self_p0.dial_last).length;
+      var i_587208712 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208706 < colontmp__587208705)) break Label3;
-            d_1845494780 = i_587208706;
+          if (!(i_587208712 < colontmp__587208711)) break Label3;
+            d_1845494780 = i_587208712;
             Label4: {
               if (((self_p0.dial_shown[chckIndx(d_1845494780, 0, (self_p0.dial_shown).length - 1)] == (-2)) || (dial_param_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494771, d_1845494780) < 0))) {
               break Label4;
@@ -39179,7 +39226,7 @@ function knob_changes_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
               }
               
             };
-            i_587208706 = addInt(i_587208706, 1);
+            i_587208712 = addInt(i_587208712, 1);
           }
       };
     };
@@ -39203,31 +39250,31 @@ function refresh_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
     
     self_p0.rt.dirty = false;
     Label1: {
-      var i_1845495327 = 0;
-      var c_1845495328 = 0;
-      var i_587208629 = 0;
-      var L_587208630 = (self_p0.switch_ctl).length;
+      var i_1845495341 = 0;
+      var c_1845495342 = 0;
+      var i_587208635 = 0;
+      var L_587208636 = (self_p0.switch_ctl).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208629 < L_587208630)) break Label3;
-            i_1845495327 = i_587208629;
-            c_1845495328 = self_p0.switch_ctl[chckIndx(i_587208629, 0, (self_p0.switch_ctl).length - 1)];
-            if ((0 <= c_1845495328)) {
-            var l_1845495329 = led_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, c_1845495328, true);
-            self_p0.colors[chckIndx(i_1845495327, 0, (self_p0.colors).length - 1)] = l_1845495329.color;
-            self_p0.blinks[chckIndx(i_1845495327, 0, (self_p0.blinks).length - 1)] = l_1845495329.blink;
-            if ((0 <= self_p0.switch_own[chckIndx(i_1845495327, 0, (self_p0.switch_own).length - 1)])) {
-            Temporary4 = led_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, self_p0.switch_own[chckIndx(i_1845495327, 0, (self_p0.switch_own).length - 1)], true).label;
+          if (!(i_587208635 < L_587208636)) break Label3;
+            i_1845495341 = i_587208635;
+            c_1845495342 = self_p0.switch_ctl[chckIndx(i_587208635, 0, (self_p0.switch_ctl).length - 1)];
+            if ((0 <= c_1845495342)) {
+            var l_1845495343 = led_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, c_1845495342, true);
+            self_p0.colors[chckIndx(i_1845495341, 0, (self_p0.colors).length - 1)] = l_1845495343.color;
+            self_p0.blinks[chckIndx(i_1845495341, 0, (self_p0.blinks).length - 1)] = l_1845495343.blink;
+            if ((0 <= self_p0.switch_own[chckIndx(i_1845495341, 0, (self_p0.switch_own).length - 1)])) {
+            Temporary4 = led_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt, self_p0.switch_own[chckIndx(i_1845495341, 0, (self_p0.switch_own).length - 1)], true).label;
             }
             else {
-            Temporary4 = l_1845495329.label;
+            Temporary4 = l_1845495343.label;
             }
             
-            self_p0.labels[chckIndx(i_1845495327, 0, (self_p0.labels).length - 1)] = nimCopy(null, Temporary4, NTI33554449);
+            self_p0.labels[chckIndx(i_1845495341, 0, (self_p0.labels).length - 1)] = nimCopy(null, Temporary4, NTI33554449);
             }
             
-            i_587208629 += 1;
-            if (!(((self_p0.switch_ctl).length == L_587208630))) {
+            i_587208635 += 1;
+            if (!(((self_p0.switch_ctl).length == L_587208636))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -39235,26 +39282,26 @@ function refresh_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
       };
     };
     Label5: {
-      var k_1845495337 = 0;
-      var colontmp__587208634 = 0;
-      colontmp__587208634 = (self_p0.pad_ctl).length;
-      var i_587208635 = 0;
+      var k_1845495351 = 0;
+      var colontmp__587208640 = 0;
+      colontmp__587208640 = (self_p0.pad_ctl).length;
+      var i_587208641 = 0;
       Label6: {
           Label7: while (true) {
-          if (!(i_587208635 < colontmp__587208634)) break Label7;
-            k_1845495337 = i_587208635;
+          if (!(i_587208641 < colontmp__587208640)) break Label7;
+            k_1845495351 = i_587208641;
             Label8: {
-              if ((self_p0.pad_sent[chckIndx(k_1845495337, 0, (self_p0.pad_sent).length - 1)] < 0)) {
+              if ((self_p0.pad_sent[chckIndx(k_1845495351, 0, (self_p0.pad_sent).length - 1)] < 0)) {
               break Label8;
               }
               
-              var c_1845495338 = pad_color_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_1845495337);
-              if (!((c_1845495338 == self_p0.pad_sent[chckIndx(k_1845495337, 0, (self_p0.pad_sent).length - 1)]))) {
-              send_pad_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_1845495337, c_1845495338);
+              var c_1845495352 = pad_color_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_1845495351);
+              if (!((c_1845495352 == self_p0.pad_sent[chckIndx(k_1845495351, 0, (self_p0.pad_sent).length - 1)]))) {
+              send_pad_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, k_1845495351, c_1845495352);
               }
               
             };
-            i_587208635 = addInt(i_587208635, 1);
+            i_587208641 = addInt(i_587208641, 1);
           }
       };
     };
@@ -39303,13 +39350,13 @@ function dial_of_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, m_p1) {
     var p_1845494610 = self_p0.rt.prog;
     Label1: {
       var d_1845494618 = 0;
-      var colontmp__587208710 = 0;
-      colontmp__587208710 = (self_p0.dial_last).length;
-      var i_587208711 = 0;
+      var colontmp__587208716 = 0;
+      colontmp__587208716 = (self_p0.dial_last).length;
+      var i_587208717 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208711 < colontmp__587208710)) break Label3;
-            d_1845494618 = i_587208711;
+          if (!(i_587208717 < colontmp__587208716)) break Label3;
+            d_1845494618 = i_587208717;
             Label4: {
               if (!((controller_channel_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494610, dial_controller_u0__OOZOOZsrcZicaptainZrulesZprogram(p_1845494610, d_1845494618)) == m_p1.channel))) {
               break Label4;
@@ -39326,7 +39373,7 @@ function dial_of_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, m_p1) {
               }
               
             };
-            i_587208711 = addInt(i_587208711, 1);
+            i_587208717 = addInt(i_587208717, 1);
           }
       };
     };
@@ -39347,49 +39394,49 @@ function note_off_u0__OOZOOZsrcZicaptainZmodelsZmidi(channel_p0, note_p1, veloci
 }
 
 function take_routed_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
-  var result_1845495026 = [];
+  var result_1845495040 = [];
 
     refresh_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0);
     Label1: {
-      var o_1845495048 = ({kind: 0, channel: 0, output: 0, number: 0, value: 0, msb: 0, lsb: 0});
-      var i_587208621 = 0;
-      var L_587208622 = (self_p0.rt.sent).length;
+      var o_1845495062 = ({kind: 0, channel: 0, output: 0, number: 0, value: 0, msb: 0, lsb: 0});
+      var i_587208627 = 0;
+      var L_587208628 = (self_p0.rt.sent).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208621 < L_587208622)) break Label3;
-            o_1845495048 = nimCopy(o_1845495048, self_p0.rt.sent[chckIndx(i_587208621, 0, (self_p0.rt.sent).length - 1)], NTI1862270979);
-            var ch_1845495054 = clamp_u0__pureZstreams(o_1845495048.channel, 1, 16);
-            switch (o_1845495048.kind) {
+          if (!(i_587208627 < L_587208628)) break Label3;
+            o_1845495062 = nimCopy(o_1845495062, self_p0.rt.sent[chckIndx(i_587208627, 0, (self_p0.rt.sent).length - 1)], NTI1862270979);
+            var ch_1845495068 = clamp_u0__pureZstreams(o_1845495062.channel, 1, 16);
+            switch (o_1845495062.kind) {
             case 1:
-              var m_1845495055 = cc_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495054, Number(BigInt.asUintN(8, BigInt(o_1845495048.number))), Number(BigInt.asUintN(8, BigInt(o_1845495048.value))));
-              if ((0 <= dial_of_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, m_1845495055))) {
-              sent_pad_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, m_1845495055);
+              var m_1845495069 = cc_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495068, Number(BigInt.asUintN(8, BigInt(o_1845495062.number))), Number(BigInt.asUintN(8, BigInt(o_1845495062.value))));
+              if ((0 <= dial_of_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, m_1845495069))) {
+              sent_pad_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, m_1845495069);
               }
               
-              result_1845495026.push({Field0: nimCopy(null, m_1845495055, NTI1560281093), Field1: o_1845495048.output});;
+              result_1845495040.push({Field0: nimCopy(null, m_1845495069, NTI1560281093), Field1: o_1845495062.output});;
               break;
             case 3:
-              if ((0 < o_1845495048.value)) {
-              result_1845495026.push({Field0: note_on_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495054, Number(BigInt.asUintN(8, BigInt(o_1845495048.number))), Number(BigInt.asUintN(8, BigInt(o_1845495048.value)))), Field1: o_1845495048.output});;
+              if ((0 < o_1845495062.value)) {
+              result_1845495040.push({Field0: note_on_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495068, Number(BigInt.asUintN(8, BigInt(o_1845495062.number))), Number(BigInt.asUintN(8, BigInt(o_1845495062.value)))), Field1: o_1845495062.output});;
               }
               else {
-              result_1845495026.push({Field0: note_off_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495054, Number(BigInt.asUintN(8, BigInt(o_1845495048.number))), 0), Field1: o_1845495048.output});;
+              result_1845495040.push({Field0: note_off_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495068, Number(BigInt.asUintN(8, BigInt(o_1845495062.number))), 0), Field1: o_1845495062.output});;
               }
               
               break;
             case 2:
-              if ((0 <= o_1845495048.msb)) {
-              result_1845495026.push({Field0: cc_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495054, 0, Number(BigInt.asUintN(8, BigInt((o_1845495048.msb & 127))))), Field1: o_1845495048.output});;
-              result_1845495026.push({Field0: cc_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495054, 32, Number(BigInt.asUintN(8, BigInt((o_1845495048.lsb & 127))))), Field1: o_1845495048.output});;
+              if ((0 <= o_1845495062.msb)) {
+              result_1845495040.push({Field0: cc_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495068, 0, Number(BigInt.asUintN(8, BigInt((o_1845495062.msb & 127))))), Field1: o_1845495062.output});;
+              result_1845495040.push({Field0: cc_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495068, 32, Number(BigInt.asUintN(8, BigInt((o_1845495062.lsb & 127))))), Field1: o_1845495062.output});;
               }
               
-              result_1845495026.push({Field0: program_change_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495054, Number(BigInt.asUintN(8, BigInt(o_1845495048.number)))), Field1: o_1845495048.output});;
+              result_1845495040.push({Field0: program_change_u0__OOZOOZsrcZicaptainZmodelsZmidi(ch_1845495068, Number(BigInt.asUintN(8, BigInt(o_1845495062.number)))), Field1: o_1845495062.output});;
               break;
             case 0:
               break;
             }
-            i_587208621 += 1;
-            if (!(((self_p0.rt.sent).length == L_587208622))) {
+            i_587208627 += 1;
+            if (!(((self_p0.rt.sent).length == L_587208628))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -39399,16 +39446,16 @@ function take_routed_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
     if (self_p0.rt.sent.length < 0) { for (var i = self_p0.rt.sent.length ; i < 0 ; ++i) self_p0.rt.sent.push(({kind: 0, channel: 0, output: 0, number: 0, value: 0, msb: 0, lsb: 0})); }
                else { self_p0.rt.sent.length = 0; };
     Label4: {
-      var m_1845495067 = ({kind: 0, channel: 0, data1: 0, data2: 0});
-      var i_587208625 = 0;
-      var L_587208626 = (self_p0.pad_out).length;
+      var m_1845495081 = ({kind: 0, channel: 0, data1: 0, data2: 0});
+      var i_587208631 = 0;
+      var L_587208632 = (self_p0.pad_out).length;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208625 < L_587208626)) break Label6;
-            m_1845495067 = nimCopy(m_1845495067, self_p0.pad_out[chckIndx(i_587208625, 0, (self_p0.pad_out).length - 1)], NTI1560281093);
-            result_1845495026.push({Field0: nimCopy(null, m_1845495067, NTI1560281093), Field1: 0});;
-            i_587208625 += 1;
-            if (!(((self_p0.pad_out).length == L_587208626))) {
+          if (!(i_587208631 < L_587208632)) break Label6;
+            m_1845495081 = nimCopy(m_1845495081, self_p0.pad_out[chckIndx(i_587208631, 0, (self_p0.pad_out).length - 1)], NTI1560281093);
+            result_1845495040.push({Field0: nimCopy(null, m_1845495081, NTI1560281093), Field1: 0});;
+            i_587208631 += 1;
+            if (!(((self_p0.pad_out).length == L_587208632))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -39418,30 +39465,30 @@ function take_routed_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
     if (self_p0.pad_out.length < 0) { for (var i = self_p0.pad_out.length ; i < 0 ; ++i) self_p0.pad_out.push(({kind: 0, channel: 0, data1: 0, data2: 0})); }
                else { self_p0.pad_out.length = 0; };
 
-  return result_1845495026;
+  return result_1845495040;
 
 }
 
 function take_midi_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
-  var result_1845495110 = [];
+  var result_1845495124 = [];
 
     Label1: {
-      var m_1845495132 = ({kind: 0, channel: 0, data1: 0, data2: 0});
-      var __1845495133 = 0;
-      var colontmp__587208612 = [];
-      colontmp__587208612 = take_routed_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0);
-      var i_587208614 = 0;
-      var L_587208615 = (colontmp__587208612).length;
+      var m_1845495146 = ({kind: 0, channel: 0, data1: 0, data2: 0});
+      var __1845495147 = 0;
+      var colontmp__587208618 = [];
+      colontmp__587208618 = take_routed_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0);
+      var i_587208620 = 0;
+      var L_587208621 = (colontmp__587208618).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208614 < L_587208615)) break Label3;
-            var colontmp__587208618 = nimCopy(null, colontmp__587208612[chckIndx(i_587208614, 0, (colontmp__587208612).length - 1)], NTI1845494652);
-            m_1845495132 = nimCopy(m_1845495132, colontmp__587208618["Field0"], NTI1560281093);
-            __1845495133 = colontmp__587208618["Field1"];
-            var Temporary4 = nimCopy(null, m_1845495132, NTI1560281093);
-            result_1845495110.push(Temporary4);;
-            i_587208614 += 1;
-            if (!(((colontmp__587208612).length == L_587208615))) {
+          if (!(i_587208620 < L_587208621)) break Label3;
+            var colontmp__587208624 = nimCopy(null, colontmp__587208618[chckIndx(i_587208620, 0, (colontmp__587208618).length - 1)], NTI1845494657);
+            m_1845495146 = nimCopy(m_1845495146, colontmp__587208624["Field0"], NTI1560281093);
+            __1845495147 = colontmp__587208624["Field1"];
+            var Temporary4 = nimCopy(null, m_1845495146, NTI1560281093);
+            result_1845495124.push(Temporary4);;
+            i_587208620 += 1;
+            if (!(((colontmp__587208618).length == L_587208621))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -39449,7 +39496,7 @@ function take_midi_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
       };
     };
 
-  return result_1845495110;
+  return result_1845495124;
 
 }
 
@@ -39478,14 +39525,14 @@ function js_take_midi_u0__bridge() {
     if (sim_loaded_587202571[0]) {
     Label1: {
       var m_587204032 = ({kind: 0, channel: 0, data1: 0, data2: 0});
-      var colontmp__587208606 = [];
-      colontmp__587208606 = take_midi_u0__OOZOOZsrcZicaptainZrulesZplayer(sim_587202569[0]);
-      var i_587208608 = 0;
-      var L_587208609 = (colontmp__587208606).length;
+      var colontmp__587208612 = [];
+      colontmp__587208612 = take_midi_u0__OOZOOZsrcZicaptainZrulesZplayer(sim_587202569[0]);
+      var i_587208614 = 0;
+      var L_587208615 = (colontmp__587208612).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208608 < L_587208609)) break Label3;
-            m_587204032 = nimCopy(m_587204032, colontmp__587208606[chckIndx(i_587208608, 0, (colontmp__587208606).length - 1)], NTI1560281093);
+          if (!(i_587208614 < L_587208615)) break Label3;
+            m_587204032 = nimCopy(m_587204032, colontmp__587208612[chckIndx(i_587208614, 0, (colontmp__587208612).length - 1)], NTI1560281093);
             switch (m_587204032.kind) {
             case 0:
               Temporary4 = ([67,67,32]).concat(HEX24_u7__systemZdollars(m_587204032.data1),[32,61,32],HEX24_u7__systemZdollars(m_587204032.data2));
@@ -39502,8 +39549,8 @@ function js_take_midi_u0__bridge() {
             }
             var s_587204033 = nimCopy(null, Temporary4, NTI33554449);
             lines_587204028.push(toJSStr(([99,104]).concat(HEX24_u1__systemZdollars(m_587204032.channel),[32,32],s_587204033)));;
-            i_587208608 += 1;
-            if (!(((colontmp__587208606).length == L_587208609))) {
+            i_587208614 += 1;
+            if (!(((colontmp__587208612).length == L_587208615))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -39653,7 +39700,7 @@ function look_now_u0__OOZOOZsrcZicaptainZpad(v_p0, b_p1, now_p2) {
 function switch_look_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, i_p1, now_p2, beat_p3) {
     var Temporary1;
 
-  var result_1845495347 = 0;
+  var result_1845495361 = 0;
 
   BeforeRet: {
     if ((((i_p1 < 0) || ((self_p0.switch_ctl).length <= i_p1)) || (self_p0.switch_ctl[chckIndx(i_p1, 0, (self_p0.switch_ctl).length - 1)] < 0))) {
@@ -39668,7 +39715,7 @@ function switch_look_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, i_p1, now_p2, 
     Temporary1 = 0;
     }
     
-    result_1845495347 = Temporary1;
+    result_1845495361 = Temporary1;
     break BeforeRet;
     }
     
@@ -39677,19 +39724,19 @@ function switch_look_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, i_p1, now_p2, 
     break BeforeRet;
     }
     
-    result_1845495347 = look_now_u0__OOZOOZsrcZicaptainZpad(self_p0.colors[chckIndx(i_p1, 0, (self_p0.colors).length - 1)], beat_p3, Number(BigInt.asUintN(32, (now_p2 & 4294967295n))));
+    result_1845495361 = look_now_u0__OOZOOZsrcZicaptainZpad(self_p0.colors[chckIndx(i_p1, 0, (self_p0.colors).length - 1)], beat_p3, Number(BigInt.asUintN(32, (now_p2 & 4294967295n))));
   };
 
-  return result_1845495347;
+  return result_1845495361;
 
 }
 
 function switch_led_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, i_p1, now_p2, beat_p3) {
-  var result_1845495362 = ({r: 0, g: 0, b: 0});
+  var result_1845495376 = ({r: 0, g: 0, b: 0});
 
-    result_1845495362 = nimCopy(result_1845495362, led_of_look_u0__OOZOOZsrcZicaptainZmodelsZpalette(switch_look_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, i_p1, now_p2, beat_p3)), NTI1476395011);
+    result_1845495376 = nimCopy(result_1845495376, led_of_look_u0__OOZOOZsrcZicaptainZmodelsZpalette(switch_look_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, i_p1, now_p2, beat_p3)), NTI1476395011);
 
-  return result_1845495362;
+  return result_1845495376;
 
 }
 
@@ -39703,19 +39750,19 @@ function init_u2__OOZOOZsrcZicaptainZpad() {
 }
 
 function switch_label_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0, i_p1) {
-  var result_1845495491 = [];
+  var result_1845495505 = [];
 
   BeforeRet: {
     if (((i_p1 < 0) || ((self_p0.switch_ctl).length <= i_p1))) {
-    result_1845495491 = nimCopy(null, [], NTI33554449);
+    result_1845495505 = nimCopy(null, [], NTI33554449);
     break BeforeRet;
     }
     
     refresh_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0);
-    result_1845495491 = nimCopy(null, self_p0.labels[chckIndx(i_p1, 0, (self_p0.labels).length - 1)], NTI33554449);
+    result_1845495505 = nimCopy(null, self_p0.labels[chckIndx(i_p1, 0, (self_p0.labels).length - 1)], NTI33554449);
   };
 
-  return result_1845495491;
+  return result_1845495505;
 
 }
 
@@ -39725,11 +39772,11 @@ function js_leds_u0__bridge(now_p0) {
     var out_leds_587204041 = [];
     Label1: {
       var i_587204046 = 0;
-      var i_587208714 = 0;
+      var i_587208720 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208714 < 10)) break Label3;
-            i_587204046 = i_587208714;
+          if (!(i_587208720 < 10)) break Label3;
+            i_587204046 = i_587208720;
             var o_587204047 = {};
             if (sim_loaded_587202571[0]) {
             var c_587204048 = switch_led_u0__OOZOOZsrcZicaptainZrulesZplayer(sim_587202569[0], i_587204046, chckRange(BigInt(Math.trunc(now_p0)), (-9223372036854775808n), 9223372036854775807n), init_u2__OOZOOZsrcZicaptainZpad());
@@ -39742,7 +39789,7 @@ function js_leds_u0__bridge(now_p0) {
             }
             
             out_leds_587204041.push(o_587204047);;
-            i_587208714 = addInt(i_587208714, 1);
+            i_587208720 = addInt(i_587208720, 1);
           }
       };
     };
@@ -39772,13 +39819,13 @@ function js_states_u0__bridge() {
     Label1: {
       var s_587204109 = 0;
       var id_587204110 = [];
-      var i_587208717 = 0;
-      var L_587208718 = (sim_syms_587202570[0].states).length;
+      var i_587208723 = 0;
+      var L_587208724 = (sim_syms_587202570[0].states).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208717 < L_587208718)) break Label3;
-            s_587204109 = i_587208717;
-            id_587204110 = sim_syms_587202570[0].states[chckIndx(i_587208717, 0, (sim_syms_587202570[0].states).length - 1)];
+          if (!(i_587208723 < L_587208724)) break Label3;
+            s_587204109 = i_587208723;
+            id_587204110 = sim_syms_587202570[0].states[chckIndx(i_587208723, 0, (sim_syms_587202570[0].states).length - 1)];
             var o_587204111 = {};
             o_587204111.id = toJSStr(id_587204110);
             var v_587204122 = value_u3__OOZOOZsrcZicaptainZrulesZruntime(sim_587202569[0].rt, s_587204109);
@@ -39802,8 +39849,8 @@ function js_states_u0__bridge() {
             }
             o_587204111.value = toJSStr(Temporary4);
             xs_587204103.push(o_587204111);;
-            i_587208717 += 1;
-            if (!(((sim_syms_587202570[0].states).length == L_587208718))) {
+            i_587208723 += 1;
+            if (!(((sim_syms_587202570[0].states).length == L_587208724))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -39823,9 +39870,9 @@ function edit_status_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0) {
 
   BeforeRet: {
     if ((self_p0.editing < 0)) {
-    var colontmp__587208720 = [];
-    var colontmp__587208721 = 0;
-    result_1862272375 = nimCopy(result_1862272375, {Field0: nimCopy(null, colontmp__587208720, NTI33554449), Field1: colontmp__587208721}, NTI1862271803);
+    var colontmp__587208726 = [];
+    var colontmp__587208727 = 0;
+    result_1862272375 = nimCopy(result_1862272375, {Field0: nimCopy(null, colontmp__587208726, NTI33554449), Field1: colontmp__587208727}, NTI1862271803);
     break BeforeRet;
     }
     
@@ -39866,12 +39913,12 @@ function next_due_u0__OOZOOZsrcZicaptainZrulesZgestures(self_p0) {
     result_1660944513 = (-1n);
     Label1: {
       var t_1660944531 = ({has_doubletap: false, down: false, down_at: 0n, hold_fired: false, waiting: false, wait_from: 0n, released_early: false, pressed: false, swallow: false});
-      var i_587208724 = 0;
-      var L_587208725 = (self_p0.sw).length;
+      var i_587208730 = 0;
+      var L_587208731 = (self_p0.sw).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208724 < L_587208725)) break Label3;
-            t_1660944531 = self_p0.sw[chckIndx(i_587208724, 0, (self_p0.sw).length - 1)];
+          if (!(i_587208730 < L_587208731)) break Label3;
+            t_1660944531 = self_p0.sw[chckIndx(i_587208730, 0, (self_p0.sw).length - 1)];
             var due_1660944532 = (-1n);
             if (t_1660944531.waiting) {
             due_1660944532 = addInt64(t_1660944531.wait_from, 300n);
@@ -39885,8 +39932,8 @@ function next_due_u0__OOZOOZsrcZicaptainZrulesZgestures(self_p0) {
             result_1660944513 = due_1660944532;
             }
             
-            i_587208724 += 1;
-            if (!(((self_p0.sw).length == L_587208725))) {
+            i_587208730 += 1;
+            if (!(((self_p0.sw).length == L_587208731))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -39904,18 +39951,18 @@ function next_due_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0) {
     result_1862272304 = (-1n);
     Label1: {
       var t_1862272322 = ({due: 0n, order: 0, code: 0});
-      var i_587208729 = 0;
-      var L_587208730 = (self_p0.timers).length;
+      var i_587208735 = 0;
+      var L_587208736 = (self_p0.timers).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208729 < L_587208730)) break Label3;
-            t_1862272322 = self_p0.timers[chckIndx(i_587208729, 0, (self_p0.timers).length - 1)];
+          if (!(i_587208735 < L_587208736)) break Label3;
+            t_1862272322 = self_p0.timers[chckIndx(i_587208735, 0, (self_p0.timers).length - 1)];
             if (((0 <= t_1862272322.code) && ((result_1862272304 < 0n) || (t_1862272322.due < result_1862272304)))) {
             result_1862272304 = t_1862272322.due;
             }
             
-            i_587208729 += 1;
-            if (!(((self_p0.timers).length == L_587208730))) {
+            i_587208735 += 1;
+            if (!(((self_p0.timers).length == L_587208736))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -39933,16 +39980,16 @@ function HEX3DHEX3D_u8__OOZOOZsrcZicaptainZrulesZplayer(x_p0, y_p1) {
   BeforeRet: {
     Label1: {
       var f_1845494814 = 0;
-      var res_587208734 = 0;
+      var res_587208740 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(res_587208734 <= 1)) break Label3;
-            f_1845494814 = res_587208734;
+          if (!(res_587208740 <= 1)) break Label3;
+            f_1845494814 = res_587208740;
             if (!(eqStrings(x_p0[chckIndx(f_1845494814, 0, (x_p0).length - 1)], y_p1[chckIndx(f_1845494814, 0, (y_p1).length - 1)]))) {
             break BeforeRet;
             }
             
-            res_587208734 = addInt(res_587208734, 1);
+            res_587208740 = addInt(res_587208740, 1);
           }
       };
     };
@@ -40020,10 +40067,10 @@ function next_due_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
     var Temporary4;
     var Temporary5;
 
-  var result_1845495156 = 0n;
+  var result_1845495170 = 0n;
 
-    var a_1845495157 = next_due_u0__OOZOOZsrcZicaptainZrulesZgestures(self_p0.gest);
-    var b_1845495158 = next_due_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt);
+    var a_1845495171 = next_due_u0__OOZOOZsrcZicaptainZrulesZgestures(self_p0.gest);
+    var b_1845495172 = next_due_u0__OOZOOZsrcZicaptainZrulesZruntime(self_p0.rt);
     if (knob_editing_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0)) {
     if (!((self_p0.arrow == 0))) {
     Temporary1 = self_p0.next_step;
@@ -40032,54 +40079,54 @@ function next_due_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0) {
     Temporary1 = addInt64(self_p0.last_input, 60000n);
     }
     
-    var e_1845495159 = Temporary1;
-    if ((b_1845495158 < 0n)) {
-    Temporary2 = e_1845495159;
+    var e_1845495173 = Temporary1;
+    if ((b_1845495172 < 0n)) {
+    Temporary2 = e_1845495173;
     }
     else {
-    Temporary2 = nimMin(b_1845495158, e_1845495159);
+    Temporary2 = nimMin(b_1845495172, e_1845495173);
     }
     
-    b_1845495158 = Temporary2;
+    b_1845495172 = Temporary2;
     }
     
     if (((0 <= self_p0.view_param) && (self_p0.clock < self_p0.view_until))) {
-    if ((b_1845495158 < 0n)) {
+    if ((b_1845495172 < 0n)) {
     Temporary3 = self_p0.view_until;
     }
     else {
-    Temporary3 = nimMin(b_1845495158, self_p0.view_until);
+    Temporary3 = nimMin(b_1845495172, self_p0.view_until);
     }
     
-    b_1845495158 = Temporary3;
+    b_1845495172 = Temporary3;
     }
     
-    var l_1845495160 = lab_due_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0);
-    if ((0n <= l_1845495160)) {
-    if ((b_1845495158 < 0n)) {
-    Temporary4 = l_1845495160;
+    var l_1845495174 = lab_due_u0__OOZOOZsrcZicaptainZrulesZplayer(self_p0);
+    if ((0n <= l_1845495174)) {
+    if ((b_1845495172 < 0n)) {
+    Temporary4 = l_1845495174;
     }
     else {
-    Temporary4 = nimMin(b_1845495158, l_1845495160);
+    Temporary4 = nimMin(b_1845495172, l_1845495174);
     }
     
-    b_1845495158 = Temporary4;
+    b_1845495172 = Temporary4;
     }
     
-    if ((a_1845495157 < 0n)) {
-    Temporary5 = b_1845495158;
+    if ((a_1845495171 < 0n)) {
+    Temporary5 = b_1845495172;
     }
     else {
-    if ((b_1845495158 < 0n)) {
-    Temporary5 = a_1845495157;
+    if ((b_1845495172 < 0n)) {
+    Temporary5 = a_1845495171;
     }
     else {
-    Temporary5 = nimMin(a_1845495157, b_1845495158);
+    Temporary5 = nimMin(a_1845495171, b_1845495172);
     }
     }
-    result_1845495156 = Temporary5;
+    result_1845495170 = Temporary5;
 
-  return result_1845495156;
+  return result_1845495170;
 
 }
 
@@ -40165,13 +40212,13 @@ function default_config_u0__OOZOOZsrcZicaptainZmodelsZconfig(switch_count_p0) {
     result_1677721972.expression = nimCopy(null, [default_expression_u0__OOZOOZsrcZicaptainZmodelsZconfig(25, 0), default_expression_u0__OOZOOZsrcZicaptainZmodelsZconfig(26, 1)], NTI1677721770);
     Label1: {
       var i_1677721981 = 0;
-      var i_587208745 = 0;
+      var i_587208751 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208745 < switch_count_p0)) break Label3;
-            i_1677721981 = i_587208745;
+          if (!(i_587208751 < switch_count_p0)) break Label3;
+            i_1677721981 = i_587208751;
             result_1677721972.switches.push(default_switch_u0__OOZOOZsrcZicaptainZmodelsZconfig(Number(BigInt.asUintN(8, BigInt(addInt(i_1677721981, 1))))));;
-            i_587208745 = addInt(i_587208745, 1);
+            i_587208751 = addInt(i_587208751, 1);
           }
       };
     };
@@ -40186,13 +40233,13 @@ function crc32_update_u0__OOZOOZsrcZicaptainZdfuZcrc32(crc_p0, data_p1) {
     result_1828716575 = crc_p0;
     Label1: {
       var b_1828716588 = 0;
-      var i_587208769 = 0;
+      var i_587208775 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208769 < (data_p1).length)) break Label3;
-            b_1828716588 = data_p1[chckIndx(i_587208769, 0, (data_p1).length - 1)];
+          if (!(i_587208775 < (data_p1).length)) break Label3;
+            b_1828716588 = data_p1[chckIndx(i_587208775, 0, (data_p1).length - 1)];
             result_1828716575 = ((CRC32_TABLE_1828716571[chckIndx(chckRange(((((result_1828716575 ^ (b_1828716588 >>> 0)) >>> 0) & 255) >>> 0), (-2147483648), 2147483647), 0, (CRC32_TABLE_1828716571).length - 1)] ^ (result_1828716575 >>> (8 & 31))) >>> 0);
-            i_587208769 += 1;
+            i_587208775 += 1;
           }
       };
     };
@@ -40250,16 +40297,16 @@ function records_u0__OOZOOZsrcZicaptainZconfig95io(s_p0) {
     
     Label1: {
       var k_1811941434 = 0;
-      var i_587208755 = 0;
+      var i_587208761 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208755 < 3)) break Label3;
-            k_1811941434 = i_587208755;
+          if (!(i_587208761 < 3)) break Label3;
+            k_1811941434 = i_587208761;
             if (!((s_p0[chckIndx(k_1811941434, 0, (s_p0).length - 1)] == [73,67,66][chckIndx(k_1811941434, 0, ([73,67,66]).length - 1)]))) {
             break BeforeRet;
             }
             
-            i_587208755 = addInt(i_587208755, 1);
+            i_587208761 = addInt(i_587208761, 1);
           }
       };
     };
@@ -40270,13 +40317,13 @@ function records_u0__OOZOOZsrcZicaptainZconfig95io(s_p0) {
     var layout_1811941438 = 0;
     Label4: {
       var k_1811941443 = 0;
-      var res_587208758 = 0;
+      var res_587208764 = 0;
       Label5: {
           Label6: while (true) {
-          if (!(res_587208758 <= 3)) break Label6;
-            k_1811941443 = res_587208758;
+          if (!(res_587208764 <= 3)) break Label6;
+            k_1811941443 = res_587208764;
             layout_1811941438 = ((layout_1811941438 | ((Number(BigInt.asUintN(32, BigInt(s_p0[chckIndx(addInt(4, k_1811941443), 0, (s_p0).length - 1)]))) << (mulInt(8, k_1811941443) & 31)) >>> 0)) >>> 0);
-            res_587208758 = addInt(res_587208758, 1);
+            res_587208764 = addInt(res_587208764, 1);
           }
       };
     };
@@ -40288,26 +40335,26 @@ function records_u0__OOZOOZsrcZicaptainZconfig95io(s_p0) {
     var crc_1811941455 = 4294967295;
     Label7: {
       var k_1811941460 = 0;
-      var i_587208761 = 0;
+      var i_587208767 = 0;
       Label8: {
           Label9: while (true) {
-          if (!(i_587208761 < body_end_1811941454)) break Label9;
-            k_1811941460 = i_587208761;
+          if (!(i_587208767 < body_end_1811941454)) break Label9;
+            k_1811941460 = i_587208767;
             crc_1811941455 = crc32_update_u0__OOZOOZsrcZicaptainZdfuZcrc32(crc_1811941455, new Uint8Array([Number(BigInt.asUintN(8, BigInt(s_p0[chckIndx(k_1811941460, 0, (s_p0).length - 1)])))]));
-            i_587208761 = addInt(i_587208761, 1);
+            i_587208767 = addInt(i_587208767, 1);
           }
       };
     };
     var want_1811941464 = 0;
     Label10: {
       var k_1811941469 = 0;
-      var res_587208764 = 0;
+      var res_587208770 = 0;
       Label11: {
           Label12: while (true) {
-          if (!(res_587208764 <= 3)) break Label12;
-            k_1811941469 = res_587208764;
+          if (!(res_587208770 <= 3)) break Label12;
+            k_1811941469 = res_587208770;
             want_1811941464 = ((want_1811941464 | ((Number(BigInt.asUintN(32, BigInt(s_p0[chckIndx(addInt(body_end_1811941454, k_1811941469), 0, (s_p0).length - 1)]))) << (mulInt(8, k_1811941469) & 31)) >>> 0)) >>> 0);
-            res_587208764 = addInt(res_587208764, 1);
+            res_587208770 = addInt(res_587208770, 1);
           }
       };
     };
@@ -40352,13 +40399,13 @@ function get_u2__OOZOOZsrcZicaptainZconfig95io(r_p0, s_p1, x_p2, x_p2_Idx) {
     x_p2[x_p2_Idx] = nimCopy(null, mnewString(chckRange(n_1811941625, 0, 2147483647)), NTI33554449);
     Label1: {
       var k_1811941630 = 0;
-      var i_587208773 = 0;
+      var i_587208779 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208773 < n_1811941625)) break Label3;
-            k_1811941630 = i_587208773;
+          if (!(i_587208779 < n_1811941625)) break Label3;
+            k_1811941630 = i_587208779;
             x_p2[x_p2_Idx][chckIndx(k_1811941630, 0, (x_p2[x_p2_Idx]).length - 1)] = s_p1[chckIndx(addInt(r_p0.i, k_1811941630), 0, (s_p1).length - 1)];
-            i_587208773 = addInt(i_587208773, 1);
+            i_587208779 = addInt(i_587208779, 1);
           }
       };
     };
@@ -40571,13 +40618,13 @@ function get_u9__OOZOOZsrcZicaptainZconfig95io(r_p0, s_p1, x_p2, x_p2_Idx) {
     x_p2[x_p2_Idx] = nimCopy(null, newSeq_u7__OOZOOZsrcZicaptainZconfig95io(chckRange(n_1811941711, 0, 2147483647)), NTI1811941460);
     Label1: {
       var k_1811941753 = 0;
-      var i_587208776 = 0;
+      var i_587208782 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208776 < n_1811941711)) break Label3;
-            k_1811941753 = i_587208776;
+          if (!(i_587208782 < n_1811941711)) break Label3;
+            k_1811941753 = i_587208782;
             get_u10__OOZOOZsrcZicaptainZconfig95io(r_p0, s_p1, x_p2[x_p2_Idx][chckIndx(k_1811941753, 0, (x_p2[x_p2_Idx]).length - 1)]);
-            i_587208776 = addInt(i_587208776, 1);
+            i_587208782 = addInt(i_587208782, 1);
           }
       };
     };
@@ -41063,13 +41110,13 @@ function get_u25__OOZOOZsrcZicaptainZconfig95io(r_p0, s_p1, x_p2, x_p2_Idx) {
     x_p2[x_p2_Idx] = nimCopy(null, newSeq_u16__OOZOOZsrcZicaptainZconfig95io(chckRange(n_1811941914, 0, 2147483647)), NTI1811941790);
     Label1: {
       var k_1811941956 = 0;
-      var i_587208779 = 0;
+      var i_587208785 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208779 < n_1811941914)) break Label3;
-            k_1811941956 = i_587208779;
+          if (!(i_587208785 < n_1811941914)) break Label3;
+            k_1811941956 = i_587208785;
             get_u26__OOZOOZsrcZicaptainZconfig95io(r_p0, s_p1, x_p2[x_p2_Idx][chckIndx(k_1811941956, 0, (x_p2[x_p2_Idx]).length - 1)]);
-            i_587208779 = addInt(i_587208779, 1);
+            i_587208785 = addInt(i_587208785, 1);
           }
       };
     };
@@ -41150,15 +41197,15 @@ function config_blob_valid_u0__OOZOOZsrcZicaptainZconfig95io(s_p0) {
       var tag_1811941591 = 0;
       var at_1811941592 = 0;
       var n_1811941593 = 0;
-      var i_587208749 = 0;
-      var L_587208750 = (recs_1811941556).length;
+      var i_587208755 = 0;
+      var L_587208756 = (recs_1811941556).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208749 < L_587208750)) break Label3;
-            var colontmp__587208753 = nimCopy(null, recs_1811941556[chckIndx(i_587208749, 0, (recs_1811941556).length - 1)], NTI1811941185);
-            tag_1811941591 = colontmp__587208753["Field0"];
-            at_1811941592 = colontmp__587208753["Field1"];
-            n_1811941593 = colontmp__587208753["Field2"];
+          if (!(i_587208755 < L_587208756)) break Label3;
+            var colontmp__587208759 = nimCopy(null, recs_1811941556[chckIndx(i_587208755, 0, (recs_1811941556).length - 1)], NTI1811941185);
+            tag_1811941591 = colontmp__587208759["Field0"];
+            at_1811941592 = colontmp__587208759["Field1"];
+            n_1811941593 = colontmp__587208759["Field2"];
             var r_1811941594 = [{i: at_1811941592, stop: addInt(at_1811941592, n_1811941593), bad: false}];
             if ((tag_1811941591 == 2)) {
             switches_1811941560 = addInt(switches_1811941560, 1);
@@ -41235,8 +41282,8 @@ function config_blob_valid_u0__OOZOOZsrcZicaptainZconfig95io(s_p0) {
             }
             
             seen_1811941558[tag_1811941591] = true;
-            i_587208749 += 1;
-            if (!(((recs_1811941556).length == L_587208750))) {
+            i_587208755 += 1;
+            if (!(((recs_1811941556).length == L_587208756))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -41300,15 +41347,15 @@ function normal_u5__OOZOOZsrcZicaptainZconfig95io(s_p0) {
     result_1811940303.radio_id = clamp_u0__pureZstreams(s_p0.radio_id, 0, 255);
     Label1: {
       var m_1811940329 = null;
-      var i_587208798 = 0;
-      var L_587208799 = (result_1811940303.boot_message).length;
+      var i_587208804 = 0;
+      var L_587208805 = (result_1811940303.boot_message).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208798 < L_587208799)) break Label3;
-            m_1811940329 = result_1811940303.boot_message[chckIndx(i_587208798, 0, (result_1811940303.boot_message).length - 1)];
+          if (!(i_587208804 < L_587208805)) break Label3;
+            m_1811940329 = result_1811940303.boot_message[chckIndx(i_587208804, 0, (result_1811940303.boot_message).length - 1)];
             m_1811940329 = nimCopy(m_1811940329, normal_u0__OOZOOZsrcZicaptainZconfig95io(m_1811940329), NTI1560281093);
-            i_587208798 += 1;
-            if (!(((result_1811940303.boot_message).length == L_587208799))) {
+            i_587208804 += 1;
+            if (!(((result_1811940303.boot_message).length == L_587208805))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -41382,15 +41429,15 @@ function normal_u1__OOZOOZsrcZicaptainZconfig95io(s_p0, i_p1) {
     result_1811940116.off_value = min_u0__OOZOOZsrcZicaptainZconfig95io(s_p0.off_value, 127);
     Label3: {
       var m_1811940197 = null;
-      var i_587208802 = 0;
-      var L_587208803 = (result_1811940116.on_messages).length;
+      var i_587208808 = 0;
+      var L_587208809 = (result_1811940116.on_messages).length;
       Label4: {
           Label5: while (true) {
-          if (!(i_587208802 < L_587208803)) break Label5;
-            m_1811940197 = result_1811940116.on_messages[chckIndx(i_587208802, 0, (result_1811940116.on_messages).length - 1)];
+          if (!(i_587208808 < L_587208809)) break Label5;
+            m_1811940197 = result_1811940116.on_messages[chckIndx(i_587208808, 0, (result_1811940116.on_messages).length - 1)];
             m_1811940197 = nimCopy(m_1811940197, normal_u0__OOZOOZsrcZicaptainZconfig95io(m_1811940197), NTI1560281093);
-            i_587208802 += 1;
-            if (!(((result_1811940116.on_messages).length == L_587208803))) {
+            i_587208808 += 1;
+            if (!(((result_1811940116.on_messages).length == L_587208809))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -41399,15 +41446,15 @@ function normal_u1__OOZOOZsrcZicaptainZconfig95io(s_p0, i_p1) {
     };
     Label6: {
       var m_1811940198 = null;
-      var i_587208806 = 0;
-      var L_587208807 = (result_1811940116.off_messages).length;
+      var i_587208812 = 0;
+      var L_587208813 = (result_1811940116.off_messages).length;
       Label7: {
           Label8: while (true) {
-          if (!(i_587208806 < L_587208807)) break Label8;
-            m_1811940198 = result_1811940116.off_messages[chckIndx(i_587208806, 0, (result_1811940116.off_messages).length - 1)];
+          if (!(i_587208812 < L_587208813)) break Label8;
+            m_1811940198 = result_1811940116.off_messages[chckIndx(i_587208812, 0, (result_1811940116.off_messages).length - 1)];
             m_1811940198 = nimCopy(m_1811940198, normal_u0__OOZOOZsrcZicaptainZconfig95io(m_1811940198), NTI1560281093);
-            i_587208806 += 1;
-            if (!(((result_1811940116.off_messages).length == L_587208807))) {
+            i_587208812 += 1;
+            if (!(((result_1811940116.off_messages).length == L_587208813))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -41511,18 +41558,18 @@ function fit_pages_u0__OOZOOZsrcZicaptainZmodelsZconfig(c_p0) {
     var any_1677722207 = false;
     Label1: {
       var s_1677722225 = ({label: [], advanced: false, paged: false, send_mode: 0, channel: 0, cc: 0, cc_enabled: false, on_value: 0, off_value: 0, on_messages: [], off_messages: [], feedback_mode: 0, color: 0, lit_level: 0, unlit_color: 0, unlit_level: 0, pad: ({bank_b: false, index: 0}), to_page: 0, group: 0});
-      var i_587208811 = 0;
-      var L_587208812 = (c_p0.switches).length;
+      var i_587208817 = 0;
+      var L_587208818 = (c_p0.switches).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208811 < L_587208812)) break Label3;
-            s_1677722225 = c_p0.switches[chckIndx(i_587208811, 0, (c_p0.switches).length - 1)];
+          if (!(i_587208817 < L_587208818)) break Label3;
+            s_1677722225 = c_p0.switches[chckIndx(i_587208817, 0, (c_p0.switches).length - 1)];
             if ((s_1677722225.paged && !(s_1677722225.advanced))) {
             any_1677722207 = true;
             }
             
-            i_587208811 += 1;
-            if (!(((c_p0.switches).length == L_587208812))) {
+            i_587208817 += 1;
+            if (!(((c_p0.switches).length == L_587208818))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -41531,13 +41578,13 @@ function fit_pages_u0__OOZOOZsrcZicaptainZmodelsZconfig(c_p0) {
     };
     Label4: {
       var p_1677722230 = 0;
-      var colontmp__587208817 = 0;
-      colontmp__587208817 = (c_p0.pages).length;
-      var i_587208818 = 1;
+      var colontmp__587208823 = 0;
+      colontmp__587208823 = (c_p0.pages).length;
+      var i_587208824 = 1;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208818 < colontmp__587208817)) break Label6;
-            p_1677722230 = i_587208818;
+          if (!(i_587208824 < colontmp__587208823)) break Label6;
+            p_1677722230 = i_587208824;
             Label7: {
               if (!(any_1677722207)) {
               c_p0.pages[chckIndx(p_1677722230, 0, (c_p0.pages).length - 1)].switches = nimCopy(null, [], NTI1677721928);
@@ -41556,7 +41603,7 @@ function fit_pages_u0__OOZOOZsrcZicaptainZmodelsZconfig(c_p0) {
               }
               
             };
-            i_587208818 = addInt(i_587208818, 1);
+            i_587208824 = addInt(i_587208824, 1);
           }
       };
     };
@@ -41576,15 +41623,15 @@ function read_records_u0__OOZOOZsrcZicaptainZconfig95io(s_p0, recs_p1, into_p2) 
       var tag_1811942089 = 0;
       var at_1811942090 = 0;
       var n_1811942091 = 0;
-      var i_587208786 = 0;
-      var L_587208787 = (recs_p1).length;
+      var i_587208792 = 0;
+      var L_587208793 = (recs_p1).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208786 < L_587208787)) break Label3;
-            var colontmp__587208790 = nimCopy(null, recs_p1[chckIndx(i_587208786, 0, (recs_p1).length - 1)], NTI1811941185);
-            tag_1811942089 = colontmp__587208790["Field0"];
-            at_1811942090 = colontmp__587208790["Field1"];
-            n_1811942091 = colontmp__587208790["Field2"];
+          if (!(i_587208792 < L_587208793)) break Label3;
+            var colontmp__587208796 = nimCopy(null, recs_p1[chckIndx(i_587208792, 0, (recs_p1).length - 1)], NTI1811941185);
+            tag_1811942089 = colontmp__587208796["Field0"];
+            at_1811942090 = colontmp__587208796["Field1"];
+            n_1811942091 = colontmp__587208796["Field2"];
             var r_1811942092 = [{i: at_1811942090, stop: addInt(at_1811942090, n_1811942091), bad: false}];
             switch (tag_1811942089) {
             case 1:
@@ -41642,13 +41689,13 @@ function read_records_u0__OOZOOZsrcZicaptainZconfig95io(s_p0, recs_p1, into_p2) 
               into_p2.learn = nimCopy(null, mnewString(chckRange(n_1811942091, 0, 2147483647)), NTI33554449);
               Label8: {
                 var k_1811942145 = 0;
-                var i_587208784 = 0;
+                var i_587208790 = 0;
                 Label9: {
                     Label10: while (true) {
-                    if (!(i_587208784 < n_1811942091)) break Label10;
-                      k_1811942145 = i_587208784;
+                    if (!(i_587208790 < n_1811942091)) break Label10;
+                      k_1811942145 = i_587208790;
                       into_p2.learn[chckIndx(k_1811942145, 0, (into_p2.learn).length - 1)] = s_p0[chckIndx(addInt(at_1811942090, k_1811942145), 0, (s_p0).length - 1)];
-                      i_587208784 = addInt(i_587208784, 1);
+                      i_587208790 = addInt(i_587208790, 1);
                     }
                 };
               };
@@ -41659,8 +41706,8 @@ function read_records_u0__OOZOOZsrcZicaptainZconfig95io(s_p0, recs_p1, into_p2) 
             case 0:
               break;
             }
-            i_587208786 += 1;
-            if (!(((recs_p1).length == L_587208787))) {
+            i_587208792 += 1;
+            if (!(((recs_p1).length == L_587208793))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -41674,15 +41721,15 @@ function read_records_u0__OOZOOZsrcZicaptainZconfig95io(s_p0, recs_p1, into_p2) 
     else {
       Label11: {
         var s_1811942156 = null;
-        var i_587208793 = 0;
-        var L_587208794 = (into_p2.switches).length;
+        var i_587208799 = 0;
+        var L_587208800 = (into_p2.switches).length;
         Label12: {
             Label13: while (true) {
-            if (!(i_587208793 < L_587208794)) break Label13;
-              s_1811942156 = into_p2.switches[chckIndx(i_587208793, 0, (into_p2.switches).length - 1)];
+            if (!(i_587208799 < L_587208800)) break Label13;
+              s_1811942156 = into_p2.switches[chckIndx(i_587208799, 0, (into_p2.switches).length - 1)];
               s_1811942156.paged = false;
-              i_587208793 += 1;
-              if (!(((into_p2.switches).length == L_587208794))) {
+              i_587208799 += 1;
+              if (!(((into_p2.switches).length == L_587208800))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -41702,19 +41749,19 @@ function source_record_u0__OOZOOZsrcZicaptainZconfig95io(recs_p0) {
     Label1: {
       var k_1811942230 = 0;
       var rec_1811942231 = {Field0: 0, Field1: 0, Field2: 0};
-      var i_587208822 = 0;
-      var L_587208823 = (recs_p0).length;
+      var i_587208828 = 0;
+      var L_587208829 = (recs_p0).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208822 < L_587208823)) break Label3;
-            k_1811942230 = i_587208822;
-            rec_1811942231 = recs_p0[chckIndx(i_587208822, 0, (recs_p0).length - 1)];
+          if (!(i_587208828 < L_587208829)) break Label3;
+            k_1811942230 = i_587208828;
+            rec_1811942231 = recs_p0[chckIndx(i_587208828, 0, (recs_p0).length - 1)];
             if ((rec_1811942231.Field0 == 8)) {
             result_1811942191 = k_1811942230;
             }
             
-            i_587208822 += 1;
-            if (!(((recs_p0).length == L_587208823))) {
+            i_587208828 += 1;
+            if (!(((recs_p0).length == L_587208829))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -41945,15 +41992,15 @@ function system_to_json_u0__OOZOOZsrcZicaptainZconfig95json(s_p0) {
     var bm_1744830611 = jarr_u0__OOZOOZsrcZicaptainZjson95min();
     Label1: {
       var m_1744830615 = ({kind: 0, channel: 0, data1: 0, data2: 0});
-      var i_587208826 = 0;
-      var L_587208827 = (s_p0.boot_message).length;
+      var i_587208832 = 0;
+      var L_587208833 = (s_p0.boot_message).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208826 < L_587208827)) break Label3;
-            m_1744830615 = nimCopy(m_1744830615, s_p0.boot_message[chckIndx(i_587208826, 0, (s_p0.boot_message).length - 1)], NTI1560281093);
+          if (!(i_587208832 < L_587208833)) break Label3;
+            m_1744830615 = nimCopy(m_1744830615, s_p0.boot_message[chckIndx(i_587208832, 0, (s_p0.boot_message).length - 1)], NTI1560281093);
             add_u0__OOZOOZsrcZicaptainZjson95min(bm_1744830611, midi_to_j_u0__OOZOOZsrcZicaptainZconfig95json(m_1744830615));
-            i_587208826 += 1;
-            if (!(((s_p0.boot_message).length == L_587208827))) {
+            i_587208832 += 1;
+            if (!(((s_p0.boot_message).length == L_587208833))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -42098,15 +42145,15 @@ function switch_to_j_u0__OOZOOZsrcZicaptainZconfig95json(s_p0) {
       var on_1744830915 = jarr_u0__OOZOOZsrcZicaptainZjson95min();
       Label2: {
         var m_1744830919 = ({kind: 0, channel: 0, data1: 0, data2: 0});
-        var i_587208848 = 0;
-        var L_587208849 = (s_p0.on_messages).length;
+        var i_587208854 = 0;
+        var L_587208855 = (s_p0.on_messages).length;
         Label3: {
             Label4: while (true) {
-            if (!(i_587208848 < L_587208849)) break Label4;
-              m_1744830919 = nimCopy(m_1744830919, s_p0.on_messages[chckIndx(i_587208848, 0, (s_p0.on_messages).length - 1)], NTI1560281093);
+            if (!(i_587208854 < L_587208855)) break Label4;
+              m_1744830919 = nimCopy(m_1744830919, s_p0.on_messages[chckIndx(i_587208854, 0, (s_p0.on_messages).length - 1)], NTI1560281093);
               add_u0__OOZOOZsrcZicaptainZjson95min(on_1744830915, midi_to_j_u0__OOZOOZsrcZicaptainZconfig95json(m_1744830919));
-              i_587208848 += 1;
-              if (!(((s_p0.on_messages).length == L_587208849))) {
+              i_587208854 += 1;
+              if (!(((s_p0.on_messages).length == L_587208855))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -42116,15 +42163,15 @@ function switch_to_j_u0__OOZOOZsrcZicaptainZconfig95json(s_p0) {
       var off_1744830920 = jarr_u0__OOZOOZsrcZicaptainZjson95min();
       Label5: {
         var m_1744830924 = ({kind: 0, channel: 0, data1: 0, data2: 0});
-        var i_587208852 = 0;
-        var L_587208853 = (s_p0.off_messages).length;
+        var i_587208858 = 0;
+        var L_587208859 = (s_p0.off_messages).length;
         Label6: {
             Label7: while (true) {
-            if (!(i_587208852 < L_587208853)) break Label7;
-              m_1744830924 = nimCopy(m_1744830924, s_p0.off_messages[chckIndx(i_587208852, 0, (s_p0.off_messages).length - 1)], NTI1560281093);
+            if (!(i_587208858 < L_587208859)) break Label7;
+              m_1744830924 = nimCopy(m_1744830924, s_p0.off_messages[chckIndx(i_587208858, 0, (s_p0.off_messages).length - 1)], NTI1560281093);
               add_u0__OOZOOZsrcZicaptainZjson95min(off_1744830920, midi_to_j_u0__OOZOOZsrcZicaptainZconfig95json(m_1744830924));
-              i_587208852 += 1;
-              if (!(((s_p0.off_messages).length == L_587208853))) {
+              i_587208858 += 1;
+              if (!(((s_p0.off_messages).length == L_587208859))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -42266,15 +42313,15 @@ function controls_to_json_u0__OOZOOZsrcZicaptainZconfig95json(c_p0) {
     var sw_1744831236 = jarr_u0__OOZOOZsrcZicaptainZjson95min();
     Label1: {
       var s_1744831240 = ({label: [], advanced: false, paged: false, send_mode: 0, channel: 0, cc: 0, cc_enabled: false, on_value: 0, off_value: 0, on_messages: [], off_messages: [], feedback_mode: 0, color: 0, lit_level: 0, unlit_color: 0, unlit_level: 0, pad: ({bank_b: false, index: 0}), to_page: 0, group: 0});
-      var i_587208830 = 0;
-      var L_587208831 = (c_p0.switches).length;
+      var i_587208836 = 0;
+      var L_587208837 = (c_p0.switches).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208830 < L_587208831)) break Label3;
-            s_1744831240 = c_p0.switches[chckIndx(i_587208830, 0, (c_p0.switches).length - 1)];
+          if (!(i_587208836 < L_587208837)) break Label3;
+            s_1744831240 = c_p0.switches[chckIndx(i_587208836, 0, (c_p0.switches).length - 1)];
             add_u0__OOZOOZsrcZicaptainZjson95min(sw_1744831236, switch_to_j_u0__OOZOOZsrcZicaptainZconfig95json(s_1744831240));
-            i_587208830 += 1;
-            if (!(((c_p0.switches).length == L_587208831))) {
+            i_587208836 += 1;
+            if (!(((c_p0.switches).length == L_587208837))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -42287,15 +42334,15 @@ function controls_to_json_u0__OOZOOZsrcZicaptainZconfig95json(c_p0) {
     var ex_1744831241 = jarr_u0__OOZOOZsrcZicaptainZjson95min();
     Label4: {
       var e_1744831245 = ({advanced: false, mode: 0, channel: 0, cc: 0, cal_min: 0, cal_max: 0, min: 0, max: 0, feedback_mode: 0});
-      var i_587208835 = 0;
-      var L_587208836 = (c_p0.expression).length;
+      var i_587208841 = 0;
+      var L_587208842 = (c_p0.expression).length;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208835 < L_587208836)) break Label6;
-            e_1744831245 = c_p0.expression[chckIndx(i_587208835, 0, (c_p0.expression).length - 1)];
+          if (!(i_587208841 < L_587208842)) break Label6;
+            e_1744831245 = c_p0.expression[chckIndx(i_587208841, 0, (c_p0.expression).length - 1)];
             add_u0__OOZOOZsrcZicaptainZjson95min(ex_1744831241, exp_to_j_u0__OOZOOZsrcZicaptainZconfig95json(e_1744831245));
-            i_587208835 += 1;
-            if (!(((c_p0.expression).length == L_587208836))) {
+            i_587208841 += 1;
+            if (!(((c_p0.expression).length == L_587208842))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -42308,13 +42355,13 @@ function controls_to_json_u0__OOZOOZsrcZicaptainZconfig95json(c_p0) {
     Label7: {
       var p_1744831255 = 0;
       var pg_1744831256 = ({id: [], name: [], switches: []});
-      var i_587208844 = 0;
-      var L_587208845 = (c_p0.pages).length;
+      var i_587208850 = 0;
+      var L_587208851 = (c_p0.pages).length;
       Label8: {
           Label9: while (true) {
-          if (!(i_587208844 < L_587208845)) break Label9;
-            p_1744831255 = i_587208844;
-            pg_1744831256 = nimCopy(pg_1744831256, c_p0.pages[chckIndx(i_587208844, 0, (c_p0.pages).length - 1)], NTI1677721609);
+          if (!(i_587208850 < L_587208851)) break Label9;
+            p_1744831255 = i_587208850;
+            pg_1744831256 = nimCopy(pg_1744831256, c_p0.pages[chckIndx(i_587208850, 0, (c_p0.pages).length - 1)], NTI1677721609);
             var o_1744831257 = jobj_u0__OOZOOZsrcZicaptainZjson95min();
             HEX5BHEX5DHEX3D_u0__OOZOOZsrcZicaptainZjson95min(o_1744831257, [105,100], jstr_u0__OOZOOZsrcZicaptainZjson95min(pg_1744831256.id));
             HEX5BHEX5DHEX3D_u0__OOZOOZsrcZicaptainZjson95min(o_1744831257, [110,97,109,101], jstr_u0__OOZOOZsrcZicaptainZjson95min(pg_1744831256.name));
@@ -42322,13 +42369,13 @@ function controls_to_json_u0__OOZOOZsrcZicaptainZconfig95json(c_p0) {
             var recs_1744831261 = jarr_u0__OOZOOZsrcZicaptainZjson95min();
             Label10: {
               var i_1744831269 = 0;
-              var colontmp__587208840 = 0;
-              colontmp__587208840 = (c_p0.switches).length;
-              var i_587208841 = 0;
+              var colontmp__587208846 = 0;
+              colontmp__587208846 = (c_p0.switches).length;
+              var i_587208847 = 0;
               Label11: {
                   Label12: while (true) {
-                  if (!(i_587208841 < colontmp__587208840)) break Label12;
-                    i_1744831269 = i_587208841;
+                  if (!(i_587208847 < colontmp__587208846)) break Label12;
+                    i_1744831269 = i_587208847;
                     if (((c_p0.switches[chckIndx(i_1744831269, 0, (c_p0.switches).length - 1)].paged && !(c_p0.switches[chckIndx(i_1744831269, 0, (c_p0.switches).length - 1)].advanced)) && (i_1744831269 < (pg_1744831256.switches).length))) {
                     var s_1744831273 = nimCopy(null, pg_1744831256.switches[chckIndx(i_1744831269, 0, (pg_1744831256.switches).length - 1)], NTI1694498826);
                     s_1744831273.paged = true;
@@ -42338,7 +42385,7 @@ function controls_to_json_u0__OOZOOZsrcZicaptainZconfig95json(c_p0) {
                     add_u0__OOZOOZsrcZicaptainZjson95min(recs_1744831261, jobj_u0__OOZOOZsrcZicaptainZjson95min());
                     }
                     
-                    i_587208841 = addInt(i_587208841, 1);
+                    i_587208847 = addInt(i_587208847, 1);
                   }
               };
             };
@@ -42346,8 +42393,8 @@ function controls_to_json_u0__OOZOOZsrcZicaptainZconfig95json(c_p0) {
             }
             
             add_u0__OOZOOZsrcZicaptainZjson95min(pages_1744831249, o_1744831257);
-            i_587208844 += 1;
-            if (!(((c_p0.pages).length == L_587208845))) {
+            i_587208850 += 1;
+            if (!(((c_p0.pages).length == L_587208851))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -42457,17 +42504,17 @@ function string_of_u0__bridge(b_p0) {
 
     Label1: {
       var x_587202593 = 0;
-      var colontmp__587208856 = [];
-      colontmp__587208856 = (b_p0);
-      var i_587208857 = 0;
-      var L_587208858 = (colontmp__587208856).length;
+      var colontmp__587208862 = [];
+      colontmp__587208862 = (b_p0);
+      var i_587208863 = 0;
+      var L_587208864 = (colontmp__587208862).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208857 < L_587208858)) break Label3;
-            x_587202593 = colontmp__587208856[chckIndx(i_587208857, 0, (colontmp__587208856).length - 1)];
+          if (!(i_587208863 < L_587208864)) break Label3;
+            x_587202593 = colontmp__587208862[chckIndx(i_587208863, 0, (colontmp__587208862).length - 1)];
             addChar(result_587202585, chckRange((x_587202593 & 255), 0, 255));;
-            i_587208857 += 1;
-            if (!(((colontmp__587208856).length == L_587208858))) {
+            i_587208863 += 1;
+            if (!(((colontmp__587208862).length == L_587208864))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -42540,15 +42587,15 @@ function bytes_of_u0__bridge(s_p0) {
 
     Label1: {
       var c_587202575 = 0;
-      var i_587208861 = 0;
-      var L_587208862 = (s_p0).length;
+      var i_587208867 = 0;
+      var L_587208868 = (s_p0).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208861 < L_587208862)) break Label3;
-            c_587202575 = s_p0[chckIndx(i_587208861, 0, (s_p0).length - 1)];
+          if (!(i_587208867 < L_587208868)) break Label3;
+            c_587202575 = s_p0[chckIndx(i_587208867, 0, (s_p0).length - 1)];
             result_587202574.push(c_587202575);;
-            i_587208861 += 1;
-            if (!(((s_p0).length == L_587208862))) {
+            i_587208867 += 1;
+            if (!(((s_p0).length == L_587208868))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(272, 11) `len(a) == L` the length of the string changed while iterating over it"));
             }
             
@@ -42613,13 +42660,13 @@ function slice_u0__OOZOOZsrcZicaptainZjson95min(s_p0, a_p1, b_p2) {
     result_1761608032 = nimCopy(null, mnewString(chckRange(addInt(subInt(b_p2, a_p1), 1), 0, 2147483647)), NTI33554449);
     Label1: {
       var k_1761608037 = 0;
-      var res_587208919 = a_p1;
+      var res_587208925 = a_p1;
       Label2: {
           Label3: while (true) {
-          if (!(res_587208919 <= b_p2)) break Label3;
-            k_1761608037 = res_587208919;
+          if (!(res_587208925 <= b_p2)) break Label3;
+            k_1761608037 = res_587208925;
             result_1761608032[chckIndx(subInt(k_1761608037, a_p1), 0, (result_1761608032).length - 1)] = s_p0[chckIndx(k_1761608037, 0, (s_p0).length - 1)];
-            res_587208919 = addInt(res_587208919, 1);
+            res_587208925 = addInt(res_587208925, 1);
           }
       };
     };
@@ -42864,20 +42911,20 @@ function has_u0__OOZOOZsrcZicaptainZjson95min(s_p0, word_p1, at_p2) {
     Label1: {
       var k_1761608046 = 0;
       var ch_1761608047 = 0;
-      var i_587208925 = 0;
-      var L_587208926 = (word_p1).length;
+      var i_587208931 = 0;
+      var L_587208932 = (word_p1).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208925 < L_587208926)) break Label3;
-            k_1761608046 = i_587208925;
-            ch_1761608047 = word_p1[chckIndx(i_587208925, 0, (word_p1).length - 1)];
+          if (!(i_587208931 < L_587208932)) break Label3;
+            k_1761608046 = i_587208931;
+            ch_1761608047 = word_p1[chckIndx(i_587208931, 0, (word_p1).length - 1)];
             if (!((s_p0[chckIndx(addInt(at_p2, k_1761608046), 0, (s_p0).length - 1)] == ch_1761608047))) {
             result_1761608042 = false;
             break BeforeRet;
             }
             
-            i_587208925 += 1;
-            if (!(((word_p1).length == L_587208926))) {
+            i_587208931 += 1;
+            if (!(((word_p1).length == L_587208932))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(206, 11) `len(a) == L` the length of the string changed while iterating over it"));
             }
             
@@ -42906,13 +42953,13 @@ function parseFloatNative_u0__system(a_p0) {
     var str_33557472 = [];
     Label1: {
       var x_33557486 = 0;
-      var i_587208935 = 0;
+      var i_587208941 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587208935 < (a_p0).length)) break Label3;
-            x_33557486 = a_p0[i_587208935];
+          if (!(i_587208941 < (a_p0).length)) break Label3;
+            x_33557486 = a_p0[i_587208941];
             addChar(str_33557472, x_33557486);;
-            i_587208935 += 1;
+            i_587208941 += 1;
           }
       };
     };
@@ -43130,25 +43177,25 @@ function get_u0__OOZOOZsrcZicaptainZjson95min(self_p0, key_p1) {
     Label1: {
       var k_1761607914 = [];
       var v_1761607915 = null;
-      var colontmp__587208938 = [];
+      var colontmp__587208944 = [];
       var Temporary2 = self_p0;
       if (ConstSet248[Temporary2.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary2.kind, NTI1761607683)); }
-      colontmp__587208938 = Temporary2.fields;
-      var i_587208940 = 0;
-      var L_587208941 = (colontmp__587208938).length;
+      colontmp__587208944 = Temporary2.fields;
+      var i_587208946 = 0;
+      var L_587208947 = (colontmp__587208944).length;
       Label3: {
           Label4: while (true) {
-          if (!(i_587208940 < L_587208941)) break Label4;
-            var colontmp__587208944 = nimCopy(null, colontmp__587208938[chckIndx(i_587208940, 0, (colontmp__587208938).length - 1)], NTI1761607691);
-            k_1761607914 = colontmp__587208944["Field0"];
-            v_1761607915 = colontmp__587208944["Field1"];
+          if (!(i_587208946 < L_587208947)) break Label4;
+            var colontmp__587208950 = nimCopy(null, colontmp__587208944[chckIndx(i_587208946, 0, (colontmp__587208944).length - 1)], NTI1761607691);
+            k_1761607914 = colontmp__587208950["Field0"];
+            v_1761607915 = colontmp__587208950["Field1"];
             if (eqStrings(k_1761607914, key_p1)) {
             result_1761607892 = v_1761607915;
             break BeforeRet;
             }
             
-            i_587208940 += 1;
-            if (!(((colontmp__587208938).length == L_587208941))) {
+            i_587208946 += 1;
+            if (!(((colontmp__587208944).length == L_587208947))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -43299,18 +43346,18 @@ function load_system_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
     Label2: {
       var k_1744830661 = 0;
       Label3: {
-        var v_587208870 = 0;
-        var res_587208871 = 0;
+        var v_587208876 = 0;
+        var res_587208877 = 0;
         Label4: {
             Label5: while (true) {
-            if (!(res_587208871 <= 2)) break Label5;
-              v_587208870 = res_587208871;
-              k_1744830661 = v_587208870;
+            if (!(res_587208877 <= 2)) break Label5;
+              v_587208876 = res_587208877;
+              k_1744830661 = v_587208876;
               if (eqStrings(st_1744830636, status_key_u0__OOZOOZsrcZicaptainZconfig95json(k_1744830661))) {
               result_1744830626.status = k_1744830661;
               }
               
-              res_587208871 = addInt(res_587208871, 1);
+              res_587208877 = addInt(res_587208877, 1);
             }
         };
       };
@@ -43324,18 +43371,18 @@ function load_system_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
     Label6: {
       var k_1744830687 = 0;
       Label7: {
-        var v_587208879 = 0;
-        var res_587208880 = 0;
+        var v_587208885 = 0;
+        var res_587208886 = 0;
         Label8: {
             Label9: while (true) {
-            if (!(res_587208880 <= 3)) break Label9;
-              v_587208879 = res_587208880;
-              k_1744830687 = v_587208879;
+            if (!(res_587208886 <= 3)) break Label9;
+              v_587208885 = res_587208886;
+              k_1744830687 = v_587208885;
               if (eqStrings(lm_1744830662, log_midi_key_u0__OOZOOZsrcZicaptainZconfig95json(k_1744830687))) {
               result_1744830626.log_midi = k_1744830687;
               }
               
-              res_587208880 = addInt(res_587208880, 1);
+              res_587208886 = addInt(res_587208886, 1);
             }
         };
       };
@@ -43356,18 +43403,18 @@ function load_system_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
     Label11: {
       var k_1744830717 = 0;
       Label12: {
-        var v_587208888 = 0;
-        var res_587208889 = 0;
+        var v_587208894 = 0;
+        var res_587208895 = 0;
         Label13: {
             Label14: while (true) {
-            if (!(res_587208889 <= 3)) break Label14;
-              v_587208888 = res_587208889;
-              k_1744830717 = v_587208888;
+            if (!(res_587208895 <= 3)) break Label14;
+              v_587208894 = res_587208895;
+              k_1744830717 = v_587208894;
               if (eqStrings(eu_1744830692, encoder_use_key_u0__OOZOOZsrcZicaptainZconfig95json(k_1744830717))) {
               result_1744830626.encoder_use = k_1744830717;
               }
               
-              res_587208889 = addInt(res_587208889, 1);
+              res_587208895 = addInt(res_587208895, 1);
             }
         };
       };
@@ -43383,18 +43430,18 @@ function load_system_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
     Label15: {
       var k_1744830763 = 0;
       Label16: {
-        var v_587208897 = 0;
-        var res_587208898 = 0;
+        var v_587208903 = 0;
+        var res_587208904 = 0;
         Label17: {
             Label18: while (true) {
-            if (!(res_587208898 <= 1)) break Label18;
-              v_587208897 = res_587208898;
-              k_1744830763 = v_587208897;
+            if (!(res_587208904 <= 1)) break Label18;
+              v_587208903 = res_587208904;
+              k_1744830763 = v_587208903;
               if (eqStrings(ur_1744830738, usb_role_key_u0__OOZOOZsrcZicaptainZconfig95json(k_1744830763))) {
               result_1744830626.usb_role = k_1744830763;
               }
               
-              res_587208898 = addInt(res_587208898, 1);
+              res_587208904 = addInt(res_587208904, 1);
             }
         };
       };
@@ -43404,19 +43451,19 @@ function load_system_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
     result_1744830626.boot_message = nimCopy(null, [], NTI1744830670);
     Label19: {
       var m_1744830777 = null;
-      var colontmp__587208901 = [];
+      var colontmp__587208907 = [];
       var Temporary20 = bm_1744830764;
       if (ConstSet252[Temporary20.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'items\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary20.kind, NTI1761607683)); }
-      colontmp__587208901 = Temporary20.items;
-      var i_587208903 = 0;
-      var L_587208904 = (colontmp__587208901).length;
+      colontmp__587208907 = Temporary20.items;
+      var i_587208909 = 0;
+      var L_587208910 = (colontmp__587208907).length;
       Label21: {
           Label22: while (true) {
-          if (!(i_587208903 < L_587208904)) break Label22;
-            m_1744830777 = colontmp__587208901[chckIndx(i_587208903, 0, (colontmp__587208901).length - 1)];
+          if (!(i_587208909 < L_587208910)) break Label22;
+            m_1744830777 = colontmp__587208907[chckIndx(i_587208909, 0, (colontmp__587208907).length - 1)];
             result_1744830626.boot_message.push(midi_from_j_u0__OOZOOZsrcZicaptainZconfig95json(m_1744830777));;
-            i_587208903 += 1;
-            if (!(((colontmp__587208901).length == L_587208904))) {
+            i_587208909 += 1;
+            if (!(((colontmp__587208907).length == L_587208910))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -43428,14 +43475,14 @@ function load_system_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
     result_1744830626.rig_id = nimCopy(null, get_str_u0__OOZOOZsrcZicaptainZjson95min(o_1744830630, [114,105,103,95,105,100], []), NTI33554449);
     Label23: {
       var c_1744830782 = 0;
-      var colontmp__587208907 = [];
-      colontmp__587208907 = get_str_u0__OOZOOZsrcZicaptainZjson95min(o_1744830630, [114,105,103,95,118,101,114,115,105,111,110], []);
-      var i_587208908 = 0;
-      var L_587208909 = (colontmp__587208907).length;
+      var colontmp__587208913 = [];
+      colontmp__587208913 = get_str_u0__OOZOOZsrcZicaptainZjson95min(o_1744830630, [114,105,103,95,118,101,114,115,105,111,110], []);
+      var i_587208914 = 0;
+      var L_587208915 = (colontmp__587208913).length;
       Label24: {
           Label25: while (true) {
-          if (!(i_587208908 < L_587208909)) break Label25;
-            c_1744830782 = colontmp__587208907[chckIndx(i_587208908, 0, (colontmp__587208907).length - 1)];
+          if (!(i_587208914 < L_587208915)) break Label25;
+            c_1744830782 = colontmp__587208913[chckIndx(i_587208914, 0, (colontmp__587208913).length - 1)];
             if (contains_u1__OOZOOZsrcZicaptainZconfig95json(HEX2EHEX2E_u5__OOZOOZsrcZicaptainZconfig95json(48, 57), c_1744830782)) {
             Temporary26 = subInt(c_1744830782, 48);
             }
@@ -43458,8 +43505,8 @@ function load_system_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
             }
             
             result_1744830626.rig_version = ((((result_1744830626.rig_version << (4 & 31)) >>> 0) | Number(BigInt.asUintN(32, BigInt(d_1744830869)))) >>> 0);
-            i_587208908 += 1;
-            if (!(((colontmp__587208907).length == L_587208909))) {
+            i_587208914 += 1;
+            if (!(((colontmp__587208913).length == L_587208915))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(272, 11) `len(a) == L` the length of the string changed while iterating over it"));
             }
             
@@ -43481,19 +43528,19 @@ function parse_send_mode_u0__OOZOOZsrcZicaptainZconfig95json(s_p0) {
     Label1: {
       var m_1744830977 = 0;
       Label2: {
-        var v_587208984 = 0;
-        var res_587208985 = 0;
+        var v_587208990 = 0;
+        var res_587208991 = 0;
         Label3: {
             Label4: while (true) {
-            if (!(res_587208985 <= 7)) break Label4;
-              v_587208984 = res_587208985;
-              m_1744830977 = v_587208984;
+            if (!(res_587208991 <= 7)) break Label4;
+              v_587208990 = res_587208991;
+              m_1744830977 = v_587208990;
               if (eqStrings(s_p0, send_mode_key_u0__OOZOOZsrcZicaptainZconfig95json(m_1744830977))) {
               result_1744830952 = m_1744830977;
               break BeforeRet;
               }
               
-              res_587208985 = addInt(res_587208985, 1);
+              res_587208991 = addInt(res_587208991, 1);
             }
         };
       };
@@ -43600,19 +43647,19 @@ function switch_from_j_u0__OOZOOZsrcZicaptainZconfig95json(v_p0, idx_p1) {
       if ((!((on_1744831049 == null)) && (on_1744831049.kind == 4))) {
       Label2: {
         var m_1744831058 = null;
-        var colontmp__587208969 = [];
+        var colontmp__587208975 = [];
         var Temporary3 = on_1744831049;
         if (ConstSet258[Temporary3.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'items\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary3.kind, NTI1761607683)); }
-        colontmp__587208969 = Temporary3.items;
-        var i_587208970 = 0;
-        var L_587208971 = (colontmp__587208969).length;
+        colontmp__587208975 = Temporary3.items;
+        var i_587208976 = 0;
+        var L_587208977 = (colontmp__587208975).length;
         Label4: {
             Label5: while (true) {
-            if (!(i_587208970 < L_587208971)) break Label5;
-              m_1744831058 = colontmp__587208969[chckIndx(i_587208970, 0, (colontmp__587208969).length - 1)];
+            if (!(i_587208976 < L_587208977)) break Label5;
+              m_1744831058 = colontmp__587208975[chckIndx(i_587208976, 0, (colontmp__587208975).length - 1)];
               result_1744830984.on_messages.push(midi_from_j_u0__OOZOOZsrcZicaptainZconfig95json(m_1744831058));;
-              i_587208970 += 1;
-              if (!(((colontmp__587208969).length == L_587208971))) {
+              i_587208976 += 1;
+              if (!(((colontmp__587208975).length == L_587208977))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -43625,19 +43672,19 @@ function switch_from_j_u0__OOZOOZsrcZicaptainZconfig95json(v_p0, idx_p1) {
       if ((!((off_1744831063 == null)) && (off_1744831063.kind == 4))) {
       Label6: {
         var m_1744831072 = null;
-        var colontmp__587208974 = [];
+        var colontmp__587208980 = [];
         var Temporary7 = off_1744831063;
         if (ConstSet259[Temporary7.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'items\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary7.kind, NTI1761607683)); }
-        colontmp__587208974 = Temporary7.items;
-        var i_587208975 = 0;
-        var L_587208976 = (colontmp__587208974).length;
+        colontmp__587208980 = Temporary7.items;
+        var i_587208981 = 0;
+        var L_587208982 = (colontmp__587208980).length;
         Label8: {
             Label9: while (true) {
-            if (!(i_587208975 < L_587208976)) break Label9;
-              m_1744831072 = colontmp__587208974[chckIndx(i_587208975, 0, (colontmp__587208974).length - 1)];
+            if (!(i_587208981 < L_587208982)) break Label9;
+              m_1744831072 = colontmp__587208980[chckIndx(i_587208981, 0, (colontmp__587208980).length - 1)];
               result_1744830984.off_messages.push(midi_from_j_u0__OOZOOZsrcZicaptainZconfig95json(m_1744831072));;
-              i_587208975 += 1;
-              if (!(((colontmp__587208974).length == L_587208976))) {
+              i_587208981 += 1;
+              if (!(((colontmp__587208980).length == L_587208982))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
               }
               
@@ -43809,20 +43856,20 @@ function load_controls_u0__OOZOOZsrcZicaptainZconfig95json(text_p0, into_p1) {
     Label2: {
       var i_1744831299 = 0;
       var s_1744831300 = null;
-      var colontmp__587208946 = [];
+      var colontmp__587208952 = [];
       var Temporary3 = sw_1744831281;
       if (ConstSet254[Temporary3.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'items\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary3.kind, NTI1761607683)); }
-      colontmp__587208946 = Temporary3.items;
-      var i_587208947 = 0;
-      var L_587208948 = (colontmp__587208946).length;
+      colontmp__587208952 = Temporary3.items;
+      var i_587208953 = 0;
+      var L_587208954 = (colontmp__587208952).length;
       Label4: {
           Label5: while (true) {
-          if (!(i_587208947 < L_587208948)) break Label5;
-            i_1744831299 = i_587208947;
-            s_1744831300 = colontmp__587208946[chckIndx(i_587208947, 0, (colontmp__587208946).length - 1)];
+          if (!(i_587208953 < L_587208954)) break Label5;
+            i_1744831299 = i_587208953;
+            s_1744831300 = colontmp__587208952[chckIndx(i_587208953, 0, (colontmp__587208952).length - 1)];
             into_p1.switches.push(switch_from_j_u0__OOZOOZsrcZicaptainZconfig95json(s_1744831300, i_1744831299));;
-            i_587208947 += 1;
-            if (!(((colontmp__587208946).length == L_587208948))) {
+            i_587208953 += 1;
+            if (!(((colontmp__587208952).length == L_587208954))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -43839,20 +43886,20 @@ function load_controls_u0__OOZOOZsrcZicaptainZconfig95json(text_p0, into_p1) {
     Label6: {
       var i_1744831323 = 0;
       var e_1744831324 = null;
-      var colontmp__587208951 = [];
+      var colontmp__587208957 = [];
       var Temporary7 = ex_1744831305;
       if (ConstSet261[Temporary7.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'items\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary7.kind, NTI1761607683)); }
-      colontmp__587208951 = Temporary7.items;
-      var i_587208952 = 0;
-      var L_587208953 = (colontmp__587208951).length;
+      colontmp__587208957 = Temporary7.items;
+      var i_587208958 = 0;
+      var L_587208959 = (colontmp__587208957).length;
       Label8: {
           Label9: while (true) {
-          if (!(i_587208952 < L_587208953)) break Label9;
-            i_1744831323 = i_587208952;
-            e_1744831324 = colontmp__587208951[chckIndx(i_587208952, 0, (colontmp__587208951).length - 1)];
+          if (!(i_587208958 < L_587208959)) break Label9;
+            i_1744831323 = i_587208958;
+            e_1744831324 = colontmp__587208957[chckIndx(i_587208958, 0, (colontmp__587208957).length - 1)];
             into_p1.expression.push(exp_from_j_u0__OOZOOZsrcZicaptainZconfig95json(e_1744831324, i_1744831323));;
-            i_587208952 += 1;
-            if (!(((colontmp__587208951).length == L_587208953))) {
+            i_587208958 += 1;
+            if (!(((colontmp__587208957).length == L_587208959))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -43867,17 +43914,17 @@ function load_controls_u0__OOZOOZsrcZicaptainZconfig95json(text_p0, into_p1) {
     Label10: {
       var p_1744831347 = 0;
       var o_1744831348 = null;
-      var colontmp__587208960 = [];
+      var colontmp__587208966 = [];
       var Temporary11 = pages_1744831333;
       if (ConstSet262[Temporary11.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'items\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary11.kind, NTI1761607683)); }
-      colontmp__587208960 = Temporary11.items;
-      var i_587208961 = 0;
-      var L_587208962 = (colontmp__587208960).length;
+      colontmp__587208966 = Temporary11.items;
+      var i_587208967 = 0;
+      var L_587208968 = (colontmp__587208966).length;
       Label12: {
           Label13: while (true) {
-          if (!(i_587208961 < L_587208962)) break Label13;
-            p_1744831347 = i_587208961;
-            o_1744831348 = colontmp__587208960[chckIndx(i_587208961, 0, (colontmp__587208960).length - 1)];
+          if (!(i_587208967 < L_587208968)) break Label13;
+            p_1744831347 = i_587208967;
+            o_1744831348 = colontmp__587208966[chckIndx(i_587208967, 0, (colontmp__587208966).length - 1)];
             if ((8 <= p_1744831347)) {
             break Label10;
             }
@@ -43887,13 +43934,13 @@ function load_controls_u0__OOZOOZsrcZicaptainZconfig95json(text_p0, into_p1) {
             var recs_1744831350 = get_u0__OOZOOZsrcZicaptainZjson95min(o_1744831348, [115,119,105,116,99,104,101,115]);
             Label14: {
               var i_1744831358 = 0;
-              var colontmp__587208957 = 0;
-              colontmp__587208957 = (into_p1.switches).length;
-              var i_587208958 = 0;
+              var colontmp__587208963 = 0;
+              colontmp__587208963 = (into_p1.switches).length;
+              var i_587208964 = 0;
               Label15: {
                   Label16: while (true) {
-                  if (!(i_587208958 < colontmp__587208957)) break Label16;
-                    i_1744831358 = i_587208958;
+                  if (!(i_587208964 < colontmp__587208963)) break Label16;
+                    i_1744831358 = i_587208964;
                       if (!(!((recs_1744831350 == null)) && (recs_1744831350.kind == 4))) Temporary18 = false; else {                        var Temporary19 = recs_1744831350;
                         if (ConstSet263[Temporary19.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'items\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary19.kind, NTI1761607683)); }
                         Temporary18 = (i_1744831358 < (Temporary19.items).length);                      }                    if (Temporary18) {
@@ -43914,7 +43961,7 @@ function load_controls_u0__OOZOOZsrcZicaptainZconfig95json(text_p0, into_p1) {
                     pg_1744831349.switches.push(default_switch_u0__OOZOOZsrcZicaptainZmodelsZconfig(Number(BigInt.asUintN(8, BigInt(addInt(i_1744831358, 1))))));;
                     }
                     
-                    i_587208958 = addInt(i_587208958, 1);
+                    i_587208964 = addInt(i_587208964, 1);
                   }
               };
             };
@@ -43922,8 +43969,8 @@ function load_controls_u0__OOZOOZsrcZicaptainZconfig95json(text_p0, into_p1) {
             
             var Temporary22 = nimCopy(null, pg_1744831349, NTI1677721609);
             into_p1.pages.push(Temporary22);;
-            i_587208961 += 1;
-            if (!(((colontmp__587208960).length == L_587208962))) {
+            i_587208967 += 1;
+            if (!(((colontmp__587208966).length == L_587208968))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -43935,15 +43982,15 @@ function load_controls_u0__OOZOOZsrcZicaptainZconfig95json(text_p0, into_p1) {
     if (((into_p1.pages).length < 2)) {
     Label23: {
       var s_1744831410 = null;
-      var i_587208965 = 0;
-      var L_587208966 = (into_p1.switches).length;
+      var i_587208971 = 0;
+      var L_587208972 = (into_p1.switches).length;
       Label24: {
           Label25: while (true) {
-          if (!(i_587208965 < L_587208966)) break Label25;
-            s_1744831410 = into_p1.switches[chckIndx(i_587208965, 0, (into_p1.switches).length - 1)];
+          if (!(i_587208971 < L_587208972)) break Label25;
+            s_1744831410 = into_p1.switches[chckIndx(i_587208971, 0, (into_p1.switches).length - 1)];
             s_1744831410.paged = false;
-            i_587208965 += 1;
-            if (!(((into_p1.switches).length == L_587208966))) {
+            i_587208971 += 1;
+            if (!(((into_p1.switches).length == L_587208972))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(263, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -43994,16 +44041,16 @@ function load_palette_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
     
     Label2: {
       var c_1744830577 = null;
-      var colontmp__587208988 = [];
+      var colontmp__587208994 = [];
       var Temporary3 = arr_1744830545;
       if (ConstSet268[Temporary3.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'items\' is not accessible for type \'JVal\' using \'kind = "), reprDiscriminant(Temporary3.kind, NTI1761607683)); }
-      colontmp__587208988 = Temporary3.items;
-      var i_587208989 = 0;
-      var L_587208990 = (colontmp__587208988).length;
+      colontmp__587208994 = Temporary3.items;
+      var i_587208995 = 0;
+      var L_587208996 = (colontmp__587208994).length;
       Label4: {
           Label5: while (true) {
-          if (!(i_587208989 < L_587208990)) break Label5;
-            c_1744830577 = colontmp__587208988[chckIndx(i_587208989, 0, (colontmp__587208988).length - 1)];
+          if (!(i_587208995 < L_587208996)) break Label5;
+            c_1744830577 = colontmp__587208994[chckIndx(i_587208995, 0, (colontmp__587208994).length - 1)];
             if ((126 <= (result_1744830541.colors).length)) {
             break Label2;
             }
@@ -44014,8 +44061,8 @@ function load_palette_u0__OOZOOZsrcZicaptainZconfig95json(text_p0) {
             result_1744830541.colors.push(parse_hex_u0__OOZOOZsrcZicaptainZmodelsZpalette(Temporary6.sval));;
             }
             
-            i_587208989 += 1;
-            if (!(((colontmp__587208988).length == L_587208990))) {
+            i_587208995 += 1;
+            if (!(((colontmp__587208994).length == L_587208996))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -44045,13 +44092,13 @@ function init_u1__OOZOOZsrcZicaptainZconfig95io(keep_p1) {
 function emit_u0__OOZOOZsrcZicaptainZconfig95io(o_p0, s_p1) {
     Label1: {
       var ch_1811940395 = 0;
-      var i_587209018 = 0;
+      var i_587209024 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_587209018 < (s_p1).length)) break Label3;
-            ch_1811940395 = s_p1[chckIndx(i_587209018, 0, (s_p1).length - 1)];
+          if (!(i_587209024 < (s_p1).length)) break Label3;
+            ch_1811940395 = s_p1[chckIndx(i_587209024, 0, (s_p1).length - 1)];
             o_p0.crc = crc32_update_u0__OOZOOZsrcZicaptainZdfuZcrc32(o_p0.crc, new Uint8Array([Number(BigInt.asUintN(8, BigInt(ch_1811940395)))]));
-            i_587209018 += 1;
+            i_587209024 += 1;
           }
       };
     };
@@ -44060,13 +44107,13 @@ function emit_u0__OOZOOZsrcZicaptainZconfig95io(o_p0, s_p1) {
     if (o_p0.keep) {
     Label4: {
       var ch_1811940409 = 0;
-      var i_587209021 = 0;
+      var i_587209027 = 0;
       Label5: {
           Label6: while (true) {
-          if (!(i_587209021 < (s_p1).length)) break Label6;
-            ch_1811940409 = s_p1[chckIndx(i_587209021, 0, (s_p1).length - 1)];
+          if (!(i_587209027 < (s_p1).length)) break Label6;
+            ch_1811940409 = s_p1[chckIndx(i_587209027, 0, (s_p1).length - 1)];
             addChar(o_p0.data, ch_1811940409);;
-            i_587209021 += 1;
+            i_587209027 += 1;
           }
       };
     };
@@ -44180,15 +44227,15 @@ function put_u9__OOZOOZsrcZicaptainZconfig95io(o_p0, o_p0_Idx, x_p1) {
     put_u_u1__OOZOOZsrcZicaptainZconfig95io(o_p0, o_p0_Idx, Number(BigInt.asUintN(32, BigInt((x_p1).length))));
     Label1: {
       var e_1811940566 = ({kind: 0, channel: 0, data1: 0, data2: 0});
-      var i_587209025 = 0;
-      var L_587209026 = (x_p1).length;
+      var i_587209031 = 0;
+      var L_587209032 = (x_p1).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587209025 < L_587209026)) break Label3;
-            e_1811940566 = x_p1[chckIndx(i_587209025, 0, (x_p1).length - 1)];
+          if (!(i_587209031 < L_587209032)) break Label3;
+            e_1811940566 = x_p1[chckIndx(i_587209031, 0, (x_p1).length - 1)];
             put_u10__OOZOOZsrcZicaptainZconfig95io(o_p0, o_p0_Idx, e_1811940566);
-            i_587209025 += 1;
-            if (!(((x_p1).length == L_587209026))) {
+            i_587209031 += 1;
+            if (!(((x_p1).length == L_587209032))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -44553,15 +44600,15 @@ function put_u25__OOZOOZsrcZicaptainZconfig95io(o_p0, o_p0_Idx, x_p1) {
     put_u_u1__OOZOOZsrcZicaptainZconfig95io(o_p0, o_p0_Idx, Number(BigInt.asUintN(32, BigInt((x_p1).length))));
     Label1: {
       var e_1811940800 = ({r: 0, g: 0, b: 0});
-      var i_587209029 = 0;
-      var L_587209030 = (x_p1).length;
+      var i_587209035 = 0;
+      var L_587209036 = (x_p1).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_587209029 < L_587209030)) break Label3;
-            e_1811940800 = x_p1[chckIndx(i_587209029, 0, (x_p1).length - 1)];
+          if (!(i_587209035 < L_587209036)) break Label3;
+            e_1811940800 = x_p1[chckIndx(i_587209035, 0, (x_p1).length - 1)];
             put_u26__OOZOOZsrcZicaptainZconfig95io(o_p0, o_p0_Idx, e_1811940800);
-            i_587209029 += 1;
-            if (!(((x_p1).length == L_587209030))) {
+            i_587209035 += 1;
+            if (!(((x_p1).length == L_587209036))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -44632,13 +44679,13 @@ function write_blob_u0__OOZOOZsrcZicaptainZconfig95io(c_p0, o_p1) {
     addChar(head_1811940476, 1);;
     Label1: {
       var k_1811940481 = 0;
-      var res_587208993 = 0;
+      var res_587208999 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(res_587208993 <= 3)) break Label3;
-            k_1811940481 = res_587208993;
+          if (!(res_587208999 <= 3)) break Label3;
+            k_1811940481 = res_587208999;
             addChar(head_1811940476, chckRange((((2280458545 >>> (mulInt(8, k_1811940481) & 31)) & 255) >>> 0), 0, 255));;
-            res_587208993 = addInt(res_587208993, 1);
+            res_587208999 = addInt(res_587208999, 1);
           }
       };
     };
@@ -44651,19 +44698,19 @@ function write_blob_u0__OOZOOZsrcZicaptainZconfig95io(c_p0, o_p1) {
     Label4: {
       var i_1811940605 = 0;
       var s_1811940606 = ({label: [], advanced: false, paged: false, send_mode: 0, channel: 0, cc: 0, cc_enabled: false, on_value: 0, off_value: 0, on_messages: [], off_messages: [], feedback_mode: 0, color: 0, lit_level: 0, unlit_color: 0, unlit_level: 0, pad: ({bank_b: false, index: 0}), to_page: 0, group: 0});
-      var i_587208997 = 0;
-      var L_587208998 = (c_p0.switches).length;
+      var i_587209003 = 0;
+      var L_587209004 = (c_p0.switches).length;
       Label5: {
           Label6: while (true) {
-          if (!(i_587208997 < L_587208998)) break Label6;
-            i_1811940605 = i_587208997;
-            s_1811940606 = c_p0.switches[chckIndx(i_587208997, 0, (c_p0.switches).length - 1)];
+          if (!(i_587209003 < L_587209004)) break Label6;
+            i_1811940605 = i_587209003;
+            s_1811940606 = c_p0.switches[chckIndx(i_587209003, 0, (c_p0.switches).length - 1)];
             if (body_1811940486[0].length < 0) { for (var i = body_1811940486[0].length; i < 0; ++i) body_1811940486[0].push(0); }
          else {body_1811940486[0].length = 0; };
             put_u14__OOZOOZsrcZicaptainZconfig95io(body_1811940486, 0, normal_u1__OOZOOZsrcZicaptainZconfig95io(s_1811940606, i_1811940605));
             record_u0__OOZOOZsrcZicaptainZconfig95io(o_p1, 2, body_1811940486[0]);
-            i_587208997 += 1;
-            if (!(((c_p0.switches).length == L_587208998))) {
+            i_587209003 += 1;
+            if (!(((c_p0.switches).length == L_587209004))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -44681,19 +44728,19 @@ function write_blob_u0__OOZOOZsrcZicaptainZconfig95io(c_p0, o_p1) {
     Label7: {
       var j_1811940731 = 0;
       var e_1811940732 = ({advanced: false, mode: 0, channel: 0, cc: 0, cal_min: 0, cal_max: 0, min: 0, max: 0, feedback_mode: 0});
-      var i_587209002 = 0;
-      var L_587209003 = (c_p0.expression).length;
+      var i_587209008 = 0;
+      var L_587209009 = (c_p0.expression).length;
       Label8: {
           Label9: while (true) {
-          if (!(i_587209002 < L_587209003)) break Label9;
-            j_1811940731 = i_587209002;
-            e_1811940732 = c_p0.expression[chckIndx(i_587209002, 0, (c_p0.expression).length - 1)];
+          if (!(i_587209008 < L_587209009)) break Label9;
+            j_1811940731 = i_587209008;
+            e_1811940732 = c_p0.expression[chckIndx(i_587209008, 0, (c_p0.expression).length - 1)];
             if (body_1811940486[0].length < 0) { for (var i = body_1811940486[0].length; i < 0; ++i) body_1811940486[0].push(0); }
          else {body_1811940486[0].length = 0; };
             put_u22__OOZOOZsrcZicaptainZconfig95io(body_1811940486, 0, normal_u4__OOZOOZsrcZicaptainZconfig95io(e_1811940732, j_1811940731));
             record_u0__OOZOOZsrcZicaptainZconfig95io(o_p1, 5, body_1811940486[0]);
-            i_587209002 += 1;
-            if (!(((c_p0.expression).length == L_587209003))) {
+            i_587209008 += 1;
+            if (!(((c_p0.expression).length == L_587209009))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -44707,13 +44754,13 @@ function write_blob_u0__OOZOOZsrcZicaptainZconfig95io(c_p0, o_p1) {
     Label10: {
       var p_1811940858 = 0;
       var pg_1811940859 = ({id: [], name: [], switches: []});
-      var i_587209011 = 0;
-      var L_587209012 = (c_p0.pages).length;
+      var i_587209017 = 0;
+      var L_587209018 = (c_p0.pages).length;
       Label11: {
           Label12: while (true) {
-          if (!(i_587209011 < L_587209012)) break Label12;
-            p_1811940858 = i_587209011;
-            pg_1811940859 = c_p0.pages[chckIndx(i_587209011, 0, (c_p0.pages).length - 1)];
+          if (!(i_587209017 < L_587209018)) break Label12;
+            p_1811940858 = i_587209017;
+            pg_1811940859 = c_p0.pages[chckIndx(i_587209017, 0, (c_p0.pages).length - 1)];
             Label13: {
               if ((8 <= p_1811940858)) {
               break Label10;
@@ -44729,13 +44776,13 @@ function write_blob_u0__OOZOOZsrcZicaptainZconfig95io(c_p0, o_p1) {
               
               Label14: {
                 var i_1811940886 = 0;
-                var colontmp__587209008 = 0;
-                colontmp__587209008 = nimMin((c_p0.switches).length, (pg_1811940859.switches).length);
-                var i_587209009 = 0;
+                var colontmp__587209014 = 0;
+                colontmp__587209014 = nimMin((c_p0.switches).length, (pg_1811940859.switches).length);
+                var i_587209015 = 0;
                 Label15: {
                     Label16: while (true) {
-                    if (!(i_587209009 < colontmp__587209008)) break Label16;
-                      i_1811940886 = i_587209009;
+                    if (!(i_587209015 < colontmp__587209014)) break Label16;
+                      i_1811940886 = i_587209015;
                       if ((c_p0.switches[chckIndx(i_1811940886, 0, (c_p0.switches).length - 1)].paged && !(c_p0.switches[chckIndx(i_1811940886, 0, (c_p0.switches).length - 1)].advanced))) {
                       var x_1811940887 = normal_u1__OOZOOZsrcZicaptainZconfig95io(pg_1811940859.switches[chckIndx(i_1811940886, 0, (pg_1811940859.switches).length - 1)], i_1811940886);
                       x_1811940887.paged = true;
@@ -44745,13 +44792,13 @@ function write_blob_u0__OOZOOZsrcZicaptainZconfig95io(c_p0, o_p1) {
                       record_u0__OOZOOZsrcZicaptainZconfig95io(o_p1, 10, body_1811940486[0]);
                       }
                       
-                      i_587209009 = addInt(i_587209009, 1);
+                      i_587209015 = addInt(i_587209015, 1);
                     }
                 };
               };
             };
-            i_587209011 += 1;
-            if (!(((c_p0.pages).length == L_587209012))) {
+            i_587209017 += 1;
+            if (!(((c_p0.pages).length == L_587209018))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -44778,13 +44825,13 @@ function write_blob_u0__OOZOOZsrcZicaptainZconfig95io(c_p0, o_p1) {
     var trail_1811940902 = [];
     Label18: {
       var k_1811940907 = 0;
-      var res_587209015 = 0;
+      var res_587209021 = 0;
       Label19: {
           Label20: while (true) {
-          if (!(res_587209015 <= 3)) break Label20;
-            k_1811940907 = res_587209015;
+          if (!(res_587209021 <= 3)) break Label20;
+            k_1811940907 = res_587209021;
             addChar(trail_1811940902, chckRange((((crc_1811940901 >>> (mulInt(8, k_1811940907) & 31)) & 255) >>> 0), 0, 255));;
-            res_587209015 = addInt(res_587209015, 1);
+            res_587209021 = addInt(res_587209021, 1);
           }
       };
     };
@@ -44862,15 +44909,15 @@ function js_split_u0__bridge(text_p0, blob_p1) {
     var prog_587204182 = [];
     Label2: {
       var b_587204186 = 0;
-      var i_587208737 = 0;
-      var L_587208738 = (sp_587204170.program).length;
+      var i_587208743 = 0;
+      var L_587208744 = (sp_587204170.program).length;
       Label3: {
           Label4: while (true) {
-          if (!(i_587208737 < L_587208738)) break Label4;
-            b_587204186 = sp_587204170.program[chckIndx(i_587208737, 0, (sp_587204170.program).length - 1)];
+          if (!(i_587208743 < L_587208744)) break Label4;
+            b_587204186 = sp_587204170.program[chckIndx(i_587208743, 0, (sp_587204170.program).length - 1)];
             prog_587204182.push(((b_587204186) | 0));;
-            i_587208737 += 1;
-            if (!(((sp_587204170.program).length == L_587208738))) {
+            i_587208743 += 1;
+            if (!(((sp_587204170.program).length == L_587208744))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -44881,15 +44928,15 @@ function js_split_u0__bridge(text_p0, blob_p1) {
     var adv_587204201 = [];
     Label5: {
       var a_587204205 = [];
-      var i_587208741 = 0;
-      var L_587208742 = (sp_587204170.advanced).length;
+      var i_587208747 = 0;
+      var L_587208748 = (sp_587204170.advanced).length;
       Label6: {
           Label7: while (true) {
-          if (!(i_587208741 < L_587208742)) break Label7;
-            a_587204205 = sp_587204170.advanced[chckIndx(i_587208741, 0, (sp_587204170.advanced).length - 1)];
+          if (!(i_587208747 < L_587208748)) break Label7;
+            a_587204205 = sp_587204170.advanced[chckIndx(i_587208747, 0, (sp_587204170.advanced).length - 1)];
             adv_587204201.push(toJSStr(a_587204205));;
-            i_587208741 += 1;
-            if (!(((sp_587204170.advanced).length == L_587208742))) {
+            i_587208747 += 1;
+            if (!(((sp_587204170.advanced).length == L_587208748))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
@@ -44954,15 +45001,15 @@ function nsuRepeatChar(c_p0, count_p1) {
     result_1006634066 = nimCopy(null, mnewString(count_p1), NTI33554449);
     Label1: {
       var i_1006634071 = 0;
-      var colontmp__587209047 = 0;
-      colontmp__587209047 = subInt(count_p1, 1);
-      var res_587209048 = 0;
+      var colontmp__587209053 = 0;
+      colontmp__587209053 = subInt(count_p1, 1);
+      var res_587209054 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(res_587209048 <= colontmp__587209047)) break Label3;
-            i_1006634071 = res_587209048;
+          if (!(res_587209054 <= colontmp__587209053)) break Label3;
+            i_1006634071 = res_587209054;
             result_1006634066[chckIndx(i_1006634071, 0, (result_1006634066).length - 1)] = c_p0;
-            res_587209048 = addInt(res_587209048, 1);
+            res_587209054 = addInt(res_587209054, 1);
           }
       };
     };
@@ -45047,20 +45094,20 @@ function toPretty_u0__pureZjson(result_p0, result_p0_Idx, node_p1, indent_p2, ml
       Label2: {
         var key_721424509 = [];
         var val_721424510 = null;
-        var colontmp__587209037 = ({data: [], counter: 0, first: 0, last: 0});
+        var colontmp__587209043 = ({data: [], counter: 0, first: 0, last: 0});
         var Temporary3 = node_p1;
         if (ConstSet271[Temporary3.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'fields\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary3.kind, NTI721420291)); }
-        colontmp__587209037 = nimCopy(colontmp__587209037, Temporary3.fields, NTI721420302);
-        var L_587209038 = len_u4__pureZjson(colontmp__587209037);
-        if ((0 < colontmp__587209037.counter)) {
-        var h_587209039 = colontmp__587209037.first;
+        colontmp__587209043 = nimCopy(colontmp__587209043, Temporary3.fields, NTI721420302);
+        var L_587209044 = len_u4__pureZjson(colontmp__587209043);
+        if ((0 < colontmp__587209043.counter)) {
+        var h_587209045 = colontmp__587209043.first;
         Label4: {
             Label5: while (true) {
-            if (!(0 <= h_587209039)) break Label5;
-              var nxt_587209041 = colontmp__587209037.data[chckIndx(h_587209039, 0, (colontmp__587209037.data).length - 1)].Field1;
-              if (isFilled_u0__pureZcollectionsZtables(colontmp__587209037.data[chckIndx(h_587209039, 0, (colontmp__587209037.data).length - 1)].Field0)) {
-              key_721424509 = colontmp__587209037.data[chckIndx(h_587209039, 0, (colontmp__587209037.data).length - 1)].Field2;
-              val_721424510 = colontmp__587209037.data[chckIndx(h_587209039, 0, (colontmp__587209037.data).length - 1)].Field3;
+            if (!(0 <= h_587209045)) break Label5;
+              var nxt_587209047 = colontmp__587209043.data[chckIndx(h_587209045, 0, (colontmp__587209043.data).length - 1)].Field1;
+              if (isFilled_u0__pureZcollectionsZtables(colontmp__587209043.data[chckIndx(h_587209045, 0, (colontmp__587209043.data).length - 1)].Field0)) {
+              key_721424509 = colontmp__587209043.data[chckIndx(h_587209045, 0, (colontmp__587209043.data).length - 1)].Field2;
+              val_721424510 = colontmp__587209043.data[chckIndx(h_587209045, 0, (colontmp__587209043.data).length - 1)].Field3;
               if ((0 < i_721424508)) {
               nimAddStrStr(result_p0[result_p0_Idx], [44]);;
               nl_u0__pureZjson(result_p0, result_p0_Idx, ml_p3);
@@ -45071,13 +45118,13 @@ function toPretty_u0__pureZjson(result_p0, result_p0_Idx, node_p1, indent_p2, ml
               escapeJson_u0__pureZjson(key_721424509, result_p0, result_p0_Idx);
               nimAddStrStr(result_p0[result_p0_Idx], [58,32]);;
               toPretty_u0__pureZjson(result_p0, result_p0_Idx, val_721424510, indent_p2, ml_p3, false, newIndent_u0__pureZjson(currIndent_p5, indent_p2, ml_p3));
-              if (!((len_u4__pureZjson(colontmp__587209037) == L_587209038))) {
+              if (!((len_u4__pureZjson(colontmp__587209043) == L_587209044))) {
               failedAssertImpl_u0__stdZassertions(makeNimstrLit("tables.nim(1822, 11) `len(t) == L` the length of the table changed while iterating over it"));
               }
               
               }
               
-              h_587209039 = nxt_587209041;
+              h_587209045 = nxt_587209047;
             }
         };
         }
@@ -45145,15 +45192,15 @@ function toPretty_u0__pureZjson(result_p0, result_p0_Idx, node_p1, indent_p2, ml
       nl_u0__pureZjson(result_p0, result_p0_Idx, ml_p3);
       Label11: {
         var i_721424524 = 0;
-        var colontmp__587209043 = 0;
+        var colontmp__587209049 = 0;
         var Temporary12 = node_p1;
         if (ConstSet276[Temporary12.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary12.kind, NTI721420291)); }
-        colontmp__587209043 = subInt((Temporary12.elems).length, 1);
-        var res_587209044 = 0;
+        colontmp__587209049 = subInt((Temporary12.elems).length, 1);
+        var res_587209050 = 0;
         Label13: {
             Label14: while (true) {
-            if (!(res_587209044 <= colontmp__587209043)) break Label14;
-              i_721424524 = res_587209044;
+            if (!(res_587209050 <= colontmp__587209049)) break Label14;
+              i_721424524 = res_587209050;
               if ((0 < i_721424524)) {
               nimAddStrStr(result_p0[result_p0_Idx], [44]);;
               nl_u0__pureZjson(result_p0, result_p0_Idx, ml_p3);
@@ -45162,7 +45209,7 @@ function toPretty_u0__pureZjson(result_p0, result_p0_Idx, node_p1, indent_p2, ml
               var Temporary15 = node_p1;
               if (ConstSet277[Temporary15.kind]===undefined) { raiseFieldError2(makeNimstrLit("field \'elems\' is not accessible for type \'JsonNodeObj\' using \'kind = "), reprDiscriminant(Temporary15.kind, NTI721420291)); }
               toPretty_u0__pureZjson(result_p0, result_p0_Idx, (Temporary16 = Temporary15.elems, Temporary16)[chckIndx(i_721424524, 0, (Temporary16).length - 1)], indent_p2, ml_p3, true, newIndent_u0__pureZjson(currIndent_p5, indent_p2, ml_p3));
-              res_587209044 = addInt(res_587209044, 1);
+              res_587209050 = addInt(res_587209050, 1);
             }
         };
       };
@@ -45225,15 +45272,15 @@ function js_merge_u0__bridge(blob_p0) {
     var d_587204279 = [];
     Label3: {
       var x_587204283 = [];
-      var i_587209033 = 0;
-      var L_587209034 = (dropped_587204268).length;
+      var i_587209039 = 0;
+      var L_587209040 = (dropped_587204268).length;
       Label4: {
           Label5: while (true) {
-          if (!(i_587209033 < L_587209034)) break Label5;
-            x_587204283 = dropped_587204268[chckIndx(i_587209033, 0, (dropped_587204268).length - 1)];
+          if (!(i_587209039 < L_587209040)) break Label5;
+            x_587204283 = dropped_587204268[chckIndx(i_587209039, 0, (dropped_587204268).length - 1)];
             d_587204279.push(toJSStr(x_587204283));;
-            i_587209033 += 1;
-            if (!(((dropped_587204268).length == L_587209034))) {
+            i_587209039 += 1;
+            if (!(((dropped_587204268).length == L_587209040))) {
             failedAssertImpl_u0__stdZassertions(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             

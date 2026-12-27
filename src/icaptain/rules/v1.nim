@@ -918,6 +918,22 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   if label != nil and kind != "pad": result["label"] = label     # (a pad's is the editor's)
   if c["kind"].get_str == "expression":
     result["exp_mode"] = %(if on{"change"} == nil and on{"press"} != nil: "toggle" else: "continuous")
+    # The first knob it sweeps, as a param: the pedal's screen shows it as it shows one a
+    # controller turns (its name, gear, value and color: FIRMWARE-CHANGES 91). Over the
+    # knob's own range, so its bar is the knob's, wherever the jack's range puts it.
+    for a in c{"on"}{"change"}.get_elems:
+      if a{"op"}.get_str != "knob" or a{"value"} != %*{"input": "position"}: continue
+      let kg = l.gear.get_or_default(a{"gear"}.get_str)
+      let kn = kg.find_in(KNOBS, a{"part"}.get_str)
+      if kn == nil or kn.is_builtin or kg.is_number(kn) or kn{"cc"} == nil: continue
+      let (klo, khi) = (kn.knob_lo, kn.knob_hi)
+      let name = kn{"name"}.get_str(kn.part_id)
+      result["params"] = %*[{"id": kn.part_id, "label": name, "short": name,
+                             "midi": routed(kg, %*{"type": "cc", "channel": kn{"channel"}.get_int(kg{"channel"}.get_int(1)),
+                                                   "cc": kn["cc"].get_int}),
+                             "min": klo, "max": khi, "default": kn{"start"}.get_int(middle(klo, khi)),
+                             "state": memory_name(a{"gear"}.get_str, kn.part_id)}]
+      break
   if c{"edit_knobs"}.get_elems.len > 0 and c{"on"}{"hold"} != nil:
     fail(id & ": holding it edits its knobs (`edit_knobs`), so it can't have `hold` steps too: pick one")
   if c{"edit_knobs"} != nil:
