@@ -1806,3 +1806,11 @@ toe (11) and the boot message (31).
    MiniLab's encoder a message a click (65, 63), and in Play the pedal's encoder and a
    controller's are dragged to turn them, clicked to push and held to hold (the pedal times it).
    - Checked by `test_rules` (62: one click left), `test_live_store` (the brightness a step down).
+
+90. **Another board's firmware says so.** Done, verified (the DIY build, 642,500 B; the STD10's
+   unchanged: a constant). INFO's firmware flag 3 ("another chip's firmware") is set for an RP2040
+   build for a board other than the STD10 (`-d:icap_board`) too: the editor carries only the
+   STD10's image, and offered it to a DIY RP2040 board would have flashed pins driven as the
+   STD10's (GP6–8, SPI1). It now connects with its build aside, as to an ESP32-S3.
+   - Checked by building `-d:icap_board=diy`; the editor's side is the ESP32-S3's, already
+     checked (`editor_connect_selftest`).

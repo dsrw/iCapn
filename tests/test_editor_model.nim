@@ -4,13 +4,16 @@
 ##   nim c -r --hints:off tests/test_editor_model.nim
 
 import std/[json, os, unittest, tables, strutils, sequtils, algorithm]
-import ../web/editor/app/[model, check]
+import ../web/editor/app/[model, check, gear_picker]
+from ../web/editor/app/connect import rig_key
 from ../src/icaptain/rules/document import palette_for, merge, source_json, blob_parts
 from ../src/icaptain/rules/learn_table import learn_table, learn_text
 from ../src/icaptain/models/learn import unpack_learn
 from ../src/icaptain/config_json import load_config_blob, controls_to_json, system_to_json
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
+from ../src/icaptain/board_io import board_to_json
+from ../src/icaptain/boards import S3_DEVKITC
 from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/controllers import MINILAB_KNOB_CCS, MINILAB_FADER_CCS, MINILAB_FIRST_NOTE, MINILAB_PADS, MINILAB_CHANNEL, MINILAB_PAD_CHANNEL
 from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
@@ -2814,3 +2817,67 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "lead"}
     c4["exclusive"] = %1
     check "exclusive group" in pedal_upload(d).error
+
+suite "the device a rig is drawn for":
+  test "none named: the STD10; a key, a shipped board; none, nothing of its own":
+    let d = %*{"gear": {}, "controls": []}
+    check d.device.key == "std10" and d.device.switches == 10 and d.device.jacks == 2 and d.device.encoder and d.device.screen
+    d.set_device(device_of_json(%*{"key": "s3_supermini"}))
+    check d["editor"]["board"] == %*{"key": "s3_supermini"}
+    check d.device.switches == 6 and d.device.rows == @[@[0, 1, 2], @[3, 4, 5]] and d.device.jacks == 0 and
+          not d.device.encoder and not d.device.screen and d.device.short_name == "ESP32-S3 SuperMini"
+    d.set_device(no_device())
+    check not d.device.present and d.device.switches == 0 and not d.device.screen
+
+  test "a connected board (READ target 3): a shipped one by its name, another described in full":
+    let shipped = parse_json(board_to_json(S3_DEVKITC))
+    check device_of_json(shipped).key == "s3_devkitc"
+    var own = parse_json(board_to_json(S3_DEVKITC))
+    own["name"] = %"My pedal"
+    own["switches"] = %*[1, 2, 3, 4, 5, 6, 7]
+    own["rows"] = %*[[0, 1, 2], [3, 4, 5, 6], [9]]              # (9: no such switch, dropped)
+    let dv = device_of_json(own)
+    check dv.key == "" and dv.name == "My pedal" and dv.switches == 7 and dv.rows == @[@[0, 1, 2], @[3, 4, 5, 6]]
+    let d = %*{"gear": {}, "controls": []}
+    d.set_device(dv)
+    check d["editor"]["board"]{"key"} == nil and d.device.same_shape(dv) and d.device.name == "My pedal"
+
+  test "it never reaches the pedal: the upload and the rig's key the same with or without it":
+    let d = %*{"gear": {"fx": {"name": "FX", "channel": 1, "toggles": [{"id": "on", "cc": 5}]}},
+               "controls": [{"kind": "switch", "index": 0, "on": {"press": [{"op": "toggle", "gear": "fx", "part": "on"}]}}]}
+    let was = pedal_upload(d)
+    let key = rig_key(d)
+    d.set_device(device_of_json(%*{"key": "diy"}))
+    let now = pedal_upload(d)
+    check now.config == was.config and now.program == was.program and rig_key(d) == key
+
+suite "Add gear: the gear list searched":
+  proc first(q: string): string =
+    let r = search(q)
+    if r.len > 0: known_devices[r[0].k].title else: ""
+
+  test "a model's words, however they're spelled; a brand; nothing":
+    check first("hx stomp") == "Line 6 HX Stomp"
+    check first("gp200") == "Valeton GP-200" and first("GP-200") == "Valeton GP-200"
+    check "Axe-Fx III" in first("axefx") and "Axe-Fx III" in first("axe fx")
+    check first("quad cortex").starts_with("Neural DSP Quad Cortex")
+    check search("strymon").len > 10 and search("strymon").all_it(known_devices[it.k].brand == "Strymon")
+    check search("zzzz").len == 0 and search("  ").len == 0
+
+  test "recent first among equals; controllers left out when asked":
+    let r = search("helix")
+    check r.len >= 2
+    let other = known_devices[r[1].k].id
+    check known_devices[search("helix", recent = @[other])[0].k].id == other
+    check search("minilab").len == 1 and search("minilab", controllers = false).len == 0
+
+  test "controllers and what they light back; what a device has":
+    check controllers().len == 2
+    let lab = search("minilab")[0].k
+    check is_controller(lab) and lights_back(lab) == "Lights its pads · Names on its screen"
+    check has_line(lab) == "8 knobs · 4 faders · 16 pads"
+    check has_line(search("hx stomp")[0].k).starts_with("Presets · Snapshots")
+    check detailed(lab) and popular().all_it(not is_controller(it))
+
+  test "a name from words typed":
+    check title_case("bluguitar amp1") == "Bluguitar Amp1" and title_case("  ") == ""

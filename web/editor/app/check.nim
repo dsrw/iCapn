@@ -87,14 +87,18 @@ proc program_states*(bytes: seq[uint8]): seq[tuple[id: string, names: seq[string
       for k in 0 .. p.state_max(s): names.add p.str(p.state_names(s) + k)
     result.add (p.str(p.state_id(s)), names)
 
+var drawn* = device_of(STD10, "std10")
+  ## The device the open rig is drawn for (`device`; the editor sets it as the rig
+  ## changes): its screen and switches are what the checks below go by.
+
 proc label_chars*(): int =
-  ## How much of a switch's label the pedal shows: its board's (the STD10's
-  ## until the editor reads a connected pedal's).
-  DEFAULT_BOARD.display.label_chars
+  ## How much of a switch's label the device shows (one with no screen: the STD10's,
+  ## for a rig moved to one).
+  if drawn.label_chars > 0: drawn.label_chars else: STD10.display.label_chars
 
 proc board_rows*(): seq[seq[int]] =
-  ## The board's switches by row (0-based), the furthest row first.
-  DEFAULT_BOARD.switch_rows
+  ## The device's switches by row (0-based), the furthest row first (none: the STD10's).
+  if drawn.switches > 0: drawn.rows else: STD10.switch_rows
 
 proc knob_layout_for*(sw, knobs: int, arrows = (-1, -1), places: seq[int] = @[]): KnobLayout =
   ## Which switches step and pick knobs while switch `sw` (1-based) edits
@@ -102,8 +106,8 @@ proc knob_layout_for*(sw, knobs: int, arrows = (-1, -1), places: seq[int] = @[])
   arranged(board_rows(), sw - 1, knobs, arrows, places)
 
 proc has_screen*(): bool =
-  ## The board has a screen (a home-built pedal may have only LEDs).
-  DEFAULT_BOARD.display.present
+  ## The device has a screen (a home-built pedal may have only LEDs; no device, none).
+  drawn.screen
 
 proc check_doc*(doc: JsonNode): string = pedal_upload(doc).error
 

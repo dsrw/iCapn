@@ -1,0 +1,113 @@
+## The device a rig runs on, as the editor draws it: an iCap'n pedal, a board of
+## one's own, or none (a rig not yet put on anything). The firmware knows its own
+## board (`boards.nim`, READ target 3: `board_to_json`); the rig says which it's
+## drawn for in its `editor` block (`editor.board`), which is never sent to the
+## pedal, fingerprinted or synced (`rig_key` drops `editor`):
+##
+## - absent: the STD10 (rigs from before, and the examples);
+## - `{"key": "std10"}` (or another shipped board's key, `board_by_key`);
+## - `{"key": "none"}`: no device: the rig's own controls aren't drawn;
+## - a connected board described in full (`device_json`): its name, its switches'
+##   rows, LEDs a switch, jacks, encoder, and how much of a label its screen
+##   shows (0: no screen).
+
+import std/json
+import ../../../src/icaptain/boards
+import ../../../src/icaptain/models/board
+
+const
+  MAX_SWITCHES* = 16   ## the most switches a rig has (`document.split`)
+  MAX_JACKS* = 4       ## the most expression jacks drawn
+  NO_DEVICE* = "none"
+
+type Device* = object
+  key*: string         ## a shipped board's ("std10", "diy", "s3_devkitc", "s3_supermini"),
+                       ## NO_DEVICE, or "" (one described in full)
+  name*: string        ## the board's own name ("PaintAudio MIDI Captain STD10")
+  rows*: seq[seq[int]] ## its switches (0-based) by row, the furthest row first
+  switches*: int
+  leds*: int           ## LEDs a switch (the STD10's 3: rings; 1: a dot)
+  jacks*: int          ## expression jacks
+  encoder*: bool
+  label_chars*: int    ## how much of a switch's label its screen shows (0: no screen)
+
+const SHIPPED* = [("std10", "STD10"), ("diy", "DIY"), ("s3_devkitc", "ESP32-S3 DevKitC"),
+                  ("s3_supermini", "ESP32-S3 SuperMini")]
+  ## The shipped boards' keys and short names (boards.nim's BOARDS, in order).
+
+proc present*(dv: Device): bool = dv.key != NO_DEVICE
+proc screen*(dv: Device): bool = dv.present and dv.label_chars > 0
+
+proc device_of*(b: Board, key = ""): Device =
+  Device(key: key, name: b.name, rows: b.switch_rows, switches: b.switches.len,
+         leds: max(1, b.leds.per_switch), jacks: b.expression.len, encoder: b.encoder.present,
+         label_chars: (if b.display.present: b.display.label_chars else: 0))
+
+proc no_device*(): Device = Device(key: NO_DEVICE, name: "No device")
+
+proc shipped_key*(name: string): string =
+  ## The key of the shipped board named so (a connected one's name), or "".
+  for (k, _) in SHIPPED:
+    if board_by_key(k).name == name: return k
+
+proc short_name*(dv: Device): string =
+  ## What the editor calls it: "STD10", "SuperMini", or its own name.
+  if not dv.present: return "No device"
+  for (k, s) in SHIPPED:
+    if k == dv.key: return s
+  dv.name
+
+proc device_of_json*(j: JsonNode): Device =
+  ## A device from the rig's `editor.board`, or from a connected one's READ 3
+  ## (`board_to_json`: switches a list of pins, LEDs and display objects).
+  if j == nil or j.kind != JObject: return device_of(STD10, "std10")
+  let key = j{"key"}.get_str
+  if key == NO_DEVICE: return no_device()
+  if key != "": return device_of(board_by_key(key), key)
+  let named = shipped_key(j{"name"}.get_str)
+  if named != "": return device_of(board_by_key(named), named)   # (a shipped board, connected)
+  result = Device(name: j{"name"}.get_str("Board"))
+  let sw = j{"switches"}
+  result.switches = clamp((if sw != nil and sw.kind == JArray: sw.len else: sw.get_int(0)), 0, MAX_SWITCHES)
+  for r in j{"rows"}.get_elems:
+    var row: seq[int]
+    for x in r.get_elems:
+      if x.get_int(-1) in 0 ..< result.switches: row.add x.get_int
+    if row.len > 0: result.rows.add row
+  if result.rows.len == 0:
+    var row: seq[int]
+    for i in 0 ..< result.switches:
+      row.add i
+      if row.len == 5:
+        result.rows.add row
+        row = @[]
+    if row.len > 0: result.rows.add row
+  let l = j{"leds"}
+  result.leds = max(1, (if l != nil and l.kind == JObject: l{"per_switch"}.get_int(1) else: l.get_int(1)))
+  let ex = j{"expression"}
+  result.jacks = clamp((if ex != nil and ex.kind == JArray: ex.len else: ex.get_int(0)), 0, MAX_JACKS)
+  let e = j{"encoder"}
+  result.encoder = if e != nil and e.kind == JObject: e{"present"}.get_bool else: e.get_bool
+  let d = j{"display"}
+  result.label_chars =
+    if d != nil and d.kind == JObject: (if d{"present"}.get_bool: d{"label_chars"}.get_int(4) else: 0)
+    else: j{"label_chars"}.get_int(0)
+
+proc device_json*(dv: Device): JsonNode =
+  ## How the rig keeps it: a shipped board's key, or the whole description.
+  if dv.key != "": return %*{"key": dv.key}
+  result = %*{"name": dv.name, "switches": dv.switches, "rows": dv.rows, "leds": dv.leds,
+              "expression": dv.jacks, "encoder": dv.encoder, "label_chars": dv.label_chars}
+
+proc same_shape*(a, b: Device): bool =
+  ## Drawn alike: the same switches, rows, jacks, encoder and screen.
+  a.present == b.present and a.switches == b.switches and a.rows == b.rows and a.jacks == b.jacks and
+    a.encoder == b.encoder and (a.label_chars > 0) == (b.label_chars > 0)
+
+proc device*(d: JsonNode): Device =
+  ## The device the rig is drawn for.
+  device_of_json(d{"editor"}{"board"})
+
+proc set_device*(d: JsonNode, dv: Device) =
+  if d{"editor"} == nil or d["editor"].kind != JObject: d["editor"] = new_j_object()
+  d["editor"]["board"] = device_json(dv)

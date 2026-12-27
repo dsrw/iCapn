@@ -115,7 +115,9 @@ try {
   // The toolbar's other calls.
   const gear = await ev(`document.querySelectorAll('#left [data-t="gear"]').length`);
   await app('add_gear');
-  check('+ Gear (the app’s): new gear, selected in the panel', await until(`document.querySelectorAll('#left [data-t="gear"]').length === ${gear + 1}`) &&
+  check('+ Gear (the app’s): Add gear', await until(`!!document.querySelector('.picker .prow.starter')`));
+  await ev(`[...document.querySelectorAll('.picker .prow.starter')].find((b) => /Something else/.test(b.textContent))?.click(); 1`);
+  check('...Something else: new gear, selected in the panel', await until(`document.querySelectorAll('#left [data-t="gear"]').length === ${gear + 1}`) &&
         await until(`${P}.querySelector('.rbody')?.dataset.sel !== ''`));
   await app('rename', 'Night rig');
   s = await state();

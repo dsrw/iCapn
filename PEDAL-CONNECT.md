@@ -69,6 +69,12 @@ only needs bytes in and bytes out.
 
 ## The pedal's firmware
 
+A pedal's firmware the editor doesn't carry (INFO's firmware flag 3: another chip's,
+the ESP32-S3's, or since FIRMWARE-CHANGES 90 another board's, an RP2040 build with
+`-d:icap_board` other than the STD10) is never compared or offered the STD10's: it
+could drive that board's pins wrong. Connected, the rig is drawn for the pedal's
+board when it names none (ADVANCED-EDITOR.md, "The device").
+
 The editor ships with its firmware: the uf2 `build_pico.sh` built
 (`sim/icaptain-sim.uf2`), which `sim/web/build.sh` (`sim/web/pack.mjs`) splits
 into files beside `sim.bundle.js` (`sim/web/assets/`, each named by its

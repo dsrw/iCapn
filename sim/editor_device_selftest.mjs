@@ -1,0 +1,131 @@
+// The device a rig is drawn for (web/editor/app/device.nim; ADVANCED-EDITOR.md, "The device"):
+// the editor draws its switches by its rows, its jacks, its encoder and its screen, from
+// the rig's `editor.board`, and the simulator runs as that board (the host engine). A rig
+// that names none is an STD10's; one for the ESP32-S3 SuperMini has six switches in two
+// rows of three, no jacks, encoder or screen; one for no device, nothing of its own.
+//   node sim/editor_device_selftest.mjs
+// Needs Google Chrome (CHROME=path to override) and the built editor and simulator
+// (web/editor/build.sh, sim/web/build.sh).
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { exitWhenIdle } from './exit-when-idle.mjs';
+import { server as serve, chrome as launch_chrome } from './editor-harness.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let failed = 0;
+const check = (name, ok, extra = '') => {
+  if (!ok) { failed++; console.log('FAIL', name, extra); } else console.log('ok  ', name);
+};
+
+const SHIM = `(() => {
+  window.__sims = [];
+  let S = null;
+  Object.defineProperty(window, 'IcapSim', { configurable: true, get: () => S, set(v) {
+    S = function (o) { const s = new v(o); window.__sims.push(s); return s; };
+  } });
+})();`;
+
+async function browser() {
+  const { proc: chrome, ws } = await launch_chrome(CHROME, mkdtempSync(join(tmpdir(), 'icapn-device-')));
+  let id = 0;
+  const pending = new Map();
+  const errors = [];
+  ws.addEventListener('message', (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  });
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: SHIM });
+  const evaluate = async (js) => {
+    const r = await send('Runtime.evaluate', { expression: js, returnByValue: true, awaitPromise: true });
+    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? 'error');
+    return r.result?.result?.value;
+  };
+  return { send, evaluate, errors, close: () => { ws.close(); chrome.kill(); } };
+}
+
+
+const H = `window.__t = {
+  doc() { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return JSON.parse(localStorage.getItem('icapn-rig:' + r.current)); },
+  sws: () => document.querySelectorAll('#left .sws .sw').length,
+  cols: () => getComputedStyle(document.querySelector('#left .sws')).getPropertyValue('--cols').trim(),
+  order: () => [...document.querySelectorAll('#left .sws > *')].map((x) => x.dataset.id ?? '-').join(),
+  jacks: () => document.querySelectorAll('#left .exps > *').length,
+  enc: () => !!document.querySelector('#left .encctl'),
+  screen: () => !document.querySelector('.sim .noscreen'),
+  head: () => document.querySelector('#left .pedalhead h6')?.textContent ?? '',
+  board: () => __sims.at(-1)?.board?.name ?? '',
+}; 1`;
+
+async function scenario(base) {
+  const b = await browser();
+  const { evaluate: ev } = b;
+  const until = async (js, ms = 8000) => {
+    const end = Date.now() + ms;
+    for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
+  };
+  const drawnFor = async (board) => {
+    await ev(`(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); const k = 'icapn-rig:' + r.current;
+      const d = JSON.parse(localStorage.getItem(k)); d.editor = d.editor || {};
+      if (${JSON.stringify(board)} === null) delete d.editor.board; else d.editor.board = ${JSON.stringify(board)};
+      localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('icapn-sim-hidden', '0'); return 1; })()`);
+    await b.send('Page.reload');
+    await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('#left .pedalhead')`, 15000);
+    await ev(H);
+  };
+  try {
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=host` });
+    await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    await drawnFor(null);
+    check('a rig that names no device: an STD10 (10 switches in rows of five, 2 jacks, the encoder, the screen; "Pedal")',
+          await until(`__t.sws() === 10 && __t.cols() === '5' && __t.jacks() === 2 && __t.enc() && __t.screen() && __t.head() === 'Pedal'`, 10000),
+          JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
+    check('...the simulator as an STD10', await until(`/STD10/.test(__t.board())`, 10000), await ev(`__t.board()`));
+    await drawnFor({ key: 's3_supermini' });
+    check('the SuperMini: six switches in rows of three, no jacks, encoder or screen, its name heading it',
+          await until(`__t.sws() === 6 && __t.cols() === '3' && __t.order() === '1,2,3,4,5,6' && __t.jacks() === 0 && !__t.enc() && !__t.screen() &&
+                       __t.head() === 'ESP32-S3 SuperMini'`, 10000),
+          JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.order(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
+    check('...the simulator as the SuperMini', await until(`/SuperMini/.test(__t.board())`, 10000),
+          await ev(`JSON.stringify([__sims.length, __t.board(), document.querySelector('.simnote')?.textContent, document.querySelector('.pedalscreen')?.textContent])`));
+    await drawnFor({ name: 'My board', switches: 5, rows: [[0, 1], [2, 3, 4]], leds: 1, expression: 1, encoder: true, label_chars: 0 });
+    check('a board described in full: its rows (2, then 3: a gap), a jack, the encoder, no screen',
+          await until(`__t.sws() === 5 && __t.cols() === '3' && __t.order() === '1,2,-,3,4,5' && __t.jacks() === 1 && __t.enc() && !__t.screen() &&
+                       __t.head() === 'My board'`, 10000),
+          JSON.stringify(await ev(`[__t.sws(), __t.cols(), __t.order(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
+    await drawnFor({ key: 'none' });
+    check('no device: no switches, jacks or encoder of its own', await until(`__t.sws() === 0 && __t.jacks() === 0 && !__t.enc() && !__t.screen()`, 10000),
+          JSON.stringify(await ev(`[__t.sws(), __t.jacks(), __t.enc(), __t.screen(), __t.head()]`)));
+    check('...no drawing; a This rig chip, which opens the rig\'s own steps', !(await ev(`!!document.querySelector('#left .pedal')`)) &&
+          await ev(`!!document.querySelector('#left .thisrig')`), await ev(`document.querySelector('#left .chips')?.textContent`));
+    await ev(`document.querySelector('#left .thisrig').click(); 1`);
+    check('...(the rig\'s panel)', await until(`document.querySelector('.form .title')?.textContent === 'This rig'`, 3000),
+          await ev(`document.querySelector('.form .title')?.textContent ?? ''`));
+    const pick = (v) => `(() => { const m = document.querySelector('#left .devmenu select'); m.value = '${v}'; m.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`;
+    await ev(pick('s3_supermini'));
+    check('the Device menu: the SuperMini, drawn, kept, the simulator as one', await until(`__t.sws() === 6 && /SuperMini/.test(__t.board()) &&
+          __t.doc().editor.board.key === 's3_supermini'`, 10000), JSON.stringify(await ev(`[__t.sws(), __t.board(), __t.doc().editor.board]`)));
+    await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: true, bubbles: true })); 1`);
+    check('...Undo: no device again', await until(`__t.sws() === 0 && __t.doc().editor.board.key === 'none'`, 5000),
+          JSON.stringify(await ev(`[__t.sws(), __t.doc().editor.board]`)));
+    await ev(pick('std10'));
+    check('...the STD10 again', await until(`__t.sws() === 10 && __t.jacks() === 2 && /STD10/.test(__t.board())`, 10000));
+    check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
+  } finally { b.close(); }
+}
+
+const srv = await serve(ROOT);
+try { await scenario(`http://127.0.0.1:${srv.port}`); } finally { srv.stop(); }
+console.log(failed ? `${failed} FAILED` : 'all passed');
+process.exitCode = failed ? 1 : 0;
+exitWhenIdle();

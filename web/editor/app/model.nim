@@ -21,14 +21,12 @@ import ../../../src/icaptain/models/palette
 import ../../../src/icaptain/rules/[parts, loops]
 from ../../../src/icaptain/models/config import default_palette
 from ../../../src/icaptain/rules/knob_edit import fit_name, knob_shorts, knob_rgb
-import known_gear
+import known_gear, device
 
-export parts, known_gear
+export parts, known_gear, device
 
 const
   DEFAULT_LIT* = 4     ## green
-  SWITCHES* = 10
-  PEDALS* = 2
   STEP_KINDS* = [("on", "Turn on"), ("off", "Turn off"), ("toggle", "Toggle"),
                 ("pick", "Pick an option"), ("next", "Next option"), ("prev", "Previous option"),
                 ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),

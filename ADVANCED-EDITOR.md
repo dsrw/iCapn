@@ -343,7 +343,31 @@ did. Knobs have a range (From, To; 0..127 on gear), which the encoder and an
 expression pedal use unless they set one of their own inside it. A group
 sets each part, or leaves it ("Leave").
 
-**Built (2026-12-15, later): Known gear.** "What is it?" has one "Known gear"
+### Adding gear
+
+**Built (2026-12-27): Add gear** (`web/editor/app/gear_picker.nim`; the design:
+the proposal of 2026-12-27). **+ Gear** (or **G**) opens the gear list's search,
+its box focused, nothing made until something's chosen (Esc clears the search,
+then closes, leaving the rig as it was). Before typing: **Controllers** ("the
+pedal reads them, and lights them back": a MiniLab 3, Akai pads, each saying what
+comes back: "Lights its pads · Names on its screen"), **Recent** (what this browser
+added lately), **Popular**, and **Set it up yourself** (the starters). Typing
+searches the whole list (620 devices): every word must match the device's model,
+brand or name, letters and digits alone so "gp200", "GP-200" and "gp 200" meet
+and "axefx" finds the Axe-Fx; the best first, the recent and ours ("Detailed":
+our records, `db/gear`) ahead among equals; the first 40, then "Show all". Each
+row says what the device has ("Presets · Snapshots · 3 on/off · 5 knobs"). One
+not in the list: "Nothing called …", and the starters, named as typed. ↑ ↓ and
+Enter, or a click, add it: one edit (Undo), the gear selected. For a step's pick
+("or + Gear"), it shows only gear with what the step needs (how many hidden),
+adds the part it lacks, and goes back to the step. Blank gear's **What is it?**
+has **Find it in the gear list…**, which fills that gear in. Under 820 px it's a
+full sheet. (`node sim/editor_gear_picker_selftest.mjs`, Chrome; the search in
+`tests/test_editor_model.nim`.) Still to come: the iCap'n first in it (the
+device, above), a "+ Controller" cell under the pedal, gear that remembers its
+device (Change…), devices plugged in, Learn.
+
+**Built (2026-12-15, later; its menu replaced by Add gear, 2026-12-27): Known gear.** "What is it?" has one "Known gear"
 choice for gear whose MIDI is documented; chosen, a menu asks which device,
 and the gear gets that device's parts and its name (TH-U, Helix, Pocket
 Master; channel 1 for the last two). The devices are a table in
@@ -518,6 +542,38 @@ a light that follows the memory in its palette colors. After every step edit
 the switch is checked the other way (`settle`): if its steps rewrite back into
 exactly the same steps, and nothing else uses its memory, it's standard again,
 so taking the extra steps out undoes it.
+
+## The device
+
+The rig's own switches, jacks, encoder and screen are a device's, and the editor
+draws the one the rig is for (`web/editor/app/device.nim`, 2026-12-27): an iCap'n
+pedal, a board of one's own, or none. The rig says which in its `editor` block
+(`editor.board`), never sent to the pedal, fingerprinted or synced (`rig_key`
+drops `editor`): absent, the STD10 (every rig from before, the examples); a
+shipped board by its key (`{"key": "s3_supermini"}`, `boards.nim`'s `board_by_key`);
+one described in full (its name, its switches' rows, LEDs a switch, jacks,
+encoder, how much of a label its screen shows: 0, none); or `{"key": "none"}`.
+The drawing follows it: the switches by its rows (a gap where a row is short),
+a dot for one LED a switch, its jacks and encoder if it has them, its screen or
+"has no screen", its name over it ("Pedal" for the STD10). The simulator runs as
+that board (the host engine's `board`; one described in full, or none, as the
+STD10 until the host engine takes a description), and the label checks, the
+knob layouts and the Screen settings go by it (`check.drawn`).
+
+Connecting a pedal (its READ target 3, `board_to_json`): a rig that names none
+(or nothing) is drawn for it and keeps it (`adopt_device`: not an edit, nothing
+to undo; one naming nothing on an STD10 stays so). A rig for another device stays
+drawn for its own (nothing is trimmed: what the connected one lacks does nothing
+there). **Built** (`node sim/editor_device_selftest.mjs`: the STD10, the
+SuperMini, a board described in full, none; `node sim/editor_connect_selftest.mjs`'s
+"another board": a SuperMini connected, drawn, kept, still drawn disconnected).
+
+Still to come (the proposal, 2026-12-27): a rig with no device's own steps and
+memories reached from a "This rig" chip (today: around the switches); the first
+launch with no device, a "Start a rig" card; the iCap'n first in the gear
+picker (Add gear, below); a banner when the connected device differs
+from the rig's; a second iCap'n as a controller of the first (its switches pads),
+never a second leader.
 
 ## The pedal
 

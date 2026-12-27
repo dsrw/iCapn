@@ -4,7 +4,7 @@
 ## `UiState` core1 publishes (which screen, which LED preview); every input is
 ## forwarded to core1 as an event, whatever core0 also does with it.
 
-import ./[core, engine, config_io, board_io, xcore, rig, rig_store, demo_rigs_data, live_store,
+import ./[core, engine, config_io, board_io, boards, xcore, rig, rig_store, demo_rigs_data, live_store,
           inflate, deflate]
 import std/[strutils, algorithm]
 import ./models/[config, palette, midi, controls]
@@ -1280,7 +1280,9 @@ proc info_extra(self: var IoApp, port: MidiPort): InfoExtra =
             layout: (if HAS_DFU and not defined(esp32): FLASH_LAYOUT else: 0'u8),
             saved_rigs: self.store.size > 0,
             trial: self.fw_trial, slot: self.hal.running_slot,
-            foreign: defined(esp32),            # (ESP32-S3.md: the editor connects, its build aside)
+            # Another chip's firmware, or another board's (`-d:icap_board`): the editor carries only
+            # the STD10's, so it connects with its build aside and never offers it its own.
+            foreign: defined(esp32) or DEFAULT_BOARD.name != STD10.name,
             # Over USB a host blocked by a busy pedal waits at the USB level (TinyUSB
             # only re-arms its endpoint with room), so several frames may be on their
             # way; the radio has no such flow control: one at a time.

@@ -70,6 +70,10 @@ Two layers (see memory `icaptain-binding-layers`):
   on the host engine fed the stream the pedal sends): `node sim/host/mirror_selftest.mjs`
   (host against host, every pass), `node sim/mirror_lockstep.mjs` (the uf2 on nemu against
   the host mirror over SysEx, with faults), `node sim/mirror_perf.mjs` (core1's cost).
+  Add gear (the gear list searched, `web/editor/app/gear_picker.nim`: ADVANCED-EDITOR.md, "Adding gear"):
+  `node sim/editor_gear_picker_selftest.mjs` (Chrome).
+  The device a rig is drawn for (`web/editor/app/device.nim`, the rig's `editor.board`, never sent:
+  ADVANCED-EDITOR.md, "The device"): `node sim/editor_device_selftest.mjs` (Chrome).
   The editor and a pedal (or the simulator) both changing the rig at once:
   `node sim/editor_sync_selftest.mjs` (Chrome; PEDAL-CONNECT.md, "Kept in step").
   The editor's one mode (the pedal always live; Select or Play: their buttons, V, H, Esc, and their

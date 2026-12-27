@@ -37,7 +37,7 @@ const SHIM = `(() => {
   const access = { inputs: new Map(), outputs: new Map(), onstatechange: null };
   let sim = null, inp = null, out = null;
   function make() {
-    sim = new IcapSim({ imageData: new ImageData(240, 240), onLeds: () => {} });
+    sim = new IcapSim({ imageData: new ImageData(240, 240), onLeds: () => {}, board: window.__fakeBoard });
     sim.bootFast();
     sim.start();
     inp = { type: 'input', name: NAME, id: 'in-0', state: 'connected', onmidimessage: null };
@@ -442,11 +442,46 @@ async function firmware(base) {
   }
 }
 
+// A pedal on another board (the host engine as an ESP32-S3 SuperMini): connected, the
+// rig (which names no device) drawn for it and kept so; disconnected, still drawn so.
+async function device(base) {
+  console.log('-- another board');
+  const b = await browser();
+  const { evaluate: ev } = b;
+  const until = async (js, ms = 8000) => {
+    const end = Date.now() + ms;
+    for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(100); }
+  };
+  try {
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=host` });
+    await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    await ev(H);
+    const sws = `document.querySelectorAll('#left .sws .sw').length`;
+    check('before: drawn as an STD10', await until(`${sws} === 10`, 5000), await ev(sws));
+    await ev(`window.__fakeBoard = 's3_supermini'; 1`);
+    await ev(`__t.click('.btn.connect')`);
+    await until(`!!document.querySelector('.pedalconn')`, 20000);
+    if (await ev(`!!document.querySelector('.dialog')`)) await ev(`__t.click('.dialog .choice')`);   // (whichever: the drawing's the point)
+    check('connected to a SuperMini: drawn as one (six switches, no jacks or encoder, its name)',
+          await until(`${sws} === 6 && !document.querySelector('#left .encctl') && /SuperMini/.test(__t.text('#left .pedalhead h6'))`, 20000),
+          JSON.stringify(await ev(`[${sws}, __t.text('#left .pedalhead h6'), __t.text('.dialog'), __t.text('.notice')]`)));
+    const kept = `(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); return JSON.parse(localStorage.getItem('icapn-rig:' + r.current)).editor?.board?.key ?? ''; })()`;
+    check('...kept with the rig', await until(`${kept} === 's3_supermini'`, 5000), await ev(kept));
+    await ev(`__t.click('.pedalconn button')`);
+    await until(`!!document.querySelector('.btn.connect')`, 10000);
+    check('disconnected: still drawn as the SuperMini', await until(`${sws} === 6`, 5000), await ev(sws));
+    check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join('\n'));
+  } finally {
+    b.close();
+  }
+}
+
 const srv = await server();
 try {
   const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
   for (const e of engines) await scenario(e === 'js' ? 'nemu' : e, `http://127.0.0.1:${srv.port}`);
   if (!process.env.ICAP_SIM_ENGINE || process.env.ICAP_SIM_ENGINE === 'nemu') await firmware(`http://127.0.0.1:${srv.port}`);
+  if (!process.env.ICAP_SIM_ENGINE || process.env.ICAP_SIM_ENGINE === 'host') await device(`http://127.0.0.1:${srv.port}`);
 } finally {
   srv.stop();
 }

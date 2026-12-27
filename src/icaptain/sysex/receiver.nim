@@ -83,8 +83,8 @@ type
     saved_rigs*: bool          ## it keeps saved rigs (RIGS, targets 5 and 32 + slot)
     trial*: bool               ## it runs a new firmware that hasn't been confirmed yet
     slot*: uint8               ## the firmware slot it runs from (0 A, 1 B)
-    foreign*: bool             ## a firmware for another chip (the ESP32-S3's): not the
-                               ## RP2040 image the editor carries, so its build isn't compared
+    foreign*: bool             ## a firmware for another chip (the ESP32-S3's) or another board: not
+                               ## the STD10's image the editor carries, so its build isn't compared
     window*: int               ## DATA frames the asker may send ahead of their ACKs (UPLOAD_WINDOW over
                                ## USB, 1 over the radio); 0 is taken as 1
     updater*: bool             ## it runs the updater (SYSEX-DFU.md): it takes a firmware, nothing else

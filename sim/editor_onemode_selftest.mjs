@@ -183,11 +183,15 @@ async function scenario(engine, base) {
     check('H: Play', await until(`__t.play()`, 2000));
     await key('v', ', metaKey: true');
     check('...⌘V: not', await ev(`__t.play()`));
-    // Adding is editing: + Gear and + Group from Play turn Select on, the new one selected.
+    // Adding is editing: + Gear (Add gear's Something else) and + Group from Play turn Select on, the new one selected.
     for (const [words, key, name] of [['+ Gear', 'gear', 'Gear'], ['+ Group', 'groups', 'Group']]) {
       const count = `Object.keys(__t.doc().${key} || {}).length`;
       const n = await ev(count);
       await ev(`__t.click('.bar .btn', '${words}')`);
+      if (key === 'gear') {                         // (Add gear: set up by hand, as it was)
+        await until(`!!document.querySelector('.picker .prow.starter')`, 3000);
+        await ev(`__t.click('.picker .prow.starter', 'Something else')`);
+      }
       check(`${words} in Play: Select on, the new one selected`,
             await until(`!__t.play() && /^${name}/.test(__t.sel()) && ${count} === ${n + 1}`, 3000),
             await ev(`JSON.stringify({ play: __t.play(), sel: __t.sel() })`));
