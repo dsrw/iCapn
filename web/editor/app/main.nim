@@ -1248,7 +1248,8 @@ proc dial_turn(key: string, n: int) =
   if p == nil or p{"cc"} == nil: return
   let ch = clamp(g{"channel"}.get_int(1), 1, 16) - 1
   let cc = p["cc"].get_int
-  if g.part_kind(p.part_id) == ENCODERS: discard sim.send_midi(@[0xB0 or ch, cc, clamp(64 + n, 1, 127)])
+  if g.part_kind(p.part_id) == ENCODERS:                  # (a message a click, as a MiniLab's sends them)
+    for _ in 1 .. min(abs(n), 16): discard sim.send_midi(@[0xB0 or ch, cc, (if n > 0: 65 else: 63)])
   elif g.part_kind(p.part_id) == FADERS or g.encoding == "absolute":
     let was = dial_pos.get_or_default(key, 64)
     if key notin dial_pos: discard sim.send_midi(@[0xB0 or ch, cc, was])   # (where it is, first)
@@ -1278,6 +1279,62 @@ proc turn(dir: int) =
     page = ids[clamp(ids.find(cur_page()) + dir, 0, ids.len - 1)]
   sim.encoder_turn(dir, 1)
   redraw()
+
+# An encoder on the drawing in Play, the pedal's or a controller's, as its own: dragged up
+# or down, turned (a click every ENC_DRAG_PX); pressed without moving, pushed (held, the
+# pedal times the hold as its own); let go at once, a click.
+const
+  ENC_DRAG_PX = 10.0
+  ENC_HOLD_MS = 250             ## still this long: it's pushed (else a drag may come)
+
+var
+  enc_grab = ""                 ## the encoder held: "pedal", or a controller's ("gear/part")
+  enc_grab_y = 0.0
+  enc_moved, enc_pushed = false
+  enc_grabs = 0                 ## (a press's number: its timer's)
+
+proc enc_push(grab: string, down: bool) =
+  if grab == "pedal":
+    push(down)
+    return
+  if sim == nil: return
+  let k = grab.find('/')
+  let g = doc.gear(grab[0 ..< k])
+  let p = g.find_part(grab[k + 1 .. ^1])
+  if p == nil or p{"push_cc"} == nil: return
+  discard sim.send_midi(@[0xB0 or (clamp(g{"channel"}.get_int(1), 1, 16) - 1), p["push_cc"].get_int, (if down: 127 else: 0)])
+
+proc enc_turn(grab: string, n: int) =
+  if grab == "pedal":
+    for _ in 1 .. min(abs(n), 16): turn(if n > 0: 1 else: -1)
+  else: dial_turn(grab, n)
+
+proc enc_down(grab: string, y: float) =
+  inc enc_grabs
+  let n = enc_grabs
+  (enc_grab, enc_grab_y, enc_moved, enc_pushed) = (grab, y, false, false)
+  discard set_timeout(proc () =
+    if enc_grabs == n and enc_grab != "" and not enc_moved and not enc_pushed:
+      enc_pushed = true
+      enc_push(enc_grab, true), ENC_HOLD_MS)
+
+proc enc_move(y: float) =
+  if enc_grab == "" or enc_pushed: return
+  if not enc_moved and abs(enc_grab_y - y) < 4: return
+  enc_moved = true
+  let steps = int((enc_grab_y - y) / ENC_DRAG_PX)        # up turns it clockwise
+  if steps == 0: return
+  enc_grab_y -= float(steps) * ENC_DRAG_PX
+  enc_turn(enc_grab, steps)
+
+proc enc_up() =
+  if enc_grab == "": return
+  let grab = enc_grab
+  enc_grab = ""
+  if enc_pushed: enc_push(grab, false)
+  elif not enc_moved:
+    enc_push(grab, true)
+    discard set_timeout(proc () = enc_push(grab, false), 60)
 
 const
   SCROLL_DETENT_PX = 12.0       ## a scroll this far over the pedal's screen is one detent
@@ -2116,7 +2173,7 @@ proc lab_encoder(gid: string, rel: seq[(string, string)]): VNode =
   result = build_html(button(class = "labenc dialc enc " & item_class("dial", key, rel) & (if unset: " unset" else: ""),
                              `data-t` = "dial", `data-id` = key, `data-dial` = key,
                              title = "The MiniLab's main encoder" &
-                                     (if same.kind != "": ": the same as the pedal's (Play: drag it up or down, or scroll)"
+                                     (if same.kind != "": ": mirrors " & slot_name(same) & " (Play: drag it up or down, or scroll; click or hold it to push it)"
                                       elif kg != "": ": turns " & doc.ref_text(kg, kp) & " (Play: drag it up or down, or scroll)"
                                       else: ": select it to make it the pedal's, or pick knobs it turns"))):
     italic(class = "encknob")
@@ -2223,7 +2280,8 @@ proc enc_button(rel: seq[(string, string)]): VNode =
     v = if hi > lo: (x - lo) * 127 div (hi - lo) else: 64
     what = doc.ref_text(gid, kid)
   result = build_html(button(class = "encctl " & item_class("enc", "0", rel), `data-t` = "enc", `data-id` = "0",
-                            title = "The encoder: scroll over it to turn it")):
+                            title = "The encoder: scroll over it to turn it; in Play, drag it up or down to turn it, " &
+                                    "click it to push it, hold it for the pedal's setup")):
     italic(class = "encknob")
     span(class = "enct"):
       bold: text "ENC"
@@ -6468,8 +6526,11 @@ proc start() =
     if pd != "" and ev.click_of.press and not choosing(): pad_press($pd, true)
     let dl = ev.closest_data("#left [data-dial]", "dial")
     if dl != "" and ev.click_of.press and not choosing():
-      dial_drag = $dl
-      dial_drag_y = ev.client_y
+      if ev.inside(".labenc"): enc_down($dl, ev.client_y)    # (a controller's encoder: pushed too)
+      else:
+        dial_drag = $dl
+        dial_drag_y = ev.client_y
+    if ev.inside("#left .encctl") and ev.click_of.press and not choosing(): enc_down("pedal", ev.client_y)
     let toe_j = ev.closest_data("[data-toe]", "toe")
     if toe_j != "": toe(parse_int($toe_j), true)
     if ev.closest_data("[data-push]", "push") != "" or ev.inside("#screen"): push(true)
@@ -6506,6 +6567,7 @@ proc start() =
     let pads_down = pad_down
     for key in pads_down: pad_press(key, false)
     dial_drag = ""
+    enc_up()
     if push_down: push(false))
   listen("input", proc (ev: Event) =
     let j = ev.closest_data("#left [data-exp]", "exp")
@@ -6515,6 +6577,7 @@ proc start() =
     if sim != nil: sim.set_expression(parse_int($j) - 1, v / 127)
     redraw())
   listen("pointermove", proc (ev: Event) =
+    enc_move(ev.client_y)
     if dial_drag == "": return
     let steps = int((dial_drag_y - ev.client_y) / 3)      # up turns it up, a step every 3 px
     if steps == 0: return

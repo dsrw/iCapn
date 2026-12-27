@@ -779,6 +779,11 @@ proc dial_move(self: var Player, d, j, pos: int, target = -1, quiet = false) =
   if first >= 0: self.dial_val[d] = self.rt.knob_value(first)
   if not quiet: self.popup(src, "", d)
 
+proc clicks(value: int): int =
+  ## A controller's encoder turned: one click a message, either way (a MiniLab's sends 65
+  ## right and 62 left, CONTROLLERS.md: not a size).
+  if value > 64: 1 elif value < 64: -1 else: 0
+
 proc dial_in(self: var Player, d, value: int, now: int64) =
   ## Dial, fader or encoder d sent `value` (CONTROLLERS.md): its position moves,
   ## and with it the knobs it turns (or the jack it's the same as). A dial:
@@ -812,7 +817,7 @@ proc dial_in(self: var Player, d, value: int, now: int64) =
     self.dial_set[d] = value
     self.dial_move(d, j, value, target)
     return
-  var turn = if p.dial_kind(d) == DK_ENCODER: value - 64
+  var turn = if p.dial_kind(d) == DK_ENCODER: clicks(value)
              else: turn_of(self.ctl_encoding[p.dial_controller(d)], value)
   if p.dial_kind(d) != DK_ENCODER and self.ctl_encoding[p.dial_controller(d)] == EN_ABSOLUTE:
     turn = absolute_turn(self.dial_last[d], value)
@@ -868,7 +873,7 @@ proc midi_in*(self: var Player, m: MidiMsg, now: int64) =
     let dd = if d >= 0: d else: -2 - d
     let w = self.rt.prog.dial_same(dd)
     if w >= 0 and same_dial(w) < 0 and same_kind(w) == CK_ENCODER:    # the pedal's encoder: its turns and push
-      if d >= 0: self.follow_out.add Follow(kind: FK_TURN, value: int(m.data2) - 64)
+      if d >= 0: self.follow_out.add Follow(kind: FK_TURN, value: clicks(int(m.data2)))
       else: self.follow_out.add Follow(kind: FK_PUSH, value: ord(m.data2 >= 64))
     elif d >= 0: self.dial_in(d, int(m.data2), now)
     return

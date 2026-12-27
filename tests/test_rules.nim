@@ -3533,13 +3533,13 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     check pl.pad_lights({DL_MINILAB3}).len == 0                         # (a MiniLab's go as SysEx...)
     check minilab_color(0, minilab_rgb(pack_look(0x00FF00, 10))) in pl.take_sysex()   # ...its again too
 
-  test "the MiniLab's encoder the same as the pedal's: its turns (offset 64) and its push":
+  test "the MiniLab's encoder the same as the pedal's: its turns (a click a message) and its push":
     var pl = ready(same_doc())
     pl.midi_in(cc(1, 28, 65), 1000)
     pl.midi_in(cc(1, 28, 62), 1010)
     pl.midi_in(cc(1, 118, 127), 1020)
     pl.midi_in(cc(1, 118, 0), 1500)
-    check pl.follows == @["FK_TURN 0 1", "FK_TURN 0 -2", "FK_PUSH 0 1", "FK_PUSH 0 0"]
+    check pl.follows == @["FK_TURN 0 1", "FK_TURN 0 -1", "FK_PUSH 0 1", "FK_PUSH 0 0"]   # (62: one click left, as 65 one right)
     check pl.took.len == 0
 
   test "a knob the same as an expression jack moves the jack's position by the turn; its popup the jack's knob":
@@ -3598,7 +3598,7 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     pl.midi_in(cc(1, 28, 65), 1000)
     check pl.took == @["MIDI_CC ch2 20 65"]
     pl.midi_in(cc(1, 28, 62), 1010)
-    check pl.took == @["MIDI_CC ch2 20 63"]
+    check pl.took == @["MIDI_CC ch2 20 64"]                             # (one click left)
     pl.midi_in(cc(1, 118, 127), 1020)
     check pl.took.len == 0 and pl.follows.len == 0
 

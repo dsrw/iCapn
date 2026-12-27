@@ -900,7 +900,7 @@ suite "a MiniLab 3's controls the same as the pedal's, and a footswitch a pad's 
     check ui.view.config.system.brightness == min(100, was + 5)
     app.lab(cc(1, 28, 62))
     for k in 0 ..< 3: app.both_cores(ui)
-    check ui.view.config.system.brightness == min(100, was + 5) - 10
+    check ui.view.config.system.brightness == min(100, was + 5) - 5   # (62: one click left)
     app.lab(cc(1, 118, 127))                                 # its push held: the pedal's setup
     for k in 0 ..< 60: app.both_cores(ui)
     app.lab(cc(1, 118, 0))

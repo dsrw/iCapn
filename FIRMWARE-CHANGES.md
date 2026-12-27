@@ -1765,8 +1765,8 @@ toe (11) and the boot message (31).
    - App: slot A 639,948 bytes (97% of the 640 KB slot).
    - Checked by `test_all` ("the large status": wrapped at its words) and `node
      sim/minilab_selftest.mjs` (knob 2 turning the Volume knob 1's jack turns: no text).
-   - Still to check with the owner: a left click of the MiniLab's encoder sends 62, taken as
-     two steps back (value − 64); the owner's capture had 65 right and 62 left, never 63.
+   - A left click of the MiniLab's encoder sends 62, taken as two steps back (value − 64): the
+     owner confirmed it; one click since 89.
 
 88. **Mirroring: any control mirrors another of its shape (program format 20); a jack set up
    as a switch pressed.** Done, verified in host tests and on both simulator engines.
@@ -1797,3 +1797,12 @@ toe (11) and the boot message (31).
      `test_editor_model` ("mirroring: one shape", "mirroring a controller's knob") and
      `node sim/editor_minilab_selftest.mjs` (Chrome: modes, footswitch 9 mirroring
      footswitch 3, Knob 2 mirroring Knob 1 picked on the drawing).
+
+89. **A controller's encoder: one click a message, either way.** Done, verified in host tests and
+   on both simulator engines. The owner's MiniLab sends 65 a click right and 62 a click left;
+   taken as value − 64, a left click went two steps (the menus, the brightness, a knob). Now
+   `player.clicks`: above 64 one up, below one down. (A turn's speed-up, if it sends bigger
+   values turned fast, is lost: unseen in the owner's capture.) The editor's drawing sends a
+   MiniLab's encoder a message a click (65, 63), and in Play the pedal's encoder and a
+   controller's are dragged to turn them, clicked to push and held to hold (the pedal times it).
+   - Checked by `test_rules` (62: one click left), `test_live_store` (the brightness a step down).

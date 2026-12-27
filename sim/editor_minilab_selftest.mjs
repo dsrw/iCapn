@@ -297,6 +297,21 @@ async function scenario(engine, base) {
     await until(`__t.play()`, 2000);
     await ev(`__t.wheel(__t.dial('k1'), true); __t.wheel(__t.dial('k1'), true)`);
     check('...Play: where the knob is (64 first), then 65, 66', await until(`__in.join() === '176,86,64,176,86,65,176,86,66'`, 3000), await ev(`__in.join()`));
+    // The pedal's encoder on the drawing, as the real one: dragged up, turned clockwise a click
+    // every 10 px; clicked, pushed and let go; held, pushed until let go (the pedal times it).
+    await ev(`window.__enc = []; for (const m of ['encoderTurn', 'encoderDown', 'encoderUp']) { const f = __esim[m].bind(__esim);
+      __esim[m] = (...a) => { __enc.push(m + a.join(':')); return f(...a); }; } 1`);
+    const encAt = (t, dy) => `(() => { const e = document.querySelector('#left .encctl'); const r = e.getBoundingClientRect();
+      e.dispatchEvent(new PointerEvent('${t}', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 + ${dy}, button: 0, isPrimary: true })); return 1; })()`;
+    await ev(encAt('pointerdown', 0)); await ev(encAt('pointermove', -12)); await ev(encAt('pointermove', -25)); await ev(encAt('pointerup', -25));
+    check('the pedal\'s encoder dragged up 25 px: two clicks clockwise', await until(`__enc.join() === 'encoderTurn1:1,encoderTurn1:1'`, 2000), await ev(`__enc.join()`));
+    await ev(`__enc.length = 0`); await ev(encAt('pointerdown', 0)); await ev(encAt('pointerup', 0));
+    check('...clicked: pushed, let go', await until(`__enc.join() === 'encoderDown,encoderUp'`, 2000), await ev(`__enc.join()`));
+    await ev(`__enc.length = 0`); await ev(encAt('pointerdown', 0)); await sleep(500);
+    check('...held: pushed while held', await ev(`__enc.join() === 'encoderDown'`), await ev(`__enc.join()`));
+    await ev(encAt('pointerup', 0));
+    check('...then let go', await until(`__enc.join() === 'encoderDown,encoderUp'`, 2000), await ev(`__enc.join()`));
+    await sleep(300);
     const badge = `document.querySelector('#left .padrow .padlink')?.textContent ?? ''`;
     check('the MiniLab: "?" (nothing answers the simulator)', await until(`${badge} === '?'`, 8000), await ev(badge));
     await ev(`__esim.sendMidi([0xf0, 0x7e, 0x7f, 0x06, 0x02, 0x00, 0x20, 0x6b, 0x02, 0x00, 0x04, 0x00, 1, 0, 0, 0, 0xf7]); 1`);

@@ -629,8 +629,11 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   (`node sim/editor_minilab_selftest.mjs`, Chrome, both engines).
 - **The expression pedals** are always playable (the slider, a jack's
   switch); their names select them (as the setting says). **The encoder**:
-  scrolling over it, or over the pedal's screen, turns it; a click selects it
-  (as the setting says).
+  scrolling over it, or over the pedal's screen, turns it; in Play it's handled as
+  the real one: dragged up or down, turned (a click every 10 px), clicked, pushed,
+  held, pushed till let go (the pedal times the hold: its setup); in Select a click
+  selects it. A MiniLab's encoder on its drawing the same, its turns a message a
+  click (65, 63) and its push its push CC.
 - **A press on the pedal itself** (a real one, or the simulator's own input)
   only plays, whatever the setting: it never selects (2026-12-18; it selected
   in Select before), so a rig edited here can be tried on the pedal without
