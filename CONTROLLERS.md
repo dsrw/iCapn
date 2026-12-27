@@ -199,6 +199,16 @@ opens and its turns and clicks there, the pages, the encoder's use
   none), shown once the jack has turned it.
 - **The encoder the same as the pedal's**: turned, the pedal's encoder
   turned; pushed, pushed (127) and let go (0), so held it's the hold.
+- **A footswitch the same as a pad** the rig plays (`{"kind": "switch",
+  "index": 6, "same_as": {"kind": "pad", "gear": "lab", "part": "p5"}}`): the
+  other way round, pressing it runs the pad's steps (its holds and double
+  taps by the footswitch's own gestures) and its LED shows the pad's light;
+  its label on the screen is its own, else the pad's label, else the pad's
+  name. In the menus and knob editing it keeps the pedal's own roles (they
+  come before the rig). One a page, as any footswitch. Always advanced (its
+  pedal record says so: read back, it comes from the source). The player
+  maps the switch to the pad's control (`switch_ctl`), its label from its own
+  (`switch_own`).
 
 In the program (format 19): a control's word 16 says what it's the same as
 (`same_word`: a footswitch, a jack, the encoder or, for a footswitch, a pad);

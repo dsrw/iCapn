@@ -10,6 +10,7 @@ from ../src/icaptain/controllers import minilab_init, minilab_color, minilab_rgb
 from ../src/icaptain/rules/runtime import Kept, KeptMemory, KeptValue, keep, restore,
   state_values, value
 from ../src/icaptain/rules/program import H_STATES, H_PARAMS, count, state_id, str, fnv1a
+from ../src/icaptain/rules/player import switch_label
 
 const LIVE_DOC = """{"icapn": 1, "name": "Kept",
   "gear": {"amp": {"name": "Amp", "channel": 1,
@@ -808,11 +809,12 @@ const SAME_DOC = """{"icapn": 1, "name": "Same",
   "gear": {"muff": {"name": "Guitar", "channel": 2, "knobs": [{"id": "level", "name": "Muff Level", "cc": 20},
                                                              {"id": "tone", "name": "Muff Tone", "cc": 21}]},
            "amp": {"name": "Amp", "channel": 3, "knobs": [{"id": "vol", "name": "Volume", "cc": 7}]},
-           "daw": {"name": "DAW", "channel": 4, "toggles": [{"id": "rec", "cc": 30}]},
+           "daw": {"name": "DAW", "channel": 4, "toggles": [{"id": "rec", "cc": 30}, {"id": "play", "cc": 31}]},
            "lab": {"name": "MiniLab 3", "channel": 1, "pad_channel": 10, "controller": "minilab3",
                    "dials": [{"id": "k8", "name": "Knob 8", "cc": 117}],
                    "encoders": [{"id": "enc", "name": "Encoder", "cc": 28, "push_cc": 118}],
-                   "pads": [{"id": "p1", "name": "Pad 1", "note": 36}, {"id": "p2", "name": "Pad 2", "note": 37}]}},
+                   "pads": [{"id": "p1", "name": "Pad 1", "note": 36}, {"id": "p2", "name": "Pad 2", "note": 37},
+                            {"id": "p3", "name": "Pad 3", "note": 38}]}},
   "controls": [{"kind": "switch", "index": 1, "edit_knobs": [{"gear": "muff", "part": "level"}, {"gear": "muff", "part": "tone"}]},
                {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
                 "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
@@ -821,9 +823,12 @@ const SAME_DOC = """{"icapn": 1, "name": "Same",
                {"kind": "pad", "gear": "lab", "part": "p1", "same_as": {"kind": "switch", "index": 1}},
                {"kind": "pad", "gear": "lab", "part": "p2", "same_as": {"kind": "switch", "index": 2}},
                {"kind": "dial", "gear": "lab", "part": "k8", "same_as": {"kind": "expression", "index": 1}},
-               {"kind": "encoder", "gear": "lab", "part": "enc", "same_as": {"kind": "encoder"}}]}"""
+               {"kind": "encoder", "gear": "lab", "part": "enc", "same_as": {"kind": "encoder"}},
+               {"kind": "pad", "gear": "lab", "part": "p3", "label": "PLAY", "on": {"press": [{"op": "toggle", "gear": "daw", "part": "play"}]},
+                "light": {"when": {"on": "daw", "part": "play"}, "color": 4}},
+               {"kind": "switch", "index": 5, "same_as": {"kind": "pad", "gear": "lab", "part": "p3"}}]}"""
 
-suite "a MiniLab 3's controls the same as the pedal's (CONTROLLERS.md, FIRMWARE-CHANGES 85)":
+suite "a MiniLab 3's controls the same as the pedal's, and a footswitch a pad's (CONTROLLERS.md, FIRMWARE-CHANGES 85, 86)":
   proc same_booted(): IoApp =
     live_reset()
     let up = default_upload(sj(SAME_DOC))
@@ -901,3 +906,17 @@ suite "a MiniLab 3's controls the same as the pedal's (CONTROLLERS.md, FIRMWARE-
     app.lab(cc(1, 118, 0))
     for k in 0 ..< 3: app.both_cores(ui)
     check ui.ui.screen == SC_SETUP
+
+  test "a footswitch the same as a pad: pressed, the pad's steps; its label the pad's; the pad itself too":
+    var app = same_booted()
+    discard app.drained()
+    check app.engine.config.switches[4].advanced
+    check app.rules.switch_label(4) == "PLAY"
+    app.tap(4)
+    for k in 0 ..< 3: discard app.pass()
+    check @[0xB3'u8, 31, 127] in app.midi_of()
+    app.lab(note_on(10, 38, 100))
+    discard app.pass()
+    app.lab(note_off(10, 38))
+    for k in 0 ..< 3: discard app.pass()
+    check @[0xB3'u8, 31, 0] in app.midi_of()

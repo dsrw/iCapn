@@ -764,11 +764,22 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       result["place"] = %place
     if c{"label"} != nil and c["label"].kind != JString:
       fail(id & ": a pad's label is a word (the editor's: a pad has no screen)")
+  var same_label = ""
   if c.same_as != nil:
     # a second, wired-in copy of another control (CONTROLLERS.md, "The same as"): nothing of its own
+    # (a footswitch the same as a pad keeps its page: one a page)
     for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "page"]:
-      if c{k} != nil: fail(id & ": it's the same as " & same_text(c.same_as) & ", so it has no `" & k & "` of its own")
+      if c{k} != nil and not (k == "page" and kind == "switch"):
+        fail(id & ": it's the same as " & same_text(c.same_as) & ", so it has no `" & k & "` of its own")
     result["same"] = l.same_target(c, id)
+    if kind == "switch" and c{"label"} == nil:   # (its label on the screen: the pad's, else its name)
+      let t = c.same_as
+      for x in l.every.get_elems:
+        if x{"kind"}.get_str == "pad" and x{"gear"}.get_str == t{"gear"}.get_str and x{"part"}.get_str == t{"part"}.get_str:
+          same_label = x{"label"}.get_str
+      if same_label == "":
+        let pd = l.gear.get_or_default(t{"gear"}.get_str).find_in(PADS, t{"part"}.get_str)
+        if pd != nil: same_label = pd{"name"}.get_str(pd.part_id)
   # An expression pedal's range: heel to toe is [lo, hi] (either way round),
   # its position scaled over it wherever `change` reads it.
   var lo, hi = -1
@@ -877,6 +888,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     label = lab
   if c{"blink"} != nil: result["blink"] = l.lower_expr(c["blink"])
   if c{"label"} != nil and kind != "pad": label = l.lower_expr(c["label"])
+  if label == nil and same_label != "": label = %same_label
   if label == nil and c["kind"].get_str == "switch": label = %""
   if label != nil and kind != "pad": result["label"] = label     # (a pad's is the editor's)
   if c["kind"].get_str == "expression":

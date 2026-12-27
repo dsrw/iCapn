@@ -3639,14 +3639,55 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     d["controls"][^5]["same_as"] = %*{"kind": "dial"}
     check "names a footswitch" in refused(d)
 
+  test "a footswitch the same as a pad: it plays the pad's steps, its LED and label the pad's":
+    var d = lab_doc()
+    d["controls"].elems[3]["label"] = %"REC"
+    d["controls"].add %*{"kind": "switch", "index": 6, "same_as": {"kind": "pad", "gear": "lab", "part": "p2"}}
+    let sp = split(d, nil)
+    check "switch 6" in sp.advanced
+    var pl = ready(d)
+    check pl.switch_label(5) == "REC"                                   # (the pad's label, its name on the screen)
+    let unlit = pl.switch_look(5, 1000)
+    pl.switch_edge(5, true, 1000)
+    pl.switch_edge(5, false, 1050)
+    pl.tick(1400)
+    check pl.took == @["MIDI_CC ch3 30 127"]                            # the pad's step: Record on
+    check unlit == pack_look(0xFF2B2B, 10)                              # (its LED the pad's light: unlit,
+    check pl.switch_look(5, 1500) == pack_look(0xFF2B2B, 100)           # then lit)
+    pl.midi_in(note_on(10, 37, 100), 2000)                              # the pad itself: Record off
+    pl.midi_in(note_off(10, 37), 2050)
+    pl.tick(2400)
+    check pl.took == @["MIDI_CC ch3 30 0"]
+    check pl.switch_look(5, 2500) == unlit
+    d["controls"].elems[^1]["label"] = %"PAD"                           # its own label wins
+    var pl2 = ready(d)
+    check pl2.switch_label(5) == "PAD"
+
+  test "a footswitch the same as a pad: refused when it isn't played, or is itself the same as another":
+    proc refused(doc: JsonNode): string =
+      try: discard split(doc, nil)
+      except CatchableError as e: return e.msg
+    var d = lab_doc()
+    d["controls"].add %*{"kind": "switch", "index": 6, "same_as": {"kind": "pad", "gear": "lab", "part": "p1"}}
+    check "doesn't play that pad" in refused(d)
+    d = lab_doc()
+    d["controls"].add %*{"kind": "switch", "index": 6, "same_as": {"kind": "pad", "gear": "lab", "part": "p2"},
+                         "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]}}
+    check "no `on` of its own" in refused(d)
+    d = lab_doc()
+    d["controls"].add %*{"kind": "pad", "gear": "lab", "part": "p1", "same_as": {"kind": "switch", "index": 2}}
+    d["controls"].add %*{"kind": "switch", "index": 6, "same_as": {"kind": "pad", "gear": "lab", "part": "p1"}}
+    check "one level only" in refused(d)
+
   test "the same as, read back from the pedal: every follower is there":
     let doc = same_doc()
+    doc["controls"].add %*{"kind": "switch", "index": 7, "same_as": {"kind": "pad", "gear": "lab", "part": "p2"}}
     let sp = split(doc, nil)
-    for k in ["pad lab/p1", "encoder lab/enc", "dial lab/k8", "fader lab/f2"]: check k in sp.advanced
+    for k in ["pad lab/p1", "encoder lab/enc", "dial lab/k8", "fader lab/f2", "switch 7"]: check k in sp.advanced
     let back = merge(sp.controls, source_json(sp.source))
     check back.dropped.len == 0
     for ct in doc["controls"]:
-      if ct.is_controller_control: check ct in back.doc["controls"].get_elems
+      if ct.is_controller_control or ct.same_as != nil: check ct in back.doc["controls"].get_elems
     check back.doc["gear"]["lab"]["encoders"] == doc["gear"]["lab"]["encoders"]
 
   test "a footswitch pressing a pad sends on the pads' channel; the pedal's own Pad record too":

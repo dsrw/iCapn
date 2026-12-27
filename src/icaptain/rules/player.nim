@@ -31,7 +31,9 @@ type
   Player* = object
     rt*: Runtime
     gest: Gestures
-    switch_ctl: seq[int]   ## physical switch -> control (-1: none)
+    switch_ctl: seq[int]   ## physical switch -> control (-1: none); a switch the same as a
+                           ## pad: the pad's (CONTROLLERS.md, "The same as")
+    switch_own: seq[int]   ## ...that switch's own control, for its label (-1: it's its own)
     exp_ctl: seq[int]      ## expression jack -> control
     exp_last: seq[int]
     encoder_ctl: int
@@ -148,8 +150,13 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
   for k, c in result.pad_ctl:
     result.gest.set_doubletap(switches + k, prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
   result.switch_ctl = new_seq[int](switches)
+  result.switch_own = new_seq[int](switches)
   for i in 0 ..< switches:
-    let c = result.rt.control_at(CK_SWITCH, i + 1)
+    var c = result.rt.control_at(CK_SWITCH, i + 1)
+    result.switch_own[i] = -1
+    if c >= 0 and prog.ctl_same(c) >= 0 and same_kind(prog.ctl_same(c)) == CK_PAD:
+      result.switch_own[i] = c                   # the same as a pad: it plays the pad's control
+      c = same_index(prog.ctl_same(c))
     result.switch_ctl[i] = c
     result.gest.set_doubletap(i, c >= 0 and prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
   result.exp_ctl = new_seq[int](pedals)
@@ -961,7 +968,7 @@ proc refresh(self: var Player) =
       let l = self.rt.led(c)
       self.colors[i] = l.color
       self.blinks[i] = l.blink
-      self.labels[i] = l.label
+      self.labels[i] = if self.switch_own[i] >= 0: self.rt.led(self.switch_own[i]).label else: l.label
   for k in 0 ..< self.pad_ctl.len:          # a pad's light that changed goes to it
     if self.pad_sent[k] < 0: continue        # (not yet sent: the rig's state sends it)
     let c = self.pad_color(k)

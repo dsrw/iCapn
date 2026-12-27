@@ -123,7 +123,7 @@ a:hover{text-decoration:underline}
 /* the pedal's own screen, small: what its status line says */
 .sw .all{font:600 8px Archivo,sans-serif;letter-spacing:.04em;color:#8b9098;margin-top:-3px}
 .sws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}
-.sw{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:8px;padding:5px 6px;color:inherit;justify-self:center;max-width:100%;min-width:0}
+.sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:8px;padding:5px 6px;color:inherit;justify-self:center;max-width:100%;min-width:0}
 .sw .ring{width:clamp(24px,8cqw,36px);height:clamp(24px,8cqw,36px);border-radius:50%;border:4px solid var(--c);background:radial-gradient(circle at 40% 35%,#5b6068,#2a2d31 70%);box-shadow:0 0 calc(var(--g) * 10px) var(--c)}
 .sw.down .ring{transform:scale(.92)}
 .sw span{font:600 clamp(9px,2.3cqw,10.5px) "JetBrains Mono",monospace;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

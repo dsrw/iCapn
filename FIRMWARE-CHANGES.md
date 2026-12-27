@@ -1729,3 +1729,22 @@ toe (11) and the boot message (31).
      knob editing, a knob moving the jack's knob with its popup, the encoder setting the
      brightness and opening Setup), `test_editor_model`, `node sim/minilab_selftest.mjs` (both
      engines) and `node sim/editor_minilab_selftest.mjs` (Chrome).
+
+86. **A footswitch the same as a pad.** Done, verified in host tests and on the simulator (the
+   editor's, host engine and the emulator; not yet on the owner's pedal). Program format 19
+   (unchanged since 85), protocol unchanged (17).
+   - **The rig**: `{"kind": "switch", "index": 6, "same_as": {"kind": "pad", "gear": "lab",
+     "part": "p5"}}` (a pad the rig plays, not itself the same as anything): pressing the
+     footswitch runs the pad's steps (its own gestures: holds, double taps), its LED shows the
+     pad's light, its label is its own, else the pad's label, else the pad's name. In the menus
+     and knob editing it keeps the pedal's own roles. It keeps its `page`; nothing else of its
+     own. Always advanced: read back from the pedal, it comes from the source.
+   - **The player** (`Player.init`): a switch whose control is the same as a pad plays the
+     pad's control (`switch_ctl`); its label from its own (`switch_own`).
+   - **The editor**: a footswitch's panel has Same as…, picking a pad under the pedal; its
+     cell the link mark; the pad's panel lists it.
+   - App: slot A 639,204 bytes (97% of the 640 KB slot; +0.5 KB).
+   - Checked by `test_rules` ("a footswitch the same as a pad": its steps, LED and label; the
+     refusals; read back from the pedal), `test_all` (`test_live_store`: pressed on the pedal,
+     the pad's steps), `test_editor_model` and `node sim/editor_minilab_selftest.mjs`
+     (Chrome: Same as… on Footswitch 9 picking Pad 2, its press playing the pad's step).

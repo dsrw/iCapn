@@ -2751,6 +2751,27 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     d.set_same(pad1, Slot())
     check d.control(pad1) != nil and d.control(pad1){"same_as"} == nil
 
+  test "a footswitch the same as a pad: a played pad only, one level; advanced, read back":
+    let (d, id) = lab_doc()
+    let pad1 = pad_slot(id, "p1")
+    let pad2 = pad_slot(id, "p2")
+    let sw6 = Slot(kind: "switch", index: 6)
+    check "doesn't play that pad" in d.same_refusal(sw6, pad1)
+    d.ensure_control(pad1).steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": "tuner"}
+    check d.same_refusal(sw6, pad1) == ""
+    check "only a footswitch" in d.same_refusal(d.dial_slot(id, "k1"), pad1)
+    d.ensure_control(sw6).steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": "tuner"}
+    d.set_same(sw6, pad1, d.page_ids[0])
+    check d.control(sw6, d.page_ids[0]){"on"} == nil
+    check d.followers(pad1).len == 1
+    d.ensure_control(pad2).steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": "tuner"}
+    d.set_same(pad2, Slot(kind: "switch", index: 2))
+    check "one level" in d.same_refusal(Slot(kind: "switch", index: 7), pad2)
+    check "one level" in d.same_refusal(pad1, Slot(kind: "switch", index: 6))   # (it's followed itself)
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == "" and "switch 6" in up.advanced
+
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
   test "a switch's Exclusive group: the pedal's own, kept through the pedal and back":
     var d = new_doc()

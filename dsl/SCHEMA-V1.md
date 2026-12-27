@@ -609,6 +609,11 @@ editing, the Setup menus, pages, the encoder's use).
 - A pad shows what it's the same as: the footswitch's LED, menus and knob
   editing included. A knob moves the jack's position by its turn, a fader
   picks it up and sets it; the jack moved itself sets it (the last wins).
+- **A footswitch the same as a pad** the rig plays (`{"kind": "switch",
+  "index": 6, "same_as": {"kind": "pad", "gear": "lab", "part": "p5"}}`):
+  pressed, the pad's steps; its LED the pad's light; its `label` its own,
+  else the pad's, else the pad's name; its `page` as any footswitch's; in
+  the menus and knob editing the pedal's own roles.
 - Always advanced.
 
 **Standard or advanced** isn't written down. `split` (UNIFIED-CONFIG.md) makes

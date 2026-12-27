@@ -601,7 +601,11 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   ("⇄ CHO", "⇄ FS 3", "⇄ EXP 1", "⇄ ENC"), and the pedal control's panel
   lists what's the same as it (**The same as it**), each a link. The gear's
   table of them says "Same as Footswitch 3" in its Turns column. A pad's
-  panel has the same Same as… (then nothing of its own: its label stays). In Play a drag up or down, or the wheel, turns it: the CCs it would
+  panel has the same Same as… (then nothing of its own: its label stays).
+  A footswitch's panel has one too, picking a pad the rig plays under the
+  pedal (one itself the same as something is dimmed): then its mode, steps,
+  light and knob editing go, and its cell shows the mark ("⇄ Pad 5") and,
+  without a label of its own, the pad's; the pad's panel lists it. In Play a drag up or down, or the wheel, turns it: the CCs it would
   send to the pedal (the simulator, or a real one), as the gear's Knobs turn
   says (relative 64 ± the turn; absolute, and a fader, where it is: Play
   keeps that position, starting at 64; an absolute knob turned on past an end

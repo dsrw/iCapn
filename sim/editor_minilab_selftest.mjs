@@ -8,7 +8,8 @@
 // Pad 2 pressed sends on channel 10; the gear's panel shows the pads' channel, and
 // sets it; Select opens a knob's panel, where Moving it turns adds a gear knob; a pad's
 // Same as… picks footswitch 3 on the drawing (a link mark on the pad; the switch's panel
-// lists it), a fader's an expression jack (a footswitch refused); the
+// lists it), a fader's an expression jack (a footswitch refused), a footswitch's a pad
+// (pressed, the pad's step); the
 // gear's panel sets the knobs' encoding (absolute: Play sends where the knob is, and
 // its end again turned on past it); "?" / "connected" from the stream's Arturia bit.
 //   node sim/editor_minilab_selftest.mjs                  both engines
@@ -233,6 +234,24 @@ async function scenario(engine, base) {
           ![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'Moving it turns')`, 3000));
     await ev(clickBtn('Its own'));
     check('...Its own: no control (turning nothing)', await until(`!(__t.doc().controls || []).some((c) => c.kind === 'fader')`, 3000));
+    // A footswitch the same as a pad (the pad played, its steps the footswitch's).
+    await ev(`__t.hit(document.querySelector('#left .sw[data-id="9"]'))`);
+    check('Footswitch 9\'s panel: Same as…', (await until(`__t.title() === 'Footswitch 9'`, 3000)) && (await until(clickBtn('Same as…'), 3000)));
+    check('...the pads the rig plays offered (Pad 2); Pad 1, itself the same as a footswitch, dimmed',
+          await until(`__t.pad('p2').classList.contains('target') && __t.pad('p1').classList.contains('dimmed')`, 3000));
+    await ev(`__t.hit(__t.pad('p2'))`);
+    check('...Pad 2 picked: the footswitch the same as it, nothing of its own; its mark, its label the pad\'s name',
+          await until(`(__t.doc().controls || []).some((c) => c.kind === 'switch' && c.index === 9 && c.same_as?.kind === 'pad' &&
+                       c.same_as.part === 'p2' && !c.on) && document.querySelector('#left .sw[data-id="9"] .samemark')?.textContent === '⇄ Pad 2'`, 3000),
+          JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.index === 9)`)));
+    check('...its panel: no steps of its own', await ev(`![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'When pressed')`));
+    await sleep(1500);                              // (the rig to the simulator)
+    await ev(`if (__sims.at(-1) !== __esim) { window.__esim = __sims.at(-1);
+      const s3 = __esim.sendMidi.bind(__esim); __esim.sendMidi = (m = []) => { __in.push(...m); return s3(m); }; } 1`);
+    const p2Was = await ev(`__t.light('p2')`);
+    await ev(`__esim.switchDown(8); setTimeout(() => __esim.switchUp(8), 100); 1`);
+    check('...footswitch 9 pressed: Pad 2\'s step (Record), its light changes', await until(`__t.light('p2') !== ${JSON.stringify(p2Was)} && __t.light('p2') !== ''`, 5000),
+          `${p2Was} -> ${await ev(`__t.light('p2')`)}`);
     await ev(`__t.hit(document.querySelector('#left [data-t="gear"][data-id="lab"]'))`);
     check('the MiniLab\'s panel: Controller, Knobs turn, its knobs and faders',
           await until(`!!document.querySelector('.form select[aria-label="Controller"]') && !!document.querySelector('.form select[aria-label="Knobs turn"]')`, 3000));

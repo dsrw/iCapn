@@ -1981,7 +1981,8 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
     else:
       let (uc, ul) = doc.unlit_shade(k)
       color = doc.shade_hex(uc, ul)
-  let short = label_text(c)
+  let same = doc.same_of(sw_slot(i), cur_page())
+  let short = if label_text(c) == "" and same.kind != "": slot_short(same) else: label_text(c)
   result = build_html(button(class = "sw " & item_class("switch", $i, rel) & (if sw_down[i - 1]: " down" else: ""),
                             `data-t` = "switch", `data-id` = $i,
                             title = "Footswitch " & $i & (if shared: ", the same on every page" else: "") &
@@ -1989,6 +1990,7 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
     italic(class = "ring")
     span(class = if short == "": "num" else: ""): text(if short == "": $i else: short)
     if shared: small(class = "all"): text "ALL PAGES"
+    if same.kind != "": same_mark(sw_slot(i))
     proc onclick(ev: Event, n: VNode) =
       # (Pressed on pointerdown, in `start`: held while the pointer's down.)
       if choosing() or ev.click_of.select: click_item("switch", $i)
@@ -4632,101 +4634,103 @@ proc switch_panel(i: int): VNode =
             edit(proc (d: JsonNode) = d.set_shared(s, pg, on))
         text "The same on every page"
       if shared: hint("Each page’s own switch " & $i & " is kept, and comes back if you turn this off.")
-    if c != nil:
-      label(class = "field"):
-        text "Exclusive group"
-        choice((if c{"exclusive"} != nil: $c["exclusive"].get_int else: ""), groups, "Exclusive group",
-          proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) =
-            if v == "": c.drop "exclusive" else: c["exclusive"] = %v.parse_int))
-      if c{"exclusive"} != nil:
-        hint("Turned on, it turns the other switches in its group off (they send what they send for off). " &
-             "Only a switch turning gear on and off, the pedal's own, can be in one.")
-    let mode = mode_of(c, false)
-    let stated = mode in ["states", "momentary"]
-    let shown_mode = if mode == "momentary": "states" else: mode
-    tdiv(class = "modes three"):
-      mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", shown_mode)
-      mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", shown_mode)
-      mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", shown_mode)
-    if mode == "tap_or_hold":
-      hint("Written as ordinary steps: When pressed turns it on or off; When let go, if it was held at least the hold time (" &
-           secs_text(doc.hold_ms) & "), turns it back.")
-    if stated:
-      states_options(s, c, mode == "momentary")
-      h4: text "States"
-      states_editor(s, mode == "momentary", true)
-    else:
-      h4: text "When pressed"
-      steps_editor(ctl_steps(s), "sw" & $i)
-    let knob_hold = c != nil and doc.edit_knobs(c).len > 0
-    if c != nil and mode != "momentary":
-      for ev in c.event_keys:
-        if ev != "press": event_block(s, "sw" & $i, c, ev)
-    if c != nil and mode != "momentary":
-      tdiv(class = "adds"):
-        choice("", when_adds(c, knob_hold), "Add steps for", proc (v: string) =
-          if v == "": return
-          edit_ctl(s, proc (d, c: JsonNode) =
-            case v
-            of "held": d.add_held(c)
-            of "release": c.steps("release").add new_step("toggle")   # (empty, it would go)
-            else: discard c.steps(v)))
-      if knob_hold:
-        hint("No When held: holding this switch edits its knobs. Untick them under Hold to edit knobs to use it.")
-    elif c != nil and mode == "momentary" and c{"on"}{"held"} != nil:
-      for ev in c.event_keys:
-        if ev.starts_with("held:"): event_block(s, "sw" & $i, c, ev)
-    h4: text "Light"
-    let if_key = cur_page() & ":" & $i
-    var lmode = if c != nil: doc.light_mode(c) else: "none"
-    if lmode == "first" and if_key in if_lights: lmode = "cond"     # (chosen: its If stays up)
-    if stated:
-      hint("Each state's color is its light: click a state's dot to change it.")
-    elif c != nil and c{"light"} == nil and c.steps_any:
-      hint("No light: it stays dark. Picking a color gives it one.")
-    elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
-    if c != nil and c{"light"} != nil:
-      tdiv(class = "field lit-when"):
-        text "Lit"
-        choice(lmode, light_modes(c, lmode), "Lit", proc (v: string) =
-          picking = nil
-          if v == "cond": (if if_key notin if_lights: if_lights.add if_key)
-          else: if_lights.keep_it_if(it != if_key)
-          edit_ctl(s, proc (d, c: JsonNode) = d.set_light_mode(c, v)))
-        if lmode == "pad":
-          let l = c["light"]
-          part_picker("light-pad:sw" & $i, "Its light", W_PAD, l["pad"].get_str, l["part"].get_str,
-            proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) =
-              c["light"] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
-            proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["part"] = %v), no_memory = true)
-    if stated: discard
-    elif lmode == "cond":
-      light_if_editor(s, "sw" & $i, c)
-    elif lmode == "by":
-      by_light_editor(s, "sw" & $i, c)
-    elif c != nil and c{"light"}{"pad"} != nil: discard    # (the computer's colors: nothing to pick)
-    else:
-      look_editor(if c != nil: light_colors(c) else: look_of(nil), "Its light", proc (k: Look) =
-        edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), unlit = lmode != "always")
-    if c != nil and c{"light"} != nil and not stated:
-      tdiv: button_to("No light", proc () =
-        edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
-    h4: text "Hold to edit knobs"
-    let hu = if c != nil: c.hold_used else: ""
-    if c == nil: hint("Give it a step first.")
-    elif hu != "":
-      hint(case hu
-        of "held": "Holding it does its When held steps, so it doesn't edit knobs."
-        of "hold": "Holding it does its hold steps (from the file it came in), so it doesn't edit knobs."
-        of "momentary": "Holding it keeps it at " & c["states"][1].name_of("its second state") &
-                        " (Back to " & c["states"][0].name_of("the first") & " when let go), so it doesn't edit knobs."
-        else:
-          if c.is_tap_or_hold: "Holding it turns it on or off for as long as it's held (Tap or hold), so it doesn't edit knobs."
-          else: "Its steps check how long it's held, so holding it doesn't edit knobs.")
-      if c{"edit_knobs"}.get_elems.len > 0:
-        tdiv: button_to("Untick its knobs", proc () =
-          edit_ctl(s, proc (d, c: JsonNode) = c.drop "edit_knobs"), "btn small")
-    else: edit_knobs_form(s, c)
+    same_section(s, "the footswitch")
+    if c.same_as == nil:
+      if c != nil:
+        label(class = "field"):
+          text "Exclusive group"
+          choice((if c{"exclusive"} != nil: $c["exclusive"].get_int else: ""), groups, "Exclusive group",
+            proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) =
+              if v == "": c.drop "exclusive" else: c["exclusive"] = %v.parse_int))
+        if c{"exclusive"} != nil:
+          hint("Turned on, it turns the other switches in its group off (they send what they send for off). " &
+               "Only a switch turning gear on and off, the pedal's own, can be in one.")
+      let mode = mode_of(c, false)
+      let stated = mode in ["states", "momentary"]
+      let shown_mode = if mode == "momentary": "states" else: mode
+      tdiv(class = "modes three"):
+        mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", shown_mode)
+        mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", shown_mode)
+        mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", shown_mode)
+      if mode == "tap_or_hold":
+        hint("Written as ordinary steps: When pressed turns it on or off; When let go, if it was held at least the hold time (" &
+             secs_text(doc.hold_ms) & "), turns it back.")
+      if stated:
+        states_options(s, c, mode == "momentary")
+        h4: text "States"
+        states_editor(s, mode == "momentary", true)
+      else:
+        h4: text "When pressed"
+        steps_editor(ctl_steps(s), "sw" & $i)
+      let knob_hold = c != nil and doc.edit_knobs(c).len > 0
+      if c != nil and mode != "momentary":
+        for ev in c.event_keys:
+          if ev != "press": event_block(s, "sw" & $i, c, ev)
+      if c != nil and mode != "momentary":
+        tdiv(class = "adds"):
+          choice("", when_adds(c, knob_hold), "Add steps for", proc (v: string) =
+            if v == "": return
+            edit_ctl(s, proc (d, c: JsonNode) =
+              case v
+              of "held": d.add_held(c)
+              of "release": c.steps("release").add new_step("toggle")   # (empty, it would go)
+              else: discard c.steps(v)))
+        if knob_hold:
+          hint("No When held: holding this switch edits its knobs. Untick them under Hold to edit knobs to use it.")
+      elif c != nil and mode == "momentary" and c{"on"}{"held"} != nil:
+        for ev in c.event_keys:
+          if ev.starts_with("held:"): event_block(s, "sw" & $i, c, ev)
+      h4: text "Light"
+      let if_key = cur_page() & ":" & $i
+      var lmode = if c != nil: doc.light_mode(c) else: "none"
+      if lmode == "first" and if_key in if_lights: lmode = "cond"     # (chosen: its If stays up)
+      if stated:
+        hint("Each state's color is its light: click a state's dot to change it.")
+      elif c != nil and c{"light"} == nil and c.steps_any:
+        hint("No light: it stays dark. Picking a color gives it one.")
+      elif c != nil: hint("Lit " & doc.lit_text(c) & ".")
+      if c != nil and c{"light"} != nil:
+        tdiv(class = "field lit-when"):
+          text "Lit"
+          choice(lmode, light_modes(c, lmode), "Lit", proc (v: string) =
+            picking = nil
+            if v == "cond": (if if_key notin if_lights: if_lights.add if_key)
+            else: if_lights.keep_it_if(it != if_key)
+            edit_ctl(s, proc (d, c: JsonNode) = d.set_light_mode(c, v)))
+          if lmode == "pad":
+            let l = c["light"]
+            part_picker("light-pad:sw" & $i, "Its light", W_PAD, l["pad"].get_str, l["part"].get_str,
+              proc (id: string) = edit_ctl(s, proc (d, c: JsonNode) =
+                c["light"] = %*{"pad": id, "part": d.gear(id).first_part(PADS)}),
+              proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) = c["light"]["part"] = %v), no_memory = true)
+      if stated: discard
+      elif lmode == "cond":
+        light_if_editor(s, "sw" & $i, c)
+      elif lmode == "by":
+        by_light_editor(s, "sw" & $i, c)
+      elif c != nil and c{"light"}{"pad"} != nil: discard    # (the computer's colors: nothing to pick)
+      else:
+        look_editor(if c != nil: light_colors(c) else: look_of(nil), "Its light", proc (k: Look) =
+          edit_ctl(s, proc (d, c: JsonNode) = d.recolor(c, k)), unlit = lmode != "always")
+      if c != nil and c{"light"} != nil and not stated:
+        tdiv: button_to("No light", proc () =
+          edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
+      h4: text "Hold to edit knobs"
+      let hu = if c != nil: c.hold_used else: ""
+      if c == nil: hint("Give it a step first.")
+      elif hu != "":
+        hint(case hu
+          of "held": "Holding it does its When held steps, so it doesn't edit knobs."
+          of "hold": "Holding it does its hold steps (from the file it came in), so it doesn't edit knobs."
+          of "momentary": "Holding it keeps it at " & c["states"][1].name_of("its second state") &
+                          " (Back to " & c["states"][0].name_of("the first") & " when let go), so it doesn't edit knobs."
+          else:
+            if c.is_tap_or_hold: "Holding it turns it on or off for as long as it's held (Tap or hold), so it doesn't edit knobs."
+            else: "Its steps check how long it's held, so holding it doesn't edit knobs.")
+        if c{"edit_knobs"}.get_elems.len > 0:
+          tdiv: button_to("Untick its knobs", proc () =
+            edit_ctl(s, proc (d, c: JsonNode) = c.drop "edit_knobs"), "btn small")
+      else: edit_knobs_form(s, c)
     followers_block(s)
     if c != nil:
       h4: text "Move"
