@@ -25,7 +25,7 @@ from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLIN
 
 const
   OLD_DRAFT = "icapn-draft"         ## the one document, before there were rigs
-  SIM_HIDDEN_KEY = "icapn-sim-hidden" ## "0" once the pedal's screen is shown; hidden otherwise
+  SIM_HIDDEN_KEY = "icapn-sim-hidden" ## "1" once the pedal's screen is hidden; shown otherwise
   RIGS_KEY = "icapn-rigs"           ## {"current": id, "order": [ids, last opened first]}
   RIG_KEY = "icapn-rig:"            ## & id: a rig
   CHIPS_KEY = "icapn-chips:"        ## & rig id: its gear whose chips are opened, "id,id"
@@ -286,7 +286,7 @@ var
   panel_open = false        ## a narrow window (a phone): the panel shown, over the pedal
   selects = 0               ## `select` calls: a click on the pedal's side that made none closes the panel
   selects_at_down = 0
-  sim_closed = true         ## the pedal's screen hidden (kept across reloads; hidden at first)
+  sim_closed = false        ## the pedal's screen hidden (kept across reloads; shown at first)
   sim_repaint = false       ## paint the screen next frame, though the pedal hasn't drawn
   sim_loading = false       ## its engine being fetched: it starts when that's done
   sim_load_error = ""       ## ...or why it couldn't be
@@ -6103,7 +6103,7 @@ proc after_render() =
 # --- start ------------------------------------------------------------------------------------------
 
 proc start() =
-  sim_closed = $storage_get(SIM_HIDDEN_KEY) != "0"
+  sim_closed = $storage_get(SIM_HIDDEN_KEY) == "1"
   mac = on_mac()
   dev = dev_flag()
   start_rigs()

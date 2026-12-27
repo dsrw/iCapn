@@ -126,6 +126,13 @@ async function scenario(engine, base) {
   try {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=${engine}` });
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    check('a fresh start (nothing saved) shows the pedal\'s screen, not its bar',
+          await until(`!!document.querySelector('.sim:not(.closed)') && !document.querySelector('.simbar')`, 5000),
+          await ev(`document.querySelector('.sim')?.className + ' / bar: ' + !!document.querySelector('.simbar')`));
+    await ev(`document.querySelector('.sim .simclose').click(); 1`);
+    await b.send('Page.reload');
+    await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
+    check('...hidden, it stays hidden after a reload', await until(`!!document.querySelector('.simbar')`, 5000));
     await ev(`localStorage.setItem('icapn-sim-hidden', '0'); 1`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
