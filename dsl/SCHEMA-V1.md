@@ -202,9 +202,14 @@ name and needs none.
   the lights of the pads it plays again until their controller answers its
   Device Inquiry (CONTROLLERS.md, "Finding the controller"): 0 (never) to 31, 2 when
   left out. Refused on gear without pads.
+- **`pad_channel`** (gear with pads): the channel its pads send on, 1..16,
+  when it isn't the gear's `channel` (a MiniLab 3's pads are on 10, its knobs
+  and faders on 1: `{"channel": 1, "pad_channel": 10}`). Pressing a pad, a pad
+  you play, and the pedal's own Pad record all go by it. Refused on gear
+  without pads and on the Pedal.
 - **`pads`** (PADS.md): `{"id": "a1", "name": "A1", "note": 36, "do": [...]}`.
-  Pressed (`press`), Note On `note` velocity 127 on the gear's channel; let
-  go, Note Off. The computer colors it with a Note On on that note (any
+  Pressed (`press`), Note On `note` velocity 127 on the gear's pads' channel
+  (`pad_channel`, else its channel); let go, Note Off. The computer colors it with a Note On on that note (any
   channel: the channel says solid, pulsing or blinking, the velocity the
   color in Akai's palette); the pedal remembers the last. `do`: its own
   steps, When its color changes (a color message that changes it; Send
@@ -226,7 +231,8 @@ name and needs none.
   MiniLab 3 in DAW mode: its pads colored in RGB and its screen showing a
   knob's popup, over SysEx). Refused on other gear.
 - **`encoding`** (gear with dials): how its knobs send a turn: `"absolute"`
-  (left out: where the knob is, 0..127; the pedal takes the change),
+  (left out: where the knob is, 0..127; the pedal takes the change, and the
+  end sent again, as a MiniLab 3 does turned on past it, a step past it),
   `"relative"` (64 still, above up, below down) or `"twos_complement"` (1..63
   up, 127..65 down).
 - **`start`**, per part: where the rig starts the first time a pedal plays
@@ -516,7 +522,7 @@ computer), and the pedal plays it as it plays a footswitch, and lights it.
 - **`gear`**, **`part`**: the pad (no `index`). One control a pad; the
   Pedal has none.
 - Pressed: a Note On (velocity above 0) on the pad's `note` and its gear's
-  channel; let go: a Note Off or velocity 0. Those notes are the pad's: no
+  pads' channel (`pad_channel`, else the gear's); let go: a Note Off or velocity 0. Those notes are the pad's: no
   `on_midi` hears them. The pad's `note` is whatever the controller sends (an
   MPK's modes differ). A Note On that is exactly one of the pedal's own color
   messages, sent in the last second, is its echo (a host routing the pedal's
@@ -549,14 +555,16 @@ format 18):
 - **`gear`**, **`part`**: the controller's knob or fader; **`knob`**: the
   gear knob it moves (one with a CC: not the Pedal's numbers). One control a
   knob or fader; nothing else (`label`, `page`, `on`, `light`).
-- Its CC on its gear's channel turns it (as the gear's `encoding` says; a
+- Its CC on its gear's channel turns it (as the gear's `encoding` says:
+  absolute, the change from the last, an end sent again a step past it; a
   fader sends where it is, and picks the knob up only when it gets to it).
   The knob moves as the pedal's knob editing moves it: its CC to the gear,
   its value the knob's (`<gear>.<knob>`), whoever changed it. Those CCs are
   the controller's: no `on_midi` hears them.
-- On a MiniLab 3, any change to the knob shows on its screen (a popup: the
-  gear and knob, the value); turned there, the pedal shows the knob for 2 s
-  (Status on change or always).
+- On a MiniLab 3, turned there: a popup on its screen (the gear and knob,
+  the value), and the pedal shows the knob for 2 s (Status on change or
+  always); changed from anywhere else: its screen's text for 2 s, then the
+  rig's name and page.
 - Always advanced; its id `dial_<gear>_<part>`.
 
 **Standard or advanced** isn't written down. `split` (UNIFIED-CONFIG.md) makes

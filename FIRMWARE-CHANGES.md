@@ -1632,3 +1632,41 @@ toe (11) and the boot message (31).
      (`test_live_store`: the init, Arturia's reply, the popup, the 2 s view per Status),
      `test_editor_model` ("a MiniLab 3"), `node sim/minilab_selftest.mjs` (both engines) and
      `node sim/editor_minilab_selftest.mjs` (Chrome).
+
+83. **The MiniLab 3 as the owner's behaves: its DAW-mode numbers, absolute knobs past their
+   ends, its init only when it's newly there, popups only answering a turn, text for the
+   rest; a gear's pads on a channel of their own (`pad_channel`).** Done, verified in host
+   tests and on both simulator engines with a fake MiniLab that behaves as the owner's did
+   (its probe's report, 2026-12-26: `CONTROLLERS.md`, its table now saying what was checked
+   on the unit and what's left). Program format unchanged (18), protocol unchanged (17).
+   - **The rig**: gear's `pad_channel` (1..16; left out, the gear's `channel`) is the channel
+     its pads send on: a MiniLab 3's are on 10 while its knobs and faders are on 1 (an MPK's
+     are on their own channel too). A pad you play, a "Press a pad" step and the pedal's own
+     Pad record go by it (a Pad record read back finds the gear by its pads' channel).
+     Refused on gear without pads and on the Pedal. `dsl/SCHEMA-V1.md` §2. The editor's
+     Pads section has "Pads' channel" (ADVANCED-EDITOR.md).
+   - **Known gear** (`db/gear/arturia_minilab3.json`, `controllers.nim`'s table): knobs 1–8
+     CC 86, 87, 89, 90, 110, 111, 116, 117 and faders 1–4 CC 14, 15, 30, 31 on channel 1,
+     absolute; pads 1–16 notes 36–51 on channel 10; the unit's capture its source (high),
+     the community's kept (low).
+   - **Absolute knobs** (`controllers.absolute_turn`): the change from the last, and an end
+     heard again a step past it (turned on past its top a MiniLab knob sends 127 again, and
+     the host can't set it), so the pedal's knob never sticks where the MiniLab's does; a
+     first message at an end is a step too, elsewhere only where it is.
+   - **Its init** goes only when it may be newly there (power-on, USB coming up, Arturia's
+     reply after none, but not the reply to the inquiry that went with the init:
+     `io_core.lab_init_due`), once the rig plays a MiniLab, never on a rig loaded: the MiniLab answers each with its bank report and a "Bank A" popup of its
+     own. Nothing goes to its screen for 1.5 s after (`MINILAB_INIT_HOLD_MS`, kept across
+     a rig loaded).
+   - **Its screen** (`player.dial_in`, `knob_changes`, `lab_screen`): each knob or fader
+     message from it is answered at once with the knob's popup (it shows no other); a change
+     from anywhere else goes as its plain text ("Muff Level" / "64", `minilab_text`) for
+     2 s, then its resting text, the rig's name and the page's (io_core gives it, looked
+     at every 200 ms), sent after the init, on a rig loaded and a page change; plain text
+     no more than one every 50 ms, the latest last. Before, every change popped up,
+     unsolicited, which the MiniLab never showed.
+   - App: slot A 630,868 bytes (96% of the 640 KB slot; +1.9 KB).
+   - Checked by `test_rules` ("a MiniLab 3's knobs, faders and pads"), `test_all`
+     (`test_live_store`), `test_editor_model` ("a MiniLab 3"), `node sim/minilab_selftest.mjs`
+     (both engines) and `node sim/editor_minilab_selftest.mjs` (Chrome: the row's popup,
+     then its text, a footswitch's change as text, the pads' channel).
