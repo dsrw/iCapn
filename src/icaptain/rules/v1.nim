@@ -58,6 +58,8 @@ type
                                    ## pads with a memory (read, or with steps of their
                                    ## own), by memory name: their gear and the pad
     played: HashSet[string]        ## pads the pedal plays (a `pad` control's): "gear/pad"
+    every: JsonNode                ## every control, the standard ones `split` takes out too: what a
+                                   ## control the same as one of them finds (CONTROLLERS.md)
     controllers: OrderedTable[string, int]
                                    ## gear the rig plays pads or dials of (CONTROLLERS.md),
                                    ## by id: its number in the program's controllers
@@ -89,7 +91,7 @@ const PAGE_STATE = "pedal.page"
 const DEFAULT_HOLD_MS* = 500 ## the rig's hold time when it doesn't say
 
 const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action", PADS: "pad",
-                   DIALS: "dial", FADERS: "fader"}.to_table
+                   DIALS: "dial", FADERS: "fader", ENCODERS: "encoder"}.to_table
 const PAD_CODE_BASE = -2
   ## A light showing a pad: its color as `pad.pad_code` (-2 - the color),
   ## which the pedal draws in time (FORMAT_VERSION 13).
@@ -613,7 +615,7 @@ proc control_id(c: JsonNode): string =
   case c["kind"].get_str
   of "switch": "sw" & $c["index"].get_int
   of "expression": "exp" & $c["index"].get_int
-  of "encoder": "enc"
+  of "encoder": (if c.is_lab_encoder: dial_control_id(c) else: "enc")
   of "pad": pad_control_id(c)
   of "dial", "fader": dial_control_id(c)
   else: fail("unknown control kind '" & c["kind"].get_str & "'")
@@ -680,6 +682,63 @@ proc states_light(l: Lowering, c: JsonNode): JsonNode =
   if not any: return nil
   %*{"by": {"option": PEDAL_ID, "part": states_list_id(c)}, "colors": cs}
 
+const SAME_MAX_SWITCH = 16   ## a footswitch a control can be the same as: 1..this (the board's)
+const SAME_MAX_JACK = 2      ## ...an expression jack
+
+proc jack_is_switch(every: JsonNode, j: int): bool =
+  ## Expression jack j is set up as a switch (pressed, let go), not a pedal
+  ## that's rocked: its control (any page's) has press or states and no change.
+  for x in every.get_elems:
+    if x{"kind"}.get_str == "expression" and x{"index"}.get_int(0) == j:
+      if x{"on"}{"change"} != nil: return false
+      if x{"on"}{"press"} != nil or x{"on"}{"release"} != nil or x.has_states: result = true
+
+proc same_target(l: Lowering, c: JsonNode, id: string): JsonNode =
+  ## What a control's `same_as` names, checked (CONTROLLERS.md, "The same as"): one
+  ## of the same shape (a button with a button, an encoder with the encoder, a
+  ## knob or fader with an expression pedal), one level only; as the compiler
+  ## takes it.
+  let t = c.same_as
+  if t == nil: fail(id & ": `same_as` is an object naming a control ({\"kind\": \"switch\", \"index\": 1})")
+  let kind = c{"kind"}.get_str
+  let tk = t{"kind"}.get_str
+  let what = same_text(t)
+  proc refuse(why: string) {.noreturn.} = fail(id & ": it can't be the same as " & what & ": " & why)
+  let button = kind in ["pad", "switch"]
+  let turned = kind.is_dial_kind
+  case tk
+  of "switch":
+    if not (kind == "pad"): refuse("only a pad is the same as a footswitch (a button with a button)")
+    if t{"index"}.get_int(0) notin 1 .. SAME_MAX_SWITCH: refuse("there's no such footswitch")
+    result = %*{"kind": "switch", "index": t["index"].get_int}
+  of "expression":
+    let j = t{"index"}.get_int(0)
+    if j notin 1 .. SAME_MAX_JACK: refuse("there's no such jack")
+    if not (button or turned) or kind == "switch": refuse("only a pad, a knob or a fader is the same as an expression jack")
+    if button and not jack_is_switch(l.every, j): refuse("it isn't set up as a switch (a pad is the same as a button)")
+    if turned and jack_is_switch(l.every, j): refuse("it's set up as a switch (a knob or fader is the same as a pedal that's rocked)")
+    result = %*{"kind": "expression", "index": j}
+  of "encoder":
+    if t{"gear"} != nil: refuse("only the pedal's encoder is one to be the same as")
+    if not c.is_lab_encoder: refuse("only a controller's encoder is the same as the pedal's")
+    result = %*{"kind": "encoder"}
+  of "pad":
+    if kind != "switch": refuse("only a footswitch is the same as a pad")
+    var found = false
+    for x in l.every.get_elems:
+      if x{"kind"}.get_str == "pad" and x{"gear"}.get_str == t{"gear"}.get_str and x{"part"}.get_str == t{"part"}.get_str:
+        found = true
+    if not found: refuse("the rig doesn't play that pad (a `pad` control)")
+    result = %*{"kind": "pad", "control": pad_control_id(t)}
+  else: refuse("`same_as` names a footswitch, an expression jack, the encoder or a pad")
+  for x in l.every.get_elems:       # one level: what it's the same as is itself
+    let k = x{"kind"}.get_str
+    let it = case tk
+      of "switch", "expression": k == tk and x{"index"}.get_int(0) == t{"index"}.get_int(0)
+      of "encoder": k == "encoder" and not x.is_lab_encoder
+      else: k == "pad" and x{"gear"}.get_str == t{"gear"}.get_str and x{"part"}.get_str == t{"part"}.get_str
+    if it and x.same_as != nil: refuse("that is itself the same as " & same_text(x.same_as) & " (one level only)")
+
 proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   let id = control_id(c)
   l.ctl = id
@@ -705,6 +764,11 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       result["place"] = %place
     if c{"label"} != nil and c["label"].kind != JString:
       fail(id & ": a pad's label is a word (the editor's: a pad has no screen)")
+  if c.same_as != nil:
+    # a second, wired-in copy of another control (CONTROLLERS.md, "The same as"): nothing of its own
+    for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "page"]:
+      if c{k} != nil: fail(id & ": it's the same as " & same_text(c.same_as) & ", so it has no `" & k & "` of its own")
+    result["same"] = l.same_target(c, id)
   # An expression pedal's range: heel to toe is [lo, hi] (either way round),
   # its position scaled over it wherever `change` reads it.
   var lo, hi = -1
@@ -939,7 +1003,7 @@ proc check_pedal(g: JsonNode) =
   if g{"follows"} != nil: fail(P & ": it has no follows")
   if g.has_part(ACTIONS): fail(P & ": it has no actions")
   if g.has_part(PADS): fail(P & ": it has no pads")
-  if g.has_part(DIALS) or g.has_part(FADERS): fail(P & ": it has no dials or faders")
+  if g.has_part(DIALS) or g.has_part(FADERS) or g.has_part(ENCODERS): fail(P & ": it has no dials, faders or encoders")
   for k in ["controller", "encoding", "refresh", "pad_channel"]:
     if g{k} != nil: fail(P & ": it has no " & k)
   for t in g.parts(TOGGLES):
@@ -1058,11 +1122,13 @@ proc lower_gear(l: var Lowering) =
         l.states.add %*{"id": m, "type": "int", "min": 0, "max": 2047, "default": 0}
         l.pads[m] = (gid, p)
     # a controller's dials and faders (CONTROLLERS.md): a CC each, its dialect, their encoding
-    for kind in [DIALS, FADERS]:
+    for kind in [DIALS, FADERS, ENCODERS]:
       for d in g.parts(kind):
-        let n = d{"cc"}
-        if n == nil or n.kind != JInt or n.get_int notin 0 .. 127:
-          fail("gear '" & gid & "': " & KIND_WORD[kind] & " '" & d.part_id & "' needs a CC, 0..127")
+        for key in (if kind == ENCODERS: @["cc", "push_cc"] else: @["cc"]):
+          let n = d{key}
+          if (n == nil and key == "cc") or (n != nil and (n.kind != JInt or n.get_int notin 0 .. 127)):
+            fail("gear '" & gid & "': " & KIND_WORD[kind] & " '" & d.part_id & "' needs " &
+                 (if key == "cc": "a CC" else: "its push's CC") & ", 0..127")
     for (key, allowed) in [("controller", @DIALECTS), ("encoding", @ENCODINGS)]:
       let v = g{key}
       if v == nil: continue
@@ -1070,7 +1136,7 @@ proc lower_gear(l: var Lowering) =
         fail("gear '" & gid & "': its " & key & " is one of " & allowed.join(", ") & " (not " & $v & ")")
     if g{"encoding"} != nil and not g.has_part(DIALS):
       fail("gear '" & gid & "': `encoding` is how its dials send a turn, and it has no dials")
-    if g{"controller"} != nil and not (g.has_part(DIALS) or g.has_part(FADERS) or g.has_part(PADS)):
+    if g{"controller"} != nil and not (g.has_part(DIALS) or g.has_part(FADERS) or g.has_part(PADS) or g.has_part(ENCODERS)):
       fail("gear '" & gid & "': `controller` is what its pads and dials speak, and it has none")
     for k in g.parts(KNOBS):
       let kid = k.part_id
@@ -1447,9 +1513,10 @@ proc check_document*(doc: JsonNode) =
 
 proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: JsonNode] =
   ## The controllers the rig plays (CONTROLLERS.md): each one's dialect,
-  ## channel and dials' encoding; and each dial or fader with the knob it
-  ## moves, as a knob a switch edits (`params`), one value with the knob's
-  ## memory.
+  ## channel and dials' encoding; and each dial, fader or encoder with the
+  ## knobs it turns, as knobs a switch edits (`params`: each one value with its
+  ## knob's memory, over its range or the control's), or the pedal control it's
+  ## the same as.
   result = (new_jarray(), new_jarray())
   for gid, k in l.controllers:
     let g = l.gear[gid]
@@ -1457,45 +1524,83 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
                               "encoding": g{"encoding"}.get_str("absolute")}
   var seen: seq[(int, int)]
   for c in doc{"controls"}.get_elems:
-    let kind = c{"kind"}.get_str
-    if not kind.is_dial_kind: continue
+    if not c.is_dial_control: continue
+    let kind = c["kind"].get_str
     let id = dial_control_id(c)
-    let (gid, g, d) = l.part_of(c, "gear", (if kind == "dial": DIALS else: FADERS), id)
+    let pk = case kind
+      of "dial": DIALS
+      of "fader": FADERS
+      else: ENCODERS
+    let (gid, g, d) = l.part_of(c, "gear", pk, id)
     if gid == PEDAL_ID: fail(id & ": the Pedal has no " & kind & "s")
-    let at = (g["channel"].get_int, d["cc"].get_int)
-    if at in seen: fail(id & ": another dial or fader sends CC " & $at[1] & " on channel " & $at[0])
-    seen.add at
-    if c{"knob"} == nil: fail(id & ": which knob it moves (`knob`: {\"gear\", \"part\"})")
-    let (kgid, kg, kn) = l.part_of(c["knob"], "gear", KNOBS, id & "/knob")
-    if kn.is_builtin or kg.is_number(kn):
-      fail(id & "/knob: '" & kgid & "." & kn.part_id & "' has no CC; a " & kind & " moves a gear's knob, which sends it")
-    let (lo, hi) = (kn.knob_lo, kn.knob_hi)
-    let name = kn{"name"}.get_str(kn.part_id)
-    result.dials.add %*{"kind": kind, "controller": l.controllers[gid], "cc": d["cc"].get_int,
-                        "param": {"id": kn.part_id, "label": name, "short": name,
-                                  "midi": routed(kg, %*{"type": "cc", "channel": kn{"channel"}.get_int(kg{"channel"}.get_int(1)),
-                                                        "cc": kn["cc"].get_int}),
-                                  "min": lo, "max": hi, "default": kn{"start"}.get_int(middle(lo, hi)),
-                                  "state": memory_name(kgid, kn.part_id)}}
+    for key in ["cc", "push_cc"]:
+      if d{key} == nil: continue
+      let at = (g["channel"].get_int, d[key].get_int)
+      if at in seen: fail(id & ": another knob, fader or encoder sends CC " & $at[1] & " on channel " & $at[0])
+      seen.add at
+    var x = %*{"kind": kind, "controller": l.controllers[gid], "cc": d["cc"].get_int}
+    if d{"push_cc"} != nil: x["push_cc"] = d["push_cc"]
+    l.ctl = id
+    if c.same_as != nil:
+      for key in ["on", "range"]:
+        if c{key} != nil: fail(id & ": it's the same as " & same_text(c.same_as) & ", so it has no `" & key & "` of its own")
+      x["same"] = l.same_target(c, id)
+      if x["same"]["kind"].get_str == "expression":   # (the knob the jack turns first: its popup's name)
+        for e in l.every.get_elems:
+          if e{"kind"}.get_str == "expression" and e{"index"}.get_int(0) == x["same"]["index"].get_int:
+            let a = e{"on"}{"change"}{0}
+            if a == nil or a{"op"}.get_str != "knob": continue
+            let kn = l.gear.get_or_default(a{"gear"}.get_str).find_in(KNOBS, a{"part"}.get_str)
+            if kn != nil:
+              x["name"] = %kn{"name"}.get_str(kn.part_id)
+              break
+      result.dials.add x
+      continue
+    var lo, hi = -1                  # (the control's range, or each knob's own)
+    if c{"range"} != nil:
+      let r = c["range"]
+      if r.kind != JArray or r.len != 2 or r[0].kind != JInt or r[1].kind != JInt: fail(id & ": a range is [min, max]")
+      (lo, hi) = (r[0].get_int.clamp(0, 127), r[1].get_int.clamp(0, 127))
+    for ev, _ in c{"on"}.get_fields:
+      if ev != "change": fail(id & ": a " & kind & " has only `change` (the knobs it turns), not `" & ev & "`")
+    var params = new_jarray()
+    for a in c{"on"}{"change"}.get_elems:
+      if a{"op"}.get_str != "knob" or a{"value"} != %*{"input": "position"}:
+        fail(id & ": its steps are the knobs it turns ({\"op\": \"knob\", \"gear\", \"part\", " &
+             "\"value\": {\"input\": \"position\"}}), as an expression pedal's")
+      let (kgid, kg, kn) = l.part_of(a, "gear", KNOBS, id & "/change")
+      if kn.is_builtin or kg.is_number(kn):
+        fail(id & "/change: '" & kgid & "." & kn.part_id & "' has no CC; a " & kind & " turns a gear's knob, which sends it")
+      let (klo, khi) = (kn.knob_lo, kn.knob_hi)
+      let name = kn{"name"}.get_str(kn.part_id)
+      params.add %*{"id": kn.part_id, "label": name, "short": name,
+                    "midi": routed(kg, %*{"type": "cc", "channel": kn{"channel"}.get_int(kg{"channel"}.get_int(1)),
+                                          "cc": kn["cc"].get_int}),
+                    "min": (if lo < 0: klo else: lo.clamp(klo, khi)), "max": (if lo < 0: khi else: hi.clamp(klo, khi)),
+                    "default": kn{"start"}.get_int(middle(klo, khi)),
+                    "state": memory_name(kgid, kn.part_id)}
+    x["params"] = params
+    result.dials.add x
+  l.ctl = ""
 
-proc lower_doc(doc: JsonNode): JsonNode
+proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode
 
-proc lower*(doc: JsonNode): JsonNode =
+proc lower*(doc: JsonNode, every: JsonNode = nil): JsonNode =
   ## A v1 document as a v0.2 tree. Raises LowerError on anything that names
   ## what isn't there, or leaves out what's needed (a missing key, or one of the
   ## wrong kind, says so: never a crash).
-  try: lower_doc(doc)
+  try: lower_doc(doc, if every != nil: every else: doc{"controls"})
   except KeyError as e:
     fail("something needed is missing (" & e.msg & "): see SCHEMA-V1 for what each part takes")
   except JsonKindError as e:
     fail("a value of the wrong kind (" & e.msg & "): a list where a list goes, an object where an object goes")
 
-proc lower_doc(doc: JsonNode): JsonNode =
+proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
   let old = old_keys(doc)
   if old != "": fail(OLD_FORMAT & " (" & old & ")")
   check_document(doc)
-  var l = Lowering(doc: doc, bindings: new_jobject(), palette: doc_palette(doc), unlit: rig_unlit(doc),
+  var l = Lowering(doc: doc, every: every, bindings: new_jobject(), palette: doc_palette(doc), unlit: rig_unlit(doc),
                    hold_ms: doc{"hold_ms"}.get_int(DEFAULT_HOLD_MS))
   for p in doc{"pages"}.get_elems:
     let pid = p["id"].get_str
@@ -1511,7 +1616,7 @@ proc lower_doc(doc: JsonNode): JsonNode =
     if c{"kind"}.get_str == "pad": l.played.incl c{"gear"}.get_str & "/" & c{"part"}.get_str
   for gid in doc{"gear"}.get_fields.keys:      # the controllers, in the gear's order (CONTROLLERS.md)
     for c in doc{"controls"}.get_elems:
-      if c{"kind"}.get_str in ["pad", "dial", "fader"] and c{"gear"}.get_str == gid and gid notin l.controllers:
+      if c.is_controller_control and c{"gear"}.get_str == gid and gid notin l.controllers:
         l.controllers[gid] = l.controllers.len
   l.lower_gear()
   l.lower_states()
@@ -1548,7 +1653,7 @@ proc lower_doc(doc: JsonNode): JsonNode =
   # controls by slot (kind and index), in order; a slot is one control, or one per page
   var slots: seq[(string, seq[JsonNode])]
   for c in doc{"controls"}.get_elems:
-    if c{"kind"}.get_str.is_dial_kind: continue      # (a controller's dial: `lower_dials`)
+    if c.is_dial_control: continue      # (a controller's dial, fader or encoder: `lower_dials`)
     let k = slot_key(c)
     var found = false
     for s in slots.mitems:

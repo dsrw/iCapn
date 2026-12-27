@@ -2670,29 +2670,86 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check minilab_led_hex(0x0D0202) == "#5D2A2A"          # ...unlit (10%: 13, 2, 2), still red
     check minilab_led_hex(0) == "#000000"
 
-  test "a knob moves a gear knob: a dial control; the pedal gets it; one that's gone goes":
+  test "a knob turns gear knobs: a dial control, as an expression pedal; the pedal gets it; one that's gone goes":
     let (d, id) = lab_doc()
     check d.dial_knob(id, "k1") == ("", "")
-    d.set_dial_knob(id, "k1", "muff", "level")
-    d.set_dial_knob(id, "f1", "muff", "level")
+    d.add_dial_knob(id, "k1", "muff", "level")
+    d.add_dial_knob(id, "f1", "muff", "level")
     check d.dial_knob(id, "k1") == ("muff", "level")
+    check d.dial_control(id, "k1")["on"]["change"][0] == %*{"op": "knob", "gear": "muff", "part": "level",
+                                                          "value": {"input": "position"}}
     check d.dial_control(id, "f1")["kind"].get_str == "fader"
     check d.dials_moving("muff") == @[("dial", id & "/k1"), ("dial", id & "/f1")]
     check not d.dial_ok(PEDAL_ID, "level") and d.dial_ok("muff", "tone")
     check d.problems.len == 0
     let up = pedal_upload(d)
     check up.error == ""
-    d.set_dial_knob(id, "k1", "muff", "tone")             # another knob: the one control
+    d.add_dial_knob(id, "k1", "muff", "tone")             # a second knob: the one control
     check d["controls"].get_elems.count_it(it{"part"}.get_str == "k1") == 1
-    d.set_dial_knob(id, "k1", "", "")                     # none
+    check d.dial_knobs(id, "k1") == @[("muff", "level"), ("muff", "tone")]
+    d.dial_control(id, "k1")["range"] = %*[0, 100]
+    check pedal_upload(d).error == ""
+    d.set_dial_knob(id, "k1", 0, "", "")                  # the first gone: the tone leads
+    check d.dial_knobs(id, "k1") == @[("muff", "tone")]
+    d.set_dial_knob(id, "k1", 0, "", "")                  # none
     check d.dial_control(id, "k1") == nil
-    d.set_dial_knob(id, "k2", "muff", "tone")
+    d.add_dial_knob(id, "k2", "muff", "tone")
     d.delete_part("muff", "tone")                         # the knob it moved, gone: the control too
     check d.dial_control(id, "k2") == nil and d.dial_control(id, "f1") != nil
     d.delete_part(id, "f1")                               # the fader gone
     check d.dial_control(id, "f1") == nil
     let k = d.add_capability(id, W_DIAL)
     check d.gear(id).find_part(k)["cc"].get_int notin MINILAB_KNOB_CCS
+
+  test "its encoder: a part of its own (CC 28, pushed CC 118); it turns knobs, or is the pedal's":
+    let (d, id) = lab_doc()
+    check d.gear(id).encoders == @[%*{"id": "enc", "name": "Encoder", "cc": 28, "push_cc": 118}]
+    check d.free_cc(1) notin [28, 118]
+    check d.dial_slot(id, "enc") == Slot(kind: "encoder", pad: id & "/enc")
+    d.add_dial_knob(id, "enc", "muff", "level")
+    check d.dial_control(id, "enc")["kind"].get_str == "encoder"
+    check d.dial_control(id, "enc").slot_of == d.dial_slot(id, "enc")
+    check d.control(Slot(kind: "encoder")) == nil         # (not the pedal's)
+    check pedal_upload(d).error == ""
+    d.set_same(d.dial_slot(id, "enc"), Slot(kind: "encoder"))
+    check d.dial_control(id, "enc") == %*{"kind": "encoder", "gear": id, "part": "enc", "same_as": {"kind": "encoder"}}
+    check d.followers(Slot(kind: "encoder")) == @[d.dial_control(id, "enc")]
+    check pedal_upload(d).error == "" and d.problems.len == 0
+
+  test "the same as: a pad as a footswitch, a knob or fader as a jack; one shape, one level":
+    let (d, id) = lab_doc()
+    let pad1 = pad_slot(id, "p1")
+    let k8 = d.dial_slot(id, "k8")
+    let f1 = d.dial_slot(id, "f1")
+    let enc = d.dial_slot(id, "enc")
+    let sw2 = Slot(kind: "switch", index: 2)
+    let exp1 = Slot(kind: "expression", index: 1)
+    let exp2 = Slot(kind: "expression", index: 2)
+    d.ensure_control(exp1).steps("change").add turn_step("muff", "level")
+    d.ensure_control(exp2).steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": "tuner"}
+    check d.same_refusal(pad1, sw2) == ""
+    check d.same_refusal(k8, exp1) == "" and d.same_refusal(f1, exp1) == ""
+    check d.same_refusal(pad1, exp2) == ""                # a pad, a jack that's a switch
+    check "set up as a switch" in d.same_refusal(k8, exp2)
+    check "isn't set up as a switch" in d.same_refusal(pad1, exp1)
+    check "only a pad" in d.same_refusal(k8, sw2)
+    check "only a controller's encoder" in d.same_refusal(k8, Slot(kind: "encoder"))
+    check "only a pad, a knob or a fader" in d.same_refusal(enc, exp1)
+    d.ensure_control(pad1).steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": "tuner"}
+    d.set_same(pad1, sw2)
+    check d.control(pad1) == %*{"kind": "pad", "gear": id, "part": "p1", "same_as": {"kind": "switch", "index": 2}}
+    d.set_same(k8, exp1)
+    d.set_same(f1, exp1)
+    check d.followers(exp1).len == 2 and d.followers(sw2).len == 1
+    check d.same_of(pad1) == sw2
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == ""
+    check "pad " & id & "/p1" in up.advanced
+    d.set_same(k8, Slot())                                # its own again: turning nothing, no control
+    check d.dial_control(id, "k8") == nil
+    d.set_same(pad1, Slot())
+    check d.control(pad1) != nil and d.control(pad1){"same_as"} == nil
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
   test "a switch's Exclusive group: the pedal's own, kept through the pedal and back":

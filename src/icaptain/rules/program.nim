@@ -35,7 +35,8 @@
 ##                                  (up + 1) shl 8; 0: the board's), its
 ##                                  controller (a pad's, CONTROLLERS.md: its number
 ##                                  in the controllers block | its place there shl 8;
-##                                  -1: none, Akai's)
+##                                  -1: none, Akai's), what it's the same as (`same_word`;
+##                                  -1: nothing: CONTROLLERS.md, "The same as")
 ##   inbound     INBOUND_WORDS each: event, channel (0 = any), number (-1 = any), code offset,
 ##                                  owning control (-1: global)
 ##   params      PARAM_WORDS each:   channel (a `channel_word`), cc, min, max, default, step, label,
@@ -59,8 +60,10 @@
 ##                 to do)), for the editor's Play (SysEx DO)
 ##   controllers the controllers beside the pedal and their dials (`H_CONTROLLERS`; 0:
 ##                 none; CONTROLLERS.md): count n, n x (dialect, channel, encoding), dial
-##                 count m, m x (kind: 0 a dial, 1 a fader; its controller; its CC; the
-##                 param it moves)
+##                 count m, m x (kind: `DialKind`; its controller; its CC; the first param
+##                 it moves (-1: none) and how many; what it's the same as (`same_word`,
+##                 -1: nothing); its push's CC (an encoder's; -1: none); the name its popup
+##                 gives the knob a jack it's the same as turns (string; -1: none))
 ##   code        bytecode (see `Op`), handlers and expressions, each ending RET
 ##   strings     count, then per string: length in bytes, bytes packed 2/word
 ##
@@ -70,7 +73,11 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 18          ## 18: controllers (`H_CONTROLLERS`: a MiniLab 3's knobs and faders
+  FORMAT_VERSION* = 19          ## 19: the same as (a pad, dial, fader or encoder on a controller as a
+                                ## second copy of one of the pedal's controls, a footswitch as a pad:
+                                ## CONTROLLERS.md), a dial's knobs (several, each a param over a
+                                ## range), a controller's encoder
+                                ## 18: controllers (`H_CONTROLLERS`: a MiniLab 3's knobs and faders
                                 ## moving gear knobs, CONTROLLERS.md), a pad's controller, a
                                 ## param's knob memory (one value: editing it, a dial, a step)
                                 ## 17: a pad control (`CK_PAD`: a pad on a controller the pedal plays,
@@ -92,11 +99,11 @@ const
   BINDING_WORDS* = 10
   GROUP_WORDS* = 3
   SCENE_WORDS* = 6
-  CONTROL_WORDS* = 16
+  CONTROL_WORDS* = 17
   INBOUND_WORDS* = 5
   PARAM_WORDS* = 12
   CONTROLLER_WORDS* = 3
-  DIAL_WORDS* = 4
+  DIAL_WORDS* = 8
   MAX_CONTROLLERS* = 8
   MAX_DIALS* = 32
   MAX_CONTROLS* = 32
@@ -157,6 +164,10 @@ type
                      ## on its note and channel, lit by the color the pedal sends it; its
                      ## index is `pad_index` (the channel, 1..16, the note, its light's
                      ## refresh in seconds); handlers as a switch's
+  DialKind* = enum
+    ## What a controller's dial is (CONTROLLERS.md): an endless knob, a fader
+    ## (soft takeover), an encoder (relative turns, and a push).
+    DK_DIAL, DK_FADER, DK_ENCODER
   InboundEvent* = enum
     IE_CC, IE_PC, IE_NOTE
     IE_SWITCH       ## a standard switch changed; number = its index + 1 (0: any)
@@ -386,6 +397,14 @@ proc ctl_place*(p: Program, c: int): int =
   let w = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 15)
   if w < 0: 0 else: (w shr 8) and 0x7F
 
+proc same_word*(kind: ControlKind, index: int): int = (ord(kind) shl 8) or (index and 0xFF)
+  ## What a control is the same as (CONTROLLERS.md, "The same as"): footswitch n
+  ## (1-based), expression jack j, the encoder (1), or a pad (its control's number).
+proc same_kind*(w: int): ControlKind = ControlKind(((w shr 8) and 3))
+proc same_index*(w: int): int = w and 0xFF
+proc ctl_same*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 16)
+  ## What control c is the same as (`same_word`); -1: nothing, its own.
+
 proc in_event*(p: Program, i: int): InboundEvent = InboundEvent(p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 0))
 proc in_channel*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 1)
 proc in_number*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 2)
@@ -428,12 +447,22 @@ proc controller_encoding*(p: Program, k: int): int = p.w(p.hdr(H_CONTROLLERS) + 
 proc dials_at(p: Program): int = p.hdr(H_CONTROLLERS) + 1 + CONTROLLER_WORDS * p.controller_count
 proc dial_count*(p: Program): int =
   if p.hdr(H_CONTROLLERS) <= 0: 0 else: p.w(p.dials_at)
-proc dial_fader*(p: Program, d: int): bool = p.w(p.dials_at + 1 + DIAL_WORDS * d) == 1
+proc dial_kind*(p: Program, d: int): DialKind = DialKind(p.w(p.dials_at + 1 + DIAL_WORDS * d).clamp(0, 2))
+proc dial_fader*(p: Program, d: int): bool = p.dial_kind(d) == DK_FADER
   ## A fader (soft takeover), not a dial (an endless knob).
 proc dial_controller*(p: Program, d: int): int = p.w(p.dials_at + 2 + DIAL_WORDS * d)
 proc dial_cc*(p: Program, d: int): int = p.w(p.dials_at + 3 + DIAL_WORDS * d)
 proc dial_param*(p: Program, d: int): int = p.w(p.dials_at + 4 + DIAL_WORDS * d)
-  ## The param (the knob) it moves.
+  ## The first param (knob) it turns, the one that leads (-1: none)...
+proc dial_params*(p: Program, d: int): int = p.w(p.dials_at + 5 + DIAL_WORDS * d)
+  ## ...and how many.
+proc dial_same*(p: Program, d: int): int = p.w(p.dials_at + 6 + DIAL_WORDS * d)
+  ## What it's the same as (`same_word`: an expression jack, the encoder); -1: nothing.
+proc dial_push_cc*(p: Program, d: int): int = p.w(p.dials_at + 7 + DIAL_WORDS * d)
+  ## An encoder's push's CC (127 pushed, 0 let go); -1: none.
+proc dial_name*(p: Program, d: int): int = p.w(p.dials_at + 8 + DIAL_WORDS * d)
+  ## The knob the jack it's the same as turns first, named as the pedal's knob screen
+  ## does (string index; -1: none).
 
 # --- the status block: the page, groups that show, knob names ----------------------
 
@@ -631,6 +660,11 @@ proc verify*(p: Program): string =
     if p.ctl_params(c) > 0 and p.ctl_first_param(c) + p.ctl_params(c) > p.count(H_PARAMS):
       return "params range"
     if ControlKind(kind) == CK_PAD and p.ctl_controller(c) >= p.controller_count: return "pad controller"
+    let sw = p.ctl_same(c)
+    if sw != -1:
+      if sw < 0: return "control same"
+      if same_kind(sw) == CK_PAD and (same_index(sw) >= nc or p.ctl_kind(same_index(sw)) != CK_PAD or
+                                      p.ctl_same(same_index(sw)) != -1): return "control same"
   for i in 0 ..< p.count(H_PARAMS):
     if p.param_state(i) < -1 or p.param_state(i) >= ns: return "param state"
   if p.hdr(H_CONTROLLERS) != 0:
@@ -642,7 +676,10 @@ proc verify*(p: Program): string =
     if m < 0 or m > MAX_DIALS or p.dials_at + 1 + m * DIAL_WORDS > p.words: return "dials out of range"
     for d in 0 ..< m:
       if p.dial_controller(d) < 0 or p.dial_controller(d) >= n: return "dial controller"
-      if p.dial_param(d) < 0 or p.dial_param(d) >= p.count(H_PARAMS): return "dial param"
+      if p.dial_params(d) < 0 or (p.dial_params(d) > 0 and (p.dial_param(d) < 0 or
+         p.dial_param(d) + p.dial_params(d) > p.count(H_PARAMS))): return "dial param"
+      let sw = p.dial_same(d)
+      if sw != -1 and (sw < 0 or same_kind(sw) notin {CK_EXPRESSION, CK_ENCODER}): return "dial same"
   for i in 0 ..< p.count(H_INBOUND):
     if not entry_ok(p.in_code(i)) or p.in_code(i) == -1: return "inbound offset"
     if p.in_control(i) < -1 or p.in_control(i) >= nc: return "inbound control"

@@ -16,6 +16,18 @@ const
   EXP_DEADBAND = 2         ## pedal positions closer than this are jitter
 
 type
+  FollowKind* = enum
+    ## A controller's control that's the same as one of the pedal's (CONTROLLERS.md,
+    ## "The same as"): what it did, for core0 to put in below the rig, as the
+    ## pedal's own control (`take_follows`).
+    FK_SWITCH        ## footswitch `index` (0-based) down (`value` 1) or up (0)
+    FK_TURN          ## the encoder turned `value` detents
+    FK_PUSH          ## the encoder's push down (1) or up (0)
+    FK_JACK          ## expression jack `index` at `value` (0..127; -1: let go, the jack's own)
+  Follow* = object
+    kind*: FollowKind
+    index*, value*: int
+
   Player* = object
     rt*: Runtime
     gest: Gestures
@@ -30,6 +42,13 @@ type
     pad_out: seq[MidiMsg]  ## ...their color messages, to go out (`take_routed`)
     pad_next: seq[int64]   ## ...when each light goes again (its gear's `refresh`; -1: not yet sent,
                            ## or never)
+    pad_same: seq[int]     ## ...what each is the same as (`same_word`; -1: its own control)
+    sw_look: seq[int]      ## per switch: its LED as it shows (`follow_light`), for the pads the same as it
+    follow_out: seq[Follow]  ## what the controllers did as the pedal's own controls (`take_follows`)
+    jack_at: seq[int]      ## per jack: where it is (core0 says, `jack_is`; a dial the same as it moves it)
+    jack_name: seq[string] ## ...the knob it last turned, as a dial's popup names it ("": none yet)
+    jack_value: seq[int]   ## ...and its value
+    jack_turned: int       ## the dial that just moved a jack: its popup once the jack's turned (-1: none)
     pad_echo: seq[tuple[msg: MidiMsg, at: int64]]
                            ## ...and those sent in the last PAD_ECHO_MS: one coming back
                            ## (a host routing the pedal's output into it) isn't a press
@@ -45,6 +64,9 @@ type
                            ## the knob's still there
     dial_shown: seq[int]   ## ...its knob's value as its controller's screen last showed it, or
                            ## as it was at the rig's state (-2: before that, `resync`)
+    dial_pos: seq[int]     ## ...its position, 0..127, its knobs each over its range (-1: from its first knob)
+    dial_val: seq[int]     ## ...its first knob's value when it last set it (another: it was changed
+                           ## from elsewhere, and the position follows it)
     sysex_out: seq[seq[uint8]]  ## to the controllers: a MiniLab's pad colors, popups, init (`take_sysex`)
     # A MiniLab's screen (CONTROLLERS.md, "The MiniLab 3"): a popup only in answer to one of
     # its knobs or faders; any other change to a knob it moves as its plain text for VIEW_MS,
@@ -103,6 +125,7 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
       result.pad_ctl.add c
       result.pad_sent.add -1
       result.pad_next.add -1
+      result.pad_same.add prog.ctl_same(c)
   result.gest = Gestures.init(switches + result.pad_ctl.len, hold_ms = prog.hdr(H_HOLD_MS).clamp(300, 10000))
   for k in 0 ..< prog.controller_count:
     result.ctl_dialect.add dialect_of(prog.controller_dialect(k))
@@ -112,6 +135,13 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
     result.dial_acc.add 0
     result.dial_set.add -1
     result.dial_shown.add -2
+    result.dial_pos.add -1
+    result.dial_val.add -1
+  result.sw_look = new_seq[int](switches)
+  result.jack_at = new_seq[int](pedals)
+  result.jack_name = new_seq[string](pedals)
+  result.jack_value = new_seq[int](pedals)
+  result.jack_turned = -1
   result.view_param = -1
   result.turned = -1
   result.lab_on = DL_MINILAB3 in result.dialects
@@ -473,11 +503,14 @@ proc pad_dialect(self: Player, k: int): Dialect =
   if n < 0: DL_AKAI else: self.ctl_dialect[n]
 
 proc dial_of(self: Player, m: MidiMsg): int =
-  ## The dial or fader a CC is (-1: none): its controller's channel and its CC.
+  ## The dial, fader or encoder a CC is (-1: none): its controller's channel and
+  ## its CC (an encoder's push: its own CC, as `-2 - d`).
   if m.kind != MIDI_CC: return -1
   let p = self.rt.prog
   for d in 0 ..< self.dial_last.len:
-    if p.dial_cc(d) == int(m.data1) and p.controller_channel(p.dial_controller(d)) == m.channel: return d
+    if p.controller_channel(p.dial_controller(d)) != m.channel: continue
+    if p.dial_cc(d) == int(m.data1): return d
+    if p.dial_push_cc(d) == int(m.data1): return -2 - d
   -1
 
 # --- a controller's dials and faders (CONTROLLERS.md) ---------------------------
@@ -495,24 +528,79 @@ proc knob_name(self: Player, i: int): string =
     let p = self.rt.prog
     result = self.rt.knob_text(p.param_channel(i), p.param_cc(i))
 
-proc popup(self: var Player, d: int, line2 = "") =
-  ## Dial d's knob, its name and value, over its controller's screen (a
-  ## MiniLab's: CONTROLLERS.md), the bar at the value over the knob's range:
-  ## only in answer to its own turn (it shows no other). Not while its init's
+proc unscaled(v, lo, hi: int): int =
+  ## Where a 0..127 position puts a knob at v over [lo, hi] (either way round):
+  ## `scaled`'s inverse, rounded.
+  var (n, dd) = ((v - lo) * 127, hi - lo)
+  if dd == 0: return 0
+  if dd < 0: (n, dd) = (-n, -dd)
+  clamp((n + dd div 2) div dd, 0, 127)
+
+proc lab_popup(self: var Player, d, bar: int, line1, line2: string) =
+  ## A popup over dial d's controller's screen (a MiniLab's: CONTROLLERS.md),
+  ## only in answer to its own turn (it shows no other); not while its init's
   ## popup shows.
+  let p = self.rt.prog
+  if self.ctl_dialect[p.dial_controller(d)] != DL_MINILAB3 or self.clock < self.lab_hold: return
+  self.sysex_out.add minilab_popup((if p.dial_fader(d): PK_FADER else: PK_KNOB), bar, line1, line2)
+
+proc jack_of(self: Player, d: int): int =
+  ## The expression jack (0-based) dial d is the same as; -1: none.
+  let w = self.rt.prog.dial_same(d)
+  if w >= 0 and same_kind(w) == CK_EXPRESSION: same_index(w) - 1 else: -1
+
+proc jack_say(self: var Player, d: int, line2 = "") =
+  ## A dial the same as a jack, answered: the knob the jack last turned, its name and
+  ## value, or the jack's name and where it is, the bar at the jack.
+  let j = self.jack_of(d)
+  if j < 0 or j >= self.jack_at.len: return
+  let named = self.jack_name[j] != ""
+  self.lab_popup(d, self.jack_at[j], (if named: self.jack_name[j] else: "Expression " & $(j + 1)),
+                 (if line2 != "": line2 elif named: $self.jack_value[j] else: $self.jack_at[j]))
+
+proc jack_answer*(self: var Player, name: string, value: int) =
+  ## A jack just moved for a dial the same as it (`take_follows`): the first knob
+  ## it turned ("": none), for the dial's popup.
+  let d = self.jack_turned
+  if d < 0: return
+  self.jack_turned = -1
+  let j = self.jack_of(d)
+  if j < 0: return
+  if name != "":
+    let own = self.rt.prog.dial_name(d)           # (the knob's name as the pedal's knob screen says it)
+    self.jack_name[j] = if own >= 0: self.rt.prog.str(own) else: name
+    self.jack_value[j] = value
+  self.jack_say(d)
+
+proc jack_waiting*(self: Player): bool = self.jack_turned >= 0
+  ## A dial's popup waits for the jack it moved (`jack_answer`).
+
+proc jack_is*(self: var Player, j, position: int) =
+  ## Jack j (0-based) is at `position` (0..127), every pass.
+  if j >= 0 and j < self.jack_at.len: self.jack_at[j] = clamp(position, 0, 127)
+
+proc take_follows*(self: var Player): seq[Follow] =
+  ## What the controllers' controls that are the same as the pedal's did since the
+  ## last call, for core0 to put in as the pedal's own (CONTROLLERS.md, "The same as").
+  result = move self.follow_out
+  self.follow_out = @[]
+
+proc popup(self: var Player, d: int, line2 = "") =
+  ## Dial d's first knob, its name and value, over its controller's screen, the
+  ## bar at the value over the knob's range.
   let p = self.rt.prog
   if self.ctl_dialect[p.dial_controller(d)] != DL_MINILAB3: return
   let i = p.dial_param(d)
+  if i < 0:
+    self.jack_say(d, line2)
+    return
   let v = self.rt.knob_value(i)
   for e in 0 ..< self.dial_last.len:          # (shown: not a change from elsewhere, `knob_changes`)
     let j = p.dial_param(e)                   # (every dial of the knob: its channel and CC)
     if p.param_word(j) == p.param_word(i) and p.param_cc(j) == p.param_cc(i) and self.dial_shown[e] != -2:
       self.dial_shown[e] = v
-  if self.clock < self.lab_hold: return
-  let (lo, hi) = (p.param_min(i), p.param_max(i))
-  let bar = if hi == lo: 0 else: ((v - lo) * 127 + (hi - lo) div 2) div (hi - lo)
-  self.sysex_out.add minilab_popup((if p.dial_fader(d): PK_FADER else: PK_KNOB), bar, self.knob_name(i),
-                                   (if line2 != "": line2 else: $v))
+  self.lab_popup(d, unscaled(v, p.param_min(i), p.param_max(i)), self.knob_name(i),
+                 (if line2 != "": line2 else: $v))
 
 proc knob_changes(self: var Player) =
   ## A knob a MiniLab moves, changed from anywhere but the MiniLab (the
@@ -522,7 +610,7 @@ proc knob_changes(self: var Player) =
   let p = self.rt.prog
   var one = -1
   for d in 0 ..< self.dial_last.len:
-    if self.dial_shown[d] == -2: continue
+    if self.dial_shown[d] == -2 or p.dial_param(d) < 0: continue
     if self.ctl_dialect[p.dial_controller(d)] != DL_MINILAB3: continue
     let v = self.rt.knob_value(p.dial_param(d))
     if v != self.dial_shown[d]:
@@ -581,49 +669,78 @@ proc minilab_init*(self: var Player, now: int64): bool =
   self.lab_sent = false
   true
 
-proc dial_in(self: var Player, d, value: int, now: int64) =
-  ## Dial or fader d sent `value`: its knob moves (CONTROLLERS.md). A dial:
-  ## relative, the turn; absolute, the change since the last (`absolute_turn`).
-  ## A fader: soft takeover, nothing until it crosses where the knob is;
-  ## meanwhile its popup says which way. A MiniLab's screen answers each with
-  ## the knob's popup, at once.
+proc dial_lead(self: var Player, d: int): int =
+  ## Dial d's position (0..127): its own, unless its first knob was changed from
+  ## elsewhere since it set it (the pedal's knob editing, a step): then where
+  ## that knob is over its range. The others follow only when it turns.
   let p = self.rt.prog
   let i = p.dial_param(d)
-  let (lo, hi) = (p.param_min(i), p.param_max(i))
-  let span = hi - lo
-  let cur = self.rt.knob_value(i)
+  if i < 0: return max(self.dial_pos[d], 0)
+  let v = self.rt.knob_value(i)
+  if self.dial_pos[d] < 0 or v != self.dial_val[d]:
+    self.dial_pos[d] = unscaled(v, p.param_min(i), p.param_max(i))
+    self.dial_val[d] = v
+  self.dial_pos[d]
+
+proc dial_move(self: var Player, d, j, pos: int) =
+  ## Dial d to `pos`: each knob it turns over its range, or the jack it's the same as.
+  let p = self.rt.prog
+  if j >= 0:
+    if pos != self.jack_at[j]:
+      self.jack_at[j] = pos
+      self.follow_out.add Follow(kind: FK_JACK, index: j, value: pos)
+      self.jack_turned = d               # (its popup once the jack's turned: `jack_answer`)
+    else: self.jack_say(d)
+    return
+  if pos == self.dial_pos[d]:              # (nowhere new: at an end, or no turn)
+    self.popup(d)
+    return
+  self.dial_pos[d] = pos
+  let first = p.dial_param(d)
+  for k in 0 ..< p.dial_params(d):
+    let i = first + k
+    self.rt.knob_set(i, scaled(pos, p.param_min(i), p.param_max(i)))
+  if first >= 0: self.dial_val[d] = self.rt.knob_value(first)
+  self.popup(d)
+
+proc dial_in(self: var Player, d, value: int, now: int64) =
+  ## Dial, fader or encoder d sent `value` (CONTROLLERS.md): its position moves,
+  ## and with it the knobs it turns (or the jack it's the same as). A dial:
+  ## relative, the turn; absolute, the change since the last (`absolute_turn`);
+  ## an encoder's, offset 64. A fader: soft takeover, nothing until it crosses
+  ## the position; meanwhile its popup says which way. A MiniLab's screen
+  ## answers each with the knob's popup, at once.
+  let p = self.rt.prog
+  let i = p.dial_param(d)
+  let j = self.jack_of(d)
   self.tick(now)
   self.rt.touched()
-  self.view_param = i
-  self.view_until = now + VIEW_MS
-  self.turned = d
+  if j < 0 and i >= 0:
+    self.view_param = i
+    self.view_until = now + VIEW_MS
+    self.turned = d
+  let cur = if j >= 0: self.jack_at[j] else: self.dial_lead(d)
   if p.dial_fader(d):
     let last = self.dial_last[d]
     self.dial_last[d] = value
-    let at = scaled(value, lo, hi)
     var picked = self.dial_set[d] >= 0 and self.dial_set[d] == cur
     if not picked:
-      let was = if last >= 0: scaled(last, lo, hi) else: at
-      picked = (was <= cur and at >= cur) or (was >= cur and at <= cur) or abs(at - cur) * 127 <= max(span, 1)
+      let was = if last >= 0: last else: value
+      picked = (was <= cur and value >= cur) or (was >= cur and value <= cur) or abs(value - cur) <= 1
     if not picked:
       self.dial_set[d] = -1
-      self.popup(d, (if at < cur: "Move up to " else: "Move down to ") & $cur)
+      let at = if i >= 0: $self.rt.knob_value(i) else: $cur
+      self.popup(d, (if value < cur: "Move up to " else: "Move down to ") & at)
       return
-    self.dial_set[d] = at
-    self.rt.knob_set(i, at)
-    self.popup(d)
+    self.dial_set[d] = value
+    self.dial_move(d, j, value)
     return
-  var turn = turn_of(self.ctl_encoding[p.dial_controller(d)], value)
-  if self.ctl_encoding[p.dial_controller(d)] == EN_ABSOLUTE:
+  var turn = if p.dial_kind(d) == DK_ENCODER: value - 64
+             else: turn_of(self.ctl_encoding[p.dial_controller(d)], value)
+  if p.dial_kind(d) != DK_ENCODER and self.ctl_encoding[p.dial_controller(d)] == EN_ABSOLUTE:
     turn = absolute_turn(self.dial_last[d], value)
     self.dial_last[d] = value
-  if turn != 0:
-    # a step of its 0..127 is a step of the knob's range (the remainder kept)
-    self.dial_acc[d] += turn * max(span, 1)
-    let steps = self.dial_acc[d] div 127      # (toward zero)
-    self.dial_acc[d] -= steps * 127
-    if steps != 0: self.rt.knob_set(i, cur + steps)
-  self.popup(d)
+  self.dial_move(d, j, clamp(cur + turn, 0, 127))
 
 proc viewing*(self: Player, now: int64): int =
   ## The knob (a param) a controller turned in the last VIEW_MS, for the
@@ -670,10 +787,21 @@ proc midi_in*(self: var Player, m: MidiMsg, now: int64) =
   ## moves its knob; anything else is the program's `on_midi`.
   if self.has_controllers and self.is_echo(m, now): return   # (heard back: not a press, nor `on_midi`'s)
   let d = self.dial_of(m)
-  if d >= 0:
-    self.dial_in(d, int(m.data2), now)
+  if d != -1:
+    let dd = if d >= 0: d else: -2 - d
+    let w = self.rt.prog.dial_same(dd)
+    if w >= 0 and same_kind(w) == CK_ENCODER:    # the pedal's encoder: its turns and push
+      if d >= 0: self.follow_out.add Follow(kind: FK_TURN, value: int(m.data2) - 64)
+      else: self.follow_out.add Follow(kind: FK_PUSH, value: ord(m.data2 >= 64))
+    elif d >= 0: self.dial_in(d, int(m.data2), now)
     return
   let k = self.pad_of(m)
+  if k >= 0 and self.pad_same[k] >= 0:            # the pedal's footswitch or jack
+    let w = self.pad_same[k]
+    let down = m.kind == MIDI_NOTE_ON and m.data2 > 0
+    if same_kind(w) == CK_SWITCH: self.follow_out.add Follow(kind: FK_SWITCH, index: same_index(w) - 1, value: ord(down))
+    else: self.follow_out.add Follow(kind: FK_JACK, index: same_index(w) - 1, value: (if down: 127 else: -1))
+    return
   if k >= 0:
     self.tick(now)
     var evs: seq[GestureEvent]
@@ -728,9 +856,17 @@ proc next_due*(self: Player): int64 =
 proc pad_color(self: var Player, k: int): PadColor =
   ## Pad k's light as the color the pedal sends it: Akai's (a `PadColor`),
   ## or a MiniLab's 7-bit RGB (CONTROLLERS.md: solid, it has no blink).
-  let l = self.rt.led(self.pad_ctl[k], with_label = false)
-  if self.pad_dialect(k) == DL_MINILAB3: minilab_rgb(l.color)
-  else: pad_light(l.color, l.blink)
+  var look: int
+  var blink = false
+  let w = self.pad_same[k]
+  if w >= 0:                      # the same as a footswitch: what its LED shows (`follow_light`)
+    let i = same_index(w) - 1
+    look = if same_kind(w) == CK_SWITCH and i >= 0 and i < self.sw_look.len: self.sw_look[i] else: 0
+  else:
+    let l = self.rt.led(self.pad_ctl[k], with_label = false)
+    (look, blink) = (l.color, l.blink)
+  if self.pad_dialect(k) == DL_MINILAB3: minilab_rgb(look)
+  else: pad_light(look, blink)
 
 proc pad_msg(self: Player, k: int, c: PadColor): MidiMsg =
   ## Pad k's color message: a Note On on its note, the velocity the color,
@@ -786,7 +922,7 @@ proc controllers_afresh(self: var Player, only: set[Dialect]) =
     self.dial_last[d] = -1
     self.dial_acc[d] = 0
     self.dial_set[d] = -1
-    self.dial_shown[d] = self.rt.knob_value(p.dial_param(d))
+    self.dial_shown[d] = (if p.dial_param(d) >= 0: self.rt.knob_value(p.dial_param(d)) else: 0)
 
 proc pad_lights*(self: var Player, only: set[Dialect] = {low(Dialect) .. high(Dialect)}): seq[MidiMsg] =
   ## Every pad's light (of these dialects' controllers) as its color message,
@@ -832,14 +968,33 @@ proc refresh(self: var Player) =
     if c != self.pad_sent[k]: self.send_pad(k, c)
   self.knob_changes()                       # (a knob a MiniLab turns changed elsewhere: its text)
 
-proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Color =
-  ## Switch i's LED now (blink applied; dark if no control): its color
-  ## gamma-corrected and at its brightness (`led_of`), before the global
-  ## brightness. A pad's color (PADS.md) is drawn on `beat`.
+proc switch_look*(self: var Player, i: int, now: int64, beat = PadBeat.init): int =
+  ## Switch i's light now (blink applied; dark if no control), as a look (RGB and
+  ## brightness, `pack_look`). A pad's color (PADS.md) is drawn on `beat`.
   if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
   self.refresh()
   if self.blinks[i] and (now div BLINK_MS) mod 2 == 1: return
-  led_of_look(look_now(self.colors[i], beat, uint32(now and 0xFFFF_FFFF)))
+  look_now(self.colors[i], beat, uint32(now and 0xFFFF_FFFF))
+
+proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Color =
+  ## The same as its LED: gamma-corrected and at its brightness (`led_of`),
+  ## before the global brightness.
+  led_of_look(self.switch_look(i, now, beat))
+
+proc follow_light*(self: var Player, i, look: int) =
+  ## Switch i's LED as it shows now (`pack_look`, blink applied; core0's, menus and
+  ## knob editing too): the pads the same as it show it (sent when it changes).
+  if i < 0 or i >= self.sw_look.len or self.sw_look[i] == look: return
+  self.sw_look[i] = look
+  for k in 0 ..< self.pad_ctl.len:
+    if self.pad_same[k] == same_word(CK_SWITCH, i + 1) and self.pad_sent[k] >= 0:
+      let c = self.pad_color(k)
+      if c != self.pad_sent[k]: self.send_pad(k, c)
+
+proc follows_switches*(self: Player): bool =
+  ## Some pad is the same as a footswitch (its light: `follow_light`).
+  for w in self.pad_same:
+    if w >= 0 and same_kind(w) == CK_SWITCH: return true
 
 const
   ARROW_RGB* = 0x2F81FF    ## the arrows' LEDs while editing: blue, as on the screen
@@ -880,12 +1035,16 @@ proc edit_rgb*(self: var Player, i: int, now: int64): int =
   of KR_KNOB: self.knob_color(k)
   of KR_NONE: 0
 
-proc edit_led*(self: var Player, i: int, now: int64): Color =
-  ## The same as an LED color (gamma-corrected), before the global brightness:
-  ## a knob's switch at `knob_level` as every light's brightness is (`led_of`).
+proc edit_look*(self: var Player, i: int, now: int64): int =
+  ## The same as a look (`pack_look`): a knob's switch at `knob_level`.
   let (r, k) = self.edit_role(i)
-  if r == KR_KNOB: led_of(rgb_color(self.knob_color(k)), knob_level(k, self.rt.edit_knob))
-  else: self.edit_rgb(i, now).rgb_color.led_correct
+  if r == KR_KNOB: pack_look(self.knob_color(k), knob_level(k, self.rt.edit_knob))
+  else: self.edit_rgb(i, now)
+
+proc edit_led*(self: var Player, i: int, now: int64): Color =
+  ## The same as an LED color (gamma-corrected), before the global brightness
+  ## (`led_of`), as every light's.
+  led_of_look(self.edit_look(i, now))
 
 proc switch_rgb*(self: var Player, i: int): int =
   ## Switch i's color as the program has it (RGB and brightness, `pack_look`),

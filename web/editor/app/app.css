@@ -485,6 +485,12 @@ html.panel-doc .panelhead{display:none}
 .labscr .bar i{display:block;height:100%;width:calc(var(--v,0)*100%);background:#f4f6f8}
 .labenc{display:flex;align-items:center;gap:7px;padding:0 2px}
 .labenc .encknob{--a:0deg;width:28px;height:28px}
+/* the encoder as a cell (its part): a row, as the plain drawing */
+.labenc.dialc{flex-direction:row;cursor:ns-resize;padding:3px 4px}
+.labenc.dialc.unset .encknob{opacity:.45;border-style:dashed}
+/* a cell the same as a pedal control: a small link mark, what it's the same as, top right */
+.samemark{position:absolute;top:1px;right:2px;font:600 7.5px/1 "JetBrains Mono",monospace;color:var(--accent);
+  background:rgba(20,22,25,.85);border-radius:3px;padding:1px 3px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 /* knobs: two rows of four; a knob as the pedal's encoder, its pointer where it is, on a scale filled to it */
 .labtop .dialcells{flex:1 1 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;align-content:start}
 .labtop .fadercells{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,50px);gap:2px}

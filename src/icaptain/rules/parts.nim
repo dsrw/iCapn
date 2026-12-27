@@ -27,7 +27,9 @@ const
   DIALS* = "dials"             ## a controller's endless knob: {id, name, cc}; turned, it moves the
                                ## gear knob its `dial` control names (CONTROLLERS.md)
   FADERS* = "faders"           ## a controller's fader: {id, name, cc}, the same with soft takeover
-  PART_KINDS* = [TOGGLES, LISTS, KNOBS, ACTIONS, PADS, DIALS, FADERS]
+  ENCODERS* = "encoders"       ## a controller's encoder: {id, name, cc, push_cc}; its turns relative
+                               ## (offset 64), its push 127 / 0 (CONTROLLERS.md)
+  PART_KINDS* = [TOGGLES, LISTS, KNOBS, ACTIONS, PADS, DIALS, FADERS, ENCODERS]
   DIALECTS* = ["akai", "minilab3"]
     ## A controller's `controller`: what it speaks (CONTROLLERS.md). Akai's pad
     ## colors (the default), or an Arturia MiniLab 3's (DAW mode).
@@ -105,7 +107,35 @@ proc dial_control_id*(c: JsonNode): string =
   "dial_" & c{"gear"}.get_str & "_" & c{"part"}.get_str
 
 proc is_dial_kind*(kind: string): bool = kind in ["dial", "fader"]
-  ## A control that's a controller's dial or fader: it moves a knob, no steps.
+  ## A control that's a controller's dial or fader: it moves knobs, no steps.
+
+proc is_lab_encoder*(c: JsonNode): bool =
+  ## A controller's encoder (kind `encoder` naming gear's part), not the pedal's.
+  c != nil and c.kind == JObject and c{"kind"}.get_str == "encoder" and c{"gear"} != nil
+
+proc is_dial_control*(c: JsonNode): bool =
+  ## A controller's dial, fader or encoder (CONTROLLERS.md): it turns knobs, or is
+  ## the same as one of the pedal's controls; no steps of its own.
+  c != nil and c.kind == JObject and (c{"kind"}.get_str.is_dial_kind or c.is_lab_encoder)
+
+proc is_controller_control*(c: JsonNode): bool =
+  ## A control on a controller beside the pedal: a pad, dial, fader or encoder.
+  c != nil and c.kind == JObject and (c{"kind"}.get_str == "pad" or c.is_dial_control)
+
+proc same_as*(c: JsonNode): JsonNode =
+  ## The pedal control (or pad) a control is a copy of (CONTROLLERS.md, "The same as"); nil: none.
+  if c != nil and c.kind == JObject and c{"same_as"} != nil and c["same_as"].kind == JObject: c["same_as"]
+  else: nil
+
+proc same_text*(t: JsonNode): string =
+  ## What `same_as` names, as the pedal calls it: "Footswitch 3", "Expression 1", "the encoder",
+  ## "pad lab/p5".
+  case t{"kind"}.get_str
+  of "switch": "Footswitch " & $t{"index"}.get_int(0)
+  of "expression": "Expression " & $t{"index"}.get_int(0)
+  of "encoder": "the encoder"
+  of "pad": "pad " & t{"gear"}.get_str & "/" & t{"part"}.get_str
+  else: "?"
 
 proc states_list_id*(c: JsonNode): string =
   ## The Pedal's list a control's `states` are: `sw5`, `exp1`, `push` (the

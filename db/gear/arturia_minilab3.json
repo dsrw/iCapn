@@ -19,7 +19,7 @@
       "url": "",
       "kind": "capture",
       "confidence": "high",
-      "note": "the knobs' and faders' CCs (channel 1, absolute), the pads' notes (channel 10), its Identity Reply, the init, the screen's text and a knob's popup (only in answer to a turn), the pads' persistent color ids"
+      "note": "the knobs' and faders' CCs (channel 1, absolute), its main encoder (CC 28, relative: 64 plus the turn; pushed CC 118, 127 and 0: the owner's capture, 2026-12-26), the pads' notes (channel 10), its Identity Reply, the init, the screen's text and a knob's popup (only in answer to a turn), the pads' persistent color ids"
     },
     {
       "id": "gist",
@@ -39,7 +39,7 @@
     }
   ],
   "source": "unit",
-  "notes": "Its 8 knobs and 4 faders move gear knobs you pick (a dial or fader control each), its 16 pads (bank A 1-8, bank B 9-16: Shift + pad 1 / pad 2) are pads the pedal plays and colors (RGB). In DAW mode (Shift + pad 3) its knobs and faders send on channel 1 and its pads on channel 10, as here. Turning one of its knobs or faders shows the gear knob's name and value on the MiniLab's screen; a change from the pedal shows there for 2 s, then the rig's name and page. Checked on a MiniLab 3: its numbers, the knobs absolute, its screen and pad colors. Cubasis on an iPhone may not pass SysEx between devices: then the knobs and pads still work, without its screen or the pads' colors. CONTROLLERS.md.",
+  "notes": "Its 8 knobs and 4 faders move gear knobs you pick (a dial or fader control each), or are the same as one of the pedal's expression jacks; its main encoder is the pedal's encoder or turns knobs; its 16 pads (bank A 1-8, bank B 9-16: Shift + pad 1 / pad 2) are pads the pedal plays and colors (RGB). In DAW mode (Shift + pad 3) its knobs and faders send on channel 1 and its pads on channel 10, as here. Turning one of its knobs or faders shows the gear knob's name and value on the MiniLab's screen; a change from the pedal shows there for 2 s, then the rig's name and page. Checked on a MiniLab 3: its numbers, the knobs absolute, its screen and pad colors. Cubasis on an iPhone may not pass SysEx between devices: then the knobs and pads still work, without its screen or the pads' colors. CONTROLLERS.md.",
   "gear": {
     "name": "MiniLab 3",
     "channel": 1,
@@ -107,6 +107,14 @@
         "id": "f4",
         "name": "Fader 4",
         "cc": 31
+      }
+    ],
+    "encoders": [
+      {
+        "id": "enc",
+        "name": "Encoder",
+        "cc": 28,
+        "push_cc": 118
       }
     ],
     "pads": [

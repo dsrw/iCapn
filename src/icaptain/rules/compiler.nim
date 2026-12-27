@@ -752,6 +752,19 @@ proc param_rec(c: var Compiler, p: JsonNode, at: string): array[PARAM_WORDS, int
 
 proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8], syms: Symbols]
 
+proc same_of(c: Compiler, n: JsonNode, at: string): int =
+  ## A control's `same` (CONTROLLERS.md, "The same as") as its word (`same_word`): -1 none.
+  if n == nil: return -1
+  case n{"kind"}.get_str
+  of "switch": same_word(CK_SWITCH, n{"index"}.get_int(0))
+  of "expression": same_word(CK_EXPRESSION, n{"index"}.get_int(0))
+  of "encoder": same_word(CK_ENCODER, 1)
+  of "pad":
+    let id = n{"control"}.get_str
+    if id notin c.control_ix: fail(at & ": no control '" & id & "' to be the same as")
+    same_word(CK_PAD, c.control_ix[id])
+  else: fail(at & ": the same as what?")
+
 proc compile*(tree: JsonNode, source_hash = 0'u32): tuple[bytes: seq[uint8], syms: Symbols] =
   ## (`compile_tree`, a missing key or one of the wrong kind said as a CompileError, never a crash.)
   try: compile_tree(tree, source_hash)
@@ -1094,7 +1107,8 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       controller = k or (ct{"place"}.get_int(0).clamp(0, 0x7F) shl 8)
     control_recs.add [ord(kind), index, handlers[0], handlers[1],
                       handlers[2], handlers[3], color, label, blink, first_param,
-                      params.len - first_param, 0, 0, 0, arrow_word, controller]
+                      params.len - first_param, 0, 0, 0, arrow_word, controller,
+                      c.same_of(ct{"same"}, "controls/" & id)]
   c.track.owner = -1
   # The controllers beside the pedal (CONTROLLERS.md): each one's dialect,
   # channel and how its dials send; then each dial or fader and the knob (a
@@ -1128,9 +1142,18 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       if cc notin 0 .. 127: fail(at & ": a CC 0..127")
       for e in dials[0 ..< d]:
         if e{"controller"}.get_int(-1) == k and e{"cc"}.get_int(-1) == cc: fail(at & ": another dial sends the same CC")
-      if x{"param"} == nil: fail(at & ": which knob it moves (`param`)")
-      controller_recs.add [ord(x{"kind"}.get_str == "fader"), k, cc, params.len]
-      params.add c.param_rec(x["param"], at)
+      let dk = case x{"kind"}.get_str("dial")
+        of "dial": DK_DIAL
+        of "fader": DK_FADER
+        of "encoder": DK_ENCODER
+        else: fail(at & ": a dial, a fader or an encoder")
+      let push = x{"push_cc"}.get_int(-1)
+      if push notin -1 .. 127: fail(at & ": a push's CC 0..127")
+      let ps = x{"params"}.get_elems
+      controller_recs.add [ord(dk), k, cc, (if ps.len > 0: params.len else: -1), ps.len,
+                           c.same_of(x{"same"}, at), push,
+                           (if x{"name"} != nil: c.intern(x["name"].get_str) else: -1)]
+      for q in ps: params.add c.param_rec(q, at)
   # What the pedal's status says: the page, the groups that show, knob names.
   var status_recs: seq[int]
   let st = tree{"status"}

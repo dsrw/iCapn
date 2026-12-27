@@ -55,8 +55,8 @@ proc fail(msg: string) {.noreturn.} = raise new_exception(DocumentError, msg)
 
 proc describe(ct: JsonNode): string =
   let kind = ct{"kind"}.get_str("control")
-  if kind == "encoder": "encoder"
-  elif kind in ["pad", "dial", "fader"]: kind & " " & ct{"gear"}.get_str & "/" & ct{"part"}.get_str
+  if ct.is_controller_control: kind & " " & ct{"gear"}.get_str & "/" & ct{"part"}.get_str
+  elif kind == "encoder": "encoder"
   else: kind & " " & $ct{"index"}.get_int(0)
 
 proc drop(o: JsonNode, k: string) =
@@ -806,7 +806,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   for ct in doc{"controls"}.get_elems:
     let kind = ct{"kind"}.get_str
     if kind notin ["switch", "expression", "encoder", "pad", "dial", "fader"]: fail("unknown control kind '" & kind & "'")
-    if kind in ["pad", "dial", "fader"]:   # a controller's pad or dial: always the program's (CONTROLLERS.md)
+    if ct.is_controller_control:   # a controller's pad, dial or encoder: always the program's (CONTROLLERS.md)
       let key = describe(ct)
       if key in slots: fail(key & ": twice (one control a pad)")
       slots[key] = @[ct]
@@ -827,10 +827,11 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
     let ct = cts[0]
     let kind = ct["kind"].get_str
     var std: JsonNode = nil
-    case kind
-    of "pad", "dial", "fader":
+    if ct.is_controller_control:
       result.advanced.add key
       adv.add ct
+      continue
+    case kind
     of "switch", "expression":
       let list = if kind == "switch": "switches" else: "expression"
       let index = ct["index"].get_int
@@ -938,7 +939,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
     if k notin ["controls", "editor"] and not (k == "start" and boot): src[k] = v
   src["controls"] = adv
   result.source = SOURCE_JSON & $src
-  result.program = compile(lower(src), fnv1a(result.source)).bytes
+  result.program = compile(lower(src, doc{"controls"}), fnv1a(result.source)).bytes
 
 proc default_palette_colors*(): JsonNode =
   ## The pedal's default palette, as a document's `palette` would hold it.
@@ -1377,7 +1378,7 @@ proc merge*(controls_json: string, source: JsonNode,
     controls.add c
   for ct in source{"controls"}.get_elems:
     let kind = ct{"kind"}.get_str
-    if kind in ["pad", "dial", "fader"]:     # a controller's: always the program's, no record on the pedal
+    if ct.is_controller_control:     # a controller's: always the program's, no record on the pedal
       controls.add ct.copy
       continue
     let index = ct{"index"}.get_int(1)

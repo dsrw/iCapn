@@ -216,6 +216,15 @@ type IoApp* = object
                            ## after none): its init goes once the rig plays one (`Player.minilab_init`)
   lab_rest_at: uint32      ## when its resting text (the rig's name, the page's) is looked at again
   lab_init_at: uint32      ## when its init last went (0: not since power-on)
+  # A controller's controls the same as the pedal's (CONTROLLERS.md, "The same as"): put in
+  # as the pedal's own, as the editor's driving is.
+  ctl_queue: seq[Follow]   ## footswitch and push edges, one a pass (a press and its release
+                           ## never meet in one pass)
+  ctl_sw: seq[bool]        ## the footswitches they hold down
+  ctl_push: bool           ## ...the push
+  ctl_was: seq[bool]       ## ...as they were the pass before (an edge of theirs isn't the editor's)
+  ctl_push_was: bool
+  ctl_turn: int            ## ...detents turned, not yet read
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -1489,6 +1498,8 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
     self.prev_hw[i] = held[i]
   self.acted_sw = new_seq[bool](board.switch_count)
   self.drive_sw = new_seq[bool](board.switch_count)
+  self.ctl_sw = new_seq[bool](board.switch_count)
+  self.ctl_was = new_seq[bool](board.switch_count)
   self.drive_jack = new_seq[int](MAX_PEDALS)
   self.drive_jack_hw = new_seq[int](MAX_PEDALS)
   self.jack_editing = new_seq[bool](MAX_PEDALS)
@@ -1529,23 +1540,24 @@ proc push_pixels(self: var IoApp) =
   ## Each switch's LED color onto its NeoPixels, with core1's preview on top.
   let off = Color(r: 0, g: 0, b: 0)
   let per = max(1, self.hal.board.leds.per_switch)
+  let follow = self.rules_on and self.rules.follows_switches
   for i in 0 ..< self.engine.config.switches.len:
     # The switch's color at its own level (`own`), then the pedal's overall
     # brightness on top for the LEDs. An editor is streamed `own`, so its
     # drawing reads the same in any room, at brightness 0 too (SYSEX.md).
+    # (Its look, RGB and brightness, then the LED's color from it.)
+    let look =
+      if self.ui.led_base != LB_ENGINE: -1
+      elif self.rules_on and self.rules.knob_editing: self.rules.edit_look(i, int64(self.engine.ticks_ms))
+      elif self.sw_advanced(i):
+        if self.rules_on: self.rules.switch_look(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
+        else: 0                   # out of date: inert
+      elif self.rules_on and self.rules.light(i) >= 0: self.rules.light(i)   # a step lit it
+      elif self.engine.is_pad(i): self.engine.pad_look(i, self.engine.ticks_ms)   # the host's color (PADS.md)
+      else: self.engine.config.palette.look(self.engine.shade_of(i))
     var own =
       case self.ui.led_base
-      of LB_ENGINE:
-        if self.rules_on and self.rules.knob_editing:
-          self.rules.edit_led(i, int64(self.engine.ticks_ms))
-        elif self.sw_advanced(i):
-          if self.rules_on: self.rules.switch_led(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
-          else: off               # out of date: inert
-        elif self.rules_on and self.rules.light(i) >= 0:   # a step lit it
-          led_of_look(self.rules.light(i))
-        elif self.engine.is_pad(i):       # the host's color (PADS.md)
-          led_of_look(self.engine.pad_look(i, self.engine.ticks_ms))
-        else: self.engine.config.palette.led_of(self.engine.shade_of(i))
+      of LB_ENGINE: led_of_look(look)
       of LB_OFF: off
       of LB_ALL: self.ui.led_all
       of LB_EACH: (if i < MAX_SWITCHES: self.ui.led_each[i] else: off)
@@ -1553,6 +1565,9 @@ proc push_pixels(self: var IoApp) =
     if i == self.ui.led_one:
       col = self.ui.led_one_color
       own = col
+    if follow:                    # pads the same as it show it (the menus' colors as they look)
+      self.rules.follow_light(i, if look >= 0 and i != self.ui.led_one: look
+                                 else: color_rgb(led_seen(own)))
     self.stream.set_led(i, (int32(own.r) shl 16) or (int32(own.g) shl 8) or int32(own.b))
     for p in 0 ..< per:
       self.hal.set_pixel(i * per + p, col)
@@ -1625,6 +1640,27 @@ proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
       if name == "": continue           # only knobs the rig names
       self.knob_text = name & " " & $o.value
       self.knob_until = now + KNOB_STATUS_MS
+
+proc jack_answer(self: var IoApp, eng_from, rules_from: int) =
+  ## A jack a controller's dial is the same as just moved: the first knob it
+  ## turned (its name and value), for the dial's popup (CONTROLLERS.md).
+  var (name, value) = ("", 0)
+  for k in eng_from ..< self.engine.pending.len:
+    let m = self.engine.pending[k].msg
+    if m.kind == MIDI_CC:
+      name = self.knob_name(int(m.channel), int(m.data1))
+      if name == "": name = "CC " & $m.data1
+      value = int(m.data2)
+      break
+  if name == "":
+    for k in rules_from ..< self.rules.rt.sent.len:
+      let o = self.rules.rt.sent[k]
+      if o.kind == MK_CC:
+        name = self.knob_name(o.channel, o.number)
+        if name == "": name = "CC " & $o.number
+        value = o.value
+        break
+  self.rules.jack_answer(name, value)
 
 proc track_page(self: var IoApp, now: uint32) =
   ## A page change shows its name for a moment.
@@ -1775,6 +1811,26 @@ proc plays_home(self: IoApp): bool =
   not self.remote.editing and self.remote.show != SHOW_LEARN and
     (self.ui.screen in {SC_MAIN, SC_TUNER} or self.remote.show != SHOW_RELEASE)
 
+proc take_follows(self: var IoApp) =
+  ## What the controllers' controls the same as the pedal's did (`Player.take_follows`):
+  ## turns and jack positions at once, edges queued (`take_ctl`).
+  for f in self.rules.take_follows():
+    case f.kind
+    of FK_SWITCH, FK_PUSH: self.ctl_queue.add f
+    of FK_TURN: self.ctl_turn += f.value
+    of FK_JACK:
+      if f.index >= self.drive_jack.len: continue
+      self.drive_jack[f.index] = f.value          # (-1: the jack's own again)
+      self.drive_jack_hw[f.index] = self.hal.read_adc(f.index)
+
+proc take_ctl(self: var IoApp) =
+  ## The next footswitch or push edge a controller's control made (one a pass).
+  if self.ctl_queue.len == 0: return
+  let f = self.ctl_queue[0]
+  self.ctl_queue.delete(0)
+  if f.kind == FK_PUSH: self.ctl_push = f.value != 0
+  elif f.index < self.ctl_sw.len: self.ctl_sw[f.index] = f.value != 0
+
 proc take_drive(self: var IoApp, now: uint32): bool =
   ## The next input the editor sent (one a pass, so a press and its release
   ## never meet in one pass). True if it went straight to core1.
@@ -1891,13 +1947,14 @@ proc tick*(self: var IoApp): bool =
   # playing (a release goes wherever its press went); every edge also goes to
   # core1 and the stream.
   if self.take_drive(now): sent = true
+  self.take_ctl()
   # Editing knobs belongs to the home screen: setup (or the editor's editing
   # mode) ends it, so it doesn't run on unseen.
   if self.rules_on and self.rules.knob_editing and not self.plays_home:
     self.rules.end_edit()
   let hw = self.hal.read_switches()
   for i in 0 ..< min(hw.len, self.prev_switches.len):
-    let down = hw[i] or self.drive_sw[i]
+    let down = hw[i] or self.drive_sw[i] or self.ctl_sw[i]
     if down != self.prev_switches[i]:
       let act = if down: self.plays_home else: self.acted_sw[i]
       self.acted_sw[i] = down and act
@@ -1913,10 +1970,11 @@ proc tick*(self: var IoApp): bool =
         self.hal.serial_write("probe SW" & $(i + 1) &
           (if down: " DOWN\n" else: " up\n"))
       self.forward(now, IN_SWITCH, index = i, down = down)
-      self.stream.add_switch(i, down, driven = hw[i] == self.prev_hw[i])
+      self.stream.add_switch(i, down, driven = hw[i] == self.prev_hw[i] and self.ctl_sw[i] == self.ctl_was[i])
       sent = true
       self.prev_switches[i] = down
     self.prev_hw[i] = hw[i]
+    self.ctl_was[i] = self.ctl_sw[i]
 
   # Encoder: on the main screen with "Encoder: MIDI" a turn is a control; core1
   # gets every turn and button edge regardless (its push control fires on a
@@ -1924,8 +1982,9 @@ proc tick*(self: var IoApp): bool =
   let eng_sent = self.engine.pending.len       # what the knobs send from here is a knob moving
   let rules_sent = if self.rules_on: self.rules.rt.sent.len else: 0
   let enc = self.hal.read_encoder()
-  let turned = enc.delta + self.drive_turn
+  let turned = enc.delta + self.drive_turn + self.ctl_turn
   self.drive_turn = 0
+  self.ctl_turn = 0
   if turned != 0:
     let editing = self.rules_on and self.rules.rt.editing >= 0
     let use = self.engine.config.system.encoder_use
@@ -1950,18 +2009,21 @@ proc tick*(self: var IoApp): bool =
     self.forward(now, IN_ENC_TURN, delta = turned)
     self.stream.add_turn(turned, driven = enc.delta == 0)
     sent = true
-  let pushed = enc.pushed or self.drive_push
+  let pushed = enc.pushed or self.drive_push or self.ctl_push
   if pushed != self.enc_prev_pushed:
     self.forward(now, if pushed: IN_ENC_DOWN else: IN_ENC_UP)
-    self.stream.add_push(pushed, driven = enc.pushed == self.prev_hw_push)
+    self.stream.add_push(pushed, driven = enc.pushed == self.prev_hw_push and self.ctl_push == self.ctl_push_was)
     sent = true
     self.enc_prev_pushed = pushed
   self.prev_hw_push = enc.pushed
+  self.ctl_push_was = self.ctl_push
 
   # Expression pedals -> engine (editing: only reported).
+  let (jack_eng, jack_rules) = (self.engine.pending.len, if self.rules_on: self.rules.rt.sent.len else: 0)
   for j in 0 ..< self.engine.config.expression.len:
     let pos = self.jack_position(j)
     self.stream.set_jack(j, pos)
+    if self.rules_on: self.rules.jack_is(j, pos)
     if self.remote.editing: continue
     let advanced = self.engine.config.expression[j].advanced
     # Editing a switch's knobs: a continuous pedal moves the selected knob, and
@@ -1982,6 +2044,7 @@ proc tick*(self: var IoApp): bool =
       if self.rules_on and self.plays_home: self.rules.pedal_touched(j, pos)
       self.engine.expression_input(j, pos)
   self.knobs_moved(eng_sent, rules_sent, now)
+  if self.rules_on and self.rules.jack_waiting: self.jack_answer(jack_eng, jack_rules)
 
   # Incoming MIDI -> feedback. (The tuner, while it's up, reads notes and pitch
   # bends: TUNER.md. The HAL queues bends only then.)
@@ -2003,6 +2066,7 @@ proc tick*(self: var IoApp): bool =
     self.stream.add_midi(false, heard, m.msg.to_bytes)
     self.engine.on_midi_in(m.msg, m.port, self.usb_gear)   # (log, thru)
     if self.rules_on: self.rules.midi_in(m.msg, int64(now))
+  if self.rules_on: self.take_follows()
   self.handle_sysex(now)
 
   self.sync_pages()

@@ -682,7 +682,7 @@ const LAB_DOC = """{"icapn": 1, "name": "Lab",
                    "dials": [{"id": "k1", "name": "Knob 1", "cc": 86}],
                    "pads": [{"id": "p1", "name": "Pad 1", "note": 36}]},
            "daw": {"name": "DAW", "channel": 3, "toggles": [{"id": "rec", "cc": 30}]}},
-  "controls": [{"kind": "dial", "gear": "lab", "part": "k1", "knob": {"gear": "muff", "part": "level"}},
+  "controls": [{"kind": "dial", "gear": "lab", "part": "k1", "on": {"change": [{"op": "knob", "gear": "muff", "part": "level", "value": {"input": "position"}}]}},
                {"kind": "pad", "gear": "lab", "part": "p1",
                 "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
                 "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
@@ -803,3 +803,101 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
       app.tap(0)                                             # the pedal's own change: no view
       for k in 0 ..< 3: app.both_cores(ui)
       check not ui.ui.knob_edit.on
+
+const SAME_DOC = """{"icapn": 1, "name": "Same",
+  "gear": {"muff": {"name": "Guitar", "channel": 2, "knobs": [{"id": "level", "name": "Muff Level", "cc": 20},
+                                                             {"id": "tone", "name": "Muff Tone", "cc": 21}]},
+           "amp": {"name": "Amp", "channel": 3, "knobs": [{"id": "vol", "name": "Volume", "cc": 7}]},
+           "daw": {"name": "DAW", "channel": 4, "toggles": [{"id": "rec", "cc": 30}]},
+           "lab": {"name": "MiniLab 3", "channel": 1, "pad_channel": 10, "controller": "minilab3",
+                   "dials": [{"id": "k8", "name": "Knob 8", "cc": 117}],
+                   "encoders": [{"id": "enc", "name": "Encoder", "cc": 28, "push_cc": 118}],
+                   "pads": [{"id": "p1", "name": "Pad 1", "note": 36}, {"id": "p2", "name": "Pad 2", "note": 37}]}},
+  "controls": [{"kind": "switch", "index": 1, "edit_knobs": [{"gear": "muff", "part": "level"}, {"gear": "muff", "part": "tone"}]},
+               {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
+                "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
+               {"kind": "expression", "index": 1, "on": {"change": [{"op": "knob", "gear": "amp", "part": "vol", "value": {"input": "position"}}]}},
+               {"kind": "encoder", "turn": "brightness"},
+               {"kind": "pad", "gear": "lab", "part": "p1", "same_as": {"kind": "switch", "index": 1}},
+               {"kind": "pad", "gear": "lab", "part": "p2", "same_as": {"kind": "switch", "index": 2}},
+               {"kind": "dial", "gear": "lab", "part": "k8", "same_as": {"kind": "expression", "index": 1}},
+               {"kind": "encoder", "gear": "lab", "part": "enc", "same_as": {"kind": "encoder"}}]}"""
+
+suite "a MiniLab 3's controls the same as the pedal's (CONTROLLERS.md, FIRMWARE-CHANGES 85)":
+  proc same_booted(): IoApp =
+    live_reset()
+    let up = default_upload(sj(SAME_DOC))
+    var c = default_config()
+    do_assert load_config_blob(up.config, c)
+    var h = Hal.init(STD10)
+    h.flash_save(config_blob(c))
+    discard h.rules_save(up.program)
+    result = boot()
+  proc lab(app: var IoApp, m: MidiMsg) =
+    app.hal.midi_in_queue.add HalMidiIn(msg: m, port: PORT_USB)
+
+  test "a pad the same as a standard footswitch plays it, and shows its LED":
+    var app = same_booted()
+    discard app.drained()
+    check not app.engine.config.switches[1].advanced and app.rules_on
+    app.lab(note_on(10, 37, 100))
+    discard app.pass()
+    discard app.pass()
+    app.lab(note_off(10, 37))
+    for k in 0 ..< 3: discard app.pass()
+    let out1 = app.midi_of()
+    check @[0xB3'u8, 30, 127] in out1                        # the pedal's switch 2: the DAW's rec on
+    for k in 0 ..< 3: discard app.pass()
+    check minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 100))) in out1 & app.midi_of()   # its LED, lit
+    app.tap(1)                                               # the footswitch itself: off again
+    for k in 0 ..< 3: discard app.pass()
+    let out2 = app.midi_of()
+    check @[0xB3'u8, 30, 0] in out2
+    check minilab_color(1, minilab_rgb(pack_look(0xFF2B2B, 10))) in out2              # unlit, as the LED
+
+  test "a pad the same as a footswitch that edits knobs: held, it opens them; the pedal's roles then":
+    var app = same_booted()
+    discard app.drained()
+    app.lab(note_on(10, 36, 100))
+    for k in 0 ..< 120: discard app.pass(25)                 # 3 s: past the hold
+    check app.rules.knob_editing
+    app.lab(note_off(10, 36))
+    for k in 0 ..< 3: discard app.pass()
+    check app.rules.knob_editing                             # (its release is the editing's)
+    app.lab(note_on(10, 36, 100))                            # tapped again: the held switch, done
+    discard app.pass()
+    discard app.pass()
+    app.lab(note_off(10, 36))
+    for k in 0 ..< 3: discard app.pass()
+    check not app.rules.knob_editing
+
+  test "a knob the same as the jack moves what it turns; the encoder the same as the pedal's sets the brightness":
+    var app = same_booted()
+    discard app.drained()
+    for k in 0 ..< 20: discard app.pass(100)                 # (its init's popup gone)
+    discard app.midi_of()
+    app.lab(cc(1, 117, 60))                                  # where it is
+    discard app.pass()
+    for v in [65'u8, 70, 75, 80]:
+      app.lab(cc(1, 117, v))
+      for k in 0 ..< 2: discard app.pass()
+    let out1 = app.midi_of()
+    check out1.any_it(it.len == 3 and it[0] == 0xB2 and it[1] == 7 and it[2] == 20)     # the jack's volume, at 20
+    check minilab_popup(PK_KNOB, 20, "Volume", "20") in out1
+    app.hal.adc[0] = 100                                 # the jack itself moved: it wins
+    for k in 0 ..< 3: discard app.pass()
+    check app.midi_of().any_it(it.len == 3 and it[0] == 0xB2 and it[1] == 7 and it[2] == 100)
+    var ui = UiApp.init(STD10, app.engine.config)
+    for k in 0 ..< 3: app.both_cores(ui)
+    let was = ui.view.config.system.brightness
+    app.lab(cc(1, 28, 65))
+    for k in 0 ..< 3: app.both_cores(ui)
+    check ui.view.config.system.brightness == min(100, was + 5)
+    app.lab(cc(1, 28, 62))
+    for k in 0 ..< 3: app.both_cores(ui)
+    check ui.view.config.system.brightness == min(100, was + 5) - 10
+    app.lab(cc(1, 118, 127))                                 # its push held: the pedal's setup
+    for k in 0 ..< 60: app.both_cores(ui)
+    app.lab(cc(1, 118, 0))
+    for k in 0 ..< 3: app.both_cores(ui)
+    check ui.ui.screen == SC_SETUP

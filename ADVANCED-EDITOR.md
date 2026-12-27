@@ -371,7 +371,7 @@ option's number, so a short preset list is extended in order.
   B1–B8 on notes 36–51, channel 10.
 - **Arturia MiniLab 3 (knobs, faders, pads)** (CONTROLLERS.md): 8 knobs
   (absolute, CC 86, 87, 89, 90, 110, 111, 116, 117), 4 faders (CC 14, 15, 30,
-  31), all on channel 1, and 16 pads (notes 36–51) on channel 10
+  31), its main encoder (CC 28, pushed CC 118), all on channel 1, and 16 pads (notes 36–51) on channel 10
   (`pad_channel`), as its DAW mode sends them, `controller` "minilab3";
   checked on the owner's (2026-12-26).
 
@@ -569,8 +569,9 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   program's. **Built** (`node sim/editor_pads_selftest.mjs`, Chrome, both engines).
 - **A controller's knobs and faders** (gear with `dials` or `faders`: Known
   gear "Arturia MiniLab 3 (knobs, faders, pads)"; CONTROLLERS.md) are cells
-  above its pads, each showing the gear knob it moves at the value the
-  pedal says, dashed while it moves nothing. **Each controller is drawn as
+  above its pads, each showing the first gear knob it turns (named as the
+  pedal's knob screen names it: "Muff Level 70") at the value the pedal says,
+  dashed while it does nothing. **Each controller is drawn as
   the pedal is**, under it: a panel of the same metal (a MiniLab's wider, as
   it is), its labels in the switches' type; a knob as the pedal's encoder,
   its pointer where it is on a scale filled to it (orange, as the expression
@@ -579,13 +580,28 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   Where it is: a fader, or an absolute knob, where Play left it (till then,
   at the gear knob's value); a relative knob at the gear knob's value. A
   MiniLab 3's is laid out roughly as it is: its screen and main encoder on
-  the left (the encoder drawn plain: the pedal plays none of it), its knobs
+  the left (the encoder a cell of its own when the gear has its `encoders`
+  part: selected, it opens the same panel as a knob's), its knobs
   in rows of four, its faders, its pads in rows of eight; a narrow window
   puts the screen and encoder on a row of their own, then the knobs, then
   the faders. In Select
-  a click opens its panel: Moves (the gear, then its knob: picking it makes
-  the `dial` / `fader` control; Moves nothing takes it away), its CC, how it
-  turns. In Play a drag up or down, or the wheel, turns it: the CCs it would
+  a click opens its panel: its CC, read only ("From the MiniLab 3: CC 86 on
+  channel 1": the gear's Knobs set it), its **Same as…**, and, when it's its
+  own, **Moving it turns** as an expression pedal's (the knobs it turns,
+  "+ Add a knob", ✕ each, the first leading; the last one gone, the control
+  goes), and its Range (the first knob's, or its own inside it).
+  **Same as…** (CONTROLLERS.md, "The same as"): a button that picks on the
+  pedal's drawing (a banner says so; Esc cancels): a pad picks a footswitch,
+  or an expression jack set up as a switch; a knob or fader a jack that's
+  rocked; the encoder the pedal's encoder. What it can't be is dimmed, and a
+  click on one says why (`model.same_refusal`: the shape, one level). Picked,
+  the panel says what it's the same as (a link to it) and how it behaves,
+  with **Its own** to undo it; its own steps, states and light go. Its cell
+  shows a small link mark in its top right corner with that control's label
+  ("⇄ CHO", "⇄ FS 3", "⇄ EXP 1", "⇄ ENC"), and the pedal control's panel
+  lists what's the same as it (**The same as it**), each a link. The gear's
+  table of them says "Same as Footswitch 3" in its Turns column. A pad's
+  panel has the same Same as… (then nothing of its own: its label stays). In Play a drag up or down, or the wheel, turns it: the CCs it would
   send to the pedal (the simulator, or a real one), as the gear's Knobs turn
   says (relative 64 ± the turn; absolute, and a fader, where it is: Play
   keeps that position, starting at 64; an absolute knob turned on past an end
@@ -599,7 +615,7 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   pedal sends it something (the simulator only: a real pedal's stream
   doesn't carry SysEx). "connected" / "?" by its maker (the stream's EVENT 14 bit). The
   gear's panel sets the Controller (Akai, MiniLab 3), Knobs turn (relative,
-  absolute, two's complement), the Pads' channel, and its knobs' and faders' names and CCs;
+  absolute, two's complement), the Pads' channel, and its knobs', faders' and encoders' names and CCs (an encoder's pushed CC too);
   "+ Controller knob" and "+ Fader" add them. **Built**
   (`node sim/editor_minilab_selftest.mjs`, Chrome, both engines).
 - **The expression pedals** are always playable (the slider, a jack's

@@ -7,14 +7,14 @@ knobs, as the pedal's knob editing does. The setup they're for: an iPhone
 running a DAW (Cubasis) as the USB host, the pedal and the controller on a
 hub, the DAW routing the controller's MIDI to the pedal.
 
-A controller is gear with pads (`pads`), knobs (`dials`) or faders
-(`faders`), and its `controller`, the messages it takes: `"akai"` (the
+A controller is gear with pads (`pads`), knobs (`dials`), faders
+(`faders`) or encoders (`encoders`), and its `controller`, the messages it takes: `"akai"` (the
 default: Akai's pad color notes, PADS.md) or `"minilab3"` (a MiniLab 3 in
 its DAW mode: SysEx for its pads' colors and its screen). Every MiniLab 3
 byte is in one table, `src/icaptain/controllers.nim`, with its source.
 Code: `rules/player.nim` (presses, turns, lights, popups), `io_core.nim`
 (finding the controller, sending what the player made), `rules/v1.nim` and
-`rules/compiler.nim` (the rig's controllers block: program format 18).
+`rules/compiler.nim` (the rig's controllers block: program format 19).
 
 The pedal never claims another product's identity: it doesn't answer a
 Device Inquiry as Akai or Arturia, and nothing it sends poses as Analog Lab
@@ -83,29 +83,47 @@ presses). Pads without controls keep the old behavior above.
 
 ## Knobs and faders you turn
 
-A controller's knob (`dials`) or fader (`faders`) moves one of the rig's gear
-knobs: a control of kind `dial` or `fader` naming the controller's part and
-the knob (`dsl/SCHEMA-V1.md` §5). Turning it is the pedal's knob editing
-from outside: the gear knob's value changes (one value, wherever it's
-changed from: the controller, the pedal's knob editing, a step, a group),
-its CC goes to the gear, and the pedal's lights, groups and the editor
-follow. A knob a footswitch edits (`edit_knobs`) and the knob's memory are
-one (program format 18: a knob edited is linked to its memory, `param`'s
-state).
+A controller's knob (`dials`), fader (`faders`) or encoder (`encoders`) turns
+the rig's gear knobs as an expression pedal does: a control of kind `dial`,
+`fader` or `encoder` naming the controller's part, its `on.change` the knobs
+it turns (`{"op": "knob", "gear", "part", "value": {"input": "position"}}`
+steps, nothing else; `dsl/SCHEMA-V1.md` §5) and, optionally, its `range`.
+Turning it is the pedal's knob editing from outside: the gear knob's value
+changes (one value, wherever it's changed from: the controller, the pedal's
+knob editing, a step, a group), its CC goes to the gear, and the pedal's
+lights, groups and the editor follow. A knob a footswitch edits
+(`edit_knobs`) and the knob's memory are one (a knob edited is linked to its
+memory, `param`'s state).
+
+It keeps a **position**, 0–127, as a pedal's heel to toe: a turn moves the
+position, and each knob it turns goes to the position over its own range
+(or the control's `range`, inside the knob's own), as an expression pedal's
+knobs do. The **first knob leads**: changed elsewhere (a step, the pedal's
+knob editing), the position moves to where that knob is, so the next turn
+goes on from there; the others follow it only when it's turned. (Program
+format 19: a dial's knobs are its params, the first leading.)
 
 ```json
 "gear": {
-  "muff": {"name": "Muff", "channel": 2, "knobs": [{"id": "level", "name": "Level", "cc": 20}]},
+  "muff": {"name": "Muff", "channel": 2, "knobs": [{"id": "level", "name": "Level", "cc": 20},
+                                                  {"id": "tone", "name": "Tone", "cc": 21}]},
   "lab":  {"name": "MiniLab 3", "channel": 1, "pad_channel": 10, "controller": "minilab3",
-           "dials":  [{"id": "k1", "name": "Knob 1", "cc": 86}],
-           "faders": [{"id": "f1", "name": "Fader 1", "cc": 14}],
-           "pads":   [{"id": "p1", "name": "Pad 1", "note": 36}]}
+           "dials":    [{"id": "k1", "name": "Knob 1", "cc": 86}],
+           "faders":   [{"id": "f1", "name": "Fader 1", "cc": 14}],
+           "encoders": [{"id": "enc", "name": "Encoder", "cc": 28, "push_cc": 118}],
+           "pads":     [{"id": "p1", "name": "Pad 1", "note": 36}]}
 },
 "controls": [
-  {"kind": "dial",  "gear": "lab", "part": "k1", "knob": {"gear": "muff", "part": "level"}},
-  {"kind": "fader", "gear": "lab", "part": "f1", "knob": {"gear": "muff", "part": "level"}}
+  {"kind": "dial",  "gear": "lab", "part": "k1", "range": [0, 100],
+   "on": {"change": [{"op": "knob", "gear": "muff", "part": "level", "value": {"input": "position"}},
+                     {"op": "knob", "gear": "muff", "part": "tone",  "value": {"input": "position"}}]}},
+  {"kind": "fader", "gear": "lab", "part": "f1",
+   "on": {"change": [{"op": "knob", "gear": "muff", "part": "level", "value": {"input": "position"}}]}}
 ]
 ```
+
+(The form before format 19, `"knob": {"gear", "part"}`, is gone: the
+document check says so.)
 
 - **In**: a CC on the dial's or fader's number and its gear's channel.
   Those CCs are the controller's: nothing else hears them (no `on_midi`).
@@ -122,15 +140,71 @@ state).
   `"twos_complement"` (1–63 up, 127 down to 65 down). A turn of 127 sweeps
   the gear knob's whole range (a 0–10 knob: about 13 a step), the remainder
   kept for the next.
-- **A fader** sends where it is (0–127, over the gear knob's range), but
-  only once it's picked the knob up (soft takeover): when it gets to where
-  the knob is (within a step), or crosses it. Till then nothing changes, and
-  a MiniLab's popup says "Move up to 64" or "Move down to 64". It lets go
-  when the knob is changed from elsewhere, and picks it up again the same way.
+- **A fader** sends where it is (0–127: the position), but only once it's
+  picked the position up (soft takeover): when it gets to where the position
+  is (within a step), or crosses it. Till then nothing changes, and a
+  MiniLab's popup says "Move up to 64" or "Move down to 64" (the first knob's
+  value). It lets go when the first knob is changed from elsewhere, and
+  picks it up again the same way.
+- **An encoder** (`encoders`: `cc`, and its push's `push_cc`) sends a turn,
+  64 plus the clicks (65 one right, 62 two left: the owner's MiniLab sends
+  62 a click left; the pedal takes it as −2), and its push 127 and 0. Turned,
+  it moves its knobs as a relative knob does; its push does nothing (unless
+  it's the same as the pedal's encoder, below).
 - **Its own messages heard back aren't turns**: a CC exactly as the pedal
   sent one on the same channel and number in the last second is ignored (a
   host looping the pedal's output back; only matters when a gear knob sends
   the dial's own channel and CC).
+
+## The same as one of the pedal's controls
+
+A controller's pad, knob, fader or encoder can be **the same as** one of the
+pedal's own controls instead (`same_as`, naming it as a control is named):
+touching it is touching that control, below the rig, as if it were the
+pedal's own: its steps, its holds and double taps (the pedal's own timing),
+the knob editing a held footswitch opens, the Setup menus the encoder's hold
+opens and its turns and clicks there, the pages, the encoder's use
+(brightness, the log, MIDI, pages).
+
+```json
+{"kind": "pad",     "gear": "lab", "part": "p1",  "same_as": {"kind": "switch", "index": 1}},
+{"kind": "encoder", "gear": "lab", "part": "enc", "same_as": {"kind": "encoder"}},
+{"kind": "dial",    "gear": "lab", "part": "k8",  "same_as": {"kind": "expression", "index": 1}},
+{"kind": "fader",   "gear": "lab", "part": "f1",  "same_as": {"kind": "expression", "index": 2}}
+```
+
+- **One shape**: a button with a button (a pad with a footswitch, or with an
+  expression jack set up as a switch: its control has `press`, `release` or
+  states and no `change`), the controller's encoder with the pedal's encoder,
+  a knob or fader with an expression jack that's rocked. **One level**: what
+  it's the same as isn't itself the same as something. Several can be the
+  same as one. Anything else is refused, saying why (the editor and
+  `rules/v1.nim`'s `same_target`). It has nothing of its own: no `on`,
+  `states`, `light`, `blink`, `start`, `range` (a pad's `label` stays: its
+  name in the editor).
+- **A pad the same as footswitch n** shows exactly footswitch n's LED, as the
+  pedal draws it: its light, a menu's or knob editing's colors (its blink
+  as far as the pad can: a MiniLab's shows solid); RGB on a MiniLab, Akai's
+  palette on an Akai, sent when it changes and with the refresh as any pad's.
+  Its presses go in as the footswitch's (`io_core`'s `ctl_sw`, beside the
+  editor's drive), so a hold is the footswitch's hold, timed by the pedal.
+- **A knob the same as jack j** moves the jack's position by its turn (an
+  absolute knob as `absolute_turn` takes it: it never jumps), from wherever
+  the jack is; the jack itself moved sets the position directly. The last
+  one moved wins (`drive_jack`: the jack moved 3 or more takes it back). A
+  turn below the jack's deadband (2) can be lost. **A fader** picks the
+  jack's position up (soft takeover) and then sets it. On a MiniLab, its
+  popup names the knob the jack turns first and its value, as the pedal's
+  knob screen names it (the jack's name, "Expression 1", when it turns
+  none), shown once the jack has turned it.
+- **The encoder the same as the pedal's**: turned, the pedal's encoder
+  turned; pushed, pushed (127) and let go (0), so held it's the hold.
+
+In the program (format 19): a control's word 16 says what it's the same as
+(`same_word`: a footswitch, a jack, the encoder or, for a footswitch, a pad);
+a dial's word 5. `rules/player.nim` turns a follower's input into `Follow`s
+(`take_follows`), which `io_core` feeds in beside the hardware's, and sends a
+pad follower the LED's look (`follow_light`, from `push_pixels`).
 
 ## The MiniLab 3
 
@@ -201,7 +275,8 @@ the owner's MiniLab 3 in DAW mode, its "Minilab3 MIDI" port, 2026-12-26
 | knobs 1–8 | CC 86 87 89 90 110 111 116 117, channel 1; absolute, 0 at the start, 1 a step (2 fast), the end sent again past it; the host can't set them | [unit] | yes | |
 | faders 1–4 | CC 14 15 30 31, channel 1 | [unit] | yes | |
 | pads 1–16 | notes 36–43 (bank A), 44–51 (bank B), channel 10 | [unit] | yes | |
-| Shift, main encoder | CC 27 (127 down, 0 up); CC 28 (65 right, 62 left), pushed CC 118; channel 1 | [unit] | yes (not used by the pedal) | |
+| Shift | CC 27 (127 down, 0 up), channel 1 | [unit] | yes (not used by the pedal) | |
+| main encoder | CC 28, 64 plus the turn (65 right, 62 left), pushed CC 118 (127, 0); channel 1 (Known gear's `encoders`) | [unit] (2026-12-26) | yes | whether 62 is one click left or two (the pedal takes it as −2); fast turns |
 
 [gist]: github.com/Janiczek gist 04a87c2534b9d1435a1d8159c742d260;
 [hb785]: github.com/helgoboss/helgobox issue 785. Community; facts only (no
@@ -223,7 +298,7 @@ pitch bend): the pedal ignores it.
 The controller plugs into the phone, not the pedal: the pedal hears only
 what the DAW routes, and doesn't know when the controller arrives (it may be
 plugged in after the pedal sent its lights). While the rig plays a
-controller's pads, knobs or faders:
+controller's pads, knobs, faders or encoders:
 
 - every 3 s the pedal sends a Universal Device Inquiry
   (`F0 7E 7F 06 01 F7`) over USB;
@@ -295,6 +370,10 @@ On the owner's MiniLab 3 (its DAW mode; the table's "to check" column, and):
   probe's text 35 ms after an init did).
 - The resting text (the rig's name, the page's) and a change's text, as they
   look there; 31 characters a line.
+- Its controls the same as the pedal's: a pad as a footswitch (its LED's
+  colors, knob editing's, a menu's; a hold), the encoder as the pedal's (its
+  62 a click left: one click or two), a knob or fader as a jack (a slow turn
+  under the jack's deadband).
 
 Checked by `test_rules` ("a MiniLab 3's knobs, faders and pads": the
 messages, the init and its hold, absolute knobs with their ends sent again,
@@ -308,4 +387,15 @@ MiniLab 3": Known gear against `controllers.nim`'s numbers, the pads'
 channel), `node sim/minilab_selftest.mjs` (a fake MiniLab that behaves as the
 owner's: ends sent again, the init answered and covering its screen, popups
 taken only right after its own turns; both engines) and
-`node sim/editor_minilab_selftest.mjs` (Chrome).
+`node sim/editor_minilab_selftest.mjs` (Chrome). The same as: `test_rules`
+("a pad the same as a footswitch", "the MiniLab's encoder the same as the
+pedal's", "a knob the same as an expression jack", "a fader the same as...",
+the refusals, "read back from the pedal"), `test_live_store` ("a MiniLab 3's
+controls the same as the pedal's": a pad playing a standard footswitch and
+showing its LED, a held pad opening knob editing, a knob moving the jack's
+knob, the encoder setting the brightness and opening Setup),
+`test_editor_model`, `node sim/minilab_selftest.mjs` (both engines: a pad's
+press and LED, a held pad's knob editing turned by the encoder, a knob and a
+fader against the jack, Setup by the encoder's hold) and
+`node sim/editor_minilab_selftest.mjs` (Same as… picked on the drawing, the
+link mark, the footswitch's panel listing it, a refused shape).

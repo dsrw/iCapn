@@ -44,7 +44,8 @@ const
                k("knobs", SH_LIST, "knob"), k("actions", SH_LIST, "action"), k("pads", SH_LIST, "pad"),
                k"refresh",       # (its pads' lights sent again every so many seconds: CONTROLLERS.md)
                k"pad_channel",   # (the channel its pads send on, when not the gear's: CONTROLLERS.md)
-               k"controller", k"encoding", k("dials", SH_LIST, "dial"), k("faders", SH_LIST, "fader")]),
+               k"controller", k"encoding", k("dials", SH_LIST, "dial"), k("faders", SH_LIST, "fader"),
+               k("encoders", SH_LIST, "encoder part")]),
                                  # (a controller beside the pedal, CONTROLLERS.md: what it speaks, its knobs)
     ("toggle", @[k"id", k"name", k"cc", k"on", k"off", k"start", k("do_on", SH_STEPS), k("do_off", SH_STEPS)]),
     ("list", @[k"id", k"name", k"send", k"start", k("options", SH_LIST, "option")]),
@@ -54,6 +55,7 @@ const
     ("pad", @[k"id", k"name", k"note", k("do", SH_STEPS)]),
     ("dial", @[k"id", k"name", k"cc"]),
     ("fader", @[k"id", k"name", k"cc"]),
+    ("encoder part", @[k"id", k"name", k"cc", k"push_cc"]),
     ("message", @[k"channel", k"cc", k"value", k"pc", k"note", k"note_off", k"velocity"]),
     ("send message", @[k"cc", k"value", k"pc", k"note", k"note_off", k"velocity"]),
     # groups (§3), pages (§5a), the rig's events and timers (§6a)
@@ -65,16 +67,22 @@ const
     # controls (§5), by kind
     ("switch", @[k"kind", k"index", k"id", k"page", k("label", SH_EXPR), k("on", SH_OBJ, "switch on"),
                  k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"exclusive",
-                 k("edit_knobs", SH_LIST, "edit knob"), k"edit_arrows", k("blink", SH_EXPR), k"pedal"]),
+                 k("edit_knobs", SH_LIST, "edit knob"), k"edit_arrows", k("blink", SH_EXPR), k"pedal",
+                 k("same_as", SH_OBJ, "same as")]),   # (a footswitch that is one of the rig's pads: CONTROLLERS.md)
     ("encoder", @[k"kind", k"id", k"page", k"turn", k("knob", SH_OBJ, "knob ref"), k"range", k"relative",
                   k("on", SH_OBJ, "encoder on"), k("states", SH_LIST, "state"), k"start", k"pedal"]),
     ("expression", @[k"kind", k"index", k"id", k"page", k"range", k("on", SH_OBJ, "expression on"),
                      k("states", SH_LIST, "state"), k"start", k"pedal"]),
     ("pad control", @[k"kind", k"gear", k"part", k("label", SH_EXPR), k("on", SH_OBJ, "pad control on"),
-              k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k("blink", SH_EXPR)]),
+              k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k("blink", SH_EXPR),
+              k("same_as", SH_OBJ, "same as")]),
       # (a pad on a controller the pedal plays, CONTROLLERS.md: its gear's pad, a switch's steps and light)
-    ("dial control", @[k"kind", k"gear", k"part", k("knob", SH_OBJ, "knob ref")]),
-      # (a controller's dial or fader moving a gear knob, CONTROLLERS.md)
+    ("dial control", @[k"kind", k"gear", k"part", k("on", SH_OBJ, "dial control on"), k"range",
+                       k("same_as", SH_OBJ, "same as")]),
+      # (a controller's dial, fader or encoder moving gear knobs, or the same as a pedal control:
+      # CONTROLLERS.md)
+    ("dial control on", @[k("change", SH_STEPS)]),
+    ("same as", @[k"kind", k"index", k"gear", k"part"]),
     ("switch on", @[k("press", SH_STEPS), k("release", SH_STEPS), k("hold", SH_STEPS), k("doubletap", SH_STEPS),
                     k("held", SH_LIST, "held")]),
     ("pad control on", @[k("press", SH_STEPS), k("release", SH_STEPS), k("hold", SH_STEPS), k("doubletap", SH_STEPS),
@@ -136,6 +144,7 @@ const
     ("toggle", "send_off", "`send_off`, which is gone: Send MIDI steps in its When it turns off (`do_off`) send its messages"),
     ("option", "turns_on", "`turns_on`, which is gone: its When chosen steps (`do`) turn gear on and off"),
     ("gear", "output", "`output`, which is gone: gear has none, everything goes everywhere the pedal sends"),
+    ("dial control", "knob", "`knob`, which is gone: a knob or fader turns the knobs its `on.change` knob steps name (`{\"op\": \"knob\", ..., \"value\": {\"input\": \"position\"}}`), as an expression pedal does"),
     ("switch", "name", "`name`: controls have none (a switch has a `label`)"),
     ("switch", "short", "`short`: controls have none (a switch has a `label`)"),
     ("encoder", "name", "`name`: controls have none"),
@@ -374,9 +383,11 @@ proc check_value(c: Check, n: JsonNode, shape: Shape, place, path: string) =
         problem(p, "a control's `kind` is `switch`, `encoder`, `expression`, `pad`, `dial` or `fader`" &
                 (if kind == "": "" elif near != "": " (not `" & kind & "`: did you mean `" & near & "`?)"
                  else: " (not `" & kind & "`)"))
-      c.check_obj(x, (if kind == "pad": "pad control" elif kind in ["dial", "fader"]: "dial control" else: kind), p,
+      let lab = kind == "encoder" and x{"gear"} != nil     # (a controller's encoder, not the pedal's)
+      c.check_obj(x, (if kind == "pad": "pad control" elif kind in ["dial", "fader"] or lab: "dial control" else: kind), p,
                   (if kind == "switch": "a switch" elif kind == "pad": "a pad control"
-                   elif kind in ["dial", "fader"]: "a " & kind & " control" else: "an " & kind))
+                   elif kind in ["dial", "fader"]: "a " & kind & " control"
+                   elif lab: "a controller's encoder control" else: "an " & kind))
   of SH_MAP:
     if n.kind != JObject: problem(path, "is an object of ids ({\"id\": {...}}), not " & short(n))
     for id, x in n.pairs: c.check_obj(x, place, path.at(id))

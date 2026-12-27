@@ -1685,3 +1685,47 @@ toe (11) and the boot message (31).
      (`test_live_store`), `node sim/minilab_selftest.mjs` (a switch's second knob turned:
      teal) and `node sim/editor_minilab_selftest.mjs`; their rigs' gear now named as the owner's are
      ("Guitar", its knobs "Muff Level" and "Muff Tone").
+
+85. **A MiniLab 3's pads, knobs, faders and encoder the same as the pedal's own controls; its
+   knobs and faders turn knobs as an expression pedal does; its main encoder a part of its
+   own (program format 19).** Done, verified in host tests and on both simulator engines with
+   a fake MiniLab (not yet on the owner's). Program format 19, protocol unchanged (17).
+   - **The same as** (`same_as`, CONTROLLERS.md, "The same as"): a pad the same as a footswitch
+     (or a jack set up as a switch), a knob or fader the same as an expression jack that's
+     rocked, the MiniLab's encoder the same as the pedal's. Its input goes in below the rig as
+     the pedal's own control's would (`player.take_follows` to `io_core`'s `ctl_sw`, `ctl_turn`,
+     `ctl_push` beside the editor's drive, and `drive_jack` for a jack): steps, holds and double
+     taps by the pedal's timing, knob editing, the Setup menus, pages, the encoder's use. A pad
+     follower shows the footswitch's LED as `push_pixels` draws it, menus and knob editing
+     included (`player.follow_light`, sent on change, RGB on a MiniLab, Akai's palette on an
+     Akai). A knob moves the jack's position by its turn (never jumping), a fader picks it up
+     (soft takeover); the jack itself moved takes it back (the last wins). A MiniLab's popup
+     for one names the knob the jack turns first (the program's dial name), shown once the
+     jack has turned it, else "Expression 1". Same shape only, one level only: `v1.same_target`
+     and the editor (`model.same_refusal`) refuse the rest, saying why.
+   - **Knobs and faders turn knobs as an expression pedal** (`on.change` knob steps to the
+     `position`, and `range`, replacing `knob: {gear, part}`, which the check now names gone):
+     a position 0..127, each knob over its range, the first leading (changed elsewhere, the
+     position goes to it). A relative 0..10 knob's first turn now sends where it went (it
+     had sent nothing till it was known).
+   - **The encoder** (`encoders: [{id, name, cc, push_cc}]`, Known gear's CC 28 and 118 from
+     the owner's capture, 2026-12-26): 64 plus the clicks (62 taken as −2: to check), pushed
+     127 and 0; without `same_as` it turns knobs as a relative knob does.
+   - **Program format 19**: a control's word 16 its same (`same_word`); a dial's entry 8 words
+     (its kind, its first param and count, its same, its push's CC, its popup's name).
+   - **Read back from the pedal** (`document.merge`): a controller's control of any kind, a
+     follower included, comes from the rig's source.
+   - **The editor**: a knob's, fader's or encoder's panel has its CC read only, Same as… (picked
+     on the pedal's drawing), Moving it turns (the knobs, "+ Add a knob", the first leading)
+     and its Range; a pad's has Same as…; a linked cell a small link mark with that control's
+     label; the pedal control's panel lists what's the same as it. The MiniLab's encoder is
+     a cell of its own. A dial cell names its knob as the pedal's knob screen does ("Muff
+     Level 70"). ADVANCED-EDITOR.md.
+   - App: slot A 638,684 bytes (97% of the 640 KB slot; 16 KB to spare).
+   - Checked by `test_rules` (the MiniLab suite: followers' input and lights, a knob against a
+     jack and its popup, a fader's pickup against the jack, a knob turning two knobs over a
+     range, the encoder of its own, the refusals, read back from the pedal), `test_all`
+     (`test_live_store`: a pad playing a standard footswitch and showing its LED, a held pad's
+     knob editing, a knob moving the jack's knob with its popup, the encoder setting the
+     brightness and opening Setup), `test_editor_model`, `node sim/minilab_selftest.mjs` (both
+     engines) and `node sim/editor_minilab_selftest.mjs` (Chrome).

@@ -226,7 +226,11 @@ name and needs none.
   the gear's channel. They move nothing until a control names one (§5,
   "Knobs and faders you turn"); no two on one channel and CC. Not on the
   Pedal.
-- **`controller`** (gear with pads, dials or faders): the messages it takes,
+- **`encoders`** (CONTROLLERS.md): a controller's encoders, `{"id": "enc",
+  "name": "Encoder", "cc": 28, "push_cc": 118}`: its turn on `cc` (64 plus
+  the clicks), its push on `push_cc` (optional; 127 pushed, 0 let go). As
+  the dials: nothing till a control names one, no CC twice, not on the Pedal.
+- **`controller`** (gear with pads, dials, faders or encoders): the messages it takes,
   `"akai"` (left out: Akai's pad color notes) or `"minilab3"` (an Arturia
   MiniLab 3 in DAW mode: its pads colored in RGB and its screen showing a
   knob's popup, over SysEx). Refused on other gear.
@@ -543,29 +547,69 @@ computer), and the pedal plays it as it plays a footswitch, and lights it.
 
 ### Knobs and faders you turn
 
-A controller's knob (gear's `dials`, §2) or fader (`faders`) moving one of
-the rig's gear knobs (CONTROLLERS.md, "Knobs and faders you turn"; program
-format 18):
+A controller's knob (gear's `dials`, §2), fader (`faders`) or encoder
+(`encoders`) turning the rig's gear knobs as an expression pedal does
+(CONTROLLERS.md, "Knobs and faders you turn"; program format 19):
 
 ```jsonc
-{ "kind": "dial",  "gear": "lab", "part": "k1", "knob": { "gear": "muff", "part": "level" } }
-{ "kind": "fader", "gear": "lab", "part": "f1", "knob": { "gear": "muff", "part": "level" } }
+{ "kind": "dial",  "gear": "lab", "part": "k1", "range": [0, 100],
+  "on": { "change": [ { "op": "knob", "gear": "muff", "part": "level", "value": { "input": "position" } },
+                      { "op": "knob", "gear": "muff", "part": "tone",  "value": { "input": "position" } } ] } }
+{ "kind": "fader",   "gear": "lab", "part": "f1",  "on": { "change": [ ... ] } }
+{ "kind": "encoder", "gear": "lab", "part": "enc", "on": { "change": [ ... ] } }
 ```
 
-- **`gear`**, **`part`**: the controller's knob or fader; **`knob`**: the
-  gear knob it moves (one with a CC: not the Pedal's numbers). One control a
-  knob or fader; nothing else (`label`, `page`, `on`, `light`).
+- **`gear`**, **`part`**: the controller's knob, fader or encoder (an
+  `encoder` control naming `gear` is the controller's, not the pedal's).
+  One control each; no `label`, `page`, `light`, or any `on` but `change`.
+- **`on.change`**: the knobs it turns, each a `knob` step to the `position`
+  (a gear knob with a CC: not the Pedal's numbers), as an expression
+  pedal's. It keeps a position, 0..127, its turns move: each knob goes to it
+  over its range; the first leads (changed elsewhere, the position goes to
+  where it is). **`range`** `[lo, hi]`: the knobs' range instead, inside
+  each one's own.
 - Its CC on its gear's channel turns it (as the gear's `encoding` says:
   absolute, the change from the last, an end sent again a step past it; a
-  fader sends where it is, and picks the knob up only when it gets to it).
-  The knob moves as the pedal's knob editing moves it: its CC to the gear,
-  its value the knob's (`<gear>.<knob>`), whoever changed it. Those CCs are
+  fader sends where it is, and picks the position up only when it gets to
+  it; an encoder sends 64 plus the clicks, its push nothing). The knobs move
+  as the pedal's knob editing moves them: their CCs to the gear, their
+  values the knobs' (`<gear>.<knob>`), whoever changed them. Those CCs are
   the controller's: no `on_midi` hears them.
-- On a MiniLab 3, turned there: a popup on its screen (the gear and knob,
-  the value), and the pedal shows the knob for 2 s (Status on change or
-  always); changed from anywhere else: its screen's text for 2 s, then the
-  rig's name and page.
+- On a MiniLab 3, turned there: a popup on its screen (the first knob, its
+  value), and the pedal shows the knob for 2 s (Status on change or always);
+  changed from anywhere else: its screen's text for 2 s, then the rig's name
+  and page.
+- `knob` (`{"gear", "part"}`, before format 19) is gone: the check says so.
 - Always advanced; its id `dial_<gear>_<part>`.
+
+### The same as one of the pedal's controls
+
+A controller's pad, knob, fader or encoder can be the same as one of the
+pedal's controls (CONTROLLERS.md, "The same as"; program format 19):
+touched, that control is touched, below the rig (its steps and holds, knob
+editing, the Setup menus, pages, the encoder's use).
+
+```jsonc
+{ "kind": "pad",     "gear": "lab", "part": "p1",  "same_as": { "kind": "switch", "index": 1 } }
+{ "kind": "encoder", "gear": "lab", "part": "enc", "same_as": { "kind": "encoder" } }
+{ "kind": "dial",    "gear": "lab", "part": "k8",  "same_as": { "kind": "expression", "index": 1 } }
+{ "kind": "fader",   "gear": "lab", "part": "f1",  "same_as": { "kind": "expression", "index": 2 } }
+```
+
+- **`same_as`** names a control as a control is named: `{"kind": "switch",
+  "index"}`, `{"kind": "expression", "index"}`, `{"kind": "encoder"}`.
+- One shape: a pad with a footswitch, or with a jack set up as a switch
+  (`press`, `release` or states, no `change`); a knob or fader with a jack
+  that's rocked; the controller's encoder with the pedal's. One level (what
+  it names isn't itself the same as something); several may name one.
+  Anything else is refused.
+- Nothing of its own: no `on`, `states`, `light`, `blink`, `start`,
+  `edit_knobs`, `edit_arrows`, `exclusive`, `page`, `range` (a pad's `label`
+  stays, the editor's name for it).
+- A pad shows what it's the same as: the footswitch's LED, menus and knob
+  editing included. A knob moves the jack's position by its turn, a fader
+  picks it up and sets it; the jack moved itself sets it (the last wins).
+- Always advanced.
 
 **Standard or advanced** isn't written down. `split` (UNIFIED-CONFIG.md) makes
 a control standard when it fits the pedal's own settings, and advanced

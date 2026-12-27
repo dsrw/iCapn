@@ -3160,6 +3160,8 @@ suite "pads you play: a controller's pad as a control (CONTROLLERS.md)":
 suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
   # As the owner's MiniLab 3 is in DAW mode (2026-12-26): knobs 1, 2 CC 86, 87 and fader 1
   # CC 14 on channel 1, absolute; pads 1, 2 notes 36, 37 on channel 10.
+  proc turns(gid, kid: string): JsonNode =
+    %*{"op": "knob", "gear": gid, "part": kid, "value": {"input": "position"}}
   proc lab_doc(encoding = "absolute"): JsonNode =
     result = %*{"icapn": 1, "name": "Lab",
        "gear": {
@@ -3172,9 +3174,9 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
                  "pads": [{"id": "p1", "name": "Pad 1", "note": 36}, {"id": "p2", "name": "Pad 2", "note": 37}]},
          "daw": {"name": "DAW", "channel": 3, "toggles": [{"id": "rec", "cc": 30}]}},
        "controls": [
-         {"kind": "dial", "gear": "lab", "part": "k1", "knob": {"gear": "muff", "part": "level"}},
-         {"kind": "dial", "gear": "lab", "part": "k2", "knob": {"gear": "muff", "part": "tone"}},
-         {"kind": "fader", "gear": "lab", "part": "f1", "knob": {"gear": "muff", "part": "level"}},
+         {"kind": "dial", "gear": "lab", "part": "k1", "on": {"change": [turns("muff", "level")]}},
+         {"kind": "dial", "gear": "lab", "part": "k2", "on": {"change": [turns("muff", "tone")]}},
+         {"kind": "fader", "gear": "lab", "part": "f1", "on": {"change": [turns("muff", "level")]}},
          {"kind": "pad", "gear": "lab", "part": "p2", "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
           "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
          {"kind": "switch", "index": 1, "edit_knobs": [{"gear": "muff", "part": "level"}, {"gear": "muff", "part": "tone"}]},
@@ -3352,10 +3354,10 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     check pl.took.len == 0
     pl.midi_in(cc(2, 86, 65), 1300)                                     # another channel: not it
     check pl.took.len == 0
-    for k in 0 ..< 3: pl.midi_in(cc(1, 87, 66), 1400)                   # the 0..10 tone: +2 of 127 a message
-    check pl.took.len == 0                                              # (60 of 127: not a step yet)
-    for k in 0 ..< 4: pl.midi_in(cc(1, 87, 66), 1500)
-    check pl.took == @["MIDI_CC ch2 21 6"]                              # 140 of 127: one step from 5
+    for k in 0 ..< 2: pl.midi_in(cc(1, 87, 66), 1400)                   # the 0..10 tone at 5 (64 of 127): +2 a message
+    check pl.took == @["MIDI_CC ch2 21 5"]                              # (68 of 127: still 5, known now)
+    pl.midi_in(cc(1, 87, 66), 1500)
+    check pl.took == @["MIDI_CC ch2 21 6"]                              # 70 of 127: 6
 
   test "a change from anywhere else goes to its screen as text for 2 s, then its resting text":
     var pl = ready()
@@ -3465,14 +3467,17 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
       try: discard split(doc, nil)
       except CatchableError as e: return e.msg
     var d = lab_doc()
-    d["controls"][0]["knob"] = %*{"gear": "muff", "part": "nope"}
+    d["controls"][0]["on"]["change"][0]["part"] = %"nope"
     check "no knob 'nope'" in refused(d)
     d = lab_doc()
-    d["controls"][0].delete "knob"
-    check "which knob" in refused(d)
+    d["controls"][0]["knob"] = %*{"gear": "muff", "part": "level"}
+    check "`knob`, which is gone" in refused(d)
+    d = lab_doc()
+    d["controls"][0]["on"]["change"][0]["value"] = %5
+    check "the knobs it turns" in refused(d)
     d = lab_doc()
     d["controls"][1]["part"] = %"k1"
-    check "another dial" in refused(d) or "twice" in refused(d)
+    check "another knob" in refused(d) or "twice" in refused(d)
     d = lab_doc()
     d["gear"]["lab"]["encoding"] = %"sideways"
     check "encoding is one of" in refused(d)
@@ -3494,6 +3499,155 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     d = lab_doc()
     d["gear"]["pedal"] = %*{"pad_channel": 10}
     check "it has no pad_channel" in refused(d)
+
+  # The same as one of the pedal's controls (CONTROLLERS.md, "The same as").
+  proc same_doc(): JsonNode =
+    result = lab_doc()
+    result["gear"]["lab"]["dials"].add %*{"id": "k8", "name": "Knob 8", "cc": 117}
+    result["gear"]["lab"]["faders"].add %*{"id": "f2", "name": "Fader 2", "cc": 15}
+    result["gear"]["lab"]["encoders"] = %*[{"id": "enc", "name": "Encoder", "cc": 28, "push_cc": 118}]
+    result["controls"].add %*{"kind": "pad", "gear": "lab", "part": "p1", "same_as": {"kind": "switch", "index": 2}}
+    result["controls"].add %*{"kind": "encoder", "gear": "lab", "part": "enc", "same_as": {"kind": "encoder"}}
+    result["controls"].add %*{"kind": "dial", "gear": "lab", "part": "k8", "same_as": {"kind": "expression", "index": 1}}
+    result["controls"].add %*{"kind": "fader", "gear": "lab", "part": "f2", "same_as": {"kind": "expression", "index": 1}}
+    result["controls"].add %*{"kind": "expression", "index": 1, "on": {"change": [turns("muff", "level")]}}
+
+  proc follows(pl: var Player): seq[string] =
+    for f in pl.take_follows(): result.add &"{f.kind} {f.index} {f.value}"
+
+  test "a pad the same as a footswitch: its presses are the switch's, its light the switch's LED":
+    var pl = ready(same_doc())
+    check pl.follows_switches
+    pl.midi_in(note_on(10, 36, 100), 1000)                              # Pad 1: footswitch 2 down...
+    pl.midi_in(note_off(10, 36), 1050)                                  # ...and up
+    check pl.follows == @["FK_SWITCH 1 1", "FK_SWITCH 1 0"]
+    check pl.took.len == 0                                              # (nothing of its own: the pedal's switch)
+    pl.follow_light(1, pack_look(0x00FF00, 100))                        # switch 2's LED, as core0 shows it
+    check pl.said == @["color 0"]
+    pl.follow_light(1, pack_look(0x00FF00, 100))                        # (no change: nothing)
+    check pl.said.len == 0
+    pl.follow_light(1, pack_look(0x00FF00, 10))
+    check pl.take_sysex() == @[minilab_color(0, minilab_rgb(pack_look(0x00FF00, 10)))]
+    pl.follow_light(0, pack_look(0xFF0000, 100))                        # another switch's: not its
+    check pl.said.len == 0
+    check pl.pad_lights({DL_MINILAB3}).len == 0                         # (a MiniLab's go as SysEx...)
+    check minilab_color(0, minilab_rgb(pack_look(0x00FF00, 10))) in pl.take_sysex()   # ...its again too
+
+  test "the MiniLab's encoder the same as the pedal's: its turns (offset 64) and its push":
+    var pl = ready(same_doc())
+    pl.midi_in(cc(1, 28, 65), 1000)
+    pl.midi_in(cc(1, 28, 62), 1010)
+    pl.midi_in(cc(1, 118, 127), 1020)
+    pl.midi_in(cc(1, 118, 0), 1500)
+    check pl.follows == @["FK_TURN 0 1", "FK_TURN 0 -2", "FK_PUSH 0 1", "FK_PUSH 0 0"]
+    check pl.took.len == 0
+
+  test "a knob the same as an expression jack moves the jack's position by the turn; its popup the jack's knob":
+    var pl = ready(same_doc())
+    pl.jack_is(0, 30)                                                   # the jack where it is
+    pl.midi_in(cc(1, 117, 50), 1000)                                    # the baseline: nothing
+    check pl.follows.len == 0
+    check pl.popups == @["3 30 Expression 1|30"]                        # (the jack's name: it turned nothing yet)
+    pl.midi_in(cc(1, 117, 55), 1100)                                    # +5
+    check pl.follows == @["FK_JACK 0 35"]
+    check pl.jack_waiting and pl.popups.len == 0                        # (its popup once the jack's turned)
+    pl.jack_answer("Muff Level", 35)
+    check pl.popups == @["3 35 Muff Level|35"]
+    pl.midi_in(cc(1, 117, 53), 1200)                                    # -2, from where it is
+    check pl.follows == @["FK_JACK 0 33"]
+    pl.jack_answer("", 0)                                               # nothing sent (within its deadband)
+    check pl.popups == @["3 33 Muff Level|35"]
+    pl.jack_is(0, 100)                                                  # the jack itself moved: from there
+    pl.midi_in(cc(1, 117, 54), 1300)
+    check pl.follows == @["FK_JACK 0 101"]
+    check pl.viewing(1300) == -1                                        # (the pedal's own view: the jack's status)
+
+  test "a fader the same as an expression jack: picked up at the jack's position, then sets it":
+    var pl = ready(same_doc())
+    pl.jack_is(0, 80)
+    pl.midi_in(cc(1, 15, 10), 1000)
+    check pl.follows.len == 0
+    check pl.popups == @["4 80 Expression 1|Move up to 80"]
+    pl.midi_in(cc(1, 15, 85), 1100)                                     # crossed: picked up
+    check pl.follows == @["FK_JACK 0 85"]
+    pl.midi_in(cc(1, 15, 90), 1200)
+    check pl.follows == @["FK_JACK 0 90"]
+    pl.jack_is(0, 20)                                                   # the jack moved itself: let go
+    pl.midi_in(cc(1, 15, 91), 1300)
+    check pl.follows.len == 0
+
+  test "a knob turning two knobs, over a range; the first leads":
+    var d = lab_doc("relative")
+    d["controls"].elems[0] = %*{"kind": "dial", "gear": "lab", "part": "k1", "range": [0, 100],
+                          "on": {"change": [turns("muff", "level"), turns("muff", "tone")]}}
+    var pl = ready(d)
+    pl.midi_in(cc(1, 86, 65), 1000)                                     # level 64 of 0..100: position 81, +1
+    check pl.took == @["MIDI_CC ch2 20 65", "MIDI_CC ch2 21 6"]         # (the tone: the range inside its own, 0..10)
+    pl.switch_edge(2, true, 2000)                                       # switch 3: the level to 0, from elsewhere
+    pl.switch_edge(2, false, 2050)
+    pl.tick(2600)
+    discard pl.took
+    pl.midi_in(cc(1, 86, 66), 3000)                                     # from the level's 0: +2
+    check pl.took == @["MIDI_CC ch2 20 2", "MIDI_CC ch2 21 0"]          # (the tone follows the position)
+    check pl.popups[^1] == "3 3 Muff Level|2"
+
+  test "a controller's encoder of its own turns knobs as a relative knob does; its push nothing":
+    var d = same_doc()
+    d["controls"].elems[^4] = %*{"kind": "encoder", "gear": "lab", "part": "enc", "on": {"change": [turns("muff", "level")]}}
+    var pl = ready(d)
+    pl.midi_in(cc(1, 28, 65), 1000)
+    check pl.took == @["MIDI_CC ch2 20 65"]
+    pl.midi_in(cc(1, 28, 62), 1010)
+    check pl.took == @["MIDI_CC ch2 20 63"]
+    pl.midi_in(cc(1, 118, 127), 1020)
+    check pl.took.len == 0 and pl.follows.len == 0
+
+  test "the same as: only between controls of one shape, one level; nothing of its own":
+    proc refused(doc: JsonNode): string =
+      try: discard split(doc, nil)
+      except CatchableError as e: return e.msg
+    check refused(same_doc()) == ""
+    var d = same_doc()
+    d["controls"][^5]["same_as"] = %*{"kind": "expression", "index": 1}  # a pad, a jack that's rocked
+    check "isn't set up as a switch" in refused(d)
+    d = same_doc()
+    d["controls"][^5]["same_as"] = %*{"kind": "encoder"}
+    check "only a controller's encoder" in refused(d)
+    d = same_doc()
+    d["controls"][^3]["same_as"] = %*{"kind": "switch", "index": 1}     # a knob, a footswitch
+    check "only a pad is the same as a footswitch" in refused(d)
+    d = same_doc()
+    d["controls"][^4]["same_as"] = %*{"kind": "expression", "index": 1} # an encoder, a jack
+    check "only a pad, a knob or a fader" in refused(d)
+    d = same_doc()
+    d["controls"][^5]["same_as"] = %*{"kind": "switch", "index": 40}
+    check "no such footswitch" in refused(d)
+    d = same_doc()
+    d["controls"][^5]["on"] = %*{"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]}
+    check "so it has no `on` of its own" in refused(d)
+    d = same_doc()
+    d["controls"][^3]["on"] = %*{"change": [turns("muff", "level")]}
+    check "so it has no `on` of its own" in refused(d)
+    d = same_doc()
+    d["controls"].elems[^1] = %*{"kind": "expression", "index": 1, "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]}}
+    check "it's set up as a switch" in refused(d)                       # a knob, a jack that's a switch
+    d["controls"][^5]["same_as"] = %*{"kind": "expression", "index": 1}
+    d["controls"].elems.delete(d["controls"].len - 3)                   # (the knob and fader on it gone)
+    d["controls"].elems.delete(d["controls"].len - 2)
+    check refused(d) == ""                                              # a pad, a jack that's a switch: fine
+    d = same_doc()
+    d["controls"][^5]["same_as"] = %*{"kind": "dial"}
+    check "names a footswitch" in refused(d)
+
+  test "the same as, read back from the pedal: every follower is there":
+    let doc = same_doc()
+    let sp = split(doc, nil)
+    for k in ["pad lab/p1", "encoder lab/enc", "dial lab/k8", "fader lab/f2"]: check k in sp.advanced
+    let back = merge(sp.controls, source_json(sp.source))
+    check back.dropped.len == 0
+    for ct in doc["controls"]:
+      if ct.is_controller_control: check ct in back.doc["controls"].get_elems
+    check back.doc["gear"]["lab"]["encoders"] == doc["gear"]["lab"]["encoders"]
 
   test "a footswitch pressing a pad sends on the pads' channel; the pedal's own Pad record too":
     var d = lab_doc()

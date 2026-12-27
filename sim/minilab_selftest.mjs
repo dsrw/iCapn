@@ -18,7 +18,11 @@
 // pedal's own knob editing as the MiniLab's text, then its resting text 2 s on;
 // the fader picking the knob up only once it crosses it; the pad on its channel
 // 10 (not 1), lit at 100%; Arturia's reply after none: the init and the colors
-// again; a relative MiniLab; and the pedal's output looped back into it.
+// again; a relative MiniLab; the pedal's output looped back into it; and its
+// controls the same as the pedal's (CONTROLLERS.md, "The same as"): a pad as a
+// footswitch (its step, its LED), a held pad's knob editing turned by the MiniLab's
+// encoder as the pedal's, a knob and a fader against expression jack 1 (the jack
+// itself rocked winning), Setup by the encoder's hold.
 // Throughout, nothing the pedal sends the fake is lost (a popup unasked, text
 // under its init's popup).
 //   node sim/minilab_selftest.mjs                      (the emulator: needs build/rulesc, sim/icaptain-sim.uf2)
@@ -43,6 +47,9 @@ const check = (name, ok, extra = '') => { if (!ok) { failed++; console.log('FAIL
 // The MiniLab 3's DAW mode, as the owner's sent it (controllers.nim).
 const KNOB_CCS = [86, 87], FADER_CC = 14, PAD_NOTES = [36, 37], CH = 1, PAD_CH = 10;
 
+// A knob (or a controller's knob, fader or encoder) turning a gear knob, as an expression pedal's step.
+const turns = (gear, part) => ({ op: 'knob', gear, part, value: { input: 'position' } });
+
 function rig({ encoding = 'absolute', status = 'changes' } = {}) {
   const lab = { name: 'MiniLab 3', channel: CH, pad_channel: PAD_CH, controller: 'minilab3',
                 dials: [{ id: 'k1', name: 'Knob 1', cc: KNOB_CCS[0] }, { id: 'k2', name: 'Knob 2', cc: KNOB_CCS[1] }],
@@ -59,9 +66,9 @@ function rig({ encoding = 'absolute', status = 'changes' } = {}) {
       lab,
       daw: { name: 'DAW', channel: 3, toggles: [{ id: 'rec', cc: 30 }] } },
     controls: [
-      { kind: 'dial', gear: 'lab', part: 'k1', knob: { gear: 'muff', part: 'level' } },
-      { kind: 'dial', gear: 'lab', part: 'k2', knob: { gear: 'muff', part: 'tone' } },
-      { kind: 'fader', gear: 'lab', part: 'f1', knob: { gear: 'muff', part: 'level' } },
+      { kind: 'dial', gear: 'lab', part: 'k1', on: { change: [turns('muff', 'level')] } },
+      { kind: 'dial', gear: 'lab', part: 'k2', on: { change: [turns('muff', 'tone')] } },
+      { kind: 'fader', gear: 'lab', part: 'f1', on: { change: [turns('muff', 'level')] } },
       { kind: 'pad', gear: 'lab', part: 'p2', on: { press: [{ op: 'toggle', gear: 'daw', part: 'rec' }] },
         light: { when: { on: 'daw', part: 'rec' }, color: 1 } },
       { kind: 'switch', index: 1, edit_knobs: [{ gear: 'muff', part: 'level' }, { gear: 'muff', part: 'tone' }] },
@@ -246,9 +253,9 @@ function differs(lcd, before) {
 
   // the 0..10 Tone: knob 2's 127 a turn spread over its range
   lab.turn(1, 1);                                       // (where it is)
-  lab.turn(1, 60);                                      // +60 of 127
+  lab.turn(1, 50);                                      // +50 of 127: its position from 64 (the Tone's 5) to 114
   out = lab.took();
-  check('knob 2 (+60 of 127) on the 0..10 Tone: from 5 to 9, step by step', has(out, cc(2, 21, 9)) && !has(out, cc(2, 21, 10)),
+  check('knob 2 (+50 of 127) on the 0..10 Tone: from 5 to 9, step by step', has(out, cc(2, 21, 9)) && !has(out, cc(2, 21, 10)),
         JSON.stringify(out.filter((m) => m[0] === 0xb1)));
   check('...its popup\'s bar the value over the range (9 of 10: 114)', lab.popups.at(-1) === '3 114 Muff Tone|9',
         JSON.stringify(lab.popups.slice(-1)));
@@ -368,6 +375,81 @@ function differs(lcd, before) {
   check('...its CC and popups heard back: no more turns, no runaway',
         heard.filter((m) => m[0] === 0xb1).length === 1 && heard.filter(popupOf).length <= 2 && heard.filter(textOf).length <= 2,
         JSON.stringify(heard.slice(0, 12)));
+}
+
+// --- its controls the same as the pedal's (CONTROLLERS.md, "The same as") -------------------
+{
+  const doc = rig();
+  doc.gear.lab.encoders = [{ id: 'enc', name: 'Encoder', cc: 28, push_cc: 118 }];
+  doc.gear.amp = { name: 'Amp', channel: 4, knobs: [{ id: 'vol', name: 'Volume', cc: 7 }] };
+  doc.controls = [
+    { kind: 'switch', index: 1, edit_knobs: [{ gear: 'muff', part: 'level' }, { gear: 'muff', part: 'tone' }] },
+    { kind: 'switch', index: 3, on: { press: [{ op: 'toggle', gear: 'daw', part: 'rec' }] },
+      light: { when: { on: 'daw', part: 'rec' }, color: 1 } },
+    { kind: 'expression', index: 1, on: { change: [turns('amp', 'vol')] } },
+    { kind: 'pad', gear: 'lab', part: 'p1', same_as: { kind: 'switch', index: 3 } },
+    { kind: 'pad', gear: 'lab', part: 'p2', same_as: { kind: 'switch', index: 1 } },
+    { kind: 'dial', gear: 'lab', part: 'k1', same_as: { kind: 'expression', index: 1 } },
+    { kind: 'fader', gear: 'lab', part: 'f1', same_as: { kind: 'expression', index: 1 } },
+    { kind: 'encoder', gear: 'lab', part: 'enc', same_as: { kind: 'encoder' } }];
+  const { core, lcd, lab } = boot(doc);
+  const P1_LIT = color(0, 0x7f, 0x15, 0x15), P1_UNLIT = color(0, 0x0d, 0x02, 0x02);
+  const screens = [];
+  const sub = core.link.subscribe((e) => { if (e.type === 'screen') screens.push(e.home); });
+  lab.run(3000);
+  await sub;
+  let out = lab.took();
+  check('same as: boots; Pad 1 as footswitch 3\'s LED, unlit', !core.faulted && has(out, P1_UNLIT), JSON.stringify(out.filter(isMiniLab)));
+  lab.pad(0, true); lab.run(60); lab.pad(0, false); lab.run(100);
+  out = lab.took();
+  check('Pad 1 pressed: footswitch 3\'s step (Record on), and the pad lit as its LED', has(out, cc(3, 30, 127)) && has(out, P1_LIT),
+        JSON.stringify(out));
+  core.switchDown(2); lab.run(60); core.switchUp(2); lab.run(100);
+  out = lab.took();
+  check('...footswitch 3 itself: Record off, the pad unlit again', has(out, cc(3, 30, 0)) && has(out, P1_UNLIT), JSON.stringify(out));
+
+  lab.pad(1, true); lab.run(1300);                      // Pad 2 held: footswitch 1's knob editing
+  out = lab.took();
+  check('Pad 2 held (footswitch 1 edits knobs): its LED, the knob editing\'s, on the pad',
+        out.some((m) => isMiniLab(m) && m[6] === 0x02 && m[9] === 0x35), JSON.stringify(out.filter(isMiniLab)));
+  lab.pad(1, false); lab.run(100);
+  lab.send(cc(CH, 28, 65)); lab.run(100);               // the MiniLab's encoder: the pedal's, editing the Level
+  out = lab.took();
+  check('...the MiniLab\'s encoder, the same as the pedal\'s, turns the knob it edits (64 to 65)', has(out, cc(2, 20, 65)),
+        JSON.stringify(out.filter((m) => !isMiniLab(m))));
+  lab.pad(1, true); lab.run(60); lab.pad(1, false); lab.run(400);   // tapped again: done
+  lab.send(cc(CH, 28, 65)); lab.run(100);
+  check('...done (Pad 2 tapped): the encoder no longer turns it', !lab.took().some((m) => m[0] === 0xb1));
+
+  lab.knobs[0] = 10; lab.send(cc(CH, KNOB_CCS[0], 10)); lab.turnedAt = lab.now(); lab.step(15);   // where it is
+  lab.knobs[0] = 30; lab.send(cc(CH, KNOB_CCS[0], 30)); lab.turnedAt = lab.now(); lab.step(30);   // +20
+  out = lab.took();
+  check('knob 1, the same as jack 1: +20 moves the jack from heel (0) to 20, which turns the Amp\'s Volume',
+        has(out, cc(4, 7, 20)) && !has(out, cc(4, 7, 30)), JSON.stringify(out.filter((m) => !isMiniLab(m))));
+  check('...its popup: the knob the jack turns, as the pedal names it', lab.popups.at(-1) === '3 20 Volume|20', JSON.stringify(lab.popups.slice(-2)));
+  core.setExpression(0, 1); lab.run(200);               // the jack itself, rocked to the toe: it wins
+  out = lab.took();
+  check('...the jack itself rocked (127): it sets the Volume', has(out, cc(4, 7, 127)), JSON.stringify(out.filter((m) => !isMiniLab(m))));
+  lab.knobs[0] = 25; lab.send(cc(CH, KNOB_CCS[0], 25)); lab.turnedAt = lab.now(); lab.step(30);   // -5, from where the jack is
+  out = lab.took();
+  check('...knob 1 turned again (-5): from the jack\'s 127, to 122', has(out, cc(4, 7, 122)), JSON.stringify(out.filter((m) => !isMiniLab(m))));
+  lab.fader(10);
+  out = lab.took();
+  check('fader 1, the same as jack 1: far below it (122), nothing; its popup says which way',
+        !out.some((m) => m[0] === 0xb3) && lab.popups.at(-1) === '4 122 Volume|Move up to 122', JSON.stringify(lab.popups.slice(-1)));
+  lab.fader(125); lab.step(15);
+  check('...crossing it: picked up (125)', has(lab.took(), cc(4, 7, 125)));
+
+  const rest = shot(lcd);
+  lab.send(cc(CH, 118, 127)); lab.run(1700); lab.send(cc(CH, 118, 0)); lab.run(300);   // its push held
+  check('the MiniLab\'s encoder held: the pedal\'s setup (its screen not home)', screens.at(-1) === false && differs(lcd, rest) > 1500,
+        `${JSON.stringify(screens)} ${differs(lcd, rest)}`);
+  const menu = shot(lcd);
+  lab.send(cc(CH, 28, 65)); lab.run(200);
+  check('...turned: the menu moves', differs(lcd, menu) > 100, String(differs(lcd, menu)));
+  lab.send(cc(CH, 118, 127)); lab.run(1700); lab.send(cc(CH, 118, 0)); lab.run(300);
+  check('...held again: home', screens.at(-1) === true, JSON.stringify(screens));
+  check('...nothing lost', lab.lost.length === 0, JSON.stringify(lab.lost));
 }
 
 console.log(failed ? `${failed} FAILED` : 'all passed');

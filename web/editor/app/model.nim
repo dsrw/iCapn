@@ -324,6 +324,7 @@ proc actions*(g: JsonNode): seq[JsonNode] = g.parts(ACTIONS)
 proc pads*(g: JsonNode): seq[JsonNode] = g.parts(PADS)
 proc dials*(g: JsonNode): seq[JsonNode] = g.parts(DIALS)
 proc faders*(g: JsonNode): seq[JsonNode] = g.parts(FADERS)
+proc encoders*(g: JsonNode): seq[JsonNode] = g.parts(ENCODERS)
 
 proc toggle_part*(g: JsonNode, id: string): JsonNode = g.find_in(TOGGLES, id)
 proc list_part*(g: JsonNode, id: string): JsonNode = g.find_in(LISTS, id)
@@ -437,6 +438,9 @@ proc used_ccs(d: JsonNode, ch: int): HashSet[int] =
           if m{"cc"} != nil and m{"channel"} == nil: result.incl m["cc"].get_int
     for k in g.knobs: result.incl k{"cc"}.get_int
     for k in g.dials & g.faders: result.incl k{"cc"}.get_int
+    for k in g.encoders:
+      result.incl k{"cc"}.get_int
+      if k{"push_cc"} != nil: result.incl k["push_cc"].get_int
     for a in g.actions:
       for m in a{"send"}.get_elems:
         if m{"cc"} != nil: result.incl m["cc"].get_int
@@ -748,7 +752,7 @@ proc page_index*(d: JsonNode, id: string): int = d.page_ids.find(id)
 
 proc slot_of*(c: JsonNode): Slot =
   let k = c{"kind"}.get_str
-  if k == "pad" or k.is_dial_kind: return Slot(kind: k, pad: c{"gear"}.get_str & "/" & c{"part"}.get_str)
+  if k == "pad" or c.is_dial_control: return Slot(kind: k, pad: c{"gear"}.get_str & "/" & c{"part"}.get_str)
   Slot(kind: k, index: (if k == "encoder": 0 else: c{"index"}.get_int(0)))
 
 proc pad_slot*(gid, pid: string): Slot = Slot(kind: "pad", pad: gid & "/" & pid)
@@ -764,7 +768,7 @@ proc plays_pads*(d: JsonNode, gid: string): bool =
 proc is_controller*(g: JsonNode): bool =
   ## Gear that's a controller beside the pedal (CONTROLLERS.md): knobs,
   ## faders or pads of its own.
-  g != nil and (g.dials.len > 0 or g.faders.len > 0 or g.pads.len > 0)
+  g != nil and (g.dials.len > 0 or g.faders.len > 0 or g.pads.len > 0 or g.encoders.len > 0)
 
 proc dialect*(g: JsonNode): string =
   ## Which controller's messages it takes ("akai" unless it says: DIALECTS).
@@ -781,32 +785,41 @@ proc dial_ok*(d: JsonNode, gid, pid: string): bool =
   let k = g.knob(pid)
   k != nil and not k.is_builtin and not g.is_number(k) and k{"cc"} != nil
 
+proc dial_slot*(d: JsonNode, gid, pid: string): Slot =
+  ## A controller's knob, fader or encoder as a control's place ("gear/part").
+  let kind = case d.gear(gid).part_kind(pid)
+    of FADERS: "fader"
+    of ENCODERS: "encoder"
+    else: "dial"
+  Slot(kind: kind, pad: gid & "/" & pid)
+
+proc turns_slot*(s: Slot): bool = s.pad != "" and (s.kind.is_dial_kind or s.kind == "encoder")
+  ## A controller's knob, fader or encoder.
+
 proc dial_control*(d: JsonNode, gid, pid: string): JsonNode =
-  ## The control that's a controller's knob or fader (nil: it moves nothing).
+  ## The control that's a controller's knob, fader or encoder (nil: it does nothing).
   for c in d{"controls"}.get_elems:
-    if c{"kind"}.get_str.is_dial_kind and c{"gear"}.get_str == gid and c{"part"}.get_str == pid: return c
+    if c.is_dial_control and c{"gear"}.get_str == gid and c{"part"}.get_str == pid: return c
+
+proc dial_knobs*(d: JsonNode, gid, pid: string): seq[(string, string)] =
+  ## The gear knobs a controller's knob, fader or encoder turns (its `on.change` knob
+  ## steps, as an expression pedal's): the first leads.
+  for a in d.dial_control(gid, pid){"on"}{"change"}.get_elems:
+    if a{"op"}.get_str == "knob": result.add (a{"gear"}.get_str, a{"part"}.get_str)
 
 proc dial_knob*(d: JsonNode, gid, pid: string): (string, string) =
-  ## The gear knob a controller's knob or fader moves (("", "") none).
-  let c = d.dial_control(gid, pid)
-  if c == nil or c{"knob"} == nil: return
-  (c["knob"]{"gear"}.get_str, c["knob"]{"part"}.get_str)
-
-proc set_dial_knob*(d: JsonNode, gid, pid, kgid, kpid: string) =
-  ## A controller's knob or fader moving a gear knob (kgid "": nothing).
-  let kind = if d.gear(gid).part_kind(pid) == FADERS: "fader" else: "dial"
-  var keep = new_j_array()
-  for c in d{"controls"}.get_elems:
-    if not (c{"kind"}.get_str.is_dial_kind and c{"gear"}.get_str == gid and c{"part"}.get_str == pid): keep.add c
-  if kgid != "":
-    keep.add %*{"kind": kind, "gear": gid, "part": pid, "knob": {"gear": kgid, "part": kpid}}
-  d["controls"] = keep
+  ## The first gear knob it turns (("", "") none).
+  let ks = d.dial_knobs(gid, pid)
+  if ks.len > 0: ks[0] else: ("", "")
 
 proc dials_moving*(d: JsonNode, gid: string): seq[(string, string)] =
-  ## The controllers' knobs and faders ("gear/part" as a dial's place) moving gear `gid`'s knobs.
+  ## The controllers' knobs, faders and encoders ("gear/part" as a dial's place) turning gear `gid`'s knobs.
   for c in d{"controls"}.get_elems:
-    if c{"kind"}.get_str.is_dial_kind and c{"knob"}{"gear"}.get_str == gid:
-      result.add ("dial", c{"gear"}.get_str & "/" & c{"part"}.get_str)
+    if not c.is_dial_control: continue
+    for a in c{"on"}{"change"}.get_elems:
+      if a{"gear"}.get_str == gid:
+        result.add ("dial", c{"gear"}.get_str & "/" & c{"part"}.get_str)
+        break
 
 proc control*(d: JsonNode, s: Slot, page = ""): JsonNode =
   ## The control in a slot as it is on `page` (with one page: the only one).
@@ -826,13 +839,119 @@ proc ensure_control*(d: JsonNode, s: Slot, page = ""): JsonNode =
   result = d.control(s, page)
   if result != nil: return
   result = %*{"kind": s.kind}
-  if s.kind == "pad" or s.kind.is_dial_kind:
+  if s.pad != "":
     let k = s.pad.find('/')
     result["gear"] = %s.pad[0 ..< k]
     result["part"] = %s.pad[k + 1 .. ^1]
   elif s.kind != "encoder": result["index"] = %s.index
   if d.paged and s.kind == "switch": result["page"] = %page
   d.arr("controls").add result
+
+proc turn_step*(gid, kid: string): JsonNode =
+  ## A step turning a knob to where a pedal or a controller's knob is.
+  %*{"op": "knob", "gear": gid, "part": kid, "value": {"input": "position"}}
+
+proc add_dial_knob*(d: JsonNode, gid, pid, kgid, kpid: string) =
+  ## A controller's knob, fader or encoder turning one more gear knob.
+  let c = d.ensure_control(d.dial_slot(gid, pid))
+  c.drop "same_as"
+  c.obj("on").arr("change").add turn_step(kgid, kpid)
+
+proc set_dial_knob*(d: JsonNode, gid, pid: string, n: int, kgid, kpid: string) =
+  ## The `n`th knob it turns another (kgid "": that one no more; none left, no control).
+  let c = d.dial_control(gid, pid)
+  if c == nil or n >= c{"on"}{"change"}.get_elems.len: return
+  if kgid != "":
+    c["on"]["change"].elems[n] = turn_step(kgid, kpid)
+    return
+  c["on"]["change"].elems.delete n
+  if c["on"]["change"].len == 0:
+    c.drop "range"
+    var keep = new_j_array()
+    for x in d["controls"]:
+      if x != c: keep.add x
+    d["controls"] = keep
+
+# --- the same as one of the pedal's controls (CONTROLLERS.md, "The same as") ----------
+
+proc same_slot*(t: JsonNode): Slot =
+  ## The place a `same_as` names.
+  case t{"kind"}.get_str
+  of "pad": Slot(kind: "pad", pad: t{"gear"}.get_str & "/" & t{"part"}.get_str)
+  of "encoder": Slot(kind: "encoder", index: 0)
+  else: Slot(kind: t{"kind"}.get_str, index: t{"index"}.get_int(0))
+
+proc same_json*(s: Slot): JsonNode =
+  ## A place as a `same_as` names it.
+  case s.kind
+  of "pad":
+    let k = s.pad.find('/')
+    %*{"kind": "pad", "gear": s.pad[0 ..< k], "part": s.pad[k + 1 .. ^1]}
+  of "encoder": %*{"kind": "encoder"}
+  else: %*{"kind": s.kind, "index": s.index}
+
+proc same_of*(d: JsonNode, s: Slot, page = ""): Slot =
+  ## What the control in a place is the same as (kind "": nothing).
+  let t = d.control(s, page).same_as
+  if t != nil: t.same_slot else: Slot()
+
+proc followers*(d: JsonNode, s: Slot): seq[JsonNode] =
+  ## The controls that are the same as the one in a place.
+  for c in d{"controls"}.get_elems:
+    let t = c.same_as
+    if t != nil and t.same_slot == s: result.add c
+
+proc jack_is_switch*(d: JsonNode, j: int): bool =
+  ## Expression jack j set up as a switch (pressed, let go), not a pedal that's rocked.
+  for x in d{"controls"}.get_elems:
+    if x{"kind"}.get_str == "expression" and x{"index"}.get_int(0) == j:
+      if x{"on"}{"change"} != nil: return false
+      if x{"on"}{"press"} != nil or x{"on"}{"release"} != nil or x.has_states: result = true
+
+proc same_refusal*(d: JsonNode, me, t: Slot): string =
+  ## Why the control in `me` can't be the same as the one in `t` ("": it can): the
+  ## same shape only (a button with a button, an encoder with the encoder, a knob or
+  ## fader with an expression pedal that's rocked), one level only.
+  let button = me.kind in ["pad", "switch"]
+  case t.kind
+  of "switch":
+    if me.kind != "pad": return "only a pad is the same as a footswitch"
+  of "expression":
+    if me.kind.is_dial_kind:
+      if d.jack_is_switch(t.index): return "the jack is set up as a switch: a knob or fader is the same as a pedal that's rocked"
+    elif me.kind == "pad":
+      if not d.jack_is_switch(t.index): return "the jack isn't set up as a switch: a pad is the same as a button"
+    else: return "only a pad, a knob or a fader is the same as an expression jack"
+  of "encoder":
+    if t.pad != "": return "only the pedal's encoder is one to be the same as"
+    if not (me.kind == "encoder" and me.pad != ""): return "only a controller's encoder is the same as the pedal's"
+  of "pad":
+    if me.kind != "switch": return "only a footswitch is the same as a pad"
+    if d.control(t) == nil: return "the rig doesn't play that pad yet: give it steps first"
+  else: return "it can't be"
+  discard button
+  for c in d{"controls"}.get_elems:
+    if c.slot_of == t and c.same_as != nil:
+      return "that is itself the same as " & same_text(c.same_as) & " (one level only)"
+  if d.followers(me).len > 0: return "others are the same as it (one level only)"
+
+proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "") =
+  ## The control in `me` the same as the one in `t` (kind "": its own again, with
+  ## nothing of its own yet). What it did of its own goes: it does what that does.
+  if t.kind == "":
+    let c = d.control(me, page)
+    if c == nil: return
+    c.drop "same_as"
+    if me.turns_slot:                                 # (a knob turning nothing: no control)
+      var keep = new_j_array()
+      for x in d["controls"]:
+        if x != c: keep.add x
+      d["controls"] = keep
+    return
+  let c = d.ensure_control(me, page)
+  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "range"]:
+    c.drop k
+  c["same_as"] = same_json(t)
 
 proc all_controls*(d: JsonNode): seq[JsonNode] =
   ## Every control, on every page, and those kept under a shared switch.
@@ -2717,8 +2836,19 @@ proc prune*(d: JsonNode) =
       let kind = c{"kind"}.get_str
       let pk = d.gear(c{"gear"}.get_str).part_kind(c{"part"}.get_str)
       if kind == "pad" and pk != PADS: continue
-      if kind.is_dial_kind and (pk != (if kind == "dial": DIALS else: FADERS) or
-                                not d.dial_ok(c{"knob"}{"gear"}.get_str, c{"knob"}{"part"}.get_str)): continue
+      if c.is_dial_control and pk != (case kind
+                                      of "dial": DIALS
+                                      of "fader": FADERS
+                                      else: ENCODERS): continue
+      let t = c.same_as                          # the same as a pad that's gone: its own again
+      if t != nil and t{"kind"}.get_str == "pad" and d.gear(t{"gear"}.get_str).part_kind(t{"part"}.get_str) != PADS:
+        c.drop "same_as"
+      if c.is_dial_control and t == nil:         # (its knobs that went: gone; turning none, it goes)
+        var ks = new_j_array()
+        for a in c{"on"}{"change"}.get_elems:
+          if d.dial_ok(a{"gear"}.get_str, a{"part"}.get_str): ks.add a
+        if ks.len == 0: continue
+        c["on"]["change"] = ks
       keep.add c
     d["controls"] = keep
   for _, g in d{"gear"}.get_fields:              # a refresh for pads that went: gone too
@@ -3176,6 +3306,7 @@ proc describe*(d: JsonNode, c: JsonNode): string =
     of "expression": "exp " & $s.index
     of "pad": "pad " & s.pad
     of "dial", "fader": "dial " & s.pad
+    of "encoder": (if s.pad != "": "dial " & s.pad else: "encoder")
     else: "encoder"
   if d.paged and c{"page"} != nil: result &= "@" & c["page"].get_str
 

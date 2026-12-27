@@ -21,7 +21,7 @@ const
   KINDS* = ["modeler", "plugin", "pedal", "looper", "amp", "synth", "app", "controller", "other"]
   SOURCE_KINDS* = ["official", "mirror", "community", "forum", "capture", "inferred"]
   CONFIDENCES* = ["high", "medium", "low"]
-  PART_LISTS = ["toggles", "lists", "knobs", "actions", "pads", "dials", "faders"]
+  PART_LISTS = ["toggles", "lists", "knobs", "actions", "pads", "dials", "faders", "encoders"]
   GEAR_BUDGET* = 3100
     ## The most a converted device's gear costs (its JSON, and OPTION_COST more for each list
     ## option, which the pedal's settings hold more of): in a rig its settings stay under the
