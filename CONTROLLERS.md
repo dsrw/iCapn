@@ -360,6 +360,21 @@ controller's pads, knobs, faders or encoders:
   passes, so it shows "?" while the pads work (the refresh keeps their lights);
   the simulator, with nothing to answer, shows "?" too.
 
+**On the computer instead.** A controller plugged into the computer running the
+editor, not into the pedal or the phone (the MiniLab beside a pedal on a desk):
+while a pedal's connected, the editor passes its MIDI to the pedal and the
+pedal's back to it, everything both ways but the pedal's own SysEx with the
+editor (`F0 7D`) and active sensing, as if it were plugged into the pedal
+(`pedal.js`: `thruPorts`, `setThru`; PEDAL-CONNECT.md). Settings lists the
+computer's other devices (those with an input and an output of one name) under
+**Controllers on this computer**, a box each; one named as a controller in the
+rig is passed at first (a MiniLab 3's "Minilab3 MIDI", an "MPK mini IV"), never
+one named THRU, DIN, MCU, HUI or ALV (a MiniLab's other ports), and a box
+changed is kept in the browser (`icapn-thru`). The editor's simulator isn't
+passed to (yet): only a connected pedal. Checked by `node sim/connect_selftest.mjs`
+(the pedal and a fake MiniLab: both ways, none of the editor's SysEx, let go)
+and `node sim/editor_connect_selftest.mjs` (Settings' box, kept, its DIN THRU never).
+
 These resends aren't in the pedal's MIDI log or the editor's (only a light
 that changes is). Checked by `node sim/pad_controls_selftest.mjs` (both
 engines: an Akai reply late, a Roland one, and none; the replies stopping,

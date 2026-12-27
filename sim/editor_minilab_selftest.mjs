@@ -352,6 +352,19 @@ async function scenario(engine, base) {
     await ev(`[...document.querySelectorAll('.form a')].find((a) => /Pad 10/.test(a.textContent))?.click(); 1`);
     check('...Pad 10 selected from elsewhere (a link): its bank shown', await until(`${shown}.startsWith('Pad 9,') && __t.title() === 'Pad Pad 10'`, 3000),
           `${await ev(shown)} / ${await ev('__t.title()')}`);
+    // Folding: a controller's drawing and the pedal's, to their headings; kept across a reload.
+    const labFold = `document.querySelector('#left .padrow h6 .fold')`, pedFold = `document.querySelector('#left .pedalhead .fold')`;
+    await ev(`${labFold}.click(); 1`);
+    check('a controller folded: its heading alone', await until(`!document.querySelector('#left .padrow .lab') && !!document.querySelector('#left .padrow h6')`, 3000) &&
+          await ev(`${labFold}.getAttribute('aria-expanded') === 'false'`));
+    await ev(`${pedFold}.click(); 1`);
+    check('...the pedal folded too: no drawing, no page tabs', await until(`!document.querySelector('#left .pedal') && !document.querySelector('#left .ptabs')`, 3000));
+    await b.send('Page.reload');
+    await until(`!!document.querySelector('#left .padrow h6')`, 15000);
+    await ev(H);
+    check('...still folded after a reload', !(await ev(`!!document.querySelector('#left .pedal') || !!document.querySelector('#left .padrow .lab')`)));
+    await ev(`${labFold}.click(); ${pedFold}.click(); 1`);
+    check('...unfolded: both drawn again', await until(`!!document.querySelector('#left .pedal') && !!document.querySelector('#left .padrow .lab')`, 3000));
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
   } finally { b.close(); }
 }

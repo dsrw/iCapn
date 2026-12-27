@@ -44,10 +44,28 @@ const SHIM = `(() => {
     out = { type: 'output', name: NAME, id: 'out-0', state: 'connected',
             send(b) { if (this.state === 'connected') sim.sendMidi(Array.from(b)); } };
     sim._reply = (m) => { if (inp.state === 'connected') inp.onmidimessage?.({ data: Uint8Array.from(m) }); };
-    setInterval(() => sim.takeMidi(), 4);         // its answers and stream leave as it's read
+    // Its answers and stream leave as it's read; the rest of what it sends on USB comes out the port too.
+    setInterval(() => {
+      const b = sim.takeMidi();
+      for (let i = 0; i < b.length;) {
+        const st = b[i];
+        const len = st === 0xF0 ? b.indexOf(0xF7, i) + 1 - i : st >= 0xF8 ? 1 : (st & 0xE0) === 0xC0 ? 2 : 3;
+        if (len <= 0) break;
+        if (inp.state === 'connected') inp.onmidimessage?.({ data: Uint8Array.from(b.slice(i, i + len)) });
+        i += len;
+      }
+    }, 4);
     access.inputs.set(inp.id, inp);
     access.outputs.set(out.id, out);
   }
+  // A MiniLab 3 plugged into the computer: what it's sent, in window.__lab (its DIN THRU, never).
+  window.__lab = [];
+  window.__din = [];
+  const labIn = { type: 'input', name: 'Minilab3 MIDI', id: 'in-lab', state: 'connected', onmidimessage: null };
+  access.inputs.set(labIn.id, labIn);
+  access.outputs.set('out-lab', { type: 'output', name: 'Minilab3 MIDI', id: 'out-lab', state: 'connected', send(b) { window.__lab.push(Array.from(b)); } });
+  access.outputs.set('out-din', { type: 'output', name: 'Minilab3 DIN THRU', id: 'out-din', state: 'connected', send(b) { window.__din.push(Array.from(b)); } });
+  window.__labIn = labIn;
   const set = (st) => { for (const p of [inp, out]) { p.state = st; access.onstatechange?.({ port: p }); } };
   Object.defineProperty(navigator, 'requestMIDIAccess',
     { configurable: true, value: async () => { if (!sim) make(); return access; } });
@@ -240,6 +258,24 @@ async function scenario(engine, base) {
     check('its own settings, as its board has them', rows && /Brightness/.test(rows) &&
           /Wireless ID/.test(rows) === !!board.radio && /Battery meter/.test(rows) === board.battery_adc >= 0 &&
           /Thru: DIN/.test(rows) === !!board.din, String(rows) + ' ' + JSON.stringify({ radio: board.radio, din: board.din, battery: board.battery_adc }));
+
+    // A MiniLab 3 on the computer (pedal.js setThru): listed; this rig names none, so not passed until checked.
+    const thruOn = `(__editorPedal.thruPorts().find((p) => p.name === 'Minilab3 MIDI') || {}).on === true`;
+    const labBox = `[...document.querySelectorAll('.rbody label.field')].find((l) => l.textContent.trim() === 'Minilab3 MIDI')`;
+    check('a MiniLab on the computer: listed in Settings (its DIN THRU, an output alone, not), not passed (not the rig\'s)',
+          await until(`!!${labBox}`, 4000) && !(await ev(`${labBox}.querySelector('input').checked`)) && !(await ev(thruOn)) &&
+          !/DIN THRU/.test(await ev(`__t.text('.rbody')`)), JSON.stringify(await ev(`__editorPedal.thruPorts()`)));
+    await ev(`${labBox}.querySelector('input').click(); 1`);
+    check('...checked: passed, and kept so', await until(thruOn, 4000) &&
+          /"Minilab3 MIDI":true/.test(await ev(`localStorage.getItem('icapn-thru')`)));
+    await ev(`window.__lab.length = 0; 1`);
+    await ev(`window.__pedal.sim.switchDown(1)`); await sleep(100); await ev(`window.__pedal.sim.switchUp(1)`);
+    check('...what the pedal sends reaches it (its own SysEx with the editor never, its DIN THRU nothing)',
+          await until(`__lab.some((m) => (m[0] & 0xF0) === 0xB0)`, 4000) && !(await ev(`__lab.some((m) => m[0] === 0xF0 && m[1] === 0x7D)`)) &&
+          (await ev(`__din.length`)) === 0, JSON.stringify(await ev(`__lab.slice(0, 6)`)));
+    await ev(`${labBox}.querySelector('input').click(); 1`);
+    check('...unchecked: not passed (the default again: nothing kept)', await until(`!(${thruOn}) && __labIn.onmidimessage === null`, 4000) &&
+          !(await ev(`localStorage.getItem('icapn-thru')`)));
 
     // An edit here reaches the pedal: the home screen's switches (a rig setting).
     const fp0 = await ev(`__editorPedal.link.readInfo().then((i) => i.rig.fingerprint)`);

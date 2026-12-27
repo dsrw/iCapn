@@ -29,6 +29,8 @@ const
   RIGS_KEY = "icapn-rigs"           ## {"current": id, "order": [ids, last opened first]}
   RIG_KEY = "icapn-rig:"            ## & id: a rig
   CHIPS_KEY = "icapn-chips:"        ## & rig id: its gear whose chips are opened, "id,id"
+  FOLDED_KEY = "icapn-folded:"      ## & rig id: its drawings folded to their headings, "pedal,id"
+  THRU_KEY = "icapn-thru"           ## {port name: passed to and from the pedal or not}, where not the default
   EXAMPLE_DOCS = [
     ("band-rig", "Band rig: three pages", static_read("../../../dsl/examples/band-rig.json")),
     ("clovis-comet", "Clovis Comet", static_read("../../../dsl/examples/clovis-comet.json")),
@@ -197,6 +199,9 @@ proc connect_pedal(on_leds: proc (cols: seq[cstring]), on_state: proc (state: cs
 proc pedal_rig_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify((p.info && p.info.rig) || {}))(#)".}
 proc pedal_board_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.board || {}))(#)".}
 proc pedal_leds(p: JsSim): seq[cstring] {.importjs: "#.getLeds()".}
+proc thru_ports_of(p: JsSim): cstring {.importjs: "((p) => JSON.stringify(p.thruPorts ? p.thruPorts() : []))(#)".}
+proc set_thru(p: JsSim, names: seq[cstring]) {.importjs: "((p, n) => p.setThru && p.setThru(n))(#, #)".}
+proc set_interval(cb: proc (), ms: int): int {.importjs: "setInterval(#, #)".}
 proc has_mirror(p: JsSim): bool {.importjs: "!!#.hasScreen".}
 proc pedal_home_of(p: JsSim): bool {.importjs: "(#.home !== false)".}
   ## A real pedal's screen is home, as its stream last said (not yet said: home).
@@ -2327,6 +2332,28 @@ proc bank_button(gid: string, b, now: int): VNode =
     text "Bank " & (if b == 0: "A" else: "B")
     proc onclick(ev: Event, v: VNode) = lab_bank[gid] = b
 
+proc folded_ids(): seq[string] =
+  for s in ($storage_get(cstring(FOLDED_KEY & doc.rig_id))).split(','):
+    if s != "": result.add s
+
+proc folded(id: string): bool =
+  ## A drawing folded to its heading ("pedal", or a controller's gear id), kept per rig. Open
+  ## while something is being picked or a group's gear chosen (a drawing is where those are).
+  picking == nil and group_edit == "" and id in folded_ids()
+
+proc fold_button(id, name: string): VNode =
+  let shut = folded(id)
+  build_html(button(class = "fold" & (if shut: " shut" else: ""), `aria-expanded` = (if shut: "false" else: "true"),
+                    title = (if shut: "Show " else: "Fold away ") & name & "'s drawing")):
+    text "▾"
+    proc onclick(ev: Event, n: VNode) =
+      ev.stop_propagation
+      var ids = folded_ids()
+      let k = ids.find(id)
+      if k >= 0: ids.delete k else: ids.add id
+      if ids.len == 0: storage_drop(cstring(FOLDED_KEY & doc.rig_id))
+      else: storage_set(cstring(FOLDED_KEY & doc.rig_id), cstring(ids.join(",")))
+
 proc pad_rows(rel: seq[(string, string)]): VNode =
   ## Each controller (CONTROLLERS.md) drawn as the pedal is: a panel of its
   ## knobs, faders and pads, a cell each; a MiniLab 3's with its screen and
@@ -2338,6 +2365,7 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
       let arturia = g.dialect == "minilab3"
       tdiv(class = (if arturia or g.dials.len + g.faders.len > 0: "padrow wide" else: "padrow")):
         h6:
+          fold_button(gid, g.name_of(gid))
           text g.name_of(gid)
           if pads_link > 0 and drives(gid):
             if pads_link >= 2 and ((pads_link - 1) and (if arturia: 2 else: 1)) != 0:
@@ -2347,30 +2375,31 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
                    "lately. A host that passes no SysEx (Cubasis) never lets it, while the pads and knobs still " &
                    "work: the pedal then sends their lights again every so often (the gear's Pads)" &
                    (if arturia: ", and its screen may show nothing the pedal sends." else: ".")): text "?"
-        let picked = item_class("gear", gid, rel)
-        tdiv(class = "lab" & (if picked in ["sel", "rel"]: " " & picked else: "")):
-          if arturia or g.dials.len + g.faders.len > 0:
-            tdiv(class = "labtop"):
-              if arturia:
-                tdiv(class = "lableft"):
-                  lab_screen(gid)
-                  lab_encoder(gid, rel)
-              if g.dials.len > 0:
-                tdiv(class = "dialcells"):
-                  for p in g.dials: dial_cell(gid, p, rel)
-              if g.faders.len > 0:
-                tdiv(class = "fadercells"):
-                  for p in g.faders: dial_cell(gid, p, rel)
-          if g.pads.len > 0:
-            let banked = arturia and g.pads.len > PADS_A_BANK
-            let bank = if banked: lab_bank.get_or_default(gid, 0) else: 0
-            if banked:
-              tdiv(class = "seg padbank", role = "group", `aria-label` = "Pad bank"):
-                bank_button(gid, 0, bank)
-                bank_button(gid, 1, bank)
-            tdiv(class = "padcells"):
-              for k, p in g.pads:
-                if not banked or k div PADS_A_BANK == bank: pad_cell(gid, p, rel)
+        if not folded(gid):
+          let picked = item_class("gear", gid, rel)
+          tdiv(class = "lab" & (if picked in ["sel", "rel"]: " " & picked else: "")):
+            if arturia or g.dials.len + g.faders.len > 0:
+              tdiv(class = "labtop"):
+                if arturia:
+                  tdiv(class = "lableft"):
+                    lab_screen(gid)
+                    lab_encoder(gid, rel)
+                if g.dials.len > 0:
+                  tdiv(class = "dialcells"):
+                    for p in g.dials: dial_cell(gid, p, rel)
+                if g.faders.len > 0:
+                  tdiv(class = "fadercells"):
+                    for p in g.faders: dial_cell(gid, p, rel)
+            if g.pads.len > 0:
+              let banked = arturia and g.pads.len > PADS_A_BANK
+              let bank = if banked: lab_bank.get_or_default(gid, 0) else: 0
+              if banked:
+                tdiv(class = "seg padbank", role = "group", `aria-label` = "Pad bank"):
+                  bank_button(gid, 0, bank)
+                  bank_button(gid, 1, bank)
+              tdiv(class = "padcells"):
+                for k, p in g.pads:
+                  if not banked or k div PADS_A_BANK == bank: pad_cell(gid, p, rel)
 
 proc exp_row(j: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(exp_slot(j))
@@ -2969,7 +2998,9 @@ proc left(): VNode =
         if doc.own_gear_ids.len == 0 and drawn.present: span(class = "empty"): text "No gear yet"
     tdiv(class = "sec"):
       tdiv(class = "sechead pedalhead"):
-        h6(title = drawn.name): text(if drawn.key == "std10": "Pedal" elif drawn.present: drawn.short_name else: "Device")
+        let dname = if drawn.key == "std10": "Pedal" elif drawn.present: drawn.short_name else: "Device"
+        if drawn.present: fold_button("pedal", "the " & (if drawn.key == "std10": "pedal" else: dname))
+        h6(title = drawn.name): text dname
         device_menu()
         span(class = "grow")
         let going = sending()
@@ -2985,7 +3016,7 @@ proc left(): VNode =
           text "⚙ Settings"
           proc onclick(ev: Event, n: VNode) =
             if picking == nil and group_edit == "": select("settings", "0")
-      if drawn.present:
+      if drawn.present and not folded("pedal"):
         tdiv(class = "pedal" & body_class(rel),
              title = (if pedal_pickable(): "The pedal itself: click around the switches to pick it"
                       else: "The pedal: click around the switches for its own steps and memories")):
@@ -3001,7 +3032,7 @@ proc left(): VNode =
               tdiv(class = "exps"):
                 for j in 1 .. drawn.jacks: exp_row(j, rel)
               if drawn.encoder: enc_button(rel)
-      page_tabs(rel)
+      if not (drawn.present and folded("pedal")): page_tabs(rel)
       pad_rows(rel)
 
 # --- the right: the pedal's screen and how things work ----------------------------------------------
@@ -3214,6 +3245,76 @@ proc pedal_input(kind: string, index, value: int) =
   else: discard
   redraw()
 
+# --- controllers plugged into this computer, passed to and from the pedal (pedal.js: setThru) ---------
+
+var
+  thru_ports: seq[(string, bool, bool)]   ## (name, has an input, has an output): the other ports, as last seen
+  thru_seen = ""                          ## their names, to redraw when they change
+
+proc thru_choices(): JsonNode =
+  result = try: parse_json($storage_get(THRU_KEY)) except: new_j_object()
+  if result.kind != JObject: result = new_j_object()
+
+proc thru_by_default(name: string): bool =
+  ## A port named as a controller in the rig is (a MiniLab 3's "Minilab3 MIDI", an "MPK mini IV"), but
+  ## never one that goes on elsewhere (its DIN THRU) or is a DAW's (MCU/HUI, ALV).
+  let n = squash_words(name)
+  if n.len == 0 or ["thru", "mcu", "hui", "alv", "din"].any_it(n.contains(it)): return false
+  for gid in doc.own_gear_ids:
+    let g = doc.gear(gid)
+    if not g.is_controller: continue
+    let w = squash_words(g.name_of(gid))
+    if w.len >= 3 and n.contains(w): return true
+    if g.dialect == "minilab3" and n.contains("minilab3"): return true
+
+proc thru_on(name: string): bool =
+  let c = thru_choices(){name}
+  if c != nil and c.kind == JBool: c.get_bool else: thru_by_default(name)
+
+proc sync_thru() =
+  ## Every second while connected (and as the rig or a choice changes): the ports passed, and
+  ## the Settings list kept up with what's plugged in.
+  if pedal == nil or pedal_state != "connected":
+    thru_ports = @[]
+    return
+  var ports: seq[(string, bool, bool)]
+  try:
+    for x in parse_json($pedal.thru_ports_of):
+      ports.add (x{"name"}.get_str, x{"input"}.get_bool, x{"output"}.get_bool)
+  except: discard
+  var want: seq[cstring]
+  for (n, i, o) in ports:
+    if i and o and thru_on(n): want.add cstring(n)
+  pedal.set_thru(want)
+  let seen = ports.map_it(it[0]).join("\n")
+  thru_ports = ports
+  if seen != thru_seen:
+    thru_seen = seen
+    redraw()
+
+proc set_thru_choice(name: string, on: bool) =
+  var c = thru_choices()
+  if on == thru_by_default(name): c.delete(name) else: c[name] = %on
+  if c.len == 0: storage_drop(THRU_KEY) else: storage_set(THRU_KEY, cstring($c))
+  sync_thru()
+
+proc thru_section(): VNode =
+  build_html(tdiv):
+    h4: text "Controllers on this computer"
+    hint("A controller plugged in here rather than into the pedal: its MIDI goes to the pedal and the pedal's " &
+         "comes back to it, as if it were plugged into the pedal, while the editor's connected. One named as a " &
+         "controller in the rig is passed at first.")
+    var any = false
+    for (n, i, o) in thru_ports:
+      if not (i and o): continue
+      any = true
+      let name = n
+      label(class = "field"):
+        input(`type` = "checkbox", checked = thru_on(name)):
+          proc onchange(ev: Event, v: VNode) = set_thru_choice(name, ev.checked_of)
+        text name
+    if not any: hint("None plugged in.")
+
 proc pedal_changed(state: cstring, p: JsSim) =
   case $state
   of "connected":
@@ -3237,6 +3338,7 @@ proc pedal_changed(state: cstring, p: JsSim) =
     load_pedal_settings()
     pedal_sync(connecting = true)
     adopt_device()
+    sync_thru()
   of "firmware":
     # It runs other firmware than this editor carries: nothing's synced or
     # driven until it's updated (the simulator carries on meanwhile).
@@ -6575,6 +6677,7 @@ proc settings_panel(): VNode =
       h4: text "On this pedal"
       hint("The pedal’s own: they stay with it whatever rig it has (on the pedal: MIDI, Display, System).")
       for r in pedal_rows: pedal_setting(r)
+    if pedal_state == "connected": thru_section()
     hint((if own: "The rest goes" else: "These go") & " with this rig (on the pedal: Rig).")
     if has_screen():
       h4: text "Screen"
@@ -6829,6 +6932,7 @@ proc after_render() =
 
 proc start() =
   sim_closed = $storage_get(SIM_HIDDEN_KEY) == "1"
+  discard set_interval(sync_thru, 1000)    # (controllers on this computer, passed to and from a pedal)
   mac = on_mac()
   dev = dev_flag()
   start_rigs()

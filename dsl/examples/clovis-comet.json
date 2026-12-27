@@ -203,6 +203,166 @@
           "cc": 50
         }
       ]
+    },
+    "gear_5": {
+      "name": "MiniLab 3",
+      "channel": 1,
+      "pad_channel": 10,
+      "controller": "minilab3",
+      "dials": [
+        {
+          "id": "k1",
+          "name": "Knob 1",
+          "cc": 86
+        },
+        {
+          "id": "k2",
+          "name": "Knob 2",
+          "cc": 87
+        },
+        {
+          "id": "k3",
+          "name": "Knob 3",
+          "cc": 89
+        },
+        {
+          "id": "k4",
+          "name": "Knob 4",
+          "cc": 90
+        },
+        {
+          "id": "k5",
+          "name": "Knob 5",
+          "cc": 110
+        },
+        {
+          "id": "k6",
+          "name": "Knob 6",
+          "cc": 111
+        },
+        {
+          "id": "k7",
+          "name": "Knob 7",
+          "cc": 116
+        },
+        {
+          "id": "k8",
+          "name": "Knob 8",
+          "cc": 117
+        }
+      ],
+      "faders": [
+        {
+          "id": "f1",
+          "name": "Fader 1",
+          "cc": 14
+        },
+        {
+          "id": "f2",
+          "name": "Fader 2",
+          "cc": 15
+        },
+        {
+          "id": "f3",
+          "name": "Fader 3",
+          "cc": 30
+        },
+        {
+          "id": "f4",
+          "name": "Fader 4",
+          "cc": 31
+        }
+      ],
+      "encoders": [
+        {
+          "id": "enc",
+          "name": "Encoder",
+          "cc": 28,
+          "push_cc": 118
+        }
+      ],
+      "pads": [
+        {
+          "id": "p1",
+          "name": "Pad 1",
+          "note": 36
+        },
+        {
+          "id": "p2",
+          "name": "Pad 2",
+          "note": 37
+        },
+        {
+          "id": "p3",
+          "name": "Pad 3",
+          "note": 38
+        },
+        {
+          "id": "p4",
+          "name": "Pad 4",
+          "note": 39
+        },
+        {
+          "id": "p5",
+          "name": "Pad 5",
+          "note": 40
+        },
+        {
+          "id": "p6",
+          "name": "Pad 6",
+          "note": 41
+        },
+        {
+          "id": "p7",
+          "name": "Pad 7",
+          "note": 42
+        },
+        {
+          "id": "p8",
+          "name": "Pad 8",
+          "note": 43
+        },
+        {
+          "id": "p9",
+          "name": "Pad 9",
+          "note": 44
+        },
+        {
+          "id": "p10",
+          "name": "Pad 10",
+          "note": 45
+        },
+        {
+          "id": "p11",
+          "name": "Pad 11",
+          "note": 46
+        },
+        {
+          "id": "p12",
+          "name": "Pad 12",
+          "note": 47
+        },
+        {
+          "id": "p13",
+          "name": "Pad 13",
+          "note": 48
+        },
+        {
+          "id": "p14",
+          "name": "Pad 14",
+          "note": 49
+        },
+        {
+          "id": "p15",
+          "name": "Pad 15",
+          "note": 50
+        },
+        {
+          "id": "p16",
+          "name": "Pad 16",
+          "note": 51
+        }
+      ]
     }
   },
   "groups": {},
@@ -210,45 +370,89 @@
     {
       "kind": "switch",
       "index": 1,
+      "label": "VERB",
+      "states": [
+        {
+          "id": "off",
+          "name": "Off",
+          "color": 1,
+          "dim": true,
+          "do": [
+            {
+              "op": "turn",
+              "gear": "gear",
+              "part": "on",
+              "on": false
+            }
+          ]
+        },
+        {
+          "id": "on",
+          "name": "On",
+          "color": 1,
+          "do": [
+            {
+              "op": "turn",
+              "gear": "gear",
+              "part": "on",
+              "on": true
+            }
+          ]
+        }
+      ],
       "on": {
         "press": [
           {
-            "op": "toggle",
-            "gear": "gear",
-            "part": "on"
+            "op": "next",
+            "gear": "pedal",
+            "part": "sw1"
           }
         ]
       },
-      "light": {
-        "when": {
-          "on": "gear",
-          "part": "on"
-        },
-        "color": 1
-      },
-      "label": "VERB",
       "edit_knobs": []
     },
     {
       "kind": "switch",
       "index": 2,
+      "label": "TREM",
+      "states": [
+        {
+          "id": "off",
+          "name": "Off",
+          "color": 2,
+          "dim": true,
+          "do": [
+            {
+              "op": "turn",
+              "gear": "gear",
+              "part": "toggle_2",
+              "on": false
+            }
+          ]
+        },
+        {
+          "id": "on",
+          "name": "On",
+          "color": 2,
+          "do": [
+            {
+              "op": "turn",
+              "gear": "gear",
+              "part": "toggle_2",
+              "on": true
+            }
+          ]
+        }
+      ],
       "on": {
         "press": [
           {
-            "op": "toggle",
-            "gear": "gear",
-            "part": "toggle_2"
+            "op": "next",
+            "gear": "pedal",
+            "part": "sw2"
           }
         ]
       },
-      "light": {
-        "when": {
-          "on": "gear",
-          "part": "toggle_2"
-        },
-        "color": 2
-      },
-      "label": "TREM",
       "edit_knobs": []
     },
     {
@@ -271,6 +475,49 @@
         ]
       },
       "label": "ECHO"
+    },
+    {
+      "kind": "switch",
+      "index": 4,
+      "label": "BST",
+      "states": [
+        {
+          "id": "off",
+          "name": "Off",
+          "color": 4,
+          "dim": true,
+          "do": [
+            {
+              "op": "turn",
+              "gear": "gear_4",
+              "part": "on",
+              "on": false
+            }
+          ]
+        },
+        {
+          "id": "on",
+          "name": "On",
+          "color": 4,
+          "do": [
+            {
+              "op": "turn",
+              "gear": "gear_4",
+              "part": "on",
+              "on": true
+            }
+          ]
+        }
+      ],
+      "on": {
+        "press": [
+          {
+            "op": "next",
+            "gear": "pedal",
+            "part": "sw4"
+          }
+        ]
+      }
     },
     {
       "kind": "switch",
@@ -304,6 +551,174 @@
     },
     {
       "kind": "switch",
+      "index": 6,
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear",
+            "part": "toggle_4"
+          }
+        ]
+      },
+      "light": {
+        "when": {
+          "on": "gear",
+          "part": "toggle_4"
+        },
+        "color": 7
+      },
+      "label": "MUFF",
+      "edit_arrows": [
+        9,
+        10
+      ],
+      "edit_knobs": [
+        {
+          "gear": "gear",
+          "part": "knob_4",
+          "label": "LVL",
+          "switch": 1
+        },
+        {
+          "gear": "gear",
+          "part": "knob_5",
+          "label": "GAIN",
+          "switch": 2
+        },
+        {
+          "gear": "gear",
+          "part": "knob_6",
+          "label": "TONE",
+          "switch": 3
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 7,
+      "light": {
+        "when": {
+          "on": "gear_2",
+          "part": "toggle_2"
+        },
+        "color": 8
+      },
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear_2",
+            "part": "toggle_2"
+          }
+        ]
+      },
+      "label": "BMUF",
+      "edit_knobs": [
+        {
+          "gear": "gear_2",
+          "part": "knob_4",
+          "label": "LVL",
+          "switch": 1
+        },
+        {
+          "gear": "gear_2",
+          "part": "knob_6",
+          "label": "TONE",
+          "switch": 3
+        },
+        {
+          "gear": "gear_2",
+          "part": "knob_5",
+          "switch": 2
+        }
+      ],
+      "edit_arrows": [
+        9,
+        10
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 8,
+      "label": "GTR",
+      "light": {
+        "when": {
+          "on": "gear",
+          "part": "toggle_5"
+        },
+        "color": 9
+      },
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear",
+            "part": "toggle_5"
+          }
+        ]
+      },
+      "edit_knobs": [
+        {
+          "gear": "gear",
+          "part": "knob_1",
+          "switch": 1,
+          "label": "LVL"
+        },
+        {
+          "gear": "gear",
+          "part": "knob_2",
+          "switch": 2
+        },
+        {
+          "gear": "gear",
+          "part": "knob_3",
+          "switch": 3
+        }
+      ],
+      "edit_arrows": [
+        9,
+        10
+      ]
+    },
+    {
+      "kind": "switch",
+      "index": 9,
+      "label": "BASS",
+      "light": {
+        "when": {
+          "on": "gear_2",
+          "part": "toggle_3"
+        },
+        "color": 10
+      },
+      "on": {
+        "press": [
+          {
+            "op": "toggle",
+            "gear": "gear_2",
+            "part": "toggle_3"
+          }
+        ]
+      },
+      "edit_knobs": [
+        {
+          "gear": "gear_2",
+          "part": "level",
+          "label": "LVL"
+        },
+        {
+          "gear": "gear_2",
+          "part": "knob_2"
+        },
+        {
+          "gear": "gear_2",
+          "part": "knob_3"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
       "index": 10,
       "on": {
         "press": [
@@ -315,7 +730,6 @@
         ]
       },
       "label": "AYE",
-      "edit_knobs": [],
       "states": [
         {
           "id": "off",
@@ -523,193 +937,289 @@
       ]
     },
     {
-      "kind": "switch",
-      "index": 6,
+      "kind": "encoder",
+      "turn": "scroll"
+    },
+    {
+      "kind": "expression",
+      "index": 1
+    },
+    {
+      "kind": "expression",
+      "index": 2,
       "on": {
-        "press": [
+        "change": [
           {
-            "op": "toggle",
+            "op": "knob",
             "gear": "gear",
-            "part": "toggle_4"
+            "part": "knob_4",
+            "value": {
+              "input": "position"
+            }
           }
         ]
-      },
-      "light": {
-        "when": {
-          "on": "gear",
-          "part": "toggle_4"
-        },
-        "color": 7
-      },
-      "label": "MUFF",
-      "edit_arrows": [
-        9,
-        10
-      ],
-      "edit_knobs": [
-        {
-          "gear": "gear",
-          "part": "knob_4",
-          "label": "LVL",
-          "switch": 1
-        },
-        {
-          "gear": "gear",
-          "part": "knob_5",
-          "label": "GAIN",
-          "switch": 2
-        },
-        {
-          "gear": "gear",
-          "part": "knob_6",
-          "label": "TONE",
-          "switch": 3
-        }
-      ]
+      }
     },
     {
-      "kind": "switch",
-      "index": 7,
-      "light": {
-        "when": {
-          "on": "gear_2",
-          "part": "toggle_2"
-        },
-        "color": 8
-      },
-      "on": {
-        "press": [
-          {
-            "op": "toggle",
-            "gear": "gear_2",
-            "part": "toggle_2"
-          }
-        ]
-      },
-      "label": "BMUF",
-      "edit_knobs": [
-        {
-          "gear": "gear_2",
-          "part": "knob_4",
-          "label": "LVL",
-          "switch": 1
-        },
-        {
-          "gear": "gear_2",
-          "part": "knob_6",
-          "label": "TONE",
-          "switch": 3
-        },
-        {
-          "gear": "gear_2",
-          "part": "knob_5",
-          "switch": 2
-        }
-      ],
-      "edit_arrows": [
-        9,
-        10
-      ]
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p1",
+      "same_as": {
+        "kind": "switch",
+        "index": 1
+      }
     },
     {
-      "kind": "switch",
-      "index": 9,
-      "label": "BASS",
-      "light": {
-        "when": {
-          "on": "gear_2",
-          "part": "toggle_3"
-        },
-        "color": 10
-      },
-      "on": {
-        "press": [
-          {
-            "op": "toggle",
-            "gear": "gear_2",
-            "part": "toggle_3"
-          }
-        ]
-      },
-      "edit_knobs": [
-        {
-          "gear": "gear_2",
-          "part": "level",
-          "label": "LVL"
-        },
-        {
-          "gear": "gear_2",
-          "part": "knob_2"
-        },
-        {
-          "gear": "gear_2",
-          "part": "knob_3"
-        }
-      ]
+      "kind": "encoder",
+      "gear": "gear_5",
+      "part": "enc",
+      "same_as": {
+        "kind": "encoder"
+      }
     },
     {
-      "kind": "switch",
-      "index": 8,
-      "label": "GTR",
-      "light": {
-        "when": {
-          "on": "gear",
-          "part": "toggle_5"
-        },
-        "color": 9
-      },
+      "kind": "dial",
+      "gear": "gear_5",
+      "part": "k1",
       "on": {
-        "press": [
+        "change": [
           {
-            "op": "toggle",
+            "op": "knob",
             "gear": "gear",
-            "part": "toggle_5"
+            "part": "knob_4",
+            "value": {
+              "input": "position"
+            }
           }
         ]
-      },
-      "edit_knobs": [
-        {
-          "gear": "gear",
-          "part": "knob_1",
-          "switch": 1,
-          "label": "LVL"
-        },
-        {
-          "gear": "gear",
-          "part": "knob_2",
-          "switch": 2
-        },
-        {
-          "gear": "gear",
-          "part": "knob_3",
-          "switch": 3
-        }
-      ],
-      "edit_arrows": [
-        9,
-        10
-      ]
+      }
     },
     {
-      "kind": "switch",
-      "index": 4,
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p2",
+      "same_as": {
+        "kind": "switch",
+        "index": 2
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p3",
+      "same_as": {
+        "kind": "switch",
+        "index": 3
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p7",
+      "same_as": {
+        "kind": "switch",
+        "index": 5
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p8",
+      "same_as": {
+        "kind": "switch",
+        "index": 10
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p6",
+      "same_as": {
+        "kind": "switch",
+        "index": 4
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p9",
+      "same_as": {
+        "kind": "switch",
+        "index": 6
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p10",
+      "same_as": {
+        "kind": "switch",
+        "index": 7
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p11",
+      "same_as": {
+        "kind": "switch",
+        "index": 8
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p12",
+      "same_as": {
+        "kind": "switch",
+        "index": 9
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p15",
+      "same_as": {
+        "kind": "switch",
+        "index": 5
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p16",
+      "same_as": {
+        "kind": "switch",
+        "index": 10
+      }
+    },
+    {
+      "kind": "pad",
+      "gear": "gear_5",
+      "part": "p14",
+      "same_as": {
+        "kind": "switch",
+        "index": 4
+      }
+    },
+    {
+      "kind": "dial",
+      "gear": "gear_5",
+      "part": "k2",
       "on": {
-        "press": [
+        "change": [
           {
-            "op": "toggle",
-            "gear": "gear_4",
-            "part": "on"
+            "op": "knob",
+            "gear": "gear",
+            "part": "knob_5",
+            "value": {
+              "input": "position"
+            }
           }
         ]
-      },
-      "light": {
-        "when": {
-          "on": "gear_4",
-          "part": "on"
-        },
-        "color": 4
-      },
-      "label": "BST"
+      }
+    },
+    {
+      "kind": "dial",
+      "gear": "gear_5",
+      "part": "k3",
+      "on": {
+        "change": [
+          {
+            "op": "knob",
+            "gear": "gear",
+            "part": "knob_6",
+            "value": {
+              "input": "position"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "dial",
+      "gear": "gear_5",
+      "part": "k5",
+      "on": {
+        "change": [
+          {
+            "op": "knob",
+            "gear": "gear",
+            "part": "knob_1",
+            "value": {
+              "input": "position"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "dial",
+      "gear": "gear_5",
+      "part": "k6",
+      "on": {
+        "change": [
+          {
+            "op": "knob",
+            "gear": "gear",
+            "part": "knob_2",
+            "value": {
+              "input": "position"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "dial",
+      "gear": "gear_5",
+      "part": "k7",
+      "on": {
+        "change": [
+          {
+            "op": "knob",
+            "gear": "gear",
+            "part": "knob_3",
+            "value": {
+              "input": "position"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "dial",
+      "gear": "gear_5",
+      "part": "k4",
+      "on": {
+        "change": [
+          {
+            "op": "knob",
+            "gear": "gear_2",
+            "part": "knob_4",
+            "value": {
+              "input": "position"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "dial",
+      "gear": "gear_5",
+      "part": "k8",
+      "on": {
+        "change": [
+          {
+            "op": "knob",
+            "gear": "gear",
+            "part": "knob_1",
+            "value": {
+              "input": "position"
+            }
+          }
+        ]
+      }
     }
   ],
   "display": {
@@ -717,5 +1227,8 @@
     "status": "changes",
     "log_midi": "both",
     "unlit": 2
+  },
+  "edit_knobs": {
+    "hold_ms": 2000
   }
 }

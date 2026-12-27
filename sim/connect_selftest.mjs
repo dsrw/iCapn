@@ -98,7 +98,7 @@ function plugIn(access, core, name = PORT) {
   const set = (state) => { for (const p of [inp, out]) { p.state = state; access.onstatechange?.({ port: p }); } };
   access.inputs.set(inp.id, inp);
   access.outputs.set(out.id, out);
-  return { unplug: () => set('disconnected'), replug: () => set('connected'), mute: (m) => { muted = m; },
+  return { inp, unplug: () => set('disconnected'), replug: () => set('connected'), mute: (m) => { muted = m; },
            noise: (x) => { noise = x; }, garbleEvents: (n) => { garble = n; }, stats };
 }
 const envFor = (access) => ({ navigator: { requestMIDIAccess: async () => access }, isSecureContext: true });
@@ -401,6 +401,74 @@ async function lease(engine) {
   realtime = false;
 }
 
+// A controller plugged into the computer, not the pedal (pedal.js: thruPorts, setThru): passed to and
+// from the pedal while connected, the pedal's own SysEx with the editor never; nothing once let go.
+async function thru(engine) {
+  console.log(`-- a controller on the computer, passed through (${engine})`);
+  cores.clear();
+  const core = boot(engine);
+  const access = fakeAccess();
+  const usb = plugIn(access, core);
+  // The rest of what the pedal sends on USB (the fake cable passes only its own SysEx), message by message.
+  const read = core._readMidi.bind(core);
+  core._readMidi = () => {
+    read();
+    const b = core._midiOut;
+    core._midiOut = [];
+    for (let i = 0; i < b.length;) {
+      const st = b[i];
+      const len = st === 0xF0 ? b.indexOf(0xF7, i) + 1 - i : st >= 0xF8 ? 1 : (st & 0xE0) === 0xC0 ? 2 : 3;
+      if (len <= 0) break;
+      usb.inp.onmidimessage?.({ data: Uint8Array.from(b.slice(i, i + len)) });
+      i += len;
+    }
+  };
+  const n = portCount++;
+  const labIn = new FakePort('input', 'Minilab3 MIDI', n), labOut = new FakePort('output', 'Minilab3 MIDI', n);
+  const din = new FakePort('output', 'Minilab3 DIN THRU', n + 1);
+  const toLab = [], toDin = [];
+  labOut.to = (b) => toLab.push(b);
+  din.to = (b) => toDin.push(b);
+  access.inputs.set(labIn.id, labIn); access.outputs.set(labOut.id, labOut); access.outputs.set(din.id, din);
+  const events = [];
+  const pedal = await Pedal.connect({ env: envFor(access), IcapLink, leaseS: 0, timeoutMs: 20_000 });
+  pedal.link.subscribe((e) => events.push(e));
+  const doc = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
+  doc.editor = { id: 'rig-thru' };
+  const up = C.upload(doc);
+  check('thru: a rig uploaded', (await pedal.upload({ program: Uint8Array.from(up.program), config: up.config })).ok);
+  const ports = pedal.thruPorts();
+  check('...the other ports listed, none passed yet', ports.length === 2 && ports.every((p) => !p.on) &&
+        ports.some((p) => p.name === 'Minilab3 MIDI' && p.input && p.output), JSON.stringify(ports));
+  await wait(300);
+  pedal.switchDown(3); await wait(80); pedal.switchUp(3); await wait(300);
+  check('...not passed: the controller hears nothing', toLab.length === 0, JSON.stringify(toLab));
+  pedal.setThru(['Minilab3 MIDI']);
+  pedal.setThru(['Minilab3 MIDI']);          // (again: nothing opened twice)
+  check('...passed', pedal.thruPorts().find((p) => p.name === 'Minilab3 MIDI').on);
+  await pedal.link.readInfo();                // (the editor's own SysEx: stays between it and the pedal)
+  pedal.switchDown(3); await wait(80); pedal.switchUp(3);
+  await until(() => toLab.some((m) => m[0] >> 4 === 0xB && m[1] === 72), 2000);
+  check('...what the pedal sends reaches the controller', toLab.some((m) => m[0] >> 4 === 0xB && m[1] === 72), JSON.stringify(toLab) + ' ' + JSON.stringify(events.filter((e) => e.type === 'midi')));
+  check('...but never the pedal\'s own SysEx with the editor', !toLab.some((m) => m[0] === 0xF0 && m[1] === 0x7D),
+        JSON.stringify(toLab.filter((m) => m[0] === 0xF0).slice(0, 3)));
+  check('...nor the ports not passed (its DIN THRU)', toDin.length === 0);
+  events.length = 0;
+  labIn.onmidimessage?.({ data: Uint8Array.from([0xB0, 86, 70]) });
+  await until(() => events.some((e) => e.type === 'midi' && e.dir === 'in'), 2000);
+  check('...and what the controller sends reaches the pedal', events.some((e) => e.type === 'midi' && e.dir === 'in' &&
+        e.bytes[1] === 86 && e.bytes[2] === 70), JSON.stringify(events.filter((e) => e.type === 'midi')));
+  pedal.setThru([]);
+  check('...not passed again: its input let go', labIn.onmidimessage === null);
+  toLab.length = 0;
+  pedal.switchDown(3); await wait(80); pedal.switchUp(3); await wait(300);
+  check('...and it hears nothing more', toLab.length === 0);
+  pedal.setThru(['Minilab3 MIDI']);
+  await pedal.close();
+  check('let go of the pedal: the controller too', labIn.onmidimessage === null && pedal.thruPorts().every((p) => !p.on));
+  leftOver('...nothing left running');
+}
+
 // Let go while it's looking for the pedal again (plugged back in, not
 // answering yet): it stays let go, even when the pedal answers after.
 async function letGoWhileLooking(engine) {
@@ -521,6 +589,7 @@ try {
   await badCable(engines.includes('host') ? 'host' : engines[0]);
   await lease(engines.includes('host') ? 'host' : engines[0]);
   await letGoWhileLooking(engines.includes('host') ? 'host' : engines[0]);
+  await thru(engines.includes('host') ? 'host' : engines[0]);
 } catch (e) {
   failed++;
   console.log('FAIL', e.stack);

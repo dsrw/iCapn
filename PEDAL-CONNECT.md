@@ -428,6 +428,14 @@ Another pedal plugged in meanwhile isn't taken. Each `connected` means:
 decide the sync again, because the pedal may have been edited or reflashed
 meanwhile.
 
+**Other devices, passed through.** `thruPorts()` lists the computer's other MIDI
+devices ({name, input, output, on}; the transport's `others()`), and
+`setThru(names)` passes those to and from the pedal while it's connected (only
+what changed opens or closes, so the editor calls it every second, as devices
+come and go): everything but the pedal's own SysEx (`F0 7D`) and active sensing,
+each way. Let go (`close`), none are. A controller on the computer rather than
+the pedal (CONTROLLERS.md, "Finding the controller").
+
 **Colors.** A real pedal's LED colors come from the stream as shown, dimmed
 by the pedal's own brightness. Don't send the simulator's `brightness: 100`
 (`link_full_brightness`) to a real pedal: brightness is the pedal's own

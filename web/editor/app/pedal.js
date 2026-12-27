@@ -114,8 +114,36 @@
         });
       },
       onChange(fn) { listeners.push(fn); },
+      // The other ports (not a pedal's), by name: {name, input, output, open(onMessage) -> {send, close, gone}},
+      // for passing a controller's MIDI to and from the pedal (`setThru`). An input and an output of one
+      // name are one device.
+      others() {
+        const live = (p) => !match.test(p.name || '') && p.state !== 'disconnected';
+        const ins = [...access.inputs.values()].filter(live), outs = [...access.outputs.values()].filter(live);
+        const names = [...new Set([...ins, ...outs].map((p) => p.name || ''))].filter((n) => n);
+        return names.map((name) => {
+          const inp = ins.find((p) => p.name === name), out = outs.find((p) => p.name === name);
+          return {
+            name, input: !!inp, output: !!out,
+            open(onMessage) {
+              const handler = (m) => onMessage(m.data);
+              let closed = false;
+              if (inp) inp.onmidimessage = handler;
+              return {
+                send(bytes) { if (!closed && out && out.state !== 'disconnected') out.send(bytes); },
+                close() { closed = true; if (inp && inp.onmidimessage === handler) inp.onmidimessage = null; },
+                gone() { return (inp && inp.state === 'disconnected') || (out && out.state === 'disconnected'); },
+              };
+            },
+          };
+        });
+      },
     };
   }
+
+  // The pedal's own SysEx (F0 7D: the editor's link, the stream) and active sensing stay
+  // where they are: never passed to or from another device.
+  const ownMessage = (d) => (d[0] === 0xF0 && d[1] === 0x7D) || d[0] === 0xFE;
 
   async function midiAccess(env = root) {
     const a = available(env);
@@ -190,6 +218,7 @@
       this.uniqueId = '';
       this.leds = [];
       this._midiOut = [];
+      this._thru = new Map();      // name -> its open ports: a device passed to and from the pedal
       this._listeners = new Set();
       this._conn = null;
       this._raw = null;            // the PedalLink of this connection
@@ -253,6 +282,28 @@
     start() {}
     bootFast() {}
     stop() { this.close(); }
+
+    // ---- other devices passed to and from the pedal (a "MIDI thru") -----------------------------
+    // A controller plugged into this computer rather than into the pedal (a MiniLab 3, an MPK): while
+    // connected, everything it sends goes to the pedal and everything the pedal sends (but its own
+    // SysEx with the editor) goes to it, as if it were plugged into the pedal's USB host
+    // (CONTROLLERS.md). `thruPorts()`: [{name, input, output, on}]; `setThru(names)`: these, and no
+    // others (cheap to call often: only what changed opens or closes; ports that went come back).
+    thruPorts() {
+      return (this.transport.others?.() ?? []).map((p) => ({ name: p.name, input: p.input, output: p.output,
+                                                           on: this._thru.has(p.name) }));
+    }
+
+    setThru(names) {
+      const want = new Set(names);
+      for (const [n, t] of this._thru) if (!want.has(n) || t.gone()) { t.close(); this._thru.delete(n); }
+      for (const p of this.transport.others?.() ?? []) {
+        if (!want.has(p.name) || this._thru.has(p.name)) continue;
+        this._thru.set(p.name, p.open((data) => {
+          if (this.state === 'connected' && this._conn && !ownMessage(data)) this._conn.send(data);
+        }));
+      }
+    }
 
     // Where its screen is drawn (an ImageData the page paints, its canvas's id).
     attachScreen(imageData, canvasId = '') {
@@ -629,6 +680,9 @@
         // no SysEx). Arturia's header: F0 00 20 6B 7F 42.
         if (data.length > 6 && data[0] === 0xF0 && data[1] === 0x00 && data[2] === 0x20 && data[3] === 0x6B &&
             data[4] === 0x7F && data[5] === 0x42 && this._conn?.key === candidate.key) this._midiOut.push(...data);
+        if (this._conn?.key === candidate.key && this.state === 'connected' && !ownMessage(data)) {
+          for (const t of this._thru.values()) t.send(data);
+        }
         if (link) link.receive(data);
       });
       link = new this.L.PedalLink((bytes) => conn.send(bytes), { timeoutMs: this.timeoutMs, tries: this.tries });
@@ -715,6 +769,7 @@
 
     _drop(state) {
       this._stopMirror();
+      if (state === 'closed') this.setThru([]);
       clearInterval(this._keepAlive);
       this._keepAlive = null;
       this._raw?.close();          // what's waiting on it stops: requests, an update's DATA

@@ -594,7 +594,11 @@ Undo is an edit like any other, so undoing while playing keeps what's been
 played. Its screen and LEDs are the pedal's; the MIDI it sends is listed under
 its screen and lights the gear's chips. **↻ Restart**, beside ⚙ Settings over the
 pedal, restarts the simulator: a fresh pedal with this rig, on its first page (a
-real pedal restarts itself, so it isn't there when one's connected). **Built.**
+real pedal restarts itself, so it isn't there when one's connected). The caret
+before its name, and before each controller's under it, **folds** that drawing
+to its heading (the pedal's page tabs too), kept per rig in the browser; picking
+something for a step or choosing a group's gear shows them all again meanwhile.
+**Built.**
 
 - **A click on a switch** does what the toolbar says: **Select** (the arrow, at
   every load, the pointer an arrow) selects it without pressing; **Play** (the
