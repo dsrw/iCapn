@@ -36,6 +36,7 @@ const
     ("snapshot-groups", "Songs as groups", static_read("../../../dsl/examples/snapshot-groups.json")),
     ("loop-modes", "Loop modes: if and else if", static_read("../../../dsl/examples/loop-modes.json"))]
   PEDAL_OFF_KEY = "icapn-pedal-off" ## "1": Disconnect was pressed, so loading doesn't connect
+  LAB_POPUP_MS = 2000               ## a MiniLab's popup shows about this long, then its text (CONTROLLERS.md)
 
 # --- browser bits ------------------------------------------------------------------------
 
@@ -307,7 +308,10 @@ var
   g_pad_out: Table[string, int]   ## a pad the pedal plays: the light it last sent it, by "gear/pad" (`PadColor`)
   pad_down: seq[string]           ## pads pressed here (Play), "gear/pad"
   g_pad_rgb: Table[string, int]   ## a MiniLab's pad the pedal plays: the color it last sent it (0xRRGGBB), by "gear/pad"
-  lab_said = ""                   ## what the pedal last put on a MiniLab's screen (its popup: CONTROLLERS.md)
+  lab_said = ""                   ## what a MiniLab's screen shows of what the pedal sent it (CONTROLLERS.md):
+                                  ## its popup a moment, else its plain text
+  lab_text = ""                   ## ...the plain text it last sent
+  lab_popup_at = 0.0              ## ...when it last sent a popup
   dial_pos: Table[string, int]    ## a controller's fader, or an absolute knob, where Play left it, by "gear/part"
   dial_drag = ""                  ## the knob or fader a drag is turning (Play), "gear/part"
   dial_drag_y = 0.0               ## ...where the pointer was when it last sent
@@ -621,6 +625,8 @@ proc reset_state() =
   g_pad_out.clear
   g_pad_rgb.clear
   lab_said = ""
+  lab_text = ""
+  lab_popup_at = 0.0
   dial_pos.clear
   pads_link = 0
   starting_parts()
@@ -1077,13 +1083,25 @@ proc minilab_heard(m: seq[int]): (bool, string) =
       g_pad_rgb[key] = rgb
       result[1] = g.name_of(gid) & " " & g.find_part(c{"part"}.get_str).name_of("?") & (if rgb == 0: " dark" else: " lit")
   elif cmd == (0x04, 0x60):                     # its screen: [a popup] 01 <line 1> 00 02 <line 2> 00
-    var k = if m[9] == 0x1F: 16 else: 10
+    let popup = m[9] == 0x1F
+    var k = if popup: 16 else: 10
     var l1, l2: string
     while k < m.len and m[k] notin [0, 0xF7]: (l1.add char(m[k]); inc k)
     k += 2
     while k < m.len and m[k] notin [0, 0xF7]: (l2.add char(m[k]); inc k)
-    lab_said = (l1 & " " & l2).strip
-    result[1] = "MiniLab screen: " & lab_said
+    let said = (l1 & " " & l2).strip
+    if popup:                                   # (it hides itself: its text again after a moment)
+      lab_said = said
+      lab_popup_at = now_ms()
+      let at = lab_popup_at
+      discard set_timeout(proc () =
+        if lab_popup_at == at:
+          lab_said = lab_text
+          redraw(), LAB_POPUP_MS)
+    else:
+      lab_text = said
+      if now_ms() - lab_popup_at >= float(LAB_POPUP_MS): lab_said = lab_text   # (under a popup: after it)
+    result[1] = (if popup: "MiniLab popup: " else: "MiniLab screen: ") & said
 
 proc heard(bytes: seq[int]) =
   var k = 0
@@ -1184,7 +1202,7 @@ proc pad_press(key: string, down: bool) =
   let g = doc.gear(key[0 ..< k])
   let p = g.find_part(key[k + 1 .. ^1])
   if p == nil: return
-  let ch = clamp(g{"channel"}.get_int(1), 1, 16) - 1
+  let ch = clamp(g.pad_channel, 1, 16) - 1
   if down:
     pad_down.add key
     follow_page(c{"on"}{"press"})
@@ -1209,7 +1227,9 @@ proc dial_turn(key: string, n: int) =
     if key notin dial_pos: discard sim.send_midi(@[0xB0 or ch, cc, was])   # (where it is, first)
     let at = clamp(was + n, 0, 127)
     dial_pos[key] = at
-    if at != was: discard sim.send_midi(@[0xB0 or ch, cc, at])
+    # (an absolute knob turned on past an end sends the end again, as a MiniLab 3's does)
+    if at != was or (at in [0, 127] and g.part_kind(p.part_id) == DIALS):
+      discard sim.send_midi(@[0xB0 or ch, cc, at])
   elif g.encoding == "relative": discard sim.send_midi(@[0xB0 or ch, cc, clamp(64 + n, 1, 127)])
   else: discard sim.send_midi(@[0xB0 or ch, cc, (if n > 0: min(n, 63) else: 128 + max(n, -64))])
   redraw()
@@ -4453,7 +4473,7 @@ proc pad_panel(key: string): VNode =
         edit_ctl(s, proc (d, c: JsonNode) =
           if v == "": c.drop "label" else: c["label"] = %v), "in short", pad_name(key))
     hint("Its name here (a pad has no screen). Pressing it on " & g.name_of(gid) & " (note " &
-         $g.find_part(pid).pad_note & " on channel " & $g{"channel"}.get_int(1) & ") does its steps; the pedal " &
+         $g.find_part(pid).pad_note & " on channel " & $g.pad_channel & ") does its steps; the pedal " &
          (if g.dialect == "minilab3": "lights it in RGB (CONTROLLERS.md), over USB." else: "lights it in Akai's colors, wherever it sends MIDI."))
     let mode = mode_of(c, false)
     let stated = mode in ["states", "momentary"]
@@ -5003,9 +5023,10 @@ proc controller_block(id: string): VNode =
         upd_gear(id, proc (g: JsonNode) =
           if v == "akai": g.drop "controller" else: g["controller"] = %v))
     if g.dialect == "minilab3":
-      hint("The pedal shows a knob's name and value on its screen when the knob changes, and colors its pads " &
-           "in RGB, over USB (SysEx: a host that passes none, as Cubasis may, leaves those out; the knobs and pads " &
-           "still work). Its messages are the community's findings, not yet checked on a MiniLab: CONTROLLERS.md.")
+      hint("In its DAW mode (Shift + pad 3). Turning one of its knobs or faders shows the gear knob's name and " &
+           "value on its screen; a change from anywhere else shows there for 2 s, then the rig's name and page. " &
+           "Its pads are colored in RGB. All over USB (SysEx: a host that passes none, as Cubasis may, leaves those " &
+           "out; the knobs and pads still work). Checked on a MiniLab 3: CONTROLLERS.md.")
     if g.dials.len > 0:
       label(class = "field"):
         text "Knobs turn"
@@ -5318,6 +5339,13 @@ proc gear_panel(id: string): VNode =
           hint("While the controller isn't answering the pedal's Device Inquiry (a host that passes no SysEx, " &
                "or it's gone), the pedal sends its pads' lights again this often, in case it came after they went. " &
                $PAD_REFRESH_DEFAULT & " s unless set; 0: never (only with the rig's state and when they change).")
+        tdiv(class = "field"):
+          text "Pads' channel"
+          num_in(g.pad_channel, "Pads' channel", proc (v: int) =
+            upd_gear(id, proc (g: JsonNode) =
+              if v == g{"channel"}.get_int(1): g.drop "pad_channel" else: g["pad_channel"] = %v), 1, 16)
+        hint("The channel its pads send on: the gear's (" & $g{"channel"}.get_int(1) & ") unless set " &
+             "(a MiniLab 3's pads are on 10, its knobs and faders on 1).")
         table(class = "t"):
           tr:
             th: text "Pad"
