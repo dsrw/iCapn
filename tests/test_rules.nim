@@ -3182,6 +3182,14 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
          {"kind": "switch", "index": 3, "on": {"press": [{"op": "knob", "gear": "muff", "part": "level", "value": 0}]}}]}
     if encoding != "absolute": result["gear"]["lab"]["encoding"] = %encoding
 
+  test "read back from the pedal (its config and source), its knobs, faders and pads are all there":
+    let doc = lab_doc()
+    let sp = split(doc, nil)
+    let back = merge(sp.controls, source_json(sp.source))
+    check back.dropped.len == 0
+    for ct in doc["controls"]:
+      if ct["kind"].get_str in ["dial", "fader", "pad"]: check ct in back.doc["controls"].get_elems
+
   proc player_of(doc: JsonNode): Player =
     let sp = split(doc, nil)
     check sp.program.len > 0

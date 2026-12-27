@@ -1377,6 +1377,9 @@ proc merge*(controls_json: string, source: JsonNode,
     controls.add c
   for ct in source{"controls"}.get_elems:
     let kind = ct{"kind"}.get_str
+    if kind in ["pad", "dial", "fader"]:     # a controller's: always the program's, no record on the pedal
+      controls.add ct.copy
+      continue
     let index = ct{"index"}.get_int(1)
     let rec = case kind
       of "switch": ctl{"switches"}{index - 1}
