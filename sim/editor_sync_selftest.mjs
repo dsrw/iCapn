@@ -253,7 +253,7 @@ async function scenario(engine, base) {
     // A rig with advanced controls, open in the editor.
     const rig = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/band-rig.json'), 'utf8'));
     rig.editor = { id: 'syncbandrig0001' };
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=${engine}` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=${engine}` });
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(`localStorage.setItem('icapn-rig:syncbandrig0001', ${JSON.stringify(JSON.stringify(rig))});
       localStorage.setItem('icapn-rigs', JSON.stringify({ current: 'syncbandrig0001', order: ['syncbandrig0001'] }));

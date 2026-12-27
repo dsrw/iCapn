@@ -580,3 +580,29 @@ html.panel-doc .panelhead{display:none}
 .devmenu select.in{font-size:12px;padding:2px 4px;min-height:0;width:auto;max-width:180px}
 .pedalhead .devmenu{margin-left:6px}
 .chip.thisrig{border-style:dashed}
+.startcard{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:6px 0 10px;max-width:420px}
+.startcard h3{margin:0 0 4px;font-size:16px}
+.startcard .hint{margin:0 0 10px}
+.startcard .choices{display:flex;flex-direction:column;gap:6px}
+.startcard .choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--raise);border-radius:8px;padding:8px 12px;color:inherit;cursor:pointer}
+.startcard .choice:hover{border-color:var(--dim)}
+.startcard .choice.first{border-color:var(--accent);background:var(--accent-soft)}
+.startcard .choice small{color:var(--dim);font-size:12px}
+.fromlist{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.fromlist h4{margin:0 0 4px}
+.fromlist p{margin:0 0 6px}
+.fromlist .badge{font-style:normal;font-size:11px;margin-left:8px;padding:1px 6px;border-radius:9px;border:1px solid var(--line)}
+.fromlist small{color:var(--dim)}
+.fromlist details{margin:0 0 6px}
+.fromlist summary{cursor:pointer;color:var(--dim);font-size:12.5px}
+.fromlist p.notes{font-size:12.5px;line-height:1.45;color:var(--dim);margin:6px 0 0}
+.fromlist .row{display:flex;flex-wrap:wrap;gap:6px}
+.fromlist p.hint{margin:0}
+.fromlist a.find{cursor:pointer;color:var(--accent)}
+.dialog.change{max-width:520px;max-height:min(80vh,720px);overflow:auto}
+.dialog .choices.row{flex-direction:row;justify-content:flex-end;gap:8px;margin-top:6px}
+.dialog ul.unpicked{margin:-8px 0 14px;padding-left:18px;font-size:13px;color:var(--dim)}
+.dialog .uitems{display:flex;flex-direction:column;gap:4px;margin:0 0 12px}
+.dialog .uitems h6{margin:6px 0 2px}
+.dialog .uitem{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.dialog .uitem small{color:var(--dim)}

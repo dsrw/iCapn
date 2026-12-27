@@ -79,7 +79,7 @@ async function scenario(base) {
     for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
   };
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=host` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=host` });
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(H);
     const n0 = await ev(`__t.gear()`);

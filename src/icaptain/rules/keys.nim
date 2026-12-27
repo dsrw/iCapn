@@ -45,7 +45,8 @@ const
                k"refresh",       # (its pads' lights sent again every so many seconds: CONTROLLERS.md)
                k"pad_channel",   # (the channel its pads send on, when not the gear's: CONTROLLERS.md)
                k"controller", k"encoding", k("dials", SH_LIST, "dial"), k("faders", SH_LIST, "fader"),
-               k("encoders", SH_LIST, "encoder part")]),
+               k("encoders", SH_LIST, "encoder part"),
+               k"device"]),      # (the gear list's device it came from: the editor's, the pedal ignores it)
                                  # (a controller beside the pedal, CONTROLLERS.md: what it speaks, its knobs)
     ("toggle", @[k"id", k"name", k"cc", k"on", k"off", k"start", k("do_on", SH_STEPS), k("do_off", SH_STEPS)]),
     ("list", @[k"id", k"name", k"send", k"start", k("options", SH_LIST, "option")]),

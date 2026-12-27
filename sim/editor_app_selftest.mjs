@@ -62,7 +62,7 @@ try {
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 800, deviceScaleFactor: 1, mobile: false });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: APP });
-  await send('Page.navigate', { url: `http://127.0.0.1:${srv.port}/web/editor/app/` });
+  await send('Page.navigate', { url: `http://127.0.0.1:${srv.port}/web/editor/app/?example` });
   check('the editor loads', await until(`!!document.querySelector('#left .sw')`, 20000));
 
   check('its top bar gives way to the app’s', await ev(`getComputedStyle(document.querySelector('#left .bar')).display === 'none'`));

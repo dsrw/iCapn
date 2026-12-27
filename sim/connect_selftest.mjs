@@ -154,6 +154,7 @@ async function scenario(engine) {
   // A new pedal: this rig goes to it, no questions.
   let doc = JSON.parse(readFileSync(join(ROOT, 'dsl/examples/snapshot-groups.json'), 'utf8'));
   doc.editor = { id: 'rig-1' };
+  doc.gear.ts.device = 'boss_sd1';       // (gear from the gear list says which device: the pedal keeps it, ignored)
   let up = C.upload(doc);
   check('the editor makes an upload', up.error === '' && up.program.length > 0, up.error);
   let d = C.decide(doc, up.fingerprint, pedal.info.rig);
@@ -265,6 +266,7 @@ async function scenario(engine) {
   const back = C.fromPedal(rig.config);
   check('the pedal\'s rig read back as a document', back.error === '' && back.doc.editor?.id === 'rig-1' &&
         back.doc.name === doc.name, back.error);
+  check('...its gear\'s device with it', back.doc.gear?.ts?.device === 'boss_sd1', JSON.stringify(back.doc.gear?.ts));
   const taken = C.taken(back.doc, doc, info.rig.fingerprint, 'unused');
   check('taken: the same id, the history and this sync', taken.editor.id === 'rig-1' &&
         taken.editor.synced.join() === [up.fingerprint, info.rig.fingerprint].join(), JSON.stringify(taken.editor));

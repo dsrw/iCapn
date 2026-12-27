@@ -1182,6 +1182,9 @@ proc lower_gear(l: var Lowering) =
           if (n == nil and key == "cc") or (n != nil and (n.kind != JInt or n.get_int notin 0 .. 127)):
             fail("gear '" & gid & "': " & KIND_WORD[kind] & " '" & d.part_id & "' needs " &
                  (if key == "cc": "a CC" else: "its push's CC") & ", 0..127")
+    if g{"device"} != nil and (g["device"].kind != JString or memory):
+      fail("gear '" & gid & "': `device` is the gear list's id it came from, a word" &
+           (if memory: " (the Pedal came from none)" else: ""))
     for (key, allowed) in [("controller", @DIALECTS), ("encoding", @ENCODINGS)]:
       let v = g{key}
       if v == nil: continue

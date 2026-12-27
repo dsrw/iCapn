@@ -147,6 +147,10 @@ editor and the tools convert, and speak of its parts by their JSON names.
 
 - The pedal editor rewrites sections 1–3 as it does now and copies section 4
   across unchanged.
+- What only the editor reads goes in section 4 too, and comes back with it: gear's
+  `device` (the gear list's device it came from, `dsl/SCHEMA-V1.md` §2) is kept there,
+  so a rig read back from a pedal still knows it. Gear with a `device` is more than its
+  records say, so `split` always writes a source for it.
 - The demo pedal's source is about 9 KB as JSON and about 1.8 KB compressed.
   Today's config is about 2.5 KB, so the whole thing fits with lots of room.
 - Compression happens only in the editor: the browser's `CompressionStream`,
