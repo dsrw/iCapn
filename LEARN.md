@@ -358,7 +358,7 @@ and Akai's, which is channel messages:
 **In the program**, `H_CONTROLLERS` (`rules/program.nim`: per controller its dialect, channel
 and encoding, `CONTROLLER_WORDS = 3`) gains, per controller, an offset to its feedback block
 (templates, ids, the palette table, policy numbers). The MiniLab's is about 150 bytes; an
-Akai's under 20 plus a 126-byte palette table only if it isn't Akai's. Program format 19; no
+Akai's under 20 plus a 126-byte palette table only if it isn't Akai's. A program format bump (after "same as" controls take 19); no
 back-compat needed before v1.
 
 **Could the MiniLab's table become data?** Yes, all of it the pedal sends: the init, colors,
@@ -444,7 +444,7 @@ aftertouch and SysEx) about 0.5 KB. Nothing else Learn does is on the pedal.
    pads took Akai's colors, `"minilab3"` when the record matched). Save as a file. Already
    useful: any controller's knobs, faders and pads as dials, faders and pads the rig plays.
 2. **Feedback as data**: the `controller` object, the expander and policies in
-   `controllers.nim` and `player.nim`, `H_CONTROLLERS`' feedback block, program format 19,
+   `controllers.nim` and `player.nim`, `H_CONTROLLERS`' feedback block, a program format bump,
    EVENT 14 a bit per controller; the MiniLab and Akai moved to records, byte for byte; step 6
    in Learn, with templates from records, siblings and pasted messages.
 3. **Listen through the pedal**: SysEx `LISTEN` (on with a lease, relay only or relay and
@@ -487,7 +487,7 @@ aftertouch and SysEx) about 0.5 KB. Nothing else Learn does is on the pedal.
 5. **Upstream**: OpenMIDI has no place for what a controller sends. Propose a controller section
    to them, or keep controllers in `db/gear` only?
 6. **Feedback as data (Phase 2) now, or with the third controller?** It's firmware churn (program
-   format 19, protocol bump) that changes nothing for the MiniLab and the MPK; it pays off once
+   format bump, protocol bump) that changes nothing for the MiniLab and the MPK; it pays off once
    a device that isn't either needs feedback.
 7. **Gear mode on the pedal**: learning a device plugged straight into the pedal, with no
    editor reachable (RP2040), would need a capture kept in flash across the restart into
