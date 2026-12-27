@@ -2664,6 +2664,12 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     while d.gear(id).pads.len > 0: d.delete_part(id, d.gear(id).pads[0].part_id)
     check d.gear(id){"pad_channel"} == nil
 
+  test "its pads drawn as the color the pedal sends them looks on an LED (as the pedal's own are)":
+    check minilab_led_hex(0x7F0000) == "#FF0000" and minilab_led_hex(0x7F7F7F) == "#FFFFFF"
+    check minilab_led_hex(0x7F1515) == "#FF7373"          # the palette's red, lit: its lesser channels lifted
+    check minilab_led_hex(0x0D0202) == "#5D2A2A"          # ...unlit (10%: 13, 2, 2), still red
+    check minilab_led_hex(0) == "#000000"
+
   test "a knob moves a gear knob: a dial control; the pedal gets it; one that's gone goes":
     let (d, id) = lab_doc()
     check d.dial_knob(id, "k1") == ("", "")

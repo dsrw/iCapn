@@ -145,12 +145,14 @@ async function scenario(engine, base) {
     check('knob 1 moves the Muff\'s Level, at the pedal\'s value (64); knob 2, dashed (moves nothing)',
           await until(`/Muff Level 64/.test(__t.dial('k1').textContent) && __t.dial('k2').classList.contains('unset')`, 10000),
           await ev(`__t.dial('k1').textContent`));
-    check('Pad 2 lit as the pedal lights it: RGB, unlit red (10%)', await until(`/rgb\\(26, 4, 4\\)/.test(__t.light('p2'))`, 10000),
+    check('Pad 2 lit as the pedal lights it: RGB, unlit red (10%: 13, 2, 2, drawn as an LED looks)', await until(`/rgb\\(93, 42, 42\\)/.test(__t.light('p2'))`, 10000),
           await ev(`__t.light('p2')`));
-    const said = `document.querySelector('#left .labsaid')?.textContent ?? ''`;
+    const said = `document.querySelector('#left .labscr')?.dataset.said ?? ''`;
     check('the MiniLab\'s screen: the rig\'s name, once its init\'s popup is gone (the pedal holds back till then)',
           await until(`/^Lab rig/.test(${said})`, 10000), await ev(said));
     const rest = JSON.stringify(await ev(said));
+    check('...Pad 1, which the rig doesn\'t play: dark (the pedal sends it nothing)', (await ev(`__t.light('p1')`)) === '',
+          await ev(`__t.light('p1')`));
     await ev(`__t.setting('play')`);
     await until(`__t.play()`, 2000);
     await ev(`__in.length = 0; __t.drag(__t.dial('k1'), 9)`);
@@ -161,6 +163,10 @@ async function scenario(engine, base) {
           await ev(`__t.dial('k1').textContent`));
     check('...the pedal\'s popup on the MiniLab\'s screen, shown by its name', await until(`/Muff Level 67/.test(${said})`, 5000),
           await ev(said));
+    const scr = `(() => { const s = document.querySelector('#left .labscr'); return [...s.children].map((e) => e.className + ':' + e.textContent).join('|') +
+      ' ' + s.className + ' ' + s.style.getPropertyValue('--v'); })()`;
+    check('...drawn as its screen: the knob\'s name, its value, a bar at it',
+          /^l1:Muff Level\|l2:67\|bar: labscr popup 0\.\d+$/.test(await ev(scr)), await ev(scr));
     check('...then, its popup gone, its text: the rig\'s name', await until(`${said} === ${rest}`, 5000), await ev(said));
     await ev(`__in.length = 0; __t.wheel(__t.dial('k1'), false)`);
     check('...the wheel down: one turn down (63)', await until(`__in.join() === '176,86,63'`, 3000), await ev(`__in.join()`));
@@ -170,8 +176,8 @@ async function scenario(engine, base) {
           await until(`${said} === 'Muff Level 100'`, 5000), await ev(said));
     check('...then its resting text again', await until(`${said} === ${rest}`, 6000), await ev(said));
     await ev(`__in.length = 0; __t.hit(__t.pad('p2'))`);
-    check('Pad 2 pressed: its note to the pedal on its channel (10); lit red at full (RGB)',
-          (await until(`/rgb\\(255, 42, 42\\)/.test(__t.light('p2'))`, 5000)) && (await ev(`__in.slice(0, 3).join()`)) === '153,37,127',
+    check('Pad 2 pressed: its note to the pedal on its channel (10); lit red at full (RGB 127, 21, 21, as an LED looks)',
+          (await until(`/rgb\\(255, 115, 115\\)/.test(__t.light('p2'))`, 5000)) && (await ev(`__in.slice(0, 3).join()`)) === '153,37,127',
           await ev(`__t.light('p2') + ' ' + __in.join()`));
     await ev(`__t.setting('edit')`);
     await until(`!__t.play()`, 2000);

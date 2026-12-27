@@ -568,9 +568,21 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   as the controller would send it. A pad played this way is always the
   program's. **Built** (`node sim/editor_pads_selftest.mjs`, Chrome, both engines).
 - **A controller's knobs and faders** (gear with `dials` or `faders`: Known
-  gear "Arturia MiniLab 3 (knobs, faders, pads)"; CONTROLLERS.md) are a row of
-  cells above its pads, each showing the gear knob it moves at the value the
-  pedal says (a ring; a fader's bar), dashed while it moves nothing. In Select
+  gear "Arturia MiniLab 3 (knobs, faders, pads)"; CONTROLLERS.md) are cells
+  above its pads, each showing the gear knob it moves at the value the
+  pedal says, dashed while it moves nothing. **Each controller is drawn as
+  the pedal is**, under it: a panel of the same metal (a MiniLab's wider, as
+  it is), its labels in the switches' type; a knob as the pedal's encoder,
+  its pointer where it is on a scale filled to it (orange, as the expression
+  sliders); a fader a track filled to where it is, with its cap; a pad a
+  square lit as the pedal's rings are (an LED's look, glowing when bright).
+  Where it is: a fader, or an absolute knob, where Play left it (till then,
+  at the gear knob's value); a relative knob at the gear knob's value. A
+  MiniLab 3's is laid out roughly as it is: its screen and main encoder on
+  the left (the encoder drawn plain: the pedal plays none of it), its knobs
+  in rows of four, its faders, its pads in rows of eight; a narrow window
+  puts the screen and encoder on a row of their own, then the knobs, then
+  the faders. In Select
   a click opens its panel: Moves (the gear, then its knob: picking it makes
   the `dial` / `fader` control; Moves nothing takes it away), its CC, how it
   turns. In Play a drag up or down, or the wheel, turns it: the CCs it would
@@ -578,10 +590,14 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   says (relative 64 ± the turn; absolute, and a fader, where it is: Play
   keeps that position, starting at 64; an absolute knob turned on past an end
   sends the end again, as a MiniLab's does). A MiniLab's pads are lit in the RGB
-  the pedal sends them, and the row's heading shows what its screen would: the
-  pedal's last popup for 2 s, else the text it last sent it (a change from
-  the pedal, then the rig's name and page) (the simulator only: a real
-  pedal's stream doesn't carry SysEx). "connected" / "?" by its maker (the stream's EVENT 14 bit). The
+  the pedal sends them (solid: it has no blink), drawn as that looks on an
+  LED as the pedal's own are (`model.minilab_led_hex`); a pad the rig doesn't
+  play is dark (the pedal sends it nothing). Its screen is drawn as the
+  hardware's, white on black, two lines: the pedal's last popup for 2 s (its
+  title, the value, and a bar at it, framed), else the text it last sent it
+  (a change from the pedal, then the rig's name and page); dark until the
+  pedal sends it something (the simulator only: a real pedal's stream
+  doesn't carry SysEx). "connected" / "?" by its maker (the stream's EVENT 14 bit). The
   gear's panel sets the Controller (Akai, MiniLab 3), Knobs turn (relative,
   absolute, two's complement), the Pads' channel, and its knobs' and faders' names and CCs;
   "+ Controller knob" and "+ Fader" add them. **Built**

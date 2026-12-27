@@ -286,6 +286,10 @@ On the owner's MiniLab 3 (its DAW mode; the table's "to check" column, and):
 - A fader's popup (04) in answer to a fader; the popup's bar and how long it
   stays; how long after a turn a popup is still taken (the pedal answers at
   once).
+- How its pads' LEDs take the 7-bit RGB: the editor draws them as the
+  pedal's own LEDs (the value a linear duty, `model.minilab_led_hex`), so
+  the rig's unlit 10% shows as a dim but plainly colored pad; one that
+  corrects for gamma itself would show it darker.
 - How long its "Bank A" popup after an init covers the screen (the pedal
   holds back 1.5 s); whether text under a popup shows once it hides (the
   probe's text 35 ms after an init did).

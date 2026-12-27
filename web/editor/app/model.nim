@@ -107,6 +107,20 @@ proc led_hex*(led: string): string =
   if led.len != 7: return ""
   "#" & rgb_color(parse_hex_int(led[1 .. ^1])).led_seen.to_hex
 
+proc minilab_led_hex*(rgb7: int): string =
+  ## A MiniLab 3's pad lit with this 7-bit RGB (0xRRGGBB, each 0..127: what the
+  ## pedal sends it, `controllers.minilab_rgb`) as it looks, drawn as the
+  ## pedal's own LEDs are: its value taken as the LED's duty, the LED gamma
+  ## undone (palette.led_seen). (How the MiniLab drives its LEDs isn't known:
+  ## CONTROLLERS.md, "To check".)
+  let up = proc (x: int): int = (x and 0x7F) * 255 div 127
+  let c = rgb_color((up(rgb7 shr 16) shl 16) or (up(rgb7 shr 8) shl 8) or up(rgb7))
+  var seen = c.led_seen
+  if c.r == 0: seen.r = 0                                # (a channel that's off is off: the
+  if c.g == 0: seen.g = 0                                # inverse's flat bottom isn't light)
+  if c.b == 0: seen.b = 0
+  "#" & seen.to_hex
+
 proc base_hex*(d: JsonNode, index: int): string = "#" & d.palette_of.hue(index).to_hex
 proc colors*(d: JsonNode): int = d.palette_of.count
 
