@@ -366,8 +366,37 @@ has **Find it in the gear list…**, which fills that gear in. Under 820 px it's
 full sheet. (`node sim/editor_gear_picker_selftest.mjs`, Chrome; the search in
 `tests/test_editor_model.nim`.) **iCap'n** comes first while the rig has no device
 (above); a controller is added from its **Controllers** (there was a + Controller
-under the pedal too: one way is enough). Still to come: gear that remembers its device (Change…), devices plugged
-in, Learn, a first launch with no device.
+under the pedal too: one way is enough). Still to come: devices plugged in, Learn.
+
+**Built (2026-12-27, later): gear that remembers its device** (`web/editor/app/gear_change.nim`;
+the format's `device`, dsl/SCHEMA-V1.md §2: the gear list's id, kept with the rig's source on the
+pedal and read back with it). Gear added from the gear list says which device it is; its panel
+has **From the gear list**: the device's title, Detailed or "from OpenMIDI", **Setting it up**
+(ours' notes, OpenMIDI's instructions, how many parts were left out to fit the pedal: in the
+library, `tools/gear_library.nim`), and:
+- **Change…**: Add gear for another device (devices only: no starters, not the one it is).
+  Chosen, it says first what happens: its name (kept if the user gave it one, else the other's),
+  its channel (kept), the parts the rig uses that carry over ("Snapshot", "Reverse → Looper
+  reverse") and those the other has none of, and what's left to pick again (each place, as the
+  Problems list says it); Replace is one edit (Undo). Parts go on to the other device's of the
+  same kind with the same id, else the same name (letters and digits alone); a list's options by
+  id, name, then value (the same program change). Steps, conditions, lights, groups, the
+  controls it plays and knobs to edit follow; a part's own steps (When chosen, When it turns
+  on) and where it starts go with it; what doesn't match is left to pick again, never something
+  else in its place (a pad played that's gone takes its control with it, as deleting it does).
+- **Update to the list's map…** ("2 new, 1 differ"), when the list's map of the device has parts
+  the gear lacks (by id) or has otherwise. It lists them, ticked: what the gear lacks; not
+  ticked: what it has otherwise ("“Snap” here", "CC 70 here, 69 in the list"): the gear doesn't
+  remember what the list said when it was added, so a difference may be the user's own (a name,
+  a CC) or the list's since, and stays as it is unless ticked. A part ticked takes the list's
+  form, keeping its own steps and where it starts; what used an option the list's lacks is
+  left to pick again (said before). The gear's own parts, name and channel stay.
+- Gear whose device the list no longer has works as it is ("which no longer has it"), without
+  either. Gear set up by hand says so, with **Find it in the gear list…** (Change…, its uses
+  kept where the names match); blank gear's What is it? fills itself in, as before.
+
+(`node sim/editor_gear_change_selftest.mjs`, Chrome; `tests/test_editor_model.nim`, "gear that
+remembers its device"; `sim/connect_selftest.mjs`: read back from the pedal with it.)
 
 **Built (2026-12-15, later; its menu replaced by Add gear, 2026-12-27): Known gear.** "What is it?" has one "Known gear"
 choice for gear whose MIDI is documented; chosen, a menu asks which device,
@@ -575,10 +604,19 @@ and finds them when searched ("icap", "pedal"). **Built** (`node sim/editor_devi
 SuperMini, a board described in full, none; `node sim/editor_connect_selftest.mjs`'s
 "another board": a SuperMini connected, drawn, kept, still drawn disconnected).
 
-Still to come (the proposal, 2026-12-27): the first launch with no device, a
-"Start a rig" card; the host engine simulating a board described in full (today
-the STD10's code runs under its drawing); a second iCap'n as a controller of the
-first (its switches pads), never a second leader.
+**Built (2026-12-27, later): the first launch.** A new user (no rig stored) starts with
+an empty rig on no device ("My rig", `{"key": "none"}`), and where the drawing goes, a
+**Start a rig** card while the rig has nothing (no device, gear, controls or groups):
+**Connect** (a pedal connected draws the rig for itself, as above), **Add an iCap'n** (Add
+gear, its iCap'n first) and **Open an example** (Clovis Comet, in the empty rig's place).
+The examples and the firmware's demo rigs keep their device (the STD10). `?example` on the
+editor's address (or `?example=<id>`, `snapshot-groups`, say) opens that example instead, on a
+first launch only: the editor's tests start from the band rig so.
+(`node sim/editor_gear_change_selftest.mjs`.)
+
+Still to come (the proposal, 2026-12-27): the host engine simulating a board described
+in full (today the STD10's code runs under its drawing); a second iCap'n as a controller
+of the first (its switches pads), never a second leader.
 
 ## The pedal
 

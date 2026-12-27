@@ -124,9 +124,9 @@ async function scenario(engine, base) {
     for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
   };
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=${engine}` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=${engine}` });
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
-    check('a fresh start (nothing saved) shows the pedal\'s screen, not its bar',
+    check('a fresh start (nothing saved; ?example: the band rig, not an empty one) shows the pedal\'s screen, not its bar',
           await until(`!!document.querySelector('.sim:not(.closed)') && !document.querySelector('.simbar')`, 5000),
           await ev(`document.querySelector('.sim')?.className + ' / bar: ' + !!document.querySelector('.simbar')`));
     await ev(`document.querySelector('.sim .simclose').click(); 1`);
@@ -137,7 +137,7 @@ async function scenario(engine, base) {
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
-    check('the band rig (the first example) is open', /Band rig/.test(await ev(`__t.doc().name`)), await ev(`__t.doc().name`));
+    check('?example: the band rig (the first example) is open, not an empty rig', /Band rig/.test(await ev(`__t.doc().name`)), await ev(`__t.doc().name`));
     // The simulator: its switches' presses counted; its pages, as it says them.
     await ev(`window.__esim = __sims.at(-1); window.__downs = [];
       const d = __esim.switchDown.bind(__esim); __esim.switchDown = (i) => { __downs.push(i + 1); return d(i); };
@@ -453,7 +453,7 @@ async function touch(base) {
     for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
   };
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example` });
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
     check('a touch screen: Select, at first', await ev(`document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'true'`));
@@ -527,7 +527,7 @@ async function words(base) {
   const frame = () => ev(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))`);
   const panel = () => ev(`document.querySelector('.rbody')?.textContent ?? ''`);
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=host` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=host` });
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
     await ev(`__t.setting('edit')`);

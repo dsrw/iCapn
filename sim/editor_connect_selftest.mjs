@@ -148,7 +148,7 @@ async function scenario(engine, base) {
     }
   };
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=${engine}` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=${engine}` });
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(H);
     // Show the pedal's screen (hidden at first), so its place shows the note later.
@@ -433,7 +433,7 @@ async function firmware(base) {
   };
   try {
     // (The emulator: the "pedal" runs the firmware image, with its build; the host engine has none.)
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=nemu` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=nemu` });
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(H);
     const real = await ev(`IcapFirmware.load().then((f) => f.build)`);
@@ -489,7 +489,7 @@ async function device(base) {
     for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(100); }
   };
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=host` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=host` });
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(H);
     const sws = `document.querySelectorAll('#left .sws .sw').length`;

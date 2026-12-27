@@ -520,12 +520,23 @@ type
     featured*: bool                      ## first in the menu
     record*: JsonNode                    ## the library record (db/SCHEMA.md), sources and all
     compact*: string                     ## a converted device's gear, compact (gear_compact); "" for ours
+    notes*: string                       ## what to set up on it, for the gear panel: ours' `notes`, or
+                                         ## OpenMIDI's `instructions` and how many parts were left out
     sidecar*: string                     ## "" (OpenMIDI's alone), "gear" or "display"
   Library* = object
     entries*: seq[LibraryEntry]          ## the menu's order: featured, then by brand and title
     converted*: int                      ## OpenMIDI devices in it as converted
     skipped*: seq[string]                ## OpenMIDI devices with nothing usable ("brand/model")
     enriched*: seq[string]               ## OpenMIDI devices a sidecar's gear stands for
+
+proc openmidi_notes*(om: OpenMidi, dv: OpenMidiDevice): string =
+  ## What the gear panel says of a converted device: its file's `instructions` (what to set
+  ## up on it), and how many of its parts were left out to fit the pedal.
+  result = dv.data{"instructions"}.get_str.tidy
+  let (_, dropped) = gear_of(om.parse_device(dv))
+  if dropped > 0:
+    if result != "": result.add " "
+    result.add $dropped & " of its parts are left out, to fit the pedal."
 
 proc assemble*(om: OpenMidi, sidecars: seq[JsonNode]): Library =
   ## OpenMIDI's devices converted, a sidecar's gear instead of any it stands for, and the
@@ -548,7 +559,8 @@ proc assemble*(om: OpenMidi, sidecars: seq[JsonNode]): Library =
       continue
     inc result.converted
     result.entries.add LibraryEntry(id: rec["id"].get_str, brand: dv.brand_name, title: rec["title"].get_str,
-                                    name: dv.model_name, record: rec, compact: compact)
+                                    name: dv.model_name, record: rec, compact: compact,
+                                    notes: om.openmidi_notes(dv))
   for sc in sidecars:
     let o = sc["openmidi"]
     let k = om.find(o{"brand"}.get_str, o{"model"}.get_str)
@@ -567,6 +579,8 @@ proc assemble*(om: OpenMidi, sidecars: seq[JsonNode]): Library =
       if e.record == nil: raise new_exception(ValueError, sc["file"].get_str & ": its OpenMIDI device has nothing usable")
       inc result.converted
       e.record["id"] = %e.id
+      e.notes = om.openmidi_notes(om.devices[k])
+    if sc{"notes"}.get_str != "": e.notes = sc["notes"].get_str.tidy
     if sc{"title"}.get_str != "": e.record["title"] = sc["title"]
     if sc{"name"}.get_str != "":
       e.record["gear"]["name"] = sc["name"]
@@ -621,14 +635,15 @@ proc library_source*(lib = library()): string =
            "## db/openmidi/NOTICE; " & OPENMIDI_REPO & ") and our records (db/gear).\n" &
            "## Each device, in the menu's order (featured, then by brand): its id (stable: rigs and tests\n" &
            "## name it), its brand (the menu's group), the menu's title, what the gear is called, its\n" &
-           "## channel (0: the rig's), whether it's featured, and its gear: JSON (ours, without the sources)\n" &
-           "## or compact (OpenMIDI's, converted: gear_compact.nim).\n\n" &
+           "## channel (0: the rig's), whether it's featured, its gear: JSON (ours, without the sources)\n" &
+           "## or compact (OpenMIDI's, converted: gear_compact.nim), and what to set up on it (\"\": nothing said).\n\n" &
            "const GEAR_LIBRARY*: array[" & $lib.entries.len &
-           ", tuple[id, brand, title, name: cstring, channel: int, featured: bool, gear: cstring]] = [\n"
+           ", tuple[id, brand, title, name: cstring, channel: int, featured: bool, gear, notes: cstring]] = [\n"
   for e in lib.entries:
     result.add "  (" & e.id.nim_str & ".cstring, " & e.brand.nim_str & ".cstring, " & e.title.nim_str & ".cstring, " &
                e.name.nim_str & ".cstring, " & $e.channel & ", " & $e.featured & ",\n   " &
-               (if e.compact != "": e.compact else: $without_sources(e.record["gear"])).nim_str & ".cstring),\n"
+               (if e.compact != "": e.compact else: $without_sources(e.record["gear"])).nim_str & ".cstring,\n   " &
+               e.notes.nim_str & ".cstring),\n"
   result.add "]\n"
 
 # --- where a sidecar and OpenMIDI disagree ----------------------------------------------------------

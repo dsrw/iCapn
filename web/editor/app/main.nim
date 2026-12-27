@@ -13,7 +13,7 @@
 
 import std/[json, strutils, tables, sequtils, math]
 import karax/[karax, karaxdsl, vdom, kdom]
-import ./[model, check, connect, gear_picker]
+import ./[model, check, connect, gear_picker, gear_change]
 from ../../../src/icaptain/rules/document import standard_switch
 from ../../../src/icaptain/rules/program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
 from ../../../src/icaptain/rules/knob_edit import KnobLayout, KnobRole, role, knob_rgb, EDIT_KNOBS_MAX
@@ -90,6 +90,10 @@ proc delta_y(ev: Event): float {.importjs: "#.deltaY".}
 proc closest_data(ev: Event, sel, key: cstring): cstring {.
   importjs: "((e, s, k) => { const x = e.target && e.target.closest && e.target.closest(s); return x ? (x.dataset[k] || '') : ''; })(#, #, #)".}
 proc inside(ev: Event, sel: cstring): bool {.importjs: "((e, s) => !!(e.target && e.target.closest && e.target.closest(s)))(#, #)".}
+proc url_example(): cstring {.importjs: """(() => { try { const p = new URLSearchParams(location.search);
+  return p.has('example') ? (p.get('example') || '*') : ''; } catch (e) { return ''; } })()""".}
+  ## `?example` (the first example) or `?example=<id>`: a first launch opens that example, not an
+  ## empty rig (the editor's tests start from the band rig so).
 proc dev_flag(): bool {.importjs: """(() => { try {
   if (/[?&]dev\b/.test(location.search)) localStorage.setItem('icapn-dev', '1');
   return localStorage.getItem('icapn-dev') === '1'; } catch (e) { return false; } })()""".}
@@ -412,18 +416,34 @@ proc store_rig(d: JsonNode)
 
 var syncing = false               ## deciding (opening the pedal's rig mustn't start it again)
 
-type Adding = ref object
-  ## Add gear open (`gear_picker`): what's typed, the row Enter adds, the gear it fills in.
-  query: string
-  hi: int
-  fill: string                    ## blank gear it says what is ("": new gear)
-  focus: bool                     ## its search box to be focused (just opened)
+type
+  Adding = ref object
+    ## Add gear open (`gear_picker`): what's typed, the row Enter adds, the gear it fills in.
+    query: string
+    hi: int
+    fill: string                  ## blank gear it says what is ("": new gear)
+    replace: string               ## gear Change… puts another device in place of ("": none)
+    focus: bool                   ## its search box to be focused (just opened)
+
+  Replacing = ref object
+    ## Change… chosen: what putting device `k` in place of gear `gid` does, to confirm.
+    gid: string
+    k: int
+    plan: ReplacePlan
+
+  Updating = ref object
+    ## Update to the list's map: where gear `gid` and its device's map differ, and those picked.
+    gid: string
+    items: seq[UpdateItem]
+    picked: seq[string]
 
 const
   RECENT_GEAR_KEY = "icapn-recent-gear"   ## the gear list's devices added lately (ids), here
   PICKER_ROWS = 40                        ## the most results shown (then "Show all")
 
 var adding: Adding                ## Add gear, open
+var replacing: Replacing          ## Change…'s choice, to confirm
+var updating: Updating            ## Update to the list's map, open
 var adding_all = false            ## every result shown
 var sim_board = ""                 ## the board the simulator runs as ("": the STD10)
 
@@ -588,6 +608,11 @@ proc open_rig(id: string) =
   if d.rig_id != id: d.set_rig_id(id)
   show(d)
 
+proc first_rig(): JsonNode =
+  ## A new user's rig: nothing in it, on no device yet (Start a rig offers one).
+  result = new_doc("My rig")
+  result.set_device(no_device())
+
 proc add_rig(d: JsonNode, name = "") =
   ## A new rig, opened. (Its id is new even when the file it came from had one.)
   var x = d
@@ -607,7 +632,7 @@ proc delete_rig() =
   while next == nil and rig_order.len > 0:
     next = stored_rig(rig_order[0])
     if next == nil: rig_order.delete 0
-  if next == nil: add_rig(new_doc("My rig"))
+  if next == nil: add_rig(first_rig())          # (none left: a start, as a new user's)
   else: show(next)
   say("Deleted " & gone.rig_name & ".", proc () = show(gone))
 
@@ -661,7 +686,11 @@ proc start_rigs() =
       if d != nil and old_keys(d) != "":
         d = nil
         dropped = true
-    if d == nil: d = parse_json(EXAMPLE_DOCS[0][2])
+    if d == nil:
+      let ex = $url_example()
+      for (id, _, text) in EXAMPLE_DOCS:
+        if d == nil and (id == ex or ex == "*"): d = parse_json(text)
+    if d == nil: d = first_rig()              # (a new user: an empty rig, and Start a rig)
     d.set_rig_id($fresh_id())
     show(d)
     storage_drop(OLD_DRAFT)
@@ -2739,6 +2768,13 @@ proc gear_added(id: string) =
     click_use = CLICK_EDIT
     select("gear", id)
 
+proc remember_recent(k: int) =
+  ## Device `k` first among the recent (Add gear's Recent: this browser's, the last 6).
+  var recent = @[known_devices[k].id]
+  for r in ($storage_get(RECENT_GEAR_KEY)).split(','):
+    if r != "" and r notin recent and recent.len < 6: recent.add r
+  storage_set(RECENT_GEAR_KEY, cstring(recent.join(",")))
+
 proc add_listed(k: int) =
   ## A device from the gear list: new gear with its MIDI and name (or the gear being
   ## filled in), with what the step asking needs if it lacks it; kept among the recent.
@@ -2750,10 +2786,7 @@ proc add_listed(k: int) =
     if id == "" or d.gear(id) == nil: id = d.add_gear("")
     d.apply_template(id, known_devices[k].id)
     if w != W_NONE and not d.gear(id).can_use(w, use): discard d.add_capability(id, w))
-  var recent = @[known_devices[k].id]
-  for r in ($storage_get(RECENT_GEAR_KEY)).split(','):
-    if r != "" and r notin recent and recent.len < 6: recent.add r
-  storage_set(RECENT_GEAR_KEY, cstring(recent.join(",")))
+  remember_recent(k)
   gear_added(id)
 
 proc add_starter(tpl: string) =
@@ -2787,8 +2820,11 @@ proc picker_sections(): seq[(string, string, seq[PickRow])] =
   for (k, _, _) in TEMPLATES:
     if k != "known": starters.add (-1, k)
   let q = adding.query.strip
+  let swap = adding.replace != ""                # Change…: devices only, not the one it is
+  let now = if swap: doc.gear(adding.replace).listed_device else: -1
+  if swap: starters = @[]
   var devices: seq[PickRow]
-  if picking == nil and adding.fill == "" and
+  if picking == nil and adding.fill == "" and not swap and
      (q == "" and not drawn.present or q != "" and ("icapn".starts_with(squash_words(q)) or "midicaptain".contains(squash_words(q)) or
                                                    squash_words(q) == "pedal")):
     if pedal == nil: devices.add (-1, "dev:connect")
@@ -2802,22 +2838,26 @@ proc picker_sections(): seq[(string, string, seq[PickRow])] =
     var rs, ps: seq[PickRow]
     for id in ($storage_get(RECENT_GEAR_KEY)).split(','):
       let k = known_device(id)
-      if k >= 0 and fits_step(k): rs.add (k, "")
+      if k >= 0 and k != now and fits_step(k): rs.add (k, "")
     if rs.len > 0: result.add ("Recent", "", rs)
     for k in popular():
-      if fits_step(k) and (k, "") notin rs: ps.add (k, "")
+      if k != now and fits_step(k) and (k, "") notin rs: ps.add (k, "")
     result.add ("Popular", "Or search: " & $known_devices.len & " in the gear list", ps)
-    result.add ("Set it up yourself", "Not in the list: a starting point to change as you like", starters)
+    if not swap: result.add ("Set it up yourself", "Not in the list: a starting point to change as you like", starters)
   else:
     var hs: seq[PickRow]
     var hidden = 0
     for h in search(q, ($storage_get(RECENT_GEAR_KEY)).split(','), controllers = picking == nil):
+      if h.k == now: continue
       if not fits_step(h.k): inc hidden
       elif hs.len < PICKER_ROWS or adding_all: hs.add (h.k, "")
     if hs.len > 0:
       result.add ("", (if hidden > 0: $hidden & " without what the step needs, hidden" else: ""), hs)
-    result.add ((if hs.len == 0: "Nothing called “" & q & "” in the gear list" else: "Not it?"),
-                "Set it up yourself, named “" & title_case(q) & "”", starters)
+    if swap:
+      if hs.len == 0: result.add ("Nothing called “" & q & "” in the gear list", "", hs)
+    else:
+      result.add ((if hs.len == 0: "Nothing called “" & q & "” in the gear list" else: "Not it?"),
+                  "Set it up yourself, named “" & title_case(q) & "”", starters)
 
 proc picker_rows(): seq[PickRow] =
   for (_, _, rows) in picker_sections(): result.add rows
@@ -2832,6 +2872,10 @@ proc pick_row(r: PickRow) =
     adding = nil
     let dv = device_of_json(%*{"key": r.tpl[4 .. ^1]})
     edit(proc (d: JsonNode) = d.set_device(dv))
+  elif r.device >= 0 and adding.replace != "":
+    let gid = adding.replace
+    adding = nil
+    replacing = Replacing(gid: gid, k: r.device, plan: replace_plan(doc, gid, r.device))
   elif r.device >= 0: add_listed(r.device)
   else: add_starter(r.tpl)
 
@@ -2869,6 +2913,7 @@ proc gear_picker(): VNode =
   let secs = picker_sections()
   var at = 0
   let head = if adding.fill != "": "What is “" & doc.gear(adding.fill).name_of(adding.fill) & "”?"
+             elif adding.replace != "": "Change “" & doc.gear(adding.replace).name_of(adding.replace) & "” to…"
              elif picking != nil: "New gear for this step"
              else: "Add gear"
   build_html(tdiv(class = "scrim")):
@@ -2886,6 +2931,7 @@ proc gear_picker(): VNode =
           adding.hi = 0
           adding_all = false
         proc onkeydown(ev: Event, n: VNode) =
+          if adding == nil: return            # (closed by a key before it was drawn again)
           let k = $ev.key_of
           let n_rows = picker_rows().len
           if k == "ArrowDown":
@@ -2915,6 +2961,168 @@ proc gear_picker(): VNode =
     proc onclick(ev: Event, n: VNode) =
       if ev.on_self: adding = nil
 
+# --- Change… and Update: gear from the gear list (gear_change.nim) ------------------------------------
+
+proc words_list(xs: seq[string], most = 8): string =
+  ## "A, B, C and 4 more"
+  if xs.len <= most: xs.join(", ")
+  else: xs[0 ..< most].join(", ") & " and " & $(xs.len - most) & " more"
+
+proc unpicked_list(ps: seq[Problem]): VNode =
+  build_html(ul(class = "unpicked")):
+    for pr in ps:
+      let (s, _) = problem_sel(pr)
+      li:
+        bold: text(if s.t != "": sel_label(s) else: pr.what)
+        text " " & pr.text
+
+proc replace_view(): VNode =
+  ## What Change… does, before it's done: Cancel or Replace (one edit: Undo).
+  let r = replacing
+  let g = doc.gear(r.gid)
+  let dv = known_devices[r.k]
+  let pl = r.plan
+  build_html(tdiv(class = "scrim")):
+    tdiv(class = "dialog change", role = "dialog", `aria-modal` = "true"):
+      h3: text "Replace " & g.name_of(r.gid) & " with " & dv.title & "?"
+      p:
+        text(if pl.named: "Its name stays “" & pl.name & "”" else: "It's called “" & pl.name & "”")
+        text " · Channel " & $pl.channel & " stays."
+      if pl.kept.len > 0:
+        p:
+          bold: text "Carried over: "
+          text words_list(pl.kept) & (if pl.more > 0: " (and " & $pl.more & " more it doesn't use yet)" else: "")
+      elif pl.more > 0:
+        p: text $pl.more & " of its parts carry over; the rig uses none of them yet."
+      if pl.lost.len > 0:
+        p:
+          bold: text "Not on the " & dv.name & ": "
+          text words_list(pl.lost)
+      if pl.unpicked.len > 0:
+        p:
+          bold: text "To pick again:"
+        unpicked_list(pl.unpicked)
+      elif pl.lost.len == 0:
+        p: text "Everything the rig uses of it carries over."
+      tdiv(class = "choices row"):
+        button(class = "btn"):
+          text "Cancel"
+          proc onclick(ev: Event, v: VNode) = replacing = nil
+        button(class = "btn primary"):
+          text "Replace"
+          proc onclick(ev: Event, v: VNode) =
+            let (gid, k) = (r.gid, r.k)
+            replacing = nil
+            edit(proc (d: JsonNode) = d.replace_device(gid, k))
+            remember_recent(k)
+            say(doc.gear(gid).name_of(gid) & " is the " & known_devices[k].title & " now.")
+    proc onclick(ev: Event, n: VNode) =
+      if ev.on_self: replacing = nil
+
+proc open_update(gid: string) =
+  ## Update to the list's map: what it lacks picked, what differs (the user's own, maybe) not.
+  let items = update_items(doc, gid)
+  var picked: seq[string]
+  for it in items:
+    if it.added: picked.add it.id
+  updating = Updating(gid: gid, items: items, picked: picked)
+
+proc update_item(u: Updating, it: UpdateItem): VNode =
+  let id = it.id
+  build_html(label(class = "uitem")):
+    input(`type` = "checkbox", checked = id in u.picked):
+      proc onchange(ev: Event, v: VNode) =
+        if ev.checked_of:
+          if id notin u.picked: u.picked.add id
+        else: u.picked.keep_it_if(it != id)
+    span:
+      bold: text it.name
+      if it.what != "": small: text " · " & it.what & " (the list's, if ticked)"
+
+proc update_view(): VNode =
+  let u = updating
+  let g = doc.gear(u.gid)
+  let k = g.listed_device
+  var after = doc.copy
+  after.apply_update(u.gid, u.picked)
+  let lost = new_problems(doc, after)
+  var adds, diffs: seq[UpdateItem]
+  for it in u.items:
+    if it.added: adds.add it else: diffs.add it
+  build_html(tdiv(class = "scrim")):
+    tdiv(class = "dialog change", role = "dialog", `aria-modal` = "true"):
+      h3: text "Update " & g.name_of(u.gid) & " to the gear list's map?"
+      p: text "Where the gear list's " & known_devices[k].title & " and this one differ. " &
+              "What's ticked comes from the list; the rest stays as it is here (your names, CCs and parts)."
+      tdiv(class = "uitems"):
+        if adds.len > 0:
+          h6: text "In the list, not here"
+          for it in adds: update_item(u, it)
+        if diffs.len > 0:
+          h6: text "Here otherwise"
+          for it in diffs: update_item(u, it)
+      if lost.len > 0:
+        p:
+          bold: text "To pick again:"
+        unpicked_list(lost)
+      tdiv(class = "choices row"):
+        button(class = "btn"):
+          text "Cancel"
+          proc onclick(ev: Event, v: VNode) = updating = nil
+        button(class = "btn primary", disabled = u.picked.len == 0):
+          text "Update"
+          proc onclick(ev: Event, v: VNode) =
+            let (gid, picked) = (u.gid, u.picked)
+            updating = nil
+            edit(proc (d: JsonNode) = d.apply_update(gid, picked))
+    proc onclick(ev: Event, n: VNode) =
+      if ev.on_self: updating = nil
+
+proc from_list_box(id: string): VNode =
+  ## The gear panel's "From the gear list": the device it came from, its setup notes, Change…
+  ## and Update; gear set up by hand, Find it in the gear list…
+  let g = doc.gear(id)
+  let k = g.listed_device
+  if k < 0:
+    let said = g{"device"}.get_str
+    return build_html(tdiv(class = "fromlist")):
+      if said != "":
+        p(class = "hint"): text "From the gear list (“" & said & "”), which no longer has it: it works as it is."
+      else:
+        p(class = "hint"):
+          text "Set up by hand. "
+          a(class = "find"):
+            text "Find it in the gear list…"
+            proc onclick(ev: Event, v: VNode) = adding = Adding(replace: id, focus: true)
+  let dv = known_devices[k]
+  let notes = known_notes(k)
+  let n = update_items(doc, id)
+  var adds = 0
+  for it in n:
+    if it.added: inc adds
+  build_html(tdiv(class = "fromlist")):
+    h4: text "From the gear list"
+    p:
+      bold: text dv.title
+      if detailed(k):
+        em(class = "badge"): text "Detailed"
+      else:
+        small: text " · from OpenMIDI"
+    if notes != "":
+      details:
+        summary: text "Setting it up"
+        p(class = "notes"): text notes
+    tdiv(class = "row"):
+      button(class = "btn small", title = "Another device of the gear list in its place: its uses carried over where they match"):
+        text "Change…"
+        proc onclick(ev: Event, v: VNode) = adding = Adding(replace: id, focus: true)
+      if n.len > 0:
+        button(class = "btn small", title = "The gear list's map of it has parts this lacks, or has otherwise"):
+          text "Update to the list's map… (" &
+               (if adds > 0: $adds & " new" else: "") & (if adds > 0 and n.len > adds: ", " else: "") &
+               (if n.len > adds: $(n.len - adds) & " differ" else: "") & ")"
+          proc onclick(ev: Event, v: VNode) = open_update(id)
+
 proc pick_button(): VNode
 proc panel_button(): VNode
 proc pedal_controls(): VNode
@@ -2936,6 +3144,40 @@ proc add_group_clicked() =
       click_use = CLICK_EDIT
       select("group", id)
       group_edit = id
+
+proc empty_rig(): bool =
+  ## A rig with nothing yet: no device, no gear, no controls (a new user's first).
+  not drawn.present and doc.own_gear_ids.len == 0 and doc{"controls"}.get_elems.len == 0 and
+    doc{"groups"}.get_fields.len == 0
+
+const START_EXAMPLE = "clovis-comet"   ## Start a rig's example
+
+proc open_start_example() =
+  ## The example, in place of the empty rig it starts from (nothing done to it yet).
+  if empty_rig() and past.len == 0:
+    storage_drop(cstring(RIG_KEY & doc.rig_id))
+    rig_order.keep_it_if(it != doc.rig_id)
+  for (id, _, text) in EXAMPLE_DOCS:
+    if id == START_EXAMPLE: add_rig(parse_json(text))
+
+proc start_card(): VNode =
+  ## Where the drawing goes, while the rig has nothing: what it runs on, or an example.
+  build_html(tdiv(class = "startcard")):
+    h3: text "Start a rig"
+    p(class = "hint"): text "First what it runs on; then + Gear for what it controls."
+    tdiv(class = "choices"):
+      button(class = "choice first"):
+        bold: text "Connect"
+        small: text "Your iCap'n over USB: the rig drawn for it"
+        proc onclick(ev: Event, v: VNode) = connect_now(true)
+      button(class = "choice"):
+        bold: text "Add an iCap'n"
+        small: text "From the list: a pedal, or a board of your own"
+        proc onclick(ev: Event, v: VNode) = add_gear_clicked()
+      button(class = "choice"):
+        bold: text "Open an example"
+        small: text "Clovis Comet: a whole rig, ready to play"
+        proc onclick(ev: Event, v: VNode) = open_start_example()
 
 proc body_class(rel: seq[(string, string)]): string =
   ## The pedal's body: picked, pickable (the Pedal), in a group being chosen.
@@ -3032,6 +3274,7 @@ proc left(): VNode =
               tdiv(class = "exps"):
                 for j in 1 .. drawn.jacks: exp_row(j, rel)
               if drawn.encoder: enc_button(rel)
+      elif not drawn.present and empty_rig(): start_card()
       if not (drawn.present and folded("pedal")): page_tabs(rel)
       pad_rows(rel)
 
@@ -6134,6 +6377,7 @@ proc gear_panel(id: string): VNode =
     tdiv(class = "kind"): text "Gear"
     text_in(g.name_of(id), "Name", proc (v: string) =
       if v != "": upd(proc (g: JsonNode) = g["name"] = %v), "in name")
+    if not g.does_nothing or g{"device"} != nil: from_list_box(id)
     if g.does_nothing:
       h4: text "What is it?"
       hint("Picks a starting point. You can change everything afterwards.")
@@ -6802,6 +7046,8 @@ proc render(): VNode =
     left()
     right()
     if adding != nil: gear_picker()
+    if replacing != nil: replace_view()
+    if updating != nil: update_view()
     if sync_open: sync_view()
     if fw_dlg != nil: firmware_view()
     if learn_gear != "": learn_view()
@@ -7030,6 +7276,8 @@ proc start() =
           adding.query = ""
           adding.hi = 0
         else: adding = nil
+      elif replacing != nil: replacing = nil
+      elif updating != nil: updating = nil
       elif learn_gear != "": learn_close()
       elif drag.on: drag_cancel()
       elif picking != nil: picking = nil

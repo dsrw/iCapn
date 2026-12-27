@@ -198,6 +198,11 @@ name and needs none.
 - **`actions`**: named messages with nothing remembered. `release` is sent when
   the control that did the action is let go (looper "record while held",
   note on/off).
+- **`device`**: the gear list's device the gear came from (`"helix"`, the editor's library:
+  db/SCHEMA.md), a word. The editor's (its panel's setup notes, Change…, Update to the list's
+  map: ADVANCED-EDITOR.md, "Adding gear"); the pedal keeps it with the rig's source and
+  ignores it. Refused on the Pedal, and when it isn't a word; one the list no longer has is
+  fine.
 - **`refresh`** (gear with pads): how often, in whole seconds, the pedal sends
   the lights of the pads it plays again until their controller answers its
   Device Inquiry (CONTROLLERS.md, "Finding the controller"): 0 (never) to 31, 2 when

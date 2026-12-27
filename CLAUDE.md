@@ -71,7 +71,9 @@ Two layers (see memory `icaptain-binding-layers`):
   (host against host, every pass), `node sim/mirror_lockstep.mjs` (the uf2 on nemu against
   the host mirror over SysEx, with faults), `node sim/mirror_perf.mjs` (core1's cost).
   Add gear (the gear list searched, `web/editor/app/gear_picker.nim`: ADVANCED-EDITOR.md, "Adding gear"):
-  `node sim/editor_gear_picker_selftest.mjs` (Chrome).
+  `node sim/editor_gear_picker_selftest.mjs` (Chrome). Gear that remembers its device (the rig's `device`: its panel's
+  From the gear list, Change…, Update to the list's map, `gear_change.nim`) and the empty first launch (Start a rig;
+  `?example` opens one for the tests): `node sim/editor_gear_change_selftest.mjs` (Chrome).
   The device a rig is drawn for (`web/editor/app/device.nim`, the rig's `editor.board`, never sent:
   ADVANCED-EDITOR.md, "The device"): `node sim/editor_device_selftest.mjs` (Chrome).
   The editor and a pedal (or the simulator) both changing the rig at once:

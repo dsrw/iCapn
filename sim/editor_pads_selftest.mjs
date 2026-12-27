@@ -96,7 +96,7 @@ async function scenario(engine, base) {
     for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
   };
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=${engine}` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=${engine}` });
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(H);
     // The open rig, given the MPK's pads, a DAW to record on and A1 a control.

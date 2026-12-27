@@ -4,7 +4,7 @@
 ##   nim c -r --hints:off tests/test_editor_model.nim
 
 import std/[json, os, unittest, tables, strutils, sequtils, algorithm]
-import ../web/editor/app/[model, check, gear_picker]
+import ../web/editor/app/[model, check, gear_picker, gear_change]
 from ../web/editor/app/connect import rig_key
 from ../src/icaptain/rules/document import palette_for, merge, source_json, blob_parts
 from ../src/icaptain/rules/learn_table import learn_table, learn_text
@@ -2881,3 +2881,133 @@ suite "Add gear: the gear list searched":
 
   test "a name from words typed":
     check title_case("bluguitar amp1") == "Bluguitar Amp1" and title_case("  ") == ""
+
+suite "gear that remembers its device (Change…, Update)":
+  proc listed(id: string): (JsonNode, string) =
+    var d = new_doc()
+    let g = d.add_gear()
+    d.apply_template(g, id)
+    (d, g)
+  proc step(d: JsonNode, i: int, kind, gid, part: string, option = ""): JsonNode =
+    let c = d.ensure_control(sw(i))
+    result = new_step(kind)
+    c.steps.add result
+    d.set_step_target(result, gid)
+    d.set_step_part(result, part)
+    if option != "": result["option"] = %option
+
+  test "gear from the list says which device; it goes to the pedal and comes back":
+    var (d, g) = listed("helix")
+    check d.gear(g)["device"].get_str == "helix" and d.gear(g).listed_device == known_device("helix")
+    check d.problems.len == 0 and playable(d)["gear"][g]["device"].get_str == "helix"
+    discard d.step(1, "pick", g, "preset", "01b")
+    uploads(d)
+    let up = pedal_upload(d)
+    let parts = blob_parts(up.config)
+    check parts.len > 3 and source_json(parts[3])["gear"][g]["device"].get_str == "helix"   # (in the source the pedal keeps)
+    var c = default_config()
+    load_config_blob(up.config, c)                                    # (the firmware's reader takes it)
+    check c.switches.len > 0
+    let back = merge(parts[1], source_json(parts[3]), parse_json(parts[0]), parse_json(parts[2])).doc
+    check back["gear"][g]["device"].get_str == "helix"
+    var bad = d.copy
+    bad["gear"][g]["device"] = %3
+    check "device" in pedal_upload(bad).error
+    var none = new_doc()                                              # a starter: none
+    let s = none.add_gear()
+    none.apply_template(s, "effect")
+    check none.gear(s){"device"} == nil and none.gear(s).listed_device == -1
+    none.gear(s)["device"] = %"no_such_device"                        # one the list no longer has: it works
+    check none.gear(s).listed_device == -1 and none.problems.len == 0 and update_items(none, s).len == 0
+    uploads(none)
+    check known_notes(known_device("helix")).contains("MIDI PC Receive") and known_notes(known_device("akai_pads")) != ""
+
+  test "parts and options matched: the same id, else the same name, else (options) the same value":
+    let helix = listed_gear(known_device("helix"))
+    let stomp = listed_gear(known_device("line6_hx_stomp"))
+    let m = match_parts(helix, stomp)
+    check m["preset"] == "preset" and m["snapshot"] == "snapshot" and m["tap"] == "tap"
+    check m["reverse"] == "loop_reverse" and m["half_speed"] == "loop_half"        # by name
+    check "looper" notin m and "undo" notin m and "setlist" notin m
+    let o = match_options(helix.list_part("preset"), stomp.list_part("preset"))
+    check o["01a"] == "p01a" and o["01b"] == "p01b"
+    check "s4" notin match_options(helix.list_part("snapshot"), stomp.list_part("snapshot"))
+
+  test "Change…: Helix to HX Stomp, the steps going on to its parts, the rest to pick again":
+    var (d, g) = listed("helix")
+    d.gear(g)["channel"] = %5
+    discard d.step(1, "pick", g, "preset", "01b")
+    discard d.step(2, "pick", g, "snapshot", "s4")
+    discard d.step(3, "toggle", g, "looper")
+    discard d.step(4, "toggle", g, "reverse")
+    discard d.step(5, "trigger", g, "tap")
+    d.gear(g).list_part("snapshot").option("s2")["do"] = %*[{"op": "trigger", "gear": g, "part": "tap"}]
+    let gr = d.add_group()
+    d.group(gr)["sets"] = %*{g: {"snapshot": "s3", "looper": true}}
+    for i in 1 .. 5: d.auto_light(d.control(sw(i)))
+    check d.problems.len == 0
+    let k = known_device("line6_hx_stomp")
+    let plan = replace_plan(d, g, k)
+    check plan.name == "HX Stomp" and not plan.named and plan.channel == 5
+    check "Preset" in plan.kept and "Looper reverse" in plan.kept and "Tap tempo" in plan.kept
+    check plan.lost == @["Looper"] and plan.more > 0
+    check plan.unpicked.len == 2                                        # switch 2's snapshot, switch 3's looper
+    check plan.unpicked.any_it(it.what == "switch 2") and plan.unpicked.any_it(it.what == "switch 3")
+    check d.gear(g)["name"].get_str == "Helix"                          # (only a plan)
+    d.replace_device(g, k)
+    let n = d.gear(g)
+    check n["name"].get_str == "HX Stomp" and n["channel"].get_int == 5 and n["device"].get_str == "line6_hx_stomp"
+    check d.control(sw(1)).steps[0]["option"].get_str == "p01b"
+    check d.control(sw(2)).steps[0]["part"].get_str == "snapshot" and d.control(sw(2)).steps[0]["option"].get_str == ""
+    check d.control(sw(3)).steps[0]["part"].get_str == ""
+    check d.control(sw(4)).steps[0]["part"].get_str == "loop_reverse"
+    check d.control(sw(4))["light"]["when"]["part"].get_str == "loop_reverse"
+    check d.control(sw(5)).steps[0]["part"].get_str == "tap"
+    check n.list_part("snapshot").option("s2")["do"] == %*[{"op": "trigger", "gear": g, "part": "tap"}]
+    check d.group(gr)["sets"][g] == %*{"snapshot": "s3"}                # (the looper it set: gone)
+    check d.problems == plan.doc.problems and d.problems.len == 2
+    # renamed by the user: its name kept; back to the Helix: the snapshot's option comes back by name
+    d.gear(g)["name"] = %"Board"
+    d.replace_device(g, known_device("helix"))
+    check d.gear(g)["name"].get_str == "Board" and d.control(sw(1)).steps[0]["option"].get_str == "01b"
+    check d.control(sw(4)).steps[0]["part"].get_str == "reverse"
+
+  test "Change… on gear set up by hand: found in the list, its uses kept where the names match":
+    var d = new_doc()
+    let g = d.add_gear()
+    d.apply_template(g, "looper")                       # Record (held), Play, Undo, Clear
+    discard d.step(1, "trigger", g, "play")
+    check d.gear(g){"device"} == nil and d.default_named(g)
+    let plan = replace_plan(d, g, known_device("helix"))
+    check plan.name == "Helix" and plan.unpicked.len == 1 and plan.lost == @["Play"]
+    d.gear(g)["name"] = %"Loop box"
+    check not d.default_named(g) and replace_plan(d, g, known_device("helix")).name == "Loop box"
+
+  test "Update to the list's map: what it lacks added, what differs only when picked, the user's own kept":
+    var (d, g) = listed("helix")
+    check update_items(d, g).len == 0
+    let gg = d.gear(g)
+    gg.list_part("snapshot")["name"] = %"Snap"                     # the user's: renamed
+    gg.toggle_part("looper")["cc"] = %99                           # the user's: another CC
+    d.delete_part(g, "tap")                                        # (as if the list added it since)
+    discard d.add_capability(g, W_KNOB)                            # one of the user's own
+    discard d.step(1, "trigger", g, "next_snapshot")
+    d.gear(g).toggle_part("looper")["do_on"] = %*[{"op": "trigger", "gear": g, "part": "next_snapshot"}]
+    let items = update_items(d, g)
+    check items.len == 3
+    let tap = items.filter_it(it.id == "tap")
+    check tap.len == 1 and tap[0].added and tap[0].name == "Tap tempo"
+    let snap = items.filter_it(it.id == "snapshot")
+    check snap.len == 1 and not snap[0].added and "“Snap” here" in snap[0].what
+    let loop = items.filter_it(it.id == "looper")
+    check loop.len == 1 and "CC 99 here" in loop[0].what
+    var d2 = d.copy
+    d2.apply_update(g, @["tap"])                                   # the default: only what it lacks
+    let g2 = d2.gear(g)
+    check g2.action("tap") != nil and g2.list_part("snapshot")["name"].get_str == "Snap"
+    check g2.toggle_part("looper")["cc"].get_int == 99 and g2.knobs.len == d.gear(g).knobs.len
+    check update_items(d2, g).len == 2
+    d2.apply_update(g, @["looper", "snapshot"])                    # picked: the list's, its steps kept
+    check d2.gear(g).toggle_part("looper")["cc"].get_int != 99 and d2.gear(g).list_part("snapshot")["name"].get_str == "Snapshot"
+    check d2.gear(g).toggle_part("looper")["do_on"].len == 1 and update_items(d2, g).len == 0
+    check d2.control(sw(1)).steps[0]["part"].get_str == "next_snapshot" and d2.problems.len == 0

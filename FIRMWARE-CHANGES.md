@@ -1831,3 +1831,13 @@ toe (11) and the boot message (31).
    - App: slot A 643,332 bytes (+800).
    - Checked by `test_sysex` (a standard jack: its knob on the screen, not the status; a jack
      in the program: "Mix" of "Delay", the knob's range; a MiniLab knob's, then a jack's at once).
+
+92. **The built-in demo rigs written again.** Done, verified in host tests. 91 gave a continuous
+   jack in the program a param of its own, so the demo rigs built into the firmware
+   (`demo_rigs_data.nim`, from `dsl/examples` by `tools/demo_rigs.nim`) were no longer what the
+   editor sends for them now; written again, nothing else changed. (Gear's `device`, the gear
+   list's id the editor keeps, needs nothing here: it goes in the rig's source, which the pedal
+   keeps as bytes and never reads.)
+   - App: slot A 643,340 bytes (+8).
+   - Checked by `test_editor_model` ("the firmware's demo rigs": each is what the editor would
+     send now).

@@ -84,7 +84,7 @@ async function scenario(base) {
     await ev(H);
   };
   try {
-    await b.send('Page.navigate', { url: `${base}/web/editor/app/?engine=host` });
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=host` });
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await drawnFor(null);
     check('a rig that names no device: an STD10 (10 switches in rows of five, 2 jacks, the encoder, the screen; "Pedal")',
