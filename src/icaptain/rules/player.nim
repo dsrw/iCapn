@@ -488,10 +488,12 @@ const
     ## its last turn (`viewing`; the Status setting says whether).
 
 proc knob_name(self: Player, i: int): string =
-  ## Param i's knob as its gear and name ("Muff Level"; the name alone without one).
-  let p = self.rt.prog
-  result = self.rt.knob_text(p.param_channel(i), p.param_cc(i))
-  if result == "": result = p.str(p.param_label(i))
+  ## Param i's knob as the pedal's knob screen names it ("Muff Level": its
+  ## gear left out, as there).
+  result = self.rt.knob_info(i).name
+  if result == "":
+    let p = self.rt.prog
+    result = self.rt.knob_text(p.param_channel(i), p.param_cc(i))
 
 proc popup(self: var Player, d: int, line2 = "") =
   ## Dial d's knob, its name and value, over its controller's screen (a
@@ -630,6 +632,22 @@ proc viewing*(self: Player, now: int64): int =
 
 proc view_info*(self: Player, i: int): EditKnob = self.rt.knob_info(i)
   ## That knob as the screen shows it.
+
+proc view_rgb*(self: Player, i: int): int =
+  ## That knob's color, 0xRRGGBB: as editing it on the pedal shows it (the
+  ## first switch whose knobs to edit have it: the rig's color for it, else its
+  ## place's, `knob_color`); its own, else the first place's, when none does.
+  let p = self.rt.prog
+  for c in 0 ..< p.count(H_CONTROLS):
+    if p.ctl_kind(c) != CK_SWITCH: continue
+    let first = p.ctl_first_param(c)
+    for k in 0 ..< p.ctl_params(c):
+      let j = first + k
+      if p.param_word(j) == p.param_word(i) and p.param_cc(j) == p.param_cc(i):
+        let own = p.param_rgb(j)
+        return (if own >= 0: own else: knob_rgb(k))
+  let own = p.param_rgb(i)
+  if own >= 0: own else: knob_rgb(0)
 
 proc take_sysex*(self: var Player): seq[seq[uint8]] =
   ## What goes to the controllers since the last call (a MiniLab's pad

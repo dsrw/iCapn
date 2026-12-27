@@ -1643,7 +1643,7 @@ window.ICAPN_EXAMPLES = {
   ],
   "display": {
    "switches": true,
-   "status": "always",
+   "status": "changes",
    "log_midi": "both",
    "unlit": 2
   }

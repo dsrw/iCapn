@@ -3163,9 +3163,9 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
   proc lab_doc(encoding = "absolute"): JsonNode =
     result = %*{"icapn": 1, "name": "Lab",
        "gear": {
-         "muff": {"name": "Muff", "channel": 2, "knobs": [
-                    {"id": "level", "name": "Level", "cc": 20},
-                    {"id": "tone", "name": "Tone", "cc": 21, "min": 0, "max": 10}]},
+         "muff": {"name": "Guitar", "channel": 2, "knobs": [   # (named as the owner's: the pedal's names)
+                    {"id": "level", "name": "Muff Level", "cc": 20},
+                    {"id": "tone", "name": "Muff Tone", "cc": 21, "min": 0, "max": 10}]},
          "lab": {"name": "MiniLab 3", "channel": 1, "pad_channel": 10, "controller": "minilab3",
                  "dials": [{"id": "k1", "name": "Knob 1", "cc": 86}, {"id": "k2", "name": "Knob 2", "cc": 87}],
                  "faders": [{"id": "f1", "name": "Fader 1", "cc": 14}],
@@ -3393,7 +3393,7 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     let i = pl.viewing(1000)
     check i >= 0 and not pl.knob_editing
     let info = pl.view_info(i)
-    check info.gear == "Muff" and info.name == "Tone" and info.lo == 0 and info.hi == 10
+    check info.gear == "Guitar" and info.name == "Muff Tone" and info.lo == 0 and info.hi == 10
     check pl.viewing(2900) == i and pl.viewing(3000) == -1
     pl.switch_edge(1, true, 3100)                                       # the pedal's own: no view
     pl.switch_edge(1, false, 3150)

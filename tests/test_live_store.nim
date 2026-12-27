@@ -677,7 +677,7 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
     check heard.count(@[0x96'u8, 36, 4]) in 2 .. 5
 
 const LAB_DOC = """{"icapn": 1, "name": "Lab",
-  "gear": {"muff": {"name": "Muff", "channel": 2, "knobs": [{"id": "level", "name": "Level", "cc": 20}]},
+  "gear": {"muff": {"name": "Guitar", "channel": 2, "knobs": [{"id": "level", "name": "Muff Level", "cc": 20}]},
            "lab": {"name": "MiniLab 3", "channel": 1, "pad_channel": 10, "controller": "minilab3",
                    "dials": [{"id": "k1", "name": "Knob 1", "cc": 86}],
                    "pads": [{"id": "p1", "name": "Pad 1", "note": 36}]},
@@ -796,7 +796,7 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
         check not ui.ui.knob_edit.on
       else:
         check ui.ui.knob_edit.on and ui.ui.knob_edit.view and not ui.ui.knob_edit.edits
-        check ui.ui.knob_edit.gear == "Muff" and ui.ui.knob_edit.name == "Level" and ui.ui.knob_edit.value == 70
+        check ui.ui.knob_edit.gear == "Guitar" and ui.ui.knob_edit.name == "Muff Level" and ui.ui.knob_edit.value == 70
         check ui.ui.screen == SC_MAIN
       for k in 0 ..< 4: app.both_cores(ui, 500)
       check not ui.ui.knob_edit.on

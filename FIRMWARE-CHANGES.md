@@ -1670,3 +1670,18 @@ toe (11) and the boot message (31).
      (`test_live_store`), `test_editor_model` ("a MiniLab 3"), `node sim/minilab_selftest.mjs`
      (both engines) and `node sim/editor_minilab_selftest.mjs` (Chrome: the row's popup,
      then its text, a footswitch's change as text, the pads' channel).
+
+84. **A MiniLab 3's popup names the knob as the pedal does; the pedal's view of it in its
+   editing color.** Done, verified in host tests, on both simulator engines and on the
+   owner's pedal and MiniLab (2026-12-27, bridged on a Mac).
+   - **The popup's line 1** (and its text for other changes) is the knob's name as the
+     pedal's knob screen shows it (`player.knob_name`: `knob_info`'s name, a TH-U Guitar's
+     "Muff Level"), not the gear and knob together ("TH-U Guitar Muff Level"), which the
+     MiniLab scrolled and hid before it was read.
+   - **The pedal's 2 s view** of a knob a MiniLab turned is in the color editing it on the
+     pedal gives it (`player.view_rgb`: the first switch whose knobs to edit have it, the
+     rig's color for it, else its place's), not always the first place's orange.
+   - Checked by `test_rules` ("a MiniLab 3's knobs, faders and pads"), `test_all`
+     (`test_live_store`), `node sim/minilab_selftest.mjs` (a switch's second knob turned:
+     teal) and `node sim/editor_minilab_selftest.mjs`; their rigs' gear now named as the owner's are
+     ("Guitar", its knobs "Muff Level" and "Muff Tone").

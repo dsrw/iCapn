@@ -54,8 +54,8 @@ function rig({ encoding = 'absolute', status = 'changes' } = {}) {
     display: { status, log_midi: 'none' },   // (the home screen still: its MIDI log off)
     edit_knobs: { hold_ms: 1000 },
     gear: {
-      muff: { name: 'Muff', channel: 2, knobs: [{ id: 'level', name: 'Level', cc: 20 },
-                                                { id: 'tone', name: 'Tone', cc: 21, min: 0, max: 10 }] },
+      muff: { name: 'Guitar', channel: 2, knobs: [{ id: 'level', name: 'Muff Level', cc: 20 },   // (named as
+                                                  { id: 'tone', name: 'Muff Tone', cc: 21, min: 0, max: 10 }] },  // the pedal's knob screen names it)
       lab,
       daw: { name: 'DAW', channel: 3, toggles: [{ id: 'rec', cc: 30 }] } },
     controls: [
@@ -252,6 +252,15 @@ function differs(lcd, before) {
         JSON.stringify(out.filter((m) => m[0] === 0xb1)));
   check('...its popup\'s bar the value over the range (9 of 10: 114)', lab.popups.at(-1) === '3 114 Muff Tone|9',
         JSON.stringify(lab.popups.slice(-1)));
+  lab.run(150);
+  {                                                     // (switch 1 edits it second: teal, not the first's orange)
+    const near = (rgb) => { let n = 0; for (let i = 0; i < lcd.fb.length; i += 4)
+      if (Math.abs(lcd.fb[i] - (rgb >> 16)) < 24 && Math.abs(lcd.fb[i + 1] - ((rgb >> 8) & 255)) < 24 && Math.abs(lcd.fb[i + 2] - (rgb & 255)) < 24) n++;
+      return n; };
+    const teal = near(0x00c8b4), orange = near(0xff7a00);
+    check('...the pedal shows it in its color as editing it there does (switch 1\'s second knob: teal)', teal > 100 && orange < teal / 4,
+          `teal ${teal}, orange ${orange}`);
+  }
   lab.run(2500); lab.took();
 
   // The pedal's own knob editing: switch 1 held, the encoder.

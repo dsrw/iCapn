@@ -1716,7 +1716,7 @@ proc publish_status(self: var IoApp): bool =
       let info = self.rules.view_info(i)
       s.view_on = true
       s.edit_sel = 0
-      s.edit_rgbs[0] = int32(knob_rgb(0))
+      s.edit_rgbs[0] = int32(self.rules.view_rgb(i))
       for c in 0 ..< min(info.name.len, EDIT_NAME_LEN - 1): s.edit_name[c] = info.name[c]
       s.edit_value = int16(info.value); s.edit_lo = int16(info.lo); s.edit_hi = int16(info.hi)
       for c in 0 ..< min(info.gear.len, EDIT_NAME_LEN - 1): s.edit_gear[c] = info.gear[c]

@@ -68,7 +68,7 @@ const LAB = {
   faders: [{ id: 'f1', name: 'Fader 1', cc: 14 }],
   pads: [{ id: 'p1', name: 'Pad 1', note: 36 }, { id: 'p2', name: 'Pad 2', note: 37 }],
 };
-const MUFF = { name: 'Muff', channel: 2, knobs: [{ id: 'level', name: 'Level', cc: 20 }, { id: 'tone', name: 'Tone', cc: 21 }] };
+const MUFF = { name: 'Guitar', channel: 2, knobs: [{ id: 'level', name: 'Muff Level', cc: 20 }, { id: 'tone', name: 'Muff Tone', cc: 21 }] };
 const CONTROLS = [
   { kind: 'dial', gear: 'lab', part: 'k1', knob: { gear: 'muff', part: 'level' } },
   { kind: 'pad', gear: 'lab', part: 'p2', on: { press: [{ op: 'toggle', gear: 'host', part: 'rec' }] },

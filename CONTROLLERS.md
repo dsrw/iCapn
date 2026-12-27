@@ -142,7 +142,8 @@ knobs and faders on channel 1, its pads on 10 (`pad_channel`), its knobs
 absolute.
 
 - **Its screen, answering it**: a knob or fader turned on the MiniLab is
-  answered at once with a popup: line 1 the gear and knob ("Muff Level"), line
+  answered at once with a popup: line 1 the knob's name as the pedal's knob
+  screen shows it (a TH-U Guitar's "Muff Level": its gear left out), line
   2 the value (a fader not yet picked up: "Move up to 64"), its bar the value
   over the knob's range scaled to 0–127. Every message it sends gets one, the
   value as it now is (at the knob's end too). The MiniLab shows a popup only
@@ -157,8 +158,10 @@ absolute.
   first at once, then the latest). 31 characters a line at most.
 - **The pedal's screen**: a knob or fader turned on the MiniLab shows the
   knob on the pedal for 2 s after the last turn (`player.VIEW_MS`): the
-  knob-editing panel (gear, name, value, its bar) over the home screen,
-  display only: no footswitch labels change, the switches play as ever, the
+  knob-editing panel (gear, name, value, its bar) over the home screen, in
+  the color editing it on the pedal gives it (the first switch whose knobs to
+  edit have it: the rig's color for it, else its place's; the first place's
+  when no switch edits it: `player.view_rgb`), display only: no footswitch labels change, the switches play as ever, the
   encoder is the encoder, nothing to end it. Only with the rig's Status on
   change or always (never off); not for the pedal's own changes. A knob the
   pedal is editing just updates its edit screen.
