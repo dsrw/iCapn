@@ -7,7 +7,7 @@
 // color reach the editor; a footswitch's step on the Level shows as the MiniLab's text;
 // Pad 2 pressed sends on channel 10; the gear's panel shows the pads' channel, and
 // sets it; Select opens a knob's panel, where Moving it turns adds a gear knob; a pad's
-// Same as… picks footswitch 3 on the drawing (a link mark on the pad; the switch's panel
+// Mirrors a footswitch (a mode) picks footswitch 3 on the drawing (a link mark on the pad; the switch's panel
 // lists it), a fader's an expression jack (a footswitch refused), a footswitch's a pad
 // (pressed, the pad's step); the
 // gear's panel sets the knobs' encoding (absolute: Play sends where the knob is, and
@@ -203,12 +203,13 @@ async function scenario(engine, base) {
     }
     check('...knob 2 shows it, named as the pedal\'s knob screen does', await until(`/Muff Tone/.test(__t.dial('k2').textContent) && !/Guitar/.test(__t.dial('k2').textContent)`, 5000),
           await ev(`__t.dial('k2').textContent`));
-    // Same as…: a pad as a footswitch, a fader as an expression jack.
-    const clickBtn = (words) => `(() => { const b = [...document.querySelectorAll('.form button')].find((x) => x.textContent === ${JSON.stringify(words)});
+    // Mirroring (a mode): a pad a footswitch, a fader an expression jack.
+    const clickBtn = (words) => `(() => { const b = [...document.querySelectorAll('.form button')].find((x) => x.textContent === ${JSON.stringify(words)} ||
+      x.querySelector('b')?.textContent === ${JSON.stringify(words)});
       if (!b) return 0; b.click(); return 1; })()`;
     await ev(`__t.hit(__t.pad('p1'))`);
     await until(`__t.title() === 'Pad Pad 1'`, 3000);
-    check('Pad 1\'s panel: Same as…', await until(clickBtn('Same as…'), 3000));
+    check('Pad 1\'s panel: its modes, Mirrors a pad or switch the fourth', await until(clickBtn('Mirrors a pad or switch'), 3000));
     check('...the drawing offers the footswitches; the jacks (not set up as switches) dimmed',
           await until(`document.querySelector('#left .sw[data-id="3"]').classList.contains('target') &&
                        document.querySelector('#left [data-t="exp"][data-id="1"]').classList.contains('dimmed')`, 3000));
@@ -222,21 +223,21 @@ async function scenario(engine, base) {
           await ev(`__t.title() + ' ' + document.querySelector('.form')?.textContent.slice(-300)`));
     await ev(`__t.hit(__t.dial('f1'))`);
     check('Fader 1\'s panel', await until(`__t.title() === 'Fader 1'`, 3000), await ev(`__t.title()`));
-    await until(clickBtn('Same as…'), 3000);
-    check('Fader 1\'s Same as…: a footswitch refused (dimmed), jack 1 offered',
+    await until(clickBtn('Mirrors a knob or expression pedal'), 3000);
+    check('Fader 1\'s Mirrors a knob or expression pedal: a footswitch refused (dimmed), jack 1 offered',
           await until(`document.querySelector('#left .sw[data-id="3"]').classList.contains('dimmed') &&
                        document.querySelector('#left [data-t="exp"][data-id="1"]').classList.contains('target')`, 3000));
     await ev(`__t.hit(document.querySelector('#left [data-t="exp"][data-id="1"]'))`);
     check('...jack 1 picked: the fader the same as it, its mark "EXP 1"',
           await until(`(__t.doc().controls || []).some((c) => c.kind === 'fader' && c.same_as?.kind === 'expression') &&
                        __t.dial('f1').querySelector('.samemark')?.textContent === '⇄ EXP 1'`, 3000), JSON.stringify(await ev(`__t.doc().controls`)));
-    check('...its panel: the same as Expression jack 1, no knobs of its own', await until(`/The same as Expression jack 1/.test(document.querySelector('.form').textContent) &&
+    check('...its panel: Mirrors Expression jack 1 (that mode on), no knobs of its own', await until(`/Mirrors Expression jack 1/.test(document.querySelector('.form').textContent) &&
           ![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'Moving it turns')`, 3000));
-    await ev(clickBtn('Its own'));
-    check('...Its own: no control (turning nothing)', await until(`!(__t.doc().controls || []).some((c) => c.kind === 'fader')`, 3000));
+    await ev(clickBtn('Turns gear knobs'));
+    check('...Turns gear knobs: no control (turning nothing)', await until(`!(__t.doc().controls || []).some((c) => c.kind === 'fader')`, 3000));
     // A footswitch the same as a pad (the pad played, its steps the footswitch's).
     await ev(`__t.hit(document.querySelector('#left .sw[data-id="9"]'))`);
-    check('Footswitch 9\'s panel: Same as…', (await until(`__t.title() === 'Footswitch 9'`, 3000)) && (await until(clickBtn('Same as…'), 3000)));
+    check('Footswitch 9\'s panel: Mirrors a pad or switch', (await until(`__t.title() === 'Footswitch 9'`, 3000)) && (await until(clickBtn('Mirrors a pad or switch'), 3000)));
     check('...the pads the rig plays offered (Pad 2); Pad 1, itself the same as a footswitch, dimmed',
           await until(`__t.pad('p2').classList.contains('target') && __t.pad('p1').classList.contains('dimmed')`, 3000));
     await ev(`__t.hit(__t.pad('p2'))`);
@@ -245,6 +246,7 @@ async function scenario(engine, base) {
                        c.same_as.part === 'p2' && !c.on) && document.querySelector('#left .sw[data-id="9"] .samemark')?.textContent === '⇄ Pad 2'`, 3000),
           JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.index === 9)`)));
     check('...its panel: no steps of its own', await ev(`![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'When pressed')`));
+    check('...its mode on: Mirrors a pad or switch', await ev(`[...document.querySelectorAll('.form .modes button.on b')].map((b) => b.textContent).join() === 'Mirrors a pad or switch'`));
     await sleep(1500);                              // (the rig to the simulator)
     await ev(`if (__sims.at(-1) !== __esim) { window.__esim = __sims.at(-1);
       const s3 = __esim.sendMidi.bind(__esim); __esim.sendMidi = (m = []) => { __in.push(...m); return s3(m); }; } 1`);
@@ -252,6 +254,30 @@ async function scenario(engine, base) {
     await ev(`__esim.switchDown(8); setTimeout(() => __esim.switchUp(8), 100); 1`);
     check('...footswitch 9 pressed: Pad 2\'s step (Record), its light changes', await until(`__t.light('p2') !== ${JSON.stringify(p2Was)} && __t.light('p2') !== ''`, 5000),
           `${p2Was} -> ${await ev(`__t.light('p2')`)}`);
+    await ev(`__t.hit(document.querySelector('#left .sw[data-id="9"]'))`);
+    await until(`__t.title() === 'Footswitch 9'`, 3000);
+    await ev(clickBtn('Acts on gear'));
+    check('...Acts on gear picked: it mirrors nothing, its own (empty) steps', await until(`(__t.doc().controls || []).some((c) => c.kind === 'switch' &&
+          c.index === 9 && !c.same_as) && [...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'When pressed')`, 3000),
+          JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.index === 9)`)));
+    await until(clickBtn('Mirrors a pad or switch'), 3000);
+    check('...mirroring again: the other footswitches offered too (3), itself dimmed',
+          await until(`document.querySelector('#left .sw[data-id="3"]').classList.contains('target') &&
+                       document.querySelector('#left .sw[data-id="9"]').classList.contains('dimmed')`, 3000));
+    await ev(`__t.hit(document.querySelector('#left .sw[data-id="3"]'))`);
+    check('...footswitch 3 picked: it mirrors footswitch 3', await until(`(__t.doc().controls || []).some((c) => c.kind === 'switch' &&
+          c.index === 9 && c.same_as?.kind === 'switch' && c.same_as.index === 3)`, 3000),
+          JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.index === 9)`)));
+    await ev(`__t.hit(__t.dial('k2'))`);
+    await until(`__t.title() === 'Knob 2'`, 3000);
+    await until(clickBtn('Mirrors a knob or expression pedal'), 3000);
+    check('Knob 2 mirroring: Knob 1 offered, itself dimmed',
+          await until(`__t.dial('k1').classList.contains('target') && __t.dial('k2').classList.contains('dimmed')`, 3000));
+    await ev(`__t.hit(__t.dial('k1'))`);
+    check('...Knob 1 picked: Knob 2 mirrors it, its mark on the cell',
+          await until(`(__t.doc().controls || []).some((c) => c.kind === 'dial' && c.part === 'k2' && c.same_as?.kind === 'dial' &&
+                       c.same_as.part === 'k1') && !!__t.dial('k2').querySelector('.samemark')`, 3000),
+          JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.kind === 'dial')`)));
     await ev(`__t.hit(document.querySelector('#left [data-t="gear"][data-id="lab"]'))`);
     check('the MiniLab\'s panel: Controller, Knobs turn, its knobs and faders',
           await until(`!!document.querySelector('.form select[aria-label="Controller"]') && !!document.querySelector('.form select[aria-label="Knobs turn"]')`, 3000));

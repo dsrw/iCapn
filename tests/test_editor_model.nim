@@ -2716,7 +2716,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.followers(Slot(kind: "encoder")) == @[d.dial_control(id, "enc")]
     check pedal_upload(d).error == "" and d.problems.len == 0
 
-  test "the same as: a pad as a footswitch, a knob or fader as a jack; one shape, one level":
+  test "mirroring: one shape (pressed or turned), one level":
     let (d, id) = lab_doc()
     let pad1 = pad_slot(id, "p1")
     let k8 = d.dial_slot(id, "k8")
@@ -2730,11 +2730,15 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check d.same_refusal(pad1, sw2) == ""
     check d.same_refusal(k8, exp1) == "" and d.same_refusal(f1, exp1) == ""
     check d.same_refusal(pad1, exp2) == ""                # a pad, a jack that's a switch
-    check "set up as a switch" in d.same_refusal(k8, exp2)
-    check "isn't set up as a switch" in d.same_refusal(pad1, exp1)
-    check "only a pad" in d.same_refusal(k8, sw2)
+    check "it's pressed, and a knob is turned" in d.same_refusal(k8, exp2)
+    check "set the jack up as a switch" in d.same_refusal(pad1, exp1)
+    check "it's pressed, and a knob is turned" in d.same_refusal(k8, sw2)
     check "only a controller's encoder" in d.same_refusal(k8, Slot(kind: "encoder"))
-    check "only a pad, a knob or a fader" in d.same_refusal(enc, exp1)
+    check d.same_refusal(enc, exp1) == ""                 # a controller's encoder, a jack
+    check d.same_refusal(sw2, Slot(kind: "switch", index: 3)) == ""   # a footswitch, a footswitch
+    check d.same_refusal(exp1, sw2) == "" and d.same_refusal(exp2, exp1) == ""   # a jack, either shape
+    check "it's itself" in d.same_refusal(sw2, sw2)
+    check "it's itself" in d.same_refusal(Slot(kind: "encoder"), Slot(kind: "encoder"))
     d.ensure_control(pad1).steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": "tuner"}
     d.set_same(pad1, sw2)
     check d.control(pad1) == %*{"kind": "pad", "gear": id, "part": "p1", "same_as": {"kind": "switch", "index": 2}}
@@ -2751,6 +2755,26 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     d.set_same(pad1, Slot())
     check d.control(pad1) != nil and d.control(pad1){"same_as"} == nil
 
+  test "mirroring a controller's knob: picked, shown; one that goes, its mirror its own again":
+    let (d, id) = lab_doc()
+    let k1 = d.dial_slot(id, "k1")
+    let k8 = d.dial_slot(id, "k8")
+    let exp2 = Slot(kind: "expression", index: 2)
+    check "turns nothing yet" in d.same_refusal(k8, k1)
+    d.add_dial_knob(id, "k1", "muff", "level")
+    check d.same_refusal(k8, k1) == "" and d.same_refusal(exp2, k1) == "" and
+          d.same_refusal(Slot(kind: "encoder"), k1) == ""
+    d.set_same(k8, k1)
+    d.set_same(exp2, k1)
+    check d.dial_control(id, "k8") == %*{"kind": "dial", "gear": id, "part": "k8", "same_as": {"kind": "dial", "gear": id, "part": "k1"}}
+    check d.same_of(exp2) == k1 and d.followers(k1).len == 2
+    check "one level" in d.same_refusal(d.dial_slot(id, "f1"), k8)
+    let up = pedal_upload(d)
+    check up.error == "" and "expression 2" in up.advanced
+    d.set_dial_knob(id, "k1", 0, "", "")                  # Knob 1 turns nothing: gone, and its mirrors their own
+    d.prune
+    check d.dial_control(id, "k8") == nil and d.control(exp2){"same_as"} == nil
+
   test "a footswitch the same as a pad: a played pad only, one level; advanced, read back":
     let (d, id) = lab_doc()
     let pad1 = pad_slot(id, "p1")
@@ -2758,8 +2782,8 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     let sw6 = Slot(kind: "switch", index: 6)
     check "doesn't play that pad" in d.same_refusal(sw6, pad1)
     d.ensure_control(pad1).steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": "tuner"}
-    check d.same_refusal(sw6, pad1) == ""
-    check "only a footswitch" in d.same_refusal(d.dial_slot(id, "k1"), pad1)
+    check d.same_refusal(sw6, pad1) == "" and d.same_refusal(pad2, pad1) == ""   # (a pad, a pad)
+    check "it's pressed, and a knob is turned" in d.same_refusal(d.dial_slot(id, "k1"), pad1)
     d.ensure_control(sw6).steps.add %*{"op": "toggle", "gear": PEDAL_ID, "part": "tuner"}
     d.set_same(sw6, pad1, d.page_ids[0])
     check d.control(sw6, d.page_ids[0]){"on"} == nil

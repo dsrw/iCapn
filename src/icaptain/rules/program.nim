@@ -35,8 +35,8 @@
 ##                                  (up + 1) shl 8; 0: the board's), its
 ##                                  controller (a pad's, CONTROLLERS.md: its number
 ##                                  in the controllers block | its place there shl 8;
-##                                  -1: none, Akai's), what it's the same as (`same_word`;
-##                                  -1: nothing: CONTROLLERS.md, "The same as")
+##                                  -1: none, Akai's), what it mirrors (`same_word`;
+##                                  -1: nothing: CONTROLLERS.md, "Mirroring")
 ##   inbound     INBOUND_WORDS each: event, channel (0 = any), number (-1 = any), code offset,
 ##                                  owning control (-1: global)
 ##   params      PARAM_WORDS each:   channel (a `channel_word`), cc, min, max, default, step, label,
@@ -73,7 +73,9 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 19          ## 19: the same as (a pad, dial, fader or encoder on a controller as a
+  FORMAT_VERSION* = 20          ## 20: mirroring between any two of one shape (`same_word`: a dial too;
+                                ## a footswitch, a jack and the encoder mirroring), a jack's presses
+                                ## 19: the same as (a pad, dial, fader or encoder on a controller as a
                                 ## second copy of one of the pedal's controls, a footswitch as a pad:
                                 ## CONTROLLERS.md), a dial's knobs (several, each a param over a
                                 ## range), a controller's encoder
@@ -106,6 +108,8 @@ const
   DIAL_WORDS* = 8
   MAX_CONTROLLERS* = 8
   MAX_DIALS* = 32
+  SAME_DIAL* = 0x400         ## a `same_word` naming a dial
+  SAME_PRESS* = 0x800        ## ...a jack set up as a switch (pressed, let go)
   MAX_CONTROLS* = 32
   MAX_STACK* = 32
   MAX_BRIDGED* = 16          ## standard switches a program can reach (bridge)
@@ -398,10 +402,18 @@ proc ctl_place*(p: Program, c: int): int =
   if w < 0: 0 else: (w shr 8) and 0x7F
 
 proc same_word*(kind: ControlKind, index: int): int = (ord(kind) shl 8) or (index and 0xFF)
-  ## What a control is the same as (CONTROLLERS.md, "The same as"): footswitch n
-  ## (1-based), expression jack j, the encoder (1), or a pad (its control's number).
+  ## What a control mirrors (CONTROLLERS.md, "Mirroring"): footswitch n (1-based),
+  ## expression jack j, the encoder (1), a pad (its control's number), or a
+  ## controller's dial (`same_dial_word`).
+proc same_dial_word*(d: int): int = SAME_DIAL or (d and 0xFF)
+  ## ...a controller's dial, fader or encoder d (its number in the controllers block).
+proc same_dial*(w: int): int = (if w >= 0 and (w and SAME_DIAL) != 0: w and 0xFF else: -1)
+  ## The dial a `same_word` names; -1: not a dial.
 proc same_kind*(w: int): ControlKind = ControlKind(((w shr 8) and 3))
+  ## (A dial's word: check `same_dial` first.)
 proc same_index*(w: int): int = w and 0xFF
+proc same_pressed*(w: int): bool = w >= 0 and (w and SAME_PRESS) != 0
+  ## A jack's word: it's set up as a switch, so what mirrors it presses it.
 proc ctl_same*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 16)
   ## What control c is the same as (`same_word`); -1: nothing, its own.
 
@@ -457,7 +469,7 @@ proc dial_param*(p: Program, d: int): int = p.w(p.dials_at + 4 + DIAL_WORDS * d)
 proc dial_params*(p: Program, d: int): int = p.w(p.dials_at + 5 + DIAL_WORDS * d)
   ## ...and how many.
 proc dial_same*(p: Program, d: int): int = p.w(p.dials_at + 6 + DIAL_WORDS * d)
-  ## What it's the same as (`same_word`: an expression jack, the encoder); -1: nothing.
+  ## What it mirrors (`same_word`: an expression jack, the encoder, another dial); -1: nothing.
 proc dial_push_cc*(p: Program, d: int): int = p.w(p.dials_at + 7 + DIAL_WORDS * d)
   ## An encoder's push's CC (127 pushed, 0 let go); -1: none.
 proc dial_name*(p: Program, d: int): int = p.w(p.dials_at + 8 + DIAL_WORDS * d)
@@ -662,9 +674,12 @@ proc verify*(p: Program): string =
     if ControlKind(kind) == CK_PAD and p.ctl_controller(c) >= p.controller_count: return "pad controller"
     let sw = p.ctl_same(c)
     if sw != -1:
-      if sw < 0: return "control same"
-      if same_kind(sw) == CK_PAD and (same_index(sw) >= nc or p.ctl_kind(same_index(sw)) != CK_PAD or
-                                      p.ctl_same(same_index(sw)) != -1): return "control same"
+      if sw < 0 or sw >= 0x1000: return "control same"
+      if same_dial(sw) >= 0:
+        if ControlKind(kind) notin {CK_EXPRESSION, CK_ENCODER}: return "control same"   # (the dial: below)
+      elif same_kind(sw) == CK_PAD and (same_index(sw) >= nc or same_index(sw) == c or
+                                        p.ctl_kind(same_index(sw)) != CK_PAD or
+                                        p.ctl_same(same_index(sw)) != -1): return "control same"
   for i in 0 ..< p.count(H_PARAMS):
     if p.param_state(i) < -1 or p.param_state(i) >= ns: return "param state"
   if p.hdr(H_CONTROLLERS) != 0:
@@ -679,7 +694,12 @@ proc verify*(p: Program): string =
       if p.dial_params(d) < 0 or (p.dial_params(d) > 0 and (p.dial_param(d) < 0 or
          p.dial_param(d) + p.dial_params(d) > p.count(H_PARAMS))): return "dial param"
       let sw = p.dial_same(d)
-      if sw != -1 and (sw < 0 or same_kind(sw) notin {CK_EXPRESSION, CK_ENCODER}): return "dial same"
+      if sw != -1 and (sw < 0 or sw >= 0x1000 or (same_dial(sw) < 0 and same_kind(sw) notin {CK_EXPRESSION, CK_ENCODER}) or
+                       (same_dial(sw) >= 0 and (same_dial(sw) >= m or same_dial(sw) == d or
+                                                p.dial_same(same_dial(sw)) != -1))): return "dial same"
+  for c in 0 ..< nc:                       # a control mirroring a dial: one there, its own
+    let d = same_dial(p.ctl_same(c))
+    if d >= 0 and (d >= p.dial_count or p.dial_same(d) != -1): return "control same"
   for i in 0 ..< p.count(H_INBOUND):
     if not entry_ok(p.in_code(i)) or p.in_code(i) == -1: return "inbound offset"
     if p.in_control(i) < -1 or p.in_control(i) >= nc: return "inbound control"

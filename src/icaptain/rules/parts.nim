@@ -123,18 +123,18 @@ proc is_controller_control*(c: JsonNode): bool =
   c != nil and c.kind == JObject and (c{"kind"}.get_str == "pad" or c.is_dial_control)
 
 proc same_as*(c: JsonNode): JsonNode =
-  ## The pedal control (or pad) a control is a copy of (CONTROLLERS.md, "The same as"); nil: none.
+  ## The control a control mirrors (CONTROLLERS.md, "Mirroring"); nil: none.
   if c != nil and c.kind == JObject and c{"same_as"} != nil and c["same_as"].kind == JObject: c["same_as"]
   else: nil
 
 proc same_text*(t: JsonNode): string =
   ## What `same_as` names, as the pedal calls it: "Footswitch 3", "Expression 1", "the encoder",
-  ## "pad lab/p5".
+  ## "pad lab/p5", "dial lab/k2".
   case t{"kind"}.get_str
   of "switch": "Footswitch " & $t{"index"}.get_int(0)
   of "expression": "Expression " & $t{"index"}.get_int(0)
-  of "encoder": "the encoder"
-  of "pad": "pad " & t{"gear"}.get_str & "/" & t{"part"}.get_str
+  of "encoder": (if t{"gear"} == nil: "the encoder" else: "encoder " & t{"gear"}.get_str & "/" & t{"part"}.get_str)
+  of "pad", "dial", "fader": t{"kind"}.get_str & " " & t{"gear"}.get_str & "/" & t{"part"}.get_str
   else: "?"
 
 proc states_list_id*(c: JsonNode): string =

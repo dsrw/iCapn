@@ -212,13 +212,13 @@ Two layers (see memory `icaptain-binding-layers`):
   - An Arturia MiniLab 3 beside the pedal (`CONTROLLERS.md`, `controllers.nim`: every byte of
     it in one table, from community reverse engineering, all unverified): its knobs, faders and
     encoder turn gear knobs as an expression pedal (`dial` / `fader` / `encoder` controls), or
-    are the same as one of the pedal's controls (`same_as`: a pad a footswitch, a knob a jack,
-    the encoder the pedal's), the pedal pops the knob up on its screen and
+    mirror another control of their shape (`same_as`, CONTROLLERS.md "Mirroring": any pressed
+    control another, any turned one another, footswitches and jacks too), the pedal pops the knob up on its screen and
     colors its pads in RGB over SysEx (which Cubasis may not pass). `node sim/minilab_selftest.mjs`
     (a fake MiniLab, both engines: turns, both encodings, the fader's pickup, popups, the pedal's
     2 s view per Status, colors, Arturia's reply, the output looped back, the same as) and
     `node sim/editor_minilab_selftest.mjs` (Chrome: its cells under the pedal, Play's turns, the
-    knobs it turns, Same as…, the gear's settings, "?" / "connected").
+    knobs it turns, mirroring, the gear's settings, "?" / "connected").
   - `hal/pico/radio.nim`: the LC12S config-frame write is a stub (the stock
     module setup works without it).
   - USB VID/PID in `usb_descriptors.c` are placeholders (`0xcafe`/`0x4d49`); never

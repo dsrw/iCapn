@@ -6,6 +6,7 @@
 
 import ./[runtime, gestures, knob_edit]
 import ../models/[midi, palette]
+from ../core import EXP_ON_PCT, EXP_OFF_PCT
 from ../pad import PadBeat, PadColor, init, look_now, pad_light, pad_message_of
 import ../controllers
 
@@ -17,9 +18,9 @@ const
 
 type
   FollowKind* = enum
-    ## A controller's control that's the same as one of the pedal's (CONTROLLERS.md,
-    ## "The same as"): what it did, for core0 to put in below the rig, as the
-    ## pedal's own control (`take_follows`).
+    ## A control mirroring one of the pedal's (CONTROLLERS.md, "Mirroring"): what it
+    ## did, for core0 to put in below the rig, as the pedal's own control
+    ## (`take_follows`).
     FK_SWITCH        ## footswitch `index` (0-based) down (`value` 1) or up (0)
     FK_TURN          ## the encoder turned `value` detents
     FK_PUSH          ## the encoder's push down (1) or up (0)
@@ -45,7 +46,12 @@ type
     pad_next: seq[int64]   ## ...when each light goes again (its gear's `refresh`; -1: not yet sent,
                            ## or never)
     pad_same: seq[int]     ## ...what each is the same as (`same_word`; -1: its own control)
-    sw_look: seq[int]      ## per switch: its LED as it shows (`follow_light`), for the pads the same as it
+    sw_look: seq[int]      ## per switch: its LED as it shows (`follow_light`), for the pads and
+                           ## footswitches mirroring it
+    sw_same: seq[int]      ## ...the footswitch it mirrors (0-based; -1: none): pressed, that's pressed
+    exp_same: seq[int]     ## per jack: what it mirrors (`same_word`; -1: nothing)
+    exp_down: seq[bool]    ## ...set up as a switch (or mirroring one): pressed (`EXP_ON_PCT`)
+    enc_same: int          ## what the pedal's encoder mirrors (`same_word`: a jack, a dial; -1: nothing)
     follow_out: seq[Follow]  ## what the controllers did as the pedal's own controls (`take_follows`)
     jack_at: seq[int]      ## per jack: where it is (core0 says, `jack_is`; a dial the same as it moves it)
     jack_name: seq[string] ## ...the knob it last turned, as a dial's popup names it ("": none yet)
@@ -154,9 +160,16 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
   for i in 0 ..< switches:
     var c = result.rt.control_at(CK_SWITCH, i + 1)
     result.switch_own[i] = -1
-    if c >= 0 and prog.ctl_same(c) >= 0 and same_kind(prog.ctl_same(c)) == CK_PAD:
-      result.switch_own[i] = c                   # the same as a pad: it plays the pad's control
-      c = same_index(prog.ctl_same(c))
+    let w = if c >= 0: prog.ctl_same(c) else: -1
+    result.sw_same.add -1
+    if w >= 0 and same_kind(w) == CK_PAD:
+      result.switch_own[i] = c                   # mirroring a pad: it plays the pad's control
+      c = same_index(w)
+    elif w >= 0 and same_kind(w) == CK_EXPRESSION:
+      result.switch_own[i] = c                   # ...a jack set up as a switch: the jack's
+      c = result.rt.control_at(CK_EXPRESSION, same_index(w))
+    elif w >= 0 and same_kind(w) == CK_SWITCH:
+      result.sw_same[i] = same_index(w) - 1      # ...a footswitch: pressed, it's pressed (`switch_edge`)
     result.switch_ctl[i] = c
     result.gest.set_doubletap(i, c >= 0 and prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
   result.exp_ctl = new_seq[int](pedals)
@@ -164,7 +177,10 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
   for j in 0 ..< pedals:
     result.exp_ctl[j] = result.rt.control_at(CK_EXPRESSION, j + 1)
     result.exp_last[j] = -100
+    result.exp_same.add(if result.exp_ctl[j] >= 0: prog.ctl_same(result.exp_ctl[j]) else: -1)
+  result.exp_down = new_seq[bool](pedals)
   result.encoder_ctl = result.rt.control_at(CK_ENCODER, 1)
+  result.enc_same = if result.encoder_ctl >= 0: prog.ctl_same(result.encoder_ctl) else: -1
   result.touch_last = new_seq[int](pedals)
   for x in result.touch_last.mitems: x = -100
   result.edit_pedal = new_seq[int](pedals)
@@ -439,6 +455,9 @@ proc switch_edge*(self: var Player, i: int, down: bool, now: int64) =
     self.tick(now)
     self.edit_edge(i, down, now)
     return
+  if self.sw_same[i] >= 0:                 # mirroring a footswitch: it's pressed (core0 puts it in)
+    self.follow_out.add Follow(kind: FK_SWITCH, index: self.sw_same[i], value: ord(down))
+    return
   if self.switch_ctl[i] < 0: return
   self.tick(now)
   var evs: seq[GestureEvent]
@@ -446,8 +465,22 @@ proc switch_edge*(self: var Player, i: int, down: bool, now: int64) =
   self.deliver(evs)
   self.sync_edit(now)
 
+proc pad_edge(self: var Player, k: int, down: bool, now: int64)
+proc dial_move(self: var Player, d, j, pos: int, target = -1, quiet = false)
+proc dial_lead(self: var Player, d: int): int
+
 proc encoder_rotate*(self: var Player, delta: int) =
+  ## Turned `delta` detents. Mirroring a jack or a dial (CONTROLLERS.md, "Mirroring"),
+  ## its position moves a step a detent.
   if self.knob_editing: self.last_input = self.clock
+  elif self.enc_same >= 0:
+    let (w, target) = (self.enc_same, same_dial(self.enc_same))
+    if target >= 0: self.dial_move(target, -1, clamp(self.dial_lead(target) + delta, 0, 127), quiet = true)
+    elif same_kind(w) == CK_EXPRESSION and same_index(w) - 1 < self.jack_at.len:
+      let j = same_index(w) - 1
+      self.jack_at[j] = clamp(self.jack_at[j] + delta, 0, 127)
+      self.follow_out.add Follow(kind: FK_JACK, index: j, value: self.jack_at[j])
+    return
   self.rt.encoder_event(self.encoder_ctl, EV_ROTATE, delta)
 
 proc encoder_click*(self: var Player) =
@@ -459,16 +492,41 @@ proc encoder_click*(self: var Player) =
   self.rt.encoder_event(self.encoder_ctl, EV_ENC_RELEASE)
 
 proc expression_input*(self: var Player, j, position: int) =
-  ## A pedal's 0..127 position, every pass: only real moves reach the program.
+  ## A pedal's 0..127 position, every pass: only real moves reach the program. Set up
+  ## as a switch (press, release or states, no change: what it mirrors pressed too),
+  ## pressed at `EXP_ON_PCT` and let go at `EXP_OFF_PCT`. Mirroring (CONTROLLERS.md,
+  ## "Mirroring"), that control moved or pressed instead.
   if j < 0 or j >= self.exp_ctl.len or self.exp_ctl[j] < 0: return
+  let (c, w, p) = (self.exp_ctl[j], self.exp_same[j], self.rt.prog)
+  let pressed = if w >= 0: same_dial(w) < 0 and (same_kind(w) in {CK_SWITCH, CK_PAD} or same_pressed(w))
+                else: p.ctl_handler(c, EV_CHANGE) < 0 and
+                      (p.ctl_handler(c, EV_EXP_PRESS) >= 0 or p.ctl_handler(c, EV_EXP_RELEASE) >= 0)
+  let (on_t, off_t) = ((127 * EXP_ON_PCT) div 100, (127 * EXP_OFF_PCT) div 100)
   if self.exp_last[j] == -100:          # the first reading: where it is, not a move (nothing
     self.exp_last[j] = position         # sent at power-on or a rig loaded, as a standard pedal)
+    self.exp_down[j] = position >= on_t
+    return
+  if pressed:
+    let down = if self.exp_down[j]: position > off_t else: position >= on_t
+    if down == self.exp_down[j]: return
+    self.exp_down[j] = down
+    self.exp_last[j] = position
+    if w < 0: self.rt.expression_event(c, if down: EV_EXP_PRESS else: EV_EXP_RELEASE)
+    elif same_kind(w) == CK_SWITCH: self.follow_out.add Follow(kind: FK_SWITCH, index: same_index(w) - 1, value: ord(down))
+    elif same_kind(w) == CK_PAD:
+      for k, pc in self.pad_ctl:
+        if pc == same_index(w): self.pad_edge(k, down, self.clock)
+    else: self.follow_out.add Follow(kind: FK_JACK, index: same_index(w) - 1, value: (if down: 127 else: -1))
     return
   if abs(position - self.exp_last[j]) < EXP_DEADBAND and
       not (position in [0, 127] and position != self.exp_last[j]):
     return
   self.exp_last[j] = position
-  self.rt.expression_event(self.exp_ctl[j], EV_CHANGE, position)
+  if w < 0: self.rt.expression_event(c, EV_CHANGE, position)
+  elif same_dial(w) >= 0: self.dial_move(same_dial(w), -1, position, quiet = true)
+  elif same_index(w) - 1 < self.jack_at.len:
+    self.jack_at[same_index(w) - 1] = position
+    self.follow_out.add Follow(kind: FK_JACK, index: same_index(w) - 1, value: position)
 
 const PAD_ECHO_MS* = 1000
   ## A pad's color message heard back this soon after it went is its echo.
@@ -554,7 +612,7 @@ proc lab_popup(self: var Player, d, bar: int, line1, line2: string) =
 proc jack_of(self: Player, d: int): int =
   ## The expression jack (0-based) dial d is the same as; -1: none.
   let w = self.rt.prog.dial_same(d)
-  if w >= 0 and same_kind(w) == CK_EXPRESSION: same_index(w) - 1 else: -1
+  if w >= 0 and same_dial(w) < 0 and same_kind(w) == CK_EXPRESSION: same_index(w) - 1 else: -1
 
 proc jack_say(self: var Player, d: int, line2 = "") =
   ## A dial the same as a jack, answered: the knob the jack last turned, its name and
@@ -599,12 +657,12 @@ proc take_follows*(self: var Player): seq[Follow] =
   result = move self.follow_out
   self.follow_out = @[]
 
-proc popup(self: var Player, d: int, line2 = "") =
-  ## Dial d's first knob, its name and value, over its controller's screen, the
-  ## bar at the value over the knob's range.
+proc popup(self: var Player, d: int, line2 = "", target = -1) =
+  ## Dial d's first knob (or `target`'s, the dial it mirrors), its name and value, over
+  ## d's controller's screen, the bar at the value over the knob's range.
   let p = self.rt.prog
   if self.ctl_dialect[p.dial_controller(d)] != DL_MINILAB3: return
-  let i = p.dial_param(d)
+  let i = p.dial_param(if target >= 0: target else: d)
   if i < 0:
     self.jack_say(d, line2)
     return
@@ -696,9 +754,13 @@ proc dial_lead(self: var Player, d: int): int =
     self.dial_val[d] = v
   self.dial_pos[d]
 
-proc dial_move(self: var Player, d, j, pos: int) =
-  ## Dial d to `pos`: each knob it turns over its range, or the jack it's the same as.
+proc dial_move(self: var Player, d, j, pos: int, target = -1, quiet = false) =
+  ## Dial d to `pos`: each knob it turns over its range, or the jack it mirrors, or
+  ## the knobs of `target` (the dial it mirrors); its popup unless `quiet` (not its own
+  ## turn: a MiniLab takes text, `knob_changes`).
   let p = self.rt.prog
+  let src = d
+  let d = if target >= 0: target else: d
   if j >= 0:
     if pos != self.jack_at[j]:
       self.jack_at[j] = pos
@@ -707,7 +769,7 @@ proc dial_move(self: var Player, d, j, pos: int) =
     else: self.jack_say(d)
     return
   if pos == self.dial_pos[d]:              # (nowhere new: at an end, or no turn)
-    self.popup(d)
+    if not quiet: self.popup(src, "", d)
     return
   self.dial_pos[d] = pos
   let first = p.dial_param(d)
@@ -715,7 +777,7 @@ proc dial_move(self: var Player, d, j, pos: int) =
     let i = first + k
     self.rt.knob_set(i, scaled(pos, p.param_min(i), p.param_max(i)))
   if first >= 0: self.dial_val[d] = self.rt.knob_value(first)
-  self.popup(d)
+  if not quiet: self.popup(src, "", d)
 
 proc dial_in(self: var Player, d, value: int, now: int64) =
   ## Dial, fader or encoder d sent `value` (CONTROLLERS.md): its position moves,
@@ -725,7 +787,8 @@ proc dial_in(self: var Player, d, value: int, now: int64) =
   ## the position; meanwhile its popup says which way. A MiniLab's screen
   ## answers each with the knob's popup, at once.
   let p = self.rt.prog
-  let i = p.dial_param(d)
+  let target = if same_dial(p.dial_same(d)) >= 0: same_dial(p.dial_same(d)) else: d   # (the dial it mirrors)
+  let i = p.dial_param(target)
   let j = self.jack_of(d)
   self.tick(now)
   self.rt.touched()
@@ -733,7 +796,7 @@ proc dial_in(self: var Player, d, value: int, now: int64) =
     self.view_param = i
     self.view_until = now + VIEW_MS
     self.turned = d
-  let cur = if j >= 0: self.jack_at[j] else: self.dial_lead(d)
+  let cur = if j >= 0: self.jack_at[j] else: self.dial_lead(target)
   if p.dial_fader(d):
     let last = self.dial_last[d]
     self.dial_last[d] = value
@@ -744,17 +807,17 @@ proc dial_in(self: var Player, d, value: int, now: int64) =
     if not picked:
       self.dial_set[d] = -1
       let at = if i >= 0: $self.rt.knob_value(i) else: $cur
-      self.popup(d, (if value < cur: "Move up to " else: "Move down to ") & at)
+      self.popup(d, (if value < cur: "Move up to " else: "Move down to ") & at, target)
       return
     self.dial_set[d] = value
-    self.dial_move(d, j, value)
+    self.dial_move(d, j, value, target)
     return
   var turn = if p.dial_kind(d) == DK_ENCODER: value - 64
              else: turn_of(self.ctl_encoding[p.dial_controller(d)], value)
   if p.dial_kind(d) != DK_ENCODER and self.ctl_encoding[p.dial_controller(d)] == EN_ABSOLUTE:
     turn = absolute_turn(self.dial_last[d], value)
     self.dial_last[d] = value
-  self.dial_move(d, j, clamp(cur + turn, 0, 127))
+  self.dial_move(d, j, clamp(cur + turn, 0, 127), target)
 
 proc viewing*(self: Player, now: int64): int =
   ## The knob (a param) a controller turned in the last VIEW_MS, for the
@@ -804,25 +867,32 @@ proc midi_in*(self: var Player, m: MidiMsg, now: int64) =
   if d != -1:
     let dd = if d >= 0: d else: -2 - d
     let w = self.rt.prog.dial_same(dd)
-    if w >= 0 and same_kind(w) == CK_ENCODER:    # the pedal's encoder: its turns and push
+    if w >= 0 and same_dial(w) < 0 and same_kind(w) == CK_ENCODER:    # the pedal's encoder: its turns and push
       if d >= 0: self.follow_out.add Follow(kind: FK_TURN, value: int(m.data2) - 64)
       else: self.follow_out.add Follow(kind: FK_PUSH, value: ord(m.data2 >= 64))
     elif d >= 0: self.dial_in(d, int(m.data2), now)
     return
   let k = self.pad_of(m)
-  if k >= 0 and self.pad_same[k] >= 0:            # the pedal's footswitch or jack
+  if k >= 0 and self.pad_same[k] >= 0:            # mirroring a footswitch, a jack or a pad
     let w = self.pad_same[k]
     let down = m.kind == MIDI_NOTE_ON and m.data2 > 0
     if same_kind(w) == CK_SWITCH: self.follow_out.add Follow(kind: FK_SWITCH, index: same_index(w) - 1, value: ord(down))
+    elif same_kind(w) == CK_PAD:
+      for e, pc in self.pad_ctl:
+        if pc == same_index(w): self.pad_edge(e, down, now)
     else: self.follow_out.add Follow(kind: FK_JACK, index: same_index(w) - 1, value: (if down: 127 else: -1))
     return
   if k >= 0:
-    self.tick(now)
-    var evs: seq[GestureEvent]
-    self.gest.edge(self.switch_n + k, m.kind == MIDI_NOTE_ON and m.data2 > 0, now, evs)
-    self.deliver(evs)
+    self.pad_edge(k, m.kind == MIDI_NOTE_ON and m.data2 > 0, now)
     return
   self.midi_in(m)
+
+proc pad_edge(self: var Player, k: int, down: bool, now: int64) =
+  ## Pad k pressed or let go, timed as a switch is.
+  self.tick(now)
+  var evs: seq[GestureEvent]
+  self.gest.edge(self.switch_n + k, down, now, evs)
+  self.deliver(evs)
 
 proc take_routed*(self: var Player): seq[tuple[msg: MidiMsg, output: int]] =
   ## What the program sent since the last call, as wire messages (a PC with
@@ -873,7 +943,10 @@ proc pad_color(self: var Player, k: int): PadColor =
   var look: int
   var blink = false
   let w = self.pad_same[k]
-  if w >= 0:                      # the same as a footswitch: what its LED shows (`follow_light`)
+  if w >= 0 and same_kind(w) == CK_PAD:    # mirroring a pad: its light
+    let l = self.rt.led(same_index(w), with_label = false)
+    (look, blink) = (l.color, l.blink)
+  elif w >= 0:                    # ...a footswitch: what its LED shows (`follow_light`)
     let i = same_index(w) - 1
     look = if same_kind(w) == CK_SWITCH and i >= 0 and i < self.sw_look.len: self.sw_look[i] else: 0
   else:
@@ -986,6 +1059,8 @@ proc switch_look*(self: var Player, i: int, now: int64, beat = PadBeat.init): in
   ## Switch i's light now (blink applied; dark if no control), as a look (RGB and
   ## brightness, `pack_look`). A pad's color (PADS.md) is drawn on `beat`.
   if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
+  if self.sw_same[i] >= 0:                 # mirroring a footswitch: as its LED shows (`follow_light`)
+    return (if self.sw_same[i] < self.sw_look.len: self.sw_look[self.sw_same[i]] else: 0)
   self.refresh()
   if self.blinks[i] and (now div BLINK_MS) mod 2 == 1: return
   look_now(self.colors[i], beat, uint32(now and 0xFFFF_FFFF))
@@ -997,7 +1072,8 @@ proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Col
 
 proc follow_light*(self: var Player, i, look: int) =
   ## Switch i's LED as it shows now (`pack_look`, blink applied; core0's, menus and
-  ## knob editing too): the pads the same as it show it (sent when it changes).
+  ## knob editing too): the pads and footswitches mirroring it show it (a pad's sent
+  ## when it changes).
   if i < 0 or i >= self.sw_look.len or self.sw_look[i] == look: return
   self.sw_look[i] = look
   for k in 0 ..< self.pad_ctl.len:
@@ -1006,9 +1082,11 @@ proc follow_light*(self: var Player, i, look: int) =
       if c != self.pad_sent[k]: self.send_pad(k, c)
 
 proc follows_switches*(self: Player): bool =
-  ## Some pad is the same as a footswitch (its light: `follow_light`).
+  ## Some pad or footswitch mirrors a footswitch (its light: `follow_light`).
   for w in self.pad_same:
     if w >= 0 and same_kind(w) == CK_SWITCH: return true
+  for b in self.sw_same:
+    if b >= 0: return true
 
 const
   ARROW_RGB* = 0x2F81FF    ## the arrows' LEDs while editing: blue, as on the screen
@@ -1064,6 +1142,7 @@ proc switch_rgb*(self: var Player, i: int): int =
   ## Switch i's color as the program has it (RGB and brightness, `pack_look`),
   ## without blink (for the screen).
   if i < 0 or i >= self.switch_ctl.len: return 0
+  if self.sw_same[i] >= 0 and self.sw_same[i] < self.sw_look.len: return self.sw_look[self.sw_same[i]]
   self.refresh()
   self.colors[i]
 

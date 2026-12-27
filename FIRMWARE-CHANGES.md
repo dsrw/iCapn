@@ -1767,3 +1767,33 @@ toe (11) and the boot message (31).
      sim/minilab_selftest.mjs` (knob 2 turning the Volume knob 1's jack turns: no text).
    - Still to check with the owner: a left click of the MiniLab's encoder sends 62, taken as
      two steps back (value − 64); the owner's capture had 65 right and 62 left, never 63.
+
+88. **Mirroring: any control mirrors another of its shape (program format 20); a jack set up
+   as a switch pressed.** Done, verified in host tests and on both simulator engines.
+   - **What mirrors what** (CONTROLLERS.md, "Mirroring"): pressed (a footswitch, a pad, a
+     jack set up as a switch) any other pressed; turned (a jack that's rocked, a controller's
+     knob, fader or encoder, and the pedal's encoder) any other turned; the pedal's encoder
+     only by a controller's. One level. New: a footswitch mirroring a footswitch (its
+     presses the other's, `FK_SWITCH`; its LED that one's, `follow_light`; its label that
+     one's) or a jack set up as a switch (its control played); a pad mirroring a pad (its
+     gestures, its light); a jack mirroring a footswitch, a pad, a jack, a knob; a knob,
+     fader or encoder mirroring another (its turn moves that one's position, `dial_lead`, the
+     popup that one's knob); the pedal's encoder mirroring a jack or a knob (a step a detent;
+     its turns the program's, the encoder's use "midi").
+   - **The program**: `same_word` names a dial (`SAME_DIAL`, `same_dial`) and a jack set up
+     as a switch (`SAME_PRESS`); `verify` checks a mirrored dial is there and mirrors nothing.
+     Format 20.
+   - **A jack set up as a switch** (its control `press`, `release` or states, no `change`)
+     never pressed in an advanced rig: the player raised only its `change`. Now pressed at
+     `EXP_ON_PCT` and let go at `EXP_OFF_PCT` (as a standard one), so a pad mirroring one
+     presses it too.
+   - **The editor**: "Mirrors a pad or switch" (a footswitch, a pad), "Mirrors a switch, pad
+     or knob" (a jack), "Mirrors a knob or expression pedal" (a knob, a fader, the pedal's
+     encoder), "Mirrors an encoder, knob or pedal" (a controller's encoder): a mode beside
+     its others, picking on the drawing (a controller's knobs and faders too); "Mirrored by"
+     on what's mirrored; a link mark on jacks and the encoder too.
+   - App: slot A 642,516 bytes (98% of the 640 KB slot; +2.5 KB).
+   - Checked by `test_rules` (each new pairing, the jack's presses, the refusals),
+     `test_editor_model` ("mirroring: one shape", "mirroring a controller's knob") and
+     `node sim/editor_minilab_selftest.mjs` (Chrome: modes, footswitch 9 mirroring
+     footswitch 3, Knob 2 mirroring Knob 1 picked on the drawing).

@@ -586,26 +586,29 @@ real pedal restarts itself, so it isn't there when one's connected). **Built.**
   puts the screen and encoder on a row of their own, then the knobs, then
   the faders. In Select
   a click opens its panel: its CC, read only ("From the MiniLab 3: CC 86 on
-  channel 1": the gear's Knobs set it), its **Same as…**, and, when it's its
-  own, **Moving it turns** as an expression pedal's (the knobs it turns,
+  channel 1": the gear's Knobs set it), its modes (**Turns gear knobs** or
+  **Mirrors a knob or expression pedal**), and, turning knobs,
+  **Moving it turns** as an expression pedal's (the knobs it turns,
   "+ Add a knob", ✕ each, the first leading; the last one gone, the control
   goes), and its Range (the first knob's, or its own inside it).
-  **Same as…** (CONTROLLERS.md, "The same as"): a button that picks on the
-  pedal's drawing (a banner says so; Esc cancels): a pad picks a footswitch,
-  or an expression jack set up as a switch; a knob or fader a jack that's
-  rocked; the encoder the pedal's encoder. What it can't be is dimmed, and a
-  click on one says why (`model.same_refusal`: the shape, one level). Picked,
-  the panel says what it's the same as (a link to it) and how it behaves,
-  with **Its own** to undo it; its own steps, states and light go. Its cell
-  shows a small link mark in its top right corner with that control's label
-  ("⇄ CHO", "⇄ FS 3", "⇄ EXP 1", "⇄ ENC"), and the pedal control's panel
-  lists what's the same as it (**The same as it**), each a link. The gear's
-  table of them says "Same as Footswitch 3" in its Turns column. A pad's
-  panel has the same Same as… (then nothing of its own: its label stays).
-  A footswitch's panel has one too, picking a pad the rig plays under the
-  pedal (one itself the same as something is dimmed): then its mode, steps,
-  light and knob editing go, and its cell shows the mark ("⇄ Pad 5") and,
-  without a label of its own, the pad's; the pad's panel lists it. In Play a drag up or down, or the wheel, turns it: the CCs it would
+  **Mirroring** (CONTROLLERS.md, "Mirroring") is a mode beside a control's
+  others, named for what it can mirror: "Mirrors a pad or switch" (a
+  footswitch, a pad), "Mirrors a switch, pad or knob" (a jack), "Mirrors a
+  knob or expression pedal" (a knob, a fader, the pedal's encoder among its
+  uses), "Mirrors an encoder, knob or pedal" (a controller's encoder). Picked,
+  it picks on the pedal's drawing (a banner says so; Esc cancels): the
+  footswitches, jacks, encoder, pads and a controller's knobs, faders and
+  encoder are all there to pick. What it can't mirror is dimmed, and a click
+  on one says why (`model.same_refusal`: the shape, pressed or turned; one
+  level; not itself). Mirroring, the panel says what (a link to it, **Pick
+  another…**) and how it behaves; another mode makes it its own again, empty.
+  Its own steps, states, light, knob editing and knobs go. Its cell shows a small
+  link mark in its top right corner with that control's label ("⇄ CHO", "⇄ FS 3",
+  "⇄ EXP 1", "⇄ ENC", "⇄ Knob 1"; a jack's row and the encoder say it as their
+  name), and the mirrored control's panel lists its mirrors (**Mirrored by**),
+  each a link. The gear's table of knobs says "Mirrors Footswitch 3" in its
+  Turns column. A footswitch mirroring one, without a label of its own, shows
+  that one's (a pad's: its label, else its name); the pad's panel lists it. In Play a drag up or down, or the wheel, turns it: the CCs it would
   send to the pedal (the simulator, or a real one), as the gear's Knobs turn
   says (relative 64 ± the turn; absolute, and a fader, where it is: Play
   keeps that position, starting at 64; an absolute knob turned on past an end

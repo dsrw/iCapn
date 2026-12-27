@@ -753,12 +753,13 @@ proc param_rec(c: var Compiler, p: JsonNode, at: string): array[PARAM_WORDS, int
 proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8], syms: Symbols]
 
 proc same_of(c: Compiler, n: JsonNode, at: string): int =
-  ## A control's `same` (CONTROLLERS.md, "The same as") as its word (`same_word`): -1 none.
+  ## A control's `same` (CONTROLLERS.md, "Mirroring") as its word (`same_word`): -1 none.
   if n == nil: return -1
   case n{"kind"}.get_str
   of "switch": same_word(CK_SWITCH, n{"index"}.get_int(0))
-  of "expression": same_word(CK_EXPRESSION, n{"index"}.get_int(0))
+  of "expression": same_word(CK_EXPRESSION, n{"index"}.get_int(0)) or (if n{"switch"}.get_bool(false): SAME_PRESS else: 0)
   of "encoder": same_word(CK_ENCODER, 1)
+  of "dial": same_dial_word(n{"dial"}.get_int(0))
   of "pad":
     let id = n{"control"}.get_str
     if id notin c.control_ix: fail(at & ": no control '" & id & "' to be the same as")

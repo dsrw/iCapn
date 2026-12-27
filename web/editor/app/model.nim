@@ -872,21 +872,21 @@ proc set_dial_knob*(d: JsonNode, gid, pid: string, n: int, kgid, kpid: string) =
       if x != c: keep.add x
     d["controls"] = keep
 
-# --- the same as one of the pedal's controls (CONTROLLERS.md, "The same as") ----------
+# --- mirroring another control (CONTROLLERS.md, "Mirroring") ---------------------------
 
 proc same_slot*(t: JsonNode): Slot =
   ## The place a `same_as` names.
+  if t{"gear"} != nil: return Slot(kind: t{"kind"}.get_str, pad: t{"gear"}.get_str & "/" & t{"part"}.get_str)
   case t{"kind"}.get_str
-  of "pad": Slot(kind: "pad", pad: t{"gear"}.get_str & "/" & t{"part"}.get_str)
   of "encoder": Slot(kind: "encoder", index: 0)
   else: Slot(kind: t{"kind"}.get_str, index: t{"index"}.get_int(0))
 
 proc same_json*(s: Slot): JsonNode =
   ## A place as a `same_as` names it.
-  case s.kind
-  of "pad":
+  if s.pad != "":
     let k = s.pad.find('/')
-    %*{"kind": "pad", "gear": s.pad[0 ..< k], "part": s.pad[k + 1 .. ^1]}
+    return %*{"kind": s.kind, "gear": s.pad[0 ..< k], "part": s.pad[k + 1 .. ^1]}
+  case s.kind
   of "encoder": %*{"kind": "encoder"}
   else: %*{"kind": s.kind, "index": s.index}
 
@@ -908,32 +908,41 @@ proc jack_is_switch*(d: JsonNode, j: int): bool =
       if x{"on"}{"change"} != nil: return false
       if x{"on"}{"press"} != nil or x{"on"}{"release"} != nil or x.has_states: result = true
 
+proc kind_word(s: Slot): string =
+  ## "a footswitch", "a knob", "the pedal's encoder".
+  case s.kind
+  of "switch": "a footswitch"
+  of "expression": "a jack"
+  of "encoder": (if s.pad == "": "the pedal's encoder" else: "an encoder")
+  of "dial": "a knob"
+  else: "a " & s.kind
+
+proc pressed_slot*(d: JsonNode, t: Slot): bool =
+  ## The control in `t` is pressed (a footswitch, a pad, a jack set up as a switch), not turned.
+  t.kind in ["switch", "pad"] or (t.kind == "expression" and d.jack_is_switch(t.index))
+
 proc same_refusal*(d: JsonNode, me, t: Slot): string =
-  ## Why the control in `me` can't be the same as the one in `t` ("": it can): the
-  ## same shape only (a button with a button, an encoder with the encoder, a knob or
-  ## fader with an expression pedal that's rocked), one level only.
-  let button = me.kind in ["pad", "switch"]
-  case t.kind
-  of "switch":
-    if me.kind != "pad": return "only a pad is the same as a footswitch"
-  of "expression":
-    if me.kind.is_dial_kind:
-      if d.jack_is_switch(t.index): return "the jack is set up as a switch: a knob or fader is the same as a pedal that's rocked"
-    elif me.kind == "pad":
-      if not d.jack_is_switch(t.index): return "the jack isn't set up as a switch: a pad is the same as a button"
-    else: return "only a pad, a knob or a fader is the same as an expression jack"
-  of "encoder":
-    if t.pad != "": return "only the pedal's encoder is one to be the same as"
-    if not (me.kind == "encoder" and me.pad != ""): return "only a controller's encoder is the same as the pedal's"
-  of "pad":
-    if me.kind != "switch": return "only a footswitch is the same as a pad"
-    if d.control(t) == nil: return "the rig doesn't play that pad yet: give it steps first"
-  else: return "it can't be"
-  discard button
+  ## Why the control in `me` can't mirror the one in `t` ("": it can): another of its
+  ## shape (pressed: a footswitch, a pad, a jack set up as a switch; turned: a jack
+  ## that's rocked, a controller's knob, fader or encoder; the pedal's encoder, only by
+  ## a controller's), one level only: as the compiler's (`v1.same_target`).
+  if t == me: return "it's itself"
+  if t.kind == "encoder" and t.pad == "":
+    if not (me.kind == "encoder" and me.pad != ""):
+      return "only a controller's encoder mirrors the pedal's (its push and hold open the menus)"
+  else:
+    let pressed = d.pressed_slot(t)
+    let mine = me.kind_word
+    if pressed and me.kind notin ["pad", "switch", "expression"]: return "it's pressed, and " & mine & " is turned"
+    if not pressed and me.kind in ["pad", "switch"]:
+      return "it's turned, and " & mine & " is pressed" & (if t.kind == "expression": " (set the jack up as a switch to mirror it)" else: "")
+    if t.pad != "" and d.control(t) == nil:
+      return (if t.kind == "pad": "the rig doesn't play that pad yet: give it steps first"
+              else: "it turns nothing yet: give it a knob first")
   for c in d{"controls"}.get_elems:
     if c.slot_of == t and c.same_as != nil:
-      return "that is itself the same as " & same_text(c.same_as) & " (one level only)"
-  if d.followers(me).len > 0: return "others are the same as it (one level only)"
+      return "that itself mirrors " & same_text(c.same_as) & " (one level only)"
+  if d.followers(me).len > 0: return "others mirror it (one level only)"
 
 proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "") =
   ## The control in `me` the same as the one in `t` (kind "": its own again, with
@@ -949,7 +958,8 @@ proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "") =
       d["controls"] = keep
     return
   let c = d.ensure_control(me, page)
-  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "range"]:
+  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "range",
+            "knob", "relative", "turn"]:
     c.drop k
   c["same_as"] = same_json(t)
 
@@ -2840,7 +2850,7 @@ proc prune*(d: JsonNode) =
                                       of "dial": DIALS
                                       of "fader": FADERS
                                       else: ENCODERS): continue
-      let t = c.same_as                          # the same as a pad that's gone: its own again
+      let t = c.same_as                          # mirroring a pad that's gone: its own again
       if t != nil and t{"kind"}.get_str == "pad" and d.gear(t{"gear"}.get_str).part_kind(t{"part"}.get_str) != PADS:
         c.drop "same_as"
       if c.is_dial_control and t == nil:         # (its knobs that went: gone; turning none, it goes)
@@ -2849,6 +2859,18 @@ proc prune*(d: JsonNode) =
           if d.dial_ok(a{"gear"}.get_str, a{"part"}.get_str): ks.add a
         if ks.len == 0: continue
         c["on"]["change"] = ks
+      keep.add c
+    d["controls"] = keep
+    keep = new_j_array()                         # mirroring a controller's control that's gone:
+    for c in d["controls"]:                      # its own again (a knob, nothing: gone too)
+      let t = c.same_as
+      if t != nil and t{"gear"} != nil and t{"kind"}.get_str != "pad":
+        var there = false
+        for x in d["controls"]:
+          if x.slot_of == t.same_slot and x != c: there = true
+        if not there:
+          c.drop "same_as"
+          if c.slot_of.turns_slot: continue
       keep.add c
     d["controls"] = keep
   for _, g in d{"gear"}.get_fields:              # a refresh for pads that went: gone too

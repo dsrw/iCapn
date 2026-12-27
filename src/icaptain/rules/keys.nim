@@ -68,18 +68,19 @@ const
     ("switch", @[k"kind", k"index", k"id", k"page", k("label", SH_EXPR), k("on", SH_OBJ, "switch on"),
                  k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"exclusive",
                  k("edit_knobs", SH_LIST, "edit knob"), k"edit_arrows", k("blink", SH_EXPR), k"pedal",
-                 k("same_as", SH_OBJ, "same as")]),   # (a footswitch that is one of the rig's pads: CONTROLLERS.md)
+                 k("same_as", SH_OBJ, "same as")]),   # (mirroring another control: CONTROLLERS.md, "Mirroring")
     ("encoder", @[k"kind", k"id", k"page", k"turn", k("knob", SH_OBJ, "knob ref"), k"range", k"relative",
-                  k("on", SH_OBJ, "encoder on"), k("states", SH_LIST, "state"), k"start", k"pedal"]),
+                  k("on", SH_OBJ, "encoder on"), k("states", SH_LIST, "state"), k"start", k"pedal",
+                  k("same_as", SH_OBJ, "same as")]),
     ("expression", @[k"kind", k"index", k"id", k"page", k"range", k("on", SH_OBJ, "expression on"),
-                     k("states", SH_LIST, "state"), k"start", k"pedal"]),
+                     k("states", SH_LIST, "state"), k"start", k"pedal", k("same_as", SH_OBJ, "same as")]),
     ("pad control", @[k"kind", k"gear", k"part", k("label", SH_EXPR), k("on", SH_OBJ, "pad control on"),
               k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k("blink", SH_EXPR),
               k("same_as", SH_OBJ, "same as")]),
       # (a pad on a controller the pedal plays, CONTROLLERS.md: its gear's pad, a switch's steps and light)
     ("dial control", @[k"kind", k"gear", k"part", k("on", SH_OBJ, "dial control on"), k"range",
                        k("same_as", SH_OBJ, "same as")]),
-      # (a controller's dial, fader or encoder moving gear knobs, or the same as a pedal control:
+      # (a controller's dial, fader or encoder moving gear knobs, or mirroring another control:
       # CONTROLLERS.md)
     ("dial control on", @[k("change", SH_STEPS)]),
     ("same as", @[k"kind", k"index", k"gear", k"part"]),

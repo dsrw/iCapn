@@ -898,7 +898,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
         # The pedal gives the program its turns only with this use (io_core): a knob's
         # turns are MIDI's; pages step the program's pages.
         let turn = ct{"turn"}.get_str("")
-        result.encoder_use = if turn == "page": "page" elif turn == "midi" or ct{"knob"} != nil: "midi"
+        result.encoder_use = if turn == "page": "page"
+                             elif turn == "midi" or ct{"knob"} != nil or ct.same_as != nil: "midi"   # (mirroring: its turns)
                              else: "log"
   # What the document doesn't mention sends nothing: switches and jacks, and the
   # encoder (its push, and its turns scroll the log).

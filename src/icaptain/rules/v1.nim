@@ -693,51 +693,74 @@ proc jack_is_switch(every: JsonNode, j: int): bool =
       if x{"on"}{"change"} != nil: return false
       if x{"on"}{"press"} != nil or x{"on"}{"release"} != nil or x.has_states: result = true
 
+proc dial_number(l: Lowering, t: JsonNode): int =
+  ## The controller's knob, fader or encoder `t` names ({"kind", "gear", "part"}): its
+  ## number among the rig's (`lower_dials`, in the document's order); -1: none.
+  var n = 0
+  for x in l.doc{"controls"}.get_elems:
+    if not x.is_dial_control: continue
+    if x{"kind"}.get_str == t{"kind"}.get_str and x{"gear"}.get_str == t{"gear"}.get_str and
+       x{"part"}.get_str == t{"part"}.get_str: return n
+    inc n
+  -1
+
+proc names(t, x: JsonNode): bool =
+  ## `same_as` `t` names control `x` (any page's).
+  let k = x{"kind"}.get_str
+  case t{"kind"}.get_str
+  of "switch", "expression": k == t{"kind"}.get_str and x{"index"}.get_int(0) == t{"index"}.get_int(0)
+  of "encoder":
+    if t{"gear"} == nil: k == "encoder" and not x.is_lab_encoder
+    else: x.is_lab_encoder and x{"gear"}.get_str == t{"gear"}.get_str and x{"part"}.get_str == t{"part"}.get_str
+  else: k == t{"kind"}.get_str and x{"gear"}.get_str == t{"gear"}.get_str and x{"part"}.get_str == t{"part"}.get_str
+
 proc same_target(l: Lowering, c: JsonNode, id: string): JsonNode =
-  ## What a control's `same_as` names, checked (CONTROLLERS.md, "The same as"): one
-  ## of the same shape (a button with a button, an encoder with the encoder, a
-  ## knob or fader with an expression pedal), one level only; as the compiler
-  ## takes it.
+  ## What a control's `same_as` names, checked (CONTROLLERS.md, "Mirroring"): another of
+  ## its shape (pressed: a footswitch, a pad, a jack set up as a switch; turned: a jack
+  ## that's rocked, a controller's knob, fader or encoder; the pedal's encoder, only by a
+  ## controller's), not itself mirroring; as the compiler takes it.
   let t = c.same_as
   if t == nil: fail(id & ": `same_as` is an object naming a control ({\"kind\": \"switch\", \"index\": 1})")
   let kind = c{"kind"}.get_str
   let tk = t{"kind"}.get_str
   let what = same_text(t)
-  proc refuse(why: string) {.noreturn.} = fail(id & ": it can't be the same as " & what & ": " & why)
-  let button = kind in ["pad", "switch"]
-  let turned = kind.is_dial_kind
+  proc refuse(why: string) {.noreturn.} = fail(id & ": it can't mirror " & what & ": " & why)
+  var pressed = false                      # (the shape it names)
   case tk
   of "switch":
-    if not (kind == "pad"): refuse("only a pad is the same as a footswitch (a button with a button)")
     if t{"index"}.get_int(0) notin 1 .. SAME_MAX_SWITCH: refuse("there's no such footswitch")
+    pressed = true
     result = %*{"kind": "switch", "index": t["index"].get_int}
   of "expression":
     let j = t{"index"}.get_int(0)
     if j notin 1 .. SAME_MAX_JACK: refuse("there's no such jack")
-    if not (button or turned) or kind == "switch": refuse("only a pad, a knob or a fader is the same as an expression jack")
-    if button and not jack_is_switch(l.every, j): refuse("it isn't set up as a switch (a pad is the same as a button)")
-    if turned and jack_is_switch(l.every, j): refuse("it's set up as a switch (a knob or fader is the same as a pedal that's rocked)")
+    pressed = jack_is_switch(l.every, j)
     result = %*{"kind": "expression", "index": j}
-  of "encoder":
-    if t{"gear"} != nil: refuse("only the pedal's encoder is one to be the same as")
-    if not c.is_lab_encoder: refuse("only a controller's encoder is the same as the pedal's")
-    result = %*{"kind": "encoder"}
+    if pressed: result["switch"] = %true
   of "pad":
-    if kind != "switch": refuse("only a footswitch is the same as a pad")
     var found = false
     for x in l.every.get_elems:
-      if x{"kind"}.get_str == "pad" and x{"gear"}.get_str == t{"gear"}.get_str and x{"part"}.get_str == t{"part"}.get_str:
-        found = true
+      if x{"kind"}.get_str == "pad" and t.names(x): found = true
     if not found: refuse("the rig doesn't play that pad (a `pad` control)")
+    pressed = true
     result = %*{"kind": "pad", "control": pad_control_id(t)}
-  else: refuse("`same_as` names a footswitch, an expression jack, the encoder or a pad")
-  for x in l.every.get_elems:       # one level: what it's the same as is itself
-    let k = x{"kind"}.get_str
-    let it = case tk
-      of "switch", "expression": k == tk and x{"index"}.get_int(0) == t{"index"}.get_int(0)
-      of "encoder": k == "encoder" and not x.is_lab_encoder
-      else: k == "pad" and x{"gear"}.get_str == t{"gear"}.get_str and x{"part"}.get_str == t{"part"}.get_str
-    if it and x.same_as != nil: refuse("that is itself the same as " & same_text(x.same_as) & " (one level only)")
+  of "encoder", "dial", "fader":
+    if tk == "encoder" and t{"gear"} == nil:
+      if not c.is_lab_encoder: refuse("only a controller's encoder mirrors the pedal's (turned, pushed and held, the menus too)")
+      result = %*{"kind": "encoder"}
+    else:
+      let d = l.dial_number(t)
+      if d < 0: refuse("the rig has no such " & tk & " (a `" & tk & "` control turning knobs)")
+      result = %*{"kind": "dial", "dial": d}
+  else: refuse("`same_as` names a footswitch, an expression jack, the encoder, a pad, or a controller's knob, fader or encoder")
+  if t.names(c): refuse("that's itself")
+  if pressed and kind notin ["pad", "switch", "expression"]:
+    refuse("it's pressed, and a " & kind & " is turned")
+  if not pressed and kind in ["pad", "switch"]:
+    refuse("it's turned (or rocked), and a " & kind & " is pressed" &
+           (if tk == "expression": " (a jack set up as a switch is one to mirror)" else: ""))
+  for x in l.every.get_elems:       # one level: what it mirrors mirrors nothing
+    if t.names(x) and x.same_as != nil: refuse("that itself mirrors " & same_text(x.same_as) & " (one level only)")
 
 proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   let id = control_id(c)
@@ -768,16 +791,18 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   if c.same_as != nil:
     # a second, wired-in copy of another control (CONTROLLERS.md, "The same as"): nothing of its own
     # (a footswitch the same as a pad keeps its page: one a page)
-    for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "page"]:
+    for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "page",
+              "range", "knob", "relative", "turn"]:
       if c{k} != nil and not (k == "page" and kind == "switch"):
-        fail(id & ": it's the same as " & same_text(c.same_as) & ", so it has no `" & k & "` of its own")
+        fail(id & ": it mirrors " & same_text(c.same_as) & ", so it has no `" & k & "` of its own")
     result["same"] = l.same_target(c, id)
-    if kind == "switch" and c{"label"} == nil:   # (its label on the screen: the pad's, else its name)
+    if kind == "switch" and c{"label"} == nil:   # (its label on the screen: the pad's or footswitch's, else its name)
       let t = c.same_as
       for x in l.every.get_elems:
-        if x{"kind"}.get_str == "pad" and x{"gear"}.get_str == t{"gear"}.get_str and x{"part"}.get_str == t{"part"}.get_str:
+        if x{"kind"}.get_str in ["pad", "switch"] and t.names(x) and same_label == "" and
+           x{"label"} != nil and x["label"].kind == JString:
           same_label = x{"label"}.get_str
-      if same_label == "":
+      if same_label == "" and t{"kind"}.get_str == "pad":
         let pd = l.gear.get_or_default(t{"gear"}.get_str).find_in(PADS, t{"part"}.get_str)
         if pd != nil: same_label = pd{"name"}.get_str(pd.part_id)
   # An expression pedal's range: heel to toe is [lo, hi] (either way round),
@@ -1555,7 +1580,7 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
     l.ctl = id
     if c.same_as != nil:
       for key in ["on", "range"]:
-        if c{key} != nil: fail(id & ": it's the same as " & same_text(c.same_as) & ", so it has no `" & key & "` of its own")
+        if c{key} != nil: fail(id & ": it mirrors " & same_text(c.same_as) & ", so it has no `" & key & "` of its own")
       x["same"] = l.same_target(c, id)
       if x["same"]["kind"].get_str == "expression":   # (the knob the jack turns first: its popup's name)
         for e in l.every.get_elems:

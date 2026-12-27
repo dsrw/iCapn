@@ -156,65 +156,84 @@ document check says so.)
   host looping the pedal's output back; only matters when a gear knob sends
   the dial's own channel and CC).
 
-## The same as one of the pedal's controls
+## Mirroring
 
-A controller's pad, knob, fader or encoder can be **the same as** one of the
-pedal's own controls instead (`same_as`, naming it as a control is named):
-touching it is touching that control, below the rig, as if it were the
-pedal's own: its steps, its holds and double taps (the pedal's own timing),
-the knob editing a held footswitch opens, the Setup menus the encoder's hold
-opens and its turns and clicks there, the pages, the encoder's use
-(brightness, the log, MIDI, pages).
+A control can **mirror** another (`same_as`, naming it as a control is named):
+touching it is touching that one, below the rig, as if it were that one: its
+steps, its holds and double taps (the pedal's own timing), the knob editing a
+held footswitch opens, the Setup menus the encoder's hold opens and its turns
+and clicks there, the pages, the encoder's use (brightness, the log, MIDI,
+pages).
 
 ```json
-{"kind": "pad",     "gear": "lab", "part": "p1",  "same_as": {"kind": "switch", "index": 1}},
-{"kind": "encoder", "gear": "lab", "part": "enc", "same_as": {"kind": "encoder"}},
-{"kind": "dial",    "gear": "lab", "part": "k8",  "same_as": {"kind": "expression", "index": 1}},
-{"kind": "fader",   "gear": "lab", "part": "f1",  "same_as": {"kind": "expression", "index": 2}}
+{"kind": "pad",        "gear": "lab", "part": "p1",  "same_as": {"kind": "switch", "index": 1}},
+{"kind": "switch",     "index": 6,                    "same_as": {"kind": "switch", "index": 2}},
+{"kind": "pad",        "gear": "lab", "part": "p2",  "same_as": {"kind": "pad", "gear": "lab", "part": "p9"}},
+{"kind": "encoder",    "gear": "lab", "part": "enc", "same_as": {"kind": "encoder"}},
+{"kind": "dial",       "gear": "lab", "part": "k8",  "same_as": {"kind": "expression", "index": 1}},
+{"kind": "dial",       "gear": "lab", "part": "k2",  "same_as": {"kind": "dial", "gear": "lab", "part": "k1"}},
+{"kind": "expression", "index": 2,                    "same_as": {"kind": "fader", "gear": "lab", "part": "f1"}},
+{"kind": "encoder",                                   "same_as": {"kind": "expression", "index": 1}}
 ```
 
-- **One shape**: a button with a button (a pad with a footswitch, or with an
-  expression jack set up as a switch: its control has `press`, `release` or
-  states and no `change`), the controller's encoder with the pedal's encoder,
-  a knob or fader with an expression jack that's rocked. **One level**: what
-  it's the same as isn't itself the same as something. Several can be the
-  same as one. Anything else is refused, saying why (the editor and
-  `rules/v1.nim`'s `same_target`). It has nothing of its own: no `on`,
-  `states`, `light`, `blink`, `start`, `range` (a pad's `label` stays: its
-  name in the editor).
-- **A pad the same as footswitch n** shows exactly footswitch n's LED, as the
-  pedal draws it: its light, a menu's or knob editing's colors (its blink
-  as far as the pad can: a MiniLab's shows solid); RGB on a MiniLab, Akai's
-  palette on an Akai, sent when it changes and with the refresh as any pad's.
-  Its presses go in as the footswitch's (`io_core`'s `ctl_sw`, beside the
-  editor's drive), so a hold is the footswitch's hold, timed by the pedal.
-- **A knob the same as jack j** moves the jack's position by its turn (an
-  absolute knob as `absolute_turn` takes it: it never jumps), from wherever
-  the jack is; the jack itself moved sets the position directly. The last
-  one moved wins (`drive_jack`: the jack moved 3 or more takes it back). A
-  turn below the jack's deadband (2) can be lost. **A fader** picks the
-  jack's position up (soft takeover) and then sets it. On a MiniLab, its
-  popup names the knob the jack turns first and its value, as the pedal's
-  knob screen names it (the jack's name, "Expression 1", when it turns
-  none), shown once the jack has turned it.
-- **The encoder the same as the pedal's**: turned, the pedal's encoder
+- **One shape.** Pressed: a footswitch, a pad, an expression jack set up as a
+  switch (its control has `press`, `release` or states and no `change`); any of
+  them mirrors any other. Turned: an expression jack that's rocked, a
+  controller's knob, fader or encoder; any of them mirrors any other, and the
+  pedal's encoder mirrors one too. A jack mirrors either shape: what it mirrors
+  says which it is. **The pedal's encoder** is mirrored only by a controller's
+  encoder (its push and hold open the menus). Nothing pressed mirrors anything
+  turned, nor the other way round. **One level**: what it mirrors mirrors
+  nothing; not itself. Several can mirror one. Anything else is refused, saying
+  why (the editor's `same_refusal` and `rules/v1.nim`'s `same_target`). It has
+  nothing of its own: no `on`, `states`, `light`, `blink`, `start`, `range`,
+  `knob`, `relative`, `turn` (a pad's `label` stays: its name in the editor;
+  a footswitch's too: its label on the screen).
+- **Pressed, mirroring a footswitch** (a pad, a footswitch, a jack): its
+  presses go in as the footswitch's (`io_core`'s `ctl_sw`, beside the editor's
+  drive), so a hold is the footswitch's hold, timed by the pedal, a standard
+  footswitch's too. A pad or footswitch shows exactly that footswitch's LED, as
+  the pedal draws it: its light, a menu's or knob editing's colors (its blink
+  as far as a pad can: a MiniLab's shows solid; RGB on a MiniLab, Akai's
+  palette on an Akai, sent when it changes and with the refresh as any pad's).
+  A footswitch's label on the screen is its own, else that footswitch's. In the
+  menus and knob editing a footswitch keeps the pedal's own roles (they come
+  before the rig).
+- **Pressed, mirroring a pad or a jack set up as a switch**: a footswitch plays
+  that control's steps (its holds and double taps by its own gestures) and its
+  LED shows that control's light; its label on the screen is its own, else the
+  pad's label, else the pad's name (`switch_ctl`, `switch_own`). A pad or a jack
+  mirroring a pad presses it (its gestures); mirroring a jack, the jack is
+  rocked to the toe and let go (`drive_jack`). A pad mirroring a pad shows its
+  light.
+- **A jack set up as a switch** is pressed at `EXP_ON_PCT` of its travel and let
+  go at `EXP_OFF_PCT`, as a standard one (its first reading is where it is, not
+  a press).
+- **Turned, mirroring a jack**: a knob or encoder moves the jack's position by
+  its turn (an absolute knob as `absolute_turn` takes it: it never jumps), from
+  wherever the jack is; a fader picks the jack's position up (soft takeover) and
+  then sets it; a jack sets it where it is; the pedal's encoder moves it a step a
+  detent. The jack itself moved sets the position directly. The last one moved
+  wins (`drive_jack`: the jack moved 3 or more takes it back). A turn below the
+  jack's deadband (2) can be lost. On a MiniLab, its popup names the knob the
+  jack turns first and its value, as the pedal's knob screen names it (the
+  jack's name, "Expression 1", when it turns none), shown once the jack has
+  turned it.
+- **Turned, mirroring a controller's knob, fader or encoder**: the same, against
+  that one's position (`dial_lead`): its knobs move, and on a MiniLab the
+  popup is that one's knob, on the screen of the controller turned. A jack or the
+  pedal's encoder moving it brings no popup (a MiniLab shows one only for its own
+  turn): its text says the change.
+- **A controller's encoder mirroring the pedal's**: turned, the pedal's encoder
   turned; pushed, pushed (127) and let go (0), so held it's the hold.
-- **A footswitch the same as a pad** the rig plays (`{"kind": "switch",
-  "index": 6, "same_as": {"kind": "pad", "gear": "lab", "part": "p5"}}`): the
-  other way round, pressing it runs the pad's steps (its holds and double
-  taps by the footswitch's own gestures) and its LED shows the pad's light;
-  its label on the screen is its own, else the pad's label, else the pad's
-  name. In the menus and knob editing it keeps the pedal's own roles (they
-  come before the rig). One a page, as any footswitch. Always advanced (its
-  pedal record says so: read back, it comes from the source). The player
-  maps the switch to the pad's control (`switch_ctl`), its label from its own
-  (`switch_own`).
 
-In the program (format 19): a control's word 16 says what it's the same as
-(`same_word`: a footswitch, a jack, the encoder or, for a footswitch, a pad);
-a dial's word 5. `rules/player.nim` turns a follower's input into `Follow`s
-(`take_follows`), which `io_core` feeds in beside the hardware's, and sends a
-pad follower the LED's look (`follow_light`, from `push_pixels`).
+In the program (format 20): a control's word 16 says what it mirrors
+(`same_word`: a footswitch, a jack (`SAME_PRESS`: set up as a switch), the
+encoder, a pad (its control), or a dial (`same_dial_word`)); a dial's word 5.
+`rules/player.nim` turns a mirror's input into `Follow`s (`take_follows`),
+which `io_core` feeds in beside the hardware's, or plays the pad's, jack's or
+dial's control itself; it sends a pad the LED's look (`follow_light`, from
+`push_pixels`), which a footswitch mirroring one shows too.
 
 ## The MiniLab 3
 
@@ -397,10 +416,13 @@ MiniLab 3": Known gear against `controllers.nim`'s numbers, the pads'
 channel), `node sim/minilab_selftest.mjs` (a fake MiniLab that behaves as the
 owner's: ends sent again, the init answered and covering its screen, popups
 taken only right after its own turns; both engines) and
-`node sim/editor_minilab_selftest.mjs` (Chrome). The same as: `test_rules`
+`node sim/editor_minilab_selftest.mjs` (Chrome). Mirroring: `test_rules`
 ("a pad the same as a footswitch", "the MiniLab's encoder the same as the
 pedal's", "a knob the same as an expression jack", "a fader the same as...",
-the refusals, "read back from the pedal"), `test_live_store` ("a MiniLab 3's
+"a footswitch mirroring a footswitch", "a pad mirroring a pad", "a jack set up
+as a switch", "a jack mirroring a footswitch, a pad, a jack", "knobs mirroring
+knobs", the refusals, "read back from the pedal"), `test_editor_model`
+("mirroring: one shape", "mirroring a controller's knob"), `test_live_store` ("a MiniLab 3's
 controls the same as the pedal's": a pad playing a standard footswitch and
 showing its LED, a held pad opening knob editing, a knob moving the jack's
 knob, the encoder setting the brightness and opening Setup),
