@@ -365,8 +365,8 @@ adds the part it lacks, and goes back to the step. Blank gear's **What is it?**
 has **Find it in the gear list…**, which fills that gear in. Under 820 px it's a
 full sheet. (`node sim/editor_gear_picker_selftest.mjs`, Chrome; the search in
 `tests/test_editor_model.nim`.) **iCap'n** comes first while the rig has no device
-(above). **+ Controller**, under the pedal's controllers, opens it at Controllers
-alone. Still to come: gear that remembers its device (Change…), devices plugged
+(above); a controller is added from its **Controllers** (there was a + Controller
+under the pedal too: one way is enough). Still to come: gear that remembers its device (Change…), devices plugged
 in, Learn, a first launch with no device.
 
 **Built (2026-12-15, later; its menu replaced by Add gear, 2026-12-27): Known gear.** "What is it?" has one "Known gear"

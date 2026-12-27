@@ -412,7 +412,6 @@ type Adding = ref object
   query: string
   hi: int
   fill: string                    ## blank gear it says what is ("": new gear)
-  controllers: bool               ## opened for a controller (+ Controller): those first, alone
   focus: bool                     ## its search box to be focused (just opened)
 
 const
@@ -2331,13 +2330,8 @@ proc bank_button(gid: string, b, now: int): VNode =
 proc pad_rows(rel: seq[(string, string)]): VNode =
   ## Each controller (CONTROLLERS.md) drawn as the pedal is: a panel of its
   ## knobs, faders and pads, a cell each; a MiniLab 3's with its screen and
-  ## main encoder, laid out roughly as it is. Then + Controller (Add gear, at its
-  ## Controllers).
+  ## main encoder, laid out roughly as it is. (One is added from + Gear: its Controllers.)
   build_html(tdiv(class = "padrows")):
-    button(class = "addctl", title = "A controller beside the pedal: its knobs, faders and pads played here, lit back"):
-      text "+ Controller"
-      proc onclick(ev: Event, n: VNode) =
-        if picking == nil and group_edit == "": adding = Adding(focus: true, controllers: true)
     for gid in doc.own_gear_ids:
       let g = doc.gear(gid)
       if not g.is_controller: continue
@@ -2765,17 +2759,12 @@ proc picker_sections(): seq[(string, string, seq[PickRow])] =
     if k != "known": starters.add (-1, k)
   let q = adding.query.strip
   var devices: seq[PickRow]
-  if picking == nil and not adding.controllers and adding.fill == "" and
+  if picking == nil and adding.fill == "" and
      (q == "" and not drawn.present or q != "" and ("icapn".starts_with(squash_words(q)) or "midicaptain".contains(squash_words(q)) or
                                                    squash_words(q) == "pedal")):
     if pedal == nil: devices.add (-1, "dev:connect")
     for (k, _) in SHIPPED: devices.add (-1, "dev:" & k)
   if devices.len > 0: result.add ("iCap'n", "Where the rig runs: its switches, jacks and screen drawn", devices)
-  if q == "" and adding.controllers:
-    var cs: seq[PickRow]
-    for k in controllers(): cs.add (k, "")
-    result.add ("Controllers", "The pedal reads them, and lights them back. Or search for another.", cs)
-    return
   if q == "":
     if picking == nil:
       var cs: seq[PickRow]

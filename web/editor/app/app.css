@@ -476,6 +476,7 @@ html.panel-doc .panelhead{display:none}
    switches' rings are (an LED's look), its labels in the switches' type. A MiniLab 3's is laid out
    roughly as it is: its screen and main encoder on the left, two rows of knobs, the faders, the pads. */
 .padrows{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.padrows:empty{display:none}
 .padrow{max-width:480px}
 .padrow.wide{max-width:600px}   /* (knobs and faders: wider than the pedal, as a MiniLab is) */
 .padrow h6{margin:0 0 6px;display:flex;gap:6px;align-items:center}
@@ -579,5 +580,3 @@ html.panel-doc .panelhead{display:none}
 .devmenu select.in{font-size:12px;padding:2px 4px;min-height:0;width:auto;max-width:180px}
 .pedalhead .devmenu{margin-left:6px}
 .chip.thisrig{border-style:dashed}
-.padrows .addctl{order:99;align-self:flex-start;background:none;border:1px dashed var(--line);border-radius:8px;padding:6px 12px;color:inherit;opacity:.7;font-size:12px}
-.padrows .addctl:hover{opacity:1;border-color:var(--accent)}
