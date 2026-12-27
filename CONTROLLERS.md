@@ -35,7 +35,8 @@ the pad's channel and note; `rules/player.nim` plays it, `io_core.nim`
 finds the controller).
 
 **In**: a Note On with velocity above 0 on the pad's note and its gear's
-channel presses it; a Note Off, or velocity 0, lets it go. Held and
+pads' channel (`pad_channel`, else the gear's `channel`: a MiniLab 3 sends
+its pads on 10 and its knobs and faders on 1) presses it; a Note Off, or velocity 0, lets it go. Held and
 double-tapped as a switch is (the rig's hold time; 300 ms to tell a double
 tap). Those notes are the pad's: nothing else hears them.
 
@@ -95,9 +96,9 @@ state).
 ```json
 "gear": {
   "muff": {"name": "Muff", "channel": 2, "knobs": [{"id": "level", "name": "Level", "cc": 20}]},
-  "lab":  {"name": "MiniLab 3", "channel": 1, "controller": "minilab3", "encoding": "relative",
-           "dials":  [{"id": "k1", "name": "Knob 1", "cc": 74}],
-           "faders": [{"id": "f1", "name": "Fader 1", "cc": 82}],
+  "lab":  {"name": "MiniLab 3", "channel": 1, "pad_channel": 10, "controller": "minilab3",
+           "dials":  [{"id": "k1", "name": "Knob 1", "cc": 86}],
+           "faders": [{"id": "f1", "name": "Fader 1", "cc": 14}],
            "pads":   [{"id": "p1", "name": "Pad 1", "note": 36}]}
 },
 "controls": [
@@ -113,7 +114,10 @@ state).
   takes the change from the last it heard, so the gear knob moves from where
   it is, not to where the controller's knob is; the first message after the
   rig's state goes, or after the controller answers again, only says where
-  it is; it can't go further at 0 or 127), `"relative"` (64 is still, 65 and
+  it is; turned on past either end a MiniLab's knob sends the end again, so
+  an end heard again is a step past it, and a first message at an end a step
+  too (`controllers.absolute_turn`): the gear knob never sticks where the
+  controller's does, and the two move together), `"relative"` (64 is still, 65 and
   up turn up by the difference, 63 and down turn down) or
   `"twos_complement"` (1–63 up, 127 down to 65 down). A turn of 127 sweeps
   the gear knob's whole range (a 0–10 knob: about 13 a step), the remainder
@@ -130,19 +134,27 @@ state).
 
 ## The MiniLab 3
 
-Arturia's MiniLab 3 in its DAW mode: 8 knobs, 4 faders, 8 pads (a bank of
-16), a screen. Known gear "Arturia MiniLab 3 (knobs, faders, pads)" is all
-of them (`db/gear/arturia_minilab3.json`), its numbers placeholders.
+Arturia's MiniLab 3 in its DAW mode (Shift + pad 3 chooses it): 8 knobs, 4
+faders, 16 pads (two banks of 8: Shift + pad 1 / pad 2), a screen. Known gear
+"Arturia MiniLab 3 (knobs, faders, pads)" is all of them
+(`db/gear/arturia_minilab3.json`), as the owner's sent them (2026-12-26): its
+knobs and faders on channel 1, its pads on 10 (`pad_channel`), its knobs
+absolute.
 
-- **Its screen**: whenever a gear knob a MiniLab's knob or fader moves
-  changes, whatever changed it (the MiniLab, the pedal's knob editing, a
-  switch's step, a group, the rig's state: power-on, a rig loaded), the
-  pedal sends the MiniLab a popup: line 1 the gear and knob ("Muff Level"),
-  line 2 the value, and its bar the value over the knob's range scaled to
-  0–127. One a pass: several changed at once, the one just turned, else the
-  first (they'd cover each other); at power-on, the first knob. Not when the
-  MiniLab answers again (nothing's changed). The screen at rest is the
-  MiniLab's own.
+- **Its screen, answering it**: a knob or fader turned on the MiniLab is
+  answered at once with a popup: line 1 the gear and knob ("Muff Level"), line
+  2 the value (a fader not yet picked up: "Move up to 64"), its bar the value
+  over the knob's range scaled to 0–127. Every message it sends gets one, the
+  value as it now is (at the knob's end too). The MiniLab shows a popup only
+  so: sent at any other time it shows nothing.
+- **Its screen, otherwise**: a gear knob a MiniLab knob or fader moves,
+  changed from anywhere else (the pedal's knob editing, a switch's step, a
+  group), goes to its screen as plain text ("Muff Level" / "64") for 2 s (as
+  the pedal's own view), then its resting text: the rig's name on line 1 and
+  the page's on line 2 (none: empty), sent after its init, on a rig loaded
+  and when the page changes. One knob a pass (the first of several); no more
+  than one message every 50 ms (`MINILAB_TEXT_GAP_MS`: a burst goes as the
+  first at once, then the latest). 31 characters a line at most.
 - **The pedal's screen**: a knob or fader turned on the MiniLab shows the
   knob on the pedal for 2 s after the last turn (`player.VIEW_MS`): the
   knob-editing panel (gear, name, value, its bar) over the home screen,
@@ -154,38 +166,51 @@ of them (`db/gear/arturia_minilab3.json`), its numbers placeholders.
   (`controllers.minilab_rgb`): lit at 100%, unlit at the rig's unlit
   brightness, floored as the pedal's LEDs are (a faint color stays colored;
   brightness 0 dark). Blinking shows solid. Pad n is color id 0x34 + n (pads
-  1–8; 9–16 at 0x44). Sent over USB only.
-- **Its init**: with the rig's state (power-on, a rig loaded, USB coming up)
-  and when Arturia's reply comes after none, while the rig plays a MiniLab's
-  knobs, faders or pads; then each pad's color.
+  1–8; 9–16 at 0x44), kept across bank switches and presses. Sent over USB
+  only, with the rig's state and when they change.
+- **Its init**: only when the MiniLab may be newly there: at power-on, USB
+  coming up, and Arturia's reply after none (`io_core.lab_init_due`; not the
+  reply to the inquiry that went with the init: it had it), once the rig
+  plays a MiniLab's knobs, faders or pads; never on a rig loaded. It
+  answers with its bank report and its own "Bank A" popup, which covers what's
+  sent in the next moment, so nothing goes to its screen for 1.5 s after
+  (`MINILAB_INIT_HOLD_MS`: a turn meanwhile moves the knob without a popup).
 - **Cubasis**: it may pass no SysEx between the pedal and the MiniLab. Then
   the knobs, faders and pads still work (their CCs and notes are routed),
-  but the MiniLab's screen shows no popups and its pads no colors, and "?"
-  stays (the Device Inquiry needs SysEx too). The pedal's own 2 s view works
-  either way.
+  but the MiniLab's screen shows nothing of the pedal's and its pads no
+  colors, and "?" stays (the Device Inquiry needs SysEx too). The pedal's own
+  2 s view works either way.
 
-| what | bytes (`F0 00 20 6B 7F 42` first, `F7` last) | source | to check |
-|---|---|---|---|
-| init | `02 02 40 6A 21` | [gist] | the last byte 20 is suggested there too; one report sends `40 6A 10` |
-| the mode | the byte after the command (`02 02`, `04 02`): 02 DAW (`MINILAB_MODE`, one constant) | [gist] | a comment has 01 Arturia, 00 User |
-| a pad's color | `02 02 16 <id> <r> <g> <b>`, each 00–7F | [gist] | ids 34–3B, 44–4B kept across bank changes; 04–0B, 14–1B till the next |
-| its screen | `04 02 60 [1F <type> <autohide> <value> 00 00] 01 <line 1> 00 02 <line 2> 00` | [gist] | the popup block: [hb785] reads Arturia's own as `1F 03 01 VV 00` |
-| a popup's type | 03 knob, 04 fader, 05 pad | [gist] | |
-| autohide | 02 hides after a few seconds, 00 stays | [gist] | |
-| a line | printable ASCII, 31 characters at most (the rest `?`) | [hb785] | |
-| its Identity Reply | `F0 7E <id> 06 02 00 20 6B ...` | Arturia's MIDI manufacturer ID | whether the MiniLab answers a Device Inquiry at all |
-| knobs' CCs | 74 71 76 77 93 18 19 16 | reported for its Arturia/user mode | DAW mode's |
-| faders' CCs, pads' notes, channel | 82 83 85 17; 36–43; 1 | placeholders | all |
+Every MiniLab byte is in `src/icaptain/controllers.nim`; "checked" is on
+the owner's MiniLab 3 in DAW mode, its "Minilab3 MIDI" port, 2026-12-26
+(`tools/minilab_probe.swift`):
+
+| what | bytes (`F0 00 20 6B 7F 42` first, `F7` last) | source | checked on the unit | to check |
+|---|---|---|---|---|
+| its Identity Reply | `F0 7E 7F 06 02 00 20 6B 02 00 04 04 ...` | Arturia's MIDI ID | yes: to every Device Inquiry on "Minilab3 MIDI" (MCU/HUI and ALV don't answer) | |
+| the mode | the byte after the command (`02 02`, `04 02`): 02 DAW (`MINILAB_MODE`) | [gist] | yes: works in DAW mode; in Arturia mode nothing sent shows (it draws its own "Knob 1") | |
+| init | `02 02 40 6A 21` | [gist] | yes: the screen's text needs it; answered with the bank report and its "Bank A" popup | how long that popup covers the screen (1.5 s assumed) |
+| its bank report | `02 00 40 63 <bank>` (00 A, 01 B), from it | [unit] | yes: after each init and bank switch | |
+| a pad's color | `02 02 16 <id> <r> <g> <b>`, each 00–7F | [gist] | yes: ids 34–3B, 44–4B kept across bank switches and presses (04–0B lost on a bank switch) | |
+| its screen's text | `04 02 60 01 <line 1> 00 02 <line 2> 00` | [gist] | yes: shows any time after the init, stays till the next | |
+| a popup | `04 02 60 1F <type> 02 <value> 00 00 01 <line 1> 00 02 <line 2> 00` | [gist] ([hb785] reads Arturia's own as `1F 03 01 VV 00`) | yes, a knob's (03): only in answer to a knob turn (within ~1 ms), following it, no flicker; never unsolicited | how long after a turn it's still taken; a fader's (04) in answer to a fader; how long it stays (autohide 02) |
+| a line | printable ASCII, 31 characters at most (the rest `?`) | [hb785] | | the 31 |
+| knobs 1–8 | CC 86 87 89 90 110 111 116 117, channel 1; absolute, 0 at the start, 1 a step (2 fast), the end sent again past it; the host can't set them | [unit] | yes | |
+| faders 1–4 | CC 14 15 30 31, channel 1 | [unit] | yes | |
+| pads 1–16 | notes 36–43 (bank A), 44–51 (bank B), channel 10 | [unit] | yes | |
+| Shift, main encoder | CC 27 (127 down, 0 up); CC 28 (65 right, 62 left), pushed CC 118; channel 1 | [unit] | yes (not used by the pedal) | |
 
 [gist]: github.com/Janiczek gist 04a87c2534b9d1435a1d8159c742d260;
-[hb785]: github.com/helgoboss/helgobox issue 785. Community, unverified;
-facts only (no code taken: the gist's license is unknown, helgobox is GPL).
+[hb785]: github.com/helgoboss/helgobox issue 785. Community; facts only (no
+code taken: the gist's license is unknown, helgobox is GPL). [unit]: the
+owner's MiniLab 3. Its MCU/HUI port also mirrors some controls (the faders as
+pitch bend): the pedal ignores it.
 
 **Not done, or not shown:**
 
 - An editor connected to a real pedal doesn't see what the pedal sends a
   MiniLab (its stream carries 3-byte channel messages): no pad colors or
-  popups there. On the simulator it does (the editor reads its MIDI out).
+  screen there. On the simulator it does (the editor reads its MIDI out).
 - Putting the MiniLab into DAW mode: the pedal sends DAW-mode messages and
   assumes it's there.
 - The pedal's title bar says `PAD` / `PAD?` for a MiniLab with knobs only too.
@@ -251,18 +276,29 @@ On the real MPK:
   routers that pass it.
 
 
-On a real MiniLab 3 (the table's "to check" column, and):
+On the owner's MiniLab 3 (its DAW mode; the table's "to check" column, and):
 
-- What its knobs, faders and pads send in DAW mode (channel, numbers), and
-  whether the knobs are relative (as Known gear says) or absolute.
-- Whether Cubasis passes the pedal's SysEx to it (the popups and colors);
+- Whether Cubasis passes the pedal's SysEx to it (its screen and colors);
   over a plain USB hub with a computer, whether they land.
-- The popup's look: the bar, the autohide, a value's line.
+- A fader's popup (04) in answer to a fader; the popup's bar and how long it
+  stays; how long after a turn a popup is still taken (the pedal answers at
+  once).
+- How long its "Bank A" popup after an init covers the screen (the pedal
+  holds back 1.5 s); whether text under a popup shows once it hides (the
+  probe's text 35 ms after an init did).
+- The resting text (the rig's name, the page's) and a change's text, as they
+  look there; 31 characters a line.
 
 Checked by `test_rules` ("a MiniLab 3's knobs, faders and pads": the
-messages, both encodings, the fader's pickup, the popups, the colors, the
-echo, the format's refusals), `test_all` (`test_live_store`: the init and
-the colors, Arturia's reply, the 2 s view with Status on change, always and
-off), `test_editor_model` ("a MiniLab 3"), `node sim/minilab_selftest.mjs`
-(a fake MiniLab on both engines) and `node sim/editor_minilab_selftest.mjs`
-(Chrome).
+messages, the init and its hold, absolute knobs with their ends sent again,
+relative ones, the fader's pickup, popups answering turns and text for
+everything else, the coalescing, the pads on their own channel, the colors,
+the echo, the format's refusals, the Pad record's channel), `test_all`
+(`test_live_store`: the init at power-on and after Arturia's reply, never on
+a rig loaded, the text after its hold, a turn's popup in the same pass, the
+2 s view with Status on change, always and off), `test_editor_model` ("a
+MiniLab 3": Known gear against `controllers.nim`'s numbers, the pads'
+channel), `node sim/minilab_selftest.mjs` (a fake MiniLab that behaves as the
+owner's: ends sent again, the init answered and covering its screen, popups
+taken only right after its own turns; both engines) and
+`node sim/editor_minilab_selftest.mjs` (Chrome).

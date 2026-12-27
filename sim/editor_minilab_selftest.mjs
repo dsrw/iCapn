@@ -1,12 +1,14 @@
 // A MiniLab 3 in the editor (CONTROLLERS.md; ADVANCED-EDITOR.md, "The pedal"), in a
 // real browser on its own simulator: a rig with a Muff and a MiniLab 3 whose knob 1
-// moves the Muff's Level, its pad 2 a control. Its knobs, faders and pads are cells
-// under the pedal; knob 1 shows the Level at the value the pedal says; Play turns it
-// (a drag up, the wheel: relative CCs to the pedal, the Level following); the
-// pedal's popup and Pad 2's RGB color reach the editor; Select opens a knob's panel,
-// where picking another gear knob remaps it; the gear's panel sets the knobs'
-// encoding (absolute: Play sends where the knob is); "?" / "connected" from the
-// stream's Arturia bit.
+// moves the Muff's Level, its pad 2 a control (its pads on channel 10, its knobs on 1).
+// Its knobs, faders and pads are cells under the pedal; knob 1 shows the Level at the
+// value the pedal says; Play turns it (a drag up, the wheel: relative CCs to the pedal,
+// the Level following); the pedal's popup, then (after it) its text, and Pad 2's RGB
+// color reach the editor; a footswitch's step on the Level shows as the MiniLab's text;
+// Pad 2 pressed sends on channel 10; the gear's panel shows the pads' channel, and
+// sets it; Select opens a knob's panel, where picking another gear knob remaps it; the
+// gear's panel sets the knobs' encoding (absolute: Play sends where the knob is, and
+// its end again turned on past it); "?" / "connected" from the stream's Arturia bit.
 //   node sim/editor_minilab_selftest.mjs                  both engines
 //   ICAP_SIM_ENGINE=host node sim/editor_minilab_selftest.mjs   one
 //   PNG=/some/dir node sim/editor_minilab_selftest.mjs        the editor, with the knob's panel open, as a picture too
@@ -61,9 +63,9 @@ async function browser() {
 }
 
 const LAB = {
-  name: 'MiniLab 3', channel: 1, controller: 'minilab3', encoding: 'relative',
-  dials: [{ id: 'k1', name: 'Knob 1', cc: 74 }, { id: 'k2', name: 'Knob 2', cc: 71 }],
-  faders: [{ id: 'f1', name: 'Fader 1', cc: 82 }],
+  name: 'MiniLab 3', channel: 1, pad_channel: 10, controller: 'minilab3', encoding: 'relative',
+  dials: [{ id: 'k1', name: 'Knob 1', cc: 86 }, { id: 'k2', name: 'Knob 2', cc: 87 }],
+  faders: [{ id: 'f1', name: 'Fader 1', cc: 14 }],
   pads: [{ id: 'p1', name: 'Pad 1', note: 36 }, { id: 'p2', name: 'Pad 2', note: 37 }],
 };
 const MUFF = { name: 'Muff', channel: 2, knobs: [{ id: 'level', name: 'Level', cc: 20 }, { id: 'tone', name: 'Tone', cc: 21 }] };
@@ -71,6 +73,7 @@ const CONTROLS = [
   { kind: 'dial', gear: 'lab', part: 'k1', knob: { gear: 'muff', part: 'level' } },
   { kind: 'pad', gear: 'lab', part: 'p2', on: { press: [{ op: 'toggle', gear: 'host', part: 'rec' }] },
     light: { when: { on: 'host', part: 'rec' }, color: 1 } },
+  { kind: 'switch', index: 9, on: { press: [{ op: 'knob', gear: 'muff', part: 'level', value: 100 }] } },
 ];
 
 const H = `
@@ -127,6 +130,8 @@ async function scenario(engine, base) {
       d.gear.muff = ${JSON.stringify(MUFF)};
       d.gear.lab = ${JSON.stringify(LAB)};
       d.gear.host = { name: 'Host', channel: 3, toggles: [{ id: 'rec', cc: 30 }] };   // (the rig's DAW kept)
+      d.name = 'Lab rig';
+      d.controls = (d.controls || []).filter((c) => !(c.kind === 'switch' && c.index === 9));
       d.controls.push(...${JSON.stringify(CONTROLS)});
       localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('icapn-sim-hidden', '0'); return 1; })()`);
     await b.send('Page.reload');
@@ -142,22 +147,31 @@ async function scenario(engine, base) {
           await ev(`__t.dial('k1').textContent`));
     check('Pad 2 lit as the pedal lights it: RGB, unlit red (10%)', await until(`/rgb\\(26, 4, 4\\)/.test(__t.light('p2'))`, 10000),
           await ev(`__t.light('p2')`));
+    const said = `document.querySelector('#left .labsaid')?.textContent ?? ''`;
+    check('the MiniLab\'s screen: the rig\'s name, once its init\'s popup is gone (the pedal holds back till then)',
+          await until(`/^Lab rig/.test(${said})`, 10000), await ev(said));
+    const rest = JSON.stringify(await ev(said));
     await ev(`__t.setting('play')`);
     await until(`__t.play()`, 2000);
     await ev(`__in.length = 0; __t.drag(__t.dial('k1'), 9)`);
-    check('Play, knob 1 dragged up 9 px: relative turns to the pedal (CC 74, 65 and up)',
+    check('Play, knob 1 dragged up 9 px: relative turns to the pedal (CC 86, 65 and up)',
           await until(`__in.length >= 3 && __in.every((b, k) => k % 3 !== 0 || b === 0xb0) && __in.filter((b, k) => k % 3 === 2).every((v) => v > 64)`, 3000),
           await ev(`__in.join()`));
     check('...the Level follows (67), as the pedal says it', await until(`/Muff Level 67/.test(__t.dial('k1').textContent)`, 5000),
           await ev(`__t.dial('k1').textContent`));
-    check('...the pedal\'s popup on the MiniLab\'s screen, shown by its name', await until(`/Muff Level 67/.test(document.querySelector('#left .labsaid')?.textContent ?? '')`, 5000),
-          await ev(`document.querySelector('#left .labsaid')?.textContent`));
+    check('...the pedal\'s popup on the MiniLab\'s screen, shown by its name', await until(`/Muff Level 67/.test(${said})`, 5000),
+          await ev(said));
+    check('...then, its popup gone, its text: the rig\'s name', await until(`${said} === ${rest}`, 5000), await ev(said));
     await ev(`__in.length = 0; __t.wheel(__t.dial('k1'), false)`);
-    check('...the wheel down: one turn down (63)', await until(`__in.join() === '176,74,63'`, 3000), await ev(`__in.join()`));
+    check('...the wheel down: one turn down (63)', await until(`__in.join() === '176,86,63'`, 3000), await ev(`__in.join()`));
     check('...66', await until(`/Muff Level 66/.test(__t.dial('k1').textContent)`, 5000));
+    await ev(`__esim.switchDown(8); setTimeout(() => __esim.switchUp(8), 100); 1`);
+    check('a footswitch\'s step on the Level: the MiniLab\'s text (no popup: it\'d show none)',
+          await until(`${said} === 'Muff Level 100'`, 5000), await ev(said));
+    check('...then its resting text again', await until(`${said} === ${rest}`, 6000), await ev(said));
     await ev(`__in.length = 0; __t.hit(__t.pad('p2'))`);
-    check('Pad 2 pressed: its note to the pedal; lit red at full (RGB)',
-          (await until(`/rgb\\(255, 42, 42\\)/.test(__t.light('p2'))`, 5000)) && (await ev(`__in.slice(0, 3).join()`)) === '144,37,127',
+    check('Pad 2 pressed: its note to the pedal on its channel (10); lit red at full (RGB)',
+          (await until(`/rgb\\(255, 42, 42\\)/.test(__t.light('p2'))`, 5000)) && (await ev(`__in.slice(0, 3).join()`)) === '153,37,127',
           await ev(`__t.light('p2') + ' ' + __in.join()`));
     await ev(`__t.setting('edit')`);
     await until(`!__t.play()`, 2000);
@@ -178,6 +192,12 @@ async function scenario(engine, base) {
     await ev(`__t.hit(document.querySelector('#left [data-t="gear"][data-id="lab"]'))`);
     check('the MiniLab\'s panel: Controller, Knobs turn, its knobs and faders',
           await until(`!!document.querySelector('.form select[aria-label="Controller"]') && !!document.querySelector('.form select[aria-label="Knobs turn"]')`, 3000));
+    const padCh = `document.querySelector('.form input[aria-label="Pads\\' channel"]')`;
+    check('...its pads\' channel: 10', await until(`${padCh}?.value === '10'`, 3000), await ev(`${padCh}?.value`));
+    await ev(`(() => { const i = ${padCh}; i.value = '1'; i.dispatchEvent(new Event('change', { bubbles: true }));
+      i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); i.blur(); return 1; })()`);
+    check('...set to the gear\'s own (1): left out', await until(`!('pad_channel' in __t.doc().gear.lab)`, 3000),
+          JSON.stringify(await ev(`__t.doc().gear.lab.pad_channel`)));
     await ev(`__t.choose('Knobs turn', 'absolute')`);
     check('...Knobs turn: absolute', await until(`!('encoding' in __t.doc().gear.lab)`, 3000), JSON.stringify(await ev(`__t.doc().gear.lab`)));
     await until(`/Muff Level/.test(__t.dial('k1').textContent) && __sims.length > 0`, 5000);
@@ -187,7 +207,7 @@ async function scenario(engine, base) {
     await ev(`__t.setting('play')`);
     await until(`__t.play()`, 2000);
     await ev(`__t.wheel(__t.dial('k1'), true); __t.wheel(__t.dial('k1'), true)`);
-    check('...Play: where the knob is (64 first), then 65, 66', await until(`__in.join() === '176,74,64,176,74,65,176,74,66'`, 3000), await ev(`__in.join()`));
+    check('...Play: where the knob is (64 first), then 65, 66', await until(`__in.join() === '176,86,64,176,86,65,176,86,66'`, 3000), await ev(`__in.join()`));
     const badge = `document.querySelector('#left .padrow .padlink')?.textContent ?? ''`;
     check('the MiniLab: "?" (nothing answers the simulator)', await until(`${badge} === '?'`, 8000), await ev(badge));
     await ev(`__esim.sendMidi([0xf0, 0x7e, 0x7f, 0x06, 0x02, 0x00, 0x20, 0x6b, 0x02, 0x00, 0x04, 0x00, 1, 0, 0, 0, 0xf7]); 1`);

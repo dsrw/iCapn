@@ -11,8 +11,16 @@
   "maker": "Arturia",
   "model": "MiniLab 3",
   "kind": "controller",
-  "covers": "the MiniLab 3 in its DAW mode, as the community's reverse engineering describes it: nothing here is confirmed on a unit yet",
+  "covers": "the MiniLab 3 in its DAW mode (Shift + pad 3 to choose it), as the owner's unit sent and showed it (2026-12-26); the rest as the community's reverse engineering describes it",
   "sources": [
+    {
+      "id": "unit",
+      "ref": "the owner's MiniLab 3 in DAW mode, through tools/minilab_probe.swift (2026-12-26): what each knob, fader and pad sent on its \"Minilab3 MIDI\" port, and what showed on its screen and pads",
+      "url": "",
+      "kind": "capture",
+      "confidence": "high",
+      "note": "the knobs' and faders' CCs (channel 1, absolute), the pads' notes (channel 10), its Identity Reply, the init, the screen's text and a knob's popup (only in answer to a turn), the pads' persistent color ids"
+    },
     {
       "id": "gist",
       "ref": "a GitHub gist on the MiniLab 3's DAW-mode SysEx (Janiczek, 04a87c2534b9d1435a1d8159c742d260)",
@@ -28,85 +36,77 @@
       "kind": "forum",
       "confidence": "low",
       "note": "community, unverified: the popup block, 31 characters a line"
-    },
-    {
-      "id": "placeholder",
-      "ref": "placeholders: the CCs and notes a DAW-mode MiniLab 3 is reported to send, to check on the unit",
-      "url": "",
-      "kind": "inferred",
-      "confidence": "low",
-      "note": "set each knob's, fader's and pad's number in the gear to what the unit sends (the pedal's MIDI log shows it)"
     }
   ],
-  "source": "placeholder",
-  "notes": "Its 8 knobs and 4 faders move gear knobs you pick (a dial or fader control each), its 8 pads (bank A) are pads the pedal plays and colors (RGB). The pedal shows a knob's name and value on the MiniLab's screen whenever it changes. Community, unverified: the CCs, notes, the knobs' encoding (relative here; absolute if they jump) and every SysEx message are to check on a unit. Cubasis on an iPhone may not pass SysEx between devices: then the knobs and pads still work, without the screen's popups or the pads' colors. CONTROLLERS.md.",
+  "source": "unit",
+  "notes": "Its 8 knobs and 4 faders move gear knobs you pick (a dial or fader control each), its 16 pads (bank A 1-8, bank B 9-16: Shift + pad 1 / pad 2) are pads the pedal plays and colors (RGB). In DAW mode (Shift + pad 3) its knobs and faders send on channel 1 and its pads on channel 10, as here. Turning one of its knobs or faders shows the gear knob's name and value on the MiniLab's screen; a change from the pedal shows there for 2 s, then the rig's name and page. Checked on a MiniLab 3: its numbers, the knobs absolute, its screen and pad colors. Cubasis on an iPhone may not pass SysEx between devices: then the knobs and pads still work, without its screen or the pads' colors. CONTROLLERS.md.",
   "gear": {
     "name": "MiniLab 3",
     "channel": 1,
+    "pad_channel": 10,
     "controller": "minilab3",
-    "encoding": "relative",
     "dials": [
       {
         "id": "k1",
         "name": "Knob 1",
-        "cc": 74
+        "cc": 86
       },
       {
         "id": "k2",
         "name": "Knob 2",
-        "cc": 71
+        "cc": 87
       },
       {
         "id": "k3",
         "name": "Knob 3",
-        "cc": 76
+        "cc": 89
       },
       {
         "id": "k4",
         "name": "Knob 4",
-        "cc": 77
+        "cc": 90
       },
       {
         "id": "k5",
         "name": "Knob 5",
-        "cc": 93
+        "cc": 110
       },
       {
         "id": "k6",
         "name": "Knob 6",
-        "cc": 18
+        "cc": 111
       },
       {
         "id": "k7",
         "name": "Knob 7",
-        "cc": 19
+        "cc": 116
       },
       {
         "id": "k8",
         "name": "Knob 8",
-        "cc": 16
+        "cc": 117
       }
     ],
     "faders": [
       {
         "id": "f1",
         "name": "Fader 1",
-        "cc": 82
+        "cc": 14
       },
       {
         "id": "f2",
         "name": "Fader 2",
-        "cc": 83
+        "cc": 15
       },
       {
         "id": "f3",
         "name": "Fader 3",
-        "cc": 85
+        "cc": 30
       },
       {
         "id": "f4",
         "name": "Fader 4",
-        "cc": 17
+        "cc": 31
       }
     ],
     "pads": [
@@ -149,6 +149,46 @@
         "id": "p8",
         "name": "Pad 8",
         "note": 43
+      },
+      {
+        "id": "p9",
+        "name": "Pad 9",
+        "note": 44
+      },
+      {
+        "id": "p10",
+        "name": "Pad 10",
+        "note": 45
+      },
+      {
+        "id": "p11",
+        "name": "Pad 11",
+        "note": 46
+      },
+      {
+        "id": "p12",
+        "name": "Pad 12",
+        "note": 47
+      },
+      {
+        "id": "p13",
+        "name": "Pad 13",
+        "note": 48
+      },
+      {
+        "id": "p14",
+        "name": "Pad 14",
+        "note": 49
+      },
+      {
+        "id": "p15",
+        "name": "Pad 15",
+        "note": 50
+      },
+      {
+        "id": "p16",
+        "name": "Pad 16",
+        "note": 51
       }
     ]
   }

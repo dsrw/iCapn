@@ -295,6 +295,10 @@ proc akai_pads*(g: JsonNode) =
 proc pad_note*(p: JsonNode): int = p{"note"}.get_int(AKAI_FIRST_NOTE)
   ## A pad part's note.
 
+proc pad_channel*(g: JsonNode): int = g{"pad_channel"}.get_int(g{"channel"}.get_int(1))
+  ## The channel gear's pads send on (CONTROLLERS.md): its `pad_channel`, else
+  ## its channel (a MiniLab 3's pads are on 10, its knobs and faders on 1).
+
 proc options*(list: JsonNode): seq[JsonNode] =
   ## A list's options, in order.
   if list == nil: return
