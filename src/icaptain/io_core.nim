@@ -94,6 +94,8 @@ const
     ## controller newly there: every pad's light goes again.
   DEVICE_INQUIRY = [0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
     ## A Universal Device Inquiry, to every device.
+  LAB_REST_MS = 200'u32
+    ## A MiniLab's resting text (the rig's name and page) is looked at this often.
 
 const
   KNOB_STATUS_MS = 1500'u32
@@ -210,6 +212,10 @@ type IoApp* = object
   answered_at: array[Dialect, uint32]
                            ## when each controller's maker last sent an Identity Reply (Akai's,
                            ## Arturia's: CONTROLLERS.md; 0: none since power-on)
+  lab_init_due: bool       ## a MiniLab may be newly there (power-on, USB come up, Arturia's reply
+                           ## after none): its init goes once the rig plays one (`Player.minilab_init`)
+  lab_rest_at: uint32      ## when its resting text (the rig's name, the page's) is looked at again
+  lab_init_at: uint32      ## when its init last went (0: not since power-on)
 
 proc display_backlight(brightness: int): int =
   ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
@@ -517,10 +523,12 @@ proc load_rules*(self: var IoApp, quiet = false) =
     if prog.verify == "":
       self.sysex.stored_len = n
       self.sysex.stored_crc = crc32(data.to_open_array(0, n - 1))
+      let lab_hold = self.rules.lab_hold   # (a MiniLab's init just sent: its popup's still up)
       self.rules = default(Player)   # (the old one's working memory back before the new's is taken)
       self.rules = Player.init(prog, self.hal.board.switch_count,
                                self.engine.config.expression.len,
                                self.hal.board.switch_rows)
+      self.rules.lab_hold = lab_hold
       self.rules_loaded = true
       self.engine.brightness_override = -1   # a step's brightness was the old rig's
       self.stream.resend_states()   # its memories are numbered its own way
@@ -1288,6 +1296,10 @@ proc identity_reply(self: var IoApp, bytes: open_array[uint8], now: uint32): boo
     let dl = dialect_of(d)
     let back = self.answered_at[dl] == 0 or now - self.answered_at[dl] > PAD_GONE_MS
     self.answered_at[dl] = max(now, 1'u32)
+    # A MiniLab answering after none: its init again (`pads_tick`), unless one went since the
+    # inquiry before this one (it answers the inquiry that went with it: it had it).
+    if back and dl == DL_MINILAB3 and (self.lab_init_at == 0 or now - self.lab_init_at >= PAD_PING_MS):
+      self.lab_init_due = true
     if back and self.rules_on and self.rules.has_controllers and dl in self.rules.dialects:
       self.resend_pads({dl})
   true
@@ -1326,6 +1338,15 @@ proc pads_tick(self: var IoApp, now: uint32) =
   self.rules.set_answering(self.answering(now))   # (while one answers, the replies say when)
   for m in self.rules.pads_due(int64(now)):
     self.engine.pending.add engine.OutMsg(msg: m, ports: ports_of(MidiOutput.OUT_BOTH))
+  # A MiniLab's screen (CONTROLLERS.md): its init when it may be newly there, never on a
+  # rig loaded (each brings its "Bank A" popup); its resting text the rig's name and page.
+  if self.lab_init_due and self.rules.minilab_init(int64(now)):
+    self.lab_init_due = false
+    self.lab_init_at = max(now, 1'u32)
+  if self.rules.lab_screen_on and (not self.rules.lab_rest_known or cast[int32](now - self.lab_rest_at) >= 0):
+    let pg = self.page_now
+    self.rules.set_lab_rest(self.engine.config.system.name, (if pg >= 0: self.page_label(pg) else: ""))
+    self.lab_rest_at = now + LAB_REST_MS
 
 proc send_controllers(self: var IoApp) =
   ## What goes to the controllers as SysEx (a MiniLab's pad colors, popups and
@@ -1490,6 +1511,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   self.live_known = true
   self.live_check_at = self.hal.ticks_ms + LIVE_CHECK_MS
   self.usb_was = self.hal.usb_ready      # (up already: the state above goes to it)
+  self.lab_init_due = true               # (a MiniLab there: its init, once the rig plays one)
 
 proc init*(_: type IoApp, board: Board, defaults: Config): IoApp =
   ## (The global's is built in place, `init(var IoApp)`: a IoApp is several
@@ -2007,7 +2029,9 @@ proc tick*(self: var IoApp): bool =
   # USB come up after power-on (on its battery, the cable plugged in later; a
   # gear-mode device plugged in): the rig's state, as at power-on.
   let usb = self.hal.usb_ready
-  if usb and not self.usb_was: self.queue_resync()
+  if usb and not self.usb_was:
+    self.queue_resync()
+    self.lab_init_due = true
   self.usb_was = usb
   self.pads_tick(now)
   self.send_controllers()

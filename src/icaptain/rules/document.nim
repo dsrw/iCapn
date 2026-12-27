@@ -365,7 +365,7 @@ proc pad_record(doc, ct, base: JsonNode): JsonNode =
   pedal_fields(ct, result)
   if ct{"label"} != nil: result["label"] = ct["label"]
   result["send_mode"] = %"pad"
-  result["channel"] = %gd{"channel"}.get_int(1)
+  result["channel"] = %gd.pad_channel
   result["pad"] = %*{"bank": (if n >= 8: "B" else: "A"), "index": n mod 8 + 1}
 
 proc page_ids(doc: JsonNode): seq[string] =
@@ -1129,7 +1129,7 @@ proc pad_for(doc: JsonNode, ch, note: int): tuple[gear, part: string] =
   ## The pad sending this note on this channel; else new Akai pads gear on
   ## the channel (A1..B8 on notes 36..51), and its pad.
   for id, g in doc["gear"].pairs:
-    if g.is_memory or g{"channel"}.get_int != ch: continue
+    if g.is_memory or g.pad_channel != ch: continue
     for p in g.parts(PADS):
       if p.pad_note == note: return (id, p.part_id)
   var id = "pads"

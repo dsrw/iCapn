@@ -12,6 +12,7 @@ from ../src/icaptain/config_json import load_config_blob, controls_to_json, syst
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/models/controls import SEND_PAD
+from ../src/icaptain/controllers import MINILAB_KNOB_CCS, MINILAB_FADER_CCS, MINILAB_FIRST_NOTE, MINILAB_PADS, MINILAB_CHANNEL, MINILAB_PAD_CHANNEL
 from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
 from ../tools/demo_rigs import DEMOS, demo_doc, bundle
 from ../src/icaptain/inflate import Inflater, add_in, add_out, inflate, InflateStatus, IS_DONE
@@ -2639,14 +2640,29 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     d.apply_template(id, "arturia_minilab3")
     (d, id)
 
-  test "Known gear: its 8 knobs, 4 faders and 8 pads, in DAW mode, relative":
+  test "Known gear: its 8 knobs, 4 faders and 16 pads, as its DAW mode sends them (checked on one)":
     let (d, id) = lab_doc()
     let g = d.gear(id)
-    check g["name"].get_str == "MiniLab 3" and g.dialect == "minilab3" and g.encoding == "relative"
-    check g.dials.len == 8 and g.faders.len == 4 and g.pads.len == 8 and g.is_controller
-    check g.dials[0] == %*{"id": "k1", "name": "Knob 1", "cc": 74}
+    check g["name"].get_str == "MiniLab 3" and g.dialect == "minilab3" and g.encoding == "absolute"
+    check g{"encoding"} == nil                                    # (absolute: the default)
+    check g.dials.len == 8 and g.faders.len == 4 and g.pads.len == 16 and g.is_controller
+    check g.dials[0] == %*{"id": "k1", "name": "Knob 1", "cc": 86}
+    check g.dials.map_it(it["cc"].get_int) == @MINILAB_KNOB_CCS and g.faders.map_it(it["cc"].get_int) == @MINILAB_FADER_CCS
+    check g.pads.map_it(it.pad_note) == to_seq(MINILAB_FIRST_NOTE ..< MINILAB_FIRST_NOTE + MINILAB_PADS)
+    check g["channel"].get_int == MINILAB_CHANNEL and g.pad_channel == MINILAB_PAD_CHANNEL
     let rec = parse_file(current_source_path().parent_dir / ".." / "db" / "gear" / "arturia_minilab3.json")
-    for s in rec["sources"]: check s["confidence"].get_str == "low"     # (community, unverified)
+    check rec["source"].get_str == "unit"
+    for s in rec["sources"]:                                      # the unit's high; the community's low
+      check s["confidence"].get_str == (if s["kind"].get_str == "capture": "high" else: "low")
+
+  test "its pads' channel: the gear's unless set; dropped with its pads":
+    let (d, id) = lab_doc()
+    check d.gear(id)["pad_channel"].get_int == 10
+    check d.problems.len == 0
+    let up = pedal_upload(d)
+    check up.error == ""
+    while d.gear(id).pads.len > 0: d.delete_part(id, d.gear(id).pads[0].part_id)
+    check d.gear(id){"pad_channel"} == nil
 
   test "a knob moves a gear knob: a dial control; the pedal gets it; one that's gone goes":
     let (d, id) = lab_doc()
@@ -2670,7 +2686,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     d.delete_part(id, "f1")                               # the fader gone
     check d.dial_control(id, "f1") == nil
     let k = d.add_capability(id, W_DIAL)
-    check d.gear(id).find_part(k)["cc"].get_int notin [74, 71, 76, 77, 93, 18, 19, 16]
+    check d.gear(id).find_part(k)["cc"].get_int notin MINILAB_KNOB_CCS
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
   test "a switch's Exclusive group: the pedal's own, kept through the pedal and back":

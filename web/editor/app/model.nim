@@ -2709,6 +2709,7 @@ proc prune*(d: JsonNode) =
     d["controls"] = keep
   for _, g in d{"gear"}.get_fields:              # a refresh for pads that went: gone too
     if g{"refresh"} != nil and g{"pads"}.get_elems.len == 0: g.drop "refresh"
+    if g{"pad_channel"} != nil and g{"pads"}.get_elems.len == 0: g.drop "pad_channel"
     if not g.is_controller and g{"controller"} != nil: g.drop "controller"   # (and what a controller says)
     if g.dials.len == 0 and g{"encoding"} != nil: g.drop "encoding"
   var was: seq[bool]

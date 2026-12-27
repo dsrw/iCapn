@@ -394,8 +394,9 @@ proc press_pad(l: var Lowering, gid: string, p: JsonNode, where: string): seq[Js
   if gid & "/" & p.part_id in l.played:
     fail(where & ": pad '" & p.part_id & "' is one you play (a `pad` control): the pedal lights it, it doesn't press it")
   let n = p.pad_note
-  result = sends(g, %*[{"note": n, "velocity": 127}])
-  let off = sends(g, %*[{"note_off": n}])
+  let ch = g.pad_channel
+  result = sends(g, %*[{"note": n, "velocity": 127, "channel": ch}])
+  let off = sends(g, %*[{"note_off": n, "channel": ch}])
   if l.ctl != "":
     let s = l.hidden_state("did_" & gid & "_" & p.part_id, %*{"type": "bool", "default": false})
     result.add %*{"op": "set", "target": s, "value": true}
@@ -693,7 +694,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
     # a pad on a controller (CONTROLLERS.md, "Pads you play"): its gear's channel and its note
     let (gid, g, p) = l.part_of(c, "gear", PADS, id)
     if gid == PEDAL_ID: fail(id & ": the Pedal has no pads")
-    result["channel"] = %g["channel"].get_int
+    result["channel"] = %g.pad_channel
     result["note"] = %p.pad_note
     result["refresh"] = %g{"refresh"}.get_int(PAD_REFRESH_DEFAULT)
     if gid in l.controllers:
@@ -939,7 +940,7 @@ proc check_pedal(g: JsonNode) =
   if g.has_part(ACTIONS): fail(P & ": it has no actions")
   if g.has_part(PADS): fail(P & ": it has no pads")
   if g.has_part(DIALS) or g.has_part(FADERS): fail(P & ": it has no dials or faders")
-  for k in ["controller", "encoding", "refresh"]:
+  for k in ["controller", "encoding", "refresh", "pad_channel"]:
     if g{k} != nil: fail(P & ": it has no " & k)
   for t in g.parts(TOGGLES):
     for k in ["cc", "on", "off"]:
@@ -978,6 +979,12 @@ proc lower_gear(l: var Lowering) =
         fail("gear '" & gid & "': `refresh` is how often its pads' lights go again, and it has no pads")
       if rf.kind != JInt or rf.get_int notin 0 .. MAX_PAD_REFRESH:
         fail("gear '" & gid & "': its refresh is whole seconds, 0 (never) to " & $MAX_PAD_REFRESH & " (not " & $rf & ")")
+    let pc = vg{"pad_channel"}
+    if pc != nil:                      # the channel its pads send on (CONTROLLERS.md)
+      if memory or vg{"pads"}.get_elems.len == 0:
+        fail("gear '" & gid & "': `pad_channel` is the channel its pads send on, and it has no pads")
+      if pc.kind != JInt or pc.get_int notin 1 .. 16:
+        fail("gear '" & gid & "': its pad_channel is a number 1..16 (not " & $pc & ")")
     # the Pedal: its own parts, as the document has them (its built-in ones are the pedal's)
     let g = if memory: l.doc{"gear"}{PEDAL_ID} else: vg
     if g == nil: continue

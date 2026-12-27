@@ -6,7 +6,7 @@
 ## test_sysex and test_rig_store, whose helpers it uses).
 
 import ../src/icaptain/live_store
-from ../src/icaptain/controllers import minilab_init, minilab_color, minilab_rgb, minilab_popup, PK_KNOB
+from ../src/icaptain/controllers import minilab_init, minilab_color, minilab_rgb, minilab_popup, minilab_text, PK_KNOB
 from ../src/icaptain/rules/runtime import Kept, KeptMemory, KeptValue, keep, restore,
   state_values, value
 from ../src/icaptain/rules/program import H_STATES, H_PARAMS, count, state_id, str, fnv1a
@@ -678,8 +678,8 @@ suite "pads you play, on the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 80)":
 
 const LAB_DOC = """{"icapn": 1, "name": "Lab",
   "gear": {"muff": {"name": "Muff", "channel": 2, "knobs": [{"id": "level", "name": "Level", "cc": 20}]},
-           "lab": {"name": "MiniLab 3", "channel": 1, "controller": "minilab3", "encoding": "relative",
-                   "dials": [{"id": "k1", "name": "Knob 1", "cc": 74}],
+           "lab": {"name": "MiniLab 3", "channel": 1, "pad_channel": 10, "controller": "minilab3",
+                   "dials": [{"id": "k1", "name": "Knob 1", "cc": 86}],
                    "pads": [{"id": "p1", "name": "Pad 1", "note": 36}]},
            "daw": {"name": "DAW", "channel": 3, "toggles": [{"id": "rec", "cc": 30}]}},
   "controls": [{"kind": "dial", "gear": "lab", "part": "k1", "knob": {"gear": "muff", "part": "level"}},
@@ -688,7 +688,7 @@ const LAB_DOC = """{"icapn": 1, "name": "Lab",
                 "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
                {"kind": "switch", "index": 1, "on": {"press": [{"op": "knob", "gear": "muff", "part": "level", "value": 10}]}}]}"""
 
-suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82)":
+suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82, 83)":
   proc lab_booted(status = SS_CHANGES): IoApp =
     live_reset()
     let up = default_upload(sj(LAB_DOC))
@@ -702,46 +702,85 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82)":
   const INQUIRY = @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x01, 0xF7]
   let init = minilab_init()
   let unlit = minilab_color(0, minilab_rgb(pack_look(0xFF2B2B, 10)))
+  let rest = minilab_text("Lab", "")
   proc arturia(app: var IoApp) =
     app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x7E, 0x7F, 0x06, 0x02, 0x00, 0x20, 0x6B, 0x02, 0x00,
-                                                0x04, 0x00, 1, 0, 0, 0, 0xF7], port: PORT_USB)
+                                                0x04, 0x04, 0x45, 0x00, 0x02, 0x01, 0xF7], port: PORT_USB)
   proc turn(app: var IoApp, v: uint8) =
-    app.hal.midi_in_queue.add HalMidiIn(msg: cc(1, 74, v), port: PORT_USB)
+    app.hal.midi_in_queue.add HalMidiIn(msg: cc(1, 86, v), port: PORT_USB)
     discard app.pass()
+  proc settled(app: var IoApp): seq[seq[uint8]] =
+    ## 2 s on (its init's popup gone): what went.
+    for k in 0 ..< 20:
+      discard app.pass(100)
+      result.add app.midi_of()
 
-  test "the rig's state: its init and its pads' colors; a Device Inquiry; an Arturia reply after none: again":
+  test "power-on: its pads' colors, its init, then (its popup gone) the rig's name; Arturia's reply after none: again":
     var app = lab_booted()
     let first = app.drained()
-    check init in first and unlit in first and first.find(init) < first.find(unlit)
+    check init in first and unlit in first
+    check rest notin first                                   # (held back: its "Bank A" popup)
     check app.pads_state == 1 and app.controllers_state == 1
     var asked = 0
+    var later: seq[seq[uint8]]
     for k in 0 ..< 16:
       discard app.pass(250)
-      for m in app.midi_of(): (if m == INQUIRY: inc asked)
+      for m in app.midi_of():
+        later.add m
+        if m == INQUIRY: inc asked
     check asked >= 1
+    check later.count(rest) == 1 and init notin later       # its text once; its init once
     app.arturia()
     discard app.pass()
     let again = app.midi_of()
     check init in again and unlit in again
     check app.pads_state == 2 and app.controllers_state == 1 + 2   # (1, and Arturia's bit)
+    check rest in app.settled                                # its text again after the new init
     app.arturia()
     discard app.pass()
     check init notin app.midi_of()                           # (answering: once)
 
-  test "a turn on it moves the Muff's level; the pedal's own change pops up on it":
+  test "it answers the Device Inquiry that went with the init: no second init":
+    var app = lab_booted()
+    var out1: seq[seq[uint8]]
+    for k in 0 ..< 40:
+      discard app.pass(25)
+      for m in app.midi_of():
+        out1.add m
+        if m == INQUIRY: app.arturia()                       # (at once, as the owner's did)
+    check out1.count(init) == 1 and app.pads_state == 2
+
+  test "a rig loaded: its colors and text, no init":
     var app = lab_booted()
     discard app.drained()
-    app.turn(66)                                             # +2
+    discard app.settled
+    app.hal.midi_in_queue.add HalMidiIn(msg: note_on(10, 36, 100), port: PORT_USB)   # (a change to keep)
+    discard app.pass()
+    app.load_rules()
+    app.resync_at = app.hal.ticks_ms                     # (its state, as after a rig loaded)
+    let out1 = app.drained() & app.settled
+    check init notin out1 and rest in out1
+
+  test "a turn on it moves the Muff's level, its popup at once; the pedal's own change goes as text":
+    var app = lab_booted()
+    discard app.drained()
+    discard app.settled
+    app.turn(66)                                             # where it is
+    app.turn(68)                                             # +2
     var out1 = app.midi_of()
     check @[0xB1'u8, 20, 66] in out1
-    check out1.any_it(it.len > 12 and it[6] == 0x04 and it[9] == 0x1F)     # its popup
+    check minilab_popup(PK_KNOB, 66, "Muff Level", "66") in out1     # its popup, the same pass
     app.tap(0)                                               # switch 1: the level to 10
     let out2 = app.midi_of()
     check @[0xB1'u8, 20, 10] in out2
-    check minilab_popup(PK_KNOB, 10, "Muff Level", "10") in out2
-    app.hal.sysex_in_queue.add HalSysex(bytes: minilab_popup(PK_KNOB, 10, "Muff Level", "10"), port: PORT_USB)
-    discard app.pass()                                       # its own heard back: nothing
+    check minilab_text("Muff Level", "10") in out2           # (a popup it'd not show: its text)
+    check not out2.any_it(it.len > 12 and it[6] == 0x04 and it[9] == 0x1F)
+    app.hal.sysex_in_queue.add HalSysex(bytes: minilab_text("Muff Level", "10"), port: PORT_USB)
+    app.hal.sysex_in_queue.add HalSysex(bytes: @[0xF0'u8, 0x00, 0x20, 0x6B, 0x7F, 0x42, 0x02, 0x00, 0x40, 0x63, 0x01, 0xF7],
+                                        port: PORT_USB)     # its own heard back, its bank report: nothing
+    discard app.pass()
     check app.midi_of().len == 0
+    check rest in app.settled                                # 2 s on: the rig's name again
 
   test "the pedal shows the knob a turn moved for 2 s (Status on change, always; not off)":
     for status in [SS_CHANGES, SS_ALWAYS, SS_OFF]:
@@ -750,7 +789,8 @@ suite "a MiniLab 3 beside the pedal (CONTROLLERS.md, FIRMWARE-CHANGES 82)":
       var ui = UiApp.init(STD10, app.engine.config)
       for k in 0 ..< 3: app.both_cores(ui)
       check not ui.ui.knob_edit.on
-      app.hal.midi_in_queue.add HalMidiIn(msg: cc(1, 74, 70), port: PORT_USB)
+      app.hal.midi_in_queue.add HalMidiIn(msg: cc(1, 86, 60), port: PORT_USB)   # (where it is)
+      app.hal.midi_in_queue.add HalMidiIn(msg: cc(1, 86, 66), port: PORT_USB)   # +6
       for k in 0 ..< 3: app.both_cores(ui)
       if status == SS_OFF:
         check not ui.ui.knob_edit.on

@@ -43,9 +43,21 @@ type
     dial_acc: seq[int]     ## ...a turn's remainder, scaled to its knob's range
     dial_set: seq[int]     ## ...a fader: the value it last set (-1: none): picked up while
                            ## the knob's still there
-    dial_shown: seq[int]   ## ...the value its controller's screen last showed (-1: none yet;
-                           ## -2: none before the rig's state, `resync`)
+    dial_shown: seq[int]   ## ...its knob's value as its controller's screen last showed it, or
+                           ## as it was at the rig's state (-2: before that, `resync`)
     sysex_out: seq[seq[uint8]]  ## to the controllers: a MiniLab's pad colors, popups, init (`take_sysex`)
+    # A MiniLab's screen (CONTROLLERS.md, "The MiniLab 3"): a popup only in answer to one of
+    # its knobs or faders; any other change to a knob it moves as its plain text for VIEW_MS,
+    # then its resting text (the rig's name and the page's) again.
+    lab_on: bool           ## the rig plays a MiniLab
+    lab_hold*: int64       ## after its init: nothing to its screen till then (its "Bank A" popup)
+    lab_rest: array[2, string]   ## its resting text (`set_lab_rest`)
+    lab_rest_set: bool
+    lab_text: array[2, string]   ## a knob changed from elsewhere, shown till lab_text_until
+    lab_text_until: int64
+    lab_shown: array[2, string]  ## the plain text last sent...
+    lab_sent: bool               ## ...if any since its init or the rig's state
+    lab_sent_at: int64           ## ...when (MINILAB_TEXT_GAP_MS between)
     view_param: int        ## the knob a controller last turned (-1: none), shown on the pedal
     turned: int            ## ...the dial or fader that turned it (-1: none)
     view_until: int64      ## ...until then (`viewing`)
@@ -65,6 +77,8 @@ type
     touch_last: seq[int]   ## per jack: where a standard pedal was when it last counted as a touch
     edit_pedal: seq[int]   ## per jack while editing: where it was when it last counted (-100: not read yet)
     edit_pedal_knob: int   ## ...the knob those readings were taken for
+
+proc dialects*(self: Player): set[Dialect]
 
 proc init*(_: type Player, prog: Program, switches, pedals: int,
             rows: seq[seq[int]] = @[]): Player =
@@ -100,6 +114,7 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
     result.dial_shown.add -2
   result.view_param = -1
   result.turned = -1
+  result.lab_on = DL_MINILAB3 in result.dialects
   for k, c in result.pad_ctl:
     result.gest.set_doubletap(switches + k, prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
   result.switch_ctl = new_seq[int](switches)
@@ -133,15 +148,16 @@ proc refresh(self: var Player)
 proc send_pads*(self: var Player)
 proc sent_pad(self: var Player, m: MidiMsg)
 
-proc controllers_afresh(self: var Player, only: set[Dialect], shown = false)
+proc controllers_afresh(self: var Player, only: set[Dialect])
 
 proc resync*(self: var Player) =
   ## The rig's state as it stands, sent (`take_midi` has it): after a boot or a
-  ## rig loaded. The pads' lights too, each the first time; a MiniLab's init,
-  ## and a popup for a knob changed since its screen last showed one; the
-  ## dials start afresh (CONTROLLERS.md).
+  ## rig loaded. The pads' lights too, each the first time; a MiniLab's
+  ## resting text (not its init: that's for it newly there, `minilab_init`);
+  ## the dials start afresh (CONTROLLERS.md).
   self.rt.resync
-  self.controllers_afresh({low(Dialect) .. high(Dialect)}, shown = true)
+  self.controllers_afresh({low(Dialect) .. high(Dialect)})
+  self.lab_sent = false
   self.send_pads()
 
 proc exp_positions*(self: Player): seq[int] = self.exp_last
@@ -479,22 +495,28 @@ proc knob_name(self: Player, i: int): string =
 
 proc popup(self: var Player, d: int, line2 = "") =
   ## Dial d's knob, its name and value, over its controller's screen (a
-  ## MiniLab's: CONTROLLERS.md); the bar at the value over the knob's range.
+  ## MiniLab's: CONTROLLERS.md), the bar at the value over the knob's range:
+  ## only in answer to its own turn (it shows no other). Not while its init's
+  ## popup shows.
   let p = self.rt.prog
   if self.ctl_dialect[p.dial_controller(d)] != DL_MINILAB3: return
   let i = p.dial_param(d)
   let v = self.rt.knob_value(i)
+  for e in 0 ..< self.dial_last.len:          # (shown: not a change from elsewhere, `knob_changes`)
+    let j = p.dial_param(e)                   # (every dial of the knob: its channel and CC)
+    if p.param_word(j) == p.param_word(i) and p.param_cc(j) == p.param_cc(i) and self.dial_shown[e] != -2:
+      self.dial_shown[e] = v
+  if self.clock < self.lab_hold: return
   let (lo, hi) = (p.param_min(i), p.param_max(i))
   let bar = if hi == lo: 0 else: ((v - lo) * 127 + (hi - lo) div 2) div (hi - lo)
   self.sysex_out.add minilab_popup((if p.dial_fader(d): PK_FADER else: PK_KNOB), bar, self.knob_name(i),
                                    (if line2 != "": line2 else: $v))
-  self.dial_shown[d] = v
 
-proc popups(self: var Player) =
-  ## A knob a MiniLab moves that changed (whatever changed it: the MiniLab,
-  ## the pedal's knob editing, a step, a rig loaded): its popup. One of
-  ## several at once (they'd cover each other): the one just turned, else
-  ## the first.
+proc knob_changes(self: var Player) =
+  ## A knob a MiniLab moves, changed from anywhere but the MiniLab (the
+  ## pedal's knob editing, a step, a group): its name and value as the
+  ## MiniLab's plain text for VIEW_MS (it takes no popup unasked). The first of
+  ## several at once.
   let p = self.rt.prog
   var one = -1
   for d in 0 ..< self.dial_last.len:
@@ -503,14 +525,66 @@ proc popups(self: var Player) =
     let v = self.rt.knob_value(p.dial_param(d))
     if v != self.dial_shown[d]:
       self.dial_shown[d] = v
-      if one < 0 or d == self.turned: one = d
-  if one >= 0: self.popup(one)
+      if one < 0: one = d
+  if one >= 0:
+    let i = p.dial_param(one)
+    self.lab_text = [self.knob_name(i), $self.rt.knob_value(i)]
+    self.lab_text_until = self.clock + VIEW_MS
+
+proc lab_wants(self: Player): array[2, string] =
+  if self.clock < self.lab_text_until: self.lab_text else: self.lab_rest
+
+proc lab_due(self: Player): int64 =
+  ## When the MiniLab's screen next has something to send (-1: nothing).
+  if not self.lab_on or not self.lab_rest_set: return -1
+  result = -1
+  if self.lab_text_until > self.clock: result = self.lab_text_until
+  if not self.lab_sent or self.lab_wants != self.lab_shown:
+    let t = max(self.lab_hold, (if self.lab_sent: self.lab_sent_at + MINILAB_TEXT_GAP_MS else: 0))
+    result = if result < 0: t else: min(result, t)
+
+proc lab_screen(self: var Player) =
+  ## The MiniLab's plain text, if it's changed: once its init's popup is
+  ## gone, no more than one a MINILAB_TEXT_GAP_MS (a burst: the first, then
+  ## the latest).
+  if not self.lab_on or not self.lab_rest_set or self.clock < self.lab_hold: return
+  let want = self.lab_wants
+  if self.lab_sent and (want == self.lab_shown or self.clock < self.lab_sent_at + MINILAB_TEXT_GAP_MS): return
+  self.sysex_out.add minilab_text(want[0], want[1])
+  self.lab_shown = want
+  self.lab_sent = true
+  self.lab_sent_at = self.clock
+
+proc set_lab_rest*(self: var Player, line1, line2: string) =
+  ## A MiniLab's resting text (the rig's name, the page's: io_core says), sent
+  ## when it changes.
+  if self.lab_rest_set and self.lab_rest[0] == line1 and self.lab_rest[1] == line2: return
+  self.lab_rest = [line1, line2]
+  self.lab_rest_set = true
+
+proc lab_screen_on*(self: Player): bool = self.lab_on
+  ## The rig plays a MiniLab: its screen is the pedal's.
+
+proc lab_rest_known*(self: Player): bool = self.lab_rest_set
+
+proc minilab_init*(self: var Player, now: int64): bool =
+  ## A MiniLab newly there (the pedal started, USB come up, Arturia's reply
+  ## after none): its init, if the rig plays one (true: sent), then nothing to
+  ## its screen for MINILAB_INIT_HOLD_MS (its "Bank A" popup), then its text.
+  ## Never on a rig loaded: each init brings that popup.
+  if not self.lab_on: return false
+  self.clock = max(self.clock, now)
+  self.sysex_out.add minilab_init()
+  self.lab_hold = self.clock + MINILAB_INIT_HOLD_MS
+  self.lab_sent = false
+  true
 
 proc dial_in(self: var Player, d, value: int, now: int64) =
   ## Dial or fader d sent `value`: its knob moves (CONTROLLERS.md). A dial:
-  ## relative, the turn; absolute, the change since the last (the first
-  ## after connecting only sets where it is). A fader: soft takeover, nothing
-  ## until it crosses where the knob is; meanwhile its popup says which way.
+  ## relative, the turn; absolute, the change since the last (`absolute_turn`).
+  ## A fader: soft takeover, nothing until it crosses where the knob is;
+  ## meanwhile its popup says which way. A MiniLab's screen answers each with
+  ## the knob's popup, at once.
   let p = self.rt.prog
   let i = p.dial_param(d)
   let (lo, hi) = (p.param_min(i), p.param_max(i))
@@ -535,19 +609,19 @@ proc dial_in(self: var Player, d, value: int, now: int64) =
       return
     self.dial_set[d] = at
     self.rt.knob_set(i, at)
+    self.popup(d)
     return
   var turn = turn_of(self.ctl_encoding[p.dial_controller(d)], value)
   if self.ctl_encoding[p.dial_controller(d)] == EN_ABSOLUTE:
-    let last = self.dial_last[d]
+    turn = absolute_turn(self.dial_last[d], value)
     self.dial_last[d] = value
-    if last < 0: return                      # (where it is: the baseline)
-    turn = value - last
-  if turn == 0: return
-  # a step of its 0..127 is a step of the knob's range (the remainder kept)
-  self.dial_acc[d] += turn * max(span, 1)
-  let steps = self.dial_acc[d] div 127      # (toward zero)
-  self.dial_acc[d] -= steps * 127
-  if steps != 0: self.rt.knob_set(i, cur + steps)
+  if turn != 0:
+    # a step of its 0..127 is a step of the knob's range (the remainder kept)
+    self.dial_acc[d] += turn * max(span, 1)
+    let steps = self.dial_acc[d] div 127      # (toward zero)
+    self.dial_acc[d] -= steps * 127
+    if steps != 0: self.rt.knob_set(i, cur + steps)
+  self.popup(d)
 
 proc viewing*(self: Player, now: int64): int =
   ## The knob (a param) a controller turned in the last VIEW_MS, for the
@@ -561,6 +635,7 @@ proc take_sysex*(self: var Player): seq[seq[uint8]] =
   ## What goes to the controllers since the last call (a MiniLab's pad
   ## colors, popups and init), each a whole SysEx message.
   self.refresh()
+  self.lab_screen()
   result = move self.sysex_out
   self.sysex_out = @[]
 
@@ -628,6 +703,8 @@ proc next_due*(self: Player): int64 =
     b = if b < 0: e else: min(b, e)
   if self.view_param >= 0 and self.view_until > self.clock:   # (the pedal's screen lets it go)
     b = if b < 0: self.view_until else: min(b, self.view_until)
+  let l = self.lab_due                                         # (a MiniLab's text)
+  if l >= 0: b = if b < 0: l else: min(b, l)
   if a < 0: b elif b < 0: a else: min(a, b)
 
 proc pad_color(self: var Player, k: int): PadColor =
@@ -681,35 +758,23 @@ proc light_again(self: var Player, k: int, into: var seq[MidiMsg]) =
     self.sent_pad(m)
   self.pad_sent[k] = c
 
-proc controllers_afresh(self: var Player, only: set[Dialect], shown = false) =
+proc controllers_afresh(self: var Player, only: set[Dialect]) =
   ## A controller newly there (the rig's state, or it answering after a gap):
-  ## a MiniLab's init, and the dials start afresh: an absolute dial's next
-  ## message is where it is, a fader is picked up again. Its screen: at the
-  ## rig's state (`shown`), a knob that's changed since it last showed one
-  ## pops up as any change does; answering again, nothing (it showed them).
+  ## the dials start afresh: an absolute dial's next message is where it is, a
+  ## fader is picked up again. Its knobs as they are now aren't changes to show.
   let p = self.rt.prog
-  for k in 0 ..< self.ctl_dialect.len:
-    if self.ctl_dialect[k] == DL_MINILAB3 and DL_MINILAB3 in only:
-      var used = false
-      for d in 0 ..< self.dial_last.len:
-        if p.dial_controller(d) == k: used = true
-      for c in self.pad_ctl:
-        if p.ctl_controller(c) == k: used = true
-      if used: self.sysex_out.add minilab_init()
   for d in 0 ..< self.dial_last.len:
     if self.ctl_dialect[p.dial_controller(d)] notin only: continue
     self.dial_last[d] = -1
     self.dial_acc[d] = 0
     self.dial_set[d] = -1
-    if not shown: self.dial_shown[d] = self.rt.knob_value(p.dial_param(d))
-    elif self.dial_shown[d] == -2: self.dial_shown[d] = -1
-  if shown: self.rt.dirty = true                # (the popups: at the next refresh)
+    self.dial_shown[d] = self.rt.knob_value(p.dial_param(d))
 
 proc pad_lights*(self: var Player, only: set[Dialect] = {low(Dialect) .. high(Dialect)}): seq[MidiMsg] =
   ## Every pad's light (of these dialects' controllers) as its color message,
   ## now, for the caller to send again (the controller come back, CONTROLLERS.md); a
-  ## MiniLab's, its init first, go with `take_sysex`. What's changed since it
-  ## was last sent still goes out with the rest (`take_routed`).
+  ## MiniLab's go with `take_sysex` (its init: `minilab_init`). What's changed
+  ## since it was last sent still goes out with the rest (`take_routed`).
   self.refresh()
   self.controllers_afresh(only)
   for k in 0 ..< self.pad_ctl.len:
@@ -747,7 +812,7 @@ proc refresh(self: var Player) =
     if self.pad_sent[k] < 0: continue        # (not yet sent: the rig's state sends it)
     let c = self.pad_color(k)
     if c != self.pad_sent[k]: self.send_pad(k, c)
-  self.popups()                             # (a knob a MiniLab turns changed: its popup)
+  self.knob_changes()                       # (a knob a MiniLab turns changed elsewhere: its text)
 
 proc switch_led*(self: var Player, i: int, now: int64, beat = PadBeat.init): Color =
   ## Switch i's LED now (blink applied; dark if no control): its color
