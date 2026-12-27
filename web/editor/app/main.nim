@@ -242,6 +242,13 @@ proc midi_allowed(done: proc (ok: bool)) {.
 # --- state ----------------------------------------------------------------------------------
 
 type
+  LabScreen = object
+    ## A MiniLab 3's screen as the pedal left it: two lines, and a popup's bar
+    ## (0..127; -1: plain text). Nothing sent: `sent` false (its screen dark).
+    sent: bool
+    l1, l2: string
+    bar: int
+
   Sel = object
     t, id: string     ## t: "" | "gear" | "group" | "switch" | "exp" | "enc" | "pad" | "page" | "settings" | "rig"
                       ## (a pad the pedal plays: id "gear/pad")
@@ -307,10 +314,11 @@ var
   g_pad: Table[string, int]       ## a pad's color as the computer last sent it (PADS.md: `PadColor`)
   g_pad_out: Table[string, int]   ## a pad the pedal plays: the light it last sent it, by "gear/pad" (`PadColor`)
   pad_down: seq[string]           ## pads pressed here (Play), "gear/pad"
-  g_pad_rgb: Table[string, int]   ## a MiniLab's pad the pedal plays: the color it last sent it (0xRRGGBB), by "gear/pad"
-  lab_said = ""                   ## what a MiniLab's screen shows of what the pedal sent it (CONTROLLERS.md):
+  g_pad_rgb: Table[string, int]   ## a MiniLab's pad the pedal plays: the color it last sent it (7-bit RGB,
+                                  ## 0xRRGGBB each 0..127), by "gear/pad"
+  lab_said: LabScreen             ## what a MiniLab's screen shows of what the pedal sent it (CONTROLLERS.md):
                                   ## its popup a moment, else its plain text
-  lab_text = ""                   ## ...the plain text it last sent
+  lab_text: LabScreen             ## ...the plain text it last sent
   lab_popup_at = 0.0              ## ...when it last sent a popup
   dial_pos: Table[string, int]    ## a controller's fader, or an absolute knob, where Play left it, by "gear/part"
   dial_drag = ""                  ## the knob or fader a drag is turning (Play), "gear/part"
@@ -624,8 +632,8 @@ proc reset_state() =
   g_pad.clear
   g_pad_out.clear
   g_pad_rgb.clear
-  lab_said = ""
-  lab_text = ""
+  lab_said = LabScreen()
+  lab_text = LabScreen()
   lab_popup_at = 0.0
   dial_pos.clear
   pads_link = 0
@@ -1071,8 +1079,7 @@ proc minilab_heard(m: seq[int]): (bool, string) =
   let cmd = (m[6], m[8])
   if cmd == (0x02, 0x16) and m.len >= 14:      # a pad's color: its place by its id
     let place = MINILAB_PAD_IDS.map_it(int(it)).find(m[9])
-    let up = proc (x: int): int = x * 255 div 127
-    let rgb = (up(m[10]) shl 16) or (up(m[11]) shl 8) or up(m[12])
+    let rgb = ((m[10] and 0x7F) shl 16) or ((m[11] and 0x7F) shl 8) or (m[12] and 0x7F)
     for c in doc{"controls"}.get_elems:
       if c{"kind"}.get_str != "pad": continue
       let gid = c{"gear"}.get_str
@@ -1090,8 +1097,9 @@ proc minilab_heard(m: seq[int]): (bool, string) =
     k += 2
     while k < m.len and m[k] notin [0, 0xF7]: (l2.add char(m[k]); inc k)
     let said = (l1 & " " & l2).strip
+    let shown = LabScreen(sent: true, l1: l1, l2: l2, bar: if popup: clamp(m[12], 0, 127) else: -1)
     if popup:                                   # (it hides itself: its text again after a moment)
-      lab_said = said
+      lab_said = shown
       lab_popup_at = now_ms()
       let at = lab_popup_at
       discard set_timeout(proc () =
@@ -1099,7 +1107,7 @@ proc minilab_heard(m: seq[int]): (bool, string) =
           lab_said = lab_text
           redraw(), LAB_POPUP_MS)
     else:
-      lab_text = said
+      lab_text = shown
       if now_ms() - lab_popup_at >= float(LAB_POPUP_MS): lab_said = lab_text   # (under a popup: after it)
     result[1] = (if popup: "MiniLab popup: " else: "MiniLab screen: ") & said
 
@@ -1927,12 +1935,21 @@ proc switch_cell(i: int, rel: seq[(string, string)]): VNode =
 
 proc pad_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
   ## One of a controller's pads under the pedal (CONTROLLERS.md, "Pads you play"):
-  ## lit as the pedal lights it, its label; one without a control, dashed.
+  ## lit as the pedal lights it, drawn as an LED looks (as the pedal's rings
+  ## are), its label; one without a control, dark and dashed.
   let key = gid & "/" & p.part_id
   let c = doc.control(pad_slot(gid, p.part_id))
-  let arturia = doc.gear(gid).dialect == "minilab3" and c != nil      # (RGB: CONTROLLERS.md)
-  let rgb = g_pad_rgb.get_or_default(key)
-  let (look, hex) = if arturia: ("", "#" & to_hex(rgb, 6).to_lower_ascii) else: pad_look(pad_shown(gid, p))
+  let arturia = doc.gear(gid).dialect == "minilab3"
+  # A MiniLab's: the 7-bit RGB the pedal sends it, solid (it has no blink); one the
+  # pedal doesn't play, dark (it sends it nothing). Akai's: its color message.
+  var look, hex: string
+  if arturia:
+    let rgb = if c != nil: g_pad_rgb.get_or_default(key) else: 0
+    if rgb != 0: hex = minilab_led_hex(rgb)
+  else:
+    let shown = pad_shown(gid, p)
+    (look, hex) = pad_look(shown)
+    if shown == 0: hex = ""
   let name = p.name_of(p.part_id)
   let lab = c{"label"}.get_str
   result = build_html(button(class = "padc " & item_class("pad", key, rel) & (if c == nil: " unset" else: "") &
@@ -1945,20 +1962,23 @@ proc pad_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
     proc onclick(ev: Event, n: VNode) =
       # (Pressed on pointerdown, in `start`, as a footswitch.)
       if choosing() or ev.click_of.select: click_item("pad", key)
-  if (arturia and rgb != 0) or (not arturia and (look != "" or pad_shown(gid, p) != 0)):
-    discard result[0].styled("background:" & hex)
+  if hex != "": discard result[0].styled("background:" & hex & ";" & led_glow(hex))
 
 proc dial_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
   ## One of a controller's knobs or faders under the pedal (CONTROLLERS.md):
   ## the gear knob it moves, at its value as the pedal says; one moving
-  ## nothing, dashed. Play turns it (a drag up or down, the wheel).
+  ## nothing, dashed. Drawn where it is: a fader, or an absolute knob, where
+  ## Play left it (till then, at the gear knob's value); a relative one at the
+  ## gear knob's value. Play turns it (a drag up or down, the wheel).
   let pid = p.part_id
   let key = gid & "/" & pid
-  let fader = doc.gear(gid).part_kind(pid) == FADERS
+  let g = doc.gear(gid)
+  let fader = g.part_kind(pid) == FADERS
   let (kg, kp) = doc.dial_knob(gid, pid)
   let kn = if kg != "": doc.gear(kg).knob(kp) else: nil
   let v = if kn != nil: g_knob.get_or_default(memory_name(kg, kp), -1) else: -1
-  let frac = if kn == nil or v < 0: 0.0 else: (clamp(v, kn.knob_lo, kn.knob_hi) - kn.knob_lo) / max(1, kn.knob_hi - kn.knob_lo)
+  var frac = if kn == nil or v < 0: 0.0 else: (clamp(v, kn.knob_lo, kn.knob_hi) - kn.knob_lo) / max(1, kn.knob_hi - kn.knob_lo)
+  if (fader or g.encoding == "absolute") and key in dial_pos: frac = dial_pos[key] / 127
   let moves = if kn != nil: doc.ref_text(kg, kp) else: ""
   result = build_html(button(class = (if fader: "dialc fader " else: "dialc ") & item_class("dial", key, rel) &
                              (if kn == nil: " unset" else: ""), `data-t` = "dial", `data-id` = key, `data-dial` = key,
@@ -1969,21 +1989,49 @@ proc dial_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
     small: text(if kn == nil: "—" elif v >= 0: moves & " " & $v else: moves)
     proc onclick(ev: Event, n: VNode) =
       if choosing() or ev.click_of.select: click_item("dial", key)
-  discard result[0].styled("--v:" & $frac)
+  discard result[0].styled("--v:" & $frac & ";--a:" & $int(-135 + 270 * frac) & "deg")
 
 proc drives(gid: string): bool =
   ## Gear whose pads, knobs or faders the rig plays.
   for c in doc{"controls"}.get_elems:
     if c{"gear"}.get_str == gid and (c{"kind"}.get_str == "pad" or c{"kind"}.get_str.is_dial_kind): return true
 
+proc lab_screen(gid: string): VNode =
+  ## A MiniLab 3's screen (CONTROLLERS.md): white on black, as the pedal left
+  ## it: its popup (a title, the value, its bar) for a moment, else its text;
+  ## dark till the pedal sends it something (only when the rig plays it).
+  let s = if drives(gid): lab_said else: LabScreen()
+  let said = (s.l1 & " " & s.l2).strip
+  result = build_html(tdiv(class = "labscr" & (if s.bar >= 0: " popup" else: ""), `data-said` = said,
+                           title = (if not s.sent: "The MiniLab's screen: nothing from the pedal yet"
+                                    else: "The MiniLab's screen: what the pedal last sent it"))):
+    if s.sent:
+      tdiv(class = "l1"): text s.l1
+      tdiv(class = "l2"): text s.l2
+      if s.bar >= 0:
+        tdiv(class = "bar"): italic()
+  if s.bar >= 0: discard result.styled("--v:" & $(s.bar / 127))
+
+proc lab_encoder(gid: string): VNode =
+  ## A MiniLab 3's main encoder, beside its screen (the pedal plays none of it yet).
+  let e = doc.gear(gid){"encoders"}
+  let name = if e != nil and e.kind == JArray and e.len > 0: e[0].name_of("") else: ""
+  build_html(tdiv(class = "labenc", title = "The MiniLab's main encoder")):
+    italic(class = "encknob")
+    span(class = "enct"):
+      bold: text "ENC"
+      if name != "": small: text name
+
 proc pad_rows(rel: seq[(string, string)]): VNode =
-  ## Each controller's knobs, faders and pads (CONTROLLERS.md), a cell each.
+  ## Each controller (CONTROLLERS.md) drawn as the pedal is: a panel of its
+  ## knobs, faders and pads, a cell each; a MiniLab 3's with its screen and
+  ## main encoder, laid out roughly as it is.
   build_html(tdiv(class = "padrows")):
     for gid in doc.own_gear_ids:
       let g = doc.gear(gid)
       if not g.is_controller: continue
       let arturia = g.dialect == "minilab3"
-      tdiv(class = "padrow"):
+      tdiv(class = (if arturia or g.dials.len + g.faders.len > 0: "padrow wide" else: "padrow")):
         h6:
           text g.name_of(gid)
           if pads_link > 0 and drives(gid):
@@ -1994,15 +2042,23 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
                    "lately. A host that passes no SysEx (Cubasis) never lets it, while the pads and knobs still " &
                    "work: the pedal then sends their lights again every so often (the gear's Pads)" &
                    (if arturia: ", and its screen may show nothing the pedal sends." else: ".")): text "?"
-          if arturia and lab_said != "" and drives(gid):
-            span(class = "labsaid", title = "What the pedal last put on its screen"): text lab_said
-        if g.dials.len + g.faders.len > 0:
-          tdiv(class = "dialcells"):
-            for p in g.dials: dial_cell(gid, p, rel)
-            for p in g.faders: dial_cell(gid, p, rel)
-        if g.pads.len > 0:
-          tdiv(class = "padcells"):
-            for p in g.pads: pad_cell(gid, p, rel)
+        let picked = item_class("gear", gid, rel)
+        tdiv(class = "lab" & (if picked in ["sel", "rel"]: " " & picked else: "")):
+          if arturia or g.dials.len + g.faders.len > 0:
+            tdiv(class = "labtop"):
+              if arturia:
+                tdiv(class = "lableft"):
+                  lab_screen(gid)
+                  lab_encoder(gid)
+              if g.dials.len > 0:
+                tdiv(class = "dialcells"):
+                  for p in g.dials: dial_cell(gid, p, rel)
+              if g.faders.len > 0:
+                tdiv(class = "fadercells"):
+                  for p in g.faders: dial_cell(gid, p, rel)
+          if g.pads.len > 0:
+            tdiv(class = "padcells"):
+              for p in g.pads: pad_cell(gid, p, rel)
 
 proc exp_row(j: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(exp_slot(j))
