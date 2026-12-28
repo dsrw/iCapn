@@ -37,7 +37,8 @@ a:hover{text-decoration:underline}
   /* picking (or a group's gear chosen): the panel out of the way of the left, where that's done; back after */
   .app.picking .right.open{transform:translateX(100%);visibility:hidden}
   .btn.icon.panelbtn{display:inline-flex}
-  .panelhead{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+  /* (its button where the left's bar has its own: the same padding, so one is over the other) */
+  .panelhead{display:flex;align-items:center;gap:10px;padding:12px 20px 8px;border-bottom:1px solid var(--line)}
 }
 .btn.icon.panelbtn.on{border-color:var(--accent);color:var(--accent)}
 
@@ -52,13 +53,24 @@ a:hover{text-decoration:underline}
   @keyframes bar-stuck{from{box-shadow:0 1px 0 transparent}to{box-shadow:0 1px 0 var(--line),0 8px 12px -10px rgba(0,0,0,.45)}}}
 .bar>*{flex:none}
 .bar .btn{white-space:nowrap}
-.bar>.menuwrap{flex:0 1 auto;min-width:48px}
+/* the first row's start (the rig, its history, Select / Play, Connect, ⚠): on two rows it takes what
+   the first has left beside the panel's button (its basis 0: it never pushes the button down), the
+   rig's name giving way first */
+.bar>.barstart{display:flex;align-items:center;gap:inherit;flex:1 1 auto;min-width:0}
+.barstart>.menuwrap.rig{flex:0 1 auto;min-width:48px}
 .bar .docname{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container(max-width:600px){.left .brand{display:none}.bar{gap:6px}}
 /* Narrower: two rows, the rig and its history over what's added (at the right); the panel's
    button at the first row's right end (one row: the last) */
+/* One row while it all fits (`icapBarRows` measures), the panel's button last; else, and always up to
+   600px, two: the first the start and the panel's button, the rest under it (at its right) */
 .bar>.panelbtn{order:1}
-@container(max-width:600px){.bar{flex-wrap:wrap;row-gap:8px}.bar>.grow{flex-basis:100%;height:0}.bar>.panelbtn{order:0;margin-left:auto}}
+.bar>.grow{display:none}
+.bar[data-rows="2"]{flex-wrap:wrap;row-gap:8px}
+.bar[data-rows="2"]>.grow{display:block;flex-basis:100%;height:0}
+.bar[data-rows="2"]>.panelbtn{order:0}
+.bar[data-rows="2"]>.barstart{flex-basis:0}
+@container(max-width:600px){.bar{flex-wrap:wrap;row-gap:8px}.bar>.grow{display:block;flex-basis:100%;height:0}.bar>.panelbtn{order:0}.bar>.barstart{flex-basis:0}}
 /* Select / Play, + Group, + Gear and the panel's button together, at the right (on a row of their own too) */
 .bar>.barend{display:flex;align-items:center;gap:inherit;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 /* picking: the rest of the bar out of reach (what's disabled shows so; Connect and ⚠ too) */
@@ -653,9 +665,13 @@ html.panel-doc .panelhead{display:none}
 .app.short .left>.bar{top:-6px;margin:-6px -12px 0;padding:6px 12px 4px;gap:6px;row-gap:4px;flex-wrap:wrap}
 .app.short .bar .btn{min-height:28px;padding:2px 9px;font-size:13px}
 .app.short .bar .btn.icon{min-width:28px}
+.app.short .bar>.barstart{min-height:30px}     /* (Select / Play's height: the first row as tall on two rows as on one) */
+.app.short .panelhead{padding:6px 12px 4px;min-height:41px}
+.app.short .panelhead .btn{min-height:28px;padding:2px 9px;font-size:13px}
+.app.short .panelhead .btn.icon{min-width:28px}
 .app.short .left .brand{display:none}
 .app.short .bar>.shorttabs{display:flex;flex:1 0 100%;order:98;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
-.app.short .bar>.shorttabs .btn{min-height:24px;font-size:12px}
+.app.short .bar>.shorttabs .btn{min-height:20px;height:20px;padding:0 8px;font-size:12px}   /* (the tabs' height: the row the same on every tab) */
 .shorttabs .tab{flex:none;border:0;background:none;padding:4px 10px;border-radius:6px;font:600 11px Archivo,sans-serif;letter-spacing:.08em;
   text-transform:uppercase;color:var(--dim);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
 .shorttabs .tab:hover{color:var(--ink);background:var(--raise)}

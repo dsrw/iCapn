@@ -679,6 +679,16 @@ async function short(base) {
           marks === 'Screen:none,Groups:none,Gear:on+offers,Pedal:offers,MiniLab 3:none', marks);
     check('...the panel\'s button at the top row\'s right end', await ev(`(() => { const p = document.querySelector('.bar>.panelbtn').getBoundingClientRect(),
           d = document.querySelector('.docname').getBoundingClientRect(); return Math.abs(p.top + p.height / 2 - (d.top + d.height / 2)) < 4 && innerWidth - p.right <= 14; })()`));
+    // A first row too long for the rest beside it (connected, a ⚠): the rest wraps, never the panel's button.
+    check('...the first row longer: the rest under it, the panel\'s button still at the first row\'s right end', await ev(`(() => {
+          const x = document.createElement('span'); x.className = 'btn widen'; x.style.width = '400px'; document.querySelector('.barstart').append(x); icapBarRows();
+          const p = document.querySelector('.bar>.panelbtn').getBoundingClientRect(), d = document.querySelector('.docname').getBoundingClientRect(),
+                g = document.querySelector('.barend').getBoundingClientRect();
+          const ok = Math.abs(p.top + p.height / 2 - (d.top + d.height / 2)) < 4 && innerWidth - p.right <= 14 && g.top >= p.bottom && innerWidth - g.right <= 14;
+          x.remove(); icapBarRows(); return ok || JSON.stringify([p, d, g].map((r) => [r.left, r.top, r.right, r.bottom].map(Math.round)).concat([innerWidth])); })()`) === true,
+          await ev(`(() => { const x = document.createElement('span'); x.className = 'btn widen'; x.style.width = '400px'; document.querySelector('.barstart').append(x); icapBarRows();
+          const r = [document.querySelector('.bar>.panelbtn'), document.querySelector('.docname'), document.querySelector('.barend')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
+          const rows = document.querySelector('#left>.bar').dataset.rows; x.remove(); icapBarRows(); return JSON.stringify(r) + ' rows ' + rows + ' of ' + innerWidth; })()`));
     const bar = await ev(`JSON.stringify({ made: [...document.querySelectorAll('.bar .btn.target')].map((x) => x.textContent),
       off: [...document.querySelectorAll('.bar button:disabled')].map((x) => x.getAttribute('aria-label') || x.textContent.trim()),
       banks: !!document.querySelector('.padbank.dimmed') && [...document.querySelectorAll('.padbank button')].every((x) => x.disabled) })`);

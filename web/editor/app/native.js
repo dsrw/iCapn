@@ -42,6 +42,34 @@
       if (over > 0) m.style.translate = `${-Math.min(over, Math.max(0, r.left - 8))}px 0`;
     }
   };
+  // The left's top bar on one row while all of it fits (at its natural size: the rig's name
+  // whole), else two (`data-rows="2"`, app.css): the panel's button at the first row's right
+  // end either way, never wrapped with the rest (flex wraps the last first: it would be).
+  window.icapBarRows = () => {
+    const bar = document.querySelector('#left>.bar');
+    if (!bar) return;
+    const start = bar.querySelector(':scope>.barstart'), end = bar.querySelector(':scope>.barend');
+    const pb = bar.querySelector(':scope>.panelbtn');
+    if (!start || !end) return;
+    const cs = getComputedStyle(bar), gap = parseFloat(cs.columnGap) || 0;
+    const natural = (el) => {     // (its one-row width: the rig's name whole)
+      const was = el.style.cssText;
+      el.style.flex = 'none'; el.style.width = 'max-content'; el.style.flexWrap = 'nowrap';
+      const w = el.getBoundingClientRect().width;
+      el.style.cssText = was;
+      return w;
+    };
+    const need = natural(start) + gap + natural(end) + (pb && pb.offsetWidth > 0 ? gap + pb.offsetWidth : 0);
+    const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const two = need > room + 0.5;
+    if ((bar.dataset.rows === '2') !== two) { if (two) bar.dataset.rows = '2'; else delete bar.dataset.rows; }
+  };
+  if (window.ResizeObserver) {      // (the window, the panel beside it: the bar's width changes without a render)
+    let seen = null;
+    const ro = new ResizeObserver(() => window.icapBarRows());
+    new MutationObserver(() => { const l = document.getElementById('left'); if (l && l !== seen) { if (seen) ro.unobserve(seen); seen = l; ro.observe(l); } })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
   // A pick made: the button it was made from (`data-pk`, in the panel) brought into sight,
   // focused, and lit a moment, so it's clear what was set.
   window.icapFocusPicked = (key) => {
@@ -68,7 +96,8 @@
         const room = left.getBoundingClientRect().bottom - (r.top + left.scrollTop) - 8;
         want = Math.max(0.5, Math.min(1, room / Math.max(1, natural)));
       }
-      if (Math.abs(want - z) < 0.01 && (want !== 1 || !el.dataset.z)) continue;
+      // (a little bigger left be, against churn; smaller always: else it runs past the window)
+      if (want >= z && want - z < 0.01 && (want !== 1 || !el.dataset.z)) continue;
       if (want === 1) { delete el.dataset.z; el.style.transform = el.style.transformOrigin = el.style.marginBottom = el.style.width = ''; continue; }
       el.dataset.z = String(want);
       const natural = el.getBoundingClientRect().height / z;

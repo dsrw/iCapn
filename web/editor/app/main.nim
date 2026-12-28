@@ -73,6 +73,7 @@ proc short_window(): bool {.importjs: "icapShort()".}
 proc fit_short(on: bool) {.importjs: "icapFitShort(#)".}
 proc focus_picked(key: cstring) {.importjs: "icapFocusPicked(#)".}
 proc clamp_menus() {.importjs: "icapClampMenus()".}
+proc bar_rows() {.importjs: "icapBarRows()".}
 proc native_app(): bool {.importjs: "(!!window.icapNative)".}
   ## The panel's over the pedal (a narrow window; in the app, a sheet: native.js).
   ## A window too narrow for the panel beside the pedal (app.css): it opens over it.
@@ -3468,28 +3469,29 @@ proc left(): VNode =
   let makes_gear = picking != nil and picking.ctl_ok == nil and picking.want != W_GROUP
   result = build_html(section(class = "left", id = "left")):
     tdiv(class = "bar"):
-      span(class = "brand"): text "iCap'n"
-      tdiv(class = "menuwrap"):
-        button(class = "docname", title = "Your rigs, examples, files", disabled = busy):
-          text doc.rig_name & " ▾"
-          proc onclick(ev: Event, n: VNode) =
-            open_menu = (if open_menu == "name": "" else: "name")
-            if open_menu == "name": load_pedal_saved()
-        if open_menu == "name": name_menu()
-      button(class = "btn icon", title = "Undo (⌘Z)", disabled = past.len == 0 or busy):
-        verbatim(UNDO_ICON)
-        proc onclick(ev: Event, n: VNode) = undo()
-      button(class = "btn icon", title = "Redo (⇧⌘Z)", disabled = future.len == 0 or busy):
-        verbatim(REDO_ICON)
-        proc onclick(ev: Event, n: VNode) = redo()
-      pedal_controls()
-      if n_probs > 0:
-        tdiv(class = "menuwrap"):
-          button(class = "btn probs", title = "What keeps parts of this from reaching the pedal"):
-            text "⚠ " & $n_probs
-            proc onclick(ev: Event, n: VNode) = open_menu = (if open_menu == "problems": "" else: "problems")
-          if open_menu == "problems": problems_menu()
-      panel_button()                                 # (the first row's right end, or the bar's: app.css)
+      tdiv(class = "barstart"):                      # (the first row: it gives way, the panel's button never wraps)
+        span(class = "brand"): text "iCap'n"
+        tdiv(class = "menuwrap rig"):
+          button(class = "docname", title = "Your rigs, examples, files", disabled = busy):
+            text doc.rig_name & " ▾"
+            proc onclick(ev: Event, n: VNode) =
+              open_menu = (if open_menu == "name": "" else: "name")
+              if open_menu == "name": load_pedal_saved()
+          if open_menu == "name": name_menu()
+        button(class = "btn icon", title = "Undo (⌘Z)", disabled = past.len == 0 or busy):
+          verbatim(UNDO_ICON)
+          proc onclick(ev: Event, n: VNode) = undo()
+        button(class = "btn icon", title = "Redo (⇧⌘Z)", disabled = future.len == 0 or busy):
+          verbatim(REDO_ICON)
+          proc onclick(ev: Event, n: VNode) = redo()
+        pedal_controls()
+        if n_probs > 0:
+          tdiv(class = "menuwrap"):
+            button(class = "btn probs", title = "What keeps parts of this from reaching the pedal"):
+              text "⚠ " & $n_probs
+              proc onclick(ev: Event, n: VNode) = open_menu = (if open_menu == "problems": "" else: "problems")
+            if open_menu == "problems": problems_menu()
+      panel_button()                                 # (the first row's right end, always: app.css)
       span(class = "grow")
       tdiv(class = "barend"):                        # (wrapped to a second row: at its right)
         if dev:
@@ -7360,6 +7362,7 @@ proc after_render() =
     focus_picked(cstring(pick_focus))
     pick_focus = ""
   if open_menu != "": clamp_menus()        # (inside the window: a narrow one's ⚠ ran off its right)
+  bar_rows()                               # (one row or two: the panel's button never wrapped)
   fit_short(short_window())                # (first: the lines go where the drawings are, scaled)
   draw_lines(pairs)
   logs_follow(log_snap)

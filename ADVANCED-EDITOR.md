@@ -81,11 +81,13 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
 - **The panel's width** is the same in Play and Select: 440 px while the
   pedal's side has its full width (520 px), then narrowing to 300 px. Below 820 px (a phone, a narrow window) the pedal has the window
   and the panel opens over it, from the right: by its button (a sidebar icon, at
-  the end of the top bar and on the panel), or by selecting something; its
+  the top bar's top right, where the panel's own is, so one is over the other), or by selecting something; its
   button, the ✕ at the left of its header, Esc, turning Select off, or a click
   on the pedal's side that selects nothing closes it. On a phone (Chrome on Android,
-  which has Web MIDI) the top bar takes two rows: the rig, Undo, Redo and
-  Connect over the picker, + Group, + Gear and the panel's button.
+  which has Web MIDI), or whenever it doesn't all fit on one (connected, a ⚠:
+  `icapBarRows` measures), the top bar takes two rows: the rig, Undo, Redo,
+  Connect and ⚠ beside the panel's button (it never wraps), over the picker,
+  + Group and + Gear at the right.
 - **Rig strip** (top): effects as stompboxes (LED, name, CC, a knob per param)
   and the groups as boxes, snapshots groups holding their effects, groups and
   snapshots. Each opens a form.
