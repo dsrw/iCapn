@@ -226,10 +226,27 @@ pages).
   turn): its text says the change.
 - **A controller's encoder mirroring the pedal's**: turned, the pedal's encoder
   turned; pushed, pushed (127) and let go (0), so held it's the hold.
+- **Pages.** What it mirrors may be its own on each of its owner's pages (a
+  footswitch on the pedal's, a pad or knob on its controller's: "Pages"). With
+  a `page` in `same_as` it's that page's, whatever page shows: the editor sets
+  it to the page shown when it's picked, and to the page shown when the one it
+  mirrors is made its own on each; its panel's "Which page's" can make it
+  whatever page that one's owner is on (no `page`), as it is when what it
+  mirrors is the same on every page. A pressed mirror of one page's is lowered
+  as a copy of that page's control (`v1.lower_mirror`: its steps and light, the
+  same memories, so pressing either is pressing the one), so a footswitch it
+  copies is the program's (`document.split`); a turned one names that page's
+  dial record. Of whatever page: a footswitch's presses go in as now, on the
+  pedal's page; a pad's control plays its controller's page's; a knob turns
+  the record on its controller's page (`SAME_FOLLOW`, `Player.mirrored_dial`).
+  A mirror can be its own on each page itself (each page's mirroring one
+  page's, or one the same on every page; a mirror of whatever page is the same
+  on every page). A page deleted takes the mirrors of its controls with it.
 
 In the program (format 20): a control's word 16 says what it mirrors
 (`same_word`: a footswitch, a jack (`SAME_PRESS`: set up as a switch), the
-encoder, a pad (its control), or a dial (`same_dial_word`)); a dial's word 5.
+encoder, a pad (its control), or a dial (`same_dial_word`; `SAME_FOLLOW`, format
+22: the one on its controller's page)); a dial's word 5.
 `rules/player.nim` turns a mirror's input into `Follow`s (`take_follows`),
 which `io_core` feeds in beside the hardware's, or plays the pad's, jack's or
 dial's control itself; it sends a pad the LED's look (`follow_light`, from
@@ -237,35 +254,47 @@ dial's control itself; it sends a pad the LED's look (`follow_light`, from
 
 ## Pages
 
-With pages (UNIFIED-CONFIG.md, "Pages"), a controller's pad, knob, fader or
-encoder is the same on every page, as a control with no `page`; or its own
-on each, a control a page (`"page": id`), as a footswitch is. A page without
-one: the pad dark and doing nothing there, the knob turning nothing.
+Each controller has pages of its own, as the pedal has its own
+(UNIFIED-CONFIG.md, "Pages"): its gear's `pages` (`[{"id", "name"}]`, two or
+more; none: one page). There are no pages of the rig's: the pedal's are its
+footswitches', a MiniLab's its pads' and knobs'. To change several at once,
+a control's steps change each one's page.
 
-- **Pads** are one control on the pedal (`v1.lower_slot`, as a paged
-  footswitch): each page's steps and light, the page the pedal's on choosing;
-  a release goes to the page the press was on. Their lights follow the page
-  (the pedal sends a pad's color when it changes: `Player.refresh`).
-- **Knobs, faders and encoders** are a dial record a page (program format 21:
-  a dial's word 9 its page, 0-based, -1 every page; at most 128 dials): a
-  dial's CC moves the knobs of the one on the page the pedal is on
-  (`Player.dial_of`); with none there it does nothing (not the program's
-  `on_midi` either). One on every page and one on a page, or two on one page,
-  for one CC: refused (`v1.lower_dials`, the compiler). The controller's knob
-  is one knob, so its copies share what it last sent (`share_last`): an
-  absolute knob turned on another page moves from where it is, not where it
-  was, and a fader is picked up again on each page (soft takeover: a page's
-  knob isn't where the fader is). A MiniLab's screen announces a knob changed
-  elsewhere only for the page's (`knob_changes`).
-- **Mirrors** are the same on every page: a mirroring knob with a `page` is
-  refused, and so is mirroring a knob that's its own on each page (which
-  page's?). A pad mirroring a pad that's its own on each page mirrors the one
-  control: it presses whatever the page's does.
+- **Its page** is a list of the controller's, built in as the Pedal's page
+  is (`parts.parts` makes it: `<gear>.page`, its options the pages): a step
+  picks it (Go to page), steps it (Next, Previous), reads it (a light's or a
+  condition's "on page"); any control's steps, the pedal's or a controller's,
+  change any controller's page. It starts on the first, and is kept as the
+  rest of the rig's state is.
+- **A pad, knob, fader or encoder** is the same on every page, as a control
+  with no `page`, or its own on each, a control a page (`"page"`: one of its
+  controller's pages), as a footswitch is on the pedal's. A page without one:
+  the pad dark and doing nothing there, the knob turning nothing.
+- **Pads** are one control on the pedal (`v1.lower_slot`): each page's steps
+  and light, the page its controller is on choosing; a release goes to the
+  page the press was on. Their lights follow the page (the pedal sends a
+  pad's color when it changes: `Player.refresh`).
+- **Knobs, faders and encoders** are a dial record a page (a dial's word 9
+  its page, 0-based, -1 every page; at most 128 dials): a dial's CC moves the
+  knobs of the one on the page its controller is on (`Player.dial_of`); with
+  none there it does nothing (not the program's `on_midi` either). One on
+  every page and one on a page, or two on one page, for one CC: refused
+  (`v1.lower_dials`, the compiler). The controller's knob is one knob, so its
+  copies share what it last sent (`share_last`): an absolute knob turned on
+  another page moves from where it is, not where it was, and a fader is
+  picked up again on each page (soft takeover). A MiniLab's screen announces
+  a knob changed elsewhere only for the page's (`knob_changes`).
+- **The program** (format 22): each controller's record its page memory and
+  its pages' names (`controller_page_state`, `controller_page_name`); a
+  MiniLab with pages shows its page's name on its screen's second line (the
+  pedal's otherwise). The editor's tabs go to one with SysEx DO 0 and the id
+  `<gear>.page=<page>` (the program's `applies`).
 
-The editor (ADVANCED-EDITOR.md, "Pages"): a panel's "The same on every page".
-Checked by `test_rules` ("pages: a knob, a fader or a pad its own on each
-page") and `test_editor_model` ("pages: a knob or pad the same on every page
-as it starts").
+The editor (ADVANCED-EDITOR.md, "Pages"): the controller's panel's Pages
+(add, name, order, delete), tabs on its drawing, a control's "The same on
+every page". Checked by `test_rules` ("pages: a knob, a fader or a pad its
+own on each of its controller's pages", "mirrors: one page's control") and
+`test_editor_model` ("pages: a controller's own").
 
 ## The MiniLab 3
 

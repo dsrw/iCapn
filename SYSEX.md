@@ -397,7 +397,9 @@ just sent a rig with a new page sends PAGE after that upload's COMMIT.
 
 **DO** (protocol 9) is the editor's Play clicking the rig: what 0 applies the
 group with that id (the document's `groups` key) as an `apply` step does,
-sending everything it lists; what 1 flips the on/off memory with that id
+sending everything it lists (or, with the id `<gear>.page=<page>`, takes a
+controller to one of its own pages, as a step choosing it does: CONTROLLERS.md,
+"Pages"); what 1 flips the on/off memory with that id
 (`<gear>.<part>`, a toggle) as a step flipping it does: gear that sends sends
 its message and runs its `do_on` / `do_off`. Either way the memory, the lights,
 the status and the stream follow, as for a step, and it's not a touch. The

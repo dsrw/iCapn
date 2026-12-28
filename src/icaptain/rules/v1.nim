@@ -58,6 +58,8 @@ type
                                    ## pads with a memory (read, or with steps of their
                                    ## own), by memory name: their gear and the pad
     played: HashSet[string]        ## pads the pedal plays (a `pad` control's): "gear/pad"
+    page_low: Table[string, JsonNode]  ## a control its own on each page, each page's lowered
+                                   ## ("<slot> @<page>"): what a mirror of that page's copies
     every: JsonNode                ## every control, the standard ones `split` takes out too: what a
                                    ## control the same as one of them finds (CONTROLLERS.md)
     controllers: OrderedTable[string, int]
@@ -693,16 +695,18 @@ proc jack_is_switch(every: JsonNode, j: int): bool =
       if x{"on"}{"change"} != nil: return false
       if x{"on"}{"press"} != nil or x{"on"}{"release"} != nil or x.has_states: result = true
 
-proc dial_number(l: Lowering, t: JsonNode): int =
+proc dial_number(l: Lowering, t: JsonNode, page = ""): int =
   ## The controller's knob, fader or encoder `t` names ({"kind", "gear", "part"}): its
-  ## number among the rig's (`lower_dials`, in the document's order); -1: none.
+  ## number among the rig's (`lower_dials`, in the document's order), its one on `page`
+  ## when it's its own on each (else the first); -1: none.
   var n = 0
+  result = -1
   for x in l.doc{"controls"}.get_elems:
     if not x.is_dial_control: continue
     if x{"kind"}.get_str == t{"kind"}.get_str and x{"gear"}.get_str == t{"gear"}.get_str and
-       x{"part"}.get_str == t{"part"}.get_str: return n
+       x{"part"}.get_str == t{"part"}.get_str:
+      if page == "" or x{"page"} == nil or x["page"].get_str == page: return n
     inc n
-  -1
 
 proc names(t, x: JsonNode): bool =
   ## `same_as` `t` names control `x` (any page's).
@@ -749,11 +753,12 @@ proc same_target(l: Lowering, c: JsonNode, id: string): JsonNode =
       if not c.is_lab_encoder: refuse("only a controller's encoder mirrors the pedal's (turned, pushed and held, the menus too)")
       result = %*{"kind": "encoder"}
     else:
-      let d = l.dial_number(t)
-      if d < 0: refuse("the rig has no such " & tk & " (a `" & tk & "` control turning knobs)")
-      if l.pages.len > 1 and l.doc{"controls"}.get_elems.any_it(it.is_dial_control and t.names(it) and it{"page"} != nil):
-        refuse("it's its own on each page (a mirror is the same on every page)")
+      let d = l.dial_number(t, t{"page"}.get_str)
+      if d < 0: refuse("the rig has no such " & tk & (if t{"page"} != nil: " on page '" & t["page"].get_str & "'" else: "") &
+                       " (a `" & tk & "` control turning knobs)")
       result = %*{"kind": "dial", "dial": d}
+      if t{"page"} == nil and l.doc{"controls"}.get_elems.any_it(it.is_dial_control and t.names(it) and it{"page"} != nil):
+        result["follow"] = %true             # (its own on each page: the one on the page its controller's on)
   else: refuse("`same_as` names a footswitch, an expression jack, the encoder, a pad, or a controller's knob, fader or encoder")
   if t.names(c): refuse("that's itself")
   if pressed and kind notin ["pad", "switch", "expression"]:
@@ -792,10 +797,10 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   var same_label = ""
   if c.same_as != nil:
     # a second, wired-in copy of another control (CONTROLLERS.md, "The same as"): nothing of its own
-    # (a footswitch the same as a pad keeps its page: one a page)
+    # (its page its own: a mirror can be its own on each page, each copying one page's)
     for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "page",
               "range", "knob", "relative", "turn"]:
-      if c{k} != nil and not (k == "page" and kind == "switch"):
+      if c{k} != nil and k != "page":
         fail(id & ": it mirrors " & same_text(c.same_as) & ", so it has no `" & k & "` of its own")
     result["same"] = l.same_target(c, id)
     if kind == "switch" and c{"label"} == nil:   # (its label on the screen: the pad's or footswitch's, else its name)
@@ -979,21 +984,56 @@ proc slot_key(c: JsonNode): string =
   if c{"kind"}.get_str == "pad": return "pad " & c{"gear"}.get_str & "/" & c{"part"}.get_str
   c["kind"].get_str & ":" & $c{"index"}.get_int(0)
 
-proc by_page(cases: seq[(string, JsonNode)], none: JsonNode): JsonNode =
-  ## A value that depends on the page: each page's, or `none` on a page without one.
+proc by_page(cases: seq[(string, JsonNode)], none: JsonNode, state: string): JsonNode =
+  ## A value that depends on the page (`state`: whose page): each page's, or `none` on a
+  ## page without one.
   var cs = new_jobject()
   for (p, v) in cases:
     if v != nil: cs[p] = v
   if cs.len == 0: return nil
-  %*{"match": {"get": PAGE_STATE}, "cases": cs, "else": none}
+  %*{"match": {"get": state}, "cases": cs, "else": none}
+
+proc owner_pages(l: Lowering, c: JsonNode): tuple[state, owner: string, pages: seq[string]] =
+  ## Whose pages a control is on (CONTROLLERS.md, "Pages": each controller its own):
+  ## a controller's pad, knob, fader or encoder its controller's, the rest the pedal's;
+  ## the memory that's its page, and the page ids (none: one page).
+  if c.is_controller_control:
+    let gid = c{"gear"}.get_str
+    (memory_name(gid, PEDAL_PAGE), gid, gear_pages(l.gear.get_or_default(gid)))
+  else: (PAGE_STATE, PEDAL_ID, l.pages)
+
+proc page_word(owner: string): string =
+  if owner == PEDAL_ID: "the pedal" else: "'" & owner & "'"
+
+proc lower_mirror(l: var Lowering, c: JsonNode, own_page = false): JsonNode =
+  ## A control lowered; mirroring a footswitch or pad on one of its pages (`same_as`
+  ## with a `page`: CONTROLLERS.md, "Mirroring"), a copy of what that one does there,
+  ## its steps and its light (the same memories, so one state: pressing either is the
+  ## same), whatever page shows. (That page's is lowered first: `lower_doc`.) On a page
+  ## of its own (`own_page`), one the same on every page is copied too.
+  result = l.lower_control(c)
+  let t = c.same_as
+  if result{"same"} == nil or t{"kind"}.get_str notin ["switch", "pad"]: return
+  var x = if t{"page"} != nil: l.page_low.get_or_default(slot_key(t) & " @" & t["page"].get_str) else: nil
+  if x == nil and (t{"page"} != nil or own_page): x = l.page_low.get_or_default(slot_key(t) & " @*")
+  if x == nil: return                          # (whatever page it's on: as ever, or a standard footswitch)
+  result.delete "same"
+  for k in ["on", "color", "blink", "params"]:
+    if x{k} != nil: result[k] = x[k].copy
+  if result["kind"].get_str == "switch" and x{"label"} != nil and c{"label"} == nil: result["label"] = x["label"].copy
 
 proc lower_slot(l: var Lowering, cs: seq[JsonNode]): JsonNode =
   ## One pedal control from its per-page versions (each with a `page`).
+  let (page_state, owner, pages) = l.owner_pages(cs[0])
   var low: seq[(string, JsonNode)]
   for c in cs:
     let p = c["page"].get_str
-    if p notin l.pages: fail(control_id(c) & ": no page '" & p & "'")
-    low.add (p, l.lower_control(c))
+    if p notin pages: fail(control_id(c) & ": " & page_word(owner) & " has no page '" & p & "'")
+    let x = l.lower_mirror(c, own_page = true)
+    if x{"same"} != nil:
+      fail(control_id(c) & ": it mirrors " & same_text(c.same_as) & " on whatever page that's on, so it's the same on every page")
+    l.page_low[slot_key(c) & " @" & p] = x
+    low.add (p, x)
   let id = low[0][1]["id"].get_str
   result = %*{"id": id, "kind": low[0][1]["kind"]}
   if low[0][1]{"index"} != nil: result["index"] = low[0][1]["index"]   # (a pad has none: its gear and part)
@@ -1006,27 +1046,27 @@ proc lower_slot(l: var Lowering, cs: seq[JsonNode]): JsonNode =
   let needs_press_page = "release" in events
   if needs_press_page:
     # a release belongs to the page the press happened on, even if the press changed it
-    l.states.add %*{"id": pressed_on, "type": "enum", "values": l.pages, "default": l.pages[0]}
+    l.states.add %*{"id": pressed_on, "type": "enum", "values": pages, "default": pages[0]}
     if "press" notin events: events.insert("press", 0)
   for ev in events:
     var cases = new_jobject()
     for (p, x) in low:
       if x{"on"}{ev} != nil: cases[p] = x["on"][ev]
-    let on_page = if ev == "release": pressed_on else: PAGE_STATE
+    let on_page = if ev == "release": pressed_on else: page_state
     var acts = new_jarray()
     if ev == "press" and needs_press_page:
-      acts.add %*{"op": "set", "target": pressed_on, "value": {"get": PAGE_STATE}}
+      acts.add %*{"op": "set", "target": pressed_on, "value": {"get": page_state}}
     if cases.len > 0: acts.add %*{"op": "match", "value": {"get": on_page}, "cases": cases}
     on[ev] = acts
   if on.len > 0: result["on"] = on
   var cols, labels, blinks: seq[(string, JsonNode)]
   for (p, x) in low:
     cols.add (p, x{"color"}); labels.add (p, x{"label"}); blinks.add (p, x{"blink"})
-  let col = by_page(cols, %"000000")
+  let col = by_page(cols, %"000000", page_state)
   if col != nil: result["color"] = col
-  let lab = by_page(labels, %"")
+  let lab = by_page(labels, %"", page_state)
   if lab != nil: result["label"] = lab
-  let bl = by_page(blinks, %false)
+  let bl = by_page(blinks, %false, page_state)
   if bl != nil: result["blink"] = bl
   if result["kind"].get_str == "expression":
     result["exp_mode"] = %(if "change" in events: "continuous" else: "toggle")
@@ -1156,7 +1196,7 @@ proc lower_gear(l: var Lowering) =
       let def = li{"start"}.get_str(ids[0])
       if def notin ids: fail("gear '" & gid & "': '" & lid & "' starts on '" & def & "', which isn't one of its options")
       let how = li{"send"}
-      if not memory and how == nil and li.options.all_it(it{"send"}.get_elems.len == 0):
+      if not memory and how == nil and not li.is_builtin and li.options.all_it(it{"send"}.get_elems.len == 0):
         fail("gear '" & gid & "': list '" & lid & "' sends nothing: a list the rig only remembers goes on the Pedal")
       if how != nil and how.kind == JString and how.get_str == "pc": inc pcs
       if pcs > 1 and g{"follows"}.get_bool(false):
@@ -1586,8 +1626,14 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
   result = (new_jarray(), new_jarray())
   for gid, k in l.controllers:
     let g = l.gear[gid]
-    result.controllers.add %*{"dialect": g{"controller"}.get_str("akai"), "channel": g["channel"].get_int,
-                              "encoding": g{"encoding"}.get_str("absolute")}
+    var x = %*{"dialect": g{"controller"}.get_str("akai"), "channel": g["channel"].get_int,
+               "encoding": g{"encoding"}.get_str("absolute")}
+    if g.gear_pages.len >= 2:          # its own pages (CONTROLLERS.md, "Pages"): the memory, their names
+      x["page"] = %memory_name(gid, PEDAL_PAGE)
+      var names = new_jarray()
+      for p in g["pages"].get_elems: names.add %p{"name"}.get_str(p{"id"}.get_str)
+      x["page_names"] = names
+    result.controllers.add x
   var seen: seq[(int, int, int)]       # (channel, CC, page: -1 every page)
   for c in doc{"controls"}.get_elems:
     if not c.is_dial_control: continue
@@ -1595,9 +1641,10 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
     let id = dial_control_id(c)
     # Its own on a page (CONTROLLERS.md, "Pages"): the pedal turns this page's knobs with it.
     var page = -1
-    if c{"page"} != nil and l.pages.len > 1:
-      page = l.pages.find(c["page"].get_str)
-      if page < 0: fail(id & ": no page '" & c["page"].get_str & "'")
+    let pages = gear_pages(l.gear.get_or_default(c{"gear"}.get_str))
+    if c{"page"} != nil and pages.len > 1:
+      page = pages.find(c["page"].get_str)
+      if page < 0: fail(id & ": '" & c{"gear"}.get_str & "' has no page '" & c["page"].get_str & "'")
     let pk = case kind
       of "dial": DIALS
       of "fader": FADERS
@@ -1610,7 +1657,7 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
       for (sch, scc, spg) in seen:
         if sch != ch or scc != cc: continue
         if spg == page: fail(id & ": another knob, fader or encoder sends CC " & $cc & " on channel " & $ch &
-                             (if page >= 0: " on page '" & l.pages[page] & "'" else: ""))
+                             (if page >= 0: " on page '" & pages[page] & "'" else: ""))
         if spg < 0 or page < 0: fail(id & ": the same on every page, and also on some pages")
       seen.add (ch, cc, page)
     var x = %*{"kind": kind, "controller": l.controllers[gid], "cc": d["cc"].get_int}
@@ -1620,7 +1667,6 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
     if c.same_as != nil:
       for key in ["on", "range"]:
         if c{key} != nil: fail(id & ": it mirrors " & same_text(c.same_as) & ", so it has no `" & key & "` of its own")
-      if page >= 0: fail(id & ": it mirrors " & same_text(c.same_as) & ", so it's the same on every page")
       x["same"] = l.same_target(c, id)
       if x["same"]["kind"].get_str == "expression":   # (the knob the jack turns first: its popup's name)
         for e in l.every.get_elems:
@@ -1738,8 +1784,14 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
         s[1].add c
         found = true
     if not found: slots.add (k, @[c])
-  var controls = new_jarray()
-  for (k, cs) in slots:
+  # Mirrors of one page's control (`lower_mirror`) after the rest: what they copy first.
+  var order: seq[int]
+  for pass in 0 .. 1:
+    for n, (_, cs) in slots:
+      if (pass == 1) == cs.any_it(it.same_as != nil): order.add n
+  var lowered = new_seq[JsonNode](slots.len)
+  for n in order:
+    let (k, cs) = slots[n]
     let paged = cs.filter_it(it{"page"} != nil)
     # A switch with a double-tap (on any of its pages) has its press held back
     # for the window, so its held timers, started by the press, start that much
@@ -1747,15 +1799,20 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
     let doubletap = if paged.len > 0: cs.any_it(it{"on"}{"doubletap"} != nil)
                     else: cs.any_it(it{"on"}{"doubletap"}.get_elems.len > 0)
     l.press_late = if doubletap: DOUBLETAP_MS else: 0
-    if l.pages.len < 2:
-      if cs.len > 1: fail(k & ": more than one control for it, and the pedal has one page")
-      controls.add l.lower_control(cs[0])
+    let pages = l.owner_pages(cs[0]).pages
+    if pages.len < 2:
+      if cs.len > 1: fail(k & ": more than one control for it, and " & page_word(l.owner_pages(cs[0]).owner) & " has one page")
+      lowered[n] = l.lower_mirror(cs[0])
+      l.page_low[k & " @*"] = lowered[n]
     elif paged.len == 0:
       if cs.len > 1: fail(k & ": more than one control for it")
-      controls.add l.lower_control(cs[0])
+      lowered[n] = l.lower_mirror(cs[0])
+      l.page_low[k & " @*"] = lowered[n]
     else:
       if paged.len != cs.len: fail(k & ": the same on every page, and also on some pages")
-      controls.add l.lower_slot(cs)
+      lowered[n] = l.lower_slot(cs)
+  var controls = new_jarray()
+  for x in lowered: controls.add x
   var on_midi = new_jarray()
   for h in l.follows_handlers: on_midi.add h        # what gear says about itself comes first
   for h in l.pad_handlers: on_midi.add h            # (a pad's color too)
@@ -1783,6 +1840,10 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   for id in l.groups.keys:
     try: applies.add %*{"id": id, "do": l.lower_actions(%*[{"op": "apply", "group": id}])}
     except LowerError: discard
+  for gid in l.controllers.keys:             # ...and a controller to each of its pages (its tabs: `<gear>.page=<page>`)
+    for p in gear_pages(l.gear[gid]):
+      applies.add %*{"id": memory_name(gid, PEDAL_PAGE) & "=" & p,
+                     "do": l.lower_actions(%*[{"op": "pick", "gear": gid, "part": PEDAL_PAGE, "option": p}])}
   result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n")}}
   if l.bindings.len > 0: result["bindings"] = l.bindings
   if l.states.len > 0: result["state"] = %l.states

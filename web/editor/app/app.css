@@ -57,20 +57,22 @@ a:hover{text-decoration:underline}
    the first has left beside the panel's button (its basis 0: it never pushes the button down), the
    rig's name giving way first */
 .bar>.barstart{display:flex;align-items:center;gap:inherit;flex:1 1 auto;min-width:0}
-.barstart>.menuwrap.rig{flex:0 1 auto;min-width:48px}
+.barstart>*{flex:none}
+.barstart>.menuwrap.rig{flex:0 1 auto;min-width:48px}   /* (the one that gives way: the rig's name) */
 .bar .docname{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container(max-width:600px){.left .brand{display:none}.bar{gap:6px}}
+@container(max-width:600px){.bar{gap:6px}}
+.bar[data-brand="off"] .brand{display:none}     /* (the first to go as it narrows: icapBarRows) */
 /* Narrower: two rows, the rig and its history over what's added (at the right); the panel's
    button at the first row's right end (one row: the last) */
-/* One row while it all fits (`icapBarRows` measures), the panel's button last; else, and always up to
-   600px, two: the first the start and the panel's button, the rest under it (at its right) */
+/* One row while it all fits (`icapBarRows` measures: "iCap'n" going first, then the rig's name giving
+   way), the panel's button last; else two: the first the start and the panel's button, the rest under
+   it (at its right) */
 .bar>.panelbtn{order:1}
 .bar>.grow{display:none}
 .bar[data-rows="2"]{flex-wrap:wrap;row-gap:8px}
 .bar[data-rows="2"]>.grow{display:block;flex-basis:100%;height:0}
 .bar[data-rows="2"]>.panelbtn{order:0}
 .bar[data-rows="2"]>.barstart{flex-basis:0}
-@container(max-width:600px){.bar{flex-wrap:wrap;row-gap:8px}.bar>.grow{display:block;flex-basis:100%;height:0}.bar>.panelbtn{order:0}.bar>.barstart{flex-basis:0}}
 /* Select / Play, + Group, + Gear and the panel's button together, at the right (on a row of their own too) */
 .bar>.barend{display:flex;align-items:center;gap:inherit;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 /* picking: the rest of the bar out of reach (what's disabled shows so; Connect and ⚠ too) */
@@ -430,6 +432,11 @@ fieldset.device{border:0;padding:0;margin:0;display:flex;flex-direction:column;g
 /* A real pedal: connected in the header, its screen's place, the sync dialog */
 .pedalconn{display:inline-flex;white-space:nowrap;flex:none;align-items:center;gap:8px;margin-left:8px;font-size:12.5px;color:var(--dim)}
 .pedalconn .dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.pedalconn.connected{margin-left:4px}
+.pedalconn.connected .btn{display:inline-flex;align-items:center;gap:7px}
+.pedalconn.connected .dot{flex:none;animation:breathe 2.4s ease-in-out infinite}   /* (live: a slow glow, not a blink) */
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--good) 55%,transparent)}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 0%,transparent),0 0 6px var(--good)}}
+@media (prefers-reduced-motion:reduce){.pedalconn.connected .dot{animation:none;box-shadow:0 0 5px var(--good)}}
 .pedalconn.lost .dot{background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
 .pedalconn.firmware .dot{background:var(--bad)}
 @keyframes pulse{50%{opacity:.3}}

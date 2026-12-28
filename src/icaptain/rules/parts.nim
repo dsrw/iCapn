@@ -271,9 +271,19 @@ proc pedal_gear*(doc: JsonNode): JsonNode =
                    "options": c["states"]}
 
 proc parts*(g: JsonNode, kind: string): seq[JsonNode] =
+  ## Gear's parts of a kind; a controller's lists end with its page (its `pages`,
+  ## two or more: CONTROLLERS.md, "Pages"), built in as the Pedal's is, its options
+  ## the pages themselves.
   if g == nil or g.kind != JObject: return
   for p in g{kind}.get_elems:
     if p.kind == JObject: result.add p
+  if kind == LISTS and g{"channel"} != nil and g{"pages"}.get_elems.len >= 2:
+    result.add %*{"id": PEDAL_PAGE, "name": "Page", "builtin": true, "options": g["pages"]}
+
+proc gear_pages*(g: JsonNode): seq[string] =
+  ## A controller's page ids (none: one page, no pages).
+  if g == nil or g.kind != JObject or g{"channel"} == nil or g{"pages"}.get_elems.len < 2: return
+  for p in g["pages"].get_elems: result.add p{"id"}.get_str
 
 proc part_id*(p: JsonNode): string = p{"id"}.get_str("")
 

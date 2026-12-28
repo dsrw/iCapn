@@ -3488,7 +3488,7 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     d["controls"][0]["kind"] = %"fader"
     check "no fader 'k1'" in refused(d)
     d = lab_doc()
-    d["pages"] = %*[{"id": "a"}, {"id": "b"}]
+    d["gear"]["lab"]["pages"] = %*[{"id": "a"}, {"id": "b"}]
     d["controls"][0]["page"] = %"x"
     check "no page 'x'" in refused(d)
     d = lab_doc()
@@ -3816,9 +3816,70 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     let back = merge(rec.controls, d).doc                             # read back: the MiniLab's pad
     check back["controls"][3]["light"] == %*{"pad": "lab", "part": "p1"} and back["gear"]{"pads"} == nil
 
-  test "pages: a knob, a fader or a pad its own on each page (the pedal plays the page's); refused when mixed":
+  test "mirrors: one page's control (a copy of it, whatever page shows), or whatever page it's on":
     var d = lab_doc()
-    d["pages"] = %*[{"id": "a", "name": "A"}, {"id": "b", "name": "B"}]
+    d["gear"]["lab"]["pages"] = %*[{"id": "a", "name": "A"}, {"id": "b", "name": "B"}]
+    d["pages"] = %*[{"id": "main"}, {"id": "solo"}]
+    for (id, n) in [("p3", 38), ("p4", 39), ("p5", 40)]: d["gear"]["lab"]["pads"].add %*{"id": id, "note": n}
+    for (id, n) in [("k3", 88), ("k4", 89)]: d["gear"]["lab"]["dials"].add %*{"id": id, "cc": n}
+    d["gear"]["muff"]["knobs"].add %*{"id": "gain", "name": "Muff Gain", "cc": 22}
+    d["gear"]["daw"]["toggles"].add %*{"id": "play", "cc": 31}
+    d["gear"]["daw"]["toggles"].add %*{"id": "loop", "cc": 32}
+    proc tog(p: string): JsonNode = %*{"press": [{"op": "toggle", "gear": "daw", "part": p}]}
+    d["controls"] = %*[
+      {"kind": "dial", "gear": "lab", "part": "k1", "page": "a", "on": {"change": [turns("muff", "level")]}},
+      {"kind": "dial", "gear": "lab", "part": "k1", "page": "b", "on": {"change": [turns("muff", "gain")]}},
+      {"kind": "dial", "gear": "lab", "part": "k3", "same_as": {"kind": "dial", "gear": "lab", "part": "k1", "page": "b"}},
+      {"kind": "dial", "gear": "lab", "part": "k4", "same_as": {"kind": "dial", "gear": "lab", "part": "k1"}},
+      {"kind": "pad", "gear": "lab", "part": "p2", "page": "a", "on": tog("rec")},
+      {"kind": "pad", "gear": "lab", "part": "p2", "page": "b", "on": tog("play")},
+      {"kind": "pad", "gear": "lab", "part": "p3", "same_as": {"kind": "pad", "gear": "lab", "part": "p2", "page": "a"}},
+      {"kind": "pad", "gear": "lab", "part": "p4", "same_as": {"kind": "pad", "gear": "lab", "part": "p2"}},
+      {"kind": "switch", "index": 3, "page": "main", "on": {"press": [{"op": "knob", "gear": "muff", "part": "level", "value": 0}]}},
+      {"kind": "switch", "index": 3, "page": "solo", "on": tog("loop")},
+      {"kind": "pad", "gear": "lab", "part": "p5", "same_as": {"kind": "switch", "index": 3, "page": "solo"}}]
+    let sp = split(d, nil)
+    check "switch 3" in sp.advanced                     # (the program's: a mirror copies it)
+    var prog = load(sp.program)
+    check prog.verify == ""
+    var pl = Player.init(prog, switches = 10, pedals = 2)
+    pl.resync()
+    discard pl.took
+    proc tap(pl: var Player, n: int, at: int64) =
+      pl.midi_in(note_on(10, uint8(n), 100), at)
+      pl.midi_in(note_off(10, uint8(n)), at + 20)
+    pl.tap(38, 1000)                                    # pad 3: page A's pad 2, on A
+    check pl.took == @["MIDI_CC ch3 30 127"]
+    pl.tap(39, 1100)                                    # pad 4: pad 2 on the page shown, A
+    check pl.took == @["MIDI_CC ch3 30 0"]
+    check pl.rt.apply_group("lab.page=b")
+    discard pl.took
+    pl.tap(38, 1200)                                    # pad 3 on B: still A's
+    check pl.took == @["MIDI_CC ch3 30 127"]
+    pl.tap(39, 1300)                                    # pad 4 on B: B's
+    check pl.took == @["MIDI_CC ch3 31 127"]
+    proc turned(pl: var Player, cc: int, at: int64): seq[int] =
+      pl.midi_in(cc(1, uint8(cc), 60), at)
+      pl.midi_in(cc(1, uint8(cc), 64), at + 50)
+      for m in pl.take_midi(): result.add int(m.data1)
+    check pl.turned(88, 1400).deduplicate == @[22]      # knob 3: page B's knob 1, the Gain
+    check pl.turned(89, 1500).deduplicate == @[22]      # knob 4: knob 1 on the page shown, B's
+    check pl.rt.apply_group("lab.page=a")
+    discard pl.took
+    check pl.turned(89, 1600).deduplicate == @[20]      # ...on A, A's: the Level
+    check pl.turned(88, 1700).deduplicate == @[22]      # knob 3 still B's
+    check pl.rt.page == 0                               # the pedal on Main: pad 5 is Solo's footswitch 3
+    pl.tap(40, 1800)
+    check pl.took == @["MIDI_CC ch3 32 127"]
+    pl.switch_edge(2, true, 1900)                       # (footswitch 3 itself: Main's)
+    pl.switch_edge(2, false, 1950)
+    pl.tick(2500)
+    check pl.took == @["MIDI_CC ch2 20 0"]
+
+  test "pages: a knob, a fader or a pad its own on each of its controller's pages (the controller's page plays); refused when mixed":
+    var d = lab_doc()
+    d["gear"]["lab"]["pages"] = %*[{"id": "a", "name": "A"}, {"id": "b", "name": "B"}]
+    d["pages"] = %*[{"id": "main"}, {"id": "solo"}]                     # (the pedal's: its own)
     d["gear"]["muff"]["knobs"].add %*{"id": "gain", "name": "Muff Gain", "cc": 22}
     d["gear"]["daw"]["toggles"].add %*{"id": "play", "cc": 31}
     d["controls"] = %*[
@@ -3843,7 +3904,12 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     pl.midi_in(note_on(10, 37, 100), 1200)                              # its pad 2 the recording
     check pl.took == @["MIDI_CC ch3 30 127"]
     pl.midi_in(note_off(10, 37), 1250)
-    check pl.rt.set_page(1)                                             # page B
+    check pl.rt.set_page(1)                                             # the pedal's page: the MiniLab's stays
+    pl.midi_in(note_on(10, 37, 100), 1260)
+    check pl.took == @["MIDI_CC ch3 30 0"]
+    pl.midi_in(note_off(10, 37), 1270)
+    check pl.rt.apply_group("lab.page=b")                              # the MiniLab's page B (its tab)
+    check pl.controller_page(0) == 1
     discard pl.took
     discard pl.said
     pl.midi_in(cc(1, 86, 75), 1300)                                     # knob 1 the Gain, from where it was (+2)
@@ -3858,7 +3924,7 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     pl.midi_in(cc(1, 14, 67), 1600)                                     # the fader the same on both: the Level
     pl.midi_in(cc(1, 14, 60), 1650)
     check pl.took == @["MIDI_CC ch2 20 60"]
-    check pl.rt.set_page(0)                                             # back on A: knob 1 the Level again,
+    check pl.rt.apply_group("lab.page=a")                              # back on A: knob 1 the Level again,
     discard pl.took                                                     # from where it was (+1)
     pl.midi_in(cc(1, 86, 76), 1700)
     check pl.took == @["MIDI_CC ch2 20 61"]
@@ -3866,7 +3932,6 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     var m = d.copy
     m["controls"].add %*{"kind": "dial", "gear": "lab", "part": "k1", "on": {"change": [turns("muff", "tone")]}}
     expect LowerError: discard split(m, nil)
-    m = d.copy
-    m["gear"]["lab"]["encoders"] = %*[{"id": "e1", "name": "Encoder", "cc": 28}]
-    m["controls"].add %*{"kind": "encoder", "gear": "lab", "part": "e1", "same_as": {"kind": "dial", "gear": "lab", "part": "k1"}}
+    m = d.copy                                                          # the pedal's page, not the MiniLab's
+    m["controls"][0]["page"] = %"solo"
     expect LowerError: discard split(m, nil)

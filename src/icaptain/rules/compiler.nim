@@ -759,7 +759,7 @@ proc same_of(c: Compiler, n: JsonNode, at: string): int =
   of "switch": same_word(CK_SWITCH, n{"index"}.get_int(0))
   of "expression": same_word(CK_EXPRESSION, n{"index"}.get_int(0)) or (if n{"switch"}.get_bool(false): SAME_PRESS else: 0)
   of "encoder": same_word(CK_ENCODER, 1)
-  of "dial": same_dial_word(n{"dial"}.get_int(0))
+  of "dial": same_dial_word(n{"dial"}.get_int(0)) or (if n{"follow"}.get_bool(false): SAME_FOLLOW else: 0)
   of "pad":
     let id = n{"control"}.get_str
     if id notin c.control_ix: fail(at & ": no control '" & id & "' to be the same as")
@@ -1133,7 +1133,13 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
         of "relative": 1
         of "twos_complement": 2
         else: fail("controllers/" & $k & ": no encoding '" & x{"encoding"}.get_str & "'")
-      controller_recs.add [dialect, ch, encoding]
+      var ps = -1                          # its own pages (CONTROLLERS.md, "Pages"): the memory
+      if x{"page"} != nil:
+        ps = c.state_of(x["page"].get_str, "controllers/" & $k & "/page")
+        if c.state_ty(ps).kind != T_ENUM: fail("controllers/" & $k & "/page: the page must be an enum")
+        if x{"page_names"}.get_elems.len != c.state_decl[ps]["values"].len:
+          fail("controllers/" & $k & "/page_names: one name per page")
+      controller_recs.add [dialect, ch, encoding, ps, -1]
     controller_recs.add dials.len
     for d, x in dials:
       let at = "dials/" & $d
@@ -1142,7 +1148,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       let cc = x{"cc"}.get_int(-1)
       if cc notin 0 .. 127: fail(at & ": a CC 0..127")
       let page = x{"page"}.get_int(-1)       # (its page's: -1 every page)
-      if page notin -1 .. 255: fail(at & ": a page 0..255, or none")
+      if page notin -1 .. 255 or (page >= 0 and ctls[k]{"page"} == nil): fail(at & ": a page of its controller's, or none")
       for e in dials[0 ..< d]:
         let ep = e{"page"}.get_int(-1)
         if e{"controller"}.get_int(-1) == k and e{"cc"}.get_int(-1) == cc and (ep == page or ep < 0 or page < 0):
@@ -1159,6 +1165,10 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
                            c.same_of(x{"same"}, at), push,
                            (if x{"name"} != nil: c.intern(x["name"].get_str) else: -1), page]
       for q in ps: params.add c.param_rec(q, at)
+    for k, x in ctls:                        # (each one's page names, after the dials)
+      if x{"page"} == nil: continue
+      controller_recs[1 + CONTROLLER_WORDS * k + 4] = controller_recs.len
+      for n in x["page_names"].get_elems: controller_recs.add c.intern(n.get_str)
   # What the pedal's status says: the page, the groups that show, knob names.
   var status_recs: seq[int]
   let st = tree{"status"}

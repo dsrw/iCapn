@@ -796,16 +796,25 @@ connected to leave each from the side facing the other, at the nearest point of 
   switch whose only step goes to the next, the previous or a page, is
   standard, so a rig of those has no program; pages the pedal's menus add,
   rename, move or delete come back with the rig. The pedal has at most 8
-  pages: a rig with more can't go (the ⚠ says so). A controller's pad, knob,
-  fader or encoder is the same on every page, as it starts (adding a page
-  leaves it so, where the footswitches become the first page's); its panel's
-  "The same on every page" turned off gives each page its own, each starting
-  as a copy of the one shown (as a footswitch's, and as the pedal's menu
-  does), or as what it had before it was made the same, kept meanwhile; a
-  page added later has none there (a pad dark, a knob turning nothing)
-  (CONTROLLERS.md, "Pages"). A mirror is the same on every page: one made of a
-  control that's its own on each becomes so, and a knob that's its own on each
-  can't be mirrored.
+  pages: a rig with more can't go (the ⚠ says so). These are the pedal's
+  alone: there are no pages of the rig's.
+- **A controller's pages** are its own (CONTROLLERS.md, "Pages"): its panel's
+  Pages, at the end (+ Page; each one's name, Earlier / Later, Delete), and
+  with two or more, tabs on its drawing (the one it's on lit; a click takes it
+  there, on the pedal too: SysEx DO `<gear>.page=<page>`, and the pedal
+  saying its `<gear>.page` memory moves them). Steps change its page as the
+  pedal's: Choose its Page, or Next / Previous. Its pads, knobs, faders and
+  encoder are the same on every page as they start (adding a page leaves them
+  so); a panel's "The same on every page" turned off gives each page its own,
+  each starting as a copy of the one shown (as a footswitch's, and as the
+  pedal's menu does), or as what it had before it was made the same, kept
+  meanwhile; a page added later has none there (a pad dark, a knob turning
+  nothing).
+- **Mirroring one that's its own on each page**: picked, the mirror is that
+  page's (the one shown), whatever page shows; its panel's "Which page's" picks
+  another page or "On whatever page … is on". What it mirrors made the same
+  on every page, it mirrors that; made its own on each again, the page that
+  was shown's. A page deleted takes the mirrors of its controls with it.
 - **Exclusive group** (a switch's panel, under its label): none or 1..8. A
   switch turned on turns the others in its group off (UNIFIED-CONFIG.md,
   "Exclusive groups"); only a switch the pedal runs itself can be in one, so

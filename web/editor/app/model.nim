@@ -733,28 +733,41 @@ proc set_knob_range*(g, k: JsonNode, lo, hi: int) =
 
 const FIRST_PAGE = """{"id": "main", "name": "Main"}"""
 
-proc pages*(d: JsonNode): seq[JsonNode] =
-  ## The pedal's pages. Without any it has one, "Main" (not written down
-  ## until it's renamed or a second is added).
-  result = d{"pages"}.get_elems
+proc page_home(d: JsonNode, owner: string): JsonNode =
+  ## Where an owner's pages are written: the pedal's the rig's `pages`, a controller's
+  ## its gear's (CONTROLLERS.md, "Pages": each its own).
+  if owner == PEDAL_ID: d else: d{"gear"}{owner}
+
+proc pages*(d: JsonNode, owner = PEDAL_ID): seq[JsonNode] =
+  ## The pedal's pages, or a controller's (`owner`). Without any it has one, "Main"
+  ## (not written down until it's renamed or a second is added).
+  result = d.page_home(owner){"pages"}.get_elems
   if result.len == 0: result = @[parse_json(FIRST_PAGE)]
 
-proc ensure_pages*(d: JsonNode): JsonNode =
+proc ensure_pages*(d: JsonNode, owner = PEDAL_ID): JsonNode =
   ## The pages, written down.
-  if d{"pages"}.get_elems.len == 0: d["pages"] = %*[parse_json(FIRST_PAGE)]
-  d["pages"]
+  let h = d.page_home(owner)
+  if h{"pages"}.get_elems.len == 0: h["pages"] = %*[parse_json(FIRST_PAGE)]
+  h["pages"]
 
-proc paged*(d: JsonNode): bool = d.pages.len >= 2
+proc paged*(d: JsonNode, owner = PEDAL_ID): bool = d.pages(owner).len >= 2
 
-proc page_ids*(d: JsonNode): seq[string] =
-  for p in d.pages: result.add p{"id"}.get_str
+proc page_ids*(d: JsonNode, owner = PEDAL_ID): seq[string] =
+  for p in d.pages(owner): result.add p{"id"}.get_str
 
-proc page_index*(d: JsonNode, id: string): int = d.page_ids.find(id)
+proc page_index*(d: JsonNode, id: string, owner = PEDAL_ID): int = d.page_ids(owner).find(id)
 
 proc slot_of*(c: JsonNode): Slot =
   let k = c{"kind"}.get_str
   if k == "pad" or c.is_dial_control: return Slot(kind: k, pad: c{"gear"}.get_str & "/" & c{"part"}.get_str)
   Slot(kind: k, index: (if k == "encoder": 0 else: c{"index"}.get_int(0)))
+
+proc owner_of*(s: Slot): string =
+  ## Whose pages a control's place is on: a controller's pad, knob, fader or encoder its
+  ## controller's, the rest the pedal's.
+  if s.pad != "": s.pad[0 ..< s.pad.find('/')] else: PEDAL_ID
+
+proc owner_of*(c: JsonNode): string = c.slot_of.owner_of
 
 proc pad_slot*(gid, pid: string): Slot = Slot(kind: "pad", pad: gid & "/" & pid)
 
@@ -802,7 +815,7 @@ proc dial_control*(d: JsonNode, gid, pid: string, page = ""): JsonNode =
   ## nothing there).
   for c in d{"controls"}.get_elems:
     if c.is_dial_control and c{"gear"}.get_str == gid and c{"part"}.get_str == pid and
-       (not d.paged or c{"page"} == nil or c["page"].get_str == page): return c
+       (not d.paged(gid) or c{"page"} == nil or c["page"].get_str == page): return c
 
 proc dial_knobs*(d: JsonNode, gid, pid: string, page = ""): seq[(string, string)] =
   ## The gear knobs a controller's knob, fader or encoder turns (its `on.change` knob
@@ -825,15 +838,16 @@ proc dials_moving*(d: JsonNode, gid: string): seq[(string, string)] =
         break
 
 proc control*(d: JsonNode, s: Slot, page = ""): JsonNode =
-  ## The control in a slot as it is on `page` (with one page: the only one).
+  ## The control in a slot as it is on `page`, its owner's (with one page: the only one).
   ## nil when there's none.
+  let paged = d.paged(s.owner_of)
   for c in d{"controls"}.get_elems:
     if c.slot_of != s: continue
-    if not d.paged or c{"page"} == nil or c["page"].get_str == page: return c
+    if not paged or c{"page"} == nil or c["page"].get_str == page: return c
 
 proc shared*(d: JsonNode, s: Slot): bool =
   ## The same on every page (with several pages).
-  if not d.paged: return false
+  if not d.paged(s.owner_of): return false
   for c in d{"controls"}.get_elems:
     if c.slot_of == s and c{"page"} == nil: return true
 
@@ -846,7 +860,7 @@ proc has_control*(d: JsonNode, s: Slot): bool =
 proc own_on_pages*(d: JsonNode, s: Slot): bool =
   ## Its own on each page (with several pages): a footswitch always (`shared` says
   ## otherwise); a controller's pad, knob, fader or encoder once it's made so (`set_shared`).
-  if not d.paged: return false
+  if not d.paged(s.owner_of): return false
   if s.kind == "switch": return not d.shared(s)
   for c in d{"controls"}.get_elems:
     if c.slot_of == s and c{"page"} != nil: return true
@@ -862,7 +876,7 @@ proc ensure_control*(d: JsonNode, s: Slot, page = ""): JsonNode =
     result["gear"] = %s.pad[0 ..< k]
     result["part"] = %s.pad[k + 1 .. ^1]
   elif s.kind != "encoder": result["index"] = %s.index
-  if d.paged and (s.kind == "switch" or d.own_on_pages(s)): result["page"] = %page
+  if d.paged(s.owner_of) and (s.kind == "switch" or d.own_on_pages(s)): result["page"] = %page
   d.arr("controls").add result
 
 proc turn_step*(gid, kid: string): JsonNode =
@@ -954,7 +968,6 @@ proc same_refusal*(d: JsonNode, me, t: Slot): string =
     if pressed and me.kind notin ["pad", "switch", "expression"]: return "it's pressed, and " & mine & " is turned"
     if not pressed and me.kind in ["pad", "switch"]:
       return "it's turned, and " & mine & " is pressed" & (if t.kind == "expression": " (set the jack up as a switch to mirror it)" else: "")
-    if t.turns_slot and d.own_on_pages(t): return "it's its own on each page (a mirror is the same on every page)"
     if t.pad != "" and not d.has_control(t):
       return (if t.kind == "pad": "the rig doesn't play that pad yet: give it steps first"
               else: "it turns nothing yet: give it a knob first")
@@ -964,11 +977,12 @@ proc same_refusal*(d: JsonNode, me, t: Slot): string =
   if d.followers(me).len > 0: return "others mirror it (one level only)"
 
 proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool)
-proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "") =
-  ## The control in `me` the same as the one in `t` (kind "": its own again, with
-  ## nothing of its own yet). What it did of its own goes: it does what that does.
-  ## A controller's that's its own on each page becomes the same on every page (a
-  ## mirror is: the pages' own kept, `set_shared`).
+proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "", t_page = "") =
+  ## The control in `me` (on `page`) the same as the one in `t` (kind "": its own again,
+  ## with nothing of its own yet). What it did of its own goes: it does what that does.
+  ## One its own on each page, it's that one on `t_page` (of `t`'s owner's pages: what
+  ## was showing), whatever page shows; "": whichever is on the page `t`'s owner is on
+  ## (CONTROLLERS.md, "Mirroring").
   if t.kind == "":
     let c = d.control(me, page)
     if c == nil: return
@@ -979,12 +993,23 @@ proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "") =
         if x != c: keep.add x
       d["controls"] = keep
     return
-  if me.kind != "switch" and d.own_on_pages(me): d.set_shared(me, page, true)
   let c = d.ensure_control(me, page)
   for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "range",
             "knob", "relative", "turn"]:
     c.drop k
   c["same_as"] = same_json(t)
+  if t_page != "" and d.own_on_pages(t) and t_page in d.page_ids(t.owner_of): c["same_as"]["page"] = %t_page
+
+proc same_page*(d: JsonNode, s: Slot, page = ""): string =
+  ## The page of the control it mirrors it's the same as ("": whatever page that's on,
+  ## or it's the same on every page).
+  d.control(s, page).same_as{"page"}.get_str
+
+proc set_same_page*(d: JsonNode, s: Slot, page, t_page: string) =
+  ## ...that page's, or ("") whatever page it's on.
+  let t = d.control(s, page).same_as
+  if t == nil: return
+  if t_page == "": t.drop "page" else: t["page"] = %t_page
 
 proc all_controls*(d: JsonNode): seq[JsonNode] =
   ## Every control, on every page, and those kept under a shared switch.
@@ -1018,7 +1043,7 @@ proc clear_control*(d: JsonNode, c: JsonNode) =
   for x in d{"controls"}.get_elems:
     if x != c: keep.add x
   d["controls"] = keep
-  if d.paged and c{"page"} == nil and d{"editor"}{"kept"} != nil:
+  if d.paged(c.owner_of) and c{"page"} == nil and d{"editor"}{"kept"} != nil:
     var still = new_j_array()
     for x in d["editor"]["kept"]:
       if x.slot_of != c.slot_of: still.add x
@@ -2998,26 +3023,28 @@ proc follow_states_ids(d: JsonNode, before: seq[(JsonNode, string)]) =
   for k, (old, _) in moved: d.rename_list_refs(PEDAL_ID, old, "\u0001moving" & $k)
   for k, (_, now) in moved: d.rename_list_refs(PEDAL_ID, "\u0001moving" & $k, now)
 
-proc add_page*(d: JsonNode): string =
-  ## Another page, of empty switches. The first time, the switches the
-  ## pedal has become the first page's.
-  if not d.paged:
-    let before = d.states_ids
-    let first = d.ensure_pages[0]{"id"}.get_str
-    for c in d{"controls"}.get_elems:
-      if c{"kind"}.get_str == "switch": c["page"] = %first
-    d.follow_states_ids(before)
+proc add_page*(d: JsonNode, owner = PEDAL_ID): string =
+  ## Another page of the pedal's, of empty switches (the first time, the switches the
+  ## pedal has become the first page's), or of a controller's (`owner`: its pads and
+  ## knobs the same on every page until they're made otherwise).
+  if not d.paged(owner):
+    let first = d.ensure_pages(owner)[0]{"id"}.get_str
+    if owner == PEDAL_ID:
+      let before = d.states_ids
+      for c in d{"controls"}.get_elems:
+        if c{"kind"}.get_str == "switch": c["page"] = %first
+      d.follow_states_ids(before)
   var names, ids: seq[string]
-  for p in d.pages:
+  for p in d.pages(owner):
     names.add p{"name"}.get_str
     ids.add p{"id"}.get_str
-  let name = unique_name(names, "Page " & $(d.pages.len + 1))
+  let name = unique_name(names, "Page " & $(d.pages(owner).len + 1))
   result = slug(name)
   var n = 2
   while result in ids:
     result = slug(name) & "_" & $n
     inc n
-  d["pages"].add %*{"id": result, "name": name}
+  d.page_home(owner)["pages"].add %*{"id": result, "name": name}
 
 proc move_item*(xs: JsonNode, k, to: int) =
   ## Item k of a list moves to `to` (its place once it's out of the list).
@@ -3055,42 +3082,56 @@ proc move_gear*(d: JsonNode, id: string, to: int) =
 proc move_group*(d: JsonNode, id: string, to: int) =
   d{"groups"}.move_field(id, to)
 
-proc move_page_to*(d: JsonNode, id: string, to: int) =
+proc move_page_to*(d: JsonNode, id: string, to: int, owner = PEDAL_ID) =
   ## Unlike gear and groups, a page's place matters: Next and Previous page
   ## go in this order.
-  if d.paged: d["pages"].move_item(d.page_index(id), to)
+  if d.paged(owner): d.page_home(owner)["pages"].move_item(d.page_index(id, owner), to)
 
-proc move_page*(d: JsonNode, id: string, by: int) =
-  d.move_page_to(id, d.page_index(id) + by)
+proc move_page*(d: JsonNode, id: string, by: int, owner = PEDAL_ID) =
+  d.move_page_to(id, d.page_index(id, owner) + by, owner)
 
-proc delete_page*(d: JsonNode, id: string) =
-  ## A page and its own switches go. Down to one page, the pedal has no
-  ## pages again: its switches (the shared ones winning) are just the switches.
-  if d.page_index(id) < 0 or not d.paged: return
+proc mirrors_page(c: JsonNode, owner, id: string): bool =
+  ## It mirrors a control of `owner`'s on its page `id` (`id` "": on any one page).
+  let t = c.same_as
+  t != nil and t{"page"} != nil and t.same_slot.owner_of == owner and (id == "" or t["page"].get_str == id)
+
+proc delete_page*(d: JsonNode, id: string, owner = PEDAL_ID) =
+  ## A page and its own controls go (the pedal's switches, a controller's pads and
+  ## knobs), and the mirrors of one of them, which mirror nothing then. Down to one
+  ## page, the owner has no pages again: its controls (the shared ones winning) are
+  ## just its controls.
+  if d.page_index(id, owner) < 0 or not d.paged(owner): return
   let before = d.states_ids
   var keep = new_j_array()
-  for p in d.pages:
+  for p in d.pages(owner):
     if p{"id"}.get_str != id: keep.add p
-  d["pages"] = keep
+  d.page_home(owner)["pages"] = keep
+  proc gone(c: JsonNode): bool = (c.owner_of == owner and c{"page"}.get_str == id) or c.mirrors_page(owner, id)
   var ctls = new_j_array()
   for c in d{"controls"}.get_elems:
-    if c{"page"}.get_str != id: ctls.add c
+    if not c.gone: ctls.add c
   d["controls"] = ctls
   if d{"editor"}{"kept"} != nil:
     var kept = new_j_array()
     for c in d["editor"]["kept"]:
-      if c{"page"}.get_str != id: kept.add c
+      if not c.gone: kept.add c
     d["editor"]["kept"] = kept
-  if d.pages.len < 2:
-    if d{"editor"} != nil:
-      d["editor"].drop "kept"
+  if d.pages(owner).len < 2:
+    if owner != PEDAL_ID: d.page_home(owner).drop "pages"
+    if d{"editor"}{"kept"} != nil:
+      var kept = new_j_array()
+      for c in d["editor"]["kept"]:
+        if c.owner_of != owner: kept.add c
+      d["editor"]["kept"] = kept
+      if kept.len == 0: d["editor"].drop "kept"
       if d["editor"].len == 0: d.drop "editor"
     var shared: HashSet[string]
     for c in d["controls"]:
-      if c{"page"} == nil: shared.incl $c.slot_of
+      if c{"page"} == nil and c.owner_of == owner: shared.incl $c.slot_of
     var only = new_j_array()
     for c in d["controls"]:
-      if c{"page"} != nil:
+      if c.mirrors_page(owner, ""): c["same_as"].drop "page"
+      if c{"page"} != nil and c.owner_of == owner:
         if $c.slot_of in shared: continue
         c.drop "page"
       only.add c
@@ -3123,11 +3164,14 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
   ## Make a switch (or a controller's pad, knob, fader or encoder) the same on every
   ## page (from this page's), or give each page its own again: what it had before it was
   ## made the same (kept meanwhile), else a copy of this page's (as the pedal's menu does).
-  ## What names the control's states follows it.
-  if not d.paged or s.kind notin ["switch", "pad", "dial", "fader", "encoder"] or (s.kind == "encoder" and s.pad == ""):
+  ## What names the control's states follows it, and what mirrors it: the one on
+  ## `page` made its own on each, nothing (it's one) made the same.
+  if not d.paged(s.owner_of) or s.kind notin ["switch", "pad", "dial", "fader", "encoder"] or (s.kind == "encoder" and s.pad == ""):
     return
   if (if s.kind == "switch": d.shared(s) == on else: d.own_on_pages(s) != on): return
-  if not on and s.turns_slot and d.followers(s).len > 0: return   # (a knob others mirror: one on every page)
+  for f in d.followers(s):
+    if on: f["same_as"].drop "page"
+    elif f["same_as"]{"page"} == nil: f["same_as"]["page"] = %page
   let before = d.control(s, page)
   let old_id = if before != nil and before.has_states: states_list_id(before) else: ""
   let kept = d.obj("editor").arr("kept")
@@ -3158,10 +3202,10 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
     var still = new_j_array()
     for c in kept:
       if c.slot_of != s: still.add c
-      elif c{"page"}.get_str != page and d.page_index(c{"page"}.get_str) >= 0 and
+      elif c{"page"}.get_str != page and d.page_index(c{"page"}.get_str, s.owner_of) >= 0 and
            not ctls.get_elems.any_it(it.same_place(c)): ctls.add c
     if before != nil:                           # the other pages: a copy of this one (as the pedal's menu does)
-      for pg in d.pages:
+      for pg in d.pages(s.owner_of):
         let id = pg{"id"}.get_str
         if id == page or ctls.get_elems.any_it(it.slot_of == s and it{"page"}.get_str == id): continue
         let x = before.copy
@@ -3169,6 +3213,14 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
         ctls.add x
     d["editor"]["kept"] = still
   d["controls"] = ctls
+  if not on:
+    # A mirror of one that's its own on each page of the same owner's, on whatever page that's
+    # on: each page's now mirrors that page's (as it did; a mirror on a page is of one page's).
+    for c in ctls:
+      let t = c.same_as
+      if c.slot_of == s and c{"page"} != nil and t != nil and t{"page"} == nil and
+         t.same_slot.owner_of == s.owner_of and d.own_on_pages(t.same_slot):
+        t["page"] = c["page"]
   d.tidy_kept
   if old_id != "": d.rename_list_refs(PEDAL_ID, old_id, states_list_id(before))
   if not on: d.prune                            # the pages' own, back: what they use that went meanwhile
@@ -3370,7 +3422,7 @@ proc describe*(d: JsonNode, c: JsonNode): string =
     of "dial", "fader": "dial " & s.pad
     of "encoder": (if s.pad != "": "dial " & s.pad else: "encoder")
     else: "encoder"
-  if d.paged and c{"page"} != nil: result &= "@" & c["page"].get_str
+  if d.paged(c.owner_of) and c{"page"} != nil: result &= "@" & c["page"].get_str
 
 proc step_problems(d: JsonNode, xs: JsonNode, what, prefix: string, acc: var seq[Problem], own = false) =
   ## Unfinished steps, in branches too: "Step 2, Then step 1 has no gear picked."
@@ -3450,9 +3502,10 @@ proc color_uses*(d: JsonNode, index: int): seq[string] =
     for x in c{"states"}.get_elems: xs.add step_colors(x{"do"})
     if index in xs:
       var w = d.describe(c).split('@')[0]
-      if d.paged and c{"page"} != nil:
+      let o = c.owner_of
+      if d.paged(o) and c{"page"} != nil:
         let pg = c["page"].get_str
-        w &= " on " & (let k = d.page_index(pg); if k >= 0: d.pages[k].name_of(pg) else: pg)
+        w &= " on " & (let k = d.page_index(pg, o); if k >= 0: d.pages(o)[k].name_of(pg) else: pg)
       result.note w
   for (key, xs) in d.doc_lists:
     if index in step_colors(xs):
@@ -3489,7 +3542,7 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
         pcs.map_it(it.name_of(it.part_id)).join(" and ") & " both pick by program change, so it can't tell them " &
         "apart: make all but one pick by CC.")
     for l in g.lists:
-      if l{"send"} == nil and l.options.all_it(it{"send"}.get_elems.len == 0):
+      if l{"send"} == nil and not l.is_builtin and l.options.all_it(it{"send"}.get_elems.len == 0):
         result.add Problem(what: "gear " & gid, text: g.name_of(gid) & "'s " & l.name_of(l.part_id) &
           " sends nothing: pick how it sends, or make it one of the Pedal's lists (a list the rig only remembers).")
     for k in g.knobs:

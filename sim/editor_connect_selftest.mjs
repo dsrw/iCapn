@@ -326,7 +326,7 @@ async function scenario(engine, base) {
     await ev(`__pedal.unplug(); 1`);
     check('unplugged: looking for it', await until(`/Looking/.test(__t.text('.pedalconn'))`));
     await ev(`__pedal.replug(); 1`);
-    check('plugged back: connected again', await until(`/Connected/.test(__t.text('.pedalconn'))`, 10000));
+    check('plugged back: connected again', await until(`!!document.querySelector('.pedalconn.connected')`, 10000));
 
     // Another rig while connected: the pedal's is in the editor's rigs as it
     // has it, so the new one goes to it, no questions.

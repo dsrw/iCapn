@@ -466,6 +466,7 @@ proc switch_edge*(self: var Player, i: int, down: bool, now: int64) =
   self.sync_edit(now)
 
 proc pad_edge(self: var Player, k: int, down: bool, now: int64)
+proc mirrored_dial(self: Player, w: int): int
 proc dial_move(self: var Player, d, j, pos: int, target = -1, quiet = false)
 proc dial_lead(self: var Player, d: int): int
 
@@ -474,7 +475,7 @@ proc encoder_rotate*(self: var Player, delta: int) =
   ## its position moves a step a detent.
   if self.knob_editing: self.last_input = self.clock
   elif self.enc_same >= 0:
-    let (w, target) = (self.enc_same, same_dial(self.enc_same))
+    let (w, target) = (self.enc_same, self.mirrored_dial(self.enc_same))
     if target >= 0: self.dial_move(target, -1, clamp(self.dial_lead(target) + delta, 0, 127), quiet = true)
     elif same_kind(w) == CK_EXPRESSION and same_index(w) - 1 < self.jack_at.len:
       let j = same_index(w) - 1
@@ -523,7 +524,7 @@ proc expression_input*(self: var Player, j, position: int) =
     return
   self.exp_last[j] = position
   if w < 0: self.rt.expression_event(c, EV_CHANGE, position)
-  elif same_dial(w) >= 0: self.dial_move(same_dial(w), -1, position, quiet = true)
+  elif same_dial(w) >= 0: self.dial_move(self.mirrored_dial(w), -1, position, quiet = true)
   elif same_index(w) - 1 < self.jack_at.len:
     self.jack_at[same_index(w) - 1] = position
     self.follow_out.add Follow(kind: FK_JACK, index: same_index(w) - 1, value: position)
@@ -570,10 +571,26 @@ proc pad_dialect(self: Player, k: int): Dialect =
 const NOT_HERE = -100_000
   ## `dial_of`: a dial's CC, but its dial is on other pages only (it does nothing here).
 
+proc controller_page*(self: Player, k: int): int =
+  ## The page controller k is on (0-based: CONTROLLERS.md, "Pages", each its own); -1: one page.
+  let ps = self.rt.prog.controller_page_state(k)
+  if ps < 0: -1 else: self.rt.value(ps)
+
 proc on_page(self: Player, d: int): bool =
-  ## Dial d is on the page the pedal is on (or on every page).
+  ## Dial d is on the page its controller is on (or on every page).
   let pg = self.rt.prog.dial_page(d)
-  pg < 0 or pg == self.rt.page
+  pg < 0 or pg == self.controller_page(self.rt.prog.dial_controller(d))
+
+proc mirrored_dial(self: Player, w: int): int =
+  ## The dial a `same_word` names (-1: none); one its own on each page and mirrored
+  ## on whatever page it's on (`same_follows`), the one on its controller's page (none
+  ## there: the one named).
+  result = same_dial(w)
+  if result < 0 or not same_follows(w): return
+  let p = self.rt.prog
+  for e in 0 ..< self.dial_last.len:
+    if p.dial_controller(e) == p.dial_controller(result) and p.dial_cc(e) == p.dial_cc(result) and self.on_page(e):
+      return e
 
 proc dial_of(self: Player, m: MidiMsg): int =
   ## The dial, fader or encoder a CC is (-1: none): its controller's channel and
@@ -742,8 +759,14 @@ proc lab_screen(self: var Player) =
   self.lab_sent_at = self.clock
 
 proc set_lab_rest*(self: var Player, line1, line2: string) =
-  ## A MiniLab's resting text (the rig's name, the page's: io_core says), sent
-  ## when it changes.
+  ## A MiniLab's resting text (the rig's name, the page's: io_core says; with pages of
+  ## its own, its page's: CONTROLLERS.md, "Pages"), sent when it changes.
+  var line2 = line2
+  for k in 0 ..< self.ctl_dialect.len:
+    let pg = self.controller_page(k)
+    if self.ctl_dialect[k] == DL_MINILAB3 and pg >= 0:
+      line2 = self.rt.prog.str(self.rt.prog.controller_page_name(k, pg))
+      break
   if self.lab_rest_set and self.lab_rest[0] == line1 and self.lab_rest[1] == line2: return
   self.lab_rest = [line1, line2]
   self.lab_rest_set = true
@@ -816,7 +839,7 @@ proc dial_in(self: var Player, d, value: int, now: int64) =
   ## the position; meanwhile its popup says which way. A MiniLab's screen
   ## answers each with the knob's popup, at once.
   let p = self.rt.prog
-  let target = if same_dial(p.dial_same(d)) >= 0: same_dial(p.dial_same(d)) else: d   # (the dial it mirrors)
+  let target = if same_dial(p.dial_same(d)) >= 0: self.mirrored_dial(p.dial_same(d)) else: d   # (the dial it mirrors)
   let i = p.dial_param(target)
   let j = self.jack_of(d)
   self.tick(now)

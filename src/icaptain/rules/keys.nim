@@ -45,6 +45,7 @@ const
                k"refresh",       # (its pads' lights sent again every so many seconds: CONTROLLERS.md)
                k"pad_channel",   # (the channel its pads send on, when not the gear's: CONTROLLERS.md)
                k"controller", k"encoding", k("dials", SH_LIST, "dial"), k("faders", SH_LIST, "fader"),
+               k("pages", SH_LIST, "gear page"),   # (a controller's own pages: CONTROLLERS.md, "Pages")
                k("encoders", SH_LIST, "encoder part"),
                k"device",        # (the gear list's device it came from: the editor's, the pedal ignores it)
                k"device_hash"]), # (a fingerprint of the list's map of it when added or last updated: the editor's)
@@ -63,6 +64,7 @@ const
     # groups (§3), pages (§5a), the rig's events and timers (§6a)
     ("group", @[k"name", k"show", k"sets"]),
     ("page", @[k"id", k"name", k("do", SH_STEPS)]),
+    ("gear page", @[k"id", k"name"]),
     ("on_midi", @[k"event", k"channel", k("cases", SH_LIST, "on_midi case")]),
     ("on_midi case", @[k"match", k("do", SH_STEPS)]),
     ("timer", @[k"id", k"name", k"ms", k("do", SH_STEPS)]),
@@ -85,7 +87,7 @@ const
       # (a controller's dial, fader or encoder moving gear knobs, or mirroring another control:
       # CONTROLLERS.md)
     ("dial control on", @[k("change", SH_STEPS)]),
-    ("same as", @[k"kind", k"index", k"gear", k"part"]),
+    ("same as", @[k"kind", k"index", k"gear", k"part", k"page"]),   # (`page`: that page's, else whatever page it's on)
     ("switch on", @[k("press", SH_STEPS), k("release", SH_STEPS), k("hold", SH_STEPS), k("doubletap", SH_STEPS),
                     k("held", SH_LIST, "held")]),
     ("pad control on", @[k("press", SH_STEPS), k("release", SH_STEPS), k("hold", SH_STEPS), k("doubletap", SH_STEPS),

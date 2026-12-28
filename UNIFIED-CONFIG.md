@@ -347,9 +347,10 @@ the page's name.
   every page that has one is standard; a page without one gets a disabled
   record there. Otherwise the whole switch is advanced and runs in the
   program on every page. Only switches are paged: an encoder or expression
-  pedal that differs by page is advanced, and a controller's pad, knob, fader
-  or encoder, always the program's, can be its own on each page too
-  (CONTROLLERS.md, "Pages").
+  pedal that differs by page is advanced. These are the pedal's pages; a
+  controller has pages of its own (its gear's `pages`, in the program alone:
+  CONTROLLERS.md, "Pages"), and there are none of the rig's. A footswitch a
+  mirror copies on one page (CONTROLLERS.md, "Mirroring") is advanced.
 - **Page switches without a program.** Three switch modes: Next page (round
   to the first), Previous page (round to the last) and Go to page N. In the
   document they're a switch whose press is `next` / `prev` / `pick` on

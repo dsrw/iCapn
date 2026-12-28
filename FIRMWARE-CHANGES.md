@@ -1857,3 +1857,19 @@ toe (11) and the boot message (31).
    - App: slot A 646,268 bytes (643,340 at 92).
    - Checked by `test_rules` ("pages: a knob, a fader or a pad its own on each page"),
      `test_editor_model`, `editor_minilab_selftest` (the panel's "The same on every page").
+
+94. **Each controller its own pages; a mirror of one page's control.** Done, verified in host
+   tests and on both simulator engines. Pages were the rig's, a controller's pads and knobs
+   following the pedal's page; now a controller has pages of its own (its gear's `pages`) and the
+   pedal's are its footswitches' alone (CONTROLLERS.md, "Pages"). Program format 22: each
+   controller's record its page memory (`<gear>.page`, a list of its built in as the Pedal's page
+   is) and its pages' names (CONTROLLER_WORDS 5); a dial's page is its controller's
+   (`Player.controller_page`), and a MiniLab with pages shows its own page's name on its screen.
+   A mirror can name a page (`same_as.page`): pressed, it's lowered as a copy of that page's
+   control (`v1.lower_mirror`; a footswitch it copies is the program's), so it acts on that page
+   whatever page shows; turned, it names that page's dial record. Without one, a knob mirroring
+   one that's its own on each page turns the one on its controller's page (`SAME_FOLLOW`).
+   - App: slot A 647,532 bytes (646,268 at 93).
+   - Checked by `test_rules` ("mirrors: one page's control", "pages: ... its controller's
+     pages"), `test_editor_model` ("pages: a controller's own"), `editor_minilab_selftest`
+     (its Pages, its tabs, the simulator following).

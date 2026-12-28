@@ -73,7 +73,9 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 21          ## 21: a dial's page (a controller's knob, fader or encoder its own on each
+  FORMAT_VERSION* = 22          ## 22: each controller's own pages (its page memory, their names),
+                                ## a dial mirrored on whatever page it's on (`SAME_FOLLOW`)
+                                ## 21: a dial's page (a controller's knob, fader or encoder its own on each
                                 ## page: one record a page, the pedal turning the page's), more dials
                                 ## 20: mirroring between any two of one shape (`same_word`: a dial too;
                                 ## a footswitch, a jack and the encoder mirroring), a jack's presses
@@ -106,12 +108,13 @@ const
   CONTROL_WORDS* = 17
   INBOUND_WORDS* = 5
   PARAM_WORDS* = 12
-  CONTROLLER_WORDS* = 3
+  CONTROLLER_WORDS* = 5
   DIAL_WORDS* = 9
   MAX_CONTROLLERS* = 8
   MAX_DIALS* = 128            ## (a MiniLab's 13 on each of a few pages)
   SAME_DIAL* = 0x400         ## a `same_word` naming a dial
   SAME_PRESS* = 0x800        ## ...a jack set up as a switch (pressed, let go)
+  SAME_FOLLOW* = 0x1000      ## ...a dial its own on each page: the one on its controller's page
   MAX_CONTROLS* = 32
   MAX_STACK* = 32
   MAX_BRIDGED* = 16          ## standard switches a program can reach (bridge)
@@ -415,6 +418,8 @@ proc same_kind*(w: int): ControlKind = ControlKind(((w shr 8) and 3))
   ## (A dial's word: check `same_dial` first.)
 proc same_index*(w: int): int = w and 0xFF
 proc same_pressed*(w: int): bool = w >= 0 and (w and SAME_PRESS) != 0
+proc same_follows*(w: int): bool = w >= 0 and (w and SAME_FOLLOW) != 0
+  ## A dial's word: it names the dial's first page's; the one turned is on its controller's page.
   ## A jack's word: it's set up as a switch, so what mirrors it presses it.
 proc ctl_same*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 16)
   ## What control c is the same as (`same_word`); -1: nothing, its own.
@@ -458,6 +463,11 @@ proc controller_dialect*(p: Program, k: int): int = p.w(p.hdr(H_CONTROLLERS) + 1
 proc controller_channel*(p: Program, k: int): int = p.w(p.hdr(H_CONTROLLERS) + 2 + CONTROLLER_WORDS * k)
 proc controller_encoding*(p: Program, k: int): int = p.w(p.hdr(H_CONTROLLERS) + 3 + CONTROLLER_WORDS * k)
   ## How its dials send a turn (`controllers.Encoding`).
+proc controller_page_state*(p: Program, k: int): int = p.w(p.hdr(H_CONTROLLERS) + 4 + CONTROLLER_WORDS * k)
+  ## The memory that's its page (CONTROLLERS.md, "Pages": each controller its own); -1: one page.
+proc controller_page_name*(p: Program, k, i: int): int =
+  ## Its page i's name (string index), by the page memory's value.
+  p.w(p.hdr(H_CONTROLLERS) + p.w(p.hdr(H_CONTROLLERS) + 5 + CONTROLLER_WORDS * k) + i)
 proc dials_at(p: Program): int = p.hdr(H_CONTROLLERS) + 1 + CONTROLLER_WORDS * p.controller_count
 proc dial_count*(p: Program): int =
   if p.hdr(H_CONTROLLERS) <= 0: 0 else: p.w(p.dials_at)
@@ -478,8 +488,8 @@ proc dial_name*(p: Program, d: int): int = p.w(p.dials_at + 8 + DIAL_WORDS * d)
   ## The knob the jack it's the same as turns first, named as the pedal's knob screen
   ## does (string index; -1: none).
 proc dial_page*(p: Program, d: int): int = p.w(p.dials_at + 9 + DIAL_WORDS * d)
-  ## The page it's on (0-based: the page memory's option), -1: every page. Its CC
-  ## turns the knobs of the one on the page the pedal is on.
+  ## The page it's on (0-based: its controller's page memory's option), -1: every
+  ## page. Its CC turns the knobs of the one on the page its controller is on.
 
 # --- the status block: the page, groups that show, knob names ----------------------
 
@@ -694,13 +704,22 @@ proc verify*(p: Program): string =
     if n < 0 or n > MAX_CONTROLLERS or o + 1 + n * CONTROLLER_WORDS >= p.words: return "controllers out of range"
     let m = p.dial_count
     if m < 0 or m > MAX_DIALS or p.dials_at + 1 + m * DIAL_WORDS > p.words: return "dials out of range"
+    for k in 0 ..< n:
+      let ps = p.controller_page_state(k)
+      if ps < -1 or ps >= p.count(H_STATES): return "controller page"
+      if ps >= 0:
+        let at = p.w(o + 5 + CONTROLLER_WORDS * k)
+        if p.state_type(ps) != ST_ENUM or at < 1 or o + at + p.state_max(ps) >= p.words: return "controller page"
+        for i in 0 .. p.state_max(ps):
+          if p.controller_page_name(k, i) notin 0 ..< p.string_count: return "controller page name"
     for d in 0 ..< m:
       if p.dial_controller(d) < 0 or p.dial_controller(d) >= n: return "dial controller"
       if p.dial_params(d) < 0 or (p.dial_params(d) > 0 and (p.dial_param(d) < 0 or
          p.dial_param(d) + p.dial_params(d) > p.count(H_PARAMS))): return "dial param"
-      if p.dial_page(d) < -1 or p.dial_page(d) >= p.page_count: return "dial page"
+      let ps = p.controller_page_state(p.dial_controller(d))
+      if p.dial_page(d) < -1 or (p.dial_page(d) >= 0 and (ps < 0 or p.dial_page(d) > p.state_max(ps))): return "dial page"
       let sw = p.dial_same(d)
-      if sw != -1 and (sw < 0 or sw >= 0x1000 or (same_dial(sw) < 0 and same_kind(sw) notin {CK_EXPRESSION, CK_ENCODER}) or
+      if sw != -1 and (sw < 0 or sw >= 0x2000 or (same_follows(sw) and same_dial(sw) < 0) or (same_dial(sw) < 0 and same_kind(sw) notin {CK_EXPRESSION, CK_ENCODER}) or
                        (same_dial(sw) >= 0 and (same_dial(sw) >= m or same_dial(sw) == d or
                                                 p.dial_same(same_dial(sw)) != -1))): return "dial same"
   for c in 0 ..< nc:                       # a control mirroring a dial: one there, its own

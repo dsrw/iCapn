@@ -59,9 +59,22 @@
       el.style.cssText = was;
       return w;
     };
-    const need = natural(start) + gap + natural(end) + (pb && pb.offsetWidth > 0 ? gap + pb.offsetWidth : 0);
-    const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const two = need > room + 0.5;
+    // As it narrows: "iCap'n" goes first, then the rig's name gives way (down to its least),
+    // then the bar takes two rows (the first: the start and the panel's button; "iCap'n"
+    // back if it fits there).
+    const hid = bar.dataset.brand === 'off';
+    if (hid) delete bar.dataset.brand;              // (measured as shown)
+    const brand = start.querySelector(':scope>.brand');
+    const bw = brand && brand.offsetWidth > 0 ? brand.getBoundingClientRect().width + gap : 0;
+    const rig = start.querySelector(':scope>.menuwrap.rig');
+    const rw = rig ? natural(rig) - Math.min(natural(rig), parseFloat(getComputedStyle(rig).minWidth) || 0) : 0;
+    const pbw = pb && pb.offsetWidth > 0 ? gap + pb.offsetWidth : 0;
+    const first = natural(start) + pbw;
+    const need = first + gap + natural(end);
+    const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.5;
+    const two = need - bw - rw > room;
+    const nobrand = two ? first > room : need > room;
+    if (nobrand) bar.dataset.brand = 'off';
     if ((bar.dataset.rows === '2') !== two) { if (two) bar.dataset.rows = '2'; else delete bar.dataset.rows; }
   };
   if (window.ResizeObserver) {      // (the window, the panel beside it: the bar's width changes without a render)

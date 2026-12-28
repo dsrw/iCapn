@@ -825,6 +825,13 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
              " (one control a slot, a page)")
     slots.mget_or_put(key, @[]).add ct
 
+  # A footswitch a mirror copies (one of its pages, or on a page of the mirror's own:
+  # CONTROLLERS.md, "Mirroring") is the program's, so what the mirror does is its.
+  var copied: seq[int]
+  for ct in doc{"controls"}.get_elems:
+    let t = ct.same_as
+    if t != nil and t{"kind"}.get_str == "switch" and (t{"page"} != nil or ct{"page"} != nil):
+      copied.add t{"index"}.get_int(0)
   var adv = new_j_array()
   for key, cts in slots:
     let ct = cts[0]
@@ -840,7 +847,8 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
       let index = ct["index"].get_int
       while ctl[list].len < index: ctl[list].add new_j_object()
       let base = ctl[list][index - 1]
-      if kind == "switch" and ids.len >= 2 and ct{"page"} != nil:
+      if kind == "switch" and index in copied: discard      # (the program's: above)
+      elif kind == "switch" and ids.len >= 2 and ct{"page"} != nil:
         # A switch with a control on each page that has it: standard if each
         # one is (a page without one: it does nothing there).
         var recs: seq[JsonNode]
