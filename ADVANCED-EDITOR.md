@@ -51,10 +51,20 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   with something selected it's nowhere. As on the pedal, the newest is at the bottom, and
   whatever the pedal sends (the simulator, or a connected pedal, a press made on it too)
   brings it back there; scrolled up, it stays put till then.
-- **The pedal's screen** is a section of the left of its own, Screen, under the pedal (the
-  simulator's, or a connected pedal's mirrored), its encoder's buttons under it; it folds as
-  the others do (a folded one keeps its canvas, hidden: the simulator draws into it from the
-  start). A device with no screen starts it folded, saying so.
+- **The pedal's screen** is the left's first section, Screen (the simulator's, or a connected
+  pedal's mirrored), its encoder's buttons under it; it folds as the others do (a folded one
+  keeps its canvas, hidden: the simulator draws into it from the start). A device with no
+  screen starts it folded, saying so.
+- **Picking** (a step's gear, a group's gear, a control): its banner (the prompt, Cancel or
+  Done) is in the left's top bar, under its buttons, so it's in sight as the left scrolls; in a
+  narrow window the panel steps aside while it lasts, and comes back after.
+- **A short window** (450 px tall or less: a plugin's window in a host, a phone on its side):
+  a thinner top bar, and under it a row of tabs, the left's sections one at a time (Screen,
+  Groups, Gear, the pedal, each controller; their own title bars hidden, the pedal's Restart and
+  Settings at the row's end, a controller's "connected" / "?"); the tab is kept. The pedal, its
+  screen and a controller are scaled to fit the height (down to half size). A pick opens the
+  tab its targets are on (the groups, the gear, the pedal's controls); something added, its own.
+  Long menus scroll in themselves, inside the window (as everywhere).
 - **The button under the pedal's screen** is what holding the push does: ⚙ (setup) at home,
   back elsewhere, and back while a switch's knobs are being edited (it ends that).
 - **+ Gear and + Group** work in either: adding is editing, so Select comes on

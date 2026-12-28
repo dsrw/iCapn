@@ -32,6 +32,30 @@
   // The panel's over the pedal: a narrow window, or in the app, a sheet (the app says).
   window.icapNarrow = () => (window.icapNative ? !!window.icapNative.compact
     : window.matchMedia('(max-width: 820px)').matches);
+  // A short window (a plugin's in a host, a phone on its side): 450px is `short_window()`'s.
+  window.icapShort = () => window.matchMedia('(max-height: 450px)').matches;
+  // There, the left's section shown (`.band.on`) scaled to fit the window's height, its drawing
+  // (`.fit`: the pedal, its screen, a controller) at least half size; elsewhere, as drawn.
+  window.icapFitShort = (on) => {
+    const left = document.getElementById('left');
+    for (const el of document.querySelectorAll('#left .fit')) {
+      const z = on && el.closest('.band.on') ? Number(el.dataset.z || 1) : 1;
+      let want = 1;
+      if (on && el.closest('.band.on') && left) {
+        const r = el.getBoundingClientRect(), natural = r.height / z;
+        const room = left.getBoundingClientRect().bottom - (r.top + left.scrollTop) - 8;
+        want = Math.max(0.5, Math.min(1, room / Math.max(1, natural)));
+      }
+      if (Math.abs(want - z) < 0.01 && (want !== 1 || !el.dataset.z)) continue;
+      if (want === 1) { delete el.dataset.z; el.style.transform = el.style.transformOrigin = el.style.marginBottom = el.style.width = ''; continue; }
+      el.dataset.z = String(want);
+      const natural = el.getBoundingClientRect().height / z;
+      el.style.transformOrigin = 'top left';
+      el.style.transform = `scale(${want})`;
+      el.style.width = `${100 / want}%`;
+      el.style.marginBottom = `${-(1 - want) * natural}px`;
+    }
+  };
 
   // A MIDI log (`.log .lines`, newest at the bottom) at its bottom stays there; scrolled up,
   // it stays put till `snap` (the pedal sent something, as on the pedal) brings it back down.

@@ -609,6 +609,64 @@ async function words(base) {
   }
 }
 
+// A short window (a plugin's in a host, a phone on its side): the left one section at a time, in tabs.
+async function short(base) {
+  console.log('-- short');
+  const b = await browser({ touch: true, width: 800, height: 300 });
+  const { evaluate: ev } = b;
+  const until = async (js, ms = 8000) => {
+    const end = Date.now() + ms;
+    for (;;) { const v = await ev(js).catch(() => false); if (v || Date.now() > end) return v; await sleep(50); }
+  };
+  try {
+    await b.send('Page.navigate', { url: `${base}/web/editor/app/?example=clovis-comet` });
+    await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
+    await ev(H);
+    const tabs = await ev(`[...document.querySelectorAll('.bar .shorttabs .tab')].map((x) => x.textContent).join(',')`);
+    check('a short window: a row of tabs under the top bar, the pedal\'s at first, no title bars',
+          tabs === 'Screen,Groups,Gear,Pedal,MiniLab 3' && (await ev(`document.querySelector('.shorttabs .tab.on').textContent`)) === 'Pedal' &&
+          !(await ev(`[...document.querySelectorAll('#left .bandhead')].some((h) => h.offsetParent)`)), tabs);
+    const fits = `(() => { const l = document.getElementById('left'); return l.scrollHeight <= l.clientHeight + 1; })()`;
+    for (const tab of ['Pedal', 'Screen', 'MiniLab 3', 'Groups', 'Gear']) {
+      await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === '${tab}').click(); 1`);
+      check(`...${tab}: its section alone, fitting the window`, await until(`document.querySelectorAll('#left .band.on').length === 1 &&
+            document.querySelector('.shorttabs .tab.on').textContent === '${tab}' && ${fits}`, 3000),
+            await ev(`(() => { const l = document.getElementById('left'); return l.scrollHeight + ' > ' + l.clientHeight; })()`));
+    }
+    check('...drawings scaled to fit (the MiniLab\'s), not below half', await ev(`[...document.querySelectorAll('#left .band.on .fit')].every((f) => { const z = Number(f.dataset.z || 1); return z >= .5 && z < 1; })`));
+    await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Pedal').click(); 1`);
+    await b.send('Page.reload');
+    await until(`__sims.length > 0 && !!document.querySelector('.shorttabs')`, 15000);
+    await ev(H);
+    await ev(`[...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Screen').click(); 1`);
+    await b.send('Page.reload');
+    await until(`__sims.length > 0 && !!document.querySelector('.shorttabs')`, 15000);
+    check('...the tab kept across a reload', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Screen'`, 4000));
+    await ev(H);
+    // The rig menu: in the window, scrolling in itself.
+    await ev(`document.querySelector('.docname').click(); 1`);
+    check('the rig menu inside the window, scrolling in itself', await until(`(() => { const m = document.querySelector('.bar .menu'); if (!m) return false;
+            const s = getComputedStyle(m); return m.getBoundingClientRect().bottom <= innerHeight && s.overflowY === 'auto' && s.overscrollBehaviorY === 'contain' && m.scrollHeight > m.clientHeight; })()`, 3000));
+    await ev(`document.querySelector('.docname').click(); 1`);
+    // A pick: its targets' tab, the banner in the bar (Cancel in sight), the panel out of the way.
+    await ev(`__t.setting('edit'); [...document.querySelectorAll('.shorttabs .tab')].find((x) => x.textContent === 'Pedal').click(); 1`);
+    await until(`!!document.querySelector('#left .band.on .sw')`, 3000);
+    await ev(`document.querySelector('#left .sw').click(); 1`);
+    await until(`!!document.querySelector('.right.open .rbody .step .pickbtn')`, 3000);
+    await ev(`document.querySelector('.rbody .step .pickbtn').click(); 1`);
+    const inSight = (sel) => `(() => { const e = document.querySelector('${sel}'); if (!e) return false; const r = e.getBoundingClientRect();
+      const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.bottom <= innerHeight && !!at && e.contains(at); })()`;
+    check('picking gear: the Gear tab, the banner\'s Cancel in sight over the panel', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Gear' &&
+          ${inSight('.bar>.banner .btn')}`, 3000), await ev(`document.querySelector('.shorttabs .tab.on')?.textContent`));
+    await ev(`document.querySelector('.bar>.banner .btn').click(); 1`);
+    check('...cancelled: the panel back', await until(`!document.querySelector('.bar>.banner') && !!document.querySelector('.right.open') &&
+          getComputedStyle(document.querySelector('.right')).visibility === 'visible'`, 3000));
+    check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join(' | '));
+  } finally {
+    b.close();
+  }
+}
+
 const srv = await server();
 try {
   const engines = process.env.ICAP_SIM_ENGINE ? [process.env.ICAP_SIM_ENGINE] : ['nemu', 'host'];
@@ -616,6 +674,7 @@ try {
   for (const e of engines) await scenario(e === 'js' ? 'nemu' : e, `http://127.0.0.1:${srv.port}`);
   if (!process.env.ICAP_WORDS_ONLY) {
     await touch(`http://127.0.0.1:${srv.port}`);
+    await short(`http://127.0.0.1:${srv.port}`);
     await words(`http://127.0.0.1:${srv.port}`);
   }
 } finally {

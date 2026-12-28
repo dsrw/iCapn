@@ -30,6 +30,7 @@ const
   RIG_KEY = "icapn-rig:"            ## & id: a rig
   CHIPS_KEY = "icapn-chips:"        ## & rig id: its gear whose chips are opened, "id,id"
   FOLDED_KEY = "icapn-folded:"      ## & rig id: its drawings folded to their headings, "pedal,id"
+  SHORT_TAB_KEY = "icapn-short-tab"  ## a short window's section of the left, kept
   THRU_KEY = "icapn-thru"           ## {port name: passed to and from the pedal or not}, where not the default
   EXAMPLE_DOCS = [
     ("band-rig", "Band rig: three pages", static_read("../../../dsl/examples/band-rig.json")),
@@ -68,6 +69,8 @@ proc mouse_focus(on: bool) {.importjs: "((on) => icapForDocs((d) => d.documentEl
   ## Focus a click left (a switch is a button) gets no ring, though a key pressed after it
   ## (V, a digit) makes it keyboard focus to the browser; Tab brings the rings back.
 proc narrow(): bool {.importjs: "icapNarrow()".}
+proc short_window(): bool {.importjs: "icapShort()".}
+proc fit_short(on: bool) {.importjs: "icapFitShort(#)".}
 proc native_app(): bool {.importjs: "(!!window.icapNative)".}
   ## The panel's over the pedal (a narrow window; in the app, a sheet: native.js).
   ## A window too narrow for the panel beside the pedal (app.css): it opens over it.
@@ -106,6 +109,7 @@ proc draw_lines(pairs: seq[cstring]) {.importjs: """((ps) => {
   const left = document.getElementById('left'); if (!left) return;
   let svg = document.getElementById('lines');
   if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'lines'; svg.setAttribute('class', 'lines'); left.appendChild(svg); }
+  svg.setAttribute('width', 0); svg.setAttribute('height', 0);    // (not its own size from before: what's under it)
   svg.setAttribute('width', left.scrollWidth); svg.setAttribute('height', left.scrollHeight);
   const r0 = left.getBoundingClientRect();
   const box = (e) => { const r = e.getBoundingClientRect(); return {x: r.left - r0.left + left.scrollLeft, y: r.top - r0.top + left.scrollTop, w: r.width, h: r.height}; };
@@ -310,6 +314,10 @@ var
   picking: Pick
   lab_bank: Table[string, int]  ## per MiniLab: its pads' bank drawn (0: A, pads 1-8; 1: B, 9-16)
   group_edit = ""           ## a group while choosing its gear
+  short_tab = ""            ## a short window (a plugin's, a phone on its side): the left's section shown
+  short_was = false         ## the window short when last drawn (a resize across redraws)
+  tab_pick: Pick            ## the pick, and the group choosing its gear, its tab was chosen for
+  tab_group = ""
   notice = ""
   notice_act: proc ()           ## the notice's button ("Undo"), if any
   notice_label = "Undo"         ## what its button says
@@ -2421,9 +2429,13 @@ proc folded(id: string): bool =
   ## A section of the left folded to its title bar ("groups", "gear", "pedal", "screen", or a controller's
   ## gear id), kept per rig ("+id": one with nothing in it, opened). Empty, folded unless opened.
   ## Open while something is being picked or a group's gear chosen (the left is where those are).
-  if picking != nil or group_edit != "": false
+  if picking != nil or group_edit != "" or short_window(): false   # (short: one section at a time)
   elif band_empty(id): "+" & id notin folded_ids()
   else: id in folded_ids()
+
+proc band_cls(id: string): string =
+  ## A section's own class in a short window: shown, or away.
+  if not short_window(): "" elif id == short_tab: " on" else: " away"
 
 proc toggle_fold(id: string) =
   var ids = folded_ids()
@@ -2442,7 +2454,9 @@ proc unfold_added() =
     var ids = folded_ids()
     let before = ids.len
     for (id, was, n) in [("groups", band_counts[1], now[1]), ("gear", band_counts[2], now[2])]:
-      if n > was: ids.keep_if(proc (s: string): bool = s != id and s != "+" & id)
+      if n > was:
+        ids.keep_if(proc (s: string): bool = s != id and s != "+" & id)
+        short_tab = id                       # (a short window: shown)
     if ids.len != before: set_folded_ids(ids)
   band_counts = now
 
@@ -2500,13 +2514,13 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
     for k, gid in ctls:
       let g = doc.gear(gid)
       let arturia = g.dialect == "minilab3"
-      # The left's sections shaded in turn: groups, gear, the pedal, its screen, then each controller.
+      # The left's sections shaded in turn: the screen, groups, gear, the pedal, then each controller.
       tdiv(class = "sec band padrow" & (if arturia or g.dials.len + g.faders.len > 0: " wide" else: "") &
-                   (if k mod 2 == 1: " alt" else: "")):
+                   (if k mod 2 == 1: " alt" else: "") & band_cls(gid)):
         band_head(gid, g.name_of(gid), pad_link(gid, arturia))
         if not folded(gid):
           let picked = item_class("gear", gid, rel)
-          tdiv(class = "lab" & (if picked in ["sel", "rel"]: " " & picked else: ""), onclick = lab_click(gid),
+          tdiv(class = "lab fit" & (if picked in ["sel", "rel"]: " " & picked else: ""), onclick = lab_click(gid),
                title = (if quiet(): "The " & g.name_of(gid) & ": " & select_words() & "-click around its knobs and pads for its settings"
                         else: "The " & g.name_of(gid) & ": click around its knobs and pads for its settings")):
             if arturia or g.dials.len + g.faders.len > 0:
@@ -3288,8 +3302,9 @@ proc body_class(rel: seq[(string, string)]): string =
   if not quiet() and ("rig", "0") in rel: return " rel"
   ""
 
-proc pedal_head(dname: string): VNode =
-  ## The pedal's title bar: its device, the rig's last change on its way, Restart, Settings.
+proc pedal_rest(): seq[VNode] =
+  ## The pedal's buttons in its title bar (a short window's, in its tab row): the rig's last
+  ## change on its way, Restart, Settings.
   var rest: seq[VNode]
   let going = sending()
   if going != "":
@@ -3307,17 +3322,91 @@ proc pedal_head(dname: string): VNode =
     proc onclick(ev: Event, n: VNode) =
       if picking == nil and group_edit == "": select("settings", "0")
   rest.add v
-  result = band_head("pedal", dname, rest, cls = "pedalhead", lead = @[device_menu()])
+  rest
+
+proc pedal_head(dname: string): VNode =
+  ## The pedal's title bar: its device, and `pedal_rest`.
+  result = band_head("pedal", dname, pedal_rest(), cls = "pedalhead", lead = @[device_menu()])
   if drawn.name != dname: result.set_attr("title", (if folded("pedal"): "Show " else: "Fold away ") & drawn.name)
+
+# A short window (a plugin's, a phone on its side): the left one section at a time, chosen in a
+# row of tabs under the top bar (the sections' own title bars hidden), each drawing scaled to fit
+# the window's height (`icapFitShort`). A pick shows where its targets are; something added, its section.
+
+proc short_tabs_of(): seq[(string, string)] =
+  let dname = if drawn.key == "std10": "Pedal" elif drawn.present: drawn.short_name else: "Device"
+  result = @[("screen", "Screen"), ("groups", "Groups"), ("gear", "Gear"), ("pedal", dname)]
+  for gid in doc.own_gear_ids:
+    if doc.gear(gid).is_controller: result.add (gid, doc.gear(gid).name_of(gid))
+
+proc short_follow() =
+  ## The tab shown: a pick's targets' (the pedal's controls, the groups, else the gear), a group
+  ## choosing its gear's, else the one chosen (kept), else the pedal.
+  if picking != nil and picking != tab_pick:
+    short_tab = if picking.ctl_ok != nil: "pedal" elif picking.want == W_GROUP: "groups" else: "gear"
+  tab_pick = picking
+  if group_edit != "" and group_edit != tab_group: short_tab = "gear"
+  tab_group = group_edit
+  if short_tab == "": short_tab = $storage_get(SHORT_TAB_KEY)
+  if short_tabs_of().all_it(it[0] != short_tab): short_tab = "pedal"
+
+proc short_tab_button(id, name: string): VNode =
+  build_html(button(class = "tab" & (if id == short_tab: " on" else: ""), role = "tab",
+                    `aria-selected` = (if id == short_tab: "true" else: "false"), title = name)):
+    text name
+    proc onclick(ev: Event, n: VNode) =
+      short_tab = id
+      storage_set(SHORT_TAB_KEY, cstring(id))
+
+proc short_tabs(): VNode =
+  result = build_html(tdiv(class = "shorttabs", role = "tablist")):
+    for (id, name) in short_tabs_of(): short_tab_button(id, name)
+    span(class = "grow")
+    if short_tab == "pedal":
+      for r in pedal_rest(): r
+    else:
+      let g = doc.gear(short_tab)
+      if g != nil and g.is_controller:
+        for r in pad_link(short_tab, g.dialect == "minilab3"): r
+
+proc banner(): VNode =
+  if picking != nil and picking.ctl_ok != nil:
+    return build_html(tdiv(class = "banner")):
+      p:
+        text picking.prompt
+        br()
+        small: text "Click one marked on the pedal's drawing. Esc cancels."
+      button_to("Cancel", proc () = picking = nil)
+  if picking != nil:
+    let now = if picking.current.len > 0:
+                (if picking.many: "The ones marked “now” are already in it. " else: "The one marked “now” is what it has. ")
+              else: ""
+    return build_html(tdiv(class = "banner")):
+      p:
+        text picking.prompt
+        br()
+        small: text now & "Click one on the left" &
+                    (if not drawing_offers(): ""
+                     elif pedal_pickable(): " (the pedal's own on its drawing: a switch, or around the switches)"
+                     else: " (or a switch on the pedal's drawing)") &
+                    ", or + " & (if picking.want == W_GROUP: "Group" else: "Gear") &
+                    " to make a new one. Esc cancels."
+      button_to("Cancel", proc () = picking = nil)
+  if group_edit != "":
+    return build_html(tdiv(class = "banner")):
+      p: text "Choosing what " & doc.group(group_edit).name_of("the group") & " sets: click gear on the left to add it or take it out " &
+              "(a switch with states, or the pedal around the switches, for the pedal's own)."
+      button_to("Done", proc () = group_edit = "", "btn primary")
+  build_html(tdiv(class = "nobanner"))
 
 proc screen_band(): VNode =
   ## The pedal's screen (the simulator's, or a connected pedal's mirrored) and its encoder's
-  ## buttons under it: a section of the left of its own, under the pedal. Folded, its canvas
+  ## buttons under it: the first section of the left. Folded, its canvas
   ## stays, hidden (the simulator draws into it from the start).
   let shut = folded("screen")
-  build_html(tdiv(class = "sec band alt screenband")):
+  build_html(tdiv(class = "sec band screenband" & band_cls("screen"))):
     band_head("screen", "Screen", cls = "screenhead")
-    tdiv(class = "sim" & (if shut: " closed" else: "")):
+    tdiv(class = "sim fit" & (if shut: " closed" else: "")):
       tdiv(class = (if drawn.screen: "" else: "noscreen")):    # (no screen: its canvas kept, hidden)
         if not drawn.screen:
           tdiv(class = "pedalscreen"):
@@ -3347,6 +3436,8 @@ proc screen_band(): VNode =
 
 proc left(): VNode =
   unfold_added()
+  short_was = short_window()
+  if short_was: short_follow()
   let rel = links(sel)
   let n_probs = probs.len + (if err_shown(): 1 else: 0)
   result = build_html(section(class = "left", id = "left")):
@@ -3381,14 +3472,17 @@ proc left(): VNode =
         text "+ Gear"
         proc onclick(ev: Event, n: VNode) = add_gear_clicked()
       panel_button()
-    tdiv(class = "sec band"):
+      if short_was: short_tabs()
+      banner()                                       # (picking: under the bar, where it stays in sight)
+    screen_band()
+    tdiv(class = "sec band alt" & band_cls("groups")):
       let ng = doc.group_ids.len
       band_head("groups", "Groups", said = (if ng == 0: "none" else: $ng))
       if not folded("groups"):
         tdiv(class = "pills"):
           if ng == 0: span(class = "empty"): text "No groups yet"
           for id in doc.group_ids: group_pill(id, rel)
-    tdiv(class = "sec band alt"):
+    tdiv(class = "sec band" & band_cls("gear")):
       let ngear = doc.own_gear_ids.len
       band_head("gear", "Gear", said = (if ngear == 0: "none" else: $ngear))
       if not folded("gear"):
@@ -3400,29 +3494,29 @@ proc left(): VNode =
               proc onclick(ev: Event, n: VNode) = click_item("rig", "0")
           for id in doc.own_gear_ids: gear_chip(id, rel)   # (the Pedal is the drawing below)
           if doc.own_gear_ids.len == 0 and drawn.present: span(class = "empty"): text "No gear yet"
-    tdiv(class = "sec band"):
+    tdiv(class = "sec band alt" & band_cls("pedal")):
       let dname = if drawn.key == "std10": "Pedal" elif drawn.present: drawn.short_name else: "Device"
       pedal_head(dname)
       if not folded("pedal"):
-        if drawn.present:
-          tdiv(class = "pedal" & body_class(rel),
-               title = (if pedal_pickable(): "The pedal itself: click around the switches to pick it"
-                        else: "The pedal: click around the switches for its own steps and memories")):
-            proc onclick(ev: Event, n: VNode) =
-              # Its body, not a switch, a jack or the encoder.
-              if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
-              # Play: nothing (it has nothing to press), unless ⌘-clicked, or picked for a step or a group.
-              if picking == nil and group_edit == "" and not rig_click(ev).select: return
-              click_item("rig", "0")
-            switch_grid(rel)
-            if drawn.jacks > 0 or drawn.encoder:
-              tdiv(class = "ctlrow"):
-                tdiv(class = "exps"):
-                  for j in 1 .. drawn.jacks: exp_row(j, rel)
-                if drawn.encoder: enc_button(rel)
-        elif empty_rig(): start_card()
-        page_tabs(rel)
-    screen_band()
+        tdiv(class = "fit"):                       # (a short window: scaled to fit)
+          if drawn.present:
+            tdiv(class = "pedal" & body_class(rel),
+                 title = (if pedal_pickable(): "The pedal itself: click around the switches to pick it"
+                          else: "The pedal: click around the switches for its own steps and memories")):
+              proc onclick(ev: Event, n: VNode) =
+                # Its body, not a switch, a jack or the encoder.
+                if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
+                # Play: nothing (it has nothing to press), unless ⌘-clicked, or picked for a step or a group.
+                if picking == nil and group_edit == "" and not rig_click(ev).select: return
+                click_item("rig", "0")
+              switch_grid(rel)
+              if drawn.jacks > 0 or drawn.encoder:
+                tdiv(class = "ctlrow"):
+                  tdiv(class = "exps"):
+                    for j in 1 .. drawn.jacks: exp_row(j, rel)
+                  if drawn.encoder: enc_button(rel)
+          elif empty_rig(): start_card()
+          page_tabs(rel)
     pad_rows(rel)
 
 # --- the right: the pedal's screen and how things work ----------------------------------------------
@@ -3440,36 +3534,6 @@ proc back_link(): VNode =
   build_html(a(class = "back", title = "Back")):
     text "‹ " & sel_label(hist[k])
     proc onclick(ev: Event, n: VNode) = go_back(k)
-
-proc banner(): VNode =
-  if picking != nil and picking.ctl_ok != nil:
-    return build_html(tdiv(class = "banner")):
-      p:
-        text picking.prompt
-        br()
-        small: text "Click one marked on the pedal's drawing. Esc cancels."
-      button_to("Cancel", proc () = picking = nil)
-  if picking != nil:
-    let now = if picking.current.len > 0:
-                (if picking.many: "The ones marked “now” are already in it. " else: "The one marked “now” is what it has. ")
-              else: ""
-    return build_html(tdiv(class = "banner")):
-      p:
-        text picking.prompt
-        br()
-        small: text now & "Click one on the left" &
-                    (if not drawing_offers(): ""
-                     elif pedal_pickable(): " (the pedal's own on its drawing: a switch, or around the switches)"
-                     else: " (or a switch on the pedal's drawing)") &
-                    ", or + " & (if picking.want == W_GROUP: "Group" else: "Gear") &
-                    " to make a new one. Esc cancels."
-      button_to("Cancel", proc () = picking = nil)
-  if group_edit != "":
-    return build_html(tdiv(class = "banner")):
-      p: text "Choosing what " & doc.group(group_edit).name_of("the group") & " sets: click gear on the left to add it or take it out " &
-              "(a switch with states, or the pedal around the switches, for the pedal's own)."
-      button_to("Done", proc () = group_edit = "", "btn primary")
-  build_html(tdiv())
 
 # --- a real pedal: connecting, syncing, and what it does while connected ---------------------------
 
@@ -7128,7 +7192,6 @@ proc right(): VNode =
         proc onclick(ev: Event, v: VNode) = panel_open = false
       span(class = "grow")
       panel_button()
-    banner()
     tdiv(class = "rbody", `data-sel` = (if sel.t == "": "" else: sel_label(sel))):
       if hist.len > 0: back_link()
       fieldset:
@@ -7139,7 +7202,8 @@ proc render(): VNode =
   steppers.set_len 0
   drag_lists.set_len 0
   valid_sel()
-  build_html(tdiv(class = "app" & (if click_use == CLICK_PLAY: " play" else: "") & (if native_app(): " native" else: ""))):
+  build_html(tdiv(class = "app" & (if click_use == CLICK_PLAY: " play" else: "") & (if native_app(): " native" else: "") &
+                  (if short_window(): " short" else: "") & (if picking != nil or group_edit != "": " picking" else: ""))):
     left()
     right()
     if adding != nil: gear_picker()
@@ -7264,6 +7328,7 @@ proc after_render() =
       elif is_control(t):
         pairs.add cstring(other)
         pairs.add cstring(me)
+  fit_short(short_window())                # (first: the lines go where the drawings are, scaled)
   draw_lines(pairs)
   logs_follow(log_snap)
   log_snap = false
@@ -7422,7 +7487,9 @@ proc start() =
     if open_menu != "" and not ev.inside(".menuwrap"):
       open_menu = ""
       redraw())
-  listen("resize", proc (ev: Event) = after_render())
+  listen("resize", proc (ev: Event) =
+    if short_window() != short_was: redraw()     # (taller or shorter than a short window's: its layout)
+    after_render())
   raf(sim_frame)
   set_renderer(render, "root", after_render)
 
