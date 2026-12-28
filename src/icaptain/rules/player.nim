@@ -567,16 +567,37 @@ proc pad_dialect(self: Player, k: int): Dialect =
   let n = self.rt.prog.ctl_controller(self.pad_ctl[k])
   if n < 0: DL_AKAI else: self.ctl_dialect[n]
 
+const NOT_HERE = -100_000
+  ## `dial_of`: a dial's CC, but its dial is on other pages only (it does nothing here).
+
+proc on_page(self: Player, d: int): bool =
+  ## Dial d is on the page the pedal is on (or on every page).
+  let pg = self.rt.prog.dial_page(d)
+  pg < 0 or pg == self.rt.page
+
 proc dial_of(self: Player, m: MidiMsg): int =
   ## The dial, fader or encoder a CC is (-1: none): its controller's channel and
-  ## its CC (an encoder's push: its own CC, as `-2 - d`).
+  ## its CC (an encoder's push: its own CC, as `-2 - d`), the one on this page
+  ## (`NOT_HERE`: there's none on it, only on others).
   if m.kind != MIDI_CC: return -1
   let p = self.rt.prog
+  result = -1
   for d in 0 ..< self.dial_last.len:
     if p.controller_channel(p.dial_controller(d)) != m.channel: continue
-    if p.dial_cc(d) == int(m.data1): return d
-    if p.dial_push_cc(d) == int(m.data1): return -2 - d
-  -1
+    if p.dial_cc(d) != int(m.data1) and p.dial_push_cc(d) != int(m.data1): continue
+    if not self.on_page(d):
+      result = NOT_HERE
+      continue
+    return (if p.dial_cc(d) == int(m.data1): d else: -2 - d)
+
+proc share_last(self: var Player, d, value: int) =
+  ## What dial d last sent, for its copies on the other pages too (one knob on the
+  ## controller: its baseline and position, so going to a page doesn't jump it).
+  let p = self.rt.prog
+  for e in 0 ..< self.dial_last.len:
+    if p.dial_controller(e) == p.dial_controller(d) and p.dial_cc(e) == p.dial_cc(d):
+      self.dial_last[e] = value
+      if e != d: self.dial_set[e] = -1     # (a fader moved for another page's knob: picked up again here)
 
 # --- a controller's dials and faders (CONTROLLERS.md) ---------------------------
 
@@ -685,6 +706,9 @@ proc knob_changes(self: var Player) =
     if self.dial_shown[d] == -2 or p.dial_param(d) < 0: continue
     if self.ctl_dialect[p.dial_controller(d)] != DL_MINILAB3: continue
     let v = self.rt.knob_value(p.dial_param(d))
+    if not self.on_page(d):                   # (another page's: nothing to say, then or when it's back)
+      self.dial_shown[d] = v
+      continue
     if v != self.dial_shown[d]:
       self.dial_shown[d] = v
       if one < 0: one = d
@@ -804,7 +828,7 @@ proc dial_in(self: var Player, d, value: int, now: int64) =
   let cur = if j >= 0: self.jack_at[j] else: self.dial_lead(target)
   if p.dial_fader(d):
     let last = self.dial_last[d]
-    self.dial_last[d] = value
+    self.share_last(d, value)
     var picked = self.dial_set[d] >= 0 and self.dial_set[d] == cur
     if not picked:
       let was = if last >= 0: last else: value
@@ -821,7 +845,7 @@ proc dial_in(self: var Player, d, value: int, now: int64) =
              else: turn_of(self.ctl_encoding[p.dial_controller(d)], value)
   if p.dial_kind(d) != DK_ENCODER and self.ctl_encoding[p.dial_controller(d)] == EN_ABSOLUTE:
     turn = absolute_turn(self.dial_last[d], value)
-    self.dial_last[d] = value
+    self.share_last(d, value)
   self.dial_move(d, j, clamp(cur + turn, 0, 127), target)
 
 proc viewing*(self: Player, now: int64): int =
@@ -881,6 +905,7 @@ proc midi_in*(self: var Player, m: MidiMsg, now: int64) =
   ## moves its knob; anything else is the program's `on_midi`.
   if self.has_controllers and self.is_echo(m, now): return   # (heard back: not a press, nor `on_midi`'s)
   let d = self.dial_of(m)
+  if d == NOT_HERE: return                        # (a dial on other pages: nothing here)
   if d != -1:
     let dd = if d >= 0: d else: -2 - d
     let w = self.rt.prog.dial_same(dd)
@@ -922,7 +947,8 @@ proc take_routed*(self: var Player): seq[tuple[msg: MidiMsg, output: int]] =
     case o.kind
     of MK_CC:
       let m = cc(ch, uint8(o.number), uint8(o.value))
-      if self.dial_of(m) >= 0: self.sent_pad(m)    # (a dial's own CC: heard back, it isn't a turn)
+      let d = self.dial_of(m)
+      if d >= 0 or d == NOT_HERE: self.sent_pad(m)    # (a dial's own CC: heard back, it isn't a turn)
       result.add (m, o.output)
     of MK_NOTE:
       if o.value > 0: result.add (note_on(ch, uint8(o.number), uint8(o.value)), o.output)

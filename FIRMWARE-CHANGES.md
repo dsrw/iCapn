@@ -1841,3 +1841,19 @@ toe (11) and the boot message (31).
    - App: slot A 643,340 bytes (+8).
    - Checked by `test_editor_model` ("the firmware's demo rigs": each is what the editor would
      send now).
+
+93. **A controller's pads, knobs, faders and encoders its own on each page.** Done, verified in host
+   tests and on both simulator engines. They were the same on every page (a `page` on one
+   refused); now each can be its own on each page, as a footswitch is (CONTROLLERS.md, "Pages").
+   A pad needed nothing of the firmware's: it was one control already, its steps and light by
+   page as a paged footswitch's (`v1.lower_slot`, which kept a pad's note and controller now). A
+   knob, fader or encoder is a dial record a page: program format 21 (a dial's word 9 its page,
+   -1 every page; at most 128 dials, was 32), `Player.dial_of` taking the page's, nothing on a
+   page without one (not `on_midi` either). Its copies share what the controller's knob last sent
+   (an absolute knob moves from where it is; a fader moved for one page is picked up again on
+   the others), and a MiniLab's screen announces a knob changed elsewhere only for the page's.
+   Also in this build: the rig's source kept deflated (source format 1, `rules/source_pack.nim`;
+   the demo rigs' with it), which the firmware only keeps and hands back.
+   - App: slot A 646,268 bytes (643,340 at 92).
+   - Checked by `test_rules` ("pages: a knob, a fader or a pad its own on each page"),
+     `test_editor_model`, `editor_minilab_selftest` (the panel's "The same on every page").

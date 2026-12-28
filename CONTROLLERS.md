@@ -235,6 +235,38 @@ which `io_core` feeds in beside the hardware's, or plays the pad's, jack's or
 dial's control itself; it sends a pad the LED's look (`follow_light`, from
 `push_pixels`), which a footswitch mirroring one shows too.
 
+## Pages
+
+With pages (UNIFIED-CONFIG.md, "Pages"), a controller's pad, knob, fader or
+encoder is the same on every page, as a control with no `page`; or its own
+on each, a control a page (`"page": id`), as a footswitch is. A page without
+one: the pad dark and doing nothing there, the knob turning nothing.
+
+- **Pads** are one control on the pedal (`v1.lower_slot`, as a paged
+  footswitch): each page's steps and light, the page the pedal's on choosing;
+  a release goes to the page the press was on. Their lights follow the page
+  (the pedal sends a pad's color when it changes: `Player.refresh`).
+- **Knobs, faders and encoders** are a dial record a page (program format 21:
+  a dial's word 9 its page, 0-based, -1 every page; at most 128 dials): a
+  dial's CC moves the knobs of the one on the page the pedal is on
+  (`Player.dial_of`); with none there it does nothing (not the program's
+  `on_midi` either). One on every page and one on a page, or two on one page,
+  for one CC: refused (`v1.lower_dials`, the compiler). The controller's knob
+  is one knob, so its copies share what it last sent (`share_last`): an
+  absolute knob turned on another page moves from where it is, not where it
+  was, and a fader is picked up again on each page (soft takeover: a page's
+  knob isn't where the fader is). A MiniLab's screen announces a knob changed
+  elsewhere only for the page's (`knob_changes`).
+- **Mirrors** are the same on every page: a mirroring knob with a `page` is
+  refused, and so is mirroring a knob that's its own on each page (which
+  page's?). A pad mirroring a pad that's its own on each page mirrors the one
+  control: it presses whatever the page's does.
+
+The editor (ADVANCED-EDITOR.md, "Pages"): a panel's "The same on every page".
+Checked by `test_rules` ("pages: a knob, a fader or a pad its own on each
+page") and `test_editor_model` ("pages: a knob or pad the same on every page
+as it starts").
+
 ## The MiniLab 3
 
 Arturia's MiniLab 3 in its DAW mode (Shift + pad 3 chooses it): 8 knobs, 4

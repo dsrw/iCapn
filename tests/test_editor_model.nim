@@ -2658,6 +2658,45 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     for s in rec["sources"]:                                      # the unit's high; the community's low
       check s["confidence"].get_str == (if s["kind"].get_str == "capture": "high" else: "low")
 
+  test "pages: a knob or pad the same on every page as it starts, its own on each made so; a mirror the same on every page":
+    let (d, id) = lab_doc()
+    d["gear"]["muff"]["toggles"] = %*[{"id": "on", "name": "On", "cc": 30}, {"id": "boost", "name": "Boost", "cc": 31}]
+    d.add_dial_knob(id, "k1", "muff", "level")
+    let p2 = d.add_page()
+    let p1 = d.pages[0]{"id"}.get_str
+    let k1 = d.dial_slot(id, "k1")
+    check not d.own_on_pages(k1) and d.dial_knob(id, "k1", p1) == ("muff", "level") and d.dial_knob(id, "k1", p2) == ("muff", "level")
+    d.set_shared(k1, p2, false)                           # its own on each: this one page 2's
+    check d.own_on_pages(k1) and d.dial_knob(id, "k1", p2) == ("muff", "level") and d.dial_knob(id, "k1", p1) == ("", "")
+    d.add_dial_knob(id, "k1", "muff", "tone", p1)         # page 1's own
+    check d.dial_knob(id, "k1", p1) == ("muff", "tone") and d.dial_knob(id, "k1", p2) == ("muff", "level")
+    let pad = pad_slot(id, "p1")
+    d.ensure_control(pad, p1)["on"] = %*{"press": [{"op": "toggle", "gear": "muff", "part": "on"}]}
+    check d.control(pad, p2) != nil and d.control(pad, p2){"page"} == nil   # (the same on every page, as it starts)
+    d.set_shared(pad, p1, false)
+    d.ensure_control(pad, p2)["on"] = %*{"press": [{"op": "toggle", "gear": "muff", "part": "boost"}]}
+    check d.control(pad, p1)["page"].get_str == p1 and d.control(pad, p2)["page"].get_str == p2
+    check not d.problems.any_it(it.blocks)                # (only: no switch goes to another page)
+    let up = pedal_upload(d)
+    check up.error == ""
+    # a mirror: of one that's its own on each page, refused; one made a mirror, the same on every page
+    d.add_dial_knob(id, "k2", "muff", "level")
+    check d.same_refusal(d.dial_slot(id, "k2"), k1) != ""
+    d.set_same(k1, d.dial_slot(id, "k2"), p1)
+    check not d.own_on_pages(k1) and d.same_of(k1, p2) == d.dial_slot(id, "k2")
+    check pedal_upload(d).error == ""
+    d.set_same(k1, Slot(), p1)                            # its own again, turning nothing: no control
+    d.set_shared(k1, p1, false)                           # each page's own: page 2's back (page 1's was the mirror)
+    check d.own_on_pages(k1) and d.dial_knob(id, "k1", p2) == ("muff", "level") and d.dial_knob(id, "k1", p1) == ("", "")
+    let k3 = d.dial_slot(id, "k3")                        # a knob another mirrors: the same on every page, kept so
+    d.add_dial_knob(id, "k3", "muff", "tone", p1)
+    d.set_same(d.dial_slot(id, "k4"), k3, p1)
+    d.set_shared(k3, p1, false)
+    check not d.own_on_pages(k3) and d.same_of(d.dial_slot(id, "k4"), p2) == k3
+    d.delete_page(p2)                                     # one page: no pages, page 1's own
+    check not d.paged and d.control(pad, "")["on"]["press"][0]["part"].get_str == "on" and d.dial_control(id, "k1") == nil
+    check d["controls"].get_elems.all_it(it{"page"} == nil)
+
   test "its pads' channel: the gear's unless set; dropped with its pads":
     let (d, id) = lab_doc()
     check d.gear(id)["pad_channel"].get_int == 10

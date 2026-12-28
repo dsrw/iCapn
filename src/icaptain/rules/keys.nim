@@ -76,11 +76,11 @@ const
                   k("same_as", SH_OBJ, "same as")]),
     ("expression", @[k"kind", k"index", k"id", k"page", k"range", k("on", SH_OBJ, "expression on"),
                      k("states", SH_LIST, "state"), k"start", k"pedal", k("same_as", SH_OBJ, "same as")]),
-    ("pad control", @[k"kind", k"gear", k"part", k("label", SH_EXPR), k("on", SH_OBJ, "pad control on"),
+    ("pad control", @[k"kind", k"gear", k"part", k"page", k("label", SH_EXPR), k("on", SH_OBJ, "pad control on"),
               k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k("blink", SH_EXPR),
               k("same_as", SH_OBJ, "same as")]),
       # (a pad on a controller the pedal plays, CONTROLLERS.md: its gear's pad, a switch's steps and light)
-    ("dial control", @[k"kind", k"gear", k"part", k("on", SH_OBJ, "dial control on"), k"range",
+    ("dial control", @[k"kind", k"gear", k"part", k"page", k("on", SH_OBJ, "dial control on"), k"range",
                        k("same_as", SH_OBJ, "same as")]),
       # (a controller's dial, fader or encoder moving gear knobs, or mirroring another control:
       # CONTROLLERS.md)

@@ -809,8 +809,9 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
     let kind = ct{"kind"}.get_str
     if kind notin ["switch", "expression", "encoder", "pad", "dial", "fader"]: fail("unknown control kind '" & kind & "'")
     if ct.is_controller_control:   # a controller's pad, dial or encoder: always the program's (CONTROLLERS.md)
-      let key = describe(ct)
-      if key in slots: fail(key & ": twice (one control a pad)")
+      let key = describe(ct) & (if ct{"page"} != nil: "@" & ct["page"].get_str else: "")   # (one a page: its own on each)
+      if key in slots: fail(describe(ct) & ": twice" & (if ct{"page"} != nil: " on page '" & ct["page"].get_str & "'" else: "") &
+                            " (one control a pad)")
       slots[key] = @[ct]
       continue
     if kind != "encoder" and ct{"index"}.get_int(0) < 1: fail(describe(ct) & ": index starts at 1")
@@ -830,7 +831,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
     let kind = ct["kind"].get_str
     var std: JsonNode = nil
     if ct.is_controller_control:
-      result.advanced.add key
+      if describe(ct) notin result.advanced: result.advanced.add describe(ct)
       adv.add ct
       continue
     case kind

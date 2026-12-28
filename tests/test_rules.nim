@@ -3488,8 +3488,9 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     d["controls"][0]["kind"] = %"fader"
     check "no fader 'k1'" in refused(d)
     d = lab_doc()
+    d["pages"] = %*[{"id": "a"}, {"id": "b"}]
     d["controls"][0]["page"] = %"x"
-    check "no key `page`" in refused(d)
+    check "no page 'x'" in refused(d)
     d = lab_doc()
     d["gear"]["lab"]["pad_channel"] = %17
     check "pad_channel is a number 1..16" in refused(d)
@@ -3814,3 +3815,58 @@ suite "a MiniLab 3's knobs, faders and pads (CONTROLLERS.md)":
     check ctl["switches"][3] == %*{"send_mode": "pad", "channel": 10, "pad": {"bank": "A", "index": 1}}
     let back = merge(rec.controls, d).doc                             # read back: the MiniLab's pad
     check back["controls"][3]["light"] == %*{"pad": "lab", "part": "p1"} and back["gear"]{"pads"} == nil
+
+  test "pages: a knob, a fader or a pad its own on each page (the pedal plays the page's); refused when mixed":
+    var d = lab_doc()
+    d["pages"] = %*[{"id": "a", "name": "A"}, {"id": "b", "name": "B"}]
+    d["gear"]["muff"]["knobs"].add %*{"id": "gain", "name": "Muff Gain", "cc": 22}
+    d["gear"]["daw"]["toggles"].add %*{"id": "play", "cc": 31}
+    d["controls"] = %*[
+      {"kind": "dial", "gear": "lab", "part": "k1", "page": "a", "on": {"change": [turns("muff", "level")]}},
+      {"kind": "dial", "gear": "lab", "part": "k1", "page": "b", "on": {"change": [turns("muff", "gain")]}},
+      {"kind": "dial", "gear": "lab", "part": "k2", "page": "a", "on": {"change": [turns("muff", "tone")]}},
+      {"kind": "fader", "gear": "lab", "part": "f1", "on": {"change": [turns("muff", "level")]}},
+      {"kind": "pad", "gear": "lab", "part": "p2", "page": "a", "on": {"press": [{"op": "toggle", "gear": "daw", "part": "rec"}]},
+       "light": {"when": {"on": "daw", "part": "rec"}, "color": 1}},
+      {"kind": "pad", "gear": "lab", "part": "p2", "page": "b", "on": {"press": [{"op": "toggle", "gear": "daw", "part": "play"}]},
+       "light": {"when": {"on": "daw", "part": "play"}, "color": 2}}]
+    let sp = split(d, nil)
+    check sp.advanced.count("dial lab/k1") == 1 and sp.advanced.count("pad lab/p2") == 1
+    let back = merge(sp.controls, source_json(sp.source))           # read back: every page's
+    check back.dropped.len == 0
+    for ct in d["controls"]: check ct in back.doc["controls"].get_elems
+    var pl = ready(d)
+    discard pl.said
+    pl.midi_in(cc(1, 86, 70), 1000)                                     # page A: knob 1 the Level
+    pl.midi_in(cc(1, 86, 73), 1100)
+    check pl.took == @["MIDI_CC ch2 20 67"]
+    pl.midi_in(note_on(10, 37, 100), 1200)                              # its pad 2 the recording
+    check pl.took == @["MIDI_CC ch3 30 127"]
+    pl.midi_in(note_off(10, 37), 1250)
+    check pl.rt.set_page(1)                                             # page B
+    discard pl.took
+    discard pl.said
+    pl.midi_in(cc(1, 86, 75), 1300)                                     # knob 1 the Gain, from where it was (+2)
+    check pl.took == @["MIDI_CC ch2 22 66"]
+    check pl.popups == @["3 66 Muff Gain|66"]
+    pl.midi_in(cc(1, 87, 90), 1400)                                     # knob 2: page A's only, nothing here
+    pl.midi_in(cc(1, 87, 99), 1450)
+    check pl.took.len == 0 and pl.popups.len == 0
+    pl.midi_in(note_on(10, 37, 100), 1500)                              # pad 2 the play
+    check pl.took == @["MIDI_CC ch3 31 127"]
+    pl.midi_in(note_off(10, 37), 1550)
+    pl.midi_in(cc(1, 14, 67), 1600)                                     # the fader the same on both: the Level
+    pl.midi_in(cc(1, 14, 60), 1650)
+    check pl.took == @["MIDI_CC ch2 20 60"]
+    check pl.rt.set_page(0)                                             # back on A: knob 1 the Level again,
+    discard pl.took                                                     # from where it was (+1)
+    pl.midi_in(cc(1, 86, 76), 1700)
+    check pl.took == @["MIDI_CC ch2 20 61"]
+    # mixed: one on every page and one on a page; mirroring one that's its own on each page
+    var m = d.copy
+    m["controls"].add %*{"kind": "dial", "gear": "lab", "part": "k1", "on": {"change": [turns("muff", "tone")]}}
+    expect LowerError: discard split(m, nil)
+    m = d.copy
+    m["gear"]["lab"]["encoders"] = %*[{"id": "e1", "name": "Encoder", "cc": 28}]
+    m["controls"].add %*{"kind": "encoder", "gear": "lab", "part": "e1", "same_as": {"kind": "dial", "gear": "lab", "part": "k1"}}
+    expect LowerError: discard split(m, nil)

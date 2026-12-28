@@ -751,6 +751,8 @@ proc same_target(l: Lowering, c: JsonNode, id: string): JsonNode =
     else:
       let d = l.dial_number(t)
       if d < 0: refuse("the rig has no such " & tk & " (a `" & tk & "` control turning knobs)")
+      if l.pages.len > 1 and l.doc{"controls"}.get_elems.any_it(it.is_dial_control and t.names(it) and it{"page"} != nil):
+        refuse("it's its own on each page (a mirror is the same on every page)")
       result = %*{"kind": "dial", "dial": d}
   else: refuse("`same_as` names a footswitch, an expression jack, the encoder, a pad, or a controller's knob, fader or encoder")
   if t.names(c): refuse("that's itself")
@@ -993,7 +995,8 @@ proc lower_slot(l: var Lowering, cs: seq[JsonNode]): JsonNode =
     if p notin l.pages: fail(control_id(c) & ": no page '" & p & "'")
     low.add (p, l.lower_control(c))
   let id = low[0][1]["id"].get_str
-  result = %*{"id": id, "kind": low[0][1]["kind"], "index": low[0][1]{"index"}}
+  result = %*{"id": id, "kind": low[0][1]["kind"]}
+  if low[0][1]{"index"} != nil: result["index"] = low[0][1]["index"]   # (a pad has none: its gear and part)
   var events: seq[string]
   for (_, x) in low:
     for ev, _ in x{"on"}.get_fields:
@@ -1031,6 +1034,10 @@ proc lower_slot(l: var Lowering, cs: seq[JsonNode]): JsonNode =
     if x{"params"} != nil:
       result["params"] = x["params"]
       break
+  for k, v in low[0][1].pairs:  # (what's the control's own, not its page's: a pad's note, its controller)
+    if k notin ["id", "kind", "index", "on", "color", "label", "blink", "params", "exp_mode", "states"] and
+       not result.has_key(k):
+      result[k] = v
 
 # --- the document ---------------------------------------------------------------
 
@@ -1581,11 +1588,16 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
     let g = l.gear[gid]
     result.controllers.add %*{"dialect": g{"controller"}.get_str("akai"), "channel": g["channel"].get_int,
                               "encoding": g{"encoding"}.get_str("absolute")}
-  var seen: seq[(int, int)]
+  var seen: seq[(int, int, int)]       # (channel, CC, page: -1 every page)
   for c in doc{"controls"}.get_elems:
     if not c.is_dial_control: continue
     let kind = c["kind"].get_str
     let id = dial_control_id(c)
+    # Its own on a page (CONTROLLERS.md, "Pages"): the pedal turns this page's knobs with it.
+    var page = -1
+    if c{"page"} != nil and l.pages.len > 1:
+      page = l.pages.find(c["page"].get_str)
+      if page < 0: fail(id & ": no page '" & c["page"].get_str & "'")
     let pk = case kind
       of "dial": DIALS
       of "fader": FADERS
@@ -1594,15 +1606,21 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
     if gid == PEDAL_ID: fail(id & ": the Pedal has no " & kind & "s")
     for key in ["cc", "push_cc"]:
       if d{key} == nil: continue
-      let at = (g["channel"].get_int, d[key].get_int)
-      if at in seen: fail(id & ": another knob, fader or encoder sends CC " & $at[1] & " on channel " & $at[0])
-      seen.add at
+      let (ch, cc) = (g["channel"].get_int, d[key].get_int)
+      for (sch, scc, spg) in seen:
+        if sch != ch or scc != cc: continue
+        if spg == page: fail(id & ": another knob, fader or encoder sends CC " & $cc & " on channel " & $ch &
+                             (if page >= 0: " on page '" & l.pages[page] & "'" else: ""))
+        if spg < 0 or page < 0: fail(id & ": the same on every page, and also on some pages")
+      seen.add (ch, cc, page)
     var x = %*{"kind": kind, "controller": l.controllers[gid], "cc": d["cc"].get_int}
+    if page >= 0: x["page"] = %page
     if d{"push_cc"} != nil: x["push_cc"] = d["push_cc"]
     l.ctl = id
     if c.same_as != nil:
       for key in ["on", "range"]:
         if c{key} != nil: fail(id & ": it mirrors " & same_text(c.same_as) & ", so it has no `" & key & "` of its own")
+      if page >= 0: fail(id & ": it mirrors " & same_text(c.same_as) & ", so it's the same on every page")
       x["same"] = l.same_target(c, id)
       if x["same"]["kind"].get_str == "expression":   # (the knob the jack turns first: its popup's name)
         for e in l.every.get_elems:

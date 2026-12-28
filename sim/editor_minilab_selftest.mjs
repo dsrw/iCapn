@@ -379,6 +379,31 @@ async function scenario(engine, base) {
     check('...still folded after a reload', !(await ev(`!!document.querySelector('#left .pedal') || !!document.querySelector('#left .padrow .lab')`)));
     await ev(`${labFold}.click(); ${pedFold}.click(); 1`);
     check('...unfolded: both drawn again', await until(`!!document.querySelector('#left .pedal') && !!document.querySelector('#left .padrow .lab')`, 3000));
+    // Pages: knob 1 (knob 2 mirrors it) the same on every page, kept so; pad 2 the same on every
+    // page as it starts, its own on each when the box is off (the page shown keeps it; the others
+    // have none), the same again when it's on.
+    await ev(`__t.setting('edit')`);
+    await until(`!__t.play()`, 2000);
+    await ev(`__t.hit(__t.dial('k1'))`);
+    const box = `[...document.querySelectorAll('.form label.field')].find((l) => /The same on every page/.test(l.textContent))?.querySelector('input')`;
+    check('pages: knob 1, mirrored, the same on every page and kept so', await until(`__t.title() === 'Knob 1' && ${box}?.checked === true &&
+          ${box}?.disabled === true && /Others mirror it/.test(document.querySelector('.form').textContent)`, 3000),
+          await ev(`__t.title() + ' ' + (${box}?.checked) + ' ' + (${box}?.disabled)`));
+    await ev(`__t.hit(__t.pad('p2'))`);
+    check('...pad 2\'s panel: the same on every page', await until(`__t.title() === 'Pad Pad 2' && ${box}?.checked === true && !${box}.disabled`, 3000),
+          await ev(`__t.title() + ' ' + (${box}?.checked)`));
+    const here = await ev(`document.querySelector('.ptab.on')?.textContent ?? ''`);
+    await ev(`(() => { const i = ${box}; i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    check('...turned off: its own on this page', await until(`(__t.doc().controls || []).some((c) => c.kind === 'pad' && c.part === 'p2' && !!c.page) &&
+          / · /.test(document.querySelector('.form .kind').textContent)`, 3000), JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.part === 'p2')`)));
+    await ev(`[...document.querySelectorAll('.ptab:not(.add)')].find((x) => !x.classList.contains('on')).click(); 1`);
+    check('...another page: nothing there (its cell unset, the panel saying so)', await until(`__t.pad('p2').classList.contains('unset') &&
+          /Nothing on this page/.test(document.querySelector('.form').textContent)`, 3000), await ev(`__t.pad('p2').className`));
+    check('...the rig still goes (no ⚠ more)', (await ev(probs)) === before, `${before} -> ${await ev(probs)}`);
+    await ev(`[...document.querySelectorAll('.ptab:not(.add)')].find((x) => x.textContent === ${JSON.stringify(here)}).click(); 1`);
+    check('...its page again: set', await until(`!__t.pad('p2').classList.contains('unset')`, 3000));
+    await ev(`(() => { const i = ${box}; i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    check('...on again: the same on every page', await until(`(__t.doc().controls || []).filter((c) => c.kind === 'pad' && c.part === 'p2').every((c) => !c.page)`, 3000));
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));
   } finally { b.close(); }
 }

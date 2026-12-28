@@ -797,20 +797,22 @@ proc dial_slot*(d: JsonNode, gid, pid: string): Slot =
 proc turns_slot*(s: Slot): bool = s.pad != "" and (s.kind.is_dial_kind or s.kind == "encoder")
   ## A controller's knob, fader or encoder.
 
-proc dial_control*(d: JsonNode, gid, pid: string): JsonNode =
-  ## The control that's a controller's knob, fader or encoder (nil: it does nothing).
+proc dial_control*(d: JsonNode, gid, pid: string, page = ""): JsonNode =
+  ## The control that's a controller's knob, fader or encoder on `page` (nil: it does
+  ## nothing there).
   for c in d{"controls"}.get_elems:
-    if c.is_dial_control and c{"gear"}.get_str == gid and c{"part"}.get_str == pid: return c
+    if c.is_dial_control and c{"gear"}.get_str == gid and c{"part"}.get_str == pid and
+       (not d.paged or c{"page"} == nil or c["page"].get_str == page): return c
 
-proc dial_knobs*(d: JsonNode, gid, pid: string): seq[(string, string)] =
+proc dial_knobs*(d: JsonNode, gid, pid: string, page = ""): seq[(string, string)] =
   ## The gear knobs a controller's knob, fader or encoder turns (its `on.change` knob
-  ## steps, as an expression pedal's): the first leads.
-  for a in d.dial_control(gid, pid){"on"}{"change"}.get_elems:
+  ## steps, as an expression pedal's) on `page`: the first leads.
+  for a in d.dial_control(gid, pid, page){"on"}{"change"}.get_elems:
     if a{"op"}.get_str == "knob": result.add (a{"gear"}.get_str, a{"part"}.get_str)
 
-proc dial_knob*(d: JsonNode, gid, pid: string): (string, string) =
+proc dial_knob*(d: JsonNode, gid, pid: string, page = ""): (string, string) =
   ## The first gear knob it turns (("", "") none).
-  let ks = d.dial_knobs(gid, pid)
+  let ks = d.dial_knobs(gid, pid, page)
   if ks.len > 0: ks[0] else: ("", "")
 
 proc dials_moving*(d: JsonNode, gid: string): seq[(string, string)] =
@@ -835,8 +837,23 @@ proc shared*(d: JsonNode, s: Slot): bool =
   for c in d{"controls"}.get_elems:
     if c.slot_of == s and c{"page"} == nil: return true
 
+proc has_control*(d: JsonNode, s: Slot): bool =
+  ## A control in a slot on some page (a controller's pad the pedal plays on every page,
+  ## dark where it has none).
+  for c in d{"controls"}.get_elems:
+    if c.slot_of == s: return true
+
+proc own_on_pages*(d: JsonNode, s: Slot): bool =
+  ## Its own on each page (with several pages): a footswitch always (`shared` says
+  ## otherwise); a controller's pad, knob, fader or encoder once it's made so (`set_shared`).
+  if not d.paged: return false
+  if s.kind == "switch": return not d.shared(s)
+  for c in d{"controls"}.get_elems:
+    if c.slot_of == s and c{"page"} != nil: return true
+
 proc ensure_control*(d: JsonNode, s: Slot, page = ""): JsonNode =
-  ## The control in a slot on a page, made if it isn't there.
+  ## The control in a slot on a page, made if it isn't there: a footswitch on its page; a
+  ## controller's pad, knob, fader or encoder on every page, unless it's its own on each.
   result = d.control(s, page)
   if result != nil: return
   result = %*{"kind": s.kind}
@@ -845,22 +862,22 @@ proc ensure_control*(d: JsonNode, s: Slot, page = ""): JsonNode =
     result["gear"] = %s.pad[0 ..< k]
     result["part"] = %s.pad[k + 1 .. ^1]
   elif s.kind != "encoder": result["index"] = %s.index
-  if d.paged and s.kind == "switch": result["page"] = %page
+  if d.paged and (s.kind == "switch" or d.own_on_pages(s)): result["page"] = %page
   d.arr("controls").add result
 
 proc turn_step*(gid, kid: string): JsonNode =
   ## A step turning a knob to where a pedal or a controller's knob is.
   %*{"op": "knob", "gear": gid, "part": kid, "value": {"input": "position"}}
 
-proc add_dial_knob*(d: JsonNode, gid, pid, kgid, kpid: string) =
-  ## A controller's knob, fader or encoder turning one more gear knob.
-  let c = d.ensure_control(d.dial_slot(gid, pid))
+proc add_dial_knob*(d: JsonNode, gid, pid, kgid, kpid: string, page = "") =
+  ## A controller's knob, fader or encoder turning one more gear knob (on `page`).
+  let c = d.ensure_control(d.dial_slot(gid, pid), page)
   c.drop "same_as"
   c.obj("on").arr("change").add turn_step(kgid, kpid)
 
-proc set_dial_knob*(d: JsonNode, gid, pid: string, n: int, kgid, kpid: string) =
+proc set_dial_knob*(d: JsonNode, gid, pid: string, n: int, kgid, kpid: string, page = "") =
   ## The `n`th knob it turns another (kgid "": that one no more; none left, no control).
-  let c = d.dial_control(gid, pid)
+  let c = d.dial_control(gid, pid, page)
   if c == nil or n >= c{"on"}{"change"}.get_elems.len: return
   if kgid != "":
     c["on"]["change"].elems[n] = turn_step(kgid, kpid)
@@ -937,7 +954,8 @@ proc same_refusal*(d: JsonNode, me, t: Slot): string =
     if pressed and me.kind notin ["pad", "switch", "expression"]: return "it's pressed, and " & mine & " is turned"
     if not pressed and me.kind in ["pad", "switch"]:
       return "it's turned, and " & mine & " is pressed" & (if t.kind == "expression": " (set the jack up as a switch to mirror it)" else: "")
-    if t.pad != "" and d.control(t) == nil:
+    if t.turns_slot and d.own_on_pages(t): return "it's its own on each page (a mirror is the same on every page)"
+    if t.pad != "" and not d.has_control(t):
       return (if t.kind == "pad": "the rig doesn't play that pad yet: give it steps first"
               else: "it turns nothing yet: give it a knob first")
   for c in d{"controls"}.get_elems:
@@ -945,9 +963,12 @@ proc same_refusal*(d: JsonNode, me, t: Slot): string =
       return "that itself mirrors " & same_text(c.same_as) & " (one level only)"
   if d.followers(me).len > 0: return "others mirror it (one level only)"
 
+proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool)
 proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "") =
   ## The control in `me` the same as the one in `t` (kind "": its own again, with
   ## nothing of its own yet). What it did of its own goes: it does what that does.
+  ## A controller's that's its own on each page becomes the same on every page (a
+  ## mirror is: the pages' own kept, `set_shared`).
   if t.kind == "":
     let c = d.control(me, page)
     if c == nil: return
@@ -958,6 +979,7 @@ proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "") =
         if x != c: keep.add x
       d["controls"] = keep
     return
+  if me.kind != "switch" and d.own_on_pages(me): d.set_shared(me, page, true)
   let c = d.ensure_control(me, page)
   for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "range",
             "knob", "relative", "turn"]:
@@ -3098,10 +3120,13 @@ proc move_job*(d: JsonNode, frm, to: int, page = ""): bool =
   true
 
 proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
-  ## Make a switch the same on every page (from this page's), or give each
-  ## page its own again. The pages' own switches are kept while it's shared.
-  ## What names the switch's states follows it.
-  if not d.paged or s.kind != "switch" or d.shared(s) == on: return
+  ## Make a switch (or a controller's pad, knob, fader or encoder) the same on every
+  ## page (from this page's), or give each page its own again. The pages' own are kept
+  ## while it's shared. What names the control's states follows it.
+  if not d.paged or s.kind notin ["switch", "pad", "dial", "fader", "encoder"] or (s.kind == "encoder" and s.pad == ""):
+    return
+  if (if s.kind == "switch": d.shared(s) == on else: d.own_on_pages(s) != on): return
+  if not on and s.turns_slot and d.followers(s).len > 0: return   # (a knob others mirror: one on every page)
   let before = d.control(s, page)
   let old_id = if before != nil and before.has_states: states_list_id(before) else: ""
   let kept = d.obj("editor").arr("kept")
@@ -3116,7 +3141,13 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
           kept.elems.keep_it_if(not it.same_place(c))
           kept.add c
       else: ctls.add c
-    if mine == nil: mine = %*{"kind": "switch", "index": s.index}
+    if mine == nil:
+      mine = %*{"kind": s.kind}
+      if s.pad != "":
+        let k = s.pad.find('/')
+        mine["gear"] = %s.pad[0 ..< k]
+        mine["part"] = %s.pad[k + 1 .. ^1]
+      else: mine["index"] = %s.index
     mine.drop "page"
     ctls.add mine
   else:

@@ -1141,8 +1141,12 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       if k notin 0 ..< ctls.len: fail(at & ": no controller " & $k)
       let cc = x{"cc"}.get_int(-1)
       if cc notin 0 .. 127: fail(at & ": a CC 0..127")
+      let page = x{"page"}.get_int(-1)       # (its page's: -1 every page)
+      if page notin -1 .. 255: fail(at & ": a page 0..255, or none")
       for e in dials[0 ..< d]:
-        if e{"controller"}.get_int(-1) == k and e{"cc"}.get_int(-1) == cc: fail(at & ": another dial sends the same CC")
+        let ep = e{"page"}.get_int(-1)
+        if e{"controller"}.get_int(-1) == k and e{"cc"}.get_int(-1) == cc and (ep == page or ep < 0 or page < 0):
+          fail(at & ": another dial sends the same CC" & (if page >= 0: " on its page" else: ""))
       let dk = case x{"kind"}.get_str("dial")
         of "dial": DK_DIAL
         of "fader": DK_FADER
@@ -1153,7 +1157,7 @@ proc compile_tree(tree: JsonNode, source_hash: uint32): tuple[bytes: seq[uint8],
       let ps = x{"params"}.get_elems
       controller_recs.add [ord(dk), k, cc, (if ps.len > 0: params.len else: -1), ps.len,
                            c.same_of(x{"same"}, at), push,
-                           (if x{"name"} != nil: c.intern(x["name"].get_str) else: -1)]
+                           (if x{"name"} != nil: c.intern(x["name"].get_str) else: -1), page]
       for q in ps: params.add c.param_rec(q, at)
   # What the pedal's status says: the page, the groups that show, knob names.
   var status_recs: seq[int]

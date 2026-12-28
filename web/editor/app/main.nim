@@ -855,7 +855,7 @@ proc pedal_event(kind: cstring, index, value: int) =
     var any = false
     for id, g in doc{"gear"}.get_fields:
       for p in g.pads:
-        if p.pad_note == n and doc.control(pad_slot(id, p.part_id)) == nil:   # (one it plays: a press)
+        if p.pad_note == n and not doc.has_control(pad_slot(id, p.part_id)):   # (one it plays, on any page: a press)
           g_pad[memory_name(id, p.part_id)] = c
           any = true
     if not any: return
@@ -1350,8 +1350,8 @@ proc pad_press(key: string, down: bool) =
   ## A pad the pedal plays, pressed here (Play): its note to the pedal, as its
   ## controller would send it (Note On, velocity 127; Note Off).
   if sim == nil or (key in pad_down) == down: return
-  let c = doc.control(Slot(kind: "pad", pad: key))
-  if c == nil: return
+  if not doc.has_control(Slot(kind: "pad", pad: key)): return   # (the pedal's on any page: it says what it does here)
+  let c = doc.control(Slot(kind: "pad", pad: key), cur_page())    # (this page's: where its press goes, if anywhere)
   let k = key.find('/')
   let g = doc.gear(key[0 ..< k])
   let p = g.find_part(key[k + 1 .. ^1])
@@ -1404,7 +1404,7 @@ proc dial_turn(key: string, n: int) =
   if g.part_kind(p.part_id) == ENCODERS:                  # (a message a click, as a MiniLab's sends them)
     let clicks = clamp(n, -16, 16)
     spin(key, clicks)
-    if doc.same_of(doc.dial_slot(key[0 ..< k], key[k + 1 .. ^1])).kind == ENC_SLOT.kind:
+    if doc.same_of(doc.dial_slot(key[0 ..< k], key[k + 1 .. ^1]), cur_page()).kind == ENC_SLOT.kind:
       spin("pedal", clicks)                               # (the pedal's, which it turns, turns with it)
     for _ in 1 .. min(abs(n), 16): discard sim.send_midi(@[0xB0 or ch, cc, (if n > 0: 65 else: 63)])
   elif g.part_kind(p.part_id) == FADERS or g.encoding == "absolute":
@@ -1462,7 +1462,7 @@ proc enc_push(grab: string, down: bool) =
   let p = g.find_part(grab[k + 1 .. ^1])
   if p == nil or p{"push_cc"} == nil: return
   enc_light(grab, down)
-  if doc.same_of(doc.dial_slot(grab[0 ..< k], grab[k + 1 .. ^1])).kind == ENC_SLOT.kind:
+  if doc.same_of(doc.dial_slot(grab[0 ..< k], grab[k + 1 .. ^1]), cur_page()).kind == ENC_SLOT.kind:
     enc_light("pedal", down)                              # (the pedal's, which it pushes, sinks with it)
   redraw()
   discard sim.send_midi(@[0xB0 or (clamp(g{"channel"}.get_int(1), 1, 16) - 1), p["push_cc"].get_int, (if down: 127 else: 0)])
@@ -1662,7 +1662,7 @@ proc slot_short(s: Slot): string =
   of "expression": "EXP " & $s.index
   of "encoder": (if s.pad == "": "ENC" else: sel_label(Sel(t: "dial", id: s.pad)))
   of "pad":
-    let l = doc.control(s){"label"}.get_str
+    let l = doc.control(s, cur_page()){"label"}.get_str
     if l != "": l else: pad_name(s.pad)
   else: sel_label(Sel(t: "dial", id: s.pad))
 
@@ -1715,9 +1715,9 @@ proc links(s: Sel): seq[(string, string)] =
     return
   if s.t == "dial":
     let k = s.id.find('/')
-    for (kg, _) in doc.dial_knobs(s.id[0 ..< k], s.id[k + 1 .. ^1]):
+    for (kg, _) in doc.dial_knobs(s.id[0 ..< k], s.id[k + 1 .. ^1], cur_page()):
       if kg != "" and ("gear", kg) notin result: result.add ("gear", kg)
-    let t = doc.same_of(doc.dial_slot(s.id[0 ..< k], s.id[k + 1 .. ^1]))
+    let t = doc.same_of(doc.dial_slot(s.id[0 ..< k], s.id[k + 1 .. ^1]), cur_page())
     if t.kind != "": result.add drawn_slot(t)
     return
   if s.t == "gear":
@@ -1753,7 +1753,7 @@ proc control_at(t, id: string): JsonNode =
   of "switch": doc.control(sw_slot(parse_int(id)), cur_page())
   of "exp": doc.control(exp_slot(parse_int(id)))
   of "enc": doc.control(ENC_SLOT)
-  of "pad": doc.control(Slot(kind: "pad", pad: id))
+  of "pad": doc.control(Slot(kind: "pad", pad: id), cur_page())
   else: nil
 
 proc control_pick(t, id: string): (string, string) =
@@ -2080,7 +2080,7 @@ proc pad_look(c: int): tuple[cls, hex: string] =
 proc pad_shown(id: string, p: JsonNode): int =
   ## A pad's color now: the light the pedal sends it, if it plays it; else the
   ## computer's.
-  if doc.control(pad_slot(id, p.part_id)) != nil: g_pad_out.get_or_default(id & "/" & p.part_id)
+  if doc.has_control(pad_slot(id, p.part_id)): g_pad_out.get_or_default(id & "/" & p.part_id)
   else: g_pad.get_or_default(memory_name(id, p.part_id))
 
 proc pad_dot(id: string, p: JsonNode): VNode =
@@ -2259,7 +2259,7 @@ proc pad_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
   ## lit as the pedal lights it, drawn as an LED looks (as the pedal's rings
   ## are), its label; one without a control, dark and dashed.
   let key = gid & "/" & p.part_id
-  let c = doc.control(pad_slot(gid, p.part_id))
+  let c = doc.control(pad_slot(gid, p.part_id), cur_page())
   let arturia = doc.gear(gid).dialect == "minilab3"
   # A MiniLab's: the 7-bit RGB the pedal sends it, solid (it has no blink); one the
   # pedal doesn't play, dark (it sends it nothing). Akai's: its color message.
@@ -2305,9 +2305,9 @@ proc dial_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
   let g = doc.gear(gid)
   let fader = g.part_kind(pid) == FADERS
   let ds = doc.dial_slot(gid, pid)
-  let same = doc.same_of(ds)
+  let same = doc.same_of(ds, cur_page())
   # One mirroring another control shows the gear knob that one turns.
-  let (kg, kp) = if same.kind != "": same_knob(same) else: doc.dial_knob(gid, pid)
+  let (kg, kp) = if same.kind != "": same_knob(same) else: doc.dial_knob(gid, pid, cur_page())
   let kn = if kg != "": doc.gear(kg).knob(kp) else: nil
   let v = if kn != nil: g_knob.get_or_default(memory_name(kg, kp), -1) else: -1
   var frac = if kn == nil or v < 0: 0.0 else: (clamp(v, kn.knob_lo, kn.knob_hi) - kn.knob_lo) / max(1, kn.knob_hi - kn.knob_lo)
@@ -2366,8 +2366,8 @@ proc lab_encoder(gid: string, rel: seq[(string, string)]): VNode =
   let name = if e.len > 0: e[0].name_of("") else: ""
   let key = gid & "/" & pid
   let ds = doc.dial_slot(gid, pid)
-  let same = if pid != "": doc.same_of(ds) else: Slot()
-  let (kg, kp) = if pid != "": doc.dial_knob(gid, pid) else: ("", "")
+  let same = if pid != "": doc.same_of(ds, cur_page()) else: Slot()
+  let (kg, kp) = if pid != "": doc.dial_knob(gid, pid, cur_page()) else: ("", "")
   let unset = pid == "" or (kg == "" and same.kind == "")
   if pid == "":
     return build_html(tdiv(class = "labenc", title = "The MiniLab's main encoder")):
@@ -5443,7 +5443,7 @@ proc moves_knob(gid, kid: string): JsonNode =
 proc knob_row(s: Slot, key, who: string, n: int): VNode =
   ## One of the knobs an expression pedal (or a controller's knob, fader or encoder:
   ## only gear's own knobs, with a CC) turns.
-  let a = doc.control(s){"on"}{"change"}[n]
+  let a = doc.control(s, cur_page()){"on"}{"change"}[n]
   let gid = a{"gear"}.get_str
   let dial = s.turns_slot
   let use = if dial: PU_OWN else: PU_SET
@@ -5460,7 +5460,7 @@ proc knob_row(s: Slot, key, who: string, n: int): VNode =
         picking = nil
         if dial:
           let k = s.pad.find('/')
-          edit(proc (d: JsonNode) = d.set_dial_knob(s.pad[0 ..< k], s.pad[k + 1 .. ^1], n, "", ""))
+          edit(proc (d: JsonNode) = d.set_dial_knob(s.pad[0 ..< k], s.pad[k + 1 .. ^1], n, "", "", cur_page()))
           return
         edit_ctl(s, proc (d, c: JsonNode) =
           c["on"]["change"].elems.delete n
@@ -5471,7 +5471,7 @@ proc knob_row(s: Slot, key, who: string, n: int): VNode =
 proc turn_knobs(s: Slot, key, who: string): VNode =
   ## The knobs a control turns, "+ Add a knob": an expression pedal's, or a
   ## controller's knob's, fader's or encoder's (the first leads).
-  let xs = doc.control(s){"on"}{"change"}.get_elems
+  let xs = doc.control(s, cur_page()){"on"}{"change"}.get_elems
   let add = key & ":add"
   let dial = s.turns_slot
   let use = if dial: PU_OWN else: PU_SET
@@ -5740,19 +5740,43 @@ proc switch_panel(i: int): VNode =
           deleted("Cleared switch " & $i & (if shared: " on every page" else: "") & ".",
                   proc (d: JsonNode) = d.clear_control(d.control(s, pg))), "btn danger")
 
+proc pages_block(s: Slot, c: JsonNode, what: string): VNode =
+  ## A controller's pad, knob, fader or encoder, with several pages: the same on every
+  ## page (as it starts), or its own on each (CONTROLLERS.md, "Pages").
+  let pg = cur_page()
+  let own = doc.own_on_pages(s)
+  let mirrored = c.same_as != nil
+  let followed = s.turns_slot and not own and doc.followers(s).len > 0   # (a knob others mirror: one on every page)
+  build_html(tdiv):
+    label(class = "field"):
+      input(`type` = "checkbox", checked = not own, disabled = mirrored or followed):
+        proc onchange(ev: Event, v: VNode) =
+          let on = ev.checked_of
+          edit(proc (d: JsonNode) = d.set_shared(s, pg, on))
+      text "The same on every page"
+    if mirrored: hint("A mirror is the same on every page.")
+    elif followed: hint("Others mirror it, so it's the same on every page.")
+    elif not own: hint("Turn this off to give each page its own " & what & ": this one stays on this page.")
+    elif c == nil: hint("Nothing on this page: it does nothing here.")
+
+proc page_word(s: Slot): string =
+  ## " · Page 2" for a controller's control that's its own on each page ("": the same on every page).
+  if doc.own_on_pages(s): " · " & doc.pages[doc.page_index(cur_page())].name_of("?") else: ""
+
 proc pad_panel(key: string): VNode =
   ## A controller's pad the pedal plays (CONTROLLERS.md, "Pads you play"): what a
-  ## footswitch has, but no screen, pages or knobs to edit. Always the
-  ## program's (an advanced control).
+  ## footswitch has, but no screen or knobs to edit; its own on each page or not. Always
+  ## the program's (an advanced control).
   let s = Slot(kind: "pad", pad: key)
-  let c = doc.control(s)
+  let c = doc.control(s, cur_page())
   let k = key.find('/')
   let (gid, pid) = (key[0 ..< k], key[k + 1 .. ^1])
   let g = doc.gear(gid)
   let tag = "pad:" & key
   build_html(tdiv(class = "form")):
-    tdiv(class = "kind"): text "Pad · " & g.name_of(gid)
+    tdiv(class = "kind"): text "Pad · " & g.name_of(gid) & page_word(s)
     tdiv(class = "title"): text "Pad " & pad_name(key)
+    if doc.paged and (c != nil or doc.own_on_pages(s)): pages_block(s, c, "pad " & pad_name(key))
     label(class = "field"):
       text "Label"
       text_in(c{"label"}.get_str, "Label", proc (v: string) =
@@ -5839,7 +5863,7 @@ proc pad_panel(key: string): VNode =
     if c != nil:
       tdiv(class = "danger-zone"):
         button_to("Clear this pad", proc () =
-          deleted("Cleared pad " & pad_name(key) & ".", proc (d: JsonNode) = d.clear_control(d.control(s))), "btn danger")
+          deleted("Cleared pad " & pad_name(key) & ".", proc (d: JsonNode) = d.clear_control(d.control(s, cur_page()))), "btn danger")
 
 proc elsewhere_item(pg: string, i: int, c: JsonNode): VNode =
   ## A switch on another page.
@@ -6237,15 +6261,16 @@ proc dial_panel(key: string): VNode =
   let fader = kind == FADERS
   let enc = kind == ENCODERS
   let s = doc.dial_slot(gid, pid)
-  let c = doc.control(s)
-  let same = doc.same_of(s)
+  let c = doc.control(s, cur_page())
+  let same = doc.same_of(s, cur_page())
   # One mirroring another control shows the gear knob that one turns.
-  let (kg, kp) = if same.kind != "": same_knob(same) else: doc.dial_knob(gid, pid)
+  let (kg, kp) = if same.kind != "": same_knob(same) else: doc.dial_knob(gid, pid, cur_page())
   let kn = if kg != "": doc.gear(kg).knob(kp) else: nil
   let who = p.name_of(pid)
   build_html(tdiv(class = "form")):
-    tdiv(class = "kind"): text (if fader: "Fader" elif enc: "Encoder" else: "Knob") & " · " & g.name_of(gid)
+    tdiv(class = "kind"): text (if fader: "Fader" elif enc: "Encoder" else: "Knob") & " · " & g.name_of(gid) & page_word(s)
     tdiv(class = "title"): text who
+    if doc.paged and (c != nil or doc.own_on_pages(s)): pages_block(s, c, (if fader: "fader" elif enc: "encoder" else: "knob"))
     tdiv(class = "field"):
       text "From the " & g.name_of(gid) & ": CC " & $p{"cc"}.get_int & " on channel " & $g{"channel"}.get_int(1) &
            (if enc and p{"push_cc"} != nil: " (pushed: CC " & $p["push_cc"].get_int & ")" else: "")
@@ -6256,7 +6281,7 @@ proc dial_panel(key: string): VNode =
         small: text(if enc: "Each turn turns the knobs below" else: "Moving it turns the knobs below")
         proc onclick(ev: Event, v: VNode) =
           if picking_mirror(s): picking = nil
-          if same.kind != "": edit(proc (d: JsonNode) = d.set_same(s, Slot()))
+          if same.kind != "": edit(proc (d: JsonNode) = d.set_same(s, Slot(), cur_page()))
       mirror_button(s, "it", same.kind != "")
     if same.kind != "": mirror_block(s, "it")
     else:
@@ -6292,9 +6317,9 @@ proc dial_row(id: string, p: JsonNode): VNode =
   ## A controller's knob, fader or encoder: its name, its CC (an encoder's push's), what it turns.
   let pid = p.part_id
   let enc = doc.gear(id).part_kind(pid) == ENCODERS
-  let (kg, kp) = doc.dial_knob(id, pid)
-  let same = doc.same_of(doc.dial_slot(id, pid))
-  let more = doc.dial_knobs(id, pid).len - 1
+  let (kg, kp) = doc.dial_knob(id, pid, cur_page())
+  let same = doc.same_of(doc.dial_slot(id, pid), cur_page())
+  let more = doc.dial_knobs(id, pid, cur_page()).len - 1
   build_html(tbody(class = "kindrow")):
    tr:
     td: text_in(p.name_of(""), "Name", proc (v: string) =

@@ -73,7 +73,9 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 20          ## 20: mirroring between any two of one shape (`same_word`: a dial too;
+  FORMAT_VERSION* = 21          ## 21: a dial's page (a controller's knob, fader or encoder its own on each
+                                ## page: one record a page, the pedal turning the page's), more dials
+                                ## 20: mirroring between any two of one shape (`same_word`: a dial too;
                                 ## a footswitch, a jack and the encoder mirroring), a jack's presses
                                 ## 19: the same as (a pad, dial, fader or encoder on a controller as a
                                 ## second copy of one of the pedal's controls, a footswitch as a pad:
@@ -105,9 +107,9 @@ const
   INBOUND_WORDS* = 5
   PARAM_WORDS* = 12
   CONTROLLER_WORDS* = 3
-  DIAL_WORDS* = 8
+  DIAL_WORDS* = 9
   MAX_CONTROLLERS* = 8
-  MAX_DIALS* = 32
+  MAX_DIALS* = 128            ## (a MiniLab's 13 on each of a few pages)
   SAME_DIAL* = 0x400         ## a `same_word` naming a dial
   SAME_PRESS* = 0x800        ## ...a jack set up as a switch (pressed, let go)
   MAX_CONTROLS* = 32
@@ -475,6 +477,9 @@ proc dial_push_cc*(p: Program, d: int): int = p.w(p.dials_at + 7 + DIAL_WORDS * 
 proc dial_name*(p: Program, d: int): int = p.w(p.dials_at + 8 + DIAL_WORDS * d)
   ## The knob the jack it's the same as turns first, named as the pedal's knob screen
   ## does (string index; -1: none).
+proc dial_page*(p: Program, d: int): int = p.w(p.dials_at + 9 + DIAL_WORDS * d)
+  ## The page it's on (0-based: the page memory's option), -1: every page. Its CC
+  ## turns the knobs of the one on the page the pedal is on.
 
 # --- the status block: the page, groups that show, knob names ----------------------
 
@@ -693,6 +698,7 @@ proc verify*(p: Program): string =
       if p.dial_controller(d) < 0 or p.dial_controller(d) >= n: return "dial controller"
       if p.dial_params(d) < 0 or (p.dial_params(d) > 0 and (p.dial_param(d) < 0 or
          p.dial_param(d) + p.dial_params(d) > p.count(H_PARAMS))): return "dial param"
+      if p.dial_page(d) < -1 or p.dial_page(d) >= p.page_count: return "dial page"
       let sw = p.dial_same(d)
       if sw != -1 and (sw < 0 or sw >= 0x1000 or (same_dial(sw) < 0 and same_kind(sw) notin {CK_EXPRESSION, CK_ENCODER}) or
                        (same_dial(sw) >= 0 and (same_dial(sw) >= m or same_dial(sw) == d or

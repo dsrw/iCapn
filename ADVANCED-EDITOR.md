@@ -699,7 +699,7 @@ connected to leave each from the side facing the other, at the nearest point of 
   colors)") are a row of cells under the pedal, each lit as the pedal lights
   it (the color message it sends: CONTROLLERS.md, "Pads you play"). In Select a click
   opens the panel a footswitch gets (label, its steps and their events, states,
-  light; no pages, exclusive group or knobs to edit), the control made at its
+  light; no exclusive group or knobs to edit), the control made at its
   first edit; a pad without one is dashed. In Play a click presses it: its
   Note On to the pedal (the simulator, or a real one), Note Off when let go,
   as the controller would send it. A pad played this way is always the
@@ -796,7 +796,15 @@ connected to leave each from the side facing the other, at the nearest point of 
   switch whose only step goes to the next, the previous or a page, is
   standard, so a rig of those has no program; pages the pedal's menus add,
   rename, move or delete come back with the rig. The pedal has at most 8
-  pages: a rig with more can't go (the ⚠ says so).
+  pages: a rig with more can't go (the ⚠ says so). A controller's pad, knob,
+  fader or encoder is the same on every page, as it starts (adding a page
+  leaves it so, where the footswitches become the first page's); its panel's
+  "The same on every page" turned off gives each page its own, the one there
+  staying on the page shown, the others' starting with nothing (a pad there
+  dark, a knob turning nothing), what they had kept while it's shared
+  (CONTROLLERS.md, "Pages"). A mirror is the same on every page: one made of a
+  control that's its own on each becomes so, and a knob that's its own on each
+  can't be mirrored.
 - **Exclusive group** (a switch's panel, under its label): none or 1..8. A
   switch turned on turns the others in its group off (UNIFIED-CONFIG.md,
   "Exclusive groups"); only a switch the pedal runs itself can be in one, so
