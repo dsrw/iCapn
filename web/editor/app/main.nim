@@ -2514,10 +2514,7 @@ proc pad_link(gid: string, arturia: bool): seq[VNode] =
         text "connected"
       result.add v
     else:
-      let v = build_html(span(class = "padlink", title = "Not known: the controller hasn't answered the pedal's Device Inquiry " &
-           "lately. A host that passes no SysEx (Cubasis) never lets it, while the pads and knobs still " &
-           "work: the pedal then sends their lights again every so often (the gear's Pads)" &
-           (if arturia: ", and its screen may show nothing the pedal sends." else: "."))):
+      let v = build_html(span(class = "padlink", title = "No response from the controller: the pedal can't reach it")):
         text "?"
       result.add v
 
@@ -5854,8 +5851,7 @@ proc pad_panel(key: string): VNode =
       if g.dialect == "minilab3":
         hint("Sent as the MiniLab 3's color message (SysEx, over USB): the color itself, lit at full brightness, " &
              "unlit at the rig's unlit brightness; blinking shows solid. It goes with the rig's state, whenever it " &
-             "changes, and again when the MiniLab answers after it didn't. A host that passes no SysEx (Cubasis) " &
-             "leaves it dark.")
+             "changes, and again when the MiniLab answers after it didn't.")
       else:
         hint("Sent as Akai's color message: the nearest of its colors; lit at full brightness, unlit at its dimmest, " &
              "blinking as it blinks. It goes with the rig's state, whenever it changes, and again when the pad's " &
@@ -6669,8 +6665,7 @@ proc gear_panel(id: string): VNode =
               upd_gear(id, proc (g: JsonNode) =
                 if v == PAD_REFRESH_DEFAULT: g.drop "refresh" else: g["refresh"] = %v), 0, MAX_PAD_REFRESH)
             text " s"
-          hint("While the controller isn't answering the pedal's Device Inquiry (a host that passes no SysEx, " &
-               "or it's gone), the pedal sends its pads' lights again this often, in case it came after they went. " &
+          hint("While the controller isn't answering, the pedal sends its pads' lights again this often, in case it came after they went. " &
                $PAD_REFRESH_DEFAULT & " s unless set; 0: never (only with the rig's state and when they change).")
         tdiv(class = "field"):
           text "Pads' channel"
