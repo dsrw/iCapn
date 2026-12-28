@@ -34,6 +34,7 @@
     }
   ],
   "source": "manual",
+  "setup": "MIDI needs firmware 1.3.3 or later.",
   "notes": "A preset is chosen by CC 1, not program change: 1-50 user P01-P50, 51-100 factory F01-F50 (P01-P10 listed). Modules, tuner, looper and drums switch on with 64-127, off with 0-63. Volumes 0-100. MIDI control over BT and USB came in firmware 1.3.3 (its release note). The manual gives no MIDI channel (1 here) and says nothing of sending MIDI back. No tap tempo or scenes in the official list (an untraced community map's CC 26 tap and CC 80-85 scenes are left out). The owner's unit works with it (2026-12).",
   "gear": {
     "name": "Pocket Master",

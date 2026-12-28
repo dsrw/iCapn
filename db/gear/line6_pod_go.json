@@ -17,6 +17,7 @@
     }
   ],
   "source": "manual",
+  "setup": "MIDI is over USB only.",
   "notes": "MIDI is over USB only (no MIDI jacks). 128 presets per setlist, 32 banks of four (01A-32D), by program change 0-127: 01A-02D listed; the setlist is CC 32 (0 Factory, 1 User), taken with the next program change. Snapshots 1-4 on CC 69. No block bypass or parameter CCs beyond these: CC 49-56 press FS1-8 as the footswitch mode has them. The tuner CC acts on any value. It listens on channel 1 by default (Global Settings > MIDI/Tempo). What it sends back: a program change when a preset is chosen (MIDI PC Tx), CC 69 when a snapshot is (with Snapshot CC on), its Command Center messages, and MIDI clock (Tx off by default). No published two-way protocol: HX Edit's USB protocol is Line 6's own and undocumented.",
   "gear": {
     "name": "POD Go",

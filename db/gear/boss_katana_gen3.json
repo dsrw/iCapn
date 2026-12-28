@@ -17,6 +17,7 @@
     }
   ],
   "source": "manual",
+  "setup": "Only the HEAD, Artist and Artist HEAD have MIDI IN. Its channel is set by holding CH1–CH4 while powering it on (1 from the factory).",
   "notes": "Channels by program change 1-9 (sent as 0-8): bank A CH1-4, the panel, bank B CH1-4. Effects on with 64-127, off with 0-63; turning an EFFECTS knob overrides them. Only the HEAD, Artist and Artist HEAD have MIDI IN. The receive channel is 1-4, chosen by holding CH1-CH4 while powering on (1 from the factory); no Omni. The pedal CCs differ from the MkII's (80 is the EXP pedal here). What it sends back: nothing over MIDI IN (a receive-only jack). BOSS TONE STUDIO talks to it over USB in Roland SysEx that BOSS hasn't published; the community reverse-engineered much of it (katana-midi-bridge, https://github.com/snhirsch/katana-midi-bridge).",
   "gear": {
     "name": "Katana",

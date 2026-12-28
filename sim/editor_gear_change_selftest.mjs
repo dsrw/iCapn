@@ -119,7 +119,7 @@ async function scenario(base) {
     await gear(hid);
     check('its panel: From the gear list, the Helix, Detailed, its setup notes, Change…',
           await until(`/From the gear list/.test(__t.text('.fromlist')) && /Line 6 Helix/.test(__t.text('.fromlist')) &&
-                       /Detailed/.test(__t.text('.fromlist')) && /MIDI PC Receive/.test(__t.text('.fromlist details')) &&
+                       /Detailed/.test(__t.text('.fromlist')) && /MIDI PC Receive/.test(__t.text('.fromlist p.notes')) &&
                        /Change…/.test(__t.text('.fromlist'))`), await ev(`__t.text('.fromlist').slice(0, 200)`));
     check('...no Update while it\'s as the list has it', !/Update to the list/.test(await ev(`__t.text('.fromlist')`)));
     await ev(`__t.click('.fromlist .btn', 'Change…')`);

@@ -17,6 +17,7 @@
     }
   ],
   "source": "guide",
+  "setup": "Turn on Prog Change Recv (Global Settings > MIDI). Each rig answers its own MIDI PROG number.",
   "notes": "Rigs by program change, when Prog Change Recv is on (Global Settings > MIDI): each rig's MIDI PROG (1-128) is the program change it answers, sent as 0-127 (Rig 1-8 here are MIDI PROG 1-8, whichever rigs have them). Scenes 1-8 each by a CC of its own (CC 21-28). Every CC is an action whatever its value (127 sent) but the pedals and knobs (0-127), and the footswitches FS1-FS12 (CC 49-60): 127 presses, 0 releases (127 alone runs the switch's hold function). Blocks 1-14 toggle (CC 75-88; Block 1-10 here, to fit). Left out to fit: global tempo -/+ (CC 12/13), the pedal switches (14 internal A/B, 15 external C/D), the drum machine (31-47), mic dry (89), hands-free (90), lock screen (93), footswitch modes (94 Stomp, 95 Hybrid, 96 Setlist, 97 Rig, 99 Song), the looper's speeds and lengths (65-68), the practice tool (102-117) and the metronome (118-120). MIDI channel: Omni or 1-16 (1 here; Global Settings > MIDI). It sends program changes when rigs change (Prog Change Send), and each rig's MIDI SEND messages; nothing about echoing state.",
   "gear": {
     "name": "HeadRush Prime",

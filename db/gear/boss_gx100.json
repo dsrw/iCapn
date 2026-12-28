@@ -33,6 +33,7 @@
     }
   ],
   "source": "mi",
+  "setup": "Only memories have fixed messages. For anything else, give it an ASSIGN with a CC as its source, then add that here. The memory order is a guess: check that the first one loads U01-1.",
   "notes": "Memories by program change, as the program map says (FIX the default map; PROG the three PROGRAM MAP banks of 128, chosen by bank select CC 0, 0-2). The FIX map isn't listed; the first memories are taken as the GT-100's fixed map has them (program 1, sent as 0, is U01-1, in order): U01-1 to U02-4 listed, low confidence. Nothing else has a fixed CC: effects, tuner, tap, looper and parameters take a CC only through ASSIGN, its SOURCE one of CC#1-31 or 64-95. It receives on RX CHANNEL (channel 1 here). What it sends back: a program change on memory change (MEMORY MIDI), its switches and pedals as CCs, MIDI clock. Its SysEx (Roland RQ1 / DT1 on the published address map: every memory and system parameter, names included) is a two-way protocol: https://static.roland.com/assets/media/pdf/GX-100_GX-10_MIDI_Imple_eng01_W.pdf",
   "gear": {
     "name": "GX-100",

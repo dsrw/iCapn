@@ -25,6 +25,7 @@
     }
   ],
   "source": "manual",
+  "setup": "Turn on PC IN (Global Setting > MIDI). The preset order is a guess: check that the first preset loads 01-A.",
   "notes": "Presets by program change, on with PC IN (Global Setting > MIDI; the screen shows it off, and channel 01). The manual names 96 presets, banks 01-32 of A, B and C, but doesn't say which program change recalls which: 01-A as 0, in order, is inferred (low); 01-A to 03-C listed. It documents no CCs (block switching, the looper and tap have no MIDI map), so there's nothing else to map. PC OUT sends a program change when a preset is chosen on it (off by default). MIDI is on 1/8\" TRS jacks (adaptors in the box).",
   "gear": {
     "name": "Trident",

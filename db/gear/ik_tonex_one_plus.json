@@ -33,6 +33,7 @@
     }
   ],
   "source": "manual",
+  "setup": "Its MIDI channel is set in the TONEX app.",
   "notes": "The 20 memory slots by program change 0-19 (presets 1-20); a repeated program change can bypass the preset or be ignored (Repeated Program Changes, in the TONEX app). MIDI in and out are 1/8-inch TRS type A jacks. Effects on with 127, off with 0; the TONEX app's other parameters (each effect type's own, EQ frequencies, positions, the VIR cab) have CCs too in the manual's table, left out to fit. Tuner, tap and preset up / down are \"Toggle\" CCs: any value acts. Its channel is set in the TONEX app or editor (1 here). The original TONEX ONE has no MIDI (only through a third-party USB bridge), and the TONEX Plug has none (IK's Plug manual 1.0.1 never mentions MIDI): neither has a record. What it sends back: MIDI clock as master, and MIDI thru / merge; no published two-way protocol (the TONEX app and editor talk to it over USB in IK's own undocumented protocol, which the community has reverse-engineered for the TONEX ONE: https://github.com/Builty/TonexOneController).",
   "gear": {
     "name": "TONEX ONE+",

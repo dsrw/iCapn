@@ -26,6 +26,7 @@
     }
   ],
   "source": "manual",
+  "setup": "Turn on MIDI PC Receive (Global Settings > MIDI/Tempo). Blocks and parameters have no fixed CCs: give them one in Controller Assign, then add them here.",
   "notes": "Presets are program changes within the current setlist (01A-32D as 0-127; 02B is 5, the manual's example): 01A-02D listed, as all 128 would take most of the pedal's settings. The setlist is bank select CC 32 (0-7), taken with the next preset's program change; a snapshot CC 69 sent right after a program change is held until the preset has loaded, so a preset can open on another snapshot. CC 0 (Bank MSB, 0-7) is listed without more; the setlist is CC 32. CC 49-58 press FS1-FS5 and FS7-FS11 in whichever footswitch mode is on (FS6 has none; CC 71 is the Mode switch). The manual's \"CC 128, Talent Boost\" is a joke (there's no CC 128), left out. Blocks and parameters have no fixed CCs: learn them in Helix (Controller Assign, 0-63 off, 64-127 on) and add them as toggles and knobs. Program changes must be on: Global Settings > MIDI/Tempo, MIDI PC Receive. MIDI channel: the base channel (1 here; settable). What it sends back: a program change when a preset is chosen on it (MIDI PC Send), CC 69 when a snapshot is chosen if Snapshot CC Send is on (off by default), MIDI clock if Send MIDI Clock is on, and its Command Center messages.",
   "gear": {
     "name": "Helix",

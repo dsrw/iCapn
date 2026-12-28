@@ -24,6 +24,7 @@
     }
   ],
   "source": "guide",
+  "setup": "Turn on Prog Change Recv (Global Settings > MIDI).",
   "notes": "Rigs by program change: each rig's MIDI program change setting, with Global Settings > MIDI Prog Change Recv on; Rig n as program change n-1 is inferred (low) from the Prime's guide. Every CC is an action (127 sent; the guide gives no values): footswitches FS1-FS12 (CC 49-60), tap, the looper, and blocks 1-11 toggling (CC 75-85). No scenes, rig or bank up/down, or knobs over MIDI in this version. MIDI in: 5-pin only. MIDI channel: Global Settings > MIDI (1 here). It can send program changes when rigs load (Prog Change Send); nothing about echoing state.",
   "gear": {
     "name": "HeadRush Pedalboard",

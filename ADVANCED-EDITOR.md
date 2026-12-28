@@ -371,9 +371,10 @@ under the pedal too: one way is enough). Still to come: devices plugged in, Lear
 **Built (2026-12-27, later): gear that remembers its device** (`web/editor/app/gear_change.nim`;
 the format's `device`, dsl/SCHEMA-V1.md §2: the gear list's id, kept with the rig's source on the
 pedal and read back with it). Gear added from the gear list says which device it is; its panel
-has **From the gear list**: the device's title, Detailed or "from OpenMIDI", **Setting it up**
-(ours' notes, OpenMIDI's instructions, how many parts were left out to fit the pedal: in the
-library, `tools/gear_library.nim`), and:
+has **From the gear list**: the device's title, Detailed or "from OpenMIDI", a line or two on
+setting it up when something isn't obvious (ours' `setup`, db/SCHEMA.md; OpenMIDI's instructions
+and how many parts were left out to fit the pedal: in the library, `tools/gear_library.nim`;
+nothing for most devices), and:
 - **Change…**: Add gear for another device (devices only: no starters, not the one it is).
   Chosen, it says first what happens: its name (kept if the user gave it one, else the other's),
   its channel (kept), the parts the rig uses that carry over ("Snapshot", "Reverse → Looper

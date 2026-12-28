@@ -17,6 +17,7 @@
     }
   ],
   "source": "manual",
+  "setup": "Blocks have no fixed CCs: give one a CC in Bypass Assign, then add it here.",
   "notes": "128 presets, 32 banks of four (01A-32D; or 000-127, a Global setting), by program change 0-127: 01A-02D listed. Snapshots 1-4 on CC 69. Block bypass has no fixed CC: Bypass Assign in the menu learns one (0-63 off, 64-127 on), as Controller Assign does a parameter's. CC 49-56 press FS1-8 as the footswitch mode has them. The tuner, Mode and view CCs act on any value. Bank select CC 0 / 32 are reserved, unused. It listens on channel 1 by default (Global Settings > MIDI/Tempo). What it sends back: a program change when a preset is chosen (MIDI PC Tx), CC 69 when a snapshot is (with Snapshot CC on), its Command Center messages, and MIDI clock (Tx off by default). No published two-way protocol: HX Edit's USB protocol is Line 6's own and undocumented.",
   "gear": {
     "name": "HX Stomp XL",

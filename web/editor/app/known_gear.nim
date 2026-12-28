@@ -60,10 +60,10 @@ proc known_device*(id: string): int =
     if dv.id == id: return k
   -1
 
-proc known_notes*(k: int): string =
-  ## What to set up on device `k`, what's left out of its map ("": nothing said): ours'
-  ## notes, OpenMIDI's instructions.
-  $GEAR_LIBRARY[k].notes
+proc known_setup*(k: int): string =
+  ## What's not obvious in setting up device `k` ("": nothing): ours' `setup`, OpenMIDI's
+  ## instructions and how many of its parts were left out.
+  $GEAR_LIBRARY[k].setup
 
 proc known_gear_json*(k: int): string =
   ## Device `k`'s gear as a rig holds it (JSON, the library's sources left out): ours as

@@ -139,7 +139,8 @@ is meanwhile.
 
 It checks (`tools/gear_library.nim`), uploads in a rig, has its presets (or why
 not), its documented toggles, lists, knobs and actions, every fact sourced, and
-`notes` saying what's trimmed, what it sends back and anything to set up on it.
+`notes` saying what's trimmed and what it sends back, and `setup` only if something about
+setting it up isn't obvious (a line or two for the person adding it, not the research).
 
 ### Resolved from §6 (the browser pass, 2026-12-18: `db/BROWSER-PASS-2026-12-18.md`)
 

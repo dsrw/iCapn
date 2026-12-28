@@ -39,6 +39,7 @@
     }
   ],
   "source": "unit",
+  "setup": "Put it in DAW mode (Shift + pad 3). Through Cubasis, its screen and the pads' colors may not work: Cubasis doesn't pass SysEx.",
   "notes": "Its 8 knobs and 4 faders move gear knobs you pick (a dial or fader control each), or are the same as one of the pedal's expression jacks; its main encoder is the pedal's encoder or turns knobs; its 16 pads (bank A 1-8, bank B 9-16: Shift + pad 1 / pad 2) are pads the pedal plays and colors (RGB). In DAW mode (Shift + pad 3) its knobs and faders send on channel 1 and its pads on channel 10, as here. Turning one of its knobs or faders shows the gear knob's name and value on the MiniLab's screen; a change from the pedal shows there for 2 s, then the rig's name and page. Checked on a MiniLab 3: its numbers, the knobs absolute, its screen and pad colors. Cubasis on an iPhone may not pass SysEx between devices: then the knobs and pads still work, without its screen or the pads' colors. CONTROLLERS.md.",
   "gear": {
     "name": "MiniLab 3",

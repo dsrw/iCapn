@@ -3095,7 +3095,7 @@ proc from_list_box(id: string): VNode =
             text "Find it in the gear list…"
             proc onclick(ev: Event, v: VNode) = adding = Adding(replace: id, focus: true)
   let dv = known_devices[k]
-  let notes = known_notes(k)
+  let setup = known_setup(k)
   let n = update_items(doc, id)
   var adds = 0
   for it in n:
@@ -3108,10 +3108,8 @@ proc from_list_box(id: string): VNode =
         em(class = "badge"): text "Detailed"
       else:
         small: text " · from OpenMIDI"
-    if notes != "":
-      details:
-        summary: text "Setting it up"
-        p(class = "notes"): text notes
+    if setup != "":
+      p(class = "notes"): text setup
     tdiv(class = "row"):
       button(class = "btn small", title = "Another device of the gear list in its place: its uses carried over where they match"):
         text "Change…"

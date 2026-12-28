@@ -2920,7 +2920,7 @@ suite "gear that remembers its device (Change…, Update)":
     none.gear(s)["device"] = %"no_such_device"                        # one the list no longer has: it works
     check none.gear(s).listed_device == -1 and none.problems.len == 0 and update_items(none, s).len == 0
     uploads(none)
-    check known_notes(known_device("helix")).contains("MIDI PC Receive") and known_notes(known_device("akai_pads")) != ""
+    check known_setup(known_device("helix")).contains("MIDI PC Receive") and known_setup(known_device("akai_pads")) == ""
 
   test "parts and options matched: the same id, else the same name, else (options) the same value":
     let helix = listed_gear(known_device("helix"))

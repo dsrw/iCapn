@@ -33,6 +33,7 @@
     }
   ],
   "source": "screens",
+  "setup": "Set its MIDI port to Slave to receive (SYSTEM > MIDI SETTING). For MIDI over USB, turn it on in MIDI SETTING > OTHERS.",
   "notes": "Presets by program change with MIDI bank CC 0 (0-1): the manual's PC MAPPING screen shows bank 0's PC 000-005 loading 1A, 1B, 1C, 2A, 2B, 2C (banks of three, A-C), listed here; the pattern presumably continues, and the map can be changed on the GE200 Pro (SYSTEM > MIDI SETTING > Slave > PC MAPPING). The CC MAPPING screen's first page gives CC 0 (bank select, 0-1) and the block switches FX A, DS/OD, AMP, PWRAMP and CAB on CC 10-14, each 0-127 without saying how the value is read (sent 127 on, 0 off here); the map's other pages (the other blocks, tuner, tap, looper, if any) aren't in the manual, and every CC's function can be reassigned on the device. Channel: 1 by default (or OMNI; settable). MIDI is a 5-pin DIN in or out (the port is set as Slave to receive, Controller to send), and USB MIDI when it's turned on in MIDI SETTING > OTHERS. As a Controller it sends a bank and program change per preset by its own PC mapping, and MIDI clock if on; nothing about echoing state. The GE200 Plus (USB MIDI only) has the same MIDI SETTING pages in its manual; whether its default maps are the same isn't shown (its screenshots weren't readable here).",
   "gear": {
     "name": "GE200 Pro",

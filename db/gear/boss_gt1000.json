@@ -32,6 +32,7 @@
     }
   ],
   "source": "mi",
+  "setup": "Only patches have fixed messages. For anything else, give it a CONTROL ASSIGN with a CC as its source, then add that here. The patch order is a guess: check that the first patch loads U01-1.",
   "notes": "Patches by program change, as the program map says (MAP SELECT: FIX is the default map, PROG the four PROGRAM MAP banks of 128, chosen by bank select CC 0). Neither the manual nor the MIDI implementation lists the FIX map; the first patches are taken as the GT-100's fixed map has them (program 1, sent as 0, is U01-1, in order): U01-1 to U02-5 listed, low confidence (the GT-1000CORE numbers them U001 on). Nothing else has a fixed CC: an effect, tuner, tap, looper or a parameter is driven by a CC only through CONTROL ASSIGN, its SOURCE set to one of CC#1-31 or 64-95 (Parameter Guide, CONTROL ASSIGN). It receives on RX CHANNEL (OMNI MODE off by default; channel 1 here). What it sends back: a program change and bank select on patch change (PATCH MIDI), its switches and pedals as CCs (NUM1-EXP3 CC#), MIDI clock. Its SysEx (Roland RQ1 / DT1 on the published address map: every patch and system parameter, names included, readable and writable) is a two-way protocol: https://static.roland.com/assets/media/pdf/GT-1000_GT-1000CORE_MIDI_Imple_eng13_W.pdf",
   "gear": {
     "name": "GT-1000",

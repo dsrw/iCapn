@@ -29,6 +29,7 @@ const
   OPTION_COST = 16
   MAX_OPTIONS* = 32        ## a converted list's most options
   PRESETS* = 8             ## a converted device's preset list: program changes 0 to 7
+  MAX_SETUP = 240          ## a record's `setup`, the gear panel's Setting it up: a line or two
   DEVICE_KINDS = {"effect": "pedal", "guitar_processor": "modeler", "synth": "synth",
                   "midi_controller": "controller", "daw_control_surface": "controller"}.to_table
     ## OpenMIDI's `device_type`s that say one of our kinds (the rest, and none, are "other")
@@ -498,6 +499,8 @@ proc check_sidecar*(sc: JsonNode, file: string, om: OpenMidi): seq[string] =
     if sc{k} != nil and sc[k].kind != JBool: result.add bad(k & ": true or false")
   for k in ["name", "title"]:
     if sc{k} != nil and sc[k].get_str == "": result.add bad(k & ": a string")
+  if sc{"setup"} != nil and (sc["setup"].kind != JString or sc["setup"].get_str.len notin 1 .. MAX_SETUP):
+    result.add bad("setup: a string of 1-" & $MAX_SETUP & " characters, only what isn't obvious (none: leave it out)")
   if sc{"gear"} != nil: result.add check_record(sc, file)
   else:
     if o{"model"}.get_str == "": result.add bad("no gear, and no OpenMIDI device to show")
@@ -520,8 +523,9 @@ type
     featured*: bool                      ## first in the menu
     record*: JsonNode                    ## the library record (db/SCHEMA.md), sources and all
     compact*: string                     ## a converted device's gear, compact (gear_compact); "" for ours
-    notes*: string                       ## what to set up on it, for the gear panel: ours' `notes`, or
-                                         ## OpenMIDI's `instructions` and how many parts were left out
+    setup*: string                       ## what's not obvious in setting it up, for the gear panel: ours'
+                                         ## `setup` ("": nothing), or OpenMIDI's `instructions` and how many
+                                         ## parts were left out
     sidecar*: string                     ## "" (OpenMIDI's alone), "gear" or "display"
   Library* = object
     entries*: seq[LibraryEntry]          ## the menu's order: featured, then by brand and title
@@ -529,7 +533,7 @@ type
     skipped*: seq[string]                ## OpenMIDI devices with nothing usable ("brand/model")
     enriched*: seq[string]               ## OpenMIDI devices a sidecar's gear stands for
 
-proc openmidi_notes*(om: OpenMidi, dv: OpenMidiDevice): string =
+proc openmidi_setup*(om: OpenMidi, dv: OpenMidiDevice): string =
   ## What the gear panel says of a converted device: its file's `instructions` (what to set
   ## up on it), and how many of its parts were left out to fit the pedal.
   result = dv.data{"instructions"}.get_str.tidy
@@ -560,7 +564,7 @@ proc assemble*(om: OpenMidi, sidecars: seq[JsonNode]): Library =
     inc result.converted
     result.entries.add LibraryEntry(id: rec["id"].get_str, brand: dv.brand_name, title: rec["title"].get_str,
                                     name: dv.model_name, record: rec, compact: compact,
-                                    notes: om.openmidi_notes(dv))
+                                    setup: om.openmidi_setup(dv))
   for sc in sidecars:
     let o = sc["openmidi"]
     let k = om.find(o{"brand"}.get_str, o{"model"}.get_str)
@@ -579,8 +583,8 @@ proc assemble*(om: OpenMidi, sidecars: seq[JsonNode]): Library =
       if e.record == nil: raise new_exception(ValueError, sc["file"].get_str & ": its OpenMIDI device has nothing usable")
       inc result.converted
       e.record["id"] = %e.id
-      e.notes = om.openmidi_notes(om.devices[k])
-    if sc{"notes"}.get_str != "": e.notes = sc["notes"].get_str.tidy
+      e.setup = om.openmidi_setup(om.devices[k])
+    if sc{"setup"} != nil or sc{"gear"} != nil: e.setup = sc{"setup"}.get_str.tidy  # ours: `notes` are the research
     if sc{"title"}.get_str != "": e.record["title"] = sc["title"]
     if sc{"name"}.get_str != "":
       e.record["gear"]["name"] = sc["name"]
@@ -636,14 +640,14 @@ proc library_source*(lib = library()): string =
            "## Each device, in the menu's order (featured, then by brand): its id (stable: rigs and tests\n" &
            "## name it), its brand (the menu's group), the menu's title, what the gear is called, its\n" &
            "## channel (0: the rig's), whether it's featured, its gear: JSON (ours, without the sources)\n" &
-           "## or compact (OpenMIDI's, converted: gear_compact.nim), and what to set up on it (\"\": nothing said).\n\n" &
+           "## or compact (OpenMIDI's, converted: gear_compact.nim), and what's not obvious in setting it up (\"\": nothing).\n\n" &
            "const GEAR_LIBRARY*: array[" & $lib.entries.len &
-           ", tuple[id, brand, title, name: cstring, channel: int, featured: bool, gear, notes: cstring]] = [\n"
+           ", tuple[id, brand, title, name: cstring, channel: int, featured: bool, gear, setup: cstring]] = [\n"
   for e in lib.entries:
     result.add "  (" & e.id.nim_str & ".cstring, " & e.brand.nim_str & ".cstring, " & e.title.nim_str & ".cstring, " &
                e.name.nim_str & ".cstring, " & $e.channel & ", " & $e.featured & ",\n   " &
                (if e.compact != "": e.compact else: $without_sources(e.record["gear"])).nim_str & ".cstring,\n   " &
-               e.notes.nim_str & ".cstring),\n"
+               e.setup.nim_str & ".cstring),\n"
   result.add "]\n"
 
 # --- where a sidecar and OpenMIDI disagree ----------------------------------------------------------

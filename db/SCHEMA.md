@@ -42,7 +42,8 @@ record, the Ampero's, is now `gear/ampero.json`.)
      "kind": "forum", "confidence": "low", "note": "one user, not confirmed"}
   ],
   "source": "manual",
-  "notes": "What a user should know: what's left out, what it sends back, how to set it up.",
+  "setup": "Only what isn't obvious in setting it up, if anything.",
+  "notes": "The research: what's left out, what it sends back, what the sources leave unsaid.",
   "gear": {
     "name": "Helix", "channel": 1,
     "lists": [{"id": "snapshot", "name": "Snapshot", "send": {"cc": 69},
@@ -66,7 +67,8 @@ record, the Ampero's, is now `gear/ampero.json`.)
 | `covers` | the firmware or version the map is for, and anything it assumes (a mode, a setting) |
 | `sources` | every source used, each with `id`, `ref` (what it is), `url` (where; "" when there's none, e.g. a capture), `kind`, `confidence`, and an optional `note` |
 | `source` | the source of every fact that doesn't name its own |
-| `notes` | for the person picking it: what's left out (a list trimmed to fit the pedal), what the device sends back, what to set up on it |
+| `setup` | optional: what the gear panel says to whoever adds it, only what isn't obvious (a setting to turn on, CCs to assign on the device, a missing port, a guess to check), a line or two (at most 240 characters); left out when there's nothing |
+| `notes` | the research, for us (never shown in the editor): what's left out (a list trimmed to fit the pedal), what the device sends back, what the sources leave unsaid or contradict |
 | `gear` | the gear: dsl/SCHEMA-V1.md, its `name` what the rig calls it, its `channel` the device's default (left out: the rig's) |
 
 **A fact's source:** any part, and any list option, may say `"source": "<id>"` (its
