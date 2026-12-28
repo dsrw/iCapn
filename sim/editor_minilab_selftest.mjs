@@ -397,11 +397,13 @@ async function scenario(engine, base) {
     check('...turned off: its own on this page', await until(`(__t.doc().controls || []).some((c) => c.kind === 'pad' && c.part === 'p2' && !!c.page) &&
           / · /.test(document.querySelector('.form .kind').textContent)`, 3000), JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.part === 'p2')`)));
     await ev(`[...document.querySelectorAll('.ptab:not(.add)')].find((x) => !x.classList.contains('on')).click(); 1`);
-    check('...another page: nothing there (its cell unset, the panel saying so)', await until(`__t.pad('p2').classList.contains('unset') &&
-          /Nothing on this page/.test(document.querySelector('.form').textContent)`, 3000), await ev(`__t.pad('p2').className`));
+    check('...every page its own, each a copy of it', await until(`(__t.doc().controls || []).filter((c) => c.kind === 'pad' && c.part === 'p2').length ===
+          document.querySelectorAll('.ptab:not(.add)').length`, 3000), JSON.stringify(await ev(`(__t.doc().controls || []).filter((c) => c.part === 'p2')`)));
+    check('...another page: its own there', await until(`!__t.pad('p2').classList.contains('unset') &&
+          / · /.test(document.querySelector('.form .kind').textContent)`, 3000), await ev(`__t.pad('p2').className`));
     check('...the rig still goes (no ⚠ more)', (await ev(probs)) === before, `${before} -> ${await ev(probs)}`);
     await ev(`[...document.querySelectorAll('.ptab:not(.add)')].find((x) => x.textContent === ${JSON.stringify(here)}).click(); 1`);
-    check('...its page again: set', await until(`!__t.pad('p2').classList.contains('unset')`, 3000));
+    check('...its page again', await until(`document.querySelector('.ptab.on')?.textContent === ${JSON.stringify(here)}`, 3000));
     await ev(`(() => { const i = ${box}; i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
     check('...on again: the same on every page', await until(`(__t.doc().controls || []).filter((c) => c.kind === 'pad' && c.part === 'p2').every((c) => !c.page)`, 3000));
     check('no errors on the page', b.errors.length === 0, b.errors.join('\n'));

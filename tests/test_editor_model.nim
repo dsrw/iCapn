@@ -2666,9 +2666,9 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     let p1 = d.pages[0]{"id"}.get_str
     let k1 = d.dial_slot(id, "k1")
     check not d.own_on_pages(k1) and d.dial_knob(id, "k1", p1) == ("muff", "level") and d.dial_knob(id, "k1", p2) == ("muff", "level")
-    d.set_shared(k1, p2, false)                           # its own on each: this one page 2's
-    check d.own_on_pages(k1) and d.dial_knob(id, "k1", p2) == ("muff", "level") and d.dial_knob(id, "k1", p1) == ("", "")
-    d.add_dial_knob(id, "k1", "muff", "tone", p1)         # page 1's own
+    d.set_shared(k1, p2, false)                           # its own on each: this one page 2's, page 1 a copy
+    check d.own_on_pages(k1) and d.dial_knob(id, "k1", p2) == ("muff", "level") and d.dial_knob(id, "k1", p1) == ("muff", "level")
+    d.set_dial_knob(id, "k1", 0, "muff", "tone", p1)      # page 1's own
     check d.dial_knob(id, "k1", p1) == ("muff", "tone") and d.dial_knob(id, "k1", p2) == ("muff", "level")
     let pad = pad_slot(id, "p1")
     d.ensure_control(pad, p1)["on"] = %*{"press": [{"op": "toggle", "gear": "muff", "part": "on"}]}
@@ -2686,7 +2686,7 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check not d.own_on_pages(k1) and d.same_of(k1, p2) == d.dial_slot(id, "k2")
     check pedal_upload(d).error == ""
     d.set_same(k1, Slot(), p1)                            # its own again, turning nothing: no control
-    d.set_shared(k1, p1, false)                           # each page's own: page 2's back (page 1's was the mirror)
+    d.set_shared(k1, p1, false)                           # each page's own: page 2's back (page 1's was the mirror, gone)
     check d.own_on_pages(k1) and d.dial_knob(id, "k1", p2) == ("muff", "level") and d.dial_knob(id, "k1", p1) == ("", "")
     let k3 = d.dial_slot(id, "k3")                        # a knob another mirrors: the same on every page, kept so
     d.add_dial_knob(id, "k3", "muff", "tone", p1)

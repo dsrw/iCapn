@@ -5756,7 +5756,7 @@ proc pages_block(s: Slot, c: JsonNode, what: string): VNode =
       text "The same on every page"
     if mirrored: hint("A mirror is the same on every page.")
     elif followed: hint("Others mirror it, so it's the same on every page.")
-    elif not own: hint("Turn this off to give each page its own " & what & ": this one stays on this page.")
+    elif not own: hint("Turn this off to give each page its own " & what & ", each starting as this one.")
     elif c == nil: hint("Nothing on this page: it does nothing here.")
 
 proc page_word(s: Slot): string =

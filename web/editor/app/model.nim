@@ -3121,8 +3121,9 @@ proc move_job*(d: JsonNode, frm, to: int, page = ""): bool =
 
 proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
   ## Make a switch (or a controller's pad, knob, fader or encoder) the same on every
-  ## page (from this page's), or give each page its own again. The pages' own are kept
-  ## while it's shared. What names the control's states follows it.
+  ## page (from this page's), or give each page its own again: what it had before it was
+  ## made the same (kept meanwhile), else a copy of this page's (as the pedal's menu does).
+  ## What names the control's states follows it.
   if not d.paged or s.kind notin ["switch", "pad", "dial", "fader", "encoder"] or (s.kind == "encoder" and s.pad == ""):
     return
   if (if s.kind == "switch": d.shared(s) == on else: d.own_on_pages(s) != on): return
@@ -3159,6 +3160,13 @@ proc set_shared*(d: JsonNode, s: Slot, page: string, on: bool) =
       if c.slot_of != s: still.add c
       elif c{"page"}.get_str != page and d.page_index(c{"page"}.get_str) >= 0 and
            not ctls.get_elems.any_it(it.same_place(c)): ctls.add c
+    if before != nil:                           # the other pages: a copy of this one (as the pedal's menu does)
+      for pg in d.pages:
+        let id = pg{"id"}.get_str
+        if id == page or ctls.get_elems.any_it(it.slot_of == s and it{"page"}.get_str == id): continue
+        let x = before.copy
+        x["page"] = %id
+        ctls.add x
     d["editor"]["kept"] = still
   d["controls"] = ctls
   d.tidy_kept

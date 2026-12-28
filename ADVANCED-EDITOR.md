@@ -799,9 +799,10 @@ connected to leave each from the side facing the other, at the nearest point of 
   pages: a rig with more can't go (the ⚠ says so). A controller's pad, knob,
   fader or encoder is the same on every page, as it starts (adding a page
   leaves it so, where the footswitches become the first page's); its panel's
-  "The same on every page" turned off gives each page its own, the one there
-  staying on the page shown, the others' starting with nothing (a pad there
-  dark, a knob turning nothing), what they had kept while it's shared
+  "The same on every page" turned off gives each page its own, each starting
+  as a copy of the one shown (as a footswitch's, and as the pedal's menu
+  does), or as what it had before it was made the same, kept meanwhile; a
+  page added later has none there (a pad dark, a knob turning nothing)
   (CONTROLLERS.md, "Pages"). A mirror is the same on every page: one made of a
   control that's its own on each becomes so, and a knob that's its own on each
   can't be mirrored.
