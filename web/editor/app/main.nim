@@ -1641,13 +1641,19 @@ proc slot_short(s: Slot): string =
     if l != "": l else: pad_name(s.pad)
   else: sel_label(Sel(t: "dial", id: s.pad))
 
-proc same_mark(s: Slot): VNode =
+proc same_mark(s: Slot, bare = false): VNode =
   ## A control that mirrors another: a small link mark and what it mirrors, in its
-  ## top right corner.
+  ## top right corner (`bare`: the mark alone, for a cell already named as what it mirrors).
   let t = doc.same_of(s, cur_page())
   if t.kind == "": return nil
   build_html(span(class = "samemark", title = "Mirrors " & slot_name(t))):
-    text "⇄ " & slot_short(t)
+    text(if bare: "⇄" else: "⇄ " & slot_short(t))
+
+proc same_knob(t: Slot): (string, string) =
+  ## The first gear knob the control in place `t` turns (("", "") none): what a knob
+  ## mirroring it shows.
+  for a in doc.control(t, cur_page()){"on"}{"change"}.get_elems:
+    if a{"op"}.get_str == "knob": return (a{"gear"}.get_str, a{"part"}.get_str)
 
 proc pedal_links(n: JsonNode): seq[(string, string)] =
   ## Where the Pedal's parts `n` names are on the drawing: a switch (a jack,
@@ -2225,14 +2231,20 @@ proc pad_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
     if shown == 0: hex = ""
   let name = p.name_of(p.part_id)
   let lab = c{"label"}.get_str
+  # One mirroring another control is named as that one is (its own name in its title).
+  let same = doc.same_of(pad_slot(gid, p.part_id), cur_page())
   result = build_html(button(class = "padc " & item_class("pad", key, rel) & (if c == nil: " unset" else: "") &
                              (if key in pad_down: " down" else: ""),
                              `data-t` = "pad", `data-id` = key, `data-pad` = key,
-                             title = "Pad " & name & (if c == nil: ": select it to give it steps" else: ""))):
+                             title = "Pad " & name & (if c == nil: ": select it to give it steps"
+                                                      elif same.kind != "": ": the same as " & slot_name(same) else: ""))):
     italic(class = ("padl " & look).strip)
-    span: text(if lab != "": lab else: name)
-    if lab != "": small: text name
-    if c.same_as != nil: same_mark(pad_slot(gid, p.part_id))
+    if same.kind != "":
+      span: text slot_short(same)
+      same_mark(pad_slot(gid, p.part_id), bare = true)
+    else:
+      span: text(if lab != "": lab else: name)
+      if lab != "": small: text name
     proc onclick(ev: Event, n: VNode) =
       # (Pressed on pointerdown, in `start`, as a footswitch.)
       if choosing() or ev.click_of.select: click_item("pad", key)
@@ -2252,7 +2264,8 @@ proc dial_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
   let fader = g.part_kind(pid) == FADERS
   let ds = doc.dial_slot(gid, pid)
   let same = doc.same_of(ds)
-  let (kg, kp) = doc.dial_knob(gid, pid)
+  # One mirroring another control shows the gear knob that one turns.
+  let (kg, kp) = if same.kind != "": same_knob(same) else: doc.dial_knob(gid, pid)
   let kn = if kg != "": doc.gear(kg).knob(kp) else: nil
   let v = if kn != nil: g_knob.get_or_default(memory_name(kg, kp), -1) else: -1
   var frac = if kn == nil or v < 0: 0.0 else: (clamp(v, kn.knob_lo, kn.knob_hi) - kn.knob_lo) / max(1, kn.knob_hi - kn.knob_lo)
@@ -2265,9 +2278,17 @@ proc dial_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
                                                        elif kn == nil: ": select it to pick the knobs it turns"
                                                        else: ": turns " & doc.ref_text(kg, kp) & " (Play: drag it up or down, or scroll)"))):
     italic(class = "dialk")
-    span: text p.name_of(pid)
-    small: text(if same.kind != "": "" elif kn == nil: "—" elif v >= 0: moves & " " & $v else: moves)
-    if same.kind != "": same_mark(ds)
+    # Named as the gear knob it turns, its value under the name; mirroring a control
+    # that turns none, as that control; turning nothing, its own name.
+    if kn != nil:
+      span: text moves
+      small: text(if v >= 0: $v else: "")
+    elif same.kind != "":
+      span: text slot_short(same)
+    else:
+      span: text p.name_of(pid)
+      small: text "—"
+    if same.kind != "": same_mark(ds, bare = true)
     proc onclick(ev: Event, n: VNode) =
       if choosing() or ev.click_of.select: click_item("dial", key)
   discard result[0].styled("--v:" & $frac & ";--a:" & $int(-135 + 270 * frac) & "deg")
@@ -6045,7 +6066,8 @@ proc dial_panel(key: string): VNode =
   let s = doc.dial_slot(gid, pid)
   let c = doc.control(s)
   let same = doc.same_of(s)
-  let (kg, kp) = doc.dial_knob(gid, pid)
+  # One mirroring another control shows the gear knob that one turns.
+  let (kg, kp) = if same.kind != "": same_knob(same) else: doc.dial_knob(gid, pid)
   let kn = if kg != "": doc.gear(kg).knob(kp) else: nil
   let who = p.name_of(pid)
   build_html(tdiv(class = "form")):

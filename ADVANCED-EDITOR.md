@@ -712,10 +712,12 @@ something for a step or choosing a group's gear shows them all again meanwhile.
   on one says why (`model.same_refusal`: the shape, pressed or turned; one
   level; not itself). Mirroring, the panel says what (a link to it, **Pick
   another…**) and how it behaves; another mode makes it its own again, empty.
-  Its own steps, states, light, knob editing and knobs go. Its cell shows a small
-  link mark in its top right corner with that control's label ("⇄ CHO", "⇄ FS 3",
-  "⇄ EXP 1", "⇄ ENC", "⇄ Knob 1"; a jack's row and the encoder say it as their
-  name), and the mirrored control's panel lists its mirrors (**Mirrored by**),
+  Its own steps, states, light, knob editing and knobs go. A pad's cell is named as
+  the control it mirrors ("CHO", "FS 3"), a knob's or fader's as the gear knob that
+  control turns ("Muff Level", its value under it; turning none, as the control:
+  "EXP 1"), with a bare link mark in its top right corner (its own name in its title;
+  a footswitch's mark says what it mirrors: "⇄ Pad 2"; a jack's row and the encoder
+  say it as their name), and the mirrored control's panel lists its mirrors (**Mirrored by**),
   each a link. The gear's table of knobs says "Mirrors Footswitch 3" in its
   Turns column. A footswitch mirroring one, without a label of its own, shows
   that one's (a pad's: its label, else its name); the pad's panel lists it. In Play a drag up or down, or the wheel, turns it: the CCs it would
