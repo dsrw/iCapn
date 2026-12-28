@@ -22,6 +22,7 @@
 import std/[json, strutils, sets, tables, sequtils]
 import ./[compiler, program, v1, learn_table]
 import ../config_json
+import ./source_pack
 from ../models/config import default_palette, default_config, Config, `advanced_src=`, advanced_src,
                             MAX_PAGES
 from ../models/palette import FULL_LEVEL, DEFAULT_UNLIT_LEVEL
@@ -46,7 +47,7 @@ type
 
 const
   SOURCE_JSON* = '\0'        ## stored-source format byte: JSON follows
-  SOURCE_DEFLATE* = '\1'     ## deflate-raw compressed JSON (the editor's)
+  SOURCE_DEFLATE* = '\1'     ## raw-deflated JSON (`source_pack`): what `split` stores
   PLACEHOLDER_KEYS = ["label"]
     ## What an advanced record keeps of the pedal's: controls have no names,
     ## and a switch's label comes from the document.
@@ -715,11 +716,12 @@ proc placeholder(ct: JsonNode): JsonNode =
 
 proc source_json*(stored: string): JsonNode =
   ## The advanced source's tree from its stored form (nil if there's none).
-  ## A compressed one must be inflated by the caller first.
   if stored.len == 0: return nil
   case stored[0]
   of SOURCE_JSON: parse_json(stored[1 .. ^1])
-  of SOURCE_DEFLATE: fail("the advanced source is compressed: inflate it first")
+  of SOURCE_DEFLATE:
+    try: parse_json(inflate_text(stored[1 .. ^1]))
+    except ValueError as e: fail(e.msg)
   else: fail("unknown advanced source format")
 
 proc stamp*(program: var seq[uint8], stored: string) =
@@ -939,7 +941,10 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   for k, v in doc.pairs:      # (the editor's own part goes to the config: `system_for`)
     if k notin ["controls", "editor"] and not (k == "start" and boot): src[k] = v
   src["controls"] = adv
-  result.source = SOURCE_JSON & $src
+  # Kept deflated (the pedal only keeps it and hands it back: a whole document in the config's
+  # 16 KB); plain when made at compile time (the demo pedal's build: no pointers there).
+  when nimvm: result.source = SOURCE_JSON & $src
+  else: result.source = SOURCE_DEFLATE & deflate_text($src)
   result.program = compile(lower(src, doc{"controls"}), fnv1a(result.source)).bytes
 
 proc default_palette_colors*(): JsonNode =

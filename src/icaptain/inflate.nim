@@ -35,7 +35,8 @@ const
 
 type
   Span* = object
-    p*: ptr UncheckedArray[uint8]
+    when defined(js): s*: seq[uint8]  ## (the editor's: no pointers in JS; the output's written here)
+    else: p*: ptr UncheckedArray[uint8]
     len*: int
 
   Tree = object
@@ -71,18 +72,30 @@ type
     lit, dist: Tree
     lengths: array[288 + 32, uint8]
 
-proc span*(p: pointer, len: int): Span =
-  Span(p: cast[ptr UncheckedArray[uint8]](p), len: len)
+when defined(js):
+  proc add_in*(z: var Inflater, s: seq[uint8]) =
+    if s.len > 0 and z.in_count < IN_SPANS_MAX:
+      z.ins[z.in_count] = Span(s: s, len: s.len)
+      inc z.in_count
 
-proc add_in*(z: var Inflater, p: pointer, len: int) =
-  if len > 0 and z.in_count < IN_SPANS_MAX:
-    z.ins[z.in_count] = span(p, len)
-    inc z.in_count
+  proc add_out*(z: var Inflater, len: int) =
+    ## Room for `len` bytes out (read back from `outs[k].s`).
+    if len > 0 and z.out_count < OUT_SPANS_MAX:
+      z.outs[z.out_count] = Span(s: new_seq[uint8](len), len: len)
+      inc z.out_count
+else:
+  proc span*(p: pointer, len: int): Span =
+    Span(p: cast[ptr UncheckedArray[uint8]](p), len: len)
 
-proc add_out*(z: var Inflater, p: pointer, len: int) =
-  if len > 0 and z.out_count < OUT_SPANS_MAX:
-    z.outs[z.out_count] = span(p, len)
-    inc z.out_count
+  proc add_in*(z: var Inflater, p: pointer, len: int) =
+    if len > 0 and z.in_count < IN_SPANS_MAX:
+      z.ins[z.in_count] = span(p, len)
+      inc z.in_count
+
+  proc add_out*(z: var Inflater, p: pointer, len: int) =
+    if len > 0 and z.out_count < OUT_SPANS_MAX:
+      z.outs[z.out_count] = span(p, len)
+      inc z.out_count
 
 proc reset*(z: var Inflater) =
   ## Ready for another stream: no pieces in or out.
@@ -96,7 +109,8 @@ proc reset*(z: var Inflater) =
 proc next_byte(z: var Inflater): int =
   while z.in_k < z.in_count:
     if z.in_at < z.ins[z.in_k].len:
-      result = int(z.ins[z.in_k].p[z.in_at])
+      when defined(js): result = int(z.ins[z.in_k].s[z.in_at])
+      else: result = int(z.ins[z.in_k].p[z.in_at])
       inc z.in_at
       return
     inc z.in_k
@@ -126,7 +140,9 @@ proc read_out(z: Inflater, pos: int): uint8 =
   if z.sink != nil and pos >= z.page_at: return z.page[pos - z.page_at]
   var p = pos
   for k in 0 ..< z.out_count:
-    if p < z.outs[k].len: return z.outs[k].p[p]
+    if p < z.outs[k].len:
+      when defined(js): return z.outs[k].s[p]
+      else: return z.outs[k].p[p]
     p -= z.outs[k].len
   0
 
@@ -150,7 +166,8 @@ proc put(z: var Inflater, b: uint8): bool =
     inc z.out_k
     z.out_at = 0
   if z.out_k >= z.out_count: return false
-  z.outs[z.out_k].p[z.out_at] = b
+  when defined(js): z.outs[z.out_k].s[z.out_at] = b
+  else: z.outs[z.out_k].p[z.out_at] = b
   inc z.out_at
   inc z.total
   true

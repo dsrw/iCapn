@@ -72,6 +72,7 @@ proc narrow(): bool {.importjs: "icapNarrow()".}
 proc short_window(): bool {.importjs: "icapShort()".}
 proc fit_short(on: bool) {.importjs: "icapFitShort(#)".}
 proc focus_picked(key: cstring) {.importjs: "icapFocusPicked(#)".}
+proc clamp_menus() {.importjs: "icapClampMenus()".}
 proc native_app(): bool {.importjs: "(!!window.icapNative)".}
   ## The panel's over the pedal (a narrow window; in the app, a sheet: native.js).
   ## A window too narrow for the panel beside the pedal (app.css): it opens over it.
@@ -7358,6 +7359,7 @@ proc after_render() =
   if pick_focus != "":                      # (a pick made: what it was for, in sight and focused)
     focus_picked(cstring(pick_focus))
     pick_focus = ""
+  if open_menu != "": clamp_menus()        # (inside the window: a narrow one's ⚠ ran off its right)
   fit_short(short_window())                # (first: the lines go where the drawings are, scaled)
   draw_lines(pairs)
   logs_follow(log_snap)

@@ -424,7 +424,10 @@ async function scenario(engine, base) {
     // of its own: the editor's check.nim says it), the last that could carrying on.
     const nUp2 = await ev(`__simUps.length`), sims2 = await ev(`__sims.length`);
     await ev(`(() => { const d = __t.doc();
-      for (let g = 0; g < 200; g++) d.gear['spare' + g] = { name: 'Spare unit ' + g, channel: 1 + (g % 16), toggles: [{ id: 'on', name: 'On', cc: 20 + (g % 80) }] };
+      // (names that don't deflate: the source is kept deflated)
+      const abc = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let seed = 7; const rnd = () => abc[(seed = (seed * 1103515245 + 12345) % 2147483648) % abc.length];
+      for (let g = 0; g < 400; g++) d.gear['spare' + g] = { name: Array.from({ length: 48 }, rnd).join(''), channel: 1 + (g % 16), toggles: [{ id: 'on', name: 'On', cc: 20 + (g % 80) }] };
       icapCommit(JSON.stringify(d)); return 1; })()`);
     await sleep(800);
     await ev(`__t.click('.btn.probs')`);
@@ -464,6 +467,15 @@ async function touch(base) {
           d = document.querySelector('.docname').getBoundingClientRect(), g = [...document.querySelectorAll('.barend .btn')].pop().getBoundingClientRect();
           return Math.abs(p.top - d.top) < 6 && innerWidth - p.right <= 22 && g.top > p.bottom && innerWidth - g.right <= 22; })()`),
           await ev(`JSON.stringify([document.querySelector('.bar>.panelbtn'), document.querySelector('.docname'), [...document.querySelectorAll('.barend .btn')].pop()].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; }).concat([innerWidth]))`));
+    // The ⚠ menu, on a phone: inside the window (it opens under its button, near the middle).
+    await ev(`(() => { const d = __t.doc(); const c = d.controls.find((c) => c.kind === 'switch' && c.index === 1 && c.page === 'main');
+      c.on.press = [{ op: 'knob', gear: 'delay', part: 'mix', value: { input: 'bogus' } }]; icapCommit(JSON.stringify(d)); return 1; })()`);
+    await until(`!!document.querySelector('.btn.probs')`, 4000);
+    await ev(`__t.click('.btn.probs')`);
+    check('a phone: the ⚠ menu inside the window', await until(`(() => { const m = document.querySelector('.bar .menu'); if (!m) return false;
+          const r = m.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`, 3000),
+          await ev(`(() => { const r = document.querySelector('.bar .menu')?.getBoundingClientRect(); return r ? r.left + '..' + r.right + ' of ' + innerWidth : 'none'; })()`));
+    await ev(`__t.click('.btn.probs'); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: !__t.mac, bubbles: true })); 1`);
     check('a touch screen: Select, at first', await ev(`document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'true'`));
     await ev(`__t.setting('play')`);
     check('...no double-tap zoom, no text selected outside fields (the MIDI log\'s copyable)', await ev(`(() => {

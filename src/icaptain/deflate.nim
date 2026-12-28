@@ -35,7 +35,8 @@ type
     ## The next bytes of the stream. False: it couldn't take them (the deflate stops).
 
   Piece = object
-    p: ptr UncheckedArray[uint8]
+    when defined(js): s: seq[uint8]  ## (the editor's: no pointers in JS)
+    else: p: ptr UncheckedArray[uint8]
     len: int
 
   Deflater* = object
@@ -51,17 +52,27 @@ type
     buf: array[OUT_CHUNK, uint8]
     fill: int
 
-proc add*(d: var Deflater, p: pointer, len: int) =
-  ## A piece more of the input (read in place: it must stay there).
-  if len > 0 and d.count < IN_PIECES:
-    d.pieces[d.count] = Piece(p: cast[ptr UncheckedArray[uint8]](p), len: len)
-    inc d.count
-    d.n += len
+when defined(js):
+  proc add*(d: var Deflater, s: seq[uint8]) =
+    ## A piece more of the input (the editor's: a copy).
+    if s.len > 0 and d.count < IN_PIECES:
+      d.pieces[d.count] = Piece(s: s, len: s.len)
+      inc d.count
+      d.n += s.len
+else:
+  proc add*(d: var Deflater, p: pointer, len: int) =
+    ## A piece more of the input (read in place: it must stay there).
+    if len > 0 and d.count < IN_PIECES:
+      d.pieces[d.count] = Piece(p: cast[ptr UncheckedArray[uint8]](p), len: len)
+      inc d.count
+      d.n += len
 
 proc at(d: Deflater, i: int): uint8 {.inline.} =
   var i = i
   for k in 0 ..< d.count:
-    if i < d.pieces[k].len: return d.pieces[k].p[i]
+    if i < d.pieces[k].len:
+      when defined(js): return d.pieces[k].s[i]
+      else: return d.pieces[k].p[i]
     i -= d.pieces[k].len
   0
 

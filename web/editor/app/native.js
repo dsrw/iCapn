@@ -32,6 +32,16 @@
   // The panel's over the pedal: a narrow window, or in the app, a sheet (the app says).
   window.icapNarrow = () => (window.icapNative ? !!window.icapNative.compact
     : window.matchMedia('(max-width: 820px)').matches);
+  // An open menu kept inside the window: moved left as far as it runs past the right edge
+  // (a narrow window's ⚠, the rig's), never past the left.
+  window.icapClampMenus = () => {
+    for (const m of window.icapQAll('.menu')) {
+      m.style.translate = '';
+      const r = m.getBoundingClientRect(), w = m.ownerDocument.defaultView.innerWidth;
+      const over = r.right - (w - 8);
+      if (over > 0) m.style.translate = `${-Math.min(over, Math.max(0, r.left - 8))}px 0`;
+    }
+  };
   // A pick made: the button it was made from (`data-pk`, in the panel) brought into sight,
   // focused, and lit a moment, so it's clear what was set.
   window.icapFocusPicked = (key) => {

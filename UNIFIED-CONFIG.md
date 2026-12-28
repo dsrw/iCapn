@@ -153,10 +153,14 @@ editor and the tools convert, and speak of its parts by their JSON names.
   records say, so `split` always writes a source for it.
 - The demo pedal's source is about 9 KB as JSON and about 1.8 KB compressed.
   Today's config is about 2.5 KB, so the whole thing fits with lots of room.
-- Compression happens only in the editor: the browser's `CompressionStream`,
-  or zlib in the Mac tool. The pedal never decompresses. (The tools store plain
-  JSON for now; the format byte leaves room for compression when a source
-  gets big.)
+- Compression happens only in the editor and the tools: `split` stores the
+  source raw-deflated (format byte 1, `rules/source_pack.nim`: the pedal's own
+  encoder, `deflate.nim`, built into the editor's JS too), about a fifth of its
+  JSON, so a rig's whole document fits beside its settings (a rig with two
+  Ampero IIs, a MiniLab and 34 controls: 6.8 KB of the 16, where plain it was
+  19.4). The pedal never decompresses: it keeps the bytes and hands them back;
+  `source_json` inflates them. (Plain JSON, format byte 0, is still read: the
+  demo pedal's build, made at compile time, stores that.)
 
 **Rules region** (0x1F8000, unchanged): the compiled program, a cache of
 section 4. Format version 2 adds header slots 29–31:

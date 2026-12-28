@@ -218,8 +218,8 @@ couldn't run on the pedal isn't left for the engine to find out:
   (the most memories); it's there for a v0.2 tree sent by `rulesc`;
 - within those, a rig fits the pedal's RAM: `upload_heap_selftest.mjs` makes
   rigs as big as the pedal takes five ways (the most gear, the most program:
-  a program is at most about 9 KB by then, since the config holds its source;
-  the most pages; the most memories a program can have; and the most
+  the config holds its source deflated, so the program fills first there;
+  the most pages, which reach the 8 a rig has before either region fills; the most memories a program can have; and the most
   standard switches, `std_pages`: 8 pages of 10 with their one extra message
   each way), uploads each again and again and boots each from flash on
   the emulator (the pedal's own SRAM layout, read from the firmware's malloc

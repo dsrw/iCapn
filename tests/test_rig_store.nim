@@ -89,7 +89,7 @@ suite "deflate and inflate (deflate.nim, inflate.nim)":
       let st = deflated(data, stored_only = true)
       check inflated(st, data.len).data == data
     check deflated(noise).len == noise.len + 5                  # noise doesn't shrink: stored
-    check deflated(rig).len * 3 < rig.len                       # a rig does, a lot
+    check deflated(rig).len * 3 < rig.len * 2                   # a rig does (its source deflated already: less)
 
   test "inflating into flash a page at a time, the window read back from what's written":
     # (as a program could be inflated straight into its region: no copy in RAM)

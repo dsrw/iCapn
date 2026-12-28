@@ -147,7 +147,7 @@ check('connected', !!pedal.info);
 // Rigs as big as the pedal takes (the editor refuses bigger: web/editor/app/check.nim),
 // the band rig four ways: with gear added (the config's settings), with switch 1's
 // press made of more and more steps (the program as big as a rig can make it:
-// the config holds their source too, so it fills first), with pages of
+// the config holds their source too, deflated: the program fills first), with pages of
 // switches doing several things (both), and with the most working memory a
 // program can need; and the biggest standard config.
 const MAX = pedal.info.configMax ?? 16 * 1024 - 12, RULES_MAX = pedal.info.rulesMax ?? 16 * 1024 - 12;
@@ -226,9 +226,10 @@ const workingMemory = (prog) => {     // (rules/program.nim's `working_memory`, 
   return 4 * h(4) + 2 * h(17) + 16 * h(12) + 3 * 8;     // (memories, knobs, timers, the lists' own)
 };
 const WORKING_MEMORY_MAX = 8 * 1024;
+const MAX_PAGES = 8;             // (models/config.nim's: the pages shape reaches it before either region fills)
 const changed = (d, i) => Object.assign(d, { display: Object.assign({}, d.display, { switches: i % 2 === 0 }) });
 const biggest = (make) => {      // (as big as the pedal takes, with the change each upload makes)
-  let lo = 0, hi = 4000;
+  let lo = 0, hi = 16000;          // (gear, deflated in the source: thousands of them)
   while (lo < hi) {
     const m = (lo + hi + 1) >> 1;
     if (takes(upload(changed(make(m), 0))) && takes(upload(changed(make(m), 1)))) lo = m; else hi = m - 1;
@@ -264,8 +265,11 @@ for (const [shape, make] of Object.entries(SHAPES)) {
           wm <= WORKING_MEMORY_MAX && !takes(upload(make(k + 1))),
           `(${k} memories: ${wm} of ${WORKING_MEMORY_MAX} bytes; ${u0.config.length} of config, ${u0.program.length} of program)`);
   } else
-    check(`${shape}: a rig as big as the pedal takes`, u0.config.length > MAX - 1024 && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
-          `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program)`);
+    // (the config or the program full, whichever fills first: the config keeps the source deflated)
+    check(`${shape}: a rig as big as the pedal takes`, (u0.config.length > MAX - 1024 || u0.program.length > RULES_MAX - 1024 ||
+          (doc.pages ?? []).length >= MAX_PAGES) && u0.config.length <= MAX && u0.program.length <= RULES_MAX,
+          `(${k}: ${u0.config.length} of ${MAX} bytes of config, ${u0.program.length} of program, ${(doc.pages ?? []).length} pages; ` +
+          `one more: ${upload(make(k + 1)).error ?? 'taken'})`);
   let ok = true;
   for (let i = 0; i < N; i++) {
     const up = upload(changed(doc, i));          // a change: a new rig each time
