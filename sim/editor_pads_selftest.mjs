@@ -105,7 +105,7 @@ async function scenario(engine, base) {
       d.gear.mpk = ${JSON.stringify(MPK)};
       d.gear.daw = { name: 'DAW', channel: 1, toggles: [{ id: 'rec', cc: 20 }] };
       d.controls.push(${JSON.stringify(CONTROL)});
-      localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('icapn-sim-hidden', '0'); return 1; })()`);
+      localStorage.setItem(k, JSON.stringify(d)); return 1; })()`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .padc')`, 15000);
     await ev(H);

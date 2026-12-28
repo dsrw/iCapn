@@ -46,12 +46,15 @@ The UI uses these, everywhere, and never "state", "binding" or "enum":
   Pedal section's own bar, beside ⚙ Settings. The pedal is always live
   either way. Pages are tabs under the pedal.
 - **Nothing selected** (at load, and whenever Play is chosen: its button, H or
-  Esc): the panel is the pedal's screen and the MIDI log, with a line on how to
-  select something. In Play a click on the pedal's body does nothing (⌘-click
-  selects it, as anything). The MIDI log is Play's only: with Select on it's
-  nowhere (a ⌘-click selection in Play keeps it, beside the screen). As on the pedal, the newest
-  is at the bottom, and whatever the pedal sends (the simulator, or a connected pedal, a press
-  made on it too) brings it back there; scrolled up, it stays put till then.
+  Esc): the panel is the MIDI log, with a line on how to select something. In Play a click on
+  the pedal's body does nothing (⌘-click selects it, as anything). The MIDI log is there only:
+  with something selected it's nowhere. As on the pedal, the newest is at the bottom, and
+  whatever the pedal sends (the simulator, or a connected pedal, a press made on it too)
+  brings it back there; scrolled up, it stays put till then.
+- **The pedal's screen** is a section of the left of its own, Screen, under the pedal (the
+  simulator's, or a connected pedal's mirrored), its encoder's buttons under it; it folds as
+  the others do (a folded one keeps its canvas, hidden: the simulator draws into it from the
+  start). A device with no screen starts it folded, saying so.
 - **The button under the pedal's screen** is what holding the push does: ⚙ (setup) at home,
   back elsewhere, and back while a switch's knobs are being edited (it ends that).
 - **+ Gear and + Group** work in either: adding is editing, so Select comes on

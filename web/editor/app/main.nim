@@ -26,7 +26,6 @@ from ../../../src/icaptain/pad import PAD_PALETTE, PAD_LEVELS, PULSE_FIRST, BLIN
 
 const
   OLD_DRAFT = "icapn-draft"         ## the one document, before there were rigs
-  SIM_HIDDEN_KEY = "icapn-sim-hidden" ## "1" once the pedal's screen is hidden; shown otherwise
   RIGS_KEY = "icapn-rigs"           ## {"current": id, "order": [ids, last opened first]}
   RIG_KEY = "icapn-rig:"            ## & id: a rig
   CHIPS_KEY = "icapn-chips:"        ## & rig id: its gear whose chips are opened, "id,id"
@@ -324,8 +323,6 @@ var
   panel_open = false        ## a narrow window (a phone): the panel shown, over the pedal
   selects = 0               ## `select` calls: a click on the pedal's side that made none closes the panel
   selects_at_down = 0
-  sim_closed = false        ## the pedal's screen hidden (kept across reloads; shown at first)
-  sim_repaint = false       ## paint the screen next frame, though the pedal hasn't drawn
   sim_loading = false       ## its engine being fetched: it starts when that's done
   sim_load_error = ""       ## ...or why it couldn't be
   dev = false
@@ -1822,8 +1819,8 @@ proc click_item(t, id: string) =
   select(t, id)
 
 proc to_play() =
-  ## The picker off: Play, and nothing selected (the panel: the screen and the MIDI log; a
-  ## narrow window's, over the pedal, closed to play it).
+  ## The picker off: Play, and nothing selected (the panel: a line on selecting and the MIDI log; a narrow
+  ## window's, over the pedal, closed to play it).
   click_use = CLICK_PLAY
   sel = Sel()
   hist = @[]
@@ -2413,6 +2410,7 @@ proc band_empty(id: string): bool =
   case id
   of "groups": doc.group_ids.len == 0
   of "gear": doc.own_gear_ids.len == 0 and drawn.present
+  of "screen": not drawn.screen
   else: false
 
 proc set_folded_ids(ids: seq[string]) =
@@ -2420,7 +2418,7 @@ proc set_folded_ids(ids: seq[string]) =
   else: storage_set(cstring(FOLDED_KEY & doc.rig_id), cstring(ids.join(",")))
 
 proc folded(id: string): bool =
-  ## A section of the left folded to its title bar ("groups", "gear", "pedal", or a controller's
+  ## A section of the left folded to its title bar ("groups", "gear", "pedal", "screen", or a controller's
   ## gear id), kept per rig ("+id": one with nothing in it, opened). Empty, folded unless opened.
   ## Open while something is being picked or a group's gear chosen (the left is where those are).
   if picking != nil or group_edit != "": false
@@ -2502,9 +2500,9 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
     for k, gid in ctls:
       let g = doc.gear(gid)
       let arturia = g.dialect == "minilab3"
-      # The left's sections shaded in turn: groups, gear, the pedal, then each controller.
+      # The left's sections shaded in turn: groups, gear, the pedal, its screen, then each controller.
       tdiv(class = "sec band padrow" & (if arturia or g.dials.len + g.faders.len > 0: " wide" else: "") &
-                   (if k mod 2 == 0: " alt" else: "")):
+                   (if k mod 2 == 1: " alt" else: "")):
         band_head(gid, g.name_of(gid), pad_link(gid, arturia))
         if not folded(gid):
           let picked = item_class("gear", gid, rel)
@@ -3312,6 +3310,41 @@ proc pedal_head(dname: string): VNode =
   result = band_head("pedal", dname, rest, cls = "pedalhead", lead = @[device_menu()])
   if drawn.name != dname: result.set_attr("title", (if folded("pedal"): "Show " else: "Fold away ") & drawn.name)
 
+proc screen_band(): VNode =
+  ## The pedal's screen (the simulator's, or a connected pedal's mirrored) and its encoder's
+  ## buttons under it: a section of the left of its own, under the pedal. Folded, its canvas
+  ## stays, hidden (the simulator draws into it from the start).
+  let shut = folded("screen")
+  build_html(tdiv(class = "sec band alt screenband")):
+    band_head("screen", "Screen", cls = "screenhead")
+    tdiv(class = "sim" & (if shut: " closed" else: "")):
+      tdiv(class = (if drawn.screen: "" else: "noscreen")):    # (no screen: its canvas kept, hidden)
+        if not drawn.screen:
+          tdiv(class = "pedalscreen"):
+            text(if drawn.present: "The " & drawn.short_name & " has no screen." else: "No device: the rig runs on the simulator, unseen.")
+        if pedal != nil and not pedal.has_mirror:
+          if drawn.screen: tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
+        else:
+          # (Its attributes never change: Karax sets a changed node's attributes afresh, and
+          # a canvas's width set again clears it, blank till the pedal draws again.)
+          canvas(id = "screen", width = "240", height = "240",
+                 title = "The pedal's screen: scroll to turn, click to push, hold for setup (or to go back)")
+        tdiv(class = "enc"):
+          button(title = (if pedal_home: "Settings" else: "Back"), `data-hold` = "1"):
+            verbatim(if pedal_home: SETTINGS_ICON else: BACK_ICON)
+          button(title = "Turn left", `data-turn` = "-1"): text "↺"
+          button(title = "Push (hold " & (if pedal_home: "for setup)" else: "to go back)"), `data-push` = "1"): text "●"
+          button(title = "Turn right", `data-turn` = "1"): text "↻"
+        tdiv(class = "simnote"):
+          if up.error != "" and sim == nil: text "Can't run this yet"
+          elif sim == nil and pedal == nil and sim_load_error != "":
+            text "Couldn't load the pedal (" & sim_load_error & ") · "
+            a(class = "go", title = "Fetch it again"):
+              text "Try again"
+              proc onclick(ev: Event, n: VNode) = restart_sim()
+          elif sim == nil and pedal == nil and sim_loading: text "Loading the pedal…"
+          elif up.error != "": text "Runs the last version that could (fix the problems: ⚠)"
+
 proc left(): VNode =
   unfold_added()
   let rel = links(sel)
@@ -3389,6 +3422,7 @@ proc left(): VNode =
                 if drawn.encoder: enc_button(rel)
         elif empty_rig(): start_card()
         page_tabs(rel)
+    screen_band()
     pad_rows(rel)
 
 # --- the right: the pedal's screen and how things work ----------------------------------------------
@@ -3436,11 +3470,6 @@ proc banner(): VNode =
               "(a switch with states, or the pedal around the switches, for the pedal's own)."
       button_to("Done", proc () = group_edit = "", "btn primary")
   build_html(tdiv())
-
-proc set_sim_closed(closed: bool) =
-  sim_closed = closed
-  storage_set(SIM_HIDDEN_KEY, if closed: "1" else: "0")
-  if not closed: sim_repaint = true      # a canvas shown again starts blank
 
 # --- a real pedal: connecting, syncing, and what it does while connected ---------------------------
 
@@ -4035,50 +4064,6 @@ proc midi_log_view(): VNode =
       if midi_log.len == 0: tdiv: text "Nothing sent yet"
       for k in max(0, midi_log.len - 60) ..< midi_log.len:
         tdiv: text midi_log[k]
-
-proc sim_strip(): VNode =
-  ## The pedal's screen, and beside it the MIDI log: in Play with something selected (⌘-click;
-  ## with nothing selected, the log's the panel's). Select hides it.
-  let side_log = sel.t != "" and click_use != CLICK_EDIT
-  result = build_html(tdiv(class = (if sim_closed: "sim closed" else: "sim") & (if side_log: "" else: " alone"))):
-    tdiv(class = (if drawn.screen: "" else: "noscreen")):    # (no screen: its canvas kept, hidden)
-      if not drawn.screen:
-        tdiv(class = "pedalscreen"):
-          text(if drawn.present: "The " & drawn.short_name & " has no screen." else: "No device: the rig runs on the simulator, unseen.")
-      if pedal != nil and not pedal.has_mirror:
-        if drawn.screen: tdiv(class = "pedalscreen"): text "The pedal's own screen shows this."
-      else:
-        # (Its attributes never change: Karax sets a changed node's attributes afresh, and
-        # a canvas's width set again clears it, blank till the pedal draws again.)
-        canvas(id = "screen", width = "240", height = "240",
-               title = "The pedal's screen: scroll to turn, click to push, hold for setup (or to go back)")
-      tdiv(class = "enc"):
-        button(title = (if pedal_home: "Settings" else: "Back"), `data-hold` = "1"):
-          verbatim(if pedal_home: SETTINGS_ICON else: BACK_ICON)
-        button(title = "Turn left", `data-turn` = "-1"): text "↺"
-        button(title = "Push (hold " & (if pedal_home: "for setup)" else: "to go back)"), `data-push` = "1"): text "●"
-        button(title = "Turn right", `data-turn` = "1"): text "↻"
-      tdiv(class = "simnote"):
-        if up.error != "" and sim == nil: text "Can't run this yet"
-        elif sim == nil and pedal == nil and sim_load_error != "":
-          text "Couldn't load the pedal (" & sim_load_error & ") · "
-          a(class = "go", title = "Fetch it again"):
-            text "Try again"
-            proc onclick(ev: Event, n: VNode) = restart_sim()
-        elif sim == nil and pedal == nil and sim_loading: text "Loading the pedal…"
-        elif up.error != "": text "Runs the last version that could (fix the problems: ⚠)"
-    if side_log: midi_log_view()
-    button(class = "simclose", title = "Hide the pedal's screen"):
-      text "▾ Hide"
-      proc onclick(ev: Event, n: VNode) = set_sim_closed(true)
-
-proc sim_bar(): VNode =
-  ## The pedal's screen hidden: a click anywhere on its bar shows it.
-  build_html(tdiv(class = "simbar", title = "Show the pedal's screen")):
-    h6: text "Pedal screen"
-    span(class = "mono"): text(if midi_log.len > 0: midi_log[^1] else: "")
-    span(class = "simclose"): text "▸ Show"
-    proc onclick(ev: Event, n: VNode) = set_sim_closed(false)
 
 # The details of each kind of thing.
 
@@ -7130,7 +7115,7 @@ proc pick_button(): VNode =
 proc panel_button(): VNode =
   ## A narrow window's panel (over the pedal) shown or hidden; a wide one has no such button (app.css).
   build_html(button(class = "btn icon panelbtn" & (if panel_open: " on" else: ""),
-                   title = (if panel_open: "Hide the panel" else: "Show the panel: the pedal's screen, the MIDI log, what's selected"),
+                   title = (if panel_open: "Hide the panel" else: "Show the panel: what's selected (nothing: the MIDI log)"),
                    `aria-label` = "Panel", `aria-pressed` = (if panel_open: "true" else: "false"))):
     verbatim(PANEL_ICON)
     proc onclick(ev: Event, v: VNode) = panel_open = not panel_open
@@ -7144,8 +7129,6 @@ proc right(): VNode =
       span(class = "grow")
       panel_button()
     banner()
-    if sim_closed: sim_bar()
-    sim_strip()
     tdiv(class = "rbody", `data-sel` = (if sel.t == "": "" else: sel_label(sel))):
       if hist.len > 0: back_link()
       fieldset:
@@ -7257,15 +7240,13 @@ proc icap_app_do(action, arg: cstring) {.exportc.} =
 
 proc icap_app_redraw() {.exportc.} = redraw()
 
+
 proc logs_follow(snap: bool) {.importjs: "icapLogsFollow(#)".}
 
 proc after_render() =
   if adding != nil and adding.focus:
     adding.focus = false
     focus_picker()
-  if sim_repaint and sim != nil and has_element("screen"):   # shown again: a new, blank canvas
-    paint(sim_image, "screen")
-    sim_repaint = false
   # Somewhere new starts at the top; going back returns to where it was left.
   let place = sel.t & ":" & sel.id & "@" & cur_page()
   if place != shown_place:
@@ -7291,7 +7272,6 @@ proc after_render() =
 # --- start ------------------------------------------------------------------------------------------
 
 proc start() =
-  sim_closed = $storage_get(SIM_HIDDEN_KEY) == "1"
   discard set_interval(sync_thru, 1000)    # (controllers on this computer, passed to and from a pedal)
   mac = on_mac()
   dev = dev_flag()

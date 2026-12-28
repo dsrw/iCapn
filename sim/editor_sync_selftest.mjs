@@ -256,8 +256,7 @@ async function scenario(engine, base) {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=${engine}` });
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(`localStorage.setItem('icapn-rig:syncbandrig0001', ${JSON.stringify(JSON.stringify(rig))});
-      localStorage.setItem('icapn-rigs', JSON.stringify({ current: 'syncbandrig0001', order: ['syncbandrig0001'] }));
-      localStorage.setItem('icapn-sim-hidden', '0'); 1`);
+      localStorage.setItem('icapn-rigs', JSON.stringify({ current: 'syncbandrig0001', order: ['syncbandrig0001'] })); 1`);
     await b.send('Page.reload');
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect') && __sims.length > 0`, 15000);
     await ev(H);

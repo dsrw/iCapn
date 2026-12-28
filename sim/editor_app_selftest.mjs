@@ -108,8 +108,8 @@ try {
   check('Play (the app’s)', await until(`(() => { const s = window.__posts.filter((p) => p.type === 'state'); return s[s.length - 1].mode === 'play'; })()`));
   await app('select_mode');
 
-  // The pedal's screen draws in the panel.
-  check('the pedal’s screen draws in the panel', await until(`(() => { const c = ${P}.getElementById('screen'); if (!c) return false;
+  // The pedal's screen draws on the left, under the pedal (not in the panel).
+  check('the pedal’s screen draws on the left, not in the panel', await until(`(() => { const c = document.getElementById('screen'); if (!c || ${P}.getElementById('screen')) return false;
     const d = c.getContext('2d').getImageData(0, 0, 240, 240).data; for (let k = 0; k < d.length; k += 4) if (d[k] + d[k + 1] + d[k + 2] > 0) return true; return false; })()`, 15000));
 
   // The toolbar's other calls.

@@ -78,7 +78,7 @@ async function scenario(base) {
     await ev(`(() => { const r = JSON.parse(localStorage.getItem('icapn-rigs')); const k = 'icapn-rig:' + r.current;
       const d = JSON.parse(localStorage.getItem(k)); d.editor = d.editor || {};
       if (${JSON.stringify(board)} === null) delete d.editor.board; else d.editor.board = ${JSON.stringify(board)};
-      localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('icapn-sim-hidden', '0'); return 1; })()`);
+      localStorage.setItem(k, JSON.stringify(d)); return 1; })()`);
     await b.send('Page.reload');
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('#left .pedalhead')`, 15000);
     await ev(H);

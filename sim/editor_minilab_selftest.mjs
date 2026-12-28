@@ -137,7 +137,7 @@ async function scenario(engine, base) {
       d.name = 'Lab rig';
       d.controls = (d.controls || []).filter((c) => !(c.kind === 'switch' && c.index === 9));
       d.controls.push(...${JSON.stringify(CONTROLS)});
-      localStorage.setItem(k, JSON.stringify(d)); localStorage.setItem('icapn-sim-hidden', '0'); return 1; })()`);
+      localStorage.setItem(k, JSON.stringify(d)); return 1; })()`);
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .dialc')`, 15000);
     await ev(H);
@@ -359,7 +359,7 @@ async function scenario(engine, base) {
     // title bar, all of it a button; kept across a reload.
     const labFold = `document.querySelector('#left .padrow .bandhead')`, pedFold = `document.querySelector('#left .pedalhead')`;
     const bands = `[...document.querySelectorAll('#left .band')].map((b) => b.classList.contains('alt') ? 1 : 0).join('')`;
-    check('the left\'s sections shaded in turn: groups, gear, the pedal, the MiniLab', (await ev(bands)) === '0101', await ev(bands));
+    check('the left\'s sections shaded in turn: groups, gear, the pedal, its screen, the MiniLab', (await ev(bands)) === '01010', await ev(bands));
     const gearFold = `[...document.querySelectorAll('#left .bandhead')].find((h) => h.querySelector('h6')?.textContent === 'Gear')`;
     await ev(`${gearFold}.click(); 1`);
     check('the gear folded: its chips gone, its title bar saying how many', await until(`!document.querySelector('#left .chips') &&

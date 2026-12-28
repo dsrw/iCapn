@@ -152,7 +152,6 @@ async function scenario(engine, base) {
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(H);
     // Show the pedal's screen (hidden at first), so its place shows the note later.
-    await ev(`localStorage.setItem('icapn-sim-hidden', '0'); 1`);
     await b.send('Page.reload');
     await until(`typeof IcapPedal !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
     await ev(H);

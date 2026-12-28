@@ -126,14 +126,18 @@ async function scenario(engine, base) {
   try {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/?example&engine=${engine}` });
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
-    check('a fresh start (nothing saved; ?example: the band rig, not an empty one) shows the pedal\'s screen, not its bar',
-          await until(`!!document.querySelector('.sim:not(.closed)') && !document.querySelector('.simbar')`, 5000),
-          await ev(`document.querySelector('.sim')?.className + ' / bar: ' + !!document.querySelector('.simbar')`));
-    await ev(`document.querySelector('.sim .simclose').click(); 1`);
+    check('a fresh start (nothing saved; ?example: the band rig, not an empty one) shows the pedal\'s screen, in its own section under the pedal',
+          await until(`!!document.querySelector('#left .screenband .sim:not(.closed) canvas#screen') && !document.querySelector('.right .sim')`, 5000),
+          await ev(`document.querySelector('.sim')?.className + ' / in: ' + document.querySelector('.sim')?.parentElement.className`));
+    await ev(`document.querySelector('#left .screenhead').click(); 1`);
+    check('...its title bar folds it (the canvas kept, hidden: the simulator draws on)',
+          await until(`!!document.querySelector('#left .screenband .sim.closed canvas#screen') && /Show/.test(document.querySelector('#left .screenhead').title)`));
     await b.send('Page.reload');
     await until(`typeof IcapSim !== 'undefined' && !!document.querySelector('.btn.connect')`, 15000);
-    check('...hidden, it stays hidden after a reload', await until(`!!document.querySelector('.simbar')`, 5000));
-    await ev(`localStorage.setItem('icapn-sim-hidden', '0'); 1`);
+    check('...folded, it stays folded after a reload', await until(`!!document.querySelector('#left .screenband .sim.closed')`, 5000));
+    await ev(`document.querySelector('#left .screenhead').click(); 1`);
+    check('...and opens again, drawn', await until(`!!document.querySelector('#left .screenband .sim:not(.closed)') &&
+          (() => { const c = document.getElementById('screen'), d = c.getContext('2d').getImageData(0, 0, 240, 240).data; for (let i = 3; i < d.length; i += 4) if (d[i - 1] || d[i - 2] || d[i - 3]) return true; return false; })()`, 8000));
     await b.send('Page.reload');
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
@@ -325,12 +329,12 @@ async function scenario(engine, base) {
     await sleep(300);
     const edit = await ev(`__t.marks()`);
     check('Select: the selection, what it\'s related to and the lines show', edit.sel === 1 && edit.rel > 0 && edit.lines > 0, JSON.stringify(edit));
-    check('...and no MIDI log, beside the screen or anywhere', !(await ev(`!!document.querySelector('.right .log')`)));
+    check('...and no MIDI log (Select)', !(await ev(`!!document.querySelector('.right .log')`)));
     await b.shot(`${engine}-edit`);
     await ev(`__t.setting('play')`);
     await sleep(300);
     const none = await ev(`__t.marks()`);
-    check('Select off (Play): nothing selected, nothing related, no lines; the panel the screen and the MIDI log',
+    check('Select off (Play): nothing selected, nothing related, no lines; the panel the MIDI log',
           none.sel === 0 && none.rel === 0 && none.lines === 0 && (await ev(`__t.sel()`)) === '' && !!(await ev(`!!document.querySelector('.rbody .intro .log')`)),
           JSON.stringify(none));
     // The MIDI log, as on the pedal: the newest at the bottom; what the pedal sends brings it
@@ -458,6 +462,10 @@ async function touch(base) {
     await ev(H);
     check('a touch screen: Select, at first', await ev(`document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'true'`));
     await ev(`__t.setting('play')`);
+    check('...no double-tap zoom, no text selected outside fields (the MIDI log\'s copyable)', await ev(`(() => {
+      const cs = (e) => getComputedStyle(e), f = document.createElement('input'); document.body.append(f);
+      const ok = cs(document.documentElement).touchAction === 'manipulation' && /none/.test(cs(document.body).webkitUserSelect || cs(document.body).userSelect) &&
+        /text/.test(cs(f).webkitUserSelect || cs(f).userSelect); f.remove(); return ok; })()`));
     check('...no sideways scrolling', await ev(`document.documentElement.scrollWidth <= innerWidth + 1`),
           await ev(`document.documentElement.scrollWidth + ' > ' + innerWidth`));
     await sleep(1500);
@@ -467,12 +475,12 @@ async function touch(base) {
       await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p });
       await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     };
-    await ev(`__t.item('group', 'solo').scrollIntoView(); 1`);
+    await ev(`__t.item('group', 'solo').scrollIntoView({ block: 'center' }); 1`);
     await tap(`__t.item('group', 'solo')`);
     check('a tap on a group: applied, nothing selected', await until(`__t.lit('solo')`, 4000) && !(await ev(`__t.marks().sel`)),
           await ev(`__t.sel()`));
     const drv = await ev(`__t.drive()`);
-    await ev(`__t.item('gear', 'drive').scrollIntoView(); 1`);
+    await ev(`__t.item('gear', 'drive').scrollIntoView({ block: 'center' }); 1`);
     await tap(`__t.item('gear', 'drive')`);
     check('a tap on gear: flipped', await until(`__t.drive() === ${!drv}`, 4000));
     // The panel over the pedal: a click on the pedal's side that selects nothing closes it.
