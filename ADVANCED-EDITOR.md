@@ -685,7 +685,8 @@ something for a step or choosing a group's gear shows them all again meanwhile.
   it takes over from there); a knob at the gear knob's value, however that got
   there (one turning none, where Play left it). A
   MiniLab 3's is laid out roughly as it is: its screen and main encoder on
-  the left (the screen shows what the pedal sends the MiniLab's, two lines as on it, a
+  the left (the screen about 20 characters across, as small as the MiniLab's against its knobs;
+  it shows what the pedal sends the MiniLab's, two lines as on it, a
   popup's knob dial or fader gauge beside them: the simulator's,
   or a connected pedal's as it comes out its USB port, since its stream carries
   no SysEx; its pads' colors the same) (the encoder a cell of its own when the gear has its `encoders`
@@ -715,7 +716,7 @@ something for a step or choosing a group's gear shows them all again meanwhile.
   Its own steps, states, light, knob editing and knobs go. A pad's cell is named as
   the control it mirrors ("CHO", "FS 3"), a knob's or fader's as the gear knob that
   control turns ("Muff Level", its value under it; turning none, as the control:
-  "EXP 1"), with a bare link mark in its top right corner (its own name in its title;
+  "EXP 1"; a cell's name shrinks to fit, from 10px to the value's 8.5px, then takes two lines), with a bare link mark in its top right corner (its own name in its title;
   a footswitch's mark says what it mirrors: "⇄ Pad 2"; a jack's row and the encoder
   say it as their name), and the mirrored control's panel lists its mirrors (**Mirrored by**),
   each a link. The gear's table of knobs says "Mirrors Footswitch 3" in its

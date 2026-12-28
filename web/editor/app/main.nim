@@ -12,6 +12,7 @@
 ##   nim js -d:release --path:web/vendor/karax -o:web/editor/app/app.js web/editor/app/main.nim
 
 import std/[json, strutils, tables, sequtils, math]
+from std/unicode import rune_len
 import karax/[karax, karaxdsl, vdom, kdom]
 import ./[model, check, connect, gear_picker, gear_change]
 from ../../../src/icaptain/rules/document import standard_switch
@@ -1649,6 +1650,11 @@ proc same_mark(s: Slot, bare = false): VNode =
   build_html(span(class = "samemark", title = "Mirrors " & slot_name(t))):
     text(if bare: "⇄" else: "⇄ " & slot_short(t))
 
+proc cell_name(s: string): VNode =
+  ## A controller cell's name, its font shrunk to fit the cell (app.css `.dialc span`:
+  ## its length in characters, `--n`), no smaller than the value under it.
+  build_html(span(text s)).styled("--n:" & $max(1, s.rune_len))
+
 proc same_knob(t: Slot): (string, string) =
   ## The first gear knob the control in place `t` turns (("", "") none): what a knob
   ## mirroring it shows.
@@ -2240,10 +2246,10 @@ proc pad_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
                                                       elif same.kind != "": ": the same as " & slot_name(same) else: ""))):
     italic(class = ("padl " & look).strip)
     if same.kind != "":
-      span: text slot_short(same)
+      cell_name(slot_short(same))
       same_mark(pad_slot(gid, p.part_id), bare = true)
     else:
-      span: text(if lab != "": lab else: name)
+      cell_name(if lab != "": lab else: name)
       if lab != "": small: text name
     proc onclick(ev: Event, n: VNode) =
       # (Pressed on pointerdown, in `start`, as a footswitch.)
@@ -2281,12 +2287,12 @@ proc dial_cell(gid: string, p: JsonNode, rel: seq[(string, string)]): VNode =
     # Named as the gear knob it turns, its value under the name; mirroring a control
     # that turns none, as that control; turning nothing, its own name.
     if kn != nil:
-      span: text moves
+      cell_name(moves)
       small: text(if v >= 0: $v else: "")
     elif same.kind != "":
-      span: text slot_short(same)
+      cell_name(slot_short(same))
     else:
-      span: text p.name_of(pid)
+      cell_name(p.name_of(pid))
       small: text "—"
     if same.kind != "": same_mark(ds, bare = true)
     proc onclick(ev: Event, n: VNode) =
@@ -2342,7 +2348,7 @@ proc lab_encoder(gid: string, rel: seq[(string, string)]): VNode =
     span(class = "enct"):
       bold: text "ENC"
       if name != "": small: text name
-    if same.kind != "": same_mark(ds)
+    if same.kind != "": same_mark(ds, bare = true)
     proc onclick(ev: Event, n: VNode) =
       if choosing() or ev.click_of.select: click_item("dial", key)
   discard result[0].styled(enc_style(key))
