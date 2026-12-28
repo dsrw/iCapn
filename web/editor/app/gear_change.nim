@@ -10,7 +10,9 @@
 ##   and where it starts go along with it.
 ## - **Update to the list's map**: the parts the list has for the device now and the gear
 ##   lacks, or has otherwise (`update_items`), put in as picked (`apply_update`); the rest of
-##   the gear (its own parts, names and CCs changed) as it is.
+##   the gear (its own parts, names and CCs changed) as it is. Only once the list's map has
+##   changed since the gear was added or last updated (its `device_hash`, `known_map_hash`):
+##   till then every difference is the user's.
 ##
 ## Pure, no browser (tests/test_editor_model.nim).
 
@@ -234,6 +236,7 @@ proc replace_device*(d: JsonNode, gid: string, k: int) =
   if was{"follows"}.get_bool(false): now["follows"] = %true          # (the user's: the list says none)
   if was{"refresh"} != nil and now.pads.len > 0: now["refresh"] = was["refresh"]
   now["device"] = %known_devices[k].id
+  now["device_hash"] = %known_map_hash(k)
   d["gear"][gid] = now
   d.prune
 
@@ -307,10 +310,12 @@ proc how_it_differs(mine, theirs: JsonNode, kind: string): string =
 
 proc update_items*(d: JsonNode, gid: string): seq[UpdateItem] =
   ## Where gear `gid` and the gear list's map of its device differ: the map's parts it lacks
-  ## (by id), and those it has otherwise. Nothing when the list no longer has its device.
+  ## (by id), and those it has otherwise. Nothing when the list no longer has its device, or
+  ## when its map is as it was when the gear was added or last updated (its `device_hash`):
+  ## then every difference is the user's own (a part renamed, given another CC, deleted).
   let g = d.stored_gear(gid)
   let k = g.listed_device
-  if k < 0: return
+  if k < 0 or g{"device_hash"}.get_str == known_map_hash(k): return
   let lib = listed_gear(k)
   for kind in PART_KINDS:
     for q in lib.parts(kind):
@@ -327,7 +332,11 @@ proc apply_update*(d: JsonNode, gid: string, picked: seq[string]) =
   ## is left to pick again.
   let g = d.stored_gear(gid)
   let k = g.listed_device
-  if k < 0 or picked.len == 0: return
+  if k < 0: return
+  g["device_hash"] = %known_map_hash(k)    # (the list's map seen: what's left unpicked stays the user's)
+  if picked.len == 0:
+    d.prune
+    return
   let lib = listed_gear(k)
   for kind in PART_KINDS:
     for q in lib.parts(kind):

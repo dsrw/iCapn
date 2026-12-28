@@ -1185,6 +1185,9 @@ proc lower_gear(l: var Lowering) =
     if g{"device"} != nil and (g["device"].kind != JString or memory):
       fail("gear '" & gid & "': `device` is the gear list's id it came from, a word" &
            (if memory: " (the Pedal came from none)" else: ""))
+    if g{"device_hash"} != nil and (g["device_hash"].kind != JString or memory or g{"device"} == nil):
+      fail("gear '" & gid & "': `device_hash` is a fingerprint of the gear list's map of its `device`, a word" &
+           (if memory: " (the Pedal came from none)" elif g{"device"} == nil: " (it has no `device`)" else: ""))
     for (key, allowed) in [("controller", @DIALECTS), ("encoding", @ENCODINGS)]:
       let v = g{key}
       if v == nil: continue

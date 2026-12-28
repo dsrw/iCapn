@@ -203,6 +203,11 @@ name and needs none.
   map: ADVANCED-EDITOR.md, "Adding gear"); the pedal keeps it with the rig's source and
   ignores it. Refused on the Pedal, and when it isn't a word; one the list no longer has is
   fine.
+- **`device_hash`**: beside `device`, a fingerprint of the list's map of that device when the
+  gear was added, changed or last updated (`"3fa91c02"`, the editor's): Update to the list's
+  map offers nothing till the list's map has changed since (every difference till then is the
+  user's own). The pedal keeps it and ignores it, as `device`. Refused on the Pedal, without a
+  `device`, and when it isn't a word.
 - **`refresh`** (gear with pads): how often, in whole seconds, the pedal sends
   the lights of the pads it plays again until their controller answers its
   Device Inquiry (CONTROLLERS.md, "Finding the controller"): 0 (never) to 31, 2 when

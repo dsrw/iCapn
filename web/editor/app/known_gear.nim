@@ -71,6 +71,14 @@ proc known_gear_json*(k: int): string =
   let g = $GEAR_LIBRARY[k].gear
   if g.starts_with("{"): g else: $expand_gear(g)
 
+proc known_map_hash*(k: int): string =
+  ## A fingerprint of the gear list's map of device `k` as it is now (FNV-1a of its gear, as
+  ## `known_gear_json` has it; 8 hex digits): gear added or updated from it keeps it as its
+  ## `device_hash`, so Update to the list's map knows whether the list has changed since.
+  var h = 2166136261'u32
+  for c in known_gear_json(k): h = (h xor uint32(ord(c))) * 16777619'u32
+  h.int64.to_hex(8).to_lower_ascii
+
 proc fill_known*(g: JsonNode, k: int) =
   ## Device `k`'s parts (and whether it follows) into gear `g`; its name and
   ## channel are the caller's to set.

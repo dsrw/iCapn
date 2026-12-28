@@ -157,9 +157,15 @@ async function scenario(base) {
     check('...Undo: the Helix again, its looper picked', await until(`__t.doc().gear['${hid}'].device === 'helix' && __t.step(8).part === 'looper'`),
           JSON.stringify(await ev(`[__t.doc().gear['${hid}'].device, __t.step(8)]`)));
 
-    // The list's map: one action it lacks, a list renamed by the user.
+    // The user's own changes, with the list's map as it was: nothing to update.
+    check('...its fingerprint of the list\'s map (device_hash)', /^[0-9a-f]{8}$/.test(await ev(`__t.doc().gear['${hid}'].device_hash`)));
     await patch(`(d) => { const g = d.gear['${hid}']; g.actions = g.actions.filter((a) => a.id !== 'tap');
       g.lists.find((l) => l.id === 'snapshot').name = 'Snap'; }`);
+    await gear(hid);
+    check('a part deleted and one renamed, the list\'s map unchanged: no Update', await until(`/From the gear list/.test(__t.text('.fromlist'))`) &&
+          !/Update to the list/.test(await ev(`__t.text('.fromlist')`)), await ev(`__t.text('.fromlist')`));
+    // The list's map changed since (its fingerprint another): one action it lacks, a list renamed by the user.
+    await patch(`(d) => { d.gear['${hid}'].device_hash = '00000000'; }`);
     await gear(hid);
     check('a part it lacks and one renamed: Update to the list\'s map… (1 new, 1 differ)',
           await until(`/Update to the list's map… \\(1 new, 1 differ\\)/.test(__t.text('.fromlist'))`), await ev(`__t.text('.fromlist')`));
@@ -170,10 +176,10 @@ async function scenario(base) {
             return r.length === 2 && r.some(([t, c]) => /Tap tempo/.test(t) && c) && r.some(([t, c]) => /Snapshot/.test(t) && /“Snap” here/.test(t) && !c); })()`),
           await ev(`__t.text('.dialog.change')`));
     await ev(`__t.click('.dialog.change .btn', 'Update')`);
-    check('...Update: Tap tempo back, the user\'s Snap kept, nothing more to update',
+    check('...Update: Tap tempo back, the user\'s Snap kept (theirs now: not offered again), nothing more to update',
           await until(`!document.querySelector('.dialog.change') && __t.doc().gear['${hid}'].actions.some((a) => a.id === 'tap') &&
                        __t.doc().gear['${hid}'].lists.find((l) => l.id === 'snapshot').name === 'Snap' &&
-                       /\\(1 differ\\)/.test(__t.text('.fromlist'))`),
+                       !/Update to the list/.test(__t.text('.fromlist'))`),
           JSON.stringify(await ev(`[__t.text('.fromlist')]`)));
 
     // A device the list no longer has: it works on, without Change… or Update.

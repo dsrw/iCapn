@@ -524,6 +524,7 @@ proc apply_template*(d: JsonNode, id, tpl: string) =
     g.fill_known(dv)
     if known_devices[dv].channel > 0: g["channel"] = %known_devices[dv].channel
     g["device"] = %known_devices[dv].id     # (where it came from: Change…, Update, its notes)
+    g["device_hash"] = %known_map_hash(dv)   # (the list's map of it as it was: Update)
   let name = g{"name"}.get_str
   if name == "Gear" or (name.starts_with("Gear ") and name[5 .. ^1].all_it(it in Digits)):
     var names: seq[string]

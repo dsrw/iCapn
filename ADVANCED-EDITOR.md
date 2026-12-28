@@ -385,13 +385,17 @@ nothing for most devices), and:
   controls it plays and knobs to edit follow; a part's own steps (When chosen, When it turns
   on) and where it starts go with it; what doesn't match is left to pick again, never something
   else in its place (a pad played that's gone takes its control with it, as deleting it does).
-- **Update to the list's map…** ("2 new, 1 differ"), when the list's map of the device has parts
-  the gear lacks (by id) or has otherwise. It lists them, ticked: what the gear lacks; not
-  ticked: what it has otherwise ("“Snap” here", "CC 70 here, 69 in the list"): the gear doesn't
-  remember what the list said when it was added, so a difference may be the user's own (a name,
-  a CC) or the list's since, and stays as it is unless ticked. A part ticked takes the list's
-  form, keeping its own steps and where it starts; what used an option the list's lacks is
-  left to pick again (said before). The gear's own parts, name and channel stay.
+- **Update to the list's map…** ("2 new, 1 differ"), once the list's map of the device has
+  changed since the gear was added, changed or last updated (the gear keeps a fingerprint of
+  it, `device_hash`; till it changes every difference is the user's own: a part renamed, given
+  another CC, deleted, and none is offered), when that map has parts the gear lacks (by id) or
+  has otherwise. It lists them, ticked: what the gear lacks; not ticked: what it has otherwise
+  ("“Snap” here", "CC 70 here, 69 in the list"): a difference may be the user's own or the
+  list's since (the fingerprint says the map changed, not which part), and stays as it is
+  unless ticked. A part ticked takes the list's form, keeping its own steps and where it
+  starts; what used an option the list's lacks is left to pick again (said before). Updating
+  takes the map's fingerprint: what was left unticked is the user's from then on, not offered
+  again till the list changes again. The gear's own parts, name and channel stay.
 - Gear whose device the list no longer has works as it is ("which no longer has it"), without
   either. Gear set up by hand says so, with **Find it in the gear list…** (Change…, its uses
   kept where the names match); blank gear's What is it? fills itself in, as before.

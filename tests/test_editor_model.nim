@@ -2983,9 +2983,34 @@ suite "gear that remembers its device (Change…, Update)":
     d.gear(g)["name"] = %"Loop box"
     check not d.default_named(g) and replace_plan(d, g, known_device("helix")).name == "Loop box"
 
+  test "Update to the list's map: nothing while the list's map is as it was (every difference the user's)":
+    var (d, g) = listed("helix")
+    let k = known_device("helix")
+    check d.gear(g){"device_hash"}.get_str == known_map_hash(k) and known_map_hash(k).len == 8
+    check known_map_hash(k) != known_map_hash(known_device("line6_hx_stomp"))
+    d.gear(g).list_part("snapshot")["name"] = %"Snap"              # renamed
+    d.delete_part(g, "tap")                                        # deleted on purpose: not offered again
+    check update_items(d, g).len == 0 and d.problems.len == 0
+    uploads(d)                                                     # (the format takes it)
+    d.gear(g)["device_hash"] = %"00000000"                         # added from the list as it was before
+    check update_items(d, g).len == 2
+    d.apply_update(g, @[])                                         # nothing picked: both kept, as the user's
+    check d.gear(g){"device_hash"}.get_str == known_map_hash(k) and update_items(d, g).len == 0
+    check d.gear(g).action("tap") == nil and d.gear(g).list_part("snapshot")["name"].get_str == "Snap"
+    var c = d.copy
+    c.replace_device(g, known_device("line6_hx_stomp"))                  # Change…: the other's fingerprint
+    check c.gear(g){"device_hash"}.get_str == known_map_hash(known_device("line6_hx_stomp"))
+    var bad = d.copy
+    bad["gear"][g]["device_hash"] = %3
+    check "device_hash" in pedal_upload(bad).error
+    bad = d.copy
+    bad["gear"][g].delete "device"
+    check "device_hash" in pedal_upload(bad).error
+
   test "Update to the list's map: what it lacks added, what differs only when picked, the user's own kept":
     var (d, g) = listed("helix")
     check update_items(d, g).len == 0
+    d.gear(g)["device_hash"] = %"00000000"                         # (the list's map changed since)
     let gg = d.gear(g)
     gg.list_part("snapshot")["name"] = %"Snap"                     # the user's: renamed
     gg.toggle_part("looper")["cc"] = %99                           # the user's: another CC
@@ -3006,8 +3031,9 @@ suite "gear that remembers its device (Change…, Update)":
     let g2 = d2.gear(g)
     check g2.action("tap") != nil and g2.list_part("snapshot")["name"].get_str == "Snap"
     check g2.toggle_part("looper")["cc"].get_int == 99 and g2.knobs.len == d.gear(g).knobs.len
-    check update_items(d2, g).len == 2
-    d2.apply_update(g, @["looper", "snapshot"])                    # picked: the list's, its steps kept
+    check update_items(d2, g).len == 0                             # (the rest kept as the user's: the map's seen)
+    d2 = d.copy
+    d2.apply_update(g, @["tap", "looper", "snapshot"])             # picked: the list's, its steps kept
     check d2.gear(g).toggle_part("looper")["cc"].get_int != 99 and d2.gear(g).list_part("snapshot")["name"].get_str == "Snapshot"
     check d2.gear(g).toggle_part("looper")["do_on"].len == 1 and update_items(d2, g).len == 0
     check d2.control(sw(1)).steps[0]["part"].get_str == "next_snapshot" and d2.problems.len == 0
