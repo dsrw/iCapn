@@ -2407,18 +2407,46 @@ proc folded_ids(): seq[string] =
   for s in ($storage_get(cstring(FOLDED_KEY & doc.rig_id))).split(','):
     if s != "": result.add s
 
+proc band_empty(id: string): bool =
+  ## A section with nothing in it: the groups with none, the gear with none (a rig with no
+  ## device has its own chip there).
+  case id
+  of "groups": doc.group_ids.len == 0
+  of "gear": doc.own_gear_ids.len == 0 and drawn.present
+  else: false
+
+proc set_folded_ids(ids: seq[string]) =
+  if ids.len == 0: storage_drop(cstring(FOLDED_KEY & doc.rig_id))
+  else: storage_set(cstring(FOLDED_KEY & doc.rig_id), cstring(ids.join(",")))
+
 proc folded(id: string): bool =
   ## A section of the left folded to its title bar ("groups", "gear", "pedal", or a controller's
-  ## gear id), kept per rig. Open while something is being picked or a group's gear chosen (the
-  ## left is where those are).
-  picking == nil and group_edit == "" and id in folded_ids()
+  ## gear id), kept per rig ("+id": one with nothing in it, opened). Empty, folded unless opened.
+  ## Open while something is being picked or a group's gear chosen (the left is where those are).
+  if picking != nil or group_edit != "": false
+  elif band_empty(id): "+" & id notin folded_ids()
+  else: id in folded_ids()
 
 proc toggle_fold(id: string) =
   var ids = folded_ids()
-  let k = ids.find(id)
-  if k >= 0: ids.delete k else: ids.add id
-  if ids.len == 0: storage_drop(cstring(FOLDED_KEY & doc.rig_id))
-  else: storage_set(cstring(FOLDED_KEY & doc.rig_id), cstring(ids.join(",")))
+  let key = if band_empty(id): "+" & id else: id
+  let k = ids.find(key)
+  if k >= 0: ids.delete k else: ids.add key
+  set_folded_ids(ids)
+
+var band_counts: (string, int, int)      ## the rig, and how many groups and gear it had when last drawn
+
+proc unfold_added() =
+  ## A section something was added to opens (and an empty one opened, once it has something,
+  ## goes back to folding when it's emptied).
+  let now = (doc.rig_id, doc.group_ids.len, doc.own_gear_ids.len)
+  if now[0] == band_counts[0]:
+    var ids = folded_ids()
+    let before = ids.len
+    for (id, was, n) in [("groups", band_counts[1], now[1]), ("gear", band_counts[2], now[2])]:
+      if n > was: ids.keep_if(proc (s: string): bool = s != id and s != "+" & id)
+    if ids.len != before: set_folded_ids(ids)
+  band_counts = now
 
 proc band_head(id, title: string, rest: seq[VNode] = @[], said = "", cls = "", lead: seq[VNode] = @[]): VNode =
   ## A section's title bar, all of it a button that folds the section to it and opens it again
@@ -3285,6 +3313,7 @@ proc pedal_head(dname: string): VNode =
   if drawn.name != dname: result.set_attr("title", (if folded("pedal"): "Show " else: "Fold away ") & drawn.name)
 
 proc left(): VNode =
+  unfold_added()
   let rel = links(sel)
   let n_probs = probs.len + (if err_shown(): 1 else: 0)
   result = build_html(section(class = "left", id = "left")):

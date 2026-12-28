@@ -107,11 +107,26 @@ async function scenario(base) {
                        !document.querySelector('#left .startcard')`),
           JSON.stringify(await ev(`[__t.doc().name, __t.rigs(), document.querySelectorAll('#left .sws .sw').length]`)));
 
+    // Sections with nothing in them folded; something added to one opens it.
+    const band = (name) => `[...document.querySelectorAll('#left .bandhead')].find((h) => h.querySelector('h6')?.textContent === '${name}')`;
+    check('...its groups (none): folded, saying so', await ev(`${band('Groups')}.classList.contains('shut') &&
+          ${band('Groups')}.querySelector('.said')?.textContent === 'none'`), await ev(`${band('Groups')}.outerHTML`));
+    await patch(`(d) => { for (const k of Object.keys(d.gear)) if (k !== 'pedal') delete d.gear[k];
+      d.controls = (d.controls || []).filter((c) => c.kind === 'switch' && !JSON.stringify(c).includes('"gear"')); d.groups = []; }`);
+    check('...no gear: folded', await until(`${band('Gear')}?.classList.contains('shut') && !document.querySelector('#left .chips')`),
+          await ev(`${band('Gear')}?.outerHTML`));
+    await ev(`${band('Gear')}.click(); 1`);
+    check('...opened (empty): No gear yet', await until(`/No gear yet/.test(__t.text('#left .chips'))`));
+    await ev(`${band('Gear')}.click(); 1`);
+    await until(`${band('Gear')}.classList.contains('shut')`);
+
     // A Helix from the gear list, used by two switches.
     await ev(`__t.click('.bar .btn', '+ Gear')`);
     await until(`__t.open()`);
     await ev(`__t.type('line 6 helix'); __t.key('Enter')`);
     const hid = await until(`Object.entries(__t.doc().gear).find(([k, g]) => g.device === 'helix')?.[0]`);
+    check('...the gear, folded while it had none, opened by the Helix added', await until(`!${band('Gear')}.classList.contains('shut') &&
+          !!document.querySelector('#left .chips [data-t="gear"]')`), await ev(`${band('Gear')}.outerHTML`));
     check('a Helix added from the gear list remembers it (device: "helix")', !!hid, JSON.stringify(await ev(`Object.values(__t.doc().gear).map((g) => [g.name, g.device])`)));
     await patch(`(d) => { d.controls = (d.controls || []).filter((c) => !(c.kind === 'switch' && (c.index === 7 || c.index === 8)));
       d.controls.push({ kind: 'switch', index: 7, on: { press: [{ op: 'pick', gear: '${hid}', part: 'preset', option: '01b' }] } },

@@ -638,7 +638,8 @@ in sections, full width and shaded in turn (two close colors): Groups, Gear, the
 pedal (its page tabs with it), then each controller. Each has a title bar, all of it
 a button but its own buttons and menus (the pedal's device menu, Restart, Settings):
 a click **folds** the section to it (folded, the groups' and gear's say how many),
-kept per rig in the browser; picking something for a step or choosing a group's gear
+kept per rig in the browser; one with nothing in it starts folded, and anything added
+to a section opens it; picking something for a step or choosing a group's gear
 shows them all again meanwhile. The lines from what's selected to what it's
 connected to leave each from the side facing the other, at the nearest point of it.
 **Built.**
