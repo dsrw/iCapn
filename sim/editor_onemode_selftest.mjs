@@ -460,6 +460,10 @@ async function touch(base) {
     await b.send('Page.navigate', { url: `${base}/web/editor/app/?example` });
     await until(`__sims.length > 0 && !!document.querySelector('#left .sw')`, 15000);
     await ev(H);
+    check('a phone: the panel\'s button at the top row\'s right end (the rest wrapping under it)', await ev(`(() => { const p = document.querySelector('.bar>.panelbtn').getBoundingClientRect(),
+          d = document.querySelector('.docname').getBoundingClientRect(), g = [...document.querySelectorAll('.barend .btn')].pop().getBoundingClientRect();
+          return Math.abs(p.top - d.top) < 6 && innerWidth - p.right <= 22 && g.top > p.bottom && innerWidth - g.right <= 22; })()`),
+          await ev(`JSON.stringify([document.querySelector('.bar>.panelbtn'), document.querySelector('.docname'), [...document.querySelectorAll('.barend .btn')].pop()].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; }).concat([innerWidth]))`));
     check('a touch screen: Select, at first', await ev(`document.querySelector('.bar .btn.pick')?.getAttribute('aria-pressed') === 'true'`));
     await ev(`__t.setting('play')`);
     check('...no double-tap zoom, no text selected outside fields (the MIDI log\'s copyable)', await ev(`(() => {
@@ -601,8 +605,8 @@ async function words(base) {
     await ev(`document.querySelector('.rbody .step .pickbtn').click(); 1`);
     await frame();
     const banner = await ev(`__t.text('.banner')`);
-    check('picking gear to turn on and off: the Pedal has its tuner, so the banner offers the pedal itself too',
-          /or the pedal itself, on the drawing/.test(banner) && /around the switches/.test(banner), banner);
+    check('picking gear to turn on and off: a line on what to do (what it can pick is marked: the pedal too, its tuner)',
+          banner === 'Pick gear to turn on and off, or + Gear for new gear.Cancel' && (await ev(`!!document.querySelector('#left .pedal.target')`)), banner);
     check('no page errors', b.errors.length === 0, b.errors.join(' | '));
   } finally {
     b.close();
@@ -658,9 +662,27 @@ async function short(base) {
       const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.bottom <= innerHeight && !!at && e.contains(at); })()`;
     check('picking gear: the Gear tab, the banner\'s Cancel in sight over the panel', await until(`document.querySelector('.shorttabs .tab.on')?.textContent === 'Gear' &&
           ${inSight('.bar>.banner .btn')}`, 3000), await ev(`document.querySelector('.shorttabs .tab.on')?.textContent`));
+    const marks = await ev(`[...document.querySelectorAll('.shorttabs .tab')].map((x) => x.textContent + ':' + ['on', 'offers', 'none'].filter((c) => x.classList.contains(c)).join('+')).join(',')`);
+    check('...the tabs: the one shown solid, those with something to pick marked (the pedal: its switches), the rest dimmed',
+          marks === 'Screen:none,Groups:none,Gear:on+offers,Pedal:offers,MiniLab 3:none', marks);
+    check('...the panel\'s button at the top row\'s right end', await ev(`(() => { const p = document.querySelector('.bar>.panelbtn').getBoundingClientRect(),
+          d = document.querySelector('.docname').getBoundingClientRect(); return Math.abs(p.top + p.height / 2 - (d.top + d.height / 2)) < 4 && innerWidth - p.right <= 14; })()`));
+    const bar = await ev(`JSON.stringify({ made: [...document.querySelectorAll('.bar .btn.target')].map((x) => x.textContent),
+      off: [...document.querySelectorAll('.bar button:disabled')].map((x) => x.getAttribute('aria-label') || x.textContent.trim()),
+      banks: !!document.querySelector('.padbank.dimmed') && [...document.querySelectorAll('.padbank button')].every((x) => x.disabled) })`);
+    check('...+ Gear marked (it makes the gear picked); the rest of the bar off; the MiniLab\'s banks dimmed (no pad picks gear)',
+          (() => { const o = JSON.parse(bar); return o.made.join() === '+ Gear' && ['Select', 'Play', '+ Group', 'Panel'].every((x) => o.off.includes(x)) &&
+            o.off.some((x) => /Clovis Comet/.test(x)) && o.banks; })(), bar);
     await ev(`document.querySelector('.bar>.banner .btn').click(); 1`);
     check('...cancelled: the panel back', await until(`!document.querySelector('.bar>.banner') && !!document.querySelector('.right.open') &&
           getComputedStyle(document.querySelector('.right')).visibility === 'visible'`, 3000));
+    await ev(`document.querySelector('.rbody .step .pickbtn').click(); 1`);
+    await until(`!!document.querySelector('.bar>.banner')`, 3000);
+    await ev(`[...document.querySelectorAll('#left .target[data-t="gear"]')].find((e) => /TH-U Bass/.test(e.textContent)).click(); 1`);
+    check('...a pick made: the panel back, the button it was made from focused, showing it', await until(`!!document.querySelector('.right.open') &&
+          getComputedStyle(document.querySelector('.right')).visibility === 'visible' && document.activeElement?.matches('.rbody .pickbtn') &&
+          /TH-U Bass/.test(document.activeElement.textContent)`, 3000), await ev(`document.activeElement?.className + ' ' + document.activeElement?.textContent`));
+    check('no lines in a short window (a section at a time)', await ev(`!document.querySelector('#lines path')`));
     check('no page errors', b.errors.length === 0, b.errors.slice(0, 3).join(' | '));
   } finally {
     b.close();

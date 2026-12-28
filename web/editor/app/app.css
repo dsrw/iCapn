@@ -55,8 +55,18 @@ a:hover{text-decoration:underline}
 .bar>.menuwrap{flex:0 1 auto;min-width:48px}
 .bar .docname{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container(max-width:600px){.left .brand{display:none}.bar{gap:6px}}
-/* A phone: two rows, the rig and its history over what's added. */
-@container(max-width:460px){.bar{flex-wrap:wrap;row-gap:8px}.bar>.grow{flex-basis:100%;height:0}.bar>.seg{margin-left:auto}}
+/* Narrower: two rows, the rig and its history over what's added (at the right); the panel's
+   button at the first row's right end (one row: the last) */
+.bar>.panelbtn{order:1}
+@container(max-width:600px){.bar{flex-wrap:wrap;row-gap:8px}.bar>.grow{flex-basis:100%;height:0}.bar>.panelbtn{order:0;margin-left:auto}}
+/* Select / Play, + Group, + Gear and the panel's button together, at the right (on a row of their own too) */
+.bar>.barend{display:flex;align-items:center;gap:inherit;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+/* picking: the rest of the bar out of reach (what's disabled shows so; Connect and ⚠ too) */
+.app.picking .bar .connect,.app.picking .bar .pedalconn,.app.picking .bar .probs{opacity:.4;pointer-events:none}
+.bar .btn:disabled,.bar .docname:disabled{opacity:.4}
+/* a pick made: what it was for, lit a moment */
+@keyframes justpicked{from{box-shadow:0 0 0 3px var(--accent)}to{box-shadow:0 0 0 3px transparent}}
+.justpicked{animation:justpicked 1.6s ease-out}
 .brand{font-weight:800;font-size:17px;font-stretch:112%}
 .docname{color:var(--dim)}
 .grow{flex:1}
@@ -649,8 +659,12 @@ html.panel-doc .panelhead{display:none}
   text-transform:uppercase;color:var(--dim);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
 .shorttabs .tab:hover{color:var(--ink);background:var(--raise)}
 .shorttabs .tab.on{background:var(--accent-soft);color:var(--accent)}
+/* picking: the tab shown solid (as what's "now"), those with something to pick washed and dashed (as
+   the targets on the left), the rest dimmed */
+.shorttabs .tab.offers{background:var(--accent-soft);color:var(--accent);border:1px dashed var(--accent);padding:3px 9px}
+.shorttabs .tab.on.offers,.shorttabs .tab.on.none{background:var(--accent);color:#1a0f04;border:1px solid var(--accent);padding:3px 9px}
+.shorttabs .tab.none:not(.on){opacity:.45}
 .app.short .bar>.banner{margin:2px -12px -4px;padding:5px 12px;font-size:12px}
-.app.short .bar>.banner br,.app.short .bar>.banner small{display:none}
 .app.short .bandhead{display:none}
 .app.short .band.away{display:none}
 .app.short .band{margin:0 -12px;padding:6px 12px 0;background:none}

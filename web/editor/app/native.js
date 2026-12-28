@@ -32,6 +32,18 @@
   // The panel's over the pedal: a narrow window, or in the app, a sheet (the app says).
   window.icapNarrow = () => (window.icapNative ? !!window.icapNative.compact
     : window.matchMedia('(max-width: 820px)').matches);
+  // A pick made: the button it was made from (`data-pk`, in the panel) brought into sight,
+  // focused, and lit a moment, so it's clear what was set.
+  window.icapFocusPicked = (key) => {
+    const el = window.icapQAll('[data-pk]').find((e) => e.dataset.pk === key);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center' });
+    el.focus({ preventScroll: true });
+    // (a narrow window's panel coming back is hidden till it has slid in: focused then)
+    setTimeout(() => { if (el.isConnected && el.ownerDocument.activeElement !== el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); } }, 260);
+    el.classList.remove('justpicked'); void el.offsetWidth; el.classList.add('justpicked');
+    setTimeout(() => el.classList.remove('justpicked'), 1600);
+  };
   // A short window (a plugin's in a host, a phone on its side): 450px is `short_window()`'s.
   window.icapShort = () => window.matchMedia('(max-height: 450px)').matches;
   // There, the left's section shown (`.band.on`) scaled to fit the window's height, its drawing

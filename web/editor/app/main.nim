@@ -71,6 +71,7 @@ proc mouse_focus(on: bool) {.importjs: "((on) => icapForDocs((d) => d.documentEl
 proc narrow(): bool {.importjs: "icapNarrow()".}
 proc short_window(): bool {.importjs: "icapShort()".}
 proc fit_short(on: bool) {.importjs: "icapFitShort(#)".}
+proc focus_picked(key: cstring) {.importjs: "icapFocusPicked(#)".}
 proc native_app(): bool {.importjs: "(!!window.icapNative)".}
   ## The panel's over the pedal (a narrow window; in the app, a sheet: native.js).
   ## A window too narrow for the panel beside the pedal (app.css): it opens over it.
@@ -318,6 +319,7 @@ var
   short_was = false         ## the window short when last drawn (a resize across redraws)
   tab_pick: Pick            ## the pick, and the group choosing its gear, its tab was chosen for
   tab_group = ""
+  pick_focus = ""           ## a pick just made: its button in the panel, focused next frame
   notice = ""
   notice_act: proc ()           ## the notice's button ("Undo"), if any
   notice_label = "Undo"         ## what its button says
@@ -1786,8 +1788,20 @@ proc start_pick(key, prompt: string, want: Want, current: seq[(string, string)],
     picking = nil
     return
   group_edit = ""
-  picking = Pick(key: key, prompt: prompt, want: want, current: current, many: many, done: done,
-                 no_memory: no_memory, use: use, part_done: part_done, part: part, ctl_ok: ctl_ok)
+  # Made: the panel shown again (a narrow window's was put aside), what it was picked for focused.
+  proc made() =
+    panel_open = true
+    pick_focus = key
+  let done_then = proc (t, id: string) =
+    done(t, id)
+    made()
+  var part_then: proc (gid, pid: string) = nil
+  if part_done != nil:
+    part_then = proc (gid, pid: string) =
+      part_done(gid, pid)
+      made()
+  picking = Pick(key: key, prompt: prompt, want: want, current: current, many: many, done: done_then,
+                 no_memory: no_memory, use: use, part_done: part_then, part: part, ctl_ok: ctl_ok)
 
 proc click_item(t, id: string) =
   if picking != nil and picking.ctl_ok != nil:     # a control to mirror: the control itself
@@ -2402,9 +2416,9 @@ proc switch_grid(rel: seq[(string, string)]): VNode =
         else: span(class = "swgap")
   discard result.styled("--cols:" & $cols)
 
-proc bank_button(gid: string, b, now: int): VNode =
-  ## Bank A or B of a MiniLab's pads: the one the drawing shows.
-  build_html(button(class = if b == now: "on" else: "", `aria-pressed` = (if b == now: "true" else: "false"))):
+proc bank_button(gid: string, b, now: int, off = false): VNode =
+  ## Bank A or B of a MiniLab's pads: the one the drawing shows (`off`: picking, and no pad picks).
+  build_html(button(class = (if b == now: "on" else: ""), `aria-pressed` = (if b == now: "true" else: "false"), disabled = off)):
     text "Bank " & (if b == 0: "A" else: "B")
     proc onclick(ev: Event, v: VNode) = lab_bank[gid] = b
 
@@ -2539,9 +2553,11 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
               let banked = arturia and g.pads.len > PADS_A_BANK
               let bank = if banked: lab_bank.get_or_default(gid, 0) else: 0
               if banked:
-                tdiv(class = "seg padbank", role = "group", `aria-label` = "Pad bank"):
-                  bank_button(gid, 0, bank)
-                  bank_button(gid, 1, bank)
+                # (picking: dimmed when none of its pads is one it picks, in either bank)
+                let off = choosing() and g.pads.all_it(item_class("pad", gid & "/" & it.part_id, rel) in ["dimmed", ""])
+                tdiv(class = "seg padbank" & (if off: " dimmed" else: ""), role = "group", `aria-label` = "Pad bank"):
+                  bank_button(gid, 0, bank, off)
+                  bank_button(gid, 1, bank, off)
               tdiv(class = "padcells"):
                 for k, p in g.pads:
                   if not banked or k div PADS_A_BANK == bank: pad_cell(gid, p, rel)
@@ -3350,8 +3366,31 @@ proc short_follow() =
   if short_tab == "": short_tab = $storage_get(SHORT_TAB_KEY)
   if short_tabs_of().all_it(it[0] != short_tab): short_tab = "pedal"
 
+proc offers(c: string): bool = c.starts_with("target") or c in ["member", "out"]
+  ## An item's class while picking (or choosing a group's gear): one it takes.
+
+proc tab_offers(id: string): bool =
+  ## Picking (or choosing a group's gear): a short window's section with something it takes.
+  if not choosing(): return false
+  case id
+  of "screen": false
+  of "groups": doc.group_ids.any_it(offers(item_class("group", it, @[])))
+  of "gear": doc.own_gear_ids.any_it(offers(item_class("gear", it, @[])))
+  of "pedal":
+    pedal_pickable() or (group_edit != "" and drawn.present) or
+      (1 .. drawn.switches).to_seq.any_it(offers(item_class("switch", $it, @[]))) or
+      (1 .. drawn.jacks).to_seq.any_it(offers(item_class("exp", $it, @[]))) or
+      (drawn.encoder and offers(item_class("enc", "0", @[])))
+  else:
+    let g = doc.gear(id)
+    g != nil and (offers(item_class("gear", id, @[])) or
+      g.pads.any_it(offers(item_class("pad", id & "/" & it.part_id, @[]))) or
+      (g.dials & g.faders & g.encoders).any_it(offers(item_class("dial", id & "/" & it.part_id, @[]))))
+
 proc short_tab_button(id, name: string): VNode =
-  build_html(button(class = "tab" & (if id == short_tab: " on" else: ""), role = "tab",
+  let pick = choosing()
+  build_html(button(class = "tab" & (if id == short_tab: " on" else: "") &
+                            (if not pick: "" elif tab_offers(id): " offers" else: " none"), role = "tab",
                     `aria-selected` = (if id == short_tab: "true" else: "false"), title = name)):
     text name
     proc onclick(ev: Event, n: VNode) =
@@ -3370,32 +3409,15 @@ proc short_tabs(): VNode =
         for r in pad_link(short_tab, g.dialect == "minilab3"): r
 
 proc banner(): VNode =
-  if picking != nil and picking.ctl_ok != nil:
-    return build_html(tdiv(class = "banner")):
-      p:
-        text picking.prompt
-        br()
-        small: text "Click one marked on the pedal's drawing. Esc cancels."
-      button_to("Cancel", proc () = picking = nil)
+  ## Picking (or a group's gear chosen): what to do, in a line (what it can pick is marked), and
+  ## Cancel (Done).
   if picking != nil:
-    let now = if picking.current.len > 0:
-                (if picking.many: "The ones marked “now” are already in it. " else: "The one marked “now” is what it has. ")
-              else: ""
-    return build_html(tdiv(class = "banner")):
-      p:
-        text picking.prompt
-        br()
-        small: text now & "Click one on the left" &
-                    (if not drawing_offers(): ""
-                     elif pedal_pickable(): " (the pedal's own on its drawing: a switch, or around the switches)"
-                     else: " (or a switch on the pedal's drawing)") &
-                    ", or + " & (if picking.want == W_GROUP: "Group" else: "Gear") &
-                    " to make a new one. Esc cancels."
+    return build_html(tdiv(class = "banner", role = "status")):
+      p: text picking.prompt
       button_to("Cancel", proc () = picking = nil)
   if group_edit != "":
-    return build_html(tdiv(class = "banner")):
-      p: text "Choosing what " & doc.group(group_edit).name_of("the group") & " sets: click gear on the left to add it or take it out " &
-              "(a switch with states, or the pedal around the switches, for the pedal's own)."
+    return build_html(tdiv(class = "banner", role = "status")):
+      p: text "Click gear to add it to " & doc.group(group_edit).name_of("the group") & " or take it out."
       button_to("Done", proc () = group_edit = "", "btn primary")
   build_html(tdiv(class = "nobanner"))
 
@@ -3440,20 +3462,23 @@ proc left(): VNode =
   if short_was: short_follow()
   let rel = links(sel)
   let n_probs = probs.len + (if err_shown(): 1 else: 0)
+  let busy = choosing()                    # (picking: the bar's buttons off, but what makes one)
+  let makes_group = picking != nil and picking.ctl_ok == nil and picking.want == W_GROUP
+  let makes_gear = picking != nil and picking.ctl_ok == nil and picking.want != W_GROUP
   result = build_html(section(class = "left", id = "left")):
     tdiv(class = "bar"):
       span(class = "brand"): text "iCap'n"
       tdiv(class = "menuwrap"):
-        button(class = "docname", title = "Your rigs, examples, files"):
+        button(class = "docname", title = "Your rigs, examples, files", disabled = busy):
           text doc.rig_name & " ▾"
           proc onclick(ev: Event, n: VNode) =
             open_menu = (if open_menu == "name": "" else: "name")
             if open_menu == "name": load_pedal_saved()
         if open_menu == "name": name_menu()
-      button(class = "btn icon", title = "Undo (⌘Z)", disabled = past.len == 0):
+      button(class = "btn icon", title = "Undo (⌘Z)", disabled = past.len == 0 or busy):
         verbatim(UNDO_ICON)
         proc onclick(ev: Event, n: VNode) = undo()
-      button(class = "btn icon", title = "Redo (⇧⌘Z)", disabled = future.len == 0):
+      button(class = "btn icon", title = "Redo (⇧⌘Z)", disabled = future.len == 0 or busy):
         verbatim(REDO_ICON)
         proc onclick(ev: Event, n: VNode) = redo()
       pedal_controls()
@@ -3463,15 +3488,20 @@ proc left(): VNode =
             text "⚠ " & $n_probs
             proc onclick(ev: Event, n: VNode) = open_menu = (if open_menu == "problems": "" else: "problems")
           if open_menu == "problems": problems_menu()
+      panel_button()                                 # (the first row's right end, or the bar's: app.css)
       span(class = "grow")
-      if dev:
-        a(class = "btn link", href = "../index.html", title = "The document as text (for development)"): text "Text"
-      pick_button()
-      button_to("+ Group", add_group_clicked)
-      button(class = "btn", title = "Something you send MIDI to"):
-        text "+ Gear"
-        proc onclick(ev: Event, n: VNode) = add_gear_clicked()
-      panel_button()
+      tdiv(class = "barend"):                        # (wrapped to a second row: at its right)
+        if dev:
+          a(class = "btn link", href = "../index.html", title = "The document as text (for development)"): text "Text"
+        pick_button()
+        button(class = "btn" & (if makes_group: " target" else: ""), disabled = busy and not makes_group,
+               title = (if makes_group: "A new group, picked" else: "A group: gear set together")):
+          text "+ Group"
+          proc onclick(ev: Event, n: VNode) = add_group_clicked()
+        button(class = "btn" & (if makes_gear: " target" else: ""), disabled = busy and not makes_gear,
+               title = (if makes_gear: "New gear, picked" else: "Something you send MIDI to")):
+          text "+ Gear"
+          proc onclick(ev: Event, n: VNode) = add_gear_clicked()
       if short_was: short_tabs()
       banner()                                       # (picking: under the bar, where it stays in sight)
     screen_band()
@@ -4149,22 +4179,20 @@ proc target_button(key, prompt: string, w: Want, t, id: string, done: proc (t, i
   let empty_words = if w == W_GROUP: "Pick a group…" else: "Pick gear…"
   build_html(button(class = "pickbtn" & (if target == nil: " empty" else: "") & (if mem: " mem" else: "") &
                            (if picking != nil and picking.key == key: " active" else: ""),
-                   title = "Click, then pick on the left")):
+                   title = "Click, then pick on the left", `data-pk` = key)):
     text(if shown != "": shown elif target != nil: target.name_of(id) else: empty_words)
     proc onclick(ev: Event, v: VNode) =
-      let pedal_too = not no_memory and doc.gear(PEDAL_ID).can_use(w, use)
-      let too = if pedal_too: " (or the pedal itself, on the drawing)" else: ""
+      # (What it can pick is marked on the left: the banner says what it's for, and + Gear or + Group.)
       let words = case w
-        of W_ONOFF: "gear that turns on and off" & (if pedal_too: too
-                    else: " (the Pedal has nothing to turn on and off until you give it a Yes or no)")
-        of W_OPTIONS: "gear with options" & too
-        of W_ACTION: "gear with actions"
-        of W_KNOB: "gear with a knob" & too
-        of W_STATE: "gear" & too
-        of W_PAD: "gear with pads"
-        else: "a group"
-      start_pick(key, prompt & ": pick " & words & ".", w, (if id == "": @[] else: @[(t, id)]), false,
-                 done, no_memory, use, part_done, part)
+        of W_ONOFF: "Pick gear to turn on and off"
+        of W_OPTIONS: "Pick gear with options"
+        of W_ACTION: "Pick gear with actions"
+        of W_KNOB: "Pick gear with a knob"
+        of W_STATE: "Pick gear"
+        of W_PAD: "Pick gear with pads"
+        else: "Pick a group"
+      start_pick(key, words & (if w == W_GROUP: ", or + Group for a new one." else: ", or + Gear for new gear."),
+                 w, (if id == "": @[] else: @[(t, id)]), false, done, no_memory, use, part_done, part)
 
 proc part_choice_shown(g: JsonNode, kind: string, use: PartUse): bool =
   ## Which of its parts, beside the gear: the Pedal's, gear's knobs and
@@ -5449,11 +5477,10 @@ proc turn_knobs(s: Slot, key, who: string): VNode =
       if xs.len == 0: hint("Doesn't turn anything yet.")
       for n in 0 ..< xs.len: knob_row(s, key, who, n)
     tdiv:
-      button(class = "btn" & (if picking != nil and picking.key == add: " active" else: "")):
+      button(class = "btn" & (if picking != nil and picking.key == add: " active" else: ""), `data-pk` = add):
         text "+ Add a knob"
         proc onclick(ev: Event, v: VNode) =
-          start_pick(add, (if dial: "Pick gear with a knob for " & who & " to turn."
-                           else: "Pick gear with a knob (or the Pedal: its brightness, its numbers) for " & who & " to turn."),
+          start_pick(add, "Pick gear with a knob for " & who & " to turn, or + Gear for new gear.",
                      W_KNOB, @[], false, proc (t, id: string) =
               edit_ctl(s, proc (d, c: JsonNode) =
                 c.drop "same_as"
@@ -5496,7 +5523,7 @@ proc mirror_words(me: Slot): string =
 proc pick_mirror(me: Slot, what: string) =
   ## What `me` mirrors, picked on the pedal's drawing (one of its shape: `same_refusal`).
   start_pick(me.mirror_key,
-             "Pick what " & what & " mirrors on the pedal's drawing: " & mirror_words(me) & ".",
+             "Pick what " & what & " mirrors: " & mirror_words(me) & ".",
              W_NONE, @[], false, proc (tt, ii: string) =
       let to = slot_of_sel(Sel(t: tt, id: ii))
       edit(proc (d: JsonNode) = d.set_same(me, to, cur_page())),
@@ -7167,11 +7194,11 @@ proc pick_button(): VNode =
   ## them; Esc goes to Play.
   let on = click_use == CLICK_EDIT
   build_html(tdiv(class = "seg", role = "group", `aria-label` = "What a click does")):
-    button(class = "btn icon pick" & (if on: " on" else: ""), `aria-label` = "Select", `aria-pressed` = (if on: "true" else: "false"),
+    button(class = "btn icon pick" & (if on: " on" else: ""), `aria-label` = "Select", `aria-pressed` = (if on: "true" else: "false"), disabled = choosing(),
            title = "Select (V): a click on a switch, a group or gear selects it to edit; " & select_words() & "-click plays it"):
       verbatim(PICK_ICON)
       proc onclick(ev: Event, v: VNode) = click_use = CLICK_EDIT
-    button(class = "btn icon play" & (if on: "" else: " on"), `aria-label` = "Play", `aria-pressed` = (if on: "false" else: "true"),
+    button(class = "btn icon play" & (if on: "" else: " on"), `aria-label` = "Play", `aria-pressed` = (if on: "false" else: "true"), disabled = choosing(),
            title = "Play (H, or Esc): a click presses a switch, applies a group or turns gear on or off; " & select_words() & "-click selects it"):
       verbatim(HAND_ICON)
       proc onclick(ev: Event, v: VNode) = (if on: to_play())
@@ -7180,7 +7207,7 @@ proc panel_button(): VNode =
   ## A narrow window's panel (over the pedal) shown or hidden; a wide one has no such button (app.css).
   build_html(button(class = "btn icon panelbtn" & (if panel_open: " on" else: ""),
                    title = (if panel_open: "Hide the panel" else: "Show the panel: what's selected (nothing: the MIDI log)"),
-                   `aria-label` = "Panel", `aria-pressed` = (if panel_open: "true" else: "false"))):
+                   `aria-label` = "Panel", `aria-pressed` = (if panel_open: "true" else: "false"), disabled = choosing())):
     verbatim(PANEL_ICON)
     proc onclick(ev: Event, v: VNode) = panel_open = not panel_open
 
@@ -7318,7 +7345,7 @@ proc after_render() =
     shown_place = place
   back_scroll = -1
   var pairs: seq[cstring]
-  if sel.t != "" and picking == nil and group_edit == "" and not quiet():
+  if sel.t != "" and picking == nil and group_edit == "" and not quiet() and not short_window():   # (short: a section at a time)
     let me = "#left [data-t=\"" & sel.t & "\"][data-id=\"" & sel.id & "\"]"
     for (t, id) in links(sel):
       let other = "#left [data-t=\"" & t & "\"][data-id=\"" & id & "\"]"
@@ -7328,6 +7355,9 @@ proc after_render() =
       elif is_control(t):
         pairs.add cstring(other)
         pairs.add cstring(me)
+  if pick_focus != "":                      # (a pick made: what it was for, in sight and focused)
+    focus_picked(cstring(pick_focus))
+    pick_focus = ""
   fit_short(short_window())                # (first: the lines go where the drawings are, scaled)
   draw_lines(pairs)
   logs_follow(log_snap)
