@@ -2,7 +2,7 @@
    is how everything works, under the pedal's screen. From web/editor/proto/. */
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f5f7,#121417);--panel:light-dark(#ffffff,#1b1e23);--raise:light-dark(#eceef2,#22262c);
-  --line:light-dark(#d5d9e0,#2e333a);--ink:light-dark(#15181d,#ece8e1);--dim:light-dark(#566070,#a3a9b1);
+  --line:light-dark(#d5d9e0,#2e333a);--band:light-dark(#eaecf0,#181b1f);--ink:light-dark(#15181d,#ece8e1);--dim:light-dark(#566070,#a3a9b1);
   --accent:#ff8a1f;--accent-soft:light-dark(#ffe3c8,#4a2c10);--blue:light-dark(#1f6fd1,#5aa9ff);
   --bad:light-dark(#c42a1a,#ff6b5b);--good:light-dark(#1e7a3a,#6bd38a);
   --metal:#1d2024;--metal-line:#33383f;--metal-ink:#d9d4cc}
@@ -35,11 +35,11 @@ a:hover{text-decoration:underline}
 .btn.icon.panelbtn.on{border-color:var(--accent);color:var(--accent)}
 
 /* ---- left: inventory + picker ---- */
-.left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:12px 20px 20px;container-type:inline-size}
+.left{position:relative;overflow:auto;display:flex;flex-direction:column;gap:0;padding:12px 20px 20px;container-type:inline-size}
 .bar{display:flex;align-items:center;gap:10px}
 /* the left's top bar stays at the top as the rest scrolls (Select / Play, Connect at hand): drawn over
    the padding above it, so at the top it's as it was; scrolled, a line and a shadow under it */
-.left>.bar{position:sticky;top:-12px;z-index:25;margin:-12px -20px -8px;padding:12px 20px 8px;background:var(--bg)}
+.left>.bar{position:sticky;top:-12px;z-index:25;margin:-12px -20px 0;padding:12px 20px 8px;background:var(--bg)}
 @supports (animation-timeline:scroll()){
   .left>.bar{animation:bar-stuck linear both;animation-timeline:scroll(nearest);animation-range:0 24px}
   @keyframes bar-stuck{from{box-shadow:0 1px 0 transparent}to{box-shadow:0 1px 0 var(--line),0 8px 12px -10px rgba(0,0,0,.45)}}}
@@ -331,7 +331,10 @@ button>div>svg{display:block}   /* an icon (Karax's verbatim wraps it in a div) 
 .step .grow{flex:1}
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sechead h6{margin:0}
-.pedalhead{flex-wrap:wrap;justify-content:flex-start;gap:6px 8px;max-width:480px;box-sizing:border-box}
+/* the pedal's and a controller's buttons kept to their drawing's width, not the window's */
+.bandhead.pedalhead{padding-right:max(20px,calc(100% - 460px))}
+.padrow .bandhead{padding-right:max(20px,calc(100% - 460px))}
+.padrow.wide .bandhead{padding-right:max(20px,calc(100% - 580px))}
 .seg{display:inline-flex;flex:none}
 .seg>.btn.icon{border-radius:0}
 .seg>.btn.icon:first-child{border-radius:6px 0 0 6px}
@@ -475,11 +478,9 @@ html.panel-doc .panelhead{display:none}
    its knobs like the encoder, its faders' tracks like the expression sliders, its pads lit as the
    switches' rings are (an LED's look), its labels in the switches' type. A MiniLab 3's is laid out
    roughly as it is: its screen and main encoder on the left, two rows of knobs, the faders, the pads. */
-.padrows{display:flex;flex-direction:column;gap:12px;margin-top:12px}
-.padrows:empty{display:none}
-.padrow{max-width:480px}
-.padrow.wide{max-width:600px}   /* (knobs and faders: wider than the pedal, as a MiniLab is) */
-.padrow h6{margin:0 0 6px;display:flex;gap:6px;align-items:center}
+.padrows{display:contents}     /* (each controller a section of the left's own) */
+.padrow .lab{max-width:480px}
+.padrow.wide .lab{max-width:600px}   /* (knobs and faders: wider than the pedal, as a MiniLab is) */
 .padlink{font:600 9px Archivo,sans-serif;letter-spacing:0;text-transform:none;border:1px solid var(--line);border-radius:6px;padding:0 5px;line-height:14px;color:var(--dim)}
 .padlink.on{border-color:var(--good);color:var(--good)}
 .lab{display:flex;flex-direction:column;gap:10px;width:100%;container-type:inline-size;background:var(--metal);border:1px solid var(--metal-line);border-radius:14px;padding:10px;color:var(--metal-ink)}
@@ -587,9 +588,21 @@ html.panel-doc .panelhead{display:none}
 .pedalhead .devmenu{margin-left:6px}
 .chip.thisrig{border-style:dashed}
 /* A drawing folded to its heading (the pedal's, a controller's): the caret turned */
-.fold{background:none;border:0;padding:2px 3px;margin:0 0 0 -6px;color:inherit;opacity:.75;cursor:pointer;font-size:17px;line-height:1;transition:transform .12s}
-.fold:hover{opacity:1}
-.fold.shut{transform:rotate(-90deg)}
+/* the left's sections: full width, shaded in turn; each under a title bar that folds it (all of the bar
+   a button, but its own buttons and menus), saying what's in it when folded */
+.band{margin:0 -20px;padding:0 20px 14px}
+.band.alt{background:var(--band)}
+.band:has(>.bandhead.shut){padding-bottom:0}
+.bandhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-height:40px;margin:0 -20px 2px;padding:4px 20px;
+  cursor:pointer;user-select:none;-webkit-user-select:none}
+.bandhead:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.bandhead:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bandhead h6,.sec .bandhead h6{margin:0}
+.bandhead .fold{width:16px;margin-left:-4px;text-align:center;color:var(--dim);font-size:20px;line-height:1;transition:transform .12s}
+.bandhead:hover .fold{color:var(--ink)}
+.bandhead.shut .fold{transform:rotate(-90deg)}
+.bandhead .said{color:var(--dim);font-size:12px}
+.bandhead>.btn,.bandhead>select,.bandhead>.sending,.bandhead>.padlink{cursor:auto}
 .startcard{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:6px 0 10px;max-width:420px}
 .startcard h3{margin:0 0 4px;font-size:16px}
 .startcard .hint{margin:0 0 10px}

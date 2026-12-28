@@ -289,8 +289,8 @@ async function scenario(engine, base) {
           await until(`(__t.doc().controls || []).some((c) => c.kind === 'dial' && c.part === 'k2' && c.same_as?.kind === 'dial' &&
                        c.same_as.part === 'k1') && !!__t.dial('k2').querySelector('.samemark') && /^Muff Level \\d+$/.test(__t.dtext('k2'))`, 3000),
           JSON.stringify(await ev(`[__t.dtext('k2'), (__t.doc().controls || []).filter((c) => c.kind === 'dial')]`)));
-    await ev(`__t.hit(document.querySelector('#left [data-t="gear"][data-id="lab"]'))`);
-    check('the MiniLab\'s panel: Controller, Knobs turn, its knobs and faders',
+    await ev(`__t.hit(document.querySelector('#left .lab'))`);     // its drawing, around the cells
+    check('the MiniLab\'s panel, from a click around its cells: Controller, Knobs turn, its knobs and faders',
           await until(`!!document.querySelector('.form select[aria-label="Controller"]') && !!document.querySelector('.form select[aria-label="Knobs turn"]')`, 3000));
     const padCh = `document.querySelector('.form input[aria-label="Pads\\' channel"]')`;
     check('...its pads\' channel: 10', await until(`${padCh}?.value === '10'`, 3000), await ev(`${padCh}?.value`));
@@ -355,15 +355,26 @@ async function scenario(engine, base) {
     await ev(`[...document.querySelectorAll('.form a')].find((a) => /Pad 10/.test(a.textContent))?.click(); 1`);
     check('...Pad 10 selected from elsewhere (a link): its bank shown', await until(`${shown}.startsWith('Pad 9,') && __t.title() === 'Pad Pad 10'`, 3000),
           `${await ev(shown)} / ${await ev('__t.title()')}`);
-    // Folding: a controller's drawing and the pedal's, to their headings; kept across a reload.
-    const labFold = `document.querySelector('#left .padrow h6 .fold')`, pedFold = `document.querySelector('#left .pedalhead .fold')`;
+    // Folding: each section of the left (the groups, the gear, the pedal, a controller) to its
+    // title bar, all of it a button; kept across a reload.
+    const labFold = `document.querySelector('#left .padrow .bandhead')`, pedFold = `document.querySelector('#left .pedalhead')`;
+    const bands = `[...document.querySelectorAll('#left .band')].map((b) => b.classList.contains('alt') ? 1 : 0).join('')`;
+    check('the left\'s sections shaded in turn: groups, gear, the pedal, the MiniLab', (await ev(bands)) === '0101', await ev(bands));
+    const gearFold = `[...document.querySelectorAll('#left .bandhead')].find((h) => h.querySelector('h6')?.textContent === 'Gear')`;
+    await ev(`${gearFold}.click(); 1`);
+    check('the gear folded: its chips gone, its title bar saying how many', await until(`!document.querySelector('#left .chips') &&
+          /^[0-9]+$/.test(${gearFold}.querySelector('.said')?.textContent ?? '')`, 3000), await ev(`${gearFold}.textContent`));
+    await ev(`${gearFold}.querySelector('h6').click(); 1`);
+    check('...a click on its title opens it again', await until(`!!document.querySelector('#left .chips')`, 3000));
+    await ev(`document.querySelector('#left .pedalhead select')?.dispatchEvent(new MouseEvent('click', {bubbles: true})); 1`);
+    check('...a click on the pedal\'s device menu doesn\'t fold it', await ev(`!!document.querySelector('#left .pedal')`));
     await ev(`${labFold}.click(); 1`);
-    check('a controller folded: its heading alone', await until(`!document.querySelector('#left .padrow .lab') && !!document.querySelector('#left .padrow h6')`, 3000) &&
+    check('a controller folded: its heading alone', await until(`!document.querySelector('#left .padrow .lab') && !!document.querySelector('#left .padrow .bandhead h6')`, 3000) &&
           await ev(`${labFold}.getAttribute('aria-expanded') === 'false'`));
     await ev(`${pedFold}.click(); 1`);
     check('...the pedal folded too: no drawing, no page tabs', await until(`!document.querySelector('#left .pedal') && !document.querySelector('#left .ptabs')`, 3000));
     await b.send('Page.reload');
-    await until(`!!document.querySelector('#left .padrow h6')`, 15000);
+    await until(`!!document.querySelector('#left .padrow .bandhead')`, 15000);
     await ev(H);
     check('...still folded after a reload', !(await ev(`!!document.querySelector('#left .pedal') || !!document.querySelector('#left .padrow .lab')`)));
     await ev(`${labFold}.click(); ${pedFold}.click(); 1`);

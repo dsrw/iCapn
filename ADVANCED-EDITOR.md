@@ -633,10 +633,14 @@ Undo is an edit like any other, so undoing while playing keeps what's been
 played. Its screen and LEDs are the pedal's; the MIDI it sends is listed under
 its screen and lights the gear's chips. **↻ Restart**, beside ⚙ Settings over the
 pedal, restarts the simulator: a fresh pedal with this rig, on its first page (a
-real pedal restarts itself, so it isn't there when one's connected). The caret
-before its name, and before each controller's under it, **folds** that drawing
-to its heading (the pedal's page tabs too), kept per rig in the browser; picking
-something for a step or choosing a group's gear shows them all again meanwhile.
+real pedal restarts itself, so it isn't there when one's connected). The left is
+in sections, full width and shaded in turn (two close colors): Groups, Gear, the
+pedal (its page tabs with it), then each controller. Each has a title bar, all of it
+a button but its own buttons and menus (the pedal's device menu, Restart, Settings):
+a click **folds** the section to it (folded, the groups' and gear's say how many),
+kept per rig in the browser; picking something for a step or choosing a group's gear
+shows them all again meanwhile. The lines from what's selected to what it's
+connected to leave each from the side facing the other, at the nearest point of it.
 **Built.**
 
 - **A click on a switch** does what the toolbar says: **Select** (the arrow, at
@@ -684,7 +688,8 @@ something for a step or choosing a group's gear shows them all again meanwhile.
   Where it is: a fader where Play left it (till then, at the gear knob's value:
   it takes over from there); a knob at the gear knob's value, however that got
   there (one turning none, where Play left it). A
-  MiniLab 3's is laid out roughly as it is: its screen and main encoder on
+  MiniLab 3's is laid out roughly as it is (a click around its cells selects the gear, as the
+  pedal's body does the pedal): its screen and main encoder on
   the left (the screen about 20 characters across, as small as the MiniLab's against its knobs;
   it shows what the pedal sends the MiniLab's, two lines as on it, a
   popup's knob dial or fader gauge beside them: the simulator's,

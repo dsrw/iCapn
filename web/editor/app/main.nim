@@ -114,11 +114,26 @@ proc draw_lines(pairs: seq[cstring]) {.importjs: """((ps) => {
   for (let k = 0; k + 1 < ps.length; k += 2) {
     const a = document.querySelector(ps[k]), b = document.querySelector(ps[k + 1]);
     if (!a || !b) continue;
+    // From the side of each facing the other (above or below; beside, when they're further apart
+    // that way), at the point of that side nearest the other (kept to its middle half).
     const A = box(a), B = box(b);
-    const x1 = A.x + A.w / 2, y1 = A.y + (a.classList.contains('sw') ? 4 : A.h / 2);
-    const x2 = B.x + B.w / 2, y2 = B.y + B.h;
-    const dy = Math.max(40, (y1 - y2) / 2);
-    out += '<path d="M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 - dy) + ' ' + x2 + ',' + (y2 + dy) + ' ' + x2 + ',' + y2 + '"/><circle cx="' + x2 + '" cy="' + y2 + '" r="3"/>';
+    const gapY = Math.max(B.y - (A.y + A.h), A.y - (B.y + B.h)), gapX = Math.max(B.x - (A.x + A.w), A.x - (B.x + B.w));
+    const near = (c, lo, len) => Math.min(Math.max(c, lo + len / 4), lo + len * 3 / 4);
+    let x1, y1, x2, y2, n;
+    if (gapY >= gapX) {
+      const up = B.y + B.h / 2 < A.y + A.h / 2;
+      x1 = near(B.x + B.w / 2, A.x, A.w); y1 = up ? A.y : A.y + A.h;
+      x2 = near(A.x + A.w / 2, B.x, B.w); y2 = up ? B.y + B.h : B.y;
+      n = [0, up ? -1 : 1];
+    } else {
+      const lt = B.x + B.w / 2 < A.x + A.w / 2;
+      x1 = lt ? A.x : A.x + A.w; y1 = near(B.y + B.h / 2, A.y, A.h);
+      x2 = lt ? B.x + B.w : B.x; y2 = near(A.y + A.h / 2, B.y, B.h);
+      n = [lt ? -1 : 1, 0];
+    }
+    const d = Math.max(30, Math.abs(n[0] ? x2 - x1 : y2 - y1) / 2);
+    out += '<path d="M' + x1 + ',' + y1 + ' C' + (x1 + n[0] * d) + ',' + (y1 + n[1] * d) + ' ' + (x2 - n[0] * d) + ',' + (y2 - n[1] * d) +
+           ' ' + x2 + ',' + y2 + '"/><circle cx="' + x2 + '" cy="' + y2 + '" r="3"/>';
   }
   svg.innerHTML = out; })(#)""".}
 
@@ -2393,47 +2408,81 @@ proc folded_ids(): seq[string] =
     if s != "": result.add s
 
 proc folded(id: string): bool =
-  ## A drawing folded to its heading ("pedal", or a controller's gear id), kept per rig. Open
-  ## while something is being picked or a group's gear chosen (a drawing is where those are).
+  ## A section of the left folded to its title bar ("groups", "gear", "pedal", or a controller's
+  ## gear id), kept per rig. Open while something is being picked or a group's gear chosen (the
+  ## left is where those are).
   picking == nil and group_edit == "" and id in folded_ids()
 
-proc fold_button(id, name: string): VNode =
+proc toggle_fold(id: string) =
+  var ids = folded_ids()
+  let k = ids.find(id)
+  if k >= 0: ids.delete k else: ids.add id
+  if ids.len == 0: storage_drop(cstring(FOLDED_KEY & doc.rig_id))
+  else: storage_set(cstring(FOLDED_KEY & doc.rig_id), cstring(ids.join(",")))
+
+proc band_head(id, title: string, rest: seq[VNode] = @[], said = "", cls = "", lead: seq[VNode] = @[]): VNode =
+  ## A section's title bar, all of it a button that folds the section to it and opens it again
+  ## (but its own buttons and menus: `lead` beside its title, `rest` on its right); folded, `said`
+  ## says what's in it.
   let shut = folded(id)
-  build_html(button(class = "fold" & (if shut: " shut" else: ""), `aria-expanded` = (if shut: "false" else: "true"),
-                    title = (if shut: "Show " else: "Fold away ") & name & "'s drawing")):
-    text "▾"
+  result = build_html(tdiv(class = ("bandhead sechead " & cls).strip & (if shut: " shut" else: ""), role = "button",
+                           tabindex = "0", `aria-expanded` = (if shut: "false" else: "true"),
+                           title = (if shut: "Show " else: "Fold away ") & title)):
+    span(class = "fold"): text "▾"
+    h6: text title
+    if shut and said != "": span(class = "said"): text said
+    for r in lead: r
+    span(class = "grow")
+    for r in rest: r
     proc onclick(ev: Event, n: VNode) =
-      ev.stop_propagation
-      var ids = folded_ids()
-      let k = ids.find(id)
-      if k >= 0: ids.delete k else: ids.add id
-      if ids.len == 0: storage_drop(cstring(FOLDED_KEY & doc.rig_id))
-      else: storage_set(cstring(FOLDED_KEY & doc.rig_id), cstring(ids.join(",")))
+      if ev.inside("button:not(.bandhead)") or ev.inside("select") or ev.inside("input") or ev.inside("a"): return
+      toggle_fold(id)
+    proc onkeydown(ev: Event, n: VNode) =
+      if (ev.key_of == "Enter" or ev.key_of == " ") and ev.inside(".bandhead") and not ev.inside("button, select, input"):
+        ev.prevent_default()
+        toggle_fold(id)
+
+proc lab_click(gid: string): proc (ev: Event, n: VNode) =
+  ## A click on a controller's drawing around its cells: the gear, as the pedal's body is the
+  ## pedal (Select; in Play, ⌘-clicked; picked for a step or a group).
+  result = proc (ev: Event, n: VNode) =
+    if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
+    if not choosing() and not rig_click(ev).select: return
+    click_item("gear", gid)
+
+proc pad_link(gid: string, arturia: bool): seq[VNode] =
+  ## A controller's title bar's "connected" or "?": whether it answers the pedal's Device Inquiry.
+  if pads_link > 0 and drives(gid):
+    if pads_link >= 2 and ((pads_link - 1) and (if arturia: 2 else: 1)) != 0:
+      let v = build_html(span(class = "padlink on", title = "The controller answers the pedal's Device Inquiry")):
+        text "connected"
+      result.add v
+    else:
+      let v = build_html(span(class = "padlink", title = "Not known: the controller hasn't answered the pedal's Device Inquiry " &
+           "lately. A host that passes no SysEx (Cubasis) never lets it, while the pads and knobs still " &
+           "work: the pedal then sends their lights again every so often (the gear's Pads)" &
+           (if arturia: ", and its screen may show nothing the pedal sends." else: "."))):
+        text "?"
+      result.add v
 
 proc pad_rows(rel: seq[(string, string)]): VNode =
   ## Each controller (CONTROLLERS.md) drawn as the pedal is: a panel of its
   ## knobs, faders and pads, a cell each; a MiniLab 3's with its screen and
   ## main encoder, laid out roughly as it is. (One is added from + Gear: its Controllers.)
+  let ctls = doc.own_gear_ids.filter_it(doc.gear(it).is_controller)
   build_html(tdiv(class = "padrows")):
-    for gid in doc.own_gear_ids:
+    for k, gid in ctls:
       let g = doc.gear(gid)
-      if not g.is_controller: continue
       let arturia = g.dialect == "minilab3"
-      tdiv(class = (if arturia or g.dials.len + g.faders.len > 0: "padrow wide" else: "padrow")):
-        h6:
-          fold_button(gid, g.name_of(gid))
-          text g.name_of(gid)
-          if pads_link > 0 and drives(gid):
-            if pads_link >= 2 and ((pads_link - 1) and (if arturia: 2 else: 1)) != 0:
-              span(class = "padlink on", title = "The controller answers the pedal's Device Inquiry"): text "connected"
-            else:
-              span(class = "padlink", title = "Not known: the controller hasn't answered the pedal's Device Inquiry " &
-                   "lately. A host that passes no SysEx (Cubasis) never lets it, while the pads and knobs still " &
-                   "work: the pedal then sends their lights again every so often (the gear's Pads)" &
-                   (if arturia: ", and its screen may show nothing the pedal sends." else: ".")): text "?"
+      # The left's sections shaded in turn: groups, gear, the pedal, then each controller.
+      tdiv(class = "sec band padrow" & (if arturia or g.dials.len + g.faders.len > 0: " wide" else: "") &
+                   (if k mod 2 == 0: " alt" else: "")):
+        band_head(gid, g.name_of(gid), pad_link(gid, arturia))
         if not folded(gid):
           let picked = item_class("gear", gid, rel)
-          tdiv(class = "lab" & (if picked in ["sel", "rel"]: " " & picked else: "")):
+          tdiv(class = "lab" & (if picked in ["sel", "rel"]: " " & picked else: ""), onclick = lab_click(gid),
+               title = (if quiet(): "The " & g.name_of(gid) & ": " & select_words() & "-click around its knobs and pads for its settings"
+                        else: "The " & g.name_of(gid) & ": click around its knobs and pads for its settings")):
             if arturia or g.dials.len + g.faders.len > 0:
               tdiv(class = "labtop"):
                 if arturia:
@@ -3213,6 +3262,28 @@ proc body_class(rel: seq[(string, string)]): string =
   if not quiet() and ("rig", "0") in rel: return " rel"
   ""
 
+proc pedal_head(dname: string): VNode =
+  ## The pedal's title bar: its device, the rig's last change on its way, Restart, Settings.
+  var rest: seq[VNode]
+  let going = sending()
+  if going != "":
+    let v = build_html(span(class = "sending", role = "status", title = "The rig's last change, on its way to the pedal")):
+      text going
+    rest.add v
+  if pedal == nil and fw_pedal == nil and up.error == "":     # (the simulator: a real one restarts itself)
+    let v = build_html(button(class = "btn small", title = "Restart the pedal: a fresh one with this rig, on its first page")):
+      text "↻ Restart"
+      proc onclick(ev: Event, n: VNode) = restart_sim()
+    rest.add v
+  let v = build_html(button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
+         title = "The rig's settings (screen, lights, palette) and, connected, the pedal's own (brightness, wireless, MIDI)")):
+    text "⚙ Settings"
+    proc onclick(ev: Event, n: VNode) =
+      if picking == nil and group_edit == "": select("settings", "0")
+  rest.add v
+  result = band_head("pedal", dname, rest, cls = "pedalhead", lead = @[device_menu()])
+  if drawn.name != dname: result.set_attr("title", (if folded("pedal"): "Show " else: "Fold away ") & drawn.name)
+
 proc left(): VNode =
   let rel = links(sel)
   let n_probs = probs.len + (if err_shown(): 1 else: 0)
@@ -3248,60 +3319,48 @@ proc left(): VNode =
         text "+ Gear"
         proc onclick(ev: Event, n: VNode) = add_gear_clicked()
       panel_button()
-    tdiv(class = "sec"):
-      h6: text "Groups"
-      tdiv(class = "pills"):
-        if doc.group_ids.len == 0: span(class = "empty"): text "No groups yet"
-        for id in doc.group_ids: group_pill(id, rel)
-    tdiv(class = "sec"):
-      h6: text "Gear"
-      tdiv(class = "chips"):
-        if not drawn.present:                            # (no device: the rig's own steps and memories here)
-          button(class = "chip thisrig " & item_class("rig", "0", rel), `data-t` = "rig", `data-id` = "0",
-                 title = "The rig's own steps, memories and timers (a device's drawing has them around its switches)"):
-            bold: text "This rig"
-            proc onclick(ev: Event, n: VNode) = click_item("rig", "0")
-        for id in doc.own_gear_ids: gear_chip(id, rel)   # (the Pedal is the drawing below)
-        if doc.own_gear_ids.len == 0 and drawn.present: span(class = "empty"): text "No gear yet"
-    tdiv(class = "sec"):
-      tdiv(class = "sechead pedalhead"):
-        let dname = if drawn.key == "std10": "Pedal" elif drawn.present: drawn.short_name else: "Device"
-        if drawn.present: fold_button("pedal", "the " & (if drawn.key == "std10": "pedal" else: dname))
-        h6(title = drawn.name): text dname
-        device_menu()
-        span(class = "grow")
-        let going = sending()
-        if going != "":
-          span(class = "sending", role = "status", title = "The rig's last change, on its way to the pedal"):
-            text going
-        if pedal == nil and fw_pedal == nil and up.error == "":     # (the simulator: a real one restarts itself)
-          button(class = "btn small", title = "Restart the pedal: a fresh one with this rig, on its first page"):
-            text "↻ Restart"
-            proc onclick(ev: Event, n: VNode) = restart_sim()
-        button(class = "btn small" & (if sel.t == "settings": " on" else: ""),
-               title = "The rig's settings (screen, lights, palette) and, connected, the pedal's own (brightness, wireless, MIDI)"):
-          text "⚙ Settings"
-          proc onclick(ev: Event, n: VNode) =
-            if picking == nil and group_edit == "": select("settings", "0")
-      if drawn.present and not folded("pedal"):
-        tdiv(class = "pedal" & body_class(rel),
-             title = (if pedal_pickable(): "The pedal itself: click around the switches to pick it"
-                      else: "The pedal: click around the switches for its own steps and memories")):
-          proc onclick(ev: Event, n: VNode) =
-            # Its body, not a switch, a jack or the encoder.
-            if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
-            # Play: nothing (it has nothing to press), unless ⌘-clicked, or picked for a step or a group.
-            if picking == nil and group_edit == "" and not rig_click(ev).select: return
-            click_item("rig", "0")
-          switch_grid(rel)
-          if drawn.jacks > 0 or drawn.encoder:
-            tdiv(class = "ctlrow"):
-              tdiv(class = "exps"):
-                for j in 1 .. drawn.jacks: exp_row(j, rel)
-              if drawn.encoder: enc_button(rel)
-      elif not drawn.present and empty_rig(): start_card()
-      if not (drawn.present and folded("pedal")): page_tabs(rel)
-      pad_rows(rel)
+    tdiv(class = "sec band"):
+      let ng = doc.group_ids.len
+      band_head("groups", "Groups", said = (if ng == 0: "none" else: $ng))
+      if not folded("groups"):
+        tdiv(class = "pills"):
+          if ng == 0: span(class = "empty"): text "No groups yet"
+          for id in doc.group_ids: group_pill(id, rel)
+    tdiv(class = "sec band alt"):
+      let ngear = doc.own_gear_ids.len
+      band_head("gear", "Gear", said = (if ngear == 0: "none" else: $ngear))
+      if not folded("gear"):
+        tdiv(class = "chips"):
+          if not drawn.present:                            # (no device: the rig's own steps and memories here)
+            button(class = "chip thisrig " & item_class("rig", "0", rel), `data-t` = "rig", `data-id` = "0",
+                   title = "The rig's own steps, memories and timers (a device's drawing has them around its switches)"):
+              bold: text "This rig"
+              proc onclick(ev: Event, n: VNode) = click_item("rig", "0")
+          for id in doc.own_gear_ids: gear_chip(id, rel)   # (the Pedal is the drawing below)
+          if doc.own_gear_ids.len == 0 and drawn.present: span(class = "empty"): text "No gear yet"
+    tdiv(class = "sec band"):
+      let dname = if drawn.key == "std10": "Pedal" elif drawn.present: drawn.short_name else: "Device"
+      pedal_head(dname)
+      if not folded("pedal"):
+        if drawn.present:
+          tdiv(class = "pedal" & body_class(rel),
+               title = (if pedal_pickable(): "The pedal itself: click around the switches to pick it"
+                        else: "The pedal: click around the switches for its own steps and memories")):
+            proc onclick(ev: Event, n: VNode) =
+              # Its body, not a switch, a jack or the encoder.
+              if ev.inside("[data-t]") or ev.inside("button") or ev.inside("input") or ev.inside("label"): return
+              # Play: nothing (it has nothing to press), unless ⌘-clicked, or picked for a step or a group.
+              if picking == nil and group_edit == "" and not rig_click(ev).select: return
+              click_item("rig", "0")
+            switch_grid(rel)
+            if drawn.jacks > 0 or drawn.encoder:
+              tdiv(class = "ctlrow"):
+                tdiv(class = "exps"):
+                  for j in 1 .. drawn.jacks: exp_row(j, rel)
+                if drawn.encoder: enc_button(rel)
+        elif empty_rig(): start_card()
+        page_tabs(rel)
+    pad_rows(rel)
 
 # --- the right: the pedal's screen and how things work ----------------------------------------------
 
