@@ -207,7 +207,8 @@ behavior. That's what makes it fine to write the two regions in two steps.
 Format 15 drops the `persist` bits (a state record is 7 words)
 and adds the resync steps (then slot 35): sends only, each toggle's, list's and
 known knob's message as it stands, which the v1 lowering writes for the parts
-a control uses.
+a control uses. Not a toggle only momentaries turn, nor a knob only expression
+pedals move (FIRMWARE-CHANGES 99), as the records' resync sends neither.
 
 Format 16 drops v0.2's snapshots: their table, `OP_STORE` / `OP_RECALL`, and
 their three header slots (the header is 33 words; the slots after them move
@@ -418,7 +419,8 @@ the page's name.
 
 A switch can be in an exclusive group (`Switch.group`, 1..8; 0: none): turned
 on (a press, or a program setting it through the bridge), it turns the others
-in its group off, each sending its off messages and its LED following, on
+in its group off first (then its own on goes: the gear never has two on), each
+sending its off messages and its LED following, on
 every page (a member on a page that isn't showing turns off there). Only
 toggles and momentaries are in groups; a momentary turned off by its group
 sends nothing more when it's let go. Gear reporting a member on (feedback)

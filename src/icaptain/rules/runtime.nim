@@ -509,11 +509,15 @@ proc power_on*(self: var Runtime) =
 proc resync*(self: var Runtime) =
   ## Send the rig's state as it stands, changing none of it (after a boot or
   ## a rig loaded: the gear ends up where the pedal shows): each knob's value
-  ## (once per channel and CC), then the program's resync steps, each toggle's
+  ## (once per channel and CC; not an expression pedal's), then the program's resync steps, each toggle's
   ## message, each list's option's, each knob's value it knows (`v1`: they
   ## come after, so a knob's own value is the one the gear's left at).
   let p = self.prog
   var seen: seq[(int, int)]
+  for c in 0 ..< p.count(H_CONTROLS):    # (a pedal's knob: where it stands is sent when it moves)
+    if p.ctl_kind(c) == CK_EXPRESSION:
+      for i in p.ctl_first_param(c) ..< p.ctl_first_param(c) + p.ctl_params(c):
+        if i >= 0 and i < self.params.len: seen.add (p.param_word(i), p.param_cc(i))
   for i in 0 ..< self.params.len:
     let k = (p.param_word(i), p.param_cc(i))
     if k in seen: continue

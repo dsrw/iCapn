@@ -936,13 +936,15 @@ proc disabled_record(kind: string, base: JsonNode): JsonNode =
   if kind == "switch": result["send_mode"] = %"disabled"
   else: result["mode"] = %"disabled"
 
-proc split*(doc: JsonNode, base_controls: JsonNode): Split =
+proc split*(doc: JsonNode, base_controls: JsonNode, all_program = false): Split =
   ## Turn a document into what the pedal stores. `base_controls` is the
   ## pedal's current controls.json, for what the document doesn't say (a
   ## jack's calibration, what a disabled switch would send). The document is
   ## the whole pedal: a switch or jack it doesn't mention, or mentions with
-  ## nothing to do, sends nothing (as the editor shows it). Raises
-  ## DocumentError, LowerError or CompileError.
+  ## nothing to do, sends nothing (as the editor shows it). `all_program`:
+  ## no records, every control the program's (the test of the two running
+  ## the same: tests/test_both_ways.nim). Raises DocumentError, LowerError or
+  ## CompileError.
   if doc == nil or doc.kind != JObject: fail("the document isn't an object")
   if doc{"icapn"}.get_int(0) != 1: fail("not a v1 document (\"icapn\": 1)")
   let old = old_keys(doc)
@@ -977,7 +979,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
 
   # Groups one at a time whose switches the pedal runs: the records' `group`
   # (the rest read the document without them, `view`); any other, the program's.
-  let (view, grouped) = record_groups(doc)
+  let (view, grouped) = if all_program: (doc, init_table[string, int]()) else: record_groups(doc)
   # each slot is one control, or one per page
   var slots: OrderedTable[string, seq[JsonNode]]
   for ct in doc{"controls"}.get_elems:
@@ -1022,7 +1024,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
       let index = ct["index"].get_int
       while ctl[list].len < index: ctl[list].add new_j_object()
       let base = ctl[list][index - 1]
-      if kind == "switch" and index in copied: discard      # (the program's: above)
+      if (kind == "switch" and index in copied) or all_program: discard   # (the program's: above)
       elif kind == "switch" and ids.len >= 2 and ct{"page"} != nil:
         # A switch with a control on each page that has it: standard if each
         # one is (a page without one: it does nothing there).
@@ -1073,7 +1075,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
         rec["mode"] = %"disabled"
         ctl[list].elems[index - 1] = rec
     else:
-      let (enc, push, use) = if cts.len == 1: encoder_records(doc, ct, ctl{"encoder"}, ctl{"push"})
+      let (enc, push, use) = if cts.len == 1 and not all_program: encoder_records(doc, ct, ctl{"encoder"}, ctl{"push"})
                              else: (JsonNode(nil), JsonNode(nil), "")
       if enc != nil:
         ctl["encoder"] = enc

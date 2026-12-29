@@ -325,13 +325,18 @@ proc turn_only(l: Lowering, gid, pid: string, on: JsonNode): seq[JsonNode] =
   if m notin l.bindings: @[%*{"op": "set", "target": m, "value": on}]
   else: @[%*{"op": "effect", "ref": m, "on": on}]
 
-proc others_off(l: Lowering, m: string): seq[JsonNode] =
-  ## In a group one at a time: if the toggle `m` is on now, the group's others
-  ## that are on go off (their off messages, their own steps).
+proc others_off(l: Lowering, m: string, cond: JsonNode = nil): seq[JsonNode] =
+  ## In a group one at a time: if the toggle `m` is on now (or `cond` holds:
+  ## it's about to be), the group's others that are on go off (their off
+  ## messages, their own steps). Before its own on goes, as the pedal's
+  ## records do: the gear never has two of them on.
   var offs: seq[JsonNode]
   for (g2, p2) in l.one_at_a_time.get_or_default(m):
     offs.add %*{"op": "if", "cond": {"get": memory_name(g2, p2)}, "then": l.turn_only(g2, p2, %false)}
-  if offs.len > 0: result.add %*{"op": "if", "cond": {"get": m}, "then": offs}
+  if offs.len > 0:
+    let c = if cond != nil: cond else: %*{"get": m}
+    if c == %true: result.add offs
+    else: result.add %*{"op": "if", "cond": c, "then": offs}
 
 proc turn(l: Lowering, gid, pid: string, on: JsonNode): seq[JsonNode] =
   ## Turn a toggle on or off: its binding sends its CC (with the on/off
@@ -344,16 +349,16 @@ proc turn(l: Lowering, gid, pid: string, on: JsonNode): seq[JsonNode] =
   let m = memory_name(gid, pid)
   if m notin l.one_at_a_time: return l.turn_only(gid, pid, on)
   if on == %false: return @[%*{"op": "if", "cond": {"get": m}, "then": l.turn_only(gid, pid, on)}]
-  result = l.turn_only(gid, pid, on)
-  result.add l.others_off(m)
+  result = l.others_off(m, on)
+  result.add l.turn_only(gid, pid, on)
 
 proc toggle_part(l: Lowering, gid, pid: string): seq[JsonNode] =
   if gid == PEDAL_ID and pid == PEDAL_TUNER:
     return @[%*{"op": "set_tuner", "value": {"not": {"pedal": PEDAL_TUNER}}}]
   let m = memory_name(gid, pid)
   result.add %*{"op": "toggle", "target": m}
-  if m in l.bindings: result.add l.turn_only(gid, pid, %*{"get": m})
   result.add l.others_off(m)
+  if m in l.bindings: result.add l.turn_only(gid, pid, %*{"get": m})
 
 proc list_state(gid, lid: string): string =
   if is_builtin_part(gid, lid): PAGE_STATE else: memory_name(gid, lid)
@@ -546,9 +551,15 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     let (gid, _, k) = l.part_of(a, "gear", KNOBS, where)
     settable(gid, k, where)
     var v = a["value"]
+    let moved = v == %*{"input": "position"} or (v.kind == JObject and v{"scale"}{0} == %*{"input": "position"})
     if l.sweep and v == %*{"input": "position"} and k.ranged:
       v = %*{"scale": [v, k.knob_lo, k.knob_hi]}   # heel to toe over the knob's own range
-    result.add l.set_knob(gid, k, l.lower_expr(v))
+    let x = l.lower_expr(v)
+    if moved and not is_builtin_part(gid, k.part_id) and not l.gear[gid].is_number(k):
+      # A pedal moved: sent only when what it sends changes (as a standard pedal's)
+      result.add %*{"op": "if", "cond": {"not": {"eq": [{"get": memory_name(gid, k.part_id)}, x]}},
+                    "then": l.set_knob(gid, k, x)}
+    else: result.add l.set_knob(gid, k, x)
   of "trigger":
     let (gid, _, p) = l.part_of(a, "gear", ACTIONS, where)
     result.add l.do_action(gid, p.part_id, where, true)
@@ -1451,7 +1462,72 @@ proc memory_refs(n: JsonNode, into: var HashSet[string]) =
     for x in n: memory_refs(x, into)
   else: discard
 
-proc lower_resync(l: var Lowering, tree: JsonNode): seq[JsonNode] =
+proc held_shape(c: JsonNode): seq[(string, string)] =
+  ## The toggles a control turns on while it's held and off when let go (a
+  ## momentary: its two states picked on press and release, or the toggle
+  ## turned on and off), else none.
+  let on = c{"on"}
+  if on == nil or on.kind != JObject or on.len != 2 or on{"press"}.get_elems.len != 1 or
+     on{"release"}.get_elems.len != 1: return
+  let (a, b) = (on["press"][0], on["release"][0])
+  if a{"op"}.get_str == "turn" and b{"op"}.get_str == "turn" and a{"on"} == %true and b{"on"} == %false and
+     a{"gear"} == b{"gear"} and a{"part"} == b{"part"}:
+    return @[(a{"gear"}.get_str, a{"part"}.get_str)]
+  if a{"op"}.get_str != "pick" or b{"op"}.get_str != "pick" or a{"gear"}.get_str != PEDAL_ID or
+     a{"part"} != b{"part"} or c{"states"}.get_elems.len != 2: return
+  for st in c["states"]:
+    for x in st{"do"}.get_elems:
+      if x{"op"}.get_str != "turn": return @[]
+      result.add (x{"gear"}.get_str, x{"part"}.get_str)
+
+proc part_refs(n: JsonNode, into: var HashSet[(string, string)]) =
+  ## Every gear part named in `n` ({"gear": g, "part": p}).
+  if n == nil: return
+  case n.kind
+  of JObject:
+    let (g, p) = (n{"gear"}, n{"part"})
+    if g != nil and p != nil and g.kind == JString and p.kind == JString: into.incl (g.get_str, p.get_str)
+    for _, v in n.pairs: part_refs(v, into)
+  of JArray:
+    for v in n: part_refs(v, into)
+  else: discard
+
+proc not_resent(doc: JsonNode): HashSet[(string, string)] =
+  ## The parts whose state isn't sent after a boot or a rig loaded, as the
+  ## pedal's records don't send theirs (UNIFIED-CONFIG.md, "Who wins"): a toggle
+  ## only momentaries turn (it's off unless held: an off sent could be a tap
+  ## to some gear), and a knob only expression pedals move (where the pedal
+  ## stands isn't known till it moves).
+  var held, jack, other: HashSet[(string, string)]
+  for c in doc{"controls"}.get_elems:
+    let hs = held_shape(c)
+    if hs.len > 0:
+      for x in hs: held.incl x
+      for k, v in c.pairs:
+        if k notin ["on", "states"]: part_refs(v, other)
+      continue
+    if c{"kind"}.get_str == "expression":
+      var rest = c.copy
+      var turned: seq[JsonNode]
+      for a in c{"on"}{"change"}.get_elems:
+        let v = a{"value"}
+        if a{"op"}.get_str == "knob" and v == %*{"input": "position"}: jack.incl (a{"gear"}.get_str, a{"part"}.get_str)
+        else: turned.add a
+      if rest{"on"} != nil and rest["on"]{"change"} != nil: rest["on"]["change"] = %turned
+      part_refs(rest, other)
+      continue
+    part_refs(c, other)
+  for k, v in doc.pairs:
+    if k in ["controls", "groups"]: continue
+    part_refs(v, other)
+  for _, g in doc{"groups"}.get_fields:       # (one at a time only turns them off)
+    if g{"exclusive"} == nil:
+      for gid, ps in g{"sets"}.get_fields:
+        for pid, _ in ps.get_fields: other.incl (gid, pid)
+  for x in held + jack:
+    if x notin other: result.incl x
+
+proc lower_resync(l: var Lowering, tree: JsonNode, quiet: HashSet[(string, string)]): seq[JsonNode] =
   ## The rig's state as it stands, sent (`H_RESYNC`, after a boot or a rig
   ## loaded): each toggle's message for on or off (its CC, its own Send MIDI
   ## steps), each list's chosen option's (its `send`, its Send MIDI steps),
@@ -1470,7 +1546,7 @@ proc lower_resync(l: var Lowering, tree: JsonNode): seq[JsonNode] =
     l.place = "gear '" & gid & "' (its state, sent)"
     for t in g.parts(TOGGLES):
       let m = memory_name(gid, t.part_id)
-      if m notin used: continue
+      if m notin used or (gid, t.part_id) in quiet: continue
       var on_xs, off_xs: seq[JsonNode]
       if t.has_cc:
         let ch = g["channel"].get_int
@@ -1494,7 +1570,7 @@ proc lower_resync(l: var Lowering, tree: JsonNode): seq[JsonNode] =
         result.add %*{"op": "match", "value": {"get": memory_name(gid, li.part_id)}, "cases": cases}
     for k in g.parts(KNOBS):
       let m = memory_name(gid, k.part_id)
-      if g.is_number(k) or k{"cc"} == nil or m notin used: continue
+      if g.is_number(k) or k{"cc"} == nil or m notin used or (gid, k.part_id) in quiet: continue
       result.add %*{"op": "if", "cond": {"gt": [{"get": m}, -1]},
                     "then": [{"op": "send", "midi": knob_message(g, k, %*{"get": m})}]}
   l.place = ""
@@ -1920,5 +1996,5 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   if ctls.len > 0: result["controllers"] = ctls
   if dials.len > 0: result["dials"] = dials
   l.prune_chosen(result)
-  let resync = l.lower_resync(result)
+  let resync = l.lower_resync(result, not_resent(doc))
   if resync.len > 0: result["resync"] = %resync

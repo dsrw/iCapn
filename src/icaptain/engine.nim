@@ -275,7 +275,7 @@ proc others_off(self: var Engine, i: int) =
       elif p < self.parked.len and j < self.parked[p].len and self.parked[p][j].is_on:
         self.parked[p][j].is_on = false
         self.send_record(s, false)
-        if s.feedback_mode == FB_AUTO: self.parked[p][j].led = LED_UNLIT
+        if s.feedback_mode != FB_DISABLED: self.parked[p][j].led = LED_UNLIT   # (as `apply_feedback_local`)
 
 proc go_page*(self: var Engine, k: int): bool =
   ## The pedal goes to page k: each paged switch shows its state there (its
@@ -313,15 +313,18 @@ proc switch_edge*(self: var Engine, i: int, pressed: bool) =
     # Let go on another page than it was pressed on: the release is that page's.
     let p = self.down_page[i]
     let s = self.config.on_page(p, i)
-    if p >= self.parked.len or i >= self.parked[p].len or not self.parked[p][i].is_on: return
+    if p >= self.parked.len or i >= self.parked[p].len: return
     let ch = self.channel_of(s.channel)
     case s.send_mode
     of SEND_MOMENTARY:
+      # (as let go on its own page: its off, unless its group turned it off meanwhile)
+      if not self.parked[p][i].is_on and s.group > 0: return
       self.parked[p][i].is_on = false
       if s.cc_enabled: self.emit(cc(ch, s.cc, s.off_value))
       for m in s.off_messages: self.emit(m)
-      if s.feedback_mode == FB_AUTO: self.parked[p][i].led = LED_UNLIT
+      if s.feedback_mode != FB_DISABLED: self.parked[p][i].led = LED_UNLIT
     of SEND_PAD:
+      if not self.parked[p][i].is_on: return
       self.parked[p][i].is_on = false
       self.emit(note_off(ch, uint8(pad_note(s.pad))))
     else: discard

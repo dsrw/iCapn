@@ -39,7 +39,9 @@ Two layers (see memory `icaptain-binding-layers`):
 - Host tests: `nim c -r --hints:off tests/test_all.nim`, and the rules runtime
   against the DSL evals and the reference engine:
   `nim c -r --hints:off tests/test_rules.nim` (kept separate: it imports the
-  reference engine, whose names clash with the firmware's).
+  reference engine, whose names clash with the firmware's). A control run as the
+  pedal's record and as the program must do the same: `tests/test_both_ways.nim`
+  (in `test_all`; `BOTH_WAYS_N=1000` for more random rigs).
 - Rules: a whole-pedal document (standard + advanced controls, `UNIFIED-CONFIG.md`)
   goes to the pedal as a config plus a program. `tools/rulesc.nim` compiles a
   tree, or `split`s a document against the pedal's config (`build/icapn-upload

@@ -293,7 +293,7 @@ scene or snapshot.
   it lists; every other part is left alone.
 - `exclusive`: its toggles go on one at a time: one turning on (however:
   a switch, a step, the group applied) turns the others that are on off,
-  each sending what it sends for off; turned off, one only sends if it's on
+  each sending what it sends for off, before its own on; turned off, one only sends if it's on
   (a momentary its group turned off sends nothing more when let go). A
   number (1..8, one group each) is its Group on the pedal; `true`, one
   with none (all 8 taken). A numbered group setting only toggles, named by

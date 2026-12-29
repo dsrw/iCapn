@@ -2968,8 +2968,8 @@ suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
     var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
     rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_PRESS)     # lead on
     rt.sent.set_len 0
-    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # clean on: lead off
-    check rt.sent.map_it((it.number, it.value)) == @[(20, 127), (22, 0)]
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # clean on: lead off first
+    check rt.sent.map_it((it.number, it.value)) == @[(22, 0), (20, 127)]
     rt.sent.set_len 0
     rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # clean off: nothing else
     check rt.sent.map_it((it.number, it.value)) == @[(20, 0)]

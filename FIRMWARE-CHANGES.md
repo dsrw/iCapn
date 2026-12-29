@@ -1921,3 +1921,24 @@ toe (11) and the boot message (31).
    steps…" (`more` cleared). Without a program that fits, the record runs alone. Groups one at a
    time (b12dd26) need no firmware: a group's number is its switches' records' `group`, as it was.
    The demo rigs are built again with it.
+
+99. **A control run as a record and as the program, the same** (the owner, 2026-12-29: the first
+   step of running every control through the program). `tests/test_both_ways.nim` (in `test_all`)
+   plays each example rig and random records (every shape the pedal's menus make, read into a
+   document as the editor reads a pedal's) both ways, as records on the engine and all the
+   program's (`split`'s `all_program`), and compares the MIDI sent, the LEDs and the page after
+   every step: taps, holds, double taps, the gear's feedback, the pedals, the encoder, time passing,
+   pages, groups. Where they differed, the record's way was the right one, and the program follows it:
+   - A group one at a time turns its others off *before* the new one goes on (the program sent the
+     new one's on first: for a moment the gear had two on).
+   - A pedal moved sends a knob only when what it sends changes (two positions a range puts on one
+     value sent it twice).
+   - After a boot or a rig loaded (`H_RESYNC`), a toggle only momentaries turn and a knob only
+     pedals move aren't sent, as their records' aren't: a momentary's off could read as a tap to some
+     gear (tap tempo), and where a pedal stands isn't known till it moves (the program sent its
+     knob's 64). The runtime's knobs loop skips a pedal's own too.
+   And two the engine had wrong, each against itself on the page showing: a switch its group turned
+   off on a page that isn't showing went off but kept its LED lit when its light follows the gear
+   (`FB_MIDI`), and a momentary let go on another page than it was pressed on sent no off if the
+   gear had said it was off meanwhile. Both now do as on the page showing. The demo rigs are built
+   again with it.

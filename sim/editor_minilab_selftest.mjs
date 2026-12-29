@@ -238,9 +238,9 @@ async function scenario(engine, base) {
           await until(`document.querySelector('#left .sw[data-id="3"]').classList.contains('dimmed') &&
                        document.querySelector('#left [data-t="exp"][data-id="1"]').classList.contains('target')`, 3000));
     await ev(`__t.hit(document.querySelector('#left [data-t="exp"][data-id="1"]'))`);
-    check('...jack 1 picked: the fader the same as it, named as the knob the jack turns (the amp\'s Volume, its value under it), a bare link mark',
+    check('...jack 1 picked: the fader the same as it, named as the knob the jack turns (the amp\'s Volume; its value once the jack moves: FIRMWARE-CHANGES 99), a bare link mark',
           await until(`(__t.doc().controls || []).some((c) => c.kind === 'fader' && c.same_as?.kind === 'expression') &&
-                       /^Volume \\d+$/.test(__t.dtext('f1')) && __t.dial('f1').querySelector('.samemark')?.textContent === '⇄'`, 3000),
+                       /^Volume( \\d+)?$/.test(__t.dtext('f1').trim()) && __t.dial('f1').querySelector('.samemark')?.textContent === '⇄'`, 3000),
           JSON.stringify(await ev(`[__t.dtext('f1'), __t.doc().controls]`)));
     check('...its panel: Mirrors Expression jack 1 (that mode on), no knobs of its own', await until(`/Mirrors Expression jack 1/.test(document.querySelector('.form').textContent) &&
           ![...document.querySelectorAll('.form h4')].some((h) => h.textContent === 'Moving it turns')`, 3000));
