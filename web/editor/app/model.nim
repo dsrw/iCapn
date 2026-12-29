@@ -44,7 +44,8 @@ const
   IS_KINDS* = ["on", "off", "option", "at_least", "below", "pad_lit", "pad_eq"]
     ## The conditions "Something is…" writes, by what they compare (a pad:
     ## lit, or its color number, 0 dark: PADS.md).
-  DEFAULT_HOLD_MS* = 500  ## the rig's hold time when it doesn't say
+  DEFAULT_HOLD_MS* = 1000  ## the rig's hold time when it doesn't say (v1.DEFAULT_HOLD_MS): When
+    ## held, "held", and holding a switch to edit its knobs
   DOUBLETAP_MS* = 300     ## how long a double-tap switch's press waits
   MAX_DEPTH* = 2   ## how deep the editor nests If steps (an Else if is no deeper)
 
@@ -2895,11 +2896,15 @@ proc fix_light(d: JsonNode, c: JsonNode) =
       elif e.is_read("pad"): d.fix_read(e, "pad")
 
 proc edit_knobs_targets*(d: JsonNode, c: JsonNode): seq[string]
+proc default_edit_knobs*(d: JsonNode, c: JsonNode): JsonNode
 
 proc fix_edit_knobs(d: JsonNode, c: JsonNode) =
   ## Knobs to edit that are gone, or whose gear the switch no longer acts on,
-  ## go; a list left with none goes too (the default again).
-  if c{"edit_knobs"} == nil: return
+  ## go; a list left with none is the first knobs of what it acts on now
+  ## (holding it still edits knobs), or, with none to edit, goes (Nothing).
+  if c{"edit_knobs"}.get_elems.len == 0:
+    c.drop "edit_knobs"
+    return
   let gears = d.edit_knobs_targets(c)
   var keep = new_j_array()
   for e in c["edit_knobs"]:
@@ -2907,8 +2912,8 @@ proc fix_edit_knobs(d: JsonNode, c: JsonNode) =
     let g = d.gear(gid)
     let k = g.knob(e{"part"}.get_str)
     if k != nil and not g.is_number(k) and gid in gears: keep.add e
-  if keep.len == 0 and c["edit_knobs"].len > 0: c.drop "edit_knobs"
-  else: c["edit_knobs"] = keep
+  if keep.len == 0: keep = d.default_edit_knobs(c)
+  if keep.len == 0: c.drop "edit_knobs" else: c["edit_knobs"] = keep
 
 proc prune*(d: JsonNode) =
   ## After gear, a part, a group or a page changed or went: every reference
@@ -3327,11 +3332,11 @@ proc default_edit_knobs*(d: JsonNode, c: JsonNode): JsonNode =
     return
 
 proc edit_knobs*(d: JsonNode, c: JsonNode): JsonNode =
-  ## The knobs holding the switch edits: its own list (those of gear it still
-  ## acts on; none of those left: the default), else the default.
+  ## The knobs holding the switch edits ("Holding it: Edits its knobs"): its own
+  ## list (those of gear it still acts on; none of those left: the default
+  ## for what it acts on now), else none.
   let own = c{"edit_knobs"}
-  if own == nil or own.kind != JArray: return d.default_edit_knobs(c)
-  if own.len == 0: return own
+  if own == nil or own.kind != JArray or own.len == 0 or c.hold_used != "": return new_j_array()
   let gears = d.edit_knobs_targets(c)
   if own.get_elems.all_it(it{"gear"}.get_str in gears): return own
   result = new_j_array()
@@ -3386,7 +3391,6 @@ proc playable*(doc: JsonNode): JsonNode =
         h["cases"] = cases
         keep.add h
     if keep.len == 0: d.drop "on_midi" else: d["on_midi"] = keep
-  var hold = false
   for c in d{"controls"}.get_elems:
     let following = c{"light"} != nil and d.follows(c)   # (no light stays dark)
     if c{"on"} != nil:
@@ -3415,9 +3419,7 @@ proc playable*(doc: JsonNode): JsonNode =
     if c.switch_like:
       if c{"kind"}.get_str == "switch":
         let ek = if c.hold_used != "": new_j_array() else: doc.edit_knobs(c)
-        if ek.len > 0:
-          c["edit_knobs"] = ek
-          hold = true
+        if ek.len > 0: c["edit_knobs"] = ek
         else: c.drop "edit_knobs"
       if following: d.auto_light(c)   # a light following a step left out: lit while pressed
       elif c{"light"} != nil and not d.light_sound(c["light"]):  # one reading what isn't there yet
@@ -3432,7 +3434,6 @@ proc playable*(doc: JsonNode): JsonNode =
         for o, e in c["light"]["colors"].pairs:
           if not d.by_entry_sound(e): gone.add o
         for o in gone: c["light"]["colors"].delete o
-  if hold and d{"edit_knobs"} == nil: d["edit_knobs"] = %*{"hold_ms": 2000}
   for _, gr in d{"groups"}.get_fields:          # an option to pick again: left as it is
     for gid, s in gr{"sets"}.get_fields:
       let g = d.gear(gid)
@@ -3596,26 +3597,24 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
               let la = knob_label(shorts[a], label_chars)
               if la == knob_label(shorts[b], label_chars):
                 result.add Problem(what: what, text: "Holding it, " & names[a] & " and " & names[b] &
-                  " both show as " & la & " on the pedal: give one a name of its own under Hold to edit knobs.")
+                  " both show as " & la & " on the pedal: give one a name of its own under Holding it.")
                 break same
     d.step_problems(c{"on"}{"press"}, what, "", result)
     d.step_problems(c{"on"}{"release"}, what, "When let go,", result)
     d.step_problems(c{"on"}{"doubletap"}, what, "When double-tapped,", result)
     for k, h in c{"on"}{"held"}.get_elems:
       d.step_problems(h{"do"}, what, "When held for " & secs_text(d.held_ms(c, k)) & ",", result)
-    if c{"kind"}.get_str == "switch" and d.edit_knobs(c).len > 0:
+    if c{"kind"}.get_str == "switch" and c{"edit_knobs"}.get_elems.len > 0:   # (from a file: the editor makes one)
       case c.hold_used
       of "held":
-        result.add Problem(what: what, text: "Holding it edits its knobs, so its When held steps don't fit with that: take out one or the other.")
+        result.add Problem(what: what, text: "Holding it does its When held steps and edits its knobs too: pick one under Holding it.")
       of "momentary":
         result.add Problem(what: what, text: "Holding it keeps it in its second state, so it can't edit knobs too: " &
-                           "untick them under Hold to edit knobs, or untick Back to " & c["states"][0].name_of("the first") & " when let go.")
+                           "untick its knobs, or untick Back to " & c["states"][0].name_of("the first") & " when let go.")
       of "checks":
-        result.add Problem(what: what, text: "Its steps check how long it's held (Tap or hold), so holding it can't edit knobs too: " &
-                           "untick them under Hold to edit knobs.")
+        result.add Problem(what: what, text: "Its steps check how long it's held, so holding it can't edit knobs too: untick its knobs.")
       of "hold":
-        result.add Problem(what: what, text: "Holding it does its hold steps, so it can't edit knobs too: " &
-                           "untick them under Hold to edit knobs.")
+        result.add Problem(what: what, text: "Holding it does its hold steps and edits its knobs too: pick one under Holding it.")
       else: discard
     for a in c{"on"}{"change"}.get_elems:
       let k = d.gear(a{"gear"}.get_str).knob(a{"part"}.get_str)
@@ -3696,33 +3695,102 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
 
 # --- patterns: conveniences that write ordinary steps --------------------------------------------
 
-proc untap_or_hold*(c: JsonNode) =
-  ## Tap or hold's When let go step goes (its others stay).
-  let r = c{"on"}{"release"}
-  if r == nil or r.len == 0: return
+proc while_held_step(c: JsonNode): JsonNode =
+  ## The When let go step "Keeps it only while held" writes: if held at least
+  ## the hold time, back (its first step again, or its previous state); nil
+  ## if it has nothing to go back with.
+  if c == nil: return nil
+  if c.has_states:
+    if c{"on"}{"press"}{0} != c.next_own: return nil
+    return %*{"op": "if", "cond": {"held": true},
+              "then": [{"op": "prev", "gear": PEDAL_ID, "part": states_list_id(c)}]}
   let p = c{"on"}{"press"}{0}
-  if p != nil and r[0] == %*{"op": "if", "cond": {"held": true}, "then": [p]}: r.elems.delete 0
-  if r.len == 0: c["on"].drop "release"
+  if p == nil or p.step_kind != "toggle": return nil
+  %*{"op": "if", "cond": {"held": true}, "then": [p]}
+
+proc is_tap_or_hold*(c: JsonNode): bool =
+  ## Its steps start with the ones "Keeps it only while held" writes.
+  let w = c.while_held_step
+  w != nil and c{"on"}{"release"}{0} == w
+
+proc untap_or_hold*(c: JsonNode) =
+  ## "Keeps it only while held"'s When let go step goes (its others stay).
+  if not c.is_tap_or_hold: return
+  c["on"]["release"].elems.delete 0
+  if c["on"]["release"].len == 0: c["on"].drop "release"
 
 proc tap_or_hold*(d: JsonNode, c: JsonNode): bool =
-  ## "Tap or hold": a tap turns it on and off; held past the rig's hold
-  ## time it's on (or off) only while held. Writes When pressed: turn on
-  ## and off first (its other steps after); When let go: if held at least
-  ## the hold time, turn on and off again, before its own. Its first step's
-  ## toggle; false if it has none. Holding it then doesn't edit knobs
-  ## (`hold_used`): a list of its own goes.
-  let a = c{"on"}{"press"}{0}
-  if a == nil or a.step_kind notin ["toggle", "on", "off"]: return false
-  let (g, p) = a.subject
-  if g == "": return false
-  let flip = on_part("toggle", g, p)
-  c.untap_or_hold
-  c.obj("on")["press"].elems[0] = flip
-  var rel = %*[{"op": "if", "cond": {"held": true}, "then": [flip.copy]}]
+  ## "Keeps it only while held": a tap turns it on and off (or to its next
+  ## state); held past the rig's hold time, only while held. Acting on gear,
+  ## writes When pressed: turn on and off first (its other steps after); with
+  ## states, its press already goes to the next. Then When let go: if held at
+  ## least the hold time, back again, before its own. False if it has nothing
+  ## to turn on and off (acting on gear, a first step that turns something on
+  ## or off). Holding it then does nothing else: a list of knobs goes.
+  if not c.has_states:
+    let a = c{"on"}{"press"}{0}
+    if a == nil or a.step_kind notin ["toggle", "on", "off"]: return false
+    let (g, p) = a.subject
+    if g == "": return false
+    c.untap_or_hold
+    c.obj("on")["press"].elems[0] = on_part("toggle", g, p)
+  else:
+    if c{"on"}{"press"}{0} != c.next_own: return false
+    c.untap_or_hold
+  var rel = %*[c.while_held_step]
   for x in c["on"]{"release"}.get_elems: rel.add x
   c["on"]["release"] = rel
   c.drop "edit_knobs"
   true
+
+proc holding*(c: JsonNode): string =
+  ## What holding it does (ADVANCED-EDITOR.md, "Holding a switch"): "knobs"
+  ## (edits its knobs), "steps" (its own When held steps, or hold steps from a
+  ## file), "while_held" (keeps it only while held), "momentary" (Back to the
+  ## first when let go: a press option, so no choice), else "" (nothing: a hold
+  ## is a press).
+  if c == nil: ""
+  elif c.states_mode == "momentary": "momentary"
+  elif c{"on"}{"held"}.get_elems.len > 0 or c{"on"}{"hold"}.get_elems.len > 0: "steps"
+  elif c.is_tap_or_hold: "while_held"
+  elif c{"edit_knobs"}.get_elems.len > 0: "knobs"
+  else: ""
+
+proc set_holding*(d: JsonNode, c: JsonNode, what: string): bool =
+  ## Holding it does `what` (`holding`'s words, but "momentary"), and nothing
+  ## else: the others' steps or knobs go. False (nothing changed) if it can't:
+  ## "knobs" with no knobs to edit, "while_held" with nothing to turn on and off.
+  if c.holding == what and what != "": return true
+  let t = c.copy
+  t.untap_or_hold
+  if t{"on"} != nil: (t["on"].drop "held"; t["on"].drop "hold")
+  t.drop "edit_knobs"
+  case what
+  of "knobs":
+    let ks = d.default_edit_knobs(t)
+    if ks.len == 0: return false
+    t["edit_knobs"] = ks
+  of "steps": d.add_held(t)
+  of "while_held":
+    if not d.tap_or_hold(t): return false
+  else: discard
+  if t{"on"} != nil and t["on"].len == 0: t.drop "on"
+  c.fields = t.fields
+  true
+
+proc set_mode*(d: JsonNode, c: JsonNode, mode: string) =
+  ## How a press works: "toggle" (Acts on gear: its steps), "states"
+  ## (Remembers its own state), "momentary" (states, Back to the first when
+  ## let go). What holding it does stays where it can: Keeps it only while held
+  ## is written again for the new mode; momentary has no Holding it (it goes).
+  let h = c.holding
+  c.untap_or_hold
+  case mode
+  of "toggle": (if c.has_states: d.from_states(c))
+  of "states", "momentary": d.to_states(c, mode == "momentary")
+  else: discard
+  if mode == "momentary": discard d.set_holding(c, "")
+  elif h == "while_held": discard d.tap_or_hold(c)
 
 proc acts_on*(c: JsonNode): seq[(string, string)] =
   ## The gear's parts a control's steps act on (each once): every list, its
@@ -3761,9 +3829,3 @@ proc doc_uses*(d: JsonNode, what, id: string): seq[string] =
           result.add key
           break found
 
-proc is_tap_or_hold*(c: JsonNode): bool =
-  ## Its steps start with the ones "Tap or hold" writes.
-  let p = c{"on"}{"press"}
-  let r = c{"on"}{"release"}
-  if p == nil or r == nil or p.len < 1 or r.len < 1 or p[0].step_kind != "toggle": return false
-  r[0] == %*{"op": "if", "cond": {"held": true}, "then": [p[0]]}

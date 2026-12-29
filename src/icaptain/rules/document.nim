@@ -1316,8 +1316,6 @@ proc merge*(controls_json: string, source: JsonNode,
         let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""), used)
         if g notin source_gear and g notin made: made.add g
         c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
-        # a record edits no knobs; a switch with states edits its gear's unless it says
-        if mode == "toggle" and doc["gear"][g].parts(KNOBS).len > 0: c["edit_knobs"] = new_j_array()
         if rec{"group"}.get_int(0) > 0: c["exclusive"] = rec["group"]
         keep_pedal(rec, c, KNOWN)
       elif mode == "pad":

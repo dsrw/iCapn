@@ -59,7 +59,7 @@ function rig({ encoding = 'absolute', status = 'changes' } = {}) {
   return {
     icapn: 1, name: 'Lab',
     display: { status, log_midi: 'none' },   // (the home screen still: its MIDI log off)
-    edit_knobs: { hold_ms: 1000 },
+    hold_ms: 1000,
     gear: {
       muff: { name: 'Guitar', channel: 2, knobs: [{ id: 'level', name: 'Muff Level', cc: 20 },   // (named as
                                                   { id: 'tone', name: 'Muff Tone', cc: 21, min: 0, max: 10 }] },  // the pedal's knob screen names it)

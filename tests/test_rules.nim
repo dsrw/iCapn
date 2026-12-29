@@ -3029,7 +3029,7 @@ suite "pads you play: a controller's pad as a control (CONTROLLERS.md)":
     discard pl.took
     pl.midi_in(note_on(10, 36, 100), 1000)
     discard pl.took
-    pl.tick(1000 + 2100)                                                # hold: at edit_knobs.hold_ms (2 s)
+    pl.tick(1000 + 2100)                                                # hold: past the rig's hold time
     check pl.took == @["MIDI_CC ch2 5 1"]
     pl.midi_in(note_off(10, 36), 3200)
     discard pl.took

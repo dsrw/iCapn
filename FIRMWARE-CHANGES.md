@@ -1902,3 +1902,11 @@ toe (11) and the boot message (31).
    - Checked by `test_all` ("only the last color goes", the off message kept, "Setup up: the pedal
      quiet"), the confirms through `test_rig_store`, `test_pages`, `test_live_store` (No first, Yes
      turned to).
+
+97. **One hold time** (the owner, 2026-12-29: ADVANCED-EDITOR.md, "Holding a switch"). Knob editing
+   holds for the rig's `hold_ms`, as When held and "held" do: every program says
+   `param_edit.hold_ms` (it said 2 s unless the rig's `edit_knobs.hold_ms` did, which is gone),
+   and `hold_ms` is 1 s unless the rig says (it was 0.5 s). A switch's `edit_knobs` is its whole
+   say: without one, holding it edits none (the editor's default of the first three knobs is gone
+   with the Holding it choice). The demo rigs are built again with it (their switches' knobs
+   written out, so they edit as before).

@@ -90,7 +90,8 @@ proc rig_unlit(doc: JsonNode): int =
 # --- names the lowered tree uses ----------------------------------------------
 
 const PAGE_STATE = "pedal.page"
-const DEFAULT_HOLD_MS* = 500 ## the rig's hold time when it doesn't say
+const DEFAULT_HOLD_MS* = 1000 ## the rig's hold time when it doesn't say: a switch's When held,
+  ## "held", and holding one to edit its knobs (one hold time for all)
 
 const KIND_WORD = {TOGGLES: "on/off", LISTS: "list", KNOBS: "knob", ACTIONS: "action", PADS: "pad",
                    DIALS: "dial", FADERS: "fader", ENCODERS: "encoder"}.to_table
@@ -1847,9 +1848,7 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   result = %*{"icapn_dsl": "0.2", "device": {"name": doc{"name"}.get_str("iCap'n")}}
   if l.bindings.len > 0: result["bindings"] = l.bindings
   if l.states.len > 0: result["state"] = %l.states
-  if doc{"edit_knobs"} != nil:
-    result["param_edit"] = %*{"enabled": true, "enter": "hold",
-                              "hold_ms": doc["edit_knobs"]{"hold_ms"}.get_int(2000)}
+  result["param_edit"] = %*{"enabled": true, "enter": "hold", "hold_ms": l.hold_ms}   # (the rig's one hold time)
   result["controls"] = controls
   if on_midi.len > 0: result["on_midi"] = on_midi
   if start.len > 0: result["start"] = start

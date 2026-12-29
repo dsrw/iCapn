@@ -350,7 +350,17 @@ window.ICAPN_EXAMPLES = {
      "unlit": {
       "color": 2
      }
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "drive",
+      "part": "gain"
+     },
+     {
+      "gear": "drive",
+      "part": "level"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -397,7 +407,13 @@ window.ICAPN_EXAMPLES = {
       "part": "on"
      },
      "color": 7
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "chorus",
+      "part": "rate"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -419,7 +435,17 @@ window.ICAPN_EXAMPLES = {
       "part": "on"
      },
      "color": 6
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "delay",
+      "part": "mix"
+     },
+     {
+      "gear": "delay",
+      "part": "time"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -442,7 +468,13 @@ window.ICAPN_EXAMPLES = {
      },
      "color": 8,
      "unlit": "off"
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "reverb",
+      "part": "mix"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -578,7 +610,17 @@ window.ICAPN_EXAMPLES = {
       "part": "on"
      },
      "color": 6
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "delay",
+      "part": "mix"
+     },
+     {
+      "gear": "delay",
+      "part": "time"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -604,7 +646,17 @@ window.ICAPN_EXAMPLES = {
       "tape": 2,
       "analog": 4
      }
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "delay",
+      "part": "mix"
+     },
+     {
+      "gear": "delay",
+      "part": "time"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -623,7 +675,17 @@ window.ICAPN_EXAMPLES = {
     "light": {
      "while": "down",
      "color": 3
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "delay",
+      "part": "mix"
+     },
+     {
+      "gear": "delay",
+      "part": "time"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -645,7 +707,13 @@ window.ICAPN_EXAMPLES = {
       "part": "on"
      },
      "color": 7
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "chorus",
+      "part": "rate"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -668,7 +736,13 @@ window.ICAPN_EXAMPLES = {
      },
      "color": 8,
      "unlit": "off"
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "reverb",
+      "part": "mix"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -696,7 +770,17 @@ window.ICAPN_EXAMPLES = {
       ]
      },
      "color": 3
-    }
+    },
+    "edit_knobs": [
+     {
+      "gear": "delay",
+      "part": "mix"
+     },
+     {
+      "gear": "delay",
+      "part": "time"
+     }
+    ]
    },
    {
     "kind": "switch",
@@ -922,10 +1006,7 @@ window.ICAPN_EXAMPLES = {
      ]
     }
    }
-  ],
-  "edit_knobs": {
-   "hold_ms": 2000
-  }
+  ]
  },
  "clovis-comet": {
   "icapn": 1,
@@ -1337,8 +1418,7 @@ window.ICAPN_EXAMPLES = {
        "part": "sw1"
       }
      ]
-    },
-    "edit_knobs": []
+    }
    },
    {
     "kind": "switch",
@@ -1381,8 +1461,7 @@ window.ICAPN_EXAMPLES = {
        "part": "sw2"
       }
      ]
-    },
-    "edit_knobs": []
+    }
    },
    {
     "kind": "switch",
@@ -1863,6 +1942,20 @@ window.ICAPN_EXAMPLES = {
        }
       ]
      }
+    ],
+    "edit_knobs": [
+     {
+      "gear": "gear",
+      "part": "knob_1"
+     },
+     {
+      "gear": "gear",
+      "part": "knob_2"
+     },
+     {
+      "gear": "gear",
+      "part": "knob_3"
+     }
     ]
    },
    {
@@ -2156,9 +2249,6 @@ window.ICAPN_EXAMPLES = {
    "status": "changes",
    "log_midi": "both",
    "unlit": 2
-  },
-  "edit_knobs": {
-   "hold_ms": 2000
   }
  },
  "demo-pedal": {
@@ -2855,10 +2945,7 @@ window.ICAPN_EXAMPLES = {
      ]
     }
    }
-  ],
-  "edit_knobs": {
-   "hold_ms": 2000
-  }
+  ]
  },
  "loop-modes": {
   "icapn": 1,

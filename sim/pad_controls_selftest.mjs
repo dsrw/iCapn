@@ -30,7 +30,7 @@ writeFileSync(join(dir, 'mpk.json'), JSON.stringify({
   icapn: 1, name: 'MPK',
   gear: { mpk: { name: 'MPK pads', channel: 10, pads },
           daw: { name: 'DAW', channel: 1, toggles: [{ id: 'rec', cc: 20 }] } },
-  edit_knobs: { hold_ms: 1000 },
+  hold_ms: 1000,
   controls: [
     // A1: Record on and off, lit red while it's on (unlit: 10%); held, a CC of its own
     { kind: 'pad', gear: 'mpk', part: 'a1', label: 'REC',
@@ -133,7 +133,7 @@ check('A3 down: white', has(took(), A3_LIT));
 core.sendMidi([0x89, 38, 0]); run(60);
 check('A3 let go: dark', has(took(), A3_DARK));
 
-// A1 held (the rig's edit_knobs hold time, 1 s): its hold steps.
+// A1 held (the rig's hold time, 1 s): its hold steps.
 core.sendMidi([0x99, 36, 100]); run(1200);
 out = took();
 check('A1 held: its hold steps (CC 5 on channel 2)', has(out, [0xb1, 5, 1]), JSON.stringify(out));

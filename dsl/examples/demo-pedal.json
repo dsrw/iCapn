@@ -243,6 +243,5 @@
       "index": 2,
       "on": {"change": [{"op": "knob", "gear": "helix", "part": "wah_position", "value": {"input": "position"}}]}
     }
-  ],
-  "edit_knobs": {"hold_ms": 2000}
+  ]
 }

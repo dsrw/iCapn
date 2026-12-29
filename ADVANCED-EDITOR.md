@@ -239,20 +239,40 @@ ordinary steps, which can then be seen and edited like any others.
 - **A switch's lists.** "When pressed" comes first. Below it, "+ When…" adds
   these, each in a box with its own ✕:
   - **When let go** (`on.release`). (Momentary is two states now, below.)
-  - **When held for N s** (`on.held: [{ms?, do}]`). A switch can have several.
-    The first uses the rig's hold time (no `ms`), and each new one is a second
-    later than the last.
   - **When double-tapped** (`on.doubletap`). Its box says the switch's press
     now waits 0.3 s.
 
-  When held isn't offered while holding the switch edits its knobs, and the
-  panel says why. A switch with When held steps edits no knobs by default, and
-  nor does one with `hold` steps (the editor writes none, but a file can have
-  them: the format refuses both on one switch, so the editor leaves its knobs
-  out and the panel says why).
-  **Hold to edit knobs** is one list, a row per knob of the gear it acts on:
-  `[x] (color) Gear - Knob [name]`. It ticks up to 7 (the first three by
-  default); a ticked knob's color dot opens the palette (and Automatic: the
+- **Holding a switch** (2026-12-29, after the review: holding did five jobs on
+  two timers, with hints for their clashes). One choice, **Holding it**, on
+  every switch and pad, below its lists (`model.holding`, `set_holding`):
+  - **Nothing** (the default): a hold is just a press.
+  - **Edits its knobs** (footswitches): the list below (`edit_knobs`). No list
+    is Nothing: the editor writes the first three knobs of the gear it acts on
+    when it's chosen, and a list that loses its last knob gets the first of
+    what it acts on then.
+  - **Its own steps**: **When held for N s** (`on.held: [{ms?, do}]`) under it,
+    and "+ When held longer" for another, a second past the last (the first
+    at the rig's hold time, no `ms`). A file's `hold` steps read as this too.
+  - **Keeps it only while held**: a tap latches it, a hold lasts while it's
+    down. Written as ordinary steps: acting on gear, When pressed turns it on
+    and off and When let go, if it's been held at least the hold time, again;
+    remembering its own state, its press goes to the next state and When let
+    go, if held, to the one before (`prev`). It was the mode Tap or hold.
+
+  Only one can be chosen, so they can't clash. "Back to <its first state>
+  when let go" (a true momentary, every press) is a press option, not
+  holding: Holding it isn't offered then. Changing the mode keeps the choice
+  where it fits (`set_mode`: Keeps it only while held written again for the
+  new mode; momentary drops it). A file with two at once (knobs and When held
+  steps, say) is a problem, with "Untick its knobs".
+
+  **One hold time**, the rig's (`hold_ms`, 1 s unless it says; Settings):
+  When held, Keeps it only while held, "it's been held at least", and knob
+  editing (the program's `param_edit.hold_ms`: no setting of its own).
+
+  **Edits its knobs** is one list, a row per knob of the gear it acts on:
+  `[x] (color) Gear - Knob [name]`. It ticks up to 7 (the first three when
+  chosen); a ticked knob's color dot opens the palette (and Automatic: the
   color its place gets, `knob_rgb`);
   with a switch for each, a ticked knob's box names its switch (up to the
   board's label characters, in capitals); empty, it's the knob's name less
@@ -262,11 +282,10 @@ ordinary steps, which can then be seen and edited like any others.
   but the held one moves: dragged onto another, or clicked and then another,
   the two swap (the rig then places the arrows, `edit_arrows`, and every
   knob's switch, `switch`), and "Back to the board's places" undoes that.
-- **Modes:** Steps, States, Momentary and **Tap or hold** (2026-12-17; Toggle
-  and Momentary were modes of their own before, Momentary writing its press
-  steps undone into When let go). Tap or hold is a pattern, not a mode of its own. It writes When pressed: turn on and off; When let go:
-  if it's been held at least the hold time, turn on and off again. The pattern
-  shows as selected while the switch's steps are exactly that.
+- **Modes:** Steps, States and Momentary (2026-12-17; Toggle and Momentary
+  were modes of their own before, Momentary writing its press steps undone
+  into When let go). Tap or hold was one too, till it became Holding it's
+  Keeps it only while held (2026-12-29).
 - **Undo these when let go** (writing a list's steps undone into When let go,
   keeping what they changed in parts of the Pedal) is gone (2026-12-17): it
   wrote steps nobody would write by hand, and a switch's states, momentary or
@@ -529,17 +548,16 @@ and its light again; other states' second state's steps become the press's.
   States and Momentary too, without colors.
 - **What a change keeps, and what goes** (2026-12-18, after the review):
   changing a switch's mode keeps its steps where they fit (into Remembers its
-  own state: a toggle's other steps in both states, When let go kept; into Tap
-  or hold: its other steps and When let go stay) and says, with Undo, what went
-  when they don't. **Tap or hold turns knob editing off** for that switch (both
-  want the hold); the panel says why. A switch that remembers its state edits
-  the knobs of the gear its states act on (momentary doesn't). Deleting a
+  own state: a toggle's other steps in both states, When let go kept) and
+  says, with Undo, what went when they don't. A switch that remembers its
+  state edits the knobs of the gear its states act on, when chosen (momentary
+  doesn't). Deleting a
   part, an option, a page, a group or a Pedal number leaves what used it with
   an empty pick (a problem to fix), never something else in its place.
   **Clearing a shared switch clears it on every page** (Undo brings it back).
 - **Switch modes, smaller** (2026-12-17): **Acts on gear** (Steps: each press
   does its steps, its light following what they turn on), **Remembers its
-  own state** (States) and **Tap or hold**. Momentary went into Remembers its
+  own state** (States). Momentary went into Remembers its
   own state as "Back to <its first state> when let go", offered with two
   states (it's still the two states, pressed into the second, let go into
   the first). **Starts at** (without Back to… when let go) picks the state

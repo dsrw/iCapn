@@ -35,10 +35,9 @@ const
                    k("pages", SH_LIST, "page"), k("controls", SH_LIST, "control"), k("start", SH_STEPS),
                    k("touched", SH_STEPS), k("power_changed", SH_STEPS), k("on_midi", SH_LIST, "on_midi"),
                    k("timers", SH_LIST, "timer"), k"hold_ms",
-                   k("edit_knobs", SH_OBJ, "edit_knobs"), k("display", SH_OBJ, "display"), k"palette",
+                   k("display", SH_OBJ, "display"), k"palette",
                    k"editor"]),     # (the editor's own notes, §5a: never lowered, never read here)
     ("display", @[k"switches", k"status", k"log_midi", k"unlit"]),
-    ("edit_knobs", @[k"hold_ms"]),
     # gear (§2) and the Pedal (§4)
     ("gear", @[k"name", k"channel", k"follows", k("toggles", SH_LIST, "toggle"), k("lists", SH_LIST, "list"),
                k("knobs", SH_LIST, "knob"), k("actions", SH_LIST, "action"), k("pads", SH_LIST, "pad"),

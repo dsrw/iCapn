@@ -596,11 +596,13 @@ async function words(base) {
           (await ev(`__t.text('.notice button')`)) === 'Undo', await ev(`__t.text('.notice')`));
     await ev(`__t.click('.notice button', 'Undo')`);
     check('...Undo: it\'s back', await until(`__t.doc().gear.thu.lists[0].options.length === 2`, 3000));
-    // Tap or hold: Hold to edit knobs says why it doesn't
+    // Keeps it only while held: Holding it says so, and how it's written
     await ev(`__t.sw(2)`);
     await frame();
-    check('Tap or hold: Hold to edit knobs says holding turns it on or off instead',
-          /Holding it turns it on or off for as long as it's held \(Tap or hold\), so it doesn't edit knobs\./.test(await panel()));
+    check('Keeps it only while held: Holding it says what it does',
+          /A tap turns it on or off; held at least the hold time \(1 s\), it goes back when let go/.test(await panel()) &&
+          (await ev(`[...document.querySelectorAll('select')].find((s) => s.getAttribute('aria-label') === 'Holding it' || s.title === 'Holding it')?.value ?? 'none'`)) === 'while_held',
+          (await panel()).slice(0, 600));
     // an Else if: its condition as big as an If's, its ✕ on the same line
     await ev(`__t.sw(3)`);
     await frame();

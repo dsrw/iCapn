@@ -408,8 +408,7 @@
             "part": "sw1"
           }
         ]
-      },
-      "edit_knobs": []
+      }
     },
     {
       "kind": "switch",
@@ -452,8 +451,7 @@
             "part": "sw2"
           }
         ]
-      },
-      "edit_knobs": []
+      }
     },
     {
       "kind": "switch",
@@ -934,6 +932,20 @@
             }
           ]
         }
+      ],
+      "edit_knobs": [
+        {
+          "gear": "gear",
+          "part": "knob_1"
+        },
+        {
+          "gear": "gear",
+          "part": "knob_2"
+        },
+        {
+          "gear": "gear",
+          "part": "knob_3"
+        }
       ]
     },
     {
@@ -1227,8 +1239,5 @@
     "status": "changes",
     "log_midi": "both",
     "unlit": 2
-  },
-  "edit_knobs": {
-    "hold_ms": 2000
   }
 }

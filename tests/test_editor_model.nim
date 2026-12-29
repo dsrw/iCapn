@@ -13,7 +13,9 @@ from ../src/icaptain/config_json import load_config_blob, controls_to_json, syst
 from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/board_io import board_to_json
-from ../src/icaptain/boards import S3_DEVKITC
+from ../src/icaptain/boards import S3_DEVKITC, STD10
+from ../src/icaptain/engine import Engine, init, switch_edge
+from ../src/icaptain/models/midi import MidiKind
 from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/controllers import MINILAB_KNOB_CCS, MINILAB_FADER_CCS, MINILAB_FIRST_NOTE, MINILAB_PADS, MINILAB_CHANNEL, MINILAB_PAD_CHANNEL
 from ../src/icaptain/demo_rigs_data import DEMO_RIGS, DEMO_NAMES
@@ -30,6 +32,36 @@ from ../src/icaptain/rules/runtime import Runtime, led, init, value, keep, resto
 const ROOT = current_source_path.parent_dir.parent_dir
 
 proc example(name: string): JsonNode = parse_file(ROOT / "dsl/examples" / name & ".json")
+
+proc pl_hold_ms(d: JsonNode): int =
+  ## The program's hold time (knob editing's, and a hold's): the rig's.
+  let up = pedal_upload(d)
+  var bytes = up.program
+  Program.init(cast[ptr UncheckedArray[uint8]](bytes[0].addr), bytes.len).hdr(H_HOLD_MS)
+
+proc presses(up: Upload, n: int): seq[(MsgKind, int, int, int)] =
+  ## Switches 1..n pressed in turn on the pedal: what it sends (kind, channel,
+  ## number, value), those in the program from it, the rest from their records.
+  var cfg = default_config()
+  load_config_blob(up.config, cfg)
+  var e = Engine.init(cfg, STD10)
+  var rt: Runtime
+  if up.program.len > 0:
+    rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+  for k in 1 .. n:
+    if "switch " & $k in up.advanced:
+      rt.switch_event(rt.control_at(CK_SWITCH, k), EV_PRESS)
+      for m in rt.sent: result.add (m.kind, m.channel, m.number, m.value)
+      rt.sent.set_len 0
+    else:
+      e.switch_edge(k - 1, true)
+      for o in e.pending:
+        let m = o.msg
+        result.add ((case m.kind
+                     of MIDI_CC: MK_CC
+                     of MIDI_PROGRAM_CHANGE: MK_PC
+                     else: MK_NOTE), int(m.channel), int(m.data1), int(m.data2))
+      e.pending.set_len 0
 
 proc bare_pedal(d: JsonNode): JsonNode =
   ## An example with nothing of the Pedal's own (snapshot-groups' amp list
@@ -288,9 +320,7 @@ suite "gear":
     check d.problems.len == 0
     let up = pedal_upload(d)
     check up.error == ""
-    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
-    for i in 1 .. 3: rt.switch_event(rt.control_at(CK_SWITCH, i), EV_PRESS)
-    check rt.sent.map_it((it.number, it.value)) == @[(21, 127), (37, 127), (53, 127)]
+    check up.presses(3).map_it((it[2], it[3])) == @[(21, 127), (37, 127), (53, 127)]
     check playable(d)["gear"][id]["toggles"].len == 8
   test "Known gear: one template, a device menu; \"known\" alone fills nothing":
     check TEMPLATES.count_it(it[0] == "known") == 1 and TEMPLATES.all_it(it[0] != "thu")
@@ -341,9 +371,7 @@ suite "gear":
     check d.problems.len == 0
     let up = pedal_upload(d)
     check up.error == ""
-    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
-    for k in 1 .. steps.len: rt.switch_event(rt.control_at(CK_SWITCH, k), EV_PRESS)
-    rt.sent.map_it((it.kind, it.channel, it.number, it.value))
+    up.presses(steps.len)
 
   test "Known gear: Sonicake Pocket Master, as its manual's MIDI list says":
     var d = new_doc()
@@ -494,15 +522,32 @@ suite "switches":
     check p.control(sw(4))["on"]["press"].len == 1
     uploads(d)
 
-  test "hold to edit: the first three knobs of the first gear, unless set":
+  test "Holding it: Nothing, Edits its knobs (the first three of the first gear), Its own steps, Keeps it only while held":
     let d = example("band-rig")
     let c = d.control(sw(4), "main")                            # Delay: mix, time
+    check c.holding == "knobs"
     check d.edit_knobs(c) == %*[{"gear": "delay", "part": "mix"}, {"gear": "delay", "part": "time"}]
-    check d.edit_knobs(d.control(sw(6), "main")).len == 0       # a group: no gear of its own
-    let p = playable(d)
-    check p.control(sw(4), "main")["edit_knobs"].len == 2 and p["edit_knobs"]["hold_ms"].get_int == 2000
-    c["edit_knobs"] = %*[]
+    check playable(d).control(sw(4), "main")["edit_knobs"].len == 2
+    check d.set_holding(c, "")                                  # Nothing
+    check c.holding == "" and c{"edit_knobs"} == nil and d.edit_knobs(c).len == 0
     check playable(d).control(sw(4), "main"){"edit_knobs"} == nil
+    check d.set_holding(c, "knobs") and d.edit_knobs(c).len == 2
+    let six = d.control(sw(6), "main")                          # a group: no gear of its own
+    check not d.set_holding(six, "knobs") and six.holding == ""
+    check d.set_holding(c, "steps") and c.holding == "steps" and c{"edit_knobs"} == nil and
+          c["on"]["held"] == %*[{"do": []}]
+    check d.set_holding(c, "while_held") and c.holding == "while_held" and c["on"]{"held"} == nil and
+          c["on"]["release"] == %*[{"op": "if", "cond": {"held": true}, "then": [{"op": "toggle", "gear": "delay", "part": "on"}]}]
+    check d.set_holding(c, "") and c.holding == "" and c["on"]{"release"} == nil and
+          c["on"]["press"] == %*[{"op": "toggle", "gear": "delay", "part": "on"}]
+    check not d.set_holding(six, "while_held")                  # nothing it turns on and off
+    # With states: a press goes to the next; held, back to the one before when let go.
+    d.to_states(c, false)
+    check c.holding == "" and d.set_holding(c, "while_held") and c.holding == "while_held"
+    check c["on"]["release"][0]["then"][0]["op"].get_str == "prev"
+    uploads(d)
+    # One hold time: the rig's, knob editing's too (1 s unless it says).
+    check playable(d){"hold_ms"} == nil and d.hold_ms == 1000
 
   test "a light of its own is kept until the steps or colors change":
     var d = example("band-rig")
@@ -662,7 +707,9 @@ suite "toggle and momentary":
     let c = d.control(sw(1), "main")          # Drive, with knobs to edit
     check d.edit_knobs(c).len > 0
     d.to_states(c, true)
-    check c.hold_used == "momentary" and d.edit_knobs(c).len == 0
+    check c.hold_used == "momentary" and d.edit_knobs(c).len == 0 and c.holding == "momentary"
+    d.set_mode(c, "momentary")                # (as the editor makes it: its knobs go)
+    check c{"edit_knobs"} == nil
     check playable(d).control(sw(1), "main"){"edit_knobs"} == nil
     uploads(d)
     c["edit_knobs"] = %*[{"gear": "drive", "part": "level"}]   # (one of its own: a problem)
@@ -847,7 +894,7 @@ suite "editing knobs from the footswitches":
     check d.problems(4).len == d.problems(0).len             # Mix and Time: told apart
     delay["knobs"][0]["name"] = %"Presence"
     delay["knobs"][1]["name"] = %"Preset"
-    check d.problems(4).any_it(it.text == "Holding it, Presence and Preset both show as PRES on the pedal: give one a name of its own under Hold to edit knobs.")
+    check d.problems(4).any_it(it.text == "Holding it, Presence and Preset both show as PRES on the pedal: give one a name of its own under Holding it.")
     check not d.problems(0).any_it("both show as" in it.text)  # (no board: nothing to check)
     for c in d["controls"]:                                    # a name of its own on the switch: told apart
       if d.edit_knobs(c).len >= 2 and d.edit_knobs(c)[0]{"gear"}.get_str == "delay":
@@ -1304,10 +1351,10 @@ suite "the Pedal, the rig's events, and patterns":
 
   test "the rig's own events: touched, hearing MIDI, timers and lights":
     var d = example("snapshot-groups")
-    check d.hold_ms == 500
+    check d.hold_ms == 1000
     d.set_hold_ms(800)
     check d["hold_ms"].get_int == 800
-    d.set_hold_ms(500)
+    d.set_hold_ms(1000)
     check d{"hold_ms"} == nil
     check secs_text(500) == "0.5 s" and secs_text(2000) == "2 s" and secs_text(150) == "0.15 s"
     check parse_secs("0.5") == 500 and parse_secs("2 s") == 2000 and parse_secs("150ms") == 150 and parse_secs("x") == -1
@@ -1360,13 +1407,13 @@ suite "the Pedal, the rig's events, and patterns":
     c.steps("doubletap").add %*{"op": "toggle", "gear": "boost", "part": "on"}
     d.add_held(c)
     d.add_held(c)
-    check c["on"]["held"][0]{"ms"} == nil and d.held_ms(c, 0) == 500 and d.held_ms(c, 1) == 1500
+    check c["on"]["held"][0]{"ms"} == nil and d.held_ms(c, 0) == 1000 and d.held_ms(c, 1) == 2000
     c.steps("held:0").add %*{"op": "turn", "gear": "boost", "part": "on", "on": true}
     c.steps("held:1").add %*{"op": "toggle"}                    # unfinished
     c.steps("release").add %*{"op": "turn", "gear": "boost", "part": "on", "on": false}
     check c.event_keys == @["press", "release", "doubletap", "held:0", "held:1"]
     check d.default_edit_knobs(c).len == 0                     # holding does its steps instead
-    check d.problems.any_it(it.text == "When held for 1.5 s, step 1 has no gear picked.")
+    check d.problems.any_it(it.text == "When held for 2 s, step 1 has no gear picked.")
     let p = playable(d).control(sw(2), "main")
     check p["on"]["held"].len == 1 and p{"edit_knobs"} == nil and p["on"]["doubletap"].len == 1
     uploads(d)
@@ -1384,10 +1431,10 @@ suite "the Pedal, the rig's events, and patterns":
     rt.release(6, 1100)                                            # a tap: on
     check rt.mems["reverb.on"] == 1
     rt.press(6, 2000)
-    rt.release(6, 2700)                                            # held: off while held, back on
+    rt.release(6, 3200)                                            # held (the hold time: 1 s): off while held, back on
     check rt.mems["reverb.on"] == 1
-    rt.press(6, 3000)
-    rt.release(6, 3100)                                            # a tap: off
+    rt.press(6, 4000)
+    rt.release(6, 4100)                                            # a tap: off
     check rt.mems["reverb.on"] == 0
 
   test "what's gone: parts, options and timers deleted leave steps to pick again":
@@ -2439,23 +2486,23 @@ suite "what goes away leaves its pick empty (ADVANCED-EDITOR.md)":
     check d.problems.any_it(it.text == "Step 1 has no option picked.")
     check d.problems.any_it(it.text == "Its light has no option picked.")
 
-  test "knobs to edit: only of gear it acts on; a list that loses its last knob is the default again":
+  test "knobs to edit: only of gear it acts on; a list that loses its last knob, the first of what it acts on":
     var d = fx_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 2, "knobs": [{"id": "vol", "name": "Vol", "cc": 7}]}
     let c = d.ensure_control(sw(1))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
     c["edit_knobs"] = %*[{"gear": "fx", "part": "mix", "color": 3}]
     d.delete_part("fx", "mix")                              # its only knob goes: the default, not none
-    check c{"edit_knobs"} == nil and d.edit_knobs(c) == %*[{"gear": "fx", "part": "time"}]
+    check c["edit_knobs"] == %*[{"gear": "fx", "part": "time"}] and d.edit_knobs(c) == %*[{"gear": "fx", "part": "time"}]
     c["edit_knobs"] = %*[{"gear": "fx", "part": "time"}]
     c["on"]["press"].elems[0] = %*{"op": "knob", "gear": "amp", "part": "vol", "value": 1}
     check d.edit_knobs(c) == %*[{"gear": "amp", "part": "vol"}]   # the fx's aren't shown or held any more
     check playable(d).control(sw(1))["edit_knobs"] == %*[{"gear": "amp", "part": "vol"}]
     d.prune
-    check c{"edit_knobs"} == nil
-    c["edit_knobs"] = %*[]                                  # none ticked: none
+    check c["edit_knobs"] == %*[{"gear": "amp", "part": "vol"}]
+    c["edit_knobs"] = %*[]                                  # none ticked: Nothing
     d.prune
-    check c["edit_knobs"] == %*[] and d.edit_knobs(c).len == 0
+    check c{"edit_knobs"} == nil and d.edit_knobs(c).len == 0 and c.holding == ""
 
 suite "the palette: what uses a color":
   test "a state's color, a knob's color while editing, a Set a light step: all count":
@@ -2523,7 +2570,7 @@ suite "changing a switch's mode keeps its steps":
     check d.problems.len == 0
     uploads(d)
     c["edit_knobs"] = %*[{"gear": "fx", "part": "mix"}]   # ticked again: the clash is a problem
-    check d.problems.any_it("Tap or hold" in it.text)
+    check d.problems.any_it("check how long it's held" in it.text)
     c.drop "edit_knobs"
     discard d.tap_or_hold(c)                             # again: no second If
     check c["on"]["release"].len == 2
@@ -2535,7 +2582,10 @@ suite "changing a switch's mode keeps its steps":
     let c = d.ensure_control(sw(3))
     c.steps.add %*{"op": "toggle", "gear": "fx", "part": "on"}
     d.to_states(c, false)
-    check c.hold_used == "" and d.edit_knobs(c) == %*[{"gear": "fx", "part": "mix"}, {"gear": "fx", "part": "time"}]
+    check c.hold_used == "" and d.edit_knobs(c).len == 0         # Holding it: Nothing, until chosen
+    check d.set_holding(c, "knobs")
+    check d.edit_knobs(c) == %*[{"gear": "fx", "part": "mix"}, {"gear": "fx", "part": "time"}]
+    check pl_hold_ms(d) == 1000
     let ek = playable(d).control(sw(3))["edit_knobs"]
     check ek.len == 2
     let up = pedal_upload(d)

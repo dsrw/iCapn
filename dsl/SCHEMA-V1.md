@@ -61,8 +61,7 @@ it now. (Before 2026-12-18 unknown keys were ignored.)
   "power_changed": [ /* actions run when it goes onto or off power (§6a) */ ],
   "on_midi":  [ /* what the pedal does when it hears MIDI (§6a) */ ],
   "timers":   [ /* named timers with their own steps (§6a) */ ],
-  "hold_ms":  500,  /* the rig's hold time: a switch's "held" without a time of its own (§5) */
-  "edit_knobs": { "hold_ms": 2000 },  /* how long a hold starts editing knobs (§5) */
+  "hold_ms":  1000, /* the rig's one hold time: "held" without a time of its own, `hold`, editing knobs (§5) */
   "display":  { "switches": true, "status": "always", "log_midi": "both", "unlit": 10 }, /* screen, lights */
   "palette":  [ "FF2B2B", ... ],  /* color n is entry n; none: the default */
   "editor":   { /* the editor's own notes; never lowered (§5a): `id`, the rig's own */ }
@@ -443,7 +442,7 @@ has the names (the pedal says "Reverb on").
   pedal's (`display.label_chars` in its board descriptor: 4 on the STD10), not
   the document's. Without one the pedal shows the switch's number.
 - **`on`**: event handlers, as v0.2: switch `press`, `release` (let go),
-  `hold` (v0.2's, at `edit_knobs.hold_ms`: the pipeline's; a switch with
+  `hold` (v0.2's, at the rig's `hold_ms`; a switch with
   knobs to edit can't have one, since holding it edits them: pick one), `doubletap` (its
   `press` waits 0.3 s for a second tap), and `held`; encoder `rotate` (turning), `press` (its push) and `release`
   (`hold` on the push always opens the pedal's setup (or, while a switch's knobs are
@@ -452,7 +451,7 @@ has the names (the pedal says "Reverb on").
   `change`, and `press` / `release` when a switch is plugged into the jack.
 - **`held`** (switches): `[{"ms": 2000, "do": [...]}, {"do": [...]}]`, each
   run once the switch has been held that long (without `ms`: the rig's
-  `hold_ms`, 0.5 s when left out). Letting go first, it doesn't run. A
+  `hold_ms`, 1 s when left out). Letting go first, it doesn't run. A
   switch's steps can ask `{"held": ms}` (`true`: the rig's hold time): true
   once it has been held at least that long, so `release` can tell a hold
   from a tap. Both are timers the press starts and letting go stops
@@ -508,7 +507,7 @@ has the names (the pedal says "Reverb on").
   `release`, momentary) instead; that sets the pedal's exp mode to toggle or
   momentary.
 - **`edit_knobs`** on a switch: `[{"gear": "delay", "part": "mix"}, ...]`, up
-  to 7 (gear's knobs, not the Pedal's numbers): holding the switch edits those knobs (v0.2 `params`). Two switches
+  to 7 (gear's knobs, not the Pedal's numbers): holding the switch for the rig's `hold_ms` edits those knobs (v0.2 `params`); without it, holding edits none. Two switches
   then step the selected knob down and up, and with two or more knobs one
   switch each picks one; tapping the held switch, a minute without input,
   or the pedal going to another page finishes. An entry's `label` is what its knob's switch says meanwhile
@@ -921,7 +920,7 @@ it's used again.) A device named like one of the reserved ids gets `_gear` after
 | all_off | a group turning those off (and its default amp option); `apply` on press |
 | toggle_with_override | `if` `{"ctl": w, "prop": "down"}`: `trigger` an action, else `toggle` the gear |
 | modifier | no handlers; light `while: down` |
-| (param edit) | `edit_knobs` on the switch (its gear's first three knobs; a switch edits up to 7), the document's `edit_knobs`, and an encoder control |
+| (param edit) | `edit_knobs` on the switch (a switch edits up to 7), held for the rig's `hold_ms`, and an encoder control |
 | pedal_toggle | expression `press`: `toggle` the gear |
 | pedal_position | expression `change`: `knob` on gear (made from the CC if the facts don't have it) |
 | pedal_toggle_and_position | both |

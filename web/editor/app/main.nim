@@ -5340,33 +5340,22 @@ proc mode_button(s: Slot, mode, title, words: string, now: string): VNode =
             if c["on"].len == 0: c.drop "on"
         of "toggle":
           if c{"on"}{"change"} != nil: c["on"].drop "change"
-          if c.has_states: d.from_states(c)
+          d.set_mode(c, "toggle")
           discard c.steps("press")
-          if now == "tap_or_hold": c.untap_or_hold
         of "states", "momentary":
           if c{"on"}{"change"} != nil: c["on"].drop "change"
-          if now == "tap_or_hold": c.untap_or_hold
-          d.to_states(c, mode == "momentary")
-        of "tap_or_hold":
-          if c{"on"}{"change"} != nil: c["on"].drop "change"
-          if c.has_states: d.from_states(c)
-          if not d.tap_or_hold(c):
-            say("Tap or hold needs a first step that turns gear (or the Pedal's yes or no) on and off.")
+          d.set_mode(c, mode)
         else: discard
         if c{"light"} != nil or c.has_states: d.auto_light(c)
         lost = d.lost_words(was, c))
       if lost != "":
         say("What it did on " & lost & " doesn't fit " & title & ", so it went: Undo brings it back.", undo)
-      elif mode == "tap_or_hold" and was != nil and doc.edit_knobs(was).len > 0 and
-           doc.control(s, page_of(s)).is_tap_or_hold:
-        say("Holding it turns it on or off for as long as it's held now, so it no longer edits knobs.", undo)
 
 proc mode_of(c: JsonNode, continuous: bool): string =
   ## "continuous" (a jack moving knobs), "states", "momentary" (two states:
-  ## pressed, let go), "tap_or_hold", "toggle" (plain steps on each press).
+  ## pressed, let go), "toggle" (plain steps on each press).
   if continuous and c{"on"}{"press"} == nil and not c.has_states: "continuous"
   elif c.has_states: c.states_mode
-  elif c.is_tap_or_hold: "tap_or_hold"
   else: "toggle"
 
 proc event_title(d, c: JsonNode, ev: string): string =
@@ -5375,11 +5364,54 @@ proc event_title(d, c: JsonNode, ev: string): string =
   of "doubletap": "When double-tapped"
   else: "When held for " & secs_text(d.held_ms(c, parse_int(ev[5 .. ^1])))
 
-proc when_adds(c: JsonNode, knob_hold: bool): seq[(string, string)] =
+proc when_adds(c: JsonNode): seq[(string, string)] =
+  ## (When held is Holding it's: Its own steps.)
   result = @[("", "+ When…")]
   if c{"on"}{"release"} == nil: result.add ("release", "When let go")
-  if not knob_hold: result.add ("held", "When held for…")
   if c{"on"}{"doubletap"} == nil: result.add ("doubletap", "When double-tapped")
+
+proc event_block(s: Slot, tag: string, c: JsonNode, ev: string): VNode
+
+proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
+  ## Holding it (ADVANCED-EDITOR.md, "Holding a switch"): Nothing, Edits its
+  ## knobs (`knobs`: a footswitch), Its own steps, Keeps it only while held.
+  let h = c.holding
+  var choices = @[("", "Nothing")]
+  if knobs: choices.add ("knobs", "Edits its knobs")
+  choices.add ("steps", "Its own steps")
+  choices.add ("while_held", "Keeps it only while held")
+  build_html(tdiv):
+    h4: text "Holding it"
+    label(class = "field"):
+      text "Holding it"
+      choice(h, choices, "Holding it", proc (v: string) =
+        var ok = true
+        edit_ctl(s, proc (d, c: JsonNode) = ok = d.set_holding(c, v))
+        if not ok:
+          say(if v == "knobs": "None of the gear it acts on has knobs to edit."
+              else: "Keeping it only while held needs a first step that turns gear (or the Pedal's yes or no) on and off."))
+    let secs = secs_text(doc.hold_ms)
+    case h
+    of "knobs":
+      hint("Held for the hold time (" & secs & "), it edits these knobs: the encoder turns them, the switches pick one.")
+      edit_knobs_form(s, c)
+    of "steps":
+      for ev in c.event_keys:
+        if ev.starts_with("held:"): event_block(s, tag, c, ev)
+      if c{"on"}{"hold"}.get_elems.len > 0:
+        hint("Held, it does its hold steps (from the file it came in).")
+      tdiv: button_to("+ When held longer", proc () =
+        edit_ctl(s, proc (d, c: JsonNode) = d.add_held(c)), "btn small")
+    of "while_held":
+      hint("A tap " & (if c.has_states: "goes to its next state" else: "turns it on or off") &
+           "; held at least the hold time (" & secs & "), it goes back when let go. Written as ordinary steps: " &
+           "When let go, if it was held, " & (if c.has_states: "the state before." else: "turn it on or off again."))
+    else:
+      hint("A hold is just a press. The hold time (" & secs & ") is the rig's, in Settings.")
+    if knobs and c{"edit_knobs"}.get_elems.len > 0 and c.hold_used != "":   # (from a file: both)
+      hint("It also has knobs to edit, which holding it can't do as well.")
+      tdiv: button_to("Untick its knobs", proc () =
+        edit_ctl(s, proc (d, c: JsonNode) = c.drop "edit_knobs"), "btn small")
 
 proc event_block(s: Slot, tag: string, c: JsonNode, ev: string): VNode =
   ## One of a switch's other lists: When let go, double-tapped, held.
@@ -5716,7 +5748,6 @@ proc switch_panel(i: int): VNode =
       tdiv(class = "modes"):
         mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", "mirror")
         mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", "mirror")
-        mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", "mirror")
         mirror_button(s, "the footswitch", true)
       mirror_block(s, "the footswitch")
     else:
@@ -5735,11 +5766,7 @@ proc switch_panel(i: int): VNode =
       tdiv(class = "modes"):
         mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", shown_mode)
         mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", shown_mode)
-        mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", shown_mode)
         mirror_button(s, "the footswitch", false)
-      if mode == "tap_or_hold":
-        hint("Written as ordinary steps: When pressed turns it on or off; When let go, if it was held at least the hold time (" &
-             secs_text(doc.hold_ms) & "), turns it back.")
       if stated:
         states_options(s, c, mode == "momentary")
         h4: text "States"
@@ -5747,22 +5774,18 @@ proc switch_panel(i: int): VNode =
       else:
         h4: text "When pressed"
         steps_editor(ctl_steps(s), "sw" & $i)
-      let knob_hold = c != nil and doc.edit_knobs(c).len > 0
       if c != nil and mode != "momentary":
         for ev in c.event_keys:
-          if ev != "press": event_block(s, "sw" & $i, c, ev)
-      if c != nil and mode != "momentary":
+          if ev != "press" and not ev.starts_with("held:"): event_block(s, "sw" & $i, c, ev)
         tdiv(class = "adds"):
-          choice("", when_adds(c, knob_hold), "Add steps for", proc (v: string) =
+          choice("", when_adds(c), "Add steps for", proc (v: string) =
             if v == "": return
             edit_ctl(s, proc (d, c: JsonNode) =
               case v
-              of "held": d.add_held(c)
               of "release": c.steps("release").add new_step("toggle")   # (empty, it would go)
               else: discard c.steps(v)))
-        if knob_hold:
-          hint("No When held: holding this switch edits its knobs. Untick them under Hold to edit knobs to use it.")
-      elif c != nil and mode == "momentary" and c{"on"}{"held"} != nil:
+        holding_block(s, "sw" & $i, c, true)
+      elif c != nil and mode == "momentary" and c{"on"}{"held"} != nil:   # (from a file)
         for ev in c.event_keys:
           if ev.starts_with("held:"): event_block(s, "sw" & $i, c, ev)
       h4: text "Light"
@@ -5800,22 +5823,6 @@ proc switch_panel(i: int): VNode =
       if c != nil and c{"light"} != nil and not stated:
         tdiv: button_to("No light", proc () =
           edit_ctl(s, proc (d, c: JsonNode) = c.drop "light"), "btn small")
-      h4: text "Hold to edit knobs"
-      let hu = if c != nil: c.hold_used else: ""
-      if c == nil: hint("Give it a step first.")
-      elif hu != "":
-        hint(case hu
-          of "held": "Holding it does its When held steps, so it doesn't edit knobs."
-          of "hold": "Holding it does its hold steps (from the file it came in), so it doesn't edit knobs."
-          of "momentary": "Holding it keeps it at " & c["states"][1].name_of("its second state") &
-                          " (Back to " & c["states"][0].name_of("the first") & " when let go), so it doesn't edit knobs."
-          else:
-            if c.is_tap_or_hold: "Holding it turns it on or off for as long as it's held (Tap or hold), so it doesn't edit knobs."
-            else: "Its steps check how long it's held, so holding it doesn't edit knobs.")
-        if c{"edit_knobs"}.get_elems.len > 0:
-          tdiv: button_to("Untick its knobs", proc () =
-            edit_ctl(s, proc (d, c: JsonNode) = c.drop "edit_knobs"), "btn small")
-      else: edit_knobs_form(s, c)
     followers_block(s)
     if c != nil:
       h4: text "Move"
@@ -5883,7 +5890,6 @@ proc pad_panel(key: string): VNode =
       tdiv(class = "modes"):
         mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", "mirror")
         mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", "mirror")
-        mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", "mirror")
         mirror_button(s, "the pad", true)
       mirror_block(s, "the pad")
     else:
@@ -5893,11 +5899,7 @@ proc pad_panel(key: string): VNode =
       tdiv(class = "modes"):
         mode_button(s, "toggle", "Acts on gear", "Each press does its steps; its light follows what they turn on", shown_mode)
         mode_button(s, "states", "Remembers its own state", "Each press goes to its next state, each with a color and steps", shown_mode)
-        mode_button(s, "tap_or_hold", "Tap or hold", "A tap turns it on or off; held, only while held", shown_mode)
         mirror_button(s, "the pad", false)
-      if mode == "tap_or_hold":
-        hint("Written as ordinary steps: When pressed turns it on or off; When let go, if it was held at least the hold time (" &
-             secs_text(doc.hold_ms) & "), turns it back.")
       if stated:
         states_options(s, c, mode == "momentary")
         h4: text "States"
@@ -5907,15 +5909,15 @@ proc pad_panel(key: string): VNode =
         steps_editor(ctl_steps(s), tag)
       if c != nil and mode != "momentary":
         for ev in c.event_keys:
-          if ev != "press": event_block(s, tag, c, ev)
+          if ev != "press" and not ev.starts_with("held:"): event_block(s, tag, c, ev)
         tdiv(class = "adds"):
-          choice("", when_adds(c, false), "Add steps for", proc (v: string) =
+          choice("", when_adds(c), "Add steps for", proc (v: string) =
             if v == "": return
             edit_ctl(s, proc (d, c: JsonNode) =
               case v
-              of "held": d.add_held(c)
               of "release": c.steps("release").add new_step("toggle")
               else: discard c.steps(v)))
+        holding_block(s, tag, c, false)
       elif c != nil and mode == "momentary" and c{"on"}{"held"} != nil:
         for ev in c.event_keys:
           if ev.starts_with("held:"): event_block(s, tag, c, ev)
@@ -7290,9 +7292,9 @@ proc settings_panel(): VNode =
       text "A switch is held after"
       text_in(secs_text(doc.hold_ms), "Hold time", proc (v: string) =
         let ms = parse_secs(v)
-        if ms < 100 or ms > 10000: (say("A time in seconds, between 0.1 and 10."); redraw())
+        if ms < 300 or ms > 10000: (say("A time in seconds, between 0.3 and 10."); redraw())
         else: edit(proc (d: JsonNode) = d.set_hold_ms(ms)), "in secs")
-    hint("For a switch's When held steps and \"it's been held at least\". (Holding a switch to edit its knobs takes 2 s.)")
+    hint("For everything holding a switch does (its own steps, editing its knobs, keeping it only while held) and \"it's been held at least\".")
     h4: text "Rig steps"
     hint("What the rig does on its own: when the pedal starts, when anything is touched, when it hears MIDI, and its timers. " &
          rig_steps_count() & ".")
