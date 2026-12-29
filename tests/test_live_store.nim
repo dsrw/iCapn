@@ -450,6 +450,7 @@ suite "the kept state: each rig its own":
     ui.ui.push(SC_SYSTEM)
     ui.ui.sel = ui.ui.item_row(ui.view.config, AC_SYS_FACTORY)
     ui.ui.click(ui.view.config)
+    ui.ui.confirm_sel = 0          # (No is chosen first)
     ui.ui.click(ui.view.config)                         # Yes
     for k in 0 ..< 3: app.both_cores(ui)
     check app.rig_fp == rig_fingerprint(factory_rig())
@@ -475,6 +476,7 @@ suite "the kept state: each rig its own":
     ui.ui.push(SC_SYSTEM)
     ui.ui.sel = ui.ui.item_row(ui.view.config, AC_SYS_FACTORY)
     ui.ui.click(ui.view.config)
+    ui.ui.confirm_sel = 0          # (No is chosen first)
     ui.ui.click(ui.view.config)                         # Yes
     for k in 0 ..< 3: app.both_cores(ui)
     check app.rig_fp == rig_fingerprint(factory_rig())
@@ -490,6 +492,7 @@ suite "the kept state: each rig its own":
     ui.ui.push(SC_SYSTEM)
     ui.ui.sel = ui.ui.item_row(ui.view.config, AC_SYS_FACTORY)
     ui.ui.click(ui.view.config)
+    ui.ui.confirm_sel = 0          # (No is chosen first)
     ui.ui.click(ui.view.config)                         # Yes
     for k in 0 ..< 3: app.both_cores(ui)
     check app.rig_fp == rig_fingerprint(factory_rig())

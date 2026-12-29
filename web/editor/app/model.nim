@@ -29,6 +29,7 @@ const
   DEFAULT_LIT* = 4     ## green
   STEP_KINDS* = [("on", "Turn on"), ("off", "Turn off"), ("toggle", "Toggle"),
                 ("pick", "Pick an option"), ("next", "Next option"), ("prev", "Previous option"),
+                ("page", "Go to page"), ("next_page", "Next page"), ("prev_page", "Previous page"),
                 ("set", "Set a knob or number"), ("apply", "Apply group"), ("clear", "Clear group"),
                 ("store", "Store in group"),
                 ("trigger", "Trigger"), ("press", "Press a pad"), ("send", "Send MIDI"),
@@ -2638,12 +2639,21 @@ proc switch_toggle*(d: JsonNode, kind, pid: string): JsonNode =
   of "toggle": %*{"op": "next", "gear": PEDAL_ID, "part": pid}
   else: nil
 
+const PAGE_KINDS* = {"pick": "page", "next": "next_page", "prev": "prev_page"}
+  ## The steps shown as Go to page, Next page, Previous page: a pick, a next or a
+  ## previous on the Pedal's Page (nothing of their own in the format).
+
 proc shown_kind*(d: JsonNode, a: JsonNode): string =
   ## The kind the editor shows a step as: a pick or a next on a two-state
-  ## switch is its Turn on, Turn off, Toggle.
+  ## switch is its Turn on, Turn off, Toggle; one on the Pedal's Page, Go to page,
+  ## Next page, Previous page.
   result = a.step_kind
-  if result notin ["pick", "next"]: return
+  if result notin ["pick", "next", "prev"]: return
   let (g, p) = a.subject
+  if (g, p) == (PEDAL_ID, PEDAL_PAGE):
+    for (k, shown) in PAGE_KINDS:
+      if k == result: return shown
+  if result == "prev": return
   if g != PEDAL_ID: return
   let (lit, unlit) = d.two_states(p)
   if lit == "": return
@@ -2655,12 +2665,19 @@ proc shown_kind*(d: JsonNode, a: JsonNode): string =
 
 proc is_switch_toggle*(d: JsonNode, a: JsonNode): bool =
   ## A step shown as turning a two-state switch on or off.
-  d.shown_kind(a) != a.step_kind
+  d.shown_kind(a) in ["on", "off", "toggle"] and d.shown_kind(a) != a.step_kind
 
 proc new_step_from*(d: JsonNode, kind: string, prev: JsonNode): JsonNode =
   ## A step of another kind in place of `prev`, keeping what it acts on where
   ## it fits: a two-state switch turned on and off stays that switch.
   let (g, p) = if prev != nil: prev.subject else: ("", "")
+  for (k, shown) in PAGE_KINDS:
+    if kind == shown:                          # the Pedal's Page: a pick (its first page), a next, a previous
+      result = new_step(k)
+      result["gear"] = %PEDAL_ID
+      result["part"] = %PEDAL_PAGE
+      if k == "pick": result["option"] = %d.first_option(PEDAL_ID, PEDAL_PAGE)
+      return
   if g == PEDAL_ID and kind in ["toggle", "on", "off"]:
     let x = d.switch_toggle(kind, p)
     if x != nil: return x
@@ -3242,8 +3259,11 @@ proc goes_elsewhere*(d: JsonNode, page: string): bool =
   for c in d{"controls"}.get_elems:
     if c.slot_of.kind == "encoder" and c{"turn"}.get_str == "page": return true
     if c{"page"} != nil and c["page"].get_str != page: continue
-    for ev in ["press", "release"]:
-      for a in c{"on"}{ev}.all_steps:
+    var lists: seq[JsonNode]                    # (every list of its steps: held, double-tap, its states' too)
+    for ev in c.event_keys: lists.add c.read_steps(ev)
+    for x in c{"states"}.get_elems: lists.add x{"do"}
+    for l in lists:
+      for a in l.all_steps:
         if a.step_kind in ["pick", "next", "prev"] and a.subject == (PEDAL_ID, PEDAL_PAGE): return true
         if a.step_kind == "apply" and d.group(a{"group"}.get_str){"sets"}{PEDAL_ID}{PEDAL_PAGE} != nil: return true
   false

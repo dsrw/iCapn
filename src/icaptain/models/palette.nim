@@ -292,40 +292,15 @@ proc swatch_edge*(self: Palette, index: int): Color =
 
 # --- editing (SPEC §9g color-detail) ---------------------------------------
 
-type RefShift* = object
-  ## Describes how a palette edit moves indices, so the caller can fix up
-  ## switch `color`/`unlit_color` references (SPEC §9g). After an insert at
-  ## `pivot`, every ref `> pivot` gains `delta`. After a renumber-delete at
-  ## `pivot`, refs `== pivot` become `cleared` and refs `> pivot` gain `delta`.
-  pivot*: int
-  delta*: int
-  clear_at*: int  ## ref value that should be reset to `cleared` (or 0 = none)
-  cleared*: int
-
 proc append*(self: var Palette, c: Color): bool =
   ## Append a color (the "+" tile). Returns false at the 126 cap.
   if self.colors.len >= PALETTE_MAX_INDEX: return false
   self.colors.add c
   true
 
-proc insert_after*(self: var Palette, index: int): RefShift =
-  ## Insert a copy of entry `index` right after it; entries after shift up one
-  ## (SPEC §9g "Insert color after"). Returns the ref shift to apply, or a
-  ## no-op shift (delta 0) when at the cap or index invalid.
-  if self.colors.len >= PALETTE_MAX_INDEX or not self.valid_index(index):
-    return RefShift(pivot: index, delta: 0)
-  self.colors.insert(self.colors[index - 1], index) # insert at 0-based `index`
-  RefShift(pivot: index, delta: 1)
-
-proc delete_renumber*(self: var Palette, index: int): RefShift =
-  ## Delete entry `index`; entries after shift down one. Refs == index -> OFF
-  ## (index 0 / cleared), refs > index -> -1 (SPEC §9g delete + renumber yes).
-  if not self.valid_index(index):
-    return RefShift(pivot: index, delta: 0)
-  self.colors.delete(index - 1)
-  RefShift(pivot: index, delta: -1, clear_at: index, cleared: 0)
-
-proc delete_replace*(self: var Palette, index: int) =
-  ## Delete without renumber: the slot just becomes black (SPEC §9g delete No).
-  if self.valid_index(index):
-    self.colors[index - 1] = OFF
+proc remove_last*(self: var Palette): bool =
+  ## Take the last color out (as the editor's "Remove color N": only the last, so
+  ## no other color's number moves). The caller checks nothing uses it.
+  if self.colors.len <= 1: return false
+  self.colors.set_len(self.colors.len - 1)
+  true

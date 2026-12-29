@@ -84,10 +84,9 @@ type
     # expression editor
     AC_EX_MODE, AC_EX_CHANNEL, AC_EX_CC, AC_EX_HEEL, AC_EX_TOE, AC_EX_FEEDBACK
     # color detail
-    AC_CD_HEX, AC_CD_INSERT, AC_CD_DELETE
+    AC_CD_HEX, AC_CD_DELETE
     # confirm outcomes / nested ops (not shown as list items)
-    AC_DO_CHARGE_ON, AC_DO_INSERT_COLOR, AC_DO_DELETE_ASK,
-    AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE, AC_DO_FACTORY_RESET,
+    AC_DO_CHARGE_ON, AC_DO_DELETE_COLOR, AC_DO_FACTORY_RESET,
     AC_DO_MAKE_STANDARD
     AC_DO_UNDO_MODE
     AC_DO_NEW_RIG, AC_DO_SAVE_RIG, AC_DO_LOAD_RIG, AC_DO_DELETE_RIG,
@@ -158,6 +157,9 @@ type
     color_detail_index*: int   ## 1-based palette index being edited
     color_pick_for*: ItemAct   ## which field a color pick writes back to
     label_chars*: int          ## the board's label length (the label keyboard's limit)
+    has_battery*, has_din*, has_radio*, radio_id*: bool
+      ## What the board has, so its menus list only those settings (as the editor's
+      ## `pedal_setting_rows`): a battery, DIN, a radio, and one with an ID to pick.
     last_channel*: int         ## the channel last set in a menu (RAM only; 0 = none
                                ## yet): what a control set up here starts on
     confirm*: Confirm
@@ -225,9 +227,13 @@ type
 proc edits*(k: KnobEditView): bool = k.on and not k.view
   ## A switch's knobs are being edited (not a controller's turn only shown).
 
-proc init*(_: typedesc[Ui], label_chars = 4): Ui =
-  ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10).
+proc init*(_: typedesc[Ui], label_chars = 4, battery = true, din = true, radio = true,
+           radio_id = true): Ui =
+  ## `label_chars`: the board's (`display.label_chars`; 4 on the STD10); the rest,
+  ## what it has (`Ui.has_battery`, …).
   result.stack = @[NavEntry(screen: SC_MAIN, sel: 0)]
+  (result.has_battery, result.has_din, result.has_radio) = (battery, din, radio)
+  result.radio_id = radio and radio_id
   result.log_follow = true
   result.label_chars = max(1, label_chars)
   result.knob_hold_sw = -1
@@ -559,9 +565,9 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
                                     else: self.gear_name))
       result.add note_item("Off", "hold 1 at power-on")
     result.add toggle_item(AC_MIDI_THRU_USB, "Thru: USB->USB", s.thru_usb)
-    result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
-    result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)
-    result.add value_item(AC_MIDI_RADIO_ID, "Wireless ID", $s.radio_id)
+    if self.has_din: result.add toggle_item(AC_MIDI_THRU_DIN, "Thru: DIN<->USB", s.thru_din)
+    if self.has_radio: result.add toggle_item(AC_MIDI_RADIO, "Wireless", s.radio_on)
+    if self.radio_id: result.add value_item(AC_MIDI_RADIO_ID, "Wireless ID", $s.radio_id)
   of SC_RIG:
     # The rig's (`rig.nim`): its controls, MIDI Teach, its palette, its home
     # screen and encoder, its boot message; its name is the screen's title.
@@ -616,11 +622,11 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
   of SC_DISPLAY:
     let s = cfg.system
     result.add value_item(AC_DISP_BRIGHT, "Brightness", $s.brightness)
-    result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
+    if self.has_battery: result.add toggle_item(AC_DISP_BATTERY, "Battery meter", s.show_battery)
   of SC_SYSTEM:
     let s = cfg.system
     result.add note_item("About iCap'n", "v1 . Nim")   # disabled header row
-    result.add toggle_item(AC_SYS_CHARGE, "Charge battery", s.battery_charging)
+    if self.has_battery: result.add toggle_item(AC_SYS_CHARGE, "Charge battery", s.battery_charging)
     result.add action_item(AC_SYS_FACTORY, "Factory reset")
     result.add action_item(AC_SYS_PROBE, "Hardware probe")
   of SC_EDIT:
@@ -633,8 +639,11 @@ proc items*(self: Ui, cfg: Config): seq[MenuItem] =
     # A color is a hue at full brightness: where it's used sets how bright.
     let base = cfg.palette.hue(self.color_detail_index)
     result.add value_item(AC_CD_HEX, "Hex", "#" & base.to_hex, editable = false, openable = true)
-    result.add action_item(AC_CD_INSERT, "Insert color after")
-    result.add action_item(AC_CD_DELETE, "Delete color")
+    # (Only the last color can go, and only if nothing uses it: as the editor, so no
+    # other color's number moves and a rig's colors read the same on both.)
+    if self.color_detail_index == cfg.palette.count and cfg.palette.count > 1 and
+       not cfg.color_used(self.color_detail_index):
+      result.add action_item(AC_CD_DELETE, "Remove color " & $self.color_detail_index)
   of SC_CUSTOM:
     result = self.custom_items(cfg)
   of SC_LEARN_GEAR:

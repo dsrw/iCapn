@@ -517,6 +517,7 @@ suite "saved rigs: the pedal's menus, end to end":
     # Another rig on the pedal (New rig), then Load rig brings Gig back.
     ui.ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP), NavEntry(screen: SC_RIG)]
     ui.pick(AC_RIG_NEW)
+    ui.ui.confirm_sel = 0          # (No is chosen first)
     ui.ui.click(ui.view.config)                         # Yes
     app.both_cores(ui, 60); app.both_cores(ui)
     check app.engine.config.system.name == clovis_comet().system.name
@@ -526,6 +527,7 @@ suite "saved rigs: the pedal's menus, end to end":
     ui.ui.sel = 0
     ui.ui.click(ui.view.config)                         # Gig
     ui.pick(AC_SAVED_LOAD)
+    ui.ui.confirm_sel = 0          # (No is chosen first)
     ui.ui.click(ui.view.config)                         # Yes
     app.both_cores(ui); app.both_cores(ui)
     check app.engine.config.system.name == "Gig" and ui.view.config.system.name == "Gig"
@@ -535,6 +537,7 @@ suite "saved rigs: the pedal's menus, end to end":
                     NavEntry(screen: SC_SAVED_RIGS)]
     ui.ui.click(ui.view.config)
     ui.pick(AC_SAVED_DELETE)
+    ui.ui.confirm_sel = 0          # (No is chosen first)
     ui.ui.click(ui.view.config)                         # Yes
     check ui.ui.screen == SC_SAVED_RIGS
     app.both_cores(ui); app.both_cores(ui)
@@ -757,3 +760,33 @@ suite "saved rigs: room made for bigger firmware slots (SYSEX-DFU.md, \"Growing 
     let r = app.send(connect_frame(CMD_ROOM, none)).reply_of
     check r.cmd == CMD_NAK and r.body[0] == uint8(ord(SE_ROOM))
     flash_sim_reset()
+
+suite "Setup up: the pedal quiet (FIRMWARE-CHANGES 96)":
+  test "an expression pedal moved in Setup sends nothing, and after, picks up where it is":
+    var app = fresh_app()
+    app.engine.config.expression[0].mode = EXP_CONTINUOUS
+    app.engine.config.expression[0].advanced = false
+    var ui = UiApp.init(STD10, app.engine.config)
+    block:
+      var ev: InputEvent
+      while take_input(ev): discard
+      var e: LogEntry
+      while take_log(e): discard
+    let cc_of = app.engine.config.expression[0].cc
+    proc jack_ccs(app: var IoApp): seq[seq[uint8]] =
+      for m in app.midi_of():
+        if m.len == 3 and (m[0] and 0xF0) == 0xB0 and m[1] == cc_of: result.add m
+    app.hal.adc[0] = 20
+    for k in 0 ..< 6: app.both_cores(ui)
+    discard app.jack_ccs()
+    ui.ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP)]
+    for k in 0 ..< 3: app.both_cores(ui)
+    app.hal.adc[0] = 100                                       # moved in Setup
+    for k in 0 ..< 6: app.both_cores(ui)
+    check app.jack_ccs().len == 0
+    ui.ui.stack = @[NavEntry(screen: SC_MAIN)]                 # back home: no jump
+    for k in 0 ..< 6: app.both_cores(ui)
+    check app.jack_ccs().len == 0
+    app.hal.adc[0] = 60                                        # moved again: it sends
+    for k in 0 ..< 6: app.both_cores(ui)
+    check app.jack_ccs().len > 0

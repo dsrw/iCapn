@@ -2042,7 +2042,7 @@ proc tick*(self: var IoApp): bool =
   self.prev_hw_push = enc.pushed
   self.ctl_push_was = self.ctl_push
 
-  # Expression pedals -> engine (editing: only reported).
+  # Expression pedals -> engine (editing, or Setup up: only reported).
   let (jack_eng, jack_rules) = (self.engine.pending.len, if self.rules_on: self.rules.rt.sent.len else: 0)
   for j in 0 ..< self.engine.config.expression.len:
     let pos = self.jack_position(j)
@@ -2057,6 +2057,9 @@ proc tick*(self: var IoApp): bool =
     if continuous and self.rules_on and self.rules.knob_editing:
       self.jack_editing[j] = true
       self.rules.edit_pedal(j, if advanced: pos else: self.engine.edit_position(j, pos), int64(now))
+      continue
+    if not self.plays_home:          # Setup up: quiet, as the switches are; after, it picks up from where it is
+      self.jack_editing[j] = true
       continue
     if self.jack_editing[j]:
       self.jack_editing[j] = false

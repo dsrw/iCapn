@@ -4362,7 +4362,9 @@ proc source_editor(key, prompt: string, v: JsonNode, self_read: JsonNode, heard:
           upd(proc (d, v: JsonNode): JsonNode = with_scale(v.source_base, true, slo, n)), -127, 127)
 
 proc step_kinds(kind: string, depth: int): seq[(string, string)] =
+  let paged = doc.page_ids.len > 1
   for (v, t) in STEP_KINDS:
+    if v != kind and v in ["page", "next_page", "prev_page"] and not paged: continue   # (a rig with pages)
     if v == kind or v != "if" or depth < MAX_DEPTH: result.add (v, t)
 
 proc steps_changed(d, c: JsonNode, fresh = false, was = true) =
@@ -4759,7 +4761,7 @@ proc timer_choice(cur, prompt: string, pick: proc (id: string)): VNode =
       var id = ""
       edit(proc (d: JsonNode) = id = d.add_timer())
       pick(id)
-      say("Made a timer: its steps and time are in Settings.")
+      say("Made a timer: its steps and time are in the rig's steps (click the pedal around its switches).")
     else: pick(v))
 
 proc light_step(key, prompt: string, a: JsonNode, heard: bool, upd: proc (f: proc (d, x: JsonNode))): VNode =
@@ -4919,6 +4921,13 @@ proc step_row(at: StepList, k, n, list: int, a: JsonNode, owner: string): VNode 
       of "start", "stop":
         timer_choice(a{"timer"}.get_str, prompt, proc (id: string) =
           upd(proc (d, x: JsonNode) = x["timer"] = %id))
+      of "page":
+        let l = doc.gear(PEDAL_ID).list_part(PEDAL_PAGE)
+        if l != nil:
+          choice(a{"option"}.get_str, (if l.option(a{"option"}.get_str) == nil: @[("", "Pick a page…")] else: @[]) &
+                 option_pairs(l), prompt & ": which page", proc (v: string) =
+            upd(proc (d, x: JsonNode) = x["option"] = %v))
+      of "next_page", "prev_page": discard
       of "send":
         text "on"
         choice((if a{"channel"} == nil: "" else: $a["channel"].get_int), channel_choices(doc.own_channel(at.root), a),
@@ -7087,7 +7096,7 @@ proc page_panel(owner, id: string): VNode =
     text_in(pg.name_of(""), "Name", proc (v: string) =
       if v != "": edit(proc (d: JsonNode) = d.ensure_pages(owner)[k]["name"] = %v), "in name", "Page " & $(k + 1))
     if pedal and not doc.goes_elsewhere(id):
-      p(class = "warn-box"): text "No switch on this page goes to another page: once the pedal is here, it stays here. Give a switch a “Go to page” step, or make one the same on every page."
+      p(class = "warn-box"): text "No switch on this page goes to another page: once the pedal is here, it stays here. Give a switch a “Go to page” or “Next page” step, or make one the same on every page."
     h4: text(if pedal: "Switches" else: "Pads and knobs")
     ul(class = "used"):
       var any = false

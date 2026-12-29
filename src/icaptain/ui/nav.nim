@@ -53,9 +53,10 @@ proc bump_channel(self: var Ui, c: var MidiChannel, dir: int) =
 # --- confirm ---------------------------------------------------------------
 
 proc ask_confirm(self: var Ui, msg, detail: string, on_yes: ItemAct,
-    on_no = AC_NONE) =
+    on_no = AC_NONE, yes_first = false) =
+  ## Ask; No is chosen first unless `yes_first` (a question whose Yes changes nothing).
   self.confirm = Confirm(msg: msg, detail: detail, on_yes: on_yes, on_no: on_no)
-  self.confirm_sel = 0
+  self.confirm_sel = if yes_first: 0 else: 1   # (No first: a double click, or a push too many, never confirms)
   self.stack.add NavEntry(screen: SC_CONFIRM, sel: 0)
 
 proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
@@ -86,28 +87,8 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     if self.screen == SC_SAVED_RIG: self.pop()
   of AC_DO_OPEN_SAVED:
     self.stack.add NavEntry(screen: SC_SAVED_RIGS, sel: 0)
-  of AC_DO_INSERT_COLOR:
-    let shift = cfg.palette.insert_after(self.color_detail_index)
-    if shift.delta != 0:
-      for s in cfg.records:
-        if s.color > shift.pivot: s.color += shift.delta
-        if s.unlit_color > shift.pivot: s.unlit_color += shift.delta
-      self.color_detail_index = shift.pivot + 1
-  of AC_DO_DELETE_ASK:
-    self.ask_confirm("Renumber colors after it?",
-      "Yes: shift down one. No: this slot becomes black.",
-      AC_DO_DELETE_RENUMBER, AC_DO_DELETE_REPLACE)
-    return
-  of AC_DO_DELETE_RENUMBER:
-    let shift = cfg.palette.delete_renumber(self.color_detail_index)
-    for s in cfg.records:
-      for ref_field in [addr s.color, addr s.unlit_color]:
-        if ref_field[] == shift.clear_at: ref_field[] = shift.cleared
-        elif ref_field[] > shift.pivot: ref_field[] += shift.delta
-    self.pop()
-  of AC_DO_DELETE_REPLACE:
-    cfg.palette.delete_replace(self.color_detail_index)
-    self.pop()
+  of AC_DO_DELETE_COLOR:
+    if cfg.palette.remove_last(): self.pop()
   of AC_DO_DELETE_PAGE:
     cfg.delete_page(self.page_pick)
     if self.screen == SC_PAGE: self.pop()
@@ -176,20 +157,26 @@ proc msg_on_seq(cfg: var Config, self: Ui): var seq[MidiMsg] =
   if self.msg_target == MT_BOOT: return cfg.system.boot_message
   return cfg.on_page_var(self.page, self.edit_index).on_messages
 
-proc cu_derive_off(self: Ui, cfg: var Config) =
-  ## Re-derive a switch's off-message from its on-message type (SPEC §4a).
-  ## The boot message is one-shot, so it has no off-message. A switch has one
-  ## extra message each way at most (MAX_EXTRA_MESSAGES): more is the program's.
+proc derived_off(m: MidiMsg): seq[MidiMsg] =
+  ## The off-message an on-message implies (SPEC §4a): a CC's 0, a note's off, none for a PC.
+  case m.kind
+  of MIDI_CC: @[cc(m.channel, m.data1, 0)]
+  of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
+  of MIDI_PROGRAM_CHANGE: @[]
+
+proc cu_derive_off(self: Ui, cfg: var Config, before: seq[MidiMsg] = @[], always = true) =
+  ## Re-derive a switch's off-message from its on-message. The boot message is
+  ## one-shot, so it has no off-message. A switch has one extra message each way
+  ## at most (MAX_EXTRA_MESSAGES): more is the program's. Unless `always` (a new
+  ## message, or its type changed), only an off-message that was the one the old
+  ## on-message (`before`) implied follows: one set otherwise (in the editor: a PC,
+  ## another CC) stays as it is.
   if self.msg_target != MT_SWITCH: return
   let ei = self.edit_index
   if cfg.on_page_var(self.page, ei).on_messages.len == 0: return
-  let m = cfg.on_page_var(self.page, ei).on_messages[0]
-  let derived =
-    case m.kind
-    of MIDI_CC: @[cc(m.channel, m.data1, 0)]
-    of MIDI_NOTE_ON, MIDI_NOTE_OFF: @[note_off(m.channel, m.data1)]
-    of MIDI_PROGRAM_CHANGE: @[]
-  cfg.on_page_var(self.page, ei).off_messages = derived
+  if not always and (before.len == 0 or cfg.on_page_var(self.page, ei).off_messages != derived_off(before[0])):
+    return
+  cfg.on_page_var(self.page, ei).off_messages = derived_off(cfg.on_page_var(self.page, ei).on_messages[0])
 
 proc cu_clear(self: Ui, cfg: var Config) =
   ## Remove the targeted message (Type = Disabled), and so the switch's others.
@@ -303,17 +290,20 @@ proc apply_edit(self: var Ui, cfg: var Config, act: ItemAct, dir: int) =
       self.cu_derive_off(cfg)
   of AC_CU_CHANNEL:
     self.cu_ensure(cfg)
+    let before = cfg.msg_on_seq(self)
     cfg.msg_on_seq(self)[0].channel = clamp(cfg.msg_on_seq(self)[0].channel + dir, 1, 16)
     self.last_channel = cfg.msg_on_seq(self)[0].channel
-    self.cu_derive_off(cfg)
+    self.cu_derive_off(cfg, before, always = false)
   of AC_CU_NUM:
     self.cu_ensure(cfg)
+    let before = cfg.msg_on_seq(self)
     cfg.msg_on_seq(self)[0].data1 = uint8(clamp(int(cfg.msg_on_seq(self)[0].data1) + dir, 0, 127))
-    self.cu_derive_off(cfg)
+    self.cu_derive_off(cfg, before, always = false)
   of AC_CU_VAL:
     self.cu_ensure(cfg)
+    let before = cfg.msg_on_seq(self)
     cfg.msg_on_seq(self)[0].data2 = uint8(clamp(int(cfg.msg_on_seq(self)[0].data2) + dir, 0, 127))
-    self.cu_derive_off(cfg)
+    self.cu_derive_off(cfg, before, always = false)
   else: discard
 
 # --- activate (click) ------------------------------------------------------
@@ -392,7 +382,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     elif not self.saved_room:
       self.ask_confirm("No room: delete one?",
         "The pedal has no room for another saved rig. Load rig lists them: pick one to delete it.",
-        AC_DO_OPEN_SAVED)
+        AC_DO_OPEN_SAVED, yes_first = true)
     else:
       self.saved_pick = SavedEntry(serial: -1, name: cfg.system.name)
       self.run_confirm_op(cfg, AC_DO_SAVE_RIG)          # a new one: nothing to ask
@@ -409,7 +399,7 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
   of AC_SYS_PROBE: self.stack.add NavEntry(screen: SC_PROBE, sel: 0)
   of AC_SYS_FACTORY:
     self.ask_confirm("Factory reset?",
-      "Everything back to the defaults: the rig (the Clovis Comet) and this pedal's own settings.",
+      "The rig back to the factory rig (" & FACTORY_RIG_NAME & ") and this pedal's own settings back to the defaults. Saved rigs stay.",
       AC_DO_FACTORY_RESET)
   of AC_SW_LABEL:
     let cur = cfg.on_page_var(self.page, self.edit_index).label
@@ -442,11 +432,9 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
     self.open_color_pick(cfg, it.act, if s.unlit_color > 0: s.unlit_color else: s.color)
   of AC_CD_HEX:
     self.open_keyboard(true, cfg.palette.hue(self.color_detail_index).to_hex)
-  of AC_CD_INSERT:
-    self.ask_confirm("Insert a color after #" & $self.color_detail_index & "?",
-      "Colors after it move up one index.", AC_DO_INSERT_COLOR)
   of AC_CD_DELETE:
-    self.ask_confirm("Delete this color?", "", AC_DO_DELETE_ASK)
+    self.ask_confirm("Remove color " & $self.color_detail_index & "?",
+      "It's the last color and nothing uses it.", AC_DO_DELETE_COLOR)
   of AC_SW_MODE, AC_SW_CHANNEL, AC_SW_CC, AC_SW_ON_VALUE, AC_SW_OFF_VALUE, AC_SW_FEEDBACK,
      AC_EN_MODE, AC_EN_CHANNEL, AC_EN_CC, AC_EN_MIN, AC_EN_MAX, AC_EN_INIT,
      AC_EN_FEEDBACK, AC_PU_MODE, AC_PU_CC, AC_PU_FEEDBACK,
@@ -473,7 +461,7 @@ proc finish_edit(self: var Ui, cfg: var Config) =
     let by = link_names(cfg, self.links[i])
     self.ask_confirm("Keep it " & send_str(m) & "?",
       (if by.len > 0: by else: "An advanced rule") & " uses this switch, and can't once it's " &
-      send_str(m) & ".", AC_NONE, AC_DO_UNDO_MODE)
+      send_str(m) & ".", AC_NONE, AC_DO_UNDO_MODE, yes_first = true)
 
 # --- public gesture handlers -----------------------------------------------
 
@@ -514,7 +502,7 @@ proc click*(self: var Ui, cfg: var Config) =
   of SC_PALETTE:
     let n = cfg.palette.count
     if self.sel == n:  # the '+' tile
-      if cfg.palette.append(Color(r: 0xFF, g: 0xFF, b: 0xFF)):
+      if cfg.palette.append(cfg.palette.hue(n)):        # (a copy of the last, as the editor's + Color)
         self.color_detail_index = cfg.palette.count
         self.stack.add NavEntry(screen: SC_COLOR_DETAIL, sel: 0)
     else:

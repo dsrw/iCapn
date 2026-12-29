@@ -126,6 +126,7 @@ async function scenario(engine) {
   await turn(p, 1);                                  // Demo: Band rig
   await click(p);                                    // Load (only: a demo can't go)
   await click(p);                                    // Load this rig? ...
+  await turn(p, -1);                                // (No is chosen first)
   await click(p);                                    // Yes
   await wait(800);
   const demoCfg = new TextDecoder('latin1').decode((await p.readRig()).config);
@@ -190,6 +191,7 @@ async function scenario(engine) {
   await turn(p, k);
   await click(p);                                    // Solo set: Load, Delete
   await click(p);                                    // Load: "Load this rig?"
+  await turn(p, -1);                                // (No is chosen first)
   await click(p);                                    // Yes
   await until(() => events.length > 0, 3000);
   const info = await p.link.readInfo();

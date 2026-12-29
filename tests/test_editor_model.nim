@@ -567,6 +567,21 @@ suite "pages":
     check d.shared(sw(10)) and problems(d).len == 0
     uploads(d)
 
+  test "Go to page, Next page, Previous page: the Pedal's Page picked, next, previous":
+    var d = example("snapshot-groups")
+    let p = d.add_page()
+    let go = d.new_step_from("page", nil)
+    check go == %*{"op": "pick", "gear": "pedal", "part": "page", "option": "main"} and d.shown_kind(go) == "page"
+    check d.shown_kind(d.new_step_from("next_page", go)) == "next_page"
+    check d.shown_kind(d.new_step_from("prev_page", go)) == "prev_page"
+    check not d.is_switch_toggle(go)
+    check d.shown_kind(d.new_step_from("pick", go)) == "page"   # (still the Page: its pick is Go to page)
+    # A page left by a held switch, a double tap's or a state's steps isn't stuck.
+    check not d.goes_elsewhere(p)
+    let c = d.ensure_control(sw(10), p)
+    c["on"] = %*{"held": [{"ms": 500, "do": [{"op": "next", "gear": "pedal", "part": "page"}]}]}
+    check d.goes_elsewhere(p)
+
   test "sharing keeps each page's own switch, and gives it back":
     var d = example("band-rig")
     d.set_shared(sw(1), "fx", true)

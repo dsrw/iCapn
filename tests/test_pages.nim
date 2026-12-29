@@ -247,6 +247,7 @@ suite "pages on the pedal: the menus":
     check cfg.pages[1].id == fx and cfg.switches[0].send_mode == SEND_TOGGLE
     ui.pick(cfg, AC_PAGE_DELETE)
     check ui.screen == SC_CONFIRM
+    ui.confirm_sel = 0          # (No is chosen first)
     ui.click(cfg)                                              # Yes
     check cfg.pages.len == 2 and ui.screen == SC_PAGES
     check splits_back(cfg)

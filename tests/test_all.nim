@@ -89,13 +89,12 @@ suite "palette and shades":
     check parse_hex("FF7A00").to_hex == "FF7A00"
     check parse_hex("#1fe04a").to_hex == "1FE04A"
 
-  test "insert/delete shift references":
+  test "only the last color goes, no other moving":
     var c = clovis_comet()
-    let before = c.switches[0].color
-    let shift = c.palette.insert_after(2)   # insert after #2
-    check shift.delta == 1
-    # a ref above the pivot moves up one
-    if before > 2: check (before + 1) == (before + shift.delta)
+    let n = c.palette.count
+    let first = c.palette.hue(1)
+    check c.palette.append(c.palette.hue(n)) and c.palette.count == n + 1
+    check c.palette.remove_last() and c.palette.count == n and c.palette.hue(1) == first
 
 suite "midi encoding (SPEC §4a)":
   test "cc bytes":
@@ -501,8 +500,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.push(SC_SYSTEM)
     ui.sel = 1  # Charge battery (0 = the disabled "About" note)
     ui.click(cfg)
-    check ui.screen == SC_CONFIRM
-    ui.click(cfg)              # default sel = Yes
+    check ui.screen == SC_CONFIRM and ui.confirm_sel == 1   # (No first)
+    ui.confirm_sel = 0; ui.click(cfg)   # Yes
     check cfg.system.battery_charging
 
   test "factory reset restores defaults after confirm":
@@ -511,8 +510,8 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     cfg.switches[0].cc = 120
     ui.sel = 2                         # About, Charge battery, [Factory reset], Hardware probe
     ui.click(cfg)
-    check ui.screen == SC_CONFIRM
-    ui.click(cfg)                      # default sel = Yes
+    check ui.screen == SC_CONFIRM and ui.confirm_sel == 1   # (No first)
+    ui.confirm_sel = 0; ui.click(cfg)  # Yes
     check cfg.system.brightness == factory_rig().system.brightness
     check cfg.switches[0].cc == factory_rig().switches[0].cc
     check ui.screen == SC_MAIN
@@ -683,6 +682,7 @@ suite "UI navigation state machine (M3, SPEC §8-§9)":
     ui.sel = ui.item_row(cfg, AC_RIG_NEW)
     ui.click(cfg)
     check ui.screen == SC_CONFIRM      # it replaces the rig: asks first
+    ui.confirm_sel = 0          # (No is chosen first)
     ui.click(cfg)                      # Yes
     check ui.screen == SC_MAIN
     check cfg.system.name == clovis_comet().system.name
@@ -1194,7 +1194,7 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     ui.click(cfg)
     for _ in 1 .. abs(steps): ui.rotate(cfg, (if steps < 0: -1 else: 1))
     if ui.editing: ui.click(cfg)
-    if ui.screen == SC_CONFIRM: ui.click(cfg)          # Yes
+    if ui.screen == SC_CONFIRM: (ui.confirm_sel = 0; ui.click(cfg))   # Yes
 
   proc pedal_keys(doc: JsonNode): seq[string] =
     for c in std_json.items(doc["controls"]):
@@ -1327,6 +1327,16 @@ suite "set on the pedal, read into the editor, sent back unchanged":
     ui.set_row(cfg, AC_CU_NUM, 7)
     ui.set_row(cfg, AC_CU_VAL, -20)
     check round_trips(cfg)
+    # An off-message set in the editor (a PC, not the note's off) stays through the
+    # pedal's edits; one the on-message implied follows it.
+    let n = cfg.on_page(ui.page, ui.edit_index).on_messages[0]
+    cfg.on_page_var(ui.page, ui.edit_index).off_messages = @[program_change(n.channel, 5)]
+    ui.set_row(cfg, AC_CU_NUM, 1)
+    check cfg.on_page(ui.page, ui.edit_index).off_messages == @[program_change(n.channel, 5)]
+    cfg.on_page_var(ui.page, ui.edit_index).off_messages = @[note_off(n.channel, cfg.on_page(ui.page, ui.edit_index).on_messages[0].data1)]
+    ui.set_row(cfg, AC_CU_NUM, 1)
+    let m = cfg.on_page(ui.page, ui.edit_index).on_messages[0]
+    check cfg.on_page(ui.page, ui.edit_index).off_messages == @[note_off(m.channel, m.data1)]
     ui.pop()
     ui.set_row(cfg, AC_SW_CHANNEL, 17)                   # all the way round: off
     check round_trips(cfg)
@@ -1461,7 +1471,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
         ui.sel = 0; ui.click(cfg); ui.rotate(cfg, 1); ui.click(cfg)
         ui.fire_hold(cfg)
     else: discard
-    if ui.screen == SC_CONFIRM: ui.click(cfg)          # Yes
+    if ui.screen == SC_CONFIRM: (ui.confirm_sel = 0; ui.click(cfg))   # Yes
 
   const RIG_SYSTEM = ["name", "switches", "unlit_level", "status", "log_midi", "encoder_use",
                       "boot_message"]
@@ -1583,7 +1593,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.click(cfg)
     ui.fire_hold(cfg)                                  # held: canceled
     check ui.screen == SC_RIG and cfg == was
-    ui.click(cfg); ui.click(cfg)                       # Yes
+    ui.click(cfg); ui.confirm_sel = 0; ui.click(cfg)   # Yes
     check ui.screen == SC_MAIN and ui.stack.len == 1
     check same_rig(cfg, factory_rig()) and cfg.system.brightness == 25   # the pedal's own kept
 
@@ -1604,7 +1614,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check cfg.system.name in ui.confirm.detail
     ui.confirm_sel = 1; ui.click(cfg)                  # No
     check ui.screen == SC_RIG and ui.rig_request == RQ_NONE
-    ui.click(cfg); ui.click(cfg)                       # Yes
+    ui.click(cfg); ui.confirm_sel = 0; ui.click(cfg)   # Yes
     check ui.screen == SC_MAIN and ui.rig_request == RQ_SAVE and ui.rig_request_serial == 4
     ui.rig_request = RQ_NONE
     ui.saved_as = -1
@@ -1613,6 +1623,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.sel = ui.item_row(cfg, AC_RIG_SAVE)
     ui.click(cfg)
     check ui.screen == SC_CONFIRM and ui.confirm.msg == "No room: delete one?"
+    ui.confirm_sel = 0          # (No is chosen first)
     ui.click(cfg)                                      # Yes: Load rig's list, to delete one
     check ui.screen == SC_SAVED_RIGS and ui.rig_request == RQ_NONE
 
@@ -1629,6 +1640,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.sel = ui.item_row(cfg, AC_SAVED_DELETE)
     ui.click(cfg)
     check ui.screen == SC_CONFIRM and ui.confirm.msg == "Delete this rig?" and "Solo" in ui.confirm.detail
+    ui.confirm_sel = 0          # (No is chosen first)
     ui.click(cfg)                                      # Yes: back to the list
     check ui.screen == SC_SAVED_RIGS and ui.rig_request == RQ_DELETE and ui.rig_request_serial == 2
     ui.rig_request = RQ_NONE
@@ -1639,7 +1651,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     check ui.screen == SC_CONFIRM and ui.confirm.msg == "Load this rig?"
     ui.confirm_sel = 1; ui.click(cfg)                  # No
     check ui.screen == SC_SAVED_RIG and ui.rig_request == RQ_NONE
-    ui.click(cfg); ui.click(cfg)                       # Yes: home, and core0 loads it
+    ui.click(cfg); ui.confirm_sel = 0; ui.click(cfg)   # Yes: home, and core0 loads it
     check ui.screen == SC_MAIN and ui.rig_request == RQ_LOAD and ui.rig_request_serial == 5
 
   test "Factory reset (System) still resets everything":
@@ -1652,7 +1664,7 @@ suite "setup: the rig, and the pedal's own (rig.nim)":
     ui.sel = ui.item_row(cfg, AC_SYS_FACTORY)
     ui.click(cfg)
     check ui.screen == SC_CONFIRM
-    ui.click(cfg)
+    ui.confirm_sel = 0; ui.click(cfg)
     check cfg == factory_rig() and ui.screen == SC_MAIN
 
 suite "an advanced encoder's push":

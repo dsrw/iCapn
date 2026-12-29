@@ -201,6 +201,7 @@ async function scenario(engine) {
   await click(p);                                    // on the first saved rig: Paged
   await click(p);                                    // Load, Delete
   await click(p);                                    // Load this rig?
+  await turn(p, -1);                                // (No is chosen first)
   await click(p);                                    // Yes
   await wait(1000);
   back = C.fromPedal((await p.readRig()).config);

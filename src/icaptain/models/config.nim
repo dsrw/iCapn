@@ -217,6 +217,15 @@ iterator records*(c: var Config): var Switch =
   for pg in c.pages.mitems:
     for s in pg.switches.mitems: yield s
 
+proc color_used*(c: Config, index: int): bool =
+  ## A switch's record (any page's) is lit or unlit in palette color `index`.
+  for s in c.switches:
+    if s.color == index or s.unlit_color == index: return true
+  for pg in c.pages:
+    for s in pg.switches:
+      if s.color == index or s.unlit_color == index: return true
+  false
+
 proc fit_pages*(c: var Config) =
   ## Each page past the first has a record for every switch (a new switch's,
   ## the default), when any switch is paged; else none (a rig whose paged

@@ -52,7 +52,9 @@ proc init*(self: var UiApp, board: Board, cfg: Config) =
   ## Built on core0 before core1 starts; core1 owns it from then on.
   var cfg = cfg
   cfg.withhold()          # (built on core0, run on core1: core0 keeps the source)
-  self.ui = Ui.init(board.display.label_chars)
+  self.ui = Ui.init(board.display.label_chars, battery = int(board.battery_adc) >= 0,
+                    din = board.din.present, radio = board.radio.present,
+                    radio_id = board.radio.kind != RK_BLE_MIDI)
   self.view = Engine.init(cfg, board)
   self.exp_lo = new_seq[int](cfg.expression.len)
   self.exp_hi = new_seq[int](cfg.expression.len)

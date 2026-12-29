@@ -1880,3 +1880,25 @@ toe (11) and the boot message (31).
    follows the 2.8-gamma curve over the whole range, as faint as it goes (1%) at the bottom and at
    0, never off (`io_core.display_backlight`). A rig's "go dark" (the screensaver example) leaves
    the LEDs off and the screen faint.
+
+96. **The review's fixes on the pedal** (the owner, 2026-12-29).
+   - Confirms start on No (`ask_confirm`), so a double click or a push too many never confirms
+     a reset, a delete or a load. A question whose Yes changes nothing ("Keep it disabled?", "No
+     room: delete one?") still starts on Yes.
+   - Factory reset says what it does: the factory rig (it named the Clovis Comet) and the pedal's
+     own settings, saved rigs staying.
+   - The palette edits as the editor's: + copies the last color, and only the last color, unused,
+     can go ("Remove color N"). Insert after, delete with renumbering and the black slot went: they
+     moved other colors' numbers, which a rig's program (its colors compiled in) and the editor
+     didn't follow.
+   - An extra message's off message follows its on message only while it's the one the on message
+     implies (a CC's 0, a note's off): one set in the editor (a program change, another CC) stays
+     through the pedal's edits. Changing the type still derives it.
+   - The menus list only what the board has (`Ui.has_battery`, `has_din`, `has_radio`, `radio_id`,
+     as the editor's `pedal_setting_rows`): no battery rows on a board without one, no DIN thru
+     without DIN, no wireless without a radio, no Wireless ID for BLE MIDI.
+   - Setup up, the expression pedals are quiet, as the switches are; back home, a pedal picks up
+     from where it is (no jump sent for a move made meanwhile).
+   - Checked by `test_all` ("only the last color goes", the off message kept, "Setup up: the pedal
+     quiet"), the confirms through `test_rig_store`, `test_pages`, `test_live_store` (No first, Yes
+     turned to).
