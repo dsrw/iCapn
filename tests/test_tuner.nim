@@ -237,12 +237,12 @@ suite "the tuner on the pedal":
     for fr in host_frames(TARGET_CONFIG, config_blob(cfg).to_bytes): discard app.send(fr)
     discard app.pass()
     discard app.tuner_frames()
-    check app.engine.shade_of(9).level < 100                         # unlit while it's closed
+    check app.look(9) != app.engine.config.palette.look(cfg.switches[9].lit_shade)                         # unlit while it's closed
     app.hal.sw_down[9] = true; discard app.tick()
     check app.engine.tuner.open and app.hal.bends
     check app.tuner_ports >= 2                                       # USB and DIN (the radio's wire)
     check app.tuner_frames == @[true]
-    check app.engine.shade_of(9) == cfg.switches[9].lit_shade         # lit while it's up
+    check app.look(9) == app.engine.config.palette.look(cfg.switches[9].lit_shade)         # lit while it's up
     app.hal.sw_down[9] = false; discard app.tick()
     check app.midi_of().len == 0                                     # it sends no MIDI of its own
     app.bend_in(3, bend_for(-4.0))
@@ -300,7 +300,7 @@ suite "the tuner on the pedal":
     app.press(1)                                                     # on again: no change, nothing said
     check app.engine.tuner.open and app.tuner_frames.len == 0
     check app.engine.config.switches[0].send_mode == SEND_TUNER      # (switch 1: the pedal's own Tuner switch)
-    check app.engine.shade_of(0) == app.engine.config.switches[0].lit_shade   # lit: it's up
+    check app.look(0) == app.engine.config.palette.look(app.engine.config.switches[0].lit_shade)   # lit: it's up
     app.press(0)                                                     # flipped: off
     check not app.engine.tuner.open and app.tuner_frames == @[false]
     app.press(0)                                                     # flipped: on

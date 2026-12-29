@@ -650,7 +650,6 @@ otherwise:
 | switch, next / previous page | `press` only `next` / `prev` on `pedal.page`; `light` none, a palette number, or `{color, level}` (one color always) |
 | switch, go to page | `press` only `pick` of a page on `pedal.page`; `light` as above, or `{"when": {"eq": [{"option": "pedal", "part": "page"}, that page]}, color, level, unlit}` (lit on its page) |
 | a switch on a page of its own | its control on each page that has one is standard (a page without one: disabled there); else the switch is advanced on every page |
-| a switch turning a toggle as a toggle or momentary above, with more steps (the same on every page; none of them naming that toggle) | both: the toggle its record's (`more`), the rest the program's, `{"op": "record"}` where the toggle was (UNIFIED-CONFIG.md, "A record and more steps") |
 | a switch turning a toggle of a group with `exclusive` | standard as a toggle or momentary above when the group is the pedal's own (§3: numbered, only toggles, every one turned by a standard switch): its record's `group`; else advanced, the group lowered into the program |
 | an encoder or expression pedal on a page, on the Pedal, a pad, anything else | advanced |
 

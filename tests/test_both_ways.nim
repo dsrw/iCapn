@@ -38,7 +38,7 @@ proc snapshot(app: var IoApp, what: string): Step =
     if not decode(m, f): result.midi.add hex(m)
   app.hal.midi_out = @[]
   for c in app.hal.pixels: result.leds.add to_hex(int(c.r), 2) & to_hex(int(c.g), 2) & to_hex(int(c.b), 2)
-  result.page = app.engine.page
+  result.page = app.page
 
 var virtual_ms = 0
   ## The pedal's clock, the test's alone (real time passing between passes

@@ -10,8 +10,8 @@ import std/[strutils, algorithm]
 import ./models/[config, palette, midi, controls]
 import ./hal/hal
 import ./ui/model
-import ./rules/player
-from ./rules/program import FORMAT_VERSION, fnv_add, FNV_BASIS
+import ./rules/[player, standard]
+from ./rules/program import FORMAT_VERSION, fnv_add, FNV_BASIS, H_STATES, hdr, count, str, state_id
 from ./rules/runtime import EditKnob
 from ./rules/knob_edit import knob_rgb
 import ./sysex/[receiver, stream, mirror_test, mirror_tx]
@@ -131,8 +131,11 @@ type IoApp* = object
   radio_id: int
   radio_at: uint32         ## when to apply changed radio settings (0 = none)
   inputs: seq[InputEvent]  ## this pass's inputs, for core1
-  rules*: Player           ## the rules program, when one is loaded
-  rules_loaded: bool       ## a verified program is in `rules`
+  rules*: Player           ## the rules program: the editor's section (if one's loaded) and the
+                           ## pedal's own (its standard controls, `rules/standard`): every control
+  editor: Program          ## the editor's section, as flash has it (none: no words)
+  std_bytes: seq[uint8]    ## the pedal's own section, made from its config (`build_std`)
+  rules_loaded: bool       ## a verified program from the editor is in `rules`
   rules_on*: bool          ## ...and it matches the config: it runs the advanced controls
   adv_sig: uint32          ## the advanced flags + source last checked against (hashed)
   rest_until*: uint32      ## an upload's config or program came, its other half on its way:
@@ -140,8 +143,8 @@ type IoApp* = object
   links: array[LINK_COUNT, uint32]  ## who uses whom, for the pedal's prompts
   sysex*: Receiver         ## uploads over SysEx (SYSEX.md)
   last_page: int           ## the page last seen (-2: none yet; a change shows)
-  rt_page_seen: int        ## the program's page last seen (-2: none yet: `sync_pages`)
-  eng_moves_seen: uint32   ## the engine's page changes last seen
+  rt_page_seen: int        ## the editor's program's page last seen (-2: none yet: `sync_pages`)
+  std_page_seen: int       ## the pedal's page (its config's) last seen
   page_until: uint32       ## a page change shows until then
   page_text: string
   moved_until: uint32      ## a knob the encoder or a jack moved shows until then, as one a
@@ -276,7 +279,7 @@ proc adv_signature(c: Config): uint32 =
   ## What decides whether the program fits the config: the advanced flags and
   ## the advanced source (hashed: no copy of the source is made or kept).
   result = FNV_BASIS
-  for s in c.switches: result.fnv_add([char(ord(s.advanced)), char(ord(s.more))])
+  for s in c.switches: result.fnv_add([char(ord(s.advanced))])
   result.fnv_add([char(ord(c.encoder.advanced))])
   for e in c.expression: result.fnv_add([char(ord(e.advanced))])
   result.fnv_add(c.source_bytes)
@@ -296,19 +299,22 @@ proc check_rules(self: var IoApp, quiet = false) =
   self.adv_sig = adv_signature(cfg)
   self.rules_on = false
   self.links = default(array[LINK_COUNT, uint32])
-  if not self.rules_loaded: return
-  var ok = self.rules.rt.prog.source_hash == fnv1a(cfg.source_bytes)
+  var ok = self.rules_loaded and self.rules.rt.prog.source_hash == fnv1a(cfg.source_bytes)
   for i, s in cfg.switches:
-    if (s.advanced or s.more) and not self.rules.runs(CK_SWITCH, i + 1): ok = false
+    if s.advanced and not self.rules.runs(CK_SWITCH, i + 1): ok = false
   if cfg.encoder.advanced and not self.rules.runs(CK_ENCODER, 1): ok = false
   for j, e in cfg.expression:
     if e.advanced and not self.rules.runs(CK_EXPRESSION, j + 1): ok = false
-  if not ok:
-    if any_advanced(cfg) and not quiet: self.log_rules(4)      # out of date
-    return
+  self.rules.rt.editor_on = ok
   var sw = new_seq[bool](cfg.switches.len)
-  for i, s in cfg.switches: sw[i] = s.advanced or s.more
   var ex = new_seq[bool](cfg.expression.len)
+  if not ok:
+    # Out of date: its controls are inert, the pedal's own run the rest.
+    self.rules.restrict(sw, false, ex)
+    if self.rules_loaded and any_advanced(cfg) and not quiet: self.log_rules(4)
+    return
+  for i, s in cfg.switches:
+    sw[i] = s.advanced
   for j, e in cfg.expression: ex[j] = e.advanced
   self.rules.restrict(sw, cfg.encoder.advanced, ex)
   # Who uses whom, by control slot (`Ui.links`): the program's dependents for
@@ -321,11 +327,11 @@ proc check_rules(self: var IoApp, quiet = false) =
     of CK_ENCODER: LINK_ENCODER
     of CK_EXPRESSION: (if k in 1 .. LINK_COUNT - LINK_PEDAL: LINK_PEDAL + k - 1 else: -1)
     of CK_PAD: -1                       # (a controller's: not on the pedal)
-  for c in 0 ..< p.count(H_CONTROLS):
+  for c in 0 ..< p.hdr(H_CONTROLS):          # (the editor's section's)
     let me = slot(p, c)
     if me < 0 or ((self.rules.rt.enabled shr c) and 1) == 0: continue
     let deps = p.ctl_dependents(c)
-    for o in 0 ..< p.count(H_CONTROLS):
+    for o in 0 ..< p.hdr(H_CONTROLS):
       let os = slot(p, o)
       if ((deps shr o) and 1) != 0 and os >= 0 and ((self.rules.rt.enabled shr o) and 1) != 0:
         self.links[me] = self.links[me] or (1'u32 shl os)
@@ -333,9 +339,7 @@ proc check_rules(self: var IoApp, quiet = false) =
     for i in 0 ..< MAX_BRIDGED:
       if ((reach shr i) and 1) != 0 and i < LINK_ENCODER:
         self.links[i] = self.links[i] or (1'u32 shl me)
-  for i in 0 ..< cfg.switches.len:
-    let st = self.engine.bridge_state(i)
-    self.rules.bridge_seed(i, st.on, st.value)
+  self.rules.sync_bridge()
   self.rules.set_power(self.engine.on_power)   # as it is: not a change
   self.rules_on = true
   self.rest_until = 0
@@ -354,14 +358,38 @@ proc rules_broken(self: IoApp): bool =
   not self.rules_on and any_advanced(self.engine.config) and
     (self.rest_until == 0 or int32(self.rest_until - self.hal.ticks_ms) <= 0)
 
+proc std_memory(self: IoApp, prefix: string): int =
+  ## The pedal's own section's memory whose id starts so (`rules/standard`), or -1.
+  let p = self.rules.rt.prog
+  for s in p.hdr(H_STATES) ..< p.count(H_STATES):
+    if p.str(p.state_id(s)).starts_with("~" & prefix): return int(self.rules.rt.state_values[s])
+  -1
+
+proc sw_on*(self: IoApp, i: int): bool =
+  ## Switch i (0-based) on, as its light says it (the program's; for the
+  ## tests: it runs a copy).
+  var rt = self.rules.rt
+  rt.std_is_on(i)
+
+proc look*(self: var IoApp, i: int): int =
+  ## Switch i's (0-based) light now, as a look (`pack_look`: before the
+  ## pedal's brightness).
+  self.rules.switch_look(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
+
+proc enc_value*(self: IoApp): int =
+  ## The standard encoder's value now (-1: it keeps none).
+  self.std_memory("enc:")
+
+proc push_on*(self: IoApp): bool =
+  ## The standard encoder push's toggle on.
+  self.std_memory("push:") == 1
+
+proc page*(self: IoApp): int =
+  ## The page the pedal's on (its config's; 0 with none).
+  max(0, self.rules.rt.std_page)
+
 proc sw_advanced(self: IoApp, i: int): bool =
   i < self.engine.config.switches.len and self.engine.config.switches[i].advanced
-
-proc sw_more(self: IoApp, i: int): bool =
-  ## A switch with a record and more steps: its edges go through the program,
-  ## which runs its record where its steps say (UNIFIED-CONFIG.md, "A record and
-  ## more steps"); without one that fits, its record alone.
-  self.rules_on and i < self.engine.config.switches.len and self.engine.config.switches[i].more
 
 proc rules_owns_encoder(self: IoApp): bool =
   ## The encoder is advanced, or a switch is borrowing it for param edit.
@@ -369,34 +397,36 @@ proc rules_owns_encoder(self: IoApp): bool =
 
 proc sync_pages(self: var IoApp) =
   ## One page system (UNIFIED-CONFIG.md, "Pages"): the config's pages are the
-  ## pedal's. A program with pages keeps its page memory on the same page (by
-  ## its id), and moves the pedal when its steps go to another.
-  template eng: untyped = self.engine
-  if not self.rules_on or self.rules.rt.page_count == 0 or not eng.config.paged_rig:
-    self.eng_moves_seen = eng.page_moves
+  ## pedal's (its own section's page memory). The editor's program, with pages
+  ## of its own, keeps its page memory on the same page (by its id), and moves
+  ## the pedal when its steps go to another.
+  template rt: untyped = self.rules.rt
+  let sp = rt.std_page
+  if not self.rules_on or rt.page_count == 0 or sp < 0:
+    self.std_page_seen = sp
     self.rt_page_seen = -2
     return
-  let rp = self.rules.rt.page
+  let rp = rt.page
   if self.rt_page_seen == -2:
     # A program just loaded: it starts where the pedal is.
-    discard self.rules.rt.set_page(self.rules.rt.page_of(eng.config.pages[eng.page].id), quiet = true)
+    discard rt.set_page(rt.page_of(rt.std_page_id(sp)), quiet = true)
   elif rp != self.rt_page_seen:
     # The program went to a page (a step, a group): the pedal goes there.
-    let id = self.rules.rt.page_id(rp)
-    for k, pg in eng.config.pages:
-      if pg.id == id: discard eng.go_page(k)
-  elif eng.page_moves != self.eng_moves_seen:
+    let id = rt.page_id(rp)
+    for k in 0 ..< rt.std_page_count:
+      if rt.std_page_id(k) == id: discard rt.std_go_page(k)
+  elif sp != self.std_page_seen:
     # The pedal went to a page (a switch, the encoder, the editor): so does
     # the program, and what going there does runs.
-    let k = self.rules.rt.page_of(eng.config.pages[eng.page].id)
-    if k >= 0: discard self.rules.rt.set_page(k)
-  self.rt_page_seen = self.rules.rt.page
-  self.eng_moves_seen = eng.page_moves
+    let k = rt.page_of(rt.std_page_id(sp))
+    if k >= 0: discard rt.set_page(k)
+  self.rt_page_seen = rt.page
+  self.std_page_seen = rt.std_page
 
 proc page_now(self: IoApp): int =
   ## The page the pedal's on (-1: the rig has none): the config's, else a
   ## program's own.
-  if self.engine.config.paged_rig: self.engine.page
+  if self.engine.config.paged_rig: self.rules.rt.std_page
   elif self.rules_on: self.rules.rt.page
   else: -1
 
@@ -410,7 +440,7 @@ proc go_page*(self: var IoApp, k: int): bool =
   ## config's, else a program's own. False: no such page.
   if self.engine.config.paged_rig:
     if k notin 0 ..< self.engine.config.pages.len: return false
-    discard self.engine.go_page(k)
+    discard self.rules.rt.std_go_page(k)
     self.sync_pages()
     true
   else: self.rules_on and self.rules.rt.set_page(k)
@@ -420,12 +450,10 @@ proc go_page*(self: var IoApp, k: int): bool =
 proc live_hash(self: IoApp): uint32 =
   ## The rig's state, hashed: the standard controls', and the program's when it runs.
   result = FNV_BASIS
-  self.engine.live_hash(result)
-  if self.rules_on: self.rules.rt.live_hash(result)
+  self.rules.rt.live_hash(result)
 
 proc live_state(self: IoApp): LiveState =
-  result.engine = self.engine.live
-  if self.rules_on: result.kept = self.rules.keep(changed = true)
+  result.kept = self.rules.keep(changed = true)
 
 proc wanted_keys(self: IoApp): seq[uint32] =
   ## The rigs whose state the log keeps when it moves to its other half, most
@@ -477,13 +505,10 @@ proc queue_resync(self: var IoApp) =
   ## (`tick`): the standard controls', then the program's (`Runtime.resync`).
   ## What the pedal sends meanwhile of the same (a CC, a note, a program change
   ## on its channel) takes the queued one's place.
-  if self.rules_on:
-    for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))   # (what was due: as it was)
+  for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))   # (what was due: as it was)
   let before = self.engine.pending.len
-  self.engine.resync()
-  if self.rules_on:
-    self.rules.resync()
-    for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
+  self.rules.resync(editor = self.rules_on)
+  for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
   self.resync_q.set_len(0)
   for k in before ..< self.engine.pending.len:
     self.resync_q.add (self.engine.pending[k].msg, self.engine.pending[k].ports)
@@ -517,12 +542,47 @@ proc pace_resync(self: var IoApp, now: uint32) =
   if self.resync_q.len > 0 and cast[int32](now - self.resync_next) >= 0:
     let x = self.resync_q[0]
     self.resync_q.delete(0)
+    if self.resync_q.len == 0: self.resync_q = @[]    # (all sent: its room back)
     self.engine.send_to(x.msg, x.ports)
     self.resync_next = now + RESYNC_GAP_MS
 
+proc build_player(self: var IoApp) =
+  ## The program the pedal runs, afresh: the editor's section (if one's
+  ## loaded) and the pedal's own, made from its config now.
+  let lab_hold = self.rules.lab_hold   # (a MiniLab's init just sent: its popup's still up)
+  self.rules = default(Player)   # (the old one's working memory back before the new's is taken)
+  self.std_bytes = @[]           # (...and its section: nothing reads it now)
+  self.std_bytes = compile_standard(self.engine.config, self.editor)
+  var prog = self.editor.with_standard(self.std_bytes)
+  if prog.verify != "":            # (never: a record it can't make is refused as it comes)
+    self.std_bytes = @[]
+    prog = self.editor.with_standard(self.std_bytes)
+  self.rules = Player.init(prog, self.hal.board.switch_count,
+                           self.engine.config.expression.len,
+                           self.hal.board.switch_rows)
+  self.rules.lab_hold = lab_hold
+  self.rules.set_power(self.engine.on_power)
+  self.stream.resend_states()      # (its memories are numbered its own way)
+  self.std_page_seen = self.rules.rt.std_page
+
+proc restandard*(self: var IoApp) =
+  ## The config changed (the menus, an upload's config, the pedal's settings):
+  ## the pedal's own section made again. The editor's carries on as it is
+  ## (its memories, timers, a switch held); the standard controls keep their
+  ## state where they still send the same (their memories' ids say).
+  let kept = self.rules.rt.std_kept()  # (the old section's memories noted, and it let go
+  self.std_bytes = @[]                 # before the new one's made: never both at once)
+  self.std_bytes = compile_standard(self.engine.config, self.editor)
+  var prog = self.editor.with_standard(self.std_bytes)
+  if prog.verify != "":                # (never: a record it can't make is refused as it comes)
+    self.std_bytes = @[]
+    prog = self.editor.with_standard(self.std_bytes)
+  self.rules.set_standard(prog, kept)   # (the stream's memories are the editor's section's,
+                                       # numbered as they were: nothing to send again)
+
 proc load_rules*(self: var IoApp, quiet = false) =
   ## Load the program stored in flash, if there's a valid one, and run it if
-  ## it fits the config.
+  ## it fits the config; the pedal's own section with it.
   var (data, n) = self.hal.rules_load()
   when defined(rules_demo):
     if n == 0:
@@ -531,6 +591,7 @@ proc load_rules*(self: var IoApp, quiet = false) =
       n = demo_rules.len
   self.rules_on = false
   self.rules_loaded = false
+  self.editor = Program()
   self.sysex.stored_len = 0
   self.sysex.stored_crc = 0
   if n > 0:
@@ -538,15 +599,10 @@ proc load_rules*(self: var IoApp, quiet = false) =
     if prog.verify == "":
       self.sysex.stored_len = n
       self.sysex.stored_crc = crc32(data.to_open_array(0, n - 1))
-      let lab_hold = self.rules.lab_hold   # (a MiniLab's init just sent: its popup's still up)
-      self.rules = default(Player)   # (the old one's working memory back before the new's is taken)
-      self.rules = Player.init(prog, self.hal.board.switch_count,
-                               self.engine.config.expression.len,
-                               self.hal.board.switch_rows)
-      self.rules.lab_hold = lab_hold
+      self.editor = prog
       self.rules_loaded = true
       self.engine.brightness_override = -1   # a step's brightness was the old rig's
-      self.stream.resend_states()   # its memories are numbered its own way
+  self.build_player()
   self.last_page = -2          # a new program's page isn't a change to show
   self.rt_page_seen = -2       # ...and it starts on the pedal's
   self.moved_until = 0         # (a knob moved was the old program's: its param too)
@@ -557,12 +613,10 @@ proc start_rig(self: var IoApp) =
   ## this pedal kept it, else as the rig starts; its start steps; then all of
   ## it sent, so the gear ends up where the pedal shows. (Its config and its
   ## program are in already.)
-  self.engine.reset_live()
+  self.build_player()          # (every control as it starts...)
+  self.check_rules(quiet = true)
   var st: LiveState
-  let have = self.kept_live(self.rig_fp, st)
-  if have:
-    self.engine.restore_live(st.engine)
-    if self.rules_on: self.rules.restore(st.kept)
+  if self.kept_live(self.rig_fp, st): self.rules.restore(st.kept)   # (...or as it was kept)
   self.last_page = -2          # (where it starts isn't a change to show)
   self.rt_page_seen = -2
   if self.rules_on:
@@ -642,18 +696,16 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     # It replaces the running one live: what it still has (memories, knob
     # values) is copied out first, since the old program's flash is
     # about to be rewritten.
-    let had = self.rules_loaded
     self.flush_live()
-    let kept = if had: self.rules.keep() else: Kept()
-    let positions = if had: self.rules.exp_positions else: @[]
+    let kept = self.rules.keep()                # (the standard controls' too)
+    let positions = self.rules.exp_positions
     self.rules_on = false
     self.rules_loaded = false
     if not self.hal.rules_save(copy.bytes): return SE_STORE
     self.load_rules(quiet = true)               # its config is usually on the way
     if not self.rules_loaded: return SE_STORE
-    if had:
-      self.rules.restore(kept)
-      self.rules.set_exp_positions(positions)
+    self.rules.restore(kept)
+    self.rules.set_exp_positions(positions)
     self.log_rules(1)
     self.await_rest()                           # (its config's still to come)
     self.resync_at = max(1'u32, self.hal.ticks_ms + UPLOAD_RESYNC_MS)   # (its state's sent once it's all in)
@@ -689,9 +741,10 @@ proc store_upload(self: var IoApp, target: uint8): SysexError =
     # Replace the old config before saving the new one: that frees the old one
     # (its advanced source can be 16 KB) before the save's copy is made. Once
     # saved, its source is read from flash (the upload's RAM given back).
-    self.engine.reconfigure(cfg)
+    self.engine.config = move cfg
     self.save_config()
     send_uploaded_config(self.engine.config)
+    self.restandard()
     self.radio_at = max(1'u32, self.hal.ticks_ms)   # (re)apply the radio settings (0: none)
     self.log_rules(3)
     self.check_rules(quiet = true)
@@ -838,7 +891,7 @@ proc rig_taken(self: var IoApp, cfg: var Config) =
     cfg.switches.add default_switch(uint8(i + 1))
   cfg.fit_pages()
   self.rig_fp = rig_fingerprint(cfg)
-  self.engine.reconfigure(cfg)
+  self.engine.config = move cfg            # (its program next: `load_rules` makes the rest)
   self.save_config()
   send_uploaded_config(self.engine.config)
   self.radio_at = max(1'u32, self.hal.ticks_ms)   # (re)apply the radio settings (0: none)
@@ -858,9 +911,14 @@ proc take_bundle(self: var IoApp, z: var Inflater, version: uint32, edited: bool
     return RN_NOT_LOADED
   self.flush_live()          # (the rig it was: its state kept as its own)
   # The program first: the old one's flash is rewritten (nothing of it kept:
-  # another rig's memories aren't this one's).
+  # another rig's memories aren't this one's). What ran it goes now, before the
+  # new config's read (`load_rules` makes them again): never both rigs' at once.
   self.rules_on = false
   self.rules_loaded = false
+  let lab_hold = self.rules.lab_hold
+  self.rules = default(Player)
+  self.rules.lab_hold = lab_hold
+  self.std_bytes = @[]
   let stored = self.hal.rules_save_staged(pn)
   var cfg = self.engine.config
   take_config_blob(move blob, cfg)         # (its source kept, not copied: in flash once it's saved)
@@ -1077,6 +1135,7 @@ proc write_settings(self: var IoApp, sq: uint8, b: seq[uint8], now: uint32): seq
     if sys.radio_on != self.radio_on or sys.radio_id != self.radio_id:
       self.radio_at = now + RADIO_APPLY_MS      # after the reply has gone
     self.engine.config.system = sys
+    self.restandard()                      # (its colors, the encoder's use)
     self.cfg_save_at = now + CONFIG_SAVE_MS
     send_uploaded_config(self.engine.config)    # core1 shows them (no rig change)
   ack(sq, b.len div 3)
@@ -1472,13 +1531,12 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   # Core0's log only holds entries until they're forwarded to core1 (every
   # pass), which keeps the full history.
   self.engine = Engine.init(cfg, board, log_capacity = LOG_FORWARD_CAP)
-  # The rig's state as this pedal kept it (`live_store`): the standard controls'
-  # now, the program's once it's loaded. Nothing's sent for it yet.
+  # The rig's state as this pedal kept it (`live_store`), once its program's
+  # made. Nothing's sent for it yet.
   self.rig_fp = rig_fingerprint(cfg)
   self.live = scan_live(self.hal)
   var kept: LiveState
   let have_kept = self.kept_live(self.rig_fp, kept)
-  if have_kept: self.engine.restore_live(kept.engine)
   self.prev_switches = new_seq[bool](board.switch_count)
   self.ui = UiState(screen: SC_MAIN, led_one: -1)
   self.bl_last = -1          # force the first frame to apply the backlight
@@ -1518,7 +1576,7 @@ proc init*(self: var IoApp, board: Board, defaults: Config) =
   elif chosen == ord(UR_GEAR): self.log_usb(UE_SET_GEAR)
   if self.usb_gear: self.log_usb(UE_GEAR_MODE)
   self.load_rules()
-  if have_kept and self.rules_on: self.rules.restore(kept.kept)
+  if have_kept: self.rules.restore(kept.kept)
   if self.rules_on:
     self.rules.power_on()   # the rig's start steps (the boot message's sent above)
     for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
@@ -1557,13 +1615,9 @@ proc push_pixels(self: var IoApp) =
     # (Its look, RGB and brightness, then the LED's color from it.)
     let look =
       if self.ui.led_base != LB_ENGINE: -1
-      elif self.rules_on and self.rules.knob_editing: self.rules.edit_look(i, int64(self.engine.ticks_ms))
-      elif self.sw_advanced(i):
-        if self.rules_on: self.rules.switch_look(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
-        else: 0                   # out of date: inert
-      elif self.rules_on and self.rules.light(i) >= 0: self.rules.light(i)   # a step lit it
-      elif self.engine.is_pad(i): self.engine.pad_look(i, self.engine.ticks_ms)   # the host's color (PADS.md)
-      else: self.engine.config.palette.look(self.engine.shade_of(i))
+      elif self.rules.knob_editing: self.rules.edit_look(i, int64(self.engine.ticks_ms))
+      else: self.rules.switch_look(i, int64(self.engine.ticks_ms), self.engine.pad_clock.beat)
+        # (every switch's: an advanced one's with its program out of date is dark)
     var own =
       case self.ui.led_base
       of LB_ENGINE: led_of_look(look)
@@ -1622,61 +1676,49 @@ proc forward_log(self: var IoApp) =
 proc knob_name(self: IoApp, channel, cc: int): string =
   if self.rules_loaded: self.rules.rt.knob_text(channel, cc) else: ""
 
+proc standard_knob(self: IoApp, channel, cc: int): tuple[knob: bool, lo, hi: int] =
+  ## A CC the standard encoder or a standard jack sends as a knob (not a jack
+  ## used as a switch, nor a relative encoder's step), and its range.
+  template cfg: untyped = self.engine.config
+  for e in cfg.expression:
+    if not e.advanced and e.channel == channel and int(e.cc) == cc:
+      if e.mode != EXP_CONTINUOUS: return (false, 0, 127)
+      result = (true, min(e.min, e.max), max(e.min, e.max))
+  let en = cfg.encoder
+  if not en.advanced and en.channel == channel and int(en.cc) == cc:
+    if en.mode == ENC_RELATIVE: return (false, 0, 127)
+    result = (true, min(en.min, en.max), max(en.min, en.max))
+
 proc knobs_moved(self: var IoApp, eng_from, rules_from: int, now: uint32) =
   ## The CCs the encoder and expression pedals just sent: the last one's knob shows on
   ## the screen for VIEW_MS, as one a controller turns (FIRMWARE-CHANGES 91: they had
-  ## a status line of their own, "Delay Mix 64").
-  template cfg: untyped = self.engine.config
-  proc show(self: var IoApp, channel, cc, value, lo, hi: int, name: string) =
-    self.moved_param = if self.rules_loaded: self.rules.param_of(channel, cc) else: -1
-    (self.moved_name, self.moved_value, self.moved_lo, self.moved_hi) = (name, value, lo, hi)
+  ## a status line of their own, "Delay Mix 64"): a standard one's always ("CC 11"
+  ## if the rig names it nothing), the editor's only if the rig names it.
+  for k in rules_from ..< self.rules.rt.sent.len:
+    let o = self.rules.rt.sent[k]
+    if o.kind != MK_CC: continue
+    let (std, lo, hi) = self.standard_knob(o.channel, o.number)
+    var name = self.knob_name(o.channel, o.number)
+    if name == "":
+      if not std: continue
+      name = "CC " & $o.number
+    self.moved_param = if self.rules_loaded: self.rules.param_of(o.channel, o.number) else: -1
+    (self.moved_name, self.moved_value) = (name, o.value)
+    (self.moved_lo, self.moved_hi) = if std: (lo, hi) else: (0, 127)
     self.moved_until = now + uint32(VIEW_MS)
     self.turned_newer = false
-  for k in eng_from ..< self.engine.pending.len:
-    let m = self.engine.pending[k].msg
-    if m.kind != MIDI_CC: continue
-    var switchy = false       # a jack used as a switch sends 0/127: not a knob,
-    for e in cfg.expression:  # nor is a relative encoder's step
-      if not e.advanced and e.mode != EXP_CONTINUOUS and e.channel == m.channel and
-         e.cc == m.data1: switchy = true
-    let en = cfg.encoder
-    if not en.advanced and en.mode == ENC_RELATIVE and en.channel == m.channel and
-       en.cc == m.data1: switchy = true
-    if switchy: continue
-    var name = self.knob_name(int(m.channel), int(m.data1))
-    if name == "": name = "CC " & $m.data1
-    var (lo, hi) = (0, 127)                 # (its range: the jack's or the encoder's record's)
-    for e in cfg.expression:
-      if not e.advanced and e.channel == m.channel and e.cc == m.data1: (lo, hi) = (int(e.min), int(e.max))
-    if not en.advanced and en.channel == m.channel and en.cc == m.data1: (lo, hi) = (int(en.min), int(en.max))
-    self.show(int(m.channel), int(m.data1), int(m.data2), min(lo, hi), max(lo, hi), name)
-  if self.rules_on:
-    for k in rules_from ..< self.rules.rt.sent.len:
-      let o = self.rules.rt.sent[k]
-      if o.kind != MK_CC: continue
-      let name = self.knob_name(o.channel, o.number)
-      if name == "": continue           # only knobs the rig names
-      self.show(o.channel, o.number, o.value, 0, 127, name)
 
 proc jack_answer(self: var IoApp, eng_from, rules_from: int) =
   ## A jack a controller's dial is the same as just moved: the first knob it
   ## turned (its name and value), for the dial's popup (CONTROLLERS.md).
   var (name, value, channel, cc) = ("", 0, -1, -1)
-  for k in eng_from ..< self.engine.pending.len:
-    let m = self.engine.pending[k].msg
-    if m.kind == MIDI_CC:
-      name = self.knob_name(int(m.channel), int(m.data1))
-      if name == "": name = "CC " & $m.data1
-      (value, channel, cc) = (int(m.data2), int(m.channel), int(m.data1))
+  for k in rules_from ..< self.rules.rt.sent.len:
+    let o = self.rules.rt.sent[k]
+    if o.kind == MK_CC:
+      name = self.knob_name(o.channel, o.number)
+      if name == "": name = "CC " & $o.number
+      (value, channel, cc) = (o.value, o.channel, o.number)
       break
-  if name == "":
-    for k in rules_from ..< self.rules.rt.sent.len:
-      let o = self.rules.rt.sent[k]
-      if o.kind == MK_CC:
-        name = self.knob_name(o.channel, o.number)
-        if name == "": name = "CC " & $o.number
-        (value, channel, cc) = (o.value, o.channel, o.number)
-        break
   self.rules.jack_answer(name, value, channel, cc)
 
 proc track_page(self: var IoApp, now: uint32) =
@@ -1707,22 +1749,20 @@ proc publish_status(self: var IoApp): bool =
   ## Publish the status block if anything in it changed. True if it did.
   var s: Status
   template eng: untyped = self.engine   # an alias: a `let` copies the engine
-  for i in 0 ..< min(eng.sw.len, MAX_SWITCHES):
-    s.sw_on[i] = eng.sw[i].is_on
-    s.sw_led[i] = int16(eng.sw[i].led)
-  s.page = int8(eng.page)
-  for j in 0 ..< min(eng.exp.len, MAX_PEDALS):
-    s.exp_latched[j] = eng.exp[j].latched_on
-    s.exp_toggle[j] = eng.exp[j].toggle_on
-    s.exp_sent[j] = int16(eng.exp[j].last_sent)
+  let nsw = min(eng.config.switches.len, MAX_SWITCHES)
+  for i in 0 ..< nsw:
+    # Every switch's light and label: the program's (the pedal's own section's
+    # for a standard switch: `rules/standard`; a pad's color drawn in time, PADS.md).
+    s.sw_on[i] = self.rules.rt.std_is_on(i)
+    s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
+    self.rules.copy_label(i, s.sw_label[i])
+  s.page = int8(max(0, self.rules.rt.std_page))
   if self.ui.screen == SC_CONTROLS:
     # Raw pedal readings only matter to Controls' sweep detection; elsewhere
     # their noise would republish the status every pass.
     for j in 0 ..< min(eng.config.expression.len, MAX_PEDALS):
       s.exp_raw[j] = int16(self.hal.read_adc(j))
     s.exp_raw_valid = true
-  s.enc_value = int32(eng.enc_value)
-  s.push_on = eng.push_on
   s.battery_pct = int16(eng.battery_pct)
   s.battery_present = eng.battery_present
   s.on_usb = eng.on_usb
@@ -1732,21 +1772,11 @@ proc publish_status(self: var IoApp): bool =
   if self.rules_on:
     s.bridge_mask = self.rules.rt.prog.bridge_mask
     s.links = self.links
-  for i in 0 ..< min(eng.sw.len, MAX_SWITCHES):
-    if self.rules_on and self.sw_advanced(i):
-      s.sw_rgb[i] = int32(self.rules.switch_rgb(i))
-      self.rules.copy_label(i, s.sw_label[i])
-    elif self.rules_on and self.rules.light(i) >= 0:   # a standard switch a step lit
-      s.sw_rgb[i] = int32(self.rules.light(i))
-    elif eng.is_pad(i):                 # a pad: the host's color, drawn in time (PADS.md)
-      s.sw_rgb[i] = int32(pad_code(eng.sw[i].pad))
-    else:
-      s.sw_rgb[i] = -1
   s.pad_beat = eng.pad_clock.beat
   if self.rules_on and self.rules.knob_editing:
     template pl: untyped = self.rules
     s.edit_on = true
-    for i in 0 ..< min(eng.sw.len, MAX_SWITCHES):
+    for i in 0 ..< nsw:
       let (r, k) = pl.edit_role(i)
       s.edit_role[i] = int8(if r == KR_KNOB: 4 + k else: ord(r))
     let sel = pl.rt.edit_knob
@@ -1914,8 +1944,8 @@ proc tick*(self: var IoApp): bool =
       from_ui.system.rig_edited = true
       self.flush_live()                         # (the rig it was: its state kept as its own)
       self.rig_fp = rig_fingerprint(from_ui)
-    if same_pages(from_ui, self.engine.config): self.engine.config = move from_ui
-    else: self.engine.reconfigure(from_ui)     # pages added, moved, gone: each keeps its states
+    self.engine.config = move from_ui
+    self.restandard()                          # (each control keeps its state where it sends the same)
     if rig_changed or settings_changed:
       self.stream.add_config(rig_changed, settings_changed, self.rig_fp)
     let sys = self.engine.config.system
@@ -1944,27 +1974,23 @@ proc tick*(self: var IoApp): bool =
     of CMD_RESTART:
       if self.restart_at == 0: self.restart_at = max(1'u32, now + RESTART_DELAY_MS)
     of CMD_END_EDIT:
-      if self.rules_on and self.rules.knob_editing: self.rules.end_edit()
+      if self.rules.knob_editing: self.rules.end_edit()
     of CMD_GO_PAGE: discard self.go_page(int(cmd.arg))
     of CMD_TUNER: self.engine.tuner.set_open(cmd.arg != 0)
     of CMD_AFRESH: self.afresh = true           # (next pass: core1's config may land after this)
     of CMD_ENCODER_PUSH:
       if self.remote.editing: discard            # (core1 sent it before it knew)
-      elif self.rules_owns_encoder and self.plays_home: self.rules.encoder_click()
-      else:
-        if self.rules_on and self.plays_home: self.rules.touched()
-        self.engine.encoder_push(true)
+      elif self.plays_home or not self.rules_owns_encoder: self.rules.encoder_click()
   # The pedal itself, for the rig's steps: its power, battery and brightness.
   # A change to its own brightness (the encoder, setup, an editor) ends a
   # brightness a step set; without a program running, nothing holds one.
   if self.engine.config.system.brightness != self.bright_own or not self.rules_on:
     self.bright_own = self.engine.config.system.brightness
     self.engine.brightness_override = -1
-  if self.rules_on:
-    self.rules.set_pedal((if self.engine.battery_present: self.engine.battery_pct else: 100),
-                         self.engine.battery_present, self.engine.brightness, self.engine.tuner.open)
-    self.rules.power_changed(self.engine.on_power)   # its steps, if it changed
-  if self.rules_on: self.rules.tick(int64(now))   # held-back presses, holds, timers
+  self.rules.set_pedal((if self.engine.battery_present: self.engine.battery_pct else: 100),
+                       self.engine.battery_present, self.engine.brightness, self.engine.tuner.open)
+  self.rules.power_changed(self.engine.on_power)   # its steps, if it changed
+  self.rules.tick(int64(now))                      # held-back presses, holds, timers
 
   # Hardware-probe screen: dump the board report once on entry; inputs are
   # echoed below until the user leaves.
@@ -1980,7 +2006,7 @@ proc tick*(self: var IoApp): bool =
   self.take_ctl()
   # Editing knobs belongs to the home screen: setup (or the editor's editing
   # mode) ends it, so it doesn't run on unseen.
-  if self.rules_on and self.rules.knob_editing and not self.plays_home:
+  if self.rules.knob_editing and not self.plays_home:
     self.rules.end_edit()
   let hw = self.hal.read_switches()
   for i in 0 ..< min(hw.len, self.prev_switches.len):
@@ -1989,15 +2015,9 @@ proc tick*(self: var IoApp): bool =
       let act = if down: self.plays_home else: self.acted_sw[i]
       self.acted_sw[i] = down and act
       if act:
-        if self.rules_on and self.rules.edit_owns(i, down):
-          self.rules.switch_edge(i, down, int64(now))   # editing knobs: any switch is the editing's
-        elif self.sw_advanced(i):
-          if self.rules_on: self.rules.switch_edge(i, down, int64(now))
-        elif self.sw_more(i):
-          self.rules.switch_edge(i, down, int64(now))
-        else:
-          if self.rules_on and down: self.rules.touched()
-          self.engine.switch_edge(i, down)
+        # (editing knobs, any switch is the editing's; else the program's: the
+        # editor's control, or the pedal's own)
+        self.rules.switch_edge(i, down, int64(now))
       elif probing:
         self.hal.serial_write("probe SW" & $(i + 1) &
           (if down: " DOWN\n" else: " up\n"))
@@ -2012,24 +2032,21 @@ proc tick*(self: var IoApp): bool =
   # gets every turn and button edge regardless (its push control fires on a
   # click, which only core1 can tell from a hold).
   let eng_sent = self.engine.pending.len       # what the knobs send from here is a knob moving
-  let rules_sent = if self.rules_on: self.rules.rt.sent.len else: 0
+  let rules_sent = self.rules.rt.sent.len
   let enc = self.hal.read_encoder()
   let turned = enc.delta + self.drive_turn + self.ctl_turn
   self.drive_turn = 0
   self.ctl_turn = 0
   if turned != 0:
-    let editing = self.rules_on and self.rules.rt.editing >= 0
+    let editing = self.rules.rt.editing >= 0
     let use = self.engine.config.system.encoder_use
     let home = self.plays_home
     if home and (editing or use == EU_MIDI):
-      if self.rules_owns_encoder: self.rules.encoder_rotate(turned)
-      elif not self.engine.config.encoder.advanced:
-        if self.rules_on: self.rules.touched()
-        self.engine.encoder_rotate(turned)
+      self.rules.encoder_rotate(turned)
     elif home and use == EU_PAGE and not self.engine.config.encoder.advanced and
          self.engine.config.paged_rig:
-      if self.rules_on: self.rules.touched()
-      for _ in 1 .. abs(turned): discard self.engine.step_page(turned, wrap = false)
+      self.rules.touched()
+      for _ in 1 .. abs(turned): discard self.rules.rt.std_step_page(turned, wrap = false)
       self.sync_pages()
     elif home and use == EU_PAGE and self.rules_on and
          not self.engine.config.encoder.advanced:
@@ -2051,18 +2068,20 @@ proc tick*(self: var IoApp): bool =
   self.ctl_push_was = self.ctl_push
 
   # Expression pedals -> engine (editing, or Setup up: only reported).
-  let (jack_eng, jack_rules) = (self.engine.pending.len, if self.rules_on: self.rules.rt.sent.len else: 0)
+  let (jack_eng, jack_rules) = (self.engine.pending.len, self.rules.rt.sent.len)
   for j in 0 ..< self.engine.config.expression.len:
     let pos = self.jack_position(j)
     self.stream.set_jack(j, pos)
-    if self.rules_on: self.rules.jack_is(j, pos)
+    self.rules.jack_is(j, pos)
     if self.remote.editing: continue
     let advanced = self.engine.config.expression[j].advanced
     # Editing a switch's knobs: a continuous pedal moves the selected knob, and
     # its own job waits; after, the job picks up from where the pedal is then.
     let continuous = if advanced: self.rules_on and self.rules.pedal_continuous(j)
                      else: self.engine.config.expression[j].mode == EXP_CONTINUOUS
-    if continuous and self.rules_on and self.rules.knob_editing:
+    # (a standard pedal's position as its record reads it: calibrated if it moves a knob)
+    let own = if not advanced and continuous: self.engine.edit_position(j, pos) else: pos
+    if continuous and self.rules.knob_editing:
       self.jack_editing[j] = true
       self.rules.edit_pedal(j, if advanced: pos else: self.engine.edit_position(j, pos), int64(now))
       continue
@@ -2071,15 +2090,10 @@ proc tick*(self: var IoApp): bool =
       continue
     if self.jack_editing[j]:
       self.jack_editing[j] = false
-      if self.rules_on: self.rules.pedal_rest(j, pos)
-      if not advanced: self.engine.expression_rest(j, pos)
-    if advanced:
-      if self.rules_on: self.rules.expression_input(j, pos)
-    else:
-      if self.rules_on and self.plays_home: self.rules.pedal_touched(j, pos)
-      self.engine.expression_input(j, pos)
+      self.rules.pedal_rest(j, own)
+    self.rules.expression_input(j, own)
   self.knobs_moved(eng_sent, rules_sent, now)
-  if self.rules_on and self.rules.jack_waiting: self.jack_answer(jack_eng, jack_rules)
+  if self.rules.jack_waiting: self.jack_answer(jack_eng, jack_rules)
 
   # Incoming MIDI -> feedback. (The tuner, while it's up, reads notes and pitch
   # bends: TUNER.md. The HAL queues bends only then.)
@@ -2100,31 +2114,20 @@ proc tick*(self: var IoApp): bool =
     if m.port == PORT_AIR and self.hal.board.din_shares_radio: heard = heard or ROUTE_DIN   # (one wire: either)
     self.stream.add_midi(false, heard, m.msg.to_bytes)
     self.engine.on_midi_in(m.msg, m.port, self.usb_gear)   # (log, thru)
-    if self.rules_on: self.rules.midi_in(m.msg, int64(now))
-  if self.rules_on: self.take_follows()
+    self.rules.midi_in(m.msg, int64(now))
+  self.take_follows()
   self.handle_sysex(now)
 
   self.sync_pages()
-  if self.rules_on:
-    # The bridge: the program's requests to standard switches, then every
-    # standard switch's state back to it (its `switch` handlers run on a change).
-    # (in order among the program's messages: what a step sent before goes first)
-    var gone = 0
-    for r in self.rules.take_switch_sets():
-      for (m, o) in self.rules.take_routed(upto = r.at - gone): self.engine.send(m, MidiOutput(o))
-      gone = max(gone, r.at)
-      if r.edge: self.engine.switch_edge(r.index, r.on)
-      elif r.by_value: self.engine.set_switch_value(r.index, r.value)
-      else: self.engine.set_switch(r.index, r.on)
-    for i, sc in self.engine.config.switches:
-      if not sc.advanced:
-        let st = self.engine.bridge_state(i)
-        self.rules.bridge_update(i, st.on, st.value)
-    for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
-    let b = self.rules.take_brightness()
-    if b >= 0: self.engine.brightness_override = b
-    let t = self.rules.take_tuner()
-    if t >= 0: self.engine.tuner.set_open(t != 0)
+  # The standard switches' state to the editor's steps that follow one (they
+  # run on a change), then what the program sent (both sections', in order).
+  discard self.rules.take_switch_sets()      # (to a switch the pedal's section hasn't: none)
+  self.rules.sync_bridge()
+  for (m, o) in self.rules.take_routed(): self.engine.send(m, MidiOutput(o))
+  let b = self.rules.take_brightness()
+  if b >= 0: self.engine.brightness_override = b
+  let t = self.rules.take_tuner()
+  if t >= 0: self.engine.tuner.set_open(t != 0)
   self.tell_tuner(now)
   if self.resync_at != 0 and cast[int32](now - self.resync_at) >= 0:
     # An upload's state, once it's all in (or its other half's not coming).
@@ -2189,14 +2192,16 @@ proc tick*(self: var IoApp): bool =
   self.track_page(now)
   if self.stream.on:
     self.stream.set_page(self.page_now)
-    if self.rules_on: self.stream.set_states(self.rules.rt.state_values)
-    else: self.stream.set_states([])
-    if self.rules_on and self.rules.knob_editing:
+    # (the editor's program's memories: the pedal's own are its records', which the
+    # editor has as the switches' lights and the config)
+    let na = min(self.rules.rt.prog.hdr(H_STATES), self.rules.rt.state_values.len)
+    self.stream.set_states(self.rules.rt.state_values.to_open_array(0, na - 1))
+    if self.rules.knob_editing:
       self.stream.set_knob_edit(self.rules.edit_sw, self.rules.rt.edit_knob)
     else: self.stream.set_knob_edit(-1, -1)
     self.stream.set_backlight(display_backlight(self.engine.brightness))
     # (Editing knobs, a hold backs out of that: the editor's button shows back.)
-    self.stream.set_home(self.ui.screen == SC_MAIN and not (self.rules_on and self.rules.knob_editing))
+    self.stream.set_home(self.ui.screen == SC_MAIN and not self.rules.knob_editing)
     self.stream.set_pads(self.controllers_state)
     let ev = self.stream.take(now)
     if ev.len > 0: self.hal.midi_send(ev, self.sub_port)

@@ -30,8 +30,8 @@ suite "mirror stream":
       if k mod 3 == 0:
         p.has_status = true
         for _ in 0 .. rng.rand(4):
-          st.sw_led[rng.rand(MAX_SWITCHES - 1)] = int16(rng.rand(-1 .. 30000))
-        st.enc_value = int32(rng.rand(-100000 .. 100000))
+          st.sw_rgb[rng.rand(MAX_SWITCHES - 1)] = int32(rng.rand(-100000 .. 30000000))
+        st.battery_pct = int16(rng.rand(-100 .. 100))
         st.status_text[rng.rand(STATUS_LEN - 1)] = char(rng.rand(32 .. 255))
         p.status = st
       if k mod 7 == 0:

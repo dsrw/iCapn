@@ -102,9 +102,6 @@ proc run_confirm_op(self: var Ui, cfg: var Config, op: ItemAct) =
     case self.edit_kind
     of EK_SWITCH:
       let old = cfg.switches[i]
-      if old.more:               # its steps go; what it says here stays
-        cfg.switches[i].more = false
-        return
       cfg.switches[i] = default_switch(uint8(i + 1))
       cfg.switches[i].label = old.label
       cfg.switches[i].channel = self.fresh_channel
@@ -414,11 +411,6 @@ proc activate(self: var Ui, cfg: var Config, it: MenuItem) =
       of EK_ENCODER, EK_PUSH: LINK_ENCODER
       of EK_EXP: LINK_PEDAL + self.edit_index
     let deps = link_names(cfg, self.links[slot])
-    if self.edit_kind == EK_SWITCH and cfg.switches[self.edit_index].more:
-      self.ask_confirm("Drop its steps?",
-        "The steps the editor gave it stop for good: it does what it says here, and only that.",
-        AC_DO_MAKE_STANDARD)
-      return
     self.ask_confirm("Make it standard?",
       "Its advanced setup stops for good: only the editor can bring it back." &
       (if deps.len > 0: " " & deps & " depend" & (if ',' in deps: "" else: "s") &

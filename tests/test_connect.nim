@@ -198,6 +198,7 @@ suite "connecting the editor (core0)":
 
   test "subscribed, the pedal streams its inputs, LEDs, MIDI both ways and the page":
     app.engine.config.switches[0].feedback_mode = FB_AUTO   # its light follows it
+    app.restandard()
     let r = app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     check r.reply_of.cmd == CMD_ACK
     check r.events.len == 10 + 2 + 1 + 1 + 1 + 1   # the LEDs, the jacks, the page, the backlight, the screen and the pads as they are
@@ -230,6 +231,7 @@ suite "connecting the editor (core0)":
 
   test "the streamed lights are the switches' colors before the pedal's brightness":
     app.engine.config.switches[0].feedback_mode = FB_AUTO
+    app.restandard()
     discard app.send(connect_frame(CMD_SUBSCRIBE, @[1'u8, 0, 0]))
     discard app.pass()
     let was = app.engine.config.system.brightness
@@ -241,7 +243,7 @@ suite "connecting the editor (core0)":
       if e.kind == EV_LED and e.index == 0: seen = int(e.value)
     let px = app.hal.pixels[0]
     check px.r == 0 and px.g == 0 and px.b == 0              # dark on the pedal
-    let own = app.engine.config.palette.led_of(app.engine.shade_of(0))
+    let own = led_of_look(app.look(0))
     app.hal.sw_down[0] = false
     discard app.pass()
     check seen == ((int(own.r) shl 16) or (int(own.g) shl 8) or int(own.b))
@@ -318,7 +320,7 @@ suite "connecting the editor (core0)":
     app.hal.sw_down[3] = false
     ev = app.pass()
     for e in ev: check e.kind != EV_MIDI and e.kind != EV_LED
-    check app.midi_of().len == 0 and not app.engine.sw[3].is_on and app.engine.sw[3].led == led_before
+    check app.midi_of().len == 0 and not app.sw_on(3) and app.engine.sw[3].led == led_before
     app.hal.adc[0] = 120
     ev = app.pass()
     check StreamEvent(kind: EV_JACK, index: 0, value: 120) in ev
@@ -727,7 +729,7 @@ suite "editing knobs on the pedal (core0)":
     discard app.midi_of()
     app.hal.sw_down[0] = true; discard app.pass()      # a standard switch: nothing
     app.hal.sw_down[0] = false; discard app.pass()
-    check app.midi_of().len == 0 and not app.engine.sw[0].is_on
+    check app.midi_of().len == 0 and not app.sw_on(0)
     app.hal.sw_down[9] = true; discard app.pass()      # up: the mix one on
     app.hal.sw_down[9] = false; discard app.pass()
     let m = app.midi_of()

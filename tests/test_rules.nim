@@ -1333,7 +1333,7 @@ suite "documents":
       x[2 * slot] = uint8(v and 0xFF)
       x[2 * slot + 1] = uint8((v shr 8) and 0xFF)
       let q = Program.init(cast[ptr UncheckedArray[uint8]](x[0].addr), x.len)
-      check q.verify in ["needs too much memory", "bad counts"]
+      check q.verify in ["needs too much memory", "bad counts", "table out of range"]
 
   test "a toggle sending more than one extra message either way is advanced, and comes back as it went":
     # A standard switch is what the pedal's menus edit: one extra message on and

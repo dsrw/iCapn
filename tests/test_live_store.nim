@@ -76,15 +76,14 @@ proc tap(app: var IoApp, i: int) =
   app.hal.sw_down[i] = true; discard app.pass()
   app.hal.sw_down[i] = false; discard app.pass()
 
-proc boost(app: IoApp): int =
-  ## The boost: switch 1's record (a toggle with more steps: UNIFIED-CONFIG.md).
-  ord(app.engine.sw[0].is_on)
 
 proc mem(app: IoApp, id: string): int =
   let p = app.rules.rt.prog
   for s in 0 ..< p.count(H_STATES):
     if p.str(p.state_id(s)) == id: return int(app.rules.rt.state_values[s])
   -100
+
+proc boost(app: IoApp): int = app.mem("amp.boost")
 
 proc gain(app: IoApp): int = app.rules.rt.keep().params[0].value
 
@@ -109,7 +108,7 @@ proc play(app: var IoApp) =
 proc played_state_ok(app: IoApp) =
   check app.boost == 1 and app.mem("amp.chan") == 1
   check app.gain == 64 + 5
-  check app.engine.sw[4].is_on and app.engine.enc_value == 64 + 3
+  check app.sw_on(4) and app.enc_value == 64 + 3
 
 suite "the kept state: saved, and back at boot (live_store.nim)":
   test "saved 1 s after the last change, not before; a restart puts it all back":
@@ -267,7 +266,7 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
         found = true
         let ops = sim_live_ops
         check ops >= 4                                  # two erases, the record, the seal
-        let body = encode(LiveState(engine: app.engine.live, kept: app.rules.rt.keep(changed = true)))
+        let body = encode(LiveState(kept: app.rules.rt.keep(changed = true)))
         for cut in 0 ..< ops + 1:
           sim_live = before
           sim_live_ops_left = cut
@@ -290,13 +289,13 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     check a.live.saves == 1
     flashed(live_rig("B"))                               # another rig, by hand
     var b = boot()
-    check b.gain == 64 and b.boost == 0 and not b.engine.sw[4].is_on
+    check b.gain == 64 and b.boost == 0 and not b.sw_on(4)
     # A's record onto B's program: what matches by id (all of it here) comes back.
     var st: LiveState
     let k = b.live.entry(a.rig_fp)
     check k >= 0 and decode(b.live.body(b.hal, k), st)
     b.rules.rt.restore(st.kept)
-    check b.gain == 69 and b.mem("amp.chan") == 1       # (the boost is switch 1's record: the engine's)
+    check b.gain == 69 and b.boost == 1
     # ...and an id it doesn't have, or a type that isn't the memory's, is left.
     var odd = Kept(memories: @[KeptMemory(id: fnv1a("amp.nothing"), v: KeptValue(ty: ST_INT, n: 5)),
                                KeptMemory(id: fnv1a("amp.chan"), v: KeptValue(ty: ST_BOOL, n: 1))])
@@ -354,7 +353,7 @@ suite "the kept state: each rig its own":
     discard app.midi_of()
     check app.load_rig(app.serial_of("B")) == RN_LOADED
     check app.rig_fp != a_fp
-    check app.gain == 64 and app.boost == 0 and not app.engine.sw[4].is_on
+    check app.gain == 64 and app.boost == 0 and not app.sw_on(4)
     var got = app.drained()
     check got[0] == @[0xC4'u8, 3]                       # its start steps, then its state
     check @[0xB0'u8, 40, 64] in got and @[0xB0'u8, 20, 0] in got
@@ -449,7 +448,7 @@ suite "the kept state: each rig its own":
       discard take_uploaded_config(c)
     discard app.drained()
     app.tap(4)
-    check app.engine.sw[4].is_on
+    check app.sw_on(4)
     ui.ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP)]
     ui.ui.push(SC_SYSTEM)
     ui.ui.sel = ui.ui.item_row(ui.view.config, AC_SYS_FACTORY)
@@ -458,7 +457,7 @@ suite "the kept state: each rig its own":
     ui.ui.click(ui.view.config)                         # Yes
     for k in 0 ..< 3: app.both_cores(ui)
     check app.rig_fp == rig_fingerprint(factory_rig())
-    check not app.engine.sw[4].is_on
+    check not app.sw_on(4)
     check app.resync_left > 0
     # The factory rig played, then another rig, then Factory reset again: it
     # starts afresh, not as it was left.
@@ -468,7 +467,7 @@ suite "the kept state: each rig its own":
       if t < 0 and sw.send_mode == SEND_TOGGLE: t = i
     check t >= 0
     app.tap(t)
-    check app.engine.sw[t].is_on
+    check app.sw_on(t)
     app.settle()
     let up = default_upload(sj(LIVE_DOC))
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
@@ -484,13 +483,13 @@ suite "the kept state: each rig its own":
     ui.ui.click(ui.view.config)                         # Yes
     for k in 0 ..< 3: app.both_cores(ui)
     check app.rig_fp == rig_fingerprint(factory_rig())
-    check not app.engine.sw[t].is_on
+    check not app.sw_on(t)
     # Already on the factory rig, unedited, played and its state kept: Factory
     # reset changes no setting there, and still starts it afresh (CMD_AFRESH).
     app.tap(t)
-    check app.engine.sw[t].is_on
+    check app.sw_on(t)
     app.settle()
-    check boot().engine.sw[t].is_on                    # (kept)
+    check boot().sw_on(t)                    # (kept)
     discard app.drained()
     ui.ui.stack = @[NavEntry(screen: SC_MAIN), NavEntry(screen: SC_SETUP)]
     ui.ui.push(SC_SYSTEM)
@@ -500,13 +499,13 @@ suite "the kept state: each rig its own":
     ui.ui.click(ui.view.config)                         # Yes
     for k in 0 ..< 3: app.both_cores(ui)
     check app.rig_fp == rig_fingerprint(factory_rig())
-    check not app.engine.sw[t].is_on and app.resync_left > 0
+    check not app.sw_on(t) and app.resync_left > 0
     let fresh = app.drained()
     let cc = app.engine.config.switches[t].cc
     check fresh.count(@[0xB0'u8 or uint8(app.engine.config.switches[t].channel - 1), cc,
                         app.engine.config.switches[t].off_value]) == 1   # (its fresh state, sent)
     app.settle()
-    check not boot().engine.sw[t].is_on                # (what was kept went)
+    check not boot().sw_on(t)                # (what was kept went)
 
 suite "USB come up after power-on (FIRMWARE-CHANGES 80)":
   test "the rig's state goes again, as at power-on: on its battery, the cable plugged in later":

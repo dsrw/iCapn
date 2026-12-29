@@ -179,7 +179,6 @@ proc apply_status(self: var UiApp, s: Status) =
   self.ui.page = v.page
   for i in 0 ..< min(v.sw.len, MAX_SWITCHES):
     v.sw[i].is_on = s.sw_on[i]
-    v.sw[i].led = int(s.sw_led[i])
     v.sw[i].rgb = int(s.sw_rgb[i])    # -1 unless the rules program runs it (or it's a pad)
     if v.runs_rules(i):
       var l = ""
@@ -187,13 +186,7 @@ proc apply_status(self: var UiApp, s: Status) =
         if ch == '\0': break
         l.add ch
       if l != v.sw[i].label: v.sw[i].label = l
-  for j in 0 ..< min(v.exp.len, MAX_PEDALS):
-    v.exp[j].latched_on = s.exp_latched[j]
-    v.exp[j].toggle_on = s.exp_toggle[j]
-    v.exp[j].last_sent = int(s.exp_sent[j])
   v.pad_clock.beat = s.pad_beat
-  v.enc_value = int(s.enc_value)
-  v.push_on = s.push_on
   v.battery_pct = int(s.battery_pct)
   v.battery_present = s.battery_present
   v.on_usb = s.on_usb
@@ -460,18 +453,12 @@ proc render_sig(self: UiApp, now: uint32): uint32 =
   for ch in ui.status_text: mix(uint32(ord(ch)))
   mix(eng.log.writes)
   mix(ui.log_view_bottom(eng.log, log_rows(s)))
-  mix(uint32(eng.enc_value))
-  mix(uint32(ord(eng.push_on)))
   var swbits = 0'u32
   for i in 0 ..< eng.sw.len:
     if eng.sw[i].is_on: swbits = swbits or (1'u32 shl uint32(i and 31))
-    mix(uint32(eng.sw[i].led))
     # its color as it's drawn now: a pad's pulses and blinks (PADS.md)
     mix(cast[uint32](int32(look_now(eng.sw[i].rgb, eng.pad_clock.beat, now))))
   mix(swbits)
-  for e in eng.exp:
-    mix((uint32(ord(e.latched_on))) or (uint32(ord(e.toggle_on)) shl 1) or
-        (uint32(e.last_sent) shl 2))
   if ui.hold_ring_visible(now):
     mix(0x4000_0000'u32 or uint32(ui.hold_percent(now)))
   if ui.knob_hold_sw >= 0:

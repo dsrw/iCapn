@@ -504,7 +504,7 @@ suite "sysex uploads on core0 (host HAL)":
       discard app.tick()
       app.hal.sw_down[i] = false
       discard app.tick()
-      check app.engine.sw[i].is_on
+      check app.sw_on(i)
     app.hal.midi_out = @[]
     var next = cfg
     next.switches[0].color = 6              # its colors changed: still the same switch
@@ -514,10 +514,10 @@ suite "sysex uploads on core0 (host HAL)":
     app.send_all(host_frames(TARGET_CONFIG, config_blob(next).to_bytes))
     check app.replies()[^1].cmd == CMD_ACK
     check app.engine.config.system.name == "Next"
-    check app.engine.sw[0].is_on and app.engine.sw[0].led == LED_LIT
-    check app.engine.shade_of(0) == shade(6, 100)
-    check not app.engine.sw[1].is_on and app.engine.sw[1].led == LED_UNLIT
-    check not app.engine.sw[2].is_on
+    check app.sw_on(0)
+    check app.look(0) == app.engine.config.palette.look(shade(6, 100))   # lit, its new color
+    check not app.sw_on(1)
+    check not app.sw_on(2)
     check app.hal.midi_out.len == 0         # nothing sent: the gear is where it was
 
   test "a program uploaded again applies live and keeps its memories":

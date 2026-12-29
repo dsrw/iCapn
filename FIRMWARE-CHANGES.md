@@ -1942,3 +1942,36 @@ toe (11) and the boot message (31).
    (`FB_MIDI`), and a momentary let go on another page than it was pressed on sent no off if the
    gear had said it was off meanwhile. Both now do as on the page showing. The demo rigs are built
    again with it.
+
+100. **Every control through the program** (the owner, 2026-12-29: "go ahead with the compiler").
+   The pedal compiles its own records (the config's switches, encoder, push and jacks) into a
+   second section of the program (`rules/standard.nim`) whenever the config changes, and one
+   runtime runs both sections (UNIFIED-CONFIG.md, "The pedal's records, run as the program"). The
+   engine no longer runs a switch, the encoder or a jack. It keeps the config, MIDI out, the log
+   and thru, the tuner, the pads' clock, the battery and the brightness. Program format 23
+   (`HEADER_WORDS` 35: the switches block, `H_SWITCHES`; controls up to 64 in all, the runtime's
+   masks 64 bits). The status block's switch states, lights and labels are the program's (`sw_led`,
+   the jacks' and the encoder's values gone from it), and so are the LEDs. The live store's format 3
+   keeps only the program's memories, the pedal's own section's among them. An advanced program
+   out of date leaves only the pedal's section running (`Runtime.editor_on`). The table reads
+   became a call (`Program.rec`: inlined, they doubled `verify`). The app is 650,924 B of its
+   655,360 B slot (4.3 KB to spare). `test_both_ways` compares the pedal's section with the
+   compiler's program for the same records, step by step.
+   The section is small enough for the heap: three new ops (`OP_CASE`, a jump by a state's value,
+   for a record's page; `OP_CALL`, a subroutine, each record's messages for what it is now, called
+   by its press, its group, the resync and the editor's steps; `OP_FOLLOW`, the gear's off and on
+   values turning a memory off and on), the code that puts a switch on or off for the editor's
+   steps only where the editor's steps do, and the bytes written straight out: the biggest
+   standard rig (8 pages of 10 toggles, each with feedback and a message either way) is 13.6 KB,
+   from 33. Its old section is let go before its new one's made (`Runtime.std_kept`), the
+   compile's lists sized at once (grown, their old copies left holes under the section kept), and
+   a saved rig loaded lets the old rig's runner go before its config's read. The program's
+   outbox and the resync's queue give their room back once a resync's worth has gone out (they
+   kept it: the biggest standard rig's resync is 160 messages). On the emulator that rig peaks at
+   119.5 KB of the heap's 139.5 (`upload_heap_selftest`'s limit 123.5) and keeps 62.7 KB.
+   The tests of the engine's switches, encoder, jacks, pages, groups and pads run against the
+   pedal's section now (`tests/test_standard.nim`); the rest, covered elsewhere, are gone.
+   A record and more steps (98) is gone: such a switch is advanced again, set up in the editor
+   (`Switch.more`, `OP_SW_EDGE`, the `record` step and "Drop its steps…" removed). The demo rigs are
+   built again with it.
+

@@ -254,10 +254,12 @@ New DSL nodes, referring to a standard switch by its number:
 - **On the pedal:** the program's bridge mask lets the pedal editor show "Used
   by SW3" on switch 1's settings. Changing switch 1 to disabled or pad warns
   first, naming the switches that use it.
-- **In the runtime** (all on core0): each pass core0 applies the program's
-  set requests through the engine, then hands every standard switch's state
-  back to the program, which runs its `switch` handlers on a change. Four
-  opcodes read and set the mirrored state.
+- **In the runtime** (all on core0): the standard switches are the pedal's
+  own section of the program ("The pedal's records, run as the program"). A
+  `set_switch` runs that switch's code, there and then. Each pass, core0 hands
+  every standard switch's state to the editor's section, which runs its
+  `switch` handlers on a change (`Player.sync_bridge`). Four opcodes read and
+  set the state.
 - **Channels:** every message in a program has its own channel, settled
   when compiling (a v0.2 tree's `device.default_channel` fills in the ones it
   leaves out). The pedal has no default channel to look up.
@@ -289,38 +291,43 @@ The next time the advanced editor reads the pedal, it sees the switch is
 standard. It drops that control from the source and offers to repair anything
 that referred to it.
 
-## A record and more steps
+## The pedal's records, run as the program
 
-A switch is the program's only for what its record can't say (2026-12-29, the
-owner: "Wherever possible standard switches should just be advanced switches
-that don't use features we can't support on the pedal"). One turning a toggle on
-and off as a record does (a toggle, or a momentary: turned on pressed, off let
-go), with its light the record's (lit by that toggle) and a plain label, plus
-more steps of any kind (before or after the toggle, When held, a double tap's,
-knobs to edit), splits in two (`document.core_of`):
+The pedal runs every control through the rules runtime, the standard ones too
+(FIRMWARE-CHANGES 100). Its records (the config's switches, encoder, push and
+jacks) are compiled on the pedal into a second section of the program
+(`rules/standard.nim`, `compile_standard`), made again whenever the config
+changes: the menus, an upload's config, a rig loaded. The editor's program
+stays untouched in flash, and the pedal's section is kept in RAM (`std_bytes`)
+beside it. The runtime reads the two as one (`Program.std`): its memories,
+controls, inbound handlers, code and strings are numbered after the editor's.
+It also has a page (the config's pages) and a switches block: per switch, its
+control, its on expression, and the code that turns it on and off, which the
+bridge's opcodes use (`OP_SW_ON`, `OP_SET_SW_ON`).
 
-- **Its record**, as a standard switch's, with `more` (`Switch.more`): its mode,
-  channel, CC, values, extra message, feedback, colors, label and exclusive
-  group are the pedal's, edited in its menus, run by the engine (its LED, its
-  state kept, the group's others turned off).
-- **The rest**, the program's: the switch with `{"op": "record", "edge": "press"}`
-  where the toggle was (and `"release"` where it's turned off, or first among the
-  release steps), its light only its color lit (for a hold toward knob editing and
-  editing, which the program draws), no label. Lowered, a `record` step is
-  `OP_SW_EDGE`: the switch's record pressed or let go, as the pedal runs it,
-  whatever its menus have made of it since (another CC, momentary, a page). Its
-  messages go out in their place among the steps' (`SwitchSet.at`: the program's
-  sent before it first, then the record's, then the rest).
+- **What runs a control:** the editor's section's control where the config
+  marks it advanced (and the program fits), else the pedal's own
+  (`Player.route`). Out of date, the editor's section is off (`editor_on`):
+  its hooks, its MIDI handlers and its resync don't run. The pedal's own still
+  do.
+- **The same as before:** each record runs as the engine ran it.
+  `tests/test_both_ways.nim` checks this against the compiler's own program for
+  the same controls (`split`'s `all_program`), on the example rigs and on
+  random records.
+- **Kept state:** the pedal's memories have ids starting `~`, from what the
+  control sends (`~sw3@p1:<sig>`, `~enc:<sig>`, `~page`). What's kept of a rig
+  across a power cycle is the program's memories, both sections' (the live
+  store's format 3). A control keeps its state only while it sends the same.
+  A menu edit swaps the pedal's section in place (`Runtime.set_std`): the
+  editor's carries on, and the new section's memories take the old one's
+  values by id.
 
-The rest mustn't name the toggle (a step or a condition on it): the toggle is the
-record's, the program never sees it. A switch whose steps do is the program's, as
-before. With no program that fits (out of date), the record runs alone. On the
-pedal: its menus as any standard switch's, with "More steps: editor's" and "Drop
-its steps…" (the record stays, `more` goes: the editor's read leaves the steps
-out, `dropped`). `merge` puts the record back where `record` stands: the toggle
-turned (or on and off), its light and label, its gear's CC as the record says.
-Only a switch the same on every page (one control). Checked by `test_pages` ("a
-record and more steps").
+A switch that turns a toggle as a record does and also has more steps (a
+message before it, When held, a double tap) is advanced. The pedal's menus
+say "Set up in the editor" and offer "Make standard…", as for any other
+advanced switch. (The owner, 2026-12-29: if the pedal can't show its steps,
+it's an advanced switch. A read-only view of them would need a describer for
+every kind of step.)
 
 ## Who wins
 

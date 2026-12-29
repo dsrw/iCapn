@@ -40,7 +40,6 @@ type
     ## caller hands it to the config engine (the bridge, UNIFIED-CONFIG.md).
     index*: int
     by_value*: bool  ## true: `value`; false: `on`
-    edge*: bool      ## the switch's own record pressed (`on`) or let go (`OP_SW_EDGE`)
     on*: bool
     value*: int
     at*: int         ## how many of `sent` came before it: what goes out first
@@ -54,7 +53,7 @@ type
     prog*: Program
     now_ms*: int64
     values: seq[int32]
-    down, held: uint32          ## bit per control
+    down, held: uint64          ## bit per control
     params: seq[int16]          ## current value per param
     editing*: int               ## control in param edit, or -1
     edit_param*: int
@@ -63,7 +62,9 @@ type
     position, value, rotate, switch_no: int  ## the current event's inputs
     number_in, channel_in: int  ## ...incoming MIDI's number and channel
     lights: array[MAX_LIGHTS, int32] ## per switch: a color set by a step (-1: none)
-    enabled*: uint32            ## bit per control: off = ignored (made standard on the pedal)
+    enabled*: uint64            ## bit per control: off = ignored (made standard on the pedal)
+    editor_on*: bool            ## the editor's section runs (false: it's out of date, and only
+                                ## the pedal's own does: its hooks and its MIDI handlers don't)
     # The pedal itself (`OP_PEDAL`), kept up to date by the caller.
     power*: bool                ## on power (USB), or no battery to be on
     battery*: int               ## the battery's charge, 0..100 (100 without one)
@@ -110,7 +111,8 @@ proc init*(_: type Runtime, prog: Program): Runtime =
   result.brightness_set = -1
   result.tuner_set = -1
   for x in result.lights.mitems: x = -1
-  result.enabled = not 0'u32
+  result.enabled = not 0'u64
+  result.editor_on = true
   result.dirty = true
 
 proc value*(self: Runtime, s: int): int = int(self.values[s])
@@ -152,7 +154,9 @@ proc keep*(self: Runtime, changed = false): Kept =
   if not changed:                 # (each list its size at once: grown, it'd be copied as it went)
     result.memories = new_seq_of_cap[KeptMemory](p.count(H_STATES))
     result.params = new_seq_of_cap[KeptParam](self.params.len)
-  for s in 0 ..< p.count(H_STATES):
+  let na = p.hdr(H_STATES)
+  for k in 0 ..< p.count(H_STATES):     # (the pedal's own section's first: what's kept first)
+    let s = (k + na) mod p.count(H_STATES)
     if changed and self.values[s] == int32(p.state_default(s)): continue
     result.memories.add KeptMemory(id: p.str_hash(p.state_id(s)), v: kept_value(p, s, self.values[s]))
   for i in 0 ..< self.params.len:
@@ -192,6 +196,37 @@ proc restore*(self: var Runtime, kept: Kept) =
   for i in 0 ..< self.params.len:        # (a knob's memory, known, is its params' value)
     let s = p.param_state(i)
     if s >= 0 and self.values[s] >= 0: self.params[i] = int16(int(self.values[s]).clamp(p.param_min(i), p.param_max(i)))
+  self.dirty = true
+
+proc std_kept*(self: var Runtime): seq[KeptMemory] =
+  ## The pedal's own section's memories (by id), and the section let go: what
+  ## `set_std` gives the new one, so the old needn't be held while it's made.
+  ## Nothing runs till `set_std`.
+  let old = self.prog
+  for s in old.hdr(H_STATES) ..< old.count(H_STATES):
+    result.add KeptMemory(id: old.str_hash(old.state_id(s)), v: kept_value(old, s, self.values[s]))
+  self.prog.std = default(type(self.prog.std))
+  self.prog.std_words = 0
+
+proc set_std*(self: var Runtime, prog: Program, kept: seq[KeptMemory]) =
+  ## The pedal's own section made again (its config changed: the menus, an
+  ## upload's config): `prog` is the same editor's section with the new one.
+  ## The editor's carries on as it is (its memories, timers, knobs); the new
+  ## section's memories keep what the old one's had (`std_kept`), by id.
+  let na = prog.hdr(H_STATES)
+  self.prog = prog
+  self.values.set_len(prog.count(H_STATES))
+  for s in na ..< prog.count(H_STATES):
+    self.values[s] = int32(prog.state_default(s))
+    let id = prog.str_hash(prog.state_id(s))
+    for m in kept:
+      if m.id == id:
+        let (ok, v) = carried(prog, s, m.v)
+        if ok: self.values[s] = int32(v)
+        break
+  let editor_ctls = (1'u64 shl prog.hdr(H_CONTROLS)) - 1
+  self.down = self.down and editor_ctls
+  self.held = self.held and editor_ctls
   self.dirty = true
 
 proc live_hash*(self: Runtime, h: var uint32) =
@@ -243,13 +278,18 @@ proc set_value(self: var Runtime, s, v: int) =
   if self.values[s] != int32(x):
     self.values[s] = int32(x)
     self.dirty = true
-    if s == p.page_state: self.page_changed()
+    if s == p.page_state or s == p.std_page_state: self.page_changed()
     if self.linked and x >= 0:
       # a knob a switch edits or a controller turns: the same value (CONTROLLERS.md)
       for i in 0 ..< self.params.len:
         if p.param_state(i) == s: self.params[i] = int16(x.clamp(p.param_min(i), p.param_max(i)))
 
 proc run(self: var Runtime, entry: int): int
+
+proc std_is_on*(self: var Runtime, i: int): bool =
+  ## Standard switch i (0-based) is on, as the pedal's section has it.
+  let e = self.prog.std_on(i)
+  e >= 0 and self.run(e) != 0
 
 proc nested(self: var Runtime, code: int) =
   ## Steps that steps run (an option's chosen steps, a toggle's on / off
@@ -344,16 +384,33 @@ proc run(self: var Runtime, entry: int): int =
   ## length; a stack fault stops the handler.
   if entry < 0: return 0
   let p = self.prog
-  let code_len = p.hdr(H_CODE_LEN)
+  let code_len = p.code_len
   let base_sp = self.sp
   var pc = entry
   while pc >= 0 and pc < code_len:
     let op = Op(p.code(pc))
     let a = p.code(pc + 1)
-    var next = pc + 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a else: OP_OPERANDS[op])
+    var next = pc + 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a
+                         elif op == OP_CASE: 2 + p.code(pc + 2) else: OP_OPERANDS[op])
     case op
     of OP_RET:
       break
+    of OP_CALL:
+      # (a subroutine the compiler wrote: depth-limited, but not one of the event's
+      # chained steps: a rig's state sent calls one for each switch)
+      if self.depth < MAX_NESTING:
+        inc self.depth
+        let saved = self.sp
+        discard self.run(a)
+        self.sp = saved
+        dec self.depth
+      else: inc self.cut
+    of OP_FOLLOW:
+      if self.value == p.code(pc + 2): self.set_value(a, 0)
+      elif self.value == p.code(pc + 3): self.set_value(a, 1)
+    of OP_CASE:
+      let v = int(self.values[a])
+      if v >= 0 and v < p.code(pc + 2): next = p.code(pc + 3 + v)
     of OP_PUSH: self.push(a)
     of OP_PUSH_WIDE: self.push((a shl 16) or (p.code(pc + 2) and 0xFFFF))
     of OP_GET: self.push(int(self.values[a]))
@@ -478,14 +535,18 @@ proc run(self: var Runtime, entry: int): int =
     of OP_CANCEL:
       if self.timers[a].code >= 0: self.dirty = true
       self.timers[a].code = -1
-    of OP_SW_ON: self.push(int((self.bridge_on shr a) and 1))
-    of OP_SW_VALUE: self.push(int(self.bridge_value[a]))
-    of OP_SET_SW_ON:
-      self.switch_sets.add SwitchSet(index: a, on: self.pop() != 0, at: self.sent.len)
-    of OP_SET_SW_VALUE:
-      self.switch_sets.add SwitchSet(index: a, by_value: true, value: self.pop(), at: self.sent.len)
-    of OP_SW_EDGE:
-      self.switch_sets.add SwitchSet(index: a, edge: true, on: self.pop() != 0, at: self.sent.len)
+    # A standard switch: the pedal's section's, in its place among the steps
+    # (UNIFIED-CONFIG.md, "Standard controls"); without one, the caller's.
+    of OP_SW_ON:
+      self.push(if p.std_control(a) >= 0: ord(self.std_is_on(a)) else: int((self.bridge_on shr a) and 1))
+    of OP_SW_VALUE:
+      self.push(if p.std_control(a) >= 0: 127 * ord(self.std_is_on(a)) else: int(self.bridge_value[a]))
+    of OP_SET_SW_ON, OP_SET_SW_VALUE:
+      let v = self.pop()
+      let on = if op == OP_SET_SW_ON: v != 0 else: v >= 64
+      if p.std_control(a) >= 0: self.nested(p.std_set(a, on))
+      elif op == OP_SET_SW_ON: self.switch_sets.add SwitchSet(index: a, on: on, at: self.sent.len)
+      else: self.switch_sets.add SwitchSet(index: a, by_value: true, value: v, at: self.sent.len)
     if self.sp < 0 or self.sp > MAX_STACK:
       inc self.faults
       self.sp = base_sp
@@ -504,9 +565,9 @@ proc handler(self: var Runtime, code: int) =
 proc power_on*(self: var Runtime) =
   ## The document's `start` steps: once, when the pedal starts (not when a
   ## program arrives over SysEx: that keeps the rig as it is).
-  self.handler(self.prog.hdr(H_START))
+  if self.editor_on: self.handler(self.prog.hdr(H_START))
 
-proc resync*(self: var Runtime) =
+proc resync*(self: var Runtime, editor = true) =
   ## Send the rig's state as it stands, changing none of it (after a boot or
   ## a rig loaded: the gear ends up where the pedal shows): each knob's value
   ## (once per channel and CC; not an expression pedal's), then the program's resync steps, each toggle's
@@ -518,6 +579,8 @@ proc resync*(self: var Runtime) =
     if p.ctl_kind(c) == CK_EXPRESSION:
       for i in p.ctl_first_param(c) ..< p.ctl_first_param(c) + p.ctl_params(c):
         if i >= 0 and i < self.params.len: seen.add (p.param_word(i), p.param_cc(i))
+  if p.std_words > 0: self.handler(p.shdr(H_RESYNC))   # (the pedal's own controls' first)
+  if not editor or not self.editor_on: return
   for i in 0 ..< self.params.len:
     let k = (p.param_word(i), p.param_cc(i))
     if k in seen: continue
@@ -535,8 +598,8 @@ proc control_at*(self: Runtime, kind: ControlKind, index: int): int =
       return c
   -1
 
-proc set_bit(x: var uint32, c: int, on: bool) =
-  if on: x = x or (1'u32 shl c) else: x = x and not (1'u32 shl c)
+proc set_bit(x: var uint64, c: int, on: bool) =
+  if on: x = x or (1'u64 shl c) else: x = x and not (1'u64 shl c)
 
 proc clear_inputs(self: var Runtime) =
   self.position = 0; self.value = 0; self.rotate = 0; self.switch_no = 0
@@ -548,7 +611,7 @@ proc touched*(self: var Runtime) =
   ## the touch itself does. The runtime's own events call it; the caller
   ## calls it for what the program doesn't run (standard switches).
   let code = self.prog.hdr(H_TOUCHED)
-  if code < 0: return
+  if code < 0 or not self.editor_on: return
   self.clear_inputs()
   self.handler(code)
 
@@ -558,7 +621,7 @@ proc power_changed*(self: var Runtime, power: bool) =
   if power == self.power: return
   self.power = power
   let code = self.prog.hdr(H_POWER)
-  if code < 0: return
+  if code < 0 or not self.editor_on: return
   self.clear_inputs()
   self.handler(code)
 
@@ -609,7 +672,7 @@ proc lit_look*(p: Program, c: int): int =
   if c < 0 or entry < 0: return
   proc consider(r: var int, v: int) =
     if (v and 0xFFFFFF) != 0 and (r < 0 or ((v shr 24) and 0x7F) < ((r shr 24) and 0x7F)): r = v
-  let code_len = p.hdr(H_CODE_LEN)
+  let code_len = p.code_len
   var pc = entry
   while pc >= 0 and pc < code_len:
     let op = Op(p.code(pc))
@@ -620,7 +683,8 @@ proc lit_look*(p: Program, c: int): int =
     of OP_MAP_WIDE:
       for k in 0 ..< a: result.consider((p.code(pc + 2 + 2 * k) shl 16) or (p.code(pc + 3 + 2 * k) and 0xFFFF))
     else: discard
-    pc += 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a else: OP_OPERANDS[op])
+    pc += 1 + (if op == OP_MAP: 1 + a elif op == OP_MAP_WIDE: 1 + 2 * a
+               elif op == OP_CASE: 2 + p.code(pc + 2) else: OP_OPERANDS[op])
 
 proc edit_count*(self: Runtime): int =
   ## How many knobs the switch being edited has (0: not editing).
@@ -758,6 +822,7 @@ proc inbound*(self: var Runtime, event: InboundEvent, channel, number, value: in
   if event == IE_SWITCH: return    # (bridge_update's)
   for i in 0 ..< p.count(H_INBOUND):
     if p.in_event(i) != event or not self.enabled_ctl(p.in_control(i)): continue
+    if i < p.hdr(H_INBOUND) and not self.editor_on: continue
     if p.in_channel(i) != 0 and p.in_channel(i) != channel: continue
     if p.in_number(i) >= 0 and p.in_number(i) != number: continue
     self.clear_inputs()
@@ -782,7 +847,7 @@ proc bridge_update*(self: var Runtime, i: int, on: bool, value: int) =
       self.bridge_value[i] == int32(value):
     return
   self.bridge_seed(i, on, value)
-  if ((self.prog.bridge_mask shr i) and 1) == 0: return
+  if ((self.prog.bridge_mask shr i) and 1) == 0 or not self.editor_on: return
   let p = self.prog
   for k in 0 ..< p.count(H_INBOUND):
     if p.in_event(k) != IE_SWITCH or not self.enabled_ctl(p.in_control(k)): continue
@@ -911,6 +976,38 @@ proc set_page*(self: var Runtime, k: int, quiet = false): bool =
     self.scratch.set_len(0)
     self.nested(self.prog.chosen_code(s, k))   # what going to the page does
   true
+
+# The pedal's pages, its config's (UNIFIED-CONFIG.md, "Pages"): the page memory
+# of the pedal's own section. The editor's program, with pages of its own,
+# follows them by id (`io_core.sync_pages`).
+
+proc std_page*(self: Runtime): int =
+  ## The config's page the pedal's on (0-based), or -1: it has none.
+  let s = self.prog.std_page_state
+  if s < 0: -1 else: int(self.values[s])
+
+proc std_page_count*(self: Runtime): int = self.prog.std_page_count
+
+proc std_page_id*(self: Runtime, k: int): string =
+  let s = self.prog.std_page_state
+  if s < 0 or k notin 0 ..< self.prog.std_page_count: "" else: self.prog.str(self.prog.state_names(s) + k)
+
+proc std_go_page*(self: var Runtime, k: int): bool =
+  ## The pedal to the config's page k (the menus, the editor's tabs, the
+  ## editor's program going to it). Nothing is sent. True if it moved.
+  let s = self.prog.std_page_state
+  if s < 0 or k notin 0 ..< self.prog.std_page_count or int(self.values[s]) == k: return false
+  self.set_value(s, k)
+  true
+
+proc std_step_page*(self: var Runtime, dir: int, wrap: bool): bool =
+  ## The next (dir > 0) or previous page: round from the last to the first
+  ## (`wrap`), or stopping at the ends (the encoder).
+  let n = self.prog.std_page_count
+  if n < 2 or dir == 0: return false
+  var k = self.std_page + (if dir > 0: 1 else: -1)
+  k = if wrap: (k + n) mod n else: k.clamp(0, n - 1)
+  self.std_go_page(k)
 
 proc apply_group*(self: var Runtime, id: string): bool =
   ## Apply group `id` as an `apply` step does (the editor's Play: SysEx DO);

@@ -41,6 +41,7 @@ include ./test_pages     # pages on the pedal (UNIFIED-CONFIG.md, "Pages")
 include ./test_both_ways # a control run as a record and as the program, the same
 include ./test_tuner     # the tuner (TUNER.md)
 include ./test_live_store # the state the pedal keeps of each rig (live_store.nim)
+include ./test_standard  # the pedal's own controls, as the pedal runs them
 
 suite "palette and shades":
   test "the palette is colors only, 1-based, no black":
@@ -106,44 +107,13 @@ suite "midi encoding (SPEC §4a)":
   test "data masked to 7 bits":
     check cc(1, 200, 200).to_bytes[2] == 72'u8  # 200 and 0x7F
 
-suite "engine: switches -> MIDI + feedback (M2)":
-  setup:
+suite "the engine: MIDI out and the ready ping":
+  test "a message goes where it says (a program's SEND_MIDI)":
     var eng = Engine.init(clovis_comet(), STD10)
-
-  test "momentary sends 127 then 0":
-    eng.config.switches[0].send_mode = SEND_MOMENTARY
-    eng.switch_edge(0, true)
-    check eng.pending[^1].msg == cc(1, 1, 127)
-    eng.switch_edge(0, false)
-    check eng.pending[^1].msg == cc(1, 1, 0)
-
-  test "a control sends everywhere; a program's message where it says":
-    eng.config.switches[0].send_mode = SEND_MOMENTARY
-    eng.config.switches[0].on_messages = @[program_change(2, 10)]
-    eng.switch_edge(0, true)
+    eng.send(cc(1, 2, 3))
     check eng.pending[^1].ports == {PORT_USB, PORT_AIR}
-    eng.config.expression[0].mode = EXP_MOMENTARY
-    eng.expression_input(0, 4095)
-    check eng.pending[^1].ports == {PORT_USB, PORT_AIR}
-    eng.send(cc(1, 2, 3), OUT_USB)                               # SEND_MIDI's, say
+    eng.send(cc(1, 2, 3), OUT_USB)
     check eng.pending[^1].ports == {PORT_USB}
-
-  test "extra message sends alongside the CC; disabled CC sends only the extra":
-    eng.config.switches[0].send_mode = SEND_MOMENTARY
-    eng.config.switches[0].cc = 5'u8
-    eng.config.switches[0].on_messages = @[program_change(2, 10)]
-    eng.config.switches[0].off_messages = @[]
-    let n = eng.pending.len
-    eng.switch_edge(0, true)           # CC 5 = 127, then PC 10
-    check eng.pending.len == n + 2
-    check eng.pending[n].msg == cc(1, 5, 127)
-    check eng.pending[n + 1].msg == program_change(2, 10)
-    # disable the standard CC: only the extra message goes out
-    eng.config.switches[0].cc_enabled = false
-    let m = eng.pending.len
-    eng.switch_edge(0, true)
-    check eng.pending.len == m + 1
-    check eng.pending[^1].msg == program_change(2, 10)
 
   test "boot message: none by default, Clovis emits the CC119 resync ping":
     var e1 = Engine.init(default_config(10), STD10)
@@ -155,119 +125,6 @@ suite "engine: switches -> MIDI + feedback (M2)":
     e2.send_ready_ping()
     check e2.pending.len == n2 + 1
     check e2.pending[^1].msg == cc(16, 119, 127)
-
-  test "toggle flips and auto feedback owns its LED":
-    eng.config.switches[0].send_mode = SEND_TOGGLE
-    eng.config.switches[0].feedback_mode = FB_AUTO
-    eng.switch_edge(0, true)
-    check eng.sw[0].is_on
-    check eng.sw[0].led == LED_LIT
-    check eng.shade_of(0) == eng.config.switches[0].lit_shade
-    eng.switch_edge(0, true)
-    check not eng.sw[0].is_on
-    check eng.sw[0].led == LED_UNLIT
-    # unlit: its color at the rig's unlit brightness
-    check eng.shade_of(0) == shade(eng.config.switches[0].color, eng.config.system.unlit_level)
-
-  test "midi feedback: a value other than on/off is ignored":
-    eng.config.switches[0].feedback_mode = FB_MIDI
-    let before = eng.sw[0].is_on
-    let led = eng.sw[0].led
-    eng.on_midi_in(cc(1, 1, 42))
-    check eng.sw[0].led == led
-    check eng.sw[0].is_on == before
-
-  test "midi feedback: 127 sets state + lit":
-    eng.config.switches[0].feedback_mode = FB_MIDI
-    eng.on_midi_in(cc(1, 1, 127))
-    check eng.sw[0].is_on
-    check eng.sw[0].led == LED_LIT
-
-  test "disabled switch sends nothing":
-    eng.config.switches[0].send_mode = SEND_DISABLED
-    let n = eng.pending.len
-    eng.switch_edge(0, true)
-    check eng.pending.len == n
-
-suite "engine: encoder + expression de-chunk (M4)":
-  setup:
-    var eng = Engine.init(default_config(), STD10)
-
-  test "absolute encoder clamps to range and sends":
-    eng.config.encoder.min = 0
-    eng.config.encoder.max = 127
-    eng.enc_value = 126
-    eng.encoder_rotate(5)
-    check eng.enc_value == 127
-    check eng.pending[^1].msg == cc(1, eng.config.encoder.cc, 127)
-
-  test "relative encoder two's complement":
-    eng.config.encoder.mode = ENC_RELATIVE
-    eng.encoder_rotate(1)
-    check eng.pending[^1].msg.data2 == 1'u8
-    eng.encoder_rotate(-1)
-    check eng.pending[^1].msg.data2 == 0x7F'u8
-
-  test "momentary push fires ON then OFF (click-up)":
-    eng.config.push.send_mode = PUSH_MOMENTARY
-    let n = eng.pending.len
-    eng.encoder_push(true)
-    check eng.pending.len == n + 2
-    check eng.pending[^2].msg.data2 == 127'u8
-    check eng.pending[^1].msg.data2 == 0'u8
-
-  test "a disabled jack sends nothing, and its mode goes to JSON and back":
-    eng.config.expression[0].mode = EXP_DISABLED
-    let n = eng.pending.len
-    for raw in [0, 64, 127, 0, 100]: eng.expression_input(0, raw)
-    check eng.pending.len == n
-    var cfg = default_config()
-    cfg.expression[0].mode = EXP_DISABLED
-    var back = default_config()
-    load_controls(controls_to_json(cfg), back)
-    check back.expression[0].mode == EXP_DISABLED
-    eng.config.expression[0].mode = EXP_CONTINUOUS
-
-  test "coconut de-chunk: one clean 127 up, one clean 0 down":
-    eng.config.expression[1].mode = EXP_MOMENTARY
-    let cc_num = eng.config.expression[1].cc
-    # ramp up slowly through the chunky middle
-    for raw in [5, 20, 50, 80, 100, 120]:
-      eng.expression_input(1, raw)
-    # only one 127 emitted on crossing EXP_ON_PCT
-    var ups = 0
-    for o in eng.pending:
-      if o.msg.data1 == cc_num and o.msg.data2 == 127'u8: inc ups
-    check ups == 1
-    for raw in [120, 90, 50, 20, 5]:
-      eng.expression_input(1, raw)
-    var downs = 0
-    for o in eng.pending:
-      if o.msg.data1 == cc_num and o.msg.data2 == 0'u8: inc downs
-    check downs == 1
-
-  test "continuous expression over a range (heel to toe), either way round":
-    eng.config.expression[0].mode = EXP_CONTINUOUS
-    eng.config.expression[0].min = 20
-    eng.config.expression[0].max = 100
-    eng.pending.set_len(0)
-    for raw in [64, 0, 127]: eng.expression_input(0, raw)
-    check eng.pending.map_it(int(it.msg.data2)) == @[60, 20, 100]
-    eng.config.expression[0].min = 127
-    eng.config.expression[0].max = 0
-    eng.pending.set_len(0)
-    for raw in [0, 127]: eng.expression_input(0, raw)
-    check eng.pending.map_it(int(it.msg.data2)) == @[127, 0]
-    check scaled(64, 20, 100) == 60 and scaled(1, 0, 10) == 0 and scaled(7, 0, 10) == 1
-
-  test "continuous expression sends on change, coalescing sub-deadband jitter":
-    eng.config.expression[0].mode = EXP_CONTINUOUS
-    eng.pending.set_len(0)
-    eng.expression_input(0, 40)  # send
-    eng.expression_input(0, 40)  # no change
-    eng.expression_input(0, 41)  # within the deadband (<2) -> suppressed
-    eng.expression_input(0, 50)  # clear move -> send
-    check eng.pending.len == 2
 
 suite "config JSON round-trip (M3, SPEC §3a)":
   test "system round-trips":
@@ -804,19 +661,6 @@ suite "config persistence (SPEC §3)":
     check v.value.get("a").items[1].sval == "bA"
     check parse_json(text).is_err           # (the whole text isn't JSON)
 
-  test "the engine leaves advanced controls alone":
-    var c = default_config()
-    c.switches[0].advanced = true
-    c.encoder.advanced = true
-    var e = Engine.init(c, STD10)
-    check e.sw[0].led == 0
-    e.switch_edge(0, true)
-    e.encoder_rotate(1)
-    e.encoder_push(true)
-    check e.pending.len == 0
-    e.switch_edge(1, true)
-    check e.pending.len == 1
-
   test "flash save/load round-trips through the HAL":
     var hal = Hal.init(STD10)
     hal.flash_clear()
@@ -974,7 +818,7 @@ suite "log MIDI setting":
     ui.sync_log(eng.log)
     ui.scroll_log(eng.log, 8, -4)
     check not ui.log_follow
-    eng.switch_edge(0, true); eng.switch_edge(0, false)
+    eng.send(cc(1, 1, 127))
     check EV_MIDI_OUT notin eng.kinds
     ui.sync_log(eng.log)
     check ui.log_follow
@@ -984,7 +828,7 @@ suite "log MIDI setting":
     cfg.system.log_midi = LM_OUT
     var eng = Engine.init(cfg, STD10)
     eng.on_midi_in(cc(1, 5, 127))
-    eng.switch_edge(0, true)
+    eng.send(cc(1, 1, 127))
     check EV_MIDI_IN notin eng.kinds
     check EV_MIDI_OUT in eng.kinds
 
@@ -1066,9 +910,8 @@ suite "log contents":
     check stamp_text(6_000_000) == "00:00"
     check stamp_text(6_065_000) == "01:05"
 
-  test "ready is logged first; disabled switches log nothing":
+  test "ready is logged first":
     var cfg = clovis_comet()          # has a boot message
-    cfg.switches[1].send_mode = SEND_DISABLED
     var eng = Engine.init(cfg, STD10)
     eng.send_ready_ping()
     var first = ""
@@ -1076,9 +919,6 @@ suite "log contents":
       first = e.text
       break
     check first == "ready  iCap'n v1"
-    let before = eng.log.writes
-    eng.switch_edge(1, true); eng.switch_edge(1, false)
-    check eng.log.writes == before
 
 suite "log scroll acceleration":
   test "clicking around stays one line per detent":

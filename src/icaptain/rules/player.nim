@@ -36,6 +36,10 @@ type
                            ## pad: the pad's (CONTROLLERS.md, "The same as")
     switch_own: seq[int]   ## ...that switch's own control, for its label (-1: it's its own)
     exp_ctl: seq[int]      ## expression jack -> control
+    ed_sw, std_sw: seq[int]    ## per switch: the editor's section's control, the pedal's (-1: none)
+    ed_exp, std_exp: seq[int]  ## ...per jack
+    ed_enc, std_enc: int       ## ...the encoder's
+    routed: tuple[switches, pedals: seq[bool], encoder: bool]   ## what runs the editor's (`restrict`)
     exp_last: seq[int]
     encoder_ctl: int
     pad_ctl: seq[int]      ## the program's pads (a controller's, CONTROLLERS.md): their controls,
@@ -109,6 +113,8 @@ type
     edit_pedal_knob: int   ## ...the knob those readings were taken for
 
 proc dialects*(self: Player): set[Dialect]
+proc route(self: var Player, switches: open_array[bool], encoder: bool,
+           pedals: open_array[bool])
 
 proc init*(_: type Player, prog: Program, switches, pedals: int,
             rows: seq[seq[int]] = @[]): Player =
@@ -134,7 +140,8 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
       result.pad_sent.add -1
       result.pad_next.add -1
       result.pad_same.add prog.ctl_same(c)
-  result.gest = Gestures.init(switches + result.pad_ctl.len, hold_ms = prog.hdr(H_HOLD_MS).clamp(300, 10000))
+  let hold = if prog.words > 0: prog.hdr(H_HOLD_MS) else: prog.shdr(H_HOLD_MS)
+  result.gest = Gestures.init(switches + result.pad_ctl.len, hold_ms = hold.clamp(300, 10000))
   for k in 0 ..< prog.controller_count:
     result.ctl_dialect.add dialect_of(prog.controller_dialect(k))
     result.ctl_encoding.add Encoding(prog.controller_encoding(k).clamp(0, ord(high(Encoding))))
@@ -155,32 +162,35 @@ proc init*(_: type Player, prog: Program, switches, pedals: int,
   result.lab_on = DL_MINILAB3 in result.dialects
   for k, c in result.pad_ctl:
     result.gest.set_doubletap(switches + k, prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
+  # Each switch, jack and the encoder: the editor's section's control if it has
+  # one, else the pedal's own (`restrict` says which run).
+  let na = prog.hdr(H_CONTROLS)
+  proc find(p: Program, kind: ControlKind, index: int, editor: bool): int =
+    for c in (if editor: 0 else: na) ..< (if editor: na else: p.count(H_CONTROLS)):
+      if p.ctl_kind(c) == kind and (kind == CK_ENCODER or p.ctl_index(c) == index): return c
+    -1
+  for i in 0 ..< switches:
+    result.ed_sw.add prog.find(CK_SWITCH, i + 1, true)
+    result.std_sw.add prog.find(CK_SWITCH, i + 1, false)
+  for j in 0 ..< pedals:
+    result.ed_exp.add prog.find(CK_EXPRESSION, j + 1, true)
+    result.std_exp.add prog.find(CK_EXPRESSION, j + 1, false)
+  result.ed_enc = prog.find(CK_ENCODER, 1, true)
+  result.std_enc = prog.find(CK_ENCODER, 1, false)
   result.switch_ctl = new_seq[int](switches)
   result.switch_own = new_seq[int](switches)
-  for i in 0 ..< switches:
-    var c = result.rt.control_at(CK_SWITCH, i + 1)
-    result.switch_own[i] = -1
-    let w = if c >= 0: prog.ctl_same(c) else: -1
-    result.sw_same.add -1
-    if w >= 0 and same_kind(w) == CK_PAD:
-      result.switch_own[i] = c                   # mirroring a pad: it plays the pad's control
-      c = same_index(w)
-    elif w >= 0 and same_kind(w) == CK_EXPRESSION:
-      result.switch_own[i] = c                   # ...a jack set up as a switch: the jack's
-      c = result.rt.control_at(CK_EXPRESSION, same_index(w))
-    elif w >= 0 and same_kind(w) == CK_SWITCH:
-      result.sw_same[i] = same_index(w) - 1      # ...a footswitch: pressed, it's pressed (`switch_edge`)
-    result.switch_ctl[i] = c
-    result.gest.set_doubletap(i, c >= 0 and prog.ctl_handler(c, EV_DOUBLETAP) >= 0)
+  result.sw_same = new_seq[int](switches)
   result.exp_ctl = new_seq[int](pedals)
   result.exp_last = new_seq[int](pedals)
-  for j in 0 ..< pedals:
-    result.exp_ctl[j] = result.rt.control_at(CK_EXPRESSION, j + 1)
-    result.exp_last[j] = -100
-    result.exp_same.add(if result.exp_ctl[j] >= 0: prog.ctl_same(result.exp_ctl[j]) else: -1)
+  result.exp_same = new_seq[int](pedals)
+  for j in 0 ..< pedals: result.exp_last[j] = -100
   result.exp_down = new_seq[bool](pedals)
-  result.encoder_ctl = result.rt.control_at(CK_ENCODER, 1)
-  result.enc_same = if result.encoder_ctl >= 0: prog.ctl_same(result.encoder_ctl) else: -1
+  var all_sw = new_seq[bool](switches)
+  var all_exp = new_seq[bool](pedals)
+  for i in 0 ..< switches: all_sw[i] = result.ed_sw[i] >= 0
+  for j in 0 ..< pedals: all_exp[j] = result.ed_exp[j] >= 0
+  result.routed = (all_sw, all_exp, result.ed_enc >= 0)
+  result.route(all_sw, result.ed_enc >= 0, all_exp)
   result.touch_last = new_seq[int](pedals)
   for x in result.touch_last.mitems: x = -100
   result.edit_pedal = new_seq[int](pedals)
@@ -203,12 +213,14 @@ proc sent_pad(self: var Player, m: MidiMsg)
 
 proc controllers_afresh(self: var Player, only: set[Dialect])
 
-proc resync*(self: var Player) =
+proc resync*(self: var Player, editor = true) =
   ## The rig's state as it stands, sent (`take_midi` has it): after a boot or a
   ## rig loaded. The pads' lights too, each the first time; a MiniLab's
   ## resting text (not its init: that's for it newly there, `minilab_init`);
-  ## the dials start afresh (CONTROLLERS.md).
-  self.rt.resync
+  ## the dials start afresh (CONTROLLERS.md). `editor`: the editor's section's
+  ## too (false: only the pedal's own runs).
+  self.rt.resync(editor)
+  if not editor: return
   self.controllers_afresh({low(Dialect) .. high(Dialect)})
   self.lab_sent = false
   self.send_pads()
@@ -221,29 +233,85 @@ proc set_exp_positions*(self: var Player, positions: seq[int]) =
   for j in 0 ..< min(positions.len, self.exp_last.len): self.exp_last[j] = positions[j]
 
 proc runs*(self: Player, kind: ControlKind, index: int): bool =
-  ## The program has a control for this (1-based; the encoder: any).
-  self.rt.control_at(kind, index) >= 0
+  ## The editor's section has a control for this (1-based; the encoder: any).
+  case kind
+  of CK_SWITCH: index - 1 in 0 ..< self.ed_sw.len and self.ed_sw[index - 1] >= 0
+  of CK_EXPRESSION: index - 1 in 0 ..< self.ed_exp.len and self.ed_exp[index - 1] >= 0
+  of CK_ENCODER: self.ed_enc >= 0
+  of CK_PAD: false
+
+proc route(self: var Player, switches: open_array[bool], encoder: bool,
+           pedals: open_array[bool]) =
+  ## Which control each switch, jack and the encoder plays: the editor's
+  ## section's where it's marked advanced, else the pedal's own. Only those run.
+  let p = self.rt.prog
+  var mask = 0'u64
+  for c in p.hdr(H_CONTROLS) ..< p.count(H_CONTROLS): mask = mask or (1'u64 shl c)   # (the pedal's: all)
+  for i in 0 ..< self.switch_ctl.len:
+    let ed = i < switches.len and switches[i] and self.ed_sw[i] >= 0
+    var c = if ed: self.ed_sw[i] else: self.std_sw[i]
+    if ed: mask = mask or (1'u64 shl c)
+    self.switch_own[i] = -1
+    self.sw_same[i] = -1
+    let w = if c >= 0: p.ctl_same(c) else: -1
+    if w >= 0 and same_kind(w) == CK_PAD:
+      self.switch_own[i] = c                   # mirroring a pad: it plays the pad's control
+      c = same_index(w)
+    elif w >= 0 and same_kind(w) == CK_EXPRESSION:
+      self.switch_own[i] = c                   # ...a jack set up as a switch: the jack's
+      c = self.ed_exp[same_index(w) - 1]
+    elif w >= 0 and same_kind(w) == CK_SWITCH:
+      self.sw_same[i] = same_index(w) - 1      # ...a footswitch: pressed, it's pressed (`switch_edge`)
+    self.switch_ctl[i] = c
+    self.gest.set_doubletap(i, c >= 0 and p.ctl_handler(c, EV_DOUBLETAP) >= 0)
+  let ed_enc = encoder and self.ed_enc >= 0
+  self.encoder_ctl = if ed_enc: self.ed_enc else: self.std_enc
+  if ed_enc: mask = mask or (1'u64 shl self.encoder_ctl)
+  self.enc_same = if self.encoder_ctl >= 0: p.ctl_same(self.encoder_ctl) else: -1
+  for j in 0 ..< self.exp_ctl.len:
+    let ed = j < pedals.len and pedals[j] and self.ed_exp[j] >= 0
+    self.exp_ctl[j] = if ed: self.ed_exp[j] else: self.std_exp[j]
+    if ed: mask = mask or (1'u64 shl self.exp_ctl[j])
+    self.exp_same[j] = if self.exp_ctl[j] >= 0: p.ctl_same(self.exp_ctl[j]) else: -1
+  for c in self.pad_ctl: mask = mask or (1'u64 shl c)     # (always the program's)
+  self.rt.enabled = mask
+  self.rt.dirty = true
 
 proc restrict*(self: var Player, switches: open_array[bool], encoder: bool,
                pedals: open_array[bool]) =
-  ## Run only the controls marked advanced; the program's others are ignored
-  ## (their switches were made standard on the pedal).
-  var mask = 0'u32
-  for i, on in switches:
-    if i < self.switch_ctl.len:
-      if on and self.switch_ctl[i] >= 0: mask = mask or (1'u32 shl self.switch_ctl[i])
-      elif not on:
-        self.switch_ctl[i] = -1
-        self.gest.set_doubletap(i, false)
-  if encoder and self.encoder_ctl >= 0: mask = mask or (1'u32 shl self.encoder_ctl)
-  elif not encoder: self.encoder_ctl = -1
-  for j, on in pedals:
-    if j < self.exp_ctl.len:
-      if on and self.exp_ctl[j] >= 0: mask = mask or (1'u32 shl self.exp_ctl[j])
-      elif not on: self.exp_ctl[j] = -1
-  for c in self.pad_ctl: mask = mask or (1'u32 shl c)     # (always the program's)
-  self.rt.enabled = mask
-  self.rt.dirty = true
+  ## Run the editor's section's controls only where marked advanced; the
+  ## pedal's own controls run the rest. The editor's others are ignored (their
+  ## controls were made standard on the pedal).
+  self.routed = (@switches, @pedals, encoder)
+  self.route(switches, encoder, pedals)
+
+proc find_std(self: var Player) =
+  let p = self.rt.prog
+  let na = p.hdr(H_CONTROLS)
+  proc find(kind: ControlKind, index: int): int =
+    for c in na ..< p.count(H_CONTROLS):
+      if p.ctl_kind(c) == kind and (kind == CK_ENCODER or p.ctl_index(c) == index): return c
+    -1
+  for i in 0 ..< self.std_sw.len: self.std_sw[i] = find(CK_SWITCH, i + 1)
+  for j in 0 ..< self.std_exp.len: self.std_exp[j] = find(CK_EXPRESSION, j + 1)
+  self.std_enc = find(CK_ENCODER, 1)
+
+proc set_standard*(self: var Player, prog: Program, kept: seq[KeptMemory]) =
+  ## The pedal's own section made again (`Runtime.set_std`, `kept` the old
+  ## one's `std_kept`): the editor's carries on as it is, a switch held too.
+  self.rt.set_std(prog, kept)
+  self.find_std()
+  let r = self.routed
+  self.route(r.switches, r.encoder, r.pedals)
+
+proc sync_bridge*(self: var Player) =
+  ## Each standard switch's state, as the pedal's section has it, to the
+  ## editor's steps that follow one (`switch`: they run on a change).
+  let p = self.rt.prog
+  for i in 0 ..< p.std_switches:
+    if p.std_control(i) >= 0:
+      let on = self.rt.std_is_on(i)
+      self.rt.bridge_update(i, on, if on: 127 else: 0)
 
 proc bridge_seed*(self: var Player, i: int, on: bool, value: int) =
   self.rt.bridge_seed(i, on, value)
@@ -986,6 +1054,7 @@ proc take_routed*(self: var Player, upto = int.high): seq[tuple[msg: MidiMsg, ou
     of MK_NONE: discard
   for k in n ..< self.rt.sent.len: self.rt.sent[k - n] = self.rt.sent[k]
   self.rt.sent.set_len(self.rt.sent.len - n)
+  if n > 16 and self.rt.sent.len == 0: self.rt.sent = @[]   # (a resync's worth: its room back)
   for s in self.rt.switch_sets.mitems: s.at = max(0, s.at - n)
   for m in self.pad_out: result.add (m, OUT_BOTH)
   self.pad_out.set_len(0)
@@ -1128,7 +1197,7 @@ proc refresh(self: var Player) =
 proc switch_look*(self: var Player, i: int, now: int64, beat = PadBeat.init): int =
   ## Switch i's light now (blink applied; dark if no control), as a look (RGB and
   ## brightness, `pack_look`). A pad's color (PADS.md) is drawn on `beat`.
-  if i < 0 or i >= self.switch_ctl.len or self.switch_ctl[i] < 0: return
+  if i < 0 or i >= self.switch_ctl.len or (self.switch_ctl[i] < 0 and self.sw_same[i] < 0): return
   if self.sw_same[i] >= 0:                 # mirroring a footswitch: as its LED shows (`follow_light`)
     return (if self.sw_same[i] < self.sw_look.len: self.sw_look[self.sw_same[i]] else: 0)
   self.refresh()

@@ -804,19 +804,15 @@ proc update_main(v: var MainView, ui: Ui, eng: Engine) =
       var label: string
       var ink = Color()
       var lit_ink = false
-      if eng.sw[i].rgb >= 0 or eng.sw[i].rgb.is_pad_code:
-        # a rules program's color, or a pad's (the host's, now: PADS.md); a
-        # rules program's label
-        fill = screen_of_look(look_now(eng.sw[i].rgb, eng.pad_clock.beat, eng.ticks_ms))
-        label = if eng.runs_rules(i): eng.sw[i].label else: eng.rec(i).label
-      else:
+      # (every switch's color is the program's: the pedal's own section's for a
+      # standard switch, a pad's the host's, now: PADS.md)
+      fill = screen_of_look(look_now(eng.sw[i].rgb, eng.pad_clock.beat, eng.ticks_ms))
+      label = if eng.runs_rules(i): eng.sw[i].label else: eng.rec(i).label
+      if not eng.runs_rules(i):
         let swc = eng.rec(i)
         let pal = eng.config.palette
-        fill = pal.screen_of(eng.shade_of(i))
-        label = swc.label
-        let unlit = if swc.send_mode in QUIET_MODES: not eng.quiet_lit(swc)
-                    else: eng.sw[i].led == LED_UNLIT
-        if unlit and pal.valid_index(swc.color):
+        if swc.send_mode notin {SEND_PAD, SEND_DISABLED} and pal.valid_index(swc.color) and
+           eng.sw[i].rgb == pal.look(swc.unlit_shade(eng.config.system.unlit_level)):
           ink = pal.screen_of(swc.lit_shade)
           lit_ink = not ink.dark_ink
       let gray = max(fill.r, max(fill.g, fill.b)) < max(HEADER_GRAY.r, max(HEADER_GRAY.g, HEADER_GRAY.b))

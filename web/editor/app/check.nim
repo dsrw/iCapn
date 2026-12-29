@@ -18,7 +18,6 @@ type Upload* = object
   program*: seq[uint8]
   config*: string
   advanced*: seq[string]   ## controls that run in the program ("switch 3", …)
-  more*: seq[string]       ## switches with a record and more steps (UNIFIED-CONFIG.md)
   fingerprint*: uint32     ## the rig's version, as the pedal will compute it (`rig.nim`)
 
 const
@@ -53,7 +52,6 @@ proc pedal_upload*(doc: JsonNode): Upload =
     result.program = sp.program
     result.config = build_blob($system, sp.controls, palette_for(d), sp.source)
     result.advanced = sp.advanced
-    result.more = sp.more
     result.fingerprint = blob_fingerprint(result.config)
     if result.config.len > CONFIG_MAX:
       result.error = too_big(result.config.len, CONFIG_MAX, "settings")

@@ -37,7 +37,6 @@
 import ./hal/hal
 import ./dfu/crc32
 from ./dfu/layout import SECTOR_LEN
-import ./engine
 import ./rules/runtime
 
 const
@@ -47,11 +46,12 @@ const
   KIND_STATE* = 1'u8
   KIND_DROP* = 2'u8
   KIND_SEAL* = 3'u8
-  LIVE_FORMAT = 2'u8              ## the body's layout (below); 2: no snapshots
+  LIVE_FORMAT = 3'u8              ## the body's layout (below); 2: no snapshots; 3: the standard
+                                  ## controls as the program's memories
   LIVE_BODY_MAX* = 3072
     ## A rig's state at most: what doesn't fit (a very big rig, every memory
-    ## changed) is left out, in the body's order, so the page, the standard
-    ## controls and the knobs go first (`encode`).
+    ## changed) is left out, in the body's order, so the knobs, the page and
+    ## the standard controls go first (`encode`).
 
 type
   LiveEntry* = object
@@ -72,9 +72,9 @@ type
     failed*: bool                 ## the last write didn't read back as written
 
   LiveState* = object
-    ## A rig's state as a record holds it.
-    engine*: EngineLive
-    kept*: Kept                   ## the program's (`Runtime.keep(changed = true)`)
+    ## A rig's state as a record holds it: the program's, both its sections'
+    ## (the standard controls' too: `rules/standard`).
+    kept*: Kept                   ## (`Runtime.keep(changed = true)`)
 
 proc half_len(hal: Hal): int = hal.live_len div 2
 
@@ -292,11 +292,10 @@ proc put*(s: var LiveStore, hal: var Hal, key: uint32, kind: uint8, body: open_a
 # --- a rig's state, as a record's body ---------------------------------------------
 #
 #   u8 LIVE_FORMAT
-#   the standard controls: u32 page (0: none), u32 encoder sig, i16 its value,
-#     u32 push sig, u8 on, u8 n pedals x (u32 sig, u8 on),
-#     u16 n switches x (u32 page, u8 index, u32 sig, u8 on, i8 led)
 #   the program's knobs: u16 n x (u16 channel, u8 cc, i16 value)
-#   its memories: u16 n x (u32 id, u8 type, i32 value: an option's name hashed)
+#   its memories: u16 n x (u32 id, u8 type, i32 value: an option's name hashed),
+#     the pedal's own section's first (the standard controls: the page, each
+#     switch, the encoder, the jacks)
 #
 # Each list stops where the body would pass LIVE_BODY_MAX (the rest of that
 # rig's state isn't kept: it starts as the rig has it).
@@ -314,28 +313,7 @@ proc put_value(b: var seq[uint8], v: KeptValue) =
 proc encode*(st: LiveState): seq[uint8] =
   template room(n: int): bool = result.len + n <= LIVE_BODY_MAX
   result.add LIVE_FORMAT
-  let e = st.engine
-  result.put_u32(e.page)
-  result.put_u32(e.enc_sig)
-  result.put_u16(e.enc)
-  result.put_u32(e.push_sig)
-  result.add uint8(ord(e.push_on))
-  result.add uint8(min(e.exps.len, 8))
-  for j in 0 ..< min(e.exps.len, 8):
-    result.put_u32(e.exps[j].sig)
-    result.add uint8(ord(e.exps[j].on))
-  var at = result.len
-  result.put_u16(0)
-  var n = 0
-  for x in e.switches:
-    if not room(11 + 2 + 2): break
-    result.put_u32(x.page)
-    result.add uint8(x.index)
-    result.put_u32(x.sig)
-    result.add uint8(ord(x.on))
-    result.add cast[uint8](int8(x.led.clamp(-128, 127)))
-    inc n
-  result[at] = uint8(n and 0xFF); result[at + 1] = uint8(n shr 8)
+  var at, n: int
   let k = st.kept
   at = result.len
   result.put_u16(0)
@@ -400,23 +378,6 @@ proc decode*(b: open_array[uint8], st: var LiveState): bool =
   var r = Reader(b: cast[ptr UncheckedArray[uint8]](unsafe_addr b[0]), len: b.len, ok: true)
   if r.u8() != int(LIVE_FORMAT): return false
   st = LiveState()
-  st.engine.page = r.u32()
-  st.engine.enc_sig = r.u32()
-  st.engine.enc = r.i16()
-  st.engine.push_sig = r.u32()
-  st.engine.push_on = r.u8() != 0
-  for j in 0 ..< r.u8():
-    let sig = r.u32()
-    st.engine.exps.add (sig, r.u8() != 0)
-  for j in 0 ..< r.u16():
-    if not r.ok: break
-    var x: SwitchLive
-    x.page = r.u32()
-    x.index = r.u8()
-    x.sig = r.u32()
-    x.on = r.u8() != 0
-    x.led = int(cast[int8](uint8(r.u8())))
-    st.engine.switches.add x
   for j in 0 ..< r.u16():
     if not r.ok: break
     var p: KeptParam

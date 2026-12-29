@@ -13,61 +13,11 @@ proc pad_config(): Config =
     result.switches[i].channel = PAD_CHANNEL
     result.switches[i].pad = pad_addr(false, PADS[i])
 
-suite "pads: the engine (PADS.md)":
+suite "pads: the config and the clock (PADS.md)":
   test "every switch a pad on channel 10":
     let c = pad_config()
     check c.switches[0].send_mode == SEND_PAD and c.switches[0].channel == PAD_CHANNEL
     check c.switches[0].pad.pad_note == 36 and c.switches[3].pad.pad_note == 39
-
-  test "a press is the pad's note on (127) while down, its note off when let go; the light doesn't change":
-    var e = Engine.init(pad_config(), STD10)
-    e.config.switches[1].channel = 5
-    e.switch_edge(1, true)
-    check e.pending.len == 1 and e.pending[0].msg == note_on(5, 37, 127)
-    e.switch_edge(1, true)                       # (a repeat changes nothing)
-    check e.pending.len == 1
-    e.switch_edge(1, false)
-    check e.pending.len == 2 and e.pending[1].msg == note_off(5, 37)
-    check e.sw[1].pad == 0 and e.pad_look(1, 0) == 0   # dark until the host colors it
-
-  test "a color message: velocity is the palette entry, the channel how it shows":
-    var e = Engine.init(pad_config(), STD10)
-    e.on_midi_in(note_on(7, 36, 5))              # channel 7 (6 0-based): solid 100%, red
-    check e.sw[0].pad == 6 * 128 + 5
-    check e.pad_look(0, 0) == pack_look(0xFF0000, 100)
-    e.on_midi_in(note_on(1, 36, 21))             # channel 1: solid 10%, green
-    check e.pad_look(0, 0) == pack_look(0x00FF00, 10)
-    e.on_midi_in(note_on(4, 37, 45))             # another pad's note: that pad, 65%, blue
-    check e.pad_look(1, 0) == pack_look(0x0000FF, 65)
-    check e.pad_look(0, 0) == pack_look(0x00FF00, 10)
-    e.on_midi_in(note_on(16, 37, 3))             # (any channel: it's how it shows, not which pad)
-    check pad_index(e.sw[1].pad) == 3 and pad_behavior(e.sw[1].pad) == 15
-    e.on_midi_in(cc(10, 36, 5))                  # a CC on the number: not a color
-    check e.pad_look(0, 0) == pack_look(0x00FF00, 10)
-
-  test "velocity 0, or a note off on any channel, turns it dark":
-    var e = Engine.init(pad_config(), STD10)
-    e.on_midi_in(note_on(7, 36, 5))
-    e.on_midi_in(note_on(3, 36, 0))
-    check e.sw[0].pad == 0 and e.pad_look(0, 0) == 0
-    e.on_midi_in(note_on(7, 36, 5))
-    e.on_midi_in(note_off(12, 36))
-    check e.pad_look(0, 0) == 0
-
-  test "only pads take colors; a pad's color survives an upload that keeps it a pad":
-    var c = pad_config()
-    c.switches[2].send_mode = SEND_TOGGLE
-    var e = Engine.init(c, STD10)
-    e.on_midi_in(note_on(7, 38, 5))              # switch 3's pad note, but it's a toggle
-    check e.sw[2].pad == 0 and not e.is_pad(2)
-    e.on_midi_in(note_on(7, 36, 9))
-    var c2 = c
-    c2.switches[0].label = "LOOP"
-    e.reconfigure(c2)
-    check pad_index(e.sw[0].pad) == 9
-    c2.switches[0].channel = 3                   # it sends something else now: starts dark
-    e.reconfigure(c2)
-    check e.sw[0].pad == 0
 
   test "no clock: pulsing and blinking at 120 BPM":
     var b = PadBeat.init                         # 500 ms a beat, 20.833 ms a tick

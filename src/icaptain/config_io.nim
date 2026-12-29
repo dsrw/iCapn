@@ -104,7 +104,6 @@ proc normal(s: Switch, i: int): Switch =
     result = d
     result.label = s.label
     result.paged = s.paged
-    result.more = s.more
     result.send_mode = s.send_mode
     result.to_page = (if s.send_mode == SEND_GO_PAGE: clamp(s.to_page, 0, MAX_PAGES - 1) else: 0)
     result.color = clamp(s.color, 0, PALETTE_MAX_INDEX)
@@ -116,7 +115,6 @@ proc normal(s: Switch, i: int): Switch =
     result = d
     result.label = s.label
     result.paged = s.paged
-    result.more = s.more
     result.send_mode = SEND_PAD
     result.channel = clamp(s.channel, 1, 16)
     result.pad = pad_addr(s.pad.bank_b, s.pad.index)

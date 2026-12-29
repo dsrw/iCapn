@@ -66,6 +66,12 @@
 ##                 gives the knob a jack it's the same as turns (string; -1: none))
 ##   code        bytecode (see `Op`), handlers and expressions, each ending RET
 ##   strings     count, then per string: length in bytes, bytes packed 2/word
+##   switches    (the pedal's section) count n, n x STD_SWITCH_WORDS: by standard switch
+##
+## The pedal's own section (`rules/standard`) has the same layout, with only
+## states, controls, inbound, code, strings, a status block (its page) and its
+## switches; its indices and code offsets go on from the editor's section's,
+## its table offsets are its own words'.
 ##
 ## Unused handler/expr slots hold -1. Every jump in the code points forward,
 ## so any handler finishes within `code length` steps; `verify` checks that
@@ -73,7 +79,9 @@
 
 const
   MAGIC* = 0x5249            ## "IR"
-  FORMAT_VERSION* = 22          ## 22: each controller's own pages (its page memory, their names),
+  FORMAT_VERSION* = 23          ## 23: the pedal's own section (`rules/standard`: its records,
+                                ## compiled on the pedal, after the editor's), its switches block
+                                ## 22: each controller's own pages (its page memory, their names),
                                 ## a dial mirrored on whatever page it's on (`SAME_FOLLOW`)
                                 ## 21: a dial's page (a controller's knob, fader or encoder its own on each
                                 ## page: one record a page, the pedal turning the page's), more dials
@@ -100,7 +108,7 @@ const
                                 ## 11: the groups' own steps (`H_APPLIES`)
                                 ## 10: the pedal's power, battery and brightness (PEDAL, SET_BRIGHTNESS), the power hook
                                 ## 9: inbound any number, the touched hook, lights set by steps, MOD, PICK
-  HEADER_WORDS* = 34
+  HEADER_WORDS* = 35
   STATE_WORDS* = 7
   BINDING_WORDS* = 10
   GROUP_WORDS* = 3
@@ -116,6 +124,7 @@ const
   SAME_PRESS* = 0x800        ## ...a jack set up as a switch (pressed, let go)
   SAME_FOLLOW* = 0x1000      ## ...a dial its own on each page: the one on its controller's page
   MAX_CONTROLS* = 32
+  MAX_ALL_CONTROLS* = 64     ## both sections' (the pedal's: a control per switch, jack and the encoder)
   MAX_STACK* = 32
   MAX_BRIDGED* = 16          ## standard switches a program can reach (bridge)
   MAX_LIGHTS* = 32           ## switches (1..MaxLights) a step can light (`OP_SET_LIGHT`)
@@ -163,6 +172,10 @@ const
                            ## message, each list's option's, each knob's value), without
                            ## changing it: after a boot or a rig loaded (`Runtime.resync`); -1: none
   H_CONTROLLERS* = 33      ## the controllers block (CONTROLLERS.md: their dialects, dials); 0: none
+  H_SWITCHES* = 34         ## the pedal's section only: its switches block (`std_switches`); 0: none
+
+  STD_SWITCH_WORDS* = 4    ## a standard switch in it: its control, the expression that's 1
+                           ## while it's on, the code putting it on, and off (-1: none)
 
 type
   StateType* = enum ST_BOOL, ST_INT, ST_ENUM
@@ -245,10 +258,9 @@ type
                      ## steps (the state's chosen table), even if it was already so
     OP_CHOOSE_STEP   ## s, by: state s's value `by` on (wrapping), chosen as OP_CHOOSE
     OP_SET_TUNER     ## pop 0 / 1: the pedal's tuner closed or open (TUNER.md)
-    OP_SW_EDGE       ## i: pop down / up: switch i's (0-based) own record pressed or let
-                     ## go, as the pedal runs it (its mode, its messages: the pedal's menus
-                     ## edit it), in its place among the steps' messages (UNIFIED-CONFIG.md,
-                     ## "A record and more steps")
+    OP_CASE          ## s, n, t0..t(n-1): jump to t[v], v state s's value (on, if out of range)
+    OP_CALL          ## pc: run the code at pc (to its return), then on: a subroutine
+    OP_FOLLOW        ## s, off, on: the input's value off: state s 0; on: 1; else nothing
 
 const OP_OPERANDS*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -261,8 +273,8 @@ const OP_OPERANDS*: array[Op, int] = [
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
   OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1,
-  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0, OP_SW_EDGE: 1]
-  ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n)
+  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0, OP_CASE: -1, OP_CALL: 1, OP_FOLLOW: 3]
+  ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n; OP_CASE: 2 + n)
 
 # handler slots, per control kind
 const
@@ -278,45 +290,68 @@ const
   EV_EXP_PRESS* = 1
   EV_EXP_RELEASE* = 2
 
+# A program runs in two sections, one after the other: the editor's (what an
+# upload sends, `rules/compiler`), and the pedal's own (its records compiled on
+# the pedal, `rules/standard`). The pedal's section numbers its memories,
+# controls, code and strings on from the editor's (each table's entries the
+# editor's first), so the two read as one program; its own tables are where
+# its header says, in its words. Either can be empty.
 when defined(js):
   type
     Program* = object
       ## A program's words. In the browser it owns a copy of the bytes.
       data*: seq[uint8]
       words*: int
+      std*: seq[uint8]     ## the pedal's section
+      std_words*: int
 
   proc init*(_: type Program, bytes: seq[uint8]): Program =
     Program(data: bytes, words: bytes.len div 2)
+  template byte_at(d: seq[uint8], i: int): int = int(d[i])
 else:
   type
     Program* = object
       ## A view of a program's words: flash on the device, a seq on the host.
       data*: ptr UncheckedArray[uint8]
       words*: int
+      std*: ptr UncheckedArray[uint8]   ## the pedal's section (RAM: `rules/standard`)
+      std_words*: int
 
   proc init*(_: type Program, data: ptr UncheckedArray[uint8], bytes: int): Program =
     Program(data: data, words: bytes div 2)
+  template byte_at(d: ptr UncheckedArray[uint8], i: int): int = int(d[i])
 
-proc w*(p: Program, i: int): int {.inline.} =
-  ## Word i as a signed 16-bit value (0 outside the program).
-  if i < 0 or i >= p.words: return 0
-  let u = int(p.data[2 * i]) or (int(p.data[2 * i + 1]) shl 8)
+proc word_of(d: auto, n, i: int): int {.inline.} =
+  if i < 0 or i >= n: return 0
+  let u = byte_at(d, 2 * i) or (byte_at(d, 2 * i + 1) shl 8)
   if u >= 0x8000: u - 0x10000 else: u
 
+proc w*(p: Program, i: int): int {.inline.} = word_of(p.data, p.words, i)
+  ## Word i of the editor's section, as a signed 16-bit value (0 outside it).
+proc sw*(p: Program, i: int): int {.inline.} = word_of(p.std, p.std_words, i)
+  ## ...of the pedal's.
+
 proc hdr*(p: Program, slot: int): int {.inline.} = p.w(slot)
+  ## The editor's section's header (everything but the tables' counts is its).
+proc shdr*(p: Program, slot: int): int {.inline.} = p.sw(slot)
+  ## The pedal's section's.
 
 # --- records -------------------------------------------------------------------
 
-template rec(p: Program, h_off: int, size, i, field: int): int =
-  p.w(p.hdr(h_off) + i * size + field)
+proc rec(p: Program, h_count, h_off: int, size, i, field: int): int {.noinline.} =
+  ## Entry i's field of a table: the editor's section's first, then the pedal's.
+  ## (A call: inlined, every table read is twice the code.)
+  let n = p.hdr(h_count)
+  if i < n: p.w(p.hdr(h_off) + i * size + field)
+  else: p.sw(p.shdr(h_off) + (i - n) * size + field)
 
-proc state_type*(p: Program, s: int): StateType = StateType(p.rec(H_STATES_OFF, STATE_WORDS, s, 0))
-proc state_min*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 1)
-proc state_max*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 2)
-proc state_default*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 3)
-proc state_names*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 4)
-proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 5)
-proc state_id*(p: Program, s: int): int = p.rec(H_STATES_OFF, STATE_WORDS, s, 6)
+proc state_type*(p: Program, s: int): StateType = StateType(p.rec(H_STATES, H_STATES_OFF, STATE_WORDS, s, 0))
+proc state_min*(p: Program, s: int): int = p.rec(H_STATES, H_STATES_OFF, STATE_WORDS, s, 1)
+proc state_max*(p: Program, s: int): int = p.rec(H_STATES, H_STATES_OFF, STATE_WORDS, s, 2)
+proc state_default*(p: Program, s: int): int = p.rec(H_STATES, H_STATES_OFF, STATE_WORDS, s, 3)
+proc state_names*(p: Program, s: int): int = p.rec(H_STATES, H_STATES_OFF, STATE_WORDS, s, 4)
+proc state_mirror*(p: Program, s: int): int = p.rec(H_STATES, H_STATES_OFF, STATE_WORDS, s, 5)
+proc state_id*(p: Program, s: int): int = p.rec(H_STATES, H_STATES_OFF, STATE_WORDS, s, 6)
 proc chosen_count*(p: Program): int =
   let o = p.hdr(H_CHOSEN)
   if o <= 0: 0 else: p.w(o)
@@ -343,28 +378,28 @@ proc channel_word*(channel, output: int): int = channel or (output shl OUTPUT_SH
 proc word_channel*(w: int): int = w and 0x1F
 proc word_output*(w: int): int = (w shr OUTPUT_SHIFT) and 3
 
-proc bind_kind*(p: Program, b: int): MsgKind = MsgKind(p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 0))
-proc bind_word*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 1)
+proc bind_kind*(p: Program, b: int): MsgKind = MsgKind(p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 0))
+proc bind_word*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 1)
 proc bind_channel*(p: Program, b: int): int = word_channel(p.bind_word(b))
-proc bind_number*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 2)
-proc bind_msb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 3)
-proc bind_lsb*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 4)
-proc bind_on*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 5)
-proc bind_off*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 6)
-proc bind_state*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 7)
-proc bind_on_code*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 8)
-proc bind_off_code*(p: Program, b: int): int = p.rec(H_BINDINGS_OFF, BINDING_WORDS, b, 9)
+proc bind_number*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 2)
+proc bind_msb*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 3)
+proc bind_lsb*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 4)
+proc bind_on*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 5)
+proc bind_off*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 6)
+proc bind_state*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 7)
+proc bind_on_code*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 8)
+proc bind_off_code*(p: Program, b: int): int = p.rec(H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS, b, 9)
 
-proc group_state*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GROUP_WORDS, g, 0)
-proc group_members*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GROUP_WORDS, g, 1)
-proc group_scenes*(p: Program, g: int): int = p.rec(H_GROUPS_OFF, GROUP_WORDS, g, 2)
+proc group_state*(p: Program, g: int): int = p.rec(H_GROUPS, H_GROUPS_OFF, GROUP_WORDS, g, 0)
+proc group_members*(p: Program, g: int): int = p.rec(H_GROUPS, H_GROUPS_OFF, GROUP_WORDS, g, 1)
+proc group_scenes*(p: Program, g: int): int = p.rec(H_GROUPS, H_GROUPS_OFF, GROUP_WORDS, g, 2)
 
-proc scene_picks*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 0)
-proc scene_pick_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 1)
-proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 2)
-proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 3)
-proc scene_group*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 4)
-proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES_OFF, SCENE_WORDS, sc, 5)
+proc scene_picks*(p: Program, sc: int): int = p.rec(H_SCENES, H_SCENES_OFF, SCENE_WORDS, sc, 0)
+proc scene_pick_count*(p: Program, sc: int): int = p.rec(H_SCENES, H_SCENES_OFF, SCENE_WORDS, sc, 1)
+proc scene_effects*(p: Program, sc: int): int = p.rec(H_SCENES, H_SCENES_OFF, SCENE_WORDS, sc, 2)
+proc scene_effect_count*(p: Program, sc: int): int = p.rec(H_SCENES, H_SCENES_OFF, SCENE_WORDS, sc, 3)
+proc scene_group*(p: Program, sc: int): int = p.rec(H_SCENES, H_SCENES_OFF, SCENE_WORDS, sc, 4)
+proc scene_value*(p: Program, sc: int): int = p.rec(H_SCENES, H_SCENES_OFF, SCENE_WORDS, sc, 5)
 
 const
   PAD_REFRESH_DEFAULT* = 2   ## a pad's light again every 2 s, unless its gear says (`refresh`)
@@ -381,33 +416,33 @@ proc key_pad*(k: int): int = k and 0x7FF
 proc key_refresh*(k: int): int = (k shr 11) and 31
   ## Its refresh, in seconds (0: never).
 
-proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 0))
-proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 1)
-proc ctl_handler*(p: Program, c, ev: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 2 + ev)
-proc ctl_color*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 6)
-proc ctl_label*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 7)
-proc ctl_blink*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 8)
-proc ctl_first_param*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 9)
-proc ctl_params*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 10)
+proc ctl_kind*(p: Program, c: int): ControlKind = ControlKind(p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 0))
+proc ctl_index*(p: Program, c: int): int = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 1)
+proc ctl_handler*(p: Program, c, ev: int): int = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 2 + ev)
+proc ctl_color*(p: Program, c: int): int = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 6)
+proc ctl_label*(p: Program, c: int): int = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 7)
+proc ctl_blink*(p: Program, c: int): int = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 8)
+proc ctl_first_param*(p: Program, c: int): int = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 9)
+proc ctl_params*(p: Program, c: int): int = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 10)
 proc ctl_dependents*(p: Program, c: int): uint32 =
   ## The controls (bit per control) that read or set states this one sets,
   ## or read it directly: what stops working right if it's made standard.
-  (uint32(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 11)) and 0xFFFF) or
-    ((uint32(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 12)) and 0xFFFF) shl 16)
+  (uint32(p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 11)) and 0xFFFF) or
+    ((uint32(p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 12)) and 0xFFFF) shl 16)
 proc ctl_reaches*(p: Program, c: int): uint32 =
   ## The standard switches (bit per switch, 0-based) this control reads or sets.
-  uint32(p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 13)) and 0xFFFF
+  uint32(p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 13)) and 0xFFFF
 proc ctl_arrows*(p: Program, c: int): (int, int) =
   ## Control c's arrows while it edits knobs (0-based down, up; -1: the board's).
-  let w = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 14) and 0xFFFF
+  let w = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 14) and 0xFFFF
   ((w and 0xFF) - 1, ((w shr 8) and 0xFF) - 1)
 proc ctl_controller*(p: Program, c: int): int =
   ## A pad control's controller (its number in the controllers block), -1: none (Akai's).
-  let w = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 15)
+  let w = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 15)
   if w < 0: -1 else: w and 0xFF
 proc ctl_place*(p: Program, c: int): int =
   ## ...and its place among the controller's pads (0-based: which pad's light it is).
-  let w = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 15)
+  let w = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 15)
   if w < 0: 0 else: (w shr 8) and 0x7F
 
 proc same_word*(kind: ControlKind, index: int): int = (ord(kind) shl 8) or (index and 0xFF)
@@ -425,37 +460,38 @@ proc same_pressed*(w: int): bool = w >= 0 and (w and SAME_PRESS) != 0
 proc same_follows*(w: int): bool = w >= 0 and (w and SAME_FOLLOW) != 0
   ## A dial's word: it names the dial's first page's; the one turned is on its controller's page.
   ## A jack's word: it's set up as a switch, so what mirrors it presses it.
-proc ctl_same*(p: Program, c: int): int = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 16)
+proc ctl_same*(p: Program, c: int): int = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 16)
   ## What control c is the same as (`same_word`); -1: nothing, its own.
 
-proc in_event*(p: Program, i: int): InboundEvent = InboundEvent(p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 0))
-proc in_channel*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 1)
-proc in_number*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 2)
-proc in_code*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 3)
-proc in_control*(p: Program, i: int): int = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 4)
+proc in_event*(p: Program, i: int): InboundEvent = InboundEvent(p.rec(H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS, i, 0))
+proc in_channel*(p: Program, i: int): int = p.rec(H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS, i, 1)
+proc in_number*(p: Program, i: int): int = p.rec(H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS, i, 2)
+proc in_code*(p: Program, i: int): int = p.rec(H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS, i, 3)
+proc in_control*(p: Program, i: int): int = p.rec(H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS, i, 4)
 
-proc param_word*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 0)
+proc param_word*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 0)
 proc param_channel*(p: Program, i: int): int = word_channel(p.param_word(i))
-proc param_cc*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 1)
-proc param_min*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 2)
-proc param_max*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 3)
-proc param_default*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 4)
-proc param_step*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 5)
-proc param_label*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 6)
-proc param_short*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 7)
+proc param_cc*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 1)
+proc param_min*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 2)
+proc param_max*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 3)
+proc param_default*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 4)
+proc param_step*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 5)
+proc param_label*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 6)
+proc param_short*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 7)
 proc param_switch*(p: Program, i: int): int =
   ## The switch (0-based) that picks param i while editing knobs; -1: the board's.
-  p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 8) - 1
+  p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 8) - 1
 proc param_rgb*(p: Program, i: int): int =
   ## Param i's color while editing knobs, 0xRRGGBB; -1: its place's (`knob_rgb`).
-  let hi = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 9) and 0xFFFF
+  let hi = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 9) and 0xFFFF
   if (hi and 0x100) == 0: -1
-  else: ((hi and 0xFF) shl 16) or (p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 10) and 0xFFFF)
+  else: ((hi and 0xFF) shl 16) or (p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 10) and 0xFFFF)
 
-proc param_state*(p: Program, i: int): int = p.rec(H_PARAMS_OFF, PARAM_WORDS, i, 11)
+proc param_state*(p: Program, i: int): int = p.rec(H_PARAMS, H_PARAMS_OFF, PARAM_WORDS, i, 11)
   ## Param i's knob memory (-1: none): the two are one value (`Runtime.knob_set`).
 
-proc count*(p: Program, h: int): int {.inline.} = p.hdr(h)
+proc count*(p: Program, h: int): int {.inline.} = p.hdr(h) + p.shdr(h)
+  ## A table's entries (`H_STATES`, ...), both sections'.
 
 # --- the controllers block: controllers beside the pedal, their dials (CONTROLLERS.md) ---
 
@@ -549,23 +585,63 @@ proc fnv1a*(data: open_array[char]): uint32 =
   ## FNV-1a, 32-bit: the advanced source's fingerprint.
   result = FNV_BASIS
   result.fnv_add(data)
-proc code*(p: Program, pc: int): int {.inline.} = p.w(p.hdr(H_CODE_OFF) + pc)
+proc code_len*(p: Program): int {.inline.} = p.hdr(H_CODE_LEN) + p.shdr(H_CODE_LEN)
+  ## Both sections' code: the pedal's goes on from the editor's.
+proc code*(p: Program, pc: int): int {.inline.} =
+  let n = p.hdr(H_CODE_LEN)
+  if pc < n: p.w(p.hdr(H_CODE_OFF) + pc) else: p.sw(p.shdr(H_CODE_OFF) + pc - n)
 
 # --- strings -------------------------------------------------------------------
 
-proc string_count*(p: Program): int = p.w(p.hdr(H_STRINGS_OFF))
+proc string_count*(p: Program): int =
+  ## Both sections' strings (the pedal's numbered on from the editor's).
+  (if p.words > 0: p.w(p.hdr(H_STRINGS_OFF)) else: 0) + (if p.std_words > 0: p.sw(p.shdr(H_STRINGS_OFF)) else: 0)
 
 proc str*(p: Program, idx: int): string =
   ## String `idx` of the table ("" if out of range).
   if idx < 0 or idx >= p.string_count: return ""
-  var at = p.hdr(H_STRINGS_OFF) + 1
-  for _ in 0 ..< idx:
-    at += 1 + (p.w(at) + 1) div 2
-  let n = p.w(at)
-  result = new_string(n)
-  for k in 0 ..< n:
-    let word = uint16(p.w(at + 1 + k div 2))
-    result[k] = char(if k mod 2 == 0: word and 0xFF else: word shr 8)
+  let na = if p.words > 0: p.w(p.hdr(H_STRINGS_OFF)) else: 0
+  template read(rd, start, k: untyped) =
+    var at = start + 1
+    for _ in 0 ..< k:
+      at += 1 + (rd(at) + 1) div 2
+    let n = rd(at)
+    result = new_string(n)
+    for j in 0 ..< n:
+      let word = uint16(rd(at + 1 + j div 2))
+      result[j] = char(if j mod 2 == 0: word and 0xFF else: word shr 8)
+  template ra(i: int): int = p.w(i)
+  template rb(i: int): int = p.sw(i)
+  if idx < na: read(ra, p.hdr(H_STRINGS_OFF), idx)
+  else: read(rb, p.shdr(H_STRINGS_OFF), idx - na)
+
+# --- the pedal's section: its page, its switches ------------------------------------
+
+proc std_page_state*(p: Program): int =
+  ## The memory that's the pedal's page, its config's (-1: none: one page, or
+  ## the editor's own pages only).
+  let o = p.shdr(H_STATUS_OFF)
+  if o <= 0: -1 else: p.sw(o)
+proc std_page_count*(p: Program): int =
+  let o = p.shdr(H_STATUS_OFF)
+  if o <= 0: 0 else: p.sw(o + 1)
+proc std_page_name*(p: Program, i: int): int =
+  ## Page i's name (string index).
+  p.sw(p.shdr(H_STATUS_OFF) + 2 + i)
+
+proc std_switches*(p: Program): int =
+  ## The standard switches the pedal's section runs (its switches block, by
+  ## switch: `H_SWITCHES`; 0: none).
+  let o = p.shdr(H_SWITCHES)
+  if o <= 0: 0 else: p.sw(o)
+proc std_field(p: Program, i, k: int): int =
+  if i < 0 or i >= p.std_switches: -1 else: p.sw(p.shdr(H_SWITCHES) + 1 + STD_SWITCH_WORDS * i + k)
+proc std_control*(p: Program, i: int): int = p.std_field(i, 0)
+  ## Switch i's (0-based) control in the pedal's section (-1: none, the editor's).
+proc std_on*(p: Program, i: int): int = p.std_field(i, 1)
+  ## ...the expression that's 1 while it's on (on the page showing; -1: never on).
+proc std_set*(p: Program, i: int, on: bool): int = p.std_field(i, if on: 2 else: 3)
+  ## ...the code that puts it on or off as pressing it does (-1: it isn't either).
 
 # --- the program's working memory -----------------------------------------------
 
@@ -606,24 +682,21 @@ proc op_len(p: Program, pc: int): int =
   let o = p.code(pc)
   if o < 0 or o > ord(high(Op)): return 0
   let op = Op(o)
-  if op == OP_MAP: 2 + p.code(pc + 1)
-  elif op == OP_MAP_WIDE: 2 + 2 * p.code(pc + 1)
+  if op == OP_MAP: 2 + max(0, p.code(pc + 1))
+  elif op == OP_MAP_WIDE: 2 + 2 * max(0, p.code(pc + 1))
+  elif op == OP_CASE: 3 + max(0, p.code(pc + 2))
   else: 1 + OP_OPERANDS[op]
 
-proc verify*(p: Program): string =
-  ## "" if the program is safe to run, else the first problem found. Checks
-  ## the header, every table index, and that every jump and code offset lands
-  ## on an instruction ahead of it.
-  if p.words < HEADER_WORDS: return "too short"
-  if p.hdr(H_MAGIC) != MAGIC: return "bad magic"
-  if p.hdr(H_VERSION) != FORMAT_VERSION: return "unsupported version"
-  if p.hdr(H_WORDS) != p.words: return "length mismatch"
-  if p.count(H_CONTROLS) > MAX_CONTROLS: return "too many controls"
-  if p.count(H_TIMERS) < 0: return "bad counts"
-  if p.working_memory > WORKING_MEMORY_MAX: return "needs too much memory"
-  let code_off = p.hdr(H_CODE_OFF)
-  let code_len = p.hdr(H_CODE_LEN)
-  if code_off < HEADER_WORDS or code_off + code_len > p.words: return "code out of range"
+proc section_ok(rd: proc (i: int): int, words: int, std: bool): string =
+  ## One section's header and table bounds (its words: `rd`, `words`).
+  if words < HEADER_WORDS: return "too short"
+  if rd(H_MAGIC) != MAGIC: return "bad magic"
+  if rd(H_VERSION) != FORMAT_VERSION: return "unsupported version"
+  if rd(H_WORDS) != words: return "length mismatch"
+  if rd(H_CONTROLS) > MAX_CONTROLS: return "too many controls"
+  if rd(H_TIMERS) < 0: return "bad counts"
+  let code_off = rd(H_CODE_OFF)
+  if code_off < HEADER_WORDS or rd(H_CODE_LEN) < 0 or code_off + rd(H_CODE_LEN) > words: return "code out of range"
   for (h, h_off, size) in [(H_STATES, H_STATES_OFF, STATE_WORDS),
                            (H_BINDINGS, H_BINDINGS_OFF, BINDING_WORDS),
                            (H_GROUPS, H_GROUPS_OFF, GROUP_WORDS),
@@ -631,9 +704,39 @@ proc verify*(p: Program): string =
                            (H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS),
                            (H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS),
                            (H_PARAMS, H_PARAMS_OFF, PARAM_WORDS)]:
-    let n = p.count(h)
-    if n < 0 or p.hdr(h_off) < HEADER_WORDS or p.hdr(h_off) + n * size > p.words:
+    let n = rd(h)
+    if n < 0 or (n > 0 and (rd(h_off) < HEADER_WORDS or rd(h_off) + n * size > words)):
       return "table out of range"
+  if std:
+    # The pedal's section: memories, controls, inbound, code, strings, its page
+    # and its switches; nothing that points into lists of its own.
+    for h in [H_BINDINGS, H_GROUPS, H_SCENES, H_TIMERS, H_PARAMS, H_CHOSEN, H_APPLIES, H_CONTROLLERS]:
+      if rd(h) != 0: return "standard section has " & $h
+  let so = rd(H_STRINGS_OFF)
+  if so < HEADER_WORDS or so >= words: return "strings offset"
+  var at = so + 1
+  for _ in 0 ..< rd(so):
+    if at >= words: return "strings range"
+    let n = rd(at)
+    if n < 0: return "string length"
+    at += 1 + (n + 1) div 2
+  if at > words: return "strings range"
+  ""
+
+proc verify*(p: Program): string =
+  ## "" if the program is safe to run, else the first problem found. Checks
+  ## the header, every table index, and that every jump and code offset lands
+  ## on an instruction ahead of it. Both sections, as one.
+  if p.words == 0 and p.std_words == 0: return "too short"
+  if p.words > 0:
+    let e = section_ok(proc (i: int): int = p.w(i), p.words, false)
+    if e != "": return e
+  if p.std_words > 0:
+    let e = section_ok(proc (i: int): int = p.sw(i), p.std_words, true)
+    if e != "": return "standard section: " & e
+  if p.count(H_CONTROLS) > MAX_ALL_CONTROLS: return "too many controls"
+  if p.working_memory > WORKING_MEMORY_MAX: return "needs too much memory"
+  let code_len = p.code_len
   # Instruction boundaries, then operands.
   var starts = new_seq[bool](code_len + 1)
   var pc = 0
@@ -655,6 +758,15 @@ proc verify*(p: Program): string =
     case op
     of OP_GET, OP_SET, OP_TOGGLE, OP_CYCLE, OP_STR_ENUM, OP_CHOOSE, OP_CHOOSE_STEP:
       if a < 0 or a >= ns: return "state index at " & $pc
+    of OP_FOLLOW:
+      if a < 0 or a >= ns: return "state index at " & $pc
+    of OP_CALL:
+      if a < 0 or a >= code_len or not starts[a]: return "call at " & $pc
+    of OP_CASE:
+      if a < 0 or a >= ns or p.code(pc + 2) < 0: return "case at " & $pc
+      for k in 0 ..< p.code(pc + 2):
+        let t = p.code(pc + 3 + k)
+        if t <= pc or t > code_len or (t < code_len and not starts[t]): return "case target at " & $pc
     of OP_CTL_DOWN, OP_CTL_HELD:
       if a < 0 or a >= nc: return "control index at " & $pc
     of OP_TIMER, OP_CANCEL:
@@ -667,7 +779,7 @@ proc verify*(p: Program): string =
       if a < 0 or a > ord(high(RuleInput)): return "input kind at " & $pc
     of OP_PEDAL:
       if a < 0 or a > ord(high(PedalValue)): return "pedal value at " & $pc
-    of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE, OP_SW_EDGE:
+    of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE:
       if a < 0 or a >= MAX_BRIDGED: return "switch index at " & $pc
     of OP_JZ, OP_JMP:
       if a <= pc or a > code_len or (a < code_len and not starts[a]):
@@ -682,7 +794,7 @@ proc verify*(p: Program): string =
     else: discard
     pc += p.op_len(pc)
   for c in 0 ..< nc:
-    let kind = p.rec(H_CONTROLS_OFF, CONTROL_WORDS, c, 0)
+    let kind = p.rec(H_CONTROLS, H_CONTROLS_OFF, CONTROL_WORDS, c, 0)
     if kind < 0 or kind > ord(high(ControlKind)): return "control kind"
     for k in 0 ..< 4:
       if not entry_ok(p.ctl_handler(c, k)): return "handler offset"
@@ -732,7 +844,7 @@ proc verify*(p: Program): string =
   for i in 0 ..< p.count(H_INBOUND):
     if not entry_ok(p.in_code(i)) or p.in_code(i) == -1: return "inbound offset"
     if p.in_control(i) < -1 or p.in_control(i) >= nc: return "inbound control"
-    let ev = p.rec(H_INBOUND_OFF, INBOUND_WORDS, i, 0)
+    let ev = p.rec(H_INBOUND, H_INBOUND_OFF, INBOUND_WORDS, i, 0)
     if ev < 0 or ev > ord(high(InboundEvent)): return "inbound event"
   for s in 0 ..< ns:
     let m = p.state_mirror(s)
@@ -786,15 +898,6 @@ proc verify*(p: Program): string =
         if p.group_scenes(g) != -1: return "scene picks a scene"
         let v = p.w(pk + 2 * k + 1)
         if v < 0 or v > p.state_max(p.group_state(g)): return "scene pick value"
-  let so = p.hdr(H_STRINGS_OFF)
-  if so < HEADER_WORDS or so >= p.words: return "strings offset"
-  var at = so + 1
-  for _ in 0 ..< p.string_count:
-    if at >= p.words: return "strings range"
-    let n = p.w(at)
-    if n < 0: return "string length"
-    at += 1 + (n + 1) div 2
-  if at > p.words: return "strings range"
   for s in 0 ..< ns:
     if p.state_id(s) < 0 or p.state_id(s) >= p.string_count: return "state id"
   let st = p.hdr(H_STATUS_OFF)
@@ -838,4 +941,27 @@ proc verify*(p: Program): string =
     for k in 0 ..< n:
       if p.apply_id(k) < 0 or p.apply_id(k) >= p.string_count: return "apply id"
       if not entry_ok(p.apply_code(k)): return "apply code"
+  if p.std_words > 0:
+    # The pedal's section: its page, its switches, its resync steps.
+    if not entry_ok(p.shdr(H_RESYNC)): return "standard resync offset"
+    let so = p.shdr(H_STATUS_OFF)
+    if so != 0:
+      if so < HEADER_WORDS or so + 2 > p.std_words: return "standard status offset"
+      let ps = p.std_page_state
+      let np = p.std_page_count
+      if ps < 0 or ps >= ns or p.state_type(ps) != ST_ENUM or np != p.state_max(ps) + 1 or
+         so + 2 + np > p.std_words: return "standard page"
+      for i in 0 ..< np:
+        if p.std_page_name(i) notin 0 ..< p.string_count: return "standard page name"
+    let sb = p.shdr(H_SWITCHES)
+    if sb != 0:
+      if sb < HEADER_WORDS or sb + 1 > p.std_words or
+         sb + 1 + STD_SWITCH_WORDS * p.sw(sb) > p.std_words or p.sw(sb) > MAX_BRIDGED: return "standard switches"
+      for i in 0 ..< p.std_switches:
+        let c = p.std_control(i)
+        if c != -1 and (c < 0 or c >= nc or p.ctl_kind(c) != CK_SWITCH): return "standard switch control"
+        for e in [p.std_on(i), p.std_set(i, true), p.std_set(i, false)]:
+          if not entry_ok(e): return "standard switch code"
+    for c in p.hdr(H_CONTROLS) ..< nc:
+      if p.ctl_params(c) != 0: return "standard control params"
   ""

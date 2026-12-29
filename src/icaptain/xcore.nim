@@ -82,14 +82,9 @@ type
 
   Status* = object
     ## core0 -> core1: the engine and hardware state the UI shows.
-    sw_on*: array[MAX_SWITCHES, bool]
-    sw_led*: array[MAX_SWITCHES, int16]
-    exp_latched*, exp_toggle*: array[MAX_PEDALS, bool]
-    exp_sent*: array[MAX_PEDALS, int16]
+    sw_on*: array[MAX_SWITCHES, bool]   ## each switch's state (the program's)
     exp_raw*: array[MAX_PEDALS, int16]  ## raw ADC; only kept current on Controls
     exp_raw_valid*: bool                ## exp_raw is current (core0 saw Controls)
-    enc_value*: int32
-    push_on*: bool
     battery_pct*: int16
     battery_present*, on_usb*: bool
     local_seq*: uint32   ## EventLog.local_seq (bumped by player activity)

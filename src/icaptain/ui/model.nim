@@ -384,9 +384,6 @@ proc switch_items(self: Ui, cfg: Config): seq[MenuItem] =
   if s.advanced:
     advanced_items(result)
     return
-  if s.more:                     # a record and more steps (UNIFIED-CONFIG.md): the steps are the editor's
-    result.add note_item("More steps: editor's")
-    result.add action_item(AC_MAKE_STANDARD, "Drop its steps...")
   if ((self.bridged shr self.edit_index) and 1) != 0:
     let by = link_names(cfg, self.links[self.edit_index])
     result.add note_item("Used by " & (if by.len > 0: by else: "a MIDI rule"))
