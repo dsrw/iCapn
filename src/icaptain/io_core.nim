@@ -65,9 +65,6 @@ const
   SENSE_MS = 250'u32
     ## Battery % / USB-power refresh: each is ~73 blocking ADC conversions, and
     ## the values only move on human timescales.
-  BACKLIGHT_CUT = 40
-    ## Below this brightness the display goes fully dark (MAX parity) so the
-    ## user can kill the screen while the footswitch LEDs stay usably lit.
 
 const
   LIVE_CHECK_MS = 250'u32
@@ -232,12 +229,10 @@ type IoApp* = object
   ctl_turn: int            ## ...detents turned, not yet read
 
 proc display_backlight(brightness: int): int =
-  ## LCD backlight PWM: off below BACKLIGHT_CUT; above it the 2.8-gamma curve
-  ## across the active CUT..100 range, so the screen bottoms out at a faint ~1%
-  ## right at the cut and the drop to 0 is imperceptible.
-  if brightness < BACKLIGHT_CUT: return 0
-  let x = (brightness - BACKLIGHT_CUT) * 100 div (100 - BACKLIGHT_CUT)
-  max(1, (gamma8(x) * 100 + 127) div 255)
+  ## LCD backlight PWM: the 2.8-gamma curve over the whole range, never off: at the
+  ## lowest brightness (0 included, the LEDs' "off") the screen's as faint as it goes
+  ## (1%), so a menu or the brightness popup can always be read.
+  max(1, (gamma8(brightness) * 100 + 127) div 255)
 
 proc apply_radio(self: var IoApp) =
   ## Configure and wake the radio, or put it to sleep, and log the outcome.

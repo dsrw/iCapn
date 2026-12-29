@@ -354,7 +354,7 @@ something the editor models (or leave the pedal), until `pedal` is gone:
      settings change an editor hears of. The pedal's own brightness
      changing (the encoder, setup, an editor's SETTINGS), another such
      step, the rig replaced, or a restart ends it. At 0 the LEDs are off and
-     the screen's backlight too (below 40).
+     the screen's as faint as it goes (95: it went dark below 40 till then).
    - The example (`dsl/v1/evals/screensaver`) remembers the brightness in a
      memory before it goes dark, and a touch (or plugging in or out) puts it
      back, only if it's still dark (the pedal's own changed meanwhile: that
@@ -1873,3 +1873,10 @@ toe (11) and the boot message (31).
    - Checked by `test_rules` ("mirrors: one page's control", "pages: ... its controller's
      pages"), `test_editor_model` ("pages: a controller's own"), `editor_minilab_selftest`
      (its Pages, its tabs, the simulator following).
+
+95. **The screen never goes dark.** The owner, 2026-12-29: brightness below 40 turned the
+   backlight off (MAX's way: the screen off, the LEDs still lit), including while a menu or the
+   brightness popup was up, so dimming could leave you reading a black screen. Now the backlight
+   follows the 2.8-gamma curve over the whole range, as faint as it goes (1%) at the bottom and at
+   0, never off (`io_core.display_backlight`). A rig's "go dark" (the screensaver example) leaves
+   the LEDs off and the screen faint.
