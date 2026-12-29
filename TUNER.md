@@ -76,8 +76,8 @@ its own wire. The app's tuner listens for it.
 ## The app's tuner (AUv3)
 
 `apple/iCapnTuner` is an Audio Unit extension in the iCap'n app (iPhone, iPad and Mac):
-**iCap'n**, by ICap (it was "iCap'n: Tuner"; it's the app's one plugin, the tuner and the
-SysEx bridge below). It's a music effect (`aumf`: an audio effect that takes MIDI in) with a
+**iCap'n Tuner**, by ICap (it was "iCap'n"; the tuner and the SysEx bridge below; the app's
+other plugin, **iCap'n**, is the firmware as a MIDI plugin: `apple/PLUGIN.md`). It's a music effect (`aumf`: an audio effect that takes MIDI in) with a
 MIDI output named "Tuner". Its code is `apple/TunerKit`.
 
 - **Closed** (the start, and whenever the pedal says TUNER closed): bypassed. The audio
@@ -114,7 +114,7 @@ is the reference if it matters.
 
 ### Setting it up in AUM
 
-1. Add the guitar's input channel, and on it, as an effect, **iCap'n** (under
+1. Add the guitar's input channel, and on it, as an effect, **iCap'n Tuner** (under
    Audio Unit Extensions, ICap). Put it first, before anything that changes the pitch.
 2. In AUM's MIDI routing matrix:
    - the pedal's output (`iCap'n MIDI Controller`, or the radio's Mate) → iCap'n
@@ -129,7 +129,7 @@ is the reference if it matters.
 ### Setting it up in Loopy Pro
 
 1. On the input's channel strip (or the bus the guitar goes through), add an effect:
-   **iCap'n**.
+   **iCap'n Tuner**.
 2. In its MIDI routing (the audio unit's MIDI input and output): the pedal's MIDI
    into iCap'n, and iCap'n's MIDI output ("Tuner") to the pedal (or neither, with the bridge on).
 3. As in AUM: open the tuner from the pedal and play.
@@ -138,7 +138,7 @@ Neither has been tried on a real iPad with the pedal yet (TODO.md).
 
 ### Cubasis
 
-Cubasis drops SysEx, so there the plugin works through the bridge: add **iCap'n** as an
+Cubasis drops SysEx, so there the plugin works through the bridge: add **iCap'n Tuner** as an
 insert effect on the guitar's audio track, leave the bridge on, and nothing needs routing
 for the tuner. Not tried yet: "Testing the bridge" below is the first check.
 
@@ -218,7 +218,7 @@ case one doesn't reach the gear.
    targets, iCapn and iCapnTuner: apple/README.md), and open it once, so iOS registers the
    plugin.
 2. The pedal and the MiniLab 3 on the hub into the iPhone, as usual. Open Cubasis.
-3. On the guitar's audio track, add **iCap'n** as an insert effect (Audio Unit effects,
+3. On the guitar's audio track, add **iCap'n Tuner** as an insert effect (Audio Unit effects,
    ICap), and open its window. The line under the switch should name the pedal and the
    MiniLab: "The pedal: iCap'n MIDI Controller. Other gear: Minilab3 MIDI, ...".
 4. **In front:** tap Bridge test ▸, then Run test. Within a second, Answers should show

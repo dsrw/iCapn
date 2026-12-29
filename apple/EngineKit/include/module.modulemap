@@ -1,0 +1,4 @@
+module CIcapEngine {
+  header "icap_engine.h"
+  export *
+}

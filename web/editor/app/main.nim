@@ -75,6 +75,7 @@ proc focus_picked(key: cstring) {.importjs: "icapFocusPicked(#)".}
 proc clamp_menus() {.importjs: "icapClampMenus()".}
 proc bar_rows() {.importjs: "icapBarRows()".}
 proc native_app(): bool {.importjs: "(!!window.icapNative)".}
+proc in_plugin(): bool {.importjs: "(!!window.icapPlugin)".}   ## the "iCap'n" plugin's window (apple/PLUGIN.md)
   ## The panel's over the pedal (a narrow window; in the app, a sheet: native.js).
   ## A window too narrow for the panel beside the pedal (app.css): it opens over it.
 proc key_of(ev: Event): cstring {.importjs: "#.key".}
@@ -7519,9 +7520,12 @@ proc start() =
   mac = on_mac()
   dev = dev_flag()
   start_rigs()
-  if have_pedal_js() and $pedal_unavailable() == "" and $storage_get("icapn-pedal-id") != "" and
+  if have_pedal_js() and $pedal_unavailable() == "" and
+     ($storage_get("icapn-pedal-id") != "" or in_plugin()) and   # (the plugin's engine always there)
      $storage_get(PEDAL_OFF_KEY) != "1":
-    midi_allowed(proc (ok: bool) = (if ok: connect_now(false)))
+    if in_plugin():                             # (its Web MIDI is the plugin's: nothing to allow)
+      discard set_timeout(proc () = connect_now(false), 0)   # (once the page has drawn)
+    else: midi_allowed(proc (ok: bool) = (if ok: connect_now(false)))
   listen_storage(proc (key: cstring) = storage_changed($key))
   # Switches (when a click presses them: `click_use`), the jacks' switches, the push
   # and the encoder's buttons are pressed while held, wherever the pointer goes

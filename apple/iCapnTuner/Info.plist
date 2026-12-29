@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>iCap'n</string>
+	<string>iCap'n Tuner</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -32,7 +32,7 @@
 					<key>manufacturer</key>
 					<string>ICap</string>
 					<key>name</key>
-					<string>iCap'n</string>
+					<string>iCap'n: iCap'n Tuner</string>
 					<key>sandboxSafe</key>
 					<true/>
 					<key>subtype</key>

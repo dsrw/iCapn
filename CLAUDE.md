@@ -175,6 +175,11 @@ Two layers (see memory `icaptain-binding-layers`):
   makes the project (not in git); build the editor first (the app copies it in). The page's half
   (`web/editor/app/native.js`, `native_state` / `icap_app_do` in `main.nim`: the right side drawn
   into the panel's own document) is checked by `node sim/editor_app_selftest.mjs` (Chrome).
+  Two plugins come with it: "iCap'n Tuner" (`apple/TunerKit`) and "iCap'n" (`apple/PLUGIN.md`:
+  the firmware native as a MIDI plugin, the editor in its window; with a pedal plugged in the
+  editor edits it, else the plugin's engine). Its engine: `apple/build_engine.sh` (the host engine's
+  code as C for Apple's platforms, an xcframework in `apple/EngineKit`), then `cd apple/EngineKit &&
+  swift test`; the page's half: `node sim/editor_plugin_selftest.mjs` (Chrome).
 - ESP32-S3 (`ESP32-S3.md`: DIY boards `s3_devkitc`, `s3_supermini`, headless, BLE MIDI as the
   wireless port): `./build_esp32.sh` (ESP-IDF 5.5 in `~/esp/esp-idf-v5.5`; `ICAP_BOARD=`,
   extra args go to `idf.py`, e.g. `-p PORT flash monitor`). Its real binary on Espressif's QEMU:

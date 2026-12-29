@@ -49,7 +49,13 @@
 #define LV_MEM_CUSTOM 0
 #if LV_MEM_CUSTOM == 0
     /*Size of the memory available for `lv_mem_alloc()` in bytes (>= 2kB)*/
-    #define LV_MEM_SIZE (24U * 1024U)          /*[bytes]*/
+    #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8
+        /*A 64-bit host (the plugin's native engine, apple/build_engine.sh): its objects are about
+          twice the pedal's, so the pedal's pool would run out before the display is made*/
+        #define LV_MEM_SIZE (64U * 1024U)
+    #else
+        #define LV_MEM_SIZE (24U * 1024U)          /*[bytes]*/
+    #endif
 
     /*Set an address for the memory pool instead of allocating it as a normal array. Can be in external SRAM too.*/
     #define LV_MEM_ADR 0     /*0: unused*/

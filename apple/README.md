@@ -17,11 +17,18 @@ simulator); what's around them is UIKit:
   `pedal.js` connects as it does in Chrome; WKWebView has no Web MIDI of its own.
 - **Save as a file** goes to the system's file exporter; links out open in the browser.
 
-## The plugin (AUv3): the tuner and the SysEx bridge
+## The plugins (AUv3)
 
-`iCapnTuner` is an Audio Unit extension embedded in the app: **iCap'n** (`aumf`, `tunr`,
-`ICap`; it was "iCap'n: Tuner"), for AUM, Loopy Pro, Cubasis and other hosts. Two jobs
-(`TUNER.md`):
+Two Audio Unit extensions are embedded in the app, for AUM, Loopy Pro, Cubasis and other hosts:
+
+- **iCap'n** (`iCapnPlugin`: `aumi`, `icap`): the firmware as a MIDI plugin, with the editor in
+  its window: `PLUGIN.md`. Build its engine first: `apple/build_engine.sh`.
+- **iCap'n Tuner** (`iCapnTuner`: `aumf`, `tunr`): the tuner and the SysEx bridge, below.
+
+## The tuner plugin and the SysEx bridge
+
+`iCapnTuner` is **iCap'n Tuner** (`aumf`, `tunr`, `ICap`; it was "iCap'n", the only plugin).
+Two jobs (`TUNER.md`):
 
 - **The tuner.** Bypassed (the audio through, nothing analyzed) until the pedal says its
   tuner is open; then it detects the pitch (YIN) and sends it to the pedal as PITCH, a SysEx
@@ -74,6 +81,7 @@ popup).
 ```sh
 brew install xcodegen          # once
 web/editor/build.sh            # the editor (and sim/web/build.sh's output, which it uses)
+apple/build_engine.sh          # the "iCap'n" plugin's engine (EngineKit's xcframework, not in git)
 cd apple && xcodegen           # iCapn.xcodeproj (not kept in git)
 open iCapn.xcodeproj           # run on an iPhone, iPad or "My Mac"
 ```

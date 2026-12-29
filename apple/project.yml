@@ -9,6 +9,8 @@ options:
 packages:
   TunerKit:
     path: TunerKit
+  EngineKit:
+    path: EngineKit          # (its IcapEngine.xcframework: ../apple/build_engine.sh, first)
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -35,12 +37,13 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
     dependencies:
       - target: iCapnTuner       # (embedded: its PlugIns)
+      - target: iCapnPlugin
     preBuildScripts:
       - name: Copy the editor
         script: |
           "${SRCROOT}/copy_site.sh" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/site"
         basedOnDependencyAnalysis: false
-  # The plugin's AUv3, "iCap'n" (TUNER.md): the tuner, an audio effect with MIDI in and out, for AUM,
+  # The tuner's AUv3, "iCap'n Tuner" (TUNER.md): an audio effect with MIDI in and out, for AUM,
   # Loopy Pro and Cubasis, and the SysEx bridge between the pedal and other gear.
   iCapnTuner:
     type: app-extension
@@ -60,6 +63,36 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.icapn.editor.tuner
         PRODUCT_NAME: iCapnTuner
         INFOPLIST_FILE: iCapnTuner/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2,6"
+        SUPPORTS_MACCATALYST: YES
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
+        CODE_SIGN_STYLE: Automatic
+        APPLICATION_EXTENSION_API_ONLY: YES
+  # The plugin's AUv3, "iCap'n" (PLUGIN.md): a MIDI plugin with the firmware in it (EngineKit) and
+  # the editor in its window (the app's copy, MIDIBridge's Web MIDI with the engine as a port).
+  iCapnPlugin:
+    type: app-extension
+    platform: iOS
+    supportedDestinations: [iOS, macCatalyst]
+    sources:
+      - path: iCapnPlugin
+        excludes: ["Info.plist"]
+      - path: iCapn/MIDIBridge.swift
+      - path: iCapn/SiteSchemeHandler.swift
+      - path: iCapn/midi-shim.js
+        buildPhase: resources
+    dependencies:
+      - package: EngineKit
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: CoreMIDI.framework
+      - sdk: WebKit.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.icapn.editor.plugin
+        PRODUCT_NAME: iCapnPlugin
+        INFOPLIST_FILE: iCapnPlugin/Info.plist
         TARGETED_DEVICE_FAMILY: "1,2,6"
         SUPPORTS_MACCATALYST: YES
         DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO

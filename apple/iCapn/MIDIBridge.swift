@@ -7,8 +7,18 @@ import WebKit
 /// `onmidimessage`, `onstatechange`) and talks to this. Every source is listened to, a
 /// whole message at a time (SysEx put back together across packets, as Web MIDI delivers it);
 /// what comes in reaches the page in batches, one script call per run of the main queue.
+///
+/// In the plugin (apple/PLUGIN.md) it also offers a port of the process's own, the plugin's
+/// engine (`local`): listed after CoreMIDI's, so a pedal plugged in is the one the editor finds
+/// first; what the page sends it goes to `local.send`, and what the engine says comes in through
+/// `localReceived`.
 final class MIDIBridge: NSObject, WKScriptMessageHandler {
     static let handlerName = "icapMidi"
+    static let localID = "local"
+
+    /// The plugin's engine as a port: its name (a pedal's, so the editor connects to it), and
+    /// what takes the page's sends to it.
+    var local: (name: String, send: ([UInt8]) -> Void)?
 
     weak var webView: WKWebView?
     private var client = MIDIClientRef()
@@ -29,6 +39,9 @@ final class MIDIBridge: NSObject, WKScriptMessageHandler {
         case "open":
             start()
             sendPorts()
+        case "send" where body["id"] as? String == Self.localID:
+            guard let data = body["data"] as? [NSNumber] else { return }
+            local?.send(data.map { UInt8(truncating: $0) })
         case "send":
             guard let id = body["id"] as? String, let data = body["data"] as? [NSNumber] else { return }
             send(to: id, bytes: data.map { UInt8(truncating: $0) })
@@ -82,6 +95,10 @@ final class MIDIBridge: NSObject, WKScriptMessageHandler {
             let e = MIDIGetDestination(i)
             ports.append(["id": "out:\(Self.uniqueID(e))", "name": Self.name(e), "type": "output"])
         }
+        if let local {
+            ports.append(["id": Self.localID, "name": local.name, "type": "input"])
+            ports.append(["id": Self.localID, "name": local.name, "type": "output"])
+        }
         guard let json = try? JSONSerialization.data(withJSONObject: ports),
               let text = String(data: json, encoding: .utf8) else { return }
         webView?.evaluateJavaScript("window.icapMidiPorts && icapMidiPorts(\(text))")
@@ -112,12 +129,21 @@ final class MIDIBridge: NSObject, WKScriptMessageHandler {
         }
         parsers[id] = parser
         if messages.isEmpty { return }
+        queue(messages, from: "in:\(id)")
+    }
+
+    /// What the plugin's engine said (whole messages, from any thread), for the page.
+    func localReceived(_ message: [UInt8]) {
+        queue([message], from: Self.localID)
+    }
+
+    private func queue(_ messages: [[UInt8]], from id: String) {
         lock.lock()
-        for m in messages { pending.append(("in:\(id)", m)) }
-        let queue = !flushQueued
+        for m in messages { pending.append((id, m)) }
+        let first = !flushQueued
         flushQueued = true
         lock.unlock()
-        if queue { DispatchQueue.main.async { self.flush() } }
+        if first { DispatchQueue.main.async { self.flush() } }
     }
 
     private func flush() {
@@ -148,6 +174,20 @@ final class MIDIBridge: NSObject, WKScriptMessageHandler {
             return n.takeRetainedValue() as String
         }
         return ""
+    }
+}
+
+/// A script message handler that doesn't keep its target alive (WKUserContentController
+/// holds its handlers strongly).
+final class WeakHandler: NSObject, WKScriptMessageHandler {
+    private weak var target: WKScriptMessageHandler?
+
+    init(_ target: WKScriptMessageHandler) {
+        self.target = target
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(controller, didReceive: message)
     }
 }
 

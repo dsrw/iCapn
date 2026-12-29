@@ -492,17 +492,3 @@ final class EditorViewController: UIViewController, WKUIDelegate, WKNavigationDe
         webView.reload()
     }
 }
-
-/// A script message handler that doesn't keep its target alive (WKUserContentController
-/// holds its handlers strongly).
-final class WeakHandler: NSObject, WKScriptMessageHandler {
-    private weak var target: WKScriptMessageHandler?
-
-    init(_ target: WKScriptMessageHandler) {
-        self.target = target
-    }
-
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        target?.userContentController(controller, didReceive: message)
-    }
-}

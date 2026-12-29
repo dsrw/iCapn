@@ -14,8 +14,17 @@ final class SiteSchemeHandler: NSObject, WKURLSchemeHandler {
         self.root = root.standardizedFileURL
     }
 
+    /// The app's `site` folder: its own, or, in the plugin (an extension inside the app, which
+    /// has no copy of its own), the app's around it.
     static var bundled: SiteSchemeHandler {
-        SiteSchemeHandler(root: Bundle.main.resourceURL!.appendingPathComponent("site"))
+        let own = Bundle.main.resourceURL!.appendingPathComponent("site")
+        var app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()   // (…/X.app/PlugIns/Y.appex)
+        #if targetEnvironment(macCatalyst)
+        app = app.deletingLastPathComponent().appendingPathComponent("Resources")             // (…/X.app/Contents/PlugIns/Y.appex)
+        #endif
+        let fm = FileManager.default
+        let root = fm.fileExists(atPath: own.path) ? own : app.appendingPathComponent("site")
+        return SiteSchemeHandler(root: root)
     }
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {

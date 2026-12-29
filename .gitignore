@@ -62,3 +62,4 @@ tools/gear_library
 # SwiftPM builds (apple/TunerKit: swift test)
 .build/
 .swiftpm/
+apple/EngineKit/IcapEngine.xcframework/

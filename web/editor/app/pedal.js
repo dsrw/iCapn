@@ -176,7 +176,10 @@
       }
       if (options.mirror !== false) await root.IcapMirror?.load?.().catch((e) => console.warn('pedal: no mirror:', e.message));
       const pedal = new Pedal(transport, link, { ...options, firmware: firmware ?? null });
-      await pedal._find(options.uniqueId ?? options.lastId ?? storage.get(), !!options.uniqueId);
+      // (In the plugin, apple/PLUGIN.md, its ports' order decides, not the last pedal: a pedal
+      // plugged in comes first, the plugin's own engine last.)
+      const remembered = root.icapPlugin ? '' : storage.get();
+      await pedal._find(options.uniqueId ?? options.lastId ?? remembered, !!options.uniqueId);
       return pedal;
     }
 
