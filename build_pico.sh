@@ -55,8 +55,12 @@ fi
 # -d:pico flips config.nims into the device branch (cross switches live there
 # too, so this is self-consistent); we also pass them explicitly for clarity.
 echo ">> nim c -c -d:pico ./src/$MAIN.nim"
+# --panics:on: a Defect (an index out of range, a nil) ends the program where it
+# happens (Nim's exit, the SDK's _exit, a breakpoint with no debugger: a hard
+# fault, recovery.nim's isr_hardfault) instead of unwinding as an exception
+# nothing catches. No unwinding code after every call: 33 KB smaller.
 nim c -c \
-  -d:pico \
+  -d:pico --panics:on \
   -d:useLvgl \
   --cpu:arm --os:any \
   --mm:atomicArc -d:useMalloc -d:checkAbi \

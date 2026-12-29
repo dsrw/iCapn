@@ -61,7 +61,7 @@ if(EXISTS "${Imports}")
     ${NC}/@micaptain@shal@shal.nim.c ${NC}/@micaptain@sengine.nim.c ${NC}/@micaptain@sui@smodel.nim.c)
   set(HotLvgl                      # drawing: blending, glyphs, masks, styles, the object tree
     ${LV}/draw/sw/lv_draw_sw_blend.c ${LV}/draw/sw/lv_draw_sw_letter.c ${LV}/draw/lv_draw_mask.c
-    ${LV}/font/lv_font_fmt_txt.c ${LV}/misc/lv_style.c ${LV}/misc/lv_color.c ${LV}/misc/lv_tlsf.c
+    ${LV}/misc/lv_style.c ${LV}/misc/lv_color.c ${LV}/misc/lv_tlsf.c
     ${LV}/core/lv_obj_style.c ${LV}/core/lv_obj_pos.c ${LV}/core/lv_obj_draw.c ${LV}/core/lv_event.c
     ${LV}/hal/lv_hal_tick.c)
   set(HotSdk                       # the panel's SPI, the timer, malloc, USB's FIFOs
@@ -69,6 +69,9 @@ if(EXISTS "${Imports}")
     ${PICO_SDK_PATH}/lib/tinyusb/src/common/tusb_fifo.c)
   set_source_files_properties(${HotNim} ${HotLvgl} PROPERTIES COMPILE_OPTIONS "-w;-O3")
   set_source_files_properties(${HotSdk} PROPERTIES COMPILE_OPTIONS "-O3")
+  # Nim's runtime writes its panics and echoes to stderr with fwrite/fflush, which bring in
+  # newlib's stdio (7.7 KB). Nothing reads it on the pedal: icap_stdio.c has stubs in their place.
+  set_source_files_properties(${NC}/@psystem.nim.c PROPERTIES COMPILE_DEFINITIONS "fwrite=icap_fwrite;fflush=icap_fflush")
 
   # The app, linked for one slot.
   function(icap_app name origin)
@@ -84,6 +87,7 @@ if(EXISTS "${Imports}")
       icap_font_bold_40.c
       usb_descriptors.c
       icap_midi_host.c
+      icap_stdio.c
       icap_build.c
     )
 

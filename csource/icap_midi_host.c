@@ -24,7 +24,6 @@
 
 #include <string.h>
 #include <stdlib.h>
-#include <stdio.h>
 #include "tusb.h"
 #include "host/usbh_pvt.h"
 #include "icap_midi_host.h"
@@ -302,7 +301,14 @@ usbh_class_driver_t const* usbh_app_driver_get_cb(uint8_t* driver_count) {
 static void name_fallback(void) {
   uint16_t vid = 0, pid = 0;
   tuh_vid_pid_get(gear.daddr, &vid, &pid);
-  snprintf(gear.name, sizeof gear.name, "USB %04x:%04x", vid, pid);
+  /* "USB vvvv:pppp", by hand: snprintf would bring in newlib's printf (icap_stdio.c) */
+  static const char HEX[] = "0123456789abcdef";
+  char* o = gear.name;
+  memcpy(o, "USB ", 4); o += 4;
+  for (int i = 12; i >= 0; i -= 4) *o++ = HEX[(vid >> i) & 15];
+  *o++ = ':';
+  for (int i = 12; i >= 0; i -= 4) *o++ = HEX[(pid >> i) & 15];
+  *o = 0;
 }
 
 static void name_done(tuh_xfer_t* xfer) {

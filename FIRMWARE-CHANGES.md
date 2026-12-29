@@ -1976,3 +1976,21 @@ toe (11) and the boot message (31).
    (`Switch.more`, `OP_SW_EDGE`, the `record` step and "Drop its steps…" removed). The demo rigs are
    built again with it.
 
+101. **75 KB off the app** (the owner, 2026-12-29: "do 1, 2, 4 and 5" of a size review). The app is
+   572,804 B of its 655,360 B slot: 80 KB to spare, from 7.3. Nothing on the screen changes:
+   - Nim's panics on (`--panics:on`, `build_pico.sh`): a Defect (an index out of range, a nil)
+     ends the program where it happens instead of raising an exception nothing catches, so no
+     unwinding code follows every call (33.4 KB). Ending the program on the pedal is the SDK's
+     `_exit`, a breakpoint with no debugger, a hard fault: `isr_hardfault` (`hal/pico/recovery.nim`)
+     drops to BOOTSEL, or restarts a firmware on trial. Before, a Defect on core1 most likely left
+     the screen frozen while core0 played on.
+   - The bold 28 and 40 fonts compressed (lv_font_conv without `--no-compress`, `LV_USE_FONT_COMPRESSED`;
+     `lv_font_fmt_txt.c` at `-Os`, out of the hot files): 18.5 KB, drawing about 1.4% slower.
+   - One kerning table per typeface: the class mappings are the same at every size and the
+     values scale with it, so the regular 14 and 18 use the 28's and the bold 14, 18 and 28 the
+     40's (`.kern_scale`): at most 0.19 px from their own, 15.7 KB.
+   - No newlib stdio: Nim's runtime writes its messages with `fwrite`/`fflush`, renamed for
+     `system.nim.c` to stubs that drop them (`csource/icap_stdio.c`: the pedal has no stderr), and
+     the USB host's one `snprintf` is done by hand (7.7 KB).
+   Link-time optimization (17.6 KB more) waits for a dual-core run and the real pedal (TODO.md).
+

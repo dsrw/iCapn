@@ -58,7 +58,8 @@ function symbols(path) {
   }
   return out;
 }
-const SYM = symbols(join(ROOT, 'csource/build/icaptain_a.elf'));
+// ICAP_ELF: a build elsewhere's (ICAP_BUILD_DIR), with its uf2 copied to sim/icaptain-sim.uf2.
+const SYM = symbols(process.env.ICAP_ELF ?? join(ROOT, 'csource/build/icaptain_a.elf'));
 const HEAP0 = SYM.__end__, LIMIT = SYM.__HeapLimit, STACK_TOP = SYM.__StackTop, STACK_LIMIT = SYM.__StackLimit;
 const SRAM = 0x20000000;
 

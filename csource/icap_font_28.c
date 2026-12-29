@@ -2710,8 +2710,8 @@ static const int8_t kern_class_values[] = {
 };
 
 
-/*Collect the kern class' data in one place*/
-static const lv_font_fmt_txt_kern_classes_t kern_classes = {
+/*Collect the kern class' data in one place. Not static: icap_font_14.c and _18.c use it too, scaled*/
+const lv_font_fmt_txt_kern_classes_t icap_kern_regular = {
     .class_pair_values   = kern_class_values,
     .left_class_mapping  = kern_left_class_mapping,
     .right_class_mapping = kern_right_class_mapping,
@@ -2733,7 +2733,7 @@ static lv_font_fmt_txt_dsc_t font_dsc = {
     .glyph_bitmap = glyph_bitmap,
     .glyph_dsc = glyph_dsc,
     .cmaps = cmaps,
-    .kern_dsc = &kern_classes,
+    .kern_dsc = &icap_kern_regular,
     .kern_scale = 16,
     .cmap_num = 2,
     .bpp = 4,
