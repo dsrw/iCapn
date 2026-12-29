@@ -101,6 +101,15 @@ after a gap. Core1, before a pass (nothing taken yet):
    be sent: only the model. On the pedal that's one full redraw; a list
    scrolled away from its selection scrolls back to it.
 
+   **Accepted (the owner, 2026-12-28):** that jump, when an editor connects or
+   the mirror asks for a new start, stays. Avoiding it means sending the render
+   state too (every list's scroll offset, LVGL's objects and timers,
+   `render.nim`'s globals) and keeping it in step on both ends, the complexity
+   this design leaves out; the selection itself never moves, and the owner
+   hadn't noticed it in use. Should it come to bother anyone, the cheapest fix
+   is the scroll offsets alone: sent with the snapshot and set after the
+   first `draw`.
+
 The mirror (`take_sync`) takes the snapshot only once it's all there and
 makes sense; before then nothing it runs changes.
 
