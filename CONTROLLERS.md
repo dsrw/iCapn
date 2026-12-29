@@ -290,9 +290,9 @@ a control's steps change each one's page.
   pedal's otherwise). The editor's tabs go to one with SysEx DO 0 and the id
   `<gear>.page=<page>` (the program's `applies`).
 
-The editor (ADVANCED-EDITOR.md, "Pages"): the controller's panel's Pages
-(add, name, order, delete), tabs on its drawing, a control's "The same on
-every page". Checked by `test_rules` ("pages: a knob, a fader or a pad its
+The editor (ADVANCED-EDITOR.md, "Pages"): tabs on its drawing as the pedal's
+(+ for another; a page's settings: name, what's on it, order, delete), a
+control's "The same on every page". Checked by `test_rules` ("pages: a knob, a fader or a pad its
 own on each of its controller's pages", "mirrors: one page's control") and
 `test_editor_model` ("pages: a controller's own").
 

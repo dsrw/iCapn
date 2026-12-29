@@ -798,11 +798,15 @@ connected to leave each from the side facing the other, at the nearest point of 
   rename, move or delete come back with the rig. The pedal has at most 8
   pages: a rig with more can't go (the ⚠ says so). These are the pedal's
   alone: there are no pages of the rig's.
-- **A controller's pages** are its own (CONTROLLERS.md, "Pages"): its panel's
-  Pages, at the end (+ Page; each one's name, Earlier / Later, Delete), and
-  with two or more, tabs on its drawing (the one it's on lit; a click takes it
-  there, on the pedal too: SysEx DO `<gear>.page=<page>`, and the pedal
-  saying its `<gear>.page` memory moves them). Steps change its page as the
+- **A controller's pages** are its own (CONTROLLERS.md, "Pages"), handled as
+  the pedal's: tabs on its drawing (the one it's on lit; + adds one and goes
+  there; a click takes it there, on the pedal too: SysEx DO `<gear>.page=<page>`,
+  and the pedal saying its `<gear>.page` memory moves them; a select-click or
+  ✎ opens the page's settings: its name, the pads and knobs on it, Earlier /
+  Later, Delete; drag them to reorder). The tabs and the page's settings are
+  the pedal's own (`page_tabs`, `page_panel`, given whose pages), and in a short
+  window they shrink with its drawing as the pedal's do. Its gear panel has
+  nothing of pages, as the pedal's own hasn't. Steps change its page as the
   pedal's: Choose its Page, or Next / Previous. Its pads, knobs, faders and
   encoder are the same on every page as they start (adding a page leaves them
   so); a panel's "The same on every page" turned off gives each page its own,

@@ -401,6 +401,7 @@ proc say(text: string, act: proc () = nil, label = "Undo") =
   notice_timer = set_timeout(proc () = notice = ""; redraw(), 6000)
 
 var ctl_pages: Table[string, string]
+var ctl_pages_coming: seq[string]          # controllers to take to their page shown once the upload's in (a page just added)
   ## The page each controller with pages is on (CONTROLLERS.md, "Pages": each its own),
   ## as the pedal says (its `<gear>.page` memory) or its tabs here took it.
 
@@ -482,17 +483,30 @@ var updating: Updating            ## Update to the list's map, open
 var adding_all = false            ## every result shown
 var sim_board = ""                 ## the board the simulator runs as ("": the STD10)
 
+proc page_key(owner, id: string): string =
+  ## A page as a selection's id: the pedal's its id, a controller's "<gear>/<page>".
+  if owner == PEDAL_ID: id else: owner & "/" & id
+
+proc page_split(key: string): (string, string) =
+  ## A page selection's id: whose (the pedal, or a controller) and which.
+  let k = key.find('/')
+  if k < 0: (PEDAL_ID, key) else: (key[0 ..< k], key[k + 1 .. ^1])
+
+proc page_ok(key: string): bool =
+  let (owner, id) = page_split(key)
+  (owner == PEDAL_ID or doc.gear(owner) != nil) and doc.page_index(id, owner) >= 0
+
 proc valid_sel() =
   let ok = case sel.t
     of "gear": doc.gear(sel.id) != nil
     of "group": doc.group(sel.id) != nil
-    of "page": doc.page_index(sel.id) >= 0
+    of "page": page_ok(sel.id)
     else: true
   if not ok: sel = Sel()
   var keep: seq[Sel]
   for h in hist:
     if (h.t == "gear" and doc.gear(h.id) == nil) or (h.t == "group" and doc.group(h.id) == nil) or
-       (h.t == "page" and doc.page_index(h.id) < 0): continue
+       (h.t == "page" and not page_ok(h.id)): continue
     keep.add h
   hist = keep
   if group_edit != "" and doc.group(group_edit) == nil: group_edit = ""
@@ -809,6 +823,7 @@ const PEDAL_RIG_OLD = "The pedal's rig was saved in an older format, so it can't
 proc pedal_rig(p: JsSim): PedalRig
 proc live_take(l: Live)
 proc page_in_step()
+proc pedal_do(toggle: bool, id: string)
 
 const
   RETRY_MS = 1000         ## someone's using its menus: try again this often
@@ -1575,7 +1590,12 @@ proc go_to_page(id: string) =
 
 proc page_in_step() =
   ## After an upload: the pedal's page is the one shown here (a page added,
-  ## or the pages moved, changes which page its number is).
+  ## or the pages moved, changes which page its number is); a controller's
+  ## page just added, it goes there too.
+  if sim != nil:
+    for gid in ctl_pages_coming:
+      if doc.paged(gid): pedal_do(false, memory_name(gid, PEDAL_PAGE) & "=" & cur_page(gid))
+    ctl_pages_coming = @[]
   if not doc.paged or page_going != "" or sim == nil: return
   let k = doc.page_index(cur_page())
   if k >= 0 and k != pedal_page: go_to_page(cur_page())
@@ -1638,8 +1658,10 @@ proc sel_label(s: Sel): string =
     let g = doc.gear(s.id[0 ..< k])
     g.name_of(s.id[0 ..< k]) & " " & g.find_part(s.id[k + 1 .. ^1]).name_of("?")
   of "page":
-    let k = doc.page_index(s.id)
-    "Page: " & (if k >= 0: doc.pages[k].name_of(s.id) else: "?")
+    let (owner, id) = page_split(s.id)
+    let k = doc.page_index(id, owner)
+    (if owner == PEDAL_ID: "" else: doc.gear(owner).name_of(owner) & " ") &
+      "Page: " & (if k >= 0: doc.pages(owner)[k].name_of(id) else: "?")
   of "settings": "Settings"
   of "rig": (if drawn.present: "The pedal" else: "This rig")
   of "gear": doc.gear(s.id).name_of(s.id)
@@ -2538,21 +2560,68 @@ proc go_to_ctl_page(gid, id: string) =
   pedal_do(false, memory_name(gid, PEDAL_PAGE) & "=" & id)
   redraw()
 
-proc ctl_page_tab(gid: string, k: int): VNode =
-  let pg = doc.pages(gid)[k]
-  let id = pg{"id"}.get_str
-  build_html(button(class = "ptab" & (if id == cur_page(gid): " on" else: ""), `data-ctlpage` = id,
-                    title = "The " & doc.gear(gid).name_of(gid) & " to this page (its own: the pedal's are separate)")):
-    text pg.name_of("Page " & $(k + 1))
-    proc onclick(ev: Event, n: VNode) =
-      stop_click(ev)
-      if picking == nil and group_edit == "": go_to_ctl_page(gid, id)
+proc go_to_owner_page(owner, id: string) =
+  if owner == PEDAL_ID: go_to_page(id) else: go_to_ctl_page(owner, id)
 
-proc ctl_page_tabs(gid: string): VNode =
-  ## A controller's own pages (CONTROLLERS.md, "Pages"): the one shown, the others to go to.
-  build_html(tdiv(class = "pages ctlpages")):
+proc page_tab(owner: string, k: int): VNode =
+  ## A page's tab, the pedal's or a controller's (its own pages): a click takes it there (on
+  ## the pedal too), a select-click or ✎ opens its settings; dragged, they move.
+  let pedal = owner == PEDAL_ID
+  let pg = doc.pages(owner)[k]
+  let id = pg{"id"}.get_str
+  let key = page_key(owner, id)
+  let paged = doc.paged(owner)
+  let here = cur_page(owner)
+  let uses = not quiet() and sel.t in ["gear", "group"] and id != here and
+    doc{"controls"}.get_elems.any_it(it{"page"}.get_str == id and it.owner_of == owner and (sel.t, sel.id) in it.control_targets)
+  let cls = "ptab" & (if id == here or not paged: " on" else: "") & (if sel.t == "page" and sel.id == key: " sel" else: "") &
+            (if uses: " rel" else: "")
+  let who = if pedal: "pedal" else: doc.gear(owner).name_of(owner)
+  let open_page = proc () =
+    if picking != nil or group_edit != "": return
+    if paged and id != here: go_to_owner_page(owner, id)
+    select("page", key)
+  result = build_html(button(class = cls, `data-id` = key, `data-page` = id,
+                            title = if paged: "The " & who & " to this page (" & select_words() & "-click: its settings)"
+                                    else: "The page's settings")):
+    text pg.name_of("Page " & $(k + 1))
+    if pedal and not doc.goes_elsewhere(id):
+      span(class = "warn", title = "No switch on this page goes to another page"): text "!"
+    if paged:
+      span(class = "pedit", title = "This page's settings: its name, its order", `data-pedit` = key):
+        text "✎"
+        proc onclick(ev: Event, n: VNode) =
+          stop_click(ev)
+          open_page()
+    proc onclick(ev: Event, n: VNode) =
+      # A tab takes the pedal (or the controller) to its page (the editor's page is
+      # the pedal's); ⌘-click (Ctrl) opens its settings, leaving it where it is (the
+      # only page: a click does). (The click setting is the switches': not the tabs'.)
+      let c = click_does(CLICK_PLAY, ev.meta_key, ev.ctrl_key, ev.alt_key, mac)
+      if not paged: open_page()
+      elif c.select and not c.press:            # (it stays where it is)
+        if picking == nil and group_edit == "": select("page", key)
+      elif c.press: go_to_owner_page(owner, id)
+  if paged: result.set_attr("data-drag", "page")
+
+proc page_tabs(owner: string): VNode =
+  ## The pedal's pages, or a controller's, under its drawing: a tab each, and + for another.
+  let pedal = owner == PEDAL_ID
+  result = build_html(tdiv(class = if pedal: "pages" else: "pages ctlpages")):
     span(class = "plabel"): text "Pages"
-    for k in 0 ..< doc.pages(gid).len: ctl_page_tab(gid, k)
+    for k in 0 ..< doc.pages(owner).len: page_tab(owner, k)
+    button(class = "ptab add", title = (if pedal: "Another page: a different set of switch assignments, switched with a “Go to page” step"
+                                         else: "Another page: a different set of jobs for the " & doc.gear(owner).name_of(owner) &
+                                               "'s pads and knobs, switched with a step choosing its Page")):
+      text "+"
+      proc onclick(ev: Event, n: VNode) =
+        var id = ""
+        edit(proc (d: JsonNode) = id = d.add_page(owner))
+        if pedal: go_to_page(id)               # (once the pedal has it: `page_in_step`)
+        else:
+          ctl_pages[owner] = id                # (the pedal too, once it has it: `page_in_step`)
+          if owner notin ctl_pages_coming: ctl_pages_coming.add owner
+        select("page", page_key(owner, id))
 
 proc pad_rows(rel: seq[(string, string)]): VNode =
   ## Each controller (CONTROLLERS.md) drawn as the pedal is: a panel of its
@@ -2567,36 +2636,37 @@ proc pad_rows(rel: seq[(string, string)]): VNode =
       tdiv(class = "sec band padrow" & (if arturia or g.dials.len + g.faders.len > 0: " wide" else: "") &
                    (if k mod 2 == 1: " alt" else: "") & band_cls(gid)):
         band_head(gid, g.name_of(gid), pad_link(gid, arturia))
-        if not folded(gid) and doc.paged(gid): ctl_page_tabs(gid)
         if not folded(gid):
           let picked = item_class("gear", gid, rel)
-          tdiv(class = "lab fit" & (if picked in ["sel", "rel"]: " " & picked else: ""), onclick = lab_click(gid),
-               title = (if quiet(): "The " & g.name_of(gid) & ": " & select_words() & "-click around its knobs and pads for its settings"
-                        else: "The " & g.name_of(gid) & ": click around its knobs and pads for its settings")):
-            if arturia or g.dials.len + g.faders.len > 0:
-              tdiv(class = "labtop"):
-                if arturia:
-                  tdiv(class = "lableft"):
-                    lab_screen(gid)
-                    lab_encoder(gid, rel)
-                if g.dials.len > 0:
-                  tdiv(class = "dialcells"):
-                    for p in g.dials: dial_cell(gid, p, rel)
-                if g.faders.len > 0:
-                  tdiv(class = "fadercells"):
-                    for p in g.faders: dial_cell(gid, p, rel)
-            if g.pads.len > 0:
-              let banked = arturia and g.pads.len > PADS_A_BANK
-              let bank = if banked: lab_bank.get_or_default(gid, 0) else: 0
-              if banked:
-                # (picking: dimmed when none of its pads is one it picks, in either bank)
-                let off = choosing() and g.pads.all_it(item_class("pad", gid & "/" & it.part_id, rel) in ["dimmed", ""])
-                tdiv(class = "seg padbank" & (if off: " dimmed" else: ""), role = "group", `aria-label` = "Pad bank"):
-                  bank_button(gid, 0, bank, off)
-                  bank_button(gid, 1, bank, off)
-              tdiv(class = "padcells"):
-                for k, p in g.pads:
-                  if not banked or k div PADS_A_BANK == bank: pad_cell(gid, p, rel)
+          tdiv(class = "fit"):                     # (a short window: scaled to fit, its tabs too, as the pedal's)
+            tdiv(class = "lab" & (if picked in ["sel", "rel"]: " " & picked else: ""), onclick = lab_click(gid),
+                 title = (if quiet(): "The " & g.name_of(gid) & ": " & select_words() & "-click around its knobs and pads for its settings"
+                          else: "The " & g.name_of(gid) & ": click around its knobs and pads for its settings")):
+              if arturia or g.dials.len + g.faders.len > 0:
+                tdiv(class = "labtop"):
+                  if arturia:
+                    tdiv(class = "lableft"):
+                      lab_screen(gid)
+                      lab_encoder(gid, rel)
+                  if g.dials.len > 0:
+                    tdiv(class = "dialcells"):
+                      for p in g.dials: dial_cell(gid, p, rel)
+                  if g.faders.len > 0:
+                    tdiv(class = "fadercells"):
+                      for p in g.faders: dial_cell(gid, p, rel)
+              if g.pads.len > 0:
+                let banked = arturia and g.pads.len > PADS_A_BANK
+                let bank = if banked: lab_bank.get_or_default(gid, 0) else: 0
+                if banked:
+                  # (picking: dimmed when none of its pads is one it picks, in either bank)
+                  let off = choosing() and g.pads.all_it(item_class("pad", gid & "/" & it.part_id, rel) in ["dimmed", ""])
+                  tdiv(class = "seg padbank" & (if off: " dimmed" else: ""), role = "group", `aria-label` = "Pad bank"):
+                    bank_button(gid, 0, bank, off)
+                    bank_button(gid, 1, bank, off)
+                tdiv(class = "padcells"):
+                  for k, p in g.pads:
+                    if not banked or k div PADS_A_BANK == bank: pad_cell(gid, p, rel)
+            page_tabs(gid)
 
 proc exp_row(j: int, rel: seq[(string, string)]): VNode =
   let c = doc.control(exp_slot(j))
@@ -2663,53 +2733,6 @@ proc enc_button(rel: seq[(string, string)]): VNode =
 
 # (A closure made in a loop shares the loop's variables in Nim, so each row
 # with its own handlers is built by a proc of its own.)
-
-proc page_tab(k: int): VNode =
-  let pg = doc.pages[k]
-  let id = pg{"id"}.get_str
-  let uses = not quiet() and sel.t in ["gear", "group"] and id != cur_page() and
-    doc{"controls"}.get_elems.any_it(it{"page"}.get_str == id and (sel.t, sel.id) in it.control_targets)
-  let cls = "ptab" & (if id == cur_page() or not doc.paged: " on" else: "") & (if sel.t == "page" and sel.id == id: " sel" else: "") &
-            (if uses: " rel" else: "")
-  let open_page = proc () =
-    if picking != nil or group_edit != "": return
-    if id != cur_page(): go_to_page(id)
-    select("page", id)
-  result = build_html(button(class = cls, `data-id` = id,
-                            title = if doc.paged: "The pedal to this page (" & select_words() & "-click: its settings)"
-                                    else: "The page's settings")):
-    text pg.name_of("Page " & $(k + 1))
-    if not doc.goes_elsewhere(id):
-      span(class = "warn", title = "No switch on this page goes to another page"): text "!"
-    if doc.paged:
-      span(class = "pedit", title = "This page's settings: its name, its order", `data-pedit` = id):
-        text "✎"
-        proc onclick(ev: Event, n: VNode) =
-          stop_click(ev)
-          open_page()
-    proc onclick(ev: Event, n: VNode) =
-      # A tab takes the pedal to its page (the editor's page is the pedal's);
-      # ⌘-click (Ctrl) opens its settings, leaving the pedal where it is (the
-      # only page: a click does).
-      # (The click setting is the switches': not the tabs'.)
-      let c = click_does(CLICK_PLAY, ev.meta_key, ev.ctrl_key, ev.alt_key, mac)
-      if not doc.paged: open_page()
-      elif c.select and not c.press:            # (the pedal stays where it is)
-        if picking == nil and group_edit == "": select("page", id)
-      elif c.press: go_to_page(id)
-  if doc.paged: result.set_attr("data-drag", "page")
-
-proc page_tabs(rel: seq[(string, string)]): VNode =
-  result = build_html(tdiv(class = "pages")):
-    span(class = "plabel"): text "Pages"
-    for k in 0 ..< doc.pages.len: page_tab(k)
-    button(class = "ptab add", title = "Another page: a different set of switch assignments, switched with a “Go to page” step"):
-      text "+"
-      proc onclick(ev: Event, n: VNode) =
-        var id = ""
-        edit(proc (d: JsonNode) = id = d.add_page())
-        go_to_page(id)                         # (once the pedal has it: `page_in_step`)
-        select("page", id)
 
 proc example_item(k: int): VNode =
   button_to(EXAMPLE_DOCS[k][1], proc () =
@@ -3584,7 +3607,7 @@ proc left(): VNode =
                     for j in 1 .. drawn.jacks: exp_row(j, rel)
                   if drawn.encoder: enc_button(rel)
           elif empty_rig(): start_card()
-          page_tabs(rel)
+          page_tabs(PEDAL_ID)
     pad_rows(rel)
 
 # --- the right: the pedal's screen and how things work ----------------------------------------------
@@ -4493,7 +4516,8 @@ proc drag_drop() =
   of "group":
     if to != doc.group_ids.find(id): edit(proc (d: JsonNode) = d.move_group(id, to))
   of "page":
-    if to != doc.page_index(id): edit(proc (d: JsonNode) = d.move_page_to(id, to))
+    let (owner, pid) = page_split(id)
+    if to != doc.page_index(pid, owner): edit(proc (d: JsonNode) = d.move_page_to(pid, to, owner))
   of "step":
     let k = drag.k
     if to != k: edit_steps(drag.at, proc (d, xs: JsonNode) = xs.move_item(k, to))
@@ -6622,29 +6646,6 @@ proc pedal_parts(): VNode =
 
 proc rig_panel(): VNode
 
-proc ctl_page_row(gid: string, k: int): VNode =
-  let pg = doc.pages(gid)[k]
-  let id = pg{"id"}.get_str
-  build_html(tdiv(class = "field pagerow")):
-    text_in(pg.name_of(""), "Page " & $(k + 1) & "'s name", proc (v: string) =
-      if v != "": edit(proc (d: JsonNode) = d.ensure_pages(gid)[k]["name"] = %v), "in name", "Page " & $(k + 1))
-    order_buttons(k, doc.pages(gid).len, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to, gid)))
-    button_to("Delete", proc () =
-      deleted("Deleted the page " & pg.name_of(id) & ".", proc (d: JsonNode) = d.delete_page(id, gid)), "btn small danger")
-
-proc ctl_pages_block(gid: string): VNode =
-  ## A controller's own pages (CONTROLLERS.md, "Pages"): named, in order, added and deleted.
-  build_html(tdiv):
-    h4: text "Pages"
-    if not doc.paged(gid):
-      hint("One page. Another gives its pads and knobs a second set of jobs, each the same on every page " &
-           "until its panel says otherwise. Its pages are its own: the pedal's, and other controllers', are separate.")
-    else:
-      for k in 0 ..< doc.pages(gid).len: ctl_page_row(gid, k)
-      hint("A step choosing its Page (Next, Previous, Go to) changes it, from any control; its tabs here do too. " &
-           "Several such steps change several controllers' pages at once.")
-    button_to("+ Page", proc () = edit(proc (d: JsonNode) = discard d.add_page(gid)), "btn small")
-
 proc gear_panel(id: string): VNode =
   if id == PEDAL_ID: return rig_panel()
   let g = doc.gear(id)
@@ -6764,7 +6765,6 @@ proc gear_panel(id: string): VNode =
           for p in g.pads: pad_row(id, p)
       if g.is_controller:
         controller_block(id)
-        ctl_pages_block(id)
       h4: text "It can also"
       tdiv(class = "adds"):
         button_to(if ts.len == 0: "+ On and off" else: "+ Another on and off", proc () =
@@ -7038,52 +7038,78 @@ proc enc_panel(): VNode =
       hint("Holding it always opens the pedal's settings, so pushing it is for short presses.")
       followers_block(ENC_SLOT)
 
-proc page_switch_item(id: string, i: int, c: JsonNode): VNode =
+proc page_slots(owner: string): seq[Slot] =
+  ## What a page has: the pedal's footswitches, or a controller's pads, knobs, faders and encoder.
+  if owner == PEDAL_ID:
+    for i in 1 .. drawn.switches: result.add sw_slot(i)
+  else:
+    let g = doc.gear(owner)
+    for p in g.pads: result.add pad_slot(owner, p.part_id)
+    for p in g.dials & g.faders & g.encoders: result.add doc.dial_slot(owner, p.part_id)
+
+proc page_item(owner, id: string, s: Slot, c: JsonNode): VNode =
+  let pedal = owner == PEDAL_ID
+  let name = if pedal: "Footswitch " & $s.index
+             else: (let pid = s.pad[s.pad.find('/') + 1 .. ^1]; doc.gear(owner).find_part(pid).name_of(pid))
+  let (t, sid) = if pedal: ("switch", $s.index) elif s.kind == "pad": ("pad", s.pad) else: ("dial", s.pad)
   build_html(li):
     a(class = "go"):
-      text "Footswitch " & $i & (if label_text(c) != "": " · " & label_text(c) else: "")
+      text name & (if label_text(c) != "": " · " & label_text(c) else: "")
       proc onclick(ev: Event, v: VNode) =
-        page = id
-        select("switch", $i, push_history = true)
-    if doc.shared(sw_slot(i)): span(class = "hint"): text " every page"
+        if pedal: page = id else: ctl_pages[owner] = id
+        select(t, sid, push_history = true)
+    if doc.shared(s): span(class = "hint"): text " every page"
 
-proc page_panel(id: string): VNode =
-  let k = doc.page_index(id)
-  let pg = doc.pages[k]
+proc page_panel(owner, id: string): VNode =
+  ## A page's settings, the pedal's or a controller's: its name, what's on it, its order.
+  let pedal = owner == PEDAL_ID
+  let k = doc.page_index(id, owner)
+  let pg = doc.pages(owner)[k]
+  let n = doc.pages(owner).len
+  let paged = doc.paged(owner)
+  let who = if pedal: "pedal" else: doc.gear(owner).name_of(owner)
   build_html(tdiv(class = "form")):
-    tdiv(class = "kind"): text(if doc.paged: "Page " & $(k + 1) & " of " & $doc.pages.len else: "Page")
+    tdiv(class = "kind"):
+      text (if pedal: "" else: who & " · ") & (if paged: "Page " & $(k + 1) & " of " & $n else: "Page")
     text_in(pg.name_of(""), "Name", proc (v: string) =
-      if v != "": edit(proc (d: JsonNode) = d.ensure_pages[k]["name"] = %v), "in name", "Page " & $(k + 1))
-    if not doc.goes_elsewhere(id):
+      if v != "": edit(proc (d: JsonNode) = d.ensure_pages(owner)[k]["name"] = %v), "in name", "Page " & $(k + 1))
+    if pedal and not doc.goes_elsewhere(id):
       p(class = "warn-box"): text "No switch on this page goes to another page: once the pedal is here, it stays here. Give a switch a “Go to page” step, or make one the same on every page."
-    h4: text "Switches"
+    h4: text(if pedal: "Switches" else: "Pads and knobs")
     ul(class = "used"):
       var any = false
-      for i in 1 .. drawn.switches:
-        let c = doc.control(sw_slot(i), id)
-        if c != nil and (c{"label"} != nil or c{"on"} != nil):
+      for s in page_slots(owner):
+        let c = doc.control(s, id)
+        if c != nil and (not pedal or c{"label"} != nil or c{"on"} != nil):
           any = true
-          page_switch_item(id, i, c)
+          page_item(owner, id, s, c)
       if not any: li(class = "hint"): text "None set up yet."
-    if not doc.paged:
-      hint("It's the only page. Add another with + under the pedal to give the switches a second set of jobs.")
+    if not paged:
+      hint(if pedal: "It's the only page. Add another with + under the pedal to give the switches a second set of jobs."
+           else: "It's the only page. Add another with + under the " & who & " to give its pads and knobs a second " &
+                 "set of jobs. Its pages are its own: the pedal's, and other controllers', are separate.")
     else:
-      hint("The expression pedals and the encoder are the same on every page.")
-      h4: text "When the pedal goes to it"
-      let root = "page:" & id
-      if has_part_steps(root): steps_editor(doc_steps_of(root), root)
+      if pedal:
+        hint("The expression pedals and the encoder are the same on every page.")
+        h4: text "When the pedal goes to it"
+        let root = "page:" & id
+        if has_part_steps(root): steps_editor(doc_steps_of(root), root)
+        else:
+          hint("Steps that run whenever the pedal goes to this page: by a switch's step, the encoder or a group (not when it starts on it).")
+          tdiv: part_steps_add(root, "+ Add a step")
       else:
-        hint("Steps that run whenever the pedal goes to this page: by a switch's step, the encoder or a group (not when it starts on it).")
-        tdiv: part_steps_add(root, "+ Add a step")
+        hint("A pad or knob is the same on every page until its panel says otherwise. A step choosing the " & who &
+             "'s Page (Go to, Next, Previous) changes it, from any control; several such steps change several controllers' pages at once.")
       h4: text "Order"
-      order_buttons(k, doc.pages.len, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to)))
+      order_buttons(k, n, proc (to: int) = edit(proc (d: JsonNode) = d.move_page_to(id, to, owner)))
       hint("“Next page” and “Previous page” go in this order, and wrap around. Drag the tabs to move them too.")
       tdiv(class = "danger-zone"):
         button_to("Delete this page", proc () =
           let name = pg.name_of(id)
-          deleted("Deleted the page " & name & ".", proc (d: JsonNode) = d.delete_page(id))
-          page = doc.page_ids[0]
-          sel = Sel(t: "page", id: page), "btn danger")
+          deleted("Deleted the page " & name & (if pedal: "" else: " of the " & who & "'s") & ".", proc (d: JsonNode) = d.delete_page(id, owner))
+          let first = doc.page_ids(owner)[0]
+          if pedal: page = first else: ctl_pages[owner] = first
+          sel = Sel(t: "page", id: page_key(owner, first)), "btn danger")
 
 proc color_row(n: int): VNode =
   ## One palette color.
@@ -7288,7 +7314,9 @@ proc detail_panel(): VNode =
   of "enc": enc_panel()
   of "pad": pad_panel(sel.id)
   of "dial": dial_panel(sel.id)
-  of "page": page_panel(sel.id)
+  of "page":
+    let (owner, id) = page_split(sel.id)
+    page_panel(owner, id)
   of "rig": rig_panel()
   else: settings_panel()
 
