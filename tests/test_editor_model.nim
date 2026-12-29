@@ -14,7 +14,7 @@ from ../src/icaptain/models/config import default_config, advanced_src
 from ../src/icaptain/rig import rig_fingerprint
 from ../src/icaptain/board_io import board_to_json
 from ../src/icaptain/boards import S3_DEVKITC, STD10
-from ../src/icaptain/engine import Engine, init, switch_edge
+from ../src/icaptain/rules/standard import compile_standard, with_standard
 from ../src/icaptain/models/midi import MidiKind
 from ../src/icaptain/models/controls import SEND_PAD
 from ../src/icaptain/controllers import MINILAB_KNOB_CCS, MINILAB_FADER_CCS, MINILAB_FIRST_NOTE, MINILAB_PADS, MINILAB_CHANNEL, MINILAB_PAD_CHANNEL
@@ -25,7 +25,7 @@ from ../tools/gear_library import OUT_FILE, library_source, records, check_recor
   parse_device, parse_meanings, find, convert, without_sources, CcKind, CcFrom, ParsedCc, ParsedDevice, OpenMidi, CC_RANGE, CC_TOGGLE,
   CC_MOMENTARY, CC_TRIGGER, CC_CHOICE, FROM_PROSE, FROM_ENTRIES, FROM_ENTRY, FROM_RANGE
 from ../src/icaptain/rules/program import Program, init, count, str, state_id, H_STATES, CK_SWITCH, EV_PRESS, EV_RELEASE, InboundEvent, MsgKind, IE_NOTE, MK_NOTE
-from ../src/icaptain/rules/player import Player, init, switch_edge, tick, knob_editing
+from ../src/icaptain/rules/player import Player, init, switch_edge, tick, knob_editing, take_routed
 from ../src/icaptain/rules/program import H_HOLD_MS, hdr
 from ../src/icaptain/rules/runtime import Runtime, led, init, value, keep, restore, switch_event, control_at, inbound, advance_to, light, touched, power_on, power_changed, set_page
 
@@ -41,27 +41,29 @@ proc pl_hold_ms(d: JsonNode): int =
 
 proc presses(up: Upload, n: int): seq[(MsgKind, int, int, int)] =
   ## Switches 1..n pressed in turn on the pedal: what it sends (kind, channel,
-  ## number, value), those in the program from it, the rest from their records.
+  ## number, value), those in the program from it, the rest from their records
+  ## (the pedal's own section, `compile_standard`).
   var cfg = default_config()
   load_config_blob(up.config, cfg)
-  var e = Engine.init(cfg, STD10)
   var rt: Runtime
+  var editor: Program
   if up.program.len > 0:
-    rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+    editor = Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len)
+    rt = Runtime.init(editor)
+  var std = compile_standard(cfg, editor)
+  var pl = Player.init(editor.with_standard(std), cfg.switches.len, cfg.expression.len)
   for k in 1 .. n:
     if "switch " & $k in up.advanced:
       rt.switch_event(rt.control_at(CK_SWITCH, k), EV_PRESS)
       for m in rt.sent: result.add (m.kind, m.channel, m.number, m.value)
       rt.sent.set_len 0
     else:
-      e.switch_edge(k - 1, true)
-      for o in e.pending:
-        let m = o.msg
+      pl.switch_edge(k - 1, true, 0)
+      for (m, _) in pl.take_routed():
         result.add ((case m.kind
                      of MIDI_CC: MK_CC
                      of MIDI_PROGRAM_CHANGE: MK_PC
                      else: MK_NOTE), int(m.channel), int(m.data1), int(m.data2))
-      e.pending.set_len 0
 
 proc bare_pedal(d: JsonNode): JsonNode =
   ## An example with nothing of the Pedal's own (snapshot-groups' amp list

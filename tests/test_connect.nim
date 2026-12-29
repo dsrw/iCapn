@@ -313,14 +313,14 @@ suite "connecting the editor (core0)":
     app.hal.sw_down[0] = false
     discard app.pass()
     check app.midi_of() == @[@[0xB0'u8, 1, 0]]
-    let led_before = app.engine.sw[3].led
+    let led_before = app.look(3)
     app.hal.sw_down[3] = true
     var ev = app.pass()
     check StreamEvent(kind: EV_SWITCH, index: 3, down: true) in ev
     app.hal.sw_down[3] = false
     ev = app.pass()
     for e in ev: check e.kind != EV_MIDI and e.kind != EV_LED
-    check app.midi_of().len == 0 and not app.sw_on(3) and app.engine.sw[3].led == led_before
+    check app.midi_of().len == 0 and not app.sw_on(3) and app.look(3) == led_before
     app.hal.adc[0] = 120
     ev = app.pass()
     check StreamEvent(kind: EV_JACK, index: 0, value: 120) in ev

@@ -145,8 +145,9 @@ proc main() =
     for t in [0'u32, 10]:
       discard io.tick()
       if ui.tick(t): ui.draw()
-    io.engine.switch_edge(0, true)
-    io.engine.switch_edge(0, false)
+    io.hal.sw_down[0] = true
+    discard io.tick()
+    io.hal.sw_down[0] = false
     discard io.tick()
     discard ui.tick(20)
     stdout.write "iCap'n host build booted; board=" & io.hal.board.name & "\n"

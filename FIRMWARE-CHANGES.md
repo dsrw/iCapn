@@ -1954,8 +1954,9 @@ toe (11) and the boot message (31).
    the jacks' and the encoder's values gone from it), and so are the LEDs. The live store's format 3
    keeps only the program's memories, the pedal's own section's among them. An advanced program
    out of date leaves only the pedal's section running (`Runtime.editor_on`). The table reads
-   became a call (`Program.rec`: inlined, they doubled `verify`). The app is 650,924 B of its
-   655,360 B slot (4.3 KB to spare). `test_both_ways` compares the pedal's section with the
+   became a call (`Program.rec`: inlined, they doubled `verify`). The engine's own switch, encoder,
+   jack, page, feedback and kept-state code is gone (`engine.nim`, 764 lines to 160): the app is
+   647,884 B of its 655,360 B slot (7.3 KB to spare). `test_both_ways` compares the pedal's section with the
    compiler's program for the same records, step by step.
    The section is small enough for the heap: three new ops (`OP_CASE`, a jump by a state's value,
    for a record's page; `OP_CALL`, a subroutine, each record's messages for what it is now, called

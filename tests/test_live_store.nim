@@ -146,7 +146,7 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
       let m = b.midi_of()
       for x in m:
         sent.add x
-        times.add k
+        times.add int(b.hal.ticks_ms)                   # (the pedal's clock: what paces it)
       discard b.pass(1)
       if b.resync_left == 0 and k > 3: break
     for x in b.midi_of(): sent.add x                    # (the last one)
@@ -162,7 +162,7 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     check @[0xB0'u8, 43, 67] in state                   # the encoder's value
     for k in 0 ..< state.len:
       check state.count(state[k]) == 1
-    for k in 2 ..< times.len:                           # a few ms apart (1 ms passes here)
+    for k in 2 ..< times.len:                           # a few ms apart
       check times[k] - times[k - 1] >= 3
     # Every standard toggle and nothing that isn't state: switch 5's is the only
     # one, the rest momentary.
