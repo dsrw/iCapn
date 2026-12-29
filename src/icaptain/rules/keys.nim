@@ -109,6 +109,7 @@ const
     # steps (§6), by op
     ("step turn", @[k"op", k"gear", k"part", k("on", SH_EXPR)]),
     ("step toggle", @[k"op", k"gear", k"part"]),
+    ("step record", @[k"op", k"edge", k"form"]),   # (a switch's own record, where `split` put it: internal)
     ("step pick", @[k"op", k"gear", k"part", k("option", SH_EXPR), k"send"]),
     ("step next", @[k"op", k"gear", k"part"]),
     ("step prev", @[k"op", k"gear", k"part"]),
@@ -187,7 +188,7 @@ proc allowed_keys*(place: string): seq[string] =
 proc step_ops*(): seq[string] =
   ## Every step's `op`.
   for (p, _) in PLACES:
-    if p.starts_with("step "): result.add p[5 .. ^1]
+    if p.starts_with("step ") and p != "step record": result.add p[5 .. ^1]
 
 # --- did you mean --------------------------------------------------------------
 
@@ -362,7 +363,7 @@ proc check_steps(c: Check, n: JsonNode, path: string) =
       problem(p, "a step needs an `op` (what it does: " & quoted(ops) & ")")
     if op.kind != JString: problem(p.at("op"), "is a word (" & quoted(ops) & ")")
     let o = op.get_str
-    if o notin ops:
+    if o notin ops and o != "record":
       for g in GONE_OPS:
         if g.op == o: problem(p, g.why)
       let near = closest(o, ops)

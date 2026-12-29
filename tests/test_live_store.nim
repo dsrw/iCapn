@@ -76,6 +76,10 @@ proc tap(app: var IoApp, i: int) =
   app.hal.sw_down[i] = true; discard app.pass()
   app.hal.sw_down[i] = false; discard app.pass()
 
+proc boost(app: IoApp): int =
+  ## The boost: switch 1's record (a toggle with more steps: UNIFIED-CONFIG.md).
+  ord(app.engine.sw[0].is_on)
+
 proc mem(app: IoApp, id: string): int =
   let p = app.rules.rt.prog
   for s in 0 ..< p.count(H_STATES):
@@ -103,7 +107,7 @@ proc play(app: var IoApp) =
   check not app.rules.knob_editing
 
 proc played_state_ok(app: IoApp) =
-  check app.mem("amp.boost") == 1 and app.mem("amp.chan") == 1
+  check app.boost == 1 and app.mem("amp.chan") == 1
   check app.gain == 64 + 5
   check app.engine.sw[4].is_on and app.engine.enc_value == 64 + 3
 
@@ -113,7 +117,7 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     flashed()
     var app = boot()
     discard app.drained()
-    check app.rules_on and app.gain == 64 and app.mem("amp.boost") == 0
+    check app.rules_on and app.gain == 64 and app.boost == 0
     app.play()
     app.played_state_ok()
     discard app.pass(600)
@@ -219,7 +223,7 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
       a.settle()
       sim_live_power_on()
       var b = boot()
-      check b.rules_on and b.mem("amp.boost") == 1      # the old (the new one never finished)
+      check b.rules_on and b.boost == 1      # the old (the new one never finished)
     discard good
 
   test "the log fills its half, moves to the other (erasing it), and carries on; a cut there too":
@@ -240,12 +244,12 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
           if b != 0xFF: inc erased
         break
     check moved > 10 and erased > 0                     # many saves to a half; the old one kept till next time
-    let on = app.mem("amp.boost")
-    check boot().mem("amp.boost") == on
+    let on = app.boost
+    check boot().boost == on
     for k in 0 ..< 5:
       app.tap(0)
       app.settle()
-    check boot().mem("amp.boost") == app.mem("amp.boost")
+    check boot().boost == app.boost
     # A cut at each operation of a save that moves the log: the old state or the new.
     live_reset()
     flashed()
@@ -255,7 +259,7 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     for k in 0 ..< 400:
       let before = sim_live
       let h0 = app.live.half
-      let was = app.mem("amp.boost")
+      let was = app.boost
       sim_live_ops = 0
       app.tap(0)
       app.settle()
@@ -272,8 +276,8 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
           sim_live_power_on()
           let b = boot()
           check b.live.half >= 0
-          if cut < ops: check b.mem("amp.boost") in [was, 1 - was]
-          else: check b.mem("amp.boost") == 1 - was
+          if cut < ops: check b.boost in [was, 1 - was]
+          else: check b.boost == 1 - was
         break
     check found
   test "another rig's state is never put back on this one; what's kept goes by id":
@@ -286,13 +290,13 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     check a.live.saves == 1
     flashed(live_rig("B"))                               # another rig, by hand
     var b = boot()
-    check b.gain == 64 and b.mem("amp.boost") == 0 and not b.engine.sw[4].is_on
+    check b.gain == 64 and b.boost == 0 and not b.engine.sw[4].is_on
     # A's record onto B's program: what matches by id (all of it here) comes back.
     var st: LiveState
     let k = b.live.entry(a.rig_fp)
     check k >= 0 and decode(b.live.body(b.hal, k), st)
     b.rules.rt.restore(st.kept)
-    check b.gain == 69 and b.mem("amp.boost") == 1
+    check b.gain == 69 and b.mem("amp.chan") == 1       # (the boost is switch 1's record: the engine's)
     # ...and an id it doesn't have, or a type that isn't the memory's, is left.
     var odd = Kept(memories: @[KeptMemory(id: fnv1a("amp.nothing"), v: KeptValue(ty: ST_INT, n: 5)),
                                KeptMemory(id: fnv1a("amp.chan"), v: KeptValue(ty: ST_BOOL, n: 1))])
@@ -323,13 +327,13 @@ suite "the kept state: saved, and back at boot (live_store.nim)":
     discard app.drained()
     app.tap(0)
     app.settle()
-    check boot().mem("amp.boost") == 1
+    check boot().boost == 1
     sim_build_id = SIM_BUILD_ID + 1
     var b = boot()
-    check b.mem("amp.boost") == 0 and b.live.half < 0
+    check b.boost == 0 and b.live.half < 0
     b.tap(0); b.tap(0); b.tap(0)
     b.settle()
-    check boot().mem("amp.boost") == 1                  # kept from here on
+    check boot().boost == 1                  # kept from here on
     sim_build_id = SIM_BUILD_ID
 
 suite "the kept state: each rig its own":
@@ -350,7 +354,7 @@ suite "the kept state: each rig its own":
     discard app.midi_of()
     check app.load_rig(app.serial_of("B")) == RN_LOADED
     check app.rig_fp != a_fp
-    check app.gain == 64 and app.mem("amp.boost") == 0 and not app.engine.sw[4].is_on
+    check app.gain == 64 and app.boost == 0 and not app.engine.sw[4].is_on
     var got = app.drained()
     check got[0] == @[0xC4'u8, 3]                       # its start steps, then its state
     check @[0xB0'u8, 40, 64] in got and @[0xB0'u8, 20, 0] in got
@@ -387,7 +391,7 @@ suite "the kept state: each rig its own":
     do_assert load_config_blob(ra.config, ca)
     check app.send_all(rig_frames(bundle_of(ca, ra.program)))[^1].cmd == CMD_ACK
     check app.load_rig(app.serial_of("A")) == RN_LOADED
-    check app.gain == 64 and app.mem("amp.boost") == 0
+    check app.gain == 64 and app.boost == 0
 
   test "a rig read back (SysEx READ, the editor's Load) has no trace of the state":
     live_reset()
@@ -424,7 +428,7 @@ suite "the kept state: each rig its own":
     let up = default_upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)
-    check app.gain == 69 and app.mem("amp.boost") == 1
+    check app.gain == 69 and app.boost == 1
     let got = app.drained()
     check got.count(@[0xB0'u8, 40, 69]) == 1 and got.count(@[0xB0'u8, 20, 127]) == 1
     check @[0xC4'u8, 3] notin got                       # (an upload runs no start steps)

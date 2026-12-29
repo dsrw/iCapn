@@ -335,7 +335,7 @@ check("core0's stack stays in its 8 KB", deepest > 0 && deepest <= STACK_TOP - S
     const sent = list.rigs.length === 1 && list.rigs[0].serial === serial;
     await p2.upload({ program: Uint8Array.from(other.program), config: other.config });
     await wait(3000);
-    await watch(async () => { await toRig(); await turn(-1); await click(); await click(); await click(); await click(); await wait(1500); });
+    await watch(async () => { await toRig(); await turn(-1); await click(); await click(); await click(); await turn(-1); await click(); await wait(1500); });   // (its confirm starts on No)
     const info = await p2.link.readInfo();
     const hb = heap();
     check(`${shape}: saved on the pedal, sent as a saved rig, loaded: the heap keeps its room`,

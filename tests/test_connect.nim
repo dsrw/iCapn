@@ -702,7 +702,8 @@ suite "editing knobs on the pedal (core0)":
          "light": {"when": {"on": "drv", "part": "on"}, "color": 1}},
         {"kind": "switch", "index": 3, "label": "DLY", "on": {"press": [{"op": "toggle", "gear": "dly", "part": "on"}]},
          "light": {"when": {"on": "dly", "part": "on"}, "color": 1},
-         "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"}]}]}""")
+         "edit_knobs": [{"gear": "dly", "part": "mix"}, {"gear": "dly", "part": "time"}],
+         "blink": {"on": "dly", "part": "on"}}]}""")     # (blinking: the program's, the delay a memory)
     let up = default_upload(doc)
     for fr in host_frames(TARGET_RULES, up.program) & host_frames(TARGET_CONFIG, up.config.to_bytes):
       discard app.send(fr)

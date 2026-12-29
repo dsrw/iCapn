@@ -40,8 +40,10 @@ type
     ## caller hands it to the config engine (the bridge, UNIFIED-CONFIG.md).
     index*: int
     by_value*: bool  ## true: `value`; false: `on`
+    edge*: bool      ## the switch's own record pressed (`on`) or let go (`OP_SW_EDGE`)
     on*: bool
     value*: int
+    at*: int         ## how many of `sent` came before it: what goes out first
 
   Led* = object
     color*: int      ## 0xRRGGBB and a brightness (`palette.pack_look`)
@@ -479,9 +481,11 @@ proc run(self: var Runtime, entry: int): int =
     of OP_SW_ON: self.push(int((self.bridge_on shr a) and 1))
     of OP_SW_VALUE: self.push(int(self.bridge_value[a]))
     of OP_SET_SW_ON:
-      self.switch_sets.add SwitchSet(index: a, on: self.pop() != 0)
+      self.switch_sets.add SwitchSet(index: a, on: self.pop() != 0, at: self.sent.len)
     of OP_SET_SW_VALUE:
-      self.switch_sets.add SwitchSet(index: a, by_value: true, value: self.pop())
+      self.switch_sets.add SwitchSet(index: a, by_value: true, value: self.pop(), at: self.sent.len)
+    of OP_SW_EDGE:
+      self.switch_sets.add SwitchSet(index: a, edge: true, on: self.pop() != 0, at: self.sent.len)
     if self.sp < 0 or self.sp > MAX_STACK:
       inc self.faults
       self.sp = base_sp

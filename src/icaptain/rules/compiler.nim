@@ -668,6 +668,13 @@ proc caction(c: var Compiler, a: JsonNode, where: string) =
       if not a.has_key("on"): fail(at & ": set_switch needs \"on\" or \"value\"")
       discard c.cexpr(a["on"], ty(T_BOOL), at)
       c.emit_op(OP_SET_SW_ON, i)
+  of "sw_edge":
+    # A switch's own record, run by the pedal in its place among the steps
+    # (`split`: UNIFIED-CONFIG.md, "A record and more steps").
+    let k = a{"switch"}.get_int(0)
+    if k < 1 or k > MAX_BRIDGED: fail(at & ": switch " & $k & " is out of range (1.." & $MAX_BRIDGED & ")")
+    c.push_int(ord(a{"down"}.get_bool(false)))
+    c.emit_op(OP_SW_EDGE, k - 1)
   of "script": fail(at & ": the script escape hatch isn't supported")
   else: fail(at & ": unknown action")
 

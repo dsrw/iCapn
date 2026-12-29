@@ -276,7 +276,7 @@ proc adv_signature(c: Config): uint32 =
   ## What decides whether the program fits the config: the advanced flags and
   ## the advanced source (hashed: no copy of the source is made or kept).
   result = FNV_BASIS
-  for s in c.switches: result.fnv_add([char(ord(s.advanced))])
+  for s in c.switches: result.fnv_add([char(ord(s.advanced)), char(ord(s.more))])
   result.fnv_add([char(ord(c.encoder.advanced))])
   for e in c.expression: result.fnv_add([char(ord(e.advanced))])
   result.fnv_add(c.source_bytes)
@@ -299,7 +299,7 @@ proc check_rules(self: var IoApp, quiet = false) =
   if not self.rules_loaded: return
   var ok = self.rules.rt.prog.source_hash == fnv1a(cfg.source_bytes)
   for i, s in cfg.switches:
-    if s.advanced and not self.rules.runs(CK_SWITCH, i + 1): ok = false
+    if (s.advanced or s.more) and not self.rules.runs(CK_SWITCH, i + 1): ok = false
   if cfg.encoder.advanced and not self.rules.runs(CK_ENCODER, 1): ok = false
   for j, e in cfg.expression:
     if e.advanced and not self.rules.runs(CK_EXPRESSION, j + 1): ok = false
@@ -307,7 +307,7 @@ proc check_rules(self: var IoApp, quiet = false) =
     if any_advanced(cfg) and not quiet: self.log_rules(4)      # out of date
     return
   var sw = new_seq[bool](cfg.switches.len)
-  for i, s in cfg.switches: sw[i] = s.advanced
+  for i, s in cfg.switches: sw[i] = s.advanced or s.more
   var ex = new_seq[bool](cfg.expression.len)
   for j, e in cfg.expression: ex[j] = e.advanced
   self.rules.restrict(sw, cfg.encoder.advanced, ex)
@@ -356,6 +356,12 @@ proc rules_broken(self: IoApp): bool =
 
 proc sw_advanced(self: IoApp, i: int): bool =
   i < self.engine.config.switches.len and self.engine.config.switches[i].advanced
+
+proc sw_more(self: IoApp, i: int): bool =
+  ## A switch with a record and more steps: its edges go through the program,
+  ## which runs its record where its steps say (UNIFIED-CONFIG.md, "A record and
+  ## more steps"); without one that fits, its record alone.
+  self.rules_on and i < self.engine.config.switches.len and self.engine.config.switches[i].more
 
 proc rules_owns_encoder(self: IoApp): bool =
   ## The encoder is advanced, or a switch is borrowing it for param edit.
@@ -1987,6 +1993,8 @@ proc tick*(self: var IoApp): bool =
           self.rules.switch_edge(i, down, int64(now))   # editing knobs: any switch is the editing's
         elif self.sw_advanced(i):
           if self.rules_on: self.rules.switch_edge(i, down, int64(now))
+        elif self.sw_more(i):
+          self.rules.switch_edge(i, down, int64(now))
         else:
           if self.rules_on and down: self.rules.touched()
           self.engine.switch_edge(i, down)
@@ -2100,8 +2108,13 @@ proc tick*(self: var IoApp): bool =
   if self.rules_on:
     # The bridge: the program's requests to standard switches, then every
     # standard switch's state back to it (its `switch` handlers run on a change).
+    # (in order among the program's messages: what a step sent before goes first)
+    var gone = 0
     for r in self.rules.take_switch_sets():
-      if r.by_value: self.engine.set_switch_value(r.index, r.value)
+      for (m, o) in self.rules.take_routed(upto = r.at - gone): self.engine.send(m, MidiOutput(o))
+      gone = max(gone, r.at)
+      if r.edge: self.engine.switch_edge(r.index, r.on)
+      elif r.by_value: self.engine.set_switch_value(r.index, r.value)
       else: self.engine.set_switch(r.index, r.on)
     for i, sc in self.engine.config.switches:
       if not sc.advanced:

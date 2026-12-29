@@ -959,13 +959,15 @@ proc pad_edge(self: var Player, k: int, down: bool, now: int64) =
   self.gest.edge(self.switch_n + k, down, now, evs)
   self.deliver(evs)
 
-proc take_routed*(self: var Player): seq[tuple[msg: MidiMsg, output: int]] =
+proc take_routed*(self: var Player, upto = int.high): seq[tuple[msg: MidiMsg, output: int]] =
   ## What the program sent since the last call, as wire messages (a PC with
   ## a bank goes out as CC0, CC32, PC), each with where it goes (`OUT_BOTH`,
   ## `OUT_USB`, `OUT_DIN`: its gear's `output`); then the pads' lights that
-  ## changed.
+  ## changed. Only its first `upto` messages: what came before a request to a
+  ## switch's record (`SwitchSet.at`), the rest staying for later.
   self.refresh()
-  for o in self.rt.sent:
+  let n = clamp(upto, 0, self.rt.sent.len)
+  for o in self.rt.sent.to_open_array(0, n - 1):
     let ch = o.channel.clamp(1, 16)
     case o.kind
     of MK_CC:
@@ -982,7 +984,9 @@ proc take_routed*(self: var Player): seq[tuple[msg: MidiMsg, output: int]] =
         result.add (cc(ch, 32, uint8(o.lsb and 0x7F)), o.output)
       result.add (program_change(ch, uint8(o.number)), o.output)
     of MK_NONE: discard
-  self.rt.sent.set_len(0)
+  for k in n ..< self.rt.sent.len: self.rt.sent[k - n] = self.rt.sent[k]
+  self.rt.sent.set_len(self.rt.sent.len - n)
+  for s in self.rt.switch_sets.mitems: s.at = max(0, s.at - n)
   for m in self.pad_out: result.add (m, OUT_BOTH)
   self.pad_out.set_len(0)
 

@@ -245,6 +245,10 @@ type
                      ## steps (the state's chosen table), even if it was already so
     OP_CHOOSE_STEP   ## s, by: state s's value `by` on (wrapping), chosen as OP_CHOOSE
     OP_SET_TUNER     ## pop 0 / 1: the pedal's tuner closed or open (TUNER.md)
+    OP_SW_EDGE       ## i: pop down / up: switch i's (0-based) own record pressed or let
+                     ## go, as the pedal runs it (its mode, its messages: the pedal's menus
+                     ## edit it), in its place among the steps' messages (UNIFIED-CONFIG.md,
+                     ## "A record and more steps")
 
 const OP_OPERANDS*: array[Op, int] = [
   OP_RET: 0, OP_PUSH: 1, OP_PUSH_WIDE: 2, OP_GET: 1, OP_CTL_DOWN: 1,
@@ -257,7 +261,7 @@ const OP_OPERANDS*: array[Op, int] = [
   OP_APPLY_SCENE: 1, OP_CLEAR_SCENE: 0, OP_AFTER: 4, OP_CANCEL: 1,
   OP_SW_ON: 1, OP_SW_VALUE: 1, OP_SET_SW_ON: 1,
   OP_SET_SW_VALUE: 1, OP_SCALE: 0, OP_MOD: 0, OP_SET_LIGHT: 0, OP_CLEAR_LIGHT: 0, OP_MAP_WIDE: -1,
-  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0]
+  OP_PEDAL: 1, OP_SET_BRIGHTNESS: 0, OP_CHOOSE: 1, OP_CHOOSE_STEP: 2, OP_SET_TUNER: 0, OP_SW_EDGE: 1]
   ## -1: variable (OP_MAP: 1 + n; OP_MAP_WIDE: 1 + 2n)
 
 # handler slots, per control kind
@@ -663,7 +667,7 @@ proc verify*(p: Program): string =
       if a < 0 or a > ord(high(RuleInput)): return "input kind at " & $pc
     of OP_PEDAL:
       if a < 0 or a > ord(high(PedalValue)): return "pedal value at " & $pc
-    of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE:
+    of OP_SW_ON, OP_SW_VALUE, OP_SET_SW_ON, OP_SET_SW_VALUE, OP_SW_EDGE:
       if a < 0 or a >= MAX_BRIDGED: return "switch index at " & $pc
     of OP_JZ, OP_JMP:
       if a <= pc or a > code_len or (a < code_len and not starts[a]):

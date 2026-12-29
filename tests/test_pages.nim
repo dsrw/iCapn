@@ -343,7 +343,14 @@ suite "exclusive groups":
     var d = std_json.parse_json(GROUPED_RIG)
     std_json.add(d["controls"][0]["on"]["press"], std_json.`%*`({"op": "toggle", "gear": "d", "part": "on"}))
     let sp = document.split(d, std_json.parse_json(controls_to_json(default_config())))
-    check sp.advanced == @["switch 1", "switch 2", "switch 3", "switch 4"] and sp.program.len > 0
+    check sp.advanced == @["switch 4"] and sp.more == @["switch 1"] and sp.program.len > 0
+    # (switch 1 turns a on and off as its record says, Amps the records' still; the
+    # steps that turn d are the program's, and so Solo and switch 4)
+    var d2 = std_json.parse_json(GROUPED_RIG)                  # one with steps it can't do without the program
+    d2["controls"][0]["on"]["press"] = std_json.`%*`([{"op": "if", "cond": {"on": "d", "part": "on"},
+      "then": [{"op": "toggle", "gear": "a", "part": "on"}], "else": [{"op": "toggle", "gear": "b", "part": "on"}]}])
+    let sp2 = document.split(d2, std_json.parse_json(controls_to_json(default_config())))
+    check sp2.advanced.len == 4 and sp2.more.len == 0
 
   test "turned on, the others in its group turn off: their off messages, their lights":
     var e = Engine.init(paged_config(GROUPED_RIG), STD10)
@@ -395,3 +402,98 @@ suite "exclusive groups":
     ui.rotate(cfg, -1); ui.rotate(cfg, -1); ui.rotate(cfg, -1); ui.click(cfg)
     check cfg.switches[4].group == MAX_SWITCH_GROUPS
     check splits_back(cfg)
+
+const MORE_RIG = """{"icapn": 1, "name": "More",
+  "gear": {"drv": {"name": "Drive", "channel": 1, "toggles": [{"id": "on", "cc": 20}]},
+           "amp": {"name": "Amp", "channel": 3, "actions": [{"id": "lead", "name": "Lead", "send": [{"pc": 5}]}]}},
+  "controls": [
+    {"kind": "switch", "index": 1, "label": "DRV",
+     "on": {"press": [{"op": "trigger", "gear": "amp", "part": "lead"}, {"op": "toggle", "gear": "drv", "part": "on"}],
+            "hold": [{"op": "send", "midi": [{"cc": 99, "value": 1}], "channel": 4}]},
+     "light": {"when": {"on": "drv", "part": "on"}, "color": 2}}]}"""
+
+suite "a record and more steps (UNIFIED-CONFIG.md)":
+  test "a switch turning a toggle as a record does, with more: the record (more), the rest the program's":
+    let sp = document.split(std_json.parse_json(MORE_RIG), std_json.parse_json(controls_to_json(default_config())))
+    check sp.advanced.len == 0 and sp.more == @["switch 1"] and sp.program.len > 0
+    let c = paged_config(MORE_RIG)
+    let s = c.switches[0]
+    check s.more and not s.advanced and s.send_mode == SEND_TOGGLE and s.cc == 20 and s.label == "DRV" and s.color == 2
+
+  test "pressed: its steps in order, the record's messages where its toggle was; held, its own":
+    discard app_rules_reset()
+    Hal.init(STD10).flash_clear()
+    var app = booted(STD10, default_config())
+    let (prog, blob) = default_upload(std_json.parse_json(MORE_RIG))
+    discard app.send_all(host_frames(TARGET_RULES, prog))
+    discard app.send_all(host_frames(TARGET_CONFIG, blob.to_bytes))
+    discard app.out_frames()
+    check app.rules_on and app.engine.config.switches[0].more
+    for _ in 0 ..< 4: discard app.pass()
+    discard app.midi_of()
+    app.hal.sw_down[0] = true; discard app.pass()
+    app.hal.sw_down[0] = false; discard app.pass()
+    check app.midi_of() == @[program_change(3, 5).to_bytes, cc(1, 20, 127).to_bytes]
+    check app.engine.sw[0].is_on                               # the record's: its LED lit
+    app.hal.sw_down[0] = true; discard app.pass()
+    for _ in 0 ..< 60: discard app.pass()                      # held: its hold steps too
+    app.hal.sw_down[0] = false; discard app.pass()
+    check app.midi_of() == @[program_change(3, 5).to_bytes, cc(1, 20, 0).to_bytes, cc(4, 99, 1).to_bytes]
+    # Changed on the pedal (its CC, momentary): its steps follow
+    var cfg = app.engine.config
+    cfg.switches[0].cc = 25
+    cfg.switches[0].send_mode = SEND_MOMENTARY
+    app.engine.config = cfg
+    app.hal.sw_down[0] = true; discard app.pass()
+    check app.midi_of() == @[program_change(3, 5).to_bytes, cc(1, 25, 127).to_bytes]
+    app.hal.sw_down[0] = false; discard app.pass()
+    check app.midi_of() == @[cc(1, 25, 0).to_bytes]
+
+  test "read back: the switch as it was, what the pedal changed in it; dropped, its steps go":
+    var c = paged_config(MORE_RIG)
+    let src = document.source_json(c.advanced_src)
+    var back = document.merge(controls_to_json(c), src, std_json.parse_json(system_to_json(c.system))).doc
+    let orig = std_json.parse_json(MORE_RIG)["controls"][0]
+    check std_json.`==`(back["controls"][0], orig)
+    c.switches[0].cc = 25                                      # the pedal's menus
+    c.switches[0].color = 5
+    back = document.merge(controls_to_json(c), src, std_json.parse_json(system_to_json(c.system))).doc
+    let x = back["controls"][0]
+    let g = std_json.get_str(x["on"]["press"][1]["gear"])
+    check $x["on"]["press"][0] == $orig["on"]["press"][0] and $x["on"]["hold"] == $orig["on"]["hold"] and
+          $back["gear"][g]["toggles"][0]["cc"] == "25" and $x["light"]["color"] == "5"
+    let again = document.split(back, std_json.parse_json(controls_to_json(c)))
+    check again.more == @["switch 1"]
+    c.switches[0].more = false                                 # Drop its steps
+    let m = document.merge(controls_to_json(c), src, std_json.parse_json(system_to_json(c.system)))
+    check "switch 1" in m.dropped and not ($m.doc["controls"][0]).contains("hold")
+
+  test "the pedal's menus: a note, Drop its steps; dropped, it's the plain switch":
+    var c = paged_config(MORE_RIG)
+    var ui = Ui.init()
+    ui.open_switch_editor(0)
+    check "More steps: editor's" in ui.page_labels(c) and "Mode" in ui.page_labels(c)
+    ui.pick(c, AC_MAKE_STANDARD)
+    ui.confirm_sel = 0
+    ui.click(c)
+    check not c.switches[0].more and c.switches[0].cc == 20 and c.switches[0].label == "DRV"
+    check "Drop its steps..." notin ui.page_labels(c)
+
+  test "one with its own two states (as a pedal's rig reads back): the same, and back as it was":
+    var d = std_json.parse_json(MORE_RIG)
+    d["controls"].elems[0] = std_json.`%*`({"kind": "switch", "index": 1, "label": "DRV",
+      "states": [{"id": "off", "name": "Off", "color": 2, "dim": true, "do": [{"op": "turn", "gear": "drv", "part": "on", "on": false}]},
+                 {"id": "on", "name": "On", "color": 2, "do": [{"op": "turn", "gear": "drv", "part": "on", "on": true}]}],
+      "on": {"press": [{"op": "next", "gear": "pedal", "part": "sw1"}, {"op": "trigger", "gear": "amp", "part": "lead"}]}})
+    let sp = document.split(d, std_json.parse_json(controls_to_json(default_config())))
+    check sp.advanced.len == 0 and sp.more == @["switch 1"]
+    let (_, blob) = default_upload(d)
+    var c = default_config()
+    check load_config_blob(blob, c) and c.switches[0].more and c.switches[0].color == 2
+    let back = document.merge(controls_to_json(c), document.source_json(c.advanced_src),
+                              std_json.parse_json(system_to_json(c.system))).doc
+    check std_json.`==`(back["controls"][0], d["controls"][0])
+    # naming its states elsewhere: the program's
+    std_json.add(d["controls"][0]["on"]["press"], std_json.`%*`({"op": "if", "cond": {"eq": [{"option": "pedal", "part": "sw1"}, "on"]},
+                                                       "then": [{"op": "trigger", "gear": "amp", "part": "lead"}]}))
+    check document.split(d, std_json.parse_json(controls_to_json(default_config()))).advanced == @["switch 1"]

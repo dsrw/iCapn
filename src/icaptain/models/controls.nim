@@ -67,6 +67,9 @@ type
     advanced*: bool               ## run by the rules program; the rest is unused
     paged*: bool                  ## a record of its own on each page (`Config.pages`);
                                   ## false: the same on every page
+    more*: bool                   ## the program runs more steps with it: its presses reach
+                                  ## the record through them (`OP_SW_EDGE`; UNIFIED-CONFIG.md,
+                                  ## "A record and more steps"), the rest is the record's
     send_mode*: SendMode
     channel*: MidiChannel          ## 1..16: every control has its own
     cc*: uint8

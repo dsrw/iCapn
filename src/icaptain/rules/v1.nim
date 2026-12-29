@@ -65,6 +65,7 @@ type
                                    ## group's other toggles, which its turning on turns off
     page_low: Table[string, JsonNode]  ## a control its own on each page, each page's lowered
                                    ## ("<slot> @<page>"): what a mirror of that page's copies
+    sw_index: int                  ## the footswitch being lowered (1-based; 0: none)
     every: JsonNode                ## every control, the standard ones `split` takes out too: what a
                                    ## control the same as one of them finds (CONTROLLERS.md)
     controllers: OrderedTable[string, int]
@@ -527,6 +528,11 @@ proc lower_action(l: var Lowering, a: JsonNode): seq[JsonNode] =
     let (gid, _, p) = l.part_of(a, "gear", TOGGLES, where)
     settable(gid, p, where)
     result.add l.toggle_part(gid, p.part_id)
+  of "record":
+    # The switch's own record, which the pedal runs (`split` puts it in a switch's
+    # steps where its toggle was: UNIFIED-CONFIG.md, "A record and more steps").
+    if l.sw_index < 1: fail(where & ": only a footswitch's steps run its record")
+    result.add %*{"op": "sw_edge", "switch": l.sw_index, "down": a{"edge"}.get_str == "press"}
   of "pick":
     let (gid, _, p) = l.part_of(a, "gear", LISTS, where)
     let v = a["option"]
@@ -796,6 +802,7 @@ proc same_target(l: Lowering, c: JsonNode, id: string): JsonNode =
 proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   let id = control_id(c)
   l.ctl = id
+  l.sw_index = (if c{"kind"}.get_str == "switch": c{"index"}.get_int(0) else: 0)
   l.release_extra = @[]
   for k in ["name", "short"]:
     if c.has_key(k): fail(id & ": controls have no " & k & " (a switch has a `label`)")
@@ -1003,6 +1010,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
       result["edit_arrows"] = arrows.copy
   l.sweep = false
   l.ctl = ""
+  l.sw_index = 0
 
 proc slot_key(c: JsonNode): string =
   if c{"kind"}.get_str == "pad": return "pad " & c{"gear"}.get_str & "/" & c{"part"}.get_str
@@ -1382,6 +1390,7 @@ proc lower_chosen(l: var Lowering) =
   ## and pages' too). Writes that only remember (the gear reporting itself,
   ## `"send": false`) run none of it.
   l.ctl = ""
+  l.sw_index = 0
   for gid, g in l.gear.pairs:
     for li in g.parts(LISTS):
       var chosen = new_jobject()
@@ -1403,6 +1412,7 @@ proc lower_toggle_steps(l: var Lowering) =
   ## A toggle's own steps (`do_on` / `do_off`), after its messages: run
   ## however it's turned, as its binding's code.
   l.ctl = ""
+  l.sw_index = 0
   for gid, g in l.gear.pairs:
     for t in g.parts(TOGGLES):
       let m = memory_name(gid, t.part_id)
@@ -1454,6 +1464,7 @@ proc lower_resync(l: var Lowering, tree: JsonNode): seq[JsonNode] =
     if k != "state": memory_refs(v, used)
   for st in tree{"state"}.get_elems: memory_refs(st{"chosen"}, used)
   l.ctl = ""
+  l.sw_index = 0
   for gid, g in l.gear.pairs:
     if gid == PEDAL_ID: continue
     l.place = "gear '" & gid & "' (its state, sent)"
@@ -1597,6 +1608,7 @@ proc pad_handlers(l: var Lowering): seq[JsonNode] =
                  "else": {"add": [{"scale": [{"sub": [{"input": "channel"}, 1]}, 0, PAD_CHANNEL_SPAN]},
                                   {"input": "value"}]}}
   l.ctl = ""
+  l.sw_index = 0
   for m, (gid, p) in l.pads:
     var then = @[%*{"op": "set", "target": m, "value": heard}]
     if p{"do"}.get_elems.len > 0:
@@ -1729,6 +1741,7 @@ proc lower_dials(l: var Lowering, doc: JsonNode): tuple[controllers, dials: Json
     x["params"] = params
     result.dials.add x
   l.ctl = ""
+  l.sw_index = 0
 
 proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode
 
@@ -1872,6 +1885,7 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
     on_midi.add x
   # The document's start steps: once, when the pedal starts.
   l.ctl = ""
+  l.sw_index = 0
   l.release_extra = @[]
   let start = l.lower_actions(doc{"start"})
   let touched = l.lower_actions(doc{"touched"})

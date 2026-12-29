@@ -1847,7 +1847,7 @@ suite "Send MIDI steps":
     check playable(d).control(Slot(kind: "switch", index: 1))["on"]["press"].len == 1
     c.steps[1]["channel"] = %5
     check d.problems.len == 0
-    check pedal_upload(d).advanced == @["switch 1"]
+    check pedal_upload(d).more == @["switch 1"]              # (its toggle the record's: UNIFIED-CONFIG.md)
     c.steps[1]["midi"] = %[]
     check d.problems.any_it(it.text == "Step 2 sends nothing.")
 

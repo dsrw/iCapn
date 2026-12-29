@@ -288,6 +288,39 @@ The next time the advanced editor reads the pedal, it sees the switch is
 standard. It drops that control from the source and offers to repair anything
 that referred to it.
 
+## A record and more steps
+
+A switch is the program's only for what its record can't say (2026-12-29, the
+owner: "Wherever possible standard switches should just be advanced switches
+that don't use features we can't support on the pedal"). One turning a toggle on
+and off as a record does (a toggle, or a momentary: turned on pressed, off let
+go), with its light the record's (lit by that toggle) and a plain label, plus
+more steps of any kind (before or after the toggle, When held, a double tap's,
+knobs to edit), splits in two (`document.core_of`):
+
+- **Its record**, as a standard switch's, with `more` (`Switch.more`): its mode,
+  channel, CC, values, extra message, feedback, colors, label and exclusive
+  group are the pedal's, edited in its menus, run by the engine (its LED, its
+  state kept, the group's others turned off).
+- **The rest**, the program's: the switch with `{"op": "record", "edge": "press"}`
+  where the toggle was (and `"release"` where it's turned off, or first among the
+  release steps), its light only its color lit (for a hold toward knob editing and
+  editing, which the program draws), no label. Lowered, a `record` step is
+  `OP_SW_EDGE`: the switch's record pressed or let go, as the pedal runs it,
+  whatever its menus have made of it since (another CC, momentary, a page). Its
+  messages go out in their place among the steps' (`SwitchSet.at`: the program's
+  sent before it first, then the record's, then the rest).
+
+The rest mustn't name the toggle (a step or a condition on it): the toggle is the
+record's, the program never sees it. A switch whose steps do is the program's, as
+before. With no program that fits (out of date), the record runs alone. On the
+pedal: its menus as any standard switch's, with "More steps: editor's" and "Drop
+its steps…" (the record stays, `more` goes: the editor's read leaves the steps
+out, `dropped`). `merge` puts the record back where `record` stands: the toggle
+turned (or on and off), its light and label, its gear's CC as the record says.
+Only a switch the same on every page (one control). Checked by `test_pages` ("a
+record and more steps").
+
 ## Who wins
 
 The pedal is the truth. The advanced editor always reads the document from the

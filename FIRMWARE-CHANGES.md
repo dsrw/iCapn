@@ -1910,3 +1910,14 @@ toe (11) and the boot message (31).
    say: without one, holding it edits none (the editor's default of the first three knobs is gone
    with the Holding it choice). The demo rigs are built again with it (their switches' knobs
    written out, so they edit as before).
+
+98. **A record and more steps** (the owner, 2026-12-29: UNIFIED-CONFIG.md, "A record and more
+   steps"). A switch that turns a toggle as a record does, with more steps the program runs, is
+   both: `Switch.more` (in the config's binary form and JSON) says the program has steps for it
+   too; its edges go to the program (`io_core.sw_more`), whose `OP_SW_EDGE` (a new op) runs the
+   record's press or release where the steps say, in order among their messages (`SwitchSet.at`,
+   `Player.take_routed(upto)`). Everything else is the record's, as a standard switch's: its menus,
+   its LED, its group, its state kept. Its menus say "More steps: editor's" and offer "Drop its
+   steps…" (`more` cleared). Without a program that fits, the record runs alone. Groups one at a
+   time (b12dd26) need no firmware: a group's number is its switches' records' `group`, as it was.
+   The demo rigs are built again with it.
