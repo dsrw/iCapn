@@ -86,6 +86,10 @@ cd apple && xcodegen           # iCapn.xcodeproj (not kept in git)
 open iCapn.xcodeproj           # run on an iPhone, iPad or "My Mac"
 ```
 
+Its schemes (`project.yml`): **iCapn** runs the app; **iCapnTuner** and **iCapnPlugin** run a
+plugin, asking for its host as it starts (Cubasis, on a phone): Xcode's console then shows the
+extension's log, and a crash or a failure to load stops it there.
+
 The build copies the editor into the app (`copy_site.sh`: `web/editor/app/` and `sim/web/`, at
 their repo paths, served as `icapn://app/...` by `SiteSchemeHandler.swift`), so rebuild the editor
 before the app. From the command line:

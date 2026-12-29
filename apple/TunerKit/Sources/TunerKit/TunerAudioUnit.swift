@@ -203,17 +203,29 @@ final class TunerKernel {
   }
 
   /// What came in (already passed through to the output, untouched): while
-  /// open, its first channel goes to the detector; the latest reading goes out.
+  /// open, its loudest channel in this block goes to the detector (a guitar on
+  /// either side of a stereo track tunes; never summed, which out-of-phase sides
+  /// would cancel); the latest reading goes out.
   func listen(_ buffers: UnsafeMutablePointer<AudioBufferList>, frames: Int, at time: AUEventSampleTime) {
     guard open, !bypassed else { return }
     let abl = UnsafeMutableAudioBufferListPointer(buffers)
-    guard let first = abl.first, let data = first.mData else { return }
-    let x = data.assumingMemoryBound(to: Float.self)
-    let stride = abl.count == 1 ? Int(first.mNumberChannels) : 1   // (interleaved: every nth)
+    // Channel k: buffer k (deinterleaved), or every nth sample of the one buffer.
+    let interleaved = abl.count == 1 ? max(1, Int(abl[0].mNumberChannels)) : 1
+    let channels = abl.count == 1 ? interleaved : abl.count
+    var best: UnsafeMutablePointer<Float>?
+    var bestEnergy: Float = -1
+    for c in 0..<channels {
+      guard let d = abl[abl.count == 1 ? 0 : c].mData else { continue }
+      let x = d.assumingMemoryBound(to: Float.self) + (abl.count == 1 ? c : 0)
+      var e: Float = 0
+      for i in 0..<frames { e += x[i * interleaved] * x[i * interleaved] }
+      if e > bestEnergy { bestEnergy = e; best = x }
+    }
+    guard let x = best else { return }
     guard os_unfair_lock_trylock(lock) else { return }              // (busy: this cycle's skipped)
     var w = written
     for i in 0..<frames {
-      ring[w % Self.ringSize] = x[i * stride]
+      ring[w % Self.ringSize] = x[i * interleaved]
       w += 1
     }
     written = w
@@ -242,11 +254,19 @@ final class TunerKernel {
   }
 }
 
+/// The input, when it has fewer channels than the output (a mono track with a
+/// stereo insert after it, as Cubasis has it): pulled into a buffer of its own,
+/// then copied to every output channel (its last channel to the rest).
+final class Upmix {
+  var input: AVAudioPCMBuffer?
+}
+
 public final class TunerAudioUnit: AUAudioUnit, BridgeHubClient {
   /// The bridge new instances use instead of the shared one (the tests': a fake MIDI layer).
   public static var hubForNewUnits: BridgeHub?
   public let hub: BridgeHub
   private let kernel = TunerKernel()
+  private let upmix = Upmix()
   private var inputBus: AUAudioUnitBus!
   private var outputBus: AUAudioUnitBus!
   private var inputs: AUAudioUnitBusArray!
@@ -273,7 +293,7 @@ public final class TunerAudioUnit: AUAudioUnit, BridgeHubClient {
 
   public override var inputBusses: AUAudioUnitBusArray { inputs }
   public override var outputBusses: AUAudioUnitBusArray { outputs }
-  public override var channelCapabilities: [NSNumber]? { [-1, -1] }   // as many out as in
+  public override var channelCapabilities: [NSNumber]? { [-1, -1, 1, 2] }   // as many out as in, or mono to stereo
   public override var canProcessInPlace: Bool { true }
   public override var midiOutputNames: [String] { ["Tuner"] }
   public override var shouldBypassEffect: Bool {
@@ -281,10 +301,12 @@ public final class TunerAudioUnit: AUAudioUnit, BridgeHubClient {
   }
 
   public override func allocateRenderResources() throws {
-    if inputBus.format.channelCount != outputBus.format.channelCount {
+    let ins = inputBus.format.channelCount, outs = outputBus.format.channelCount
+    if ins == 0 || ins > outs {
       throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioUnitErr_FailedInitialization))
     }
     try super.allocateRenderResources()
+    upmix.input = ins < outs ? AVAudioPCMBuffer(pcmFormat: inputBus.format, frameCapacity: maximumFramesToRender) : nil
     kernel.midiOut = midiOutputEventBlock
     let hub = self.hub
     kernel.start(sampleRate: outputBus.format.sampleRate, direct: { [weak hub] in hub?.toPedal($0) })
@@ -293,18 +315,39 @@ public final class TunerAudioUnit: AUAudioUnit, BridgeHubClient {
   public override func deallocateRenderResources() {
     kernel.stop()
     kernel.midiOut = nil
+    upmix.input = nil
     super.deallocateRenderResources()
   }
 
   public override var internalRenderBlock: AUInternalRenderBlock {
     let kernel = self.kernel
+    let upmix = self.upmix
     return { _, timestamp, frames, _, output, events, pullInput in
       guard let pullInput = pullInput else { return kAudioUnitErr_NoConnection }
       var flags = AudioUnitRenderActionFlags()
+      let time = AUEventSampleTime(timestamp.pointee.mSampleTime)
+      if let inBuf = upmix.input {
+        // Fewer channels in than out: the input into its own buffer, then each
+        // output channel a copy of it (the last input channel for the rest).
+        if frames > inBuf.frameCapacity { return kAudioUnitErr_TooManyFramesToProcess }
+        let inList = UnsafeMutableAudioBufferListPointer(inBuf.mutableAudioBufferList)
+        for k in 0..<inList.count { inList[k].mDataByteSize = frames * 4 }
+        let err = pullInput(&flags, timestamp, frames, 0, inBuf.mutableAudioBufferList)
+        if err != noErr { return err }
+        let outList = UnsafeMutableAudioBufferListPointer(output)
+        for k in 0..<outList.count {
+          guard let src = inList[min(k, inList.count - 1)].mData else { continue }
+          if outList[k].mData == nil { outList[k].mData = src }   // (the host's asking for ours)
+          else { memcpy(outList[k].mData!, src, Int(frames) * 4) }
+          outList[k].mDataByteSize = frames * 4
+        }
+        kernel.events(events, at: time)
+        kernel.listen(inBuf.mutableAudioBufferList, frames: Int(frames), at: time)
+        return noErr
+      }
       // Through, untouched: the input rendered straight into the output (in place).
       let err = pullInput(&flags, timestamp, frames, 0, output)
       if err != noErr { return err }
-      let time = AUEventSampleTime(timestamp.pointee.mSampleTime)
       kernel.events(events, at: time)
       kernel.listen(output, frames: Int(frames), at: time)
       return noErr

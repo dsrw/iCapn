@@ -40,6 +40,64 @@ final class TunerAudioUnitTests: XCTestCase {
     try tune(throughTheHost: true, bridgeOff: true)
   }
 
+  /// A mono track with a stereo insert after it (Cubasis: a guitar in, an amp
+  /// out in stereo): one channel in, two out, each a copy of it; tuned the same.
+  func testMonoInStereoOut() throws {
+    let desc = AudioComponentDescription(componentType: fourCC("aumf"), componentSubType: fourCC("tunr"),
+                                         componentManufacturer: fourCC("ICap"), componentFlags: 0, componentFlagsMask: 0)
+    let au = try TunerAudioUnit(componentDescription: desc, options: [])
+    try au.inputBusses[0].setFormat(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1)!)
+    let lock = NSLock()
+    var out: [[UInt8]] = []
+    au.midiOutputEventBlock = { _, _, n, bytes in
+      lock.lock(); out.append(Array(UnsafeBufferPointer(start: bytes, count: n))); lock.unlock()
+      return noErr
+    }
+    try au.allocateRenderResources()
+    defer { au.deallocateRenderResources() }
+    let render = au.renderBlock
+    guard let schedule = au.scheduleMIDIEventBlock else { return XCTFail("no MIDI in") }
+    let frames: AUAudioFrameCount = 256
+    let f = 440 * pow(2, (Double(39 - 69) - 0.04) / 12)
+    var phase = 0.0
+    let input = AVAudioPCMBuffer(pcmFormat: AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1)!, frameCapacity: frames)!
+    let output = AVAudioPCMBuffer(pcmFormat: AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!, frameCapacity: frames)!
+    input.frameLength = frames
+    output.frameLength = frames
+    var time = AudioTimeStamp()
+    time.mFlags = .sampleTimeValid
+    var wrong = 0
+    func run(seconds: Double) {
+      for _ in 0..<Int(seconds * 48_000 / Double(frames)) {
+        for i in 0..<Int(frames) {
+          input.floatChannelData![0][i] = Float(0.4 * sin(phase))
+          phase += 2 * .pi * f / 48_000
+        }
+        var flags = AudioUnitRenderActionFlags()
+        let err = render(&flags, &time, frames, 0, output.mutableAudioBufferList) { _, _, n, _, abl in
+          let dst = UnsafeMutableAudioBufferListPointer(abl)
+          XCTAssertEqual(dst.count, 1, "the input pulled as one channel")
+          memcpy(dst[0].mData, input.floatChannelData![0], Int(n) * 4)
+          return noErr
+        }
+        XCTAssertEqual(err, noErr)
+        for c in 0..<2 {
+          let o = UnsafeMutableAudioBufferListPointer(output.mutableAudioBufferList)[c].mData!.assumingMemoryBound(to: Float.self)
+          for i in 0..<Int(frames) where o[i] != input.floatChannelData![0][i] { wrong += 1 }
+        }
+        time.mSampleTime += Double(frames)
+        usleep(1500)
+      }
+    }
+    OPEN.withUnsafeBufferPointer { _ = schedule(AUEventSampleTimeImmediate, 0, $0.count, $0.baseAddress!) }
+    run(seconds: 1)
+    XCTAssertEqual(wrong, 0, "both outputs the input")
+    lock.lock(); let sent = out; lock.unlock()
+    var notes = 0
+    for case let .note(n, _)? in sent.map({ PedalSysEx.pitchReading($0) }) { notes += 1; XCTAssertEqual(n, 39) }
+    XCTAssertGreaterThan(notes, 15, "tuned from the one channel")
+  }
+
   private func tune(throughTheHost host: Bool, bridgeOff: Bool = false) throws {
     let desc = AudioComponentDescription(componentType: fourCC("aumf"), componentSubType: fourCC("tunr"),
                                          componentManufacturer: fourCC("ICap"), componentFlags: 0, componentFlagsMask: 0)

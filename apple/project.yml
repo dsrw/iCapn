@@ -16,6 +16,7 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1"
     CURRENT_PROJECT_VERSION: "1"
+    ENABLE_DEBUG_DYLIB: NO     # (an extension in one binary, as the host loads it: no stub and debug dylib)
 targets:
   iCapn:
     type: application
@@ -98,3 +99,30 @@ targets:
         DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
         CODE_SIGN_STYLE: Automatic
         APPLICATION_EXTENSION_API_ONLY: YES
+schemes:
+  # (in the project, so `xcodegen` never drops them: Play runs the app; each plugin's runs a host
+  # chosen when it starts, Cubasis on a phone, its console showing the extension's own log)
+  iCapn:
+    build:
+      targets:
+        iCapn: all
+    run:
+      config: Debug
+  iCapnTuner:
+    build:
+      targets:
+        iCapn: all
+        iCapnTuner: all
+    run:
+      config: Debug
+      askForAppToLaunch: true
+      debugEnabled: true
+  iCapnPlugin:
+    build:
+      targets:
+        iCapn: all
+        iCapnPlugin: all
+    run:
+      config: Debug
+      askForAppToLaunch: true
+      debugEnabled: true
