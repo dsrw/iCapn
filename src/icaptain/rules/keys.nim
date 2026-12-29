@@ -61,7 +61,7 @@ const
     ("message", @[k"channel", k"cc", k"value", k"pc", k"note", k"note_off", k"velocity"]),
     ("send message", @[k"cc", k"value", k"pc", k"note", k"note_off", k"velocity"]),
     # groups (§3), pages (§5a), the rig's events and timers (§6a)
-    ("group", @[k"name", k"show", k"sets"]),
+    ("group", @[k"name", k"show", k"sets", k"exclusive"]),   # (one at a time: UNIFIED-CONFIG.md, "Exclusive groups")
     ("page", @[k"id", k"name", k("do", SH_STEPS)]),
     ("gear page", @[k"id", k"name", k("do", SH_STEPS)]),   # (`do`: when the controller goes to it)
     ("on_midi", @[k"event", k"channel", k("cases", SH_LIST, "on_midi case")]),
@@ -69,7 +69,7 @@ const
     ("timer", @[k"id", k"name", k"ms", k("do", SH_STEPS)]),
     # controls (§5), by kind
     ("switch", @[k"kind", k"index", k"id", k"page", k("label", SH_EXPR), k("on", SH_OBJ, "switch on"),
-                 k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start", k"exclusive",
+                 k("light", SH_LIGHT), k("states", SH_LIST, "state"), k"start",
                  k("edit_knobs", SH_LIST, "edit knob"), k"edit_arrows", k("blink", SH_EXPR), k"pedal",
                  k("same_as", SH_OBJ, "same as")]),   # (mirroring another control: CONTROLLERS.md, "Mirroring")
     ("encoder", @[k"kind", k"id", k"page", k"turn", k("knob", SH_OBJ, "knob ref"), k"range", k"relative",

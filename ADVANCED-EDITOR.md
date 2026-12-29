@@ -848,10 +848,14 @@ connected to leave each from the side facing the other, at the nearest point of 
   another page or "On whatever page … is on". What it mirrors made the same
   on every page, it mirrors that; made its own on each again, the page that
   was shown's. A page deleted takes the mirrors of its controls with it.
-- **Exclusive group** (a switch's panel, under its label): none or 1..8. A
-  switch turned on turns the others in its group off (UNIFIED-CONFIG.md,
-  "Exclusive groups"); only a switch the pedal runs itself can be in one, so
-  one with steps the pedal can't run is a problem (the ⚠).
+- **One at a time with** (a switch's panel, under its label, for a switch
+  turning something on and off): Nothing, the rig's groups that are one at a
+  time, or Group 1..8 for each number none has (made when picked; one left
+  with nothing goes). It puts the toggle the switch turns into that group
+  (2026-12-29: no groups of the pedal's own; UNIFIED-CONFIG.md, "Exclusive
+  groups"). Any group can be: its panel's **One at a time** (its number the
+  lowest free; with all 8 taken, its switches the program's). A switch with
+  steps in one is fine: the program does it.
 - **A rig it can't run** (a problem the ⚠ lists, too big for the pedal's
   flash, or a program needing more working memory than the pedal gives one:
   "The rig needs too much memory on the pedal: its memories and timers take

@@ -19,6 +19,7 @@ from ./knob_edit import EDIT_KNOBS_MAX, knob_shorts
 from ./gestures import DOUBLETAP_MS
 from ../models/config import default_palette
 from ./program import PAD_REFRESH_DEFAULT, MAX_PAD_REFRESH
+from ../models/controls import MAX_SWITCH_GROUPS
 
 export parts
 
@@ -58,6 +59,10 @@ type
                                    ## pads with a memory (read, or with steps of their
                                    ## own), by memory name: their gear and the pad
     played: HashSet[string]        ## pads the pedal plays (a `pad` control's): "gear/pad"
+    one_at_a_time: Table[string, seq[(string, string)]]
+                                   ## a toggle's memory in a group with `exclusive` (one at a
+                                   ## time: UNIFIED-CONFIG.md, "Exclusive groups"): the
+                                   ## group's other toggles, which its turning on turns off
     page_low: Table[string, JsonNode]  ## a control its own on each page, each page's lowered
                                    ## ("<slot> @<page>"): what a mirror of that page's copies
     every: JsonNode                ## every control, the standard ones `split` takes out too: what a
@@ -314,22 +319,40 @@ proc has_cc(t: JsonNode): bool = t != nil and t{"cc"} != nil
 proc middle*(lo, hi: int): int = (lo + hi + 1) div 2
   ## Where the encoder starts on a knob the pedal doesn't know: 64 on 0..127.
 
+proc turn_only(l: Lowering, gid, pid: string, on: JsonNode): seq[JsonNode] =
+  let m = memory_name(gid, pid)
+  if m notin l.bindings: @[%*{"op": "set", "target": m, "value": on}]
+  else: @[%*{"op": "effect", "ref": m, "on": on}]
+
+proc others_off(l: Lowering, m: string): seq[JsonNode] =
+  ## In a group one at a time: if the toggle `m` is on now, the group's others
+  ## that are on go off (their off messages, their own steps).
+  var offs: seq[JsonNode]
+  for (g2, p2) in l.one_at_a_time.get_or_default(m):
+    offs.add %*{"op": "if", "cond": {"get": memory_name(g2, p2)}, "then": l.turn_only(g2, p2, %false)}
+  if offs.len > 0: result.add %*{"op": "if", "cond": {"get": m}, "then": offs}
+
 proc turn(l: Lowering, gid, pid: string, on: JsonNode): seq[JsonNode] =
   ## Turn a toggle on or off: its binding sends its CC (with the on/off
   ## value, if it has one) and its own messages, runs its own steps, and
   ## remembers it (`lower_gear`); the Pedal's, without steps, is only
   ## remembered. The Pedal's tuner opens and closes the tuner (TUNER.md).
+  ## In a group one at a time: turned on, the others go off; turned off, only
+  ## if it's on (one its group turned off meanwhile sends nothing more).
   if gid == PEDAL_ID and pid == PEDAL_TUNER: return @[%*{"op": "set_tuner", "value": on}]
   let m = memory_name(gid, pid)
-  if m notin l.bindings: @[%*{"op": "set", "target": m, "value": on}]
-  else: @[%*{"op": "effect", "ref": m, "on": on}]
+  if m notin l.one_at_a_time: return l.turn_only(gid, pid, on)
+  if on == %false: return @[%*{"op": "if", "cond": {"get": m}, "then": l.turn_only(gid, pid, on)}]
+  result = l.turn_only(gid, pid, on)
+  result.add l.others_off(m)
 
 proc toggle_part(l: Lowering, gid, pid: string): seq[JsonNode] =
   if gid == PEDAL_ID and pid == PEDAL_TUNER:
     return @[%*{"op": "set_tuner", "value": {"not": {"pedal": PEDAL_TUNER}}}]
   let m = memory_name(gid, pid)
   result.add %*{"op": "toggle", "target": m}
-  if m in l.bindings: result.add l.turn(gid, pid, %*{"get": m})
+  if m in l.bindings: result.add l.turn_only(gid, pid, %*{"get": m})
+  result.add l.others_off(m)
 
 proc list_state(gid, lid: string): string =
   if is_builtin_part(gid, lid): PAGE_STATE else: memory_name(gid, lid)
@@ -799,7 +822,7 @@ proc lower_control(l: var Lowering, c: JsonNode): JsonNode =
   if c.same_as != nil:
     # a second, wired-in copy of another control (CONTROLLERS.md, "The same as"): nothing of its own
     # (its page its own: a mirror can be its own on each page, each copying one page's)
-    for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "page",
+    for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "page",
               "range", "knob", "relative", "turn"]:
       if c{k} != nil and k != "page":
         fail(id & ": it mirrors " & same_text(c.same_as) & ", so it has no `" & k & "` of its own")
@@ -1733,9 +1756,30 @@ proc lower_doc(doc: JsonNode, every: JsonNode): JsonNode =
   l.gear[PEDAL_ID] = pedal_gear(doc)       # the Pedal: always there, its built-in parts first
   for id, g in doc{"gear"}.get_fields:
     if id != PEDAL_ID: l.gear[id] = g
+  var numbers: seq[int]
   for id, g in doc{"groups"}.get_fields:
     if id in l.gear: fail("'" & id & "' is both gear and a group")
     l.groups[id] = g
+    let ex = g{"exclusive"}
+    if ex == nil or ex == %false: continue
+    if ex.kind == JInt:
+      if ex.get_int notin 1 .. MAX_SWITCH_GROUPS:
+        fail("group '" & id & "': `exclusive` is true or the pedal's group, 1.." & $MAX_SWITCH_GROUPS)
+      if ex.get_int in numbers: fail("group '" & id & "': the pedal's group " & $ex.get_int & " is another group's too")
+      numbers.add ex.get_int
+    elif ex.kind != JBool: fail("group '" & id & "': `exclusive` is true or the pedal's group, 1.." & $MAX_SWITCH_GROUPS)
+    var members: seq[(string, string)]           # (its toggles, one at a time)
+    for gid, s in g{"sets"}.get_fields:
+      let gd = l.gear.get_or_default(gid)
+      if gd == nil: continue
+      for pid, _ in s.get_fields:
+        if gd.find_in(TOGGLES, pid) != nil and not (gid == PEDAL_ID and pid == PEDAL_TUNER): members.add (gid, pid)
+    for (gid, pid) in members:
+      let m = memory_name(gid, pid)
+      var others = l.one_at_a_time.get_or_default(m)
+      for x in members:
+        if x != (gid, pid) and x notin others: others.add x
+      l.one_at_a_time[m] = others
   for c in doc{"controls"}.get_elems:
     if c{"kind"}.get_str == "pad": l.played.incl c{"gear"}.get_str & "/" & c{"part"}.get_str
   for gid in doc{"gear"}.get_fields.keys:      # the controllers, in the gear's order (CONTROLLERS.md)

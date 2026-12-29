@@ -5255,9 +5255,9 @@ proc knob_layout_view(s: Slot, c: JsonNode): VNode =
             else:
               movable(build_html(span(class = "klsw", title = "Footswitch " & $(sw + 1))), sw)
     if lay.down < 0:
-      hint("Hold it for two seconds, then turn the encoder; push it for the next knob. This board has no two switches free at the end of a row for arrows.")
+      hint("Hold it for the hold time (" & secs_text(doc.hold_ms) & "), then turn the encoder; push it for the next knob. This board has no two switches free at the end of a row for arrows.")
     else:
-      hint("Hold it for two seconds: ↺ ↻ turn the value down and up (hold one to go faster)" &
+      hint("Hold it for the hold time (" & secs_text(doc.hold_ms) & "): ↺ ↻ turn the value down and up (hold one to go faster)" &
            (if lay.knobs.len > 0: ", the switches with knob names pick the knob" elif names.len > 1: "; push the encoder for the next knob (no room for a switch each)" else: "") &
            ". Tap it again to finish; a minute without a press finishes too. The encoder works as well.")
       tdiv(class = "hint"):
@@ -5382,8 +5382,7 @@ proc holding_block(s: Slot, tag: string, c: JsonNode, knobs: bool): VNode =
   choices.add ("while_held", "Keeps it only while held")
   build_html(tdiv):
     h4: text "Holding it"
-    label(class = "field"):
-      text "Holding it"
+    tdiv(class = "field"):
       choice(h, choices, "Holding it", proc (v: string) =
         var ok = true
         edit_ctl(s, proc (d, c: JsonNode) = ok = d.set_holding(c, v))
@@ -5715,13 +5714,13 @@ proc followers_block(s: Slot): VNode =
         li: go_link(t, id, slot_name(f.slot_of))
     hint("Each does what it does, as if it were touched.")
 
+proc exclusive_choices(now: string): seq[(string, string)]
+
 proc switch_panel(i: int): VNode =
   let s = sw_slot(i)
   let c = doc.control(s, page_of(s))
   let pg = cur_page()
   let shared = doc.shared(s)
-  var groups = @[("", "None")]                 # its exclusive group (UNIFIED-CONFIG.md)
-  for n in 1 .. 8: groups.add ($n, "Group " & $n)
   build_html(tdiv(class = "form")):
     tdiv(class = "kind"):
       text(if not doc.paged: "Switch" elif shared: "Every page" else: doc.pages[doc.page_index(pg)].name_of("?"))
@@ -5751,15 +5750,16 @@ proc switch_panel(i: int): VNode =
         mirror_button(s, "the footswitch", true)
       mirror_block(s, "the footswitch")
     else:
-      if c != nil:
+      if c != nil and c.switch_toggle[0] != "":
+        let now = doc.exclusive_group(c)
         label(class = "field"):
-          text "Exclusive group"
-          choice((if c{"exclusive"} != nil: $c["exclusive"].get_int else: ""), groups, "Exclusive group",
-            proc (v: string) = edit_ctl(s, proc (d, c: JsonNode) =
-              if v == "": c.drop "exclusive" else: c["exclusive"] = %v.parse_int))
-        if c{"exclusive"} != nil:
-          hint("Turned on, it turns the other switches in its group off (they send what they send for off). " &
-               "Only a switch turning gear on and off, the pedal's own, can be in one.")
+          text "One at a time with"
+          choice(now, exclusive_choices(now), "One at a time with", proc (v: string) =
+            edit_ctl(s, proc (d, c: JsonNode) = d.set_exclusive_group(c, v)))
+        if now != "":
+          let gr = doc.group(now)
+          hint("Turned on, it turns off what else " & gr.name_of(now) & " has (the others send what they send for off)" &
+               (if gr.pedal_number > 0: "; on the pedal, its Group " & $gr.pedal_number & "." else: "."))
       let mode = mode_of(c, false)
       let stated = mode in ["states", "momentary"]
       let shown_mode = if mode == "momentary": "states" else: mode
@@ -6898,6 +6898,18 @@ proc member_row(grp, gid: string): VNode =
       tdiv(class = "mknobs"):
         for k in g.use_parts(KNOBS, PU_SET): member_knob(grp, gid, k.part_id)
 
+proc exclusive_choices(now: string): seq[(string, string)] =
+  ## A switch's One at a time with: none, the rig's groups one at a time, then a
+  ## Group n for each of the pedal's numbers no group has (made when it's picked).
+  result = @[("", "Nothing")]
+  for id in doc.group_ids:
+    let gr = doc.group(id)
+    if gr.is_exclusive: result.add (id, gr.name_of(id))
+  var taken: seq[int]
+  for id in doc.group_ids: taken.add doc.group(id).pedal_number
+  for n in 1 .. 8:
+    if n notin taken: result.add ("new:" & $n, "Group " & $n)
+
 proc group_panel(id: string): VNode =
   let gr = doc.group(id)
   build_html(tdiv(class = "form")):
@@ -6919,6 +6931,16 @@ proc group_panel(id: string): VNode =
       else: button_to("Choose gear…", proc () =
         picking = nil
         group_edit = id)
+    label(class = "field"):
+      input(`type` = "checkbox", checked = gr.is_exclusive):
+        proc onchange(ev: Event, v: VNode) =
+          let x = ev.checked_of
+          edit(proc (d: JsonNode) = d.set_exclusive(id, x))
+      text "One at a time"
+    if gr.is_exclusive:
+      hint("One of its toggles turning on turns the others off (they send what they send for off), however it's turned on. " &
+           (if gr.pedal_number > 0: "On the pedal it's Group " & $gr.pedal_number & ": a switch's Group there puts it in or takes it out."
+            else: "The pedal has 8 Groups, all taken, so the switches in it run in the rig's program."))
     label(class = "field"):
       input(`type` = "checkbox", checked = gr{"show"}.get_bool(false)):
         proc onchange(ev: Event, v: VNode) =

@@ -2927,23 +2927,57 @@ suite "a MiniLab 3 (CONTROLLERS.md)":
     check up.error == "" and "switch 6" in up.advanced
 
 suite "exclusive groups (UNIFIED-CONFIG.md, \"Exclusive groups\")":
-  test "a switch's Exclusive group: the pedal's own, kept through the pedal and back":
+  test "a switch's One at a time with: a group like any other, Group n made on use, the pedal's own and back":
     var d = new_doc()
     d["gear"]["amp"] = %*{"name": "Amp", "channel": 1,
-      "toggles": [{"id": "clean", "cc": 20}, {"id": "crunch", "cc": 21}, {"id": "lead", "cc": 22}]}
+      "toggles": [{"id": "clean", "name": "Clean", "cc": 20}, {"id": "crunch", "name": "Crunch", "cc": 21},
+                  {"id": "lead", "name": "Lead", "cc": 22}]}
+    var cs: seq[JsonNode]
     for i, p in ["clean", "crunch", "lead"]:
       let c = d.ensure_control(sw(i + 1))
       c.steps.add %*{"op": "toggle", "gear": "amp", "part": p}
       d.auto_light(c)
-      c["exclusive"] = %1
+      cs.add c
+    d.set_exclusive_group(cs[0], "new:3")                  # Group 3, made for it
+    let gid = d.exclusive_group(cs[0])
+    check gid != "" and d.group(gid) == %*{"name": "Group 3", "exclusive": 3, "sets": {"amp": {"clean": false}}}
+    for c in cs[1 .. 2]: d.set_exclusive_group(c, gid)
+    check d.group(gid)["sets"]["amp"].len == 3 and d.free_pedal_number == 1
     check d.problems.len == 0
-    let up = pedal_upload(d)
-    check up.error == "" and up.advanced.len == 0
-    let c4 = d.ensure_control(sw(4))                       # a switch the program runs can't be in one
+    var up = pedal_upload(d)
+    check up.error == "" and up.advanced.len == 0           # the pedal runs it: its records' Group 3
+    var cfg = default_config()
+    load_config_blob(up.config, cfg)
+    check cfg.switches[0].group == 3 and cfg.switches[1].group == 3 and cfg.switches[2].group == 3
+    let back = merge(controls_to_json(cfg), nil, parse_json(system_to_json(cfg.system))).doc
+    check back["groups"].len == 1 and back["groups"]["group_3"]["exclusive"] == %3 and   # (gear of its own: no source)
+          back["groups"]["group_3"]["sets"].len == 3
+    # Taken out: a group made for switches, left with nothing, goes.
+    for c in cs: d.set_exclusive_group(c, "")
+    check d{"groups"}.get_fields.len == 0
+    # Any group can be one at a time: the lowest number free; with steps of its own, the program's.
+    let g2 = d.add_group()
+    for p in ["clean", "lead"]: d.set_member_part(g2, "amp", p, %false)
+    d.set_exclusive(g2, true)
+    check d.group(g2)["exclusive"] == %1 and d.exclusive_group(cs[0]) == g2 and d.exclusive_group(cs[1]) == ""
+    let c4 = d.ensure_control(sw(4))                       # a switch the program runs: the group's too
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "clean"}
     c4.steps.add %*{"op": "toggle", "gear": "amp", "part": "lead"}
-    c4["exclusive"] = %1
-    check "exclusive group" in pedal_upload(d).error
+    up = pedal_upload(d)
+    check up.error == "" and "switch 1" in up.advanced and "switch 3" in up.advanced and "switch 2" notin up.advanced
+    var rt = Runtime.init(Program.init(cast[ptr UncheckedArray[uint8]](up.program[0].addr), up.program.len))
+    rt.switch_event(rt.control_at(CK_SWITCH, 3), EV_PRESS)     # lead on
+    rt.sent.set_len 0
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # clean on: lead off
+    check rt.sent.map_it((it.number, it.value)) == @[(20, 127), (22, 0)]
+    rt.sent.set_len 0
+    rt.switch_event(rt.control_at(CK_SWITCH, 1), EV_PRESS)     # clean off: nothing else
+    check rt.sent.map_it((it.number, it.value)) == @[(20, 0)]
+    d.set_member_part(g2, "amp", "clean", %true)               # one at a time, two on: a problem
+    d.set_member_part(g2, "amp", "lead", %true)
+    check d.problems.any_it(it.text == "Group is one at a time, but turns on Amp Clean and Amp Lead: only the last stays on.")
+    d.set_exclusive(g2, false)
+    check d.group(g2){"exclusive"} == nil
 
 suite "the device a rig is drawn for":
   test "none named: the STD10; a key, a shipped board; none, nothing of its own":

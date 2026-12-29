@@ -181,6 +181,32 @@ proc states_toggle(doc, ct: JsonNode): tuple[gear, part: string, momentary: bool
   if mentions_list(doc, PEDAL_ID, sid, ct): return
   (g, p, momentary)
 
+proc toggled_by(doc, ct: JsonNode): tuple[gear, part: string] =
+  ## The toggle a switch turns on and off as the pedal's records do (a
+  ## toggle, a momentary, two states turning it): its gear and part, else ("", "").
+  if ct.has_states:
+    let (g, p, _) = states_toggle(doc, ct)
+    return (g, p)
+  var g, p = ""
+  let on = ct{"on"}
+  if is_toggle(on{"press"}, g, p) or is_turn(on{"press"}, true, g, p): return (g, p)
+
+proc pedal_group*(g: JsonNode): int =
+  ## A group's number on the pedal (its `exclusive`, 1..8: UNIFIED-CONFIG.md,
+  ## "Exclusive groups"); 0 for none (one at a time with none, or not).
+  if g{"exclusive"} != nil and g["exclusive"].kind == JInt: g["exclusive"].get_int else: 0
+
+proc named_groups(n: JsonNode, into: var HashSet[string]) =
+  ## Groups a step, a light or a state names (`"group": id`).
+  case n.kind
+  of JObject:
+    for k, v in n.pairs:
+      if k == "group" and v.kind == JString: into.incl v.get_str
+      else: named_groups(v, into)
+  of JArray:
+    for v in n: named_groups(v, into)
+  else: discard
+
 proc states_colors(ct: JsonNode): tuple[ok: bool, rec: JsonNode] =
   ## Two states' colors as a standard switch's: lit the second's, unlit the
   ## first's (`dim`: the rig's unlit brightness; none: dark). Nil: no light.
@@ -507,17 +533,61 @@ proc switch_record_of(doc, ct, base: JsonNode): JsonNode =
   if not ok: return nil
   return switch_record_for(doc, ct, base, g, p, momentary, colors)
 
-proc switch_record(doc, ct, base: JsonNode): JsonNode =
+proc switch_record(doc, ct, base: JsonNode, grouped: Table[string, int]): JsonNode =
   ## The pedal's record for a switch it can run itself, or nil. On a page of
-  ## its own (a rig with pages), the record it has there. In an exclusive
-  ## group (`exclusive`, 1..MAX_SWITCH_GROUPS), only a switch turning gear on
-  ## and off (a toggle or a momentary).
+  ## its own (a rig with pages), the record it has there. Turning a toggle in a
+  ## group the records run (`grouped`: its toggles' numbers, `record_groups`),
+  ## that group's number, its `group`.
   result = switch_record_of(doc, ct, base)
-  let ex = ct{"exclusive"}
-  if result == nil or ex == nil: return
-  if ex.kind != JInt or ex.get_int notin 1 .. MAX_SWITCH_GROUPS or
-     result{"send_mode"}.get_str notin ["toggle", "momentary"]: return nil
-  result["group"] = ex
+  if result == nil: return
+  let (g, p) = toggled_by(doc, ct)
+  let n = grouped.get_or_default(part_key(g, p), 0)
+  if n == 0: return
+  if result{"send_mode"}.get_str notin ["toggle", "momentary"]: return nil
+  result["group"] = %n
+
+proc record_groups(doc: JsonNode): tuple[view: JsonNode, grouped: Table[string, int]] =
+  ## Groups one at a time the pedal's records run themselves (UNIFIED-CONFIG.md,
+  ## "Exclusive groups"): with a number (1..8), setting only toggles (on or
+  ## off), named by no step, light or state, and each of their toggles turned
+  ## on and off by one switch the pedal would run. The document without them
+  ## (`view`: what else reads its parts), and each of their toggles' number. Any
+  ## other group one at a time is the program's, and so its switches.
+  var named: HashSet[string]
+  for k, v in doc.pairs:
+    if k != "groups": named_groups(v, named)
+  var cands: seq[string]
+  for id, g in doc{"groups"}.get_fields:
+    if g.pedal_group == 0 or id in named: continue
+    var ok = g{"sets"}.get_fields.len > 0
+    for gid, s in g{"sets"}.get_fields:
+      for pid, v in s.get_fields:
+        if doc{"gear"}{gid} == nil or doc["gear"][gid].find_in(TOGGLES, pid) == nil or v.kind != JBool: ok = false
+    if ok: cands.add id
+  while true:
+    var view = doc.copy
+    for id in cands: view["groups"].delete id
+    var grouped: Table[string, int]
+    var group_of: Table[string, string]
+    for id in cands:
+      for gid, s in doc["groups"][id]{"sets"}.get_fields:
+        for pid, _ in s.get_fields:
+          grouped[part_key(gid, pid)] = doc["groups"][id].pedal_group
+          group_of[part_key(gid, pid)] = id
+    var count: CountTable[string]
+    var bad: HashSet[string]
+    for ct in doc{"controls"}.get_elems:
+      if ct{"kind"}.get_str != "switch": continue
+      let (g, p) = toggled_by(view, ct)
+      let key = part_key(g, p)
+      if key notin grouped: continue
+      count.inc key
+      let rec = switch_record_of(view, ct, new_j_object())
+      if rec == nil or rec{"send_mode"}.get_str notin ["toggle", "momentary"]: bad.incl group_of[key]
+    for key, id in group_of:
+      if count[key] != 1: bad.incl id
+    if bad.len == 0: return (view, grouped)
+    cands.keep_it_if(it notin bad)
 
 proc switch_record_for(doc, ct, base: JsonNode, g, p: string, momentary: bool, colors: JsonNode): JsonNode =
   ## The record of a switch turning `g`'s `p` on and off (`colors`: its
@@ -580,7 +650,7 @@ proc standard_switch*(doc: JsonNode, g, p: string): int =
       if momentary or sg != g or sp != p: continue
     elif ct{"on"} == nil or not ct["on"].only_keys(["press"]) or
        not is_toggle(ct["on"]["press"], tg, tp) or tg != g or tp != p: continue
-    let rec = switch_record(doc, ct, nil)
+    let rec = switch_record_of(doc, ct, nil)
     if rec != nil and rec{"send_mode"}.get_str == "toggle": return ct{"index"}.get_int(0)
 
 proc expression_record(doc, ct, base: JsonNode): JsonNode =
@@ -749,13 +819,16 @@ proc records_say_it_all(doc: JsonNode, controls_json, encoder_use, boot_message:
       for p in v.get_elems:
         if not p.only_keys(["id", "name"]): return false
       continue
-    if k notin ["icapn", "name", "gear", "controls", "editor", "palette", "display"] and
+    if k notin ["icapn", "name", "gear", "controls", "editor", "palette", "display", "groups"] and
        not (k == "start" and boot): return false
   var system = %*{"encoder_use": if encoder_use != "": encoder_use else: "midi"}
   if boot_message != "": system["boot_message"] = parse_json(boot_message)
   let back = merge(controls_json, nil, system).doc
   let mine = if doc{"gear"} != nil: doc["gear"] else: new_j_object()
-  back["gear"] == mine and $back["gear"] == $mine
+  let groups = if doc{"groups"}.get_fields.len > 0: doc["groups"] else: nil   # (the records' own: Group n)
+  let back_groups = back{"groups"}
+  back["gear"] == mine and $back["gear"] == $mine and back_groups == groups and
+    (groups == nil or $back_groups == $groups)
 
 proc disabled_record(kind: string, base: JsonNode): JsonNode =
   ## A switch or jack the document gives nothing to do: it sends nothing. What
@@ -803,6 +876,9 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
       pages.add %*{"id": p["id"], "name": p{"name"}.get_str(p["id"].get_str)}
     ctl["pages"] = pages
 
+  # Groups one at a time whose switches the pedal runs: the records' `group`
+  # (the rest read the document without them, `view`); any other, the program's.
+  let (view, grouped) = record_groups(doc)
   # each slot is one control, or one per page
   var slots: OrderedTable[string, seq[JsonNode]]
   for ct in doc{"controls"}.get_elems:
@@ -857,7 +933,7 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
           for c in cts:
             if c{"page"}.get_str == id: on_page = c
           let b = if k == 0: base else: base_on(base_pages, id, index - 1)
-          let rec = if on_page == nil: disabled_record("switch", b) else: switch_record(doc, on_page, b)
+          let rec = if on_page == nil: disabled_record("switch", b) else: switch_record(view, on_page, b, grouped)
           if rec == nil:
             recs.set_len(0)
             break
@@ -874,18 +950,14 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
             while ps["switches"].len < index: ps["switches"].add new_j_object()
             ps["switches"].elems[index - 1] = recs[k]
       elif cts.len == 1:
-        std = if kind == "switch": switch_record(doc, ct, base) else: expression_record(doc, ct, base)
+        std = if kind == "switch": switch_record(view, ct, base, grouped) else: expression_record(view, ct, base)
       if std != nil: ctl[list].elems[index - 1] = std
       else:
         ctl[list].elems[index - 1] = placeholder(ct)
         for k in CALIBRATION:
           if base{k} != nil: ctl[list][index - 1][k] = base[k]
         result.advanced.add describe(ct)
-        for c in cts:
-          if c{"exclusive"} != nil:
-            fail(describe(c) & ": a switch in an exclusive group is the pedal's own (turning gear on and off); " &
-                 "this one can't be")
-          adv.add c
+        for c in cts: adv.add c
       if std == nil and kind == "expression" and cts.len == 1 and
          (ct{"on"} == nil or ct["on"].len == 0) and ct.only_keys(["kind", "index", "pedal"]):
         # nothing to do: it sends nothing
@@ -954,7 +1026,11 @@ proc split*(doc: JsonNode, base_controls: JsonNode): Split =
   # 16 KB); plain when made at compile time (the demo pedal's build: no pointers there).
   when nimvm: result.source = SOURCE_JSON & $src
   else: result.source = SOURCE_DEFLATE & deflate_text($src)
-  result.program = compile(lower(src, doc{"controls"}), fnv1a(result.source)).bytes
+  var low = src                     # (the groups the records run aren't the program's)
+  if view{"groups"} != nil and view["groups"].len != src{"groups"}.get_fields.len:
+    low = src.copy
+    low["groups"] = view["groups"]
+  result.program = compile(lower(low, doc{"controls"}), fnv1a(result.source)).bytes
 
 proc default_palette_colors*(): JsonNode =
   ## The pedal's default palette, as a document's `palette` would hold it.
@@ -1213,6 +1289,7 @@ proc merge*(controls_json: string, source: JsonNode,
     else: doc["palette"] = palette["colors"]
   var controls = new_j_array()
   var used: HashSet[string]       # toggles a switch has (each its own)
+  var joins: seq[(int, JsonNode)] # records in a group: its number, the control made of them
   # The pages: the config's (its order, names, and what's gone), with what
   # else the source says of each (what going to it does). Down to one page
   # (deleted on the pedal), none: that page's controls are the switches'.
@@ -1316,7 +1393,7 @@ proc merge*(controls_json: string, source: JsonNode,
         let (g, p) = gear_for_switch(doc, ch, record_on_off(rec, ch), fb == "midi", rec{"label"}.get_str(""), used)
         if g notin source_gear and g notin made: made.add g
         c.on_off_states(g, p, mode == "momentary", if fb != "disabled": rec else: nil)
-        if rec{"group"}.get_int(0) > 0: c["exclusive"] = rec["group"]
+        if rec{"group"}.get_int(0) in 1 .. MAX_SWITCH_GROUPS: joins.add (rec["group"].get_int, c)
         keep_pedal(rec, c, KNOWN)
       elif mode == "pad":
         # a pad (PADS.md): pressing it, its light the host's color for it
@@ -1419,7 +1496,43 @@ proc merge*(controls_json: string, source: JsonNode,
     let ul = system{"unlit_level"}.get_int(DEFAULT_UNLIT_LEVEL)
     if ul != DEFAULT_UNLIT_LEVEL: doc["display"]["unlit"] = %ul
   doc["controls"] = controls
+  # Groups one at a time (UNIFIED-CONFIG.md, "Exclusive groups"): the toggles the
+  # records turn are theirs to say. Out of every group first (what an advanced
+  # switch turns stays); then each into its group by number, made ("Group n")
+  # if the rig has none; a group emptied by that goes.
+  var emptied: seq[string]
+  for id, gr in doc{"groups"}.get_fields:
+    if gr.pedal_group == 0 and gr{"exclusive"} != %true: continue
+    var had = false
+    for gid, s in gr{"sets"}.get_fields:
+      var gone: seq[string]
+      for pid, _ in s.get_fields:
+        if part_key(gid, pid) in used: gone.add pid
+      for pid in gone: (s.delete pid; had = true)
+    var empty: seq[string]
+    for gid, s in gr{"sets"}.get_fields:
+      if s.len == 0: empty.add gid
+    for gid in empty: gr["sets"].delete gid
+    if had and gr{"sets"}.get_fields.len == 0: emptied.add id
   reuse_edited_gear(doc, made)
+  for (n, c) in joins:
+    let (g, p) = toggled_by(doc, c)
+    if g == "": continue
+    var gid = ""
+    for id, gr in doc{"groups"}.get_fields:
+      if gr.pedal_group == n: gid = id
+    if gid == "":
+      if doc{"groups"} == nil: doc["groups"] = new_j_object()
+      gid = "group_" & $n
+      var k = 2
+      while gid in doc["groups"] or gid in doc["gear"]: (gid = "group_" & $n & "_" & $k; inc k)
+      doc["groups"][gid] = %*{"name": "Group " & $n, "exclusive": n, "sets": {}}
+    let s = doc["groups"][gid]["sets"]
+    if s{g} == nil: s[g] = new_j_object()
+    s[g][p] = %false
+    emptied.keep_it_if(it != gid)
+  for id in emptied: doc["groups"].delete id
+  if doc{"groups"} != nil and doc["groups"].len == 0: doc.drop "groups"
   result.doc = doc
 
 # --- the config blob ------------------------------------------------------------------

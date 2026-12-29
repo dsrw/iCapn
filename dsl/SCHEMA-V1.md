@@ -291,6 +291,17 @@ scene or snapshot.
 - `sets` is by gear, then by part id: a toggle `true` or `false`, a list's
   option id, a knob's value, an action `true` (done). A group sets only what
   it lists; every other part is left alone.
+- `exclusive`: its toggles go on one at a time: one turning on (however:
+  a switch, a step, the group applied) turns the others that are on off,
+  each sending what it sends for off; turned off, one only sends if it's on
+  (a momentary its group turned off sends nothing more when let go). A
+  number (1..8, one group each) is its Group on the pedal; `true`, one
+  with none (all 8 taken). A numbered group setting only toggles, named by
+  no step, light or state, each of its toggles turned by one switch the
+  pedal runs, is the pedal's own: its switches' records' `group` (§9),
+  no program; any other is the program's, and so its switches. (A switch's
+  own `exclusive` is gone: 2026-12-29, the owner, "We shouldn't have special
+  groups just for standard switches".)
 - `show`: the group is a place (a song's verse, chorus, solo), so the pedal's
   status names it while the rig matches it. Groups that are shortcuts ("Drive
   stack") leave it out, since several can match at once. The editor turns it
@@ -397,10 +408,6 @@ has the names (the pedal says "Reverb on").
   "light": { "when": { "on": "drive", "part": "on" }, "color": 2 } }
 ```
 
-- **`exclusive`** (a switch): its exclusive group, 1..8. Turned on, it turns
-  the other switches in its group off (on every page), each sending what it
-  sends for off. Only a switch the pedal runs itself, turning gear on and off
-  (a toggle or a momentary: the standard table below), can be in one.
 - **`states`**: the control is a list of its own on the Pedal (§4),
   `pedal.sw5` (`exp1`, `push`; one per page for a switch on a page of its own:
   `sw5_<page>`), named by its label, else "Switch 5". Each state is an
@@ -643,7 +650,7 @@ otherwise:
 | switch, next / previous page | `press` only `next` / `prev` on `pedal.page`; `light` none, a palette number, or `{color, level}` (one color always) |
 | switch, go to page | `press` only `pick` of a page on `pedal.page`; `light` as above, or `{"when": {"eq": [{"option": "pedal", "part": "page"}, that page]}, color, level, unlit}` (lit on its page) |
 | a switch on a page of its own | its control on each page that has one is standard (a page without one: disabled there); else the switch is advanced on every page |
-| a switch with `exclusive` | standard as a toggle or momentary above (its exclusive group, 1..8: turned on, it turns the others in the group off); `split` refuses one that isn't |
+| a switch turning a toggle of a group with `exclusive` | standard as a toggle or momentary above when the group is the pedal's own (§3: numbered, only toggles, every one turned by a standard switch): its record's `group`; else advanced, the group lowered into the program |
 | an encoder or expression pedal on a page, on the Pedal, a pad, anything else | advanced |
 
 Standard is decided per part: two switches toggling two toggles of one gear
@@ -667,7 +674,7 @@ What the pedal's menus set, in the document's terms:
 | the encoder's mode absolute / relative | `turn: "midi"`, with `"relative": true` for relative |
 | the encoder's min, max and start | its `range` (left out when it's the knob's), and its knob's `start` (left out at the range's middle) |
 | an expression pedal's heel and toe | its `range` (left out when it's the knob's) |
-| a switch's Group | its `exclusive` (1..8; none: no key) |
+| a switch's Group | the group with that `exclusive` number setting its toggle (`false`), made ("Group n") when the rig has none; one emptied goes |
 | Rig's boot message | `start` steps: a `trigger` of an action sending it, on the channel's gear (`midi<n>`, made if needed) |
 
 A standard control's gear must not appear anywhere else in the document (another

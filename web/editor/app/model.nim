@@ -20,6 +20,7 @@ import std/[json, strutils, sets, tables, sequtils]
 import ../../../src/icaptain/models/palette
 import ../../../src/icaptain/rules/[parts, loops]
 from ../../../src/icaptain/models/config import default_palette
+from ../../../src/icaptain/models/controls import MAX_SWITCH_GROUPS
 from ../../../src/icaptain/rules/knob_edit import fit_name, knob_shorts, knob_rgb
 import known_gear, device
 
@@ -1000,7 +1001,7 @@ proc set_same*(d: JsonNode, me: Slot, t: Slot, page = "", t_page = "") =
       d["controls"] = keep
     return
   let c = d.ensure_control(me, page)
-  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "exclusive", "range",
+  for k in ["on", "states", "light", "blink", "start", "edit_knobs", "edit_arrows", "range",
             "knob", "relative", "turn"]:
     c.drop k
   c["same_as"] = same_json(t)
@@ -2562,6 +2563,72 @@ proc set_member_part*(d: JsonNode, gid, gear_id, pid: string, v: JsonNode) =
   let s = d.group(gid).obj("sets").obj(gear_id)
   if v == nil: s.drop pid else: s[pid] = v
 
+# --- one at a time (UNIFIED-CONFIG.md, "Exclusive groups") ------------------------------------
+# A group with `exclusive` turns its toggles on one at a time: one turning on turns
+# the others off. Its number (1..8) is its Group on the pedal; true: none free.
+
+proc is_exclusive*(gr: JsonNode): bool =
+  gr{"exclusive"} != nil and gr["exclusive"] != %false
+
+proc pedal_number*(gr: JsonNode): int =
+  if gr{"exclusive"} != nil and gr["exclusive"].kind == JInt: gr["exclusive"].get_int else: 0
+
+proc free_pedal_number*(d: JsonNode): int =
+  ## The lowest Group the pedal has no group for (0: all 8 taken).
+  var taken: seq[int]
+  for _, gr in d{"groups"}.get_fields: taken.add gr.pedal_number
+  for n in 1 .. MAX_SWITCH_GROUPS:
+    if n notin taken: return n
+
+proc set_exclusive*(d: JsonNode, gid: string, on: bool) =
+  ## A group's toggles one at a time (its number on the pedal the lowest free), or not.
+  let gr = d.group(gid)
+  if not on: gr.drop "exclusive"
+  elif not gr.is_exclusive:
+    let n = d.free_pedal_number
+    gr["exclusive"] = (if n > 0: %n else: %true)
+
+proc switch_toggle*(c: JsonNode): (string, string) =
+  ## The toggle a switch turns on and off (its first step's, or its two
+  ## states'): what a group one at a time takes of it; ("", "") for none.
+  if c == nil: return
+  if c.has_states:
+    let (g, p, _) = c.toggle_states
+    return (g, p)
+  let a = c{"on"}{"press"}{0}
+  if a != nil and a.step_kind in ["toggle", "on", "off"]: return a.subject
+
+proc exclusive_group*(d: JsonNode, c: JsonNode): string =
+  ## The group one at a time its toggle is in ("" for none).
+  let (g, p) = c.switch_toggle
+  if g == "": return
+  for id, gr in d{"groups"}.get_fields:
+    if gr.is_exclusive and gr{"sets"}{g}{p} != nil: return id
+
+proc set_exclusive_group*(d: JsonNode, c: JsonNode, to: string) =
+  ## Its toggle into the group one at a time `to` (a group's id, or "new:n":
+  ## Group n, made for it), out of any other; "" out of them all. A group made
+  ## for a switch and left with nothing goes.
+  let (g, p) = c.switch_toggle
+  if g == "": return
+  for id, gr in d{"groups"}.get_fields:
+    if gr.is_exclusive and gr{"sets"}{g}{p} != nil and id != to:
+      gr["sets"][g].delete p
+      if gr["sets"][g].len == 0: gr["sets"].delete g
+  var gone: seq[string]
+  for id, gr in d{"groups"}.get_fields:
+    if gr.is_exclusive and gr{"sets"}.get_fields.len == 0 and gr{"name"}.get_str == "Group " & $gr.pedal_number:
+      gone.add id
+  for id in gone:
+    if id != to: d["groups"].delete id
+  var gid = to
+  if to.starts_with("new:"):
+    let n = parse_int(to[4 .. ^1])
+    gid = d.fresh_id("Group " & $n)
+    d.obj("groups")[gid] = %*{"name": "Group " & $n, "exclusive": n, "sets": {}}
+  if gid != "" and d.group(gid) != nil:
+    d.set_member_part(gid, g, p, %false)
+
 # --- what uses what --------------------------------------------------------------------------
 
 proc control_targets*(c: JsonNode): seq[(string, string)] =
@@ -3688,6 +3755,16 @@ proc problems*(d: JsonNode, label_chars = 0): seq[Problem] =
       if e{"color"}.get_int(0) > n:
         result.add Problem(what: d.describe(c), text: "Holding it, " & d.ref_text(e{"gear"}.get_str, e{"part"}.get_str) &
                            " is color " & $e["color"].get_int & ", which the palette doesn't have.")
+  for id, gr in d{"groups"}.get_fields:        # one at a time, setting two toggles on
+    if not gr.is_exclusive: continue
+    var ons: seq[string]
+    for gid, s in gr{"sets"}.get_fields:
+      let g = d.gear(gid)
+      for pid, v in s.get_fields:
+        if g != nil and g.toggle_part(pid) != nil and v == %true: ons.add d.ref_text(gid, pid)
+    if ons.len >= 2:
+      result.add Problem(what: "group " & id, text: gr.name_of(id) & " is one at a time, but turns on " &
+                         ons[0 ..< ^1].join(", ") & " and " & ons[^1] & ": only the last stays on.")
   for p in d.pages:
     if not d.goes_elsewhere(p{"id"}.get_str):
       result.add Problem(what: "page " & p{"id"}.get_str,

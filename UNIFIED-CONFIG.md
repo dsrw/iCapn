@@ -391,12 +391,21 @@ toggles and momentaries are in groups; a momentary turned off by its group
 sends nothing more when it's let go. Gear reporting a member on (feedback)
 doesn't turn the others off: the gear says what it is.
 
-In the document a switch says `"exclusive": n`. Only a switch the pedal runs
-itself can be in one (§5 of SCHEMA-V1.md's standard table); `split` refuses an
-advanced switch with `exclusive`, and the editor's ⚠ says why. Lowering a
-group into a program's steps for advanced switches is left for later: an
-advanced switch has no single "on" to turn off. On the pedal: Controls > a
-switch > Group (none, 1..8).
+In the document it's an ordinary group (§3 of SCHEMA-V1.md) with `exclusive`:
+its toggles go on one at a time, and its number (1..8) is the pedal's Group
+(2026-12-29, the owner: "We shouldn't have special groups just for standard
+switches"). A switch is in it when the toggle it turns is. When the pedal can
+run every switch in it (a numbered group setting only toggles, named by no
+step, each toggle turned by one standard switch), `split` gives those
+switches' records its number, and `merge` puts what the records say back into
+it (taking out what they no longer turn, making "Group n" for a number the
+rig has none of, dropping a group emptied that way). Otherwise the group is
+lowered into the program (`v1.turn`, `others_off`: turned on, a toggle turns
+the group's others off; turned off, it sends only if it was on), and its
+switches with it. In the editor: a switch's **One at a time with** (Nothing,
+the rig's groups that are, a Group n for each free number, made when picked)
+and a group's **One at a time**. On the pedal: Controls > a switch > Group
+(none, 1..8).
 
 ## Work, roughly in order
 
@@ -437,9 +446,8 @@ standard modes exist.
 
 ## Settled
 
-1. **Exclusive groups with an advanced member:** not allowed (`split` says
-   which switch); a group is the pedal's own switches ("Exclusive groups"
-   above). Lowering one into the program can come later if it's missed.
+1. **Exclusive groups with an advanced member:** the program's, every switch in
+   it too ("Exclusive groups" above; it was refused before 2026-12-29).
 2. **The bridge's `value` for a toggle** is the CC value it last sent (e.g.
    127 / 0), so "send what switch 1 sends" is easy.
 3. **A config upload applies at once,** not at the next boot. `SYSEX.md`

@@ -297,35 +297,53 @@ const GROUPED_RIG = """{"icapn": 1, "name": "Amps",
            "b": {"name": "B", "channel": 1, "toggles": [{"id": "on", "cc": 31}]},
            "c": {"name": "C", "channel": 1, "toggles": [{"id": "on", "cc": 32}]},
            "d": {"name": "D", "channel": 1, "toggles": [{"id": "on", "cc": 33}]}},
+  "groups": {"amps": {"name": "Amps", "exclusive": 1,
+                      "sets": {"a": {"on": false}, "b": {"on": false}, "c": {"on": false}}},
+             "solo": {"name": "Group 2", "exclusive": 2, "sets": {"d": {"on": false}}}},
   "controls": [
-    {"kind": "switch", "index": 1, "exclusive": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}]},
+    {"kind": "switch", "index": 1, "on": {"press": [{"op": "toggle", "gear": "a", "part": "on"}]},
      "light": {"when": {"on": "a", "part": "on"}, "color": 2}},
-    {"kind": "switch", "index": 2, "exclusive": 1, "on": {"press": [{"op": "toggle", "gear": "b", "part": "on"}]},
+    {"kind": "switch", "index": 2, "on": {"press": [{"op": "toggle", "gear": "b", "part": "on"}]},
      "light": {"when": {"on": "b", "part": "on"}, "color": 3}},
-    {"kind": "switch", "index": 3, "exclusive": 1,
+    {"kind": "switch", "index": 3,
      "on": {"press": [{"op": "turn", "gear": "c", "part": "on", "on": true}],
             "release": [{"op": "turn", "gear": "c", "part": "on", "on": false}]},
      "light": {"when": {"on": "c", "part": "on"}, "color": 4}},
-    {"kind": "switch", "index": 4, "exclusive": 2, "on": {"press": [{"op": "toggle", "gear": "d", "part": "on"}]},
+    {"kind": "switch", "index": 4, "on": {"press": [{"op": "toggle", "gear": "d", "part": "on"}]},
      "light": {"when": {"on": "d", "part": "on"}, "color": 5}}]}"""
 
 suite "exclusive groups":
-  test "the document's `exclusive` is the records' group, and back":
+  test "a group's `exclusive` (its number) is its switches' records' group, and back, named as it was":
     let sp = paged_split(GROUPED_RIG)
     check sp.advanced.len == 0
     let c = paged_config(GROUPED_RIG)
     check c.switches[0].group == 1 and c.switches[1].group == 1 and c.switches[2].group == 1 and
           c.switches[2].send_mode == SEND_MOMENTARY and c.switches[3].group == 2 and c.switches[4].group == 0
-    var ex: seq[int]
-    for ct in std_json.items(c.merged["controls"]):
-      ex.add std_json.get_int(std_json.`{}`(ct, "exclusive"))
-    check ex[0 .. 4] == @[1, 1, 1, 2, 0]
+    let groups = c.merged["groups"]
+    check std_json.len(groups) == 2 and std_json.len(groups["group_1"]["sets"]) == 3 and
+          $groups["group_2"]["exclusive"] == "2"
     check splits_back(c)
+    # Through the pedal with its source (as the editor reads it): the rig's own names and gear.
+    let (_, blob) = default_upload(std_json.parse_json(GROUPED_RIG))
+    var cfg = default_config()
+    check load_config_blob(blob, cfg)
+    let back = document.merge(controls_to_json(cfg), document.source_json(cfg.advanced_src),
+                              std_json.parse_json(system_to_json(cfg.system))).doc
+    check $back["groups"] == $std_json.parse_json(GROUPED_RIG)["groups"]
+    # Group changed on the pedal: switch 2 to group 2, switch 4 out of it (the group emptied goes).
+    cfg.switches[1].group = 2
+    cfg.switches[3].group = 0
+    let moved = document.merge(controls_to_json(cfg), document.source_json(cfg.advanced_src),
+                               std_json.parse_json(system_to_json(cfg.system))).doc
+    check $moved["groups"] == $std_json.parse_json("""{"amps": {"name": "Amps", "exclusive": 1,
+      "sets": {"a": {"on": false}, "c": {"on": false}}}, "solo": {"name": "Group 2", "exclusive": 2,
+      "sets": {"b": {"on": false}}}}""")
 
-  test "a switch the program runs can't be in one":
+  test "a switch the program runs in one: the group's the program's, its switches too":
     var d = std_json.parse_json(GROUPED_RIG)
     std_json.add(d["controls"][0]["on"]["press"], std_json.`%*`({"op": "toggle", "gear": "d", "part": "on"}))
-    expect DocumentError: discard document.split(d, std_json.parse_json(controls_to_json(default_config())))
+    let sp = document.split(d, std_json.parse_json(controls_to_json(default_config())))
+    check sp.advanced == @["switch 1", "switch 2", "switch 3", "switch 4"] and sp.program.len > 0
 
   test "turned on, the others in its group turn off: their off messages, their lights":
     var e = Engine.init(paged_config(GROUPED_RIG), STD10)

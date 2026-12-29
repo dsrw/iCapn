@@ -212,10 +212,12 @@ async function scenario(engine) {
   check('...and they work: switch 1 on Effects', same(m, [0xb0, 21, 127]) || same(m, [0xb0, 21, 0]),
         JSON.stringify({ m, pages: pages.slice(-3) }));
 
-  // Exclusive groups (UNIFIED-CONFIG.md, "Exclusive groups"): switches 1-3 in group 1.
-  const amp = (i, cc) => ({ kind: 'switch', index: i, label: 'AMP' + i, exclusive: 1,
+  // Exclusive groups (UNIFIED-CONFIG.md, "Exclusive groups"): switches 1-3 turning the
+  // toggles of a group one at a time, the pedal's Group 1.
+  const amp = (i, cc) => ({ kind: 'switch', index: i, label: 'AMP' + i,
     on: { press: [{ op: 'toggle', gear: 'amp' + i, part: 'on' }] }, light: { when: { on: 'amp' + i, part: 'on' }, color: 2 + i } });
-  const grouped = { icapn: 1, name: 'Amps', editor: { id: 'rig-amps' }, gear: {}, controls: [amp(1), amp(2), amp(3)] };
+  const grouped = { icapn: 1, name: 'Amps', editor: { id: 'rig-amps' }, gear: {}, controls: [amp(1), amp(2), amp(3)],
+    groups: { amps: { name: 'Amps', exclusive: 1, sets: { amp1: { on: false }, amp2: { on: false }, amp3: { on: false } } } } };
   for (let i = 1; i <= 3; i++) grouped.gear['amp' + i] = { name: 'AMP' + i, channel: 1, toggles: [{ id: 'on', cc: 40 + i }] };
   const ug = C.upload(grouped);
   check('an exclusive group: the pedal\'s own switches', !ug.error && ug.advanced.length === 0, JSON.stringify(ug.error));
